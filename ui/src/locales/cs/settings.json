@@ -202,6 +202,8 @@
     "talkModeLegend": "Jak chceš mluvit?",
     "voiceActivation": "Aktivace hlasem – vysílá, když mluvíš",
     "pushToTalk": "Push-to-talk – vysílá, dokud držíš klávesu",
+    "continuous": "Always on – sends all the time",
+    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
     "unavailable": {
       "waylandNoPortal": "Push-to-talk není dostupné: tvůj desktop nenabízí globální zkratky.",
       "registrationFailed": "Push-to-talk není dostupné: zkratku se nepodařilo zaregistrovat.",

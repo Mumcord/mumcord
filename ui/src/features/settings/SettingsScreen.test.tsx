@@ -557,6 +557,21 @@ describe("Voice section", () => {
     expect(await screen.findByText("Ctrl+A")).toBeInTheDocument();
   });
 
+  it("offers always on as a third talk mode and hides the sensitivity options", async () => {
+    const update = vi.spyOn(api, "settingsUpdate");
+    await openSection("Voice & Audio");
+    expect(
+      await screen.findByRole("group", { name: "Voice activation sensitivity" }),
+    ).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("radio", { name: /Always on/ }));
+    await waitFor(() => {
+      expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ talkMode: "continuous" }));
+    });
+    expect(screen.queryByRole("group", { name: "Voice activation sensitivity" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Set key" })).toBeNull();
+    expect(screen.getByText(/until you mute yourself/)).toBeInTheDocument();
+  });
+
   it("cancels listening with Escape without leaving the settings", async () => {
     const onDocumentKey = vi.fn();
     document.addEventListener("keydown", onDocumentKey);

@@ -196,6 +196,8 @@
     "talkModeLegend": "Как искаш да говориш?",
     "voiceActivation": "Активиране с глас – изпраща, когато говориш",
     "pushToTalk": "Push-to-talk – изпраща, докато държиш клавиш",
+    "continuous": "Always on – sends all the time",
+    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
     "unavailable": {
       "waylandNoPortal": "Push-to-talk не е наличен: десктопът ти не предлага глобални клавишни комбинации.",
       "registrationFailed": "Push-to-talk не е наличен: клавишната комбинация не можа да бъде регистрирана.",

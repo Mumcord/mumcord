@@ -193,6 +193,8 @@
     "talkModeLegend": "你想如何说话？",
     "voiceActivation": "语音激活 – 说话时发送",
     "pushToTalk": "按键说话 – 按住键时发送",
+    "continuous": "始终开启 – 一直发送",
+    "continuousHint": "麦克风收到的所有声音都会被发送，直到你将自己静音。",
     "unavailable": {
       "waylandNoPortal": "按键说话不可用：你的桌面不提供全局快捷键。",
       "registrationFailed": "按键说话不可用：快捷键无法注册。",

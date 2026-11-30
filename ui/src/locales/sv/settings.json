@@ -196,6 +196,8 @@
     "talkModeLegend": "Hur vill du prata?",
     "voiceActivation": "Röstaktivering – skickar när du pratar",
     "pushToTalk": "Push-to-talk – skickar medan du håller ner en tangent",
+    "continuous": "Always on – sends all the time",
+    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
     "unavailable": {
       "waylandNoPortal": "Push-to-talk är inte tillgängligt: ditt skrivbord erbjuder inga globala kortkommandon.",
       "registrationFailed": "Push-to-talk är inte tillgängligt: kortkommandot kunde inte registreras.",

@@ -11,7 +11,8 @@ import {
 } from "../../api";
 import { P2pModeRadios } from "../p2p/P2pModeRadios";
 import { openSettingsSection } from "../settings/settingsOpener";
-import { ChannelPasswordList } from "./ChannelPasswordList";
+import type { NewAccessToken } from "./AccessTokenAddForm";
+import { AccessTokenSection } from "./AccessTokenSection";
 import { Dialog } from "./Dialog";
 import { DEFAULT_PORT, isMumbleLink, splitAddress } from "./format";
 import { IdentitySelect } from "./IdentitySelect";
@@ -164,6 +165,7 @@ export function ServerDialog({ server, link, identityName, onClose }: ServerDial
   const [test, setTest] = useState<TestState>({ status: "idle" });
   const [removedTokens, setRemovedTokens] = useState<number[]>([]);
   const [renamedTokens, setRenamedTokens] = useState<ReadonlyMap<number, string>>(new Map());
+  const [addedTokens, setAddedTokens] = useState<NewAccessToken[]>([]);
   const connectAfter = link !== null;
 
   const set = (patch: Partial<Fields>) => {
@@ -282,6 +284,10 @@ export function ServerDialog({ server, link, identityName, onClose }: ServerDial
       }
       if (server && removedTokens.length > 0) {
         await getApi().channelPasswordsRemove(server.id, removedTokens);
+      }
+      // New tokens go last: they are appended after the ones kept.
+      for (const { token, label } of addedTokens) {
+        await getApi().accessTokenAdd(saved.id, token, label === "" ? null : label);
       }
       onClose();
       if (connectAfter) requestConnect(saved.id, channelPath);
@@ -575,19 +581,24 @@ export function ServerDialog({ server, link, identityName, onClose }: ServerDial
                 </label>
               )}
             </div>
-            {server && (
-              <ChannelPasswordList
-                serverId={server.id}
-                removed={removedTokens}
-                onRemove={(index) => {
-                  setRemovedTokens((current) => [...current, index]);
-                }}
-                renamed={renamedTokens}
-                onRename={(index, label) => {
-                  setRenamedTokens((current) => new Map(current).set(index, label));
-                }}
-              />
-            )}
+            <AccessTokenSection
+              serverId={server?.id ?? null}
+              removed={removedTokens}
+              onRemove={(index) => {
+                setRemovedTokens((current) => [...current, index]);
+              }}
+              renamed={renamedTokens}
+              onRename={(index, label) => {
+                setRenamedTokens((current) => new Map(current).set(index, label));
+              }}
+              added={addedTokens}
+              onAdd={(token) => {
+                setAddedTokens((current) => [...current, token]);
+              }}
+              onRemoveAdded={(index) => {
+                setAddedTokens((current) => current.filter((_, position) => position !== index));
+              }}
+            />
           </div>
         )}
         {tab === "behaviour" && (

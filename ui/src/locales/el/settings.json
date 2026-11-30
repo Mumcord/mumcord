@@ -196,6 +196,8 @@
     "talkModeLegend": "Πώς θέλεις να μιλάς;",
     "voiceActivation": "Ανίχνευση φωνής – στέλνει όταν μιλάς",
     "pushToTalk": "Push-to-talk – στέλνει όσο κρατάς πατημένο ένα πλήκτρο",
+    "continuous": "Always on – sends all the time",
+    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
     "unavailable": {
       "waylandNoPortal": "Το push-to-talk δεν είναι διαθέσιμο: το περιβάλλον εργασίας σου δεν προσφέρει καθολικές συντομεύσεις.",
       "registrationFailed": "Το push-to-talk δεν είναι διαθέσιμο: η συντόμευση δεν μπόρεσε να καταχωριστεί.",

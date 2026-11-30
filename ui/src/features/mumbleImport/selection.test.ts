@@ -71,6 +71,11 @@ describe("Mumble import selection", () => {
       items: new Set([...selection.items, "volume"]),
     });
     expect(withVolume.outputVolumePercent).toBe(80);
+    const continuous = settingsPatch(
+      { ...found, talkMode: "continuous" },
+      { ...selection, items: new Set(["volume"]) },
+    );
+    expect(continuous.talkMode).toBe("continuous");
     const settings = {
       inputDevice: null,
       outputDevice: "old",

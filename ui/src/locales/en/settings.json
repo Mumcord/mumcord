@@ -196,6 +196,8 @@
     "talkModeLegend": "How do you want to talk?",
     "voiceActivation": "Voice activation – sends when you speak",
     "pushToTalk": "Push-to-talk – sends while you hold a key",
+    "continuous": "Always on – sends all the time",
+    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
     "unavailable": {
       "waylandNoPortal": "Push-to-talk is not available: your desktop does not offer global shortcuts.",
       "registrationFailed": "Push-to-talk is not available: the shortcut could not be registered.",

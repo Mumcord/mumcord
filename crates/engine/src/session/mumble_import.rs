@@ -127,8 +127,7 @@ fn talk_mode(transmit: Option<Transmit>) -> Option<TalkMode> {
     match transmit? {
         Transmit::PushToTalk => Some(TalkMode::PushToTalk),
         Transmit::VoiceActivation => Some(TalkMode::VoiceActivation),
-        // Mumcord has no "always on"; voice activation stays the default.
-        Transmit::Continuous => None,
+        Transmit::Continuous => Some(TalkMode::Continuous),
     }
 }
 
@@ -424,7 +423,11 @@ mod tests {
             talk_mode(Some(Transmit::PushToTalk)),
             Some(TalkMode::PushToTalk)
         );
-        assert_eq!(talk_mode(Some(Transmit::Continuous)), None);
+        assert_eq!(
+            talk_mode(Some(Transmit::Continuous)),
+            Some(TalkMode::Continuous)
+        );
+        assert_eq!(talk_mode(None), None);
     }
 
     #[test]

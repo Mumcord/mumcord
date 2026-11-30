@@ -196,6 +196,8 @@
     "talkModeLegend": "Miten haluat puhua?",
     "voiceActivation": "Puheaktivointi – lähettää, kun puhut",
     "pushToTalk": "Push-to-talk – lähettää, kun pidät näppäintä pohjassa",
+    "continuous": "Always on – sends all the time",
+    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
     "unavailable": {
       "waylandNoPortal": "Push-to-talk ei ole käytettävissä: työpöytäsi ei tarjoa yleisiä pikanäppäimiä.",
       "registrationFailed": "Push-to-talk ei ole käytettävissä: pikanäppäintä ei voitu rekisteröidä.",

@@ -11,6 +11,7 @@ import {
 import { useTranslation } from "react-i18next";
 import type { SavedServer } from "../../api";
 import { useShownServerId, useVoiceServerId } from "../channels";
+import { joinPreviousChannel, useHasPreviousChannel } from "../channels/previousChannel";
 import { showInfo, useHiddenHash, welcomeKey } from "../chat/hiddenInfo";
 import { useFollowStates } from "../follow/followStore";
 import { displayName, initials } from "./format";
@@ -64,6 +65,7 @@ function ServerOptions({
   };
   const hiddenWelcome = useHiddenHash(welcomeKey(server.id));
   const connected = status !== null && status !== "error" && status !== "failed";
+  const hasPrevious = useHasPreviousChannel(server.id);
   const items: MenuItem[] = [
     connected
       ? {
@@ -79,6 +81,20 @@ function ServerOptions({
             requestConnect(server.id);
           }),
         },
+    ...(connected
+      ? [
+          {
+            id: "previousChannel",
+            label: t("menu.previousChannel"),
+            disabled: !hasPrevious,
+            onSelect: act(() => {
+              joinPreviousChannel(server.id).catch((error: unknown) => {
+                console.error("Going back to the previous channel failed", error);
+              });
+            }),
+          },
+        ]
+      : []),
     {
       id: "alwaysConnect",
       label: t("menu.alwaysConnect"),
