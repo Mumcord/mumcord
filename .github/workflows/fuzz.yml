@@ -30,7 +30,7 @@ jobs:
         timeout-minutes: 20
         run: |
           scripts/ci/apt-install.sh \
-            libasound2-dev libvpx-dev libpipewire-0.3-dev libclang-dev pkg-config cmake
+            libasound2-dev libdbus-1-dev libvpx-dev libpipewire-0.3-dev libclang-dev pkg-config cmake
 
       - name: Native AV1 libraries
         uses: ./.github/actions/native-av1
