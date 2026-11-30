@@ -832,6 +832,20 @@ describe("quick settings (FR-1.66)", () => {
     expect(gear()).toHaveFocus();
   });
 
+  it("switches the talk mode to always on", async () => {
+    await setup();
+    fireEvent.contextMenu(gear());
+    const always = await screen.findByRole("menuitemradio", { name: "Always on" });
+    expect(always).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(always);
+    await waitFor(async () => {
+      expect((await api.settingsGet()).talkMode).toBe("continuous");
+    });
+    await waitFor(() => {
+      expect(always).toHaveAttribute("aria-checked", "true");
+    });
+  });
+
   it("toggles now playing and a normal click reopens the menu", async () => {
     await setup();
     fireEvent.contextMenu(gear());

@@ -205,6 +205,8 @@
     "talkModeLegend": "Conas ba mhaith leat labhairt?",
     "voiceActivation": "Gníomhachtú gutha – seolann sé nuair a labhraíonn tú",
     "pushToTalk": "Push-to-talk – seolann sé fad a choinníonn tú eochair",
+    "continuous": "Always on – sends all the time",
+    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
     "unavailable": {
       "waylandNoPortal": "Níl Push-to-talk ar fáil: ní thairgeann do dheasc aicearraí domhanda.",
       "registrationFailed": "Níl Push-to-talk ar fáil: níorbh fhéidir an t-aicearra a chlárú.",

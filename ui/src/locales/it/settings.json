@@ -199,6 +199,8 @@
     "talkModeLegend": "Come vuoi parlare?",
     "voiceActivation": "Attivazione vocale – trasmette quando parli",
     "pushToTalk": "Push-to-talk – trasmette mentre tieni premuto un tasto",
+    "continuous": "Always on – sends all the time",
+    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
     "unavailable": {
       "waylandNoPortal": "Il Push-to-talk non è disponibile: il tuo desktop non offre scorciatoie globali.",
       "registrationFailed": "Il Push-to-talk non è disponibile: non è stato possibile registrare la scorciatoia.",
