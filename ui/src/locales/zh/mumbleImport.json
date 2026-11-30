@@ -1,0 +1,86 @@
+{
+  "title": "带上你的 Mumble 设置",
+  "intro": "我们在此电脑上发现了官方 Mumble 客户端。选择要复制的内容。Mumble 中不会更改任何内容，也不会有任何数据离开你的电脑。",
+  "optional": "{{progress}} · 可选",
+  "listLabel": "要从 Mumble 复制的内容",
+  "favourites": {
+    "title": "服务器收藏",
+    "found_other": "找到 {{count}} 个",
+    "duplicates_other": "{{count}} 个已在 Mumcord 中（已跳过）",
+    "failed": "无法读取 Mumble 的服务器列表。",
+    "review": "查看列表",
+    "hide": "隐藏列表",
+    "listLabel": "要复制的服务器",
+    "duplicate": "已在 Mumcord 中"
+  },
+  "passwords": {
+    "title": "已保存的密码",
+    "count_other": "{{count}} 个收藏有已存储的密码",
+    "keychain": "存储在系统钥匙串中"
+  },
+  "identity": {
+    "title": "身份（客户端证书）",
+    "keeps": "保留你已注册的名称和权限",
+    "locked": "在 Mumble 中受密码保护",
+    "named": "“{{name}}”的证书",
+    "validUntil": "有效期至 {{date}}",
+    "passwordNeeded": "需要密码",
+    "already": "已在 Mumcord 中",
+    "password": "来自 Mumble 的证书密码",
+    "passwordRequired": "请输入证书密码。",
+    "wrongPassword": "此密码无法打开证书。请重试。"
+  },
+  "devices": {
+    "title": "音频设备",
+    "input": "麦克风：{{name}}",
+    "output": "输出：{{name}}",
+    "missing": "Mumble 的设备未连接到此电脑。"
+  },
+  "ptt": {
+    "title": "按键说话键",
+    "modifierOnly": "Mumble 的键本身是修饰键，Mumcord 无法使用。你可以稍后选择一个键。",
+    "tooManyKeys": "Mumble 的快捷键包含多个键，Mumcord 无法使用。你可以稍后选择一个键。",
+    "unknown": "Mumble 的快捷键使用了 Mumcord 不认识的键或设备。你可以稍后选择一个键。"
+  },
+  "volume": {
+    "title": "音量与语音设置",
+    "hint": "Mumble 和 Mumcord 使用不同的刻度，因此无法匹配",
+    "notRecommended": "不推荐"
+  },
+  "selected_other": "已选择 {{count}} 项",
+  "import": "导入",
+  "importing": "正在导入…",
+  "skip": "暂时跳过",
+  "cancel": "取消",
+  "failed": "导入无法完成。请重试。",
+  "secureStorage": "Mumcord 无法访问你系统的安全存储。请解锁你的钥匙环或密码管理器后重试。",
+  "settingsFailed": "你的服务器已复制，但设置无法保存。",
+  "summary": {
+    "title": "导入完成",
+    "intro": "你的 Mumble 数据已复制。查看发生了什么。",
+    "added_other": "{{count}} 个服务器已添加到收藏",
+    "skipped_other": "跳过 {{count}} 个服务器",
+    "skippedDetail_other": "{{names}} 已在你的列表中",
+    "duplicate": "重复",
+    "passwords_other": "已保存 {{count}} 个密码",
+    "passwordsDetail": "存储在系统钥匙串中，而非文件中",
+    "identity": "身份已导入",
+    "identityDefault": "Mumcord 现在使用它",
+    "identityServers": "用于复制的服务器",
+    "identitySkipped": "身份已在 Mumcord 中",
+    "identitySkippedDetail": "此证书已是你的身份之一",
+    "devicesAndPtt": "音频设备与按键说话键",
+    "done": "完成",
+    "undo": "撤销导入",
+    "undone": "导入已撤销。",
+    "undoFailed": "导入无法完全撤销。请检查你的服务器和身份。"
+  },
+  "settings": {
+    "title": "从 Mumble 导入",
+    "hint": "从官方 Mumble 客户端复制服务器收藏、已保存的密码、你的证书和音频设置。",
+    "button": "从 Mumble 导入…",
+    "searching": "正在查找 Mumble…",
+    "notFound": "未在此电脑上找到官方 Mumble 客户端。",
+    "breadcrumb": "设置 · 服务器 · 从 Mumble 导入"
+  }
+}

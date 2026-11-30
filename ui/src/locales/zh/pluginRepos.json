@@ -1,0 +1,60 @@
+{
+  "intro": "仓库是由其他人运营的额外插件列表。Mumcord 不审核其插件。只添加你信任的仓库。",
+  "add": {
+    "button": "添加仓库",
+    "title": "添加仓库",
+    "address": "仓库地址",
+    "expectedKey": "预期密钥（可选）",
+    "expectedKeyHint": "如果所有者给了你密钥，请粘贴到这里。仓库随后必须使用完全相同的密钥。",
+    "check": "检查仓库",
+    "found": "我们找到的内容",
+    "confirm": "添加仓库",
+    "subtitle": "只添加来自你信任的人的仓库。",
+    "signatureValid": "签名有效",
+    "contactLine": "联系人：{{contact}}",
+    "pluginsLine": "插件：{{number}}",
+    "signingKey": "签名密钥",
+    "warningTitle": "非官方仓库",
+    "warningBody": "Mumcord 不审核这些插件。此密钥会被记住：如果它发生变化，仓库会暂停，直到你检查。浏览它会把你的 IP 地址暴露给其主机。使用官方名称的插件永远不会从它获取。"
+  },
+  "limit": "最多可添加 {{max}} 个仓库。",
+  "limitReached": "已达到 {{max}} 个仓库的上限。",
+  "empty": "还没有添加仓库。",
+  "listLabel": "已添加的仓库",
+  "loadFailed": "仓库无法加载。",
+  "status": {
+    "keyChanged": "密钥已更改，已暂停"
+  },
+  "fingerprintLine": "密钥指纹：{{fingerprint}}",
+  "neverChecked": "尚未检查",
+  "lastChecked": "上次检查：{{when}}",
+  "installedCount": "已安装插件：{{number}}",
+  "toggle": "使用 {{name}}",
+  "remove": {
+    "button": "移除",
+    "label": "移除 {{name}}",
+    "title": "移除 {{name}}？",
+    "message": "仓库将被移除，其插件将被关闭。它们会保持安装及其数据，但不再获得更新。",
+    "confirm": "移除"
+  },
+  "keyChange": {
+    "title": "{{name}} 更改了其密钥",
+    "message": "此仓库现在使用不同的密钥签署其插件列表。在你决定之前它会保持暂停。只有所有者告知你变更时才信任新密钥。",
+    "oldKey": "你之前信任的密钥",
+    "newKey": "新密钥",
+    "keepPaused": "保持暂停",
+    "trust": "信任新密钥",
+    "review": "查看密钥变更"
+  },
+  "mirror": {
+    "title": "高级",
+    "label": "官方插件列表的镜像（可选）",
+    "hint": "只有在有人给了你镜像地址时才更改此项。镜像必须提供相同的已签名文件；Mumcord 仍会校验每个签名。",
+    "save": "保存",
+    "reset": "使用默认"
+  },
+  "official": {
+    "name": "官方 Mumcord 插件",
+    "alwaysOn": "始终开启"
+  }
+}

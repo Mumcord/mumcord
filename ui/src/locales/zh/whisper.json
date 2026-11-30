@@ -1,0 +1,45 @@
+{
+  "menu": {
+    "whisper": "耳语到",
+    "noPermission": "服务器不允许在此耳语"
+  },
+  "banner": {
+    "whisper": "正在向 {{target}} 耳语",
+    "shout": "正在向 {{target}} 喊话",
+    "releaseKey": "只有那里的人能听到你。松开 <key>{{key}}</key> 即可再次与 {{channel}} 通话。",
+    "stopToReturn": "只有那里的人能听到你。停止即可再次与 {{channel}} 通话。",
+    "onlyThere": "只有那里的人能听到你。",
+    "stop": "停止"
+  },
+  "denied": {
+    "title": "无法向 {{target}} 耳语",
+    "noVoiceServer": "请先加入频道：耳语会通过你所在的语音服务器传输。",
+    "muted": "请取消静音麦克风以耳语。",
+    "serverMuted": "服务器已静音你，因此不会转发你的声音。",
+    "nobodyHere": "这些人当前都不在此服务器上。",
+    "ambiguousName": "此处有多人使用此名称，因此耳语未发送。",
+    "channelNotFound": "此服务器上不存在该频道。",
+    "noPermission": "服务器不允许你向 {{channel}} 耳语。",
+    "unknownTarget": "此目标已不存在。",
+    "dismiss": "关闭"
+  },
+  "badge": {
+    "whisper": "耳语",
+    "shout": "喊话",
+    "whisperLabel": "向你耳语",
+    "shoutLabel": "向你的频道喊话",
+    "ownWhisper": "正在耳语",
+    "ownShout": "正在喊话",
+    "ownWhisperLabel": "你正在耳语",
+    "ownShoutLabel": "你正在喊话"
+  },
+  "panel": {
+    "open": "耳语或喊话",
+    "menu": "耳语和喊话目标",
+    "manage": "管理目标…",
+    "none": "还没有目标",
+    "indicatorWhisper": "正在向 {{target}} 耳语",
+    "indicatorShout": "正在向 {{target}} 喊话",
+    "stop": "停止"
+  }
+}

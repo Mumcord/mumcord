@@ -124,6 +124,7 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
       "searchTerms.talkMode",
       "voice.voiceActivation",
       "voice.pushToTalk",
+      "voice.continuous",
       "voice.keyCurrent",
     ],
   },
@@ -488,6 +489,12 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     section: "gaming",
     group: "gamePlugins.title",
     terms: ["gamePlugins.explanation", "gamePlugins.antiCheat"],
+  },
+  {
+    section: "chatNotifications",
+    group: "localMutes.title",
+    control: "localMutes.switch",
+    terms: ["searchTerms.localMutes", "localMutes.hint"],
   },
   {
     section: "chatNotifications",

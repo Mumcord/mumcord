@@ -33,7 +33,9 @@ export async function fill(label: string, value: string): Promise<void> {
 }
 
 /** Switches the add/edit server dialog to one of its tabs (issue #151). */
-export async function dialogTab(name: "Connection" | "Identity" | "Passwords" | "Behaviour") {
+export async function dialogTab(
+  name: "Connection" | "Identity" | "Passwords & tokens" | "Behaviour",
+) {
   const tab = browser.$(
     `//div[@role="tablist"]//button[@role="tab" and normalize-space()="${name}"]`,
   );

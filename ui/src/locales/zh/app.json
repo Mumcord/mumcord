@@ -1,0 +1,29 @@
+{
+  "regions": {
+    "servers": "服务器",
+    "channels": "频道",
+    "chat": "聊天",
+    "members": "成员",
+    "userPanel": "你的状态"
+  },
+  "skipLinks": {
+    "label": "跳转链接",
+    "chat": "跳转到聊天",
+    "channels": "跳转到频道"
+  },
+  "resize": {
+    "channels": "调整频道列表大小",
+    "members": "调整成员列表大小"
+  },
+  "settings": {
+    "title": "设置"
+  },
+  "wizard": {
+    "title": "欢迎使用 Mumcord"
+  },
+  "placeholder": "即将推出",
+  "startupError": {
+    "title": "Mumcord 无法启动",
+    "description": "应用无法加载你的设置。请重试；如果仍失败，请重启 Mumcord。"
+  }
+}

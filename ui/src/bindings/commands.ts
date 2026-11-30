@@ -124,6 +124,16 @@ export const commands = {
 	/**  Removes stored channel passwords by their position in the list. */
 	channelPasswordsRemove: (serverId: number, indices: number[], options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_passwords_remove", { serverId, indices }, options)),
 	/**
+	 *  Whether an access token is already stored for the server (issue #870); the stored tokens
+	 *  themselves are never handed out.
+	 */
+	accessTokenKnown: (serverId: number, token: string, options?: InvokeOptions) => typedError<boolean, ApiError>(__TAURI_INVOKE("access_token_known", { serverId, token }, options)),
+	/**
+	 *  Adds an access token to the server, with an optional local-only label; a connected server
+	 *  gets it at once (issue #870).
+	 */
+	accessTokenAdd: (serverId: number, token: string, label: string | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("access_token_add", { serverId, token, label }, options)),
+	/**
 	 *  Fetches a description the server announced only by its hash (FR-1.48b). The text arrives
 	 *  as `ChannelUpserted`; repeated calls for the same description send nothing.
 	 */
@@ -1655,11 +1665,6 @@ export type AppInfo = {
 	 *  elsewhere or when neither `DISPLAY` nor `WAYLAND_DISPLAY` says anything.
 	 */
 	session: SessionKind | null,
-	/**
-	 *  Whether this build offers "Send to your phone" (Cargo feature `phone-transfer`); the
-	 *  identity settings show its button only then.
-	 */
-	phoneTransfer: boolean,
 };
 
 /**  `plugins://app-menu-changed`: a plugin changed its Apps menu entries; the UI re-fetches them. */
@@ -2050,6 +2055,11 @@ export type CameraTile = {
 	dataSaver: boolean,
 	/**  The "{n} fps" badge with "Weak connection" (FR-8.58); `null` hides it. */
 	fpsBadge: number | null,
+	/**
+	 *  The person's app paused the camera (it went to the background); no frames come until it
+	 *  resumes.
+	 */
+	paused: boolean,
 };
 
 /**  "Quality for me" of one tile (FR-8.56). */
@@ -3125,8 +3135,11 @@ export type KnownGame = {
 	blocklist: BlocklistInfo | null,
 };
 
-/**  UI languages: the 24 official EU languages (FR-1.36), serialised as ISO 639-1 codes. */
-export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hr" | "hu" | "it" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv";
+/**
+ *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, serialised as
+ *  ISO 639-1 codes.
+ */
+export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hr" | "hu" | "it" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "zh";
 
 /**
  *  Estimated mouth-to-ear latency and its parts (issue #156), in microseconds (integers, as
@@ -5307,6 +5320,11 @@ export type Settings = {
 	privateMessages: PrivateMessageSettings,
 	/**  Channel messages of blocked users: collapsed (default) or hidden (issue #140). */
 	blockedMessages: BlockedMessages,
+	/**
+	 *  "Forget local mutes when Mumcord starts" (default off; FR-15.1). Takes effect from
+	 *  the next app start; turning it on clears nothing immediately (FR-15.5).
+	 */
+	forgetLocalMutesOnStart: boolean,
 	/**  Accept files offered by others (Settings → Files). */
 	filesReceive: boolean,
 	filesMaxSize: FilesMaxSize,
@@ -5587,7 +5605,7 @@ export type SystemDnd = {
 	on: boolean | null,
 };
 
-export type TalkMode = "voiceActivation" | "pushToTalk";
+export type TalkMode = "voiceActivation" | "pushToTalk" | "continuous";
 
 /**  Someone (including the own user) started or stopped talking. */
 export type TalkStateChanged = {
@@ -5816,6 +5834,12 @@ export type UserName = {
 export type UserRemoved = {
 	serverId: number,
 	session: number,
+	/**  Who kicked or banned the person; `null` when they left on their own. */
+	actor: number | null,
+	/**  The reason the kicker gave; untrusted plain text from the server. */
+	reason: string | null,
+	/**  A ban rather than a kick. */
+	ban: boolean,
 };
 
 /**

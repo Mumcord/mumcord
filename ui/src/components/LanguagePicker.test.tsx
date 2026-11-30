@@ -10,8 +10,8 @@ const codes = (query: string) => filterOptions(LANGUAGE_OPTIONS, query).map((o) 
 
 describe("language filter", () => {
   it("shows every language under its own name for an empty search", () => {
-    expect(codes("")).toHaveLength(24);
-    expect(codes("  ")).toHaveLength(24);
+    expect(codes("")).toHaveLength(25);
+    expect(codes("  ")).toHaveLength(25);
     expect(LANGUAGE_OPTIONS.find((o) => o.value === "el")?.label).toBe("Ελληνικά");
   });
 
@@ -59,7 +59,7 @@ describe("LanguagePicker", () => {
     fireEvent.keyDown(field, { key: "ArrowDown" });
     expect(field).toHaveAttribute("aria-expanded", "true");
     const options = screen.getAllByRole("option");
-    expect(options).toHaveLength(25);
+    expect(options).toHaveLength(26);
     expect(options[0]).toHaveTextContent("Follow system");
     expect(screen.getByRole("option", { name: "Français" })).toHaveAttribute(
       "aria-selected",

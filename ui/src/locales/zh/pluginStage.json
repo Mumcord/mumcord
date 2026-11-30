@@ -1,0 +1,61 @@
+{
+  "mediaLabel": "媒体区域：{{plugin}}",
+  "tabsLabel": "媒体区域显示的内容",
+  "tab": "{{plugin}} · 插件",
+  "tabLabel": "{{plugin}}，插件活动，第 {{index}} 个标签，共 {{count}} 个",
+  "tabsHint": "切换不会停止任何内容 · Alt+1 / Alt+2",
+  "tabsHintMany": "切换不会停止任何内容 · Alt+1 … Alt+{{count}}",
+  "chipPlugin": "插件",
+  "unofficial": "非官方",
+  "unofficialRepository": "非官方 · {{repository}}",
+  "official": "官方",
+  "startedBy": "由 {{name}} 发起 · {{count}} 人在游戏中",
+  "startedByYou": "由你发起 · {{count}} 人在游戏中",
+  "pluginBy": "插件作者 {{author}}",
+  "connection": {
+    "relay": "中继 · 端到端加密",
+    "mumble": "Mumble 连接 · 较慢"
+  },
+  "controlsLabel": "{{plugin}} 控制",
+  "popOut": "弹出",
+  "fullScreen": "全屏",
+  "leave": "离开 {{plugin}}",
+  "join": "加入",
+  "joinLabel": "加入 {{plugin}}",
+  "open": "打开",
+  "openLabel": "打开 {{plugin}}",
+  "getPlugin": "获取插件",
+  "getPluginLabel": "获取 {{plugin}}",
+  "activityStarted": "{{name}} 开始了 {{plugin}}",
+  "activityPlaying": "{{name}} 正在玩 {{plugin}}",
+  "activitiesLabel": "插件活动",
+  "noRelayTitle": "此服务器没有用于插件数据的中继。",
+  "noRelayText": "{{server}} 的中继不允许插件数据，因此 {{plugin}} 使用较慢的 Mumble 连接：操作可能需要一点时间，大型棋盘不可用。",
+  "noRelayDetails": "详情",
+  "tooMany": "此频道中的活动过多",
+  "full": "此活动已满",
+  "joinGone": "此活动已结束",
+  "joinNotPermitted": "你当前无法加入 {{plugin}}",
+  "joinFailed": "无法加入 {{plugin}}",
+  "leaveFailed": "无法离开 {{plugin}}",
+  "fullScreenBanner": "{{plugin}} 已全屏 · 按 Esc 退出",
+  "frame": {
+    "tag": "插件内容 · {{plugin}}",
+    "tagUnofficial": "插件内容 · {{plugin}} · 非官方",
+    "label": "{{plugin}}，插件内容",
+    "stopped": "{{plugin}} 停止响应",
+    "reload": "重新加载",
+    "mute": "静音 {{plugin}} 的声音",
+    "unmute": "取消静音 {{plugin}} 的声音"
+  },
+  "sidePanel": {
+    "label": "{{plugin}} 侧面板",
+    "options": "{{plugin}} 选项",
+    "close": "关闭 {{plugin}} 侧面板",
+    "resize": "调整 {{plugin}} 侧面板大小"
+  },
+  "dialog": {
+    "close": "关闭 {{plugin}}",
+    "footer": "框内的内容来自插件。Mumcord 绝不会在那里索取密码。按 Esc 关闭。"
+  }
+}

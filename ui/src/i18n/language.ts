@@ -1,10 +1,18 @@
 import type { Language } from "../api";
 import { SUPPORTED_LANGUAGES } from "./resources";
 
+/** Traditional Chinese tags (`zh-Hant`, `zh-TW`, `zh-HK`, `zh-MO`); only Simplified is bundled. */
+function isTraditionalChinese(subtags: readonly string[]): boolean {
+  if (subtags.includes("hans")) return false;
+  return subtags.some((subtag) => ["hant", "tw", "hk", "mo"].includes(subtag));
+}
+
 /** First supported OS language by preference order (`de-AT` → `de`), else English. */
 export function detectOsLanguage(osLanguages: readonly string[]): Language {
   for (const tag of osLanguages) {
-    const base = tag.toLowerCase().split("-")[0];
+    const [base, ...subtags] = tag.toLowerCase().split(/[-_]/);
+    // A Traditional Chinese reader is better served by their next preference than by Simplified.
+    if (base === "zh" && isTraditionalChinese(subtags)) continue;
     const supported = SUPPORTED_LANGUAGES.find((lang) => lang === base);
     if (supported) return supported;
   }

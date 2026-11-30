@@ -1855,7 +1855,7 @@ pub(crate) mod tests {
                 expected.insert(normalize_label(value));
             }
         }
-        assert_eq!(locales, 24);
+        assert_eq!(locales, 25);
         let committed: BTreeSet<String> = builtin_labels().iter().cloned().collect();
         assert_eq!(
             committed, expected,

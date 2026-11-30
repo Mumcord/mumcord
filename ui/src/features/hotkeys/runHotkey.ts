@@ -7,10 +7,11 @@ import {
   selfUser,
   type ServerState,
 } from "../channels/serverStore";
+import { joinPreviousChannel } from "../channels/previousChannel";
 import { triggerUiHotkey } from "./hotkeyBus";
 
-/** A channel voice was in, for "Back to previous channel". */
-export interface VoicePlace {
+/** A server and a channel on it. */
+interface VoicePlace {
   serverId: number;
   channelId: number;
 }
@@ -59,11 +60,10 @@ function nextVoicePlace(): VoicePlace | null {
 }
 
 /**
- * Runs a hotkey action (FR-3.72). Actions that do not apply right now (no connection, no
- * previous channel) do nothing; engine failures are logged, never shown as a dialog, since the
- * user may be in another app.
+ * Runs a hotkey action (FR-3.72). Actions that do not apply right now (no connection) do nothing;
+ * engine failures are logged, never shown as a dialog, since the user may be in another app.
  */
-export async function runHotkey(action: HotkeyAction, previous: VoicePlace | null): Promise<void> {
+export async function runHotkey(action: HotkeyAction): Promise<void> {
   const api = getApi();
   switch (action.kind) {
     case "toggleMute":
@@ -101,9 +101,12 @@ export async function runHotkey(action: HotkeyAction, previous: VoicePlace | nul
       if (channelId !== null) await api.channelJoin(action.serverId, channelId);
       return;
     }
-    case "previousChannel":
-      if (previous !== null) await api.channelJoin(previous.serverId, previous.channelId);
+    case "previousChannel": {
+      // On the voice server, else the shown one (issue #871); why it cannot go back is a toast.
+      const id = ownServer();
+      if (id !== null) await joinPreviousChannel(id);
       return;
+    }
     case "toggleMemberColumn":
     case "openQuickSettings":
       triggerUiHotkey(action.kind);

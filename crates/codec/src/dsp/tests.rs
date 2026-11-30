@@ -342,6 +342,14 @@ fn chain_gates_by_mode() {
     }
     assert_eq!(gate, Gate::Closed);
     assert_eq!(controls.level().peak_dbfs, Level::FLOOR_DBFS);
+
+    // Continuous mode sends every frame, silence included, without the key held.
+    controls.set_mode(TalkMode::Continuous);
+    assert_eq!(controls.mode(), TalkMode::Continuous);
+    for _ in 0..=VAD_HANGOVER_FRAMES {
+        assert_eq!(chain.process(&[0.0; FRAME_SAMPLES], &mut out), Gate::Open);
+    }
+    assert!(controls.transmitting());
 }
 
 #[test]

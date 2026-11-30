@@ -177,7 +177,8 @@ pub enum Theme {
     Light,
 }
 
-/// UI languages: the 24 official EU languages (FR-1.36), serialised as ISO 639-1 codes.
+/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, serialised as
+/// ISO 639-1 codes.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum Language {
@@ -205,10 +206,11 @@ pub enum Language {
     Sk,
     Sl,
     Sv,
+    Zh,
 }
 
 impl Language {
-    const ALL: [Language; 24] = [
+    const ALL: [Language; 25] = [
         Language::Bg,
         Language::Cs,
         Language::Da,
@@ -233,6 +235,7 @@ impl Language {
         Language::Sk,
         Language::Sl,
         Language::Sv,
+        Language::Zh,
     ];
 
     /// ISO 639-1 code as stored in the settings file.
@@ -262,6 +265,7 @@ impl Language {
             Language::Sk => "sk",
             Language::Sl => "sl",
             Language::Sv => "sv",
+            Language::Zh => "zh",
         }
     }
 
@@ -278,6 +282,7 @@ impl Language {
 pub enum TalkMode {
     VoiceActivation,
     PushToTalk,
+    Continuous,
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
@@ -858,6 +863,9 @@ pub struct Settings {
     pub private_messages: PrivateMessageSettings,
     /// Channel messages of blocked users: collapsed (default) or hidden (issue #140).
     pub blocked_messages: BlockedMessages,
+    /// "Forget local mutes when Mumcord starts" (default off; FR-15.1). Takes effect from
+    /// the next app start; turning it on clears nothing immediately (FR-15.5).
+    pub forget_local_mutes_on_start: bool,
     /// Accept files offered by others (Settings → Files).
     pub files_receive: bool,
     pub files_max_size: FilesMaxSize,
@@ -907,6 +915,7 @@ impl Settings {
             talk_mode: match s.talk_mode {
                 store::TalkMode::VoiceActivation => TalkMode::VoiceActivation,
                 store::TalkMode::PushToTalk => TalkMode::PushToTalk,
+                store::TalkMode::Continuous => TalkMode::Continuous,
             },
             voice_activation: match s.voice_activation {
                 store::VoiceActivation::Automatic => VoiceActivation::Automatic,
@@ -1037,6 +1046,7 @@ impl Settings {
             setup_preset: s.setup_preset.map(Into::into),
             private_messages: (&s.private_messages).into(),
             blocked_messages: s.blocked_messages.into(),
+            forget_local_mutes_on_start: s.forget_local_mutes_on_start,
             files_receive: s.files_receive,
             files_max_size: s.files_max_size.into(),
             files_save_folder: s.files_save_folder.clone(),
@@ -1076,6 +1086,7 @@ impl Settings {
         s.talk_mode = match self.talk_mode {
             TalkMode::VoiceActivation => store::TalkMode::VoiceActivation,
             TalkMode::PushToTalk => store::TalkMode::PushToTalk,
+            TalkMode::Continuous => store::TalkMode::Continuous,
         };
         s.voice_activation = match self.voice_activation {
             VoiceActivation::Automatic => store::VoiceActivation::Automatic,
@@ -1210,6 +1221,7 @@ impl Settings {
         s.setup_preset = self.setup_preset.map(Into::into);
         s.private_messages = (&self.private_messages).into();
         s.blocked_messages = self.blocked_messages.into();
+        s.forget_local_mutes_on_start = self.forget_local_mutes_on_start;
         s.files_receive = self.files_receive;
         s.files_max_size = self.files_max_size.into();
         // `files_save_folder` keeps the stored value: only `files_save_folder_choose` (a Rust-side
@@ -1310,7 +1322,7 @@ pub fn diag_level(level: store::LogLevel) -> diag::LogLevel {
 pub fn active_ptt_key(s: &store::Settings) -> Option<String> {
     match s.talk_mode {
         store::TalkMode::PushToTalk => s.ptt_key.clone(),
-        store::TalkMode::VoiceActivation => None,
+        store::TalkMode::VoiceActivation | store::TalkMode::Continuous => None,
     }
 }
 
@@ -1572,6 +1584,21 @@ mod tests {
         assert_eq!(active_ptt_key(&s), None);
         s.talk_mode = store::TalkMode::PushToTalk;
         assert_eq!(active_ptt_key(&s).as_deref(), Some("F13"));
+        s.talk_mode = store::TalkMode::Continuous;
+        assert_eq!(active_ptt_key(&s), None);
+    }
+
+    #[test]
+    fn continuous_talk_mode_round_trips() {
+        let base = store::Settings::default();
+        let mut ui = Settings::from_store(&base);
+        ui.talk_mode = TalkMode::Continuous;
+        let stored = ui.to_store(&base);
+        assert_eq!(stored.talk_mode, store::TalkMode::Continuous);
+        assert_eq!(
+            Settings::from_store(&stored).talk_mode,
+            TalkMode::Continuous
+        );
     }
 
     #[test]

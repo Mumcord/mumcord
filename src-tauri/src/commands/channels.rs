@@ -276,6 +276,35 @@ pub async fn channel_passwords_remove(
         .await?)
 }
 
+/// Whether an access token is already stored for the server (issue #870); the stored tokens
+/// themselves are never handed out.
+#[tauri::command]
+#[specta::specta]
+pub async fn access_token_known(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    token: String,
+) -> ApiResult<bool> {
+    Ok(engine
+        .access_token_known(to_engine_server_id(server_id), token)
+        .await?)
+}
+
+/// Adds an access token to the server, with an optional local-only label; a connected server
+/// gets it at once (issue #870).
+#[tauri::command]
+#[specta::specta]
+pub async fn access_token_add(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    token: String,
+    label: Option<String>,
+) -> ApiResult<()> {
+    Ok(engine
+        .access_token_add(to_engine_server_id(server_id), token, label)
+        .await?)
+}
+
 /// Fetches a description the server announced only by its hash (FR-1.48b). The text arrives
 /// as `ChannelUpserted`; repeated calls for the same description send nothing.
 #[tauri::command]

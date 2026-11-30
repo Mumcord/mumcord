@@ -1,0 +1,48 @@
+{
+  "title": "公共服务器",
+  "loading": "正在加载列表…",
+  "subtitle": "因你打开此页面而加载 · 显示 {{shown}} / {{total}} 个",
+  "search": "按名称、地址或国家搜索",
+  "refresh": "刷新",
+  "retry": "重试",
+  "loadFailed": "无法加载公共服务器列表。请检查网络连接后重试。",
+  "noMatch": "没有匹配你搜索和筛选条件的服务器。",
+  "saveFailed": "服务器无法添加。请重试。",
+  "filters": {
+    "label": "筛选",
+    "country": "国家",
+    "anyCountry": "任何国家",
+    "ping": "Ping",
+    "anyPing": "任何 Ping",
+    "pingBelow": "低于 {{ms}} ms",
+    "hideEmpty": "隐藏空服务器",
+    "hideFull": "隐藏已满服务器"
+  },
+  "sortedBy": "排序：{{column}}",
+  "columns": {
+    "name": "名称",
+    "country": "国家",
+    "ping": "Ping",
+    "users": "用户",
+    "actions": "操作"
+  },
+  "badge": {
+    "empty": "空",
+    "full": "已满"
+  },
+  "users": "{{users}} / {{max}}",
+  "unknown": "尚不清楚",
+  "measuring": "正在测量",
+  "noAnswer": "无响应",
+  "ms": "{{ms}} ms",
+  "connect": "连接",
+  "connectTo": "连接到 {{server}}",
+  "favourite": "收藏",
+  "favouriteServer": "将 {{server}} 添加到你的服务器",
+  "saved": "已保存",
+  "savedAs": "{{server}} 已在你的服务器中",
+  "announce": {
+    "saved": "{{server}} 已添加到你的服务器"
+  },
+  "note": "只有你能看到的行会被 Ping，一次几个。在你连接之前，不会向服务器发送其他内容。"
+}
