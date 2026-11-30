@@ -3914,11 +3914,21 @@ impl Inner {
     /// several connects and reconnects cost one read (and at most one OS prompt).
     async fn identity_by_id(&self, id: IdentityId) -> EngineResult<Option<Identity>> {
         let secrets = self.secrets.clone();
-        self.rt
+        // An OS prompt that nobody can see (e.g. macOS asking another app's permission) blocks
+        // this read for good; the pair of lines shows such a hang in the log.
+        tracing::info!(identity_id = id, "reading identity from secure storage");
+        let identity = self
+            .rt
             .spawn_blocking(move || secrets.load_identity(id))
             .await
             .map_err(|e| EngineError::internal(e.to_string()))?
-            .map_err(store_error)
+            .map_err(store_error)?;
+        tracing::info!(
+            identity_id = id,
+            found = identity.is_some(),
+            "identity read"
+        );
+        Ok(identity)
     }
 
     /// Id of the default identity, or `None` before the wizard created one.
