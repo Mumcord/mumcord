@@ -120,6 +120,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             channels::channel_passwords,
             channels::channel_password_rename,
             channels::channel_passwords_remove,
+            channels::access_token_known,
+            channels::access_token_add,
             channels::channel_description_request,
             people::person_move,
             people::person_set_volume,

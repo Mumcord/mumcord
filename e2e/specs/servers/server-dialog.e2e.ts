@@ -185,7 +185,7 @@ describe("add and edit server dialog (issue #151, AC-3.20 – AC-3.29)", functio
   it("AC-3.25: the tab list works with the keyboard, Escape returns the focus to the opener", async () => {
     await openAddDialog();
     await tabTo((f) => f.role === "tab", "the tab list");
-    for (const name of ["Identity", "Passwords", "Behaviour", "Connection"]) {
+    for (const name of ["Identity", "Passwords & tokens", "Behaviour", "Connection"]) {
       await browser.keys(["ArrowRight"]);
       expect(await tab(name).getAttribute("aria-selected")).toBe("true");
     }
@@ -333,7 +333,7 @@ describe("add and edit server dialog (issue #151, AC-3.20 – AC-3.29)", functio
     await fill("Address", "localhost");
     await fill("Port", String(testenv.ports.v15b));
     await fill("Your name on this server", "qa-wrong");
-    await dialogTab("Passwords");
+    await dialogTab("Passwords & tokens");
     await fill("Server password (optional)", "not-the-password");
     await dialogTab("Connection");
     await runTestConnection();
@@ -357,7 +357,7 @@ describe("add and edit server dialog (issue #151, AC-3.20 – AC-3.29)", functio
     // The same four tabs for Add and Edit are asserted in ui/src/features/servers/servers.test.tsx
     // ("groups the fields in four tabs and starts on Connection"); here the values must survive.
     await openAddDialog();
-    for (const name of ["Connection", "Identity", "Passwords", "Behaviour"]) {
+    for (const name of ["Connection", "Identity", "Passwords & tokens", "Behaviour"]) {
       expect(await tab(name).isExisting()).toBe(true);
     }
     await fill("Address", "localhost");

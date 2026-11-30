@@ -124,6 +124,16 @@ export const commands = {
 	/**  Removes stored channel passwords by their position in the list. */
 	channelPasswordsRemove: (serverId: number, indices: number[], options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_passwords_remove", { serverId, indices }, options)),
 	/**
+	 *  Whether an access token is already stored for the server (issue #870); the stored tokens
+	 *  themselves are never handed out.
+	 */
+	accessTokenKnown: (serverId: number, token: string, options?: InvokeOptions) => typedError<boolean, ApiError>(__TAURI_INVOKE("access_token_known", { serverId, token }, options)),
+	/**
+	 *  Adds an access token to the server, with an optional local-only label; a connected server
+	 *  gets it at once (issue #870).
+	 */
+	accessTokenAdd: (serverId: number, token: string, label: string | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("access_token_add", { serverId, token, label }, options)),
+	/**
 	 *  Fetches a description the server announced only by its hash (FR-1.48b). The text arrives
 	 *  as `ChannelUpserted`; repeated calls for the same description send nothing.
 	 */
