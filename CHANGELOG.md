@@ -15,6 +15,7 @@
 - Access tokens per server (issue #870): the edit-server dialog's "Passwords" tab is now "Passwords & tokens" and lets you add the access tokens a server owner gives you, for example for a moderator role or a private channel, each with an optional name that stays on your device. Tokens are kept in your system's secure storage, sent on every connect and, when you save, at once to a server you are connected to. They are listed masked and never shown again, so changing one means removing it and adding the new one; a token already in the list is refused. Remembered channel passwords are listed as their own group below
 
 - Settings → Account & Identity has a "Send to your phone…" button in every build, for the Mumcord Android app: it shows the identities you choose, and optionally your server list, as a loop of QR codes together with an 8-digit code to type on the phone, valid for 2 minutes. Nothing is sent over a network, and saved server passwords and channel access tokens are never included
+- Simplified Chinese (简体中文) as a UI language, in the language picker and the tray menu. Mumcord picks it automatically when the system language is Chinese (China, Singapore or Simplified script); Traditional Chinese systems keep their next preferred language. Thanks to @zenggetothere for the translation (#933)
 
 ### Changed
 
@@ -28,6 +29,7 @@
 
 ### Fixed
 
+- Windows: two likely causes of screen sharing crashing Mumcord within seconds (`STATUS_HEAP_CORRUPTION`, issue #931) are fixed. The screen capture now protects its graphics device while the capture and the encoder use it from different threads, and a resolution change (for example stepping down from 720p to 480p on a slow connection) now starts a fresh video encoder instead of resizing the running VP9 encoder in place, which is known to corrupt the video library's memory. A fresh encoder begins with a full picture, just as a resize did
 - Importing an identity file with a wrong password says that the password is not correct, instead of the same message as for a file that holds no identity
 - The MUMCORD lettering at the top of the install script lines up again
 - Servers that publish their address as a DNS SRV record (`_mumble._tcp.<domain>`) can be joined by entering just the domain, like in the official Mumble client (issue #859): for an address without a port Mumcord looks up the record and connects to the host and port it names, in the order of its priority and weight, and moves on to the next one when a target cannot be reached. Without a record, or when the lookup fails, it connects to the address on port 64738 as before. An explicitly entered port other than 64738 skips the lookup. This applies to saved servers, `mumble://` links without a port, reconnects, "Test connection" and the online status in the server list; the trusted certificate stays tied to the saved server, so a changed certificate still asks

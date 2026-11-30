@@ -786,6 +786,12 @@ fn encode_loop(
             hub.keyframe_requested.load(Ordering::Relaxed),
             Instant::now(),
         );
+        if encoder
+            .as_deref()
+            .is_some_and(|enc| size_changed(enc, size))
+        {
+            encoder = None;
+        }
         if encoder.is_none() {
             let config = EncoderConfig::new(size.0, size.1, quality.fps, quality.bitrate_kbps);
             match (make_encoder.open)(config, steps.prefs().optimize, codecs.want_av1()) {
@@ -807,15 +813,11 @@ fn encode_loop(
         let Some(enc) = encoder.as_mut() else {
             continue;
         };
-        match reconfigure(enc.as_mut(), size, steps.quality()) {
-            Ok(resized) => keyframe |= resized,
-            Err(e) => {
-                // A hardware encoder may refuse a size it would not open at either (AMF wants
-                // 64x16 blocks); opening anew at the new size falls through to the next encoder.
-                tracing::warn!(error = %e, "screen share encoder refused the new quality; opening it again");
-                encoder = None;
-                continue;
-            }
+        if let Err(e) = reconfigure(enc.as_mut(), steps.quality()) {
+            // Opening anew falls through to the next encoder of the selection.
+            tracing::warn!(error = %e, "screen share encoder refused the new quality; opening it again");
+            encoder = None;
+            continue;
         }
         hub.step_fps.store(quality.fps, Ordering::Relaxed);
         let top_layer = enc.temporal_layers().saturating_sub(1);
@@ -1024,26 +1026,29 @@ fn log_quality(q: Quality) {
     );
 }
 
-/// Moves the encoder to `size` and the step's frame rate and bitrate; true when the size
-/// changed, which needs a keyframe because not every WebCodecs decoder follows a size change on
-/// an inter frame.
-fn reconfigure(
-    enc: &mut dyn VideoEncoder,
-    size: (u32, u32),
-    quality: Quality,
-) -> hwcodec::Result<bool> {
+/// Whether a picture of `size` needs a new encoder. A size change always opens one instead of
+/// resizing the running encoder: libvpx corrupts its heap when a running multi-threaded VP9
+/// encoder with temporal layers is reconfigured to another size (#931, `STATUS_HEAP_CORRUPTION`
+/// on Windows), and a hardware encoder may refuse a size it would not open at either (AMF wants
+/// 64x16 blocks), so opening anew also falls through to the next encoder. The new encoder starts
+/// on a keyframe, which a size change needs anyway because not every WebCodecs decoder follows a
+/// size change on an inter frame.
+fn size_changed(enc: &dyn VideoEncoder, size: (u32, u32)) -> bool {
     let current = enc.config();
-    let resized = (current.width, current.height) != size;
-    if resized {
-        enc.set_resolution(size.0, size.1)?;
-    }
+    (current.width, current.height) != size
+}
+
+/// Moves the encoder to the step's frame rate and bitrate; its size is fixed (see
+/// [`size_changed`]).
+fn reconfigure(enc: &mut dyn VideoEncoder, quality: Quality) -> hwcodec::Result<()> {
+    let current = enc.config();
     if current.fps != quality.fps {
         enc.set_fps(quality.fps)?;
     }
     if current.bitrate_kbps != quality.bitrate_kbps {
         enc.set_bitrate(quality.bitrate_kbps)?;
     }
-    Ok(resized)
+    Ok(())
 }
 
 fn sound_loop(hub: &Hub, mut source: Box<dyn SoundSource>) {
@@ -1397,10 +1402,8 @@ mod tests {
                 pts,
             }])
         }
-        fn set_resolution(&mut self, width: u32, height: u32) -> hwcodec::Result<()> {
-            self.check_size(width, height)?;
-            (self.config.width, self.config.height) = (width, height);
-            Ok(())
+        fn set_resolution(&mut self, _: u32, _: u32) -> hwcodec::Result<()> {
+            panic!("the share opens a new encoder for a new size (#931)");
         }
         fn set_bitrate(&mut self, kbps: u32) -> hwcodec::Result<()> {
             self.config.bitrate_kbps = kbps;
@@ -1488,6 +1491,51 @@ mod tests {
         let stats = wait_for(&media, |s| s.width == 1920 && s.fps > 0);
         assert_eq!((stats.width, stats.height), (1920, 1080));
         assert_eq!(*lock(&opened), [AMD_AV1, SOFTWARE_VP9]);
+    }
+
+    /// A running encoder is never resized, shrinking or growing: libvpx corrupts its heap when
+    /// a running VP9 encoder changes size (#931). `Fake` panics on a resize.
+    #[test]
+    fn a_size_change_opens_a_new_encoder() {
+        use mumcord_store::ScreenResolution;
+        let sizes = Arc::new(Mutex::new(Vec::new()));
+        let log = sizes.clone();
+        let factory = EncoderFactory {
+            offers_av1: false,
+            open: Box::new(move |config: EncoderConfig, _, _| {
+                lock(&log).push((config.width, config.height));
+                let vp9 = Fake {
+                    codec: Codec::Vp9,
+                    config,
+                    delay: Duration::ZERO,
+                    blocks: None,
+                };
+                Ok((Box::new(vp9) as Box<dyn VideoEncoder>, SOFTWARE_VP9))
+            }),
+        };
+        let prefs = QualityPrefs {
+            resolution: ScreenResolution::P1080,
+            ..QualityPrefs::default()
+        };
+        let media = Media::start(
+            Box::new(super::super::capture::TestPattern::default()),
+            prefs,
+            factory,
+        );
+        wait_for(&media, |s| s.fps > 0 && s.width == 1920);
+        media.set_prefs(QualityPrefs {
+            resolution: ScreenResolution::P720,
+            ..prefs
+        });
+        wait_for(&media, |s| s.width == 1280);
+        media.set_prefs(prefs);
+        let stats = wait_for(&media, |s| s.width == 1920);
+        assert_eq!((stats.width, stats.height), (1920, 1080));
+        assert_eq!(*lock(&sizes), [(1920, 1080), (1280, 720), (1920, 1080)]);
+        assert!(
+            stats.keyframes >= 3,
+            "every new encoder starts on a keyframe"
+        );
     }
 
     #[test]
@@ -1675,8 +1723,17 @@ mod tests {
                         .frame(quality.width, quality.height)
                         .expect("pattern");
                     let size = (picture.width(), picture.height());
+                    if encoder
+                        .as_deref()
+                        .is_some_and(|enc| size_changed(enc, size))
+                    {
+                        encoder = None;
+                    }
                     let keyframe = match encoder.as_mut() {
-                        Some(enc) => reconfigure(enc.as_mut(), size, quality).expect("reconfigure"),
+                        Some(enc) => {
+                            reconfigure(enc.as_mut(), quality).expect("reconfigure");
+                            false
+                        }
                         None => {
                             encoder = Some(
                                 super::super::codecs::open_vp9(EncoderConfig::new(

@@ -177,7 +177,8 @@ pub enum Theme {
     Light,
 }
 
-/// UI languages: the 24 official EU languages (FR-1.36), serialised as ISO 639-1 codes.
+/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, serialised as
+/// ISO 639-1 codes.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum Language {
@@ -205,10 +206,11 @@ pub enum Language {
     Sk,
     Sl,
     Sv,
+    Zh,
 }
 
 impl Language {
-    const ALL: [Language; 24] = [
+    const ALL: [Language; 25] = [
         Language::Bg,
         Language::Cs,
         Language::Da,
@@ -233,6 +235,7 @@ impl Language {
         Language::Sk,
         Language::Sl,
         Language::Sv,
+        Language::Zh,
     ];
 
     /// ISO 639-1 code as stored in the settings file.
@@ -262,6 +265,7 @@ impl Language {
             Language::Sk => "sk",
             Language::Sl => "sl",
             Language::Sv => "sv",
+            Language::Zh => "zh",
         }
     }
 

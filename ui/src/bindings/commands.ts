@@ -3135,8 +3135,11 @@ export type KnownGame = {
 	blocklist: BlocklistInfo | null,
 };
 
-/**  UI languages: the 24 official EU languages (FR-1.36), serialised as ISO 639-1 codes. */
-export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hr" | "hu" | "it" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv";
+/**
+ *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, serialised as
+ *  ISO 639-1 codes.
+ */
+export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hr" | "hu" | "it" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "zh";
 
 /**
  *  Estimated mouth-to-ear latency and its parts (issue #156), in microseconds (integers, as

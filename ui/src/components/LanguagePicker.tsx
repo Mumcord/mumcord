@@ -20,7 +20,7 @@ interface LanguagePickerProps {
   onChange: (language: Language | null) => void;
 }
 
-/** Searchable picker for the UI language: "Follow system" or one of the 24 EU languages (FR-1.36). */
+/** Searchable picker for the UI language: "Follow system" or one of the supported languages. */
 export function LanguagePicker({ id, value, onChange }: LanguagePickerProps) {
   const { t } = useTranslation("settings");
   return (

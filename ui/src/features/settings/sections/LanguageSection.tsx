@@ -4,7 +4,7 @@ import { LanguagePicker } from "../../../components/LanguagePicker";
 import { Group } from "../components/Section";
 import type { SettingsSectionProps } from "./types";
 
-/** Follow the OS or pick one of the 24 official EU languages (FR-1.36). */
+/** Follow the OS or pick one of the supported UI languages (FR-1.36). */
 export function LanguageCard({ settings, update }: SettingsSectionProps) {
   const { t } = useTranslation("settings");
   const id = useId();

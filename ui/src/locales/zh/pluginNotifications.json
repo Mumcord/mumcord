@@ -1,0 +1,34 @@
+{
+  "type": "插件",
+  "autoOff": {
+    "title": "{{name}} 已被关闭",
+    "body": "反复崩溃后已关闭",
+    "open": "在插件中显示"
+  },
+  "pictureRefused": {
+    "title": "{{name}} 无法使用该图片",
+    "body": "无法使用此图片。请使用不超过 10 MB 的 PNG、JPEG 或 WebP 文件。"
+  },
+  "update": {
+    "title": "{{name}} 的更新",
+    "body": "版本 {{version}} 正在“更新”标签页中等待",
+    "open": "显示更新"
+  },
+  "suggestion": {
+    "title": "此服务器使用 {{name}}",
+    "noReason": "由服务器推荐",
+    "install": "安装…",
+    "installLabel": "安装 {{name}}",
+    "addRepositoryLabel": "为 {{name}} 添加仓库",
+    "details": "查看详情",
+    "detailsLabel": "{{name}} 的详情",
+    "notNow": "暂不",
+    "notNowLabel": "暂时隐藏 {{name}}",
+    "dontAsk": "此服务器不再询问",
+    "recommended": "推荐",
+    "official": "官方",
+    "unofficial": "非官方 · {{host}}",
+    "footer": "推荐永远不会自行安装任何内容。服务器不会知道你安装了什么。"
+  },
+  "failed": "操作未成功。请重试。"
+}

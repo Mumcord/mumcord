@@ -1,0 +1,57 @@
+{
+  "title": "与这些网站通信",
+  "intro": "{{plugin}} 及其页面只能与以下网站发送和接收数据：",
+  "introUpdate": "{{plugin}} 及其页面随后可以访问：",
+  "privacy": "这些网站可以看到你的 IP 地址以及 {{plugin}} 发送给它们的任何内容。",
+  "includesNames": "这可能包括你频道中人员的名称。",
+  "listLabel": "网站",
+  "changesLabel": "变更",
+  "new": "新",
+  "changed": "已更改",
+  "notOwnDomain": "其中一个不在插件自己的域名上。",
+  "details": {
+    "title": "它通信的网站",
+    "text": "{{plugin}} 及其页面只能访问这些。你在 {{date}} 批准了它们；添加新网站的更新会等待你的批准。",
+    "lastRequest": "上次请求",
+    "requestsToday": "今日请求",
+    "requestsTodayValue": "{{count}}（已阻止：{{blocked}}）",
+    "none": "还没有",
+    "wherePlace": "显示位置",
+    "places": {
+      "stage": "媒体区域",
+      "side-panel": "侧面板",
+      "dialog": "对话框",
+      "panel": "插件栏",
+      "appMenu": "Apps 菜单 · {{count}} 项",
+      "chat": "聊天卡片"
+    },
+    "ownCode": "自有代码",
+    "sealedPage": "密封页面",
+    "sealedPageText": "{{entry}} · {{size}} · 无法访问 Mumcord、文件、麦克风、摄像头或剪贴板",
+    "sealedPageTextNoSize": "{{entry}} · 无法访问 Mumcord、文件、麦克风、摄像头或剪贴板",
+    "relayAsks": "请求使用它 · 你在安装时决定",
+    "securityTitle": "安全",
+    "relayData": "中继数据",
+    "relayOff": "关闭 ·",
+    "relayOn": "开启",
+    "turnOnInPermissions": "在权限中开启",
+    "tags": {
+      "webview": "自有网页内容",
+      "origins": "{{count}} 个网站",
+      "stage": "媒体区域",
+      "sidePanel": "侧面板",
+      "relay": "中继数据",
+      "appMenu": "Apps 菜单"
+    }
+  },
+  "update": {
+    "wantsNew_other": "此更新想要与 {{count}} 个新网站通信。",
+    "staysOn": "{{plugin}} 在你决定之前保持在 {{version}}。",
+    "banner_other": "{{count}} 个更新在等待你。添加权限或网站的更新永远不会自动安装。",
+    "noOther": "没有其他权限变化。",
+    "whatsNew": "{{version}} 的新内容",
+    "skipKeeps": "跳过可让 {{version}} 继续工作。",
+    "skip": "跳过此版本",
+    "allow": "允许并更新"
+  }
+}
