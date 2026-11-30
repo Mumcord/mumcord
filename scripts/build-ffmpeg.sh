@@ -72,7 +72,7 @@ trap 'rm -rf "$work"' EXIT
 fetch() {
   local url=$1 sha256=$2 file
   file="$work/$(basename "$url")"
-  curl -fsSL -o "$file" "$url"
+  curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o "$file" "$url"
   echo "$sha256  $file" | sha256sum -c --quiet -
   tar -xJf "$file" -C "$work"
 }
