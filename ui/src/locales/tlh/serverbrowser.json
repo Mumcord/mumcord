@@ -1,48 +1,48 @@
 {
-  "title": "Public servers",
-  "loading": "Loading the list…",
-  "subtitle": "Loaded because you opened this page · {{shown}} of {{total}} shown",
-  "search": "Search by name, address or country",
-  "refresh": "Refresh",
-  "retry": "Try again",
-  "loadFailed": "The public server list could not be loaded. Check your internet connection and try again.",
-  "noMatch": "No server matches your search and filters.",
-  "saveFailed": "The server could not be added. Please try again.",
+  "title": "jabwI'mey Hoch",
+  "loading": "tetlh lI'lu'taH…",
+  "subtitle": "nav DapoSmoHmo' lI'lu'pu' · {{shown}} / {{total}} 'anglu'",
+  "search": "pong, Daq pagh Sep yInej",
+  "refresh": "yIchu'moH",
+  "retry": "yInIDqa'",
+  "loadFailed": "jabwI'mey Hoch tetlh lI'laHbe'lu'. Hoch De' Daqmey rarghachlIj yInuD 'ej yInIDqa'.",
+  "noMatch": "nejghachlIj SeHlawlIj je rapbogh jabwI' tu'lu'be'.",
+  "saveFailed": "jabwI' chellaHbe'lu'. yInIDqa'.",
   "filters": {
-    "label": "Filters",
-    "country": "Country",
-    "anyCountry": "Any country",
+    "label": "SeHlaw",
+    "country": "Sep",
+    "anyCountry": "Sep Hoch",
     "ping": "Ping",
-    "anyPing": "Any ping",
-    "pingBelow": "Under {{ms}} ms",
-    "hideEmpty": "Hide empty",
-    "hideFull": "Hide full"
+    "anyPing": "Ping Hoch",
+    "pingBelow": "{{ms}} ms puS",
+    "hideEmpty": "chIm yIso'",
+    "hideFull": "teb yIso'"
   },
-  "sortedBy": "Sort: {{column}}",
+  "sortedBy": "mIr: {{column}}",
   "columns": {
-    "name": "Name",
-    "country": "Country",
+    "name": "pong",
+    "country": "Sep",
     "ping": "Ping",
-    "users": "Users",
-    "actions": "Actions"
+    "users": "lo'wI'pu'",
+    "actions": "vangmey"
   },
   "badge": {
-    "empty": "Empty",
-    "full": "Full"
+    "empty": "chIm",
+    "full": "teb"
   },
   "users": "{{users}} / {{max}}",
-  "unknown": "Not known yet",
-  "measuring": "Measuring",
-  "noAnswer": "No answer",
+  "unknown": "Sovbe'lu'taH",
+  "measuring": "juvlu'taH",
+  "noAnswer": "jangbe'",
   "ms": "{{ms}} ms",
-  "connect": "Connect",
-  "connectTo": "Connect to {{server}}",
-  "favourite": "Favourite",
-  "favouriteServer": "Add {{server}} to your servers",
-  "saved": "Saved",
-  "savedAs": "{{server}} is in your servers",
+  "connect": "yIrar",
+  "connectTo": "{{server}}Daq yIrar",
+  "favourite": "parHa'",
+  "favouriteServer": "jabwI'meylIjDaq {{server}} yIchel",
+  "saved": "pollu'pu'",
+  "savedAs": "jabwI'meylIjDaq {{server}} tu'lu'",
   "announce": {
-    "saved": "{{server}} added to your servers"
+    "saved": "jabwI'meylIjDaq {{server}} chellu'pu'"
   },
-  "note": "Only the rows you can see are pinged, a few at a time. Nothing else is sent to a server until you connect."
+  "note": "mu'tlheghmey Daleghbogh neH Ping ngeHlu', wa'logh puS neH. bIrarpa' latlh vay' jabwI'vaD ngeHlu'be'."
 }
