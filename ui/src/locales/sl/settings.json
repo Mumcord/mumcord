@@ -202,8 +202,8 @@
     "talkModeLegend": "Kako želiš govoriti?",
     "voiceActivation": "Glasovna aktivacija – pošilja, ko govoriš",
     "pushToTalk": "Push-to-talk – pošilja, medtem ko držiš tipko",
-    "continuous": "Always on – sends all the time",
-    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
+    "continuous": "Vedno vklopljeno – pošilja ves čas",
+    "continuousHint": "Vse, kar zajame tvoj mikrofon, se pošilja, dokler se ne utišaš.",
     "unavailable": {
       "waylandNoPortal": "Push-to-talk ni na voljo: tvoje namizje ne ponuja globalnih bližnjic.",
       "registrationFailed": "Push-to-talk ni na voljo: bližnjice ni bilo mogoče registrirati.",

@@ -199,8 +199,8 @@
     "talkModeLegend": "Kā tu vēlies runāt?",
     "voiceActivation": "Balss aktivizācija – sūta, kad tu runā",
     "pushToTalk": "Push-to-talk – sūta, kamēr tu tur taustiņu",
-    "continuous": "Always on – sends all the time",
-    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
+    "continuous": "Vienmēr ieslēgts – sūta visu laiku",
+    "continuousHint": "Viss, ko uztver tavs mikrofons, tiek sūtīts, līdz tu sevi apklusini.",
     "unavailable": {
       "waylandNoPortal": "Push-to-talk nav pieejams: tava darbvirsma nepiedāvā globālos īsinājumtaustiņus.",
       "registrationFailed": "Push-to-talk nav pieejams: īsinājumtaustiņu neizdevās reģistrēt.",

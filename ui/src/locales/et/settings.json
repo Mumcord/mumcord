@@ -196,8 +196,8 @@
     "talkModeLegend": "Kuidas soovid rääkida?",
     "voiceActivation": "Hääleaktiveerimine – saadab, kui räägid",
     "pushToTalk": "Push-to-talk – saadab, kuni hoiad klahvi all",
-    "continuous": "Always on – sends all the time",
-    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
+    "continuous": "Alati sees – saadab kogu aeg",
+    "continuousHint": "Kõik, mida su mikrofon kuuleb, saadetakse, kuni end vaigistad.",
     "unavailable": {
       "waylandNoPortal": "Push-to-talk pole saadaval: sinu töölaud ei paku globaalseid kiirklahve.",
       "registrationFailed": "Push-to-talk pole saadaval: kiirklahvi ei õnnestunud registreerida.",

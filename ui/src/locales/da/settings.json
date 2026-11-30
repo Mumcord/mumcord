@@ -196,8 +196,8 @@
     "talkModeLegend": "Hvordan vil du tale?",
     "voiceActivation": "Stemmeaktivering – sender, når du taler",
     "pushToTalk": "Push-to-talk – sender, mens du holder en tast nede",
-    "continuous": "Always on – sends all the time",
-    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
+    "continuous": "Altid til – sender hele tiden",
+    "continuousHint": "Alt, hvad din mikrofon opfanger, sendes, indtil du slår mikrofonen fra.",
     "unavailable": {
       "waylandNoPortal": "Push-to-talk er ikke tilgængelig: dit skrivebord tilbyder ikke globale genveje.",
       "registrationFailed": "Push-to-talk er ikke tilgængelig: genvejen kunne ikke registreres.",

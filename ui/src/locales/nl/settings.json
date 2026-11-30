@@ -196,8 +196,8 @@
     "talkModeLegend": "Hoe wil je praten?",
     "voiceActivation": "Spraakactivering – verzendt zodra je praat",
     "pushToTalk": "Push-to-talk – verzendt zolang je een toets ingedrukt houdt",
-    "continuous": "Always on – sends all the time",
-    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
+    "continuous": "Altijd aan – verzendt de hele tijd",
+    "continuousHint": "Alles wat je microfoon opvangt, wordt verzonden totdat je jezelf dempt.",
     "unavailable": {
       "waylandNoPortal": "Push-to-talk is niet beschikbaar: je desktop biedt geen globale sneltoetsen.",
       "registrationFailed": "Push-to-talk is niet beschikbaar: de sneltoets kon niet worden geregistreerd.",
