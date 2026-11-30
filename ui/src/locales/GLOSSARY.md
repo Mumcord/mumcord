@@ -2260,3 +2260,22 @@ Klingon is a constructed language; `tlh` is its ISO 639-2/639-3 code (there is n
 | OK                         | lu'                                                          | canon acknowledgement; replaces "OK"                |
 | permission names (lists)   | bare verb stem ("ghIm", "vIHmoH", "jIH yI'ang" → "jIH 'ang") | no yI- prefix                                       |
 | quotes                     | “…”                                                          | never straight "…"                                  |
+| website                    | De' Daq                                                      |                                                     |
+| internet                   | Hoch De' Daqmey                                              |                                                     |
+| security score             | Hung mI'                                                     |                                                     |
+| risk (low/medium/high)     | Qob mach / motlh / tIn                                       |                                                     |
+| version                    | ghunmeH De'                                                  |                                                     |
+| official                   | Mumcord vo'                                                  | "from Mumcord"                                      |
+| clipboard                  | lIngmeH Daq                                                  |                                                     |
+| Do Not Disturb             | HInuQQo'                                                     | "don't annoy me!"                                   |
+| theme                      | rItlh                                                        | canon rItlh = paint                                 |
+| arrow keys                 | naQjejHom leQmey                                             |                                                     |
+| mouse                      | vIHwI'                                                       | "mover"                                             |
+| apps                       | ghunmey                                                      |                                                     |
+| tab                        | 'ay'                                                         | canon 'ay' = section                                |
+| online                     | naDev                                                        | "here"                                              |
+| web page                   | De' Daq nav                                                  |                                                     |
+| unofficial                 | nov                                                          | canon nov = alien                                   |
+| media area                 | HaSta Daq                                                    | "display place"                                     |
+| key (signing key)          | ngaQHa'moHwI'                                                | "unlocker"                                          |
+| mirror (repository)        | cha'DIch Daq                                                 | "second place"                                      |
