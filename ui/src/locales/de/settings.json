@@ -196,8 +196,8 @@
     "talkModeLegend": "Wie möchtest du sprechen?",
     "voiceActivation": "Sprachaktivierung – sendet, wenn du sprichst",
     "pushToTalk": "Push-to-Talk – sendet, solange du eine Taste hältst",
-    "continuous": "Always on – sends all the time",
-    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
+    "continuous": "Immer an – sendet die ganze Zeit",
+    "continuousHint": "Alles, was dein Mikrofon aufnimmt, wird gesendet, bis du dich stummschaltest.",
     "unavailable": {
       "waylandNoPortal": "Push-to-Talk ist nicht verfügbar: Deine Arbeitsumgebung bietet keine globalen Tastenkürzel.",
       "registrationFailed": "Push-to-Talk ist nicht verfügbar: Das Tastenkürzel konnte nicht registriert werden.",

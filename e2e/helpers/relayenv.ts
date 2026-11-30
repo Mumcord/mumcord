@@ -49,8 +49,14 @@ export function relayAvailable(): boolean {
  * Parallel instances (QA agents): `MUMPEER_PORT_BASE` shifts the ports (Mumble server base,
  * relay base+1, API base+2) and `MUMPEER_PROJECT` names the compose project; testenv/up.sh,
  * down.sh and this module read the same variables.
+ *
+ * The default sits below the kernel's ephemeral range (32768-60999). testenv's own default, 44758,
+ * lies inside it: any outgoing loopback connection of the app, a bot or the driver may take
+ * 127.0.0.1:44760 as its local port, and the relay then fails with "cannot listen on API …
+ * Address in use" until that connection ends. Set here, up.sh and down.sh inherit it.
  */
-const portBase = Number(process.env.MUMPEER_PORT_BASE ?? 44758);
+process.env.MUMPEER_PORT_BASE ??= "28758";
+const portBase = Number(process.env.MUMPEER_PORT_BASE);
 
 let current: Relay | undefined;
 
@@ -156,10 +162,38 @@ export async function startRelay(
   if (opts.image) env.MUMPEER_IMAGE = opts.image;
   if (opts.botImage) env.MUMBOT_IMAGE = opts.botImage;
   // up.sh recreates the relay and the server with the new profile; no stop needed in between.
-  await runOk(testenvScript("up.sh"), [], env);
+  try {
+    await runOk(testenvScript("up.sh"), [], env);
+  } catch (error) {
+    throw new Error(`${(error as Error).message}\n${portHolders(current)}`, { cause: error });
+  }
   writeState({ config, dirty: state.dirty });
   publish(current);
   return current;
+}
+
+/**
+ * The TCP sockets on the environment's ports, from /proc/net/tcp{,6}, so a failed start names
+ * what holds a port: a listener, or a connection that took it as its local port.
+ */
+function portHolders(r: Relay): string {
+  const ports = new Set([r.port, r.relayPort, r.apiPort]);
+  const lines: string[] = [];
+  for (const file of ["/proc/net/tcp", "/proc/net/tcp6"]) {
+    if (!existsSync(file)) continue;
+    for (const row of readFileSync(file, "utf8").trim().split("\n").slice(1)) {
+      const [, local = "", remote = "", state = "?"] = row.trim().split(/\s+/);
+      const port = parseInt(local.split(":")[1] ?? "", 16);
+      if (!ports.has(port)) continue;
+      const peer = parseInt(remote.split(":")[1] ?? "", 16);
+      lines.push(
+        `  ${file}: local port ${String(port)}, peer port ${String(peer)}, state ${state}`,
+      );
+    }
+  }
+  return lines.length > 0
+    ? `TCP sockets on the relay ports (state 0A = listening, 01 = connected):\n${lines.join("\n")}`
+    : "no TCP socket on the relay ports";
 }
 
 function publish(r: Relay): void {
