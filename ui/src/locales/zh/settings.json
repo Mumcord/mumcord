@@ -58,10 +58,8 @@
     "label": "搜索设置",
     "results": "搜索结果",
     "empty": "没有匹配“{{query}}”的设置。",
-    "count_one": "找到 {{count}} 项设置",
     "count_other": "找到 {{count}} 项设置",
     "shortcut": "Ctrl F",
-    "groupCount_one": "{{count}} 个结果",
     "groupCount_other": "{{count}} 个结果"
   },
   "errors": {
@@ -139,7 +137,6 @@
     "phoneSelectionLabel": "要发送的内容",
     "phoneIdentity": "身份：{{identity}}",
     "phoneIdentityDefault": "身份：{{identity}}（默认）",
-    "phoneServers_one": "服务器列表（{{count}} 个服务器）",
     "phoneServers_other": "服务器列表（{{count}} 个服务器）",
     "phoneNothingSelected": "请至少选择一项。",
     "phoneShow": "显示代码",
@@ -295,7 +292,6 @@
       "noPeople": "此服务器上当前没有其他人。",
       "noServer": "连接到服务器以选择人员或频道。",
       "missingChannel": "{{channel}}（不在此服务器上）",
-      "summaryPeople_one": "{{count}} 人 · 耳语",
       "summaryPeople_other": "{{count}} 人 · 耳语",
       "summaryChannel": "仅频道 · 喊话",
       "summaryChannelTree": "频道及子频道 · 喊话",
@@ -652,7 +648,6 @@
     "webPending": "Web 引擎缓存将在 Mumcord 下次启动时移除。"
   },
   "retention": {
-    "days_one": "{{count}} 天",
     "days_other": "{{count}} 天"
   },
   "nowGaming": {
@@ -778,7 +773,6 @@
       "pacer": "节流"
     },
     "details": "{{time}} 处数据包的详情",
-    "toUsers_one": "→ {{count}} 个用户",
     "toUsers_other": "→ {{count}} 个用户",
     "delayed": "延迟 {{ms}} ms",
     "notDelayed": "未延迟",
@@ -958,10 +952,8 @@
     },
     "channelSwitchBack": "切回稳定版会保持你的当前版本，直到下一个正式版本发布。",
     "interval": "检查更新",
-    "intervalHint_one": "启动时以及每小时",
     "intervalHint_other": "启动时以及每 {{count}} 小时",
     "intervalWeekHint": "启动时以及每周一次",
-    "intervalHours_one": "每小时",
     "intervalHours_other": "每 {{count}} 小时",
     "intervalWeek": "每周一次",
     "state": {
@@ -1007,7 +999,6 @@
     "heading": "当前预设",
     "none": "无预设",
     "customised": "{{preset}}，已自定义",
-    "changed_one": "自设置以来更改了 {{count}} 项设置",
     "changed_other": "自设置以来更改了 {{count}} 项设置",
     "unchanged": "自设置以来无更改",
     "switch": "切换",
@@ -1249,7 +1240,6 @@
     "effectBest": "最佳（显卡）",
     "effectLight": "轻量（省电）",
     "effectHint": "自动会尽可能使用显卡，并在使用电池或电脑繁忙时切换到轻量。",
-    "ownImages_one": "你自己的背景图片保留在此设备上（已保存 {{count}} 张）。只会发送处理后的画面。",
     "ownImages_other": "你自己的背景图片保留在此设备上（已保存 {{count}} 张）。只会发送处理后的画面。",
     "manageImages": "管理图片",
     "imagesTitle": "你的背景图片",
@@ -1316,7 +1306,6 @@
     "confirmDeleteTitle": "删除崩溃报告？",
     "confirmDeleteAllTitle": "删除所有崩溃报告？",
     "confirmDeleteText": "{{when}} 的报告将从此电脑移除。",
-    "confirmDeleteAllText_one": "{{count}} 份报告将从此电脑移除。",
     "confirmDeleteAllText_other": "{{count}} 份报告将从此电脑移除。",
     "noticeTitle": "Mumcord 意外关闭",
     "noticeText": "一份崩溃报告已保存在此电脑上。只有你报告崩溃时才会发送。将其复制到错误报告中或报告它有助于我们修复问题。",

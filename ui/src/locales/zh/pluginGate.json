@@ -31,9 +31,7 @@
     "panel": "插件栏"
   },
   "highRiskParts": {
-    "webPagesAndWebsites_one": "它可以打开自己的网页并与你无法核实的 {{count}} 个网站通信。",
     "webPagesAndWebsites_other": "它可以打开自己的网页并与你无法核实的 {{count}} 个网站通信。",
-    "websites_one": "它可以与你无法核实的 {{count}} 个网站通信。",
     "websites_other": "它可以与你无法核实的 {{count}} 个网站通信。",
     "webPages": "它可以打开自己的网页。",
     "cantSee": "Mumcord 无法看到这些网站向插件发送什么，也无法看到插件向它们发送什么。",

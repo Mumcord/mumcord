@@ -201,9 +201,6 @@
     "deleteTitle": "删除频道 {{channel}}？",
     "deleteEmpty": "没有人在其中，也没有子频道。",
     "deleteConfirm": "删除",
-    "moveWith_one": "1 个子频道将随之移动。",
-    "deleteSubs_one": "1 个子频道也将被删除。",
-    "deletePeople_one": "1 人将被移动到 {{parent}}。",
     "moveWith_other": "{{count}} 个子频道将随之移动。",
     "deleteSubs_other": "{{count}} 个子频道也将被删除。",
     "deletePeople_other": "{{count}} 人将被移动到 {{parent}}。",
@@ -373,7 +370,6 @@
       "dialogTitle": "{{group}} 可以在 {{channel}} 中做什么",
       "dialogHint": "为便于比较，会一并显示“所有人”。",
       "openWho": "在“{{view}}”中打开",
-      "memberCount_one": "{{count}} 名成员",
       "memberCount_other": "{{count}} 名成员"
     },
     "readOnly": "你已无法编辑这些权限。",

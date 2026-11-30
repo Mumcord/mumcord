@@ -3,9 +3,7 @@
   "channel": "#{{name}}",
   "unknownChannel": "一个频道",
   "line": "{{sender}}：{{preview}}",
-  "groupedChannel_one": "{{name}} 中 {{count}} 条新消息",
   "groupedChannel_other": "{{name}} 中 {{count}} 条新消息",
-  "groupedPrivate_one": "来自 {{name}} 的 {{count}} 条新消息",
   "groupedPrivate_other": "来自 {{name}} 的 {{count}} 条新消息",
   "image": "发送了一张图片",
   "open": "打开聊天",
@@ -14,7 +12,6 @@
   "withServer": "{{server}} · {{what}}",
   "centre": {
     "title": "通知",
-    "bellUnread_one": "通知，{{count}} 条未读",
     "bellUnread_other": "通知，{{count}} 条未读",
     "shortcut": "Ctrl+Shift+N",
     "markAllRead": "全部标记为已读",
@@ -38,7 +35,6 @@
     "reply": "{{name}} 回复了你的消息",
     "chatRequest": "{{name}} 想与你聊天",
     "messageRequest": "来自 {{name}} 的消息请求",
-    "messageRequestBody_one": "来自标准 Mumble 客户端的 {{count}} 条消息",
     "messageRequestBody_other": "来自标准 Mumble 客户端的 {{count}} 条消息",
     "invite": {
       "watchParty": "{{name}} 邀请你参加一起看",

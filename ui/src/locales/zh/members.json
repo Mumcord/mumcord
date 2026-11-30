@@ -1,5 +1,4 @@
 {
-  "inChannel_one": "在 {{channel}} 中（{{count}}）",
   "inChannel_other": "在 {{channel}} 中（{{count}}）",
   "noChannel": "选择一个频道以查看其中的人员。",
   "nobody": "这里没有人。",
@@ -77,7 +76,6 @@
     "playing": "正在玩",
     "playedFor": "已玩 {{time}}",
     "hoursMinutes": "{{hours}} 小时 {{minutes}} 分钟",
-    "minutes_one": "{{count}} 分钟",
     "minutes_other": "{{count}} 分钟",
     "join": "加入游戏",
     "joinTitle": "加入游戏？",
@@ -100,11 +98,9 @@
   "toggle": {
     "show": "显示成员",
     "hide": "隐藏成员",
-    "showCount_one": "显示成员（{{count}}）",
     "showCount_other": "显示成员（{{count}}）",
     "talkingOne": "{{name}} 正在说话",
     "talkingTwo": "{{first}} 和 {{second}} 正在说话",
-    "talkingMore_one": "{{name}} 和另外 {{count}} 人正在说话",
     "talkingMore_other": "{{name}} 和另外 {{count}} 人正在说话"
   },
   "revokeConsent": {

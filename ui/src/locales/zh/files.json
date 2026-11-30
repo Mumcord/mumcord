@@ -105,10 +105,8 @@
   },
   "sender": {
     "downloadedBy": "由 {{names}} 下载",
-    "inProgress_one": "{{count}} 个下载进行中 · {{details}}",
     "inProgress_other": "{{count}} 个下载进行中 · {{details}}",
     "sendingTo": "正在发送给 {{name}} · {{percent}} %",
-    "waiting_one": "{{count}} 个等待中",
     "waiting_other": "{{count}} 个等待中",
     "sharing": "在你在线期间分享 · 结束于 {{when}}",
     "stop": "停止分享",

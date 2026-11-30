@@ -82,9 +82,7 @@
       "unknown": "大小未知",
       "size": "{{received}} / {{total}} MB",
       "received": "{{received}} MB",
-      "secondsLeft_one": "约剩 {{count}} 秒",
       "secondsLeft_other": "约剩 {{count}} 秒",
-      "minutesLeft_one": "约剩 {{count}} 分钟",
       "minutesLeft_other": "约剩 {{count}} 分钟",
       "cancel": "取消"
     },
@@ -96,7 +94,6 @@
       "checked": "签名和校验和已校验",
       "installed": "已安装",
       "installsOnRestart": "Mumcord 重启时安装",
-      "connected_one": "你连接着 {{count}} 个服务器。重启后 Mumcord 会重新连接并重新加入你的频道。",
       "connected_other": "你连接着 {{count}} 个服务器。重启后 Mumcord 会重新连接并重新加入你的频道。",
       "later": "稍后",
       "restart": "重启以更新",

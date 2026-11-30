@@ -45,10 +45,8 @@
     }
   },
   "update": {
-    "wantsNew_one": "此更新想要与 {{count}} 个新网站通信。",
     "wantsNew_other": "此更新想要与 {{count}} 个新网站通信。",
     "staysOn": "{{plugin}} 在你决定之前保持在 {{version}}。",
-    "banner_one": "{{count}} 个更新在等待你。添加权限或网站的更新永远不会自动安装。",
     "banner_other": "{{count}} 个更新在等待你。添加权限或网站的更新永远不会自动安装。",
     "noOther": "没有其他权限变化。",
     "whatsNew": "{{version}} 的新内容",

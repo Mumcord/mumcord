@@ -56,7 +56,6 @@
     "high": "高"
   },
   "hold": {
-    "newWebsites_one": "此更新想要与 {{count}} 个新网站通信。{{name}} 在你决定之前保持在 {{version}}。",
     "newWebsites_other": "此更新想要与 {{count}} 个新网站通信。{{name}} 在你决定之前保持在 {{version}}。",
     "riskUp": "未自动安装：风险从 {{from}} 上升到 {{to}}。请先查看。",
     "scoreUp": "未自动安装：评分从 {{from}} 上升到 {{to}}。请先查看。",
@@ -75,7 +74,6 @@
     "now": "当前 {{version}}",
     "sameKey": "相同作者密钥",
     "newKey": "新作者密钥",
-    "newWebsites_one": "此更新想要与 {{count}} 个新网站通信。",
     "newWebsites_other": "此更新想要与 {{count}} 个新网站通信。",
     "staysOn": "{{name}} 在你决定之前保持在 {{version}}。",
     "otherDomain": "其中一个不在插件自己的域名上。",
@@ -90,7 +88,6 @@
     "scoreAfter": "更新后（{{version}}）",
     "meterNow": "当前安全评分",
     "meterAfter": "更新后的安全评分",
-    "riskUpBy_one": "风险增加 {{count}} 分",
     "riskUpBy_other": "风险增加 {{count}} 分",
     "asksForMore": "因为此版本请求更多：",
     "permissionsLabel": "新权限",

@@ -81,7 +81,6 @@
   "unofficialText": "{{repository}} 未经 Mumcord 审核。它仍在沙盒中运行，只获得你允许的权限。",
   "checksTitle": "官方检查仍然适用",
   "checksText": "Mumcord 的撤销列表可以关闭它。官方插件使用的名称已被保留。",
-  "metaPermissions_one": "{{count}} 项权限",
   "metaPermissions_other": "{{count}} 项权限",
   "footer": "官方仓库 · 已校验签名索引 · 不会发送关于你的任何信息",
   "factSource": "来源：{{url}}",

@@ -17,13 +17,11 @@
     "loadFailed": "无法加载更早的消息。向上滚动重试。",
     "loadEarlier": "加载更早的消息",
     "syncing": "正在从其他 Mumcord 用户处查找更早的消息…",
-    "syncAdded_one": "已从其他 Mumcord 用户处添加 {{count}} 条更早的消息。",
     "syncAdded_other": "已从其他 Mumcord 用户处添加 {{count}} 条更早的消息。",
     "syncNone": "未找到更早的消息。",
     "syncFailed": "无法在此加载更早的消息。",
     "syncedFrom": "来自 {{name}} 的历史记录",
     "jumpToNewest": "跳到最新",
-    "jumpToNewestUnseen_one": "跳到最新，{{count}} 条新消息",
     "jumpToNewestUnseen_other": "跳到最新，{{count}} 条新消息"
   },
   "format": {
@@ -79,7 +77,6 @@
   "announce": {
     "message": "{{name}}：{{text}}",
     "image": "{{name}} 发送了一张图片",
-    "more_one": "还有 {{count}} 条新消息",
     "more_other": "还有 {{count}} 条新消息"
   },
   "pinned": {
@@ -91,7 +88,6 @@
   },
   "mention": {
     "list": "提及建议",
-    "found_one": "建议：{{count}} 个。使用方向键，然后按 Enter 插入。",
     "found_other": "建议：{{count}} 个。使用方向键，然后按 Enter 插入。",
     "none": "未找到",
     "mentionsYou": "提及了你",
@@ -270,7 +266,6 @@
     "retryLabel": "重新检查 {{server}}",
     "server": "{{server}}",
     "unreachable": "服务器不可达",
-    "warning_one": "此消息中有 {{count}} 个链接会显示凭据",
     "warning_other": "此消息中有 {{count}} 个链接会显示凭据"
   },
   "pluginCard": {
@@ -280,7 +275,6 @@
   },
   "requests": {
     "entry": "消息请求",
-    "entryCount_one": "{{count}} 个请求",
     "entryCount_other": "{{count}} 个请求",
     "title": "消息请求",
     "listLabel": "请求",
@@ -291,7 +285,6 @@
     "metaStandard": "{{server}} · {{time}}",
     "noteFrom": "来自 {{name}} 的备注",
     "explain": "你将私信设置为“仅好友”。接受后 {{name}} 可以给你发消息。拒绝是静默的：{{name}} 只会看到“待处理”。退出 Mumcord 时请求会被清除。",
-    "sentMessages_one": "{{name}} 给你发了 {{count}} 条消息",
     "sentMessages_other": "{{name}} 给你发了 {{count}} 条消息",
     "messagesLabel": "来自 {{name}} 的消息",
     "accept": "接受",
@@ -317,7 +310,6 @@
     "requestMetaMessages": "{{server}} · 给你发了消息 · {{time}}",
     "quote": "“{{text}}”",
     "block": "屏蔽",
-    "showMore_one": "再显示 {{count}} 个请求",
     "showMore_other": "再显示 {{count}} 个请求",
     "showFewer": "显示更少请求",
     "pinnedTitle": "已固定",
@@ -404,7 +396,6 @@
     "audio": "音频播放器已隐藏，因为链接预览和嵌入已在 <settings>设置 > 隐私</settings> 中关闭。",
     "music": "音乐播放器已隐藏，因为链接预览和嵌入已在 <settings>设置 > 隐私</settings> 中关闭。",
     "link": "链接预览已隐藏，因为链接预览和嵌入已在 <settings>设置 > 隐私</settings> 中关闭。",
-    "several_one": "{{count}} 个预览已隐藏，因为链接预览和嵌入已在 <settings>设置 > 隐私</settings> 中关闭。",
     "several_other": "{{count}} 个预览已隐藏，因为链接预览和嵌入已在 <settings>设置 > 隐私</settings> 中关闭。"
   },
   "historyImage": {

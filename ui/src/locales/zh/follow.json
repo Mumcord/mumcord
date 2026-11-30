@@ -1,7 +1,6 @@
 {
   "follow": "关注",
   "unsupported": "关注频道需要运行 1.4 或更新版本的服务器。",
-  "unread_one": "{{count}} 条未读消息",
   "unread_other": "{{count}} 条未读消息",
   "errors": {
     "denied": "服务器不允许你关注此频道。",
@@ -16,7 +15,6 @@
   "notify": {
     "channel": "{{channel}} 中的 {{name}}：{{text}}",
     "private": "{{name}}（私聊）：{{text}}",
-    "more_one": "还有 {{count}} 条新消息",
     "more_other": "还有 {{count}} 条新消息",
     "channelOn": "{{server}} 上 {{channel}} 中的 {{name}}：{{text}}",
     "privateOn": "{{name}}（私聊，{{server}}）：{{text}}"
@@ -39,9 +37,7 @@
     "follow": "关注所有频道",
     "unfollow": "取消关注所有频道",
     "working": "正在关注频道…",
-    "followed_one": "已关注 {{count}} 个频道。",
     "followed_other": "已关注 {{count}} 个频道。",
-    "skipped_one": "跳过 {{count}} 个：{{reasons}}。",
     "skipped_other": "跳过 {{count}} 个：{{reasons}}。",
     "limit": "已达上限",
     "notAllowed": "不允许",
