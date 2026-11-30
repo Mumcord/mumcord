@@ -335,6 +335,7 @@ impl DspChain {
         let open = match controls.mode() {
             TalkMode::VoiceActivation => voice,
             TalkMode::PushToTalk => self.ptt.update(controls.ptt_pressed()),
+            TalkMode::Continuous => true,
         };
         controls.publish_frame(peak, rms, voice, open);
         if open { Gate::Open } else { Gate::Closed }

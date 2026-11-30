@@ -57,6 +57,7 @@ pub(crate) fn apply_dsp(controls: &DspControls, settings: &Settings, echo: EchoC
     controls.set_mode(match settings.talk_mode {
         TalkMode::VoiceActivation => DspTalkMode::VoiceActivation,
         TalkMode::PushToTalk => DspTalkMode::PushToTalk,
+        TalkMode::Continuous => DspTalkMode::Continuous,
     });
 }
 

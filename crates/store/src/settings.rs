@@ -28,6 +28,8 @@ pub enum TalkMode {
     #[default]
     VoiceActivation,
     PushToTalk,
+    /// Always transmit (Mumble's "Continuous"); self-mute still stops sending.
+    Continuous,
 }
 
 /// How voice activation decides to open the mic (FR-1.57, QA.39).
@@ -1662,6 +1664,21 @@ mod tests {
         assert_eq!(
             serde_json::to_string(&P2pMode::RelayFirst).expect("serialise"),
             r#""relay_first""#
+        );
+    }
+
+    #[test]
+    fn continuous_talk_mode_round_trips() {
+        let (_dir, store) = temp_store();
+        let changed = Settings {
+            talk_mode: TalkMode::Continuous,
+            ..Settings::default()
+        };
+        store.save_settings(&changed).expect("save");
+        assert_eq!(store.settings().expect("load"), changed);
+        assert_eq!(
+            load_raw(r#"{"talk_mode":"continuous"}"#).talk_mode,
+            TalkMode::Continuous
         );
     }
 

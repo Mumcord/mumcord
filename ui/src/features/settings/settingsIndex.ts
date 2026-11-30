@@ -124,6 +124,7 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
       "searchTerms.talkMode",
       "voice.voiceActivation",
       "voice.pushToTalk",
+      "voice.continuous",
       "voice.keyCurrent",
     ],
   },

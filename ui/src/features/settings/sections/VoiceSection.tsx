@@ -28,7 +28,10 @@ function mouseAllowed(status: PttMouseStatus | null, settings: Settings): boolea
   );
 }
 
-/** Voice activation or push-to-talk with key capture, and the Linux input options (FR-1.21). */
+/**
+ * Voice activation, push-to-talk with key capture or always on (#862), and the Linux input
+ * options (FR-1.21).
+ */
 export function TalkModeCard({ settings, update }: SettingsSectionProps) {
   const { t } = useTranslation("settings");
   const [availability, setAvailability] = useState<PttAvailability | null>(null);
@@ -106,6 +109,7 @@ export function TalkModeCard({ settings, update }: SettingsSectionProps) {
             label: t("voice.pushToTalk"),
             disabled: unavailable !== null && !ptt && !mouse,
           },
+          { value: "continuous", label: t("voice.continuous") },
         ]}
         onChange={(talkMode) => {
           update({ talkMode });
@@ -116,7 +120,10 @@ export function TalkModeCard({ settings, update }: SettingsSectionProps) {
           {t(`voice.unavailable.${unavailable}`)} {t("voice.suggestVoiceActivation")}
         </p>
       )}
-      {!ptt && (
+      {settings.talkMode === "continuous" && (
+        <p className="settings-hint">{t("voice.continuousHint")}</p>
+      )}
+      {settings.talkMode === "voiceActivation" && (
         <>
           <RadioGroup
             legend={t("voice.sensitivityLegend")}

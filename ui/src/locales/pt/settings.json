@@ -199,6 +199,8 @@
     "talkModeLegend": "Como queres falar?",
     "voiceActivation": "Ativação por voz – envia quando falas",
     "pushToTalk": "Push-to-talk – envia enquanto manténs uma tecla premida",
+    "continuous": "Always on – sends all the time",
+    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
     "unavailable": {
       "waylandNoPortal": "O push-to-talk não está disponível: o teu ambiente de trabalho não oferece atalhos globais.",
       "registrationFailed": "O push-to-talk não está disponível: não foi possível registar o atalho.",

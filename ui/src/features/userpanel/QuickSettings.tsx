@@ -15,7 +15,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { getApi, type PmRule, type Theme } from "../../api";
+import { getApi, type PmRule, type TalkMode, type Theme } from "../../api";
 import { InfoTip } from "../../components/InfoTip";
 import { dndSource, useDnd } from "../dnd/useDnd";
 import { useSettings } from "../settings/useSettings";
@@ -32,6 +32,8 @@ const TIP = "button.info-tip";
 const THEMES: readonly Theme[] = ["system", "dark", "light"];
 
 const PM_RULES: readonly PmRule[] = ["everyone", "friendsOnly", "nobody"];
+
+const TALK_MODES: readonly TalkMode[] = ["voiceActivation", "pushToTalk", "continuous"];
 
 /** The switches inside the collapsible Beta group. */
 const BETA_COUNT = 3;
@@ -425,6 +427,20 @@ export function QuickSettings({
                 update({ nowGaming: !settings.nowGaming });
               },
               !gamingSupported,
+            )}
+          </Section>
+          <Section title={t("quickSettings.voice")}>
+            {choiceRow(
+              t("quickSettings.talkMode"),
+              TALK_MODES.map((talkMode) => ({
+                value: talkMode,
+                label: t(`quickSettings.talk_${talkMode}`),
+                checked: settings.talkMode === talkMode,
+                testId: `quick-talk-${talkMode}`,
+                onSelect: () => {
+                  update({ talkMode });
+                },
+              })),
             )}
           </Section>
           <Section title={t("quickSettings.appearance")}>

@@ -202,6 +202,8 @@
     "talkModeLegend": "Kaip nori kalbėti?",
     "voiceActivation": "Balso aktyvumas – siunčia, kai kalbi",
     "pushToTalk": "Push-to-talk – siunčia, kol laikai klavišą",
+    "continuous": "Always on – sends all the time",
+    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
     "unavailable": {
       "waylandNoPortal": "Push-to-talk nepasiekiama: tavo darbalaukis nesiūlo visuotinių sparčiųjų klavišų.",
       "registrationFailed": "Push-to-talk nepasiekiama: nepavyko užregistruoti sparčiojo klavišo.",
