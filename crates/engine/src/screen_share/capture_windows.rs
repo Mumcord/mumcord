@@ -25,7 +25,7 @@ use windows::Win32::Graphics::Direct3D::{
 use windows::Win32::Graphics::Direct3D11::{
     D3D11_CPU_ACCESS_READ, D3D11_CREATE_DEVICE_BGRA_SUPPORT, D3D11_MAP_READ,
     D3D11_MAPPED_SUBRESOURCE, D3D11_SDK_VERSION, D3D11_TEXTURE2D_DESC, D3D11_USAGE_STAGING,
-    D3D11CreateDevice, ID3D11Device, ID3D11DeviceContext, ID3D11Texture2D,
+    D3D11CreateDevice, ID3D11Device, ID3D11DeviceContext, ID3D11Multithread, ID3D11Texture2D,
 };
 use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows::Win32::Graphics::Dxgi::IDXGIDevice;
@@ -132,8 +132,8 @@ pub struct WindowsCapture {
 }
 
 // SAFETY: the WinRT capture objects are agile. The D3D11 device is free-threaded; its immediate
-// context is not, but after `open` only the encode thread uses it, one call at a time (`frame`
-// takes `&mut self`).
+// context is not, but it is multithread-protected (see `device_of`), because the capture
+// framework uses it on its own thread too.
 unsafe impl Send for WindowsCapture {}
 
 impl WindowsCapture {
@@ -405,10 +405,18 @@ fn device_of(
             Some(&mut context),
         )?;
     }
-    match (device, context) {
-        (Some(device), Some(context)) => Ok((device, context)),
-        _ => Err(windows::core::Error::empty()),
-    }
+    let (Some(device), Some(context)) = (device, context) else {
+        return Err(windows::core::Error::empty());
+    };
+    // The free-threaded frame pool lets Windows.Graphics.Capture copy each new frame into its
+    // surfaces with this device's immediate context on a system worker thread, while the encode
+    // thread uses the same context for CopyResource/Map. The immediate context is not
+    // thread-safe, so without this lock the two corrupt the driver's heap (#931).
+    let multithread: ID3D11Multithread = context.cast()?;
+    // SAFETY: `multithread` is a live interface of the context just created. The return value is
+    // only the previous setting.
+    let _ = unsafe { multithread.SetMultithreadProtected(true) };
+    Ok((device, context))
 }
 
 /// Shows the picker on its own single-threaded apartment and waits for the choice. The picker
