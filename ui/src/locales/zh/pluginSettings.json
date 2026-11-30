@@ -1,0 +1,22 @@
+{
+  "title": "插件",
+  "tabsLabel": "插件区域",
+  "tabs": {
+    "installed": "已安装",
+    "browse": "浏览",
+    "updates": "更新",
+    "repositories": "仓库",
+    "developer": "开发者"
+  },
+  "turnOffAll": "关闭所有插件",
+  "allOff": "所有插件已关闭。它们会保持关闭，重启后也是如此，直到你再次开启。",
+  "noPlugins": "本次会话插件已关闭（以 --no-plugins 启动）。",
+  "loadFailed": "插件无法加载。",
+  "palette": {
+    "label": "命令面板",
+    "placeholder": "输入命令",
+    "empty": "没有匹配的命令",
+    "openPlugins": "插件",
+    "turnOffAll": "关闭所有插件"
+  }
+}

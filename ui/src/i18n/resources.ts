@@ -1,6 +1,7 @@
 import type { Language } from "../api";
 
-/** The 24 official EU languages (FR-1.36), ISO 639-1 codes as stored in the settings. */
+/** The 24 official EU languages (FR-1.36) plus Simplified Chinese, ISO 639-1 codes as stored in
+ * the settings. */
 export const SUPPORTED_LANGUAGES = [
   "bg",
   "cs",
@@ -26,6 +27,7 @@ export const SUPPORTED_LANGUAGES = [
   "sk",
   "sl",
   "sv",
+  "zh",
 ] as const satisfies readonly Language[];
 
 /** Each language's name in that language, so everyone finds theirs in the picker. */
@@ -54,6 +56,7 @@ export const ENDONYMS: Record<Language, string> = {
   sk: "Slovenčina",
   sl: "Slovenščina",
   sv: "Svenska",
+  zh: "简体中文",
 };
 
 /** Each language's English name, so the picker also finds "German" for Deutsch. */
@@ -82,6 +85,7 @@ export const ENGLISH_NAMES: Record<Language, string> = {
   sk: "Slovak",
   sl: "Slovenian",
   sv: "Swedish",
+  zh: "Chinese (Simplified)",
 };
 
 export type TranslationTree = { [key: string]: string | TranslationTree };
@@ -89,7 +93,7 @@ export type Bundles = Record<string, TranslationTree>;
 
 // Every `locales/<language>/<namespace>.json` is picked up automatically, so feature tasks only
 // add files. English is bundled into the start-up code because it is the fallback for missing
-// keys; the other 23 languages are separate chunks fetched on demand, so neither the main window
+// keys; the other languages are separate chunks fetched on demand, so neither the main window
 // nor the in-game overlay parses two megabytes of translations it never shows.
 const englishFiles = import.meta.glob<TranslationTree>("../locales/en/*.json", {
   eager: true,
