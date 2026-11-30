@@ -22,7 +22,11 @@ jobs:
       matrix:
         target: [control_frame, voice_packet, mumcord_hello]
     steps:
+      # No stored token: the job pushes nothing, and the token GitHub hands this repository was
+      # sent along when cargo fetched the git dependencies (rnnoise-rs) and refused with 403.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # mumcord_hello links the engine, which needs the same system libraries as the app build
       # (ci.yml). A stalled mirror fails the step instead of holding the job.
@@ -30,12 +34,16 @@ jobs:
         timeout-minutes: 20
         run: |
           scripts/ci/apt-install.sh \
-            libasound2-dev libvpx-dev libpipewire-0.3-dev libclang-dev pkg-config cmake
+            libasound2-dev libdbus-1-dev libvpx-dev libpipewire-0.3-dev libclang-dev pkg-config cmake
 
       - name: Native AV1 libraries
         uses: ./.github/actions/native-av1
 
+      # Pinned to a commit, the action can no longer read the toolchain from its branch name, so it
+      # is named explicitly. cargo-fuzz needs nightly for its sanitizer flags (-Z).
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # nightly
+        with:
+          toolchain: nightly
 
       - name: Install cargo-fuzz
         run: cargo install cargo-fuzz --locked
@@ -44,7 +52,7 @@ jobs:
       - name: Fuzz
         run: |
           cp Cargo.lock fuzz/
-          cargo fuzz run ${{ matrix.target }} -- -max_total_time=300
+          cargo +nightly fuzz run ${{ matrix.target }} -- -max_total_time=300
 
       - name: Upload crashing input
         if: failure()
