@@ -2920,6 +2920,25 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       return Promise.resolve(null);
     },
 
+    accessTokenKnown: (serverId, token) =>
+      Promise.resolve(
+        (channelTokens.get(serverId) ?? []).some((saved) => saved.token === token.trim()),
+      ),
+
+    accessTokenAdd: (serverId, token, label) => {
+      const trimmed = token.trim();
+      if (trimmed === "") fail("invalidInput", "access token must not be empty");
+      const tokens = channelTokens.get(serverId) ?? [];
+      if (!tokens.some((saved) => saved.token === trimmed)) {
+        const name = label?.trim() ?? "";
+        channelTokens.set(serverId, [
+          ...tokens,
+          { token: trimmed, label: name === "" ? null : name, channels: [], lastUsedAt: null },
+        ]);
+      }
+      return Promise.resolve(null);
+    },
+
     channelDescriptionRequest: (serverId, channelId) => {
       requireSession(serverId);
       const channel = requireChannel(channelId);

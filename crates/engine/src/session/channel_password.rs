@@ -384,6 +384,69 @@ impl Engine {
     }
 }
 
+impl Engine {
+    /// Whether `token` is already stored for the server, so the settings can refuse a
+    /// duplicate as it is typed (issue #870) without ever handing the stored tokens out.
+    pub async fn access_token_known(
+        &self,
+        server_id: ServerId,
+        token: String,
+    ) -> EngineResult<bool> {
+        let token = token.trim().to_owned();
+        let secrets = self.inner.secrets.clone();
+        self.inner
+            .rt
+            .spawn_blocking(move || secrets.access_tokens(server_id))
+            .await
+            .map_err(|e| EngineError::internal(e.to_string()))?
+            .map(|tokens| tokens.contains(&token))
+            .map_err(super::store_error)
+    }
+
+    /// Adds an access token the user typed in the server settings (issue #870), with an
+    /// optional local-only label; the server never sees the label. A token already stored stays
+    /// as it is. A connected server gets the new list at once, like a channel password.
+    pub async fn access_token_add(
+        &self,
+        server_id: ServerId,
+        token: String,
+        label: Option<String>,
+    ) -> EngineResult<()> {
+        // Pasted tokens often carry a trailing newline the server would not match.
+        let token = token.trim().to_owned();
+        if token.is_empty() {
+            return Err(EngineError::invalid("access token must not be empty"));
+        }
+        let secrets = self.inner.secrets.clone();
+        let store = self.inner.store.clone();
+        let tokens = self
+            .inner
+            .rt
+            .spawn_blocking(move || {
+                let mut tokens = secrets.access_tokens(server_id)?;
+                if tokens.contains(&token) {
+                    return Ok(None);
+                }
+                let position = tokens.len();
+                lock(&store).truncate_channel_tokens(server_id, position)?;
+                tokens.push(token);
+                secrets.set_access_tokens(server_id, &tokens)?;
+                let label = label.as_deref().map(str::trim).filter(|l| !l.is_empty());
+                if label.is_some() {
+                    lock(&store).rename_channel_token(server_id, position, label)?;
+                }
+                Ok(Some(tokens))
+            })
+            .await
+            .map_err(|e| EngineError::internal(e.to_string()))?
+            .map_err(super::store_error)?;
+        if let (Some(tokens), Ok(ctx)) = (tokens, self.session_ctx_for(server_id)) {
+            send_tokens(&ctx.handle, tokens);
+        }
+        Ok(())
+    }
+}
+
 /// A stored channel password as the settings show it (issue #146).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChannelPasswordView {
