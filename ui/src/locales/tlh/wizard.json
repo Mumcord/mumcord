@@ -1,0 +1,267 @@
+{
+  "progress": "Step {{current}} of {{total}}",
+  "loadFailed": "The setup could not be loaded.",
+  "recommended": "Recommended",
+  "tipLabel": "About {{name}}",
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "secureStorageUnavailable": "Mumcord can't reach your system's secure storage. Unlock your keyring or password manager and try again.",
+    "saveFailed": "Your settings could not be saved. Please try again."
+  },
+  "nav": {
+    "getStarted": "Let's get started",
+    "finishSetup": "Finish setup",
+    "startMumcord": "Start Mumcord",
+    "finish": "Finish",
+    "skip": "Skip for now",
+    "enterKey": "Enter",
+    "enterHint": "to continue"
+  },
+  "rail": {
+    "label": "Setup steps",
+    "appName": "Mumcord",
+    "setup": "Setup",
+    "custom": "Custom",
+    "done": "(done)",
+    "progress": "Setup progress",
+    "later": "Everything here can be changed later in Settings."
+  },
+  "steps": {
+    "welcome": "Welcome",
+    "import": "Import from Mumble",
+    "identity": "Identity",
+    "voice": "Voice",
+    "setupStyle": "Setup style",
+    "privateMessages": "Private messages",
+    "notifications": "Notifications",
+    "connections": "Connections",
+    "features": "Features",
+    "appearance": "Appearance",
+    "startup": "Startup and updates",
+    "summary": "All set"
+  },
+  "welcome": {
+    "title": "Voice chat that feels like",
+    "titleAccent": "your own place.",
+    "subtitle": "Mumcord speaks Mumble, so it works with every Mumble server, and adds a modern chat on top. Let's set it up the way you like. It takes about two minutes.",
+    "voice": {
+      "title": "Crystal-clear voice",
+      "text": "Low-latency audio with noise suppression built in."
+    },
+    "servers": {
+      "title": "Works with any Mumble server",
+      "text": "No account, no sign-up. Join the servers you already use."
+    },
+    "private": {
+      "title": "Private by design",
+      "text": "No telemetry. What Mumcord stores stays on your computer."
+    }
+  },
+  "identity": {
+    "title": "Who are you on Mumble?",
+    "intro": "Your identity is how servers recognise you. Create a new one, or bring the one you already use.",
+    "legend": "Your identity",
+    "create": "Create a new identity",
+    "createText": "Your identity is a certificate that proves who you are on Mumble servers. It keeps your registered name and permissions, so you are the same person every time you join.",
+    "import": "Import an existing identity",
+    "name": "Default display name",
+    "nameHint": "Used on servers that don't know you yet. You can change it per server.",
+    "chooseFile": "Choose file…",
+    "noFile": "No file chosen",
+    "chosenFile": "Chosen file: {{file}}",
+    "password": "File password",
+    "passwordHint": "The password stays on this computer and is never sent anywhere.",
+    "existing": "Using identity {{name}}.",
+    "backup": "Back it up later in Settings. A backup lets you restore your identity on a new computer.",
+    "nameRequired": "Please enter a name.",
+    "fileRequired": "Please choose an identity file (.p12 or .pfx).",
+    "fileType": "Identity file",
+    "importInvalid": "The file could not be opened. Check the password and that it is a .p12 or .pfx identity file.",
+    "importNotFound": "The file could not be found. Please choose it again.",
+    "importIo": "The file could not be read. Please choose it again.",
+    "pickFailed": "The file picker could not be opened.",
+    "importWrongPassword": "The password is not correct. Check it and try again."
+  },
+  "mic": {
+    "input": "Microphone",
+    "output": "Speakers or headphones",
+    "systemDefault": "System default",
+    "defaultVia": "System default ({{backend}})",
+    "level": "Microphone level",
+    "idle": "Press Test, say something, and you will hear yourself back.",
+    "recording": "Speak now…",
+    "playing": "Playing back your voice…",
+    "devicesFailed": "Your audio devices could not be listed. You can continue and pick them later in Settings.",
+    "testFailed": "The test could not start. Check that the microphone is connected.",
+    "test": "Hear yourself",
+    "stop": "Stop"
+  },
+  "voice": {
+    "title": "Sound good?",
+    "subtitle": "Pick your devices and say something. The bar should move while you talk.",
+    "talkLegend": "How do you want to talk?",
+    "voiceActivationDesc": "Your microphone opens when you talk. Nothing to hold or press.",
+    "pushToTalkDesc": "Best for noisy rooms. You choose the key.",
+    "sensitivity": "Sensitivity",
+    "changeLater": "You can change all of this later in Settings → Voice & Audio."
+  },
+  "style": {
+    "title": "How much do you want to share?",
+    "subtitle": "Pick a starting point. You see every choice again on the last screen and can change it there.",
+    "legend": "Setup style",
+    "everythingOn": {
+      "title": "Everything on",
+      "subtitle": "Full feature set",
+      "p1": "Others see what you play and listen to",
+      "p2": "Your IP is visible to people you connect to directly",
+      "p3": "Anyone can message you; links and images load from the web",
+      "p4": "Overlay, history sync and full-size images are on"
+    },
+    "balanced": {
+      "title": "Balanced",
+      "subtitle": "Between privacy and comfort",
+      "p1": "Only friends and people in your channel can message you",
+      "p2": "Direct connection, with a relay as fallback",
+      "p3": "Link previews and full-size images are on",
+      "p4": "What you play and listen to stays private"
+    },
+    "maximumPrivacy": {
+      "title": "Maximum privacy",
+      "subtitle": "Share as little as possible",
+      "p1": "Only friends can message you, no exceptions",
+      "p2": "Your IP is hidden; everything goes through the relay",
+      "p3": "No outside content, no history sync, no sharing",
+      "p4": "Updates only notify you; nothing is shared about what you do"
+    },
+    "custom": {
+      "title": "Custom",
+      "subtitle": "Go through every choice",
+      "p1": "Walk through each step yourself",
+      "p2": "See what every setting does and who sees it",
+      "p3": "Best if you know what you want"
+    },
+    "presetSelected": "{{preset}} selected: you skip the detailed privacy steps. Choose Custom to go through each one.",
+    "customSelected": "Custom selected: the next steps go through every choice."
+  },
+  "pm": {
+    "title": "Who can message you?",
+    "subtitle": "Private messages are one-to-one chats. Channel chat isn't affected by this choice.",
+    "local": "Filtering happens on your computer. Senders aren't told. You can set a different rule per server later."
+  },
+  "notifications": {
+    "title": "How should Mumcord tell you?",
+    "subtitle": "Pick how each kind of news reaches you. You can change it later in Settings → Notifications."
+  },
+  "connections": {
+    "title": "Connections and content",
+    "subtitle": "Some features connect you straight to other Mumcord users, and some chat content loads from other websites. Choose what's OK for you.",
+    "chatContent": "Chat content",
+    "sharing": "Sharing with Mumcord users"
+  },
+  "features": {
+    "title": "Make it yours",
+    "subtitle": "Turn on the extras you want. Each one says who can see what.",
+    "seenByMumcordUsers": "Visible to Mumcord users on the same server.",
+    "onlyYou": "Only you see it.",
+    "ingameOverlayAlt": "Example of the in-game overlay showing who is talking"
+  },
+  "appearance": {
+    "title": "Pick your look",
+    "subtitle": "The window updates as you choose. There are more themes, and your own, in Settings."
+  },
+  "startup": {
+    "title": "Startup and updates",
+    "subtitle": "How Mumcord starts and what it does about new versions.",
+    "linkHandler": "Open mumble:// links with Mumcord",
+    "linkHandlerHint": "Clicking a server link on a website then opens it here.",
+    "linkHandlerActive": "Mumcord already opens mumble:// links.",
+    "linkHandlerFailed": "Mumcord could not be set up to open mumble:// links. You can try again in Settings.",
+    "autostartFailed": "Mumcord could not be set to start when you log in. You can try again in Settings."
+  },
+  "summary": {
+    "title": "You're all set",
+    "titleNamed": "You're all set, {{name}}",
+    "subtitle": "Here's what you chose. Use Edit on any card to change it before you start.",
+    "on": "on",
+    "off": "off",
+    "unavailable": "not available here",
+    "editShort": "Edit",
+    "edit": "Edit {{card}}",
+    "cards": {
+      "identity": "Identity",
+      "voice": "Voice",
+      "privateMessages": "Private messages",
+      "notifications": "Notifications",
+      "connections": "Connections",
+      "chatContent": "Chat content",
+      "features": "Features",
+      "appearance": "Appearance",
+      "startup": "Startup",
+      "updates": "Updates"
+    },
+    "identityDetail": "Saved in your system keychain",
+    "voiceDetail": "Noise suppression: {{noise}}",
+    "pmDetail": "My channel {{channel}} · accepted chats {{accepted}} · requests {{requests}}",
+    "notificationsTitle": "New messages: {{mode}}",
+    "notificationsDetail": "Activity notifications: {{on}} of {{total}} on",
+    "contentTitle": "Link previews {{previews}}",
+    "contentDetail": "Full-size images {{images}} · history sync {{sync}}",
+    "featuresTitle": "In-game overlay {{overlay}}",
+    "featuresDetail": "Follow system Do Not Disturb {{dnd}} · now playing {{playing}} · now gaming {{gaming}} · activity history {{history}}",
+    "effectsDetail": "Visual effects {{effects}}",
+    "startupTitle": "Start at login {{login}}",
+    "startupDetail": "Start minimized {{minimized}} · mumble:// links {{links}}",
+    "updates": {
+      "auto": "Download automatically",
+      "notify": "Notify only",
+      "off": "Off"
+    },
+    "updatesDetail": "Updates are always checked and verified before they are installed.",
+    "backup": "Your identity {{name}} is saved in your system keychain. Back it up from Settings → Identity, so you never lose your registered name.",
+    "nextServer": "Next: add your first server",
+    "rerunNote": "Only the values you changed are saved."
+  },
+  "rerun": {
+    "title": "Setup wizard",
+    "note": "You are running the setup again. Your identity is not changed.",
+    "manageIdentities": "Manage identities",
+    "discardTitle": "Discard your changes?",
+    "discardBody": "Nothing you changed is saved before you finish. Cancel now and everything stays as it is.",
+    "discardKeep": "Keep editing",
+    "discardConfirm": "Discard changes"
+  },
+  "guide": {
+    "label": "Tip from Aaron",
+    "from": "Tip from Aaron",
+    "hide": "Hide Aaron",
+    "show": "Show Aaron",
+    "titles": {
+      "welcome": "Welcome aboard",
+      "import": "Bring your Mumble stuff",
+      "identity": "Your name on servers",
+      "voice": "Pick your microphone",
+      "setupStyle": "Choose a style",
+      "privateMessages": "Who may message you",
+      "notifications": "Your notifications",
+      "connections": "Direct connections",
+      "features": "Pick your extras",
+      "appearance": "Choose your look",
+      "startup": "Starting Mumcord",
+      "summary": "Check your choices"
+    },
+    "hints": {
+      "welcome": "Hi, I'm Aaron! I'll walk you through the setup. It only takes a minute.",
+      "import": "These are the servers and settings found in Mumble. Pick what you want to keep.",
+      "identity": "Your identity is your name on servers. Create a new one or import an existing one.",
+      "voice": "Choose the mic you talk into right here, then say hi: the green bar should dance.",
+      "setupStyle": "Pick a style. You can change every single setting later.",
+      "privateMessages": "Choose who may send you private messages. Senders are never told.",
+      "notifications": "Pick how each kind of news reaches you, or turn it off.",
+      "connections": "Choose whether Mumcord may connect you straight to other Mumcord users.",
+      "features": "Turn on only the extras you like. Each card says who can see it.",
+      "appearance": "Light, dark or like your system: pick your look here.",
+      "startup": "Choose how Mumcord starts when you log in to your computer.",
+      "summary": "All set! Check your choices here; Edit takes you back to any step."
+    }
+  }
+}

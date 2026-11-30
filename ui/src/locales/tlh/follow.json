@@ -1,0 +1,55 @@
+{
+  "follow": "Follow",
+  "unsupported": "Following channels needs a server running version 1.4 or newer.",
+  "unread_other": "{{count}} unread messages",
+  "errors": {
+    "denied": "The server doesn't allow you to follow this channel.",
+    "limit": "You can't follow more channels on this server. Unfollow another channel first.",
+    "tooOld": "This server is too old for following channels (version 1.4 or newer is needed).",
+    "notConnected": "You are not connected to the server.",
+    "generic": "Following this channel didn't work. Please try again."
+  },
+  "dm": {
+    "unknown": "Unknown person"
+  },
+  "notify": {
+    "channel": "{{name}} in {{channel}}: {{text}}",
+    "private": "{{name}} (private): {{text}}",
+    "more_other": "{{count}} more new messages",
+    "channelOn": "{{name}} in {{channel}} on {{server}}: {{text}}",
+    "privateOn": "{{name}} (private, {{server}}): {{text}}"
+  },
+  "history": {
+    "clear": "Clear history",
+    "title": "Clear history?",
+    "body": "This permanently deletes the saved messages of this conversation from this computer. Other people keep their copies. Their copies won't be synced back to this computer.",
+    "confirm": "Clear history",
+    "cancel": "Cancel",
+    "failed": "The history couldn't be cleared. Please try again."
+  },
+  "star": {
+    "follow": "Follow {{channel}}",
+    "unfollow": "Unfollow {{channel}}"
+  },
+  "all": {
+    "menu": "Server options for {{server}}",
+    "menuLabel": "Server options",
+    "follow": "Follow all channels",
+    "unfollow": "Unfollow all channels",
+    "working": "Following channels…",
+    "followed_other": "Followed {{count}} channels.",
+    "skipped_other": "{{count}} skipped: {{reasons}}.",
+    "limit": "limit reached",
+    "notAllowed": "not allowed",
+    "noAnswer": "no answer from the server",
+    "unfollowed": "Unfollowed all channels.",
+    "failed": "Following all channels didn't work. Please try again.",
+    "dismiss": "Dismiss",
+    "unfollowFailed": "Unfollowing all channels didn't work. Please try again."
+  },
+  "mention": "includes a mention of you",
+  "header": {
+    "follow": "Follow channel",
+    "unfollow": "Following, click to unfollow"
+  }
+}
