@@ -18,6 +18,7 @@
 
 - Settings → Account & Identity has a "Send to your phone…" button in every build, for the Mumcord Android app: it shows the identities you choose, and optionally your server list, as a loop of QR codes together with an 8-digit code to type on the phone, valid for 2 minutes. Nothing is sent over a network, and saved server passwords and channel access tokens are never included
 - Simplified Chinese (简体中文) as a UI language, in the language picker and the tray menu. Mumcord picks it automatically when the system language is Chinese (China, Singapore or Simplified script); Traditional Chinese systems keep their next preferred language. Thanks to @zenggetothere for the translation (#933)
+- Klingon (tlhIngan Hol, in the Latin transcription) as a UI language, in the language picker and the tray menu (issue #947). It is only used when you pick it in Settings → General; Mumcord never chooses it from the system language
 
 ### Changed
 
