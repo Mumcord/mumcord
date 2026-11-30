@@ -106,9 +106,66 @@ show_logs() {
   return 0
 }
 
+# macOS: the seed tool and the app are different programs, so a keychain item the seed creates
+# belongs to the seed, and the app gets an "allow access" prompt for it. Nobody can answer that
+# on a runner, and for a Developer-ID-signed app (release build) it blocks the identity read and
+# the connect for good. So the smoke runs on its own temporary keychain (made the default, where
+# the keyring crate stores items), with the identity items created up front for any app and
+# opened for Apple tools, unsigned/ad hoc programs and the app's team. The seed only replaces
+# their data, which keeps that access. The keychain password is random and lives only here.
+mac_keychain=""
+mac_default_before=""
+mac_search_before=()
+
+unquote() {
+  sed -e 's/^[[:space:]]*"//' -e 's/"[[:space:]]*$//'
+}
+
+mac_cdhash() {
+  codesign -dv --verbose=4 "$1" 2>&1 | sed -n 's/^CDHash=//p'
+}
+
+prepare_mac_keychain() {
+  local pw team partitions line hash
+  pw=$(openssl rand -hex 32)
+  mac_default_before=$(security default-keychain -d user | unquote)
+  while IFS= read -r line; do
+    mac_search_before+=("$line")
+  done < <(security list-keychains -d user | unquote)
+  mac_keychain="$work/smoke.keychain-db"
+  security create-keychain -p "$pw" "$mac_keychain"
+  security set-keychain-settings "$mac_keychain" # no auto-lock during the run
+  security unlock-keychain -p "$pw" "$mac_keychain"
+  security list-keychains -d user -s "$mac_keychain" "${mac_search_before[@]}"
+  security default-keychain -d user -s "$mac_keychain"
+  # The first identity of a fresh profile has id 1 (checked after seeding). Its PKCS#12 fits
+  # one chunk on macOS; the count must parse, as the seed reads it before writing.
+  security add-generic-password -A -s "$identifier" -a identity/1/count -w 1 "$mac_keychain"
+  security add-generic-password -A -s "$identifier" -a identity/1/0 -w placeholder "$mac_keychain"
+  partitions="apple-tool:,apple:,unsigned:"
+  team=$(codesign -dv "$app" 2>&1 | sed -n 's/^TeamIdentifier=//p')
+  if [[ -n $team && $team != "not set" ]]; then partitions+=",teamid:$team"; fi
+  # Ad hoc signatures (test builds, the seed tool) are identified by their code hash.
+  for hash in "$(mac_cdhash "$app")" "$(mac_cdhash "$seed")"; do
+    if [[ -n $hash ]]; then partitions+=",cdhash:$hash"; fi
+  done
+  echo "== temporary keychain for the smoke, partitions: $partitions"
+  security set-generic-password-partition-list -S "$partitions" -s "$identifier" -k "$pw" \
+    "$mac_keychain" >/dev/null
+}
+
+# shellcheck disable=SC2329 # only reached through cleanup, which the EXIT trap invokes
+restore_mac_keychain() {
+  [[ -n $mac_keychain ]] || return 0
+  if [[ -n $mac_default_before ]]; then security default-keychain -d user -s "$mac_default_before" || true; fi
+  security list-keychains -d user -s "${mac_search_before[@]}" || true
+  security delete-keychain "$mac_keychain" || true
+}
+
 # shellcheck disable=SC2329 # only invoked through the EXIT trap
 cleanup() {
   stop_app
+  if [[ $os == macos ]]; then restore_mac_keychain; fi
   rm -rf "$work"
 }
 trap cleanup EXIT
@@ -155,8 +212,15 @@ if [[ -n $start_only ]]; then
   exit 1
 fi
 
+if [[ $os == macos ]]; then prepare_mac_keychain; fi
+
 echo "== seeding profile in $data_dir"
-"$seed" "$(native_path "$data_dir")" "$port" "$username"
+seeded=$("$seed" "$(native_path "$data_dir")" "$port" "$username")
+echo "$seeded"
+if [[ $os == macos && $seeded != *"identity_id=1 "* ]]; then
+  echo "the seeded identity is not id 1, so its keychain items were not prepared: $seeded" >&2
+  exit 1
+fi
 
 # The second client waits (up to the timeout) for the app's user to appear; start it first.
 if [[ -n $observer ]]; then
