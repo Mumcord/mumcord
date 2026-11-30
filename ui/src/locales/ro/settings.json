@@ -199,8 +199,8 @@
     "talkModeLegend": "Cum vrei să vorbești?",
     "voiceActivation": "Activare vocală – transmite când vorbești",
     "pushToTalk": "Push-to-talk – transmite cât ții apăsată o tastă",
-    "continuous": "Always on – sends all the time",
-    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
+    "continuous": "Mereu activ – transmite tot timpul",
+    "continuousHint": "Tot ce captează microfonul tău este transmis până când îți oprești microfonul.",
     "unavailable": {
       "waylandNoPortal": "Push-to-talk nu e disponibil: desktopul tău nu oferă comenzi rapide globale.",
       "registrationFailed": "Push-to-talk nu e disponibil: comanda rapidă nu a putut fi înregistrată.",

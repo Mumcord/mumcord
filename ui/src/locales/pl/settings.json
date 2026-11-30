@@ -202,8 +202,8 @@
     "talkModeLegend": "Jak chcesz mówić?",
     "voiceActivation": "Aktywacja głosem – nadaje, gdy mówisz",
     "pushToTalk": "Push-to-talk – nadaje, gdy trzymasz klawisz",
-    "continuous": "Always on – sends all the time",
-    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
+    "continuous": "Zawsze włączony – nadaje cały czas",
+    "continuousHint": "Wszystko, co wychwyci twój mikrofon, jest nadawane, dopóki się nie wyciszysz.",
     "unavailable": {
       "waylandNoPortal": "Push-to-talk jest niedostępny: twój pulpit nie obsługuje skrótów globalnych.",
       "registrationFailed": "Push-to-talk jest niedostępny: nie udało się zarejestrować skrótu.",

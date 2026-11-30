@@ -205,8 +205,8 @@
     "talkModeLegend": "Kif trid titkellem?",
     "voiceActivation": "Attivazzjoni bil-vuċi – jibgħat meta titkellem",
     "pushToTalk": "Push-to-talk – jibgħat waqt li żżomm buttuna",
-    "continuous": "Always on – sends all the time",
-    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
+    "continuous": "Dejjem mixgħul – jibgħat il-ħin kollu",
+    "continuousHint": "Kull ma jaqbad il-mikrofonu tiegħek jintbagħat sakemm titfi l-mikrofonu.",
     "unavailable": {
       "waylandNoPortal": "Push-to-talk mhuwiex disponibbli: id-desktop tiegħek ma joffrix shortcuts globali.",
       "registrationFailed": "Push-to-talk mhuwiex disponibbli: ix-shortcut ma setax jiġi rreġistrat.",

@@ -196,8 +196,8 @@
     "talkModeLegend": "Hogyan szeretnél beszélni?",
     "voiceActivation": "Hangaktiválás – küld, amikor beszélsz",
     "pushToTalk": "Push-to-talk – küld, amíg lenyomva tartasz egy billentyűt",
-    "continuous": "Always on – sends all the time",
-    "continuousHint": "Everything your microphone picks up is sent until you mute yourself.",
+    "continuous": "Folyamatos – mindig küld",
+    "continuousHint": "Minden, amit a mikrofonod érzékel, el lesz küldve, amíg el nem némítod magad.",
     "unavailable": {
       "waylandNoPortal": "A push-to-talk nem érhető el: az asztali környezeted nem kínál globális gyorsbillentyűket.",
       "registrationFailed": "A push-to-talk nem érhető el: a gyorsbillentyűt nem sikerült regisztrálni.",
