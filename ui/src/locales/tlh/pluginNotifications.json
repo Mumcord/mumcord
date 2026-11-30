@@ -1,34 +1,34 @@
 {
-  "type": "Plugin",
+  "type": "chelwI'",
   "autoOff": {
-    "title": "{{name}} was turned off",
-    "body": "Turned off after repeated crashes",
-    "open": "Show in Plugins"
+    "title": "{{name}} chu'Ha'lu'pu'",
+    "body": "pIj Qaw'taHmo' chu'Ha'lu'pu'",
+    "open": "chelwI'meyDaq yI'ang"
   },
   "pictureRefused": {
-    "title": "{{name}} couldn't use the picture",
-    "body": "This picture can't be used. Use a PNG, JPEG or WebP file up to 10 MB."
+    "title": "mIllogh lo'laHbe' {{name}}",
+    "body": "mIlloghvam lo'laHbe'lu'. PNG, JPEG ghap WebP ta yIlo' (10 MB 'aqroS)."
   },
   "update": {
-    "title": "Update for {{name}}",
-    "body": "Version {{version}} is waiting in the Updates tab",
-    "open": "Show updates"
+    "title": "{{name}} chu'moHghach",
+    "body": "chu'moHghachmey 'ay'Daq loS ghunmeH De' {{version}}",
+    "open": "chu'moHghachmey yI'ang"
   },
   "suggestion": {
-    "title": "This server uses {{name}}",
-    "noReason": "Suggested by the server",
-    "install": "Install…",
-    "installLabel": "Install {{name}}",
-    "addRepositoryLabel": "Add repository for {{name}}",
-    "details": "View details",
-    "detailsLabel": "Details of {{name}}",
-    "notNow": "Not now",
-    "notNowLabel": "Hide {{name}} for now",
-    "dontAsk": "Don't ask again for this server",
-    "recommended": "Recommended",
-    "official": "Official",
-    "unofficial": "Unofficial · {{host}}",
-    "footer": "Suggestions never install anything by themselves. The server isn't told what you install."
+    "title": "{{name}} lo' jabwI'vam",
+    "noReason": "jabwI' chup",
+    "install": "yIjom…",
+    "installLabel": "{{name}} yIjom",
+    "addRepositoryLabel": "{{name}}vaD polmeH Daq yIchel",
+    "details": "De' yI'ang",
+    "detailsLabel": "{{name}} De'",
+    "notNow": "DaH ghobe'",
+    "notNowLabel": "DaH {{name}} yISo'",
+    "dontAsk": "jabwI'vamvaD yIghelqa'Qo'",
+    "recommended": "chuplu'",
+    "official": "ra'lu'",
+    "unofficial": "ra'be'lu' · {{host}}",
+    "footer": "pagh jom chupghachmey. Dajombogh Doch Sovbe' jabwI'."
   },
-  "failed": "That did not work. Please try again."
+  "failed": "Qapbe'. yInIDqa'."
 }

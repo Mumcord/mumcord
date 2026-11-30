@@ -1,55 +1,55 @@
 {
-  "follow": "Follow",
-  "unsupported": "Following channels needs a server running version 1.4 or newer.",
-  "unread_other": "{{count}} unread messages",
+  "follow": "yItlha'",
+  "unsupported": "Qum Hemey Datlha'meH, jabwI' ghun 1.4 pagh chu'qu' poQlu'.",
+  "unread_other": "{{count}} QIn laDbe'lu'pu'bogh",
   "errors": {
-    "denied": "The server doesn't allow you to follow this channel.",
-    "limit": "You can't follow more channels on this server. Unfollow another channel first.",
-    "tooOld": "This server is too old for following channels (version 1.4 or newer is needed).",
-    "notConnected": "You are not connected to the server.",
-    "generic": "Following this channel didn't work. Please try again."
+    "denied": "Qum Hevam Datlha' 'e' chaw'be' jabwI'.",
+    "limit": "jabwI'vamDaq latlh Qum Hemey Datlha'laHbe'. wa'DIch latlh Qum He yItlha'Qo'.",
+    "tooOld": "Qum Hemey tlha'meH ngo'qu' jabwI'vam (ghun 1.4 pagh chu'qu' poQlu').",
+    "notConnected": "jabwI'Daq bIrarbe'.",
+    "generic": "Qum Hevam tlha'laHbe'. yInIDqa'."
   },
   "dm": {
-    "unknown": "Unknown person"
+    "unknown": "ghot Sovbe'lu'bogh"
   },
   "notify": {
-    "channel": "{{name}} in {{channel}}: {{text}}",
-    "private": "{{name}} (private): {{text}}",
-    "more_other": "{{count}} more new messages",
-    "channelOn": "{{name}} in {{channel}} on {{server}}: {{text}}",
-    "privateOn": "{{name}} (private, {{server}}): {{text}}"
+    "channel": "{{name}} {{channel}}Daq: {{text}}",
+    "private": "{{name}} (pegh): {{text}}",
+    "more_other": "{{count}} latlh QIn chu'",
+    "channelOn": "{{name}} {{channel}}Daq, {{server}}Daq: {{text}}",
+    "privateOn": "{{name}} (pegh, {{server}}): {{text}}"
   },
   "history": {
-    "clear": "Clear history",
-    "title": "Clear history?",
-    "body": "This permanently deletes the saved messages of this conversation from this computer. Other people keep their copies. Their copies won't be synced back to this computer.",
-    "confirm": "Clear history",
-    "cancel": "Cancel",
-    "failed": "The history couldn't be cleared. Please try again."
+    "clear": "qun yIteq",
+    "title": "qun Dateq'a'?",
+    "body": "De'wI'vamvo' ja'chuqvam QInmey polta'bogh reH teqlu'. latlh ghotpu' QInmeychaj lupol. QInmeychaj De'wI'vamDaq cheghbe'.",
+    "confirm": "qun yIteq",
+    "cancel": "yIqIl",
+    "failed": "qun teqlaHbe'. yInIDqa'."
   },
   "star": {
-    "follow": "Follow {{channel}}",
-    "unfollow": "Unfollow {{channel}}"
+    "follow": "{{channel}} yItlha'",
+    "unfollow": "{{channel}} yItlha'Qo'"
   },
   "all": {
-    "menu": "Server options for {{server}}",
-    "menuLabel": "Server options",
-    "follow": "Follow all channels",
-    "unfollow": "Unfollow all channels",
-    "working": "Following channels…",
-    "followed_other": "Followed {{count}} channels.",
-    "skipped_other": "{{count}} skipped: {{reasons}}.",
-    "limit": "limit reached",
-    "notAllowed": "not allowed",
-    "noAnswer": "no answer from the server",
-    "unfollowed": "Unfollowed all channels.",
-    "failed": "Following all channels didn't work. Please try again.",
-    "dismiss": "Dismiss",
-    "unfollowFailed": "Unfollowing all channels didn't work. Please try again."
+    "menu": "jabwI' SeHlaw: {{server}}",
+    "menuLabel": "jabwI' SeHlaw",
+    "follow": "Qum Hemey Hoch yItlha'",
+    "unfollow": "Qum Hemey Hoch yItlha'Qo'",
+    "working": "Qum Hemey tlha'taH…",
+    "followed_other": "{{count}} Qum He tlha'lu'pu'.",
+    "skipped_other": "{{count}} juSlu'pu': {{reasons}}.",
+    "limit": "veH paw'lu'pu'",
+    "notAllowed": "chaw'be'lu'",
+    "noAnswer": "jangbe' jabwI'",
+    "unfollowed": "Qum Hemey Hoch tlha'ghach mevlu'pu'.",
+    "failed": "Qum Hemey Hoch tlha'laHbe'. yInIDqa'.",
+    "dismiss": "yIlon",
+    "unfollowFailed": "Qum Hemey Hoch tlha'ghach mevlaHbe'. yInIDqa'."
   },
-  "mention": "includes a mention of you",
+  "mention": "ponglIj ngaS",
   "header": {
-    "follow": "Follow channel",
-    "unfollow": "Following, click to unfollow"
+    "follow": "Qum He yItlha'",
+    "unfollow": "tlha'taH; yIwIv, tlha'ghach mevmeH"
   }
 }

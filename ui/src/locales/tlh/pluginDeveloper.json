@@ -1,35 +1,35 @@
 {
-  "hint": "Load an unpacked plugin folder to test it. Developer plugins are not signed, are never official and cannot get net.http, secrets or ui.webview. They are unloaded when Developer mode is turned off.",
-  "load": "Load plugin folder…",
-  "pickFolder": "Choose the plugin folder",
-  "empty": "No developer plugin is loaded.",
-  "listLabel": "Developer plugins",
-  "label": "Developer plugin",
+  "hint": "chelwI' 'aplo' poSmoHlu'bogh yIluH 'ej yIwaH. chenmoHwI' chelwI'mey qI'lu'be', ra'lu'be' reH, net.http, secrets, ui.webview je ghajlaHbe'. chenmoHwI' lo chu'Ha'lu'DI', teqlu'.",
+  "load": "chelwI' 'aplo' yIluH…",
+  "pickFolder": "chelwI' 'aplo' yIwIv",
+  "empty": "chenmoHwI' chelwI' luHlu'be'.",
+  "listLabel": "chenmoHwI' chelwI'mey",
+  "label": "chenmoHwI' chelwI'",
   "status": {
-    "running": "Running",
-    "off": "Off",
-    "backingOff": "Restarting after a crash",
-    "autoOff": "Turned off after repeated crashes",
-    "allOff": "All plugins are off",
-    "noPlugins": "Plugins are off for this session",
-    "notLoaded": "Could not be loaded"
+    "running": "Qap",
+    "off": "chu'Ha'",
+    "backingOff": "Qaw'pu'; taghqa'taH",
+    "autoOff": "pIj Qaw'taHmo' chu'Ha'lu'pu'",
+    "allOff": "Hoch chelwI' chu'Ha'lu'",
+    "noPlugins": "lo'ghachvamvaD chelwI'mey chu'Ha'lu'",
+    "notLoaded": "luHlaHbe'lu'"
   },
-  "showLog": "Show log of {{name}}",
-  "reload": "Reload {{name}}",
-  "unload": "Unload {{name}}",
-  "logLabel": "Log of {{name}}",
-  "logTitle": "Log of {{name}}",
-  "logEmpty": "No log lines yet.",
+  "showLog": "{{name}} ta yI'ang",
+  "reload": "{{name}} yIluHqa'",
+  "unload": "{{name}} yIteq",
+  "logLabel": "{{name}} ta",
+  "logTitle": "{{name}} ta",
+  "logEmpty": "pagh ta tlhegh.",
   "level": {
-    "debug": "Debug",
-    "info": "Info",
-    "warn": "Warning",
-    "error": "Error"
+    "debug": "Qagh nej",
+    "info": "De'",
+    "warn": "ghuHmoHghach",
+    "error": "Qagh"
   },
   "errors": {
-    "load": "The plugin folder could not be loaded.",
-    "reload": "The plugin could not be reloaded.",
-    "unload": "The plugin could not be unloaded.",
-    "log": "The log could not be read."
+    "load": "chelwI' 'aplo' luHlaHbe'lu'.",
+    "reload": "chelwI' luHqa'laHbe'lu'.",
+    "unload": "chelwI' teqlaHbe'lu'.",
+    "log": "ta laDlaHbe'lu'."
   }
 }

@@ -1,34 +1,34 @@
 {
   "tree": {
-    "empty": "This plugin shows nothing here yet.",
-    "actionFailed": "The plugin could not handle that. Please try again."
+    "empty": "naDev pagh 'ang chelwI'vam.",
+    "actionFailed": "vam ruchlaHbe' chelwI'. yInIDqa'."
   },
   "progress": {
-    "working": "In progress"
+    "working": "vangtaH"
   },
   "countdown": {
-    "done": "Time's up"
+    "done": "poH rIn"
   },
   "select": {
-    "refresh": "Refresh {{label}}"
+    "refresh": "{{label}} yIchu'moH"
   },
   "input": {
-    "chars": "{{used}} / {{max}} characters"
+    "chars": "{{used}} / {{max}} ngutlh"
   },
   "password": {
-    "save": "Save",
-    "saved": "Saved securely"
+    "save": "yIpol",
+    "saved": "QanmeH pollu'pu'"
   },
   "file": {
-    "choose": "Choose file…",
-    "none": "No file chosen"
+    "choose": "ta yIwIv…",
+    "none": "ta wIvlu'be'"
   },
   "list": {
-    "handle": "Move row {{position}} of {{total}} (Arrow Up or Down)",
-    "moved": "Moved row {{from}} to position {{to}} of {{total}}"
+    "handle": "tlhegh {{position}} ({{total}} vo') yIvIHmoH (Dung leQ ghap bIng leQ)",
+    "moved": "tlhegh {{from}} vIHmoHlu'pu'; DaH Daq {{to}} ({{total}} vo')"
   },
   "copyButton": {
-    "copied": "Copied",
-    "failed": "Could not copy"
+    "copied": "ghItlhqa'lu'pu'",
+    "failed": "ghItlhqa'laHbe'lu'"
   }
 }

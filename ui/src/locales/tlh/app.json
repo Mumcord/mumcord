@@ -1,29 +1,29 @@
 {
   "regions": {
-    "servers": "Servers",
-    "channels": "Channels",
-    "chat": "Chat",
-    "members": "Members",
-    "userPanel": "Your status"
+    "servers": "jabwI'mey",
+    "channels": "Qum Hemey",
+    "chat": "ja'chuq",
+    "members": "lo'wI'pu'",
+    "userPanel": "DotlhlIj"
   },
   "skipLinks": {
-    "label": "Skip links",
-    "chat": "Skip to chat",
-    "channels": "Skip to channels"
+    "label": "Sup rarwI'mey",
+    "chat": "ja'chuqDaq yISup",
+    "channels": "Qum HemeyDaq yISup"
   },
   "resize": {
-    "channels": "Resize channel list",
-    "members": "Resize member list"
+    "channels": "Qum He tetlh tIn yIchoH",
+    "members": "lo'wI' tetlh tIn yIchoH"
   },
   "settings": {
-    "title": "Settings"
+    "title": "SeHlaw"
   },
   "wizard": {
-    "title": "Welcome to Mumcord"
+    "title": "nuqneH! Mumcord yItagh"
   },
-  "placeholder": "Coming soon",
+  "placeholder": "tugh ghoS",
   "startupError": {
-    "title": "Mumcord could not start",
-    "description": "The app could not load your settings. Try again; if it keeps failing, restart Mumcord."
+    "title": "Mumcord taghlaHbe'",
+    "description": "SeHlawlIj laDlaHbe' ghun. yInIDqa'; Qaghqa'chugh, Mumcord yItaghqa'."
   }
 }

@@ -1,60 +1,60 @@
 {
-  "intro": "Repositories are extra plugin lists run by other people. Mumcord does not review their plugins. Only add a repository you trust.",
+  "intro": "polmeH Daqmey: latlh nuvpu' chelwI' tetlhmey. chelwI'chaj nuDbe' Mumcord. polmeH Daq Davoqchugh neH yIchel.",
   "add": {
-    "button": "Add repository",
-    "title": "Add repository",
-    "address": "Repository address",
-    "expectedKey": "Expected key (optional)",
-    "expectedKeyHint": "If the owner gave you a key, paste it here. The repository must then use exactly this key.",
-    "check": "Check repository",
-    "found": "What we found",
-    "confirm": "Add repository",
-    "subtitle": "Only add repositories from people you trust.",
-    "signatureValid": "signature valid",
-    "contactLine": "contact: {{contact}}",
-    "pluginsLine": "Plugins: {{number}}",
-    "signingKey": "Signing key",
-    "warningTitle": "Unofficial repository",
-    "warningBody": "Mumcord does not review these plugins. This key is remembered: if it ever changes, the repository is paused until you check it. Browsing it shows your IP address to its host. Plugins with official names are never taken from it."
+    "button": "polmeH Daq yIchel",
+    "title": "polmeH Daq yIchel",
+    "address": "polmeH Daq URL",
+    "expectedKey": "ngaQHa'moHwI' wIpIHbogh (poQbe'lu')",
+    "expectedKeyHint": "ngaQHa'moHwI' Dunobpu'chugh ghajwI', naDev yIlan. vaj ngaQHa'moHwI'vam neH lo'nIS polmeH Daq.",
+    "check": "polmeH Daq yInuD",
+    "found": "wItu'pu'bogh",
+    "confirm": "polmeH Daq yIchel",
+    "subtitle": "nuvpu' Davoqbogh polmeH Daqmey neH yIchel.",
+    "signatureValid": "qI' lugh",
+    "contactLine": "rarmeH: {{contact}}",
+    "pluginsLine": "chelwI'mey: {{number}}",
+    "signingKey": "qI'meH ngaQHa'moHwI'",
+    "warningTitle": "nov polmeH Daq",
+    "warningBody": "chelwI'vammey nuDbe' Mumcord. ngaQHa'moHwI'vam qawlu': choHchugh, DanuDpa' polmeH Daq mevmoHlu'. DaleghDI', IP Daqlij legh ghajwI'Daj. Mumcord vo' pongmey ghajbogh chelwI'mey not Suqlu' naDevvo'."
   },
-  "limit": "You can add up to {{max}} repositories.",
-  "limitReached": "The limit of {{max}} repositories is reached.",
-  "empty": "No repositories added yet.",
-  "listLabel": "Added repositories",
-  "loadFailed": "The repositories could not be loaded.",
+  "limit": "{{max}} polmeH Daq neH DachellaH.",
+  "limitReached": "{{max}} polmeH Daq 'aqroS Dapawpu'.",
+  "empty": "wej polmeH Daq Dachelpu'.",
+  "listLabel": "chellu'pu'bogh polmeH Daqmey",
+  "loadFailed": "polmeH Daqmey Suqlu'be'.",
   "status": {
-    "keyChanged": "Key changed, paused"
+    "keyChanged": "ngaQHa'moHwI' choHlu'pu', mevlu'pu'"
   },
-  "fingerprintLine": "Key fingerprint: {{fingerprint}}",
-  "neverChecked": "Not checked yet",
-  "lastChecked": "Last checked: {{when}}",
-  "installedCount": "Installed plugins: {{number}}",
-  "toggle": "Use {{name}}",
+  "fingerprintLine": "ngaQHa'moHwI' ngu'meH ngoq: {{fingerprint}}",
+  "neverChecked": "wej nuDlu'",
+  "lastChecked": "Qav nuDghach: {{when}}",
+  "installedCount": "jomlu'pu'bogh chelwI'mey: {{number}}",
+  "toggle": "{{name}} yIlo'",
   "remove": {
-    "button": "Remove",
-    "label": "Remove {{name}}",
-    "title": "Remove {{name}}?",
-    "message": "The repository is removed and its plugins are turned off. They stay installed with their data, but get no more updates.",
-    "confirm": "Remove"
+    "button": "yIteq",
+    "label": "{{name}} yIteq",
+    "title": "{{name}} Dateq'a'?",
+    "message": "polmeH Daq teqlu' 'ej chelwI'Daj chu'Ha'lu'. jomlu'taH De'chaj ghajtaH je, 'ach chu'moHlu'be'.",
+    "confirm": "yIteq"
   },
   "keyChange": {
-    "title": "{{name}} changed its key",
-    "message": "This repository now signs its plugin list with a different key. It stays paused until you decide. Only trust the new key if the owner told you about the change.",
-    "oldKey": "Key you trusted before",
-    "newKey": "New key",
-    "keepPaused": "Keep paused",
-    "trust": "Trust new key",
-    "review": "Review key change"
+    "title": "ngaQHa'moHwI'Daj choHpu' {{name}}",
+    "message": "DaH pIm ngaQHa'moHwI' lo' polmeH Daqvam chelwI' tetlhDaj qI'meH. bIwIvpa' mevtaH. choHghach Duja'pu'chugh ghajwI' neH, ngaQHa'moHwI' chu' yIvoq.",
+    "oldKey": "ngaQHa'moHwI' Davoqpu'bogh",
+    "newKey": "ngaQHa'moHwI' chu'",
+    "keepPaused": "yImevtaH",
+    "trust": "ngaQHa'moHwI' chu' yIvoq",
+    "review": "ngaQHa'moHwI' choHghach yInuD"
   },
   "mirror": {
-    "title": "Advanced",
-    "label": "Mirror for the official plugin list (optional)",
-    "hint": "Only change this if you were given a mirror address. The mirror must serve the same signed files; Mumcord still checks every signature.",
-    "save": "Save",
-    "reset": "Use the default"
+    "title": "Qatlhbogh SeHlaw",
+    "label": "Mumcord chelwI' tetlh cha'DIch Daq (poQbe'lu')",
+    "hint": "cha'DIch Daq Dunobpu'chugh neH yIchoH. qI'lu'pu'bogh tamey rap 'angnIS; Hoch qI' nuDtaH Mumcord.",
+    "save": "yIpol",
+    "reset": "motlh yIlo'"
   },
   "official": {
-    "name": "Official Mumcord plugins",
-    "alwaysOn": "Always on"
+    "name": "Mumcord vo' chelwI'mey",
+    "alwaysOn": "reH chu'"
   }
 }

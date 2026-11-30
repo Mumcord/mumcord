@@ -1,9 +1,9 @@
 {
-  "pluginsGroup": "Plugins",
-  "moreItems": "More plugins",
-  "subline": "{{plugin}} · Unofficial",
+  "pluginsGroup": "chelwI'mey",
+  "moreItems": "latlh chelwI'mey",
+  "subline": "{{plugin}} · ra'be'lu'",
   "sublineOfficial": "{{plugin}}",
-  "footer": "Plugin items always show the plugin's name. Manage them in Settings → Plugins.",
+  "footer": "reH chelwI' pong 'ang chelwI' Doch. SeHlaw → chelwI'meyDaq tIloH.",
   "paletteItem": "{{plugin}}: {{label}}",
-  "disabledRestarting": "Restarting after a problem, try again in a moment"
+  "disabledRestarting": "Qagh qaSpu'; taghqa'taH. tugh yInIDqa'"
 }

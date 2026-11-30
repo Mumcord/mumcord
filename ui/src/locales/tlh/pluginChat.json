@@ -1,19 +1,19 @@
 {
   "card": {
-    "label": "Card from {{plugin}}",
-    "showMore": "Show more",
-    "showLess": "Show less"
+    "label": "{{plugin}} De' 'aplo'",
+    "showMore": "latlh yI'ang",
+    "showLess": "puS yI'ang"
   },
-  "via": "via {{plugin}}",
+  "via": "{{plugin}} vegh",
   "supersede": {
-    "showText": "Show original text",
-    "hideText": "Hide original text",
-    "hiddenBy": "Hidden by {{plugin}}"
+    "showText": "mu'tlhegh wa'DIch yI'ang",
+    "hideText": "mu'tlhegh wa'DIch yISo'",
+    "hiddenBy": "So'pu' {{plugin}}"
   },
   "command": {
-    "group": "Plugin commands",
-    "keys": "↑↓ choose · Tab complete · Enter run · Esc close",
-    "unavailable": "This command is not available right now.",
-    "failed": "The command could not be run. Please try again."
+    "group": "chelwI' ra'mey",
+    "keys": "↑↓ yIwIv · Tab yIrInmoH · Enter yIqaSmoH · Esc yISoQmoH",
+    "unavailable": "DaH ra'vam lo'laHbe'lu'.",
+    "failed": "ra'vam qaSmoHlaHbe'lu'. yInIDqa'."
   }
 }

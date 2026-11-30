@@ -1,4 +1,4 @@
 {
-  "label": "Badge from {{plugin}}",
-  "section": "Section from {{plugin}}"
+  "label": "{{plugin}} Degh",
+  "section": "{{plugin}} 'ay'"
 }
