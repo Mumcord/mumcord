@@ -364,7 +364,7 @@
     "startMinimizedHint": "当 Mumcord 在登录时启动时，它在托盘中等待而不打开窗口。",
     "look": "外观与布局"
   },
-	"themeEditor": {
+  "themeEditor": {
     "name": "主题名称",
     "colorsLegend": "关键颜色",
     "colorColumn": "颜色",
