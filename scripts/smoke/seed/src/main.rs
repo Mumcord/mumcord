@@ -60,7 +60,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let saved = store.add_server(&server)?;
     store.set_trusted_cert(saved.id, &fingerprint(&cert.sha256_hex))?;
 
-    println!("seeded server_id={}", saved.id);
+    println!("seeded identity_id={} server_id={}", record.id, saved.id);
     Ok(())
 }
 
