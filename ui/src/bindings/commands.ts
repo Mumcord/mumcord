@@ -3136,8 +3136,8 @@ export type KnownGame = {
 };
 
 /**
- *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, serialised as
- *  ISO 639-1 codes.
+ *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese and Klingon,
+ *  serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`).
  */
 export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hr" | "hu" | "it" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "tlh" | "zh";
 
