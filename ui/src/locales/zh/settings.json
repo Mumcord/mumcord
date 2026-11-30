@@ -52,7 +52,8 @@
     "externalContent": "嵌入 图片 预览",
     "fileSharing": "文件 发送 接收 下载 保存 文件夹 附件 zip",
     "screenSharing": "屏幕共享 画质 分辨率 fps 编解码器 AV1 VP9 编码器 显卡",
-    "camera": "摄像头 视频 背景 模糊 虚拟背景 镜像 自我视图"
+    "camera": "摄像头 视频 背景 模糊 虚拟背景 镜像 自我视图",
+    "localMutes": "静音 对我静音 本地静音 忘记 启动 mute local mute forget startup start"
   },
   "search": {
     "label": "搜索设置",
@@ -68,7 +69,8 @@
     "invalidInput": "操作未成功：文件或密码无效。",
     "duplicateIdentity": "此身份已在你的列表中。",
     "notFound": "找不到文件或项目。",
-    "generic": "出现了问题。请重试。"
+    "generic": "出现了问题。请重试。",
+    "wrongPassword": "密码不正确。请检查后重试。"
   },
   "identity": {
     "export": "导出…",
@@ -892,6 +894,11 @@
     "revoke": "撤销",
     "revokeLabel": "撤销与 {{name}} 的已接受对话",
     "revokeFailed": "撤销失败。请重试。"
+  },
+  "localMutes": {
+    "title": "本地静音",
+    "switch": "Mumcord 启动时忘记本地静音",
+    "hint": "你仅对自己静音的人在重启后会重新能被听到。音量和已屏蔽的用户会保留。"
   },
   "blocked": {
     "title": "被屏蔽的用户",

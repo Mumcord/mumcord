@@ -79,7 +79,8 @@
     "importInvalid": "无法打开文件。请检查密码，并确认它是 .p12 或 .pfx 身份文件。",
     "importNotFound": "找不到文件。请重新选择。",
     "importIo": "无法读取文件。请重新选择。",
-    "pickFailed": "无法打开文件选择器。"
+    "pickFailed": "无法打开文件选择器。",
+    "importWrongPassword": "密码不正确。请检查后重试。"
   },
   "mic": {
     "input": "麦克风",

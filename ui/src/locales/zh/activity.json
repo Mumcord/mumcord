@@ -17,7 +17,11 @@
     "watchPartyStopped": "停止了一起看",
     "pluginActivityStarted": "开始了 {{plugin}}",
     "pluginActivityStopped": "停止了 {{plugin}}",
-    "pluginEvent": "“{{text}}”"
+    "pluginEvent": "“{{text}}”",
+    "kicked": "被踢出",
+    "banned": "被封禁",
+    "kickedBy": "被 {{name}} 踢出",
+    "bannedBy": "被 {{name}} 封禁"
   },
   "channel": "# {{channel}}",
   "plugin": "插件",
