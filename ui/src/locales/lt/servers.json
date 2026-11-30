@@ -30,6 +30,7 @@
     "label": "Parinktys: {{server}}",
     "connect": "Prisijungti",
     "disconnect": "Atsijungti",
+    "previousChannel": "Back to previous channel",
     "edit": "Redaguoti serverį",
     "moveUp": "Perkelti aukštyn",
     "moveDown": "Perkelti žemyn",
@@ -41,6 +42,12 @@
     "theme": "Tema",
     "showWelcome": "Rodyti pasveikinimo žinutę",
     "identity": "Tapatybė"
+  },
+  "previousChannel": {
+    "title": "Back to previous channel",
+    "none": "There is no previous channel yet: you have not changed channels on this server since connecting.",
+    "gone": "The previous channel no longer exists.",
+    "notAllowed": "You may not enter {{channel}} any more."
   },
   "theme": {
     "title": "Tema serveriui {{server}}",

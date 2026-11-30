@@ -30,6 +30,7 @@
     "label": "Opțiuni pentru {{server}}",
     "connect": "Conectează-te",
     "disconnect": "Deconectează-te",
+    "previousChannel": "Back to previous channel",
     "edit": "Editează serverul",
     "moveUp": "Mută în sus",
     "moveDown": "Mută în jos",
@@ -41,6 +42,12 @@
     "theme": "Temă",
     "showWelcome": "Arată mesajul de bun venit",
     "identity": "Identitate"
+  },
+  "previousChannel": {
+    "title": "Back to previous channel",
+    "none": "There is no previous channel yet: you have not changed channels on this server since connecting.",
+    "gone": "The previous channel no longer exists.",
+    "notAllowed": "You may not enter {{channel}} any more."
   },
   "theme": {
     "title": "Temă pentru {{server}}",

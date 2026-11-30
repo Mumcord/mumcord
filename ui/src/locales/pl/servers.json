@@ -30,6 +30,7 @@
     "label": "Opcje dla {{server}}",
     "connect": "Połącz",
     "disconnect": "Rozłącz",
+    "previousChannel": "Back to previous channel",
     "edit": "Edytuj serwer",
     "moveUp": "Przesuń w górę",
     "moveDown": "Przesuń w dół",
@@ -41,6 +42,12 @@
     "theme": "Motyw",
     "showWelcome": "Pokaż wiadomość powitalną",
     "identity": "Tożsamość"
+  },
+  "previousChannel": {
+    "title": "Back to previous channel",
+    "none": "There is no previous channel yet: you have not changed channels on this server since connecting.",
+    "gone": "The previous channel no longer exists.",
+    "notAllowed": "You may not enter {{channel}} any more."
   },
   "theme": {
     "title": "Motyw dla {{server}}",

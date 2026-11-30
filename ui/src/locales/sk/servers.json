@@ -30,6 +30,7 @@
     "label": "Možnosti pre {{server}}",
     "connect": "Pripojiť",
     "disconnect": "Odpojiť",
+    "previousChannel": "Back to previous channel",
     "edit": "Upraviť server",
     "moveUp": "Posunúť hore",
     "moveDown": "Posunúť dole",
@@ -41,6 +42,12 @@
     "theme": "Motív",
     "showWelcome": "Zobraziť uvítaciu správu",
     "identity": "Identita"
+  },
+  "previousChannel": {
+    "title": "Back to previous channel",
+    "none": "There is no previous channel yet: you have not changed channels on this server since connecting.",
+    "gone": "The previous channel no longer exists.",
+    "notAllowed": "You may not enter {{channel}} any more."
   },
   "theme": {
     "title": "Motív pre {{server}}",

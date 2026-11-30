@@ -30,6 +30,7 @@
     "label": "Għażliet għal {{server}}",
     "connect": "Ikkonnettja",
     "disconnect": "Skonnettja",
+    "previousChannel": "Back to previous channel",
     "edit": "Editja s-server",
     "moveUp": "Mexxi 'l fuq",
     "moveDown": "Mexxi 'l isfel",
@@ -41,6 +42,12 @@
     "theme": "Tema",
     "showWelcome": "Uri l-messaġġ ta' merħba",
     "identity": "Identità"
+  },
+  "previousChannel": {
+    "title": "Back to previous channel",
+    "none": "There is no previous channel yet: you have not changed channels on this server since connecting.",
+    "gone": "The previous channel no longer exists.",
+    "notAllowed": "You may not enter {{channel}} any more."
   },
   "theme": {
     "title": "Tema għal {{server}}",
