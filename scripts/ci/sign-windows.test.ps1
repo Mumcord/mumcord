@@ -54,6 +54,22 @@ try {
     Assert-Equal $r.Code 0 'explicit thumbprint: exit code'
     Assert-Equal $r.Calls[0] "sign /sha1 EF /fd sha256 /tr http://time.certum.pl /td sha256 /d Mumcord $app" 'explicit thumbprint: sign call'
 
+    # A time server that does not answer: signtool fails once, the script signs again.
+    $env:SIGN_RETRY_DELAY = '0'
+    Set-Content $stub '"$args" | Add-Content $env:SIGNTOOL_CALLS; if ($args[0] -eq ''sign'' -and @(Get-Content $env:SIGNTOOL_CALLS).Count -eq 1) { exit 1 }; exit 0'
+    $r = Invoke-Sign @($app)
+    Assert-Equal $r.Code 0 'one failed time stamp: exit code'
+    Assert-Equal $r.Calls.Count 3 'one failed time stamp: signtool calls'
+    Assert-Equal $r.Calls[1] $r.Calls[0] 'one failed time stamp: same sign call again'
+    Assert-Equal $r.Calls[2] "verify /pa /v $app" 'one failed time stamp: verify call'
+
+    # Three failures in a row fail the file without verifying it.
+    Set-Content $stub '"$args" | Add-Content $env:SIGNTOOL_CALLS; exit 1'
+    $r = Invoke-Sign @($app)
+    Assert-Equal ($r.Code -ne 0) $true 'time server down: fails'
+    Assert-Equal $r.Calls.Count 3 'time server down: signtool calls'
+    Set-Content $stub '"$args" | Add-Content $env:SIGNTOOL_CALLS; exit 0'
+
     $r = Invoke-Sign @()
     Assert-Equal ($r.Code -ne 0) $true 'no path: fails'
     Assert-Equal $r.Calls.Count 0 'no path: signtool calls'

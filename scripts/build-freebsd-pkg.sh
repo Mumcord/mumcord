@@ -130,9 +130,10 @@ for lib in $(printf '%s\n' "$linked" | awk '/=>/ {print $3}' | sort -u); do
   deps="$deps $name"
 done
 # Packages loaded at runtime, so `ldd` never sees them: ALSA's OSS plugin is the actual
-# FreeBSD capture/playback backend, and WebKitGTK pulls its media decoders from GStreamer.
+# FreeBSD capture/playback backend, WebKitGTK pulls its media decoders from GStreamer, and the
+# tray icon library is opened by libappindicator-sys (the app does not start without it).
 # alsa-lib has no dependency on alsa-plugins; omitting it leaves a clean install without sound.
-for name in alsa-plugins gstreamer1-libav gstreamer1-plugins-vpx gstreamer1-plugins-opus; do
+for name in alsa-plugins gstreamer1-libav gstreamer1-plugins-vpx gstreamer1-plugins-opus libayatana-appindicator; do
   pkg query -e "%n == $name" '%n' >/dev/null || {
     echo "missing build dependency $name" >&2
     exit 1

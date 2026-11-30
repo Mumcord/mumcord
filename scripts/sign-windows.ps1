@@ -45,8 +45,18 @@ function Find-SignTool {
 $signtool = Find-SignTool
 foreach ($file in $Path) {
     if (-not (Test-Path $file -PathType Leaf)) { throw "$file not found." }
-    & $signtool sign /sha1 $Thumbprint /fd sha256 /tr http://time.certum.pl /td sha256 /d Mumcord $file
-    if ($LASTEXITCODE -ne 0) { throw "signtool sign failed for $file (exit code $LASTEXITCODE)." }
+    # The time stamp needs Certum's time server, which sometimes does not answer: three attempts,
+    # waiting SIGN_RETRY_DELAY seconds (default 15) after the first failure and twice as long
+    # after the second. Signing the same file again replaces its signature.
+    $delay = if ($env:SIGN_RETRY_DELAY) { [int]$env:SIGN_RETRY_DELAY } else { 15 }
+    for ($attempt = 1; ; $attempt++) {
+        & $signtool sign /sha1 $Thumbprint /fd sha256 /tr http://time.certum.pl /td sha256 /d Mumcord $file
+        if ($LASTEXITCODE -eq 0) { break }
+        if ($attempt -ge 3) { throw "signtool sign failed for $file (exit code $LASTEXITCODE, $attempt attempts)." }
+        Write-Host "::warning::signtool sign failed for $file (exit code $LASTEXITCODE, attempt $attempt of 3); retrying in ${delay}s."
+        Start-Sleep -Seconds $delay
+        $delay *= 2
+    }
     & $signtool verify /pa /v $file
     if ($LASTEXITCODE -ne 0) { throw "signtool verify failed for $file (exit code $LASTEXITCODE)." }
 }

@@ -29,6 +29,7 @@
 
 ### Fixed
 
+- FreeBSD: the package now depends on `libayatana-appindicator`, the tray icon library. Without it installed, Mumcord quit right after starting.
 - Windows: two likely causes of screen sharing crashing Mumcord within seconds (`STATUS_HEAP_CORRUPTION`, issue #931) are fixed. The screen capture now protects its graphics device while the capture and the encoder use it from different threads, and a resolution change (for example stepping down from 720p to 480p on a slow connection) now starts a fresh video encoder instead of resizing the running VP9 encoder in place, which is known to corrupt the video library's memory. A fresh encoder begins with a full picture, just as a resize did
 - Importing an identity file with a wrong password says that the password is not correct, instead of the same message as for a file that holds no identity
 - The MUMCORD lettering at the top of the install script lines up again
@@ -46,6 +47,7 @@
 
 ### Internal
 
+- Release workflow: building, signing and smoke testing are separate jobs, so a failed signature, notarization or smoke test is repeated with "Re-run failed jobs" without recompiling (issue #948). Signing, notarization, the SimplySign login, the FreeBSD VM start and `pkg install` retry with backoff, and the FreeBSD package is smoke-tested in a fresh VM.
 - Engine: `identity_import_bytes` and `identity_export_bytes` import and export identities without a file (for the phone apps), and a server that iOS keeps from the local network is reported as "local network blocked", like on macOS
 - Crash reports: `crash::record_foreign` records an exception of the phone apps (kind "foreign exception", exception types only, never their messages, stack cut at 64 KiB); `crash::install` takes the app's private folders to shorten and ignores `HOME=/`; Android and iOS keep only the newest "unexpected exit" report; test builds (feature `test-backend`) can send uploads to a local loopback server through `MUMCORD_CRASH_UPLOAD_URL`, release builds always use the crash server
 - Engine: `reconnect_now` reconnects a server at once for an app that just got a working network again: it ends the wait before the next attempt, or drops a connection whose socket may be dead after a network change, and returns to the last channel with the own mute and deafen
