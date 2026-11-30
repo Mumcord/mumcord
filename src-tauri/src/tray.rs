@@ -64,7 +64,7 @@ struct Labels {
     camera_on: String,
     turn_off_camera: String,
 }
-const LOCALES: [(&str, &str); 25] = [
+const LOCALES: [(&str, &str); 26] = [
     ("bg", include_str!("../../ui/src/locales/bg/tray.json")),
     ("cs", include_str!("../../ui/src/locales/cs/tray.json")),
     ("da", include_str!("../../ui/src/locales/da/tray.json")),
@@ -89,6 +89,7 @@ const LOCALES: [(&str, &str); 25] = [
     ("sk", include_str!("../../ui/src/locales/sk/tray.json")),
     ("sl", include_str!("../../ui/src/locales/sl/tray.json")),
     ("sv", include_str!("../../ui/src/locales/sv/tray.json")),
+    ("tlh", include_str!("../../ui/src/locales/tlh/tray.json")),
     ("zh", include_str!("../../ui/src/locales/zh/tray.json")),
 ];
 
@@ -103,10 +104,20 @@ fn labels_for(code: &str) -> Labels {
 /// Picks the tray language: the app setting, else the system locale, else English.
 fn labels(setting: Option<&str>, system: Option<&str>) -> Labels {
     // Only Simplified Chinese is bundled; a Traditional Chinese system locale gets English.
-    let system = system.filter(|locale| !is_traditional_chinese(locale));
+    // Klingon is only ever an explicit choice in the settings, never taken from the system.
+    let system =
+        system.filter(|locale| !is_traditional_chinese(locale) && language_code(locale) != "tlh");
     let lang = setting.or(system).unwrap_or("en");
-    let code = lang.get(..2).map(str::to_ascii_lowercase);
-    labels_for(code.as_deref().unwrap_or("en"))
+    labels_for(&language_code(lang))
+}
+
+/// The language subtag in lower case: `de_AT.UTF-8` → `de`, `tlh` → `tlh`.
+fn language_code(locale: &str) -> String {
+    locale
+        .split(['_', '-', '.', '@'])
+        .next()
+        .unwrap_or_default()
+        .to_ascii_lowercase()
 }
 
 /// `zh_TW`, `zh_HK`, `zh_MO` or a `Hant` script, as found in `LANG` (e.g. `zh_TW.UTF-8`).
@@ -705,6 +716,15 @@ mod tests {
         assert_eq!(labels(None, Some("fr_FR.UTF-8")).quit, "Quitter");
         assert_eq!(labels(None, Some("xx_XX")).quit, "Quit");
         assert_eq!(labels(None, None).quit, "Quit");
+    }
+
+    #[test]
+    fn tray_uses_klingon_only_when_chosen_in_the_settings() {
+        let klingon = labels(Some("tlh"), None).quit;
+        assert_ne!(klingon, "Quit");
+        assert_eq!(labels(None, Some("tlh")).quit, "Quit");
+        assert_eq!(labels(None, Some("tlh_001.UTF-8")).quit, "Quit");
+        assert_eq!(labels(Some("tlh"), Some("de_DE.UTF-8")).quit, klingon);
     }
 
     #[test]
