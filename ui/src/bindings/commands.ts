@@ -5592,7 +5592,7 @@ export type SystemDnd = {
 	on: boolean | null,
 };
 
-export type TalkMode = "voiceActivation" | "pushToTalk";
+export type TalkMode = "voiceActivation" | "pushToTalk" | "continuous";
 
 /**  Someone (including the own user) started or stopped talking. */
 export type TalkStateChanged = {

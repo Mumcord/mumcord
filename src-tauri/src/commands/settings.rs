@@ -278,6 +278,7 @@ impl Language {
 pub enum TalkMode {
     VoiceActivation,
     PushToTalk,
+    Continuous,
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
@@ -910,6 +911,7 @@ impl Settings {
             talk_mode: match s.talk_mode {
                 store::TalkMode::VoiceActivation => TalkMode::VoiceActivation,
                 store::TalkMode::PushToTalk => TalkMode::PushToTalk,
+                store::TalkMode::Continuous => TalkMode::Continuous,
             },
             voice_activation: match s.voice_activation {
                 store::VoiceActivation::Automatic => VoiceActivation::Automatic,
@@ -1080,6 +1082,7 @@ impl Settings {
         s.talk_mode = match self.talk_mode {
             TalkMode::VoiceActivation => store::TalkMode::VoiceActivation,
             TalkMode::PushToTalk => store::TalkMode::PushToTalk,
+            TalkMode::Continuous => store::TalkMode::Continuous,
         };
         s.voice_activation = match self.voice_activation {
             VoiceActivation::Automatic => store::VoiceActivation::Automatic,
@@ -1315,7 +1318,7 @@ pub fn diag_level(level: store::LogLevel) -> diag::LogLevel {
 pub fn active_ptt_key(s: &store::Settings) -> Option<String> {
     match s.talk_mode {
         store::TalkMode::PushToTalk => s.ptt_key.clone(),
-        store::TalkMode::VoiceActivation => None,
+        store::TalkMode::VoiceActivation | store::TalkMode::Continuous => None,
     }
 }
 
@@ -1577,6 +1580,21 @@ mod tests {
         assert_eq!(active_ptt_key(&s), None);
         s.talk_mode = store::TalkMode::PushToTalk;
         assert_eq!(active_ptt_key(&s).as_deref(), Some("F13"));
+        s.talk_mode = store::TalkMode::Continuous;
+        assert_eq!(active_ptt_key(&s), None);
+    }
+
+    #[test]
+    fn continuous_talk_mode_round_trips() {
+        let base = store::Settings::default();
+        let mut ui = Settings::from_store(&base);
+        ui.talk_mode = TalkMode::Continuous;
+        let stored = ui.to_store(&base);
+        assert_eq!(stored.talk_mode, store::TalkMode::Continuous);
+        assert_eq!(
+            Settings::from_store(&stored).talk_mode,
+            TalkMode::Continuous
+        );
     }
 
     #[test]

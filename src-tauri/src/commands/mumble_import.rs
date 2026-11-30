@@ -126,6 +126,7 @@ impl From<MumbleImportPreview> for MumbleImportFound {
             talk_mode: p.talk_mode.map(|m| match m {
                 store::TalkMode::VoiceActivation => TalkMode::VoiceActivation,
                 store::TalkMode::PushToTalk => TalkMode::PushToTalk,
+                store::TalkMode::Continuous => TalkMode::Continuous,
             }),
             output_volume_percent: p.output_volume_percent,
         }

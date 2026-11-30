@@ -259,7 +259,7 @@ Epic 2 lets Mumcord be connected to several servers at once (FR-2.1). The API ca
 - `wizardCompleted`: boolean.
 - `theme`: `system` / `dark` / `light`.
 - `language`: `en` / `es` / `de`, or `null` to follow the OS.
-- `talkMode`: `voiceActivation` / `pushToTalk`.
+- `talkMode`: `voiceActivation` / `pushToTalk` / `continuous` (always on; self-mute still stops sending).
 - `voiceActivation`: `automatic` (default, speech detection) / `manual` (FR-1.57). Only matters in `voiceActivation` talk mode. In `manual` the mic opens when the processed input level (after echo cancellation, noise suppression and automatic volume, the same value the `micLevel` meter shows) reaches `voiceThresholdDbfs`; the gate opens on the first 10 ms frame, stays open 300 ms after the level drops and uses 3 dB of hysteresis.
 - `voiceThresholdDbfs`: integer, -60 to 0, default -40; clamped on save. Map to the 0–1 `micLevel` scale with `(dbfs + 60) / 60`.
 - `pttKey`: string or `null`; a keyboard shortcut (`"Ctrl+A"`) or a mouse button (`"MouseMiddle"`, `"Mouse4"` = back, `"Mouse5"` = forward).
