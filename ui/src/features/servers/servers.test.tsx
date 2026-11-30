@@ -6,7 +6,13 @@ import { createMockApi, setApi, type MockApi, type MumbleLink } from "../../api"
 import "../../i18n";
 import { axeViolations } from "../../test/axe";
 import { applyThemeToDocument } from "../../theme/theme";
-import { getShownServerId, resetServerStore } from "../channels/serverStore";
+import { resetPreviousChannels } from "../channels/previousChannel";
+import {
+  getServerStateOf,
+  getShownServerId,
+  resetServerStore,
+  selfUser,
+} from "../channels/serverStore";
 import { hideInfo, showInfo, welcomeKey } from "../chat/hiddenInfo";
 import { resetFollowStore } from "../follow/followStore";
 import { resetMentions } from "./mentions";
@@ -81,6 +87,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   resetServerStore();
+  resetPreviousChannels();
   resetFollowStore();
   resetMentions();
   setApi(undefined);
@@ -370,6 +377,28 @@ describe("ServerBar with several servers (spec §5.2)", () => {
     });
     expect(disconnect).toHaveBeenCalledWith(1);
     expect(getShownServerId()).toBe(other.id);
+  });
+
+  it("goes back to the previous channel from the menu once there is one (#871)", async () => {
+    setup();
+    await renderAll();
+    fireEvent.click(serverButton(0));
+    await waitFor(() => {
+      expect(serverButton(0)).toHaveAccessibleName("Local test server (connected)");
+    });
+    const back = () =>
+      within(openMenuOf(0)).getByRole("menuitem", { name: "Back to previous channel" });
+    expect(back()).toHaveAttribute("aria-disabled", "true");
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+
+    const start = selfUser(getServerStateOf(1))?.channelId;
+    const other = [...getServerStateOf(1).channels.keys()].find((id) => id !== start && id !== 0);
+    if (start === undefined || other === undefined) throw new Error("no channels");
+    await act(() => api.channelJoin(1, other));
+    fireEvent.click(back());
+    await waitFor(() => {
+      expect(selfUser(getServerStateOf(1))?.channelId).toBe(start);
+    });
   });
 
   it("tells when a server fell back to the default identity", async () => {

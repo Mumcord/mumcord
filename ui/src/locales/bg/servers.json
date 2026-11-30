@@ -30,6 +30,7 @@
     "label": "Опции за {{server}}",
     "connect": "Свържи се",
     "disconnect": "Прекъсни връзката",
+    "previousChannel": "Back to previous channel",
     "edit": "Редактирай сървъра",
     "moveUp": "Премести нагоре",
     "moveDown": "Премести надолу",
@@ -41,6 +42,12 @@
     "theme": "Тема",
     "showWelcome": "Покажи приветственото съобщение",
     "identity": "Самоличност"
+  },
+  "previousChannel": {
+    "title": "Back to previous channel",
+    "none": "There is no previous channel yet: you have not changed channels on this server since connecting.",
+    "gone": "The previous channel no longer exists.",
+    "notAllowed": "You may not enter {{channel}} any more."
   },
   "theme": {
     "title": "Тема за {{server}}",

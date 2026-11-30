@@ -1,29 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getApi, type HotkeyAction, type HotkeysMode } from "../../api";
 import { useIsMacos } from "../../api/useIsMacos";
-import { selfUser, useServerStateOf, useVoiceServerId } from "../channels/serverStore";
+import { trackPreviousChannels } from "../channels/previousChannel";
 import { keyCombo } from "../settings/pttKey";
 import { CAMERA_ACTION, resolveDefaults, type DefaultableAction } from "./defaultHotkeys";
 import { canonicalCombo, typingTarget } from "./hotkeyKeys";
 import { useHotkeySettings } from "./hotkeyStore";
-import { runCameraHotkey, runHotkey, type VoicePlace } from "./runHotkey";
-
-/** Remembers the channel voice was in before the current one, for "Back to previous channel". */
-function usePreviousVoicePlace(): RefObject<VoicePlace | null> {
-  const voiceId = useVoiceServerId();
-  const channelId = selfUser(useServerStateOf(voiceId))?.channelId ?? null;
-  const last = useRef<VoicePlace | null>(null);
-  const previous = useRef<VoicePlace | null>(null);
-  useEffect(() => {
-    if (voiceId === null || channelId === null) return;
-    const before = last.current;
-    if (before !== null && (before.serverId !== voiceId || before.channelId !== channelId)) {
-      previous.current = before;
-    }
-    last.current = { serverId: voiceId, channelId };
-  }, [voiceId, channelId]);
-  return previous;
-}
+import { runCameraHotkey, runHotkey } from "./runHotkey";
 
 /** What a key press in the window runs: a hotkey action, or the camera's own hotkey. */
 type InWindowKey = HotkeyAction | typeof CAMERA_ACTION;
@@ -53,8 +36,12 @@ function inWindowAction(action: DefaultableAction): InWindowKey | null {
 export function GlobalHotkeys({ overlayOpen }: { overlayOpen: boolean }) {
   const { globalHotkeys, hotkeys, pttKey, cameraHotkey } = useHotkeySettings();
   const macos = useIsMacos();
-  const previous = usePreviousVoicePlace();
   const [mode, setMode] = useState<HotkeysMode | null>(null);
+
+  useEffect(() => {
+    // From the start, so "Back to previous channel" knows moves made before its first use.
+    trackPreviousChannels();
+  }, []);
 
   useEffect(() => {
     getApi()
@@ -71,14 +58,14 @@ export function GlobalHotkeys({ overlayOpen }: { overlayOpen: boolean }) {
 
   useEffect(() => {
     const run = (action: HotkeyAction) => {
-      runHotkey(action, previous.current).catch((error: unknown) => {
+      runHotkey(action).catch((error: unknown) => {
         console.error(`Running the hotkey action ${action.kind} failed`, error);
       });
     };
     return getApi().on("hotkeyPressed", ({ action }) => {
       run(action);
     });
-  }, [previous]);
+  }, []);
 
   /** The keys the window handles itself, by their stored form. */
   const inWindow = useMemo(() => {
@@ -106,8 +93,7 @@ export function GlobalHotkeys({ overlayOpen }: { overlayOpen: boolean }) {
       const action = inWindow.get(key);
       if (action === undefined) return;
       event.preventDefault();
-      const ran =
-        action === CAMERA_ACTION ? runCameraHotkey() : runHotkey(action, previous.current);
+      const ran = action === CAMERA_ACTION ? runCameraHotkey() : runHotkey(action);
       ran.catch((error: unknown) => {
         console.error(`Running the hotkey action ${key} failed`, error);
       });
@@ -116,7 +102,7 @@ export function GlobalHotkeys({ overlayOpen }: { overlayOpen: boolean }) {
     return () => {
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [overlayOpen, inWindow, previous]);
+  }, [overlayOpen, inWindow]);
 
   return null;
 }

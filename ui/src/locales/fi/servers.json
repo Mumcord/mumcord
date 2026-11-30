@@ -30,6 +30,7 @@
     "label": "Asetukset: {{server}}",
     "connect": "Yhdistä",
     "disconnect": "Katkaise yhteys",
+    "previousChannel": "Back to previous channel",
     "edit": "Muokkaa palvelinta",
     "moveUp": "Siirrä ylös",
     "moveDown": "Siirrä alas",
@@ -41,6 +42,12 @@
     "theme": "Teema",
     "showWelcome": "Näytä tervetuloviesti",
     "identity": "Identiteetti"
+  },
+  "previousChannel": {
+    "title": "Back to previous channel",
+    "none": "There is no previous channel yet: you have not changed channels on this server since connecting.",
+    "gone": "The previous channel no longer exists.",
+    "notAllowed": "You may not enter {{channel}} any more."
   },
   "theme": {
     "title": "Teema palvelimelle {{server}}",

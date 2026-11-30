@@ -30,6 +30,7 @@
     "label": "Beállítások: {{server}}",
     "connect": "Csatlakozás",
     "disconnect": "Lecsatlakozás",
+    "previousChannel": "Back to previous channel",
     "edit": "Szerver szerkesztése",
     "moveUp": "Mozgatás fel",
     "moveDown": "Mozgatás le",
@@ -41,6 +42,12 @@
     "theme": "Téma",
     "showWelcome": "Üdvözlő üzenet megjelenítése",
     "identity": "Identitás"
+  },
+  "previousChannel": {
+    "title": "Back to previous channel",
+    "none": "There is no previous channel yet: you have not changed channels on this server since connecting.",
+    "gone": "The previous channel no longer exists.",
+    "notAllowed": "You may not enter {{channel}} any more."
   },
   "theme": {
     "title": "Téma ehhez: {{server}}",
