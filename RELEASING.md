@@ -52,11 +52,13 @@ Open the **Actions** tab and follow the **Release** run for the tag. It takes ro
 
 1. **Check tag** (`scripts/release-tag.sh`): the tag is a version, the commit is on `main` (a release candidate: on its milestone branch), and a dry run of `scripts/set-version.sh` works.
 2. **Generate third-party notices** from the tagged commit (see [Third-party notices](#third-party-notices)); the builds bundle them. It fails when a dependency has a licence that is not allowed.
-3. **Build** on Linux, Windows and macOS. Each build job first sets the tag's version in all manifests and lock files, so the bundles, the app's About page and the diagnostics all say `X.Y.Z`. With signing set up, the Windows app and installer and the macOS app are signed automatically; nothing needs your approval.
-4. **Smoke** test: each build is installed on a fresh machine and connects to a local test server. On macOS the test server is Mumble's official macOS server build, pinned in `scripts/smoke/mac-server.env` and checked against its SHA-256 and signature. If it cannot be downloaded or started, the macOS smoke test only checks that the app starts and shows a warning; only then check by hand that the macOS build connects.
-5. **Generate SBOMs**: one software bill of materials per package type (see [SBOM](#sbom)).
-6. **Create draft release**: attaches the files, the SBOMs and `SHA256SUMS`, attests their build provenance, attaches that signed attestation as `mumcord-<version>.intoto.jsonl` and writes the release notes (the download section, then the version's `CHANGELOG.md` section as "What's new", then the change list GitHub generated).
-7. **Publish crates**: publishes the library crates with the tag's version (see below).
+3. **Build** on Linux, Windows and macOS. Each build job first sets the tag's version in all manifests and lock files, so the bundles, the app's About page and the diagnostics all say `X.Y.Z`. Linux jobs build the finished packages; Windows and macOS jobs only compile the app and hand it to the sign job. The build jobs never see a signing secret.
+4. **Bundle and sign** (Windows and macOS): builds the installer, portable zip and DMG from the compiled app. With signing set up, the Windows app and installer and the macOS app are signed (and the macOS app notarized) automatically; nothing needs your approval. Without the signing settings the same job builds them unsigned.
+5. **Smoke** test: each build is installed on a fresh machine and connects to a local test server. On macOS the test server is Mumble's official macOS server build, pinned in `scripts/smoke/mac-server.env` and checked against its SHA-256 and signature. If it cannot be downloaded or started, the macOS smoke test only checks that the app starts and shows a warning; only then check by hand that the macOS build connects.
+6. **FreeBSD**: **Build FreeBSD package** builds the `.pkg` in a FreeBSD VM, **Smoke FreeBSD package** installs and tests it in a fresh VM (see [FreeBSD: package smoke test](#freebsd-package-smoke-test)).
+7. **Generate SBOMs**: one software bill of materials per package type (see [SBOM](#sbom)).
+8. **Create draft release**: attaches the files, the SBOMs and `SHA256SUMS`, attests their build provenance, attaches that signed attestation as `mumcord-<version>.intoto.jsonl` and writes the release notes (the download section, then the version's `CHANGELOG.md` section as "What's new", then the change list GitHub generated).
+9. **Publish crates**: publishes the library crates with the tag's version (see below).
 
 ## 4. Review and publish
 
@@ -123,12 +125,12 @@ A published release must never change. Its fingerprint is `releases/<version>.js
 
 ## FreeBSD: package smoke test
 
-Release and release-candidate builds run **Build and smoke FreeBSD package** in the same FreeBSD 15.x VM that builds the `.pkg`. Before the package is uploaded, `scripts/smoke/freebsd.sh`:
+Release and release-candidate builds build the `.pkg` in a FreeBSD 15.x VM (**Build FreeBSD package**), upload it, and test it in a fresh VM (**Smoke FreeBSD package**), so a failed smoke test is re-run without building again. The fresh VM gets only the dependencies the package declares, plus the test server, Xvfb, D-Bus and bash; the smoke helpers come from the build job. Both jobs try a second time when the VM does not start, and retry `pkg install` after 30 and 60 seconds when a package mirror stalls. In the smoke VM, `scripts/smoke/freebsd.sh`:
 
 1. Installs it with `pkg add` (without ignoring missing dependencies), checks dependencies without repairing them (`pkg check -dn`), and checks the installed package version.
-2. Checks that every linked library from `/usr/local` and the three dynamically loaded GStreamer decoder packages are declared dependencies. This catches omissions even though build dependencies are still installed in the VM.
+2. Checks that every linked library from `/usr/local` and the three dynamically loaded GStreamer decoder packages are declared dependencies. This catches omissions even when the library happens to be installed on the machine.
 3. Starts an unmodified `mumble-server` package on loopback with a disposable database, no server password and `autobanAttempts=0`.
-4. Starts the installed `/usr/local/bin/mumcord` under Xvfb in an isolated profile and D-Bus session. The shared `scripts/smoke/smoke.sh` requires both a connection in the client log and the test user appearing on the server, observed by a second native client. It also requires the exact release version in the startup log. The build explicitly sets `MUMCORD_VERSION` inside the VM.
+4. Starts the installed `/usr/local/bin/mumcord` under Xvfb in an isolated profile and D-Bus session. The shared `scripts/smoke/smoke.sh` requires both a connection in the client log and the test user appearing on the server, observed by a second native client. It also requires the exact release version in the startup log. The build explicitly sets `MUMCORD_VERSION` inside the VM; the smoke job reads the version from the package's file name.
 
 Any failure fails the job and blocks the release. Server and display diagnostics are printed on failure; temporary profiles, identities and server data are removed. The job uses Xvfb directly because FreeBSD does not ship Linux's `xvfb-run`. FreeBSD's identity store uses the encrypted profile file, so no GNOME keyring is needed.
 
@@ -141,7 +143,7 @@ bash scripts/smoke/freebsd.sh "$PWD/dist-freebsd/mumcord-<version>.pkg" '<versio
   "$PWD/target/release/mumcord-smoke-seed" "$PWD/target/release/mumcord-smoke-observe"
 ```
 
-The package must not already be installed. An optional fifth argument selects another local server port (default `64738`). This installs a real package; do not use a regular desktop as a disposable CI machine without backing up its installed package first. The ordinary **Test builds** workflow still skips the release-only FreeBSD job; a GitHub-hosted validation needs a release or RC run.
+The package must not already be installed. An optional fifth argument selects another local server port (default `64738`). This installs a real package; do not use a regular desktop as a disposable CI machine without backing up its installed package first. The **Test builds** workflow skips the FreeBSD jobs unless it is started by hand with **Also build and smoke-test the FreeBSD package** ticked (`gh workflow run test-builds.yml --ref <branch> -f freebsd=true`); such a test build packages and checks the last release's version number.
 
 For negative checks on that disposable machine, repack a copy with `gstreamer1-plugins-opus` removed from its manifest's dependencies: the smoke must fail with `undeclared runtime dependency`, even while the decoder is installed. Repacking with only the manifest version changed must also fail: the app can still connect, but its startup log reports the original binary's version.
 
@@ -224,7 +226,19 @@ The signed APT, RPM, pacman and FreeBSD repository ([user docs](docs/package-rep
 
 ## If the workflow fails
 
-Nothing has been published, so it is safe to start over:
+Building, signing and smoke testing are separate jobs in `.github/workflows/build-and-smoke.yml`, connected by workflow artifacts, so most failures need no new tag:
+
+| Failed job                                      | Typical cause                                                                                                              | What to do                                                                                                                         |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Bundle and sign macos-…**                     | Apple's time stamp server or notary service did not answer (the job already tries three times)                             | **Re-run failed jobs**. Only signing (a few minutes plus notarization) and the smoke tests run again; nothing is recompiled.       |
+| **Bundle and sign windows**                     | SimplySign login window or certificate did not appear, Certum's time stamp server did not answer (both retried in the job) | **Re-run failed jobs**. See [docs/release-signing.md](docs/release-signing.md#when-the-automated-login-fails) if it keeps failing. |
+| **Smoke …** or **Smoke FreeBSD package**        | Flaky runner, test server download, VM or package mirror                                                                   | **Re-run failed jobs**. Only the smoke test runs again, on the same bundles.                                                       |
+| **Build …** or **Build FreeBSD package**        | Compile error, dependency download, runner problem                                                                         | **Re-run failed jobs** for a passing problem; a real build error needs a fix and a new tag (below).                                |
+| **Check tag**, **Generate third-party notices** | Wrong tag, version or licence                                                                                              | Fix and tag again (below).                                                                                                         |
+
+"Re-run failed jobs" also runs the jobs that were skipped because of the failure (the smoke tests, SBOMs, the draft release), and reuses the artifacts of the jobs that passed. Uploaded build artifacts are kept for 7 days, so re-run within that time. Use **Re-run failed jobs**, not **Re-run all jobs**, which would compile everything again.
+
+If the cause needs a code change, nothing has been published, so it is safe to start over:
 
 1. Read the failing step in the Actions run. A failed **Check tag** step says whether the tag is not a version, the commit is not on `main`, or the version could not be set.
 2. If a draft release was already created, delete it on the Releases page.

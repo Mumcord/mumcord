@@ -12,12 +12,12 @@ Windows releases are signed with a [Certum](https://www.certum.eu) code signing 
 
 ### How the workflow signs
 
-When the two secrets and the variable below exist in the `release` environment, the Windows job in `.github/workflows/build-and-smoke.yml` (release builds only):
+When the two secrets and the variable below exist in the `release` environment, the Windows release build in `.github/workflows/build-and-smoke.yml`:
 
-1. compiles the app (`tauri build --no-bundle`),
+1. compiles the app (`tauri build --no-bundle`) in the **Build windows** job, which has no access to the signing secrets, and uploads it; the **Bundle and sign windows** job downloads it and does everything below, so a failed login or signature is re-run without compiling,
 2. downloads SimplySign Desktop from Certum's download server (`files.certum.eu`), checks it against the pinned SHA-256 checksum and installs it silently,
 3. checks the built-in TOTP generator against the RFC 6238 test vectors (`scripts/ci/totp.test.ps1`) and the signing script's argument handling (`scripts/ci/sign-windows.test.ps1`, also run on every PR),
-4. logs SimplySign Desktop in (`scripts/ci/simplysign-login.ps1`): it computes the current code from `CERTUM_TOTP_SECRET`, types the account name and the code into the login window and waits until the certificate with the thumbprint `CERTUM_CERT_SHA1` appears in the Windows certificate store,
+4. logs SimplySign Desktop in (`scripts/ci/simplysign-login.ps1`): it computes the current code from `CERTUM_TOTP_SECRET`, types the account name and the code into the login window and waits until the certificate with the thumbprint `CERTUM_CERT_SHA1` appears in the Windows certificate store. When the login window does not appear, it restarts SimplySign Desktop up to three times with a growing pause before typing anything,
 5. bundles the NSIS installer with a CI-only Tauri config overlay whose `bundle.windows.signCommand` calls `scripts/sign-windows.ps1`. Tauri signs `mumcord.exe` first, then the uninstaller and finally the installer, so the installer contains the signed app. Each file is signed with
 
    ```
@@ -25,7 +25,7 @@ When the two secrets and the variable below exist in the `release` environment, 
    signtool verify /pa /v <file>
    ```
 
-   The time stamp from Certum keeps the signatures valid after the certificate expires.
+   The time stamp from Certum keeps the signatures valid after the certificate expires. When `signtool sign` fails (usually the time server not answering), the script signs the file again after 15 and 30 seconds before it gives up.
 
 The smoke test and the draft release then use the signed installer, and the release notes say it is signed. The signing command is never in `src-tauri/tauri.conf.json`, so local and test builds stay unsigned. If any of the three settings is missing, the job warns and builds the installer unsigned. If the login or a signature fails, the release fails and nothing is published.
 
@@ -42,7 +42,7 @@ SimplySign Desktop has no command-line login, so the workflow drives its login w
 
 ### When the automated login fails
 
-1. Open the failed run and check the "Log in to SimplySign" step. For a timing problem (window not found, certificate not available), choose **Re-run failed jobs**; the second run often passes.
+1. Open the failed run and check the "Log in to SimplySign" step of the **Bundle and sign windows** job. For a timing problem (window not found, certificate not available), choose **Re-run failed jobs**; the second run often passes. It repeats only this job and the smoke tests, not the compile.
 2. If it keeps failing, sign by hand on a Windows PC (below), or ship this release unsigned for Windows by temporarily deleting the variable `CERTUM_CERT_SHA1` and re-running the release, then fix the automation.
 
 **Signing by hand.** You need a Windows PC with SimplySign Desktop installed and logged in (with the code from the SimplySign mobile app), the Windows SDK (for `signtool`, installed with the Visual Studio C++ tools) and the Mumcord build prerequisites (`README.md`). In PowerShell 7, in a checkout of the release tag:
@@ -92,7 +92,7 @@ Turn on two-factor authentication for your GitHub account first.
 ### Test with a pre-release tag
 
 1. Push a pre-release tag as described under macOS below (for example `v0.6.1-rc.1`).
-2. In the Windows build log, check that "Log in to SimplySign" reports that the certificate is available and that "Bundle and sign Windows installer" shows "Successfully signed" and "Successfully verified" for each file. The draft release notes then say the Windows build is signed.
+2. In the **Bundle and sign windows** log, check that "Log in to SimplySign" reports that the certificate is available and that "Bundle and sign Windows installer" shows "Successfully signed" and "Successfully verified" for each file. The draft release notes then say the Windows build is signed.
 3. On Windows, right-click the downloaded installer → _Properties → Digital Signatures_: the signer is the name on the Certum certificate and the signature has a time stamp. After installing, check `mumcord.exe` in the install folder the same way, and that _Details_ shows product name "Mumcord" and the version.
 4. Delete the draft release and the test tag afterwards.
 
@@ -103,7 +103,7 @@ New certificates have no SmartScreen reputation yet, so the first signed release
 - **Renewal:** the certificate is valid for the period you ordered (one to three years). After renewing, update `CERTUM_CERT_SHA1` to the new thumbprint; the TOTP seed stays the same unless the SimplySign token is re-activated.
 - **Updating SimplySign Desktop:** change `SIMPLYSIGN_VERSION` in the "Install SimplySign Desktop" step and set `SIMPLYSIGN_SHA256` to the checksum of the new installer (`SimplySignDesktop-<version>-64-bit-en.msi` from `https://files.certum.eu/software/SimplySignDesktop/Windows/<version>/`), then test with a pre-release tag, because the login window may have changed.
 - **Removing access:** delete the two secrets. If the TOTP seed may have leaked, ask Certum to reset the SimplySign token activation; the old seed then stops working.
-- The SimplySign session is opened after compiling, right before signing, so it cannot time out during the build.
+- The SimplySign session is opened in the sign job, right before signing, so it cannot time out during the build.
 
 ## macOS signing and notarization
 
@@ -116,7 +116,7 @@ builds are never signed with the Developer ID.
 **Status:** the Apple Developer account exists; the certificate, API key and secrets are not set
 up yet (issue #16), so releases are ad-hoc signed and not notarized.
 
-Signing is done by Tauri itself. It needs no server-side change.
+Signing is done by Tauri itself. It needs no server-side change. The **Build macos-…** jobs only compile the app (`tauri build --no-bundle`); the **Bundle and sign macos-…** jobs run `tauri bundle --bundles app,dmg` on it with the Apple secrets, which signs, notarizes and staples the app and builds the DMG exactly as a single `tauri build` did. Apple's time stamp server and notary service sometimes do not answer, so that step runs up to three times (after one and two minutes); if it still fails, **Re-run failed jobs** repeats only the signing, not the compile.
 
 - **Identity:** `bundle.macOS.signingIdentity` in `src-tauri/tauri.conf.json` is `-` (ad-hoc).
   The `APPLE_SIGNING_IDENTITY` secret overrides it for signed releases. Tauri signs inside out
@@ -181,7 +181,7 @@ update, which asks once more. Only the Developer ID signature keeps them across 
 
 1. Bump the version to a pre-release (for example `0.1.0-rc.1`) everywhere the guard checks, merge
    to `main`, and push the tag `v0.1.0-rc.1` (see `RELEASING.md`).
-2. Wait for the workflow. The macOS build log should show signing and notarization; the draft
+2. Wait for the workflow. The **Bundle and sign macos-…** logs should show signing and notarization; the draft
    release notes then say the macOS app is signed and notarized.
 3. Download the DMG on a Mac and check:
    `codesign --verify --deep --strict --verbose=2 /Applications/Mumcord.app` and
