@@ -25,13 +25,12 @@
 
 ### Fixed
 
-- Windows: screen sharing no longer crashes Mumcord within seconds (`STATUS_HEAP_CORRUPTION`, issue #931). When the share changed its resolution, for example stepping down from 720p to 480p on a slow connection, the running VP9 encoder was resized in place, which corrupts the memory of the video library on Windows. Every resolution change now starts a fresh encoder, which begins with a full picture just as a resize did
+- Windows: two likely causes of screen sharing crashing Mumcord within seconds (`STATUS_HEAP_CORRUPTION`, issue #931) are fixed. The screen capture now protects its graphics device while the capture and the encoder use it from different threads, and a resolution change (for example stepping down from 720p to 480p on a slow connection) now starts a fresh video encoder instead of resizing the running VP9 encoder in place, which is known to corrupt the video library's memory. A fresh encoder begins with a full picture, just as a resize did
 - Importing an identity file with a wrong password says that the password is not correct, instead of the same message as for a file that holds no identity
 - The MUMCORD lettering at the top of the install script lines up again
 - Servers that publish their address as a DNS SRV record (`_mumble._tcp.<domain>`) can be joined by entering just the domain, like in the official Mumble client (issue #859): for an address without a port Mumcord looks up the record and connects to the host and port it names, in the order of its priority and weight, and moves on to the next one when a target cannot be reached. Without a record, or when the lookup fails, it connects to the address on port 64738 as before. An explicitly entered port other than 64738 skips the lookup. This applies to saved servers, `mumble://` links without a port, reconnects, "Test connection" and the online status in the server list; the trusted certificate stays tied to the saved server, so a changed certificate still asks
 - Scrollbars are no longer drawn on top of menus, popovers and dialogs (issue #875): every scrolling list and panel now has a slim scrollbar in the theme's colours, dark and light, that sits beside the content instead of floating over it, so it no longer covers row highlights or buttons at the right edge either. The scrollbar shows while you scroll or point at it and hides again a second after scrolling stops
 - Raspberry Pi 4: the window no longer renders as corrupted horizontal stripes on Raspberry Pi OS with WebKitGTK 2.54. Mumcord disables the DMA-BUF renderer only on that board; explicit user settings and other platforms are unchanged
-- Screen sharing on Windows could crash the app (#931)
 
 ### Security
 
