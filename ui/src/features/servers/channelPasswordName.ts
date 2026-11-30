@@ -2,13 +2,14 @@ import type { TFunction } from "i18next";
 import type { SavedChannelPassword } from "../../api";
 
 /**
- * The name a stored channel password is shown with (issue #146): the user's own label, else
- * the channels it was entered for ("Officers (Raid)"), else "Password N".
+ * The name a stored token is shown with (issue #146, #870): the user's own label, else the
+ * channels it was entered for ("Officers (Raid)"), else "Token N" with `number` counting
+ * within its group.
  */
 export function channelPasswordName(
   t: TFunction<"servers">,
   saved: SavedChannelPassword,
-  index: number,
+  number: number,
   label: string = saved.label ?? "",
 ): string {
   if (label.trim() !== "") return label.trim();
@@ -19,5 +20,5 @@ export function channelPasswordName(
     return [parent === undefined ? name : t("dialog.channelPasswordChannel", { name, parent })];
   });
   if (channels.length > 0) return channels.join(", ");
-  return t("dialog.channelPassword", { number: index + 1 });
+  return t("dialog.accessToken", { number });
 }

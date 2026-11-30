@@ -545,7 +545,7 @@ describe("ServerDialog", () => {
     expect(screen.getByLabelText("Port")).toHaveValue("64738");
     expect(screen.getByLabelText("Your name on this server")).toHaveValue("Zoe");
     fireEvent.change(screen.getByLabelText("Address"), { target: { value: "new.example.org" } });
-    openTab("Passwords");
+    openTab("Passwords & tokens");
     fireEvent.change(screen.getByLabelText("Server password (optional)"), {
       target: { value: "secret" },
     });
@@ -594,7 +594,7 @@ describe("ServerDialog", () => {
     expect(tabs.map((tab) => tab.textContent)).toEqual([
       "Connection",
       "Identity",
-      "Passwords",
+      "Passwords & tokens",
       "Behaviour",
     ]);
     expect(within(dialog()).getByRole("tab", { name: "Connection" })).toHaveAttribute(
@@ -777,7 +777,7 @@ describe("ServerDialog", () => {
     await renderAll();
     fireEvent.click(screen.getByRole("button", { name: "Add a server" }));
     fireEvent.change(screen.getByLabelText("Address"), { target: { value: "localhost" } });
-    openTab("Passwords");
+    openTab("Passwords & tokens");
     fireEvent.change(screen.getByLabelText("Server password (optional)"), {
       target: { value: "wrong" },
     });
@@ -838,7 +838,7 @@ describe("ServerDialog", () => {
     };
 
     edit();
-    openTab("Passwords");
+    openTab("Passwords & tokens");
     const password = screen.getByLabelText("Server password (optional)");
     expect(password).toHaveValue("");
     expect(password).toHaveAccessibleDescription(/Leave this empty to keep it/);
@@ -849,7 +849,7 @@ describe("ServerDialog", () => {
     );
 
     edit();
-    openTab("Passwords");
+    openTab("Passwords & tokens");
     fireEvent.change(screen.getByLabelText("Server password (optional)"), {
       target: { value: "new" },
     });
@@ -860,7 +860,7 @@ describe("ServerDialog", () => {
     );
 
     edit();
-    openTab("Passwords");
+    openTab("Passwords & tokens");
     fireEvent.click(screen.getByLabelText("Remove the saved password"));
     expect(screen.getByLabelText("Server password (optional)")).toBeDisabled();
     await save();

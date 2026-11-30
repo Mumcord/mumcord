@@ -9,7 +9,6 @@ import { ChannelsPanel } from "../channels/ChannelsPanel";
 import { getServerState } from "../channels/serverStore";
 import { connectedMock, resetAll, stubDialog } from "../channels/testUtils";
 import { resetFollowStore } from "../follow/followStore";
-import { ChannelPasswordList } from "./ChannelPasswordList";
 import { channelPasswordName } from "./channelPasswordName";
 import { resetMentions } from "./mentions";
 import { ServerDialog } from "./ServerDialog";
@@ -124,10 +123,10 @@ describe("channelPasswordName (issue #146)", () => {
     expect(channelPasswordName(t, saved(null, ["Raid"], ["AFK"]), 0)).toBe("Raid, AFK");
   });
 
-  it("prefers the own label and falls back to Password N", () => {
-    expect(channelPasswordName(t, saved("Mine", ["Raid"]), 0)).toBe("Mine");
-    expect(channelPasswordName(t, saved(null), 2)).toBe("Password 3");
-    expect(channelPasswordName(t, saved("Mine"), 0, " ")).toBe("Password 1");
+  it("prefers the own label and falls back to Token N", () => {
+    expect(channelPasswordName(t, saved("Mine", ["Raid"]), 1)).toBe("Mine");
+    expect(channelPasswordName(t, saved(null), 3)).toBe("Token 3");
+    expect(channelPasswordName(t, saved("Mine"), 1, " ")).toBe("Token 1");
   });
 });
 
@@ -148,7 +147,7 @@ describe("stored channel passwords in the edit-server dialog (FR-2.78, issue #14
       </PreferencesProvider>,
     );
     // The saved channel passwords live in the Passwords tab (issue #151).
-    fireEvent.click(screen.getByRole("tab", { name: "Passwords" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Passwords & tokens" }));
     return screen.findByRole("list", { name: "Channel passwords" });
   }
 
@@ -183,14 +182,22 @@ describe("stored channel passwords in the edit-server dialog (FR-2.78, issue #14
     expect(list).toHaveTextContent("Raid (not found)");
   });
 
-  it("keeps a password saved before as Password N", async () => {
+  it("lists a token without a channel as an access token, Token N", async () => {
     api = await connectedMock();
     api.mock.addBareChannelPassword(1, "old");
     const server = (await api.serversList()).find((s) => s.id === 1);
     if (!server) throw new Error("seed server missing");
-    const list = await renderDialog(server);
-    expect(within(list).getByText(/Password 1/)).toBeInTheDocument();
+    render(
+      <PreferencesProvider>
+        <ServerDialog server={server} link={null} identityName="You" onClose={vi.fn()} />
+      </PreferencesProvider>,
+    );
+    fireEvent.click(screen.getByRole("tab", { name: "Passwords & tokens" }));
+    const list = await screen.findByRole("list", { name: "Access tokens" });
+    expect(within(list).getByText(/Token 1/)).toBeInTheDocument();
+    expect(list).toHaveTextContent("Sent on connect");
     expect(list).not.toHaveTextContent(/Last used/);
+    expect(screen.queryByRole("list", { name: "Channel passwords" })).not.toBeInTheDocument();
   });
 
   it("renames a password on save and goes back to the default when emptied", async () => {
@@ -234,19 +241,17 @@ describe("stored channel passwords in the edit-server dialog (FR-2.78, issue #14
     expect(await api.channelPasswords(1)).toEqual([]);
   });
 
-  it("shows nothing for a server without channel passwords", async () => {
+  it("shows no token lists for a server without tokens", async () => {
     api = await connectedMock();
-    const { container } = render(
-      <ChannelPasswordList
-        serverId={1}
-        removed={[]}
-        onRemove={vi.fn()}
-        renamed={new Map()}
-        onRename={vi.fn()}
-      />,
+    const server = (await api.serversList()).find((s) => s.id === 1);
+    if (!server) throw new Error("seed server missing");
+    render(
+      <PreferencesProvider>
+        <ServerDialog server={server} link={null} identityName="You" onClose={vi.fn()} />
+      </PreferencesProvider>,
     );
-    await waitFor(() => {
-      expect(container).toBeEmptyDOMElement();
-    });
+    fireEvent.click(screen.getByRole("tab", { name: "Passwords & tokens" }));
+    expect(await screen.findByText(/No access tokens yet/)).toBeInTheDocument();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 });
