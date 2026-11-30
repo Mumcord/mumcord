@@ -64,7 +64,7 @@ struct Labels {
     camera_on: String,
     turn_off_camera: String,
 }
-const LOCALES: [(&str, &str); 24] = [
+const LOCALES: [(&str, &str); 25] = [
     ("bg", include_str!("../../ui/src/locales/bg/tray.json")),
     ("cs", include_str!("../../ui/src/locales/cs/tray.json")),
     ("da", include_str!("../../ui/src/locales/da/tray.json")),
@@ -89,6 +89,7 @@ const LOCALES: [(&str, &str); 24] = [
     ("sk", include_str!("../../ui/src/locales/sk/tray.json")),
     ("sl", include_str!("../../ui/src/locales/sl/tray.json")),
     ("sv", include_str!("../../ui/src/locales/sv/tray.json")),
+    ("zh", include_str!("../../ui/src/locales/zh/tray.json")),
 ];
 
 fn labels_for(code: &str) -> Labels {
@@ -101,9 +102,21 @@ fn labels_for(code: &str) -> Labels {
 
 /// Picks the tray language: the app setting, else the system locale, else English.
 fn labels(setting: Option<&str>, system: Option<&str>) -> Labels {
+    // Only Simplified Chinese is bundled; a Traditional Chinese system locale gets English.
+    let system = system.filter(|locale| !is_traditional_chinese(locale));
     let lang = setting.or(system).unwrap_or("en");
     let code = lang.get(..2).map(str::to_ascii_lowercase);
     labels_for(code.as_deref().unwrap_or("en"))
+}
+
+/// `zh_TW`, `zh_HK`, `zh_MO` or a `Hant` script, as found in `LANG` (e.g. `zh_TW.UTF-8`).
+fn is_traditional_chinese(locale: &str) -> bool {
+    let locale = locale.to_ascii_lowercase();
+    let tag = locale.split(['.', '@']).next().unwrap_or_default();
+    let mut subtags = tag.split(['_', '-']);
+    subtags.next() == Some("zh")
+        && !tag.contains("hans")
+        && subtags.any(|subtag| ["hant", "tw", "hk", "mo"].contains(&subtag))
 }
 
 impl Labels {
@@ -692,6 +705,16 @@ mod tests {
         assert_eq!(labels(None, Some("fr_FR.UTF-8")).quit, "Quitter");
         assert_eq!(labels(None, Some("xx_XX")).quit, "Quit");
         assert_eq!(labels(None, None).quit, "Quit");
+    }
+
+    #[test]
+    fn tray_uses_simplified_chinese_only_for_simplified_locales() {
+        let chinese = labels(Some("zh"), None).quit;
+        assert_ne!(chinese, "Quit");
+        assert_eq!(labels(None, Some("zh_CN.UTF-8")).quit, chinese);
+        assert_eq!(labels(None, Some("zh_SG.UTF-8")).quit, chinese);
+        assert_eq!(labels(None, Some("zh_TW.UTF-8")).quit, "Quit");
+        assert_eq!(labels(None, Some("zh_HK.UTF-8")).quit, "Quit");
     }
 
     #[test]

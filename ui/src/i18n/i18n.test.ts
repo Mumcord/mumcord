@@ -55,7 +55,7 @@ beforeAll(async () => {
 describe("translation files", () => {
   it("lists every language once, each with its own name", () => {
     expect([...SUPPORTED_LANGUAGES].sort()).toEqual(Object.keys(ENDONYMS).sort());
-    expect(SUPPORTED_LANGUAGES).toHaveLength(24);
+    expect(SUPPORTED_LANGUAGES).toHaveLength(25);
   });
 
   it.each(SUPPORTED_LANGUAGES)("%s has the same namespaces as English", (language) => {
@@ -275,6 +275,17 @@ describe("language selection", () => {
     expect(detectOsLanguage(["pt-BR"])).toBe("pt");
     expect(detectOsLanguage(["GA-ie"])).toBe("ga");
     expect(detectOsLanguage(["es"])).toBe("es");
+  });
+
+  it("maps Simplified Chinese tags to zh and skips Traditional ones", () => {
+    expect(detectOsLanguage(["zh-CN"])).toBe("zh");
+    expect(detectOsLanguage(["zh-Hans"])).toBe("zh");
+    expect(detectOsLanguage(["zh-SG"])).toBe("zh");
+    expect(detectOsLanguage(["zh"])).toBe("zh");
+    expect(detectOsLanguage(["zh-Hans-HK"])).toBe("zh");
+    expect(detectOsLanguage(["zh-TW", "de-DE"])).toBe("de");
+    expect(detectOsLanguage(["zh-Hant"])).toBe("en");
+    expect(detectOsLanguage(["zh-HK"])).toBe("en");
   });
 
   it("falls back to English for unsupported OS languages", () => {
