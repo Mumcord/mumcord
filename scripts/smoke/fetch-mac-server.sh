@@ -21,8 +21,8 @@ url="https://github.com/mumble-voip/mumble/releases/download/$MAC_SERVER_TAG/$as
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-curl -fsSL --retry 5 --retry-delay 5 -o "$work/$asset" "$url"
-curl -fsSL --retry 5 --retry-delay 5 -o "$work/$asset.sig" "$url.sig"
+curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o "$work/$asset" "$url"
+curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o "$work/$asset.sig" "$url.sig"
 
 actual=$(shasum -a 256 "$work/$asset" | cut -d' ' -f1)
 if [[ "$actual" != "$expected" ]]; then
