@@ -1,0 +1,23 @@
+{
+  "title": "通过中继传输插件数据",
+  "switchLabel": "允许插件使用服务器的中继",
+  "switchText": "你允许的插件可以通过服务器社区的中继更快地发送较大数据（游戏操作、绘图）。端到端加密：中继无法读取。没有中继时，它们会回退到较慢的 Mumble 连接。",
+  "servers": "你的服务器",
+  "serverAllows": "{{server}} · 中继允许插件数据",
+  "serverAllowsRate": "每个插件最高 {{rate}} kbit/s",
+  "serverDenies": "{{server}} · 中继不允许插件数据",
+  "serverNone": "{{server}} · 没有中继",
+  "mumbleOnly": "仅 Mumble 连接",
+  "plugins": "允许使用它的插件",
+  "pluginUsed": "非官方 · 本次会话 {{size}}",
+  "pluginUsedOfficial": "官方 · 本次会话 {{size}}",
+  "mayUse": "{{plugin}} 可以使用中继",
+  "officialNone": "官方 · 不请求中继数据",
+  "noPlugins": "没有插件请求中继数据。",
+  "sounds": {
+    "title": "插件声音",
+    "volume": "插件声音音量",
+    "mute": "静音插件声音",
+    "text": "插件自带的短音效。音量和静音适用于所有插件。"
+  }
+}

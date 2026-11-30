@@ -1,0 +1,266 @@
+{
+  "progress": "第 {{current}} 步，共 {{total}} 步",
+  "loadFailed": "设置无法加载。",
+  "recommended": "推荐",
+  "tipLabel": "关于{{name}}",
+  "errors": {
+    "generic": "出现了问题。请重试。",
+    "secureStorageUnavailable": "Mumcord 无法访问你系统的安全存储。请解锁你的钥匙环或密码管理器后重试。",
+    "saveFailed": "你的设置无法保存。请重试。"
+  },
+  "nav": {
+    "getStarted": "开始吧",
+    "finishSetup": "完成设置",
+    "startMumcord": "启动 Mumcord",
+    "finish": "完成",
+    "skip": "暂时跳过",
+    "enterKey": "Enter",
+    "enterHint": "继续"
+  },
+  "rail": {
+    "label": "设置步骤",
+    "appName": "Mumcord",
+    "setup": "设置",
+    "custom": "自定义",
+    "done": "（已完成）",
+    "progress": "设置进度",
+    "later": "此处的所有内容之后都可以在设置中更改。"
+  },
+  "steps": {
+    "welcome": "欢迎",
+    "import": "从 Mumble 导入",
+    "identity": "身份",
+    "voice": "语音",
+    "setupStyle": "设置风格",
+    "privateMessages": "私信",
+    "notifications": "通知",
+    "connections": "连接",
+    "features": "功能",
+    "appearance": "外观",
+    "startup": "启动与更新",
+    "summary": "全部完成"
+  },
+  "welcome": {
+    "title": "语音聊天，感觉就像",
+    "titleAccent": "你自己的地方。",
+    "subtitle": "Mumcord 使用 Mumble 协议，因此可与任何 Mumble 服务器配合，并在其上添加现代聊天。让我们按你喜欢的方式设置。大约需要两分钟。",
+    "voice": {
+      "title": "水晶般清晰的语音",
+      "text": "低延迟音频，内置降噪。"
+    },
+    "servers": {
+      "title": "适用于任何 Mumble 服务器",
+      "text": "无需账户，无需注册。加入你已经在用的服务器。"
+    },
+    "private": {
+      "title": "设计上注重隐私",
+      "text": "无遥测。Mumcord 存储的内容保留在你的电脑上。"
+    }
+  },
+  "identity": {
+    "title": "你在 Mumble 上是谁？",
+    "intro": "你的身份是服务器识别你的方式。创建新身份，或导入你已经在用的身份。",
+    "legend": "你的身份",
+    "create": "创建新身份",
+    "createText": "你的身份是一个证书，用于证明你在 Mumble 服务器上的身份。它保留你已注册的名称和权限，因此你每次加入都是同一个人。",
+    "import": "导入现有身份",
+    "name": "默认显示名称",
+    "nameHint": "用于还不认识你的服务器。你可以为每个服务器单独更改。",
+    "chooseFile": "选择文件…",
+    "noFile": "未选择文件",
+    "chosenFile": "已选择文件：{{file}}",
+    "password": "文件密码",
+    "passwordHint": "密码保留在这台电脑上，绝不会发送到任何地方。",
+    "existing": "正在使用身份 {{name}}。",
+    "backup": "稍后在设置中备份。备份可让你在新电脑上恢复身份。",
+    "nameRequired": "请输入名称。",
+    "fileRequired": "请选择身份文件（.p12 或 .pfx）。",
+    "fileType": "身份文件",
+    "importInvalid": "无法打开文件。请检查密码，并确认它是 .p12 或 .pfx 身份文件。",
+    "importNotFound": "找不到文件。请重新选择。",
+    "importIo": "无法读取文件。请重新选择。",
+    "pickFailed": "无法打开文件选择器。"
+  },
+  "mic": {
+    "input": "麦克风",
+    "output": "扬声器或耳机",
+    "systemDefault": "系统默认",
+    "defaultVia": "系统默认（{{backend}}）",
+    "level": "麦克风电平",
+    "idle": "按“测试”，说点什么，你会听到自己的回放。",
+    "recording": "现在说话…",
+    "playing": "正在回放你的声音…",
+    "devicesFailed": "无法列出你的音频设备。你可以继续，稍后在设置中选择。",
+    "testFailed": "测试无法启动。请检查麦克风是否已连接。",
+    "test": "听听你自己",
+    "stop": "停止"
+  },
+  "voice": {
+    "title": "声音好吗？",
+    "subtitle": "选择你的设备并说点什么。你说话时电平条应该会动。",
+    "talkLegend": "你想如何说话？",
+    "voiceActivationDesc": "你说话时麦克风自动打开。无需按住或按键。",
+    "pushToTalkDesc": "最适合嘈杂环境。由你选择按键。",
+    "sensitivity": "灵敏度",
+    "changeLater": "你之后可以在设置 → 语音与音频中更改所有这些。"
+  },
+  "style": {
+    "title": "你想分享多少？",
+    "subtitle": "选择一个起点。你会在最后一屏再次看到每个选择，并可在那里更改。",
+    "legend": "设置风格",
+    "everythingOn": {
+      "title": "全部开启",
+      "subtitle": "完整功能集",
+      "p1": "其他人看到你在玩什么和听什么",
+      "p2": "你直接连接的人的 IP 对你可见",
+      "p3": "任何人都可以给你发消息；链接和图片从网络加载",
+      "p4": "叠加层、记录同步和全尺寸图片已开启"
+    },
+    "balanced": {
+      "title": "均衡",
+      "subtitle": "隐私与舒适之间",
+      "p1": "只有好友和你频道中的人可以给你发消息",
+      "p2": "直连，中继作为回退",
+      "p3": "链接预览和全尺寸图片已开启",
+      "p4": "你在玩什么和听什么保持私密"
+    },
+    "maximumPrivacy": {
+      "title": "最大隐私",
+      "subtitle": "尽可能少分享",
+      "p1": "只有好友可以给你发消息，无例外",
+      "p2": "你的 IP 被隐藏；一切经过中继",
+      "p3": "无外部内容，无记录同步，无分享",
+      "p4": "更新仅通知你；不会分享关于你活动的任何内容"
+    },
+    "custom": {
+      "title": "自定义",
+      "subtitle": "逐一检查每个选择",
+      "p1": "自己走完每一步",
+      "p2": "了解每项设置的作用以及谁能看到",
+      "p3": "如果你清楚自己想要什么，这是最佳选择"
+    },
+    "presetSelected": "已选择{{preset}}：你将跳过详细的隐私步骤。选择“自定义”可逐一检查。",
+    "customSelected": "已选择“自定义”：接下来的步骤会逐一检查每个选择。"
+  },
+  "pm": {
+    "title": "谁可以给你发消息？",
+    "subtitle": "私信是一对一聊天。频道聊天不受此选择影响。",
+    "local": "过滤在你的电脑上进行。发送者不会被告知。你之后可以为每个服务器设置不同的规则。"
+  },
+  "notifications": {
+    "title": "Mumcord 应如何通知你？",
+    "subtitle": "选择每类消息如何到达你。你之后可以在设置 → 通知中更改。"
+  },
+  "connections": {
+    "title": "连接与内容",
+    "subtitle": "某些功能会直接连接你与其他 Mumcord 用户，某些聊天内容会从其他网站加载。选择你能接受的。",
+    "chatContent": "聊天内容",
+    "sharing": "与 Mumcord 用户分享"
+  },
+  "features": {
+    "title": "打造成你的",
+    "subtitle": "开启你想要的额外功能。每项都会说明谁能看到什么。",
+    "seenByMumcordUsers": "对同一服务器上的 Mumcord 用户可见。",
+    "onlyYou": "只有你能看到。",
+    "ingameOverlayAlt": "游戏内叠加层显示谁在说话的示例"
+  },
+  "appearance": {
+    "title": "选择你的外观",
+    "subtitle": "你选择时窗口会更新。设置中还有更多主题以及你自己的主题。"
+  },
+  "startup": {
+    "title": "启动与更新",
+    "subtitle": "Mumcord 如何启动以及它对新版本的处理方式。",
+    "linkHandler": "用 Mumcord 打开 mumble:// 链接",
+    "linkHandlerHint": "点击网站上的服务器链接后即可在此打开。",
+    "linkHandlerActive": "Mumcord 已经会打开 mumble:// 链接。",
+    "linkHandlerFailed": "Mumcord 无法设置为打开 mumble:// 链接。你可以在设置中重试。",
+    "autostartFailed": "Mumcord 无法设置为登录时启动。你可以在设置中重试。"
+  },
+  "summary": {
+    "title": "全部完成",
+    "titleNamed": "全部完成，{{name}}",
+    "subtitle": "这是你的选择。使用任意卡片上的“编辑”可在开始前更改。",
+    "on": "开",
+    "off": "关",
+    "unavailable": "此处不可用",
+    "editShort": "编辑",
+    "edit": "编辑{{card}}",
+    "cards": {
+      "identity": "身份",
+      "voice": "语音",
+      "privateMessages": "私信",
+      "notifications": "通知",
+      "connections": "连接",
+      "chatContent": "聊天内容",
+      "features": "功能",
+      "appearance": "外观",
+      "startup": "启动",
+      "updates": "更新"
+    },
+    "identityDetail": "已保存在你的系统钥匙串中",
+    "voiceDetail": "降噪：{{noise}}",
+    "pmDetail": "我的频道 {{channel}} · 已接受聊天 {{accepted}} · 请求 {{requests}}",
+    "notificationsTitle": "新消息：{{mode}}",
+    "notificationsDetail": "活动通知：{{total}} 项中开启 {{on}} 项",
+    "contentTitle": "链接预览 {{previews}}",
+    "contentDetail": "全尺寸图片 {{images}} · 记录同步 {{sync}}",
+    "featuresTitle": "游戏内叠加层 {{overlay}}",
+    "featuresDetail": "跟随系统勿扰模式 {{dnd}} · 正在播放 {{playing}} · 正在游戏 {{gaming}} · 活动历史 {{history}}",
+    "effectsDetail": "视觉效果 {{effects}}",
+    "startupTitle": "登录时启动 {{login}}",
+    "startupDetail": "启动时最小化 {{minimized}} · mumble:// 链接 {{links}}",
+    "updates": {
+      "auto": "自动下载",
+      "notify": "仅通知",
+      "off": "关闭"
+    },
+    "updatesDetail": "更新在安装前始终会检查并校验。",
+    "backup": "你的身份 {{name}} 已保存在系统钥匙串中。请从设置 → 身份中备份，以免丢失你已注册的名称。",
+    "nextServer": "下一步：添加你的第一个服务器",
+    "rerunNote": "只保存你更改的值。"
+  },
+  "rerun": {
+    "title": "设置向导",
+    "note": "你正在再次运行设置。你的身份不会改变。",
+    "manageIdentities": "管理身份",
+    "discardTitle": "放弃你的更改？",
+    "discardBody": "在你完成之前，更改不会被保存。现在取消，一切保持原样。",
+    "discardKeep": "继续编辑",
+    "discardConfirm": "放弃更改"
+  },
+  "guide": {
+    "label": "来自 Aaron 的提示",
+    "from": "来自 Aaron 的提示",
+    "hide": "隐藏 Aaron",
+    "show": "显示 Aaron",
+    "titles": {
+      "welcome": "欢迎登船",
+      "import": "带上你的 Mumble 内容",
+      "identity": "你在服务器上的名称",
+      "voice": "选择你的麦克风",
+      "setupStyle": "选择一种风格",
+      "privateMessages": "谁可以给你发消息",
+      "notifications": "你的通知",
+      "connections": "直接连接",
+      "features": "挑选你的额外功能",
+      "appearance": "选择你的外观",
+      "startup": "启动 Mumcord",
+      "summary": "检查你的选择"
+    },
+    "hints": {
+      "welcome": "嗨，我是 Aaron！我会带你完成设置。只需一分钟。",
+      "import": "这些是在 Mumble 中找到的服务器和设置。选择你想保留的。",
+      "identity": "你的身份就是你在服务器上的名称。创建新身份或导入现有身份。",
+      "voice": "在此选择你说话的麦克风，然后说声嗨：绿色电平条应该会跳动。",
+      "setupStyle": "选择一种风格。你之后可以更改每一项设置。",
+      "privateMessages": "选择谁可以给你发私信。发送者永远不会被告知。",
+      "notifications": "选择每类消息如何到达你，或将其关闭。",
+      "connections": "选择 Mumcord 是否可以直接连接你与其他 Mumcord 用户。",
+      "features": "只开启你喜欢的额外功能。每张卡片都会说明谁能看到。",
+      "appearance": "浅色、深色或跟随系统：在此选择你的外观。",
+      "startup": "选择你登录电脑时 Mumcord 如何启动。",
+      "summary": "全部完成！在此检查你的选择；“编辑”可带你回到任意步骤。"
+    }
+  }
+}

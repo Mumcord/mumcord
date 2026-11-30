@@ -1,0 +1,138 @@
+{
+  "tree": {
+    "label": "频道",
+    "hint": "Enter：显示聊天 · Shift+Enter 或双击：加入 · 方向键：移动、展开、折叠 · 菜单键：频道选项 · Ctrl+单击或 Ctrl+空格：选择人员",
+    "join": "加入",
+    "you": "（你）",
+    "youAreHere": "你在此处",
+    "people_one": "{{count}} 人",
+    "people_other": "{{count}} 人",
+    "stack": {
+      "some": "{{total}} 人中的 {{shown}} 人：{{names}} 以及另外 {{rest}} 人",
+      "all_one": "{{count}} 人：{{names}}",
+      "all_other": "{{count}} 人：{{names}}",
+      "person": "{{name}}（{{status}}）"
+    },
+    "showAll": "显示全部（{{total}}）",
+    "showFewer": "显示更少",
+    "jump": "跳转到我的频道",
+    "locked": "已锁定",
+    "temporary": "临时",
+    "linked": "已链接",
+    "full": "频道已满",
+    "fullPlaces": "频道已满，{{places}}",
+    "places_one": "{{count}} 个位置中已占 {{taken}} 个",
+    "places_other": "{{count}} 个位置中已占 {{taken}} 个"
+  },
+  "status": {
+    "listening": "仅收听",
+    "talking": "正在说话",
+    "muted": "已静音",
+    "deafened": "已闭音",
+    "serverMuted": "被服务器静音",
+    "serverDeafened": "被服务器闭音",
+    "suppressed": "被压制（此处不能发言）",
+    "localMuted": "对你静音",
+    "unregistered": "未注册",
+    "prioritySpeaker": "优先发言者"
+  },
+  "mumcordBadge": "使用 Mumcord",
+  "botBadge": "机器人",
+  "bots": {
+    "title": "此服务器上的机器人（{{total}}）",
+    "inChannel": "在 {{channel}}",
+    "modules": {
+      "peer": "中继",
+      "music": "播放音乐",
+      "history": "聊天记录",
+      "webhook": "Webhook"
+    }
+  },
+  "statusTip": {
+    "registered": "已在此服务器注册",
+    "listening": "仅收听",
+    "muted": "已静音",
+    "deafened": "已闭音",
+    "serverMuted": "被服务器静音",
+    "serverDeafened": "被服务器闭音",
+    "suppressed": "被压制 – 此频道中不能发言",
+    "localMuted": "对你静音",
+    "unregistered": "未在此服务器注册（访客）",
+    "nowPlaying": "正在听 {{track}}",
+    "nowGaming": "正在玩 {{game}}",
+    "weakConnection": "连接较弱 – 高延迟或丢包",
+    "positional": "定位音频已启用",
+    "prioritySpeaker": "优先发言者 – 声音优先于其他所有人"
+  },
+  "announce": {
+    "joined": "{{name}} 加入了你的频道",
+    "left": "{{name}} 离开了你的频道",
+    "talking": "{{name}} 正在说话"
+  },
+  "errors": {
+    "joinDenied": "你不被允许进入此频道。",
+    "joinFailed": "无法加入频道。请重试。",
+    "notConnected": "未连接到服务器。",
+    "moveFailed": "无法移动此人。"
+  },
+  "empty": {
+    "disconnected": "未连接。选择一个服务器以查看其频道。",
+    "loading": "正在加载频道…",
+    "syncingBig": "正在同步大型服务器…"
+  },
+  "search": {
+    "label": "搜索频道和人员",
+    "clear": "清除搜索",
+    "empty": "没有匹配“{{query}}”的频道或人员。",
+    "count": "{{channels}}，{{people}}",
+    "channels_one": "{{count}} 个频道",
+    "channels_other": "{{count}} 个频道",
+    "people_one": "{{count}} 人",
+    "people_other": "{{count}} 人",
+    "shortcut": "Ctrl K"
+  },
+  "section": {
+    "state": {
+      "connected": "已连接",
+      "connecting": "正在连接",
+      "reconnecting": "正在重新连接…",
+      "disconnected": "已断开连接"
+    },
+    "online": "{{count}} 在线",
+    "onlinePing": "{{count}} 在线 · {{ping}} ms"
+  },
+  "moveTo": {
+    "title": "移动人员",
+    "channel": "频道",
+    "search": "搜索频道",
+    "noMatch": "没有匹配的频道。",
+    "hint": "选择人员应移动到的频道。",
+    "from": "从 {{channel}}",
+    "question": "将 {{people}} 从 {{from}} 移动到 {{to}}？",
+    "questionNoSource": "将 {{people}} 移动到 {{to}}？",
+    "confirm": "移动",
+    "failed": "部分人员无法移动。",
+    "resultTitle": "正在移动人员",
+    "resultAll": "已将 {{people}} 移动到 {{channel}}。",
+    "resultSome": "已将 {{people}} 中的 {{moved}} 人移动到 {{channel}}。其余被拒绝。",
+    "busy": "已在移动人员…"
+  },
+  "drag": {
+    "into": "移动到 {{channel}} 中",
+    "above": "放在 {{channel}} 上方",
+    "below": "放在 {{channel}} 下方",
+    "self": "不能放入自身",
+    "subChannel": "不能放入自己的子频道",
+    "confirmTitle": "移动“{{channel}}”？",
+    "alongAll": "{{channel}}、其 {{subChannels}} 和 {{people}} 将一起移动。",
+    "alongSubChannels": "{{channel}} 及其 {{subChannels}} 将一起移动。",
+    "alongPeople": "{{channel}} 及其中的 {{people}} 将一起移动。",
+    "alongNone": "只有 {{channel}} 移动；它是空的。",
+    "subChannels_one": "{{count}} 个子频道",
+    "subChannels_other": "{{count}} 个子频道",
+    "pathTo": "到",
+    "confirm": "移动",
+    "failedTitle": "无法移动 {{channel}}",
+    "refusedParent": "你无权将频道移动到 {{channel}} 中。"
+  }
+}

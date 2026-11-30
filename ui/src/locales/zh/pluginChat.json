@@ -1,0 +1,19 @@
+{
+  "card": {
+    "label": "来自 {{plugin}} 的卡片",
+    "showMore": "显示更多",
+    "showLess": "显示更少"
+  },
+  "via": "通过 {{plugin}}",
+  "supersede": {
+    "showText": "显示原始文本",
+    "hideText": "隐藏原始文本",
+    "hiddenBy": "由 {{plugin}} 隐藏"
+  },
+  "command": {
+    "group": "插件命令",
+    "keys": "↑↓ 选择 · Tab 补全 · Enter 运行 · Esc 关闭",
+    "unavailable": "此命令当前不可用。",
+    "failed": "命令无法运行。请重试。"
+  }
+}
