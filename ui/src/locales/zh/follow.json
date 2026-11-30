@@ -1,0 +1,59 @@
+{
+  "follow": "关注",
+  "unsupported": "关注频道需要运行 1.4 或更新版本的服务器。",
+  "unread_one": "{{count}} 条未读消息",
+  "unread_other": "{{count}} 条未读消息",
+  "errors": {
+    "denied": "服务器不允许你关注此频道。",
+    "limit": "你无法在此服务器上关注更多频道。请先取消关注另一个频道。",
+    "tooOld": "此服务器版本过旧，不支持关注频道（需要 1.4 或更新版本）。",
+    "notConnected": "你未连接到服务器。",
+    "generic": "关注此频道未成功。请重试。"
+  },
+  "dm": {
+    "unknown": "未知用户"
+  },
+  "notify": {
+    "channel": "{{channel}} 中的 {{name}}：{{text}}",
+    "private": "{{name}}（私聊）：{{text}}",
+    "more_one": "还有 {{count}} 条新消息",
+    "more_other": "还有 {{count}} 条新消息",
+    "channelOn": "{{server}} 上 {{channel}} 中的 {{name}}：{{text}}",
+    "privateOn": "{{name}}（私聊，{{server}}）：{{text}}"
+  },
+  "history": {
+    "clear": "清除历史记录",
+    "title": "清除历史记录？",
+    "body": "这会从此电脑上永久删除此对话已保存的消息。其他人保留他们的副本。他们的副本不会同步回此电脑。",
+    "confirm": "清除历史记录",
+    "cancel": "取消",
+    "failed": "无法清除历史记录。请重试。"
+  },
+  "star": {
+    "follow": "关注 {{channel}}",
+    "unfollow": "取消关注 {{channel}}"
+  },
+  "all": {
+    "menu": "{{server}} 的服务器选项",
+    "menuLabel": "服务器选项",
+    "follow": "关注所有频道",
+    "unfollow": "取消关注所有频道",
+    "working": "正在关注频道…",
+    "followed_one": "已关注 {{count}} 个频道。",
+    "followed_other": "已关注 {{count}} 个频道。",
+    "skipped_one": "跳过 {{count}} 个：{{reasons}}。",
+    "skipped_other": "跳过 {{count}} 个：{{reasons}}。",
+    "limit": "已达上限",
+    "notAllowed": "不允许",
+    "noAnswer": "服务器无响应",
+    "unfollowed": "已取消关注所有频道。",
+    "failed": "关注所有频道未成功。请重试。",
+    "dismiss": "关闭",
+    "unfollowFailed": "取消关注所有频道未成功。请重试。"
+  },
+  "mention": "包含对你的提及",
+  "header": {
+    "follow": "关注频道",
+    "unfollow": "正在关注，点击取消关注"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "hint": "加载未打包的插件文件夹以进行测试。开发者插件未签名，永远不会是官方插件，也无法获得 net.http、secrets 或 ui.webview。关闭开发者模式时它们会被卸载。",
+  "load": "加载插件文件夹…",
+  "pickFolder": "选择插件文件夹",
+  "empty": "未加载开发者插件。",
+  "listLabel": "开发者插件",
+  "label": "开发者插件",
+  "status": {
+    "running": "运行中",
+    "off": "关闭",
+    "backingOff": "崩溃后正在重启",
+    "autoOff": "反复崩溃后已关闭",
+    "allOff": "所有插件已关闭",
+    "noPlugins": "本次会话插件已关闭",
+    "notLoaded": "无法加载"
+  },
+  "showLog": "显示 {{name}} 的日志",
+  "reload": "重新加载 {{name}}",
+  "unload": "卸载 {{name}}",
+  "logLabel": "{{name}} 的日志",
+  "logTitle": "{{name}} 的日志",
+  "logEmpty": "还没有日志行。",
+  "level": {
+    "debug": "调试",
+    "info": "信息",
+    "warn": "警告",
+    "error": "错误"
+  },
+  "errors": {
+    "load": "插件文件夹无法加载。",
+    "reload": "插件无法重新加载。",
+    "unload": "插件无法卸载。",
+    "log": "日志无法读取。"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "tooNew": "需要 Mumcord {{version}} 或更新版本",
+  "heldForApi": "更新 Mumcord 后有可用更新",
+  "updateMumcord": "更新 Mumcord",
+  "oldMajor": "为较旧的 Mumcord 构建 – 可能无法使用",
+  "deprecated": "{{plugin}} 使用了 Mumcord 仍支持的旧插件接口。"
+}

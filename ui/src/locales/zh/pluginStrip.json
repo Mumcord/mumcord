@@ -1,0 +1,7 @@
+{
+  "heading": "插件",
+  "list": "插件面板",
+  "expand": "展开 {{name}}",
+  "close": "关闭",
+  "unsupported": "此服务器不支持共享插件功能"
+}

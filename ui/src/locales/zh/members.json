@@ -1,0 +1,139 @@
+{
+  "inChannel_one": "在 {{channel}} 中（{{count}}）",
+  "inChannel_other": "在 {{channel}} 中（{{count}}）",
+  "noChannel": "选择一个频道以查看其中的人员。",
+  "nobody": "这里没有人。",
+  "nobodyElse": "服务器上没有其他人。",
+  "inOtherChannels": "在其他频道中",
+  "you": "（你）",
+  "registered": "已注册",
+  "unregistered": "未注册",
+  "talking": "正在说话",
+  "quality": {
+    "label": "连接",
+    "summary": "连接：{{level}}",
+    "level": {
+      "good": "良好",
+      "fair": "一般",
+      "weak": "较弱",
+      "unknown": "未知"
+    },
+    "ping": "Ping",
+    "loss": "丢包",
+    "late": "延迟数据包",
+    "bandwidth": "带宽",
+    "transport": "语音传输",
+    "client": "客户端",
+    "os": "操作系统",
+    "ms": "{{value}} ms",
+    "percent": "{{value}} %",
+    "kbps": "{{value}} kbit/s"
+  },
+  "card": {
+    "close": "关闭",
+    "loadFailed": "无法加载资料。",
+    "volume": "音量",
+    "volumeValue": "{{value}} %",
+    "localMute": "对我静音",
+    "sessionOnly": "此人没有证书，因此这些设置仅在本次会话中有效。",
+    "sendPrivateMessage": "发送私信",
+    "privateMessage": "私信",
+    "localSettingsHint": "只有你能看到这些。更改会立即保存。",
+    "settingsFor": "{{name}} 的设置",
+    "hintMuted": "已静音",
+    "hintVolume": "音量 {{value}} %",
+    "localMuteHint": "你将听不到此人。",
+    "privateNote": "私人备注",
+    "privateNoteHint": "只有你能看到此备注。",
+    "saved": "已保存"
+  },
+  "errors": {
+    "notConnected": "未连接到服务器。",
+    "generic": "操作未成功。请重试。"
+  },
+  "menu": {
+    "label": "{{name}} 的操作",
+    "viewProfile": "查看资料",
+    "sendMessage": "发送消息",
+    "join": "加入 {{channel}}",
+    "joinFull": "此频道已满。",
+    "joinLocked": "你可能无法进入此频道，或它需要密码。",
+    "mute": "对我静音",
+    "connectionInfo": "连接信息",
+    "chatRequestPending": "聊天请求待处理",
+    "revokeConsent": "撤销聊天同意",
+    "moveToMe": "移动到我的频道",
+    "moveTo": "移动到"
+  },
+  "nowPlaying": {
+    "label": "正在播放",
+    "listening": "正在听",
+    "paused": "已暂停",
+    "progress": "播放进度",
+    "position": "{{position}} / {{duration}}"
+  },
+  "nowGaming": {
+    "label": "正在游戏",
+    "playing": "正在玩",
+    "playedFor": "已玩 {{time}}",
+    "hoursMinutes": "{{hours}} 小时 {{minutes}} 分钟",
+    "minutes_one": "{{count}} 分钟",
+    "minutes_other": "{{count}} 分钟",
+    "join": "加入游戏",
+    "joinTitle": "加入游戏？",
+    "joinMessage": "Steam 将打开并连接到此人在玩 {{game}} 的服务器。只加入你信任的服务器。",
+    "joinConfirm": "打开 Steam",
+    "joinFailed": "无法打开 Steam。"
+  },
+  "preview": {
+    "privateMessage": "私信",
+    "fullProfile": "完整资料"
+  },
+  "chatRequest": {
+    "title": "向 {{name}} 发送聊天请求",
+    "note": "备注（可选）",
+    "counter": "{{count}} / {{max}}",
+    "counterLabel": "已使用 {{count}} / {{max}} 个字符",
+    "send": "发送",
+    "failed": "聊天请求无法发送。请重试。"
+  },
+  "toggle": {
+    "show": "显示成员",
+    "hide": "隐藏成员",
+    "showCount_one": "显示成员（{{count}}）",
+    "showCount_other": "显示成员（{{count}}）",
+    "talkingOne": "{{name}} 正在说话",
+    "talkingTwo": "{{first}} 和 {{second}} 正在说话",
+    "talkingMore_one": "{{name}} 和另外 {{count}} 人正在说话",
+    "talkingMore_other": "{{name}} 和另外 {{count}} 人正在说话"
+  },
+  "revokeConsent": {
+    "title": "撤销对 {{name}} 的聊天同意？",
+    "message": "{{name}} 需要发送新的消息请求，他们的消息才能再次到达你。你的聊天记录会保留。",
+    "confirm": "撤销",
+    "failed": "撤销聊天同意失败。请重试。"
+  },
+  "block": {
+    "menu": "屏蔽",
+    "unblock": "取消屏蔽",
+    "title": "屏蔽 {{name}}？",
+    "onServer": "在 {{server}} 上",
+    "whatHappens": "会发生什么",
+    "private": "来自 {{name}} 的私信不会显示，也不会通知你。",
+    "channelCollapsed": "{{name}} 的频道消息会折叠。你仍然可以打开它们。",
+    "channelHidden": "{{name}} 的频道消息会隐藏。",
+    "voice": "{{name}} 在语音中对你静音，包括耳语。",
+    "data": "不会同步历史记录、邀请或来自 {{name}} 的其他 Mumcord 数据。",
+    "followsCert": "屏蔽跟随 {{name}} 的证书，因此换个名字也无法绕过。",
+    "nameOnly": "{{name}} 没有证书，因此屏蔽仅适用于 {{server}} 上的此名称。",
+    "warning": "{{name}} 仍然可以看到你并读取你的消息。Mumble 无法仅在你这一侧阻止这一点。{{name}} 不会被告知屏蔽。",
+    "cancel": "取消",
+    "confirm": "屏蔽 {{name}}",
+    "done": "{{name}} 已被屏蔽。",
+    "failed": "屏蔽 {{name}} 失败。请重试。",
+    "badge": "已屏蔽",
+    "collapsed": "来自被屏蔽用户的消息",
+    "show": "显示",
+    "showLabel": "显示来自被屏蔽用户的消息"
+  }
+}
