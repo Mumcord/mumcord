@@ -6,6 +6,11 @@ on:
   push:
     branches: [epic-1]
   workflow_dispatch:
+    inputs:
+      freebsd:
+        description: Also build and smoke-test the FreeBSD package (about an hour longer).
+        type: boolean
+        default: false
 
 concurrency:
   group: test-builds-${{ github.ref }}
@@ -17,3 +22,5 @@ permissions:
 jobs:
   build:
     uses: ./.github/workflows/build-and-smoke.yml
+    with:
+      freebsd: ${{ inputs.freebsd == true }}

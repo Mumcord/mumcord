@@ -41,15 +41,26 @@ function ConvertTo-SendKeysText([string]$Text) {
 }
 
 # The first start launches the background service and tray icon; a second start opens the
-# login window when the first did not.
-Start-Process $exe
+# login window when the first did not. When the window still does not appear, SimplySign Desktop
+# is stopped and started afresh, up to three rounds with a growing pause. Nothing has been typed
+# yet at this point, so these rounds cannot count against the account's login attempts.
 $window = $null
-for ($i = 0; $i -lt 20 -and -not $window; $i++) {
-    Start-Sleep -Seconds 3
-    $window = Get-LoginWindow
-    if (-not $window -and $i -eq 3) { Start-Process $exe }
+$pause = 15
+for ($round = 1; $round -le 3 -and -not $window; $round++) {
+    if ($round -gt 1) {
+        Write-Host "::warning::The SimplySign Desktop login window did not appear (round $($round - 1) of 3); restarting it in ${pause}s."
+        Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe } | Stop-Process -Force
+        Start-Sleep -Seconds $pause
+        $pause *= 2
+    }
+    Start-Process $exe
+    for ($i = 0; $i -lt 20 -and -not $window; $i++) {
+        Start-Sleep -Seconds 3
+        $window = Get-LoginWindow
+        if (-not $window -and $i -eq 3) { Start-Process $exe }
+    }
 }
-if (-not $window) { throw 'The SimplySign Desktop login window did not appear.' }
+if (-not $window) { throw 'The SimplySign Desktop login window did not appear after three starts.' }
 Write-Host "SimplySign Desktop window found: '$($window.MainWindowTitle)'."
 
 # Two attempts at most: repeated wrong codes can lock the SimplySign account.
