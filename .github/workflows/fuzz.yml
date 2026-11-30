@@ -22,7 +22,11 @@ jobs:
       matrix:
         target: [control_frame, voice_packet, mumcord_hello]
     steps:
+      # No stored token: the job pushes nothing, and the token GitHub hands this repository was
+      # sent along when cargo fetched the git dependencies (rnnoise-rs) and refused with 403.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # mumcord_hello links the engine, which needs the same system libraries as the app build
       # (ci.yml). A stalled mirror fails the step instead of holding the job.
