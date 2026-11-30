@@ -1,0 +1,124 @@
+{
+  "close": {
+    "title": "最小化到托盘还是退出？",
+    "description": "你仍处于连接状态。最小化后，Mumcord 会保持你的语音连接并驻留在系统托盘中。",
+    "remember": "记住我的选择",
+    "minimize": "最小化到托盘",
+    "quit": "退出",
+    "failed": "操作未成功。请重试。",
+    "descriptionServers": "你仍连接着 {{count}} 个服务器。最小化后，Mumcord 会保持你的语音连接并驻留在系统托盘中。"
+  },
+  "windowOverlay": {
+    "title": "窗口叠加层已被移除",
+    "description": "浮动叠加窗口已移除。游戏内叠加层改为在你的游戏中显示谁在说话。你可以在叠加层设置中开启它。",
+    "dismiss": "知道了",
+    "openSettings": "打开叠加层设置"
+  },
+  "audioDevice": {
+    "title": "请重新选择音频设备",
+    "description": "Mumcord 现在会分别列出音频设备的每个输入和输出。你保存的设备无法匹配到其中任何一个，因此暂时使用系统默认设备。你可以在音频设置中选择设备。",
+    "dismiss": "知道了",
+    "openSettings": "打开音频设置"
+  },
+  "appImageMenu": {
+    "title": "将 Mumcord 添加到应用菜单？",
+    "description": "这会将 Mumcord 放入你的应用菜单。它能让图标和按键说话在 Wayland 上正常工作，并让 mumble:// 链接打开 Mumcord。你之后可以在设置中更改。",
+    "no": "否",
+    "yes": "是",
+    "failed": "操作未成功。请重试。"
+  },
+  "updateCheck": {
+    "title": "检查新版本？",
+    "description": "Mumcord 可以定期向 GitHub 询问是否有新版本并告知你。未经你同意不会下载或安装任何内容，除请求本身以及应用名称和版本外不会发送任何信息。你之后可以在设置中更改。",
+    "no": "否",
+    "yes": "是",
+    "failed": "操作未成功。请重试。"
+  },
+  "directConsent": {
+    "title": "允许直接连接？",
+    "description": "直接连接更快，但对方可以看到你的 IP 地址。Mumcord 会用它与其他 Mumcord 用户进行全尺寸图片和屏幕共享，并可能为此在你的路由器上打开端口。如果你选择否，图片仍会通过服务器传输，但屏幕共享不可用。你之后可以在设置 → 隐私中更改。如果此服务器提供中继，Mumcord 可以改用中继；这样对方就看不到你的 IP 地址。",
+    "no": "否",
+    "yes": "是",
+    "failed": "操作未成功。请重试。"
+  },
+  "updater": {
+    "stable": "稳定版",
+    "releaseCandidate": "候选发布版",
+    "prereleaseNote": "这是预发布版本，可能包含错误。请在设置中切换到稳定版频道以仅获取正式版本。",
+    "available": {
+      "title": "有可用更新",
+      "subtitle": "Mumcord {{version}} 已可下载。你当前是 {{current}}。",
+      "subtitleManual": "Mumcord {{version}} 已发布。你当前是 {{current}}。",
+      "whatsNew": "自 {{current}} 以来的新内容",
+      "trust": "仅通过 HTTPS 从 github.com 下载，并在安装前校验其签名和校验和。",
+      "skip": "跳过此版本",
+      "later": "稍后提醒我",
+      "download": "下载并安装",
+      "openReleasePage": "打开发布页面",
+      "manual": "请从发布页面下载新版本。",
+      "manualPackage": "请从发布页面下载安装包，然后用以下命令安装：",
+      "manualAur": "请用你的 AUR 助手更新：",
+      "manualRepo": "Mumcord 来自其软件包仓库。请用你的包管理器更新："
+    },
+    "tags": {
+      "added": "新增",
+      "changed": "变更",
+      "fixed": "修复",
+      "removed": "移除"
+    },
+    "noNotes": "此版本没有说明。",
+    "steps": {
+      "download": "下载",
+      "verify": "校验签名和校验和",
+      "install": "安装",
+      "done": "完成",
+      "current": "进行中",
+      "pending": "尚未开始"
+    },
+    "progress": {
+      "title": "正在下载 Mumcord {{version}}",
+      "subtitle": "下载期间可继续使用 Mumcord。",
+      "label": "更新进度",
+      "unknown": "大小未知",
+      "size": "{{received}} / {{total}} MB",
+      "received": "{{received}} MB",
+      "secondsLeft_one": "约剩 {{count}} 秒",
+      "secondsLeft_other": "约剩 {{count}} 秒",
+      "minutesLeft_one": "约剩 {{count}} 分钟",
+      "minutesLeft_other": "约剩 {{count}} 分钟",
+      "cancel": "取消"
+    },
+    "ready": {
+      "title": "Mumcord {{version}} 已就绪",
+      "subtitle": "重启以完成更新。",
+      "verified": "已校验",
+      "downloaded": "已下载",
+      "checked": "签名和校验和已校验",
+      "installed": "已安装",
+      "installsOnRestart": "Mumcord 重启时安装",
+      "connected_one": "你连接着 {{count}} 个服务器。重启后 Mumcord 会重新连接并重新加入你的频道。",
+      "connected_other": "你连接着 {{count}} 个服务器。重启后 Mumcord 会重新连接并重新加入你的频道。",
+      "later": "稍后",
+      "restart": "重启以更新",
+      "announce": "Mumcord {{version}} 已就绪。重启以更新。"
+    },
+    "failed": {
+      "title": "更新失败",
+      "subtitle": "Mumcord {{version}} 未安装。当前版本仍可正常使用。",
+      "network": "Mumcord 无法访问 GitHub。请检查网络连接后重试。",
+      "manifest": "GitHub 上的更新信息不完整或损坏，因此未安装任何内容。",
+      "signature": "下载文件的签名不匹配，因此已丢弃该下载。",
+      "checksum": "下载文件与校验和不符，因此已丢弃该下载。",
+      "install": "安装更新失败。你已安装的版本未改变。",
+      "retry": "重试",
+      "close": "关闭"
+    },
+    "actionFailed": "操作未成功。请重试。",
+    "toast": {
+      "title": "Mumcord {{version}} 已就绪",
+      "body": "重启以更新。",
+      "restart": "重启",
+      "later": "稍后"
+    }
+  }
+}
