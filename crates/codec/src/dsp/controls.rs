@@ -23,6 +23,8 @@ pub enum TalkMode {
     VoiceActivation,
     /// Transmit while the push-to-talk key is held.
     PushToTalk,
+    /// Transmit all the time, like Mumble's "Continuous" mode.
+    Continuous,
 }
 
 /// Microphone level of the processed signal (before the send gate), in dBFS.
@@ -62,7 +64,7 @@ pub struct DspControls {
     music_quality: AtomicBool,
     low_latency: AtomicBool,
     bitrate_cap_kbps: AtomicU32,
-    push_to_talk: AtomicBool,
+    talk_mode: AtomicU8,
     manual_threshold: AtomicBool,
     threshold_dbfs: AtomicF32,
     ptt_pressed: AtomicBool,
@@ -92,7 +94,7 @@ impl Default for DspControls {
             music_quality: AtomicBool::new(false),
             low_latency: AtomicBool::new(false),
             bitrate_cap_kbps: AtomicU32::new(0),
-            push_to_talk: AtomicBool::new(false),
+            talk_mode: AtomicU8::new(TalkMode::VoiceActivation as u8),
             manual_threshold: AtomicBool::new(false),
             threshold_dbfs: AtomicF32::new(THRESHOLD_DEFAULT_DBFS),
             ptt_pressed: AtomicBool::new(false),
@@ -258,15 +260,14 @@ impl DspControls {
     }
 
     pub fn set_mode(&self, mode: TalkMode) {
-        self.push_to_talk
-            .store(mode == TalkMode::PushToTalk, Ordering::Relaxed);
+        self.talk_mode.store(mode as u8, Ordering::Relaxed);
     }
 
     pub fn mode(&self) -> TalkMode {
-        if self.push_to_talk.load(Ordering::Relaxed) {
-            TalkMode::PushToTalk
-        } else {
-            TalkMode::VoiceActivation
+        match self.talk_mode.load(Ordering::Relaxed) {
+            x if x == TalkMode::PushToTalk as u8 => TalkMode::PushToTalk,
+            x if x == TalkMode::Continuous as u8 => TalkMode::Continuous,
+            _ => TalkMode::VoiceActivation,
         }
     }
 
