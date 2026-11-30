@@ -192,7 +192,7 @@ impl Strings {
 /// The CLDR cardinal plural category (`zero`, `one`, `two`, `few`, `many` or `other`) of an
 /// integer `count` in the language `tag` (a base or region tag such as `pl` or `pt-BR`). These are
 /// the categories `Intl.PluralRules` gives the Mumcord app, so translators reuse the same keys.
-/// A language outside the 24 Mumcord ones gets the English rule.
+/// A language outside the Mumcord ones gets the English rule.
 pub fn plural_category(tag: &str, count: u64) -> &'static str {
     let n = count;
     let (m10, m100) = (n % 10, n % 100);
@@ -285,6 +285,8 @@ pub fn plural_category(tag: &str, count: u64) -> &'static str {
             3 | 4 => "few",
             _ => "other",
         },
+        // Chinese has no grammatical number: every count is "other".
+        "zh" => "other",
         // bg da de el en et fi hu nl sv: one for exactly 1.
         _ => {
             if n == 1 {
@@ -552,6 +554,8 @@ mod tests {
                     (0, "other"),
                 ],
             ),
+            ("zh", &[(0, "other"), (1, "other"), (2, "other")]),
+            ("zh-CN", &[(1, "other")]),
         ];
         let languages: Vec<&str> = cases.iter().map(|(tag, _)| *tag).collect();
         for tag in LANGUAGES.iter() {
