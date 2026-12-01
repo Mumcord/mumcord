@@ -50,7 +50,7 @@ Two optional env vars (read by `up.sh`, `down.sh`, `reset.sh` and the E2E helper
 The live tests talk to `v15` on `MUMCORD_PORT_BASE`. To run them against 1.6 instead, start `v16` and point that variable at its port (base + 5):
 
     testenv/up.sh v16
-    MUMCORD_PORT_BASE=64743 cargo test -p mumcord-engine --test live -- --ignored
+    MUMCORD_LIVE=1 MUMCORD_PORT_BASE=64743 cargo test -p mumcord-engine --features test-backend --test live -- --ignored --test-threads=1
 
 Tests that also need `v14`, `v13`, `limit` or `v15b` find no server at the shifted ports and fail; that is expected.
 
