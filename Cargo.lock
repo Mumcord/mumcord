@@ -4414,8 +4414,8 @@ dependencies = [
  "hound",
  "image",
  "mumble-client-protocol",
- "mumcord-codec",
- "mumcord-p2p",
+ "mumcord-codec 0.9.0",
+ "mumcord-p2p 0.9.0",
  "rcgen",
  "ring",
  "rtrb",
@@ -4434,7 +4434,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "ashpd",
  "base64 0.23.1",
@@ -4487,7 +4487,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-audio"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "audio_thread_priority",
  "cpal",
@@ -4495,7 +4495,7 @@ dependencies = [
  "futures",
  "hound",
  "libc",
- "mumcord-codec",
+ "mumcord-codec 0.10.0",
  "pulseaudio",
  "rtrb",
  "rubato",
@@ -4505,7 +4505,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-camera"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "ashpd",
  "block2",
@@ -4531,6 +4531,20 @@ dependencies = [
 [[package]]
 name = "mumcord-codec"
 version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "44df9dbe24521500e3666cb1b2ce9955aa8903eae7ec45f17bae0025ac0e662a"
+dependencies = [
+ "nnnoiseless",
+ "opus",
+ "rtrb",
+ "sonora",
+ "thiserror 2.0.21",
+ "tracing",
+]
+
+[[package]]
+name = "mumcord-codec"
+version = "0.10.0"
 dependencies = [
  "hound",
  "nnnoiseless",
@@ -4543,7 +4557,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-effects"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "bgmatte",
  "image",
@@ -4558,7 +4572,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-engine"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "ammonia",
  "anyhow",
@@ -4583,7 +4597,7 @@ dependencies = [
  "mumcord-audio",
  "mumcord-camera",
  "mumcord-effects",
- "mumcord-p2p",
+ "mumcord-p2p 0.10.0",
  "mumcord-positional",
  "mumcord-store",
  "netsim",
@@ -4634,7 +4648,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-overlay-ipc"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "ab_glyph",
  "libc",
@@ -4642,7 +4656,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-overlay-layer"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "ash",
  "libc",
@@ -4652,6 +4666,31 @@ dependencies = [
 [[package]]
 name = "mumcord-p2p"
 version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dc85fe2eb2f13a3e660f4d825cf9bc81ee67b1e9be4ff7a269505209a8d2ba2e"
+dependencies = [
+ "bovnar",
+ "bytes",
+ "crab_nat",
+ "igd-next",
+ "mumble-client-protocol",
+ "netdev",
+ "quinn",
+ "rand",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "socket2",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-rustls",
+ "tracing",
+]
+
+[[package]]
+name = "mumcord-p2p"
+version = "0.10.0"
 dependencies = [
  "bovnar",
  "bytes",
@@ -4676,7 +4715,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-plugin"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -4699,7 +4738,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-plugin-sdk"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "bovnar",
  "serde",
@@ -4709,7 +4748,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-plugins"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "ammonia",
  "base64 0.23.1",
@@ -4749,7 +4788,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-positional"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "libc",
  "libloading 0.9.1",
@@ -4760,7 +4799,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-store"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "argon2",
  "crc32fast",
@@ -4887,7 +4926,7 @@ dependencies = [
 
 [[package]]
 name = "netsim"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "clap",

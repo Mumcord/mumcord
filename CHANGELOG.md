@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-11-30
+
 ### Added
 
 - The activity log and its notices say "{name} was kicked by {name}" or "was banned by {name}" when the server removes someone with a kick or ban, instead of a plain "disconnected"; who did it comes from the standard Mumble `UserRemove` message
@@ -830,6 +832,7 @@ _**License change:** Mumcord is licensed under the GNU AGPL-3.0 only from this v
 
 _First release._
 
+[0.10.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.10.0
 [0.9.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.9.0
 [0.8.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.8.0
 [0.7.2]: https://github.com/Mumcord/mumcord/releases/tag/v0.7.2
