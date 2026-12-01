@@ -17,11 +17,10 @@ use mumcord_p2p::quinn::{RecvStream, SendStream};
 use tokio::sync::Notify;
 use tokio::task::JoinHandle;
 
-use mumcord_p2p::Unit;
 use mumcord_p2p::broadcast::ControlKind;
 use tokio::sync::mpsc as mpsc_async;
 
-use super::broadcast::link::{MaxFps, Subscriber};
+use super::broadcast::link::{MaxFps, Requests, Subscriber};
 use super::sound::ShareSound;
 use super::wire::{self, Codec, Frame, FrameHeader, FrameKind};
 use crate::ServerId;
@@ -149,8 +148,9 @@ impl FrameSource {
 /// Where keyframe requests go.
 pub(crate) enum RequestSink {
     Stream(SendStream),
-    /// The broadcast link: a `kf` control unit, which the relay rate-limits and forwards.
-    Broadcast(mpsc_async::Sender<Vec<u8>>),
+    /// The broadcast link: a keyframe control message in the link's format, which the relay
+    /// rate-limits and forwards.
+    Broadcast(Requests),
     /// A stream whose writer the caller shares with another sender (the camera's `want`).
     Shared(mpsc_async::Sender<Vec<u8>>),
 }
@@ -209,7 +209,7 @@ impl WatchLink {
     }
 
     /// Plays a share that arrives through the relay broadcast: `frames` are already decrypted,
-    /// keyframe requests go out as `kf` units on `units`, and `subscriber` ends with the link.
+    /// keyframe requests go out through `requests`, and `subscriber` ends with the link.
     #[allow(clippy::too_many_arguments)]
     pub fn start_broadcast(
         rt: &tokio::runtime::Handle,
@@ -218,7 +218,7 @@ impl WatchLink {
         sink: Option<Arc<dyn ScreenFrameSink>>,
         sound: ShareSound,
         frames: mpsc_async::Receiver<Frame>,
-        units: mpsc_async::Sender<Vec<u8>>,
+        requests: Requests,
         subscriber: Subscriber,
     ) -> Self {
         Self::start_with(
@@ -227,7 +227,7 @@ impl WatchLink {
             sink,
             sound,
             FrameSource::Broadcast(frames),
-            RequestSink::Broadcast(units),
+            RequestSink::Broadcast(requests),
             Some(subscriber),
             None,
         )
@@ -466,11 +466,11 @@ async fn send_requests(control: Arc<Control>, mut requests: RequestSink) {
                 .write_all(&[wire::KEYFRAME_REQUEST])
                 .await
                 .map_err(|e| e.to_string()),
-            RequestSink::Broadcast(units) => match Unit::control(ControlKind::KeyframeRequest, &[])
-            {
-                Ok(unit) => units.send(unit).await.map_err(|e| e.to_string()),
-                Err(e) => Err(e.to_string()),
-            },
+            RequestSink::Broadcast(requests) => requests
+                .send(ControlKind::KeyframeRequest, &[])
+                .await
+                .then_some(())
+                .ok_or_else(|| "broadcast link closed".to_owned()),
             RequestSink::Shared(messages) => messages
                 .send(vec![wire::KEYFRAME_REQUEST])
                 .await
