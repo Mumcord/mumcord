@@ -1,0 +1,79 @@
+{
+  "region": "ghuHmoHghachmey",
+  "channel": "#{{name}}",
+  "unknownChannel": "Qum He",
+  "line": "{{sender}}: {{preview}}",
+  "groupedChannel_other": "{{name}}Daq {{count}} QIn chu'",
+  "groupedPrivate_other": "{{name}}vo' {{count}} QIn chu'",
+  "image": "mIllogh ngeHpu'",
+  "open": "ja'chuq yIpoSmoH",
+  "close": "ghuHmoHghach yIlon",
+  "mentionLine": "ponglIj pong {{sender}}: {{preview}}",
+  "withServer": "{{server}} · {{what}}",
+  "centre": {
+    "title": "ghuHmoHghachmey",
+    "bellUnread_other": "ghuHmoHghachmey, {{count}} laDbe'lu'pu'bogh",
+    "shortcut": "Ctrl+Shift+N",
+    "markAllRead": "Hoch laDlu'pu' 'e' yIghItlh",
+    "filterLabel": "ghuHmoHghachmey yI'ang",
+    "filter": {
+      "all": "Hoch",
+      "mentions": "pongmey",
+      "requests": "tlhobghachmey",
+      "invites": "rI'ghachmey",
+      "plugins": "chelwI'mey"
+    },
+    "empty": "Hoch DalaDpu'.",
+    "unread": "laDbe'lu'pu'bogh",
+    "dndOn": "HInuQQo' chu'lu'",
+    "dndOff": "HInuQQo' chu'Ha'lu'",
+    "settings": "ghuHmoHghach SeHlaw",
+    "someone": "vay'",
+    "quoted": "“{{text}}”",
+    "mention": "ponglIj pong {{name}}",
+    "mentionGroup": "Hoch pong {{name}}",
+    "reply": "QInlIj jang {{name}}",
+    "chatRequest": "SoH ja'chuq neH {{name}}",
+    "messageRequest": "{{name}}vo' QIn tlhobghach",
+    "messageRequestBody_other": "Mumble motlhvo' {{count}} QIn",
+    "invite": {
+      "watchParty": "bej ghomDaq DurI' {{name}}",
+      "screenShare": "jIHDaj 'angtaH {{name}}",
+      "card": "SoHvaD ghItlh ngeHpu' {{name}}",
+      "theme": "SoHvaD rItlh 'angpu' {{name}}"
+    },
+    "connection": "{{server}} ghoSlaHbe'lu'",
+    "type": {
+      "chatRequest": "ja'chuq tlhobghach",
+      "messageRequest": "QIn tlhobghach",
+      "invite": "rI'ghach",
+      "private": "QIn pegh",
+      "connection": "rarghach",
+      "update": "chu'moHghach"
+    },
+    "accept": "yIlaj",
+    "decline": "yIlajQo'",
+    "join": "yImuv",
+    "watch": "yIbej",
+    "open": "yIpoSmoH",
+    "dismiss": "yIlon",
+    "dismissItem": "yIlon: {{title}}",
+    "failed": "Qapbe'. yInIDqa'.",
+    "block": "yIbot",
+    "update": {
+      "title": "Mumcord {{version}} ghuS",
+      "body": "chu'moHmeH yItaghqa'",
+      "restart": "chu'moHmeH yItaghqa'",
+      "whatsNew": "chu' nuq?"
+    },
+    "relay": {
+      "title": "{{server}}Daq lI'wI' choHlu'pu'",
+      "body": "lI'wI' chu' Davoqpa', jIH 'angghach ta 'angghach je mevlu'.",
+      "decision": "wIvlIj poQlu'"
+    }
+  },
+  "suppressionFallback": {
+    "title": "QIt law' chuS jey",
+    "text": "DaH De'wI'vamDaq QIt law'. ruchlaHpa', “{{standard}}” lo'lu'."
+  }
+}

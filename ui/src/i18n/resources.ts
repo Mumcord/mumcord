@@ -1,7 +1,7 @@
 import type { Language } from "../api";
 
-/** The 24 official EU languages (FR-1.36) plus Simplified Chinese, ISO 639-1 codes as stored in
- * the settings. */
+/** The 24 official EU languages (FR-1.36) plus Simplified Chinese and Klingon, as stored in the
+ * settings: ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`). */
 export const SUPPORTED_LANGUAGES = [
   "bg",
   "cs",
@@ -27,6 +27,7 @@ export const SUPPORTED_LANGUAGES = [
   "sk",
   "sl",
   "sv",
+  "tlh",
   "zh",
 ] as const satisfies readonly Language[];
 
@@ -56,6 +57,7 @@ export const ENDONYMS: Record<Language, string> = {
   sk: "Slovenčina",
   sl: "Slovenščina",
   sv: "Svenska",
+  tlh: "tlhIngan Hol",
   zh: "简体中文",
 };
 
@@ -85,8 +87,18 @@ export const ENGLISH_NAMES: Record<Language, string> = {
   sk: "Slovak",
   sl: "Slovenian",
   sv: "Swedish",
+  tlh: "Klingon",
   zh: "Chinese (Simplified)",
 };
+
+/**
+ * The locale whose CLDR plural rules a language follows. Intl.PluralRules has no Klingon data and
+ * would silently use the runtime's default locale instead, so Klingon borrows Chinese's rules:
+ * every count is `other`, matching Klingon, where a noun takes no plural suffix after a number.
+ */
+export function pluralRulesLocale(language: string): string {
+  return language === "tlh" ? "zh" : language;
+}
 
 export type TranslationTree = { [key: string]: string | TranslationTree };
 export type Bundles = Record<string, TranslationTree>;

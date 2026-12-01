@@ -1,0 +1,121 @@
+{
+  "close": {
+    "title": "pat 'aplo'Daq yIlan pagh yImev?",
+    "description": "bIrartaH. pat 'aplo'Daq Dalanchugh, ghoghDaq bIratlhmoH Mumcord 'ej pat 'aplo'Daq ratlh.",
+    "remember": "wIvwIj yIqaw",
+    "minimize": "pat 'aplo'Daq yIlan",
+    "quit": "yImev",
+    "failed": "Qapbe'. yInIDqa'.",
+    "descriptionServers": "{{count}} jabwI'Daq bIrartaH. pat 'aplo'Daq Dalanchugh, ghoghDaq bIratlhmoH Mumcord 'ej pat 'aplo'Daq ratlh."
+  },
+  "windowOverlay": {
+    "title": "Dung jIH Qorwagh teqlu'pu'",
+    "description": "Dung jIH Qorwagh tengbe' ghaHtaH. Qujlij QujDaq 'Iv jatlhtaH 'e' 'ang Quj Dung jIH. Dung jIH SeHlawDaq Dachu'laH.",
+    "dismiss": "lu'",
+    "openSettings": "Dung jIH SeHlaw yIpoSmoH"
+  },
+  "audioDevice": {
+    "title": "wab janmeylIj yIwIvqa'",
+    "description": "DaH wab janmeylIj Hev 'ej ngeH Hoch tetlh Mumcord. wab janlIj polta'bogh tu'laHbe', vaj DaH pat motlh lo'lu'. wab SeHlawDaq jan DawIvlaH.",
+    "dismiss": "lu'",
+    "openSettings": "wab SeHlaw yIpoSmoH"
+  },
+  "appImageMenu": {
+    "title": "ghun tetlhDaq Mumcord Dachel'a'?",
+    "description": "ghun tetlhlIjDaq Mumcord lanlu'. Wayland Daq Qapchu' Degh Push-to-talk je, 'ej Mumcord poSmoH mumble:// rarwI'mey. tugh SeHlawDaq DachoHlaH.",
+    "no": "ghobe'",
+    "yes": "HIja'",
+    "failed": "Qapbe'. yInIDqa'."
+  },
+  "updateCheck": {
+    "title": "ghunmeH De' chu' DanuD'a'?",
+    "description": "ghunmeH De' chu'qu' tu'lu''a' 'e' GitHub tlhobtaH Mumcord, 'ej ja'. Duyajbe'chugh, vay' HevlaHbe' pagh jomlaHbe'. tlhobghach neH, ghun pong, ghunmeH De' je ngeHlu'. tugh SeHlawDaq DachoHlaH.",
+    "no": "ghobe'",
+    "yes": "HIja'",
+    "failed": "Qapbe'. yInIDqa'."
+  },
+  "directConsent": {
+    "title": "rarghach nIteb Dachaw''a'?",
+    "description": "nom rarghach nIteb, 'ach IP DaqlIj legh latlh ghot. latlh Mumcord lo'wI'pu'vaD mIllogh tIn jIH 'angghach je lo' Mumcord, 'ej He wIvwI'lIjDaq lojmIt poSmoHlaH. ghobe' Dajatlhchugh, jabwI'vo' pawtaH mIllogh 'ach jIH 'angghach Dalo'laHbe'. tugh SeHlaw → peghDaq DachoHlaH. lI'wI' nobchugh jabwI'vam, lo'laH Mumcord; vaj IP DaqlIj leghbe' latlh ghot.",
+    "no": "ghobe'",
+    "yes": "HIja'",
+    "failed": "Qapbe'. yInIDqa'."
+  },
+  "updater": {
+    "stable": "ngaD",
+    "releaseCandidate": "ghunmeH De' nID",
+    "prereleaseNote": "nID ghun 'oH ghunvam'e'; Qaghmey ghajlaH. ghun natlh neH DaHevmeH, SeHlawDaq ngaD He yIwIv.",
+    "available": {
+      "title": "chu'moHghach tu'lu'",
+      "subtitle": "HevmeH Mumcord {{version}} ghuS. {{current}} Daghaj.",
+      "subtitleManual": "Mumcord {{version}} tu'lu'. {{current}} Daghaj.",
+      "whatsNew": "{{current}} pa' chu' nuq?",
+      "trust": "HTTPS lo'taHvIS github.com neH Hevlu'. jomlu'pa' pong ghItlh mI' nuDwI' je nuDlu'.",
+      "skip": "ghunmeH De'vam yIjuS",
+      "later": "tugh HIqawmoH",
+      "download": "yIHev 'ej yIjom",
+      "openReleasePage": "ghun De' Daq nav yIpoSmoH",
+      "manual": "ghun De' Daq navvo' ghunmeH De' chu' yIHev.",
+      "manualPackage": "ghun De' Daq navvo' ngaSwI' yIHev, ngoqvam lo'taHvIS yIjom:",
+      "manualAur": "AUR QaHwI'lIj lo'taHvIS yIchu'moH:",
+      "manualRepo": "polmeH Daqvo' Mumcord ghoS. ngaSwI' loHwI'lIj lo'taHvIS yIchu'moH:"
+    },
+    "tags": {
+      "added": "chellu'",
+      "changed": "choHlu'",
+      "fixed": "tI'lu'",
+      "removed": "teqlu'"
+    },
+    "noNotes": "ghunmeH De'vamvaD De' tu'lu'be'.",
+    "steps": {
+      "download": "yIHev",
+      "verify": "pong ghItlh mI' nuDwI' je yInuD",
+      "install": "yIjom",
+      "done": "rIn",
+      "current": "ruchtaH",
+      "pending": "taghbe'pu'"
+    },
+    "progress": {
+      "title": "Mumcord {{version}} HevtaH",
+      "subtitle": "ruchtaHvIS Mumcord yIlo'taH.",
+      "label": "chu'moHghach ghoch",
+      "unknown": "tInghach Sovbe'lu'",
+      "size": "{{received}} / {{total}} MB",
+      "received": "{{received}} MB",
+      "secondsLeft_other": "{{count}} lup ratlh",
+      "minutesLeft_other": "{{count}} tup ratlh",
+      "cancel": "yIqIl"
+    },
+    "ready": {
+      "title": "Mumcord {{version}} ghuS",
+      "subtitle": "chu'moHghach DarInmeH yItaghqa'.",
+      "verified": "nuDlu'pu'",
+      "downloaded": "Hevlu'pu'",
+      "checked": "pong ghItlh mI' nuDwI' je nuDlu'pu'",
+      "installed": "jomlu'pu'",
+      "installsOnRestart": "Mumcord taghqa'DI' jomlu'",
+      "connected_other": "{{count}} jabwI'Daq bIrar. taghqa'DI', rarqa' Mumcord 'ej Qum HemeylIj muvqa'.",
+      "later": "tugh",
+      "restart": "chu'moHmeH yItaghqa'",
+      "announce": "Mumcord {{version}} ghuS. chu'moHmeH yItaghqa'."
+    },
+    "failed": {
+      "title": "chu'moHghach Qapbe'",
+      "subtitle": "Mumcord {{version}} jomlu'be'. QaptaH ghunmeH De'lIj DaHjaj.",
+      "network": "GitHub ghoSlaHbe' Mumcord. Hoch De' Daqmey rarghachlIj yInuD 'ej yInIDqa'.",
+      "manifest": "GitHubDaq chu'moHghach De' naQbe' pagh ghorlu'pu', vaj vay' jomlu'be'.",
+      "signature": "Hevlu'bogh pong ghItlh rapbe', vaj woDlu'pu'.",
+      "checksum": "Hevlu'bogh mI' nuDwI' rapbe', vaj woDlu'pu'.",
+      "install": "chu'moHghach jomlaHbe'lu'. choHbe' ghunmeH De'lIj jomlu'pu'bogh.",
+      "retry": "yInIDqa'",
+      "close": "yISoQmoH"
+    },
+    "actionFailed": "Qapbe'. yInIDqa'.",
+    "toast": {
+      "title": "Mumcord {{version}} ghuS",
+      "body": "chu'moHmeH yItaghqa'.",
+      "restart": "yItaghqa'",
+      "later": "tugh"
+    }
+  }
+}

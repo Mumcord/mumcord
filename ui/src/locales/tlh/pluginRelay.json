@@ -1,0 +1,23 @@
+{
+  "title": "lI'wI' vegh chelwI' De'",
+  "switchLabel": "jabwI' lI'wI' lo'meH chelwI'mey yIchaw'",
+  "switchText": "chelwI'mey Dachaw'bogh tIn De' (Quj vIHmey, mIlloghmey) nom lungeHlaH jabwI' ghom lI'wI' vegh. So'lu': De' laDlaHbe' lI'wI'. lI'wI' Hutlhchugh, Mumble rarghach QIt lo'.",
+  "servers": "jabwI'meylIj",
+  "serverAllows": "{{server}} · chelwI' De' chaw' lI'wI'",
+  "serverAllowsRate": "Hoch chelwI'vaD {{rate}} kbit/s 'aqroS",
+  "serverDenies": "{{server}} · chelwI' De' chaw'be' lI'wI'",
+  "serverNone": "{{server}} · lI'wI' Hutlh",
+  "mumbleOnly": "Mumble rarghach neH",
+  "plugins": "lo'meH chaw' ghajbogh chelwI'mey",
+  "pluginUsed": "ra'be'lu' · lo'ghachvam {{size}}",
+  "pluginUsedOfficial": "ra'lu' · lo'ghachvam {{size}}",
+  "mayUse": "lI'wI' lo'laH {{plugin}}",
+  "officialNone": "ra'lu' · lI'wI' De' tlhobbe'",
+  "noPlugins": "lI'wI' De' tlhobbe' pagh chelwI'.",
+  "sounds": {
+    "title": "chelwI' wabmey",
+    "volume": "chelwI' wabmey wab HoS",
+    "mute": "chelwI' wabmey yItammoH",
+    "text": "chelwI'mey luqanglu'bogh wabmey ngaj. Hoch chelwI'vaD wab HoS tamghach je lo'lu'."
+  }
+}

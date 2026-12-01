@@ -1,0 +1,135 @@
+{
+  "inChannel_other": "{{channel}}Daq ({{count}})",
+  "noChannel": "pa' ghaHbogh 'Iv DaleghmeH, Qum He yIwIv.",
+  "nobody": "naDev ghot pagh.",
+  "nobodyElse": "jabwI'Daq latlh ghot pagh.",
+  "inOtherChannels": "latlh Qum HemeyDaq",
+  "you": "(SoH)",
+  "registered": "qonlu'pu'",
+  "unregistered": "qonlu'be'",
+  "talking": "jatlhtaH",
+  "quality": {
+    "label": "rarghach",
+    "summary": "rarghach: {{level}}",
+    "level": {
+      "good": "QaQ",
+      "fair": "motlh",
+      "weak": "puj",
+      "unknown": "Sovlu'be'"
+    },
+    "ping": "Ping",
+    "loss": "De' ngaSwI' chIllu'",
+    "late": "De' ngaSwI' paw'nISbe'",
+    "bandwidth": "De' lI'ghach HoS",
+    "transport": "ghogh lI'ghach",
+    "client": "lo'wI' ghun",
+    "os": "pat ghun",
+    "ms": "{{value}} ms",
+    "percent": "{{value}} %",
+    "kbps": "{{value}} kbit/s"
+  },
+  "card": {
+    "close": "yISoQmoH",
+    "loadFailed": "ghot De' lI'laHbe'lu'.",
+    "volume": "wab HoS",
+    "volumeValue": "{{value}} %",
+    "localMute": "jIHvaD yItam",
+    "sessionOnly": "ngu'meH chaw' ghajbe' ghotvam, vaj DaH neH Qap SeHlawvam.",
+    "sendPrivateMessage": "QIn pegh yIngeH",
+    "privateMessage": "QIn pegh",
+    "localSettingsHint": "SoH neH Dalegh. SIbI' choHmey pollu'.",
+    "settingsFor": "{{name}} SeHlaw",
+    "hintMuted": "tam",
+    "hintVolume": "wab HoS {{value}} %",
+    "localMuteHint": "ghotvam DaQoybe'.",
+    "privateNote": "QInHom pegh",
+    "privateNoteHint": "QInHomvam SoH neH Dalegh.",
+    "saved": "pollu'pu'"
+  },
+  "errors": {
+    "notConnected": "jabwI'Daq rarlu'be'.",
+    "generic": "Qapbe'. yInIDqa'."
+  },
+  "menu": {
+    "label": "{{name}} vangmey",
+    "viewProfile": "ghot De' yIlegh",
+    "sendMessage": "QIn yIngeH",
+    "join": "{{channel}} yImuv",
+    "joinFull": "teb Qum Hevam.",
+    "joinLocked": "Qum HevamDaq bI'el 'e' chaw'be'lu', pagh ngoq pegh poQ.",
+    "mute": "jIHvaD yItam",
+    "connectionInfo": "rarghach De'",
+    "chatRequestPending": "ja'chuq tlhobghach loStaH",
+    "revokeConsent": "ja'chuq chaw' yIteq",
+    "moveToMe": "Qum HewIjDaq yIvIHmoH",
+    "moveTo": "yIvIHmoH:"
+  },
+  "nowPlaying": {
+    "label": "DaH chu'lu'",
+    "listening": "'IjtaH:",
+    "paused": "loSlu'",
+    "progress": "chu'ghach Daq",
+    "position": "{{duration}}: {{position}}"
+  },
+  "nowGaming": {
+    "label": "DaH QujtaH",
+    "playing": "QujtaH",
+    "playedFor": "{{time}}",
+    "hoursMinutes": "{{hours}} rep {{minutes}} tup",
+    "minutes_other": "{{count}} tup",
+    "join": "Quj yImuv",
+    "joinTitle": "Quj Damuv'a'?",
+    "joinMessage": "Steam poSmoHlu'; ghotvam {{game}} QujmeH jabwI' rarlu'. jabwI'mey DatrIStaHbogh neH yImuv.",
+    "joinConfirm": "Steam yIpoSmoH",
+    "joinFailed": "Steam poSmoHlaHbe'lu'."
+  },
+  "preview": {
+    "privateMessage": "QIn pegh",
+    "fullProfile": "ghot De' naQ"
+  },
+  "chatRequest": {
+    "title": "{{name}}vaD ja'chuq tlhobghach",
+    "note": "QInHom (DaneHchugh)",
+    "counter": "{{count}} / {{max}}",
+    "counterLabel": "{{max}} ghItlh: {{count}} lo'lu'pu'",
+    "send": "yIngeH",
+    "failed": "ja'chuq tlhobghach ngeHlaHbe'lu'. yInIDqa'."
+  },
+  "toggle": {
+    "show": "ghotpu' yI'ang",
+    "hide": "ghotpu' yISo'",
+    "showCount_other": "ghotpu' yI'ang ({{count}})",
+    "talkingOne": "jatlhtaH {{name}}",
+    "talkingTwo": "jatlhtaH {{first}} {{second}} je",
+    "talkingMore_other": "jatlhtaH {{name}} latlh {{count}} je"
+  },
+  "revokeConsent": {
+    "title": "{{name}} ja'chuq chaw' Dateq'a'?",
+    "message": "QInmeyDaj SoH ghoSqa'pa', QIn tlhobghach chu' ngeHnIS {{name}}. ja'chuq qunlIj ratlh.",
+    "confirm": "yIteq",
+    "failed": "ja'chuq chaw' teqlaHbe'lu'. yInIDqa'."
+  },
+  "block": {
+    "menu": "yIbot",
+    "unblock": "yIbotHa'",
+    "title": "{{name}} Dabot'a'?",
+    "onServer": "{{server}}Daq",
+    "whatHappens": "qaSbogh wanI'",
+    "private": "{{name}}vo' QIn pegh 'anglu'be', 'ej SoH ghuHmoHbe'.",
+    "channelCollapsed": "{{name}} Qum He QInmey machmoHlu'. poSmoHlaH SoH.",
+    "channelHidden": "{{name}} Qum He QInmey So'lu'.",
+    "voice": "ghoghDaq SoHvaD tam {{name}}; ghoghHommey je.",
+    "data": "{{name}}vo' qun rap, rI'ghachmey, latlh Mumcord De' je tu'lu'be'.",
+    "followsCert": "{{name}} ngu'meH chaw' tlha' botghach, vaj pong chu' lo'chugh, botghach juSlaHbe'.",
+    "nameOnly": "ngu'meH chaw' ghajbe' {{name}}, vaj {{server}}Daq pongvam neH botlu'.",
+    "warning": "SoH leghlaH {{name}} 'ej QInmeylIj laDlaH. 'e' botmeH Mumble mIw tu'lu'be'. botghach Sovbe' {{name}}.",
+    "cancel": "yIqIl",
+    "confirm": "{{name}} yIbot",
+    "done": "botlu'pu' {{name}}.",
+    "failed": "{{name}} botlaHbe'lu'. yInIDqa'.",
+    "badge": "botlu'pu'",
+    "collapsed": "lo'wI' botlu'pu'bogh QIn",
+    "show": "yI'ang",
+    "showLabel": "lo'wI' botlu'pu'bogh QIn yI'ang"
+  }
+}

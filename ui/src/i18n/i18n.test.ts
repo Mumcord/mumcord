@@ -6,6 +6,7 @@ import {
   ENDONYMS,
   english,
   loadBundles,
+  pluralRulesLocale,
   SUPPORTED_LANGUAGES,
   type Bundles,
   type TranslationTree,
@@ -37,7 +38,8 @@ function textsOf(tree: TranslationTree | undefined, key: string): string[] {
 const PLURAL = /_(zero|one|two|few|many|other)$/;
 /** The keys a language must have: English's keys, with each plural set in every CLDR form of that language. */
 function expectedKeys(language: Language, englishKeys: string[]): string[] {
-  const forms = new Intl.PluralRules(language).resolvedOptions().pluralCategories;
+  const forms = new Intl.PluralRules(pluralRulesLocale(language)).resolvedOptions()
+    .pluralCategories;
   const plurals = new Set(
     englishKeys.filter((key) => PLURAL.test(key)).map((key) => key.replace(PLURAL, "")),
   );
@@ -55,7 +57,7 @@ beforeAll(async () => {
 describe("translation files", () => {
   it("lists every language once, each with its own name", () => {
     expect([...SUPPORTED_LANGUAGES].sort()).toEqual(Object.keys(ENDONYMS).sort());
-    expect(SUPPORTED_LANGUAGES).toHaveLength(25);
+    expect(SUPPORTED_LANGUAGES).toHaveLength(26);
   });
 
   it.each(SUPPORTED_LANGUAGES)("%s has the same namespaces as English", (language) => {
@@ -288,6 +290,12 @@ describe("language selection", () => {
     expect(detectOsLanguage(["zh-HK"])).toBe("en");
   });
 
+  it("never picks Klingon from the OS", () => {
+    expect(detectOsLanguage(["tlh"])).toBe("en");
+    expect(detectOsLanguage(["tlh-Latn", "fr-FR"])).toBe("fr");
+    expect(resolveLanguage("tlh", ["de-DE"])).toBe("tlh");
+  });
+
   it("falls back to English for unsupported OS languages", () => {
     expect(detectOsLanguage(["nb-NO", "ja"])).toBe("en");
     expect(detectOsLanguage([])).toBe("en");
@@ -317,6 +325,17 @@ describe("language selection", () => {
       "plik",
       "pliki",
       "plików",
+    ]);
+    await applyLanguage("en");
+  });
+
+  it("uses only the other form in Klingon, whatever the runtime locale", async () => {
+    i18n.addResourceBundle("tlh", "test", { ships_other: "{{count}} Duj" });
+    await applyLanguage("tlh");
+    expect([0, 1, 2].map((count) => i18n.t("test:ships", { count }))).toEqual([
+      "0 Duj",
+      "1 Duj",
+      "2 Duj",
     ]);
     await applyLanguage("en");
   });

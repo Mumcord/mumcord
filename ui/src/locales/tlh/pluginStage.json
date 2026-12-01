@@ -1,0 +1,61 @@
+{
+  "mediaLabel": "HaSta Daq: {{plugin}}",
+  "tabsLabel": "nuq 'ang HaSta Daq",
+  "tab": "{{plugin}} · chelwI'",
+  "tabLabel": "{{plugin}}, chelwI' vang, {{count}} vo' {{index}}",
+  "tabsHint": "choHlu'DI' pagh mev · Alt+1 / Alt+2",
+  "tabsHintMany": "choHlu'DI' pagh mev · Alt+1 … Alt+{{count}}",
+  "chipPlugin": "chelwI'",
+  "unofficial": "nov",
+  "unofficialRepository": "nov · {{repository}}",
+  "official": "Mumcord vo'",
+  "startedBy": "taghpu' {{name}} · {{count}} QujtaH",
+  "startedByYou": "bItaghpu' · {{count}} QujtaH",
+  "pluginBy": "{{author}} chelwI'",
+  "connection": {
+    "relay": "lI'wI' · Hoch ngoq peghlu'",
+    "mumble": "Mumble rarghach · QIt"
+  },
+  "controlsLabel": "{{plugin}} leQmey",
+  "popOut": "Qorwagh chu'Daq yIlan",
+  "fullScreen": "Hoch jIH",
+  "leave": "{{plugin}} yImej",
+  "join": "yImuv",
+  "joinLabel": "{{plugin}} yImuv",
+  "open": "yIpoSmoH",
+  "openLabel": "{{plugin}} yIpoSmoH",
+  "getPlugin": "chelwI' yISuq",
+  "getPluginLabel": "{{plugin}} yISuq",
+  "activityStarted": "{{plugin}} taghpu' {{name}}",
+  "activityPlaying": "{{plugin}} QujtaH {{name}}",
+  "activitiesLabel": "chelwI' vangmey",
+  "noRelayTitle": "jabwI'vamDaq chelwI' De' lI'wI' tu'lu'be'.",
+  "noRelayText": "{{server}} lI'wI' chelwI' De' chaw'be', vaj QItbogh Mumble rarghach lo' {{plugin}}: QIt vIHghachmey, tInbogh Quj Daqmey chu'Ha'lu'.",
+  "noRelayDetails": "De'",
+  "tooMany": "Qum HevamDaq law'qu' vangmey",
+  "full": "teb vangvam",
+  "joinGone": "rInpu' vangvam",
+  "joinNotPermitted": "DaH {{plugin}} DamuvlaHbe'",
+  "joinFailed": "{{plugin}} muvghach Qapbe'",
+  "leaveFailed": "{{plugin}} mejghach Qapbe'",
+  "fullScreenBanner": "Hoch jIH 'ang {{plugin}} · Esc: yImej",
+  "frame": {
+    "tag": "chelwI' De' · {{plugin}}",
+    "tagUnofficial": "chelwI' De' · {{plugin}} · nov",
+    "label": "{{plugin}}, chelwI' De'",
+    "stopped": "jangbe'choH {{plugin}}",
+    "reload": "yISuqqa'",
+    "mute": "{{plugin}} wab yItammoH",
+    "unmute": "{{plugin}} wab yItammoHHa'"
+  },
+  "sidePanel": {
+    "label": "{{plugin}} retlh 'ay'",
+    "options": "{{plugin}} SeHlaw",
+    "close": "{{plugin}} retlh 'ay' yISoQmoH",
+    "resize": "{{plugin}} retlh 'ay' tInghach yIchoH"
+  },
+  "dialog": {
+    "close": "{{plugin}} yISoQmoH",
+    "footer": "Qorwagh qoDDaq De' chelwI' vo' ghoS. naDev ngoq pegh not tlhob Mumcord. Esc: SoQmoH."
+  }
+}

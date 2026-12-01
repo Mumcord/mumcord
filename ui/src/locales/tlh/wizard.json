@@ -1,0 +1,267 @@
+{
+  "progress": "mIw {{current}} / {{total}}",
+  "loadFailed": "taghghach lI'lu'laHbe'.",
+  "recommended": "chuplu'",
+  "tipLabel": "{{name}} De'",
+  "errors": {
+    "generic": "Qagh. yInIDqa'.",
+    "secureStorageUnavailable": "patlIj Hung polmeH Daq ghoSlaHbe' Mumcord. ngaQHa'moHwI' ngaSwI'lIj pagh ngoq pegh SeHwI'lIj yIngaQHa'moH 'ej yInIDqa'.",
+    "saveFailed": "SeHlawlIj pollu'laHbe'. yInIDqa'."
+  },
+  "nav": {
+    "getStarted": "maghoS!",
+    "finishSetup": "taghghach yIrInmoH",
+    "startMumcord": "Mumcord yItagh",
+    "finish": "yIrInmoH",
+    "skip": "DaH yIjuS",
+    "enterKey": "Enter",
+    "enterHint": "bItaHmeH"
+  },
+  "rail": {
+    "label": "taghghach mIwmey",
+    "appName": "Mumcord",
+    "setup": "taghghach",
+    "custom": "SoH DaSeH",
+    "done": "(rIn)",
+    "progress": "taghghach ghoch",
+    "later": "tugh SeHlawDaq Hoch DachoHlaH."
+  },
+  "steps": {
+    "welcome": "nuqneH",
+    "import": "Mumble vo' yInge'",
+    "identity": "ngu'meH De'",
+    "voice": "ghogh",
+    "setupStyle": "taghghach mIw",
+    "privateMessages": "QIn peghmey",
+    "notifications": "ghuHmoHghachmey",
+    "connections": "rarghachmey",
+    "features": "laHmey",
+    "appearance": "rItlh",
+    "startup": "taghghach chu'moHghachmey je",
+    "summary": "Hoch ghuS"
+  },
+  "welcome": {
+    "title": "ghogh ja'chuq; juHlIj",
+    "titleAccent": "rur.",
+    "subtitle": "Mumble Hol jatlh Mumcord; vaj Hoch Mumble jabwI'vaD Qap, 'ej ja'chuq chu' chel. DaneHbogh mIw wISeH. cha' tup neH poQlu'.",
+    "voice": {
+      "title": "ghogh 'IHqu'",
+      "text": "wab mIm mach, chuS jey je."
+    },
+    "servers": {
+      "title": "Hoch Mumble jabwI'vaD Qap",
+      "text": "lo'wI' De' Hutlh, qonghach Hutlh. jabwI'mey Dalo'bogh yImuv."
+    },
+    "private": {
+      "title": "pegh, tagh vo'",
+      "text": "De' ngeHlu'be'. Mumcord polbogh De'wI'lIjDaq ratlh."
+    }
+  },
+  "identity": {
+    "title": "Mumble Daq SoH 'Iv?",
+    "intro": "SoH ngu'meH jabwI'mey lo'bogh ngu'meH De'lIj 'oH. chu' yIchenmoH, pagh Dalo'bogh yIqem.",
+    "legend": "ngu'meH De'lIj",
+    "create": "ngu'meH De' chu' yIchenmoH",
+    "createText": "Mumble jabwI'meyDaq SoH 'Iv 'ol ngu'meH De'lIj; ngu'meH chaw' 'oH. pong qonlu'pu'bogh chaw'mey je pol; vaj bImuvDI' reH SoH rap.",
+    "import": "ngu'meH De' tu'lu'bogh yInge'",
+    "name": "motlh pong",
+    "nameHint": "SoH Sovbe'bogh jabwI'meyDaq lo'lu'. Hoch jabwI'vaD DachoHlaH.",
+    "chooseFile": "ta yIwIv…",
+    "noFile": "ta wIvlu'be'",
+    "chosenFile": "ta wIvlu'pu'bogh: {{file}}",
+    "password": "ta ngoq pegh",
+    "passwordHint": "De'wI'vamDaq ratlh ngoq pegh; not ngeHlu'.",
+    "existing": "ngu'meH De' {{name}} lo'taH.",
+    "backup": "tugh SeHlawDaq yIpolqa'. De'wI' chu'Daq ngu'meH De'lIj chegh polqa'ghach.",
+    "nameRequired": "pong yIghItlh.",
+    "fileRequired": "ngu'meH De' ta yIwIv (.p12 pagh .pfx).",
+    "fileType": "ngu'meH De' ta",
+    "importInvalid": "ta poSmoHlu'laHbe'. ngoq pegh yInuD; .p12 pagh .pfx ngu'meH De' ta'a'? yInuD.",
+    "importNotFound": "ta tu'lu'laHbe'. yIwIvqa'.",
+    "importIo": "ta laDlu'laHbe'. yIwIvqa'.",
+    "pickFailed": "ta wIvmeH Qorwagh poSmoHlu'laHbe'.",
+    "importWrongPassword": "ngoq pegh muj. yInuD 'ej yInIDqa'."
+  },
+  "mic": {
+    "input": "ghogh qonwI'",
+    "output": "jachwI' pagh teS jachwI'",
+    "systemDefault": "pat motlh",
+    "defaultVia": "pat motlh ({{backend}})",
+    "level": "ghogh qonwI' HoS",
+    "idle": "“ghoghlIj yIQoy” yI'uy, vay' yIjatlh; vaj ghoghlIj DaQoy.",
+    "recording": "DaH yIjatlh…",
+    "playing": "ghoghlIj chu'taH…",
+    "devicesFailed": "wab jan tetlh chenmoHlu'laHbe'. bItaHlaH; tugh SeHlawDaq yIwIv.",
+    "testFailed": "nuDghach taghlaHbe'lu'. ghogh qonwI' rarlu''a'? yInuD.",
+    "test": "ghoghlIj yIQoy",
+    "stop": "yImev"
+  },
+  "voice": {
+    "title": "QaQ'a' wab?",
+    "subtitle": "janmeylIj yIwIv 'ej vay' yIjatlh. bIjatlhtaHvIS vIHnIS naQ.",
+    "talkLegend": "chay' bIjatlh DaneH?",
+    "voiceActivationDesc": "bIjatlhDI', poS ghogh qonwI'lIj. leQ yI'uy'Qo'.",
+    "pushToTalkDesc": "pa' chuSvaD QaQqu'. leQ DawIv.",
+    "sensitivity": "Qoy HoS",
+    "changeLater": "tugh Hoch DachoHlaH: SeHlaw → ghogh wab je."
+  },
+  "style": {
+    "title": "'ar Da'ang DaneH?",
+    "subtitle": "taghmeH Daq yIwIv. Qav jIHDaq Hoch wIvghach Daleghqa' 'ej DachoHlaH.",
+    "legend": "taghghach mIw",
+    "everythingOn": {
+      "title": "Hoch chu'lu'",
+      "subtitle": "Hoch laH",
+      "p1": "Dachu'bogh DaQoybogh je legh latlhpu'",
+      "p2": "nIteb Dararbogh ghotpu' leghlaH IP DaqlIj",
+      "p3": "Hoch QIn ngeHlaH SoHvaD; Hoch De' Daqmey vo' rarwI'mey mIlloghmey je lI'lu'",
+      "p4": "Dung jIH, qun rapmoHghach, mIllogh tIn je chu'lu'"
+    },
+    "balanced": {
+      "title": "motlh",
+      "subtitle": "pegh, belmoHghach je joj",
+      "p1": "juppu' Qum HelIjDaq ghotpu' je neH QIn ngeHlaH SoHvaD",
+      "p2": "nIteb rarghach; Qapbe'chugh lI'wI' lo'lu'",
+      "p3": "rarwI' mIllogh, mIllogh tIn je chu'lu'",
+      "p4": "Dachu'bogh DaQoybogh je peghlu'taH"
+    },
+    "maximumPrivacy": {
+      "title": "pegh 'aqroS",
+      "subtitle": "puSqu' Da'ang",
+      "p1": "juppu' neH QIn ngeHlaH SoHvaD; latlh pagh",
+      "p2": "So'lu' IP DaqlIj; lI'wI' lo' Hoch",
+      "p3": "Hur De' Hutlh, qun rapmoHghach Hutlh, 'angghach Hutlh",
+      "p4": "chu'moHghachmey ja' neH; Davangbogh 'anglu'be'"
+    },
+    "custom": {
+      "title": "SoH DaSeH",
+      "subtitle": "Hoch wIvghach yIQIj",
+      "p1": "Hoch mIw yIghoS",
+      "p2": "Hoch SeHlaw Qu', Hoch leghwI' je yIlegh",
+      "p3": "DaneHbogh DaSovchugh, QaQqu'"
+    },
+    "presetSelected": "{{preset}} wIvlu'pu': pegh mIwmey ngaj DajuS. Hoch DaghoSmeH, “SoH DaSeH” yIwIv.",
+    "customSelected": "“SoH DaSeH” wIvlu'pu': Hoch wIvghach ghoS veb mIwmey."
+  },
+  "pm": {
+    "title": "SoHvaD QIn ngeHlaH 'Iv?",
+    "subtitle": "QIn peghmey: wa' wa'vaD ja'chuq 'oH. Qum He ja'chuq choHbe' wIvghachvam.",
+    "local": "De'wI'lIjDaq Qap Segh. ngeHwI'pu' ja'be'lu'. tugh Hoch jabwI'vaD latlh chut DawIvlaH."
+  },
+  "notifications": {
+    "title": "chay' SoHvaD ja' Mumcord?",
+    "subtitle": "Hoch Segh De' chu' Daq SoH ghoSmeH mIw yIwIv. tugh DachoHlaH: SeHlaw → ghuHmoHghachmey."
+  },
+  "connections": {
+    "title": "rarghachmey De' je",
+    "subtitle": "'op laHmey latlh Mumcord lo'wI'pu' nIteb rar; 'op ja'chuq De' latlh De' Daqmey vo' lI'lu'. Dachaw'bogh yIwIv.",
+    "chatContent": "ja'chuq De'",
+    "sharing": "Mumcord lo'wI'pu'vaD 'angghach"
+  },
+  "features": {
+    "title": "lIj yIchenmoH",
+    "subtitle": "DaneHbogh laHmey yIchu'. nuq legh 'Iv, ja' Hoch.",
+    "seenByMumcordUsers": "jabwI' rapDaq Mumcord lo'wI'pu' leghlaH.",
+    "onlyYou": "SoH neH leghlaH.",
+    "ingameOverlayAlt": "Quj Dung jIH chovnatlh: jatlhtaHbogh ghotpu' 'ang"
+  },
+  "appearance": {
+    "title": "rItlhlIj yIwIv",
+    "subtitle": "bIwIvtaHvIS choH Qorwagh. SeHlawDaq latlh rItlhmey, rItlhmeylIj je tu'lu'."
+  },
+  "startup": {
+    "title": "taghghach chu'moHghachmey je",
+    "subtitle": "chay' tagh Mumcord, ghunmeH De' chu'vaD nuq ruch je.",
+    "linkHandler": "Mumcord lo'taHvIS mumble:// rarwI'mey yIpoSmoH",
+    "linkHandlerHint": "De' DaqDaq jabwI' rarwI' Da'uyDI', naDev poSmoHlu'.",
+    "linkHandlerActive": "mumble:// rarwI'mey poSmoHtaH Mumcord.",
+    "linkHandlerFailed": "mumble:// rarwI'mey poSmoHmeH SeHlu'laHbe' Mumcord. SeHlawDaq yInIDqa'.",
+    "autostartFailed": "bI'elDI' taghmeH SeHlu'laHbe' Mumcord. SeHlawDaq yInIDqa'."
+  },
+  "summary": {
+    "title": "Hoch ghuS",
+    "titleNamed": "Hoch ghuS, {{name}}",
+    "subtitle": "DawIvpu'bogh 'oH. bItaghpa' DachoHmeH, Hoch nav Daq “yIchoH” yIlo'.",
+    "on": "chu'lu'",
+    "off": "chu'Ha'lu'",
+    "unavailable": "naDev tu'lu'be'",
+    "editShort": "yIchoH",
+    "edit": "{{card}} yIchoH",
+    "cards": {
+      "identity": "ngu'meH De'",
+      "voice": "ghogh",
+      "privateMessages": "QIn peghmey",
+      "notifications": "ghuHmoHghachmey",
+      "connections": "rarghachmey",
+      "chatContent": "ja'chuq De'",
+      "features": "laHmey",
+      "appearance": "rItlh",
+      "startup": "taghghach",
+      "updates": "chu'moHghachmey"
+    },
+    "identityDetail": "patlIj ngaQHa'moHwI' ngaSwI'Daq pollu'",
+    "voiceDetail": "chuS jey: {{noise}}",
+    "pmDetail": "Qum HewIj {{channel}} · ja'chuq lajlu'pu'bogh {{accepted}} · tlhobghachmey {{requests}}",
+    "notificationsTitle": "QInmey chu': {{mode}}",
+    "notificationsDetail": "vang ghuHmoHghachmey: {{total}} vo' {{on}} chu'lu'",
+    "contentTitle": "rarwI' mIllogh {{previews}}",
+    "contentDetail": "mIllogh tIn {{images}} · qun rapmoHghach {{sync}}",
+    "featuresTitle": "Quj Dung jIH {{overlay}}",
+    "featuresDetail": "pat HInuQQo' tlha' {{dnd}} · DaH chu'lu' {{playing}} · DaH Quj {{gaming}} · vang qun {{history}}",
+    "effectsDetail": "leghmeH choHmey {{effects}}",
+    "startupTitle": "bI'elDI' tagh {{login}}",
+    "startupDetail": "machmoHlu'taHvIS tagh {{minimized}} · mumble:// rarwI'mey {{links}}",
+    "updates": {
+      "auto": "SeH'egh Hev",
+      "notify": "ja' neH",
+      "off": "chu'Ha'lu'"
+    },
+    "updatesDetail": "jomlu'pa', reH chu'moHghachmey nuDlu' 'ej 'ollu'.",
+    "backup": "patlIj ngaQHa'moHwI' ngaSwI'Daq pollu' ngu'meH De'lIj {{name}}. yIpolqa' (SeHlaw → ngu'meH De'); vaj not pong qonlu'pu'bogh DachIl.",
+    "nextServer": "veb: wa'DIch jabwI'lIj yIchel",
+    "rerunNote": "DachoHpu'bogh neH pollu'."
+  },
+  "rerun": {
+    "title": "taghghach SeHlaw",
+    "note": "taghghach DaQapmoHqa'taH. ngu'meH De'lIj choHlu'be'.",
+    "manageIdentities": "ngu'meH De'mey yI'aD",
+    "discardTitle": "choHmeylIj DapIl'a'?",
+    "discardBody": "bIrInpa', DachoHbogh pollu'be'. DaH yIqIl; vaj Hoch ratlh.",
+    "discardKeep": "yIchoHtaH",
+    "discardConfirm": "choHmey yIwoD"
+  },
+  "guide": {
+    "label": "Aaron vo' qeS",
+    "from": "Aaron vo' qeS",
+    "hide": "Aaron yISo'",
+    "show": "Aaron yI'ang",
+    "titles": {
+      "welcome": "nuqneH, DujDaq",
+      "import": "Mumble DochmeylIj yIqem",
+      "identity": "jabwI'meyDaq ponglIj",
+      "voice": "ghogh qonwI'lIj yIwIv",
+      "setupStyle": "mIw yIwIv",
+      "privateMessages": "SoHvaD QIn ngeHlaH 'Iv",
+      "notifications": "ghuHmoHghachmeylIj",
+      "connections": "nIteb rarghachmey",
+      "features": "laHmeylIj yIwIv",
+      "appearance": "rItlhlIj yIwIv",
+      "startup": "Mumcord tagh",
+      "summary": "wIvghachmeylIj yInuD"
+    },
+    "hints": {
+      "welcome": "nuqneH, Aaron jIH! taghghach Daq SoH vIDev. wa' tup neH poQlu'.",
+      "import": "Mumble Daq jabwI'mey SeHlaw je tu'lu'pu'. DapolneHbogh yIwIv.",
+      "identity": "jabwI'meyDaq ponglIj 'oH ngu'meH De'lIj'e'. chu' yIchenmoH pagh tu'lu'bogh yInge'.",
+      "voice": "naDev Dalo'bogh ghogh qonwI' yIwIv, vaj “nuqneH” yIjatlh: vIHnIS naQ SuD.",
+      "setupStyle": "mIw yIwIv. tugh Hoch SeHlaw DachoHlaH.",
+      "privateMessages": "SoHvaD QIn peghmey ngeHlaHbogh ghotpu' yIwIv. not ngeHwI'pu' ja'lu'.",
+      "notifications": "Hoch Segh De' chu' Daq SoH ghoSmeH mIw yIwIv, pagh yIchu'Ha'.",
+      "connections": "latlh Mumcord lo'wI'pu' nIteb SoH rarlaH'a' Mumcord? yIwIv.",
+      "features": "DaparHa'bogh laHmey neH yIchu'. leghlaHbogh ghotpu' ja' Hoch nav.",
+      "appearance": "wov, Hurgh pagh patlIj rur: naDev rItlhlIj yIwIv.",
+      "startup": "De'wI'lIjDaq bI'elDI', chay' tagh Mumcord? yIwIv.",
+      "summary": "Hoch ghuS! naDev wIvghachmeylIj yInuD; Hoch mIwDaq chegh “yIchoH”."
+    }
+  }
+}

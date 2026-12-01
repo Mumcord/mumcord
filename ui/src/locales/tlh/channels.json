@@ -1,0 +1,132 @@
+{
+  "tree": {
+    "label": "Qum Hemey",
+    "hint": "Enter: ja'chuq yI'ang · Shift+Enter pagh cha'logh yI'uy: yImuv · naQjejHom leQmey: yIvIHmoH, yIpoSmoH, yISoQmoH · Menu leQ: Qum He SeHlaw · Ctrl yI'uy pagh Ctrl+Space: nuvpu' yIwIv",
+    "join": "yImuv",
+    "you": "(SoH)",
+    "youAreHere": "naDev SoH",
+    "people_other": "{{count}} nuv",
+    "stack": {
+      "some": "{{shown}} / {{total}} nuv: {{names}} 'ej {{rest}} latlh",
+      "all_other": "{{count}} nuv: {{names}}",
+      "person": "{{name}} ({{status}})"
+    },
+    "showAll": "Hoch yI'ang ({{total}})",
+    "showFewer": "puS yI'ang",
+    "jump": "Qum HewIjDaq HIghoSmoH",
+    "locked": "ngaQ",
+    "temporary": "ratlhbe'",
+    "linked": "rarlu'pu'",
+    "full": "Qum He teb",
+    "fullPlaces": "Qum He teb, {{places}}",
+    "places_other": "{{taken}} / {{count}} Daq tlhaplu'pu'"
+  },
+  "status": {
+    "listening": "'IjtaH neH",
+    "talking": "jatlhtaH",
+    "muted": "tam",
+    "deafened": "wab Hutlh",
+    "serverMuted": "tammoH jabwI'",
+    "serverDeafened": "QoyQo'moH jabwI'",
+    "suppressed": "jatlhlaHbe' (naDev)",
+    "localMuted": "SoHvaD tam",
+    "unregistered": "qonlu'be'pu'",
+    "prioritySpeaker": "jatlhwI' potlh"
+  },
+  "mumcordBadge": "Mumcord lo'",
+  "botBadge": "bot",
+  "bots": {
+    "title": "jabwI'vamDaq botmey ({{total}})",
+    "inChannel": "{{channel}}Daq",
+    "modules": {
+      "peer": "lI'wI'",
+      "music": "QoQ chu'",
+      "history": "ja'chuq qun",
+      "webhook": "Webhooks"
+    }
+  },
+  "statusTip": {
+    "registered": "jabwI'vamDaq qonlu'pu'",
+    "listening": "'IjtaH neH",
+    "muted": "tam",
+    "deafened": "wab Hutlh",
+    "serverMuted": "tammoH jabwI'",
+    "serverDeafened": "QoyQo'moH jabwI'",
+    "suppressed": "Qum Hevam jatlhlaHbe'",
+    "localMuted": "SoHvaD tam",
+    "unregistered": "jabwI'vamDaq qonlu'be'pu' (meb)",
+    "nowPlaying": "{{track}} 'IjtaH",
+    "nowGaming": "{{game}} QujtaH",
+    "weakConnection": "rarghach puj – ping tIn pagh De' ngabghach",
+    "positional": "Daq wab chu'lu'",
+    "prioritySpeaker": "jatlhwI' potlh – Hoch latlh Dung Qoylu'"
+  },
+  "announce": {
+    "joined": "Qum HelIj muv {{name}}",
+    "left": "Qum HelIj mej {{name}}",
+    "talking": "jatlhtaH {{name}}"
+  },
+  "errors": {
+    "joinDenied": "Qum Hevam Da'el 'e' chaw'be'lu'.",
+    "joinFailed": "Qum He muvlaHbe'lu'. yInIDqa'.",
+    "notConnected": "jabwI'Daq bIrarbe'.",
+    "moveFailed": "ghotvam vIHmoHlaHbe'lu'."
+  },
+  "empty": {
+    "disconnected": "bIrarbe'. Qum Hemeyvetlh DaleghmeH jabwI' yIwIv.",
+    "loading": "Qum Hemey lI'lu'taH…",
+    "syncingBig": "jabwI' tIn rapmoHlu'taH…"
+  },
+  "search": {
+    "label": "Qum Hemey nuvpu' je yInej",
+    "clear": "nejghach yIteq",
+    "empty": "“{{query}}” rapbogh Qum He pagh nuv tu'lu'be'.",
+    "count": "{{channels}}, {{people}}",
+    "channels_other": "{{count}} Qum He",
+    "people_other": "{{count}} nuv",
+    "shortcut": "Ctrl K"
+  },
+  "section": {
+    "state": {
+      "connected": "rarlu'pu'",
+      "connecting": "rarlu'taH",
+      "reconnecting": "rarqa'lu'taH…",
+      "disconnected": "rarHa'lu'pu'"
+    },
+    "online": "{{count}} naDev",
+    "onlinePing": "{{count}} naDev · {{ping}} ms"
+  },
+  "moveTo": {
+    "title": "nuvpu' yIvIHmoH",
+    "channel": "Qum He",
+    "search": "Qum Hemey yInej",
+    "noMatch": "rapbogh Qum He tu'lu'be'.",
+    "hint": "nuvpu' ghoSmeH Qum He yIwIv.",
+    "from": "{{channel}}vo'",
+    "question": "{{from}}vo' {{to}}Daq {{people}} DavIHmoH'a'?",
+    "questionNoSource": "{{to}}Daq {{people}} DavIHmoH'a'?",
+    "confirm": "yIvIHmoH",
+    "failed": "'op nuvpu' vIHmoHlaHbe'lu'.",
+    "resultTitle": "nuvpu' vIHmoHlu'taH",
+    "resultAll": "{{channel}}Daq {{people}} vIHmoHlu'pu'.",
+    "resultSome": "{{channel}}Daq {{moved}} / {{people}} vIHmoHlu'pu'. latlh lajQo'lu'.",
+    "busy": "nuvpu' vIHmoHlu'taHtaH…"
+  },
+  "drag": {
+    "into": "{{channel}}Daq yIvIHmoH",
+    "above": "{{channel}} Dung yIlan",
+    "below": "{{channel}} bIng yIlan",
+    "self": "'eghDaq 'ellaHbe'",
+    "subChannel": "Qum He mach'eghDaq 'ellaHbe'",
+    "confirmTitle": "“{{channel}}” DavIHmoH'a'?",
+    "alongAll": "{{channel}}, {{subChannels}}, {{people}} je vIHlu'.",
+    "alongSubChannels": "{{channel}}, {{subChannels}} je vIHlu'.",
+    "alongPeople": "{{channel}}, {{people}} pa'Daq je vIHlu'.",
+    "alongNone": "{{channel}} neH vIH; chIm.",
+    "subChannels_other": "{{count}} Qum He mach",
+    "pathTo": "Daq",
+    "confirm": "yIvIHmoH",
+    "failedTitle": "{{channel}} vIHmoHlaHbe'lu'",
+    "refusedParent": "{{channel}}Daq Qum Hemey DavIHmoH 'e' chaw'be'lu'."
+  }
+}

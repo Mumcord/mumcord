@@ -1,0 +1,86 @@
+{
+  "title": "Mumble SeHlawlIj yIqem",
+  "intro": "De'wI'vamDaq Mumble lo'wI' ghun motlh wItu'. nuq DaghItlhqa'? yIwIv. Mumble choHlu'be', 'ej De'wI'lIj mejbe' De'.",
+  "optional": "{{progress}} · DaneHchugh",
+  "listLabel": "Mumblevo' ghItlhqa'lu'meH De'",
+  "favourites": {
+    "title": "jabwI' parHa'mey",
+    "found_other": "{{count}} tu'lu'pu'",
+    "duplicates_other": "Mumcord ghaj {{count}} (juSlu'pu')",
+    "failed": "Mumble jabwI' tetlh laDlaHbe'lu'.",
+    "review": "tetlh yInuD",
+    "hide": "tetlh yISo'",
+    "listLabel": "ghItlhqa'lu'meH jabwI'mey",
+    "duplicate": "Mumcord ghaj"
+  },
+  "passwords": {
+    "title": "ngoq pegh pollu'pu'bogh",
+    "count_other": "parHa'mey: {{count}} ngoq pegh pollu'pu'",
+    "keychain": "pat ngoq pegh polmeH DaqDaq pollu'"
+  },
+  "identity": {
+    "title": "ngu'ghach (lo'wI' ngu'meH chaw')",
+    "keeps": "pong qonlu'pu'bogh chaw'mey je pol",
+    "locked": "Mumble ngoq pegh 'avlu'",
+    "named": "“{{name}}” ngu'meH chaw'",
+    "validUntil": "{{date}} Qap",
+    "passwordNeeded": "ngoq pegh poQlu'",
+    "already": "Mumcord ghaj",
+    "password": "Mumblevo' ngu'meH chaw' ngoq pegh",
+    "passwordRequired": "ngu'meH chaw' ngoq pegh yIghItlh.",
+    "wrongPassword": "ngu'meH chaw' poSmoHbe' ngoq peghvam. yInIDqa'."
+  },
+  "devices": {
+    "title": "wab janmey",
+    "input": "ghogh qonwI': {{name}}",
+    "output": "jachwI': {{name}}",
+    "missing": "De'wI'vamDaq rarlu'be' Mumble janmey."
+  },
+  "ptt": {
+    "title": "Push-to-talk leQ",
+    "modifierOnly": "Mumble leQ 'oH choHwI' leQ neH; lo'laHbe' Mumcord. leQ DawIvlaH ghIq.",
+    "tooManyKeys": "law' leQmey ghaj Mumble leQ; lo'laHbe' Mumcord. leQ DawIvlaH ghIq.",
+    "unknown": "Mumcord Sovbe'bogh leQ pagh jan lo' Mumble leQ. leQ DawIvlaH ghIq."
+  },
+  "volume": {
+    "title": "wab HoS ghogh SeHlaw je",
+    "hint": "Mumble Mumcord je pIm juvmeH mIw lulo'; vaj rapbe'",
+    "notRecommended": "chup'be'lu'"
+  },
+  "selected_other": "{{count}} Doch wIvlu'pu'",
+  "import": "yISuq",
+  "importing": "Suqlu'taH…",
+  "skip": "DaH yIjuS",
+  "cancel": "yIqIl",
+  "failed": "Suqghach rInmoHlaHbe'lu'. yInIDqa'.",
+  "secureStorage": "pat Hung polmeH Daq SIchlaHbe' Mumcord. ngoq pegh polmeH DaqlIj yIngaQHa'moH 'ej yInIDqa'.",
+  "settingsFailed": "jabwI'meylIj ghItlhqa'lu'pu', 'ach SeHlaw pollaHbe'lu'.",
+  "summary": {
+    "title": "Suqghach rIn",
+    "intro": "Mumble De'lIj ghItlhqa'lu'pu'. qaSpu'bogh wanI' yInuD.",
+    "added_other": "parHa'meyDaq {{count}} jabwI' chellu'pu'",
+    "skipped_other": "{{count}} jabwI' juSlu'pu'",
+    "skippedDetail_other": "tetlhlIjDaq {{names}} tu'lu'pu'",
+    "duplicate": "cha'logh",
+    "passwords_other": "{{count}} ngoq pegh pollu'pu'",
+    "passwordsDetail": "pat ngoq pegh polmeH DaqDaq pollu'; taDaq pollu'be'",
+    "identity": "ngu'ghach Suqlu'pu'",
+    "identityDefault": "DaH lo' Mumcord",
+    "identityServers": "jabwI'mey ghItlhqa'lu'pu'bogh lo'",
+    "identitySkipped": "Mumcord ghaj ngu'ghach",
+    "identitySkippedDetail": "ngu'ghachmeylIj wa' 'oH ngu'meH chaw'vam",
+    "devicesAndPtt": "wab janmey Push-to-talk leQ je",
+    "done": "rIn",
+    "undo": "Suqghach yIqIl",
+    "undone": "Suqghach qIllu'pu'.",
+    "undoFailed": "Suqghach naQ qIllaHbe'lu'. jabwI'meylIj ngu'ghachmeylIj je yInuD."
+  },
+  "settings": {
+    "title": "Mumblevo' yISuq",
+    "hint": "Mumble lo'wI' ghun motlh: jabwI' parHa'mey, ngoq pegh pollu'pu'bogh, ngu'meH chaw'lIj, wab SeHlaw je yIghItlhqa'.",
+    "button": "Mumblevo' yISuq…",
+    "searching": "Mumble nejlu'taH…",
+    "notFound": "De'wI'vamDaq Mumble lo'wI' ghun motlh tu'lu'be'.",
+    "breadcrumb": "SeHlaw · jabwI'mey · Mumblevo' yISuq"
+  }
+}

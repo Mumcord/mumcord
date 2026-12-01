@@ -1,0 +1,57 @@
+{
+  "title": "De' Daqvammey Qum",
+  "intro": "{{plugin}} navDaj je: De' Daqvammey neH Qum:",
+  "introUpdate": "{{plugin}} navDaj je: ghIq De' Daqvammey ghoSlaH:",
+  "privacy": "IP Daqlij leghlaH De' Daqvammey, {{plugin}} De' ngeHbogh Hoch je.",
+  "includesNames": "Qum HelIjDaq ghotpu' pongmey ngaSlaH.",
+  "listLabel": "De' Daqmey",
+  "changesLabel": "choHghachmey",
+  "new": "chu'",
+  "changed": "choHlu'pu'",
+  "notOwnDomain": "wa' De' Daq: chelwI' Daq 'oHbe'.",
+  "details": {
+    "title": "Qumbogh De' Daqmey",
+    "text": "{{plugin}} navDaj je: Daqvammey neH ghoSlaH. {{date}} Dachaw'pu'. chu' De' Daq chelbogh chu'moHghach, chaw'lIj loS.",
+    "lastRequest": "Qav tlhobghach",
+    "requestsToday": "DaHjaj tlhobghachmey",
+    "requestsTodayValue": "{{count}} ({{blocked}} botlu'pu')",
+    "none": "wej pagh",
+    "wherePlace": "nuqDaq 'ang",
+    "places": {
+      "stage": "HaSta Daq",
+      "side-panel": "retlh 'ay'",
+      "dialog": "Qorwagh",
+      "panel": "chelwI'mey 'ay'",
+      "appMenu": "ghunmey tetlh · {{count}} Doch",
+      "chat": "ja'chuq navmey"
+    },
+    "ownCode": "ngoqDaj",
+    "sealedPage": "ngaQbogh nav",
+    "sealedPageText": "{{entry}} · {{size}} · Mumcord, tamey, ghogh qonwI', mIllogh qonwI', lI'meH 'aplo' je ghoSlaHbe'",
+    "sealedPageTextNoSize": "{{entry}} · Mumcord, tamey, ghogh qonwI', mIllogh qonwI', lI'meH 'aplo' je ghoSlaHbe'",
+    "relayAsks": "lo' 'e' tlhob · bIjomDI' bIwIv",
+    "securityTitle": "Hung",
+    "relayData": "lI'wI' De'",
+    "relayOff": "chu'Ha' ·",
+    "relayOn": "chu'",
+    "turnOnInPermissions": "chaw'meyDaq yIchu'",
+    "tags": {
+      "webview": "De' Daq navDaj",
+      "origins": "{{count}} De' Daq",
+      "stage": "HaSta Daq",
+      "sidePanel": "retlh 'ay'",
+      "relay": "lI'wI' De'",
+      "appMenu": "ghunmey tetlh"
+    }
+  },
+  "update": {
+    "wantsNew_other": "{{count}} chu' De' Daq Qum 'e' neH chu'moHghachvam.",
+    "staysOn": "bIwIvpa' {{version}} lo'taH {{plugin}}.",
+    "banner_other": "{{count}} chu'moHghach SoH luloS. chaw'mey De' Daqmey pagh chelbogh chu'moHghachmey not SeH'egh jomlu'.",
+    "noOther": "latlh chaw' choHbe'.",
+    "whatsNew": "{{version}}Daq nuq chu'?",
+    "skipKeeps": "DajuSchugh, QaptaH {{version}}.",
+    "skip": "ghunmeH De'vam yIjuS",
+    "allow": "yIchaw' 'ej yIchu'moH"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "title": "chelwI'mey",
+  "tabsLabel": "chelwI' 'ay'mey",
+  "tabs": {
+    "installed": "jomlu'pu'",
+    "browse": "yInej",
+    "updates": "chu'moHghachmey",
+    "repositories": "polmeH Daqmey",
+    "developer": "chenmoHwI'"
+  },
+  "turnOffAll": "Hoch chelwI' yIchu'Ha'",
+  "allOff": "Hoch chelwI' chu'Ha'lu'pu'. taghqa'lu'DI' je chu'Ha'taH, bIchu'qa'pa'.",
+  "noPlugins": "lo'ghachvamvaD chelwI'mey chu'Ha'lu' (--no-plugins lo'lu').",
+  "loadFailed": "chelwI'mey luHlaHbe'lu'.",
+  "palette": {
+    "label": "ra' tetlh",
+    "placeholder": "ra' yIghItlh",
+    "empty": "ra' rap tu'lu'be'",
+    "openPlugins": "chelwI'mey",
+    "turnOffAll": "Hoch chelwI' yIchu'Ha'"
+  }
+}

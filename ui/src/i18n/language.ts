@@ -7,12 +7,14 @@ function isTraditionalChinese(subtags: readonly string[]): boolean {
   return subtags.some((subtag) => ["hant", "tw", "hk", "mo"].includes(subtag));
 }
 
-/** First supported OS language by preference order (`de-AT` → `de`), else English. */
+/** First supported OS language by preference order (`de-AT` → `de`), else English. Klingon is
+ * only ever an explicit choice in the settings, never taken from the OS. */
 export function detectOsLanguage(osLanguages: readonly string[]): Language {
   for (const tag of osLanguages) {
     const [base, ...subtags] = tag.toLowerCase().split(/[-_]/);
     // A Traditional Chinese reader is better served by their next preference than by Simplified.
     if (base === "zh" && isTraditionalChinese(subtags)) continue;
+    if (base === "tlh") continue;
     const supported = SUPPORTED_LANGUAGES.find((lang) => lang === base);
     if (supported) return supported;
   }

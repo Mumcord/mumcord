@@ -1,0 +1,48 @@
+{
+  "tab": {
+    "tabsLabel": "lo'wI'pu' tut",
+    "members": "lo'wI'pu'",
+    "activity": "vang"
+  },
+  "you": "SoH",
+  "selfName": "SoH",
+  "someone": "vay'",
+  "verb": {
+    "connected": "rarpu'",
+    "disconnected": "rarHa'pu'",
+    "moved": "Qum He choHpu'",
+    "screenShareStarted": "jIH 'angghach taghpu'",
+    "screenShareStopped": "jIH 'angghach mevpu'",
+    "watchPartyStarted": "bej ghom taghpu'",
+    "watchPartyStopped": "bej ghom mevpu'",
+    "pluginActivityStarted": "{{plugin}} taghpu'",
+    "pluginActivityStopped": "{{plugin}} mevpu'",
+    "pluginEvent": "“{{text}}”",
+    "kicked": "puplu'pu'",
+    "banned": "ghImlu'pu'",
+    "kickedBy": "puplu'pu'; pupwI': {{name}}",
+    "bannedBy": "ghImlu'pu'; ghImwI': {{name}}"
+  },
+  "channel": "# {{channel}}",
+  "plugin": "chelwI'",
+  "live": "DaH",
+  "watch": "yIbej",
+  "join": "yImuv",
+  "today": "DaHjaj",
+  "yesterday": "wa'Hu'",
+  "empty": "vang pagh tu'lu'.",
+  "rowLabel": {
+    "screenShare": "{{name}} jIH 'angghach {{action}}",
+    "watchParty": "{{name}} bej ghom {{action}}",
+    "pluginActivity": "{{name}} {{plugin}} {{action}}",
+    "pluginEvent": "{{plugin}} {{action}}"
+  },
+  "joinPartyFailed": "bej ghom muvlaHbe'.",
+  "joinActivityFailed": "chelwI' vang muvlaHbe'.",
+  "earlier": "ret",
+  "earlierLabel": "ret, DaH rarghach nungbogh",
+  "notice": {
+    "body": "{{name}} {{action}}",
+    "bodyInChannel": "{{name}} #{{channel}}Daq {{action}}"
+  }
+}

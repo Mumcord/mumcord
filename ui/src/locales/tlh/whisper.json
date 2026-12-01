@@ -1,0 +1,45 @@
+{
+  "menu": {
+    "whisper": "ghoghHom yIlo'",
+    "noPermission": "naDev ghoghHom chaw'be' jabwI'"
+  },
+  "banner": {
+    "whisper": "{{target}}vaD ghoghHom lo'taH",
+    "shout": "{{target}}vaD jachtaH",
+    "releaseKey": "pa' nuvpu' neH Qoy. {{channel}}vaD bIjatlhqa'meH <key>{{key}}</key> yIchaH.",
+    "stopToReturn": "pa' nuvpu' neH Qoy. {{channel}}vaD bIjatlhqa'meH yImev.",
+    "onlyThere": "pa' nuvpu' neH Qoy.",
+    "stop": "yImev"
+  },
+  "denied": {
+    "title": "{{target}}vaD ghoghHom lo'laHbe'lu'",
+    "noVoiceServer": "wa'DIch Qum He yImuv: jabwI' Dajatlhbogh juS ghoghHommey.",
+    "muted": "ghoghHom Dalo'meH ghogh qonwI'lIj yItamHa'moH.",
+    "serverMuted": "SoH tammoH jabwI', vaj ghoghlIj ngeHbe'.",
+    "nobodyHere": "DaH jabwI'vamDaq ghotvammey pagh tu'lu'.",
+    "ambiguousName": "naDev pongvam ghaj wa' ghot law', vaj ghoghHom ngeHlu'be'.",
+    "channelNotFound": "jabwI'vamDaq Qum Hevam tu'lu'be'.",
+    "noPermission": "{{channel}}vaD ghoghHom Dalo' 'e' chaw'be' jabwI'.",
+    "unknownTarget": "DoS tu'lu'be'choHpu'.",
+    "dismiss": "yIlon"
+  },
+  "badge": {
+    "whisper": "ghoghHom",
+    "shout": "jach",
+    "whisperLabel": "SoHvaD ghoghHom lo'",
+    "shoutLabel": "Qum HelIjvaD jach",
+    "ownWhisper": "ghoghHom lo'taH",
+    "ownShout": "jachtaH",
+    "ownWhisperLabel": "ghoghHom Dalo'taH",
+    "ownShoutLabel": "bIjachtaH"
+  },
+  "panel": {
+    "open": "ghoghHom pagh jach",
+    "menu": "ghoghHom jach je DoSmey",
+    "manage": "DoSmey yIloH…",
+    "none": "DoS tu'lu'be'taH",
+    "indicatorWhisper": "{{target}}vaD ghoghHom lo'taH",
+    "indicatorShout": "{{target}}vaD jachtaH",
+    "stop": "yImev"
+  }
+}

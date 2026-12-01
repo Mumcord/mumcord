@@ -1,0 +1,113 @@
+{
+  "copied": "rarwI' ghItlhqa'lu'pu'",
+  "copyFailed": "rarwI' ghItlhqa'laHbe'lu'",
+  "menu": {
+    "label": "{{channel}} Qum He SeHlaw",
+    "join": "Qum He yImuv",
+    "follow": "Qum He yItlha'",
+    "unfollow": "Qum He yItlha'Qo'",
+    "following": "tlha'taH",
+    "copyLink": "Qum He rarwI' yIghItlhqa'",
+    "password": "Qum He ngoq pegh",
+    "info": "Qum He De'",
+    "clear": "ja'chuq qun yIteq",
+    "audio": "Qum HevamvaD wab",
+    "audioHint": {
+      "music": "♪ QoQ",
+      "jam": "⚡ QoQ ghom"
+    },
+    "move": "naDev lo'wI'pu' yIvIHmoH"
+  },
+  "info": {
+    "title": "Qum He De': {{channel}}",
+    "noDescription": "Qum Hevam DelmeH De' tu'lu'be'.",
+    "descriptionLoading": "DelmeH De' lI'lu'taH…",
+    "users": "lo'wI'pu'",
+    "usersCount_other": "{{count}} nuv",
+    "usersOfMax_other": "{{count}} / {{max}} 'aqroS",
+    "type": "Segh",
+    "permanent": "reH ratlh",
+    "temporary": "ratlhbe'",
+    "access": "'elghach",
+    "accessOpen": "poSmoHlu'",
+    "accessRestricted": "veH tu'lu' (ngoq pegh pagh ghom)",
+    "accessSaved": "Qanlu'; ngoq pegh polta'bogh ngaQHa'moH",
+    "links": "Qum Hemey rarlu'pu'bogh",
+    "none": "pagh",
+    "permissions": "chaw'wIj",
+    "denied": "{{permission}} chaw'be'lu'",
+    "permission": {
+      "enter": "'el",
+      "speak": "jatlh",
+      "textMessage": "ghItlh",
+      "whisper": "ghoghHom",
+      "listen": "'Ij",
+      "write": "ACL ghItlh"
+    },
+    "quality": "pov veH",
+    "qualityLimit": "Opus, {{kbps}} kbit/s 'aqroS",
+    "following": "tlha'taH",
+    "yes": "HIja'",
+    "no": "ghobe'",
+    "audioProfile": "wab ghot De'wIj",
+    "audio": {
+      "none": "pagh",
+      "voice": "ghogh (motlh)",
+      "music": "♪ QoQ",
+      "jam": "⚡ QoQ ghom (mIm mach)",
+      "custom": "DaH choHlu'"
+    },
+    "audioEdit": "yIchoH…",
+    "audioSet": "yIlan…",
+    "cleared": "qun Qav teqlu'ta'",
+    "never": "not",
+    "copyLink": "rarwI' yIghItlhqa'",
+    "copied": "ghItlhqa'lu'pu'",
+    "close": "yISoQmoH"
+  },
+  "badge": {
+    "music": "QoQ ghot De'",
+    "jam": "QoQ ghom ghot De'"
+  },
+  "audio": {
+    "title": "Qum HevamvaD wab",
+    "presets": "wIvmeH SeHlaw",
+    "preset": {
+      "voice": "ghogh",
+      "voiceHint": "motlh",
+      "music": "QoQ",
+      "musicHint": "pov + {{kbps}} kbit/s",
+      "jam": "QoQ ghom",
+      "jamHint": "mIm mach"
+    },
+    "musicQuality": "QoQ pov",
+    "musicQualityHint": "QoQvaD ngoqwI' lanlu'; chuS jey chu'Ha'lu'.",
+    "musicIncluded": "mIm mach mIw chu'lu'taHvIS chellu'.",
+    "lowLatency": "mIm mach mIw",
+    "lowLatencyHint": "De' ngaSwI'mey machqu'. HeH law', HoS puS.",
+    "beta": "nID",
+    "on": "chu'",
+    "off": "chu'Ha'",
+    "followsDefault": "motlh ({{value}})",
+    "useDefault": "motlh yIlo'",
+    "bitrate": "lI' Do",
+    "bitrateValue": "{{kbps}} kbit/s",
+    "bitrateMax": "'aqroS",
+    "bitrateDefault": "motlh, {{value}}",
+    "serverLimit": "jabwI' veH {{kbps}} kbit/s",
+    "noServerLimit": "jabwI' veH tu'lu'be'",
+    "note": "Qum Hevam Damuv DI' janvamDaq neH lo'lu'. latlh ghotpu' choHbe'. rarghach De'Daq “(Qum He ghot De')” ghajlu'.",
+    "saveFailed": "wab ghot De' pollaHbe'lu'.",
+    "remove": "ghot De' yIteq",
+    "cancel": "yIqIl",
+    "save": "yIpol"
+  },
+  "moveDialog": {
+    "title": "{{channel}}Daq nuvpu' yIvIHmoH",
+    "legend": "nuvpu' vIHmoHlu'meH",
+    "empty": "latlh Qum HeDaq ghot DavIHmoHlaHbogh tu'lu'be'.",
+    "failed": "'op nuvpu' vIHmoHlaHbe'lu'.",
+    "cancel": "yIqIl",
+    "submit": "yIvIHmoH"
+  }
+}

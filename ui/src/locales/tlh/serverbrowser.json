@@ -1,0 +1,48 @@
+{
+  "title": "jabwI'mey Hoch",
+  "loading": "tetlh lI'lu'taH…",
+  "subtitle": "nav DapoSmoHmo' lI'lu'pu' · {{shown}} / {{total}} 'anglu'",
+  "search": "pong, Daq pagh Sep yInej",
+  "refresh": "yIchu'moH",
+  "retry": "yInIDqa'",
+  "loadFailed": "jabwI'mey Hoch tetlh lI'laHbe'lu'. Hoch De' Daqmey rarghachlIj yInuD 'ej yInIDqa'.",
+  "noMatch": "nejghachlIj SeHlawlIj je rapbogh jabwI' tu'lu'be'.",
+  "saveFailed": "jabwI' chellaHbe'lu'. yInIDqa'.",
+  "filters": {
+    "label": "SeHlaw",
+    "country": "Sep",
+    "anyCountry": "Sep Hoch",
+    "ping": "Ping",
+    "anyPing": "Ping Hoch",
+    "pingBelow": "{{ms}} ms puS",
+    "hideEmpty": "chIm yIso'",
+    "hideFull": "teb yIso'"
+  },
+  "sortedBy": "mIr: {{column}}",
+  "columns": {
+    "name": "pong",
+    "country": "Sep",
+    "ping": "Ping",
+    "users": "lo'wI'pu'",
+    "actions": "vangmey"
+  },
+  "badge": {
+    "empty": "chIm",
+    "full": "teb"
+  },
+  "users": "{{users}} / {{max}}",
+  "unknown": "Sovbe'lu'taH",
+  "measuring": "juvlu'taH",
+  "noAnswer": "jangbe'",
+  "ms": "{{ms}} ms",
+  "connect": "yIrar",
+  "connectTo": "{{server}}Daq yIrar",
+  "favourite": "parHa'",
+  "favouriteServer": "jabwI'meylIjDaq {{server}} yIchel",
+  "saved": "pollu'pu'",
+  "savedAs": "jabwI'meylIjDaq {{server}} tu'lu'",
+  "announce": {
+    "saved": "jabwI'meylIjDaq {{server}} chellu'pu'"
+  },
+  "note": "mu'tlheghmey Daleghbogh neH Ping ngeHlu', wa'logh puS neH. bIrarpa' latlh vay' jabwI'vaD ngeHlu'be'."
+}

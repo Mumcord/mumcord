@@ -10,8 +10,8 @@ const codes = (query: string) => filterOptions(LANGUAGE_OPTIONS, query).map((o) 
 
 describe("language filter", () => {
   it("shows every language under its own name for an empty search", () => {
-    expect(codes("")).toHaveLength(25);
-    expect(codes("  ")).toHaveLength(25);
+    expect(codes("")).toHaveLength(26);
+    expect(codes("  ")).toHaveLength(26);
     expect(LANGUAGE_OPTIONS.find((o) => o.value === "el")?.label).toBe("Ελληνικά");
   });
 
@@ -21,8 +21,8 @@ describe("language filter", () => {
     expect(codes("DE")[0]).toBe("de");
     expect(codes("ελλ")).toEqual(["el"]);
     expect(codes("greek")).toEqual(["el"]);
-    // Gaeilge starts with "ga"; Bulgarian and Hungarian only contain it, so they come after.
-    expect(codes("ga")).toEqual(["ga", "hu", "bg"]);
+    // Gaeilge starts with "ga"; Hungarian, Klingon (tlhIngan) and Bulgarian only contain it.
+    expect(codes("ga")).toEqual(["ga", "hu", "tlh", "bg"]);
   });
 
   it("ignores case and accents", () => {
@@ -32,7 +32,7 @@ describe("language filter", () => {
   });
 
   it("finds nothing for text no language contains", () => {
-    expect(codes("klingon")).toEqual([]);
+    expect(codes("vulcan")).toEqual([]);
   });
 });
 
@@ -59,7 +59,7 @@ describe("LanguagePicker", () => {
     fireEvent.keyDown(field, { key: "ArrowDown" });
     expect(field).toHaveAttribute("aria-expanded", "true");
     const options = screen.getAllByRole("option");
-    expect(options).toHaveLength(26);
+    expect(options).toHaveLength(27);
     expect(options[0]).toHaveTextContent("Follow system");
     expect(screen.getByRole("option", { name: "Français" })).toHaveAttribute(
       "aria-selected",
@@ -84,7 +84,7 @@ describe("LanguagePicker", () => {
     const { field, onChange } = renderPicker("bg");
     fireEvent.keyDown(field, { key: "ArrowDown" });
     fireEvent.keyDown(field, { key: "ArrowUp" });
-    expect(field).toHaveAttribute("aria-activedescendant", screen.getAllByRole("option")[23]?.id);
+    expect(field).toHaveAttribute("aria-activedescendant", screen.getAllByRole("option")[24]?.id);
     fireEvent.keyDown(field, { key: "Home" });
     fireEvent.keyDown(field, { key: "Enter" });
     expect(onChange).toHaveBeenCalledWith(null);
@@ -92,7 +92,7 @@ describe("LanguagePicker", () => {
 
   it("says when nothing matches", () => {
     const { field } = renderPicker();
-    fireEvent.change(field, { target: { value: "klingon" } });
+    fireEvent.change(field, { target: { value: "vulcan" } });
     expect(screen.queryByRole("option")).not.toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("No matching language");
   });

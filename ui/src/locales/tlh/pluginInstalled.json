@@ -1,0 +1,135 @@
+{
+  "listLabel": "jomlu'pu'bogh chelwI'mey",
+  "empty": "wej chelwI' tu'lu'.",
+  "browse": "chelwI'mey yIlegh",
+  "enable": "{{name}} chu'",
+  "labels": {
+    "official": "Mumcord vo'",
+    "unofficial": "nov · {{repository}}",
+    "unofficialUnknown": "nov",
+    "developer": "ghunwI' chelwI'",
+    "autoOff": "pIj Qaw'mo' chu'Ha'lu'pu'",
+    "backingOff": "Qaw'pu'; taghqa'taH",
+    "notLoaded": "Suqghach Qapbe'",
+    "revoked": "chu'Ha'pu' Mumcord: {{reason}}",
+    "revocationWarning": "Mumcord ghuH: {{reason}}",
+    "tampered": "chelwI'vam tamey choHlu'pu'",
+    "permission": "chaw' poQlu'bogh chu'Ha'lu'mo', chu'Ha'lu'pu'"
+  },
+  "details": {
+    "open": "{{name}} De'",
+    "permissions": "chaw'mey",
+    "visibility": "chelwI'vam vang leghlaH 'Iv?",
+    "visibilityOptions": {
+      "everyone": "Hoch",
+      "friends": "juppu' neH",
+      "nobody": "pagh"
+    },
+    "notifications": "ghuHmoHghachmey",
+    "pin": "{{version}} ghunmeH De' yIngaQmoH (SeH'egh chu'moHghach pagh)",
+    "settings": "chelwI' SeHlaw",
+    "diagnostics": "Qagh nejghach",
+    "export": "De' yInge'",
+    "reset": "De' yIteq",
+    "remove": "yIteq",
+    "commandTaken": "/{{command}}: ra' lo'taH {{plugin}}"
+  },
+  "badge": {
+    "label": "pongmey retlh Degh 'anglu'bogh",
+    "none": "pagh"
+  },
+  "diagnostics": {
+    "loading": "Qagh nejghach Suqlu'taH…",
+    "failed": "Qagh nejghach Suqlu'be'.",
+    "unknown": "tu'lu'be'",
+    "ms": "{{value}} ms",
+    "cpuTime": "CPU poH",
+    "memory": "qawHaq",
+    "peakMemory": "qawHaq 'aqroS",
+    "droppedEvents": "chaghlu'pu'bogh wanI'mey",
+    "droppedMessages": "chaghlu'pu'bogh QInmey",
+    "restarts": "taghqa'ghachmey",
+    "messagesSent": "ngeHlu'pu'bogh QInmey",
+    "messagesReceived": "Hevlu'pu'bogh QInmey",
+    "messagesRateLimited": "Do 'aqroSmo' loStaHbogh QInmey",
+    "messagesExpired": "poHchaj rInpu'bogh QInmey",
+    "incomingRateDropped": "Do 'aqroSmo' chaghlu'pu'bogh ghoSbogh QInmey",
+    "incomingInvalid": "lughbe'bogh ghoSbogh QInmey",
+    "uiFreezes": "De' Daq navDaj poStaHvIS, Mumcord taDghachmey",
+    "refusedAppMenuLabel": "chelwI'vam lajQo'lu'pu': ghunmey tetlh pongDaj rap Mumcord pong, pagh “Mumcord” tagh.",
+    "fieldWithoutPermission": "chelwI'vam lajQo'lu'pu': “{{field}}” lo' 'ach “{{permission}}” chaw' ghajbe'.",
+    "webDisabled": "poStaHvIS jangbe'pu'mo' Mumcord, De' Daq navDaj chu'Ha'lu'pu'.",
+    "reenableWeb": "De' Daq nav yIchu'",
+    "reenableFailed": "De' Daq nav chu'laHbe' Mumcord.",
+    "log": "qonta'",
+    "logEmpty": "chIm qonta'.",
+    "level": {
+      "debug": "Qagh nej",
+      "info": "De'",
+      "warn": "ghuH",
+      "error": "Qagh"
+    }
+  },
+  "export": {
+    "title": "{{name}} De' yInge'",
+    "filter": "JSON ta",
+    "done": "De' nge'lu'pu'."
+  },
+  "reset": {
+    "title": "{{name}} De' Dateq'a'?",
+    "message": "Hoch De' polpu'bogh chelwI'vam teqlu'. bIchoHHa'laHbe'.",
+    "confirm": "De' yIteq",
+    "done": "De' teqlu'pu'."
+  },
+  "remove": {
+    "title": "{{name}} Dateq'a'?",
+    "deleteData": "De'Daj yIteq je",
+    "hint": "wejmaH pIq, polpu'bogh De' teqlu'. DaSuqqa'meH, wa'DIch yIjomqa'.",
+    "confirm": "yIteq"
+  },
+  "errors": {
+    "enable": "chelwI' choHlaHbe' Mumcord.",
+    "permissions": "chaw' choHlaHbe' Mumcord.",
+    "visibility": "leghlaHghach choHlaHbe' Mumcord.",
+    "notifications": "ghuHmoHghachmey choHlaHbe' Mumcord.",
+    "pin": "ghunmeH De' ngaQmoHlaHbe' Mumcord.",
+    "export": "De' nge'laHbe' Mumcord.",
+    "reset": "De' teqlaHbe' Mumcord.",
+    "remove": "chelwI' teqlaHbe' Mumcord.",
+    "badge": "Degh choHlaHbe' Mumcord.",
+    "update": "chelwI' chu'moHlaHbe' Mumcord."
+  },
+  "update": {
+    "hint": "{{version}} chu'moHghach",
+    "button": "yIchu'moH"
+  },
+  "visibilityChip": "latlh Mumcord lo'wI'pu' Qum · {{visibility}}",
+  "chips": {
+    "label": "lo'bogh chaw'mey",
+    "uiPanel": "jIH 'ay'",
+    "uiMemberBadge": "muvwI' Degh",
+    "uiProfileCard": "ghot De' nav",
+    "uiChatCard": "ja'chuq navmey",
+    "uiUserMenu": "lo'wI' SeH tetlh",
+    "uiDialog": "QorwaghDaj",
+    "uiWebview": "De' Daq nav",
+    "eventsSelf": "Dotlhlij",
+    "eventsVoice": "ghogh vang",
+    "eventsPresence": "muvghach mejghach je",
+    "eventsChatActivity": "ja'chuq vang",
+    "notify": "ghuHmoHghachmey",
+    "randomBytes": "Sovbe'lu'bogh mI'mey",
+    "commands": "ra'mey",
+    "chatSend": "ja'chuqDaq QIn ngeH",
+    "chatSupersedes": "mu'tlheghDaj choH",
+    "chatTriggers": "tagh mu'mey",
+    "chatPatterns": "ja'chuq mIwmey",
+    "netHttp": "De' Daqmey ghoS",
+    "secrets": "pegh polmeH Daq"
+  },
+  "offerBadge": "chu' chaw'mey",
+  "refused": {
+    "title": "lajQo'lu'pu'bogh chelwI'mey",
+    "when": "{{time}} lajQo'lu'"
+  }
+}

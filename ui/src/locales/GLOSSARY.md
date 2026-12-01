@@ -1,6 +1,6 @@
 # Translation glossary
 
-Rules for every language under `ui/src/locales/<language>/`. They keep the 23 translations consistent with English and with each other. Anyone changing a translation follows them; a reviewer who disagrees with a rule changes it here first, then applies it everywhere.
+Rules for every language under `ui/src/locales/<language>/`. They keep the translations consistent with English and with each other. Anyone changing a translation follows them; a reviewer who disagrees with a rule changes it here first, then applies it everywhere.
 
 ## Register and tone
 
@@ -35,7 +35,7 @@ Everything not listed above is translated, including the product words that the 
 
 ## Plural forms
 
-Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages.
+Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh) and Klingon (tlh) have only the `_other` form.
 
 ## Term tables per language
 
@@ -2143,3 +2143,139 @@ Register: informal "du/dig/din" everywhere (no "ni"), gender-neutral "personen"/
 | Auto (option)              | Automatisk; in hints "Automatiskt läge"                  | never bare "Auto"                                                             |
 | permission names (lists)   | infinitive ("Bannlysa", "Återställa profiler", "Visa …") | not imperative                                                                |
 | quotes                     | ”…”                                                      | never straight "…"                                                            |
+
+### tlhIngan Hol (tlh)
+
+Klingon is a constructed language; `tlh` is its ISO 639-2/639-3 code (there is no ISO 639-1 code). It is offered as a fun extra and is never picked from the system language.
+
+- Script: the standard Latin transcription only (no pIqaD). Letter case is part of the spelling and is never changed, not even at the start of a sentence or a title: `q` and `Q`, `H` and `h`, `D`, `I`, `S` are different letters (`qon` record, `Qon` is no word). The glottal stop is the plain apostrophe `'` (U+0027), never a typographic ’.
+- Register: Klingon has no formal or informal "you"; write direct, terse and blunt, as a warrior would. Word order is object–verb–subject.
+- Buttons and menu actions: imperative with `yI-` (no object or a singular object: `yImuv` Join, `yIpol` Save, `jIHlIj yI'ang` Share your screen); `HI-` when the object is "me". States and labels use the bare verb or a noun.
+- `{{placeholders}}` and `<0>…</0>` tags are copied exactly; only their position may move. Brand and service names stay unchanged (Mumcord, Mumble, mumpeer, mumbot, YouTube …), as do Push-to-talk, the technical names and abbreviations listed above (except "OK" → "lu'").
+- Numbers: write `{{count}}` before the noun (`{{count}} QIn`) and leave the noun without the plural suffix, as Klingon does after a number.
+- Plurals: Klingon uses **only the `_other` form**. Add `key_other` for every English plural set and no `_one`, `_two`, `_few`, `_many` or `_zero` keys. The app resolves Klingon plurals like Chinese (`other` only), because Intl.PluralRules has no Klingon data.
+- Where canon Klingon has no word, use a short descriptive paraphrase (`chelwI'` "adder" for plugin, `jabwI'` "server (of food)" for server) or a loan word spelled the Klingon way (`'eQo'`), as Klingon software localisations do. Do not invent new roots.
+
+| English                    | Klingon                                                      | Note                                                |
+| -------------------------- | ------------------------------------------------------------ | --------------------------------------------------- |
+| channel                    | Qum He (pl. Qum Hemey)                                       | "communication route"                               |
+| sub-channel                | Qum He mach                                                  | "small channel"                                     |
+| server                     | jabwI' (pl. jabwI'mey)                                       | canon "one who serves"; the usual Klingon tech word |
+| server browser             | jabwI' tetlh                                                 | tetlh = list                                        |
+| screen share               | jIH 'angghach                                                | jIH = screen, 'ang = show                           |
+| share your screen          | jIHlIj yI'ang                                                | "show your screen!"                                 |
+| camera                     | mIllogh qonwI'                                               | canon: picture recorder                             |
+| watch party                | bej ghom                                                     | "watching gathering"                                |
+| player                     | chu'wI'                                                      | "one that plays"                                    |
+| playlist                   | chu' tetlh                                                   |                                                     |
+| plugin                     | chelwI' (pl. chelwI'mey)                                     | chel = add                                          |
+| stage                      | QIch Daq                                                     | "speech place"                                      |
+| whisper                    | ghoghHom                                                     | "little voice"; verb: ghoghHom yIlo'                |
+| Push-to-talk               | Push-to-talk                                                 | stays English                                       |
+| voice activity             | ghogh vang                                                   |                                                     |
+| mute                       | yItam (self); yItammoH (others/server)                       | state: tam; canon tam = be quiet                    |
+| deafen                     | wab yImev (self); QoyQo'moH (others/server)                  | state: wab Hutlh                                    |
+| friend                     | jup (pl. juppu')                                             | canon                                               |
+| friend request             | jup tlhobghach                                               | tlhob = ask, request                                |
+| direct message             | QIn nIteb                                                    | nIteb = alone, one to one                           |
+| private message            | QIn pegh                                                     | "secret message"                                    |
+| message                    | QIn (pl. QInmey)                                             | canon                                               |
+| notification               | ghuHmoHghach (pl. ghuHmoHghachmey)                           | ghuHmoH = alert, warn                               |
+| settings                   | SeHlaw                                                       | canon: control panel                                |
+| profile                    | ghot De'                                                     | "person's data"                                     |
+| avatar                     | mIllogh                                                      | canon: picture                                      |
+| badge                      | Degh                                                         | canon: badge, emblem                                |
+| overlay                    | Dung jIH                                                     | "screen above"                                      |
+| join                       | yImuv                                                        | canon muv = join                                    |
+| leave                      | yImej                                                        | canon mej = leave, depart                           |
+| connect                    | yIrar / rarlu'pu'                                            | canon rar = connect                                 |
+| disconnect                 | yIrarHa' / rarHa'lu'pu'                                      |                                                     |
+| certificate                | ngu'meH chaw'                                                | "permit for identifying"                            |
+| ban                        | yIghIm / ghImghach                                           | canon ghIm = exile, banish                          |
+| kick                       | yIpup                                                        | canon pup = kick                                    |
+| move                       | yIvIHmoH                                                     | vIHmoH = cause to move                              |
+| comment                    | QInHom                                                       | "little message"                                    |
+| nickname                   | pongHom                                                      | "little name"                                       |
+| username                   | lo'wI' pong                                                  |                                                     |
+| register                   | yIqon / qonlu'pu'                                            | canon qon = record                                  |
+| admin                      | loHwI'                                                       | canon loH = administer                              |
+| permission                 | chaw'                                                        | canon: permit, allow                                |
+| invite                     | yIrI' / rI'ghach                                             | canon rI' = hail, summon                            |
+| tray                       | pat 'aplo'                                                   | "system container"                                  |
+| pin                        | yIHuS                                                        | canon HuS = hang, suspend                           |
+| pin version                | ghunmeH De' yIngaQmoH                                        | "lock the version"; not HuS                         |
+| reaction                   | jang                                                         | canon jang = respond                                |
+| emoji                      | emoji                                                        | loan word                                           |
+| file                       | ta (pl. tamey)                                               | canon ta = record, log                              |
+| upload                     | yIlI' / lI'ghach                                             | canon lI' = transmit data                           |
+| stream                     | lI'ghach                                                     |                                                     |
+| viewer                     | bejwI' (pl. bejwI'pu')                                       | image viewer: mIllogh 'aghwI'                       |
+| live                       | DaH                                                          | "now"                                               |
+| chat                       | ja'chuq                                                      | canon ja'chuq = confer                              |
+| mention                    | pong                                                         | "name (someone)"                                    |
+| activity                   | vang                                                         |                                                     |
+| follow                     | yItlha'                                                      | canon tlha' = follow                                |
+| repository                 | polmeH Daq                                                   | "place for keeping"                                 |
+| install                    | yIjom                                                        | canon jom = install                                 |
+| update                     | yIchu'moH / chu'moHghach                                     | "make new"                                          |
+| volume                     | wab HoS                                                      | "sound strength"                                    |
+| microphone                 | ghogh qonwI'                                                 | "voice recorder"                                    |
+| speaker                    | jachwI' (device); jatlhwI' (person)                          |                                                     |
+| headphones                 | teS jachwI'                                                  | "ear speaker"                                       |
+| noise suppression          | chuS jey                                                     | "defeat noise"; canon chuS = be noisy               |
+| echo cancellation          | 'eQo' Qaw'                                                   | loan word 'eQo' + Qaw' = destroy                    |
+| push to mute               | Push-to-mute                                                 | like Push-to-talk                                   |
+| hotkey                     | leQ                                                          | canon: switch, button                               |
+| shortcut                   | leQ                                                          |                                                     |
+| list (in compounds)        | tetlh                                                        | canon                                               |
+| send                       | yIngeH                                                       | canon ngeH = send                                   |
+| relay                      | lI'wI'                                                       | "transmitter"                                       |
+| setup (first-start wizard) | taghghach / tagh SeHlaw                                      | tagh = begin                                        |
+| Auto (option)              | SeH'egh                                                      | "controls itself"                                   |
+| communicate                | Qum                                                          | canon                                               |
+| shout, call out            | jach                                                         | canon                                               |
+| speech                     | QIch                                                         | canon                                               |
+| tell, report               | ja'                                                          | canon                                               |
+| sentence, text line        | mu'tlhegh                                                    | canon                                               |
+| data, information          | De'                                                          | canon                                               |
+| code                       | ngoq                                                         | canon                                               |
+| language                   | Hol                                                          | canon                                               |
+| voice                      | ghogh                                                        | canon                                               |
+| screen, monitor            | jIH                                                          | canon                                               |
+| immediately                | SIbI'                                                        | canon                                               |
+| computer                   | De'wI'                                                       | canon                                               |
+| user                       | lo'wI' (pl. lo'wI'pu')                                       |                                                     |
+| password                   | ngoq pegh                                                    | "secret code"                                       |
+| error                      | Qagh                                                         | canon                                               |
+| search                     | yInej                                                        | canon nej = look for                                |
+| cancel                     | yIqIl                                                        | canon qIl = cancel                                  |
+| close                      | yISoQmoH                                                     | canon                                               |
+| open                       | yIpoSmoH                                                     | canon                                               |
+| delete, remove             | yIteq                                                        | canon teq = remove                                  |
+| save                       | yIpol                                                        | canon pol = keep                                    |
+| edit                       | yIchoH                                                       | canon choH = change                                 |
+| help                       | QaH                                                          | canon                                               |
+| back                       | yIchegh                                                      | chegh = return                                      |
+| yes / no                   | HIja' / ghobe'                                               | canon                                               |
+| OK                         | lu'                                                          | canon acknowledgement; replaces "OK"                |
+| permission names (lists)   | bare verb stem ("ghIm", "vIHmoH", "jIH yI'ang" → "jIH 'ang") | no yI- prefix                                       |
+| quotes                     | “…”                                                          | never straight "…"                                  |
+| website                    | De' Daq                                                      |                                                     |
+| internet                   | Hoch De' Daqmey                                              |                                                     |
+| security score             | Hung mI'                                                     |                                                     |
+| risk (low/medium/high)     | Qob mach / motlh / tIn                                       |                                                     |
+| version                    | ghunmeH De'                                                  |                                                     |
+| official                   | Mumcord vo'                                                  | "from Mumcord"                                      |
+| clipboard                  | lIngmeH Daq                                                  |                                                     |
+| Do Not Disturb             | HInuQQo'                                                     | "don't annoy me!"                                   |
+| theme                      | rItlh                                                        | canon rItlh = paint                                 |
+| arrow keys                 | naQjejHom leQmey                                             |                                                     |
+| mouse                      | vIHwI'                                                       | "mover"                                             |
+| apps                       | ghunmey                                                      |                                                     |
+| tab                        | 'ay'                                                         | canon 'ay' = section                                |
+| online                     | naDev                                                        | "here"                                              |
+| web page                   | De' Daq nav                                                  |                                                     |
+| unofficial                 | nov                                                          | canon nov = alien                                   |
+| media area                 | HaSta Daq                                                    | "display place"                                     |
+| key (signing key)          | ngaQHa'moHwI'                                                | "unlocker"                                          |
+| mirror (repository)        | cha'DIch Daq                                                 | "second place"                                      |
