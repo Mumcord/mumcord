@@ -11,6 +11,7 @@
   "relay": {
     "mumbot": "Mumbot",
     "relay": "Relé Mumpeer",
+    "mumpeerVersion": "Versión de Mumpeer",
     "yes": "Sí",
     "yesNamed": "Sí ({{names}})",
     "no": "No",

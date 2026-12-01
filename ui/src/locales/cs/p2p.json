@@ -11,6 +11,7 @@
   "relay": {
     "mumbot": "Mumbot",
     "relay": "Relay Mumpeer",
+    "mumpeerVersion": "Verze Mumpeer",
     "yes": "Ano",
     "yesNamed": "Ano ({{names}})",
     "no": "Ne",

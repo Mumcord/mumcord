@@ -11,6 +11,7 @@
   "relay": {
     "mumbot": "Mumbot",
     "relay": "Mumpeeri releeserver",
+    "mumpeerVersion": "Mumpeeri versioon",
     "yes": "Jah",
     "yesNamed": "Jah ({{names}})",
     "no": "Ei",
