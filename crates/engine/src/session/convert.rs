@@ -209,12 +209,12 @@ pub use crate::chat::sanitize_html;
 /// The system asks before an app may reach the local network (macOS 15, iOS 14).
 const LOCAL_NETWORK_PRIVACY: bool = cfg!(any(target_os = "macos", target_os = "ios"));
 
-/// Classifies a failed connection attempt.
 /// `Reject.RejectType.NoNewConnections`, added with Mumble 1.6. mumble-client-protocol 0.1 was
 /// built from the 1.5 definition and hands the value through as `RejectReason::Unknown`; match the
 /// named variant instead once a release of that crate has it.
 const REJECT_NO_NEW_CONNECTIONS: i32 = 9;
 
+/// Classifies a failed connection attempt.
 pub fn connect_failure(err: &ConnectError) -> Failure {
     use ErrorKind as K;
     let e = |kind, msg: String| EngineError::new(kind, msg);
