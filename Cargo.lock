@@ -4456,7 +4456,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "ashpd",
  "base64 0.23.1",
@@ -4509,7 +4509,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-audio"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "audio_thread_priority",
  "cpal",
@@ -4517,7 +4517,7 @@ dependencies = [
  "futures",
  "hound",
  "libc",
- "mumcord-codec 0.10.0",
+ "mumcord-codec 0.10.1",
  "pulseaudio",
  "rtrb",
  "rubato",
@@ -4527,7 +4527,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-camera"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "ashpd",
  "block2",
@@ -4566,7 +4566,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-codec"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "hound",
  "nnnoiseless",
@@ -4579,7 +4579,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-effects"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "bgmatte",
  "image",
@@ -4594,7 +4594,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-engine"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "ammonia",
  "anyhow",
@@ -4619,7 +4619,7 @@ dependencies = [
  "mumcord-audio",
  "mumcord-camera",
  "mumcord-effects",
- "mumcord-p2p 0.10.0",
+ "mumcord-p2p 0.10.1",
  "mumcord-positional",
  "mumcord-store",
  "netsim",
@@ -4670,7 +4670,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-overlay-ipc"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "ab_glyph",
  "libc",
@@ -4678,7 +4678,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-overlay-layer"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "ash",
  "libc",
@@ -4712,7 +4712,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-p2p"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "bovnar",
  "bytes",
@@ -4737,7 +4737,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-plugin"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -4760,7 +4760,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-plugin-sdk"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "bovnar",
  "serde",
@@ -4770,7 +4770,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-plugins"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "ammonia",
  "base64 0.23.1",
@@ -4810,7 +4810,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-positional"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "libc",
  "libloading 0.9.1",
@@ -4821,7 +4821,7 @@ dependencies = [
 
 [[package]]
 name = "mumcord-store"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "argon2",
  "crc32fast",
@@ -4948,7 +4948,7 @@ dependencies = [
 
 [[package]]
 name = "netsim"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "anyhow",
  "clap",

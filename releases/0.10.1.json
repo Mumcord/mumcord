@@ -1,0 +1,180 @@
+{
+  "assets": [
+    {
+      "name": "Mumcord-0.10.1-1.aarch64.rpm",
+      "sha256": "6db6a0c59384e0d8e9cc96dd0187468915f7ebacb1b9968306b86ef4a95c0691",
+      "size": 72652922
+    },
+    {
+      "name": "Mumcord-0.10.1-1.x86_64.rpm",
+      "sha256": "f1f147e3d450b29b45ae5264eb32f12a10c2b525b5901eb6b493bb8484037024",
+      "size": 73671488
+    },
+    {
+      "name": "Mumcord_0.10.1_aarch64.AppImage",
+      "sha256": "adab7743edbcd946f353a35d10ad4f394e20cb3fa3a54ac9bdd4bd98491ac971",
+      "size": 152238600
+    },
+    {
+      "name": "Mumcord_0.10.1_aarch64.AppImage.sig",
+      "sha256": "5a757acd36c5422010e483a15c75c4bde0b6c5834b2d923952a71bdd3eb672ac",
+      "size": 444
+    },
+    {
+      "name": "Mumcord_0.10.1_aarch64.app.tar.gz",
+      "sha256": "6c596c82638320f03b759d11e2665eb462d90fcbc65b37ee980d3fb01665319f",
+      "size": 59221358
+    },
+    {
+      "name": "Mumcord_0.10.1_aarch64.app.tar.gz.sig",
+      "sha256": "0660041958a9e301c7b78a5da4f7aaa8710a4abc46b4051dba2f38ed635118a1",
+      "size": 444
+    },
+    {
+      "name": "Mumcord_0.10.1_aarch64.dmg",
+      "sha256": "e06de87f29bd937a04c732193f47a361dcc2ca581a972a8b95c744a81a7edafa",
+      "size": 59549863
+    },
+    {
+      "name": "Mumcord_0.10.1_amd64.AppImage",
+      "sha256": "2f15ffe837caeafa537bb0071d62c77922a108b12111c38bb02d9f79108e88a1",
+      "size": 155728376
+    },
+    {
+      "name": "Mumcord_0.10.1_amd64.AppImage.sig",
+      "sha256": "d6e21d42c7fcd490d69edf9848d663fed40c4a89d7213ebff872bd8c746c1ddc",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.10.1_amd64.deb",
+      "sha256": "fbfd7f82c55ab6c2fc4dd1f9efe31a068f7e9efd32bce9d5fb0c22cc76731281",
+      "size": 73671100
+    },
+    {
+      "name": "Mumcord_0.10.1_arm64.deb",
+      "sha256": "e4619250c009acb1bfb8a70086d73d6e39b1a5422d19f3c14ec3b7660d493e65",
+      "size": 72649002
+    },
+    {
+      "name": "Mumcord_0.10.1_x64-portable.zip",
+      "sha256": "6f0edfbc0ce691b5f4b29e710d5b62f397345e896dd0bcc85fce47d9ac9dae5f",
+      "size": 55782103
+    },
+    {
+      "name": "Mumcord_0.10.1_x64-setup.exe",
+      "sha256": "acf3a04232dfea3140c592187f59096aad607dbc0ad67961f817973d066ee2ab",
+      "size": 44589112
+    },
+    {
+      "name": "Mumcord_0.10.1_x64-setup.exe.sig",
+      "sha256": "26fa22212c9ee2300947fdb56aaa9d5d831482e372ba18ceeedf4e87ef6337bf",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.10.1_x64.app.tar.gz",
+      "sha256": "5a8e9950ff11079f0948b535421febfe05af6df6c2896e3063bec73ea7161a09",
+      "size": 65843871
+    },
+    {
+      "name": "Mumcord_0.10.1_x64.app.tar.gz.sig",
+      "sha256": "ebfcc9cc608acbbb920d07a01d3203102929f9e8613bd38bf31accacec4381de",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.10.1_x64.dmg",
+      "sha256": "0c5184b415edfee181344f6ca8bab02e39dced2bf3ad78ee23c81a95fdc30d7b",
+      "size": 66095040
+    },
+    {
+      "name": "SHA256SUMS",
+      "sha256": "8be34e98b4e35344cc306edcaec312e648475c5a72a3f5d8a65635dea6702d9f",
+      "size": 2726
+    },
+    {
+      "name": "install.sh",
+      "sha256": "4eb4f64581ed8ab43b48a7b1a68436d387b1119b87cf83880d6ac75e0547c052",
+      "size": 35597
+    },
+    {
+      "name": "latest.json",
+      "sha256": "c77910e154dff4e791a4fffe44540aaa82baae6156128fa1c5bba87145eeaa1b",
+      "size": 3140
+    },
+    {
+      "name": "mumcord-0.10.1-appimage-aarch64.cdx.json",
+      "sha256": "dcd96ac4a9a60a04fd7e6a66e63886d4db39630923d6b645cc712dd3502529b5",
+      "size": 977920
+    },
+    {
+      "name": "mumcord-0.10.1-appimage-x86_64.cdx.json",
+      "sha256": "576e3d292bf26b665928d87cb06c1f3002de48408b641da4d544a87e3fd25b71",
+      "size": 979067
+    },
+    {
+      "name": "mumcord-0.10.1-deb-rpm-aarch64.cdx.json",
+      "sha256": "c7f29ea48facd3892a6fed36f94bb6b7baf0608ca5467a1dbccbd24ff6eddc24",
+      "size": 927031
+    },
+    {
+      "name": "mumcord-0.10.1-deb-rpm-x86_64.cdx.json",
+      "sha256": "df244b54d5ceab11325585b07328cb60537be5e0d04b0c47a4654cf27dd7ea55",
+      "size": 928178
+    },
+    {
+      "name": "mumcord-0.10.1-freebsd-pkg-x86_64.cdx.json",
+      "sha256": "cb98399ed7135ef22bf8235259348d6effebb9e76d9a1bd96900cdd1bb6b7d81",
+      "size": 893936
+    },
+    {
+      "name": "mumcord-0.10.1-macos-aarch64.cdx.json",
+      "sha256": "f52a9300435549cc5ed10f1a92348272902ab5586a675085203363e08256e43d",
+      "size": 796076
+    },
+    {
+      "name": "mumcord-0.10.1-macos-x86_64.cdx.json",
+      "sha256": "0c35f48e1ae0b76c5d5d892cc080ab27f7cf8442fca7b98cbe80011f6a6d2e6a",
+      "size": 797224
+    },
+    {
+      "name": "mumcord-0.10.1-windows-x86_64.cdx.json",
+      "sha256": "24ea8866fbfe249fc2168bd2bb35d42b53b409977d3458c217ef0252f67566fc",
+      "size": 771790
+    },
+    {
+      "name": "mumcord-0.10.1.intoto.jsonl",
+      "sha256": "22fe348e3b2802fab1cb1facd33a783ab4d5550432c852aef825854079317e51",
+      "size": 15187
+    },
+    {
+      "name": "mumcord-0.10.1.pkg",
+      "sha256": "203000705faa421db8994235b88c4bf24d42d0d8d32415334be41b9196928432",
+      "size": 40308912
+    }
+  ],
+  "changelog": {
+    "sha256": "54da06f01dff2b01270c931fa1da14538cab3a4962c9dda6e488a56d3453f7dc",
+    "text": "## [0.10.1] - 2026-12-01\n\n### Added\n\n- Hindi (हिन्दी) as a UI language, in the language picker and the tray menu. Mumcord picks it automatically when the system language is Hindi\n- Klingon (tlhIngan Hol, in the Latin transcription) as a UI language, in the language picker and the tray menu (issue #947). It is only used when you pick it in Settings → General; Mumcord never chooses it from the system language\n- When a Mumble 1.6 server takes no new connections at the moment (for example while its database is read-only), Mumcord says so in plain words, in every language, instead of showing a generic refusal (issue #955).\n- The server info shows a new row \"Mumpeer version\" next to the relay rows: the version of the optional relay (mumpeer) a server runs, which makes relay problems easier to pin down. The version travels as an optional extra field (`rv`) of the existing relay announcement, so it needs a mumpeer and mumbot that report it; with older ones the row shows \"—\", and on a server without a relay the row is not shown. Nothing changes on the Mumble server, and older Mumcord versions ignore the field (issue #959)\n- On Mumble 1.6 servers, a person's connection details also show packet loss and late packets over the server's recent time window (for example the last 5 minutes), next to the figures since they connected; this tells you how the connection is doing right now. Older servers do not send these figures, so nothing changes there (issue #955).\n\n### Fixed\n\n- Screen shares and cameras sent through a relay that offers the newer media link format (mumpeer 0.3.0 and later) show a picture again (issue #956). A viewer's request for a fresh full picture, which the app sends on nearly every watch, and a camera tile's size report went out in the old format; the relay could not read them and closed that viewer's link, so the viewer saw nothing and the sharer kept re-keying with zero viewers. They now use the format of the link; relays with the old format behave as before\n- The log no longer says \"relay handshake failed\" when a relay broadcast simply ends; that line now reads \"broadcast control stream ended\"\n\n### Internal\n\n- The local test environment can start a Mumble 1.6 release candidate server (`testenv/up.sh v16`, 1.6.1001) next to the 1.5, 1.4 and 1.3 servers.\n- `mumble-client-protocol` 0.1 → 0.2, the release that knows the Mumble 1.6 additions to the protocol; the \"no new connections\" refusal is now recognised by its name. Bans and user statistics behave as before."
+  },
+  "commit": "344ec608e1c8e0e5ef8953b1d3591ff7f24b1598",
+  "crates.io": {
+    "mumcord-audio": {
+      "cksum": "9d79de82a6bf735a3d7a0704fc7ec9c1b7a5225f43292339108eea2f0bebc40c",
+      "yanked": false
+    },
+    "mumcord-codec": {
+      "cksum": "0f1e58cc6b7f2fe1b66d0254b7558e568d63751d60a0d1e8886718f872340f15",
+      "yanked": false
+    },
+    "mumcord-p2p": {
+      "cksum": "6e8f336170966134a8ea8517740d005529c3c496731e66b1e5d64cf1fa42a0f7",
+      "yanked": false
+    },
+    "mumcord-protocol": null,
+    "mumcord-store": {
+      "cksum": "dd1670288ad4c170a38ad73448f76a92edf4730b3565f13fb0927bf5447ec881",
+      "yanked": false
+    }
+  },
+  "sha256sums": "8be34e98b4e35344cc306edcaec312e648475c5a72a3f5d8a65635dea6702d9f",
+  "tag": "v0.10.1"
+}
