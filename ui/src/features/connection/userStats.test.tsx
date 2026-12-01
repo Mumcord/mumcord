@@ -19,6 +19,7 @@ const none: UserStats = {
   lossPercent: null,
   latePercent: null,
   bandwidthKbps: null,
+  rolling: null,
   clientRelease: null,
   clientVersion: null,
   os: null,
@@ -105,6 +106,54 @@ describe("profile card figures", () => {
     expect(list).toHaveTextContent("Voice transportUDP");
     expect(list).not.toHaveTextContent("Client");
     expect(list).not.toHaveTextContent("Bandwidth");
+  });
+
+  it("lists loss and late packets of the server's rolling window next to the lifetime ones", async () => {
+    render(<ConnectionQuality session={ANNA} />);
+    report({
+      pingMs: 20,
+      lossPercent: 1.25,
+      latePercent: 0.5,
+      rolling: { windowSecs: 300, lossPercent: 4.04, latePercent: 2 },
+    });
+    fireEvent.click(await screen.findByRole("button", { name: /^Connection:/ }));
+    const names = within(await screen.findByLabelText("Connection"))
+      .getAllByRole("term")
+      .map((term) => term.textContent);
+    expect(names).toEqual([
+      "Ping",
+      "Packet loss",
+      "Packet loss (last 5 min)",
+      "Late packets",
+      "Late packets (last 5 min)",
+    ]);
+    const list = screen.getByLabelText("Connection");
+    expect(list).toHaveTextContent("Packet loss (last 5 min)4.0 %");
+    expect(list).toHaveTextContent("Late packets (last 5 min)2.0 %");
+  });
+
+  it("names a rolling window in seconds when it is no whole number of minutes", async () => {
+    render(<ConnectionQuality session={ANNA} />);
+    report({ rolling: { windowSecs: 90, lossPercent: 0, latePercent: null } });
+    fireEvent.click(await screen.findByRole("button", { name: /^Connection:/ }));
+    const list = await screen.findByLabelText("Connection");
+    expect(list).toHaveTextContent("Packet loss (last 90 s)0.0 %");
+    expect(list).not.toHaveTextContent("Late packets");
+  });
+
+  it("shows no rolling rows when the server sends none or counted nothing in the window", async () => {
+    render(<ConnectionQuality session={ANNA} />);
+    report({ pingMs: 20, lossPercent: 1.25, latePercent: 0.5 });
+    fireEvent.click(await screen.findByRole("button", { name: /^Connection:/ }));
+    const list = await screen.findByLabelText("Connection");
+    expect(list.textContent).toBe("Ping20 msPacket loss1.3 %Late packets0.5 %");
+    report({
+      pingMs: 20,
+      lossPercent: 1.25,
+      latePercent: 0.5,
+      rolling: { windowSecs: 300, lossPercent: null, latePercent: null },
+    });
+    expect(list.textContent).toBe("Ping20 msPacket loss1.3 %Late packets0.5 %");
   });
 
   it("has a hidden chevron inside the toggle whose state follows aria-expanded", async () => {

@@ -8,6 +8,7 @@
 - Klingon (tlhIngan Hol, in the Latin transcription) as a UI language, in the language picker and the tray menu (issue #947). It is only used when you pick it in Settings → General; Mumcord never chooses it from the system language
 - When a Mumble 1.6 server takes no new connections at the moment (for example while its database is read-only), Mumcord says so in plain words, in every language, instead of showing a generic refusal (issue #955).
 - The server info shows a new row "Mumpeer version" next to the relay rows: the version of the optional relay (mumpeer) a server runs, which makes relay problems easier to pin down. The version travels as an optional extra field (`rv`) of the existing relay announcement, so it needs a mumpeer and mumbot that report it; with older ones the row shows "—", and on a server without a relay the row is not shown. Nothing changes on the Mumble server, and older Mumcord versions ignore the field (issue #959)
+- On Mumble 1.6 servers, a person's connection details also show packet loss and late packets over the server's recent time window (for example the last 5 minutes), next to the figures since they connected; this tells you how the connection is doing right now. Older servers do not send these figures, so nothing changes there (issue #955).
 
 ### Fixed
 

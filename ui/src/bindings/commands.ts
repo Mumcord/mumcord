@@ -4878,6 +4878,18 @@ export type RepositoryView = {
 /**  A Mumble permission, as named in a refusal (#248). */
 export type Right = "write" | "traverse" | "enter" | "speak" | "muteDeafen" | "move" | "makeChannel" | "linkChannel" | "whisper" | "textMessage" | "makeTempChannel" | "listen" | "kick" | "ban" | "register" | "selfRegister" | "resetUserContent";
 
+/**
+ *  Voice packet figures within the last `windowSecs` seconds (the length is a server setting),
+ *  in both directions like `lossPercent` and `latePercent` of [`UserStats`].
+ */
+export type RollingUserStats = {
+	windowSecs: number,
+	/**  0–100; `null` when no voice packet was counted within the window. */
+	lossPercent: number | null,
+	/**  0–100; `null` when no voice packet was counted within the window. */
+	latePercent: number | null,
+};
+
 /**  Texts of a save dialog, translated by the UI. */
 export type SaveDialog = {
 	/**  Window title of the dialog. */
@@ -5866,6 +5878,11 @@ export type UserStats = {
 	/**  Late voice packets in both directions since the person connected, 0–100. */
 	latePercent: number | null,
 	bandwidthKbps: number | null,
+	/**
+	 *  Loss and late packets over the server's recent time window; `null` unless the server is
+	 *  Mumble 1.6 or newer and sent them.
+	 */
+	rolling: RollingUserStats | null,
 	/**
 	 *  Client release, e.g. "Mumble 1.5.735" or "Mumcord 1.2.0". Untrusted: render as plain
 	 *  text (control characters already removed, at most 64 characters).
