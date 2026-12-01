@@ -1,29 +1,29 @@
 {
   "regions": {
-    "servers": "Servers",
-    "channels": "Channels",
-    "chat": "Chat",
-    "members": "Members",
-    "userPanel": "Your status"
+    "servers": "सर्वर",
+    "channels": "चैनल",
+    "chat": "चैट",
+    "members": "सदस्य",
+    "userPanel": "आपकी स्थिति"
   },
   "skipLinks": {
-    "label": "Skip links",
-    "chat": "Skip to chat",
-    "channels": "Skip to channels"
+    "label": "सीधे जाने के लिंक",
+    "chat": "सीधे चैट पर जाएं",
+    "channels": "सीधे चैनल पर जाएं"
   },
   "resize": {
-    "channels": "Resize channel list",
-    "members": "Resize member list"
+    "channels": "चैनल सूची का आकार बदलें",
+    "members": "सदस्य सूची का आकार बदलें"
   },
   "settings": {
-    "title": "Settings"
+    "title": "सेटिंग्स"
   },
   "wizard": {
-    "title": "Welcome to Mumcord"
+    "title": "Mumcord में आपका स्वागत है"
   },
-  "placeholder": "Coming soon",
+  "placeholder": "जल्द आ रहा है",
   "startupError": {
-    "title": "Mumcord could not start",
-    "description": "The app could not load your settings. Try again; if it keeps failing, restart Mumcord."
+    "title": "Mumcord शुरू नहीं हो सका",
+    "description": "ऐप आपकी सेटिंग्स लोड नहीं कर सका। फिर से कोशिश करें; अगर फिर भी न हो, तो Mumcord को रीस्टार्ट करें।"
   }
 }

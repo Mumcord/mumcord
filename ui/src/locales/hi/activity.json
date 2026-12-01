@@ -1,48 +1,48 @@
 {
   "tab": {
-    "tabsLabel": "Members column",
-    "members": "Members",
-    "activity": "Activity"
+    "tabsLabel": "सदस्यों का कॉलम",
+    "members": "सदस्य",
+    "activity": "गतिविधि"
   },
-  "you": "You",
-  "selfName": "your",
-  "someone": "someone",
+  "you": "आप",
+  "selfName": "आप",
+  "someone": "कोई",
   "verb": {
-    "connected": "connected",
-    "disconnected": "disconnected",
-    "moved": "moved channel",
-    "screenShareStarted": "started a screen share",
-    "screenShareStopped": "stopped a screen share",
-    "watchPartyStarted": "started a watch party",
-    "watchPartyStopped": "stopped a watch party",
-    "pluginActivityStarted": "started {{plugin}}",
-    "pluginActivityStopped": "stopped {{plugin}}",
+    "connected": "कनेक्ट हुए",
+    "disconnected": "डिस्कनेक्ट हुए",
+    "moved": "ने चैनल बदला",
+    "screenShareStarted": "ने स्क्रीन शेयर शुरू किया",
+    "screenShareStopped": "ने स्क्रीन शेयर बंद किया",
+    "watchPartyStarted": "ने वॉच पार्टी शुरू की",
+    "watchPartyStopped": "ने वॉच पार्टी बंद की",
+    "pluginActivityStarted": "ने {{plugin}} शुरू किया",
+    "pluginActivityStopped": "ने {{plugin}} बंद किया",
     "pluginEvent": "“{{text}}”",
-    "kicked": "was kicked",
-    "banned": "was banned",
-    "kickedBy": "was kicked by {{name}}",
-    "bannedBy": "was banned by {{name}}"
+    "kicked": "को किक किया गया",
+    "banned": "को बैन किया गया",
+    "kickedBy": "को {{name}} ने किक किया",
+    "bannedBy": "को {{name}} ने बैन किया"
   },
   "channel": "# {{channel}}",
-  "plugin": "plugin",
-  "live": "live",
-  "watch": "Watch",
-  "join": "Join",
-  "today": "Today",
-  "yesterday": "Yesterday",
-  "empty": "No activity yet.",
+  "plugin": "प्लगइन",
+  "live": "लाइव",
+  "watch": "देखें",
+  "join": "जुड़ें",
+  "today": "आज",
+  "yesterday": "कल",
+  "empty": "अभी कोई गतिविधि नहीं।",
   "rowLabel": {
-    "screenShare": "{{action}} {{name}}'s screen share",
-    "watchParty": "{{action}} {{name}}'s watch party",
-    "pluginActivity": "{{action}} {{name}}'s {{plugin}}",
-    "pluginEvent": "{{action}} {{plugin}}"
+    "screenShare": "{{action}}: {{name}} का स्क्रीन शेयर",
+    "watchParty": "{{action}}: {{name}} की वॉच पार्टी",
+    "pluginActivity": "{{action}}: {{name}} का {{plugin}}",
+    "pluginEvent": "{{action}}: {{plugin}}"
   },
-  "joinPartyFailed": "Could not join the watch party.",
-  "joinActivityFailed": "Could not join the plugin activity.",
-  "earlier": "Earlier",
-  "earlierLabel": "Earlier, from before this session",
+  "joinPartyFailed": "वॉच पार्टी से नहीं जुड़ सके।",
+  "joinActivityFailed": "प्लगइन गतिविधि से नहीं जुड़ सके।",
+  "earlier": "पहले",
+  "earlierLabel": "पहले, इस सेशन से पहले का",
   "notice": {
     "body": "{{name}} {{action}}",
-    "bodyInChannel": "{{name}} {{action}} in #{{channel}}"
+    "bodyInChannel": "#{{channel}} में {{name}} {{action}}"
   }
 }
