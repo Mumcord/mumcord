@@ -5,6 +5,7 @@
 ### Added
 
 - Klingon (tlhIngan Hol, in the Latin transcription) as a UI language, in the language picker and the tray menu (issue #947). It is only used when you pick it in Settings → General; Mumcord never chooses it from the system language
+- The server info shows a new row "Mumpeer version" next to the relay rows: the version of the optional relay (mumpeer) a server runs, which makes relay problems easier to pin down. The version travels as an optional extra field (`rv`) of the existing relay announcement, so it needs a mumpeer and mumbot that report it; with older ones the row shows "—", and on a server without a relay the row is not shown. Nothing changes on the Mumble server, and older Mumcord versions ignore the field (issue #959)
 
 ## [0.10.0] - 2026-11-30
 
