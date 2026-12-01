@@ -1,48 +1,48 @@
 {
-  "title": "Public servers",
-  "loading": "Loading the list…",
-  "subtitle": "Loaded because you opened this page · {{shown}} of {{total}} shown",
-  "search": "Search by name, address or country",
-  "refresh": "Refresh",
-  "retry": "Try again",
-  "loadFailed": "The public server list could not be loaded. Check your internet connection and try again.",
-  "noMatch": "No server matches your search and filters.",
-  "saveFailed": "The server could not be added. Please try again.",
+  "title": "पब्लिक सर्वर",
+  "loading": "सूची लोड हो रही है…",
+  "subtitle": "आपने यह पेज खोला, इसलिए लोड हुआ · {{total}} में से {{shown}} दिखाए गए",
+  "search": "नाम, पते या देश से खोजें",
+  "refresh": "रीफ़्रेश करें",
+  "retry": "फिर से कोशिश करें",
+  "loadFailed": "पब्लिक सर्वर की सूची लोड नहीं हो सकी। अपना इंटरनेट कनेक्शन जांचें और फिर से कोशिश करें।",
+  "noMatch": "आपकी खोज और फ़िल्टर से कोई सर्वर मेल नहीं खाता।",
+  "saveFailed": "सर्वर नहीं जोड़ा जा सका। कृपया फिर से कोशिश करें।",
   "filters": {
-    "label": "Filters",
-    "country": "Country",
-    "anyCountry": "Any country",
-    "ping": "Ping",
-    "anyPing": "Any ping",
-    "pingBelow": "Under {{ms}} ms",
-    "hideEmpty": "Hide empty",
-    "hideFull": "Hide full"
+    "label": "फ़िल्टर",
+    "country": "देश",
+    "anyCountry": "कोई भी देश",
+    "ping": "पिंग",
+    "anyPing": "कोई भी पिंग",
+    "pingBelow": "{{ms}} ms से कम",
+    "hideEmpty": "खाली छिपाएं",
+    "hideFull": "भरे हुए छिपाएं"
   },
-  "sortedBy": "Sort: {{column}}",
+  "sortedBy": "क्रम: {{column}}",
   "columns": {
-    "name": "Name",
-    "country": "Country",
-    "ping": "Ping",
-    "users": "Users",
-    "actions": "Actions"
+    "name": "नाम",
+    "country": "देश",
+    "ping": "पिंग",
+    "users": "यूज़र",
+    "actions": "कार्रवाइयां"
   },
   "badge": {
-    "empty": "Empty",
-    "full": "Full"
+    "empty": "खाली",
+    "full": "भरा हुआ"
   },
   "users": "{{users}} / {{max}}",
-  "unknown": "Not known yet",
-  "measuring": "Measuring",
-  "noAnswer": "No answer",
+  "unknown": "अभी पता नहीं",
+  "measuring": "मापा जा रहा है",
+  "noAnswer": "कोई जवाब नहीं",
   "ms": "{{ms}} ms",
-  "connect": "Connect",
-  "connectTo": "Connect to {{server}}",
-  "favourite": "Favourite",
-  "favouriteServer": "Add {{server}} to your servers",
-  "saved": "Saved",
-  "savedAs": "{{server}} is in your servers",
+  "connect": "कनेक्ट करें",
+  "connectTo": "{{server}} से कनेक्ट करें",
+  "favourite": "पसंदीदा",
+  "favouriteServer": "{{server}} को अपने सर्वर में जोड़ें",
+  "saved": "सेव हो गया",
+  "savedAs": "{{server}} आपके सर्वर में है",
   "announce": {
-    "saved": "{{server}} added to your servers"
+    "saved": "{{server}} आपके सर्वर में जोड़ा गया"
   },
-  "note": "Only the rows you can see are pinged, a few at a time. Nothing else is sent to a server until you connect."
+  "note": "सिर्फ़ उन्हीं पंक्तियों को पिंग किया जाता है जो आपको दिख रही हैं, एक बार में कुछ ही। जब तक आप कनेक्ट नहीं करते, सर्वर को और कुछ नहीं भेजा जाता।"
 }
