@@ -321,6 +321,13 @@ impl Engine {
         if request.quick {
             let outcome =
                 send_and_wait(&ctx, self.admin_state(), session, Pending::Removal, || {
+                    // `remove_user` sends `UserRemove{ban: true}` without the `ban_certificate`
+                    // and `ban_ip` fields that Mumble 1.6 added. A 1.6 server reads a missing
+                    // field as "yes" (upstream src/murmur/Messages.cpp, msgUserRemove), so this
+                    // still bans by certificate and address, exactly like 1.5 and older. Only
+                    // an explicit `false` in both fields changes that: the server then ignores
+                    // the message and does not even kick. Checked against the local 1.6 server
+                    // (issue #955).
                     ctx.handle
                         .remove_user(session, request.reason.as_deref(), true)
                 })
