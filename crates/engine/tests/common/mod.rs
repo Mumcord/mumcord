@@ -30,3 +30,7 @@ pub fn limit() -> u16 {
 pub fn v15b() -> u16 {
     base() + 4
 }
+
+pub fn v16() -> u16 {
+    base() + 5
+}
