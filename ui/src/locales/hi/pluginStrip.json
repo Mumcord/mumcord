@@ -1,7 +1,7 @@
 {
-  "heading": "Plugins",
-  "list": "Plugin panels",
-  "expand": "Expand {{name}}",
-  "close": "Close",
-  "unsupported": "This server doesn't support shared plugin features"
+  "heading": "प्लगइन",
+  "list": "प्लगइन पैनल",
+  "expand": "{{name}} को बड़ा करें",
+  "close": "बंद करें",
+  "unsupported": "यह सर्वर शेयर किए गए प्लगइन फ़ीचर सपोर्ट नहीं करता"
 }

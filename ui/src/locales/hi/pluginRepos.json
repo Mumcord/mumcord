@@ -1,60 +1,60 @@
 {
-  "intro": "Repositories are extra plugin lists run by other people. Mumcord does not review their plugins. Only add a repository you trust.",
+  "intro": "रिपॉज़िटरी अतिरिक्त प्लगइन सूचियां हैं, जिन्हें दूसरे लोग चलाते हैं। Mumcord उनके प्लगइन की जांच नहीं करता। सिर्फ़ वही रिपॉज़िटरी जोड़ें जिस पर आपको भरोसा हो।",
   "add": {
-    "button": "Add repository",
-    "title": "Add repository",
-    "address": "Repository address",
-    "expectedKey": "Expected key (optional)",
-    "expectedKeyHint": "If the owner gave you a key, paste it here. The repository must then use exactly this key.",
-    "check": "Check repository",
-    "found": "What we found",
-    "confirm": "Add repository",
-    "subtitle": "Only add repositories from people you trust.",
-    "signatureValid": "signature valid",
-    "contactLine": "contact: {{contact}}",
-    "pluginsLine": "Plugins: {{number}}",
-    "signingKey": "Signing key",
-    "warningTitle": "Unofficial repository",
-    "warningBody": "Mumcord does not review these plugins. This key is remembered: if it ever changes, the repository is paused until you check it. Browsing it shows your IP address to its host. Plugins with official names are never taken from it."
+    "button": "रिपॉज़िटरी जोड़ें",
+    "title": "रिपॉज़िटरी जोड़ें",
+    "address": "रिपॉज़िटरी का पता",
+    "expectedKey": "अपेक्षित कुंजी (वैकल्पिक)",
+    "expectedKeyHint": "अगर मालिक ने आपको कुंजी दी है, तो उसे यहां पेस्ट करें। तब रिपॉज़िटरी को ठीक यही कुंजी इस्तेमाल करनी होगी।",
+    "check": "रिपॉज़िटरी जांचें",
+    "found": "हमें क्या मिला",
+    "confirm": "रिपॉज़िटरी जोड़ें",
+    "subtitle": "सिर्फ़ उन लोगों की रिपॉज़िटरी जोड़ें जिन पर आपको भरोसा हो।",
+    "signatureValid": "सिग्नेचर सही है",
+    "contactLine": "संपर्क: {{contact}}",
+    "pluginsLine": "प्लगइन: {{number}}",
+    "signingKey": "साइनिंग कुंजी",
+    "warningTitle": "गैर-आधिकारिक रिपॉज़िटरी",
+    "warningBody": "Mumcord इन प्लगइन की जांच नहीं करता। यह कुंजी याद रखी जाती है: अगर यह कभी बदली, तो आपके जांचने तक रिपॉज़िटरी रुकी रहेगी। इसे ब्राउज़ करने पर इसके होस्ट को आपका IP पता दिखता है। आधिकारिक नाम वाले प्लगइन इससे कभी नहीं लिए जाते।"
   },
-  "limit": "You can add up to {{max}} repositories.",
-  "limitReached": "The limit of {{max}} repositories is reached.",
-  "empty": "No repositories added yet.",
-  "listLabel": "Added repositories",
-  "loadFailed": "The repositories could not be loaded.",
+  "limit": "आप ज़्यादा से ज़्यादा {{max}} रिपॉज़िटरी जोड़ सकते हैं।",
+  "limitReached": "{{max}} रिपॉज़िटरी की सीमा पूरी हो गई है।",
+  "empty": "अभी कोई रिपॉज़िटरी नहीं जोड़ी गई।",
+  "listLabel": "जोड़ी गई रिपॉज़िटरी",
+  "loadFailed": "रिपॉज़िटरी लोड नहीं हो सकीं।",
   "status": {
-    "keyChanged": "Key changed, paused"
+    "keyChanged": "कुंजी बदली, रुकी हुई"
   },
-  "fingerprintLine": "Key fingerprint: {{fingerprint}}",
-  "neverChecked": "Not checked yet",
-  "lastChecked": "Last checked: {{when}}",
-  "installedCount": "Installed plugins: {{number}}",
-  "toggle": "Use {{name}}",
+  "fingerprintLine": "कुंजी का फ़िंगरप्रिंट: {{fingerprint}}",
+  "neverChecked": "अभी तक जांची नहीं गई",
+  "lastChecked": "पिछली जांच: {{when}}",
+  "installedCount": "इंस्टॉल किए गए प्लगइन: {{number}}",
+  "toggle": "{{name}} इस्तेमाल करें",
   "remove": {
-    "button": "Remove",
-    "label": "Remove {{name}}",
-    "title": "Remove {{name}}?",
-    "message": "The repository is removed and its plugins are turned off. They stay installed with their data, but get no more updates.",
-    "confirm": "Remove"
+    "button": "हटाएं",
+    "label": "{{name}} हटाएं",
+    "title": "{{name}} हटाएं?",
+    "message": "रिपॉज़िटरी हटा दी जाएगी और उसके प्लगइन बंद कर दिए जाएंगे। वे अपने डेटा के साथ इंस्टॉल रहेंगे, लेकिन उन्हें आगे अपडेट नहीं मिलेंगे।",
+    "confirm": "हटाएं"
   },
   "keyChange": {
-    "title": "{{name}} changed its key",
-    "message": "This repository now signs its plugin list with a different key. It stays paused until you decide. Only trust the new key if the owner told you about the change.",
-    "oldKey": "Key you trusted before",
-    "newKey": "New key",
-    "keepPaused": "Keep paused",
-    "trust": "Trust new key",
-    "review": "Review key change"
+    "title": "{{name}} ने अपनी कुंजी बदली",
+    "message": "यह रिपॉज़िटरी अब अपनी प्लगइन सूची को किसी दूसरी कुंजी से साइन करती है। आपके फ़ैसले तक यह रुकी रहेगी। नई कुंजी पर तभी भरोसा करें जब मालिक ने आपको इस बदलाव के बारे में बताया हो।",
+    "oldKey": "वह कुंजी जिस पर आपको पहले भरोसा था",
+    "newKey": "नई कुंजी",
+    "keepPaused": "रुकी रहने दें",
+    "trust": "नई कुंजी पर भरोसा करें",
+    "review": "कुंजी का बदलाव जांचें"
   },
   "mirror": {
-    "title": "Advanced",
-    "label": "Mirror for the official plugin list (optional)",
-    "hint": "Only change this if you were given a mirror address. The mirror must serve the same signed files; Mumcord still checks every signature.",
-    "save": "Save",
-    "reset": "Use the default"
+    "title": "एडवांस",
+    "label": "आधिकारिक प्लगइन सूची के लिए मिरर (वैकल्पिक)",
+    "hint": "इसे तभी बदलें जब आपको कोई मिरर पता दिया गया हो। मिरर को वही साइन की हुई फ़ाइलें देनी होंगी; Mumcord फिर भी हर सिग्नेचर जांचता है।",
+    "save": "सेव करें",
+    "reset": "डिफ़ॉल्ट इस्तेमाल करें"
   },
   "official": {
-    "name": "Official Mumcord plugins",
-    "alwaysOn": "Always on"
+    "name": "आधिकारिक Mumcord प्लगइन",
+    "alwaysOn": "हमेशा चालू"
   }
 }

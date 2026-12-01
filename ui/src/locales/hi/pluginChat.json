@@ -1,19 +1,19 @@
 {
   "card": {
-    "label": "Card from {{plugin}}",
-    "showMore": "Show more",
-    "showLess": "Show less"
+    "label": "{{plugin}} का कार्ड",
+    "showMore": "ज़्यादा दिखाएं",
+    "showLess": "कम दिखाएं"
   },
-  "via": "via {{plugin}}",
+  "via": "{{plugin}} के ज़रिए",
   "supersede": {
-    "showText": "Show original text",
-    "hideText": "Hide original text",
-    "hiddenBy": "Hidden by {{plugin}}"
+    "showText": "मूल टेक्स्ट दिखाएं",
+    "hideText": "मूल टेक्स्ट छिपाएं",
+    "hiddenBy": "{{plugin}} ने छिपाया"
   },
   "command": {
-    "group": "Plugin commands",
-    "keys": "↑↓ choose · Tab complete · Enter run · Esc close",
-    "unavailable": "This command is not available right now.",
-    "failed": "The command could not be run. Please try again."
+    "group": "प्लगइन कमांड",
+    "keys": "↑↓ चुनें · Tab पूरा करें · Enter चलाएं · Esc बंद करें",
+    "unavailable": "यह कमांड अभी उपलब्ध नहीं है।",
+    "failed": "कमांड नहीं चल सका। कृपया फिर से कोशिश करें।"
   }
 }

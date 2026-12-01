@@ -1,7 +1,7 @@
 {
-  "tooNew": "Needs Mumcord {{version}} or newer",
-  "heldForApi": "Update available after updating Mumcord",
-  "updateMumcord": "Update Mumcord",
-  "oldMajor": "Built for an older Mumcord – may not work",
-  "deprecated": "{{plugin}} uses an older plugin interface that Mumcord still supports."
+  "tooNew": "Mumcord {{version}} या नया चाहिए",
+  "heldForApi": "Mumcord अपडेट करने के बाद अपडेट उपलब्ध होगा",
+  "updateMumcord": "Mumcord अपडेट करें",
+  "oldMajor": "पुराने Mumcord के लिए बना है – शायद काम न करे",
+  "deprecated": "{{plugin}} एक पुराना प्लगइन इंटरफ़ेस इस्तेमाल करता है, जिसे Mumcord अब भी सपोर्ट करता है।"
 }

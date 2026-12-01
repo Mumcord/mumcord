@@ -1,34 +1,34 @@
 {
-  "type": "Plugin",
+  "type": "प्लगइन",
   "autoOff": {
-    "title": "{{name}} was turned off",
-    "body": "Turned off after repeated crashes",
-    "open": "Show in Plugins"
+    "title": "{{name}} को बंद कर दिया गया",
+    "body": "बार-बार क्रैश होने के बाद बंद किया गया",
+    "open": "प्लगइन में दिखाएं"
   },
   "pictureRefused": {
-    "title": "{{name}} couldn't use the picture",
-    "body": "This picture can't be used. Use a PNG, JPEG or WebP file up to 10 MB."
+    "title": "{{name}} इमेज इस्तेमाल नहीं कर सका",
+    "body": "यह इमेज इस्तेमाल नहीं हो सकती। 10 MB तक की PNG, JPEG या WebP फ़ाइल चुनें।"
   },
   "update": {
-    "title": "Update for {{name}}",
-    "body": "Version {{version}} is waiting in the Updates tab",
-    "open": "Show updates"
+    "title": "{{name}} के लिए अपडेट",
+    "body": "वर्शन {{version}} अपडेट टैब में इंतज़ार कर रहा है",
+    "open": "अपडेट दिखाएं"
   },
   "suggestion": {
-    "title": "This server uses {{name}}",
-    "noReason": "Suggested by the server",
-    "install": "Install…",
-    "installLabel": "Install {{name}}",
-    "addRepositoryLabel": "Add repository for {{name}}",
-    "details": "View details",
-    "detailsLabel": "Details of {{name}}",
-    "notNow": "Not now",
-    "notNowLabel": "Hide {{name}} for now",
-    "dontAsk": "Don't ask again for this server",
-    "recommended": "Recommended",
-    "official": "Official",
-    "unofficial": "Unofficial · {{host}}",
-    "footer": "Suggestions never install anything by themselves. The server isn't told what you install."
+    "title": "यह सर्वर {{name}} इस्तेमाल करता है",
+    "noReason": "सर्वर का सुझाव",
+    "install": "इंस्टॉल करें…",
+    "installLabel": "{{name}} इंस्टॉल करें",
+    "addRepositoryLabel": "{{name}} के लिए रिपॉज़िटरी जोड़ें",
+    "details": "जानकारी देखें",
+    "detailsLabel": "{{name}} की जानकारी",
+    "notNow": "अभी नहीं",
+    "notNowLabel": "{{name}} को फ़िलहाल छिपाएं",
+    "dontAsk": "इस सर्वर के लिए दोबारा न पूछें",
+    "recommended": "सुझाया गया",
+    "official": "आधिकारिक",
+    "unofficial": "गैर-आधिकारिक · {{host}}",
+    "footer": "सुझाव अपने-आप कभी कुछ इंस्टॉल नहीं करते। सर्वर को नहीं बताया जाता कि आप क्या इंस्टॉल करते हैं।"
   },
-  "failed": "That did not work. Please try again."
+  "failed": "यह नहीं हो सका। कृपया फिर से कोशिश करें।"
 }

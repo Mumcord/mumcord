@@ -1,22 +1,22 @@
 {
-  "title": "Plugins",
-  "tabsLabel": "Plugin sections",
+  "title": "प्लगइन",
+  "tabsLabel": "प्लगइन सेक्शन",
   "tabs": {
-    "installed": "Installed",
-    "browse": "Browse",
-    "updates": "Updates",
-    "repositories": "Repositories",
-    "developer": "Developer"
+    "installed": "इंस्टॉल किए गए",
+    "browse": "ब्राउज़ करें",
+    "updates": "अपडेट",
+    "repositories": "रिपॉज़िटरी",
+    "developer": "डेवलपर"
   },
-  "turnOffAll": "Turn off all plugins",
-  "allOff": "All plugins are turned off. They stay off, also after a restart, until you turn them on again.",
-  "noPlugins": "Plugins are off for this session (started with --no-plugins).",
-  "loadFailed": "Plugins could not be loaded.",
+  "turnOffAll": "सभी प्लगइन बंद करें",
+  "allOff": "सभी प्लगइन बंद हैं। जब तक आप इन्हें फिर से चालू नहीं करते, ये बंद रहेंगे, रीस्टार्ट के बाद भी।",
+  "noPlugins": "इस सेशन के लिए प्लगइन बंद हैं (--no-plugins के साथ शुरू किया गया)।",
+  "loadFailed": "प्लगइन लोड नहीं हो सके।",
   "palette": {
-    "label": "Command palette",
-    "placeholder": "Type a command",
-    "empty": "No matching command",
-    "openPlugins": "Plugins",
-    "turnOffAll": "Turn off all plugins"
+    "label": "कमांड पैलेट",
+    "placeholder": "कोई कमांड टाइप करें",
+    "empty": "कोई मिलता-जुलता कमांड नहीं",
+    "openPlugins": "प्लगइन",
+    "turnOffAll": "सभी प्लगइन बंद करें"
   }
 }

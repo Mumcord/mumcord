@@ -1,9 +1,9 @@
 {
-  "region": "{{plugin}} side panel",
-  "close": "Close {{plugin}} side panel",
-  "resize": "Resize {{plugin}} side panel",
-  "failed": "{{plugin}} side panel could not be closed. Please try again.",
-  "options": "{{plugin}} options",
-  "details": "Plugin details",
-  "closePanel": "Close panel"
+  "region": "{{plugin}} साइड पैनल",
+  "close": "{{plugin}} साइड पैनल बंद करें",
+  "resize": "{{plugin}} साइड पैनल का साइज़ बदलें",
+  "failed": "{{plugin}} साइड पैनल बंद नहीं हो सका। कृपया फिर से कोशिश करें।",
+  "options": "{{plugin}} के विकल्प",
+  "details": "प्लगइन का विवरण",
+  "closePanel": "पैनल बंद करें"
 }

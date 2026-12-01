@@ -1,35 +1,35 @@
 {
-  "hint": "Load an unpacked plugin folder to test it. Developer plugins are not signed, are never official and cannot get net.http, secrets or ui.webview. They are unloaded when Developer mode is turned off.",
-  "load": "Load plugin folder…",
-  "pickFolder": "Choose the plugin folder",
-  "empty": "No developer plugin is loaded.",
-  "listLabel": "Developer plugins",
-  "label": "Developer plugin",
+  "hint": "किसी प्लगइन को टेस्ट करने के लिए उसका अनपैक किया हुआ फ़ोल्डर लोड करें। डेवलपर प्लगइन साइन नहीं होते, कभी आधिकारिक नहीं होते और उन्हें net.http, secrets या ui.webview नहीं मिल सकता। डेवलपर मोड बंद करने पर वे अनलोड हो जाते हैं।",
+  "load": "प्लगइन फ़ोल्डर लोड करें…",
+  "pickFolder": "प्लगइन फ़ोल्डर चुनें",
+  "empty": "कोई डेवलपर प्लगइन लोड नहीं है।",
+  "listLabel": "डेवलपर प्लगइन",
+  "label": "डेवलपर प्लगइन",
   "status": {
-    "running": "Running",
-    "off": "Off",
-    "backingOff": "Restarting after a crash",
-    "autoOff": "Turned off after repeated crashes",
-    "allOff": "All plugins are off",
-    "noPlugins": "Plugins are off for this session",
-    "notLoaded": "Could not be loaded"
+    "running": "चल रहा है",
+    "off": "बंद",
+    "backingOff": "क्रैश के बाद फिर से शुरू हो रहा है",
+    "autoOff": "बार-बार क्रैश होने के बाद बंद किया गया",
+    "allOff": "सभी प्लगइन बंद हैं",
+    "noPlugins": "इस सेशन के लिए प्लगइन बंद हैं",
+    "notLoaded": "लोड नहीं हो सका"
   },
-  "showLog": "Show log of {{name}}",
-  "reload": "Reload {{name}}",
-  "unload": "Unload {{name}}",
-  "logLabel": "Log of {{name}}",
-  "logTitle": "Log of {{name}}",
-  "logEmpty": "No log lines yet.",
+  "showLog": "{{name}} का लॉग दिखाएं",
+  "reload": "{{name}} रीलोड करें",
+  "unload": "{{name}} अनलोड करें",
+  "logLabel": "{{name}} का लॉग",
+  "logTitle": "{{name}} का लॉग",
+  "logEmpty": "अभी लॉग में कोई लाइन नहीं है।",
   "level": {
-    "debug": "Debug",
-    "info": "Info",
-    "warn": "Warning",
-    "error": "Error"
+    "debug": "डीबग",
+    "info": "जानकारी",
+    "warn": "चेतावनी",
+    "error": "गड़बड़ी"
   },
   "errors": {
-    "load": "The plugin folder could not be loaded.",
-    "reload": "The plugin could not be reloaded.",
-    "unload": "The plugin could not be unloaded.",
-    "log": "The log could not be read."
+    "load": "प्लगइन फ़ोल्डर लोड नहीं हो सका।",
+    "reload": "प्लगइन रीलोड नहीं हो सका।",
+    "unload": "प्लगइन अनलोड नहीं हो सका।",
+    "log": "लॉग पढ़ा नहीं जा सका।"
   }
 }
