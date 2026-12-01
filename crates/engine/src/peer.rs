@@ -148,6 +148,9 @@ pub struct RelayInfo {
     pub registered_only: bool,
     /// The relay speaks the Bovnar media profile (announced `mv`, FR-7.96).
     pub media: bool,
+    /// Version of the relay software (announced `rv`, #959); `None` when the relay or its bot
+    /// is too old to announce one, and without an announced relay.
+    pub version: Option<String>,
     /// The announced relay's certificate fingerprint.
     pub fingerprint: Option<String>,
     /// The trusted relay's fingerprint while a changed relay waits for trust (#600), so the user
@@ -198,6 +201,8 @@ struct Announcer {
     name: String,
     pair: Pair,
     ann: RelayAnnouncement,
+    /// The relay's version as announced next to `ann` (`rv`, #959).
+    version: Option<String>,
 }
 
 impl Announcer {
@@ -335,6 +340,7 @@ impl ServerRelay {
             broadcast_max: announcer.ann.broadcast,
             registered_only: announcer.ann.registered_only,
             media: announcer.ann.media,
+            version: announcer.version.clone(),
             fingerprint: Some(announcer.pair.fp.clone()),
             previous_fingerprint: if untrusted {
                 self.pin.as_ref().map(|p| p.relay_fp.clone())
@@ -614,6 +620,7 @@ impl Relays {
                         fp: hex(&ann.fingerprint),
                     },
                     ann,
+                    version: mumcord_p2p::relay_version(&data.data),
                 };
                 self.on_announcement(ctx, announcer);
             }
@@ -1432,6 +1439,7 @@ mod tests {
                 fp: hex(&ann.fingerprint),
             },
             ann,
+            version: None,
         }
     }
 
@@ -1472,6 +1480,7 @@ mod tests {
         let info = relay.info();
         assert_eq!(info.status, RelayStatus::Available);
         assert_eq!(info.bots, ["bot5"]);
+        assert_eq!(info.version, None, "the bot announced no relay version");
         assert_eq!(info.host.as_deref(), Some("relay.test"));
         assert_eq!(info.first_seen, Some(7));
         assert_eq!(relay.usable().map(|a| a.session), Ok(5));
@@ -1480,6 +1489,12 @@ mod tests {
             relay.announce(announcer(5, BOT, ann(1, RelayState::Up, 2))),
             Announced::Accepted { pin: None }
         );
+        // A newer bot also announces the relay's version (#959).
+        relay.announce(Announcer {
+            version: Some("0.3.1".to_owned()),
+            ..announcer(5, BOT, ann(1, RelayState::Up, 3))
+        });
+        assert_eq!(relay.info().version.as_deref(), Some("0.3.1"));
     }
 
     #[test]
