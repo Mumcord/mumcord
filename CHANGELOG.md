@@ -10,6 +10,7 @@
 ### Internal
 
 - The local test environment can start a Mumble 1.6 release candidate server (`testenv/up.sh v16`, 1.6.1001) next to the 1.5, 1.4 and 1.3 servers.
+- `mumble-client-protocol` 0.1 → 0.2, the release that knows the Mumble 1.6 additions to the protocol; the "no new connections" refusal is now recognised by its name. Bans and user statistics behave as before.
 
 ## [0.10.0] - 2026-11-30
 

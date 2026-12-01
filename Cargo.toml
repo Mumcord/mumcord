@@ -28,7 +28,7 @@ repository = "https://github.com/Mumcord/mumcord"
 [workspace.dependencies]
 # The Mumble protocol (control channel, state, voice transport); it started as crates/protocol and
 # now lives in its own repository (https://github.com/Mumcord/mumble-client-protocol).
-mumble-client-protocol = "0.1"
+mumble-client-protocol = "0.2"
 
 # Internal crates
 # The version is the minor series: crates.io needs it for the publish of the crates that depend on it (mumcord-audio, mumcord-p2p, mumcord-plugins, mumcord-plugin), and it only changes with a minor/major bump.
