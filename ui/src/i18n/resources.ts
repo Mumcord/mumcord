@@ -1,6 +1,6 @@
 import type { Language } from "../api";
 
-/** The 24 official EU languages (FR-1.36) plus Simplified Chinese and Klingon, as stored in the
+/** The 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi and Klingon, as stored in the
  * settings: ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`). */
 export const SUPPORTED_LANGUAGES = [
   "bg",
@@ -14,6 +14,7 @@ export const SUPPORTED_LANGUAGES = [
   "fi",
   "fr",
   "ga",
+  "hi",
   "hr",
   "hu",
   "it",
@@ -44,6 +45,7 @@ export const ENDONYMS: Record<Language, string> = {
   fi: "Suomi",
   fr: "Français",
   ga: "Gaeilge",
+  hi: "हिन्दी",
   hr: "Hrvatski",
   hu: "Magyar",
   it: "Italiano",
@@ -74,6 +76,7 @@ export const ENGLISH_NAMES: Record<Language, string> = {
   fi: "Finnish",
   fr: "French",
   ga: "Irish",
+  hi: "Hindi",
   hr: "Croatian",
   hu: "Hungarian",
   it: "Italian",

@@ -2517,6 +2517,11 @@ export type ErrorCode =
 "certificateChanged" | 
 /**  The server is too old for this feature (e.g. following needs 1.4). */
 "serverTooOld" | 
+/**
+ *  The server takes no new connections at the moment (Mumble 1.6 and newer, e.g. while its
+ *  database is read-only).
+ */
+"noNewConnections" | 
 /**  The server's ACL denied the action; `message` carries the server's reason. */
 "permissionDenied" | 
 /**  The server's channel-listener limit is reached. */
@@ -3136,10 +3141,10 @@ export type KnownGame = {
 };
 
 /**
- *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese and Klingon,
+ *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi and Klingon,
  *  serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`).
  */
-export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hr" | "hu" | "it" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "tlh" | "zh";
+export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hi" | "hr" | "hu" | "it" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "tlh" | "zh";
 
 /**
  *  Estimated mouth-to-ear latency and its parts (issue #156), in microseconds (integers, as
@@ -4768,6 +4773,11 @@ export type RelayInfo = {
 	broadcastMax: number | null,
 	/**  The relay only serves registered users (#601), so a guest sees why before trying. */
 	registeredOnly: boolean,
+	/**
+	 *  Version of the relay software ("Mumpeer version", #959); `null` when the relay does not
+	 *  announce one (an older mumpeer or mumbot) and without an announced relay.
+	 */
+	version: string | null,
 	/**  The announced relay's certificate fingerprint. */
 	fingerprint: string | null,
 	/**  The trusted relay's fingerprint while a changed relay waits for trust (#600). */
@@ -4867,6 +4877,18 @@ export type RepositoryView = {
 
 /**  A Mumble permission, as named in a refusal (#248). */
 export type Right = "write" | "traverse" | "enter" | "speak" | "muteDeafen" | "move" | "makeChannel" | "linkChannel" | "whisper" | "textMessage" | "makeTempChannel" | "listen" | "kick" | "ban" | "register" | "selfRegister" | "resetUserContent";
+
+/**
+ *  Voice packet figures within the last `windowSecs` seconds (the length is a server setting),
+ *  in both directions like `lossPercent` and `latePercent` of [`UserStats`].
+ */
+export type RollingUserStats = {
+	windowSecs: number,
+	/**  0–100; `null` when no voice packet was counted within the window. */
+	lossPercent: number | null,
+	/**  0–100; `null` when no voice packet was counted within the window. */
+	latePercent: number | null,
+};
 
 /**  Texts of a save dialog, translated by the UI. */
 export type SaveDialog = {
@@ -5856,6 +5878,11 @@ export type UserStats = {
 	/**  Late voice packets in both directions since the person connected, 0–100. */
 	latePercent: number | null,
 	bandwidthKbps: number | null,
+	/**
+	 *  Loss and late packets over the server's recent time window; `null` unless the server is
+	 *  Mumble 1.6 or newer and sent them.
+	 */
+	rolling: RollingUserStats | null,
 	/**
 	 *  Client release, e.g. "Mumble 1.5.735" or "Mumcord 1.2.0". Untrusted: render as plain
 	 *  text (control characters already removed, at most 64 characters).

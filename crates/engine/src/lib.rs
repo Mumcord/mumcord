@@ -96,7 +96,7 @@ pub use session::{
 pub use session::{DenialKind, Right};
 #[cfg(feature = "mumble-import")]
 pub use session::{MumbleImportChoice, MumbleImportPreview, MumbleImportResult};
-pub use stats::UserStatsView;
+pub use stats::{RollingStatsView, UserStatsView};
 pub use watch_party::{
     HISTORY_MAX, HistoryItem, PLAYLIST_MAX, PlaylistEntry, WatchAction, WatchCommand,
     WatchPartyView,

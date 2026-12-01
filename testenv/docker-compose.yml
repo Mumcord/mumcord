@@ -21,6 +21,16 @@ services:
     ports: ["${PORT_V15:-64738}:64738/tcp", "${PORT_V15:-64738}:64738/udp"]
     volumes: ["./${DATA_ROOT:-data}/v15:/data", "./certs/${CERT_SET:-A}:/certs:ro"]
 
+  # Mumble 1.6 release candidate 2 (issue #955); move to the stable 1.6 image once it is out.
+  v16:
+    <<: *mumble
+    image: mumblevoip/mumble-server:v1.6.1001-0
+    environment:
+      <<: *mumble-env
+      MUMBLE_CONFIG_REGISTERNAME: Mumcord Test Server 1.6
+    ports: ["${PORT_V16:-64743}:64738/tcp", "${PORT_V16:-64743}:64738/udp"]
+    volumes: ["./${DATA_ROOT:-data}/v16:/data", "./certs/${CERT_SET:-A}:/certs:ro"]
+
   # Second 1.5 server for multi-server tests (a different server to connect to at the same time).
   v15b:
     <<: *mumble

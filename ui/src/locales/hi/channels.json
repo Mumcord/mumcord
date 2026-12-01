@@ -1,0 +1,138 @@
+{
+  "tree": {
+    "label": "चैनल",
+    "hint": "Enter: चैट दिखाएं · Shift+Enter या डबल-क्लिक: जुड़ें · ऐरो कुंजियां: आगे-पीछे जाएं, फैलाएं, समेटें · Menu कुंजी: चैनल के विकल्प · Ctrl-क्लिक या Ctrl+Space: लोग चुनें",
+    "join": "जुड़ें",
+    "you": "(आप)",
+    "youAreHere": "आप यहां हैं",
+    "people_one": "{{count}} व्यक्ति",
+    "people_other": "{{count}} लोग",
+    "stack": {
+      "some": "{{total}} में से {{shown}} लोग: {{names}} और {{rest}} और",
+      "all_one": "{{count}} व्यक्ति: {{names}}",
+      "all_other": "{{count}} लोग: {{names}}",
+      "person": "{{name}} ({{status}})"
+    },
+    "showAll": "सभी दिखाएं ({{total}})",
+    "showFewer": "कम दिखाएं",
+    "jump": "मेरे चैनल पर जाएं",
+    "locked": "लॉक है",
+    "temporary": "अस्थायी",
+    "linked": "लिंक है",
+    "full": "चैनल भरा है",
+    "fullPlaces": "चैनल भरा है, {{places}}",
+    "places_one": "{{count}} में से {{taken}} जगह भरी है",
+    "places_other": "{{count}} में से {{taken}} जगहें भरी हैं"
+  },
+  "status": {
+    "listening": "सिर्फ़ सुन रहे हैं",
+    "talking": "बोल रहे हैं",
+    "muted": "म्यूट है",
+    "deafened": "डेफ़न है",
+    "serverMuted": "सर्वर ने म्यूट किया है",
+    "serverDeafened": "सर्वर ने डेफ़न किया है",
+    "suppressed": "रोका गया (यहां बोल नहीं सकते)",
+    "localMuted": "आपके लिए म्यूट है",
+    "unregistered": "रजिस्टर्ड नहीं",
+    "prioritySpeaker": "प्रायोरिटी स्पीकर"
+  },
+  "mumcordBadge": "Mumcord इस्तेमाल करते हैं",
+  "botBadge": "बॉट",
+  "bots": {
+    "title": "इस सर्वर पर बॉट ({{total}})",
+    "inChannel": "{{channel}} में",
+    "modules": {
+      "peer": "रिले",
+      "music": "म्यूज़िक चलाता है",
+      "history": "चैट हिस्ट्री",
+      "webhook": "वेबहुक"
+    }
+  },
+  "statusTip": {
+    "registered": "इस सर्वर पर रजिस्टर्ड",
+    "listening": "सिर्फ़ सुन रहे हैं",
+    "muted": "म्यूट है",
+    "deafened": "डेफ़न है",
+    "serverMuted": "सर्वर ने म्यूट किया है",
+    "serverDeafened": "सर्वर ने डेफ़न किया है",
+    "suppressed": "रोका गया – इस चैनल में बोल नहीं सकते",
+    "localMuted": "आपके लिए म्यूट है",
+    "unregistered": "इस सर्वर पर रजिस्टर्ड नहीं (मेहमान)",
+    "nowPlaying": "{{track}} सुन रहे हैं",
+    "nowGaming": "{{game}} खेल रहे हैं",
+    "weakConnection": "कमज़ोर कनेक्शन – ज़्यादा पिंग या पैकेट लॉस",
+    "positional": "पोज़िशनल ऑडियो चालू है",
+    "prioritySpeaker": "प्रायोरिटी स्पीकर – बाकी सबसे ऊपर सुनाई देते हैं"
+  },
+  "announce": {
+    "joined": "{{name}} आपके चैनल से जुड़े",
+    "left": "{{name}} ने आपका चैनल छोड़ा",
+    "talking": "{{name}} बोल रहे हैं"
+  },
+  "errors": {
+    "joinDenied": "आपको इस चैनल में जाने की अनुमति नहीं है।",
+    "joinFailed": "चैनल से नहीं जुड़ सके। कृपया फिर से कोशिश करें।",
+    "notConnected": "किसी सर्वर से कनेक्ट नहीं है।",
+    "moveFailed": "इस व्यक्ति को ले जाया नहीं जा सका।"
+  },
+  "empty": {
+    "disconnected": "कनेक्ट नहीं है। चैनल देखने के लिए कोई सर्वर चुनें।",
+    "loading": "चैनल लोड हो रहे हैं…",
+    "syncingBig": "बड़ा सर्वर सिंक हो रहा है…"
+  },
+  "search": {
+    "label": "चैनल और लोग खोजें",
+    "clear": "खोज मिटाएं",
+    "empty": "“{{query}}” से कोई चैनल या व्यक्ति मेल नहीं खाता।",
+    "count": "{{channels}}, {{people}}",
+    "channels_one": "{{count}} चैनल",
+    "channels_other": "{{count}} चैनल",
+    "people_one": "{{count}} व्यक्ति",
+    "people_other": "{{count}} लोग",
+    "shortcut": "Ctrl K"
+  },
+  "section": {
+    "state": {
+      "connected": "कनेक्ट है",
+      "connecting": "कनेक्ट हो रहा है",
+      "reconnecting": "फिर से कनेक्ट हो रहा है…",
+      "disconnected": "डिस्कनेक्ट है"
+    },
+    "online": "{{count}} ऑनलाइन",
+    "onlinePing": "{{count}} ऑनलाइन · {{ping}} ms"
+  },
+  "moveTo": {
+    "title": "लोगों को ले जाएं",
+    "channel": "चैनल",
+    "search": "चैनल खोजें",
+    "noMatch": "कोई चैनल मेल नहीं खाता।",
+    "hint": "वह चैनल चुनें जिसमें लोगों को ले जाना है।",
+    "from": "{{channel}} से",
+    "question": "{{people}} को {{from}} से {{to}} में ले जाएं?",
+    "questionNoSource": "{{people}} को {{to}} में ले जाएं?",
+    "confirm": "ले जाएं",
+    "failed": "कुछ लोगों को ले जाया नहीं जा सका।",
+    "resultTitle": "लोगों को ले जाया जा रहा है",
+    "resultAll": "{{people}} को {{channel}} में ले जाया गया।",
+    "resultSome": "{{people}} में से {{moved}} को {{channel}} में ले जाया गया। बाकी के लिए मना कर दिया गया।",
+    "busy": "लोगों को पहले से ले जाया जा रहा है…"
+  },
+  "drag": {
+    "into": "{{channel}} के अंदर ले जाएं",
+    "above": "{{channel}} के ऊपर रखें",
+    "below": "{{channel}} के नीचे रखें",
+    "self": "खुद के अंदर नहीं जा सकता",
+    "subChannel": "अपने ही उप-चैनल के अंदर नहीं जा सकता",
+    "confirmTitle": "“{{channel}}” को ले जाएं?",
+    "alongAll": "{{channel}} के साथ उसके {{subChannels}} और {{people}} भी जाएंगे।",
+    "alongSubChannels": "{{channel}} के साथ उसके {{subChannels}} भी जाएंगे।",
+    "alongPeople": "{{channel}} के साथ उसमें मौजूद {{people}} भी जाएंगे।",
+    "alongNone": "सिर्फ़ {{channel}} जाएगा; यह खाली है।",
+    "subChannels_one": "{{count}} उप-चैनल",
+    "subChannels_other": "{{count}} उप-चैनल",
+    "pathTo": "से",
+    "confirm": "ले जाएं",
+    "failedTitle": "{{channel}} को ले जाया नहीं जा सका",
+    "refusedParent": "आपके पास चैनलों को {{channel}} के अंदर ले जाने की अनुमति नहीं है।"
+  }
+}

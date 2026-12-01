@@ -56,7 +56,7 @@ use tokio::task::JoinSet;
 pub use peer::{
     BroadcastErrorReason, BroadcastId, BroadcastKind, CAMERA_FEATURE, MAX_PEER_BYTES,
     MEDIA_VERSION, PEER_DATA_ID, PEER_VERSION, PeerError, PeerMessage, RelayAnnouncement,
-    RelayState, RelayToken, RelayUse, RequestId, TokenErrorReason,
+    RelayState, RelayToken, RelayUse, RequestId, TokenErrorReason, relay_version,
 };
 pub use quinn;
 pub use relay::{

@@ -11,6 +11,7 @@
   "relay": {
     "mumbot": "Mumbot",
     "relay": "Mumpeer perdavimo mazgas",
+    "mumpeerVersion": "Mumpeer versija",
     "yes": "Taip",
     "yesNamed": "Taip ({{names}})",
     "no": "Ne",

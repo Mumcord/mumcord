@@ -19,6 +19,9 @@ pub enum ErrorKind {
     CertificateRejected,
     CertificateChanged,
     ServerTooOld,
+    /// The server takes no new connections at the moment, e.g. while its database is read-only
+    /// (Mumble 1.6 and newer).
+    NoNewConnections,
     /// The server banned the user while connected; `message` is the reason the server gave
     /// (untrusted text, may be empty). Only reported when the server says so: a stock server
     /// tells a banned client nothing at connect time, where a ban shows up as

@@ -23,6 +23,7 @@ const RELAY: RelayInfo = {
   uses: ["images", "files", "screenShare"],
   broadcastMax: 25,
   registeredOnly: false,
+  version: null,
   fingerprint: null,
   previousFingerprint: null,
 };
@@ -51,6 +52,23 @@ describe("relay allows row", () => {
   });
 });
 
+describe("mumpeer version row (#959)", () => {
+  it("shows the version the relay announces as plain text", () => {
+    view({ ...RELAY, version: "0.3.1" });
+    expect(valueOf("Mumpeer version")).toBe("0.3.1");
+  });
+
+  it("shows a dash like its neighbours when the relay announces no version", () => {
+    view(RELAY);
+    expect(valueOf("Mumpeer version")).toBe("—");
+  });
+
+  it("is hidden on a server without a relay", () => {
+    view({ ...RELAY, bots: [], host: null, status: { kind: "none" }, uses: [] });
+    expect(screen.queryByText("Mumpeer version")).toBeNull();
+  });
+});
+
 afterEach(() => {
   setApi(undefined);
 });
@@ -65,6 +83,7 @@ describe("RelayRowsView", () => {
       uses: [],
       broadcastMax: null,
       registeredOnly: false,
+      version: null,
       fingerprint: null,
       previousFingerprint: null,
     });
@@ -115,6 +134,7 @@ describe("RelayRowsView", () => {
       uses: [],
       broadcastMax: null,
       registeredOnly: false,
+      version: null,
       fingerprint: null,
       previousFingerprint: null,
     });

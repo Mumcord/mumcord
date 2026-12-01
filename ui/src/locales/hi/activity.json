@@ -1,0 +1,48 @@
+{
+  "tab": {
+    "tabsLabel": "सदस्यों का कॉलम",
+    "members": "सदस्य",
+    "activity": "गतिविधि"
+  },
+  "you": "आप",
+  "selfName": "आप",
+  "someone": "कोई",
+  "verb": {
+    "connected": "कनेक्ट हुए",
+    "disconnected": "डिस्कनेक्ट हुए",
+    "moved": "ने चैनल बदला",
+    "screenShareStarted": "ने स्क्रीन शेयर शुरू किया",
+    "screenShareStopped": "ने स्क्रीन शेयर बंद किया",
+    "watchPartyStarted": "ने वॉच पार्टी शुरू की",
+    "watchPartyStopped": "ने वॉच पार्टी बंद की",
+    "pluginActivityStarted": "ने {{plugin}} शुरू किया",
+    "pluginActivityStopped": "ने {{plugin}} बंद किया",
+    "pluginEvent": "“{{text}}”",
+    "kicked": "को किक किया गया",
+    "banned": "को बैन किया गया",
+    "kickedBy": "को {{name}} ने किक किया",
+    "bannedBy": "को {{name}} ने बैन किया"
+  },
+  "channel": "# {{channel}}",
+  "plugin": "प्लगइन",
+  "live": "लाइव",
+  "watch": "देखें",
+  "join": "जुड़ें",
+  "today": "आज",
+  "yesterday": "कल",
+  "empty": "अभी कोई गतिविधि नहीं।",
+  "rowLabel": {
+    "screenShare": "{{action}}: {{name}} का स्क्रीन शेयर",
+    "watchParty": "{{action}}: {{name}} की वॉच पार्टी",
+    "pluginActivity": "{{action}}: {{name}} का {{plugin}}",
+    "pluginEvent": "{{action}}: {{plugin}}"
+  },
+  "joinPartyFailed": "वॉच पार्टी से नहीं जुड़ सके।",
+  "joinActivityFailed": "प्लगइन गतिविधि से नहीं जुड़ सके।",
+  "earlier": "पहले",
+  "earlierLabel": "पहले, इस सेशन से पहले का",
+  "notice": {
+    "body": "{{name}} {{action}}",
+    "bodyInChannel": "#{{channel}} में {{name}} {{action}}"
+  }
+}

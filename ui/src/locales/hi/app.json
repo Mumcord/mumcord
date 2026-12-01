@@ -1,0 +1,29 @@
+{
+  "regions": {
+    "servers": "सर्वर",
+    "channels": "चैनल",
+    "chat": "चैट",
+    "members": "सदस्य",
+    "userPanel": "आपकी स्थिति"
+  },
+  "skipLinks": {
+    "label": "सीधे जाने के लिंक",
+    "chat": "सीधे चैट पर जाएं",
+    "channels": "सीधे चैनल पर जाएं"
+  },
+  "resize": {
+    "channels": "चैनल सूची का आकार बदलें",
+    "members": "सदस्य सूची का आकार बदलें"
+  },
+  "settings": {
+    "title": "सेटिंग्स"
+  },
+  "wizard": {
+    "title": "Mumcord में आपका स्वागत है"
+  },
+  "placeholder": "जल्द आ रहा है",
+  "startupError": {
+    "title": "Mumcord शुरू नहीं हो सका",
+    "description": "ऐप आपकी सेटिंग्स लोड नहीं कर सका। फिर से कोशिश करें; अगर फिर भी न हो, तो Mumcord को रीस्टार्ट करें।"
+  }
+}

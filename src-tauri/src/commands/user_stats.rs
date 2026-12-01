@@ -1,6 +1,6 @@
 //! Connection quality, client and OS of people from Mumble UserStats (FR-2.25 – FR-2.27).
 
-use mumcord_engine::{Engine, UserStatsView};
+use mumcord_engine::{Engine, RollingStatsView, UserStatsView};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::State;
@@ -23,6 +23,9 @@ pub struct UserStats {
     /// Late voice packets in both directions since the person connected, 0–100.
     pub late_percent: Option<f32>,
     pub bandwidth_kbps: Option<u32>,
+    /// Loss and late packets over the server's recent time window; `null` unless the server is
+    /// Mumble 1.6 or newer and sent them.
+    pub rolling: Option<RollingUserStats>,
     /// Client release, e.g. "Mumble 1.5.735" or "Mumcord 1.2.0". Untrusted: render as plain
     /// text (control characters already removed, at most 64 characters).
     pub client_release: Option<String>,
@@ -33,6 +36,28 @@ pub struct UserStats {
     pub os_version: Option<String>,
 }
 
+/// Voice packet figures within the last `windowSecs` seconds (the length is a server setting),
+/// in both directions like `lossPercent` and `latePercent` of [`UserStats`].
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct RollingUserStats {
+    pub window_secs: u32,
+    /// 0–100; `null` when no voice packet was counted within the window.
+    pub loss_percent: Option<f32>,
+    /// 0–100; `null` when no voice packet was counted within the window.
+    pub late_percent: Option<f32>,
+}
+
+impl From<RollingStatsView> for RollingUserStats {
+    fn from(v: RollingStatsView) -> Self {
+        Self {
+            window_secs: v.window_secs,
+            loss_percent: v.loss_percent,
+            late_percent: v.late_percent,
+        }
+    }
+}
+
 impl From<UserStatsView> for UserStats {
     fn from(v: UserStatsView) -> Self {
         Self {
@@ -41,6 +66,7 @@ impl From<UserStatsView> for UserStats {
             loss_percent: v.loss_percent,
             late_percent: v.late_percent,
             bandwidth_kbps: v.bandwidth_kbps,
+            rolling: v.rolling.map(Into::into),
             client_release: v.client_release,
             client_version: v.client_version,
             os: v.os,

@@ -1,0 +1,143 @@
+{
+  "inChannel_one": "{{channel}} में ({{count}})",
+  "inChannel_other": "{{channel}} में ({{count}})",
+  "noChannel": "कौन-कौन है, यह देखने के लिए कोई चैनल चुनें।",
+  "nobody": "यहां कोई नहीं है।",
+  "nobodyElse": "सर्वर पर और कोई नहीं है।",
+  "inOtherChannels": "दूसरे चैनलों में",
+  "you": "(आप)",
+  "registered": "रजिस्टर्ड",
+  "unregistered": "रजिस्टर्ड नहीं",
+  "talking": "बोल रहे हैं",
+  "quality": {
+    "label": "कनेक्शन",
+    "summary": "कनेक्शन: {{level}}",
+    "level": {
+      "good": "अच्छा",
+      "fair": "ठीक-ठाक",
+      "weak": "कमज़ोर",
+      "unknown": "अज्ञात"
+    },
+    "ping": "पिंग",
+    "loss": "पैकेट लॉस",
+    "late": "देर से आए पैकेट",
+    "lossRollingMinutes": "पैकेट लॉस (पिछले {{minutes}} मिनट)",
+    "lossRollingSeconds": "पैकेट लॉस (पिछले {{seconds}} सेकंड)",
+    "lateRollingMinutes": "देर से आए पैकेट (पिछले {{minutes}} मिनट)",
+    "lateRollingSeconds": "देर से आए पैकेट (पिछले {{seconds}} सेकंड)",
+    "bandwidth": "बैंडविड्थ",
+    "transport": "वॉइस ट्रांसपोर्ट",
+    "client": "क्लाइंट",
+    "os": "ऑपरेटिंग सिस्टम",
+    "ms": "{{value}} ms",
+    "percent": "{{value}} %",
+    "kbps": "{{value}} kbit/s"
+  },
+  "card": {
+    "close": "बंद करें",
+    "loadFailed": "प्रोफ़ाइल लोड नहीं हो सकी।",
+    "volume": "वॉल्यूम",
+    "volumeValue": "{{value}} %",
+    "localMute": "मेरे लिए म्यूट करें",
+    "sessionOnly": "इस व्यक्ति के पास सर्टिफ़िकेट नहीं है, इसलिए ये सेटिंग्स सिर्फ़ इसी सेशन तक रहती हैं।",
+    "sendPrivateMessage": "निजी मैसेज भेजें",
+    "privateMessage": "निजी मैसेज",
+    "localSettingsHint": "ये सिर्फ़ आपको दिखती हैं। बदलाव तुरंत सेव हो जाते हैं।",
+    "settingsFor": "{{name}} के लिए सेटिंग्स",
+    "hintMuted": "म्यूट है",
+    "hintVolume": "वॉल्यूम {{value}} %",
+    "localMuteHint": "आपको यह व्यक्ति सुनाई नहीं देगा।",
+    "privateNote": "निजी नोट",
+    "privateNoteHint": "यह नोट सिर्फ़ आप देख सकते हैं।",
+    "saved": "सेव हो गया"
+  },
+  "errors": {
+    "notConnected": "किसी सर्वर से कनेक्ट नहीं है।",
+    "generic": "यह नहीं हो सका। कृपया फिर से कोशिश करें।"
+  },
+  "menu": {
+    "label": "{{name}} के लिए कार्रवाइयां",
+    "viewProfile": "प्रोफ़ाइल देखें",
+    "sendMessage": "मैसेज भेजें",
+    "join": "{{channel}} से जुड़ें",
+    "joinFull": "यह चैनल भरा हुआ है।",
+    "joinLocked": "आपको इस चैनल में जाने की अनुमति नहीं है, या इसके लिए पासवर्ड चाहिए।",
+    "mute": "मेरे लिए म्यूट करें",
+    "connectionInfo": "कनेक्शन की जानकारी",
+    "chatRequestPending": "चैट रिक्वेस्ट लंबित है",
+    "revokeConsent": "चैट की सहमति वापस लें",
+    "moveToMe": "मेरे चैनल में ले जाएं",
+    "moveTo": "यहां ले जाएं"
+  },
+  "nowPlaying": {
+    "label": "अभी चल रहा है",
+    "listening": "सुन रहे हैं",
+    "paused": "रुका हुआ",
+    "progress": "प्लेबैक की प्रगति",
+    "position": "{{duration}} में से {{position}}"
+  },
+  "nowGaming": {
+    "label": "अभी खेल रहे हैं",
+    "playing": "खेल रहे हैं",
+    "playedFor": "{{time}} से",
+    "hoursMinutes": "{{hours}} घं {{minutes}} मि",
+    "minutes_one": "{{count}} मि",
+    "minutes_other": "{{count}} मि",
+    "join": "गेम से जुड़ें",
+    "joinTitle": "गेम से जुड़ें?",
+    "joinMessage": "Steam खुलेगा और उस सर्वर से कनेक्ट होगा जिस पर यह व्यक्ति {{game}} खेल रहा है। सिर्फ़ उन्हीं सर्वर से जुड़ें जिन पर आपको भरोसा है।",
+    "joinConfirm": "Steam खोलें",
+    "joinFailed": "Steam नहीं खुल सका।"
+  },
+  "preview": {
+    "privateMessage": "निजी मैसेज",
+    "fullProfile": "पूरी प्रोफ़ाइल"
+  },
+  "chatRequest": {
+    "title": "{{name}} को चैट रिक्वेस्ट",
+    "note": "नोट (वैकल्पिक)",
+    "counter": "{{count}} / {{max}}",
+    "counterLabel": "{{max}} में से {{count}} अक्षर इस्तेमाल हुए",
+    "send": "भेजें",
+    "failed": "चैट रिक्वेस्ट नहीं भेजी जा सकी। कृपया फिर से कोशिश करें।"
+  },
+  "toggle": {
+    "show": "सदस्य दिखाएं",
+    "hide": "सदस्य छिपाएं",
+    "showCount_one": "सदस्य दिखाएं ({{count}})",
+    "showCount_other": "सदस्य दिखाएं ({{count}})",
+    "talkingOne": "{{name}} बोल रहे हैं",
+    "talkingTwo": "{{first}} और {{second}} बोल रहे हैं",
+    "talkingMore_one": "{{name}} और {{count}} अन्य बोल रहे हैं",
+    "talkingMore_other": "{{name}} और {{count}} अन्य बोल रहे हैं"
+  },
+  "revokeConsent": {
+    "title": "{{name}} के लिए चैट की सहमति वापस लें?",
+    "message": "{{name}} के मैसेज आप तक फिर से पहुंचें, इसके लिए उन्हें नई मैसेज रिक्वेस्ट भेजनी होगी। आपकी चैट हिस्ट्री बनी रहती है।",
+    "confirm": "वापस लें",
+    "failed": "चैट की सहमति वापस नहीं ली जा सकी। कृपया फिर से कोशिश करें।"
+  },
+  "block": {
+    "menu": "ब्लॉक करें",
+    "unblock": "अनब्लॉक करें",
+    "title": "{{name}} को ब्लॉक करें?",
+    "onServer": "{{server}} पर",
+    "whatHappens": "क्या होगा",
+    "private": "{{name}} के निजी मैसेज नहीं दिखाए जाते और उनकी सूचना नहीं आती।",
+    "channelCollapsed": "{{name}} के चैनल मैसेज छोटे करके दिखाए जाते हैं। आप उन्हें फिर भी खोल सकते हैं।",
+    "channelHidden": "{{name}} के चैनल मैसेज छिपे रहते हैं।",
+    "voice": "{{name}} वॉइस में आपके लिए म्यूट हैं, व्हिस्पर समेत।",
+    "data": "{{name}} से कोई हिस्ट्री सिंक, इनवाइट या दूसरा Mumcord डेटा नहीं आता।",
+    "followsCert": "ब्लॉक {{name}} के सर्टिफ़िकेट से जुड़ा है, इसलिए नया नाम रखने से यह नहीं हटता।",
+    "nameOnly": "{{name}} के पास सर्टिफ़िकेट नहीं है, इसलिए ब्लॉक सिर्फ़ {{server}} पर इस नाम पर लागू होता है।",
+    "warning": "{{name}} अब भी आपको देख सकते हैं और आपके मैसेज पढ़ सकते हैं। Mumble में इसे सिर्फ़ आपकी तरफ़ से रोकने का कोई तरीका नहीं है। {{name}} को ब्लॉक के बारे में नहीं बताया जाता।",
+    "cancel": "रद्द करें",
+    "confirm": "{{name}} को ब्लॉक करें",
+    "done": "{{name}} ब्लॉक हैं।",
+    "failed": "{{name}} को ब्लॉक नहीं किया जा सका। कृपया फिर से कोशिश करें।",
+    "badge": "ब्लॉक है",
+    "collapsed": "ब्लॉक किए गए यूज़र का मैसेज",
+    "show": "दिखाएं",
+    "showLabel": "ब्लॉक किए गए यूज़र का मैसेज दिखाएं"
+  }
+}
