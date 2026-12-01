@@ -11,6 +11,7 @@
   "relay": {
     "mumbot": "Mumbot",
     "relay": "Mumpeer रिले",
+    "mumpeerVersion": "Mumpeer वर्शन",
     "yes": "हां",
     "yesNamed": "हां ({{names}})",
     "no": "नहीं",
