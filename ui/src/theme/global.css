@@ -60,6 +60,15 @@ h3 {
   letter-spacing: var(--letter-spacing-display);
 }
 
+/* Devanagari joins the letters of a word with one continuous headline, and any letter-spacing
+   tears that line apart. The tracking meant for Latin labels and titles is therefore off in
+   Hindi; !important because those rules are spread over many component stylesheets. */
+:lang(hi),
+:lang(hi)::before,
+:lang(hi)::after {
+  letter-spacing: normal !important;
+}
+
 a {
   color: var(--color-accent-text);
 }
