@@ -5,6 +5,11 @@
 ### Added
 
 - Klingon (tlhIngan Hol, in the Latin transcription) as a UI language, in the language picker and the tray menu (issue #947). It is only used when you pick it in Settings → General; Mumcord never chooses it from the system language
+- When a Mumble 1.6 server takes no new connections at the moment (for example while its database is read-only), Mumcord says so in plain words, in every language, instead of showing a generic refusal (issue #955).
+
+### Internal
+
+- The local test environment can start a Mumble 1.6 release candidate server (`testenv/up.sh v16`, 1.6.1001) next to the 1.5, 1.4 and 1.3 servers.
 
 ## [0.10.0] - 2026-11-30
 
