@@ -210,6 +210,11 @@ pub use crate::chat::sanitize_html;
 const LOCAL_NETWORK_PRIVACY: bool = cfg!(any(target_os = "macos", target_os = "ios"));
 
 /// Classifies a failed connection attempt.
+/// `Reject.RejectType.NoNewConnections`, added with Mumble 1.6. mumble-client-protocol 0.1 was
+/// built from the 1.5 definition and hands the value through as `RejectReason::Unknown`; match the
+/// named variant instead once a release of that crate has it.
+const REJECT_NO_NEW_CONNECTIONS: i32 = 9;
+
 pub fn connect_failure(err: &ConnectError) -> Failure {
     use ErrorKind as K;
     let e = |kind, msg: String| EngineError::new(kind, msg);
@@ -241,6 +246,7 @@ pub fn connect_failure(err: &ConnectError) -> Failure {
                 }
                 RejectReason::WrongVersion => K::ServerTooOld,
                 RejectReason::ServerFull => K::ServerUnreachable,
+                RejectReason::Unknown(REJECT_NO_NEW_CONNECTIONS) => K::NoNewConnections,
                 // The UI shows the server's own text for an unexplained refusal.
                 RejectReason::None | RejectReason::Unknown(_) => {
                     return Failure::Fatal(e(K::PermissionDenied, message.clone()));
@@ -561,6 +567,28 @@ mod tests {
         assert!(matches!(
             connect_failure(&ConnectError::Timeout),
             Failure::Transient(e) if e.kind == ErrorKind::ServerUnreachable
+        ));
+    }
+
+    #[test]
+    fn a_server_that_takes_no_new_connections_gets_its_own_code() {
+        // Mumble 1.6: Reject.RejectType.NoNewConnections = 9, e.g. while the database is read-only.
+        let failure = connect_failure(&ConnectError::Rejected {
+            reason: RejectReason::Unknown(9),
+            message: "Server is not accepting new connections".to_owned(),
+        });
+        assert!(matches!(
+            failure,
+            Failure::Fatal(e) if e.kind == ErrorKind::NoNewConnections
+        ));
+        // Any other unknown reason still shows the server's own text.
+        let failure = connect_failure(&ConnectError::Rejected {
+            reason: RejectReason::Unknown(77),
+            message: "Other".to_owned(),
+        });
+        assert!(matches!(
+            failure,
+            Failure::Fatal(e) if e.kind == ErrorKind::PermissionDenied && e.message == "Other"
         ));
     }
 

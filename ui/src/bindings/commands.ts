@@ -2517,6 +2517,11 @@ export type ErrorCode =
 "certificateChanged" | 
 /**  The server is too old for this feature (e.g. following needs 1.4). */
 "serverTooOld" | 
+/**
+ *  The server takes no new connections at the moment (Mumble 1.6 and newer, e.g. while its
+ *  database is read-only).
+ */
+"noNewConnections" | 
 /**  The server's ACL denied the action; `message` carries the server's reason. */
 "permissionDenied" | 
 /**  The server's channel-listener limit is reached. */

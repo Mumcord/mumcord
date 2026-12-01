@@ -39,6 +39,9 @@ pub enum ErrorCode {
     CertificateChanged,
     /// The server is too old for this feature (e.g. following needs 1.4).
     ServerTooOld,
+    /// The server takes no new connections at the moment (Mumble 1.6 and newer, e.g. while its
+    /// database is read-only).
+    NoNewConnections,
     /// The server's ACL denied the action; `message` carries the server's reason.
     PermissionDenied,
     /// The server's channel-listener limit is reached.
@@ -120,6 +123,7 @@ impl From<EngineError> for ApiError {
             ErrorKind::CertificateRejected => ErrorCode::CertificateRejected,
             ErrorKind::CertificateChanged => ErrorCode::CertificateChanged,
             ErrorKind::ServerTooOld => ErrorCode::ServerTooOld,
+            ErrorKind::NoNewConnections => ErrorCode::NoNewConnections,
             ErrorKind::Banned | ErrorKind::PermissionDenied => ErrorCode::PermissionDenied,
             ErrorKind::ListenerLimitReached => ErrorCode::ListenerLimitReached,
             ErrorKind::ServerLimitReached => ErrorCode::ServerLimitReached,

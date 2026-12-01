@@ -143,6 +143,7 @@
     "serverUnreachable": "Nie można połączyć się z serwerem. Sprawdź adres i port oraz czy masz dostęp do internetu.",
     "localNetwork": "Nie można połączyć się z serwerem. Jeśli jest w twojej sieci lokalnej, zezwól Mumcordowi na dostęp w sekcji Ustawienia systemowe → Prywatność i ochrona → Sieć lokalna i spróbuj ponownie.",
     "serverTooOld": "Serwer nie akceptuje tej wersji Mumcorda. Sprawdź, czy jest aktualizacja Mumcorda, lub zapytaj właściciela serwera.",
+    "noNewConnections": "Serwer nie przyjmuje teraz nowych połączeń. Spróbuj ponownie później lub zapytaj właściciela serwera.",
     "wrongPassword": "Hasło serwera jest nieprawidłowe. Edytuj serwer i wpisz właściwe hasło.",
     "nameInUse": "Twoja nazwa jest już używana lub zarejestrowana przez kogoś innego na tym serwerze. Edytuj serwer i wybierz inną nazwę.",
     "certificateRejected": "Weryfikacja certyfikatu nie powiodła się: certyfikat serwera nie został zaufany albo serwer nie zaakceptował twojej tożsamości. Spróbuj ponownie lub zapytaj właściciela serwera.",
