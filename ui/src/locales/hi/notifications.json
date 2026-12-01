@@ -1,0 +1,83 @@
+{
+  "region": "Notifications",
+  "channel": "#{{name}}",
+  "unknownChannel": "A channel",
+  "line": "{{sender}}: {{preview}}",
+  "groupedChannel_one": "{{count}} new message in {{name}}",
+  "groupedChannel_other": "{{count}} new messages in {{name}}",
+  "groupedPrivate_one": "{{count}} new message from {{name}}",
+  "groupedPrivate_other": "{{count}} new messages from {{name}}",
+  "image": "Sent an image",
+  "open": "Open chat",
+  "close": "Dismiss notification",
+  "mentionLine": "{{sender}} mentioned you: {{preview}}",
+  "withServer": "{{server}} · {{what}}",
+  "centre": {
+    "title": "Notifications",
+    "bellUnread_one": "Notifications, {{count}} unread",
+    "bellUnread_other": "Notifications, {{count}} unread",
+    "shortcut": "Ctrl+Shift+N",
+    "markAllRead": "Mark all as read",
+    "filterLabel": "Show notifications",
+    "filter": {
+      "all": "All",
+      "mentions": "Mentions",
+      "requests": "Requests",
+      "invites": "Invites",
+      "plugins": "Plugins"
+    },
+    "empty": "You're all caught up.",
+    "unread": "Unread",
+    "dndOn": "Do Not Disturb is on",
+    "dndOff": "Do Not Disturb is off",
+    "settings": "Notification settings",
+    "someone": "Someone",
+    "quoted": "“{{text}}”",
+    "mention": "{{name}} mentioned you",
+    "mentionGroup": "{{name}} mentioned everyone",
+    "reply": "{{name}} replied to your message",
+    "chatRequest": "{{name}} wants to chat with you",
+    "messageRequest": "Message request from {{name}}",
+    "messageRequestBody_one": "{{count}} message from a standard Mumble client",
+    "messageRequestBody_other": "{{count}} messages from a standard Mumble client",
+    "invite": {
+      "watchParty": "{{name}} invited you to a watch party",
+      "screenShare": "{{name}} is sharing their screen",
+      "card": "{{name}} sent you a card",
+      "theme": "{{name}} shared a theme with you"
+    },
+    "connection": "{{server}} unreachable",
+    "type": {
+      "chatRequest": "Chat request",
+      "messageRequest": "Message request",
+      "invite": "Invite",
+      "private": "Private message",
+      "connection": "Connection",
+      "update": "Update"
+    },
+    "accept": "Accept",
+    "decline": "Decline",
+    "join": "Join",
+    "watch": "Watch",
+    "open": "Open",
+    "dismiss": "Dismiss",
+    "dismissItem": "Dismiss: {{title}}",
+    "failed": "That did not work. Please try again.",
+    "block": "Block",
+    "update": {
+      "title": "Mumcord {{version}} is ready",
+      "body": "Restart to update",
+      "restart": "Restart to update",
+      "whatsNew": "What's new"
+    },
+    "relay": {
+      "title": "Relay changed on {{server}}",
+      "body": "Screen and file sharing are paused until you trust the new relay.",
+      "decision": "Needs your decision"
+    }
+  },
+  "suppressionFallback": {
+    "title": "Noise suppression too slow",
+    "text": "Too slow on this computer right now. Using “{{standard}}” until it keeps up."
+  }
+}

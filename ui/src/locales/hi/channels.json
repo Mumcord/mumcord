@@ -1,0 +1,138 @@
+{
+  "tree": {
+    "label": "Channels",
+    "hint": "Enter: show chat · Shift+Enter or double-click: join · Arrow keys: move, expand, collapse · Menu key: channel options · Ctrl-click or Ctrl+Space: pick people",
+    "join": "Join",
+    "you": "(you)",
+    "youAreHere": "you are here",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "stack": {
+      "some": "{{shown}} of {{total}} people: {{names}} and {{rest}} more",
+      "all_one": "{{count}} person: {{names}}",
+      "all_other": "{{count}} people: {{names}}",
+      "person": "{{name}} ({{status}})"
+    },
+    "showAll": "Show all ({{total}})",
+    "showFewer": "Show fewer",
+    "jump": "Jump to my channel",
+    "locked": "locked",
+    "temporary": "temporary",
+    "linked": "linked",
+    "full": "Channel full",
+    "fullPlaces": "Channel full, {{places}}",
+    "places_one": "{{taken}} of {{count}} place taken",
+    "places_other": "{{taken}} of {{count}} places taken"
+  },
+  "status": {
+    "listening": "listening only",
+    "talking": "talking",
+    "muted": "muted",
+    "deafened": "deafened",
+    "serverMuted": "muted by server",
+    "serverDeafened": "deafened by server",
+    "suppressed": "suppressed (cannot speak here)",
+    "localMuted": "muted for you",
+    "unregistered": "not registered",
+    "prioritySpeaker": "priority speaker"
+  },
+  "mumcordBadge": "Uses Mumcord",
+  "botBadge": "Bot",
+  "bots": {
+    "title": "Bots on this server ({{total}})",
+    "inChannel": "in {{channel}}",
+    "modules": {
+      "peer": "Relay",
+      "music": "Plays music",
+      "history": "Chat history",
+      "webhook": "Webhooks"
+    }
+  },
+  "statusTip": {
+    "registered": "Registered on this server",
+    "listening": "Listening only",
+    "muted": "Muted",
+    "deafened": "Deafened",
+    "serverMuted": "Muted by the server",
+    "serverDeafened": "Deafened by the server",
+    "suppressed": "Suppressed – can't speak in this channel",
+    "localMuted": "Muted for you",
+    "unregistered": "Not registered on this server (guest)",
+    "nowPlaying": "Listening to {{track}}",
+    "nowGaming": "Playing {{game}}",
+    "weakConnection": "Weak connection – high ping or packet loss",
+    "positional": "Positional audio active",
+    "prioritySpeaker": "Priority speaker – heard over everyone else"
+  },
+  "announce": {
+    "joined": "{{name}} joined your channel",
+    "left": "{{name}} left your channel",
+    "talking": "{{name}} is talking"
+  },
+  "errors": {
+    "joinDenied": "You are not allowed to enter this channel.",
+    "joinFailed": "Could not join the channel. Please try again.",
+    "notConnected": "Not connected to a server.",
+    "moveFailed": "Could not move this person."
+  },
+  "empty": {
+    "disconnected": "Not connected. Pick a server to see its channels.",
+    "loading": "Loading channels…",
+    "syncingBig": "Syncing big server…"
+  },
+  "search": {
+    "label": "Search channels and people",
+    "clear": "Clear search",
+    "empty": "No channels or people match “{{query}}”.",
+    "count": "{{channels}}, {{people}}",
+    "channels_one": "{{count}} channel",
+    "channels_other": "{{count}} channels",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "shortcut": "Ctrl K"
+  },
+  "section": {
+    "state": {
+      "connected": "Connected",
+      "connecting": "Connecting",
+      "reconnecting": "Reconnecting…",
+      "disconnected": "Disconnected"
+    },
+    "online": "{{count}} online",
+    "onlinePing": "{{count}} online · {{ping}} ms"
+  },
+  "moveTo": {
+    "title": "Move people",
+    "channel": "Channel",
+    "search": "Search channels",
+    "noMatch": "No channel matches.",
+    "hint": "Pick the channel the people should move to.",
+    "from": "From {{channel}}",
+    "question": "Move {{people}} from {{from}} to {{to}}?",
+    "questionNoSource": "Move {{people}} to {{to}}?",
+    "confirm": "Move",
+    "failed": "Some people could not be moved.",
+    "resultTitle": "Moving people",
+    "resultAll": "Moved {{people}} to {{channel}}.",
+    "resultSome": "Moved {{moved}} of {{people}} to {{channel}}. The rest were refused.",
+    "busy": "Already moving people…"
+  },
+  "drag": {
+    "into": "Move into {{channel}}",
+    "above": "Place above {{channel}}",
+    "below": "Place below {{channel}}",
+    "self": "Can’t go into itself",
+    "subChannel": "Can’t go into its own sub-channel",
+    "confirmTitle": "Move “{{channel}}”?",
+    "alongAll": "{{channel}}, its {{subChannels}} and {{people}} move along.",
+    "alongSubChannels": "{{channel}} and its {{subChannels}} move along.",
+    "alongPeople": "{{channel}} and the {{people}} in it move along.",
+    "alongNone": "Only {{channel}} moves; it is empty.",
+    "subChannels_one": "{{count}} sub-channel",
+    "subChannels_other": "{{count}} sub-channels",
+    "pathTo": "to",
+    "confirm": "Move",
+    "failedTitle": "Couldn’t move {{channel}}",
+    "refusedParent": "You don’t have permission to move channels into {{channel}}."
+  }
+}
