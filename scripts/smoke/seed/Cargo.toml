@@ -9,7 +9,7 @@ publish = false
 
 [dependencies]
 mumcord-store = { path = "../../../crates/store" }
-mumble-client-protocol = "0.1"
+mumble-client-protocol = "0.2"
 tokio = { version = "1.54", features = ["rt", "macros", "time"] }
 
 [workspace]

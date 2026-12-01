@@ -4403,6 +4403,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "mumble-client-protocol"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5e96e89c589e7959e685899bba2828b0ea6470adc89571dbe9aa790e8ab92b41"
+dependencies = [
+ "aes",
+ "base64 0.23.1",
+ "bytes",
+ "prost",
+ "prost-build",
+ "protoc-bin-vendored",
+ "rand",
+ "rustls",
+ "sha1",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-rustls",
+ "tracing",
+ "x509-parser",
+]
+
+[[package]]
 name = "mumbot"
 version = "0.6.0"
 source = "git+https://github.com/Mumcord/mumbot?rev=c502d37b162bf95442f23e8d2a5c922f51d41f49#c502d37b162bf95442f23e8d2a5c922f51d41f49"
@@ -4413,7 +4435,7 @@ dependencies = [
  "clap",
  "hound",
  "image",
- "mumble-client-protocol",
+ "mumble-client-protocol 0.1.0",
  "mumcord-codec 0.9.0",
  "mumcord-p2p 0.9.0",
  "rcgen",
@@ -4448,7 +4470,7 @@ dependencies = [
  "libc",
  "minisign",
  "minisign-verify",
- "mumble-client-protocol",
+ "mumble-client-protocol 0.2.0",
  "mumcord-engine",
  "mumcord-overlay-ipc",
  "mumcord-plugins",
@@ -4592,7 +4614,7 @@ dependencies = [
  "image",
  "lewton",
  "libc",
- "mumble-client-protocol",
+ "mumble-client-protocol 0.2.0",
  "mumbot",
  "mumcord-audio",
  "mumcord-camera",
@@ -4673,7 +4695,7 @@ dependencies = [
  "bytes",
  "crab_nat",
  "igd-next",
- "mumble-client-protocol",
+ "mumble-client-protocol 0.1.0",
  "netdev",
  "quinn",
  "rand",
@@ -4696,7 +4718,7 @@ dependencies = [
  "bytes",
  "crab_nat",
  "igd-next",
- "mumble-client-protocol",
+ "mumble-client-protocol 0.2.0",
  "mumcord-store",
  "netdev",
  "quinn",

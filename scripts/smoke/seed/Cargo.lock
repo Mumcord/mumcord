@@ -1204,9 +1204,9 @@ checksum = "1d87ecb2933e8aeadb3e3a02b828fed80a7528047e68b4f424523a0981a3a084"
 
 [[package]]
 name = "mumble-client-protocol"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d8ef1445c60981edb8a9704d3b22c1e90049159a1cc250b56af2973f08586dc5"
+checksum = "5e96e89c589e7959e685899bba2828b0ea6470adc89571dbe9aa790e8ab92b41"
 dependencies = [
  "aes",
  "base64",
