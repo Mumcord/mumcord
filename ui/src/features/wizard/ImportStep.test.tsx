@@ -61,7 +61,9 @@ describe("Wizard import from the official Mumble client (issue #66)", () => {
       "Please enter the certificate password.",
     );
     const password = screen.getByLabelText("Certificate password from Mumble");
-    await waitFor(() => expect(password).toHaveFocus());
+    await waitFor(() => {
+      expect(password).toHaveFocus();
+    });
     fireEvent.change(password, { target: { value: "wrong" } });
     fireEvent.click(screen.getByRole("button", { name: "Import" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("does not open the certificate");
@@ -70,7 +72,9 @@ describe("Wizard import from the official Mumble client (issue #66)", () => {
     fireEvent.change(password, { target: { value: DEMO_MUMBLE_CERT_PASSWORD } });
     fireEvent.click(screen.getByRole("button", { name: "Import" }));
     const done = await screen.findByRole("heading", { name: "Import finished" });
-    await waitFor(() => expect(done).toHaveFocus());
+    await waitFor(() => {
+      expect(done).toHaveFocus();
+    });
     expect(screen.getByText("5 servers added to favourites")).toBeInTheDocument();
     expect(screen.getByText("3 passwords saved")).toBeInTheDocument();
     expect(screen.getByText("Identity imported")).toBeInTheDocument();
