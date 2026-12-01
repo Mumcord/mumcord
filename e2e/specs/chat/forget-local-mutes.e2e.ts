@@ -26,7 +26,15 @@ import {
 import { artifactsDir, repoRoot } from "../../helpers/paths.ts";
 import { personRow } from "../../helpers/voice-ui.ts";
 import { openSettingsGroup, searchSettings, settingsCard } from "../../helpers/settings-ui.ts";
-import { button, dialogTitle, fill, serverButton, waitServerStatus } from "../../helpers/servers-ui.ts";
+import {
+  button,
+  dialogTitle,
+  fill,
+  menuItem,
+  openServerMenu,
+  serverButton,
+  waitServerStatus,
+} from "../../helpers/servers-ui.ts";
 
 const USER = "MuteQA";
 /** Server A and server B: mutes are stored per server, the sweep must clear both at once. */
@@ -82,6 +90,16 @@ async function open(name: string): Promise<void> {
 async function connect(name: string): Promise<void> {
   await open(name);
   await waitServerStatus(name, "connected");
+}
+
+/** Disconnects the server through its menu; a saved, not connected server is just its name. */
+async function disconnect(name: string): Promise<void> {
+  await openServerMenu(name);
+  await menuItem(name, "Disconnect").click();
+  await browser.waitUntil(async () => (await barLabel(name)) === name, {
+    timeout: 20_000,
+    timeoutMsg: `${name} did not disconnect`,
+  });
 }
 
 /** Joins Lobby on the shown server, so a locally muted person is not only an icon but silence. */
@@ -479,16 +497,22 @@ describe("chat: forget local mutes on start (AC-15.1 – AC-15.7)", function () 
 
   it("AC-15.5: a start with only server B connected clears server A's mute as well", async () => {
     await setLocalMute(MUTED, true);
-    await app.restart();
-    // Nothing auto-connects: the user connects B only.
-    await serverButton(BRAVO).waitForDisplayed({ timeout: 30_000 });
-    await sleep(2000);
-    log(`AC-15.5 after the restart: ${ALPHA} "${await barLabel(ALPHA)}", ${BRAVO} "${await barLabel(BRAVO)}"`);
-    expect(await barLabel(ALPHA)).not.toContain("(connected)");
-    expect(await barLabel(BRAVO)).not.toContain("(connected)");
-    // The sweep runs before any connect: no stored mute is left on any server.
-    expect(personSettings().filter((setting) => setting.localMute)).toEqual([]);
+    // A start connects the servers that were connected at the last quit (FR-2.7), and only a
+    // quit records them: `app.restart` alone kills the app, or lets it quit when the kill comes
+    // late, so what the next start connects would be left to chance. Quitting with only B
+    // connected makes the start connect B and nothing else.
     await connect(BRAVO);
+    await disconnect(ALPHA);
+    expect(personSettings().filter((setting) => setting.localMute)).toHaveLength(1);
+    await app.quitCleanly();
+    await app.restart();
+    await serverButton(BRAVO).waitForDisplayed({ timeout: 30_000 });
+    await waitServerStatus(BRAVO, "connected", 30_000);
+    log(`AC-15.5 after the restart: ${ALPHA} "${await barLabel(ALPHA)}", ${BRAVO} "${await barLabel(BRAVO)}"`);
+    // All start connects are requested at once, so with B connected A would at least be connecting.
+    expect(await barLabel(ALPHA)).toBe(ALPHA);
+    // The sweep cleared server A's stored mute although A was not connected at this start.
+    expect(personSettings().filter((setting) => setting.localMute)).toEqual([]);
     await open(ALPHA);
     await personRow(MUTED).waitForDisplayed({ timeout: 20_000 });
     await waitLocalMuted(MUTED, false);
