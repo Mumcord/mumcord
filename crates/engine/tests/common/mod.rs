@@ -1,5 +1,5 @@
 //! Ports of the testenv instance under test. Same scheme as `testenv/env.sh`: `MUMCORD_PORT_BASE`
-//! is the port of v15 (default 64738); v14, v13, limit and v15b follow at +1 to +4.
+//! is the port of v15 (default 64738); v14, v13, limit, v15b and v16 follow at +1 to +5.
 #![allow(dead_code)]
 
 pub mod host;
