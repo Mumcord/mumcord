@@ -1,7 +1,7 @@
 /**
- * The "Mumbot" and "Mumpeer relay" lines of the server info panel (FR-4.9, FR-4.10, FR-4.20)
- * with the trust prompt after a relay change and "Forget relay" for a pinned relay. Reading
- * these values sends nothing to the server.
+ * The "Mumbot", "Mumpeer relay" and "Mumpeer version" lines of the server info panel (FR-4.9,
+ * FR-4.10, FR-4.20, #959) with the trust prompt after a relay change and "Forget relay" for a
+ * pinned relay. Reading these values sends nothing to the server.
  */
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -122,6 +122,9 @@ export function RelayRowsView({
           </span>
         )}
       </Row>
+      {info.host !== null && (
+        <Row label={t("relay.mumpeerVersion")}>{info.version ?? tServers("serverInfo.none")}</Row>
+      )}
       {status.kind === "available" && allowed !== "" && (
         <Row label={tServers("relayAllows.label")}>{allowed}</Row>
       )}

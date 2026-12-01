@@ -4773,6 +4773,11 @@ export type RelayInfo = {
 	broadcastMax: number | null,
 	/**  The relay only serves registered users (#601), so a guest sees why before trying. */
 	registeredOnly: boolean,
+	/**
+	 *  Version of the relay software ("Mumpeer version", #959); `null` when the relay does not
+	 *  announce one (an older mumpeer or mumbot) and without an announced relay.
+	 */
+	version: string | null,
 	/**  The announced relay's certificate fingerprint. */
 	fingerprint: string | null,
 	/**  The trusted relay's fingerprint while a changed relay waits for trust (#600). */

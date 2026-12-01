@@ -11,6 +11,7 @@
   "relay": {
     "mumbot": "Mumbot",
     "relay": "Relay Mumpeer",
+    "mumpeerVersion": "Verżjoni ta' Mumpeer",
     "yes": "Iva",
     "yesNamed": "Iva ({{names}})",
     "no": "Le",

@@ -92,6 +92,7 @@ const RELAY_NONE: RelayInfo = {
   fingerprint: null,
   previousFingerprint: null,
   registeredOnly: false,
+  version: null,
 };
 
 describe("chipStatus", () => {
@@ -192,6 +193,7 @@ describe("Composer file sharing", () => {
       fingerprint: null,
       previousFingerprint: null,
       registeredOnly: true,
+      version: null,
     });
     setup(CHANNEL);
     await waitFor(() => {

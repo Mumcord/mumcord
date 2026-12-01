@@ -195,6 +195,9 @@ pub struct RelayInfo {
     pub broadcast_max: Option<u16>,
     /// The relay only serves registered users (#601), so a guest sees why before trying.
     pub registered_only: bool,
+    /// Version of the relay software ("Mumpeer version", #959); `null` when the relay does not
+    /// announce one (an older mumpeer or mumbot) and without an announced relay.
+    pub version: Option<String>,
     /// The announced relay's certificate fingerprint.
     pub fingerprint: Option<String>,
     /// The trusted relay's fingerprint while a changed relay waits for trust (#600).
@@ -293,6 +296,7 @@ impl From<peer::RelayInfo> for RelayInfo {
             uses: i.uses.into_iter().map(Into::into).collect(),
             broadcast_max: i.broadcast_max,
             registered_only: i.registered_only,
+            version: i.version,
             fingerprint: i.fingerprint,
             previous_fingerprint: i.previous_fingerprint,
         }
@@ -414,6 +418,7 @@ mod tests {
         let info: RelayInfo = peer::RelayInfo {
             uses: vec![peer::RelayUse::Images, peer::RelayUse::Files],
             broadcast_max: Some(25),
+            version: Some("0.3.1".to_owned()),
             ..peer::RelayInfo::default()
         }
         .into();
@@ -421,5 +426,6 @@ mod tests {
         let json = serde_json::to_value(&info).expect("json");
         assert_eq!(json["uses"], serde_json::json!(["images", "files"]));
         assert_eq!(json["broadcastMax"], 25);
+        assert_eq!(json["version"], "0.3.1");
     }
 }

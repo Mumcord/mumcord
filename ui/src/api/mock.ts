@@ -274,6 +274,7 @@ const NO_RELAY: RelayInfo = {
   uses: [],
   broadcastMax: null,
   registeredOnly: false,
+  version: null,
   fingerprint: null,
   previousFingerprint: null,
 };
@@ -287,6 +288,7 @@ const MOCK_RELAY: RelayInfo = {
   uses: ["images", "files", "screenShare"],
   broadcastMax: 25,
   registeredOnly: false,
+  version: "0.3.1",
   fingerprint: null,
   previousFingerprint: null,
 };
