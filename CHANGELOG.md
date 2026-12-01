@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-01
+
 ### Added
 
 - Hindi (हिन्दी) as a UI language, in the language picker and the tray menu. Mumcord picks it automatically when the system language is Hindi
@@ -850,6 +852,7 @@ _**License change:** Mumcord is licensed under the GNU AGPL-3.0 only from this v
 
 _First release._
 
+[0.10.1]: https://github.com/Mumcord/mumcord/releases/tag/v0.10.1
 [0.10.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.10.0
 [0.9.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.9.0
 [0.8.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.8.0
