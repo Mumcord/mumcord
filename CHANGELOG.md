@@ -6,6 +6,11 @@
 
 - Klingon (tlhIngan Hol, in the Latin transcription) as a UI language, in the language picker and the tray menu (issue #947). It is only used when you pick it in Settings → General; Mumcord never chooses it from the system language
 
+### Fixed
+
+- Screen shares and cameras sent through a relay that offers the newer media link format (mumpeer 0.3.0 and later) show a picture again (issue #956). A viewer's request for a fresh full picture, which the app sends on nearly every watch, and a camera tile's size report went out in the old format; the relay could not read them and closed that viewer's link, so the viewer saw nothing and the sharer kept re-keying with zero viewers. They now use the format of the link; relays with the old format behave as before
+- The log no longer says "relay handshake failed" when a relay broadcast simply ends; that line now reads "broadcast control stream ended"
+
 ## [0.10.0] - 2026-11-30
 
 ### Added

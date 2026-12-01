@@ -230,6 +230,16 @@ impl Sink {
         codecs
     }
 
+    /// Video keyframes that arrived at or after `since`.
+    fn keyframes_since(&self, since: Instant) -> usize {
+        self.0
+            .lock()
+            .expect("sink")
+            .iter()
+            .filter(|(at, h)| *at >= since && matches!(h.kind, FrameKind::Video(_)) && h.keyframe)
+            .count()
+    }
+
     fn clear(&self) {
         self.0.lock().expect("sink").clear();
     }
@@ -524,6 +534,81 @@ async fn relay_viewers_choose_the_codec() {
         (b.sink.codecs(Duration::from_secs(1)) == [Codec::Av1]).then_some(())
     })
     .await;
+
+    a.engine.screen_share_stop(server_a).expect("stop");
+}
+
+/// A relay viewer asks for a keyframe, as the app does on nearly every watch (after a decoder
+/// error, and when the codecs decoded natively change, which asks the same way): the request
+/// has to reach the sharer in the format of the link, so the relay keeps the viewer and the
+/// picture goes on (issue #956).
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs mumpeer's testenv (MUMCORD_LIVE=1)"]
+async fn relay_viewer_requests_a_keyframe() {
+    if !live() || !broadcast_profile() {
+        return;
+    }
+    let dir = work_dir("live_fanout_keyframe");
+    let a = start(&dir, "fan-a").await;
+    let mut b = start(&dir, "fan-b").await;
+    for client in [&a, &b] {
+        wait_relay(client).await;
+    }
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    let (server_a, sharer) = (a.server(), a.session());
+    assert_eq!(
+        a.engine
+            .screen_share_start(server_a, false, None, None)
+            .await
+            .expect("start"),
+        StartOutcome::Started
+    );
+    let view = poll("the fan-out decision", || {
+        a.engine
+            .screen_share_fanout(server_a)
+            .map(|f| f.view)
+            .filter(|v| *v != FanoutView::Starting)
+    })
+    .await;
+    assert!(matches!(view, FanoutView::Relay { .. }), "{view:?}");
+
+    watch(&mut b, sharer).await;
+    let server_b = b.server();
+    assert_eq!(
+        b.engine.screen_share_watch_via_relay(server_b, sharer),
+        Some(true)
+    );
+    poll("decrypted frames from the relay", || {
+        (b.sink.fps(Duration::from_secs(2)) > 10.0).then_some(())
+    })
+    .await;
+
+    // The share sends keyframes on request only, so one after this is the answer to it.
+    let asked = Instant::now();
+    b.engine
+        .screen_share_request_keyframe(server_b, sharer)
+        .expect("keyframe request");
+    poll("the requested keyframe", || {
+        (b.sink.keyframes_since(asked) > 0).then_some(())
+    })
+    .await;
+    // The relay closes a viewer whose bytes it cannot read; the watch has to stay open and on
+    // the relay, with frames arriving.
+    let before = b.sink.count();
+    tokio::time::sleep(Duration::from_secs(4)).await;
+    assert_eq!(
+        b.engine.screen_share_watch_via_relay(server_b, sharer),
+        Some(true),
+        "still watching through the relay"
+    );
+    assert!(b.sink.count() > before + 40, "frames keep arriving");
+    assert!(
+        a.engine
+            .screen_shares(server_a)
+            .iter()
+            .any(|s| s.session == sharer && s.viewers.contains(&b.session())),
+        "the sharer still lists the viewer"
+    );
 
     a.engine.screen_share_stop(server_a).expect("stop");
 }

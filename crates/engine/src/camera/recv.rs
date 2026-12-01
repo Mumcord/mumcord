@@ -26,7 +26,7 @@ use std::time::{Duration, Instant};
 use hwcodec::I420Frame;
 use mumcord_p2p::broadcast::{BindRole, ControlKind};
 use mumcord_p2p::quinn::{RecvStream, SendStream};
-use mumcord_p2p::{BroadcastEnd, BroadcastId, RelayToken, Unit};
+use mumcord_p2p::{BroadcastEnd, BroadcastId, RelayToken};
 use mumcord_store::CameraShow;
 use tokio::sync::mpsc;
 
@@ -36,7 +36,7 @@ use super::signal::{CameraMessage, Codec};
 use crate::ServerId;
 use crate::peer::RelayUse;
 use crate::screen_share::broadcast::cert_key;
-use crate::screen_share::broadcast::link::{OnEnd, Subscriber};
+use crate::screen_share::broadcast::link::{OnEnd, Requests, Subscriber};
 use crate::screen_share::sound::ShareSound;
 use crate::screen_share::watch::{FrameSource, RequestSink, WatchLink};
 use crate::screen_share::wire::{self, DescriptionCheck, Frame};
@@ -197,8 +197,8 @@ struct TileWatch {
 
 /// Where a tile's `want` report goes.
 enum WantPath {
-    /// Control units of the relay broadcast.
-    Relay(mpsc::Sender<Vec<u8>>),
+    /// Control messages of the relay broadcast, in the format of its link.
+    Relay(Requests),
     /// Reverse-stream messages of the direct camera stream.
     Direct(mpsc::Sender<Vec<u8>>),
 }
@@ -473,14 +473,8 @@ fn send_want(watch: &mut TileWatch, want: u16) {
         return;
     }
     let queued = match &watch.want {
-        WantPath::Relay(units) => match Unit::control(ControlKind::Want, &want.to_be_bytes()) {
-            // A full queue just means the report waits for the next second.
-            Ok(unit) => units.try_send(unit).is_ok(),
-            Err(e) => {
-                tracing::warn!(error = %e, "camera want not sent");
-                false
-            }
-        },
+        // A full queue just means the report waits for the next second.
+        WantPath::Relay(requests) => requests.try_send(ControlKind::Want, &want.to_be_bytes()),
         WantPath::Direct(messages) => messages.try_send(direct_want(want)).is_ok(),
     };
     if queued {
@@ -894,7 +888,7 @@ impl Engine {
                 engine.camera_watch_ended(server_id, sharer, attempt, end);
             }
         });
-        let (subscriber, frames, units) =
+        let (subscriber, frames, requests) =
             Subscriber::start(self.runtime(), id, me, hash, link, on_end);
         let counter = Arc::new(AtomicU32::new(0));
         let (sink, decode_here) = {
@@ -912,13 +906,13 @@ impl Engine {
             // A camera has no sound; the share's sound source stays empty.
             ShareSound::new(self.voice_shared().clone(), 0),
             frames,
-            units.clone(),
+            requests.clone(),
             subscriber,
         );
         link.set_decode_codecs(&decode_here);
         let watch = TileWatch {
             link,
-            want: WantPath::Relay(units),
+            want: WantPath::Relay(requests),
             direct: false,
             frames: counter,
             sent_want: None,

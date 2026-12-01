@@ -949,7 +949,8 @@ pub(crate) struct Subscriber {
 
 impl Subscriber {
     /// Joins broadcast `id` of the sharer with certificate `sharer_hash` over `link`.
-    /// Decrypted frames go to the returned receiver; keyframe requests to the returned sender.
+    /// Decrypted frames go to the returned receiver; the viewer's requests to the sharer go out
+    /// through the returned [`Requests`].
     pub fn start(
         rt: &tokio::runtime::Handle,
         id: BroadcastId,
@@ -957,7 +958,7 @@ impl Subscriber {
         sharer_hash: String,
         link: BroadcastLink,
         on_end: OnEnd,
-    ) -> (Self, mpsc::Receiver<Frame>, mpsc::Sender<Vec<u8>>) {
+    ) -> (Self, mpsc::Receiver<Frame>, Requests) {
         let (frames_tx, frames) = mpsc::channel(FRAME_QUEUE);
         let (max_fps, max_fps_rx) = watch::channel(MaxFps::Auto);
         let (detach, detach_rx) = watch::channel(false);
@@ -993,7 +994,7 @@ impl Subscriber {
                 task,
             },
             frames,
-            units,
+            Requests { units, media },
         )
     }
 
@@ -1369,35 +1370,131 @@ async fn send_control(
     payload: &[u8],
     media: bool,
 ) -> bool {
+    match encode_control(kind, payload, media) {
+        Some(bytes) => units.send(bytes).await.is_ok(),
+        None => true,
+    }
+}
+
+/// One control message as the link carries it: the chunk bytes of a media message on a media
+/// link, a legacy unit otherwise. The relay closes a link that sends the other format.
+fn encode_control(kind: ControlKind, payload: &[u8], media: bool) -> Option<Vec<u8>> {
     if media {
         let message = match profile::Message::control(profile_control(kind), payload.to_vec()) {
             Ok(message) => message,
             Err(e) => {
                 tracing::warn!(error = %e, "broadcast control message not made");
-                return true;
+                return None;
             }
         };
         let mut writer = profile::MessageWriter::new();
         return match writer.encode(&message) {
-            Ok(bytes) => units.send(bytes.to_vec()).await.is_ok(),
+            Ok(bytes) => Some(bytes.to_vec()),
             Err(e) => {
                 tracing::warn!(error = %e, "broadcast control message not made");
-                true
+                None
             }
         };
     }
     match Unit::control(kind, payload) {
-        Ok(unit) => units.send(unit).await.is_ok(),
+        Ok(unit) => Some(unit),
         Err(e) => {
             tracing::warn!(error = %e, "broadcast control unit not sent");
-            true
+            None
         }
+    }
+}
+
+/// A viewer's requests to the sharer (keyframe, camera `want`) from outside the subscriber's
+/// own task, in the format of the link.
+#[derive(Clone)]
+pub(crate) struct Requests {
+    units: mpsc::Sender<Vec<u8>>,
+    media: bool,
+}
+
+impl Requests {
+    /// Sends one request; `false` once the link is gone.
+    pub async fn send(&self, kind: ControlKind, payload: &[u8]) -> bool {
+        send_control(&self.units, kind, payload, self.media).await
+    }
+
+    /// Queues one request without waiting; `false` when the queue is full, the link is gone or
+    /// the request cannot be encoded.
+    pub fn try_send(&self, kind: ControlKind, payload: &[u8]) -> bool {
+        encode_control(kind, payload, self.media)
+            .is_some_and(|bytes| self.units.try_send(bytes).is_ok())
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn requests(media: bool) -> (Requests, mpsc::Receiver<Vec<u8>>) {
+        let (units, sent) = mpsc::channel(4);
+        (Requests { units, media }, sent)
+    }
+
+    /// Issue #956: the relay closes a media link that gets an old-format unit.
+    #[tokio::test]
+    async fn requests_on_a_media_link_are_media_messages() {
+        let (requests, mut sent) = requests(true);
+        assert!(requests.send(ControlKind::KeyframeRequest, &[]).await);
+        assert!(requests.try_send(ControlKind::Want, &360u16.to_be_bytes()));
+        // The link opens the document once; every request is a message of it.
+        let mut reader = profile::MessageReader::new();
+        reader.push(profile::MessageWriter::new().opening());
+        for (legacy, kind, payload) in [
+            (
+                ControlKind::KeyframeRequest,
+                media::ControlKind::Keyframe,
+                Vec::new(),
+            ),
+            (
+                ControlKind::Want,
+                media::ControlKind::Want,
+                360u16.to_be_bytes().to_vec(),
+            ),
+        ] {
+            let bytes = sent.try_recv().expect("sent");
+            assert_ne!(Some(&bytes), Unit::control(legacy, &payload).ok().as_ref());
+            reader.push(&bytes);
+            match reader.next_message() {
+                Ok(Some(profile::Message::Control {
+                    kind: got,
+                    payload: got_payload,
+                })) => {
+                    assert_eq!(got, kind);
+                    assert_eq!(got_payload, payload);
+                }
+                other => panic!("no control message: {:?}", other.map(|_| ())),
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn requests_on_an_old_link_stay_units() {
+        let (requests, mut sent) = requests(false);
+        assert!(requests.send(ControlKind::KeyframeRequest, &[]).await);
+        assert!(requests.try_send(ControlKind::Want, &360u16.to_be_bytes()));
+        assert_eq!(
+            sent.try_recv().ok(),
+            Unit::control(ControlKind::KeyframeRequest, &[]).ok()
+        );
+        assert_eq!(
+            sent.try_recv().ok(),
+            Unit::control(ControlKind::Want, &360u16.to_be_bytes()).ok()
+        );
+    }
+
+    #[tokio::test]
+    async fn requests_fail_once_the_link_is_gone() {
+        let (requests, sent) = requests(true);
+        drop(sent);
+        assert!(!requests.send(ControlKind::KeyframeRequest, &[]).await);
+        assert!(!requests.try_send(ControlKind::KeyframeRequest, &[]));
+    }
 
     #[test]
     fn units_carry_frame_version_2_with_the_codec() {

@@ -316,7 +316,7 @@ impl Outer {
                     line.push(b'\n');
                     send.write_all(&line).await.map_err(failed)?;
                     let mut recv = BufReader::new(recv);
-                    while !handle_control(&read_line(&mut recv).await?)? {}
+                    while !handle_control(&read_line(&mut recv).await.map_err(failed)?)? {}
                     Ok::<_, P2pError>((send, recv))
                 };
                 let (send, recv) = match handshake.await {
@@ -423,17 +423,16 @@ fn handle_control(message: &[u8]) -> Result<bool, P2pError> {
 }
 
 /// Reads one newline-terminated control message of at most [`MAX_CONTROL`] bytes.
-async fn read_line<R: AsyncBufRead + Unpin>(reader: &mut R) -> Result<Vec<u8>, P2pError> {
+async fn read_line<R: AsyncBufRead + Unpin>(reader: &mut R) -> io::Result<Vec<u8>> {
     let mut line = Vec::new();
     (&mut *reader)
         .take(MAX_CONTROL as u64 + 1)
         .read_until(b'\n', &mut line)
-        .await
-        .map_err(failed)?;
+        .await?;
     if line.pop() == Some(b'\n') {
         Ok(line)
     } else {
-        Err(failed("control message too long or link closed"))
+        Err(io::Error::other("control message too long or link closed"))
     }
 }
 
@@ -866,7 +865,7 @@ impl Outer {
                     line.push(b'\n');
                     send.write_all(&line).await.map_err(failed)?;
                     let mut recv = BufReader::new(recv);
-                    while !handle_control(&read_line(&mut recv).await?)? {}
+                    while !handle_control(&read_line(&mut recv).await.map_err(failed)?)? {}
                     Ok::<_, P2pError>((send, recv))
                 };
                 let (send, recv) = match handshake.await {
@@ -954,9 +953,18 @@ async fn read_control(
     mut recv: BufReader<RecvStream>,
     end: Arc<Mutex<Option<BroadcastEnd>>>,
 ) {
-    while let Ok(line) = read_line(&mut recv).await {
-        if let Some(reason) = end_of(&line) {
-            set_end(&end, reason);
+    loop {
+        match read_line(&mut recv).await {
+            Ok(line) => {
+                if let Some(reason) = end_of(&line) {
+                    set_end(&end, reason);
+                }
+            }
+            // The handshake is long over: every broadcast link ends this way.
+            Err(e) => {
+                tracing::debug!("broadcast control stream ended: {e}");
+                break;
+            }
         }
     }
 }
