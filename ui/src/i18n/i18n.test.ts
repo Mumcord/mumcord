@@ -57,7 +57,7 @@ beforeAll(async () => {
 describe("translation files", () => {
   it("lists every language once, each with its own name", () => {
     expect([...SUPPORTED_LANGUAGES].sort()).toEqual(Object.keys(ENDONYMS).sort());
-    expect(SUPPORTED_LANGUAGES).toHaveLength(26);
+    expect(SUPPORTED_LANGUAGES).toHaveLength(27);
   });
 
   it.each(SUPPORTED_LANGUAGES)("%s has the same namespaces as English", (language) => {
@@ -290,6 +290,13 @@ describe("language selection", () => {
     expect(detectOsLanguage(["zh-HK"])).toBe("en");
   });
 
+  it("picks Hindi from the OS", () => {
+    expect(detectOsLanguage(["hi-IN"])).toBe("hi");
+    expect(detectOsLanguage(["hi"])).toBe("hi");
+    expect(detectOsLanguage(["hi-Latn-IN", "en-IN"])).toBe("hi");
+    expect(resolveLanguage(null, ["hi-IN", "en-US"])).toBe("hi");
+  });
+
   it("never picks Klingon from the OS", () => {
     expect(detectOsLanguage(["tlh"])).toBe("en");
     expect(detectOsLanguage(["tlh-Latn", "fr-FR"])).toBe("fr");
@@ -325,6 +332,20 @@ describe("language selection", () => {
       "plik",
       "pliki",
       "plików",
+    ]);
+    await applyLanguage("en");
+  });
+
+  it("uses the one form for 0 and 1 in Hindi", async () => {
+    i18n.addResourceBundle("hi", "test", {
+      people_one: "{{count}} व्यक्ति",
+      people_other: "{{count}} लोग",
+    });
+    await applyLanguage("hi");
+    expect([0, 1, 2].map((count) => i18n.t("test:people", { count }))).toEqual([
+      "0 व्यक्ति",
+      "1 व्यक्ति",
+      "2 लोग",
     ]);
     await applyLanguage("en");
   });
