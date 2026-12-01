@@ -1,0 +1,83 @@
+{
+  "region": "सूचनाएं",
+  "channel": "#{{name}}",
+  "unknownChannel": "एक चैनल",
+  "line": "{{sender}}: {{preview}}",
+  "groupedChannel_one": "{{name}} में {{count}} नया मैसेज",
+  "groupedChannel_other": "{{name}} में {{count}} नए मैसेज",
+  "groupedPrivate_one": "{{name}} का {{count}} नया मैसेज",
+  "groupedPrivate_other": "{{name}} के {{count}} नए मैसेज",
+  "image": "एक इमेज भेजी",
+  "open": "चैट खोलें",
+  "close": "सूचना खारिज करें",
+  "mentionLine": "{{sender}} ने आपको मेंशन किया: {{preview}}",
+  "withServer": "{{server}} · {{what}}",
+  "centre": {
+    "title": "सूचनाएं",
+    "bellUnread_one": "सूचनाएं, {{count}} अनपढ़ी",
+    "bellUnread_other": "सूचनाएं, {{count}} अनपढ़ी",
+    "shortcut": "Ctrl+Shift+N",
+    "markAllRead": "सभी को पढ़ा हुआ मार्क करें",
+    "filterLabel": "सूचनाएं दिखाएं",
+    "filter": {
+      "all": "सभी",
+      "mentions": "मेंशन",
+      "requests": "रिक्वेस्ट",
+      "invites": "इनवाइट",
+      "plugins": "प्लगइन"
+    },
+    "empty": "आपने सब कुछ देख लिया है।",
+    "unread": "अनपढ़ी",
+    "dndOn": "“परेशान न करें” चालू है",
+    "dndOff": "“परेशान न करें” बंद है",
+    "settings": "सूचना सेटिंग्स",
+    "someone": "कोई",
+    "quoted": "“{{text}}”",
+    "mention": "{{name}} ने आपको मेंशन किया",
+    "mentionGroup": "{{name}} ने सभी को मेंशन किया",
+    "reply": "{{name}} ने आपके मैसेज का जवाब दिया",
+    "chatRequest": "{{name}} आपसे चैट करना चाहते हैं",
+    "messageRequest": "{{name}} की मैसेज रिक्वेस्ट",
+    "messageRequestBody_one": "किसी स्टैंडर्ड Mumble क्लाइंट से {{count}} मैसेज",
+    "messageRequestBody_other": "किसी स्टैंडर्ड Mumble क्लाइंट से {{count}} मैसेज",
+    "invite": {
+      "watchParty": "{{name}} ने आपको वॉच पार्टी में इनवाइट किया",
+      "screenShare": "{{name}} अपनी स्क्रीन शेयर कर रहे हैं",
+      "card": "{{name}} ने आपको एक कार्ड भेजा",
+      "theme": "{{name}} ने आपके साथ एक थीम शेयर की"
+    },
+    "connection": "{{server}} तक पहुंच नहीं हो रही",
+    "type": {
+      "chatRequest": "चैट रिक्वेस्ट",
+      "messageRequest": "मैसेज रिक्वेस्ट",
+      "invite": "इनवाइट",
+      "private": "निजी मैसेज",
+      "connection": "कनेक्शन",
+      "update": "अपडेट"
+    },
+    "accept": "स्वीकार करें",
+    "decline": "अस्वीकार करें",
+    "join": "जुड़ें",
+    "watch": "देखें",
+    "open": "खोलें",
+    "dismiss": "खारिज करें",
+    "dismissItem": "खारिज करें: {{title}}",
+    "failed": "यह नहीं हो सका। कृपया फिर से कोशिश करें।",
+    "block": "ब्लॉक करें",
+    "update": {
+      "title": "Mumcord {{version}} तैयार है",
+      "body": "अपडेट के लिए रीस्टार्ट करें",
+      "restart": "अपडेट के लिए रीस्टार्ट करें",
+      "whatsNew": "नया क्या है"
+    },
+    "relay": {
+      "title": "{{server}} पर रिले बदल गया",
+      "body": "जब तक आप नए रिले पर भरोसा नहीं करते, स्क्रीन शेयर और फ़ाइल शेयरिंग रुके रहेंगे।",
+      "decision": "आपका फ़ैसला चाहिए"
+    }
+  },
+  "suppressionFallback": {
+    "title": "नॉइज़ सप्रेशन बहुत धीमा है",
+    "text": "अभी इस कंप्यूटर पर बहुत धीमा है। जब तक यह साथ नहीं दे पाता, “{{standard}}” इस्तेमाल हो रहा है।"
+  }
+}

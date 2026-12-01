@@ -1,0 +1,34 @@
+{
+  "tree": {
+    "empty": "यह प्लगइन यहां अभी कुछ नहीं दिखाता।",
+    "actionFailed": "प्लगइन यह नहीं कर सका। कृपया फिर से कोशिश करें।"
+  },
+  "progress": {
+    "working": "जारी है"
+  },
+  "countdown": {
+    "done": "समय खत्म"
+  },
+  "select": {
+    "refresh": "{{label}} रीफ़्रेश करें"
+  },
+  "input": {
+    "chars": "{{used}} / {{max}} अक्षर"
+  },
+  "password": {
+    "save": "सेव करें",
+    "saved": "सुरक्षित रूप से सेव हुआ"
+  },
+  "file": {
+    "choose": "फ़ाइल चुनें…",
+    "none": "कोई फ़ाइल नहीं चुनी गई"
+  },
+  "list": {
+    "handle": "{{total}} में से पंक्ति {{position}} को ले जाएं (Arrow Up या Down)",
+    "moved": "पंक्ति {{from}} को {{total}} में से जगह {{to}} पर ले जाया गया"
+  },
+  "copyButton": {
+    "copied": "कॉपी हो गया",
+    "failed": "कॉपी नहीं हो सका"
+  }
+}

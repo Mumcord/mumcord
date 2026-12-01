@@ -1,0 +1,9 @@
+{
+  "pluginsGroup": "प्लगइन",
+  "moreItems": "और प्लगइन",
+  "subline": "{{plugin}} · गैर-आधिकारिक",
+  "sublineOfficial": "{{plugin}}",
+  "footer": "प्लगइन के आइटम पर हमेशा प्लगइन का नाम दिखता है। इन्हें सेटिंग्स → प्लगइन में मैनेज करें।",
+  "paletteItem": "{{plugin}}: {{label}}",
+  "disabledRestarting": "गड़बड़ी के बाद रीस्टार्ट हो रहा है, थोड़ी देर में फिर से कोशिश करें"
+}
