@@ -4,6 +4,7 @@
 
 ### Added
 
+- Hindi (हिन्दी) as a UI language, in the language picker and the tray menu. Mumcord picks it automatically when the system language is Hindi
 - Klingon (tlhIngan Hol, in the Latin transcription) as a UI language, in the language picker and the tray menu (issue #947). It is only used when you pick it in Settings → General; Mumcord never chooses it from the system language
 
 ## [0.10.0] - 2026-11-30
