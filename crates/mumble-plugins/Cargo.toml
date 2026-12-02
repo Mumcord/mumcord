@@ -33,3 +33,13 @@ tempfile.workspace = true
 [[bin]]
 name = "mumcord-mumble-plugin-host"
 path = "src/bin/plugin_host.rs"
+
+# A Mumble plugin for the helper and supervisor tests (spec 19, section 10.1); `cargo test`
+# builds it.
+[[example]]
+name = "test_mumble_plugin"
+crate-type = ["cdylib"]
+
+# A helper that breaks the message protocol on purpose, for the supervisor tests.
+[[example]]
+name = "hostile_helper"
