@@ -76,6 +76,11 @@ of the specs and what has shipped.
 - `16-history-sync-v2-specification.md` — history sync v2 (0.11.0): chat history over the direct
   or relayed link, paging beyond 7 days, search on the holder, and the changes list for the later
   edit/delete feature. Needs matching work in mumbot and mumpeer.
+- `23-remote-control-specification.md` — remote control from scripts: `mumcord rpc` on the command
+  line (Mumble's command names) and a D-Bus interface on Linux and FreeBSD for mute, deafen,
+  push-to-talk, the window and the own status (issue #865, milestone 0.11.0, built in phases A
+  to C). Off by default, same user and same computer only, never over the network; opening the
+  microphone needs a second switch.
 
 ## Current state
 
