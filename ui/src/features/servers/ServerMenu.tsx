@@ -1,4 +1,12 @@
-import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 
 export interface MenuItem {
   id: string;
@@ -12,6 +20,8 @@ export interface MenuItem {
   icon?: ReactNode;
   /** Short state at the end of the row, e.g. "Following". */
   hint?: string;
+  /** Second line under the label: what the item does, or why it is disabled. */
+  description?: string;
   /** Draws a divider above the item. */
   separatorBefore?: boolean;
   /**
@@ -45,6 +55,7 @@ const OWN_ITEMS = ':scope > [role="menuitem"], :scope > [role="menuitemcheckbox"
 /** Context menu for a server icon: arrow keys move, Enter selects, Escape/Tab close. */
 export function ServerMenu({ label, items, position, onClose, nested = false }: ServerMenuProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const baseId = useId();
   const [submenu, setSubmenu] = useState<OpenSubmenu | null>(null);
   const openItem = items.find((item) => item.id === submenu?.id);
 
@@ -126,6 +137,13 @@ export function ServerMenu({ label, items, position, onClose, nested = false }: 
             role={item.checked === undefined ? "menuitem" : "menuitemcheckbox"}
             aria-checked={item.checked}
             aria-disabled={item.disabled}
+            // The second line describes the item; its name stays the label alone.
+            aria-labelledby={
+              item.description === undefined ? undefined : `${baseId}-${item.id}-label`
+            }
+            aria-describedby={
+              item.description === undefined ? undefined : `${baseId}-${item.id}-description`
+            }
             aria-haspopup={item.submenu === undefined ? undefined : "menu"}
             aria-expanded={item.submenu === undefined ? undefined : submenu?.id === item.id}
             tabIndex={-1}
@@ -148,7 +166,16 @@ export function ServerMenu({ label, items, position, onClose, nested = false }: 
                 {item.icon}
               </span>
             )}
-            {item.label}
+            {item.description === undefined ? (
+              item.label
+            ) : (
+              <span className="server-menu__text">
+                <span id={`${baseId}-${item.id}-label`}>{item.label}</span>
+                <span id={`${baseId}-${item.id}-description`} className="server-menu__hint">
+                  {item.description}
+                </span>
+              </span>
+            )}
             {item.hint && <span className="server-menu__end">{item.hint}</span>}
             {item.submenu !== undefined && (
               <svg

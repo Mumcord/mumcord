@@ -108,7 +108,8 @@ describe("shared channel actions (issue #172)", () => {
     const header = itemLabels(screen.getByRole("menu"));
 
     expect(header).toEqual([
-      "Follow channel",
+      "Follow channelRead along in chat",
+      "Listen to channelHear voices without joining",
       "Audio for this channel",
       "Whisper to",
       "Copy channel link",
