@@ -4,6 +4,7 @@
 
 ### Added
 
+- Server admins are told when the Mumbot or Mumpeer of their server is outdated (issue #962). If you hold the Write permission on the root channel, a quiet notice names the running and the latest version with a link to the release notes, and the server info shows "Update available" on the new "Mumbot version" row and on "Mumpeer version". "Dismiss" hides the notice until a newer version is released; a release marked as a security update is worded as one. Everyone else only sees the plain version rows. The latest versions come from GitHub at most once a day, and only while "Check for new versions" is allowed; nothing about your server or you is sent.
 - On Mumble 1.6 servers, the ban dialog lets an admin choose what a ban covers: certificate and IP address (as before), IP address only, or certificate only (issue #963). "Certificate only" is the server's own ban, so the server sets its length and removes the person right away; it is not offered for a guest without a certificate. On older servers the dialog stays as it was.
 
 ### Fixed
