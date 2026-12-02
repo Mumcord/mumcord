@@ -73,6 +73,10 @@ of the specs and what has shipped.
   games) out of the microphone: the echo canceller also gets the sound of the output device as
   its reference (issue #900, milestone 0.11.0). Linux with PipeWire and Windows; macOS 14.2 or
   newer after a feasibility check; opt-in.
+- `22-text-to-speech-specification.md` — "Read aloud": reads new chat messages and selected events
+  with the voices installed in the operating system, offline, off by default (issue #861,
+  milestone 0.11.0, built in phases A to C). Supersedes the "no text-to-speech" decision of
+  `01-foundation-specification.md` (FR-1.27, AC-1.24).
 - `16-history-sync-v2-specification.md` — history sync v2 (0.11.0): chat history over the direct
   or relayed link, paging beyond 7 days, search on the holder, and the changes list for the later
   edit/delete feature. Needs matching work in mumbot and mumpeer.
