@@ -11,12 +11,13 @@ use mumble_client_protocol::pki_types::{CertificateDer, PrivateKeyDer, PrivatePk
 use mumble_client_protocol::{ClientIdentity, ConnectConfig, ConnectError, Connection, ServerCert};
 use mumcord_store::{Identity, IdentityId, ServerId};
 
+use super::connection::{Arrival, Ended};
 use super::machine::{
     CertCheck, Failure, Machine, ReconnectNow, SelfVoice, Step, check_cert, format_fingerprint,
 };
 use super::{
-    Arrival, Core, Ended, EngineError, EngineEvent, EngineResult, ErrorKind, Inner, PendingTrust,
-    Slot, convert, lock, store_error,
+    Core, EngineError, EngineEvent, EngineResult, ErrorKind, Inner, PendingTrust, Slot, convert,
+    lock, store_error,
 };
 use crate::people::People;
 
