@@ -68,6 +68,10 @@ of the specs and what has shipped.
   official client's plugin interface, run in helper processes, installed only from a file after
   explicit consent; kept strictly apart from the sandboxed Mumcord plugins (issue #869, 0.11.0,
   built in phases A to C).
+- `20-system-echo-reference-specification.md` — keeping other applications' sound (music, videos,
+  games) out of the microphone: the echo canceller also gets the sound of the output device as
+  its reference (issue #900, milestone 0.11.0). Linux with PipeWire and Windows; macOS 14.2 or
+  newer after a feasibility check; opt-in.
 
 ## Current state
 
