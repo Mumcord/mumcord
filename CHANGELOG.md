@@ -4,6 +4,7 @@
 
 ### Added
 
+- "Load earlier messages" now pages through a channel's older history instead of stopping after the newest 500 messages, and no longer asks for the last 7 days only (issue #970, first part of the new history sync): every click brings the next page, a page loads with the name of the person it comes from and a count, and at the end a line says why nothing more comes ("No earlier messages available right now.", your own "delete history after N days" setting with a link to it, or "Could not load earlier messages." with "Try again"). Other people's Mumcord still shares at most its last 7 days, exactly as before; history older than that needs a history bot on the server that offers it. Thanks to @timothysu for the idea (Mumcord/mumbot#89)
 - Server admins are told when the Mumbot or Mumpeer of their server is outdated (issue #962). If you hold the Write permission on the root channel, a quiet notice names the running and the latest version with a link to the release notes, and the server info shows "Update available" on the new "Mumbot version" row and on "Mumpeer version". "Dismiss" hides the notice until a newer version is released; a release marked as a security update is worded as one. Everyone else only sees the plain version rows. The latest versions come from GitHub at most once a day, and only while "Check for new versions" is allowed; nothing about your server or you is sent.
 - On Mumble 1.6 servers, the ban dialog lets an admin choose what a ban covers: certificate and IP address (as before), IP address only, or certificate only (issue #963). "Certificate only" is the server's own ban, so the server sets its length and removes the person right away; it is not offered for a guest without a certificate. On older servers the dialog stays as it was.
 
@@ -14,8 +15,6 @@
 ### Internal
 
 - `mumble-client-protocol` 0.2.0 → 0.2.1, the release that can send a ban with the two Mumble 1.6 fields for certificate and IP address.
-### Internal
-
 - The engine's session module is split into smaller files (issue #907): the 4,000-line `session/mod.rs` now holds only the engine's types and its construction; the supervisor, the synced connection, the event dispatch, the connection and person commands, the voice coordination (`session/voice/`) and the state machine (`session/machine/`) each have their own module, and `session/local.rs` is split the same way. The code moved unchanged; nothing behaves differently.
 
 ## [0.10.1] - 2026-12-01
@@ -54,7 +53,6 @@
 
 - Settings → Account & Identity has a "Send to your phone…" button in every build, for the Mumcord Android app: it shows the identities you choose, and optionally your server list, as a loop of QR codes together with an 8-digit code to type on the phone, valid for 2 minutes. Nothing is sent over a network, and saved server passwords and channel access tokens are never included
 - Simplified Chinese (简体中文) as a UI language, in the language picker and the tray menu. Mumcord picks it automatically when the system language is Chinese (China, Singapore or Simplified script); Traditional Chinese systems keep their next preferred language. Thanks to @zenggetothere for the translation (#933)
-- "Load earlier messages" now pages through a channel's older history instead of stopping after the newest 500 messages, and no longer asks for the last 7 days only (issue #970, first part of the new history sync): every click brings the next page, a page loads with the name of the person it comes from and a count, and at the end a line says why nothing more comes ("No earlier messages available right now.", your own "delete history after N days" setting with a link to it, or "Could not load earlier messages." with "Try again"). Other people's Mumcord still shares at most its last 7 days, exactly as before; history older than that needs a history bot on the server that offers it. Thanks to @timothysu for the idea (Mumcord/mumbot#89)
 
 ### Changed
 
