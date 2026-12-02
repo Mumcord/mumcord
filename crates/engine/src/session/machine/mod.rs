@@ -1,6 +1,8 @@
 //! Pure connection logic: the state machine of spec §7 with reconnect backoff, the
 //! trust-on-first-use decision and the self mute/deafen rules. No I/O, so it is unit-tested.
 
+mod drive;
+
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
