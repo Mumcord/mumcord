@@ -256,7 +256,7 @@ impl Inner {
     }
 
     /// Starts the audio devices on first use.
-    pub(crate) async fn ensure_audio(self: &Arc<Self>) -> EngineResult<()> {
+    pub(super) async fn ensure_audio(self: &Arc<Self>) -> EngineResult<()> {
         let _starting = self.audio_start.lock().await;
         if lock(&self.core).audio.is_some() {
             return Ok(());
@@ -293,7 +293,7 @@ impl Inner {
 
     /// Starts voice for the pipeline's server if devices are free; otherwise it starts once
     /// the devices are up or the mic test is over.
-    pub(crate) fn start_pipeline(self: &Arc<Self>, core: &mut Core) {
+    pub(super) fn start_pipeline(self: &Arc<Self>, core: &mut Core) {
         if core.pipeline.is_some() || core.mic_test.is_some() {
             return;
         }

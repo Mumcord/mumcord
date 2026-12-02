@@ -81,7 +81,7 @@ impl Inner {
     /// Switches the open device streams without saving anything (a mic test on devices the user
     /// has not committed to yet, #149). Does nothing while no stream is open: the next start
     /// opens the stored devices.
-    pub(crate) async fn switch_audio_devices(
+    pub(super) async fn switch_audio_devices(
         self: &Arc<Self>,
         input: Option<String>,
         output: Option<String>,
@@ -102,7 +102,7 @@ impl Inner {
 
     /// Switches back to `devices` in the background; the caller holds no lock, so a running
     /// stream reopen never stalls it.
-    pub(crate) fn restore_audio_devices(
+    pub(super) fn restore_audio_devices(
         self: &Arc<Self>,
         devices: Option<(Option<String>, Option<String>)>,
     ) {
