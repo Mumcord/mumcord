@@ -58,9 +58,13 @@ describe("WizardRerunOverlay", () => {
     const heading = await screen.findByRole("heading", {
       name: "Voice chat that feels like your own place.",
     });
-    await waitFor(() => expect(heading).toHaveFocus());
+    await waitFor(() => {
+      expect(heading).toHaveFocus();
+    });
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(run).toHaveFocus());
+    await waitFor(() => {
+      expect(run).toHaveFocus();
+    });
     expect(screen.queryByRole("dialog", { name: "Setup wizard" })).not.toBeInTheDocument();
   });
 });

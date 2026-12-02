@@ -154,9 +154,9 @@ describe("sharer live bar", () => {
     const bar = await sharing(
       quality({ encoder: { codec: "vp9", gpu: null }, switched: LOAD_SWITCH }),
     );
-    await waitFor(() =>
-      expect(within(bar).getByText("VP9 · CPU")).toHaveAttribute("data-tone", "warn"),
-    );
+    await waitFor(() => {
+      expect(within(bar).getByText("VP9 · CPU")).toHaveAttribute("data-tone", "warn");
+    });
     const notice = screen.getByRole("region", {
       name: "Your computer couldn't keep up with AV1 — switched to VP9 to keep the share smooth",
     });
@@ -190,7 +190,9 @@ describe("sharer live bar", () => {
 
   it("says once why the quality is lowered", async () => {
     const bar = await sharing(quality({ height: 720, fps: 30, lowered: "uploadTooSlow" }));
-    await waitFor(() => expect(bar).toHaveTextContent("Lowered to 720p · 30 fps: upload too slow"));
+    await waitFor(() => {
+      expect(bar).toHaveTextContent("Lowered to 720p · 30 fps: upload too slow");
+    });
     expect(within(bar).getByText("720p · 30 fps")).toHaveAttribute("data-tone", "warn");
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 1100));
@@ -210,7 +212,9 @@ describe("sharer live bar", () => {
         },
       }),
     );
-    await waitFor(() => expect(bar).toHaveTextContent("Switched to VP9 for Anna"));
+    await waitFor(() => {
+      expect(bar).toHaveTextContent("Switched to VP9 for Anna");
+    });
     expect(screen.queryByRole("region")).toBeNull();
     expect(polite()).toContain("Switched to VP9 for Anna");
   });
@@ -219,7 +223,9 @@ describe("sharer live bar", () => {
     const set = vi.spyOn(api, "screenShareSetQuality");
     const bar = await sharing(quality(), { screenResolution: "720", screenFps: "30" });
     const button = within(bar).getByRole("button", { name: "Quality" });
-    await waitFor(() => expect(button).toBeEnabled());
+    await waitFor(() => {
+      expect(button).toBeEnabled();
+    });
     fireEvent.click(button);
     const menu = screen.getByRole("menu", { name: "Quality" });
     const checked = within(menu).getByRole("menuitemradio", { name: /1080p · 30 fps/ });
@@ -272,7 +278,9 @@ describe("sharer live bar", () => {
       screenFps: "15",
     });
     const button = within(bar).getByRole("button", { name: "Quality" });
-    await waitFor(() => expect(button).toBeEnabled());
+    await waitFor(() => {
+      expect(button).toBeEnabled();
+    });
     fireEvent.click(button);
     expect(
       within(screen.getByRole("menu")).queryAllByRole("menuitemradio", { checked: true }),
