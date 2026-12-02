@@ -1399,7 +1399,11 @@ impl Engine {
             self.admin_state(),
             session,
             crate::admin::Pending::State(mumble_client_protocol::permissions::MOVE),
-            || ctx.handle.move_user(session, channel_id),
+            || {
+                ctx.handle
+                    .move_user(session, channel_id)
+                    .map_err(convert::command_error)
+            },
         )
         .await;
         crate::admin::report(&ctx, "move", &outcome);

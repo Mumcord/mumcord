@@ -1803,6 +1803,10 @@ export type BanInput = {
 	reason: string | null,
 	/**  Seconds; 0 is permanent. Ignored when `quick` is set. */
 	duration: number,
+	/**
+	 *  Both, or the address alone, add an entry to the ban list. The certificate alone is the
+	 *  server's own ban and needs `certOnlyBan` of the target (issue #963).
+	 */
 	byCert: boolean,
 	byIp: boolean,
 	/**  Subnet length in the family of the address: 32 for a single IPv4, 128 for a single IPv6. */
@@ -3741,6 +3745,8 @@ export type PersonTarget = {
 	/**  The rights in the root channel, which decide what the menu offers at all (FR-10.1, FR-10.2). */
 	canKick: boolean,
 	canBan: boolean,
+	/**  True on Mumble 1.6 and newer, where a ban can cover the certificate alone (issue #963). */
+	certOnlyBan: boolean,
 };
 
 /**  A transfer on show. */

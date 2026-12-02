@@ -159,6 +159,8 @@ pub struct PersonTarget {
     /// The rights in the root channel, which decide what the menu offers at all (FR-10.1, FR-10.2).
     pub can_kick: bool,
     pub can_ban: bool,
+    /// True on Mumble 1.6 and newer, where a ban can cover the certificate alone (issue #963).
+    pub cert_only_ban: bool,
 }
 
 /// What the ban dialog sends (FR-10.12).
@@ -168,6 +170,8 @@ pub struct BanInput {
     reason: Option<String>,
     /// Seconds; 0 is permanent. Ignored when `quick` is set.
     duration: u32,
+    /// Both, or the address alone, add an entry to the ban list. The certificate alone is the
+    /// server's own ban and needs `certOnlyBan` of the target (issue #963).
     by_cert: bool,
     by_ip: bool,
     /// Subnet length in the family of the address: 32 for a single IPv4, 128 for a single IPv6.
@@ -240,6 +244,7 @@ pub async fn person_target(
         cert_hash: target.cert_hash,
         can_kick: target.can_kick,
         can_ban: target.can_ban,
+        cert_only_ban: target.cert_only_ban,
     })
 }
 

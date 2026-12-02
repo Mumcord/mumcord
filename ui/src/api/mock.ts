@@ -2383,6 +2383,10 @@ export function createMockApi(options: MockOptions = {}): MockApi {
    * What `personTarget` can answer for a person: the rights come from the root channel as the
    * engine reads them, the address from the `UserStats` answer the server only sends to admins.
    */
+  // Mumble 1.6 and newer can ban the certificate alone (issue #963).
+  const [major = 0, minor = 0] = serverVersion.split(".").map(Number);
+  const splitsBanTargets = major > 1 || (major === 1 && minor >= 6);
+
   function personTargetFor(serverId: number, session: number): PersonTarget | null {
     const seeded = personTargets.get(serverId)?.get(session);
     if (seeded) return seeded;
@@ -2399,6 +2403,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       certHash: user.certHash,
       canKick: root?.permissions.kick === true,
       canBan: root?.permissions.ban === true,
+      certOnlyBan: splitsBanTargets,
     };
   }
 
@@ -4276,6 +4281,31 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         return Promise.resolve({ kind: "quickBanned" });
       }
       const list = [...(banLists.get(serverId) ?? seedBans())];
+      if (!input.byIp) {
+        // The certificate alone is the server's own ban, as the engine sends it (issue #963).
+        if (!target.certOnlyBan) {
+          return fail("invalidInput", "this server cannot ban the certificate alone");
+        }
+        if (target.certHash === null) {
+          return fail("invalidInput", "this person has no certificate");
+        }
+        // Mumble 1.6 reports arbitrary values for the address and the prefix length of such an
+        // entry; the mock copies that with a documentation address.
+        const stray = { address: "2001:db8::1", mask: 2_411_028_720 };
+        list.push({
+          key: `${stray.address}/${String(stray.mask)}|${target.certHash}`,
+          name: nameOf(serverId, session),
+          certHash: target.certHash,
+          ...stray,
+          reason: input.reason ?? null,
+          start: new Date().toISOString(),
+          durationSecs: 0,
+          expired: false,
+        });
+        banLists.set(serverId, list);
+        removePerson(serverId, session, true);
+        return Promise.resolve({ kind: "quickBanned" });
+      }
       const cert = input.byCert ? (target.certHash ?? "") : "";
       const key = `${target.address ?? ""}/${String(input.mask)}|${cert}`;
       const existing = list.find((entry) => entry.key === key);
@@ -5011,6 +5041,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
           certHash: null,
           canKick: false,
           canBan: false,
+          certOnlyBan: splitsBanTargets,
         }),
         ...patch,
       });
