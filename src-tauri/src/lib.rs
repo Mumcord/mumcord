@@ -228,6 +228,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             follow::channel_unfollow,
             follow::channel_follow_all,
             follow::channel_unfollow_all,
+            commands::listen::channel_listen,
+            commands::listen::channel_unlisten,
             follow::conversation_mark_read,
             history::history_load,
             history::history_clear,
@@ -513,6 +515,9 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::files::FileChipChanged,
             commands::files::FileCardChanged,
             follow::FollowedChannelsChanged,
+            commands::listen::ListenedChannelsChanged,
+            commands::listen::ListenEnded,
+            commands::listen::ListenRestoreFailed,
             follow::UnreadChanged,
             audio::AudioDevicesChanged,
             audio::AudioDeviceFallback,
@@ -1107,6 +1112,25 @@ fn emit_engine_event(
             channel_ids,
         }
         .emit(app),
+        EngineEvent::ListenedChannelsChanged(channel_ids) => {
+            commands::listen::ListenedChannelsChanged {
+                server_id,
+                channel_ids,
+            }
+            .emit(app)
+        }
+        EngineEvent::ListenEnded {
+            channel_id,
+            channel_name,
+        } => commands::listen::ListenEnded {
+            server_id,
+            channel_id,
+            channel_name,
+        }
+        .emit(app),
+        EngineEvent::ListenRestoreFailed { count } => {
+            commands::listen::ListenRestoreFailed { server_id, count }.emit(app)
+        }
         EngineEvent::AudioDevicesChanged(devices) => audio::AudioDevicesChanged {
             devices: devices.into(),
         }

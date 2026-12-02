@@ -532,6 +532,14 @@ export const commands = {
 	 */
 	channelFollowAll: (serverId: number, options?: InvokeOptions) => typedError<FollowAllSummary, ApiError>(__TAURI_INVOKE("channel_follow_all", { serverId }, options)),
 	channelUnfollowAll: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_unfollow_all", { serverId }, options)),
+	/**
+	 *  Starts playing the channel's voices while the user stays in their own channel. Returns
+	 *  once the server confirmed.
+	 *  Fails with `serverTooOld`, `permissionDenied` or `listenerLimitReached`.
+	 */
+	channelListen: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_listen", { serverId, channelId }, options)),
+	/**  Stops playing the channel's voices; following it, if switched on, goes on. */
+	channelUnlisten: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_unlisten", { serverId, channelId }, options)),
 	/**  Resets the unread count of a conversation. */
 	conversationMarkRead: (serverId: number, conversation: Conversation, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("conversation_mark_read", { serverId, conversation }, options)),
 	/**
@@ -1461,6 +1469,9 @@ export const events = {
 	inGameOverlayChanged: makeEvent<InGameOverlayChanged, InGameOverlayChanged>("in-game-overlay-changed"),
 	incomingWhisperChanged: makeEvent<IncomingWhisperChanged, IncomingWhisperChanged>("incoming-whisper-changed"),
 	inspectorViewChanged: makeEvent<InspectorViewChanged, InspectorViewChanged>("inspector-view-changed"),
+	listenEnded: makeEvent<ListenEnded, ListenEnded>("listen-ended"),
+	listenRestoreFailed: makeEvent<ListenRestoreFailed, ListenRestoreFailed>("listen-restore-failed"),
+	listenedChannelsChanged: makeEvent<ListenedChannelsChanged, ListenedChannelsChanged>("listened-channels-changed"),
 	mediaPopoutChanged: makeEvent<MediaPopoutChanged, MediaPopoutChanged>("media-popout-changed"),
 	messageReceived: makeEvent<MessageReceived, MessageReceived>("message-received"),
 	micLevel: makeEvent<MicLevel, MicLevel>("mic-level"),
@@ -3307,6 +3318,31 @@ export type LinkPreview = {
 export type LinuxDistro = {
 	id: string,
 	idLike: string[],
+};
+
+/**
+ *  Listening to a channel ended without the user's doing: the permission or the channel is
+ *  gone. `channel_name` is untrusted plain text from the server.
+ */
+export type ListenEnded = {
+	serverId: number,
+	channelId: number,
+	channelName: string,
+};
+
+/**
+ *  After a connect the server did not take back `count` listened channels. They stay
+ *  remembered and are tried again on the next connect.
+ */
+export type ListenRestoreFailed = {
+	serverId: number,
+	count: number,
+};
+
+/**  The channels whose voices are played through listening; the server confirmed each. */
+export type ListenedChannelsChanged = {
+	serverId: number,
+	channelIds: number[],
 };
 
 /**  The numbers behind a load fallback, for the "Details" of the notice. */
@@ -5202,6 +5238,8 @@ export type ServerSnapshot = {
 	channels: ChannelInfo[],
 	users: User[],
 	followedChannelIds: number[],
+	/**  Channels whose voices are played through listening (spec 17). */
+	listenedChannelIds: number[],
 	unread: UnreadCount[],
 	/**  Self-muted and deafened by a fresh connect, until an explicit join or undeafen. */
 	readOnly: boolean,

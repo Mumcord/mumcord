@@ -611,6 +611,12 @@ impl VoicePipeline {
         }
     }
 
+    /// Gain for a person's voice that arrives only through channel listening (spec 17).
+    /// Returns `false` if the command did not fit; the caller sends it again.
+    pub fn apply_listen_gain(&mut self, session: u32, gain: f32) -> bool {
+        self.playback.set_listen_gain(session, gain)
+    }
+
     pub fn forget(&mut self, session: u32) {
         let _ = self.playback.forget_speaker(session);
     }

@@ -91,6 +91,8 @@ pub struct ServerSnapshot {
     pub channels: Vec<ChannelInfo>,
     pub users: Vec<User>,
     pub followed_channel_ids: Vec<ChannelId>,
+    /// Channels whose voices are played through listening (spec 17).
+    pub listened_channel_ids: Vec<ChannelId>,
     pub unread: Vec<UnreadCount>,
     /// Self-muted and deafened by a fresh connect, until an explicit join or undeafen.
     pub read_only: bool,
@@ -531,6 +533,7 @@ impl From<Snapshot> for ServerSnapshot {
             channels: s.channels.into_iter().map(ChannelInfo::from).collect(),
             users: s.users.into_iter().map(User::from).collect(),
             followed_channel_ids: s.followed_channel_ids,
+            listened_channel_ids: s.listened_channel_ids,
             unread: s.unread.into_iter().map(UnreadCount::from).collect(),
             read_only: s.read_only,
             rejoin_channel_id: s.rejoin_channel_id,

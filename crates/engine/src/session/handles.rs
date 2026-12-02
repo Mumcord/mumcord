@@ -141,6 +141,10 @@ impl Engine {
         &self.inner.channel_acls
     }
 
+    pub(crate) fn listened_state(&self) -> &crate::follow::Listened {
+        &self.inner.listened
+    }
+
     pub(crate) fn channel_admin_state(&self) -> &Mutex<crate::channel_admin::ChannelAdmin> {
         &self.inner.channel_admin
     }

@@ -329,6 +329,8 @@ pub struct Snapshot {
     pub channels: Vec<ChannelView>,
     pub users: Vec<UserView>,
     pub followed_channel_ids: Vec<u32>,
+    /// Channels whose voices are played through listening (spec 17); the server confirmed them.
+    pub listened_channel_ids: Vec<u32>,
     pub unread: Vec<UnreadView>,
     /// Self-muted and deafened by a fresh connect, until an explicit join or undeafen (QA.2).
     pub read_only: bool,
@@ -590,6 +592,18 @@ pub enum EngineEvent {
         talking: bool,
     },
     FollowedChannelsChanged(Vec<u32>),
+    /// The channels heard through listening changed (spec 17).
+    ListenedChannelsChanged(Vec<u32>),
+    /// Listening to a channel ended without the user's doing: the permission or the channel is
+    /// gone (FR-17.12). The name is untrusted plain text from the server.
+    ListenEnded {
+        channel_id: u32,
+        channel_name: String,
+    },
+    /// After a connect the server did not take back this many listened channels (FR-17.16).
+    ListenRestoreFailed {
+        count: u32,
+    },
     AudioDevicesChanged(AudioDeviceList),
     /// The chosen device is gone and the system default plays in its place (`input` is the
     /// microphone, otherwise the output). Sent once per switch, not on every poll.
