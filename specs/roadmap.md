@@ -18,6 +18,7 @@ of the specs and what has shipped.
 | Epic 4.1 — File sharing, camera, screen-share upgrade, plugin platform 1.1 | `07-file-sharing-screenshare-*`, `08-camera-sharing-*`, `09-plugin-platform-1-1-*` | Released (0.7.0) |
 | Epic 4 — Admin features | `10-admin-moderation-*` | In progress (0.7.x → 0.8.0) |
 | Activity log | `11-activity-log-*` | Released (0.7.2) |
+| History sync v2 — fast link, paging beyond 7 days, search, changes list | `16-history-sync-v2-*` | Specified, open questions with the product owner (0.11.0) |
 | Epic 5 — Android and iOS | `05-mobile-app-*` | In progress: Android functionally complete (draft PR Mumcord/mumcord-mobile#29), iOS paused at about 55 % |
 | Epic 6 — Release and distribution (store listings) | — | Later |
 
@@ -58,6 +59,9 @@ of the specs and what has shipped.
   plugin web pages (0.8.0).
 - `14-hwcodec-crate-specification.md` — the video encoders and decoders as the standalone
   open-source crate `hwcodec` (0.9.0). With brainstorming and tasks. Lives in its own repository.
+- `16-history-sync-v2-specification.md` — history sync v2 (0.11.0): chat history over the direct
+  or relayed link, paging beyond 7 days, search on the holder, and the changes list for the later
+  edit/delete feature. Needs matching work in mumbot and mumpeer.
 
 ## Current state
 
