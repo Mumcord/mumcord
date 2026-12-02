@@ -4561,6 +4561,16 @@ dependencies = [
 [[package]]
 name = "mumcord-mumble-plugins"
 version = "0.10.1"
+dependencies = [
+ "libc",
+ "libloading 0.9.1",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tracing",
+ "windows-sys 0.61.2",
+]
 
 [[package]]
 name = "mumcord-overlay-ipc"

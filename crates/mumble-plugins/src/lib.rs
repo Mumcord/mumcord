@@ -5,3 +5,5 @@
 //! `mumcord-positional`, which loads the official game plugins through it.
 
 pub mod abi;
+
+pub mod protocol;
