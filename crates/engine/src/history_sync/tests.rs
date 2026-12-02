@@ -2,6 +2,8 @@
 //! AC-1.51b, AC-1.51c): each client has its own store; packets are passed on as the server
 //! would forward plugin data.
 
+mod fast;
+
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Mutex, MutexGuard};
 
@@ -40,6 +42,8 @@ struct TestEnv {
     old_peers: HashSet<u32>,
     /// "Offer my full-size images".
     offer: bool,
+    /// Peers that announced `hist2` and `p2p` (none unless a test says otherwise).
+    fast_peers: HashSet<u32>,
 }
 
 fn parent(channel: u32) -> Option<u32> {
@@ -88,6 +92,9 @@ impl Env for TestEnv {
     fn offer_images(&self) -> bool {
         self.offer
     }
+    fn fast_capable(&self, session: u32) -> bool {
+        self.fast_peers.contains(&session)
+    }
 }
 
 struct Node {
@@ -107,6 +114,8 @@ struct Net {
     now: UnixMillis,
     /// Every forwarded packet as (sender, receivers, packet).
     log: Vec<(u32, Vec<u32>, Packet)>,
+    /// The simulated peer-to-peer links ([`fast`]).
+    links: fast::Links,
 }
 
 fn key(channel: u32) -> &'static str {
@@ -127,6 +136,7 @@ impl Net {
         for &session in sessions {
             let dir = tempfile::tempdir().expect("tempdir");
             let store = Store::open(dir.path()).expect("store");
+            store.set_ref_key_fn(super::v2::refkeys::store_ref_key);
             let server = store
                 .add_server(&NewServer {
                     label: "Test".into(),
@@ -155,6 +165,7 @@ impl Net {
                         queried: Mutex::new(Vec::new()),
                         old_peers: HashSet::new(),
                         offer: true,
+                        fast_peers: HashSet::new(),
                     },
                     events: Vec::new(),
                     fetches: Vec::new(),
@@ -166,6 +177,7 @@ impl Net {
             nodes,
             now: START,
             log: Vec::new(),
+            links: fast::Links::default(),
         };
         for &session in sessions {
             net.place(session, &[ROOT]);
@@ -279,6 +291,7 @@ impl Net {
         while self.now < end {
             self.now += 100;
             let mut sent = Vec::new();
+            let mut asks = Vec::new();
             for (&session, node) in &mut self.nodes {
                 // The server answers PermissionQueries before later plugin data.
                 let queried = std::mem::take(&mut *node.env.queried.lock().expect("queried"));
@@ -291,6 +304,12 @@ impl Net {
                 for (to, data) in node.core.take_outgoing(self.now) {
                     sent.push((session, to, data));
                 }
+                for ask in node.core.take_fast_asks() {
+                    asks.push((session, ask));
+                }
+            }
+            for (requester, ask) in asks {
+                self.fast_ask(requester, &ask);
             }
             for (from, to, data) in sent {
                 self.log

@@ -15,6 +15,7 @@ mod core;
 mod fetch;
 pub mod hash;
 pub mod images;
+mod link;
 pub mod proof;
 pub(crate) mod v2;
 pub mod wire;
@@ -32,9 +33,14 @@ use self::core::{Core, Env, RequestError};
 use crate::chat::now_millis;
 use crate::mumcord::ServerPeers;
 use crate::session::convert::join_path;
-use crate::session::{Engine, EngineError, EngineResult, ErrorKind, SessionCtx, lock};
+use crate::session::{Engine, EngineError, EngineResult, ErrorKind, SessionCtx, WeakEngine, lock};
 pub(crate) use fetch::HistoryImages;
+pub(crate) use link::serve as serve_fast;
 pub use wire::DATA_ID;
+
+/// Hello feature of clients that speak protocol v2 on the fast link (spec 16 FR-16.2). Only
+/// announced together with v1: this client keeps answering both.
+pub const FEATURE_V2: &str = "hist2";
 
 /// How often timeouts are checked and queued packets go out.
 const TICK: Duration = Duration::from_millis(100);
@@ -130,6 +136,19 @@ impl Env for CtxEnv<'_> {
             |s| s.offer_full_images,
         )
     }
+
+    fn fast_capable(&self, session: u32) -> bool {
+        self.1.is_some_and(|peers| {
+            lock(peers)
+                .get(&self.0.server_id)
+                .and_then(|p| p.features(session))
+                .is_some_and(|f| {
+                    [FEATURE_V2, crate::p2p::FEATURE]
+                        .iter()
+                        .all(|wanted| f.iter().any(|x| x == wanted))
+                })
+        })
+    }
 }
 
 /// Whether `channel` or one of its parents restricts entering (issue #382). The server flags
@@ -181,7 +200,12 @@ fn with_core(state: &Mutex<HistorySync>, ctx: &SessionCtx, f: impl FnOnce(&mut C
 }
 
 /// After every (re)sync: a fresh core that knows everyone; queues the own channels.
-pub(crate) fn on_synced(state: &Arc<Mutex<HistorySync>>, ctx: &SessionCtx, rt: &Runtime) {
+pub(crate) fn on_synced(
+    state: &Arc<Mutex<HistorySync>>,
+    images: &HistoryImages,
+    ctx: &SessionCtx,
+    rt: &Runtime,
+) {
     let now = now_millis();
     let Some(own) = ctx.handle.with_state(|s| s.session) else {
         return;
@@ -196,7 +220,7 @@ pub(crate) fn on_synced(state: &Arc<Mutex<HistorySync>>, ctx: &SessionCtx, rt: &
     }
     let connection = Connection {
         core: Some(core),
-        driver: rt.spawn(drive(state.clone(), ctx.clone())),
+        driver: rt.spawn(drive(state.clone(), images.weak(), ctx.clone())),
     };
     // Replacing the connection of an earlier sync stops its driver.
     lock(state).insert(ctx.server_id, connection);
@@ -274,16 +298,28 @@ pub(crate) fn image_for(
 }
 
 /// Timeouts, the next queued channel and paced sending, until the connection ends.
-async fn drive(state: Arc<Mutex<HistorySync>>, ctx: SessionCtx) {
+async fn drive(state: Arc<Mutex<HistorySync>>, engine: Option<WeakEngine>, ctx: SessionCtx) {
     let mut tick = tokio::time::interval(TICK);
     loop {
         tick.tick().await;
         let now = now_millis();
         let mut outgoing = Vec::new();
+        let mut asks = Vec::new();
+        let engine = engine.as_ref().and_then(WeakEngine::upgrade);
         with_core(&state, &ctx, |core| {
-            core.tick(&CtxEnv(&ctx, None), now);
+            // Without the engine (it is shutting down) nobody is asked over the fast link.
+            let peers = engine.as_ref().map(Engine::mumcord_state);
+            core.tick(&CtxEnv(&ctx, peers), now);
             outgoing = core.take_outgoing(now);
+            asks = core.take_fast_asks();
         });
+        if let Some(engine) = engine {
+            for ask in asks {
+                engine
+                    .runtime()
+                    .spawn(link::ask(engine.clone(), ctx.server_id, ask));
+            }
+        }
         for (receivers, data) in outgoing {
             match ctx.handle.send_plugin_data(&receivers, DATA_ID, data) {
                 Ok(()) => {}

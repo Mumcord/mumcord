@@ -1,0 +1,745 @@
+//! The fast link of the history sync (spec 16, phase B) between in-memory clients. The link
+//! is simulated: [`Net::fast_ask`] does what the driver does on a stream, and every request
+//! and answer goes through the wire format on its way.
+
+use std::collections::HashSet;
+
+use super::super::core::{FastAsk, FastReply};
+use super::super::hash::{Content, ref_key};
+use super::super::proof;
+use super::super::v2::wire::{self as v2, Answer, DenyReason, Dir, Message, MessageRef, Request};
+use super::*;
+
+/// The simulated peer-to-peer links.
+#[derive(Default)]
+pub(super) struct Links {
+    /// Pairs (requester, holder) whose link does not come up.
+    down: HashSet<(u32, u32)>,
+    /// Pairs whose link breaks after the reference list, every time.
+    breaking: HashSet<(u32, u32)>,
+    /// Pairs whose holder answers `get` with no messages at all.
+    withholding: HashSet<(u32, u32)>,
+    /// Every request sent over a link as (requester, holder, request).
+    log: Vec<(u32, u32, Request)>,
+    next_stream: u64,
+}
+
+impl Net {
+    /// Every client announces `hist2` and `p2p` to every other.
+    fn all_fast(&mut self) {
+        let sessions: Vec<u32> = self.nodes.keys().copied().collect();
+        for node in self.nodes.values_mut() {
+            node.env.fast_peers = sessions.iter().copied().collect();
+        }
+    }
+
+    /// One request of `from` to `to` on a stream of its own, through the wire format.
+    fn fast_call(&mut self, from: u32, to: u32, request: &Request) -> Vec<Answer> {
+        self.links.next_stream += 1;
+        let stream = self.links.next_stream;
+        self.fast_call_on(from, to, stream, request)
+    }
+
+    fn fast_call_on(&mut self, from: u32, to: u32, stream: u64, request: &Request) -> Vec<Answer> {
+        self.links.log.push((from, to, request.clone()));
+        let request = v2::decode_request(&v2::encode_request(request)).expect("request decodes");
+        let now = self.now;
+        let node = self.node(to);
+        let reply = node.core.fast_serve(&node.env, from, stream, &request, now);
+        node.events.extend(node.core.take_events());
+        let documents = match reply {
+            FastReply::Challenge(nonce) => vec![v2::encode_answer(&Answer::Chal { nonce }, false)],
+            FastReply::Refs { more, floor, refs } => {
+                vec![v2::encode_answer(&Answer::Refs { more, floor, refs }, true)]
+            }
+            FastReply::Messages(messages) => v2::encode_messages(&messages),
+            FastReply::Blob(bytes) => vec![v2::encode_answer(
+                &Answer::Blob {
+                    bytes: bytes.as_ref().clone(),
+                },
+                true,
+            )],
+            FastReply::Deny(why) => vec![v2::encode_answer(&Answer::Deny { why }, true)],
+        };
+        documents
+            .iter()
+            .map(|d| {
+                assert!(d.len() <= v2::MAX_FRAME, "a frame fits the limit");
+                v2::decode_answer(d).expect("answer decodes").answer
+            })
+            .collect()
+    }
+
+    /// The server answers the PermissionQueries of `session`, as [`Net::run`] does per step.
+    fn answer_queries(&mut self, session: u32) {
+        let now = self.now;
+        let node = self.node(session);
+        let queried = std::mem::take(&mut *node.env.queried.lock().expect("queried"));
+        for channel in queried {
+            let enter = !node.env.no_entry.contains(&channel);
+            node.core.own_permissions(channel, enter, now);
+        }
+    }
+
+    /// What the driver does for one holder: `list` (with the proof), then `get`.
+    pub(super) fn fast_ask(&mut self, requester: u32, ask: &FastAsk) {
+        let now = self.now;
+        let pair = (requester, ask.holder);
+        if self.links.down.contains(&pair) || !self.nodes.contains_key(&ask.holder) {
+            self.node(requester)
+                .core
+                .fast_unavailable(ask.holder, ask.req, now);
+            return;
+        }
+        self.links.next_stream += 1;
+        let stream = self.links.next_stream;
+        let list = Request::List {
+            channel: ask.channel,
+            before: ask.to,
+            after: Some(ask.from),
+            limit: 500,
+            dir: Dir::Back,
+        };
+        let mut answer = self
+            .fast_call_on(requester, ask.holder, stream, &list)
+            .remove(0);
+        if let Answer::Chal { nonce } = answer {
+            self.answer_queries(ask.holder);
+            let node = self.node(requester);
+            let Some(macs) = node.core.fast_prove(&node.env, ask.holder, ask.req, &nonce) else {
+                node.core.fast_failed(ask.holder, ask.req, now);
+                return;
+            };
+            answer = self
+                .fast_call_on(requester, ask.holder, stream, &Request::Proof { macs })
+                .remove(0);
+        }
+        let Answer::Refs { more, refs, .. } = answer else {
+            self.node(requester)
+                .core
+                .fast_failed(ask.holder, ask.req, now);
+            return;
+        };
+        let wanted = self
+            .node(requester)
+            .core
+            .fast_refs(ask.holder, ask.req, refs, more, now);
+        let Some(wanted) = wanted else {
+            return;
+        };
+        if self.links.breaking.contains(&pair) {
+            self.node(requester)
+                .core
+                .fast_unavailable(ask.holder, ask.req, now);
+            return;
+        }
+        if !wanted.is_empty() {
+            let get = Request::Get {
+                channel: ask.channel,
+                refs: wanted,
+            };
+            for answer in self.fast_call(requester, ask.holder, &get) {
+                let Answer::Msgs { mut messages } = answer else {
+                    self.node(requester)
+                        .core
+                        .fast_failed(ask.holder, ask.req, now);
+                    return;
+                };
+                if self.links.withholding.contains(&pair) {
+                    messages.clear();
+                }
+                let node = self.node(requester);
+                node.core
+                    .fast_messages(&node.env, ask.holder, ask.req, messages, now);
+                node.fetches.extend(node.core.take_image_fetches());
+            }
+        }
+        let node = self.node(requester);
+        node.core.fast_done(ask.holder, ask.req, now);
+        node.events.extend(node.core.take_events());
+    }
+
+    /// Requests of `kind` that `from` sent to `to` over the link.
+    fn fast_sent(&self, from: u32, to: u32, kind: fn(&Request) -> bool) -> usize {
+        self.links
+            .log
+            .iter()
+            .filter(|(f, t, r)| *f == from && *t == to && kind(r))
+            .count()
+    }
+
+    /// Whether `from` sent any v1 transfer packet (hash list request, fetch) to `to`.
+    fn slow_transfer(&self, from: u32, to: u32) -> bool {
+        self.log.iter().any(|(f, t, p)| {
+            *f == from
+                && t == &[to]
+                && matches!(p, Packet::HashRequest { .. } | Packet::Fetch { .. })
+        })
+    }
+
+    /// The reference of a lobby message from session 3 as every client computes it.
+    fn reference(sent_at: UnixMillis, body: &str) -> MessageRef {
+        reference_in(LOBBY, sent_at, body)
+    }
+
+    /// The running statuses of `session` as (holder, fast).
+    fn statuses(&self, session: u32) -> Vec<(Option<String>, bool)> {
+        self.nodes[&session]
+            .events
+            .iter()
+            .filter_map(|e| match e {
+                EngineEvent::HistorySyncStatus {
+                    running: true,
+                    holder,
+                    fast,
+                    ..
+                } => Some((holder.clone(), *fast)),
+                _ => None,
+            })
+            .collect()
+    }
+}
+
+fn reference_in(channel: u32, sent_at: UnixMillis, body: &str) -> MessageRef {
+    MessageRef {
+        k: ref_key(&Content {
+            channel: key(channel),
+            sender_name: "user3",
+            sender_cert_hash: Some(&cert(3)),
+            sent_at,
+            body,
+        }),
+        ts: sent_at,
+    }
+}
+
+fn is_list(r: &Request) -> bool {
+    matches!(r, Request::List { .. })
+}
+
+fn is_get(r: &Request) -> bool {
+    matches!(r, Request::Get { .. })
+}
+
+fn list(channel: u32, before: UnixMillis) -> Request {
+    Request::List {
+        channel,
+        before,
+        after: None,
+        limit: 500,
+        dir: Dir::Back,
+    }
+}
+
+fn get(channel: u32, refs: &[MessageRef]) -> Request {
+    Request::Get {
+        channel,
+        refs: refs.to_vec(),
+    }
+}
+
+fn refs_of(answers: &[Answer]) -> Vec<MessageRef> {
+    match answers {
+        [Answer::Refs { refs, .. }] => refs.clone(),
+        other => panic!("not a reference list: {other:?}"),
+    }
+}
+
+fn messages_of(answers: &[Answer]) -> Vec<Message> {
+    answers
+        .iter()
+        .flat_map(|a| match a {
+            Answer::Msgs { messages } => messages.clone(),
+            other => panic!("not messages: {other:?}"),
+        })
+        .collect()
+}
+
+fn denied(answers: &[Answer]) -> Option<DenyReason> {
+    match answers {
+        [Answer::Deny { why }] => Some(*why),
+        _ => None,
+    }
+}
+
+/// 1 holds lobby messages and is in the lobby; 2 joins later. Everyone speaks v2.
+fn fast_lobby(bodies: &[&str]) -> Net {
+    let mut net = Net::new(&[1, 2]);
+    net.all_fast();
+    net.place(1, &[LOBBY]);
+    for (i, body) in bodies.iter().enumerate() {
+        let age = i64::try_from(bodies.len() - i).expect("small") * 10_000;
+        net.hold(1, LOBBY, 3, START - age, body);
+    }
+    net
+}
+
+#[test]
+fn a_fast_holder_is_asked_with_list_and_get_and_nothing_goes_the_slow_way() {
+    let mut net = fast_lobby(&["one", "two", "three"]);
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    assert_eq!(bodies(&net.synced(2)), ["one", "two", "three"]);
+    assert_eq!(net.finished(2, LOBBY), Some(3));
+    assert_eq!(net.fast_sent(2, 1, is_list), 1);
+    assert_eq!(net.fast_sent(2, 1, is_get), 1);
+    assert!(!net.slow_transfer(2, 1), "discovery only on plugin data");
+    assert!(
+        net.statuses(2).contains(&(Some("user1".into()), true)),
+        "the user is told that the fast link is used: {:?}",
+        net.statuses(2)
+    );
+    assert!(
+        net.synced(2)
+            .iter()
+            .all(|m| m.synced_from.as_deref() == Some("user1")),
+        "marked with the holder's name"
+    );
+    // Nothing is asked for twice.
+    assert_eq!(net.load_earlier(2), (0, HistorySyncEnd::Exhausted));
+    assert_eq!(net.stored(2, LOBBY).len(), 3);
+}
+
+#[test]
+fn without_a_link_the_same_holder_is_asked_the_slow_way() {
+    let mut net = fast_lobby(&["one", "two"]);
+    net.links.down.insert((2, 1));
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    assert_eq!(bodies(&net.synced(2)), ["one", "two"]);
+    assert!(net.slow_transfer(2, 1));
+    assert!(net.links.log.is_empty(), "nothing went over a link");
+    assert_eq!(
+        net.statuses(2).last(),
+        Some(&(Some("user1".into()), false)),
+        "the user is told about the slow path"
+    );
+}
+
+#[test]
+fn a_holder_from_before_v2_is_asked_with_v1_only() {
+    let mut net = fast_lobby(&["one", "two"]);
+    // 1 never announced `hist2`.
+    net.node(2).env.fast_peers.clear();
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    assert_eq!(bodies(&net.synced(2)), ["one", "two"]);
+    assert!(net.slow_transfer(2, 1));
+    assert!(net.links.log.is_empty());
+    assert!(net.statuses(2).iter().all(|(_, fast)| !fast));
+}
+
+#[test]
+fn a_link_that_breaks_after_the_list_falls_back_and_delivers_each_message_once() {
+    let mut net = fast_lobby(&["one", "two", "three"]);
+    net.links.breaking.insert((2, 1));
+    net.place(2, &[LOBBY]);
+    net.run(20_000);
+    assert_eq!(bodies(&net.synced(2)), ["one", "two", "three"]);
+    assert!(net.slow_transfer(2, 1));
+    assert_eq!(net.stored(2, LOBBY).len(), 3);
+}
+
+#[test]
+fn slow_holders_are_asked_only_for_what_the_fast_one_did_not_deliver() {
+    let mut net = Net::new(&[1, 2, 4]);
+    net.all_fast();
+    // 4 is an older client: it holds the most, but only speaks v1.
+    for node in net.nodes.values_mut() {
+        node.env.fast_peers.remove(&4);
+    }
+    net.place(1, &[LOBBY]);
+    net.place(4, &[LOBBY]);
+    for (i, body) in ["a", "b", "c", "d", "e"].iter().enumerate() {
+        let at = START - 60_000 + i64::try_from(i).expect("small") * 1000;
+        if i < 3 {
+            net.hold(1, LOBBY, 3, at, body);
+        }
+        net.hold(4, LOBBY, 3, at, body);
+    }
+    net.place(2, &[LOBBY]);
+    net.run(20_000);
+    assert_eq!(bodies(&net.synced(2)), ["a", "b", "c", "d", "e"]);
+    assert_eq!(net.stored(2, LOBBY).len(), 5, "each exactly once");
+    // The fast holder went first although the slow one offered more.
+    let from_fast: Vec<_> = net
+        .synced(2)
+        .iter()
+        .filter(|m| m.synced_from.as_deref() == Some("user1"))
+        .map(|m| m.body.clone())
+        .collect();
+    assert_eq!(from_fast, ["a", "b", "c"]);
+    assert_eq!(net.fetches(2, 4), 1);
+}
+
+#[test]
+fn a_fast_holder_leaving_mid_page_hands_the_rest_to_another() {
+    let mut net = Net::new(&[1, 2, 4]);
+    net.all_fast();
+    net.place(1, &[LOBBY]);
+    net.place(4, &[LOBBY]);
+    for (i, body) in ["a", "b", "c"].iter().enumerate() {
+        let at = START - 60_000 + i64::try_from(i).expect("small") * 1000;
+        net.hold(1, LOBBY, 3, at, body);
+        net.hold(4, LOBBY, 3, at, body);
+    }
+    // 1 answers the list and is gone before the messages.
+    net.links.breaking.insert((2, 1));
+    net.place(2, &[LOBBY]);
+    net.run(1700);
+    for node in net.nodes.values_mut() {
+        node.core.user_left(1);
+    }
+    net.nodes.remove(&1);
+    net.run(20_000);
+    assert_eq!(bodies(&net.synced(2)), ["a", "b", "c"]);
+    assert_eq!(net.stored(2, LOBBY).len(), 3);
+}
+
+#[test]
+fn pages_follow_each_other_over_the_fast_link() {
+    let mut net = Net::new(&[1, 2]);
+    net.all_fast();
+    net.place(1, &[LOBBY]);
+    net.hold_many(1, 1200, START - 1000, "m");
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    assert_eq!(net.finished(2, LOBBY), Some(500));
+    // A page ends one millisecond above the oldest message of the one before, so that
+    // message is listed again and recognized (FR-16.27).
+    assert_eq!(net.load_earlier(2), (499, HistorySyncEnd::More));
+    assert_eq!(net.load_earlier(2), (201, HistorySyncEnd::Exhausted));
+    let stored = net.stored(2, LOBBY);
+    assert_eq!(stored.len(), 1200);
+    let unique: HashSet<_> = stored.iter().collect();
+    assert_eq!(unique.len(), 1200, "no message twice");
+    assert!(!net.slow_transfer(2, 1));
+}
+
+#[test]
+fn the_same_text_twice_within_seconds_arrives_twice() {
+    let mut net = fast_lobby(&[]);
+    net.hold(1, LOBBY, 3, START - 9000, "ok");
+    net.hold(1, LOBBY, 3, START - 7000, "ok");
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    assert_eq!(bodies(&net.synced(2)), ["ok", "ok"]);
+    // A reference between the two picks the nearer copy, the older one on a tie (FR-16.26).
+    let tie = MessageRef {
+        ts: START - 8000,
+        ..Net::reference(0, "ok")
+    };
+    let got = messages_of(&net.fast_call(2, 1, &get(LOBBY, &[tie])));
+    assert_eq!(got.iter().map(|m| m.ts).collect::<Vec<_>>(), [START - 9000]);
+    // Too far from both: nothing.
+    let far = MessageRef {
+        ts: START - 20_000,
+        ..tie
+    };
+    assert!(messages_of(&net.fast_call(2, 1, &get(LOBBY, &[far]))).is_empty());
+}
+
+#[test]
+fn listed_messages_that_never_arrive_do_not_hold_up_paging() {
+    let mut net = fast_lobby(&["one", "two"]);
+    net.links.withholding.insert((2, 1));
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    assert!(net.synced(2).is_empty());
+    // The page counts as dealt with: "load earlier" ends instead of asking for it forever.
+    assert_eq!(net.load_earlier(2), (0, HistorySyncEnd::Exhausted));
+    assert_eq!(net.fast_sent(2, 1, is_get), 1);
+}
+
+#[test]
+fn a_fast_request_gets_no_more_than_the_slow_path_gives() {
+    let mut net = Net::new(&[1, 2]);
+    net.all_fast();
+    net.place(1, &[LOBBY]);
+    net.hold(1, LOBBY, 3, START - 10 * DAY, "too old");
+    net.hold(1, LOBBY, 3, START - 3 * DAY, "old");
+    net.hold(1, LOBBY, 3, START - 5000, "before join");
+    // A private chat with the same text is never found, whatever is asked.
+    {
+        let node = net.node(1);
+        node.env
+            .store()
+            .append_message(
+                node.env.server,
+                &NewChatMessage {
+                    conversation: Conversation::Private(cert(3)),
+                    sender_name: "user3".into(),
+                    sender_cert_hash: Some(cert(3)),
+                    sent_at: START - 4000,
+                    body: "private".into(),
+                },
+            )
+            .expect("append");
+    }
+    let far = START + DAY;
+    let everything = [
+        Net::reference(START - 10 * DAY, "too old"),
+        Net::reference(START - 3 * DAY, "old"),
+        Net::reference(START - 5000, "before join"),
+        Net::reference(START + 5000, "after join"),
+        Net::reference(START - 4000, "private"),
+    ];
+
+    // Not receiving the channel: nothing, also for references guessed right.
+    assert_eq!(
+        denied(&net.fast_call(2, 1, &list(LOBBY, far))),
+        Some(DenyReason::NotAllowed)
+    );
+    assert_eq!(
+        denied(&net.fast_call(2, 1, &get(LOBBY, &everything))),
+        Some(DenyReason::NotAllowed)
+    );
+
+    net.place(2, &[LOBBY]);
+    net.run(100);
+    net.hold(1, LOBBY, 3, START + 5000, "after join");
+    net.now = START + 10_000;
+
+    // Only what was sent before 2 started receiving the channel, and at most 7 days back,
+    // however far the request reaches.
+    let answers = net.fast_call(2, 1, &list(LOBBY, far));
+    let [Answer::Refs { more, floor, refs }] = answers.as_slice() else {
+        panic!("not a reference list: {answers:?}");
+    };
+    assert_eq!(refs.as_slice(), &everything[1..3]);
+    assert!(!more, "nothing older that 2 may read");
+    assert_eq!(
+        *floor,
+        Some(net.now - MAX_AGE_MS),
+        "the 7-day limit is named"
+    );
+    let got = messages_of(&net.fast_call(2, 1, &get(LOBBY, &everything)));
+    assert_eq!(
+        got.iter().map(|m| m.b.as_str()).collect::<Vec<_>>(),
+        ["old", "before join"]
+    );
+    // The sync itself brings exactly these.
+    net.run(10_000);
+    assert_eq!(bodies(&net.synced(2)), ["old", "before join"]);
+
+    // Sharing switched off: nothing on either request.
+    net.node(1).env.sharing = false;
+    assert_eq!(
+        denied(&net.fast_call(2, 1, &list(LOBBY, far))),
+        Some(DenyReason::NotAllowed)
+    );
+    assert_eq!(
+        denied(&net.fast_call(2, 1, &get(LOBBY, &everything))),
+        Some(DenyReason::NotAllowed)
+    );
+}
+
+#[test]
+fn a_locked_channel_is_read_over_the_fast_link_only_from_inside_with_the_password() {
+    let mut net = Net::new(&[1, 2]);
+    net.all_fast();
+    net.lock(RAID);
+    net.tokens(1, &["pw"]);
+    net.place(1, &[RAID]);
+    net.hold(1, RAID, 3, START - 5000, "secret");
+    let secret = [reference_in(RAID, START - 5000, "secret")];
+    let far = START + DAY;
+
+    // Listening is not enough.
+    net.place_in(2, ROOT, &[RAID]);
+    net.run(100);
+    assert_eq!(
+        denied(&net.fast_call(2, 1, &list(RAID, far))),
+        Some(DenyReason::Locked)
+    );
+    assert_eq!(
+        denied(&net.fast_call(2, 1, &get(RAID, &secret))),
+        Some(DenyReason::Locked)
+    );
+
+    // Inside: the holder asks for the proof, and `get` without it gets nothing.
+    net.place(2, &[RAID]);
+    net.run(100);
+    assert_eq!(
+        denied(&net.fast_call(2, 1, &get(RAID, &secret))),
+        Some(DenyReason::Locked)
+    );
+    let prove = |net: &mut Net, token: &str| -> Vec<Answer> {
+        net.links.next_stream += 1;
+        let stream = net.links.next_stream;
+        let answers = net.fast_call_on(2, 1, stream, &list(RAID, far));
+        let [Answer::Chal { nonce }] = answers.as_slice() else {
+            panic!("no challenge: {answers:?}");
+        };
+        net.answer_queries(1);
+        let macs = proof::prove(&[token.to_owned()], nonce, RAID, &cert(2), &cert(1));
+        net.fast_call_on(2, 1, stream, &Request::Proof { macs })
+    };
+    // A wrong password: refused, and still nothing from `get`.
+    assert_eq!(denied(&prove(&mut net, "guess")), Some(DenyReason::Locked));
+    assert_eq!(
+        denied(&net.fast_call(2, 1, &get(RAID, &secret))),
+        Some(DenyReason::Locked)
+    );
+    // The right one: the list, then the message.
+    assert_eq!(refs_of(&prove(&mut net, "pw")), secret);
+    let got = messages_of(&net.fast_call(2, 1, &get(RAID, &secret)));
+    assert_eq!(got.len(), 1);
+    assert_eq!(got[0].b, "secret");
+
+    // Leaving the channel ends it, proof or not.
+    net.place_in(2, ROOT, &[RAID]);
+    net.run(100);
+    assert_eq!(
+        denied(&net.fast_call(2, 1, &get(RAID, &secret))),
+        Some(DenyReason::Locked)
+    );
+    // Back inside, the old proof does not count any more.
+    net.place(2, &[RAID]);
+    net.run(100);
+    assert_eq!(
+        denied(&net.fast_call(2, 1, &get(RAID, &secret))),
+        Some(DenyReason::Locked)
+    );
+}
+
+#[test]
+fn a_locked_channel_syncs_over_the_fast_link_with_the_right_password() {
+    let mut net = Net::new(&[1, 2]);
+    net.all_fast();
+    net.lock(RAID);
+    net.tokens(1, &["pw"]);
+    net.tokens(2, &["pw"]);
+    net.place(1, &[RAID]);
+    net.hold(1, RAID, 3, START - 5000, "secret");
+    net.place(2, &[RAID]);
+    net.run(10_000);
+    assert_eq!(bodies(&net.synced(2)), ["secret"]);
+    assert!(!net.slow_transfer(2, 1));
+}
+
+#[test]
+fn pictures_are_served_over_the_fast_link_only_with_a_grant() {
+    let mut net = Net::new(&[1, 2]);
+    net.all_fast();
+    net.place(1, &[LOBBY]);
+    let png = noisy_png(7);
+    net.hold(1, LOBBY, 3, START - 5000, &inline(&png));
+    let full = crate::full_image::FullRef::of(&png);
+    let blob = Request::Blob {
+        channel: LOBBY,
+        hash: full.hash,
+        size: full.size,
+    };
+    net.place(2, &[LOBBY]);
+    net.run(100);
+    // Knowing the hash is not enough.
+    assert_eq!(
+        denied(&net.fast_call(2, 1, &blob)),
+        Some(DenyReason::NotAllowed)
+    );
+    net.run(10_000);
+    let synced = net.synced(2);
+    assert_eq!(synced.len(), 1);
+    assert!(!synced[0].body.contains("base64"), "sent as a reference");
+    assert_eq!(net.nodes[&2].fetches.len(), 1);
+    // After the message was sent to 2, the picture is.
+    let answers = net.fast_call(2, 1, &blob);
+    assert_eq!(answers, [Answer::Blob { bytes: png }]);
+    // Not for another channel, and not once sharing is off.
+    let elsewhere = Request::Blob {
+        channel: RAID,
+        hash: full.hash,
+        size: full.size,
+    };
+    assert_eq!(
+        denied(&net.fast_call(2, 1, &elsewhere)),
+        Some(DenyReason::NotAllowed)
+    );
+    net.node(1).env.sharing = false;
+    assert_eq!(
+        denied(&net.fast_call(2, 1, &blob)),
+        Some(DenyReason::NotAllowed)
+    );
+}
+
+#[test]
+fn requests_and_streams_over_the_fast_link_are_limited() {
+    let mut net = fast_lobby(&["one"]);
+    net.place(2, &[LOBBY]);
+    net.run(100);
+    let far = START + DAY;
+    // A burst of 20, then 5 per second.
+    let burst: Vec<_> = (0..21)
+        .map(|_| denied(&net.fast_call(2, 1, &list(LOBBY, far))))
+        .collect();
+    assert!(burst[..20].iter().all(Option::is_none));
+    assert_eq!(burst[20], Some(DenyReason::Rate));
+    net.now += 1000;
+    let refill: Vec<_> = (0..6)
+        .map(|_| denied(&net.fast_call(2, 1, &list(LOBBY, far))))
+        .collect();
+    assert_eq!(refill.iter().filter(|d| d.is_none()).count(), 5);
+
+    // At most 4 open streams per requester and 3 requesters at a time.
+    let core = &mut net.node(1).core;
+    for stream in 0..4 {
+        assert_eq!(core.fast_opened(2, stream), Ok(()));
+    }
+    assert_eq!(core.fast_opened(2, 4), Err(DenyReason::Busy));
+    core.fast_closed(2, 0);
+    assert_eq!(core.fast_opened(2, 4), Ok(()));
+    assert_eq!(core.fast_opened(5, 10), Ok(()));
+    assert_eq!(core.fast_opened(6, 11), Ok(()));
+    assert_eq!(core.fast_opened(7, 12), Err(DenyReason::Busy));
+    core.fast_closed(5, 10);
+    assert_eq!(core.fast_opened(7, 12), Ok(()));
+}
+
+#[test]
+fn requests_this_client_does_not_serve_are_refused_as_unsupported() {
+    let mut net = fast_lobby(&["one"]);
+    net.place(2, &[LOBBY]);
+    net.run(100);
+    let now = net.now;
+    let node = net.node(1);
+    // `search`, `changes` and unknown kinds decode to this (see the wire tests).
+    assert_eq!(
+        node.core
+            .fast_serve(&node.env, 2, 1, &Request::Unsupported, now),
+        FastReply::Deny(DenyReason::Unsupported)
+    );
+}
+
+#[test]
+fn the_forward_direction_lists_the_oldest_messages_of_the_range() {
+    let mut net = fast_lobby(&["one", "two", "three"]);
+    net.place(2, &[LOBBY]);
+    net.run(100);
+    let forward = Request::List {
+        channel: LOBBY,
+        before: START + DAY,
+        after: Some(START - 25_000),
+        limit: 1,
+        dir: Dir::Fwd,
+    };
+    let answers = net.fast_call(2, 1, &forward);
+    let [Answer::Refs { more, refs, .. }] = answers.as_slice() else {
+        panic!("not a reference list: {answers:?}");
+    };
+    assert_eq!(refs.as_slice(), [Net::reference(START - 20_000, "two")]);
+    assert!(more, "a newer one exists");
+    let back = Request::List {
+        channel: LOBBY,
+        before: START + DAY,
+        after: Some(START - 25_000),
+        limit: 1,
+        dir: Dir::Back,
+    };
+    let answers = net.fast_call(2, 1, &back);
+    let [Answer::Refs { more, refs, .. }] = answers.as_slice() else {
+        panic!("not a reference list: {answers:?}");
+    };
+    assert_eq!(refs.as_slice(), [Net::reference(START - 10_000, "three")]);
+    assert!(more, "an older one exists above `after`");
+}

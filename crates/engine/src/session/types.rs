@@ -647,6 +647,9 @@ pub enum EngineEvent {
         running: bool,
         added: u32,
         holder: Option<String>,
+        /// The named holder is asked over a peer-to-peer link (spec 16, section 5.1); the
+        /// slow path through the server otherwise.
+        fast: bool,
         end: Option<HistorySyncEnd>,
     },
     /// The placeholder of a referenced image in synced messages (FR-1.60f) needs a hint:

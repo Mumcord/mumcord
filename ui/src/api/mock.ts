@@ -3641,6 +3641,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         running: true,
         added: 0,
         holder: offer?.holderName ?? null,
+        fast: false,
         end: null,
         limitDays: null,
       });
@@ -3668,6 +3669,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         running: false,
         added: messages.length,
         holder: null,
+        fast: false,
         end: settings.historyMaxAgeDays === null ? "exhausted" : "ownLimit",
         limitDays: settings.historyMaxAgeDays,
       });

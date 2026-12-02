@@ -2868,7 +2868,7 @@ export type HistorySyncEnd =
 
 /**
  *  A channel's history sync is running (`added` messages so far; `holder` names the person
- *  with the largest offer once known) or ended with `added` new messages and `end`. An end
+ *  asked first once known) or ended with `added` new messages and `end`. An end
  *  `more` also arrives without a sync when someone connected who may hold older messages.
  */
 export type HistorySyncStatus = {
@@ -2877,6 +2877,11 @@ export type HistorySyncStatus = {
 	running: boolean,
 	added: number,
 	holder: string | null,
+	/**
+	 *  The named holder is asked over a peer-to-peer link, not the slow path through the
+	 *  server (spec 16, section 5.1).
+	 */
+	fast: boolean,
 	end: HistorySyncEnd | null,
 	/**  With the end `ownLimit`: the days the automatic history deletion keeps. */
 	limitDays: number | null,

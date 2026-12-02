@@ -23,6 +23,7 @@ const STATUS: HistorySyncStatus = {
   running: false,
   added: 0,
   holder: null,
+  fast: false,
   end: null,
   limitDays: null,
 };
@@ -333,6 +334,17 @@ describe("synced messages in the message list (FR-1.60b, AC-1.51d)", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "Slow connection to Alice. This can take a while. Loaded so far: 120.",
     );
+  });
+
+  it("shows only the busy button while a page loads over the fast link", async () => {
+    await connectedMock({ bindStore: true });
+    renderLog(
+      { messages: TEN, syncing: true, syncHolder: "Alice", syncFast: true, syncCount: 120 },
+      vi.fn(),
+    );
+    const button = screen.getByRole("button", { name: "Loading earlier messages from Alice…" });
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByText(/Slow connection/)).toBeNull();
   });
 
   it("replaces the button with a line when nobody has anything older", async () => {

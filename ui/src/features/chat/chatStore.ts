@@ -60,8 +60,10 @@ export interface ConversationLog {
   syncResult: number | null;
   /** The last sync the user asked for could not start, or every holder refused or dropped out. */
   syncFailed: boolean;
-  /** While a sync runs: the person with the largest offer, once known. */
+  /** While a sync runs: the person asked first, once known. */
   syncHolder?: string | undefined;
+  /** While a sync runs: `syncHolder` is asked over a peer-to-peer link, not the slow path. */
+  syncFast?: boolean | undefined;
   /** While a sync runs: the messages it added so far. */
   syncCount?: number | undefined;
   /**
@@ -243,7 +245,7 @@ function insertSynced(serverId: number, channelId: number, incoming: readonly Ch
 }
 
 function onSyncStatus(status: HistorySyncStatus): void {
-  const { serverId, channelId, running, added, holder, end, limitDays } = status;
+  const { serverId, channelId, running, added, holder, fast, end, limitDays } = status;
   const key = channelKey(serverId, channelId);
   const log = getLog(key);
   if (running) {
@@ -251,6 +253,7 @@ function onSyncStatus(status: HistorySyncStatus): void {
       ...log,
       syncing: true,
       syncHolder: holder ?? undefined,
+      syncFast: fast,
       syncCount: added,
       syncResult: null,
     });
@@ -258,7 +261,13 @@ function onSyncStatus(status: HistorySyncStatus): void {
   }
   const asked = syncRequested.has(key);
   syncRequested.delete(key);
-  const idle = { ...log, syncing: false, syncHolder: undefined, syncCount: undefined };
+  const idle = {
+    ...log,
+    syncing: false,
+    syncHolder: undefined,
+    syncFast: undefined,
+    syncCount: undefined,
+  };
   if (!asked) {
     // A sync on joining, or someone connected who may hold older messages: no result line, but
     // "nothing older" no longer holds when more can be asked for.

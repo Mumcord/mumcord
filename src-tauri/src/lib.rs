@@ -1184,6 +1184,7 @@ fn emit_engine_event(
             running,
             added,
             holder,
+            fast,
             end,
         } => history::HistorySyncStatus {
             server_id,
@@ -1191,6 +1192,7 @@ fn emit_engine_event(
             running,
             added,
             holder,
+            fast,
             limit_days: match end {
                 Some(mumcord_engine::HistorySyncEnd::OwnLimit { days }) => Some(days),
                 _ => None,

@@ -53,6 +53,7 @@ pub const FEATURES: &[&str] = &[
     crate::pm_rules::FEATURE,
     crate::plugins::FEATURE,
     crate::plugins::SERVER_FEATURE,
+    crate::history_sync::FEATURE_V2,
 ];
 const MAX_FEATURES: usize = 16;
 const MAX_FEATURE_LEN: usize = 32;
@@ -633,6 +634,7 @@ mod tests {
                 "chat-request",
                 "files",
                 "full-image",
+                "hist2",
                 "histimg",
                 "media-v2",
                 "now-gaming",

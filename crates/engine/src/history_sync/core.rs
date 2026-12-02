@@ -35,17 +35,28 @@
 //! Outgoing packets are paced below the server's plugin message rate limit and sent round
 //! robin per receiver, so one long answer does not block the others.
 //!
+//! **Fast link** (spec 16, phase B): a holder that announced `hist2` and can be reached over a
+//! peer-to-peer link is asked with protocol v2 on that link instead ([`fast`]): the same idea
+//! with a reference list (`list`) and a fetch (`get`). Fast holders are asked one after
+//! another before the slow ones, so every later holder is only asked for what is still
+//! missing; a holder whose link does not come up in time is asked with v1 like the others.
+//! Both paths end in [`Core::deliver`], so checking, sanitizing and deduplication exist once.
+//!
 //! Pure logic: time comes in as Unix milliseconds and packets go out through
 //! [`Core::take_outgoing`], so all of it runs in unit tests without a server.
+
+mod fast;
 
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::{Arc, MutexGuard};
 
 use mumcord_store::{ChatMessage, Conversation, NewChatMessage, ServerId, Store, UnixMillis};
 
-use super::hash::{Content, content_hash, text_key, variants};
+pub(crate) use self::fast::{FastAsk, FastReply};
+use super::hash::{Content, content_hash, ref_key, text_key, variants};
 use super::images::{self, ImageRef};
 use super::proof::{self, NONCE_TTL_MS, Nonce};
+use super::v2::wire::{MessageRef, RefKey};
 use super::wire::{self, HASH_LEN, Hash, MAX_MESSAGES, Packet, WireMessage};
 use crate::chat::{ChatMessageView, sanitize_message_html, transient_id};
 use crate::maintenance::history_cutoff;
@@ -117,6 +128,10 @@ pub(crate) trait Env {
     /// The "Offer my full-size images" setting (FR-1.74). Never called while [`Env::store`] is
     /// held.
     fn offer_images(&self) -> bool;
+    /// Whether `session` may be asked over the fast link: it announced `hist2` and
+    /// peer-to-peer connections (spec 16 FR-16.7). Whether a link really comes up is decided
+    /// when it is opened, by the connection setting and the consent.
+    fn fast_capable(&self, session: u32) -> bool;
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -195,6 +210,8 @@ struct Peer {
     /// Channels this person receives live (in it or following it) and since when.
     live: HashMap<u32, UnixMillis>,
     budget: Bucket,
+    /// Requests over the fast link (FR-16.44).
+    fast_budget: Bucket,
 }
 
 struct Pending {
@@ -214,8 +231,10 @@ struct Job {
     user: bool,
     /// The days the automatic history deletion keeps, if `from` is where it starts.
     own_limit: Option<u32>,
-    /// The largest holder asked, named to the user while it runs.
+    /// The holder asked first, named to the user while it runs.
     holder: Option<String>,
+    /// That holder is asked over the fast link.
+    fast: bool,
     added: u32,
     stage: Stage,
 }
@@ -302,6 +321,9 @@ struct Known {
     hashes: HashMap<Hash, UnixMillis>,
     /// Send times by [`text_key`], to match copies stamped up to [`SKEW_MS`] apart.
     texts: HashMap<Hash, Vec<UnixMillis>>,
+    /// Send times by reference key, to match the reference list of a fast holder
+    /// (spec 16 FR-16.25).
+    refs: HashMap<RefKey, Vec<UnixMillis>>,
 }
 
 impl Known {
@@ -310,6 +332,20 @@ impl Known {
             self.hashes.insert(hash, content.sent_at);
         }
         self.add_text(text_key(content), content.sent_at);
+        self.add_ref(ref_key(content), content.sent_at);
+    }
+
+    fn add_ref(&mut self, key: RefKey, sent_at: UnixMillis) {
+        self.refs.entry(key).or_default().push(sent_at);
+    }
+
+    /// Whether the message `reference` points at is here (FR-16.25).
+    fn has_ref(&self, reference: &MessageRef) -> bool {
+        self.refs.get(&reference.k).is_some_and(|times| {
+            times
+                .iter()
+                .any(|t| t.abs_diff(reference.ts) <= SKEW_MS.unsigned_abs())
+        })
     }
 
     fn add_text(&mut self, key: Hash, sent_at: UnixMillis) {
@@ -335,11 +371,33 @@ struct Holder {
     list: Vec<Hash>,
     /// How many messages it offered for the whole range.
     count: u32,
+    /// Its reference list, when it was asked over the fast link.
+    fast: Option<FastList>,
+}
+
+/// The answer of a fast holder to `list`: its references (oldest first) and whether it has
+/// older messages in the range.
+struct FastList {
+    refs: Vec<MessageRef>,
+    more: bool,
 }
 
 impl Holder {
     fn covered(&self, known: &Known) -> Covered {
         let mut floor = None;
+        if let Some(fast) = &self.fast {
+            for reference in fast.refs.iter().rev() {
+                if !known.has_ref(reference) {
+                    return floor.map_or(Covered::Nothing, Covered::Down);
+                }
+                floor = Some(reference.ts);
+            }
+            return match (fast.more, floor) {
+                (false, _) => Covered::All,
+                (true, Some(at)) => Covered::Down(at),
+                (true, None) => Covered::Nothing,
+            };
+        }
         // Oldest first: walk down from the newest until a message is missing.
         for hash in self.list.iter().rev() {
             match known.hashes.get(hash) {
@@ -370,6 +428,15 @@ impl Holder {
 }
 
 enum HolderState {
+    /// Not asked yet: fast holders are asked one after another, the slow ones after them
+    /// (spec 16 FR-16.17).
+    Waiting {
+        fast: bool,
+    },
+    /// Asked over the fast link; `wanted` are the references asked for with `get`.
+    Fast {
+        wanted: HashSet<MessageRef>,
+    },
     Listing {
         hashes: Vec<Hash>,
         next: u16,
@@ -388,6 +455,30 @@ enum HolderState {
     Dropped {
         orphans: HashSet<Hash>,
     },
+}
+
+/// What was asked from a holder and has not arrived yet: hashes on the slow path,
+/// references on the fast link.
+enum Wanted {
+    Hashes(HashSet<Hash>),
+    Refs(HashSet<MessageRef>),
+}
+
+impl Wanted {
+    fn len(&self) -> usize {
+        match self {
+            Self::Hashes(wanted) => wanted.len(),
+            Self::Refs(wanted) => wanted.len(),
+        }
+    }
+
+    /// Takes a received message off the list; false when it was not asked for.
+    fn remove(&mut self, hash: &Hash, reference: &MessageRef) -> bool {
+        match self {
+            Self::Hashes(wanted) => wanted.remove(hash),
+            Self::Refs(wanted) => wanted.remove(reference),
+        }
+    }
 }
 
 /// An answer waiting for the requester's `get`.
@@ -469,6 +560,10 @@ pub(crate) struct Core {
     pages: Bucket,
     /// How far back this client answers.
     max_age: i64,
+    /// Holders to ask over the fast link, for the driver.
+    fast_asks: Vec<FastAsk>,
+    /// What this client serves over the fast link.
+    fast: fast::Serving,
 }
 
 impl Core {
@@ -491,6 +586,8 @@ impl Core {
             exhausted: HashSet::new(),
             pages: Bucket::new(PAGE_RATE, PAGE_BURST, now),
             max_age: MAX_AGE_MS,
+            fast_asks: Vec::new(),
+            fast: fast::Serving::default(),
         }
     }
 
@@ -521,6 +618,7 @@ impl Core {
             inside,
             live: HashMap::new(),
             budget: Bucket::new(PEER_RATE, PEER_BURST, now),
+            fast_budget: Bucket::new(fast::RATE, fast::BURST, now),
         });
         name.clone_into(&mut peer.name);
         peer.cert = cert.map(str::to_owned);
@@ -541,6 +639,7 @@ impl Core {
             .retain(|s| s.requester != session || !s.locked || s.channel == inside);
         self.challenges
             .retain(|c| c.requester != session || c.channel == inside);
+        self.fast.moved(session, inside);
         if appeared {
             // Someone new may hold older messages: "load earlier" is offered again and starts
             // from the top, because the newcomer's messages may lie anywhere.
@@ -553,6 +652,7 @@ impl Core {
                     running: false,
                     added: 0,
                     holder: None,
+                    fast: false,
                     end: Some(HistorySyncEnd::More),
                 });
             }
@@ -588,6 +688,7 @@ impl Core {
         self.peers.remove(&session);
         self.serves.retain(|s| s.requester != session);
         self.challenges.retain(|c| c.requester != session);
+        self.fast.left(session);
         self.grants
             .retain(|(requester, _), _| *requester != session);
         self.outbox.forget(session);
@@ -638,12 +739,13 @@ impl Core {
         }
     }
 
-    fn status(&mut self, channel: u32, added: u32, holder: Option<String>) {
+    fn status(&mut self, channel: u32, added: u32, holder: Option<String>, fast: bool) {
         self.events.push(EngineEvent::HistorySyncStatus {
             channel_id: channel,
             running: true,
             added,
             holder,
+            fast,
             end: None,
         });
     }
@@ -657,6 +759,7 @@ impl Core {
             running: false,
             added,
             holder: None,
+            fast: false,
             end: Some(end),
         });
     }
@@ -734,6 +837,7 @@ impl Core {
     pub(crate) fn tick(&mut self, env: &impl Env, now: UnixMillis) {
         self.serves
             .retain(|s| now.saturating_sub(s.created) < SERVE_TTL_MS);
+        self.fast.expire(now);
         self.grants
             .retain(|_, g| now.saturating_sub(g.used) < GRANT_TTL_MS);
         let (expired, open): (Vec<_>, Vec<_>) = std::mem::take(&mut self.challenges)
@@ -757,7 +861,9 @@ impl Core {
                     // Listed holders wait for the others; nothing more is expected from them.
                     if matches!(
                         holder.state,
-                        HolderState::Listing { .. } | HolderState::Fetching { .. }
+                        HolderState::Listing { .. }
+                            | HolderState::Fetching { .. }
+                            | HolderState::Fast { .. }
                     ) {
                         holder.drop_out();
                     }
@@ -785,7 +891,7 @@ impl Core {
             }
             if !pending.announced {
                 pending.announced = true;
-                self.status(pending.channel, 0, None);
+                self.status(pending.channel, 0, None, false);
             }
             // Holders stay silent once a person's request budget is used up, which would look
             // like "nothing older": pages the user clicks through wait for it instead. Joining
@@ -809,6 +915,7 @@ impl Core {
                 user: pending.user,
                 own_limit,
                 holder: None,
+                fast: false,
                 added: 0,
                 stage: Stage::Discover {
                     req,
@@ -881,38 +988,34 @@ impl Core {
             self.finish();
             return;
         }
+        // Fast holders first: what they deliver is not asked from the slow ones (FR-16.17).
+        let mut offers: Vec<(u32, u32, bool)> = offers
+            .into_iter()
+            .map(|(session, count)| (session, count, env.fast_capable(session)))
+            .collect();
+        offers.sort_by_key(|&(_, _, fast)| !fast);
         let known = known_messages(env, &key, from, to);
-        let name = offers
-            .first()
-            .and_then(|(session, _)| self.peers.get(session))
+        let first = offers.first().map(|&(session, _, fast)| (session, fast));
+        let name = first
+            .and_then(|(session, _)| self.peers.get(&session))
             .map(|p| p.name.clone());
-        let mut holders = Vec::new();
-        for (session, count) in offers {
-            let req = self.take_req();
-            self.outbox.push(
-                vec![session],
-                &Packet::HashRequest {
-                    req,
-                    channel,
-                    from,
-                    to,
-                },
-            );
-            holders.push(Holder {
+        let fast = first.is_some_and(|(_, fast)| fast);
+        let holders = offers
+            .into_iter()
+            .map(|(session, count, fast)| Holder {
                 session,
-                req,
-                deadline: now + LIST_TIMEOUT_MS,
-                state: HolderState::Listing {
-                    hashes: Vec::new(),
-                    next: 0,
-                },
+                req: 0,
+                deadline: now,
+                state: HolderState::Waiting { fast },
                 list: Vec::new(),
                 count,
-            });
-        }
-        self.status(channel, 0, name.clone());
+                fast: None,
+            })
+            .collect();
+        self.status(channel, 0, name.clone(), fast);
         if let Some(job) = self.job.as_mut() {
             job.holder = name;
+            job.fast = fast;
             job.stage = Stage::Transfer {
                 holders,
                 planned: false,
@@ -920,11 +1023,110 @@ impl Core {
                 orphans: HashSet::new(),
             };
         }
+        self.advance(now);
+    }
+
+    /// Asks the next waiting holder: one fast holder at a time, then all slow ones at once.
+    fn ask_waiting(&mut self, now: UnixMillis) {
+        let needed = match self.job.as_ref().map(|j| &j.stage) {
+            Some(Stage::Transfer { holders, .. }) => {
+                let waiting = |fast| {
+                    holders
+                        .iter()
+                        .filter(
+                            |h| matches!(h.state, HolderState::Waiting { fast: f } if f == fast),
+                        )
+                        .count()
+                };
+                if holders
+                    .iter()
+                    .any(|h| matches!(h.state, HolderState::Fast { .. }))
+                {
+                    0
+                } else {
+                    waiting(true).min(1).max(waiting(false))
+                }
+            }
+            _ => 0,
+        };
+        let mut reqs = (0..needed)
+            .map(|_| self.take_req())
+            .collect::<Vec<_>>()
+            .into_iter();
+        let Some(Job {
+            channel,
+            from,
+            to,
+            user,
+            holder: named,
+            fast: named_fast,
+            added,
+            stage: Stage::Transfer { holders, .. },
+            ..
+        }) = self.job.as_mut()
+        else {
+            return;
+        };
+        if needed == 0 {
+            return;
+        }
+        if let Some(holder) = holders
+            .iter_mut()
+            .find(|h| matches!(h.state, HolderState::Waiting { fast: true }))
+        {
+            holder.req = reqs.next().unwrap_or_default();
+            holder.deadline = now + fast::IDLE_MS;
+            holder.state = HolderState::Fast {
+                wanted: HashSet::new(),
+            };
+            self.fast_asks.push(FastAsk {
+                holder: holder.session,
+                req: holder.req,
+                channel: *channel,
+                from: *from,
+                to: *to,
+                user: *user,
+            });
+            return;
+        }
+        let mut first = None;
+        for holder in holders
+            .iter_mut()
+            .filter(|h| matches!(h.state, HolderState::Waiting { fast: false }))
+        {
+            holder.req = reqs.next().unwrap_or_default();
+            holder.deadline = now + LIST_TIMEOUT_MS;
+            holder.fast = None;
+            holder.state = HolderState::Listing {
+                hashes: Vec::new(),
+                next: 0,
+            };
+            first.get_or_insert(holder.session);
+            self.outbox.push(
+                vec![holder.session],
+                &Packet::HashRequest {
+                    req: holder.req,
+                    channel: *channel,
+                    from: *from,
+                    to: *to,
+                },
+            );
+        }
+        // The user was told about a fast holder: the rest of the page comes the slow way.
+        if let Some(session) = first
+            && *named_fast
+        {
+            *named_fast = false;
+            *named = self.peers.get(&session).map(|p| p.name.clone());
+            let (channel, added, named) = (*channel, *added, named.clone());
+            self.status(channel, added, named, false);
+        }
     }
 
     /// Plans the fetch once every hash list is in, hands what dropped-out holders owed to
     /// another holder, and ends the job when all are done.
     fn advance(&mut self, now: UnixMillis) {
+        self.ask_waiting(now);
         let mut fetches = Vec::new();
         let mut relist = None;
         let done = match self.job.as_mut().map(|j| &mut j.stage) {
@@ -935,9 +1137,14 @@ impl Core {
                 orphans,
             }) => {
                 if !*planned
-                    && holders
-                        .iter()
-                        .all(|h| !matches!(h.state, HolderState::Listing { .. }))
+                    && holders.iter().all(|h| {
+                        !matches!(
+                            h.state,
+                            HolderState::Listing { .. }
+                                | HolderState::Waiting { .. }
+                                | HolderState::Fast { .. }
+                        )
+                    })
                 {
                     *planned = true;
                     fetches = plan_fetch(holders, &known.hashes, now);
@@ -1068,7 +1275,14 @@ impl Core {
                     .holder(sender, req)
                     .and_then(|holder| receive_part(holder, index, last, data, now));
                 if let Some((wanted, stream)) = complete {
-                    self.deliver(env, sender, wanted, &stream);
+                    match wire::decode_messages(&stream) {
+                        Ok(messages) => {
+                            self.deliver(env, sender, Wanted::Hashes(wanted), messages);
+                        }
+                        Err(e) => {
+                            tracing::debug!(error = %e, "history sync: unreadable message stream");
+                        }
+                    }
                 }
                 self.advance(now);
             }
@@ -1135,8 +1349,15 @@ impl Core {
         }
     }
 
-    /// Checks, sanitizes, deduplicates and stores the messages of one holder.
-    fn deliver(&mut self, env: &impl Env, sender: u32, mut wanted: HashSet<Hash>, stream: &[u8]) {
+    /// Checks, sanitizes, deduplicates and stores the messages of one holder, of either
+    /// protocol. Returns what was asked for and did not arrive.
+    fn deliver(
+        &mut self,
+        env: &impl Env,
+        sender: u32,
+        mut wanted: Wanted,
+        messages: Vec<WireMessage>,
+    ) -> Wanted {
         let holder_name = self
             .peers
             .get(&sender)
@@ -1144,19 +1365,12 @@ impl Core {
             .unwrap_or_default();
         let own_cert = env.own_cert();
         let Some(job) = self.job.as_mut() else {
-            return;
+            return wanted;
         };
         // The user may have cleared the channel while this sync was running.
         let from = cleared_floor(env, &job.key).map_or(job.from, |f| f.max(job.from));
         let Stage::Transfer { known, .. } = &mut job.stage else {
-            return;
-        };
-        let messages = match wire::decode_messages(stream) {
-            Ok(messages) => messages,
-            Err(e) => {
-                tracing::debug!(error = %e, "history sync: unreadable message stream");
-                return;
-            }
+            return wanted;
         };
         let mut accepted: Vec<(Hash, NewChatMessage)> = Vec::new();
         let mut fetch: Vec<ImageRef> = Vec::new();
@@ -1173,18 +1387,21 @@ impl Core {
             };
             let refs = images::references(&m.b);
             // A body with image references carries the hash of the holder's inline body.
-            let hash = if refs.is_empty() {
-                content_hash(&content)
-            } else {
-                match m.k.as_deref().and_then(parse_hash) {
-                    Some(hash) => hash,
-                    None => continue,
-                }
+            let carried = m.k.as_deref().and_then(parse_hash);
+            let hash = match (refs.is_empty(), carried, &wanted) {
+                (true, _, _) | (false, None, Wanted::Refs(_)) => content_hash(&content),
+                (false, Some(hash), _) => hash,
+                (false, None, Wanted::Hashes(_)) => continue,
+            };
+            let reference = MessageRef {
+                k: ref_key(&content),
+                ts: m.ts,
             };
             // Only what was asked for, each at most once; and nothing already here.
-            if !wanted.remove(&hash) {
+            if !wanted.remove(&hash, &reference) {
                 continue;
             }
+            known.add_ref(reference.k, reference.ts);
             // Also guards against holders that ignore the requested range. What is refused
             // still counts as dealt with, so paging moves past it.
             if m.ts < from
@@ -1238,7 +1455,7 @@ impl Core {
             });
         }
         if accepted.is_empty() {
-            return;
+            return wanted;
         }
         accepted.sort_by_key(|(hash, m)| (m.sent_at, *hash));
         let messages: Vec<ChatMessageView> = {
@@ -1274,12 +1491,13 @@ impl Core {
         job.added = job
             .added
             .saturating_add(u32::try_from(messages.len()).unwrap_or(u32::MAX));
-        let (channel, added, holder) = (job.channel, job.added, job.holder.clone());
+        let (channel, added, holder, fast) = (job.channel, job.added, job.holder.clone(), job.fast);
         self.events.push(EngineEvent::HistorySynced {
             channel_id: channel,
             messages,
         });
-        self.status(channel, added, holder);
+        self.status(channel, added, holder, fast);
+        wanted
     }
 
     /// The store key and clamped range for answering `sender`, or `None` if not allowed.

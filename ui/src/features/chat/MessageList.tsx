@@ -1257,8 +1257,9 @@ function SyncStatus({ log }: { log: ConversationLog }) {
   let ownLimit = false;
   if (log.syncing) {
     if (log.syncHolder === undefined) parts.push(t("list.syncing"));
-    else {
-      // Plugin data is the only path so far, and it is slow.
+    else if (log.syncFast !== true) {
+      // Over a peer-to-peer link the busy button says it all (spec 16, section 5.1); only the
+      // way through the server needs the hint and the count.
       parts.push(t("list.syncSlow", { name: log.syncHolder }));
       if (log.syncCount !== undefined && log.syncCount > 0)
         parts.push(t("list.syncSoFar", { count: log.syncCount }));

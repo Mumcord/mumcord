@@ -54,7 +54,7 @@ impl Inner {
         crate::now_gaming::on_synced(&self.now_gaming, ctx.server_id);
         crate::mumcord::on_synced(&self.mumcord, ctx);
         crate::plugins::on_synced(ctx.events.plugins(), ctx, &self.blocked);
-        crate::history_sync::on_synced(&self.history_sync, ctx, &self.rt);
+        crate::history_sync::on_synced(&self.history_sync, &self.history_images, ctx, &self.rt);
         self.files.on_connection_reset(ctx.server_id);
         self.full_images.reset(ctx.server_id);
         self.direct.reset(ctx.server_id);

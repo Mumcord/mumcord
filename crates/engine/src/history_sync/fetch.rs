@@ -54,6 +54,11 @@ impl HistoryImages {
         let _ = self.engine.set(engine.downgrade());
     }
 
+    /// The engine this was bound to, for work that outlives the caller.
+    pub(crate) fn weak(&self) -> Option<WeakEngine> {
+        self.engine.get().cloned()
+    }
+
     fn engine(&self) -> Option<Engine> {
         self.engine.get().and_then(WeakEngine::upgrade)
     }
@@ -100,22 +105,39 @@ async fn load(engine: &Engine, server_id: ServerId, waiting: Waiting, manual: bo
             return;
         }
         None => {
-            let mut last = images.turn.lock().await;
-            if let Some(at) = *last {
-                tokio::time::sleep_until(at + SPACING).await;
-            }
-            *last = Some(tokio::time::Instant::now());
             // Only a load the user asked for may show the direct connection question.
             let prompt = if manual {
                 ConsentPrompt::Allowed
             } else {
                 ConsentPrompt::Never
             };
-            engine
-                .full_image_download(server_id, image.full, waiting.holder, prompt)
-                .await
-                .and_then(|url| decoded(&url))
-                .filter(|bytes| fits(&image, bytes))
+            // The link the messages came over carries their pictures too, one after another
+            // without the spacing of the full-image path (spec 16 FR-16.29).
+            let fast = super::link::blob(
+                engine,
+                server_id,
+                waiting.holder,
+                waiting.channel,
+                &image,
+                prompt,
+            )
+            .await
+            .filter(|bytes| fits(&image, bytes));
+            match fast {
+                Some(bytes) => Some(bytes),
+                None => {
+                    let mut last = images.turn.lock().await;
+                    if let Some(at) = *last {
+                        tokio::time::sleep_until(at + SPACING).await;
+                    }
+                    *last = Some(tokio::time::Instant::now());
+                    engine
+                        .full_image_download(server_id, image.full, waiting.holder, prompt)
+                        .await
+                        .and_then(|url| decoded(&url))
+                        .filter(|bytes| fits(&image, bytes))
+                }
+            }
         }
     };
     let Some(bytes) = bytes else {

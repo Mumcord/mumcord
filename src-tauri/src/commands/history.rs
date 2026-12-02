@@ -132,7 +132,7 @@ impl From<mumcord_engine::HistorySyncEnd> for HistorySyncEnd {
 }
 
 /// A channel's history sync is running (`added` messages so far; `holder` names the person
-/// with the largest offer once known) or ended with `added` new messages and `end`. An end
+/// asked first once known) or ended with `added` new messages and `end`. An end
 /// `more` also arrives without a sync when someone connected who may hold older messages.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type, Event)]
 #[serde(rename_all = "camelCase")]
@@ -142,6 +142,9 @@ pub struct HistorySyncStatus {
     pub running: bool,
     pub added: u32,
     pub holder: Option<String>,
+    /// The named holder is asked over a peer-to-peer link, not the slow path through the
+    /// server (spec 16, section 5.1).
+    pub fast: bool,
     pub end: Option<HistorySyncEnd>,
     /// With the end `ownLimit`: the days the automatic history deletion keeps.
     pub limit_days: Option<u32>,
