@@ -353,6 +353,7 @@ impl Core {
 }
 
 /// See [`Engine::downgrade`].
+#[derive(Clone)]
 pub(crate) struct WeakEngine(std::sync::Weak<Inner>);
 
 impl WeakEngine {
@@ -458,6 +459,9 @@ impl Engine {
             )
         })?;
         let store = Store::open(data_dir).map_err(store_error)?;
+        // Before anything writes a message: every channel message stored from here on gets
+        // its reference key (spec 16 FR-16.24).
+        store.set_ref_key_fn(crate::history_sync::v2::refkeys::store_ref_key);
         local::bootstrap_identities(&store, &secrets);
         crate::profile::backfill_server_avatars(&store, data_dir);
         let settings = store.settings().map_err(store_error)?;
@@ -567,6 +571,7 @@ impl Engine {
             .set_max_age_days(settings.preview_cache_days);
         engine.start_maintenance();
         engine.start_chat_flush();
+        engine.start_ref_key_fill();
         // Unit tests build many engines; none of them needs the encoder probe.
         if !cfg!(test) {
             engine
