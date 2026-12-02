@@ -48,7 +48,7 @@ pub struct VoicePacket {
     pub seq: u64,
     /// The sender's last packet of a talk burst.
     pub is_last: bool,
-    /// The packet reached us only because we listen to (follow) a channel.
+    /// The packet reached us only because we are a listener of a channel (Follow or Listen).
     pub via_listener: bool,
     /// When the packet was received; drives the jitter estimate.
     pub arrival: Instant,
@@ -122,11 +122,16 @@ struct Settings {
     /// Linear gain derived from the slider volume by [`volume_gain`].
     gain: f32,
     muted: bool,
+    /// Extra linear gain for this person's audio that arrives only through channel
+    /// listening: 0 while their channel is merely followed (FR-1.31), above 0 while it is
+    /// listened to (spec 17).
+    listen_gain: f32,
 }
 
 const DEFAULT_SETTINGS: Settings = Settings {
     gain: 1.0,
     muted: false,
+    listen_gain: 0.0,
 };
 
 /// Gain for a slider volume (0.0–2.0). Loudness is heard logarithmically, so a
@@ -159,7 +164,6 @@ struct Speaker {
 pub struct Mixer {
     speakers: Vec<Speaker>,
     settings: Vec<(u32, Settings)>,
-    discard_listener_audio: bool,
     /// Voices with a position are placed around this listener while it has a pose.
     listener: Option<Arc<Listener>>,
     limiter_gain: f32,
@@ -189,7 +193,6 @@ impl Mixer {
         Ok(Self {
             speakers,
             settings: Vec::with_capacity(MAX_SPEAKER_SETTINGS),
-            discard_listener_audio: true,
             listener: None,
             limiter_gain: 1.0,
             scratch: Box::new([0.0; FRAME_SAMPLES]),
@@ -234,10 +237,13 @@ impl Mixer {
         }
     }
 
-    /// Whether audio that only arrives via channel listening is silenced
-    /// (default on: followed channels are muted locally, FR-1.31).
-    pub fn set_discard_listener_audio(&mut self, discard: bool) {
-        self.discard_listener_audio = discard;
+    /// Linear gain for a person's audio that arrives only through channel listening
+    /// (default 0: followed channels are muted locally, FR-1.31; 1 plays a listened channel
+    /// at its normal level, spec 17). It multiplies with the person's volume and never
+    /// touches audio from the own channel. Returns `false` if the settings table is full.
+    pub fn set_listen_gain(&mut self, session: u32, gain: f32) -> bool {
+        let gain = gain.max(0.0);
+        self.update_settings(session, |s| s.listen_gain = gain)
     }
 
     /// Low-latency mode (issue #156) for every speaker's jitter buffer, current and future.
@@ -297,8 +303,10 @@ impl Mixer {
                 audible = true;
                 let delay = speaker.jitter.target_delay_ms();
                 jitter_delay_ms = Some(jitter_delay_ms.map_or(delay, |d: u64| d.max(delay)));
+                // Listened voices play flat: their positions describe a game the listener
+                // is usually not in (FR-17.33).
                 let placement = match (&listener, speaker.position) {
-                    (Some(l), Some(p)) => Placement::at(l, p),
+                    (Some(l), Some(p)) if !speaker.via_listener => Placement::at(l, p),
                     _ => Placement::CENTER,
                 };
                 speaker.spatial.render(
@@ -337,8 +345,10 @@ impl Mixer {
     fn target_gain(&self, idx: usize, session: u32) -> f32 {
         let speaker = &self.speakers[idx];
         let settings = self.settings_of(session);
-        if settings.muted || (self.discard_listener_audio && speaker.via_listener) {
+        if settings.muted {
             0.0
+        } else if speaker.via_listener {
+            settings.gain * settings.listen_gain
         } else {
             settings.gain
         }
