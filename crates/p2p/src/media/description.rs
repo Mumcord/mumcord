@@ -15,7 +15,7 @@
 //! ];
 //! ```
 //!
-//! The DOM of Bovnar 2.1.0 requires every struct in one array to have the same key set, so the
+//! The DOM of Bovnar 2.2.0 requires every struct in one array to have the same key set, so the
 //! writer gives every track all eight keys: a video track carries `.bitrate = 0`, an audio track
 //! `.layer`, `.width` and `.height` as 0. A reader ignores the fields that do not apply to the
 //! track's kind, as it ignores any field it does not know.
