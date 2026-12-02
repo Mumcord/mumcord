@@ -58,6 +58,10 @@ of the specs and what has shipped.
   plugin web pages (0.8.0).
 - `14-hwcodec-crate-specification.md` — the video encoders and decoders as the standalone
   open-source crate `hwcodec` (0.9.0). With brainstorming and tasks. Lives in its own repository.
+- `20-system-echo-reference-specification.md` — keeping other applications' sound (music, videos,
+  games) out of the microphone: the echo canceller also gets the sound of the output device as
+  its reference (issue #900, milestone 0.11.0). Linux with PipeWire and Windows; macOS 14.2 or
+  newer after a feasibility check; opt-in.
 
 ## Current state
 
