@@ -635,11 +635,16 @@ pub enum EngineEvent {
         channel_id: u32,
         messages: Vec<crate::chat::ChatMessageView>,
     },
-    /// A history sync of a channel started (`running`) or ended with `added` new messages.
+    /// A history sync of a channel is running (with `added` messages so far, and the largest
+    /// holder asked once known) or ended with `added` new messages and `end`. An end with
+    /// [`HistorySyncEnd::More`] also arrives without a sync when someone new connected who may
+    /// hold older messages.
     HistorySyncStatus {
         channel_id: u32,
         running: bool,
         added: u32,
+        holder: Option<String>,
+        end: Option<HistorySyncEnd>,
     },
     /// The placeholder of a referenced image in synced messages (FR-1.60f) needs a hint:
     /// the image could not be loaded, or waits for a manual load. A loaded image arrives as an
@@ -743,6 +748,20 @@ pub enum EngineEvent {
     ServerIdentityMissing {
         server_id: ServerId,
     },
+}
+
+/// How a history sync of a channel ended, for the "Load earlier messages" control (spec 16,
+/// section 5.1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HistorySyncEnd {
+    /// Holders have older messages still: the next page can be asked for.
+    More,
+    /// Nobody who is connected offers anything older.
+    Exhausted,
+    /// The automatic history deletion of this device keeps nothing older than `days` days.
+    OwnLimit { days: u32 },
+    /// Every holder refused or dropped out, or the page stayed incomplete.
+    Failed,
 }
 
 /// Why a referenced image of a synced message is still a placeholder (FR-1.60f).

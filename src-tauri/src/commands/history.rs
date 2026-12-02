@@ -106,7 +106,34 @@ pub struct HistorySynced {
     pub messages: Vec<ChatMessage>,
 }
 
-/// A channel's history sync started (`running: true`) or ended with `added` new messages.
+/// How a channel's history sync ended (spec 16, section 5.1).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum HistorySyncEnd {
+    /// Holders have older messages still: "Load earlier messages" brings the next page.
+    More,
+    /// Nobody who is connected offers anything older.
+    Exhausted,
+    /// The automatic history deletion of this device keeps nothing older (`limitDays`).
+    OwnLimit,
+    /// Every holder refused or dropped out, or the page stayed incomplete.
+    Failed,
+}
+
+impl From<mumcord_engine::HistorySyncEnd> for HistorySyncEnd {
+    fn from(end: mumcord_engine::HistorySyncEnd) -> Self {
+        match end {
+            mumcord_engine::HistorySyncEnd::More => Self::More,
+            mumcord_engine::HistorySyncEnd::Exhausted => Self::Exhausted,
+            mumcord_engine::HistorySyncEnd::OwnLimit { .. } => Self::OwnLimit,
+            mumcord_engine::HistorySyncEnd::Failed => Self::Failed,
+        }
+    }
+}
+
+/// A channel's history sync is running (`added` messages so far; `holder` names the person
+/// with the largest offer once known) or ended with `added` new messages and `end`. An end
+/// `more` also arrives without a sync when someone connected who may hold older messages.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type, Event)]
 #[serde(rename_all = "camelCase")]
 pub struct HistorySyncStatus {
@@ -114,6 +141,10 @@ pub struct HistorySyncStatus {
     pub channel_id: ChannelId,
     pub running: bool,
     pub added: u32,
+    pub holder: Option<String>,
+    pub end: Option<HistorySyncEnd>,
+    /// With the end `ownLimit`: the days the automatic history deletion keeps.
+    pub limit_days: Option<u32>,
 }
 
 /// Why a referenced image of a synced message is still a placeholder (FR-1.60f).
@@ -160,8 +191,9 @@ pub fn history_image_load(
     Ok(engine.history_image_load(to_engine_server_id(server_id), &reference)?)
 }
 
-/// "Load earlier messages" (FR-1.60): asks other Mumcord users for the channel's messages
-/// from before the user started receiving it live. The channel must be the own or a followed
+/// "Load earlier messages" (FR-1.60, spec 16 FR-16.16): asks other Mumcord users and history
+/// bots for the next page of the channel's messages from before the user started receiving it
+/// live; every call continues below the page before. The channel must be the own or a followed
 /// one (`notFound` otherwise); `serverTooOld` on servers that cannot forward plugin data.
 /// Progress arrives as `historySyncStatus`, messages as `historySynced`.
 #[tauri::command]

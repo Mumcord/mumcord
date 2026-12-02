@@ -1,8 +1,9 @@
 //! The history sync state machine of one connection, both sides (FR-1.60, QA.48, QA.49).
 //!
 //! **Requesting** (one channel at a time, queued): ask everyone who holds the channel's
-//! messages in `[now − 7 days, cutoff)` (`areq`; starting later after the user cleared the
-//! channel or within the automatic deletion window, see `sync_floor`), collect summaries for
+//! messages before the cutoff (`areq`; starting only after the user cleared the channel and
+//! inside the automatic deletion window, see `sync_floor`; no 7-day start any more, spec 16
+//! FR-16.14), collect summaries for
 //! [`DISCOVER_MS`], ask the [`MAX_HOLDERS`] largest holders for their hash lists (`hreq`),
 //! subtract what is already stored (±1 s, see [`super::hash`]), assign every missing hash to
 //! exactly one holder (spread evenly) and fetch it (`get`). Received messages are checked
@@ -11,9 +12,16 @@
 //! out mid-transfer, the messages it still owed are fetched from another holder that has
 //! them (after asking it for a fresh hash list).
 //!
+//! **Paging** (spec 16, FR-16.16): a holder answers with its newest [`MAX_MESSAGES`] messages
+//! of the range. Where the page of a holder that has more ends is remembered per channel
+//! (`cursors`), and "load earlier" asks for the range below it, so pages follow each other
+//! without gaps whatever is already stored. A page that brought nothing new is followed by the
+//! next one right away. Pages asked for by the user are paced to the holders' request budget.
+//!
 //! **Answering** (only while the "share history" setting is on): channel messages only,
-//! never private chats, and only up to the moment the requester started receiving that
-//! channel live as seen here (join or follow); requests reaching later are clamped.
+//! never private chats, at most [`MAX_AGE_MS`] back (a client shares its last 7 days, spec
+//! 16 FR-16.15), and only up to the moment the requester started receiving that channel live
+//! as seen here (join or follow); requests reaching further are clamped.
 //!
 //! **Locked channels** (the channel or a parent restricts entering, issue #382): following
 //! is not enough. Only requesters physically in the channel are answered, checked again for
@@ -41,9 +49,10 @@ use super::proof::{self, NONCE_TTL_MS, Nonce};
 use super::wire::{self, HASH_LEN, Hash, MAX_MESSAGES, Packet, WireMessage};
 use crate::chat::{ChatMessageView, sanitize_message_html, transient_id};
 use crate::maintenance::history_cutoff;
-use crate::session::{ConversationRef, EngineEvent};
+use crate::session::{ConversationRef, EngineEvent, HistorySyncEnd};
 
-/// How far back a sync reaches (FR-1.60).
+/// How far back this client answers (FR-1.60, spec 16 FR-16.15). Requests are not limited by
+/// it: a history bot may share more.
 pub const MAX_AGE_MS: i64 = 7 * 24 * 60 * 60 * 1000;
 /// Messages with the same channel, sender and text stamped at most this far apart are the
 /// same message: clients stamp messages with their own clocks, which may be off by seconds.
@@ -71,6 +80,9 @@ const MAX_KNOWN: u32 = 5000;
 /// Requests per person: refill rate per second and burst.
 const PEER_RATE: f64 = 0.2;
 const PEER_BURST: f64 = 6.0;
+/// A page costs every holder two requests (`areq`, `hreq`) of that budget.
+const PAGE_RATE: f64 = PEER_RATE / 2.0;
+const PAGE_BURST: f64 = PEER_BURST / 2.0;
 /// Outgoing packets per second and burst, below murmur's default plugin message limit
 /// (4 per second, burst 15).
 const SEND_RATE: f64 = 3.0;
@@ -188,6 +200,10 @@ struct Peer {
 struct Pending {
     channel: u32,
     to: UnixMillis,
+    /// Asked for with "load earlier" (not by joining or following).
+    user: bool,
+    /// The user was already told that it is running.
+    announced: bool,
 }
 
 struct Job {
@@ -195,8 +211,72 @@ struct Job {
     key: String,
     from: UnixMillis,
     to: UnixMillis,
+    user: bool,
+    /// The days the automatic history deletion keeps, if `from` is where it starts.
+    own_limit: Option<u32>,
+    /// The largest holder asked, named to the user while it runs.
+    holder: Option<String>,
     added: u32,
     stage: Stage,
+}
+
+/// How far down the page a holder listed is here now.
+enum Covered {
+    /// All of it, and the holder has nothing older in the range.
+    All,
+    /// Down to this send time; older messages are still missing or were not listed.
+    Down(UnixMillis),
+    /// Not even its newest message.
+    Nothing,
+}
+
+impl Job {
+    /// How the job ended and, if its page is complete, where the next page ends.
+    fn outcome(&self) -> (HistorySyncEnd, Option<UnixMillis>) {
+        let exhausted = exhausted(self.own_limit);
+        let Stage::Transfer {
+            holders,
+            known,
+            orphans,
+            ..
+        } = &self.stage
+        else {
+            // Nobody offered anything in the range.
+            return (exhausted, None);
+        };
+        let unfinished = if self.added == 0 {
+            HistorySyncEnd::Failed
+        } else {
+            HistorySyncEnd::More
+        };
+        let mut answered = false;
+        let mut owed = !orphans.is_empty();
+        let mut next: Option<UnixMillis> = None;
+        for holder in holders {
+            if let HolderState::Dropped { orphans } = &holder.state {
+                owed |= !orphans.is_empty();
+                continue;
+            }
+            answered = true;
+            match holder.covered(known) {
+                Covered::All => {}
+                Covered::Down(at) => next = next.max(Some(at)),
+                Covered::Nothing => return (unfinished, None),
+            }
+        }
+        if !answered || owed {
+            return (unfinished, None);
+        }
+        match next {
+            None => (exhausted, Some(self.from)),
+            // Messages sharing the page's oldest millisecond are listed again; a page always
+            // ends below the one before.
+            Some(at) => (
+                HistorySyncEnd::More,
+                Some(at.saturating_add(1).min(self.to - 1)),
+            ),
+        }
+    }
 }
 
 enum Stage {
@@ -218,15 +298,17 @@ enum Stage {
 /// What is already here, for deduplication.
 #[derive(Default)]
 struct Known {
-    /// Hashes (all ±1 s variants).
-    hashes: HashSet<Hash>,
+    /// Hashes (all ±1 s variants) with the send time of their message.
+    hashes: HashMap<Hash, UnixMillis>,
     /// Send times by [`text_key`], to match copies stamped up to [`SKEW_MS`] apart.
     texts: HashMap<Hash, Vec<UnixMillis>>,
 }
 
 impl Known {
     fn add(&mut self, content: &Content<'_>) {
-        self.hashes.extend(variants(content));
+        for hash in variants(content) {
+            self.hashes.insert(hash, content.sent_at);
+        }
         self.add_text(text_key(content), content.sent_at);
     }
 
@@ -235,7 +317,7 @@ impl Known {
     }
 
     fn contains(&self, hash: &Hash, content: &Content<'_>) -> bool {
-        self.hashes.contains(hash)
+        self.hashes.contains_key(hash)
             || self.texts.get(&text_key(content)).is_some_and(|times| {
                 times
                     .iter()
@@ -251,9 +333,27 @@ struct Holder {
     state: HolderState,
     /// Its latest complete hash list, to find a replacement for a holder that dropped out.
     list: Vec<Hash>,
+    /// How many messages it offered for the whole range.
+    count: u32,
 }
 
 impl Holder {
+    fn covered(&self, known: &Known) -> Covered {
+        let mut floor = None;
+        // Oldest first: walk down from the newest until a message is missing.
+        for hash in self.list.iter().rev() {
+            match known.hashes.get(hash) {
+                Some(&at) => floor = Some(at),
+                None => return floor.map_or(Covered::Nothing, Covered::Down),
+            }
+        }
+        if usize::try_from(self.count).is_ok_and(|count| count <= MAX_MESSAGES) {
+            Covered::All
+        } else {
+            floor.map_or(Covered::Nothing, Covered::Down)
+        }
+    }
+
     /// Gives up on this holder; what it still owed goes to another one.
     fn drop_out(&mut self) {
         let orphans = match std::mem::replace(
@@ -361,6 +461,14 @@ pub(crate) struct Core {
     /// Images requesters may fetch, by requester and image hash.
     grants: HashMap<(u32, [u8; 32]), Grant>,
     image_fetches: Vec<ImageFetch>,
+    /// Where the next "load earlier" page of a channel ends, while it is received live.
+    cursors: HashMap<u32, UnixMillis>,
+    /// Channels whose last sync found nothing older; a new person may hold more.
+    exhausted: HashSet<u32>,
+    /// Paces pages to the request budget the holders grant.
+    pages: Bucket,
+    /// How far back this client answers.
+    max_age: i64,
 }
 
 impl Core {
@@ -379,7 +487,17 @@ impl Core {
             events: Vec::new(),
             grants: HashMap::new(),
             image_fetches: Vec::new(),
+            cursors: HashMap::new(),
+            exhausted: HashSet::new(),
+            pages: Bucket::new(PAGE_RATE, PAGE_BURST, now),
+            max_age: MAX_AGE_MS,
         }
+    }
+
+    /// Answers like a history bot without a read-back limit, which Mumcord itself never is.
+    #[cfg(test)]
+    pub(crate) fn share_everything(&mut self) {
+        self.max_age = i64::MAX;
     }
 
     /// A person's current state: `inside` is the channel they are in, `listening` the ones
@@ -396,6 +514,7 @@ impl Core {
         listening: impl IntoIterator<Item = u32>,
         now: UnixMillis,
     ) {
+        let appeared = session != self.own && !self.peers.contains_key(&session);
         let peer = self.peers.entry(session).or_insert_with(|| Peer {
             name: String::new(),
             cert: None,
@@ -422,7 +541,26 @@ impl Core {
             .retain(|s| s.requester != session || !s.locked || s.channel == inside);
         self.challenges
             .retain(|c| c.requester != session || c.channel == inside);
+        if appeared {
+            // Someone new may hold older messages: "load earlier" is offered again and starts
+            // from the top, because the newcomer's messages may lie anywhere.
+            let mut channels: Vec<u32> = self.exhausted.drain().collect();
+            channels.sort_unstable();
+            for channel in channels {
+                self.cursors.remove(&channel);
+                self.events.push(EngineEvent::HistorySyncStatus {
+                    channel_id: channel,
+                    running: false,
+                    added: 0,
+                    holder: None,
+                    end: Some(HistorySyncEnd::More),
+                });
+            }
+        }
         if session == self.own {
+            let live = &self.peers[&session].live;
+            self.cursors.retain(|channel, _| live.contains_key(channel));
+            self.exhausted.retain(|channel| live.contains_key(channel));
             // Entering a locked channel that was only followed so far reaches back to the
             // follow, like any other live channel.
             let since = self.peers[&session].live.get(&inside).copied();
@@ -431,11 +569,11 @@ impl Core {
                 && env.channel_locked(inside)
                 && let Some(since) = since
             {
-                self.queue(inside, since);
+                self.queue(inside, since, false);
             }
             for channel in added {
                 if channel == inside || !env.channel_locked(channel) {
-                    self.queue(channel, now);
+                    self.queue(channel, now, false);
                 }
             }
         }
@@ -464,7 +602,8 @@ impl Core {
         }
     }
 
-    /// "Load earlier messages": sync the channel up to `before` (or its cutoff).
+    /// "Load earlier messages": the next page of the channel, ending at `before` or, without
+    /// it, where the page before ended (first at the channel's cutoff).
     pub(crate) fn request(
         &mut self,
         env: &impl Env,
@@ -481,16 +620,45 @@ impl Core {
         if own.inside != channel && env.channel_locked(channel) {
             return Err(RequestError::Locked);
         }
-        self.queue(channel, before.map_or(since, |b| b.min(since)));
+        let to = before.or_else(|| self.cursors.get(&channel).copied());
+        self.queue(channel, to.map_or(since, |to| to.min(since)), true);
         Ok(())
     }
 
-    fn queue(&mut self, channel: u32, to: UnixMillis) {
+    fn queue(&mut self, channel: u32, to: UnixMillis, user: bool) {
         let busy = self.job.as_ref().is_some_and(|j| j.channel == channel)
             || self.pending.iter().any(|p| p.channel == channel);
         if !busy {
-            self.pending.push_back(Pending { channel, to });
+            self.pending.push_back(Pending {
+                channel,
+                to,
+                user,
+                announced: false,
+            });
         }
+    }
+
+    fn status(&mut self, channel: u32, added: u32, holder: Option<String>) {
+        self.events.push(EngineEvent::HistorySyncStatus {
+            channel_id: channel,
+            running: true,
+            added,
+            holder,
+            end: None,
+        });
+    }
+
+    fn ended(&mut self, channel: u32, added: u32, end: HistorySyncEnd) {
+        if end == HistorySyncEnd::Exhausted {
+            self.exhausted.insert(channel);
+        }
+        self.events.push(EngineEvent::HistorySyncStatus {
+            channel_id: channel,
+            running: false,
+            added,
+            holder: None,
+            end: Some(end),
+        });
     }
 
     fn take_req(&mut self) -> u32 {
@@ -605,25 +773,27 @@ impl Core {
     }
 
     fn start_next(&mut self, env: &impl Env, now: UnixMillis) {
-        while let Some(pending) = self.pending.pop_front() {
+        while let Some(mut pending) = self.pending.pop_front() {
             let Some(key) = env.channel_key(pending.channel) else {
                 continue;
             };
-            let from = sync_floor(env, &key, now);
+            let (from, own_limit) = sync_floor(env, &key, now);
             if from >= pending.to {
                 // Nothing to ask for (e.g. cleared since): "load earlier" still gets its answer.
-                self.events.push(EngineEvent::HistorySyncStatus {
-                    channel_id: pending.channel,
-                    running: false,
-                    added: 0,
-                });
+                self.ended(pending.channel, 0, exhausted(own_limit));
                 continue;
             }
-            self.events.push(EngineEvent::HistorySyncStatus {
-                channel_id: pending.channel,
-                running: true,
-                added: 0,
-            });
+            if !pending.announced {
+                pending.announced = true;
+                self.status(pending.channel, 0, None);
+            }
+            // Holders stay silent once a person's request budget is used up, which would look
+            // like "nothing older": pages the user clicks through wait for it instead. Joining
+            // and following are never held back.
+            if !self.pages.take(now) && pending.user {
+                self.pending.push_front(pending);
+                return;
+            }
             let req = self.take_req();
             let others: Vec<u32> = self
                 .peers
@@ -636,6 +806,9 @@ impl Core {
                 key,
                 from,
                 to: pending.to,
+                user: pending.user,
+                own_limit,
+                holder: None,
                 added: 0,
                 stage: Stage::Discover {
                     req,
@@ -665,14 +838,26 @@ impl Core {
     }
 
     fn finish(&mut self) {
-        if let Some(job) = self.job.take() {
-            tracing::info!(added = job.added, "history sync: channel done");
-            self.events.push(EngineEvent::HistorySyncStatus {
-                channel_id: job.channel,
-                running: false,
-                added: job.added,
-            });
+        let Some(job) = self.job.take() else {
+            return;
+        };
+        let (end, next) = job.outcome();
+        tracing::info!(added = job.added, ?end, "history sync: page done");
+        if let Some(next) = next {
+            self.cursors.insert(job.channel, next);
+            if job.user && job.added == 0 && end == HistorySyncEnd::More {
+                // Everything on this page was here already: the user asked for earlier
+                // messages, so go on with the page below.
+                self.pending.push_front(Pending {
+                    channel: job.channel,
+                    to: next,
+                    user: true,
+                    announced: true,
+                });
+                return;
+            }
         }
+        self.ended(job.channel, job.added, end);
     }
 
     /// After the discovery window: ask the largest holders for their hash lists.
@@ -697,8 +882,12 @@ impl Core {
             return;
         }
         let known = known_messages(env, &key, from, to);
+        let name = offers
+            .first()
+            .and_then(|(session, _)| self.peers.get(session))
+            .map(|p| p.name.clone());
         let mut holders = Vec::new();
-        for (session, _) in offers {
+        for (session, count) in offers {
             let req = self.take_req();
             self.outbox.push(
                 vec![session],
@@ -718,9 +907,12 @@ impl Core {
                     next: 0,
                 },
                 list: Vec::new(),
+                count,
             });
         }
+        self.status(channel, 0, name.clone());
         if let Some(job) = self.job.as_mut() {
+            job.holder = name;
             job.stage = Stage::Transfer {
                 holders,
                 planned: false,
@@ -972,13 +1164,6 @@ impl Core {
         // message ("ok", "ok") is two messages, while another source's copy is a duplicate.
         let mut texts = Vec::new();
         for m in messages.into_iter().take(wanted.len()) {
-            // Also guards against holders that ignore the requested range.
-            if m.ts < from || m.ts >= job.to || m.b.len() > MAX_BODY {
-                continue;
-            }
-            if m.h.as_deref().is_some_and(|h| !is_cert_hash(h)) {
-                continue;
-            }
             let content = Content {
                 channel: &job.key,
                 sender_name: &m.n,
@@ -1000,15 +1185,28 @@ impl Core {
             if !wanted.remove(&hash) {
                 continue;
             }
+            // Also guards against holders that ignore the requested range. What is refused
+            // still counts as dealt with, so paging moves past it.
+            if m.ts < from
+                || m.ts >= job.to
+                || m.b.len() > MAX_BODY
+                || m.h.as_deref().is_some_and(|h| !is_cert_hash(h))
+            {
+                known.hashes.insert(hash, m.ts.clamp(job.from, job.to - 1));
+                continue;
+            }
             if known.contains(&hash, &content) {
+                known.hashes.entry(hash).or_insert(m.ts);
                 // The copy here may still lack its images: a failed fetch is retried now.
                 fetch.extend(refs);
                 continue;
             }
             if refs.is_empty() {
-                known.hashes.extend(variants(&content));
+                for variant in variants(&content) {
+                    known.hashes.insert(variant, m.ts);
+                }
             } else {
-                known.hashes.insert(hash);
+                known.hashes.insert(hash, m.ts);
             }
             fetch.extend(refs);
             texts.push((text_key(&content), m.ts));
@@ -1076,10 +1274,12 @@ impl Core {
         job.added = job
             .added
             .saturating_add(u32::try_from(messages.len()).unwrap_or(u32::MAX));
+        let (channel, added, holder) = (job.channel, job.added, job.holder.clone());
         self.events.push(EngineEvent::HistorySynced {
-            channel_id: job.channel,
+            channel_id: channel,
             messages,
         });
+        self.status(channel, added, holder);
     }
 
     /// The store key and clamped range for answering `sender`, or `None` if not allowed.
@@ -1103,7 +1303,7 @@ impl Core {
             return None;
         }
         let to = to.min(since).min(now);
-        let from = from.max(now - MAX_AGE_MS);
+        let from = from.max(now.saturating_sub(self.max_age));
         if from >= to {
             return None;
         }
@@ -1505,15 +1705,27 @@ fn stored_content<'a>(key: &'a str, m: &'a ChatMessage) -> Content<'a> {
     }
 }
 
-/// The oldest send time a sync of the channel `key` takes (issue #119): at most
-/// [`MAX_AGE_MS`] back, nothing the automatic history deletion would delete right away, and
-/// nothing from before the user last cleared the channel.
-fn sync_floor(env: &impl Env, key: &str, now: UnixMillis) -> UnixMillis {
-    let mut floor = now - MAX_AGE_MS;
-    if let Some(days) = env.history_max_age_days() {
-        floor = floor.max(history_cutoff(now, days));
+/// The oldest send time a sync of the channel `key` takes (issue #119, spec 16 FR-16.14):
+/// nothing the automatic history deletion would delete right away and nothing from before the
+/// user last cleared the channel, otherwise as far back as holders answer. Also gives the
+/// days the automatic deletion keeps when that is what sets it.
+fn sync_floor(env: &impl Env, key: &str, now: UnixMillis) -> (UnixMillis, Option<u32>) {
+    let kept = env
+        .history_max_age_days()
+        .map(|days| (history_cutoff(now, days), days));
+    let cleared = cleared_floor(env, key);
+    match (kept, cleared) {
+        (Some((kept, _)), Some(cleared)) if cleared > kept => (cleared, None),
+        (Some((kept, days)), _) => (kept, Some(days)),
+        (None, cleared) => (cleared.unwrap_or(0), None),
     }
-    cleared_floor(env, key).map_or(floor, |f| f.max(floor))
+}
+
+/// The end of a sync that found nothing older in its range.
+fn exhausted(own_limit: Option<u32>) -> HistorySyncEnd {
+    own_limit.map_or(HistorySyncEnd::Exhausted, |days| HistorySyncEnd::OwnLimit {
+        days,
+    })
 }
 
 /// The first send time after the user last cleared the channel `key`, if they did. Holders
@@ -1617,7 +1829,7 @@ fn receive_part(
 /// the fewest assignments among those that have it; returns the `get` packets to send.
 fn plan_fetch(
     holders: &mut [Holder],
-    known: &HashSet<Hash>,
+    known: &HashMap<Hash, UnixMillis>,
     now: UnixMillis,
 ) -> Vec<(u32, Packet)> {
     let mut lists: Vec<Vec<Hash>> = holders
@@ -1648,7 +1860,7 @@ fn plan_fetch(
     let mut wanted: Vec<HashSet<Hash>> = vec![HashSet::new(); holders.len()];
     for hash in order
         .into_iter()
-        .filter(|h| !known.contains(h))
+        .filter(|h| !known.contains_key(h))
         .take(MAX_MESSAGES)
     {
         if let Some(&(h, k)) = where_[&hash].iter().min_by_key(|(h, _)| assigned[*h].len()) {
@@ -1658,6 +1870,11 @@ fn plan_fetch(
     }
     let mut packets = Vec::new();
     for (h, holder) in holders.iter_mut().enumerate() {
+        // A holder that refused or timed out stays dropped, so the page counts as failed
+        // when nobody answered.
+        if matches!(holder.state, HolderState::Dropped { .. }) {
+            continue;
+        }
         holder.list = std::mem::take(&mut lists[h]);
         if assigned[h].is_empty() {
             holder.state = HolderState::Done;
