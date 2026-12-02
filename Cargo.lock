@@ -4408,6 +4408,7 @@ dependencies = [
  "hound",
  "libc",
  "mumcord-codec 0.10.1",
+ "pipewire",
  "pulseaudio",
  "rtrb",
  "rubato",

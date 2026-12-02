@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -23,6 +23,10 @@ pub const DEFAULT_PERIOD_FRAMES: u32 = 480;
 const FLUSH_EVERY_TICKS: u32 = 100;
 
 static INPUT_OPENS: AtomicUsize = AtomicUsize::new(0);
+/// Sample rate of the microphone file that is playing (0: none) and how many of its frames
+/// went to the capture ring, so the echo reference file can play in step with it.
+static INPUT_FILE_RATE: AtomicU32 = AtomicU32::new(0);
+static INPUT_FILE_FRAMES: AtomicU64 = AtomicU64::new(0);
 
 /// How long one device callback of `frames` frames at `rate` takes in real time.
 fn frame_duration(frames: u32, rate: u32) -> Duration {
@@ -33,6 +37,14 @@ fn frame_duration(frames: u32, rate: u32) -> Duration {
 /// microphone (and with it the OS permission prompt) is opened only once.
 pub fn input_opens() -> usize {
     INPUT_OPENS.load(Ordering::Relaxed)
+}
+
+/// How far the microphone file has played; `None` while the input is not a file.
+pub(crate) fn input_file_position() -> Option<Duration> {
+    let rate = INPUT_FILE_RATE.load(Ordering::Relaxed);
+    (rate > 0).then(|| {
+        Duration::from_secs_f64(INPUT_FILE_FRAMES.load(Ordering::Relaxed) as f64 / f64::from(rate))
+    })
 }
 
 pub(crate) enum TestBackend {
@@ -102,6 +114,8 @@ impl Backend for TestBackend {
         let period = frame_duration(self.period_frames(), rate);
         let (producer, consumer) = ring::ring(rate);
         let counters = counters.clone();
+        INPUT_FILE_FRAMES.store(0, Ordering::Relaxed);
+        INPUT_FILE_RATE.store(wav.as_ref().map_or(0, |_| rate), Ordering::Relaxed);
         let guard = TickThread::spawn("audio-test-capture", period, move |_| {
             let mut producer = producer;
             let mut block = vec![0.0f32; frames];
@@ -109,6 +123,9 @@ impl Backend for TestBackend {
                 let filled = wav.as_mut().map_or(0, |w| w.read(&mut block));
                 block[filled..].fill(0.0);
                 ring::capture(&block, 1, &mut producer, &counters);
+                if wav.is_some() {
+                    INPUT_FILE_FRAMES.fetch_add(frames as u64, Ordering::Relaxed);
+                }
                 Ok(())
             }
         })?;

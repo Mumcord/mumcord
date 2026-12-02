@@ -45,6 +45,7 @@ mod resample;
 mod ring;
 #[cfg(target_os = "linux")]
 mod sound_server;
+pub mod system_capture;
 #[cfg(any(test, feature = "test-backend"))]
 mod test_backend;
 
