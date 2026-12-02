@@ -67,6 +67,8 @@ pub enum RelayUse {
     PluginData,
     /// Camera sharing (spec 08). Wire `cam`; mumpeer calls it `camera`.
     Camera,
+    /// Chat history between clients (spec 16, FR-16.6). Wire `hist`; mumpeer calls it `history`.
+    History,
 }
 
 impl RelayUse {
@@ -77,6 +79,7 @@ impl RelayUse {
             Self::ScreenShare => "scr",
             Self::PluginData => "plg",
             Self::Camera => "cam",
+            Self::History => "hist",
         }
     }
 
@@ -87,6 +90,7 @@ impl RelayUse {
             "scr" => Self::ScreenShare,
             "plg" => Self::PluginData,
             "cam" => Self::Camera,
+            "hist" => Self::History,
             _ => return None,
         })
     }
@@ -123,7 +127,7 @@ impl BroadcastKind {
             RelayUse::ScreenShare => Self::ScreenShare,
             RelayUse::PluginData => Self::PluginData,
             RelayUse::Camera => Self::Camera,
-            RelayUse::Images | RelayUse::Files => return None,
+            RelayUse::Images | RelayUse::Files | RelayUse::History => return None,
         })
     }
 }
@@ -190,11 +194,12 @@ pub fn relay_version(bytes: &[u8]) -> Option<String> {
 
 impl RelayAnnouncement {
     /// Whether the relay may be used for `relay_use`. An announcement without `u` comes from a
-    /// bot older than plugin data: it allows every use except [`RelayUse::PluginData`].
+    /// bot older than plugin data: it allows every use except [`RelayUse::PluginData`] and
+    /// [`RelayUse::History`], which such a relay does not know.
     pub fn allows(&self, relay_use: RelayUse) -> bool {
         match &self.uses {
             Some(uses) => uses.contains(&relay_use),
-            None => relay_use != RelayUse::PluginData,
+            None => !matches!(relay_use, RelayUse::PluginData | RelayUse::History),
         }
     }
 }
@@ -1157,6 +1162,7 @@ mod tests {
                 RelayUse::ScreenShare,
                 RelayUse::PluginData,
                 RelayUse::Camera,
+                RelayUse::History,
             ]),
             broadcast: Some(u16::MAX),
             plugin_data_kbps: Some(u32::MAX),
@@ -1640,6 +1646,17 @@ mod tests {
             !old.allows(RelayUse::PluginData),
             "plugin data is off unless announced"
         );
+        assert!(
+            !old.allows(RelayUse::History),
+            "a relay from before history sync v2 does not know `hist`"
+        );
+        let history = decode(r#","u":["img","hist"]"#);
+        assert_eq!(
+            history.uses,
+            Some(vec![RelayUse::Images, RelayUse::History])
+        );
+        assert!(history.allows(RelayUse::History));
+        assert_eq!(RelayUse::History.as_str(), "hist");
 
         let newer = decode(r#","u":["file","holo"],"bc":0"#);
         assert_eq!(newer.uses, Some(vec![RelayUse::Files]));
