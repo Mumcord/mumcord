@@ -4,7 +4,7 @@
 
 use std::collections::HashMap;
 
-use rusqlite::params;
+use rusqlite::{OptionalExtension, params};
 
 use crate::db::{Store, UnixMillis};
 use crate::error::Result;
@@ -34,11 +34,12 @@ impl Store {
         // auto-increment id cannot collide with a queued one.
         self.flush_pending()?;
         let (kind, key) = message.conversation.parts();
+        let ref_key = self.ref_key_of(message);
         let inserted = self.conn.execute(
             "INSERT INTO chat_message
                  (server_id, conversation_kind, conversation_key, sender_name, sender_cert_hash,
-                  sent_at, body, synced_from)
-             SELECT id, ?2, ?3, ?4, ?5, ?6, ?7, ?8 FROM saved_server
+                  sent_at, body, synced_from, ref_key)
+             SELECT id, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9 FROM saved_server
              WHERE id = ?1 AND save_history = 1",
             params![
                 server,
@@ -48,7 +49,8 @@ impl Store {
                 message.sender_cert_hash,
                 message.sent_at,
                 message.body,
-                holder
+                holder,
+                ref_key.as_ref().map(<[u8; 16]>::as_slice),
             ],
         )?;
         // This direct insert took an auto-increment id; forget the queued-message counter so
@@ -124,6 +126,34 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
+    /// The oldest `limit` messages of a conversation sent in `[from, to)`, oldest first: the
+    /// forward direction of a history `list` (spec 16, FR-16.27).
+    pub fn messages_from(
+        &self,
+        server: ServerId,
+        conversation: &Conversation,
+        from: UnixMillis,
+        to: UnixMillis,
+        limit: u32,
+    ) -> Result<Vec<ChatMessage>> {
+        self.flush_pending()?;
+        let (kind, key) = conversation.parts();
+        let mut stmt = self.conn.prepare(
+            "SELECT id, conversation_kind, conversation_key, sender_name, sender_cert_hash,
+                    sent_at, body
+             FROM chat_message
+             WHERE server_id = ?1 AND conversation_kind = ?2 AND conversation_key = ?3
+               AND sent_at >= ?4 AND sent_at < ?5
+             ORDER BY sent_at, id
+             LIMIT ?6",
+        )?;
+        let rows = stmt.query_map(
+            params![server, kind, key, from, to, limit],
+            message_from_row,
+        )?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
     /// The newest `limit` messages of a conversation whose body contains `needle` (plain
     /// text, no patterns), oldest first. Finds synced messages still waiting for an image
     /// (spec 01, FR-1.60f).
@@ -151,12 +181,38 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
-    /// Replaces the body of a stored message (a synced message whose images arrived).
+    /// Replaces the body of a stored message (a synced message whose images arrived). The
+    /// reference key covers the body (spec 16 FR-16.24), so it is recomputed with it.
     pub fn set_message_body(&self, id: i64, body: &str) -> Result<()> {
         self.flush_pending()?;
+        let stored = self
+            .conn
+            .query_row(
+                "SELECT conversation_kind, conversation_key, sender_name, sender_cert_hash,
+                        sent_at
+                 FROM chat_message WHERE id = ?1",
+                [id],
+                |row| {
+                    Ok(NewChatMessage {
+                        conversation: Conversation::from_parts(
+                            &row.get::<_, String>(0)?,
+                            row.get(1)?,
+                        )?,
+                        sender_name: row.get(2)?,
+                        sender_cert_hash: row.get(3)?,
+                        sent_at: row.get(4)?,
+                        body: body.to_owned(),
+                    })
+                },
+            )
+            .optional()?;
+        let Some(message) = stored else {
+            return Ok(());
+        };
+        let ref_key = self.ref_key_of(&message);
         self.conn.execute(
-            "UPDATE chat_message SET body = ?2 WHERE id = ?1",
-            params![id, body],
+            "UPDATE chat_message SET body = ?2, ref_key = ?3 WHERE id = ?1",
+            params![id, body, ref_key.as_ref().map(<[u8; 16]>::as_slice)],
         )?;
         Ok(())
     }

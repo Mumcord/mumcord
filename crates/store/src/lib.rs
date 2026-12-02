@@ -26,6 +26,7 @@ mod identity;
 mod plugin_trust;
 mod plugins;
 mod pm_overview;
+mod ref_keys;
 mod relay_pin;
 mod secrets;
 mod servers;
@@ -58,6 +59,7 @@ pub use plugins::{
     PluginRecord, PluginRepository, PluginSuggestion, PluginVisibility, REMOVED_DATA_RETENTION_MS,
 };
 pub use pm_overview::{MUTED_FOREVER, PmConversationPrefs, PrivateConversationSummary};
+pub use ref_keys::RefKeyFn;
 pub use relay_pin::RelayPin;
 pub use secrets::{KEYRING_SERVICE, SecretBackend, SecretStore};
 pub use servers::{DEFAULT_PORT, NewServer, SavedServer, ServerId};

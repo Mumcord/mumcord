@@ -23,7 +23,7 @@ impl Conversation {
         }
     }
 
-    fn from_parts(kind: &str, key: String) -> rusqlite::Result<Self> {
+    pub(crate) fn from_parts(kind: &str, key: String) -> rusqlite::Result<Self> {
         match kind {
             "channel" => Ok(Self::Channel(key)),
             "private" => Ok(Self::Private(key)),
@@ -144,11 +144,12 @@ impl Store {
             let mut stmt = tx.prepare(
                 "INSERT INTO chat_message
                      (id, server_id, conversation_kind, conversation_key, sender_name,
-                      sender_cert_hash, sent_at, body)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                      sender_cert_hash, sent_at, body, ref_key)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
             )?;
             for p in &pending {
                 let (kind, key) = p.message.conversation.parts();
+                let ref_key = self.ref_key_of(&p.message);
                 stmt.execute(params![
                     p.id,
                     p.server,
@@ -158,6 +159,7 @@ impl Store {
                     p.message.sender_cert_hash,
                     p.message.sent_at,
                     p.message.body,
+                    ref_key.as_ref().map(<[u8; 16]>::as_slice),
                 ])?;
             }
         }

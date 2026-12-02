@@ -1,4 +1,4 @@
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::path::Path;
 
 use rusqlite::{Connection, OpenFlags};
@@ -687,6 +687,23 @@ const MIGRATIONS: &[Migration] = &[
     ",
         Down::Sql("DROP TABLE companion_dismissal; DROP TABLE companion_release;"),
     ),
+    // v32: the reference key of a channel message (spec 16 FR-16.24), which history sync v2
+    // uses to point at a message without ids. NULL for private chats and for rows from before
+    // this migration, which the app fills in the background in batches. The index finds the
+    // copies of a referenced message in one conversation.
+    additive(
+        r"
+    ALTER TABLE chat_message ADD COLUMN ref_key BLOB;
+    CREATE INDEX chat_message_by_ref
+        ON chat_message (server_id, conversation_kind, conversation_key, ref_key);
+    ",
+        Down::Sql(
+            r"
+            DROP INDEX chat_message_by_ref;
+            ALTER TABLE chat_message DROP COLUMN ref_key;
+            ",
+        ),
+    ),
 ];
 
 /// The migration that creates `migration_down`. From here on every migration stores its down
@@ -701,6 +718,9 @@ pub struct Store {
     pub(crate) pending_messages: RefCell<Vec<crate::history::PendingMessage>>,
     /// Next row id for a queued message; `None` until the first queue reads `MAX(id)`.
     pub(crate) next_message_id: RefCell<Option<i64>>,
+    /// Computes the reference key of a channel message (spec 16 FR-16.24); `None` until the
+    /// engine registers it, and then no keys are stored.
+    pub(crate) ref_key_fn: Cell<Option<crate::ref_keys::RefKeyFn>>,
 }
 
 impl Store {
@@ -731,6 +751,7 @@ impl Store {
             conn,
             pending_messages: RefCell::new(Vec::new()),
             next_message_id: RefCell::new(None),
+            ref_key_fn: Cell::new(None),
         })
     }
 
@@ -1288,6 +1309,62 @@ pub(crate) mod tests {
                 .expect("origins")
                 .is_empty()
         );
+    }
+
+    #[test]
+    fn version_30_database_upgrades_with_empty_reference_keys_and_rolls_back() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join(DB_FILE_NAME);
+        {
+            let mut conn = Connection::open(&path).expect("open");
+            for index in 0..30 {
+                apply(&mut conn, index).expect("migration");
+            }
+            conn.execute_batch(
+                "INSERT INTO saved_server (label, address, username, sort_order)
+                     VALUES ('Old', 'localhost', 'Tester', 0);
+                 INSERT INTO chat_message
+                     (server_id, conversation_kind, conversation_key, sender_name, sent_at, body)
+                     VALUES (1, 'channel', 'Lobby', 'Alice', 5, 'hi');",
+            )
+            .expect("rows");
+        }
+        let ref_columns = |conn: &Connection| -> (i64, i64) {
+            conn.query_row(
+                "SELECT (SELECT count(*) FROM pragma_table_info('chat_message')
+                             WHERE name = 'ref_key' AND type = 'BLOB'),
+                        (SELECT count(*) FROM pragma_index_list('chat_message')
+                             WHERE name = 'chat_message_by_ref')",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .expect("schema")
+        };
+        {
+            let store = Store::open(dir.path()).expect("upgrade");
+            assert!(store.schema_version().expect("version") >= 31);
+            assert_eq!(ref_columns(&store.conn), (1, 1));
+            let key: Option<Vec<u8>> = store
+                .conn
+                .query_row("SELECT ref_key FROM chat_message", [], |row| row.get(0))
+                .expect("key");
+            assert_eq!(key, None, "old rows wait for the background fill");
+            let lobby = crate::Conversation::Channel("Lobby".into());
+            assert_eq!(store.messages(1, &lobby, 10).expect("messages").len(), 1);
+        }
+        let mut conn = Connection::open(&path).expect("reopen");
+        for index in (30..MIGRATIONS.len()).rev() {
+            down(&mut conn, index);
+        }
+        assert_eq!(ref_columns(&conn), (0, 0));
+        let bodies: Vec<String> = conn
+            .prepare("SELECT body FROM chat_message")
+            .expect("prepare")
+            .query_map([], |row| row.get(0))
+            .expect("query")
+            .collect::<rusqlite::Result<_>>()
+            .expect("bodies");
+        assert_eq!(bodies, ["hi"]);
     }
 
     #[test]
