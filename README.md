@@ -138,6 +138,7 @@ fetch -qo - https://github.com/Mumcord/mumcord/releases/latest/download/install.
 
 To choose the method without being asked, add `-s -- --method repo` (or `package`, `appimage`; FreeBSD: `repo` or `package`) after `sh`. To remove Mumcord, add `-s -- --uninstall` (on FreeBSD it uses `pkg delete`); it also removes the package repository setup. Settings and your certificate stay.
 
+- **Processor (Intel and AMD):** from 0.11.0 on Mumcord needs SSE4.2 (the x86-64-v2 level): Intel Core i from 2008 on, AMD from Bulldozer (2011) on. Intel Core 2, AMD Phenom II and Athlon II are no longer supported; there Mumcord stops with "Illegal instruction". ARM64 and Apple Silicon are not affected.
 - **macOS Local Network:** macOS 15 and later ask whether Mumcord may find devices on your local network. Allow it, or servers in your home network fail with "No route to host" (change it later in System Settings → Privacy & Security → Local Network).
 - **Raspberry Pi 4:** use the ARM64 packages on 64-bit Raspberry Pi OS. Push-to-talk needs a desktop with the GlobalShortcuts portal (the stock labwc desktop has none; use the XWayland compatibility mode) and your first identity needs an unlocked default keyring. Details in [docs/raspberry-pi.md](docs/raspberry-pi.md).
 - **macOS plugins:** Mumcord 0.6.0 on macOS closes as soon as a plugin starts. Update to 0.6.1 or newer.
