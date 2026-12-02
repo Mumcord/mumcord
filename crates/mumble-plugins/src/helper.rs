@@ -1,0 +1,1027 @@
+//! The helper program `mumcord-mumble-plugin-host`: loads exactly one Mumble plugin and
+//! translates between its C interface and the message protocol (spec 19, section 8.2).
+//!
+//! The helper holds no Mumcord state and no network code. It has two threads of its own:
+//!
+//! - the **plugin main thread** (the thread [`run`] is called on) makes every call into the
+//!   plugin, one at a time, in the order Mumcord sent them (FR-19.30);
+//! - the **reader** receives Mumcord's messages. It answers pings itself, so Mumcord can tell
+//!   a hung plugin from a dead helper, and it ends the process the moment the channel closes,
+//!   even while a plugin call hangs: a helper never outlives Mumcord.
+//!
+//! A Mumble API call made on the main thread (from inside a plugin function) is sent to
+//! Mumcord right away and blocks for the answer. A call from a thread the plugin started
+//! itself is queued behind the main thread's work and runs there, which gives the single
+//! order upstream promises.
+
+use std::collections::HashMap;
+use std::ffi::{CStr, CString, c_char, c_void};
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
+use std::sync::mpsc::{self, Receiver, Sender, SyncSender};
+use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
+use std::thread::{self, ThreadId};
+use std::time::{Duration, Instant};
+
+use libloading::Library;
+
+use crate::abi::{
+    self, ChannelId, ConnectionId, ErrorCode, MumbleApi, PluginId, SettingsKey, StringWrapper,
+    UserId, symbols,
+};
+use crate::protocol::{
+    ApiRequest, ApiResponse, HelperMessage, HostMessage, MAX_HELPER_TEXT, MAX_HOST_FRAME,
+    PROTOCOL_VERSION, PluginCall, PluginEvent, ProtocolError, ReportedInfo, StartFailure,
+    read_frame, write_frame,
+};
+use crate::spawn::{CHANNEL_ARG, Channel, Stream};
+
+/// How long an API call waits for Mumcord's answer before it returns
+/// `MUMBLE_EC_API_REQUEST_TIMEOUT` (FR-19.55).
+const API_TIMEOUT: Duration = Duration::from_secs(1);
+
+/// Most bytes read from a text the plugin reports about itself; Mumcord cuts further.
+const MAX_REPORTED_TEXT: usize = 4096;
+
+/// Work for the plugin main thread.
+enum Task {
+    Host(HostMessage),
+    /// An API call from one of the plugin's own threads, which waits on `reply` until
+    /// `deadline`.
+    Api {
+        request: ApiRequest,
+        deadline: Instant,
+        reply: SyncSender<Result<ApiResponse, ErrorCode>>,
+    },
+}
+
+/// Memory handed to the plugin through an API function until it calls `freeMemory`.
+#[allow(dead_code, reason = "the fields only keep the memory alive")]
+enum Allocation {
+    Text(CString),
+    Users(Box<[UserId]>),
+    Channels(Box<[ChannelId]>),
+}
+
+/// The helper's connection to Mumcord. Global because the API functions are plain C
+/// functions without a context argument.
+struct Host {
+    writer: Mutex<Stream>,
+    main_thread: ThreadId,
+    tasks: Sender<Task>,
+    /// Answers to API requests; only the main thread waits here.
+    answers: Mutex<Receiver<(u64, ApiResponse)>>,
+    next_request: AtomicU64,
+    plugin_id: AtomicU32,
+    /// True from just before `mumble_registerAPIFunctions` until `mumble_shutdown` returned;
+    /// outside of that every API function answers with an error (FR-19.27).
+    active: AtomicBool,
+    allocations: Mutex<HashMap<usize, Allocation>>,
+}
+
+static HOST: OnceLock<Host> = OnceLock::new();
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// Ends the helper at once, without running the plugin's exit handlers: they could hang, and
+/// the helper must be gone when Mumcord is.
+#[cfg(unix)]
+fn hard_exit(code: i32) -> ! {
+    // SAFETY: `_exit` only ends the process.
+    unsafe { libc::_exit(code) }
+}
+
+/// Ends the helper at once, without running the plugin's exit handlers: they could hang, and
+/// the helper must be gone when Mumcord is.
+#[cfg(windows)]
+fn hard_exit(code: i32) -> ! {
+    use windows_sys::Win32::System::Threading::{GetCurrentProcess, TerminateProcess};
+    // SAFETY: ends the own process; the handle is the pseudo handle of this process.
+    unsafe { TerminateProcess(GetCurrentProcess(), code.cast_unsigned()) };
+    // Only reached if ending the process failed.
+    std::process::abort()
+}
+
+impl Host {
+    /// Sends a message to Mumcord. Without the channel the helper has no purpose.
+    fn send(&self, message: &HelperMessage) {
+        if write_frame(&mut *lock(&self.writer), message).is_err() {
+            hard_exit(1);
+        }
+    }
+
+    /// Asks Mumcord and waits for the answer. Main thread only.
+    fn round_trip(&self, request: ApiRequest) -> Result<ApiResponse, ErrorCode> {
+        let id = self.next_request.fetch_add(1, Ordering::Relaxed);
+        let answers = lock(&self.answers);
+        self.send(&HelperMessage::ApiRequest { id, request });
+        let deadline = Instant::now() + API_TIMEOUT;
+        loop {
+            let left = deadline.saturating_duration_since(Instant::now());
+            match answers.recv_timeout(left) {
+                Ok((answered, response)) if answered == id => return Ok(response),
+                // The late answer to a request that already timed out.
+                Ok(_) => {}
+                Err(_) => return Err(abi::EC_API_REQUEST_TIMEOUT),
+            }
+        }
+    }
+
+    fn keep(&self, address: usize, allocation: Allocation) {
+        lock(&self.allocations).insert(address, allocation);
+    }
+}
+
+/// The host, if `caller` may use the API right now.
+fn host_for(caller: PluginId) -> Result<&'static Host, ErrorCode> {
+    let host = HOST.get().ok_or(abi::EC_GENERIC_ERROR)?;
+    if !host.active.load(Ordering::Acquire) {
+        return Err(abi::EC_GENERIC_ERROR);
+    }
+    if host.plugin_id.load(Ordering::Relaxed) != caller {
+        return Err(abi::EC_INVALID_PLUGIN_ID);
+    }
+    Ok(host)
+}
+
+/// One API request, from whatever thread the plugin calls on.
+fn ask(caller: PluginId, request: ApiRequest) -> Result<(&'static Host, ApiResponse), ErrorCode> {
+    let host = host_for(caller)?;
+    let response = if thread::current().id() == host.main_thread {
+        host.round_trip(request)?
+    } else {
+        let (reply, answer) = mpsc::sync_channel(1);
+        let task = Task::Api {
+            request,
+            deadline: Instant::now() + API_TIMEOUT,
+            reply,
+        };
+        host.tasks.send(task).map_err(|_| abi::EC_GENERIC_ERROR)?;
+        answer
+            .recv_timeout(API_TIMEOUT)
+            .map_err(|_| abi::EC_API_REQUEST_TIMEOUT)??
+    };
+    match response {
+        ApiResponse::Error(error) => Err(error.code()),
+        response => Ok((host, response)),
+    }
+}
+
+/// Answers an API function with a plain value. `out` is written only on success (FR-19.33).
+fn value<T>(
+    caller: PluginId,
+    request: ApiRequest,
+    out: *mut T,
+    pick: impl FnOnce(ApiResponse) -> Option<T>,
+) -> ErrorCode {
+    if out.is_null() {
+        return abi::EC_GENERIC_ERROR;
+    }
+    match ask(caller, request).map(|(_, response)| pick(response)) {
+        Ok(Some(value)) => {
+            // SAFETY: the plugin passed a place for the result, as the API demands.
+            unsafe { out.write(value) };
+            abi::EC_OK
+        }
+        Ok(None) => abi::EC_INTERNAL_ERROR,
+        Err(code) => code,
+    }
+}
+
+fn boolean(response: ApiResponse) -> Option<bool> {
+    match response {
+        ApiResponse::Bool(value) => Some(value),
+        _ => None,
+    }
+}
+
+fn user(response: ApiResponse) -> Option<UserId> {
+    match response {
+        ApiResponse::User(value) => Some(value),
+        _ => None,
+    }
+}
+
+fn channel(response: ApiResponse) -> Option<ChannelId> {
+    match response {
+        ApiResponse::Channel(value) => Some(value),
+        _ => None,
+    }
+}
+
+/// Answers an API function with a text the plugin must release with `freeMemory`.
+fn text(caller: PluginId, request: ApiRequest, out: *mut *const c_char) -> ErrorCode {
+    if out.is_null() {
+        return abi::EC_GENERIC_ERROR;
+    }
+    match ask(caller, request) {
+        Ok((host, ApiResponse::Text(mut text))) => {
+            // A C string ends at the first NUL, so none may be inside.
+            text.retain(|c| c != '\0');
+            let Ok(text) = CString::new(text) else {
+                return abi::EC_INTERNAL_ERROR;
+            };
+            let pointer = text.as_ptr();
+            host.keep(pointer as usize, Allocation::Text(text));
+            // SAFETY: the plugin passed a place for the result, as the API demands.
+            unsafe { out.write(pointer) };
+            abi::EC_OK
+        }
+        Ok(_) => abi::EC_INTERNAL_ERROR,
+        Err(code) => code,
+    }
+}
+
+/// Answers an API function with an id list the plugin must release with `freeMemory`.
+fn list<T: Copy + Default>(
+    caller: PluginId,
+    request: ApiRequest,
+    out: *mut *mut T,
+    count: *mut usize,
+    pick: impl FnOnce(ApiResponse) -> Option<Vec<T>>,
+    wrap: impl FnOnce(Box<[T]>) -> Allocation,
+) -> ErrorCode {
+    if out.is_null() || count.is_null() {
+        return abi::EC_GENERIC_ERROR;
+    }
+    let (host, mut ids) = match ask(caller, request).map(|(host, r)| (host, pick(r))) {
+        Ok((host, Some(ids))) => (host, ids),
+        Ok((_, None)) => return abi::EC_INTERNAL_ERROR,
+        Err(code) => return code,
+    };
+    let len = ids.len();
+    // An empty list still needs real memory: its address is what `freeMemory` recognises.
+    if ids.is_empty() {
+        ids.push(T::default());
+    }
+    let mut ids = ids.into_boxed_slice();
+    let pointer = ids.as_mut_ptr();
+    host.keep(pointer as usize, wrap(ids));
+    // SAFETY: the plugin passed places for both results, as the API demands.
+    unsafe {
+        out.write(pointer);
+        count.write(len);
+    }
+    abi::EC_OK
+}
+
+fn users(response: ApiResponse) -> Option<Vec<UserId>> {
+    match response {
+        ApiResponse::Users(ids) => Some(ids),
+        _ => None,
+    }
+}
+
+fn channels(response: ApiResponse) -> Option<Vec<ChannelId>> {
+    match response {
+        ApiResponse::Channels(ids) => Some(ids),
+        _ => None,
+    }
+}
+
+/// A text argument of an API function, cut to what one message may carry.
+///
+/// # Safety
+/// `text` is null or a NUL-terminated string.
+unsafe fn text_argument(text: *const c_char) -> Option<String> {
+    if text.is_null() {
+        return None;
+    }
+    // SAFETY: see the function contract.
+    let bytes = unsafe { CStr::from_ptr(text) }.to_bytes();
+    let bytes = &bytes[..bytes.len().min(MAX_HELPER_TEXT)];
+    Some(String::from_utf8_lossy(bytes).into_owned())
+}
+
+// The 21 functions of phase A (FR-19.32).
+
+unsafe extern "C" fn free_memory(caller: PluginId, pointer: *const c_void) -> ErrorCode {
+    let host = match host_for(caller) {
+        Ok(host) => host,
+        Err(code) => return code,
+    };
+    match lock(&host.allocations).remove(&(pointer as usize)) {
+        Some(_) => abi::EC_OK,
+        None => abi::EC_POINTER_NOT_FOUND,
+    }
+}
+
+unsafe extern "C" fn get_active_server_connection(
+    caller: PluginId,
+    out: *mut ConnectionId,
+) -> ErrorCode {
+    value(
+        caller,
+        ApiRequest::GetActiveServerConnection,
+        out,
+        |r| match r {
+            ApiResponse::Connection(id) => Some(id),
+            _ => None,
+        },
+    )
+}
+
+unsafe extern "C" fn is_connection_synchronized(
+    caller: PluginId,
+    connection: ConnectionId,
+    out: *mut bool,
+) -> ErrorCode {
+    let request = ApiRequest::IsConnectionSynchronized { connection };
+    value(caller, request, out, boolean)
+}
+
+unsafe extern "C" fn get_local_user_id(
+    caller: PluginId,
+    connection: ConnectionId,
+    out: *mut UserId,
+) -> ErrorCode {
+    value(caller, ApiRequest::GetLocalUserId { connection }, out, user)
+}
+
+unsafe extern "C" fn get_user_name(
+    caller: PluginId,
+    connection: ConnectionId,
+    user: UserId,
+    out: *mut *const c_char,
+) -> ErrorCode {
+    text(caller, ApiRequest::GetUserName { connection, user }, out)
+}
+
+unsafe extern "C" fn get_channel_name(
+    caller: PluginId,
+    connection: ConnectionId,
+    channel: ChannelId,
+    out: *mut *const c_char,
+) -> ErrorCode {
+    let request = ApiRequest::GetChannelName {
+        connection,
+        channel,
+    };
+    text(caller, request, out)
+}
+
+unsafe extern "C" fn get_all_users(
+    caller: PluginId,
+    connection: ConnectionId,
+    out: *mut *mut UserId,
+    count: *mut usize,
+) -> ErrorCode {
+    let request = ApiRequest::GetAllUsers { connection };
+    list(caller, request, out, count, users, Allocation::Users)
+}
+
+unsafe extern "C" fn get_all_channels(
+    caller: PluginId,
+    connection: ConnectionId,
+    out: *mut *mut ChannelId,
+    count: *mut usize,
+) -> ErrorCode {
+    let request = ApiRequest::GetAllChannels { connection };
+    list(caller, request, out, count, channels, Allocation::Channels)
+}
+
+unsafe extern "C" fn get_channel_of_user(
+    caller: PluginId,
+    connection: ConnectionId,
+    user: UserId,
+    out: *mut ChannelId,
+) -> ErrorCode {
+    let request = ApiRequest::GetChannelOfUser { connection, user };
+    value(caller, request, out, channel)
+}
+
+unsafe extern "C" fn get_users_in_channel(
+    caller: PluginId,
+    connection: ConnectionId,
+    channel: ChannelId,
+    out: *mut *mut UserId,
+    count: *mut usize,
+) -> ErrorCode {
+    let request = ApiRequest::GetUsersInChannel {
+        connection,
+        channel,
+    };
+    list(caller, request, out, count, users, Allocation::Users)
+}
+
+unsafe extern "C" fn get_local_user_transmission_mode(
+    caller: PluginId,
+    out: *mut abi::TransmissionMode,
+) -> ErrorCode {
+    let request = ApiRequest::GetLocalUserTransmissionMode;
+    value(caller, request, out, |r| match r {
+        ApiResponse::TransmissionMode(mode) => Some(mode.to_abi()),
+        _ => None,
+    })
+}
+
+unsafe extern "C" fn is_user_locally_muted(
+    caller: PluginId,
+    connection: ConnectionId,
+    user: UserId,
+    out: *mut bool,
+) -> ErrorCode {
+    let request = ApiRequest::IsUserLocallyMuted { connection, user };
+    value(caller, request, out, boolean)
+}
+
+unsafe extern "C" fn is_local_user_muted(caller: PluginId, out: *mut bool) -> ErrorCode {
+    value(caller, ApiRequest::IsLocalUserMuted, out, boolean)
+}
+
+unsafe extern "C" fn is_local_user_deafened(caller: PluginId, out: *mut bool) -> ErrorCode {
+    value(caller, ApiRequest::IsLocalUserDeafened, out, boolean)
+}
+
+unsafe extern "C" fn get_user_hash(
+    caller: PluginId,
+    connection: ConnectionId,
+    user: UserId,
+    out: *mut *const c_char,
+) -> ErrorCode {
+    text(caller, ApiRequest::GetUserHash { connection, user }, out)
+}
+
+unsafe extern "C" fn get_server_hash(
+    caller: PluginId,
+    connection: ConnectionId,
+    out: *mut *const c_char,
+) -> ErrorCode {
+    text(caller, ApiRequest::GetServerHash { connection }, out)
+}
+
+unsafe extern "C" fn get_user_comment(
+    caller: PluginId,
+    connection: ConnectionId,
+    user: UserId,
+    out: *mut *const c_char,
+) -> ErrorCode {
+    text(caller, ApiRequest::GetUserComment { connection, user }, out)
+}
+
+unsafe extern "C" fn get_channel_description(
+    caller: PluginId,
+    connection: ConnectionId,
+    channel: ChannelId,
+    out: *mut *const c_char,
+) -> ErrorCode {
+    let request = ApiRequest::GetChannelDescription {
+        connection,
+        channel,
+    };
+    text(caller, request, out)
+}
+
+unsafe extern "C" fn find_user_by_name(
+    caller: PluginId,
+    connection: ConnectionId,
+    name: *const c_char,
+    out: *mut UserId,
+) -> ErrorCode {
+    // SAFETY: the API demands a NUL-terminated name.
+    let Some(name) = (unsafe { text_argument(name) }) else {
+        return abi::EC_GENERIC_ERROR;
+    };
+    let request = ApiRequest::FindUserByName { connection, name };
+    value(caller, request, out, user)
+}
+
+unsafe extern "C" fn find_channel_by_name(
+    caller: PluginId,
+    connection: ConnectionId,
+    name: *const c_char,
+    out: *mut ChannelId,
+) -> ErrorCode {
+    // SAFETY: the API demands a NUL-terminated name.
+    let Some(name) = (unsafe { text_argument(name) }) else {
+        return abi::EC_GENERIC_ERROR;
+    };
+    let request = ApiRequest::FindChannelByName { connection, name };
+    value(caller, request, out, channel)
+}
+
+unsafe extern "C" fn log(caller: PluginId, message: *const c_char) -> ErrorCode {
+    let host = match host_for(caller) {
+        Ok(host) => host,
+        Err(code) => return code,
+    };
+    // SAFETY: the API demands a NUL-terminated message.
+    let Some(line) = (unsafe { text_argument(message) }) else {
+        return abi::EC_GENERIC_ERROR;
+    };
+    // Nothing comes back, so no turn on the main thread is needed.
+    host.send(&HelperMessage::Log { line });
+    abi::EC_OK
+}
+
+/// The API functions of later phases: they report an error and never touch their output
+/// arguments (FR-19.33).
+macro_rules! unavailable {
+    ($($name:ident($($argument:ty),*);)*) => {
+        $(unsafe extern "C" fn $name($(_: $argument),*) -> ErrorCode {
+            abi::EC_GENERIC_ERROR
+        })*
+    };
+}
+
+unavailable! {
+    request_local_user_transmission_mode(PluginId, abi::TransmissionMode);
+    request_user_move(PluginId, ConnectionId, UserId, ChannelId, *const c_char);
+    request_microphone_activation_overwrite(PluginId, bool);
+    request_local_mute(PluginId, ConnectionId, UserId, bool);
+    request_local_user_mute(PluginId, bool);
+    request_local_user_deaf(PluginId, bool);
+    request_set_local_user_comment(PluginId, ConnectionId, *const c_char);
+    get_mumble_setting_bool(PluginId, SettingsKey, *mut bool);
+    get_mumble_setting_int(PluginId, SettingsKey, *mut i64);
+    get_mumble_setting_double(PluginId, SettingsKey, *mut f64);
+    get_mumble_setting_string(PluginId, SettingsKey, *mut *const c_char);
+    set_mumble_setting_bool(PluginId, SettingsKey, bool);
+    set_mumble_setting_int(PluginId, SettingsKey, i64);
+    set_mumble_setting_double(PluginId, SettingsKey, f64);
+    set_mumble_setting_string(PluginId, SettingsKey, *const c_char);
+    send_data(PluginId, ConnectionId, *const UserId, usize, *const u8, usize, *const c_char);
+    play_sample_v1_0(PluginId, *const c_char);
+    play_sample_v1_2(PluginId, *const c_char, f32);
+}
+
+extern "C" fn spare() -> ErrorCode {
+    abi::EC_GENERIC_ERROR
+}
+
+/// A `MumbleAPI` struct followed by spare entries, so a plugin built against a newer 1.x
+/// interface with more functions copies error-returning functions instead of reading past
+/// the end.
+#[repr(C)]
+struct ApiTable<PlaySample> {
+    api: MumbleApi<PlaySample>,
+    spare: [extern "C" fn() -> ErrorCode; abi::API_SLOTS - abi::API_FUNCTION_COUNT],
+}
+
+const fn api_table<PlaySample: Copy>(play_sample: PlaySample) -> ApiTable<PlaySample> {
+    ApiTable {
+        api: MumbleApi {
+            free_memory,
+            get_active_server_connection,
+            is_connection_synchronized,
+            get_local_user_id,
+            get_user_name,
+            get_channel_name,
+            get_all_users,
+            get_all_channels,
+            get_channel_of_user,
+            get_users_in_channel,
+            get_local_user_transmission_mode,
+            is_user_locally_muted,
+            is_local_user_muted,
+            is_local_user_deafened,
+            get_user_hash,
+            get_server_hash,
+            get_user_comment,
+            get_channel_description,
+            request_local_user_transmission_mode,
+            request_user_move,
+            request_microphone_activation_overwrite,
+            request_local_mute,
+            request_local_user_mute,
+            request_local_user_deaf,
+            request_set_local_user_comment,
+            find_user_by_name,
+            find_channel_by_name,
+            get_mumble_setting_bool,
+            get_mumble_setting_int,
+            get_mumble_setting_double,
+            get_mumble_setting_string,
+            set_mumble_setting_bool,
+            set_mumble_setting_int,
+            set_mumble_setting_double,
+            set_mumble_setting_string,
+            send_data,
+            log,
+            play_sample,
+        },
+        spare: [spare; abi::API_SLOTS - abi::API_FUNCTION_COUNT],
+    }
+}
+
+static API_V1_0: ApiTable<abi::PlaySampleV1_0Fn> = api_table(play_sample_v1_0);
+static API_V1_2: ApiTable<abi::PlaySampleV1_2Fn> = api_table(play_sample_v1_2);
+
+/// The API struct for a plugin of interface `version` (FR-19.26): `playSample` has a volume
+/// argument from 1.2.0 on.
+fn api_for(version: abi::Version) -> *mut c_void {
+    if version.minor >= abi::API_VERSION_1_2.minor {
+        (&raw const API_V1_2).cast_mut().cast()
+    } else {
+        (&raw const API_V1_0).cast_mut().cast()
+    }
+}
+
+/// An exported function of the plugin, if it has it.
+///
+/// # Safety
+/// `T` is the function's real type.
+unsafe fn symbol<T: Copy>(library: &Library, name: &str) -> Option<T> {
+    // SAFETY: see the function contract.
+    unsafe { library.get::<T>(name.as_bytes()) }
+        .ok()
+        .map(|symbol| *symbol)
+}
+
+/// Copies a text the plugin reports and hands the memory back to the plugin.
+///
+/// # Safety
+/// `wrapper` comes from the plugin `release` belongs to.
+unsafe fn reported_text(wrapper: StringWrapper, release: abi::ReleaseResourceFn) -> String {
+    if wrapper.data.is_null() {
+        return String::new();
+    }
+    let len = wrapper.size.min(MAX_REPORTED_TEXT);
+    // SAFETY: the plugin states `size` readable bytes at `data`.
+    let text = unsafe {
+        String::from_utf8_lossy(std::slice::from_raw_parts(wrapper.data.cast::<u8>(), len))
+            .into_owned()
+    };
+    if wrapper.needs_releasing {
+        // SAFETY: the plugin asked for exactly this call.
+        unsafe { release(wrapper.data.cast()) };
+    }
+    text
+}
+
+/// Loads the plugin and takes it through upstream's start order (FR-19.27).
+fn start(
+    host: &Host,
+    path: &Path,
+    plugin_id: PluginId,
+    deactivate: u32,
+) -> Result<(Library, ReportedInfo), StartFailure> {
+    let cannot_load = |detail: String| StartFailure::CannotLoad { detail };
+    // SAFETY: loading runs the library's initialisers. That is the point of this process: the
+    // user approved this file, and whatever it does stays in the helper.
+    let library = unsafe { Library::new(path) }.map_err(|e| cannot_load(e.to_string()))?;
+    for name in abi::MANDATORY_FUNCTIONS {
+        // SAFETY: the symbol is only looked up, not called.
+        if unsafe { symbol::<*const c_void>(&library, name) }.is_none() {
+            return Err(cannot_load(format!(
+                "not a Mumble plugin: {name} is missing"
+            )));
+        }
+    }
+    let missing = || cannot_load("a mandatory function is missing".to_owned());
+    // SAFETY: the names and types are those of Mumble's plugin interface (`abi`), and the
+    // calls follow its start order on the plugin main thread.
+    unsafe {
+        let get_api_version: abi::GetVersionFn =
+            symbol(&library, symbols::GET_API_VERSION).ok_or_else(missing)?;
+        let register: abi::RegisterApiFunctionsFn =
+            symbol(&library, symbols::REGISTER_API_FUNCTIONS).ok_or_else(missing)?;
+        let init: abi::InitFn = symbol(&library, symbols::INIT).ok_or_else(missing)?;
+        let get_name: abi::GetStringFn = symbol(&library, symbols::GET_NAME).ok_or_else(missing)?;
+        let release: abi::ReleaseResourceFn =
+            symbol(&library, symbols::RELEASE_RESOURCE).ok_or_else(missing)?;
+
+        if let Some(set_info) = symbol::<abi::SetMumbleInfoFn>(&library, symbols::SET_MUMBLE_INFO) {
+            set_info(abi::MUMBLE_VERSION, abi::API_VERSION, abi::MIN_API_VERSION);
+        }
+        let api_version = get_api_version();
+        if api_version.major != abi::API_VERSION.major || api_version.minor < 0 {
+            return Err(StartFailure::Incompatible {
+                api_version: api_version.into(),
+            });
+        }
+        host.plugin_id.store(plugin_id, Ordering::Relaxed);
+        host.active.store(true, Ordering::Release);
+        register(api_for(api_version));
+        let code = init(plugin_id);
+        if code != abi::STATUS_OK {
+            host.active.store(false, Ordering::Release);
+            return Err(StartFailure::InitFailed { code });
+        }
+
+        let text = |name: &str| {
+            symbol::<abi::GetStringFn>(&library, name).map(|get| reported_text(get(), release))
+        };
+        let features = symbol::<abi::GetFeaturesFn>(&library, symbols::GET_FEATURES)
+            .map_or(abi::FEATURE_NONE, |get| get());
+        let info = ReportedInfo {
+            api_version: api_version.into(),
+            name: reported_text(get_name(), release),
+            version: symbol::<abi::GetVersionFn>(&library, symbols::GET_VERSION)
+                .map(|get| get().into()),
+            author: text(symbols::GET_AUTHOR),
+            description: text(symbols::GET_DESCRIPTION),
+            features,
+        };
+        deactivate_features(&library, features & deactivate);
+        Ok((library, info))
+    }
+}
+
+/// Tells the plugin which of its features are switched off (FR-19.28).
+fn deactivate_features(library: &Library, features: u32) {
+    if features == abi::FEATURE_NONE {
+        return;
+    }
+    // SAFETY: name and type are those of Mumble's plugin interface.
+    unsafe {
+        if let Some(deactivate) =
+            symbol::<abi::DeactivateFeaturesFn>(library, symbols::DEACTIVATE_FEATURES)
+        {
+            deactivate(features);
+        }
+    }
+}
+
+/// Calls the plugin's function for `event`, if it has one.
+fn deliver(library: &Library, event: PluginEvent) {
+    // SAFETY: names and types are those of Mumble's plugin interface, and this runs on the
+    // plugin main thread.
+    unsafe {
+        let server = |name: &str, connection| {
+            if let Some(f) = symbol::<abi::OnServerEventFn>(library, name) {
+                f(connection);
+            }
+        };
+        let on_user = |name: &str, connection, user| {
+            if let Some(f) = symbol::<abi::OnUserEventFn>(library, name) {
+                f(connection, user);
+            }
+        };
+        let on_channel = |name: &str, connection, channel| {
+            if let Some(f) = symbol::<abi::OnChannelEventFn>(library, name) {
+                f(connection, channel);
+            }
+        };
+        match event {
+            PluginEvent::ServerConnected { connection } => {
+                server(symbols::ON_SERVER_CONNECTED, connection);
+            }
+            PluginEvent::ServerDisconnected { connection } => {
+                server(symbols::ON_SERVER_DISCONNECTED, connection);
+            }
+            PluginEvent::ServerSynchronized { connection } => {
+                server(symbols::ON_SERVER_SYNCHRONIZED, connection);
+            }
+            PluginEvent::ChannelEntered {
+                connection,
+                user,
+                previous_channel,
+                new_channel,
+            } => {
+                if let Some(f) =
+                    symbol::<abi::OnChannelEnteredFn>(library, symbols::ON_CHANNEL_ENTERED)
+                {
+                    // Upstream passes a negative id for "no previous channel".
+                    f(
+                        connection,
+                        user,
+                        previous_channel.unwrap_or(-1),
+                        new_channel,
+                    );
+                }
+            }
+            PluginEvent::ChannelExited {
+                connection,
+                user,
+                channel,
+            } => {
+                if let Some(f) =
+                    symbol::<abi::OnChannelExitedFn>(library, symbols::ON_CHANNEL_EXITED)
+                {
+                    f(connection, user, channel);
+                }
+            }
+            PluginEvent::UserTalkingStateChanged {
+                connection,
+                user,
+                state,
+            } => {
+                if let Some(f) = symbol::<abi::OnUserTalkingStateChangedFn>(
+                    library,
+                    symbols::ON_USER_TALKING_STATE_CHANGED,
+                ) {
+                    f(connection, user, state.to_abi());
+                }
+            }
+            PluginEvent::UserAdded { connection, user } => {
+                on_user(symbols::ON_USER_ADDED, connection, user);
+            }
+            PluginEvent::UserRemoved { connection, user } => {
+                on_user(symbols::ON_USER_REMOVED, connection, user);
+            }
+            PluginEvent::ChannelAdded {
+                connection,
+                channel,
+            } => on_channel(symbols::ON_CHANNEL_ADDED, connection, channel),
+            PluginEvent::ChannelRemoved {
+                connection,
+                channel,
+            } => on_channel(symbols::ON_CHANNEL_REMOVED, connection, channel),
+            PluginEvent::ChannelRenamed {
+                connection,
+                channel,
+            } => on_channel(symbols::ON_CHANNEL_RENAMED, connection, channel),
+        }
+    }
+}
+
+/// Receives Mumcord's messages for as long as the channel is open.
+fn read_messages(mut reader: Stream, host: &Host, answers: &Sender<(u64, ApiResponse)>) -> ! {
+    loop {
+        let sent = match read_frame::<HostMessage>(&mut reader, MAX_HOST_FRAME) {
+            Ok(HostMessage::Ping { nonce }) => {
+                host.send(&HelperMessage::Pong { nonce });
+                Ok(())
+            }
+            Ok(HostMessage::ApiAnswer { id, response }) => {
+                answers.send((id, response)).map_err(|_| ())
+            }
+            Ok(message) => host.tasks.send(Task::Host(message)).map_err(|_| ()),
+            // Mumcord is gone or closed the channel: so is the helper, whatever the plugin
+            // is doing right now.
+            Err(ProtocolError::Closed) => hard_exit(0),
+            Err(_) => hard_exit(1),
+        };
+        if sent.is_err() {
+            hard_exit(1);
+        }
+    }
+}
+
+/// The plugin main thread: makes every call into the plugin, in order.
+fn serve(host: &Host, tasks: &Receiver<Task>) -> i32 {
+    let mut plugin: Option<Library> = None;
+    for task in tasks {
+        match task {
+            Task::Host(HostMessage::Start {
+                protocol,
+                library,
+                plugin_id,
+                deactivate_features,
+            }) => {
+                if plugin.is_some() {
+                    return 1;
+                }
+                if protocol != PROTOCOL_VERSION {
+                    host.send(&HelperMessage::Failed(StartFailure::CannotLoad {
+                        detail: format!(
+                            "helper speaks protocol {PROTOCOL_VERSION}, not {protocol}"
+                        ),
+                    }));
+                    return 0;
+                }
+                match start(host, &library, plugin_id, deactivate_features) {
+                    Ok((library, info)) => {
+                        plugin = Some(library);
+                        host.send(&HelperMessage::Ready {
+                            protocol: PROTOCOL_VERSION,
+                            info,
+                        });
+                    }
+                    Err(failure) => {
+                        host.send(&HelperMessage::Failed(failure));
+                        return 0;
+                    }
+                }
+            }
+            Task::Host(HostMessage::Call { seq, call }) => {
+                let Some(library) = &plugin else { return 1 };
+                match call {
+                    PluginCall::Event(event) => deliver(library, event),
+                    PluginCall::DeactivateFeatures { features } => {
+                        deactivate_features(library, features);
+                    }
+                }
+                host.send(&HelperMessage::Done { seq });
+            }
+            Task::Host(HostMessage::Shutdown) => {
+                if let Some(library) = plugin.take() {
+                    // SAFETY: name and type are those of Mumble's plugin interface.
+                    unsafe {
+                        if let Some(shutdown) =
+                            symbol::<abi::ShutdownFn>(&library, symbols::SHUTDOWN)
+                        {
+                            shutdown();
+                        }
+                    }
+                    host.active.store(false, Ordering::Release);
+                    // Unloading gives the plugin's own clean-up a chance to run; if it hangs,
+                    // Mumcord ends the helper after its grace period.
+                    drop(library);
+                }
+                return 0;
+            }
+            // The reader keeps pings and answers to itself.
+            Task::Host(HostMessage::Ping { .. } | HostMessage::ApiAnswer { .. }) => {}
+            Task::Api {
+                request,
+                deadline,
+                reply,
+            } => {
+                // A caller that gave up is not answered, and Mumcord is not asked for it.
+                if Instant::now() < deadline {
+                    // The caller may have given up in the meantime; then nobody listens.
+                    let _ = reply.try_send(host.round_trip(request));
+                }
+            }
+        }
+    }
+    1
+}
+
+/// Runs the helper with the program's arguments (without the program name) and ends the
+/// process. The only argument is `--channel <end of the channel>`.
+pub fn run(mut arguments: impl Iterator<Item = String>) -> ! {
+    let channel = match (arguments.next().as_deref(), arguments.next()) {
+        (Some(CHANNEL_ARG), Some(end)) => Channel::from_arg(&end),
+        _ => hard_exit(2),
+    };
+    let Ok(Channel { reader, writer }) = channel else {
+        hard_exit(2)
+    };
+    let (tasks, queue) = mpsc::channel();
+    let (answers, answered) = mpsc::channel();
+    let host = HOST.get_or_init(|| Host {
+        writer: Mutex::new(writer),
+        main_thread: thread::current().id(),
+        tasks,
+        answers: Mutex::new(answered),
+        next_request: AtomicU64::new(1),
+        plugin_id: AtomicU32::new(0),
+        active: AtomicBool::new(false),
+        allocations: Mutex::new(HashMap::new()),
+    });
+    let spawned = thread::Builder::new()
+        .name("channel".to_owned())
+        .spawn(move || read_messages(reader, host, &answers));
+    if spawned.is_err() {
+        hard_exit(1);
+    }
+    hard_exit(serve(host, &queue))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Without a running plugin (as after `mumble_shutdown`) every function of both tables
+    /// answers with an error and leaves its output arguments alone (FR-19.27, FR-19.33).
+    #[test]
+    fn api_functions_answer_with_an_error_while_no_plugin_is_active() {
+        assert!(HOST.get().is_none());
+        let api = &API_V1_2.api;
+        let mut flag = true;
+        let mut id: UserId = 77;
+        let mut connection: ConnectionId = 77;
+        let mut text: *const c_char = std::ptr::dangling();
+        let untouched = text;
+        let mut ids: *mut UserId = std::ptr::dangling_mut();
+        let mut count = 77usize;
+        // SAFETY: every pointer is a valid place for a result.
+        unsafe {
+            let codes = [
+                (api.free_memory)(1, std::ptr::null()),
+                (api.get_active_server_connection)(1, &raw mut connection),
+                (api.is_connection_synchronized)(1, 1, &raw mut flag),
+                (api.get_local_user_id)(1, 1, &raw mut id),
+                (api.get_user_name)(1, 1, 1, &raw mut text),
+                (api.get_all_users)(1, 1, &raw mut ids, &raw mut count),
+                (api.is_local_user_muted)(1, &raw mut flag),
+                (api.find_user_by_name)(1, 1, c"x".as_ptr(), &raw mut id),
+                (api.log)(1, c"x".as_ptr()),
+                (api.get_mumble_setting_bool)(1, abi::SK_AUDIO_INPUT_VOICE_HOLD, &raw mut flag),
+                (api.request_local_user_mute)(1, true),
+                (api.play_sample)(1, c"x".as_ptr(), 1.0),
+                (API_V1_0.api.play_sample)(1, c"x".as_ptr()),
+            ];
+            assert_eq!(codes, [abi::EC_GENERIC_ERROR; 13]);
+        }
+        assert!(flag);
+        assert_eq!((id, connection, count), (77, 77, 77));
+        assert_eq!(text, untouched);
+        assert_eq!(ids, std::ptr::dangling_mut());
+    }
+
+    #[test]
+    fn the_api_table_matches_the_reported_interface_version() {
+        let version = |minor| abi::Version {
+            major: 1,
+            minor,
+            patch: 0,
+        };
+        let v1_0: *mut c_void = (&raw const API_V1_0).cast_mut().cast();
+        let v1_2: *mut c_void = (&raw const API_V1_2).cast_mut().cast();
+        assert_eq!(api_for(version(0)), v1_0);
+        assert_eq!(api_for(version(1)), v1_0);
+        assert_eq!(api_for(version(2)), v1_2);
+        // A newer 1.x minor than Mumcord knows gets the 1.2 table (FR-19.26).
+        assert_eq!(api_for(version(9)), v1_2);
+        assert_eq!(
+            size_of::<ApiTable<abi::PlaySampleV1_2Fn>>(),
+            abi::API_SLOTS * size_of::<usize>()
+        );
+    }
+}
