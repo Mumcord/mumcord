@@ -19,6 +19,7 @@ of the specs and what has shipped.
 | Epic 4 — Admin features | `10-admin-moderation-*` | In progress (0.7.x → 0.8.0) |
 | Activity log | `11-activity-log-*` | Released (0.7.2) |
 | History sync v2 — fast link, paging beyond 7 days, search, changes list | `16-history-sync-v2-*` | Specified, open questions with the product owner (0.11.0) |
+| Edit and delete your own chat messages | `21-edit-delete-messages-*` | Specified, open questions with the product owner; builds on history sync v2 |
 | Epic 5 — Android and iOS | `05-mobile-app-*` | In progress: Android functionally complete (draft PR Mumcord/mumcord-mobile#29), iOS paused at about 55 % |
 | Epic 6 — Release and distribution (store listings) | — | Later |
 
@@ -76,6 +77,11 @@ of the specs and what has shipped.
 - `16-history-sync-v2-specification.md` — history sync v2 (0.11.0): chat history over the direct
   or relayed link, paging beyond 7 days, search on the holder, and the changes list for the later
   edit/delete feature. Needs matching work in mumbot and mumpeer.
+- `21-edit-delete-messages-specification.md` — editing and deleting your own chat messages in
+  channel and private chats (issue #971): hidden notices between Mumcord clients, the rule for
+  whom a client believes, catching up through the changes list of spec 16, and the honest limit
+  that the original Mumble client keeps the original. Built in phases A to C; needs matching work
+  in mumbot (mumbot#91).
 
 ## Current state
 
