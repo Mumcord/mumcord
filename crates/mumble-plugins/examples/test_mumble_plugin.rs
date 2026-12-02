@@ -437,6 +437,11 @@ fn call_the_api() {
             (api.get_local_user_id)(id, 99, out)
         });
 
+        // The tests' host takes too long to answer for connection 98.
+        plain("getLocalUserID:slow", 0, |out| {
+            (api.get_local_user_id)(id, 98, out)
+        });
+
         // Later phases: an error, and nothing written.
         answer(
             "requestLocalUserMute",

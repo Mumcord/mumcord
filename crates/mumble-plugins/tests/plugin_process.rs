@@ -123,6 +123,10 @@ fn answer(request: ApiRequest) -> ApiResponse {
         | Q::FindUserByName { connection, .. }
         | Q::FindChannelByName { connection, .. } => *connection,
     };
+    if connection == 98 {
+        // Slower than the second a plugin waits for an answer (FR-19.55).
+        std::thread::sleep(Duration::from_millis(1300));
+    }
     if connection != 1 {
         return A::Error(ApiError::ConnectionNotFound);
     }
@@ -421,6 +425,9 @@ fn a_plugin_starts_sees_every_event_in_order_gets_api_answers_and_stops() {
         "api freeMemory:unknown 1 -",
         "api wrongPluginID 9 -",
         "api getLocalUserID:unknown 5 -",
+        // FR-19.55: no answer within a second is MUMBLE_EC_API_REQUEST_TIMEOUT; the late
+        // answer is not mistaken for the answer to the next call (the thread's, below).
+        "api getLocalUserID:slow 19 -",
         // FR-19.33: later phases answer with an error and write nothing.
         "api requestLocalUserMute -1 -",
         "api requestUserMove -1 -",
