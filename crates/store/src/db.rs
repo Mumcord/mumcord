@@ -662,6 +662,31 @@ const MIGRATIONS: &[Migration] = &[
     ",
         Down::Sql("DROP TABLE migration_down;"),
     ),
+    // v31: update notice for the optional companions Mumbot and Mumpeer (spec 18).
+    // `companion_release` caches the latest stable release per companion (FR-18.10); a row
+    // without a version only remembers a failed attempt. `companion_dismissal` remembers which
+    // latest version an admin dismissed per server and companion (FR-18.14) and goes away with
+    // the server (FR-18.18). Neither holds names or addresses.
+    additive(
+        r"
+    CREATE TABLE companion_release (
+        companion         TEXT PRIMARY KEY CHECK (companion IN ('mumbot', 'mumpeer')),
+        latest_version    TEXT,
+        tag               TEXT,
+        security_versions TEXT NOT NULL DEFAULT '[]',
+        checked_at        INTEGER,
+        last_attempt_at   INTEGER
+    );
+
+    CREATE TABLE companion_dismissal (
+        server_id INTEGER NOT NULL REFERENCES saved_server (id) ON DELETE CASCADE,
+        companion TEXT    NOT NULL CHECK (companion IN ('mumbot', 'mumpeer')),
+        version   TEXT    NOT NULL,
+        PRIMARY KEY (server_id, companion)
+    );
+    ",
+        Down::Sql("DROP TABLE companion_dismissal; DROP TABLE companion_release;"),
+    ),
 ];
 
 /// The migration that creates `migration_down`. From here on every migration stores its down
@@ -1836,6 +1861,14 @@ pub(crate) mod tests {
         };
         let tx = conn.transaction().expect("tx");
         tx.execute_batch(sql).expect("down step");
+        // Like `roll_back`: the stored down step of an undone migration goes with it.
+        if index >= DOWN_STEPS_VERSION {
+            tx.execute(
+                "DELETE FROM migration_down WHERE version > ?1",
+                [index as i64],
+            )
+            .expect("forget the down step");
+        }
         tx.pragma_update(None, "user_version", index as i64)
             .expect("pragma");
         tx.pragma_update(None, "application_id", min_reader_version(index))

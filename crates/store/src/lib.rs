@@ -13,6 +13,7 @@ mod blocked;
 mod camera_backgrounds;
 mod channel_audio;
 mod channel_tokens;
+mod companion;
 mod db;
 mod encoder_cache;
 mod error;
@@ -41,6 +42,7 @@ pub use camera_backgrounds::{
 };
 pub use channel_audio::{ChannelAudioProfile, SavedChannelAudio, resolve_channel_audio};
 pub use channel_tokens::{ChannelToken, TokenChannel};
+pub use companion::{Companion, CompanionCache, CompanionRelease};
 pub use db::{DB_FILE_NAME, Rollback, Store, UnixMillis, check_schema, roll_back, rollback_plan};
 pub use encoder_cache::{EncoderCache, EncoderEntry, SvtSelftest};
 pub use error::{Error, Result, SecretBackendError};
