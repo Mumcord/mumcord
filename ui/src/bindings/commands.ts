@@ -1411,6 +1411,16 @@ export const commands = {
 	 *  after the user said yes and then stores the choice in `appimageMenuEntry`.
 	 */
 	appimageMenuEntryAdd: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("appimage_menu_entry_add", undefined, options)),
+	/**
+	 *  The companion state of a server as last evaluated; changes arrive as
+	 *  `CompanionUpdatesChanged`. Reading it contacts nobody.
+	 */
+	companionUpdates: (serverId: number, options?: InvokeOptions) => __TAURI_INVOKE<CompanionUpdate[]>("companion_updates", { serverId }, options),
+	/**
+	 *  "Dismiss" on the notice: remembers the listed latest version of every outdated companion of
+	 *  this server, so the notice only returns for a newer release (FR-18.14).
+	 */
+	companionUpdatesDismiss: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("companion_updates_dismiss", { serverId }, options)),
 };
 
 /** Events */
@@ -1433,6 +1443,7 @@ export const events = {
 	channelUpserted: makeEvent<ChannelUpserted, ChannelUpserted>("channel-upserted"),
 	channelsUpserted: makeEvent<ChannelsUpserted, ChannelsUpserted>("channels-upserted"),
 	closeRequested: makeEvent<CloseRequested, CloseRequested>("close-requested"),
+	companionUpdatesChanged: makeEvent<CompanionUpdatesChanged, CompanionUpdatesChanged>("companion-updates-changed"),
 	connectionStateChanged: makeEvent<ConnectionStateChanged, ConnectionStateChanged>("connection-state-changed"),
 	deepLinkOpened: makeEvent<DeepLinkOpened, DeepLinkOpened>("deep-link-opened"),
 	defaultAvatarSkipped: makeEvent<DefaultAvatarSkipped, DefaultAvatarSkipped>("default-avatar-skipped"),
@@ -2335,6 +2346,57 @@ export type CloseChoice = "minimizeToTray" | "quit";
 export type CloseRequested = {
 	/**  Servers connected or being connected; the dialog says how many are left (FR-2.1). */
 	connectedServers: number,
+};
+
+/**  A companion service of a server. The product names are not translated. */
+export type CompanionKind = "mumbot" | "mumpeer";
+
+/**  How the running version of a companion compares to the latest stable release. */
+export type CompanionState = 
+/**  Equal to or newer than the latest stable release (FR-18.9). */
+"upToDate" | 
+/**  A higher stable release exists. */
+"outdated" | 
+/**  The companion is there but reports no readable version (FR-18.12). */
+"unknown";
+
+/**  What an admin is told about one companion of a server. */
+export type CompanionUpdate = {
+	companion: CompanionKind,
+	state: CompanionState,
+	/**
+	 *  The running version that was compared (the oldest of several Mumbots); `null` when
+	 *  unknown. Untrusted text from the server, validated as a version number.
+	 */
+	running: string | null,
+	/**  The latest stable version; `null` for a relay without a version, which needs none. */
+	latest: string | null,
+	/**  A stable release newer than the running one is marked as a security update (FR-18.20). */
+	security: boolean,
+	/**
+	 *  The release page of the latest version, built by Mumcord (FR-18.22); open it with
+	 *  `open_link`.
+	 */
+	releaseUrl: string | null,
+	/**
+	 *  `unknown` only: the row explains what to do. `false` for a relay whose Mumbot is already
+	 *  shown as outdated, where the row only says "Unknown" (FR-18.12).
+	 */
+	hint: boolean,
+	/**
+	 *  Whether the notice lists this companion: outdated and not dismissed for this latest
+	 *  version (FR-18.13, FR-18.14).
+	 */
+	notice: boolean,
+};
+
+/**
+ *  The companion state of a server changed. `companions` is empty when there is nothing to
+ *  tell: no admin rights, no companion, update checks off, or the latest version is not known.
+ */
+export type CompanionUpdatesChanged = {
+	serverId: number,
+	companions: CompanionUpdate[],
 };
 
 export type ConnectionState = 

@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use mumcord_engine::{Engine, diag, store};
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 
 use super::camera::{CameraBackground, CameraEffectQuality};
 use super::types::{
@@ -1413,6 +1413,16 @@ pub async fn settings_update(
         return Err(ApiError::new(ErrorCode::Internal, e.to_string()));
     }
     let stored = engine.update_settings(settings.to_store(&previous)).await?;
+    if stored.update_check != previous.update_check
+        && let Some(companions) = app.try_state::<crate::companion::CompanionUpdates>()
+    {
+        // Off: companion checks stop at once and their hints disappear (FR-18.25).
+        let companions = companions.inner().clone();
+        let consent = stored.update_check;
+        tauri::async_runtime::spawn(async move {
+            companions.consent_changed(consent).await;
+        });
+    }
     if stored.log_level != previous.log_level || stored.log_to_disk != previous.log_to_disk {
         let logs_dir = crate::portable::log_dir(&app)
             .map_err(|e| ApiError::new(ErrorCode::Internal, e.to_string()))?;

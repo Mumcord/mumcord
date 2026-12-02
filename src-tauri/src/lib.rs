@@ -36,6 +36,12 @@ mod single_instance;
 mod tray;
 // Which release channel the settings show; the same rule everywhere, see the module.
 mod update_channel;
+// The companion update notice (spec 18) sits beside the updater but runs on every platform,
+// FreeBSD included, so it and the release-list reading it shares are declared here.
+#[path = "updater/companion.rs"]
+mod companion;
+#[path = "updater/listed.rs"]
+mod listed;
 // FreeBSD has no in-app updater: `pkg` owns the install (see updater_freebsd.rs).
 #[cfg(not(target_os = "freebsd"))]
 mod updater;
@@ -476,6 +482,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::updates::update_cancel,
             commands::updates::update_restart,
             commands::updates::appimage_menu_entry_add,
+            commands::companions::companion_updates,
+            commands::companions::companion_updates_dismiss,
         ])
         .events(collect_events![
             servers::DeepLinkOpened,
@@ -530,6 +538,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::user_stats::UserStatsChanged,
             commands::p2p::DirectConsentRequired,
             commands::p2p::RelayChanged,
+            commands::companions::CompanionUpdatesChanged,
             commands::p2p::CameraAvailabilityChanged,
             commands::camera::CameraChanged,
             commands::camera::CameraRoomChanged,
@@ -910,6 +919,9 @@ fn start_engine(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             tracing::warn!(error = %e, "connecting the servers at start failed");
         }
     });
+    let companions = companion::CompanionUpdates::new(app.clone(), engine.clone());
+    app.manage(companions.clone());
+    companions.start();
     let updater = updater::Updater::new(app.clone(), engine);
     app.manage(updater.clone());
     updater.start();
@@ -989,6 +1001,7 @@ fn emit_engine_event(
     tray::on_engine_event(app, server_id, &event);
     notifications::on_engine_event(app, server_id, &event);
     plugins::on_engine_event(app, server_id, &event);
+    companion::on_engine_event(app, commands::types::to_engine_server_id(server_id), &event);
     if let (Some(runtime), Some(engine)) = (
         app.try_state::<ingame_overlay::Runtime>(),
         app.try_state::<Engine>(),
