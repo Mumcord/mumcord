@@ -12,6 +12,7 @@
 ### Changed
 
 - On Intel and AMD processors Mumcord now needs SSE4.2 (the x86-64-v2 level): Intel Core i from 2008 on, AMD from Bulldozer (2011) on. Intel Core 2 and AMD Phenom II or Athlon II are no longer supported. The reason is Bovnar 2.2, the library behind file offers, media streams and plugin data; the data format is unchanged, so older Mumcord versions and plugins still understand it
+- Plugin SDK: 0.11.0 moves from Bovnar 2.1.0 to 2.2.0. Plugins need no change: the format and the SDK's API are the same, the SDK writes the same bytes as before, and plugins built with SDK 0.10.x and 0.11.0 read each other's documents. Building a plugin still needs no C compiler; what changes for tests run on the host is in the author guide, "Upgrading to SDK 0.11" (`docs/plugins/peer-data-bovnar.md`)
 
 ### Fixed
 
