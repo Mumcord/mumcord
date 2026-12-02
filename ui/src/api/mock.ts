@@ -3582,8 +3582,15 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         fail("serverTooOld", "history sync needs a Mumble 1.4+ server");
       if (channelId !== selfUser().channelId && !snap.followedChannelIds.includes(channelId))
         fail("notFound", "channel is neither joined nor followed");
-      emitServer("historySyncStatus", { channelId, running: true, added: 0 });
       const offer = offeredHistory.get(channelId);
+      emitServer("historySyncStatus", {
+        channelId,
+        running: true,
+        added: 0,
+        holder: offer?.holderName ?? null,
+        end: null,
+        limitDays: null,
+      });
       offeredHistory.delete(channelId);
       const messages: ChatMessage[] = (offer?.lines ?? []).map((line) => ({
         id: String(nextMessageId++),
@@ -3601,7 +3608,16 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       messages.sort((a, b) => Date.parse(a.sentAt) - Date.parse(b.sentAt));
       for (const message of messages) storeByTime(message);
       if (messages.length > 0) emitServer("historySynced", { channelId, messages });
-      emitServer("historySyncStatus", { channelId, running: false, added: messages.length });
+      // One offer is one page: afterwards nobody has anything older, or this device keeps
+      // nothing older.
+      emitServer("historySyncStatus", {
+        channelId,
+        running: false,
+        added: messages.length,
+        holder: null,
+        end: settings.historyMaxAgeDays === null ? "exhausted" : "ownLimit",
+        limitDays: settings.historyMaxAgeDays,
+      });
       return Promise.resolve(null);
     },
     fullImageFetch: (serverId, reference) => {

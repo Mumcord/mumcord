@@ -1,6 +1,7 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ChatMessage, Conversation } from "../../api";
+import type { ChatMessage, Conversation, HistorySyncStatus } from "../../api";
+import { setSettingsOpener } from "../settings/settingsOpener";
 import { connectedMock, resetAll } from "../channels/testUtils";
 import {
   ensureLoaded,
@@ -15,6 +16,16 @@ import { MessageList } from "./MessageList";
 
 // The mock puts the own user into Lobby.
 const LOBBY: Conversation = { kind: "channel", channelId: 1 };
+/** A sync of the lobby that ended without anything. */
+const STATUS: HistorySyncStatus = {
+  serverId: 1,
+  channelId: 1,
+  running: false,
+  added: 0,
+  holder: null,
+  end: null,
+  limitDays: null,
+};
 const NOW = Date.now();
 
 function message(
@@ -129,14 +140,62 @@ describe("history sync in the chat store (FR-1.60b)", () => {
     resetChatStore();
     const { result } = renderHook(() => useConversationLog(LOBBY));
     act(() => {
-      api.mock.emit("historySyncStatus", { serverId: 1, channelId: 1, running: true, added: 0 });
+      api.mock.emit("historySyncStatus", { ...STATUS, running: true });
     });
     expect(result.current.syncing).toBe(true);
     act(() => {
-      api.mock.emit("historySyncStatus", { serverId: 1, channelId: 1, running: false, added: 3 });
+      api.mock.emit("historySyncStatus", { ...STATUS, added: 3, end: "more" });
     });
     expect(result.current.syncing).toBe(false);
     expect(result.current.syncResult).toBeNull();
+  });
+
+  it("keeps how a sync the user asked for ended, until someone new may hold more", async () => {
+    const api = await connectedMock({ bindStore: true });
+    resetChatStore();
+    const { result } = renderHook(() => useConversationLog(LOBBY));
+    act(() => {
+      ensureLoaded(LOBBY);
+    });
+    await waitFor(() => {
+      expect(result.current.loaded).toBe(true);
+    });
+    await act(() => requestSync(LOBBY));
+    expect(result.current.syncEnd).toBe("exhausted");
+    act(() => {
+      api.mock.emit("historySyncStatus", { ...STATUS, running: true, holder: "Alice", added: 4 });
+    });
+    expect(result.current.syncHolder).toBe("Alice");
+    expect(result.current.syncCount).toBe(4);
+    // A sync on joining that found nothing leaves the line alone.
+    act(() => {
+      api.mock.emit("historySyncStatus", { ...STATUS, end: "exhausted" });
+    });
+    expect(result.current.syncHolder).toBeUndefined();
+    expect(result.current.syncEnd).toBe("exhausted");
+    act(() => {
+      api.mock.emit("historySyncStatus", { ...STATUS, end: "more" });
+    });
+    expect(result.current.syncEnd).toBeUndefined();
+  });
+
+  it("takes the end of a page from the engine", async () => {
+    const api = await connectedMock({ bindStore: true });
+    resetChatStore();
+    const { result } = renderHook(() => useConversationLog(LOBBY));
+    const settings = await api.settingsGet();
+    await api.settingsUpdate({ ...settings, historyMaxAgeDays: 30 });
+    await act(() => requestSync(LOBBY));
+    expect(result.current.syncEnd).toBe("ownLimit");
+    expect(result.current.syncLimitDays).toBe(30);
+    // Every holder refused: the engine ends the page as failed.
+    vi.spyOn(api, "historySyncRequest").mockResolvedValue(null);
+    await act(() => requestSync(LOBBY));
+    act(() => {
+      api.mock.emit("historySyncStatus", { ...STATUS, end: "failed" });
+    });
+    expect(result.current.syncFailed).toBe(true);
+    expect(result.current.syncEnd).toBeUndefined();
   });
 
   it("reports when earlier messages cannot be requested", async () => {
@@ -263,8 +322,52 @@ describe("synced messages in the message list (FR-1.60b, AC-1.51d)", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "2 earlier messages added from other Mumcord users.",
     );
-    update({ messages: TEN, syncResult: 0 });
-    expect(screen.getByRole("status")).toHaveTextContent("No earlier messages found.");
+  });
+
+  it("names the holder and counts while a page loads over the slow path", async () => {
+    await connectedMock({ bindStore: true });
+    renderLog({ messages: TEN, syncing: true, syncHolder: "Alice", syncCount: 120 }, vi.fn());
+    const button = screen.getByRole("button", { name: "Loading earlier messages from Alice…" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Slow connection to Alice. This can take a while. Loaded so far: 120.",
+    );
+  });
+
+  it("replaces the button with a line when nobody has anything older", async () => {
+    await connectedMock({ bindStore: true });
+    const { update } = renderLog({ messages: TEN, syncResult: 2, syncEnd: "exhausted" }, vi.fn());
+    expect(screen.queryByRole("button", { name: "Load earlier messages" })).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "2 earlier messages added from other Mumcord users. No earlier messages available right now.",
+    );
+    // Someone new connected: the button is back.
+    update({ messages: TEN });
+    expect(screen.getByRole("button", { name: "Load earlier messages" })).toBeEnabled();
+  });
+
+  it("explains the own deletion window and links to its setting", async () => {
+    await connectedMock({ bindStore: true });
+    const opened = vi.fn();
+    setSettingsOpener(opened);
+    renderLog({ messages: TEN, syncResult: 0, syncEnd: "ownLimit", syncLimitDays: 30 }, vi.fn());
+    expect(screen.queryByRole("button", { name: "Load earlier messages" })).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Older messages are not kept on this device (history is deleted after 30 days).",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Open setting" }));
+    expect(opened).toHaveBeenCalledWith("chatNotifications");
+    setSettingsOpener(null);
+  });
+
+  it("offers to try again when the page could not be loaded", async () => {
+    await connectedMock({ bindStore: true });
+    const onSync = vi.fn();
+    renderLog({ messages: TEN, syncResult: 0, syncFailed: true }, onSync);
+    expect(screen.getByRole("status")).toHaveTextContent("Could not load earlier messages.");
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(onSync).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the visible message in place when older messages are inserted above it", async () => {

@@ -13,6 +13,7 @@ import {
   type ChatMessage,
   type Conversation,
   type FileCard,
+  type HistorySyncStatus,
   type MumcordApi,
   type Unsubscribe,
 } from "../../api";
@@ -57,8 +58,19 @@ export interface ConversationLog {
   syncing: boolean;
   /** Messages added by the last sync the user asked for; `null` while none finished. */
   syncResult: number | null;
-  /** The last sync the user asked for could not start. */
+  /** The last sync the user asked for could not start, or every holder refused or dropped out. */
   syncFailed: boolean;
+  /** While a sync runs: the person with the largest offer, once known. */
+  syncHolder?: string | undefined;
+  /** While a sync runs: the messages it added so far. */
+  syncCount?: number | undefined;
+  /**
+   * Why "Load earlier messages" is not offered after the last sync the user asked for (spec 16,
+   * section 5.1): nobody connected has anything older, or this device keeps nothing older.
+   */
+  syncEnd?: "exhausted" | "ownLimit" | undefined;
+  /** With `syncEnd: "ownLimit"`: the days the automatic history deletion keeps. */
+  syncLimitDays?: number | undefined;
   /** Own messages not confirmed yet (sending or failed), oldest first; absent when none. */
   outgoing?: readonly OutgoingSend[];
 }
@@ -230,14 +242,36 @@ function insertSynced(serverId: number, channelId: number, incoming: readonly Ch
   });
 }
 
-function onSyncStatus(serverId: number, channelId: number, running: boolean, added: number): void {
+function onSyncStatus(status: HistorySyncStatus): void {
+  const { serverId, channelId, running, added, holder, end, limitDays } = status;
   const key = channelKey(serverId, channelId);
+  const log = getLog(key);
+  if (running) {
+    setLog(key, {
+      ...log,
+      syncing: true,
+      syncHolder: holder ?? undefined,
+      syncCount: added,
+      syncResult: null,
+    });
+    return;
+  }
   const asked = syncRequested.has(key);
-  if (!running) syncRequested.delete(key);
+  syncRequested.delete(key);
+  const idle = { ...log, syncing: false, syncHolder: undefined, syncCount: undefined };
+  if (!asked) {
+    // A sync on joining, or someone connected who may hold older messages: no result line, but
+    // "nothing older" no longer holds when more can be asked for.
+    const again = end === "more" && log.syncEnd === "exhausted";
+    setLog(key, { ...idle, syncResult: null, syncEnd: again ? undefined : log.syncEnd });
+    return;
+  }
   setLog(key, {
-    ...getLog(key),
-    syncing: running,
-    syncResult: !running && asked ? added : null,
+    ...idle,
+    syncResult: added,
+    syncFailed: end === "failed",
+    syncEnd: end === "exhausted" || end === "ownLimit" ? end : undefined,
+    syncLimitDays: limitDays ?? undefined,
   });
 }
 
@@ -255,9 +289,7 @@ function bind(api: MumcordApi): void {
       insertSynced(serverId, channelId, messages);
     }),
     bindHistoryImages(api),
-    api.on("historySyncStatus", ({ serverId, channelId, running, added }) => {
-      onSyncStatus(serverId, channelId, running, added);
-    }),
+    api.on("historySyncStatus", onSyncStatus),
     api.on("serverSynced", ({ snapshot }) => {
       reset(snapshot.serverId);
     }),
@@ -370,9 +402,10 @@ export function loadOlder(conversation: Conversation, serverId = shownServerId()
 }
 
 /**
- * "Load earlier messages" beyond the local history (FR-1.60): asks other Mumcord users for the
- * channel's earlier messages. Progress and the result show in the log (`syncing`,
- * `syncResult`, `syncFailed`); the messages arrive as `historySynced`.
+ * "Load earlier messages" beyond the local history (FR-1.60, spec 16): asks other Mumcord users
+ * and history bots for the next page of the channel's earlier messages. Progress and the result
+ * show in the log (`syncing`, `syncResult`, `syncFailed`, `syncEnd`); the messages arrive as
+ * `historySynced`.
  */
 export async function requestSync(
   conversation: Conversation,
@@ -383,7 +416,7 @@ export async function requestSync(
   const key = logKey(serverId, conversation);
   if (getLog(key).syncing) return;
   syncRequested.add(key);
-  setLog(key, { ...getLog(key), syncResult: null, syncFailed: false });
+  setLog(key, { ...getLog(key), syncResult: null, syncFailed: false, syncEnd: undefined });
   try {
     await api.historySyncRequest(serverId, conversation.channelId);
   } catch (error) {
