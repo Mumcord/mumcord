@@ -58,6 +58,10 @@ of the specs and what has shipped.
   plugin web pages (0.8.0).
 - `14-hwcodec-crate-specification.md` — the video encoders and decoders as the standalone
   open-source crate `hwcodec` (0.9.0). With brainstorming and tasks. Lives in its own repository.
+- `19-mumble-plugins-specification.md` — third-party Mumble plugins: native libraries for the
+  official client's plugin interface, run in helper processes, installed only from a file after
+  explicit consent; kept strictly apart from the sandboxed Mumcord plugins (issue #869, 0.11.0,
+  built in phases A to C).
 
 ## Current state
 
