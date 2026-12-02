@@ -13,9 +13,9 @@ A Mumble server keeps no chat history. Mumcord fills the gap by asking other Mum
 - **It stops at 7 days.** The requester never asks further back (`core.rs:47`, `sync_floor` at `core.rs:1511`) and the holder never answers further back (`core.rs:1106`). The bot therefore keeps at most 7 days (mumbot `specs/04-history-specification.md` FR-4.2, FR-4.7).
 - **There is no search** and no way to learn that a message was edited or deleted.
 
-This feature gives history sync a second, fast path over the peer-to-peer link that images, files and screen sharing already use, removes the 7-day limit, adds search of older messages on the holder, and adds the "changes" request that the later edit/delete feature (mumbot#91) needs. The bot is treated as one more holder: the same code asks a person's client and the bot.
+This feature gives history sync a second, fast path over the peer-to-peer link that images, files and screen sharing already use, removes the 7-day limit for requesters and for history bots (a Mumcord client keeps sharing at most 7 days, QA-16.22), adds search of older messages on the holder, and adds the "changes" request that the later edit/delete feature (mumbot#91) needs. The bot is treated as one more holder: the same code asks a person's client and the bot.
 
-In one sentence for the product view: **"Load earlier" and search work as far back as someone online still has the messages, quickly when a direct or relayed link is allowed, slowly but still correctly when it is not, and nothing changes on the Mumble server.**
+In one sentence for the product view: **"Load earlier" and search work as far back as a history bot on the server shares them (people's own clients share their last 7 days), quickly when a direct or relayed link is allowed, slowly but still correctly when it is not, and nothing changes on the Mumble server.**
 
 ### 1.1 How it works today (verified)
 
@@ -44,7 +44,7 @@ In one sentence for the product view: **"Load earlier" and search work as far ba
 
 - History protocol **v2**: paging without a time limit, search, changes list, image bytes; carried over the fast link and, with small limits, over plugin data.
 - A new peer-to-peer use **History** (stream kind 6, relay use `hist`) that follows `p2p_mode`, the per-server override and the direct-connection consent exactly like images.
-- Removal of the 7-day limit on the requesting and the answering side of protocol v1, so paging also works over the slow path and with holders that do not speak v2.
+- Removal of the 7-day limit on the requesting side of protocol v1, so paging reaches as far back as a holder answers, also over the slow path and with holders that do not speak v2. A Mumcord client that answers keeps its 7-day limit (QA-16.22); a history bot answers as far back as its operator allows.
 - Local storage changes: a stable message reference, markers for deleted and edited messages, a sync cursor per holder, a local full-text index.
 - Chat UI: "Load earlier" states, a message search panel that shows local and remote hits.
 - A requirement list for mumbot and mumpeer (their own specs follow in their repositories).
@@ -108,47 +108,48 @@ The Mumble server sees ordinary plugin data messages with ids it does not interp
 
 ### 4.3 Loading messages (paging)
 
-- **FR-16.14** The requester no longer limits the range to 7 days. The oldest time it asks for is only bounded by the automatic deletion setting (`history_max_age_days`) and by "clear history" (`history_cleared`), as `sync_floor` already does for those two. `MAX_AGE_MS` is removed from `sync_floor` and from the holder's clamp (`core.rs:1106`).
-- **FR-16.15** A Mumcord holder answers as far back as its stored history goes. The bot answers as far back as its operator allows (MB-2).
+- **FR-16.14** The requester no longer limits the range to 7 days. The oldest time it asks for is only bounded by the automatic deletion setting (`history_max_age_days`) and by "clear history" (`history_cleared`), as `sync_floor` already does for those two. `MAX_AGE_MS` is removed from `sync_floor`. The holder's clamp (`core.rs:1106`) stays.
+- **FR-16.15** A Mumcord client that answers shares at most the last **7 days**, exactly as today, on both carriers and for every v2 request (QA-16.22). Its own automatic deletion (`history_max_age_days`) bounds it further, because deleted messages cannot be shared. Only a history bot answers further back: as far as its operator allows (MB-2).
 - **FR-16.16** One page is at most **500 messages**, on both paths. Joining or following a channel loads the newest page before the moment the person started receiving the channel live (unchanged). "Load earlier" loads the next page ending at the oldest message shown.
 - **FR-16.17** Order of holders for one page: at most 3 holders (`MAX_HOLDERS`), largest offer first, holders with an open or possible fast link before slow ones. Fast holders are asked one after another with `list` and `get` (FR-16.27, FR-16.28); what one holder delivered is subtracted before the next is asked. Holders reachable only by the slow path are then asked with the unchanged v1 flow for what is still missing.
 - **FR-16.18** "Load earlier" ends with a clear state (section 5.1) when no holder that is online offers anything older. A holder says so itself with `more: false` and its `floor` (FR-16.27).
-- **FR-16.19** Older holders (Mumcord before this feature, bots before MB-1) still clamp to 7 days and 500 messages. Against them paging simply ends at their limit.
+- **FR-16.19** Client holders of every version clamp to 7 days and 500 messages per page; bots before MB-1 do too. Against them paging simply ends at their limit, without an error.
 - **FR-16.20** Everything received is treated as before: sanitized, de-duplicated (hash ±1 s, and sender plus text within 5 s), stored with the holder's name, inserted by time with a stable scroll position (FR-1.60b).
 
 ### 4.4 Wire format v2
 
 **Framing**
 
-- **FR-16.21** Fast carrier: the requester opens a bidirectional stream, sends the kind byte `6`, then one request. The holder answers on the same stream and closes it. A frame is a 4-byte big-endian length followed by the payload; the payload is a compact JSON header, optionally followed by `\n` and a binary body (the v1 packet layout). A frame is at most 1 MiB. An answer is one or more frames; the last one carries `"last": true`.
-- **FR-16.22** Slow carrier: the same payloads, cut into plugin-data packets `{"v":2,"r":<request id>,"i":<chunk>,"last":<bool>}\n<slice>` with data id `mumcord.history2`, each within the server's plugin-data limit and paced like v1 (3 packets/s, round robin per receiver).
+- **FR-16.21** Fast carrier (direct and relay): the requester opens a bidirectional stream, sends the kind byte `6`, then one request. The holder answers on the same stream and closes it. A frame is a 4-byte big-endian length followed by one **Bovnar document** (the self-describing format already used for file offers, the media stream description and plugin relay data: `bovnar` workspace dependency, `crates/engine/src/files/offer.rs`, `crates/p2p/src/media/description.rs`, `docs/plugins/peer-data-bovnar.md`, spec 07 FR-7.95). A frame is at most 1 MiB. An answer is one or more frames; the last one carries `last` = true.
+- **FR-16.21a** Bovnar conventions, the same as the existing uses follow: every document has the entry `v` (the layout version of v2 history, starting at 1) and the entry `t` (the message type); the other fields named in this section are entries of the document with the short names given here. Where this section writes a field list in braces, it names the entries of a nested set; lists are Bovnar lists; binary fields (reference keys, picture bytes) are byte values, not hex text. Adding an entry is not a new version: a receiver ignores entries it does not know and treats a missing optional entry as absent. `v` is raised only when an existing entry changes its meaning or type or is removed; a receiver drops a document with a higher `v` than it knows and answers a request with `deny` `unsupported`. The length of a frame is checked against the limit of FR-16.43 before anything is decoded; nesting is limited to 32 levels (`bovnar::MAX_DEPTH`); every field is validated (type, length, range) after decoding, and a document that fails is dropped and counted, never partly used.
+- **FR-16.22** Slow carrier: the same Bovnar documents. Answers rarely fit one plugin-data packet (1000 bytes), so every document is cut into slices sent as plugin-data packets `{"v":2,"r":<request id>,"i":<chunk>,"last":<bool>}\n<slice>` with data id `mumcord.history2`, each within the server's plugin-data limit and paced like v1 (3 packets/s, round robin per receiver). The envelope of a slice keeps the v1 packet layout (a short JSON line, then raw bytes) on purpose: a slice of a document is not a document itself, and the existing pacing, size arithmetic and packet inspector of the slow path are built on that layout. Only the reassembled payload is decoded as Bovnar, after its total size was checked against FR-16.46.
 - **FR-16.23** On the slow carrier only `search`, `changes`, and `list`/`get` for the context of a search hit are allowed, with the small limits of FR-16.46. Loading pages on the slow path stays on v1, whose hash-list flow is built for a slow line. Other v2 requests there are answered with `deny` reason `use-v1`.
 
 **Message reference**
 
-- **FR-16.24** v2 introduces a **message reference** `m`, the stable way to point at a message without ids: `{"k": <32 hex characters>, "ts": <send time in Unix ms as the sender of this reference knows it>}`. `k` is the first 16 bytes of SHA-256 over the domain `mumcord-history-ref-v2`, the channel key, the sender (`cert:<hash>`, or `name:<name>` without a certificate) and the normalized body with images in canonical form (the same input as `text_key`, `hash.rs:47`), each part followed by a zero byte. `k` does not contain the time, because every holder stamps messages with its own clock.
+- **FR-16.24** v2 introduces a **message reference** `m`, the stable way to point at a message without ids: a set with `k` (16 bytes) and `ts` (send time in Unix ms as the sender of this reference knows it). `k` is the first 16 bytes of SHA-256 over the domain `mumcord-history-ref-v2`, the channel key, the sender (`cert:<hash>`, or `name:<name>` without a certificate) and the normalized body with images in canonical form (the same input as `text_key`, `hash.rs:47`), each part followed by a zero byte. `k` does not contain the time, because every holder stamps messages with its own clock.
 - **FR-16.25** Two references mean the same message when the channel is the same, `k` is equal and the times differ by at most 5 s (`SKEW_MS`, `core.rs:50`).
 - **FR-16.26** Collisions: the same person sending the same text twice within 5 s produces references that match each other. Then a reference applies to the stored copy whose time is nearest; with equal distance, the older one. The copies are indistinguishable in content and author, so the visible result is the same whichever is chosen. An accidental collision of `k` between different texts is not a practical concern (128 bits) and is treated the same way.
 
 **Requests and answers**
 
-| Request `t` | Header fields | Answer `t` | Meaning |
+| Request `t` | Entries | Answer `t` | Meaning |
 |---|---|---|---|
 | `list` | `c` channel id, `before` (ms, exclusive), `after` (ms, inclusive, optional), `limit` ≤ 500, `dir` `"back"` (default) or `"fwd"` | `refs` | The references of the holder's messages in the range: the newest `limit` for `back`, the oldest `limit` for `fwd` |
-| `get` | `c`; body: the wanted references, 24 bytes each (16 bytes `k`, 8 bytes time big-endian) | `msgs` | The messages themselves |
+| `get` | `c`, `m`: the list of wanted references | `msgs` | The messages themselves |
 | `blob` | `c`, `h` sha256 hex, `n` size | `blob` | The bytes of one picture referenced in a delivered message |
 | `search` | `c`, `q` query, `before` (optional), `limit` ≤ 50 | `hits` | Messages that match, newest first |
-| `changes` | `c`, `since` `{"e": epoch, "q": sequence}` or absent, `limit` ≤ 1000 | `changes` | What was edited or deleted since the cursor |
+| `changes` | `c`, `since` `{e: epoch, q: sequence}` or absent, `limit` ≤ 1000 | `changes` | What was edited or deleted since the cursor |
 | any | — | `deny` | Refused; `why` is one of `not-allowed`, `locked`, `rate`, `busy`, `too-large`, `use-v1`, `unsupported` |
 | (`list`, `search`, `changes` on a locked channel) | — | `chal`, then requester sends `proof` | The password proof of `docs/history-sync.md`, same computation, on the same stream or request id |
 
-- **FR-16.27** `refs`: header `n` (count), `more` (older messages exist that this requester may read), `floor` (the oldest send time the holder would give this requester for this channel, or absent when it has no limit); body: `n` entries of 24 bytes, oldest first. Paging: the next `list` uses `before` = the oldest returned time + 1 ms, so messages sharing that millisecond are listed again and removed as duplicates.
-- **FR-16.28** `msgs`: a JSON array of records `{ts, n, h?, b, k?, src, e?}`. `ts`, `n`, `h`, `b`, `k` mean what they mean in v1 (`WireMessage`, `wire.rs:99`); bodies carry image references (`data-mumcord-image`) instead of inline data. `src` is `0` when the holder received the message live itself and `1` when it got it from someone else's history (FR-16.52). `e` is present only for an edited message: `{"at": <ms>, "k": <reference key of the original text>}`, so a requester that holds the original recognises it. The holder is stateless between `list` and `get`: it serves a requested reference only if the access rules allow it at that moment.
+- **FR-16.27** `refs`: `n` (count), `more` (older messages exist that this requester may read), `floor` (the oldest send time the holder would give this requester for this channel, or absent when it has no limit; a client holder reports its 7-day limit here), and `m`, the list of `n` references, oldest first. Paging: the next `list` uses `before` = the oldest returned time + 1 ms, so messages sharing that millisecond are listed again and removed as duplicates.
+- **FR-16.28** `msgs`: a list of records `{ts, n, h?, b, k?, src, e?}`. `ts`, `n`, `h`, `b`, `k` mean what they mean in v1 (`WireMessage`, `wire.rs:99`); bodies carry image references (`data-mumcord-image`) instead of inline data. `src` is `0` when the holder received the message live itself and `1` when it got it from someone else's history (FR-16.52). `e` is present only for an edited message: `{at: <ms>, k: <reference key of the original text>}`, so a requester that holds the original recognises it. The holder is stateless between `list` and `get`: it serves a requested reference only if the access rules allow it at that moment.
 - **FR-16.29** `blob`: the bytes of one picture, checked by the requester against hash, size, type and pixel size as today. The grant rule is unchanged: a picture is served only to a requester who was sent a message containing it, for one hour after last use, and only while that message may still be read (`docs/history-sync.md`, `core.rs:80-82`). On the fast link the 10.5 s spacing of `fetch.rs:31` does not apply; pictures are fetched one after another on the open connection. "Load full-size images from others" off still means a manual load.
-- **FR-16.30** `hits`: header `n`, `more`; a JSON array of `{m: {k, ts}, n, h?, s}`, newest first. `s` is a plain-text excerpt of at most 300 bytes around the first match (no HTML, no pictures). A hit is not a full message; the full message and its neighbours are loaded with `list` (`dir` `back` and `fwd` around the hit time) and `get`.
-- **FR-16.31** `changes`: header `e` (the holder's epoch: a random id created with its change log), `next` (the sequence number to ask from next time), `more`, `reset` (true when the requester's epoch was unknown and the list starts from the beginning); a JSON array of records, oldest change first:
-  - deleted: `{"q": <sequence>, "t": "del", "m": {k, ts}, "at": <ms>, "by": <certificate hash of who did it, optional>}`
-  - edited: `{"q": <sequence>, "t": "edit", "m": {k, ts}, "at": <ms>, "by": <optional>, "b": <new body>}`
+- **FR-16.30** `hits`: `n`, `more`, and a list of `{m: {k, ts}, n, h?, s}`, newest first. `s` is a plain-text excerpt of at most 300 bytes around the first match (no HTML, no pictures). A hit is not a full message; the full message and its neighbours are loaded with `list` (`dir` `back` and `fwd` around the hit time) and `get`.
+- **FR-16.31** `changes`: `e` (the holder's epoch: a random id created with its change log), `next` (the sequence number to ask from next time), `more`, `reset` (true when the requester's epoch was unknown and the list starts from the beginning), and a list of records, oldest change first:
+  - deleted: `{q: <sequence>, t: "del", m: {k, ts}, at: <ms>, by: <certificate hash of who did it, optional>}`
+  - edited: `{q: <sequence>, t: "edit", m: {k, ts}, at: <ms>, by: <optional>, b: <new body>}`
 
   `m` always references the message **as originally sent**, also after several edits. The sequence number rises by one per change in the holder's log and is never reused within an epoch. A time-based "since" is deliberately not used: holders' clocks differ.
 
@@ -156,7 +157,7 @@ The Mumble server sees ordinary plugin data messages with ids it does not interp
 
 - **FR-16.32** Query rules, identical on every holder and for the local search: the query is split at whitespace into at most 8 terms; each term has at least 3 characters; the whole query is at most 128 bytes. A message matches when its plain text (the normalization of `hash.rs`, case folded) contains **every** term as a substring. No operators, no wildcards, no regular expressions. *Why substrings:* it works in every language Mumcord ships, including those without spaces between words, and needs no language-specific word rules.
 - **FR-16.33** The holder runs the search on its own data and returns only hits (FR-16.30). It applies the access rules of section 4.6 for the channel before searching and searches only the time range the requester may read. A search in a channel the requester may not read is refused with `deny` exactly as a `list` for that channel would be; it never returns hits, excerpts or a hit count.
-- **FR-16.34** Holders asked: history bots first (hello `bot` object listing the `history` module), at most 2 holders per search. When no history bot is present, the 2 client holders with the largest offer are asked (see OQ-16.3: the query text is sent to them). The search panel names who is asked.
+- **FR-16.34** Holders asked: history bots only (hello `bot` object listing the `history` module), at most 2 per search. A search query is never sent to another person's client, and a Mumcord client refuses a `search` request with `deny` `unsupported` (QA-16.24). Without a history bot only this device is searched. The search panel names who is asked.
 - **FR-16.35** Search works on the slow carrier with the limits of FR-16.46. The UI says that it is slower there.
 - **FR-16.36** The query text is personal data: it is never logged, neither by the requester nor by the holder (counts and errors only), and never stored by the holder.
 - **FR-16.37** Remote hits and the context loaded for them are shown in the search panel and kept in memory only. They are not written into the local history, because a block of old messages with a gap to the loaded history would make "Load earlier" skip the gap. Messages reach the local history only through paging (section 4.3).
@@ -237,7 +238,7 @@ Synced messages keep their label "from ‹name›'s history". A message with the
 
   | State | Status line |
   |---|---|
-  | No holder speaks v2 | "Only messages on this device are searched. Nobody here offers older history." |
+  | No history bot that speaks v2 is present | "Only messages on this device are searched. No history bot is on this server." |
   | Ready, not yet asked | Button "Also search ‹name›'s history" (‹name› = who would be asked, FR-16.34). Remote search starts only on this click or Enter, never while typing |
   | Asking | "Searching ‹name›'s history…" (slow path: "… over a slow connection") |
   | Done | "Showing results from this device and from ‹name›." |
@@ -252,7 +253,7 @@ Synced messages keep their label "from ‹name›'s history". A message with the
 
 ### 5.3 Settings
 
-- No new setting. The helper text of "Share my history" is updated to say that the whole stored history of a channel is shared with people who may read it, not only the last 7 days, and that others can search it (see OQ-16.1).
+- No new setting and no changed helper text: "Share my history" keeps covering at most 7 days, and other people cannot search it (QA-16.22, QA-16.24).
 - The connection setting page (direct connections) lists "chat history" among the features the setting applies to.
 
 ## 6. Audio & network
@@ -321,7 +322,7 @@ flowchart TD
 
 ## 10. Build, packaging & release
 
-- No new dependency, no packaging or signing change. Ships in 0.11.0; changelog entries under "Added" (fast history, search, no 7-day limit) and "Changed" (what "Share my history" covers).
+- No new dependency, no packaging or signing change. Ships in 0.11.0; changelog entries under "Added" (fast history, search, paging beyond 7 days where a history bot offers it).
 - Documentation: `docs/history-sync.md` gains v2 (framing, messages, limits, reference, changes) as the contract for mumbot; `docs/engine-api.md` gains the new commands and events; FR-1.60 gets a pointer to this spec.
 - Test environment (`testenv/`): the local mumbot (`testenv/mumbot/`) gets an optional profile with the `history` module, and a local mumpeer with the bot's `peer` module is added for the relay criteria, each as its own container next to the server. Nothing changes on the server. Never a public server.
 
@@ -344,13 +345,13 @@ flowchart TD
 
 ## 11. Acceptance criteria (verifiable in the running client)
 
-Setup unless stated: local Mumble server from `testenv/`, Mumcord clients A, B and C with separate profiles, "Share history" on. "Bot" = the local mumbot with the history module once phase C exists. "Relay" = the local mumpeer. Never a public server.
+Setup unless stated: local Mumble server from `testenv/`, Mumcord clients A, B and C with separate profiles, "Share history" on, test messages on clients sent within the last 7 days. "Bot" = the local mumbot with the history module once phase C exists. "Relay" = the local mumpeer. Never a public server.
 
 **Paging without the 7-day limit (phase A)**
-1. **AC-16.1** A holds Lobby messages that are 10 days old (test data with back-dated times). B joins, presses "Load earlier" until the end → B has all of them, in order, each exactly once, marked "from A's history"; the mode is `off`, so everything came over plugin data.
-2. **AC-16.2** A holds 1 200 Lobby messages. B joins → the newest 500 arrive; two more "Load earlier" clicks bring the rest; then the line "No earlier messages available right now." replaces the button.
+1. **AC-16.1** A holds Lobby messages that are 3 days old and others that are 10 days old (test data with back-dated times). B joins and presses "Load earlier" until the end → B has all the 3-day-old ones, in order, each exactly once, marked "from A's history", and none of the 10-day-old ones, because a client shares at most 7 days. B's requests name no 7-day start (visible in the protocol log); the mode is `off`, so everything came over plugin data. Paging beyond 7 days is verified with the bot (AC-16.15).
+2. **AC-16.2** A holds 1 200 Lobby messages from the last 7 days. B joins → the newest 500 arrive; two more "Load earlier" clicks bring the rest; then the line "No earlier messages available right now." replaces the button.
 3. **AC-16.3** B has "delete history after 3 days" → nothing older than 3 days is requested or stored, and the own-limit line is shown.
-4. **AC-16.4** A is a Mumcord build from before this feature → B gets at most 7 days and 500 messages from A, without an error.
+4. **AC-16.4** A is a Mumcord build from before this feature → B gets at most 7 days, 500 messages per page, from A, without an error.
 5. **AC-16.5** B cleared Lobby's history yesterday → messages from before the clear do not come back, on either path.
 
 **Fast link between clients (phase B)**
@@ -390,7 +391,7 @@ Setup unless stated: local Mumble server from `testenv/`, Mumcord clients A, B a
 | QA-16.1 | One sync for every holder; the bot is one more holder | Product owner. Works without bot and without relay |
 | QA-16.2 | Fast link chosen by `p2p_mode`, its per-server override and the consent, exactly like images; slow path as fallback | Product owner. One privacy setting for all features |
 | QA-16.3 | Pictures in old messages use the same link and rules | Product owner |
-| QA-16.4 | No 7-day limit on the requester; the bot operator decides how far back people may read | Product owner |
+| QA-16.4 | No 7-day limit on the requester; the bot operator decides how far back people may read from the bot | Product owner |
 | QA-16.5 | Search runs on the holder, returns hits only, works on the slow path | Product owner |
 | QA-16.6 | The changes list is part of v2 from the start; the edit/delete feature is a separate spec | Product owner |
 | QA-16.7 | Nothing on the Mumble server; breaking changes between Mumcord, mumbot and mumpeer are allowed in alpha | Product owner |
@@ -408,15 +409,17 @@ Setup unless stated: local Mumble server from `testenv/`, Mumcord clients A, B a
 | QA-16.19 | Remote search starts on an explicit click; bots are asked first | The query is sent to someone else's program |
 | QA-16.20 | Remote hits are not stored locally | Avoids gaps in the stored history |
 | QA-16.21 | Second-hand marker `src` on messages a holder did not see live | Honest labelling; closes the bot spec's open question |
-| QA-16.22 | No new setting; "Share my history" now covers everything stored | Fewest switches (confirm in OQ-16.1) |
+| QA-16.22 | Mumcord clients keep sharing at most 7 days (and never more than their own automatic deletion keeps). Only the requester loses the 7-day start; history older than 7 days comes from a history bot. No new setting, helper text unchanged | Product owner (was OQ-16.1). A default-on switch must not silently start sharing more |
+| QA-16.23 | The bot's read-back limit is one number for everyone, set by the bot's operator | Product owner (was OQ-16.2). Simple and predictable; details in the mumbot spec |
+| QA-16.24 | A search query is never sent to other people's clients; remote search asks history bots only | Product owner (was OQ-16.3). The query is personal data |
+| QA-16.25 | v2 messages are Bovnar documents on the fast link (direct and relay) and, reassembled, on the slow path; only the slice envelope of the slow path keeps the v1 layout | Product owner. One self-describing format across the project, validated the same way everywhere |
 
 ## 13. Open points & risks
 
 **Open questions for the product owner**
 
-- **OQ-16.1 How much do Mumcord clients share?** Today "Share my history" (on by default) hands out at most 7 days. With this spec a client shares everything it has stored for a channel, to people who may read that channel. Recommended: accept this and update the helper text, because otherwise history beyond 7 days works only with a bot. Alternative: a new setting "Share at most the last N days" with a default (7 days or unlimited). Needs a decision because it changes what an existing default-on switch does.
-- **OQ-16.2 The bot's read-back limit.** One number for everyone (recommended for the first version: simple and predictable), or a rule based on when the bot first saw a person or on registration ("regulars may read everything, newcomers 14 days")? This is the bot operator's side and belongs to the mumbot spec, but it decides what Mumcord's end-of-history line can say.
-- **OQ-16.3 May a search ask other people's clients?** The query text is sent to the holder. Recommended: bots first, and only without a bot the two largest client holders, always named in the panel and only on a click. Alternative: remote search only ever asks bots.
+OQ-16.1 to OQ-16.3 are decided: see QA-16.22 to QA-16.24.
+
 - **OQ-16.4 Who may author changes and how are they trusted?** Needed before FR-16.50 applies anything. Options for the edit/delete spec: only the author's own client, verified by a signature with the Mumble certificate (strong, needs a signature field; the record format leaves room for it), or trust in the bot as the server's record keeper (simple, weaker). Not decided here.
 - **OQ-16.5 Jumping from a remote search hit into the main chat** (loading the history around it into the local store) is left out because it creates gaps. Is the read-only context view in the panel enough for the first version?
 - **OQ-16.6 Shared files in old messages.** This spec assumes file cards sync as text and the file itself is not available from history holders. Confirm, or name it as a later feature.
@@ -428,13 +431,13 @@ Setup unless stated: local Mumble server from `testenv/`, Mumcord clients A, B a
 - **Hello feature slots:** `hist2` uses the 15th of 16 slots (`mumcord.rs:57`). The next feature needs the limit raised or features merged.
 - **Index size and first build** on large existing histories; mitigated by background batches and by local search working on the partial index.
 - **Clock differences** between holders above 5 s produce duplicates today and will also make references miss. Unchanged behaviour, now also relevant for tombstones.
-- **More shared by default** (OQ-16.1) can surprise users; the changelog and the helper text must say it plainly.
+- **History beyond 7 days needs a bot** (QA-16.22): between clients alone paging ends at 7 days; the end-of-list line must not promise more.
 - **Relay load:** history is bursty; the relay's own limit for `hist` (MP-1) is the control.
 
 ## 14. Impact on the roadmap
 
 - `specs/roadmap.md` lists this spec for 0.11.0.
-- `specs/01-foundation-specification.md` FR-1.60 and `docs/history-sync.md` get pointers; their 7-day statements are replaced when phase A lands.
+- `specs/01-foundation-specification.md` FR-1.60 and `docs/history-sync.md` get pointers; their 7-day statements are narrowed to the answering client when phase A lands.
 - mumbot: a new spec for MB-1 … MB-9 (mumbot#89), and the edit/delete spec (mumbot#91) builds on FR-16.31 and FR-16.48 … FR-16.51. mumpeer: a small spec or issue for MP-1 and MP-2.
 - Mobile: the engine parts arrive with the shared engine; UI later.
 
@@ -444,7 +447,7 @@ One fresh agent per task. Each phase is verifiable on its own against the local 
 
 | Phase | Mumcord | mumbot / mumpeer | Verified by |
 |---|---|---|---|
-| **A** No 7-day limit, paging on v1 | Remove the limit on requester and holder (FR-16.14 … 16.20), load states of section 5.1, helper text | MB-1 (retention, no clamp) | AC-16.1 … 16.5 |
+| **A** No 7-day limit on the requester, paging on v1 | Remove the limit on the requester only, client holders keep 7 days (FR-16.14 … 16.20), load states of section 5.1 | MB-1 (retention, no clamp) | AC-16.1 … 16.5 |
 | **B** Fast link client to client | `hist2`, stream kind 6, relay use `hist`, v2 `list`/`get`/`blob`, link choice, limits, reference key and migration (FR-16.1 … 16.13, 16.21 … 16.29, 16.38 … 16.47) | MP-1 | AC-16.6 … 16.13, 16.24 |
 | **C** Bot as an endpoint | Test environment profile; `floor` line; second-hand label (FR-16.40, 16.52) | MB-2, MB-4 … MB-7 (without search), MP-2 | AC-16.14 … 16.17 |
 | **D** Search | Local index, search panel, v2 `search` on both carriers (FR-16.30, 16.32 … 16.37, section 5.2) | MB-3, MB-7 (search) | AC-16.18 … 16.20, 16.25 |
