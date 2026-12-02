@@ -26,6 +26,11 @@ pub(crate) use identities::bootstrap_identities;
 pub(crate) fn apply_dsp(controls: &DspControls, settings: &Settings, echo: EchoCancellationMode) {
     controls
         .set_echo_cancellation(echo == EchoCancellationMode::Engine && settings.echo_cancellation);
+    // Only a wish: the chain uses the system reference while echo cancellation runs and a
+    // capture delivers, and the playback reference otherwise.
+    controls.set_system_echo_reference(
+        echo == EchoCancellationMode::Engine && settings.system_echo_reference,
+    );
     controls.set_noise_suppression(settings.noise_suppression);
     // The backend is built here, on the settings thread, never in the audio path. Every choice is
     // a plain level without its own options, so `sonora-ns` (Light) runs at one fixed strength:
@@ -212,6 +217,24 @@ mod tests {
         };
         apply_dsp(&controls, &quiet, EchoCancellationMode::System);
         assert!(!controls.noise_suppression() && !controls.auto_gain());
+    }
+
+    /// FR-20.1 and FR-20.2: the system echo reference is off by default, follows its setting, and
+    /// is never asked for where the system cancels the echo itself.
+    #[test]
+    fn system_echo_reference_follows_its_setting() {
+        let controls = DspControls::default();
+        let settings = Settings::default();
+        apply_dsp(&controls, &settings, EchoCancellationMode::Engine);
+        assert!(!controls.system_echo_reference());
+        let wanted = Settings {
+            system_echo_reference: true,
+            ..settings
+        };
+        apply_dsp(&controls, &wanted, EchoCancellationMode::Engine);
+        assert!(controls.system_echo_reference());
+        apply_dsp(&controls, &wanted, EchoCancellationMode::System);
+        assert!(!controls.system_echo_reference());
     }
 
     /// The Settings choices (FR-3.65) select their libraries; Light runs at its fixed strength.
