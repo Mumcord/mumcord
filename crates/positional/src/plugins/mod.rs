@@ -16,7 +16,9 @@
 //! hangs cannot be contained by an in-process host; plugins are therefore off until the user
 //! enables them one by one.
 
-pub mod abi;
+// The interface declarations live in `mumcord-mumble-plugins`, shared with the host of
+// third-party plugins; the re-export keeps `positional::plugins::abi` as their path here.
+pub use mumcord_mumble_plugins::abi;
 mod library;
 mod processes;
 

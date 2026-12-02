@@ -8,6 +8,7 @@ license.workspace = true
 
 [dependencies]
 libloading.workspace = true
+mumcord-mumble-plugins.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 
