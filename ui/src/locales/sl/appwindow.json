@@ -30,9 +30,20 @@
   "updateCheck": {
     "title": "Želiš preverjati nove različice?",
     "description": "Mumcord lahko redno vpraša GitHub, ali obstaja novejša različica, in te o tem obvesti. Brez tvojega dovoljenja se nič ne prenese ali namesti, poslano pa ni nič razen same zahteve ter imena in različice aplikacije. To lahko pozneje spremeniš v Nastavitvah.",
+    "companions": "Na strežnikih, ki jih upravljaš, Mumcord preverja tudi nove različice Mumbot in Mumpeer.",
     "no": "Ne",
     "yes": "Da",
     "failed": "Ni uspelo. Poskusi znova."
+  },
+  "companionNotice": {
+    "titleOne": "Na voljo je posodobitev za {{product}} na \"{{server}}\"",
+    "titleMany": "Na voljo so posodobitve za \"{{server}}\"",
+    "titleSecurityOne": "Na voljo je varnostna posodobitev za {{product}} na \"{{server}}\"",
+    "titleSecurityMany": "Na voljo so varnostne posodobitve za \"{{server}}\"",
+    "line": "{{product}} {{running}} se izvaja. Na voljo je {{latest}}.",
+    "lineSecurity": "{{product}} {{running}} se izvaja. {{latest}} odpravlja varnostno težavo.",
+    "reason": "To vidiš, ker lahko upravljaš ta strežnik.",
+    "dismiss": "Opusti"
   },
   "directConsent": {
     "title": "Dovoliš neposredne povezave?",

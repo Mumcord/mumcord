@@ -958,6 +958,7 @@
     },
     "mode": "Când se găsește o actualizare",
     "modeHint": "Actualizările sunt întotdeauna verificate și validate înainte de a fi instalate.",
+    "companionsHint": "Pe serverele pe care le administrezi, Mumcord caută și versiuni noi de Mumbot și Mumpeer.",
     "modeAuto": "Descarcă automat",
     "modeNotify": "Doar notifică",
     "modeOff": "Dezactivat",

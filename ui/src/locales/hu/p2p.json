@@ -12,6 +12,7 @@
     "mumbot": "Mumbot",
     "relay": "Mumpeer átjátszó",
     "mumpeerVersion": "Mumpeer verzió",
+    "mumbotVersion": "Mumbot verzió",
     "yes": "Igen",
     "yesNamed": "Igen ({{names}})",
     "no": "Nem",
@@ -34,6 +35,16 @@
     "modeOff": "Ki",
     "modeDirectOnly": "Csak közvetlen",
     "hideNoRelay": "Tipp elrejtése ennél: {{server}}"
+  },
+  "companion": {
+    "updateAvailable": "Frissítés érhető el: {{latest}}",
+    "securityUpdateAvailable": "Biztonsági frissítés érhető el: {{latest}}",
+    "upToDate": "Naprakész",
+    "unknown": "Ismeretlen",
+    "updateRecommended": "Frissítés ajánlott",
+    "needsNewer": "A megjelenítéshez Mumpeer 0.3.2 és Mumbot 0.6.1 vagy újabb szükséges",
+    "releaseNotes": "Kiadási megjegyzések",
+    "releaseNotesLabel": "{{product}} {{latest}} kiadási megjegyzései, megnyílik a böngészőben"
   },
   "reason": {
     "p2pOff": "A peer-to-peer ki van kapcsolva.",

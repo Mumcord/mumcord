@@ -970,6 +970,7 @@
     },
     "mode": "Meta jinstab aġġornament",
     "modeHint": "L-aġġornamenti dejjem jiġu ċċekkjati u vverifikati qabel jiġu installati.",
+    "companionsHint": "Fuq is-servers li tamministra, Mumcord jiċċekkja wkoll għal verżjonijiet ġodda ta' Mumbot u Mumpeer.",
     "modeAuto": "Niżżel awtomatikament",
     "modeNotify": "Ibgħat notifika biss",
     "modeOff": "Mitfi",

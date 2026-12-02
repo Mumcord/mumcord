@@ -12,6 +12,7 @@
     "mumbot": "Mumbot",
     "relay": "Ρελέ Mumpeer",
     "mumpeerVersion": "Έκδοση Mumpeer",
+    "mumbotVersion": "Έκδοση Mumbot",
     "yes": "Ναι",
     "yesNamed": "Ναι ({{names}})",
     "no": "Όχι",
@@ -34,6 +35,16 @@
     "modeOff": "Ανενεργό",
     "modeDirectOnly": "Μόνο άμεσα",
     "hideNoRelay": "Απόκρυψη αυτής της υπόδειξης για {{server}}"
+  },
+  "companion": {
+    "updateAvailable": "Διαθέσιμη ενημέρωση: {{latest}}",
+    "securityUpdateAvailable": "Διαθέσιμη ενημέρωση ασφαλείας: {{latest}}",
+    "upToDate": "Ενημερωμένο",
+    "unknown": "Άγνωστο",
+    "updateRecommended": "Συνιστάται ενημέρωση",
+    "needsNewer": "Απαιτούνται Mumpeer 0.3.2 και Mumbot 0.6.1 ή νεότερα για να εμφανιστεί",
+    "releaseNotes": "Σημειώσεις έκδοσης",
+    "releaseNotesLabel": "Σημειώσεις έκδοσης για το {{product}} {{latest}}, ανοίγει στο πρόγραμμα περιήγησής σου"
   },
   "reason": {
     "p2pOff": "Το P2P είναι απενεργοποιημένο.",

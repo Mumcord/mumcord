@@ -958,6 +958,7 @@
     },
     "mode": "Kad se pronađe ažuriranje",
     "modeHint": "Ažuriranja se uvijek provjeravaju i potvrđuju prije instalacije.",
+    "companionsHint": "Na poslužiteljima koje administriraš Mumcord provjerava i nove verzije programa Mumbot i Mumpeer.",
     "modeAuto": "Preuzmi automatski",
     "modeNotify": "Samo obavijesti",
     "modeOff": "Isključeno",

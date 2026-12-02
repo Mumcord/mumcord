@@ -25,6 +25,7 @@ import { ChannelAudioHost } from "../features/channelaudio";
 import { ChannelHeader, ChannelTreeMenu } from "../features/channelheader";
 import { ChatView } from "../features/chat";
 import { Updater } from "../features/updates";
+import { CompanionNotices } from "../features/updates/companion";
 import { PluginActivityLines, PluginMiniBars, PluginsHost } from "../features/plugins";
 import { SidePanelHost } from "../features/plugins/sidepanel";
 import { UserStatsWatcher } from "../features/connection";
@@ -170,6 +171,7 @@ export function ChatStatusMount() {
       <AudioDeviceNotice api={audioDeviceNoticeApi} onOpenSettings={openAudioSettings} />
       <CrashNotice />
       <Updater />
+      <CompanionNotices />
       <PluginsHost />
       <UpdateCheckPrompt />
       <AppImageMenuPrompt />

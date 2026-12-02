@@ -12,6 +12,7 @@
     "mumbot": "Mumbot",
     "relay": "Mumpeer relejs",
     "mumpeerVersion": "Mumpeer versija",
+    "mumbotVersion": "Mumbot versija",
     "yes": "Jā",
     "yesNamed": "Jā ({{names}})",
     "no": "Nē",
@@ -34,6 +35,16 @@
     "modeOff": "Izslēgts",
     "modeDirectOnly": "Tikai tiešais",
     "hideNoRelay": "Paslēpt šo padomu serverim {{server}}"
+  },
+  "companion": {
+    "updateAvailable": "Pieejams atjauninājums: {{latest}}",
+    "securityUpdateAvailable": "Pieejams drošības atjauninājums: {{latest}}",
+    "upToDate": "Atjaunināts",
+    "unknown": "Nav zināms",
+    "updateRecommended": "Ieteicams atjaunināt",
+    "needsNewer": "Lai to parādītu, vajag Mumpeer 0.3.2 un Mumbot 0.6.1 vai jaunāku",
+    "releaseNotes": "Izlaides piezīmes",
+    "releaseNotesLabel": "{{product}} {{latest}} izlaides piezīmes, atveras pārlūkā"
   },
   "reason": {
     "p2pOff": "Vienādranga savienojumi ir izslēgti.",

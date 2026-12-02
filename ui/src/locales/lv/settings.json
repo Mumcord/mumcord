@@ -958,6 +958,7 @@
     },
     "mode": "Kad atrasts atjauninājums",
     "modeHint": "Atjauninājumi vienmēr tiek pārbaudīti un apstiprināti pirms instalēšanas.",
+    "companionsHint": "Serveros, kurus administrē, Mumcord pārbauda arī jaunas Mumbot un Mumpeer versijas.",
     "modeAuto": "Lejupielādēt automātiski",
     "modeNotify": "Tikai paziņot",
     "modeOff": "Izslēgts",

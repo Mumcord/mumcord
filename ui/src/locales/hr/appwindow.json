@@ -30,9 +30,20 @@
   "updateCheck": {
     "title": "Provjeravati nove verzije?",
     "description": "Mumcord može redovito pitati GitHub postoji li novija verzija i obavijestiti te o tome. Ništa se ne preuzima niti instalira bez tvog pristanka, a ne šalje se ništa osim samog upita te naziva i verzije aplikacije. To možeš kasnije promijeniti u Postavkama.",
+    "companions": "Na poslužiteljima koje administriraš Mumcord provjerava i nove verzije programa Mumbot i Mumpeer.",
     "no": "Ne",
     "yes": "Da",
     "failed": "Nije uspjelo. Pokušaj ponovno."
+  },
+  "companionNotice": {
+    "titleOne": "Dostupno je ažuriranje za {{product}} na \"{{server}}\"",
+    "titleMany": "Dostupna su ažuriranja za \"{{server}}\"",
+    "titleSecurityOne": "Dostupno je sigurnosno ažuriranje za {{product}} na \"{{server}}\"",
+    "titleSecurityMany": "Dostupna su sigurnosna ažuriranja za \"{{server}}\"",
+    "line": "Pokrenut je {{product}} {{running}}. Dostupan je {{latest}}.",
+    "lineSecurity": "Pokrenut je {{product}} {{running}}. {{latest}} ispravlja sigurnosni problem.",
+    "reason": "Ovo vidiš jer možeš administrirati ovaj poslužitelj.",
+    "dismiss": "Razumijem"
   },
   "directConsent": {
     "title": "Dopustiti izravne veze?",

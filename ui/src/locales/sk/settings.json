@@ -964,6 +964,7 @@
     },
     "mode": "Keď sa nájde aktualizácia",
     "modeHint": "Aktualizácie sa pred inštaláciou vždy kontrolujú a overujú.",
+    "companionsHint": "Na serveroch, ktoré spravuješ, Mumcord kontroluje aj nové verzie Mumbot a Mumpeer.",
     "modeAuto": "Sťahovať automaticky",
     "modeNotify": "Iba upozorniť",
     "modeOff": "Vypnuté",

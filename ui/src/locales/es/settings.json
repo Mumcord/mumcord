@@ -958,6 +958,7 @@
     },
     "mode": "Cuando se encuentre una actualización",
     "modeHint": "Las actualizaciones siempre se comprueban y verifican antes de instalarse.",
+    "companionsHint": "En los servidores que administras, Mumcord también busca nuevas versiones de Mumbot y Mumpeer.",
     "modeAuto": "Descargar automáticamente",
     "modeNotify": "Solo avisar",
     "modeOff": "Desactivado",

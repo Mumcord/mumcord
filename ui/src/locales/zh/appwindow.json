@@ -30,9 +30,20 @@
   "updateCheck": {
     "title": "检查新版本？",
     "description": "Mumcord 可以定期向 GitHub 询问是否有新版本并告知你。未经你同意不会下载或安装任何内容，除请求本身以及应用名称和版本外不会发送任何信息。你之后可以在设置中更改。",
+    "companions": "在你管理的服务器上，Mumcord 还会检查 Mumbot 和 Mumpeer 的新版本。",
     "no": "否",
     "yes": "是",
     "failed": "操作未成功。请重试。"
+  },
+  "companionNotice": {
+    "titleOne": "\"{{server}}\" 上的 {{product}} 有可用更新",
+    "titleMany": "\"{{server}}\" 有可用更新",
+    "titleSecurityOne": "\"{{server}}\" 上的 {{product}} 有可用安全更新",
+    "titleSecurityMany": "\"{{server}}\" 有可用安全更新",
+    "line": "{{product}} {{running}} 正在运行。{{latest}} 已可用。",
+    "lineSecurity": "{{product}} {{running}} 正在运行。{{latest}} 修复了一个安全问题。",
+    "reason": "你看到此提示，是因为你可以管理此服务器。",
+    "dismiss": "关闭"
   },
   "directConsent": {
     "title": "允许直接连接？",

@@ -30,9 +30,20 @@
   "updateCheck": {
     "title": "Tfittex verżjonijiet ġodda?",
     "description": "Mumcord jista' jistaqsi lil GitHub regolarment jekk hemmx verżjoni aktar ġdida u jgħarrfek biha. Xejn ma jitniżżel jew jiġi installat mingħajr il-permess tiegħek, u xejn ma jintbagħat ħlief it-talba nfisha u l-isem u l-verżjoni tal-app. Tista' tibdel dan aktar tard fl-Issettjar.",
+    "companions": "Fuq is-servers li tamministra, Mumcord jiċċekkja wkoll għal verżjonijiet ġodda ta' Mumbot u Mumpeer.",
     "no": "Le",
     "yes": "Iva",
     "failed": "Ma ħadimx. Erġa' pprova."
+  },
+  "companionNotice": {
+    "titleOne": "Aġġornament disponibbli għal {{product}} fuq \"{{server}}\"",
+    "titleMany": "Aġġornamenti disponibbli għal \"{{server}}\"",
+    "titleSecurityOne": "Aġġornament tas-sigurtà disponibbli għal {{product}} fuq \"{{server}}\"",
+    "titleSecurityMany": "Aġġornamenti tas-sigurtà disponibbli għal \"{{server}}\"",
+    "line": "{{product}} {{running}} qed jaħdem. {{latest}} huwa disponibbli.",
+    "lineSecurity": "{{product}} {{running}} qed jaħdem. {{latest}} isewwi problema tas-sigurtà.",
+    "reason": "Qed tarah dan għax tista' tamministra dan is-server.",
+    "dismiss": "Fhimt"
   },
   "directConsent": {
     "title": "Tippermetti konnessjonijiet diretti?",

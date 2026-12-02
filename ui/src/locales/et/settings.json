@@ -952,6 +952,7 @@
     },
     "mode": "Kui uuendus leitakse",
     "modeHint": "Uuendusi kontrollitakse ja verifitseeritakse alati enne paigaldamist.",
+    "companionsHint": "Serverites, mida sa haldad, otsib Mumcord ka Mumboti ja Mumpeeri uusi versioone.",
     "modeAuto": "Laadi automaatselt alla",
     "modeNotify": "Anna ainult teada",
     "modeOff": "Väljas",

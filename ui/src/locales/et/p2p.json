@@ -12,6 +12,7 @@
     "mumbot": "Mumbot",
     "relay": "Mumpeeri releeserver",
     "mumpeerVersion": "Mumpeeri versioon",
+    "mumbotVersion": "Mumboti versioon",
     "yes": "Jah",
     "yesNamed": "Jah ({{names}})",
     "no": "Ei",
@@ -34,6 +35,16 @@
     "modeOff": "Väljas",
     "modeDirectOnly": "Ainult otse",
     "hideNoRelay": "Peida see vihje serveri {{server}} jaoks"
+  },
+  "companion": {
+    "updateAvailable": "Uuendus on saadaval: {{latest}}",
+    "securityUpdateAvailable": "Turvauuendus on saadaval: {{latest}}",
+    "upToDate": "Ajakohane",
+    "unknown": "Teadmata",
+    "updateRecommended": "Uuendamine on soovitatav",
+    "needsNewer": "Kuvamiseks on vaja Mumpeeri 0.3.2 ja Mumboti 0.6.1 või uuemat",
+    "releaseNotes": "Väljalaskemärkmed",
+    "releaseNotesLabel": "Väljalaskemärkmed: {{product}} {{latest}}, avaneb brauseris"
   },
   "reason": {
     "p2pOff": "P2P on välja lülitatud.",

@@ -952,6 +952,7 @@
     },
     "mode": "Als er een update wordt gevonden",
     "modeHint": "Updates worden altijd gecontroleerd en geverifieerd voordat ze worden geïnstalleerd.",
+    "companionsHint": "Op servers die je beheert, controleert Mumcord ook op nieuwe versies van Mumbot en Mumpeer.",
     "modeAuto": "Automatisch downloaden",
     "modeNotify": "Alleen melden",
     "modeOff": "Uit",

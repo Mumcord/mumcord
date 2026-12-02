@@ -964,6 +964,7 @@
     },
     "mode": "Ko je najdena posodobitev",
     "modeHint": "Posodobitve se pred namestitvijo vedno preverijo in potrdijo.",
+    "companionsHint": "Na strežnikih, ki jih upravljaš, Mumcord preverja tudi nove različice Mumbot in Mumpeer.",
     "modeAuto": "Samodejno prenesi",
     "modeNotify": "Samo obvesti",
     "modeOff": "Izklopljeno",

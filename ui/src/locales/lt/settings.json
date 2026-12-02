@@ -964,6 +964,7 @@
     },
     "mode": "Kai randamas naujinys",
     "modeHint": "Naujiniai visada patikrinami ir patvirtinami prieš įdiegiant.",
+    "companionsHint": "Serveriuose, kuriuos administruoji, Mumcord taip pat tikrina, ar yra naujų Mumbot ir Mumpeer versijų.",
     "modeAuto": "Atsisiųsti automatiškai",
     "modeNotify": "Tik pranešti",
     "modeOff": "Išjungta",

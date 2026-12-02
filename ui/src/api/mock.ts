@@ -8,6 +8,7 @@ import type {
   CameraRoomView,
   CameraTile,
   CameraView,
+  CompanionUpdate,
   CrashReport,
   DndState,
   FileCard,
@@ -1117,6 +1118,33 @@ function parseLink(url: string): MumbleLink {
 }
 
 /** Length of each mic-test phase (recording, playback) in the mock. */
+/**
+ * What an admin is told about outdated companions (spec 18), for `?mockCompanions`: Mumbot with
+ * a security update and an older relay.
+ */
+const MOCK_COMPANION_UPDATES: CompanionUpdate[] = [
+  {
+    companion: "mumbot",
+    state: "outdated",
+    running: "0.4.1",
+    latest: "0.6.1",
+    security: false,
+    releaseUrl: "https://github.com/Mumcord/mumbot/releases/tag/v0.6.1",
+    hint: false,
+    notice: true,
+  },
+  {
+    companion: "mumpeer",
+    state: "outdated",
+    running: "0.3.1",
+    latest: "0.3.2",
+    security: false,
+    releaseUrl: "https://github.com/Mumcord/mumpeer/releases/tag/v0.3.2",
+    hint: false,
+    notice: true,
+  },
+];
+
 const MIC_TEST_PHASE_MS = 5000;
 
 /** Fictional crash reports for screenshots of the crash UI (#568). */
@@ -1301,6 +1329,12 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   // `?mockUpdate` on a demo seed: someone who chose "Notify only" while a new version is out,
   // for trying and photographing the updater.
   const mockUpdate = demo && new URLSearchParams(window.location.search).has("mockUpdate");
+  // `?mockCompanions`: the user administers the first server, whose Mumbot and relay are
+  // outdated, for trying and photographing the companion update notice (spec 18).
+  const mockCompanions = new URLSearchParams(window.location.search).has("mockCompanions");
+  const companionUpdates = new Map<number, CompanionUpdate[]>(
+    mockCompanions ? [[1, MOCK_COMPANION_UPDATES]] : [],
+  );
   const inspector = createMockInspector();
   // `?window=media-popout&kind=stage&plugin=<id>`: the stage pop-out page of that plugin.
   const popoutQuery = new URLSearchParams(
@@ -1343,7 +1377,8 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   let settings: Settings = {
     ...DEFAULT_SETTINGS,
     wizardCompleted: !fresh,
-    ...(mockUpdate ? { updateCheck: "yes" } : {}),
+    // Both only exist for someone who allowed update checks.
+    ...(mockUpdate || mockCompanions ? { updateCheck: "yes" } : {}),
   };
   // The demo shows the targets of the whisper mockup (issue #67); tests start without any.
   let whisperTargets: WhisperTarget[] = demo
@@ -2134,6 +2169,17 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       : demo
         ? demoUsers(self)
         : [self, anna, person(3, "Ben", 1, null), carla];
+    if (companionUpdates.has(serverId)) {
+      const root = channels.find((channel) => channel.id === 0);
+      if (root) root.permissions = { ...root.permissions, write: true };
+      users.push({
+        ...person(90, "RelayBot", 0, mockCertHash("relaybot")),
+        isMumcord: true,
+        product: "Mumbot",
+        version: "0.4.1",
+        bot: { voice: false, modules: ["history", "peer"] },
+      });
+    }
     const saved = requireServer(serverId);
     const info: ServerInfo = {
       version: serverVersion,
@@ -4505,6 +4551,17 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     },
     relayForget: (serverId) => {
       setRelay(serverId, NO_RELAY);
+      return Promise.resolve(null);
+    },
+    companionUpdates: (serverId) => Promise.resolve(companionUpdates.get(serverId) ?? []),
+    companionUpdatesDismiss: (serverId) => {
+      // Like the app: the notice goes, the hints in the server info stay.
+      const companions = (companionUpdates.get(serverId) ?? []).map((update) => ({
+        ...update,
+        notice: false,
+      }));
+      companionUpdates.set(serverId, companions);
+      emit("companionUpdatesChanged", { serverId, companions });
       return Promise.resolve(null);
     },
     // watch party: only the user's own party; other people's actions come from `mock.emit`.

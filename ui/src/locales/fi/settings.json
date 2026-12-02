@@ -952,6 +952,7 @@
     },
     "mode": "Kun päivitys löytyy",
     "modeHint": "Päivitykset tarkistetaan ja varmennetaan aina ennen asennusta.",
+    "companionsHint": "Palvelimilla, joita ylläpidät, Mumcord tarkistaa myös Mumbotin ja Mumpeerin uudet versiot.",
     "modeAuto": "Lataa automaattisesti",
     "modeNotify": "Vain ilmoita",
     "modeOff": "Pois",

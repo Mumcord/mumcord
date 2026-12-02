@@ -30,9 +30,20 @@
   "updateCheck": {
     "title": "Seiceáil le haghaidh leaganacha nua?",
     "description": "Is féidir le Mumcord fiafraí de GitHub go rialta an bhfuil leagan níos nuaí ann agus é a chur in iúl duit. Ní íoslódáiltear ná ní shuiteáiltear aon rud gan do thoiliú, agus ní sheoltar aon rud ach an t-iarratas féin agus ainm agus leagan na haipe. Is féidir leat é seo a athrú níos déanaí sna Socruithe.",
+    "companions": "Ar fhreastalaithe a riarann tú, seiceálann Mumcord freisin le haghaidh leaganacha nua de Mumbot agus Mumpeer.",
     "no": "Níl",
     "yes": "Tá",
     "failed": "Níor oibrigh sé sin. Bain triail eile as."
+  },
+  "companionNotice": {
+    "titleOne": "Nuashonrú ar fáil do {{product}} ar \"{{server}}\"",
+    "titleMany": "Nuashonruithe ar fáil do \"{{server}}\"",
+    "titleSecurityOne": "Nuashonrú slándála ar fáil do {{product}} ar \"{{server}}\"",
+    "titleSecurityMany": "Nuashonruithe slándála ar fáil do \"{{server}}\"",
+    "line": "Tá {{product}} {{running}} ag rith. Tá {{latest}} ar fáil.",
+    "lineSecurity": "Tá {{product}} {{running}} ag rith. Socraíonn {{latest}} fadhb slándála.",
+    "reason": "Feiceann tú é seo toisc gur féidir leat an freastalaí seo a riar.",
+    "dismiss": "Tuigim"
   },
   "directConsent": {
     "title": "Ceangail dhíreacha a cheadú?",

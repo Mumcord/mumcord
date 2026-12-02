@@ -970,6 +970,7 @@
     },
     "mode": "Nuair a aimsítear nuashonrú",
     "modeHint": "Seiceáiltear agus fíoraítear nuashonruithe i gcónaí sula suiteáiltear iad.",
+    "companionsHint": "Ar fhreastalaithe a riarann tú, seiceálann Mumcord freisin le haghaidh leaganacha nua de Mumbot agus Mumpeer.",
     "modeAuto": "Íoslódáil go huathoibríoch",
     "modeNotify": "Fógair amháin",
     "modeOff": "As",

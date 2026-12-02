@@ -12,6 +12,7 @@
     "mumbot": "Mumbot",
     "relay": "Mumpeer-välityspalvelin",
     "mumpeerVersion": "Mumpeer-versio",
+    "mumbotVersion": "Mumbot-versio",
     "yes": "Kyllä",
     "yesNamed": "Kyllä ({{names}})",
     "no": "Ei",
@@ -34,6 +35,16 @@
     "modeOff": "Pois",
     "modeDirectOnly": "Vain suora",
     "hideNoRelay": "Piilota tämä vihje palvelimelta {{server}}"
+  },
+  "companion": {
+    "updateAvailable": "Päivitys saatavilla: {{latest}}",
+    "securityUpdateAvailable": "Tietoturvapäivitys saatavilla: {{latest}}",
+    "upToDate": "Ajan tasalla",
+    "unknown": "Tuntematon",
+    "updateRecommended": "Päivitystä suositellaan",
+    "needsNewer": "Näyttämiseen tarvitaan Mumpeer 0.3.2 ja Mumbot 0.6.1 tai uudempi",
+    "releaseNotes": "Julkaisutiedot",
+    "releaseNotesLabel": "Julkaisutiedot: {{product}} {{latest}}, avautuu selaimessa"
   },
   "reason": {
     "p2pOff": "Vertaisyhteydet ovat pois päältä.",

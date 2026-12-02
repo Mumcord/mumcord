@@ -30,9 +30,20 @@
   "updateCheck": {
     "title": "Kontrolovať nové verzie?",
     "description": "Mumcord sa môže pravidelne pýtať GitHubu, či existuje novšia verzia, a dať ti vedieť. Nič sa nesťahuje ani neinštaluje bez tvojho súhlasu a neodosiela sa nič okrem samotnej požiadavky a názvu a verzie aplikácie. Neskôr to môžeš zmeniť v Nastaveniach.",
+    "companions": "Na serveroch, ktoré spravuješ, Mumcord kontroluje aj nové verzie Mumbot a Mumpeer.",
     "no": "Nie",
     "yes": "Áno",
     "failed": "Nepodarilo sa. Skús to znova."
+  },
+  "companionNotice": {
+    "titleOne": "Aktualizácia pre {{product}} na \"{{server}}\" je k dispozícii",
+    "titleMany": "Aktualizácie pre \"{{server}}\" sú k dispozícii",
+    "titleSecurityOne": "Bezpečnostná aktualizácia pre {{product}} na \"{{server}}\" je k dispozícii",
+    "titleSecurityMany": "Bezpečnostné aktualizácie pre \"{{server}}\" sú k dispozícii",
+    "line": "{{product}} {{running}} beží. Je dostupná verzia {{latest}}.",
+    "lineSecurity": "{{product}} {{running}} beží. Verzia {{latest}} opravuje bezpečnostný problém.",
+    "reason": "Vidíš to, lebo môžeš spravovať tento server.",
+    "dismiss": "Zavrieť"
   },
   "directConsent": {
     "title": "Povoliť priame spojenia?",

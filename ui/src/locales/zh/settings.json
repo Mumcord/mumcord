@@ -946,6 +946,7 @@
     },
     "mode": "发现更新时",
     "modeHint": "更新在安装前始终会检查并校验。",
+    "companionsHint": "在你管理的服务器上，Mumcord 还会检查 Mumbot 和 Mumpeer 的新版本。",
     "modeAuto": "自动下载",
     "modeNotify": "仅通知",
     "modeOff": "关闭",

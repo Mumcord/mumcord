@@ -952,6 +952,7 @@
     },
     "mode": "Ha frissítés található",
     "modeHint": "A frissítéseket telepítés előtt mindig ellenőrizzük és hitelesítjük.",
+    "companionsHint": "Azokon a szervereken, amelyeket te adminisztrálsz, a Mumcord a Mumbot és a Mumpeer új verzióit is keresi.",
     "modeAuto": "Automatikus letöltés",
     "modeNotify": "Csak értesítés",
     "modeOff": "Ki",

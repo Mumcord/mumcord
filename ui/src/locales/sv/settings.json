@@ -952,6 +952,7 @@
     },
     "mode": "När en uppdatering hittas",
     "modeHint": "Uppdateringar kontrolleras och verifieras alltid innan de installeras.",
+    "companionsHint": "På servrar du administrerar söker Mumcord också efter nya versioner av Mumbot och Mumpeer.",
     "modeAuto": "Ladda ned automatiskt",
     "modeNotify": "Endast avisera",
     "modeOff": "Av",

@@ -30,9 +30,20 @@
   "updateCheck": {
     "title": "Etsitäänkö uusia versioita?",
     "description": "Mumcord voi kysyä GitHubilta säännöllisesti, onko uudempaa versiota, ja kertoa siitä sinulle. Mitään ei ladata tai asenneta kysymättä, eikä mitään lähetetä itse pyynnön sekä sovelluksen nimen ja version lisäksi. Voit muuttaa tätä myöhemmin asetuksista.",
+    "companions": "Palvelimilla, joita ylläpidät, Mumcord tarkistaa myös Mumbotin ja Mumpeerin uudet versiot.",
     "no": "Ei",
     "yes": "Kyllä",
     "failed": "Se ei onnistunut. Yritä uudelleen."
+  },
+  "companionNotice": {
+    "titleOne": "Päivitys saatavilla: {{product}} palvelimella \"{{server}}\"",
+    "titleMany": "Päivityksiä saatavilla palvelimelle \"{{server}}\"",
+    "titleSecurityOne": "Tietoturvapäivitys saatavilla: {{product}} palvelimella \"{{server}}\"",
+    "titleSecurityMany": "Tietoturvapäivityksiä saatavilla palvelimelle \"{{server}}\"",
+    "line": "{{product}} {{running}} on käytössä. {{latest}} on saatavilla.",
+    "lineSecurity": "{{product}} {{running}} on käytössä. {{latest}} korjaa tietoturvaongelman.",
+    "reason": "Näet tämän, koska voit ylläpitää tätä palvelinta.",
+    "dismiss": "Sulje"
   },
   "directConsent": {
     "title": "Sallitaanko suorat yhteydet?",

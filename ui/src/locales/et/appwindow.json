@@ -30,9 +30,20 @@
   "updateCheck": {
     "title": "Kas otsida uusi versioone?",
     "description": "Mumcord saab GitHubilt regulaarselt küsida, kas uuem versioon on olemas, ja sellest sulle teada anda. Midagi ei laadita alla ega paigaldata sinu nõusolekuta ning peale päringu enda ja rakenduse nime ning versiooni ei saadeta midagi. Seda saad hiljem seadetes muuta.",
+    "companions": "Serverites, mida sa haldad, otsib Mumcord ka Mumboti ja Mumpeeri uusi versioone.",
     "no": "Ei",
     "yes": "Jah",
     "failed": "See ei õnnestunud. Proovi uuesti."
+  },
+  "companionNotice": {
+    "titleOne": "{{product}} serveris \"{{server}}\": uuendus on saadaval",
+    "titleMany": "Serveri \"{{server}}\" uuendused on saadaval",
+    "titleSecurityOne": "{{product}} serveris \"{{server}}\": turvauuendus on saadaval",
+    "titleSecurityMany": "Serveri \"{{server}}\" turvauuendused on saadaval",
+    "line": "{{product}} {{running}} töötab. Saadaval on {{latest}}.",
+    "lineSecurity": "{{product}} {{running}} töötab. {{latest}} parandab turvaprobleemi.",
+    "reason": "Näed seda, sest saad seda serverit hallata.",
+    "dismiss": "Sulge"
   },
   "directConsent": {
     "title": "Kas lubada otseühendused?",

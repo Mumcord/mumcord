@@ -30,9 +30,20 @@
   "updateCheck": {
     "title": "Ieškoti naujų versijų?",
     "description": "Mumcord gali reguliariai klausti GitHub, ar yra naujesnė versija, ir tau apie tai pranešti. Be tavo sutikimo niekas nesiunčiamas ir neįdiegiamas, o siunčiama tik pati užklausa bei programos pavadinimas ir versija. Vėliau tai gali pakeisti nustatymuose.",
+    "companions": "Serveriuose, kuriuos administruoji, Mumcord taip pat tikrina, ar yra naujų Mumbot ir Mumpeer versijų.",
     "no": "Ne",
     "yes": "Taip",
     "failed": "Nepavyko. Bandyk dar kartą."
+  },
+  "companionNotice": {
+    "titleOne": "Yra {{product}} naujinys serveryje \"{{server}}\"",
+    "titleMany": "Yra naujinių serveriui \"{{server}}\"",
+    "titleSecurityOne": "Yra {{product}} saugumo naujinys serveryje \"{{server}}\"",
+    "titleSecurityMany": "Yra saugumo naujinių serveriui \"{{server}}\"",
+    "line": "Veikia {{product}} {{running}}. Yra {{latest}}.",
+    "lineSecurity": "Veikia {{product}} {{running}}. {{latest}} ištaiso saugumo klaidą.",
+    "reason": "Tai matai, nes gali administruoti šį serverį.",
+    "dismiss": "Supratau"
   },
   "directConsent": {
     "title": "Leisti tiesioginius ryšius?",

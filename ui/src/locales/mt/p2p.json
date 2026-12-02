@@ -12,6 +12,7 @@
     "mumbot": "Mumbot",
     "relay": "Relay Mumpeer",
     "mumpeerVersion": "Verżjoni ta' Mumpeer",
+    "mumbotVersion": "Verżjoni ta' Mumbot",
     "yes": "Iva",
     "yesNamed": "Iva ({{names}})",
     "no": "Le",
@@ -34,6 +35,16 @@
     "modeOff": "Mitfi",
     "modeDirectOnly": "Dirett biss",
     "hideNoRelay": "Aħbi dan il-ħjiel għal {{server}}"
+  },
+  "companion": {
+    "updateAvailable": "Aġġornament disponibbli: {{latest}}",
+    "securityUpdateAvailable": "Aġġornament tas-sigurtà disponibbli: {{latest}}",
+    "upToDate": "Aġġornat",
+    "unknown": "Mhux magħruf",
+    "updateRecommended": "Aġġornament rakkomandat",
+    "needsNewer": "Jeħtieġ Mumpeer 0.3.2 u Mumbot 0.6.1 jew aktar ġodda biex jintwera",
+    "releaseNotes": "Noti tal-ħruġ",
+    "releaseNotesLabel": "Noti tal-ħruġ ta' {{product}} {{latest}}, jinfetaħ fil-browser tiegħek"
   },
   "reason": {
     "p2pOff": "Il-peer-to-peer mitfi.",
