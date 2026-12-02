@@ -154,7 +154,124 @@ A `part` carries stored bodies as sanitized HTML, so inline pictures used to tra
   as someone new connects), `ownLimit` (the own deletion window starts here, with
   `limitDays`) or `failed` (every holder refused or dropped out, or the page stayed
   incomplete; asking again repeats the page). While a page loads, the event names the holder
-  with the largest offer and counts the messages added so far.
+  asked first and counts the messages added so far.
+
+## The fast link: protocol v2 between clients (0.11.0, spec 16 phase B)
+
+Two Mumcord clients that both announce the hello feature `hist2` (and `p2p`) load history over
+their peer-to-peer connection instead of plugin data. Discovery does not change: the requester
+still sends the v1 `areq` to everyone and holders answer `avail`. Protocol v1 is untouched on
+the wire, and `hist2` is only announced by a client that also answers v1.
+
+### Which link
+
+- A history stream is a bidirectional stream of **kind 6** on the shared peer-to-peer
+  connection of the two people, with the relay use **`hist`** (mumpeer: `history`). The
+  connection setting (`p2p_mode`), its per-server override and the consent for direct
+  connections decide direct, relay or nothing, by the same code as for images and files:
+
+  | Mode                    | Relay announces `hist`             | No relay, or it does not list `hist`        |
+  | ----------------------- | ---------------------------------- | ------------------------------------------- |
+  | `direct_relay`          | direct, then relay, then slow path | direct, then slow path                      |
+  | `relay_first` (default) | relay, then slow path              | as the other features there, then slow path |
+  | `direct_only`           | direct, then slow path             | direct, then slow path                      |
+  | `relay_only`            | relay, then slow path              | slow path                                   |
+  | `off`                   | slow path                          | slow path                                   |
+
+  A relay announcement without a use list (`u`) comes from a relay older than this and is not
+  used for history.
+
+- The sync on joining or following a channel and the pictures of synced messages never show
+  the direct-connection question; "Load earlier messages" may. While the consent is undecided
+  or "no", only the relay is used.
+- An open connection is used at once. Otherwise the link is started and the request waits at
+  most **5 s**; then this holder is asked with v1 (`hreq`, `get`) like any other. The
+  connection attempt goes on in the background for later requests. A request never changes
+  its carrier while it runs. A stream that breaks is tried once more on a new stream while the
+  connection is open; what arrived is kept, and after the second failure the holder is asked
+  with v1 for the rest.
+- Order for one page: at most 3 holders by the size of their offer, those that speak `hist2`
+  first, one after another; what one delivered is not asked from the next. Holders that only
+  speak v1 are asked afterwards, together, for what is still missing.
+- History streams have a lower QUIC stream priority (−1) than screen, camera and voice data.
+- `historySyncStatus.fast` tells the UI whether the named holder is asked over the fast link;
+  the hint "Slow connection to …" is only shown on the slow path.
+
+### Framing
+
+The requester opens the stream, writes the kind byte `6` and one request. The holder answers
+on the same stream and closes it. A frame is a 4-byte big-endian length and one **Bovnar
+document** of at most 1 MiB; the length is checked before anything is read. An answer is one
+or more frames, the last with `last` = true. Every document has `v` (layout version, `1`) and
+`t` (type). Unknown entries are ignored, a missing optional entry is absent, a document with
+a higher `v` is refused, and every field is checked for type, length and range after decoding.
+Binary fields are byte values.
+
+A message reference `m` is a set `{k, ts}`: `k` is the first 16 bytes of SHA-256 over
+`mumcord-history-ref-v2`, the channel key (its path), the sender (`cert:<hash>`, or
+`name:<name>` without a certificate) and the normalized body with pictures in their reference
+form (the body input of the v1 text key), each part followed by a zero byte. `ts` is the send
+time in Unix ms as the holder stored it. Two references mean the same message when `k` is
+equal and the times differ by at most 5 s; of several stored copies the nearest in time is
+meant, the older one on a tie.
+
+| Request `t`                         | Entries                                                                                                                                         | Answer                                                                                          |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `list`                              | `c` channel id, `before` ms (exclusive), `after` ms (inclusive, optional), `limit` (1 to 500, default 500), `dir` `"back"` (default) or `"fwd"` | `refs`: `n`, `more`, `floor` (optional), `m` = list of `n` references, oldest first             |
+| `get`                               | `c`, `m` = list of at most 500 references                                                                                                       | `msgs`: `m` = list of `{ts, n, h?, b, k?, src, e?}`                                             |
+| `blob`                              | `c`, `h` sha256 as hex text, `n` size in bytes                                                                                                  | `blob`: `d` = the bytes (at most 512 KiB)                                                       |
+| `proof` (after `chal`, same stream) | `macs` = list of at most 16 values of 32 bytes                                                                                                  | the answer to the `list`                                                                        |
+| any                                 |                                                                                                                                                 | `deny`: `why` = `not-allowed`, `locked`, `rate`, `busy`, `too-large`, `use-v1` or `unsupported` |
+| `list` on a locked channel          |                                                                                                                                                 | `chal`: `nonce` (16 bytes), not the last frame; the requester sends `proof`                     |
+
+- `refs.more` says that the holder has more messages in the asked range beyond the listed ones
+  (older for `back`, newer for `fwd`). `floor` is the oldest send time the holder gives this
+  requester: a Mumcord client reports `now − 7 days`. The next page asks with `before` = the
+  oldest listed time + 1 ms.
+- `msgs`: `ts`, `n`, `h`, `b`, `k` as in v1 (`k` is the v1 content hash of the holder's inline
+  body, sent with a body whose pictures became references). `src` is `1` when the holder got
+  the message from someone else's history, else `0`. `e` (`{at, k}`) marks an edited message;
+  nothing sets it yet. A long answer is split into frames of at most 1 MiB, 8 MiB in all.
+- `search` and `changes`, and every unknown `t`, are answered with `deny` `unsupported` by a
+  Mumcord client.
+- The plugin-data carrier of v2 (`mumcord.history2`) is not used for loading pages and is not
+  built yet; pages on the slow path stay on v1.
+
+### Rules on the fast link
+
+Every request is checked on its own, with exactly the rules of v1, so the fast link never
+gives more than plugin data does:
+
+- "Share my history" is on; channel messages only; the requester receives the channel live
+  and gets only messages from before it started to; at most the last 7 days; a locked channel
+  only for a requester inside it.
+- The holder keeps no answer between `list` and `get`: `get` applies all rules again and
+  serves only references that match a stored message the requester may read at that moment.
+  References to anything else are silently left out.
+- A holder with access tokens answers `list` on a locked channel with `chal` and continues
+  after a valid `proof` (same computation, 10 s single-use nonce and own `PermissionQuery` as
+  above). Because `get` and `blob` arrive on their own streams, the holder remembers the
+  proof per requester and channel for 60 s; without a fresh proof they are refused with
+  `locked`. The proof ends when the requester leaves the channel.
+- `blob` follows the grant rule of the picture references above: only a picture of a message
+  this requester was sent, for one hour after last use, in the channel it was sent for, and
+  while that message may still be read. Pictures are fetched one after another without the
+  spacing of the full-image path; a picture that cannot be had this way is fetched through
+  the full-image path as before.
+- Limits per requester: 5 requests per second with a burst of 20, at most 4 open history
+  streams, at most 3 requesters served at a time (`deny` `rate` or `busy`), and a stream
+  without progress for 30 s is closed. The connection's client certificate is the one the
+  server reports for that session (the pinning of every peer-to-peer connection).
+- The requester checks what it receives: at most 500 references, only references inside the
+  asked range, only messages it asked for, bodies of at most 8 KiB, then the same sanitizing
+  and de-duplication as on the slow path. A reference that was listed but not delivered counts
+  as dealt with, so paging goes on.
+
+### Stored reference key
+
+`chat_message.ref_key` holds `k` for channel messages. It is written with every new message;
+rows from before 0.11.0 are filled in the background in small batches, and on demand for the
+range a `get` asks about.
 
 ## Compatibility
 
@@ -165,6 +282,8 @@ A `part` carries stored bodies as sanitized HTML, so inline pictures used to tra
 - Requesters before 0.11.0 ask for 7 days only. Holders of every version honor a `from` of
   `0`: a Mumcord client clamps it to its 7 days, so a new requester gets from an old client
   exactly what an old requester got.
+- A holder without `hist2` (Mumcord before 0.11.0, or a bot) is asked with v1 only; a
+  requester without `hist2` asks with v1 and is answered as before.
 - The server forwards plugin data and can read it. That is accepted: the server admin sets the
   password anyway. Encrypting history to the requester's certificate is a possible later
   improvement and out of scope here.
