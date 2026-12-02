@@ -58,6 +58,9 @@ of the specs and what has shipped.
   plugin web pages (0.8.0).
 - `14-hwcodec-crate-specification.md` — the video encoders and decoders as the standalone
   open-source crate `hwcodec` (0.9.0). With brainstorming and tasks. Lives in its own repository.
+- `17-channel-listening-specification.md` — listening to another channel's voice without
+  joining it, a volume per listened channel and lowering listened channels while the own channel
+  talks (0.11.0; issues #873 and #863). Built in three phases.
 
 ## Current state
 
