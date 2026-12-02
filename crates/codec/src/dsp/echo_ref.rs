@@ -80,6 +80,11 @@ impl EchoRefConsumer {
         true
     }
 
+    /// Complete frames waiting to be popped.
+    pub(super) fn pending(&self) -> usize {
+        self.consumer.slots() / FRAME_SAMPLES
+    }
+
     /// Frames dropped on the producer side, for diagnostics.
     pub fn dropped(&self) -> u64 {
         self.dropped.load(Ordering::Relaxed)
