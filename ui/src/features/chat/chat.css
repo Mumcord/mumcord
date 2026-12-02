@@ -157,6 +157,21 @@
   background: var(--color-bg-hover);
 }
 
+.chat-list__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.chat-list__link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 .chat-list__notice,
 .chat-list__empty {
   margin: var(--space-4);

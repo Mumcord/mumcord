@@ -80,7 +80,7 @@ impl Env for CtxEnv<'_> {
     fn history_max_age_days(&self) -> Option<u32> {
         self.0.store().settings().map_or_else(
             |e| {
-                tracing::warn!(error = %e, "reading settings failed; syncing the full week");
+                tracing::warn!(error = %e, "reading settings failed; syncing without the deletion window");
                 None
             },
             |s| s.history_max_age_days,

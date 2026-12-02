@@ -116,6 +116,7 @@ async fn wait_sync_restored(rx: &mut EventReceiver, channel: u32) -> Synced {
                 channel_id,
                 running: false,
                 added,
+                ..
             } if *channel_id == channel => {
                 ended = true;
                 synced.added = *added;

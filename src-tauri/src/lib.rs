@@ -1170,11 +1170,19 @@ fn emit_engine_event(
             channel_id,
             running,
             added,
+            holder,
+            end,
         } => history::HistorySyncStatus {
             server_id,
             channel_id,
             running,
             added,
+            holder,
+            limit_days: match end {
+                Some(mumcord_engine::HistorySyncEnd::OwnLimit { days }) => Some(days),
+                _ => None,
+            },
+            end: end.map(Into::into),
         }
         .emit(app),
         EngineEvent::HistoryImageStatus { reference, state } => history::HistoryImageStatus {

@@ -22,6 +22,8 @@ import {
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import { openSettingsSection } from "../settings/settingsOpener";
 import { useT } from "../../i18n/useT";
 import { getApi, type ChatDisplay, type ChatMessage } from "../../api";
 import { useServerSelector } from "../channels";
@@ -1040,14 +1042,15 @@ export function MessageList({
             >
               {hidden === 0 && log.loading ? t("list.loading") : t("list.loadOlder")}
             </button>
-          ) : onSyncEarlier && log.loaded ? (
+          ) : onSyncEarlier && log.loaded && (log.syncing || log.syncEnd === undefined) ? (
             <button
               type="button"
               className="chat-list__older"
               disabled={log.syncing}
+              aria-busy={log.syncing}
               onClick={onSyncEarlier}
             >
-              {t("list.loadEarlier")}
+              {syncButtonLabel(log, t)}
             </button>
           ) : null}
           <SyncStatus log={log} />
@@ -1236,17 +1239,60 @@ export function MessageList({
   );
 }
 
-/** Progress and result of a history sync with other Mumcord users (FR-1.60). */
+/** The "Load earlier messages" button: busy with the holder's name, or "Try again" after a failure. */
+function syncButtonLabel(log: ConversationLog, t: TFunction<"chat">): string {
+  if (log.syncing && log.syncHolder !== undefined)
+    return t("list.syncingFrom", { name: log.syncHolder });
+  if (!log.syncing && log.syncFailed) return t("list.syncRetry");
+  return t("list.loadEarlier");
+}
+
+/**
+ * Progress and result of a history sync with other Mumcord users and history bots (FR-1.60;
+ * the states of spec 16, section 5.1). The end states stand in for the button.
+ */
 function SyncStatus({ log }: { log: ConversationLog }) {
-  const { t } = useTranslation("chat");
-  let text: string | null = null;
-  if (log.syncing) text = t("list.syncing");
-  else if (log.syncFailed) text = t("list.syncFailed");
-  else if (log.syncResult !== null)
-    text = log.syncResult > 0 ? t("list.syncAdded", { count: log.syncResult }) : t("list.syncNone");
+  const { t } = useTranslation(["chat", "settings"]);
+  const parts: string[] = [];
+  let ownLimit = false;
+  if (log.syncing) {
+    if (log.syncHolder === undefined) parts.push(t("list.syncing"));
+    else {
+      // Plugin data is the only path so far, and it is slow.
+      parts.push(t("list.syncSlow", { name: log.syncHolder }));
+      if (log.syncCount !== undefined && log.syncCount > 0)
+        parts.push(t("list.syncSoFar", { count: log.syncCount }));
+    }
+  } else if (log.syncFailed) parts.push(t("list.syncFailed"));
+  else {
+    if (log.syncResult !== null && log.syncResult > 0)
+      parts.push(t("list.syncAdded", { count: log.syncResult }));
+    if (log.syncEnd === "ownLimit" && log.syncLimitDays !== undefined) {
+      ownLimit = true;
+      parts.push(
+        t("list.syncOwnLimit", {
+          age: t("settings:retention.days", { count: log.syncLimitDays }),
+        }),
+      );
+    } else if (log.syncEnd !== undefined) parts.push(t("list.syncNone"));
+  }
   return (
-    <p className="chat-list__notice chat-list__sync" role="status" hidden={text === null}>
-      {text}
+    <p className="chat-list__notice chat-list__sync" role="status" hidden={parts.length === 0}>
+      {parts.join(" ")}
+      {ownLimit ? (
+        <>
+          {" "}
+          <button
+            type="button"
+            className="chat-list__link"
+            onClick={() => {
+              openSettingsSection("chatNotifications");
+            }}
+          >
+            {t("list.syncOwnLimitSetting")}
+          </button>
+        </>
+      ) : null}
     </p>
   );
 }

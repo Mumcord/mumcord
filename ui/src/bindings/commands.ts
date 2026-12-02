@@ -548,8 +548,9 @@ export const commands = {
 	/**  "Save history" switch per server (default on). */
 	historySetSaving: (serverId: number, enabled: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("history_set_saving", { serverId, enabled }, options)),
 	/**
-	 *  "Load earlier messages" (FR-1.60): asks other Mumcord users for the channel's messages
-	 *  from before the user started receiving it live. The channel must be the own or a followed
+	 *  "Load earlier messages" (FR-1.60, spec 16 FR-16.16): asks other Mumcord users and history
+	 *  bots for the next page of the channel's messages from before the user started receiving it
+	 *  live; every call continues below the page before. The channel must be the own or a followed
 	 *  one (`notFound` otherwise); `serverTooOld` on servers that cannot forward plugin data.
 	 *  Progress arrives as `historySyncStatus`, messages as `historySynced`.
 	 */
@@ -2792,12 +2793,31 @@ export type HistoryItem = {
 
 export type HistoryScope = { kind: "conversation"; serverId: number; conversation: Conversation } | { kind: "server"; serverId: number } | { kind: "all" };
 
-/**  A channel's history sync started (`running: true`) or ended with `added` new messages. */
+/**  How a channel's history sync ended (spec 16, section 5.1). */
+export type HistorySyncEnd = 
+/**  Holders have older messages still: "Load earlier messages" brings the next page. */
+"more" | 
+/**  Nobody who is connected offers anything older. */
+"exhausted" | 
+/**  The automatic history deletion of this device keeps nothing older (`limitDays`). */
+"ownLimit" | 
+/**  Every holder refused or dropped out, or the page stayed incomplete. */
+"failed";
+
+/**
+ *  A channel's history sync is running (`added` messages so far; `holder` names the person
+ *  with the largest offer once known) or ended with `added` new messages and `end`. An end
+ *  `more` also arrives without a sync when someone connected who may hold older messages.
+ */
 export type HistorySyncStatus = {
 	serverId: number,
 	channelId: number,
 	running: boolean,
 	added: number,
+	holder: string | null,
+	end: HistorySyncEnd | null,
+	/**  With the end `ownLimit`: the days the automatic history deletion keeps. */
+	limitDays: number | null,
 };
 
 /**

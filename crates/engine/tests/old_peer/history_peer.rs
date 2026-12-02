@@ -102,6 +102,7 @@ async fn main() {
                 channel_id,
                 running: false,
                 added,
+            ..
             } if channel_id == channel => {
                 println!("{}", serde_json::json!({ "done": added }));
                 break;

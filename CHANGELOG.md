@@ -50,6 +50,7 @@
 
 - Settings → Account & Identity has a "Send to your phone…" button in every build, for the Mumcord Android app: it shows the identities you choose, and optionally your server list, as a loop of QR codes together with an 8-digit code to type on the phone, valid for 2 minutes. Nothing is sent over a network, and saved server passwords and channel access tokens are never included
 - Simplified Chinese (简体中文) as a UI language, in the language picker and the tray menu. Mumcord picks it automatically when the system language is Chinese (China, Singapore or Simplified script); Traditional Chinese systems keep their next preferred language. Thanks to @zenggetothere for the translation (#933)
+- "Load earlier messages" now pages through a channel's older history instead of stopping after the newest 500 messages, and no longer asks for the last 7 days only (issue #970, first part of the new history sync): every click brings the next page, a page loads with the name of the person it comes from and a count, and at the end a line says why nothing more comes ("No earlier messages available right now.", your own "delete history after N days" setting with a link to it, or "Could not load earlier messages." with "Try again"). Other people's Mumcord still shares at most its last 7 days, exactly as before; history older than that needs a history bot on the server that offers it. Thanks to @timothysu for the idea (Mumcord/mumbot#89)
 
 ### Changed
 
