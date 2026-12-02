@@ -58,6 +58,9 @@ of the specs and what has shipped.
   plugin web pages (0.8.0).
 - `14-hwcodec-crate-specification.md` — the video encoders and decoders as the standalone
   open-source crate `hwcodec` (0.9.0). With brainstorming and tasks. Lives in its own repository.
+- `18-companion-update-notice-specification.md` — tells server admins when the optional companions
+  Mumbot and Mumpeer on their server are outdated (issue #962, planned for 0.11.0). Mumcord only
+  informs; it never updates a companion.
 
 ## Current state
 
