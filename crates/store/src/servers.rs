@@ -630,6 +630,9 @@ mod tests {
         store.set_trusted_cert(id, "ab:cd").expect("trust");
         store.follow_channel(id, "Root/Games", 1).expect("follow");
         store
+            .set_channel_listening(id, "Root/Games", true)
+            .expect("listen");
+        store
             .set_person_setting(
                 id,
                 "hash",
@@ -659,6 +662,7 @@ mod tests {
         for table in [
             "trusted_cert",
             "followed_channel",
+            "listened_channel",
             "person_setting",
             "chat_message",
         ] {
