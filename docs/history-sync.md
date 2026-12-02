@@ -28,7 +28,8 @@ Rules for a locked channel:
   enough. This is checked for `areq`, for `hreq` and again before sending messages for `get`.
   An open answer ends as soon as the requester leaves the channel. Everything else stays as it
   is: messages only from before the requester started receiving the channel live, at most
-  7 days and 500 messages, the per-person request budget and the limit of open answers.
+  500 messages per answer and, for a Mumcord client, at most 7 days back (see "How far back"
+  below), the per-person request budget and the limit of open answers.
 - **Answerers holding access tokens** also ask for the password proof (below) before they send
   the hash list. A client cannot tell a password channel from one locked by groups, so an
   answerer with at least one token asks for the proof for every locked channel.
@@ -127,12 +128,43 @@ A `part` carries stored bodies as sanitized HTML, so inline pictures used to tra
 - **Requester:** stores and shows the body with placeholders of the right size, then fetches each missing picture from the holder through the full-image path (direct stream kind 1, else `mumcord.image` plugin data), one at a time and spaced to the holder's request limit. Bytes must match hash, size, type and pixel size; pictures already in the local image cache are not fetched. The arrived picture is written back into every stored message of the channel that waits for it, and the message is sent to the UI again (`historySynced`, same id). A message still waiting for a picture counts as known only by its text key, so the next sync fetches it again and retries the picture without storing a second copy. With "Load full-size images from others" off, the placeholder offers a manual load.
 - **Holder:** answers with references only while "Offer my full-size images" is on and only to requesters that announced `histimg`; everybody else gets the full bodies exactly as before. A picture is served by hash only to a requester that was sent a message containing it (a grant per requester and picture, valid for an hour after last use) and only while it may still read that message: a locked channel only while the requester is inside, with the own Enter permission confirmed where the password proof was used. Pictures of private chats are never granted. Any other request is answered like an unknown hash.
 
+## How far back (0.11.0, spec 16 phase A)
+
+- **Requesters** no longer ask for the last 7 days only. `from` in `areq` and `hreq` is `0`
+  unless the user cleared the channel (the time of the clear plus 5 s) or has "Delete chat
+  history older than N days" on (the start of that window). Nothing older than that start is
+  asked for or stored.
+- **A Mumcord client that answers** still shares at most its last **7 days**: it raises `from`
+  to `now − 7 days` for every request, exactly as before. People's own computers do not hand
+  out their whole stored history. Its automatic deletion may keep even less.
+- **A history bot** may answer further back: as far as its operator allows. That is the only
+  way to read history older than 7 days. A holder that keeps a 7-day limit simply has nothing
+  older to offer; a requester never treats that as an error.
+- **Pages.** An answer holds the holder's newest 500 messages of the asked range (`avail`
+  reports how many it has in the whole range). The requester remembers per channel where the
+  page of a holder that has more ended and asks for `[from, end of that page]` on the next
+  "Load earlier messages", so pages follow each other without gaps, whatever is already
+  stored locally. The millisecond a page ended at is asked for again and removed as a
+  duplicate. A page that brought nothing new (everything was stored already) is followed by
+  the next one without another click. Pages the user asks for are spaced to the holders'
+  request budget (two requests per page and holder, one request per 5 s, burst 6), because a
+  holder out of budget stays silent and would look like the end of the history.
+- **The end of the list** is reported with `historySyncStatus.end`: `more` (another page can
+  be asked for), `exhausted` (nobody connected offers anything older; offered again as soon
+  as someone new connects), `ownLimit` (the own deletion window starts here, with
+  `limitDays`) or `failed` (every holder refused or dropped out, or the page stayed
+  incomplete; asking again repeats the page). While a page loads, the event names the holder
+  with the largest offer and counts the messages added so far.
+
 ## Compatibility
 
 - Older Mumcord requesters never answer `chal`: they get no history from answerers with
   tokens (fail closed). Answerers without tokens still answer them while they are inside.
 - Older Mumcord answerers do not know these rules and still answer listeners. Only updating
   them closes the leak on their side.
+- Requesters before 0.11.0 ask for 7 days only. Holders of every version honor a `from` of
+  `0`: a Mumcord client clamps it to its 7 days, so a new requester gets from an old client
+  exactly what an old requester got.
 - The server forwards plugin data and can read it. That is accepted: the server admin sets the
   password anyway. Encrypting history to the requester's certificate is a possible later
   improvement and out of scope here.
