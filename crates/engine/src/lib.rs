@@ -11,6 +11,7 @@ pub mod camera;
 pub mod channel_acl;
 pub mod channel_admin;
 pub mod chat;
+mod companion;
 pub mod crash;
 pub mod diag;
 pub mod files;
