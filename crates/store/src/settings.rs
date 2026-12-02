@@ -716,6 +716,10 @@ pub struct Settings {
     /// Noise suppression backend (Settings → Voice); only the selected one processes the mic.
     pub noise_suppression_backend: NoiseBackend,
     pub echo_cancellation: bool,
+    /// Lets the echo canceller also remove the sound of other applications, by using the sound
+    /// of the whole output device as its reference (specs/20, FR-20.1). Needs
+    /// `echo_cancellation`; never changed by the app itself.
+    pub system_echo_reference: bool,
     pub auto_gain: bool,
     /// Manual microphone gain in percent, 0–200 (100 = unchanged); the voice-bar popover slider.
     pub input_gain_percent: u16,
@@ -1118,6 +1122,7 @@ impl Default for Settings {
             noise_suppression: true,
             noise_suppression_backend: NoiseBackend::default(),
             echo_cancellation: true,
+            system_echo_reference: false,
             auto_gain: true,
             input_gain_percent: 100,
             output_volume_percent: 100,
@@ -1424,6 +1429,7 @@ mod tests {
         let defaults = store.settings().expect("load");
         assert_eq!(defaults, Settings::default());
         assert!(defaults.noise_suppression && defaults.echo_cancellation && defaults.auto_gain);
+        assert!(!defaults.system_echo_reference);
         assert_eq!(defaults.noise_suppression_backend, NoiseBackend::Standard);
         assert_eq!(defaults.talk_mode, TalkMode::VoiceActivation);
         assert_eq!(defaults.voice_activation, VoiceActivation::Automatic);

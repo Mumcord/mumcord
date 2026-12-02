@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64, Ordering};
 
 use super::noise_suppression::{
     Backend, BackendBuilder, SuppressionBackend, SuppressionLevel, build_backend,
@@ -48,6 +48,10 @@ impl Level {
 #[derive(Debug)]
 pub struct DspControls {
     echo_cancellation: AtomicBool,
+    system_echo_reference: AtomicBool,
+    system_reference_active: AtomicBool,
+    system_reference_frames: AtomicU64,
+    system_reference_fallbacks: AtomicU32,
     noise_suppression: AtomicBool,
     noise_backend: AtomicU32,
     suppression_level: AtomicU32,
@@ -83,6 +87,10 @@ impl Default for DspControls {
     fn default() -> Self {
         Self {
             echo_cancellation: AtomicBool::new(true),
+            system_echo_reference: AtomicBool::new(false),
+            system_reference_active: AtomicBool::new(false),
+            system_reference_frames: AtomicU64::new(0),
+            system_reference_fallbacks: AtomicU32::new(0),
             noise_suppression: AtomicBool::new(true),
             noise_backend: AtomicU32::new(Backend::default().code()),
             suppression_level: AtomicU32::new(SuppressionLevel::default().code()),
@@ -116,6 +124,48 @@ impl DspControls {
 
     pub fn echo_cancellation(&self) -> bool {
         self.echo_cancellation.load(Ordering::Relaxed)
+    }
+
+    /// Lets the echo canceller use the system reference (the sound of the whole output device)
+    /// instead of the own playback while a chain has one and it delivers. Has no effect without
+    /// echo cancellation or in low-latency mode.
+    pub fn set_system_echo_reference(&self, on: bool) {
+        self.system_echo_reference.store(on, Ordering::Relaxed);
+    }
+
+    pub fn system_echo_reference(&self) -> bool {
+        self.system_echo_reference.load(Ordering::Relaxed)
+    }
+
+    /// Whether the echo canceller is fed from the system reference right now. `false` while the
+    /// option is on means the capture is not delivering and the own playback is used instead.
+    pub fn system_reference_active(&self) -> bool {
+        self.system_reference_active.load(Ordering::Relaxed)
+    }
+
+    /// System reference frames the echo canceller has been fed with.
+    pub fn system_reference_frames(&self) -> u64 {
+        self.system_reference_frames.load(Ordering::Relaxed)
+    }
+
+    /// Times the system reference stopped delivering and the chain went back to the own
+    /// playback. Counted instead of logged because the processing path must not log.
+    pub fn system_reference_fallbacks(&self) -> u32 {
+        self.system_reference_fallbacks.load(Ordering::Relaxed)
+    }
+
+    pub(super) fn publish_system_reference_active(&self, active: bool) {
+        self.system_reference_active
+            .store(active, Ordering::Relaxed);
+    }
+
+    pub(super) fn count_system_reference_frame(&self) {
+        self.system_reference_frames.fetch_add(1, Ordering::Relaxed);
+    }
+
+    pub(super) fn count_system_reference_fallback(&self) {
+        self.system_reference_fallbacks
+            .fetch_add(1, Ordering::Relaxed);
     }
 
     pub fn set_noise_suppression(&self, on: bool) {
