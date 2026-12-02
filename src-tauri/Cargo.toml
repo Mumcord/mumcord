@@ -34,7 +34,7 @@ base64 = "0.23"
 # and only bundles the tray library (libayatana-appindicator3) into the AppImage when it sees
 # `tray-icon` here. `macos-private-api`: a transparent webview background for the overlay
 # window (FR-1.44) on macOS.
-tauri = { version = "2.12", features = ["tray-icon", "macos-private-api"] }
+tauri = { version = "2.13", features = ["tray-icon", "macos-private-api"] }
 tauri-plugin-deep-link.workspace = true
 tauri-plugin-dialog.workspace = true
 # Native message when the profile is too new to start the app (issue #510).
@@ -122,7 +122,7 @@ windows = { version = "0.62", features = ["Foundation", "Media_Control"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 # `unstable`: plugin frames as child web views of the main window (plugins/child_webview.rs).
-tauri = { version = "2.12", features = ["macos-private-api", "unstable"] }
+tauri = { version = "2.13", features = ["macos-private-api", "unstable"] }
 # WKWebView runtime features (plugin frame measures, see plugins/webview.rs).
 objc2.workspace = true
 # Mouse-button push-to-talk: listen-only event tap and the Accessibility check.
@@ -131,7 +131,7 @@ core-foundation.workspace = true
 
 [dev-dependencies]
 # `tauri::test` mock app for the X11 push-to-talk check.
-tauri = { version = "2.12", features = ["test"] }
+tauri = { version = "2.13", features = ["test"] }
 tempfile.workspace = true
 # Signs throwaway update bundles in the updater tests (issue #168); never used to ship.
 minisign = "0.10"

@@ -240,8 +240,8 @@ windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Securit
 # Linux desktop portals (Wayland global shortcuts)
 ashpd = "0.14"
 # XDG activation token so the desktop may raise the window a portal call opens (already in the tree via Tauri).
-# Keep gdk/gtk on Tauri and WebKitGTK's 0.18 series: 0.19 links a different GLib series.
-gdk = "0.18"
+# Keep gdk/gtk on Tauri and WebKitGTK's 0.19 series: only one version may link GTK.
+gdk = "0.19"
 # Desktop notifications for new messages (FR-1.48c): the freedesktop notification service on D-Bus,
 # talked to directly for click actions and per-channel replacement (zbus and futures-util are
 # already in the tree via ashpd; gtk via Tauri, used to hand the activation token to the window).
@@ -249,10 +249,10 @@ zbus = { version = "6.1", default-features = false, features = ["tokio", "proxy"
 futures-util = { version = "0.3", default-features = false }
 # Desktop launchers for links, run with the host environment inside an AppImage (issue #9).
 open = "5.4"
-gtk = "0.18"
+gtk = "0.19"
 # The WebKitGTK web view, for the signals a page's full-screen request needs (issue #419).
 # The same version Tauri's wry runtime already links.
-webkit2gtk = "2.0"
+webkit2gtk = "3"
 # Desktop notifications on Windows and macOS (show only; no click callback there).
 notify-rust = { version = "4.18", default-features = false }
 
@@ -278,14 +278,13 @@ tempfile = "3"
 proptest = "1"
 
 # Tauri
-tauri-build = { version = "2.7", features = [] }
+tauri-build = { version = "2.8", features = [] }
 tauri-plugin-single-instance = { version = "2.5", features = ["deep-link"] }
 tauri-plugin-deep-link = "2.6"
 tauri-plugin-global-shortcut = "2.4"
-tauri-plugin-dialog = "2.8"
+tauri-plugin-dialog = "2.9"
 # The same build tauri-plugin-dialog uses, for a message before Tauri starts.
-# 0.18's GTK3 backend needs gtk-sys 0.19, which conflicts with Tauri's 0.18.
-rfd = { version = "0.17", default-features = false, features = ["gtk3", "common-controls-v6"] }
+rfd = { version = "0.18", default-features = false, features = ["gtk3", "common-controls-v6"] }
 tauri-plugin-opener = "2.7"
 tauri-plugin-clipboard-manager = "2.5"
 tauri-plugin-updater = { version = "2.10", default-features = false, features = ["rustls-tls", "zip"] }

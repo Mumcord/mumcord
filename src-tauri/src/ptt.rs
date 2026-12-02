@@ -806,7 +806,7 @@ fn gtk_activation_token() -> Option<String> {
             return None;
         }
     };
-    usable_token(context.startup_notify_id(&info, &[]).as_deref())
+    usable_token(context.startup_notify_id(Some(&info), &[]).as_deref())
 }
 
 /// An empty startup id means the display has no way to hand out tokens.

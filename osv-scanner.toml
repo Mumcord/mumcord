@@ -4,14 +4,6 @@
 # Every entry is a transitive dependency we cannot update without a fix upstream.
 
 [[IgnoredVulns]]
-id = "RUSTSEC-2024-0429"
-reason = "glib 0.18 via Tauri's GTK 3 stack, which is pinned to gtk-rs 0.18; the fix needs glib 0.20 (#93)"
-
-[[IgnoredVulns]]
-id = "RUSTSEC-2024-0370"
-reason = "proc-macro-error is unmaintained (no vulnerability); pulled in by glib-macros 0.18 in the same GTK 3 stack (#131)"
-
-[[IgnoredVulns]]
 id = "RUSTSEC-2024-0436"
 reason = "paste is unmaintained (no vulnerability); compile-time macro used by specta and tauri-specta (#131)"
 
