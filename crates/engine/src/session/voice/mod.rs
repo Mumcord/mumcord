@@ -4,3 +4,4 @@
 mod devices;
 mod mic_test;
 mod pipeline;
+mod server;
