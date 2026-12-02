@@ -4559,6 +4559,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "mumcord-mumble-plugins"
+version = "0.10.1"
+
+[[package]]
 name = "mumcord-overlay-ipc"
 version = "0.10.1"
 dependencies = [

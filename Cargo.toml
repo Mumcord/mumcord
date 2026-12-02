@@ -6,6 +6,7 @@ members = [
     "crates/store",
     "crates/engine",
     "crates/positional",
+    "crates/mumble-plugins",
     "crates/overlay-ipc",
     "crates/overlay-layer",
     "crates/p2p",
@@ -37,6 +38,7 @@ mumcord-audio = { path = "crates/audio" }
 mumcord-store = { path = "crates/store", version = "0.10" }
 mumcord-engine = { path = "crates/engine" }
 mumcord-positional = { path = "crates/positional" }
+mumcord-mumble-plugins = { path = "crates/mumble-plugins" }
 mumcord-overlay-ipc = { path = "crates/overlay-ipc" }
 mumcord-p2p = { path = "crates/p2p" }
 # No default features: the engine switches the codecs on (its features `vp9`, `av1-decode` and
