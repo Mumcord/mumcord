@@ -1,0 +1,19 @@
+{
+  "card": {
+    "label": "{{plugin}} De' 'aplo'",
+    "showMore": "latlh yI'ang",
+    "showLess": "puS yI'ang"
+  },
+  "via": "{{plugin}} vegh",
+  "supersede": {
+    "showText": "mu'tlhegh wa'DIch yI'ang",
+    "hideText": "mu'tlhegh wa'DIch yISo'",
+    "hiddenBy": "So'pu' {{plugin}}"
+  },
+  "command": {
+    "group": "chelwI' ra'mey",
+    "keys": "↑↓ yIwIv · Tab yIrInmoH · Enter yIqaSmoH · Esc yISoQmoH",
+    "unavailable": "DaH ra'vam lo'laHbe'lu'.",
+    "failed": "ra'vam qaSmoHlaHbe'lu'. yInIDqa'."
+  }
+}

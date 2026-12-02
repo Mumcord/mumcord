@@ -1,4 +1,5 @@
 import "./connectionQuality.css";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { UserStats } from "../../bindings/commands";
 import { useEffect, useId, useState, type ReactNode } from "react";
@@ -19,6 +20,16 @@ function clientText(stats: UserStats, announced: string | null): string | null {
   return text ? cap(text) : null;
 }
 
+/**
+ * Name of a figure over the server's rolling window (Mumble 1.6), e.g. "Packet loss (last 5
+ * min)": whole minutes where the window is a multiple of a minute, seconds otherwise.
+ */
+function rollingName(t: TFunction<"members">, figure: "loss" | "late", windowSecs: number): string {
+  return windowSecs % 60 === 0
+    ? t(`quality.${figure}RollingMinutes`, { minutes: windowSecs / 60 })
+    : t(`quality.${figure}RollingSeconds`, { seconds: windowSecs });
+}
+
 function osText(stats: UserStats): string | null {
   if (!stats.os) return null;
   return cap(stats.osVersion ? `${stats.os} ${stats.osVersion}` : stats.os);
@@ -27,7 +38,8 @@ function osText(stats: UserStats): string | null {
 /**
  * Connection section of a person (FR-2.25b): one row with the quality level, expanding to ping,
  * packet loss, bandwidth, UDP/TCP, client and OS (FR-2.25), plus how an open peer-to-peer
- * connection runs (FR-4.19). Fields the server did not return are left out.
+ * connection runs (FR-4.19). Loss and late packets are also listed over the server's recent
+ * time window when a Mumble 1.6 server sends it. Fields the server did not return are left out.
  */
 export function ConnectionQuality({
   session,
@@ -56,8 +68,19 @@ export function ConnectionQuality({
       rows.push([t("quality.ping"), t("quality.ms", { value: Math.round(stats.pingMs) })]);
     if (stats.lossPercent !== null)
       rows.push([t("quality.loss"), t("quality.percent", { value: stats.lossPercent.toFixed(1) })]);
+    const rolling = stats.rolling;
+    if (rolling && rolling.lossPercent !== null)
+      rows.push([
+        rollingName(t, "loss", rolling.windowSecs),
+        t("quality.percent", { value: rolling.lossPercent.toFixed(1) }),
+      ]);
     if (stats.latePercent !== null)
       rows.push([t("quality.late"), t("quality.percent", { value: stats.latePercent.toFixed(1) })]);
+    if (rolling && rolling.latePercent !== null)
+      rows.push([
+        rollingName(t, "late", rolling.windowSecs),
+        t("quality.percent", { value: rolling.latePercent.toFixed(1) }),
+      ]);
     if (stats.bandwidthKbps !== null)
       rows.push([t("quality.bandwidth"), t("quality.kbps", { value: stats.bandwidthKbps })]);
     if (stats.transport !== null)

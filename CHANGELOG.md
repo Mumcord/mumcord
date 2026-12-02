@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-01
+
+### Added
+
+- Hindi (हिन्दी) as a UI language, in the language picker and the tray menu. Mumcord picks it automatically when the system language is Hindi
+- Klingon (tlhIngan Hol, in the Latin transcription) as a UI language, in the language picker and the tray menu (issue #947). It is only used when you pick it in Settings → General; Mumcord never chooses it from the system language
+- When a Mumble 1.6 server takes no new connections at the moment (for example while its database is read-only), Mumcord says so in plain words, in every language, instead of showing a generic refusal (issue #955).
+- The server info shows a new row "Mumpeer version" next to the relay rows: the version of the optional relay (mumpeer) a server runs, which makes relay problems easier to pin down. The version travels as an optional extra field (`rv`) of the existing relay announcement, so it needs a mumpeer and mumbot that report it; with older ones the row shows "—", and on a server without a relay the row is not shown. Nothing changes on the Mumble server, and older Mumcord versions ignore the field (issue #959)
+- On Mumble 1.6 servers, a person's connection details also show packet loss and late packets over the server's recent time window (for example the last 5 minutes), next to the figures since they connected; this tells you how the connection is doing right now. Older servers do not send these figures, so nothing changes there (issue #955).
+
+### Fixed
+
+- Screen shares and cameras sent through a relay that offers the newer media link format (mumpeer 0.3.0 and later) show a picture again (issue #956). A viewer's request for a fresh full picture, which the app sends on nearly every watch, and a camera tile's size report went out in the old format; the relay could not read them and closed that viewer's link, so the viewer saw nothing and the sharer kept re-keying with zero viewers. They now use the format of the link; relays with the old format behave as before
+- The log no longer says "relay handshake failed" when a relay broadcast simply ends; that line now reads "broadcast control stream ended"
+
+### Internal
+
+- The local test environment can start a Mumble 1.6 release candidate server (`testenv/up.sh v16`, 1.6.1001) next to the 1.5, 1.4 and 1.3 servers.
+- `mumble-client-protocol` 0.1 → 0.2, the release that knows the Mumble 1.6 additions to the protocol; the "no new connections" refusal is now recognised by its name. Bans and user statistics behave as before.
+
+## [0.10.0] - 2026-11-30
+
 ### Added
 
 - The activity log and its notices say "{name} was kicked by {name}" or "was banned by {name}" when the server removes someone with a kick or ban, instead of a plain "disconnected"; who did it comes from the standard Mumble `UserRemove` message
@@ -29,6 +51,7 @@
 
 ### Fixed
 
+- FreeBSD: the package now depends on `libayatana-appindicator`, the tray icon library. Without it installed, Mumcord quit right after starting.
 - Windows: two likely causes of screen sharing crashing Mumcord within seconds (`STATUS_HEAP_CORRUPTION`, issue #931) are fixed. The screen capture now protects its graphics device while the capture and the encoder use it from different threads, and a resolution change (for example stepping down from 720p to 480p on a slow connection) now starts a fresh video encoder instead of resizing the running VP9 encoder in place, which is known to corrupt the video library's memory. A fresh encoder begins with a full picture, just as a resize did
 - Importing an identity file with a wrong password says that the password is not correct, instead of the same message as for a file that holds no identity
 - The MUMCORD lettering at the top of the install script lines up again
@@ -46,6 +69,7 @@
 
 ### Internal
 
+- Release workflow: building, signing and smoke testing are separate jobs, so a failed signature, notarization or smoke test is repeated with "Re-run failed jobs" without recompiling (issue #948). Signing, notarization, the SimplySign login, the FreeBSD VM start and `pkg install` retry with backoff, and the FreeBSD package is smoke-tested in a fresh VM.
 - Engine: `identity_import_bytes` and `identity_export_bytes` import and export identities without a file (for the phone apps), and a server that iOS keeps from the local network is reported as "local network blocked", like on macOS
 - Crash reports: `crash::record_foreign` records an exception of the phone apps (kind "foreign exception", exception types only, never their messages, stack cut at 64 KiB); `crash::install` takes the app's private folders to shorten and ignores `HOME=/`; Android and iOS keep only the newest "unexpected exit" report; test builds (feature `test-backend`) can send uploads to a local loopback server through `MUMCORD_CRASH_UPLOAD_URL`, release builds always use the crash server
 - Engine: `reconnect_now` reconnects a server at once for an app that just got a working network again: it ends the wait before the next attempt, or drops a connection whose socket may be dead after a network change, and returns to the last channel with the own mute and deafen
@@ -828,6 +852,8 @@ _**License change:** Mumcord is licensed under the GNU AGPL-3.0 only from this v
 
 _First release._
 
+[0.10.1]: https://github.com/Mumcord/mumcord/releases/tag/v0.10.1
+[0.10.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.10.0
 [0.9.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.9.0
 [0.8.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.8.0
 [0.7.2]: https://github.com/Mumcord/mumcord/releases/tag/v0.7.2

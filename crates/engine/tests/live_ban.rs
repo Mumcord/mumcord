@@ -11,6 +11,10 @@
 //!   after it, again without a word. The engine retries, counts these short connections and
 //!   gives up instead of logging in again and again.
 //!
+//! Mumble 1.6 differs in the last point (issue #955): it closes a connection with a banned
+//! certificate before the login, still without a word, so that is `ServerUnreachable` too and is
+//! not retried. The assertions below describe 1.4 and 1.5; against 1.6 the last part fails.
+//!
 //! The quick ban covers the address every local client shares, so the list is emptied before
 //! anything is asserted: a failing assertion must not leave the test server unreachable.
 // FreeBSD: see the note on the mumbot dev-dependency in Cargo.toml.

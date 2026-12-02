@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { PhysicalPosition } from "@tauri-apps/api/dpi";
 import type { DragDropEvent } from "@tauri-apps/api/webview";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MockApi } from "../../api";
@@ -29,7 +30,7 @@ function emit(payload: DragDropEvent) {
 }
 
 function at(x: number, y: number) {
-  return { x, y } as Extract<DragDropEvent, { type: "over" }>["position"];
+  return new PhysicalPosition(x, y);
 }
 
 function chip(id: number, overrides: Partial<FileChip> = {}): FileChip {
@@ -92,6 +93,7 @@ const RELAY_NONE: RelayInfo = {
   fingerprint: null,
   previousFingerprint: null,
   registeredOnly: false,
+  version: null,
 };
 
 describe("chipStatus", () => {
@@ -192,6 +194,7 @@ describe("Composer file sharing", () => {
       fingerprint: null,
       previousFingerprint: null,
       registeredOnly: true,
+      version: null,
     });
     setup(CHANNEL);
     await waitFor(() => {

@@ -133,19 +133,19 @@ describe("follow all", () => {
     fireEvent.click(menuButton);
     fireEvent.click(await screen.findByRole("menuitem", { name: "Follow all channels" }));
     // Mock: limit 2; Root, Raid and AFK are followable, Lobby is the own voice channel.
-    await waitFor(() =>
+    await waitFor(() => {
       expect(screen.getByRole("status")).toHaveTextContent(
         "Followed 2 channels. 1 skipped: limit reached.",
-      ),
-    );
+      );
+    });
     expect(screen.getAllByRole("button", { name: /^Unfollow/ })).toHaveLength(2);
     expect(screen.queryByRole("button", { name: "Unfollow Lobby" })).toBeNull();
 
     fireEvent.contextMenu(menuButton);
     fireEvent.click(await screen.findByRole("menuitem", { name: "Unfollow all channels" }));
-    await waitFor(() =>
-      expect(screen.getByRole("status")).toHaveTextContent("Unfollowed all channels."),
-    );
+    await waitFor(() => {
+      expect(screen.getByRole("status")).toHaveTextContent("Unfollowed all channels.");
+    });
     expect(screen.queryAllByRole("button", { name: /^Unfollow/ })).toHaveLength(0);
   });
 

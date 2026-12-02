@@ -165,6 +165,29 @@ pub struct RelayAnnouncement {
     pub media: bool,
 }
 
+/// Longest relay version accepted from an announcement.
+const MAX_RELAY_VERSION_LEN: usize = 32;
+
+/// The version of the relay software a `relay` announcement carries (wire `rv`, #959), for
+/// display only: trimmed, printable ASCII and at most 32 characters. `None` when the sender
+/// announces none (an older relay or bot) or the value is anything else, because it comes from
+/// another client and ends up in the UI.
+///
+/// `bytes` is the announcement as received, the input of [`PeerMessage::decode`]. The version is
+/// read here and is not a field of [`RelayAnnouncement`], because a new field there would break
+/// every crate that builds the struct with a literal (the relay bot does).
+pub fn relay_version(bytes: &[u8]) -> Option<String> {
+    if bytes.len() > MAX_PEER_BYTES {
+        return None;
+    }
+    let wire: RelayVersionWire = parse(bytes).ok()?;
+    let version = wire.rv?;
+    let version = version.as_str()?.trim();
+    let printable = version.bytes().all(|b| b == b' ' || b.is_ascii_graphic());
+    (!version.is_empty() && version.len() <= MAX_RELAY_VERSION_LEN && printable)
+        .then(|| version.to_owned())
+}
+
 impl RelayAnnouncement {
     /// Whether the relay may be used for `relay_use`. An announcement without `u` comes from a
     /// bot older than plugin data: it allows every use except [`RelayUse::PluginData`].
@@ -471,6 +494,13 @@ struct RelayWire {
     reg: bool,
     #[serde(default, skip_serializing_if = "is_zero_u8")]
     mv: u8,
+}
+
+#[derive(Deserialize)]
+struct RelayVersionWire {
+    /// Any JSON value, so that a version of the wrong type reads as "none", like a missing one.
+    #[serde(default)]
+    rv: Option<serde_json::Value>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -1668,5 +1698,42 @@ mod tests {
         let encoded =
             String::from_utf8(PeerMessage::Relay(relay).encode().expect("encode")).expect("utf8");
         assert!(encoded.contains(r#""reg":true"#));
+    }
+
+    #[test]
+    fn the_relay_version_is_optional_and_only_accepted_as_short_printable_text() {
+        // #959
+        let version = |extra: &str| {
+            let json = format!(
+                r#"{{"v":1,"t":"relay","host":"r.example","udp":1,"tcp":2,"fp":"{}","state":"up","seq":1{extra}}}"#,
+                "0".repeat(64)
+            );
+            assert!(
+                matches!(
+                    PeerMessage::decode(json.as_bytes()),
+                    Ok(PeerMessage::Relay(_))
+                ),
+                "the announcement stays valid whatever the version: {json}"
+            );
+            relay_version(json.as_bytes())
+        };
+        assert_eq!(version(""), None, "older relay or bot");
+        assert_eq!(version(r#","rv":"0.3.1""#).as_deref(), Some("0.3.1"));
+        assert_eq!(version(r#","rv":" 0.3.1 ""#).as_deref(), Some("0.3.1"));
+        assert_eq!(version(r#","rv":"   ""#), None);
+
+        let longest = "1".repeat(MAX_RELAY_VERSION_LEN);
+        assert_eq!(
+            version(&format!(r#","rv":"{longest}""#)),
+            Some(longest.clone())
+        );
+        assert_eq!(version(&format!(r#","rv":"{longest}1""#)), None, "too long");
+
+        assert_eq!(version(r#","rv":"0.3\n.1""#), None, "control character");
+        assert_eq!(version(r#","rv":"0.3\u0000""#), None);
+        assert_eq!(version(r#","rv":"0.3\u007f""#), None);
+        assert_eq!(version(r#","rv":"<b>1</b>\u00e4""#), None, "not ASCII");
+        assert_eq!(version(r#","rv":3"#), None, "not a text");
+        assert_eq!(relay_version(b"not json"), None);
     }
 }

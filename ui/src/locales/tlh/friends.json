@@ -1,0 +1,18 @@
+{
+  "title": "juppu'",
+  "item": "{{name}}, {{status}}",
+  "online": "naDev",
+  "onlineIn": "{{channel}}Daq naDev",
+  "onlineOnServer": "{{server}}Daq naDev",
+  "inChannelOnServer": "{{channel}}Daq · {{server}}",
+  "offline": "naDevbe'",
+  "lastSeen": "naDevbe', {{when}} leghlu'pu'",
+  "friend": "jup",
+  "friendHint": "naDevDI' 'ang, 'ej QIn peghmeylIj pol.",
+  "noCertificate": "ngu'meH chaw' ghajbe'chugh ghot, jup mojlaHbe'; ngu'qa'laHbe'mo' Mumcord.",
+  "add": "jup yIchel",
+  "remove": "jup yIteq",
+  "failed": "jup choHlaHbe'. yInIDqa'.",
+  "join": "yImuv",
+  "joinFriend": "{{name}} Qum He yImuv"
+}

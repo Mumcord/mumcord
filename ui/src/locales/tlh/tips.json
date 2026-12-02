@@ -1,0 +1,53 @@
+{
+  "label": "Aaron, qeSwI'",
+  "greeting": {
+    "title": "nuqneH! Aaron jIH!",
+    "body": "axolotl jIH, 'ej Mumcord vISov. leng nom DaneH'a'? wa' tup neH. DaH DaneHbe'chugh, SeHlaw → Mumcord De' → qeSmey DaqDaq HInej.",
+    "start": "HI'ang",
+    "later": "DaH ghobe'"
+  },
+  "progress": "qeS {{current}}/{{total}}",
+  "back": "yIchegh",
+  "next": "veb",
+  "done": "rIn",
+  "skip": "leng yIjuS",
+  "close": "qeSmey yISoQmoH",
+  "tips": {
+    "servers": {
+      "title": "jabwI'meylIj",
+      "body": "poS HochDaq tlhegh jabwI'meylIj ngaS. + yIlo'; jabwI' chel. nejmeH leQ yIlo'; jabwI'mey Hoch lo'laHbogh tu'. rap poHDaq jabwI'mey law' DararlaH."
+    },
+    "channels": {
+      "title": "Qum Hemey",
+      "body": "cha'logh Qum He yIwIv; ghoghvaD bImuv. wa'logh yIwIvchugh, ja'chuqDaj Dalegh 'ach bImuvbe'. “yItlha'” yIlo'; Qum He De' DaSovtaH."
+    },
+    "talk": {
+      "title": "chay' bIjatlh",
+      "body": "Push-to-talk pagh ghogh vang? SeHlaw → ghogh wab je DaqDaq yIwIv, pagh ghogh qonwI' retlhDaq naQjejHom mach yIlo'; ghogh SeHlaw poSmoH. Push-to-talk vIHwI' leQmey je lo'laH."
+    },
+    "panel": {
+      "title": "lo'wI' SeHlawlIj",
+      "body": "bIng poSDaq ghogh qonwI'lIj Datam, wab Damev, mIllogh qonwI'lIj Dachu' pagh bIrarHa'. retlhDaq naQjejHommey mach latlh wIvmey poSmoH."
+    },
+    "search": {
+      "title": "Hoch yInej",
+      "body": "{{key}} yIlo'; ghotpu' Qum Hemey je Datu', jabwI'mey tIn DaqDaq je."
+    },
+    "chat": {
+      "title": "ja'chuq",
+      "body": "QIn yIjang, yIjatlhqa', ghotpu' @yIpong, mIllogh tamey je yI'ang. bIghItlhtaHvIS, mIw leQmey nargh."
+    },
+    "apps": {
+      "title": "ghunmey",
+      "body": "QIn tlheghDaq “ghunmey” leQ jIH 'angghach, bej ghom pagh mIllogh qonwI' tagh. chelwI'mey latlh chel."
+    },
+    "themes": {
+      "title": "rItlhlIj",
+      "body": "bIng poSDaq SeHlaw leQ Hurgh wov je choH. SeHlaw → rItlhmey latlh rItlhmey ngaS, 'ej jabwI' rItlh nIteb ghajlaH: nIH leQ yIlo' 'ej “rItlh” yIwIv."
+    },
+    "end": {
+      "title": "rIn!",
+      "body": "MumcordDaq yIQuch! SeHlaw → Mumcord De' → qeSmey DaqDaq reH qarI'laH."
+    }
+  }
+}

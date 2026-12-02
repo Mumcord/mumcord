@@ -177,8 +177,8 @@ pub enum Theme {
     Light,
 }
 
-/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, serialised as
-/// ISO 639-1 codes.
+/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi and Klingon,
+/// serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`).
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum Language {
@@ -193,6 +193,7 @@ pub enum Language {
     Fi,
     Fr,
     Ga,
+    Hi,
     Hr,
     Hu,
     It,
@@ -206,11 +207,12 @@ pub enum Language {
     Sk,
     Sl,
     Sv,
+    Tlh,
     Zh,
 }
 
 impl Language {
-    const ALL: [Language; 25] = [
+    const ALL: [Language; 27] = [
         Language::Bg,
         Language::Cs,
         Language::Da,
@@ -222,6 +224,7 @@ impl Language {
         Language::Fi,
         Language::Fr,
         Language::Ga,
+        Language::Hi,
         Language::Hr,
         Language::Hu,
         Language::It,
@@ -235,10 +238,11 @@ impl Language {
         Language::Sk,
         Language::Sl,
         Language::Sv,
+        Language::Tlh,
         Language::Zh,
     ];
 
-    /// ISO 639-1 code as stored in the settings file.
+    /// Language code as stored in the settings file.
     fn code(self) -> &'static str {
         match self {
             Language::Bg => "bg",
@@ -252,6 +256,7 @@ impl Language {
             Language::Fi => "fi",
             Language::Fr => "fr",
             Language::Ga => "ga",
+            Language::Hi => "hi",
             Language::Hr => "hr",
             Language::Hu => "hu",
             Language::It => "it",
@@ -265,6 +270,7 @@ impl Language {
             Language::Sk => "sk",
             Language::Sl => "sl",
             Language::Sv => "sv",
+            Language::Tlh => "tlh",
             Language::Zh => "zh",
         }
     }

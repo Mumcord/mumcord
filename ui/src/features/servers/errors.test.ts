@@ -16,4 +16,10 @@ describe("connection error text", () => {
       "doesn't accept this version of Mumcord",
     );
   });
+
+  it("explains a server that takes no new connections (Mumble 1.6)", () => {
+    expect(connectionErrorText(t, { code: "noNewConnections", message: "" })).toContain(
+      "isn't accepting new connections right now",
+    );
+  });
 });

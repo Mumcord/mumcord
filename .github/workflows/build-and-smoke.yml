@@ -1,12 +1,23 @@
 name: Build and smoke
 
-# Reusable: builds the unsigned bundles (Linux AppImage, Windows NSIS installer and portable zip,
-# macOS DMGs for Apple Silicon and Intel), uploads them as workflow artifacts, then installs each one on a fresh runner and
+# Reusable: builds the bundles (Linux AppImage, .deb and .rpm, Windows NSIS installer and portable
+# zip, macOS DMGs for Apple Silicon and Intel, and for releases the FreeBSD package), uploads them
+# as workflow artifacts, then installs each one on a fresh runner (FreeBSD: a fresh VM) and
 # smoke-tests it against a local Mumble server (scripts/smoke/smoke.sh). Called by
 # test-builds.yml (spec §10, AC-1.30) and release.yml (QA.12). Test builds are never signed.
-# Release builds sign and notarize the macOS DMGs only when the Apple secrets exist, and sign the
-# Windows app and installer with the Certum certificate through SimplySign only when the Certum
-# secrets and variable exist (docs/release-signing.md); without them those bundles are built unsigned.
+#
+# Building, signing and smoke testing are separate jobs connected by artifacts, so "Re-run failed
+# jobs" repeats only the part that failed (RELEASING.md, "If the workflow fails"):
+#   build          compiles; uploads the finished bundles (Linux, and every test build) or, for
+#                  Windows and macOS releases, the compiled app (artifact unbundled-<name>).
+#                  Never sees a signing secret.
+#   sign           releases only, Windows and macOS: bundles the compiled app with signing. macOS
+#                  is signed and notarized only when the Apple secrets exist, Windows is signed
+#                  with the Certum certificate through SimplySign only when the Certum secrets and
+#                  variable exist (docs/release-signing.md); without them those bundles are unsigned.
+#   smoke          installs and tests the bundles the build or sign job uploaded.
+#   freebsd-build  releases (and test builds with the freebsd input): builds the package in a VM.
+#   freebsd-smoke  installs and tests that package in a fresh VM.
 # Release builds also bundle the third-party notices that release.yml regenerated (artifact
 # third-party-notices) and upload the list of bundled native libraries for its SBOM job.
 on:
@@ -39,6 +50,12 @@ on:
           build: the bundles get the last release's version and the app shows dev~<commit>.
         type: string
         default: ""
+      freebsd:
+        description: >-
+          Also build and smoke-test the FreeBSD package in a test build (releases always do). Off
+          by default: the VM build takes about an hour.
+        type: boolean
+        default: false
 
 env:
   CARGO_TERM_COLOR: always
@@ -71,6 +88,8 @@ jobs:
           - name: windows
             os: windows-latest
             args: --bundles nsis --config src-tauri/tauri.onnxruntime.windows.json
+            # This system's Tauri config overlay, also used by the sign job's `tauri bundle`.
+            config: src-tauri/tauri.onnxruntime.windows.json
             # The installer and the portable zip (packaged below from the same Mumcord.exe).
             bundle: target/release/bundle/nsis/*-setup.exe target/release/bundle/nsis/*-portable.zip
           # One DMG per Mac architecture, each built natively in parallel: Apple Silicon on the
@@ -81,18 +100,17 @@ jobs:
           - name: macos-aarch64
             os: macos-latest
             args: --bundles app,dmg --config src-tauri/tauri.onnxruntime.macos.json
+            config: src-tauri/tauri.onnxruntime.macos.json
             bundle: target/release/bundle/dmg/*.dmg
             arch: aarch64
           - name: macos-x64
             os: macos-15-intel
             args: --bundles app,dmg --config src-tauri/tauri.onnxruntime.macos.json
+            config: src-tauri/tauri.onnxruntime.macos.json
             bundle: target/release/bundle/dmg/*.dmg
             arch: x64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
-    # The Windows (Certum) and Apple signing secrets exist only in the "release" environment,
-    # which accepts only version tags, so no other workflow run can read them.
-    environment: ${{ (inputs.release && (matrix.name == 'windows' || matrix.name == 'macos')) && 'release' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -237,54 +255,6 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
-      # Tauri imports the certificate into a temporary keychain, signs with the hardened runtime
-      # and entitlements, then notarizes and staples. All of that is switched on by these env vars.
-      - name: Prepare Apple signing and notarization
-        if: runner.os == 'macOS' && inputs.release
-        env:
-          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
-          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
-          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
-          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
-        run: |
-          for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_API_ISSUER APPLE_API_KEY APPLE_API_KEY_P8; do
-            if [[ -z "${!v}" ]]; then
-              echo "::warning::Apple secret $v is not set: building the macOS DMG unsigned."
-              exit 0
-            fi
-          done
-          key_path="$RUNNER_TEMP/AuthKey_$APPLE_API_KEY.p8"
-          printf '%s' "$APPLE_API_KEY_P8" > "$key_path"
-          chmod 600 "$key_path"
-          {
-            echo "APPLE_CERTIFICATE=$APPLE_CERTIFICATE"
-            echo "APPLE_CERTIFICATE_PASSWORD=$APPLE_CERTIFICATE_PASSWORD"
-            echo "APPLE_SIGNING_IDENTITY=$APPLE_SIGNING_IDENTITY"
-            echo "APPLE_API_ISSUER=$APPLE_API_ISSUER"
-            echo "APPLE_API_KEY=$APPLE_API_KEY"
-            echo "APPLE_API_KEY_PATH=$key_path"
-            echo "MUMCORD_MACOS_SIGNED=true"
-          } >> "$GITHUB_ENV"
-
-      - name: Check Windows signing setup
-        id: certum
-        if: runner.os == 'Windows' && inputs.release
-        shell: bash
-        env:
-          CERTUM_USER: ${{ secrets.CERTUM_USER }}
-          CERTUM_TOTP_SECRET: ${{ secrets.CERTUM_TOTP_SECRET }}
-          CERTUM_CERT_SHA1: ${{ vars.CERTUM_CERT_SHA1 }}
-        run: |
-          for v in CERTUM_USER CERTUM_TOTP_SECRET CERTUM_CERT_SHA1; do
-            if [[ -z "${!v}" ]]; then
-              echo "::warning::$v is not set in the release environment: building the Windows installer unsigned."
-              exit 0
-            fi
-          done
-          echo "enabled=true" >> "$GITHUB_OUTPUT"
-
       # Camera background effects (spec 08, FR-8.33): the pinned, checksum-verified ONNX Runtime
       # library goes into every bundle through the src-tauri/tauri.onnxruntime.<os>.json overlay
       # in the build arguments (Linux /usr/lib/mumcord, Windows next to Mumcord.exe with the
@@ -349,7 +319,7 @@ jobs:
       # --locked: the bundle is built from exactly the dependencies in Cargo.lock, the same ones the
       # notices job read (scripts/generate-notices.sh), or the build fails instead of resolving anew.
       - name: Build bundle
-        if: steps.certum.outputs.enabled != 'true' && !(runner.os == 'Linux' && contains(inputs.version, '-'))
+        if: (!inputs.release || runner.os == 'Linux') && !(runner.os == 'Linux' && contains(inputs.version, '-'))
         # Bash on every runner: in PowerShell (the Windows default) `$ARGS` is the script's own
         # empty argument list, not the environment value, and the bundle options were dropped.
         shell: bash
@@ -381,14 +351,205 @@ jobs:
           npm run tauri bundle -- --bundles rpm --config src-tauri/tauri.onnxruntime.linux.json --config src-tauri/tauri.ffmpeg.linux.json --config "$rpm"
           ls -l target/release/bundle/rpm/*.rpm
 
-      # Signed Windows release: Tauri signs the app exe, the uninstaller and the installer through
-      # scripts/sign-windows.ps1 (signtool with the Certum certificate from SimplySign Desktop),
-      # so the installer contains the signed exe. The signCommand lives only in this CI overlay,
-      # never in tauri.conf.json, so local builds stay unsigned. The app is compiled before the
-      # SimplySign login so the cloud session is fresh when the first file is signed.
-      - name: Build Windows app for signing
-        if: steps.certum.outputs.enabled == 'true'
-        run: npm run tauri build -- --no-bundle --config src-tauri/tauri.onnxruntime.windows.json -- --locked
+      # Windows and macOS releases are bundled and signed by the sign job from this compiled app,
+      # so a failed signature or notarization is re-run without compiling again.
+      - name: Build app for the sign job
+        if: inputs.release && runner.os != 'Linux'
+        shell: bash
+        env:
+          CONFIG: ${{ matrix.config }}
+        run: npm run tauri build -- --no-bundle --config "$CONFIG" -- --locked
+
+      - name: Upload app for the sign job
+        if: inputs.release && runner.os != 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unbundled-${{ matrix.name }}
+          path: target/release/mumcord${{ runner.os == 'Windows' && '.exe' || '' }}
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Package portable Windows zip
+        if: runner.os == 'Windows' && !inputs.release
+        shell: pwsh
+        run: ./scripts/ci/package-windows-portable.ps1
+
+      # The SBOM job of release.yml runs on another runner and cannot see this host's libraries.
+      - name: List bundled native libraries for the SBOM
+        if: inputs.release
+        shell: bash
+        env:
+          # Windows links vcpkg's libvpx; the other systems build the version in the script.
+          LIBVPX_VERSION: ${{ runner.os == 'Windows' && steps.libvpx.outputs.version || '' }}
+          NAME: ${{ matrix.name }}
+        run: scripts/sbom-native.sh "$LIBVPX_VERSION" > "sbom-native-$NAME.txt"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.release
+        with:
+          name: sbom-native-${{ matrix.name }}
+          path: sbom-native-${{ matrix.name }}.txt
+          if-no-files-found: error
+
+      - name: Collect artifact
+        if: (!inputs.release || runner.os == 'Linux')
+        shell: bash
+        env:
+          BUNDLE: ${{ matrix.bundle }}
+          # A boolean input stringifies as "true" or "false"; pin that here so an empty value
+          # cannot look like a release.
+          RELEASE: ${{ inputs.release && 'true' || 'false' }}
+          SHA: ${{ github.sha }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: scripts/ci/collect-bundles.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: (!inputs.release || runner.os == 'Linux')
+        with:
+          name: mumcord-${{ matrix.name }}-${{ inputs.release && 'release' || 'unsigned-test-build' }}
+          path: out/
+          if-no-files-found: error
+          retention-days: ${{ inputs.release && 7 || 14 }}
+
+  # Windows and macOS releases: bundles the app the build job compiled, signing it when the
+  # signing settings exist. The only job that reads signing secrets. It compiles nothing, so
+  # "Re-run failed jobs" after a failed signature, time stamp or notarization takes minutes.
+  sign:
+    name: Bundle and sign ${{ matrix.name }}
+    needs: build
+    if: inputs.release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            config: src-tauri/tauri.onnxruntime.windows.json
+            bundle: target/release/bundle/nsis/*-setup.exe target/release/bundle/nsis/*-portable.zip
+          - name: macos-aarch64
+            os: macos-latest
+            config: src-tauri/tauri.onnxruntime.macos.json
+            bundle: target/release/bundle/dmg/*.dmg
+            arch: aarch64
+          - name: macos-x64
+            os: macos-15-intel
+            config: src-tauri/tauri.onnxruntime.macos.json
+            bundle: target/release/bundle/dmg/*.dmg
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    # The Certum secrets and variable exist only in the "release" environment, which accepts only
+    # version tags, so no other workflow run can read them. The macOS jobs read the Apple secrets
+    # release.yml passes in, as the single build job did before signing moved here.
+    environment: ${{ matrix.name == 'windows' && 'release' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The portable zip carries the notices release.yml regenerated from the tagged commit.
+      - name: Use the regenerated third-party notices
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: third-party-notices
+
+      # set-version.sh and `tauri bundle` read the manifests with cargo; nothing is compiled.
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      # The bundles take their version from the manifests, as in the build job.
+      - name: Set version
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: scripts/set-version.sh "$VERSION"
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      # The same pinned, checksum-verified ONNX Runtime library the build job staged.
+      - name: Stage ONNX Runtime
+        run: node scripts/stage-onnxruntime.js
+
+      - name: Download the compiled app
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unbundled-${{ matrix.name }}
+          path: target/release
+
+      # Artifacts do not keep the executable bit.
+      - name: Make the app executable
+        if: runner.os == 'macOS'
+        run: chmod +x target/release/mumcord
+
+      # Tauri imports the certificate into a temporary keychain, signs with the hardened runtime
+      # and entitlements, then notarizes and staples. All of that is switched on by these env vars.
+      - name: Prepare Apple signing and notarization
+        if: runner.os == 'macOS'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_API_ISSUER APPLE_API_KEY APPLE_API_KEY_P8; do
+            if [[ -z "${!v}" ]]; then
+              echo "::warning::Apple secret $v is not set: building the macOS DMG unsigned."
+              exit 0
+            fi
+          done
+          key_path="$RUNNER_TEMP/AuthKey_$APPLE_API_KEY.p8"
+          printf '%s' "$APPLE_API_KEY_P8" > "$key_path"
+          chmod 600 "$key_path"
+          {
+            echo "APPLE_CERTIFICATE=$APPLE_CERTIFICATE"
+            echo "APPLE_CERTIFICATE_PASSWORD=$APPLE_CERTIFICATE_PASSWORD"
+            echo "APPLE_SIGNING_IDENTITY=$APPLE_SIGNING_IDENTITY"
+            echo "APPLE_API_ISSUER=$APPLE_API_ISSUER"
+            echo "APPLE_API_KEY=$APPLE_API_KEY"
+            echo "APPLE_API_KEY_PATH=$key_path"
+            echo "MUMCORD_MACOS_SIGNED=true"
+          } >> "$GITHUB_ENV"
+
+      # The same `tauri bundle` the build job's `tauri build` ran before signing moved here, so the
+      # app, its signatures and the DMG are made exactly as before; it does not recompile. Apple's
+      # time stamp server and notary service sometimes do not answer (the 0.10.0 release failed on
+      # "A timestamp was expected but was not found"), so a failed run is repeated twice, after
+      # one and after two minutes. Each attempt signs, notarizes and staples from scratch.
+      - name: Bundle, sign and notarize the macOS app
+        if: runner.os == 'macOS'
+        timeout-minutes: 45
+        env:
+          CONFIG: ${{ matrix.config }}
+        run: |
+          # shellcheck disable=SC2016 # expanded by the inner bash, from the step's environment
+          scripts/ci/retry.sh 3 60 bash -c \
+            'rm -rf target/release/bundle && npm run tauri bundle -- --bundles app,dmg --config "$CONFIG"'
+
+      - name: Check Windows signing setup
+        id: certum
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          CERTUM_USER: ${{ secrets.CERTUM_USER }}
+          CERTUM_TOTP_SECRET: ${{ secrets.CERTUM_TOTP_SECRET }}
+          CERTUM_CERT_SHA1: ${{ vars.CERTUM_CERT_SHA1 }}
+        run: |
+          for v in CERTUM_USER CERTUM_TOTP_SECRET CERTUM_CERT_SHA1; do
+            if [[ -z "${!v}" ]]; then
+              echo "::warning::$v is not set in the release environment: building the Windows installer unsigned."
+              exit 0
+            fi
+          done
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
 
       # Certum's official installer, pinned by version and checksum. A new version needs a new
       # checksum (docs/release-signing.md); the URL follows Certum's download server layout.
@@ -415,7 +576,9 @@ jobs:
           ./scripts/ci/sign-windows.test.ps1
 
       # Types the account and a fresh TOTP code into SimplySign Desktop (scripts/ci/simplysign-login.ps1).
-      # Fragile by nature; when it fails, the release fails and the maintainer signs by hand.
+      # Fragile by nature: the script restarts SimplySign Desktop up to three times when its login
+      # window does not appear, but types the credentials at most twice. When it still fails,
+      # "Re-run failed jobs" repeats only this job (docs/release-signing.md).
       - name: Log in to SimplySign
         if: steps.certum.outputs.enabled == 'true'
         shell: pwsh
@@ -429,11 +592,16 @@ jobs:
           Write-Host "::add-mask::$env:CERTUM_USER"
           ./scripts/ci/simplysign-login.ps1
 
+      # Tauri signs the app exe, the uninstaller and the installer through scripts/sign-windows.ps1
+      # (signtool with the Certum certificate from SimplySign Desktop; it retries a time stamp
+      # that fails), so the installer contains the signed exe. The signCommand lives only in this
+      # CI overlay, never in tauri.conf.json, so local builds stay unsigned.
       - name: Bundle and sign Windows installer
         if: steps.certum.outputs.enabled == 'true'
         shell: pwsh
         env:
           CERTUM_CERT_SHA1: ${{ vars.CERTUM_CERT_SHA1 }}
+          CONFIG: ${{ matrix.config }}
         run: |
           $overlay = "$env:RUNNER_TEMP\tauri.signing.json"
           @{
@@ -446,67 +614,21 @@ jobs:
               }
             }
           } | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 $overlay
-          npm run tauri bundle -- --bundles nsis --config $overlay --config src-tauri/tauri.onnxruntime.windows.json
+          npm run tauri bundle -- --bundles nsis --config $overlay --config $env:CONFIG
           if ($LASTEXITCODE -ne 0) { throw "tauri bundle failed (exit code $LASTEXITCODE)." }
           "MUMCORD_WINDOWS_SIGNED=true" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
-      # Portable Windows build (#181): the Mumcord.exe the installer carries, taken out of the
-      # installer itself, with the `portable` marker that keeps its data in MumcordData next to
-      # it, a short readme and the licences. No single-file portable exe: it could not carry the
-      # marker or the licences (docs/windows-portable.md).
-      # Not target/release/mumcord.exe: Tauri patches the bundle type into that file, signs it,
-      # packs it into the installer and then restores the unpatched, unsigned original. Unpacking
-      # the installer (7-Zip reads NSIS installers) gives the exact program users install, and
-      # checking its signature proves the installed Mumcord.exe is signed in a signed release.
+      - name: Bundle Windows installer (unsigned)
+        if: runner.os == 'Windows' && steps.certum.outputs.enabled != 'true'
+        shell: bash
+        env:
+          CONFIG: ${{ matrix.config }}
+        run: npm run tauri bundle -- --bundles nsis --config "$CONFIG"
+
       - name: Package portable Windows zip
         if: runner.os == 'Windows'
         shell: pwsh
-        run: |
-          $setup = @(Get-ChildItem target/release/bundle/nsis/*-setup.exe)
-          if ($setup.Count -ne 1) { throw "expected one NSIS installer, found $($setup.Count)" }
-          $zip = $setup[0].FullName -replace '-setup\.exe$', '-portable.zip'
-          $sevenZip = (Get-Command 7z.exe -ErrorAction SilentlyContinue).Source
-          if (-not $sevenZip) { $sevenZip = "$env:ProgramFiles\7-Zip\7z.exe" }
-          if (-not (Test-Path $sevenZip)) { throw '7-Zip not found: it is needed to unpack the NSIS installer.' }
-          $unpacked = "$env:RUNNER_TEMP\installer-contents"
-          & $sevenZip x $setup[0].FullName "-o$unpacked" -y | Out-Null
-          if ($LASTEXITCODE -ne 0) { throw "7-Zip could not unpack the installer (exit code $LASTEXITCODE)." }
-          $found = @(Get-ChildItem $unpacked -Recurse -File -Filter Mumcord.exe)
-          if ($found.Count -ne 1) { throw "expected one Mumcord.exe in the installer, found $($found.Count)" }
-          $exe = $found[0].FullName
-          if ($env:MUMCORD_WINDOWS_SIGNED -eq 'true') {
-            $signature = Get-AuthenticodeSignature $exe
-            if ($signature.Status -ne 'Valid') { throw "The installer's Mumcord.exe is not signed: $($signature.Status)" }
-            Write-Host "The installer's Mumcord.exe is signed by $($signature.SignerCertificate.Subject)."
-          }
-          $dir = "$env:RUNNER_TEMP\portable"
-          New-Item -ItemType Directory -Force $dir | Out-Null
-          Copy-Item $exe "$dir\Mumcord.exe"
-          # ONNX Runtime and the Visual C++ runtime it needs, installed next to Mumcord.exe.
-          $dlls = @(Get-ChildItem (Split-Path $exe) -File -Filter *.dll)
-          if (-not ($dlls.Name -contains 'onnxruntime.dll')) { throw 'onnxruntime.dll is missing from the installer.' }
-          $dlls | Copy-Item -Destination $dir
-          New-Item -ItemType File "$dir\portable" | Out-Null
-          Copy-Item packaging/windows/README-portable.txt, LICENSE, NOTICE, THIRD_PARTY_NOTICES $dir
-          Compress-Archive -Path "$dir\*" -DestinationPath $zip
-          Get-Item $zip | Format-Table Name, Length
-
-      # The SBOM job of release.yml runs on another runner and cannot see this host's libraries.
-      - name: List bundled native libraries for the SBOM
-        if: inputs.release
-        shell: bash
-        env:
-          # Windows links vcpkg's libvpx; the other systems build the version in the script.
-          LIBVPX_VERSION: ${{ runner.os == 'Windows' && steps.libvpx.outputs.version || '' }}
-          NAME: ${{ matrix.name }}
-        run: scripts/sbom-native.sh "$LIBVPX_VERSION" > "sbom-native-$NAME.txt"
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: inputs.release
-        with:
-          name: sbom-native-${{ matrix.name }}
-          path: sbom-native-${{ matrix.name }}.txt
-          if-no-files-found: error
+        run: ./scripts/ci/package-windows-portable.ps1
 
       - name: Collect artifact
         shell: bash
@@ -514,144 +636,197 @@ jobs:
           BUNDLE: ${{ matrix.bundle }}
           VERSION: ${{ inputs.version }}
           ARCH: ${{ matrix.arch }}
-          # A boolean input stringifies as "true" or "false"; pin that here so an empty value
-          # cannot look like a release.
-          RELEASE: ${{ inputs.release && 'true' || 'false' }}
-          SHA: ${{ github.sha }}
-          SERVER_URL: ${{ github.server_url }}
-          REPOSITORY: ${{ github.repository }}
-          RUN_ID: ${{ github.run_id }}
-        run: |
-          mkdir out
-          # Each word of BUNDLE is one glob. Split first with globbing off, then expand each
-          # word. The value is not parsed as shell syntax (no $(...), no quotes). Quoting
-          # "$BUNDLE" would copy nothing, because the packages are selected by those globs.
-          shopt -s nullglob
-          # read splits on spaces. It does not glob and does not re-parse the value as shell.
-          read -r -a bundle_globs <<< "$BUNDLE"
-          for glob in "${bundle_globs[@]}"; do
-            matched=0
-            # shellcheck disable=SC2086
-            for file in $glob; do
-              cp "$file" out/
-              matched=1
-            done
-            if [[ "$matched" -eq 0 ]]; then
-              echo "no file matched $glob" >&2
-              exit 1
-            fi
-          done
-          # The in-app updater swaps the whole app from this archive (issue #168); the release job
-          # signs it. COPYFILE_DISABLE keeps macOS metadata files out of the archive.
-          if [[ "$RUNNER_OS" == macOS && "$RELEASE" == "true" ]]; then
-            COPYFILE_DISABLE=1 tar -czf "out/Mumcord_${VERSION}_${ARCH}.app.tar.gz" \
-              -C target/release/bundle/macos Mumcord.app
-          fi
-          # Tells the release job to describe the DMG as signed and notarized.
-          if [[ "${MUMCORD_MACOS_SIGNED:-}" == "true" ]]; then touch out/MACOS-SIGNED; fi
-          if [[ "${MUMCORD_WINDOWS_SIGNED:-}" == "true" ]]; then touch out/WINDOWS-SIGNED; fi
-          # Releases carry this note in the release text instead.
-          if [[ "$RELEASE" == "true" ]]; then ls -l out; exit 0; fi
-          cat > out/UNSIGNED-TEST-BUILD.txt <<EOF
-          Mumcord unsigned test build
-          Commit: $SHA
-          Workflow run: $SERVER_URL/$REPOSITORY/actions/runs/$RUN_ID
-
-          This build is not signed. Windows (SmartScreen) and macOS (Gatekeeper) show a security
-          warning on first launch. For testing only; not a release.
-          EOF
-          ls -l out
+          RELEASE: "true"
+        run: scripts/ci/collect-bundles.sh
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: mumcord-${{ matrix.name }}-${{ inputs.release && 'release' || 'unsigned-test-build' }}
+          name: mumcord-${{ matrix.name }}-release
           path: out/
           if-no-files-found: error
-          retention-days: ${{ inputs.release && 7 || 14 }}
+          retention-days: 7
 
-  # FreeBSD 15.x amd64 in a VM on a Linux runner (spec 13 §10): the .pkg is built with the repo's
-  # own script, installed with pkg add, checked for undeclared runtime dependencies, then
-  # smoke-tested under Xvfb against a local packaged mumble-server (including the release version).
-  # Build and smoke run in the same VM; any failure blocks the release and artifact upload.
-  freebsd:
-    name: Build and smoke FreeBSD package
-    if: inputs.release
+  # FreeBSD 15.x amd64 in a VM on a Linux runner (spec 13 §10), in two jobs like the other
+  # systems: freebsd-build builds the .pkg with the repo's own script and uploads it, then
+  # freebsd-smoke installs it with pkg add in a fresh VM, checks it for undeclared runtime
+  # dependencies and smoke-tests it under Xvfb against a local packaged mumble-server (including
+  # the release version). Any failure blocks the release. Releases always run both; test builds
+  # only with the freebsd input.
+  freebsd-build:
+    name: Build FreeBSD package
+    if: inputs.release || inputs.freebsd
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Releases bundle the notices release.yml regenerated from the tagged commit.
       - name: Use the regenerated third-party notices
+        if: inputs.release
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: third-party-notices
 
-      - name: Build and smoke the package in a FreeBSD VM
-        uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b # v1.6.0
+      # The VM steps read the version from this file: the VM shell does not get the step's
+      # environment. A test build packages as the last release, like the other test builds.
+      - name: Choose the version
         env:
-          MUMCORD_VERSION: ${{ inputs.version }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [[ -z "$VERSION" ]]; then VERSION=$(scripts/latest-release-version.sh); fi
+          echo "$VERSION" > .mumcord-version
+
+      # The VM image or its first boot sometimes stalls: one more try after a pause.
+      - name: Start the FreeBSD VM
+        id: vm
+        continue-on-error: true
+        uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b # v1.6.0
         with:
           release: "15.1"
-          usesh: true
-          # vmactions forwards only GITHUB_*, CI, and the names listed here. The run script
-          # below reads $MUMCORD_VERSION; it does not interpolate the version itself.
-          envs: MUMCORD_VERSION
           # 8 GB RAM and four cores: `cargo build --release` needs both (spec 13 §10).
           mem: 8192
           cpu: 4
-          prepare: |
-            # git: the plugin tool's publish test runs git. cmake and gmake build the bundled
-            # libopus (cpal -> opusic-sys) from source. bash: the version and SBOM scripts are
-            # bash scripts, and FreeBSD ships none.
-            pkg install -y git bash rust node24 npm protobuf python3 pkgconf cmake gmake ca_root_nss \
-              alsa-lib alsa-plugins libvpx svt-av1 dav1d gstreamer1-libav \
-              gstreamer1-plugins-vpx gstreamer1-plugins-opus webkit2-gtk_41 gtk3 \
-              libayatana-appindicator mumble-server xorg-vfbserver xdpyinfo dbus
-          run: |
-            set -e
-            export PATH="$HOME/.cargo/bin:$PATH"
-            export CARGO_BUILD_JOBS=4
-            # MUMCORD_VERSION is forwarded by this step's `envs` input. Without it the
-            # installed app reports a development build.
-            # Called through bash: the script's "#!/bin/bash" does not exist on FreeBSD, where
-            # bash lives in /usr/local/bin.
-            bash scripts/set-version.sh "$MUMCORD_VERSION"
-            # The version stamp goes into the binary, so no cargo cache is reused across versions.
-            npm ci
-            npm run build
-            sh scripts/build-freebsd-pkg.sh
-            # The native libraries this build ships, for the SBOM job (scripts/generate-sbom.sh).
-            scripts/sbom-native.sh > sbom-native-freebsd.txt
-            ls -l dist-freebsd/ sbom-native-freebsd.txt
-            CARGO_TARGET_DIR="$PWD/target" cargo build --release --locked --manifest-path scripts/smoke/seed/Cargo.toml
-            bash scripts/smoke/freebsd.sh "$PWD/dist-freebsd/mumcord-${MUMCORD_VERSION}.pkg" \
-              "$MUMCORD_VERSION" "$PWD/target/release/mumcord-smoke-seed" "$PWD/target/release/mumcord-smoke-observe"
+
+      - name: Wait before starting the VM again
+        if: steps.vm.outcome == 'failure'
+        run: |
+          sudo pkill -f qemu-system || true
+          sleep 60
+
+      - name: Start the FreeBSD VM (second attempt)
+        if: steps.vm.outcome == 'failure'
+        uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b # v1.6.0
+        with:
+          release: "15.1"
+          mem: 8192
+          cpu: 4
+
+      # git: the plugin tool's publish test runs git. cmake and gmake build the bundled libopus
+      # (cpal -> opusic-sys) from source. bash: the version and SBOM scripts are bash scripts, and
+      # FreeBSD ships none. A stalled package mirror is retried after 30 and 60 seconds.
+      - name: Install build dependencies
+        shell: freebsd {0}
+        run: |
+          set -e
+          export ASSUME_ALWAYS_YES=yes
+          sh scripts/ci/retry.sh 3 30 pkg install -y git bash rust node24 npm protobuf python3 pkgconf cmake gmake ca_root_nss \
+            alsa-lib alsa-plugins libvpx svt-av1 dav1d gstreamer1-libav \
+            gstreamer1-plugins-vpx gstreamer1-plugins-opus webkit2-gtk_41 gtk3 \
+            libayatana-appindicator
+
+      - name: Build the package
+        shell: freebsd {0}
+        run: |
+          set -e
+          export PATH="$HOME/.cargo/bin:$PATH"
+          export CARGO_BUILD_JOBS=4
+          # The version goes into the manifests and, through MUMCORD_VERSION, into the app.
+          MUMCORD_VERSION=$(cat .mumcord-version)
+          export MUMCORD_VERSION
+          # Called through bash: the script's "#!/bin/bash" does not exist on FreeBSD, where
+          # bash lives in /usr/local/bin.
+          bash scripts/set-version.sh "$MUMCORD_VERSION"
+          # The version stamp goes into the binary, so no cargo cache is reused across versions.
+          npm ci
+          npm run build
+          sh scripts/build-freebsd-pkg.sh
+          # The native libraries this build ships, for the SBOM job (scripts/generate-sbom.sh).
+          scripts/sbom-native.sh > sbom-native-freebsd.txt
+          ls -l dist-freebsd/ sbom-native-freebsd.txt
+          # The smoke job's helpers, built here so the fresh VM needs no Rust toolchain.
+          CARGO_TARGET_DIR="$PWD/target" cargo build --release --locked --manifest-path scripts/smoke/seed/Cargo.toml
+          mkdir -p freebsd-smoke-tools
+          cp target/release/mumcord-smoke-seed target/release/mumcord-smoke-observe freebsd-smoke-tools/
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.release
         with:
           name: sbom-native-freebsd
           path: sbom-native-freebsd.txt
           if-no-files-found: error
 
-      - name: Collect artifact
-        shell: bash
-        env:
-          WORKSPACE: ${{ github.workspace }}
-        run: |
-          mkdir -p out
-          cp "$WORKSPACE"/dist-freebsd/*.pkg out/
-          ls -l out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mumcord-freebsd-${{ inputs.release && 'release' || 'unsigned-test-build' }}
+          path: dist-freebsd/*.pkg
+          if-no-files-found: error
+          retention-days: ${{ inputs.release && 7 || 14 }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: mumcord-freebsd-release
-          path: out/
+          name: freebsd-smoke-tools
+          path: freebsd-smoke-tools/
           if-no-files-found: error
           retention-days: 7
 
+  freebsd-smoke:
+    name: Smoke FreeBSD package
+    needs: freebsd-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mumcord-freebsd-${{ inputs.release && 'release' || 'unsigned-test-build' }}
+          path: build
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: freebsd-smoke-tools
+          path: smoke-tools
+
+      - name: Start the FreeBSD VM
+        id: vm
+        continue-on-error: true
+        uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b # v1.6.0
+        with:
+          release: "15.1"
+
+      - name: Wait before starting the VM again
+        if: steps.vm.outcome == 'failure'
+        run: |
+          sudo pkill -f qemu-system || true
+          sleep 60
+
+      - name: Start the FreeBSD VM (second attempt)
+        if: steps.vm.outcome == 'failure'
+        uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b # v1.6.0
+        with:
+          release: "15.1"
+
+      # Only what the package declares, so an undeclared runtime dependency is missing here, plus
+      # the test server, the virtual display and bash for the smoke scripts. A stalled package
+      # mirror is retried after 30 and 60 seconds.
+      - name: Install runtime and test dependencies
+        shell: freebsd {0}
+        run: |
+          set -e
+          export ASSUME_ALWAYS_YES=yes
+          package=$(ls build/mumcord-*.pkg)
+          # The dependency names are one word each and must be split into arguments.
+          # shellcheck disable=SC2046
+          sh scripts/ci/retry.sh 3 30 pkg install -y $(pkg query -F "$package" '%dn') \
+            bash mumble-server xorg-vfbserver xdpyinfo dbus
+
+      - name: Smoke test
+        shell: freebsd {0}
+        run: |
+          set -e
+          package=$(ls "$PWD"/build/mumcord-*.pkg)
+          version=${package##*/mumcord-}
+          version=${version%.pkg}
+          # Artifacts do not keep the executable bit.
+          chmod +x smoke-tools/*
+          bash scripts/smoke/freebsd.sh "$package" "$version" \
+            "$PWD/smoke-tools/mumcord-smoke-seed" "$PWD/smoke-tools/mumcord-smoke-observe"
+
+  # Tests what the build job (Linux, test builds) or the sign job (Windows and macOS releases)
+  # uploaded; the sign job is skipped in test builds.
   smoke:
     name: Smoke ${{ matrix.name }}
-    needs: build
+    needs: [build, sign]
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.sign.result == 'success' || needs.sign.result == 'skipped') }}
     strategy:
       fail-fast: false
       matrix:

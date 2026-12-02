@@ -1,0 +1,34 @@
+{
+  "type": "chelwI'",
+  "autoOff": {
+    "title": "{{name}} chu'Ha'lu'pu'",
+    "body": "pIj Qaw'taHmo' chu'Ha'lu'pu'",
+    "open": "chelwI'meyDaq yI'ang"
+  },
+  "pictureRefused": {
+    "title": "mIllogh lo'laHbe' {{name}}",
+    "body": "mIlloghvam lo'laHbe'lu'. PNG, JPEG ghap WebP ta yIlo' (10 MB 'aqroS)."
+  },
+  "update": {
+    "title": "{{name}} chu'moHghach",
+    "body": "chu'moHghachmey 'ay'Daq loS ghunmeH De' {{version}}",
+    "open": "chu'moHghachmey yI'ang"
+  },
+  "suggestion": {
+    "title": "{{name}} lo' jabwI'vam",
+    "noReason": "jabwI' chup",
+    "install": "yIjom…",
+    "installLabel": "{{name}} yIjom",
+    "addRepositoryLabel": "{{name}}vaD polmeH Daq yIchel",
+    "details": "De' yI'ang",
+    "detailsLabel": "{{name}} De'",
+    "notNow": "DaH ghobe'",
+    "notNowLabel": "DaH {{name}} yISo'",
+    "dontAsk": "jabwI'vamvaD yIghelqa'Qo'",
+    "recommended": "chuplu'",
+    "official": "ra'lu'",
+    "unofficial": "ra'be'lu' · {{host}}",
+    "footer": "pagh jom chupghachmey. Dajombogh Doch Sovbe' jabwI'."
+  },
+  "failed": "Qapbe'. yInIDqa'."
+}

@@ -1,0 +1,60 @@
+{
+  "intro": "polmeH Daqmey: latlh nuvpu' chelwI' tetlhmey. chelwI'chaj nuDbe' Mumcord. polmeH Daq Davoqchugh neH yIchel.",
+  "add": {
+    "button": "polmeH Daq yIchel",
+    "title": "polmeH Daq yIchel",
+    "address": "polmeH Daq URL",
+    "expectedKey": "ngaQHa'moHwI' wIpIHbogh (poQbe'lu')",
+    "expectedKeyHint": "ngaQHa'moHwI' Dunobpu'chugh ghajwI', naDev yIlan. vaj ngaQHa'moHwI'vam neH lo'nIS polmeH Daq.",
+    "check": "polmeH Daq yInuD",
+    "found": "wItu'pu'bogh",
+    "confirm": "polmeH Daq yIchel",
+    "subtitle": "nuvpu' Davoqbogh polmeH Daqmey neH yIchel.",
+    "signatureValid": "qI' lugh",
+    "contactLine": "rarmeH: {{contact}}",
+    "pluginsLine": "chelwI'mey: {{number}}",
+    "signingKey": "qI'meH ngaQHa'moHwI'",
+    "warningTitle": "nov polmeH Daq",
+    "warningBody": "chelwI'vammey nuDbe' Mumcord. ngaQHa'moHwI'vam qawlu': choHchugh, DanuDpa' polmeH Daq mevmoHlu'. DaleghDI', IP Daqlij legh ghajwI'Daj. Mumcord vo' pongmey ghajbogh chelwI'mey not Suqlu' naDevvo'."
+  },
+  "limit": "{{max}} polmeH Daq neH DachellaH.",
+  "limitReached": "{{max}} polmeH Daq 'aqroS Dapawpu'.",
+  "empty": "wej polmeH Daq Dachelpu'.",
+  "listLabel": "chellu'pu'bogh polmeH Daqmey",
+  "loadFailed": "polmeH Daqmey Suqlu'be'.",
+  "status": {
+    "keyChanged": "ngaQHa'moHwI' choHlu'pu', mevlu'pu'"
+  },
+  "fingerprintLine": "ngaQHa'moHwI' ngu'meH ngoq: {{fingerprint}}",
+  "neverChecked": "wej nuDlu'",
+  "lastChecked": "Qav nuDghach: {{when}}",
+  "installedCount": "jomlu'pu'bogh chelwI'mey: {{number}}",
+  "toggle": "{{name}} yIlo'",
+  "remove": {
+    "button": "yIteq",
+    "label": "{{name}} yIteq",
+    "title": "{{name}} Dateq'a'?",
+    "message": "polmeH Daq teqlu' 'ej chelwI'Daj chu'Ha'lu'. jomlu'taH De'chaj ghajtaH je, 'ach chu'moHlu'be'.",
+    "confirm": "yIteq"
+  },
+  "keyChange": {
+    "title": "ngaQHa'moHwI'Daj choHpu' {{name}}",
+    "message": "DaH pIm ngaQHa'moHwI' lo' polmeH Daqvam chelwI' tetlhDaj qI'meH. bIwIvpa' mevtaH. choHghach Duja'pu'chugh ghajwI' neH, ngaQHa'moHwI' chu' yIvoq.",
+    "oldKey": "ngaQHa'moHwI' Davoqpu'bogh",
+    "newKey": "ngaQHa'moHwI' chu'",
+    "keepPaused": "yImevtaH",
+    "trust": "ngaQHa'moHwI' chu' yIvoq",
+    "review": "ngaQHa'moHwI' choHghach yInuD"
+  },
+  "mirror": {
+    "title": "Qatlhbogh SeHlaw",
+    "label": "Mumcord chelwI' tetlh cha'DIch Daq (poQbe'lu')",
+    "hint": "cha'DIch Daq Dunobpu'chugh neH yIchoH. qI'lu'pu'bogh tamey rap 'angnIS; Hoch qI' nuDtaH Mumcord.",
+    "save": "yIpol",
+    "reset": "motlh yIlo'"
+  },
+  "official": {
+    "name": "Mumcord vo' chelwI'mey",
+    "alwaysOn": "reH chu'"
+  }
+}

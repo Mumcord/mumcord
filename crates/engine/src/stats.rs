@@ -38,6 +38,9 @@ pub struct UserStatsView {
     /// Late voice packets in both directions since the person connected, 0–100.
     pub late_percent: Option<f32>,
     pub bandwidth_kbps: Option<u32>,
+    /// The same shares over the server's recent time window; only Mumble 1.6 and newer servers
+    /// send them.
+    pub rolling: Option<RollingStatsView>,
     /// Client release text, e.g. "Mumble 1.5.735" or "Mumcord 1.2.0" (untrusted plain text).
     pub client_release: Option<String>,
     /// Protocol version of the client, e.g. "1.5.735".
@@ -45,6 +48,17 @@ pub struct UserStatsView {
     /// Operating system and its version (untrusted plain text).
     pub os: Option<String>,
     pub os_version: Option<String>,
+}
+
+/// Lost and late voice packets within the last `window_secs` seconds (the length is a server
+/// setting), counted in both directions like the figures since the person connected.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RollingStatsView {
+    pub window_secs: u32,
+    /// 0–100; `None` when no voice packet was counted within the window.
+    pub loss_percent: Option<f32>,
+    /// 0–100; `None` when no voice packet was counted within the window.
+    pub late_percent: Option<f32>,
 }
 
 /// Client and OS of a person; sent only with full (not `stats_only`) answers.
@@ -212,7 +226,7 @@ fn view(session: u32, msg: &proto::UserStats, client: ClientInfo) -> UserStatsVi
         (None, Some(ping)) => (Some(VoiceTransportKind::Tcp), Some(ping)),
         (None, None) => (None, None),
     };
-    let (loss_percent, late_percent) = packet_shares(msg);
+    let (loss_percent, late_percent) = packet_shares([&msg.from_client, &msg.from_server]);
     UserStatsView {
         session,
         ping_ms,
@@ -221,6 +235,7 @@ fn view(session: u32, msg: &proto::UserStats, client: ClientInfo) -> UserStatsVi
         late_percent,
         // The server counts bytes per second.
         bandwidth_kbps: msg.bandwidth.map(|b| b.saturating_mul(8) / 1000),
+        rolling: msg.rolling_stats.as_ref().and_then(rolling),
         client_release: client.release,
         client_version: client.version,
         os: client.os,
@@ -228,10 +243,21 @@ fn view(session: u32, msg: &proto::UserStats, client: ClientInfo) -> UserStatsVi
     }
 }
 
+/// The rolling figures of a Mumble 1.6 server; `None` without a window length, because the
+/// shares cannot be labelled then.
+fn rolling(msg: &proto::user_stats::RollingStats) -> Option<RollingStatsView> {
+    let window_secs = msg.time_window.filter(|secs| *secs > 0)?;
+    let (loss_percent, late_percent) = packet_shares([&msg.from_client, &msg.from_server]);
+    Some(RollingStatsView {
+        window_secs,
+        loss_percent,
+        late_percent,
+    })
+}
+
 /// Lost and late shares of both directions; `None` when the server sent no packet counts
 /// (person outside the user's channel).
-fn packet_shares(msg: &proto::UserStats) -> (Option<f32>, Option<f32>) {
-    let directions = [&msg.from_client, &msg.from_server];
+fn packet_shares(directions: [&Option<proto::user_stats::Stats>; 2]) -> (Option<f32>, Option<f32>) {
     if directions.iter().all(|d| d.is_none()) {
         return (None, None);
     }
@@ -430,7 +456,69 @@ mod tests {
             from_server: Some(stats(0, 0, 0)),
             ..Default::default()
         };
-        assert_eq!(packet_shares(&msg), (None, None));
+        assert_eq!(
+            packet_shares([&msg.from_client, &msg.from_server]),
+            (None, None)
+        );
+    }
+
+    #[test]
+    fn rolling_stats_of_a_1_6_server_are_carried() {
+        let msg = proto::UserStats {
+            from_client: Some(stats(900, 50, 50)),
+            from_server: Some(stats(1000, 0, 0)),
+            rolling_stats: Some(proto::user_stats::RollingStats {
+                time_window: Some(300),
+                from_client: Some(stats(80, 10, 10)),
+                from_server: Some(stats(100, 0, 0)),
+            }),
+            ..Default::default()
+        };
+        let v = view(5, &msg, ClientInfo::default());
+        assert_eq!(v.loss_percent, Some(2.5));
+        assert_eq!(
+            v.rolling,
+            Some(RollingStatsView {
+                window_secs: 300,
+                loss_percent: Some(5.0),
+                late_percent: Some(5.0),
+            })
+        );
+    }
+
+    #[test]
+    fn no_rolling_stats_from_older_servers() {
+        let msg = proto::UserStats {
+            from_client: Some(stats(90, 5, 5)),
+            from_server: Some(stats(100, 0, 0)),
+            ..Default::default()
+        };
+        assert_eq!(view(5, &msg, ClientInfo::default()).rolling, None);
+    }
+
+    #[test]
+    fn rolling_stats_without_packets_or_window() {
+        let quiet = proto::user_stats::RollingStats {
+            time_window: Some(300),
+            from_client: Some(stats(0, 0, 0)),
+            from_server: Some(stats(0, 0, 0)),
+        };
+        assert_eq!(
+            rolling(&quiet),
+            Some(RollingStatsView {
+                window_secs: 300,
+                loss_percent: None,
+                late_percent: None,
+            })
+        );
+        for time_window in [None, Some(0)] {
+            let unlabelled = proto::user_stats::RollingStats {
+                time_window,
+                from_client: Some(stats(80, 10, 10)),
+                from_server: None,
+            };
+            assert_eq!(rolling(&unlabelled), None, "{time_window:?}");
+        }
     }
 
     #[test]

@@ -327,7 +327,9 @@ describe("sharer control bar", () => {
     render(<SharerBar />);
     await api.screenShareStart(1, false, null, null);
     const bar = screen.getByRole("group", { name: BAR_NAME });
-    await vi.waitFor(() => expect(bar).toHaveTextContent("1080p · 60 fps"));
+    await vi.waitFor(() => {
+      expect(bar).toHaveTextContent("1080p · 60 fps");
+    });
     act(() => {
       watchedBy(share({ viewers: [ANNA, BEN], kind: "window", elapsedMs: 60000 }));
     });
@@ -360,9 +362,9 @@ describe("sharer control bar", () => {
     const call = vi.spyOn(api, "screenShareSetPaused");
     fireEvent.click(screen.getByRole("button", { name: "Pause" }));
     expect(call).toHaveBeenCalledWith(1, true);
-    await vi.waitFor(() =>
-      expect(screen.getByRole("group", { name: BAR_NAME })).toHaveTextContent("Paused"),
-    );
+    await vi.waitFor(() => {
+      expect(screen.getByRole("group", { name: BAR_NAME })).toHaveTextContent("Paused");
+    });
   });
 
   it("stop ends the share and the bar goes away", async () => {

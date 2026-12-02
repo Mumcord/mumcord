@@ -2,15 +2,17 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import type { Language } from "../api";
 import { osLanguages, resolveLanguage } from "./language";
-import { english, loadBundles, namespaces } from "./resources";
+import { english, loadBundles, namespaces, pluralRulesLocale } from "./resources";
 
 export { detectOsLanguage, resolveLanguage, osLanguages } from "./language";
 export { ENDONYMS, SUPPORTED_LANGUAGES } from "./resources";
 
 // Plurals: i18next picks the suffix with Intl.PluralRules for the active language, so translators
-// add one key per CLDR plural category of their language: `_one` and `_other` everywhere, plus
+// add one key per CLDR plural category of their language: `_one` and `_other` everywhere (in
+// Hindi `_one` also covers 0), plus
 // `_few` (cs, ga, hr, lt, mt, pl, ro, sk, sl), `_two` (ga, mt, sl), `_many` (cs, es, fr, ga,
-// it, lt, mt, pl, pt, sk) and `_zero` (lv). i18n.test.ts names exactly which forms are missing.
+// it, lt, mt, pl, pt, sk) and `_zero` (lv); Chinese (zh) and Klingon (tlh) have only `_other`.
+// i18n.test.ts names exactly which forms are missing.
 //
 // Starts in English synchronously so the module is usable at import time; the entry points wait
 // for `initialLanguage` before their first render, so nobody sees English flash by.
@@ -25,6 +27,15 @@ void i18n.use(initReactI18next).init({
   returnNull: false,
 });
 document.documentElement.lang = i18n.language;
+
+// i18next asks Intl.PluralRules for the language's rules, which has no data for Klingon and would
+// fall back to the runtime's default locale, so the forms would differ per machine. Routing the
+// lookup through pluralRulesLocale makes them fixed. The resolver is typed `any` by i18next.
+const pluralResolver = i18n.services.pluralResolver as {
+  getRule: (code: string, options?: object) => Intl.PluralRules | undefined;
+};
+const getRule = pluralResolver.getRule.bind(pluralResolver);
+pluralResolver.getRule = (code, options) => getRule(pluralRulesLocale(code), options);
 
 let requested: Language = "en";
 

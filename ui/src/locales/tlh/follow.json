@@ -1,0 +1,55 @@
+{
+  "follow": "yItlha'",
+  "unsupported": "Qum Hemey Datlha'meH, jabwI' ghun 1.4 pagh chu'qu' poQlu'.",
+  "unread_other": "{{count}} QIn laDbe'lu'pu'bogh",
+  "errors": {
+    "denied": "Qum Hevam Datlha' 'e' chaw'be' jabwI'.",
+    "limit": "jabwI'vamDaq latlh Qum Hemey Datlha'laHbe'. wa'DIch latlh Qum He yItlha'Qo'.",
+    "tooOld": "Qum Hemey tlha'meH ngo'qu' jabwI'vam (ghun 1.4 pagh chu'qu' poQlu').",
+    "notConnected": "jabwI'Daq bIrarbe'.",
+    "generic": "Qum Hevam tlha'laHbe'. yInIDqa'."
+  },
+  "dm": {
+    "unknown": "ghot Sovbe'lu'bogh"
+  },
+  "notify": {
+    "channel": "{{name}} {{channel}}Daq: {{text}}",
+    "private": "{{name}} (pegh): {{text}}",
+    "more_other": "{{count}} latlh QIn chu'",
+    "channelOn": "{{name}} {{channel}}Daq, {{server}}Daq: {{text}}",
+    "privateOn": "{{name}} (pegh, {{server}}): {{text}}"
+  },
+  "history": {
+    "clear": "qun yIteq",
+    "title": "qun Dateq'a'?",
+    "body": "De'wI'vamvo' ja'chuqvam QInmey polta'bogh reH teqlu'. latlh ghotpu' QInmeychaj lupol. QInmeychaj De'wI'vamDaq cheghbe'.",
+    "confirm": "qun yIteq",
+    "cancel": "yIqIl",
+    "failed": "qun teqlaHbe'. yInIDqa'."
+  },
+  "star": {
+    "follow": "{{channel}} yItlha'",
+    "unfollow": "{{channel}} yItlha'Qo'"
+  },
+  "all": {
+    "menu": "jabwI' SeHlaw: {{server}}",
+    "menuLabel": "jabwI' SeHlaw",
+    "follow": "Qum Hemey Hoch yItlha'",
+    "unfollow": "Qum Hemey Hoch yItlha'Qo'",
+    "working": "Qum Hemey tlha'taH…",
+    "followed_other": "{{count}} Qum He tlha'lu'pu'.",
+    "skipped_other": "{{count}} juSlu'pu': {{reasons}}.",
+    "limit": "veH paw'lu'pu'",
+    "notAllowed": "chaw'be'lu'",
+    "noAnswer": "jangbe' jabwI'",
+    "unfollowed": "Qum Hemey Hoch tlha'ghach mevlu'pu'.",
+    "failed": "Qum Hemey Hoch tlha'laHbe'. yInIDqa'.",
+    "dismiss": "yIlon",
+    "unfollowFailed": "Qum Hemey Hoch tlha'ghach mevlaHbe'. yInIDqa'."
+  },
+  "mention": "ponglIj ngaS",
+  "header": {
+    "follow": "Qum He yItlha'",
+    "unfollow": "tlha'taH; yIwIv, tlha'ghach mevmeH"
+  }
+}

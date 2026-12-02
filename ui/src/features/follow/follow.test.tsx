@@ -57,20 +57,20 @@ describe("follow", () => {
     const button = await screen.findByRole("button", { name: "Follow channel" });
     expect(button).toHaveAttribute("aria-pressed", "false");
     fireEvent.click(button);
-    await waitFor(() =>
+    await waitFor(() => {
       expect(screen.getByRole("button", { name: FOLLOWING })).toHaveAttribute(
         "aria-pressed",
         "true",
-      ),
-    );
+      );
+    });
     expect(await axeViolations(view.container)).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: FOLLOWING }));
-    await waitFor(() =>
+    await waitFor(() => {
       expect(screen.getByRole("button", { name: "Follow channel" })).toHaveAttribute(
         "aria-pressed",
         "false",
-      ),
-    );
+      );
+    });
   });
 
   it("explains permission and limit errors", async () => {
@@ -84,7 +84,9 @@ describe("follow", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/doesn't allow you/);
     api.mock.failNext("channelFollow", "listenerLimitReached");
     fireEvent.click(screen.getByRole("button", { name: "Follow channel" }));
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/more channels/));
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent(/more channels/);
+    });
   });
 
   it("hides the toggle with a hint on servers before 1.4", async () => {

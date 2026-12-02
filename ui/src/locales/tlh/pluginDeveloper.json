@@ -1,0 +1,35 @@
+{
+  "hint": "chelwI' 'aplo' poSmoHlu'bogh yIluH 'ej yIwaH. chenmoHwI' chelwI'mey qI'lu'be', ra'lu'be' reH, net.http, secrets, ui.webview je ghajlaHbe'. chenmoHwI' lo chu'Ha'lu'DI', teqlu'.",
+  "load": "chelwI' 'aplo' yIluH…",
+  "pickFolder": "chelwI' 'aplo' yIwIv",
+  "empty": "chenmoHwI' chelwI' luHlu'be'.",
+  "listLabel": "chenmoHwI' chelwI'mey",
+  "label": "chenmoHwI' chelwI'",
+  "status": {
+    "running": "Qap",
+    "off": "chu'Ha'",
+    "backingOff": "Qaw'pu'; taghqa'taH",
+    "autoOff": "pIj Qaw'taHmo' chu'Ha'lu'pu'",
+    "allOff": "Hoch chelwI' chu'Ha'lu'",
+    "noPlugins": "lo'ghachvamvaD chelwI'mey chu'Ha'lu'",
+    "notLoaded": "luHlaHbe'lu'"
+  },
+  "showLog": "{{name}} ta yI'ang",
+  "reload": "{{name}} yIluHqa'",
+  "unload": "{{name}} yIteq",
+  "logLabel": "{{name}} ta",
+  "logTitle": "{{name}} ta",
+  "logEmpty": "pagh ta tlhegh.",
+  "level": {
+    "debug": "Qagh nej",
+    "info": "De'",
+    "warn": "ghuHmoHghach",
+    "error": "Qagh"
+  },
+  "errors": {
+    "load": "chelwI' 'aplo' luHlaHbe'lu'.",
+    "reload": "chelwI' luHqa'laHbe'lu'.",
+    "unload": "chelwI' teqlaHbe'lu'.",
+    "log": "ta laDlaHbe'lu'."
+  }
+}

@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { PhysicalPosition } from "@tauri-apps/api/dpi";
 import type { DragDropEvent } from "@tauri-apps/api/webview";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EngineError, type MockApi } from "../../api";
@@ -28,9 +29,8 @@ function emit(payload: DragDropEvent) {
   });
 }
 
-// PhysicalPosition is a class in @tauri-apps/api; the handler only reads x and y.
 function at(x: number, y: number) {
-  return { x, y } as Extract<DragDropEvent, { type: "over" }>["position"];
+  return new PhysicalPosition(x, y);
 }
 
 let api: MockApi;

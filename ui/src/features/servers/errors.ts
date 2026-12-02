@@ -36,6 +36,8 @@ export function connectionErrorText(
       return t("errors.localNetwork");
     case "serverTooOld":
       return t("errors.serverTooOld");
+    case "noNewConnections":
+      return t("errors.noNewConnections");
     case "wrongPassword":
       return t("errors.wrongPassword");
     case "nameInUse":

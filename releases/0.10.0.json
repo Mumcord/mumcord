@@ -1,0 +1,180 @@
+{
+  "assets": [
+    {
+      "name": "Mumcord-0.10.0-1.aarch64.rpm",
+      "sha256": "e44f3f5456c80cab81cb409b2b0a516486e8e1e718e904436f27a6ac14564b16",
+      "size": 72444419
+    },
+    {
+      "name": "Mumcord-0.10.0-1.x86_64.rpm",
+      "sha256": "2a861cef9735218986c255ad1643a48db5571bb36b037620f0495a616e928a7d",
+      "size": 73429871
+    },
+    {
+      "name": "Mumcord_0.10.0_aarch64.AppImage",
+      "sha256": "08e7825bc0c43b8843954a343221ff326ad7ac9604c92ad804e0ee7129d2cf95",
+      "size": 152050184
+    },
+    {
+      "name": "Mumcord_0.10.0_aarch64.AppImage.sig",
+      "sha256": "0f3b16dc0aecf3bc36f34da0dfbaf4608c9bc1b9388901975d31d44d866d50b3",
+      "size": 444
+    },
+    {
+      "name": "Mumcord_0.10.0_aarch64.app.tar.gz",
+      "sha256": "3255dd7cb03fa43431c48bcec08187ba25c555b42133a246840c1a708ab06269",
+      "size": 58953153
+    },
+    {
+      "name": "Mumcord_0.10.0_aarch64.app.tar.gz.sig",
+      "sha256": "ded8c71bbee085f134ae0796f91fc3f04c6fac8961333ed19f70f8a8090acb33",
+      "size": 444
+    },
+    {
+      "name": "Mumcord_0.10.0_aarch64.dmg",
+      "sha256": "ce39b4de1e76e556b563c392e7b3c1f7fc5de7b0909406afc8de78e1e3679265",
+      "size": 59259833
+    },
+    {
+      "name": "Mumcord_0.10.0_amd64.AppImage",
+      "sha256": "42ba9032a5bc71e2249110bbde58972fe3d4850c75cfa35db8378af58e18435c",
+      "size": 155474424
+    },
+    {
+      "name": "Mumcord_0.10.0_amd64.AppImage.sig",
+      "sha256": "37d683f3b8a1c645f39f01fedfcac07275369bd29721c66512ac1fc74c9c77bc",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.10.0_amd64.deb",
+      "sha256": "d774386ff9f18adc45873984248be1afec2c157af779e7e0f6e84a07c9a40e01",
+      "size": 73423504
+    },
+    {
+      "name": "Mumcord_0.10.0_arm64.deb",
+      "sha256": "9aaf8847102a3531a0d399d142275da667948c2febc798970f5e8a85fb0831a1",
+      "size": 72436210
+    },
+    {
+      "name": "Mumcord_0.10.0_x64-portable.zip",
+      "sha256": "d853f33f2a1646f6e3c3473bfcf8a2e5f996ff36a34f0fe512cd7fb78b8b0f0d",
+      "size": 55551044
+    },
+    {
+      "name": "Mumcord_0.10.0_x64-setup.exe",
+      "sha256": "de01743923a2e5bcead63d004b6153951f6af815164c24128d8cea29ea5f2a9e",
+      "size": 44334248
+    },
+    {
+      "name": "Mumcord_0.10.0_x64-setup.exe.sig",
+      "sha256": "1b8e0996d5ee1bacdddcdafcb0a61fb6ce1c1aae4f7009fff196d0ff012630ad",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.10.0_x64.app.tar.gz",
+      "sha256": "12a56481d4bfe0f1748e870caaa1aa94fb7f19931869dd8ce4098df1592a0e56",
+      "size": 65627422
+    },
+    {
+      "name": "Mumcord_0.10.0_x64.app.tar.gz.sig",
+      "sha256": "20f9c4743411b76a2d9e70518d4e5aba9be92dadf309fd525504ddacb202dba2",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.10.0_x64.dmg",
+      "sha256": "d88835af0e1bb6cdefcded6ce4abcc8b722204c684b5e34284c97419f7404745",
+      "size": 65887066
+    },
+    {
+      "name": "SHA256SUMS",
+      "sha256": "7df96786c709a8deaf8c1e14ce623e0a08efb0e308d92fc808cbae811cf709a2",
+      "size": 2726
+    },
+    {
+      "name": "install.sh",
+      "sha256": "4eb4f64581ed8ab43b48a7b1a68436d387b1119b87cf83880d6ac75e0547c052",
+      "size": 35597
+    },
+    {
+      "name": "latest.json",
+      "sha256": "0a907beba66d3585529ef920fbe4712427ddb9d6aa7edc480435793c1f0ec7c3",
+      "size": 3140
+    },
+    {
+      "name": "mumcord-0.10.0-appimage-aarch64.cdx.json",
+      "sha256": "5aab997baa743c3bc6b8290dcfae153438f0b09e7077d8411e114ab64b46c982",
+      "size": 977920
+    },
+    {
+      "name": "mumcord-0.10.0-appimage-x86_64.cdx.json",
+      "sha256": "46079893b196d70386c7264416cc030a5832f1b6bb252acca668d9987bab99c6",
+      "size": 979067
+    },
+    {
+      "name": "mumcord-0.10.0-deb-rpm-aarch64.cdx.json",
+      "sha256": "6e093ad84b6b0d015130f6a2c6478863512db36e5ca1a86b3c890bc77f54592d",
+      "size": 927031
+    },
+    {
+      "name": "mumcord-0.10.0-deb-rpm-x86_64.cdx.json",
+      "sha256": "b680c0652fb2de7aaf35a1598295dc09039bbfceb83ef7e59afc25655b7bac9d",
+      "size": 928178
+    },
+    {
+      "name": "mumcord-0.10.0-freebsd-pkg-x86_64.cdx.json",
+      "sha256": "95b0e9c593a3cf13fe5a8d02a14dd17fbcf126204a1b4cf9ef11eb420b9ef73b",
+      "size": 893936
+    },
+    {
+      "name": "mumcord-0.10.0-macos-aarch64.cdx.json",
+      "sha256": "72449fb242c42bde51dd8ff6171201c0fde7ad42d02ec01fe97c8f4c86d0f138",
+      "size": 796076
+    },
+    {
+      "name": "mumcord-0.10.0-macos-x86_64.cdx.json",
+      "sha256": "0cb34e64e23b9804f45ae90fe7de429a69ca254c30bc06824ece5e8357bdbd89",
+      "size": 797224
+    },
+    {
+      "name": "mumcord-0.10.0-windows-x86_64.cdx.json",
+      "sha256": "7463beed1e48f1520c28c594b423a12e912339fba15ff6b51dca7dd1c9bb3c76",
+      "size": 771790
+    },
+    {
+      "name": "mumcord-0.10.0.intoto.jsonl",
+      "sha256": "9b2b9c8ddaf4b14b6dfe9109e2772530937663f6d851bb91152679ec40e554fe",
+      "size": 15438
+    },
+    {
+      "name": "mumcord-0.10.0.pkg",
+      "sha256": "d34f069d9f67935d6c9d1eb23c1f22e243912072dda0392d96ad0d61d91b42a3",
+      "size": 40098018
+    }
+  ],
+  "changelog": {
+    "sha256": "24992b1c41cb4af0419afdb422423c978e0387654b9920136684a4e28bf7af05",
+    "text": "## [0.10.0] - 2026-11-30\n\n### Added\n\n- The activity log and its notices say \"{name} was kicked by {name}\" or \"was banned by {name}\" when the server removes someone with a kick or ban, instead of a plain \"disconnected\"; who did it comes from the standard Mumble `UserRemove` message\n- A camera tile shows \"{name} paused the camera\" instead of a frozen last picture while the person's phone app is in the background (the coming Android and iOS apps pause their camera there); the pause travels as an extra field of the existing camera announcement, so older Mumcord versions keep showing the camera as before\n- Linux and FreeBSD package repository at https://packages.mumcord.app (issue #620): Debian, Ubuntu and Mint (APT), Fedora (DNF), openSUSE (zypper), Arch (pacman) and FreeBSD 15.x (`pkg`) can add it once and then get every new stable release through `apt upgrade`, `dnf upgrade`, `zypper update`, `pacman -Syu` or `pkg upgrade`. The repository metadata and the packages are signed with a dedicated Mumcord key (fingerprint `A4096249A499587C9AEF13E7F022C81D47D2BBEB`; FreeBSD uses its own `pkg` key), so a changed package or index is rejected. Steps and fingerprints are in `docs/package-repository.md`. The release workflow publishes each stable release there automatically after checking it on every supported system; opened in a browser, the address shows the install steps and the key fingerprint\n- The install script asks how to install Mumcord: from the package repository (the default where the system supports it), as a downloaded package, or as an AppImage; `--method repo|package|appimage` chooses without asking. `--uninstall` also removes the repository setup\n- When Mumcord was installed from the package repository, the update dialog shows the package manager command to update it (e.g. `sudo apt update && sudo apt install --only-upgrade mumcord`) instead of pointing to the release page\n- Settings → Chat & Notifications has a new \"Local mutes\" group with the switch \"Forget local mutes when Mumcord starts\". With it on, Mumcord clears every local mute you set, on all your servers, once each time it starts: people you muted only for yourself are audible again after a restart, while their volume, their screen-share sound volume, blocked users and friends stay as they are. It is off by default, so mutes keep surviving restarts as before; turning it on changes nothing until the next start, and reconnecting to a server never clears a mute (issue #872)\n- \"Back to previous channel\" takes you back to the channel you were in before the current one, whether you moved yourself or someone moved you: from its hotkey (Settings → Hotkeys, on the voice server, else the shown one) or from the new entry in a server's menu. Mumcord remembers the previous channel per server until you disconnect; when there is none yet, it was deleted, or you may no longer enter it, a notice says so instead of nothing happening (issue #871)\n- \"Always on\" talk mode (issue #862): next to voice activation and push-to-talk, Settings → Voice & Audio and the quick settings offer a third mode that sends your microphone all the time, like Mumble's \"Continuous\" mode. Muting or deafening yourself still stops sending. Importing settings from Mumble now keeps a \"Continuous\" transmit mode instead of dropping it\n- Access tokens per server (issue #870): the edit-server dialog's \"Passwords\" tab is now \"Passwords & tokens\" and lets you add the access tokens a server owner gives you, for example for a moderator role or a private channel, each with an optional name that stays on your device. Tokens are kept in your system's secure storage, sent on every connect and, when you save, at once to a server you are connected to. They are listed masked and never shown again, so changing one means removing it and adding the new one; a token already in the list is refused. Remembered channel passwords are listed as their own group below\n\n- Settings → Account & Identity has a \"Send to your phone…\" button in every build, for the Mumcord Android app: it shows the identities you choose, and optionally your server list, as a loop of QR codes together with an 8-digit code to type on the phone, valid for 2 minutes. Nothing is sent over a network, and saved server passwords and channel access tokens are never included\n- Simplified Chinese (简体中文) as a UI language, in the language picker and the tray menu. Mumcord picks it automatically when the system language is Chinese (China, Singapore or Simplified script); Traditional Chinese systems keep their next preferred language. Thanks to @zenggetothere for the translation (#933)\n\n### Changed\n\n- The camera background effects (blur and background images) now come from the open-source `bgmatte` crate, which the Mumcord team maintains in its own repository (issue #454). The segmentation models ship inside that crate, so building Mumcord no longer downloads them; ONNX Runtime is still fetched and shipped with Mumcord as before. Nothing changes in how the effects look or behave\n- FreeBSD: watching a screen share no longer ends with Mumcord being killed for running out of memory. The web view's own video decoder on FreeBSD keeps growing until the system kills the app, so incoming screen shares and shared cameras are now always decoded by Mumcord itself, which stays within a fixed memory budget. The picture, the codec choice and hardware rendering stay the same\n- FreeBSD: screen sharing sends more frames per second. Turning a captured 1920×1080 picture into the format the encoder needs took about 16 ms per frame and built a 24 MiB temporary copy of it; it now takes about 5.4 ms and avoids the copy, with the same colours and the same output bytes. In our two-client test the viewer showed about 19 % more frames per second. Scaled and rounded capture sizes keep the previous path\n- Wayland: sharing a big screen costs much less CPU. The capture thread no longer copies the whole source picture (81 MiB at 6144×3456, about 15 ms) for every frame the compositor sends: it converts one picture into the encoder's format only when the encoder has taken the last one, and reads the compositor's padded rows as they come instead of packing them first. At 60 Hz that copy alone took about 90 % of a core\n- Screen sharing holds its frame rate on slower computers and when a large desktop is shared at a lower resolution: a captured picture is turned into the format the encoder needs in one pass instead of through a full-size copy of it first, on every platform. Sharing a 6144×3456 desktop at 1080p takes about 8 ms per frame instead of 19 ms, against about 9 ms of VP9 encoding on the same machine (i7-2700K); the picture is the same, byte for byte. A share that used to sit at the edge of what the CPU could do now has the room to keep the resolution and frame rate it was asked for, and the picture no longer stalls\n- FreeBSD: the plugin location scan no longer reads the command line of every thread on the system, but only of the running processes it needs, which costs about 77 % fewer lookups on a normal desktop\n- Italian translation reviewed by a native speaker (issue #291): the strings that were still in English (FreeBSD notes, diagnostics) are translated, \"watch party\" is now \"visione di gruppo\", crash reports are \"rapporti di crash\", \"Leave voice\" reads \"Esci dal canale vocale\", plural forms for large numbers use \"di\", and terms are consistent with the glossary (\"Push-to-talk\", \"scheda grafica\", \"frequenza fotogrammi\", \"Fissa\" for pin, \"In diretta\" for live)\n\n### Fixed\n\n- FreeBSD: the package now depends on `libayatana-appindicator`, the tray icon library. Without it installed, Mumcord quit right after starting.\n- Windows: two likely causes of screen sharing crashing Mumcord within seconds (`STATUS_HEAP_CORRUPTION`, issue #931) are fixed. The screen capture now protects its graphics device while the capture and the encoder use it from different threads, and a resolution change (for example stepping down from 720p to 480p on a slow connection) now starts a fresh video encoder instead of resizing the running VP9 encoder in place, which is known to corrupt the video library's memory. A fresh encoder begins with a full picture, just as a resize did\n- Importing an identity file with a wrong password says that the password is not correct, instead of the same message as for a file that holds no identity\n- The MUMCORD lettering at the top of the install script lines up again\n- Servers that publish their address as a DNS SRV record (`_mumble._tcp.<domain>`) can be joined by entering just the domain, like in the official Mumble client (issue #859): for an address without a port Mumcord looks up the record and connects to the host and port it names, in the order of its priority and weight, and moves on to the next one when a target cannot be reached. Without a record, or when the lookup fails, it connects to the address on port 64738 as before. An explicitly entered port other than 64738 skips the lookup. This applies to saved servers, `mumble://` links without a port, reconnects, \"Test connection\" and the online status in the server list; the trusted certificate stays tied to the saved server, so a changed certificate still asks\n- Scrollbars are no longer drawn on top of menus, popovers and dialogs (issue #875): every scrolling list and panel now has a slim scrollbar in the theme's colours, dark and light, that sits beside the content instead of floating over it, so it no longer covers row highlights or buttons at the right edge either. The scrollbar shows while you scroll or point at it and hides again a second after scrolling stops\n- Raspberry Pi 4: the window no longer renders as corrupted horizontal stripes on Raspberry Pi OS with WebKitGTK 2.54. Mumcord disables the DMA-BUF renderer only on that board; explicit user settings and other platforms are unchanged\n\n### Security\n\n- Noise suppression (RNNoise) rejects a damaged or manipulated noise model when it loads instead of crashing later during a call, and its processor-specific fast paths check sizes themselves instead of relying on the loader\n\n- `url` 2.5.8 → 2.5.9, the patch release for RUSTSEC-2026-0592: `Url::origin()` could overflow the stack on a deeply nested `blob:` URL. Mumcord itself never asks a URL for its origin, but the crate parses links from untrusted sources (for example in the chat sanitizer), so the fixed version is taken anyway; nothing else changes\n\n- `cookie` 0.18.2 → 0.18.3, the patch release for RUSTSEC-2026-0594. Mumcord is not practically affected (it never forks cookie jars or adds private cookies), but the library comes in through Tauri and the advisory blocked CI; nothing else changes\n\n### Internal\n\n- Release workflow: building, signing and smoke testing are separate jobs, so a failed signature, notarization or smoke test is repeated with \"Re-run failed jobs\" without recompiling (issue #948). Signing, notarization, the SimplySign login, the FreeBSD VM start and `pkg install` retry with backoff, and the FreeBSD package is smoke-tested in a fresh VM.\n- Engine: `identity_import_bytes` and `identity_export_bytes` import and export identities without a file (for the phone apps), and a server that iOS keeps from the local network is reported as \"local network blocked\", like on macOS\n- Crash reports: `crash::record_foreign` records an exception of the phone apps (kind \"foreign exception\", exception types only, never their messages, stack cut at 64 KiB); `crash::install` takes the app's private folders to shorten and ignores `HOME=/`; Android and iOS keep only the newest \"unexpected exit\" report; test builds (feature `test-backend`) can send uploads to a local loopback server through `MUMCORD_CRASH_UPLOAD_URL`, release builds always use the crash server\n- Engine: `reconnect_now` reconnects a server at once for an app that just got a working network again: it ends the wait before the next attempt, or drops a connection whose socket may be dead after a network change, and returns to the last channel with the own mute and deafen\n- Engine: `EngineEvent::UserRemoved` carries who kicked or banned the person, the reason and whether it was a ban; `UserView.comment_hash` changes whenever a person's comment changes; `set_own_avatar_bytes` sets the own avatar from image bytes without a file (for the phone apps)\n- Engine: `camera_set_tiles_wanted_by_default`, `camera_tile_set_wanted` and `camera_tile_path` for the phone apps, which load a camera only after the user taps it and show how it arrives; the desktop keeps loading every shown camera\n- Engine: a camera backend set by the embedding app counts as a camera backend, and Android and iOS builds count as platforms with a camera; before, any camera availability refresh (P2P mode, relay or direct-connections change) stopped a phone's camera as \"not supported on this platform\"\n- Native video-library build scripts honor explicit job limits (`CARGO_BUILD_JOBS` for libvpx and dav1d, `CMAKE_BUILD_PARALLEL_LEVEL` for SVT-AV1 and the hardware encoder SDK), allowing single-job builds on Raspberry Pi without changing other platforms' defaults; added regression checks and a Raspberry Pi build/test guide\n- FreeBSD packages could not be built into a relative output directory, and the package did not require the dynamically loaded `alsa-plugins` package that makes the OSS devices visible; both are fixed, with checks that run in CI. The native FreeBSD smoke and GPU-endurance tests are part of the CI job as well\n- Updated Rust dependencies and all checked-in Cargo lock files, among them Wry 0.57.2, `object` 0.41, `ort` 2.0.0-rc.15 and `windows-registry` 0.100; the bundled ONNX Runtime stays on 1.23.2, and audio thread priority, GTK, native dialogs, SQLite and the Windows bindings stay on the versions CPAL, Tauri and the live-test bot require\n- The live tests use the released test bot mumbot 0.6.0 instead of a branch on a personal fork; the fork still asked for the 0.8 Mumcord crates and no longer built against 0.9.0\n- The E2E and smoke tests run against the test bot mumbot 0.6.0 instead of 0.4.1\n- The lock file paired `bindgen` 0.73.2 with `syn` 2 while its `prettyplease` 0.3 needs `syn` 3, which does not compile: every build that could not reuse CI's caches (a fresh checkout, any change to the lock file) failed in hwcodec's build script. `bindgen` is pinned to 0.73.0, whose own requirements pair `syn` 3 with `prettyplease` 0.3; drop the pin once bindgen or hwcodec ships a consistent set\n- dav1d 1.5.4 → 1.5.5: Visual Studio 18.12 on the Windows runners rejects the older release's `stdatomic.h` (`error C7780: function-like macro '__has_include_next' is not defined`), which broke the Windows build whenever its native-library cache was rebuilt. 1.5.5 guards that macro; the decoder itself is otherwise unchanged\n- SVT-AV1 is built at 4.3.0: 4.2.0 crashes on x86 CPUs without AVX2, because its sub-pixel variance kernel loads an only 8-byte-aligned pointer with `movdqa` and such a CPU is exactly the one that picks that kernel. A static prefix is now compared with the script's version through its pkg-config file and rebuilt when it is older, so a prefix built from 4.2.0 cannot linger unnoticed, and `testenv/preflight.sh` reports a CPU without AVX2 as a warning (4.3.0 runs there; only 1080p30 will not keep up) instead of a failure. Cargo builds still need hwcodec 0.1.1, which bundles 4.3.0; crates.io carries 0.1.0 with 4.2.0\n- Wasmtime 50.0.1 → 50.0.2, the patch release that fixes the eight security advisories the audit reported on 2026-11-19 (RUSTSEC-2026-0566 … 0573: panics, aborts and unbounded host memory growth reachable from a plugin). Nothing else changes: the plugin host, its sandbox and the plugin API stay as they are, and the whole plugin test suite runs against the new version\n- The bundled ONNX Runtime 1.23.2 is now fetched from Microsoft's NuGet package instead of the release archives on GitHub. The library is the same file, byte for byte (verified against the cache of the previous source), but a published NuGet version cannot disappear: on 2026-11-19 every download under the pinned `github.com/microsoft/onnxruntime` release URL answered 404, which failed the macOS, Windows and Linux build jobs at once, and a release built then would have shipped without the camera background effects. One download now covers every platform, and the build script reads the package itself, so no `tar` or `unzip` is needed on the build host"
+  },
+  "commit": "3b0d3b031fcae3b9c23412ebd2eea1d86fa5c114",
+  "crates.io": {
+    "mumcord-audio": {
+      "cksum": "f9681736281b637e30327122b1a66e7606623b48a3970eb1f2401ccd2413f1f5",
+      "yanked": false
+    },
+    "mumcord-codec": {
+      "cksum": "9fde574dae9de0ef83246e726d0f43f2f0f55fab2c582610ba6f2fda334917ca",
+      "yanked": false
+    },
+    "mumcord-p2p": {
+      "cksum": "52d0c7260b92e7047d52b7bb1521ffa1d2b7cf64541a1588b7a973f6ae1e7854",
+      "yanked": false
+    },
+    "mumcord-protocol": null,
+    "mumcord-store": {
+      "cksum": "8773bebdbc70ab4c76ad5b361511d280d97b8f8106b2b2655b1a0d366c0cb3b2",
+      "yanked": false
+    }
+  },
+  "sha256sums": "7df96786c709a8deaf8c1e14ce623e0a08efb0e308d92fc808cbae811cf709a2",
+  "tag": "v0.10.0"
+}

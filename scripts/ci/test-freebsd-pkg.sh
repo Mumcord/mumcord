@@ -61,7 +61,7 @@ cd "$work/caller"
 check_package() {
   file=$1/mumcord-9.8.7.pkg
   [ -f "$file" ] || { echo "package disappeared from $1" >&2; exit 1; }
-  for dep in alsa-plugins gstreamer1-libav gstreamer1-plugins-vpx gstreamer1-plugins-opus; do
+  for dep in alsa-plugins gstreamer1-libav gstreamer1-plugins-vpx gstreamer1-plugins-opus libayatana-appindicator; do
     grep -q "^  $dep:" "$file" || { echo "missing runtime dependency: $dep" >&2; exit 1; }
   done
 }

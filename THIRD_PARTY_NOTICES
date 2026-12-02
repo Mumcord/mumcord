@@ -8346,7 +8346,7 @@ RUST DEPENDENCIES
 Mumcord links the following Rust crates. Each crate is listed with the
 license(s) it is distributed under, followed by the license text(s).
 
-* MIT License (706 crates)
+* MIT License (710 crates)
 * Apache License 2.0 (45 crates)
 * BSD 3-Clause "New" or "Revised" License (32 crates)
 * ISC License (20 crates)
@@ -12676,7 +12676,6 @@ MIT License
 Used by:
   - core-foundation-sys 0.8.7 (https://github.com/servo/core-foundation-rs)
   - core-foundation 0.10.1 (https://github.com/servo/core-foundation-rs)
-  - core-foundation 0.9.4 (https://github.com/servo/core-foundation-rs)
   - core-graphics-types 0.2.0 (https://github.com/servo/core-foundation-rs)
   - core-graphics 0.25.0 (https://github.com/servo/core-foundation-rs)
   - string_cache 0.11.0 (https://github.com/servo/string-cache)
@@ -13058,9 +13057,9 @@ Used by:
   - num-rational 0.4.2 (https://github.com/rust-num/num-rational)
   - num-traits 0.2.19 (https://github.com/rust-num/num-traits)
   - num 0.4.3 (https://github.com/rust-num/num)
-  - regex-automata 0.4.18 (https://github.com/rust-lang/regex)
-  - regex-syntax 0.8.11 (https://github.com/rust-lang/regex)
-  - regex 1.13.1 (https://github.com/rust-lang/regex)
+  - regex-automata 0.4.19 (https://github.com/rust-lang/regex)
+  - regex-syntax 0.8.12 (https://github.com/rust-lang/regex)
+  - regex 1.13.2 (https://github.com/rust-lang/regex)
 
 Copyright (c) 2014 The Rust Project Developers
 
@@ -13394,7 +13393,7 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - plist 1.10.3 (https://github.com/ebarnard/rust-plist/)
+  - plist 1.10.5 (https://github.com/ebarnard/rust-plist/)
 
 Copyright (c) 2015 Edward Barnard
 
@@ -13592,9 +13591,9 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - hickory-net 0.26.3 (https://github.com/hickory-dns/hickory-dns)
-  - hickory-proto 0.26.3 (https://github.com/hickory-dns/hickory-dns)
-  - hickory-resolver 0.26.3 (https://github.com/hickory-dns/hickory-dns)
+  - hickory-net 0.26.4 (https://github.com/hickory-dns/hickory-dns)
+  - hickory-proto 0.26.4 (https://github.com/hickory-dns/hickory-dns)
+  - hickory-resolver 0.26.4 (https://github.com/hickory-dns/hickory-dns)
 
 Copyright (c) 2015 The Hickory DNS Developers
 Copyright (c) 2017 Google LLC.
@@ -15538,7 +15537,7 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - bytes 1.12.1 (https://github.com/tokio-rs/bytes)
+  - bytes 1.12.2 (https://github.com/tokio-rs/bytes)
 
 Copyright (c) 2018 Carl Lerche
 
@@ -16019,7 +16018,7 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - zeroize 1.9.1 (https://github.com/RustCrypto/utils)
+  - zeroize 1.9.2 (https://github.com/RustCrypto/utils)
 
 Copyright (c) 2018-2026 The RustCrypto Project Developers
 
@@ -17397,7 +17396,7 @@ MIT License
 
 Used by:
   - system-configuration-sys 0.6.0 (https://github.com/mullvad/system-configuration-rs)
-  - system-configuration 0.7.0 (https://github.com/mullvad/system-configuration-rs)
+  - system-configuration 0.8.0 (https://github.com/mullvad/system-configuration-rs)
 
 Copyright (c) 2024 Mullvad VPN AB
 
@@ -17448,9 +17447,9 @@ MIT License
 
 Used by:
   - zbus 5.19.0 (https://github.com/z-galaxy/zbus/)
-  - zbus 6.3.0 (https://github.com/z-galaxy/zbus/)
+  - zbus 6.5.0 (https://github.com/z-galaxy/zbus/)
   - zbus_macros 5.19.0 (https://github.com/z-galaxy/zbus/)
-  - zbus_macros 6.3.0 (https://github.com/z-galaxy/zbus/)
+  - zbus_macros 6.6.0 (https://github.com/z-galaxy/zbus/)
   - zbus_names 4.3.5 (https://github.com/z-galaxy/zbus/)
   - zbus_utils 6.1.0 (https://github.com/z-galaxy/zbus/)
   - zvariant 5.15.1 (https://github.com/z-galaxy/zbus/)
@@ -17613,7 +17612,7 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - zcheapstr 1.2.0 (https://github.com/z-galaxy/zcheapstr/)
+  - zcheapstr 1.4.0 (https://github.com/z-galaxy/zcheapstr/)
 
 Copyright (c) 2026 Zeeshan Ali Khan & zcheapstr contributors
 
@@ -17693,20 +17692,20 @@ Used by:
   - anstyle-query 1.1.5 (https://github.com/rust-cli/anstyle.git)
   - anstyle-wincon 3.0.11 (https://github.com/rust-cli/anstyle.git)
   - anstyle 1.0.14 (https://github.com/rust-cli/anstyle.git)
-  - clap 4.6.7 (https://github.com/clap-rs/clap)
-  - clap_builder 4.6.7 (https://github.com/clap-rs/clap)
-  - clap_derive 4.6.7 (https://github.com/clap-rs/clap)
+  - clap 4.6.10 (https://github.com/clap-rs/clap)
+  - clap_builder 4.6.10 (https://github.com/clap-rs/clap)
+  - clap_derive 4.6.9 (https://github.com/clap-rs/clap)
   - clap_lex 1.1.1 (https://github.com/clap-rs/clap)
   - colorchoice 1.0.5 (https://github.com/rust-cli/anstyle.git)
   - is_terminal_polyfill 1.70.2 (https://github.com/polyfill-rs/is_terminal_polyfill)
   - once_cell_polyfill 1.70.2 (https://github.com/polyfill-rs/once_cell_polyfill)
   - serde_spanned 1.1.3 (https://github.com/toml-rs/toml)
-  - toml 1.2.1+spec-1.1.0 (https://github.com/toml-rs/toml)
+  - toml 1.2.3+spec-1.1.0 (https://github.com/toml-rs/toml)
   - toml_datetime 1.1.3+spec-1.1.0 (https://github.com/toml-rs/toml)
   - toml_edit 0.19.15 (https://github.com/toml-rs/toml)
   - toml_edit 0.20.2 (https://github.com/toml-rs/toml)
   - toml_edit 0.25.19+spec-1.1.0 (https://github.com/toml-rs/toml)
-  - toml_parser 1.1.5+spec-1.1.0 (https://github.com/toml-rs/toml)
+  - toml_parser 1.1.7+spec-1.1.0 (https://github.com/toml-rs/toml)
   - toml_writer 1.2.0+spec-1.1.0 (https://github.com/toml-rs/toml)
 
 Copyright (c) Individual contributors
@@ -17928,7 +17927,7 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - rand 0.10.3 (https://github.com/rust-random/rand)
+  - rand 0.10.4 (https://github.com/rust-random/rand)
 
 Copyright 2018 Developers of the Rand project
 Copyright (c) 2014 The Rust Project Developers
@@ -18056,7 +18055,7 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - prefix-trie 0.8.4 (https://github.com/tiborschneider/prefix-trie)
+  - prefix-trie 0.10.2 (https://github.com/tiborschneider/prefix-trie)
 
 Copyright 2022 Tibor Schneider
 
@@ -18322,7 +18321,37 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - psl 2.1.254 (https://github.com/addr-rs/psl)
+  - array-const-fn-init 0.1.1 (https://github.com/haraldh/array-const-fn-init)
+
+MIT License
+
+Copyright (c) 2016 - 2018 Red Hat, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+--------------------------------------------------------------------------------
+MIT License
+--------------------------------------------------------------------------------
+
+Used by:
+  - psl 2.1.265 (https://github.com/addr-rs/psl)
 
 MIT License
 
@@ -18382,12 +18411,12 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - tauri-codegen 2.7.4 (https://github.com/tauri-apps/tauri)
-  - tauri-macros 2.7.4 (https://github.com/tauri-apps/tauri)
-  - tauri-runtime-wry 2.12.3 (https://github.com/tauri-apps/tauri)
-  - tauri-runtime 2.12.2 (https://github.com/tauri-apps/tauri)
-  - tauri-utils 2.10.2 (https://github.com/tauri-apps/tauri)
-  - tauri 2.12.5 (https://github.com/tauri-apps/tauri)
+  - tauri-codegen 2.7.6 (https://github.com/tauri-apps/tauri)
+  - tauri-macros 2.7.6 (https://github.com/tauri-apps/tauri)
+  - tauri-runtime-wry 2.12.5 (https://github.com/tauri-apps/tauri)
+  - tauri-runtime 2.12.4 (https://github.com/tauri-apps/tauri)
+  - tauri-utils 2.10.4 (https://github.com/tauri-apps/tauri)
+  - tauri 2.12.7 (https://github.com/tauri-apps/tauri)
 
 MIT License
 
@@ -18690,7 +18719,7 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - crc32fast 1.5.5 (https://github.com/srijs/rust-crc32fast)
+  - crc32fast 1.5.6 (https://github.com/srijs/rust-crc32fast)
 
 MIT License
 
@@ -18988,7 +19017,7 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - ashpd 0.14.0 (https://github.com/bilelmoussaoui/ashpd)
+  - ashpd 0.14.3 (https://github.com/bilelmoussaoui/ashpd)
   - rfd 0.17.2 (https://github.com/PolyMeilex/rfd)
 
 MIT License
@@ -19827,7 +19856,7 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - mumble-client-protocol 0.1.0 (https://github.com/Mumcord/mumble-client-protocol)
+  - mumble-client-protocol 0.2.0 (https://github.com/Mumcord/mumble-client-protocol)
 
 MIT License
 
@@ -19868,7 +19897,7 @@ Used by:
   - dlopen2 0.8.2 (https://github.com/OpenByteDev/dlopen2)
   - dlopen2_derive 0.4.3 (https://github.com/OpenByteDev/dlopen2)
   - dpi 0.1.2 (https://github.com/rust-windowing/winit)
-  - granit-parser 2.1.0 (https://github.com/bourumir-wyngs/granit-parser)
+  - granit-parser 2.2.0 (https://github.com/bourumir-wyngs/granit-parser)
   - lewton 0.10.2 (https://github.com/RustAudio/lewton)
   - libappindicator-sys 0.9.0
   - libm 0.2.16 (https://github.com/rust-lang/compiler-builtins)
@@ -19933,14 +19962,18 @@ Used by:
   - windows-result 0.4.1 (https://github.com/microsoft/windows-rs)
   - windows-strings 0.100.0 (https://github.com/microsoft/windows-rs)
   - windows-strings 0.5.1 (https://github.com/microsoft/windows-rs)
+  - windows-sys 0.45.0 (https://github.com/microsoft/windows-rs)
+  - windows-sys 0.52.0 (https://github.com/microsoft/windows-rs)
   - windows-sys 0.59.0 (https://github.com/microsoft/windows-rs)
   - windows-sys 0.61.2 (https://github.com/microsoft/windows-rs)
+  - windows-targets 0.42.2 (https://github.com/microsoft/windows-rs)
   - windows-targets 0.52.6 (https://github.com/microsoft/windows-rs)
   - windows-threading 0.100.0 (https://github.com/microsoft/windows-rs)
   - windows-threading 0.2.1 (https://github.com/microsoft/windows-rs)
   - windows-version 0.1.7 (https://github.com/microsoft/windows-rs)
   - windows 0.62.2 (https://github.com/microsoft/windows-rs)
   - windows_x86_64_gnu 0.52.6 (https://github.com/microsoft/windows-rs)
+  - windows_x86_64_msvc 0.42.2 (https://github.com/microsoft/windows-rs)
   - windows_x86_64_msvc 0.52.6 (https://github.com/microsoft/windows-rs)
 
 MIT License
@@ -20272,7 +20305,7 @@ MIT License
 
 Used by:
   - adler2 2.0.1 (https://github.com/oyvindln/adler2)
-  - anyhow 1.0.104 (https://github.com/dtolnay/anyhow)
+  - anyhow 1.0.105 (https://github.com/dtolnay/anyhow)
   - async-channel 2.5.0 (https://github.com/smol-rs/async-channel)
   - async-executor 1.14.1 (https://github.com/smol-rs/async-executor)
   - async-io 2.6.0 (https://github.com/smol-rs/async-io)
@@ -20309,7 +20342,7 @@ Used by:
   - parking 2.2.1 (https://github.com/smol-rs/parking)
   - paste 1.0.15 (https://github.com/dtolnay/paste)
   - pastey 0.2.3 (https://github.com/as1100k/pastey)
-  - pin-project-lite 0.2.17 (https://github.com/taiki-e/pin-project-lite)
+  - pin-project-lite 0.2.19 (https://github.com/taiki-e/pin-project-lite)
   - piper 0.2.5 (https://github.com/smol-rs/piper)
   - polling 3.11.0 (https://github.com/smol-rs/polling)
   - portable-atomic 1.15.0 (https://github.com/taiki-e/portable-atomic)
@@ -20323,7 +20356,7 @@ Used by:
   - rustix 1.1.6 (https://github.com/bytecodealliance/rustix)
   - rustversion 1.0.23 (https://github.com/dtolnay/rustversion)
   - semver 1.0.28 (https://github.com/dtolnay/semver)
-  - serde-saphyr 2.1.1 (https://github.com/bourumir-wyngs/serde-saphyr)
+  - serde-saphyr 2.2.0 (https://github.com/bourumir-wyngs/serde-saphyr)
   - serde-untagged 0.1.9 (https://github.com/dtolnay/serde-untagged)
   - serde 1.0.229 (https://github.com/serde-rs/serde)
   - serde_core 1.0.229 (https://github.com/serde-rs/serde)
@@ -20678,7 +20711,7 @@ MIT License
 
 Used by:
   - tracing-core 0.1.36 (https://github.com/tokio-rs/tracing)
-  - zip 9.5.1 (https://github.com/zip-rs/zip2)
+  - zip 9.9.0 (https://github.com/zip-rs/zip2)
 
 The MIT License (MIT)
 
@@ -20854,10 +20887,10 @@ Used by:
   - byteorder-lite 0.1.0 (https://github.com/image-rs/byteorder-lite)
   - byteorder 1.5.0 (https://github.com/BurntSushi/byteorder)
   - encoding_rs_io 0.1.8 (https://github.com/BurntSushi/encoding_rs_io)
-  - jiff-core 1.0.0 (https://github.com/BurntSushi/jiff)
+  - jiff-core 1.0.2 (https://github.com/BurntSushi/jiff)
   - jiff-tzdb-platform 1.0.0 (https://github.com/BurntSushi/jiff)
   - jiff-tzdb 1.0.0 (https://github.com/BurntSushi/jiff)
-  - jiff 1.0.0 (https://github.com/BurntSushi/jiff)
+  - jiff 1.0.3 (https://github.com/BurntSushi/jiff)
   - memchr 2.8.3 (https://github.com/BurntSushi/memchr)
   - termcolor 1.4.1 (https://github.com/BurntSushi/termcolor)
   - walkdir 2.5.0 (https://github.com/BurntSushi/walkdir)
@@ -23324,7 +23357,7 @@ The Unlicense
 --------------------------------------------------------------------------------
 
 Used by:
-  - ksni 0.3.7 (https://github.com/iovxw/ksni)
+  - ksni 0.3.8 (https://github.com/iovxw/ksni)
 
 This is free and unencumbered software released into the public domain.
 
@@ -23618,7 +23651,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 --------------------------------------------------------------------------------
-@tanstack/react-virtual@3.14.26
+@tanstack/react-virtual@3.14.31
 --------------------------------------------------------------------------------
 
 License: MIT
@@ -23648,7 +23681,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-@tanstack/virtual-core@3.19.11
+@tanstack/virtual-core@3.19.16
 --------------------------------------------------------------------------------
 
 License: MIT
@@ -23678,32 +23711,33 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-@tauri-apps/api@2.12.4
+@tauri-apps/api@2.12.5
 --------------------------------------------------------------------------------
 
 License: Apache-2.0 OR MIT
 Repository: https://github.com/tauri-apps/tauri
 
-SPDXVersion: SPDX-2.1
-DataLicense: CC0-1.0
-PackageName: tauri
-DataFormat: SPDXRef-1
-PackageSupplier: Organization: The Tauri Programme in the Commons Conservancy
-PackageHomePage: https://tauri.app
-PackageLicenseDeclared: Apache-2.0
-PackageLicenseDeclared: MIT
-PackageCopyrightText: 2019-2025, The Tauri Programme in the Commons Conservancy
-PackageSummary: <text>Tauri is a rust project that enables developers to make secure
-and small desktop applications using a web frontend.
-                </text>
-PackageComment: <text>The package includes the following libraries; see
-Relationship information.
-                </text>
-Created: 2019-05-20T09:00:00Z
-PackageDownloadLocation: git://github.com/tauri-apps/tauri
-PackageDownloadLocation: git+https://github.com/tauri-apps/tauri.git
-PackageDownloadLocation: git+ssh://github.com/tauri-apps/tauri.git
-Creator: Person: Daniel Thompson-Yvetot
+MIT License
+
+Copyright (c) 2017 - Present Tauri Apps Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 --------------------------------------------------------------------------------
 @tauri-apps/plugin-deep-link@2.6.3
@@ -23790,7 +23824,7 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/tauri.git
 Creator: Person: Daniel Thompson-Yvetot
 
 --------------------------------------------------------------------------------
-@types/react@19.3.0
+@types/react@19.3.3
 --------------------------------------------------------------------------------
 
 License: MIT
@@ -23876,7 +23910,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-dompurify@3.4.17
+dompurify@3.5.0
 --------------------------------------------------------------------------------
 
 License: (MPL-2.0 OR Apache-2.0)
@@ -24155,7 +24189,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-i18next@27.1.1
+i18next@27.2.10
 --------------------------------------------------------------------------------
 
 License: MIT
@@ -24185,7 +24219,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-marked@18.2.0
+marked@18.4.0
 --------------------------------------------------------------------------------
 
 License: MIT
@@ -24267,7 +24301,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-react-i18next@18.0.1
+react-i18next@18.0.3
 --------------------------------------------------------------------------------
 
 License: MIT

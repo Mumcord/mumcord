@@ -143,6 +143,7 @@
     "serverUnreachable": "Le serveur est injoignable. Vérifie l’adresse et le port, ainsi que ta connexion.",
     "localNetwork": "Le serveur est injoignable. S’il est sur ton réseau local, autorise Mumcord dans Réglages Système → Confidentialité et sécurité → Réseau local, puis réessaie.",
     "serverTooOld": "Le serveur n’accepte pas cette version de Mumcord. Recherche une mise à jour de Mumcord ou contacte le propriétaire du serveur.",
+    "noNewConnections": "Le serveur n’accepte pas de nouvelles connexions pour le moment. Réessaie plus tard, ou contacte le propriétaire du serveur.",
     "wrongPassword": "Le mot de passe du serveur est incorrect. Modifie le serveur et saisis le bon mot de passe.",
     "nameInUse": "Ton nom est déjà utilisé ou enregistré par quelqu’un d’autre sur ce serveur. Modifie le serveur et choisis un autre nom.",
     "certificateRejected": "La vérification du certificat a échoué : soit le certificat du serveur n’était pas approuvé, soit le serveur n’a pas accepté ton identité. Réessaie, ou contacte le propriétaire du serveur.",

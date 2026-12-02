@@ -9,12 +9,13 @@ Requires: Docker (with compose), `openssl`, `sqlite3` on the host.
 
 ## Start / stop
 
-    testenv/up.sh <v15|v15b|v14|v13|limit> [--cert A|B]
+    testenv/up.sh <v16|v15|v15b|v14|v13|limit> [--cert A|B]
     testenv/down.sh [service]              # no argument stops everything; data is kept
 
 | Service | Server | Host port (TCP+UDP) |
 |---|---|---|
 | `v15` | Mumble 1.5.735 | 64738 |
+| `v16` | Mumble 1.6.1001 (release candidate 2, official image `mumblevoip/mumble-server:v1.6.1001-0`) | 64743 |
 | `v14` | Mumble 1.4.230 | 64739 |
 | `v13` | Mumble 1.3.x (Debian bullseye `mumble-server` package, built locally on first start) | 64740 |
 | `v15b` | second 1.5.735 server (own data, name "Mumcord Test Server B") for multi-server tests | 64742 |
@@ -24,7 +25,7 @@ Superuser name is `SuperUser`, password is `SUPERUSER_PASSWORD` from `.env`. `SE
 
 ### One password for the shared servers
 
-The SuperUser password is applied on every container start (`up.sh` recreates the container). The default servers (project `testenv`, ports 64738-64742) are shared by all git worktrees, so every worktree needs the same `testenv/.env` as the main checkout. `up.sh` refuses to run when it differs, and `e2e/run.sh` copies the main checkout's `.env` into a new worktree. Live tests read the password from their own checkout's `.env`, so a mismatch shows up as a failed SuperUser login.
+The SuperUser password is applied on every container start (`up.sh` recreates the container). The default servers (project `testenv`, ports 64738-64743) are shared by all git worktrees, so every worktree needs the same `testenv/.env` as the main checkout. `up.sh` refuses to run when it differs, and `e2e/run.sh` copies the main checkout's `.env` into a new worktree. Live tests read the password from their own checkout's `.env`, so a mismatch shows up as a failed SuperUser login.
 
 If SuperUser logins fail against a running shared server, apply the main checkout's password again:
 
@@ -39,18 +40,27 @@ Two optional env vars (read by `up.sh`, `down.sh`, `reset.sh` and the E2E helper
 
     MUMCORD_PORT_BASE=64900 MUMCORD_PROJECT=qa1 testenv/up.sh v15
 
-- `MUMCORD_PORT_BASE` (default 64738): port of `v15`; `v14`, `v13`, `limit`, `v15b` follow at +1 to +4. E2E netsim ports are +62/+63 (64800/64801 by default). Give each instance a base at least 100 apart.
+- `MUMCORD_PORT_BASE` (default 64738): port of `v15`; `v14`, `v13`, `limit`, `v15b`, `v16` follow at +1 to +5. E2E netsim ports are +62/+63 (64800/64801 by default). Give each instance a base at least 100 apart.
 - `MUMCORD_PROJECT` (default `testenv`): compose project name. Containers are `<project>-<service>-1`; a non-default project keeps its data in `testenv/data/_<project>/`.
 - Stop with the same variables set: `MUMCORD_PROJECT=qa1 testenv/down.sh`.
 - Defaults reproduce the original ports and names. Certificates are shared.
 
+## Running the live tests against Mumble 1.6
+
+The live tests talk to `v15` on `MUMCORD_PORT_BASE`. To run them against 1.6 instead, start `v16` and point that variable at its port (base + 5):
+
+    testenv/up.sh v16
+    MUMCORD_LIVE=1 MUMCORD_PORT_BASE=64743 cargo test -p mumcord-engine --features test-backend --test live -- --ignored --test-threads=1
+
+Tests that also need `v14`, `v13`, `limit` or `v15b` find no server at the shifted ports and fail; that is expected.
+
 ## Channels
 
-On the first start of each service, `up.sh` writes the channels Lobby, Raid and AFK (under Root) directly into the server's SQLite database while the server is stopped, then restarts it. No client is needed. State lives in `testenv/data/<service>/` (git-ignored). Autoban is disabled on all servers (`autobanAttempts=0`), so tests can reconnect as often as they like.
+On the first start of each service, `up.sh` writes the channels Lobby, Raid and AFK (under Root) directly into the server's SQLite database while the server is stopped, then restarts it. No client is needed. Mumble 1.6 has a new database layout (other column names, first virtual server 0), which `up.sh` handles for `v16`. State lives in `testenv/data/<service>/` (git-ignored). Autoban is disabled on all servers (`autobanAttempts=0`), so tests can reconnect as often as they like.
 
 ## Reset to the fresh state
 
-    testenv/reset.sh [v15|v15b|v14|v13|limit] [--cert A|B]   # no service resets all five
+    testenv/reset.sh [v16|v15|v15b|v14|v13|limit] [--cert A|B]   # no service resets all six
 
 Live tests leave self-registered users behind. `reset.sh` stops the service, deletes its database and restarts it via `up.sh`: only SuperUser is registered, channels are Lobby, Raid and AFK. It interrupts connected clients, so do not run it during another test. Cert set defaults to A; pass `--cert B` to keep B.
 
@@ -65,7 +75,7 @@ Check: `openssl s_client -connect localhost:64738 </dev/null 2>/dev/null | opens
 
 ## Restart a container (reconnect tests)
 
-    docker restart testenv-v15-1     # also: testenv-v15b-1, testenv-v14-1, testenv-v13-1, testenv-limit-1
+    docker restart testenv-v15-1     # also: testenv-v16-1, testenv-v15b-1, testenv-v14-1, testenv-v13-1, testenv-limit-1
     docker stop testenv-v15-1; docker start testenv-v15-1
 
 Restart keeps the certificate set and data. Logs: `docker logs -f testenv-v15-1`.

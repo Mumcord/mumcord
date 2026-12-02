@@ -31,6 +31,12 @@ const PREVIEW: SharePreview = {
   cpuCores: null,
 };
 
+// jest-dom matches the description against an asymmetric matcher, but its types only allow a
+// string or RegExp and vitest types `expect.stringContaining` as `any`.
+function containing(text: string): string {
+  return expect.stringContaining(text) as string;
+}
+
 function previewWith(patch: Partial<SharePreview>) {
   return vi.spyOn(api, "screenSharePreview").mockResolvedValue({ ...PREVIEW, ...patch });
 }
@@ -105,7 +111,7 @@ describe("ShareStartDialog", () => {
       const sound = screen.getByRole("switch", { name: "Sound" });
       expect(sound).toBeDisabled();
       expect(sound).not.toBeChecked();
-      expect(sound).toHaveAccessibleDescription(expect.stringContaining(note));
+      expect(sound).toHaveAccessibleDescription(containing(note));
       expect(screen.getByText(note)).toBeInTheDocument();
       expect(await axeViolations(view.container)).toEqual([]);
     },
@@ -192,7 +198,7 @@ describe("ShareStartDialog", () => {
     const codec = screen.getByRole("combobox", { name: "Codec" });
     await waitFor(() => {
       expect(codec).toHaveAccessibleDescription(
-        expect.stringContaining("Uses the processor: about 3 of 8 cores."),
+        containing("Uses the processor: about 3 of 8 cores."),
       );
     });
   });
@@ -219,7 +225,7 @@ describe("ShareStartDialog", () => {
     await open();
     const codec = screen.getByRole("combobox", { name: "Codec" });
     await waitFor(() => {
-      expect(codec).toHaveAccessibleDescription(expect.stringContaining(text));
+      expect(codec).toHaveAccessibleDescription(containing(text));
     });
   });
 

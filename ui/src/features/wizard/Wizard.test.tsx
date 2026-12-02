@@ -79,7 +79,9 @@ describe("Wizard (first start)", () => {
       click("Let's get started");
       return heading("Who are you on Mumble?");
     })();
-    await waitFor(() => expect(identity).toHaveFocus());
+    await waitFor(() => {
+      expect(identity).toHaveFocus();
+    });
     expect(identity).toHaveAccessibleDescription("Step 2 of 11 · Identity");
     fireEvent.change(screen.getByLabelText("Default display name"), {
       target: { value: "Tobias" },
@@ -259,7 +261,9 @@ describe("Wizard (first start)", () => {
     balanced.focus();
     fireEvent.keyDown(balanced, { key: "Enter", code: "Enter" });
     const summary = await heading("You're all set, Tobias");
-    await waitFor(() => expect(summary).toHaveFocus());
+    await waitFor(() => {
+      expect(summary).toHaveFocus();
+    });
   });
 
   it("asks for a push-to-talk key before going on", async () => {
@@ -422,7 +426,9 @@ describe("Wizard rerun from Settings (#149)", () => {
   it("leaves out the identity, says so and links to the identity manager", async () => {
     renderRerun();
     const welcome = await heading("Voice chat that feels like your own place.");
-    await waitFor(() => expect(welcome).toHaveFocus());
+    await waitFor(() => {
+      expect(welcome).toHaveFocus();
+    });
     const rail = screen.getByRole("navigation", { name: "Setup steps" });
     expect(within(rail).queryByText("Identity")).not.toBeInTheDocument();
     expect(screen.getByText(/Your identity is not changed/)).toBeInTheDocument();

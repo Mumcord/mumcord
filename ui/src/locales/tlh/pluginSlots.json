@@ -1,0 +1,34 @@
+{
+  "tree": {
+    "empty": "naDev pagh 'ang chelwI'vam.",
+    "actionFailed": "vam ruchlaHbe' chelwI'. yInIDqa'."
+  },
+  "progress": {
+    "working": "vangtaH"
+  },
+  "countdown": {
+    "done": "poH rIn"
+  },
+  "select": {
+    "refresh": "{{label}} yIchu'moH"
+  },
+  "input": {
+    "chars": "{{used}} / {{max}} ngutlh"
+  },
+  "password": {
+    "save": "yIpol",
+    "saved": "QanmeH pollu'pu'"
+  },
+  "file": {
+    "choose": "ta yIwIv…",
+    "none": "ta wIvlu'be'"
+  },
+  "list": {
+    "handle": "tlhegh {{position}} ({{total}} vo') yIvIHmoH (Dung leQ ghap bIng leQ)",
+    "moved": "tlhegh {{from}} vIHmoHlu'pu'; DaH Daq {{to}} ({{total}} vo')"
+  },
+  "copyButton": {
+    "copied": "ghItlhqa'lu'pu'",
+    "failed": "ghItlhqa'laHbe'lu'"
+  }
+}

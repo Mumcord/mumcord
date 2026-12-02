@@ -1,10 +1,10 @@
 # Translation glossary
 
-Rules for every language under `ui/src/locales/<language>/`. They keep the 23 translations consistent with English and with each other. Anyone changing a translation follows them; a reviewer who disagrees with a rule changes it here first, then applies it everywhere.
+Rules for every language under `ui/src/locales/<language>/`. They keep the translations consistent with English and with each other. Anyone changing a translation follows them; a reviewer who disagrees with a rule changes it here first, then applies it everywhere.
 
 ## Register and tone
 
-- Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", and the informal form in every other language. Use it in every file of the language, never mixed.
+- Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", and the informal form in every other language. Use it in every file of the language, never mixed. Hindi is the exception: its apps address the user with the polite "आप" (see its section).
 - Short and plain, like the English text. Buttons, tabs, menu entries and badges use the shortest natural wording; a button is a verb ("Join", "Save"), not a sentence.
 - Use the words that the language's own large apps use for the same thing (the localisations of Windows, Android, Firefox, Discord). No words from a neighbouring language.
 - Keep capitalisation rules of the language (e.g. sentence case in French and Spanish titles, nouns capitalised in German).
@@ -35,7 +35,7 @@ Everything not listed above is translated, including the product words that the 
 
 ## Plural forms
 
-Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages.
+Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0.
 
 ## Term tables per language
 
@@ -961,6 +961,150 @@ Register: informal singular "tú" (do, duit, ort), never plural "sibh"/"-igí". 
 | system keychain      | eochairfháinne an chórais                     | (unsure)                                                                              |
 | extras (features)    | gnéithe breise                                | not "breiseáin" (= plugins)                                                           |
 | typography           | ’ and “ ”                                     | curly apostrophe and quotes everywhere; ellipsis "…"                                  |
+
+### हिन्दी (hi)
+
+Hindi is written in Devanagari and follows the modern app Hindi of the large apps (Android, WhatsApp, Discord, YouTube): everyday words, with the English loanword in Devanagari where that is what people really say ("सर्वर", "चैनल", "सेटिंग्स"), not the formal Sanskrit-based coinage ("परिसेवक", "वाहिका").
+
+- Register: the polite **आप** form in every file, never तुम or तू. This is the one exception to the informal rule above, because Hindi apps address the user with आप. Buttons and menu actions use the आप imperative ending in "-एं": "जुड़ें", "सेव करें", "हटाएं". States use "है"/"हैं" or a bare participle ("कनेक्ट है", "म्यूट है"); short labels and tabs are bare nouns ("सेटिंग्स", "दोस्त").
+- Verbs from loanwords take "करें" ("म्यूट करें", "अपलोड करें", "इंस्टॉल करें"); the matching noun or state is the bare loanword ("म्यूट", "अपलोड").
+- Spelling: write the nukta in loanwords (फ़ाइल, प्रोफ़ाइल, ज़ूम, यूज़र, वॉइस with ऑ). Write the nasal with the anusvara, as Android does ("करें", "जाएं", "हटाएं", "सूचनाएं"), never with the chandrabindu ("जाएँ"). Use these spellings everywhere; the table below is the reference.
+- Latin script stays for: product and service names (Mumcord, Mumble, mumpeer, mumbot, YouTube, Spotify, Twitch, GitHub, Discord, TeamSpeak), Push-to-talk and PTT, the technical names and abbreviations in "Words that stay in English" (Opus, TLS, QUIC, P2P, SHA-256, RNNoise, VAD, Mumble Link, GIF, URL, ID, IP, OK, CPU, GPU), file names, paths, commands, codec names and units (ms, kbit/s, MB, px, Hz, dB, fps). "Beta" is written "बीटा".
+- Digits: Latin digits (0–9) everywhere, never Devanagari digits (०–९). Dates, times and numbers that the app formats itself already come out with Latin digits.
+- `{{placeholders}}` and `<0>…</0>` tags are copied exactly; only their position may move, and Hindi usually moves them (the verb goes to the end: "{{channel}} से जुड़ें"). Keyboard shortcuts and key names stay as in English (Ctrl+K, Shift, Enter, Esc, Tab, F8).
+- Postpositions (ने, को, से, में, का/की/के, पर) are separate words after a placeholder or a Latin name: "{{name}} ने", "Mumcord में". Avoid wording whose gender depends on a placeholder: for a person use the honorific plural, which fits everyone ("{{name}} बोल रहे हैं", not "बोल रहा है"); for "का/की/के" pick by the Hindi noun that follows, not by the placeholder.
+- Gender of loanwords, for agreement: चैनल, सर्वर, प्लगइन, मैसेज, कैमरा, माइक्रोफ़ोन, स्पीकर, लिंक, पासवर्ड are masculine; स्क्रीन, फ़ाइल, सेटिंग्स (plural), प्रोफ़ाइल, थीम, स्ट्रीम, चैट, सूचना are feminine.
+- Plurals: Hindi has the `_one` and `_other` forms, the same keys as English. `_one` covers **0 and 1** ("0 मैसेज", "1 मैसेज"), `_other` everything from 2, so write `{{count}}` in both forms, never a fixed "1" or "एक". Masculine loanwords do not change in the plural ("{{count}} चैनल", "{{count}} सर्वर"); Hindi nouns do ("{{count}} सूचना" → "{{count}} सूचनाएं").
+- Punctuation: a full sentence ends with the danda "।"; questions and exclamations keep "?" and "!". Buttons, labels and titles have no end mark. Ellipsis is "…", quotes are “ ”. No space before the danda.
+- Names of tabs, buttons and menu entries inside a sentence are written exactly as their own label reads, in “ ” where the sentence would otherwise be unclear ("सेटिंग्स → प्राइवेसी", "“बदलाव करें” दबाएं"). Menu paths of the operating system stay in Latin as the English text has them ("System Settings → Privacy & Security → Local Network").
+
+| English               | Hindi                  | Note                                                                                      |
+| --------------------- | ---------------------- | ----------------------------------------------------------------------------------------- |
+| channel               | चैनल                    | m.; plural unchanged                                                                      |
+| sub-channel           | उप-चैनल                 |                                                                                           |
+| server                | सर्वर                   | m.; "Mumble सर्वर"                                                                         |
+| server browser        | सर्वर ब्राउज़र            |                                                                                           |
+| screen share          | स्क्रीन शेयर              | noun; "स्क्रीन शेयरिंग" is not used                                                           |
+| share your screen     | अपनी स्क्रीन शेयर करें      |                                                                                           |
+| camera                | कैमरा                   |                                                                                           |
+| watch party           | वॉच पार्टी              |                                                                                           |
+| watch (verb)          | देखें                     |                                                                                           |
+| player                | प्लेयर                   |                                                                                           |
+| playlist              | प्लेलिस्ट                 |                                                                                           |
+| plugin                | प्लगइन                  | m.; plural unchanged                                                                      |
+| stage                 | स्टेज                    |                                                                                           |
+| whisper               | व्हिस्पर                 | noun; verb "व्हिस्पर करें"                                                                    |
+| Push-to-talk          | Push-to-talk           | Latin, as in every language; "Push-to-talk कुंजी"; PTT stays                                |
+| voice activity        | वॉइस एक्टिविटी          |                                                                                           |
+| mute                  | म्यूट करें                 | state "म्यूट है"; unmute "अनम्यूट करें"                                                          |
+| deafen                | डेफ़न करें                 | state "डेफ़न है"; undeafen "अनडेफ़न करें"                                                        |
+| friend                | दोस्त                   | plural unchanged; not "मित्र"                                                              |
+| friend request        | फ़्रेंड रिक्वेस्ट             | f.                                                                                        |
+| direct message        | डायरेक्ट मैसेज             |                                                                                           |
+| private message       | निजी मैसेज               |                                                                                           |
+| message               | मैसेज                    | m.; not "संदेश"                                                                             |
+| notification          | सूचना                   | f.; plural "सूचनाएं"                                                                        |
+| settings              | सेटिंग्स                  | f. plural                                                                                 |
+| profile               | प्रोफ़ाइल                | f.                                                                                        |
+| avatar                | अवतार                  |                                                                                           |
+| badge                 | बैज                     |                                                                                           |
+| overlay               | ओवरले                   |                                                                                           |
+| join                  | जुड़ें                     | "{{channel}} से जुड़ें"                                                                        |
+| leave                 | छोड़ें                    |                                                                                           |
+| connect               | कनेक्ट करें                | state "कनेक्ट है"; "कनेक्ट हो रहा है…"                                                          |
+| disconnect            | डिस्कनेक्ट करें             | state "डिस्कनेक्ट है"                                                                         |
+| connection            | कनेक्शन                  |                                                                                           |
+| certificate           | सर्टिफ़िकेट               |                                                                                           |
+| identity              | पहचान                  | f.                                                                                        |
+| ban                   | बैन करें                  | noun "बैन"                                                                                 |
+| kick                  | किक करें                 |                                                                                           |
+| move                  | ले जाएं                  | "दूसरे चैनल में ले जाएं"                                                                         |
+| comment               | टिप्पणी                 | f.                                                                                        |
+| nickname              | निकनेम                  |                                                                                           |
+| username              | यूज़रनेम                  |                                                                                           |
+| user                  | यूज़र                    | not "उपयोगकर्ता"                                                                           |
+| register              | रजिस्टर करें              | state "रजिस्टर्ड"                                                                           |
+| admin                 | एडमिन                  |                                                                                           |
+| permission            | अनुमति                  | f.; plural "अनुमतियां"                                                                      |
+| invite                | इनवाइट करें              | noun "इनवाइट"                                                                             |
+| tray                  | सिस्टम ट्रे               |                                                                                           |
+| pin                   | पिन करें                 |                                                                                           |
+| reaction              | रिएक्शन                 |                                                                                           |
+| emoji                 | इमोजी                  |                                                                                           |
+| file                  | फ़ाइल                   | f.; plural "फ़ाइलें"                                                                         |
+| file sharing          | फ़ाइल शेयरिंग             |                                                                                           |
+| upload                | अपलोड करें               | noun "अपलोड"                                                                              |
+| download              | डाउनलोड करें             | noun "डाउनलोड"                                                                            |
+| stream                | स्ट्रीम                  |                                                                                           |
+| viewer                | दर्शक                   | plural unchanged                                                                          |
+| live                  | लाइव                   | badge                                                                                     |
+| chat                  | चैट                     |                                                                                           |
+| voice                 | वॉइस                   | "वॉइस चैट", "वॉइस कनेक्शन"; "आवाज़" only for a person's own voice                             |
+| relay                 | रिले                    |                                                                                           |
+| online / offline      | ऑनलाइन / ऑफ़लाइन        |                                                                                           |
+| mention               | मेंशन                    | verb "मेंशन करें"                                                                             |
+| activity              | गतिविधि                | f.                                                                                        |
+| follow                | फ़ॉलो करें                | stop: "फ़ॉलो करना बंद करें"                                                                   |
+| repository            | रिपॉज़िटरी              | f.                                                                                        |
+| install               | इंस्टॉल करें               | uninstall "अनइंस्टॉल करें"                                                                    |
+| update                | अपडेट करें                | noun "अपडेट"                                                                               |
+| volume                | वॉल्यूम                  |                                                                                           |
+| microphone            | माइक्रोफ़ोन              | not the short "माइक"                                                                      |
+| speaker               | स्पीकर                  | device; the person speaking is "बोलने वाला"                                                |
+| headphones            | हेडफ़ोन                  |                                                                                           |
+| noise suppression     | नॉइज़ सप्रेशन             |                                                                                           |
+| echo cancellation     | इको कैंसिलेशन             |                                                                                           |
+| push to mute          | Push-to-mute           | Latin, like Push-to-talk                                                                  |
+| hotkey                | हॉटकी                  | f.                                                                                        |
+| shortcut              | शॉर्टकट                 | key names stay Latin                                                                      |
+| theme                 | थीम                    | f.                                                                                        |
+| dark / light          | डार्क / लाइट            | theme names                                                                               |
+| language              | भाषा                   |                                                                                           |
+| tip                   | सुझाव                   |                                                                                           |
+| wizard                | सेटअप विज़ार्ड            |                                                                                           |
+| import                | इंपोर्ट करें               | noun "इंपोर्ट"                                                                              |
+| link                  | लिंक                    | m.; link channels: "चैनल लिंक करें", unlink "अनलिंक करें"                                        |
+| favourite / favorite  | पसंदीदा                 |                                                                                           |
+| password              | पासवर्ड                 |                                                                                           |
+| save                  | सेव करें                  |                                                                                           |
+| cancel                | रद्द करें                 |                                                                                           |
+| delete / remove       | हटाएं                   | one word for both                                                                         |
+| close                 | बंद करें                  | also "turn off"; turn on is "चालू करें"                                                      |
+| search                | खोजें                    | noun "खोज"                                                                                |
+| error                 | गड़बड़ी                  | f.; not "त्रुटि"                                                                            |
+| low-latency mode      | लो-लेटेंसी मोड            |                                                                                           |
+| peer-to-peer          | पीयर-टू-पीयर            | abbreviation P2P stays Latin                                                              |
+| privacy               | प्राइवेसी                | f.; not "निजता" or "गोपनीयता"; "private" is "निजी"                                        |
+| official / unofficial | आधिकारिक / गैर-आधिकारिक | not "ऑफ़िशियल"                                                                             |
+| edit                  | में बदलाव करें             | "चैनल में बदलाव करें"; bare button "बदलाव करें"; "बदलें" is "change"                               |
+| change                | बदलें                    |                                                                                           |
+| dismiss               | खारिज करें               | a notice, error or toast                                                                  |
+| discard               | बदलाव छोड़ें              | unsaved changes; not "खारिज करें"                                                           |
+| quit                  | बाहर निकलें              | "Mumcord से बाहर निकलें"; not "बंद करें" (close)                                                |
+| try again / retry     | फिर से कोशिश करें         | not "दोबारा" or "फिर कोशिश करें"                                                            |
+| reconnect             | फिर से कनेक्ट करें          |                                                                                           |
+| restart               | रीस्टार्ट करें             | resume is "फिर से शुरू करें"                                                                   |
+| encoder / encode      | एन्कोडर / एन्कोडिंग       | with the half न; decoder "डिकोडर"                                                         |
+| media area            | मीडिया एरिया           | the English text never says "stage"; "स्टेज" is kept for that word                          |
+| Do Not Disturb        | परेशान न करें             | bare as a label or title; in “ ” inside a sentence                                        |
+| image / picture       | इमेज                    | f.; a file or profile picture; "तस्वीर" only for the video picture a camera or share sends |
+| sound                 | साउंड                   | m.; "आवाज़" only for a person's voice                                                      |
+| details               | जानकारी                | not "विवरण"                                                                               |
+| status                | स्थिति                  | f.; "स्टेटस" only for the now-playing and now-gaming status                                 |
+| content               | कॉन्टेंट                  | not "कंटेंट"                                                                                 |
+| automatic             | अपने-आप                 | with the hyphen; the option name "Auto" is "ऑटो"                                          |
+| group                 | ग्रुप                    | not "समूह"                                                                                 |
+| member                | सदस्य                   |                                                                                           |
+| clear                 | मिटाएं                  | history; a cache is "साफ़ करें", a field "हटाएं"                                              |
+| direct (connection)   | सीधा                   | "सीधा कनेक्शन"; only "direct message" is "डायरेक्ट मैसेज"                                       |
+| arrow keys            | ऐरो कुंजियां              |                                                                                           |
+| key                   | कुंजी                    | f.                                                                                        |
+| risk                  | जोखिम                  |                                                                                           |
+| trust                 | भरोसा                  |                                                                                           |
+| points (score)        | पॉइंट                   | not "अंक"                                                                                  |
+| got it                | समझ गए                 |                                                                                           |
+| what's new            | नया क्या है              | changelog is "चेंजलॉग"                                                                      |
+| pop out               | अलग विंडो में खोलें         |                                                                                           |
 
 ### Hrvatski (hr)
 
@@ -2143,3 +2287,139 @@ Register: informal "du/dig/din" everywhere (no "ni"), gender-neutral "personen"/
 | Auto (option)              | Automatisk; in hints "Automatiskt läge"                  | never bare "Auto"                                                             |
 | permission names (lists)   | infinitive ("Bannlysa", "Återställa profiler", "Visa …") | not imperative                                                                |
 | quotes                     | ”…”                                                      | never straight "…"                                                            |
+
+### tlhIngan Hol (tlh)
+
+Klingon is a constructed language; `tlh` is its ISO 639-2/639-3 code (there is no ISO 639-1 code). It is offered as a fun extra and is never picked from the system language.
+
+- Script: the standard Latin transcription only (no pIqaD). Letter case is part of the spelling and is never changed, not even at the start of a sentence or a title: `q` and `Q`, `H` and `h`, `D`, `I`, `S` are different letters (`qon` record, `Qon` is no word). The glottal stop is the plain apostrophe `'` (U+0027), never a typographic ’.
+- Register: Klingon has no formal or informal "you"; write direct, terse and blunt, as a warrior would. Word order is object–verb–subject.
+- Buttons and menu actions: imperative with `yI-` (no object or a singular object: `yImuv` Join, `yIpol` Save, `jIHlIj yI'ang` Share your screen); `HI-` when the object is "me". States and labels use the bare verb or a noun.
+- `{{placeholders}}` and `<0>…</0>` tags are copied exactly; only their position may move. Brand and service names stay unchanged (Mumcord, Mumble, mumpeer, mumbot, YouTube …), as do Push-to-talk, the technical names and abbreviations listed above (except "OK" → "lu'").
+- Numbers: write `{{count}}` before the noun (`{{count}} QIn`) and leave the noun without the plural suffix, as Klingon does after a number.
+- Plurals: Klingon uses **only the `_other` form**. Add `key_other` for every English plural set and no `_one`, `_two`, `_few`, `_many` or `_zero` keys. The app resolves Klingon plurals like Chinese (`other` only), because Intl.PluralRules has no Klingon data.
+- Where canon Klingon has no word, use a short descriptive paraphrase (`chelwI'` "adder" for plugin, `jabwI'` "server (of food)" for server) or a loan word spelled the Klingon way (`'eQo'`), as Klingon software localisations do. Do not invent new roots.
+
+| English                    | Klingon                                                      | Note                                                |
+| -------------------------- | ------------------------------------------------------------ | --------------------------------------------------- |
+| channel                    | Qum He (pl. Qum Hemey)                                       | "communication route"                               |
+| sub-channel                | Qum He mach                                                  | "small channel"                                     |
+| server                     | jabwI' (pl. jabwI'mey)                                       | canon "one who serves"; the usual Klingon tech word |
+| server browser             | jabwI' tetlh                                                 | tetlh = list                                        |
+| screen share               | jIH 'angghach                                                | jIH = screen, 'ang = show                           |
+| share your screen          | jIHlIj yI'ang                                                | "show your screen!"                                 |
+| camera                     | mIllogh qonwI'                                               | canon: picture recorder                             |
+| watch party                | bej ghom                                                     | "watching gathering"                                |
+| player                     | chu'wI'                                                      | "one that plays"                                    |
+| playlist                   | chu' tetlh                                                   |                                                     |
+| plugin                     | chelwI' (pl. chelwI'mey)                                     | chel = add                                          |
+| stage                      | QIch Daq                                                     | "speech place"                                      |
+| whisper                    | ghoghHom                                                     | "little voice"; verb: ghoghHom yIlo'                |
+| Push-to-talk               | Push-to-talk                                                 | stays English                                       |
+| voice activity             | ghogh vang                                                   |                                                     |
+| mute                       | yItam (self); yItammoH (others/server)                       | state: tam; canon tam = be quiet                    |
+| deafen                     | wab yImev (self); QoyQo'moH (others/server)                  | state: wab Hutlh                                    |
+| friend                     | jup (pl. juppu')                                             | canon                                               |
+| friend request             | jup tlhobghach                                               | tlhob = ask, request                                |
+| direct message             | QIn nIteb                                                    | nIteb = alone, one to one                           |
+| private message            | QIn pegh                                                     | "secret message"                                    |
+| message                    | QIn (pl. QInmey)                                             | canon                                               |
+| notification               | ghuHmoHghach (pl. ghuHmoHghachmey)                           | ghuHmoH = alert, warn                               |
+| settings                   | SeHlaw                                                       | canon: control panel                                |
+| profile                    | ghot De'                                                     | "person's data"                                     |
+| avatar                     | mIllogh                                                      | canon: picture                                      |
+| badge                      | Degh                                                         | canon: badge, emblem                                |
+| overlay                    | Dung jIH                                                     | "screen above"                                      |
+| join                       | yImuv                                                        | canon muv = join                                    |
+| leave                      | yImej                                                        | canon mej = leave, depart                           |
+| connect                    | yIrar / rarlu'pu'                                            | canon rar = connect                                 |
+| disconnect                 | yIrarHa' / rarHa'lu'pu'                                      |                                                     |
+| certificate                | ngu'meH chaw'                                                | "permit for identifying"                            |
+| ban                        | yIghIm / ghImghach                                           | canon ghIm = exile, banish                          |
+| kick                       | yIpup                                                        | canon pup = kick                                    |
+| move                       | yIvIHmoH                                                     | vIHmoH = cause to move                              |
+| comment                    | QInHom                                                       | "little message"                                    |
+| nickname                   | pongHom                                                      | "little name"                                       |
+| username                   | lo'wI' pong                                                  |                                                     |
+| register                   | yIqon / qonlu'pu'                                            | canon qon = record                                  |
+| admin                      | loHwI'                                                       | canon loH = administer                              |
+| permission                 | chaw'                                                        | canon: permit, allow                                |
+| invite                     | yIrI' / rI'ghach                                             | canon rI' = hail, summon                            |
+| tray                       | pat 'aplo'                                                   | "system container"                                  |
+| pin                        | yIHuS                                                        | canon HuS = hang, suspend                           |
+| pin version                | ghunmeH De' yIngaQmoH                                        | "lock the version"; not HuS                         |
+| reaction                   | jang                                                         | canon jang = respond                                |
+| emoji                      | emoji                                                        | loan word                                           |
+| file                       | ta (pl. tamey)                                               | canon ta = record, log                              |
+| upload                     | yIlI' / lI'ghach                                             | canon lI' = transmit data                           |
+| stream                     | lI'ghach                                                     |                                                     |
+| viewer                     | bejwI' (pl. bejwI'pu')                                       | image viewer: mIllogh 'aghwI'                       |
+| live                       | DaH                                                          | "now"                                               |
+| chat                       | ja'chuq                                                      | canon ja'chuq = confer                              |
+| mention                    | pong                                                         | "name (someone)"                                    |
+| activity                   | vang                                                         |                                                     |
+| follow                     | yItlha'                                                      | canon tlha' = follow                                |
+| repository                 | polmeH Daq                                                   | "place for keeping"                                 |
+| install                    | yIjom                                                        | canon jom = install                                 |
+| update                     | yIchu'moH / chu'moHghach                                     | "make new"                                          |
+| volume                     | wab HoS                                                      | "sound strength"                                    |
+| microphone                 | ghogh qonwI'                                                 | "voice recorder"                                    |
+| speaker                    | jachwI' (device); jatlhwI' (person)                          |                                                     |
+| headphones                 | teS jachwI'                                                  | "ear speaker"                                       |
+| noise suppression          | chuS jey                                                     | "defeat noise"; canon chuS = be noisy               |
+| echo cancellation          | 'eQo' Qaw'                                                   | loan word 'eQo' + Qaw' = destroy                    |
+| push to mute               | Push-to-mute                                                 | like Push-to-talk                                   |
+| hotkey                     | leQ                                                          | canon: switch, button                               |
+| shortcut                   | leQ                                                          |                                                     |
+| list (in compounds)        | tetlh                                                        | canon                                               |
+| send                       | yIngeH                                                       | canon ngeH = send                                   |
+| relay                      | lI'wI'                                                       | "transmitter"                                       |
+| setup (first-start wizard) | taghghach / tagh SeHlaw                                      | tagh = begin                                        |
+| Auto (option)              | SeH'egh                                                      | "controls itself"                                   |
+| communicate                | Qum                                                          | canon                                               |
+| shout, call out            | jach                                                         | canon                                               |
+| speech                     | QIch                                                         | canon                                               |
+| tell, report               | ja'                                                          | canon                                               |
+| sentence, text line        | mu'tlhegh                                                    | canon                                               |
+| data, information          | De'                                                          | canon                                               |
+| code                       | ngoq                                                         | canon                                               |
+| language                   | Hol                                                          | canon                                               |
+| voice                      | ghogh                                                        | canon                                               |
+| screen, monitor            | jIH                                                          | canon                                               |
+| immediately                | SIbI'                                                        | canon                                               |
+| computer                   | De'wI'                                                       | canon                                               |
+| user                       | lo'wI' (pl. lo'wI'pu')                                       |                                                     |
+| password                   | ngoq pegh                                                    | "secret code"                                       |
+| error                      | Qagh                                                         | canon                                               |
+| search                     | yInej                                                        | canon nej = look for                                |
+| cancel                     | yIqIl                                                        | canon qIl = cancel                                  |
+| close                      | yISoQmoH                                                     | canon                                               |
+| open                       | yIpoSmoH                                                     | canon                                               |
+| delete, remove             | yIteq                                                        | canon teq = remove                                  |
+| save                       | yIpol                                                        | canon pol = keep                                    |
+| edit                       | yIchoH                                                       | canon choH = change                                 |
+| help                       | QaH                                                          | canon                                               |
+| back                       | yIchegh                                                      | chegh = return                                      |
+| yes / no                   | HIja' / ghobe'                                               | canon                                               |
+| OK                         | lu'                                                          | canon acknowledgement; replaces "OK"                |
+| permission names (lists)   | bare verb stem ("ghIm", "vIHmoH", "jIH yI'ang" → "jIH 'ang") | no yI- prefix                                       |
+| quotes                     | “…”                                                          | never straight "…"                                  |
+| website                    | De' Daq                                                      |                                                     |
+| internet                   | Hoch De' Daqmey                                              |                                                     |
+| security score             | Hung mI'                                                     |                                                     |
+| risk (low/medium/high)     | Qob mach / motlh / tIn                                       |                                                     |
+| version                    | ghunmeH De'                                                  |                                                     |
+| official                   | Mumcord vo'                                                  | "from Mumcord"                                      |
+| clipboard                  | lIngmeH Daq                                                  |                                                     |
+| Do Not Disturb             | HInuQQo'                                                     | "don't annoy me!"                                   |
+| theme                      | rItlh                                                        | canon rItlh = paint                                 |
+| arrow keys                 | naQjejHom leQmey                                             |                                                     |
+| mouse                      | vIHwI'                                                       | "mover"                                             |
+| apps                       | ghunmey                                                      |                                                     |
+| tab                        | 'ay'                                                         | canon 'ay' = section                                |
+| online                     | naDev                                                        | "here"                                              |
+| web page                   | De' Daq nav                                                  |                                                     |
+| unofficial                 | nov                                                          | canon nov = alien                                   |
+| media area                 | HaSta Daq                                                    | "display place"                                     |
+| key (signing key)          | ngaQHa'moHwI'                                                | "unlocker"                                          |
+| mirror (repository)        | cha'DIch Daq                                                 | "second place"                                      |

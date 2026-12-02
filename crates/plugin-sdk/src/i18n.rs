@@ -201,6 +201,8 @@ pub fn plural_category(tag: &str, count: u64) -> &'static str {
     let base = tag.split(['-', '_']).next().unwrap_or(tag);
     match base {
         "fr" | "pt" if n <= 1 => "one",
+        // Hindi counts 0 like 1.
+        "hi" if n <= 1 => "one",
         "es" | "it" if n == 1 => "one",
         "fr" | "pt" | "es" | "it" => {
             if millions {
@@ -285,8 +287,9 @@ pub fn plural_category(tag: &str, count: u64) -> &'static str {
             3 | 4 => "few",
             _ => "other",
         },
-        // Chinese has no grammatical number: every count is "other".
-        "zh" => "other",
+        // Chinese has no grammatical number, and a Klingon noun takes no plural suffix after a
+        // number: every count is "other".
+        "zh" | "tlh" => "other",
         // bg da de el en et fi hu nl sv: one for exactly 1.
         _ => {
             if n == 1 {
@@ -556,6 +559,9 @@ mod tests {
             ),
             ("zh", &[(0, "other"), (1, "other"), (2, "other")]),
             ("zh-CN", &[(1, "other")]),
+            ("tlh", &[(0, "other"), (1, "other"), (2, "other")]),
+            ("hi", &[(0, "one"), (1, "one"), (2, "other"), (21, "other")]),
+            ("hi-IN", &[(0, "one"), (5, "other")]),
         ];
         let languages: Vec<&str> = cases.iter().map(|(tag, _)| *tag).collect();
         for tag in LANGUAGES.iter() {

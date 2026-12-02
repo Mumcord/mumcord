@@ -1,0 +1,41 @@
+{
+  "installTitle": "{{plugin}} Dajom'a'?",
+  "updateTitle": "{{version}}: {{plugin}} Dachu'moH'a'?",
+  "asks": "Dochvammey tlhob {{plugin}}. poQbe'lu'bogh Dochmey DaH pagh ghIq Dachu'Ha'laH.",
+  "asksShort": "Dochvammey tlhob chelwI'vam:",
+  "scoreCountsOptional": "chaw'mey Hoch tlhoblaHbogh chelwI' togh mI'; poQbe'lu'bogh je.",
+  "required": "poQlu'",
+  "optional": "poQbe'lu'",
+  "runsCode": "{{author}} ngoqDaj Qap. wej nuD Mumcord.",
+  "sealedFrame": "Mumcord, tameylIj, ghogh qonwI', mIllogh qonwI', lI'meH 'aplo' je leghlaHbe'. naDev neH 'anglu': {{places}}.",
+  "ownCodeAndWebsites": "ngoqDaj ghaj chelwI'vam 'ej De' Daqmey ghoS.",
+  "trustRepository": "{{repository}}: polmeH Daq Dachelpu'bogh. Davoqchugh neH yIjom.",
+  "understand": "jIyaj",
+  "trustAuthor": "Qob vIyaj 'ej {{plugin}} chenmoHwI' vIvoq",
+  "understandUpdate": "Qob ghur vIyaj, 'ach chenmoHwI' vIvoqtaH",
+  "changeLater": "ghIq SeHlaw → chelwI'mey Daq yIchoH.",
+  "cancel": "yIqIl",
+  "notNow": "DaHbe'",
+  "install": "yIjom",
+  "installAnyway": "'ach yIjom",
+  "updateAnyway": "'ach yIchu'moH",
+  "highRiskTitle": "Qobqu' chelwI'vam",
+  "highRiskText": "De' Daq navDaj poSmoHlaH 'ej {{count}} De' Daq DanuDlaHbe'bogh ghoSlaH. De' Daqmeyvetlh De' ngeHbogh chelwI'vaD, chelwI' De' ngeHbogh chaHvaD je leghlaHbe' Mumcord. De'wI'vamDaq chu' chenmoHwI'Daj. chenmoHwI'Daj DaSovchugh Davoqchugh je neH yIjom.",
+  "highRiskWouldBecome": "chu'moHghachvammo' Qobqu' chelwI'",
+  "highRiskNotAutomatic": "SeH'egh jomlu'be'. {{version}} Dalo'taHchugh, mI' choHbe'; jomlu'pu'bogh tetlhDaq ghunmeH De' DangaQmoHlaH.",
+  "sameAuthorKey": "rap chenmoHwI' ngaQHa'moHwI'",
+  "places": {
+    "stage": "HaSta Daq",
+    "side-panel": "retlh 'ay'",
+    "dialog": "Qorwagh",
+    "panel": "chelwI'mey 'ay'"
+  },
+  "highRiskParts": {
+    "webPagesAndWebsites_other": "De' Daq navDaj poSmoHlaH 'ej {{count}} De' Daq DanuDlaHbe'bogh ghoSlaH.",
+    "websites_other": "{{count}} De' Daq DanuDlaHbe'bogh ghoSlaH.",
+    "webPages": "De' Daq navDaj poSmoHlaH.",
+    "cantSee": "De' Daqmeyvetlh De' ngeHbogh chelwI'vaD, chelwI' De' ngeHbogh chaHvaD je leghlaHbe' Mumcord.",
+    "newAuthor": "De'wI'vamDaq chu' chenmoHwI'Daj.",
+    "trust": "chenmoHwI'Daj DaSovchugh Davoqchugh je neH yIjom."
+  }
+}

@@ -1332,9 +1332,9 @@ describe("Identity section", () => {
       const dialog = await screen.findByRole("dialog", { name: "Import identity" });
       fireEvent.click(within(dialog).getByRole("button", { name: "Import…" }));
       if (attempt === 0) {
-        await waitFor(() =>
-          expect(within(dialog).queryByText(/already in your list/)).not.toBeInTheDocument(),
-        );
+        await waitFor(() => {
+          expect(within(dialog).queryByText(/already in your list/)).not.toBeInTheDocument();
+        });
         continue;
       }
       expect(await within(dialog).findByRole("alert")).toHaveTextContent(

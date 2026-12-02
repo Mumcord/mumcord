@@ -21,6 +21,7 @@ function info(status: RelayInfo["status"]): RelayInfo {
     fingerprint: "AA:BB",
     previousFingerprint: "CC:DD",
     registeredOnly: false,
+    version: null,
   };
 }
 
