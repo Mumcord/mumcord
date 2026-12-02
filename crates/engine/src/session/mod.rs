@@ -19,6 +19,7 @@ mod description;
 mod diagnostics;
 mod dispatch;
 pub mod extension;
+mod handles;
 mod local;
 mod machine;
 #[cfg(feature = "mumble-import")]
@@ -39,7 +40,7 @@ use mumble_client_protocol::{DisconnectReason, Handle, ServerCert, ServerState, 
 use mumcord_audio::dsp::{DspControls, MicTest, MicTestPhase as DspPhase};
 use mumcord_audio::io::{AudioIo, BackendKind, DeviceMigration, Direction, ExternalAudio, IoError};
 use mumcord_audio::mixer::PacketSender;
-use mumcord_store::{Identity, OwnVoice, SavedServer, SecretStore, ServerId, Store};
+use mumcord_store::{OwnVoice, SavedServer, SecretStore, ServerId, Store};
 use tokio::runtime::Handle as Runtime;
 use tokio::sync::mpsc;
 use tokio::task::JoinHandle;
@@ -669,99 +670,6 @@ impl Engine {
         Ok((engine, EventReceiver(rx)))
     }
 
-    /// Shared DSP switches; push-to-talk key state goes to `set_ptt_pressed`.
-    pub(crate) fn active_whisper(&self) -> &Mutex<Option<crate::whisper::ActiveWhisper>> {
-        &self.inner.active_whisper
-    }
-
-    pub fn dsp_controls(&self) -> Arc<DspControls> {
-        self.inner.controls.clone()
-    }
-
-    /// Context of the connected session of `server_id`.
-    pub fn session_ctx_for(&self, server_id: ServerId) -> EngineResult<SessionCtx> {
-        let core = lock(&self.inner.core);
-        core.session(server_id).map(|s| self.inner.ctx(s))
-    }
-
-    /// Contexts of every connected session, for the features shared on all servers.
-    pub(crate) fn session_ctxs(&self) -> Vec<SessionCtx> {
-        let core = lock(&self.inner.core);
-        core.slots
-            .values()
-            .filter_map(|slot| slot.session.as_ref())
-            .map(|s| self.inner.ctx(s))
-            .collect()
-    }
-
-    /// Context of the session the voice pipeline is bound to (positional audio, FR-2.2).
-    #[cfg(feature = "positional")]
-    pub(crate) fn voice_ctx(&self) -> Option<SessionCtx> {
-        let core = lock(&self.inner.core);
-        let server_id = core.audio_server?;
-        core.session(server_id).ok().map(|s| self.inner.ctx(s))
-    }
-
-    /// The app data directory given to `Engine::new`.
-    pub(crate) fn data_dir(&self) -> &Path {
-        &self.inner.data_dir
-    }
-
-    /// Background task runtime.
-    pub(crate) fn runtime(&self) -> &Runtime {
-        &self.inner.rt
-    }
-
-    /// The guarded web fetcher and preview cache (also used for now-playing covers).
-    pub(crate) fn link_previews(&self) -> &crate::web::LinkPreviews {
-        &self.inner.previews
-    }
-
-    pub(crate) fn link_previews_arc(&self) -> Arc<crate::web::LinkPreviews> {
-        self.inner.previews.clone()
-    }
-
-    pub(crate) fn full_image_transfers(&self) -> &crate::full_image::ServerTransfers {
-        &self.inner.full_images
-    }
-
-    pub(crate) fn now_playing_state(&self) -> &Mutex<crate::now_playing::NowPlaying> {
-        &self.inner.now_playing
-    }
-
-    pub(crate) fn files(&self) -> &crate::files::FileSharing {
-        &self.inner.files
-    }
-
-    pub(crate) fn direct(&self) -> &crate::p2p::Direct {
-        &self.inner.direct
-    }
-
-    pub(crate) fn relays(&self) -> &crate::peer::Relays {
-        &self.inner.relays
-    }
-
-    /// The default identity from secure storage; `None` before the wizard created one.
-    /// Direct (peer-to-peer) connections always use it, whatever the servers use.
-    pub(crate) async fn stored_identity(&self) -> EngineResult<Option<Identity>> {
-        let Some(id) = self.inner.default_identity_id().await? else {
-            return Ok(None);
-        };
-        self.inner.identity_by_id(id).await
-    }
-
-    pub(crate) fn mumcord_state(&self) -> &crate::mumcord::ServerPeers {
-        &self.inner.mumcord
-    }
-
-    pub(crate) fn pm_requests_state(&self) -> &crate::pm_rules::ServerRequests {
-        &self.inner.pm_requests
-    }
-
-    pub(crate) fn blocked_state(&self) -> &crate::blocking::BlockList {
-        &self.inner.blocked
-    }
-
     /// Mutes or unmutes the voice of people whose block changed (issue #140); their own
     /// "Mute for me" stays as it is.
     pub(crate) fn apply_block_mutes(
@@ -802,87 +710,6 @@ impl Engine {
                 crate::blocking::voice_muted(setting.local_mute, blocked),
             );
         }
-    }
-
-    pub(crate) fn watch_party_state(&self) -> &crate::watch_party::ServerParties {
-        &self.inner.watch_parties
-    }
-
-    pub(crate) fn screen_share_state(&self) -> &crate::screen_share::ServerShares {
-        &self.inner.screen_shares
-    }
-
-    pub(crate) fn camera_state(&self) -> &crate::camera::session::ServerCameras {
-        &self.inner.cameras
-    }
-
-    pub(crate) fn screen_encoders(&self) -> &crate::screen_share::encoder::Encoders {
-        &self.inner.screen_encoders
-    }
-
-    pub(crate) fn voice_shared(&self) -> &Arc<VoiceShared> {
-        &self.inner.voice
-    }
-
-    pub(crate) fn now_gaming_state(&self) -> &Mutex<crate::now_gaming::NowGaming> {
-        &self.inner.now_gaming
-    }
-
-    pub(crate) fn user_stats_state(&self) -> &Mutex<crate::stats::UserStatsHub> {
-        &self.inner.user_stats
-    }
-
-    pub(crate) fn ban_lists_state(&self) -> &Mutex<crate::banlist::BanLists> {
-        &self.inner.ban_lists
-    }
-
-    /// What the open kick and ban dialogs hold (issue #253).
-    pub(crate) fn channel_acl_state(&self) -> &Mutex<crate::channel_acl::ChannelAcls> {
-        &self.inner.channel_acls
-    }
-
-    pub(crate) fn channel_admin_state(&self) -> &Mutex<crate::channel_admin::ChannelAdmin> {
-        &self.inner.channel_admin
-    }
-
-    pub(crate) fn admin_state(&self) -> &Mutex<crate::admin::Admin> {
-        &self.inner.admin
-    }
-
-    /// What the open Registered users tab holds (issue #256).
-    pub(crate) fn registered_state(&self) -> &Mutex<crate::registered::Registered> {
-        &self.inner.registered
-    }
-
-    pub(crate) fn history_sync_state(&self) -> &Mutex<crate::history_sync::HistorySync> {
-        &self.inner.history_sync
-    }
-
-    pub(crate) fn history_sync_arc(&self) -> Arc<Mutex<crate::history_sync::HistorySync>> {
-        self.inner.history_sync.clone()
-    }
-
-    pub(crate) fn history_images(&self) -> &crate::history_sync::HistoryImages {
-        &self.inner.history_images
-    }
-
-    #[cfg(feature = "positional")]
-    pub(crate) fn positional(&self) -> &crate::positional::Positional {
-        &self.inner.positional
-    }
-
-    pub(crate) fn events(&self) -> &Events {
-        &self.inner.events
-    }
-
-    /// A handle for background tasks that must not keep the engine alive.
-    pub(crate) fn downgrade(&self) -> WeakEngine {
-        WeakEngine(Arc::downgrade(&self.inner))
-    }
-
-    /// The store, also while disconnected (history commands, B14; the plugin service).
-    pub fn store_handle(&self) -> Arc<Mutex<Store>> {
-        self.inner.store.clone()
     }
 
     /// State of the voice server, else of the server the voice pipeline is bound to, else of
