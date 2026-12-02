@@ -366,6 +366,34 @@ impl IActivateAudioInterfaceCompletionHandler_Impl for Activated_Impl {
     }
 }
 
+/// `params` as the `VT_BLOB` PROPVARIANT that `ActivateAudioInterfaceAsync` takes. The blob
+/// points at `params`, which the caller owns and must keep alive for the activation call.
+///
+/// The PROPVARIANT must never be cleared: windows-rs runs `PropVariantClear` when a
+/// `PROPVARIANT` is dropped, and for a blob that frees `pBlobData` with `CoTaskMemFree`. Here that
+/// is `params` on the caller's stack, so the free corrupts the process heap and Windows ends
+/// Mumcord with `STATUS_HEAP_CORRUPTION` (issue #931). `ManuallyDrop` keeps the drop from running.
+fn activation_blob(
+    params: &mut AUDIOCLIENT_ACTIVATION_PARAMS,
+) -> std::mem::ManuallyDrop<PROPVARIANT> {
+    std::mem::ManuallyDrop::new(PROPVARIANT {
+        Anonymous: PROPVARIANT_0 {
+            Anonymous: std::mem::ManuallyDrop::new(PROPVARIANT_0_0 {
+                vt: VT_BLOB,
+                wReserved1: 0,
+                wReserved2: 0,
+                wReserved3: 0,
+                Anonymous: PROPVARIANT_0_0_0 {
+                    blob: BLOB {
+                        cbSize: size_of::<AUDIOCLIENT_ACTIVATION_PARAMS>() as u32,
+                        pBlobData: (params as *mut AUDIOCLIENT_ACTIVATION_PARAMS).cast(),
+                    },
+                },
+            }),
+        },
+    })
+}
+
 fn open(target: LoopbackTarget) -> windows::core::Result<Loopback> {
     let (pid, mode) = target.params();
     let mut params = AUDIOCLIENT_ACTIVATION_PARAMS {
@@ -377,24 +405,7 @@ fn open(target: LoopbackTarget) -> windows::core::Result<Loopback> {
             },
         },
     };
-    // The parameters travel as a blob that points at `params`; nothing frees it (no
-    // PropVariantClear), it only has to outlive the activation call.
-    let blob = PROPVARIANT {
-        Anonymous: PROPVARIANT_0 {
-            Anonymous: std::mem::ManuallyDrop::new(PROPVARIANT_0_0 {
-                vt: VT_BLOB,
-                wReserved1: 0,
-                wReserved2: 0,
-                wReserved3: 0,
-                Anonymous: PROPVARIANT_0_0_0 {
-                    blob: BLOB {
-                        cbSize: size_of::<AUDIOCLIENT_ACTIVATION_PARAMS>() as u32,
-                        pBlobData: (&mut params as *mut AUDIOCLIENT_ACTIVATION_PARAMS).cast(),
-                    },
-                },
-            }),
-        },
-    };
+    let blob = activation_blob(&mut params);
     let (tx, rx) = mpsc::channel();
     let handler: IActivateAudioInterfaceCompletionHandler = Activated(tx).into();
     // SAFETY: `blob` and `params` outlive the call, which copies them.
@@ -402,7 +413,7 @@ fn open(target: LoopbackTarget) -> windows::core::Result<Loopback> {
         ActivateAudioInterfaceAsync(
             VIRTUAL_AUDIO_DEVICE_PROCESS_LOOPBACK,
             &IAudioClient::IID,
-            Some(&blob),
+            Some(&*blob),
             &handler,
         )?
     };
@@ -454,5 +465,46 @@ fn open(target: LoopbackTarget) -> windows::core::Result<Loopback> {
             capture,
             event,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_activation_blob_points_at_the_params_and_never_frees_them() {
+        let (pid, mode) = LoopbackTarget::AllExcept(std::process::id()).params();
+        let mut params = AUDIOCLIENT_ACTIVATION_PARAMS {
+            ActivationType: AUDIOCLIENT_ACTIVATION_TYPE_PROCESS_LOOPBACK,
+            Anonymous: AUDIOCLIENT_ACTIVATION_PARAMS_0 {
+                ProcessLoopbackParams: AUDIOCLIENT_PROCESS_LOOPBACK_PARAMS {
+                    TargetProcessId: pid,
+                    ProcessLoopbackMode: mode,
+                },
+            },
+        };
+        let expected: *mut AUDIOCLIENT_ACTIVATION_PARAMS = &mut params;
+        {
+            let blob = activation_blob(&mut params);
+            // SAFETY: `activation_blob` always fills the `VT_BLOB` variant.
+            let (vt, data, size) = unsafe {
+                let value = &blob.Anonymous.Anonymous;
+                (
+                    value.vt,
+                    value.Anonymous.blob.pBlobData,
+                    value.Anonymous.blob.cbSize,
+                )
+            };
+            assert_eq!(vt, VT_BLOB);
+            assert_eq!(data, expected.cast());
+            assert_eq!(size as usize, size_of::<AUDIOCLIENT_ACTIVATION_PARAMS>());
+            // `blob` goes out of scope here. A plain `PROPVARIANT` would run `PropVariantClear`,
+            // hand `params` (stack memory) to `CoTaskMemFree` and end this test process with
+            // STATUS_HEAP_CORRUPTION, as screen shares did in issue #931.
+        }
+        // SAFETY: `params` was built with the process loopback variant above.
+        let target = unsafe { params.Anonymous.ProcessLoopbackParams.TargetProcessId };
+        assert_eq!(target, pid);
     }
 }
