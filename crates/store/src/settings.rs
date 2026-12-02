@@ -835,6 +835,9 @@ pub struct Settings {
     pub plugin_registry_cache: bool,
     /// Developer mode: dev folders, local HTTP repositories.
     pub developer_mode: bool,
+    /// Third-party Mumble plugins may be installed and run (spec 19, FR-19.1). Off by default:
+    /// while it is off no helper process starts and no Mumble plugin is loaded.
+    pub mumble_plugins_allowed: bool,
     /// Highest sequence number seen from the official repository (rollback protection).
     pub plugins_last_official_sequence: i64,
     /// When revocations were last checked, in milliseconds since the Unix epoch.
@@ -1175,6 +1178,7 @@ impl Default for Settings {
             plugins_mirror_url: None,
             plugin_registry_cache: true,
             developer_mode: false,
+            mumble_plugins_allowed: false,
             plugins_last_official_sequence: 0,
             plugins_revoked_checked_at: None,
             plugins_offered_permissions: BTreeMap::new(),
@@ -1839,6 +1843,16 @@ mod tests {
                 expected
             );
         }
+    }
+
+    #[test]
+    fn mumble_plugins_are_off_until_allowed() {
+        let (_dir, store) = temp_store();
+        let mut settings = store.settings().expect("load");
+        assert!(!settings.mumble_plugins_allowed);
+        settings.mumble_plugins_allowed = true;
+        store.save_settings(&settings).expect("save");
+        assert!(store.settings().expect("load").mumble_plugins_allowed);
     }
 
     #[test]
