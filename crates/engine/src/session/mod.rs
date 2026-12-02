@@ -62,7 +62,7 @@ use crate::friends::FriendHub;
 use crate::noise_backend;
 use crate::people::{self, People};
 use crate::sounds::SoundHub;
-use crate::voice::{self, Audio, Meter, VoicePipeline, VoiceShared};
+use crate::voice::{Audio, Meter, VoicePipeline, VoiceShared};
 use convert::{channel_path, join_path, resolve_path, split_path};
 use machine::{Machine, ReconnectNow, SelfVoice};
 /// An engine event with the server it belongs to (`None` for app-wide events).
@@ -570,7 +570,7 @@ impl Engine {
         };
         local::apply_dsp(&controls, &settings, echo);
         let meter = Arc::new(Meter::default());
-        voice::spawn_meter(&rt, controls.clone(), meter.clone(), events.clone());
+        crate::voice::spawn_meter(&rt, controls.clone(), meter.clone(), events.clone());
         let voice = Arc::new(VoiceShared::default());
         let blocked = crate::blocking::load(&lock(&store));
         let queries = Arc::new(crate::server_query::ServerQueries::default());
@@ -761,7 +761,7 @@ impl Engine {
         }
         self.inner.stop_pipeline(&mut core);
         let started = match core.audio.as_mut() {
-            Some(audio) => voice::start_mic_test(audio, self.inner.controls.clone()),
+            Some(audio) => crate::voice::start_mic_test(audio, self.inner.controls.clone()),
             None => Err(EngineError::internal("audio not running")),
         };
         let test = match started {
@@ -859,7 +859,7 @@ impl Engine {
                         return audio.devices();
                     }
                 }
-                voice::idle_device_list(inner.audio_backend())
+                crate::voice::idle_device_list(inner.audio_backend())
             })
             .await
             .map_err(|e| EngineError::internal(e.to_string()))?
