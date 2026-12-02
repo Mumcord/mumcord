@@ -4564,12 +4564,16 @@ version = "0.10.1"
 dependencies = [
  "libc",
  "libloading 0.9.1",
+ "object 0.41.0",
+ "quick-xml 0.42.0",
  "serde",
  "serde_json",
+ "sha2 0.11.1",
  "tempfile",
  "thiserror 2.0.21",
  "tracing",
  "windows-sys 0.61.2",
+ "zip",
 ]
 
 [[package]]

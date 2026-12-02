@@ -8,10 +8,18 @@
 //! (`mumcord-mumble-plugin-host`, [`helper`]). [`supervisor`] is Mumcord's side of it and
 //! the interface for the engine: it starts ([`spawn`]), watches and ends the helper and
 //! speaks [`protocol`] with it.
+//!
+//! [`install`] is the install store: it reads a plugin file ([`bundle`], [`inspect`]) without
+//! running anything of it and keeps the approved libraries in Mumcord's own folder.
 
 pub mod abi;
-
+pub mod bundle;
+mod error;
 pub mod helper;
+pub mod inspect;
+pub mod install;
 pub mod protocol;
 pub mod spawn;
 pub mod supervisor;
+
+pub use error::{Error, Result};
