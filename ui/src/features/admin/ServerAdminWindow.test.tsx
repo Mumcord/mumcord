@@ -65,6 +65,30 @@ describe("ban list window", () => {
     expect(await axeViolations(dialog)).toEqual([]);
   });
 
+  it("shows no address for a ban on the certificate alone (issue #963)", async () => {
+    grant({ ban: true, register: true });
+    // Mumble 1.6 reports arbitrary values for such an entry, with a prefix length out of range.
+    api.mock.setPersonTarget(1, 4, { certOnlyBan: true });
+    await api.personBan(1, 4, {
+      reason: "spam",
+      duration: 0,
+      byCert: true,
+      byIp: false,
+      mask: 32,
+      removeNow: true,
+      force: false,
+      quick: false,
+    });
+    const dialog = await openWindow();
+    const row = within(rowOf(dialog, "Carla"));
+    expect(row.getByText("—")).toBeTruthy();
+    expect(row.queryByText(/2001/)).toBeNull();
+    expect(row.getByRole("button", { name: "Show the full IP address of Carla" })).toBeDisabled();
+    expect(row.getByRole("button", { name: "Copy the full IP address of Carla" })).toBeDisabled();
+    expect(row.getByRole("button", { name: "Copy the full fingerprint of Carla" })).toBeEnabled();
+    expect(await axeViolations(dialog)).toEqual([]);
+  });
+
   it("has a visible close button that closes the window, and does not take the first focus (issue #468)", async () => {
     const dialog = await openWindow();
     const close = within(dialog).getByRole("button", { name: "Close" });

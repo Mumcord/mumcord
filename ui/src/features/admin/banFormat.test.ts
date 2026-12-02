@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { BanEntry } from "../../api";
 import {
+  addressText,
+  banName,
   endTime,
   filterBans,
+  hasAddress,
   looksLikeAddress,
   maskAddress,
   searchBans,
@@ -66,6 +69,23 @@ describe("ban list display", () => {
     expect(searchBans([mallory, nobody, old], "198.51")).toEqual([nobody]);
     expect(searchBans([mallory, nobody, old], "a3f9")).toEqual([mallory]);
     expect(searchBans([mallory, nobody, old], "")).toHaveLength(3);
+  });
+
+  it("shows no address when the prefix length is out of range (issue #963)", () => {
+    // What Mumble 1.6 reports for a ban on the certificate alone: arbitrary values.
+    const certOnly = { ...mallory, name: null, address: "2001:db8::1", mask: 2_411_028_720 };
+    expect(hasAddress(certOnly)).toBe(false);
+    expect(addressText(certOnly, false)).toBe("—");
+    expect(addressText(certOnly, true)).toBe("—");
+    expect(banName(certOnly)).toBe(shortHash(mallory.certHash));
+    expect(searchBans([certOnly], "2001")).toEqual([]);
+    expect(searchBans([certOnly], "a3f9")).toEqual([certOnly]);
+
+    expect(hasAddress(mallory)).toBe(true);
+    expect(hasAddress({ address: "203.0.113.1", mask: 33 })).toBe(false);
+    expect(hasAddress({ address: "2001:db8::1", mask: 128 })).toBe(true);
+    expect(addressText(mallory, false)).toBe("203.0.113.*/32");
+    expect(addressText(mallory, true)).toBe("203.0.113.1/32");
   });
 
   it("sorts by one column", () => {

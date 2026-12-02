@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import type { BanChangeInput, BanEntry } from "../../api";
 import { Dialog } from "../servers/Dialog";
 import { initials } from "../servers/format";
-import { DURATION_CHIPS, looksLikeAddress, maskAddress } from "./banFormat";
+import { addressText, DURATION_CHIPS, looksLikeAddress, maskAddress } from "./banFormat";
 
 /** The two kinds this dialog writes; a removal has no form. */
 export type BanDraft =
@@ -141,7 +141,7 @@ export function BanEditDialog({ change, entry, serverName, onStage, onClose }: B
             <dd className="admin-dialog__value">{draft.hash || "—"}</dd>
             <dt>{t("admin:ipAddress")}</dt>
             <dd className="admin-dialog__value">
-              {draft.address === "" ? "—" : `${draft.address}/${String(draft.mask)}`}
+              {draft.address === "" ? "—" : addressText(draft, true)}
             </dd>
             {entry?.expired ? (
               <>
