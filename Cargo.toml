@@ -136,7 +136,9 @@ rnnoise-rs = { git = "https://github.com/Mumcord/rnnoise-rs", rev = "d85520adcdd
 # Bovnar (MIT), published on crates.io (issue #400). The build compiles the bundled C sources, so
 # it needs a C compiler but no Python. All unit-profile features stay on (the default). 2.1.0
 # adds the incremental streaming mux codec (`bovnar::codec`) for the 0.9.0 media profile; its
-# crate carries PROVENANCE.json, which scripts/notices.js checks.
+# crate carries PROVENANCE.json, which scripts/notices.js checks. Cargo.lock pins 2.2.0 (same
+# format and C ABI); from that version the crate links its own prebuilt C library on Windows
+# (MSVC) and macOS instead of compiling it, unless BOVNAR_BUILD_FROM_SOURCE is set.
 bovnar = "2.1.0"
 sonora = "0.3"
 rtrb = "0.4"

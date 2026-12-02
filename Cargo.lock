@@ -860,9 +860,9 @@ dependencies = [
 
 [[package]]
 name = "bovnar"
-version = "2.1.0"
+version = "2.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "383c7c867024f6178db5b66810e9f5b69ef5ea9a35e957d45d1b41286549245c"
+checksum = "252fa366364affe54b204c5ce9c63fe8ca8fe86320a7c7ee8663e1334fcdc4f7"
 dependencies = [
  "cc",
  "num-bigint",
