@@ -324,7 +324,12 @@ Open questions. Building can start on the recommended default of each.
 Risks:
 
 - **Shared mechanism with Follow.** The add/remove rule (FR-17.2) touches Follow's code path. Covered by AC-17.2 and Follow's existing tests, which must stay green unchanged.
-- **Linked channels and shouts.** The exact marking of audio that arrives through linked channels or shouts into a listened channel must be confirmed against 1.4, 1.5 and 1.6 during phase A (FR-17.30, FR-17.34).
+- **Linked channels and shouts.** Confirmed in phase A with live tests against Mumble 1.4.230, 1.5.735 and 1.6.1001 (`crates/engine/tests/live_listen.rs`); all three behave the same:
+  - *Talk in a channel linked to a listened one:* arrives marked as listener audio, with the speaker still shown in their own (not listened) channel. FR-17.34 applies as written; the link is followed transitively.
+  - *Whisper to the user from a listened channel:* arrives marked as a whisper, never as listener audio. FR-17.30 applies as written.
+  - *Shout into a listened channel by someone outside it:* arrives marked as **plain listener audio, without a shout mark**. The server gives no way to tell it from talk in a followed-only channel, and the speaker's own channel is neither listened nor linked, so under FR-17.34 it stays **silent**, although the people inside the listened channel hear it. Playing it would need a guess (for example "any listener audio whose speaker sits in no followed or listened channel"); that is left as an open decision and not built.
+  - *The server keeps a listener registered when its `Listen` permission is taken away* and sends no notice. Mumcord therefore ends listening itself when the channel's refreshed permissions no longer include `Listen` (FR-17.12).
+  - *Talking rings:* contrary to the wording of FR-17.31 ("none, as today"), people talking in a followed-only channel already show the talking ring today, because the ring follows any received voice (`crates/codec/src/mixer/tests.rs`, "Muted and discarded speakers still show as talking"). Phase A leaves that unchanged; whether followed-only channels should lose the ring is an open decision.
 - **Listener limits are shared.** A user who follows many channels may hit the server's per-user limit when adding Listen. The toast must say "limit", not "permission".
 - **Renamed channels** lose their stored Listen choice and volume, as Follow does today, because both are keyed by path.
 - **Translations** for all locales depend on the normal process (human pass tracked in #291).
