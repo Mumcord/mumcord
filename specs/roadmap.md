@@ -64,6 +64,10 @@ of the specs and what has shipped.
 - `18-companion-update-notice-specification.md` — tells server admins when the optional companions
   Mumbot and Mumpeer on their server are outdated (issue #962, planned for 0.11.0). Mumcord only
   informs; it never updates a companion.
+- `19-mumble-plugins-specification.md` — third-party Mumble plugins: native libraries for the
+  official client's plugin interface, run in helper processes, installed only from a file after
+  explicit consent; kept strictly apart from the sandboxed Mumcord plugins (issue #869, 0.11.0,
+  built in phases A to C).
 
 ## Current state
 
