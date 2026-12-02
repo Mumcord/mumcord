@@ -6,11 +6,16 @@
  * (FR-10.14), and the address is masked by default because it is personal data shown only to admins
  * (FR-10.65). Enter confirms, Escape cancels (FR-10.56), and a refusal stays inside the open dialog
  * (FR-10.59). A conflict is asked about before anything is overwritten (FR-10.66).
+ *
+ * On Mumble 1.6 and newer the two "Ban by" switches are one three-way choice (issue #963):
+ * certificate and IP address, IP address only, or certificate only. The first two are entries in
+ * the ban list as before. "Certificate only" is the server's own ban, so the server sets its length
+ * and removes the person itself.
  */
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { actionErrorText } from "./errors";
-import { DURATION_CHIPS, maskAddress, plain, shortHash } from "./banFormat";
+import { BAN_SCOPES, DURATION_CHIPS, maskAddress, plain, shortHash } from "./banFormat";
 import { PersonLine } from "./PersonLine";
 import {
   banInput,
@@ -81,19 +86,26 @@ export function BanDialog({ action, serverName }: { action: PersonAction; server
   const family = target !== null && target.address?.includes(":") ? 128 : 32;
   // A smaller number is a wider range: /24 covers more addresses than /32 (issue #253).
   const wide = action.draft.mask < family;
-  const end =
-    quick || action.draft.duration === 0 ? null : new Date(now + action.draft.duration * 1000);
   const byCert = quick ? true : action.draft.byCert;
   const byIp = quick ? true : action.draft.byIp;
+  // Only a server that can ban the certificate alone gets the three-way choice (issue #963).
+  const choice = !quick && target !== null && target.certOnlyBan;
+  const certOnly = choice && byCert && !byIp;
+  // The server's own ban: it sets the length and removes the person itself.
+  const serverBan = quick || certOnly;
+  const end =
+    serverBan || action.draft.duration === 0 ? null : new Date(now + action.draft.duration * 1000);
 
   const durationLabel = custom
     ? t("chipCustom")
     : (DURATION_CHIPS.find((chip) => chip.secs === action.draft.duration)?.key ?? "chipPermanent");
-  const submitLabel = quick
+  const submitLabel = serverBan
     ? t("ban")
     : action.draft.duration === 0
       ? t("banPermanently")
       : t("banFor", { duration: t(durationLabel) });
+
+  const addressLine = `${revealed ? plain(target?.address ?? "") : maskAddress(target?.address ?? "", action.draft.mask)}/${String(action.draft.mask)} ${t(maskHintKey(action.draft.mask, family))}`;
 
   const submit = () => {
     void sendBan(banInput(action));
@@ -143,7 +155,7 @@ export function BanDialog({ action, serverName }: { action: PersonAction; server
         </div>
 
         <div className="admin-chips" role="group" aria-label={t("duration")}>
-          {quick ? (
+          {serverBan ? (
             <button type="button" className="button button--small" aria-pressed="true" disabled>
               {t("serverDefault")}
             </button>
@@ -167,8 +179,8 @@ export function BanDialog({ action, serverName }: { action: PersonAction; server
           <button
             type="button"
             className="button button--small"
-            aria-pressed={custom}
-            disabled={quick || action.busy}
+            aria-pressed={custom && !serverBan}
+            disabled={serverBan || action.busy}
             onClick={() => {
               setCustom(true);
             }}
@@ -177,7 +189,7 @@ export function BanDialog({ action, serverName }: { action: PersonAction; server
           </button>
         </div>
 
-        {custom ? (
+        {custom && !serverBan ? (
           <div className="admin-form__field">
             <label htmlFor={`${id}-date`}>{t("endsOnDate")}</label>
             <input
@@ -196,39 +208,70 @@ export function BanDialog({ action, serverName }: { action: PersonAction; server
           {end === null
             ? quick
               ? t("quickNotice")
-              : t("endsPermanent")
+              : certOnly
+                ? t("certOnlyNotice")
+                : t("endsPermanent")
             : t("endsOn", {
                 date: new Intl.DateTimeFormat(i18n.language, { dateStyle: "long" }).format(end),
               })}
         </p>
 
         <div className="admin-form" role="group" aria-label={t("banBy")}>
-          <SwitchRow
-            label={t("certificate")}
-            checked={byCert}
-            disabled={quick || noCert || action.busy}
-            onChange={(checked) => {
-              setDraft({ byCert: checked });
-            }}
-            hint={
-              quick
-                ? t("quickFixed")
-                : noCert
-                  ? t("noCertificate")
-                  : `${shortHash(target?.certHash ?? null)} – ${t("certRegisteredHint")}`
-            }
-          />
-          {/* The address is what a standard server matches, so this tick stays on (FR-10.14). */}
-          <SwitchRow
-            label={t("ipAddress")}
-            checked
-            disabled
-            hint={
-              quick
-                ? t("quickFixed")
-                : `${revealed ? plain(target?.address ?? "") : maskAddress(target?.address ?? "", action.draft.mask)}/${String(action.draft.mask)} ${t(maskHintKey(action.draft.mask, family))} – ${t("ipAlwaysOnHint")}`
-            }
-          />
+          {choice ? (
+            <>
+              <div className="admin-chips admin-chips--choice">
+                {BAN_SCOPES.map((scope) => (
+                  <button
+                    key={scope.key}
+                    type="button"
+                    className="button button--small"
+                    aria-pressed={byCert === scope.byCert && byIp === scope.byIp}
+                    disabled={action.busy || (scope.byCert && noCert)}
+                    onClick={() => {
+                      setDraft({ byCert: scope.byCert, byIp: scope.byIp });
+                    }}
+                  >
+                    {t(scope.key)}
+                  </button>
+                ))}
+              </div>
+              {noCert ? (
+                <span className="admin-form__help">{t("noCertificate")}</span>
+              ) : byCert ? (
+                <span className="admin-form__help">
+                  {`${t("certificate")}: ${shortHash(target.certHash)}`}
+                </span>
+              ) : null}
+              {byIp ? (
+                <span className="admin-form__help">{`${t("ipAddress")}: ${addressLine}`}</span>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <SwitchRow
+                label={t("certificate")}
+                checked={byCert}
+                disabled={quick || noCert || action.busy}
+                onChange={(checked) => {
+                  setDraft({ byCert: checked });
+                }}
+                hint={
+                  quick
+                    ? t("quickFixed")
+                    : noCert
+                      ? t("noCertificate")
+                      : `${shortHash(target?.certHash ?? null)} – ${t("certRegisteredHint")}`
+                }
+              />
+              {/* The address is what a standard server matches, so this tick stays on (FR-10.14). */}
+              <SwitchRow
+                label={t("ipAddress")}
+                checked
+                disabled
+                hint={quick ? t("quickFixed") : `${addressLine} – ${t("ipAlwaysOnHint")}`}
+              />
+            </>
+          )}
           {!quick && byIp ? (
             <div className="admin-form__field">
               <label htmlFor={`${id}-mask`}>{t("mask")}</label>
@@ -259,19 +302,19 @@ export function BanDialog({ action, serverName }: { action: PersonAction; server
               </button>
             </div>
           ) : null}
-          {wide && !quick ? (
+          {wide && !quick && byIp ? (
             <p className="admin-notice admin-notice--danger">{t("maskWarn")}</p>
           ) : null}
         </div>
 
         <SwitchRow
           label={t("removeNow")}
-          checked={action.draft.removeNow}
-          disabled={action.busy}
+          checked={certOnly || action.draft.removeNow}
+          disabled={certOnly || action.busy}
           onChange={(checked) => {
             setDraft({ removeNow: checked });
           }}
-          hint={t("removeNowNote")}
+          {...(certOnly ? {} : { hint: t("removeNowNote") })}
         />
 
         {action.conflict ? (

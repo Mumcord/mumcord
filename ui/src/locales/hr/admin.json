@@ -118,6 +118,10 @@
   "serverDefault": "Zadano na poslužitelju",
   "quickFixed": "poslužitelj određuje oboje",
   "noCertificate": "Ova osoba nema certifikat, pa se može zabraniti samo njezina adresa.",
+  "banScopeBoth": "Certifikat i IP adresa",
+  "banScopeIp": "Samo IP adresa",
+  "banScopeCert": "Samo certifikat",
+  "certOnlyNotice": "Poslužitelj određuje trajanje ove zabrane i odmah uklanja osobu.",
   "certRegisteredHint": "poslužitelj uspoređuje certifikat samo za registrirane osobe",
   "ipAlwaysOnHint": "poslužitelj provjerava adresu, pa je Mumcord uvijek zadržava u unosu",
   "denied": {

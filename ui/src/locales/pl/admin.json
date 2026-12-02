@@ -118,6 +118,10 @@
   "serverDefault": "Domyślne ustawienie serwera",
   "quickFixed": "serwer decyduje o obu",
   "noCertificate": "Ta osoba nie ma certyfikatu, więc można zbanować tylko jej adres.",
+  "banScopeBoth": "Certyfikat i adres IP",
+  "banScopeIp": "Tylko adres IP",
+  "banScopeCert": "Tylko certyfikat",
+  "certOnlyNotice": "Długość tego bana ustala serwer i od razu usuwa osobę.",
   "certRegisteredHint": "serwer sprawdza certyfikat tylko u osób zarejestrowanych",
   "ipAlwaysOnHint": "serwer sprawdza adres, więc Mumcord zawsze zostawia go we wpisie",
   "denied": {

@@ -118,6 +118,10 @@
   "serverDefault": "Serverstandard",
   "quickFixed": "der Server entscheidet beides",
   "noCertificate": "Diese Person hat kein Zertifikat, daher kann nur ihre Adresse gesperrt werden.",
+  "banScopeBoth": "Zertifikat und IP-Adresse",
+  "banScopeIp": "Nur IP-Adresse",
+  "banScopeCert": "Nur Zertifikat",
+  "certOnlyNotice": "Der Server legt die Dauer dieser Sperre fest und entfernt die Person sofort.",
   "certRegisteredHint": "der Server vergleicht das Zertifikat nur bei registrierten Personen",
   "ipAlwaysOnHint": "der Server vergleicht die Adresse, daher behält Mumcord sie immer im Eintrag",
   "denied": {

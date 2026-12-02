@@ -118,6 +118,10 @@
   "serverDefault": "Palvelimen oletus",
   "quickFixed": "palvelin päättää molemmat",
   "noCertificate": "Tällä henkilöllä ei ole varmennetta, joten porttikielto voidaan antaa vain hänen osoitteelleen.",
+  "banScopeBoth": "Varmenne ja IP-osoite",
+  "banScopeIp": "Vain IP-osoite",
+  "banScopeCert": "Vain varmenne",
+  "certOnlyNotice": "Palvelin päättää tämän porttikiellon pituuden ja poistaa henkilön heti.",
   "certRegisteredHint": "palvelin vertaa varmennetta vain rekisteröidyllä henkilöllä",
   "ipAlwaysOnHint": "palvelin vertaa osoitetta, joten Mumcord pitää sen aina merkinnässä",
   "denied": {

@@ -149,11 +149,12 @@ export async function loadTarget(): Promise<void> {
   try {
     const target = await api.personTarget(action.serverId, action.session);
     const v6 = target.address !== null && target.address.includes(":");
-    // A target the server cannot match stays off with its reason shown (FR-10.14).
+    // A target the server cannot match stays off with its reason shown (FR-10.14). The address
+    // stays on: only the choice of a Mumble 1.6 server takes it off, for a ban on the certificate
+    // alone (issue #963).
     setDraft({
       mask: v6 ? 128 : 32,
       byCert: target.certHash !== null,
-      byIp: target.address !== null,
     });
     update({ target });
   } catch (error) {
@@ -169,7 +170,7 @@ export function banInput(action: PersonAction): BanInput {
     reason: action.draft.reason.trim() === "" ? null : action.draft.reason.trim(),
     duration: action.target?.banListReadable ? action.draft.duration : 0,
     byCert: action.target === null || action.target.certHash === null ? false : action.draft.byCert,
-    byIp: action.target === null || action.target.address === null ? false : action.draft.byIp,
+    byIp: action.draft.byIp,
     mask: action.draft.mask,
     removeNow: action.draft.removeNow,
     force: false,

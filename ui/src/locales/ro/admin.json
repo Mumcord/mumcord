@@ -118,6 +118,10 @@
   "serverDefault": "Implicit pe server",
   "quickFixed": "serverul decide ambele",
   "noCertificate": "Această persoană nu are certificat, deci se poate interzice doar adresa ei.",
+  "banScopeBoth": "Certificat și adresă IP",
+  "banScopeIp": "Doar adresa IP",
+  "banScopeCert": "Doar certificatul",
+  "certOnlyNotice": "Serverul stabilește durata acestei interdicții și elimină persoana imediat.",
   "certRegisteredHint": "serverul compară certificatul doar pentru o persoană înregistrată",
   "ipAlwaysOnHint": "serverul compară adresa, deci Mumcord o păstrează mereu în intrare",
   "denied": {

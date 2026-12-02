@@ -118,6 +118,10 @@
   "serverDefault": "Privzeto strežnika",
   "quickFixed": "strežnik odloči o obojem",
   "noCertificate": "Ta oseba nima potrdila, zato lahko prepoveš samo njen naslov.",
+  "banScopeBoth": "Potrdilo in IP naslov",
+  "banScopeIp": "Samo IP naslov",
+  "banScopeCert": "Samo potrdilo",
+  "certOnlyNotice": "Dolžino te prepovedi določi strežnik in osebo takoj odstrani.",
   "certRegisteredHint": "strežnik primerja potrdilo samo registrirane osebe",
   "ipAlwaysOnHint": "strežnik primerja naslov, zato ga Mumcord vedno obdrži v vnosu",
   "denied": {

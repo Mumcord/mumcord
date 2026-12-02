@@ -118,6 +118,10 @@
   "serverDefault": "Il-predefinit tas-server",
   "quickFixed": "is-server jiddeċiedi t-tnejn",
   "noCertificate": "Din il-persuna m'għandhiex ċertifikat, għalhekk jista' jiġi pprojbit biss l-indirizz tagħha.",
+  "banScopeBoth": "Ċertifikat u indirizz IP",
+  "banScopeIp": "Indirizz IP biss",
+  "banScopeCert": "Ċertifikat biss",
+  "certOnlyNotice": "Is-server jiddeċiedi t-tul ta' din il-projbizzjoni u jneħħi l-persuna minnufih.",
   "certRegisteredHint": "is-server iqabbel iċ-ċertifikat biss ta' persuna reġistrata",
   "ipAlwaysOnHint": "is-server iqabbel l-indirizz, għalhekk Mumcord dejjem iżommu fid-daħla",
   "denied": {

@@ -118,6 +118,10 @@
   "serverDefault": "Serverns standard",
   "quickFixed": "servern bestämmer båda",
   "noCertificate": "Den här personen har inget certifikat, så bara personens adress kan bannlysas.",
+  "banScopeBoth": "Certifikat och IP-adress",
+  "banScopeIp": "Bara IP-adress",
+  "banScopeCert": "Bara certifikat",
+  "certOnlyNotice": "Servern bestämmer hur länge bannlysningen gäller och tar bort personen direkt.",
   "certRegisteredHint": "servern jämför certifikatet bara för en registrerad person",
   "ipAlwaysOnHint": "servern jämför adressen, så Mumcord behåller den alltid i posten",
   "denied": {

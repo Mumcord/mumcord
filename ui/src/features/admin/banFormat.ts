@@ -14,6 +14,16 @@ export const DURATION_CHIPS: readonly { secs: number; key: string }[] = [
   { secs: 0, key: "chipPermanent" },
 ];
 
+/**
+ * What a ban covers on a server that lets the admin choose (Mumble 1.6 and newer, issue #963).
+ * There is no entry with both off: a server ignores such a ban completely.
+ */
+export const BAN_SCOPES: readonly { key: string; byCert: boolean; byIp: boolean }[] = [
+  { key: "banScopeBoth", byCert: true, byIp: true },
+  { key: "banScopeIp", byCert: false, byIp: true },
+  { key: "banScopeCert", byCert: true, byIp: false },
+];
+
 /** Server text is untrusted: render it as plain text, without control characters (FR-10.67). */
 export function plain(value: string | null): string {
   return (value ?? "").replace(/\p{C}/gu, "").slice(0, 200);

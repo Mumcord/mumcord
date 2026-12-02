@@ -118,6 +118,10 @@
   "serverDefault": "Serverstandaard",
   "quickFixed": "de server beslist beide",
   "noCertificate": "Deze persoon heeft geen certificaat, dus alleen het adres kan worden verbannen.",
+  "banScopeBoth": "Certificaat en IP-adres",
+  "banScopeIp": "Alleen IP-adres",
+  "banScopeCert": "Alleen certificaat",
+  "certOnlyNotice": "De server bepaalt de duur van deze ban en verwijdert de persoon meteen.",
   "certRegisteredHint": "de server vergelijkt het certificaat alleen bij geregistreerde personen",
   "ipAlwaysOnHint": "de server vergelijkt het adres, dus Mumcord laat het altijd in de vermelding staan",
   "denied": {

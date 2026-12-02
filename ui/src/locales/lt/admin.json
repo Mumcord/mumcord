@@ -118,6 +118,10 @@
   "serverDefault": "Serverio numatytasis",
   "quickFixed": "serveris nusprendžia abu",
   "noCertificate": "Šis žmogus neturi sertifikato, todėl galima drausti tik jo adresą.",
+  "banScopeBoth": "Sertifikatas ir IP adresas",
+  "banScopeIp": "Tik IP adresas",
+  "banScopeCert": "Tik sertifikatas",
+  "certOnlyNotice": "Šio draudimo trukmę nustato serveris ir iš karto pašalina žmogų.",
   "certRegisteredHint": "serveris sertifikatą tikrina tik registruotiems asmenims",
   "ipAlwaysOnHint": "serveris tikrina adresą, todėl Mumcord jį visada palieka įraše",
   "denied": {

@@ -72,6 +72,14 @@
   gap: var(--space-1);
 }
 
+/* The three-way "Ban by" choice of a Mumble 1.6 server (issue #963): the chosen one of the three
+   must be told apart at a glance. */
+.admin-chips--choice .button[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
 /* "4 of 6 entries": what search and filter did to the list (issue #436). */
 .admin-count {
   margin: 0 0 var(--space-2);

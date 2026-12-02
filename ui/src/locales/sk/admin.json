@@ -118,6 +118,10 @@
   "serverDefault": "Predvolené serverom",
   "quickFixed": "server rozhodne o oboch",
   "noCertificate": "Tento človek nemá certifikát, preto sa dá zakázať len jeho adresa.",
+  "banScopeBoth": "Certifikát a IP adresa",
+  "banScopeIp": "Len IP adresa",
+  "banScopeCert": "Len certifikát",
+  "certOnlyNotice": "Dĺžku tohto zákazu určuje server a človeka hneď odstráni.",
   "certRegisteredHint": "server porovnáva certifikát len u registrovaného človeka",
   "ipAlwaysOnHint": "server porovnáva adresu, preto ju Mumcord v zázname vždy ponechá",
   "denied": {

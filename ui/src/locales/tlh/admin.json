@@ -118,6 +118,10 @@
   "serverDefault": "jabwI' motlh",
   "quickFixed": "cha' wIv jabwI'",
   "noCertificate": "ngu'meH chaw' ghajbe' ghotvam; Daq neH ghImlaHlu'.",
+  "banScopeBoth": "ngu'meH chaw' IP Daq je",
+  "banScopeIp": "IP Daq neH",
+  "banScopeCert": "ngu'meH chaw' neH",
+  "certOnlyNotice": "ghImghachvam poH wuq jabwI'; SIbI' ghot teq.",
   "certRegisteredHint": "qonlu'pu'bogh ghot neH ngu'meH chaw' juv jabwI'",
   "ipAlwaysOnHint": "Daq juv jabwI'; vaj reH ta'Daq Daq pol Mumcord",
   "denied": {
