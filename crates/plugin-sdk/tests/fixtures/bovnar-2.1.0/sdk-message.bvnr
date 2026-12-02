@@ -1,0 +1,1 @@
+.v=2;.msg={.done=true;.drift=-0.001953125;.epsilon=1.401298464324817e-45;.grid=[[1,2],[3,4]];.hits=[{.name="Ann";.score=-1;.weight=1e-40;},{.name="Bo";.score=9;.weight=0.25;}];.note=;.offset=-42;.player="Grüße \"quoted\"\ttab";.round=7;.samples=[0.0,1e-7,3.4e-39,1.175494210692441e-38,6e-8];.smallest=5e-324;.speed=2.5;};

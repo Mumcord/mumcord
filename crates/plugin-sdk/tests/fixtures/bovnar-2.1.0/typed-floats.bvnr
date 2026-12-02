@@ -1,0 +1,1 @@
+.v=<uint:32>1;.msg={.tiny32=<float:32>1.4012984643e-45;.sub32=<float:32>6.530050844e-42;.wide_sub32=<float:32>1.1754942107e-38;.neg_sub32=<float:32>-1.4349296275e-42;.min_normal32=<float:32>1.175494351e-38;.small32=<float:32>1.0000000117e-7;.tiny16=<float:16>5.9605e-8;.sub16=<float:16>1.7345e-5;.min_normal16=<float:16>6.1035e-5;.tiny64=<float:64>5e-324;.plain64=<float:64>1e-1;};
