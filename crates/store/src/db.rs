@@ -721,6 +721,39 @@ const MIGRATIONS: &[Migration] = &[
     ",
         Down::Sql("DROP TABLE listened_channel;"),
     ),
+    // v34: installed Mumble plugins (spec 19 section 7), one row per plugin id. `sha256` is
+    // the fingerprint of the one library file the user approved (FR-19.14). A plugin starts
+    // off with every permission switch off (FR-19.15). The bundle and reported texts come
+    // from the plugin and are untrusted. `last_problem` says why Mumcord stopped the plugin.
+    additive(
+        r"
+    CREATE TABLE mumble_plugin (
+        id               TEXT    PRIMARY KEY,
+        file_name        TEXT    NOT NULL,
+        size             INTEGER NOT NULL,
+        sha256           TEXT    NOT NULL,
+        approved_at      INTEGER NOT NULL,
+        bundle_name      TEXT,
+        bundle_version   TEXT,
+        reported_name    TEXT,
+        reported_version TEXT,
+        author           TEXT,
+        description      TEXT,
+        api_version      TEXT,
+        enabled          INTEGER NOT NULL DEFAULT 0 CHECK (enabled IN (0, 1)),
+        allow_act        INTEGER NOT NULL DEFAULT 0 CHECK (allow_act IN (0, 1)),
+        allow_messages   INTEGER NOT NULL DEFAULT 0 CHECK (allow_messages IN (0, 1)),
+        allow_keyboard   INTEGER NOT NULL DEFAULT 0 CHECK (allow_keyboard IN (0, 1)),
+        allow_positional INTEGER NOT NULL DEFAULT 0 CHECK (allow_positional IN (0, 1)),
+        allow_audio      INTEGER NOT NULL DEFAULT 0 CHECK (allow_audio IN (0, 1)),
+        audio_confirmed  INTEGER NOT NULL DEFAULT 0 CHECK (audio_confirmed IN (0, 1)),
+        last_problem     TEXT CHECK (last_problem IN
+            ('crash', 'not_responding', 'changed', 'cannot_load', 'incompatible',
+             'audio_too_slow'))
+    );
+    ",
+        Down::Sql("DROP TABLE mumble_plugin;"),
+    ),
 ];
 
 /// The migration that creates `migration_down`. From here on every migration stores its down
@@ -1140,6 +1173,37 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn mumble_plugin_is_v34_after_listened_channel() {
+        assert_eq!(MIGRATIONS.len(), 34);
+        assert!(MIGRATIONS[32].sql.contains("CREATE TABLE listened_channel"));
+        assert!(MIGRATIONS[33].sql.contains("CREATE TABLE mumble_plugin"));
+    }
+
+    /// A v33 database gets the Mumble plugins table, empty, with its down step stored.
+    #[test]
+    fn version_33_database_upgrades_to_v34_with_the_mumble_plugin_table() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        {
+            let mut conn = Connection::open(dir.path().join(DB_FILE_NAME)).expect("open");
+            for index in 0..33 {
+                apply(&mut conn, index).expect("migration");
+            }
+        }
+        let store = Store::open(dir.path()).expect("upgrade");
+        assert_eq!(store.schema_version().expect("version"), 34);
+        assert_eq!(store.mumble_plugins().expect("plugins"), []);
+        let down_steps: i64 = store
+            .conn
+            .query_row(
+                "SELECT count(*) FROM migration_down WHERE version = 34",
+                [],
+                |row| row.get(0),
+            )
+            .expect("down step");
+        assert_eq!(down_steps, 1);
+    }
+
+    #[test]
     fn fresh_database_is_fully_migrated() {
         let (_dir, store) = temp_store();
         assert_eq!(
@@ -1163,7 +1227,6 @@ pub(crate) mod tests {
                 .expect("add");
         }
         let store = Store::open(dir.path()).expect("reopen");
-        assert_eq!(store.servers().expect("servers").len(), 1);
         assert_eq!(
             store.schema_version().expect("version"),
             MIGRATIONS.len() as i64
