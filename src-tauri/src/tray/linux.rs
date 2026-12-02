@@ -1,5 +1,6 @@
-//! The Linux tray as our own StatusNotifierItem over D-Bus (FR-2.52): Tauri's Linux tray
-//! (libappindicator) ignores tooltips, so hovering it could not show the connection state.
+//! The Linux tray as our own StatusNotifierItem over D-Bus (FR-2.52), with the connection state
+//! as its tooltip. Tauri's tray (a StatusNotifierItem as well, see `linux-ksni` in Cargo.toml) is
+//! only the fallback while no StatusNotifierWatcher runs.
 
 use ksni::menu::{CheckmarkItem, StandardItem, SubMenu};
 use ksni::{MenuItem, ToolTip, TrayMethods};

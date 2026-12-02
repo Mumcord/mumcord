@@ -1,9 +1,10 @@
 //! Tray icon and menu (FR-1.37, FR-1.45, FR-3.132): the state of every server, Mute, Deafen,
 //! Do Not Disturb, Turn off camera, voice server and channel, recent chats, Open, Settings and
 //! Quit; the icon shows talking, muted, unread, mentions and the camera on air (FR-8.22). On Linux it is our own StatusNotifierItem (see
-//! `linux`), with the Tauri tray as fallback when no StatusNotifierWatcher runs. Without any
-//! tray (GNOME without the AppIndicator extension) there is no menu and closing the window
-//! follows the close setting.
+//! `linux`), with the Tauri tray as fallback when no StatusNotifierWatcher runs; that one is a
+//! StatusNotifierItem too (Tauri's `linux-ksni` feature) and appears once a watcher starts.
+//! Without any tray (GNOME without the AppIndicator extension) there is no menu and closing the
+//! window follows the close setting.
 
 use std::sync::Mutex;
 
@@ -170,7 +171,7 @@ pub struct Tray {
 
 enum Backend {
     Tauri(Box<TauriTray>),
-    /// Our own StatusNotifierItem: Tauri's Linux tray cannot show a tooltip (FR-2.52).
+    /// Our own StatusNotifierItem (FR-2.52).
     #[cfg(target_os = "linux")]
     Ksni(ksni::Handle<linux::KsniTray>),
 }
@@ -221,7 +222,7 @@ pub fn init(app: &AppHandle) {
                 refresh(&app, Change::Menu);
             }
             Err(e) => {
-                tracing::warn!(error = %e, "no StatusNotifierItem tray available; falling back to the AppIndicator tray");
+                tracing::warn!(error = %e, "no StatusNotifierItem tray available; falling back to the Tauri tray");
                 let main = app.clone();
                 if let Err(e) = app.run_on_main_thread(move || init_tauri(&main)) {
                     tracing::warn!(error = %e, "creating the tray icon failed");
@@ -237,12 +238,6 @@ pub fn init(app: &AppHandle) {
 }
 
 fn init_tauri(app: &AppHandle) {
-    if !indicator_library_present() {
-        tracing::warn!(
-            "no tray library (libayatana-appindicator3 or libappindicator3) found; running without a tray icon"
-        );
-        return;
-    }
     match build(app) {
         Ok(tray) => {
             app.manage(tray);
@@ -606,30 +601,6 @@ fn tauri_item(
     })
 }
 
-/// The Linux tray loads the AppIndicator library at runtime (libappindicator-sys) and panics
-/// when it is missing, which would crash the app at startup. Probing the same library names up
-/// front lets the app run without a tray instead.
-#[cfg(target_os = "linux")]
-fn indicator_library_present() -> bool {
-    any_library_loadable(&[c"libayatana-appindicator3.so.1", c"libappindicator3.so.1"])
-}
-
-#[cfg(not(target_os = "linux"))]
-fn indicator_library_present() -> bool {
-    true
-}
-
-/// Whether one of `names` can be loaded with the dynamic loader's normal search path.
-#[cfg(target_os = "linux")]
-fn any_library_loadable(names: &[&std::ffi::CStr]) -> bool {
-    names.iter().any(|name| {
-        // SAFETY: `name` is a valid C string. A library found here stays loaded (no dlclose):
-        // the tray loads the very same library right after, so its initialisers run only once.
-        let handle = unsafe { libc::dlopen(name.as_ptr(), libc::RTLD_LAZY | libc::RTLD_LOCAL) };
-        !handle.is_null()
-    })
-}
-
 /// Whether a tray icon is actually on screen to bring a hidden window back.
 pub async fn is_visible(app: &AppHandle) -> bool {
     if app.try_state::<Tray>().is_none() {
@@ -663,16 +634,6 @@ async fn host_present() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[cfg(target_os = "linux")]
-    #[test]
-    fn library_probe_finds_only_loadable_libraries() {
-        assert!(!any_library_loadable(&[c"libmumcord-does-not-exist.so.1"]));
-        assert!(any_library_loadable(&[
-            c"libmumcord-does-not-exist.so.1",
-            c"libc.so.6"
-        ]));
-    }
 
     #[test]
     fn every_language_has_every_tray_text() {
