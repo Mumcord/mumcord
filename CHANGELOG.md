@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- On Mumble 1.6 servers, the ban dialog lets an admin choose what a ban covers: certificate and IP address (as before), IP address only, or certificate only (issue #963). "Certificate only" is the server's own ban, so the server sets its length and removes the person right away; it is not offered for a guest without a certificate. On older servers the dialog stays as it was.
+
+### Fixed
+
+- The ban list no longer shows a made-up IP address for a ban that covers only a certificate: Mumble 1.6 reports arbitrary values for such an entry, so the address is left out when its prefix length is out of range (issue #963).
+
+### Internal
+
+- `mumble-client-protocol` 0.2.0 → 0.2.1, the release that can send a ban with the two Mumble 1.6 fields for certificate and IP address.
+
 ## [0.10.1] - 2026-12-01
 
 ### Added
