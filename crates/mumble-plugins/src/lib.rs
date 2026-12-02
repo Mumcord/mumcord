@@ -3,9 +3,15 @@
 //!
 //! [`abi`] declares that C interface for the versions 1.0.x to 1.2.x. It is shared with
 //! `mumcord-positional`, which loads the official game plugins through it.
+//!
+//! A plugin the user installed runs in a helper process of its own
+//! (`mumcord-mumble-plugin-host`, [`helper`]). [`supervisor`] is Mumcord's side of it and
+//! the interface for the engine: it starts ([`spawn`]), watches and ends the helper and
+//! speaks [`protocol`] with it.
 
 pub mod abi;
 
 pub mod helper;
 pub mod protocol;
 pub mod spawn;
+pub mod supervisor;
