@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Internal
+
+- The engine's session module is split into smaller files (issue #907): the 4,000-line `session/mod.rs` now holds only the engine's types and its construction; the supervisor, the synced connection, the event dispatch, the connection and person commands, the voice coordination (`session/voice/`) and the state machine (`session/machine/`) each have their own module, and `session/local.rs` is split the same way. The code moved unchanged; nothing behaves differently.
+
 ## [0.10.1] - 2026-12-01
 
 ### Added
