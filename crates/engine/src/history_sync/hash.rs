@@ -9,6 +9,7 @@
 //! collapsed), so different sanitizer versions on both sides still agree.
 
 use sha1::{Digest, Sha1};
+use sha2::Sha256;
 
 use super::wire::{HASH_LEN, Hash};
 
@@ -16,6 +17,10 @@ use super::wire::{HASH_LEN, Hash};
 const DOMAIN: &[u8] = b"mumcord-history-v1";
 /// Prefix of [`text_key`], kept apart from the content hashes.
 const TEXT_DOMAIN: &[u8] = b"mumcord-history-text-v1";
+/// Prefix of [`ref_key`], kept apart from the v1 hashes.
+const REF_DOMAIN: &[u8] = b"mumcord-history-ref-v2";
+/// Bytes of a [`ref_key`].
+const REF_KEY_LEN: usize = 16;
 
 /// What identifies a message for deduplication.
 pub struct Content<'a> {
@@ -54,6 +59,29 @@ pub fn text_key(content: &Content<'_>) -> Hash {
         sender(content).as_bytes(),
         body.as_bytes(),
     ])
+}
+
+/// The message reference key of protocol v2 (spec 16 FR-16.24): what a reference points at a
+/// message with, together with its send time. It covers the channel, the sender and the
+/// normalized body with images in canonical form, the same input as [`text_key`]. The time is
+/// left out on purpose: every holder stamps a message with its own clock.
+pub fn ref_key(content: &Content<'_>) -> [u8; REF_KEY_LEN] {
+    let body = normalize(&super::images::canonical(content.body));
+    let mut sha = Sha256::new();
+    for part in [
+        REF_DOMAIN,
+        content.channel.as_bytes(),
+        sender(content).as_bytes(),
+        body.as_bytes(),
+    ] {
+        sha.update(part);
+        // The zero byte ends each part, so two different splits never hash the same.
+        sha.update([0]);
+    }
+    let digest = sha.finalize();
+    let mut key = [0; REF_KEY_LEN];
+    key.copy_from_slice(&digest[..REF_KEY_LEN]);
+    key
 }
 
 fn sender(content: &Content<'_>) -> String {
@@ -196,5 +224,59 @@ mod tests {
             content_hash(&content(1_000, "<img src=\"a.png\">")),
             content_hash(&content(1_000, "<img src=\"b.png\">"))
         );
+    }
+
+    #[test]
+    fn ref_key_ignores_time_but_not_sender_channel_or_text() {
+        let key = ref_key(&content(1_000, "<b>hi</b>"));
+        assert_eq!(key, ref_key(&content(9_000_000, "hi")));
+        assert_ne!(key, ref_key(&content(1_000, "hey")));
+        let other_sender = Content {
+            sender_cert_hash: Some("bb"),
+            ..content(1_000, "hi")
+        };
+        assert_ne!(key, ref_key(&other_sender));
+        let guest = Content {
+            sender_cert_hash: None,
+            ..content(1_000, "hi")
+        };
+        assert_ne!(key, ref_key(&guest));
+        let other_channel = Content {
+            channel: "Raid",
+            ..content(1_000, "hi")
+        };
+        assert_ne!(key, ref_key(&other_channel));
+    }
+
+    #[test]
+    fn ref_key_is_the_same_for_an_inline_image_and_its_reference() {
+        let inline = format!(
+            "<p>look</p><img src=\"data:image/png;base64,{}\">",
+            super::super::images::TEST_PNG
+        );
+        let (referenced, images) = super::super::images::to_references(&inline, |_, _| true);
+        assert_eq!(images.len(), 1, "the image became a reference");
+        assert_ne!(inline, referenced);
+        assert_eq!(
+            ref_key(&content(1_000, &inline)),
+            ref_key(&content(2_000, &referenced))
+        );
+    }
+
+    #[test]
+    fn ref_key_matches_the_layout_of_the_specification() {
+        // Computed by hand from FR-16.24: every part is followed by a zero byte.
+        let with_cert =
+            Sha256::digest(b"mumcord-history-ref-v2\0Lobby\0cert:aa\0Hello world & you\0");
+        assert_eq!(
+            ref_key(&content(1_000, "<p>Hello   <b>world</b> &amp; you</p>")),
+            with_cert[..16]
+        );
+        let guest = Content {
+            sender_cert_hash: None,
+            ..content(1_000, "hi")
+        };
+        let without_cert = Sha256::digest(b"mumcord-history-ref-v2\0Lobby\0name:Alice\0hi\0");
+        assert_eq!(ref_key(&guest), without_cert[..16]);
     }
 }

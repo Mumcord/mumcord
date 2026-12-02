@@ -16,6 +16,7 @@ mod fetch;
 pub mod hash;
 pub mod images;
 pub mod proof;
+pub(crate) mod v2;
 pub mod wire;
 
 use std::collections::HashMap;
