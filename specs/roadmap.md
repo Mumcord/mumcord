@@ -61,6 +61,9 @@ of the specs and what has shipped.
 - `17-channel-listening-specification.md` — listening to another channel's voice without
   joining it, a volume per listened channel and lowering listened channels while the own channel
   talks (0.11.0; issues #873 and #863). Built in three phases.
+- `18-companion-update-notice-specification.md` — tells server admins when the optional companions
+  Mumbot and Mumpeer on their server are outdated (issue #962, planned for 0.11.0). Mumcord only
+  informs; it never updates a companion.
 
 ## Current state
 
