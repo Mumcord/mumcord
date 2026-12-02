@@ -23,7 +23,7 @@ use super::{
     EngineError, EngineEvent, ErrorKind, Inner, PumpCmd, Session, SessionCtx, VoiceTransportKind,
     batch, description, extension, lock,
 };
-use crate::voice::{self};
+use crate::voice;
 
 /// How often link statistics feed the bitrate controller (FR-1.24).
 const BITRATE_INTERVAL: Duration = Duration::from_secs(1);
