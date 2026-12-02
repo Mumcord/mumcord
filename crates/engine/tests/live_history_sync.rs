@@ -83,6 +83,7 @@ async fn wait_sync(rx: &mut EventReceiver, channel: u32) -> (Vec<ChatMessageView
             channel_id,
             running: false,
             added,
+            ..
         } if *channel_id == channel => Some(*added),
         _ => None,
     })
@@ -445,4 +446,117 @@ fn only_server(engine: &Engine) -> mumcord_engine::ServerId {
         .first()
         .and_then(mumcord_engine::ConnState::server_id)
         .unwrap_or(0)
+}
+
+/// Collects the synced messages of `channel` until its sync ends; returns them and the end.
+async fn wait_sync_end(
+    rx: &mut EventReceiver,
+    channel: u32,
+) -> (Vec<ChatMessageView>, mumcord_engine::HistorySyncEnd) {
+    let mut synced = Vec::new();
+    let end = wait_for(rx, "history sync end", |e| match e {
+        EngineEvent::HistorySynced {
+            channel_id,
+            messages,
+        } if *channel_id == channel => {
+            synced.extend(messages.iter().cloned());
+            None
+        }
+        EngineEvent::HistorySyncStatus {
+            channel_id,
+            end: Some(end),
+            ..
+        } if *channel_id == channel => Some(*end),
+        _ => None,
+    })
+    .await;
+    (synced, end)
+}
+
+/// The requester no longer names a 7-day start, but a Mumcord client that answers still shares
+/// only its last 7 days (spec 16, FR-16.14, FR-16.15, AC-16.1).
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs testenv v15 (MUMCORD_LIVE=1)"]
+async fn a_client_holder_shares_seven_days_however_far_back_is_asked() {
+    const DAY: i64 = 24 * 60 * 60 * 1000;
+    if !live() {
+        return;
+    }
+    // SAFETY: set before any audio thread exists; tests run with --test-threads=1.
+    unsafe { std::env::set_var("MUMCORD_AUDIO_BACKEND", "null") };
+    let dir = work_dir("engine-live-history-paging");
+    let (a_name, b_name, bot_name) = (unique("mc-hpa"), unique("mc-hpb"), unique("mc-hpbot"));
+    let (a, mut a_rx) = start_engine(&dir.join("a"), &a_name).await;
+    let (b, mut b_rx) = start_engine(&dir.join("b"), &b_name).await;
+    let (_admin, bot, room) = temp_room(&dir, &bot_name).await;
+
+    let a_server = add_server(&a, &a_name).await;
+    let snapshot = connect(&a, &mut a_rx, &a_server).await;
+    let lobby = channel(&snapshot, &room);
+    a.join_channel(only_server(&a), lobby)
+        .expect("A joins the room");
+    bot.wait_user(&a_name, &in_channel(&room))
+        .await
+        .expect("A in the room");
+    bot.send_channel(Some(&room), "sent today").expect("send");
+    wait_message(&mut a_rx, "sent today").await;
+    // The stored message is flushed to the database before the back-dated ones join it.
+    tokio::time::sleep(Duration::from_millis(1500)).await;
+
+    // A's history also holds messages from 3 and from 10 days ago (back-dated test data).
+    {
+        let store = mumcord_store::Store::open(&dir.join("a").join("data")).expect("A's store");
+        let conversation = mumcord_store::Conversation::Channel(room.clone());
+        let stored = store
+            .messages(only_server(&a), &conversation, 10)
+            .expect("A's history");
+        assert_eq!(
+            stored.len(),
+            1,
+            "the room's history is stored under its name"
+        );
+        let now = stored[0].sent_at;
+        for (age, body) in [(10 * DAY, "ten days old"), (3 * DAY, "three days old")] {
+            store
+                .append_message(
+                    only_server(&a),
+                    &mumcord_store::NewChatMessage {
+                        conversation: conversation.clone(),
+                        sender_name: bot_name.clone(),
+                        sender_cert_hash: None,
+                        sent_at: now - age,
+                        body: body.into(),
+                    },
+                )
+                .expect("back-dated message");
+        }
+        // Written through a second handle: A itself stores nothing more in this test.
+        store.flush_pending().expect("written");
+    }
+    tokio::time::sleep(Duration::from_millis(1100)).await;
+
+    // B joins: everything of the last 7 days arrives, in order; the older message does not.
+    let b_server = add_server(&b, &b_name).await;
+    connect(&b, &mut b_rx, &b_server).await;
+    b.join_channel(only_server(&b), lobby)
+        .expect("B joins the room");
+    let (synced, end) = wait_sync_end(&mut b_rx, lobby).await;
+    let bodies: Vec<&str> = synced.iter().map(|m| m.body.as_str()).collect();
+    assert_eq!(bodies, ["three days old", "sent today"]);
+    assert!(
+        synced
+            .iter()
+            .all(|m| m.synced_from.as_deref() == Some(a_name.as_str()))
+    );
+    assert_eq!(end, mumcord_engine::HistorySyncEnd::Exhausted);
+
+    // "Load earlier" asks for everything older and still gets nothing from a client.
+    b.history_sync_request(only_server(&b), lobby, None)
+        .expect("load earlier");
+    let (older, end) = wait_sync_end(&mut b_rx, lobby).await;
+    assert!(older.is_empty(), "nothing older than 7 days: {older:?}");
+    assert_eq!(end, mumcord_engine::HistorySyncEnd::Exhausted);
+
+    a.disconnect(only_server(&a));
+    b.disconnect(only_server(&b));
 }
