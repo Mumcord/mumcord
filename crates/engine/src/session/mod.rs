@@ -106,6 +106,9 @@ pub struct Events {
     sounds: Arc<SoundHub>,
     friends: Arc<FriendHub>,
     plugins: Arc<crate::plugins::PluginHub>,
+    /// The connected servers as installed Mumble plugins see them (spec 19).
+    #[cfg(feature = "mumble-plugins")]
+    mumble: Arc<crate::mumble_plugins::Sessions>,
     routing: Arc<Routing>,
     server: Option<ServerId>,
 }
@@ -126,6 +129,11 @@ impl Events {
         &self.plugins
     }
 
+    #[cfg(feature = "mumble-plugins")]
+    pub(crate) fn mumble(&self) -> &Arc<crate::mumble_plugins::Sessions> {
+        &self.mumble
+    }
+
     /// The same output, tagging its events with `server_id`.
     pub(crate) fn for_server(&self, server_id: ServerId) -> Self {
         Self {
@@ -142,6 +150,8 @@ impl Events {
         }
         let friends = self.friends.observe(server, &event);
         self.plugins.observe(server, &event);
+        #[cfg(feature = "mumble-plugins")]
+        self.mumble.observe(server, &event);
         // A closed receiver means the app is shutting down; nobody is left to inform.
         let _ = self.tx.send((server, event));
         if let Some(friends) = friends {
@@ -485,6 +495,8 @@ impl Engine {
             sounds: SoundHub::from_store(store.clone()),
             friends: FriendHub::new(store.clone(), rt.clone()),
             plugins: Arc::default(),
+            #[cfg(feature = "mumble-plugins")]
+            mumble: Arc::default(),
             routing: Arc::default(),
             server: None,
         };

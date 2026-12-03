@@ -102,6 +102,8 @@ impl Inner {
             mut events,
             server_cert,
         } = connection;
+        #[cfg(feature = "mumble-plugins")]
+        let server_hash = server_cert.as_ref().map(|cert| cert.sha1_hex.clone());
         let (transport, mut voice_rx) = match start_voice(&handle, host, port).await {
             Some((transport, rx)) => (Some(Arc::new(transport)), Some(rx)),
             None => (None, None),
@@ -165,6 +167,18 @@ impl Inner {
         let snapshot = self.snapshot(&lock(&self.core), server_id);
         if let Some(mut snapshot) = snapshot {
             extension::on_synced(&ctx, &mut snapshot);
+            #[cfg(feature = "mumble-plugins")]
+            self.events.mumble().connected(
+                server_id,
+                Arc::new(handle.clone()),
+                server_hash,
+                snapshot
+                    .users
+                    .iter()
+                    .filter(|user| user.local_mute)
+                    .map(|user| user.session)
+                    .collect(),
+            );
             ctx.events
                 .emit(EngineEvent::ServerSynced(Box::new(snapshot)));
         }

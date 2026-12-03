@@ -183,7 +183,7 @@ impl Engine {
         &self,
         no_mumble_plugins: bool,
     ) -> crate::mumble_plugins::MumblePluginResult<crate::mumble_plugins::MumblePluginManager> {
-        use crate::mumble_plugins::{MumblePluginManager, MumblePluginsConfig, NoConnection};
+        use crate::mumble_plugins::{MumblePluginManager, MumblePluginsConfig, SessionApi};
         if let Some(manager) = self.inner.mumble_plugins.get() {
             return Ok(manager.clone());
         }
@@ -191,9 +191,14 @@ impl Engine {
             self.inner.store.clone(),
             self.inner.rt.clone(),
             MumblePluginsConfig::new(&self.inner.data_dir, no_mumble_plugins),
-            Arc::new(NoConnection),
+            Arc::new(SessionApi {
+                sessions: self.inner.events.mumble().clone(),
+                controls: self.inner.controls.clone(),
+                voice: self.inner.voice.clone(),
+            }),
         )?;
         let manager = self.inner.mumble_plugins.get_or_init(|| manager).clone();
+        manager.follow(self.inner.events.mumble());
         manager.start().await;
         Ok(manager)
     }
@@ -203,6 +208,14 @@ impl Engine {
     #[cfg(feature = "mumble-plugins")]
     pub fn mumble_plugins(&self) -> Option<&crate::mumble_plugins::MumblePluginManager> {
         self.inner.mumble_plugins.get()
+    }
+
+    /// Tells the Mumble plugins which server the window shows: it is the "active server
+    /// connection" of the Mumble API (FR-19.34). Until the app says so, and while that server
+    /// is not connected, the server connected for the longest time stands in.
+    #[cfg(feature = "mumble-plugins")]
+    pub fn mumble_plugins_select_server(&self, server_id: Option<ServerId>) {
+        self.inner.events.mumble().select(server_id);
     }
 
     pub(crate) fn events(&self) -> &Events {

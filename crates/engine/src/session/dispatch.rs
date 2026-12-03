@@ -26,6 +26,8 @@ impl Inner {
                     )
                 });
                 ctx.events.emit(EngineEvent::ChannelUpserted(view));
+                #[cfg(feature = "mumble-plugins")]
+                ctx.events.mumble().channel_updated(server_id, channel);
                 crate::channel_admin::on_channel(&self.channel_admin, server_id, channel);
                 // A channel created after the sync has no known rights yet. Asking also makes the
                 // server include it when it later flushes the rights (#248).
@@ -37,6 +39,8 @@ impl Inner {
                 crate::channel_admin::on_removed(&self.channel_admin, ctx.server_id, channel.id);
                 ctx.events.emit(EngineEvent::ChannelRemoved(channel.id));
                 crate::follow::on_listeners_changed(&self.listened, ctx);
+                #[cfg(feature = "mumble-plugins")]
+                ctx.events.mumble().channel_removed(server_id, channel.id);
             }
             Event::UserUpdated(change) => {
                 let user = &change.user;
@@ -102,6 +106,8 @@ impl Inner {
                         self.user_view_of(server_id, user, setting),
                     ));
                 }
+                #[cfg(feature = "mumble-plugins")]
+                ctx.events.mumble().user_updated(server_id, change);
                 // The echo of a person's state confirms an open admin action on them (issue #378).
                 crate::admin::on_state(&self.admin, server_id, user.session, change.echoed_rights);
                 if change.joined {
@@ -171,6 +177,8 @@ impl Inner {
                     user.session,
                 );
                 crate::plugins::on_users_changed(ctx.events.plugins(), ctx, &self.blocked);
+                #[cfg(feature = "mumble-plugins")]
+                ctx.events.mumble().user_removed(server_id, user);
                 ctx.events.emit(EngineEvent::UserRemoved {
                     session: user.session,
                     actor: *actor,
