@@ -305,18 +305,22 @@ describe("remote control from the command line (spec 23 phase A, #865)", () => {
   });
 
   it("keeps the command line English with a German app (AC-23.31)", async () => {
+    // The window reads the language when it loads.
     await updateSettings({ language: "de" });
+    await browser.refresh();
     try {
+      // The window follows the app language; the command line does not.
+      await $("button[aria-label='Mikrofon stummschalten']").waitForExist({ timeout: 15_000 });
       expect((await rpc("status")).stdout).toContain("talk_mode=push_to_talk");
       await updateSettings({ remoteControlMicrophone: false });
       expect((await rpc("mute")).code).toBe(0);
       const refused = await rpc("unmute");
       expect(refused.code).toBe(4);
       expect(refused.stderr).toContain("this command opens the microphone; allow it in Settings → Remote control");
-      // The window follows the app language; the command line does not.
-      await $("button[aria-label='Mikrofon stummschalten']").waitForExist({ timeout: 5_000 });
     } finally {
       await updateSettings({ language: "en", remoteControlMicrophone: true });
+      await browser.refresh();
+      await muteButton().waitForExist({ timeout: 15_000 });
     }
     expect((await rpc("unmute")).code).toBe(0);
     await expectMuted(false);
