@@ -4,7 +4,7 @@
 
 use mumcord_store::{MUTED_FOREVER, PmConversationPrefs, ServerId, UnixMillis};
 
-use crate::chat::{ChatMessageView, history_view, now_millis};
+use crate::chat::{ChatMessageView, history_view, now_millis, with_changes};
 use crate::session::{ConversationRef, Engine, EngineEvent, EngineResult, lock, store_error};
 
 /// The newest stored message of a private conversation, with the name the other person last
@@ -40,7 +40,7 @@ impl Engine {
         let own_hash = ctx
             .handle
             .with_state(|s| s.own_user().and_then(|u| u.cert_hash.clone()));
-        Ok(rows
+        let (mut last, peer_names): (Vec<ChatMessageView>, Vec<Option<String>>) = rows
             .into_iter()
             .filter_map(|row| {
                 let mumcord_store::Conversation::Private(cert_hash) = &row.last.conversation else {
@@ -49,17 +49,23 @@ impl Engine {
                 let conversation = ConversationRef::Private {
                     cert_hash: cert_hash.clone(),
                 };
-                Some(PrivateConversationView {
-                    last: history_view(
-                        row.last,
-                        &conversation,
-                        own_hash.as_deref(),
-                        Vec::new(),
-                        None,
-                    ),
-                    peer_name: row.peer_name,
-                })
+                let view = history_view(
+                    row.last,
+                    &conversation,
+                    own_hash.as_deref(),
+                    Vec::new(),
+                    None,
+                );
+                Some((view, row.peer_name))
             })
+            .unzip();
+        // The preview follows the message: a deleted one shows as deleted, never its old text,
+        // and an edit that waits to be sent shows its new text (FR-21.38).
+        with_changes(&ctx.store(), &mut last, now_millis());
+        Ok(last
+            .into_iter()
+            .zip(peer_names)
+            .map(|(last, peer_name)| PrivateConversationView { last, peer_name })
             .collect())
     }
 

@@ -30,6 +30,7 @@ use tokio::runtime::Handle as Runtime;
 use tokio::task::JoinHandle;
 
 use self::core::{Core, Env, RequestError};
+pub use self::core::{MAX_BODY, SKEW_MS};
 use crate::chat::now_millis;
 use crate::mumcord::ServerPeers;
 use crate::session::convert::join_path;

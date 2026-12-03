@@ -5,6 +5,8 @@
 //! memory per server (followed channels are seeded from the store's read markers at sync),
 //! so they also work while "Save history" is off.
 
+mod change_commands;
+pub mod changes;
 mod sanitize;
 
 use std::collections::HashMap;
@@ -25,6 +27,9 @@ use crate::session::{
 };
 use crate::sounds::Sound;
 
+pub use changes::{
+    MessageChange, PendingChangeKind, PendingChangeState, PendingChangeView, QuoteRef,
+};
 pub use sanitize::{sanitize_html, sanitize_message_html};
 
 /// Size cap for messages with images when the server sets no limit; the UI scales images to
@@ -57,6 +62,16 @@ pub struct ChatMessageView {
     /// The file card when the message is a valid file offer from a person who isn't blocked
     /// (spec 07, FR-7.19); the body then still holds the plain line for other clients.
     pub file: Option<crate::files::card::FileCardView>,
+    /// When the text was last edited (spec 21); `None` for a message that never was.
+    pub edited_at: Option<UnixMillis>,
+    /// When the message was deleted. The row is then the placeholder: `body` is empty and
+    /// `file` is `None`.
+    pub deleted_at: Option<UnixMillis>,
+    /// Quote keys of earlier versions as lower-case hex, at most 8 (FR-21.40).
+    pub quote_keys: Vec<String>,
+    /// An own change that was not sent yet (FR-21.33). While an edit waits, `body` is the new
+    /// text.
+    pub pending: Option<PendingChangeView>,
 }
 
 /// What `history_clear` removes.
@@ -312,6 +327,10 @@ pub(crate) fn on_text(
         dismissed_previews: Vec::new(),
         synced_from: None,
         file: None,
+        edited_at: None,
+        deleted_at: None,
+        quote_keys: Vec::new(),
+        pending: None,
     };
     let blocked = sender.is_some_and(|u| crate::blocking::is_blocked_user(ctx, block_list, u));
     let private = matches!(route, Route::Private { .. });
@@ -495,6 +514,96 @@ pub(crate) fn history_view(
         dismissed_previews,
         synced_from,
         file: None,
+        edited_at: None,
+        deleted_at: None,
+        quote_keys: Vec::new(),
+        pending: None,
+    }
+}
+
+/// Puts what changes left on stored messages onto their views (spec 21): the edited and
+/// deleted state, the quote keys of earlier versions and an own change that was not sent yet.
+pub(crate) fn with_changes(store: &Store, views: &mut [ChatMessageView], now: UnixMillis) {
+    let ids: Vec<i64> = views.iter().filter_map(|v| v.id.parse().ok()).collect();
+    let mut states = store.change_states(&ids).unwrap_or_else(|e| {
+        // The messages then show as they were sent; better than failing to load the history.
+        tracing::warn!(error = %e, "reading message changes failed");
+        Default::default()
+    });
+    for view in views {
+        let Some(state) = view.id.parse().ok().and_then(|id: i64| states.remove(&id)) else {
+            continue;
+        };
+        let (body, pending) =
+            changes::shown(std::mem::take(&mut view.body), view.sent_at, &state, now);
+        view.body = body;
+        view.pending = pending;
+        view.edited_at = state.edited_at;
+        view.deleted_at = state.deleted_at;
+        view.quote_keys = state.quote_keys.iter().map(changes::key_hex).collect();
+    }
+}
+
+/// The unread count of a stored conversation.
+pub(crate) fn unread_count(server: ServerId, conversation: &Conversation) -> u32 {
+    lock(&UNREAD)
+        .get(&(server, UnreadKey::Stored(conversation.clone())))
+        .copied()
+        .unwrap_or(0)
+}
+
+/// Whether a stored message still counts as unread (FR-21.41), as far as the engine can know:
+/// unread counts are kept per conversation, not per message, so the newest `unread` messages
+/// received from other people are the unread ones. Call it before the message is deleted.
+pub(crate) fn counts_as_unread(
+    store: &Store,
+    stored: &mumcord_store::StoredMessage,
+    own_cert_hash: Option<&str>,
+    unread: u32,
+) -> bool {
+    let message = &stored.message;
+    if unread == 0
+        || stored.synced
+        || stored.change.deleted_at.is_some()
+        || changes::is_author(message.sender_cert_hash.as_deref(), own_cert_hash)
+    {
+        return false;
+    }
+    store
+        .received_messages_from(
+            stored.server_id,
+            &message.conversation,
+            own_cert_hash,
+            message.sent_at,
+            message.id,
+        )
+        .map(|position| position <= u64::from(unread))
+        .unwrap_or_else(|e| {
+            tracing::warn!(error = %e, "counting unread messages failed");
+            false
+        })
+}
+
+/// Lowers the unread count of a stored conversation by one after an unread message was
+/// deleted (FR-21.41), and tells the UI while the server is connected.
+pub(crate) fn lower_unread(engine: &Engine, server: ServerId, conversation: &Conversation) {
+    let key = UnreadKey::Stored(conversation.clone());
+    let count = {
+        let mut unread = lock(&UNREAD);
+        let Some(count) = unread.get_mut(&(server, key.clone())).filter(|n| **n > 0) else {
+            return;
+        };
+        *count -= 1;
+        *count
+    };
+    // Outside the unread lock: a sync takes the core lock first, then that one.
+    if let Ok(ctx) = engine.session_ctx_for(server)
+        && let Some(conversation) = key_conversation(&ctx, &key)
+    {
+        ctx.events.emit(EngineEvent::UnreadChanged(UnreadView {
+            conversation,
+            count,
+        }));
     }
 }
 
@@ -697,6 +806,7 @@ impl Engine {
                 history_view(m, conversation, own_hash.as_deref(), urls, origin)
             })
             .collect();
+        with_changes(&ctx.store(), &mut views, now_millis());
         if matches!(conversation, ConversationRef::Channel { .. }) {
             self.attach_file_cards(ctx, &ids, &mut views);
         }
@@ -941,6 +1051,10 @@ fn own_message(
         dismissed_previews: Vec::new(),
         synced_from: None,
         file: None,
+        edited_at: None,
+        deleted_at: None,
+        quote_keys: Vec::new(),
+        pending: None,
     };
     let stored = match &message.conversation {
         ConversationRef::Channel { channel_id } => ctx

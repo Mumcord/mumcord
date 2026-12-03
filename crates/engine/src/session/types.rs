@@ -638,6 +638,12 @@ pub enum EngineEvent {
     /// Incoming channel, followed-channel or private message (own messages are only
     /// returned by the send call).
     MessageReceived(Box<crate::chat::ChatMessageView>),
+    /// A stored message was edited or deleted, or its pending change moved on (spec 21): by
+    /// the user, or by its author on another device. Patch the message with that id in place.
+    MessageChanged {
+        server_id: ServerId,
+        change: crate::chat::MessageChange,
+    },
     UnreadChanged(UnreadView),
     /// The default avatar could not be sent to this server because it cannot fit the
     /// server's image limit (FR-1.47).

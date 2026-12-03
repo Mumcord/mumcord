@@ -62,7 +62,10 @@ pub use admin::{
 pub use banlist::{BanChange, BanSaveOutcome, BanView};
 pub use channel_acl::{AclGroup, AclRule, AclSaveOutcome, ChannelAcl, PasswordState, password_of};
 pub use channel_admin::{ChannelChange, ChannelCreate, ChannelOutcome};
-pub use chat::{ChatMessageView, HistoryScope};
+pub use chat::{
+    ChatMessageView, HistoryScope, MessageChange, PendingChangeKind, PendingChangeState,
+    PendingChangeView, QuoteRef,
+};
 pub use follow::FollowAllSummary;
 pub use friends::{FriendPresence, FriendView};
 pub use ingame_overlay::{
