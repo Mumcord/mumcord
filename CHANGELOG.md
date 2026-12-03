@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Mumcord on Windows no longer crashes a few seconds after a screen share starts (issue #931). Opening the share's sound freed memory that Windows had never handed out, which corrupted the app's memory, and Windows ended Mumcord with a heap corruption error. Thanks to @Opllat for the report and @timothysu for the fix (#931)
+
 ## [0.10.1] - 2026-12-01
 
 ### Added
