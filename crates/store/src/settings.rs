@@ -1039,6 +1039,8 @@ pub struct Settings {
     pub camera_hotkey: Option<String>,
     /// Settings of the phone apps (Epic 5). The desktop app keeps them untouched.
     pub mobile: MobileSettings,
+    /// One mixed file or one file per person (FR-26.13, FR-26.14).
+    pub recording_mode: RecordingMode,
     /// File format of call recordings (FR-26.17, FR-26.18).
     pub recording_format: RecordingFormat,
     /// Folder for call recordings; `None` is the default folder (FR-26.19).
@@ -1047,6 +1049,17 @@ pub struct Settings {
     pub recording_ask_before_start: bool,
     /// The one-time consent notice was confirmed with "I understand" (FR-26.33).
     pub recording_notice_confirmed: bool,
+}
+
+/// What a call recording writes (spec 26).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RecordingMode {
+    /// Everyone in one file (FR-26.13).
+    #[default]
+    Mixed,
+    /// One file per person, all of the same length (FR-26.14).
+    PerPerson,
 }
 
 /// File format of call recordings (spec 26).
@@ -1353,6 +1366,7 @@ impl Default for Settings {
             camera_strip_position: CameraStripPosition::default(),
             camera_hotkey: None,
             mobile: MobileSettings::default(),
+            recording_mode: RecordingMode::default(),
             recording_format: RecordingFormat::default(),
             recording_folder: None,
             recording_ask_before_start: true,
