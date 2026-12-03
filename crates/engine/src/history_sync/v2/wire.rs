@@ -36,6 +36,12 @@ pub const MAX_BLOB: usize = 512 * 1024;
 pub const STREAM_KIND: u8 = 6;
 /// Bytes of a reference key.
 pub const REF_KEY_LEN: usize = 16;
+/// Most hits of one `search` answer (FR-16.43).
+pub const MAX_HITS: usize = 50;
+/// Longest search query in bytes (FR-16.32).
+pub const MAX_QUERY: usize = 128;
+/// Longest excerpt of a hit in bytes (FR-16.30).
+pub const MAX_EXCERPT: usize = 300;
 
 /// Longest sender name, in bytes.
 const MAX_NAME: usize = 512;
@@ -100,8 +106,15 @@ pub enum Request {
     },
     /// The answer to a `chal`: one proof per password the requester knows.
     Proof { macs: Vec<Mac> },
-    /// A well-formed request of a kind this client does not serve (`search`, `changes`, or any
-    /// unknown `t`): answered with deny `unsupported` (FR-16.5).
+    /// Messages matching `query`, newest first, sent before `before` if given (FR-16.30).
+    Search {
+        channel: u32,
+        query: String,
+        before: Option<i64>,
+        limit: u32,
+    },
+    /// A well-formed request of a kind this client does not serve (any unknown `t`):
+    /// answered with deny `unsupported` (FR-16.5).
     Unsupported,
 }
 
@@ -167,6 +180,16 @@ pub struct Edited {
     pub k: RefKey,
 }
 
+/// One hit of a `hits` answer (FR-16.30): not a whole message, only an excerpt.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Hit {
+    pub m: MessageRef,
+    pub n: String,
+    pub h: Option<String>,
+    /// Plain text around the first match, at most [`MAX_EXCERPT`] bytes.
+    pub s: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Answer {
     /// References, oldest first. `more`: older messages exist that the requester may read;
@@ -181,6 +204,11 @@ pub enum Answer {
     },
     Blob {
         bytes: Vec<u8>,
+    },
+    /// Search hits, newest first; `more`: further hits exist before the oldest one.
+    Hits {
+        more: bool,
+        hits: Vec<Hit>,
     },
     /// The channel is locked: the requester answers with [`Request::Proof`].
     Chal {
@@ -241,6 +269,20 @@ pub fn encode_request(request: &Request) -> Vec<u8> {
             }
             w.end_array_row()
         }
+        Request::Search {
+            channel,
+            query,
+            before,
+            limit,
+        } => {
+            head(w, "search", false)?;
+            w.write_uint("c", (*channel).into(), 32, Base::DECIMAL)?;
+            w.write_string("q", &carryable(query))?;
+            if let Some(before) = before {
+                write_time(w, "before", *before)?;
+            }
+            w.write_uint("limit", (*limit).into(), 32, Base::DECIMAL)
+        }
         Request::Unsupported => head(w, "unsupported", false),
     });
     // Every entry of a request has a bounded size and holds no text Bovnar cannot carry, so
@@ -257,13 +299,7 @@ pub fn decode_request(document: &[u8]) -> Result<Request, WireError> {
             channel: channel(&doc)?,
             before: time(required(doc.get("before"))?)?,
             after: optional(doc.get("after")).map(time).transpose()?,
-            limit: match optional(doc.get("limit")) {
-                None => MAX_LIST as u32,
-                Some(node) => match uint(node, u64::MAX)? {
-                    0 => return Err(WireError::Malformed),
-                    limit => limit.min(MAX_LIST as u64) as u32,
-                },
-            },
+            limit: limit(&doc, MAX_LIST)?,
             dir: match optional(doc.get("dir")) {
                 None => Dir::Back,
                 Some(node) => match text(node, MAX_KIND)? {
@@ -290,6 +326,15 @@ pub fn decode_request(document: &[u8]) -> Result<Request, WireError> {
             macs: list(required(doc.get("macs"))?, MAX_PROOFS)?
                 .map(octets)
                 .collect::<Result<_, _>>()?,
+        },
+        "search" => Request::Search {
+            channel: channel(&doc)?,
+            query: match text(required(doc.get("q"))?, MAX_QUERY) {
+                Ok(query) if !query.trim().is_empty() => query.to_owned(),
+                _ => return Err(WireError::Malformed),
+            },
+            before: optional(doc.get("before")).map(time).transpose()?,
+            limit: limit(&doc, MAX_HITS)?,
         },
         _ => Request::Unsupported,
     };
@@ -320,6 +365,24 @@ pub fn encode_answer(answer: &Answer, last: bool) -> Vec<u8> {
         Answer::Blob { bytes } => {
             head(w, "blob", last)?;
             w.write_octets("d", bytes)
+        }
+        Answer::Hits { more, hits } => {
+            head(w, "hits", last)?;
+            w.write_uint("n", hits.len() as u64, 32, Base::DECIMAL)?;
+            w.write_bool("more", *more)?;
+            begin_list(w, "m")?;
+            for hit in hits {
+                w.emit(Event::StructStart, EmitSpec::NONE)?;
+                w.begin_struct("m")?;
+                w.write_octets("k", &hit.m.k)?;
+                write_time(w, "ts", hit.m.ts)?;
+                w.end_struct()?;
+                w.write_string("n", &carryable(&hit.n))?;
+                write_optional_string(w, "h", hit.h.as_deref())?;
+                w.write_string("s", &carryable(&hit.s))?;
+                w.emit(Event::StructEnd, EmitSpec::NONE)?;
+            }
+            w.end_array_row()
         }
         Answer::Chal { nonce } => {
             head(w, "chal", last)?;
@@ -363,6 +426,18 @@ pub fn decode_answer(document: &[u8]) -> Result<AnswerFrame, WireError> {
             }
             Answer::Blob {
                 bytes: bytes.to_vec(),
+            }
+        }
+        "hits" => {
+            let hits: Vec<Hit> = list(required(doc.get("m"))?, MAX_HITS)?
+                .map(read_hit)
+                .collect::<Result<_, _>>()?;
+            if uint(required(doc.get("n"))?, u64::MAX)? != hits.len() as u64 {
+                return Err(WireError::Malformed);
+            }
+            Answer::Hits {
+                more: flag(required(doc.get("more"))?)?,
+                hits,
             }
         }
         "chal" => Answer::Chal {
@@ -673,6 +748,38 @@ fn read_refs(node: DomNode<'_>) -> Result<Vec<MessageRef>, WireError> {
             })
         })
         .collect()
+}
+
+/// The `limit` of a request: absent = `max`, 0 is malformed, larger ones are cut to `max`.
+fn limit(doc: &DomDoc, max: usize) -> Result<u32, WireError> {
+    let max = u32::try_from(max).unwrap_or(u32::MAX);
+    match optional(doc.get("limit")) {
+        None => Ok(max),
+        Some(node) => match uint(node, u64::MAX)? {
+            0 => Err(WireError::Malformed),
+            limit => Ok(u32::try_from(limit).unwrap_or(u32::MAX).min(max)),
+        },
+    }
+}
+
+fn read_hit(node: DomNode<'_>) -> Result<Hit, WireError> {
+    let reference = required(node.get("m"))?;
+    let is_hex = |text: &str| !text.is_empty() && text.bytes().all(|b| b.is_ascii_hexdigit());
+    Ok(Hit {
+        m: MessageRef {
+            k: octets(required(reference.get("k"))?)?,
+            ts: time(required(reference.get("ts"))?)?,
+        },
+        n: text(required(node.get("n"))?, MAX_NAME)?.to_owned(),
+        h: match optional(node.get("h")) {
+            Some(h) => match text(h, MAX_CERT_HASH)? {
+                h if is_hex(h) => Some(h.to_owned()),
+                _ => return Err(WireError::Malformed),
+            },
+            None => None,
+        },
+        s: text(required(node.get("s"))?, MAX_EXCERPT)?.to_owned(),
+    })
 }
 
 fn read_message(node: DomNode<'_>) -> Result<Message, WireError> {

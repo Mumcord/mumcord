@@ -343,7 +343,11 @@ impl Core {
                 hash,
                 size,
             } => self.fast_blob(env, requester, *channel, hash, *size, now),
-            Request::Unsupported => FastReply::Deny(DenyReason::Unsupported),
+            // Search queries are personal data and go to history bots only; a client never
+            // searches its history for others (QA-16.24).
+            Request::Search { .. } | Request::Unsupported => {
+                FastReply::Deny(DenyReason::Unsupported)
+            }
         }
     }
 

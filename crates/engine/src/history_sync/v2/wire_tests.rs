@@ -254,7 +254,6 @@ fn unknown_entries_are_ignored() {
 #[test]
 fn requests_this_client_does_not_serve_are_unsupported() {
     for document in [
-        r#".v = 1; .t = "search"; .c = 1; .q = "hello"; .limit = 50;"#,
         r#".v = 1; .t = "changes"; .c = 1; .since = {.e = "ab"; .q = 4;}; .limit = 1000;"#,
         r#".v = 1; .t = "later-addition";"#,
         r#".v = 1; .t = "";"#,
@@ -816,4 +815,96 @@ fn frames_carry_their_length() {
         Err(WireError::TooLarge)
     );
     assert_eq!(frame_len([0xff; 4]), Err(WireError::TooLarge));
+}
+
+fn hit(index: usize, excerpt: &str) -> Hit {
+    Hit {
+        m: reference(index),
+        n: "Alice".into(),
+        h: (index % 2 == 0).then(|| "ab".repeat(20)),
+        s: excerpt.into(),
+    }
+}
+
+#[test]
+fn a_search_and_its_hits_survive_the_round_trip() {
+    request_roundtrip(Request::Search {
+        channel: 4,
+        query: "über pizza 東京".into(),
+        before: Some(TS),
+        limit: 20,
+    });
+    request_roundtrip(Request::Search {
+        channel: 4,
+        query: "pizza".into(),
+        before: None,
+        limit: MAX_HITS as u32,
+    });
+    answer_roundtrip(Answer::Hits {
+        more: true,
+        hits: (0..MAX_HITS)
+            .map(|i| hit(i, "… a \"pizza\" <b>night</b> …"))
+            .collect(),
+    });
+    answer_roundtrip(Answer::Hits {
+        more: false,
+        hits: Vec::new(),
+    });
+}
+
+#[test]
+fn a_search_limit_is_cut_and_a_query_is_checked() {
+    let search = |query: &str, limit: u64| {
+        doc(|w| {
+            w.write_uint("v", 1, 8, Base::DECIMAL)?;
+            w.write_string("t", "search")?;
+            w.write_uint("c", 1, 32, Base::DECIMAL)?;
+            w.write_string("q", query)?;
+            w.write_uint("limit", limit, 32, Base::DECIMAL)
+        })
+    };
+    assert!(matches!(
+        decode_request(&search("pizza", 999)),
+        Ok(Request::Search { limit: 50, .. })
+    ));
+    assert_eq!(
+        decode_request(&search("pizza", 0)),
+        Err(WireError::Malformed)
+    );
+    assert_eq!(decode_request(&search("  ", 5)), Err(WireError::Malformed));
+    assert_eq!(
+        decode_request(&search(&"x".repeat(MAX_QUERY + 1), 5)),
+        Err(WireError::Malformed)
+    );
+}
+
+#[test]
+fn hits_over_their_limits_are_refused() {
+    let long = Answer::Hits {
+        more: false,
+        hits: vec![hit(1, &"s".repeat(MAX_EXCERPT + 1))],
+    };
+    assert_eq!(
+        decode_answer(&encode_answer(&long, true)),
+        Err(WireError::Malformed)
+    );
+    let many = Answer::Hits {
+        more: false,
+        hits: (0..=MAX_HITS).map(|i| hit(i, "x")).collect(),
+    };
+    assert_eq!(
+        decode_answer(&encode_answer(&many, true)),
+        Err(WireError::TooLarge)
+    );
+    let bad_cert = Answer::Hits {
+        more: false,
+        hits: vec![Hit {
+            h: Some("not hex".into()),
+            ..hit(1, "x")
+        }],
+    };
+    assert_eq!(
+        decode_answer(&encode_answer(&bad_cert, true)),
+        Err(WireError::Malformed)
+    );
 }
