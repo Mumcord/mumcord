@@ -14,6 +14,7 @@ members = [
     "crates/effects",
     "crates/plugins",
     "crates/plugin-sdk",
+    "crates/speech",
     "tools/netsim",
     "tools/mumcord-plugin",
     "src-tauri",
@@ -38,6 +39,7 @@ mumcord-audio = { path = "crates/audio" }
 mumcord-store = { path = "crates/store", version = "0.10" }
 mumcord-engine = { path = "crates/engine" }
 mumcord-positional = { path = "crates/positional" }
+mumcord-speech = { path = "crates/speech" }
 mumcord-mumble-plugins = { path = "crates/mumble-plugins" }
 mumcord-overlay-ipc = { path = "crates/overlay-ipc" }
 mumcord-p2p = { path = "crates/p2p" }

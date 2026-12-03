@@ -4732,6 +4732,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "mumcord-speech"
+version = "0.10.1"
+dependencies = [
+ "objc2",
+ "objc2-avf-audio",
+ "objc2-foundation",
+ "ssip-client-async",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "windows",
+]
+
+[[package]]
 name = "mumcord-store"
 version = "0.10.1"
 dependencies = [
@@ -7591,6 +7605,22 @@ checksum = "a6cd504cecbfe7eef649988840f9a6cb768d11085efec138f8e99f160632d867"
 dependencies = [
  "cc",
  "rsqlite-vfs",
+]
+
+[[package]]
+name = "ssip"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b81f5ada7d4745722e62f8be4aca56abcf0e0e46e409612ac94a4a3a2b471d39"
+
+[[package]]
+name = "ssip-client-async"
+version = "0.19.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2cfbcb0ed774006ab9f14d4595fc02668cd7f5e662a87ff82264e6506238f47f"
+dependencies = [
+ "ssip",
+ "tokio",
 ]
 
 [[package]]
