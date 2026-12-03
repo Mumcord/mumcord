@@ -338,8 +338,11 @@ receiver), and every v2 request draws from the same per-person budget as v1 (one
 ## Changes list (0.11.0, spec 16 phase E)
 
 Every v2 holder keeps a change log: what was edited or deleted, so a device that was away
-learns about it on its next sync. The format is fixed now; the records are written by the
-edit/delete feature (spec 21 FR-21.27, its phase B).
+learns about it on its next sync. Since spec 21 phase B the log is written by the edit/delete
+feature (FR-21.27): every author-verified change of a channel message enters it, that is the
+own changes, those witnessed as live notices from their author (also of messages not held), and
+those read from the author's own changes list. Second-hand records, guests' changes and private
+chats never enter it (FR-21.21, FR-21.22), so hearsay is at most one step from the author.
 
 - Request `changes` `{c, since?: {e, q}, limit}`; answer `changes`
   `{e, next, more, reset, m: [records]}`, oldest record first. A record is
@@ -357,7 +360,10 @@ edit/delete feature (spec 21 FR-21.27, its phase B).
   limit; edit records outside it go without `b`. A Mumcord holder serves `changes` for a locked
   channel it holds passwords for only while the requester's password proof of a `list` moments
   before is fresh; otherwise it answers `deny` `locked`.
-- The log keeps one edit record per message (the newest) and drops records after 90 days.
+- The log keeps one record per message and drops records after 90 days: an edit replaces an
+  older edit record (higher `rev` wins, on a tie the later `at`), and a deletion replaces the
+  edit record, so the log never serves the text of a deleted message; a deletion is logged
+  once and no edit after it.
 
 ### Requester
 
@@ -370,8 +376,36 @@ after each answer.
 Each record goes through one function. A record whose `by` is the holder's own certificate is
 **author-verified** (spec 21 FR-21.17) and carried out like a live change notice of the author,
 with all rules of spec 21; an author-verified deletion also leaves a deletion marker, whether or
-not the message is here. Every other record is **second-hand**: until spec 21 phase B builds
-how those hide or mark a message (FR-21.19), they are counted and dropped.
+not the message is here. The rules are measured at the record's `at`: an edit made within 24
+hours of sending counts however late it arrives.
+
+Every other record is **second-hand** (FR-21.19) and handled by what the requester holds of the
+message (found by `m` and `by`, nearest within 5 s):
+
+| Held … | Second-hand deletion | Second-hand edit |
+|---|---|---|
+| received live | **Hidden**: shown as deleted, out of search and sync, the text stays stored (`change_state` 1) | **Marked**: the original text stays, with "(edited)" (`change_state` 2) |
+| only from someone's history | Erased, placeholder | Replaced by `b`, labelled as that holder's history |
+| not at all | Deletion marker (not verified) | Nothing |
+
+Edits past the 24-hour limit, of a deleted message or with a `rev` not above the applied one
+are ignored. A hidden or marked message keeps the holder's display name (`change_reporter`).
+Its author is then asked for its own changes list as soon as it is present with `hist2` (on its
+hello, and after the round that reported the change; FR-21.29): an author-verified deletion
+erases the hidden message, an author-verified edit replaces the text and ends the mark or the
+hiding. The user can bring a hidden message back with "Show message" (FR-21.20), which also
+drops its unverified deletion marker.
+
+### Edited copies
+
+A holder sends an edited message in `get` answers with `e: {at, k, rev}`, `k` being the
+reference of the original text (FR-16.28). A requester that holds that original, or any version
+of it, does not store the copy again: the copy goes through the same function as a change
+record from that holder (author-verified when the holder is the author). A requester that holds
+nothing of it stores the edited copy with the original reference, so later changes still find
+it. A copy of an original whose edit is in the requester's own change log is stored in its
+edited form (FR-21.30). A message that was edited or deleted here is never stored again from a
+copy of its original.
 
 ### Deletion markers
 
@@ -459,13 +493,21 @@ a whole.
    from the receiver's own copy of the message.
 4. A deletion has no time limit and is final: the text, pictures, file card and dismissed
    previews are erased at once and the row stays as the placeholder.
-5. A notice for a message the receiver does not hold is not an error. In phase A it has no
-   effect; phase B adds the deletion marker and the change log.
+5. A notice for a message the receiver does not hold is not an error: a channel notice from
+   a sender with a certificate enters the change log (phase B), and a deletion leaves a
+   deletion marker, so the message cannot arrive later through history sync (FR-21.16).
 6. Everything refused is counted (`Engine::message_change_refusals`) and nothing else: never
    shown, never logged with text, names, certificate hashes or references.
 
 A change never notifies, never raises an unread count and never re-triggers a mention. The
 deletion of a message that still counted as unread lowers the count.
+
+**Private changes for a partner who was away** (phase B, FR-21.32). Private chats are never
+synced. When an own private change is handed to the server while no session of the partner's
+certificate receives it, the client remembers it (`chat_partner_change`) and sends it once more
+when a session with that certificate says hello with `msgedit`, for up to 30 days after the
+change. It is sent once: a second device of the partner that is offline then keeps the
+original.
 
 ## Compatibility
 
@@ -505,3 +547,8 @@ mumbot answers history requests for the channels it records, so it follows the s
 - Changes (phase E, MB-7, MB-8): answer `changes` on both carriers from a change log with epoch
   and sequence numbers as above, with the read-back limit applied to edit bodies only; never
   serve or re-store (by backfill) a message that has a deletion marker.
+- Edits and deletions (spec 21 section 10.1, MB-21.1 … MB-21.12): announce `msgedit`, verify
+  live notices like a client, log only what it verified itself, send edited messages with `e`,
+  treat `changes` answers of other holders as second-hand as in the table above (a second-hand
+  deletion stops serving the message at once; the text goes when the author confirms or after
+  an operator-set time), and never store or serve a deleted message or an earlier version.
