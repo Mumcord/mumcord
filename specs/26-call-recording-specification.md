@@ -32,7 +32,7 @@ What exists today, found while checking the code:
 ### 2.1 In scope (milestone 0.11.0)
 
 - Recording the call the user is in on one server: **one mixed file** (default) or **one file per person** (phase B).
-- Formats: **Opus** (default, small) and **WAV** (lossless, large). FLAC in phase C if its check passes (section 8).
+- Formats: **Opus** (default, small) and **WAV** (lossless, large). FLAC was checked in phase C and dropped (section 8).
 - Start and stop from a record button in the voice bar, an entry in the voice menu, and a hotkey. A start dialog with mode, format and folder (can be turned off).
 - A red recording strip with elapsed time and Stop; a "Recording saved" message with **Open folder**.
 - Setting Mumble's `recording` flag while recording, and **showing the REC marker for everyone** who records, Mumcord users and Mumble users alike.
@@ -76,7 +76,7 @@ What exists today, found while checking the code:
 **The recording flag (see section 13, product decision P2)**
 
 - **FR-26.6** When a recording starts, Mumcord sets its own `recording` flag to `true`; when it stops for any reason, it sets it to `false`. The flag is set before the first audio frame is written, so there is never a recorded moment that others could not see.
-- **FR-26.7** After a reconnect during a recording (FR-26.22), Mumcord sets the flag again as part of the reconnect.
+- **FR-26.7** After a reconnect during a recording (FR-26.22), Mumcord sets the flag again as part of the reconnect, once the server's `ServerConfig` has arrived. If that server now sends `recording_allowed = false` (for example it was restarted with recording forbidden), Mumcord does **not** set the flag: it stops and saves the recording as in FR-26.5. Mumble servers kick a client that sets the flag where recording is forbidden ("Recording is not allowed on this server"), so setting it again would get the user kicked after every automatic reconnect, in a loop.
 - **FR-26.8** The flag is sent through a new `set_self_recording(bool)` in the `mumble-client-protocol` crate, in the style of `set_self_mute` (`src/client.rs:1253`), released as 0.2.2. (Fallback if that release is delayed: a user state for the own session through `send_admin_user_state`, `src/client.rs:1601`.)
 
 **What is recorded**
@@ -156,7 +156,7 @@ The mockup in the issue is followed closely. Differences are listed in 5.5 with 
 
 ### 5.2 Start dialog and first-use notice
 
-**Start dialog** "Record this call" (as mockup state 1): "The recording is saved on this computer only. Nothing is uploaded." Mode (two large radio cards: "Mixed file – Everyone in one file, like a normal call recording" and "One file per person – Separate tracks, good for editing podcasts"; the second is hidden until phase B), Format and folder (format menu, folder field, Browse…), then an info box with the visibility line (product decision P1), then Cancel and the primary red "Start recording". Focus starts on "Start recording"; Esc cancels.
+**Start dialog** "Record this call" (as mockup state 1): "The recording is saved on this computer only. Nothing is uploaded." Mode (two large radio cards: "Mixed file – Everyone in one file, like a normal call recording" and "One file per person – Separate tracks, good for editing podcasts"; the second is hidden until phase B), Format and folder (format menu, folder field, Browse…), a size estimate below them (phase C: "About 30 MB per hour." for Opus, "About 350 MB per hour." for WAV, "… for each person." in per-person mode), then an info box with the visibility line (product decision P1), then Cancel and the primary red "Start recording". Focus starts on "Start recording"; Esc cancels.
 
 **First-use notice** (modal, once, product decision P1, decided text):
 
@@ -261,6 +261,7 @@ No database tables; settings keys only.
   - **Opus in Ogg** is the default: about ten times smaller than WAV with voice quality nobody can tell apart in a call recording, plays in every current player, browser and editor, and needs **no new library**: `opus` and `ogg` are already in the tree.
   - **WAV** for people who edit and want no compression: universal, needs only `hound`, which moves from a test-only to a normal dependency of `codec`.
   - **FLAC** (lossless and half the size of WAV) needs a new encoder crate. Phase C adds it with `flacenc` (Apache-2.0, pure Rust) only after `cargo deny` passes and the binary size grows by less than 1 MB; otherwise FLAC is dropped.
+  - **Phase C result: FLAC is dropped.** `flacenc` 0.5.1 (the newest release) passes the licence check (`cargo deny check licenses`: Apache-2.0, and its new dependencies `crc`, `heapless`, `md-5`, `seq-macro`, `hash32` and `built` are MIT or Apache-2.0), but fails the advisory check: it requires `heapless` 0.8, which has seven "unsound" advisories (RUSTSEC-2026-0574 and the following ones) fixed only in `heapless` 0.9.4, which `flacenc` cannot use. Ignoring them would need a reason Mumcord cannot give for code it does not control. The other pure-Rust FLAC encoders on crates.io are young releases below 1.0 that this specification did not consider; picking one would be a new decision. FLAC can be checked again when `flacenc` moves to `heapless` 0.9; until then Opus and WAV are the formats.
   - **Not offered:** WebM (made for video, needs a new muxer, worse player support for audio only), Ogg Vorbis and MP3 (need new encoders, worse quality per size than Opus).
 - **Why decode and re-encode per person** instead of saving the received Opus packets directly: received packets have gaps, varying packet sizes and lost packets, and the files must line up to the millisecond. Re-encoding the decoded frames on the writer thread is simple, uses the same timeline as the mixed file and costs little CPU.
 - **Test hooks** (only with the existing `test-backend` cargo feature, never in release builds): `MUMCORD_RECORDING_FREE_SPACE=<bytes>` replaces the free-space reading; `MUMCORD_RECORDING_WRITE_DELAY_MS=<ms>` delays each write on the writer thread. Recordings use the normal settings, so tests set the folder through settings.
@@ -277,7 +278,7 @@ No database tables; settings keys only.
 ## 10. Build, packaging & release
 
 - `mumble-client-protocol` 0.2.2 with `set_self_recording` (FR-26.8), released from its own repository before phase A is merged.
-- `hound` becomes a normal dependency of `codec`; no other new dependency in phases A and B. Phase C may add `flacenc`; then third-party notices and SBOM are regenerated.
+- `hound` becomes a normal dependency of `codec`; no other new dependency in phases A and B. Phase C may add `flacenc`; then third-party notices and SBOM are regenerated. (Phase C did not add it, section 8.)
 - README: a short "Recording calls" section. Changelog entry under "Added" in `[Unreleased]`.
 
 ## 11. Acceptance criteria
@@ -314,9 +315,19 @@ Setup: `testenv` server `v15`, Mumcord with `MUMCORD_AUDIO_BACKEND=file:testenv/
 
 ### 11.3 Manual checklist — Windows and macOS (short)
 
-- Default folder is the Music folder; Open folder selects the file; a recording plays in the system's default player.
-- Unplugging a USB drive used as the recordings folder stops the recording with the write-error message and voice continues.
-- Light and dark screenshots of the dialog, strip, message and the REC marker look as in the mockup.
+Run by a person on each system before the milestone release and recorded in the pull request. Not automated; none of it has been run yet.
+
+| Check | Windows | macOS |
+|---|---|---|
+| Default folder is `Mumcord recordings` in the Music folder | [ ] | [ ] |
+| Open folder (after "Recording saved") opens the file manager with the file or folder selected | [ ] | [ ] |
+| A mixed Opus and a mixed WAV recording play in the system's default player | [ ] | [ ] |
+| A per-person recording's files line up when dropped into an audio editor at position zero | [ ] | [ ] |
+| The start dialog shows the size estimate ("About 30 MB per hour." for Opus, "About 350 MB per hour." for WAV) | [ ] | [ ] |
+| Unplugging a USB drive used as the recordings folder stops the recording with the write-error message and voice continues | [ ] | [ ] |
+| Killing Mumcord during a WAV recording, then starting it again, shows the repair notice and the file plays | [ ] | [ ] |
+| The Start / stop recording hotkey works while another app is in front | [ ] | [ ] |
+| Light and dark screenshots of the dialog, strip, message and the REC marker look as in the mockup | [ ] | [ ] |
 
 ## 12. Phasing
 
