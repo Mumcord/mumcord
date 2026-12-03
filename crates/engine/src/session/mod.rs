@@ -258,6 +258,8 @@ struct Inner {
     /// What the open kick and ban dialogs hold per connection (issue #253).
     admin: Mutex<crate::admin::Admin>,
     channel_admin: Mutex<crate::channel_admin::ChannelAdmin>,
+    /// Channels heard through listening, per connected server (spec 17).
+    listened: crate::follow::Listened,
     channel_acls: Mutex<crate::channel_acl::ChannelAcls>,
     /// The registered users held in memory while the Registered users tab is open (issue #256).
     registered: Mutex<crate::registered::Registered>,
@@ -536,6 +538,7 @@ impl Engine {
             ban_lists: Mutex::default(),
             admin: Mutex::default(),
             channel_admin: Mutex::default(),
+            listened: Mutex::default(),
             channel_acls: Mutex::default(),
             registered: Mutex::default(),
             mumcord: Mutex::default(),

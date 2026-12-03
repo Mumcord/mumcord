@@ -169,6 +169,10 @@ export interface MockControls {
   /** Ends a reconnect attempt successfully. */
   completeReconnect(): void;
   setTalking(session: number, talking: boolean): void;
+  /** The server no longer lets the user listen to this channel (spec 17, FR-17.12). */
+  endListening(channelId: number): void;
+  /** After a connect the server did not take back `count` listened channels (FR-17.16). */
+  reportListenRestore(count: number): void;
   /** Simulates a person starting (`kind`) or stopping (`null`) to whisper or shout to the user. */
   setIncomingWhisper(session: number, kind: "whisper" | "shout" | null): void;
   /** Makes whisper keys unavailable, like a native Wayland session. */
@@ -2046,6 +2050,15 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     return requireUser(SELF_SESSION);
   }
 
+  /** Channels the own user is a listener of: followed and listened ones share one listener. */
+  function listenersOf(snap: ServerSnapshot): number[] {
+    return [...new Set([...snap.followedChannelIds, ...snap.listenedChannelIds])];
+  }
+
+  function syncListeners(snap: ServerSnapshot): void {
+    updateUser(SELF_SESSION, { listeningChannelIds: listenersOf(snap) });
+  }
+
   /** Pretend size of the preview cache, freed by `previewCacheClear`. */
   let cachedPreviewBytes = 1_468_006;
   /** Pretend sizes of the other caches, freed by `cacheClear`. */
@@ -2220,6 +2233,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       channels,
       users,
       followedChannelIds: [],
+      listenedChannelIds: [],
       unread: [],
       readOnly,
       rejoinChannelId: offer?.id ?? null,
@@ -3444,11 +3458,14 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         fail("permissionDenied", "You may not listen to this channel.");
       }
       if (snap.followedChannelIds.includes(channelId)) return Promise.resolve(null);
-      if (snap.followedChannelIds.length >= maxListeners) {
+      if (
+        !snap.listenedChannelIds.includes(channelId) &&
+        listenersOf(snap).length >= maxListeners
+      ) {
         fail("listenerLimitReached", "the server's listener limit is reached");
       }
       snap.followedChannelIds = [...snap.followedChannelIds, channelId];
-      updateUser(SELF_SESSION, { listeningChannelIds: snap.followedChannelIds });
+      syncListeners(snap);
       emitServer("followedChannelsChanged", { channelIds: snap.followedChannelIds });
       return Promise.resolve(null);
     },
@@ -3456,8 +3473,36 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       requireSession(serverId);
       const snap = requireSnapshot();
       snap.followedChannelIds = snap.followedChannelIds.filter((id) => id !== channelId);
-      updateUser(SELF_SESSION, { listeningChannelIds: snap.followedChannelIds });
+      syncListeners(snap);
       emitServer("followedChannelsChanged", { channelIds: snap.followedChannelIds });
+      return Promise.resolve(null);
+    },
+    // listen (spec 17): the same server-side listener as follow, plus the channel's voices
+    channelListen: (serverId, channelId) => {
+      requireSession(serverId);
+      const snap = requireSnapshot();
+      if (!snap.info.followSupported) fail("serverTooOld", "listening needs server 1.4 or newer");
+      if (!requireChannel(channelId).permissions.listen) {
+        fail("permissionDenied", "You may not listen to this channel.");
+      }
+      if (snap.listenedChannelIds.includes(channelId)) return Promise.resolve(null);
+      if (
+        !snap.followedChannelIds.includes(channelId) &&
+        listenersOf(snap).length >= maxListeners
+      ) {
+        fail("listenerLimitReached", "the server's listener limit is reached");
+      }
+      snap.listenedChannelIds = [...snap.listenedChannelIds, channelId].sort((a, b) => a - b);
+      syncListeners(snap);
+      emitServer("listenedChannelsChanged", { channelIds: snap.listenedChannelIds });
+      return Promise.resolve(null);
+    },
+    channelUnlisten: (serverId, channelId) => {
+      requireSession(serverId);
+      const snap = requireSnapshot();
+      snap.listenedChannelIds = snap.listenedChannelIds.filter((id) => id !== channelId);
+      syncListeners(snap);
+      emitServer("listenedChannelsChanged", { channelIds: snap.listenedChannelIds });
       return Promise.resolve(null);
     },
     channelFollowAll: (serverId) => {
@@ -3478,7 +3523,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       }
       if (summary.followed > 0) {
         snap.followedChannelIds = followed;
-        updateUser(SELF_SESSION, { listeningChannelIds: followed });
+        syncListeners(snap);
         emitServer("followedChannelsChanged", { channelIds: followed });
       }
       return Promise.resolve(summary);
@@ -3487,7 +3532,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       requireSession(serverId);
       const snap = requireSnapshot();
       snap.followedChannelIds = [];
-      updateUser(SELF_SESSION, { listeningChannelIds: [] });
+      syncListeners(snap);
       emitServer("followedChannelsChanged", { channelIds: [] });
       return Promise.resolve(null);
     },
@@ -5071,6 +5116,16 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     setTalking: (session, talking) => {
       focused();
       emitServer("talkStateChanged", { session, talking });
+    },
+    endListening: (channelId) => {
+      const snap = requireSnapshot();
+      snap.listenedChannelIds = snap.listenedChannelIds.filter((id) => id !== channelId);
+      syncListeners(snap);
+      emitServer("listenEnded", { channelId, channelName: requireChannel(channelId).name });
+      emitServer("listenedChannelsChanged", { channelIds: snap.listenedChannelIds });
+    },
+    reportListenRestore: (count) => {
+      emitServer("listenRestoreFailed", { count });
     },
     setConnectionStats: (stats) => {
       connectionStats = { ...connectionStats, ...stats };

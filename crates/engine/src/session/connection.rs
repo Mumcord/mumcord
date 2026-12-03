@@ -3,6 +3,7 @@
 //!
 //! Lock order: `core` before `store`. Neither lock is held across an `.await`.
 
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
@@ -152,6 +153,8 @@ impl Inner {
         };
         ctx.events
             .emit(EngineEvent::FollowedChannelsChanged(followed));
+        crate::follow::on_synced(&self.listened, &ctx);
+        self.rt.spawn(crate::follow::report_restore(ctx.clone()));
         self.features_synced(&ctx);
         if audio {
             // A reconnect of the pipeline's server: fresh counters and game context.
@@ -199,6 +202,8 @@ impl Inner {
         let mut packets: Option<PacketSender> = None;
         let mut permissions = batch::PermissionBatch::default();
         let mut whispers = crate::whisper::IncomingWhispers::default();
+        // Listen gains the current pipeline knows, by session, so only changes are sent.
+        let mut listen_gains: HashMap<u32, f32> = HashMap::new();
         loop {
             let permissions_due = permissions.deadline();
             let voice_event = async {
@@ -227,6 +232,10 @@ impl Inner {
                     match &event {
                         Event::ServerConfigUpdated(info) => {
                             bitrate.set_server_max_bandwidth(info.max_bandwidth);
+                        }
+                        // The mixer forgets the person's settings with them.
+                        Event::UserRemoved { user, .. } => {
+                            listen_gains.remove(&user.session);
                         }
                         Event::PermissionsUpdated { channel_id, flush } => {
                             permissions.add(*channel_id, tokio::time::Instant::now());
@@ -285,6 +294,25 @@ impl Inner {
                         if !self.voice.deaf.load(Ordering::Relaxed)
                             && let (Some(tx), Some(p)) = (packets.as_mut(), voice::playback_packet(&packet))
                         {
+                            if packet.via_listener {
+                                // Before the packet: the mixer applies the gain ahead of its audio.
+                                let gain = handle.with_state(|s| {
+                                    crate::follow::listen_gain(
+                                        &self.listened,
+                                        server_id,
+                                        s,
+                                        packet.session,
+                                    )
+                                });
+                                if listen_gains.get(&packet.session) != Some(&gain)
+                                    && lock(&self.core)
+                                        .pipeline
+                                        .as_mut()
+                                        .is_some_and(|p| p.apply_listen_gain(packet.session, gain))
+                                {
+                                    listen_gains.insert(packet.session, gain);
+                                }
+                            }
                             tx.push(p);
                         }
                     }
@@ -301,7 +329,11 @@ impl Inner {
                         }));
                     }
                 },
-                Some(PumpCmd::Packets(sender)) = pump_rx.recv() => packets = sender,
+                Some(PumpCmd::Packets(sender)) = pump_rx.recv() => {
+                    // A new pipeline starts with a fresh mixer.
+                    listen_gains.clear();
+                    packets = sender;
+                }
                 _ = tick.tick() => {
                     crate::watch_party::on_tick(&self.watch_parties, &ctx);
                     crate::screen_share::on_tick(&self.screen_shares, &self.mumcord, &ctx);
@@ -429,7 +461,7 @@ impl Inner {
         handle: &Handle,
         arrival: Arrival,
     ) -> (Vec<u32>, Option<u32>, Option<SelfVoice>) {
-        let (last, followed_paths) = {
+        let (last, followed_paths, listened_paths) = {
             let store = lock(&self.store);
             let last = store
                 .server(server_id)
@@ -440,7 +472,11 @@ impl Inner {
                 tracing::warn!(error = %e, "reading followed channels failed");
                 Vec::new()
             });
-            (last, followed)
+            let listened = store.listened_channels(server_id).unwrap_or_else(|e| {
+                tracing::warn!(error = %e, "reading listened channels failed");
+                Vec::new()
+            });
+            (last, followed, listened)
         };
         let mut offer_path = None;
         let landing_voice = || self.landing_voice(server_id);
@@ -457,7 +493,7 @@ impl Inner {
             }
             Arrival::Reconnect => (last.as_deref().map(split_path), None),
         };
-        let (join, offer, followed) = handle.with_state(|s| {
+        let (join, offer, followed, listened) = handle.with_state(|s| {
             let enterable = |id: &u32| {
                 s.channels
                     .get(id)
@@ -477,19 +513,26 @@ impl Inner {
                 .iter()
                 .filter_map(|f| resolve_path(s, &split_path(&f.channel_path)))
                 .collect();
-            (join, offer, followed)
+            // Listened channels need the same server-side listener as followed ones (FR-17.15).
+            let listened: Vec<u32> = listened_paths
+                .iter()
+                .filter_map(|path| resolve_path(s, &split_path(path)))
+                .filter(|id| !followed.contains(id))
+                .collect();
+            (join, offer, followed, listened)
         });
         if let Some(id) = join
             && let Err(e) = handle.join_channel(id)
         {
             tracing::warn!(error = %e, "joining the channel failed");
         }
+        let listeners: Vec<u32> = followed.iter().chain(&listened).copied().collect();
         let followed =
-            if !followed.is_empty() && handle.with_state(|s| s.server.supports_listening()) {
-                match handle.listen(&followed) {
+            if !listeners.is_empty() && handle.with_state(|s| s.server.supports_listening()) {
+                match handle.listen(&listeners) {
                     Ok(()) => followed,
                     Err(e) => {
-                        tracing::warn!(error = %e, "restoring followed channels failed");
+                        tracing::warn!(error = %e, "restoring channel listeners failed");
                         Vec::new()
                     }
                 }

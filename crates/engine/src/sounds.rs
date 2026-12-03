@@ -884,6 +884,7 @@ mod tests {
             channels: Vec::new(),
             users,
             followed_channel_ids: Vec::new(),
+            listened_channel_ids: Vec::new(),
             unread: Vec::new(),
             read_only: false,
             rejoin_channel_id: None,

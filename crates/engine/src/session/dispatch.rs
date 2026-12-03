@@ -36,6 +36,7 @@ impl Inner {
             Event::ChannelRemoved(channel) => {
                 crate::channel_admin::on_removed(&self.channel_admin, ctx.server_id, channel.id);
                 ctx.events.emit(EngineEvent::ChannelRemoved(channel.id));
+                crate::follow::on_listeners_changed(&self.listened, ctx);
             }
             Event::UserUpdated(change) => {
                 let user = &change.user;
@@ -87,6 +88,9 @@ impl Inner {
                 }
                 if change.moved_from.is_some() {
                     self.direct.moved(ctx, user.session, own);
+                }
+                if own {
+                    crate::follow::on_listeners_changed(&self.listened, ctx);
                 }
                 if own && change.moved_from.is_some() {
                     self.remember_channel(ctx, user.channel_id);
@@ -405,6 +409,7 @@ impl Inner {
         if !views.is_empty() {
             ctx.events.emit(EngineEvent::ChannelsUpserted(views));
         }
+        crate::follow::on_permissions(&self.listened, ctx, |id| channels.contains(id));
     }
 
     /// Remembers the own channel for the next connection (FR-1.14).

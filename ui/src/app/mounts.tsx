@@ -21,6 +21,7 @@ import {
   FollowStar,
   MessageNotifications,
 } from "../features/follow";
+import { ListenNotices, ListenPill } from "../features/listen";
 import { ChannelAudioHost } from "../features/channelaudio";
 import { ChannelHeader, ChannelTreeMenu } from "../features/channelheader";
 import { ChatView } from "../features/chat";
@@ -125,10 +126,16 @@ export function ChannelsMount() {
         header={<FollowAllMenu />}
         aboveTree={<RequestsEntry />}
         channelBadge={(channelId) => <ChannelUnreadBadge channelId={channelId} />}
-        channelAction={(channel) => <FollowStar {...channel} />}
+        channelAction={(channel) => (
+          <>
+            <ListenPill {...channel} />
+            <FollowStar {...channel} />
+          </>
+        )}
         channelMenu={(menu) => <ChannelTreeMenu key={menu.channelId} {...menu} />}
       />
       <FollowNoticeLine />
+      <ListenNotices />
       <UserStatsWatcher />
       <MessageNotifications />
     </>

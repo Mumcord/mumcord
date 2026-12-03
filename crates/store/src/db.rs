@@ -704,6 +704,23 @@ const MIGRATIONS: &[Migration] = &[
             ",
         ),
     ),
+    // v33: channels the user listens to (spec 17, FR-17.14), per saved server and keyed by
+    // channel path like `followed_channel`. A row with `listening = 0` only keeps the channel's
+    // volume and auto-lower choice for the next time (FR-17.23).
+    additive(
+        r"
+    CREATE TABLE listened_channel (
+        server_id           INTEGER NOT NULL REFERENCES saved_server (id) ON DELETE CASCADE,
+        channel_path        TEXT    NOT NULL,
+        listening           INTEGER NOT NULL CHECK (listening IN (0, 1)),
+        volume_percent      INTEGER NOT NULL DEFAULT 100
+                            CHECK (volume_percent BETWEEN 0 AND 150),
+        lower_while_talking INTEGER NOT NULL DEFAULT 1 CHECK (lower_while_talking IN (0, 1)),
+        PRIMARY KEY (server_id, channel_path)
+    );
+    ",
+        Down::Sql("DROP TABLE listened_channel;"),
+    ),
 ];
 
 /// The migration that creates `migration_down`. From here on every migration stores its down

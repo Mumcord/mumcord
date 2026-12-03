@@ -92,13 +92,16 @@ fn one_speaker(configure: impl FnOnce(&mut Mixer), via_listener: bool) -> Vec<f3
     speaker_at(0.4, configure, via_listener)
 }
 
+/// The session of [`speaker_at`]'s speaker.
+const SESSION: u32 = 7;
+
 /// One speaker playing a tone with peak `amplitude`.
 fn speaker_at(amplitude: f32, configure: impl FnOnce(&mut Mixer), via_listener: bool) -> Vec<f32> {
     let packets = tone_packets_at(amplitude, 50, 0);
     let mut mixer = Mixer::new().expect("mixer");
     configure(&mut mixer);
     let speech = [Speech {
-        session: 7,
+        session: SESSION,
         packets: &packets,
         start_ms: 0,
         via_listener,
@@ -150,10 +153,61 @@ fn volume_boosts_a_quiet_speaker_by_18_db_at_200_percent() {
 }
 
 #[test]
-fn listener_audio_is_discarded_unless_switched_off() {
+fn listener_audio_is_silent_until_the_speaker_gets_a_listen_gain() {
+    // Followed-only channels stay muted (FR-1.31, FR-17.3).
     assert_eq!(steady_rms(&one_speaker(|_| {}, true)), 0.0);
-    let heard = steady_rms(&one_speaker(|m| m.set_discard_listener_audio(false), true));
-    assert!(heard > 0.2);
+    let normal = steady_rms(&one_speaker(|_| {}, false));
+    let listened = |configure: fn(&mut Mixer)| steady_rms(&one_speaker(configure, true));
+    // A listened channel plays at the level of the own channel.
+    let heard = listened(|m| assert!(m.set_listen_gain(SESSION, 1.0)));
+    assert!((db(heard, normal)).abs() < 0.5, "{heard} vs {normal}");
+    // It multiplies with the person's volume, and a local mute wins.
+    let quieter = listened(|m| {
+        m.set_listen_gain(SESSION, 1.0);
+        m.set_volume(SESSION, 0.5);
+    });
+    assert!((db(quieter, normal) + 18.0).abs() < 1.0, "{quieter}");
+    let muted = listened(|m| {
+        m.set_listen_gain(SESSION, 1.0);
+        m.set_muted(SESSION, true);
+    });
+    assert_eq!(muted, 0.0);
+    // Switching it back off silences the speaker again.
+    let off = listened(|m| {
+        m.set_listen_gain(SESSION, 1.0);
+        m.set_listen_gain(SESSION, 0.0);
+    });
+    assert_eq!(off, 0.0);
+}
+
+#[test]
+fn the_listen_gain_never_touches_audio_from_the_own_channel() {
+    let normal = steady_rms(&one_speaker(|_| {}, false));
+    let with_gain = steady_rms(&one_speaker(
+        |m| assert!(m.set_listen_gain(SESSION, 0.0)),
+        false,
+    ));
+    assert_eq!(normal, with_gain);
+}
+
+#[test]
+fn listened_voices_play_flat_even_with_a_position() {
+    let packets = tone_packets(50, 0);
+    let listener = Arc::new(crate::spatial::Listener::default());
+    listener.set_pose([0.0; 3], [0.0, 0.0, 1.0], [0.0, 1.0, 0.0]);
+    let mut mixer = Mixer::new().expect("mixer");
+    mixer.set_listener(Arc::clone(&listener));
+    mixer.set_listen_gain(1, 1.0);
+    let speech = Speech {
+        session: 1,
+        packets: &packets,
+        start_ms: 0,
+        via_listener: true,
+    };
+    let (left, right, _) = run_stereo(&mut mixer, &[speech], &[(1, [-3.0, 0.0, 0.0])], None, 1_200);
+    let (l, r) = (steady_rms(&left), steady_rms(&right));
+    assert!(l > 0.1, "heard: {l}");
+    assert!((l - r).abs() < 1e-6, "flat: {l} {r}");
 }
 
 #[test]

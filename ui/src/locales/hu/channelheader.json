@@ -7,6 +7,7 @@
     "follow": "Csatorna követése",
     "unfollow": "Csatorna követésének megszüntetése",
     "following": "Követed",
+    "followHint": "Olvasd a csevegést",
     "copyLink": "Csatornahivatkozás másolása",
     "password": "Csatorna jelszava",
     "info": "Csatorna adatai",

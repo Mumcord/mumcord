@@ -124,6 +124,33 @@ impl Store {
         Ok(())
     }
 
+    /// Paths of the channels the user listens to on `server` (spec 17, FR-17.14).
+    pub fn listened_channels(&self, server: ServerId) -> Result<Vec<String>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT channel_path FROM listened_channel
+             WHERE server_id = ?1 AND listening = 1 ORDER BY channel_path",
+        )?;
+        let rows = stmt.query_map([server], |row| row.get(0))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Switches Listen on or off for a channel. Switching it off keeps the row, so the
+    /// channel's other listen settings survive (FR-17.23).
+    pub fn set_channel_listening(
+        &self,
+        server: ServerId,
+        channel_path: &str,
+        listening: bool,
+    ) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO listened_channel (server_id, channel_path, listening)
+             VALUES (?1, ?2, ?3)
+             ON CONFLICT (server_id, channel_path) DO UPDATE SET listening = excluded.listening",
+            params![server, channel_path, listening],
+        )?;
+        Ok(())
+    }
+
     pub fn mark_channel_read(
         &self,
         server: ServerId,
@@ -278,6 +305,44 @@ mod tests {
         );
         store.unfollow_channel(id, "Root/A").expect("unfollow");
         assert_eq!(store.followed_channels(id).expect("list").len(), 1);
+    }
+
+    #[test]
+    fn listened_channels_are_kept_per_server_and_independent_of_follow() {
+        let (_dir, store) = temp_store();
+        let a = store
+            .add_server(&NewServer::new("A", "a", "u"))
+            .expect("add")
+            .id;
+        let b = store
+            .add_server(&NewServer::new("B", "b", "u"))
+            .expect("add")
+            .id;
+        store
+            .set_channel_listening(a, "Raid", true)
+            .expect("listen");
+        store.set_channel_listening(a, "AFK", true).expect("listen");
+        store
+            .set_channel_listening(a, "Raid", true)
+            .expect("listen again");
+        store
+            .set_channel_listening(b, "Raid", true)
+            .expect("listen");
+        store.follow_channel(a, "Raid", 1).expect("follow");
+        assert_eq!(store.listened_channels(a).expect("list"), ["AFK", "Raid"]);
+
+        store.unfollow_channel(a, "Raid").expect("unfollow");
+        store
+            .set_channel_listening(a, "AFK", false)
+            .expect("stop listening");
+        assert_eq!(store.listened_channels(a).expect("list"), ["Raid"]);
+        assert_eq!(store.listened_channels(b).expect("list"), ["Raid"]);
+        // Stopping keeps the row for the channel's volume (FR-17.23).
+        let rows: i64 = store
+            .conn
+            .query_row("SELECT COUNT(*) FROM listened_channel", [], |r| r.get(0))
+            .expect("count");
+        assert_eq!(rows, 3);
     }
 
     #[test]

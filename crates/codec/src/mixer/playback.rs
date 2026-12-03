@@ -192,7 +192,7 @@ enum Command {
     SetVolume(u32, f32),
     SetMuted(u32, bool),
     Forget(u32),
-    DiscardListenerAudio(bool),
+    ListenGain(u32, f32),
     MixInGain(f32),
     LowLatency(bool),
     QueueTarget(u32),
@@ -304,9 +304,9 @@ impl Playback {
         self.send(Command::Forget(session))
     }
 
-    /// Silences audio received only via channel listening (default on).
-    pub fn set_discard_listener_audio(&mut self, discard: bool) -> bool {
-        self.send(Command::DiscardListenerAudio(discard))
+    /// Gain for a person's audio received only via channel listening (default 0, silent).
+    pub fn set_listen_gain(&mut self, session: u32, gain: f32) -> bool {
+        self.send(Command::ListenGain(session, gain))
     }
 
     /// Low-latency mode (issue #156): minimal jitter-buffer targets. Applies to streams that
@@ -479,8 +479,8 @@ impl<S: PlaybackSink> Worker<S> {
                     self.mixer.set_muted(session, muted);
                 }
                 Command::Forget(session) => self.mixer.forget_speaker(session),
-                Command::DiscardListenerAudio(discard) => {
-                    self.mixer.set_discard_listener_audio(discard);
+                Command::ListenGain(session, gain) => {
+                    self.mixer.set_listen_gain(session, gain);
                 }
                 Command::MixInGain(gain) => self.mix_in_gain = gain,
                 Command::LowLatency(on) => self.mixer.set_low_latency(on),
