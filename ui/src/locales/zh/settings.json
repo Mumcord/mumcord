@@ -19,7 +19,7 @@
     "plugins": "插件",
     "screenSharing": "屏幕共享",
     "camera": "摄像头",
-    "recording": "Recording"
+    "recording": "录音"
   },
   "sectionDescriptions": {
     "general": "启动、语言、更新和无障碍。",
@@ -35,7 +35,7 @@
     "plugins": "插件在沙盒中运行，只获得你允许的权限。它们永远看不到你的音频、文件或证书。",
     "screenSharing": "共享屏幕的画质、编解码器和硬件。观看者始终会在你开始前看到你所选择的内容。",
     "camera": "你的摄像头、背景效果以及你如何查看他人的摄像头。摄像头共享需要带 mumpeer 中继的服务器。",
-    "recording": "Defaults for recording calls on this computer."
+    "recording": "在此电脑上录制通话的默认设置。"
   },
   "breadcrumb": "设置 / {{section}}",
   "moreInfo": "更多信息：{{topic}}",
@@ -57,7 +57,7 @@
     "camera": "摄像头 视频 背景 模糊 虚拟背景 镜像 自我视图",
     "localMutes": "静音 对我静音 本地静音 忘记 启动 mute local mute forget startup start",
     "echoReference": "回声 回音 音乐 扬声器 音箱 其他应用 系统声音 loopback",
-    "recording": "record recording call podcast save audio file opus wav",
+    "recording": "录音 录制 通话 播客 保存 音频 文件 文件夹 opus wav record recording",
     "readAloud": "朗读 语音 语音合成 文字转语音 屏幕阅读器 TTS text to speech",
     "remoteControl": "远程控制 遥控 命令行 rpc 脚本 Stream Deck"
   },
@@ -1345,7 +1345,7 @@
       "openPositionalViewer": "打开定位音频查看器",
       "openQuickSettings": "打开快速设置",
       "openMumcord": "打开 Mumcord",
-      "toggleRecording": "Start / stop recording"
+      "toggleRecording": "开始 / 停止录音"
     },
     "pushToTalkHint": "按住键时发送",
     "pushToTalkOff": "当语音中的说话模式为按键说话时使用",
@@ -1599,26 +1599,26 @@
     "pluginRegistryCacheHint": "关闭时始终重新获取注册表。"
   },
   "recording": {
-    "defaults": "Defaults",
+    "defaults": "默认设置",
     "format": {
-      "label": "Format",
-      "hint": "Opus is small; WAV is lossless and large.",
-      "opus": "Opus (small)",
-      "wav": "WAV (lossless, large)"
+      "label": "格式",
+      "hint": "Opus 体积小；WAV 无损但体积大。",
+      "opus": "Opus（小）",
+      "wav": "WAV（无损，大）"
     },
     "folder": {
-      "label": "Folder",
-      "browse": "Browse…",
-      "choose": "Choose the recordings folder"
+      "label": "文件夹",
+      "browse": "浏览…",
+      "choose": "选择录音文件夹"
     },
-    "ask": "Ask before each recording",
-    "askHint": "Show the start dialog every time",
-    "hotkey": "Hotkey",
-    "hotkeyAction": "Start / stop recording",
-    "hotkeyHint": "Set it under Hotkeys",
-    "noHotkey": "Not set",
-    "changeHotkey": "Change in Hotkeys",
-    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
+    "ask": "每次录音前询问",
+    "askHint": "每次都显示开始对话框",
+    "hotkey": "快捷键",
+    "hotkeyAction": "开始 / 停止录音",
+    "hotkeyHint": "在“快捷键”中设置",
+    "noHotkey": "未设置",
+    "changeHotkey": "在“快捷键”中更改",
+    "privacy": "录音保存在此电脑上。你录音期间，服务器上的所有人都会在你的名字旁看到 REC 标记。"
   },
   "remoteControl": {
     "title": "远程控制",

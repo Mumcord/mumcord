@@ -1,70 +1,70 @@
 {
   "rec": "REC",
   "button": {
-    "start": "Start recording",
-    "startWithKey": "Start recording ({{key}})"
+    "start": "qonghach yItagh",
+    "startWithKey": "qonghach yItagh ({{key}})"
   },
   "menu": {
-    "start": "Start recording…",
-    "startHint": "One file with everyone, saved on this computer",
-    "stop": "Stop recording"
+    "start": "qonghach yItagh…",
+    "startHint": "wa' ta Hoch ghogh, De'wI'vamDaq pollu'",
+    "stop": "qonghach yImev"
   },
-  "notInVoice": "Join a voice channel to record.",
-  "notAllowed": "This server does not allow recording.",
-  "lowSpace": "Not enough free space in the recordings folder.",
-  "folderError": "The recordings folder cannot be used: {{reason}}",
-  "alreadyRecording": "A recording is already running.",
+  "notInVoice": "qonmeH, ghogh Qum He yImuv.",
+  "notAllowed": "jabwI'vam qonghach chaw'be'.",
+  "lowSpace": "qonghach ta 'aplo'Daq Daq yap tu'lu'be'.",
+  "folderError": "qonghach ta 'aplo' lo'laHbe': {{reason}}",
+  "alreadyRecording": "qonghach taHlI'pu'.",
   "strip": {
-    "label": "Recording",
-    "stop": "Stop",
-    "slowDisk": "Some audio could not be saved: the drive is too slow.",
-    "reconnecting": "Reconnecting…"
+    "label": "qonghach",
+    "stop": "yImev",
+    "slowDisk": "ghogh ghajmey pollaHbe'lu': jan SIbI'be'.",
+    "reconnecting": "rarqa'taH…"
   },
   "dialog": {
-    "title": "Record this call",
-    "subtitle": "The recording is saved on this computer only. Nothing is uploaded.",
-    "formatAndFolder": "Format and folder",
-    "visibility": "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it.",
-    "cancel": "Cancel",
-    "start": "Start recording"
+    "title": "ja'chuqvam yIqon",
+    "subtitle": "qonghach De'wI'vamDaq neH pollu'. pagh lI'lu'be'.",
+    "formatAndFolder": "mIw ta 'aplo' je",
+    "visibility": "qonlIj qaStaHvIS, jabwI'vamDaq Hoch ponglIj pIH REC Degh legh. latlhpu' yIja', 'ej chut ra'chugh chaw'ghach yIpIq.",
+    "cancel": "yIqIl",
+    "start": "qonghach yItagh"
   },
   "format": {
-    "label": "Format",
-    "opus": "Opus (small)",
-    "wav": "WAV (lossless, large)"
+    "label": "mIw",
+    "opus": "Opus (mach)",
+    "wav": "WAV (Hegh tlhoy', tIn)"
   },
   "folder": {
-    "label": "Folder",
-    "browse": "Browse…",
-    "choose": "Choose the recordings folder",
-    "useDefault": "Use the default folder"
+    "label": "ta 'aplo'",
+    "browse": "yInej…",
+    "choose": "qonghach ta 'aplo' yIwIv",
+    "useDefault": "motlh ta 'aplo' yIlo'"
   },
   "notice": {
-    "title": "Before your first recording",
-    "local": "Recordings are saved only on this computer and are never uploaded.",
-    "visible": "While you record, everyone on this server sees a REC marker next to your name.",
-    "consent": "In many countries you need the consent of the people you record, and sharing a recording can have its own rules. Mumcord cannot tell you what applies to you. When in doubt, ask everyone before you start.",
-    "confirm": "I understand"
+    "title": "qonghachlIj wa'DIch ret",
+    "local": "qonghachmey De'wI'vamDaq neH pollu', 'ej lI'lu'be' reH.",
+    "visible": "qonlIj qaStaHvIS, jabwI'vamDaq Hoch ponglIj pIH REC Degh legh.",
+    "consent": "wo'mey law'Daq, ghotpu' Daqonbogh chaw'ghach DapIqnIS, 'ej qonghach 'anglu'DI' chutmey ghajlaH. Mumcord 'e' ja'laHbe' nuq chut Dachev. Daw'chugh, wa'DIch Hoch yIpIq.",
+    "confirm": "vIyaj"
   },
   "saved": {
-    "title": "Recording saved",
+    "title": "qonghach pollu'",
     "summary": "{{channel}} · {{duration}} · {{size}}",
-    "parts": "Saved in {{count}} parts, because WAV files are split at 3.9 GB.",
-    "lowSpace": "The recording stopped because the drive is almost full. It was saved.",
-    "writeError": "The recording stopped: {{reason}}. The part recorded so far is in the folder.",
-    "serverRefused": "The server does not allow recording. The recording so far was saved.",
-    "openFolder": "Open folder",
-    "dismiss": "Dismiss"
+    "parts": "{{count}} ngoDmey pollu', 'ej WAV tamey 3.9 GBDaq Qopmoh.",
+    "lowSpace": "qonghach mev, 'ej jan buS neH. pollu'.",
+    "writeError": "qonghach mev: {{reason}}. DaH tlheD qonlu'pu'bogh ngoD ta 'aplo'Daq 'oH.",
+    "serverRefused": "jabwI' qonghach chaw'be'. DaH tlheD qonghach pollu'.",
+    "openFolder": "ta 'aplo' yIpoSmoH",
+    "dismiss": "yISoQmoH"
   },
   "repaired": {
-    "title": "Recording repaired",
-    "text": "A recording from {{date}} was interrupted and has been repaired."
+    "title": "qonghach tI'lu'pu'",
+    "text": "{{date}} qonghach mevlu'pu', 'ej tI'lu'pu'."
   },
   "failed": {
-    "title": "Recording not started"
+    "title": "qonghach tagh ghobe'"
   },
   "announce": {
-    "started": "Recording started",
-    "stopped": "Recording stopped. Saved to {{folder}}."
+    "started": "qonghach tagh",
+    "stopped": "qonghach mev. {{folder}}Daq pollu'."
   }
 }

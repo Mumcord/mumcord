@@ -35,7 +35,7 @@
     "localMuted": "σε σίγαση για σένα",
     "unregistered": "μη εγγεγραμμένος",
     "prioritySpeaker": "ομιλητής προτεραιότητας",
-    "recording": "recording"
+    "recording": "εγγράφει"
   },
   "recMark": "REC",
   "mumcordBadge": "Χρησιμοποιεί το Mumcord",
@@ -65,7 +65,7 @@
     "weakConnection": "Αδύναμη σύνδεση – υψηλό ping ή απώλεια πακέτων",
     "positional": "Ενεργός χωρικός ήχος",
     "prioritySpeaker": "Ομιλητής προτεραιότητας – ακούγεται πάνω από όλους",
-    "recording": "Recording"
+    "recording": "Εγγραφή"
   },
   "announce": {
     "joined": "{{name}} μπήκε στο κανάλι σου",

@@ -1,70 +1,70 @@
 {
   "rec": "REC",
   "button": {
-    "start": "Start recording",
-    "startWithKey": "Start recording ({{key}})"
+    "start": "开始录音",
+    "startWithKey": "开始录音（{{key}}）"
   },
   "menu": {
-    "start": "Start recording…",
-    "startHint": "One file with everyone, saved on this computer",
-    "stop": "Stop recording"
+    "start": "开始录音…",
+    "startHint": "所有人的声音录入一个文件，保存在此电脑上",
+    "stop": "停止录音"
   },
-  "notInVoice": "Join a voice channel to record.",
-  "notAllowed": "This server does not allow recording.",
-  "lowSpace": "Not enough free space in the recordings folder.",
-  "folderError": "The recordings folder cannot be used: {{reason}}",
-  "alreadyRecording": "A recording is already running.",
+  "notInVoice": "加入语音频道后才能录音。",
+  "notAllowed": "此服务器不允许录音。",
+  "lowSpace": "录音文件夹的可用空间不足。",
+  "folderError": "无法使用录音文件夹：{{reason}}",
+  "alreadyRecording": "已有一个录音正在进行。",
   "strip": {
-    "label": "Recording",
-    "stop": "Stop",
-    "slowDisk": "Some audio could not be saved: the drive is too slow.",
-    "reconnecting": "Reconnecting…"
+    "label": "录音",
+    "stop": "停止",
+    "slowDisk": "部分音频未能保存：磁盘太慢。",
+    "reconnecting": "正在重新连接…"
   },
   "dialog": {
-    "title": "Record this call",
-    "subtitle": "The recording is saved on this computer only. Nothing is uploaded.",
-    "formatAndFolder": "Format and folder",
-    "visibility": "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it.",
-    "cancel": "Cancel",
-    "start": "Start recording"
+    "title": "录制此通话",
+    "subtitle": "录音只保存在此电脑上，不会上传任何内容。",
+    "formatAndFolder": "格式和文件夹",
+    "visibility": "你录音期间，此服务器上的所有人都会在你的名字旁看到 REC 标记。请告知其他人，并在法律要求时征得他们的同意。",
+    "cancel": "取消",
+    "start": "开始录音"
   },
   "format": {
-    "label": "Format",
-    "opus": "Opus (small)",
-    "wav": "WAV (lossless, large)"
+    "label": "格式",
+    "opus": "Opus（小）",
+    "wav": "WAV（无损，大）"
   },
   "folder": {
-    "label": "Folder",
-    "browse": "Browse…",
-    "choose": "Choose the recordings folder",
-    "useDefault": "Use the default folder"
+    "label": "文件夹",
+    "browse": "浏览…",
+    "choose": "选择录音文件夹",
+    "useDefault": "使用默认文件夹"
   },
   "notice": {
-    "title": "Before your first recording",
-    "local": "Recordings are saved only on this computer and are never uploaded.",
-    "visible": "While you record, everyone on this server sees a REC marker next to your name.",
-    "consent": "In many countries you need the consent of the people you record, and sharing a recording can have its own rules. Mumcord cannot tell you what applies to you. When in doubt, ask everyone before you start.",
-    "confirm": "I understand"
+    "title": "首次录音之前",
+    "local": "录音只保存在此电脑上，绝不会上传。",
+    "visible": "你录音期间，此服务器上的所有人都会在你的名字旁看到 REC 标记。",
+    "consent": "在许多国家，录制他人需要征得其同意，分享录音也可能有专门的规定。Mumcord 无法告诉你适用哪些规定。如有疑问，请在开始前征求所有人的意见。",
+    "confirm": "我明白了"
   },
   "saved": {
-    "title": "Recording saved",
+    "title": "录音已保存",
     "summary": "{{channel}} · {{duration}} · {{size}}",
-    "parts": "Saved in {{count}} parts, because WAV files are split at 3.9 GB.",
-    "lowSpace": "The recording stopped because the drive is almost full. It was saved.",
-    "writeError": "The recording stopped: {{reason}}. The part recorded so far is in the folder.",
-    "serverRefused": "The server does not allow recording. The recording so far was saved.",
-    "openFolder": "Open folder",
-    "dismiss": "Dismiss"
+    "parts": "已分成 {{count}} 个部分保存，因为 WAV 文件在 3.9 GB 处拆分。",
+    "lowSpace": "磁盘几乎已满，录音已停止。录音已保存。",
+    "writeError": "录音已停止：{{reason}}。目前已录制的部分在文件夹中。",
+    "serverRefused": "服务器不允许录音。此前的录音已保存。",
+    "openFolder": "打开文件夹",
+    "dismiss": "关闭"
   },
   "repaired": {
-    "title": "Recording repaired",
-    "text": "A recording from {{date}} was interrupted and has been repaired."
+    "title": "录音已修复",
+    "text": "{{date}} 的一段录音曾被中断，现已修复。"
   },
   "failed": {
-    "title": "Recording not started"
+    "title": "录音未能开始"
   },
   "announce": {
-    "started": "Recording started",
-    "stopped": "Recording stopped. Saved to {{folder}}."
+    "started": "录音已开始",
+    "stopped": "录音已停止。已保存到 {{folder}}。"
   }
 }

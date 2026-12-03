@@ -32,7 +32,7 @@
     "localMuted": "SoHvaD tam",
     "unregistered": "qonlu'be'pu'",
     "prioritySpeaker": "jatlhwI' potlh",
-    "recording": "recording"
+    "recording": "qon"
   },
   "recMark": "REC",
   "mumcordBadge": "Mumcord lo'",
@@ -62,7 +62,7 @@
     "weakConnection": "rarghach puj – ping tIn pagh De' ngabghach",
     "positional": "Daq wab chu'lu'",
     "prioritySpeaker": "jatlhwI' potlh – Hoch latlh Dung Qoylu'",
-    "recording": "Recording"
+    "recording": "qonghach"
   },
   "announce": {
     "joined": "Qum HelIj muv {{name}}",

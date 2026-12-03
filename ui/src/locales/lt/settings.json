@@ -19,7 +19,7 @@
     "plugins": "Papildiniai",
     "screenSharing": "Ekrano bendrinimas",
     "camera": "Kamera",
-    "recording": "Recording"
+    "recording": "Įrašymas"
   },
   "sectionDescriptions": {
     "general": "Paleidimas, kalba, atnaujinimai ir prieinamumas.",
@@ -35,7 +35,7 @@
     "plugins": "Papildiniai veikia izoliuotoje aplinkoje ir gauna tik tai, ką leidi. Jie niekada nemato tavo garso, failų ar sertifikato.",
     "screenSharing": "Ekrano bendrinimo kokybė, kodekas ir aparatinė įranga. Prieš pradedant bendrinti visada pasirenki, ką matys žiūrovai.",
     "camera": "Tavo kamera, fono efektai ir tai, kaip matai kitų kameras. Kameros bendrinimui reikia serverio su mumpeer perdavimo mazgu.",
-    "recording": "Defaults for recording calls on this computer."
+    "recording": "Numatytieji skambučių įrašymo šiame kompiuteryje nustatymai."
   },
   "breadcrumb": "Nustatymai / {{section}}",
   "moreInfo": "Daugiau informacijos: {{topic}}",
@@ -57,7 +57,7 @@
     "screenSharing": "ekrano bendrinimas kokybė skiriamoji geba fps kodekas AV1 VP9 kodavimo įrenginys vaizdo plokštė",
     "camera": "kamera internetinė kamera vaizdo įrašas fonas suliejimas virtualus fonas atspindys savo vaizdas",
     "echoReference": "aidas muzika garsiakalbiai kolonėlės kitos programos sistemos garsas loopback",
-    "recording": "record recording call podcast save audio file opus wav",
+    "recording": "įrašyti įrašymas skambutis tinklalaidė podcast išsaugoti garsas failas opus wav",
     "readAloud": "skaitymas balsu kalba balsas teksto vertimas į kalbą ekrano skaitytuvas TTS text to speech",
     "remoteControl": "nuotolinis valdymas komandų eilutė rpc scenarijus Stream Deck"
   },
@@ -1381,7 +1381,7 @@
       "openPositionalViewer": "Atidaryti pozicinio garso rodinį",
       "openQuickSettings": "Atidaryti sparčiuosius nustatymus",
       "openMumcord": "Atidaryti Mumcord",
-      "toggleRecording": "Start / stop recording"
+      "toggleRecording": "Pradėti / sustabdyti įrašymą"
     },
     "pushToTalkHint": "Siunčia, kol laikai klavišus",
     "pushToTalkOff": "Naudojama, kai skiltyje Balsas pasirinktas Push-to-talk režimas",
@@ -1641,26 +1641,26 @@
     "pluginRegistryCacheHint": "Išjungta registrą visada atsisiunčia iš naujo."
   },
   "recording": {
-    "defaults": "Defaults",
+    "defaults": "Numatytieji nustatymai",
     "format": {
-      "label": "Format",
-      "hint": "Opus is small; WAV is lossless and large.",
-      "opus": "Opus (small)",
-      "wav": "WAV (lossless, large)"
+      "label": "Formatas",
+      "hint": "Opus yra mažas; WAV be nuostolių ir didelis.",
+      "opus": "Opus (mažas)",
+      "wav": "WAV (be nuostolių, didelis)"
     },
     "folder": {
-      "label": "Folder",
-      "browse": "Browse…",
-      "choose": "Choose the recordings folder"
+      "label": "Aplankas",
+      "browse": "Naršyti…",
+      "choose": "Pasirink įrašų aplanką"
     },
-    "ask": "Ask before each recording",
-    "askHint": "Show the start dialog every time",
-    "hotkey": "Hotkey",
-    "hotkeyAction": "Start / stop recording",
-    "hotkeyHint": "Set it under Hotkeys",
-    "noHotkey": "Not set",
-    "changeHotkey": "Change in Hotkeys",
-    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
+    "ask": "Klausti prieš kiekvieną įrašymą",
+    "askHint": "Kiekvieną kartą rodyti pradžios langą",
+    "hotkey": "Spartusis klavišas",
+    "hotkeyAction": "Pradėti / sustabdyti įrašymą",
+    "hotkeyHint": "Nustatyk skiltyje Spartieji klavišai",
+    "noHotkey": "Nenustatytas",
+    "changeHotkey": "Keisti skiltyje Spartieji klavišai",
+    "privacy": "Įrašai lieka šiame kompiuteryje. Visi serveryje mato REC žymą prie tavo vardo, kol įrašai."
   },
   "remoteControl": {
     "title": "Nuotolinis valdymas",

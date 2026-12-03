@@ -44,7 +44,7 @@
     "localMuted": "balbhaithe duitse",
     "unregistered": "gan chlárú",
     "prioritySpeaker": "cainteoir tosaíochta",
-    "recording": "recording"
+    "recording": "ag taifeadadh"
   },
   "recMark": "REC",
   "mumcordBadge": "Úsáideann Mumcord",
@@ -74,7 +74,7 @@
     "weakConnection": "Ceangal lag – ping ard nó caillteanas paicéad",
     "positional": "Fuaim shuímh gníomhach",
     "prioritySpeaker": "Cainteoir tosaíochta – cloistear thar chách é",
-    "recording": "Recording"
+    "recording": "Ag taifeadadh"
   },
   "announce": {
     "joined": "Chuaigh {{name}} isteach i do chainéal",

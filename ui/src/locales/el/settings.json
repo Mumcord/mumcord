@@ -19,7 +19,7 @@
     "plugins": "Πρόσθετα",
     "screenSharing": "Κοινή χρήση οθόνης",
     "camera": "Κάμερα",
-    "recording": "Recording"
+    "recording": "Εγγραφή"
   },
   "sectionDescriptions": {
     "general": "Εκκίνηση, γλώσσα, ενημερώσεις και προσβασιμότητα.",
@@ -35,7 +35,7 @@
     "plugins": "Τα πρόσθετα εκτελούνται σε απομονωμένο περιβάλλον και λαμβάνουν μόνο ό,τι επιτρέπεις. Δεν βλέπουν ποτέ τον ήχο, τα αρχεία ή το πιστοποιητικό σου.",
     "screenSharing": "Ποιότητα, κωδικοποιητής και υλικό για την κοινή χρήση της οθόνης σου. Οι θεατές βλέπουν πάντα ό,τι επιλέγεις πριν ξεκινήσεις.",
     "camera": "Η κάμερά σου, τα εφέ φόντου και ο τρόπος που βλέπεις τις κάμερες των άλλων. Η κοινή χρήση κάμερας απαιτεί διακομιστή με ρελέ mumpeer.",
-    "recording": "Defaults for recording calls on this computer."
+    "recording": "Προεπιλογές για την εγγραφή κλήσεων σε αυτόν τον υπολογιστή."
   },
   "breadcrumb": "Ρυθμίσεις / {{section}}",
   "moreInfo": "Περισσότερες πληροφορίες: {{topic}}",
@@ -57,7 +57,7 @@
     "camera": "κάμερα webcam βίντεο φόντο θόλωμα εικονικό φόντο καθρέφτης δική μου εικόνα",
     "localMutes": "σίγαση σιγάσεις για μένα ξέχνα εκκίνηση",
     "echoReference": "ηχώ μουσική ηχεία άλλες εφαρμογές ήχος συστήματος loopback",
-    "recording": "record recording call podcast save audio file opus wav",
+    "recording": "εγγραφή ηχογράφηση κλήση podcast αποθήκευση ήχος αρχείο opus wav",
     "readAloud": "ανάγνωση φωναχτά ομιλία φωνή μετατροπή κειμένου σε ομιλία αναγνώστης οθόνης TTS text to speech",
     "remoteControl": "απομακρυσμένος έλεγχος τηλεχειρισμός γραμμή εντολών rpc σενάριο script Stream Deck"
   },
@@ -1357,7 +1357,7 @@
       "openPositionalViewer": "Άνοιγμα προβολής θεσιακού ήχου",
       "openQuickSettings": "Άνοιγμα γρήγορων ρυθμίσεων",
       "openMumcord": "Άνοιγμα του Mumcord",
-      "toggleRecording": "Start / stop recording"
+      "toggleRecording": "Έναρξη / διακοπή εγγραφής"
     },
     "pushToTalkHint": "Στέλνει όσο κρατάς πατημένα τα πλήκτρα",
     "pushToTalkOff": "Χρησιμοποιείται όταν ο τρόπος ομιλίας στη Φωνή είναι push-to-talk",
@@ -1613,26 +1613,26 @@
     "pluginRegistryCacheHint": "Όταν είναι απενεργοποιημένο, το μητρώο ανακτάται πάντα από την αρχή."
   },
   "recording": {
-    "defaults": "Defaults",
+    "defaults": "Προεπιλογές",
     "format": {
-      "label": "Format",
-      "hint": "Opus is small; WAV is lossless and large.",
-      "opus": "Opus (small)",
-      "wav": "WAV (lossless, large)"
+      "label": "Μορφή",
+      "hint": "Το Opus είναι μικρό· το WAV είναι χωρίς απώλειες και μεγάλο.",
+      "opus": "Opus (μικρό)",
+      "wav": "WAV (χωρίς απώλειες, μεγάλο)"
     },
     "folder": {
-      "label": "Folder",
-      "browse": "Browse…",
-      "choose": "Choose the recordings folder"
+      "label": "Φάκελος",
+      "browse": "Περιήγηση…",
+      "choose": "Επίλεξε το φάκελο των εγγραφών"
     },
-    "ask": "Ask before each recording",
-    "askHint": "Show the start dialog every time",
-    "hotkey": "Hotkey",
-    "hotkeyAction": "Start / stop recording",
-    "hotkeyHint": "Set it under Hotkeys",
-    "noHotkey": "Not set",
-    "changeHotkey": "Change in Hotkeys",
-    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
+    "ask": "Ερώτηση πριν από κάθε εγγραφή",
+    "askHint": "Εμφάνιση του παραθύρου έναρξης κάθε φορά",
+    "hotkey": "Συντόμευση",
+    "hotkeyAction": "Έναρξη / διακοπή εγγραφής",
+    "hotkeyHint": "Όρισέ την στις Συντομεύσεις",
+    "noHotkey": "Δεν έχει οριστεί",
+    "changeHotkey": "Αλλαγή στις Συντομεύσεις",
+    "privacy": "Οι εγγραφές μένουν σε αυτόν τον υπολογιστή. Όλοι στον διακομιστή βλέπουν μια ένδειξη REC δίπλα στο όνομά σου όσο εγγράφεις."
   },
   "remoteControl": {
     "title": "Απομακρυσμένος έλεγχος",

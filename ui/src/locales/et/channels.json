@@ -35,7 +35,7 @@
     "localMuted": "sinu jaoks vaigistatud",
     "unregistered": "registreerimata",
     "prioritySpeaker": "eelisrääkija",
-    "recording": "recording"
+    "recording": "salvestab"
   },
   "recMark": "REC",
   "mumcordBadge": "Kasutab Mumcordi",
@@ -65,7 +65,7 @@
     "weakConnection": "Nõrk ühendus – kõrge ping või pakettide kadu",
     "positional": "Positsiooniheli on aktiivne",
     "prioritySpeaker": "Eelisrääkija – kostab teistest üle",
-    "recording": "Recording"
+    "recording": "Salvestamine"
   },
   "announce": {
     "joined": "{{name}} liitus sinu kanaliga",

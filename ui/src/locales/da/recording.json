@@ -1,70 +1,70 @@
 {
   "rec": "REC",
   "button": {
-    "start": "Start recording",
-    "startWithKey": "Start recording ({{key}})"
+    "start": "Start optagelse",
+    "startWithKey": "Start optagelse ({{key}})"
   },
   "menu": {
-    "start": "Start recording…",
-    "startHint": "One file with everyone, saved on this computer",
-    "stop": "Stop recording"
+    "start": "Start optagelse…",
+    "startHint": "Én fil med alle, gemt på denne computer",
+    "stop": "Stop optagelse"
   },
-  "notInVoice": "Join a voice channel to record.",
-  "notAllowed": "This server does not allow recording.",
-  "lowSpace": "Not enough free space in the recordings folder.",
-  "folderError": "The recordings folder cannot be used: {{reason}}",
-  "alreadyRecording": "A recording is already running.",
+  "notInVoice": "Gå ind i en talekanal for at optage.",
+  "notAllowed": "Denne server tillader ikke optagelse.",
+  "lowSpace": "Ikke nok ledig plads i mappen til optagelser.",
+  "folderError": "Mappen til optagelser kan ikke bruges: {{reason}}",
+  "alreadyRecording": "En optagelse kører allerede.",
   "strip": {
-    "label": "Recording",
+    "label": "Optager",
     "stop": "Stop",
-    "slowDisk": "Some audio could not be saved: the drive is too slow.",
-    "reconnecting": "Reconnecting…"
+    "slowDisk": "Noget af lyden kunne ikke gemmes: drevet er for langsomt.",
+    "reconnecting": "Genforbinder…"
   },
   "dialog": {
-    "title": "Record this call",
-    "subtitle": "The recording is saved on this computer only. Nothing is uploaded.",
-    "formatAndFolder": "Format and folder",
-    "visibility": "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it.",
-    "cancel": "Cancel",
-    "start": "Start recording"
+    "title": "Optag dette opkald",
+    "subtitle": "Optagelsen gemmes kun på denne computer. Intet bliver uploadet.",
+    "formatAndFolder": "Format og mappe",
+    "visibility": "Alle på denne server ser et REC-mærke ved siden af dit navn, mens du optager. Fortæl det til de andre, og bed om deres samtykke, hvor loven kræver det.",
+    "cancel": "Annullér",
+    "start": "Start optagelse"
   },
   "format": {
     "label": "Format",
-    "opus": "Opus (small)",
-    "wav": "WAV (lossless, large)"
+    "opus": "Opus (lille)",
+    "wav": "WAV (tabsfri, stor)"
   },
   "folder": {
-    "label": "Folder",
-    "browse": "Browse…",
-    "choose": "Choose the recordings folder",
-    "useDefault": "Use the default folder"
+    "label": "Mappe",
+    "browse": "Gennemse…",
+    "choose": "Vælg mappen til optagelser",
+    "useDefault": "Brug standardmappen"
   },
   "notice": {
-    "title": "Before your first recording",
-    "local": "Recordings are saved only on this computer and are never uploaded.",
-    "visible": "While you record, everyone on this server sees a REC marker next to your name.",
-    "consent": "In many countries you need the consent of the people you record, and sharing a recording can have its own rules. Mumcord cannot tell you what applies to you. When in doubt, ask everyone before you start.",
-    "confirm": "I understand"
+    "title": "Før din første optagelse",
+    "local": "Optagelser gemmes kun på denne computer og bliver aldrig uploadet.",
+    "visible": "Mens du optager, ser alle på denne server et REC-mærke ved siden af dit navn.",
+    "consent": "I mange lande skal du have samtykke fra de personer, du optager, og deling af en optagelse kan have sine egne regler. Mumcord kan ikke fortælle dig, hvad der gælder for dig. Spørg alle, før du begynder, hvis du er i tvivl.",
+    "confirm": "Forstået"
   },
   "saved": {
-    "title": "Recording saved",
+    "title": "Optagelse gemt",
     "summary": "{{channel}} · {{duration}} · {{size}}",
-    "parts": "Saved in {{count}} parts, because WAV files are split at 3.9 GB.",
-    "lowSpace": "The recording stopped because the drive is almost full. It was saved.",
-    "writeError": "The recording stopped: {{reason}}. The part recorded so far is in the folder.",
-    "serverRefused": "The server does not allow recording. The recording so far was saved.",
-    "openFolder": "Open folder",
-    "dismiss": "Dismiss"
+    "parts": "Gemt i {{count}} dele, fordi WAV-filer deles ved 3,9 GB.",
+    "lowSpace": "Optagelsen stoppede, fordi drevet er næsten fuldt. Den blev gemt.",
+    "writeError": "Optagelsen stoppede: {{reason}}. Den hidtil optagede del ligger i mappen.",
+    "serverRefused": "Serveren tillader ikke optagelse. Optagelsen indtil nu blev gemt.",
+    "openFolder": "Åbn mappe",
+    "dismiss": "Luk"
   },
   "repaired": {
-    "title": "Recording repaired",
-    "text": "A recording from {{date}} was interrupted and has been repaired."
+    "title": "Optagelse repareret",
+    "text": "En optagelse fra {{date}} blev afbrudt og er blevet repareret."
   },
   "failed": {
-    "title": "Recording not started"
+    "title": "Optagelsen blev ikke startet"
   },
   "announce": {
-    "started": "Recording started",
-    "stopped": "Recording stopped. Saved to {{folder}}."
+    "started": "Optagelse startet",
+    "stopped": "Optagelse stoppet. Gemt i {{folder}}."
   }
 }

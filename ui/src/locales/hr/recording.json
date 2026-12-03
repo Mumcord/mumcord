@@ -1,70 +1,70 @@
 {
   "rec": "REC",
   "button": {
-    "start": "Start recording",
-    "startWithKey": "Start recording ({{key}})"
+    "start": "Pokreni snimanje",
+    "startWithKey": "Pokreni snimanje ({{key}})"
   },
   "menu": {
-    "start": "Start recording…",
-    "startHint": "One file with everyone, saved on this computer",
-    "stop": "Stop recording"
+    "start": "Pokreni snimanje…",
+    "startHint": "Jedna datoteka sa svima, spremljena na ovom računalu",
+    "stop": "Zaustavi snimanje"
   },
-  "notInVoice": "Join a voice channel to record.",
-  "notAllowed": "This server does not allow recording.",
-  "lowSpace": "Not enough free space in the recordings folder.",
-  "folderError": "The recordings folder cannot be used: {{reason}}",
-  "alreadyRecording": "A recording is already running.",
+  "notInVoice": "Pridruži se glasovnom kanalu za snimanje.",
+  "notAllowed": "Ovaj poslužitelj ne dopušta snimanje.",
+  "lowSpace": "U mapi sa snimkama nema dovoljno slobodnog prostora.",
+  "folderError": "Mapa sa snimkama ne može se koristiti: {{reason}}",
+  "alreadyRecording": "Snimanje je već u tijeku.",
   "strip": {
-    "label": "Recording",
-    "stop": "Stop",
-    "slowDisk": "Some audio could not be saved: the drive is too slow.",
-    "reconnecting": "Reconnecting…"
+    "label": "Snimanje",
+    "stop": "Zaustavi",
+    "slowDisk": "Dio zvuka nije mogao biti spremljen: disk je prespor.",
+    "reconnecting": "Ponovno povezivanje…"
   },
   "dialog": {
-    "title": "Record this call",
-    "subtitle": "The recording is saved on this computer only. Nothing is uploaded.",
-    "formatAndFolder": "Format and folder",
-    "visibility": "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it.",
-    "cancel": "Cancel",
-    "start": "Start recording"
+    "title": "Snimi ovaj poziv",
+    "subtitle": "Snimka se sprema samo na ovom računalu. Ništa se ne prenosi.",
+    "formatAndFolder": "Format i mapa",
+    "visibility": "Svi na ovom poslužitelju vide oznaku REC pokraj tvog imena dok snimaš. Reci to drugima i zatraži njihov pristanak ondje gdje to zakon traži.",
+    "cancel": "Odustani",
+    "start": "Pokreni snimanje"
   },
   "format": {
     "label": "Format",
-    "opus": "Opus (small)",
-    "wav": "WAV (lossless, large)"
+    "opus": "Opus (malen)",
+    "wav": "WAV (bez gubitaka, velik)"
   },
   "folder": {
-    "label": "Folder",
-    "browse": "Browse…",
-    "choose": "Choose the recordings folder",
-    "useDefault": "Use the default folder"
+    "label": "Mapa",
+    "browse": "Pregledaj…",
+    "choose": "Odaberi mapu za snimke",
+    "useDefault": "Koristi zadanu mapu"
   },
   "notice": {
-    "title": "Before your first recording",
-    "local": "Recordings are saved only on this computer and are never uploaded.",
-    "visible": "While you record, everyone on this server sees a REC marker next to your name.",
-    "consent": "In many countries you need the consent of the people you record, and sharing a recording can have its own rules. Mumcord cannot tell you what applies to you. When in doubt, ask everyone before you start.",
-    "confirm": "I understand"
+    "title": "Prije tvoje prve snimke",
+    "local": "Snimke se spremaju samo na ovom računalu i nikad se ne prenose.",
+    "visible": "Dok snimaš, svi na ovom poslužitelju vide oznaku REC pokraj tvog imena.",
+    "consent": "U mnogim zemljama trebaš pristanak osoba koje snimaš, a dijeljenje snimke može imati vlastita pravila. Mumcord ti ne može reći što vrijedi za tebe. Ako nisi siguran/a, pitaj sve prije početka.",
+    "confirm": "Razumijem"
   },
   "saved": {
-    "title": "Recording saved",
+    "title": "Snimka spremljena",
     "summary": "{{channel}} · {{duration}} · {{size}}",
-    "parts": "Saved in {{count}} parts, because WAV files are split at 3.9 GB.",
-    "lowSpace": "The recording stopped because the drive is almost full. It was saved.",
-    "writeError": "The recording stopped: {{reason}}. The part recorded so far is in the folder.",
-    "serverRefused": "The server does not allow recording. The recording so far was saved.",
-    "openFolder": "Open folder",
-    "dismiss": "Dismiss"
+    "parts": "Spremljeno u dijelovima: {{count}}, jer se WAV datoteke dijele na 3,9 GB.",
+    "lowSpace": "Snimanje je zaustavljeno jer je disk gotovo pun. Snimka je spremljena.",
+    "writeError": "Snimanje je zaustavljeno: {{reason}}. Dosad snimljeni dio je u mapi.",
+    "serverRefused": "Poslužitelj ne dopušta snimanje. Dosadašnja snimka je spremljena.",
+    "openFolder": "Otvori mapu",
+    "dismiss": "Odbaci"
   },
   "repaired": {
-    "title": "Recording repaired",
-    "text": "A recording from {{date}} was interrupted and has been repaired."
+    "title": "Snimka popravljena",
+    "text": "Snimka od {{date}} je prekinuta i popravljena."
   },
   "failed": {
-    "title": "Recording not started"
+    "title": "Snimanje nije pokrenuto"
   },
   "announce": {
-    "started": "Recording started",
-    "stopped": "Recording stopped. Saved to {{folder}}."
+    "started": "Snimanje je pokrenuto",
+    "stopped": "Snimanje je zaustavljeno. Spremljeno u {{folder}}."
   }
 }

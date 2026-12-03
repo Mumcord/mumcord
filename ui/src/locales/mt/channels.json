@@ -44,7 +44,7 @@
     "localMuted": "imsikket għalik",
     "unregistered": "mhux reġistrat",
     "prioritySpeaker": "kelliem prijoritarju",
-    "recording": "recording"
+    "recording": "reġistrazzjoni"
   },
   "recMark": "REC",
   "mumcordBadge": "Juża Mumcord",
@@ -74,7 +74,7 @@
     "weakConnection": "Konnessjoni dgħajfa – ping għoli jew telf ta' pakketti",
     "positional": "L-awdjo pożizzjonali huwa attiv",
     "prioritySpeaker": "Kelliem prijoritarju – jinstema' fuq kulħadd",
-    "recording": "Recording"
+    "recording": "Reġistrazzjoni"
   },
   "announce": {
     "joined": "{{name}} ingħaqad mal-kanal tiegħek",

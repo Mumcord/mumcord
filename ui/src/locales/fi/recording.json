@@ -1,70 +1,70 @@
 {
   "rec": "REC",
   "button": {
-    "start": "Start recording",
-    "startWithKey": "Start recording ({{key}})"
+    "start": "Aloita tallennus",
+    "startWithKey": "Aloita tallennus ({{key}})"
   },
   "menu": {
-    "start": "Start recording…",
-    "startHint": "One file with everyone, saved on this computer",
-    "stop": "Stop recording"
+    "start": "Aloita tallennus…",
+    "startHint": "Yksi tiedosto kaikista, tallennettuna tälle tietokoneelle",
+    "stop": "Lopeta tallennus"
   },
-  "notInVoice": "Join a voice channel to record.",
-  "notAllowed": "This server does not allow recording.",
-  "lowSpace": "Not enough free space in the recordings folder.",
-  "folderError": "The recordings folder cannot be used: {{reason}}",
-  "alreadyRecording": "A recording is already running.",
+  "notInVoice": "Liity puhekanavalle tallentaaksesi.",
+  "notAllowed": "Tämä palvelin ei salli tallennusta.",
+  "lowSpace": "Tallennuskansiossa ei ole tarpeeksi vapaata tilaa.",
+  "folderError": "Tallennuskansiota ei voi käyttää: {{reason}}",
+  "alreadyRecording": "Tallennus on jo käynnissä.",
   "strip": {
-    "label": "Recording",
-    "stop": "Stop",
-    "slowDisk": "Some audio could not be saved: the drive is too slow.",
-    "reconnecting": "Reconnecting…"
+    "label": "Tallennus",
+    "stop": "Lopeta",
+    "slowDisk": "Osaa äänestä ei voitu tallentaa: asema on liian hidas.",
+    "reconnecting": "Yhdistetään uudelleen…"
   },
   "dialog": {
-    "title": "Record this call",
-    "subtitle": "The recording is saved on this computer only. Nothing is uploaded.",
-    "formatAndFolder": "Format and folder",
-    "visibility": "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it.",
-    "cancel": "Cancel",
-    "start": "Start recording"
+    "title": "Tallenna tämä puhelu",
+    "subtitle": "Tallenne tallennetaan vain tälle tietokoneelle. Mitään ei lähetetä.",
+    "formatAndFolder": "Muoto ja kansio",
+    "visibility": "Kaikki tällä palvelimella näkevät REC-merkin nimesi vieressä, kun tallennat. Kerro asiasta muille ja pyydä heidän suostumuksensa, jos laki sitä vaatii.",
+    "cancel": "Peruuta",
+    "start": "Aloita tallennus"
   },
   "format": {
-    "label": "Format",
-    "opus": "Opus (small)",
-    "wav": "WAV (lossless, large)"
+    "label": "Muoto",
+    "opus": "Opus (pieni)",
+    "wav": "WAV (häviötön, suuri)"
   },
   "folder": {
-    "label": "Folder",
-    "browse": "Browse…",
-    "choose": "Choose the recordings folder",
-    "useDefault": "Use the default folder"
+    "label": "Kansio",
+    "browse": "Selaa…",
+    "choose": "Valitse tallennuskansio",
+    "useDefault": "Käytä oletuskansiota"
   },
   "notice": {
-    "title": "Before your first recording",
-    "local": "Recordings are saved only on this computer and are never uploaded.",
-    "visible": "While you record, everyone on this server sees a REC marker next to your name.",
-    "consent": "In many countries you need the consent of the people you record, and sharing a recording can have its own rules. Mumcord cannot tell you what applies to you. When in doubt, ask everyone before you start.",
-    "confirm": "I understand"
+    "title": "Ennen ensimmäistä tallennustasi",
+    "local": "Tallenteet tallennetaan vain tälle tietokoneelle, eikä niitä koskaan lähetetä.",
+    "visible": "Kun tallennat, kaikki tällä palvelimella näkevät REC-merkin nimesi vieressä.",
+    "consent": "Monissa maissa tarvitset tallennettavien ihmisten suostumuksen, ja tallenteen jakamiseen voi liittyä omia sääntöjä. Mumcord ei voi kertoa, mikä koskee sinua. Kysy epäselvässä tapauksessa kaikilta ennen aloittamista.",
+    "confirm": "Ymmärrän"
   },
   "saved": {
-    "title": "Recording saved",
+    "title": "Tallenne tallennettu",
     "summary": "{{channel}} · {{duration}} · {{size}}",
-    "parts": "Saved in {{count}} parts, because WAV files are split at 3.9 GB.",
-    "lowSpace": "The recording stopped because the drive is almost full. It was saved.",
-    "writeError": "The recording stopped: {{reason}}. The part recorded so far is in the folder.",
-    "serverRefused": "The server does not allow recording. The recording so far was saved.",
-    "openFolder": "Open folder",
-    "dismiss": "Dismiss"
+    "parts": "Tallennettu {{count}} osana, koska WAV-tiedostot jaetaan 3,9 GB:n kohdalla.",
+    "lowSpace": "Tallennus pysähtyi, koska asema on lähes täynnä. Tallenne on tallennettu.",
+    "writeError": "Tallennus pysähtyi: {{reason}}. Tähän asti tallennettu osa on kansiossa.",
+    "serverRefused": "Palvelin ei salli tallennusta. Tähänastinen tallenne tallennettiin.",
+    "openFolder": "Avaa kansio",
+    "dismiss": "Sulje"
   },
   "repaired": {
-    "title": "Recording repaired",
-    "text": "A recording from {{date}} was interrupted and has been repaired."
+    "title": "Tallenne korjattu",
+    "text": "Tallenne ajalta {{date}} keskeytyi ja se on korjattu."
   },
   "failed": {
-    "title": "Recording not started"
+    "title": "Tallennusta ei aloitettu"
   },
   "announce": {
-    "started": "Recording started",
-    "stopped": "Recording stopped. Saved to {{folder}}."
+    "started": "Tallennus aloitettu",
+    "stopped": "Tallennus lopetettu. Tallennettu kansioon {{folder}}."
   }
 }

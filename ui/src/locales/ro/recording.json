@@ -1,70 +1,70 @@
 {
   "rec": "REC",
   "button": {
-    "start": "Start recording",
-    "startWithKey": "Start recording ({{key}})"
+    "start": "Pornește înregistrarea",
+    "startWithKey": "Pornește înregistrarea ({{key}})"
   },
   "menu": {
-    "start": "Start recording…",
-    "startHint": "One file with everyone, saved on this computer",
-    "stop": "Stop recording"
+    "start": "Pornește înregistrarea…",
+    "startHint": "Un singur fișier cu toți, salvat pe acest computer",
+    "stop": "Oprește înregistrarea"
   },
-  "notInVoice": "Join a voice channel to record.",
-  "notAllowed": "This server does not allow recording.",
-  "lowSpace": "Not enough free space in the recordings folder.",
-  "folderError": "The recordings folder cannot be used: {{reason}}",
-  "alreadyRecording": "A recording is already running.",
+  "notInVoice": "Intră pe un canal vocal ca să înregistrezi.",
+  "notAllowed": "Acest server nu permite înregistrarea.",
+  "lowSpace": "Nu este destul spațiu liber în folderul înregistrărilor.",
+  "folderError": "Folderul înregistrărilor nu poate fi folosit: {{reason}}",
+  "alreadyRecording": "O înregistrare este deja în curs.",
   "strip": {
-    "label": "Recording",
-    "stop": "Stop",
-    "slowDisk": "Some audio could not be saved: the drive is too slow.",
-    "reconnecting": "Reconnecting…"
+    "label": "Înregistrare",
+    "stop": "Oprește",
+    "slowDisk": "O parte din audio nu a putut fi salvată: discul este prea lent.",
+    "reconnecting": "Se reconectează…"
   },
   "dialog": {
-    "title": "Record this call",
-    "subtitle": "The recording is saved on this computer only. Nothing is uploaded.",
-    "formatAndFolder": "Format and folder",
-    "visibility": "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it.",
-    "cancel": "Cancel",
-    "start": "Start recording"
+    "title": "Înregistrează acest apel",
+    "subtitle": "Înregistrarea este salvată doar pe acest computer. Nu se încarcă nimic.",
+    "formatAndFolder": "Format și folder",
+    "visibility": "Toți cei de pe acest server văd un marcaj REC lângă numele tău cât timp înregistrezi. Anunță-i pe ceilalți și cere-le acordul acolo unde legea o cere.",
+    "cancel": "Anulează",
+    "start": "Pornește înregistrarea"
   },
   "format": {
     "label": "Format",
-    "opus": "Opus (small)",
-    "wav": "WAV (lossless, large)"
+    "opus": "Opus (mic)",
+    "wav": "WAV (fără pierderi, mare)"
   },
   "folder": {
     "label": "Folder",
-    "browse": "Browse…",
-    "choose": "Choose the recordings folder",
-    "useDefault": "Use the default folder"
+    "browse": "Răsfoiește…",
+    "choose": "Alege folderul înregistrărilor",
+    "useDefault": "Folosește folderul implicit"
   },
   "notice": {
-    "title": "Before your first recording",
-    "local": "Recordings are saved only on this computer and are never uploaded.",
-    "visible": "While you record, everyone on this server sees a REC marker next to your name.",
-    "consent": "In many countries you need the consent of the people you record, and sharing a recording can have its own rules. Mumcord cannot tell you what applies to you. When in doubt, ask everyone before you start.",
-    "confirm": "I understand"
+    "title": "Înainte de prima ta înregistrare",
+    "local": "Înregistrările se salvează doar pe acest computer și nu sunt încărcate niciodată.",
+    "visible": "Cât timp înregistrezi, toți cei de pe acest server văd un marcaj REC lângă numele tău.",
+    "consent": "În multe țări ai nevoie de acordul persoanelor pe care le înregistrezi, iar distribuirea unei înregistrări poate avea propriile reguli. Mumcord nu îți poate spune ce se aplică în cazul tău. Dacă ai dubii, întreabă-i pe toți înainte să începi.",
+    "confirm": "Am înțeles"
   },
   "saved": {
-    "title": "Recording saved",
+    "title": "Înregistrare salvată",
     "summary": "{{channel}} · {{duration}} · {{size}}",
-    "parts": "Saved in {{count}} parts, because WAV files are split at 3.9 GB.",
-    "lowSpace": "The recording stopped because the drive is almost full. It was saved.",
-    "writeError": "The recording stopped: {{reason}}. The part recorded so far is in the folder.",
-    "serverRefused": "The server does not allow recording. The recording so far was saved.",
-    "openFolder": "Open folder",
-    "dismiss": "Dismiss"
+    "parts": "Salvată în {{count}} părți, deoarece fișierele WAV se împart la 3,9 GB.",
+    "lowSpace": "Înregistrarea s-a oprit deoarece discul este aproape plin. A fost salvată.",
+    "writeError": "Înregistrarea s-a oprit: {{reason}}. Partea înregistrată până acum este în folder.",
+    "serverRefused": "Serverul nu permite înregistrarea. Înregistrarea de până acum a fost salvată.",
+    "openFolder": "Deschide folderul",
+    "dismiss": "Închide"
   },
   "repaired": {
-    "title": "Recording repaired",
-    "text": "A recording from {{date}} was interrupted and has been repaired."
+    "title": "Înregistrare reparată",
+    "text": "O înregistrare din {{date}} a fost întreruptă și a fost reparată."
   },
   "failed": {
-    "title": "Recording not started"
+    "title": "Înregistrarea nu a pornit"
   },
   "announce": {
-    "started": "Recording started",
-    "stopped": "Recording stopped. Saved to {{folder}}."
+    "started": "Înregistrare pornită",
+    "stopped": "Înregistrare oprită. Salvată în {{folder}}."
   }
 }

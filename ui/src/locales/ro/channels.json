@@ -38,7 +38,7 @@
     "localMuted": "sunet dezactivat pentru tine",
     "unregistered": "neînregistrat",
     "prioritySpeaker": "vorbitor prioritar",
-    "recording": "recording"
+    "recording": "înregistrează"
   },
   "recMark": "REC",
   "mumcordBadge": "Folosește Mumcord",
@@ -68,7 +68,7 @@
     "weakConnection": "Conexiune slabă – ping mare sau pierdere de pachete",
     "positional": "Audio pozițional activ",
     "prioritySpeaker": "Vorbitor prioritar – se aude peste ceilalți",
-    "recording": "Recording"
+    "recording": "Înregistrare"
   },
   "announce": {
     "joined": "{{name}} a intrat în canalul tău",

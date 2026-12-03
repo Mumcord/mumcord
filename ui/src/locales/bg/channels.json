@@ -35,7 +35,7 @@
     "localMuted": "заглушен за теб",
     "unregistered": "нерегистриран",
     "prioritySpeaker": "приоритетен говорител",
-    "recording": "recording"
+    "recording": "записва"
   },
   "recMark": "REC",
   "mumcordBadge": "Използва Mumcord",
@@ -65,7 +65,7 @@
     "weakConnection": "Слаба връзка – висок пинг или загуба на пакети",
     "positional": "Позиционният звук е активен",
     "prioritySpeaker": "Приоритетен говорител – чува се над всички",
-    "recording": "Recording"
+    "recording": "Записва"
   },
   "announce": {
     "joined": "{{name}} влезе в твоя канал",

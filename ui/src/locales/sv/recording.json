@@ -1,70 +1,70 @@
 {
   "rec": "REC",
   "button": {
-    "start": "Start recording",
-    "startWithKey": "Start recording ({{key}})"
+    "start": "Starta inspelning",
+    "startWithKey": "Starta inspelning ({{key}})"
   },
   "menu": {
-    "start": "Start recording…",
-    "startHint": "One file with everyone, saved on this computer",
-    "stop": "Stop recording"
+    "start": "Starta inspelning…",
+    "startHint": "En fil med alla, sparad på den här datorn",
+    "stop": "Stoppa inspelning"
   },
-  "notInVoice": "Join a voice channel to record.",
-  "notAllowed": "This server does not allow recording.",
-  "lowSpace": "Not enough free space in the recordings folder.",
-  "folderError": "The recordings folder cannot be used: {{reason}}",
-  "alreadyRecording": "A recording is already running.",
+  "notInVoice": "Gå med i en röstkanal för att spela in.",
+  "notAllowed": "Den här servern tillåter inte inspelning.",
+  "lowSpace": "Inte tillräckligt med ledigt utrymme i inspelningsmappen.",
+  "folderError": "Inspelningsmappen kan inte användas: {{reason}}",
+  "alreadyRecording": "En inspelning pågår redan.",
   "strip": {
-    "label": "Recording",
-    "stop": "Stop",
-    "slowDisk": "Some audio could not be saved: the drive is too slow.",
-    "reconnecting": "Reconnecting…"
+    "label": "Inspelning",
+    "stop": "Stoppa",
+    "slowDisk": "En del av ljudet kunde inte sparas: enheten är för långsam.",
+    "reconnecting": "Ansluter igen…"
   },
   "dialog": {
-    "title": "Record this call",
-    "subtitle": "The recording is saved on this computer only. Nothing is uploaded.",
-    "formatAndFolder": "Format and folder",
-    "visibility": "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it.",
-    "cancel": "Cancel",
-    "start": "Start recording"
+    "title": "Spela in det här samtalet",
+    "subtitle": "Inspelningen sparas bara på den här datorn. Inget laddas upp.",
+    "formatAndFolder": "Format och mapp",
+    "visibility": "Alla på den här servern ser en REC-markering bredvid ditt namn medan du spelar in. Berätta det för de andra och be om deras samtycke där lagen kräver det.",
+    "cancel": "Avbryt",
+    "start": "Starta inspelning"
   },
   "format": {
     "label": "Format",
-    "opus": "Opus (small)",
-    "wav": "WAV (lossless, large)"
+    "opus": "Opus (litet)",
+    "wav": "WAV (förlustfritt, stort)"
   },
   "folder": {
-    "label": "Folder",
-    "browse": "Browse…",
-    "choose": "Choose the recordings folder",
-    "useDefault": "Use the default folder"
+    "label": "Mapp",
+    "browse": "Bläddra…",
+    "choose": "Välj mappen för inspelningar",
+    "useDefault": "Använd standardmappen"
   },
   "notice": {
-    "title": "Before your first recording",
-    "local": "Recordings are saved only on this computer and are never uploaded.",
-    "visible": "While you record, everyone on this server sees a REC marker next to your name.",
-    "consent": "In many countries you need the consent of the people you record, and sharing a recording can have its own rules. Mumcord cannot tell you what applies to you. When in doubt, ask everyone before you start.",
-    "confirm": "I understand"
+    "title": "Innan din första inspelning",
+    "local": "Inspelningar sparas bara på den här datorn och laddas aldrig upp.",
+    "visible": "Medan du spelar in ser alla på den här servern en REC-markering bredvid ditt namn.",
+    "consent": "I många länder behöver du samtycke från de personer du spelar in, och att dela en inspelning kan ha egna regler. Mumcord kan inte säga vad som gäller för dig. Fråga alla innan du börjar om du är osäker.",
+    "confirm": "Jag förstår"
   },
   "saved": {
-    "title": "Recording saved",
+    "title": "Inspelning sparad",
     "summary": "{{channel}} · {{duration}} · {{size}}",
-    "parts": "Saved in {{count}} parts, because WAV files are split at 3.9 GB.",
-    "lowSpace": "The recording stopped because the drive is almost full. It was saved.",
-    "writeError": "The recording stopped: {{reason}}. The part recorded so far is in the folder.",
-    "serverRefused": "The server does not allow recording. The recording so far was saved.",
-    "openFolder": "Open folder",
-    "dismiss": "Dismiss"
+    "parts": "Sparad i {{count}} delar, eftersom WAV-filer delas vid 3,9 GB.",
+    "lowSpace": "Inspelningen stoppades eftersom enheten nästan är full. Den sparades.",
+    "writeError": "Inspelningen stoppades: {{reason}}. Den hittills inspelade delen finns i mappen.",
+    "serverRefused": "Servern tillåter inte inspelning. Inspelningen hittills sparades.",
+    "openFolder": "Öppna mapp",
+    "dismiss": "Stäng"
   },
   "repaired": {
-    "title": "Recording repaired",
-    "text": "A recording from {{date}} was interrupted and has been repaired."
+    "title": "Inspelning reparerad",
+    "text": "En inspelning från {{date}} avbröts och har reparerats."
   },
   "failed": {
-    "title": "Recording not started"
+    "title": "Inspelningen startade inte"
   },
   "announce": {
-    "started": "Recording started",
-    "stopped": "Recording stopped. Saved to {{folder}}."
+    "started": "Inspelning startad",
+    "stopped": "Inspelning stoppad. Sparad i {{folder}}."
   }
 }

@@ -1,70 +1,70 @@
 {
   "rec": "REC",
   "button": {
-    "start": "Start recording",
-    "startWithKey": "Start recording ({{key}})"
+    "start": "Alusta salvestamist",
+    "startWithKey": "Alusta salvestamist ({{key}})"
   },
   "menu": {
-    "start": "Start recording…",
-    "startHint": "One file with everyone, saved on this computer",
-    "stop": "Stop recording"
+    "start": "Alusta salvestamist…",
+    "startHint": "Üks fail kõigiga, salvestatud sellesse arvutisse",
+    "stop": "Lõpeta salvestamine"
   },
-  "notInVoice": "Join a voice channel to record.",
-  "notAllowed": "This server does not allow recording.",
-  "lowSpace": "Not enough free space in the recordings folder.",
-  "folderError": "The recordings folder cannot be used: {{reason}}",
-  "alreadyRecording": "A recording is already running.",
+  "notInVoice": "Salvestamiseks liitu häälkanaliga.",
+  "notAllowed": "See server ei luba salvestada.",
+  "lowSpace": "Salvestuste kaustas pole piisavalt vaba ruumi.",
+  "folderError": "Salvestuste kausta ei saa kasutada: {{reason}}",
+  "alreadyRecording": "Salvestamine juba käib.",
   "strip": {
-    "label": "Recording",
-    "stop": "Stop",
-    "slowDisk": "Some audio could not be saved: the drive is too slow.",
-    "reconnecting": "Reconnecting…"
+    "label": "Salvestamine",
+    "stop": "Lõpeta",
+    "slowDisk": "Osa heli jäi salvestamata: ketas on liiga aeglane.",
+    "reconnecting": "Ühendun uuesti…"
   },
   "dialog": {
-    "title": "Record this call",
-    "subtitle": "The recording is saved on this computer only. Nothing is uploaded.",
-    "formatAndFolder": "Format and folder",
-    "visibility": "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it.",
-    "cancel": "Cancel",
-    "start": "Start recording"
+    "title": "Salvesta see kõne",
+    "subtitle": "Salvestus talletatakse ainult sellesse arvutisse. Midagi ei laadita üles.",
+    "formatAndFolder": "Vorming ja kaust",
+    "visibility": "Kõik selles serveris näevad sinu nime kõrval REC-märki, kuni sa salvestad. Ütle teistele ja küsi nende nõusolekut seal, kus seadus seda nõuab.",
+    "cancel": "Loobu",
+    "start": "Alusta salvestamist"
   },
   "format": {
-    "label": "Format",
-    "opus": "Opus (small)",
-    "wav": "WAV (lossless, large)"
+    "label": "Vorming",
+    "opus": "Opus (väike)",
+    "wav": "WAV (kadudeta, suur)"
   },
   "folder": {
-    "label": "Folder",
-    "browse": "Browse…",
-    "choose": "Choose the recordings folder",
-    "useDefault": "Use the default folder"
+    "label": "Kaust",
+    "browse": "Sirvi…",
+    "choose": "Vali salvestuste kaust",
+    "useDefault": "Kasuta vaikekausta"
   },
   "notice": {
-    "title": "Before your first recording",
-    "local": "Recordings are saved only on this computer and are never uploaded.",
-    "visible": "While you record, everyone on this server sees a REC marker next to your name.",
-    "consent": "In many countries you need the consent of the people you record, and sharing a recording can have its own rules. Mumcord cannot tell you what applies to you. When in doubt, ask everyone before you start.",
-    "confirm": "I understand"
+    "title": "Enne sinu esimest salvestust",
+    "local": "Salvestused talletatakse ainult sellesse arvutisse ja neid ei laadita kunagi üles.",
+    "visible": "Kuni sa salvestad, näevad kõik selles serveris sinu nime kõrval REC-märki.",
+    "consent": "Paljudes riikides on salvestamiseks vaja salvestatavate inimeste nõusolekut ja salvestuse jagamisel võivad olla omad reeglid. Mumcord ei oska öelda, mis sinu suhtes kehtib. Kahtluse korral küsi enne alustamist kõigilt.",
+    "confirm": "Sain aru"
   },
   "saved": {
-    "title": "Recording saved",
+    "title": "Salvestus talletatud",
     "summary": "{{channel}} · {{duration}} · {{size}}",
-    "parts": "Saved in {{count}} parts, because WAV files are split at 3.9 GB.",
-    "lowSpace": "The recording stopped because the drive is almost full. It was saved.",
-    "writeError": "The recording stopped: {{reason}}. The part recorded so far is in the folder.",
-    "serverRefused": "The server does not allow recording. The recording so far was saved.",
-    "openFolder": "Open folder",
-    "dismiss": "Dismiss"
+    "parts": "Osade arv: {{count}}, sest WAV-failid jagatakse 3,9 GB juures.",
+    "lowSpace": "Salvestamine peatus, sest ketas on peaaegu täis. Salvestus on talletatud.",
+    "writeError": "Salvestamine peatus: {{reason}}. Seni salvestatud osa on kaustas.",
+    "serverRefused": "Server ei luba salvestada. Seni salvestatu on talletatud.",
+    "openFolder": "Ava kaust",
+    "dismiss": "Sulge"
   },
   "repaired": {
-    "title": "Recording repaired",
-    "text": "A recording from {{date}} was interrupted and has been repaired."
+    "title": "Salvestus parandatud",
+    "text": "Salvestus kuupäevast {{date}} katkes ja on parandatud."
   },
   "failed": {
-    "title": "Recording not started"
+    "title": "Salvestamine ei alanud"
   },
   "announce": {
-    "started": "Recording started",
-    "stopped": "Recording stopped. Saved to {{folder}}."
+    "started": "Salvestamine algas",
+    "stopped": "Salvestamine lõppes. Talletatud kausta {{folder}}."
   }
 }

@@ -19,7 +19,7 @@
     "plugins": "Lisäosat",
     "screenSharing": "Näytön jakaminen",
     "camera": "Kamera",
-    "recording": "Recording"
+    "recording": "Tallennus"
   },
   "sectionDescriptions": {
     "general": "Käynnistys, kieli, päivitykset ja saavutettavuus.",
@@ -35,7 +35,7 @@
     "plugins": "Lisäosat toimivat hiekkalaatikossa ja saavat vain sen, minkä sallit. Ne eivät koskaan näe ääntäsi, tiedostojasi tai varmennettasi.",
     "screenSharing": "Näytön jakamisen laatu, koodekki ja laitteisto. Katsojat näkevät aina sen, minkä valitset, ennen kuin aloitat.",
     "camera": "Kamerasi, taustatehosteet ja se, miten näet muiden kamerat. Kameran jakaminen vaatii palvelimen, jolla on mumpeer-välityspalvelin.",
-    "recording": "Defaults for recording calls on this computer."
+    "recording": "Oletukset puheluiden tallentamiseen tällä tietokoneella."
   },
   "breadcrumb": "Asetukset / {{section}}",
   "moreInfo": "Lisätietoja: {{topic}}",
@@ -57,7 +57,7 @@
     "camera": "kamera web-kamera video tausta sumennus virtuaalitausta peilaus omakuva",
     "localMutes": "mykistä mykistetty unohda käynnistys",
     "echoReference": "kaiku musiikki kaiuttimet muut sovellukset järjestelmän ääni loopback",
-    "recording": "record recording call podcast save audio file opus wav",
+    "recording": "tallenna tallennus puhelu keskustelu podcast tallenna ääni tiedosto opus wav",
     "readAloud": "ääneen lukeminen puhe ääni tekstistä puheeksi ruudunlukija TTS text to speech",
     "remoteControl": "etähallinta kauko-ohjaus komentorivi rpc skripti Stream Deck"
   },
@@ -1357,7 +1357,7 @@
       "openPositionalViewer": "Avaa sijaintiäänen näkymä",
       "openQuickSettings": "Avaa pika-asetukset",
       "openMumcord": "Avaa Mumcord",
-      "toggleRecording": "Start / stop recording"
+      "toggleRecording": "Aloita / lopeta tallennus"
     },
     "pushToTalkHint": "Lähettää, kun pidät näppäimiä pohjassa",
     "pushToTalkOff": "Käytössä, kun Puhe-osion puhetila on Push-to-talk",
@@ -1613,26 +1613,26 @@
     "pluginRegistryCacheHint": "Pois päältä hakee rekisterin aina uudelleen."
   },
   "recording": {
-    "defaults": "Defaults",
+    "defaults": "Oletukset",
     "format": {
-      "label": "Format",
-      "hint": "Opus is small; WAV is lossless and large.",
-      "opus": "Opus (small)",
-      "wav": "WAV (lossless, large)"
+      "label": "Muoto",
+      "hint": "Opus on pieni; WAV on häviötön ja suuri.",
+      "opus": "Opus (pieni)",
+      "wav": "WAV (häviötön, suuri)"
     },
     "folder": {
-      "label": "Folder",
-      "browse": "Browse…",
-      "choose": "Choose the recordings folder"
+      "label": "Kansio",
+      "browse": "Selaa…",
+      "choose": "Valitse tallennuskansio"
     },
-    "ask": "Ask before each recording",
-    "askHint": "Show the start dialog every time",
-    "hotkey": "Hotkey",
-    "hotkeyAction": "Start / stop recording",
-    "hotkeyHint": "Set it under Hotkeys",
-    "noHotkey": "Not set",
-    "changeHotkey": "Change in Hotkeys",
-    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
+    "ask": "Kysy ennen jokaista tallennusta",
+    "askHint": "Näytä aloitusikkuna joka kerta",
+    "hotkey": "Pikanäppäin",
+    "hotkeyAction": "Aloita / lopeta tallennus",
+    "hotkeyHint": "Aseta se kohdassa Pikanäppäimet",
+    "noHotkey": "Ei asetettu",
+    "changeHotkey": "Muuta kohdassa Pikanäppäimet",
+    "privacy": "Tallenteet pysyvät tällä tietokoneella. Kaikki palvelimella näkevät REC-merkin nimesi vieressä, kun tallennat."
   },
   "remoteControl": {
     "title": "Etähallinta",

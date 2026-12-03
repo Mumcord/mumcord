@@ -19,7 +19,7 @@
     "plugins": "Pluginad",
     "screenSharing": "Ekraani jagamine",
     "camera": "Kaamera",
-    "recording": "Recording"
+    "recording": "Salvestamine"
   },
   "sectionDescriptions": {
     "general": "Käivitamine, keel, uuendused ja juurdepääsetavus.",
@@ -35,7 +35,7 @@
     "plugins": "Pluginad töötavad liivakastis ja saavad ainult selle, mida lubad. Nad ei näe kunagi sinu heli, faile ega sertifikaati.",
     "screenSharing": "Ekraani jagamise kvaliteet, kodek ja riistvara. Vaatajad näevad alati seda, mille valid, enne kui alustad.",
     "camera": "Sinu kaamera, taustaefektid ja see, kuidas näed teiste kaameraid. Kaamera jagamine vajab mumpeer-releeserveriga serverit.",
-    "recording": "Defaults for recording calls on this computer."
+    "recording": "Vaikeseaded kõnede salvestamiseks sellel arvutil."
   },
   "breadcrumb": "Seaded / {{section}}",
   "moreInfo": "Lisateave: {{topic}}",
@@ -57,7 +57,7 @@
     "camera": "kaamera veebikaamera video taust hägustamine virtuaalne taust peegeldamine enda vaade",
     "localMutes": "vaigista vaigistatud kohalik unusta käivitus",
     "echoReference": "kaja muusika kõlarid teised rakendused süsteemi heli loopback",
-    "recording": "record recording call podcast save audio file opus wav",
+    "recording": "salvestamine salvestus kõne podcast salvesta heli helifail fail opus wav",
     "readAloud": "ettelugemine kõne hääl tekstist kõneks ekraaniluger TTS text to speech",
     "remoteControl": "kaugjuhtimine käsurida rpc skript Stream Deck"
   },
@@ -1357,7 +1357,7 @@
       "openPositionalViewer": "Ava positsioonihelivaade",
       "openQuickSettings": "Ava kiirseaded",
       "openMumcord": "Ava Mumcord",
-      "toggleRecording": "Start / stop recording"
+      "toggleRecording": "Alusta / lõpeta salvestamine"
     },
     "pushToTalkHint": "Saadab, kuni klahve all hoiad",
     "pushToTalkOff": "Kasutatakse, kui jaotises Hääl on rääkimisrežiim Push-to-talk",
@@ -1613,26 +1613,26 @@
     "pluginRegistryCacheHint": "Väljas laadib registri alati uuesti."
   },
   "recording": {
-    "defaults": "Defaults",
+    "defaults": "Vaikeseaded",
     "format": {
-      "label": "Format",
-      "hint": "Opus is small; WAV is lossless and large.",
-      "opus": "Opus (small)",
-      "wav": "WAV (lossless, large)"
+      "label": "Vorming",
+      "hint": "Opus on väike; WAV on kadudeta ja suur.",
+      "opus": "Opus (väike)",
+      "wav": "WAV (kadudeta, suur)"
     },
     "folder": {
-      "label": "Folder",
-      "browse": "Browse…",
-      "choose": "Choose the recordings folder"
+      "label": "Kaust",
+      "browse": "Sirvi…",
+      "choose": "Vali salvestuste kaust"
     },
-    "ask": "Ask before each recording",
-    "askHint": "Show the start dialog every time",
-    "hotkey": "Hotkey",
-    "hotkeyAction": "Start / stop recording",
-    "hotkeyHint": "Set it under Hotkeys",
-    "noHotkey": "Not set",
-    "changeHotkey": "Change in Hotkeys",
-    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
+    "ask": "Küsi enne iga salvestust",
+    "askHint": "Näita alustamisdialoogi iga kord",
+    "hotkey": "Kiirklahv",
+    "hotkeyAction": "Alusta / lõpeta salvestamine",
+    "hotkeyHint": "Määra see jaotises Kiirklahvid",
+    "noHotkey": "Määramata",
+    "changeHotkey": "Muuda jaotises Kiirklahvid",
+    "privacy": "Salvestused jäävad sellesse arvutisse. Kõik serveris näevad sinu nime kõrval REC-märki, kuni sa salvestad."
   },
   "remoteControl": {
     "title": "Kaugjuhtimine",

@@ -35,7 +35,7 @@
     "localMuted": "nálad némítva",
     "unregistered": "nem regisztrált",
     "prioritySpeaker": "elsőbbségi beszélő",
-    "recording": "recording"
+    "recording": "felvétel"
   },
   "recMark": "REC",
   "mumcordBadge": "Mumcordot használ",
@@ -65,7 +65,7 @@
     "weakConnection": "Gyenge kapcsolat – magas ping vagy csomagvesztés",
     "positional": "Térhatású hang aktív",
     "prioritySpeaker": "Elsőbbségi beszélő – mindenki más fölött hallható",
-    "recording": "Recording"
+    "recording": "Felvétel"
   },
   "announce": {
     "joined": "{{name}} belépett a csatornádba",

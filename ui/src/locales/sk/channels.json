@@ -41,7 +41,7 @@
     "localMuted": "stlmený pre teba",
     "unregistered": "neregistrovaný",
     "prioritySpeaker": "prednostný rečník",
-    "recording": "recording"
+    "recording": "nahráva"
   },
   "recMark": "REC",
   "mumcordBadge": "Používa Mumcord",
@@ -71,7 +71,7 @@
     "weakConnection": "Slabé pripojenie – vysoký ping alebo strata paketov",
     "positional": "Priestorový zvuk je aktívny",
     "prioritySpeaker": "Prednostný rečník – počuť ho ponad ostatných",
-    "recording": "Recording"
+    "recording": "Nahrávanie"
   },
   "announce": {
     "joined": "{{name}} sa pripojil(a) do tvojho kanála",

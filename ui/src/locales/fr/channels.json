@@ -38,7 +38,7 @@
     "localMuted": "en sourdine pour toi",
     "unregistered": "non enregistré",
     "prioritySpeaker": "orateur prioritaire",
-    "recording": "recording"
+    "recording": "enregistrement en cours"
   },
   "recMark": "REC",
   "mumcordBadge": "Utilise Mumcord",
@@ -68,7 +68,7 @@
     "weakConnection": "Connexion faible – ping élevé ou perte de paquets",
     "positional": "Audio positionnel actif",
     "prioritySpeaker": "Orateur prioritaire – entendu par-dessus les autres",
-    "recording": "Recording"
+    "recording": "Enregistrement en cours"
   },
   "announce": {
     "joined": "{{name}} a rejoint ton salon",

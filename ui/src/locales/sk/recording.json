@@ -1,70 +1,70 @@
 {
   "rec": "REC",
   "button": {
-    "start": "Start recording",
-    "startWithKey": "Start recording ({{key}})"
+    "start": "Spustiť nahrávanie",
+    "startWithKey": "Spustiť nahrávanie ({{key}})"
   },
   "menu": {
-    "start": "Start recording…",
-    "startHint": "One file with everyone, saved on this computer",
-    "stop": "Stop recording"
+    "start": "Spustiť nahrávanie…",
+    "startHint": "Jeden súbor so všetkými, uložený na tomto počítači",
+    "stop": "Zastaviť nahrávanie"
   },
-  "notInVoice": "Join a voice channel to record.",
-  "notAllowed": "This server does not allow recording.",
-  "lowSpace": "Not enough free space in the recordings folder.",
-  "folderError": "The recordings folder cannot be used: {{reason}}",
-  "alreadyRecording": "A recording is already running.",
+  "notInVoice": "Na nahrávanie sa pripoj do hlasového kanála.",
+  "notAllowed": "Tento server nahrávanie nepovoľuje.",
+  "lowSpace": "V priečinku s nahrávkami nie je dosť voľného miesta.",
+  "folderError": "Priečinok s nahrávkami sa nedá použiť: {{reason}}",
+  "alreadyRecording": "Nahrávanie už beží.",
   "strip": {
-    "label": "Recording",
-    "stop": "Stop",
-    "slowDisk": "Some audio could not be saved: the drive is too slow.",
-    "reconnecting": "Reconnecting…"
+    "label": "Nahrávanie",
+    "stop": "Zastaviť",
+    "slowDisk": "Časť zvuku sa nepodarilo uložiť: disk je príliš pomalý.",
+    "reconnecting": "Opätovné pripájanie…"
   },
   "dialog": {
-    "title": "Record this call",
-    "subtitle": "The recording is saved on this computer only. Nothing is uploaded.",
-    "formatAndFolder": "Format and folder",
-    "visibility": "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it.",
-    "cancel": "Cancel",
-    "start": "Start recording"
+    "title": "Nahrať tento hovor",
+    "subtitle": "Nahrávka sa ukladá iba na tomto počítači. Nič sa neodosiela.",
+    "formatAndFolder": "Formát a priečinok",
+    "visibility": "Všetci na tomto serveri vidia pri tvojom mene značku REC, kým nahrávaš. Povedz to ostatným a tam, kde to vyžaduje zákon, požiadaj o ich súhlas.",
+    "cancel": "Zrušiť",
+    "start": "Spustiť nahrávanie"
   },
   "format": {
-    "label": "Format",
-    "opus": "Opus (small)",
-    "wav": "WAV (lossless, large)"
+    "label": "Formát",
+    "opus": "Opus (malý)",
+    "wav": "WAV (bezstratový, veľký)"
   },
   "folder": {
-    "label": "Folder",
-    "browse": "Browse…",
-    "choose": "Choose the recordings folder",
-    "useDefault": "Use the default folder"
+    "label": "Priečinok",
+    "browse": "Prehľadať…",
+    "choose": "Vyber priečinok pre nahrávky",
+    "useDefault": "Použiť predvolený priečinok"
   },
   "notice": {
-    "title": "Before your first recording",
-    "local": "Recordings are saved only on this computer and are never uploaded.",
-    "visible": "While you record, everyone on this server sees a REC marker next to your name.",
-    "consent": "In many countries you need the consent of the people you record, and sharing a recording can have its own rules. Mumcord cannot tell you what applies to you. When in doubt, ask everyone before you start.",
-    "confirm": "I understand"
+    "title": "Pred prvou nahrávkou",
+    "local": "Nahrávky sa ukladajú iba na tomto počítači a nikdy sa neodosielajú.",
+    "visible": "Kým nahrávaš, všetci na tomto serveri vidia pri tvojom mene značku REC.",
+    "consent": "V mnohých krajinách potrebuješ súhlas ľudí, ktorých nahrávaš, a zdieľanie nahrávky môže mať vlastné pravidlá. Mumcord ti nemôže povedať, čo platí pre teba. Ak si nie si istý(á), pred začiatkom sa opýtaj všetkých.",
+    "confirm": "Rozumiem"
   },
   "saved": {
-    "title": "Recording saved",
+    "title": "Nahrávka uložená",
     "summary": "{{channel}} · {{duration}} · {{size}}",
-    "parts": "Saved in {{count}} parts, because WAV files are split at 3.9 GB.",
-    "lowSpace": "The recording stopped because the drive is almost full. It was saved.",
-    "writeError": "The recording stopped: {{reason}}. The part recorded so far is in the folder.",
-    "serverRefused": "The server does not allow recording. The recording so far was saved.",
-    "openFolder": "Open folder",
-    "dismiss": "Dismiss"
+    "parts": "Uložené po častiach ({{count}}), pretože súbory WAV sa delia pri 3,9 GB.",
+    "lowSpace": "Nahrávanie sa zastavilo, pretože disk je takmer plný. Nahrávka bola uložená.",
+    "writeError": "Nahrávanie sa zastavilo: {{reason}}. Doteraz nahraná časť je v priečinku.",
+    "serverRefused": "Server nahrávanie nepovoľuje. Doterajšia nahrávka bola uložená.",
+    "openFolder": "Otvoriť priečinok",
+    "dismiss": "Zavrieť"
   },
   "repaired": {
-    "title": "Recording repaired",
-    "text": "A recording from {{date}} was interrupted and has been repaired."
+    "title": "Nahrávka opravená",
+    "text": "Nahrávka z {{date}} bola prerušená a bola opravená."
   },
   "failed": {
-    "title": "Recording not started"
+    "title": "Nahrávanie sa nespustilo"
   },
   "announce": {
-    "started": "Recording started",
-    "stopped": "Recording stopped. Saved to {{folder}}."
+    "started": "Nahrávanie sa spustilo",
+    "stopped": "Nahrávanie sa zastavilo. Uložené do {{folder}}."
   }
 }

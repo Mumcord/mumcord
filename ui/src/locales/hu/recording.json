@@ -1,70 +1,70 @@
 {
   "rec": "REC",
   "button": {
-    "start": "Start recording",
-    "startWithKey": "Start recording ({{key}})"
+    "start": "Felvétel indítása",
+    "startWithKey": "Felvétel indítása ({{key}})"
   },
   "menu": {
-    "start": "Start recording…",
-    "startHint": "One file with everyone, saved on this computer",
-    "stop": "Stop recording"
+    "start": "Felvétel indítása…",
+    "startHint": "Egy fájl mindenkivel, ezen a számítógépen mentve",
+    "stop": "Felvétel leállítása"
   },
-  "notInVoice": "Join a voice channel to record.",
-  "notAllowed": "This server does not allow recording.",
-  "lowSpace": "Not enough free space in the recordings folder.",
-  "folderError": "The recordings folder cannot be used: {{reason}}",
-  "alreadyRecording": "A recording is already running.",
+  "notInVoice": "A felvételhez lépj be egy hangcsatornába.",
+  "notAllowed": "Ez a szerver nem engedélyezi a felvételt.",
+  "lowSpace": "Nincs elég szabad hely a felvételek mappájában.",
+  "folderError": "A felvételek mappája nem használható: {{reason}}",
+  "alreadyRecording": "Már fut egy felvétel.",
   "strip": {
-    "label": "Recording",
-    "stop": "Stop",
-    "slowDisk": "Some audio could not be saved: the drive is too slow.",
-    "reconnecting": "Reconnecting…"
+    "label": "Felvétel",
+    "stop": "Leállítás",
+    "slowDisk": "A hang egy része nem menthető: a meghajtó túl lassú.",
+    "reconnecting": "Újracsatlakozás…"
   },
   "dialog": {
-    "title": "Record this call",
-    "subtitle": "The recording is saved on this computer only. Nothing is uploaded.",
-    "formatAndFolder": "Format and folder",
-    "visibility": "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it.",
-    "cancel": "Cancel",
-    "start": "Start recording"
+    "title": "Hívás felvétele",
+    "subtitle": "A felvétel csak ezen a számítógépen mentődik. Semmi sem kerül feltöltésre.",
+    "formatAndFolder": "Formátum és mappa",
+    "visibility": "Ezen a szerveren mindenki egy REC jelölést lát a neved mellett, amíg felveszel. Szólj a többieknek, és kérd a hozzájárulásukat ott, ahol a törvény előírja.",
+    "cancel": "Mégse",
+    "start": "Felvétel indítása"
   },
   "format": {
-    "label": "Format",
-    "opus": "Opus (small)",
-    "wav": "WAV (lossless, large)"
+    "label": "Formátum",
+    "opus": "Opus (kicsi)",
+    "wav": "WAV (veszteségmentes, nagy)"
   },
   "folder": {
-    "label": "Folder",
-    "browse": "Browse…",
-    "choose": "Choose the recordings folder",
-    "useDefault": "Use the default folder"
+    "label": "Mappa",
+    "browse": "Tallózás…",
+    "choose": "Válaszd ki a felvételek mappáját",
+    "useDefault": "Az alapértelmezett mappa használata"
   },
   "notice": {
-    "title": "Before your first recording",
-    "local": "Recordings are saved only on this computer and are never uploaded.",
-    "visible": "While you record, everyone on this server sees a REC marker next to your name.",
-    "consent": "In many countries you need the consent of the people you record, and sharing a recording can have its own rules. Mumcord cannot tell you what applies to you. When in doubt, ask everyone before you start.",
-    "confirm": "I understand"
+    "title": "Az első felvételed előtt",
+    "local": "A felvételek csak ezen a számítógépen mentődnek, és soha nem kerülnek feltöltésre.",
+    "visible": "Amíg felveszel, ezen a szerveren mindenki egy REC jelölést lát a neved mellett.",
+    "consent": "Sok országban a felvett emberek hozzájárulása kell, és a felvétel megosztásának is lehetnek saját szabályai. A Mumcord nem tudja megmondani, mi vonatkozik rád. Ha bizonytalan vagy, kérdezz meg mindenkit, mielőtt elkezdesz.",
+    "confirm": "Értem"
   },
   "saved": {
-    "title": "Recording saved",
+    "title": "Felvétel mentve",
     "summary": "{{channel}} · {{duration}} · {{size}}",
-    "parts": "Saved in {{count}} parts, because WAV files are split at 3.9 GB.",
-    "lowSpace": "The recording stopped because the drive is almost full. It was saved.",
-    "writeError": "The recording stopped: {{reason}}. The part recorded so far is in the folder.",
-    "serverRefused": "The server does not allow recording. The recording so far was saved.",
-    "openFolder": "Open folder",
-    "dismiss": "Dismiss"
+    "parts": "Részek száma: {{count}}, mert a WAV-fájlok 3,9 GB-nál feldarabolódnak.",
+    "lowSpace": "A felvétel leállt, mert a meghajtó majdnem tele van. A felvétel mentésre került.",
+    "writeError": "A felvétel leállt: {{reason}}. Az eddig felvett rész a mappában van.",
+    "serverRefused": "A szerver nem engedélyezi a felvételt. Az eddigi felvétel mentésre került.",
+    "openFolder": "Mappa megnyitása",
+    "dismiss": "Bezárás"
   },
   "repaired": {
-    "title": "Recording repaired",
-    "text": "A recording from {{date}} was interrupted and has been repaired."
+    "title": "Felvétel helyreállítva",
+    "text": "A(z) {{date}} dátumú felvétel megszakadt, és helyre lett állítva."
   },
   "failed": {
-    "title": "Recording not started"
+    "title": "A felvétel nem indult el"
   },
   "announce": {
-    "started": "Recording started",
-    "stopped": "Recording stopped. Saved to {{folder}}."
+    "started": "A felvétel elindult",
+    "stopped": "A felvétel leállt. Mentve ide: {{folder}}."
   }
 }

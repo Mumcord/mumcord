@@ -1,70 +1,70 @@
 {
   "rec": "REC",
   "button": {
-    "start": "Start recording",
-    "startWithKey": "Start recording ({{key}})"
+    "start": "Pradėti įrašymą",
+    "startWithKey": "Pradėti įrašymą ({{key}})"
   },
   "menu": {
-    "start": "Start recording…",
-    "startHint": "One file with everyone, saved on this computer",
-    "stop": "Stop recording"
+    "start": "Pradėti įrašymą…",
+    "startHint": "Vienas failas su visais, išsaugomas šiame kompiuteryje",
+    "stop": "Sustabdyti įrašymą"
   },
-  "notInVoice": "Join a voice channel to record.",
-  "notAllowed": "This server does not allow recording.",
-  "lowSpace": "Not enough free space in the recordings folder.",
-  "folderError": "The recordings folder cannot be used: {{reason}}",
-  "alreadyRecording": "A recording is already running.",
+  "notInVoice": "Prisijunk prie balso kanalo, kad galėtum įrašyti.",
+  "notAllowed": "Šis serveris neleidžia įrašyti.",
+  "lowSpace": "Įrašų aplanke nepakanka laisvos vietos.",
+  "folderError": "Įrašų aplanko naudoti negalima: {{reason}}",
+  "alreadyRecording": "Įrašymas jau vyksta.",
   "strip": {
-    "label": "Recording",
-    "stop": "Stop",
-    "slowDisk": "Some audio could not be saved: the drive is too slow.",
-    "reconnecting": "Reconnecting…"
+    "label": "Įrašymas",
+    "stop": "Sustabdyti",
+    "slowDisk": "Dalis garso negalėjo būti išsaugota: diskas per lėtas.",
+    "reconnecting": "Jungiamasi iš naujo…"
   },
   "dialog": {
-    "title": "Record this call",
-    "subtitle": "The recording is saved on this computer only. Nothing is uploaded.",
-    "formatAndFolder": "Format and folder",
-    "visibility": "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it.",
-    "cancel": "Cancel",
-    "start": "Start recording"
+    "title": "Įrašyti šį skambutį",
+    "subtitle": "Įrašas išsaugomas tik šiame kompiuteryje. Niekas neįkeliama.",
+    "formatAndFolder": "Formatas ir aplankas",
+    "visibility": "Visi šiame serveryje mato REC žymą prie tavo vardo, kol įrašai. Pasakyk kitiems ir paprašyk jų sutikimo ten, kur to reikalauja įstatymai.",
+    "cancel": "Atšaukti",
+    "start": "Pradėti įrašymą"
   },
   "format": {
-    "label": "Format",
-    "opus": "Opus (small)",
-    "wav": "WAV (lossless, large)"
+    "label": "Formatas",
+    "opus": "Opus (mažas)",
+    "wav": "WAV (be nuostolių, didelis)"
   },
   "folder": {
-    "label": "Folder",
-    "browse": "Browse…",
-    "choose": "Choose the recordings folder",
-    "useDefault": "Use the default folder"
+    "label": "Aplankas",
+    "browse": "Naršyti…",
+    "choose": "Pasirink įrašų aplanką",
+    "useDefault": "Naudoti numatytąjį aplanką"
   },
   "notice": {
-    "title": "Before your first recording",
-    "local": "Recordings are saved only on this computer and are never uploaded.",
-    "visible": "While you record, everyone on this server sees a REC marker next to your name.",
-    "consent": "In many countries you need the consent of the people you record, and sharing a recording can have its own rules. Mumcord cannot tell you what applies to you. When in doubt, ask everyone before you start.",
-    "confirm": "I understand"
+    "title": "Prieš pirmąjį įrašymą",
+    "local": "Įrašai išsaugomi tik šiame kompiuteryje ir niekada neįkeliami.",
+    "visible": "Kol įrašai, visi šiame serveryje mato REC žymą prie tavo vardo.",
+    "consent": "Daugelyje šalių reikia žmonių, kuriuos įrašai, sutikimo, o įrašo bendrinimui gali galioti atskiros taisyklės. Mumcord negali pasakyti, kas taikoma tau. Kai abejoji, paklausk visų prieš pradėdamas.",
+    "confirm": "Suprantu"
   },
   "saved": {
-    "title": "Recording saved",
+    "title": "Įrašas išsaugotas",
     "summary": "{{channel}} · {{duration}} · {{size}}",
-    "parts": "Saved in {{count}} parts, because WAV files are split at 3.9 GB.",
-    "lowSpace": "The recording stopped because the drive is almost full. It was saved.",
-    "writeError": "The recording stopped: {{reason}}. The part recorded so far is in the folder.",
-    "serverRefused": "The server does not allow recording. The recording so far was saved.",
-    "openFolder": "Open folder",
-    "dismiss": "Dismiss"
+    "parts": "Išsaugota dalimis: {{count}}, nes WAV failai skaidomi ties 3,9 GB.",
+    "lowSpace": "Įrašymas sustojo, nes diskas beveik pilnas. Įrašas išsaugotas.",
+    "writeError": "Įrašymas sustojo: {{reason}}. Iki šiol įrašyta dalis yra aplanke.",
+    "serverRefused": "Serveris neleidžia įrašyti. Iki šiol įrašytas įrašas išsaugotas.",
+    "openFolder": "Atidaryti aplanką",
+    "dismiss": "Paslėpti"
   },
   "repaired": {
-    "title": "Recording repaired",
-    "text": "A recording from {{date}} was interrupted and has been repaired."
+    "title": "Įrašas pataisytas",
+    "text": "{{date}} įrašas buvo nutrauktas ir pataisytas."
   },
   "failed": {
-    "title": "Recording not started"
+    "title": "Įrašymas nepradėtas"
   },
   "announce": {
-    "started": "Recording started",
-    "stopped": "Recording stopped. Saved to {{folder}}."
+    "started": "Įrašymas pradėtas",
+    "stopped": "Įrašymas sustabdytas. Išsaugota: {{folder}}."
   }
 }

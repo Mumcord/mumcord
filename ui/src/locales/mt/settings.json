@@ -19,7 +19,7 @@
     "plugins": "Plugins",
     "screenSharing": "Qsim tal-iskrin",
     "camera": "Kamera",
-    "recording": "Recording"
+    "recording": "Reġistrazzjoni"
   },
   "sectionDescriptions": {
     "general": "Tnedija, lingwa, aġġornamenti u aċċessibbiltà.",
@@ -35,7 +35,7 @@
     "plugins": "Il-plugins jaħdmu f'sandbox u jirċievu biss dak li tippermetti. Qatt ma jaraw l-awdjo, il-fajls jew iċ-ċertifikat tiegħek.",
     "screenSharing": "Kwalità, kodek u ħardwer biex taqsam l-iskrin tiegħek. L-ispettaturi dejjem jaraw dak li tagħżel qabel tibda.",
     "camera": "Il-kamera tiegħek, l-effetti tal-isfond u kif tara l-kameras tal-oħrajn. Il-qsim tal-kamera jeħtieġ server b'relay mumpeer.",
-    "recording": "Defaults for recording calls on this computer."
+    "recording": "Valuri default għar-reġistrazzjoni tas-sejħiet fuq dan il-kompjuter."
   },
   "breadcrumb": "Issettjar / {{section}}",
   "moreInfo": "Aktar informazzjoni: {{topic}}",
@@ -57,7 +57,7 @@
     "screenSharing": "qsim tal-iskrin kwalità riżoluzzjoni fps kodek AV1 VP9 enkoder karta grafika",
     "camera": "kamera webcam vidjo isfond tbajja isfond virtwali mirja veduta tiegħi",
     "echoReference": "eku mużika spikers apps oħra ħoss tas-sistema loopback",
-    "recording": "record recording call podcast save audio file opus wav",
+    "recording": "irreġistra reġistrazzjoni sejħa podcast ssejvja awdjo fajl opus wav",
     "readAloud": "qari leħen għoli diskors vuċi test għal diskors qarrej tal-iskrin TTS text to speech",
     "remoteControl": "kontroll mill-bogħod remote kmand linja rpc skript Stream Deck"
   },
@@ -1393,7 +1393,7 @@
       "openPositionalViewer": "Iftaħ il-veduta tal-awdjo pożizzjonali",
       "openQuickSettings": "Iftaħ l-issettjar rapidu",
       "openMumcord": "Iftaħ Mumcord",
-      "toggleRecording": "Start / stop recording"
+      "toggleRecording": "Ibda / waqqaf ir-reġistrazzjoni"
     },
     "pushToTalkHint": "Jibgħat waqt li żżomm il-buttuni",
     "pushToTalkOff": "Jintuża meta l-mod tat-tkellim f'Vuċi jkun push-to-talk",
@@ -1655,26 +1655,26 @@
     "pluginRegistryCacheHint": "Mitfi dejjem iniżżel ir-reġistru mill-ġdid."
   },
   "recording": {
-    "defaults": "Defaults",
+    "defaults": "Default",
     "format": {
       "label": "Format",
-      "hint": "Opus is small; WAV is lossless and large.",
-      "opus": "Opus (small)",
-      "wav": "WAV (lossless, large)"
+      "hint": "Opus huwa żgħir; WAV huwa bla telf u kbir.",
+      "opus": "Opus (żgħir)",
+      "wav": "WAV (bla telf, kbir)"
     },
     "folder": {
       "label": "Folder",
-      "browse": "Browse…",
-      "choose": "Choose the recordings folder"
+      "browse": "Ibbrawża…",
+      "choose": "Agħżel il-folder tar-reġistrazzjonijiet"
     },
-    "ask": "Ask before each recording",
-    "askHint": "Show the start dialog every time",
-    "hotkey": "Hotkey",
-    "hotkeyAction": "Start / stop recording",
-    "hotkeyHint": "Set it under Hotkeys",
-    "noHotkey": "Not set",
-    "changeHotkey": "Change in Hotkeys",
-    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
+    "ask": "Staqsi qabel kull reġistrazzjoni",
+    "askHint": "Uri d-dialogu tal-bidu kull darba",
+    "hotkey": "Shortcut",
+    "hotkeyAction": "Ibda / waqqaf ir-reġistrazzjoni",
+    "hotkeyHint": "Issettjah taħt Shortcuts",
+    "noHotkey": "Mhux issettjat",
+    "changeHotkey": "Biddel f'Shortcuts",
+    "privacy": "Ir-reġistrazzjonijiet jibqgħu fuq dan il-kompjuter. Kulħadd fuq is-server jara marka REC ħdejn ismek waqt li tirreġistra."
   },
   "remoteControl": {
     "title": "Kontroll mill-bogħod",

@@ -32,7 +32,7 @@
     "localMuted": "对你静音",
     "unregistered": "未注册",
     "prioritySpeaker": "优先发言者",
-    "recording": "recording"
+    "recording": "录音中"
   },
   "recMark": "REC",
   "mumcordBadge": "使用 Mumcord",
@@ -62,7 +62,7 @@
     "weakConnection": "连接较弱 – 高延迟或丢包",
     "positional": "定位音频已启用",
     "prioritySpeaker": "优先发言者 – 声音优先于其他所有人",
-    "recording": "Recording"
+    "recording": "正在录音"
   },
   "announce": {
     "joined": "{{name}} 加入了你的频道",

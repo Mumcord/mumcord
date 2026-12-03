@@ -1,70 +1,70 @@
 {
   "rec": "REC",
   "button": {
-    "start": "Start recording",
-    "startWithKey": "Start recording ({{key}})"
+    "start": "Έναρξη εγγραφής",
+    "startWithKey": "Έναρξη εγγραφής ({{key}})"
   },
   "menu": {
-    "start": "Start recording…",
-    "startHint": "One file with everyone, saved on this computer",
-    "stop": "Stop recording"
+    "start": "Έναρξη εγγραφής…",
+    "startHint": "Ένα αρχείο με όλους, αποθηκευμένο σε αυτόν τον υπολογιστή",
+    "stop": "Διακοπή εγγραφής"
   },
-  "notInVoice": "Join a voice channel to record.",
-  "notAllowed": "This server does not allow recording.",
-  "lowSpace": "Not enough free space in the recordings folder.",
-  "folderError": "The recordings folder cannot be used: {{reason}}",
-  "alreadyRecording": "A recording is already running.",
+  "notInVoice": "Μπες σε φωνητικό κανάλι για να εγγράψεις.",
+  "notAllowed": "Αυτός ο διακομιστής δεν επιτρέπει εγγραφή.",
+  "lowSpace": "Δεν υπάρχει αρκετός ελεύθερος χώρος στο φάκελο των εγγραφών.",
+  "folderError": "Ο φάκελος των εγγραφών δεν μπορεί να χρησιμοποιηθεί: {{reason}}",
+  "alreadyRecording": "Μια εγγραφή βρίσκεται ήδη σε εξέλιξη.",
   "strip": {
-    "label": "Recording",
-    "stop": "Stop",
-    "slowDisk": "Some audio could not be saved: the drive is too slow.",
-    "reconnecting": "Reconnecting…"
+    "label": "Εγγραφή",
+    "stop": "Διακοπή",
+    "slowDisk": "Μέρος του ήχου δεν αποθηκεύτηκε: ο δίσκος είναι πολύ αργός.",
+    "reconnecting": "Επανασύνδεση…"
   },
   "dialog": {
-    "title": "Record this call",
-    "subtitle": "The recording is saved on this computer only. Nothing is uploaded.",
-    "formatAndFolder": "Format and folder",
-    "visibility": "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it.",
-    "cancel": "Cancel",
-    "start": "Start recording"
+    "title": "Εγγραφή αυτής της κλήσης",
+    "subtitle": "Η εγγραφή αποθηκεύεται μόνο σε αυτόν τον υπολογιστή. Τίποτα δεν ανεβαίνει.",
+    "formatAndFolder": "Μορφή και φάκελος",
+    "visibility": "Όλοι σε αυτόν τον διακομιστή βλέπουν μια ένδειξη REC δίπλα στο όνομά σου όσο εγγράφεις. Πες το στους άλλους και ζήτα τη συγκατάθεσή τους όπου το απαιτεί ο νόμος.",
+    "cancel": "Ακύρωση",
+    "start": "Έναρξη εγγραφής"
   },
   "format": {
-    "label": "Format",
-    "opus": "Opus (small)",
-    "wav": "WAV (lossless, large)"
+    "label": "Μορφή",
+    "opus": "Opus (μικρό)",
+    "wav": "WAV (χωρίς απώλειες, μεγάλο)"
   },
   "folder": {
-    "label": "Folder",
-    "browse": "Browse…",
-    "choose": "Choose the recordings folder",
-    "useDefault": "Use the default folder"
+    "label": "Φάκελος",
+    "browse": "Περιήγηση…",
+    "choose": "Επίλεξε το φάκελο των εγγραφών",
+    "useDefault": "Χρήση του προεπιλεγμένου φακέλου"
   },
   "notice": {
-    "title": "Before your first recording",
-    "local": "Recordings are saved only on this computer and are never uploaded.",
-    "visible": "While you record, everyone on this server sees a REC marker next to your name.",
-    "consent": "In many countries you need the consent of the people you record, and sharing a recording can have its own rules. Mumcord cannot tell you what applies to you. When in doubt, ask everyone before you start.",
-    "confirm": "I understand"
+    "title": "Πριν από την πρώτη σου εγγραφή",
+    "local": "Οι εγγραφές αποθηκεύονται μόνο σε αυτόν τον υπολογιστή και δεν ανεβαίνουν ποτέ.",
+    "visible": "Όσο εγγράφεις, όλοι σε αυτόν τον διακομιστή βλέπουν μια ένδειξη REC δίπλα στο όνομά σου.",
+    "consent": "Σε πολλές χώρες χρειάζεσαι τη συγκατάθεση των ανθρώπων που εγγράφεις και η κοινοποίηση μιας εγγραφής μπορεί να έχει δικούς της κανόνες. Το Mumcord δεν μπορεί να σου πει τι ισχύει για σένα. Αν έχεις αμφιβολία, ρώτα όλους πριν ξεκινήσεις.",
+    "confirm": "Κατάλαβα"
   },
   "saved": {
-    "title": "Recording saved",
+    "title": "Η εγγραφή αποθηκεύτηκε",
     "summary": "{{channel}} · {{duration}} · {{size}}",
-    "parts": "Saved in {{count}} parts, because WAV files are split at 3.9 GB.",
-    "lowSpace": "The recording stopped because the drive is almost full. It was saved.",
-    "writeError": "The recording stopped: {{reason}}. The part recorded so far is in the folder.",
-    "serverRefused": "The server does not allow recording. The recording so far was saved.",
-    "openFolder": "Open folder",
-    "dismiss": "Dismiss"
+    "parts": "Αποθηκεύτηκε σε μέρη: {{count}}, επειδή τα αρχεία WAV χωρίζονται στα 3,9 GB.",
+    "lowSpace": "Η εγγραφή σταμάτησε επειδή ο δίσκος είναι σχεδόν γεμάτος. Αποθηκεύτηκε.",
+    "writeError": "Η εγγραφή σταμάτησε: {{reason}}. Το μέρος που έχει εγγραφεί μέχρι τώρα βρίσκεται στο φάκελο.",
+    "serverRefused": "Ο διακομιστής δεν επιτρέπει εγγραφή. Η εγγραφή μέχρι τώρα αποθηκεύτηκε.",
+    "openFolder": "Άνοιγμα φακέλου",
+    "dismiss": "Κλείσιμο"
   },
   "repaired": {
-    "title": "Recording repaired",
-    "text": "A recording from {{date}} was interrupted and has been repaired."
+    "title": "Η εγγραφή αποκαταστάθηκε",
+    "text": "Μια εγγραφή από {{date}} διακόπηκε και αποκαταστάθηκε."
   },
   "failed": {
-    "title": "Recording not started"
+    "title": "Η εγγραφή δεν ξεκίνησε"
   },
   "announce": {
-    "started": "Recording started",
-    "stopped": "Recording stopped. Saved to {{folder}}."
+    "started": "Η εγγραφή ξεκίνησε",
+    "stopped": "Η εγγραφή σταμάτησε. Αποθηκεύτηκε στο {{folder}}."
   }
 }

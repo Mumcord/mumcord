@@ -35,7 +35,7 @@
     "localMuted": "voor jou gedempt",
     "unregistered": "niet geregistreerd",
     "prioritySpeaker": "voorrangsspreker",
-    "recording": "recording"
+    "recording": "neemt op"
   },
   "recMark": "REC",
   "mumcordBadge": "Gebruikt Mumcord",
@@ -65,7 +65,7 @@
     "weakConnection": "Zwakke verbinding – hoge ping of pakketverlies",
     "positional": "Positionele audio actief",
     "prioritySpeaker": "Voorrangsspreker – wordt boven iedereen gehoord",
-    "recording": "Recording"
+    "recording": "Opname"
   },
   "announce": {
     "joined": "{{name}} is je kanaal binnengekomen",

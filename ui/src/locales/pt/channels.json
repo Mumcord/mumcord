@@ -38,7 +38,7 @@
     "localMuted": "silenciado para ti",
     "unregistered": "não registado",
     "prioritySpeaker": "orador prioritário",
-    "recording": "recording"
+    "recording": "a gravar"
   },
   "recMark": "REC",
   "mumcordBadge": "Usa o Mumcord",
@@ -68,7 +68,7 @@
     "weakConnection": "Ligação fraca – ping alto ou perda de pacotes",
     "positional": "Áudio posicional ativo",
     "prioritySpeaker": "Orador prioritário – ouvido por cima de todos",
-    "recording": "Recording"
+    "recording": "A gravar"
   },
   "announce": {
     "joined": "{{name}} entrou no teu canal",

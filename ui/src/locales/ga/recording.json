@@ -1,70 +1,70 @@
 {
   "rec": "REC",
   "button": {
-    "start": "Start recording",
-    "startWithKey": "Start recording ({{key}})"
+    "start": "Tosaigh ag taifeadadh",
+    "startWithKey": "Tosaigh ag taifeadadh ({{key}})"
   },
   "menu": {
-    "start": "Start recording…",
-    "startHint": "One file with everyone, saved on this computer",
-    "stop": "Stop recording"
+    "start": "Tosaigh ag taifeadadh…",
+    "startHint": "Comhad amháin le gach duine, sábháilte ar an ríomhaire seo",
+    "stop": "Stop an taifeadadh"
   },
-  "notInVoice": "Join a voice channel to record.",
-  "notAllowed": "This server does not allow recording.",
-  "lowSpace": "Not enough free space in the recordings folder.",
-  "folderError": "The recordings folder cannot be used: {{reason}}",
-  "alreadyRecording": "A recording is already running.",
+  "notInVoice": "Téigh isteach i gcainéal gutha le taifeadadh.",
+  "notAllowed": "Ní cheadaíonn an freastalaí seo taifeadadh.",
+  "lowSpace": "Níl go leor spáis saor i bhfillteán na dtaifead.",
+  "folderError": "Ní féidir fillteán na dtaifead a úsáid: {{reason}}",
+  "alreadyRecording": "Tá taifeadadh ar siúl cheana.",
   "strip": {
-    "label": "Recording",
+    "label": "Taifeadadh",
     "stop": "Stop",
-    "slowDisk": "Some audio could not be saved: the drive is too slow.",
-    "reconnecting": "Reconnecting…"
+    "slowDisk": "Níorbh fhéidir cuid den fhuaim a shábháil: tá an tiomántán rómhall.",
+    "reconnecting": "Ag athcheangal…"
   },
   "dialog": {
-    "title": "Record this call",
-    "subtitle": "The recording is saved on this computer only. Nothing is uploaded.",
-    "formatAndFolder": "Format and folder",
-    "visibility": "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it.",
-    "cancel": "Cancel",
-    "start": "Start recording"
+    "title": "Taifead an glao seo",
+    "subtitle": "Sábháiltear an taifeadadh ar an ríomhaire seo amháin. Ní uaslódáiltear aon rud.",
+    "formatAndFolder": "Formáid agus fillteán",
+    "visibility": "Feiceann gach duine ar an bhfreastalaí seo marc REC cois d’ainm agus tú ag taifeadadh. Inis do na daoine eile, agus iarr a gcead nuair a éilíonn an dlí sin.",
+    "cancel": "Cealaigh",
+    "start": "Tosaigh ag taifeadadh"
   },
   "format": {
-    "label": "Format",
-    "opus": "Opus (small)",
-    "wav": "WAV (lossless, large)"
+    "label": "Formáid",
+    "opus": "Opus (beag)",
+    "wav": "WAV (gan chaillteanas, mór)"
   },
   "folder": {
-    "label": "Folder",
-    "browse": "Browse…",
-    "choose": "Choose the recordings folder",
-    "useDefault": "Use the default folder"
+    "label": "Fillteán",
+    "browse": "Brabhsáil…",
+    "choose": "Roghnaigh fillteán na dtaifead",
+    "useDefault": "Úsáid an fillteán réamhshocraithe"
   },
   "notice": {
-    "title": "Before your first recording",
-    "local": "Recordings are saved only on this computer and are never uploaded.",
-    "visible": "While you record, everyone on this server sees a REC marker next to your name.",
-    "consent": "In many countries you need the consent of the people you record, and sharing a recording can have its own rules. Mumcord cannot tell you what applies to you. When in doubt, ask everyone before you start.",
-    "confirm": "I understand"
+    "title": "Roimh do chéad taifeadadh",
+    "local": "Sábháiltear taifid ar an ríomhaire seo amháin agus ní uaslódáiltear iad choíche.",
+    "visible": "Agus tú ag taifeadadh, feiceann gach duine ar an bhfreastalaí seo marc REC cois d’ainm.",
+    "consent": "In go leor tíortha, teastaíonn cead na ndaoine a thaifeadann tú, agus d’fhéadfadh rialacha dá chuid féin a bheith ann maidir le taifead a roinnt. Ní féidir le Mumcord a rá leat cad a bhaineann leatsa. Má bhíonn amhras ort, fiafraigh de gach duine sula dtosaíonn tú.",
+    "confirm": "Tuigim"
   },
   "saved": {
-    "title": "Recording saved",
+    "title": "Taifeadadh sábháilte",
     "summary": "{{channel}} · {{duration}} · {{size}}",
-    "parts": "Saved in {{count}} parts, because WAV files are split at 3.9 GB.",
-    "lowSpace": "The recording stopped because the drive is almost full. It was saved.",
-    "writeError": "The recording stopped: {{reason}}. The part recorded so far is in the folder.",
-    "serverRefused": "The server does not allow recording. The recording so far was saved.",
-    "openFolder": "Open folder",
-    "dismiss": "Dismiss"
+    "parts": "Sábháilte i gcodanna: {{count}}, mar roinntear comhaid WAV ag 3.9 GB.",
+    "lowSpace": "Stop an taifeadadh toisc go bhfuil an tiomántán beagnach lán. Sábháladh é.",
+    "writeError": "Stop an taifeadadh: {{reason}}. Tá an chuid a taifeadadh go dtí seo san fhillteán.",
+    "serverRefused": "Ní cheadaíonn an freastalaí taifeadadh. Sábháladh an taifeadadh go dtí seo.",
+    "openFolder": "Oscail an fillteán",
+    "dismiss": "Ruaig"
   },
   "repaired": {
-    "title": "Recording repaired",
-    "text": "A recording from {{date}} was interrupted and has been repaired."
+    "title": "Taifeadadh deisithe",
+    "text": "Cuireadh isteach ar thaifeadadh ó {{date}} agus deisíodh é."
   },
   "failed": {
-    "title": "Recording not started"
+    "title": "Níor tosaíodh an taifeadadh"
   },
   "announce": {
-    "started": "Recording started",
-    "stopped": "Recording stopped. Saved to {{folder}}."
+    "started": "Tosaíodh an taifeadadh",
+    "stopped": "Stopadh an taifeadadh. Sábháilte i {{folder}}."
   }
 }

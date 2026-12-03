@@ -38,7 +38,7 @@
     "localMuted": "tev apklusināts",
     "unregistered": "nereģistrēts",
     "prioritySpeaker": "prioritārs runātājs",
-    "recording": "recording"
+    "recording": "ieraksta"
   },
   "recMark": "REC",
   "mumcordBadge": "Izmanto Mumcord",
@@ -68,7 +68,7 @@
     "weakConnection": "Vājš savienojums – augsts ping vai pakešu zudums",
     "positional": "Pozicionālā skaņa ir aktīva",
     "prioritySpeaker": "Prioritārs runātājs – dzirdams pāri visiem",
-    "recording": "Recording"
+    "recording": "Ieraksta"
   },
   "announce": {
     "joined": "{{name}} pievienojās tavam kanālam",

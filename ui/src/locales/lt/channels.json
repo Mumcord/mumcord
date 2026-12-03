@@ -41,7 +41,7 @@
     "localMuted": "nutildytas tau",
     "unregistered": "neregistruotas",
     "prioritySpeaker": "pirmenybinis kalbėtojas",
-    "recording": "recording"
+    "recording": "įrašoma"
   },
   "recMark": "REC",
   "mumcordBadge": "Naudoja Mumcord",
@@ -71,7 +71,7 @@
     "weakConnection": "Silpnas ryšys – didelis ping arba paketų praradimas",
     "positional": "Pozicinis garsas įjungtas",
     "prioritySpeaker": "Pirmenybinis kalbėtojas – girdimas geriau už kitus",
-    "recording": "Recording"
+    "recording": "Įrašoma"
   },
   "announce": {
     "joined": "{{name}} prisijungė prie tavo kanalo",

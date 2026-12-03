@@ -1,70 +1,70 @@
 {
   "rec": "REC",
   "button": {
-    "start": "Start recording",
-    "startWithKey": "Start recording ({{key}})"
+    "start": "Sākt ierakstīšanu",
+    "startWithKey": "Sākt ierakstīšanu ({{key}})"
   },
   "menu": {
-    "start": "Start recording…",
-    "startHint": "One file with everyone, saved on this computer",
-    "stop": "Stop recording"
+    "start": "Sākt ierakstīšanu…",
+    "startHint": "Viens fails ar visiem, saglabāts šajā datorā",
+    "stop": "Apturēt ierakstīšanu"
   },
-  "notInVoice": "Join a voice channel to record.",
-  "notAllowed": "This server does not allow recording.",
-  "lowSpace": "Not enough free space in the recordings folder.",
-  "folderError": "The recordings folder cannot be used: {{reason}}",
-  "alreadyRecording": "A recording is already running.",
+  "notInVoice": "Pievienojies balss kanālam, lai ierakstītu.",
+  "notAllowed": "Šis serveris neļauj ierakstīt.",
+  "lowSpace": "Ierakstu mapē nepietiek brīvas vietas.",
+  "folderError": "Ierakstu mapi nevar izmantot: {{reason}}",
+  "alreadyRecording": "Ierakstīšana jau notiek.",
   "strip": {
-    "label": "Recording",
-    "stop": "Stop",
-    "slowDisk": "Some audio could not be saved: the drive is too slow.",
-    "reconnecting": "Reconnecting…"
+    "label": "Ierakstīšana",
+    "stop": "Apturēt",
+    "slowDisk": "Daļa audio netika saglabāta: disks ir pārāk lēns.",
+    "reconnecting": "Notiek atkārtota savienošana…"
   },
   "dialog": {
-    "title": "Record this call",
-    "subtitle": "The recording is saved on this computer only. Nothing is uploaded.",
-    "formatAndFolder": "Format and folder",
-    "visibility": "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it.",
-    "cancel": "Cancel",
-    "start": "Start recording"
+    "title": "Ierakstīt šo zvanu",
+    "subtitle": "Ieraksts tiek saglabāts tikai šajā datorā. Nekas netiek augšupielādēts.",
+    "formatAndFolder": "Formāts un mape",
+    "visibility": "Visi šajā serverī redz REC atzīmi pie tava vārda, kamēr ieraksti. Pastāsti citiem un lūdz viņu piekrišanu, ja to prasa likums.",
+    "cancel": "Atcelt",
+    "start": "Sākt ierakstīšanu"
   },
   "format": {
-    "label": "Format",
-    "opus": "Opus (small)",
-    "wav": "WAV (lossless, large)"
+    "label": "Formāts",
+    "opus": "Opus (mazs)",
+    "wav": "WAV (bez zudumiem, liels)"
   },
   "folder": {
-    "label": "Folder",
-    "browse": "Browse…",
-    "choose": "Choose the recordings folder",
-    "useDefault": "Use the default folder"
+    "label": "Mape",
+    "browse": "Pārlūkot…",
+    "choose": "Izvēlies ierakstu mapi",
+    "useDefault": "Izmantot noklusējuma mapi"
   },
   "notice": {
-    "title": "Before your first recording",
-    "local": "Recordings are saved only on this computer and are never uploaded.",
-    "visible": "While you record, everyone on this server sees a REC marker next to your name.",
-    "consent": "In many countries you need the consent of the people you record, and sharing a recording can have its own rules. Mumcord cannot tell you what applies to you. When in doubt, ask everyone before you start.",
-    "confirm": "I understand"
+    "title": "Pirms pirmā ieraksta",
+    "local": "Ieraksti tiek saglabāti tikai šajā datorā un nekad netiek augšupielādēti.",
+    "visible": "Kamēr ieraksti, visi šajā serverī redz REC atzīmi pie tava vārda.",
+    "consent": "Daudzās valstīs ir vajadzīga to cilvēku piekrišana, kurus ieraksti, un ieraksta kopīgošanai var būt savi noteikumi. Mumcord nevar pateikt, kas attiecas uz tevi. Šaubu gadījumā pirms sākšanas pajautā visiem.",
+    "confirm": "Saprotu"
   },
   "saved": {
-    "title": "Recording saved",
+    "title": "Ieraksts saglabāts",
     "summary": "{{channel}} · {{duration}} · {{size}}",
-    "parts": "Saved in {{count}} parts, because WAV files are split at 3.9 GB.",
-    "lowSpace": "The recording stopped because the drive is almost full. It was saved.",
-    "writeError": "The recording stopped: {{reason}}. The part recorded so far is in the folder.",
-    "serverRefused": "The server does not allow recording. The recording so far was saved.",
-    "openFolder": "Open folder",
-    "dismiss": "Dismiss"
+    "parts": "Saglabāts daļās: {{count}}, jo WAV faili tiek dalīti pie 3,9 GB.",
+    "lowSpace": "Ierakstīšana apstājās, jo disks ir gandrīz pilns. Ieraksts tika saglabāts.",
+    "writeError": "Ierakstīšana apstājās: {{reason}}. Līdz šim ierakstītā daļa ir mapē.",
+    "serverRefused": "Serveris neļauj ierakstīt. Līdz šim ierakstītais tika saglabāts.",
+    "openFolder": "Atvērt mapi",
+    "dismiss": "Aizvērt"
   },
   "repaired": {
-    "title": "Recording repaired",
-    "text": "A recording from {{date}} was interrupted and has been repaired."
+    "title": "Ieraksts salabots",
+    "text": "Ieraksts no {{date}} tika pārtraukts un salabots."
   },
   "failed": {
-    "title": "Recording not started"
+    "title": "Ierakstīšana nav sākta"
   },
   "announce": {
-    "started": "Recording started",
-    "stopped": "Recording stopped. Saved to {{folder}}."
+    "started": "Ierakstīšana sākta",
+    "stopped": "Ierakstīšana apturēta. Saglabāts: {{folder}}."
   }
 }

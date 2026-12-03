@@ -38,7 +38,7 @@
     "localMuted": "utišan za tebe",
     "unregistered": "nije registriran",
     "prioritySpeaker": "prioritetni govornik",
-    "recording": "recording"
+    "recording": "snima"
   },
   "recMark": "REC",
   "mumcordBadge": "Koristi Mumcord",
@@ -68,7 +68,7 @@
     "weakConnection": "Slaba veza – visok ping ili gubitak paketa",
     "positional": "Pozicijski zvuk aktivan",
     "prioritySpeaker": "Prioritetni govornik – čuje se iznad svih",
-    "recording": "Recording"
+    "recording": "Snimanje"
   },
   "announce": {
     "joined": "{{name}} se pridružio/la tvom kanalu",

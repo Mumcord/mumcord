@@ -1,70 +1,70 @@
 {
   "rec": "REC",
   "button": {
-    "start": "Start recording",
-    "startWithKey": "Start recording ({{key}})"
+    "start": "Iniciar grabación",
+    "startWithKey": "Iniciar grabación ({{key}})"
   },
   "menu": {
-    "start": "Start recording…",
-    "startHint": "One file with everyone, saved on this computer",
-    "stop": "Stop recording"
+    "start": "Iniciar grabación…",
+    "startHint": "Un solo archivo con todos, guardado en este ordenador",
+    "stop": "Detener grabación"
   },
-  "notInVoice": "Join a voice channel to record.",
-  "notAllowed": "This server does not allow recording.",
-  "lowSpace": "Not enough free space in the recordings folder.",
-  "folderError": "The recordings folder cannot be used: {{reason}}",
-  "alreadyRecording": "A recording is already running.",
+  "notInVoice": "Únete a un canal de voz para grabar.",
+  "notAllowed": "Este servidor no permite grabar.",
+  "lowSpace": "No hay suficiente espacio libre en la carpeta de grabaciones.",
+  "folderError": "No se puede usar la carpeta de grabaciones: {{reason}}",
+  "alreadyRecording": "Ya hay una grabación en curso.",
   "strip": {
-    "label": "Recording",
-    "stop": "Stop",
-    "slowDisk": "Some audio could not be saved: the drive is too slow.",
-    "reconnecting": "Reconnecting…"
+    "label": "Grabación",
+    "stop": "Detener",
+    "slowDisk": "No se pudo guardar parte del audio: el disco es demasiado lento.",
+    "reconnecting": "Reconectando…"
   },
   "dialog": {
-    "title": "Record this call",
-    "subtitle": "The recording is saved on this computer only. Nothing is uploaded.",
-    "formatAndFolder": "Format and folder",
-    "visibility": "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it.",
-    "cancel": "Cancel",
-    "start": "Start recording"
+    "title": "Grabar esta llamada",
+    "subtitle": "La grabación se guarda solo en este ordenador. No se sube nada.",
+    "formatAndFolder": "Formato y carpeta",
+    "visibility": "Todos en este servidor ven una marca REC junto a tu nombre mientras grabas. Avisa a los demás y pide su consentimiento donde la ley lo exija.",
+    "cancel": "Cancelar",
+    "start": "Iniciar grabación"
   },
   "format": {
-    "label": "Format",
-    "opus": "Opus (small)",
-    "wav": "WAV (lossless, large)"
+    "label": "Formato",
+    "opus": "Opus (pequeño)",
+    "wav": "WAV (sin pérdida, grande)"
   },
   "folder": {
-    "label": "Folder",
-    "browse": "Browse…",
-    "choose": "Choose the recordings folder",
-    "useDefault": "Use the default folder"
+    "label": "Carpeta",
+    "browse": "Examinar…",
+    "choose": "Elige la carpeta de grabaciones",
+    "useDefault": "Usar la carpeta predeterminada"
   },
   "notice": {
-    "title": "Before your first recording",
-    "local": "Recordings are saved only on this computer and are never uploaded.",
-    "visible": "While you record, everyone on this server sees a REC marker next to your name.",
-    "consent": "In many countries you need the consent of the people you record, and sharing a recording can have its own rules. Mumcord cannot tell you what applies to you. When in doubt, ask everyone before you start.",
-    "confirm": "I understand"
+    "title": "Antes de tu primera grabación",
+    "local": "Las grabaciones se guardan solo en este ordenador y nunca se suben.",
+    "visible": "Mientras grabas, todos en este servidor ven una marca REC junto a tu nombre.",
+    "consent": "En muchos países necesitas el consentimiento de las personas a las que grabas, y compartir una grabación puede tener sus propias reglas. Mumcord no puede decirte qué te corresponde. Si tienes dudas, pregunta a todos antes de empezar.",
+    "confirm": "Entendido"
   },
   "saved": {
-    "title": "Recording saved",
+    "title": "Grabación guardada",
     "summary": "{{channel}} · {{duration}} · {{size}}",
-    "parts": "Saved in {{count}} parts, because WAV files are split at 3.9 GB.",
-    "lowSpace": "The recording stopped because the drive is almost full. It was saved.",
-    "writeError": "The recording stopped: {{reason}}. The part recorded so far is in the folder.",
-    "serverRefused": "The server does not allow recording. The recording so far was saved.",
-    "openFolder": "Open folder",
-    "dismiss": "Dismiss"
+    "parts": "Guardada en {{count}} partes, porque los archivos WAV se dividen a los 3,9 GB.",
+    "lowSpace": "La grabación se detuvo porque el disco está casi lleno. Se ha guardado.",
+    "writeError": "La grabación se detuvo: {{reason}}. La parte grabada hasta ahora está en la carpeta.",
+    "serverRefused": "El servidor no permite grabar. La grabación hecha hasta ahora se ha guardado.",
+    "openFolder": "Abrir carpeta",
+    "dismiss": "Cerrar"
   },
   "repaired": {
-    "title": "Recording repaired",
-    "text": "A recording from {{date}} was interrupted and has been repaired."
+    "title": "Grabación reparada",
+    "text": "Una grabación del {{date}} se interrumpió y se ha reparado."
   },
   "failed": {
-    "title": "Recording not started"
+    "title": "Grabación no iniciada"
   },
   "announce": {
-    "started": "Recording started",
-    "stopped": "Recording stopped. Saved to {{folder}}."
+    "started": "Grabación iniciada",
+    "stopped": "Grabación detenida. Guardada en {{folder}}."
   }
 }

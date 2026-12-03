@@ -19,7 +19,7 @@
     "plugins": "Plugins",
     "screenSharing": "Skærmdeling",
     "camera": "Kamera",
-    "recording": "Recording"
+    "recording": "Optagelse"
   },
   "sectionDescriptions": {
     "general": "Start, sprog, opdateringer og tilgængelighed.",
@@ -35,7 +35,7 @@
     "plugins": "Plugins kører i en sandbox og får kun det, du tillader. De ser aldrig din lyd, dine filer eller dit certifikat.",
     "screenSharing": "Kvalitet, kodek og hardware til deling af din skærm. Seerne ser altid det, du vælger, før du starter.",
     "camera": "Dit kamera, baggrundseffekter og hvordan du ser andres kameraer. Kameradeling kræver en server med et mumpeer-relæ.",
-    "recording": "Defaults for recording calls on this computer."
+    "recording": "Standardindstillinger for optagelse af opkald på denne computer."
   },
   "breadcrumb": "Indstillinger / {{section}}",
   "moreInfo": "Mere information: {{topic}}",
@@ -57,7 +57,7 @@
     "camera": "kamera webcam video baggrund sløring virtuel baggrund spejl egenvisning",
     "localMutes": "slå lyd fra for mig glem opstart",
     "echoReference": "ekko musik højttalere andre apps systemlyd loopback",
-    "recording": "record recording call podcast save audio file opus wav",
+    "recording": "optag optagelse opkald samtale podcast gem lyd fil opus wav",
     "readAloud": "højtlæsning oplæsning tale stemme tekst til tale skærmlæser TTS text to speech",
     "remoteControl": "fjernbetjening kommandolinje rpc script Stream Deck"
   },
@@ -1357,7 +1357,7 @@
       "openPositionalViewer": "Åbn oversigt over positionslyd",
       "openQuickSettings": "Åbn hurtige indstillinger",
       "openMumcord": "Åbn Mumcord",
-      "toggleRecording": "Start / stop recording"
+      "toggleRecording": "Start / stop optagelse"
     },
     "pushToTalkHint": "Sender, mens tasterne holdes nede",
     "pushToTalkOff": "Bruges, når taletilstanden under Tale og lyd er push-to-talk",
@@ -1613,26 +1613,26 @@
     "pluginRegistryCacheHint": "Når det er slået fra, hentes registret altid på ny."
   },
   "recording": {
-    "defaults": "Defaults",
+    "defaults": "Standardværdier",
     "format": {
       "label": "Format",
-      "hint": "Opus is small; WAV is lossless and large.",
-      "opus": "Opus (small)",
-      "wav": "WAV (lossless, large)"
+      "hint": "Opus er lille; WAV er tabsfri og stor.",
+      "opus": "Opus (lille)",
+      "wav": "WAV (tabsfri, stor)"
     },
     "folder": {
-      "label": "Folder",
-      "browse": "Browse…",
-      "choose": "Choose the recordings folder"
+      "label": "Mappe",
+      "browse": "Gennemse…",
+      "choose": "Vælg mappen til optagelser"
     },
-    "ask": "Ask before each recording",
-    "askHint": "Show the start dialog every time",
-    "hotkey": "Hotkey",
-    "hotkeyAction": "Start / stop recording",
-    "hotkeyHint": "Set it under Hotkeys",
-    "noHotkey": "Not set",
-    "changeHotkey": "Change in Hotkeys",
-    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
+    "ask": "Spørg før hver optagelse",
+    "askHint": "Vis startdialogen hver gang",
+    "hotkey": "Genvejstast",
+    "hotkeyAction": "Start / stop optagelse",
+    "hotkeyHint": "Indstil den under Genveje",
+    "noHotkey": "Ikke indstillet",
+    "changeHotkey": "Skift under Genveje",
+    "privacy": "Optagelser bliver på denne computer. Alle på serveren ser et REC-mærke ved siden af dit navn, mens du optager."
   },
   "remoteControl": {
     "title": "Fjernbetjening",

@@ -35,7 +35,7 @@
     "localMuted": "lyd slået fra for dig",
     "unregistered": "ikke registreret",
     "prioritySpeaker": "prioriteret taler",
-    "recording": "recording"
+    "recording": "optager"
   },
   "recMark": "REC",
   "mumcordBadge": "Bruger Mumcord",
@@ -65,7 +65,7 @@
     "weakConnection": "Svag forbindelse – høj ping eller pakketab",
     "positional": "Positionslyd er aktiv",
     "prioritySpeaker": "Prioriteret taler – høres over alle andre",
-    "recording": "Recording"
+    "recording": "Optager"
   },
   "announce": {
     "joined": "{{name}} kom ind i din kanal",

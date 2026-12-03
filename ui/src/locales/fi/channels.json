@@ -35,7 +35,7 @@
     "localMuted": "mykistetty sinulle",
     "unregistered": "ei rekisteröitynyt",
     "prioritySpeaker": "etusijapuhuja",
-    "recording": "recording"
+    "recording": "tallentaa"
   },
   "recMark": "REC",
   "mumcordBadge": "Käyttää Mumcordia",
@@ -65,7 +65,7 @@
     "weakConnection": "Heikko yhteys – korkea ping tai pakettihävikki",
     "positional": "Sijaintiääni käytössä",
     "prioritySpeaker": "Etusijapuhuja – kuuluu muiden yli",
-    "recording": "Recording"
+    "recording": "Tallentaa"
   },
   "announce": {
     "joined": "{{name}} liittyi kanavallesi",
