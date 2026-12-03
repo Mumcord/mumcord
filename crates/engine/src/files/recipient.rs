@@ -289,6 +289,32 @@ impl Engine {
         }
     }
 
+    /// The stored message `message_id` was deleted by its author (spec 21 FR-21.38): the card
+    /// of its offer goes with it, and a download of it that is running is stopped.
+    pub(crate) fn files_forget_message(&self, server_id: ServerId, message_id: i64) {
+        let gone: Vec<String> = {
+            let mut recipient = self.recipient();
+            let shares: Vec<String> = recipient
+                .cards
+                .iter()
+                .filter(|((server, _), card)| {
+                    *server == server_id && card.message_id == Some(message_id)
+                })
+                .map(|((_, share), _)| share.clone())
+                .collect();
+            for share in &shares {
+                recipient.cards.remove(&(server_id, share.clone()));
+            }
+            shares
+        };
+        for share in gone {
+            self.stop_download(
+                |d| d.server_id == server_id && d.share_id == share,
+                Stop::SenderLeft,
+            );
+        }
+    }
+
     fn emit_card(&self, server_id: ServerId, share_id: &str) {
         if let Some(view) = self.file_card(server_id, share_id) {
             self.events()

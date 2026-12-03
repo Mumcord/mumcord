@@ -267,6 +267,8 @@ struct Inner {
     mumcord: crate::mumcord::ServerPeers,
     /// Chat and message requests per server (issue #141).
     pm_requests: crate::pm_rules::ServerRequests,
+    /// Edits and deletions of chat messages on each server (spec 21).
+    message_changes: crate::msgedit::Changes,
     /// Blocked users of every own identity (issue #140).
     blocked: crate::blocking::BlockList,
     /// History sync with other Mumcord users (FR-1.60).
@@ -543,6 +545,7 @@ impl Engine {
             registered: Mutex::default(),
             mumcord: Mutex::default(),
             pm_requests: Mutex::default(),
+            message_changes: crate::msgedit::Changes::default(),
             blocked: Mutex::new(blocked),
             history_sync: Arc::default(),
             history_images: crate::history_sync::HistoryImages::default(),
@@ -565,6 +568,7 @@ impl Engine {
         engine.inner.relays.bind(engine.downgrade());
         engine.inner.files.bind(&engine);
         engine.inner.history_images.bind(&engine);
+        engine.inner.message_changes.bind(&engine);
         lock(&engine.inner.screen_shares).engine = Some(engine.downgrade());
         lock(&engine.inner.cameras).engine = Some(engine.downgrade());
         #[cfg(feature = "positional")]

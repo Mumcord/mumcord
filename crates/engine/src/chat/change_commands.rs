@@ -1,6 +1,8 @@
 //! Editing and deleting own chat messages (spec 21, FR-21.1 … FR-21.10, FR-21.33 … FR-21.36):
 //! the commands the UI calls. A change of a stored message is carried out in the local store,
-//! so the commands work the same whether the server is connected or not (FR-21.4).
+//! so the commands work the same whether the server is connected or not (FR-21.4). While it
+//! is connected the other Mumcord clients are told with a change notice (`crate::msgedit`);
+//! otherwise the change waits as a pending change until the connection is back.
 
 use mumcord_store::{PendingChange, PendingKind, ServerId, Store, StoredMessage, UnixMillis};
 
@@ -10,6 +12,7 @@ use super::{
     sanitize_message_html, stored_conversation, unread_count,
 };
 use crate::history_sync::v2::refkeys::store_ref_key;
+use crate::msgedit::Outgoing;
 use crate::session::{
     ConversationRef, Engine, EngineError, EngineEvent, EngineResult, ErrorKind, lock, store_error,
 };
@@ -43,19 +46,25 @@ fn refusal_error(refusal: Refusal) -> EngineError {
 }
 
 /// The stored message `id` if the user wrote it: with the certificate `own_cert_hash`
-/// (FR-21.1). A message written without a certificate is never own here; a name proves
-/// nothing (FR-21.22).
+/// (FR-21.1), or for a message written without a certificate when `sent_here` says that the
+/// user's own session sent it on the current connection. A name proves nothing (FR-21.22).
 fn own_stored(
     store: &Store,
     server_id: ServerId,
     id: i64,
     own_cert_hash: Option<&str>,
+    sent_here: bool,
 ) -> EngineResult<StoredMessage> {
     let stored = store
         .message_for_change(server_id, id)
         .map_err(store_error)?
         .ok_or_else(|| EngineError::new(ErrorKind::NotFound, "unknown message"))?;
-    if !changes::is_author(stored.message.sender_cert_hash.as_deref(), own_cert_hash) {
+    let author = &stored.message.sender_cert_hash;
+    let own = match author {
+        Some(_) => changes::is_author(author.as_deref(), own_cert_hash),
+        None => sent_here,
+    };
+    if !own {
         return Err(EngineError::new(
             ErrorKind::PermissionDenied,
             "only own messages can be changed",
@@ -165,7 +174,7 @@ impl Engine {
         }
     }
 
-    fn emit_message_change(&self, server_id: ServerId, change: &MessageChange) {
+    pub(crate) fn emit_message_change(&self, server_id: ServerId, change: &MessageChange) {
         self.events()
             .for_server(server_id)
             .emit(EngineEvent::MessageChanged {
@@ -206,6 +215,19 @@ impl Engine {
         quote_keys: &[[u8; 16]],
         now: UnixMillis,
     ) -> Result<MessageChange, Refusal> {
+        self.delete_stored_and(server_id, stored, quote_keys, now, false)
+    }
+
+    /// [`Self::delete_stored`]; with `later` the deletion is also kept as a pending change,
+    /// because the server is not connected and the others are told once it is (FR-21.34).
+    fn delete_stored_and(
+        &self,
+        server_id: ServerId,
+        stored: &StoredMessage,
+        quote_keys: &[[u8; 16]],
+        now: UnixMillis,
+        later: bool,
+    ) -> Result<MessageChange, Refusal> {
         let own_cert_hash = self.own_cert_hash_on(server_id);
         let message = &stored.message;
         let own = changes::is_author(
@@ -226,7 +248,25 @@ impl Engine {
             let handle = self.store_handle();
             let store = lock(&handle);
             let was_unread = counts_as_unread(&store, stored, own_cert_hash.as_deref(), unread);
-            let change = changes::apply_deletion(&store, stored, now, quote_keys, now)?;
+            let mut change = changes::apply_deletion(&store, stored, now, quote_keys, now)?;
+            if later {
+                let pending = PendingChange {
+                    message_id: message.id,
+                    kind: PendingKind::Delete,
+                    new_body: None,
+                    rev: changes::next_rev(stored),
+                    created_at: now,
+                    quote_key: None,
+                    last_error: None,
+                };
+                change = store
+                    .set_pending_change(&pending)
+                    .and_then(|_| store.message_for_change(server_id, message.id))
+                    .ok()
+                    .flatten()
+                    .map(|after| changes::message_change(&after, now))
+                    .ok_or(Refusal::Failed)?;
+            }
             (change, was_unread)
         };
         if let Some(offer) = offer {
@@ -253,37 +293,95 @@ impl Engine {
         html: &str,
         quote_snippet: Option<&str>,
     ) -> EngineResult<MessageChange> {
-        let id = stored_id(message_id)?;
-        if let Ok(ctx) = self.session_ctx_for(server_id) {
-            check_text_size(&ctx, html)?;
-        }
+        let connected = match self.session_ctx_for(server_id) {
+            Ok(ctx) => {
+                check_text_size(&ctx, html)?;
+                true
+            }
+            Err(_) => false,
+        };
         let body = sanitize_message_html(html);
+        if message_id.starts_with(TRANSIENT_PREFIX) {
+            changes::check_body(&body).map_err(refusal_error)?;
+            return self.change_unstored(server_id, message_id, Some(&body), quote_snippet);
+        }
+        let id = stored_id(message_id)?;
         let own_cert_hash = self.own_cert_hash_on(server_id);
+        let sent_here = self.sent_in_this_connection(server_id, message_id);
         let now = now_millis();
         let (stored, outcome) = {
             let handle = self.store_handle();
             let store = lock(&handle);
-            let stored = own_stored(&store, server_id, id, own_cert_hash.as_deref())?;
+            let stored = own_stored(&store, server_id, id, own_cert_hash.as_deref(), sent_here)?;
             let outcome = own_edit(&store, &stored, &body, quote_snippet, now)?;
             (stored, outcome)
         };
+        let ready = connected && self.message_changes().is_ready(server_id);
         match outcome {
             OwnEdit::Unchanged(change) => Ok(change),
+            // A change that waits is sent with the others once the connection is ready; from
+            // then on there is nothing to wait for.
+            OwnEdit::Pending(change) if ready && change.pending.is_some() => {
+                self.send_pending_change(server_id, id)
+            }
             OwnEdit::Pending(change) => {
                 self.emit_message_change(server_id, &change);
                 Ok(change)
             }
             OwnEdit::Apply(quote_keys) => {
+                let rev = changes::next_rev(&stored);
+                if rev > crate::msgedit::wire::MAX_REVISION {
+                    // Receivers take no more revisions of one message (FR-21.26).
+                    return Err(EngineError::invalid("the message was edited too often"));
+                }
+                if !connected {
+                    return self.edit_later(server_id, &stored, &body, rev, &quote_keys, now);
+                }
                 let edit = Edit {
                     body: &body,
-                    rev: changes::next_rev(&stored),
+                    rev,
                     at: now,
                     quote_keys: &quote_keys,
                 };
-                self.edit_stored(server_id, &stored, &edit, now, 0)
-                    .map_err(refusal_error)
+                let change = self
+                    .edit_stored(server_id, &stored, &edit, now, 0)
+                    .map_err(refusal_error)?;
+                self.enqueue_change(server_id, Outgoing::Stored(id));
+                Ok(change)
             }
         }
+    }
+
+    /// Keeps an edit made while the server is not connected as a pending change (FR-21.33):
+    /// the message shows the new text at once, the stored text stays what other people still
+    /// see until the edit was sent.
+    fn edit_later(
+        &self,
+        server_id: ServerId,
+        stored: &StoredMessage,
+        body: &str,
+        rev: u32,
+        quote_keys: &[[u8; 16]],
+        now: UnixMillis,
+    ) -> EngineResult<MessageChange> {
+        let change = {
+            let handle = self.store_handle();
+            let store = lock(&handle);
+            store
+                .set_pending_change(&PendingChange {
+                    message_id: stored.message.id,
+                    kind: PendingKind::Edit,
+                    new_body: Some(body.to_owned()),
+                    rev,
+                    created_at: now,
+                    quote_key: quote_keys.first().copied(),
+                    last_error: None,
+                })
+                .map_err(store_error)?;
+            reloaded(&store, stored, now)?
+        };
+        self.emit_message_change(server_id, &change);
+        Ok(change)
     }
 
     /// Deletes an own message, at any time (FR-21.3): the text and everything that depends on
@@ -297,17 +395,29 @@ impl Engine {
         message_id: &str,
         quote_snippet: Option<&str>,
     ) -> EngineResult<MessageChange> {
+        if message_id.starts_with(TRANSIENT_PREFIX) {
+            return self.change_unstored(server_id, message_id, None, quote_snippet);
+        }
         let id = stored_id(message_id)?;
+        let connected = self.session_ctx_for(server_id).is_ok();
         let own_cert_hash = self.own_cert_hash_on(server_id);
         let stored = own_stored(
             &lock(&self.store_handle()),
             server_id,
             id,
             own_cert_hash.as_deref(),
+            self.sent_in_this_connection(server_id, message_id),
         )?;
         let quote_keys = deletion_keys(&stored, quote_snippet);
-        self.delete_stored(server_id, &stored, &quote_keys, now_millis())
-            .map_err(refusal_error)
+        // The text is erased at once either way (FR-21.34); without a connection telling the
+        // others waits for it.
+        let change = self
+            .delete_stored_and(server_id, &stored, &quote_keys, now_millis(), !connected)
+            .map_err(refusal_error)?;
+        if connected {
+            self.enqueue_change(server_id, Outgoing::Stored(id));
+        }
+        Ok(change)
     }
 
     /// Sends a pending change again by hand (FR-21.34). A change can only be sent while the
@@ -325,6 +435,7 @@ impl Engine {
             server_id,
             id,
             own_cert_hash.as_deref(),
+            false,
         )?;
         let pending = stored
             .change
@@ -336,7 +447,8 @@ impl Engine {
         {
             return Err(refusal_error(Refusal::TooOld));
         }
-        Err(EngineError::not_connected())
+        self.session_ctx_for(server_id)?;
+        self.send_pending_change(server_id, id)
     }
 
     /// "Discard edit" (FR-21.34): drops a pending edit, so the message shows the text other
@@ -352,7 +464,7 @@ impl Engine {
         let change = {
             let handle = self.store_handle();
             let store = lock(&handle);
-            let stored = own_stored(&store, server_id, id, own_cert_hash.as_deref())?;
+            let stored = own_stored(&store, server_id, id, own_cert_hash.as_deref(), false)?;
             match stored.change.pending.as_ref().map(|p| p.kind) {
                 None => return Err(EngineError::new(ErrorKind::NotFound, "no pending change")),
                 Some(PendingKind::Delete) => {
@@ -526,7 +638,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn an_own_message_is_edited_while_not_connected() {
+    async fn an_edit_made_while_not_connected_waits_as_a_pending_change() {
         let mut f = fixture();
         let id = f.own("helo world");
         let change = f
@@ -534,12 +646,53 @@ mod tests {
             .edit_message(f.server, &id, "hello <b>world</b>", Some("helo world"))
             .expect("edit");
         assert_eq!(change.message_id, id);
+        // The new text shows at once; nothing was sent, so there is no marker yet (FR-21.33).
         assert_eq!(change.body, "hello <b>world</b>");
+        assert_eq!((change.edited_at, change.deleted_at), (None, None));
+        assert!(change.quote_keys.is_empty());
+        let pending = change.pending.clone().expect("pending");
+        assert_eq!(pending.kind, PendingChangeKind::Edit);
+        assert_eq!(pending.state, PendingChangeState::Waiting);
+        assert_eq!(f.changed(), [change]);
+        // The stored text stays what other people still see.
+        let stored = f.stored(&id);
+        assert_eq!(stored.message.body, "helo world");
+        assert_eq!(stored.change.edit_rev, 0);
+        let kept = stored.change.pending.expect("row");
+        assert_eq!(kept.new_body.as_deref(), Some("hello <b>world</b>"));
+        assert_eq!(kept.rev, 1);
+        assert_eq!(
+            kept.quote_key,
+            Some(changes::quote_key("Lobby", "Me", "helo world"))
+        );
+        // A second edit replaces the one that waits (FR-21.36).
+        f.engine
+            .edit_message(f.server, &id, "hello world!", None)
+            .expect("second");
+        let kept = f.stored(&id).change.pending.expect("row");
+        assert_eq!(kept.new_body.as_deref(), Some("hello world!"));
+        assert_eq!(kept.rev, 1);
+    }
+
+    #[tokio::test]
+    async fn an_applied_edit_keeps_the_key_of_the_original_and_raises_the_revision() {
+        let mut f = fixture();
+        let id = f.own("helo world");
+        let quote = [changes::quote_key("Lobby", "Me", "helo world")];
+        let edit = Edit {
+            body: "hello",
+            rev: 1,
+            at: now_millis(),
+            quote_keys: &quote,
+        };
+        let change = f
+            .engine
+            .edit_stored(f.server, &f.stored(&id), &edit, now_millis(), 0)
+            .expect("edit");
+        assert_eq!(change.body, "hello");
         assert!(change.edited_at.is_some());
-        assert_eq!(change.deleted_at, None);
         assert_eq!(change.pending, None);
-        let quote = changes::quote_key("Lobby", "Me", "helo world");
-        assert_eq!(change.quote_keys, [changes::key_hex(&quote)]);
+        assert_eq!(change.quote_keys, [changes::key_hex(&quote[0])]);
         assert_eq!(f.changed(), [change]);
         let stored = f.stored(&id);
         assert_eq!(stored.change.edit_rev, 1);
@@ -547,11 +700,29 @@ mod tests {
             stored.orig_ref_key,
             Some(store_ref_key("Lobby", "Me", Some(OWN), "helo world"))
         );
-        // A second edit raises the revision.
+        assert_eq!(changes::next_rev(&stored), 2);
+    }
+
+    #[tokio::test]
+    async fn a_message_takes_at_most_a_hundred_revisions() {
+        let f = fixture();
+        let id = f.own("first");
+        let edit = Edit {
+            body: "the hundredth",
+            rev: crate::msgedit::wire::MAX_REVISION,
+            at: now_millis(),
+            quote_keys: &[],
+        };
         f.engine
-            .edit_message(f.server, &id, "hello world!", None)
-            .expect("second");
-        assert_eq!(f.stored(&id).change.edit_rev, 2);
+            .edit_stored(f.server, &f.stored(&id), &edit, now_millis(), 0)
+            .expect("edit");
+        let refused = f.engine.edit_message(f.server, &id, "one more", None);
+        assert_eq!(kind(refused), ErrorKind::InvalidInput);
+        assert_eq!(f.stored(&id).change.pending, None);
+        // Taking it back stays possible.
+        f.engine
+            .delete_message(f.server, &id, None)
+            .expect("delete");
     }
 
     #[tokio::test]
@@ -586,7 +757,8 @@ mod tests {
         let edit = |id: &str, html: &str| f.engine.edit_message(f.server, id, html, None);
         let id = f.own("mine");
         assert_eq!(kind(edit(&id, "  ")), ErrorKind::InvalidInput);
-        assert_eq!(kind(edit("tmp-3", "x")), ErrorKind::NotFound);
+        // A message that was not stored can only be changed while its connection lasts.
+        assert_eq!(kind(edit("tmp-3", "x")), ErrorKind::NotConnected);
         assert_eq!(kind(edit("999", "x")), ErrorKind::NotFound);
         assert_eq!(kind(edit("nonsense", "x")), ErrorKind::InvalidInput);
         let large = "x".repeat(crate::history_sync::MAX_BODY + 1);
@@ -637,6 +809,10 @@ mod tests {
                 "my password is hunter2"
             ))]
         );
+        // Not connected: the others are told later (FR-21.34).
+        let pending = change.pending.clone().expect("pending");
+        assert_eq!(pending.kind, PendingChangeKind::Delete);
+        assert_eq!(pending.state, PendingChangeState::Waiting);
         assert_eq!(f.changed(), [change]);
         let handle = f.engine.store_handle();
         let store = lock(&handle);
@@ -698,7 +874,10 @@ mod tests {
             .engine
             .delete_message(f.server, &id, Some("never sent"))
             .expect("delete");
-        assert_eq!(change.pending, None);
+        assert_eq!(
+            change.pending.map(|p| p.kind),
+            Some(PendingChangeKind::Delete)
+        );
         assert_eq!(
             change.quote_keys,
             [
@@ -709,7 +888,8 @@ mod tests {
         );
         let stored = f.stored(&id);
         assert_eq!(stored.message.body, "");
-        assert_eq!(stored.change.pending, None);
+        let kept = stored.change.pending.expect("the deletion waits");
+        assert_eq!((kept.kind, kept.new_body), (PendingKind::Delete, None));
     }
 
     #[tokio::test]
@@ -873,8 +1053,14 @@ mod tests {
         let edited = f.own("first");
         let waiting = f.own("original");
         let deleted = f.own("gone");
+        let edit = Edit {
+            body: "second",
+            rev: 1,
+            at: now_millis(),
+            quote_keys: &[[3; 16]],
+        };
         f.engine
-            .edit_message(f.server, &edited, "second", Some("first"))
+            .edit_stored(f.server, &f.stored(&edited), &edit, now_millis(), 0)
             .expect("edit");
         f.set_pending(&waiting, PendingKind::Edit, Some("changed"));
         f.engine

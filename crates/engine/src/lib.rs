@@ -23,6 +23,7 @@ pub mod ingame_overlay;
 pub mod inspector;
 pub mod latency;
 mod maintenance;
+pub mod msgedit;
 #[cfg(feature = "mumble-import")]
 pub mod mumble_import;
 pub mod mumcord;

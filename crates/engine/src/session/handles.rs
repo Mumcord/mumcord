@@ -100,6 +100,10 @@ impl Engine {
         &self.inner.pm_requests
     }
 
+    pub(crate) fn message_changes(&self) -> &crate::msgedit::Changes {
+        &self.inner.message_changes
+    }
+
     pub(crate) fn blocked_state(&self) -> &crate::blocking::BlockList {
         &self.inner.blocked
     }

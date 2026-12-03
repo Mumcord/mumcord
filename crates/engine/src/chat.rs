@@ -297,6 +297,7 @@ pub(crate) fn on_text(
     requests: &crate::pm_rules::ServerRequests,
     block_list: &crate::blocking::BlockList,
     files: &crate::files::FileSharing,
+    changes: &crate::msgedit::Changes,
 ) -> Option<String> {
     let routed = ctx.handle.with_state(|s| {
         let route = route(s, msg)?;
@@ -366,11 +367,11 @@ pub(crate) fn on_text(
     if let Some(offer) = offer {
         let share_id = offer.id.clone();
         message.file = files.on_offer(ctx.server_id, offer, &message);
-        let id = deliver(ctx, message, counts_unread)?;
+        let id = deliver(ctx, changes, message, counts_unread)?;
         files.set_message(ctx.server_id, &share_id, &id);
         return Some(id);
     }
-    deliver(ctx, message, counts_unread)
+    deliver(ctx, changes, message, counts_unread)
 }
 
 /// Whether `actor` is the user's own session or another session with the user's certificate:
@@ -390,6 +391,7 @@ fn is_own_sender(state: &ServerState, sender: Option<&User>) -> bool {
 /// they are accepted (issue #141). Returns the message id.
 pub(crate) fn deliver(
     ctx: &SessionCtx,
+    changes: &crate::msgedit::Changes,
     mut message: ChatMessageView,
     counts_unread: bool,
 ) -> Option<String> {
@@ -403,6 +405,7 @@ pub(crate) fn deliver(
     };
     message.id = store_message(&ctx.store(), ctx.server_id, stored, &message);
     let id = message.id.clone();
+    remember_for_changes(ctx, changes, &message, counts_unread);
     ctx.events
         .emit(EngineEvent::MessageReceived(Box::new(message)));
     if counts_unread {
@@ -418,6 +421,43 @@ pub(crate) fn deliver(
         }));
     }
     Some(id)
+}
+
+/// Tells the change notices about a message of the current connection (spec 21 FR-21.22):
+/// they keep the ones only this connection can vouch for, a guest's and unstored ones.
+fn remember_for_changes(
+    ctx: &SessionCtx,
+    changes: &crate::msgedit::Changes,
+    message: &ChatMessageView,
+    counted_unread: bool,
+) {
+    // A stored message written with a certificate is found through the store.
+    if message.sender_cert_hash.is_some() && !message.id.starts_with(TRANSIENT_PREFIX) {
+        return;
+    }
+    let part = match &message.conversation {
+        ConversationRef::Channel { channel_id } => match ctx.channel_path(*channel_id) {
+            Some(path) => Conversation::Channel(join_path(&path)),
+            None => return,
+        },
+        ConversationRef::Private { cert_hash } => Conversation::Private(cert_hash.clone()),
+        // The partner has no certificate; the conversation part of a private chat is fixed.
+        ConversationRef::PrivateSession { .. } => Conversation::Private(String::new()),
+    };
+    changes.record(
+        ctx.server_id,
+        crate::msgedit::Entry::new(
+            message.id.clone(),
+            message.conversation.clone(),
+            part,
+            &message.sender_name,
+            message.sender_cert_hash.as_deref(),
+            message.sender_session,
+            message.sent_at,
+            &message.body,
+            counted_unread,
+        ),
+    );
 }
 
 /// Fills `snapshot.unread` after a (re)sync. Followed channels start from the store's read
@@ -584,6 +624,38 @@ pub(crate) fn counts_as_unread(
         })
 }
 
+/// Lowers the unread count of `conversation` by one after a message that was not stored was
+/// deleted, if that message still counted as unread (FR-21.41): `position` is where it stood
+/// among the counted messages, 1 being the newest, and the newest `count` are the unread ones.
+pub(crate) fn lower_unread_at(
+    engine: &Engine,
+    server: ServerId,
+    conversation: &ConversationRef,
+    position: u32,
+) {
+    let Ok(ctx) = engine.session_ctx_for(server) else {
+        return;
+    };
+    let Ok(key) = unread_key(&ctx, conversation) else {
+        return;
+    };
+    let count = {
+        let mut unread = lock(&UNREAD);
+        let Some(count) = unread
+            .get_mut(&(server, key))
+            .filter(|n| **n >= position.max(1))
+        else {
+            return;
+        };
+        *count -= 1;
+        *count
+    };
+    ctx.events.emit(EngineEvent::UnreadChanged(UnreadView {
+        conversation: conversation.clone(),
+        count,
+    }));
+}
+
 /// Lowers the unread count of a stored conversation by one after an unread message was
 /// deleted (FR-21.41), and tells the UI while the server is connected.
 pub(crate) fn lower_unread(engine: &Engine, server: ServerId, conversation: &Conversation) {
@@ -663,7 +735,13 @@ impl Engine {
             .send_text(&TextTarget::channel(channel_id), html)
             .map_err(command_error)?;
         await_refusal(&ctx, denials, Some(channel_id)).await?;
-        let message = own_message(&ctx, ConversationRef::Channel { channel_id }, html, sent_at);
+        let message = own_message(
+            &ctx,
+            self.message_changes(),
+            ConversationRef::Channel { channel_id },
+            html,
+            sent_at,
+        );
         crate::plugins::on_own_text(ctx.events.plugins(), &ctx, channel_id, html, &message.id);
         Ok(message)
     }
@@ -688,12 +766,23 @@ impl Engine {
             .send_text(&TextTarget::user(session), html)
             .map_err(command_error)?;
         await_refusal(&ctx, denials, None).await?;
-        crate::pm_rules::on_own_private_message(&ctx, self.pm_requests_state(), session);
+        crate::pm_rules::on_own_private_message(
+            &ctx,
+            self.pm_requests_state(),
+            self.message_changes(),
+            session,
+        );
         let conversation = match recipient {
             Some(cert_hash) => ConversationRef::Private { cert_hash },
             None => ConversationRef::PrivateSession { session },
         };
-        Ok(own_message(&ctx, conversation, html, sent_at))
+        Ok(own_message(
+            &ctx,
+            self.message_changes(),
+            conversation,
+            html,
+            sent_at,
+        ))
     }
 
     /// Resets the unread count of a conversation (and the stored read marker of a followed
@@ -1027,6 +1116,7 @@ async fn await_refusal(
 /// else sends meanwhile reaches the server after it and must sort after it (issue #379).
 fn own_message(
     ctx: &SessionCtx,
+    changes: &crate::msgedit::Changes,
     conversation: ConversationRef,
     html: &str,
     sent_at: UnixMillis,
@@ -1064,6 +1154,7 @@ fn own_message(
         ConversationRef::PrivateSession { .. } => None,
     };
     message.id = store_message(&ctx.store(), ctx.server_id, stored, &message);
+    remember_for_changes(ctx, changes, &message, false);
     message
 }
 

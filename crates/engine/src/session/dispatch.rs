@@ -140,6 +140,8 @@ impl Inner {
                     );
                 }
                 crate::pm_rules::on_user_removed(ctx, &self.pm_requests, user.session);
+                self.message_changes
+                    .on_user_removed(server_id, user.session);
                 crate::history_sync::on_user_removed(&self.history_sync, server_id, user.session);
                 crate::watch_party::on_user_removed(&self.watch_parties, ctx, user.session);
                 crate::screen_share::on_user_removed(
@@ -304,6 +306,8 @@ impl Inner {
                     data,
                 );
                 crate::pm_rules::on_plugin_data(ctx, &self.pm_requests, data);
+                self.message_changes
+                    .on_plugin_data(ctx, &self.pm_requests, data);
                 crate::full_image::on_plugin_data(
                     &self.full_images,
                     &self.previews,
@@ -337,6 +341,7 @@ impl Inner {
                     &self.pm_requests,
                     &self.blocked,
                     &self.files,
+                    &self.message_changes,
                 );
                 crate::plugins::on_text(
                     ctx.events.plugins(),
