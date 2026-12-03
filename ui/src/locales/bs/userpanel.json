@@ -15,13 +15,13 @@
   },
   "readOnly": {
     "text": "Samo za čitanje – pridruži se kanalu da govoriš.",
-    "join": "Pridruži se kanalu {{channel}}"
+    "join": "Uđi u {{channel}}"
   },
   "status": {
     "connecting": "Povezivanje…",
     "reconnecting": "Ponovno povezivanje…",
     "connected": "Povezano",
-    "readOnly": "Samo za čitanje",
+    "readOnly": "Samo čitanje",
     "disconnected": "Nije povezano",
     "playing": "Igra {{game}}",
     "listening": "Sluša {{track}}"
