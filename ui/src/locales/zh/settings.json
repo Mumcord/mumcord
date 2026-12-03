@@ -690,7 +690,67 @@
     "sourceGame": "位置来自：{{source}} – {{game}}",
     "source": "位置来自：{{source}}",
     "none": "未检测到游戏",
-    "betaHint": "结果取决于游戏及其插件支持。"
+    "betaHint": "结果取决于游戏及其插件支持。",
+    "showViewer": "显示查看器",
+    "viewer": {
+      "title": "定位音频",
+      "close": "关闭查看器",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "附近 · {{total}} 人中有 {{inRange}} 人在范围内",
+      "direction": {
+        "ahead": "前方",
+        "aheadRight": "右前方",
+        "right": "右侧",
+        "behindRight": "右后方",
+        "behind": "后方",
+        "behindLeft": "左后方",
+        "left": "左侧",
+        "aheadLeft": "左前方"
+      },
+      "height": {
+        "above": "{{direction}}，上方",
+        "below": "{{direction}}，下方"
+      },
+      "talking": "正在说话 · {{direction}}",
+      "stale": "{{direction}} · 上次听到是在 {{seconds}} 秒前",
+      "outOfRange": "超出范围",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "你",
+      "front": "前方",
+      "orientation": "地图方向",
+      "facingUp": "朝向向上",
+      "northUp": "北向上",
+      "range": "范围：{{min}} m 内为全音量，超过 {{max}} m 则静音",
+      "legendCone": "扇形 = 你的视野",
+      "legendRing": "圆环 = 正在说话",
+      "off": "定位音频已关闭",
+      "turnOn": "开启",
+      "waiting": "正在等待支持 Mumble Link 的游戏",
+      "waitingHint": "启动支持 Mumble Link 或 Mumble 游戏插件的游戏。游戏一共享位置，它们就会显示在这里。",
+      "gamePlugins": "游戏插件…",
+      "learnGames": "了解哪些游戏可用",
+      "nobody": "附近还没有人有位置。其他人说话时才会收到他们的位置。",
+      "notConnected": "未连接到语音服务器。",
+      "mapSummary_other": "你周围有 {{count}} 人的地图。列表中包含相同的信息。",
+      "details": {
+        "title": "详细信息",
+        "avatarPosition": "你的位置",
+        "avatarDirection": "你的方向",
+        "cameraPosition": "摄像头位置",
+        "cameraDirection": "摄像头方向",
+        "context": "游戏上下文",
+        "identity": "游戏身份"
+      },
+      "a11y": {
+        "talking": "正在说话",
+        "metres_other": "{{count}} 米",
+        "underOneMetre": "不到 1 米",
+        "stale_other": "上次听到是在 {{count}} 秒前",
+        "outOfRange": "{{name}}，超出范围，超过 {{max}} 米"
+      }
+    }
   },
   "gamePlugins": {
     "title": "游戏插件",
@@ -1080,7 +1140,10 @@
     "channel": "更新频道",
     "channelHint": "选择 Mumcord 提供的发布类型。候选发布版是下一版本的早期构建。",
     "channels": {
-      "stable": { "name": "稳定版", "hint": "仅正式版本" },
+      "stable": {
+        "name": "稳定版",
+        "hint": "仅正式版本"
+      },
       "releaseCandidates": {
         "name": "候选发布版",
         "hint": "下一版本的早期构建；可能包含错误"

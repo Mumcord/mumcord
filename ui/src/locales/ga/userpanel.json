@@ -84,6 +84,8 @@
     "label": "Socruithe tapa",
     "positional": "Fuaim shuímh",
     "positionalHint": "Guthanna curtha timpeall ort i 3D",
+    "positionalViewer": "Radharc ar fhuaim shuímh",
+    "positionalViewerHint": "Féach cá bhfuil na daoine a chloiseann tú timpeall ort",
     "offerImages": "Tairg íomhánna ar a méid iomlán",
     "offerImagesHint": "Lig do dhaoine eile do bhuníomhánna a lódáil",
     "loadImages": "Lódáil íomhánna ar a méid iomlán",

@@ -19,6 +19,7 @@ import { getApi, type PmRule, type TalkMode, type Theme } from "../../api";
 import { InfoTip } from "../../components/InfoTip";
 import { dndSource, useDnd } from "../dnd/useDnd";
 import { useSettings } from "../settings/useSettings";
+import { openPositionalViewer } from "../positional/viewerStore";
 import "./quicksettings.css";
 
 /** Gap kept between the menu and the window edge. */
@@ -35,8 +36,8 @@ const PM_RULES: readonly PmRule[] = ["everyone", "friendsOnly", "nobody"];
 
 const TALK_MODES: readonly TalkMode[] = ["voiceActivation", "pushToTalk", "continuous"];
 
-/** The switches inside the collapsible Beta group. */
-const BETA_COUNT = 3;
+/** The rows inside the collapsible Beta group. */
+const BETA_COUNT = 4;
 
 const ICON = {
   link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
@@ -50,6 +51,7 @@ const ICON = {
   profile: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 3a4 4 0 1 0 0 8a4 4 0 0 0 0-8z",
   register: "M12 2l8 3v6c0 5-3.5 9-8 11c-4.5-2-8-6-8-11V5zM9 12l2 2l4-4",
   positional: "M3 18v-6a9 9 0 0 1 18 0v6M3 18a2 2 0 0 0 2 2h1v-6H3M21 18a2 2 0 0 1-2 2h-1v-6h3",
+  radar: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 12l5-7",
   chevron: "M9 6l6 6l-6 6",
   image: "M3 5h18v14H3zM3 16l5-5l4 4l3-3l6 6M9 9.5a1 1 0 1 0 0 .01",
 } as const;
@@ -515,6 +517,14 @@ export function QuickSettings({
                     update({
                       positional: { ...settings.positional, enabled: !settings.positional.enabled },
                     });
+                  },
+                )}
+                {actionRow(
+                  ICON.radar,
+                  t("quickSettings.positionalViewer"),
+                  t("quickSettings.positionalViewerHint"),
+                  () => {
+                    openPositionalViewer(menu.opener);
                   },
                 )}
                 {switchRow(

@@ -84,6 +84,8 @@
     "label": "Ajustes rápidos",
     "positional": "Audio posicional",
     "positionalHint": "Voces colocadas en 3D a tu alrededor",
+    "positionalViewer": "Visor de audio posicional",
+    "positionalViewerHint": "Mira dónde están a tu alrededor las personas que oyes",
     "offerImages": "Ofrecer imágenes originales",
     "offerImagesHint": "Otros pueden cargar tus imágenes originales",
     "loadImages": "Cargar imágenes originales",

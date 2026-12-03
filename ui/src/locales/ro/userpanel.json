@@ -84,6 +84,8 @@
     "label": "Setări rapide",
     "positional": "Audio pozițional",
     "positionalHint": "Voci plasate 3D în jurul tău",
+    "positionalViewer": "Vizualizare audio pozițional",
+    "positionalViewerHint": "Vezi unde se află în jurul tău persoanele pe care le auzi",
     "offerImages": "Oferă imagini la dimensiune completă",
     "offerImagesHint": "Lasă-i pe ceilalți să-ți încarce imaginile originale",
     "loadImages": "Încarcă imagini la dimensiune completă",

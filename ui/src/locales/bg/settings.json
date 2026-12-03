@@ -695,7 +695,70 @@
     "sourceGame": "Позиции от: {{source}} – {{game}}",
     "source": "Позиции от: {{source}}",
     "none": "Не е засечена игра",
-    "betaHint": "Резултатите зависят от играта и поддръжката ѝ за добавки."
+    "betaHint": "Резултатите зависят от играта и поддръжката ѝ за добавки.",
+    "showViewer": "Покажи изглед",
+    "viewer": {
+      "title": "Позиционен звук",
+      "close": "Затвори изгледа",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "Наблизо · {{inRange}} от {{total}} в обхват",
+      "direction": {
+        "ahead": "напред",
+        "aheadRight": "напред вдясно",
+        "right": "вдясно",
+        "behindRight": "назад вдясно",
+        "behind": "назад",
+        "behindLeft": "назад вляво",
+        "left": "вляво",
+        "aheadLeft": "напред вляво"
+      },
+      "height": {
+        "above": "{{direction}}, над теб",
+        "below": "{{direction}}, под теб"
+      },
+      "talking": "Говори · {{direction}}",
+      "stale": "{{direction}} · Последно чут преди {{seconds}} с",
+      "outOfRange": "Извън обхват",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Ти",
+      "front": "Напред",
+      "orientation": "Ориентация на картата",
+      "facingUp": "Погледът нагоре",
+      "northUp": "Север нагоре",
+      "range": "Обхват: пълна сила на звука до {{min}} m, тишина след {{max}} m",
+      "legendCone": "Конус = твоят поглед",
+      "legendRing": "Пръстен = говори",
+      "off": "Позиционният звук е изключен",
+      "turnOn": "Включи",
+      "waiting": "Изчакване на игра с Mumble Link",
+      "waitingHint": "Стартирай игра, която поддържа Mumble Link, или добавка за игри на Mumble. Позициите се появяват тук, щом играта ги сподели.",
+      "gamePlugins": "Добавки за игри…",
+      "learnGames": "Научи кои игри работят",
+      "nobody": "Никой наблизо още няма позиция. Позициите на другите пристигат, докато говорят.",
+      "notConnected": "Няма връзка с гласов сървър.",
+      "mapSummary_one": "Карта на {{count}} човек около теб. Списъкът съдържа същата информация.",
+      "mapSummary_other": "Карта на {{count}} души около теб. Списъкът съдържа същата информация.",
+      "details": {
+        "title": "Подробности",
+        "avatarPosition": "Твоята позиция",
+        "avatarDirection": "Твоята посока",
+        "cameraPosition": "Позиция на камерата",
+        "cameraDirection": "Посока на камерата",
+        "context": "Контекст на играта",
+        "identity": "Идентичност в играта"
+      },
+      "a11y": {
+        "talking": "говори",
+        "metres_one": "{{count}} метър",
+        "metres_other": "{{count}} метра",
+        "underOneMetre": "по-малко от 1 метър",
+        "stale_one": "последно чут преди {{count}} секунда",
+        "stale_other": "последно чут преди {{count}} секунди",
+        "outOfRange": "{{name}}, извън обхват, на повече от {{max}} метра"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Добавки за игри",

@@ -695,7 +695,70 @@
     "sourceGame": "Positioner fra: {{source}} – {{game}}",
     "source": "Positioner fra: {{source}}",
     "none": "Intet spil registreret",
-    "betaHint": "Resultatet afhænger af spillet og dets pluginunderstøttelse."
+    "betaHint": "Resultatet afhænger af spillet og dets pluginunderstøttelse.",
+    "showViewer": "Vis oversigt",
+    "viewer": {
+      "title": "Positionslyd",
+      "close": "Luk oversigten",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "I nærheden · {{inRange}} af {{total}} inden for rækkevidde",
+      "direction": {
+        "ahead": "forude",
+        "aheadRight": "forude til højre",
+        "right": "til højre",
+        "behindRight": "bagved til højre",
+        "behind": "bagved",
+        "behindLeft": "bagved til venstre",
+        "left": "til venstre",
+        "aheadLeft": "forude til venstre"
+      },
+      "height": {
+        "above": "{{direction}}, over dig",
+        "below": "{{direction}}, under dig"
+      },
+      "talking": "Taler · {{direction}}",
+      "stale": "{{direction}} · Sidst hørt for {{seconds}} s siden",
+      "outOfRange": "Uden for rækkevidde",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Dig",
+      "front": "Fremad",
+      "orientation": "Kortets retning",
+      "facingUp": "Blikretning opad",
+      "northUp": "Nord opad",
+      "range": "Rækkevidde: fuld lydstyrke op til {{min}} m, lydløs efter {{max}} m",
+      "legendCone": "Kegle = dit synsfelt",
+      "legendRing": "Ring = taler",
+      "off": "Positionslyd er slået fra",
+      "turnOn": "Slå til",
+      "waiting": "Venter på et spil med Mumble Link",
+      "waitingHint": "Start et spil, der understøtter Mumble Link eller et Mumble-spilplugin. Positionerne vises her, så snart spillet deler dem.",
+      "gamePlugins": "Spilplugins…",
+      "learnGames": "Se, hvilke spil der virker",
+      "nobody": "Ingen i nærheden har en position endnu. Andres positioner kommer, mens de taler.",
+      "notConnected": "Ikke forbundet til en taleserver.",
+      "mapSummary_one": "Kort over {{count}} person omkring dig. Listen indeholder de samme oplysninger.",
+      "mapSummary_other": "Kort over {{count}} personer omkring dig. Listen indeholder de samme oplysninger.",
+      "details": {
+        "title": "Detaljer",
+        "avatarPosition": "Din position",
+        "avatarDirection": "Din retning",
+        "cameraPosition": "Kameraposition",
+        "cameraDirection": "Kameraretning",
+        "context": "Spilkontekst",
+        "identity": "Spilidentitet"
+      },
+      "a11y": {
+        "talking": "taler",
+        "metres_one": "{{count}} meter",
+        "metres_other": "{{count}} meter",
+        "underOneMetre": "mindre end 1 meter",
+        "stale_one": "sidst hørt for {{count}} sekund siden",
+        "stale_other": "sidst hørt for {{count}} sekunder siden",
+        "outOfRange": "{{name}}, uden for rækkevidde, mere end {{max}} meter"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Spilplugins",

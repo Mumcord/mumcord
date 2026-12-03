@@ -695,7 +695,70 @@
     "sourceGame": "Pozíciók forrása: {{source}} – {{game}}",
     "source": "Pozíciók forrása: {{source}}",
     "none": "Nem észlelhető játék",
-    "betaHint": "Az eredmény a játéktól és annak bővítménytámogatásától függ."
+    "betaHint": "Az eredmény a játéktól és annak bővítménytámogatásától függ.",
+    "showViewer": "Nézet megjelenítése",
+    "viewer": {
+      "title": "Térhatású hang",
+      "close": "Nézet bezárása",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "Közelben · {{total}} közül {{inRange}} hatótávolságon belül",
+      "direction": {
+        "ahead": "elöl",
+        "aheadRight": "elöl jobbra",
+        "right": "jobbra",
+        "behindRight": "hátul jobbra",
+        "behind": "hátul",
+        "behindLeft": "hátul balra",
+        "left": "balra",
+        "aheadLeft": "elöl balra"
+      },
+      "height": {
+        "above": "{{direction}}, fent",
+        "below": "{{direction}}, lent"
+      },
+      "talking": "Beszél · {{direction}}",
+      "stale": "{{direction}} · Utoljára {{seconds}} mp-cel ezelőtt hallva",
+      "outOfRange": "Hatótávolságon kívül",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Te",
+      "front": "Elöl",
+      "orientation": "Térkép tájolása",
+      "facingUp": "Nézési irány felfelé",
+      "northUp": "Észak felül",
+      "range": "Hatótávolság: teljes hangerő {{min}} m-ig, csend {{max}} m felett",
+      "legendCone": "Kúp = a te látószöged",
+      "legendRing": "Gyűrű = beszél",
+      "off": "A térhatású hang ki van kapcsolva",
+      "turnOn": "Bekapcsolás",
+      "waiting": "Várakozás egy Mumble Linket használó játékra",
+      "waitingHint": "Indíts egy játékot, amely támogatja a Mumble Linket vagy egy Mumble-játékbővítményt. A pozíciók itt jelennek meg, amint a játék megosztja őket.",
+      "gamePlugins": "Játékbővítmények…",
+      "learnGames": "Nézd meg, mely játékok működnek",
+      "nobody": "A közelben senkinek nincs még pozíciója. Mások pozíciója beszéd közben érkezik meg.",
+      "notConnected": "Nincs kapcsolat hangszerverrel.",
+      "mapSummary_one": "Térkép {{count}} személlyel körülötted. A lista ugyanezeket az információkat tartalmazza.",
+      "mapSummary_other": "Térkép {{count}} személlyel körülötted. A lista ugyanezeket az információkat tartalmazza.",
+      "details": {
+        "title": "Részletek",
+        "avatarPosition": "A te pozíciód",
+        "avatarDirection": "A te irányod",
+        "cameraPosition": "Kamera pozíciója",
+        "cameraDirection": "Kamera iránya",
+        "context": "Játék kontextusa",
+        "identity": "Játékazonosító"
+      },
+      "a11y": {
+        "talking": "beszél",
+        "metres_one": "{{count}} méter",
+        "metres_other": "{{count}} méter",
+        "underOneMetre": "kevesebb mint 1 méter",
+        "stale_one": "utoljára {{count}} másodperccel ezelőtt hallva",
+        "stale_other": "utoljára {{count}} másodperccel ezelőtt hallva",
+        "outOfRange": "{{name}}, hatótávolságon kívül, több mint {{max}} méter"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Játékbővítmények",

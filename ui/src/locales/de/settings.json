@@ -695,7 +695,70 @@
     "sourceGame": "Positionen von: {{source}} – {{game}}",
     "source": "Positionen von: {{source}}",
     "none": "Kein Spiel erkannt",
-    "betaHint": "Das Ergebnis hängt vom Spiel und seiner Plugin-Unterstützung ab."
+    "betaHint": "Das Ergebnis hängt vom Spiel und seiner Plugin-Unterstützung ab.",
+    "showViewer": "Ansicht anzeigen",
+    "viewer": {
+      "title": "Positionsabhängiger Ton",
+      "close": "Ansicht schließen",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "In der Nähe · {{inRange}} von {{total}} in Reichweite",
+      "direction": {
+        "ahead": "vorn",
+        "aheadRight": "vorn rechts",
+        "right": "rechts",
+        "behindRight": "hinten rechts",
+        "behind": "hinten",
+        "behindLeft": "hinten links",
+        "left": "links",
+        "aheadLeft": "vorn links"
+      },
+      "height": {
+        "above": "{{direction}}, oben",
+        "below": "{{direction}}, unten"
+      },
+      "talking": "Spricht · {{direction}}",
+      "stale": "{{direction}} · Zuletzt gehört vor {{seconds}} s",
+      "outOfRange": "Außer Reichweite",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Du",
+      "front": "Vorn",
+      "orientation": "Kartenausrichtung",
+      "facingUp": "Blickrichtung oben",
+      "northUp": "Norden oben",
+      "range": "Reichweite: volle Lautstärke bis {{min}} m, still ab {{max}} m",
+      "legendCone": "Kegel = dein Blickfeld",
+      "legendRing": "Ring = spricht",
+      "off": "Positionsabhängiger Ton ist aus",
+      "turnOn": "Einschalten",
+      "waiting": "Warte auf ein Spiel mit Mumble Link",
+      "waitingHint": "Starte ein Spiel, das Mumble Link oder ein Mumble-Spiel-Plugin unterstützt. Die Positionen erscheinen hier, sobald das Spiel sie teilt.",
+      "gamePlugins": "Spiel-Plugins…",
+      "learnGames": "Welche Spiele funktionieren",
+      "nobody": "Niemand in der Nähe hat schon eine Position. Die Positionen anderer kommen an, während sie sprechen.",
+      "notConnected": "Nicht mit einem Sprachserver verbunden.",
+      "mapSummary_one": "Karte mit {{count}} Person um dich herum. Die Liste enthält dieselben Informationen.",
+      "mapSummary_other": "Karte mit {{count}} Personen um dich herum. Die Liste enthält dieselben Informationen.",
+      "details": {
+        "title": "Details",
+        "avatarPosition": "Deine Position",
+        "avatarDirection": "Deine Richtung",
+        "cameraPosition": "Kameraposition",
+        "cameraDirection": "Kamerarichtung",
+        "context": "Spielkontext",
+        "identity": "Spielidentität"
+      },
+      "a11y": {
+        "talking": "spricht",
+        "metres_one": "{{count}} Meter",
+        "metres_other": "{{count}} Meter",
+        "underOneMetre": "weniger als 1 Meter",
+        "stale_one": "zuletzt gehört vor {{count}} Sekunde",
+        "stale_other": "zuletzt gehört vor {{count}} Sekunden",
+        "outOfRange": "{{name}}, außer Reichweite, mehr als {{max}} Meter"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Spiel-Plugins",

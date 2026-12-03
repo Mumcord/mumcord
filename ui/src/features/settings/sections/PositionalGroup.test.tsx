@@ -6,6 +6,7 @@ import { applyLanguage } from "../../../i18n";
 import { QuickSettings } from "../../userpanel/QuickSettings";
 import { useSettings } from "../useSettings";
 import { PositionalGroup } from "./PositionalGroup";
+import { closePositionalViewer, isPositionalViewerOpen } from "../../positional/viewerStore";
 
 let api: MockApi;
 let settings: Settings;
@@ -39,6 +40,13 @@ function lastSaved(): boolean | undefined {
 const SWITCH = { name: "Positional audio Beta feature" };
 
 describe("PositionalGroup", () => {
+  it("opens the viewer from Show viewer (FR-25.26)", () => {
+    render(<PositionalGroup settings={settings} update={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Show viewer" }));
+    expect(isPositionalViewerOpen()).toBe(true);
+    closePositionalViewer();
+  });
+
   it("is off by default and turns positional audio on", () => {
     const update = vi.fn();
     render(<PositionalGroup settings={settings} update={update} />);
@@ -46,7 +54,7 @@ describe("PositionalGroup", () => {
     expect(toggle).not.toBeChecked();
     fireEvent.click(toggle);
     expect(update).toHaveBeenCalledWith({
-      positional: { enabled: true, minDistance: 1, maxDistance: 15 },
+      positional: { enabled: true, minDistance: 1, maxDistance: 15, viewerOrientation: "facingUp" },
     });
   });
 
@@ -56,7 +64,12 @@ describe("PositionalGroup", () => {
     const max = screen.getByLabelText("Silent beyond (metres)");
     fireEvent.change(max, { target: { value: "40" } });
     expect(update).toHaveBeenLastCalledWith({
-      positional: { enabled: false, minDistance: 1, maxDistance: 40 },
+      positional: {
+        enabled: false,
+        minDistance: 1,
+        maxDistance: 40,
+        viewerOrientation: "facingUp",
+      },
     });
     expect(screen.queryByRole("alert")).toBeNull();
 

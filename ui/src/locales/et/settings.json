@@ -695,7 +695,70 @@
     "sourceGame": "Positsioonid allikast: {{source}} – {{game}}",
     "source": "Positsioonid allikast: {{source}}",
     "none": "Mängu ei tuvastatud",
-    "betaHint": "Tulemused sõltuvad mängust ja selle pluginatoest."
+    "betaHint": "Tulemused sõltuvad mängust ja selle pluginatoest.",
+    "showViewer": "Näita vaadet",
+    "viewer": {
+      "title": "Positsiooniheli",
+      "close": "Sulge vaade",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "Läheduses · {{inRange}} / {{total}} on ulatuses",
+      "direction": {
+        "ahead": "ees",
+        "aheadRight": "ees paremal",
+        "right": "paremal",
+        "behindRight": "taga paremal",
+        "behind": "taga",
+        "behindLeft": "taga vasakul",
+        "left": "vasakul",
+        "aheadLeft": "ees vasakul"
+      },
+      "height": {
+        "above": "{{direction}}, kõrgemal",
+        "below": "{{direction}}, madalamal"
+      },
+      "talking": "Räägib · {{direction}}",
+      "stale": "{{direction}} · Viimati kuuldud {{seconds}} s tagasi",
+      "outOfRange": "Ulatusest väljas",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Sina",
+      "front": "Ees",
+      "orientation": "Kaardi suund",
+      "facingUp": "Vaatesuund üles",
+      "northUp": "Põhi üleval",
+      "range": "Ulatus: täishelitugevus kuni {{min}} m, vaikus alates {{max}} m",
+      "legendCone": "Koonus = sinu vaade",
+      "legendRing": "Rõngas = räägib",
+      "off": "Positsiooniheli on välja lülitatud",
+      "turnOn": "Lülita sisse",
+      "waiting": "Ootan Mumble Linkiga mängu",
+      "waitingHint": "Käivita mäng, mis toetab Mumble Linki või Mumble'i mängupluginat. Positsioonid ilmuvad siia kohe, kui mäng neid jagab.",
+      "gamePlugins": "Mängupluginad…",
+      "learnGames": "Vaata, millised mängud töötavad",
+      "nobody": "Kellelgi läheduses pole veel positsiooni. Teiste positsioonid saabuvad nende rääkimise ajal.",
+      "notConnected": "Hääleserveriga pole ühendatud.",
+      "mapSummary_one": "Kaart {{count}} inimesega sinu ümber. Loend sisaldab sama teavet.",
+      "mapSummary_other": "Kaart {{count}} inimesega sinu ümber. Loend sisaldab sama teavet.",
+      "details": {
+        "title": "Üksikasjad",
+        "avatarPosition": "Sinu positsioon",
+        "avatarDirection": "Sinu suund",
+        "cameraPosition": "Kaamera positsioon",
+        "cameraDirection": "Kaamera suund",
+        "context": "Mängu kontekst",
+        "identity": "Mängu identiteet"
+      },
+      "a11y": {
+        "talking": "räägib",
+        "metres_one": "{{count}} meeter",
+        "metres_other": "{{count}} meetrit",
+        "underOneMetre": "vähem kui 1 meeter",
+        "stale_one": "viimati kuuldud {{count}} sekund tagasi",
+        "stale_other": "viimati kuuldud {{count}} sekundit tagasi",
+        "outOfRange": "{{name}}, ulatusest väljas, rohkem kui {{max}} meetrit"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Mängupluginad",

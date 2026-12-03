@@ -695,7 +695,70 @@
     "sourceGame": "Positions from: {{source}} – {{game}}",
     "source": "Positions from: {{source}}",
     "none": "No game detected",
-    "betaHint": "Results depend on the game and its plugin support."
+    "betaHint": "Results depend on the game and its plugin support.",
+    "showViewer": "Show viewer",
+    "viewer": {
+      "title": "Positional audio",
+      "close": "Close viewer",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "Nearby · {{inRange}} of {{total}} in range",
+      "direction": {
+        "ahead": "ahead",
+        "aheadRight": "ahead right",
+        "right": "right",
+        "behindRight": "behind right",
+        "behind": "behind",
+        "behindLeft": "behind left",
+        "left": "left",
+        "aheadLeft": "ahead left"
+      },
+      "height": {
+        "above": "{{direction}}, above",
+        "below": "{{direction}}, below"
+      },
+      "talking": "Talking · {{direction}}",
+      "stale": "{{direction}} · Last heard {{seconds}} s ago",
+      "outOfRange": "Out of range",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "You",
+      "front": "Front",
+      "orientation": "Map orientation",
+      "facingUp": "Facing up",
+      "northUp": "North up",
+      "range": "Range: full volume to {{min}} m, silent beyond {{max}} m",
+      "legendCone": "Cone = your view",
+      "legendRing": "Ring = talking",
+      "off": "Positional audio is off",
+      "turnOn": "Turn on",
+      "waiting": "Waiting for a game with Mumble Link",
+      "waitingHint": "Start a game that supports Mumble Link or a Mumble game plugin. Positions show up here as soon as it shares them.",
+      "gamePlugins": "Game plugins…",
+      "learnGames": "Learn which games work",
+      "nobody": "Nobody nearby has a position yet. Positions of others arrive while they talk.",
+      "notConnected": "Not connected to a voice server.",
+      "mapSummary_one": "Map of {{count}} person around you. The list has the same information.",
+      "mapSummary_other": "Map of {{count}} people around you. The list has the same information.",
+      "details": {
+        "title": "Details",
+        "avatarPosition": "Your position",
+        "avatarDirection": "Your direction",
+        "cameraPosition": "Camera position",
+        "cameraDirection": "Camera direction",
+        "context": "Game context",
+        "identity": "Game identity"
+      },
+      "a11y": {
+        "talking": "talking",
+        "metres_one": "{{count}} metre",
+        "metres_other": "{{count}} metres",
+        "underOneMetre": "less than 1 metre",
+        "stale_one": "last heard {{count}} second ago",
+        "stale_other": "last heard {{count}} seconds ago",
+        "outOfRange": "{{name}}, out of range, more than {{max}} metres"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Game plugins",

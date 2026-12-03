@@ -84,6 +84,8 @@
     "label": "Brze postavke",
     "positional": "Pozicijski zvuk",
     "positionalHint": "Glasovi raspoređeni u 3D oko tebe",
+    "positionalViewer": "Pregled pozicijskog zvuka",
+    "positionalViewerHint": "Vidi gdje se oko tebe nalaze osobe koje čuješ",
     "offerImages": "Nudi slike pune veličine",
     "offerImagesHint": "Dopusti drugima da učitaju tvoje originalne slike",
     "loadImages": "Učitavaj slike pune veličine",

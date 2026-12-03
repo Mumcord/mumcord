@@ -84,6 +84,8 @@
     "label": "Greitieji nustatymai",
     "positional": "Pozicinis garsas",
     "positionalHint": "Balsai išdėstomi 3D erdvėje aplink tave",
+    "positionalViewer": "Pozicinio garso rodinys",
+    "positionalViewerHint": "Pažiūrėk, kur aplink tave yra žmonės, kuriuos girdi",
     "offerImages": "Siūlyti pilno dydžio paveikslėlius",
     "offerImagesHint": "Leisti kitiems įkelti tavo originalius paveikslėlius",
     "loadImages": "Įkelti pilno dydžio paveikslėlius",

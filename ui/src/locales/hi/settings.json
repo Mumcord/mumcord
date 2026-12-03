@@ -695,7 +695,70 @@
     "sourceGame": "पोज़िशन का स्रोत: {{source}} – {{game}}",
     "source": "पोज़िशन का स्रोत: {{source}}",
     "none": "कोई गेम नहीं मिला",
-    "betaHint": "नतीजे गेम और उसके प्लगइन सपोर्ट पर निर्भर करते हैं।"
+    "betaHint": "नतीजे गेम और उसके प्लगइन सपोर्ट पर निर्भर करते हैं।",
+    "showViewer": "व्यूअर दिखाएँ",
+    "viewer": {
+      "title": "पोज़िशनल ऑडियो",
+      "close": "व्यूअर बंद करें",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "आसपास · {{total}} में से {{inRange}} रेंज में",
+      "direction": {
+        "ahead": "सामने",
+        "aheadRight": "सामने दाईं ओर",
+        "right": "दाईं ओर",
+        "behindRight": "पीछे दाईं ओर",
+        "behind": "पीछे",
+        "behindLeft": "पीछे बाईं ओर",
+        "left": "बाईं ओर",
+        "aheadLeft": "सामने बाईं ओर"
+      },
+      "height": {
+        "above": "{{direction}}, ऊपर",
+        "below": "{{direction}}, नीचे"
+      },
+      "talking": "बोल रहे हैं · {{direction}}",
+      "stale": "{{direction}} · आख़िरी बार {{seconds}} सेकंड पहले सुना गया",
+      "outOfRange": "रेंज से बाहर",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "आप",
+      "front": "आगे",
+      "orientation": "मैप की दिशा",
+      "facingUp": "ऊपर की ओर देखते हुए",
+      "northUp": "उत्तर ऊपर",
+      "range": "रेंज: {{min}} m तक पूरा वॉल्यूम, {{max}} m के बाद शांत",
+      "legendCone": "कोण = आपका दृश्य",
+      "legendRing": "घेरा = बोल रहे हैं",
+      "off": "पोज़िशनल ऑडियो बंद है",
+      "turnOn": "चालू करें",
+      "waiting": "Mumble Link वाले गेम का इंतज़ार है",
+      "waitingHint": "ऐसा गेम शुरू करें जो Mumble Link या Mumble गेम प्लगइन को सपोर्ट करता हो। गेम के पोज़िशन शेयर करते ही वे यहाँ दिखने लगेंगे।",
+      "gamePlugins": "गेम प्लगइन…",
+      "learnGames": "जानें कौन-से गेम काम करते हैं",
+      "nobody": "आसपास किसी की पोज़िशन अभी तक नहीं है। दूसरों की पोज़िशन उनके बोलते समय आती है।",
+      "notConnected": "वॉइस सर्वर से कनेक्ट नहीं है।",
+      "mapSummary_one": "आपके आसपास {{count}} व्यक्ति का मैप। सूची में यही जानकारी है।",
+      "mapSummary_other": "आपके आसपास {{count}} लोगों का मैप। सूची में यही जानकारी है।",
+      "details": {
+        "title": "विवरण",
+        "avatarPosition": "आपकी पोज़िशन",
+        "avatarDirection": "आपकी दिशा",
+        "cameraPosition": "कैमरे की पोज़िशन",
+        "cameraDirection": "कैमरे की दिशा",
+        "context": "गेम संदर्भ",
+        "identity": "गेम पहचान"
+      },
+      "a11y": {
+        "talking": "बोल रहे हैं",
+        "metres_one": "{{count}} मीटर",
+        "metres_other": "{{count}} मीटर",
+        "underOneMetre": "1 मीटर से कम",
+        "stale_one": "आख़िरी बार {{count}} सेकंड पहले सुना गया",
+        "stale_other": "आख़िरी बार {{count}} सेकंड पहले सुना गया",
+        "outOfRange": "{{name}}, रेंज से बाहर, {{max}} मीटर से ज़्यादा दूर"
+      }
+    }
   },
   "gamePlugins": {
     "title": "गेम प्लगइन",

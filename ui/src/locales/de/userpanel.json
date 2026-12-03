@@ -84,6 +84,8 @@
     "label": "Schnelleinstellungen",
     "positional": "Positionsabhängiger Ton",
     "positionalHint": "Stimmen werden in 3D um dich verteilt",
+    "positionalViewer": "Ansicht für Positionston",
+    "positionalViewerHint": "Sieh, wo die Leute, die du hörst, um dich herum sind",
     "offerImages": "Originalbilder anbieten",
     "offerImagesHint": "Andere dürfen deine Originalbilder laden",
     "loadImages": "Originalbilder laden",

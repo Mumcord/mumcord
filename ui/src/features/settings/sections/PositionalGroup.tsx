@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BetaBadge } from "../../../components/BetaBadge";
 import { usePositionalStatus } from "../../positional/usePositionalStatus";
+import { openPositionalViewer } from "../../positional/viewerStore";
 import { Group } from "../components/Section";
 import { Switch } from "../components/Switch";
 import type { SettingsSectionProps } from "./types";
@@ -33,8 +34,8 @@ function useStatusLine(): string | null {
 }
 
 /**
- * Positional audio (FR-1.41, FR-1.43): on/off, the distance range and where positions come
- * from right now. The same switch is in the quick settings. The game plugins have their
+ * Positional audio (FR-1.41, FR-1.43, FR-25.26): on/off, the distance range, where positions
+ * come from right now and the button that opens the viewer. The same switch is in the quick settings. The game plugins have their
  * own group next to this one.
  */
 export function PositionalGroup({ settings, update }: SettingsSectionProps) {
@@ -116,11 +117,22 @@ export function PositionalGroup({ settings, update }: SettingsSectionProps) {
           {t("positional.invalid")}
         </p>
       )}
-      {line !== null && (
-        <p className="settings-hint" role="status">
-          {line}
-        </p>
-      )}
+      <div className="settings-positional-status">
+        {line !== null && (
+          <p className="settings-hint" role="status">
+            {line}
+          </p>
+        )}
+        <button
+          type="button"
+          className="button"
+          onClick={(event) => {
+            openPositionalViewer(event.currentTarget);
+          }}
+        >
+          {t("positional.showViewer")}
+        </button>
+      </div>
     </Group>
   );
 }
