@@ -1095,7 +1095,15 @@
     "tryIt": "Prova",
     "tryItHint": "Läser upp en exempelmening med de här inställningarna.",
     "test": "Test",
-    "footnote": "Stör ej tystar även uppläsningen. Meddelanden från personer som du har tystat för dig själv läses aldrig upp. Ljudet spelas på systemets standardutenhet."
+    "footnote": "Stör ej tystar även uppläsningen. Meddelanden från personer som du har tystat för dig själv läses aldrig upp. Ljudet spelas på systemets standardutenhet.",
+    "joins": "Någon kommer in i eller lämnar min kanal",
+    "shares": "Någon startar en skärmdelning eller watch party",
+    "systemMessages": "Server- och systemmeddelanden",
+    "notice": {
+      "global": "Uppläsning är på. Stoppa den när du vill med {{key}}.",
+      "focused": "Uppläsning är på. Stoppa den när du vill med {{key}} medan Mumcord är i förgrunden. Välj en tangent som fungerar överallt under Inställningar → Kortkommandon.",
+      "noKey": "Uppläsning är på. Välj en tangent för att stoppa den under Inställningar → Kortkommandon."
+    }
   },
   "dnd": {
     "title": "Stör ej",
@@ -1357,7 +1365,8 @@
       "openPositionalViewer": "Öppna vyn för positionsljud",
       "openQuickSettings": "Öppna snabbinställningar",
       "openMumcord": "Öppna Mumcord",
-      "toggleRecording": "Starta / stoppa inspelning"
+      "toggleRecording": "Starta / stoppa inspelning",
+      "stopReading": "Stoppa uppläsning"
     },
     "pushToTalkHint": "Skickar medan tangenterna hålls nere",
     "pushToTalkOff": "Används när pratläget under Röst är Push-to-talk",

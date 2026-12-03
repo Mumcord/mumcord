@@ -482,5 +482,16 @@
     "showPath": "Arată {{path}} în lista de canale",
     "copy": "Copiază numele",
     "menu": "Canal {{channel}}"
+  },
+  "reading": {
+    "label": "Se citește cu voce tare",
+    "skip": "Sari",
+    "skipLabel": "Sari peste acest mesaj",
+    "stopAll": "Oprește tot",
+    "stopAllLabel": "Oprește citirea și golește coada",
+    "waiting": "Așteaptă să fie citit",
+    "waitingMore": "Așteaptă să fie citit · încă {{number}} în coadă",
+    "skipped": "Sărit",
+    "stopped": "Citire oprită"
   }
 }

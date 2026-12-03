@@ -482,5 +482,16 @@
     "showPath": "Mostrar {{path}} en la lista de canales",
     "copy": "Copiar nombre",
     "menu": "Canal {{channel}}"
+  },
+  "reading": {
+    "label": "Leyendo en voz alta",
+    "skip": "Saltar",
+    "skipLabel": "Saltar este mensaje",
+    "stopAll": "Detener todo",
+    "stopAllLabel": "Detener la lectura y vaciar la cola",
+    "waiting": "Esperando a ser leído",
+    "waitingMore": "Esperando a ser leído · {{number}} más en la cola",
+    "skipped": "Saltado",
+    "stopped": "Lectura detenida"
   }
 }

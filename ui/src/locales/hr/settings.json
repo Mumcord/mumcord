@@ -1104,7 +1104,15 @@
     "tryIt": "Isprobaj",
     "tryItHint": "Čita probnu rečenicu s ovim postavkama.",
     "test": "Test",
-    "footnote": "Ne ometaj utišava i čitanje naglas. Poruke osoba koje si utišao samo za sebe nikad se ne čitaju. Zvuk se reproducira na zadanom izlaznom uređaju tvog sustava."
+    "footnote": "Ne ometaj utišava i čitanje naglas. Poruke osoba koje si utišao samo za sebe nikad se ne čitaju. Zvuk se reproducira na zadanom izlaznom uređaju tvog sustava.",
+    "joins": "Netko dođe u moj kanal ili ga napusti",
+    "shares": "Netko pokrene dijeljenje zaslona ili zajedničko gledanje",
+    "systemMessages": "Poruke poslužitelja i sustava",
+    "notice": {
+      "global": "Čitanje naglas je uključeno. Zaustavi ga bilo kada tipkom {{key}}.",
+      "focused": "Čitanje naglas je uključeno. Zaustavi ga bilo kada tipkom {{key}} dok je Mumcord u prvom planu. Tipku koja radi svugdje postavi u Postavke → Prečaci.",
+      "noKey": "Čitanje naglas je uključeno. Tipku za zaustavljanje postavi u Postavke → Prečaci."
+    }
   },
   "dnd": {
     "title": "Ne ometaj",
@@ -1369,7 +1377,8 @@
       "openPositionalViewer": "Otvori pregled pozicijskog zvuka",
       "openQuickSettings": "Otvori brze postavke",
       "openMumcord": "Otvori Mumcord",
-      "toggleRecording": "Pokreni / zaustavi snimanje"
+      "toggleRecording": "Pokreni / zaustavi snimanje",
+      "stopReading": "Zaustavi čitanje naglas"
     },
     "pushToTalkHint": "Šalje dok držiš tipke",
     "pushToTalkOff": "Koristi se kad je način govora u odjeljku Glas postavljen na Push-to-talk",

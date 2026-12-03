@@ -6,5 +6,16 @@
   "image": "afbeelding",
   "link": "link",
   "andMore": "… en meer.",
-  "test": "Zo leest Mumcord berichten hardop voor."
+  "test": "Zo leest Mumcord berichten hardop voor.",
+  "joined": "{{name}} kwam binnen.",
+  "left": "{{name}} ging weg.",
+  "burst": "Meerdere mensen kwamen binnen of gingen weg.",
+  "screenShare": "{{name}} is een schermdeling gestart.",
+  "watchParty": "{{name}} is een watchparty gestart.",
+  "serverMessage": "Serverbericht: {{text}}",
+  "moved": "Je bent verplaatst naar {{channel}}.",
+  "kicked": "Je bent van {{server}} gekickt.",
+  "banned": "Je bent van {{server}} verbannen.",
+  "connectionLost": "Verbinding met {{server}} verbroken.",
+  "connectionBack": "Weer verbonden met {{server}}."
 }

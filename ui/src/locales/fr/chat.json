@@ -482,5 +482,16 @@
     "showPath": "Afficher {{path}} dans la liste des salons",
     "copy": "Copier le nom",
     "menu": "Salon {{channel}}"
+  },
+  "reading": {
+    "label": "Lecture à voix haute",
+    "skip": "Passer",
+    "skipLabel": "Passer ce message",
+    "stopAll": "Tout arrêter",
+    "stopAllLabel": "Arrêter la lecture et vider la file",
+    "waiting": "En attente de lecture",
+    "waitingMore": "En attente de lecture · encore {{number}} dans la file",
+    "skipped": "Passé",
+    "stopped": "Lecture arrêtée"
   }
 }

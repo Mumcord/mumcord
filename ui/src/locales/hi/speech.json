@@ -6,5 +6,16 @@
   "image": "तस्वीर",
   "link": "लिंक",
   "andMore": "… और भी।",
-  "test": "Mumcord इस तरह मैसेज ज़ोर से पढ़ता है।"
+  "test": "Mumcord इस तरह मैसेज ज़ोर से पढ़ता है।",
+  "joined": "{{name}} आ गए।",
+  "left": "{{name}} चले गए।",
+  "burst": "कई लोग आए या गए।",
+  "screenShare": "{{name}} ने स्क्रीन शेयर शुरू किया।",
+  "watchParty": "{{name}} ने वॉच पार्टी शुरू की।",
+  "serverMessage": "सर्वर का मैसेज: {{text}}",
+  "moved": "आपको {{channel}} में भेजा गया।",
+  "kicked": "आपको {{server}} से निकाला गया।",
+  "banned": "आपको {{server}} पर बैन किया गया।",
+  "connectionLost": "{{server}} से कनेक्शन टूट गया।",
+  "connectionBack": "{{server}} से फिर से जुड़ गए।"
 }

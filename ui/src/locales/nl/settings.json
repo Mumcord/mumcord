@@ -1095,7 +1095,15 @@
     "tryIt": "Uitproberen",
     "tryItHint": "Leest een voorbeeldzin voor met deze instellingen.",
     "test": "Test",
-    "footnote": "Niet storen dempt ook het voorlezen. Berichten van mensen die je voor jezelf hebt gedempt worden nooit voorgelezen. Het afspelen gebeurt op het standaard-uitvoerapparaat van je systeem."
+    "footnote": "Niet storen dempt ook het voorlezen. Berichten van mensen die je voor jezelf hebt gedempt worden nooit voorgelezen. Het afspelen gebeurt op het standaard-uitvoerapparaat van je systeem.",
+    "joins": "Iemand komt in of verlaat mijn kanaal",
+    "shares": "Iemand start een schermdeling of watchparty",
+    "systemMessages": "Server- en systeemberichten",
+    "notice": {
+      "global": "Voorlezen staat aan. Stop het op elk moment met {{key}}.",
+      "focused": "Voorlezen staat aan. Stop het op elk moment met {{key}} zolang Mumcord op de voorgrond staat. Stel een toets in die overal werkt via Instellingen → Sneltoetsen.",
+      "noKey": "Voorlezen staat aan. Stel via Instellingen → Sneltoetsen een toets in om het te stoppen."
+    }
   },
   "dnd": {
     "title": "Niet storen",
@@ -1357,7 +1365,8 @@
       "openPositionalViewer": "Weergave van positionele audio openen",
       "openQuickSettings": "Snelle instellingen openen",
       "openMumcord": "Mumcord openen",
-      "toggleRecording": "Opname starten / stoppen"
+      "toggleRecording": "Opname starten / stoppen",
+      "stopReading": "Voorlezen stoppen"
     },
     "pushToTalkHint": "Verzendt zolang de toetsen ingedrukt zijn",
     "pushToTalkOff": "Wordt gebruikt als de praatmodus bij Spraak push-to-talk is",

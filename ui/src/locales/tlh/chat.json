@@ -464,5 +464,16 @@
     "showPath": "Qum He tetlhDaq {{path}} yI'ang",
     "copy": "pong yIghItlhqa'",
     "menu": "Qum He {{channel}}"
+  },
+  "reading": {
+    "label": "QInmey jatlhtaH",
+    "skip": "yIpoD",
+    "skipLabel": "QIn yIpoD",
+    "stopAll": "Hoch yImev",
+    "stopAllLabel": "QInmey jatlh yImev 'ej tlheghmey yIchIm",
+    "waiting": "laDlu'meH loS",
+    "waitingMore": "laDlu'meH loS · tlheghDaq {{number}} latlh",
+    "skipped": "poDlu'",
+    "stopped": "jatlh mev"
   }
 }

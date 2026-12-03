@@ -1095,7 +1095,15 @@
     "tryIt": "Prøv",
     "tryItHint": "Læser en eksempelsætning højt med disse indstillinger.",
     "test": "Test",
-    "footnote": "Forstyr ikke gør også højtlæsningen lydløs. Beskeder fra personer, du har slået fra for dig selv, bliver aldrig læst. Lyden afspilles på dit systems standardudgangsenhed."
+    "footnote": "Forstyr ikke gør også højtlæsningen lydløs. Beskeder fra personer, du har slået fra for dig selv, bliver aldrig læst. Lyden afspilles på dit systems standardudgangsenhed.",
+    "joins": "Nogen kommer ind i eller forlader min kanal",
+    "shares": "Nogen starter en skærmdeling eller watch party",
+    "systemMessages": "Server- og systembeskeder",
+    "notice": {
+      "global": "Højtlæsning er slået til. Stop den når som helst med {{key}}.",
+      "focused": "Højtlæsning er slået til. Stop den når som helst med {{key}}, mens Mumcord er forrest. Vælg en tast, der virker overalt, under Indstillinger → Genveje.",
+      "noKey": "Højtlæsning er slået til. Vælg en tast til at stoppe den under Indstillinger → Genveje."
+    }
   },
   "dnd": {
     "title": "Forstyr ikke",
@@ -1357,7 +1365,8 @@
       "openPositionalViewer": "Åbn oversigt over positionslyd",
       "openQuickSettings": "Åbn hurtige indstillinger",
       "openMumcord": "Åbn Mumcord",
-      "toggleRecording": "Start / stop optagelse"
+      "toggleRecording": "Start / stop optagelse",
+      "stopReading": "Stop højtlæsning"
     },
     "pushToTalkHint": "Sender, mens tasterne holdes nede",
     "pushToTalkOff": "Bruges, når taletilstanden under Tale og lyd er push-to-talk",

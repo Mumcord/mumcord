@@ -491,5 +491,16 @@
     "showPath": "Pokaži {{path}} na seznamu kanalov",
     "copy": "Kopiraj ime",
     "menu": "Kanal {{channel}}"
+  },
+  "reading": {
+    "label": "Glasno branje",
+    "skip": "Preskoči",
+    "skipLabel": "Preskoči to sporočilo",
+    "stopAll": "Ustavi vse",
+    "stopAllLabel": "Ustavi glasno branje in izprazni vrsto",
+    "waiting": "Čaka na branje",
+    "waitingMore": "Čaka na branje · v vrsti še {{number}}",
+    "skipped": "Preskočeno",
+    "stopped": "Branje ustavljeno"
   }
 }

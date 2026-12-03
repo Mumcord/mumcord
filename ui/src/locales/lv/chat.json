@@ -482,5 +482,16 @@
     "showPath": "Rādīt {{path}} kanālu sarakstā",
     "copy": "Kopēt nosaukumu",
     "menu": "Kanāls {{channel}}"
+  },
+  "reading": {
+    "label": "Lasa skaļi",
+    "skip": "Izlaist",
+    "skipLabel": "Izlaist šo ziņu",
+    "stopAll": "Apturēt visu",
+    "stopAllLabel": "Apturēt lasīšanu skaļi un iztukšot rindu",
+    "waiting": "Gaida nolasīšanu",
+    "waitingMore": "Gaida nolasīšanu · rindā vēl {{number}}",
+    "skipped": "Izlaists",
+    "stopped": "Lasīšana apturēta"
   }
 }

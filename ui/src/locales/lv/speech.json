@@ -6,5 +6,16 @@
   "image": "attēls",
   "link": "saite",
   "andMore": "… un vēl.",
-  "test": "Tā Mumcord skaļi lasa ziņas."
+  "test": "Tā Mumcord skaļi lasa ziņas.",
+  "joined": "{{name}} pievienojās.",
+  "left": "{{name}} aizgāja.",
+  "burst": "Vairāki cilvēki pievienojās vai aizgāja.",
+  "screenShare": "{{name}} sāka ekrāna kopīgošanu.",
+  "watchParty": "{{name}} sāka kopīgo skatīšanos.",
+  "serverMessage": "Servera ziņa: {{text}}",
+  "moved": "Tevi pārvietoja uz {{channel}}.",
+  "kicked": "Tevi izmeta no {{server}}.",
+  "banned": "Tev aizliedza piekļuvi {{server}}.",
+  "connectionLost": "Savienojums ar {{server}} zaudēts.",
+  "connectionBack": "Atkal savienots ar {{server}}."
 }

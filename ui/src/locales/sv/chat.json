@@ -473,5 +473,16 @@
     "showPath": "Visa {{path}} i kanallistan",
     "copy": "Kopiera namn",
     "menu": "Kanal {{channel}}"
+  },
+  "reading": {
+    "label": "Läser upp",
+    "skip": "Hoppa över",
+    "skipLabel": "Hoppa över det här meddelandet",
+    "stopAll": "Stoppa allt",
+    "stopAllLabel": "Stoppa uppläsning och töm kön",
+    "waiting": "Väntar på uppläsning",
+    "waitingMore": "Väntar på uppläsning · {{number}} till i kön",
+    "skipped": "Överhoppat",
+    "stopped": "Uppläsning stoppad"
   }
 }

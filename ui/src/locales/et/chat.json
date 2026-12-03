@@ -473,5 +473,16 @@
     "showPath": "Näita {{path}} kanalite loendis",
     "copy": "Kopeeri nimi",
     "menu": "Kanal {{channel}}"
+  },
+  "reading": {
+    "label": "Loen ette",
+    "skip": "Jäta vahele",
+    "skipLabel": "Jäta see sõnum vahele",
+    "stopAll": "Peata kõik",
+    "stopAllLabel": "Peata ettelugemine ja tühjenda järjekord",
+    "waiting": "Ootab ettelugemist",
+    "waitingMore": "Ootab ettelugemist · järjekorras veel {{number}}",
+    "skipped": "Vahele jäetud",
+    "stopped": "Ettelugemine peatatud"
   }
 }

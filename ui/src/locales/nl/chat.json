@@ -473,5 +473,16 @@
     "showPath": "{{path}} tonen in kanaallijst",
     "copy": "Naam kopiëren",
     "menu": "Kanaal {{channel}}"
+  },
+  "reading": {
+    "label": "Wordt voorgelezen",
+    "skip": "Overslaan",
+    "skipLabel": "Dit bericht overslaan",
+    "stopAll": "Alles stoppen",
+    "stopAllLabel": "Voorlezen stoppen en de wachtrij legen",
+    "waiting": "Wacht op voorlezen",
+    "waitingMore": "Wacht op voorlezen · nog {{number}} in de wachtrij",
+    "skipped": "Overgeslagen",
+    "stopped": "Voorlezen gestopt"
   }
 }

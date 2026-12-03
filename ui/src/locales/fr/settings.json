@@ -1104,7 +1104,15 @@
     "tryIt": "Essayer",
     "tryItHint": "Lit une phrase d’exemple avec ces réglages.",
     "test": "Test",
-    "footnote": "Ne pas déranger coupe aussi la lecture à voix haute. Les messages des personnes que tu as rendues muettes pour toi ne sont jamais lus. La lecture passe par le périphérique de sortie par défaut de ton système."
+    "footnote": "Ne pas déranger coupe aussi la lecture à voix haute. Les messages des personnes que tu as rendues muettes pour toi ne sont jamais lus. La lecture passe par le périphérique de sortie par défaut de ton système.",
+    "joins": "Quelqu’un rejoint ou quitte mon salon",
+    "shares": "Quelqu’un lance un partage d’écran ou une watch party",
+    "systemMessages": "Messages du serveur et du système",
+    "notice": {
+      "global": "La lecture à voix haute est activée. Arrête-la à tout moment avec {{key}}.",
+      "focused": "La lecture à voix haute est activée. Arrête-la à tout moment avec {{key}} tant que Mumcord est au premier plan. Choisis une touche qui marche partout dans Paramètres → Raccourcis.",
+      "noKey": "La lecture à voix haute est activée. Choisis une touche pour l’arrêter dans Paramètres → Raccourcis."
+    }
   },
   "dnd": {
     "title": "Ne pas déranger",
@@ -1369,7 +1377,8 @@
       "openPositionalViewer": "Ouvrir la vue de l’audio positionnel",
       "openQuickSettings": "Ouvrir les paramètres rapides",
       "openMumcord": "Ouvrir Mumcord",
-      "toggleRecording": "Démarrer / arrêter l’enregistrement"
+      "toggleRecording": "Démarrer / arrêter l’enregistrement",
+      "stopReading": "Arrêter la lecture à voix haute"
     },
     "pushToTalkHint": "Transmet tant que les touches sont maintenues",
     "pushToTalkOff": "Utilisé quand le mode de parole dans Voix est Push-to-talk",

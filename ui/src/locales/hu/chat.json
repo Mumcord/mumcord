@@ -473,5 +473,16 @@
     "showPath": "{{path}} megjelenítése a csatornalistában",
     "copy": "Név másolása",
     "menu": "Csatorna: {{channel}}"
+  },
+  "reading": {
+    "label": "Felolvasás folyamatban",
+    "skip": "Kihagyás",
+    "skipLabel": "Üzenet kihagyása",
+    "stopAll": "Összes leállítása",
+    "stopAllLabel": "Felolvasás leállítása és a sor ürítése",
+    "waiting": "Felolvasásra vár",
+    "waitingMore": "Felolvasásra vár · még {{number}} a sorban",
+    "skipped": "Kihagyva",
+    "stopped": "Felolvasás leállítva"
   }
 }

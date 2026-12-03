@@ -1122,7 +1122,15 @@
     "tryIt": "Ipprova",
     "tryItHint": "Jaqra sentenza ta’ eżempju b’dawn l-issettjar.",
     "test": "Test",
-    "footnote": "Tiddisturbax jiskitta wkoll il-qari b’leħen għoli. Il-messaġġi minn nies li skittajt għalik innifsek qatt ma jinqraw. Jindaqq fuq l-apparat tal-output default tas-sistema tiegħek."
+    "footnote": "Tiddisturbax jiskitta wkoll il-qari b’leħen għoli. Il-messaġġi minn nies li skittajt għalik innifsek qatt ma jinqraw. Jindaqq fuq l-apparat tal-output default tas-sistema tiegħek.",
+    "joins": "Xi ħadd jidħol fil-kanal tiegħi jew joħroġ minnu",
+    "shares": "Xi ħadd jibda qsim tal-iskrin jew watch party",
+    "systemMessages": "Messaġġi tas-server u tas-sistema",
+    "notice": {
+      "global": "Il-qari b’leħen għoli mixgħul. Waqqfu meta trid b’{{key}}.",
+      "focused": "Il-qari b’leħen għoli mixgħul. Waqqfu meta trid b’{{key}} waqt li Mumcord ikun quddiem. Agħżel buttuna li taħdem kullimkien f’Settings → Shortcuts.",
+      "noKey": "Il-qari b’leħen għoli mixgħul. Agħżel buttuna biex twaqqfu f’Settings → Shortcuts."
+    }
   },
   "dnd": {
     "title": "Tiddisturbax",
@@ -1393,7 +1401,8 @@
       "openPositionalViewer": "Iftaħ il-veduta tal-awdjo pożizzjonali",
       "openQuickSettings": "Iftaħ l-issettjar rapidu",
       "openMumcord": "Iftaħ Mumcord",
-      "toggleRecording": "Ibda / waqqaf ir-reġistrazzjoni"
+      "toggleRecording": "Ibda / waqqaf ir-reġistrazzjoni",
+      "stopReading": "Waqqaf il-qari b’leħen għoli"
     },
     "pushToTalkHint": "Jibgħat waqt li żżomm il-buttuni",
     "pushToTalkOff": "Jintuża meta l-mod tat-tkellim f'Vuċi jkun push-to-talk",

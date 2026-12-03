@@ -1104,7 +1104,15 @@
     "tryIt": "Izmēģināt",
     "tryItHint": "Nolasa parauga teikumu ar šiem iestatījumiem.",
     "test": "Tests",
-    "footnote": "Režīms „Netraucēt” apklusina arī lasīšanu skaļi. Ziņas no cilvēkiem, kurus esi apklusinājis tikai sev, netiek lasītas nekad. Skaņa tiek atskaņota sistēmas noklusējuma izvades ierīcē."
+    "footnote": "Režīms „Netraucēt” apklusina arī lasīšanu skaļi. Ziņas no cilvēkiem, kurus esi apklusinājis tikai sev, netiek lasītas nekad. Skaņa tiek atskaņota sistēmas noklusējuma izvades ierīcē.",
+    "joins": "Kāds ienāk manā kanālā vai to pamet",
+    "shares": "Kāds sāk ekrāna kopīgošanu vai kopīgo skatīšanos",
+    "systemMessages": "Servera un sistēmas ziņas",
+    "notice": {
+      "global": "Lasīšana skaļi ir ieslēgta. Aptur to jebkurā brīdī ar {{key}}.",
+      "focused": "Lasīšana skaļi ir ieslēgta. Aptur to jebkurā brīdī ar {{key}}, kamēr Mumcord ir priekšplānā. Taustiņu, kas strādā visur, iestati sadaļā Iestatījumi → Īsinājumtaustiņi.",
+      "noKey": "Lasīšana skaļi ir ieslēgta. Apturēšanas taustiņu iestati sadaļā Iestatījumi → Īsinājumtaustiņi."
+    }
   },
   "dnd": {
     "title": "Netraucēt",
@@ -1369,7 +1377,8 @@
       "openPositionalViewer": "Atvērt pozicionālās skaņas skatu",
       "openQuickSettings": "Atvērt ātros iestatījumus",
       "openMumcord": "Atvērt Mumcord",
-      "toggleRecording": "Sākt / apturēt ierakstīšanu"
+      "toggleRecording": "Sākt / apturēt ierakstīšanu",
+      "stopReading": "Apturēt lasīšanu skaļi"
     },
     "pushToTalkHint": "Sūta, kamēr turi taustiņus",
     "pushToTalkOff": "Tiek izmantots, kad runāšanas režīms sadaļā Balss ir Push-to-talk",

@@ -473,5 +473,16 @@
     "showPath": "Näytä {{path}} kanavaluettelossa",
     "copy": "Kopioi nimi",
     "menu": "Kanava {{channel}}"
+  },
+  "reading": {
+    "label": "Luetaan ääneen",
+    "skip": "Ohita",
+    "skipLabel": "Ohita tämä viesti",
+    "stopAll": "Lopeta kaikki",
+    "stopAllLabel": "Lopeta ääneen lukeminen ja tyhjennä jono",
+    "waiting": "Odottaa lukemista",
+    "waitingMore": "Odottaa lukemista · jonossa vielä {{number}}",
+    "skipped": "Ohitettu",
+    "stopped": "Lukeminen lopetettu"
   }
 }

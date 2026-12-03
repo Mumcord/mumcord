@@ -473,5 +473,16 @@
     "showPath": "Vis {{path}} i kanallisten",
     "copy": "Kopiér navn",
     "menu": "Kanal {{channel}}"
+  },
+  "reading": {
+    "label": "Læser højt",
+    "skip": "Spring over",
+    "skipLabel": "Spring denne besked over",
+    "stopAll": "Stop alt",
+    "stopAllLabel": "Stop højtlæsning og tøm køen",
+    "waiting": "Venter på at blive læst",
+    "waitingMore": "Venter på at blive læst · {{number}} mere i køen",
+    "skipped": "Sprunget over",
+    "stopped": "Højtlæsning stoppet"
   }
 }

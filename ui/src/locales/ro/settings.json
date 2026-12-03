@@ -1104,7 +1104,15 @@
     "tryIt": "Încearcă",
     "tryItHint": "Citește o propoziție de probă cu aceste setări.",
     "test": "Test",
-    "footnote": "Nu deranja oprește și citirea cu voce tare. Mesajele de la persoanele pe care le-ai oprit doar pentru tine nu sunt citite niciodată. Sunetul se redă pe dispozitivul de ieșire implicit al sistemului tău."
+    "footnote": "Nu deranja oprește și citirea cu voce tare. Mesajele de la persoanele pe care le-ai oprit doar pentru tine nu sunt citite niciodată. Sunetul se redă pe dispozitivul de ieșire implicit al sistemului tău.",
+    "joins": "Cineva intră sau iese din canalul meu",
+    "shares": "Cineva pornește o partajare de ecran sau o vizionare comună",
+    "systemMessages": "Mesaje de la server și de sistem",
+    "notice": {
+      "global": "Citirea cu voce tare e pornită. Oprește-o oricând cu {{key}}.",
+      "focused": "Citirea cu voce tare e pornită. Oprește-o oricând cu {{key}} cât timp Mumcord e în față. Setează o tastă care merge peste tot în Setări → Comenzi rapide.",
+      "noKey": "Citirea cu voce tare e pornită. Setează o tastă pentru oprire în Setări → Comenzi rapide."
+    }
   },
   "dnd": {
     "title": "Nu deranja",
@@ -1369,7 +1377,8 @@
       "openPositionalViewer": "Deschide vizualizarea audio pozițional",
       "openQuickSettings": "Deschide setările rapide",
       "openMumcord": "Deschide Mumcord",
-      "toggleRecording": "Pornește / oprește înregistrarea"
+      "toggleRecording": "Pornește / oprește înregistrarea",
+      "stopReading": "Oprește citirea cu voce tare"
     },
     "pushToTalkHint": "Transmite cât ții tastele apăsate",
     "pushToTalkOff": "Folosit când modul de vorbire din Voce este push-to-talk",

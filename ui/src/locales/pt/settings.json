@@ -1104,7 +1104,15 @@
     "tryIt": "Experimentar",
     "tryItHint": "Lê uma frase de exemplo com estas definições.",
     "test": "Teste",
-    "footnote": "Não incomodar também silencia a leitura em voz alta. As mensagens de pessoas que silenciaste para ti nunca são lidas. A reprodução é feita no dispositivo de saída predefinido do teu sistema."
+    "footnote": "Não incomodar também silencia a leitura em voz alta. As mensagens de pessoas que silenciaste para ti nunca são lidas. A reprodução é feita no dispositivo de saída predefinido do teu sistema.",
+    "joins": "Alguém entra ou sai do meu canal",
+    "shares": "Alguém começa a partilhar o ecrã ou uma watch party",
+    "systemMessages": "Mensagens do servidor e do sistema",
+    "notice": {
+      "global": "Ler em voz alta está ligado. Para-o quando quiseres com {{key}}.",
+      "focused": "Ler em voz alta está ligado. Para-o quando quiseres com {{key}} enquanto o Mumcord estiver à frente. Define uma tecla que funcione em todo o lado em Definições → Atalhos.",
+      "noKey": "Ler em voz alta está ligado. Define uma tecla para o parar em Definições → Atalhos."
+    }
   },
   "dnd": {
     "title": "Não incomodar",
@@ -1369,7 +1377,8 @@
       "openPositionalViewer": "Abrir visualizador de áudio posicional",
       "openQuickSettings": "Abrir definições rápidas",
       "openMumcord": "Abrir o Mumcord",
-      "toggleRecording": "Iniciar / parar gravação"
+      "toggleRecording": "Iniciar / parar gravação",
+      "stopReading": "Parar de ler em voz alta"
     },
     "pushToTalkHint": "Envia enquanto manténs as teclas premidas",
     "pushToTalkOff": "Usado quando o modo de fala em Voz é push-to-talk",

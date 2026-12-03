@@ -482,5 +482,16 @@
     "showPath": "Prikaži {{path}} na popisu kanala",
     "copy": "Kopiraj naziv",
     "menu": "Kanal {{channel}}"
+  },
+  "reading": {
+    "label": "Čita se naglas",
+    "skip": "Preskoči",
+    "skipLabel": "Preskoči ovu poruku",
+    "stopAll": "Zaustavi sve",
+    "stopAllLabel": "Zaustavi čitanje naglas i isprazni red",
+    "waiting": "Čeka čitanje",
+    "waitingMore": "Čeka čitanje · još {{number}} u redu",
+    "skipped": "Preskočeno",
+    "stopped": "Čitanje zaustavljeno"
   }
 }
