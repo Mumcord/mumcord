@@ -1288,11 +1288,14 @@ fn a_mix_hook_that_changes_nothing_leaves_the_mix_bit_for_bit() {
 fn mixing_with_a_hook_does_not_allocate() {
     let packets = tone_packets(100, 0);
     let mut mixer = Mixer::new().expect("mixer");
-    let (hook, _) = scaling_hook(0.5, 0.5);
+    let (hook, seen) = scaling_hook(0.5, 0.5);
     mixer.set_hook(Some(Box::new(hook)));
     let mut left = [0.0; FRAME_SAMPLES];
     let mut right = [0.0; FRAME_SAMPLES];
     let people = [SESSION, SESSION + 1, SESSION + 2];
+    // The test hook records into a std `Mutex`, which on macOS allocates its pthread mutex on
+    // the first lock; that is the test's own bookkeeping, not the mixer, so it happens first.
+    drop(seen.lock().expect("seen"));
     let before = crate::dsp::tests::allocations();
     for (i, p) in packets.iter().enumerate() {
         let now = i as u64 * FRAME_MS;
