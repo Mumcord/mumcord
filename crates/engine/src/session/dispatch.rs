@@ -318,6 +318,10 @@ impl Inner {
                     data,
                 );
                 crate::pm_rules::on_plugin_data(ctx, &self.pm_requests, data);
+                #[cfg(feature = "mumble-plugins")]
+                ctx.events
+                    .mumble()
+                    .plugin_data(server_id, data.sender, &data.data_id, &data.data);
                 self.message_changes
                     .on_plugin_data(ctx, &self.pm_requests, data);
                 crate::full_image::on_plugin_data(

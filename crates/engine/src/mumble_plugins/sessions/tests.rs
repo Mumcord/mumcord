@@ -12,11 +12,16 @@ const LOCAL: Local = Local {
 };
 
 /// A server that exists only as its state.
+/// Plugin data sent: receivers, id and payload.
+type Sent = (Vec<u32>, String, Vec<u8>);
+
 #[derive(Default)]
 struct FakeServer {
     state: Mutex<ServerState>,
     /// Comments and descriptions asked for, in order.
     requested: Mutex<Vec<(Vec<u32>, Vec<u32>)>>,
+    /// Plugin data sent: receivers, id and payload.
+    sent: Mutex<Vec<Sent>>,
 }
 
 impl ServerLink for FakeServer {
@@ -26,6 +31,11 @@ impl ServerLink for FakeServer {
 
     fn request_blobs(&self, comments: &[u32], descriptions: &[u32]) -> bool {
         lock(&self.requested).push((comments.to_vec(), descriptions.to_vec()));
+        true
+    }
+
+    fn send_plugin_data(&self, users: &[u32], data_id: &str, data: Vec<u8>) -> bool {
+        lock(&self.sent).push((users.to_vec(), data_id.to_owned(), data));
         true
     }
 }
@@ -703,4 +713,29 @@ fn local_mutes_follow_what_the_ui_is_told() {
     bench.observe(view(1, true));
     assert_eq!(muted(2), ApiResponse::Bool(false));
     assert_eq!(muted(1), ApiResponse::Bool(true));
+}
+
+#[test]
+fn plugin_data_goes_only_to_people_on_the_connection() {
+    let bench = Bench::new();
+    assert_eq!(bench.sessions.server_of(1), Some(SERVER));
+    assert_eq!(bench.sessions.local_user(1), Some(1));
+    assert_eq!(
+        bench.sessions.send_data(1, &[2], "radio", b"hi".to_vec()),
+        Ok(())
+    );
+    assert_eq!(
+        bench
+            .sessions
+            .send_data(1, &[2, 77], "radio", b"hi".to_vec()),
+        Err(ApiError::UserNotFound)
+    );
+    assert_eq!(
+        bench.sessions.send_data(9, &[2], "radio", b"hi".to_vec()),
+        Err(ApiError::ConnectionNotFound)
+    );
+    assert_eq!(
+        *lock(&bench.server.sent),
+        vec![(vec![2], "radio".to_owned(), b"hi".to_vec())]
+    );
 }

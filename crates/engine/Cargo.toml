@@ -146,7 +146,7 @@ desktop = [
 # Positional audio for games (Mumble Link reads POSIX shared memory, which Android lacks).
 positional = ["dep:mumcord-positional"]
 # Third-party Mumble plugins (spec 19): each runs in a helper process, which phones cannot start.
-mumble-plugins = ["dep:mumcord-mumble-plugins"]
+mumble-plugins = ["dep:mumcord-mumble-plugins", "positional"]
 # Camera background blur and images (pulls in the ONNX runtime).
 camera-effects = ["dep:mumcord-effects"]
 # Sending a screen share: capture backends and share sound. Watching is always available.
