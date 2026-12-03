@@ -12,6 +12,7 @@ use std::time::{Duration, Instant};
 use mumcord_codec::recording::{OggOpusWriter, RecordFrame, RecordingMetadata, WavWriter};
 use mumcord_store::RecordingFormat;
 
+use super::people::{People, Person, Roster};
 use super::timeline::Timeline;
 
 /// How often the writer wakes to drain the queues.
@@ -47,6 +48,8 @@ pub(crate) struct WriterStatus {
     /// Set once the writer stopped by itself; the engine then ends the recording.
     pub ended: Mutex<Option<WriterEnd>>,
     pub finished: AtomicBool,
+    /// More people spoke than get their own file (FR-26.16).
+    pub too_many: AtomicBool,
     /// All files written, the first one first (WAV can continue in parts).
     pub paths: Mutex<Vec<PathBuf>>,
 }
@@ -56,52 +59,188 @@ enum Command {
     Stop,
 }
 
-enum Output {
+/// What a recording writes: one mixed file, or one file per person.
+pub(crate) enum Layout {
+    Mixed(PathBuf),
+    People {
+        dir: PathBuf,
+        own: Person,
+        roster: Roster,
+    },
+}
+
+/// One encoded file (WAV: with its later parts).
+pub(crate) enum Output {
     Opus(OggOpusWriter),
     Wav(WavWriter),
 }
 
 impl Output {
-    fn create(path: &Path, format: RecordingFormat, meta: &RecordingMetadata) -> io::Result<Self> {
+    pub(crate) fn create(
+        path: &Path,
+        format: RecordingFormat,
+        meta: &RecordingMetadata,
+    ) -> io::Result<Self> {
         Ok(match format {
             RecordingFormat::Opus => Self::Opus(OggOpusWriter::create(path, meta)?),
             RecordingFormat::Wav => Self::Wav(WavWriter::create(path)?),
         })
     }
 
-    fn write(&mut self, frame: &[i16]) -> io::Result<()> {
+    pub(crate) fn write(&mut self, frame: &[i16]) -> io::Result<()> {
         match self {
             Self::Opus(w) => w.write_frame(frame),
             Self::Wav(w) => w.write_frame(frame),
         }
     }
 
+    pub(crate) fn write_silence(&mut self, frames: u64) -> io::Result<()> {
+        match self {
+            Self::Opus(w) => w.write_silence(frames),
+            Self::Wav(w) => w.write_silence(frames),
+        }
+    }
+
     /// Opus pages are flushed by the writer itself once per second.
-    fn flush(&mut self) -> io::Result<()> {
+    pub(crate) fn flush(&mut self) -> io::Result<()> {
         match self {
             Self::Opus(_) => Ok(()),
             Self::Wav(w) => w.flush(),
         }
     }
 
-    fn bytes(&self) -> u64 {
+    pub(crate) fn bytes(&self) -> u64 {
         match self {
             Self::Opus(w) => w.bytes(),
             Self::Wav(w) => w.bytes(),
         }
     }
 
-    fn paths(&self, first: &Path) -> Vec<PathBuf> {
+    pub(crate) fn paths(&self, first: &Path) -> Vec<PathBuf> {
         match self {
             Self::Opus(_) => vec![first.to_path_buf()],
             Self::Wav(w) => w.paths().to_vec(),
         }
     }
 
-    fn finish(self) -> io::Result<()> {
+    pub(crate) fn finish(self) -> io::Result<()> {
         match self {
             Self::Opus(w) => w.finish(),
             Self::Wav(w) => w.finish(),
+        }
+    }
+}
+
+/// The files of a running recording and the timeline(s) in front of them.
+enum Sink {
+    Mixed {
+        timeline: Timeline,
+        output: Output,
+        first: PathBuf,
+    },
+    People(People),
+}
+
+impl Sink {
+    fn start(
+        layout: Layout,
+        format: RecordingFormat,
+        meta: &RecordingMetadata,
+        start: Instant,
+    ) -> io::Result<Self> {
+        Ok(match layout {
+            Layout::Mixed(path) => Self::Mixed {
+                timeline: Timeline::new(start),
+                output: Output::create(&path, format, meta)?,
+                first: path,
+            },
+            Layout::People { dir, own, roster } => {
+                Self::People(People::start(&dir, format, meta, start, own, roster)?)
+            }
+        })
+    }
+
+    /// The folder whose drive the recording fills.
+    fn folder(&self) -> PathBuf {
+        match self {
+            Self::Mixed { first, .. } => first.parent().map(Path::to_path_buf).unwrap_or_default(),
+            Self::People(people) => people.dir().to_path_buf(),
+        }
+    }
+
+    fn push(&mut self, frame: &RecordFrame) -> io::Result<()> {
+        match self {
+            Self::Mixed { timeline, .. } => {
+                timeline.push(frame);
+                Ok(())
+            }
+            Self::People(people) => people.push(frame),
+        }
+    }
+
+    fn tick(&mut self) -> io::Result<()> {
+        match self {
+            Self::Mixed { .. } => Ok(()),
+            Self::People(people) => people.tick(),
+        }
+    }
+
+    fn drain(&mut self, until: Instant) -> io::Result<()> {
+        match self {
+            Self::Mixed {
+                timeline, output, ..
+            } => {
+                let mut result = Ok(());
+                timeline.drain(until, |frame| {
+                    if result.is_ok() {
+                        result = output.write(frame);
+                    }
+                });
+                result
+            }
+            Self::People(people) => people.drain(until),
+        }
+    }
+
+    fn written(&self) -> u64 {
+        match self {
+            Self::Mixed { timeline, .. } => timeline.written(),
+            Self::People(people) => people.written(),
+        }
+    }
+
+    fn too_many(&self) -> bool {
+        match self {
+            Self::Mixed { .. } => false,
+            Self::People(people) => people.too_many(),
+        }
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        match self {
+            Self::Mixed { output, .. } => output.flush(),
+            Self::People(people) => people.flush(),
+        }
+    }
+
+    fn bytes(&self) -> u64 {
+        match self {
+            Self::Mixed { output, .. } => output.bytes(),
+            Self::People(people) => people.bytes(),
+        }
+    }
+
+    fn paths(&self) -> Vec<PathBuf> {
+        match self {
+            Self::Mixed { output, first, .. } => output.paths(first),
+            Self::People(people) => people.paths(),
+        }
+    }
+
+    fn finish(self) -> io::Result<()> {
+        match self {
+            Self::Mixed { output, .. } => output.finish(),
+            Self::People(people) => people.finish(),
         }
     }
 }
@@ -121,23 +260,22 @@ pub(crate) struct Writer {
 }
 
 impl Writer {
-    /// Creates the file and starts the thread. The timeline starts at `start`.
+    /// Creates the first file and starts the thread. The timeline starts at `start`.
     pub(crate) fn start(
-        path: &Path,
+        layout: Layout,
         format: RecordingFormat,
         meta: &RecordingMetadata,
         start: Instant,
     ) -> io::Result<Self> {
-        let output = Output::create(path, format, meta)?;
+        let sink = Sink::start(layout, format, meta, start)?;
         let status = Arc::new(WriterStatus::default());
-        *super::lock(&status.paths) = vec![path.to_path_buf()];
+        *super::lock(&status.paths) = sink.paths();
         let (commands, rx) = channel();
         let thread = {
             let status = status.clone();
-            let path = path.to_path_buf();
             std::thread::Builder::new()
                 .name("recording".into())
-                .spawn(move || run(rx, output, &path, start, &status))?
+                .spawn(move || run(rx, sink, &status))?
         };
         Ok(Self {
             commands,
@@ -162,16 +300,9 @@ impl Writer {
     }
 }
 
-fn run(
-    commands: Receiver<Command>,
-    mut output: Output,
-    first: &Path,
-    start: Instant,
-    status: &WriterStatus,
-) {
-    let mut timeline = Timeline::new(start);
+fn run(commands: Receiver<Command>, mut sink: Sink, status: &WriterStatus) {
     let mut queues: Vec<rtrb::Consumer<RecordFrame>> = Vec::new();
-    let folder = first.parent().map(Path::to_path_buf).unwrap_or_default();
+    let folder = sink.folder();
     let mut last_flush = Instant::now();
     let mut last_space = Instant::now();
     let write_delay = crate::test_hooks::recording_write_delay();
@@ -182,7 +313,12 @@ fn run(
             Ok(Command::Stop) | Err(RecvTimeoutError::Disconnected) => stopping = true,
             Err(RecvTimeoutError::Timeout) => {}
         }
-        drain_queues(&mut queues, &mut timeline);
+        if let Err(e) = sink
+            .tick()
+            .and_then(|()| drain_queues(&mut queues, &mut sink))
+        {
+            break Err(WriterEnd::WriteError(e.to_string()));
+        }
         // The audio threads drop their end first, so the queues' memory is freed here and never
         // on an audio thread; a queue whose producer is gone was read empty just above.
         queues.retain(|q| !q.is_abandoned());
@@ -191,29 +327,23 @@ fn run(
         } else {
             Instant::now() - WRITE_LAG
         };
-        let mut error = None;
-        timeline.drain(until, |frame| {
-            if error.is_none()
-                && let Err(e) = output.write(frame)
-            {
-                error = Some(e);
-            }
-        });
+        let drained = sink.drain(until);
         if let Some(delay) = write_delay {
             std::thread::sleep(delay);
         }
-        if let Some(e) = error {
+        if let Err(e) = drained {
             break Err(WriterEnd::WriteError(e.to_string()));
         }
-        status.bytes.store(output.bytes(), Ordering::Relaxed);
-        status.frames.store(timeline.written(), Ordering::Relaxed);
-        *super::lock(&status.paths) = output.paths(first);
+        status.bytes.store(sink.bytes(), Ordering::Relaxed);
+        status.frames.store(sink.written(), Ordering::Relaxed);
+        status.too_many.store(sink.too_many(), Ordering::Relaxed);
+        *super::lock(&status.paths) = sink.paths();
         if stopping {
             break Ok(());
         }
         if last_flush.elapsed() >= FLUSH_EVERY {
             last_flush = Instant::now();
-            if let Err(e) = output.flush() {
+            if let Err(e) = sink.flush() {
                 break Err(WriterEnd::WriteError(e.to_string()));
             }
         }
@@ -228,7 +358,7 @@ fn run(
             }
         }
     };
-    let close = output.finish();
+    let close = sink.finish();
     if let Err(end) = result {
         *super::lock(&status.ended) = Some(end);
     } else if let Err(e) = close {
@@ -238,12 +368,13 @@ fn run(
     status.finished.store(true, Ordering::Relaxed);
 }
 
-fn drain_queues(queues: &mut [rtrb::Consumer<RecordFrame>], timeline: &mut Timeline) {
+fn drain_queues(queues: &mut [rtrb::Consumer<RecordFrame>], sink: &mut Sink) -> io::Result<()> {
     for queue in queues {
         while let Ok(frame) = queue.pop() {
-            timeline.push(&frame);
+            sink.push(&frame)?;
         }
     }
+    Ok(())
 }
 
 /// Waits briefly until the audio threads dropped their ends, so the last owner of each queue
@@ -275,6 +406,7 @@ mod tests {
             title: "Lobby".into(),
             date: "2026-12-03 14:05".into(),
             encoder: "Mumcord test".into(),
+            person: None,
         }
     }
 
@@ -283,7 +415,13 @@ mod tests {
         let dir = tempfile::tempdir().expect("dir");
         let path = dir.path().join("r.wav");
         let start = Instant::now();
-        let writer = Writer::start(&path, RecordingFormat::Wav, &meta(), start).expect("start");
+        let writer = Writer::start(
+            Layout::Mixed(path.clone()),
+            RecordingFormat::Wav,
+            &meta(),
+            start,
+        )
+        .expect("start");
         let shared = Arc::new(TapShared::default());
         let (mut tap, queue) = RecordTap::single(shared);
         writer.attach(queue);
@@ -306,6 +444,73 @@ mod tests {
         assert!(samples.len() >= 40 * RECORDING_FRAME, "{}", samples.len());
         assert!(samples[..30 * RECORDING_FRAME].iter().all(|&s| s > 16_000));
         assert!(samples[31 * RECORDING_FRAME..].iter().all(|&s| s == 0));
+    }
+
+    #[test]
+    fn per_person_files_come_out_of_the_taps_with_equal_lengths() {
+        let dir = tempfile::tempdir().expect("dir");
+        let start = Instant::now();
+        let own = Person {
+            session: u32::MAX,
+            key: "me".into(),
+            name: "Me".into(),
+            present: true,
+        };
+        let alex = Person {
+            session: 5,
+            key: "alex".into(),
+            name: "Alex".into(),
+            present: true,
+        };
+        let writer = Writer::start(
+            Layout::People {
+                dir: dir.path().to_path_buf(),
+                own,
+                roster: Box::new(move || Some(vec![alex.clone()])),
+            },
+            RecordingFormat::Wav,
+            &meta(),
+            start,
+        )
+        .expect("start");
+        let shared = Arc::new(TapShared::default());
+        let (mut voices, voices_queue) = RecordTap::people(shared.clone());
+        let (mut mic, mic_queue) = RecordTap::single(shared);
+        writer.attach(voices_queue);
+        writer.attach(mic_queue);
+        let tone = [0.5f32; RECORDING_FRAME];
+        for i in 0..10u32 {
+            mic.push(u32::MAX, start + Duration::from_millis(10) * i, &tone);
+            voices.push(5, start + Duration::from_millis(10) * (i + 10), &tone);
+        }
+        std::thread::sleep(Duration::from_millis(400));
+        drop((voices, mic));
+        let status = writer.status.clone();
+        writer.stop();
+        assert_eq!(*lock(&status.ended), None);
+        let paths = lock(&status.paths).clone();
+        assert_eq!(
+            paths,
+            vec![dir.path().join("Me.wav"), dir.path().join("Alex.wav")]
+        );
+        let read = |p: &Path| -> Vec<i16> {
+            hound::WavReader::open(p)
+                .expect("read")
+                .into_samples()
+                .map(|s| s.expect("sample"))
+                .collect()
+        };
+        let (me, alex) = (read(&paths[0]), read(&paths[1]));
+        assert_eq!(me.len(), alex.len());
+        assert!(me.len() >= 40 * RECORDING_FRAME);
+        assert!(me[..10 * RECORDING_FRAME].iter().all(|&s| s > 16_000));
+        assert!(me[10 * RECORDING_FRAME..].iter().all(|&s| s == 0));
+        assert!(alex[..10 * RECORDING_FRAME].iter().all(|&s| s == 0));
+        assert!(
+            alex[10 * RECORDING_FRAME..20 * RECORDING_FRAME]
+                .iter()
+                .all(|&s| s > 16_000)
+        );
     }
 
     use super::super::lock;

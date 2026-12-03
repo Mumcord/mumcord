@@ -1,4 +1,4 @@
-//! Local call recordings (spec 26, phase A: one mixed file).
+//! Local call recordings (spec 26): one mixed file, or one file per person.
 //!
 //! The audio threads hand finished 10 ms frames to lock-free queues (`mumcord_codec`'s record
 //! taps); the writer thread here places them on one timeline, mixes, encodes and writes. The
@@ -6,13 +6,14 @@
 //! `session::recording`.
 
 pub(crate) mod naming;
+pub(crate) mod people;
 pub(crate) mod repair;
 pub(crate) mod timeline;
 pub(crate) mod writer;
 
 use std::path::{Path, PathBuf};
 
-pub use mumcord_store::RecordingFormat;
+pub use mumcord_store::{RecordingFormat, RecordingMode};
 pub use repair::RepairedRecording;
 
 pub(crate) use crate::session::lock;
@@ -29,6 +30,9 @@ pub struct RecordingStatus {
     pub slow_disk: bool,
     /// The connection is lost and Mumcord reconnects; the recording continues (FR-26.22).
     pub reconnecting: bool,
+    /// More people than get their own file were in a per-person recording (FR-26.16); stays
+    /// set until the end.
+    pub too_many_people: bool,
 }
 
 /// Why a recording ended.
@@ -48,8 +52,11 @@ pub enum RecordingEnd {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RecordingSaved {
     pub end: RecordingEnd,
-    /// The first file; WAV recordings can continue in ` (part N)` files.
+    /// The mixed file (WAV recordings can continue in ` (part N)` files), or the folder of a
+    /// per-person recording.
     pub file: PathBuf,
+    pub mode: RecordingMode,
+    /// Files written: WAV parts, or one per person.
     pub files: u32,
     pub channel: String,
     pub duration_ms: u64,

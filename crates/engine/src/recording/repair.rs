@@ -8,9 +8,10 @@ use serde::{Deserialize, Serialize};
 
 const FILE_NAME: &str = "recordings-open.json";
 
-/// A recording file that was not closed.
+/// A recording that was not closed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct OpenRecording {
+    /// The mixed file, or the folder of a per-person recording.
     pub path: PathBuf,
     /// Local start time as shown to the user, e.g. `2026-12-03 14:05`.
     pub started: String,
@@ -68,11 +69,16 @@ pub(crate) fn repair_all(data_dir: &Path) -> Vec<RepairedRecording> {
         if !recording.path.exists() {
             continue;
         }
-        if recording.path.extension().is_some_and(|e| e == "wav") {
-            for part in wav_parts(&recording.path) {
-                if let Err(e) = repair_wav(&part) {
-                    tracing::warn!(error = %e, "repairing an interrupted recording failed");
-                }
+        let wavs = if recording.path.is_dir() {
+            wavs_in(&recording.path)
+        } else if recording.path.extension().is_some_and(|e| e == "wav") {
+            wav_parts(&recording.path)
+        } else {
+            Vec::new()
+        };
+        for wav in wavs {
+            if let Err(e) = repair_wav(&wav) {
+                tracing::warn!(error = %e, "repairing an interrupted recording failed");
             }
         }
         repaired.push(RepairedRecording {
@@ -82,6 +88,21 @@ pub(crate) fn repair_all(data_dir: &Path) -> Vec<RepairedRecording> {
     }
     forget(data_dir);
     repaired
+}
+
+/// Every WAV file of a per-person recording's folder, parts included.
+fn wavs_in(dir: &Path) -> Vec<PathBuf> {
+    match std::fs::read_dir(dir) {
+        Ok(entries) => entries
+            .filter_map(Result::ok)
+            .map(|e| e.path())
+            .filter(|p| p.is_file() && p.extension().is_some_and(|e| e == "wav"))
+            .collect(),
+        Err(e) => {
+            tracing::warn!(error = %e, "reading an interrupted recording's folder failed");
+            Vec::new()
+        }
+    }
 }
 
 /// The first file and every ` (part N)` that follows it.
@@ -144,6 +165,40 @@ mod tests {
         let reader = hound::WavReader::open(&path).expect("read");
         assert_eq!(reader.len(), 350 * 480);
         assert!(repair_all(data.path()).is_empty(), "repaired only once");
+    }
+
+    #[test]
+    fn every_file_of_an_interrupted_per_person_recording_is_repaired() {
+        let data = tempfile::tempdir().expect("data");
+        let music = tempfile::tempdir().expect("music");
+        let dir = music.path().join("2026-12-03 14-05 Lobby");
+        std::fs::create_dir(&dir).expect("mkdir");
+        for name in ["Me.wav", "Alex.wav"] {
+            let path = dir.join(name);
+            let mut writer = WavWriter::create(&path).expect("create");
+            for _ in 0..200 {
+                writer.write_frame(&[1000; 480]).expect("write");
+            }
+            writer.finish().expect("finish");
+            let mut file = std::fs::OpenOptions::new()
+                .write(true)
+                .open(&path)
+                .expect("open");
+            file.seek(SeekFrom::Start(40)).expect("seek");
+            file.write_all(&960u32.to_le_bytes()).expect("write");
+        }
+        let open = OpenRecording {
+            path: dir.clone(),
+            started: "2026-12-03 14:05".into(),
+        };
+        remember(data.path(), &open).expect("remember");
+        let repaired = repair_all(data.path());
+        assert_eq!(repaired.len(), 1);
+        assert_eq!(repaired[0].path, dir);
+        for name in ["Me.wav", "Alex.wav"] {
+            let reader = hound::WavReader::open(dir.join(name)).expect("read");
+            assert_eq!(reader.len(), 200 * 480, "{name}");
+        }
     }
 
     #[test]

@@ -78,9 +78,10 @@ pub use settings::{
     MIN_READ_ALOUD_SPEED_PERCENT, MIN_UPDATE_INTERVAL_HOURS, MIN_VIDEO_DUCKING_PERCENT,
     MobileSettings, NoiseBackend, NotificationMode, OverlayCorner, OwnVoice, P2pMode,
     PluginUpdates, PmRule, PositionalSettings, PrivateMessageSettings, ReadAloudSettings,
-    RecordingFormat, RecordingMode, ScreenCodec, ScreenFps, ScreenOptimize, ScreenResolution, ScreenUploadLimit,
-    Settings, SetupPreset, SoundSettings, SoundTheme, TalkMode, Theme, ThemePreference,
-    UpdateChannel, ViewerOrientation, VoiceActivation, WhisperReceivers, WhisperTarget,
+    RecordingFormat, RecordingMode, ScreenCodec, ScreenFps, ScreenOptimize, ScreenResolution,
+    ScreenUploadLimit, Settings, SetupPreset, SoundSettings, SoundTheme, TalkMode, Theme,
+    ThemePreference, UpdateChannel, ViewerOrientation, VoiceActivation, WhisperReceivers,
+    WhisperTarget,
 };
 pub use social::{FollowedChannel, ListenedChannel, MAX_LISTEN_VOLUME_PERCENT, PersonSetting};
 pub use synced::RangeSummary;

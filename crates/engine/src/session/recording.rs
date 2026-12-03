@@ -1,4 +1,4 @@
-//! Starting and stopping call recordings (spec 26, phase A) and following the voice
+//! Starting and stopping call recordings (spec 26) and following the voice
 //! connection while one runs: the recording flag, reconnects, leaving voice and the server
 //! refusing the flag. The audio side is in [`crate::recording`].
 
@@ -11,14 +11,16 @@ use mumble_client_protocol::proto;
 use mumcord_codec::recording::{RecordTap, RecordingMetadata, TapShared};
 use mumcord_store::ServerId;
 
-use crate::recording::naming::mixed_file_path;
+use crate::recording::naming::{mixed_file_path, people_dir_path};
+use crate::recording::people::Person;
 use crate::recording::repair::{self, OpenRecording};
-use crate::recording::writer::{Writer, WriterEnd};
+use crate::recording::writer::{Layout, Writer, WriterEnd};
 use crate::recording::{
-    RecordingEnd, RecordingFormat, RecordingSaved, RecordingStartError, RecordingStatus,
-    RepairedRecording, allowed, check_folder, create_private_dirs,
+    RecordingEnd, RecordingFormat, RecordingMode, RecordingSaved, RecordingStartError,
+    RecordingStatus, RepairedRecording, allowed, check_folder, create_private_dirs,
 };
 use crate::session::{Core, Engine, EngineEvent, Inner, lock};
+use crate::voice::MIC_RECORD_SESSION;
 
 /// How often a running recording checks the connection and reports its status.
 const TICK: Duration = Duration::from_millis(500);
@@ -32,22 +34,27 @@ pub(crate) struct ActiveRecording {
     server_id: ServerId,
     writer: Writer,
     taps: Arc<TapShared>,
+    /// The mixed file, or the folder of a per-person recording.
     file: PathBuf,
+    mode: RecordingMode,
     channel: String,
     started: Instant,
     /// The own session the flag was last set for and when; a reconnect brings a new session.
     flag_sent: Option<(u32, Instant)>,
     reconnecting: bool,
     slow_disk: bool,
+    too_many_people: bool,
 }
 
 impl Engine {
-    /// Starts recording the call on the voice server into `folder` (FR-26.32). Sets the
-    /// recording flag before the first frame is written (FR-26.6).
+    /// Starts recording the call on the voice server into `folder` (FR-26.32): one mixed
+    /// file or one file per person. Sets the recording flag before the first frame is written
+    /// (FR-26.6).
     pub fn start_recording(
         &self,
         folder: &Path,
         format: RecordingFormat,
+        mode: RecordingMode,
     ) -> Result<(), RecordingStartError> {
         let inner = &self.inner;
         let mut core = lock(&inner.core);
@@ -59,13 +66,19 @@ impl Engine {
             .session(server_id)
             .map_err(|_| RecordingStartError::NotInVoice)?;
         let handle = session.handle.clone();
-        let (own, channel, recording_allowed) = handle.with_state(|s| {
+        let (own, own_person, channel, recording_allowed) = handle.with_state(|s| {
             let own = s.own_user();
             let channel = own
                 .and_then(|u| s.channels.get(&u.channel_id))
                 .map(|c| c.name.clone())
                 .unwrap_or_default();
-            (s.session, channel, s.server.recording_allowed)
+            let person = own.map(|u| Person {
+                session: MIC_RECORD_SESSION,
+                key: person_key(u),
+                name: u.name.clone(),
+                present: true,
+            });
+            (s.session, person, channel, s.server.recording_allowed)
         });
         let own = own.ok_or(RecordingStartError::NotInVoice)?;
         if !allowed(recording_allowed) {
@@ -85,10 +98,24 @@ impl Engine {
             RecordingFormat::Opus => "opus",
             RecordingFormat::Wav => "wav",
         };
-        let file = mixed_file_path(folder, &label, &stamp, &channel, extension);
-        if let Some(dir) = file.parent() {
-            create_private_dirs(dir).map_err(|e| RecordingStartError::Folder(e.to_string()))?;
-        }
+        let file = match mode {
+            RecordingMode::Mixed => mixed_file_path(folder, &label, &stamp, &channel, extension),
+            RecordingMode::PerPerson => people_dir_path(folder, &label, &stamp, &channel),
+        };
+        let dir = match mode {
+            RecordingMode::Mixed => file.parent().unwrap_or(folder),
+            RecordingMode::PerPerson => &file,
+        };
+        create_private_dirs(dir).map_err(|e| RecordingStartError::Folder(e.to_string()))?;
+        let layout = match (mode, own_person) {
+            (RecordingMode::Mixed, _) => Layout::Mixed(file.clone()),
+            (RecordingMode::PerPerson, Some(own)) => Layout::People {
+                dir: file.clone(),
+                own,
+                roster: self.inner.roster(server_id),
+            },
+            (RecordingMode::PerPerson, None) => return Err(RecordingStartError::NotInVoice),
+        };
         let open = OpenRecording {
             path: file.clone(),
             started: shown.clone(),
@@ -102,9 +129,10 @@ impl Engine {
             title: format!("{channel} – {shown}"),
             date: shown,
             encoder: format!("Mumcord {}", env!("CARGO_PKG_VERSION")),
+            person: None,
         };
         let started = Instant::now();
-        let writer = match Writer::start(&file, format, &meta, started) {
+        let writer = match Writer::start(layout, format, &meta, started) {
             Ok(writer) => writer,
             Err(e) => {
                 set_flag(&handle, own, false);
@@ -120,14 +148,16 @@ impl Engine {
             writer,
             taps,
             file,
+            mode,
             channel,
             started,
             flag_sent: Some((own, Instant::now())),
             reconnecting: false,
             slow_disk: false,
+            too_many_people: false,
         });
         inner.attach_recording(&mut core);
-        tracing::info!(?format, "recording started");
+        tracing::info!(?format, ?mode, "recording started");
         let status = core.recording.as_ref().map(status_of);
         drop(core);
         if let Some(status) = status {
@@ -175,6 +205,48 @@ impl Inner {
         if !pipeline.set_record_taps(Some((voices, mic))) {
             tracing::warn!("the voice pipeline did not take the recording queues");
         }
+    }
+
+    /// Who the per-person files are for, read by the writer thread (FR-26.14): everyone on
+    /// the voice server except the user and people they muted or blocked (FR-26.11); people in
+    /// the user's channel count as present.
+    fn roster(self: &Arc<Self>, server_id: ServerId) -> crate::recording::people::Roster {
+        let weak = Arc::downgrade(self);
+        Box::new(move || weak.upgrade()?.recording_roster(server_id))
+    }
+
+    fn recording_roster(&self, server_id: ServerId) -> Option<Vec<Person>> {
+        let core = lock(&self.core);
+        let session = core.session(server_id).ok()?;
+        let ctx = self.ctx(session);
+        let (users, channel) = session.handle.with_state(|s| {
+            let own = s.session;
+            let channel = s.own_user().map(|u| u.channel_id);
+            let users: Vec<_> = s
+                .users
+                .values()
+                .filter(|u| Some(u.session) != own)
+                .cloned()
+                .collect();
+            (users, channel)
+        });
+        let slot = core.slots.get(&server_id)?;
+        let store = lock(&self.store);
+        Some(
+            users
+                .into_iter()
+                .filter(|user| {
+                    let setting = slot.people.setting(&store, server_id, user);
+                    !crate::blocking::voice_muted(setting.local_mute, self.user_blocked(&ctx, user))
+                })
+                .map(|user| Person {
+                    session: user.session,
+                    key: person_key(&user),
+                    present: Some(user.channel_id) == channel,
+                    name: user.name,
+                })
+                .collect(),
+        )
     }
 
     fn spawn_recording_watch(self: &Arc<Self>) {
@@ -239,6 +311,7 @@ impl Inner {
             .emit(EngineEvent::RecordingSaved(Box::new(RecordingSaved {
                 end,
                 file: recording.file,
+                mode: recording.mode,
                 files: u32::try_from(files).unwrap_or(u32::MAX),
                 channel: recording.channel,
                 duration_ms,
@@ -278,6 +351,7 @@ fn watch_once(weak: &Weak<Inner>) -> Option<Option<RecordingEnd>> {
     }
     recording.taps.paused.store(deaf, Ordering::Relaxed);
     recording.slow_disk |= recording.taps.dropped.load(Ordering::Relaxed) > 0;
+    recording.too_many_people |= recording.writer.status.too_many.load(Ordering::Relaxed);
     match session {
         None => recording.reconnecting = true,
         Some(handle) => {
@@ -331,6 +405,15 @@ fn status_of(recording: &ActiveRecording) -> RecordingStatus {
         bytes: recording.writer.status.bytes.load(Ordering::Relaxed),
         slow_disk: recording.slow_disk,
         reconnecting: recording.reconnecting,
+        too_many_people: recording.too_many_people,
+    }
+}
+
+/// Who someone is across sessions: the certificate hash, or the name without one (FR-26.15).
+fn person_key(user: &mumble_client_protocol::User) -> String {
+    match user.cert_hash.as_deref() {
+        Some(hash) if !hash.is_empty() => format!("cert:{hash}"),
+        _ => format!("name:{}", user.name),
     }
 }
 

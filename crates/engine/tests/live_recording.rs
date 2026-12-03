@@ -1,8 +1,10 @@
-//! Call recording against the local 1.5 test server (spec 26, phase A): two engines whose audio
-//! is supplied by the test, as on a phone. The other person sees the recording flag (AC-26.10),
+//! Call recording against the local 1.5 test server (spec 26): two engines whose audio is
+//! supplied by the test, as on a phone. The other person sees the recording flag (AC-26.10),
 //! the saved Opus and WAV files have the recorded length and the other person's speech
 //! (AC-26.12, AC-26.13), a recording killed with `SIGKILL` is repaired on the next start
 //! (AC-26.17), and a slow disk warns, keeps voice playing and reports lost audio (AC-26.19).
+//! Phase B: one file per person, for the user and a bot playing a tone, of equal length and
+//! each with only that person's voice (AC-26.14, AC-26.15).
 //! `testenv/up.sh v15`, then:
 //! `MUMCORD_LIVE=1 cargo test -p mumcord-engine --test live_recording -- --ignored --test-threads=1 --nocapture`
 #![cfg(not(target_os = "freebsd"))]
@@ -15,8 +17,10 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 use common::host::{Host, rms};
-use mumbot::env;
-use mumcord_engine::recording::{RecordingEnd, RecordingFormat, RecordingSaved};
+use mumbot::voice::{BotVoice, Clip, PlayOptions};
+use mumbot::{Bot, BotConfig, env};
+use mumcord_engine::recording::{RecordingEnd, RecordingFormat, RecordingMode, RecordingSaved};
+use mumcord_engine::store::TalkMode;
 use mumcord_engine::{
     Engine, EngineEvent, EventReceiver, PasswordChange, SecretStore, ServerFields, ServerId,
     Snapshot,
@@ -81,6 +85,7 @@ struct Phone {
     host: Host,
     server: ServerId,
     session: u32,
+    name: String,
     data_dir: PathBuf,
 }
 
@@ -104,7 +109,7 @@ async fn phone(dir: &Path, prefix: &str) -> Phone {
             label: "v15".into(),
             address: env::HOST.into(),
             port: common::v15(),
-            username: name,
+            username: name.clone(),
             password: match env::testenv_var("SERVER_PASSWORD") {
                 Some(p) => PasswordChange::Set(p),
                 None => PasswordChange::Keep,
@@ -137,6 +142,7 @@ async fn phone(dir: &Path, prefix: &str) -> Phone {
         host,
         server: server.id,
         session: snapshot.self_session,
+        name,
         data_dir,
     }
 }
@@ -270,7 +276,7 @@ async fn record_call(
     let started = Instant::now();
     recorder
         .engine
-        .start_recording(folder, format)
+        .start_recording(folder, format, RecordingMode::Mixed)
         .expect("start recording");
     flag_seen(speaker, recorder.session, true).await;
     eprintln!(
@@ -351,6 +357,129 @@ async fn others_see_the_flag_and_the_files_have_the_recorded_length() {
     );
 }
 
+/// AC-26.14, AC-26.15 (phase B): per-person mode writes one file for the user and one for a
+/// bot in the same channel, of equal length (±10 ms); the user's file holds only the user's
+/// speech, the bot's only the bot's tone. The folder and the files are private.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs testenv v15 (MUMCORD_LIVE=1)"]
+async fn per_person_files_have_equal_lengths_and_only_their_persons_voice() {
+    if !live() {
+        return;
+    }
+    let dir = work_dir("engine-live-recording-people");
+    let folder = dir.join("Recordings");
+    let mut recorder = phone(&dir, "mc-rec-me").await;
+    // The own voice is recorded only while it is sent: always send, as in AC-26.14's setup.
+    let mut settings = recorder.engine.settings().expect("settings");
+    settings.talk_mode = TalkMode::Continuous;
+    recorder
+        .engine
+        .update_settings(settings)
+        .await
+        .expect("continuous");
+    let bot = Bot::connect(BotConfig {
+        data_dir: Some(dir.join("bot")),
+        ..BotConfig::new(&unique("mc-rec-bot"), common::v15())
+    })
+    .await
+    .expect("bot");
+    bot.join("Lobby").await.expect("bot joins Lobby");
+    let bot_voice = BotVoice::start(&bot).await.expect("bot voice");
+    let bot_name = bot.own_user().expect("bot user").name;
+    let own_name = recorder.name.clone();
+    tokio::time::sleep(Duration::from_secs(3)).await;
+
+    // The user speaks from 2 s to 8 s, the bot plays a tone from 10 s to 14 s.
+    const OWN_AT: f64 = 2.0;
+    const TONE_AT: f64 = 10.0;
+    const TONE_FOR: f64 = 4.0;
+    let tone = Clip::from_samples(
+        (0..(48_000.0 * TONE_FOR) as usize)
+            .map(|i| 0.3 * (i as f32 * 440.0 * std::f32::consts::TAU / 48_000.0).sin())
+            .collect(),
+    );
+    let started = Instant::now();
+    recorder
+        .engine
+        .start_recording(&folder, RecordingFormat::Wav, RecordingMode::PerPerson)
+        .expect("start recording");
+    let until = |s: f64| Duration::from_secs_f64(s).saturating_sub(started.elapsed());
+    tokio::time::sleep(until(OWN_AT)).await;
+    recorder.host.speak(&speech());
+    tokio::time::sleep(until(TONE_AT)).await;
+    bot_voice
+        .play(&tone, PlayOptions::default())
+        .await
+        .expect("bot plays the tone");
+    tokio::time::sleep(RECORD_FOR.saturating_sub(started.elapsed())).await;
+    recorder.engine.stop_recording();
+    let saved = saved(&mut recorder).await;
+    assert_eq!(saved.end, RecordingEnd::Stopped);
+    assert_eq!(saved.files, 2, "one file for the user and one for the bot");
+    assert!(!saved.lost_audio, "audio was lost");
+    let name = saved
+        .file
+        .file_name()
+        .expect("folder name")
+        .to_string_lossy();
+    assert!(name.ends_with(" Lobby"), "folder name {name}");
+    assert_eq!(
+        saved.file.parent().and_then(Path::file_name),
+        Some("v15".as_ref())
+    );
+
+    let own = Wav::read(&saved.file.join(format!("{own_name}.wav")));
+    let other = Wav::read(&saved.file.join(format!("{bot_name}.wav")));
+    eprintln!(
+        "own file {} samples, bot file {} samples",
+        own.samples.len(),
+        other.samples.len()
+    );
+    assert!(
+        own.samples.len().abs_diff(other.samples.len()) <= 480,
+        "the files differ by more than 10 ms"
+    );
+    assert_close(
+        "per-person length",
+        own.seconds(),
+        RECORD_FOR.as_secs_f64(),
+        1.0,
+    );
+    let own_speech = own.level(OWN_AT + 0.5, OWN_AT + 5.5);
+    let own_during_tone = own.level(TONE_AT + 0.5, TONE_AT + TONE_FOR - 0.5);
+    let bot_tone = other.level(TONE_AT + 0.5, TONE_AT + TONE_FOR - 0.5);
+    let bot_during_speech = other.level(OWN_AT + 0.5, OWN_AT + 5.5);
+    eprintln!(
+        "own: speech {own_speech:.4}, during the tone {own_during_tone:.4}; \
+         bot: tone {bot_tone:.4}, during the speech {bot_during_speech:.4}"
+    );
+    assert!(
+        own_speech > 0.02,
+        "the own speech is missing ({own_speech})"
+    );
+    assert!(
+        own_during_tone < own_speech / 10.0,
+        "the bot's tone is in the own file"
+    );
+    assert!(bot_tone > 0.05, "the bot's tone is missing ({bot_tone})");
+    assert!(
+        bot_during_speech < bot_tone / 10.0,
+        "the own speech is in the bot's file"
+    );
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = |p: &Path| std::fs::metadata(p).expect("meta").permissions().mode() & 0o777;
+        assert_eq!(mode(&saved.file), 0o700, "AC-26.15: folder");
+        for entry in std::fs::read_dir(&saved.file).expect("folder") {
+            let path = entry.expect("entry").path();
+            assert_eq!(mode(&path), 0o600, "AC-26.15: {}", path.display());
+        }
+    }
+    bot.disconnect().await.expect("bot leaves");
+}
+
 /// The child half of [`a_killed_recording_is_repaired_on_the_next_start`]: records into the
 /// folder named by [`KILL_CHILD`] until the parent kills the process.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -364,7 +493,11 @@ async fn recording_until_killed() {
     tokio::time::sleep(Duration::from_secs(2)).await;
     recorder
         .engine
-        .start_recording(&dir.join("Recordings"), RecordingFormat::Wav)
+        .start_recording(
+            &dir.join("Recordings"),
+            RecordingFormat::Wav,
+            RecordingMode::Mixed,
+        )
         .expect("start recording");
     println!("DATA_DIR={}", recorder.data_dir.display());
     println!("RECORDING");
@@ -471,7 +604,11 @@ async fn a_slow_disk_warns_keeps_voice_playing_and_reports_lost_audio() {
 
     recorder
         .engine
-        .start_recording(&dir.join("Recordings"), RecordingFormat::Wav)
+        .start_recording(
+            &dir.join("Recordings"),
+            RecordingFormat::Wav,
+            RecordingMode::Mixed,
+        )
         .expect("start recording");
     let heard_from = recorder.host.played_len();
     speaker.host.speak(&speech());

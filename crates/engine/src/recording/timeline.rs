@@ -23,9 +23,15 @@ pub(crate) struct Timeline {
 
 impl Timeline {
     pub(crate) fn new(start: Instant) -> Self {
+        Self::starting_at(start, 0)
+    }
+
+    /// A timeline whose first `written` slots were handed out already, e.g. for a person who
+    /// joins a running recording; the file in front of it is padded with silence instead.
+    pub(crate) fn starting_at(start: Instant, written: u64) -> Self {
         Self {
             start,
-            written: 0,
+            written,
             slots: VecDeque::new(),
             last: HashMap::new(),
         }
@@ -131,6 +137,18 @@ mod tests {
     }
 
     #[test]
+    fn a_timeline_started_late_hands_out_only_the_slots_after_its_start() {
+        let start = Instant::now();
+        let mut timeline = Timeline::starting_at(start, 3);
+        assert_eq!(timeline.push(&frame(start + SLOT * 2, 1, 1)), None);
+        assert_eq!(timeline.push(&frame(start + SLOT * 4, 1, 7)), Some(4));
+        let mut frames = Vec::new();
+        timeline.drain(start + SLOT * 6, |f| frames.push(f[0]));
+        assert_eq!(frames, vec![0, 7, 0]);
+        assert_eq!(timeline.written(), 6);
+    }
+
+    #[test]
     fn late_frames_are_dropped() {
         let start = Instant::now();
         let mut timeline = Timeline::new(start);
@@ -147,28 +165,37 @@ mod tests {
         assert!(soft_limit(10 * 32_767) > 32_000);
     }
 
-    /// AC-26.3: clocks drifting by 0.1 % stay within 10 ms of their time over an hour.
-    fn drift_stays_bounded(period_us: u64) {
+    /// AC-26.3: sources whose clocks drift by up to 0.1 % against the timeline stay within
+    /// 10 ms of their time over an hour. `periods_us` are the sources' frame periods.
+    fn drift_stays_bounded(periods_us: &[u64]) {
         let start = Instant::now();
         let mut timeline = Timeline::new(start);
         let hour_us = 3_600_000_000u64;
-        let (mut a, mut b) = (0u64, 0u64);
+        let mut next = vec![0u64; periods_us.len()];
         let mut worst = 0f64;
-        // Frames of both sources arrive in time order; the writer drains 200 ms behind.
-        while a * 10_000 < hour_us {
-            let (at_us, session) = if a * 10_000 <= b * period_us {
-                a += 1;
-                ((a - 1) * 10_000, 1)
-            } else {
-                b += 1;
-                ((b - 1) * period_us, 2)
+        let mut last_drain = 0u64;
+        loop {
+            // Frames of all sources arrive in time order; the writer drains 200 ms behind.
+            let Some((source, at_us)) = periods_us
+                .iter()
+                .zip(&next)
+                .map(|(period, n)| n * period)
+                .enumerate()
+                .min_by_key(|&(_, at)| at)
+            else {
+                return;
             };
+            if at_us >= hour_us {
+                break;
+            }
+            next[source] += 1;
             let at = start + Duration::from_micros(at_us);
-            if let Some(slot) = timeline.push(&frame(at, session, 1)) {
+            if let Some(slot) = timeline.push(&frame(at, source as u32, 1)) {
                 let exact = at_us as f64 / 10_000.0;
                 worst = worst.max((slot as f64 - exact).abs());
             }
-            if a % 100 == 0 && at_us > 200_000 {
+            if at_us >= last_drain + 1_000_000 {
+                last_drain = at_us;
                 timeline.drain(at - Duration::from_millis(200), |_| {});
             }
         }
@@ -177,11 +204,18 @@ mod tests {
 
     #[test]
     fn a_slow_clock_stays_within_one_slot_over_an_hour() {
-        drift_stays_bounded(10_010);
+        drift_stays_bounded(&[10_000, 10_010]);
     }
 
     #[test]
     fn a_fast_clock_stays_within_one_slot_over_an_hour() {
-        drift_stays_bounded(9_990);
+        drift_stays_bounded(&[10_000, 9_990]);
+    }
+
+    /// Phase B: many people at once, each with its own clock (per-person files line up by the
+    /// same rule).
+    #[test]
+    fn many_drifting_clocks_stay_within_one_slot_over_an_hour() {
+        drift_stays_bounded(&[10_000, 10_010, 9_990, 10_005, 9_995, 10_002, 9_998, 10_007]);
     }
 }
