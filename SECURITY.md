@@ -22,6 +22,7 @@ Not covered, because we do not maintain it:
 - **The Mumble server and the original Mumble client.** Report these to the [Mumble project](https://github.com/mumble-voip/mumble/security).
 - **Mumble servers run by other people.** Report problems to the server's operator.
 - **Plugins from other authors.** Report these to the plugin's author. A plugin that breaks out of Mumcord's plugin sandbox or gets around its permissions is a vulnerability in Mumcord and is covered.
+- **What a Mumble plugin does with the user's computer.** Mumble plugins (programs written for the official Mumble client, [docs/mumble-plugins.md](docs/mumble-plugins.md)) are not sandboxed by design: one that the user installed and approved has the user's full rights, and Mumcord says so before every install. The separate helper process they run in protects Mumcord from crashes and keeps Mumcord's secrets out of the plugin's memory; it is not a security boundary against the plugin. Covered are the promises Mumcord does make, see below.
 - **Third-party libraries.** Report these to the library's maintainers. If the problem can be exploited through Mumcord software, please tell us too, so that we can update or work around it.
 
 ## Supported versions
@@ -91,6 +92,7 @@ Examples of problems we want to hear about:
 - content from a server or another user (names, comments, chat messages, images, links) that runs code, reads local files or takes over the user interface,
 - weaknesses in TLS or server certificate checks, or a way to read or misuse a user's client certificate (it is their identity),
 - a plugin that escapes its sandbox or uses abilities it was not granted,
+- a Mumble plugin file that runs before the user approved exactly that file, or after it was changed; a file (for example a crafted `.mumble_plugin` bundle) that harms Mumcord while it is only being inspected; a Mumble plugin's helper process that crashes or stalls Mumcord, or that receives the client certificate, passwords, tokens or chat contents,
 - a way to make the updater, an installer or the plugin registry deliver software that we did not publish, or to get past signature or checksum checks,
 - a way to use the relay server without being a verified user, to read other users' traffic through it, or to learn an IP address it is meant to hide,
 - personal data, chat contents, audio or secrets that end up in logs, crash reports or on the network without the user's consent,

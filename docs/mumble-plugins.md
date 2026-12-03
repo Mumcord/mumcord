@@ -1,0 +1,116 @@
+# Mumble plugins
+
+Mumcord can run plugins that were written for the official Mumble client. This page explains what they are, how they differ from the other two kinds of plugins in Mumcord, how to install one, and what Mumcord can and cannot protect you from.
+
+Mumble plugins are **off by default** and marked **Beta**. In this first version a Mumble plugin can only read information and receive events; see [What works today](#what-works-today).
+
+## Three kinds of plugins
+
+|                      | Mumcord plugins                                                                             | Mumble plugins                                                                                                           | Game plugins                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| What they are        | Add-ons written for Mumcord                                                                 | Programs written for the official Mumble client (`.mumble_plugin` bundles or a single `.so`, `.dll` or `.dylib` library) | The positional audio plugins that ship with Mumble, one per game          |
+| Where                | Settings → Plugins → Mumcord plugins                                                        | Settings → Plugins → Mumble plugins                                                                                      | Settings → Gaming → Game plugins                                          |
+| Where they come from | The signed plugin repository, or a repository you add                                       | A file you choose yourself; Mumcord never downloads one                                                                  | Mumcord's own plugin folder and the plugin folders of an installed Mumble |
+| Sandboxed            | **Yes.** No access to files, the network or other programs beyond the permissions you grant | **No.** Full access to your computer, like any program you install                                                       | No. They read the position from a running game                            |
+| How they run         | Inside Mumcord, in a sandbox                                                                | Each in its own helper process next to Mumcord                                                                           | Inside Mumcord                                                            |
+
+Wherever a Mumble plugin appears, Mumcord shows the chip **Native · full access** next to its name, so the two kinds on the Plugins page cannot be mixed up.
+
+If you install a Mumble plugin that has the same file name as a Game plugin, the installed one wins: the Game plugins entry is no longer loaded and points to Plugins → Mumble plugins, so no library runs twice.
+
+## Before you install one
+
+A Mumble plugin is a program. It is **not restricted in any way**: it can read your files, use the internet and see what you type, just like any program you install. In Mumcord it can also see who is on your servers.
+
+Mumcord cannot check a Mumble plugin and does not know who made it. Only install one if you trust its author and got it from the author's own site.
+
+## Turning Mumble plugins on
+
+1. Open **Settings → Plugins** and scroll to **Mumble plugins**.
+2. Turn on **Allow Mumble plugins** and confirm the warning.
+
+While the switch is off, Mumcord starts no helper process, loads no Mumble plugin and the install controls are disabled. Turning it off again stops every running Mumble plugin within a few seconds and keeps the installed files, your approvals and the switches for later.
+
+## Installing a Mumble plugin
+
+1. Choose **Install from file…** in the Mumble plugins group, or drop the file onto the group.
+2. Pick a `.mumble_plugin` bundle or a single library file for your system (`.so` on Linux, `.dll` on Windows, `.dylib` on macOS).
+3. Mumcord inspects the file **without running it** and shows its name, size and fingerprint, and what the plugin could ask for later.
+4. Tick **I trust the author of this plugin** and choose **Install**.
+5. The plugin is installed **switched off**. Turn it on with its switch.
+
+Good to know:
+
+- Mumcord copies the library into its own data folder (`mumble-plugins`). The file you picked is not touched and not needed afterwards. Mumcord never loads a Mumble plugin from a download folder or from an installed Mumble's plugin folder.
+- A bundle can hold libraries for several systems. Mumcord takes only the one for your computer. If there is none, the install stops with "This plugin has no version for this computer". The bundle format only knows Intel and AMD processors, so on ARM computers (for example a Raspberry Pi or an Apple Silicon Mac) only a single library can be installed.
+- A file that is not a Mumble plugin is refused before anything runs.
+- Nothing is ever fetched from the network. To update a plugin, install the newer file the same way; Mumcord asks for your consent again.
+- **Remove** stops the plugin and deletes its folder, your approval and its switches.
+
+## What the fingerprint is for
+
+The fingerprint is the SHA-256 checksum of the library file, shown in groups of four characters with a **Copy** button. It identifies exactly the file you approved:
+
+- If the author publishes a checksum, compare it with the fingerprint in the install dialog before you install.
+- Your approval covers that one file only. Before every start Mumcord computes the fingerprint again. If the installed file was changed, the plugin is not started, shows **Changed since you approved it** and needs your approval again (or removal).
+
+The fingerprint is not a signature. Mumcord does not verify who made a plugin and never calls one "verified".
+
+## States
+
+| State                         | What it means                                                                                               | What you can do                             |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Off                           | Installed, not switched on                                                                                  | Turn on, remove                             |
+| Starting                      | The helper process is starting                                                                              | Wait                                        |
+| Running                       | The plugin runs and answers                                                                                 | Turn off                                    |
+| Incompatible                  | The plugin was built for a plugin interface Mumcord does not speak (anything other than 1.0, 1.1 or 1.2)    | Remove                                      |
+| Cannot be loaded              | A system library the plugin needs is missing, the file has the wrong format, or the plugin refused to start | Remove, or try again after fixing the cause |
+| Stopped after a crash         | The plugin crashed. Mumcord and your call kept running                                                      | Turn on again, remove                       |
+| Not responding                | The plugin did not answer for 5 seconds and was ended                                                       | Turn on again, remove                       |
+| Changed since you approved it | The installed file is no longer the one you approved                                                        | Review and approve, remove                  |
+
+A plugin that crashed or stopped responding stays off until you turn it on again. Nothing restarts by itself.
+
+## What Mumcord protects, and what it cannot
+
+Every Mumble plugin runs in its own small helper program (`mumcord-mumble-plugin-host`), not inside Mumcord.
+
+**What this protects:**
+
+- A crashing or hanging plugin ends only its helper. Mumcord keeps running and your call is not interrupted.
+- A plugin cannot read or damage Mumcord's memory. The helper never receives your client certificate or its key, server passwords, access tokens, chat messages or Mumcord's database.
+- A plugin gets exactly what the Mumble plugin interface offers: who is on the servers you are connected to, with names, channels, comments and certificate hashes, and events such as joining, leaving and talking.
+
+**What this does not protect:**
+
+- The helper is **not a sandbox**. The plugin has your full rights on the computer: it can read and change your files (including Mumcord's own files in your profile), use the network, and start other programs.
+- Mumcord cannot see or limit what a plugin does outside the plugin interface, for example what it sends to the internet.
+
+Mumcord sends no information about your installed Mumble plugins anywhere. A crash of a Mumble plugin is noted on your computer only and is never part of Mumcord's crash reports.
+
+## What works today
+
+This first version (phase A) is read-only:
+
+- **Works:** installing, removing, switching on and off; the plugin's name, version, author and description; the events for connecting, disconnecting and synchronising with a server, entering and leaving channels, users and channels being added, removed or renamed, and who is talking; reading users, channels, names, comments, channel descriptions, certificate hashes and your own mute, deafen and transmission state; writing lines to Mumcord's log.
+- **Not supported yet:** actions (moving, muting, changing comments and similar), plugin messages between users, keyboard events, positional data from installed Mumble plugins, plugin settings, playing sound samples, and any access to audio. A plugin that calls one of these gets an error answer; it does not crash and nothing happens.
+
+Positional audio for games still comes from the Game plugins (Settings → Gaming) and Mumble Link, unchanged.
+
+## Starting without Mumble plugins
+
+Start Mumcord with `--no-mumble-plugins` to keep every Mumble plugin stopped for that run:
+
+```sh
+mumcord --no-mumble-plugins
+```
+
+Stored settings are not changed, so the next normal start runs your enabled plugins again. Use it when a plugin causes trouble right at start.
+
+## Troubleshooting
+
+- **"Cannot be loaded" on macOS:** the library needs something that is missing on your Mac, is built for the other processor type, or macOS refuses it because it was downloaded with a browser. Mumcord shows the state instead of failing silently; ask the plugin's author for a build that loads on your Mac.
+- **"Cannot be loaded" on Windows or Linux:** the plugin needs a system library that is not installed (often a Visual C++ runtime on Windows). The plugin's author can say which.
+- **"This plugin has no version for this computer":** the bundle has no library for your operating system and processor. Ask the author for one, or install the single library file if you have it.
+- **A plugin does nothing:** it may wait for an ability that is not supported yet (see above).
+- **Every plugin shows "Cannot be loaded":** the helper program (`mumcord-mumble-plugin-host`) may be missing from your installation. It ships in every official package; reinstall Mumcord.

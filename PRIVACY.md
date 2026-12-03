@@ -79,6 +79,16 @@ Plugins are small add-ons that you install yourself; none is installed by defaul
 
 **Your plugin data.** Each plugin's saved data stays on your computer. _Export data_ saves it to a file you choose; _Reset data_ deletes it, together with the plugin's secrets. When you remove a plugin you can delete its data at the same time; if you keep it, Mumcord deletes it after 30 days.
 
+### Mumble plugins
+
+Mumble plugins are programs written for the official Mumble client. They are a separate kind of plugin: off by default, never downloaded by Mumcord, and installed only from a file you choose and approve ([docs/mumble-plugins.md](docs/mumble-plugins.md)). Unlike the plugins above they are **not sandboxed**: a Mumble plugin has the same access to your computer as any program you install, and Mumcord cannot see or limit what it does with your files or on the internet.
+
+**What a running Mumble plugin gets from Mumcord.** For the servers you are connected to: the names of the people and channels, who is in which channel, who is talking, user comments, channel descriptions, the certificate hashes of the people on the server and the server's own, and your mute, deafen and transmission state. It does not get your client certificate or its key, passwords, access tokens, chat messages or Mumcord's database: each Mumble plugin runs in a separate helper process that never receives them. In this version a Mumble plugin gets no audio and no keyboard input from Mumcord and cannot act for you.
+
+**What Mumcord sends.** Nothing. Mumcord opens no network connection for Mumble plugins and sends no information about which ones you installed. When a Mumble plugin crashes, this is noted on your computer only; it is never part of a crash report.
+
+**Logs.** Mumcord logs a Mumble plugin's file name, version, the start of its fingerprint, state changes and error codes, never names, comments or hashes of people. Lines a plugin writes to the log itself are the plugin's own text and are marked as such.
+
 ### Direct connections to other Mumcord users
 
 Full-size images and screen sharing can go directly between two Mumcord clients instead of through the Mumble server. A direct connection **reveals your IP address to the other person**, and Mumcord may ask your home router to open a port for it (UPnP, NAT-PMP or PCP; the port is closed again when the connection ends). Mumcord makes no direct connection until you agree: the first time one would be used, it asks you once. _Settings → Privacy → Peer-to-peer_ chooses how these connections are made: direct first with the relay as fallback (default), always through the relay (hides your IP address), direct only, relay only, or off. A server can override this in its _Behaviour_ tab.
@@ -141,6 +151,7 @@ Mumcord stores the following locally, in your user profile's application data fo
 - **Chat history** of channels and private chats, so you can read it after a restart. You can set a maximum age in _Settings_; older messages are deleted automatically.
 - **Activity history:** the activity feed of each server (who joined, left or moved, screen shares, watch parties and plugin activities, with the names and channel names shown there), at most 200 entries per server, so it is still there after a restart. It is never synced or sent. You can clear it in _Settings → Privacy_ ("Clear activity history").
 - **Preview and image cache:** link previews, inline images and full-size chat images, deleted after the maximum age set in _Settings_ (7 days by default). You can clear it at any time ("Clear now").
+- **Mumble plugins:** the Mumble plugin files you installed, with the fingerprint you approved and whether each is switched on. _Remove_ deletes all of it for that plugin.
 - **Plugins:** the plugins you installed, their permissions and settings, their saved data and the repositories you added, with the key of each pinned on first use. Plugin secrets are in the operating system's secure storage.
 - **Camera settings and your own background images:** your camera choices (device, default background, blur strength, quality) and the background images you added, which you can delete in _Settings → Camera → Manage images_.
 - **Log files:** technical logs for troubleshooting, kept for at most 7 days. By design they contain no chat text, user or channel names, server addresses, passwords, certificates or audio. A diagnostic file is created only when you export it yourself, and you decide whether to share it.

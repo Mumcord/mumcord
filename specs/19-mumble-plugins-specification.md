@@ -396,7 +396,7 @@ A test plugin is built in the repository, next to the existing one (`crates/posi
 | Mode | Purpose |
 |---|---|
 | Normal | Records every event; calls every phase A function once after synchronisation and records the answers |
-| Crash on event | Aborts the process inside `mumble_onUserAdded` |
+| Crash on event | Aborts the process inside `mumble_onUserAdded` for a user added after synchronisation |
 | Hang | Never returns from `mumble_onChannelEntered` |
 | Init fails / interface 2.0.0 | States "Cannot be loaded" and "Incompatible" |
 | Actions | Calls every "Act for me" function |

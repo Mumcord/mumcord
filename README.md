@@ -226,6 +226,7 @@ Details: [Roadmap](https://github.com/Mumcord/mumcord/wiki/Roadmap) in the wiki.
 - [Wiki home](https://github.com/Mumcord/mumcord/wiki): features, installation, architecture, testing
 - [Installation](https://github.com/Mumcord/mumcord/wiki/Installation) and [Troubleshooting](https://github.com/Mumcord/mumcord/wiki/Troubleshooting)
 - [Plugins](https://github.com/Mumcord/mumcord/wiki/Plugins): using plugins in Mumcord; the [plugin wiki](https://github.com/Mumcord/plugins/wiki) describes each plugin, the [plugin docs](https://mumcord.github.io/plugins/docs/) explain how to write one
+- [Mumble plugins](docs/mumble-plugins.md): running plugins written for the official Mumble client, how they differ from Mumcord plugins and Game plugins, and what Mumcord can and cannot protect you from
 - [Plugin data protocol](https://github.com/Mumcord/mumcord/wiki/Plugin-Data-Protocol) for bots and integrations
 - [Changelog](CHANGELOG.md) for what each release added
 
