@@ -65,7 +65,7 @@ struct Labels {
     camera_on: String,
     turn_off_camera: String,
 }
-const LOCALES: [(&str, &str); 27] = [
+const LOCALES: [(&str, &str); 28] = [
     ("bg", include_str!("../../ui/src/locales/bg/tray.json")),
     ("cs", include_str!("../../ui/src/locales/cs/tray.json")),
     ("da", include_str!("../../ui/src/locales/da/tray.json")),
@@ -81,6 +81,7 @@ const LOCALES: [(&str, &str); 27] = [
     ("hr", include_str!("../../ui/src/locales/hr/tray.json")),
     ("hu", include_str!("../../ui/src/locales/hu/tray.json")),
     ("it", include_str!("../../ui/src/locales/it/tray.json")),
+    ("ja", include_str!("../../ui/src/locales/ja/tray.json")),
     ("lt", include_str!("../../ui/src/locales/lt/tray.json")),
     ("lv", include_str!("../../ui/src/locales/lv/tray.json")),
     ("mt", include_str!("../../ui/src/locales/mt/tray.json")),
@@ -696,6 +697,15 @@ mod tests {
         assert_eq!(labels(None, Some("hi_IN.UTF-8")).quit, hindi);
         assert_eq!(labels(None, Some("hi")).quit, hindi);
         assert_eq!(labels(Some("hi"), Some("de_DE.UTF-8")).quit, hindi);
+    }
+
+    #[test]
+    fn tray_uses_japanese_from_the_setting_or_the_system() {
+        let japanese = labels(Some("ja"), None).quit;
+        assert_ne!(japanese, "Quit");
+        assert_eq!(labels(None, Some("ja_JP.UTF-8")).quit, japanese);
+        assert_eq!(labels(None, Some("ja")).quit, japanese);
+        assert_eq!(labels(Some("ja"), Some("de_DE.UTF-8")).quit, japanese);
     }
 
     #[test]

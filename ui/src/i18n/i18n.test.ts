@@ -57,7 +57,7 @@ beforeAll(async () => {
 describe("translation files", () => {
   it("lists every language once, each with its own name", () => {
     expect([...SUPPORTED_LANGUAGES].sort()).toEqual(Object.keys(ENDONYMS).sort());
-    expect(SUPPORTED_LANGUAGES).toHaveLength(27);
+    expect(SUPPORTED_LANGUAGES).toHaveLength(28);
   });
 
   it.each(SUPPORTED_LANGUAGES)("%s has the same namespaces as English", (language) => {
@@ -297,6 +297,12 @@ describe("language selection", () => {
     expect(resolveLanguage(null, ["hi-IN", "en-US"])).toBe("hi");
   });
 
+  it("picks Japanese from the OS", () => {
+    expect(detectOsLanguage(["ja-JP"])).toBe("ja");
+    expect(detectOsLanguage(["ja"])).toBe("ja");
+    expect(resolveLanguage(null, ["ja-JP", "en-US"])).toBe("ja");
+  });
+
   it("never picks Klingon from the OS", () => {
     expect(detectOsLanguage(["tlh"])).toBe("en");
     expect(detectOsLanguage(["tlh-Latn", "fr-FR"])).toBe("fr");
@@ -304,7 +310,7 @@ describe("language selection", () => {
   });
 
   it("falls back to English for unsupported OS languages", () => {
-    expect(detectOsLanguage(["nb-NO", "ja"])).toBe("en");
+    expect(detectOsLanguage(["nb-NO", "th"])).toBe("en");
     expect(detectOsLanguage([])).toBe("en");
   });
 
@@ -346,6 +352,17 @@ describe("language selection", () => {
       "0 व्यक्ति",
       "1 व्यक्ति",
       "2 लोग",
+    ]);
+    await applyLanguage("en");
+  });
+
+  it("uses only the other form in Japanese", async () => {
+    i18n.addResourceBundle("ja", "test", { people_other: "{{count}}人" });
+    await applyLanguage("ja");
+    expect([0, 1, 2].map((count) => i18n.t("test:people", { count }))).toEqual([
+      "0人",
+      "1人",
+      "2人",
     ]);
     await applyLanguage("en");
   });
