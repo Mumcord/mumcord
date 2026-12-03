@@ -438,6 +438,40 @@ describe("SettingsScreen", () => {
     expect(await screen.findByRole("heading", { name: "In-game overlay" })).toBeInTheDocument();
   });
 
+  it("shows Mumble plugins below Mumcord plugins, turned off (AC-19.1)", async () => {
+    await openSection("Plugins");
+    const mumcord = await screen.findByRole("heading", { name: "Mumcord plugins" });
+    const mumble = await screen.findByRole("heading", { name: /^Mumble plugins/ });
+    expect(mumcord.compareDocumentPosition(mumble) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    // Every card of the Mumcord plugins comes before the Mumble plugins group.
+    const groups = [...document.querySelectorAll(".settings-group")];
+    expect(groups.at(-1)).toBe(mumble.closest(".settings-group"));
+    expect(screen.getByRole("switch", { name: /^Allow Mumble plugins/ })).not.toBeChecked();
+    expect(screen.getByRole("button", { name: "Install from file…" })).toBeDisabled();
+  });
+
+  it("saves the Mumble plugins switch only after the warning is confirmed (AC-19.2)", async () => {
+    await openSection("Plugins");
+    fireEvent.click(await screen.findByRole("switch", { name: /^Allow Mumble plugins/ }));
+    expect((await api.settingsGet()).mumblePluginsAllowed).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Allow Mumble plugins" }));
+    await waitFor(async () => {
+      expect((await api.settingsGet()).mumblePluginsAllowed).toBe(true);
+    });
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Install from file…" })).toBeEnabled();
+    });
+  });
+
+  it("points from the Game plugins to the Mumble plugins", async () => {
+    await openSection("Gaming & Overlay");
+    expect(
+      await screen.findByText(
+        "Other Mumble plugins, which do more than positional audio, are under Plugins → Mumble plugins.",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("offers the in-game overlay through the engine", async () => {
     const setMode = vi.spyOn(api, "ingameOverlaySetMode");
     await openSection("Gaming & Overlay");

@@ -75,6 +75,15 @@ describe("settings search index", () => {
     expect(labels(searchSettings("advanced (ai)", t))).toEqual(["voice.noiseSuppression"]);
   });
 
+  it("finds the Mumble plugins group (spec 19, section 5)", () => {
+    for (const query of ["Mumble plugin", "native", "plugin", "dll", "mumble_plugin"]) {
+      const found = searchSettings(query, t).flatMap((result) =>
+        result.kind === "setting" ? [`${result.entry.section}/${result.entry.group}`] : [],
+      );
+      expect(found, query).toContain("plugins/mumblePlugins.title");
+    }
+  });
+
   it("finds the history sharing switch (FR-1.60)", () => {
     expect(labels(searchSettings("share my channel history", t))).toEqual([
       "historySharing.switch",
