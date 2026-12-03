@@ -57,7 +57,7 @@ beforeAll(async () => {
 describe("translation files", () => {
   it("lists every language once, each with its own name", () => {
     expect([...SUPPORTED_LANGUAGES].sort()).toEqual(Object.keys(ENDONYMS).sort());
-    expect(SUPPORTED_LANGUAGES).toHaveLength(27);
+    expect(SUPPORTED_LANGUAGES).toHaveLength(28);
   });
 
   it.each(SUPPORTED_LANGUAGES)("%s has the same namespaces as English", (language) => {
@@ -295,6 +295,12 @@ describe("language selection", () => {
     expect(detectOsLanguage(["hi"])).toBe("hi");
     expect(detectOsLanguage(["hi-Latn-IN", "en-IN"])).toBe("hi");
     expect(resolveLanguage(null, ["hi-IN", "en-US"])).toBe("hi");
+  });
+
+  it("picks Turkish from the OS", () => {
+    expect(detectOsLanguage(["tr-TR"])).toBe("tr");
+    expect(detectOsLanguage(["tr"])).toBe("tr");
+    expect(resolveLanguage(null, ["tr-TR", "en-US"])).toBe("tr");
   });
 
   it("never picks Klingon from the OS", () => {

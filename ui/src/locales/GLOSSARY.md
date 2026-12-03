@@ -4,7 +4,7 @@ Rules for every language under `ui/src/locales/<language>/`. They keep the trans
 
 ## Register and tone
 
-- Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", and the informal form in every other language. Use it in every file of the language, never mixed. Hindi is the exception: its apps address the user with the polite "आप" (see its section).
+- Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", Turkish "sen", and the informal form in every other language. Use it in every file of the language, never mixed. Hindi is the exception: its apps address the user with the polite "आप" (see its section).
 - Short and plain, like the English text. Buttons, tabs, menu entries and badges use the shortest natural wording; a button is a verb ("Join", "Save"), not a sentence.
 - Use the words that the language's own large apps use for the same thing (the localisations of Windows, Android, Firefox, Discord). No words from a neighbouring language.
 - Keep capitalisation rules of the language (e.g. sentence case in French and Spanish titles, nouns capitalised in German).
@@ -35,7 +35,7 @@ Everything not listed above is translated, including the product words that the 
 
 ## Plural forms
 
-Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0.
+Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0. Turkish (tr) has `_one` and `_other` like English, although a Turkish noun stays singular after a number.
 
 ## Term tables per language
 
@@ -2473,3 +2473,104 @@ Klingon is a constructed language; `tlh` is its ISO 639-2/639-3 code (there is n
 | media area                 | HaSta Daq                                                    | "display place"                                            |
 | key (signing key)          | ngaQHa'moHwI'                                                | "unlocker"                                                 |
 | mirror (repository)        | cha'DIch Daq                                                 | "second place"                                             |
+
+### Türkçe (tr)
+
+Turkish follows the everyday wording of the large Turkish apps (Windows, Android, Discord): Turkish words where they are in normal use ("sunucu", "ayarlar", "eklenti"), loanwords only where Turkish users really say them ("kamera", "profil", "avatar").
+
+- Register: informal **sen** everywhere, never "siz" or "-iniz" endings. Buttons and menu actions are the bare imperative ("Katıl", "Kaydet", "Yükle", "Ekranını paylaş"); tabs and labels are nouns ("Ayarlar", "Arkadaşlar"); states use the past participle ("Susturuldu", "Bağlı").
+- Questions before an action use the passive "-sın mı?" form, which needs no person ending ("Bu sunucu silinsin mi?").
+- Placeholders: Turkish attaches case endings to nouns, and an ending after `{{placeholder}}` depends on the vowels of the value. Build the sentence so that no ending follows a placeholder: put the placeholder after a label ("Kanal: {{channel}}"), in front of a Turkish noun that takes the ending ("{{name}} adlı kullanıcı", "{{channel}} kanalına"), or at the end. `{{count}}` before a noun is fine, because the noun stays singular after a number ("{{count}} kişi", never "kişiler").
+- Product and service names take endings with an apostrophe, as Turkish does for proper names: "Mumcord'u", "Mumble'a", "Mumcord'da", "YouTube'dan".
+- Letters: the dotted İ/i and dotless I/ı are different letters. `<html lang="tr">` is set while Turkish is active, so CSS `text-transform: uppercase` writes "i" as "İ" correctly; text written in capitals in the files uses İ and I by Turkish rules ("CANLI").
+- Typography: quotes “…”, ellipsis "…", spaced en dash " – ". Sentence case in titles and buttons ("Sunucu ekle", not "Sunucu Ekle").
+- Plurals: `_one` and `_other`. Both forms have the same noun ("{{count}} mesaj"), because Turkish does not pluralise after a number; write `{{count}}` in both.
+
+| English                 | Turkish           | Note                                              |
+| ----------------------- | ----------------- | ------------------------------------------------- |
+| channel                 | kanal             |                                                   |
+| sub-channel             | alt kanal         |                                                   |
+| server                  | sunucu            |                                                   |
+| server browser          | sunucu tarayıcısı |                                                   |
+| screen share            | ekran paylaşımı   |                                                   |
+| share your screen       | Ekranını paylaş   | button/title                                      |
+| camera                  | kamera            |                                                   |
+| watch party             | birlikte izleme   |                                                   |
+| player                  | oynatıcı          |                                                   |
+| playlist                | çalma listesi     |                                                   |
+| plugin                  | eklenti           |                                                   |
+| stage                   | sahne             | (unsure)                                          |
+| whisper                 | fısıltı           | verb "fısılda"                                    |
+| Push-to-talk            | Push-to-talk      | stays English; "bas-konuş" is not used            |
+| voice activity          | ses etkinliği     | VAD mode                                          |
+| mute                    | sustur            | state "susturuldu"; unmute "sesini aç"            |
+| deafen                  | sağırlaştır       | state "sağırlaştırıldı", as Discord TR            |
+| friend                  | arkadaş           |                                                   |
+| friend request          | arkadaşlık isteği |                                                   |
+| direct message          | doğrudan mesaj    |                                                   |
+| private message         | özel mesaj        |                                                   |
+| message                 | mesaj             |                                                   |
+| edited                  | düzenlendi        | the marker on an edited chat message, in brackets |
+| Message deleted         | Mesaj silindi     | placeholder left by a deleted chat message        |
+| notification            | bildirim          |                                                   |
+| settings                | ayarlar           |                                                   |
+| profile                 | profil            |                                                   |
+| avatar                  | avatar            | not "profil resmi"                                |
+| badge                   | rozet             |                                                   |
+| overlay                 | oyun içi katman   | short form "katman" (unsure)                      |
+| join                    | katıl             |                                                   |
+| leave                   | ayrıl             |                                                   |
+| connect                 | bağlan            | state "bağlı"                                     |
+| disconnect              | bağlantıyı kes    | state "bağlantı kesildi"                          |
+| certificate             | sertifika         |                                                   |
+| ban                     | yasakla           | noun "yasak"                                      |
+| kick                    | at                | "sunucudan at"; noun "atma"                       |
+| move                    | taşı              |                                                   |
+| comment                 | yorum             | the Mumble profile comment                        |
+| nickname                | takma ad          |                                                   |
+| username                | kullanıcı adı     |                                                   |
+| register                | kaydol            | register someone: "kaydet"; state "kayıtlı"       |
+| admin                   | yönetici          | the section: "yönetim"                            |
+| permission (plugin)     | izin              | as Android app permissions                        |
+| permission (server ACL) | yetki             | Mumble channel rights                             |
+| invite                  | davet et          | the thing sent: "davet"                           |
+| tray                    | sistem tepsisi    |                                                   |
+| pin                     | sabitle           | state "sabitlendi"                                |
+| reaction                | tepki             |                                                   |
+| emoji                   | emoji             |                                                   |
+| file                    | dosya             |                                                   |
+| upload                  | karşıya yükle     | noun "yükleme"; keeps it apart from install       |
+| stream                  | yayın             |                                                   |
+| viewer                  | izleyici          | image viewer: "görüntüleyici"                     |
+| live                    | canlı             | badge "CANLI"                                     |
+| chat                    | sohbet            | not "chat"                                        |
+| mention                 | bahsetme          | verb "bahset"                                     |
+| activity                | etkinlik          | not "aktivite"                                    |
+| follow                  | takip et          | noun "takip"                                      |
+| repository              | depo              |                                                   |
+| install                 | yükle             | noun "yükleme"; uninstall "kaldır"                |
+| update                  | güncelle          | noun "güncelleme"                                 |
+| volume                  | ses düzeyi        |                                                   |
+| microphone              | mikrofon          |                                                   |
+| speaker                 | hoparlör          | person talking: "konuşan"                         |
+| headphones              | kulaklık          |                                                   |
+| noise suppression       | gürültü bastırma  |                                                   |
+| echo cancellation       | yankı giderme     |                                                   |
+| push to mute            | Push-to-mute      | kept like Push-to-talk (unsure)                   |
+| hotkey                  | kısayol tuşu      |                                                   |
+| shortcut                | kısayol           |                                                   |
+| theme                   | tema              |                                                   |
+| dark                    | koyu              |                                                   |
+| light                   | açık              | theme                                             |
+| tip                     | ipucu             |                                                   |
+| wizard                  | sihirbaz          |                                                   |
+| import                  | içe aktar         | noun "içe aktarma"                                |
+| audio                   | ses               |                                                   |
+| relay                   | aktarıcı          | mumpeer relay; path label "Aktarıcı" (unsure)     |
+| direct (path)           | doğrudan          |                                                   |
+| identity                | kimlik            | client certificate identity                       |
+| link                    | bağlantı          | link preview: "bağlantı önizlemesi"               |
+| Beta                    | Beta              |                                                   |
+| data saver              | Veri tasarrufu    | camera quality option                             |
+| fps                     | fps               |                                                   |
+| positional audio        | konumsal ses      |                                                   |

@@ -65,7 +65,7 @@ struct Labels {
     camera_on: String,
     turn_off_camera: String,
 }
-const LOCALES: [(&str, &str); 27] = [
+const LOCALES: [(&str, &str); 28] = [
     ("bg", include_str!("../../ui/src/locales/bg/tray.json")),
     ("cs", include_str!("../../ui/src/locales/cs/tray.json")),
     ("da", include_str!("../../ui/src/locales/da/tray.json")),
@@ -92,6 +92,7 @@ const LOCALES: [(&str, &str); 27] = [
     ("sl", include_str!("../../ui/src/locales/sl/tray.json")),
     ("sv", include_str!("../../ui/src/locales/sv/tray.json")),
     ("tlh", include_str!("../../ui/src/locales/tlh/tray.json")),
+    ("tr", include_str!("../../ui/src/locales/tr/tray.json")),
     ("zh", include_str!("../../ui/src/locales/zh/tray.json")),
 ];
 
@@ -687,6 +688,15 @@ mod tests {
         assert_eq!(labels(None, Some("tlh")).quit, "Quit");
         assert_eq!(labels(None, Some("tlh_001.UTF-8")).quit, "Quit");
         assert_eq!(labels(Some("tlh"), Some("de_DE.UTF-8")).quit, klingon);
+    }
+
+    #[test]
+    fn tray_uses_turkish_from_the_setting_or_the_system() {
+        let turkish = labels(Some("tr"), None).quit;
+        assert_ne!(turkish, "Quit");
+        assert_eq!(labels(None, Some("tr_TR.UTF-8")).quit, turkish);
+        assert_eq!(labels(None, Some("tr")).quit, turkish);
+        assert_eq!(labels(Some("tr"), Some("de_DE.UTF-8")).quit, turkish);
     }
 
     #[test]

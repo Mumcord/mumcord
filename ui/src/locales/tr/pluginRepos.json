@@ -1,0 +1,60 @@
+{
+  "intro": "Depolar, başka kişilerin yönettiği ek eklenti listeleridir. Mumcord bunların eklentilerini incelemez. Yalnızca güvendiğin bir depoyu ekle.",
+  "add": {
+    "button": "Depo ekle",
+    "title": "Depo ekle",
+    "address": "Depo adresi",
+    "expectedKey": "Beklenen anahtar (isteğe bağlı)",
+    "expectedKeyHint": "Sahibi sana bir anahtar verdiyse buraya yapıştır. Depo bu durumda tam olarak bu anahtarı kullanmalıdır.",
+    "check": "Depoyu denetle",
+    "found": "Bulduklarımız",
+    "confirm": "Depo ekle",
+    "subtitle": "Yalnızca güvendiğin kişilerin depolarını ekle.",
+    "signatureValid": "imza geçerli",
+    "contactLine": "iletişim: {{contact}}",
+    "pluginsLine": "Eklentiler: {{number}}",
+    "signingKey": "İmzalama anahtarı",
+    "warningTitle": "Resmî olmayan depo",
+    "warningBody": "Mumcord bu eklentileri incelemez. Bu anahtar hatırlanır: bir gün değişirse depo, sen denetleyene kadar duraklatılır. Depoya göz atmak IP adresini sunucusuna gösterir. Resmî adlara sahip eklentiler asla buradan alınmaz."
+  },
+  "limit": "En fazla {{max}} depo ekleyebilirsin.",
+  "limitReached": "{{max}} depo sınırına ulaşıldı.",
+  "empty": "Henüz depo eklenmedi.",
+  "listLabel": "Eklenen depolar",
+  "loadFailed": "Depolar yüklenemedi.",
+  "status": {
+    "keyChanged": "Anahtar değişti, duraklatıldı"
+  },
+  "fingerprintLine": "Anahtar parmak izi: {{fingerprint}}",
+  "neverChecked": "Henüz denetlenmedi",
+  "lastChecked": "Son denetim: {{when}}",
+  "installedCount": "Yüklü eklentiler: {{number}}",
+  "toggle": "Kullan: {{name}}",
+  "remove": {
+    "button": "Kaldır",
+    "label": "Kaldır: {{name}}",
+    "title": "{{name}} kaldırılsın mı?",
+    "message": "Depo kaldırılır ve eklentileri kapatılır. Eklentiler verileriyle birlikte yüklü kalır ama artık güncelleme almaz.",
+    "confirm": "Kaldır"
+  },
+  "keyChange": {
+    "title": "{{name}} anahtarını değiştirdi",
+    "message": "Bu depo artık eklenti listesini farklı bir anahtarla imzalıyor. Sen karar verene kadar duraklatılmış kalır. Yeni anahtara yalnızca sahibi sana bu değişikliği bildirdiyse güven.",
+    "oldKey": "Daha önce güvendiğin anahtar",
+    "newKey": "Yeni anahtar",
+    "keepPaused": "Duraklatılmış kalsın",
+    "trust": "Yeni anahtara güven",
+    "review": "Anahtar değişikliğini incele"
+  },
+  "mirror": {
+    "title": "Gelişmiş",
+    "label": "Resmî eklenti listesi için yansı (isteğe bağlı)",
+    "hint": "Bunu yalnızca sana bir yansı adresi verildiyse değiştir. Yansı aynı imzalı dosyaları sunmalıdır; Mumcord yine de her imzayı denetler.",
+    "save": "Kaydet",
+    "reset": "Varsayılanı kullan"
+  },
+  "official": {
+    "name": "Resmî Mumcord eklentileri",
+    "alwaysOn": "Her zaman açık"
+  }
+}
