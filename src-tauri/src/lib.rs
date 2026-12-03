@@ -31,6 +31,7 @@ mod portable;
 #[cfg(unix)]
 mod private_dir;
 mod ptt;
+mod remote_control;
 mod screen_frames;
 // The single-instance handover the plugin covers on the other platforms (FR-13.12).
 #[cfg(target_os = "freebsd")]
@@ -287,6 +288,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::ptt::ptt_kde_x11_access,
             commands::ptt::ptt_kde_x11_allow_mouse,
             commands::ptt::ptt_kde_x11_undo,
+            commands::remote_control::remote_control_state,
             app::close_choice,
             app::app_restart,
             app::app_start_painted,
@@ -566,6 +568,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::whisper::IncomingWhisperChanged,
             commands::ingame_overlay::InGameOverlayChanged,
             session::VoiceServerChanged,
+            commands::remote_control::RemoteControlState,
+            commands::remote_control::RemoteControlNotice,
             commands::user_stats::UserStatsChanged,
             commands::context_actions::ContextActionsChanged,
             commands::p2p::DirectConsentRequired,
@@ -607,6 +611,12 @@ fn specta_builder() -> Builder<tauri::Wry> {
 #[cfg(any(debug_assertions, test))]
 fn export_bindings(builder: &Builder<tauri::Wry>) -> Result<(), specta_typescript::Error> {
     builder.export(specta_typescript::Typescript::default(), BINDINGS_PATH)
+}
+
+/// Handles `mumcord rpc …`, `--help` and `--version` before anything of the app starts
+/// (FR-23.13). `Some(code)`: exit with it; `None`: go on with [`run`].
+pub fn run_command_line() -> Option<i32> {
+    remote_control::cli::run(std::env::args_os().skip(1).collect())
 }
 
 /// Starts the desktop app.
@@ -758,6 +768,7 @@ pub fn run() {
             if matches!(event, tauri::RunEvent::Exit) {
                 #[cfg(target_os = "freebsd")]
                 single_instance::remove_socket();
+                remote_control::shut_down(app);
                 mumcord_engine::crash::clean_exit();
                 // For exits that did not come through `window::quit` (the system ending
                 // the app); after a normal quit the plugins are stopped already (#704).
@@ -921,7 +932,12 @@ fn start_engine(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     diag::set_info_provider(move || info_engine.diagnostic_info(&diag_version));
 
     let controls = engine.dsp_controls();
-    ptt::set_handler(move |pressed| controls.set_ptt_pressed(pressed));
+    // The real key and a remote hold share the one push-to-talk switch (FR-23.26).
+    let ptt_switch = std::sync::Arc::new(remote_control::PttSwitch::new(move |pressed| {
+        controls.set_ptt_pressed(pressed);
+    }));
+    let key = ptt_switch.clone();
+    ptt::set_handler(move |pressed| key.set_key(pressed));
     ptt::set_evdev_mouse_allowed(stored.allow_mouse_buttons);
     settings::configure_ptt(app, settings::active_ptt_key(&stored));
     commands::whisper::install_key_handler(app);
@@ -948,6 +964,7 @@ fn start_engine(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     commands::mumble_plugins::start(app, &engine);
     plugins::start(app, &engine);
     app.manage(engine.clone());
+    remote_control::init(app, ptt_switch, &stored);
     let at_start = engine.clone();
     tauri::async_runtime::spawn(async move {
         if let Err(e) = at_start.connect_at_start().await {
@@ -1042,6 +1059,7 @@ fn emit_engine_event(
     event: EngineEvent,
 ) -> tauri::Result<()> {
     tray::on_engine_event(app, server_id, &event);
+    remote_control::on_engine_event(app);
     notifications::on_engine_event(app, server_id, &event);
     plugins::on_engine_event(app, server_id, &event);
     companion::on_engine_event(app, commands::types::to_engine_server_id(server_id), &event);
