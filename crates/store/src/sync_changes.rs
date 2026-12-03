@@ -204,6 +204,21 @@ impl Store {
     /// so the log never serves the text of a deleted message, and is written once.
     pub fn log_change(&self, server: ServerId, change: &LoggedChange) -> Result<Option<u64>> {
         self.change_log_epoch()?;
+        if change.kind != ChangeKind::Delete {
+            return self.write_change(server, change);
+        }
+        // The edit record a deletion replaces holds the message's text: its bytes are
+        // overwritten and the write-ahead log emptied, as for the message itself.
+        self.conn.pragma_update(None, "secure_delete", true)?;
+        let written = self.write_change(server, change);
+        self.conn.pragma_update(None, "secure_delete", false)?;
+        let written = written?;
+        self.conn
+            .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?;
+        Ok(written)
+    }
+
+    fn write_change(&self, server: ServerId, change: &LoggedChange) -> Result<Option<u64>> {
         let tx = self.conn.unchecked_transaction()?;
         let same = "server_id = ?1 AND channel_key = ?2 AND ref_key = ?3
                     AND sent_at BETWEEN ?4 - ?5 AND ?4 + ?5";
