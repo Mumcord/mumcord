@@ -382,11 +382,11 @@ hours of sending counts however late it arrives.
 Every other record is **second-hand** (FR-21.19) and handled by what the requester holds of the
 message (found by `m` and `by`, nearest within 5 s):
 
-| Held … | Second-hand deletion | Second-hand edit |
-|---|---|---|
-| received live | **Hidden**: shown as deleted, out of search and sync, the text stays stored (`change_state` 1) | **Marked**: the original text stays, with "(edited)" (`change_state` 2) |
-| only from someone's history | Erased, placeholder | Replaced by `b`, labelled as that holder's history |
-| not at all | Deletion marker (not verified) | Nothing |
+| Held …                      | Second-hand deletion                                                                           | Second-hand edit                                                        |
+| --------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| received live               | **Hidden**: shown as deleted, out of search and sync, the text stays stored (`change_state` 1) | **Marked**: the original text stays, with "(edited)" (`change_state` 2) |
+| only from someone's history | Erased, placeholder                                                                            | Replaced by `b`, labelled as that holder's history                      |
+| not at all                  | Deletion marker (not verified)                                                                 | Nothing                                                                 |
 
 Edits past the 24-hour limit, of a deleted message or with a `rev` not above the applied one
 are ignored. A hidden or marked message keeps the holder's display name (`change_reporter`).
