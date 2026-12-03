@@ -55,7 +55,8 @@ describe("chat: channel tree right-click menu (AC-3.65)", () => {
     const items = await menuItems();
     expect(items).toEqual([
       "Join channel",
-      "Follow channel",
+      "Follow channelRead along in chat",
+      "Listen to channelHear voices without joining",
       "Audio for this channel",
       "Whisper to",
       "Copy channel link",
