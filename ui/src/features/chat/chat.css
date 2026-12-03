@@ -2517,3 +2517,99 @@ a.message-card__title:hover {
   font-style: italic;
   color: var(--color-text-muted);
 }
+
+/* Editing an own message (spec 21, mockups 1 to 3). */
+
+/* The message whose text is in the message field. */
+.chat-message--editing,
+.chat-message--editing .chat-message__row {
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+}
+
+/* "(edited)": quiet text in the timestamp style; the brackets and the word carry it, not a colour. */
+.chat-message__edited {
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+  cursor: default;
+}
+
+.chat-message__edited:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* A grouped message has no header line: the marker follows the end of its text. */
+.chat-message__content--edited > .chat-message__body {
+  display: inline;
+}
+
+.chat-message__content--edited > .chat-message__edited {
+  margin-inline-start: var(--space-1);
+}
+
+.chat-message__action[aria-disabled="true"] {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.chat-message__action[aria-disabled="true"]:hover {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.chat-composer__editing-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.chat-composer__editing-label {
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-bold);
+}
+
+/* While editing, the icon row gives way to the keys on the left and Cancel and Save on the right. */
+.chat-composer__tools--editing {
+  gap: var(--space-2);
+  margin-inline-start: 0;
+}
+
+.chat-composer__keys {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-composer__keys kbd {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-family: inherit;
+}
+
+.chat-composer__cancel {
+  flex: none;
+  height: 1.875rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.chat-composer__cancel:hover {
+  background: var(--color-bg-hover);
+}
+
+.chat-composer__tools--editing .chat-composer__send {
+  margin-inline-start: 0;
+}

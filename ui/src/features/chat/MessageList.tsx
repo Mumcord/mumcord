@@ -76,8 +76,10 @@ import { imageName, type ImageClickHandler } from "./links";
 import { openInBrowser, openLink } from "./openLink";
 import { canonicalVideoUrl } from "./videoLink";
 import { useIsMention } from "./ownMention";
-import { ContextMenu, type MenuPosition } from "../../components/ContextMenu";
+import { ContextMenu, type MenuItem, type MenuPosition } from "../../components/ContextMenu";
 import { findOriginal, parseReply, quoteFor, replyOf, type ReplyQuote } from "./reply";
+import { EditedMarker } from "./EditedMarker";
+import { NO_OWN_ACTIONS, type EditOffer, type OwnActions } from "./ownActions";
 import { SAFE_LINK, sanitizeHtml } from "./sanitize";
 import { ImageMenu, type ImageMenuState } from "./ImageMenu";
 import { isCopyShortcut, selectedText } from "./selectionText";
@@ -114,6 +116,22 @@ export interface MessageListProps {
   linkPreviews?: boolean;
   /** Starts a reply to a message (FR-2.60); without it, messages offer no reply action. */
   onReply?: ((quote: ReplyQuote) => void) | undefined;
+  /**
+   * Which of Edit and Delete a message offers (spec 21, FR-21.1); without it, no message offers
+   * either.
+   */
+  ownActions?: ((message: ChatMessage) => OwnActions) | undefined;
+  /** Starts editing an own message in the message field; without it, there is no Edit action. */
+  onEdit?: ((message: ChatMessage) => void) | undefined;
+  /**
+   * Asks to delete an own message; whoever handles it confirms with the user first. Without it,
+   * there is no Delete action.
+   */
+  onDelete?: ((message: ChatMessage) => void) | undefined;
+  /** The message being edited in the message field: it is highlighted. */
+  editingId?: string | null | undefined;
+  /** The message the Up arrow in the empty message field edits: its Edit tooltip shows the key. */
+  editShortcutId?: string | null | undefined;
   /** Identifies the conversation (and its server); a newly shown one draws its newest first. */
   listKey?: string;
   /**
@@ -229,6 +247,25 @@ function ReplyIcon({ size }: { size: number }) {
 }
 
 /** A file offer shows its card instead of the plain line official clients see (FR-7.19). */
+/** Pencil and bin of the hover row, drawn like the reply arrow next to them. */
+const EDIT_ICON = "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z";
+const DELETE_ICON = "M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6";
+
+function ActionIcon({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width={16} height={16} aria-hidden="true" focusable="false">
+      <path
+        d={d}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function Body(props: BodyProps) {
   const file = props.message.file;
   return file === null ? <TextBody {...props} /> : <FileCardView card={file} />;
@@ -460,6 +497,11 @@ export function MessageList({
   avatarFor = noAvatar,
   linkPreviews = false,
   onReply,
+  ownActions,
+  onEdit,
+  onDelete,
+  editingId = null,
+  editShortcutId = null,
   listKey = "",
   collapsedIds,
   privateLines,
@@ -805,6 +847,23 @@ export function MessageList({
     onReply(quoteFor(message, names[index] ?? "", imageLabel));
   }
 
+  /** Edit and Delete as this list offers them on a message: only what it was given a handler for. */
+  function offered(message: ChatMessage | undefined): OwnActions {
+    if (message === undefined || ownActions === undefined) return NO_OWN_ACTIONS;
+    const { edit, remove } = ownActions(message);
+    return { edit: onEdit ? edit : null, remove: onDelete !== undefined && remove };
+  }
+
+  function edit(index: number) {
+    const message = messages[index];
+    if (message && offered(message).edit === "editable") onEdit?.(message);
+  }
+
+  function remove(index: number) {
+    const message = messages[index];
+    if (message && offered(message).remove) onDelete?.(message);
+  }
+
   function jumpTo(index: number) {
     const item = itemRefs.current[index];
     const id = messages[index]?.id;
@@ -929,7 +988,8 @@ export function MessageList({
       return;
     }
     // With a selection the menu leads with Copy (#114); the webview's own menu would drop it.
-    if (!onReply && selection === "") return;
+    const own = offered(messages[index]);
+    if (!onReply && selection === "" && own.edit === null && !own.remove) return;
     event.preventDefault();
     const rect = event.currentTarget.getBoundingClientRect();
     const keyboard = event.clientX === 0 && event.clientY === 0;
@@ -944,9 +1004,9 @@ export function MessageList({
 
   // The rows are memoised, so they get one stable set of actions that always calls the latest
   // handlers instead of closures that change on every render.
-  const latest = useRef({ reply, openMenu, jumpTo, openViewer, copyCardLink });
+  const latest = useRef({ reply, edit, remove, openMenu, jumpTo, openViewer, copyCardLink });
   useEffect(() => {
-    latest.current = { reply, openMenu, jumpTo, openViewer, copyCardLink };
+    latest.current = { reply, edit, remove, openMenu, jumpTo, openViewer, copyCardLink };
   });
 
   // Another feature asked to show a message (notification centre, #143): jump once it is here.
@@ -966,6 +1026,12 @@ export function MessageList({
       reply: (index) => {
         latest.current.reply(index);
       },
+      edit: (index) => {
+        latest.current.edit(index);
+      },
+      remove: (index) => {
+        latest.current.remove(index);
+      },
       openMenu: (index, event) => {
         latest.current.openMenu(index, event);
       },
@@ -984,6 +1050,31 @@ export function MessageList({
     }),
     [],
   );
+
+  /** "Edit message" and "Delete message" of the context menu, below "Reply". */
+  function ownMenuItems(index: number): MenuItem[] {
+    const own = offered(messages[index]);
+    const items: MenuItem[] = [];
+    if (own.edit !== null) {
+      items.push({
+        label: t("edit.action"),
+        ...(own.edit === "unsupported" ? { disabled: true, hint: t("edit.unsupported") } : {}),
+        onSelect: () => {
+          edit(index);
+        },
+      });
+    }
+    if (own.remove) {
+      items.push({
+        label: t("delete.action"),
+        danger: true,
+        onSelect: () => {
+          remove(index);
+        },
+      });
+    }
+    return items;
+  }
 
   function moveFocus(index: number) {
     const next = Math.max(0, Math.min(index, messages.length - 1));
@@ -1115,6 +1206,10 @@ export function MessageList({
                     senderName={names[index] ?? message.senderName}
                     highlighted={highlighted === message.id}
                     canReply={onReply !== undefined}
+                    editOffer={offered(message).edit}
+                    canDelete={offered(message).remove}
+                    editing={editingId === message.id}
+                    editShortcut={editShortcutId === message.id}
                     original={originals[index] ?? null}
                     collapsed={
                       collapsedIds?.has(message.id) === true && !shownBlocked.has(message.id)
@@ -1178,6 +1273,7 @@ export function MessageList({
                   },
                 ]
               : []),
+            ...ownMenuItems(menu.index),
           ]}
         />
       ) : null}
@@ -1302,6 +1398,8 @@ function SyncStatus({ log }: { log: ConversationLog }) {
 interface MessageItemActions {
   setRef: (index: number, element: HTMLLIElement | null) => void;
   reply: (index: number) => void;
+  edit: (index: number) => void;
+  remove: (index: number) => void;
   openMenu: (index: number, event: ReactMouseEvent<HTMLLIElement>) => void;
   jumpTo: (index: number) => void;
   onImageClick: ImageClickHandler;
@@ -1328,6 +1426,13 @@ interface MessageItemProps {
   /** The original of a reply that was just jumped to. */
   highlighted: boolean;
   canReply: boolean;
+  /** Edit as it is offered on this message (spec 21): usable, disabled with a reason, or not. */
+  editOffer: EditOffer;
+  canDelete: boolean;
+  /** The message is being edited in the message field. */
+  editing: boolean;
+  /** The Up arrow in the empty message field edits this message. */
+  editShortcut: boolean;
   /** Position of the reply's original in the loaded messages, if it is loaded. */
   original: number | null;
   actions: MessageItemActions;
@@ -1404,6 +1509,10 @@ const MessageItem = memo(function MessageItem({
   senderName,
   highlighted,
   canReply,
+  editOffer,
+  canDelete,
+  editing,
+  editShortcut,
   original,
   collapsed,
   actions,
@@ -1498,6 +1607,16 @@ const MessageItem = memo(function MessageItem({
       {time.format(sentAt)}
     </time>
   );
+  const edited =
+    message.editedAt !== null && message.deletedAt === null ? (
+      <EditedMarker
+        editedAt={message.editedAt}
+        own={message.own}
+        time={time}
+        fullTime={fullTime}
+        tabIndex={tabIndex}
+      />
+    ) : null;
 
   let row;
   if (collapsed) {
@@ -1522,7 +1641,7 @@ const MessageItem = memo(function MessageItem({
   } else if (display === "compact") {
     row = (
       <div className="chat-message__row">
-        {stamp("chat-message__time")} {sender}{" "}
+        {stamp("chat-message__time")} {edited} {sender}{" "}
         <Body
           message={message}
           tabIndex={tabIndex}
@@ -1562,6 +1681,7 @@ const MessageItem = memo(function MessageItem({
           <div className="chat-message__header">
             {sender}
             {stamp("chat-message__time")}
+            {edited}
           </div>
           <Body
             message={message}
@@ -1582,7 +1702,12 @@ const MessageItem = memo(function MessageItem({
       <div className="chat-message__row">
         <span className="chat-message__sender visually-hidden">{senderName} </span>
         <div className="chat-message__gutter">{stamp("chat-message__hover-time")}</div>
-        <div className="chat-message__content">
+        {/* Without a header line the marker follows the text (spec 21, section 5.3). */}
+        <div
+          className={
+            edited ? "chat-message__content chat-message__content--edited" : "chat-message__content"
+          }
+        >
           <Body
             message={message}
             tabIndex={tabIndex}
@@ -1592,6 +1717,7 @@ const MessageItem = memo(function MessageItem({
             onJump={onJump}
             onCopy={copyLink}
           />
+          {edited}
           {origin}
         </div>
       </div>
@@ -1608,6 +1734,7 @@ const MessageItem = memo(function MessageItem({
         (start ? "chat-message chat-message--start" : "chat-message") +
         (mentioned ? " chat-message--mention" : "") +
         (highlighted ? " chat-message--highlight" : "") +
+        (editing ? " chat-message--editing" : "") +
         (outgoing ? " chat-message--pending" : "")
       }
       tabIndex={tabIndex}
@@ -1618,18 +1745,51 @@ const MessageItem = memo(function MessageItem({
       {day !== null ? <div className="chat-day">{day}</div> : null}
       {row}
       {outgoing?.error != null ? <SendFailure entry={outgoing} reason={outgoing.error} /> : null}
-      {onReply ? (
+      {onReply || editOffer !== null || canDelete ? (
         <div className="chat-message__actions">
-          <button
-            type="button"
-            className="chat-message__action"
-            tabIndex={tabIndex}
-            aria-label={t("reply.actionFor", { name: senderName })}
-            data-tooltip={t("reply.action")}
-            onClick={onReply}
-          >
-            <ReplyIcon size={16} />
-          </button>
+          {onReply ? (
+            <button
+              type="button"
+              className="chat-message__action"
+              tabIndex={tabIndex}
+              aria-label={t("reply.actionFor", { name: senderName })}
+              data-tooltip={t("reply.action")}
+              onClick={onReply}
+            >
+              <ReplyIcon size={16} />
+            </button>
+          ) : null}
+          {editOffer !== null ? (
+            <button
+              type="button"
+              className="chat-message__action"
+              tabIndex={tabIndex}
+              aria-label={t("edit.action")}
+              // Stays focusable when the message cannot be edited, so the reason can be found.
+              aria-disabled={editOffer === "unsupported" ? true : undefined}
+              data-tooltip={editOffer === "unsupported" ? t("edit.unsupported") : t("edit.tooltip")}
+              data-tooltip-shortcut={editShortcut && editOffer === "editable" ? "↑" : undefined}
+              onClick={() => {
+                actions.edit(index);
+              }}
+            >
+              <ActionIcon d={EDIT_ICON} />
+            </button>
+          ) : null}
+          {canDelete ? (
+            <button
+              type="button"
+              className="chat-message__action"
+              tabIndex={tabIndex}
+              aria-label={t("delete.action")}
+              data-tooltip={t("delete.tooltip")}
+              onClick={() => {
+                actions.remove(index);
+              }}
+            >
+              <ActionIcon d={DELETE_ICON} />
+            </button>
+          ) : null}
         </div>
       ) : null}
     </li>

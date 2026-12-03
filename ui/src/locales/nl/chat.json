@@ -211,6 +211,28 @@
     "replyingTo": "Antwoord aan",
     "cancel": "Antwoord annuleren"
   },
+  "edit": {
+    "tooltip": "Edit",
+    "action": "Edit message",
+    "unsupported": "This message cannot be edited.",
+    "editing": "Editing message",
+    "cancel": "Cancel editing",
+    "cancelShort": "Cancel",
+    "save": "Save changes",
+    "saveShort": "Save",
+    "keys": "<esc>Esc</esc> to cancel · <enter>Enter</enter> to save",
+    "hint": "Press Enter to save, Shift+Enter for a new line and Escape to cancel.",
+    "announce": "Message edited",
+    "marker": "(edited)",
+    "editedToday": "Edited today at {{time}}",
+    "editedYesterday": "Edited yesterday at {{time}}",
+    "editedOn": "Edited {{date}}",
+    "mumbleNote": "People on the original Mumble client still see the first version."
+  },
+  "delete": {
+    "tooltip": "Delete",
+    "action": "Delete message"
+  },
   "actions": {
     "label": "Samen starten",
     "notConnected": "Niet verbonden met de server.",
