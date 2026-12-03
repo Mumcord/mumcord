@@ -785,6 +785,17 @@ pub struct Settings {
     pub autostart: bool,
     /// When started at login, go straight to the tray instead of showing the window.
     pub start_minimized: bool,
+    /// "Allow remote control" (spec 23, FR-23.6): other programs of this user on this computer
+    /// may send commands. Off by default; while off nothing listens.
+    pub remote_control: bool,
+    /// "Allow remote commands to open the microphone" (FR-23.8). Off by default; kept when the
+    /// main switch is turned off and on again.
+    pub remote_control_microphone: bool,
+    /// Safety limit of a remote push-to-talk hold in seconds: 30, 60, 120, 300 or 600
+    /// (FR-23.29). Other values count as 120.
+    pub remote_talk_limit_secs: u32,
+    /// "Show a notice when a remote command opens the microphone" (FR-23.37). On by default.
+    pub remote_control_notice: bool,
     /// A fresh connect lands read-only (muted and deafened) until the user joins a channel.
     /// Off: it applies the last own mute/deafen choice right away (FR-1.14, QA.22).
     pub connect_muted: bool,
@@ -1158,6 +1169,10 @@ impl Default for Settings {
             send_default_avatar: true,
             autostart: false,
             start_minimized: true,
+            remote_control: false,
+            remote_control_microphone: false,
+            remote_talk_limit_secs: 120,
+            remote_control_notice: true,
             connect_muted: true,
             link_previews: true,
             preview_cache_days: Some(DEFAULT_PREVIEW_CACHE_DAYS),
@@ -2306,6 +2321,12 @@ mod tests {
         assert!(parsed.global_hotkeys);
         assert!(parsed.start_minimized);
         assert!(parsed.connect_muted, "read-only connect stays the default");
+        assert!(
+            !parsed.remote_control && !parsed.remote_control_microphone,
+            "an update never turns remote control on (spec 23)"
+        );
+        assert_eq!(parsed.remote_talk_limit_secs, 120);
+        assert!(parsed.remote_control_notice);
     }
 
     #[test]
