@@ -1112,6 +1112,7 @@ function person(session: number, name: string, channelId: number, certHash: stri
     serverDeaf: false,
     suppressed: false,
     prioritySpeaker: false,
+    recording: false,
     listeningChannelIds: [],
     hasAvatar: false,
     avatarHash: null,
@@ -2370,7 +2371,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       os: "Linux",
       maxBandwidth: 128_000,
       maxUsers: 100,
-      recordingAllowed: false,
+      recordingAllowed: true,
       serverLabel: saved.label,
       serverAddress: saved.address,
       serverPort: saved.port,
@@ -2411,7 +2412,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     return [
       withAvatar(self),
       withAvatar({ ...person(2, "Maya", 1, "mayahash"), hasComment: true, isMumcord: true }),
-      withAvatar({ ...person(5, "Jonas", 1, "jonashash"), isMumcord: true }),
+      withAvatar({ ...person(5, "Jonas", 1, "jonashash"), isMumcord: true, recording: true }),
       withAvatar(person(7, "Priya", 1, "priyahash")),
       // A guest: "Register on server…" has someone to offer it to, and the friend and profile
       // tests keep showing what a person without a certificate cannot do (issue #256).

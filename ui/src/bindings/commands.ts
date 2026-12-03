@@ -5763,6 +5763,7 @@ export type ServerInfo = {
 	allowHtml: boolean,
 	maxBandwidth: number | null,
 	maxUsers: number | null,
+	/**  False only when the server forbids recording; servers that do not say allow it (FR-26.4). */
 	recordingAllowed: boolean,
 	serverLabel: string | null,
 	serverAddress: string | null,
@@ -6570,6 +6571,8 @@ export type User = {
 	suppressed: boolean,
 	/**  Heard over everyone else in the channel, set by an admin (issue #257). */
 	prioritySpeaker: boolean,
+	/**  Records the conversation, as their client announced to the server (FR-26.39). */
+	recording: boolean,
 	/**  Channels this person listens to (ear icon). */
 	listeningChannelIds: number[],
 	hasAvatar: boolean,

@@ -46,6 +46,7 @@ function user(session: number, name: string, channelId: number): User {
     serverDeaf: false,
     suppressed: false,
     prioritySpeaker: false,
+    recording: false,
     listeningChannelIds: [],
     hasAvatar: false,
     avatarHash: null,

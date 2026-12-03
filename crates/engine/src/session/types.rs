@@ -253,6 +253,8 @@ pub struct UserView {
     pub suppressed: bool,
     /// Heard over everyone else in the channel, set by an admin (issue #257).
     pub priority_speaker: bool,
+    /// Records the conversation, as their client announced to the server (FR-26.39).
+    pub recording: bool,
     pub listening_channel_ids: Vec<u32>,
     pub has_avatar: bool,
     /// Hex of the avatar texture hash, when the server sent one; changes when the avatar is replaced.
@@ -290,7 +292,9 @@ pub struct ServerInfoView {
     pub allow_html: bool,
     pub max_bandwidth: Option<u32>,
     pub max_users: Option<u32>,
-    pub recording_allowed: bool,
+    /// What the server said about recording; `None` (older servers) means allowed, as in the
+    /// official client (FR-26.4).
+    pub recording_allowed: Option<bool>,
     pub server_label: Option<String>,
     pub server_address: Option<String>,
     pub server_port: Option<u16>,
