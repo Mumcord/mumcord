@@ -42,6 +42,7 @@ mumcord rpc <command>
 | `show`         | Bring the main window to the front | no                          |
 | `hide`         | Hide the main window               | no                          |
 | `togglewindow` | Show if hidden, hide if shown      | no                          |
+| `open <link>`  | Open a `mumble://` link            | no                          |
 
 The first eight are the names of the official Mumble client's `rpc` commands, so an existing
 shortcut works after replacing `mumble` with `mumcord`. `mumcord rpc --help` lists them.
@@ -64,6 +65,24 @@ if it is not running, the command fails with exit code 3.
 | 8    | Mumcord did not answer within 2 seconds                             |
 
 Messages are always English, whatever language the app uses.
+
+`open` hands a `mumble://` (or `mumcord://`) link to Mumcord exactly like clicking it: a saved
+server connects, or the channel is joined, and the window comes to the front. It does not wait
+for the connection. Other links are refused with exit code 2.
+
+## D-Bus (Linux and FreeBSD)
+
+While remote control is on, Mumcord owns `app.mumcord.client.RemoteControl` on your session bus.
+Object `/app/mumcord/client/RemoteControl`, interface `app.mumcord.client.RemoteControl1`, methods
+`Mute`, `Unmute`, `ToggleMute`, `Deafen`, `Undeafen`, `ToggleDeafen`, `StartTalking`,
+`StopTalking`, `ShowWindow`, `HideWindow`, `ToggleWindow` and `OpenUrl(s)`. Same rules as the
+command line; refusals are the errors `app.mumcord.client.RemoteControl1.Error.NotAllowed`,
+`.NotInVoice`, `.NotApplicable` and `.Busy`.
+
+```sh
+busctl --user call app.mumcord.client.RemoteControl /app/mumcord/client/RemoteControl \
+  app.mumcord.client.RemoteControl1 ToggleMute
+```
 
 ## Push-to-talk on Sway
 
