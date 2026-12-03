@@ -136,6 +136,8 @@ objc2.workspace = true
 # Mouse-button push-to-talk: listen-only event tap and the Accessibility check.
 core-graphics.workspace = true
 core-foundation.workspace = true
+# The user id that guards the private socket folder (private_dir.rs).
+libc.workspace = true
 
 [dev-dependencies]
 # `tauri::test` mock app for the X11 push-to-talk check.
