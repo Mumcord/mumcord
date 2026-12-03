@@ -812,7 +812,8 @@
       "cannotLoad": "Kan ikke indlæses",
       "stoppedAfterCrash": "Stoppet efter et nedbrud",
       "notResponding": "Svarer ikke",
-      "changed": "Ændret siden du godkendte det"
+      "changed": "Ændret siden du godkendte det",
+      "runningPositions": "Kører · leverer positioner"
     },
     "statusLong": {
       "off": "Mumble-pluginet {{name}} er slået fra.",
@@ -822,7 +823,8 @@
       "cannotLoad": "Mumble-pluginet {{name}} kan ikke indlæses.",
       "stoppedAfterCrash": "Mumble-pluginet {{name}} stoppede efter et nedbrud. Det forbliver slået fra, indtil du slår det til igen.",
       "notResponding": "Mumble-pluginet {{name}} svarede ikke og blev stoppet. Det forbliver slået fra, indtil du slår det til igen.",
-      "changed": "Filen til Mumble-pluginet {{name}} er ændret, siden du godkendte det. Det startes ikke, før du har gennemgået og godkendt det igen."
+      "changed": "Filen til Mumble-pluginet {{name}} er ændret, siden du godkendte det. Det startes ikke, før du har gennemgået og godkendt det igen.",
+      "runningPositions": "Mumble-pluginet {{name}} kører og leverer positioner."
     },
     "announce": {
       "installed": "Mumble-pluginet {{name}} blev installeret. Det er slået fra.",
@@ -869,7 +871,8 @@
         "none": "ingen"
       },
       "trust": "Jeg stoler på dette plugins forfatter",
-      "install": "Installér"
+      "install": "Installér",
+      "keepSettings": "Behold dette plugins kontakter (kontakter for evner, den gamle version ikke havde, forbliver slået fra)"
     },
     "error": {
       "notAllowed": "Mumble-plugins er slået fra. Slå først »Tillad Mumble-plugins« til.",
@@ -892,6 +895,28 @@
       "bundleManifest": "Mumble-pluginpakken blev afvist: dens manifest mangler eller er ugyldigt.",
       "io": "En Mumble-pluginfil kunne ikke læses eller skrives.",
       "internal": "Noget gik galt med Mumble-pluginsene. Prøv igen."
+    },
+    "permissions": {
+      "title": "Hvad dette plugin må gøre gennem Mumcord",
+      "honest": "Disse kontakter styrer, hvad pluginet gør gennem Mumcord. De begrænser ikke, hvad det kan gøre på din computer.",
+      "act": "Handl for mig",
+      "actHint": "Ændre hvordan du sender, flytte personer, slå lyd fra og døvgøre, sætte din kommentar og ændre indstillinger.",
+      "messages": "Plugin-beskeder",
+      "messagesHint": "Sende data til andre brugere og modtage deres.",
+      "keyboard": "Tastatur",
+      "keyboardHint": "Få besked om hver tast, du trykker på, mens Mumcord kører.",
+      "keyboardUnavailable": "Ikke tilgængelig på dette system",
+      "positional": "Positionsdata",
+      "positionalHint": "Læse positionen i et spil til positionel lyd.",
+      "positionalNote": "Plugins, der læser spillets hukommelse, kan blive markeret af visse anti-snyd-systemer; slå dette fra i spil med streng anti-snyd.",
+      "audio": "Lydadgang (understøttes endnu ikke)"
+    },
+    "update": {
+      "available": "Pluginet siger, at der er en opdatering",
+      "copy": "Kopiér adresse",
+      "copied": "Kopieret",
+      "copyFailed": "Adressen kunne ikke kopieres.",
+      "note": "Mumcord henter aldrig opdateringer. Hent selv den nye fil, og installer den her."
     }
   },
   "servers": {

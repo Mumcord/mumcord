@@ -203,6 +203,11 @@ impl Engine {
                 sessions: self.inner.events.mumble().clone(),
                 controls: self.inner.controls.clone(),
                 voice: self.inner.voice.clone(),
+                actions: crate::mumble_plugins::Actions {
+                    engine: self.downgrade(),
+                    rt: self.inner.rt.clone(),
+                    controls: self.inner.controls.clone(),
+                },
             }),
         )?;
         let manager = self.inner.mumble_plugins.get_or_init(|| manager).clone();
@@ -216,6 +221,13 @@ impl Engine {
     #[cfg(feature = "mumble-plugins")]
     pub fn mumble_plugins(&self) -> Option<&crate::mumble_plugins::MumblePluginManager> {
         self.inner.mumble_plugins.get()
+    }
+
+    /// Changes whenever a Mumble plugin changed Mumcord's settings (FR-19.48), so the app can
+    /// show the new values.
+    #[cfg(feature = "mumble-plugins")]
+    pub fn mumble_plugins_settings_changes(&self) -> tokio::sync::watch::Receiver<u64> {
+        self.inner.events.mumble().settings_changes()
     }
 
     /// Tells the Mumble plugins which server the window shows: it is the "active server

@@ -1,15 +1,20 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { MumblePlugin } from "../../api";
+import type { MumblePlugin, MumblePluginPermissionKind } from "../../api";
 import { formatSize } from "../settings/formatSize";
 import { Fingerprint } from "./Fingerprint";
 import { pluginName, pluginVersion } from "./format";
+import { MumblePluginPermissions } from "./MumblePluginPermissions";
+import { MumblePluginUpdate } from "./MumblePluginUpdate";
 
 interface MumblePluginRowProps {
   plugin: MumblePlugin;
   /** Nothing can be started: the global switch is off or this run has Mumble plugins stopped. */
   stopped: boolean;
+  /** Mumcord can tell plugins about key presses on this system (FR-19.47). */
+  keyboardAvailable: boolean;
   onSetEnabled: (enabled: boolean) => void;
+  onSetPermission: (permission: MumblePluginPermissionKind, on: boolean) => void;
   onReview: () => void;
   onRemove: () => void;
 }
@@ -22,7 +27,9 @@ interface MumblePluginRowProps {
 export function MumblePluginRow({
   plugin,
   stopped,
+  keyboardAvailable,
   onSetEnabled,
+  onSetPermission,
   onReview,
   onRemove,
 }: MumblePluginRowProps) {
@@ -32,6 +39,8 @@ export function MumblePluginRow({
   const name = pluginName(plugin);
   const version = pluginVersion(plugin);
   const { status } = plugin;
+  // "Running · delivering positions" (FR-19.49) is a running plugin that feeds positional audio.
+  const shown = status === "running" && plugin.deliveringPositions ? "runningPositions" : status;
   const nameId = `${id}-name`;
   const chipId = `${id}-chip`;
   const statusId = `${id}-status`;
@@ -60,9 +69,9 @@ export function MumblePluginRow({
           </span>
           <p id={statusId} className="settings-switch__status settings-hint">
             {version !== null && `${version} · `}
-            <span aria-hidden="true">{t(`mumblePlugins.status.${status}`)}</span>
+            <span aria-hidden="true">{t(`mumblePlugins.status.${shown}`)}</span>
             <span className="visually-hidden">
-              {t(`mumblePlugins.statusLong.${status}`, { name })}
+              {t(`mumblePlugins.statusLong.${shown}`, { name })}
             </span>
           </p>
         </div>
@@ -130,6 +139,9 @@ export function MumblePluginRow({
           />
         </div>
       </div>
+      {plugin.updateUrl !== null && status === "running" && (
+        <MumblePluginUpdate url={plugin.updateUrl} />
+      )}
       <div id={detailsId} className="mumble-plugin__details" hidden={!expanded}>
         {expanded && (
           <>
@@ -152,6 +164,12 @@ export function MumblePluginRow({
                 size: formatSize(plugin.size),
               })}
             </p>
+            <MumblePluginPermissions
+              plugin={plugin}
+              keyboardAvailable={keyboardAvailable}
+              disabled={stopped}
+              onChange={onSetPermission}
+            />
             {plugin.abilities?.audio === true && (
               <p className="settings-hint">{t("mumblePlugins.row.audioNote")}</p>
             )}

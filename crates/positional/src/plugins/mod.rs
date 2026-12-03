@@ -192,6 +192,15 @@ pub struct PluginHost {
     slots: Slots,
 }
 
+/// The running programs (executable name, process id), as handed to
+/// `mumble_initPositionalData`. Also used for installed Mumble plugins (spec 19, FR-19.49).
+pub fn running_programs() -> Vec<(String, u64)> {
+    processes::running()
+        .into_iter()
+        .map(|(name, pid)| (name.to_string_lossy().into_owned(), pid))
+        .collect()
+}
+
 impl PluginHost {
     /// Starts the host thread for plugins in `dirs` (see [`plugin_dirs`]). Nothing is loaded
     /// yet.

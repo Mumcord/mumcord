@@ -828,7 +828,8 @@
       "cannotLoad": "Nie można wczytać",
       "stoppedAfterCrash": "Zatrzymana po awarii",
       "notResponding": "Nie odpowiada",
-      "changed": "Zmieniona od zatwierdzenia"
+      "changed": "Zmieniona od zatwierdzenia",
+      "runningPositions": "Działa · dostarcza pozycje"
     },
     "statusLong": {
       "off": "Wtyczka Mumble {{name}} jest wyłączona.",
@@ -838,7 +839,8 @@
       "cannotLoad": "Nie można wczytać wtyczki Mumble {{name}}.",
       "stoppedAfterCrash": "Wtyczka Mumble {{name}} zatrzymała się po awarii. Pozostaje wyłączona, dopóki jej ponownie nie włączysz.",
       "notResponding": "Wtyczka Mumble {{name}} nie odpowiedziała i została zatrzymana. Pozostaje wyłączona, dopóki jej ponownie nie włączysz.",
-      "changed": "Plik wtyczki Mumble {{name}} zmienił się od chwili jej zatwierdzenia. Nie zostanie uruchomiona, dopóki jej ponownie nie przejrzysz i nie zatwierdzisz."
+      "changed": "Plik wtyczki Mumble {{name}} zmienił się od chwili jej zatwierdzenia. Nie zostanie uruchomiona, dopóki jej ponownie nie przejrzysz i nie zatwierdzisz.",
+      "runningPositions": "Wtyczka Mumble {{name}} działa i dostarcza pozycje."
     },
     "announce": {
       "installed": "Zainstalowano wtyczkę Mumble {{name}}. Jest wyłączona.",
@@ -885,7 +887,8 @@
         "none": "brak"
       },
       "trust": "Ufam autorowi tej wtyczki",
-      "install": "Zainstaluj"
+      "install": "Zainstaluj",
+      "keepSettings": "Zachowaj przełączniki tej wtyczki (przełączniki funkcji, których stara wersja nie miała, pozostają wyłączone)"
     },
     "error": {
       "notAllowed": "Wtyczki Mumble są wyłączone. Najpierw włącz „Zezwalaj na wtyczki Mumble”.",
@@ -908,6 +911,28 @@
       "bundleManifest": "Pakiet wtyczki Mumble został odrzucony: brakuje jego manifestu lub jest nieprawidłowy.",
       "io": "Nie udało się odczytać lub zapisać pliku wtyczki Mumble.",
       "internal": "Coś poszło nie tak z wtyczkami Mumble. Spróbuj ponownie."
+    },
+    "permissions": {
+      "title": "Co ta wtyczka może robić przez Mumcord",
+      "honest": "Te przełączniki określają, co wtyczka robi przez Mumcord. Nie ograniczają tego, co może zrobić na Twoim komputerze.",
+      "act": "Działaj za mnie",
+      "actHint": "Zmieniać sposób nadawania, przenosić osoby, wyciszać i ogłuszać, ustawiać Twój komentarz i zmieniać ustawienia.",
+      "messages": "Wiadomości wtyczek",
+      "messagesHint": "Wysyłać dane do innych użytkowników i odbierać ich dane.",
+      "keyboard": "Klawiatura",
+      "keyboardHint": "Dowiadywać się o każdym naciśniętym klawiszu, gdy Mumcord działa.",
+      "keyboardUnavailable": "Niedostępne w tym systemie",
+      "positional": "Dane pozycji",
+      "positionalHint": "Odczytywać pozycję w grze dla dźwięku pozycyjnego.",
+      "positionalNote": "Wtyczki czytające pamięć gry mogą zostać oznaczone przez niektóre systemy anty-cheat; wyłącz to w grach z rygorystycznym anty-cheatem.",
+      "audio": "Dostęp do dźwięku (jeszcze nieobsługiwany)"
+    },
+    "update": {
+      "available": "Wtyczka informuje, że dostępna jest aktualizacja",
+      "copy": "Kopiuj adres",
+      "copied": "Skopiowano",
+      "copyFailed": "Nie udało się skopiować adresu.",
+      "note": "Mumcord nigdy nie pobiera aktualizacji. Pobierz nowy plik samodzielnie i zainstaluj go tutaj."
     }
   },
   "servers": {

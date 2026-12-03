@@ -68,6 +68,9 @@ mod tests;
 /// The root channel, which every server has and which is therefore never announced as added.
 const ROOT_CHANNEL: u32 = 0;
 
+/// Hands plugin data (server, sender, data id, payload) to the running plugins.
+type DataListener = Box<dyn Fn(ServerId, u32, String, Vec<u8>) + Send + Sync>;
+
 /// The engine's access to one synchronised server.
 pub(crate) trait ServerLink: Send + Sync + 'static {
     /// Reads the server state; `read` must be quick, the connection waits for it.
@@ -75,6 +78,9 @@ pub(crate) trait ServerLink: Send + Sync + 'static {
     /// Asks the server for comments (by session) and channel descriptions (by channel id) it
     /// announced only by hash. `false` if the connection is gone.
     fn request_blobs(&self, comments: &[u32], descriptions: &[u32]) -> bool;
+    /// Sends a Mumble plugin's data to `users` behind Mumcord's own plugin data (FR-19.46).
+    /// `false` if the server cannot take it.
+    fn send_plugin_data(&self, users: &[u32], data_id: &str, data: Vec<u8>) -> bool;
 }
 
 impl ServerLink for Handle {
@@ -84,6 +90,11 @@ impl ServerLink for Handle {
 
     fn request_blobs(&self, comments: &[u32], descriptions: &[u32]) -> bool {
         Handle::request_blobs(self, &[], comments, descriptions).is_ok()
+    }
+
+    fn send_plugin_data(&self, users: &[u32], data_id: &str, data: Vec<u8>) -> bool {
+        // The low lane goes only while none of Mumcord's own plugin data waits.
+        self.send_plugin_data_low(users, data_id, data).is_ok()
     }
 }
 
@@ -157,11 +168,25 @@ impl State {
 }
 
 /// The synchronised server connections as Mumble plugins see them. See the module docs.
-#[derive(Default)]
 pub(crate) struct Sessions {
     /// Hands an event to the running plugins.
     listener: OnceLock<Box<dyn Fn(PluginEvent) + Send + Sync>>,
+    /// Hands plugin data of other users to the running plugins.
+    data: OnceLock<DataListener>,
     state: Mutex<State>,
+    /// Counts the settings changes Mumble plugins made, so the app can show them (FR-19.48).
+    settings_changes: tokio::sync::watch::Sender<u64>,
+}
+
+impl Default for Sessions {
+    fn default() -> Self {
+        Self {
+            listener: OnceLock::new(),
+            data: OnceLock::new(),
+            state: Mutex::new(State::default()),
+            settings_changes: tokio::sync::watch::Sender::new(0),
+        }
+    }
 }
 
 impl Sessions {
@@ -169,11 +194,40 @@ impl Sessions {
     pub(super) fn attach(&self, manager: &Arc<Inner>) {
         // Weak: the manager owns the answers ([`SessionApi`]), which hold this registry.
         let manager = Arc::downgrade(manager);
+        let receiver = manager.clone();
         self.listen(Box::new(move |event| {
             if let Some(manager) = manager.upgrade() {
                 manager.broadcast(event);
             }
         }));
+        let delivered = self
+            .data
+            .set(Box::new(move |server_id, sender, data_id, data| {
+                if let Some(manager) = receiver.upgrade() {
+                    manager.deliver_data(server_id, sender, data_id, data);
+                }
+            }));
+        if delivered.is_err() {
+            tracing::error!("the Mumble plugins already receive plugin data");
+        }
+    }
+
+    /// Plugin data another user sent (FR-19.45). The session task calls this only for data of
+    /// people who are not blocked; Mumcord's own ids never go further.
+    pub(crate) fn plugin_data(
+        &self,
+        server_id: ServerId,
+        sender: Option<u32>,
+        data_id: &str,
+        data: &[u8],
+    ) {
+        let (Some(sender), Some(deliver)) = (sender, self.data.get()) else {
+            return;
+        };
+        if super::gate::is_mumcord_id(data_id) {
+            return;
+        }
+        deliver(server_id, sender, data_id.to_owned(), data.to_vec());
     }
 
     fn listen(&self, listener: Box<dyn Fn(PluginEvent) + Send + Sync>) {
@@ -451,6 +505,63 @@ impl Sessions {
         }
     }
 
+    /// The server of a connection id.
+    pub(crate) fn server_of(&self, connection: i32) -> Option<ServerId> {
+        lock(&self.state)
+            .connections
+            .get(&connection)
+            .map(|entry| entry.server_id)
+    }
+
+    /// The connection id of a server, if it is offered to plugins.
+    pub(crate) fn connection_of_server(&self, server_id: ServerId) -> Option<i32> {
+        lock(&self.state).of_server(server_id).map(|(id, _)| id)
+    }
+
+    /// The local user's session on a connection.
+    pub(crate) fn local_user(&self, connection: i32) -> Option<u32> {
+        let link = lock(&self.state).connections.get(&connection)?.link.clone();
+        let mut own = None;
+        link.read(&mut |state| own = state.session);
+        own
+    }
+
+    /// Sends a plugin's data (already checked by the manager) to people on a connection. Every
+    /// receiver must be there; the server would drop the others silently.
+    pub(crate) fn send_data(
+        &self,
+        connection: i32,
+        users: &[u32],
+        data_id: &str,
+        data: Vec<u8>,
+    ) -> Result<(), ApiError> {
+        let link = lock(&self.state)
+            .connections
+            .get(&connection)
+            .map(|entry| entry.link.clone())
+            .ok_or(ApiError::ConnectionNotFound)?;
+        let mut known = false;
+        link.read(&mut |state| known = users.iter().all(|u| state.users.contains_key(u)));
+        if !known {
+            return Err(ApiError::UserNotFound);
+        }
+        if link.send_plugin_data(users, data_id, data) {
+            Ok(())
+        } else {
+            Err(ApiError::OperationUnsupportedByServer)
+        }
+    }
+
+    /// A Mumble plugin changed Mumcord's settings.
+    pub(crate) fn settings_changed(&self) {
+        self.settings_changes.send_modify(|count| *count += 1);
+    }
+
+    /// Changes with every settings change a Mumble plugin made.
+    pub(crate) fn settings_changes(&self) -> tokio::sync::watch::Receiver<u64> {
+        self.settings_changes.subscribe()
+    }
+
     fn connections(&self, greet: &mut dyn FnMut(&[i32])) {
         let state = lock(&self.state);
         let connections: Vec<i32> = state.connections.keys().copied().collect();
@@ -539,7 +650,38 @@ fn connection_of(request: &ApiRequest) -> Option<i32> {
         | R::GetChannelDescription { connection, .. }
         | R::FindUserByName { connection, .. }
         | R::FindChannelByName { connection, .. } => Some(*connection),
+        // Not answered from session state; see `is_phase_b`.
+        R::RequestLocalUserTransmissionMode { .. }
+        | R::RequestUserMove { .. }
+        | R::RequestMicrophoneActivationOverwrite { .. }
+        | R::RequestLocalMute { .. }
+        | R::RequestLocalUserMute { .. }
+        | R::RequestLocalUserDeaf { .. }
+        | R::RequestSetLocalUserComment { .. }
+        | R::GetMumbleSetting { .. }
+        | R::SetMumbleSetting { .. }
+        | R::SendData { .. }
+        | R::PlaySample { .. } => None,
     }
+}
+
+/// The calls of spec 19 phase B, which `SessionApi` does not carry out (yet).
+fn is_phase_b(request: &ApiRequest) -> bool {
+    use ApiRequest as R;
+    matches!(
+        request,
+        R::RequestLocalUserTransmissionMode { .. }
+            | R::RequestUserMove { .. }
+            | R::RequestMicrophoneActivationOverwrite { .. }
+            | R::RequestLocalMute { .. }
+            | R::RequestLocalUserMute { .. }
+            | R::RequestLocalUserDeaf { .. }
+            | R::RequestSetLocalUserComment { .. }
+            | R::GetMumbleSetting { .. }
+            | R::SetMumbleSetting { .. }
+            | R::SendData { .. }
+            | R::PlaySample { .. }
+    )
 }
 
 fn user_of(request: &ApiRequest) -> Option<u32> {
@@ -653,6 +795,17 @@ fn answer_from(
         | R::GetLocalUserTransmissionMode
         | R::IsLocalUserMuted
         | R::IsLocalUserDeafened => error(ApiError::Internal),
+        R::RequestLocalUserTransmissionMode { .. }
+        | R::RequestUserMove { .. }
+        | R::RequestMicrophoneActivationOverwrite { .. }
+        | R::RequestLocalMute { .. }
+        | R::RequestLocalUserMute { .. }
+        | R::RequestLocalUserDeaf { .. }
+        | R::RequestSetLocalUserComment { .. }
+        | R::GetMumbleSetting { .. }
+        | R::SetMumbleSetting { .. }
+        | R::SendData { .. }
+        | R::PlaySample { .. } => error(ApiError::Generic),
     }
 }
 
@@ -674,6 +827,9 @@ fn text(
 }
 
 fn answer(sessions: &Sessions, local: Local, request: &ApiRequest) -> ApiResponse {
+    if is_phase_b(request) {
+        return ApiResponse::Error(ApiError::Generic);
+    }
     let Some(connection) = connection_of(request) else {
         return match request {
             ApiRequest::GetLocalUserTransmissionMode => ApiResponse::TransmissionMode(local.mode),
@@ -704,6 +860,7 @@ pub(crate) struct SessionApi {
     pub(crate) sessions: Arc<Sessions>,
     pub(crate) controls: Arc<DspControls>,
     pub(crate) voice: Arc<VoiceShared>,
+    pub(crate) actions: super::actions::Actions,
 }
 
 impl MumbleApiSource for SessionApi {
@@ -723,5 +880,13 @@ impl MumbleApiSource for SessionApi {
 
     fn with_connections(&self, greet: &mut dyn FnMut(&[i32])) {
         self.sessions.connections(greet);
+    }
+
+    fn act(&self, plugin_id: &str, request: ApiRequest) -> ApiResponse {
+        self.actions.act(&self.sessions, plugin_id, request)
+    }
+
+    fn connection_of_server(&self, server_id: ServerId) -> Option<i32> {
+        self.sessions.connection_of_server(server_id)
     }
 }

@@ -812,7 +812,8 @@
       "cannotLoad": "Kan inte läsas in",
       "stoppedAfterCrash": "Stoppades efter en krasch",
       "notResponding": "Svarar inte",
-      "changed": "Ändrat sedan du godkände det"
+      "changed": "Ändrat sedan du godkände det",
+      "runningPositions": "Körs · levererar positioner"
     },
     "statusLong": {
       "off": "Mumble-tillägget {{name}} är avstängt.",
@@ -822,7 +823,8 @@
       "cannotLoad": "Mumble-tillägget {{name}} kan inte läsas in.",
       "stoppedAfterCrash": "Mumble-tillägget {{name}} stoppades efter en krasch. Det förblir avstängt tills du slår på det igen.",
       "notResponding": "Mumble-tillägget {{name}} svarade inte och stoppades. Det förblir avstängt tills du slår på det igen.",
-      "changed": "Filen för Mumble-tillägget {{name}} har ändrats sedan du godkände det. Det startas inte förrän du granskar och godkänner det igen."
+      "changed": "Filen för Mumble-tillägget {{name}} har ändrats sedan du godkände det. Det startas inte förrän du granskar och godkänner det igen.",
+      "runningPositions": "Mumble-pluginet {{name}} körs och levererar positioner."
     },
     "announce": {
       "installed": "Mumble-tillägget {{name}} installerades. Det är avstängt.",
@@ -869,7 +871,8 @@
         "none": "inget"
       },
       "trust": "Jag litar på upphovspersonen till det här tillägget",
-      "install": "Installera"
+      "install": "Installera",
+      "keepSettings": "Behåll pluginets reglage (reglage för förmågor som den gamla versionen saknade förblir av)"
     },
     "error": {
       "notAllowed": "Mumble-tillägg är avstängda. Slå först på ”Tillåt Mumble-tillägg”.",
@@ -892,6 +895,28 @@
       "bundleManifest": "Paketet för Mumble-tillägget avvisades: dess manifest saknas eller är ogiltigt.",
       "io": "En fil för ett Mumble-tillägg kunde inte läsas eller skrivas.",
       "internal": "Något gick fel med Mumble-tilläggen. Försök igen."
+    },
+    "permissions": {
+      "title": "Vad det här pluginet får göra via Mumcord",
+      "honest": "De här reglagen styr vad pluginet gör via Mumcord. De begränsar inte vad det kan göra på din dator.",
+      "act": "Agera åt mig",
+      "actHint": "Ändra hur du sänder, flytta personer, tysta och döva, ange din kommentar och ändra inställningar.",
+      "messages": "Pluginmeddelanden",
+      "messagesHint": "Skicka data till andra användare och ta emot deras.",
+      "keyboard": "Tangentbord",
+      "keyboardHint": "Få veta varje tangent du trycker på medan Mumcord körs.",
+      "keyboardUnavailable": "Inte tillgängligt på det här systemet",
+      "positional": "Positionsdata",
+      "positionalHint": "Läsa positionen i ett spel för positionsljud.",
+      "positionalNote": "Plugin som läser spelminne kan flaggas av vissa antifusksystem; stäng av detta för spel med strikt antifusk.",
+      "audio": "Ljudåtkomst (stöds inte än)"
+    },
+    "update": {
+      "available": "Pluginet säger att en uppdatering finns",
+      "copy": "Kopiera adress",
+      "copied": "Kopierad",
+      "copyFailed": "Adressen kunde inte kopieras.",
+      "note": "Mumcord laddar aldrig ner uppdateringar. Skaffa den nya filen själv och installera den här."
     }
   },
   "servers": {

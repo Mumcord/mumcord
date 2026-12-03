@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getApi, type MumblePluginInstallCandidate } from "../../api";
+import {
+  getApi,
+  type MumblePluginInstallCandidate,
+  type MumblePluginPermissionKind,
+} from "../../api";
 import { BetaBadge } from "../../components/BetaBadge";
 import { hasNativeFileDrop, isOverRect, onNativeFileDrop, takesDrops } from "../chat/fileDrop";
 import { Group } from "../settings/components/Section";
@@ -53,6 +57,13 @@ export function MumblePluginsGroup({ allowed, onAllowedChange }: MumblePluginsGr
   const setEnabled = (id: string, enabled: boolean) => {
     setError(null);
     getApi().mumblePluginsSetEnabled(id, enabled).catch(failed("Switching a Mumble plugin failed"));
+  };
+
+  const setPermission = (id: string, permission: MumblePluginPermissionKind, on: boolean) => {
+    setError(null);
+    getApi()
+      .mumblePluginsSetPermission(id, permission, on)
+      .catch(failed("Switching a Mumble plugin permission failed"));
   };
 
   const remove = (id: string) => {
@@ -128,8 +139,12 @@ export function MumblePluginsGroup({ allowed, onAllowedChange }: MumblePluginsGr
                 key={plugin.id}
                 plugin={plugin}
                 stopped={stopped}
+                keyboardAvailable={overview.keyboardAvailable}
                 onSetEnabled={(enabled) => {
                   setEnabled(plugin.id, enabled);
+                }}
+                onSetPermission={(permission, on) => {
+                  setPermission(plugin.id, permission, on);
                 }}
                 onReview={() => {
                   offer(getApi().mumblePluginsApproveChanged(plugin.id));

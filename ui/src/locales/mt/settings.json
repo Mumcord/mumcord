@@ -836,7 +836,8 @@
       "cannotLoad": "Ma jistax jitgħabba",
       "stoppedAfterCrash": "Twaqqaf wara kraxx",
       "notResponding": "Ma jwieġibx",
-      "changed": "Inbidel minn mindu approvajtu"
+      "changed": "Inbidel minn mindu approvajtu",
+      "runningPositions": "Jaħdem · jipprovdi pożizzjonijiet"
     },
     "statusLong": {
       "off": "Il-Mumble plugin {{name}} mitfi.",
@@ -846,7 +847,8 @@
       "cannotLoad": "Il-Mumble plugin {{name}} ma jistax jitgħabba.",
       "stoppedAfterCrash": "Il-Mumble plugin {{name}} twaqqaf wara kraxx. Jibqa' mitfi sakemm terġa' tixgħelu.",
       "notResponding": "Il-Mumble plugin {{name}} ma weġibx u twaqqaf. Jibqa' mitfi sakemm terġa' tixgħelu.",
-      "changed": "Il-fajl tal-Mumble plugin {{name}} inbidel minn mindu approvajtu. Ma jinbediex sakemm terġa' tirrevedih u tapprovah."
+      "changed": "Il-fajl tal-Mumble plugin {{name}} inbidel minn mindu approvajtu. Ma jinbediex sakemm terġa' tirrevedih u tapprovah.",
+      "runningPositions": "Il-plugin tal-Mumble {{name}} qed jaħdem u jipprovdi pożizzjonijiet."
     },
     "announce": {
       "installed": "Il-Mumble plugin {{name}} ġie installat. Mitfi.",
@@ -893,7 +895,8 @@
         "none": "xejn"
       },
       "trust": "Nafda fl-awtur ta' dan il-plugin",
-      "install": "Installa"
+      "install": "Installa",
+      "keepSettings": "Żomm is-swiċċijiet ta' dan il-plugin (is-swiċċijiet għal kapaċitajiet li l-verżjoni l-qadima ma kellhiex jibqgħu mitfija)"
     },
     "error": {
       "notAllowed": "Il-Mumble plugins mitfija. Ixgħel “Ippermetti Mumble plugins” l-ewwel.",
@@ -916,6 +919,28 @@
       "bundleManifest": "Il-bundle tal-Mumble plugin ġie miċħud: il-manifest tiegħu nieqes jew mhuwiex validu.",
       "io": "Fajl ta' Mumble plugin ma setax jinqara jew jinkiteb.",
       "internal": "Xi ħaġa marret ħażin bil-Mumble plugins. Erġa' pprova."
+    },
+    "permissions": {
+      "title": "X'jista' jagħmel dan il-plugin permezz ta' Mumcord",
+      "honest": "Dawn is-swiċċijiet jikkontrollaw x'jagħmel il-plugin permezz ta' Mumcord. Ma jillimitawx x'jista' jagħmel fuq il-kompjuter tiegħek.",
+      "act": "Aġixxi għalija",
+      "actHint": "Tibdel kif tittrażmetti, tmexxi nies, tisikket u tagħmel trux, tissettja l-kumment tiegħek u tibdel is-settings.",
+      "messages": "Messaġġi tal-plugins",
+      "messagesHint": "Tibgħat data lil utenti oħra u tirċievi tagħhom.",
+      "keyboard": "Tastiera",
+      "keyboardHint": "Tkun taf b'kull buttuna li tagħfas waqt li Mumcord jaħdem.",
+      "keyboardUnavailable": "Mhux disponibbli fuq din is-sistema",
+      "positional": "Data tal-pożizzjoni",
+      "positionalHint": "Taqra l-pożizzjoni f'logħba għall-awdjo pożizzjonali.",
+      "positionalNote": "Xi sistemi anti-cheat jistgħu jimmarkaw plugins li jaqraw il-memorja tal-logħba; itfi dan għal logħob b'anti-cheat strett.",
+      "audio": "Aċċess għall-awdjo (għadu mhux appoġġjat)"
+    },
+    "update": {
+      "available": "Il-plugin jgħid li hemm aġġornament disponibbli",
+      "copy": "Ikkopja l-indirizz",
+      "copied": "Ikkupjat",
+      "copyFailed": "L-indirizz ma setax jiġi kkupjat.",
+      "note": "Mumcord qatt ma jniżżel aġġornamenti. Ġib il-fajl il-ġdid int stess u installah hawn."
     }
   },
   "servers": {

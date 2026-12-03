@@ -812,7 +812,8 @@
       "cannotLoad": "Ei voi ladata",
       "stoppedAfterCrash": "Pysähtyi kaatumisen jälkeen",
       "notResponding": "Ei vastaa",
-      "changed": "Muuttunut hyväksymisesi jälkeen"
+      "changed": "Muuttunut hyväksymisesi jälkeen",
+      "runningPositions": "Käynnissä · antaa sijainteja"
     },
     "statusLong": {
       "off": "Mumble-lisäosa {{name}} ei ole käytössä.",
@@ -822,7 +823,8 @@
       "cannotLoad": "Mumble-lisäosaa {{name}} ei voi ladata.",
       "stoppedAfterCrash": "Mumble-lisäosa {{name}} pysähtyi kaatumisen jälkeen. Se pysyy pois käytöstä, kunnes otat sen uudelleen käyttöön.",
       "notResponding": "Mumble-lisäosa {{name}} ei vastannut, ja se pysäytettiin. Se pysyy pois käytöstä, kunnes otat sen uudelleen käyttöön.",
-      "changed": "Mumble-lisäosan {{name}} tiedosto on muuttunut hyväksymisesi jälkeen. Sitä ei käynnistetä, ennen kuin tarkistat ja hyväksyt sen uudelleen."
+      "changed": "Mumble-lisäosan {{name}} tiedosto on muuttunut hyväksymisesi jälkeen. Sitä ei käynnistetä, ennen kuin tarkistat ja hyväksyt sen uudelleen.",
+      "runningPositions": "Mumble-liitännäinen {{name}} on käynnissä ja antaa sijainteja."
     },
     "announce": {
       "installed": "Mumble-lisäosa {{name}} asennettiin. Se ei ole käytössä.",
@@ -869,7 +871,8 @@
         "none": "ei mitään"
       },
       "trust": "Luotan tämän lisäosan tekijään",
-      "install": "Asenna"
+      "install": "Asenna",
+      "keepSettings": "Säilytä tämän liitännäisen kytkimet (kytkimet ominaisuuksille, joita vanhassa versiossa ei ollut, pysyvät pois päältä)"
     },
     "error": {
       "notAllowed": "Mumble-lisäosat on poistettu käytöstä. Ota ensin käyttöön ”Salli Mumble-lisäosat”.",
@@ -892,6 +895,28 @@
       "bundleManifest": "Mumble-lisäosapaketti hylättiin: sen manifesti puuttuu tai ei ole kelvollinen.",
       "io": "Mumble-lisäosan tiedostoa ei voitu lukea tai kirjoittaa.",
       "internal": "Mumble-lisäosien kanssa tapahtui virhe. Yritä uudelleen."
+    },
+    "permissions": {
+      "title": "Mitä tämä liitännäinen saa tehdä Mumcordin kautta",
+      "honest": "Nämä kytkimet määräävät, mitä liitännäinen tekee Mumcordin kautta. Ne eivät rajoita, mitä se voi tehdä tietokoneellasi.",
+      "act": "Toimi puolestani",
+      "actHint": "Vaihtaa lähetystapaa, siirtää ihmisiä, mykistää ja kuurouttaa, asettaa kommenttisi ja muuttaa asetuksia.",
+      "messages": "Liitännäisviestit",
+      "messagesHint": "Lähettää tietoja muille käyttäjille ja vastaanottaa heidän tietojaan.",
+      "keyboard": "Näppäimistö",
+      "keyboardHint": "Saada tieto jokaisesta painamastasi näppäimestä Mumcordin ollessa käynnissä.",
+      "keyboardUnavailable": "Ei käytettävissä tässä järjestelmässä",
+      "positional": "Sijaintitiedot",
+      "positionalHint": "Lukea sijainti pelissä sijaintiääntä varten.",
+      "positionalNote": "Jotkin huijauksenestojärjestelmät voivat merkitä pelin muistia lukevat liitännäiset; kytke tämä pois peleissä, joissa on tiukka huijauksenesto.",
+      "audio": "Äänen käyttö (ei vielä tuettu)"
+    },
+    "update": {
+      "available": "Liitännäinen ilmoittaa, että päivitys on saatavilla",
+      "copy": "Kopioi osoite",
+      "copied": "Kopioitu",
+      "copyFailed": "Osoitetta ei voitu kopioida.",
+      "note": "Mumcord ei koskaan lataa päivityksiä. Hanki uusi tiedosto itse ja asenna se tästä."
     }
   },
   "servers": {

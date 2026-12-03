@@ -4,7 +4,9 @@
 //!
 //! The helper process is its host, so tests steer it through the environment:
 //! `MUMCORD_TEST_MUMBLE_PLUGIN_RESULT` names the result file (one line per observation) and
-//! `MUMCORD_TEST_MUMBLE_PLUGIN_MODE` the behaviour (see the `MODE_*` constants).
+//! `MUMCORD_TEST_MUMBLE_PLUGIN_MODE` the behaviour (see the `MODE_*` constants). Every mode
+//! records key events and received plugin data, and answers `mumble_onReceiveData` with
+//! "handled" for ids starting with `test.`.
 //!
 //! Built by `cargo test` as `examples/<dll prefix>test_mumble_plugin.<dll extension>`.
 
@@ -36,7 +38,24 @@ const MODE_HTML_NAME: &str = "html_name";
 /// Writes [`FLOOD_LINES`] log lines inside `mumble_onServerConnected`.
 const MODE_LOG_FLOOD: &str = "log_flood";
 
+/// After `mumble_onServerSynchronized`: calls every "Act for me" function, every
+/// `getMumbleSetting_*` and `setMumbleSetting_*` and `playSample` (with the file named by
+/// `MUMCORD_TEST_MUMBLE_PLUGIN_SAMPLE`), instead of the phase A functions.
+const MODE_ACTIONS: &str = "actions";
+/// After `mumble_onServerSynchronized`: sends plugin data to everyone on the server with an
+/// own id, with `mumcord.hello`, with `MUMCORD.p.dice`, oversized, with an over-long id and
+/// [`FLOOD_MESSAGES`] times in a row, instead of calling the phase A functions.
+const MODE_MESSAGES: &str = "messages";
+/// Finds the program named by `MUMCORD_TEST_MUMBLE_PLUGIN_GAME` (default
+/// [`DEFAULT_GAME`]) and delivers fixed positions, like `crates/positional/examples/test_plugin.rs`.
+const MODE_POSITIONAL: &str = "positional";
+/// Reports an update at [`UPDATE_URL`].
+const MODE_UPDATE: &str = "update";
+
 const FLOOD_LINES: u32 = 1000;
+const FLOOD_MESSAGES: usize = 20;
+const DEFAULT_GAME: &str = "mumcord-test-game";
+const UPDATE_URL: &CStr = c"https://example.invalid/plugin-update";
 
 /// The connection the API is asked about; the tests' answers are written for it.
 const CONNECTION: ConnectionId = 1;
@@ -80,6 +99,17 @@ fn id() -> PluginId {
 
 fn version(v: Version) -> String {
     format!("{}.{}.{}", v.major, v.minor, v.patch)
+}
+
+/// A text the host must give back with `mumble_releaseResource`.
+fn released(text: &CStr) -> StringWrapper {
+    let text = text.to_owned();
+    let size = text.as_bytes().len();
+    StringWrapper {
+        data: text.into_raw(),
+        size,
+        needs_releasing: true,
+    }
 }
 
 fn fixed(text: &'static CStr) -> StringWrapper {
@@ -163,13 +193,7 @@ pub extern "C" fn mumble_getVersion() -> Version {
 /// The author is handed out as memory the host must give back.
 #[unsafe(no_mangle)]
 pub extern "C" fn mumble_getAuthor() -> StringWrapper {
-    let author = c"Mumcord tests".to_owned();
-    let size = author.as_bytes().len();
-    StringWrapper {
-        data: author.into_raw(),
-        size,
-        needs_releasing: true,
-    }
+    released(c"Mumcord tests")
 }
 
 #[unsafe(no_mangle)]
@@ -178,7 +202,7 @@ pub extern "C" fn mumble_getDescription() -> StringWrapper {
 }
 
 /// # Safety
-/// `pointer` is the author text handed out by `mumble_getAuthor`.
+/// `pointer` is a text handed out by [`released`].
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn mumble_releaseResource(pointer: *const c_void) {
     record("call releaseResource");
@@ -221,7 +245,13 @@ pub extern "C" fn mumble_onServerDisconnected(connection: ConnectionId) {
 pub extern "C" fn mumble_onServerSynchronized(connection: ConnectionId) {
     SYNCHRONIZED.store(true, Ordering::SeqCst);
     record(format_args!("event onServerSynchronized {connection}"));
-    call_the_api();
+    if mode_is(MODE_ACTIONS) {
+        act();
+    } else if mode_is(MODE_MESSAGES) {
+        send_messages();
+    } else {
+        call_the_api();
+    }
     // A call from a thread of the plugin's own takes its turn after this function returned.
     std::thread::spawn(|| {
         let mut muted = true;
@@ -482,4 +512,301 @@ fn call_the_api() {
             "",
         );
     }
+}
+
+/// # Safety
+/// `data` holds `length` bytes and `data_id` is NUL-terminated.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn mumble_onReceiveData(
+    connection: ConnectionId,
+    sender: UserId,
+    data: *const u8,
+    length: usize,
+    data_id: *const c_char,
+) -> bool {
+    // SAFETY: see the function contract.
+    let (data, data_id) = unsafe {
+        (
+            String::from_utf8_lossy(std::slice::from_raw_parts(data, length)).into_owned(),
+            CStr::from_ptr(data_id).to_string_lossy().into_owned(),
+        )
+    };
+    record(format_args!(
+        "event onReceiveData {connection} {sender} {data_id} {data}"
+    ));
+    data_id.starts_with("test.")
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn mumble_onKeyEvent(code: u32, pressed: bool) {
+    record(format_args!("event onKeyEvent {code} {pressed}"));
+}
+
+/// # Safety
+/// `names` and `pids` have `count` entries; the names are NUL-terminated.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn mumble_initPositionalData(
+    names: *const *const c_char,
+    _pids: *const u64,
+    count: usize,
+) -> u8 {
+    let code = if !mode_is(MODE_POSITIONAL) {
+        abi::PDEC_ERROR_PERM
+    } else {
+        let game = std::env::var("MUMCORD_TEST_MUMBLE_PLUGIN_GAME")
+            .unwrap_or_else(|_| DEFAULT_GAME.to_owned());
+        let names = if count == 0 {
+            &[][..]
+        } else {
+            // SAFETY: see the function contract.
+            unsafe { std::slice::from_raw_parts(names, count) }
+        };
+        // SAFETY: as above.
+        let found = names
+            .iter()
+            .any(|&name| unsafe { CStr::from_ptr(name) }.to_bytes() == game.as_bytes());
+        if found {
+            abi::PDEC_OK
+        } else {
+            abi::PDEC_ERROR_TEMP
+        }
+    };
+    record(format_args!("call initPositionalData {code}"));
+    code
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn mumble_getPositionalDataContextPrefix() -> StringWrapper {
+    record("call getPositionalDataContextPrefix");
+    released(c"mumcord-test:")
+}
+
+fn write(out: *mut f32, v: [f32; 3]) {
+    // SAFETY: the host passes three writable floats per vector.
+    unsafe { std::ptr::copy_nonoverlapping(v.as_ptr(), out, 3) };
+}
+
+/// Not recorded: the host asks many times a second.
+///
+/// # Safety
+/// Six writable three-float vectors and two writable text pointers.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn mumble_fetchPositionalData(
+    avatar_pos: *mut f32,
+    avatar_dir: *mut f32,
+    avatar_axis: *mut f32,
+    camera_pos: *mut f32,
+    camera_dir: *mut f32,
+    camera_axis: *mut f32,
+    context: *mut *const c_char,
+    identity: *mut *const c_char,
+) -> bool {
+    if !mode_is(MODE_POSITIONAL) {
+        return false;
+    }
+    write(avatar_pos, [1.0, 2.0, 3.0]);
+    write(avatar_dir, [0.0, 0.0, 1.0]);
+    write(avatar_axis, [0.0, 1.0, 0.0]);
+    write(camera_pos, [1.0, 3.5, 2.0]);
+    write(camera_dir, [1.0, 0.0, 0.0]);
+    write(camera_axis, [0.0, 1.0, 0.0]);
+    // SAFETY: writable out-pointers; the texts are static.
+    unsafe {
+        *context = c"test-context".as_ptr();
+        *identity = c"tester".as_ptr();
+    }
+    true
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn mumble_shutdownPositionalData() {
+    record("call shutdownPositionalData");
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn mumble_hasUpdate() -> bool {
+    record("call hasUpdate");
+    mode_is(MODE_UPDATE)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn mumble_getUpdateDownloadURL() -> StringWrapper {
+    record("call getUpdateDownloadURL");
+    released(UPDATE_URL)
+}
+
+/// Every "Act for me" function, every settings function and `playSample` (mode "actions").
+fn act() {
+    let api = api();
+    let id = id();
+    let c = CONNECTION;
+    let sample = std::env::var("MUMCORD_TEST_MUMBLE_PLUGIN_SAMPLE")
+        .ok()
+        .and_then(|path| CString::new(path).ok())
+        .unwrap_or_else(|| c"/nonexistent.ogg".to_owned());
+    // SAFETY: every pointer handed over is a valid place for the result, a NUL-terminated
+    // text or null where the API allows it.
+    unsafe {
+        let code = |name: &str, code: ErrorCode| answer(name, code, "");
+        code(
+            "requestLocalUserTransmissionMode",
+            (api.request_local_user_transmission_mode)(id, abi::TM_VOICE_ACTIVATION),
+        );
+        code(
+            "requestLocalUserTransmissionMode:unknown",
+            (api.request_local_user_transmission_mode)(id, 7),
+        );
+        code(
+            "requestUserMove",
+            (api.request_user_move)(id, c, 1, 5, c"secret".as_ptr()),
+        );
+        code(
+            "requestUserMove:nowhere",
+            (api.request_user_move)(id, c, 1, 77, std::ptr::null()),
+        );
+        code(
+            "requestMicrophoneActivationOverwrite",
+            (api.request_microphone_activation_overwrite)(id, true),
+        );
+        code("requestLocalMute", (api.request_local_mute)(id, c, 1, true));
+        code(
+            "requestLocalMute:self",
+            (api.request_local_mute)(id, c, 2, true),
+        );
+        code(
+            "requestLocalUserMute",
+            (api.request_local_user_mute)(id, true),
+        );
+        code(
+            "requestLocalUserDeaf",
+            (api.request_local_user_deaf)(id, false),
+        );
+        code(
+            "requestSetLocalUserComment",
+            (api.request_set_local_user_comment)(id, c, c"<b>from the plugin</b>".as_ptr()),
+        );
+        code(
+            "requestSetLocalUserComment:null",
+            (api.request_set_local_user_comment)(id, c, std::ptr::null()),
+        );
+
+        // Mumcord allows ten "Act for me" requests per second; the settings below are a fresh
+        // second so that each answer is the setting's own.
+        std::thread::sleep(std::time::Duration::from_millis(1100));
+
+        // The seven keys of upstream: the voice hold is a number, the rest are decimals.
+        for key in abi::SK_AUDIO_INPUT_VOICE_HOLD..=abi::SK_AUDIO_OUTPUT_PA_MINIMUM_VOLUME {
+            plain(&format!("getMumbleSetting_int:{key}"), -7i64, |out| {
+                (api.get_mumble_setting_int)(id, key, out)
+            });
+            plain(&format!("getMumbleSetting_double:{key}"), -7.0f64, |out| {
+                (api.get_mumble_setting_double)(id, key, out)
+            });
+        }
+        plain("getMumbleSetting_bool:0", false, |out| {
+            (api.get_mumble_setting_bool)(id, 0, out)
+        });
+        text("getMumbleSetting_string:0", |out| {
+            (api.get_mumble_setting_string)(id, 0, out)
+        });
+        plain("getMumbleSetting_int:99", -7i64, |out| {
+            (api.get_mumble_setting_int)(id, 99, out)
+        });
+        code(
+            "setMumbleSetting_int:0",
+            (api.set_mumble_setting_int)(id, abi::SK_AUDIO_INPUT_VOICE_HOLD, 300),
+        );
+        code(
+            "setMumbleSetting_double:1",
+            (api.set_mumble_setting_double)(id, abi::SK_AUDIO_INPUT_VAD_SILENCE_THRESHOLD, 0.25),
+        );
+        code(
+            "setMumbleSetting_double:nan",
+            (api.set_mumble_setting_double)(id, 1, f64::NAN),
+        );
+        code(
+            "setMumbleSetting_bool:0",
+            (api.set_mumble_setting_bool)(id, 0, true),
+        );
+        code(
+            "setMumbleSetting_string:0",
+            (api.set_mumble_setting_string)(id, 0, c"x".as_ptr()),
+        );
+        code(
+            "setMumbleSetting_double:4",
+            (api.set_mumble_setting_double)(id, abi::SK_AUDIO_OUTPUT_PA_MAXIMUM_DISTANCE, 40.0),
+        );
+        code(
+            "setMumbleSetting_int:99",
+            (api.set_mumble_setting_int)(id, 99, 1),
+        );
+
+        code("playSample", (api.play_sample)(id, sample.as_ptr(), 0.5));
+        code(
+            "playSample:null",
+            (api.play_sample)(id, std::ptr::null(), 1.0),
+        );
+    }
+}
+
+/// Sends `data` with `data_id` to `users` and records the code.
+fn send(name: &str, users: &[UserId], data: &[u8], data_id: &CStr) -> ErrorCode {
+    // SAFETY: the slices and the id are valid for the call.
+    let code = unsafe {
+        (api().send_data)(
+            id(),
+            CONNECTION,
+            users.as_ptr(),
+            users.len(),
+            data.as_ptr(),
+            data.len(),
+            data_id.as_ptr(),
+        )
+    };
+    answer(name, code, "");
+    code
+}
+
+/// Plugin data in every way the spec's tests need (mode "messages").
+fn send_messages() {
+    let api = api();
+    let mut list: *mut UserId = std::ptr::null_mut();
+    let mut count = 0usize;
+    // SAFETY: valid places for both results.
+    let users = if unsafe { (api.get_all_users)(id(), CONNECTION, &raw mut list, &raw mut count) }
+        == abi::EC_OK
+    {
+        // SAFETY: on success the host stored `count` ids at `list`, freed right after.
+        let users = unsafe { std::slice::from_raw_parts(list, count) }.to_vec();
+        // SAFETY: the list came from the API.
+        unsafe { (api.free_memory)(id(), list.cast_const().cast()) };
+        users
+    } else {
+        Vec::new()
+    };
+    send("sendData", &users, b"hello", c"test.chat");
+    send("sendData:mumcord", &users, b"hello", c"mumcord.hello");
+    send("sendData:MUMCORD", &users, b"6", c"MUMCORD.p.dice");
+    send("sendData:oversized", &users, &[b'x'; 1025], c"test.chat");
+    let long_id = CString::new("a".repeat(101)).expect("no NUL");
+    send("sendData:longID", &users, b"hello", &long_id);
+    let codes: Vec<String> = (0..FLOOD_MESSAGES)
+        .map(|i| {
+            let data = i.to_string();
+            // SAFETY: the slices and the id are valid for the call.
+            let code = unsafe {
+                (api.send_data)(
+                    id(),
+                    CONNECTION,
+                    users.as_ptr(),
+                    users.len(),
+                    data.as_ptr(),
+                    data.len(),
+                    c"test.flood".as_ptr(),
+                )
+            };
+            code.to_string()
+        })
+        .collect();
+    record(format_args!("api sendData:flood {}", codes.join(",")));
 }

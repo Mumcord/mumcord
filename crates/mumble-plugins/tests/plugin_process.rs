@@ -17,9 +17,9 @@ use std::time::{Duration, Instant};
 
 use mumcord_mumble_plugins::abi;
 use mumcord_mumble_plugins::protocol::{
-    ApiError, ApiRequest, ApiResponse, HelperMessage, HostMessage, MAX_HELPER_FRAME,
-    PROTOCOL_VERSION, PluginCall, PluginEvent, TalkingState, TransmissionMode, WireVersion,
-    read_frame, write_frame,
+    ApiError, ApiRequest, ApiResponse, CallResult, HelperMessage, HostMessage, MAX_HELPER_FRAME,
+    MAX_UPDATE_URL_CHARS, PROTOCOL_VERSION, PluginCall, PluginEvent, PositionalData, SettingKind,
+    SettingValue, TalkingState, TransmissionMode, WireVersion, read_frame, write_frame,
 };
 use mumcord_mumble_plugins::spawn::{helper_env, spawn_helper};
 use mumcord_mumble_plugins::supervisor::{
@@ -85,13 +85,71 @@ enum Note {
 }
 
 /// The engine's part in these tests: answers the API from a fixed little server and passes
-/// on everything else.
-struct Recorder(Mutex<Sender<Note>>);
+/// on everything else. `allow` stands for the permission switches of phase B: off, every
+/// call of phase B is refused, as Mumcord does.
+struct Recorder {
+    notes: Mutex<Sender<Note>>,
+    allow: bool,
+    /// The calls of phase B that reached Mumcord, in order.
+    requests: Arc<Mutex<Vec<ApiRequest>>>,
+}
 
 impl Recorder {
+    fn new(notes: Sender<Note>) -> Self {
+        Self {
+            notes: Mutex::new(notes),
+            allow: false,
+            requests: Arc::default(),
+        }
+    }
+
     fn note(&self, note: Note) {
         // The test may have stopped listening; then nobody needs the note.
-        let _ = self.0.lock().expect("the notes").send(note);
+        let _ = self.notes.lock().expect("the notes").send(note);
+    }
+}
+
+/// The calls of phase B (FR-19.38 to FR-19.42) as Mumcord with every switch on answers them
+/// for the little server of [`answer`]. Settings: key 0 is a number (250), keys 1 to 6 are
+/// decimals (a quarter of the key), anything else is unknown.
+fn act(request: &ApiRequest) -> ApiResponse {
+    use ApiRequest as Q;
+    use ApiResponse as A;
+    let setting = |key: i32| match key {
+        0 => Some(SettingKind::Int),
+        1..=6 => Some(SettingKind::Double),
+        _ => None,
+    };
+    match request {
+        Q::RequestUserMove { channel: 5, .. } => A::Ok,
+        Q::RequestUserMove { .. } => A::Error(ApiError::ChannelNotFound),
+        // The local user is Bob (2).
+        Q::RequestLocalMute { user: 2, .. } => A::Error(ApiError::InvalidMuteTarget),
+        Q::RequestLocalUserTransmissionMode { .. }
+        | Q::RequestMicrophoneActivationOverwrite { .. }
+        | Q::RequestLocalMute { .. }
+        | Q::RequestLocalUserMute { .. }
+        | Q::RequestLocalUserDeaf { .. }
+        | Q::RequestSetLocalUserComment { .. } => A::Ok,
+        Q::GetMumbleSetting { key, kind } => match (setting(*key), kind) {
+            (None, _) => A::Error(ApiError::UnknownSettingsKey),
+            (Some(SettingKind::Int), SettingKind::Int) => A::Int(250),
+            (Some(SettingKind::Double), SettingKind::Double) => A::Double(f64::from(*key) / 4.0),
+            _ => A::Error(ApiError::WrongSettingsType),
+        },
+        Q::SetMumbleSetting { key, value } => match (setting(*key), value) {
+            (None, _) => A::Error(ApiError::UnknownSettingsKey),
+            (Some(SettingKind::Int), SettingValue::Int(_))
+            | (Some(SettingKind::Double), SettingValue::Double(_)) => A::Ok,
+            _ => A::Error(ApiError::WrongSettingsType),
+        },
+        Q::SendData { data_id, .. } if data_id.trim().to_lowercase().starts_with("mumcord.") => {
+            A::Error(ApiError::Generic)
+        }
+        Q::SendData { .. } => A::Ok,
+        Q::PlaySample { path, .. } if path == "/sample.ogg" => A::Ok,
+        Q::PlaySample { .. } => A::Error(ApiError::InvalidSample),
+        _ => A::Error(ApiError::Internal),
     }
 }
 
@@ -101,6 +159,17 @@ fn answer(request: ApiRequest) -> ApiResponse {
     use ApiRequest as Q;
     use ApiResponse as A;
     let connection = match &request {
+        Q::RequestLocalUserTransmissionMode { .. }
+        | Q::RequestUserMove { .. }
+        | Q::RequestMicrophoneActivationOverwrite { .. }
+        | Q::RequestLocalMute { .. }
+        | Q::RequestLocalUserMute { .. }
+        | Q::RequestLocalUserDeaf { .. }
+        | Q::RequestSetLocalUserComment { .. }
+        | Q::GetMumbleSetting { .. }
+        | Q::SetMumbleSetting { .. }
+        | Q::SendData { .. }
+        | Q::PlaySample { .. } => unreachable!("phase B is answered by `act`"),
         Q::GetActiveServerConnection => return A::Connection(1),
         Q::GetLocalUserTransmissionMode => {
             return A::TransmissionMode(TransmissionMode::PushToTalk);
@@ -156,11 +225,27 @@ fn answer(request: ApiRequest) -> ApiResponse {
         Q::GetChannelName { .. } | Q::GetUsersInChannel { .. } => {
             A::Error(ApiError::ChannelNotFound)
         }
-        Q::GetActiveServerConnection
-        | Q::GetLocalUserTransmissionMode
-        | Q::IsLocalUserMuted
-        | Q::IsLocalUserDeafened => A::Error(ApiError::Internal),
+        _ => A::Error(ApiError::Internal),
     }
+}
+
+/// Whether `request` is one of phase B.
+fn is_phase_b(request: &ApiRequest) -> bool {
+    use ApiRequest as Q;
+    matches!(
+        request,
+        Q::RequestLocalUserTransmissionMode { .. }
+            | Q::RequestUserMove { .. }
+            | Q::RequestMicrophoneActivationOverwrite { .. }
+            | Q::RequestLocalMute { .. }
+            | Q::RequestLocalUserMute { .. }
+            | Q::RequestLocalUserDeaf { .. }
+            | Q::RequestSetLocalUserComment { .. }
+            | Q::GetMumbleSetting { .. }
+            | Q::SetMumbleSetting { .. }
+            | Q::SendData { .. }
+            | Q::PlaySample { .. }
+    )
 }
 
 impl PluginHandler for Recorder {
@@ -169,7 +254,18 @@ impl PluginHandler for Recorder {
     }
 
     fn api_request(&self, request: ApiRequest) -> ApiResponse {
-        answer(request)
+        if !is_phase_b(&request) {
+            return answer(request);
+        }
+        self.requests
+            .lock()
+            .expect("the requests")
+            .push(request.clone());
+        if self.allow {
+            act(&request)
+        } else {
+            ApiResponse::Error(ApiError::Generic)
+        }
     }
 
     fn log(&self, line: &str) {
@@ -195,6 +291,7 @@ fn quick() -> Timings {
 struct Run {
     process: PluginProcess,
     notes: Receiver<Note>,
+    requests: Arc<Mutex<Vec<ApiRequest>>>,
     logs: Vec<String>,
     result: PathBuf,
     _dir: tempfile::TempDir,
@@ -215,11 +312,17 @@ impl Run {
             result.clone().into(),
         ));
         let (notes_in, notes) = mpsc::channel();
-        let process = PluginProcess::start(config, Arc::new(Recorder(Mutex::new(notes_in))))
-            .expect("start the helper");
+        let recorder = Recorder {
+            // Every mode but "normal" stands for a plugin whose switches are on.
+            allow: !env.contains(&("MUMCORD_TEST_MUMBLE_PLUGIN_MODE", "normal")),
+            ..Recorder::new(notes_in)
+        };
+        let requests = Arc::clone(&recorder.requests);
+        let process = PluginProcess::start(config, Arc::new(recorder)).expect("start the helper");
         Self {
             process,
             notes,
+            requests,
             logs: Vec::new(),
             result,
             _dir: dir,
@@ -275,6 +378,28 @@ impl Run {
                 .send_event(PluginEvent::ServerConnected { connection: 1 })
         );
         outcome
+    }
+
+    /// Hands `call` to the plugin and waits for what it returned.
+    fn call(&self, call: PluginCall) -> Option<CallResult> {
+        self.process
+            .call_with_result(call)
+            .expect("the plugin runs")
+            .recv_timeout(WAIT)
+            .expect("the plugin returned from the call")
+    }
+
+    /// The phase B calls that reached the handler so far.
+    fn requests(&self) -> Vec<ApiRequest> {
+        self.requests.lock().expect("the requests").clone()
+    }
+
+    /// The lines the plugin wrote that start with `prefix`.
+    fn lines_starting(&self, prefix: &str) -> Vec<String> {
+        self.lines()
+            .into_iter()
+            .filter(|line| line.starts_with(prefix))
+            .collect()
     }
 
     fn lines(&self) -> Vec<String> {
@@ -569,8 +694,8 @@ fn a_file_that_is_no_plugin_cannot_be_loaded() {
     std::fs::write(&library, b"just text").expect("write the file");
     let (notes_in, notes) = mpsc::channel();
     let config = HelperConfig::new(HELPER.into(), library, 1);
-    let process = PluginProcess::start(config, Arc::new(Recorder(Mutex::new(notes_in))))
-        .expect("start the helper");
+    let process =
+        PluginProcess::start(config, Arc::new(Recorder::new(notes_in))).expect("start the helper");
     match notes.recv_timeout(WAIT) {
         Ok(Note::Exited(Outcome::CannotLoad { detail })) => assert!(!detail.is_empty()),
         other => panic!("expected \"cannot load\", got {other:?}"),
@@ -823,4 +948,427 @@ fn a_flood_of_requests_from_a_helper_that_never_reads_ends_it() {
     let mut run = Run::hostile("request_flood", timings);
     assert_eq!(run.exited(), Outcome::NotResponding);
     assert!(started.elapsed() < Duration::from_secs(30));
+}
+
+/// Phase B (FR-19.38, FR-19.39, FR-19.42): every "Act for me", settings and sample function
+/// reaches Mumcord as the right request and returns Mumcord's code; what the helper can
+/// check alone never reaches Mumcord; output arguments stay untouched on error (FR-19.33).
+#[test]
+fn actions_settings_and_samples_reach_mumcord_and_return_its_codes() {
+    let env = [
+        ("MUMCORD_TEST_MUMBLE_PLUGIN_MODE", "actions"),
+        ("MUMCORD_TEST_MUMBLE_PLUGIN_SAMPLE", "/sample.ogg"),
+    ];
+    let mut run = Run::start(Path::new(HELPER), &env, Timings::default());
+    run.started();
+    assert!(
+        run.process
+            .send_event(PluginEvent::ServerSynchronized { connection: 1 })
+    );
+    run.wait_for_line("api playSample:null -1 -");
+
+    let mut expected: Vec<String> = [
+        "api requestLocalUserTransmissionMode 0",
+        // Upstream's code for a mode that does not exist, answered by the helper.
+        "api requestLocalUserTransmissionMode:unknown 6 -",
+        "api requestUserMove 0",
+        "api requestUserMove:nowhere 4 -",
+        "api requestMicrophoneActivationOverwrite 0",
+        "api requestLocalMute 0",
+        "api requestLocalMute:self 10 -",
+        "api requestLocalUserMute 0",
+        "api requestLocalUserDeaf 0",
+        "api requestSetLocalUserComment 0",
+        "api requestSetLocalUserComment:null -1 -",
+    ]
+    .map(String::from)
+    .to_vec();
+    expected.extend([
+        "api getMumbleSetting_int:0 0 250".to_owned(),
+        "api getMumbleSetting_double:0 15 -".to_owned(),
+    ]);
+    for key in 1..=6 {
+        expected.push(format!("api getMumbleSetting_int:{key} 15 -"));
+        expected.push(format!(
+            "api getMumbleSetting_double:{key} 0 {}",
+            f64::from(key) / 4.0
+        ));
+    }
+    expected.extend(
+        [
+            "api getMumbleSetting_bool:0 15 -",
+            "api getMumbleSetting_string:0 15 -",
+            "api getMumbleSetting_int:99 14 -",
+            "api setMumbleSetting_int:0 0",
+            "api setMumbleSetting_double:1 0",
+            // NaN cannot travel; the helper refuses it.
+            "api setMumbleSetting_double:nan -1 -",
+            "api setMumbleSetting_bool:0 15 -",
+            "api setMumbleSetting_string:0 15 -",
+            "api setMumbleSetting_double:4 0",
+            "api setMumbleSetting_int:99 14 -",
+            "api playSample 0",
+            "api playSample:null -1 -",
+        ]
+        .map(String::from),
+    );
+    assert_eq!(run.lines_starting("api "), expected);
+
+    use ApiRequest as Q;
+    let mut requests = vec![
+        Q::RequestLocalUserTransmissionMode {
+            mode: TransmissionMode::VoiceActivation,
+        },
+        Q::RequestUserMove {
+            connection: 1,
+            user: 1,
+            channel: 5,
+            password: Some("secret".into()),
+        },
+        Q::RequestUserMove {
+            connection: 1,
+            user: 1,
+            channel: 77,
+            password: None,
+        },
+        Q::RequestMicrophoneActivationOverwrite { activate: true },
+        Q::RequestLocalMute {
+            connection: 1,
+            user: 1,
+            muted: true,
+        },
+        Q::RequestLocalMute {
+            connection: 1,
+            user: 2,
+            muted: true,
+        },
+        Q::RequestLocalUserMute { muted: true },
+        Q::RequestLocalUserDeaf { deafened: false },
+        Q::RequestSetLocalUserComment {
+            connection: 1,
+            comment: "<b>from the plugin</b>".into(),
+        },
+    ];
+    for key in 0..=6 {
+        for kind in [SettingKind::Int, SettingKind::Double] {
+            requests.push(Q::GetMumbleSetting { key, kind });
+        }
+    }
+    let set = |key, value| Q::SetMumbleSetting { key, value };
+    requests.extend([
+        Q::GetMumbleSetting {
+            key: 0,
+            kind: SettingKind::Bool,
+        },
+        Q::GetMumbleSetting {
+            key: 0,
+            kind: SettingKind::String,
+        },
+        Q::GetMumbleSetting {
+            key: 99,
+            kind: SettingKind::Int,
+        },
+        set(0, SettingValue::Int(300)),
+        set(1, SettingValue::Double(0.25)),
+        set(0, SettingValue::Bool(true)),
+        set(0, SettingValue::Text("x".into())),
+        set(4, SettingValue::Double(40.0)),
+        set(99, SettingValue::Int(1)),
+        Q::PlaySample {
+            path: "/sample.ogg".into(),
+            volume: 0.5,
+        },
+    ]);
+    assert_eq!(run.requests(), requests);
+    run.process.stop();
+    assert_eq!(run.exited(), Outcome::Stopped);
+}
+
+/// Phase B (FR-19.40, FR-19.41): plugin messages go to Mumcord, which decides; the caps of
+/// upstream are answered by the helper alone; received data reaches the plugin and its
+/// "handled" comes back.
+#[test]
+fn plugin_messages_travel_both_ways() {
+    let mut run = Run::plugin("messages", Timings::default());
+    run.started();
+    assert!(
+        run.process
+            .send_event(PluginEvent::ServerSynchronized { connection: 1 })
+    );
+    let flood = format!("api sendData:flood {}", vec!["0"; 20].join(","));
+    run.wait_for_line(&flood);
+    assert_eq!(
+        run.lines_starting("api "),
+        [
+            "api sendData 0",
+            // Mumcord refuses its own ids, in any case.
+            "api sendData:mumcord -1 -",
+            "api sendData:MUMCORD -1 -",
+            "api sendData:oversized 17 -",
+            "api sendData:longID 18 -",
+            flood.as_str(),
+        ]
+    );
+    let data = |data: &[u8], data_id: &str| ApiRequest::SendData {
+        connection: 1,
+        users: vec![1, 2],
+        data: data.to_vec(),
+        data_id: data_id.into(),
+    };
+    let mut requests = vec![
+        data(b"hello", "test.chat"),
+        data(b"hello", "mumcord.hello"),
+        data(b"6", "MUMCORD.p.dice"),
+    ];
+    requests.extend((0..20).map(|i| data(i.to_string().as_bytes(), "test.flood")));
+    assert_eq!(run.requests(), requests);
+
+    let received = |data_id: &str| PluginCall::ReceiveData {
+        connection: 1,
+        sender: 1,
+        data: b"pong".to_vec(),
+        data_id: data_id.into(),
+    };
+    assert_eq!(
+        run.call(received("test.chat")),
+        Some(CallResult::Handled(true))
+    );
+    assert_eq!(
+        run.call(received("other.game")),
+        Some(CallResult::Handled(false))
+    );
+    let lines = run.lines_starting("event onReceiveData");
+    assert_eq!(
+        lines,
+        [
+            "event onReceiveData 1 1 test.chat pong",
+            "event onReceiveData 1 1 other.game pong"
+        ]
+    );
+    run.process.stop();
+    assert_eq!(run.exited(), Outcome::Stopped);
+}
+
+/// Phase B (FR-19.43): key events reach the plugin in order.
+#[test]
+fn key_events_reach_the_plugin() {
+    let mut run = Run::plugin("normal", Timings::default());
+    run.started();
+    let key = |code, pressed| PluginCall::KeyEvent { code, pressed };
+    let first = run.process.call_with_result(key(65, true)).expect("runs");
+    assert_eq!(run.call(key(65, false)), None);
+    assert_eq!(first.try_recv(), Ok(None));
+    assert_eq!(
+        run.lines_starting("event onKeyEvent"),
+        ["event onKeyEvent 65 true", "event onKeyEvent 65 false"]
+    );
+    run.process.stop();
+    assert_eq!(run.exited(), Outcome::Stopped);
+}
+
+/// Phase B (FR-19.44): the positional functions with the context prefix; a plugin not in
+/// positional mode finds nothing.
+#[test]
+fn positional_data_is_read_from_the_plugin() {
+    let programs = |names: &[&str]| PluginCall::InitPositional {
+        programs: names
+            .iter()
+            .enumerate()
+            .map(|(pid, name)| ((*name).to_owned(), pid as u64 + 100))
+            .collect(),
+    };
+    let mut run = Run::plugin("positional", Timings::default());
+    run.started();
+    assert_eq!(
+        run.call(programs(&["bash"])),
+        Some(CallResult::PositionalInit {
+            code: abi::PDEC_ERROR_TEMP,
+            context_prefix: None
+        })
+    );
+    assert_eq!(
+        run.call(programs(&["bash", "mumcord-test-game"])),
+        Some(CallResult::PositionalInit {
+            code: abi::PDEC_OK,
+            context_prefix: Some("mumcord-test:".into())
+        })
+    );
+    assert_eq!(
+        run.call(PluginCall::FetchPositional),
+        Some(CallResult::Positional(Some(PositionalData {
+            avatar_pos: [1.0, 2.0, 3.0],
+            avatar_dir: [0.0, 0.0, 1.0],
+            avatar_axis: [0.0, 1.0, 0.0],
+            camera_pos: [1.0, 3.5, 2.0],
+            camera_dir: [1.0, 0.0, 0.0],
+            camera_axis: [0.0, 1.0, 0.0],
+            context: "test-context".into(),
+            identity: "tester".into(),
+        })))
+    );
+    assert_eq!(run.call(PluginCall::ShutdownPositional), None);
+    let lines = run.lines();
+    let tail = &lines[lines.len() - 5..];
+    assert_eq!(
+        tail,
+        [
+            "call initPositionalData 1",
+            "call initPositionalData 0",
+            "call getPositionalDataContextPrefix",
+            // The prefix was handed back to the plugin.
+            "call releaseResource",
+            "call shutdownPositionalData",
+        ]
+    );
+    run.process.stop();
+    assert_eq!(run.exited(), Outcome::Stopped);
+
+    let mut other = Run::plugin("normal", Timings::default());
+    other.started();
+    assert_eq!(
+        other.call(programs(&["mumcord-test-game"])),
+        Some(CallResult::PositionalInit {
+            code: abi::PDEC_ERROR_PERM,
+            context_prefix: None
+        })
+    );
+    assert_eq!(
+        other.call(PluginCall::FetchPositional),
+        Some(CallResult::Positional(None))
+    );
+    other.process.stop();
+    assert_eq!(other.exited(), Outcome::Stopped);
+}
+
+/// Phase B (FR-19.56): the update notice with its address, which is handed back to the
+/// plugin.
+#[test]
+fn an_update_notice_is_read_from_the_plugin() {
+    let mut run = Run::plugin("update", Timings::default());
+    run.started();
+    assert_eq!(
+        run.call(PluginCall::CheckUpdate),
+        Some(CallResult::Update {
+            available: true,
+            url: Some("https://example.invalid/plugin-update".into())
+        })
+    );
+    let lines = run.lines();
+    assert_eq!(
+        &lines[lines.len() - 3..],
+        [
+            "call hasUpdate",
+            "call getUpdateDownloadURL",
+            "call releaseResource"
+        ]
+    );
+    run.process.stop();
+    assert_eq!(run.exited(), Outcome::Stopped);
+
+    let mut other = Run::plugin("normal", Timings::default());
+    other.started();
+    assert_eq!(
+        other.call(PluginCall::CheckUpdate),
+        Some(CallResult::Update {
+            available: false,
+            url: None
+        })
+    );
+    assert!(
+        !other
+            .lines()
+            .contains(&"call getUpdateDownloadURL".to_owned())
+    );
+    other.process.stop();
+    assert_eq!(other.exited(), Outcome::Stopped);
+}
+
+/// Section 8.2 for results: a result that does not fit its call, a missing one, one for a
+/// call that was never made, one too big for a frame, coordinates that are no numbers and
+/// requests beyond what a helper may send all end that plugin; whoever waits for the result
+/// is let go.
+#[test]
+fn results_and_requests_that_break_the_protocol_end_only_that_plugin() {
+    let mut healthy = Run::plugin("normal", Timings::default());
+    healthy.started();
+
+    let receive = PluginCall::ReceiveData {
+        connection: 1,
+        sender: 1,
+        data: Vec::new(),
+        data_id: "x".into(),
+    };
+    let cases = [
+        ("wrong_kind", receive.clone()),
+        (
+            "wrong_kind",
+            PluginCall::KeyEvent {
+                code: 1,
+                pressed: true,
+            },
+        ),
+        ("missing_result", PluginCall::CheckUpdate),
+        ("huge_result", PluginCall::CheckUpdate),
+        ("non_finite", PluginCall::FetchPositional),
+        ("bad_code", PluginCall::InitPositional { programs: vec![] }),
+    ];
+    for (mode, call) in cases {
+        let mut run = Run::hostile(mode, Timings::default());
+        run.started();
+        let result = run.process.call_with_result(call).expect("runs");
+        let outcome = run.exited();
+        assert!(
+            matches!(outcome, Outcome::ProtocolError { .. }),
+            "{mode}: {outcome:?}"
+        );
+        assert_eq!(
+            result.recv_timeout(WAIT),
+            Err(mpsc::RecvTimeoutError::Disconnected),
+            "{mode}"
+        );
+    }
+    for mode in ["unknown_result", "infinite_volume", "big_data"] {
+        let mut run = Run::hostile(mode, Timings::default());
+        run.started();
+        let outcome = run.exited();
+        assert!(
+            matches!(outcome, Outcome::ProtocolError { .. }),
+            "{mode}: {outcome:?}"
+        );
+    }
+
+    assert_eq!(healthy.call(receive), Some(CallResult::Handled(false)));
+    healthy.process.stop();
+    assert_eq!(healthy.exited(), Outcome::Stopped);
+}
+
+/// Texts in results are capped, and the ones Mumcord shows are plain; the plugin keeps
+/// running.
+#[test]
+fn long_texts_in_results_are_capped_and_cleaned() {
+    let timings = Timings {
+        stop_grace: Duration::from_millis(300),
+        ..Timings::default()
+    };
+    let mut run = Run::hostile("long_texts", timings);
+    run.started();
+    let Some(CallResult::Update {
+        available: true,
+        url: Some(url),
+    }) = run.call(PluginCall::CheckUpdate)
+    else {
+        panic!("expected an update notice with an address");
+    };
+    assert!(url.starts_with("https://example.invalid/ [31maaa"), "{url}");
+    assert_eq!(url.chars().count(), MAX_UPDATE_URL_CHARS);
+    assert_eq!(
+        run.call(PluginCall::InitPositional { programs: vec![] }),
+        Some(CallResult::PositionalInit {
+            code: abi::PDEC_OK,
+            context_prefix: Some("ü".repeat(128)),
+        })
+    );
+    assert_eq!(run.process.outcome(), None);
+    run.process.stop();
+    assert_eq!(run.exited(), Outcome::Stopped);
 }

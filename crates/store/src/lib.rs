@@ -56,7 +56,9 @@ pub use friends::Friend;
 pub use history::{ChatMessage, Conversation, NewChatMessage};
 pub use identities::{IdentityId, IdentityRecord, MAX_IDENTITY_LABEL, NewIdentity};
 pub use identity::{Identity, cert_hash};
-pub use mumble_plugins::{MumblePluginApproval, MumblePluginProblem, MumblePluginRecord};
+pub use mumble_plugins::{
+    MumblePluginApproval, MumblePluginPermissions, MumblePluginProblem, MumblePluginRecord,
+};
 pub use plugin_trust::{OriginApproval, OriginCounters, VersionHistoryEntry};
 pub use plugins::{
     MAX_PLUGIN_KEY_BYTES, MAX_PLUGIN_REPOSITORIES, MAX_PLUGIN_VALUE_BYTES, NewPluginRepository,

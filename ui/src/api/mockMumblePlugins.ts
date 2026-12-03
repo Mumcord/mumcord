@@ -13,6 +13,8 @@ import type {
   MumblePluginAbilityList,
   MumblePluginFailure,
   MumblePluginInstallCandidate,
+  MumblePluginPermissionKind,
+  MumblePluginPermissionSet,
   MumblePluginsOverview,
   MumblePluginStatus,
 } from "../bindings/commands";
@@ -48,6 +50,13 @@ function fingerprint(seed: number): string {
   return hex.slice(0, 64);
 }
 
+const NO_PERMISSIONS: MumblePluginPermissionSet = {
+  act: false,
+  messages: false,
+  keyboard: false,
+  positional: false,
+};
+
 function plugin(
   id: string,
   name: string,
@@ -70,6 +79,9 @@ function plugin(
     abilities: { ...NO_ABILITIES },
     status,
     enabled: status === "running" || status === "starting",
+    permissions: { ...NO_PERMISSIONS },
+    deliveringPositions: false,
+    updateUrl: null,
     ...more,
   };
 }
@@ -79,6 +91,8 @@ const AFK_MOVER = plugin("afkmover", "AFK mover", "1.2.0", "running", {
   description: "Moves people who have been silent for a while into the AFK channel.",
   size: 96_256,
   abilities: { ...NO_ABILITIES, pluginMessages: true, selfReportedUpdates: true },
+  permissions: { ...NO_PERMISSIONS, act: true, messages: true },
+  updateUrl: "https://example.org/afk-mover/releases/1.3.0/afkmover.mumble_plugin",
 });
 
 const RADIO_SIM = plugin("radiosim", "Radio sim", "0.9.1", "stoppedAfterCrash", {
@@ -88,6 +102,7 @@ const RADIO_SIM = plugin("radiosim", "Radio sim", "0.9.1", "stoppedAfterCrash", 
   bundleVersion: "0.9.1",
   size: 412_672,
   abilities: { ...NO_ABILITIES, audio: true, keyboard: true, positional: true },
+  permissions: { ...NO_PERMISSIONS, positional: true },
 });
 
 function seed(variant: MockMumblePluginsVariant): MumblePlugin[] {
@@ -99,6 +114,11 @@ function seed(variant: MockMumblePluginsVariant): MumblePlugin[] {
       description: "Writes a text file per channel.",
     }),
     plugin("linkbridge", "Link bridge", "0.4.0", "starting"),
+    plugin("mapradar", "Map radar", "1.1.0", "running", {
+      abilities: { ...NO_ABILITIES, positional: true },
+      permissions: { ...NO_PERMISSIONS, positional: true },
+      deliveringPositions: true,
+    }),
     plugin("oldtimer", "Old timer", "0.1.0", "incompatible", { apiVersion: "2.0.0" }),
     plugin("overlayx", "Overlay X", "3.1.0", "cannotLoad", {
       // Never started: nothing reported yet, the bundle's texts stand in.
@@ -135,7 +155,8 @@ export interface MockMumblePlugins {
   pick(): MumblePluginInstallCandidate;
   inspect(path: string): MumblePluginInstallCandidate;
   approveChanged(id: string): MumblePluginInstallCandidate;
-  install(token: string): string;
+  install(token: string, keepSettings: boolean): string;
+  setPermission(id: string, permission: MumblePluginPermissionKind, on: boolean): void;
   cancel(token: string): void;
   remove(id: string): void;
   setEnabled(id: string, enabled: boolean): void;
@@ -193,6 +214,7 @@ export function createMockMumblePlugins(options: {
     list: () => ({
       allowed: options.allowed(),
       disabledForRun,
+      keyboardAvailable: false,
       // While Mumble plugins are stopped nothing runs; the switches keep their positions.
       plugins: plugins.map((p) =>
         stopped() && (p.status === "running" || p.status === "starting")
@@ -243,10 +265,15 @@ export function createMockMumblePlugins(options: {
         abilities: installed.abilities ?? { ...NO_ABILITIES, keyboard: true },
       });
     },
-    install: (token) => {
+    install: (token, keepSettings) => {
       gate();
       const candidate = pending.get(token) ?? fail("unknownToken");
       pending.delete(token);
+      const previous = plugins.find((p) => p.id === candidate.id);
+      // FR-19.56: switches stay only if the user said so, and never for a new ability.
+      const kept = previous !== undefined && keepSettings ? previous.permissions : NO_PERMISSIONS;
+      const had = (ability: "pluginMessages" | "keyboard" | "positional") =>
+        previous?.abilities?.[ability] === true && candidate.abilities[ability];
       const installed: MumblePlugin = {
         id: candidate.id,
         // A plugin reports its texts when it first runs.
@@ -263,6 +290,14 @@ export function createMockMumblePlugins(options: {
         abilities: { ...candidate.abilities },
         status: "off",
         enabled: false,
+        permissions: {
+          act: kept.act,
+          messages: kept.messages && had("pluginMessages"),
+          keyboard: kept.keyboard && had("keyboard"),
+          positional: kept.positional && had("positional"),
+        },
+        deliveringPositions: false,
+        updateUrl: null,
       };
       plugins = [...plugins.filter((p) => p.id !== candidate.id), installed].sort((a, b) =>
         a.id.localeCompare(b.id),
@@ -294,6 +329,13 @@ export function createMockMumblePlugins(options: {
             }
           : {};
       plugins = plugins.map((p) => (p.id === id ? { ...p, ...started, status, enabled } : p));
+      options.changed();
+    },
+    setPermission: (id, permission, on) => {
+      find(id);
+      plugins = plugins.map((p) =>
+        p.id === id ? { ...p, permissions: { ...p.permissions, [permission]: on } } : p,
+      );
       options.changed();
     },
     allowedChanged: () => {

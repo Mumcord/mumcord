@@ -820,7 +820,8 @@
       "cannotLoad": "Nevar ielādēt",
       "stoppedAfterCrash": "Apturēts pēc avārijas",
       "notResponding": "Neatbild",
-      "changed": "Mainīts pēc tavas apstiprināšanas"
+      "changed": "Mainīts pēc tavas apstiprināšanas",
+      "runningPositions": "Darbojas · sniedz pozīcijas"
     },
     "statusLong": {
       "off": "Mumble spraudnis {{name}} ir izslēgts.",
@@ -830,7 +831,8 @@
       "cannotLoad": "Mumble spraudni {{name}} nevar ielādēt.",
       "stoppedAfterCrash": "Mumble spraudnis {{name}} apstājās pēc avārijas. Tas paliek izslēgts, līdz to atkal ieslēgsi.",
       "notResponding": "Mumble spraudnis {{name}} nereaģēja un tika apturēts. Tas paliek izslēgts, līdz to atkal ieslēgsi.",
-      "changed": "Mumble spraudņa {{name}} fails ir mainījies pēc tam, kad to apstiprināji. Tas netiek startēts, līdz to atkal pārskatīsi un apstiprināsi."
+      "changed": "Mumble spraudņa {{name}} fails ir mainījies pēc tam, kad to apstiprināji. Tas netiek startēts, līdz to atkal pārskatīsi un apstiprināsi.",
+      "runningPositions": "Mumble spraudnis {{name}} darbojas un sniedz pozīcijas."
     },
     "announce": {
       "installed": "Mumble spraudnis {{name}} tika instalēts. Tas ir izslēgts.",
@@ -877,7 +879,8 @@
         "none": "nav"
       },
       "trust": "Es uzticos šī spraudņa autoram",
-      "install": "Instalēt"
+      "install": "Instalēt",
+      "keepSettings": "Saglabāt šī spraudņa slēdžus (slēdži spējām, kuru vecajai versijai nebija, paliek izslēgti)"
     },
     "error": {
       "notAllowed": "Mumble spraudņi ir izslēgti. Vispirms ieslēdz „Atļaut Mumble spraudņus”.",
@@ -900,6 +903,28 @@
       "bundleManifest": "Mumble spraudņa pakotne tika noraidīta: tās manifesta nav vai tas nav derīgs.",
       "io": "Neizdevās nolasīt vai ierakstīt Mumble spraudņa failu.",
       "internal": "Kaut kas nogāja greizi ar Mumble spraudņiem. Mēģini vēlreiz."
+    },
+    "permissions": {
+      "title": "Ko šis spraudnis drīkst darīt caur Mumcord",
+      "honest": "Šie slēdži nosaka, ko spraudnis dara caur Mumcord. Tie neierobežo, ko tas var darīt jūsu datorā.",
+      "act": "Rīkoties manā vārdā",
+      "actHint": "Mainīt raidīšanas veidu, pārvietot cilvēkus, izslēgt skaņu un apkurtināt, iestatīt jūsu komentāru un mainīt iestatījumus.",
+      "messages": "Spraudņu ziņas",
+      "messagesHint": "Sūtīt datus citiem lietotājiem un saņemt viņu datus.",
+      "keyboard": "Tastatūra",
+      "keyboardHint": "Uzzināt par katru nospiesto taustiņu, kamēr Mumcord darbojas.",
+      "keyboardUnavailable": "Šajā sistēmā nav pieejams",
+      "positional": "Pozīcijas dati",
+      "positionalHint": "Lasīt pozīciju spēlē telpiskajai skaņai.",
+      "positionalNote": "Daži pretkrāpšanas risinājumi var atzīmēt spraudņus, kas lasa spēles atmiņu; izslēdziet to spēlēm ar stingru pretkrāpšanu.",
+      "audio": "Piekļuve audio (vēl netiek atbalstīta)"
+    },
+    "update": {
+      "available": "Spraudnis ziņo, ka pieejams atjauninājums",
+      "copy": "Kopēt adresi",
+      "copied": "Nokopēts",
+      "copyFailed": "Adresi neizdevās nokopēt.",
+      "note": "Mumcord nekad nelejupielādē atjauninājumus. Iegūstiet jauno failu paši un instalējiet to šeit."
     }
   },
   "servers": {

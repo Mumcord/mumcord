@@ -302,6 +302,10 @@ pub fn apply_plugins(
     host.set_enabled(ids)?;
     let mut sources: Vec<Box<dyn PositionSource>> = vec![Box::new(LinkSource::new())];
     sources.extend(host.sources(ids));
+    // Installed Mumble plugins with "Positional data" come last (spec 19, FR-19.49, FR-19.63).
+    if let Some(manager) = engine.mumble_plugins() {
+        sources.push(manager.position_source());
+    }
     engine.set_position_sources(sources);
     Ok(())
 }

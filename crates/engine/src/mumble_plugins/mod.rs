@@ -39,6 +39,7 @@ use mumcord_mumble_plugins::spawn::helper_path;
 use mumcord_mumble_plugins::supervisor::{
     HelperConfig, Outcome, PluginHandler, PluginInfo, PluginProcess,
 };
+pub use mumcord_store::MumblePluginPermissions;
 use mumcord_store::{MumblePluginApproval, MumblePluginProblem, MumblePluginRecord, Store};
 use ring::rand::{SecureRandom, SystemRandom};
 use tokio::runtime::Handle as Runtime;
@@ -52,10 +53,17 @@ pub use mumcord_mumble_plugins::inspect::Abilities as MumblePluginAbilities;
 pub use mumcord_mumble_plugins::protocol::{ApiError, ApiRequest, ApiResponse, PluginEvent};
 pub use mumcord_mumble_plugins::supervisor::Timings;
 
+mod actions;
+mod gate;
+mod phase_b;
+mod positional;
 mod sessions;
 #[cfg(all(test, target_os = "linux"))]
 mod tests;
 
+pub(crate) use actions::Actions;
+pub use gate::MumblePluginPermission;
+use gate::{Permissions, RateLimit};
 pub(crate) use sessions::{SessionApi, Sessions};
 
 /// Inspected files that may wait for the user's decision at once. Each holds a whole library
@@ -116,6 +124,13 @@ pub enum MumblePluginState {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MumblePluginView {
     pub id: String,
+    /// The switches of phase B (section 3).
+    pub permissions: MumblePluginPermissions,
+    /// The plugin runs and delivers positions for positional audio (FR-19.49).
+    pub delivering_positions: bool,
+    /// The plugin says an update is available here (FR-19.57): an `https://` address of at
+    /// most 500 characters, untrusted plain text that Mumcord never opens or fetches.
+    pub update_url: Option<String>,
     /// What the plugin called itself when it last ran.
     pub reported_name: Option<String>,
     /// The name in the bundle's manifest, if it was installed from a bundle.
@@ -181,6 +196,17 @@ pub trait MumbleApiSource: Send + Sync + 'static {
     fn with_connections(&self, greet: &mut dyn FnMut(&[i32])) {
         greet(&[]);
     }
+
+    /// Carries out an action, a settings request, plugin data or a sound sample (phase B).
+    /// The manager has checked the plugin's switches and limits before.
+    fn act(&self, _plugin_id: &str, _request: ApiRequest) -> ApiResponse {
+        ApiResponse::Error(ApiError::Generic)
+    }
+
+    /// The connection id of a server that is offered to the plugins.
+    fn connection_of_server(&self, _server_id: mumcord_store::ServerId) -> Option<i32> {
+        None
+    }
 }
 
 /// The answers while Mumcord is connected to no server.
@@ -239,6 +265,12 @@ struct Slot {
     process: Option<Arc<PluginProcess>>,
     /// The plugin was told which servers are connected; only then it gets their events.
     greeted: bool,
+    /// Its switches, shared with its [`Handler`].
+    permissions: Arc<Permissions>,
+    /// The update address it reported, if it may be shown.
+    update_url: Option<String>,
+    /// It delivers positions right now.
+    delivering_positions: bool,
 }
 
 /// An inspected file waiting for the user's decision.
@@ -263,6 +295,8 @@ struct State {
     next_number: u32,
     /// Helpers that ended unexpectedly in this run (FR-19.55b).
     helper_crashes: u64,
+    /// A password field of Mumcord has the focus: no key events go out (FR-19.47).
+    password_focus: bool,
 }
 
 struct Inner {
@@ -411,8 +445,21 @@ impl MumblePluginManager {
                     .get(&record.id)
                     .filter(|(sha256, _)| *sha256 == record.sha256)
                     .map(|(_, abilities)| *abilities);
+                let slot = state.slots.get(&record.id);
                 MumblePluginView {
-                    state: view_state(state.slots.get(&record.id), record.last_problem),
+                    permissions: MumblePluginPermissions {
+                        act: record.allow_act,
+                        messages: record.allow_messages,
+                        keyboard: record.allow_keyboard,
+                        positional: record.allow_positional,
+                    },
+                    delivering_positions: slot.is_some_and(|slot| {
+                        slot.phase == Phase::Running && slot.delivering_positions
+                    }),
+                    update_url: slot
+                        .filter(|slot| slot.phase == Phase::Running)
+                        .and_then(|slot| slot.update_url.clone()),
+                    state: view_state(slot, record.last_problem),
                     abilities,
                     reported_name: record.reported_name,
                     bundle_name: record.bundle_name,
@@ -466,13 +513,23 @@ impl MumblePluginManager {
     /// Installs the candidate the user approved in the consent dialog and stores the approval
     /// of its fingerprint. The plugin is off afterwards (FR-19.15); a running plugin with the
     /// same id is stopped first. Returns the plugin's id.
-    pub async fn install(&self, token: &str) -> MumblePluginResult<String> {
+    ///
+    /// `keep_settings` is the user's answer to an update (FR-19.56): keep the plugin's switch
+    /// and permission switches. Switches for abilities the replaced file did not have stay off,
+    /// and without the answer everything is off. Ignored for a fresh install.
+    pub async fn install(&self, token: &str, keep_settings: bool) -> MumblePluginResult<String> {
         let _op = self.inner.ops.lock().await;
         self.gate()?;
         let pending = self
             .take_pending(token)
             .ok_or(MumblePluginError::UnknownToken)?;
         let id = pending.candidate.id().as_str().to_owned();
+        let previous = self.inner.store().mumble_plugin(&id)?;
+        let old_abilities = lock(&self.inner.state)
+            .abilities
+            .get(&id)
+            .filter(|(sha256, _)| previous.as_ref().is_some_and(|p| p.sha256 == *sha256))
+            .map(|(_, abilities)| *abilities);
         self.end(std::slice::from_ref(&id)).await;
         let files = self.inner.files.clone();
         let (installed, abilities) = self
@@ -493,6 +550,12 @@ impl MumblePluginManager {
                 bundle_name: pending.bundle_name,
                 bundle_version: pending.bundle_version,
             })?;
+        if let Some(previous) = previous {
+            let kept = phase_b::kept_switches(&previous, old_abilities, &abilities, keep_settings);
+            let store = self.inner.store();
+            store.set_mumble_plugin_permissions(&id, &kept.permissions)?;
+            store.set_mumble_plugin_enabled(&id, kept.enabled)?;
+        }
         tracing::info!(
             plugin = %id,
             fingerprint = fingerprint_prefix(&installed.sha256),
@@ -684,6 +747,14 @@ impl MumblePluginManager {
                     phase: Phase::Starting,
                     process: None,
                     greeted: false,
+                    permissions: Arc::new(Permissions::new(
+                        record.allow_act,
+                        record.allow_messages,
+                        record.allow_keyboard,
+                        record.allow_positional,
+                    )),
+                    update_url: None,
+                    delivering_positions: false,
                 },
             );
             (generation, number)
@@ -891,11 +962,22 @@ impl Inner {
         }
         let mut config = HelperConfig::new(helper, library, number);
         config.timings = self.timings;
+        let Some(permissions) = lock(&self.state)
+            .slots
+            .get(plugin)
+            .filter(|slot| slot.generation == generation)
+            .map(|slot| slot.permissions.clone())
+        else {
+            return self.notify();
+        };
         let handler = Arc::new(Handler {
             inner: Arc::downgrade(self),
             id: plugin.to_owned(),
             generation,
             fingerprint: fingerprint_prefix(&record.sha256).to_owned(),
+            permissions,
+            actions: RateLimit::new(gate::ACTIONS_PER_SECOND, gate::ACTIONS_PER_SECOND),
+            messages: RateLimit::new(gate::MESSAGES_PER_SECOND, gate::MESSAGE_BURST),
         });
         let process = match PluginProcess::start(config, handler) {
             Ok(process) => Arc::new(process),
@@ -1041,18 +1123,24 @@ struct Handler {
     id: String,
     generation: u64,
     fingerprint: String,
+    permissions: Arc<Permissions>,
+    /// "Act for me" requests (FR-19.41).
+    actions: RateLimit,
+    /// Plugin messages sent (FR-19.46).
+    messages: RateLimit,
 }
 
 impl PluginHandler for Handler {
     fn started(&self, info: &PluginInfo) {
         if let Some(inner) = self.inner.upgrade() {
             inner.on_started(self, info);
+            inner.watch_updates(&self.id, self.generation);
         }
     }
 
     fn api_request(&self, request: ApiRequest) -> ApiResponse {
         match self.inner.upgrade() {
-            Some(inner) => inner.api.answer(&self.id, request),
+            Some(inner) => phase_b::answer(&inner, self, request),
             None => ApiResponse::Error(ApiError::Generic),
         }
     }
