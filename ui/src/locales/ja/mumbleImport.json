@@ -1,0 +1,86 @@
+{
+  "title": "Mumbleの設定を引き継ぐ",
+  "intro": "このコンピューターに公式のMumbleクライアントが見つかりました。コピーする項目を選んでください。Mumble側は何も変更されず、データがコンピューターの外に出ることもありません。",
+  "optional": "{{progress}} · 任意",
+  "listLabel": "Mumbleからコピーする項目",
+  "favourites": {
+    "title": "お気に入りのサーバー",
+    "found_other": "{{count}}件見つかりました",
+    "duplicates_other": "{{count}}件はすでにMumcordにあります（スキップ）",
+    "failed": "Mumbleのサーバーリストを読み込めませんでした。",
+    "review": "リストを確認",
+    "hide": "リストを隠す",
+    "listLabel": "コピーするサーバー",
+    "duplicate": "すでにMumcordにあります"
+  },
+  "passwords": {
+    "title": "保存済みのパスワード",
+    "count_other": "お気に入りのうち{{count}}件にパスワードが保存されています",
+    "keychain": "システムのキーチェーンに保存されます"
+  },
+  "identity": {
+    "title": "アイデンティティ（クライアント証明書）",
+    "keeps": "登録済みの名前と権限を引き継ぎます",
+    "locked": "Mumbleでパスワードにより保護されています",
+    "named": "「{{name}}」の証明書",
+    "validUntil": "{{date}}まで有効",
+    "passwordNeeded": "パスワードが必要です",
+    "already": "すでにMumcordにあります",
+    "password": "Mumbleの証明書パスワード",
+    "passwordRequired": "証明書のパスワードを入力してください。",
+    "wrongPassword": "このパスワードでは証明書を開けません。もう一度お試しください。"
+  },
+  "devices": {
+    "title": "オーディオデバイス",
+    "input": "マイク：{{name}}",
+    "output": "出力：{{name}}",
+    "missing": "Mumbleのデバイスはこのコンピューターに接続されていません。"
+  },
+  "ptt": {
+    "title": "Push-to-talkキー",
+    "modifierOnly": "Mumbleのキーは修飾キー単体のため、Mumcordでは使用できません。キーは後で選べます。",
+    "tooManyKeys": "Mumbleのショートカットは複数のキーを使っているため、Mumcordでは使用できません。キーは後で選べます。",
+    "unknown": "MumbleのショートカットはMumcordが認識できないキーまたはデバイスを使っています。キーは後で選べます。"
+  },
+  "volume": {
+    "title": "音量とボイスの設定",
+    "hint": "MumbleとMumcordでは尺度が異なるため、一致しません",
+    "notRecommended": "非推奨"
+  },
+  "selected_other": "{{count}}項目を選択中",
+  "import": "インポート",
+  "importing": "インポート中…",
+  "skip": "今はスキップ",
+  "cancel": "キャンセル",
+  "failed": "インポートを完了できませんでした。もう一度お試しください。",
+  "secureStorage": "Mumcordがシステムのセキュアストレージにアクセスできません。キーリングまたはパスワードマネージャーのロックを解除して、もう一度お試しください。",
+  "settingsFailed": "サーバーはコピーされましたが、設定を保存できませんでした。",
+  "summary": {
+    "title": "インポートが完了しました",
+    "intro": "Mumbleのデータをコピーしました。結果を確認してください。",
+    "added_other": "{{count}}件のサーバーをお気に入りに追加しました",
+    "skipped_other": "{{count}}件のサーバーをスキップしました",
+    "skippedDetail_other": "{{names}}はすでにリストにあります",
+    "duplicate": "重複",
+    "passwords_other": "{{count}}件のパスワードを保存しました",
+    "passwordsDetail": "ファイルではなく、システムのキーチェーンに保存されています",
+    "identity": "アイデンティティをインポートしました",
+    "identityDefault": "Mumcordで使用中です",
+    "identityServers": "コピーしたサーバーで使用します",
+    "identitySkipped": "アイデンティティはすでにMumcordにあります",
+    "identitySkippedDetail": "この証明書はすでにあなたのアイデンティティの1つです",
+    "devicesAndPtt": "オーディオデバイスとPush-to-talkキー",
+    "done": "完了",
+    "undo": "インポートを元に戻す",
+    "undone": "インポートを元に戻しました。",
+    "undoFailed": "インポートを完全には元に戻せませんでした。サーバーとアイデンティティを確認してください。"
+  },
+  "settings": {
+    "title": "Mumbleからインポート",
+    "hint": "公式のMumbleクライアントから、お気に入りのサーバー、保存済みのパスワード、証明書、オーディオ設定をコピーします。",
+    "button": "Mumbleからインポート…",
+    "searching": "Mumbleを探しています…",
+    "notFound": "このコンピューターに公式のMumbleクライアントが見つかりませんでした。",
+    "breadcrumb": "設定 · サーバー · Mumbleからインポート"
+  }
+}

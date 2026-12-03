@@ -329,6 +329,10 @@ describe("language selection", () => {
     expect(detectOsLanguage(["bs-Latn", "hr-HR"])).toBe("bs");
     expect(detectOsLanguage(["bs-Latn-BA"])).toBe("bs");
     expect(resolveLanguage(null, ["bs-BA", "en-US"])).toBe("bs");
+  it("picks Japanese from the OS", () => {
+    expect(detectOsLanguage(["ja-JP"])).toBe("ja");
+    expect(detectOsLanguage(["ja"])).toBe("ja");
+    expect(resolveLanguage(null, ["ja-JP", "en-US"])).toBe("ja");
   });
 
   it("never picks Klingon from the OS", () => {
@@ -339,6 +343,7 @@ describe("language selection", () => {
 
   it("falls back to English for unsupported OS languages", () => {
     expect(detectOsLanguage(["ko-KR", "ja"])).toBe("en");
+    expect(detectOsLanguage(["nb-NO", "th"])).toBe("en");
     expect(detectOsLanguage([])).toBe("en");
   });
 
@@ -446,6 +451,14 @@ describe("language selection", () => {
       "25 poruka",
     ]);
     expect(i18n.t("test:channels", { count: 11 })).toBe("11 kanala");
+  it("uses only the other form in Japanese", async () => {
+    i18n.addResourceBundle("ja", "test", { people_other: "{{count}}人" });
+    await applyLanguage("ja");
+    expect([0, 1, 2].map((count) => i18n.t("test:people", { count }))).toEqual([
+      "0人",
+      "1人",
+      "2人",
+    ]);
     await applyLanguage("en");
   });
 

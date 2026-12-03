@@ -17,6 +17,7 @@ export { ENDONYMS, SUPPORTED_LANGUAGES } from "./resources";
 // `_few` (cs, ga, hr, lt, mt, pl, ro, sk, sl, sr), `_two` (ga, mt, sl), `_many` (cs, es, fr, ga,
 // `_few` (bs, cs, ga, hr, lt, mt, pl, ro, sk, sl), `_two` (ga, mt, sl), `_many` (cs, es, fr, ga,
 // it, lt, mt, pl, pt, sk) and `_zero` (lv); Chinese (zh) and Klingon (tlh) have only `_other`.
+// it, lt, mt, pl, pt, sk) and `_zero` (lv); Chinese (zh), Japanese (ja) and Klingon (tlh) have only `_other`.
 // i18n.test.ts names exactly which forms are missing.
 //
 // Starts in English synchronously so the module is usable at import time; the entry points wait

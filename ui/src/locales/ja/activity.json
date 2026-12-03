@@ -1,0 +1,48 @@
+{
+  "tab": {
+    "tabsLabel": "メンバー列",
+    "members": "メンバー",
+    "activity": "アクティビティ"
+  },
+  "you": "あなた",
+  "selfName": "自分",
+  "someone": "誰か",
+  "verb": {
+    "connected": "接続しました",
+    "disconnected": "切断しました",
+    "moved": "チャンネルを移動しました",
+    "screenShareStarted": "画面共有を開始しました",
+    "screenShareStopped": "画面共有を終了しました",
+    "watchPartyStarted": "ウォッチパーティーを開始しました",
+    "watchPartyStopped": "ウォッチパーティーを終了しました",
+    "pluginActivityStarted": "{{plugin}}を開始しました",
+    "pluginActivityStopped": "{{plugin}}を終了しました",
+    "pluginEvent": "「{{text}}」",
+    "kicked": "キックされました",
+    "banned": "BANされました",
+    "kickedBy": "{{name}}にキックされました",
+    "bannedBy": "{{name}}にBANされました"
+  },
+  "channel": "# {{channel}}",
+  "plugin": "プラグイン",
+  "live": "ライブ",
+  "watch": "視聴",
+  "join": "参加",
+  "today": "今日",
+  "yesterday": "昨日",
+  "empty": "アクティビティはまだありません。",
+  "rowLabel": {
+    "screenShare": "{{name}}の画面共有：{{action}}",
+    "watchParty": "{{name}}のウォッチパーティー：{{action}}",
+    "pluginActivity": "{{name}}の{{plugin}}：{{action}}",
+    "pluginEvent": "{{plugin}}：{{action}}"
+  },
+  "joinPartyFailed": "ウォッチパーティーに参加できませんでした。",
+  "joinActivityFailed": "プラグインのアクティビティに参加できませんでした。",
+  "earlier": "以前",
+  "earlierLabel": "以前（このセッションより前）",
+  "notice": {
+    "body": "{{name}}が{{action}}",
+    "bodyInChannel": "{{name}}が#{{channel}}で{{action}}"
+  }
+}

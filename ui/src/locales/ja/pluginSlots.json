@@ -1,0 +1,34 @@
+{
+  "tree": {
+    "empty": "このプラグインはまだここに何も表示していません。",
+    "actionFailed": "プラグインがこの操作を処理できませんでした。もう一度お試しください。"
+  },
+  "progress": {
+    "working": "処理中"
+  },
+  "countdown": {
+    "done": "時間切れ"
+  },
+  "select": {
+    "refresh": "{{label}}を更新"
+  },
+  "input": {
+    "chars": "{{used}} / {{max}}文字"
+  },
+  "password": {
+    "save": "保存",
+    "saved": "安全に保存しました"
+  },
+  "file": {
+    "choose": "ファイルを選択…",
+    "none": "ファイルが選択されていません"
+  },
+  "list": {
+    "handle": "{{total}}行中{{position}}行目を移動（上下の矢印キー）",
+    "moved": "{{from}}行目を{{total}}行中{{to}}番目に移動しました"
+  },
+  "copyButton": {
+    "copied": "コピーしました",
+    "failed": "コピーできませんでした"
+  }
+}

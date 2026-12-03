@@ -7,6 +7,7 @@ Rules for every language under `ui/src/locales/<language>/`. They keep the trans
 - Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", Turkish "sen", and the informal form in every other language. Use it in every file of the language, never mixed. Hindi is the exception: its apps address the user with the polite "आप" (see its section).
 - Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", Ukrainian "ти", and the informal form in every other language. Use it in every file of the language, never mixed. Hindi is the exception: its apps address the user with the polite "आप" (see its section).
 - Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", and the informal form in every other language. Use it in every file of the language, never mixed. Norwegian Bokmål uses "du" as well. Hindi is the exception: its apps address the user with the polite "आप" (see its section).
+- Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", and the informal form in every other language. Use it in every file of the language, never mixed. Hindi and Japanese are the exceptions: Hindi apps address the user with the polite "आप", Japanese software uses polite です/ます sentences (see their sections).
 - Short and plain, like the English text. Buttons, tabs, menu entries and badges use the shortest natural wording; a button is a verb ("Join", "Save"), not a sentence.
 - Use the words that the language's own large apps use for the same thing (the localisations of Windows, Android, Firefox, Discord). No words from a neighbouring language.
 - Keep capitalisation rules of the language (e.g. sentence case in French and Spanish titles, nouns capitalised in German).
@@ -40,6 +41,7 @@ Everything not listed above is translated, including the product words that the 
 Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0. Turkish (tr) has `_one` and `_other` like English, although a Turkish noun stays singular after a number.
 Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0. Ukrainian (uk) has `_one`, `_few`, `_many` and `_other`; whole numbers never use `_other`, but it must still be there.
 Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0; in Icelandic (is) it covers 1, 21, 31 … but not 11.
+Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh), Japanese (ja) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0.
 
 ## Term tables per language
 
@@ -1607,6 +1609,90 @@ Register: informal "tu" everywhere (Sei, Puoi, Il tuo …); no "Lei", and no imp
 | activity row label        | "{{action}}: <thing> ({{name}})"                        | selfName "tu"                                                                   |
 
 Plural forms: Italian has `_one`, `_many` and `_other`. `_many` covers numbers like 1 000 000, which need "di" before a noun ("{{count}} di persone"), but not before an adjective or verb ("{{count}} saltati", "{{count}} stanno guardando").
+
+### 日本語 (ja)
+
+Japanese follows the UI Japanese of the large apps (Windows, macOS, Android, Discord, Firefox): katakana for the established loanwords ("サーバー", "チャンネル", "プラグイン"), kanji words where they are the normal software term ("設定", "接続", "削除"), and no invented or literary words.
+
+- Register: polite です/ます in every full sentence (hints, explanations, errors, confirmations), never plain だ/である. This is the second exception to the informal rule above, because Japanese software addresses the user politely. Avoid over-honorific forms (いただけます, ございます); "もう一度お試しください" is the one fixed polite phrase for "please try again".
+- Buttons, menu entries, tabs and labels are short noun phrases or the plain verb stem, as in Japanese software: "保存", "キャンセル", "参加", "削除", "プロフィールを編集", "カメラをオンにする". Never です/ます on a button. Titles that ask something end in "？" ("削除しますか？").
+- "You" (あなた) is used only where the sentence needs it to be clear ("あなたのIPアドレス", "あなたへのメンション"); otherwise it is left out, as Japanese does. The user's own things are "自分の…" in labels ("自分のチャンネル", "自分のステータス").
+- No honorific after other people's names: "{{name}}が参加しました", not "{{name}}さん". Only the wizard's greeting to the user themself uses "さん".
+- Script and spacing: no space between Japanese and Latin words or placeholders ("Mumcordを開く", "{{name}}が参加しました"). Numbers with units keep the space the English has before Latin units ("10 ms", "2 GB", "30 fps"); Japanese counters follow the number directly ("3人", "5件", "10秒").
+- Long vowel mark: write the final "ー" as Microsoft does: サーバー, フォルダー, ユーザー, プレーヤー, ブラウザー, コンピューター, エンコーダー, マネージャー.
+- Punctuation: full-width "、" and "。" in sentences; full-width "（ ）", "：" and "？" / "！" next to Japanese text; quotes and names of buttons, tabs and settings in 「 」 ("「設定 → プライバシー」で変更できます"). Keep "·", "/", "→", "–" and ASCII symbols that are part of a pattern ("{{used}} / {{max}}"). Ellipsis is "…".
+- Latin script stays for: product and service names, Push-to-talk and PTT, the technical names and abbreviations in "Words that stay in English", file names, paths, commands, codec names, units and key names (Ctrl+K, Shift, Enter, Esc, Tab). "Beta" is written "ベータ", "Ping" stays "Ping".
+- `{{placeholders}}` and tags are copied exactly; Japanese usually moves them before the verb ("{{server}}に接続", "{{channel}}を移動しますか？"). Pick particles that fit any value of the placeholder.
+- Operating-system menu paths use the names of the Japanese OS ("システム設定 → プライバシーとセキュリティ → アクセシビリティ"), because the user's system shows them in Japanese.
+- Plurals: Japanese has only the `_other` form (CLDR: no grammatical number). Write `{{count}}` with the fitting counter: 人 for people, 件 for messages, notifications, results and items in a list, 個 for channels, servers and other things, 台 for cameras, 枚 for pictures, 日 / 時間 / 分 / 秒 for durations.
+- The chat input already handles IME composition: Enter that confirms a kana–kanji conversion does not send the message. The hint "Enterで送信" refers to Enter outside composition.
+
+| English                        | Japanese                                      | Note                                                                                               |
+| ------------------------------ | --------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| channel / sub-channel          | チャンネル / サブチャンネル                   |                                                                                                    |
+| server                         | サーバー                                      | "Mumbleサーバー"                                                                                   |
+| member                         | メンバー                                      |                                                                                                    |
+| friend                         | フレンド                                      | not "友達"                                                                                         |
+| join / leave (channel, party)  | 参加 / 退出                                   |                                                                                                    |
+| connect / disconnect           | 接続 / 切断                                   | reconnect "再接続"                                                                                 |
+| mute / unmute                  | ミュート / ミュート解除                       | "mute for me" (local) is "自分だけミュート"                                                        |
+| deafen                         | スピーカーミュート                            | as Discord; undeafen "スピーカーミュート解除"                                                      |
+| server mute / server deafen    | サーバーミュート / サーバースピーカーミュート |                                                                                                    |
+| talking                        | 発言中                                        | talk mode "発言モード"                                                                             |
+| whisper / shout                | ささやき / シャウト                           | as the Japanese Mumble client                                                                      |
+| listen (to a channel)          | 聞く                                          | "チャンネルを聞く", "聞いています"                                                                 |
+| follow / unfollow              | フォロー / フォローを解除                     |                                                                                                    |
+| voice activation               | 音声アクティベーション                        |                                                                                                    |
+| noise suppression              | ノイズ抑制                                    |                                                                                                    |
+| echo cancellation              | エコーキャンセル                              |                                                                                                    |
+| low-latency mode               | 低遅延モード                                  |                                                                                                    |
+| positional audio               | 位置オーディオ                                |                                                                                                    |
+| screen share                   | 画面共有                                      | "画面を共有" as button                                                                             |
+| camera / camera room           | カメラ / カメラルーム                         |                                                                                                    |
+| watch party                    | ウォッチパーティー                            | "一緒に見る" for "Watch together"                                                                  |
+| media area                     | メディアエリア                                |                                                                                                    |
+| relay                          | リレー                                        |                                                                                                    |
+| direct (connection)            | 直接                                          | "直接接続"                                                                                         |
+| peer-to-peer                   | ピアツーピア                                  | "P2P" where English writes P2P                                                                     |
+| end-to-end encrypted           | エンドツーエンド暗号化                        |                                                                                                    |
+| identity                       | アイデンティティ                              | the client certificate; not "ID" (used for user ID, session ID)                                    |
+| certificate / fingerprint      | 証明書 / フィンガープリント                   |                                                                                                    |
+| register / registered          | 登録 / 登録済み                               | unregistered "未登録"                                                                              |
+| kick / ban / unban             | キック / BAN / BANを解除                      | as Japanese gaming communities write it                                                            |
+| permission                     | 権限                                          |                                                                                                    |
+| plugin                         | プラグイン                                    | official / unofficial "公式 / 非公式"                                                              |
+| repository                     | リポジトリ                                    |                                                                                                    |
+| security score / risk          | セキュリティスコア / リスク                   | low/medium/high risk "低リスク / 中リスク / 高リスク"                                              |
+| settings                       | 設定                                          | quick settings "クイック設定"                                                                      |
+| appearance / theme             | 外観 / テーマ                                 | dark / light "ダーク / ライト"                                                                     |
+| notification                   | 通知                                          |                                                                                                    |
+| Do Not Disturb                 | 応答不可                                      | as Windows; in 「 」 inside a sentence when it names the setting                                   |
+| private message                | プライベートメッセージ                        | message request "メッセージリクエスト", chat request "チャットリクエスト"                          |
+| mention                        | メンション                                    |                                                                                                    |
+| read aloud                     | 読み上げ                                      |                                                                                                    |
+| overlay / in-game overlay      | オーバーレイ / ゲーム内オーバーレイ           |                                                                                                    |
+| hotkey / shortcut              | ホットキー / ショートカット                   |                                                                                                    |
+| recording                      | 録音                                          | the call audio; "録画" only for video                                                              |
+| update                         | アップデート                                  | "更新" for refresh and for updating Mumcord itself in short labels ("Mumcordを更新")               |
+| save / cancel / close / delete | 保存 / キャンセル / 閉じる / 削除             |                                                                                                    |
+| dismiss                        | 閉じる                                        | a notice or toast                                                                                  |
+| discard                        | 破棄                                          | unsaved changes                                                                                    |
+| quit                           | 終了                                          | "Mumcordを終了"                                                                                    |
+| try again / retry              | 再試行                                        | as a button; in a sentence "もう一度お試しください"                                                |
+| Not now / later                | 後で                                          |                                                                                                    |
+| Got it                         | 了解                                          |                                                                                                    |
+| What's new                     | 新機能                                        | changelog "変更履歴"                                                                               |
+| pop out                        | 別ウィンドウで開く                            |                                                                                                    |
+| full screen                    | 全画面表示                                    |                                                                                                    |
+| Auto (option)                  | 自動                                          |                                                                                                    |
+| image / picture                | 画像                                          | the video picture of a share or camera is "映像"                                                   |
+| sound / audio                  | サウンド / オーディオ / 音声                  | sound effects "サウンド", devices and settings "オーディオ", a person's voice or audio data "音声" |
+| volume                         | 音量                                          |                                                                                                    |
+| bitrate / frame rate           | ビットレート / フレームレート                 |                                                                                                    |
+| graphics card / processor      | グラフィックカード / プロセッサー             |                                                                                                    |
+| secure storage / keychain      | セキュアストレージ / キーチェーン             |                                                                                                    |
+| Beta / New (badges)            | ベータ / 新機能                               |                                                                                                    |
+| live (badge)                   | ライブ                                        |                                                                                                    |
 
 ### Lietuvių (lt)
 

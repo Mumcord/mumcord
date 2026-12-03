@@ -1,0 +1,9 @@
+{
+  "region": "{{plugin}}のサイドパネル",
+  "close": "{{plugin}}のサイドパネルを閉じる",
+  "resize": "{{plugin}}のサイドパネルのサイズを変更",
+  "failed": "{{plugin}}のサイドパネルを閉じられませんでした。もう一度お試しください。",
+  "options": "{{plugin}}のオプション",
+  "details": "プラグインの詳細",
+  "closePanel": "パネルを閉じる"
+}
