@@ -14,6 +14,7 @@ import {
   type Conversation,
   type FileCard,
   type HistorySyncStatus,
+  type MessageChange,
   type MumcordApi,
   type Unsubscribe,
 } from "../../api";
@@ -294,6 +295,11 @@ function bind(api: MumcordApi): void {
       append(serverId, message);
       for (const listener of incomingListeners) listener(message, serverId);
     }),
+    // Deliberately not passed to the incoming listeners: a change is never a new message, so it
+    // neither notifies nor counts as unread nor is read out (FR-21.41).
+    api.on("messageChanged", ({ serverId, change }) => {
+      applyMessageChange(serverId, change);
+    }),
     api.on("historySynced", ({ serverId, channelId, messages }) => {
       insertSynced(serverId, channelId, messages);
     }),
@@ -352,6 +358,55 @@ function updateFileCard(serverId: number, card: FileCard): void {
     changed = true;
   }
   if (!changed) return;
+  logs = next;
+  notify();
+}
+
+function sameStrings(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
+function sameChange(message: ChatMessage, change: MessageChange): boolean {
+  return (
+    message.body === change.body &&
+    message.editedAt === change.editedAt &&
+    message.deletedAt === change.deletedAt &&
+    message.pending?.kind === change.pending?.kind &&
+    message.pending?.state === change.pending?.state &&
+    message.pending?.error === change.pending?.error &&
+    sameStrings(message.quoteKeys, change.quoteKeys)
+  );
+}
+
+/**
+ * Puts an edit or a deletion into the message with that id, in place (spec 21). It comes as the
+ * `messageChanged` event and as the result of the edit and delete commands; a state the message
+ * already has changes nothing, so both may arrive. A deleted message keeps its row (the
+ * placeholder) but loses its text and its file card.
+ */
+export function applyMessageChange(serverId: number, change: MessageChange): void {
+  ensureBound();
+  const prefix = serverPrefix(serverId);
+  let next: Map<string, ConversationLog> | undefined;
+  for (const [key, log] of logs) {
+    if (!key.startsWith(prefix)) continue;
+    const index = log.messages.findIndex((m) => m.id === change.messageId);
+    const message = log.messages[index];
+    if (message === undefined || sameChange(message, change)) continue;
+    const messages = [...log.messages];
+    messages[index] = {
+      ...message,
+      body: change.body,
+      editedAt: change.editedAt,
+      deletedAt: change.deletedAt,
+      quoteKeys: change.quoteKeys,
+      pending: change.pending,
+      file: change.deletedAt === null ? message.file : null,
+    };
+    next ??= new Map(logs);
+    next.set(key, { ...log, messages });
+  }
+  if (next === undefined) return;
   logs = next;
   notify();
 }
