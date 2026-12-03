@@ -141,6 +141,7 @@ const neutral = (t: string) =>
   /^(Български|Čeština|Dansk|Deutsch|Ελληνικά|English|Español|Eesti|Suomi|Français|Gaeilge|हिन्दी|Hrvatski|Magyar|Italiano|Lietuvių|Latviešu|Malti|Nederlands|Polski|Português|Română|Slovenčina|Slovenščina|Svenska|tlhIngan Hol|Türkçe|简体中文)$/.test(t) ||
   /^(Български|Čeština|Dansk|Deutsch|Ελληνικά|English|Español|Eesti|Suomi|Français|Gaeilge|हिन्दी|Hrvatski|Magyar|Italiano|Lietuvių|Latviešu|Malti|Nederlands|Polski|Português|Română|Slovenčina|Slovenščina|Svenska|tlhIngan Hol|Українська|简体中文)$/.test(t) ||
   /^(Български|Čeština|Dansk|Deutsch|Ελληνικά|English|Español|Eesti|Suomi|Français|Gaeilge|हिन्दी|Hrvatski|Magyar|Italiano|Lietuvių|Latviešu|Malti|Norsk bokmål|Nederlands|Polski|Português|Română|Slovenčina|Slovenščina|Svenska|tlhIngan Hol|简体中文)$/.test(t) ||
+  /^(Български|Čeština|Dansk|Deutsch|Ελληνικά|English|Español|Eesti|Suomi|Français|Gaeilge|हिन्दी|Hrvatski|Magyar|Íslenska|Italiano|Lietuvių|Latviešu|Malti|Nederlands|Polski|Português|Română|Slovenčina|Slovenščina|Svenska|tlhIngan Hol|简体中文)$/.test(t) ||
   // Dev builds show their version as dev~<commit> or dev~YYYYMMDD (RELEASING.md).
   /^dev~[\w.-]+$/.test(t) ||
   // Pixel values like "240 px" (and the bare unit) are not translated.
@@ -281,6 +282,7 @@ describe("AC-1.26 language switch without restart", () => {
     expect(names).toEqual(expect.arrayContaining(["Français", "Ελληνικά", "Gaeilge", "Malti", "Български", "简体中文", "हिन्दी", "tlhIngan Hol", "Türkçe"]));
     expect(names).toEqual(expect.arrayContaining(["Français", "Ελληνικά", "Gaeilge", "Malti", "Български", "简体中文", "हिन्दी", "tlhIngan Hol", "Українська"]));
     expect(names).toEqual(expect.arrayContaining(["Français", "Ελληνικά", "Gaeilge", "Malti", "Български", "简体中文", "हिन्दी", "Norsk bokmål", "tlhIngan Hol"]));
+    expect(names).toEqual(expect.arrayContaining(["Français", "Ελληνικά", "Gaeilge", "Malti", "Български", "简体中文", "हिन्दी", "Íslenska", "tlhIngan Hol"]));
     expect(names).toHaveLength(29);
     for (const [lang, search] of [
       ["fr", "French"],

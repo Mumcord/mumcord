@@ -37,6 +37,7 @@
 - Remote control status and Windows console helper (issue #865, last part): `mumcord rpc status` prints your own state (connected, voice, muted, deafened, talking, talk mode, remote push-to-talk) as `key=value` lines, `status muted` prints just one value and `status --json` prints JSON, for button boxes and status bars; it never contains names of people, channels or servers. On D-Bus the same state is offered as properties (`Muted`, `Talking`, `TalkMode`, …) with change signals. On Windows the new `mumcord-rpc.exe` next to `Mumcord.exe` prints into Command Prompt and PowerShell (`mumcord-rpc status`); it is signed like the app. The settings card links to the new guide `docs/remote-control.md` with ready-made examples for Sway, Hyprland, KDE, button boxes and "mute when the screen locks".
 - Messages from the server itself (issue #867). Server scripts answer menu clicks, and send other notices, with chat messages that have no sender; Mumcord used to drop them. They now appear as from "Server" in the chat you have open (or in the channel they are addressed to), like in the official Mumble client. They are kept in your history but never shared with others through history sync.
 - Ukrainian (Українська) as a UI language, in the language picker and the tray menu. Mumcord picks it automatically when the system language is Ukrainian; a Russian system language never selects it
+- Icelandic (Íslenska) as a UI language, in the language picker and the tray menu. Mumcord picks it automatically when the system language is Icelandic
 
 ### Changed
 

@@ -80,6 +80,7 @@ const LOCALES: [(&str, &str); 28] = [
     ("hi", include_str!("../../ui/src/locales/hi/tray.json")),
     ("hr", include_str!("../../ui/src/locales/hr/tray.json")),
     ("hu", include_str!("../../ui/src/locales/hu/tray.json")),
+    ("is", include_str!("../../ui/src/locales/is/tray.json")),
     ("it", include_str!("../../ui/src/locales/it/tray.json")),
     ("lt", include_str!("../../ui/src/locales/lt/tray.json")),
     ("lv", include_str!("../../ui/src/locales/lv/tray.json")),
@@ -731,6 +732,12 @@ mod tests {
         assert_eq!(labels(None, Some("no_NO.UTF-8")).quit, bokmal);
         assert_eq!(labels(None, Some("nn_NO.UTF-8")).quit, bokmal);
         assert_eq!(labels(Some("nb"), Some("de_DE.UTF-8")).quit, bokmal);
+    fn tray_uses_icelandic_from_the_setting_or_the_system() {
+        let icelandic = labels(Some("is"), None).quit;
+        assert_ne!(icelandic, "Quit");
+        assert_eq!(labels(None, Some("is_IS.UTF-8")).quit, icelandic);
+        assert_eq!(labels(None, Some("is")).quit, icelandic);
+        assert_eq!(labels(Some("is"), Some("de_DE.UTF-8")).quit, icelandic);
     }
 
     #[test]

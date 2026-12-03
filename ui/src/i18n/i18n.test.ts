@@ -313,6 +313,10 @@ describe("language selection", () => {
     expect(detectOsLanguage(["no"])).toBe("nb");
     expect(detectOsLanguage(["nn-NO"])).toBe("nb");
     expect(resolveLanguage(null, ["no-NO", "en-US"])).toBe("nb");
+  it("picks Icelandic from the OS", () => {
+    expect(detectOsLanguage(["is-IS"])).toBe("is");
+    expect(detectOsLanguage(["is"])).toBe("is");
+    expect(resolveLanguage(null, ["is-IS", "en-US"])).toBe("is");
   });
 
   it("never picks Klingon from the OS", () => {
@@ -384,6 +388,18 @@ describe("language selection", () => {
       "21 канал",
       "22 канали",
       "0 каналів",
+  it("uses the one form for 1, 21 and 31 but not 11 in Icelandic", async () => {
+    i18n.addResourceBundle("is", "test", {
+      people_one: "{{count}} manneskja",
+      people_other: "{{count}} manneskjur",
+    });
+    await applyLanguage("is");
+    expect([1, 2, 11, 21, 31].map((count) => i18n.t("test:people", { count }))).toEqual([
+      "1 manneskja",
+      "2 manneskjur",
+      "11 manneskjur",
+      "21 manneskja",
+      "31 manneskja",
     ]);
     await applyLanguage("en");
   });

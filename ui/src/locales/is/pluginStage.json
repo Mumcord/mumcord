@@ -1,0 +1,61 @@
+{
+  "mediaLabel": "Miðlasvæði: {{plugin}}",
+  "tabsLabel": "Hvað miðlasvæðið sýnir",
+  "tab": "{{plugin}} · Viðbót",
+  "tabLabel": "{{plugin}}, virkni viðbótar, flipi {{index}} af {{count}}",
+  "tabsHint": "Skipting stöðvar aldrei neitt · Alt+1 / Alt+2",
+  "tabsHintMany": "Skipting stöðvar aldrei neitt · Alt+1 … Alt+{{count}}",
+  "chipPlugin": "Viðbót",
+  "unofficial": "Óopinber",
+  "unofficialRepository": "Óopinber · {{repository}}",
+  "official": "Opinber",
+  "startedBy": "Hafið af {{name}} · {{count}} í leiknum",
+  "startedByYou": "Hafið af þér · {{count}} í leiknum",
+  "pluginBy": "viðbót eftir {{author}}",
+  "connection": {
+    "relay": "Endurvarpi · dulkóðað enda á milli",
+    "mumble": "Mumble-tenging · hægari"
+  },
+  "controlsLabel": "Stýringar {{plugin}}",
+  "popOut": "Losa út",
+  "fullScreen": "Allur skjárinn",
+  "leave": "Yfirgefa {{plugin}}",
+  "join": "Ganga í",
+  "joinLabel": "Ganga í {{plugin}}",
+  "open": "Opin",
+  "openLabel": "Opna {{plugin}}",
+  "getPlugin": "Sækja viðbót",
+  "getPluginLabel": "Sækja {{plugin}}",
+  "activityStarted": "{{name}} ræsti {{plugin}}",
+  "activityPlaying": "{{name}} er að spila {{plugin}}",
+  "activitiesLabel": "Virkni viðbóta",
+  "noRelayTitle": "Enginn endurvarpi fyrir gögn viðbóta á þessum netþjóni.",
+  "noRelayText": "Endurvarpi {{server}} leyfir ekki gögn viðbóta, svo {{plugin}} notar hægari Mumble-tenginguna: leikir geta tekið smá stund og stór borð eru óvirk.",
+  "noRelayDetails": "Nánar",
+  "tooMany": "Of mikil virkni í þessari rás",
+  "full": "Þessi virkni er full",
+  "joinGone": "Þessari virkni er lokið",
+  "joinNotPermitted": "Þú getur ekki gengið í {{plugin}} núna",
+  "joinFailed": "Ekki tókst að ganga í {{plugin}}",
+  "leaveFailed": "Ekki tókst að yfirgefa {{plugin}}",
+  "fullScreenBanner": "{{plugin}} er á öllum skjánum · Esc til að hætta",
+  "frame": {
+    "tag": "Efni viðbótar · {{plugin}}",
+    "tagUnofficial": "Efni viðbótar · {{plugin}} · Óopinber",
+    "label": "{{plugin}}, efni viðbótar",
+    "stopped": "{{plugin}} hætti að svara",
+    "reload": "Endurhlaða",
+    "mute": "Þagga hljóð frá {{plugin}}",
+    "unmute": "Afþagga hljóð frá {{plugin}}"
+  },
+  "sidePanel": {
+    "label": "Hliðarspjald {{plugin}}",
+    "options": "Valkostir {{plugin}}",
+    "close": "Loka hliðarspjaldi {{plugin}}",
+    "resize": "Breyta stærð hliðarspjalds {{plugin}}"
+  },
+  "dialog": {
+    "close": "Loka {{plugin}}",
+    "footer": "Efni inni í rammanum kemur frá viðbótinni. Mumcord biður aldrei um lykilorð þar. Esc lokar."
+  }
+}

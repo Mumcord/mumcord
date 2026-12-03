@@ -1,0 +1,34 @@
+{
+  "type": "Viðbót",
+  "autoOff": {
+    "title": "Slökkt var á {{name}}",
+    "body": "Slökkt eftir endurtekin hrun",
+    "open": "Sýna í Viðbótum"
+  },
+  "pictureRefused": {
+    "title": "{{name}} gat ekki notað myndina",
+    "body": "Ekki er hægt að nota þessa mynd. Notaðu PNG-, JPEG- eða WebP-skrá allt að 10 MB."
+  },
+  "update": {
+    "title": "Uppfærsla fyrir {{name}}",
+    "body": "Útgáfa {{version}} bíður á flipanum Uppfærslur",
+    "open": "Sýna uppfærslur"
+  },
+  "suggestion": {
+    "title": "Þessi netþjónn notar {{name}}",
+    "noReason": "Lagt til af netþjóninum",
+    "install": "Setja upp…",
+    "installLabel": "Setja upp {{name}}",
+    "addRepositoryLabel": "Bæta við safni fyrir {{name}}",
+    "details": "Skoða nánar",
+    "detailsLabel": "Upplýsingar um {{name}}",
+    "notNow": "Ekki núna",
+    "notNowLabel": "Fela {{name}} í bili",
+    "dontAsk": "Ekki spyrja aftur fyrir þennan netþjón",
+    "recommended": "Mælt með",
+    "official": "Opinber",
+    "unofficial": "Óopinber · {{host}}",
+    "footer": "Tillögur setja aldrei neitt upp sjálfar. Netþjóninum er ekki sagt hvað þú setur upp."
+  },
+  "failed": "Þetta virkaði ekki. Reyndu aftur."
+}

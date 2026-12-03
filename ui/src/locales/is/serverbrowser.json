@@ -1,0 +1,48 @@
+{
+  "title": "Opinberir netþjónar",
+  "loading": "Hleð listanum…",
+  "subtitle": "Hlaðið vegna þess að þú opnaðir þessa síðu · {{shown}} af {{total}} sýndir",
+  "search": "Leita eftir nafni, vistfangi eða landi",
+  "refresh": "Endurnýja",
+  "retry": "Reyna aftur",
+  "loadFailed": "Ekki tókst að hlaða lista yfir opinbera netþjóna. Athugaðu nettenginguna og reyndu aftur.",
+  "noMatch": "Enginn netþjónn passar við leitina og síurnar.",
+  "saveFailed": "Ekki tókst að bæta netþjóninum við. Reyndu aftur.",
+  "filters": {
+    "label": "Síur",
+    "country": "Land",
+    "anyCountry": "Hvaða land sem er",
+    "ping": "Ping",
+    "anyPing": "Hvaða ping sem er",
+    "pingBelow": "Undir {{ms}} ms",
+    "hideEmpty": "Fela tóma",
+    "hideFull": "Fela fulla"
+  },
+  "sortedBy": "Röðun: {{column}}",
+  "columns": {
+    "name": "Nafn",
+    "country": "Land",
+    "ping": "Ping",
+    "users": "Notendur",
+    "actions": "Aðgerðir"
+  },
+  "badge": {
+    "empty": "Tómur",
+    "full": "Fullur"
+  },
+  "users": "{{users}} / {{max}}",
+  "unknown": "Ekki þekkt enn",
+  "measuring": "Mæli",
+  "noAnswer": "Ekkert svar",
+  "ms": "{{ms}} ms",
+  "connect": "Tengjast",
+  "connectTo": "Tengjast {{server}}",
+  "favourite": "Uppáhald",
+  "favouriteServer": "Bæta {{server}} við netþjónana þína",
+  "saved": "Vistað",
+  "savedAs": "{{server}} er á meðal netþjóna þinna",
+  "announce": {
+    "saved": "{{server}} bætt við netþjónana þína"
+  },
+  "note": "Aðeins línurnar sem þú sérð eru pingaðar, nokkrar í einu. Ekkert annað er sent til netþjóns fyrr en þú tengist."
+}
