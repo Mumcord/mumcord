@@ -36,7 +36,8 @@ impl Conversation {
     }
 }
 
-/// A message to store. `body` must already be sanitized HTML.
+/// A message to store. `body` must already be sanitized HTML. An empty `sender_name` marks a
+/// message from the server itself (spec 24 FR-24.24); people always have a name.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewChatMessage {
     pub conversation: Conversation,

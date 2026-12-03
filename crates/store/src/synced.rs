@@ -98,8 +98,10 @@ impl Store {
     }
 
     /// The newest `limit` messages of a conversation sent in `[from, to)`, oldest first.
-    /// History sync reads what it holds and shares through this and the two queries below; a
-    /// deleted message's placeholder is left out of all three, so it is never offered to others.
+    /// History sync reads what it holds and shares through this and the two queries below. Left
+    /// out of all three, so they are never offered to others: a deleted message's placeholder,
+    /// and a message from the server itself (empty sender name, spec 24 FR-24.24), which others
+    /// would otherwise receive as written by a person.
     pub fn messages_between(
         &self,
         server: ServerId,
@@ -116,7 +118,7 @@ impl Store {
                         sent_at, body
                  FROM chat_message
                  WHERE server_id = ?1 AND conversation_kind = ?2 AND conversation_key = ?3
-                   AND sent_at >= ?4 AND sent_at < ?5 AND deleted_at IS NULL
+                   AND sent_at >= ?4 AND sent_at < ?5 AND deleted_at IS NULL AND sender_name <> ''
                  ORDER BY sent_at DESC, id DESC
                  LIMIT ?6)
              ORDER BY sent_at, id",
@@ -145,7 +147,7 @@ impl Store {
                     sent_at, body
              FROM chat_message
              WHERE server_id = ?1 AND conversation_kind = ?2 AND conversation_key = ?3
-               AND sent_at >= ?4 AND sent_at < ?5 AND deleted_at IS NULL
+               AND sent_at >= ?4 AND sent_at < ?5 AND deleted_at IS NULL AND sender_name <> ''
              ORDER BY sent_at, id
              LIMIT ?6",
         )?;
@@ -232,7 +234,7 @@ impl Store {
         let (count, oldest, newest): (i64, Option<i64>, Option<i64>) = self.conn.query_row(
             "SELECT COUNT(*), MIN(sent_at), MAX(sent_at) FROM chat_message
              WHERE server_id = ?1 AND conversation_kind = ?2 AND conversation_key = ?3
-               AND sent_at >= ?4 AND sent_at < ?5 AND deleted_at IS NULL",
+               AND sent_at >= ?4 AND sent_at < ?5 AND deleted_at IS NULL AND sender_name <> ''",
             params![server, kind, key, from, to],
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )?;
@@ -320,6 +322,34 @@ mod tests {
                 .expect("private")
                 .is_empty()
         );
+    }
+
+    #[test]
+    fn server_messages_are_never_offered_for_sync() {
+        let (_dir, store) = temp_store();
+        let id = server(&store);
+        store
+            .append_message(id, &msg(10, "person"))
+            .expect("person");
+        let from_server = NewChatMessage {
+            sender_name: String::new(),
+            sender_cert_hash: None,
+            ..msg(20, "Stats: 3 kills")
+        };
+        store.append_message(id, &from_server).expect("server");
+        let lobby = Conversation::Channel("Lobby".into());
+        let bodies = |rows: Vec<ChatMessage>| rows.into_iter().map(|m| m.body).collect::<Vec<_>>();
+        let between = store
+            .messages_between(id, &lobby, 0, 100, 10)
+            .expect("between");
+        assert_eq!(bodies(between), ["person"]);
+        let from = store.messages_from(id, &lobby, 0, 100, 10).expect("from");
+        assert_eq!(bodies(from), ["person"]);
+        let summary = store.range_summary(id, &lobby, 0, 100).expect("summary");
+        assert_eq!((summary.count, summary.newest), (1, Some(10)));
+        // The user's own history still shows it.
+        let shown = store.messages(id, &lobby, 10).expect("history");
+        assert_eq!(shown.len(), 2);
     }
 
     #[test]
