@@ -1227,6 +1227,7 @@ pub(crate) mod tests {
                 .expect("add");
         }
         let store = Store::open(dir.path()).expect("reopen");
+        assert_eq!(store.servers().expect("servers").len(), 1);
         assert_eq!(
             store.schema_version().expect("version"),
             MIGRATIONS.len() as i64
