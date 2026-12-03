@@ -1,4 +1,5 @@
-//! Positional audio against the local 1.5 test server (FR-1.41, FR-1.72, AC-1.31, AC-1.55).
+//! Positional audio against the local 1.5 test server (FR-1.41, FR-1.72, AC-1.31, AC-1.55) and
+//! its viewer (spec 25).
 //! `testenv/up.sh v15`, then:
 //! `MUMCORD_LIVE=1 cargo test -p mumcord-engine --features test-backend --test live_positional -- --ignored --nocapture --test-threads=1`
 // FreeBSD: see the note on the mumbot dev-dependency in Cargo.toml.
@@ -18,6 +19,7 @@ use mumcord_audio::mixer::{Mixer, VoicePacket as MixerPacket};
 use mumcord_audio::spatial::Listener;
 use mumcord_audio::{FRAME_SAMPLES, Frame};
 use mumcord_engine::EventReceiver;
+use mumcord_engine::positional::viewer::{Sector, ViewerPerson, ViewerSnapshot};
 use mumcord_engine::positional_sources::{Fetch, Pose, PositionSource, Positional};
 use mumcord_engine::{EngineEvent, PasswordChange, SecretStore, ServerFields, Snapshot};
 // Bot-side packets use the protocol types that mumbot re-exports.
@@ -409,4 +411,244 @@ fn only_server(engine: &mumcord_engine::Engine) -> mumcord_engine::ServerId {
         .first()
         .and_then(mumcord_engine::ConnState::server_id)
         .unwrap_or(0)
+}
+
+/// Viewer events within `window`, counting them.
+async fn viewer_events(rx: &mut EventReceiver, window: Duration) -> usize {
+    let deadline = tokio::time::Instant::now() + window;
+    let mut count = 0;
+    while let Ok(Some(event)) = tokio::time::timeout_at(deadline, rx.recv()).await {
+        if matches!(event, EngineEvent::PositionalViewerUpdated(_)) {
+            count += 1;
+        }
+    }
+    count
+}
+
+/// Waits until the viewer snapshot satisfies `done`.
+async fn viewer_until(
+    engine: &mumcord_engine::Engine,
+    what: &str,
+    done: impl Fn(&ViewerSnapshot) -> bool,
+) -> ViewerSnapshot {
+    let deadline = Instant::now() + Duration::from_secs(8);
+    loop {
+        let snapshot = engine.positional_viewer_snapshot();
+        if done(&snapshot) {
+            return snapshot;
+        }
+        assert!(Instant::now() < deadline, "{what}: {snapshot:?}");
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+}
+
+fn row<'a>(snapshot: &'a ViewerSnapshot, name: &str) -> Option<&'a ViewerPerson> {
+    snapshot.people.iter().find(|p| p.name == name)
+}
+
+/// Spec 25 phase A, engine part (AC-25.1–AC-25.5, AC-25.7, AC-25.10, AC-25.11, AC-25.14): the
+/// viewer shows the game, the own data and the people heard directly, faded and removed in time,
+/// never people heard through listening, and it costs nothing while closed.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs testenv v15 (MUMCORD_LIVE=1)"]
+async fn viewer_shows_people_heard_around_the_listener() {
+    if !live() {
+        return;
+    }
+    let dir = work_dir("engine-live-positional-viewer");
+    let name = unique("pv-me");
+    let game = format!("Link\0{}", unique("game")).into_bytes();
+    let clip = speech();
+    // SAFETY: set before any audio thread exists; no other thread reads the environment yet.
+    unsafe {
+        std::env::set_var("MUMCORD_AUDIO_BACKEND", "null");
+    }
+
+    let left_name = unique("Left");
+    let ahead_name = unique("Ahead");
+    let far_name = unique("Zfar");
+    let (left_bot, left) = bot_in_channel(&dir, &left_name, &game).await;
+    let (_ahead_bot, ahead) = bot_in_channel(&dir, &ahead_name, &game).await;
+    let (_far_bot, far) = bot_in_channel(&dir, &far_name, &game).await;
+    // Heard only through listening to Lobby: never in the viewer (AC-25.7).
+    let listened_name = unique("Listened");
+    let listened_bot = Bot::connect(BotConfig {
+        data_dir: Some(dir.join(&listened_name)),
+        ..BotConfig::new(&listened_name, common::v15())
+    })
+    .await
+    .expect("connect");
+    listened_bot.join("Lobby").await.expect("join");
+    listened_bot
+        .handle()
+        .set_plugin_context(game.clone(), listened_name.clone())
+        .expect("plugin context");
+    let listened = BotVoice::start(&listened_bot).await.expect("voice");
+
+    let (engine, mut rx) = mumcord_engine::Engine::new(
+        &dir.join("data"),
+        SecretStore::in_memory(),
+        tokio::runtime::Handle::current(),
+    )
+    .expect("engine");
+    let active = Arc::new(AtomicBool::new(true));
+    engine.set_position_sources(vec![Box::new(FakeGame {
+        active: active.clone(),
+        context: game.clone(),
+    })]);
+    let mut settings = engine.settings().expect("settings");
+    settings.positional.enabled = true;
+    engine.update_settings(settings).await.expect("enable");
+    engine
+        .identity_create(name.clone(), None)
+        .await
+        .expect("identity");
+    let server = engine
+        .server_add(ServerFields {
+            label: "v15".into(),
+            address: env::HOST.into(),
+            port: common::v15(),
+            username: name.clone(),
+            password: match env::testenv_var("SERVER_PASSWORD") {
+                Some(p) => PasswordChange::Set(p),
+                None => PasswordChange::Keep,
+            },
+        })
+        .await
+        .expect("server");
+    engine.connect(server.id, None).expect("connect");
+    let deadline = tokio::time::Instant::now() + WAIT;
+    let snapshot: Snapshot = loop {
+        let event = tokio::time::timeout_at(deadline, rx.recv())
+            .await
+            .expect("timed out waiting for sync")
+            .expect("event stream open");
+        match event {
+            EngineEvent::CertTrustRequired { fingerprint, .. } => engine
+                .cert_trust_decide(server.id, &fingerprint, true)
+                .expect("trust"),
+            EngineEvent::ServerSynced(s) => break *s,
+            _ => {}
+        }
+    };
+    let channel_id = |name: &str| {
+        snapshot
+            .channels
+            .iter()
+            .find(|c| c.name == name)
+            .expect("channel")
+            .id
+    };
+    let server_id = only_server(&engine);
+    engine
+        .join_channel(server_id, channel_id(CHANNEL))
+        .expect("join");
+    engine
+        .channel_listen(server_id, channel_id("Lobby"))
+        .await
+        .expect("listen");
+    tokio::time::sleep(Duration::from_millis(500)).await;
+
+    // Closed: a talking person causes no viewer event (AC-25.14).
+    let (played, closed_events) = tokio::join!(
+        left.play(&clip, talk([-3.0, 0.0, 0.0])),
+        viewer_events(&mut rx, Duration::from_secs(2)),
+    );
+    played.expect("left plays");
+    assert_eq!(closed_events, 0, "no viewer events while closed");
+
+    // Open: the game, the own data and the remembered position (AC-25.1, AC-25.11).
+    let first = engine.positional_viewer_open();
+    assert_eq!(first.source.as_deref(), Some("Fake game source"));
+    assert_eq!(first.game.as_deref(), Some("Fake Game"));
+    assert!(first.connected);
+    let own = viewer_until(&engine, "own data", |s| s.own.is_some())
+        .await
+        .own
+        .expect("own");
+    assert_eq!(own.avatar.position, [2.0, 0.0, 0.0]);
+    assert_eq!(own.camera.front, [0.0, 0.0, 1.0]);
+    assert_eq!(own.identity, "me");
+    assert!(own.context.starts_with("Link "), "{}", own.context);
+
+    // While one person talks continuously, at most 10 updates per second (AC-25.14).
+    let (played, open_events) = tokio::join!(
+        ahead.play(&clip, talk([0.0, 0.0, 8.0])),
+        viewer_events(&mut rx, Duration::from_secs(2)),
+    );
+    played.expect("ahead plays");
+    eprintln!("viewer events in 2 s: {open_events}");
+    assert!((1..=21).contains(&open_events), "{open_events} events");
+
+    let (played_far, played_listened) = tokio::join!(
+        far.play(&clip, talk([0.0, 0.0, 40.0])),
+        listened.play(&clip, talk([1.0, 0.0, 1.0])),
+    );
+    played_far.expect("far plays");
+    played_listened.expect("listened plays");
+
+    // Placed around the listener, alphabetical, out of range last (AC-25.2, AC-25.3, AC-25.7).
+    let snap = viewer_until(&engine, "three people", |s| s.people.len() == 3).await;
+    let names: Vec<&str> = snap.people.iter().map(|p| p.name.as_str()).collect();
+    assert_eq!(
+        names,
+        [ahead_name.as_str(), left_name.as_str(), far_name.as_str()]
+    );
+    let l = row(&snap, &left_name).expect("left");
+    assert_eq!(l.relative.sector, Sector::Left);
+    assert!((l.relative.distance - 3.0).abs() < 0.1 && l.in_range);
+    let a = row(&snap, &ahead_name).expect("ahead");
+    assert_eq!(a.relative.sector, Sector::Ahead);
+    assert!((a.relative.distance - 8.0).abs() < 0.1 && a.in_range);
+    let f = row(&snap, &far_name).expect("far");
+    assert!(!f.in_range);
+    assert!(
+        row(&snap, &listened_name).is_none(),
+        "listened voices never appear"
+    );
+
+    // Stale after 3 s (AC-25.5).
+    viewer_until(&engine, "left faded", |s| {
+        row(s, &left_name).is_some_and(|p| p.stale && p.seconds_since_heard >= 3)
+    })
+    .await;
+
+    // Leaving the server removes at once.
+    drop(left);
+    left_bot.disconnect().await.expect("left leaves");
+    viewer_until(&engine, "left gone", |s| row(s, &left_name).is_none()).await;
+
+    // Removed 30 s after the last positional packet.
+    viewer_until(&engine, "ahead kept", |s| row(s, &ahead_name).is_some()).await;
+    tokio::time::sleep(Duration::from_secs(26)).await;
+    viewer_until(&engine, "ahead removed after 30 s", |s| {
+        row(s, &ahead_name).is_none()
+    })
+    .await;
+
+    // The game stops: nobody, no source (AC-25.9 engine part).
+    active.store(false, Ordering::Relaxed);
+    let stopped = viewer_until(&engine, "game stopped", |s| s.source.is_none()).await;
+    assert!(stopped.people.is_empty() && stopped.own.is_none());
+    active.store(true, Ordering::Relaxed);
+    viewer_until(&engine, "game back", |s| s.source.is_some()).await;
+
+    // Closed again: no more events.
+    engine.positional_viewer_close();
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    while rx.try_recv().is_ok() {}
+    let (played, closed_again) = tokio::join!(
+        far.play(&clip, talk([0.0, 0.0, 4.0])),
+        viewer_events(&mut rx, Duration::from_secs(2)),
+    );
+    played.expect("far plays");
+    assert_eq!(closed_again, 0);
+
+    // Disconnected: no people, own data still there (AC-25.10).
+    engine.positional_viewer_open();
+    engine.disconnect(server_id);
+    let offline = viewer_until(&engine, "not connected", |s| !s.connected).await;
+    assert!(offline.people.is_empty());
+    viewer_until(&engine, "own data offline", |s| s.own.is_some()).await;
+    engine.positional_viewer_close();
 }

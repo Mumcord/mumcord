@@ -297,7 +297,8 @@ impl Inner {
                         #[cfg(feature = "positional")]
                         if let Some(sending) = self.positional.on_voice_packet(
                             packet.session,
-                            packet.positional.is_some(),
+                            packet.positional,
+                            packet.via_listener,
                             Instant::now(),
                         ) {
                             ctx.events.emit(EngineEvent::PositionalSendingChanged {

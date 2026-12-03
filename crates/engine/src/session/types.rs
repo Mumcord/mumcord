@@ -724,6 +724,10 @@ pub enum EngineEvent {
     PositionalStatusChanged(crate::positional::PositionalStatus),
     /// A person (or the user, with the own session) started or stopped sending positions
     /// (the "3D" icon, FR-1.72).
+    /// The open positional audio viewer's snapshot changed (spec 25); at most 10 per second,
+    /// only while the viewer is open.
+    #[cfg(feature = "positional")]
+    PositionalViewerUpdated(crate::positional::viewer::ViewerSnapshot),
     #[cfg(feature = "positional")]
     PositionalSendingChanged {
         session: u32,

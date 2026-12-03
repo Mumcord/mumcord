@@ -1154,6 +1154,13 @@ export const commands = {
 	nowGamingJoin: (serverId: number, session: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("now_gaming_join", { serverId, session }, options)),
 	/**  The current positional audio status. */
 	positionalStatus: (options?: InvokeOptions) => typedError<PositionalStatus, ApiError>(__TAURI_INVOKE("positional_status", undefined, options)),
+	/**
+	 *  Opens the positional audio viewer: returns its snapshot, then `positionalViewerUpdated`
+	 *  follows until `positional_viewer_close`.
+	 */
+	positionalViewerOpen: (options?: InvokeOptions) => typedError<PositionalViewer, ApiError>(__TAURI_INVOKE("positional_viewer_open", undefined, options)),
+	/**  Closes the positional audio viewer: no more updates are computed or sent. */
+	positionalViewerClose: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("positional_viewer_close", undefined, options)),
 	/**  The official Mumble game plugins found in Mumcord's and Mumble's plugin folders. */
 	gamePluginsList: (options?: InvokeOptions) => typedError<GamePlugin[], ApiError>(__TAURI_INVOKE("game_plugins_list", undefined, options)),
 	/**  Enables or disables one game plugin and stores the choice; returns the updated list. */
@@ -1614,6 +1621,7 @@ export const events = {
 	pmRequestsChanged: makeEvent<PmRequestsChanged, PmRequestsChanged>("pm-requests-changed"),
 	positionalSendingChanged: makeEvent<PositionalSendingChanged, PositionalSendingChanged>("positional-sending-changed"),
 	positionalStatusChanged: makeEvent<PositionalStatusChanged, PositionalStatusChanged>("positional-status-changed"),
+	positionalViewerUpdated: makeEvent<PositionalViewerUpdated, PositionalViewerUpdated>("positional-viewer-updated"),
 	relayChanged: makeEvent<RelayChanged, RelayChanged>("relay-changed"),
 	screenEncoderStatusChanged: makeEvent<ScreenEncoderStatusChanged, ScreenEncoderStatusChanged>("screen-encoder-status-changed"),
 	screenSharesChanged: makeEvent<ScreenSharesChanged, ScreenSharesChanged>("screen-shares-changed"),
@@ -5067,6 +5075,51 @@ export type PmRequestsChanged = {
 /**  "Private messages from" (issue #141). */
 export type PmRule = "everyone" | "friendsOnly" | "nobody";
 
+/**  Whether a person is 2 m or more above or below the listener (FR-25.4). */
+export type PositionalHeight = "level" | "above" | "below";
+
+/**  The own raw game data for "Details" (FR-25.10). Shown only to the user. */
+export type PositionalOwn = {
+	avatar: PositionalPose,
+	camera: PositionalPose,
+	/**  Plain text. */
+	context: string,
+	/**  Plain text. */
+	identity: string,
+};
+
+/**  A person whose voice is placed around the user (FR-25.4–FR-25.7). Distances in metres. */
+export type PositionalPerson = {
+	session: number,
+	/**  Plain text from the server. */
+	name: string,
+	/**  To the right of the view (negative: left); the "Facing up" map. */
+	side: number | null,
+	/**  In the view direction (negative: behind); the "Facing up" map. */
+	ahead: number | null,
+	/**  Along the game's X axis; the "North up" map. */
+	east: number | null,
+	/**  Along the game's Z axis; the "North up" map. */
+	north: number | null,
+	distance: number | null,
+	sector: PositionalSector,
+	height: PositionalHeight,
+	/**  At most the maximum distance away: drawn on the map. */
+	inRange: boolean,
+	secondsSinceHeard: number,
+	/**  Heard more than 3 seconds ago: drawn faded with "Last heard". */
+	stale: boolean,
+};
+
+/**  Position and view direction (x, y, z) of the own avatar or camera. */
+export type PositionalPose = {
+	position: [(number | null), (number | null), (number | null)],
+	front: [(number | null), (number | null), (number | null)],
+};
+
+/**  Direction of a person seen from the listener, in eight 45° sectors (FR-25.4). */
+export type PositionalSector = "ahead" | "aheadRight" | "right" | "behindRight" | "behind" | "behindLeft" | "left" | "aheadLeft";
+
 /**
  *  A person (or the user, with the own session) started or stopped sending positions: show or
  *  hide the "3D" icon. Forget all on a new `serverSynced` and when a person leaves.
@@ -5088,6 +5141,8 @@ export type PositionalSettings = {
 	 *  on save.
 	 */
 	maxDistance: number | null,
+	/**  How the viewer turns its map (FR-25.9); default `facingUp`. */
+	viewerOrientation: ViewerOrientation,
 };
 
 /**  What the settings show (FR-1.43) and who gets the "3D" icon (FR-1.72). */
@@ -5110,6 +5165,34 @@ export type PositionalStatus = {
  */
 export type PositionalStatusChanged = {
 	status: PositionalStatus,
+};
+
+/**  What the positional audio viewer shows (spec 25). */
+export type PositionalViewer = {
+	enabled: boolean,
+	/**  As in `PositionalStatus`; `null` while no game delivers positions. */
+	source: string | null,
+	game: string | null,
+	/**  A voice server is connected. */
+	connected: boolean,
+	minDistance: number | null,
+	maxDistance: number | null,
+	/**
+	 *  The view direction in radians clockwise from the game's forward axis; `null` without a
+	 *  game.
+	 */
+	heading: number | null,
+	own: PositionalOwn | null,
+	/**  Alphabetical, people out of range last. */
+	people: PositionalPerson[],
+};
+
+/**
+ *  The open viewer's snapshot changed; at most 10 per second, only while it is open
+ *  (FR-25.16).
+ */
+export type PositionalViewerUpdated = {
+	viewer: PositionalViewer,
 };
 
 /**  How the share would reach its viewers, for the start dialog's "Viewers get" line. */
@@ -6486,6 +6569,13 @@ export type VideoEmbed = {
 };
 
 export type VideoSite = "youtube" | "twitch";
+
+/**  Map orientation of the positional audio viewer (FR-25.9). */
+export type ViewerOrientation = 
+/**  The map turns with the view: ahead is always up. */
+"facingUp" | 
+/**  The game's forward axis is up; the view cone turns. */
+"northUp";
 
 /**  How the share reaches one viewer (viewer list, FR-7.52). */
 export type ViewerPath = "direct" | "relay" | "broadcast";
