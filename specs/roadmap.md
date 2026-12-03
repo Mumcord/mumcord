@@ -91,6 +91,10 @@ of the specs and what has shipped.
   whom a client believes, catching up through the changes list of spec 16, and the honest limit
   that the original Mumble client keeps the original. Built in phases A to C; needs matching work
   in mumbot (mumbot#91).
+- `25-positional-audio-viewer-specification.md` — positional audio: a viewer that shows where the
+  people you hear are around you (map, text list and your own raw game data), hotkeys to toggle
+  positional audio and open the viewer, and the checklist for leaving Beta (issue #868, milestone
+  0.11.0, built in phases A to C). Game plugins stay Beta until spec 19 phase D.
 
 ## Current state
 
