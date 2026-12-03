@@ -53,7 +53,8 @@
     "externalContent": "incorporamenti immagini anteprime",
     "fileSharing": "file invia ricevi scarica salva cartella allegato zip",
     "screenSharing": "condivisione schermo qualità risoluzione fps codec video AV1 VP9 encoder scheda grafica scheda video",
-    "camera": "fotocamera webcam video sfondo sfocatura sfondo virtuale specchio anteprima"
+    "camera": "fotocamera webcam video sfondo sfocatura sfondo virtuale specchio anteprima",
+    "echoReference": "eco musica altoparlanti casse altre app audio di sistema loopback"
   },
   "search": {
     "label": "Cerca nelle impostazioni",
@@ -241,6 +242,20 @@
     "detectorHint": "L'attivazione vocale riconosce il parlato con il modello RNNoise; non cambia il tuo audio.",
     "echoCancellation": "Cancellazione dell'eco",
     "echoCancellationHint": "Evita che gli altri sentano sé stessi quando usi gli altoparlanti.",
+    "echoReference": "Rimuovi anche l'audio delle altre app",
+    "echoReferenceHint": "Tiene fuori dal tuo microfono musica, video e giochi riprodotti dagli altoparlanti. Mumcord ascolta l'audio del tuo computer solo per sottrarlo. Non viene mai inviato, registrato o salvato. Non serve con le cuffie.",
+    "echoReferenceStatus": {
+      "active": "Attivo",
+      "startsOnConnect": "Parte quando ti connetti",
+      "fallback": "Al momento non funziona. Viene rimosso solo l'audio di Mumcord. Mumcord continua a riprovare.",
+      "permissionNeeded": "macOS non lo ha ancora consentito.",
+      "needsEchoCancellation": "Richiede la cancellazione dell'eco.",
+      "lowLatency": "Non disponibile in modalità a bassa latenza.",
+      "noPipewire": "Richiede PipeWire. Con le cuffie non ti serve.",
+      "osTooOld": "Richiede macOS 14.2 o successivo. Con le cuffie non ti serve.",
+      "freebsd": "Non disponibile su FreeBSD. Con le cuffie non ti serve.",
+      "unsupported": "Non ancora disponibile su questo sistema. Con le cuffie non ti serve."
+    },
     "autoGain": "Volume automatico",
     "connecting": "Connessione",
     "connectMuted": "Connetti con microfono disattivato finché non entro in un canale",

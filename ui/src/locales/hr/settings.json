@@ -53,7 +53,8 @@
     "externalContent": "ugradnje slike pretpregledi",
     "fileSharing": "datoteke pošalji primi preuzmi spremi mapa privitak zip",
     "screenSharing": "dijeljenje zaslona kvaliteta rezolucija fps kodek AV1 VP9 enkoder grafička kartica",
-    "camera": "kamera web-kamera video pozadina zamućenje virtualna pozadina zrcaljenje vlastiti prikaz"
+    "camera": "kamera web-kamera video pozadina zamućenje virtualna pozadina zrcaljenje vlastiti prikaz",
+    "echoReference": "jeka glazba muzika zvučnici druge aplikacije zvuk sustava loopback"
   },
   "search": {
     "label": "Pretraži postavke",
@@ -241,6 +242,20 @@
     "detectorHint": "Glasovna aktivacija prepoznaje govor modelom RNNoise; ne mijenja tvoj zvuk.",
     "echoCancellation": "Poništavanje jeke",
     "echoCancellationHint": "Sprječava da drugi čuju sami sebe kad koristiš zvučnike.",
+    "echoReference": "Ukloni i zvuk drugih aplikacija",
+    "echoReferenceHint": "Sprječava da glazba, videozapisi i igre koji sviraju preko tvojih zvučnika uđu u tvoj mikrofon. Mumcord sluša zvuk tvog računala samo da bi ga oduzeo. Nikad se ne šalje, ne snima i ne sprema. Sa slušalicama nije potrebno.",
+    "echoReferenceStatus": {
+      "active": "Aktivno",
+      "startsOnConnect": "Pokreće se kad se povežeš",
+      "fallback": "Trenutačno ne radi. Uklanja se samo vlastiti zvuk Mumcorda. Mumcord i dalje pokušava.",
+      "permissionNeeded": "macOS to još nije dopustio.",
+      "needsEchoCancellation": "Zahtijeva poništavanje jeke.",
+      "lowLatency": "Nije dostupno u načinu niske latencije.",
+      "noPipewire": "Zahtijeva PipeWire. Sa slušalicama ti ovo ne treba.",
+      "osTooOld": "Zahtijeva macOS 14.2 ili noviji. Sa slušalicama ti ovo ne treba.",
+      "freebsd": "Nije dostupno na FreeBSD-u. Sa slušalicama ti ovo ne treba.",
+      "unsupported": "Još nije dostupno na ovom sustavu. Sa slušalicama ti ovo ne treba."
+    },
     "autoGain": "Automatska glasnoća",
     "connecting": "Povezivanje",
     "connectMuted": "Poveži se s isključenim mikrofonom dok se ne pridružim kanalu",

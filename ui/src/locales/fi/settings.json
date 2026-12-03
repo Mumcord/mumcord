@@ -53,7 +53,8 @@
     "fileSharing": "tiedostot lähetä vastaanota lataa tallenna kansio liite zip",
     "screenSharing": "näytön jakaminen laatu tarkkuus fps koodekki AV1 VP9 enkooderi näytönohjain",
     "camera": "kamera web-kamera video tausta sumennus virtuaalitausta peilaus omakuva",
-    "localMutes": "mykistä mykistetty unohda käynnistys"
+    "localMutes": "mykistä mykistetty unohda käynnistys",
+    "echoReference": "kaiku musiikki kaiuttimet muut sovellukset järjestelmän ääni loopback"
   },
   "search": {
     "label": "Hae asetuksista",
@@ -238,6 +239,20 @@
     "detectorHint": "Puheaktivointi tunnistaa puheen RNNoise-mallilla; se ei muuta ääntäsi.",
     "echoCancellation": "Kaiunpoisto",
     "echoCancellationHint": "Estää muita kuulemasta itseään, kun käytät kaiuttimia.",
+    "echoReference": "Poista myös muiden sovellusten ääni",
+    "echoReferenceHint": "Pitää kaiuttimistasi kuuluvan musiikin, videot ja pelit poissa mikrofonistasi. Mumcord kuuntelee tietokoneesi ääntä vain vähentääkseen sen. Sitä ei koskaan lähetetä, nauhoiteta eikä tallenneta. Kuulokkeilla tätä ei tarvita.",
+    "echoReferenceStatus": {
+      "active": "Käytössä",
+      "startsOnConnect": "Käynnistyy, kun yhdistät",
+      "fallback": "Ei toimi juuri nyt. Vain Mumcordin oma ääni poistetaan. Mumcord yrittää edelleen.",
+      "permissionNeeded": "macOS ei ole vielä sallinut tätä.",
+      "needsEchoCancellation": "Vaatii kaiunpoiston.",
+      "lowLatency": "Ei käytettävissä pienen viiveen tilassa.",
+      "noPipewire": "Vaatii PipeWiren. Kuulokkeilla et tarvitse tätä.",
+      "osTooOld": "Vaatii macOS 14.2:n tai uudemman. Kuulokkeilla et tarvitse tätä.",
+      "freebsd": "Ei käytettävissä FreeBSD:ssä. Kuulokkeilla et tarvitse tätä.",
+      "unsupported": "Ei vielä käytettävissä tässä järjestelmässä. Kuulokkeilla et tarvitse tätä."
+    },
     "autoGain": "Automaattinen äänenvoimakkuus",
     "connecting": "Yhdistäminen",
     "connectMuted": "Yhdistä mykistettynä, kunnes liityn kanavalle",

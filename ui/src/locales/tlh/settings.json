@@ -53,7 +53,8 @@
     "fileSharing": "tamey yIngeH Hev lI' pol 'aplo' zip",
     "screenSharing": "jIH 'angghach pov tIn fps codec AV1 VP9 ngoqmoHwI' mIllogh jan",
     "camera": "mIllogh qonwI' mIllogh Hap QIv mIllogh Hap Qup'a' 'ej legh'egh",
-    "localMutes": "tam Daq tam lIjmoH taghghach tagh"
+    "localMutes": "tam Daq tam lIjmoH taghghach tagh",
+    "echoReference": "'eQo' QoQ jachwI'mey latlh ghunmey pat wab loopback"
   },
   "search": {
     "label": "SeHlaw yInej",
@@ -235,6 +236,20 @@
     "detectorHint": "RNNoise lo' ghogh vang, jatlh tu'meH; wablIj choHbe'.",
     "echoCancellation": "'eQo' Qaw'",
     "echoCancellationHint": "jachwI'mey Dalo'DI', ghoghchaj Qoybe' latlhpu'.",
+    "echoReference": "latlh ghunmey wab Qaw' je",
+    "echoReferenceHint": "jachwI'meylIjvo' ghoSbogh QoQ, HaSta, Quj je wab'e' ghogh qonwI'lIjvo' teq. De'wI'lIj wab Qoy Mumcord, teqmeH neH. not ngeHlu', not qonlu', not pollu'. teS jachwI' Dalo'chugh, DapoQbe'.",
+    "echoReferenceStatus": {
+      "active": "chu'lu'",
+      "startsOnConnect": "bIrarDI' tagh",
+      "fallback": "DaH Qapbe'. Mumcord wab neH teqlu'. nIDtaH Mumcord.",
+      "permissionNeeded": "wej Dochvam chaw' macOS.",
+      "needsEchoCancellation": "'eQo' Qaw' poQ.",
+      "lowLatency": "mIm mach mIwDaq lo'laHbe'lu'.",
+      "noPipewire": "PipeWire poQ. teS jachwI' Dalo'chugh, DapoQbe'.",
+      "osTooOld": "macOS 14.2 pagh latlh chu' poQ. teS jachwI' Dalo'chugh, DapoQbe'.",
+      "freebsd": "FreeBSDDaq lo'laHbe'lu'. teS jachwI' Dalo'chugh, DapoQbe'.",
+      "unsupported": "wej patvamDaq lo'laHbe'lu'. teS jachwI' Dalo'chugh, DapoQbe'."
+    },
     "autoGain": "wab HoS SeH'egh",
     "connecting": "rarghach",
     "connectMuted": "Qum He Damuvpa' tam rar",

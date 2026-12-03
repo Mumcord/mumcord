@@ -53,7 +53,8 @@
     "fileSharing": "failid saada võta vastu laadi alla salvesta kaust manus zip",
     "screenSharing": "ekraani jagamine kvaliteet eraldusvõime fps kodek AV1 VP9 kodeerija graafikakaart",
     "camera": "kaamera veebikaamera video taust hägustamine virtuaalne taust peegeldamine enda vaade",
-    "localMutes": "vaigista vaigistatud kohalik unusta käivitus"
+    "localMutes": "vaigista vaigistatud kohalik unusta käivitus",
+    "echoReference": "kaja muusika kõlarid teised rakendused süsteemi heli loopback"
   },
   "search": {
     "label": "Otsi seadeid",
@@ -238,6 +239,20 @@
     "detectorHint": "Hääleaktiveerimine tuvastab kõnet RNNoise'i mudeliga; see ei muuda sinu heli.",
     "echoCancellation": "Kajasummutus",
     "echoCancellationHint": "Takistab teistel iseennast kuulmast, kui kasutad kõlareid.",
+    "echoReference": "Eemalda ka teiste rakenduste heli",
+    "echoReferenceHint": "Hoiab sinu kõlaritest kostva muusika, videod ja mängud mikrofonist eemal. Mumcord kuulab arvuti heli ainult selleks, et see maha lahutada. Seda ei saadeta, salvestata ega talletata kunagi. Kõrvaklappidega pole seda vaja.",
+    "echoReferenceStatus": {
+      "active": "Aktiivne",
+      "startsOnConnect": "Käivitub, kui ühenduse lood",
+      "fallback": "Praegu ei tööta. Eemaldatakse ainult Mumcordi enda heli. Mumcord proovib edasi.",
+      "permissionNeeded": "macOS pole seda veel lubanud.",
+      "needsEchoCancellation": "Vajab kajasummutust.",
+      "lowLatency": "Väikese viivitusega režiimis pole saadaval.",
+      "noPipewire": "Vajab PipeWire'i. Kõrvaklappidega pole sul seda vaja.",
+      "osTooOld": "Vajab macOS 14.2 või uuemat. Kõrvaklappidega pole sul seda vaja.",
+      "freebsd": "FreeBSD-s pole saadaval. Kõrvaklappidega pole sul seda vaja.",
+      "unsupported": "Selles süsteemis pole veel saadaval. Kõrvaklappidega pole sul seda vaja."
+    },
     "autoGain": "Automaatne helitugevus",
     "connecting": "Ühendumine",
     "connectMuted": "Ühendu vaigistatult, kuni liitun kanaliga",

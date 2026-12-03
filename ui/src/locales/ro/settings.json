@@ -53,7 +53,8 @@
     "externalContent": "conținut încorporat imagini previzualizări",
     "fileSharing": "fișiere trimite primește descarcă salvează folder atașament zip",
     "screenSharing": "partajare ecran calitate rezoluție fps codec AV1 VP9 encoder placă video",
-    "camera": "cameră webcam video fundal estompare fundal virtual oglindire propria imagine"
+    "camera": "cameră webcam video fundal estompare fundal virtual oglindire propria imagine",
+    "echoReference": "ecou muzică difuzoare boxe alte aplicații sunetul sistemului loopback"
   },
   "search": {
     "label": "Caută în setări",
@@ -241,6 +242,20 @@
     "detectorHint": "Activarea vocală detectează vorbirea cu modelul RNNoise; nu îți schimbă sunetul.",
     "echoCancellation": "Anularea ecoului",
     "echoCancellationHint": "Îi împiedică pe ceilalți să se audă pe ei înșiși când folosești difuzoare.",
+    "echoReference": "Elimină și sunetul altor aplicații",
+    "echoReferenceHint": "Ține muzica, videoclipurile și jocurile redate prin difuzoarele tale departe de microfon. Mumcord ascultă sunetul calculatorului tău doar pentru a-l scădea. Nu este niciodată trimis, înregistrat sau stocat. Nu este necesar cu căști.",
+    "echoReferenceStatus": {
+      "active": "Activ",
+      "startsOnConnect": "Pornește când te conectezi",
+      "fallback": "Nu funcționează acum. Se elimină doar sunetul propriu al Mumcord. Mumcord încearcă în continuare.",
+      "permissionNeeded": "macOS nu a permis încă acest lucru.",
+      "needsEchoCancellation": "Necesită anularea ecoului.",
+      "lowLatency": "Indisponibil în modul cu latență redusă.",
+      "noPipewire": "Necesită PipeWire. Cu căști nu ai nevoie de asta.",
+      "osTooOld": "Necesită macOS 14.2 sau mai nou. Cu căști nu ai nevoie de asta.",
+      "freebsd": "Indisponibil pe FreeBSD. Cu căști nu ai nevoie de asta.",
+      "unsupported": "Încă indisponibil pe acest sistem. Cu căști nu ai nevoie de asta."
+    },
     "autoGain": "Volum automat",
     "connecting": "Conectare",
     "connectMuted": "Conectează-mă cu microfonul oprit până intru într-un canal",

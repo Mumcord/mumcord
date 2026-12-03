@@ -53,7 +53,8 @@
     "fileSharing": "soubory odeslat přijmout stáhnout uložit složka příloha zip",
     "screenSharing": "sdílení obrazovky kvalita rozlišení fps kodek AV1 VP9 enkodér grafická karta",
     "camera": "kamera webkamera video pozadí rozostření virtuální pozadí zrcadlit vlastní náhled",
-    "localMutes": "ztlumit ztlumení pro mě zapomenout spuštění"
+    "localMutes": "ztlumit ztlumení pro mě zapomenout spuštění",
+    "echoReference": "ozvěna echo hudba reproduktory ostatní aplikace systémový zvuk loopback"
   },
   "search": {
     "label": "Hledat v nastavení",
@@ -244,6 +245,20 @@
     "detectorHint": "Aktivace hlasem rozpoznává řeč modelem RNNoise; tvůj zvuk nemění.",
     "echoCancellation": "Potlačení ozvěny",
     "echoCancellationHint": "Zabrání tomu, aby se ostatní slyšeli, když používáš reproduktory.",
+    "echoReference": "Odstranit i zvuk ostatních aplikací",
+    "echoReferenceHint": "Hudba, videa a hry, které hrají z tvých reproduktorů, se nedostanou do tvého mikrofonu. Mumcord poslouchá zvuk tvého počítače jen proto, aby ho odečetl. Nikdy se neodesílá, nenahrává ani neukládá. Se sluchátky to není potřeba.",
+    "echoReferenceStatus": {
+      "active": "Aktivní",
+      "startsOnConnect": "Spustí se, až se připojíš",
+      "fallback": "Teď to nefunguje. Odstraňuje se jen vlastní zvuk Mumcordu. Mumcord to zkouší dál.",
+      "permissionNeeded": "macOS to zatím nepovolil.",
+      "needsEchoCancellation": "Vyžaduje potlačení ozvěny.",
+      "lowLatency": "V režimu nízké latence není k dispozici.",
+      "noPipewire": "Vyžaduje PipeWire. Se sluchátky to nepotřebuješ.",
+      "osTooOld": "Vyžaduje macOS 14.2 nebo novější. Se sluchátky to nepotřebuješ.",
+      "freebsd": "Na FreeBSD není k dispozici. Se sluchátky to nepotřebuješ.",
+      "unsupported": "Na tomto systému zatím není k dispozici. Se sluchátky to nepotřebuješ."
+    },
     "autoGain": "Automatická hlasitost",
     "connecting": "Připojování",
     "connectMuted": "Ztlumit mikrofon, dokud se nepřipojím ke kanálu",

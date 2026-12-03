@@ -53,7 +53,8 @@
     "externalContent": "vdelana vsebina slike predogledi",
     "fileSharing": "datoteke pošlji prejmi prenesi shrani mapa priloga zip",
     "screenSharing": "deljenje zaslona kakovost ločljivost fps kodek AV1 VP9 kodirnik grafična kartica",
-    "camera": "kamera spletna kamera video ozadje zameglitev virtualno ozadje zrcaljenje lasten pogled"
+    "camera": "kamera spletna kamera video ozadje zameglitev virtualno ozadje zrcaljenje lasten pogled",
+    "echoReference": "odmev glasba zvočniki druge aplikacije sistemski zvok loopback"
   },
   "search": {
     "label": "Išči nastavitve",
@@ -244,6 +245,20 @@
     "detectorHint": "Glasovna aktivacija prepozna govor z modelom RNNoise; tvojega zvoka ne spremeni.",
     "echoCancellation": "Odpravljanje odmeva",
     "echoCancellationHint": "Prepreči, da bi drugi slišali sami sebe, ko uporabljaš zvočnike.",
+    "echoReference": "Odstrani tudi zvok drugih aplikacij",
+    "echoReferenceHint": "Glasbi, videoposnetkom in igram, ki se predvajajo prek tvojih zvočnikov, prepreči pot v tvoj mikrofon. Mumcord posluša zvok tvojega računalnika samo zato, da ga odšteje. Nikoli se ne pošilja, snema ali shranjuje. S slušalkami to ni potrebno.",
+    "echoReferenceStatus": {
+      "active": "Dejavno",
+      "startsOnConnect": "Začne se, ko se povežeš",
+      "fallback": "Trenutno ne deluje. Odstranjuje se samo lastni zvok Mumcorda. Mumcord še naprej poskuša.",
+      "permissionNeeded": "macOS tega še ni dovolil.",
+      "needsEchoCancellation": "Zahteva odpravljanje odmeva.",
+      "lowLatency": "Ni na voljo v načinu nizke zakasnitve.",
+      "noPipewire": "Zahteva PipeWire. S slušalkami tega ne potrebuješ.",
+      "osTooOld": "Zahteva macOS 14.2 ali novejši. S slušalkami tega ne potrebuješ.",
+      "freebsd": "Ni na voljo v sistemu FreeBSD. S slušalkami tega ne potrebuješ.",
+      "unsupported": "V tem sistemu še ni na voljo. S slušalkami tega ne potrebuješ."
+    },
     "autoGain": "Samodejna glasnost",
     "connecting": "Povezovanje",
     "connectMuted": "Poveži z utišanim mikrofonom, dokler se ne pridružim kanalu",

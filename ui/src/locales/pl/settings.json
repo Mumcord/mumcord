@@ -53,7 +53,8 @@
     "externalContent": "osadzone treści obrazy podglądy",
     "fileSharing": "pliki wyślij odbierz pobierz zapisz folder załącznik zip",
     "screenSharing": "udostępnianie ekranu jakość rozdzielczość fps kodek AV1 VP9 enkoder karta graficzna",
-    "camera": "kamera kamerka wideo tło rozmycie wirtualne tło lustro podgląd własny"
+    "camera": "kamera kamerka wideo tło rozmycie wirtualne tło lustro podgląd własny",
+    "echoReference": "echo muzyka głośniki inne aplikacje dźwięk systemowy loopback"
   },
   "search": {
     "label": "Szukaj w ustawieniach",
@@ -244,6 +245,20 @@
     "detectorHint": "Aktywacja głosem wykrywa mowę modelem RNNoise; nie zmienia twojego dźwięku.",
     "echoCancellation": "Usuwanie echa",
     "echoCancellationHint": "Zapobiega temu, by inni słyszeli siebie, gdy używasz głośników.",
+    "echoReference": "Usuwaj też dźwięk innych aplikacji",
+    "echoReferenceHint": "Sprawia, że muzyka, filmy i gry odtwarzane przez twoje głośniki nie trafiają do mikrofonu. Mumcord słucha dźwięku komputera tylko po to, by go odjąć. Nigdy nie jest on wysyłany, nagrywany ani zapisywany. Ze słuchawkami nie jest to potrzebne.",
+    "echoReferenceStatus": {
+      "active": "Aktywne",
+      "startsOnConnect": "Zacznie działać, gdy się połączysz",
+      "fallback": "Teraz nie działa. Usuwany jest tylko własny dźwięk Mumcord. Mumcord próbuje dalej.",
+      "permissionNeeded": "macOS jeszcze na to nie zezwolił.",
+      "needsEchoCancellation": "Wymaga usuwania echa.",
+      "lowLatency": "Niedostępne w trybie niskich opóźnień.",
+      "noPipewire": "Wymaga PipeWire. Ze słuchawkami tego nie potrzebujesz.",
+      "osTooOld": "Wymaga macOS 14.2 lub nowszego. Ze słuchawkami tego nie potrzebujesz.",
+      "freebsd": "Niedostępne na FreeBSD. Ze słuchawkami tego nie potrzebujesz.",
+      "unsupported": "Jeszcze niedostępne w tym systemie. Ze słuchawkami tego nie potrzebujesz."
+    },
     "autoGain": "Automatyczna głośność",
     "connecting": "Łączenie",
     "connectMuted": "Łącz z wyciszeniem, dopóki nie dołączę do kanału",

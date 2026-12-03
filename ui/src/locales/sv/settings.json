@@ -53,7 +53,8 @@
     "externalContent": "inbäddat innehåll bilder förhandsvisningar",
     "fileSharing": "filer skicka ta emot ladda ner spara mapp bilaga zip",
     "screenSharing": "skärmdelning kvalitet upplösning fps videokodek AV1 VP9 kodare grafikkort",
-    "camera": "kamera webbkamera video bakgrund oskärpa virtuell bakgrund spegla egenvy"
+    "camera": "kamera webbkamera video bakgrund oskärpa virtuell bakgrund spegla egenvy",
+    "echoReference": "eko musik högtalare andra appar systemljud loopback"
   },
   "search": {
     "label": "Sök i inställningar",
@@ -238,6 +239,20 @@
     "detectorHint": "Röstaktiveringen använder RNNoise-modellen för att upptäcka tal; den ändrar inte ditt ljud.",
     "echoCancellation": "Ekoreducering",
     "echoCancellationHint": "Hindrar andra från att höra sig själva när du använder högtalare.",
+    "echoReference": "Ta även bort ljud från andra appar",
+    "echoReferenceHint": "Håller musik, videor och spel som spelas i dina högtalare borta från din mikrofon. Mumcord lyssnar på datorns ljud bara för att dra bort det. Det skickas, spelas in eller sparas aldrig. Behövs inte med hörlurar.",
+    "echoReferenceStatus": {
+      "active": "Aktiv",
+      "startsOnConnect": "Startar när du ansluter",
+      "fallback": "Fungerar inte just nu. Bara Mumcords eget ljud tas bort. Mumcord fortsätter försöka.",
+      "permissionNeeded": "macOS har inte tillåtit detta än.",
+      "needsEchoCancellation": "Kräver ekoreducering.",
+      "lowLatency": "Inte tillgängligt i läget för låg latens.",
+      "noPipewire": "Kräver PipeWire. Med hörlurar behöver du inte detta.",
+      "osTooOld": "Kräver macOS 14.2 eller senare. Med hörlurar behöver du inte detta.",
+      "freebsd": "Inte tillgängligt på FreeBSD. Med hörlurar behöver du inte detta.",
+      "unsupported": "Inte tillgängligt på det här systemet än. Med hörlurar behöver du inte detta."
+    },
     "autoGain": "Automatisk volym",
     "connecting": "Anslutning",
     "connectMuted": "Anslut med avstängd mikrofon tills jag går med i en kanal",

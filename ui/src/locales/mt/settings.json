@@ -53,7 +53,8 @@
     "externalContent": "embeds immaġini previews",
     "fileSharing": "fajls ibgħat irċievi niżżel sejvja folder anness zip",
     "screenSharing": "qsim tal-iskrin kwalità riżoluzzjoni fps kodek AV1 VP9 enkoder karta grafika",
-    "camera": "kamera webcam vidjo isfond tbajja isfond virtwali mirja veduta tiegħi"
+    "camera": "kamera webcam vidjo isfond tbajja isfond virtwali mirja veduta tiegħi",
+    "echoReference": "eku mużika spikers apps oħra ħoss tas-sistema loopback"
   },
   "search": {
     "label": "Fittex fl-issettjar",
@@ -247,6 +248,20 @@
     "detectorHint": "L-attivazzjoni bil-vuċi tagħraf it-taħdit bil-mudell RNNoise; ma tbiddilx l-awdjo tiegħek.",
     "echoCancellation": "Tneħħija tal-eku",
     "echoCancellationHint": "Iwaqqaf lill-oħrajn milli jisimgħu lilhom infushom meta tuża l-ispikers.",
+    "echoReference": "Neħħi wkoll il-ħoss ta' apps oħra",
+    "echoReferenceHint": "Iżomm il-mużika, il-vidjows u l-logħob li jindaqqu mill-ispikers tiegħek barra mill-mikrofonu tiegħek. Mumcord jisma' l-ħoss tal-kompjuter tiegħek biss biex inaqqsu. Qatt ma jintbagħat, jiġi rrekordjat jew jinħażen. Mhux meħtieġ bil-headphones.",
+    "echoReferenceStatus": {
+      "active": "Attiv",
+      "startsOnConnect": "Jibda meta tikkonnettja",
+      "fallback": "Bħalissa mhux qed jaħdem. Jitneħħa biss il-ħoss ta' Mumcord innifsu. Mumcord jibqa' jipprova.",
+      "permissionNeeded": "macOS għadu ma ppermettiex dan.",
+      "needsEchoCancellation": "Jeħtieġ it-tneħħija tal-eku.",
+      "lowLatency": "Mhux disponibbli fil-modalità ta' latenza baxxa.",
+      "noPipewire": "Jeħtieġ PipeWire. Bil-headphones m'għandekx bżonn dan.",
+      "osTooOld": "Jeħtieġ macOS 14.2 jew aktar ġdid. Bil-headphones m'għandekx bżonn dan.",
+      "freebsd": "Mhux disponibbli fuq FreeBSD. Bil-headphones m'għandekx bżonn dan.",
+      "unsupported": "Għadu mhux disponibbli fuq din is-sistema. Bil-headphones m'għandekx bżonn dan."
+    },
     "autoGain": "Volum awtomatiku",
     "connecting": "Konnessjoni",
     "connectMuted": "Ikkonnettja msikket sakemm ningħaqad ma' kanal",

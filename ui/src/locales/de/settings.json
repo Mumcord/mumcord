@@ -53,7 +53,8 @@
     "fileSharing": "Dateien senden empfangen herunterladen speichern Ordner Anhang zip",
     "screenSharing": "Bildschirmfreigabe Qualität Auflösung fps Videocodec AV1 VP9 Encoder Grafikkarte",
     "camera": "Kamera Webcam Video Hintergrund Unschärfe virtueller Hintergrund spiegeln Selbstansicht",
-    "localMutes": "Stummschalten stummgeschaltet lokal vergessen Start"
+    "localMutes": "Stummschalten stummgeschaltet lokal vergessen Start",
+    "echoReference": "Echo Musik Lautsprecher andere Apps Systemton Systemsound Loopback"
   },
   "search": {
     "label": "Einstellungen durchsuchen",
@@ -238,6 +239,20 @@
     "detectorHint": "Die Sprachaktivierung erkennt Sprache mit dem RNNoise-Modell; es ändert dein Audio nicht.",
     "echoCancellation": "Echounterdrückung",
     "echoCancellationHint": "Verhindert, dass andere sich selbst hören, wenn du Lautsprecher nutzt.",
+    "echoReference": "Auch den Ton anderer Apps entfernen",
+    "echoReferenceHint": "Hält Musik, Videos und Spiele, die über deine Lautsprecher laufen, aus deinem Mikrofon heraus. Mumcord hört den Ton deines Computers nur mit, um ihn herauszurechnen. Er wird nie gesendet, aufgenommen oder gespeichert. Mit Kopfhörern nicht nötig.",
+    "echoReferenceStatus": {
+      "active": "Aktiv",
+      "startsOnConnect": "Startet, sobald du dich verbindest",
+      "fallback": "Funktioniert gerade nicht. Nur Mumcords eigener Ton wird entfernt. Mumcord versucht es weiter.",
+      "permissionNeeded": "macOS hat das noch nicht erlaubt.",
+      "needsEchoCancellation": "Benötigt die Echounterdrückung.",
+      "lowLatency": "Im Modus für niedrige Latenz nicht verfügbar.",
+      "noPipewire": "Benötigt PipeWire. Mit Kopfhörern brauchst du das nicht.",
+      "osTooOld": "Benötigt macOS 14.2 oder neuer. Mit Kopfhörern brauchst du das nicht.",
+      "freebsd": "Unter FreeBSD nicht verfügbar. Mit Kopfhörern brauchst du das nicht.",
+      "unsupported": "Auf diesem System noch nicht verfügbar. Mit Kopfhörern brauchst du das nicht."
+    },
     "autoGain": "Automatische Lautstärke",
     "connecting": "Verbinden",
     "connectMuted": "Stumm verbinden, bis ich einem Kanal beitrete",

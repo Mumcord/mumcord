@@ -53,7 +53,8 @@
     "externalContent": "leabaithe íomhánna réamhamharcanna",
     "fileSharing": "comhaid seol faigh íoslódáil sábháil fillteán ceangaltán zip",
     "screenSharing": "comhroinnt scáileáin cáilíocht taifeach fps códác AV1 VP9 ionchódóir cárta grafaicí",
-    "camera": "ceamara webcam físeán cúlra doiléiriú cúlra fíorúil scáthánú m’amharc féin"
+    "camera": "ceamara webcam físeán cúlra doiléiriú cúlra fíorúil scáthánú m’amharc féin",
+    "echoReference": "macalla ceol callairí aipeanna eile fuaim an chórais loopback"
   },
   "search": {
     "label": "Cuardaigh socruithe",
@@ -247,6 +248,20 @@
     "detectorHint": "Braitheann gníomhachtú gutha caint leis an múnla RNNoise; ní athraíonn sé d’fhuaim.",
     "echoCancellation": "Cealú macalla",
     "echoCancellationHint": "Cuireann sé stop le daoine eile iad féin a chloisteáil nuair a úsáideann tú callairí.",
+    "echoReference": "Bain fuaim aipeanna eile freisin",
+    "echoReferenceHint": "Coinníonn sé ceol, físeáin agus cluichí a sheinntear trí do challairí amach as do mhicreafón. Ní éisteann Mumcord le fuaim do ríomhaire ach chun í a dhealú. Ní sheoltar, ní thaifeadtar agus ní stóráiltear riamh í. Ní gá é le cluasáin.",
+    "echoReferenceStatus": {
+      "active": "Gníomhach",
+      "startsOnConnect": "Tosaíonn sé nuair a nascann tú",
+      "fallback": "Níl sé ag obair faoi láthair. Ní bhaintear ach fuaim Mumcord féin. Leanann Mumcord air ag triail.",
+      "permissionNeeded": "Níor cheadaigh macOS é seo go fóill.",
+      "needsEchoCancellation": "Teastaíonn cealú macalla.",
+      "lowLatency": "Níl sé ar fáil i mód moille ísle.",
+      "noPipewire": "Teastaíonn PipeWire. Le cluasáin, ní theastaíonn sé seo uait.",
+      "osTooOld": "Teastaíonn macOS 14.2 nó níos nuaí. Le cluasáin, ní theastaíonn sé seo uait.",
+      "freebsd": "Níl sé ar fáil ar FreeBSD. Le cluasáin, ní theastaíonn sé seo uait.",
+      "unsupported": "Níl sé ar fáil ar an gcóras seo go fóill. Le cluasáin, ní theastaíonn sé seo uait."
+    },
     "autoGain": "Airde fuaime uathoibríoch",
     "connecting": "Ag ceangal",
     "connectMuted": "Ceangail balbhaithe go dtí go rachaidh mé isteach i gcainéal",

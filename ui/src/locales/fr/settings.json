@@ -53,7 +53,8 @@
     "externalContent": "intégrations images aperçus",
     "fileSharing": "fichiers envoyer recevoir télécharger enregistrer dossier pièce jointe zip",
     "screenSharing": "partage écran qualité résolution fps codec vidéo AV1 VP9 encodeur carte graphique",
-    "camera": "caméra webcam vidéo arrière-plan flou fond virtuel miroir auto-visualisation"
+    "camera": "caméra webcam vidéo arrière-plan flou fond virtuel miroir auto-visualisation",
+    "echoReference": "écho musique haut-parleurs enceintes autres applications son du système loopback"
   },
   "search": {
     "label": "Rechercher dans les paramètres",
@@ -241,6 +242,20 @@
     "detectorHint": "L’activation vocale détecte la parole avec le modèle RNNoise ; elle ne modifie pas ton audio.",
     "echoCancellation": "Annulation d’écho",
     "echoCancellationHint": "Évite que les autres s’entendent eux-mêmes quand tu utilises des haut-parleurs.",
+    "echoReference": "Retirer aussi le son des autres applications",
+    "echoReferenceHint": "Empêche la musique, les vidéos et les jeux diffusés par tes haut-parleurs d’entrer dans ton micro. Mumcord écoute le son de ton ordinateur uniquement pour le soustraire. Il n’est jamais envoyé, enregistré ni conservé. Inutile avec un casque.",
+    "echoReferenceStatus": {
+      "active": "Actif",
+      "startsOnConnect": "Démarre quand tu te connectes",
+      "fallback": "Ne fonctionne pas pour le moment. Seul le son de Mumcord est retiré. Mumcord continue d’essayer.",
+      "permissionNeeded": "macOS ne l’a pas encore autorisé.",
+      "needsEchoCancellation": "Nécessite l’annulation d’écho.",
+      "lowLatency": "Indisponible en mode faible latence.",
+      "noPipewire": "Nécessite PipeWire. Avec un casque, tu n’en as pas besoin.",
+      "osTooOld": "Nécessite macOS 14.2 ou une version ultérieure. Avec un casque, tu n’en as pas besoin.",
+      "freebsd": "Indisponible sous FreeBSD. Avec un casque, tu n’en as pas besoin.",
+      "unsupported": "Pas encore disponible sur ce système. Avec un casque, tu n’en as pas besoin."
+    },
     "autoGain": "Volume automatique",
     "connecting": "Connexion",
     "connectMuted": "Se connecter micro coupé jusqu’à ce que je rejoigne un salon",

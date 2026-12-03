@@ -53,7 +53,8 @@
     "externalContent": "conteúdo incorporado imagens pré-visualizações",
     "fileSharing": "ficheiros enviar receber descarregar guardar pasta anexo zip",
     "screenSharing": "partilha ecrã qualidade resolução fps codec AV1 VP9 codificador placa gráfica",
-    "camera": "câmara webcam vídeo fundo desfocar fundo virtual espelho autovisualização"
+    "camera": "câmara webcam vídeo fundo desfocar fundo virtual espelho autovisualização",
+    "echoReference": "eco música altifalantes colunas outras aplicações som do sistema loopback"
   },
   "search": {
     "label": "Pesquisar definições",
@@ -241,6 +242,20 @@
     "detectorHint": "A ativação por voz deteta a fala com o modelo RNNoise; não altera o teu áudio.",
     "echoCancellation": "Cancelamento de eco",
     "echoCancellationHint": "Evita que os outros se ouçam a si próprios quando usas altifalantes.",
+    "echoReference": "Remover também o som de outras aplicações",
+    "echoReferenceHint": "Impede que a música, os vídeos e os jogos que tocam nos teus altifalantes entrem no teu microfone. O Mumcord ouve o som do teu computador apenas para o subtrair. Nunca é enviado, gravado nem guardado. Não é necessário com auscultadores.",
+    "echoReferenceStatus": {
+      "active": "Ativo",
+      "startsOnConnect": "Começa quando te ligares",
+      "fallback": "Não está a funcionar neste momento. Só o som do próprio Mumcord é removido. O Mumcord continua a tentar.",
+      "permissionNeeded": "O macOS ainda não permitiu isto.",
+      "needsEchoCancellation": "Requer o cancelamento de eco.",
+      "lowLatency": "Não disponível no modo de baixa latência.",
+      "noPipewire": "Requer o PipeWire. Com auscultadores não precisas disto.",
+      "osTooOld": "Requer o macOS 14.2 ou mais recente. Com auscultadores não precisas disto.",
+      "freebsd": "Não disponível no FreeBSD. Com auscultadores não precisas disto.",
+      "unsupported": "Ainda não disponível neste sistema. Com auscultadores não precisas disto."
+    },
     "autoGain": "Volume automático",
     "connecting": "Ligação",
     "connectMuted": "Ligar silenciado até entrar num canal",

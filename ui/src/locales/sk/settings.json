@@ -53,7 +53,8 @@
     "externalContent": "vložený obsah obrázky náhľady",
     "fileSharing": "súbory odoslať prijať stiahnuť uložiť priečinok príloha zip",
     "screenSharing": "zdieľanie obrazovky kvalita rozlíšenie fps kodek AV1 VP9 enkodér grafická karta",
-    "camera": "kamera webkamera video pozadie rozmazanie virtuálne pozadie zrkadliť vlastný náhľad"
+    "camera": "kamera webkamera video pozadie rozmazanie virtuálne pozadie zrkadliť vlastný náhľad",
+    "echoReference": "ozvena echo hudba reproduktory ostatné aplikácie systémový zvuk loopback"
   },
   "search": {
     "label": "Hľadať v nastaveniach",
@@ -244,6 +245,20 @@
     "detectorHint": "Aktivácia hlasom rozpoznáva reč modelom RNNoise; tvoj zvuk nemení.",
     "echoCancellation": "Potlačenie ozveny",
     "echoCancellationHint": "Zabráni tomu, aby sa ostatní počuli, keď používaš reproduktory.",
+    "echoReference": "Odstrániť aj zvuk ostatných aplikácií",
+    "echoReferenceHint": "Hudba, videá a hry, ktoré hrajú z tvojich reproduktorov, sa nedostanú do tvojho mikrofónu. Mumcord počúva zvuk tvojho počítača len preto, aby ho odčítal. Nikdy sa neodosiela, nenahráva ani neukladá. So slúchadlami to nie je potrebné.",
+    "echoReferenceStatus": {
+      "active": "Aktívne",
+      "startsOnConnect": "Spustí sa, keď sa pripojíš",
+      "fallback": "Teraz to nefunguje. Odstraňuje sa len vlastný zvuk Mumcordu. Mumcord to skúša ďalej.",
+      "permissionNeeded": "macOS to zatiaľ nepovolil.",
+      "needsEchoCancellation": "Vyžaduje potlačenie ozveny.",
+      "lowLatency": "V režime nízkej latencie nie je k dispozícii.",
+      "noPipewire": "Vyžaduje PipeWire. So slúchadlami to nepotrebuješ.",
+      "osTooOld": "Vyžaduje macOS 14.2 alebo novší. So slúchadlami to nepotrebuješ.",
+      "freebsd": "Na FreeBSD nie je k dispozícii. So slúchadlami to nepotrebuješ.",
+      "unsupported": "Na tomto systéme zatiaľ nie je k dispozícii. So slúchadlami to nepotrebuješ."
+    },
     "autoGain": "Automatická hlasitosť",
     "connecting": "Pripájanie",
     "connectMuted": "Pripájať sa so stlmeným mikrofónom, kým sa nepripojím do kanála",

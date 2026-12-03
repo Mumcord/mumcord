@@ -53,7 +53,8 @@
     "fileSharing": "फ़ाइलें भेजें पाएं डाउनलोड सेव फ़ोल्डर अटैचमेंट zip files send receive download save folder attachment",
     "screenSharing": "स्क्रीन शेयर क्वालिटी रिज़ॉल्यूशन fps कोडेक AV1 VP9 एन्कोडर ग्राफ़िक्स कार्ड screen share quality resolution codec encoder graphics card",
     "camera": "वेबकैम वीडियो बैकग्राउंड ब्लर वर्चुअल बैकग्राउंड मिरर सेल्फ़-व्यू webcam video background blur virtual background mirror self-view",
-    "localMutes": "म्यूट लोकल म्यूट भूलें स्टार्टअप शुरू mute local mute forget startup start"
+    "localMutes": "म्यूट लोकल म्यूट भूलें स्टार्टअप शुरू mute local mute forget startup start",
+    "echoReference": "इको गूँज संगीत म्यूज़िक स्पीकर दूसरे ऐप्स सिस्टम साउंड सिस्टम की आवाज़ loopback"
   },
   "search": {
     "label": "सेटिंग्स खोजें",
@@ -238,6 +239,20 @@
     "detectorHint": "वॉइस एक्टिवेशन RNNoise मॉडल से आवाज़ पहचानता है; यह आपका ऑडियो नहीं बदलता।",
     "echoCancellation": "इको कैंसिलेशन",
     "echoCancellationHint": "स्पीकर इस्तेमाल करते समय दूसरों को अपनी ही आवाज़ सुनाई देने से रोकता है।",
+    "echoReference": "दूसरे ऐप्स की आवाज़ भी हटाएँ",
+    "echoReferenceHint": "आपके स्पीकर पर बजने वाले संगीत, वीडियो और गेम को आपके माइक्रोफ़ोन में जाने से रोकता है। Mumcord आपके कंप्यूटर की आवाज़ सिर्फ़ उसे घटाने के लिए सुनता है। इसे कभी भेजा, रिकॉर्ड या सहेजा नहीं जाता। हेडफ़ोन के साथ इसकी ज़रूरत नहीं है।",
+    "echoReferenceStatus": {
+      "active": "सक्रिय",
+      "startsOnConnect": "कनेक्ट होने पर शुरू होगा",
+      "fallback": "अभी काम नहीं कर रहा है। सिर्फ़ Mumcord की अपनी आवाज़ हटाई जा रही है। Mumcord कोशिश करता रहेगा।",
+      "permissionNeeded": "macOS ने अभी तक इसकी अनुमति नहीं दी है।",
+      "needsEchoCancellation": "इको कैंसिलेशन ज़रूरी है।",
+      "lowLatency": "लो-लेटेंसी मोड में उपलब्ध नहीं है।",
+      "noPipewire": "PipeWire ज़रूरी है। हेडफ़ोन के साथ आपको इसकी ज़रूरत नहीं है।",
+      "osTooOld": "macOS 14.2 या नया ज़रूरी है। हेडफ़ोन के साथ आपको इसकी ज़रूरत नहीं है।",
+      "freebsd": "FreeBSD पर उपलब्ध नहीं है। हेडफ़ोन के साथ आपको इसकी ज़रूरत नहीं है।",
+      "unsupported": "इस सिस्टम पर अभी उपलब्ध नहीं है। हेडफ़ोन के साथ आपको इसकी ज़रूरत नहीं है।"
+    },
     "autoGain": "ऑटोमैटिक वॉल्यूम",
     "connecting": "कनेक्ट करते समय",
     "connectMuted": "चैनल से जुड़ने तक म्यूट रहकर कनेक्ट करें",

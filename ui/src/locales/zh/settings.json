@@ -53,7 +53,8 @@
     "fileSharing": "文件 发送 接收 下载 保存 文件夹 附件 zip",
     "screenSharing": "屏幕共享 画质 分辨率 fps 编解码器 AV1 VP9 编码器 显卡",
     "camera": "摄像头 视频 背景 模糊 虚拟背景 镜像 自我视图",
-    "localMutes": "静音 对我静音 本地静音 忘记 启动 mute local mute forget startup start"
+    "localMutes": "静音 对我静音 本地静音 忘记 启动 mute local mute forget startup start",
+    "echoReference": "回声 回音 音乐 扬声器 音箱 其他应用 系统声音 loopback"
   },
   "search": {
     "label": "搜索设置",
@@ -235,6 +236,20 @@
     "detectorHint": "语音激活使用 RNNoise 模型检测语音；它不会改变你的音频。",
     "echoCancellation": "回声消除",
     "echoCancellationHint": "防止他人通过扬声器听到自己。",
+    "echoReference": "同时消除其他应用的声音",
+    "echoReferenceHint": "防止扬声器播放的音乐、视频和游戏声音进入你的麦克风。Mumcord 监听电脑的声音只是为了将其消除，绝不会发送、录制或保存。使用耳机时无需开启。",
+    "echoReferenceStatus": {
+      "active": "已启用",
+      "startsOnConnect": "连接后开始",
+      "fallback": "目前无法工作。只消除了 Mumcord 自己的声音。Mumcord 会继续尝试。",
+      "permissionNeeded": "macOS 尚未允许此功能。",
+      "needsEchoCancellation": "需要开启回声消除。",
+      "lowLatency": "低延迟模式下不可用。",
+      "noPipewire": "需要 PipeWire。使用耳机时不需要此功能。",
+      "osTooOld": "需要 macOS 14.2 或更高版本。使用耳机时不需要此功能。",
+      "freebsd": "FreeBSD 上不可用。使用耳机时不需要此功能。",
+      "unsupported": "此系统暂不支持。使用耳机时不需要此功能。"
+    },
     "autoGain": "自动音量",
     "connecting": "连接中",
     "connectMuted": "加入频道前保持静音连接",

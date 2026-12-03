@@ -53,7 +53,8 @@
     "fileSharing": "filer send modtag download gem mappe vedhæftning zip",
     "screenSharing": "skærmdeling kvalitet opløsning fps kodek AV1 VP9 encoder grafikkort",
     "camera": "kamera webcam video baggrund sløring virtuel baggrund spejl egenvisning",
-    "localMutes": "slå lyd fra for mig glem opstart"
+    "localMutes": "slå lyd fra for mig glem opstart",
+    "echoReference": "ekko musik højttalere andre apps systemlyd loopback"
   },
   "search": {
     "label": "Søg i indstillinger",
@@ -238,6 +239,20 @@
     "detectorHint": "Stemmeaktivering opdager tale med RNNoise-modellen; den ændrer ikke din lyd.",
     "echoCancellation": "Ekkoannullering",
     "echoCancellationHint": "Forhindrer, at andre hører sig selv, når du bruger højttalere.",
+    "echoReference": "Fjern også lyd fra andre apps",
+    "echoReferenceHint": "Holder musik, videoer og spil, der afspilles gennem dine højttalere, ude af din mikrofon. Mumcord lytter kun til computerens lyd for at trække den fra. Den bliver aldrig sendt, optaget eller gemt. Ikke nødvendigt med hovedtelefoner.",
+    "echoReferenceStatus": {
+      "active": "Aktiv",
+      "startsOnConnect": "Starter, når du opretter forbindelse",
+      "fallback": "Virker ikke lige nu. Kun Mumcords egen lyd fjernes. Mumcord bliver ved med at prøve.",
+      "permissionNeeded": "macOS har ikke tilladt dette endnu.",
+      "needsEchoCancellation": "Kræver ekkoannullering.",
+      "lowLatency": "Ikke tilgængelig i tilstand med lav latenstid.",
+      "noPipewire": "Kræver PipeWire. Med hovedtelefoner har du ikke brug for dette.",
+      "osTooOld": "Kræver macOS 14.2 eller nyere. Med hovedtelefoner har du ikke brug for dette.",
+      "freebsd": "Ikke tilgængelig på FreeBSD. Med hovedtelefoner har du ikke brug for dette.",
+      "unsupported": "Ikke tilgængelig på dette system endnu. Med hovedtelefoner har du ikke brug for dette."
+    },
     "autoGain": "Automatisk lydstyrke",
     "connecting": "Forbinder",
     "connectMuted": "Forbind med mikrofonen slået fra, indtil jeg går ind i en kanal",

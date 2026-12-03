@@ -53,7 +53,8 @@
     "externalContent": "insluitingen afbeeldingen voorbeelden",
     "fileSharing": "bestanden versturen ontvangen downloaden opslaan map bijlage zip",
     "screenSharing": "scherm delen kwaliteit resolutie fps videocodec AV1 VP9 encoder videokaart",
-    "camera": "camera webcam video achtergrond vervagen virtuele achtergrond spiegelen zelfbeeld"
+    "camera": "camera webcam video achtergrond vervagen virtuele achtergrond spiegelen zelfbeeld",
+    "echoReference": "echo muziek luidsprekers speakers andere apps systeemgeluid loopback"
   },
   "search": {
     "label": "Instellingen zoeken",
@@ -238,6 +239,20 @@
     "detectorHint": "Spraakactivering herkent spraak met het RNNoise-model; het verandert je audio niet.",
     "echoCancellation": "Echo-onderdrukking",
     "echoCancellationHint": "Voorkomt dat anderen zichzelf horen als je luidsprekers gebruikt.",
+    "echoReference": "Ook geluid van andere apps verwijderen",
+    "echoReferenceHint": "Houdt muziek, video's en games die via je luidsprekers spelen uit je microfoon. Mumcord luistert alleen naar het geluid van je computer om het eraf te halen. Het wordt nooit verzonden, opgenomen of opgeslagen. Niet nodig met een koptelefoon.",
+    "echoReferenceStatus": {
+      "active": "Actief",
+      "startsOnConnect": "Start zodra je verbinding maakt",
+      "fallback": "Werkt nu niet. Alleen het geluid van Mumcord zelf wordt verwijderd. Mumcord blijft het proberen.",
+      "permissionNeeded": "macOS heeft dit nog niet toegestaan.",
+      "needsEchoCancellation": "Vereist echo-onderdrukking.",
+      "lowLatency": "Niet beschikbaar in de modus voor lage latentie.",
+      "noPipewire": "Vereist PipeWire. Met een koptelefoon heb je dit niet nodig.",
+      "osTooOld": "Vereist macOS 14.2 of nieuwer. Met een koptelefoon heb je dit niet nodig.",
+      "freebsd": "Niet beschikbaar op FreeBSD. Met een koptelefoon heb je dit niet nodig.",
+      "unsupported": "Nog niet beschikbaar op dit systeem. Met een koptelefoon heb je dit niet nodig."
+    },
     "autoGain": "Automatisch volume",
     "connecting": "Verbinden",
     "connectMuted": "Gedempt verbinden totdat ik aan een kanaal deelneem",

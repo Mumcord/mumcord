@@ -53,7 +53,8 @@
     "externalContent": "iegulumi attēli priekšskatījumi",
     "fileSharing": "faili sūtīt saņemt lejupielādēt saglabāt mape pielikums zip",
     "screenSharing": "ekrāna kopīgošana kvalitāte izšķirtspēja fps kodeks AV1 VP9 kodētājs grafiskā karte",
-    "camera": "kamera tīmekļa kamera video fons izpludināšana virtuālais fons spoguļot paša skats"
+    "camera": "kamera tīmekļa kamera video fons izpludināšana virtuālais fons spoguļot paša skats",
+    "echoReference": "atbalss mūzika skaļruņi citas lietotnes sistēmas skaņa loopback"
   },
   "search": {
     "label": "Meklēt iestatījumos",
@@ -241,6 +242,20 @@
     "detectorHint": "Balss aktivizācija atpazīst runu ar RNNoise modeli; tā nemaina tavu audio.",
     "echoCancellation": "Atbalss slāpēšana",
     "echoCancellationHint": "Neļauj citiem dzirdēt pašiem sevi, kad tu izmanto skaļruņus.",
+    "echoReference": "Noņemt arī citu lietotņu skaņu",
+    "echoReferenceHint": "Neļauj mūzikai, video un spēlēm, kas skan tavos skaļruņos, nonākt tavā mikrofonā. Mumcord klausās tava datora skaņu tikai tāpēc, lai to atņemtu. Tā nekad netiek sūtīta, ierakstīta vai saglabāta. Ar austiņām tas nav vajadzīgs.",
+    "echoReferenceStatus": {
+      "active": "Aktīvs",
+      "startsOnConnect": "Sāks darboties, kad izveidosi savienojumu",
+      "fallback": "Pašlaik nedarbojas. Tiek noņemta tikai paša Mumcord skaņa. Mumcord turpina mēģināt.",
+      "permissionNeeded": "macOS to vēl nav atļāvis.",
+      "needsEchoCancellation": "Nepieciešama atbalss slāpēšana.",
+      "lowLatency": "Nav pieejams zemas aizkaves režīmā.",
+      "noPipewire": "Nepieciešams PipeWire. Ar austiņām tev tas nav vajadzīgs.",
+      "osTooOld": "Nepieciešams macOS 14.2 vai jaunāks. Ar austiņām tev tas nav vajadzīgs.",
+      "freebsd": "Nav pieejams sistēmā FreeBSD. Ar austiņām tev tas nav vajadzīgs.",
+      "unsupported": "Šajā sistēmā vēl nav pieejams. Ar austiņām tev tas nav vajadzīgs."
+    },
     "autoGain": "Automātiskais skaļums",
     "connecting": "Savienošanās",
     "connectMuted": "Savienoties ar apklusinātu mikrofonu, līdz pievienojos kanālam",

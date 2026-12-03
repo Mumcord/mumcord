@@ -53,7 +53,8 @@
     "fileSharing": "archivos enviar recibir descargar guardar carpeta adjunto zip",
     "screenSharing": "compartir pantalla calidad resolución fps códec AV1 VP9 codificador tarjeta gráfica",
     "camera": "cámara webcam vídeo fondo desenfoque fondo virtual espejo autovista",
-    "localMutes": "silenciar silenciados local olvidar inicio"
+    "localMutes": "silenciar silenciados local olvidar inicio",
+    "echoReference": "eco música altavoces otras aplicaciones sonido del sistema loopback"
   },
   "search": {
     "label": "Buscar ajustes",
@@ -241,6 +242,20 @@
     "detectorHint": "La activación por voz detecta el habla con el modelo RNNoise; no cambia tu audio.",
     "echoCancellation": "Cancelación de eco",
     "echoCancellationHint": "Evita que los demás se oigan a sí mismos cuando usas altavoces.",
+    "echoReference": "Quitar también el sonido de otras aplicaciones",
+    "echoReferenceHint": "Evita que la música, los vídeos y los juegos que suenan por tus altavoces entren en tu micrófono. Mumcord escucha el sonido de tu ordenador solo para restarlo. Nunca se envía, se graba ni se guarda. No hace falta con auriculares.",
+    "echoReferenceStatus": {
+      "active": "Activo",
+      "startsOnConnect": "Empieza cuando te conectes",
+      "fallback": "Ahora mismo no funciona. Solo se quita el sonido del propio Mumcord. Mumcord lo sigue intentando.",
+      "permissionNeeded": "macOS todavía no lo ha permitido.",
+      "needsEchoCancellation": "Necesita la cancelación de eco.",
+      "lowLatency": "No disponible en el modo de baja latencia.",
+      "noPipewire": "Necesita PipeWire. Con auriculares no lo necesitas.",
+      "osTooOld": "Necesita macOS 14.2 o posterior. Con auriculares no lo necesitas.",
+      "freebsd": "No disponible en FreeBSD. Con auriculares no lo necesitas.",
+      "unsupported": "Todavía no disponible en este sistema. Con auriculares no lo necesitas."
+    },
     "autoGain": "Volumen automático",
     "connecting": "Conexión",
     "connectMuted": "Conectar en silencio hasta unirme a un canal",

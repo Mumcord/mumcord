@@ -53,7 +53,8 @@
     "externalContent": "beágyazások képek előnézetek",
     "fileSharing": "fájlok küldés fogadás letöltés mentés mappa melléklet zip",
     "screenSharing": "képernyőmegosztás képernyő minőség felbontás fps kodek AV1 VP9 kódoló videokártya",
-    "camera": "kamera webkamera videó háttér elmosás virtuális háttér tükrözés saját kép"
+    "camera": "kamera webkamera videó háttér elmosás virtuális háttér tükrözés saját kép",
+    "echoReference": "visszhang zene hangszóró más alkalmazások rendszerhang loopback"
   },
   "search": {
     "label": "Beállítások keresése",
@@ -238,6 +239,20 @@
     "detectorHint": "A hangaktiválás az RNNoise modellel ismeri fel a beszédet; nem módosítja a hangot.",
     "echoCancellation": "Visszhangszűrés",
     "echoCancellationHint": "Megakadályozza, hogy mások visszahallják magukat, ha hangszórót használsz.",
+    "echoReference": "Más alkalmazások hangjának eltávolítása is",
+    "echoReferenceHint": "Távol tartja a mikrofonodtól a hangszóróidon szóló zenét, videókat és játékokat. A Mumcord csak azért hallgatja a számítógéped hangját, hogy kivonja. Soha nem küldi el, nem rögzíti és nem tárolja. Fejhallgatóval nincs rá szükség.",
+    "echoReferenceStatus": {
+      "active": "Aktív",
+      "startsOnConnect": "Csatlakozáskor indul",
+      "fallback": "Most nem működik. Csak a Mumcord saját hangja van eltávolítva. A Mumcord tovább próbálkozik.",
+      "permissionNeeded": "A macOS ezt még nem engedélyezte.",
+      "needsEchoCancellation": "Visszhangszűrés szükséges hozzá.",
+      "lowLatency": "Alacsony késleltetésű módban nem érhető el.",
+      "noPipewire": "PipeWire szükséges hozzá. Fejhallgatóval nincs rá szükséged.",
+      "osTooOld": "macOS 14.2 vagy újabb szükséges hozzá. Fejhallgatóval nincs rá szükséged.",
+      "freebsd": "FreeBSD-n nem érhető el. Fejhallgatóval nincs rá szükséged.",
+      "unsupported": "Ezen a rendszeren még nem érhető el. Fejhallgatóval nincs rá szükséged."
+    },
     "autoGain": "Automatikus hangerő",
     "connecting": "Csatlakozás",
     "connectMuted": "Némítva csatlakozás, amíg be nem lépek egy csatornába",

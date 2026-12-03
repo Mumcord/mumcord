@@ -53,7 +53,8 @@
     "externalContent": "įterpiniai paveikslėliai peržiūros",
     "fileSharing": "failai siųsti gauti atsisiųsti išsaugoti aplankas priedas zip",
     "screenSharing": "ekrano bendrinimas kokybė skiriamoji geba fps kodekas AV1 VP9 kodavimo įrenginys vaizdo plokštė",
-    "camera": "kamera internetinė kamera vaizdo įrašas fonas suliejimas virtualus fonas atspindys savo vaizdas"
+    "camera": "kamera internetinė kamera vaizdo įrašas fonas suliejimas virtualus fonas atspindys savo vaizdas",
+    "echoReference": "aidas muzika garsiakalbiai kolonėlės kitos programos sistemos garsas loopback"
   },
   "search": {
     "label": "Ieškoti nustatymų",
@@ -244,6 +245,20 @@
     "detectorHint": "Balso aktyvumas atpažįsta kalbą su RNNoise modeliu; jis nekeičia tavo garso.",
     "echoCancellation": "Aido slopinimas",
     "echoCancellationHint": "Neleidžia kitiems girdėti savęs, kai naudoji garsiakalbius.",
+    "echoReference": "Šalinti ir kitų programų garsą",
+    "echoReferenceHint": "Neleidžia per tavo garsiakalbius grojančiai muzikai, vaizdo įrašams ir žaidimams patekti į tavo mikrofoną. Mumcord klausosi tavo kompiuterio garso tik tam, kad jį atimtų. Jis niekada nesiunčiamas, neįrašomas ir nesaugomas. Su ausinėmis to nereikia.",
+    "echoReferenceStatus": {
+      "active": "Veikia",
+      "startsOnConnect": "Pradės veikti, kai prisijungsi",
+      "fallback": "Šiuo metu neveikia. Šalinamas tik paties Mumcord garsas. Mumcord bando toliau.",
+      "permissionNeeded": "macOS to dar neleido.",
+      "needsEchoCancellation": "Reikia aido slopinimo.",
+      "lowLatency": "Neprieinama mažos delsos režime.",
+      "noPipewire": "Reikia PipeWire. Su ausinėmis tau to nereikia.",
+      "osTooOld": "Reikia macOS 14.2 arba naujesnės. Su ausinėmis tau to nereikia.",
+      "freebsd": "Neprieinama FreeBSD sistemoje. Su ausinėmis tau to nereikia.",
+      "unsupported": "Šioje sistemoje dar neprieinama. Su ausinėmis tau to nereikia."
+    },
     "autoGain": "Automatinis garsumas",
     "connecting": "Prisijungimas",
     "connectMuted": "Jungtis nutildytu mikrofonu, kol prisijungsiu prie kanalo",
