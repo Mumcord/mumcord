@@ -104,17 +104,23 @@ fn panel() -> ui::El {
         controls = controls.child(ui::button(action, label));
     }
     STATE.with_borrow(|s| {
-        let results = ui::list("Probe results").children(
-            s.results
-                .iter()
-                .map(|(probe, status)| ui::text(&format!("{probe}: {status}"))),
-        );
+        // One list per place: the host refuses a whole tree with a list of more than 50 rows
+        // (`MAX_LIST_ROWS`), and two places' probe sets together pass that, which froze the
+        // panel in the middle of the second run (issue #560). One place has fewer probes.
+        let mut places: BTreeMap<&str, Vec<ui::El>> = BTreeMap::new();
+        for (key, status) in &s.results {
+            let place = key.split_once('/').map_or(key.as_str(), |(place, _)| place);
+            places
+                .entry(place)
+                .or_default()
+                .push(ui::text(&format!("{key}: {status}")));
+        }
         let log = ui::list("Log").children(s.log.iter().map(|line| ui::text(line)));
-        ui::column()
-            .child(ui::heading(TITLE))
-            .child(controls)
-            .child(results)
-            .child(log)
+        let mut column = ui::column().child(ui::heading(TITLE)).child(controls);
+        for (place, rows) in places {
+            column = column.child(ui::list(&format!("Probe results: {place}")).children(rows));
+        }
+        column.child(log)
     })
 }
 
