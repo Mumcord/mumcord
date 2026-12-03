@@ -4,6 +4,7 @@
 
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, UdpSocket};
 use std::ops::RangeInclusive;
+use std::sync::atomic::{AtomicU16, Ordering};
 use std::time::Duration;
 
 use mumble_client_protocol::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
@@ -56,15 +57,22 @@ fn endpoint(identity: &ClientIdentity, ports: RangeInclusive<u16>, addresses: &[
 }
 
 /// Two consecutive UDP ports that are free right now, on both IPv4 and IPv6.
+///
+/// They come from below 32768, outside the range the operating system hands out for random
+/// ports (Linux 32768–60999, Windows and macOS 49152–65535). Windows gives out random ports in
+/// order, so a pair taken from that range is the very next one the clients of a test get for
+/// their own sockets, and the endpoint then finds its range in use.
 fn free_ports() -> RangeInclusive<u16> {
-    for _ in 0..200 {
-        let first = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0))
-            .and_then(|s| s.local_addr())
-            .expect("probe port")
-            .port();
-        let Some(second) = first.checked_add(1) else {
-            continue;
-        };
+    const FIRST: u16 = 20_000;
+    const SPAN: u16 = 10_000;
+    // Tests run in parallel: each call starts after the previous one. The process id spreads
+    // separate runs, so a port left in use by another program is not hit every time.
+    static NEXT: AtomicU16 = AtomicU16::new(0);
+    let start = (std::process::id() % u32::from(SPAN)) as u16;
+    for _ in 0..SPAN / 2 {
+        let offset = (start + NEXT.fetch_add(2, Ordering::Relaxed)) % SPAN;
+        let first = FIRST + offset;
+        let second = first + 1;
         let free = [first, second].iter().all(|&port| {
             UdpSocket::bind((Ipv4Addr::UNSPECIFIED, port)).is_ok()
                 && UdpSocket::bind(("::", port)).is_ok()
