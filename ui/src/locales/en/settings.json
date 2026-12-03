@@ -698,6 +698,7 @@
       "unsupported": "Not available on this system.",
       "failed": "Stopped after an error. Turn it off and on again to retry."
     },
+    "managedElsewhere": "Managed under Plugins → Mumble plugins",
     "mumblePluginsHint": "Other Mumble plugins, which do more than positional audio, are under Plugins → Mumble plugins."
   },
   "mumblePlugins": {

@@ -41,6 +41,7 @@ describe("GamePluginsGroup", () => {
         enabled: true,
         active: true,
         problem: null,
+        managedElsewhere: false,
       },
     ]);
     render(<GamePluginsGroup />);
@@ -62,6 +63,7 @@ describe("GamePluginsGroup", () => {
         enabled: false,
         active: false,
         problem: "incompatible",
+        managedElsewhere: false,
       },
       {
         id: "bad",
@@ -70,12 +72,29 @@ describe("GamePluginsGroup", () => {
         enabled: true,
         active: false,
         problem: "initFailed",
+        managedElsewhere: false,
       },
     ]);
     render(<GamePluginsGroup />);
     expect(await screen.findByRole("switch", { name: "Old" })).toBeDisabled();
     expect(screen.getByText("Not compatible with Mumcord.")).toBeInTheDocument();
     expect(screen.getByText("Failed to start.")).toBeInTheDocument();
+  });
+
+  it("shows a plugin installed as a Mumble plugin as managed elsewhere (FR-19.62)", async () => {
+    api.mock.setGamePluginManagedElsewhere("gtav", true);
+    render(<GamePluginsGroup />);
+    const toggle = await screen.findByRole("switch", { name: "Grand Theft Auto V" });
+    expect(toggle).toBeDisabled();
+    expect(toggle).not.toBeChecked();
+    expect(toggle).toHaveAccessibleDescription("Managed under Plugins → Mumble plugins");
+  });
+
+  it("refuses to switch on a plugin managed elsewhere in the mock, like the app", async () => {
+    api.mock.setGamePluginManagedElsewhere("gtav", true);
+    await expect(api.gamePluginSetEnabled("gtav", true)).rejects.toMatchObject({
+      code: "invalidInput",
+    });
   });
 
   it("says when no plugins are found and reports failures", async () => {

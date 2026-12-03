@@ -63,6 +63,8 @@ export function GamePluginsGroup() {
 
   // Spread into the switch: it takes no `status` at all when there is nothing to say.
   const pluginStatus = (p: GamePlugin): { status?: string } => {
+    // Installed as a Mumble plugin (FR-19.62): nothing of the library is known here.
+    if (p.managedElsewhere) return { status: t("gamePlugins.managedElsewhere") };
     const parts: string[] = [];
     if (p.version) parts.push(t("gamePlugins.version", { version: p.version }));
     if (p.problem) parts.push(t(`gamePlugins.problem.${p.problem}`));
@@ -88,7 +90,7 @@ export function GamePluginsGroup() {
           label={p.name}
           {...pluginStatus(p)}
           checked={p.enabled}
-          disabled={p.problem === "incompatible"}
+          disabled={p.problem === "incompatible" || p.managedElsewhere}
           onChange={(on) => {
             setEnabled(p.id, on);
           }}
