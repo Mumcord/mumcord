@@ -1,0 +1,21 @@
+# Marks a push to a pull request so that "Dismiss stale approvals" can act on it.
+#
+# GitHub no longer runs `pull_request_target` on public repositories by default, and a plain
+# `pull_request` run from a fork gets a read-only token that cannot dismiss reviews. So this
+# run only records the push; the dismissal runs from `workflow_run`, in this repository with
+# its own token. Nothing from the pull request is checked out or executed here.
+name: Pull request pushed
+
+on:
+  pull_request:
+    types: [synchronize]
+
+permissions: {}
+
+jobs:
+  pushed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Record the push
+        run: echo "New commits on a pull request."
