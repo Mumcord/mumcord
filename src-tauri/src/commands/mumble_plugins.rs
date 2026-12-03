@@ -19,6 +19,7 @@ use mumcord_engine::mumble_plugins::{
     InstalledMumblePlugin, MumblePluginAbilities, MumblePluginCandidate, MumblePluginError,
     MumblePluginFileError, MumblePluginManager, MumblePluginState, MumblePluginView,
 };
+use mumcord_engine::positional_sources::PluginHost;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::{AppHandle, Manager, State, WebviewWindow};
@@ -26,6 +27,7 @@ use tauri_specta::Event;
 
 use super::dropped::DroppedFiles;
 use super::file_dialog;
+use super::positional;
 use super::types::{ApiError, ApiResult, ErrorCode, ServerId, to_engine_server_id};
 
 /// Starts Mumcord with all Mumble plugins stopped for this run; stored settings stay as they
@@ -376,6 +378,8 @@ pub fn start(app: &AppHandle, engine: &Engine) {
         tracing::info!("started without Mumble plugins for this run");
     }
     app.manage(MumblePluginsRun { disabled_for_run });
+    // What the game plugin host was told when it started; nothing is installed in between.
+    let mut managed = installed_ids(engine);
     let app = app.clone();
     let engine = engine.clone();
     tauri::async_runtime::spawn(async move {
@@ -387,6 +391,7 @@ pub fn start(app: &AppHandle, engine: &Engine) {
             }
         };
         loop {
+            release_or_claim_game_plugins(&app, &engine, &mut managed);
             // The first round tells a settings page that asked before the plugins were open.
             if let Err(e) = (MumblePluginsChanged {}).emit(&app) {
                 tracing::warn!(error = %e, "telling the UI about the Mumble plugins failed");
@@ -397,6 +402,43 @@ pub fn start(app: &AppHandle, engine: &Engine) {
             }
         }
     });
+}
+
+/// The identifiers of the installed Mumble plugins, as the store has them (lower case,
+/// FR-19.12). They are read from the store and not from the manager because the game plugin
+/// host needs them before it loads anything, when the manager is not open yet (FR-19.62).
+/// If the store cannot be read the answer is empty: the manager then starts no plugin either.
+pub fn installed_ids(engine: &Engine) -> Vec<String> {
+    let store = engine.store_handle();
+    let store = store
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    match store.mumble_plugins() {
+        Ok(records) => records.into_iter().map(|record| record.id).collect(),
+        Err(error) => {
+            tracing::error!(%error, "reading the installed Mumble plugins failed");
+            Vec::new()
+        }
+    }
+}
+
+/// After an install or a removal: the game plugin with the id of an installed Mumble plugin
+/// is unloaded, the one of a removed plugin runs again as the settings say (FR-19.62).
+fn release_or_claim_game_plugins(app: &AppHandle, engine: &Engine, managed: &mut Vec<String>) {
+    let installed = installed_ids(engine);
+    if installed == *managed {
+        return;
+    }
+    // Without the host there are no game plugins to keep apart.
+    let Some(host) = app.try_state::<PluginHost>() else {
+        return;
+    };
+    match positional::apply_managed_elsewhere(engine, &host, &installed) {
+        Ok(()) => *managed = installed,
+        Err(error) => {
+            tracing::error!(code = ?error.code, "handing a game plugin over failed");
+        }
+    }
 }
 
 /// Ends every helper process of a Mumble plugin; for the end of the app. Returns when they

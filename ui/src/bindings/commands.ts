@@ -2895,6 +2895,11 @@ export type GamePlugin = {
 	/**  The plugin found its game and delivers positions. */
 	active: boolean,
 	problem: GamePluginProblem | null,
+	/**
+	 *  A Mumble plugin with this identifier is installed (FR-19.62): this entry is never
+	 *  loaded and cannot be switched; it is managed under Plugins → Mumble plugins.
+	 */
+	managedElsewhere: boolean,
 };
 
 /**  Why a listed game plugin delivers no positions. */

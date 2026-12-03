@@ -91,6 +91,9 @@ pub struct GamePlugin {
     /// The plugin found its game and delivers positions.
     pub active: bool,
     pub problem: Option<GamePluginProblem>,
+    /// A Mumble plugin with this identifier is installed (FR-19.62): this entry is never
+    /// loaded and cannot be switched; it is managed under Plugins → Mumble plugins.
+    pub managed_elsewhere: bool,
 }
 
 impl From<PluginInfo> for GamePlugin {
@@ -107,6 +110,7 @@ impl From<PluginInfo> for GamePlugin {
                 PluginProblem::Unsupported => GamePluginProblem::Unsupported,
                 PluginProblem::Failed => GamePluginProblem::Failed,
             }),
+            managed_elsewhere: p.managed_elsewhere,
         }
     }
 }
@@ -128,6 +132,19 @@ pub fn apply_plugins(
     let mut sources: Vec<Box<dyn PositionSource>> = vec![Box::new(LinkSource::new())];
     sources.extend(host.sources(ids));
     engine.set_position_sources(sources);
+    Ok(())
+}
+
+/// Hands the host the identifiers of the installed Mumble plugins (FR-19.62) and applies the
+/// enabled game plugins again: one that became managed is unloaded, one that was released is
+/// loaded and started as the settings say.
+pub fn apply_managed_elsewhere(
+    engine: &Engine,
+    host: &PluginHost,
+    managed: &[String],
+) -> ApiResult<()> {
+    host.set_managed_elsewhere(managed)?;
+    apply_plugins(engine, host, &engine.settings()?.enabled_plugins)?;
     Ok(())
 }
 
@@ -156,14 +173,27 @@ pub async fn game_plugin_set_enabled(
     id: String,
     enabled: bool,
 ) -> ApiResult<Vec<GamePlugin>> {
-    if enabled && !list(&host).await?.iter().any(|p| p.id == id) {
-        return Err(ApiError::new(ErrorCode::NotFound, "no such game plugin"));
+    if enabled {
+        may_enable(&list(&host).await?, &id)?;
     }
     let mut stored = engine.settings()?;
     stored.enabled_plugins = with_plugin(stored.enabled_plugins, id, enabled);
     let stored = engine.update_settings(stored).await?;
     apply_plugins(&engine, &host, &stored.enabled_plugins)?;
     Ok(list(&host).await?.into_iter().map(Into::into).collect())
+}
+
+/// Whether the user may switch `id` on: it must be listed and not be installed as a Mumble
+/// plugin (FR-19.62). The host decides what is managed elsewhere, ignoring letter case.
+fn may_enable(plugins: &[PluginInfo], id: &str) -> ApiResult<()> {
+    match plugins.iter().find(|p| p.id == id) {
+        None => Err(ApiError::new(ErrorCode::NotFound, "no such game plugin")),
+        Some(p) if p.managed_elsewhere => Err(ApiError::new(
+            ErrorCode::InvalidInput,
+            "the game plugin is installed as a Mumble plugin",
+        )),
+        Some(_) => Ok(()),
+    }
 }
 
 /// The enabled plugin identifiers with `id` switched; a newly enabled plugin comes last.
@@ -197,19 +227,45 @@ mod tests {
         assert_eq!(with_plugin(ids(&["a"]), "x".into(), false), ids(&["a"]));
     }
 
-    #[test]
-    fn plugin_problems_map_one_to_one() {
-        let info = PluginInfo {
-            id: "gtav".into(),
+    fn info(id: &str, managed_elsewhere: bool) -> PluginInfo {
+        PluginInfo {
+            id: id.into(),
             name: "Grand Theft Auto V".into(),
             version: None,
-            enabled: true,
+            enabled: !managed_elsewhere,
             active: false,
-            problem: Some(PluginProblem::InitFailed),
-            managed_elsewhere: false,
-        };
-        let plugin = GamePlugin::from(info);
+            problem: (!managed_elsewhere).then_some(PluginProblem::InitFailed),
+            managed_elsewhere,
+        }
+    }
+
+    #[test]
+    fn plugin_problems_map_one_to_one() {
+        let plugin = GamePlugin::from(info("gtav", false));
         assert_eq!(plugin.problem, Some(GamePluginProblem::InitFailed));
         assert_eq!(plugin.name, "Grand Theft Auto V");
+        assert!(!plugin.managed_elsewhere);
+    }
+
+    #[test]
+    fn a_plugin_installed_as_a_mumble_plugin_is_listed_as_managed_elsewhere() {
+        let plugin = GamePlugin::from(info("GTAV", true));
+        assert!(plugin.managed_elsewhere);
+        assert!(!plugin.enabled);
+        assert_eq!(plugin.id, "GTAV");
+    }
+
+    #[test]
+    fn a_plugin_managed_elsewhere_cannot_be_switched_on() {
+        let plugins = [info("GTAV", true), info("rl", false)];
+        assert_eq!(
+            may_enable(&plugins, "GTAV").map_err(|e| e.code),
+            Err(ErrorCode::InvalidInput)
+        );
+        assert_eq!(may_enable(&plugins, "rl").map_err(|e| e.code), Ok(()));
+        assert_eq!(
+            may_enable(&plugins, "none").map_err(|e| e.code),
+            Err(ErrorCode::NotFound)
+        );
     }
 }

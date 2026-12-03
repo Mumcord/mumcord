@@ -963,7 +963,7 @@ fn start_engine(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 /// Starts the host for the official Mumble game plugins (FR-1.42b) and applies the enabled
-/// ones. Without it positional audio still works through Mumble Link.
+/// ones, except those installed as Mumble plugins. Without it positional audio still works through Mumble Link.
 fn start_plugin_host(
     app: &AppHandle,
     engine: &Engine,
@@ -973,6 +973,12 @@ fn start_plugin_host(
     let dirs = mumcord_engine::positional_sources::plugins::plugin_dirs(data_dir.join("plugins"));
     match mumcord_engine::positional_sources::PluginHost::start(dirs) {
         Ok(host) => {
+            // Before anything is loaded: a library installed as a Mumble plugin never runs in
+            // this host, not even for its name (FR-19.62).
+            let managed = commands::mumble_plugins::installed_ids(engine);
+            if let Err(e) = host.set_managed_elsewhere(&managed) {
+                tracing::warn!(error = %e, "naming the installed Mumble plugins failed");
+            }
             if let Err(e) = commands::positional::apply_plugins(engine, &host, enabled) {
                 tracing::warn!(error = %e, "enabling the game plugins failed");
             }

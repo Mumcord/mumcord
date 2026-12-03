@@ -177,6 +177,8 @@ export interface MockControls {
   reportListenRestore(count: number): void;
   /** Simulates a person starting (`kind`) or stopping (`null`) to whisper or shout to the user. */
   setIncomingWhisper(session: number, kind: "whisper" | "shout" | null): void;
+  /** Marks a game plugin as installed as a Mumble plugin (FR-19.62): listed, never loaded, not switchable. */
+  setGamePluginManagedElsewhere(id: string, managed: boolean): void;
   /** Replaces the installed third-party Mumble plugins (spec 19), e.g. to show a crash. */
   setMumblePlugins(plugins: readonly MumblePlugin[]): void;
   /** Pretends this run was started with `--no-mumble-plugins` (FR-19.4). */
@@ -1459,6 +1461,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       enabled: false,
       active: false,
       problem: null,
+      managedElsewhere: false,
     },
   ];
   let defaultAvatar: string | null = demo ? demoAvatar("#14b8a6", "#3b82f6") : null;
@@ -3838,7 +3841,11 @@ export function createMockApi(options: MockOptions = {}): MockApi {
 
     gamePluginsList: () => Promise.resolve(gamePlugins.map((p) => ({ ...p }))),
     gamePluginSetEnabled: (id, enabled) => {
-      if (!gamePlugins.some((p) => p.id === id)) fail("notFound", "no such game plugin");
+      const plugin = gamePlugins.find((p) => p.id === id);
+      if (!plugin) fail("notFound", "no such game plugin");
+      if (enabled && plugin.managedElsewhere) {
+        fail("invalidInput", "the game plugin is installed as a Mumble plugin");
+      }
       gamePlugins = gamePlugins.map((p) => (p.id === id ? { ...p, enabled } : p));
       return Promise.resolve(gamePlugins.map((p) => ({ ...p })));
     },
@@ -5301,6 +5308,13 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     },
     focusServer: (serverId) => {
       focusedServerId = serverId;
+    },
+    setGamePluginManagedElsewhere: (id, managed) => {
+      gamePlugins = gamePlugins.map((p) =>
+        p.id === id
+          ? { ...p, managedElsewhere: managed, enabled: p.enabled && !managed, active: false }
+          : p,
+      );
     },
     setMumblePlugins: (plugins) => {
       mumblePlugins.set(plugins);
