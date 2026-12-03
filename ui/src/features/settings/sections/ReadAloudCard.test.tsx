@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockApi, setApi, type MockApi, type Settings } from "../../../api";
 import { chooseOption, optionLabels } from "../../../components/SelectTestUtils";
 import { applyLanguage } from "../../../i18n";
+import { getToasts, resetNotifications } from "../../notifications/notificationStore";
 import { resetReadAloudStore } from "../../readAloud/readAloudStore";
 import { ReadAloudCard } from "./ReadAloudCard";
 
@@ -19,6 +20,7 @@ beforeEach(async () => {
 afterEach(() => {
   vi.restoreAllMocks();
   resetReadAloudStore();
+  resetNotifications();
   setApi(undefined);
 });
 
@@ -55,6 +57,39 @@ describe("ReadAloudCard", () => {
     render(<ReadAloudCard settings={settings} update={update} />);
     fireEvent.click(screen.getByRole("switch", { name: "Read aloud" }));
     expect(update).toHaveBeenCalledWith({ readAloud: { ...settings.readAloud, enabled: true } });
+  });
+
+  it("has the three event switches with their defaults (FR-22.2)", () => {
+    const update = vi.fn();
+    render(<ReadAloudCard settings={settings} update={update} />);
+    const what = screen.getByRole("group", { name: "What to read" });
+    const joins = within(what).getByRole("checkbox", {
+      name: "Someone joins or leaves my channel",
+    });
+    const shares = within(what).getByRole("checkbox", {
+      name: "Someone starts a screen share or watch party",
+    });
+    const system = within(what).getByRole("checkbox", { name: "Server and system messages" });
+    expect(joins).toBeChecked();
+    expect(shares).not.toBeChecked();
+    expect(system).not.toBeChecked();
+    fireEvent.click(joins);
+    expect(update).toHaveBeenLastCalledWith({ readAloud: { ...settings.readAloud, joins: false } });
+    fireEvent.click(shares);
+    expect(update).toHaveBeenLastCalledWith({ readAloud: { ...settings.readAloud, shares: true } });
+    fireEvent.click(system);
+    expect(update).toHaveBeenLastCalledWith({
+      readAloud: { ...settings.readAloud, systemMessages: true },
+    });
+  });
+
+  it("says once how to stop it when turned on, with the default key (section 5.3)", () => {
+    render(<ReadAloudCard settings={settings} update={vi.fn()} />);
+    fireEvent.click(screen.getByRole("switch", { name: "Read aloud" }));
+    expect(getToasts().map((toast) => toast.text)).toEqual([
+      "Read aloud is on. Stop it any time with Ctrl+Shift+S while Mumcord is in front. " +
+        "Set a key that works everywhere in Settings → Hotkeys.",
+    ]);
   });
 
   it("disables the two chat options while only mentions are read, keeping their values", () => {
@@ -117,14 +152,17 @@ describe("ReadAloudCard", () => {
     const check = vi
       .spyOn(api, "readAloudCheck")
       .mockResolvedValueOnce({
-        status: { availability: "notInstalled", silenced: null },
+        status: { availability: "notInstalled", silenced: null, speaking: null, waiting: [] },
         voices: [],
       })
       .mockResolvedValueOnce({
-        status: { availability: "noVoice", silenced: null },
+        status: { availability: "noVoice", silenced: null, speaking: null, waiting: [] },
         voices: [],
       })
-      .mockResolvedValue({ status: { availability: "available", silenced: null }, voices: [] });
+      .mockResolvedValue({
+        status: { availability: "available", silenced: null, speaking: null, waiting: [] },
+        voices: [],
+      });
     render(<ReadAloudCard settings={settings} update={vi.fn()} />);
     expect(await screen.findByText(/Speech Dispatcher\), which was not found/)).toBeVisible();
     expect(screen.getByRole("switch", { name: "Read aloud" })).toBeDisabled();

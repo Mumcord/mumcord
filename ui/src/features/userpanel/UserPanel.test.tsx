@@ -961,7 +961,7 @@ describe("quick settings (FR-1.66)", () => {
       api.settingsUpdate({ ...settings, readAloud: { ...settings.readAloud, enabled: true } }),
     );
     vi.spyOn(api, "readAloudCheck").mockResolvedValue({
-      status: { availability: "notInstalled", silenced: null },
+      status: { availability: "notInstalled", silenced: null, speaking: null, waiting: [] },
       voices: [],
     });
     fireEvent.contextMenu(gear());
