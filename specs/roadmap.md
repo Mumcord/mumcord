@@ -95,6 +95,11 @@ of the specs and what has shipped.
   people you hear are around you (map, text list and your own raw game data), hotkeys to toggle
   positional audio and open the viewer, and the checklist for leaving Beta (issue #868, milestone
   0.11.0, built in phases A to C). Game plugins stay Beta until spec 19 phase D.
+- `24-context-actions-specification.md` — server-defined actions in the person, channel and server
+  menus (Mumble's context actions, issue #867, milestone 0.11.0): plain-text entries under a
+  "Server actions" heading, a click sends only the action and its target. Built in phases A to C:
+  a release of `mumble-client-protocol`, the menus, and E2E tests with Ice on the local test
+  server.
 
 ## Current state
 
