@@ -710,6 +710,7 @@ fn bind(port: u16) -> std::io::Result<(UdpSocket, bool)> {
         socket2::Socket::new(socket2::Domain::IPV6, socket2::Type::DGRAM, None).and_then(|s| {
             // Not the default on Windows: one socket for both families keeps one mapped port.
             s.set_only_v6(false)?;
+            exclusive(&s)?;
             s.bind(&SocketAddr::from((Ipv6Addr::UNSPECIFIED, port)).into())?;
             Ok(s)
         });
@@ -719,9 +720,50 @@ fn bind(port: u16) -> std::io::Result<(UdpSocket, bool)> {
         Err(e) if port != 0 && e.kind() == std::io::ErrorKind::AddrInUse => Err(e),
         Err(e) => {
             tracing::info!("no IPv6 socket ({e}); direct connections use IPv4 only");
-            Ok((UdpSocket::bind((Ipv4Addr::UNSPECIFIED, port))?, false))
+            let socket = socket2::Socket::new(socket2::Domain::IPV4, socket2::Type::DGRAM, None)?;
+            exclusive(&socket)?;
+            socket.bind(&SocketAddr::from((Ipv4Addr::UNSPECIFIED, port)).into())?;
+            Ok((socket.into(), false))
         }
     }
+}
+
+/// Windows lets a dual-stack socket share its port with a socket of another kind (IPv4 only or
+/// IPv6 only) that another program holds, so [`bind_in`] would take a busy port for a free one.
+/// `SO_EXCLUSIVEADDRUSE` makes such a bind fail with "address in use" and keeps other programs
+/// off the port while it is ours.
+#[cfg(windows)]
+fn exclusive(socket: &socket2::Socket) -> std::io::Result<()> {
+    use std::os::windows::io::AsRawSocket;
+    use windows_sys::Win32::Networking::WinSock::{
+        SO_EXCLUSIVEADDRUSE, SOL_SOCKET, WSAGetLastError, setsockopt,
+    };
+    let on: i32 = 1;
+    // SAFETY: the socket handle is open for the whole call, and `optval` points at an `i32`
+    // whose size is passed as `optlen`.
+    let result = unsafe {
+        setsockopt(
+            socket.as_raw_socket() as usize,
+            SOL_SOCKET,
+            SO_EXCLUSIVEADDRUSE,
+            (&raw const on).cast(),
+            size_of::<i32>() as i32,
+        )
+    };
+    if result == 0 {
+        Ok(())
+    } else {
+        // SAFETY: reads this thread's last Winsock error and has no preconditions.
+        Err(std::io::Error::from_raw_os_error(unsafe {
+            WSAGetLastError()
+        }))
+    }
+}
+
+/// Elsewhere a socket that would share a busy port already fails to bind.
+#[cfg(not(windows))]
+fn exclusive(_socket: &socket2::Socket) -> std::io::Result<()> {
+    Ok(())
 }
 
 /// [`bind`] on the first free port of `range` ([`P2pConfig::port_range`]).

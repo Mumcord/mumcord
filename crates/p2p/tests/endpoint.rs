@@ -2,7 +2,7 @@
 //! a port range, operator-named addresses instead of gathered ones, and answering without
 //! dialling. Everything runs on this machine.
 
-use std::net::{IpAddr, Ipv4Addr, SocketAddr, UdpSocket};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, UdpSocket};
 use std::ops::RangeInclusive;
 use std::sync::atomic::{AtomicU16, Ordering};
 use std::time::Duration;
@@ -151,6 +151,57 @@ async fn sockets_come_from_the_port_range_in_order() {
         }
     };
     assert_eq!(port_of(again.signal()), *ports.start());
+}
+
+/// A UDP socket of the given kind on `port`, as another program would hold it.
+fn holder(kind: Holder, port: u16) -> socket2::Socket {
+    use socket2::{Domain, Socket, Type};
+    let (domain, addr): (Domain, SocketAddr) = match kind {
+        Holder::Ipv4Any => (Domain::IPV4, (Ipv4Addr::UNSPECIFIED, port).into()),
+        Holder::Ipv4Loopback => (Domain::IPV4, (Ipv4Addr::LOCALHOST, port).into()),
+        Holder::Ipv6Only => (Domain::IPV6, (Ipv6Addr::UNSPECIFIED, port).into()),
+    };
+    let socket = Socket::new(domain, Type::DGRAM, None).expect("socket");
+    if kind == Holder::Ipv6Only {
+        socket.set_only_v6(true).expect("IPv6 only");
+    }
+    socket.bind(&addr.into()).expect("holder bind");
+    socket
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Holder {
+    Ipv4Any,
+    Ipv4Loopback,
+    Ipv6Only,
+}
+
+/// A port another program holds is skipped, whatever kind of socket holds it. Windows lets a
+/// dual-stack socket share a port with an IPv4 or IPv6-only one unless it binds exclusively.
+#[tokio::test]
+async fn a_port_held_by_another_socket_is_skipped() {
+    let (bot, _) = identity();
+    let (_, peer_hash) = identity();
+    let offer = offer_from("192.0.2.1:9".parse().expect("addr"));
+    for kind in [Holder::Ipv4Any, Holder::Ipv4Loopback, Holder::Ipv6Only] {
+        let ports = free_ports();
+        let _held = holder(kind, *ports.start());
+        let node = endpoint(&bot, ports.clone(), &[LOCALHOST]);
+
+        let first = node.answer(&offer, &peer_hash).await.expect("first");
+        assert_eq!(
+            candidates(first.signal())[0].port(),
+            *ports.end(),
+            "{kind:?}"
+        );
+
+        let full = node.answer(&offer, &peer_hash).await;
+        assert!(
+            matches!(&full, Err(P2pError::Io(e)) if e.kind() == std::io::ErrorKind::AddrInUse),
+            "{kind:?}: {:?}",
+            full.err()
+        );
+    }
 }
 
 #[tokio::test]
