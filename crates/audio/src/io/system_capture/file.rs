@@ -60,9 +60,20 @@ impl Running for FileCapture {
     }
 }
 
+/// Where the file stands: the microphone file's position, `None` to play on its own clock.
+type Position = fn() -> Option<Duration>;
+
 pub(super) fn open(
     framer: Box<Framer>,
     path: &Path,
+) -> Result<Box<dyn Running>, (Box<Framer>, CaptureError)> {
+    open_following(framer, path, test_backend::input_file_position)
+}
+
+fn open_following(
+    framer: Box<Framer>,
+    path: &Path,
+    position: Position,
 ) -> Result<Box<dyn Running>, (Box<Framer>, CaptureError)> {
     let marker = marker(path);
     if marker.exists() {
@@ -81,7 +92,7 @@ pub(super) fn open(
             let stop = stop.clone();
             move || {
                 let framer = handed.recv().ok()?;
-                Some(play(framer, reader, &marker, &stop))
+                Some(play(framer, reader, &marker, &stop, position))
             }
         });
     let Ok(thread) = spawned else {
@@ -138,6 +149,7 @@ fn play(
     reader: hound::WavReader<std::io::BufReader<std::fs::File>>,
     marker: &Path,
     stop: &AtomicBool,
+    position: Position,
 ) -> EchoRefProducer {
     let mut samples = Samples::new(reader);
     let start = Instant::now();
@@ -145,7 +157,7 @@ fn play(
     let mut done = 0u64;
     while !stop.load(Ordering::Relaxed) {
         // The microphone file's position while there is one, else this capture's own clock.
-        let position = test_backend::input_file_position().unwrap_or_else(|| start.elapsed());
+        let position = position().unwrap_or_else(|| start.elapsed());
         let due = (position.as_secs_f64() * 100.0) as u64;
         if due > done + MAX_LAG_FRAMES {
             for _ in 0..(due - done - 1) * FRAME_SAMPLES as u64 {
@@ -201,6 +213,10 @@ mod tests {
         dir
     }
 
+    fn own_clock() -> Option<Duration> {
+        None
+    }
+
     #[test]
     fn the_hook_value_names_a_file() {
         assert_eq!(parse("file:/tmp/a.wav"), Some(PathBuf::from("/tmp/a.wav")));
@@ -210,7 +226,9 @@ mod tests {
     }
 
     /// The file feeds the chain's system reference in real time, and the marker file breaks the
-    /// capture until it is removed (AC-20.16).
+    /// capture until it is removed (AC-20.16). It plays on its own clock: the microphone file
+    /// position is process-wide, and other tests of this crate open and close microphone files
+    /// in parallel, which would stall or rewind it.
     #[test]
     fn a_file_plays_into_the_chain_and_the_marker_breaks_it() {
         let dir = temp_dir("play");
@@ -223,9 +241,13 @@ mod tests {
             DspChain::new(controls.clone(), own_consumer).with_system_reference(consumer);
 
         let shared = Arc::new(Shared::default());
-        let running = open(Box::new(Framer::new(producer, shared.clone())), &path)
-            .map_err(|(_, e)| e)
-            .expect("file capture opens");
+        let running = open_following(
+            Box::new(Framer::new(producer, shared.clone())),
+            &path,
+            own_clock,
+        )
+        .map_err(|(_, e)| e)
+        .expect("file capture opens");
         let (input, mut output) = ([0.0; FRAME_SAMPLES], [0.0; FRAME_SAMPLES]);
         for _ in 0..30 {
             std::thread::sleep(Duration::from_millis(10));
@@ -245,13 +267,16 @@ mod tests {
         assert_eq!(controls.system_reference_fallbacks(), 1);
 
         let producer = running.close().expect("ring end comes back");
-        let Err((framer, error)) = open(Box::new(Framer::new(producer, shared.clone())), &path)
-        else {
+        let Err((framer, error)) = open_following(
+            Box::new(Framer::new(producer, shared.clone())),
+            &path,
+            own_clock,
+        ) else {
             panic!("opens while the marker exists");
         };
         assert_eq!(error, CaptureError::OpenFailed);
         std::fs::remove_file(marker(&path)).expect("remove marker");
-        let running = open(framer, &path)
+        let running = open_following(framer, &path, own_clock)
             .map_err(|(_, e)| e)
             .expect("opens again");
         drop(running.close());
