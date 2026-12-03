@@ -13,7 +13,7 @@
 //! never logged with its content (FR-21.46).
 
 mod index;
-mod receive;
+pub(crate) mod receive;
 mod send;
 pub mod wire;
 

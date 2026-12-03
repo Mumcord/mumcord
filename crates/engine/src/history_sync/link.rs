@@ -459,6 +459,7 @@ pub(crate) async fn serve(
                 )],
                 false,
             ),
+            FastReply::Answer(answer) => (vec![wire::encode_answer(&answer, true)], false),
             FastReply::Deny(why) => (
                 vec![wire::encode_answer(&Answer::Deny { why }, true)],
                 false,

@@ -26,7 +26,9 @@ use super::{
 };
 use crate::history_sync::hash::ref_key;
 use crate::history_sync::proof::{self, Mac, NONCE_TTL_MS, Nonce};
-use crate::history_sync::v2::wire::{DenyReason, Dir, MAX_LIST, Message, MessageRef, Request};
+use crate::history_sync::v2::wire::{
+    Answer, DenyReason, Dir, MAX_LIST, Message, MessageRef, Request,
+};
 use crate::history_sync::wire::{MAX_MESSAGES, WireMessage};
 
 /// Requests per requester over the fast link: refill per second and burst (FR-16.44).
@@ -66,6 +68,8 @@ pub(crate) enum FastReply {
     Blob(Arc<Vec<u8>>),
     /// The requester has to prove a password on the same stream first.
     Challenge(Nonce),
+    /// A whole answer in one frame (`changes`).
+    Answer(Answer),
     Deny(DenyReason),
 }
 
@@ -332,6 +336,22 @@ impl Core {
             } => self.fast_blob(env, requester, *channel, hash, *size, now),
             // Search queries are personal data and go to history bots only; a client never
             // searches its history for others (QA-16.24).
+            Request::Changes {
+                channel,
+                since,
+                limit,
+            } => match self.serve_changes(
+                env,
+                requester,
+                *channel,
+                *since,
+                *limit,
+                crate::history_sync::v2::wire::MAX_FRAME,
+                now,
+            ) {
+                Answer::Deny { why } => FastReply::Deny(why),
+                answer => FastReply::Answer(answer),
+            },
             Request::Search { .. } | Request::Unsupported => {
                 FastReply::Deny(DenyReason::Unsupported)
             }
@@ -340,7 +360,7 @@ impl Core {
 
     /// Why `requester` gets nothing from `channel`: a locked channel it only listens to is
     /// named as such, everything else looks the same from outside.
-    fn fast_refusal(&self, env: &impl Env, requester: u32, channel: u32) -> DenyReason {
+    pub(super) fn fast_refusal(&self, env: &impl Env, requester: u32, channel: u32) -> DenyReason {
         let listening_only = self
             .peers
             .get(&requester)
@@ -454,7 +474,13 @@ impl Core {
     /// Whether `requester` may be sent content of `channel` without a new `list`: an open
     /// channel always, a locked one this client holds passwords for only while the proof of
     /// the `list` before is fresh and the own Enter permission still holds.
-    fn fast_proven(&self, env: &impl Env, requester: u32, channel: u32, now: UnixMillis) -> bool {
+    pub(super) fn fast_proven(
+        &self,
+        env: &impl Env,
+        requester: u32,
+        channel: u32,
+        now: UnixMillis,
+    ) -> bool {
         if !env.channel_locked(channel) || env.own_tokens().is_empty() {
             return true;
         }

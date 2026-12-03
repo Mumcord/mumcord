@@ -4,6 +4,7 @@
 use tokio::sync::oneshot::error::TryRecvError;
 
 use super::super::core::slow::{DATA_ID, SLICES, SlowFailure, SlowResult};
+use super::super::hash::{Content, ref_key};
 use super::super::v2::slices::Assembled;
 use super::super::v2::wire::{self as v2, Answer, DenyReason, Dir, Request};
 use super::*;
@@ -132,4 +133,164 @@ fn unknown_or_own_senders_are_ignored() {
     node.core.on_packet2(&node.env, 9, &packet, now);
     node.core.on_packet2(&node.env, 1, &packet, now);
     assert!(node.core.take_outgoing(now + 10_000).is_empty());
+}
+
+fn changes(since: Option<(u64, u64)>) -> Request {
+    Request::Changes {
+        channel: LOBBY,
+        since,
+        limit: 100,
+    }
+}
+
+fn log(net: &mut Net, holder: u32, kind: mumcord_store::ChangeKind, sent_at: UnixMillis) -> u64 {
+    let node = net.node(holder);
+    node.env
+        .store()
+        .log_change(
+            node.env.server,
+            &mumcord_store::LoggedChange {
+                seq: 0,
+                channel_key: "Lobby".into(),
+                kind,
+                ref_key: [8; 16],
+                sent_at,
+                at: sent_at + 10,
+                by_cert: cert(3),
+                rev: 2,
+                quote_keys: vec![[6; 16]],
+            },
+        )
+        .expect("log")
+}
+
+#[test]
+fn a_holder_lists_its_changes_from_the_cursor_and_starts_over_for_an_unknown_epoch() {
+    let mut net = lobby();
+    let recent = START - 60_000;
+    let old = START - MAX_AGE_MS - 60_000;
+    log(&mut net, 1, mumcord_store::ChangeKind::Delete, old);
+    log(
+        &mut net,
+        1,
+        mumcord_store::ChangeKind::Edit { body: "new".into() },
+        old,
+    );
+    log(
+        &mut net,
+        1,
+        mumcord_store::ChangeKind::Edit {
+            body: "fresh".into(),
+        },
+        recent,
+    );
+    let Ok(Answer::Changes {
+        epoch,
+        next,
+        more,
+        reset,
+        records,
+    }) = ask(&mut net, 2, 1, &changes(None))
+    else {
+        panic!("changes expected");
+    };
+    assert!(!more && !reset);
+    // The deletion is listed whatever its age; the old edit goes without its text.
+    assert_eq!(
+        records.iter().map(|r| r.what.clone()).collect::<Vec<_>>(),
+        [
+            v2::ChangeWhat::Delete,
+            v2::ChangeWhat::Edit { body: None },
+            v2::ChangeWhat::Edit {
+                body: Some("fresh".into())
+            },
+        ]
+    );
+    assert_eq!(records[0].by, cert(3));
+    assert_eq!(records[0].qk, vec![[6; 16]]);
+
+    let added = log(&mut net, 1, mumcord_store::ChangeKind::Delete, recent);
+    let Ok(Answer::Changes { records, .. }) = ask(&mut net, 2, 1, &changes(Some((epoch, next))))
+    else {
+        panic!("changes expected");
+    };
+    assert_eq!(records.iter().map(|r| r.q).collect::<Vec<_>>(), [added]);
+
+    let Ok(Answer::Changes { reset, records, .. }) =
+        ask(&mut net, 2, 1, &changes(Some((epoch + 1, next))))
+    else {
+        panic!("changes expected");
+    };
+    assert!(reset);
+    assert_eq!(records.len(), 4);
+}
+
+#[test]
+fn changes_follow_the_access_rules_of_a_list() {
+    let mut net = Net::new(&[1, 2]);
+    net.place(1, &[LOBBY]);
+    net.place(2, &[RAID]);
+    log(&mut net, 1, mumcord_store::ChangeKind::Delete, START - 1000);
+    assert_eq!(
+        ask(&mut net, 2, 1, &changes(None)),
+        Ok(Answer::Deny {
+            why: DenyReason::NotAllowed
+        })
+    );
+}
+
+#[test]
+fn a_deleted_message_does_not_come_back_through_sync() {
+    let mut net = Net::new(&[1, 2]);
+    net.place(1, &[LOBBY]);
+    net.hold(1, LOBBY, 3, START - 30_000, "kept");
+    net.hold(1, LOBBY, 3, START - 20_000, "deleted");
+    let key = ref_key(&Content {
+        channel: "Lobby",
+        sender_name: "user3",
+        sender_cert_hash: Some(&cert(3)),
+        sent_at: START - 20_000,
+        body: "deleted",
+    });
+    {
+        let node = net.node(2);
+        node.env
+            .store()
+            .add_tombstone(
+                node.env.server,
+                &mumcord_store::Tombstone {
+                    channel_key: "Lobby".into(),
+                    ref_key: key,
+                    sent_at: START - 20_000,
+                    deleted_at: START - 10_000,
+                    quote_keys: Vec::new(),
+                    verified: true,
+                },
+            )
+            .expect("tombstone");
+    }
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    assert_eq!(bodies(&net.synced(2)), ["kept"]);
+}
+
+#[test]
+fn holders_of_a_round_are_due_for_their_changes_once_per_ten_minutes() {
+    let mut net = Net::new(&[1, 2]);
+    net.place(1, &[LOBBY]);
+    net.hold(1, LOBBY, 3, START - 30_000, "one");
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    let now = net.now;
+    let asks = net.node(2).core.take_changes_asks(now);
+    assert_eq!(
+        asks.iter()
+            .map(|a| (a.holder, a.cert.clone()))
+            .collect::<Vec<_>>(),
+        [(1, cert(1))]
+    );
+    net.request(2, LOBBY, None).expect("load earlier");
+    net.run(10_000);
+    let now = net.now;
+    assert!(net.node(2).core.take_changes_asks(now).is_empty());
 }

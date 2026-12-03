@@ -47,6 +47,7 @@
 //! Pure logic: time comes in as Unix milliseconds and packets go out through
 //! [`Core::take_outgoing`], so all of it runs in unit tests without a server.
 
+mod changes;
 mod fast;
 pub(crate) mod slow;
 
@@ -107,6 +108,18 @@ const PAGE_BURST: f64 = PEER_BURST / 2.0;
 /// (4 per second, burst 15).
 const SEND_RATE: f64 = 3.0;
 const SEND_BURST: f64 = 10.0;
+/// A holder's changes list is asked at most this often per channel (FR-16.49).
+const CHANGES_EVERY_MS: i64 = 10 * 60 * 1000;
+
+/// A holder whose changes list is due.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct ChangesAsk {
+    pub holder: u32,
+    pub cert: String,
+    pub channel: u32,
+    pub key: String,
+}
+
 /// How long a requester may fetch the images of an answer after it was sent or last used;
 /// requesters space their fetches to the full-image rate limit, so many images take a while.
 const GRANT_TTL_MS: i64 = 60 * 60 * 1000;
@@ -585,6 +598,10 @@ pub(crate) struct Core {
     fast_asks: Vec<FastAsk>,
     /// What this client serves over the fast link.
     fast: fast::Serving,
+    /// Holders whose changes list is due after a sync round.
+    changes_due: Vec<ChangesAsk>,
+    /// When the changes of a holder (certificate) and channel were last asked.
+    changes_asked: HashMap<(String, u32), UnixMillis>,
     /// Requests and answers on the slow carrier of v2.
     slow: slow::Slow,
 }
@@ -611,6 +628,8 @@ impl Core {
             max_age: MAX_AGE_MS,
             fast_asks: Vec::new(),
             fast: fast::Serving::default(),
+            changes_due: Vec::new(),
+            changes_asked: HashMap::new(),
             slow: slow::Slow::default(),
         }
     }
@@ -858,6 +877,25 @@ impl Core {
         out
     }
 
+    /// Holders to ask for their changes list now: each holder and channel at most once per
+    /// 10 minutes (FR-16.49).
+    pub(crate) fn take_changes_asks(&mut self, now: UnixMillis) -> Vec<ChangesAsk> {
+        let mut asks = Vec::new();
+        for ask in std::mem::take(&mut self.changes_due) {
+            let key = (ask.cert.clone(), ask.channel);
+            if self
+                .changes_asked
+                .get(&key)
+                .is_some_and(|at| now.saturating_sub(*at) < CHANGES_EVERY_MS)
+            {
+                continue;
+            }
+            self.changes_asked.insert(key, now);
+            asks.push(ask);
+        }
+        asks
+    }
+
     /// Timeouts and the next queued channel.
     pub(crate) fn tick(&mut self, env: &impl Env, now: UnixMillis) {
         self.serves
@@ -976,6 +1014,20 @@ impl Core {
         };
         let (end, next) = job.outcome();
         tracing::info!(added = job.added, ?end, "history sync: page done");
+        // The holders of this round are asked what changed since (FR-16.49), also when the
+        // round found nothing missing.
+        if let Stage::Transfer { holders, .. } = &job.stage {
+            for holder in holders {
+                if let Some(cert) = self.peers.get(&holder.session).and_then(|p| p.cert.clone()) {
+                    self.changes_due.push(ChangesAsk {
+                        holder: holder.session,
+                        cert,
+                        channel: job.channel,
+                        key: job.key.clone(),
+                    });
+                }
+            }
+        }
         if let Some(next) = next {
             self.cursors.insert(job.channel, next);
             if job.user && job.added == 0 && end == HistorySyncEnd::More {
@@ -1411,6 +1463,14 @@ impl Core {
             .iter()
             .find(|h| h.session == sender)
             .map_or(0, |h| h.offset);
+        // Deleted messages never come back through sync, on either protocol (FR-16.51).
+        let tombstones = env
+            .store()
+            .tombstones_between(env.server_id(), &job.key, job.from, job.to)
+            .unwrap_or_else(|e| {
+                tracing::warn!(error = %e, "history sync: reading deletion markers failed");
+                Vec::new()
+            });
         let mut accepted: Vec<(Hash, NewChatMessage)> = Vec::new();
         let mut fetch: Vec<ImageRef> = Vec::new();
         // Text keys of this batch join `known` only afterwards: one holder's repeated
@@ -1448,6 +1508,14 @@ impl Core {
                 || m.b.len() > MAX_BODY
                 || m.h.as_deref().is_some_and(|h| !is_cert_hash(h))
             {
+                known.hashes.insert(hash, m.ts.clamp(job.from, job.to - 1));
+                continue;
+            }
+            if tombstones
+                .iter()
+                .any(|(k, at)| *k == reference.k && (at - (m.ts - offset)).abs() <= SKEW_MS)
+            {
+                // Dealt with too: paging moves past a deleted message.
                 known.hashes.insert(hash, m.ts.clamp(job.from, job.to - 1));
                 continue;
             }
@@ -1561,7 +1629,7 @@ impl Core {
     }
 
     /// The store key and clamped range for answering `sender`, or `None` if not allowed.
-    fn answer_range(
+    pub(super) fn answer_range(
         &self,
         env: &impl Env,
         sender: u32,

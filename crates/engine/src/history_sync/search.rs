@@ -9,11 +9,12 @@
 use mumcord_store::{ServerId, UnixMillis};
 
 use super::core::RequestError;
-use super::core::slow::{SLOW_GET, SLOW_HITS, SLOW_LIST, SlowFailure};
+use super::core::slow::{SLOW_CHANGES, SLOW_GET, SLOW_HITS, SLOW_LIST, SlowFailure};
 use super::v2::refkeys::store_ref_key;
 use super::v2::search::{self, QueryError};
 use super::v2::wire::{
-    Answer, DenyReason, Dir, MAX_HITS, MAX_LIST, Message, MessageRef, REF_KEY_LEN, Request,
+    Answer, DenyReason, Dir, MAX_CHANGES, MAX_HITS, MAX_LIST, Message, MessageRef, REF_KEY_LEN,
+    Request,
 };
 use super::{CtxEnv, FEATURE_V2, link, lock};
 use crate::chat::{now_millis, sanitize_message_html, stored_conversation};
@@ -102,7 +103,7 @@ pub struct ContextMessage {
 }
 
 /// How one v2 request ended.
-enum Asked {
+pub(super) enum Asked {
     Answers { answers: Vec<Answer>, slow: bool },
     Failed { timeout: bool, slow: bool },
 }
@@ -250,7 +251,13 @@ impl Engine {
                     limit: u32::try_from(limit).unwrap_or(u32::MAX),
                 };
                 let asked = self
-                    .history_v2_ask(server_id, holder.session, channel_id, request)
+                    .history_v2_ask(
+                        server_id,
+                        holder.session,
+                        channel_id,
+                        request,
+                        ConsentPrompt::Allowed,
+                    )
                     .await;
                 let (slow, outcome) = match asked {
                     Asked::Failed { timeout, slow } => (
@@ -312,7 +319,13 @@ impl Engine {
         let mut slow = false;
         for dir in [Dir::Back, Dir::Fwd] {
             match self
-                .history_v2_ask(server_id, holder, channel_id, list(dir))
+                .history_v2_ask(
+                    server_id,
+                    holder,
+                    channel_id,
+                    list(dir),
+                    ConsentPrompt::Allowed,
+                )
                 .await
             {
                 Asked::Answers { answers, slow: s } => {
@@ -338,7 +351,7 @@ impl Engine {
                 refs: wanted.clone(),
             };
             match self
-                .history_v2_ask(server_id, holder, channel_id, get)
+                .history_v2_ask(server_id, holder, channel_id, get, ConsentPrompt::Allowed)
                 .await
             {
                 Asked::Answers { answers, .. } => {
@@ -399,26 +412,20 @@ impl Engine {
             })
     }
 
-    /// One v2 request the user started, to `holder`: over the fast link if it comes up within
-    /// 5 s (the consent question may be asked, FR-16.9), else on the slow carrier. `request`
-    /// gets the largest count the carrier allows. Never switches carrier once sent.
-    async fn history_v2_ask(
+    /// One v2 request to `holder`: over the fast link if it comes up within 5 s (`prompt`
+    /// says whether the consent question may be asked, FR-16.9), else on the slow carrier.
+    /// The request is cut to the limits of its carrier. Never switches carrier once sent.
+    pub(super) async fn history_v2_ask(
         &self,
         server_id: ServerId,
         holder: u32,
         channel: u32,
         request: impl Fn(usize) -> Request,
+        prompt: ConsentPrompt,
     ) -> Asked {
         let fast_request = clamp_fast(request(usize::MAX));
-        if let Some(outcome) = link::request(
-            self,
-            server_id,
-            holder,
-            channel,
-            &fast_request,
-            ConsentPrompt::Allowed,
-        )
-        .await
+        if let Some(outcome) =
+            link::request(self, server_id, holder, channel, &fast_request, prompt).await
         {
             return match outcome {
                 Ok(answers) => Asked::Answers {
@@ -478,6 +485,11 @@ fn clamp_slow(request: Request) -> Request {
 }
 
 fn clamp(request: Request, hits: usize, list: usize) -> Request {
+    let changes = if hits == MAX_HITS {
+        MAX_CHANGES
+    } else {
+        SLOW_CHANGES
+    };
     let cap = |limit: u32, max: usize| limit.min(u32::try_from(max).unwrap_or(u32::MAX));
     match request {
         Request::Search {
@@ -503,6 +515,15 @@ fn clamp(request: Request, hits: usize, list: usize) -> Request {
             after,
             limit: cap(limit, list),
             dir,
+        },
+        Request::Changes {
+            channel,
+            since,
+            limit,
+        } => Request::Changes {
+            channel,
+            since,
+            limit: cap(limit, changes),
         },
         other => other,
     }

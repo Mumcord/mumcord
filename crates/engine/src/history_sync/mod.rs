@@ -11,6 +11,7 @@
 //! The session task feeds user changes and plugin data in; a small driver task per
 //! connection runs timeouts and sends the paced outgoing packets.
 
+mod changes;
 mod core;
 mod fetch;
 pub mod hash;
@@ -314,6 +315,7 @@ async fn drive(state: Arc<Mutex<HistorySync>>, engine: Option<WeakEngine>, ctx: 
         let now = now_millis();
         let mut outgoing = Vec::new();
         let mut asks = Vec::new();
+        let mut changes = Vec::new();
         let engine = engine.as_ref().and_then(WeakEngine::upgrade);
         with_core(&state, &ctx, |core| {
             // Without the engine (it is shutting down) nobody is asked over the fast link.
@@ -321,8 +323,22 @@ async fn drive(state: Arc<Mutex<HistorySync>>, engine: Option<WeakEngine>, ctx: 
             core.tick(&CtxEnv(&ctx, peers), now);
             outgoing = core.take_outgoing(now);
             asks = core.take_fast_asks();
+            changes = core.take_changes_asks(now);
         });
         if let Some(engine) = engine {
+            // Only holders that speak v2 have a changes list (FR-16.49).
+            changes.retain(|ask| {
+                lock(engine.mumcord_state())
+                    .get(&ctx.server_id)
+                    .and_then(|p| p.features(ask.holder))
+                    .is_some_and(|f| f.iter().any(|x| x == FEATURE_V2))
+            });
+            for ask in changes {
+                let (worker, server_id) = (engine.clone(), ctx.server_id);
+                engine.runtime().spawn(async move {
+                    worker.history_fetch_changes(server_id, ask).await;
+                });
+            }
             for ask in asks {
                 engine
                     .runtime()

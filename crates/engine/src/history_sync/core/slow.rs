@@ -35,6 +35,8 @@ pub const SLOW_HITS: usize = 20;
 /// References of one `list` and messages of one `get` on the slow carrier (FR-16.46).
 pub const SLOW_LIST: usize = 50;
 pub const SLOW_GET: usize = 20;
+/// Records of one `changes` answer on the slow carrier (FR-16.46).
+pub const SLOW_CHANGES: usize = 100;
 /// How long an answer may take on the slow carrier (spec 16 section 5.2).
 pub const SLOW_TIMEOUT_MS: i64 = 60_000;
 
@@ -276,13 +278,29 @@ impl Core {
 
     fn slow_reply(
         &mut self,
-        _env: &impl Env,
-        _requester: u32,
+        env: &impl Env,
+        requester: u32,
         _id: u32,
         request: &Request,
-        _now: UnixMillis,
+        now: UnixMillis,
     ) -> Answer {
         let why = match request {
+            Request::Changes {
+                channel,
+                since,
+                limit,
+            } => {
+                let limit = (*limit).min(SLOW_CHANGES as u32);
+                return self.serve_changes(
+                    env,
+                    requester,
+                    *channel,
+                    *since,
+                    limit,
+                    MAX_SLOW_ANSWER,
+                    now,
+                );
+            }
             // Search queries go to history bots only (QA-16.24).
             Request::Search { .. } | Request::Unsupported | Request::Proof { .. } => {
                 DenyReason::Unsupported
