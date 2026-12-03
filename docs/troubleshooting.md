@@ -46,6 +46,29 @@ connections like failed attempts and stops after 10, with a message saying what 
 connection that held for 10 seconds or more reconnects as before. If you did not expect to be
 banned, ask the server's administrators.
 
+## Read aloud is greyed out
+
+Applies to: Linux and FreeBSD, 0.11.0 and later.
+
+Read aloud (Settings → Chat & Notifications) uses the system's speech service, Speech Dispatcher,
+and one of its voices. Mumcord does not bring them along and does not need them to start, so the
+switch is disabled with the reason until both are installed. Install them with the package manager,
+then choose "Check again" in the card; no restart is needed:
+
+| System               | Command                                                          |
+| -------------------- | ---------------------------------------------------------------- |
+| Debian, Ubuntu, Mint | `sudo apt install speech-dispatcher espeak-ng`                   |
+| Fedora               | `sudo dnf install speech-dispatcher speech-dispatcher-espeak-ng` |
+| openSUSE             | `sudo zypper install speech-dispatcher espeak-ng`                |
+| Arch                 | `sudo pacman -S speech-dispatcher espeak-ng`                     |
+| FreeBSD              | `pkg install speech-dispatcher espeak-ng`                        |
+
+The AUR package lists `speech-dispatcher` as an optional dependency and the FreeBSD package names
+it in its install message. The `.deb` and `.rpm` packages do not mention it yet: the bundler that
+builds them offers only hard and recommended dependencies, and a recommended one would install the
+speech service for everyone although Read aloud is off by default. The AppImage uses the service
+of the system it runs on.
+
 ## OpenGL games need a launch option
 
 Applies to: Linux, in-game overlay.

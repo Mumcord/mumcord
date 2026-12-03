@@ -29,3 +29,12 @@ policy and the user in its realtime group:
 
 Without that Mumcord plays at normal priority, which is fine until the CPU is
 fully loaded.
+
+Read aloud (Settings → Chat & Notifications) speaks new messages with a system
+voice through Speech Dispatcher. It is optional and off by default; to use it,
+install the service and a voice:
+
+    pkg install speech-dispatcher espeak-ng
+
+Without them Mumcord works as usual and the Read aloud switch says what is
+missing.
