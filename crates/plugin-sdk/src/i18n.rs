@@ -263,6 +263,15 @@ pub fn plural_category(tag: &str, count: u64) -> &'static str {
                 "other"
             }
         }
+        "uk" => {
+            if m10 == 1 && m100 != 11 {
+                "one"
+            } else if (2..=4).contains(&m10) && !(12..=14).contains(&m100) {
+                "few"
+            } else {
+                "many"
+            }
+        }
         "pl" => {
             if n == 1 {
                 "one"
@@ -562,6 +571,21 @@ mod tests {
             ("tlh", &[(0, "other"), (1, "other"), (2, "other")]),
             ("hi", &[(0, "one"), (1, "one"), (2, "other"), (21, "other")]),
             ("hi-IN", &[(0, "one"), (5, "other")]),
+            (
+                "uk",
+                &[
+                    (1, "one"),
+                    (21, "one"),
+                    (11, "many"),
+                    (2, "few"),
+                    (24, "few"),
+                    (12, "many"),
+                    (0, "many"),
+                    (5, "many"),
+                    (111, "many"),
+                ],
+            ),
+            ("uk-UA", &[(1, "one"), (3, "few"), (7, "many")]),
         ];
         let languages: Vec<&str> = cases.iter().map(|(tag, _)| *tag).collect();
         for tag in LANGUAGES.iter() {

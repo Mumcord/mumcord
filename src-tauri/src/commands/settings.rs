@@ -177,8 +177,9 @@ pub enum Theme {
     Light,
 }
 
-/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi and Klingon,
-/// serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`).
+/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Ukrainian
+/// and Klingon, serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon
+/// `tlh`).
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum Language {
@@ -208,11 +209,12 @@ pub enum Language {
     Sl,
     Sv,
     Tlh,
+    Uk,
     Zh,
 }
 
 impl Language {
-    const ALL: [Language; 27] = [
+    const ALL: [Language; 28] = [
         Language::Bg,
         Language::Cs,
         Language::Da,
@@ -239,6 +241,7 @@ impl Language {
         Language::Sl,
         Language::Sv,
         Language::Tlh,
+        Language::Uk,
         Language::Zh,
     ];
 
@@ -271,6 +274,7 @@ impl Language {
             Language::Sl => "sl",
             Language::Sv => "sv",
             Language::Tlh => "tlh",
+            Language::Uk => "uk",
             Language::Zh => "zh",
         }
     }
