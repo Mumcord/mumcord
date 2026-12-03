@@ -55,6 +55,7 @@ const NO_PERMISSIONS: MumblePluginPermissionSet = {
   messages: false,
   keyboard: false,
   positional: false,
+  audio: false,
 };
 
 function plugin(
@@ -80,6 +81,8 @@ function plugin(
     status,
     enabled: status === "running" || status === "starting",
     permissions: { ...NO_PERMISSIONS },
+    audioConfirmed: false,
+    audioTooSlow: false,
     deliveringPositions: false,
     updateUrl: null,
     ...more,
@@ -132,6 +135,12 @@ function seed(variant: MockMumblePluginsVariant): MumblePlugin[] {
     { ...RADIO_SIM },
     plugin("soundboard", "Soundboard", "1.0.0", "notResponding", {
       abilities: { ...NO_ABILITIES, audio: true, keyboard: true },
+    }),
+    // Mumcord turned its audio access off: it was too slow (FR-19.51b).
+    plugin("voicefx", "Voice FX", "2.2.0", "running", {
+      abilities: { ...NO_ABILITIES, audio: true },
+      audioConfirmed: true,
+      audioTooSlow: true,
     }),
     plugin("teamtags", "Team tags", "1.4.2", "changed", { enabled: true, abilities: null }),
   ];
@@ -272,7 +281,7 @@ export function createMockMumblePlugins(options: {
       const previous = plugins.find((p) => p.id === candidate.id);
       // FR-19.56: switches stay only if the user said so, and never for a new ability.
       const kept = previous !== undefined && keepSettings ? previous.permissions : NO_PERMISSIONS;
-      const had = (ability: "pluginMessages" | "keyboard" | "positional") =>
+      const had = (ability: "pluginMessages" | "keyboard" | "positional" | "audio") =>
         previous?.abilities?.[ability] === true && candidate.abilities[ability];
       const installed: MumblePlugin = {
         id: candidate.id,
@@ -295,7 +304,10 @@ export function createMockMumblePlugins(options: {
           messages: kept.messages && had("pluginMessages"),
           keyboard: kept.keyboard && had("keyboard"),
           positional: kept.positional && had("positional"),
+          audio: kept.audio && had("audio"),
         },
+        audioConfirmed: previous?.audioConfirmed ?? false,
+        audioTooSlow: false,
         deliveringPositions: false,
         updateUrl: null,
       };
@@ -333,8 +345,17 @@ export function createMockMumblePlugins(options: {
     },
     setPermission: (id, permission, on) => {
       find(id);
+      // "Audio access" on records its confirmation and clears a "too slow" note.
+      const audioOn = permission === "audio" && on;
       plugins = plugins.map((p) =>
-        p.id === id ? { ...p, permissions: { ...p.permissions, [permission]: on } } : p,
+        p.id === id
+          ? {
+              ...p,
+              permissions: { ...p.permissions, [permission]: on },
+              audioConfirmed: p.audioConfirmed || audioOn,
+              audioTooSlow: p.audioTooSlow && !audioOn,
+            }
+          : p,
       );
       options.changed();
     },
