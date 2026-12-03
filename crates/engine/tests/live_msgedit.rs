@@ -494,20 +494,25 @@ async fn edits_and_deletions_reach_mumcord_clients_and_nobody_else() {
     }
 
     // Private chat: edit and deletion.
-    let marker = unique("pm");
+    let pm_marker = unique("pm");
     let b_session = a.user(&b.name).session;
     let sent = a
         .engine
-        .send_private_message(a.server, b_session, &format!("{marker} see you at 8"))
+        .send_private_message(a.server, b_session, &format!("{pm_marker} see you at 8"))
         .await
         .expect("private message");
-    let at_b = wait_message(&mut b.rx, &marker).await;
+    let at_b = wait_message(&mut b.rx, &pm_marker).await;
     a.engine
-        .edit_message(a.server, &sent.id, &format!("{marker} see you at 9"), None)
+        .edit_message(
+            a.server,
+            &sent.id,
+            &format!("{pm_marker} see you at 9"),
+            None,
+        )
         .expect("edit");
     let change = wait_change(&mut b.rx, "the private edit on B").await;
     assert_eq!(change.message_id, at_b.id);
-    assert_eq!(change.body, format!("{marker} see you at 9"));
+    assert_eq!(change.body, format!("{pm_marker} see you at 9"));
     a.engine
         .delete_message(a.server, &sent.id, None)
         .expect("delete");
@@ -516,7 +521,7 @@ async fn edits_and_deletions_reach_mumcord_clients_and_nobody_else() {
     assert!(change.deleted_at.is_some() && change.body.is_empty());
     assert_eq!(
         b.sql(&format!(
-            "SELECT count(*) FROM chat_message WHERE body LIKE '%{marker}%'"
+            "SELECT count(*) FROM chat_message WHERE body LIKE '%{pm_marker}%'"
         )),
         "0"
     );
