@@ -1,0 +1,19 @@
+{
+  "card": {
+    "label": "Kartica dodatka {{plugin}}",
+    "showMore": "Prikaži više",
+    "showLess": "Prikaži manje"
+  },
+  "via": "putem dodatka {{plugin}}",
+  "supersede": {
+    "showText": "Prikaži originalni tekst",
+    "hideText": "Sakrij originalni tekst",
+    "hiddenBy": "Sakrio dodatak {{plugin}}"
+  },
+  "command": {
+    "group": "Komande dodataka",
+    "keys": "↑↓ izaberi · Tab dovrši · Enter pokreni · Esc zatvori",
+    "unavailable": "Ova komanda trenutno nije dostupna.",
+    "failed": "Komanda se nije mogla pokrenuti. Pokušaj ponovo."
+  }
+}

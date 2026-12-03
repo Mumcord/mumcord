@@ -1,0 +1,23 @@
+{
+  "title": "Dodaci",
+  "heading": "Mumcord dodaci",
+  "tabsLabel": "Odjeljci dodataka",
+  "tabs": {
+    "installed": "Instalirano",
+    "browse": "Pregledaj",
+    "updates": "Ažuriranja",
+    "repositories": "Repozitoriji",
+    "developer": "Programer"
+  },
+  "turnOffAll": "Isključi sve dodatke",
+  "allOff": "Svi dodaci su isključeni. Ostaju isključeni, i nakon ponovnog pokretanja, dok ih ponovo ne uključiš.",
+  "noPlugins": "Dodaci su isključeni za ovu sesiju (pokrenuto s --no-plugins).",
+  "loadFailed": "Dodaci se nisu mogli učitati.",
+  "palette": {
+    "label": "Paleta komandi",
+    "placeholder": "Upiši komandu",
+    "empty": "Nema odgovarajuće komande",
+    "openPlugins": "Dodaci",
+    "turnOffAll": "Isključi sve dodatke"
+  }
+}

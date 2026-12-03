@@ -1,0 +1,102 @@
+{
+  "title": "Ponesi svoje Mumble postavke",
+  "intro": "Pronašli smo zvanični Mumble klijent na ovom računaru. Izaberi šta želiš kopirati. U Mumbleu se ništa ne mijenja i ništa ne napušta tvoj računar.",
+  "optional": "{{progress}} · opcionalno",
+  "listLabel": "Šta kopirati iz Mumblea",
+  "favourites": {
+    "title": "Omiljeni serveri",
+    "found_one": "pronađen {{count}}",
+    "found_few": "pronađena {{count}}",
+    "found_other": "pronađeno {{count}}",
+    "duplicates_one": "{{count}} već u Mumcordu (preskočen)",
+    "duplicates_few": "{{count}} već u Mumcordu (preskočena)",
+    "duplicates_other": "{{count}} već u Mumcordu (preskočeno)",
+    "failed": "Lista servera iz Mumblea se nije mogla pročitati.",
+    "review": "Pregledaj listu",
+    "hide": "Sakrij listu",
+    "listLabel": "Serveri za kopiranje",
+    "duplicate": "Već u Mumcordu"
+  },
+  "passwords": {
+    "title": "Sačuvane lozinke",
+    "count_one": "{{count}} omiljeni server ima sačuvanu lozinku",
+    "count_few": "{{count}} omiljena servera imaju sačuvanu lozinku",
+    "count_other": "{{count}} omiljenih servera ima sačuvanu lozinku",
+    "keychain": "Sačuvano u sistemskom privjesku ključeva"
+  },
+  "identity": {
+    "title": "Identitet (klijentski certifikat)",
+    "keeps": "Zadržava tvoje registrovano ime i dozvole",
+    "locked": "zaštićen lozinkom u Mumbleu",
+    "named": "Certifikat za „{{name}}“",
+    "validUntil": "važi do {{date}}",
+    "passwordNeeded": "Potrebna je lozinka",
+    "already": "Već u Mumcordu",
+    "password": "Lozinka certifikata iz Mumblea",
+    "passwordRequired": "Unesi lozinku certifikata.",
+    "wrongPassword": "Ova lozinka ne otvara certifikat. Pokušaj ponovo."
+  },
+  "devices": {
+    "title": "Audio uređaji",
+    "input": "Mikrofon: {{name}}",
+    "output": "Izlaz: {{name}}",
+    "missing": "Uređaji iz Mumblea nisu povezani s ovim računarom."
+  },
+  "ptt": {
+    "title": "Tipka za Push-to-talk",
+    "modifierOnly": "Tipka iz Mumblea je samostalna modifikacijska tipka, koju Mumcord ne može koristiti. Tipku možeš izabrati kasnije.",
+    "tooManyKeys": "Prečica iz Mumblea ima više od jedne tipke, što Mumcord ne može koristiti. Tipku možeš izabrati kasnije.",
+    "unknown": "Prečica iz Mumblea koristi tipku ili uređaj koji Mumcord ne poznaje. Tipku možeš izabrati kasnije."
+  },
+  "volume": {
+    "title": "Postavke jačine i glasa",
+    "hint": "Mumble i Mumcord koriste različite skale, pa se ne bi poklapale",
+    "notRecommended": "Nije preporučeno"
+  },
+  "selected_one": "{{count}} stavka izabrana",
+  "selected_few": "{{count}} stavke izabrane",
+  "selected_other": "{{count}} stavki izabrano",
+  "import": "Uvezi",
+  "importing": "Uvoz…",
+  "skip": "Preskoči za sada",
+  "cancel": "Otkaži",
+  "failed": "Uvoz se nije mogao završiti. Pokušaj ponovo.",
+  "secureStorage": "Mumcord ne može pristupiti sigurnoj pohrani tvog sistema. Otključaj privjesak ključeva ili upravitelj lozinki i pokušaj ponovo.",
+  "settingsFailed": "Tvoji serveri su kopirani, ali postavke se nisu mogle sačuvati.",
+  "summary": {
+    "title": "Uvoz je završen",
+    "intro": "Tvoji Mumble podaci su kopirani. Pregledaj šta se desilo.",
+    "added_one": "{{count}} server dodan u omiljene",
+    "added_few": "{{count}} servera dodana u omiljene",
+    "added_other": "{{count}} servera dodano u omiljene",
+    "skipped_one": "{{count}} server preskočen",
+    "skipped_few": "{{count}} servera preskočena",
+    "skipped_other": "{{count}} servera preskočeno",
+    "skippedDetail_one": "{{names}} je već na tvojoj listi",
+    "skippedDetail_few": "{{names}} su već na tvojoj listi",
+    "skippedDetail_other": "{{names}} su već na tvojoj listi",
+    "duplicate": "Duplikat",
+    "passwords_one": "{{count}} lozinka sačuvana",
+    "passwords_few": "{{count}} lozinke sačuvane",
+    "passwords_other": "{{count}} lozinki sačuvano",
+    "passwordsDetail": "Sačuvano u sistemskom privjesku ključeva, ne u datoteci",
+    "identity": "Identitet je uvezen",
+    "identityDefault": "Mumcord ga sada koristi",
+    "identityServers": "Koristi se za kopirane servere",
+    "identitySkipped": "Identitet je već u Mumcordu",
+    "identitySkippedDetail": "Ovaj certifikat je već jedan od tvojih identiteta",
+    "devicesAndPtt": "Audio uređaji i tipka za Push-to-talk",
+    "done": "Gotovo",
+    "undo": "Poništi uvoz",
+    "undone": "Uvoz je poništen.",
+    "undoFailed": "Uvoz se nije mogao u potpunosti poništiti. Provjeri svoje servere i identitete."
+  },
+  "settings": {
+    "title": "Uvoz iz Mumblea",
+    "hint": "Kopiraj omiljene servere, sačuvane lozinke, svoj certifikat i postavke zvuka iz zvaničnog Mumble klijenta.",
+    "button": "Uvezi iz Mumblea…",
+    "searching": "Traženje Mumblea…",
+    "notFound": "Zvanični Mumble klijent nije pronađen na ovom računaru.",
+    "breadcrumb": "Postavke · Serveri · Uvoz iz Mumblea"
+  }
+}

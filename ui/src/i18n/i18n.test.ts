@@ -323,6 +323,12 @@ describe("language selection", () => {
     expect(detectOsLanguage(["sr-Cyrl"])).toBe("sr");
     expect(detectOsLanguage(["sr-Latn-RS", "en-US"])).toBe("sr");
     expect(resolveLanguage(null, ["sr-RS", "en-US"])).toBe("sr");
+  it("picks Bosnian from the OS", () => {
+    expect(detectOsLanguage(["bs-BA"])).toBe("bs");
+    expect(detectOsLanguage(["bs"])).toBe("bs");
+    expect(detectOsLanguage(["bs-Latn", "hr-HR"])).toBe("bs");
+    expect(detectOsLanguage(["bs-Latn-BA"])).toBe("bs");
+    expect(resolveLanguage(null, ["bs-BA", "en-US"])).toBe("bs");
   });
 
   it("never picks Klingon from the OS", () => {
@@ -421,6 +427,25 @@ describe("language selection", () => {
       "22 поруке",
       "12 порука",
     ]);
+  it("uses the one, few and other forms in Bosnian", async () => {
+    i18n.addResourceBundle("bs", "test", {
+      channels_one: "{{count}} kanal",
+      channels_few: "{{count}} kanala",
+      channels_other: "{{count}} kanala",
+      messages_one: "{{count}} poruka",
+      messages_few: "{{count}} poruke",
+      messages_other: "{{count}} poruka",
+    });
+    await applyLanguage("bs");
+    expect([1, 2, 5, 21, 22, 25].map((count) => i18n.t("test:messages", { count }))).toEqual([
+      "1 poruka",
+      "2 poruke",
+      "5 poruka",
+      "21 poruka",
+      "22 poruke",
+      "25 poruka",
+    ]);
+    expect(i18n.t("test:channels", { count: 11 })).toBe("11 kanala");
     await applyLanguage("en");
   });
 

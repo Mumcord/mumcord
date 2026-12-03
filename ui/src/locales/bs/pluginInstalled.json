@@ -1,0 +1,135 @@
+{
+  "listLabel": "Instalirani dodaci",
+  "empty": "Još nema dodataka.",
+  "browse": "Pregledaj dodatke",
+  "enable": "{{name}} uključen",
+  "labels": {
+    "official": "Zvanično",
+    "unofficial": "Nezvanično · {{repository}}",
+    "unofficialUnknown": "Nezvanično",
+    "developer": "Programerski dodatak",
+    "autoOff": "Isključen nakon ponovljenih rušenja",
+    "backingOff": "Ponovno pokretanje nakon rušenja",
+    "notLoaded": "Nije se mogao učitati",
+    "revoked": "Isključio Mumcord: {{reason}}",
+    "revocationWarning": "Upozorenje Mumcorda: {{reason}}",
+    "tampered": "Datoteke ovog dodatka su izmijenjene",
+    "permission": "Isključen jer je obavezna dozvola isključena"
+  },
+  "details": {
+    "open": "Detalji o dodatku {{name}}",
+    "permissions": "Dozvole",
+    "visibility": "Ko može vidjeti aktivnost ovog dodatka",
+    "visibilityOptions": {
+      "everyone": "Svi",
+      "friends": "Samo prijatelji",
+      "nobody": "Niko"
+    },
+    "notifications": "Obavještenja",
+    "pin": "Zakači verziju {{version}} (bez automatskih ažuriranja)",
+    "settings": "Postavke dodatka",
+    "diagnostics": "Dijagnostika",
+    "export": "Izvezi podatke",
+    "reset": "Poništi podatke",
+    "remove": "Ukloni",
+    "commandTaken": "/{{command}}: komandu već koristi {{plugin}}"
+  },
+  "badge": {
+    "label": "Značka prikazana pored imena",
+    "none": "Nema"
+  },
+  "diagnostics": {
+    "loading": "Učitavanje dijagnostike…",
+    "failed": "Dijagnostika se nije mogla učitati.",
+    "unknown": "Nije dostupno",
+    "ms": "{{value}} ms",
+    "cpuTime": "Procesorsko vrijeme",
+    "memory": "Memorija",
+    "peakMemory": "Najveća potrošnja memorije",
+    "droppedEvents": "Odbačeni događaji",
+    "droppedMessages": "Odbačene poruke",
+    "restarts": "Ponovna pokretanja",
+    "messagesSent": "Poslane poruke",
+    "messagesReceived": "Primljene poruke",
+    "messagesRateLimited": "Poruke zadržane zbog ograničenja brzine",
+    "messagesExpired": "Poruke kojima je istekao rok",
+    "incomingRateDropped": "Dolazne poruke odbačene zbog ograničenja brzine",
+    "incomingInvalid": "Neispravne dolazne poruke",
+    "uiFreezes": "Koliko puta se Mumcord zamrznuo dok je njegov web sadržaj bio otvoren",
+    "refusedAppMenuLabel": "Ovaj dodatak je odbijen: oznaka u meniju Aplikacije ista je kao jedna od Mumcordovih ili počinje s „Mumcord“.",
+    "fieldWithoutPermission": "Ovaj dodatak je odbijen: koristi „{{field}}“ bez dozvole „{{permission}}“.",
+    "webDisabled": "Njegov web sadržaj je isključen jer je Mumcord prestao odgovarati dok je bio otvoren.",
+    "reenableWeb": "Uključi web sadržaj",
+    "reenableFailed": "Web sadržaj se nije mogao uključiti.",
+    "log": "Zapisnik",
+    "logEmpty": "Zapisnik je prazan.",
+    "level": {
+      "debug": "Otklanjanje grešaka",
+      "info": "Informacije",
+      "warn": "Upozorenje",
+      "error": "Greška"
+    }
+  },
+  "export": {
+    "title": "Izvezi podatke dodatka {{name}}",
+    "filter": "JSON datoteka",
+    "done": "Podaci su izvezeni."
+  },
+  "reset": {
+    "title": "Poništiti podatke dodatka {{name}}?",
+    "message": "Sve što je ovaj dodatak sačuvao bit će izbrisano. Ovo se ne može poništiti.",
+    "confirm": "Poništi podatke",
+    "done": "Podaci su poništeni."
+  },
+  "remove": {
+    "title": "Ukloniti {{name}}?",
+    "deleteData": "Izbriši i njegove podatke",
+    "hint": "Zadržani podaci brišu se nakon 30 dana. Ponovo ga instaliraj prije toga da ih vratiš.",
+    "confirm": "Ukloni"
+  },
+  "errors": {
+    "enable": "Dodatak se nije mogao uključiti ni isključiti.",
+    "permissions": "Dozvola se nije mogla promijeniti.",
+    "visibility": "Vidljivost se nije mogla promijeniti.",
+    "notifications": "Obavještenja se nisu mogla promijeniti.",
+    "pin": "Verzija se nije mogla zakačiti.",
+    "export": "Podaci se nisu mogli izvesti.",
+    "reset": "Podaci se nisu mogli poništiti.",
+    "remove": "Dodatak se nije mogao ukloniti.",
+    "badge": "Značka se nije mogla promijeniti.",
+    "update": "Dodatak se nije mogao ažurirati."
+  },
+  "update": {
+    "hint": "Ažuriranje {{version}}",
+    "button": "Ažuriraj"
+  },
+  "visibilityChip": "Komunicira s drugim Mumcord korisnicima · {{visibility}}",
+  "chips": {
+    "label": "Dozvole koje koristi",
+    "uiPanel": "Panel",
+    "uiMemberBadge": "Značka člana",
+    "uiProfileCard": "Kartica profila",
+    "uiChatCard": "Kartice u chatu",
+    "uiUserMenu": "Korisnički meni",
+    "uiDialog": "Vlastiti prozor",
+    "uiWebview": "Web sadržaj",
+    "eventsSelf": "Tvoj status",
+    "eventsVoice": "Glasovna aktivnost",
+    "eventsPresence": "Dolasci i odlasci",
+    "eventsChatActivity": "Aktivnost u chatu",
+    "notify": "Obavještenja",
+    "randomBytes": "Nasumični brojevi",
+    "commands": "Komande",
+    "chatSend": "Objave u chatu",
+    "chatSupersedes": "Zamjenjuje svoj tekst",
+    "chatTriggers": "Ključne riječi",
+    "chatPatterns": "Obrasci u chatu",
+    "netHttp": "Pristup internetu",
+    "secrets": "Privjesak ključeva"
+  },
+  "offerBadge": "Nove dozvole",
+  "refused": {
+    "title": "Odbijeni dodaci",
+    "when": "Odbijen u {{time}}"
+  }
+}

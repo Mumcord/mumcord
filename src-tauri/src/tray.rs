@@ -67,6 +67,7 @@ struct Labels {
 }
 const LOCALES: [(&str, &str); 28] = [
     ("bg", include_str!("../../ui/src/locales/bg/tray.json")),
+    ("bs", include_str!("../../ui/src/locales/bs/tray.json")),
     ("cs", include_str!("../../ui/src/locales/cs/tray.json")),
     ("da", include_str!("../../ui/src/locales/da/tray.json")),
     ("de", include_str!("../../ui/src/locales/de/tray.json")),
@@ -707,6 +708,12 @@ mod tests {
         assert_eq!(labels(None, Some("tr_TR.UTF-8")).quit, turkish);
         assert_eq!(labels(None, Some("tr")).quit, turkish);
         assert_eq!(labels(Some("tr"), Some("de_DE.UTF-8")).quit, turkish);
+    fn tray_uses_bosnian_from_the_setting_or_the_system() {
+        let bosnian = labels(Some("bs"), None).quit;
+        assert_ne!(bosnian, "Quit");
+        assert_eq!(labels(None, Some("bs_BA.UTF-8")).quit, bosnian);
+        assert_eq!(labels(None, Some("bs")).quit, bosnian);
+        assert_eq!(labels(Some("bs"), Some("de_DE.UTF-8")).quit, bosnian);
     }
 
     #[test]

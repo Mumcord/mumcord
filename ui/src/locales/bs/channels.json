@@ -1,0 +1,147 @@
+{
+  "tree": {
+    "label": "Kanali",
+    "hint": "Enter: prikaži chat · Shift+Enter ili dvostruki klik: pridruži se · Strelice: pomjeranje, proširivanje, skupljanje · Tipka menija: opcije kanala · Ctrl+klik ili Ctrl+Space: izbor osoba",
+    "join": "Pridruži se",
+    "you": "(ti)",
+    "youAreHere": "ti si ovdje",
+    "people_one": "{{count}} osoba",
+    "people_few": "{{count}} osobe",
+    "people_other": "{{count}} osoba",
+    "stack": {
+      "some": "{{shown}} od {{total}} osoba: {{names}} i još {{rest}}",
+      "all_one": "{{count}} osoba: {{names}}",
+      "all_few": "{{count}} osobe: {{names}}",
+      "all_other": "{{count}} osoba: {{names}}",
+      "person": "{{name}} ({{status}})"
+    },
+    "showAll": "Prikaži sve ({{total}})",
+    "showFewer": "Prikaži manje",
+    "jump": "Idi na moj kanal",
+    "locked": "zaključan",
+    "temporary": "privremen",
+    "linked": "povezan",
+    "full": "Kanal je pun",
+    "fullPlaces": "Kanal je pun, {{places}}",
+    "places_one": "zauzeto {{taken}} od {{count}} mjesta",
+    "places_few": "zauzeto {{taken}} od {{count}} mjesta",
+    "places_other": "zauzeto {{taken}} od {{count}} mjesta"
+  },
+  "status": {
+    "listening": "samo sluša",
+    "talking": "govori",
+    "muted": "mikrofon isključen",
+    "deafened": "zvuk isključen",
+    "serverMuted": "mikrofon isključio server",
+    "serverDeafened": "zvuk isključio server",
+    "suppressed": "potisnut (ovdje ne može govoriti)",
+    "localMuted": "utišan za tebe",
+    "unregistered": "nije registrovan",
+    "prioritySpeaker": "prioritetni govornik",
+    "recording": "snima"
+  },
+  "recMark": "SNIMA",
+  "mumcordBadge": "Koristi Mumcord",
+  "botBadge": "Bot",
+  "bots": {
+    "title": "Botovi na ovom serveru ({{total}})",
+    "inChannel": "u kanalu {{channel}}",
+    "modules": {
+      "peer": "Relej",
+      "music": "Pušta muziku",
+      "history": "Historija chata",
+      "webhook": "Webhookovi"
+    }
+  },
+  "statusTip": {
+    "registered": "Registrovan na ovom serveru",
+    "listening": "Samo sluša",
+    "muted": "Mikrofon isključen",
+    "deafened": "Zvuk isključen",
+    "serverMuted": "Server je isključio mikrofon",
+    "serverDeafened": "Server je isključio zvuk",
+    "suppressed": "Potisnut – ne može govoriti u ovom kanalu",
+    "localMuted": "Utišan za tebe",
+    "unregistered": "Nije registrovan na ovom serveru (gost)",
+    "nowPlaying": "Sluša {{track}}",
+    "nowGaming": "Igra {{game}}",
+    "weakConnection": "Slaba veza – visok ping ili gubitak paketa",
+    "positional": "Pozicijski zvuk je aktivan",
+    "prioritySpeaker": "Prioritetni govornik – čuje se preko svih ostalih",
+    "recording": "Snima"
+  },
+  "announce": {
+    "joined": "{{name}} je došao/la u tvoj kanal",
+    "left": "{{name}} je napustio/la tvoj kanal",
+    "talking": "{{name}} govori"
+  },
+  "errors": {
+    "joinDenied": "Nemaš dozvolu za ulazak u ovaj kanal.",
+    "joinFailed": "Pridruživanje kanalu nije uspjelo. Pokušaj ponovo.",
+    "notConnected": "Nisi povezan/a sa serverom.",
+    "moveFailed": "Ova osoba se nije mogla premjestiti."
+  },
+  "empty": {
+    "disconnected": "Nije povezano. Izaberi server da vidiš njegove kanale.",
+    "loading": "Učitavanje kanala…",
+    "syncingBig": "Sinhronizacija velikog servera…"
+  },
+  "search": {
+    "label": "Traži kanale i osobe",
+    "clear": "Obriši pretragu",
+    "empty": "Nijedan kanal ni osoba ne odgovaraju upitu „{{query}}“.",
+    "count": "{{channels}}, {{people}}",
+    "channels_one": "{{count}} kanal",
+    "channels_few": "{{count}} kanala",
+    "channels_other": "{{count}} kanala",
+    "people_one": "{{count}} osoba",
+    "people_few": "{{count}} osobe",
+    "people_other": "{{count}} osoba",
+    "shortcut": "Ctrl K"
+  },
+  "section": {
+    "state": {
+      "connected": "Povezano",
+      "connecting": "Povezivanje",
+      "reconnecting": "Ponovno povezivanje…",
+      "disconnected": "Veza prekinuta"
+    },
+    "online": "Na mreži: {{count}}",
+    "onlinePing": "Na mreži: {{count}} · {{ping}} ms"
+  },
+  "moveTo": {
+    "title": "Premjesti osobe",
+    "channel": "Kanal",
+    "search": "Traži kanale",
+    "noMatch": "Nijedan kanal ne odgovara.",
+    "hint": "Izaberi kanal u koji se osobe trebaju premjestiti.",
+    "from": "Iz kanala {{channel}}",
+    "question": "Premjestiti {{people}} iz kanala {{from}} u {{to}}?",
+    "questionNoSource": "Premjestiti {{people}} u {{to}}?",
+    "confirm": "Premjesti",
+    "failed": "Neke osobe se nisu mogle premjestiti.",
+    "resultTitle": "Premještanje osoba",
+    "resultAll": "Premješteno: {{people}} u kanal {{channel}}.",
+    "resultSome": "Premješteno {{moved}} od {{people}} u kanal {{channel}}. Ostali su odbijeni.",
+    "busy": "Premještanje osoba je već u toku…"
+  },
+  "drag": {
+    "into": "Premjesti u kanal {{channel}}",
+    "above": "Postavi iznad kanala {{channel}}",
+    "below": "Postavi ispod kanala {{channel}}",
+    "self": "Ne može ući u sam sebe",
+    "subChannel": "Ne može ući u vlastiti podkanal",
+    "confirmTitle": "Premjestiti „{{channel}}“?",
+    "alongAll": "{{channel}}, njegovi podkanali ({{subChannels}}) i osobe ({{people}}) premještaju se zajedno.",
+    "alongSubChannels": "{{channel}} i njegovi podkanali ({{subChannels}}) premještaju se zajedno.",
+    "alongPeople": "{{channel}} i osobe u njemu ({{people}}) premještaju se zajedno.",
+    "alongNone": "Premješta se samo {{channel}}; prazan je.",
+    "subChannels_one": "{{count}} podkanal",
+    "subChannels_few": "{{count}} podkanala",
+    "subChannels_other": "{{count}} podkanala",
+    "pathTo": "u",
+    "confirm": "Premjesti",
+    "failedTitle": "Premještanje kanala {{channel}} nije uspjelo",
+    "refusedParent": "Nemaš dozvolu za premještanje kanala u {{channel}}."
+  }
+}
