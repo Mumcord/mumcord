@@ -14,6 +14,7 @@
       "specs/plugins11/stage.e2e.ts",
       "specs/positional/positional.e2e.ts",
       "specs/servers/multi-server.e2e.ts",
+      "specs/servers/context-actions.e2e.ts",
       "specs/servers/public-server-browser.e2e.ts",
       "specs/wizard/ac-1.1-create-identity.e2e.ts"
     ],

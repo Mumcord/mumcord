@@ -31,6 +31,9 @@ import type {
 import { parseMumbleLink } from "../features/chat/mumbleLink";
 import type {
   AcceptedConversation,
+  ContextAction,
+  ContextActionResult,
+  ContextActionTarget,
   RegisteredUserEntry,
   BlockedUser,
   ActiveAudioProfile,
@@ -141,6 +144,21 @@ export interface MockOptions {
 }
 
 /** Test and dev controls on top of the normal API. */
+/** The entries of the spec 24 test script, plus one overlong label (mockup panel 2). */
+const MOCK_CONTEXT_ACTIONS: readonly ContextAction[] = [
+  { key: 1, label: "Show stats", server: false, channel: false, user: true },
+  { key: 2, label: "Start trivia round", server: false, channel: true, user: false },
+  { key: 3, label: "Show server rules", server: true, channel: false, user: false },
+  { key: 4, label: "Ping", server: true, channel: true, user: true },
+  {
+    key: 5,
+    label: "Remove all inactive players from every channel and send a summary to the moderators",
+    server: false,
+    channel: true,
+    user: false,
+  },
+];
+
 export interface MockControls {
   emit<K extends EventName>(event: K, payload: EventPayloads[K]): void;
   /** Makes the next call of `command` fail with the given error. */
@@ -168,6 +186,13 @@ export interface MockControls {
     holderName: string,
     lines: readonly { senderName: string; body: string; sentAt: string }[],
   ): void;
+  /**
+   * The server (default: the current one) announces these menu entries for its connection
+   * (spec 24); the mock hands them to the UI at once, as one `contextActionsChanged`.
+   */
+  setContextActions(actions: readonly ContextAction[], serverId?: number): void;
+  /** The clicks on server entries the mock "sent", oldest first. */
+  contextActionClicks(): readonly { serverId: number; key: number; target: ContextActionTarget }[];
   /** Simulates a dropped connection; the mock enters `reconnecting`. */
   loseConnection(): void;
   /** Ends a reconnect attempt successfully. */
@@ -1692,6 +1717,28 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     return direct || relay ? null : { blocked: "consentOff", relayReason: null };
   }
 
+  // Server menu entries (spec 24): `?mockContextActions` gives every connection the entries of
+  // the spec's test script, for trying and photographing the menus.
+  const mockContextActions = new URLSearchParams(window.location.search).has("mockContextActions");
+  const contextActions = new Map<number, readonly ContextAction[]>();
+  const contextActionClicks: { serverId: number; key: number; target: ContextActionTarget }[] = [];
+  function setContextActions(serverId: number, actions: readonly ContextAction[]): void {
+    contextActions.set(serverId, actions);
+    emit("contextActionsChanged", { serverId, actions: [...actions] });
+  }
+  function triggerContextAction(
+    serverId: number,
+    key: number,
+    target: ContextActionTarget,
+  ): ContextActionResult {
+    if (sessions.get(serverId)?.state.state !== "connected") return "notConnected";
+    const place = target.kind === "person" ? "user" : target.kind;
+    const action = contextActions.get(serverId)?.find((a) => a.key === key);
+    if (action?.[place] !== true) return "gone";
+    contextActionClicks.push({ serverId, key, target });
+    return "sent";
+  }
+
   function setRelay(serverId: number, info: RelayInfo): void {
     relays.set(serverId, info);
     emit("relayChanged", { serverId, info });
@@ -2337,6 +2384,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     setState({ state: "connected", serverId });
     emitServer("transportChanged", { transport: "udp" });
     emit("serverSynced", { snapshot: requireSnapshot() });
+    if (mockContextActions) setContextActions(serverId, MOCK_CONTEXT_ACTIONS);
     // The demo seeds show the media views with the mock's own fictional data (issue #163).
     if (mediaDemo.share !== null) emitServer("screenSharesChanged", { shares: [mediaDemo.share] });
     if (mediaDemo.party !== null) emitServer("watchPartyChanged", { party: mediaDemo.party });
@@ -4946,6 +4994,8 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       return Promise.resolve({ kind: "done", moved, total });
     },
     userStatsWatch: () => Promise.resolve(null),
+    triggerContextAction: (serverId, key, target) =>
+      Promise.resolve(triggerContextAction(serverId, key, target)),
     p2pConsentDecide: (allow) => {
       settings = { ...settings, allowDirectConnections: allow ? "yes" : "no" };
       return Promise.resolve(null);
@@ -5477,6 +5527,10 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       }
       return message;
     },
+    setContextActions: (actions, serverId = currentServerId) => {
+      setContextActions(serverId, actions);
+    },
+    contextActionClicks: () => [...contextActionClicks],
     loseConnection: () => {
       focused();
       const snap = requireSnapshot();

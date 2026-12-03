@@ -221,6 +221,7 @@ impl Inner {
         let mut listen_gains: HashMap<u32, (f32, bool)> = HashMap::new();
         loop {
             let permissions_due = permissions.deadline();
+            let actions_due = lock(&self.context_actions).deadline(server_id);
             let voice_event = async {
                 match voice_rx.as_mut() {
                     Some(rx) => rx.recv().await,
@@ -279,6 +280,15 @@ impl Inner {
                     if let Some(channels) = permissions.take() {
                         self.emit_permissions(&ctx, &channels);
                     }
+                }
+                _ = tokio::time::sleep_until(actions_due.unwrap_or_else(tokio::time::Instant::now)),
+                    if actions_due.is_some() =>
+                {
+                    crate::context_actions::flush(
+                        &self.context_actions,
+                        &ctx,
+                        tokio::time::Instant::now(),
+                    );
                 }
                 Some(event) = voice_event => match event {
                     // Only the pipeline's server plays voice; read-only servers send none.

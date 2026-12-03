@@ -125,6 +125,11 @@ impl Inner {
             crate::history_sync::on_disconnect(&self.history_sync, server_id);
             self.history_images.reset(server_id);
             crate::banlist::on_disconnect(&self.ban_lists, server_id);
+            if crate::context_actions::on_disconnect(&self.context_actions, server_id) {
+                self.events
+                    .for_server(server_id)
+                    .emit(EngineEvent::ContextActionsChanged(Vec::new()));
+            }
             crate::admin::on_disconnect(&self.admin, server_id);
             crate::channel_admin::on_disconnect(&self.channel_admin, server_id);
             crate::channel_acl::on_disconnect(&self.channel_acls, server_id);

@@ -16,6 +16,7 @@ import {
 } from "../listen";
 import { EyeIcon } from "../follow/EyeIcon";
 import { adminEntry } from "../admin/adminMenu";
+import { serverActionItems, useServerActions } from "../contextactions";
 import { refusalText } from "../channeladmin/channelAdminModel";
 import { ChannelWindow } from "../channeladmin/ChannelWindow";
 import { DeleteChannelDialog } from "../channeladmin/DeleteChannelDialog";
@@ -84,6 +85,7 @@ export function useChannelActions(
   const listen = useListenControl(channelId);
   const { t: tListen } = useTranslation("listen");
   const audioKind = profileKind(useChannelAudioProfile(server.serverId, channelId));
+  const serverActions = useServerActions(server.serverId, { kind: "channel", channelId });
   const [dialog, setDialog] = useState<DialogKind | null>(() => {
     const rights = server.channels.get(channelId);
     const allowed =
@@ -408,6 +410,10 @@ export function useChannelActions(
     infoItem,
     moveItem,
     clearItem,
+    // The server's own entries (spec 24): after Mumcord's items, before Admin ▸.
+    ...serverActionItems(serverActions, () => {
+      closeMenu(true);
+    }),
     admin,
   ].filter((item): item is MenuItem => item !== null);
   // "Join channel" stands apart from the rest, like in the mockup.

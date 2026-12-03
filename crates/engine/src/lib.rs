@@ -12,6 +12,7 @@ pub mod channel_acl;
 pub mod channel_admin;
 pub mod chat;
 mod companion;
+pub mod context_actions;
 pub mod crash;
 pub mod diag;
 pub mod echo_reference;
@@ -70,6 +71,7 @@ pub use chat::{
     ChatMessageView, HistoryScope, MessageChange, PendingChangeKind, PendingChangeState,
     PendingChangeView, QuoteRef,
 };
+pub use context_actions::{ContextActionView, ContextTarget, TriggerOutcome};
 pub use follow::FollowAllSummary;
 pub use friends::{FriendPresence, FriendView};
 pub use ingame_overlay::{

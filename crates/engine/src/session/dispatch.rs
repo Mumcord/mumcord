@@ -359,6 +359,12 @@ impl Inner {
                     shown.as_deref(),
                 );
             }
+            Event::ContextAction(change) => crate::context_actions::on_change(
+                &self.context_actions,
+                ctx,
+                change,
+                tokio::time::Instant::now(),
+            ),
             Event::ServerConfigUpdated(_) | Event::Disconnected(_) => {}
         }
         extension::on_event(ctx, &event);

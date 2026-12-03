@@ -28,6 +28,7 @@ bytes.workspace = true
 ammonia.workspace = true
 html5ever.workspace = true
 regex.workspace = true
+unicode-segmentation.workspace = true
 reqwest.workspace = true
 # Crash reports: naming the native stack at the next start (#568).
 object.workspace = true

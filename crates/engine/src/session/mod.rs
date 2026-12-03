@@ -265,6 +265,8 @@ struct Inner {
     user_stats: Mutex<crate::stats::UserStatsHub>,
     /// Ban lists held in memory while the Server administration window is open (issue #254).
     ban_lists: Mutex<crate::banlist::BanLists>,
+    /// Menu entries the servers announced for their connection (spec 24).
+    context_actions: Mutex<crate::context_actions::ContextActions>,
     /// What the open kick and ban dialogs hold per connection (issue #253).
     admin: Mutex<crate::admin::Admin>,
     channel_admin: Mutex<crate::channel_admin::ChannelAdmin>,
@@ -553,6 +555,7 @@ impl Engine {
             now_gaming: Mutex::new(crate::now_gaming::NowGaming::new(settings.now_gaming)),
             user_stats: Mutex::default(),
             ban_lists: Mutex::default(),
+            context_actions: Mutex::default(),
             admin: Mutex::default(),
             channel_admin: Mutex::default(),
             listened: Mutex::default(),

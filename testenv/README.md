@@ -94,3 +94,17 @@ An optional [mumbot](https://github.com/Mumcord/mumbot) next to `v15` for the pl
 - Version: the image tag in `docker-compose.yml` and `scripts/mumbot.env` move together. The bot needs the `v15` certificate set `A` (the default); after `up.sh v15 --cert B` rerun `mumbot/up.sh` with `CERT_SET=B`.
 - Port: `MUMBOT_PORT` (default 8081).
 - `up.sh` fetches the tester build of mumbot only to register the bot (`MUMBOT_BIN` overrides).
+
+## Context-action test script (server-defined menu entries)
+
+Server-defined menu entries ("context actions", spec 24) only exist when a server admin runs a script against the server's Ice interface; a plain server never sends any. For the tests, `v15` has Ice switched on and `ctxactions/` holds a small Python script in its own container that plays that admin's script. Test-only: nothing in Mumcord depends on Ice or on this script, and no other service changes.
+
+    testenv/up.sh v15
+    testenv/ctxactions/up.sh      # builds and starts the script, waits for its control endpoint
+    testenv/ctxactions/down.sh    # stops it; v15 keeps running
+
+- Ice on `v15`: `tcp -h 0.0.0.0 -p 6502`, reachable only inside the compose network (the port is not published). The write secret is `ICE_SECRET` from `.env` (placeholder in `.env.example`); without one, `env.sh` derives it from `SUPERUSER_PASSWORD`, so older `.env` files keep working.
+- The script (`ctxactions/ctxactions.py`, Debian `python3-zeroc-ice`, Ice 3.7 like the server; `MumbleServer.ice` copied from Mumble v1.5.735) announces the entries of `ctxactions/entries.json` to every user who connects and to users already connected when it starts: "Show stats" (person), "Start trivia round" (channel), "Show server rules" (server), "Ping" (all three). It records every click and answers it with a private message "Context action <action> received (session <n>, channel <m>)". Mumcord does not show private messages without a sender yet, so the answer is not visible in the client.
+- Control endpoint (JSON, loopback only, no authentication): `http://127.0.0.1:64760` (`MUMCORD_PORT_BASE` + 22). `GET /health`, `GET /clicks`, `POST /clicks/clear`, `POST /add {"entries": [{"action", "text", "context"}], "session": n|null}`, `POST /remove {"action"}`, `POST /flood {"action", "text", "context", "session", "count"}`, `POST /defaults {"entries": [...]}`. Example: `curl -s http://127.0.0.1:64760/clicks`.
+- The server itself refuses entries whose context names no known place (`InvalidCallbackException`), so a test cannot send those through Ice.
+- Live engine tests: `MUMCORD_LIVE=1 cargo test -p mumcord-engine --features test-backend --test live_context_actions -- --ignored --test-threads=1`.

@@ -1,0 +1,7 @@
+{
+  "heading": "Serveråtgärder",
+  "groupLabel": "Serveråtgärder från {{server}}",
+  "sent": "Skickat till servern",
+  "tooFast": "Vänta en stund innan du skickar en ny serveråtgärd.",
+  "gone": "Den här serveråtgärden är inte längre tillgänglig."
+}

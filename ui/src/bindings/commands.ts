@@ -1219,6 +1219,11 @@ export const commands = {
 	 */
 	userStatsWatch: (serverId: number, sessions: number[], options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("user_stats_watch", { serverId, sessions }, options)),
 	/**
+	 *  Sends a click on entry `key` of the server for `target`. Only the server's identifier for the
+	 *  entry and the one target are sent.
+	 */
+	triggerContextAction: (serverId: number, key: number, target: ContextActionTarget, options?: InvokeOptions) => typedError<ContextActionResult, ApiError>(__TAURI_INVOKE("trigger_context_action", { serverId, key, target }, options)),
+	/**
 	 *  Stores the answer to `directConsentRequired` as `allowDirectConnections` and continues or
 	 *  drops the waiting direct connection.
 	 */
@@ -1559,6 +1564,7 @@ export const events = {
 	closeRequested: makeEvent<CloseRequested, CloseRequested>("close-requested"),
 	companionUpdatesChanged: makeEvent<CompanionUpdatesChanged, CompanionUpdatesChanged>("companion-updates-changed"),
 	connectionStateChanged: makeEvent<ConnectionStateChanged, ConnectionStateChanged>("connection-state-changed"),
+	contextActionsChanged: makeEvent<ContextActionsChanged, ContextActionsChanged>("context-actions-changed"),
 	deepLinkOpened: makeEvent<DeepLinkOpened, DeepLinkOpened>("deep-link-opened"),
 	defaultAvatarSkipped: makeEvent<DefaultAvatarSkipped, DefaultAvatarSkipped>("default-avatar-skipped"),
 	directConsentRequired: makeEvent<DirectConsentRequired, DirectConsentRequired>("direct-consent-required"),
@@ -2578,6 +2584,45 @@ export type ConnectionStats = {
 export type Consent = 
 /**  Not asked yet. */
 "unset" | "yes" | "no";
+
+/**  One entry of the server, in the server's order. */
+export type ContextAction = {
+	/**
+	 *  Mumcord's number for the entry within the connection; pass it to
+	 *  `trigger_context_action`. A replaced entry gets a new key.
+	 */
+	key: number,
+	/**
+	 *  Untrusted plain text from the server (control and direction characters removed, at most
+	 *  100 characters). Render as text, never as HTML, and never translate it.
+	 */
+	label: string,
+	/**  Belongs in the server menu. */
+	server: boolean,
+	/**  Belongs in every channel menu of the server. */
+	channel: boolean,
+	/**  Belongs in every person menu of the server. */
+	user: boolean,
+};
+
+/**  What became of a click; the UI turns it into a toast. */
+export type ContextActionResult = "sent" | 
+/**  The entry, its place or the target no longer exists; nothing was sent. */
+"gone" | 
+/**  More than 5 clicks within 10 seconds on this server; nothing was sent. */
+"tooFast" | "notConnected";
+
+/**  What a click is aimed at. */
+export type ContextActionTarget = { kind: "server" } | { kind: "channel"; channelId: number } | { kind: "person"; session: number };
+
+/**
+ *  The server's entries changed (at most 4 times per second per server). An empty list after a
+ *  disconnect: the connection's entries are gone.
+ */
+export type ContextActionsChanged = {
+	serverId: number,
+	actions: ContextAction[],
+};
 
 /**  A chat conversation: a channel or a private chat with one person. */
 export type Conversation = { kind: "channel"; channelId: number } | 

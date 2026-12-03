@@ -1,0 +1,7 @@
+{
+  "heading": "Akce serveru",
+  "groupLabel": "Akce ze serveru {{server}}",
+  "sent": "Odesláno na server",
+  "tooFast": "Chvíli počkej, než odešleš další akci serveru.",
+  "gone": "Tato akce serveru už není dostupná."
+}

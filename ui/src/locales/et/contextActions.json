@@ -1,0 +1,7 @@
+{
+  "heading": "Serveri toimingud",
+  "groupLabel": "Serveri {{server}} toimingud",
+  "sent": "Serverisse saadetud",
+  "tooFast": "Oota hetk, enne kui saadad järgmise serveri toimingu.",
+  "gone": "See serveri toiming pole enam saadaval."
+}

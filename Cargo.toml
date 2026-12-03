@@ -29,7 +29,7 @@ repository = "https://github.com/Mumcord/mumcord"
 [workspace.dependencies]
 # The Mumble protocol (control channel, state, voice transport); it started as crates/protocol and
 # now lives in its own repository (https://github.com/Mumcord/mumble-client-protocol).
-mumble-client-protocol = "0.2.1"
+mumble-client-protocol = "0.3.0"
 
 # Internal crates
 # The version is the minor series: crates.io needs it for the publish of the crates that depend on it (mumcord-audio, mumcord-p2p, mumcord-plugins, mumcord-plugin), and it only changes with a minor/major bump.
@@ -223,6 +223,9 @@ psl = "2"
 # Vorbis decoding for plugin sound effects (WAV is covered by hound)
 lewton = "0.10"
 regex-syntax = "0.8"
+# Cutting server context-action labels at whole user-perceived characters (spec 24); already
+# comes in via other crates.
+unicode-segmentation = "1.13"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
 
 # In-game overlay (FR-1.46b): glyph rasterizing in the game-side renderer, Vulkan bindings for
