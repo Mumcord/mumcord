@@ -3954,8 +3954,18 @@ export type MumblePlugin = {
 	status: MumblePluginStatus,
 	/**  The user's switch. It stays on while the global switch keeps the plugin stopped. */
 	enabled: boolean,
-	/**  The switches of phase B; all off after install. */
+	/**  The permission switches; all off after install. */
 	permissions: MumblePluginPermissionSet,
+	/**
+	 *  The one-time confirmation of "Audio access" was shown (FR-19.51e); until then the UI
+	 *  asks before it turns the switch on.
+	 */
+	audioConfirmed: boolean,
+	/**
+	 *  Mumcord turned "Audio access" off because the plugin was too slow (FR-19.51b); stays
+	 *  until the user turns it on again.
+	 */
+	audioTooSlow: boolean,
 	/**  It runs and delivers positions for positional audio (FR-19.49). */
 	deliveringPositions: boolean,
 	/**
@@ -3967,7 +3977,7 @@ export type MumblePlugin = {
 
 /**  What the approved library of a plugin can ask for (FR-19.11). */
 export type MumblePluginAbilityList = {
-	/**  Audio access, which Mumcord does not offer yet. */
+	/**  Audio access: at least one of the three audio callbacks. */
 	audio: boolean,
 	keyboard: boolean,
 	positional: boolean,
@@ -4031,9 +4041,9 @@ export type MumblePluginInstallCandidate = {
 };
 
 /**  One switch of [`MumblePluginPermissionSet`]. */
-export type MumblePluginPermissionKind = "act" | "messages" | "keyboard" | "positional";
+export type MumblePluginPermissionKind = "act" | "messages" | "keyboard" | "positional" | "audio";
 
-/**  The per-plugin switches of phase B (spec 19, section 3). */
+/**  The per-plugin switches of phases B and C (spec 19, section 3). */
 export type MumblePluginPermissionSet = {
 	/**  "Act for me": actions on the user's behalf and changed settings. */
 	act: boolean,
@@ -4043,6 +4053,8 @@ export type MumblePluginPermissionSet = {
 	keyboard: boolean,
 	/**  "Positional data": a game's position for positional audio. */
 	positional: boolean,
+	/**  "Audio access": the microphone, every voice and the final mix (phase C). */
+	audio: boolean,
 };
 
 /**  The installed plugin an inspected file would replace. */

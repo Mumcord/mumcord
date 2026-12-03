@@ -199,7 +199,7 @@ impl From<MumblePluginError> for ApiError {
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct MumblePluginAbilityList {
-    /// Audio access, which Mumcord does not offer yet.
+    /// Audio access: at least one of the three audio callbacks.
     pub audio: bool,
     pub keyboard: bool,
     pub positional: bool,
@@ -285,8 +285,14 @@ pub struct MumblePlugin {
     pub status: MumblePluginStatus,
     /// The user's switch. It stays on while the global switch keeps the plugin stopped.
     pub enabled: bool,
-    /// The switches of phase B; all off after install.
+    /// The permission switches; all off after install.
     pub permissions: MumblePluginPermissionSet,
+    /// The one-time confirmation of "Audio access" was shown (FR-19.51e); until then the UI
+    /// asks before it turns the switch on.
+    pub audio_confirmed: bool,
+    /// Mumcord turned "Audio access" off because the plugin was too slow (FR-19.51b); stays
+    /// until the user turns it on again.
+    pub audio_too_slow: bool,
     /// It runs and delivers positions for positional audio (FR-19.49).
     pub delivering_positions: bool,
     /// The plugin says an update is available here (FR-19.57): an `https://` address of at
@@ -294,7 +300,7 @@ pub struct MumblePlugin {
     pub update_url: Option<String>,
 }
 
-/// The per-plugin switches of phase B (spec 19, section 3).
+/// The per-plugin switches of phases B and C (spec 19, section 3).
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct MumblePluginPermissionSet {
@@ -306,6 +312,8 @@ pub struct MumblePluginPermissionSet {
     pub keyboard: bool,
     /// "Positional data": a game's position for positional audio.
     pub positional: bool,
+    /// "Audio access": the microphone, every voice and the final mix (phase C).
+    pub audio: bool,
 }
 
 /// One switch of [`MumblePluginPermissionSet`].
@@ -316,6 +324,7 @@ pub enum MumblePluginPermissionKind {
     Messages,
     Keyboard,
     Positional,
+    Audio,
 }
 
 impl From<MumblePluginPermissionKind> for MumblePluginPermission {
@@ -325,6 +334,7 @@ impl From<MumblePluginPermissionKind> for MumblePluginPermission {
             MumblePluginPermissionKind::Messages => Self::Messages,
             MumblePluginPermissionKind::Keyboard => Self::Keyboard,
             MumblePluginPermissionKind::Positional => Self::Positional,
+            MumblePluginPermissionKind::Audio => Self::Audio,
         }
     }
 }
@@ -351,7 +361,10 @@ impl From<MumblePluginView> for MumblePlugin {
                 messages: v.permissions.messages,
                 keyboard: v.permissions.keyboard,
                 positional: v.permissions.positional,
+                audio: v.permissions.audio,
             },
+            audio_confirmed: v.audio_confirmed,
+            audio_too_slow: v.audio_too_slow,
             delivering_positions: v.delivering_positions,
             update_url: v.update_url,
         }
@@ -858,14 +871,18 @@ mod tests {
             permissions: mumcord_engine::mumble_plugins::MumblePluginPermissions {
                 act: true,
                 keyboard: true,
+                audio: true,
                 ..Default::default()
             },
+            audio_confirmed: true,
+            audio_too_slow: false,
             delivering_positions: false,
             update_url: Some("https://example.org/<b>new</b>".into()),
         };
         let plugin = MumblePlugin::from(view);
         assert!(plugin.permissions.act && plugin.permissions.keyboard);
         assert!(!plugin.permissions.messages && !plugin.permissions.positional);
+        assert!(plugin.permissions.audio && plugin.audio_confirmed && !plugin.audio_too_slow);
         assert_eq!(
             plugin.update_url.as_deref(),
             Some("https://example.org/<b>new</b>")
