@@ -1792,7 +1792,38 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     const action = contextActions.get(serverId)?.find((a) => a.key === key);
     if (action?.[place] !== true) return "gone";
     contextActionClicks.push({ serverId, key, target });
+    replyAsServer(serverId, `Context action "${action.label}" received`);
     return "sent";
+  }
+
+  /** The conversation open in the chat column per server (`conversationShown`). */
+  const shownConversations = new Map<number, Conversation>();
+
+  /**
+   * Like a server script answering a click (spec 24 FR-24.22): a message without sender goes to
+   * the open conversation, or to the root channel's chat when none is open.
+   */
+  function replyAsServer(serverId: number, text: string): void {
+    if (serverId !== currentServerId) return;
+    const message: ChatMessage = {
+      id: String(nextMessageId++),
+      conversation: shownConversations.get(serverId) ?? { kind: "channel", channelId: 0 },
+      senderName: "",
+      senderCertHash: null,
+      senderSession: null,
+      own: false,
+      sentAt: new Date().toISOString(),
+      body: text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"),
+      dismissedPreviews: [],
+      syncedFrom: null,
+      editedAt: null,
+      deletedAt: null,
+      quoteKeys: [],
+      pending: null,
+      file: null,
+    };
+    store(message);
+    emitServer("messageReceived", { message });
   }
 
   function setRelay(serverId: number, info: RelayInfo): void {
@@ -3988,6 +4019,14 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       syncListeners(snap);
       emitServer("followedChannelsChanged", { channelIds: [] });
       return Promise.resolve(null);
+    },
+    conversationShown: (serverId, conversation, shown) => {
+      const open = shownConversations.get(serverId);
+      if (shown) shownConversations.set(serverId, conversation);
+      else if (open && conversationKey(open) === conversationKey(conversation)) {
+        shownConversations.delete(serverId);
+      }
+      return Promise.resolve();
     },
     conversationMarkRead: (serverId, conversation) => {
       requireSession(serverId);

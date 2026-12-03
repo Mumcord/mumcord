@@ -792,3 +792,19 @@ describe("MessageList follows the bottom when content grows (F40)", () => {
     expect(list.scrollTop).toBe(50);
   });
 });
+
+describe("MessageList server messages", () => {
+  it("shows a message without sender as from Server, sanitized (FR-24.23)", () => {
+    const fromServer: ChatMessage = {
+      ...message("9", "", 1, 'Stats: <b>3</b><img src="x" onerror="alert(1)">'),
+      senderCertHash: null,
+    };
+    const { container } = renderList("cozy", [...MESSAGES, fromServer]);
+    const sender = container.querySelector(".chat-message__sender--server");
+    expect(sender).toHaveTextContent("Server");
+    const items = screen.getAllByRole("listitem");
+    const last = items[items.length - 1];
+    expect(last).toHaveTextContent("Stats: 3");
+    expect(last?.querySelector("[onerror]")).toBeNull();
+  });
+});

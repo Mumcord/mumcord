@@ -16,6 +16,7 @@ import { describeSendError } from "./errors";
 import { quoteFor, quoteHtml, type ReplyQuote } from "./reply";
 import { sendOwn } from "./sendMessage";
 import { editedBody, hasKeptPicture, typedToHtml, type EditableParts } from "./typedText";
+import { senderLabel } from "./serverSender";
 
 /** One image in the attachment tray: being processed, or ready to send. */
 export interface Attachment {
@@ -333,7 +334,7 @@ export function useComposer(
     saving.current = true;
     const serverId = shownServerId();
     // The words replies quote from the version that is replaced; the engine keys them (FR-21.40).
-    const replaced = quoteFor(message, message.senderName, t("reply.image")).snippet;
+    const replaced = quoteFor(message, senderLabel(message), t("reply.image")).snippet;
     getApi()
       .editMessage(serverId, message.id, html, replaced)
       .then(

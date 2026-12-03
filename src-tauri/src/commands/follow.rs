@@ -91,6 +91,20 @@ pub fn channel_unfollow_all(engine: State<'_, Engine>, server_id: ServerId) -> A
     Ok(engine.channel_unfollow_all(to_engine_server_id(server_id))?)
 }
 
+/// Tells the backend which conversation is open in the chat column (`shown`) or that it
+/// closed. Messages from the server itself that name no channel are placed there (spec 24
+/// FR-24.22).
+#[tauri::command]
+#[specta::specta]
+pub fn conversation_shown(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    conversation: Conversation,
+    shown: bool,
+) {
+    engine.conversation_shown(to_engine_server_id(server_id), conversation.into(), shown);
+}
+
 /// Resets the unread count of a conversation.
 #[tauri::command]
 #[specta::specta]

@@ -25,6 +25,7 @@ import {
 } from "./notificationStore";
 import { hasImage, plainPreview } from "./preview";
 import { readMessageAloud } from "../readAloud/readMessage";
+import { senderLabel } from "../chat/serverSender";
 
 export interface IncomingContext {
   t: TFunction<"notifications">;
@@ -54,14 +55,15 @@ export function noticeTexts(
 ): NoticeTexts {
   const { conversation } = message;
   const isChannel = conversation.kind === "channel";
-  const name = isChannel ? channelLabel(serverId, conversation.channelId, t) : message.senderName;
+  const sender = senderLabel(message);
+  const name = isChannel ? channelLabel(serverId, conversation.channelId, t) : sender;
   const what =
     count === 1 ? name : t(isChannel ? "groupedChannel" : "groupedPrivate", { count, name });
   const summary = server === undefined ? what : t("withServer", { server, what });
   const preview = plainPreview(message.body) || (hasImage(message.body) ? t("image") : "");
   let body = preview;
-  if (mentioned) body = t("mentionLine", { sender: message.senderName, preview });
-  else if (isChannel) body = t("line", { sender: message.senderName, preview });
+  if (mentioned) body = t("mentionLine", { sender, preview });
+  else if (isChannel) body = t("line", { sender, preview });
   return { summary, body };
 }
 

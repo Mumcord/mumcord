@@ -17,6 +17,7 @@ import {
 } from "../../api";
 import { conversationKey, subscribeSent } from "../chat";
 import { hasImage, plainPreview } from "../notifications/preview";
+import { isFromServer } from "../chat/serverSender";
 
 /** The newest message of one private conversation, as plain text. */
 export interface LastMessage {
@@ -81,7 +82,9 @@ function record(serverId: number, message: ChatMessage): void {
   const key = conversationKey(message.conversation);
   const server = state.last.get(serverId) ?? new Map<string, LastMessage>();
   const old = server.get(key);
-  const next = toLast(message, message.own ? (old?.peerName ?? null) : message.senderName);
+  // The server's own messages never rename the partner (FR-24.25).
+  const keepName = message.own || isFromServer(message);
+  const next = toLast(message, keepName ? (old?.peerName ?? null) : message.senderName);
   if (old && old.at > next.at) return;
   setServer(serverId, new Map(server).set(key, next));
 }

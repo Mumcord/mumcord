@@ -74,6 +74,14 @@ pub struct ChatMessageView {
     pub pending: Option<PendingChangeView>,
 }
 
+impl ChatMessageView {
+    /// A message from the server itself (spec 24 FR-24.23): no sender name and no certificate.
+    /// People always have a name.
+    pub fn is_from_server(&self) -> bool {
+        !self.own && self.sender_name.is_empty() && self.sender_cert_hash.is_none()
+    }
+}
+
 /// What `history_clear` removes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HistoryScope {
@@ -95,6 +103,11 @@ enum UnreadKey {
 static UNREAD: LazyLock<Mutex<HashMap<(ServerId, UnreadKey), u32>>> =
     LazyLock::new(Default::default);
 static TRANSIENT_IDS: AtomicU64 = AtomicU64::new(1);
+/// The conversation open in the chat column per server; messages from the server itself that
+/// name no channel go there (spec 24 FR-24.22).
+static SHOWN: LazyLock<Mutex<HashMap<ServerId, ConversationRef>>> = LazyLock::new(Default::default);
+/// Mumble's root channel always has id 0.
+const ROOT_CHANNEL: u32 = 0;
 
 pub(crate) fn now_millis() -> UnixMillis {
     SystemTime::now()
@@ -113,8 +126,7 @@ enum Route {
 fn route(state: &ServerState, msg: &TextMessage) -> Option<Route> {
     let t = &msg.target;
     if t.channels.is_empty() && t.trees.is_empty() {
-        // Private messages without a sender come from server scripts; there is no one to
-        // answer, so there is no conversation to put them in.
+        // Messages without a sender and without channels are placed by `on_server_message`.
         return msg
             .actor
             .filter(|_| !t.sessions.is_empty())
@@ -136,6 +148,79 @@ fn route(state: &ServerState, msg: &TextMessage) -> Option<Route> {
         .or_else(|| targets().next())
         .copied()
         .map(Route::Channel)
+}
+
+/// A message from the server itself (a script) that names no channel: it goes to the open
+/// conversation (spec 24 FR-24.22). Addressed to channels it follows the channel rules.
+fn is_server_message(msg: &TextMessage) -> bool {
+    msg.actor.is_none() && msg.target.channels.is_empty() && msg.target.trees.is_empty()
+}
+
+/// Where a message from the server itself goes: the conversation open for that server, or the
+/// root channel's chat when none is (or the open channel is gone).
+fn server_message_place(state: &ServerState, shown: Option<ConversationRef>) -> ConversationRef {
+    match shown {
+        Some(ConversationRef::Channel { channel_id })
+            if !state.channels.contains_key(&channel_id) =>
+        {
+            ConversationRef::Channel {
+                channel_id: ROOT_CHANNEL,
+            }
+        }
+        Some(conversation) => conversation,
+        None => ConversationRef::Channel {
+            channel_id: ROOT_CHANNEL,
+        },
+    }
+}
+
+fn set_shown(server_id: ServerId, conversation: ConversationRef, shown: bool) {
+    let mut open = lock(&SHOWN);
+    if shown {
+        open.insert(server_id, conversation);
+    } else if open.get(&server_id) == Some(&conversation) {
+        open.remove(&server_id);
+    }
+}
+
+fn shown_conversation(server_id: ServerId) -> Option<ConversationRef> {
+    lock(&SHOWN).get(&server_id).cloned()
+}
+
+/// Shows a message from the server itself as from "Server" in the open conversation (spec 24
+/// FR-24.22, FR-24.23). Read state and unread follow that conversation's rules.
+fn on_server_message(
+    ctx: &SessionCtx,
+    msg: &TextMessage,
+    changes: &crate::msgedit::Changes,
+) -> Option<String> {
+    let shown = shown_conversation(ctx.server_id);
+    let (conversation, counts_unread) = ctx.handle.with_state(|s| {
+        let conversation = server_message_place(s, shown);
+        let route = match conversation {
+            ConversationRef::Channel { channel_id } => Route::Channel(channel_id),
+            _ => Route::Private { session: 0 },
+        };
+        (conversation, counts_unread(s, route))
+    });
+    let message = ChatMessageView {
+        id: String::new(),
+        conversation,
+        sender_name: String::new(),
+        sender_cert_hash: None,
+        sender_session: None,
+        own: false,
+        sent_at: now_millis(),
+        body: sanitize_message_html(&msg.message),
+        dismissed_previews: Vec::new(),
+        synced_from: None,
+        file: None,
+        edited_at: None,
+        deleted_at: None,
+        quote_keys: Vec::new(),
+        pending: None,
+    };
+    deliver(ctx, changes, message, counts_unread)
 }
 
 /// Unread badges exist for private chats, the own channel and followed channels (FR-1.31).
@@ -299,6 +384,9 @@ pub(crate) fn on_text(
     files: &crate::files::FileSharing,
     changes: &crate::msgedit::Changes,
 ) -> Option<String> {
+    if is_server_message(msg) {
+        return on_server_message(ctx, msg, changes);
+    }
     let routed = ctx.handle.with_state(|s| {
         let route = route(s, msg)?;
         Some((route, is_own_sender(s, msg.sender.as_ref())))
@@ -431,8 +519,11 @@ fn remember_for_changes(
     message: &ChatMessageView,
     counted_unread: bool,
 ) {
-    // A stored message written with a certificate is found through the store.
-    if message.sender_cert_hash.is_some() && !message.id.starts_with(TRANSIENT_PREFIX) {
+    // A stored message written with a certificate is found through the store. The server's
+    // own messages have no author who could send a change (spec 24 FR-24.25).
+    if (message.sender_cert_hash.is_some() && !message.id.starts_with(TRANSIENT_PREFIX))
+        || message.is_from_server()
+    {
         return;
     }
     let part = match &message.conversation {
@@ -783,6 +874,18 @@ impl Engine {
             html,
             sent_at,
         ))
+    }
+
+    /// Tells the engine which conversation is open in the chat column of `server_id` (`shown`)
+    /// or that it closed; messages from the server itself go there (spec 24 FR-24.22). Closing
+    /// a conversation that is no longer the open one changes nothing.
+    pub fn conversation_shown(
+        &self,
+        server_id: ServerId,
+        conversation: ConversationRef,
+        shown: bool,
+    ) {
+        set_shown(server_id, conversation, shown);
     }
 
     /// Resets the unread count of a conversation (and the stored read marker of a followed
@@ -1255,6 +1358,78 @@ mod tests {
             route(&s, &text(Some(5), other_tree)),
             Some(Route::Channel(3))
         );
+    }
+
+    #[test]
+    fn server_messages_are_told_apart_by_their_targets() {
+        assert!(is_server_message(&text(None, TextTarget::user(10))));
+        assert!(is_server_message(&text(None, TextTarget::default())));
+        assert!(!is_server_message(&text(None, TextTarget::channel(1))));
+        let tree = TextTarget {
+            trees: vec![0],
+            ..Default::default()
+        };
+        assert!(!is_server_message(&text(None, tree)));
+        assert!(!is_server_message(&text(Some(5), TextTarget::user(10))));
+        // Addressed to channels, a message without sender keeps the channel rules.
+        assert_eq!(
+            route(&state(), &text(None, TextTarget::channel(2))),
+            Some(Route::Channel(2))
+        );
+    }
+
+    #[test]
+    fn server_messages_go_to_the_open_conversation_or_the_root_channel() {
+        let s = state();
+        let raid = ConversationRef::Channel { channel_id: 2 };
+        assert_eq!(server_message_place(&s, Some(raid.clone())), raid);
+        let private = ConversationRef::Private {
+            cert_hash: "aa".into(),
+        };
+        assert_eq!(server_message_place(&s, Some(private.clone())), private);
+        let guest = ConversationRef::PrivateSession { session: 7 };
+        assert_eq!(server_message_place(&s, Some(guest.clone())), guest);
+        let root = ConversationRef::Channel { channel_id: 0 };
+        assert_eq!(server_message_place(&s, None), root);
+        let gone = ConversationRef::Channel { channel_id: 99 };
+        assert_eq!(server_message_place(&s, Some(gone)), root);
+    }
+
+    #[test]
+    fn shown_conversation_is_tracked_per_server() {
+        let lobby = ConversationRef::Channel { channel_id: 1 };
+        let raid = ConversationRef::Channel { channel_id: 2 };
+        set_shown(9001, lobby.clone(), true);
+        set_shown(9002, raid.clone(), true);
+        assert_eq!(shown_conversation(9001), Some(lobby.clone()));
+        // A conversation that closes after the next one opened leaves the new one in place.
+        set_shown(9001, raid.clone(), true);
+        set_shown(9001, lobby, false);
+        assert_eq!(shown_conversation(9001), Some(raid.clone()));
+        set_shown(9001, raid.clone(), false);
+        assert_eq!(shown_conversation(9001), None);
+        assert_eq!(shown_conversation(9002), Some(raid));
+    }
+
+    #[test]
+    fn a_message_without_sender_name_and_certificate_is_from_the_server() {
+        let mut view = history_view(
+            ChatMessage {
+                id: 1,
+                conversation: Conversation::Channel("Root".into()),
+                sender_name: String::new(),
+                sender_cert_hash: None,
+                sent_at: 0,
+                body: "Stats: 3 kills".into(),
+            },
+            &ConversationRef::Channel { channel_id: 0 },
+            Some("bb"),
+            Vec::new(),
+            None,
+        );
+        assert!(view.is_from_server());
+        view.sender_name = "Guest".into();
+        assert!(!view.is_from_server());
     }
 
     #[test]

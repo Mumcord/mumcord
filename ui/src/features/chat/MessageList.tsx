@@ -27,8 +27,8 @@ import { openSettingsSection } from "../settings/settingsOpener";
 import { useT } from "../../i18n/useT";
 import { getApi, type ChatDisplay, type ChatMessage } from "../../api";
 import { useServerSelector } from "../channels";
-import { shownServerId, useShownServerId } from "../channels/serverStore";
-import { useServers } from "../servers/store";
+import { useShownServerId } from "../channels/serverStore";
+import { isFromServer } from "./serverSender";
 import { MumcordBadge } from "../channels/MumcordBadge";
 import {
   Avatar,
@@ -646,15 +646,11 @@ export function MessageList({
   const [highlighted, setHighlighted] = useState<string | null>(null);
   // Collapsed messages of blocked users the user chose to show.
   const [shownBlocked, setShownBlocked] = useState<ReadonlySet<string>>(() => new Set());
-  const serverLabel = useServers().servers.find((s) => s.id === shownServerId())?.label;
-  const serverName = serverLabel ?? t("list.server");
+  const serverName = t("list.server");
   const imageLabel = t("reply.image");
-  // Each message's sender as shown; server messages have no sender name.
+  // Each message's sender as shown; the server's own messages have no sender name (FR-24.23).
   const names = useMemo(
-    () =>
-      messages.map((m) =>
-        m.senderName === "" && m.senderSession === null && !m.own ? serverName : m.senderName,
-      ),
+    () => messages.map((m) => (isFromServer(m) ? serverName : m.senderName)),
     [messages, serverName],
   );
   // For each reply, where its original is in the loaded history.
@@ -1641,7 +1637,7 @@ const MessageItem = memo(function MessageItem({
   const unsentEdit = message.pending?.kind === "edit" && message.pending.state !== "expired";
   const sentAt = new Date(message.sentAt);
   const session = message.senderSession;
-  const fromServer = message.senderName === "" && session === null && !message.own;
+  const fromServer = isFromServer(message);
   // Avatar and name of every sender open the preview and the context menu. Someone who left (or
   // history without a session) still gets them, limited to the stored name.
   const preview = (content: ReactNode) => (

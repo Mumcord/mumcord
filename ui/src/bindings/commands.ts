@@ -601,6 +601,12 @@ export const commands = {
 	/**  Resets the unread count of a conversation. */
 	conversationMarkRead: (serverId: number, conversation: Conversation, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("conversation_mark_read", { serverId, conversation }, options)),
 	/**
+	 *  Tells the backend which conversation is open in the chat column (`shown`) or that it
+	 *  closed. Messages from the server itself that name no channel are placed there (spec 24
+	 *  FR-24.22).
+	 */
+	conversationShown: (serverId: number, conversation: Conversation, shown: boolean, options?: InvokeOptions) => __TAURI_INVOKE<void>("conversation_shown", { serverId, conversation, shown }, options),
+	/**
 	 *  Stored messages of a conversation on the connected server, oldest first.
 	 *  `before` is a message id to page backwards from; `null` loads the newest.
 	 */

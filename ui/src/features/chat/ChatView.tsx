@@ -43,6 +43,7 @@ import type { ReplyQuote } from "./reply";
 import { editSource } from "./typedText";
 import { hasImage, htmlToText } from "./sanitize";
 import "./chat.css";
+import { senderLabel } from "./serverSender";
 
 /** Longest message text read out by the screen reader. */
 const ANNOUNCE_CHARS = 200;
@@ -280,7 +281,7 @@ function ConversationChat({
       // (FR-22.44).
       if (readsAloud(message, serverId)) return;
       lines.resolve(message.id, (view) => {
-        const name = message.senderName;
+        const name = senderLabel(message);
         if (view.kind === "card") {
           announcer.push(t("announce.message", { name, text: cardAnnouncement(t, view) }));
           return;

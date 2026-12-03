@@ -14,6 +14,7 @@ import {
 } from "../../api";
 import { getShownServerId, shownServerId, useShownServerId } from "../channels/serverStore";
 import { conversationKey } from "../chat/chatStore";
+import { isFromServer } from "../chat/serverSender";
 
 export interface DirectChat {
   conversation: Conversation;
@@ -99,7 +100,9 @@ function fromSnapshot(snapshot: ServerSnapshot): FollowState {
 
 function onMessage(serverId: number, message: ChatMessage): void {
   if (!isPrivate(message.conversation)) return;
-  rememberDirectChat(message.conversation, message.own ? null : message.senderName, serverId);
+  // The server's own messages land in the open chat; they never name its partner (FR-24.25).
+  const name = message.own || isFromServer(message) ? null : message.senderName;
+  rememberDirectChat(message.conversation, name, serverId);
 }
 
 function bind(api: MumcordApi): void {
