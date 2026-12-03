@@ -11,7 +11,20 @@ cache="${MUMCORD_E2E_CACHE:-$HOME/.cache/mumcord-build/e2e}"
 image="${MUMCORD_E2E_IMAGE:-mumcord-e2e}"
 run="${MUMCORD_E2E_RUN:-}"
 home="$cache/home${run:+-$run}"
-mkdir -p "$cache"/{target,cargo,native} "$home"
+# One cargo target dir per checkout: cargo decides freshness by mtimes, so worktrees sharing one
+# target dir saw each other's builds as up to date and tested stale code. The registry (cargo),
+# native libraries and test homes stay shared. CI has one checkout and caches $cache/target.
+if [ -n "${MUMCORD_E2E_TARGET:-}" ]; then
+  target="$MUMCORD_E2E_TARGET"
+elif [ -n "${CI:-}" ]; then
+  target="$cache/target"
+else
+  target="$cache/targets/$(printf '%s' "$repo" | sha256sum | cut -c1-12)"
+fi
+mkdir -p "$cache"/{cargo,native} "$target" "$home"
+# Lets the cleanup in e2e/README.md find target dirs whose checkout is gone.
+printf '%s\n' "$repo" > "$target/.worktree"
+echo "e2e target dir: $target" >&2
 
 if [ -n "$run" ]; then
   if ! [[ "$run" =~ ^[1-9]$ ]]; then
@@ -134,7 +147,7 @@ exec docker run --rm -i --init "${tty[@]}" \
   --add-host update.plugins.test:127.0.0.1 \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$repo:$repo" -w "$repo" \
-  -v "$cache/target:/cache/target" \
+  -v "$target:/cache/target" \
   -v "$cache/cargo:/cache/cargo" \
   -v "$cache/native:/cache/native" \
   -v "$home:/cache/home" \
@@ -145,6 +158,6 @@ exec docker run --rm -i --init "${tty[@]}" \
   -e MUMCORD_E2E_RELAY -e MUMCORD_E2E_RELAY_PORT -e MUMCORD_E2E_RELAY_HOST \
   -e MUMPEER_PORT_BASE -e MUMPEER_PROJECT -e MUMPEER_PUBLIC_HOST -e MUMPEER_IMAGE -e MUMBOT_IMAGE \
   -e MUMCORD_E2E_OLD_MUMPEER_IMAGE -e MUMCORD_E2E_OLD_MUMBOT_IMAGE \
-  -e CARGO_PROFILE_DEV_DEBUG -e CARGO_INCREMENTAL \
+  -e CARGO_PROFILE_DEV_DEBUG -e CARGO_INCREMENTAL -e CARGO_BUILD_JOBS \
   "${extra[@]}" \
   "$image" "$@"
