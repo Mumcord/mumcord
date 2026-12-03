@@ -20,8 +20,19 @@ pub struct RangeSummary {
     pub newest: Option<UnixMillis>,
 }
 
+/// Where a message from someone's history came from.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SyncedOrigin {
+    /// Display name of the holder it came from.
+    pub holder: String,
+    /// The holder did not receive it live itself but had it from someone else's history
+    /// (spec 16 FR-16.52).
+    pub second_hand: bool,
+}
+
 impl Store {
-    /// Stores a message from another person's history, remembering whose (`holder`). Like
+    /// Stores a message from another person's history, remembering whose (`holder`) and
+    /// whether that holder only had it from someone else (`second_hand`, FR-16.52). Like
     /// [`Store::insert_message`], nothing is stored while the server's "Save history" switch
     /// is off; returns the new id, or `None` when not stored.
     pub fn insert_synced_message(
@@ -29,6 +40,7 @@ impl Store {
         server: ServerId,
         message: &NewChatMessage,
         holder: &str,
+        second_hand: bool,
     ) -> Result<Option<i64>> {
         // Pending live messages hold ids ahead of `MAX(id)`; flush them first so the
         // auto-increment id cannot collide with a queued one.
@@ -38,8 +50,8 @@ impl Store {
         let inserted = self.conn.execute(
             "INSERT INTO chat_message
                  (server_id, conversation_kind, conversation_key, sender_name, sender_cert_hash,
-                  sent_at, body, synced_from, ref_key)
-             SELECT id, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9 FROM saved_server
+                  sent_at, body, synced_from, ref_key, second_hand)
+             SELECT id, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10 FROM saved_server
              WHERE id = ?1 AND save_history = 1",
             params![
                 server,
@@ -51,6 +63,7 @@ impl Store {
                 message.body,
                 holder,
                 ref_key.as_ref().map(<[u8; 16]>::as_slice),
+                second_hand,
             ],
         )?;
         // This direct insert took an auto-increment id; forget the queued-message counter so
@@ -256,16 +269,22 @@ impl Store {
     }
 
     /// Whose history the given messages came from; messages received live are absent.
-    pub fn synced_origins(&self, message_ids: &[i64]) -> Result<HashMap<i64, String>> {
+    pub fn synced_origins(&self, message_ids: &[i64]) -> Result<HashMap<i64, SyncedOrigin>> {
         self.flush_pending()?;
         let mut stmt = self.conn.prepare(
-            "SELECT synced_from FROM chat_message WHERE id = ?1 AND synced_from IS NOT NULL",
+            "SELECT synced_from, second_hand FROM chat_message
+             WHERE id = ?1 AND synced_from IS NOT NULL",
         )?;
         let mut found = HashMap::new();
         for &id in message_ids {
-            let mut rows = stmt.query_map([id], |row| row.get::<_, String>(0))?;
-            if let Some(holder) = rows.next().transpose()? {
-                found.insert(id, holder);
+            let mut rows = stmt.query_map([id], |row| {
+                Ok(SyncedOrigin {
+                    holder: row.get(0)?,
+                    second_hand: row.get(1)?,
+                })
+            })?;
+            if let Some(origin) = rows.next().transpose()? {
+                found.insert(id, origin);
             }
         }
         Ok(found)
@@ -368,14 +387,31 @@ mod tests {
         let id = server(&store);
         let live = store.insert_message(id, &msg(5, "live")).expect("live");
         let synced = store
-            .insert_synced_message(id, &msg(1, "old"), "Bob")
+            .insert_synced_message(id, &msg(1, "old"), "Bob", false)
+            .expect("synced")
+            .expect("stored");
+        let passed_on = store
+            .insert_synced_message(id, &msg(2, "older"), "Bot", true)
             .expect("synced")
             .expect("stored");
         let origins = store
-            .synced_origins(&[live.expect("stored"), synced])
+            .synced_origins(&[live.expect("stored"), synced, passed_on])
             .expect("origins");
-        assert_eq!(origins.len(), 1);
-        assert_eq!(origins[&synced], "Bob");
+        assert_eq!(origins.len(), 2);
+        assert_eq!(
+            origins[&synced],
+            SyncedOrigin {
+                holder: "Bob".into(),
+                second_hand: false
+            }
+        );
+        assert_eq!(
+            origins[&passed_on],
+            SyncedOrigin {
+                holder: "Bot".into(),
+                second_hand: true
+            }
+        );
         let lobby = Conversation::Channel("Lobby".into());
         let all = store.messages(id, &lobby, 10).expect("all");
         assert_eq!(all[0].body, "old", "ordered by send time");
@@ -383,7 +419,7 @@ mod tests {
         store.set_save_history(id, false).expect("off");
         assert_eq!(
             store
-                .insert_synced_message(id, &msg(2, "skipped"), "Bob")
+                .insert_synced_message(id, &msg(2, "skipped"), "Bob", false)
                 .expect("insert"),
             None
         );
@@ -399,7 +435,7 @@ mod tests {
             .expect("queue")
             .expect("stored");
         let synced = store
-            .insert_synced_message(id, &msg(2, "old"), "Bob")
+            .insert_synced_message(id, &msg(2, "old"), "Bob", false)
             .expect("synced")
             .expect("stored");
         let second = store
@@ -419,7 +455,12 @@ mod tests {
         let (_dir, store) = temp_store();
         let id = server(&store);
         let waiting = store
-            .insert_synced_message(id, &msg(1, "<img data-mumcord-image=\"ab%_\">"), "Bob")
+            .insert_synced_message(
+                id,
+                &msg(1, "<img data-mumcord-image=\"ab%_\">"),
+                "Bob",
+                false,
+            )
             .expect("synced")
             .expect("stored");
         store

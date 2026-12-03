@@ -929,3 +929,53 @@ fn a_copy_of_an_original_whose_edit_is_logged_arrives_edited() {
         .expect("row");
     assert_eq!(stored.original_ref_key(), Some(original.k));
 }
+
+#[test]
+fn a_message_the_holder_had_from_someone_else_arrives_as_passed_on() {
+    let mut net = fast_lobby(&["seen live"]);
+    // 1 itself has this one only from Casey's history.
+    let node = net.node(1);
+    node.env
+        .store()
+        .insert_synced_message(
+            node.env.server,
+            &NewChatMessage {
+                conversation: Conversation::Channel(key(LOBBY).into()),
+                sender_name: "user3".into(),
+                sender_cert_hash: Some(cert(3)),
+                sent_at: START - 5_000,
+                body: "passed along".into(),
+            },
+            "Casey",
+            false,
+        )
+        .expect("insert")
+        .expect("stored");
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    let synced = net.synced(2);
+    let shown: Vec<_> = synced
+        .iter()
+        .map(|m| (m.body.as_str(), m.synced_from.as_deref(), m.passed_on))
+        .collect();
+    assert_eq!(
+        shown,
+        [
+            ("seen live", Some("user1"), false),
+            ("passed along", Some("user1"), true),
+        ]
+    );
+    // Stored, so it keeps its label after a restart (FR-16.52).
+    let ids: Vec<i64> = synced
+        .iter()
+        .map(|m| m.id.parse().expect("stored"))
+        .collect();
+    let origins = net
+        .node(2)
+        .env
+        .store()
+        .synced_origins(&ids)
+        .expect("origins");
+    assert!(!origins[&ids[0]].second_hand);
+    assert!(origins[&ids[1]].second_hand);
+}

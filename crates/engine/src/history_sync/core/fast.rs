@@ -242,6 +242,7 @@ impl Core {
                 b: m.b,
                 k: m.k,
                 edited: m.edited,
+                second_hand: m.second_hand,
             })
             .collect();
         let left = self.deliver(env, session, Wanted::Refs(wanted), messages);

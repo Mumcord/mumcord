@@ -665,11 +665,13 @@ impl Store {
     }
 
     /// Relabels a message synced from someone's history as coming from `holder`, whose
-    /// passed-on edit replaced its text (FR-21.19, second row).
+    /// passed-on edit replaced its text (FR-21.19, second row). A holder lists only changes
+    /// it witnessed from the author itself (FR-21.21), so the new text is no longer
+    /// second-hand (FR-16.52).
     pub fn set_synced_from(&self, id: i64, holder: &str) -> Result<()> {
         self.flush_pending()?;
         self.conn.execute(
-            "UPDATE chat_message SET synced_from = ?2
+            "UPDATE chat_message SET synced_from = ?2, second_hand = 0
              WHERE id = ?1 AND synced_from IS NOT NULL",
             params![id, holder],
         )?;
@@ -1351,7 +1353,7 @@ mod tests {
         let third = insert(&store, server, &from("Guest", None, 30));
         let fourth = insert(&store, server, &from("Bob", Some("bb"), 30));
         store
-            .insert_synced_message(server, &from("Bob", Some("bb"), 40), "Carol")
+            .insert_synced_message(server, &from("Bob", Some("bb"), 40), "Carol", false)
             .expect("synced");
         let n = |sent_at, id| {
             store
@@ -1524,7 +1526,7 @@ mod tests {
     fn a_synced_edited_copy_keeps_its_original_reference() {
         let (_dir, store, server) = store_with_server();
         let id = store
-            .insert_synced_message(server, &msg(lobby(), 1, "edited"), "Carol")
+            .insert_synced_message(server, &msg(lobby(), 1, "edited"), "Carol", true)
             .expect("insert")
             .expect("id");
         assert!(store.edit_origins(&[id]).expect("none").is_empty());
@@ -1548,7 +1550,14 @@ mod tests {
             .expect("found");
         assert_eq!(found.len(), 1);
         store.set_synced_from(id, "Dave").expect("relabel");
-        assert_eq!(store.synced_origins(&[id]).expect("origins")[&id], "Dave");
+        // Dave witnessed the edit from the author: the text is no longer passed on.
+        assert_eq!(
+            store.synced_origins(&[id]).expect("origins")[&id],
+            crate::SyncedOrigin {
+                holder: "Dave".into(),
+                second_hand: false
+            }
+        );
     }
 
     #[test]

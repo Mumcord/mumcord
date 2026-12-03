@@ -17,7 +17,9 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use mumble_client_protocol::{
     DenyKind, PermissionDenied, ServerState, TextMessage, TextTarget, User, permissions,
 };
-use mumcord_store::{ChatMessage, Conversation, NewChatMessage, ServerId, Store, UnixMillis};
+use mumcord_store::{
+    ChatMessage, Conversation, NewChatMessage, ServerId, Store, SyncedOrigin, UnixMillis,
+};
 
 use crate::follow::{OnTimeout, confirm, subscribe_denials};
 use crate::session::convert::{channel_view, command_error, join_path, split_path};
@@ -59,6 +61,9 @@ pub struct ChatMessageView {
     /// Name of the person whose history this message was synced from (FR-1.60); `None` for
     /// messages received or sent here.
     pub synced_from: Option<String>,
+    /// `synced_from` did not receive the message live itself but had it from someone else's
+    /// history (spec 16 FR-16.52): shown as "passed on by ‹name›".
+    pub passed_on: bool,
     /// The file card when the message is a valid file offer from a person who isn't blocked
     /// (spec 07, FR-7.19); the body then still holds the plain line for other clients.
     pub file: Option<crate::files::card::FileCardView>,
@@ -217,6 +222,7 @@ fn on_server_message(
         body: sanitize_message_html(&msg.message),
         dismissed_previews: Vec::new(),
         synced_from: None,
+        passed_on: false,
         file: None,
         edited_at: None,
         deleted_at: None,
@@ -419,6 +425,7 @@ pub(crate) fn on_text(
         body: sanitize_message_html(&msg.message),
         dismissed_previews: Vec::new(),
         synced_from: None,
+        passed_on: false,
         file: None,
         edited_at: None,
         deleted_at: None,
@@ -635,7 +642,7 @@ pub(crate) fn history_view(
     conversation: &ConversationRef,
     own_hash: Option<&str>,
     dismissed_previews: Vec<String>,
-    synced_from: Option<String>,
+    origin: Option<SyncedOrigin>,
 ) -> ChatMessageView {
     let own = own_hash.is_some() && m.sender_cert_hash.as_deref() == own_hash;
     ChatMessageView {
@@ -648,7 +655,8 @@ pub(crate) fn history_view(
         sent_at: m.sent_at,
         body: m.body,
         dismissed_previews,
-        synced_from,
+        passed_on: origin.as_ref().is_some_and(|o| o.second_hand),
+        synced_from: origin.map(|o| o.holder),
         file: None,
         edited_at: None,
         deleted_at: None,
@@ -1250,6 +1258,7 @@ fn own_message(
         body: sanitize_message_html(html),
         dismissed_previews: Vec::new(),
         synced_from: None,
+        passed_on: false,
         file: None,
         edited_at: None,
         deleted_at: None,

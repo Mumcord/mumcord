@@ -912,6 +912,13 @@ const MIGRATIONS: &[Migration] = &[
             ",
         ),
     ),
+    // v39: the second-hand marker of history sync v2 (spec 16 section 7, FR-16.52): set on a
+    // message from someone's history that the holder itself had from someone else (`src: 1`),
+    // so it is labelled "passed on by ‹holder›".
+    additive(
+        "ALTER TABLE chat_message ADD COLUMN second_hand INTEGER NOT NULL DEFAULT 0;",
+        Down::Sql("ALTER TABLE chat_message DROP COLUMN second_hand;"),
+    ),
 ];
 
 /// The migration that creates `migration_down`. From here on every migration stores its down
@@ -1659,6 +1666,43 @@ pub(crate) mod tests {
             .query_row("SELECT count(*) FROM chat_partner_change", [], |r| r.get(0))
             .expect("count");
         assert_eq!(waiting, 0, "goes away with its message");
+    }
+
+    #[test]
+    fn second_hand_marker_migration_keeps_rows_and_rolls_back() {
+        let index = MIGRATIONS
+            .iter()
+            .position(|m| m.sql.contains("ADD COLUMN second_hand"))
+            .expect("the second-hand marker migration");
+        assert_eq!(index + 1, 39, "v39");
+        assert_eq!(MIGRATIONS[index].change, Change::Additive);
+        let dir = tempfile::tempdir().expect("tempdir");
+        let mut conn = Connection::open(dir.path().join(DB_FILE_NAME)).expect("open");
+        for earlier in 0..index {
+            apply(&mut conn, earlier).expect("migration");
+        }
+        conn.execute_batch(
+            "INSERT INTO saved_server (label, address, username, sort_order)
+                 VALUES ('Old', 'localhost', 'Tester', 0);
+             INSERT INTO chat_message
+                 (server_id, conversation_kind, conversation_key, sender_name, sent_at, body,
+                  synced_from)
+                 VALUES (1, 'channel', 'Lobby', 'Alice', 5, 'hi', 'Bob');",
+        )
+        .expect("rows");
+        apply(&mut conn, index).expect("v39");
+        let second_hand: i64 = conn
+            .query_row("SELECT second_hand FROM chat_message", [], |row| row.get(0))
+            .expect("row");
+        assert_eq!(second_hand, 0, "existing rows count as first-hand");
+        let Down::Sql(down) = MIGRATIONS[index].down else {
+            panic!("an SQL down step");
+        };
+        conn.execute_batch(down).expect("down");
+        let body: String = conn
+            .query_row("SELECT body FROM chat_message", [], |row| row.get(0))
+            .expect("row kept");
+        assert_eq!(body, "hi");
     }
 
     #[test]

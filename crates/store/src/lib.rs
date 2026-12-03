@@ -93,4 +93,4 @@ pub use settings::{
 };
 pub use social::{FollowedChannel, ListenedChannel, MAX_LISTEN_VOLUME_PERCENT, PersonSetting};
 pub use sync_changes::{CHANGE_LOG_KEEP_MS, ChangeKind, LoggedChange, SyncCursor, Tombstone};
-pub use synced::RangeSummary;
+pub use synced::{RangeSummary, SyncedOrigin};

@@ -33,6 +33,9 @@ pub struct ChatMessage {
     /// Name of the person whose history this message was synced from (FR-1.60); `null` for
     /// messages received or sent here. Show "from ‹name›'s history".
     pub synced_from: Option<String>,
+    /// `synced_from` did not receive the message live but had it from someone else's history
+    /// (spec 16 FR-16.52). Show "passed on by ‹name›" instead of "from ‹name›'s history".
+    pub passed_on: bool,
     /// The file card of a file offer (spec 07); show it instead of the plain `body` line.
     pub file: Option<super::files::FileCard>,
     /// When the text was last edited (spec 21), RFC 3339; `null` for a message that never was.
@@ -358,6 +361,7 @@ impl From<ChatMessageView> for ChatMessage {
             body: v.body,
             dismissed_previews: v.dismissed_previews,
             synced_from: v.synced_from,
+            passed_on: v.passed_on,
             file: v.file.map(Into::into),
             edited_at: v.edited_at.map(rfc3339),
             deleted_at: v.deleted_at.map(rfc3339),

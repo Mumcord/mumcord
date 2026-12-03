@@ -353,7 +353,7 @@ mod tests {
     fn synced_messages_and_body_updates_are_indexed() {
         let (_dir, store, server) = indexed_store();
         let id = store
-            .insert_synced_message(server, &msg(&lobby(), 1, "<img src=\"x\">"), "Bob")
+            .insert_synced_message(server, &msg(&lobby(), 1, "<img src=\"x\">"), "Bob", false)
             .expect("synced")
             .expect("stored");
         assert_eq!(entry(&store, id), None);

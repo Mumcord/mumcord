@@ -537,7 +537,7 @@ mod tests {
             let handle = self.engine.store_handle();
             let store = lock(&handle);
             let id = match from {
-                Some(holder) => store.insert_synced_message(self.server, &message, holder),
+                Some(holder) => store.insert_synced_message(self.server, &message, holder, false),
                 None => store.insert_message(self.server, &message),
             }
             .expect("insert")
@@ -679,7 +679,8 @@ mod tests {
         assert_eq!(
             lock(&f.engine.store_handle())
                 .synced_origins(&[edited])
-                .expect("origins")[&edited],
+                .expect("origins")[&edited]
+                .holder,
             "Casey"
         );
         assert_eq!(

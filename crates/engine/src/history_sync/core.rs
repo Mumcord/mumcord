@@ -1511,7 +1511,8 @@ impl Core {
                 tracing::warn!(error = %e, "history sync: reading deletion markers failed");
                 Vec::new()
             });
-        let mut accepted: Vec<(Hash, NewChatMessage, Option<EditOrigin>)> = Vec::new();
+        // With whether the holder had the message from someone else (FR-16.52).
+        let mut accepted: Vec<(Hash, NewChatMessage, Option<EditOrigin>, bool)> = Vec::new();
         let mut fetch: Vec<ImageRef> = Vec::new();
         // Text keys of this batch join `known` only afterwards: one holder's repeated
         // message ("ok", "ok") is two messages, while another source's copy is a duplicate.
@@ -1673,6 +1674,7 @@ impl Core {
                     body,
                 },
                 edit,
+                m.second_hand,
             ));
         }
         self.held_edits.extend(held_edits);
@@ -1692,14 +1694,14 @@ impl Core {
         if accepted.is_empty() {
             return wanted;
         }
-        accepted.sort_by_key(|(hash, m, _)| (m.sent_at, *hash));
+        accepted.sort_by_key(|(hash, m, _, _)| (m.sent_at, *hash));
         let messages: Vec<ChatMessageView> = {
             let store = env.store();
             accepted
                 .into_iter()
-                .map(|(_, new, edit)| {
+                .map(|(_, new, edit, second_hand)| {
                     let id = store
-                        .insert_synced_message(env.server_id(), &new, &holder_name)
+                        .insert_synced_message(env.server_id(), &new, &holder_name, second_hand)
                         .and_then(|id| {
                             if let (Some(id), Some(e)) = (id, edit) {
                                 store.set_synced_edit(id, &e.original, e.edited_at, e.rev)?;
@@ -1724,6 +1726,7 @@ impl Core {
                         body: new.body,
                         dismissed_previews: Vec::new(),
                         synced_from: Some(holder_name.clone()),
+                        passed_on: second_hand,
                         file: None,
                         edited_at: edit.map(|e| e.edited_at),
                         deleted_at: None,
@@ -2073,6 +2076,7 @@ impl Core {
                 b: body,
                 k: hash,
                 edited: None,
+                second_hand: false,
             };
             size += wire::encode_messages(std::slice::from_ref(&message)).len();
             if size > MAX_STREAM {

@@ -2537,6 +2537,11 @@ export type ChatMessage = {
 	 *  messages received or sent here. Show "from ‹name›'s history".
 	 */
 	syncedFrom: string | null,
+	/**
+	 *  `synced_from` did not receive the message live but had it from someone else's history
+	 *  (spec 16 FR-16.52). Show "passed on by ‹name›" instead of "from ‹name›'s history".
+	 */
+	passedOn: boolean,
 	/**  The file card of a file offer (spec 07); show it instead of the plain `body` line. */
 	file: FileCard | null,
 	/**

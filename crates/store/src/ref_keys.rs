@@ -325,7 +325,7 @@ mod tests {
         assert_eq!(stored_key(&store, live_id), Some(key_of(&live).to_vec()));
         let synced = msg(lobby(), 2, "synced");
         let synced_id = store
-            .insert_synced_message(id, &synced, "Bob")
+            .insert_synced_message(id, &synced, "Bob", false)
             .expect("synced")
             .expect("id");
         assert_eq!(

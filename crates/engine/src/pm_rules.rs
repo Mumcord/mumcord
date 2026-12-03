@@ -886,6 +886,7 @@ mod tests {
             body: body.into(),
             dismissed_previews: Vec::new(),
             synced_from: None,
+            passed_on: false,
             file: None,
             edited_at: None,
             deleted_at: None,
