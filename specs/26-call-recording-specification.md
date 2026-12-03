@@ -158,7 +158,7 @@ The mockup in the issue is followed closely. Differences are listed in 5.5 with 
 
 **Start dialog** "Record this call" (as mockup state 1): "The recording is saved on this computer only. Nothing is uploaded." Mode (two large radio cards: "Mixed file – Everyone in one file, like a normal call recording" and "One file per person – Separate tracks, good for editing podcasts"; the second is hidden until phase B), Format and folder (format menu, folder field, Browse…), then an info box with the visibility line (product decision P1), then Cancel and the primary red "Start recording". Focus starts on "Start recording"; Esc cancels.
 
-**First-use notice** (modal, once, product decision P1, recommended text):
+**First-use notice** (modal, once, product decision P1, decided text):
 
 > **Before your first recording**
 >
@@ -170,7 +170,7 @@ The mockup in the issue is followed closely. Differences are listed in 5.5 with 
 >
 > [Cancel] [I understand]
 
-Info line in the start dialog (every time, recommended text): "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it."
+Info line in the start dialog (every time, decided text): "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it."
 
 ### 5.3 While recording
 
@@ -330,18 +330,18 @@ Each phase is one small, separately verifiable step on a feature branch from `tr
 
 ## 13. Decisions and open questions
 
-### 13.1 Product decisions (need the product manager's yes; building starts on the recommendation)
+### 13.1 Product decisions (decided by the product owner)
 
 **P1 – Consent and legal wording.**
 
-- **Recommended default:** the first-use notice and the dialog line in section 5.2, word for word. Plain language, no legal advice, no promise. It says three facts (saved only here; everyone sees REC; consent may be required depending on the country) and one suggestion (ask when in doubt).
+- **Decided: the recommended default.** The first-use notice and the dialog line in section 5.2, word for word. Plain language, no legal advice, no promise. It says three facts (saved only here; everyone sees REC; consent may be required depending on the country) and one suggestion (ask when in doubt).
 - Alternative A — **only the dialog line**, no one-time notice. Lighter, but people who turn off "Ask before each recording" and use the hotkey would never see any hint.
 - Alternative B — **a checkbox "I have everyone's consent"** before every recording. Feels like a legal statement Mumcord cannot check, annoys regular users, and may give a false sense of protection. Not recommended.
 - Alternative C — **automatic chat message** "<name> started recording" in the channel, in addition to the flag. Clear for everyone, but noisy, and Mumble users already see the flag. Not in the default; could be an option later (Q2).
 
 **P2 – Setting Mumble's recording flag.**
 
-- **Recommended default: always set it while recording, with no option to turn it off.** It is honest, it is what the official client does, and other people (Mumble and Mumcord users) see "REC" next to the name. Hiding a recording from the people being recorded is exactly what consent rules are about.
+- **Decided: the recommended default. Always set it while recording, with no option to turn it off.** It is honest, it is what the official client does, and other people (Mumble and Mumcord users) see "REC" next to the name. Hiding a recording from the people being recorded is exactly what consent rules are about.
 - Alternative A — **a setting "Show others that I'm recording"** (on by default). Makes secret recordings easy and would make Mumcord the client people use for that. Not recommended.
 - Alternative B — **never set it.** Not recommended for the same reason, and it would break the expectation of Mumble users who know the marker.
 
@@ -377,7 +377,7 @@ Each phase is one small, separately verifiable step on a feature branch from `tr
 
 ### 13.4 Risks
 
-- **Legal expectations differ by country.** Mumcord can only be honest and visible; the responsibility stays with the user. The wording (P1) is deliberately plain and promises nothing.
+- **Legal expectations differ by country.** Mumcord can only be honest and visible; the responsibility stays with the user. The decided wording (P1) is deliberately plain and promises nothing.
 - **Servers that forbid the flag** behave in slightly different ways across server versions; FR-26.5 handles any refusal by stopping cleanly.
 - **Clock drift** between devices over hours is handled by the timeline (6.2); AC-26.3 guards it.
 - **Large WAV recordings** fill drives fast (per person 350 MB per hour); the free-space checks and the Opus default limit the damage.
