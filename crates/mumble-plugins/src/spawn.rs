@@ -26,13 +26,23 @@ pub const HELPER_NAME: &str = if cfg!(windows) {
 pub const HELPER_PATH_ENV: &str = "MUMCORD_MUMBLE_PLUGIN_HOST";
 
 /// Where the helper program is: the path in [`HELPER_PATH_ENV`], else next to Mumcord's own
-/// executable, else in `../lib/mumcord/` (Linux packages). `None` if it is in none of them.
+/// executable (a build directory, the Windows installation and portable folder, `Contents/MacOS`
+/// of the macOS app), else in `../lib/mumcord/` (the Linux packages and the AppImage, whose
+/// executable is in `usr/bin`; the FreeBSD package). `None` if it is in none of them.
 pub fn helper_path() -> Option<PathBuf> {
-    if let Some(path) = std::env::var_os(HELPER_PATH_ENV).filter(|p| !p.is_empty()) {
+    find_helper(
+        std::env::var_os(HELPER_PATH_ENV),
+        std::env::current_exe().ok().as_deref(),
+    )
+}
+
+/// [`helper_path`] for a given override and executable. A set override is the only place looked
+/// at: a wrong one must show as "helper missing", not silently start a different program.
+fn find_helper(override_path: Option<OsString>, exe: Option<&Path>) -> Option<PathBuf> {
+    if let Some(path) = override_path.filter(|p| !p.is_empty()) {
         return Some(PathBuf::from(path)).filter(|p| p.is_file());
     }
-    let exe = std::env::current_exe().ok()?;
-    let dir = exe.parent()?;
+    let dir = exe?.parent()?;
     [
         dir.join(HELPER_NAME),
         dir.join("../lib/mumcord").join(HELPER_NAME),
@@ -574,5 +584,77 @@ mod imp {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    /// A package layout: `<root>/bin/mumcord`, optionally with a helper next to it and one in
+    /// `<root>/lib/mumcord/`.
+    fn layout(beside: bool, in_lib: bool) -> (tempfile::TempDir, PathBuf) {
+        let root = tempfile::tempdir().expect("temp dir");
+        let bin = root.path().join("bin");
+        fs::create_dir_all(&bin).expect("bin dir");
+        let exe = bin.join("mumcord");
+        fs::write(&exe, b"").expect("executable");
+        if beside {
+            fs::write(bin.join(HELPER_NAME), b"").expect("helper");
+        }
+        if in_lib {
+            let lib = root.path().join("lib/mumcord");
+            fs::create_dir_all(&lib).expect("lib dir");
+            fs::write(lib.join(HELPER_NAME), b"").expect("helper");
+        }
+        (root, exe)
+    }
+
+    #[test]
+    fn the_helper_next_to_the_executable_comes_first() {
+        let (_root, exe) = layout(true, true);
+        let found = find_helper(None, Some(&exe)).expect("found");
+        assert_eq!(found, exe.parent().expect("parent").join(HELPER_NAME));
+    }
+
+    #[test]
+    fn the_package_library_folder_is_the_fallback() {
+        let (root, exe) = layout(false, true);
+        let found = find_helper(None, Some(&exe)).expect("found");
+        assert_eq!(
+            fs::canonicalize(found).expect("found path"),
+            fs::canonicalize(root.path().join("lib/mumcord").join(HELPER_NAME))
+                .expect("packaged path")
+        );
+    }
+
+    #[test]
+    fn no_helper_anywhere_is_none() {
+        let (_root, exe) = layout(false, false);
+        assert_eq!(find_helper(None, Some(&exe)), None);
+        assert_eq!(find_helper(None, None), None);
+    }
+
+    #[test]
+    fn the_override_wins_over_the_packaged_helper() {
+        let (root, exe) = layout(true, true);
+        let other = root.path().join("other-helper");
+        fs::write(&other, b"").expect("other helper");
+        let found = find_helper(Some(other.clone().into_os_string()), Some(&exe));
+        assert_eq!(found, Some(other));
+    }
+
+    #[test]
+    fn a_wrong_override_does_not_fall_back_to_the_packaged_helper() {
+        let (root, exe) = layout(true, true);
+        let missing = root.path().join("missing").into_os_string();
+        assert_eq!(find_helper(Some(missing), Some(&exe)), None);
+    }
+
+    #[test]
+    fn an_empty_override_counts_as_not_set() {
+        let (_root, exe) = layout(true, false);
+        assert!(find_helper(Some(OsString::new()), Some(&exe)).is_some());
     }
 }
