@@ -1,1 +1,41 @@
-{"tab":{"tabsLabel":"Стовпець учасників","members":"Учасники","activity":"Активність"},"you":"Ти","selfName":"твоя","someone":"хтось","verb":{"connected":"підключається","disconnected":"відключається","moved":"змінює канал","screenShareStarted":"починає демонстрацію екрана","screenShareStopped":"завершує демонстрацію екрана","watchPartyStarted":"починає спільний перегляд","watchPartyStopped":"завершує спільний перегляд","pluginActivityStarted":"запускає {{plugin}}","pluginActivityStopped":"зупиняє {{plugin}}","pluginEvent":"«{{text}}»","kicked":"вигнано","banned":"заблоковано","kickedBy":"вигнано користувачем {{name}}","bannedBy":"заблоковано користувачем {{name}}"},"channel":"# {{channel}}","plugin":"плагін","live":"наживо","watch":"Дивитися","join":"Приєднатися","today":"Сьогодні","yesterday":"Учора","empty":"Активності ще немає.","rowLabel":{"screenShare":"{{action}}: демонстрація екрана — {{name}}","watchParty":"{{action}}: спільний перегляд — {{name}}","pluginActivity":"{{action}}: {{plugin}} — {{name}}","pluginEvent":"{{action}}: {{plugin}}"},"joinPartyFailed":"Не вдалося приєднатися до спільного перегляду.","joinActivityFailed":"Не вдалося приєднатися до активності плагіна.","earlier":"Раніше","earlierLabel":"Раніше, до цього сеансу","notice":{"body":"{{name}} {{action}}","bodyInChannel":"{{name}} {{action}} у #{{channel}}"}}
+{
+  "tab": { "tabsLabel": "Стовпець учасників", "members": "Учасники", "activity": "Активність" },
+  "you": "Ти",
+  "selfName": "твоя",
+  "someone": "хтось",
+  "verb": {
+    "connected": "підключається",
+    "disconnected": "відключається",
+    "moved": "змінює канал",
+    "screenShareStarted": "починає демонстрацію екрана",
+    "screenShareStopped": "завершує демонстрацію екрана",
+    "watchPartyStarted": "починає спільний перегляд",
+    "watchPartyStopped": "завершує спільний перегляд",
+    "pluginActivityStarted": "запускає {{plugin}}",
+    "pluginActivityStopped": "зупиняє {{plugin}}",
+    "pluginEvent": "«{{text}}»",
+    "kicked": "вигнано",
+    "banned": "заблоковано",
+    "kickedBy": "вигнано користувачем {{name}}",
+    "bannedBy": "заблоковано користувачем {{name}}"
+  },
+  "channel": "# {{channel}}",
+  "plugin": "плагін",
+  "live": "наживо",
+  "watch": "Дивитися",
+  "join": "Приєднатися",
+  "today": "Сьогодні",
+  "yesterday": "Учора",
+  "empty": "Активності ще немає.",
+  "rowLabel": {
+    "screenShare": "{{action}}: демонстрація екрана — {{name}}",
+    "watchParty": "{{action}}: спільний перегляд — {{name}}",
+    "pluginActivity": "{{action}}: {{plugin}} — {{name}}",
+    "pluginEvent": "{{action}}: {{plugin}}"
+  },
+  "joinPartyFailed": "Не вдалося приєднатися до спільного перегляду.",
+  "joinActivityFailed": "Не вдалося приєднатися до активності плагіна.",
+  "earlier": "Раніше",
+  "earlierLabel": "Раніше, до цього сеансу",
+  "notice": { "body": "{{name}} {{action}}", "bodyInChannel": "{{name}} {{action}} у #{{channel}}" }
+}

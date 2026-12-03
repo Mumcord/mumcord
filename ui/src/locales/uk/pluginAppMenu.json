@@ -1,1 +1,9 @@
-{"pluginsGroup":"Плагіни","moreItems":"Більше плагінів","subline":"{{plugin}} · Неофіційний","sublineOfficial":"{{plugin}}","footer":"Пункти плагінів завжди показують назву плагіна. Керуй ними в Налаштування → Плагіни.","paletteItem":"{{plugin}}: {{label}}","disabledRestarting":"Перезапуск після збою, спробуй ще раз за мить"}
+{
+  "pluginsGroup": "Плагіни",
+  "moreItems": "Більше плагінів",
+  "subline": "{{plugin}} · Неофіційний",
+  "sublineOfficial": "{{plugin}}",
+  "footer": "Пункти плагінів завжди показують назву плагіна. Керуй ними в Налаштування → Плагіни.",
+  "paletteItem": "{{plugin}}: {{label}}",
+  "disabledRestarting": "Перезапуск після збою, спробуй ще раз за мить"
+}
