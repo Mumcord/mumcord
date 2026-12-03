@@ -391,6 +391,19 @@
   color: inherit;
 }
 
+/* Server entries (spec 24) have no icon; the empty space keeps their labels in line. */
+.person-menu__icon-space {
+  flex: none;
+  width: 18px;
+}
+
+.person-menu__server-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .person-menu__separator {
   height: 1px;
   margin: var(--space-2) var(--space-3);

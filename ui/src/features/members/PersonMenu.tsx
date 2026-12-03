@@ -60,6 +60,9 @@ import { requestConnectionExpanded } from "../connection/connectionExpanded";
 import { connectionLevel, useUserStats } from "../connection/userStatsStore";
 import { useProfileCard } from "./useProfileCard";
 import { requestPluginMenu, usePluginMenuEntries } from "../plugins/dialog";
+import { useServerActions } from "../contextactions";
+import { useKeepMenuFocus } from "../../components/menuFocus";
+import { PersonServerActions } from "./PersonServerActions";
 
 /** Gap kept between the menu and the window edge. */
 const EDGE = 8;
@@ -154,6 +157,12 @@ function PersonMenu({
   const [adminMenu, setAdminMenu] = useState<MenuPosition | null>(null);
   const tAdmin = useTranslation("admin").t;
   const submenuOpen = adminMenu !== null;
+  // The server's own entries (spec 24), also in the own menu (Q3); only for people on the server.
+  const serverActions = useServerActions(state.serverId, {
+    kind: "person",
+    session: user?.session ?? 0,
+  });
+  useKeepMenuFocus(ref, ITEMS);
 
   const close = (returnFocus: boolean) => {
     closePersonMenu();
@@ -515,6 +524,15 @@ function PersonMenu({
     </button>
   );
 
+  const serverBlock = (
+    <PersonServerActions
+      serverActions={serverActions}
+      close={() => {
+        close(true);
+      }}
+    />
+  );
+
   return (
     <div
       ref={ref}
@@ -652,6 +670,8 @@ function PersonMenu({
           closePersonMenu();
           openRevokeConsentDialog({ conversation: consent, opener: open.opener });
         })}
+      {/* After Mumcord's and the plugins' entries; for others after Block, before Admin ▸. */}
+      {user && isSelf && serverBlock}
       {user && !isSelf && (
         <>
           <div role="separator" className="person-menu__separator" />
@@ -717,6 +737,7 @@ function PersonMenu({
             </MenuIcon>
             {block ? t("block.unblock") : t("block.menu")}
           </button>
+          {serverBlock}
           {adminItems.length > 0 && (
             <>
               <div role="separator" className="person-menu__separator" />

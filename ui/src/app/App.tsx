@@ -35,6 +35,7 @@ import { WindowLookShare } from "../features/licences/WindowLookShare";
 import { useServerBrowserOpen } from "../features/serverbrowser";
 import { LazyBoundary } from "../components/LazyBoundary";
 import { useServerTheme } from "./useServerTheme";
+import { useContextActionsListener } from "../features/contextactions";
 import { useView } from "./view";
 import { ViewProvider } from "./ViewProvider";
 import { hideStartScreen } from "./startScreen";
@@ -68,6 +69,7 @@ function MainScreen() {
     };
   }, [openSettings]);
   useServerTheme();
+  useContextActionsListener();
   useDevToolsCapture();
   const devTools = useDevToolsUnlocked();
   const previewing = useThemePreviewing();
