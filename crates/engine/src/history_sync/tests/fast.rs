@@ -743,3 +743,46 @@ fn the_forward_direction_lists_the_oldest_messages_of_the_range() {
     assert_eq!(refs.as_slice(), [Net::reference(START - 10_000, "three")]);
     assert!(more, "an older one exists above `after`");
 }
+
+#[test]
+fn a_fast_holder_with_a_slow_clock_brings_no_duplicates_and_its_times_are_corrected() {
+    // The fast link carries no clock: the offset comes from the holder's `avail`, which
+    // goes over plugin data like for every holder.
+    const SLOW: i64 = -19_500;
+    let mut net = Net::with_clocks(&[1, 2], &[(1, SLOW)]);
+    net.all_fast();
+    net.place(1, &[LOBBY]);
+    let t = START - 60_000;
+    net.hold(1, LOBBY, 3, t + SLOW, "seen by both");
+    net.hold(2, LOBBY, 3, t, "seen by both");
+    net.hold(1, LOBBY, 3, t + 20_000 + SLOW, "only at 1");
+
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+
+    assert_eq!(bodies(&net.synced(2)), ["only at 1"]);
+    assert!(!net.slow_transfer(2, 1), "delivered over the fast link");
+    // The copy already here is recognized in the reference list and not fetched.
+    let asked: usize = net
+        .links
+        .log
+        .iter()
+        .filter_map(|(from, to, request)| match request {
+            Request::Get { refs, .. } if *from == 2 && *to == 1 => Some(refs.len()),
+            _ => None,
+        })
+        .sum();
+    assert_eq!(asked, 1);
+    let stored = net.stored(2, LOBBY);
+    let mut got: Vec<&str> = stored.iter().map(|(_, body)| body.as_str()).collect();
+    got.sort_unstable();
+    assert_eq!(got, ["only at 1", "seen by both"]);
+    let (at, _) = stored
+        .iter()
+        .find(|(_, body)| body == "only at 1")
+        .expect("synced message");
+    // Stored by the joiner's clock (give or take the summary's way through the server).
+    assert!((at - (t + 20_000)).abs() <= 1_000, "stored at {at}");
+    // Both listed messages count as dealt with: nothing is asked for again.
+    assert_eq!(net.load_earlier(2), (0, HistorySyncEnd::Exhausted));
+}
