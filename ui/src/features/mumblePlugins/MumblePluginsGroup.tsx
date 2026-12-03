@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import type { DragDropEvent } from "@tauri-apps/api/webview";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   getApi,
@@ -91,32 +92,33 @@ export function MumblePluginsGroup({ allowed, onAllowedChange }: MumblePluginsGr
     getApi().mumblePluginsCancel(token).catch(failed("Cancelling a Mumble plugin install failed"));
   };
 
-  // The drop listener lives as long as the group; it reads the latest state through this ref.
-  const drop = useRef({ canInstall, offer });
-  useEffect(() => {
-    drop.current = { canInstall, offer };
+  // The drop listener lives as long as the group. As an effect event it sees the state of the
+  // last commit right away: a ref synced in a passive effect lagged behind, so a drop just after
+  // the list loaded still found the group unable to install and was ignored.
+  const onDrop = useEffectEvent((event: DragDropEvent) => {
+    if (event.type === "leave") {
+      setDragOver(false);
+      return;
+    }
+    const element = zone.current;
+    const over =
+      element !== null &&
+      canInstall &&
+      // Behind an open dialog the group takes no drop, like every other control of it.
+      takesDrops(element) &&
+      isOverRect(event.position, element.getBoundingClientRect(), window.devicePixelRatio);
+    if (event.type !== "drop") {
+      setDragOver(over);
+      return;
+    }
+    setDragOver(false);
+    const path = event.paths[0];
+    if (over && path !== undefined) offer(getApi().mumblePluginsInspect(path));
   });
   useEffect(() => {
     if (!hasNativeFileDrop()) return;
     return onNativeFileDrop((event) => {
-      if (event.type === "leave") {
-        setDragOver(false);
-        return;
-      }
-      const element = zone.current;
-      const over =
-        element !== null &&
-        drop.current.canInstall &&
-        // Behind an open dialog the group takes no drop, like every other control of it.
-        takesDrops(element) &&
-        isOverRect(event.position, element.getBoundingClientRect(), window.devicePixelRatio);
-      if (event.type !== "drop") {
-        setDragOver(over);
-        return;
-      }
-      setDragOver(false);
-      const path = event.paths[0];
-      if (over && path !== undefined) drop.current.offer(getApi().mumblePluginsInspect(path));
+      onDrop(event);
     });
   }, []);
 
