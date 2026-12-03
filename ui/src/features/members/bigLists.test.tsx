@@ -121,6 +121,7 @@ describe("a long conversation", { timeout: 30_000 }, () => {
       deletedAt: null,
       quoteKeys: [],
       pending: null,
+      reported: null,
       file: null,
     };
   }

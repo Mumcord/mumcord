@@ -352,6 +352,12 @@ export const commands = {
 	 */
 	messageChangeDiscard: (serverId: number, messageId: string, options?: InvokeOptions) => typedError<MessageChange, ApiError>(__TAURI_INVOKE("message_change_discard", { serverId, messageId }, options)),
 	/**
+	 *  "Show message" (spec 21 FR-21.20): brings back a message that is hidden because someone
+	 *  else's history reported it deleted (`reported.kind` is `deletion`). Fails with
+	 *  `invalidInput` for a message that is not hidden and `notFound` for an unknown one.
+	 */
+	messageShowReported: (serverId: number, messageId: string, options?: InvokeOptions) => typedError<MessageChange, ApiError>(__TAURI_INVOKE("message_show_reported", { serverId, messageId }, options)),
+	/**
 	 *  The quote key of each quote in `conversation` (lower-case hex), in the order given
 	 *  (FR-21.40). Compare them with the `quoteKeys` of messages: a match is the message a reply
 	 *  quotes, also once its text was edited or deleted. Fails with `notConnected` for a channel
@@ -2553,6 +2559,11 @@ export type ChatMessage = {
 	 *  text.
 	 */
 	pending: PendingChange | null,
+	/**
+	 *  A change another person's history passed on that the author's Mumcord has not
+	 *  confirmed yet (spec 21 FR-21.19); `null` otherwise.
+	 */
+	reported: ReportedChange | null,
 };
 
 /**  Why a chip could not be shared. */
@@ -3753,6 +3764,7 @@ export type MessageChange = {
 	deletedAt: string | null,
 	quoteKeys: string[],
 	pending: PendingChange | null,
+	reported: ReportedChange | null,
 };
 
 /**
@@ -5776,6 +5788,26 @@ export type RepairedRecording = {
 	/**  Local start time, e.g. `2026-12-03 14:05`. */
 	started: string,
 };
+
+/**  A change passed on by someone else's history that the author has not confirmed yet. */
+export type ReportedChange = {
+	kind: ReportedChangeKind,
+	/**  Display name of the person whose history passed it on. */
+	by: string,
+};
+
+/**  What a change passed on by someone else's history did (spec 21 FR-21.19). */
+export type ReportedChangeKind = 
+/**
+ *  The message is hidden: it shows as deleted (`deletedAt` is set, `body` is empty), and
+ *  "Show message" (`message_show_reported`) brings it back.
+ */
+"deletion" | 
+/**
+ *  The message was edited while the user was away; it still shows the text the user
+ *  received, with the "(edited)" marker.
+ */
+"edit";
 
 /**  What the Add dialog shows before the user confirms (FR-6.74). */
 export type RepositoryPreview = {

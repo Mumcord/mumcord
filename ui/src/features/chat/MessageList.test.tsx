@@ -37,6 +37,7 @@ function message(id: string, sender: string, minutesAgo: number, body: string): 
     deletedAt: null,
     quoteKeys: [],
     pending: null,
+    reported: null,
     file: null,
   };
 }

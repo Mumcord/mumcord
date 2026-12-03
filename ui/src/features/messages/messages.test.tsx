@@ -93,6 +93,7 @@ describe("private messages overview", () => {
       deletedAt: null,
       quoteKeys: [],
       pending: null,
+      reported: null,
     };
     act(() => {
       api.mock.emit("messageChanged", { serverId: 1, change });

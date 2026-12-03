@@ -24,6 +24,7 @@ function message(body: string, file: ChatMessage["file"] = null): ChatMessage {
     deletedAt: null,
     quoteKeys: [],
     pending: null,
+    reported: null,
   };
 }
 

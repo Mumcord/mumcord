@@ -178,6 +178,7 @@ describe("a deleted message (spec 21, FR-21.38, FR-21.41)", () => {
           deletedAt: new Date().toISOString(),
           quoteKeys: [],
           pending: null,
+          reported: null,
         },
       });
     });
@@ -206,6 +207,7 @@ describe("a deleted message (spec 21, FR-21.38, FR-21.41)", () => {
           deletedAt: null,
           quoteKeys: [],
           pending: null,
+          reported: null,
         },
       });
     });
@@ -254,6 +256,7 @@ describe("a deleted message (spec 21, FR-21.38, FR-21.41)", () => {
           deletedAt: new Date().toISOString(),
           quoteKeys: [],
           pending: null,
+          reported: null,
         },
       });
     });

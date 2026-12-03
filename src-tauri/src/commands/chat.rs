@@ -47,6 +47,43 @@ pub struct ChatMessage {
     /// An own change that was not sent yet (FR-21.33). While an edit waits, `body` is the new
     /// text.
     pub pending: Option<PendingChange>,
+    /// A change another person's history passed on that the author's Mumcord has not
+    /// confirmed yet (spec 21 FR-21.19); `null` otherwise.
+    pub reported: Option<ReportedChange>,
+}
+
+/// What a change passed on by someone else's history did (spec 21 FR-21.19).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum ReportedChangeKind {
+    /// The message is hidden: it shows as deleted (`deletedAt` is set, `body` is empty), and
+    /// "Show message" (`message_show_reported`) brings it back.
+    Deletion,
+    /// The message was edited while the user was away; it still shows the text the user
+    /// received, with the "(edited)" marker.
+    Edit,
+}
+
+/// A change passed on by someone else's history that the author has not confirmed yet.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ReportedChange {
+    pub kind: ReportedChangeKind,
+    /// Display name of the person whose history passed it on.
+    pub by: String,
+}
+
+impl From<mumcord_engine::store::Reported> for ReportedChange {
+    fn from(v: mumcord_engine::store::Reported) -> Self {
+        use mumcord_engine::store::ReportedKind;
+        Self {
+            kind: match v.kind {
+                ReportedKind::Deletion => ReportedChangeKind::Deletion,
+                ReportedKind::Edit => ReportedChangeKind::Edit,
+            },
+            by: v.by,
+        }
+    }
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type, Event)]
@@ -100,6 +137,7 @@ pub struct MessageChange {
     pub deleted_at: Option<String>,
     pub quote_keys: Vec<String>,
     pub pending: Option<PendingChange>,
+    pub reported: Option<ReportedChange>,
 }
 
 /// A stored message was edited or deleted, or its pending change moved on (spec 21): by the
@@ -150,8 +188,24 @@ impl From<mumcord_engine::MessageChange> for MessageChange {
             deleted_at: v.deleted_at.map(rfc3339),
             quote_keys: v.quote_keys,
             pending: v.pending.map(Into::into),
+            reported: v.reported.map(Into::into),
         }
     }
+}
+
+/// "Show message" (spec 21 FR-21.20): brings back a message that is hidden because someone
+/// else's history reported it deleted (`reported.kind` is `deletion`). Fails with
+/// `invalidInput` for a message that is not hidden and `notFound` for an unknown one.
+#[tauri::command]
+#[specta::specta]
+pub async fn message_show_reported(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    message_id: String,
+) -> ApiResult<MessageChange> {
+    Ok(engine
+        .message_show_reported(to_engine_server_id(server_id), &message_id)?
+        .into())
 }
 
 /// Replaces the text of an own message (spec 21). `html` is the complete new body: the kept
@@ -309,6 +363,7 @@ impl From<ChatMessageView> for ChatMessage {
             deleted_at: v.deleted_at.map(rfc3339),
             quote_keys: v.quote_keys,
             pending: v.pending.map(Into::into),
+            reported: v.reported.map(Into::into),
         }
     }
 }

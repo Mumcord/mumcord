@@ -375,6 +375,8 @@ function sameChange(message: ChatMessage, change: MessageChange): boolean {
     message.pending?.kind === change.pending?.kind &&
     message.pending?.state === change.pending?.state &&
     message.pending?.error === change.pending?.error &&
+    message.reported?.kind === change.reported?.kind &&
+    message.reported?.by === change.reported?.by &&
     sameStrings(message.quoteKeys, change.quoteKeys)
   );
 }
@@ -404,6 +406,7 @@ export function applyMessageChange(serverId: number, change: MessageChange): voi
       deletedAt: change.deletedAt,
       quoteKeys: change.quoteKeys,
       pending: change.pending,
+      reported: change.reported,
       file: change.deletedAt === null ? message.file : null,
     };
     next ??= new Map(logs);
@@ -540,6 +543,7 @@ export function addOutgoing(
       deletedAt: null,
       quoteKeys: [],
       pending: null,
+      reported: null,
       file: null,
     },
     error: null,

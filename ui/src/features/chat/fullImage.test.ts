@@ -148,6 +148,7 @@ describe("sending", () => {
           deletedAt: null,
           quoteKeys: [],
           pending: null,
+          reported: null,
           file: null,
         }),
       );

@@ -190,6 +190,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             chat::delete_message,
             chat::message_change_retry,
             chat::message_change_discard,
+            chat::message_show_reported,
             chat::quote_keys,
             chat::save_image,
             chat::copy_image,

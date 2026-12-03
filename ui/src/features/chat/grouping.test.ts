@@ -18,6 +18,7 @@ function message(sender: string, sentAt: Date, patch: Partial<ChatMessage> = {})
     deletedAt: null,
     quoteKeys: [],
     pending: null,
+    reported: null,
     file: null,
     ...patch,
   };

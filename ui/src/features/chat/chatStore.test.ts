@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Conversation, FileCard } from "../../api";
+import type { Conversation, FileCard, MessageChange } from "../../api";
 import type { RelayInfo } from "../../bindings/commands";
 import { connectedMock, resetAll } from "../channels/testUtils";
 import {
@@ -190,6 +190,7 @@ describe("chat store", () => {
           deletedAt: null,
           quoteKeys: ["ab"],
           pending: null,
+          reported: null,
         },
       });
     });
@@ -206,6 +207,40 @@ describe("chat store", () => {
     expect(sent).not.toHaveBeenCalled();
     stopIncoming();
     stopSent();
+  });
+
+  it("carries a change another history passed on, and its end (FR-21.19, FR-21.20)", async () => {
+    const api = await connectedMock({ bindStore: true });
+    resetChatStore();
+    const { result } = renderHook(() => useConversationLog(LOBBY));
+    act(() => {
+      api.mock.receiveMessage(LOBBY, "maybe gone", 2);
+    });
+    const id = result.current.messages[0]?.id ?? "";
+    const change = (patch: Partial<MessageChange>): MessageChange => ({
+      messageId: id,
+      body: "",
+      editedAt: null,
+      deletedAt: "2026-06-15T12:53:00Z",
+      quoteKeys: [],
+      pending: null,
+      reported: { kind: "deletion", by: "Jonas" },
+      ...patch,
+    });
+    act(() => {
+      api.mock.emit("messageChanged", { serverId: 1, change: change({}) });
+    });
+    expect(result.current.messages[0]).toMatchObject({
+      body: "",
+      reported: { kind: "deletion", by: "Jonas" },
+    });
+    act(() => {
+      api.mock.emit("messageChanged", {
+        serverId: 1,
+        change: change({ body: "maybe gone", deletedAt: null, reported: null }),
+      });
+    });
+    expect(result.current.messages[0]).toMatchObject({ body: "maybe gone", reported: null });
   });
 
   it("applies a command result once, also when the event repeats it", async () => {
@@ -244,6 +279,7 @@ describe("chat store", () => {
       deletedAt: "2026-06-15T12:53:00Z",
       quoteKeys: [],
       pending: null,
+      reported: null,
     };
     act(() => {
       applyMessageChange(2, change);

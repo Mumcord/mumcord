@@ -50,6 +50,7 @@ function message(
     deletedAt: null,
     quoteKeys: [],
     pending: null,
+    reported: null,
     file: null,
   };
 }

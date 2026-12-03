@@ -27,6 +27,7 @@ function message(id: string, sender: string, body: string): ChatMessage {
     deletedAt: null,
     quoteKeys: [],
     pending: null,
+    reported: null,
     file: null,
   };
 }

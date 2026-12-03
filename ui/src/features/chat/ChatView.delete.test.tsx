@@ -72,6 +72,7 @@ function change(message: ChatMessage, patch: Partial<MessageChange>): MessageCha
     deletedAt: null,
     quoteKeys: [],
     pending: null,
+    reported: null,
     ...patch,
   };
 }

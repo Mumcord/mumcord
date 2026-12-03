@@ -1111,6 +1111,7 @@ function demoHistory(): ChatMessage[] {
     deletedAt: null,
     quoteKeys: [],
     pending: null,
+    reported: null,
     file: null,
   }));
 }
@@ -1705,8 +1706,8 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   const rejoinOffers = new Map<number, string[]>();
   // History per server id, keyed by conversation.
   // `?mockEdits`: the Lobby of the first server ends with an edited message, a deleted one with a
-  // reply to it, an edit and a deletion that were not sent yet, for trying and photographing
-  // spec 21.
+  // reply to it, an edit and a deletion that were not sent yet, and a message hidden and one
+  // marked by a change someone else's history passed on, for trying and photographing spec 21.
   const mockEdits = new URLSearchParams(window.location.search).has("mockEdits");
   const seededLobby = [...(demo ? demoHistory() : []), ...(mockEdits ? demoChanges() : [])];
   const history = new Map<number, Map<string, ChatMessage[]>>(
@@ -1866,6 +1867,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       deletedAt: null,
       quoteKeys: [],
       pending: null,
+      reported: null,
       file: null,
     };
     store(message);
@@ -2626,6 +2628,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       deletedAt: null,
       quoteKeys: [],
       pending: null,
+      reported: null,
       file: null,
     };
     store(message);
@@ -2637,9 +2640,13 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   const EDIT_LIMIT_MS = 24 * 60 * 60 * 1000;
   /** The text other people still see, per message with a pending edit. */
   const pendingOriginals = new Map<string, string>();
-  // What "Discard edit" brings back for the unsent edit of `demoChanges`.
+  /** The text of a message hidden on a deletion someone else's history reported. */
+  const hiddenTexts = new Map<string, string>();
+  // What "Discard edit" brings back for the unsent edit of `demoChanges`, and what "Show
+  // message" brings back for its hidden message.
   if (mockEdits) {
     pendingOriginals.set("demo-edit-waiting", "Evening! Did anyone look into the crahs yet?");
+    hiddenTexts.set("demo-edit-hidden", "Who wants to test the new build tonight?");
   }
 
   /** The states of spec 21 after the demo history: see `mockEdits`. */
@@ -2668,6 +2675,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       deletedAt: null,
       quoteKeys: [],
       pending: null,
+      reported: null,
       file: null,
       ...change,
     });
@@ -2707,7 +2715,27 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         deletedAt: soon(10),
         pending: { kind: "delete", state: "waiting", error: null },
       }),
+      // Changes someone else's history passed on, not confirmed by the author yet (FR-21.19).
+      line("hidden", demo ? 5 : 4, demo ? "Jonas" : "Carla", "", 15, {
+        deletedAt: soon(5),
+        syncedFrom: null,
+        reported: { kind: "deletion", by: demo ? "Maya" : "Anna" },
+      }),
+      line("marked", 2, demo ? "Maya" : "Anna", "Meet in the Raid channel at nine.", 12, {
+        reported: { kind: "edit", by: demo ? "Jonas" : "Carla" },
+      }),
     ];
+  }
+
+  /** "Show message": a hidden message comes back with its text (FR-21.20). */
+  function showReportedMessage(serverId: number, messageId: string): MessageChange {
+    const message = findStoredMessage(messageId);
+    const text = hiddenTexts.get(messageId);
+    if (message.reported?.kind !== "deletion" || text === undefined) {
+      fail("invalidInput", "the message is not hidden");
+    }
+    hiddenTexts.delete(messageId);
+    return changeMessage(serverId, { ...message, body: text, deletedAt: null, reported: null });
   }
 
   /** A stand-in for the engine's quote key: 32 hex characters, the same for the same input. */
@@ -2763,6 +2791,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       deletedAt: next.deletedAt,
       quoteKeys: next.quoteKeys,
       pending: next.pending,
+      reported: next.reported,
     };
     if (announce) emit("messageChanged", { serverId, change });
     return change;
@@ -3973,6 +4002,8 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       Promise.resolve(retryMessageChange(serverId, messageId)),
     messageChangeDiscard: (serverId, messageId) =>
       Promise.resolve(discardMessageChange(serverId, messageId)),
+    messageShowReported: (serverId, messageId) =>
+      Promise.resolve(showReportedMessage(serverId, messageId)),
     quoteKeys: (_serverId, conversation, quotes) =>
       Promise.resolve(quotes.map((q) => mockQuoteKey(conversation, q.name, q.snippet))),
 
@@ -4344,6 +4375,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         deletedAt: null,
         quoteKeys: [],
         pending: null,
+        reported: null,
         file: null,
       }));
       messages.sort((a, b) => Date.parse(a.sentAt) - Date.parse(b.sentAt));
@@ -5799,6 +5831,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
           deletedAt: null,
           quoteKeys: [],
           pending: null,
+          reported: null,
           file: null,
         })),
         receivedAt: new Date().toISOString(),
@@ -5828,6 +5861,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         deletedAt: null,
         quoteKeys: [],
         pending: null,
+        reported: null,
         file: file ?? null,
       };
       if (blocked && conversation.kind !== "channel") return message;

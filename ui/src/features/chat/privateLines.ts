@@ -75,6 +75,7 @@ export function addPrivateLine(input: {
       deletedAt: null,
       quoteKeys: [],
       pending: null,
+      reported: null,
       file: null,
     },
   };

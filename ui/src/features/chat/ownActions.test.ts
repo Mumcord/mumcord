@@ -23,6 +23,7 @@ function message(id: string, patch: Partial<ChatMessage> = {}): ChatMessage {
     deletedAt: null,
     quoteKeys: [],
     pending: null,
+    reported: null,
     file: null,
     ...patch,
   };
