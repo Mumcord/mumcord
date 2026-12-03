@@ -106,7 +106,7 @@ const gameTitles = new Set(
 
 const neutral = (t: string) =>
   gameTitles.has(t) ||
-  /^[\d\s.,:%/#()+–\-·…★☆×▾▸○?]*$/.test(t) ||
+  /^[\d\s.,:%/#()+–\-·…★☆×▾▸○?↗]*$/.test(t) ||
   // Size values ("500 MB"), estimated durations ("≈ 98 ms", the same SI symbol in every locale)
   // and file-system paths (the save folder, the recordings folder "…/Mumcord recordings", whose
   // name has a space and is the same in every language) are not words.
