@@ -50,8 +50,11 @@ pub use mumcord_mumble_plugins::inspect::Abilities as MumblePluginAbilities;
 pub use mumcord_mumble_plugins::protocol::{ApiError, ApiRequest, ApiResponse, PluginEvent};
 pub use mumcord_mumble_plugins::supervisor::Timings;
 
+mod sessions;
 #[cfg(all(test, target_os = "linux"))]
 mod tests;
+
+pub(crate) use sessions::{SessionApi, Sessions};
 
 /// Inspected files that may wait for the user's decision at once. Each holds a whole library
 /// in memory, so an app that keeps asking without ever answering must not collect them; the
@@ -169,6 +172,13 @@ pub struct MumblePluginCandidate {
 pub trait MumbleApiSource: Send + Sync + 'static {
     /// `plugin_id` is the installed plugin that asks.
     fn answer(&self, plugin_id: &str, request: ApiRequest) -> ApiResponse;
+
+    /// Calls `greet` once with the ids of the synchronised server connections; no connection
+    /// may come or go until `greet` returns. This is how a plugin that starts while servers
+    /// are connected is told about exactly those servers.
+    fn with_connections(&self, greet: &mut dyn FnMut(&[i32])) {
+        greet(&[]);
+    }
 }
 
 /// The answers while Mumcord is connected to no server.
@@ -225,6 +235,8 @@ struct Slot {
     phase: Phase,
     /// `None` while the file is checked and the helper is being started.
     process: Option<Arc<PluginProcess>>,
+    /// The plugin was told which servers are connected; only then it gets their events.
+    greeted: bool,
 }
 
 /// An inspected file waiting for the user's decision.
@@ -538,18 +550,12 @@ impl MumblePluginManager {
     /// Tells every running plugin what happened on a server (FR-19.31) and returns how many
     /// were told. Never waits: a plugin that cannot keep up is ended as not responding.
     pub fn broadcast_event(&self, event: PluginEvent) -> usize {
-        // The helpers are told without the state locked: one that is ended over this event
-        // reports its end on this very thread.
-        let running: Vec<Arc<PluginProcess>> = lock(&self.inner.state)
-            .slots
-            .values()
-            .filter(|slot| slot.phase == Phase::Running)
-            .filter_map(|slot| slot.process.clone())
-            .collect();
-        running
-            .iter()
-            .filter(|process| process.send_event(event))
-            .count()
+        self.inner.broadcast(event)
+    }
+
+    /// From now on the running plugins are told what happens on the servers in `sessions`.
+    pub(crate) fn follow(&self, sessions: &Sessions) {
+        sessions.attach(&self.inner);
     }
 
     fn gate(&self) -> MumblePluginResult<()> {
@@ -675,6 +681,7 @@ impl MumblePluginManager {
                     generation,
                     phase: Phase::Starting,
                     process: None,
+                    greeted: false,
                 },
             );
             (generation, number)
@@ -751,6 +758,46 @@ impl Inner {
 
     fn notify(&self) {
         self.changed.send_modify(|revision| *revision += 1);
+    }
+
+    fn broadcast(&self, event: PluginEvent) -> usize {
+        // The helpers are told without the state locked: one that is ended over this event
+        // reports its end on this very thread.
+        let running: Vec<Arc<PluginProcess>> = lock(&self.state)
+            .slots
+            .values()
+            .filter(|slot| slot.phase == Phase::Running && slot.greeted)
+            .filter_map(|slot| slot.process.clone())
+            .collect();
+        running
+            .iter()
+            .filter(|process| process.send_event(event))
+            .count()
+    }
+
+    /// Tells a plugin that just started which servers are connected, as upstream does for a
+    /// plugin loaded while connected. Runs once per start, as soon as the plugin is running
+    /// and its helper is at hand, whichever comes last.
+    fn greet(&self, id: &str, generation: u64) {
+        self.api.with_connections(&mut |connections| {
+            let process = {
+                let mut state = lock(&self.state);
+                let Some(slot) = state.slots.get_mut(id).filter(|slot| {
+                    slot.generation == generation && slot.phase == Phase::Running && !slot.greeted
+                }) else {
+                    return;
+                };
+                let Some(process) = slot.process.clone() else {
+                    return;
+                };
+                slot.greeted = true;
+                process
+            };
+            for &connection in connections {
+                process.send_event(PluginEvent::ServerConnected { connection });
+                process.send_event(PluginEvent::ServerSynchronized { connection });
+            }
+        });
     }
 
     /// Asks a plugin to stop. `false` if it neither runs nor starts.
@@ -871,6 +918,8 @@ impl Inner {
         };
         if stop {
             process.stop();
+        } else {
+            self.greet(plugin, generation);
         }
     }
 
@@ -901,6 +950,8 @@ impl Inner {
                 slot.phase = Phase::Running;
             }
         }
+        // Before anyone learns that it runs: from then on events are expected to reach it.
+        self.greet(&plugin.id, plugin.generation);
         tracing::info!(
             plugin = %plugin.id,
             version = version.as_deref(),
