@@ -65,7 +65,7 @@ struct Labels {
     camera_on: String,
     turn_off_camera: String,
 }
-const LOCALES: [(&str, &str); 27] = [
+const LOCALES: [(&str, &str); 28] = [
     ("bg", include_str!("../../ui/src/locales/bg/tray.json")),
     ("cs", include_str!("../../ui/src/locales/cs/tray.json")),
     ("da", include_str!("../../ui/src/locales/da/tray.json")),
@@ -93,6 +93,10 @@ const LOCALES: [(&str, &str); 27] = [
     ("sv", include_str!("../../ui/src/locales/sv/tray.json")),
     ("tlh", include_str!("../../ui/src/locales/tlh/tray.json")),
     ("zh", include_str!("../../ui/src/locales/zh/tray.json")),
+    (
+        "zh-HK",
+        include_str!("../../ui/src/locales/zh-HK/tray.json"),
+    ),
 ];
 
 fn labels_for(code: &str) -> Labels {
@@ -105,12 +109,23 @@ fn labels_for(code: &str) -> Labels {
 
 /// Picks the tray language: the app setting, else the system locale, else English.
 fn labels(setting: Option<&str>, system: Option<&str>) -> Labels {
-    // Only Simplified Chinese is bundled; a Traditional Chinese system locale gets English.
+    // Hong Kong and Macau get Traditional Chinese (Hong Kong); any other Traditional Chinese
+    // system locale gets English rather than Simplified Chinese.
     // Klingon is only ever an explicit choice in the settings, never taken from the system.
-    let system =
-        system.filter(|locale| !is_traditional_chinese(locale) && language_code(locale) != "tlh");
+    let system = system.filter(|locale| {
+        (is_hong_kong_chinese(locale) || !is_traditional_chinese(locale))
+            && language_code(locale) != "tlh"
+    });
     let lang = setting.or(system).unwrap_or("en");
-    labels_for(&language_code(lang))
+    labels_for(&bundled_code(lang))
+}
+
+/// The bundled locale for a setting or system locale: `zh_HK.UTF-8` → `zh-HK`, `de_AT` → `de`.
+fn bundled_code(locale: &str) -> String {
+    if is_hong_kong_chinese(locale) {
+        return "zh-HK".to_owned();
+    }
+    language_code(locale)
 }
 
 /// The language subtag in lower case: `de_AT.UTF-8` → `de`, `tlh` → `tlh`.
@@ -130,6 +145,16 @@ fn is_traditional_chinese(locale: &str) -> bool {
     subtags.next() == Some("zh")
         && !tag.contains("hans")
         && subtags.any(|subtag| ["hant", "tw", "hk", "mo"].contains(&subtag))
+}
+
+/// Chinese for Hong Kong or Macau (`zh_HK`, `zh_MO`, `zh-Hant-HK`, also the stored `zh-HK`).
+fn is_hong_kong_chinese(locale: &str) -> bool {
+    let locale = locale.to_ascii_lowercase();
+    let tag = locale.split(['.', '@']).next().unwrap_or_default();
+    let mut subtags = tag.split(['_', '-']);
+    subtags.next() == Some("zh")
+        && !tag.contains("hans")
+        && subtags.any(|subtag| ["hk", "mo"].contains(&subtag))
 }
 
 impl Labels {
@@ -705,7 +730,20 @@ mod tests {
         assert_eq!(labels(None, Some("zh_CN.UTF-8")).quit, chinese);
         assert_eq!(labels(None, Some("zh_SG.UTF-8")).quit, chinese);
         assert_eq!(labels(None, Some("zh_TW.UTF-8")).quit, "Quit");
-        assert_eq!(labels(None, Some("zh_HK.UTF-8")).quit, "Quit");
+        assert_ne!(labels(None, Some("zh_HK.UTF-8")).quit, chinese);
+    }
+
+    #[test]
+    fn tray_uses_hong_kong_chinese_for_hong_kong_and_macau() {
+        let hong_kong = labels(Some("zh-HK"), None).quit;
+        assert_ne!(hong_kong, "Quit");
+        assert_ne!(hong_kong, labels(Some("zh"), None).quit);
+        assert_eq!(labels(None, Some("zh_HK.UTF-8")).quit, hong_kong);
+        assert_eq!(labels(None, Some("zh_MO.UTF-8")).quit, hong_kong);
+        assert_eq!(labels(None, Some("zh-Hant-HK")).quit, hong_kong);
+        assert_eq!(labels(None, Some("zh-Hant-MO")).quit, hong_kong);
+        assert_eq!(labels(Some("zh-HK"), Some("de_DE.UTF-8")).quit, hong_kong);
+        assert_ne!(labels(None, Some("zh_CN.UTF-8")).quit, hong_kong);
     }
 
     #[test]

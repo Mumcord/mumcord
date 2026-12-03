@@ -57,7 +57,7 @@ beforeAll(async () => {
 describe("translation files", () => {
   it("lists every language once, each with its own name", () => {
     expect([...SUPPORTED_LANGUAGES].sort()).toEqual(Object.keys(ENDONYMS).sort());
-    expect(SUPPORTED_LANGUAGES).toHaveLength(27);
+    expect(SUPPORTED_LANGUAGES).toHaveLength(28);
   });
 
   it.each(SUPPORTED_LANGUAGES)("%s has the same namespaces as English", (language) => {
@@ -287,7 +287,16 @@ describe("language selection", () => {
     expect(detectOsLanguage(["zh-Hans-HK"])).toBe("zh");
     expect(detectOsLanguage(["zh-TW", "de-DE"])).toBe("de");
     expect(detectOsLanguage(["zh-Hant"])).toBe("en");
-    expect(detectOsLanguage(["zh-HK"])).toBe("en");
+  });
+
+  it("picks Traditional Chinese (Hong Kong) for Hong Kong and Macau", () => {
+    expect(detectOsLanguage(["zh-HK"])).toBe("zh-HK");
+    expect(detectOsLanguage(["zh-MO"])).toBe("zh-HK");
+    expect(detectOsLanguage(["zh-Hant-HK"])).toBe("zh-HK");
+    expect(detectOsLanguage(["zh-Hant-MO", "en-GB"])).toBe("zh-HK");
+    expect(detectOsLanguage(["zh_HK"])).toBe("zh-HK");
+    expect(detectOsLanguage(["zh-Hans-HK"])).toBe("zh");
+    expect(resolveLanguage(null, ["zh-HK", "en-US"])).toBe("zh-HK");
   });
 
   it("picks Hindi from the OS", () => {

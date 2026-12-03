@@ -559,6 +559,7 @@ mod tests {
             ),
             ("zh", &[(0, "other"), (1, "other"), (2, "other")]),
             ("zh-CN", &[(1, "other")]),
+            ("zh-HK", &[(0, "other"), (1, "other"), (2, "other")]),
             ("tlh", &[(0, "other"), (1, "other"), (2, "other")]),
             ("hi", &[(0, "one"), (1, "one"), (2, "other"), (21, "other")]),
             ("hi-IN", &[(0, "one"), (5, "other")]),

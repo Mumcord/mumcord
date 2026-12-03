@@ -11,7 +11,7 @@ export { ENDONYMS, SUPPORTED_LANGUAGES } from "./resources";
 // add one key per CLDR plural category of their language: `_one` and `_other` everywhere (in
 // Hindi `_one` also covers 0), plus
 // `_few` (cs, ga, hr, lt, mt, pl, ro, sk, sl), `_two` (ga, mt, sl), `_many` (cs, es, fr, ga,
-// it, lt, mt, pl, pt, sk) and `_zero` (lv); Chinese (zh) and Klingon (tlh) have only `_other`.
+// it, lt, mt, pl, pt, sk) and `_zero` (lv); Chinese (zh, zh-HK) and Klingon (tlh) have only `_other`.
 // i18n.test.ts names exactly which forms are missing.
 //
 // Starts in English synchronously so the module is usable at import time; the entry points wait
