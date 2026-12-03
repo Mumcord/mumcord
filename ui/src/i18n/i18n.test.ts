@@ -317,6 +317,12 @@ describe("language selection", () => {
     expect(detectOsLanguage(["is-IS"])).toBe("is");
     expect(detectOsLanguage(["is"])).toBe("is");
     expect(resolveLanguage(null, ["is-IS", "en-US"])).toBe("is");
+  it("picks Serbian from the OS, also for the Latin script", () => {
+    expect(detectOsLanguage(["sr"])).toBe("sr");
+    expect(detectOsLanguage(["sr-RS"])).toBe("sr");
+    expect(detectOsLanguage(["sr-Cyrl"])).toBe("sr");
+    expect(detectOsLanguage(["sr-Latn-RS", "en-US"])).toBe("sr");
+    expect(resolveLanguage(null, ["sr-RS", "en-US"])).toBe("sr");
   });
 
   it("never picks Klingon from the OS", () => {
@@ -400,6 +406,20 @@ describe("language selection", () => {
       "11 manneskjur",
       "21 manneskja",
       "31 manneskja",
+  it("uses the one, few and other forms in Serbian", async () => {
+    i18n.addResourceBundle("sr", "test", {
+      messages_one: "{{count}} порука",
+      messages_few: "{{count}} поруке",
+      messages_other: "{{count}} порука",
+    });
+    await applyLanguage("sr");
+    expect([1, 2, 5, 21, 22, 12].map((count) => i18n.t("test:messages", { count }))).toEqual([
+      "1 порука",
+      "2 поруке",
+      "5 порука",
+      "21 порука",
+      "22 поруке",
+      "12 порука",
     ]);
     await applyLanguage("en");
   });

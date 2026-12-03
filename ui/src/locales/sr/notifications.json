@@ -1,0 +1,87 @@
+{
+  "region": "Обавештења",
+  "channel": "#{{name}}",
+  "unknownChannel": "Канал",
+  "line": "{{sender}}: {{preview}}",
+  "groupedChannel_one": "{{count}} нова порука у {{name}}",
+  "groupedChannel_few": "{{count}} нове поруке у {{name}}",
+  "groupedChannel_other": "{{count}} нових порука у {{name}}",
+  "groupedPrivate_one": "{{count}} нова порука од корисника {{name}}",
+  "groupedPrivate_few": "{{count}} нове поруке од корисника {{name}}",
+  "groupedPrivate_other": "{{count}} нових порука од корисника {{name}}",
+  "image": "Послата је слика",
+  "open": "Отвори ћаскање",
+  "close": "Одбаци обавештење",
+  "mentionLine": "{{sender}} те је поменуо/ла: {{preview}}",
+  "withServer": "{{server}} · {{what}}",
+  "centre": {
+    "title": "Обавештења",
+    "bellUnread_one": "Обавештења, непрочитано: {{count}}",
+    "bellUnread_few": "Обавештења, непрочитано: {{count}}",
+    "bellUnread_other": "Обавештења, непрочитано: {{count}}",
+    "shortcut": "Ctrl+Shift+N",
+    "markAllRead": "Означи све као прочитано",
+    "filterLabel": "Прикажи обавештења",
+    "filter": {
+      "all": "Све",
+      "mentions": "Помињања",
+      "requests": "Захтеви",
+      "invites": "Позивнице",
+      "plugins": "Додаци"
+    },
+    "empty": "Све си прочитао/ла.",
+    "unread": "Непрочитано",
+    "dndOn": "Не узнемиравај је укључено",
+    "dndOff": "Не узнемиравај је искључено",
+    "settings": "Подешавања обавештења",
+    "someone": "Неко",
+    "quoted": "„{{text}}“",
+    "mention": "{{name}} те је поменуо/ла",
+    "mentionGroup": "{{name}} је поменуо/ла све",
+    "reply": "{{name}} је одговорио/ла на твоју поруку",
+    "chatRequest": "{{name}} жели да ћаска с тобом",
+    "messageRequest": "Захтев за поруку од корисника {{name}}",
+    "messageRequestBody_one": "{{count}} порука из стандардног Mumble клијента",
+    "messageRequestBody_few": "{{count}} поруке из стандардног Mumble клијента",
+    "messageRequestBody_other": "{{count}} порука из стандардног Mumble клијента",
+    "invite": {
+      "watchParty": "{{name}} те је позвао/ла на заједничко гледање",
+      "screenShare": "{{name}} дели екран",
+      "card": "{{name}} ти је послао/ла картицу",
+      "theme": "{{name}} је поделио/ла тему с тобом"
+    },
+    "connection": "{{server}} није доступан",
+    "type": {
+      "chatRequest": "Захтев за ћаскање",
+      "messageRequest": "Захтев за поруку",
+      "invite": "Позивница",
+      "private": "Приватна порука",
+      "connection": "Веза",
+      "update": "Ажурирање"
+    },
+    "accept": "Прихвати",
+    "decline": "Одбиј",
+    "join": "Придружи се",
+    "watch": "Гледај",
+    "open": "Отворен",
+    "dismiss": "Одбаци",
+    "dismissItem": "Одбаци: {{title}}",
+    "failed": "То није успело. Покушај поново.",
+    "block": "Блокирај",
+    "update": {
+      "title": "Mumcord {{version}} је спреман",
+      "body": "Поново покрени и ажурирај",
+      "restart": "Поново покрени и ажурирај",
+      "whatsNew": "Шта је ново"
+    },
+    "relay": {
+      "title": "Релеј је промењен на {{server}}",
+      "body": "Дељење екрана и датотека је паузирано док не будеш веровао/ла новом релеју.",
+      "decision": "Потребна је твоја одлука"
+    }
+  },
+  "suppressionFallback": {
+    "title": "Потискивање шума је преспоро",
+    "text": "Тренутно преспоро на овом рачунару. Користи се „{{standard}}“ док не буде стизало."
+  }
+}

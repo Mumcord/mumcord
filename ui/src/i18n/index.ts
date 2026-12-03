@@ -14,6 +14,7 @@ export { ENDONYMS, SUPPORTED_LANGUAGES } from "./resources";
 // it, lt, mt, pl, pt, sk, uk) and `_zero` (lv); Chinese (zh) and Klingon (tlh) have only `_other`.
 // Hindi `_one` also covers 0; in Icelandic it covers 1, 21, 31 … but not 11), plus
 // `_few` (cs, ga, hr, lt, mt, pl, ro, sk, sl), `_two` (ga, mt, sl), `_many` (cs, es, fr, ga,
+// `_few` (cs, ga, hr, lt, mt, pl, ro, sk, sl, sr), `_two` (ga, mt, sl), `_many` (cs, es, fr, ga,
 // it, lt, mt, pl, pt, sk) and `_zero` (lv); Chinese (zh) and Klingon (tlh) have only `_other`.
 // i18n.test.ts names exactly which forms are missing.
 //
