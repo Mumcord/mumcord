@@ -1005,6 +1005,7 @@ fn actions_settings_and_samples_reach_mumcord_and_return_its_codes() {
             "api setMumbleSetting_double:nan -1 -",
             "api setMumbleSetting_bool:0 15 -",
             "api setMumbleSetting_string:0 15 -",
+            "api setMumbleSetting_double:4 0",
             "api setMumbleSetting_int:99 14 -",
             "api playSample 0",
             "api playSample:null -1 -",
@@ -1071,6 +1072,7 @@ fn actions_settings_and_samples_reach_mumcord_and_return_its_codes() {
         set(1, SettingValue::Double(0.25)),
         set(0, SettingValue::Bool(true)),
         set(0, SettingValue::Text("x".into())),
+        set(4, SettingValue::Double(40.0)),
         set(99, SettingValue::Int(1)),
         Q::PlaySample {
             path: "/sample.ogg".into(),
