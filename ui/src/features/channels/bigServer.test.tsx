@@ -372,6 +372,7 @@ describe("hide empty channels and talking people first (FR-2.23)", () => {
       talkingFirst: false,
       showWeakConnectionIcon: true,
       lowLatency: false,
+      listenDuckingPercent: 30,
       applySettings: noop,
     };
     render(

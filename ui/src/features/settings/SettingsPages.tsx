@@ -26,6 +26,7 @@ import { CrashReportsCard } from "./crash/CrashReportsCard";
 import { DiagnosticsCard } from "./sections/DiagnosticsSection";
 import { DndGroup } from "./sections/DndGroup";
 import { DuckingGroup } from "./sections/DuckingGroup";
+import { ListenDuckingGroup } from "./sections/ListenDuckingGroup";
 import { GamePluginsGroup } from "./sections/GamePluginsGroup";
 import { IdentitiesCard } from "./sections/IdentitySection";
 import { LanguageCard } from "./sections/LanguageSection";
@@ -102,6 +103,7 @@ export function SettingsPageCards({
           <WhisperTargetsGroup />
           <ConnectingCard {...props} />
           <DuckingGroup {...props} />
+          <ListenDuckingGroup {...props} />
           <SoundsCard {...props} />
         </>
       );

@@ -24,6 +24,11 @@
     "valueText": "{{percent}} procent",
     "muted": "Ztlumeno"
   },
+  "lower": {
+    "label": "Ztišit, když se v mém kanálu mluví",
+    "hint": "Klesne na {{percent}} %, když někdo v kanálu {{own}} mluví, a pak se vrátí.",
+    "hintNoVoice": "Klesne na {{percent}} %, když někdo v tvém hlasovém kanálu mluví, a pak se vrátí."
+  },
   "popover": {
     "title": "Posloucháš kanál {{channel}}",
     "body": "Slyšíš tento kanál. Tvůj hlas zůstává v kanálu {{own}}.",

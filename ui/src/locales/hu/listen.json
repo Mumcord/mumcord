@@ -24,6 +24,11 @@
     "valueText": "{{percent}} százalék",
     "muted": "Némítva"
   },
+  "lower": {
+    "label": "Halkítás, amíg a csatornámban beszélnek",
+    "hint": "{{percent}} %-ra csökken, amíg valaki beszél itt: {{own}}, majd visszaáll.",
+    "hintNoVoice": "{{percent}} %-ra csökken, amíg valaki beszél a hangcsatornádban, majd visszaáll."
+  },
   "popover": {
     "title": "{{channel}} hallgatása",
     "body": "Hallod ezt a csatornát. A hangod itt marad: {{own}}.",

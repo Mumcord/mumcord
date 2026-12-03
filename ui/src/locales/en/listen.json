@@ -24,6 +24,11 @@
     "valueText": "{{percent}} percent",
     "muted": "Muted"
   },
+  "lower": {
+    "label": "Lower while my channel talks",
+    "hint": "Drops to {{percent}}% while someone in {{own}} is speaking, then fades back.",
+    "hintNoVoice": "Drops to {{percent}}% while someone in your voice channel is speaking, then fades back."
+  },
   "popover": {
     "title": "Listening to {{channel}}",
     "body": "You hear this channel. Your voice stays in {{own}}.",

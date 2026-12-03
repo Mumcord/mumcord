@@ -206,6 +206,43 @@
   content: "";
 }
 
+/* "Lower while my channel talks": box left, bold label, muted help text under the label. */
+.listen-lowering {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.listen-lowering input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--color-accent);
+}
+
+.listen-lowering input[type="checkbox"]:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.listen-lowering__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.listen-lowering label {
+  font-weight: var(--font-weight-bold);
+}
+
+.listen-lowering__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
 /* Inside the channel menu, under "Stop listening" (mockup "menu variant"). */
 .server-menu__controls {
   display: flex;
@@ -216,5 +253,9 @@
 }
 
 .server-menu__controls .listen-volume__head {
+  font-weight: inherit;
+}
+
+.server-menu__controls .listen-lowering label {
   font-weight: inherit;
 }

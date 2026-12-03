@@ -33,6 +33,7 @@ function renderScreen() {
     talkingFirst: false,
     showWeakConnectionIcon: true,
     lowLatency: false,
+    listenDuckingPercent: 30,
     applySettings: vi.fn<Preferences["applySettings"]>(),
   };
   render(

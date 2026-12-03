@@ -24,6 +24,11 @@
     "valueText": "{{percent}} procent",
     "muted": "Wyciszono"
   },
+  "lower": {
+    "label": "Ścisz, gdy na moim kanale ktoś mówi",
+    "hint": "Spada do {{percent}} %, gdy ktoś na kanale {{own}} mówi, a potem wraca.",
+    "hintNoVoice": "Spada do {{percent}} %, gdy ktoś na twoim kanale głosowym mówi, a potem wraca."
+  },
   "popover": {
     "title": "Słuchasz kanału {{channel}}",
     "body": "Słyszysz ten kanał. Twój głos zostaje w kanale {{own}}.",

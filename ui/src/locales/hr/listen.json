@@ -24,6 +24,11 @@
     "valueText": "{{percent}} posto",
     "muted": "Utišano"
   },
+  "lower": {
+    "label": "Stišaj dok se u mojem kanalu govori",
+    "hint": "Pada na {{percent}} % dok netko u {{own}} govori, zatim se vraća.",
+    "hintNoVoice": "Pada na {{percent}} % dok netko u tvojem glasovnom kanalu govori, zatim se vraća."
+  },
   "popover": {
     "title": "Slušaš {{channel}}",
     "body": "Čuješ ovaj kanal. Tvoj glas ostaje u {{own}}.",

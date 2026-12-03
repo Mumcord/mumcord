@@ -24,6 +24,11 @@
     "valueText": "{{percent}} procentų",
     "muted": "Nutildyta"
   },
+  "lower": {
+    "label": "Pritildyti, kai mano kanale kalbama",
+    "hint": "Nukrenta iki {{percent}} %, kai kas nors kanale {{own}} kalba, tada grįžta.",
+    "hintNoVoice": "Nukrenta iki {{percent}} %, kai kas nors tavo balso kanale kalba, tada grįžta."
+  },
   "popover": {
     "title": "Klausomas kanalas {{channel}}",
     "body": "Girdi šį kanalą. Tavo balsas lieka kanale {{own}}.",

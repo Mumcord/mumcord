@@ -63,6 +63,7 @@ describe("MembersPanel", () => {
       talkingFirst: true,
       showWeakConnectionIcon: true,
       lowLatency: false,
+      listenDuckingPercent: 30,
       applySettings: () => undefined,
     };
     render(

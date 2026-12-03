@@ -9,5 +9,6 @@ export { ListenToggle } from "./ListenToggle";
 export { ListenNotices } from "./ListenNotices";
 export { EarIcon } from "./EarIcon";
 export { ListenVolume } from "./ListenVolume";
+export { ListenLowering } from "./ListenLowering";
 export { useListenControl, type ListenControl } from "./useListenControl";
 export { useListenedChannels, resetListenStore } from "./listenStore";

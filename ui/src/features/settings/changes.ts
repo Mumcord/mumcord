@@ -179,6 +179,7 @@ export const TRACKED_SETTINGS: readonly TrackedSetting[] = [
   top("voiceAudio", "voice.connectMuted", ["connectMuted"]),
   top("voiceAudio", "audio.ducking", ["videoDucking"]),
   top("voiceAudio", "audio.duckingLevel", ["videoDuckingPercent"]),
+  top("voiceAudio", "audio.listenLevel", ["listenDuckingPercent"]),
   top("voiceAudio", "sounds.theme", ["soundTheme"]),
   ...SOUND_KEYS.map(sound),
   top("chatNotifications", "notifications.messages", ["notifications"]),

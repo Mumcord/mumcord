@@ -24,6 +24,11 @@
     "valueText": "{{percent}} faoin gcéad",
     "muted": "Balbhaithe"
   },
+  "lower": {
+    "label": "Ísligh fad a bhíonn mo chainéal ag caint",
+    "hint": "Titeann sé go {{percent}} % fad a bhíonn duine i {{own}} ag caint, ansin filleann sé.",
+    "hintNoVoice": "Titeann sé go {{percent}} % fad a bhíonn duine i do chainéal gutha ag caint, ansin filleann sé."
+  },
   "popover": {
     "title": "Ag éisteacht le {{channel}}",
     "body": "Cloiseann tú an cainéal seo. Fanann do ghuth i {{own}}.",

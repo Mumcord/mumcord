@@ -24,6 +24,11 @@
     "valueText": "{{percent}} procent",
     "muted": "Tystad"
   },
+  "lower": {
+    "label": "Sänk medan min kanal pratar",
+    "hint": "Sjunker till {{percent}} % medan någon i {{own}} pratar och tonas sedan upp igen.",
+    "hintNoVoice": "Sjunker till {{percent}} % medan någon i din röstkanal pratar och tonas sedan upp igen."
+  },
   "popover": {
     "title": "Lyssnar på {{channel}}",
     "body": "Du hör den här kanalen. Din röst stannar i {{own}}.",

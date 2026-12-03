@@ -108,6 +108,14 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   },
   { section: "voiceAudio", group: "audio.videoSound", control: "audio.duckingLevel" },
   {
+    section: "voiceAudio",
+    group: "audio.listenedChannels",
+    control: "audio.listenLevel",
+    terms: ["audio.listenLevelHint"],
+    // The technical word for it, which no visible text uses.
+    literals: ["ducking"],
+  },
+  {
     section: "gaming",
     group: "positional.title",
     control: "positional.switch",

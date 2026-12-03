@@ -24,6 +24,11 @@
     "valueText": "{{percent}} pour cent",
     "muted": "Muet"
   },
+  "lower": {
+    "label": "Baisser quand mon salon parle",
+    "hint": "Descend à {{percent}} % quand quelqu'un parle dans {{own}}, puis remonte.",
+    "hintNoVoice": "Descend à {{percent}} % quand quelqu'un parle dans ton salon vocal, puis remonte."
+  },
   "popover": {
     "title": "Écoute de {{channel}}",
     "body": "Tu entends ce salon. Ta voix reste dans {{own}}.",

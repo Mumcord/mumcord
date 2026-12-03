@@ -24,6 +24,11 @@
     "valueText": "{{percent}}%",
     "muted": "tam"
   },
+  "lower": {
+    "label": "jatlhtaHvIS Qum HewIj yIQaymoH",
+    "hint": "{{own}}Daq jatlhtaHvIS vay', {{percent}}% tamchoH. ghIq cheghqa'.",
+    "hintNoVoice": "ghogh Qum HelIjDaq jatlhtaHvIS vay', {{percent}}% tamchoH. ghIq cheghqa'."
+  },
   "popover": {
     "title": "{{channel}} 'IjtaH",
     "body": "Qum Hevam 'Ij. jatlhlIj {{own}}Daq lutu'.",

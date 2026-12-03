@@ -19,6 +19,8 @@ export interface ListenControl {
   busy: boolean;
   /** Listening volume in percent, 0–150; 0 keeps listening but plays nothing (FR-17.20). */
   volumePercent: number;
+  /** "Lower while my channel talks" (FR-17.24); on for a channel that is not listened to. */
+  lowerWhileTalking: boolean;
   channel: string;
   /** Name of the user's own voice channel, if they are in one. */
   ownChannel: string | null;
@@ -26,6 +28,8 @@ export interface ListenControl {
   stop: () => void;
   /** Sets the listening volume; `save` is false while a slider is still being dragged. */
   setVolume: (percent: number, save: boolean) => void;
+  /** Switches "Lower while my channel talks" for this channel. */
+  setLowering: (on: boolean) => void;
 }
 
 /** Listen state of a channel of the shown server and the actions that change it. */
@@ -66,6 +70,7 @@ export function useListenControl(channelId: number): ListenControl {
     paused: listening && !inVoice,
     busy,
     volumePercent: entry?.volumePercent ?? 100,
+    lowerWhileTalking: entry?.lowerWhileTalking ?? true,
     channel: name,
     ownChannel:
       inVoice && ownChannelId !== null ? (server.channels.get(ownChannelId)?.name ?? null) : null,
@@ -82,6 +87,15 @@ export function useListenControl(channelId: number): ListenControl {
         .channelSetListenVolume(serverId, channelId, percent, save)
         .catch((error: unknown) => {
           console.error("Setting the listening volume failed", error);
+        });
+    },
+    setLowering: (on) => {
+      const serverId = server.serverId;
+      if (serverId === null) return;
+      getApi()
+        .channelSetListenLowering(serverId, channelId, on)
+        .catch((error: unknown) => {
+          console.error("Switching the lowering of a listened channel failed", error);
         });
     },
   };

@@ -24,6 +24,11 @@
     "valueText": "{{percent}} la sută",
     "muted": "Mut"
   },
+  "lower": {
+    "label": "Redu cât timp se vorbește pe canalul meu",
+    "hint": "Scade la {{percent}} % cât timp vorbește cineva în {{own}}, apoi revine.",
+    "hintNoVoice": "Scade la {{percent}} % cât timp vorbește cineva pe canalul tău vocal, apoi revine."
+  },
   "popover": {
     "title": "Asculți {{channel}}",
     "body": "Auzi acest canal. Vocea ta rămâne în {{own}}.",

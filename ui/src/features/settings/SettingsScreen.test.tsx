@@ -64,6 +64,7 @@ function renderScreen() {
     talkingFirst: false,
     showWeakConnectionIcon: true,
     lowLatency: false,
+    listenDuckingPercent: 30,
     applySettings,
   };
   return render(
@@ -974,6 +975,51 @@ describe("Audio section video ducking (FR-2.76)", () => {
       expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ videoDucking: false }));
     });
     expect(slider).toBeDisabled();
+  });
+});
+
+describe("Audio section listened channels (FR-17.26)", () => {
+  it("has its own group below Video sound with a keyboard-operable level slider", async () => {
+    const update = vi.spyOn(api, "settingsUpdate");
+    await openSection("Voice & Audio");
+    const video = screen.getByRole("heading", { name: "Video sound" });
+    const listened = screen.getByRole("heading", { name: "Listened channels" });
+    expect(video.compareDocumentPosition(listened)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    // A native range input: the arrow keys move it by its step.
+    const slider = screen.getByRole("slider", { name: "Level while my channel talks" });
+    expect(slider).toHaveAttribute("type", "range");
+    expect(slider).toHaveAttribute("min", "10");
+    expect(slider).toHaveAttribute("max", "80");
+    expect(slider).toHaveAttribute("step", "5");
+    expect(slider).toHaveValue("30");
+    expect(slider).toHaveAttribute("aria-valuetext", "30 %");
+    expect(slider).toHaveAccessibleDescription(/Lower while my channel talks/);
+    fireEvent.change(slider, { target: { value: "60" } });
+    await waitFor(() => {
+      expect(update).toHaveBeenLastCalledWith(
+        expect.objectContaining({ listenDuckingPercent: 60 }),
+      );
+    });
+    expect(slider).toHaveAttribute("aria-valuetext", "60 %");
+    // It does not depend on the video ducking switch.
+    fireEvent.click(screen.getByRole("switch", { name: "Lower video sound while people talk" }));
+    await waitFor(() => {
+      expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ videoDucking: false }));
+    });
+    expect(slider).toBeEnabled();
+  });
+
+  it.each(["listen", "lower", "ducking"])('is found by searching for "%s"', (query) => {
+    renderScreen();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search settings" }), {
+      target: { value: query },
+    });
+    const results = screen.getByRole("group", { name: "Search results" });
+    expect(
+      within(results).getByRole("button", {
+        name: /^Level while my channel talks,\s*Listened channels$/,
+      }),
+    ).toBeInTheDocument();
   });
 });
 

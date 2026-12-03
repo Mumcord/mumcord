@@ -24,6 +24,11 @@
     "valueText": "{{percent}} procent",
     "muted": "Gedempt"
   },
+  "lower": {
+    "label": "Zachter terwijl mijn kanaal praat",
+    "hint": "Zakt naar {{percent}} % terwijl iemand in {{own}} praat en komt daarna terug.",
+    "hintNoVoice": "Zakt naar {{percent}} % terwijl iemand in je spraakkanaal praat en komt daarna terug."
+  },
   "popover": {
     "title": "Luisteren naar {{channel}}",
     "body": "Je hoort dit kanaal. Je stem blijft in {{own}}.",

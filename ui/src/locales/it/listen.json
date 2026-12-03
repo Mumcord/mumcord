@@ -24,6 +24,11 @@
     "valueText": "{{percent}} per cento",
     "muted": "Muto"
   },
+  "lower": {
+    "label": "Abbassa mentre il mio canale parla",
+    "hint": "Scende al {{percent}} % mentre qualcuno parla in {{own}}, poi risale.",
+    "hintNoVoice": "Scende al {{percent}} % mentre qualcuno parla nel tuo canale vocale, poi risale."
+  },
   "popover": {
     "title": "In ascolto di {{channel}}",
     "body": "Senti questo canale. La tua voce resta in {{own}}.",

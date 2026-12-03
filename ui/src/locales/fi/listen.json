@@ -24,6 +24,11 @@
     "valueText": "{{percent}} prosenttia",
     "muted": "Mykistetty"
   },
+  "lower": {
+    "label": "Hiljennä, kun kanavallani puhutaan",
+    "hint": "Laskee tasolle {{percent}} %, kun joku puhuu kanavalla {{own}}, ja palautuu sen jälkeen.",
+    "hintNoVoice": "Laskee tasolle {{percent}} %, kun joku puhuu puhekanavallasi, ja palautuu sen jälkeen."
+  },
   "popover": {
     "title": "Kuuntelet kanavaa {{channel}}",
     "body": "Kuulet tämän kanavan. Äänesi pysyy kanavalla {{own}}.",

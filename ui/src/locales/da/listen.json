@@ -24,6 +24,11 @@
     "valueText": "{{percent}} procent",
     "muted": "Slået fra"
   },
+  "lower": {
+    "label": "Sænk, mens min kanal taler",
+    "hint": "Falder til {{percent}} %, mens nogen i {{own}} taler, og kommer derefter tilbage.",
+    "hintNoVoice": "Falder til {{percent}} %, mens nogen i din talekanal taler, og kommer derefter tilbage."
+  },
   "popover": {
     "title": "Lytter til {{channel}}",
     "body": "Du hører denne kanal. Din stemme bliver i {{own}}.",

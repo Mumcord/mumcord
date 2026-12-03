@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockApi, setApi, type MockApi, type MockOptions } from "../../api";
+import { PreferencesContext, type Preferences } from "../../app/preferences";
 import { applyLanguage } from "../../i18n";
 import { axeViolations } from "../../test/axe";
 import { ChannelsPanel, getSelectedConversation, getServerState, selfUser } from "../channels";
@@ -30,7 +32,25 @@ function Toasts() {
   );
 }
 
-function renderApp() {
+/** Preferences as the app provides them, with the global lowered level set to 60 %. */
+function LoweredTo60({ children }: { children: ReactNode }) {
+  const preferences: Preferences = {
+    theme: "system",
+    resolvedTheme: "dark",
+    language: "en",
+    chatDisplay: "cozy",
+    linkPreviews: false,
+    hideEmptyChannels: false,
+    talkingFirst: false,
+    showWeakConnectionIcon: true,
+    lowLatency: false,
+    listenDuckingPercent: 60,
+    applySettings: () => undefined,
+  };
+  return <PreferencesContext value={preferences}>{children}</PreferencesContext>;
+}
+
+function renderApp(wrapper?: (props: { children: ReactNode }) => ReactNode) {
   return render(
     <>
       <nav>
@@ -48,11 +68,16 @@ function renderApp() {
       <ListenNotices />
       <Toasts />
     </>,
+    { wrapper },
   );
 }
 
 /** Connects a fresh mock engine (own user in Lobby) and renders the tree and Raid's header. */
-async function setup(options: MockOptions = {}, voice = true) {
+async function setup(
+  options: MockOptions = {},
+  voice = true,
+  wrapper?: (props: { children: ReactNode }) => ReactNode,
+) {
   resetServerStore();
   resetSelection();
   await applyLanguage("en");
@@ -61,7 +86,7 @@ async function setup(options: MockOptions = {}, voice = true) {
   await api.connect(1, null, null);
   // A fresh connect is read-only; joining a channel is what puts the user into voice.
   if (voice) await api.channelJoin(1, LOBBY);
-  const view = renderApp();
+  const view = renderApp(wrapper);
   await screen.findByRole("tree", { name: "Channels" });
   return view;
 }
@@ -133,6 +158,7 @@ describe("listening to a channel", () => {
     expect(slider).toHaveFocus();
     // Tab goes round inside the popover.
     fireEvent.keyDown(slider, { key: "Tab" });
+    fireEvent.keyDown(within(popover).getByRole("checkbox"), { key: "Tab" });
     expect(stop).toHaveFocus();
     fireEvent.keyDown(stop, { key: "Tab" });
     expect(slider).toHaveFocus();
@@ -317,6 +343,96 @@ describe("volume of a listened channel", () => {
     await setup();
     const menu = await openRaidMenu();
     expect(within(menu).queryByRole("slider")).toBeNull();
+  });
+});
+
+describe("lower while my channel talks", () => {
+  const LABEL = "Lower while my channel talks";
+
+  async function openPopover() {
+    await act(() => api.channelListen(1, RAID));
+    const pill = await within(raidRow()).findByRole("button", { name: /^Listening to Raid/ });
+    fireEvent.click(pill);
+    const popover = await screen.findByRole("dialog", { name: "Listening to Raid" });
+    return { popover, checkbox: within(popover).getByRole("checkbox", { name: LABEL }) };
+  }
+
+  it("is on by default and explains itself with the level and the own channel", async () => {
+    const view = await setup();
+    const { popover, checkbox } = await openPopover();
+    expect(checkbox).toBeChecked();
+    expect(checkbox).toHaveAccessibleDescription(
+      "Drops to 30% while someone in Lobby is speaking, then fades back.",
+    );
+    expect(await axeViolations(view.container)).toEqual([]);
+    expect(await axeViolations(popover)).toEqual([]);
+  });
+
+  it("names the level from the settings, and no channel while not in voice", async () => {
+    await setup({}, false, LoweredTo60);
+    const { checkbox } = await openPopover();
+    expect(checkbox).toHaveAccessibleDescription(
+      "Drops to 60% while someone in your voice channel is speaking, then fades back.",
+    );
+  });
+
+  it("switches the channel's lowering in the engine and keeps it over a new listen", async () => {
+    await setup();
+    const lowering = vi.spyOn(api, "channelSetListenLowering");
+    const { checkbox } = await openPopover();
+    fireEvent.click(checkbox);
+    expect(lowering).toHaveBeenLastCalledWith(1, RAID, false);
+    await waitFor(() => {
+      expect(checkbox).not.toBeChecked();
+    });
+    fireEvent.keyDown(checkbox, { key: "Escape" });
+    await act(() => api.channelUnlisten(1, RAID));
+    await act(() => api.channelListen(1, RAID));
+    fireEvent.click(await within(raidRow()).findByRole("button", { name: /^Listening to Raid/ }));
+    const again = await screen.findByRole("checkbox", { name: LABEL });
+    expect(again).not.toBeChecked();
+    fireEvent.click(again);
+    expect(lowering).toHaveBeenLastCalledWith(1, RAID, true);
+    await waitFor(() => {
+      expect(again).toBeChecked();
+    });
+  });
+
+  it("sits between the slider and Stop listening in the popover's Tab order", async () => {
+    await setup();
+    const { popover, checkbox } = await openPopover();
+    const slider = within(popover).getByRole("slider");
+    const stop = within(popover).getByRole("button", { name: "Stop listening" });
+    expect(slider).toHaveFocus();
+    fireEvent.keyDown(slider, { key: "Tab" });
+    expect(checkbox).toHaveFocus();
+    fireEvent.keyDown(checkbox, { key: "Tab" });
+    expect(stop).toHaveFocus();
+    fireEvent.keyDown(stop, { key: "Tab", shiftKey: true });
+    expect(checkbox).toHaveFocus();
+  });
+
+  it("is in the channel menu under the slider, reached with the arrow keys", async () => {
+    await setup();
+    await act(() => api.channelListen(1, RAID));
+    await within(raidRow()).findByRole("button", { name: /^Listening to Raid/ });
+    const menu = await openRaidMenu();
+    const slider = within(menu).getByRole("slider", { name: "Listening volume for Raid" });
+    const checkbox = within(menu).getByRole("checkbox", { name: LABEL });
+    expect(checkbox).toBeChecked();
+    // The menu variant shows the label alone.
+    expect(menu).not.toHaveTextContent("Drops to");
+    slider.focus();
+    fireEvent.keyDown(slider, { key: "ArrowDown" });
+    expect(checkbox).toHaveFocus();
+    fireEvent.click(checkbox);
+    await waitFor(() => {
+      expect(checkbox).not.toBeChecked();
+    });
+    // Switching it leaves the menu open.
+    expect(menu).toBeInTheDocument();
+    fireEvent.keyDown(checkbox, { key: "ArrowUp" });
+    expect(slider).toHaveFocus();
   });
 });
 

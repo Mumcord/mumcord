@@ -24,6 +24,11 @@
     "valueText": "{{percent}} procenti",
     "muted": "Apklusināts"
   },
+  "lower": {
+    "label": "Klusināt, kamēr manā kanālā runā",
+    "hint": "Samazinās līdz {{percent}} %, kamēr kāds kanālā {{own}} runā, pēc tam atgriežas.",
+    "hintNoVoice": "Samazinās līdz {{percent}} %, kamēr kāds tavā balss kanālā runā, pēc tam atgriežas."
+  },
   "popover": {
     "title": "Klausās kanālu {{channel}}",
     "body": "Tu dzirdi šo kanālu. Tava balss paliek kanālā {{own}}.",

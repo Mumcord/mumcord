@@ -24,6 +24,11 @@
     "valueText": "{{percent}} fil-mija",
     "muted": "Imsikket"
   },
+  "lower": {
+    "label": "Baxxi waqt li l-kanal tiegħi jitkellem",
+    "hint": "Jinżel għal {{percent}} % waqt li xi ħadd f'{{own}} ikun qed jitkellem, imbagħad jerġa' jogħla.",
+    "hintNoVoice": "Jinżel għal {{percent}} % waqt li xi ħadd fil-kanal tal-vuċi tiegħek ikun qed jitkellem, imbagħad jerġa' jogħla."
+  },
   "popover": {
     "title": "Qed tisma' {{channel}}",
     "body": "Qed tisma' dan il-kanal. Il-vuċi tiegħek tibqa' f'{{own}}.",

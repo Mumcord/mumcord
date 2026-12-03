@@ -24,6 +24,11 @@
     "valueText": "{{percent}} protsenti",
     "muted": "Vaigistatud"
   },
+  "lower": {
+    "label": "Vaiksemaks, kui minu kanalis räägitakse",
+    "hint": "Langeb tasemele {{percent}} %, kui keegi kanalis {{own}} räägib, ja taastub seejärel.",
+    "hintNoVoice": "Langeb tasemele {{percent}} %, kui keegi sinu häälkanalis räägib, ja taastub seejärel."
+  },
   "popover": {
     "title": "Kuulad kanalit {{channel}}",
     "body": "Sa kuuled seda kanalit. Sinu hääl jääb kanalisse {{own}}.",

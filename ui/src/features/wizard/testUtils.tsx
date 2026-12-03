@@ -70,6 +70,7 @@ export function renderInWizard(harness: Harness, ui: ReactNode, nav: StepNav = T
     talkingFirst: false,
     showWeakConnectionIcon: true,
     lowLatency: false,
+    listenDuckingPercent: 30,
     applySettings: harness.applySettings,
   };
   return render(

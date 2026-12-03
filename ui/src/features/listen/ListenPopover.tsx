@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { ListenAnchor } from "./anchor";
 import { EarIcon } from "./EarIcon";
+import { ListenLowering } from "./ListenLowering";
 import { ListenVolume } from "./ListenVolume";
 import type { ListenControl } from "./useListenControl";
 import "./listen.css";
@@ -99,6 +100,7 @@ export function ListenPopover({ control, anchor, onClose }: ListenPopoverProps) 
       </p>
       {control.paused && <p className="listen-popover__text">{t("pill.paused")}</p>}
       <ListenVolume control={control} />
+      <ListenLowering control={control} />
       <button
         type="button"
         className="listen-popover__stop"

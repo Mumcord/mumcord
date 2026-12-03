@@ -34,6 +34,7 @@ async function openHotkeys() {
     talkingFirst: false,
     showWeakConnectionIcon: true,
     lowLatency: false,
+    listenDuckingPercent: 30,
     applySettings: vi.fn(),
   };
   const view = render(

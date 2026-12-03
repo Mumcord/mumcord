@@ -24,6 +24,11 @@
     "valueText": "{{percent}} Prozent",
     "muted": "Stumm"
   },
+  "lower": {
+    "label": "Leiser, während mein Kanal spricht",
+    "hint": "Sinkt auf {{percent}} %, während jemand in {{own}} spricht, und wird danach wieder lauter.",
+    "hintNoVoice": "Sinkt auf {{percent}} %, während jemand in deinem Sprachkanal spricht, und wird danach wieder lauter."
+  },
   "popover": {
     "title": "Du hörst {{channel}} mit",
     "body": "Du hörst diesen Kanal. Deine Stimme bleibt in {{own}}.",

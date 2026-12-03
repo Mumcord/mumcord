@@ -24,6 +24,11 @@
     "valueText": "百分之 {{percent}}",
     "muted": "静音"
   },
+  "lower": {
+    "label": "我的频道有人说话时降低音量",
+    "hint": "当 {{own}} 中有人说话时降至 {{percent}}%，随后恢复。",
+    "hintNoVoice": "当你的语音频道中有人说话时降至 {{percent}}%，随后恢复。"
+  },
   "popover": {
     "title": "正在收听 {{channel}}",
     "body": "你能听到此频道。你的声音仍留在 {{own}}。",

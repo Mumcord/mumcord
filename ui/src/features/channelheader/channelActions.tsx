@@ -7,7 +7,13 @@ import { openMovePeople } from "../channels/movePeople";
 import { ChannelAudioDialog, profileKind, useChannelAudioProfile } from "../channelaudio";
 import { ClearHistoryDialog } from "../chat/history/ClearHistory";
 import { useFollowControl, type FollowControl } from "../follow";
-import { EarIcon, ListenVolume, useListenControl, type ListenControl } from "../listen";
+import {
+  EarIcon,
+  ListenLowering,
+  ListenVolume,
+  useListenControl,
+  type ListenControl,
+} from "../listen";
 import { EyeIcon } from "../follow/EyeIcon";
 import { adminEntry } from "../admin/adminMenu";
 import { refusalText } from "../channeladmin/channelAdminModel";
@@ -282,8 +288,13 @@ export function useChannelActions(
             listenUnavailable ??
             (listen.listening ? tListen("menu.stopHint") : tListen("menu.listenHint")),
           disabled: listenUnavailable !== null || listen.busy,
-          // Mockup "menu variant": the volume sits right under "Stop listening".
-          controls: listen.listening ? <ListenVolume control={listen} inMenu /> : undefined,
+          // Mockup "menu variant": volume and auto-lower sit right under "Stop listening".
+          controls: listen.listening ? (
+            <>
+              <ListenVolume control={listen} inMenu />
+              <ListenLowering control={listen} inMenu />
+            </>
+          ) : undefined,
           onSelect: () => {
             closeMenu(true);
             if (listen.listening) listen.stop();

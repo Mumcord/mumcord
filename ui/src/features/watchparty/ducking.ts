@@ -1,10 +1,10 @@
 /**
  * Auto-ducking (FR-2.76): while anyone in the own voice channel talks (the user included, people
  * muted locally not), the watch-party video and watched screen-share sound drop to the lowered
- * level from the settings. The state is decided once here from the server store's talking state,
- * never per frame in React; the player page and the engine's share mixer do the fades.
+ * level from the settings. Listened channels with "Lower while my channel talks" follow the same
+ * trigger with their own level (FR-17.25). The state is decided once here from the server store's
+ * talking state, never per frame in React; the player page and the engine's mixers do the fades.
  */
-import type { Settings } from "../../api";
 import { selfUser, type ServerState } from "../channels/serverStore";
 
 /**
@@ -13,7 +13,12 @@ import { selfUser, type ServerState } from "../channels/serverStore";
  */
 export const RELEASE_DELAY_MS = 650;
 
-export type DuckingSettings = Pick<Settings, "videoDucking" | "videoDuckingPercent">;
+export interface DuckingSettings {
+  /** Off: the level stays at 1 whoever talks. */
+  enabled: boolean;
+  /** The lowered level in percent of the normal one. */
+  percent: number;
+}
 
 /** Whether someone in the own voice channel talks right now, ignoring locally muted people. */
 export function someoneTalking(state: ServerState): boolean {
@@ -39,7 +44,7 @@ const windowTimers: Timers = {
   },
 };
 
-/** Turns talking on/off into the video level (1 = normal), with the release delay. */
+/** Turns talking on/off into a sound level (1 = normal), with the release delay. */
 export class Ducker {
   private enabled = true;
   private percent = 30;
@@ -49,15 +54,15 @@ export class Ducker {
 
   constructor(private readonly timers: Timers = windowTimers) {}
 
-  /** The video level now: 1, or the lowered fraction while ducked. */
+  /** The level now: 1, or the lowered fraction while ducked. */
   get level(): number {
     return this.enabled && this.ducked ? this.percent / 100 : 1;
   }
 
   setSettings(settings: DuckingSettings): void {
     this.change(() => {
-      this.enabled = settings.videoDucking;
-      this.percent = settings.videoDuckingPercent;
+      this.enabled = settings.enabled;
+      this.percent = settings.percent;
     });
   }
 
@@ -107,5 +112,11 @@ export class Ducker {
   }
 }
 
-/** The app's one ducker; fed by `VideoDucking` and the settings. */
+/** The ducker of video and screen-share sound; fed by `VideoDucking` and the settings. */
 export const ducker = new Ducker();
+
+/**
+ * The ducker of listened channels (FR-17.24 – FR-17.26): same trigger and timing, always on, with
+ * its own level. Which channels follow it is the engine's business (the per-channel switch).
+ */
+export const listenDucker = new Ducker();
