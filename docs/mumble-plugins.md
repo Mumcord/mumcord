@@ -12,11 +12,24 @@ Mumble plugins are **off by default** and marked **Beta**. In this first version
 | Where                | Settings → Plugins → Mumcord plugins                                                        | Settings → Plugins → Mumble plugins                                                                                      | Settings → Gaming → Game plugins                                          |
 | Where they come from | The signed plugin repository, or a repository you add                                       | A file you choose yourself; Mumcord never downloads one                                                                  | Mumcord's own plugin folder and the plugin folders of an installed Mumble |
 | Sandboxed            | **Yes.** No access to files, the network or other programs beyond the permissions you grant | **No.** Full access to your computer, like any program you install                                                       | No. They read the position from a running game                            |
-| How they run         | Inside Mumcord, in a sandbox                                                                | Each in its own helper process next to Mumcord                                                                           | Inside Mumcord                                                            |
+| How they run         | Inside Mumcord, in a sandbox                                                                | Each in its own helper process next to Mumcord                                                                           | Each in its own helper process, only while positional audio is on         |
 
 Wherever a Mumble plugin appears, Mumcord shows the chip **Native · full access** next to its name, so the two kinds on the Plugins page cannot be mixed up.
 
-If you install a Mumble plugin that has the same file name as a Game plugin, the installed one wins: the Game plugins entry is no longer loaded and points to Plugins → Mumble plugins, so no library runs twice.
+If you install a Mumble plugin that has the same file name as a Game plugin, the installed one wins: the Game plugins entry is never started and points to Plugins → Mumble plugins, so no library runs twice.
+
+## Game plugins
+
+Game plugins (Settings → Gaming → Game plugins, marked **Beta**) follow the same safety rules as Mumble plugins, with less to set up:
+
+- **Listing runs nothing.** Mumcord reads the plugin files only as data: file name, folder, size, fingerprint and the functions the file offers. A file that has never run is listed under its id (its file name without `lib` and extension, for example `gtav`), with the file name and the kind of folder below it, and the state **Needs your confirmation**. The name a plugin reports, such as "Grand Theft Auto V", appears after its first start.
+- **One confirmation per file.** Turning a plugin on the first time shows its file, folder, size and fingerprint. Tick "I trust where this file came from" and choose **Turn on**. Afterwards it is one click, as before. If the file changes, the plugin is not started and shows **Changed since you approved it** until you confirm the new file.
+- **Updates of an installed Mumble.** In a Mumble installation that only an administrator can change (Linux packages in `/usr/lib/mumble/plugins`, `Program Files\Mumble` on Windows), the confirmation follows an update of the file by itself and the row shows **Updated by your Mumble installation**. On macOS an administrator can usually change `/Applications/Mumble.app` without a password, so there a changed file asks again.
+- **Helper processes.** Each plugin that is turned on runs in its own helper process, only while positional audio is on. The helper ends within 5 seconds after you turn positional audio off. A plugin gets the list of running programs to find its game, and nothing else of Mumcord: no servers, people or channels.
+- **Crashes.** A plugin that crashes or stops answering ends only its own helper. Mumcord and your call keep running, the row shows **Stopped after a crash** or **Not responding**, and the plugin is turned off; Mumcord does not start it again by itself. Positional audio falls back to Mumble Link if a game delivers it.
+- **"Allow Mumble plugins" is not needed** for Game plugins. Starting with `--no-mumble-plugins` stops them too.
+
+Plugins you had turned on before this change keep working without a question: Mumcord confirms their current files for you once, the first time the new version starts, and shows an information line about it. Plugins that were off, and files that appear later, ask first.
 
 ## Before you install one
 
@@ -107,7 +120,7 @@ Positional audio for games still comes from the Game plugins (Settings → Gamin
 
 ## Starting without Mumble plugins
 
-Start Mumcord with `--no-mumble-plugins` to keep every Mumble plugin stopped for that run:
+Start Mumcord with `--no-mumble-plugins` to keep every Mumble plugin and every Game plugin stopped for that run:
 
 ```sh
 mumcord --no-mumble-plugins
@@ -121,4 +134,5 @@ Stored settings are not changed, so the next normal start runs your enabled plug
 - **"Cannot be loaded" on Windows or Linux:** the plugin needs a system library that is not installed (often a Visual C++ runtime on Windows). The plugin's author can say which.
 - **"This plugin has no version for this computer":** the bundle has no library for your operating system and processor. Ask the author for one, or install the single library file if you have it.
 - **A plugin does nothing:** it may need one of its switches, or an ability that is not supported yet (see above).
-- **Every plugin shows "Cannot be loaded":** the helper program (`mumcord-mumble-plugin-host`) may be missing from your installation. It ships in every official package; reinstall Mumcord.
+- **Every plugin shows "Cannot be loaded":** the helper program (`mumcord-mumble-plugin-host`) may be missing from your installation. It ships in every official package; reinstall Mumcord. Game plugins use the same helper.
+- **A Game plugin asks again after a Mumble update:** its file changed in a folder you can write to (your own Mumble folder, or Mumble on macOS). Check that you updated Mumble yourself, then confirm the new file.
