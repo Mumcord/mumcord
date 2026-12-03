@@ -963,7 +963,8 @@ fn start_engine(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 /// Starts the host for the official Mumble game plugins (FR-1.42b) and applies the enabled
-/// ones, except those installed as Mumble plugins. Without it positional audio still works through Mumble Link.
+/// ones, except those installed as Mumble plugins. Without it positional audio still works
+/// through Mumble Link.
 fn start_plugin_host(
     app: &AppHandle,
     engine: &Engine,
