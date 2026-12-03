@@ -2390,7 +2390,6 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     pendingOriginals.set("demo-edit-waiting", "Evening! Did anyone look into the crahs yet?");
   }
 
-  /** A stand-in for the engine's quote key: 32 hex characters, the same for the same input. */
   /** The states of spec 21 after the demo history: see `mockEdits`. */
   function demoChanges(): ChatMessage[] {
     const lobby: Conversation = { kind: "channel", channelId: 1 };
@@ -2459,6 +2458,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     ];
   }
 
+  /** A stand-in for the engine's quote key: 32 hex characters, the same for the same input. */
   function mockQuoteKey(conversation: Conversation, name: string, snippet: string): string {
     const part =
       conversation.kind === "channel" ? `channel:${String(conversation.channelId)}` : "private";
