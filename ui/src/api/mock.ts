@@ -1546,9 +1546,14 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   const messageSounds: ("message" | "mention")[] = [];
   const rejoinOffers = new Map<number, string[]>();
   // History per server id, keyed by conversation.
+  // `?mockEdits`: the Lobby of the first server ends with an edited message, a deleted one with a
+  // reply to it, an edit and a deletion that were not sent yet, for trying and photographing
+  // spec 21.
+  const mockEdits = new URLSearchParams(window.location.search).has("mockEdits");
+  const seededLobby = [...(demo ? demoHistory() : []), ...(mockEdits ? demoChanges() : [])];
   const history = new Map<number, Map<string, ChatMessage[]>>(
-    demo
-      ? [[1, new Map([[conversationKey({ kind: "channel", channelId: 1 }), demoHistory()]])]]
+    seededLobby.length > 0
+      ? [[1, new Map([[conversationKey({ kind: "channel", channelId: 1 }), seededLobby]])]]
       : [],
   );
   // When "Clear history" last ran (issue #119): per server and channel, per server, or for all.
@@ -2380,8 +2385,80 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   const EDIT_LIMIT_MS = 24 * 60 * 60 * 1000;
   /** The text other people still see, per message with a pending edit. */
   const pendingOriginals = new Map<string, string>();
+  // What "Discard edit" brings back for the unsent edit of `demoChanges`.
+  if (mockEdits) {
+    pendingOriginals.set("demo-edit-waiting", "Evening! Did anyone look into the crahs yet?");
+  }
 
   /** A stand-in for the engine's quote key: 32 hex characters, the same for the same input. */
+  /** The states of spec 21 after the demo history: see `mockEdits`. */
+  function demoChanges(): ChatMessage[] {
+    const lobby: Conversation = { kind: "channel", channelId: 1 };
+    const secret = "Test login for the build box is zoe / correct-horse-7";
+    const line = (
+      id: string,
+      session: number,
+      name: string,
+      body: string,
+      secondsAgo: number,
+      change: Partial<ChatMessage> = {},
+    ): ChatMessage => ({
+      id: `demo-edit-${id}`,
+      conversation: lobby,
+      senderName: name,
+      senderCertHash: `${name.toLowerCase()}hash`,
+      senderSession: session,
+      own: session === SELF_SESSION,
+      sentAt: new Date(Date.now() - secondsAgo * 1000).toISOString(),
+      body,
+      dismissedPreviews: [],
+      syncedFrom: null,
+      editedAt: null,
+      deletedAt: null,
+      quoteKeys: [],
+      pending: null,
+      file: null,
+      ...change,
+    });
+    const soon = (secondsAgo: number) => new Date(Date.now() - secondsAgo * 1000).toISOString();
+    return [
+      line(
+        "edited",
+        2,
+        demo ? "Maya" : "Anna",
+        "Raid moves to Thursday 8 PM, not Wednesday.",
+        100,
+        {
+          editedAt: soon(80),
+        },
+      ),
+      line("deleted", SELF_SESSION, "Zoe", "", 70, {
+        deletedAt: soon(40),
+        quoteKeys: [mockQuoteKey(lobby, "Zoe", secret)],
+      }),
+      line(
+        "reply",
+        demo ? 5 : 4,
+        demo ? "Jonas" : "Carla",
+        `<blockquote><b>Zoe</b>: ${secret}</blockquote>Got it, thanks. I'll change it after the test.`,
+        60,
+      ),
+      line("own", SELF_SESSION, "Zoe", "I'll bring the snacks.", 50),
+      line(
+        "waiting",
+        SELF_SESSION,
+        "Zoe",
+        "Evening! Did anyone look into the crash from last night yet?",
+        30,
+        { pending: { kind: "edit", state: "waiting", error: null } },
+      ),
+      line("removing", SELF_SESSION, "Zoe", "", 20, {
+        deletedAt: soon(10),
+        pending: { kind: "delete", state: "waiting", error: null },
+      }),
+    ];
+  }
+
   function mockQuoteKey(conversation: Conversation, name: string, snippet: string): string {
     const part =
       conversation.kind === "channel" ? `channel:${String(conversation.channelId)}` : "private";
@@ -2460,7 +2537,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       fail("invalidInput", "the message is too old to edit");
     }
     if (html === message.body) return changeMessage(serverId, message, false);
-    if (sessions.has(serverId)) {
+    if (changesGoOut(serverId)) {
       currentServerId = serverId;
       checkSize(html);
       return changeMessage(serverId, {
@@ -2498,7 +2575,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       dismissedPreviews: [],
       deletedAt: new Date().toISOString(),
       quoteKeys: withQuoteKey(message, quoteSnippet),
-      pending: sessions.has(serverId) ? null : { kind: "delete", state: "waiting", error: null },
+      pending: changesGoOut(serverId) ? null : { kind: "delete", state: "waiting", error: null },
     });
   }
 
@@ -2508,13 +2585,30 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     if (message.pending.state === "expired") {
       fail("invalidInput", "the message is too old to edit");
     }
-    if (!sessions.has(serverId)) fail("notConnected", "not connected");
-    pendingOriginals.delete(messageId);
+    if (!changesGoOut(serverId)) fail("notConnected", "not connected");
+    return sendPendingChange(serverId, message);
+  }
+
+  /** Whether a change reaches the others now; otherwise it is kept as pending. */
+  function changesGoOut(serverId: number): boolean {
+    return sessions.get(serverId)?.state.state === "connected";
+  }
+
+  function sendPendingChange(serverId: number, message: ChatMessage): MessageChange {
+    pendingOriginals.delete(message.id);
     return changeMessage(serverId, {
       ...message,
-      editedAt: message.pending.kind === "edit" ? new Date().toISOString() : message.editedAt,
+      editedAt: message.pending?.kind === "edit" ? new Date().toISOString() : message.editedAt,
       pending: null,
     });
+  }
+
+  /** Like the engine once the connection is back: waiting changes go out without a click. */
+  function sendWaitingChanges(serverId: number): void {
+    const waiting = [...(history.get(serverId)?.values() ?? [])]
+      .flat()
+      .filter((message) => message.pending?.state === "waiting");
+    for (const message of waiting) sendPendingChange(serverId, message);
   }
 
   function discardMessageChange(serverId: number, messageId: string): MessageChange {
@@ -5333,6 +5427,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       const snap = requireSnapshot();
       setState({ state: "connected", serverId: snap.serverId });
       emit("serverSynced", { snapshot: snap });
+      sendWaitingChanges(snap.serverId);
     },
     setWhisperKeysUnavailable: (unavailable) => {
       whisperKeysUnavailable = unavailable;
