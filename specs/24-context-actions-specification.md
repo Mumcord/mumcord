@@ -125,6 +125,17 @@ There are no roles in Mumcord for this feature. Which entries a user sees is dec
 - **FR-24.20** After a reconnect the list starts empty. Entries reappear only when the server announces them again for the new connection (section 1). Mumcord does not ask for them and does not restore old ones.
 - **FR-24.21** With several servers connected, each server has its own list. An entry of server A never appears in a menu of server B, and a click always goes to the server whose menu was used.
 
+### 4.6 Messages from the server itself (amendment, product owner decision)
+
+Server scripts (Ice, gRPC) answer clicks, and send text in other situations, with a `TextMessage` that has **no sender** (no `actor`). Mumcord used to drop such messages when they were addressed to the user only or to no one. The official Mumble client shows them in its log as coming from the server. Decision: Mumcord shows them too.
+
+- **FR-24.22** **Where it goes.** A text message without a sender is placed by its targets:
+  - addressed to one or more channels (or channel trees): in those channels' chats, by the same rules as any channel message;
+  - addressed only to the user (session targets) or to no one: in the conversation currently open in the chat column for that server. If none is open there (or the open channel no longer exists), it goes to the chat of the server's root channel.
+- **FR-24.23** **How it looks.** The message is shown with the sender name **"Server"** (translated) and the existing server sender style of the chat list (server icon before the name, no avatar menu, no profile preview). Its body is untrusted server HTML and goes through the same sanitizer as every incoming chat message. Read state, unread badge, sound and notification follow the rules of the conversation it was placed in, like any received message. There is no rate limit of its own; incoming chat has none.
+- **FR-24.24** **History.** It is stored like other received messages of that conversation (when the server's "Save history" switch is on), with an empty sender name and no certificate; that pair marks it as the server's. It is **never** shared through history sync (spec 16): other people would otherwise receive it as a message written by a person. Synced messages without a sender name are ignored on arrival.
+- **FR-24.25** No one can edit or delete it through change notices (spec 21), and it never creates or renames a direct-message entry.
+
 ## 5. UI & UX
 
 The mockup in the issue (panels 1–5) is followed, with the deviations listed below; each has its reason.
@@ -280,7 +291,7 @@ All flows on Linux against the local test server `v15` (`testenv/`) with Ice swi
 - **AC-24.1** After connecting, the person menu of another person shows a divider, the heading "Server actions" and the entries "Show stats" and "Ping", in that order, after Mumcord's own entries and before "Admin ▸" (for an admin) or at the end (for a regular user).
 - **AC-24.2** The channel right-click menu in the tree and the channel-name menu in the chat header both show "Start trivia round" and "Ping" in the same block and position; the root channel shows them too.
 - **AC-24.3** The right-click menu of the server's icon shows "Show server rules" and "Ping" before "Admin ▸" and "Remove"; "Remove" stays last.
-- **AC-24.4** Clicking "Show stats" on person P: the menu closes, the toast "Sent to server" appears, and the script records exactly action "showstats", the test user as clicker, P's session and no channel. The script's reply appears as a chat message from the server.
+- **AC-24.4** Clicking "Show stats" on person P: the menu closes, the toast "Sent to server" appears, and the script records exactly action "showstats", the test user as clicker, P's session and no channel. The script's reply (a message without sender, addressed to the test user's session) appears in the chat that is open, as a message from "Server" in the server sender style (FR-24.22, FR-24.23). That such a message is stored but never offered through history sync (FR-24.24) is covered by store and engine tests.
 - **AC-24.5** Clicking "Start trivia round" on channel Raid records Raid's channel id and no session; clicking "Show server rules" records neither session nor channel.
 - **AC-24.6** The own person menu (opened on the user themself) also shows "Show stats"; a click records the user's own session.
 - **AC-24.7** The script removes "Show stats" while the person menu is open with keyboard focus on it: the entry disappears without the menu closing, and focus moves to the next entry. With all person entries removed, the heading and divider disappear too.
@@ -313,6 +324,7 @@ All flows on Linux against the local test server `v15` (`testenv/`) with Ice swi
 | Icons, styles | None for server entries | A server must not look like Mumcord |
 | What a click sends | Action identifier plus the one target, nothing else | Least data; enough for every script |
 | Feedback | Toast "Sent to server"; real answer arrives as chat | Honest: Mumble has no reply message |
+| Messages without sender | Shown as from "Server" in the open chat (channel targets: those channels); stored, never synced | Same as the official client's log; a script's answer must not get lost |
 | Click limit | 5 per 10 seconds per server, not queued | The server has no limit; protects scripts and users |
 | Disconnect | Drop everything; never stored | Entries belong to one connection on the server too |
 | Protocol crate | Release 0.3.0 with an event and a send function, no state | Keeps the crate thin; Mumcord owns cleaning and limits |
