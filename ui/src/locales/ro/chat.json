@@ -482,5 +482,28 @@
     "showPath": "Arată {{path}} în lista de canale",
     "copy": "Copiază numele",
     "menu": "Canal {{channel}}"
+  },
+  "search": {
+    "open": "Caută în mesaje",
+    "label": "Căutare în mesaje",
+    "placeholder": "Caută în această conversație",
+    "close": "Închide căutarea",
+    "results": "Rezultatele căutării",
+    "tooShort": "Scrie cel puțin 3 caractere.",
+    "tooLong": "Folosește cel mult 8 cuvinte.",
+    "empty": "Nu s-au găsit mesaje.",
+    "indexing": "Mesajele mai vechi sunt încă indexate; unele pot lipsi.",
+    "privateOnly": "Conversațiile private sunt căutate doar pe acest dispozitiv.",
+    "noBot": "Se caută doar mesajele de pe acest dispozitiv. Pe acest server nu există un bot de istoric.",
+    "askBot": "Caută și în istoricul lui {{name}}",
+    "asking": "Se caută în istoricul lui {{name}}…",
+    "askingSlow": "Se caută în istoricul lui {{name}} printr-o conexiune lentă…",
+    "done": "Rezultate de pe acest dispozitiv și de la {{name}}.",
+    "noAnswer": "{{name}} nu a răspuns.",
+    "retry": "Încearcă din nou",
+    "more": "Încarcă mai multe rezultate",
+    "back": "Înapoi la rezultate",
+    "loading": "Se încarcă mesajele…",
+    "contextLabel": "Mesaje din jurul rezultatului"
   }
 }

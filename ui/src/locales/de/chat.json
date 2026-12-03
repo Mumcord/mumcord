@@ -473,5 +473,28 @@
     "showPath": "{{path}} in der Kanalliste zeigen",
     "copy": "Namen kopieren",
     "menu": "Kanal {{channel}}"
+  },
+  "search": {
+    "open": "Nachrichten durchsuchen",
+    "label": "Nachrichtensuche",
+    "placeholder": "Diese Unterhaltung durchsuchen",
+    "close": "Suche schließen",
+    "results": "Suchergebnisse",
+    "tooShort": "Gib mindestens 3 Zeichen ein.",
+    "tooLong": "Verwende höchstens 8 Wörter.",
+    "empty": "Keine Nachrichten gefunden.",
+    "indexing": "Ältere Nachrichten werden noch indiziert; einige können fehlen.",
+    "privateOnly": "Private Chats werden nur auf diesem Gerät durchsucht.",
+    "noBot": "Nur Nachrichten auf diesem Gerät werden durchsucht. Auf diesem Server ist kein Verlaufs-Bot.",
+    "askBot": "Auch den Verlauf von {{name}} durchsuchen",
+    "asking": "Durchsuche den Verlauf von {{name}}…",
+    "askingSlow": "Durchsuche den Verlauf von {{name}} über eine langsame Verbindung…",
+    "done": "Ergebnisse von diesem Gerät und von {{name}}.",
+    "noAnswer": "{{name}} hat nicht geantwortet.",
+    "retry": "Erneut versuchen",
+    "more": "Weitere Ergebnisse laden",
+    "back": "Zurück zu den Ergebnissen",
+    "loading": "Nachrichten werden geladen…",
+    "contextLabel": "Nachrichten rund um das Ergebnis"
   }
 }

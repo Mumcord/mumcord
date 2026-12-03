@@ -473,5 +473,28 @@
     "showPath": "Visa {{path}} i kanallistan",
     "copy": "Kopiera namn",
     "menu": "Kanal {{channel}}"
+  },
+  "search": {
+    "open": "Sök i meddelanden",
+    "label": "Meddelandesökning",
+    "placeholder": "Sök i den här konversationen",
+    "close": "Stäng sökningen",
+    "results": "Sökresultat",
+    "tooShort": "Skriv minst 3 tecken.",
+    "tooLong": "Använd högst 8 ord.",
+    "empty": "Inga meddelanden hittades.",
+    "indexing": "Äldre meddelanden indexeras fortfarande; vissa kan saknas.",
+    "privateOnly": "Privata chattar söks bara på den här enheten.",
+    "noBot": "Bara meddelanden på den här enheten söks. Det finns ingen historikbot på den här servern.",
+    "askBot": "Sök även i {{name}}s historik",
+    "asking": "Söker i {{name}}s historik…",
+    "askingSlow": "Söker i {{name}}s historik över en långsam anslutning…",
+    "done": "Visar resultat från den här enheten och från {{name}}.",
+    "noAnswer": "{{name}} svarade inte.",
+    "retry": "Försök igen",
+    "more": "Läs in fler resultat",
+    "back": "Tillbaka till resultaten",
+    "loading": "Läser in meddelanden…",
+    "contextLabel": "Meddelanden runt resultatet"
   }
 }

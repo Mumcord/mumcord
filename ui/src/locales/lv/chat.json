@@ -482,5 +482,28 @@
     "showPath": "Rādīt {{path}} kanālu sarakstā",
     "copy": "Kopēt nosaukumu",
     "menu": "Kanāls {{channel}}"
+  },
+  "search": {
+    "open": "Meklēt ziņās",
+    "label": "Ziņu meklēšana",
+    "placeholder": "Meklēt šajā sarunā",
+    "close": "Aizvērt meklēšanu",
+    "results": "Meklēšanas rezultāti",
+    "tooShort": "Ievadiet vismaz 3 rakstzīmes.",
+    "tooLong": "Izmantojiet ne vairāk kā 8 vārdus.",
+    "empty": "Ziņas netika atrastas.",
+    "indexing": "Vecākas ziņas vēl tiek indeksētas; dažas var trūkt.",
+    "privateOnly": "Privātās tērzēšanas tiek meklētas tikai šajā ierīcē.",
+    "noBot": "Tiek meklētas tikai šīs ierīces ziņas. Šajā serverī nav vēstures robota.",
+    "askBot": "Meklēt arī {{name}} vēsturē",
+    "asking": "Meklē {{name}} vēsturē…",
+    "askingSlow": "Meklē {{name}} vēsturē pa lēnu savienojumu…",
+    "done": "Rezultāti no šīs ierīces un no {{name}}.",
+    "noAnswer": "{{name}} neatbildēja.",
+    "retry": "Mēģināt vēlreiz",
+    "more": "Ielādēt vairāk rezultātu",
+    "back": "Atpakaļ pie rezultātiem",
+    "loading": "Ielādē ziņas…",
+    "contextLabel": "Ziņas ap rezultātu"
   }
 }

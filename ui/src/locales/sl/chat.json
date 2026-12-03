@@ -491,5 +491,28 @@
     "showPath": "Pokaži {{path}} na seznamu kanalov",
     "copy": "Kopiraj ime",
     "menu": "Kanal {{channel}}"
+  },
+  "search": {
+    "open": "Išči po sporočilih",
+    "label": "Iskanje sporočil",
+    "placeholder": "Išči v tem pogovoru",
+    "close": "Zapri iskanje",
+    "results": "Rezultati iskanja",
+    "tooShort": "Vnesite vsaj 3 znake.",
+    "tooLong": "Uporabite največ 8 besed.",
+    "empty": "Ni najdenih sporočil.",
+    "indexing": "Starejša sporočila se še indeksirajo; nekatera morda manjkajo.",
+    "privateOnly": "Zasebni klepeti se iščejo samo v tej napravi.",
+    "noBot": "Iščejo se samo sporočila v tej napravi. Na tem strežniku ni bota zgodovine.",
+    "askBot": "Išči tudi v zgodovini uporabnika {{name}}",
+    "asking": "Iskanje v zgodovini uporabnika {{name}}…",
+    "askingSlow": "Iskanje v zgodovini uporabnika {{name}} prek počasne povezave…",
+    "done": "Prikazani so rezultati iz te naprave in od {{name}}.",
+    "noAnswer": "{{name}} ni odgovoril.",
+    "retry": "Poskusi znova",
+    "more": "Naloži več rezultatov",
+    "back": "Nazaj na rezultate",
+    "loading": "Nalaganje sporočil…",
+    "contextLabel": "Sporočila okoli rezultata"
   }
 }

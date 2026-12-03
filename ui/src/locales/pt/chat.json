@@ -482,5 +482,28 @@
     "showPath": "Mostrar {{path}} na lista de canais",
     "copy": "Copiar nome",
     "menu": "Canal {{channel}}"
+  },
+  "search": {
+    "open": "Pesquisar mensagens",
+    "label": "Pesquisa de mensagens",
+    "placeholder": "Pesquisar nesta conversa",
+    "close": "Fechar a pesquisa",
+    "results": "Resultados da pesquisa",
+    "tooShort": "Escreva pelo menos 3 caracteres.",
+    "tooLong": "Use no máximo 8 palavras.",
+    "empty": "Nenhuma mensagem encontrada.",
+    "indexing": "As mensagens mais antigas ainda estão a ser indexadas; algumas podem faltar.",
+    "privateOnly": "As conversas privadas são pesquisadas apenas neste dispositivo.",
+    "noBot": "Só são pesquisadas as mensagens deste dispositivo. Não há nenhum bot de histórico neste servidor.",
+    "askBot": "Pesquisar também no histórico de {{name}}",
+    "asking": "A pesquisar no histórico de {{name}}…",
+    "askingSlow": "A pesquisar no histórico de {{name}} através de uma ligação lenta…",
+    "done": "Resultados deste dispositivo e de {{name}}.",
+    "noAnswer": "{{name}} não respondeu.",
+    "retry": "Tentar novamente",
+    "more": "Carregar mais resultados",
+    "back": "Voltar aos resultados",
+    "loading": "A carregar mensagens…",
+    "contextLabel": "Mensagens à volta do resultado"
   }
 }

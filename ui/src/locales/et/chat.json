@@ -473,5 +473,28 @@
     "showPath": "Näita {{path}} kanalite loendis",
     "copy": "Kopeeri nimi",
     "menu": "Kanal {{channel}}"
+  },
+  "search": {
+    "open": "Otsi sõnumeid",
+    "label": "Sõnumiotsing",
+    "placeholder": "Otsi sellest vestlusest",
+    "close": "Sulge otsing",
+    "results": "Otsingutulemused",
+    "tooShort": "Sisesta vähemalt 3 märki.",
+    "tooLong": "Kasuta kuni 8 sõna.",
+    "empty": "Sõnumeid ei leitud.",
+    "indexing": "Vanemaid sõnumeid alles indekseeritakse; mõned võivad puududa.",
+    "privateOnly": "Privaatvestlusi otsitakse ainult selles seadmes.",
+    "noBot": "Otsitakse ainult selle seadme sõnumeid. Selles serveris pole ajaloo robotit.",
+    "askBot": "Otsi ka {{name}} ajaloost",
+    "asking": "Otsin {{name}} ajaloost…",
+    "askingSlow": "Otsin {{name}} ajaloost aeglase ühenduse kaudu…",
+    "done": "Tulemused sellest seadmest ja {{name}} käest.",
+    "noAnswer": "{{name}} ei vastanud.",
+    "retry": "Proovi uuesti",
+    "more": "Laadi rohkem tulemusi",
+    "back": "Tagasi tulemuste juurde",
+    "loading": "Sõnumite laadimine…",
+    "contextLabel": "Sõnumid tulemuse ümber"
   }
 }

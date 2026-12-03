@@ -482,5 +482,28 @@
     "showPath": "Prikaži {{path}} na popisu kanala",
     "copy": "Kopiraj naziv",
     "menu": "Kanal {{channel}}"
+  },
+  "search": {
+    "open": "Pretraži poruke",
+    "label": "Pretraživanje poruka",
+    "placeholder": "Pretraži ovaj razgovor",
+    "close": "Zatvori pretraživanje",
+    "results": "Rezultati pretraživanja",
+    "tooShort": "Upišite najmanje 3 znaka.",
+    "tooLong": "Koristite najviše 8 riječi.",
+    "empty": "Nema pronađenih poruka.",
+    "indexing": "Starije poruke se još indeksiraju; neke možda nedostaju.",
+    "privateOnly": "Privatni razgovori pretražuju se samo na ovom uređaju.",
+    "noBot": "Pretražuju se samo poruke na ovom uređaju. Na ovom poslužitelju nema bota za povijest.",
+    "askBot": "Pretraži i povijest korisnika {{name}}",
+    "asking": "Pretražujem povijest korisnika {{name}}…",
+    "askingSlow": "Pretražujem povijest korisnika {{name}} preko spore veze…",
+    "done": "Prikazani su rezultati s ovog uređaja i od {{name}}.",
+    "noAnswer": "{{name}} nije odgovorio.",
+    "retry": "Pokušaj ponovno",
+    "more": "Učitaj još rezultata",
+    "back": "Natrag na rezultate",
+    "loading": "Učitavanje poruka…",
+    "contextLabel": "Poruke oko rezultata"
   }
 }

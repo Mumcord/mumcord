@@ -491,5 +491,28 @@
     "showPath": "Pokaż {{path}} na liście kanałów",
     "copy": "Kopiuj nazwę",
     "menu": "Kanał {{channel}}"
+  },
+  "search": {
+    "open": "Szukaj w wiadomościach",
+    "label": "Wyszukiwanie wiadomości",
+    "placeholder": "Szukaj w tej rozmowie",
+    "close": "Zamknij wyszukiwanie",
+    "results": "Wyniki wyszukiwania",
+    "tooShort": "Wpisz co najmniej 3 znaki.",
+    "tooLong": "Użyj najwyżej 8 słów.",
+    "empty": "Nie znaleziono wiadomości.",
+    "indexing": "Starsze wiadomości są jeszcze indeksowane; części może brakować.",
+    "privateOnly": "Czaty prywatne są przeszukiwane tylko na tym urządzeniu.",
+    "noBot": "Przeszukiwane są tylko wiadomości na tym urządzeniu. Na tym serwerze nie ma bota historii.",
+    "askBot": "Przeszukaj też historię {{name}}",
+    "asking": "Przeszukiwanie historii {{name}}…",
+    "askingSlow": "Przeszukiwanie historii {{name}} przez wolne połączenie…",
+    "done": "Wyniki z tego urządzenia i od {{name}}.",
+    "noAnswer": "{{name}} nie odpowiedział.",
+    "retry": "Spróbuj ponownie",
+    "more": "Wczytaj więcej wyników",
+    "back": "Wróć do wyników",
+    "loading": "Wczytywanie wiadomości…",
+    "contextLabel": "Wiadomości wokół wyniku"
   }
 }

@@ -473,5 +473,28 @@
     "showPath": "Näytä {{path}} kanavaluettelossa",
     "copy": "Kopioi nimi",
     "menu": "Kanava {{channel}}"
+  },
+  "search": {
+    "open": "Hae viesteistä",
+    "label": "Viestihaku",
+    "placeholder": "Hae tästä keskustelusta",
+    "close": "Sulje haku",
+    "results": "Hakutulokset",
+    "tooShort": "Kirjoita vähintään 3 merkkiä.",
+    "tooLong": "Käytä enintään 8 sanaa.",
+    "empty": "Viestejä ei löytynyt.",
+    "indexing": "Vanhempia viestejä indeksoidaan vielä; osa voi puuttua.",
+    "privateOnly": "Yksityiskeskusteluja haetaan vain tältä laitteelta.",
+    "noBot": "Haetaan vain tämän laitteen viesteistä. Tällä palvelimella ei ole historiabottia.",
+    "askBot": "Hae myös käyttäjän {{name}} historiasta",
+    "asking": "Haetaan käyttäjän {{name}} historiasta…",
+    "askingSlow": "Haetaan käyttäjän {{name}} historiasta hitaan yhteyden kautta…",
+    "done": "Tulokset tältä laitteelta ja käyttäjältä {{name}}.",
+    "noAnswer": "{{name}} ei vastannut.",
+    "retry": "Yritä uudelleen",
+    "more": "Lataa lisää tuloksia",
+    "back": "Takaisin tuloksiin",
+    "loading": "Ladataan viestejä…",
+    "contextLabel": "Viestit tuloksen ympäriltä"
   }
 }

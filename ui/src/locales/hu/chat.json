@@ -473,5 +473,28 @@
     "showPath": "{{path}} megjelenítése a csatornalistában",
     "copy": "Név másolása",
     "menu": "Csatorna: {{channel}}"
+  },
+  "search": {
+    "open": "Keresés az üzenetekben",
+    "label": "Üzenetkeresés",
+    "placeholder": "Keresés ebben a beszélgetésben",
+    "close": "Keresés bezárása",
+    "results": "Keresési találatok",
+    "tooShort": "Írj be legalább 3 karaktert.",
+    "tooLong": "Legfeljebb 8 szót használj.",
+    "empty": "Nincs találat.",
+    "indexing": "A régebbi üzenetek indexelése még folyik; néhány hiányozhat.",
+    "privateOnly": "A privát csevegésekben csak ezen az eszközön keresünk.",
+    "noBot": "Csak az ezen az eszközön lévő üzenetekben keresünk. Ezen a szerveren nincs előzménybot.",
+    "askBot": "Keresés {{name}} előzményeiben is",
+    "asking": "Keresés {{name}} előzményeiben…",
+    "askingSlow": "Keresés {{name}} előzményeiben lassú kapcsolaton…",
+    "done": "Találatok erről az eszközről és {{name}} felől.",
+    "noAnswer": "{{name}} nem válaszolt.",
+    "retry": "Próbáld újra",
+    "more": "További találatok betöltése",
+    "back": "Vissza a találatokhoz",
+    "loading": "Üzenetek betöltése…",
+    "contextLabel": "Üzenetek a találat körül"
   }
 }

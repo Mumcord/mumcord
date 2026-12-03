@@ -482,5 +482,28 @@
     "showPath": "Afficher {{path}} dans la liste des salons",
     "copy": "Copier le nom",
     "menu": "Salon {{channel}}"
+  },
+  "search": {
+    "open": "Rechercher dans les messages",
+    "label": "Recherche de messages",
+    "placeholder": "Rechercher dans cette conversation",
+    "close": "Fermer la recherche",
+    "results": "Résultats de la recherche",
+    "tooShort": "Saisissez au moins 3 caractères.",
+    "tooLong": "Utilisez 8 mots au maximum.",
+    "empty": "Aucun message trouvé.",
+    "indexing": "Les anciens messages sont encore en cours d’indexation ; certains peuvent manquer.",
+    "privateOnly": "Les discussions privées ne sont recherchées que sur cet appareil.",
+    "noBot": "Seuls les messages de cet appareil sont recherchés. Aucun bot d’historique sur ce serveur.",
+    "askBot": "Rechercher aussi dans l’historique de {{name}}",
+    "asking": "Recherche dans l’historique de {{name}}…",
+    "askingSlow": "Recherche dans l’historique de {{name}} via une connexion lente…",
+    "done": "Résultats de cet appareil et de {{name}}.",
+    "noAnswer": "{{name}} n’a pas répondu.",
+    "retry": "Réessayer",
+    "more": "Charger plus de résultats",
+    "back": "Retour aux résultats",
+    "loading": "Chargement des messages…",
+    "contextLabel": "Messages autour du résultat"
   }
 }

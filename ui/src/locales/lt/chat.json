@@ -491,5 +491,28 @@
     "showPath": "Rodyti {{path}} kanalų sąraše",
     "copy": "Kopijuoti pavadinimą",
     "menu": "Kanalas {{channel}}"
+  },
+  "search": {
+    "open": "Ieškoti žinutėse",
+    "label": "Žinučių paieška",
+    "placeholder": "Ieškoti šiame pokalbyje",
+    "close": "Uždaryti paiešką",
+    "results": "Paieškos rezultatai",
+    "tooShort": "Įveskite bent 3 simbolius.",
+    "tooLong": "Naudokite ne daugiau kaip 8 žodžius.",
+    "empty": "Žinučių nerasta.",
+    "indexing": "Senesnės žinutės dar indeksuojamos; kai kurių gali trūkti.",
+    "privateOnly": "Privatūs pokalbiai ieškomi tik šiame įrenginyje.",
+    "noBot": "Ieškoma tik šio įrenginio žinutėse. Šiame serveryje nėra istorijos boto.",
+    "askBot": "Ieškoti ir {{name}} istorijoje",
+    "asking": "Ieškoma {{name}} istorijoje…",
+    "askingSlow": "Ieškoma {{name}} istorijoje per lėtą ryšį…",
+    "done": "Rodomi rezultatai iš šio įrenginio ir iš {{name}}.",
+    "noAnswer": "{{name}} neatsakė.",
+    "retry": "Bandyti dar kartą",
+    "more": "Įkelti daugiau rezultatų",
+    "back": "Atgal į rezultatus",
+    "loading": "Įkeliamos žinutės…",
+    "contextLabel": "Žinutės aplink rezultatą"
   }
 }
