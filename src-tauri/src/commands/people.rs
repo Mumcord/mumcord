@@ -27,6 +27,8 @@ pub struct User {
     pub suppressed: bool,
     /// Heard over everyone else in the channel, set by an admin (issue #257).
     pub priority_speaker: bool,
+    /// Records the conversation, as their client announced to the server (FR-26.39).
+    pub recording: bool,
     /// Channels this person listens to (ear icon).
     pub listening_channel_ids: Vec<ChannelId>,
     pub has_avatar: bool,
@@ -118,6 +120,7 @@ impl From<UserView> for User {
             server_deaf: v.server_deaf,
             suppressed: v.suppressed,
             priority_speaker: v.priority_speaker,
+            recording: v.recording,
             listening_channel_ids: v.listening_channel_ids,
             has_avatar: v.has_avatar,
             avatar_hash: v.avatar_hash,

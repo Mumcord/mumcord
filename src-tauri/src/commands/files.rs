@@ -244,7 +244,7 @@ fn clamp(n: u64) -> u32 {
     u32::try_from(n).unwrap_or(u32::MAX)
 }
 
-fn path_text(path: &Path) -> String {
+pub(crate) fn path_text(path: &Path) -> String {
     path.display().to_string()
 }
 
@@ -456,13 +456,13 @@ pub(crate) fn open_file(path: &Path) -> ApiResult<()> {
 /// Shows `path` in the file manager; Linux and FreeBSD have no portable "select", so it opens
 /// the folder.
 #[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
-fn reveal_file(path: &Path) -> ApiResult<()> {
+pub(crate) fn reveal_file(path: &Path) -> ApiResult<()> {
     tauri_plugin_opener::reveal_item_in_dir(path)
         .map_err(|e| ApiError::new(ErrorCode::Io, e.to_string()))
 }
 
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
-fn reveal_file(path: &Path) -> ApiResult<()> {
+pub(crate) fn reveal_file(path: &Path) -> ApiResult<()> {
     let folder = path.parent().unwrap_or(path);
     open_file(folder)
 }

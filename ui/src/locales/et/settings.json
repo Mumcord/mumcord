@@ -18,7 +18,8 @@
     "hotkeys": "Kiirklahvid",
     "plugins": "Pluginad",
     "screenSharing": "Ekraani jagamine",
-    "camera": "Kaamera"
+    "camera": "Kaamera",
+    "recording": "Salvestamine"
   },
   "sectionDescriptions": {
     "general": "Käivitamine, keel, uuendused ja juurdepääsetavus.",
@@ -33,7 +34,8 @@
     "about": "Versioon, tugi ja seadistusviisard.",
     "plugins": "Pluginad töötavad liivakastis ja saavad ainult selle, mida lubad. Nad ei näe kunagi sinu heli, faile ega sertifikaati.",
     "screenSharing": "Ekraani jagamise kvaliteet, kodek ja riistvara. Vaatajad näevad alati seda, mille valid, enne kui alustad.",
-    "camera": "Sinu kaamera, taustaefektid ja see, kuidas näed teiste kaameraid. Kaamera jagamine vajab mumpeer-releeserveriga serverit."
+    "camera": "Sinu kaamera, taustaefektid ja see, kuidas näed teiste kaameraid. Kaamera jagamine vajab mumpeer-releeserveriga serverit.",
+    "recording": "Vaikeseaded kõnede salvestamiseks sellel arvutil."
   },
   "breadcrumb": "Seaded / {{section}}",
   "moreInfo": "Lisateave: {{topic}}",
@@ -55,6 +57,7 @@
     "camera": "kaamera veebikaamera video taust hägustamine virtuaalne taust peegeldamine enda vaade",
     "localMutes": "vaigista vaigistatud kohalik unusta käivitus",
     "echoReference": "kaja muusika kõlarid teised rakendused süsteemi heli loopback",
+    "recording": "salvestamine salvestus kõne podcast salvesta heli helifail fail opus wav",
     "readAloud": "ettelugemine kõne hääl tekstist kõneks ekraaniluger TTS text to speech",
     "remoteControl": "kaugjuhtimine käsurida rpc skript Stream Deck"
   },
@@ -1353,7 +1356,8 @@
       "togglePositional": "Lülita positsiooniheli sisse/välja",
       "openPositionalViewer": "Ava positsioonihelivaade",
       "openQuickSettings": "Ava kiirseaded",
-      "openMumcord": "Ava Mumcord"
+      "openMumcord": "Ava Mumcord",
+      "toggleRecording": "Alusta / lõpeta salvestamine"
     },
     "pushToTalkHint": "Saadab, kuni klahve all hoiad",
     "pushToTalkOff": "Kasutatakse, kui jaotises Hääl on rääkimisrežiim Push-to-talk",
@@ -1607,6 +1611,28 @@
     "linkPreviewsOnDiskHint": "Väljas hoiab eelvaateid ainult mälus selle seansi jooksul.",
     "pluginRegistryCache": "Hoia pluginaregistri koopiat kettal",
     "pluginRegistryCacheHint": "Väljas laadib registri alati uuesti."
+  },
+  "recording": {
+    "defaults": "Vaikeseaded",
+    "format": {
+      "label": "Vorming",
+      "hint": "Opus on väike; WAV on kadudeta ja suur.",
+      "opus": "Opus (väike)",
+      "wav": "WAV (kadudeta, suur)"
+    },
+    "folder": {
+      "label": "Kaust",
+      "browse": "Sirvi…",
+      "choose": "Vali salvestuste kaust"
+    },
+    "ask": "Küsi enne iga salvestust",
+    "askHint": "Näita alustamisdialoogi iga kord",
+    "hotkey": "Kiirklahv",
+    "hotkeyAction": "Alusta / lõpeta salvestamine",
+    "hotkeyHint": "Määra see jaotises Kiirklahvid",
+    "noHotkey": "Määramata",
+    "changeHotkey": "Muuda jaotises Kiirklahvid",
+    "privacy": "Salvestused jäävad sellesse arvutisse. Kõik serveris näevad sinu nime kõrval REC-märki, kuni sa salvestad."
   },
   "remoteControl": {
     "title": "Kaugjuhtimine",

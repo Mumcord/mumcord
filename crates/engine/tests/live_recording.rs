@@ -1,0 +1,508 @@
+//! Call recording against the local 1.5 test server (spec 26, phase A): two engines whose audio
+//! is supplied by the test, as on a phone. The other person sees the recording flag (AC-26.10),
+//! the saved Opus and WAV files have the recorded length and the other person's speech
+//! (AC-26.12, AC-26.13), a recording killed with `SIGKILL` is repaired on the next start
+//! (AC-26.17), and a slow disk warns, keeps voice playing and reports lost audio (AC-26.19).
+//! `testenv/up.sh v15`, then:
+//! `MUMCORD_LIVE=1 cargo test -p mumcord-engine --test live_recording -- --ignored --test-threads=1 --nocapture`
+#![cfg(not(target_os = "freebsd"))]
+
+mod common;
+
+use std::io::{BufRead, BufReader};
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+use common::host::{Host, rms};
+use mumbot::env;
+use mumcord_engine::recording::{RecordingEnd, RecordingFormat, RecordingSaved};
+use mumcord_engine::{
+    Engine, EngineEvent, EventReceiver, PasswordChange, SecretStore, ServerFields, ServerId,
+    Snapshot,
+};
+
+const WAIT: Duration = Duration::from_secs(20);
+/// How fast the other person must see the flag change (AC-26.10).
+const FLAG_DELAY: Duration = Duration::from_secs(1);
+/// Length of the recordings of AC-26.12 and AC-26.13.
+const RECORD_FOR: Duration = Duration::from_secs(20);
+/// When, after the start, the other person starts speaking.
+const SPEECH_AT: Duration = Duration::from_secs(8);
+/// Set in the child process that records until it is killed (AC-26.17).
+const KILL_CHILD: &str = "MUMCORD_TEST_RECORDING_KILL_CHILD";
+/// The slow-disk hook of the recording writer (AC-26.19); read in debug builds only.
+const WRITE_DELAY: &str = "MUMCORD_RECORDING_WRITE_DELAY_MS";
+
+fn live() -> bool {
+    let on = std::env::var("MUMCORD_LIVE").is_ok_and(|v| v == "1");
+    if !on {
+        eprintln!("skipped: set MUMCORD_LIVE=1 and start testenv/up.sh v15");
+    }
+    on
+}
+
+fn unique(prefix: &str) -> String {
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.subsec_nanos());
+    format!("{prefix}-{nanos:x}")
+}
+
+fn work_dir(name: &str) -> PathBuf {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("work dir");
+    dir
+}
+
+async fn wait_for<T>(
+    rx: &mut EventReceiver,
+    what: &str,
+    within: Duration,
+    mut pick: impl FnMut(&EngineEvent) -> Option<T>,
+) -> T {
+    let deadline = tokio::time::Instant::now() + within;
+    loop {
+        let event = tokio::time::timeout_at(deadline, rx.recv())
+            .await
+            .unwrap_or_else(|_| panic!("timed out waiting for {what}"))
+            .expect("event stream open");
+        if let Some(found) = pick(&event) {
+            return found;
+        }
+    }
+}
+
+/// One "phone": an engine fed by a [`Host`], connected and in the Lobby.
+struct Phone {
+    engine: Engine,
+    events: EventReceiver,
+    host: Host,
+    server: ServerId,
+    session: u32,
+    data_dir: PathBuf,
+}
+
+async fn phone(dir: &Path, prefix: &str) -> Phone {
+    let name = unique(prefix);
+    let data_dir = dir.join(&name);
+    let (host, audio) = Host::start();
+    let (engine, mut events) = Engine::with_external_audio(
+        &data_dir,
+        SecretStore::in_memory(),
+        tokio::runtime::Handle::current(),
+        audio,
+    )
+    .expect("engine");
+    engine
+        .identity_create(name.clone(), None)
+        .await
+        .expect("identity");
+    let server = engine
+        .server_add(ServerFields {
+            label: "v15".into(),
+            address: env::HOST.into(),
+            port: common::v15(),
+            username: name,
+            password: match env::testenv_var("SERVER_PASSWORD") {
+                Some(p) => PasswordChange::Set(p),
+                None => PasswordChange::Keep,
+            },
+        })
+        .await
+        .expect("server");
+    engine.connect(server.id, None).expect("connect");
+    let snapshot: Snapshot = wait_for(&mut events, "synced", WAIT, |e| match e {
+        EngineEvent::CertTrustRequired { fingerprint, .. } => {
+            engine
+                .cert_trust_decide(server.id, fingerprint, true)
+                .expect("trust");
+            None
+        }
+        EngineEvent::ServerSynced(s) => Some((**s).clone()),
+        _ => None,
+    })
+    .await;
+    let lobby = snapshot
+        .channels
+        .iter()
+        .find(|c| c.name == "Lobby")
+        .expect("Lobby")
+        .id;
+    engine.join_channel(server.id, lobby).expect("join Lobby");
+    Phone {
+        engine,
+        events,
+        host,
+        server: server.id,
+        session: snapshot.self_session,
+        data_dir,
+    }
+}
+
+/// Waits until `observer` sees the recording flag of `session` set to `on`.
+async fn flag_seen(observer: &mut Phone, session: u32, on: bool) {
+    let what = format!("the recording flag {on} of session {session}");
+    wait_for(&mut observer.events, &what, FLAG_DELAY, |e| match e {
+        EngineEvent::UserUpserted(u) if u.session == session && u.recording == on => Some(()),
+        _ => None,
+    })
+    .await;
+}
+
+async fn saved(phone: &mut Phone) -> RecordingSaved {
+    wait_for(
+        &mut phone.events,
+        "the recording saved",
+        WAIT,
+        |e| match e {
+            EngineEvent::RecordingSaved(s) => Some((**s).clone()),
+            _ => None,
+        },
+    )
+    .await
+}
+
+/// `testenv/audio/speech.wav`: 6 s of speech, 48 kHz mono 16-bit.
+fn speech() -> Vec<f32> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testenv/audio/speech.wav");
+    let wav = Wav::read(&path);
+    assert_eq!((wav.rate, wav.channels, wav.bits), (48_000, 1, 16));
+    wav.samples
+}
+
+struct Wav {
+    rate: u32,
+    channels: u16,
+    bits: u16,
+    samples: Vec<f32>,
+}
+
+impl Wav {
+    /// Reads a 16-bit PCM WAV file by walking its chunks.
+    fn read(path: &Path) -> Self {
+        let bytes = std::fs::read(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        assert_eq!(&bytes[0..4], b"RIFF", "not a WAV file");
+        assert_eq!(&bytes[8..12], b"WAVE", "not a WAV file");
+        let (mut rate, mut channels, mut bits) = (0, 0, 0);
+        let mut at = 12;
+        while at + 8 <= bytes.len() {
+            let id = &bytes[at..at + 4];
+            let len =
+                u32::from_le_bytes(bytes[at + 4..at + 8].try_into().expect("4 bytes")) as usize;
+            let body = &bytes[at + 8..(at + 8 + len).min(bytes.len())];
+            match id {
+                b"fmt " => {
+                    channels = u16::from_le_bytes([body[2], body[3]]);
+                    rate = u32::from_le_bytes(body[4..8].try_into().expect("4 bytes"));
+                    bits = u16::from_le_bytes([body[14], body[15]]);
+                }
+                b"data" => {
+                    assert_eq!(body.len(), len, "the data chunk is longer than the file");
+                    let samples = body
+                        .as_chunks::<2>()
+                        .0
+                        .iter()
+                        .map(|&s| f32::from(i16::from_le_bytes(s)) / 32768.0)
+                        .collect();
+                    return Self {
+                        rate,
+                        channels,
+                        bits,
+                        samples,
+                    };
+                }
+                _ => {}
+            }
+            at += 8 + len + len % 2;
+        }
+        panic!("{}: no data chunk", path.display());
+    }
+
+    fn seconds(&self) -> f64 {
+        self.samples.len() as f64 / f64::from(self.rate) / f64::from(self.channels.max(1))
+    }
+
+    /// Level between `from` and `to` seconds.
+    fn level(&self, from: f64, to: f64) -> f32 {
+        let at = |s: f64| ((s * f64::from(self.rate)) as usize).min(self.samples.len());
+        rms(&self.samples[at(from)..at(to)])
+    }
+}
+
+/// Playing length of an Ogg Opus file: the last page's granule position minus the pre-skip.
+fn ogg_opus_seconds(path: &Path) -> f64 {
+    let bytes = std::fs::read(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let head = bytes
+        .windows(8)
+        .position(|w| w == b"OpusHead")
+        .expect("an OpusHead packet");
+    let pre_skip = u16::from_le_bytes([bytes[head + 10], bytes[head + 11]]);
+    let last_page = bytes
+        .windows(4)
+        .rposition(|w| w == b"OggS")
+        .expect("an Ogg page");
+    let granule = u64::from_le_bytes(
+        bytes[last_page + 6..last_page + 14]
+            .try_into()
+            .expect("8 bytes"),
+    );
+    (granule - u64::from(pre_skip)) as f64 / 48_000.0
+}
+
+fn assert_close(what: &str, got: f64, want: f64, tolerance: f64) {
+    eprintln!("{what}: {got:.2} s (expected {want:.2} s)");
+    assert!(
+        (got - want).abs() <= tolerance,
+        "{what} is {got:.2} s, expected {want:.2} s ± {tolerance} s"
+    );
+}
+
+/// Records for [`RECORD_FOR`] while `speaker` talks from [`SPEECH_AT`] on, checks the flag at
+/// both ends of the recording and returns what was saved.
+async fn record_call(
+    recorder: &mut Phone,
+    speaker: &mut Phone,
+    folder: &Path,
+    format: RecordingFormat,
+) -> RecordingSaved {
+    let started = Instant::now();
+    recorder
+        .engine
+        .start_recording(folder, format)
+        .expect("start recording");
+    flag_seen(speaker, recorder.session, true).await;
+    eprintln!(
+        "the other person saw the flag after {:?}",
+        started.elapsed()
+    );
+
+    tokio::time::sleep(SPEECH_AT.saturating_sub(started.elapsed())).await;
+    speaker.host.speak(&speech());
+    tokio::time::sleep(RECORD_FOR.saturating_sub(started.elapsed())).await;
+
+    recorder.engine.stop_recording();
+    let stopped = Instant::now();
+    flag_seen(speaker, recorder.session, false).await;
+    eprintln!("the flag cleared after {:?}", stopped.elapsed());
+    let saved = saved(recorder).await;
+    assert_eq!(saved.end, RecordingEnd::Stopped);
+    assert_eq!(saved.files, 1);
+    assert_eq!(saved.channel, "Lobby");
+    assert!(!saved.lost_audio, "audio was lost");
+    let name = saved.file.file_name().expect("file name").to_string_lossy();
+    assert!(name.contains("Lobby"), "file name {name}");
+    assert_eq!(
+        saved.file.parent().and_then(Path::file_name),
+        Some("v15".as_ref()),
+        "the file is not in the server's folder"
+    );
+    assert_close(
+        "reported length",
+        saved.duration_ms as f64 / 1000.0,
+        RECORD_FOR.as_secs_f64(),
+        1.0,
+    );
+    saved
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs testenv v15 (MUMCORD_LIVE=1)"]
+async fn others_see_the_flag_and_the_files_have_the_recorded_length() {
+    if !live() {
+        return;
+    }
+    let dir = work_dir("engine-live-recording");
+    let folder = dir.join("Recordings");
+    let mut recorder = phone(&dir, "mc-rec-a").await;
+    let mut speaker = phone(&dir, "mc-rec-b").await;
+    // Both are in the Lobby and the voice paths are up.
+    tokio::time::sleep(Duration::from_secs(3)).await;
+
+    // AC-26.10, AC-26.12: Opus.
+    let opus = record_call(&mut recorder, &mut speaker, &folder, RecordingFormat::Opus).await;
+    assert_eq!(opus.file.extension(), Some("opus".as_ref()));
+    assert_close(
+        "Opus file length",
+        ogg_opus_seconds(&opus.file),
+        RECORD_FOR.as_secs_f64(),
+        1.0,
+    );
+
+    // AC-26.10, AC-26.13: WAV, which also shows where the speech is.
+    let wav = record_call(&mut recorder, &mut speaker, &folder, RecordingFormat::Wav).await;
+    assert_eq!(wav.file.extension(), Some("wav".as_ref()));
+    let file = Wav::read(&wav.file);
+    assert_eq!((file.rate, file.channels, file.bits), (48_000, 1, 16));
+    assert_close(
+        "WAV file length",
+        file.seconds(),
+        RECORD_FOR.as_secs_f64(),
+        1.0,
+    );
+    let at = SPEECH_AT.as_secs_f64();
+    let (quiet, spoken) = (file.level(1.0, at - 0.5), file.level(at + 0.5, at + 5.5));
+    eprintln!("level before the speech {quiet:.4}, during it {spoken:.4}");
+    assert!(spoken > 0.02, "the speech is missing (level {spoken})");
+    assert!(
+        quiet < spoken / 10.0,
+        "the file is not quiet before the speech"
+    );
+}
+
+/// The child half of [`a_killed_recording_is_repaired_on_the_next_start`]: records into the
+/// folder named by [`KILL_CHILD`] until the parent kills the process.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "started by a_killed_recording_is_repaired_on_the_next_start"]
+async fn recording_until_killed() {
+    let Ok(dir) = std::env::var(KILL_CHILD) else {
+        return;
+    };
+    let dir = PathBuf::from(dir);
+    let recorder = phone(&dir, "mc-rec-kill").await;
+    tokio::time::sleep(Duration::from_secs(2)).await;
+    recorder
+        .engine
+        .start_recording(&dir.join("Recordings"), RecordingFormat::Wav)
+        .expect("start recording");
+    println!("DATA_DIR={}", recorder.data_dir.display());
+    println!("RECORDING");
+    tokio::time::sleep(Duration::from_secs(120)).await;
+    panic!("the parent did not kill this process");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs testenv v15 (MUMCORD_LIVE=1)"]
+async fn a_killed_recording_is_repaired_on_the_next_start() {
+    if !live() {
+        return;
+    }
+    // AC-26.17: a real SIGKILL needs its own process.
+    let dir = work_dir("engine-live-recording-kill");
+    let mut child = Command::new(std::env::current_exe().expect("test binary"))
+        .args([
+            "--exact",
+            "recording_until_killed",
+            "--ignored",
+            "--nocapture",
+        ])
+        .env(KILL_CHILD, &dir)
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("start the recording process");
+    let mut lines = BufReader::new(child.stdout.take().expect("stdout")).lines();
+    let mut data_dir = None;
+    for line in lines.by_ref() {
+        let line = line.expect("child output");
+        if let Some(path) = line.strip_prefix("DATA_DIR=") {
+            data_dir = Some(PathBuf::from(path));
+        }
+        if line == "RECORDING" {
+            break;
+        }
+    }
+    let started = Instant::now();
+    let data_dir = data_dir.expect("the child did not start recording");
+    tokio::time::sleep(Duration::from_secs(8)).await;
+    // `Child::kill` sends SIGKILL: no destructor and no file close runs.
+    child.kill().expect("kill");
+    let recorded = started.elapsed();
+    child.wait().expect("wait");
+
+    let (_host, audio) = Host::start();
+    let (engine, _events) = Engine::with_external_audio(
+        &data_dir,
+        SecretStore::in_memory(),
+        tokio::runtime::Handle::current(),
+        audio,
+    )
+    .expect("engine after the kill");
+    let repaired = engine.repair_interrupted_recordings();
+    assert_eq!(repaired.len(), 1, "one recording to repair: {repaired:?}");
+    let file = Wav::read(&repaired[0].path);
+    assert_close(
+        "repaired WAV length",
+        file.seconds(),
+        recorded.as_secs_f64(),
+        1.0,
+    );
+    assert!(
+        engine.repair_interrupted_recordings().is_empty(),
+        "the repair ran twice"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs testenv v15 (MUMCORD_LIVE=1)"]
+async fn a_slow_disk_warns_keeps_voice_playing_and_reports_lost_audio() {
+    if !live() {
+        return;
+    }
+    // The hook is read from the environment, so the test runs again in its own process with
+    // it set instead of changing this process's environment under the other tests.
+    if std::env::var(WRITE_DELAY).is_err() {
+        let status = Command::new(std::env::current_exe().expect("test binary"))
+            .args([
+                "--exact",
+                "a_slow_disk_warns_keeps_voice_playing_and_reports_lost_audio",
+                "--ignored",
+                "--nocapture",
+            ])
+            .env(WRITE_DELAY, "3000")
+            .status()
+            .expect("start the slow-disk process");
+        assert!(status.success(), "the slow-disk test failed");
+        return;
+    }
+    // AC-26.19.
+    let dir = work_dir("engine-live-recording-slow");
+    let mut recorder = phone(&dir, "mc-rec-slow-a").await;
+    let speaker = phone(&dir, "mc-rec-slow-b").await;
+    tokio::time::sleep(Duration::from_secs(3)).await;
+    let underruns = |phone: &Phone| {
+        phone
+            .engine
+            .connection_stats(phone.server)
+            .and_then(|s| s.audio)
+            .map_or(0, |a| a.playback_underruns)
+    };
+    let before = underruns(&recorder);
+
+    recorder
+        .engine
+        .start_recording(&dir.join("Recordings"), RecordingFormat::Wav)
+        .expect("start recording");
+    let heard_from = recorder.host.played_len();
+    speaker.host.speak(&speech());
+    speaker.host.speak(&speech());
+    // The own microphone's queue holds 2 s and the people's 2 s per person for 32 people, so
+    // a 3 s write delay overflows the microphone's first: the recorder talks as well.
+    recorder.host.speak(&speech());
+    recorder.host.speak(&speech());
+    wait_for(
+        &mut recorder.events,
+        "the slow-disk warning",
+        WAIT,
+        |e| match e {
+            EngineEvent::RecordingChanged(Some(s)) if s.slow_disk => Some(()),
+            _ => None,
+        },
+    )
+    .await;
+    tokio::time::sleep(Duration::from_secs(4)).await;
+    let heard = recorder.host.played_from(heard_from);
+    let level = rms(&heard);
+    let after = underruns(&recorder);
+    recorder.engine.stop_recording();
+    let saved = saved(&mut recorder).await;
+
+    eprintln!("playback level {level:.4}, underruns {before} -> {after}");
+    assert!(level > 0.01, "voice stopped playing (level {level})");
+    assert_eq!(after, before, "the slow disk caused playback underruns");
+    assert!(
+        saved.lost_audio,
+        "the saved message does not mention lost audio"
+    );
+    assert!(saved.file.exists(), "nothing was saved");
+}

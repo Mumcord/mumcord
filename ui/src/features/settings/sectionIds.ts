@@ -7,6 +7,7 @@ export const SECTION_IDS = [
   "voiceAudio",
   "screenSharing",
   "camera",
+  "recording",
   "chatNotifications",
   "privacy",
   "plugins",
@@ -27,6 +28,7 @@ export const SECTION_ICONS: Record<SectionId, SettingsIconName> = {
   voiceAudio: "mic",
   screenSharing: "monitor",
   camera: "camera",
+  recording: "music",
   chatNotifications: "message",
   privacy: "shield",
   plugins: "puzzle",
@@ -38,4 +40,4 @@ export const SECTION_ICONS: Record<SectionId, SettingsIconName> = {
 };
 
 /** Groups that carry a "New" pill in the side list until the next release cycle. */
-export const NEW_SECTIONS: readonly SectionId[] = ["screenSharing", "camera"];
+export const NEW_SECTIONS: readonly SectionId[] = ["screenSharing", "camera", "recording"];

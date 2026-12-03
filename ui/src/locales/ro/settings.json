@@ -18,7 +18,8 @@
     "hotkeys": "Comenzi rapide",
     "plugins": "Pluginuri",
     "screenSharing": "Partajarea ecranului",
-    "camera": "Cameră"
+    "camera": "Cameră",
+    "recording": "Înregistrare"
   },
   "sectionDescriptions": {
     "general": "Pornire, limbă, actualizări și accesibilitate.",
@@ -33,7 +34,8 @@
     "about": "Versiune, asistență și asistentul de configurare.",
     "plugins": "Pluginurile rulează într-un mediu izolat și primesc doar ce permiți. Nu îți văd niciodată sunetul, fișierele sau certificatul.",
     "screenSharing": "Calitate, codec și hardware pentru partajarea ecranului. Spectatorii văd mereu ce alegi înainte de a începe.",
-    "camera": "Camera ta, efectele de fundal și modul în care vezi camerele celorlalți. Partajarea camerei necesită un server cu releu mumpeer."
+    "camera": "Camera ta, efectele de fundal și modul în care vezi camerele celorlalți. Partajarea camerei necesită un server cu releu mumpeer.",
+    "recording": "Setări implicite pentru înregistrarea apelurilor pe acest computer."
   },
   "breadcrumb": "Setări / {{section}}",
   "moreInfo": "Mai multe informații: {{topic}}",
@@ -55,6 +57,7 @@
     "screenSharing": "partajare ecran calitate rezoluție fps codec AV1 VP9 encoder placă video",
     "camera": "cameră webcam video fundal estompare fundal virtual oglindire propria imagine",
     "echoReference": "ecou muzică difuzoare boxe alte aplicații sunetul sistemului loopback",
+    "recording": "înregistrare înregistrează apel podcast salvare audio fișier opus wav",
     "readAloud": "citire cu voce tare vorbire voce sinteză vocală cititor de ecran TTS text to speech",
     "remoteControl": "control de la distanță telecomandă linie de comandă rpc script Stream Deck"
   },
@@ -1365,7 +1368,8 @@
       "togglePositional": "Comută audio pozițional",
       "openPositionalViewer": "Deschide vizualizarea audio pozițional",
       "openQuickSettings": "Deschide setările rapide",
-      "openMumcord": "Deschide Mumcord"
+      "openMumcord": "Deschide Mumcord",
+      "toggleRecording": "Pornește / oprește înregistrarea"
     },
     "pushToTalkHint": "Transmite cât ții tastele apăsate",
     "pushToTalkOff": "Folosit când modul de vorbire din Voce este push-to-talk",
@@ -1621,6 +1625,28 @@
     "linkPreviewsOnDiskHint": "Când e dezactivat, previzualizările rămân doar în memorie pentru această sesiune.",
     "pluginRegistryCache": "Păstrează o copie a registrului de pluginuri pe disc",
     "pluginRegistryCacheHint": "Când e dezactivat, registrul este descărcat mereu din nou."
+  },
+  "recording": {
+    "defaults": "Implicite",
+    "format": {
+      "label": "Format",
+      "hint": "Opus e mic; WAV e fără pierderi și mare.",
+      "opus": "Opus (mic)",
+      "wav": "WAV (fără pierderi, mare)"
+    },
+    "folder": {
+      "label": "Folder",
+      "browse": "Răsfoiește…",
+      "choose": "Alege folderul înregistrărilor"
+    },
+    "ask": "Întreabă înainte de fiecare înregistrare",
+    "askHint": "Arată fereastra de pornire de fiecare dată",
+    "hotkey": "Comandă rapidă",
+    "hotkeyAction": "Pornește / oprește înregistrarea",
+    "hotkeyHint": "Setează-o în Comenzi rapide",
+    "noHotkey": "Nedefinită",
+    "changeHotkey": "Schimbă în Comenzi rapide",
+    "privacy": "Înregistrările rămân pe acest computer. Toți cei de pe server văd un marcaj REC lângă numele tău cât timp înregistrezi."
   },
   "remoteControl": {
     "title": "Control de la distanță",

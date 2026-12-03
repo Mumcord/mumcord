@@ -1,0 +1,70 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "qonghach yItagh",
+    "startWithKey": "qonghach yItagh ({{key}})"
+  },
+  "menu": {
+    "start": "qonghach yItagh…",
+    "startHint": "wa' ta Hoch ghogh, De'wI'vamDaq pollu'",
+    "stop": "qonghach yImev"
+  },
+  "notInVoice": "qonmeH, ghogh Qum He yImuv.",
+  "notAllowed": "jabwI'vam qonghach chaw'be'.",
+  "lowSpace": "qonghach ta 'aplo'Daq Daq yap tu'lu'be'.",
+  "folderError": "qonghach ta 'aplo' lo'laHbe': {{reason}}",
+  "alreadyRecording": "qonghach taHlI'pu'.",
+  "strip": {
+    "label": "qonghach",
+    "stop": "yImev",
+    "slowDisk": "ghogh ghajmey pollaHbe'lu': jan SIbI'be'.",
+    "reconnecting": "rarqa'taH…"
+  },
+  "dialog": {
+    "title": "ja'chuqvam yIqon",
+    "subtitle": "qonghach De'wI'vamDaq neH pollu'. pagh lI'lu'be'.",
+    "formatAndFolder": "mIw ta 'aplo' je",
+    "visibility": "qonlIj qaStaHvIS, jabwI'vamDaq Hoch ponglIj pIH REC Degh legh. latlhpu' yIja', 'ej chut ra'chugh chaw'ghach yIpIq.",
+    "cancel": "yIqIl",
+    "start": "qonghach yItagh"
+  },
+  "format": {
+    "label": "mIw",
+    "opus": "Opus (mach)",
+    "wav": "WAV (Hegh tlhoy', tIn)"
+  },
+  "folder": {
+    "label": "ta 'aplo'",
+    "browse": "yInej…",
+    "choose": "qonghach ta 'aplo' yIwIv",
+    "useDefault": "motlh ta 'aplo' yIlo'"
+  },
+  "notice": {
+    "title": "qonghachlIj wa'DIch ret",
+    "local": "qonghachmey De'wI'vamDaq neH pollu', 'ej lI'lu'be' reH.",
+    "visible": "qonlIj qaStaHvIS, jabwI'vamDaq Hoch ponglIj pIH REC Degh legh.",
+    "consent": "wo'mey law'Daq, ghotpu' Daqonbogh chaw'ghach DapIqnIS, 'ej qonghach 'anglu'DI' chutmey ghajlaH. Mumcord 'e' ja'laHbe' nuq chut Dachev. Daw'chugh, wa'DIch Hoch yIpIq.",
+    "confirm": "vIyaj"
+  },
+  "saved": {
+    "title": "qonghach pollu'",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "{{count}} ngoDmey pollu', 'ej WAV tamey 3.9 GBDaq Qopmoh.",
+    "lowSpace": "qonghach mev, 'ej jan buS neH. pollu'.",
+    "writeError": "qonghach mev: {{reason}}. DaH tlheD qonlu'pu'bogh ngoD ta 'aplo'Daq 'oH.",
+    "serverRefused": "jabwI' qonghach chaw'be'. DaH tlheD qonghach pollu'.",
+    "openFolder": "ta 'aplo' yIpoSmoH",
+    "dismiss": "yISoQmoH"
+  },
+  "repaired": {
+    "title": "qonghach tI'lu'pu'",
+    "text": "{{date}} qonghach mevlu'pu', 'ej tI'lu'pu'."
+  },
+  "failed": {
+    "title": "qonghach tagh ghobe'"
+  },
+  "announce": {
+    "started": "qonghach tagh",
+    "stopped": "qonghach mev. {{folder}}Daq pollu'."
+  }
+}

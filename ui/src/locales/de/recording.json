@@ -1,0 +1,70 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Aufnahme starten",
+    "startWithKey": "Aufnahme starten ({{key}})"
+  },
+  "menu": {
+    "start": "Aufnahme starten…",
+    "startHint": "Eine Datei mit allen, auf diesem Computer gespeichert",
+    "stop": "Aufnahme beenden"
+  },
+  "notInVoice": "Tritt einem Sprachkanal bei, um aufzunehmen.",
+  "notAllowed": "Dieser Server erlaubt keine Aufnahmen.",
+  "lowSpace": "Nicht genug freier Speicherplatz im Aufnahmeordner.",
+  "folderError": "Der Aufnahmeordner kann nicht verwendet werden: {{reason}}",
+  "alreadyRecording": "Es läuft bereits eine Aufnahme.",
+  "strip": {
+    "label": "Aufnahme",
+    "stop": "Beenden",
+    "slowDisk": "Ein Teil des Audios konnte nicht gespeichert werden: Das Laufwerk ist zu langsam.",
+    "reconnecting": "Wird neu verbunden…"
+  },
+  "dialog": {
+    "title": "Dieses Gespräch aufnehmen",
+    "subtitle": "Die Aufnahme wird nur auf diesem Computer gespeichert. Es wird nichts hochgeladen.",
+    "formatAndFolder": "Format und Ordner",
+    "visibility": "Alle auf diesem Server sehen eine REC-Markierung neben deinem Namen, solange du aufnimmst. Sag es den anderen und frag nach ihrer Zustimmung, wo das Gesetz es verlangt.",
+    "cancel": "Abbrechen",
+    "start": "Aufnahme starten"
+  },
+  "format": {
+    "label": "Format",
+    "opus": "Opus (klein)",
+    "wav": "WAV (verlustfrei, groß)"
+  },
+  "folder": {
+    "label": "Ordner",
+    "browse": "Durchsuchen…",
+    "choose": "Aufnahmeordner auswählen",
+    "useDefault": "Standardordner verwenden"
+  },
+  "notice": {
+    "title": "Vor deiner ersten Aufnahme",
+    "local": "Aufnahmen werden nur auf diesem Computer gespeichert und nie hochgeladen.",
+    "visible": "Solange du aufnimmst, sehen alle auf diesem Server eine REC-Markierung neben deinem Namen.",
+    "consent": "In vielen Ländern brauchst du die Zustimmung der Personen, die du aufnimmst, und für das Weitergeben einer Aufnahme können eigene Regeln gelten. Mumcord kann dir nicht sagen, was für dich gilt. Frag im Zweifel alle, bevor du anfängst.",
+    "confirm": "Verstanden"
+  },
+  "saved": {
+    "title": "Aufnahme gespeichert",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "In {{count}} Teilen gespeichert, weil WAV-Dateien bei 3,9 GB geteilt werden.",
+    "lowSpace": "Die Aufnahme wurde beendet, weil das Laufwerk fast voll ist. Sie wurde gespeichert.",
+    "writeError": "Die Aufnahme wurde beendet: {{reason}}. Der bisher aufgenommene Teil liegt im Ordner.",
+    "serverRefused": "Der Server erlaubt keine Aufnahmen. Die bisherige Aufnahme wurde gespeichert.",
+    "openFolder": "Ordner öffnen",
+    "dismiss": "Schließen"
+  },
+  "repaired": {
+    "title": "Aufnahme repariert",
+    "text": "Eine Aufnahme vom {{date}} wurde unterbrochen und repariert."
+  },
+  "failed": {
+    "title": "Aufnahme nicht gestartet"
+  },
+  "announce": {
+    "started": "Aufnahme gestartet",
+    "stopped": "Aufnahme beendet. Gespeichert in {{folder}}."
+  }
+}

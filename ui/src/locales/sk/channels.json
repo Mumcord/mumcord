@@ -40,8 +40,10 @@
     "suppressed": "umlčaný (tu nemôže hovoriť)",
     "localMuted": "stlmený pre teba",
     "unregistered": "neregistrovaný",
-    "prioritySpeaker": "prednostný rečník"
+    "prioritySpeaker": "prednostný rečník",
+    "recording": "nahráva"
   },
+  "recMark": "REC",
   "mumcordBadge": "Používa Mumcord",
   "botBadge": "Bot",
   "bots": {
@@ -68,7 +70,8 @@
     "nowGaming": "Hrá {{game}}",
     "weakConnection": "Slabé pripojenie – vysoký ping alebo strata paketov",
     "positional": "Priestorový zvuk je aktívny",
-    "prioritySpeaker": "Prednostný rečník – počuť ho ponad ostatných"
+    "prioritySpeaker": "Prednostný rečník – počuť ho ponad ostatných",
+    "recording": "Nahrávanie"
   },
   "announce": {
     "joined": "{{name}} sa pripojil(a) do tvojho kanála",

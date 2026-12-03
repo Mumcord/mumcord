@@ -18,7 +18,8 @@
     "hotkeys": "Spartieji klavišai",
     "plugins": "Papildiniai",
     "screenSharing": "Ekrano bendrinimas",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Įrašymas"
   },
   "sectionDescriptions": {
     "general": "Paleidimas, kalba, atnaujinimai ir prieinamumas.",
@@ -33,7 +34,8 @@
     "about": "Versija, pagalba ir sąrankos vedlys.",
     "plugins": "Papildiniai veikia izoliuotoje aplinkoje ir gauna tik tai, ką leidi. Jie niekada nemato tavo garso, failų ar sertifikato.",
     "screenSharing": "Ekrano bendrinimo kokybė, kodekas ir aparatinė įranga. Prieš pradedant bendrinti visada pasirenki, ką matys žiūrovai.",
-    "camera": "Tavo kamera, fono efektai ir tai, kaip matai kitų kameras. Kameros bendrinimui reikia serverio su mumpeer perdavimo mazgu."
+    "camera": "Tavo kamera, fono efektai ir tai, kaip matai kitų kameras. Kameros bendrinimui reikia serverio su mumpeer perdavimo mazgu.",
+    "recording": "Numatytieji skambučių įrašymo šiame kompiuteryje nustatymai."
   },
   "breadcrumb": "Nustatymai / {{section}}",
   "moreInfo": "Daugiau informacijos: {{topic}}",
@@ -55,6 +57,7 @@
     "screenSharing": "ekrano bendrinimas kokybė skiriamoji geba fps kodekas AV1 VP9 kodavimo įrenginys vaizdo plokštė",
     "camera": "kamera internetinė kamera vaizdo įrašas fonas suliejimas virtualus fonas atspindys savo vaizdas",
     "echoReference": "aidas muzika garsiakalbiai kolonėlės kitos programos sistemos garsas loopback",
+    "recording": "įrašyti įrašymas skambutis tinklalaidė podcast išsaugoti garsas failas opus wav",
     "readAloud": "skaitymas balsu kalba balsas teksto vertimas į kalbą ekrano skaitytuvas TTS text to speech",
     "remoteControl": "nuotolinis valdymas komandų eilutė rpc scenarijus Stream Deck"
   },
@@ -1377,7 +1380,8 @@
       "togglePositional": "Perjungti pozicinį garsą",
       "openPositionalViewer": "Atidaryti pozicinio garso rodinį",
       "openQuickSettings": "Atidaryti sparčiuosius nustatymus",
-      "openMumcord": "Atidaryti Mumcord"
+      "openMumcord": "Atidaryti Mumcord",
+      "toggleRecording": "Pradėti / sustabdyti įrašymą"
     },
     "pushToTalkHint": "Siunčia, kol laikai klavišus",
     "pushToTalkOff": "Naudojama, kai skiltyje Balsas pasirinktas Push-to-talk režimas",
@@ -1635,6 +1639,28 @@
     "linkPreviewsOnDiskHint": "Išjungta peržiūras laiko tik atmintyje šiai sesijai.",
     "pluginRegistryCache": "Laikyti papildinių registro kopiją diske",
     "pluginRegistryCacheHint": "Išjungta registrą visada atsisiunčia iš naujo."
+  },
+  "recording": {
+    "defaults": "Numatytieji nustatymai",
+    "format": {
+      "label": "Formatas",
+      "hint": "Opus yra mažas; WAV be nuostolių ir didelis.",
+      "opus": "Opus (mažas)",
+      "wav": "WAV (be nuostolių, didelis)"
+    },
+    "folder": {
+      "label": "Aplankas",
+      "browse": "Naršyti…",
+      "choose": "Pasirink įrašų aplanką"
+    },
+    "ask": "Klausti prieš kiekvieną įrašymą",
+    "askHint": "Kiekvieną kartą rodyti pradžios langą",
+    "hotkey": "Spartusis klavišas",
+    "hotkeyAction": "Pradėti / sustabdyti įrašymą",
+    "hotkeyHint": "Nustatyk skiltyje Spartieji klavišai",
+    "noHotkey": "Nenustatytas",
+    "changeHotkey": "Keisti skiltyje Spartieji klavišai",
+    "privacy": "Įrašai lieka šiame kompiuteryje. Visi serveryje mato REC žymą prie tavo vardo, kol įrašai."
   },
   "remoteControl": {
     "title": "Nuotolinis valdymas",

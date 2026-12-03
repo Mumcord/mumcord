@@ -34,8 +34,10 @@
     "suppressed": "रोका गया (यहां बोल नहीं सकते)",
     "localMuted": "आपके लिए म्यूट है",
     "unregistered": "रजिस्टर्ड नहीं",
-    "prioritySpeaker": "प्रायोरिटी स्पीकर"
+    "prioritySpeaker": "प्रायोरिटी स्पीकर",
+    "recording": "रिकॉर्ड हो रहा है"
   },
+  "recMark": "REC",
   "mumcordBadge": "Mumcord इस्तेमाल करते हैं",
   "botBadge": "बॉट",
   "bots": {
@@ -62,7 +64,8 @@
     "nowGaming": "{{game}} खेल रहे हैं",
     "weakConnection": "कमज़ोर कनेक्शन – ज़्यादा पिंग या पैकेट लॉस",
     "positional": "पोज़िशनल ऑडियो चालू है",
-    "prioritySpeaker": "प्रायोरिटी स्पीकर – बाकी सबसे ऊपर सुनाई देते हैं"
+    "prioritySpeaker": "प्रायोरिटी स्पीकर – बाकी सबसे ऊपर सुनाई देते हैं",
+    "recording": "रिकॉर्डिंग हो रही है"
   },
   "announce": {
     "joined": "{{name}} आपके चैनल से जुड़े",

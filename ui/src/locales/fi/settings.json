@@ -18,7 +18,8 @@
     "hotkeys": "Pikanäppäimet",
     "plugins": "Lisäosat",
     "screenSharing": "Näytön jakaminen",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Tallennus"
   },
   "sectionDescriptions": {
     "general": "Käynnistys, kieli, päivitykset ja saavutettavuus.",
@@ -33,7 +34,8 @@
     "about": "Versio, tuki ja ohjattu käyttöönotto.",
     "plugins": "Lisäosat toimivat hiekkalaatikossa ja saavat vain sen, minkä sallit. Ne eivät koskaan näe ääntäsi, tiedostojasi tai varmennettasi.",
     "screenSharing": "Näytön jakamisen laatu, koodekki ja laitteisto. Katsojat näkevät aina sen, minkä valitset, ennen kuin aloitat.",
-    "camera": "Kamerasi, taustatehosteet ja se, miten näet muiden kamerat. Kameran jakaminen vaatii palvelimen, jolla on mumpeer-välityspalvelin."
+    "camera": "Kamerasi, taustatehosteet ja se, miten näet muiden kamerat. Kameran jakaminen vaatii palvelimen, jolla on mumpeer-välityspalvelin.",
+    "recording": "Oletukset puheluiden tallentamiseen tällä tietokoneella."
   },
   "breadcrumb": "Asetukset / {{section}}",
   "moreInfo": "Lisätietoja: {{topic}}",
@@ -55,6 +57,7 @@
     "camera": "kamera web-kamera video tausta sumennus virtuaalitausta peilaus omakuva",
     "localMutes": "mykistä mykistetty unohda käynnistys",
     "echoReference": "kaiku musiikki kaiuttimet muut sovellukset järjestelmän ääni loopback",
+    "recording": "tallenna tallennus puhelu keskustelu podcast tallenna ääni tiedosto opus wav",
     "readAloud": "ääneen lukeminen puhe ääni tekstistä puheeksi ruudunlukija TTS text to speech",
     "remoteControl": "etähallinta kauko-ohjaus komentorivi rpc skripti Stream Deck"
   },
@@ -1353,7 +1356,8 @@
       "togglePositional": "Sijaintiääni päälle / pois",
       "openPositionalViewer": "Avaa sijaintiäänen näkymä",
       "openQuickSettings": "Avaa pika-asetukset",
-      "openMumcord": "Avaa Mumcord"
+      "openMumcord": "Avaa Mumcord",
+      "toggleRecording": "Aloita / lopeta tallennus"
     },
     "pushToTalkHint": "Lähettää, kun pidät näppäimiä pohjassa",
     "pushToTalkOff": "Käytössä, kun Puhe-osion puhetila on Push-to-talk",
@@ -1607,6 +1611,28 @@
     "linkPreviewsOnDiskHint": "Pois päältä pitää esikatselut vain muistissa tämän istunnon ajan.",
     "pluginRegistryCache": "Pidä lisäosarekisterin kopio levyllä",
     "pluginRegistryCacheHint": "Pois päältä hakee rekisterin aina uudelleen."
+  },
+  "recording": {
+    "defaults": "Oletukset",
+    "format": {
+      "label": "Muoto",
+      "hint": "Opus on pieni; WAV on häviötön ja suuri.",
+      "opus": "Opus (pieni)",
+      "wav": "WAV (häviötön, suuri)"
+    },
+    "folder": {
+      "label": "Kansio",
+      "browse": "Selaa…",
+      "choose": "Valitse tallennuskansio"
+    },
+    "ask": "Kysy ennen jokaista tallennusta",
+    "askHint": "Näytä aloitusikkuna joka kerta",
+    "hotkey": "Pikanäppäin",
+    "hotkeyAction": "Aloita / lopeta tallennus",
+    "hotkeyHint": "Aseta se kohdassa Pikanäppäimet",
+    "noHotkey": "Ei asetettu",
+    "changeHotkey": "Muuta kohdassa Pikanäppäimet",
+    "privacy": "Tallenteet pysyvät tällä tietokoneella. Kaikki palvelimella näkevät REC-merkin nimesi vieressä, kun tallennat."
   },
   "remoteControl": {
     "title": "Etähallinta",

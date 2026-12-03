@@ -38,6 +38,7 @@ export function useStatusText() {
     const voice = voiceState(user);
     if (voice) parts.push(t(VOICE_STATE_KEY[voice]));
     if (user.prioritySpeaker) parts.push(t("status.prioritySpeaker"));
+    if (user.recording) parts.push(t("status.recording"));
     if (user.localMute) parts.push(t("status.localMuted"));
     if (!user.registered) parts.push(t("status.unregistered"));
     return parts;

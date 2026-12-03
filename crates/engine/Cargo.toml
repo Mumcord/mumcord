@@ -10,6 +10,10 @@ license.workspace = true
 crossbeam-queue.workspace = true
 mumble-client-protocol.workspace = true
 mumcord-audio.workspace = true
+# Call recordings (spec 26): the file writers and the audio threads' recording queues.
+mumcord-codec.workspace = true
+rtrb.workspace = true
+jiff.workspace = true
 mumcord-store.workspace = true
 mumcord-speech.workspace = true
 mumcord-positional = { workspace = true, optional = true }

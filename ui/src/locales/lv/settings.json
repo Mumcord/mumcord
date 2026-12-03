@@ -18,7 +18,8 @@
     "hotkeys": "Īsinājumtaustiņi",
     "plugins": "Spraudņi",
     "screenSharing": "Ekrāna kopīgošana",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Ierakstīšana"
   },
   "sectionDescriptions": {
     "general": "Palaišana, valoda, atjauninājumi un pieejamība.",
@@ -33,7 +34,8 @@
     "about": "Versija, atbalsts un iestatīšanas vednis.",
     "plugins": "Spraudņi darbojas izolētā vidē un saņem tikai to, ko tu atļauj. Tie nekad neredz tavu audio, failus vai sertifikātu.",
     "screenSharing": "Ekrāna kopīgošanas kvalitāte, kodeks un aparatūra. Skatītāji vienmēr redz to, ko izvēlies pirms sākšanas.",
-    "camera": "Tava kamera, fona efekti un tas, kā tu redzi citu kameras. Kameras kopīgošanai nepieciešams serveris ar mumpeer releju."
+    "camera": "Tava kamera, fona efekti un tas, kā tu redzi citu kameras. Kameras kopīgošanai nepieciešams serveris ar mumpeer releju.",
+    "recording": "Noklusējumi zvanu ierakstīšanai šajā datorā."
   },
   "breadcrumb": "Iestatījumi / {{section}}",
   "moreInfo": "Papildinformācija: {{topic}}",
@@ -55,6 +57,7 @@
     "screenSharing": "ekrāna kopīgošana kvalitāte izšķirtspēja fps kodeks AV1 VP9 kodētājs grafiskā karte",
     "camera": "kamera tīmekļa kamera video fons izpludināšana virtuālais fons spoguļot paša skats",
     "echoReference": "atbalss mūzika skaļruņi citas lietotnes sistēmas skaņa loopback",
+    "recording": "ierakstīt ierakstīšana zvans aplāde podkāsts saglabāt audio fails opus wav",
     "readAloud": "lasīšana skaļi runa balss teksta pārvēršana runā ekrāna lasītājs TTS text to speech",
     "remoteControl": "tālvadība komandrinda rpc skripts Stream Deck"
   },
@@ -1365,7 +1368,8 @@
       "togglePositional": "Pārslēgt pozicionālo skaņu",
       "openPositionalViewer": "Atvērt pozicionālās skaņas skatu",
       "openQuickSettings": "Atvērt ātros iestatījumus",
-      "openMumcord": "Atvērt Mumcord"
+      "openMumcord": "Atvērt Mumcord",
+      "toggleRecording": "Sākt / apturēt ierakstīšanu"
     },
     "pushToTalkHint": "Sūta, kamēr turi taustiņus",
     "pushToTalkOff": "Tiek izmantots, kad runāšanas režīms sadaļā Balss ir Push-to-talk",
@@ -1621,6 +1625,28 @@
     "linkPreviewsOnDiskHint": "Izslēgts priekšskatījumus glabā tikai atmiņā šai sesijai.",
     "pluginRegistryCache": "Glabāt spraudņu reģistra kopiju diskā",
     "pluginRegistryCacheHint": "Izslēgts reģistru vienmēr ielādē no jauna."
+  },
+  "recording": {
+    "defaults": "Noklusējumi",
+    "format": {
+      "label": "Formāts",
+      "hint": "Opus ir mazs; WAV ir bez zudumiem un liels.",
+      "opus": "Opus (mazs)",
+      "wav": "WAV (bez zudumiem, liels)"
+    },
+    "folder": {
+      "label": "Mape",
+      "browse": "Pārlūkot…",
+      "choose": "Izvēlies ierakstu mapi"
+    },
+    "ask": "Jautāt pirms katra ieraksta",
+    "askHint": "Katru reizi rādīt sākšanas logu",
+    "hotkey": "Īsinājumtaustiņš",
+    "hotkeyAction": "Sākt / apturēt ierakstīšanu",
+    "hotkeyHint": "Iestati sadaļā Īsinājumtaustiņi",
+    "noHotkey": "Nav iestatīts",
+    "changeHotkey": "Mainīt sadaļā Īsinājumtaustiņi",
+    "privacy": "Ieraksti paliek šajā datorā. Visi serverī redz REC atzīmi pie tava vārda, kamēr ieraksti."
   },
   "remoteControl": {
     "title": "Tālvadība",

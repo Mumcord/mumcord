@@ -111,6 +111,7 @@ const GROUPS = [
   "Voice & Audio",
   "Screen sharing",
   "Camera",
+  "Recording",
   "Chat & Notifications",
   "Privacy & Connections",
   "Plugins",

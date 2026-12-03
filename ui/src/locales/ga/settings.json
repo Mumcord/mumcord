@@ -18,7 +18,8 @@
     "hotkeys": "Aicearraí",
     "plugins": "Breiseáin",
     "screenSharing": "Comhroinnt scáileáin",
-    "camera": "Ceamara"
+    "camera": "Ceamara",
+    "recording": "Taifeadadh"
   },
   "sectionDescriptions": {
     "general": "Tosú, teanga, nuashonruithe agus inrochtaineacht.",
@@ -33,7 +34,8 @@
     "about": "Leagan, tacaíocht agus an treoraí socraithe.",
     "plugins": "Ritheann breiseáin i mbosca gainimh agus ní fhaigheann siad ach an méid a cheadaíonn tú. Ní fheiceann siad d’fhuaim, do chomhaid ná do theastas riamh.",
     "screenSharing": "Cáilíocht, códác agus crua-earraí chun do scáileán a chomhroinnt. Feiceann lucht féachana i gcónaí an rud a roghnaíonn tú sula dtosaíonn tú.",
-    "camera": "Do cheamara, éifeachtaí cúlra agus an chaoi a bhfeiceann tú ceamaraí daoine eile. Chun ceamara a chomhroinnt, teastaíonn freastalaí a bhfuil athsheachadán mumpeer aige."
+    "camera": "Do cheamara, éifeachtaí cúlra agus an chaoi a bhfeiceann tú ceamaraí daoine eile. Chun ceamara a chomhroinnt, teastaíonn freastalaí a bhfuil athsheachadán mumpeer aige.",
+    "recording": "Réamhshocruithe do thaifeadadh glaonna ar an ríomhaire seo."
   },
   "breadcrumb": "Socruithe / {{section}}",
   "moreInfo": "Tuilleadh eolais: {{topic}}",
@@ -55,6 +57,7 @@
     "screenSharing": "comhroinnt scáileáin cáilíocht taifeach fps códác AV1 VP9 ionchódóir cárta grafaicí",
     "camera": "ceamara webcam físeán cúlra doiléiriú cúlra fíorúil scáthánú m’amharc féin",
     "echoReference": "macalla ceol callairí aipeanna eile fuaim an chórais loopback",
+    "recording": "taifead taifeadadh glao podchraoladh sábháil fuaim comhad opus wav",
     "readAloud": "léamh os ard caint guth téacs go caint léitheoir scáileáin TTS text to speech",
     "remoteControl": "cianrialtú ordú líne rpc script Stream Deck"
   },
@@ -1389,7 +1392,8 @@
       "togglePositional": "Scoránaigh fuaim shuímh",
       "openPositionalViewer": "Oscail radharc na fuaime suímh",
       "openQuickSettings": "Oscail na socruithe tapa",
-      "openMumcord": "Oscail Mumcord"
+      "openMumcord": "Oscail Mumcord",
+      "toggleRecording": "Tosaigh / stop an taifeadadh"
     },
     "pushToTalkHint": "Seolann sé fad a choinnítear na heochracha",
     "pushToTalkOff": "Úsáidtear é nuair is Push-to-talk an mód cainte faoi Guth",
@@ -1649,6 +1653,28 @@
     "linkPreviewsOnDiskHint": "Nuair a bhíonn sé as, coinnítear réamhamhairc sa chuimhne amháin don seisiún seo.",
     "pluginRegistryCache": "Coinnigh cóip de chlár na mbreiseán ar an diosca",
     "pluginRegistryCacheHint": "Nuair a bhíonn sé as, faightear an clár as an nua i gcónaí."
+  },
+  "recording": {
+    "defaults": "Réamhshocruithe",
+    "format": {
+      "label": "Formáid",
+      "hint": "Tá Opus beag; tá WAV gan chaillteanas agus mór.",
+      "opus": "Opus (beag)",
+      "wav": "WAV (gan chaillteanas, mór)"
+    },
+    "folder": {
+      "label": "Fillteán",
+      "browse": "Brabhsáil…",
+      "choose": "Roghnaigh fillteán na dtaifead"
+    },
+    "ask": "Fiafraigh roimh gach taifeadadh",
+    "askHint": "Taispeáin an dialóg tosaithe gach uair",
+    "hotkey": "Aicearra",
+    "hotkeyAction": "Tosaigh / stop an taifeadadh",
+    "hotkeyHint": "Socraigh faoi Aicearraí",
+    "noHotkey": "Gan socrú",
+    "changeHotkey": "Athraigh in Aicearraí",
+    "privacy": "Fanann taifid ar an ríomhaire seo. Feiceann gach duine ar an bhfreastalaí marc REC cois d’ainm agus tú ag taifeadadh."
   },
   "remoteControl": {
     "title": "Cianrialú",

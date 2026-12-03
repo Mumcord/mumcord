@@ -43,8 +43,10 @@
     "suppressed": "soppress (ma jistax jitkellem hawn)",
     "localMuted": "imsikket għalik",
     "unregistered": "mhux reġistrat",
-    "prioritySpeaker": "kelliem prijoritarju"
+    "prioritySpeaker": "kelliem prijoritarju",
+    "recording": "reġistrazzjoni"
   },
+  "recMark": "REC",
   "mumcordBadge": "Juża Mumcord",
   "botBadge": "Bot",
   "bots": {
@@ -71,7 +73,8 @@
     "nowGaming": "Qed jilgħab {{game}}",
     "weakConnection": "Konnessjoni dgħajfa – ping għoli jew telf ta' pakketti",
     "positional": "L-awdjo pożizzjonali huwa attiv",
-    "prioritySpeaker": "Kelliem prijoritarju – jinstema' fuq kulħadd"
+    "prioritySpeaker": "Kelliem prijoritarju – jinstema' fuq kulħadd",
+    "recording": "Reġistrazzjoni"
   },
   "announce": {
     "joined": "{{name}} ingħaqad mal-kanal tiegħek",

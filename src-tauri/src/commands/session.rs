@@ -56,6 +56,7 @@ pub struct ServerInfo {
     pub allow_html: bool,
     pub max_bandwidth: Option<u32>,
     pub max_users: Option<u32>,
+    /// False only when the server forbids recording; servers that do not say allow it (FR-26.4).
     pub recording_allowed: bool,
     pub server_label: Option<String>,
     pub server_address: Option<String>,
@@ -482,6 +483,12 @@ impl From<ConnState> for ConnectionState {
     }
 }
 
+/// Only an explicit "no" from the server forbids recording; older servers that do not send the
+/// field allow it, as in the official client (FR-26.4).
+fn allows_recording(sent: Option<bool>) -> bool {
+    sent != Some(false)
+}
+
 impl From<ServerInfoView> for ServerInfo {
     fn from(v: ServerInfoView) -> Self {
         Self {
@@ -496,7 +503,7 @@ impl From<ServerInfoView> for ServerInfo {
             allow_html: v.allow_html,
             max_bandwidth: v.max_bandwidth,
             max_users: v.max_users,
-            recording_allowed: v.recording_allowed,
+            recording_allowed: allows_recording(v.recording_allowed),
             server_label: v.server_label,
             server_address: v.server_address,
             server_port: v.server_port,
@@ -680,4 +687,16 @@ pub fn set_self_mute(engine: State<'_, Engine>, muted: bool) -> ApiResult<()> {
 #[specta::specta]
 pub fn set_self_deaf(engine: State<'_, Engine>, deafened: bool) -> ApiResult<()> {
     Ok(engine.set_self_deaf(deafened)?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_an_explicit_no_forbids_recording() {
+        assert!(!allows_recording(Some(false)));
+        assert!(allows_recording(None));
+        assert!(allows_recording(Some(true)));
+    }
 }

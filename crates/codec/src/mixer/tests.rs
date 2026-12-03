@@ -1028,3 +1028,122 @@ fn output_queue_covers_one_device_period() {
     assert_eq!(stats.frames_refused, 0, "{stats:?}");
     assert_eq!(*gaps.lock().expect("gaps"), 0, "{stats:?}");
 }
+
+/// Plays `speech` for one second with a recording tap and returns what the tap received.
+fn recorded(
+    configure: impl FnOnce(&mut Mixer),
+    speech: &[Speech<'_>],
+    paused: bool,
+) -> Vec<crate::recording::RecordFrame> {
+    let shared = Arc::new(crate::recording::TapShared::default());
+    shared.paused.store(paused, Ordering::Relaxed);
+    let (tap, mut frames) = RecordTap::people(shared);
+    let mut mixer = Mixer::new().expect("mixer");
+    configure(&mut mixer);
+    mixer.set_record_tap(Some(tap));
+    run_from(&mut mixer, speech, 0, 1000);
+    std::iter::from_fn(|| frames.pop().ok()).collect()
+}
+
+fn whisper_speech(packets: &[TestPacket], session: u32, mixer: &mut Mixer, whisper: bool) {
+    for (i, p) in packets.iter().enumerate() {
+        let packet = packet(session, p, false).with_whisper(whisper);
+        mixer.push_packet(&packet, i as u64 * FRAME_MS + 1);
+    }
+}
+
+#[test]
+fn the_record_tap_gets_channel_voices_at_their_original_level() {
+    let packets = tone_packets(50, 0);
+    let speech = [Speech {
+        session: SESSION,
+        packets: &packets,
+        start_ms: 0,
+        via_listener: false,
+    }];
+    // A low local volume does not change the recording (FR-26.11).
+    let frames = recorded(|m| assert!(m.set_volume(SESSION, 0.2)), &speech, false);
+    assert!(frames.len() >= 40, "got {} frames", frames.len());
+    assert!(frames.iter().all(|f| f.session == SESSION));
+    let peak = frames
+        .iter()
+        .flat_map(|f| f.samples)
+        .map(i16::unsigned_abs)
+        .max()
+        .unwrap_or(0);
+    assert!(peak > 8000, "peak {peak}");
+}
+
+#[test]
+fn the_record_tap_skips_listened_muted_and_deafened_audio() {
+    let packets = tone_packets(50, 0);
+    let listened = [Speech {
+        session: SESSION,
+        packets: &packets,
+        start_ms: 0,
+        via_listener: true,
+    }];
+    let channel = [Speech {
+        via_listener: false,
+        ..listened[0]
+    }];
+    assert!(
+        recorded(
+            |m| assert!(m.set_listen_gain(SESSION, 1.0, false)),
+            &listened,
+            false
+        )
+        .is_empty()
+    );
+    assert!(recorded(|m| assert!(m.set_muted(SESSION, true)), &channel, false).is_empty());
+    assert!(recorded(|_| {}, &channel, true).is_empty());
+}
+
+#[test]
+fn the_record_tap_skips_whispers() {
+    let packets = tone_packets(50, 0);
+    for whisper in [true, false] {
+        let shared = Arc::new(crate::recording::TapShared::default());
+        let (tap, mut frames) = RecordTap::people(shared);
+        let mut mixer = Mixer::new().expect("mixer");
+        mixer.set_record_tap(Some(tap));
+        whisper_speech(&packets, SESSION, &mut mixer, whisper);
+        let mut left = [0.0; FRAME_SAMPLES];
+        let mut right = [0.0; FRAME_SAMPLES];
+        for i in 0..100 {
+            mixer.mix(&mut left, &mut right, None, i * FRAME_MS, &mut |_| {});
+        }
+        assert_eq!(frames.pop().is_err(), whisper, "whisper {whisper}");
+    }
+}
+
+#[test]
+fn a_full_record_queue_drops_and_counts_without_blocking() {
+    let shared = Arc::new(crate::recording::TapShared::default());
+    let (mut tap, mut frames) = RecordTap::with_frames(3, shared.clone());
+    let frame = [0.1; FRAME_SAMPLES];
+    for _ in 0..10 {
+        tap.push(1, Instant::now(), &frame);
+    }
+    assert_eq!(shared.dropped.load(Ordering::Relaxed), 7);
+    assert_eq!(std::iter::from_fn(|| frames.pop().ok()).count(), 3);
+}
+
+#[test]
+fn mixing_with_a_running_recording_does_not_allocate() {
+    let packets = tone_packets(100, 0);
+    let shared = Arc::new(crate::recording::TapShared::default());
+    let (tap, mut frames) = RecordTap::people(shared);
+    let mut mixer = Mixer::new().expect("mixer");
+    mixer.set_record_tap(Some(tap));
+    let mut left = [0.0; FRAME_SAMPLES];
+    let mut right = [0.0; FRAME_SAMPLES];
+    let before = crate::dsp::tests::allocations();
+    for (i, p) in packets.iter().enumerate() {
+        let now = i as u64 * FRAME_MS;
+        mixer.push_packet(&packet(SESSION, p, false), now + 1);
+        mixer.mix(&mut left, &mut right, None, now, &mut |_| {});
+    }
+    assert_eq!(crate::dsp::tests::allocations(), before);
+    assert!(frames.pop().is_ok());
+}

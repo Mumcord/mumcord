@@ -18,7 +18,8 @@
     "hotkeys": "Prečaci",
     "plugins": "Dodaci",
     "screenSharing": "Dijeljenje zaslona",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Snimanje"
   },
   "sectionDescriptions": {
     "general": "Pokretanje, jezik, ažuriranja i pristupačnost.",
@@ -33,7 +34,8 @@
     "about": "Verzija, podrška i čarobnjak za postavljanje.",
     "plugins": "Dodaci rade u izoliranom okruženju i dobivaju samo ono što dopustiš. Nikada ne vide tvoj zvuk, datoteke ni certifikat.",
     "screenSharing": "Kvaliteta, kodek i hardver za dijeljenje tvog zaslona. Gledatelji uvijek vide ono što odabereš prije nego što počneš.",
-    "camera": "Tvoja kamera, efekti pozadine i kako vidiš kamere drugih. Dijeljenje kamere zahtijeva poslužitelj s mumpeer relejem."
+    "camera": "Tvoja kamera, efekti pozadine i kako vidiš kamere drugih. Dijeljenje kamere zahtijeva poslužitelj s mumpeer relejem.",
+    "recording": "Zadane postavke za snimanje poziva na ovom računalu."
   },
   "breadcrumb": "Postavke / {{section}}",
   "moreInfo": "Više informacija: {{topic}}",
@@ -55,6 +57,7 @@
     "screenSharing": "dijeljenje zaslona kvaliteta rezolucija fps kodek AV1 VP9 enkoder grafička kartica",
     "camera": "kamera web-kamera video pozadina zamućenje virtualna pozadina zrcaljenje vlastiti prikaz",
     "echoReference": "jeka glazba muzika zvučnici druge aplikacije zvuk sustava loopback",
+    "recording": "snimanje snimati poziv razgovor podcast spremi zvuk datoteka opus wav",
     "readAloud": "čitanje naglas govor glas pretvaranje teksta u govor čitač zaslona TTS text to speech",
     "remoteControl": "daljinsko upravljanje naredbeni redak rpc skripta Stream Deck"
   },
@@ -1365,7 +1368,8 @@
       "togglePositional": "Uključi / isključi pozicijski zvuk",
       "openPositionalViewer": "Otvori pregled pozicijskog zvuka",
       "openQuickSettings": "Otvori brze postavke",
-      "openMumcord": "Otvori Mumcord"
+      "openMumcord": "Otvori Mumcord",
+      "toggleRecording": "Pokreni / zaustavi snimanje"
     },
     "pushToTalkHint": "Šalje dok držiš tipke",
     "pushToTalkOff": "Koristi se kad je način govora u odjeljku Glas postavljen na Push-to-talk",
@@ -1621,6 +1625,28 @@
     "linkPreviewsOnDiskHint": "Isključeno drži preglede samo u memoriji za ovu sesiju.",
     "pluginRegistryCache": "Drži kopiju registra dodataka na disku",
     "pluginRegistryCacheHint": "Isključeno uvijek iznova dohvaća registar."
+  },
+  "recording": {
+    "defaults": "Zadane postavke",
+    "format": {
+      "label": "Format",
+      "hint": "Opus je malen; WAV je bez gubitaka i velik.",
+      "opus": "Opus (malen)",
+      "wav": "WAV (bez gubitaka, velik)"
+    },
+    "folder": {
+      "label": "Mapa",
+      "browse": "Pregledaj…",
+      "choose": "Odaberi mapu za snimke"
+    },
+    "ask": "Pitaj prije svakog snimanja",
+    "askHint": "Svaki put prikaži dijalog za pokretanje",
+    "hotkey": "Prečac",
+    "hotkeyAction": "Pokreni / zaustavi snimanje",
+    "hotkeyHint": "Postavi ga u odjeljku Prečaci",
+    "noHotkey": "Nije postavljeno",
+    "changeHotkey": "Promijeni u Prečacima",
+    "privacy": "Snimke ostaju na ovom računalu. Svi na poslužitelju vide oznaku REC pokraj tvog imena dok snimaš."
   },
   "remoteControl": {
     "title": "Daljinsko upravljanje",

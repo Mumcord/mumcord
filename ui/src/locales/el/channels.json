@@ -34,8 +34,10 @@
     "suppressed": "καταστολή (δεν μπορεί να μιλήσει εδώ)",
     "localMuted": "σε σίγαση για σένα",
     "unregistered": "μη εγγεγραμμένος",
-    "prioritySpeaker": "ομιλητής προτεραιότητας"
+    "prioritySpeaker": "ομιλητής προτεραιότητας",
+    "recording": "εγγράφει"
   },
+  "recMark": "REC",
   "mumcordBadge": "Χρησιμοποιεί το Mumcord",
   "botBadge": "Bot",
   "bots": {
@@ -62,7 +64,8 @@
     "nowGaming": "Παίζει {{game}}",
     "weakConnection": "Αδύναμη σύνδεση – υψηλό ping ή απώλεια πακέτων",
     "positional": "Ενεργός χωρικός ήχος",
-    "prioritySpeaker": "Ομιλητής προτεραιότητας – ακούγεται πάνω από όλους"
+    "prioritySpeaker": "Ομιλητής προτεραιότητας – ακούγεται πάνω από όλους",
+    "recording": "Εγγραφή"
   },
   "announce": {
     "joined": "{{name}} μπήκε στο κανάλι σου",

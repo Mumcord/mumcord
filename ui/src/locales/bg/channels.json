@@ -34,8 +34,10 @@
     "suppressed": "потиснат (не може да говори тук)",
     "localMuted": "заглушен за теб",
     "unregistered": "нерегистриран",
-    "prioritySpeaker": "приоритетен говорител"
+    "prioritySpeaker": "приоритетен говорител",
+    "recording": "записва"
   },
+  "recMark": "REC",
   "mumcordBadge": "Използва Mumcord",
   "botBadge": "Бот",
   "bots": {
@@ -62,7 +64,8 @@
     "nowGaming": "Играе {{game}}",
     "weakConnection": "Слаба връзка – висок пинг или загуба на пакети",
     "positional": "Позиционният звук е активен",
-    "prioritySpeaker": "Приоритетен говорител – чува се над всички"
+    "prioritySpeaker": "Приоритетен говорител – чува се над всички",
+    "recording": "Записва"
   },
   "announce": {
     "joined": "{{name}} влезе в твоя канал",

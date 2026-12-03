@@ -18,7 +18,8 @@
     "hotkeys": "Sneltoetsen",
     "plugins": "Plug-ins",
     "screenSharing": "Scherm delen",
-    "camera": "Camera"
+    "camera": "Camera",
+    "recording": "Opnemen"
   },
   "sectionDescriptions": {
     "general": "Opstarten, taal, updates en toegankelijkheid.",
@@ -33,7 +34,8 @@
     "about": "Versie, ondersteuning en de installatiewizard.",
     "plugins": "Plug-ins draaien in een sandbox en krijgen alleen wat jij toestaat. Ze zien nooit je audio, bestanden of certificaat.",
     "screenSharing": "Kwaliteit, codec en hardware voor het delen van je scherm. Kijkers zien altijd wat je kiest voordat je begint.",
-    "camera": "Je camera, achtergrondeffecten en hoe je de camera's van anderen ziet. Camera delen heeft een server met een mumpeer-relay nodig."
+    "camera": "Je camera, achtergrondeffecten en hoe je de camera's van anderen ziet. Camera delen heeft een server met een mumpeer-relay nodig.",
+    "recording": "Standaardinstellingen voor het opnemen van gesprekken op deze computer."
   },
   "breadcrumb": "Instellingen / {{section}}",
   "moreInfo": "Meer informatie: {{topic}}",
@@ -55,6 +57,7 @@
     "screenSharing": "scherm delen kwaliteit resolutie fps videocodec AV1 VP9 encoder videokaart",
     "camera": "camera webcam video achtergrond vervagen virtuele achtergrond spiegelen zelfbeeld",
     "echoReference": "echo muziek luidsprekers speakers andere apps systeemgeluid loopback",
+    "recording": "opnemen opname gesprek call podcast opslaan audio bestand opus wav",
     "readAloud": "voorlezen spraak stem tekst-naar-spraak schermlezer TTS text to speech",
     "remoteControl": "afstandsbediening op afstand opdrachtregel rpc script Stream Deck"
   },
@@ -1353,7 +1356,8 @@
       "togglePositional": "Positionele audio aan- of uitzetten",
       "openPositionalViewer": "Weergave van positionele audio openen",
       "openQuickSettings": "Snelle instellingen openen",
-      "openMumcord": "Mumcord openen"
+      "openMumcord": "Mumcord openen",
+      "toggleRecording": "Opname starten / stoppen"
     },
     "pushToTalkHint": "Verzendt zolang de toetsen ingedrukt zijn",
     "pushToTalkOff": "Wordt gebruikt als de praatmodus bij Spraak push-to-talk is",
@@ -1607,6 +1611,28 @@
     "linkPreviewsOnDiskHint": "Uit bewaart voorbeelden alleen in het geheugen voor deze sessie.",
     "pluginRegistryCache": "Kopie van het plug-inregister op schijf bewaren",
     "pluginRegistryCacheHint": "Uit haalt het register altijd opnieuw op."
+  },
+  "recording": {
+    "defaults": "Standaardwaarden",
+    "format": {
+      "label": "Formaat",
+      "hint": "Opus is klein; WAV is verliesvrij en groot.",
+      "opus": "Opus (klein)",
+      "wav": "WAV (verliesvrij, groot)"
+    },
+    "folder": {
+      "label": "Map",
+      "browse": "Bladeren…",
+      "choose": "Kies de map voor opnames"
+    },
+    "ask": "Vraag vóór elke opname",
+    "askHint": "Toon elke keer het startvenster",
+    "hotkey": "Sneltoets",
+    "hotkeyAction": "Opname starten / stoppen",
+    "hotkeyHint": "Stel hem in bij Sneltoetsen",
+    "noHotkey": "Niet ingesteld",
+    "changeHotkey": "Wijzigen in Sneltoetsen",
+    "privacy": "Opnames blijven op deze computer. Iedereen op de server ziet een REC-markering naast je naam zolang je opneemt."
   },
   "remoteControl": {
     "title": "Afstandsbediening",

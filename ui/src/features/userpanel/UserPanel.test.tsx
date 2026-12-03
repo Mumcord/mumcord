@@ -541,6 +541,7 @@ describe("UserPanel", () => {
       "Microphone options",
       "Deafen",
       "Speaker options",
+      expect.stringMatching(/^Start recording/),
       "Turn on camera",
       expect.stringMatching(/^Disconnect from /),
       "More disconnect options",

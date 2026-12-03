@@ -26,6 +26,7 @@ mod machine;
 #[cfg(feature = "mumble-import")]
 mod mumble_import;
 mod person;
+mod recording;
 mod snapshot;
 mod supervisor;
 mod types;
@@ -344,6 +345,8 @@ struct Core {
     /// Devices to switch back to once the running mic test ends, when it ran on devices the
     /// caller did not save (wizard rerun, #149).
     mic_test_restore: Option<(Option<String>, Option<String>)>,
+    /// The call recording running on the voice server (spec 26).
+    recording: Option<recording::ActiveRecording>,
 }
 
 /// Devices a microphone test runs on instead of the stored ones (wizard rerun, #149).

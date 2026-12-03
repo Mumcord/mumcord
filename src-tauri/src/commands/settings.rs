@@ -400,6 +400,13 @@ mirror_enum! {
         #[serde(rename = "hidden")] Hidden,
     }
 }
+mirror_enum! {
+    /// File format of call recordings (spec 26).
+    RecordingFormat => RecordingFormat {
+        #[serde(rename = "opus")] Opus,
+        #[serde(rename = "wav")] Wav,
+    }
+}
 
 /// Which noise suppression runs while it is on (Settings → Voice, FR-3.65).
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
@@ -954,6 +961,15 @@ pub struct Settings {
     pub camera_strip_position: CameraStripPosition,
     /// Global camera hotkey (FR-8.20); `None` is unset.
     pub camera_hotkey: Option<String>,
+    pub recording_format: RecordingFormat,
+    /// Folder for call recordings; `None` is the default folder (FR-26.19). Read-only here:
+    /// only `recording_folder_choose` changes it, so a script in the page cannot point
+    /// recordings somewhere else.
+    pub recording_folder: Option<String>,
+    /// "Ask before each recording" (FR-26.32).
+    pub recording_ask_before_start: bool,
+    /// The one-time consent notice was confirmed (FR-26.33).
+    pub recording_notice_confirmed: bool,
 }
 
 impl Settings {
@@ -1134,6 +1150,10 @@ impl Settings {
             camera_reduce_motion: s.camera_reduce_motion.into(),
             camera_strip_position: s.camera_strip_position.into(),
             camera_hotkey: s.camera_hotkey.clone(),
+            recording_format: s.recording_format.into(),
+            recording_folder: s.recording_folder.clone(),
+            recording_ask_before_start: s.recording_ask_before_start,
+            recording_notice_confirmed: s.recording_notice_confirmed,
         }
     }
 
@@ -1329,6 +1349,9 @@ impl Settings {
         s.camera_reduce_motion = self.camera_reduce_motion.into();
         s.camera_strip_position = self.camera_strip_position.into();
         s.camera_hotkey = self.camera_hotkey.clone().filter(|key| !key.is_empty());
+        s.recording_format = self.recording_format.into();
+        s.recording_ask_before_start = self.recording_ask_before_start;
+        s.recording_notice_confirmed = self.recording_notice_confirmed;
         s
     }
 }

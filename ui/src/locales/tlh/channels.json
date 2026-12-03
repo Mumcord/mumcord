@@ -31,8 +31,10 @@
     "suppressed": "jatlhlaHbe' (naDev)",
     "localMuted": "SoHvaD tam",
     "unregistered": "qonlu'be'pu'",
-    "prioritySpeaker": "jatlhwI' potlh"
+    "prioritySpeaker": "jatlhwI' potlh",
+    "recording": "qon"
   },
+  "recMark": "REC",
   "mumcordBadge": "Mumcord lo'",
   "botBadge": "bot",
   "bots": {
@@ -59,7 +61,8 @@
     "nowGaming": "{{game}} QujtaH",
     "weakConnection": "rarghach puj – ping tIn pagh De' ngabghach",
     "positional": "Daq wab chu'lu'",
-    "prioritySpeaker": "jatlhwI' potlh – Hoch latlh Dung Qoylu'"
+    "prioritySpeaker": "jatlhwI' potlh – Hoch latlh Dung Qoylu'",
+    "recording": "qonghach"
   },
   "announce": {
     "joined": "Qum HelIj muv {{name}}",

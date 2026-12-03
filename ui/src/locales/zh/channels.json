@@ -31,8 +31,10 @@
     "suppressed": "被压制（此处不能发言）",
     "localMuted": "对你静音",
     "unregistered": "未注册",
-    "prioritySpeaker": "优先发言者"
+    "prioritySpeaker": "优先发言者",
+    "recording": "录音中"
   },
+  "recMark": "REC",
   "mumcordBadge": "使用 Mumcord",
   "botBadge": "机器人",
   "bots": {
@@ -59,7 +61,8 @@
     "nowGaming": "正在玩 {{game}}",
     "weakConnection": "连接较弱 – 高延迟或丢包",
     "positional": "定位音频已启用",
-    "prioritySpeaker": "优先发言者 – 声音优先于其他所有人"
+    "prioritySpeaker": "优先发言者 – 声音优先于其他所有人",
+    "recording": "正在录音"
   },
   "announce": {
     "joined": "{{name}} 加入了你的频道",

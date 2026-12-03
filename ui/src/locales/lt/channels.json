@@ -40,8 +40,10 @@
     "suppressed": "užtildytas (čia kalbėti negali)",
     "localMuted": "nutildytas tau",
     "unregistered": "neregistruotas",
-    "prioritySpeaker": "pirmenybinis kalbėtojas"
+    "prioritySpeaker": "pirmenybinis kalbėtojas",
+    "recording": "įrašoma"
   },
+  "recMark": "REC",
   "mumcordBadge": "Naudoja Mumcord",
   "botBadge": "Botas",
   "bots": {
@@ -68,7 +70,8 @@
     "nowGaming": "Žaidžia: {{game}}",
     "weakConnection": "Silpnas ryšys – didelis ping arba paketų praradimas",
     "positional": "Pozicinis garsas įjungtas",
-    "prioritySpeaker": "Pirmenybinis kalbėtojas – girdimas geriau už kitus"
+    "prioritySpeaker": "Pirmenybinis kalbėtojas – girdimas geriau už kitus",
+    "recording": "Įrašoma"
   },
   "announce": {
     "joined": "{{name}} prisijungė prie tavo kanalo",

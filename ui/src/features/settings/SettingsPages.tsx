@@ -43,6 +43,7 @@ import { ConnectionsCard } from "./sections/PrivacySection";
 import { PrivacySummaryCard } from "./sections/PrivacySummaryCard";
 import { PrivateMessagesGroup } from "./sections/PrivateMessagesGroup";
 import { CodecCard, HardwareCard, QualityDefaultsCard } from "./sections/ScreenSharingSection";
+import { RecordingCard } from "./sections/RecordingSection";
 import { BackgroundCard, CameraCard, CameraPrivacyCard, OthersCamerasCard } from "./camera";
 import { ServerConnectionsCard } from "./sections/ServersSection";
 import { NotificationsCard, SoundsCard } from "./sections/SoundsSection";
@@ -171,6 +172,8 @@ export function SettingsPageCards({
           <HardwareCard {...props} />
         </>
       );
+    case "recording":
+      return <RecordingCard {...props} />;
     case "camera":
       return (
         <>

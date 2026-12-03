@@ -18,7 +18,8 @@
     "hotkeys": "Klávesové zkratky",
     "plugins": "Pluginy",
     "screenSharing": "Sdílení obrazovky",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Nahrávání"
   },
   "sectionDescriptions": {
     "general": "Spuštění, jazyk, aktualizace a přístupnost.",
@@ -33,7 +34,8 @@
     "about": "Verze, podpora a průvodce nastavením.",
     "plugins": "Pluginy běží v izolovaném prostředí a dostanou jen to, co povolíš. Nikdy nevidí tvůj zvuk, soubory ani certifikát.",
     "screenSharing": "Kvalita, kodek a hardware pro sdílení tvé obrazovky. Diváci vždy vidí to, co vybereš, ještě než začneš.",
-    "camera": "Tvoje kamera, efekty pozadí a jak vidíš kamery ostatních. Sdílení kamery vyžaduje server s relay mumpeer."
+    "camera": "Tvoje kamera, efekty pozadí a jak vidíš kamery ostatních. Sdílení kamery vyžaduje server s relay mumpeer.",
+    "recording": "Výchozí nastavení pro nahrávání hovorů na tomto počítači."
   },
   "breadcrumb": "Nastavení / {{section}}",
   "moreInfo": "Další informace: {{topic}}",
@@ -55,6 +57,7 @@
     "camera": "kamera webkamera video pozadí rozostření virtuální pozadí zrcadlit vlastní náhled",
     "localMutes": "ztlumit ztlumení pro mě zapomenout spuštění",
     "echoReference": "ozvěna echo hudba reproduktory ostatní aplikace systémový zvuk loopback",
+    "recording": "nahrávat nahrávání záznam hovor podcast uložit zvuk soubor opus wav",
     "readAloud": "čtení nahlas řeč hlas převod textu na řeč odečítač obrazovky TTS text to speech",
     "remoteControl": "dálkové ovládání příkazový řádek rpc skript Stream Deck"
   },
@@ -1377,7 +1380,8 @@
       "togglePositional": "Přepnout poziční zvuk",
       "openPositionalViewer": "Otevřít přehled pozičního zvuku",
       "openQuickSettings": "Otevřít rychlé nastavení",
-      "openMumcord": "Otevřít Mumcord"
+      "openMumcord": "Otevřít Mumcord",
+      "toggleRecording": "Spustit / zastavit nahrávání"
     },
     "pushToTalkHint": "Vysílá, dokud jsou klávesy stisknuté",
     "pushToTalkOff": "Používá se, když je režim mluvení v části Hlas nastaven na Push-to-talk",
@@ -1635,6 +1639,28 @@
     "linkPreviewsOnDiskHint": "Vypnuto uchovává náhledy jen v paměti pro tuto relaci.",
     "pluginRegistryCache": "Ukládat kopii registru pluginů na disk",
     "pluginRegistryCacheHint": "Vypnuto vždy stahuje registr znovu."
+  },
+  "recording": {
+    "defaults": "Výchozí nastavení",
+    "format": {
+      "label": "Formát",
+      "hint": "Opus je malý; WAV je bezztrátový a velký.",
+      "opus": "Opus (malý)",
+      "wav": "WAV (bezztrátový, velký)"
+    },
+    "folder": {
+      "label": "Složka",
+      "browse": "Procházet…",
+      "choose": "Vyber složku pro nahrávky"
+    },
+    "ask": "Zeptat se před každým nahráváním",
+    "askHint": "Pokaždé zobrazit dialog pro spuštění",
+    "hotkey": "Klávesová zkratka",
+    "hotkeyAction": "Spustit / zastavit nahrávání",
+    "hotkeyHint": "Nastav ji v části Klávesové zkratky",
+    "noHotkey": "Nenastaveno",
+    "changeHotkey": "Změnit v Klávesových zkratkách",
+    "privacy": "Nahrávky zůstávají na tomto počítači. Všichni na serveru vidí u tvého jména značku REC, dokud nahráváš."
   },
   "remoteControl": {
     "title": "Dálkové ovládání",

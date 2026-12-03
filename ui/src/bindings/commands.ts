@@ -465,6 +465,31 @@ export const commands = {
 	 *  an autostart folder.
 	 */
 	filesSaveFolderChoose: (title: string, options?: InvokeOptions) => typedError<string | null, ApiError>(__TAURI_INVOKE("files_save_folder_choose", { title }, options)),
+	/**  The folder recordings go to: the setting, else the default folder. */
+	recordingFolder: (options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("recording_folder", undefined, options)),
+	/**
+	 *  Opens the folder picker and makes the chosen folder the recordings folder; returns it, or
+	 *  `null` when the user cancelled. The only way to change it (see `Settings.recordingFolder`).
+	 */
+	recordingFolderChoose: (title: string, options?: InvokeOptions) => typedError<string | null, ApiError>(__TAURI_INVOKE("recording_folder_choose", { title }, options)),
+	/**  Goes back to the default folder, offered when the chosen one cannot be used (FR-26.38). */
+	recordingFolderReset: (options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("recording_folder_reset", undefined, options)),
+	/**
+	 *  Starts recording the call on the voice server with the given format into the recordings
+	 *  folder. `Err` names why not; the consent notice is the UI's business (FR-26.33).
+	 */
+	recordingStart: (format: RecordingFormat, options?: InvokeOptions) => typedError<Result<null, RecordingStartFailure>, ApiError>(__TAURI_INVOKE("recording_start", { format }, options)),
+	/**  Stops the running recording and saves it; `RecordingSaved` follows. */
+	recordingStop: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("recording_stop", undefined, options)),
+	/**  The running recording, or `null`. */
+	recordingStatus: (options?: InvokeOptions) => __TAURI_INVOKE<RecordingStatus | null>("recording_status", undefined, options),
+	/**
+	 *  Repairs recordings interrupted by a crash or power loss and returns them, once per start
+	 *  (FR-26.29).
+	 */
+	recordingRepair: (options?: InvokeOptions) => typedError<RepairedRecording[], ApiError>(__TAURI_INVOKE("recording_repair", undefined, options)),
+	/**  Shows the last saved or repaired recording in the file manager (FR-26.35). */
+	recordingOpenFolder: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("recording_open_folder", undefined, options)),
 	/**
 	 *  Opens a downloaded file with the system's default program (FR-7.29). The saved file keeps
 	 *  its mark-of-the-web, so the system still warns about it. Errors: `notFound` with "The file is
@@ -1637,6 +1662,8 @@ export const events = {
 	positionalStatusChanged: makeEvent<PositionalStatusChanged, PositionalStatusChanged>("positional-status-changed"),
 	positionalViewerUpdated: makeEvent<PositionalViewerUpdated, PositionalViewerUpdated>("positional-viewer-updated"),
 	readAloudChanged: makeEvent<ReadAloudChanged, ReadAloudChanged>("read-aloud-changed"),
+	recordingChanged: makeEvent<RecordingChanged, RecordingChanged>("recording-changed"),
+	recordingSaved: makeEvent<RecordingSaved, RecordingSaved>("recording-saved"),
 	relayChanged: makeEvent<RelayChanged, RelayChanged>("relay-changed"),
 	remoteControlNotice: makeEvent<RemoteControlNotice, RemoteControlNotice>("remote-control-notice"),
 	remoteControlState: makeEvent<RemoteControlState, RemoteControlState>("remote-control-state"),
@@ -3139,7 +3166,9 @@ export type HotkeyAction = { kind: "toggleMute" } | { kind: "toggleDeafen" } | {
 /**  Switches positional audio on or off (FR-25.20). */
 { kind: "togglePositional" } | 
 /**  Opens the positional audio viewer, or closes it when open (FR-25.22). */
-{ kind: "openPositionalViewer" } | { kind: "openQuickSettings" } | { kind: "openMumcord" };
+{ kind: "openPositionalViewer" } | { kind: "openQuickSettings" } | { kind: "openMumcord" } | 
+/**  Starts a call recording with the saved defaults, or stops it (FR-26.37). */
+{ kind: "toggleRecording" };
 
 export type HotkeyCheck = {
 	/**  The key in the stored form, e.g. `"Ctrl+Shift+D"`. */
@@ -5385,6 +5414,55 @@ export type ReadAloudStatus = {
 	silenced: ReadAloudSilenced | null,
 };
 
+/**  A recording runs (sent on change and once per second); `status` is `null` when none runs. */
+export type RecordingChanged = {
+	status: RecordingStatus | null,
+};
+
+/**  Why a recording ended. */
+export type RecordingEnd = { kind: "stopped" } | 
+/**  "The recording stopped because the drive is almost full. It was saved." */
+{ kind: "lowSpace" } | 
+/**  "The recording stopped: {reason}. The part recorded so far is in the folder." */
+{ kind: "writeError"; reason: string } | 
+/**  "The server does not allow recording. The recording so far was saved." */
+{ kind: "serverRefused" };
+
+/**  File format of call recordings (spec 26). */
+export type RecordingFormat = "opus" | "wav";
+
+/**  A recording ended and was saved (FR-26.35). */
+export type RecordingSaved = {
+	end: RecordingEnd,
+	/**  Name of the folder the file is in, for "Saved to {folder}". */
+	folderName: string,
+	channel: string,
+	durationMs: number | null,
+	bytes: number | null,
+	files: number,
+	/**  Some audio could not be saved because the drive was too slow. */
+	lostAudio: boolean,
+};
+
+/**  Why a recording did not start; the UI shows the matching message. */
+export type RecordingStartFailure = { kind: "notInVoice" } | 
+/**  "This server does not allow recording." */
+{ kind: "notAllowed" } | { kind: "alreadyRecording" } | 
+/**  "Not enough free space in the recordings folder." */
+{ kind: "lowSpace" } | 
+/**  The folder cannot be created or written; shown under the folder field (FR-26.38). */
+{ kind: "folder"; reason: string };
+
+export type RecordingStatus = {
+	/**  Milliseconds since the start (fits a number for 285 000 years). */
+	elapsedMs: number | null,
+	bytes: number | null,
+	/**  "Some audio could not be saved: the drive is too slow." stays until the end. */
+	slowDisk: boolean,
+	/**  "Reconnecting…": the connection is lost, the recording continues. */
+	reconnecting: boolean,
+};
+
 /**
  *  A plugin refused before it was stored, as Diagnostics lists it. Carries only the id or folder
  *  name, the fixed reason and the time, never the plugin's own text.
@@ -5548,6 +5626,12 @@ export type RemoteNoticeKind =
 /**  "Remote push-to-talk was stopped after {duration}". */
 "talkLimit";
 
+/**  A recording that was interrupted by a crash and has been repaired (FR-26.29). */
+export type RepairedRecording = {
+	/**  Local start time, e.g. `2026-12-03 14:05`. */
+	started: string,
+};
+
 /**  What the Add dialog shows before the user confirms (FR-6.74). */
 export type RepositoryPreview = {
 	url: string,
@@ -5575,6 +5659,8 @@ export type RepositoryView = {
 	/**  Plugins installed from this repository. */
 	installedPlugins: number,
 };
+
+export type Result<T, E> = ({ Ok: T }) & { Err?: never } | ({ Err: E }) & { Ok?: never };
 
 /**  A Mumble permission, as named in a refusal (#248). */
 export type Right = "write" | "traverse" | "enter" | "speak" | "muteDeafen" | "move" | "makeChannel" | "linkChannel" | "whisper" | "textMessage" | "makeTempChannel" | "listen" | "kick" | "ban" | "register" | "selfRegister" | "resetUserContent";
@@ -5769,6 +5855,7 @@ export type ServerInfo = {
 	allowHtml: boolean,
 	maxBandwidth: number | null,
 	maxUsers: number | null,
+	/**  False only when the server forbids recording; servers that do not say allow it (FR-26.4). */
 	recordingAllowed: boolean,
 	serverLabel: string | null,
 	serverAddress: string | null,
@@ -6110,6 +6197,17 @@ export type Settings = {
 	cameraStripPosition: CameraStripPosition,
 	/**  Global camera hotkey (FR-8.20); `None` is unset. */
 	cameraHotkey: string | null,
+	recordingFormat: RecordingFormat,
+	/**
+	 *  Folder for call recordings; `None` is the default folder (FR-26.19). Read-only here:
+	 *  only `recording_folder_choose` changes it, so a script in the page cannot point
+	 *  recordings somewhere else.
+	 */
+	recordingFolder: string | null,
+	/**  "Ask before each recording" (FR-26.32). */
+	recordingAskBeforeStart: boolean,
+	/**  The one-time consent notice was confirmed (FR-26.33). */
+	recordingNoticeConfirmed: boolean,
 };
 
 /**  The setup style chosen in the setup wizard (issue #159): one of the three presets or Custom. */
@@ -6576,6 +6674,8 @@ export type User = {
 	suppressed: boolean,
 	/**  Heard over everyone else in the channel, set by an admin (issue #257). */
 	prioritySpeaker: boolean,
+	/**  Records the conversation, as their client announced to the server (FR-26.39). */
+	recording: boolean,
 	/**  Channels this person listens to (ear icon). */
 	listeningChannelIds: number[],
 	hasAvatar: boolean,

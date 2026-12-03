@@ -18,7 +18,8 @@
     "hotkeys": "Scorciatoie",
     "plugins": "Plugin",
     "screenSharing": "Condivisione schermo",
-    "camera": "Fotocamera"
+    "camera": "Fotocamera",
+    "recording": "Registrazione"
   },
   "sectionDescriptions": {
     "general": "Avvio, lingua, aggiornamenti e accessibilità.",
@@ -33,7 +34,8 @@
     "about": "Versione, supporto e procedura guidata di configurazione.",
     "plugins": "I plugin vengono eseguiti in una sandbox e ricevono solo ciò che consenti. Non vedono mai il tuo audio, i tuoi file o il tuo certificato.",
     "screenSharing": "Qualità, codec e hardware per condividere il tuo schermo. Gli spettatori vedono sempre ciò che scegli prima di iniziare.",
-    "camera": "La tua fotocamera, gli effetti di sfondo e come vedi le fotocamere degli altri. La condivisione della fotocamera richiede un server con un relay mumpeer."
+    "camera": "La tua fotocamera, gli effetti di sfondo e come vedi le fotocamere degli altri. La condivisione della fotocamera richiede un server con un relay mumpeer.",
+    "recording": "Impostazioni predefinite per registrare le chiamate su questo computer."
   },
   "breadcrumb": "Impostazioni / {{section}}",
   "moreInfo": "Ulteriori informazioni: {{topic}}",
@@ -55,6 +57,7 @@
     "screenSharing": "condivisione schermo qualità risoluzione fps codec video AV1 VP9 encoder scheda grafica scheda video",
     "camera": "fotocamera webcam video sfondo sfocatura sfondo virtuale specchio anteprima",
     "echoReference": "eco musica altoparlanti casse altre app audio di sistema loopback",
+    "recording": "registrare registrazione chiamata podcast salvare audio file opus wav",
     "readAloud": "lettura alta voce sintesi vocale voce screen reader TTS text to speech",
     "remoteControl": "controllo remoto telecomando riga di comando rpc script Stream Deck"
   },
@@ -1365,7 +1368,8 @@
       "togglePositional": "Attiva / disattiva audio posizionale",
       "openPositionalViewer": "Apri la visualizzazione dell’audio posizionale",
       "openQuickSettings": "Apri le impostazioni rapide",
-      "openMumcord": "Apri Mumcord"
+      "openMumcord": "Apri Mumcord",
+      "toggleRecording": "Avvia / ferma registrazione"
     },
     "pushToTalkHint": "Trasmette mentre tieni premuti i tasti",
     "pushToTalkOff": "Usato quando la modalità di conversazione in Voce è Push-to-talk",
@@ -1621,6 +1625,28 @@
     "linkPreviewsOnDiskHint": "Se disattivato, le anteprime restano solo in memoria per questa sessione.",
     "pluginRegistryCache": "Tieni una copia del registro dei plugin su disco",
     "pluginRegistryCacheHint": "Se disattivato, il registro viene sempre scaricato di nuovo."
+  },
+  "recording": {
+    "defaults": "Predefiniti",
+    "format": {
+      "label": "Formato",
+      "hint": "Opus è leggero; WAV è senza perdita e pesante.",
+      "opus": "Opus (leggero)",
+      "wav": "WAV (senza perdita, pesante)"
+    },
+    "folder": {
+      "label": "Cartella",
+      "browse": "Sfoglia…",
+      "choose": "Scegli la cartella delle registrazioni"
+    },
+    "ask": "Chiedi prima di ogni registrazione",
+    "askHint": "Mostra ogni volta la finestra di avvio",
+    "hotkey": "Scorciatoia",
+    "hotkeyAction": "Avvia / ferma registrazione",
+    "hotkeyHint": "Impostala in Scorciatoie",
+    "noHotkey": "Non impostata",
+    "changeHotkey": "Cambia in Scorciatoie",
+    "privacy": "Le registrazioni restano su questo computer. Tutti sul server vedono un indicatore REC accanto al tuo nome mentre registri."
   },
   "remoteControl": {
     "title": "Controllo remoto",

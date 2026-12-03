@@ -18,7 +18,8 @@
     "hotkeys": "leQmey",
     "plugins": "chelwI'mey",
     "screenSharing": "jIH 'angghach",
-    "camera": "mIllogh qonwI'"
+    "camera": "mIllogh qonwI'",
+    "recording": "qonghach"
   },
   "sectionDescriptions": {
     "general": "taghghach, Hol, chu'moHghachmey, lo'laHghach je.",
@@ -33,7 +34,8 @@
     "about": "mI', QaH, taghghach je.",
     "plugins": "ghIchHom ngeDDaq Qap chelwI'mey; Dachaw'bogh neH Hev. wablIj, tameylIj, ngu'meH chaw'lIj ghap leghbe' reH.",
     "screenSharing": "pov, ngoq mIw, jan je jIHlIj 'angmeH. Datagh pa' DawIvbogh legh bejwI'pu' reH.",
-    "camera": "mIllogh qonwI'lIj, Dung Hap mIllogh, chay' latlhpu' mIllogh qonwI'mey Dalegh je. mumpeer lI'wI' ghajbogh jabwI' poQ mIllogh qonwI' 'angghach."
+    "camera": "mIllogh qonwI'lIj, Dung Hap mIllogh, chay' latlhpu' mIllogh qonwI'mey Dalegh je. mumpeer lI'wI' ghajbogh jabwI' poQ mIllogh qonwI' 'angghach.",
+    "recording": "De'wI'vam Daq ghogh ja'chuq qonmeH motlhmey."
   },
   "breadcrumb": "SeHlaw / {{section}}",
   "moreInfo": "De' latlh: {{topic}}",
@@ -55,6 +57,7 @@
     "camera": "mIllogh qonwI' mIllogh Hap QIv mIllogh Hap Qup'a' 'ej legh'egh",
     "localMutes": "tam Daq tam lIjmoH taghghach tagh",
     "echoReference": "'eQo' QoQ jachwI'mey latlh ghunmey pat wab loopback",
+    "recording": "qon qonghach ghogh ja'chuq pol ta ta 'aplo' opus wav record recording",
     "readAloud": "QInmey jatlh QIch ghogh QIch jabwI' TTS text to speech",
     "remoteControl": "Hop SeH ra' mu'tlhegh rpc mIw Stream Deck"
   },
@@ -1341,7 +1344,8 @@
       "togglePositional": "Daq wab yIchoH",
       "openPositionalViewer": "Daq wab bejwI' yIpoSmoH",
       "openQuickSettings": "SeHlaw nom yIpoSmoH",
-      "openMumcord": "Mumcord yIpoSmoH"
+      "openMumcord": "Mumcord yIpoSmoH",
+      "toggleRecording": "qonghach yItagh / yImev"
     },
     "pushToTalkHint": "leQmey DaHoltaHvIS yIngeH",
     "pushToTalkOff": "ghoghDaq jatlhmeH mIw'e' Push-to-talk 'oHchugh lo'lu'",
@@ -1593,6 +1597,28 @@
     "linkPreviewsOnDiskHint": "chu'Ha'lu'chugh, ghomvamvaD qawHaqDaq neH nubwI' legh pol.",
     "pluginRegistryCache": "pol janDaq chelwI' tetlh velqa' yIpol",
     "pluginRegistryCacheHint": "chu'Ha'lu'chugh, reH tetlh chu' Suq."
+  },
+  "recording": {
+    "defaults": "motlhmey",
+    "format": {
+      "label": "mIw",
+      "hint": "Opus mach; WAV Hegh tlhoy' 'ej tIn.",
+      "opus": "Opus (mach)",
+      "wav": "WAV (Hegh tlhoy', tIn)"
+    },
+    "folder": {
+      "label": "ta 'aplo'",
+      "browse": "yInej…",
+      "choose": "qonghach ta 'aplo' yIwIv"
+    },
+    "ask": "qonghach tagh 'oS SoH, yIpIq",
+    "askHint": "taghmeH tlhaw' yIna' Hoch roS",
+    "hotkey": "leQ",
+    "hotkeyAction": "qonghach yItagh / yImev",
+    "hotkeyHint": "leQmeyDaq yIchel",
+    "noHotkey": "chel 'e' ghobe'",
+    "changeHotkey": "leQmeyDaq yIchoH",
+    "privacy": "qonghachmey De'wI'vamDaq neH taHlu'. qonlIj qaStaHvIS, jabwI'Daq Hoch ponglIj pIH REC Degh legh."
   },
   "remoteControl": {
     "title": "Hop SeH",

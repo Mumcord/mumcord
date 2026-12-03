@@ -18,7 +18,8 @@
     "hotkeys": "Genveje",
     "plugins": "Plugins",
     "screenSharing": "Skærmdeling",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Optagelse"
   },
   "sectionDescriptions": {
     "general": "Start, sprog, opdateringer og tilgængelighed.",
@@ -33,7 +34,8 @@
     "about": "Version, support og opsætningsguiden.",
     "plugins": "Plugins kører i en sandbox og får kun det, du tillader. De ser aldrig din lyd, dine filer eller dit certifikat.",
     "screenSharing": "Kvalitet, kodek og hardware til deling af din skærm. Seerne ser altid det, du vælger, før du starter.",
-    "camera": "Dit kamera, baggrundseffekter og hvordan du ser andres kameraer. Kameradeling kræver en server med et mumpeer-relæ."
+    "camera": "Dit kamera, baggrundseffekter og hvordan du ser andres kameraer. Kameradeling kræver en server med et mumpeer-relæ.",
+    "recording": "Standardindstillinger for optagelse af opkald på denne computer."
   },
   "breadcrumb": "Indstillinger / {{section}}",
   "moreInfo": "Mere information: {{topic}}",
@@ -55,6 +57,7 @@
     "camera": "kamera webcam video baggrund sløring virtuel baggrund spejl egenvisning",
     "localMutes": "slå lyd fra for mig glem opstart",
     "echoReference": "ekko musik højttalere andre apps systemlyd loopback",
+    "recording": "optag optagelse opkald samtale podcast gem lyd fil opus wav",
     "readAloud": "højtlæsning oplæsning tale stemme tekst til tale skærmlæser TTS text to speech",
     "remoteControl": "fjernbetjening kommandolinje rpc script Stream Deck"
   },
@@ -1353,7 +1356,8 @@
       "togglePositional": "Skift positionslyd",
       "openPositionalViewer": "Åbn oversigt over positionslyd",
       "openQuickSettings": "Åbn hurtige indstillinger",
-      "openMumcord": "Åbn Mumcord"
+      "openMumcord": "Åbn Mumcord",
+      "toggleRecording": "Start / stop optagelse"
     },
     "pushToTalkHint": "Sender, mens tasterne holdes nede",
     "pushToTalkOff": "Bruges, når taletilstanden under Tale og lyd er push-to-talk",
@@ -1607,6 +1611,28 @@
     "linkPreviewsOnDiskHint": "Når det er slået fra, gemmes forhåndsvisninger kun i hukommelsen i denne session.",
     "pluginRegistryCache": "Gem kopi af pluginregistret på disken",
     "pluginRegistryCacheHint": "Når det er slået fra, hentes registret altid på ny."
+  },
+  "recording": {
+    "defaults": "Standardværdier",
+    "format": {
+      "label": "Format",
+      "hint": "Opus er lille; WAV er tabsfri og stor.",
+      "opus": "Opus (lille)",
+      "wav": "WAV (tabsfri, stor)"
+    },
+    "folder": {
+      "label": "Mappe",
+      "browse": "Gennemse…",
+      "choose": "Vælg mappen til optagelser"
+    },
+    "ask": "Spørg før hver optagelse",
+    "askHint": "Vis startdialogen hver gang",
+    "hotkey": "Genvejstast",
+    "hotkeyAction": "Start / stop optagelse",
+    "hotkeyHint": "Indstil den under Genveje",
+    "noHotkey": "Ikke indstillet",
+    "changeHotkey": "Skift under Genveje",
+    "privacy": "Optagelser bliver på denne computer. Alle på serveren ser et REC-mærke ved siden af dit navn, mens du optager."
   },
   "remoteControl": {
     "title": "Fjernbetjening",

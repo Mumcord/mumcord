@@ -18,7 +18,8 @@
     "hotkeys": "Hotkeys",
     "plugins": "Plugins",
     "screenSharing": "Screen sharing",
-    "camera": "Camera"
+    "camera": "Camera",
+    "recording": "Recording"
   },
   "sectionDescriptions": {
     "general": "Startup, language, updates and accessibility.",
@@ -33,7 +34,8 @@
     "about": "Version, support and the setup wizard.",
     "plugins": "Plugins run in a sandbox and only get what you allow. They never see your audio, files or certificate.",
     "screenSharing": "Quality, codec and hardware for sharing your screen. Viewers always see what you pick before you start.",
-    "camera": "Your camera, background effects and how you see other people's cameras. Camera sharing needs a server with a mumpeer relay."
+    "camera": "Your camera, background effects and how you see other people's cameras. Camera sharing needs a server with a mumpeer relay.",
+    "recording": "Defaults for recording calls on this computer."
   },
   "breadcrumb": "Settings / {{section}}",
   "moreInfo": "More information: {{topic}}",
@@ -55,6 +57,7 @@
     "camera": "webcam video background blur virtual background mirror self-view",
     "localMutes": "mute local mute forget startup start",
     "echoReference": "echo music speakers other apps system sound loopback",
+    "recording": "record recording call podcast save audio file opus wav",
     "readAloud": "read aloud speech text to speech TTS voice screen reader",
     "remoteControl": "remote control command line rpc script Stream Deck"
   },
@@ -1353,7 +1356,8 @@
       "togglePositional": "Toggle positional audio",
       "openPositionalViewer": "Open positional audio viewer",
       "openQuickSettings": "Open quick settings",
-      "openMumcord": "Open Mumcord"
+      "openMumcord": "Open Mumcord",
+      "toggleRecording": "Start / stop recording"
     },
     "pushToTalkHint": "Send while the keys are held",
     "pushToTalkOff": "Used when the talk mode in Voice is push-to-talk",
@@ -1607,6 +1611,28 @@
     "linkPreviewsOnDiskHint": "Off keeps previews in memory for this session only.",
     "pluginRegistryCache": "Keep plugin registry copy on disk",
     "pluginRegistryCacheHint": "Off always fetches the registry fresh."
+  },
+  "recording": {
+    "defaults": "Defaults",
+    "format": {
+      "label": "Format",
+      "hint": "Opus is small; WAV is lossless and large.",
+      "opus": "Opus (small)",
+      "wav": "WAV (lossless, large)"
+    },
+    "folder": {
+      "label": "Folder",
+      "browse": "Browse…",
+      "choose": "Choose the recordings folder"
+    },
+    "ask": "Ask before each recording",
+    "askHint": "Show the start dialog every time",
+    "hotkey": "Hotkey",
+    "hotkeyAction": "Start / stop recording",
+    "hotkeyHint": "Set it under Hotkeys",
+    "noHotkey": "Not set",
+    "changeHotkey": "Change in Hotkeys",
+    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
   },
   "remoteControl": {
     "title": "Remote control",

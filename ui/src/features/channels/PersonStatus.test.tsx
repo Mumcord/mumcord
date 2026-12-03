@@ -61,6 +61,7 @@ describe("voiceState", () => {
     serverDeaf: false,
     suppressed: false,
     prioritySpeaker: false,
+    recording: false,
     listeningChannelIds: [],
     hasAvatar: false,
     avatarHash: null,
@@ -122,6 +123,21 @@ describe("person status in the tree and member list", () => {
       expect(row).toHaveAccessibleName(/, muted$/);
       expect(icons(row)).toEqual(["person-icon"]);
     }
+  });
+
+  it("marks a person who records with a red REC marker and says so", async () => {
+    await renderBoth();
+    for (const row of rows()) expect(row.querySelector(".rec-mark")).toBeNull();
+    update({ recording: true });
+    for (const row of rows()) {
+      expect(row).toHaveAccessibleName(/, recording$/);
+      const mark = row.querySelector(".rec-mark");
+      expect(mark).toHaveTextContent("REC");
+      expect(mark).toHaveAttribute("data-tooltip", "Recording");
+      expect(mark?.querySelector(".rec-mark__dot")).not.toBeNull();
+    }
+    update({ recording: false });
+    for (const row of rows()) expect(row.querySelector(".rec-mark")).toBeNull();
   });
 
   it("shows the Mumcord badge in tree and member list only for Mumcord users", async () => {

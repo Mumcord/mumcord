@@ -1,0 +1,125 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createMockApi, setApi, type MockApi } from "../../api";
+import "../../i18n";
+import { toggleRecording } from "./recordingActions";
+import { formatBytes, formatElapsed } from "./recordingFormat";
+import { RecordingHost, RecordingStrip } from "./RecordingParts";
+import { getRecording, resetRecordingStore, setPrompt } from "./recordingStore";
+
+let api: MockApi;
+
+beforeEach(() => {
+  resetRecordingStore();
+  api = createMockApi();
+  setApi(api);
+});
+
+afterEach(() => {
+  resetRecordingStore();
+});
+
+describe("recording helpers", () => {
+  it("formats the running time and the size", () => {
+    expect(formatElapsed(0)).toBe("00:00:00");
+    expect(formatElapsed(2_530_000)).toBe("00:42:10");
+    expect(formatBytes(39_845_888)).toBe("38 MB");
+    expect(formatBytes(10)).toBe("1 KB");
+  });
+});
+
+describe("starting a recording", () => {
+  it("shows the consent notice first; Cancel records nothing", async () => {
+    const start = vi.spyOn(api, "recordingStart");
+    render(<RecordingHost />);
+    await act(() => toggleRecording("button"));
+    expect(screen.getByRole("dialog", { name: "Before your first recording" })).toBeTruthy();
+    expect(screen.getByText(/ask everyone before you start/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(start).not.toHaveBeenCalled();
+    expect((await api.settingsGet()).recordingNoticeConfirmed).toBe(false);
+  });
+
+  it("I understand confirms the notice once, then the dialog starts the recording", async () => {
+    const start = vi.spyOn(api, "recordingStart");
+    render(<RecordingHost />);
+    await act(() => toggleRecording("menu"));
+    fireEvent.click(screen.getByRole("button", { name: "I understand" }));
+    await screen.findByRole("dialog", { name: "Record this call" });
+    expect((await api.settingsGet()).recordingNoticeConfirmed).toBe(true);
+    expect(screen.getByText(/Everyone on this server sees a REC marker/)).toBeTruthy();
+    const startButton = screen.getByRole("button", { name: "Start recording" });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(startButton);
+    });
+    fireEvent.click(startButton);
+    await waitFor(() => {
+      expect(start).toHaveBeenCalledWith("opus");
+    });
+  });
+
+  it("the hotkey starts directly with the saved defaults once the notice is confirmed", async () => {
+    const settings = await api.settingsGet();
+    await api.settingsUpdate({
+      ...settings,
+      recordingNoticeConfirmed: true,
+      recordingFormat: "wav",
+    });
+    const start = vi.spyOn(api, "recordingStart");
+    render(<RecordingHost />);
+    await act(() => toggleRecording("hotkey"));
+    expect(start).toHaveBeenCalledWith("wav");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(getRecording().status).not.toBeNull();
+  });
+
+  it("a refused hotkey start says why", async () => {
+    const settings = await api.settingsGet();
+    await api.settingsUpdate({ ...settings, recordingNoticeConfirmed: true });
+    vi.spyOn(api, "recordingStart").mockResolvedValue({ Err: { kind: "notAllowed" } });
+    render(<RecordingHost />);
+    await act(() => toggleRecording("hotkey"));
+    expect(screen.getByText("This server does not allow recording.")).toBeTruthy();
+  });
+});
+
+describe("while and after recording", () => {
+  it("the strip shows REC, the time and Stop", () => {
+    const stop = vi.spyOn(api, "recordingStop");
+    render(<RecordingStrip />);
+    act(() => {
+      api.mock.emit("recordingChanged", {
+        status: { elapsedMs: 754_000, bytes: 0, slowDisk: true, reconnecting: false },
+      });
+    });
+    expect(screen.getByText("REC")).toBeTruthy();
+    expect(screen.getByText("00:12:34")).toBeTruthy();
+    expect(screen.getByText(/drive is too slow/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+    expect(stop).toHaveBeenCalled();
+  });
+
+  it("Recording saved offers Open folder", () => {
+    const open = vi.spyOn(api, "recordingOpenFolder");
+    render(<RecordingHost />);
+    act(() => {
+      setPrompt({
+        kind: "saved",
+        saved: {
+          end: { kind: "lowSpace" },
+          folderName: "Home",
+          channel: "Game night",
+          durationMs: 2_530_000,
+          bytes: 39_845_888,
+          files: 1,
+          lostAudio: false,
+        },
+      });
+    });
+    expect(screen.getByText("Recording saved")).toBeTruthy();
+    expect(screen.getByText("Game night · 00:42:10 · 38 MB")).toBeTruthy();
+    expect(screen.getByText(/drive is almost full/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open folder" }));
+    expect(open).toHaveBeenCalled();
+  });
+});

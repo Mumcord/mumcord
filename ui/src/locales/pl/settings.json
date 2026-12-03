@@ -18,7 +18,8 @@
     "hotkeys": "Skróty klawiszowe",
     "plugins": "Wtyczki",
     "screenSharing": "Udostępnianie ekranu",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Nagrywanie"
   },
   "sectionDescriptions": {
     "general": "Uruchamianie, język, aktualizacje i dostępność.",
@@ -33,7 +34,8 @@
     "about": "Wersja, pomoc i kreator konfiguracji.",
     "plugins": "Wtyczki działają w piaskownicy i dostają tylko to, na co pozwolisz. Nigdy nie widzą twojego dźwięku, plików ani certyfikatu.",
     "screenSharing": "Jakość, kodek i sprzęt do udostępniania ekranu. Widzowie zawsze widzą to, co wybierzesz, zanim zaczniesz.",
-    "camera": "Twoja kamera, efekty tła i sposób, w jaki widzisz kamery innych. Udostępnianie kamery wymaga serwera z przekaźnikiem mumpeer."
+    "camera": "Twoja kamera, efekty tła i sposób, w jaki widzisz kamery innych. Udostępnianie kamery wymaga serwera z przekaźnikiem mumpeer.",
+    "recording": "Ustawienia domyślne nagrywania rozmów na tym komputerze."
   },
   "breadcrumb": "Ustawienia / {{section}}",
   "moreInfo": "Więcej informacji: {{topic}}",
@@ -55,6 +57,7 @@
     "screenSharing": "udostępnianie ekranu jakość rozdzielczość fps kodek AV1 VP9 enkoder karta graficzna",
     "camera": "kamera kamerka wideo tło rozmycie wirtualne tło lustro podgląd własny",
     "echoReference": "echo muzyka głośniki inne aplikacje dźwięk systemowy loopback",
+    "recording": "nagrywanie nagrywać rozmowa połączenie podcast zapis dźwięk plik opus wav",
     "readAloud": "czytanie na głos mowa głos zamiana tekstu na mowę czytnik ekranu TTS text to speech",
     "remoteControl": "zdalne sterowanie pilot wiersz poleceń rpc skrypt Stream Deck"
   },
@@ -1377,7 +1380,8 @@
       "togglePositional": "Przełącz dźwięk pozycyjny",
       "openPositionalViewer": "Otwórz podgląd dźwięku pozycyjnego",
       "openQuickSettings": "Otwórz szybkie ustawienia",
-      "openMumcord": "Otwórz Mumcord"
+      "openMumcord": "Otwórz Mumcord",
+      "toggleRecording": "Rozpocznij / zatrzymaj nagrywanie"
     },
     "pushToTalkHint": "Nadaje, gdy klawisze są wciśnięte",
     "pushToTalkOff": "Używane, gdy tryb mówienia w sekcji Głos to Push-to-talk",
@@ -1635,6 +1639,28 @@
     "linkPreviewsOnDiskHint": "Wyłączone: podglądy są trzymane tylko w pamięci na czas tej sesji.",
     "pluginRegistryCache": "Trzymaj kopię rejestru wtyczek na dysku",
     "pluginRegistryCacheHint": "Wyłączone: rejestr jest zawsze pobierany na nowo."
+  },
+  "recording": {
+    "defaults": "Ustawienia domyślne",
+    "format": {
+      "label": "Format",
+      "hint": "Opus jest mały; WAV jest bezstratny i duży.",
+      "opus": "Opus (mały)",
+      "wav": "WAV (bezstratny, duży)"
+    },
+    "folder": {
+      "label": "Folder",
+      "browse": "Przeglądaj…",
+      "choose": "Wybierz folder nagrań"
+    },
+    "ask": "Pytaj przed każdym nagraniem",
+    "askHint": "Za każdym razem pokazuj okno rozpoczęcia",
+    "hotkey": "Skrót klawiszowy",
+    "hotkeyAction": "Rozpocznij / zatrzymaj nagrywanie",
+    "hotkeyHint": "Ustaw go w sekcji Skróty klawiszowe",
+    "noHotkey": "Nie ustawiono",
+    "changeHotkey": "Zmień w Skrótach klawiszowych",
+    "privacy": "Nagrania zostają na tym komputerze. Wszyscy na serwerze widzą znacznik REC obok twojej nazwy, gdy nagrywasz."
   },
   "remoteControl": {
     "title": "Zdalne sterowanie",

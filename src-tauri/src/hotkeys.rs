@@ -235,6 +235,16 @@ fn trigger(app: &AppHandle, action: &HotkeyAction) {
         HotkeyAction::OpenQuickSettings | HotkeyAction::OpenPositionalViewer => {
             crate::window::show(app);
         }
+        // The first recording shows the consent notice instead, which must be seen (FR-26.33).
+        HotkeyAction::ToggleRecording => {
+            let engine = app.state::<mumcord_engine::Engine>();
+            let notice_pending = engine
+                .settings()
+                .is_ok_and(|s| !s.recording_notice_confirmed);
+            if notice_pending && engine.recording_status().is_none() {
+                crate::window::show(app);
+            }
+        }
         _ => {}
     }
     let event = HotkeyPressed {
@@ -321,6 +331,7 @@ fn action_id(action: &HotkeyAction) -> String {
         HotkeyAction::OpenPositionalViewer => "positional-viewer",
         HotkeyAction::OpenQuickSettings => "quick-settings",
         HotkeyAction::OpenMumcord => "open",
+        HotkeyAction::ToggleRecording => "recording",
     };
     name.to_owned()
 }
@@ -342,6 +353,7 @@ fn action_description(action: &HotkeyAction) -> String {
         HotkeyAction::OpenPositionalViewer => "Open positional audio viewer".to_owned(),
         HotkeyAction::OpenQuickSettings => "Open quick settings".to_owned(),
         HotkeyAction::OpenMumcord => "Open Mumcord".to_owned(),
+        HotkeyAction::ToggleRecording => "Start / stop recording".to_owned(),
     }
 }
 

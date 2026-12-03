@@ -253,6 +253,8 @@ pub struct UserView {
     pub suppressed: bool,
     /// Heard over everyone else in the channel, set by an admin (issue #257).
     pub priority_speaker: bool,
+    /// Records the conversation, as their client announced to the server (FR-26.39).
+    pub recording: bool,
     pub listening_channel_ids: Vec<u32>,
     pub has_avatar: bool,
     /// Hex of the avatar texture hash, when the server sent one; changes when the avatar is replaced.
@@ -290,7 +292,9 @@ pub struct ServerInfoView {
     pub allow_html: bool,
     pub max_bandwidth: Option<u32>,
     pub max_users: Option<u32>,
-    pub recording_allowed: bool,
+    /// What the server said about recording; `None` (older servers) means allowed, as in the
+    /// official client (FR-26.4).
+    pub recording_allowed: Option<bool>,
     pub server_label: Option<String>,
     pub server_address: Option<String>,
     pub server_port: Option<u16>,
@@ -635,6 +639,11 @@ pub enum EngineEvent {
     /// The highest bitrate the bitrate slider can reach changed (FR-2.64); `None` without a
     /// voice server.
     BitrateMaxChanged(Option<u32>),
+    /// The call recording started, changed or ended (`None`); sent once per second while it
+    /// runs (spec 26).
+    RecordingChanged(Option<crate::recording::RecordingStatus>),
+    /// A recording ended and was saved (FR-26.35).
+    RecordingSaved(Box<crate::recording::RecordingSaved>),
     /// The channel audio profile in effect changed (issue #171); `None` runs on the global
     /// settings.
     ActiveAudioProfileChanged(Option<super::ActiveAudioProfile>),

@@ -756,6 +756,8 @@ pub enum HotkeyAction {
     OpenPositionalViewer,
     OpenQuickSettings,
     OpenMumcord,
+    /// Starts a call recording with the saved defaults, or stops it (FR-26.37).
+    ToggleRecording,
 }
 
 /// How plugin updates are handled (FR-6.66).
@@ -1037,6 +1039,25 @@ pub struct Settings {
     pub camera_hotkey: Option<String>,
     /// Settings of the phone apps (Epic 5). The desktop app keeps them untouched.
     pub mobile: MobileSettings,
+    /// File format of call recordings (FR-26.17, FR-26.18).
+    pub recording_format: RecordingFormat,
+    /// Folder for call recordings; `None` is the default folder (FR-26.19).
+    pub recording_folder: Option<String>,
+    /// The record button and menu entry open the start dialog first (FR-26.32).
+    pub recording_ask_before_start: bool,
+    /// The one-time consent notice was confirmed with "I understand" (FR-26.33).
+    pub recording_notice_confirmed: bool,
+}
+
+/// File format of call recordings (spec 26).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RecordingFormat {
+    /// Ogg Opus, 64 kbit/s: small (FR-26.17).
+    #[default]
+    Opus,
+    /// 16-bit PCM: lossless and large (FR-26.18).
+    Wav,
 }
 
 /// Where voice plays on a phone when nothing else (a headset) is connected (FR-5.100).
@@ -1332,6 +1353,10 @@ impl Default for Settings {
             camera_strip_position: CameraStripPosition::default(),
             camera_hotkey: None,
             mobile: MobileSettings::default(),
+            recording_format: RecordingFormat::default(),
+            recording_folder: None,
+            recording_ask_before_start: true,
+            recording_notice_confirmed: false,
         }
     }
 }
