@@ -203,6 +203,8 @@ pub fn plural_category(tag: &str, count: u64) -> &'static str {
         "fr" | "pt" if n <= 1 => "one",
         // Hindi counts 0 like 1.
         "hi" if n <= 1 => "one",
+        // Icelandic: 1, 21, 31 … take the singular, 11 does not.
+        "is" if m10 == 1 && m100 != 11 => "one",
         "es" | "it" if n == 1 => "one",
         "fr" | "pt" | "es" | "it" => {
             if millions {
@@ -562,6 +564,18 @@ mod tests {
             ("tlh", &[(0, "other"), (1, "other"), (2, "other")]),
             ("hi", &[(0, "one"), (1, "one"), (2, "other"), (21, "other")]),
             ("hi-IN", &[(0, "one"), (5, "other")]),
+            (
+                "is",
+                &[
+                    (0, "other"),
+                    (1, "one"),
+                    (2, "other"),
+                    (11, "other"),
+                    (21, "one"),
+                    (101, "one"),
+                ],
+            ),
+            ("is-IS", &[(31, "one"), (111, "other")]),
         ];
         let languages: Vec<&str> = cases.iter().map(|(tag, _)| *tag).collect();
         for tag in LANGUAGES.iter() {

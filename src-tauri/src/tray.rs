@@ -65,7 +65,7 @@ struct Labels {
     camera_on: String,
     turn_off_camera: String,
 }
-const LOCALES: [(&str, &str); 27] = [
+const LOCALES: [(&str, &str); 28] = [
     ("bg", include_str!("../../ui/src/locales/bg/tray.json")),
     ("cs", include_str!("../../ui/src/locales/cs/tray.json")),
     ("da", include_str!("../../ui/src/locales/da/tray.json")),
@@ -80,6 +80,7 @@ const LOCALES: [(&str, &str); 27] = [
     ("hi", include_str!("../../ui/src/locales/hi/tray.json")),
     ("hr", include_str!("../../ui/src/locales/hr/tray.json")),
     ("hu", include_str!("../../ui/src/locales/hu/tray.json")),
+    ("is", include_str!("../../ui/src/locales/is/tray.json")),
     ("it", include_str!("../../ui/src/locales/it/tray.json")),
     ("lt", include_str!("../../ui/src/locales/lt/tray.json")),
     ("lv", include_str!("../../ui/src/locales/lv/tray.json")),
@@ -696,6 +697,15 @@ mod tests {
         assert_eq!(labels(None, Some("hi_IN.UTF-8")).quit, hindi);
         assert_eq!(labels(None, Some("hi")).quit, hindi);
         assert_eq!(labels(Some("hi"), Some("de_DE.UTF-8")).quit, hindi);
+    }
+
+    #[test]
+    fn tray_uses_icelandic_from_the_setting_or_the_system() {
+        let icelandic = labels(Some("is"), None).quit;
+        assert_ne!(icelandic, "Quit");
+        assert_eq!(labels(None, Some("is_IS.UTF-8")).quit, icelandic);
+        assert_eq!(labels(None, Some("is")).quit, icelandic);
+        assert_eq!(labels(Some("is"), Some("de_DE.UTF-8")).quit, icelandic);
     }
 
     #[test]

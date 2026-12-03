@@ -57,7 +57,7 @@ beforeAll(async () => {
 describe("translation files", () => {
   it("lists every language once, each with its own name", () => {
     expect([...SUPPORTED_LANGUAGES].sort()).toEqual(Object.keys(ENDONYMS).sort());
-    expect(SUPPORTED_LANGUAGES).toHaveLength(27);
+    expect(SUPPORTED_LANGUAGES).toHaveLength(28);
   });
 
   it.each(SUPPORTED_LANGUAGES)("%s has the same namespaces as English", (language) => {
@@ -297,6 +297,12 @@ describe("language selection", () => {
     expect(resolveLanguage(null, ["hi-IN", "en-US"])).toBe("hi");
   });
 
+  it("picks Icelandic from the OS", () => {
+    expect(detectOsLanguage(["is-IS"])).toBe("is");
+    expect(detectOsLanguage(["is"])).toBe("is");
+    expect(resolveLanguage(null, ["is-IS", "en-US"])).toBe("is");
+  });
+
   it("never picks Klingon from the OS", () => {
     expect(detectOsLanguage(["tlh"])).toBe("en");
     expect(detectOsLanguage(["tlh-Latn", "fr-FR"])).toBe("fr");
@@ -346,6 +352,22 @@ describe("language selection", () => {
       "0 व्यक्ति",
       "1 व्यक्ति",
       "2 लोग",
+    ]);
+    await applyLanguage("en");
+  });
+
+  it("uses the one form for 1, 21 and 31 but not 11 in Icelandic", async () => {
+    i18n.addResourceBundle("is", "test", {
+      people_one: "{{count}} manneskja",
+      people_other: "{{count}} manneskjur",
+    });
+    await applyLanguage("is");
+    expect([1, 2, 11, 21, 31].map((count) => i18n.t("test:people", { count }))).toEqual([
+      "1 manneskja",
+      "2 manneskjur",
+      "11 manneskjur",
+      "21 manneskja",
+      "31 manneskja",
     ]);
     await applyLanguage("en");
   });
