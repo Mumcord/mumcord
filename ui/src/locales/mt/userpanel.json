@@ -203,5 +203,9 @@
     "meterImages": "Daqs bl-istampi",
     "meterTextTip": "Limitu tas-server għat-test (message_length)",
     "meterImageTip": "Limitu tas-server għall-messaġġi bl-istampi (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Mill-bogħod",
+    "spoken": "Il-push-to-talk inżamm minn kmand mill-bogħod"
   }
 }

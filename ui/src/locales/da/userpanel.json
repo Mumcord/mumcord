@@ -203,5 +203,9 @@
     "meterImages": "Størrelse med billeder",
     "meterTextTip": "Serverens grænse for tekst (message_length)",
     "meterImageTip": "Serverens grænse for beskeder med billeder (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Fjern",
+    "spoken": "Push-to-talk holdes af en fjernkommando"
   }
 }

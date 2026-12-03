@@ -54,7 +54,8 @@
     "fileSharing": "ficheiros enviar receber descarregar guardar pasta anexo zip",
     "screenSharing": "partilha ecrã qualidade resolução fps codec AV1 VP9 codificador placa gráfica",
     "camera": "câmara webcam vídeo fundo desfocar fundo virtual espelho autovisualização",
-    "echoReference": "eco música altifalantes colunas outras aplicações som do sistema loopback"
+    "echoReference": "eco música altifalantes colunas outras aplicações som do sistema loopback",
+    "remoteControl": "controlo remoto telecomando linha de comandos rpc script Stream Deck"
   },
   "search": {
     "label": "Pesquisar definições",
@@ -213,6 +214,7 @@
       "mouseNeedsAccessibility": "O push-to-talk não está disponível: o Mumcord precisa da permissão de Acessibilidade para ver os botões do rato."
     },
     "suggestVoiceActivation": "Usa antes a ativação por voz.",
+    "useRemoteControl": "O teu ambiente de trabalho não oferece atalhos globais às aplicações. Em alternativa, podes associar um atalho do ambiente de trabalho ao controlo remoto do Mumcord.",
     "keyCurrent": "Tecla de push-to-talk:",
     "keyNone": "nenhuma",
     "keySet": "Definir tecla",
@@ -1290,6 +1292,28 @@
     "resetHint": "Remove os teus atalhos, por isso os predefinidos voltam. O push-to-talk mantém a sua tecla.",
     "camera": "Ligar / desligar a câmara",
     "cameraHint": "Abre a pré-visualização quando a câmara está desligada e desliga-a quando está ligada."
+  },
+  "remoteControl": {
+    "title": "Controlo remoto",
+    "allow": "Permitir controlo remoto",
+    "allowHint": "Permite que outros programas neste computador, executados com a tua conta de utilizador, enviem comandos ao Mumcord, por exemplo um atalho do ambiente de trabalho, uma caixa de botões ou um script. Nunca através da rede.",
+    "microphone": "Permitir que comandos remotos abram o microfone",
+    "microphoneHint": "Necessário para «deixar de silenciar», «reativar o áudio» e push-to-talk a partir do exterior. Sem isto, os comandos remotos podem silenciar-te e desativar o teu áudio, mas nunca tornar-te audível.",
+    "talkLimit": "Parar o push-to-talk remoto após",
+    "talkLimitHint": "Protege-te se o comando «stop» nunca chegar.",
+    "notice": "Mostrar um aviso quando um comando remoto abre o microfone",
+    "needsAllow": "Ativa primeiro «Permitir controlo remoto»",
+    "commandLineReady": "Linha de comandos: pronta",
+    "commandLineUnavailable": "Linha de comandos: não disponível",
+    "seconds_one": "{{value}} segundo",
+    "seconds_many": "{{value}} de segundos",
+    "seconds_other": "{{value}} segundos",
+    "minutes_one": "{{value}} minuto",
+    "minutes_many": "{{value}} de minutos",
+    "minutes_other": "{{value}} minutos",
+    "noticeUnmuted": "Microfone reativado por um comando remoto",
+    "noticeUndeafened": "Áudio reativado por um comando remoto",
+    "noticeTalkLimit": "O push-to-talk remoto foi parado após {{duration}}"
   },
   "developerMode": {
     "title": "Modo de programador",

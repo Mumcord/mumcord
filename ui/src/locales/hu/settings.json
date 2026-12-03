@@ -54,7 +54,8 @@
     "fileSharing": "fájlok küldés fogadás letöltés mentés mappa melléklet zip",
     "screenSharing": "képernyőmegosztás képernyő minőség felbontás fps kodek AV1 VP9 kódoló videokártya",
     "camera": "kamera webkamera videó háttér elmosás virtuális háttér tükrözés saját kép",
-    "echoReference": "visszhang zene hangszóró más alkalmazások rendszerhang loopback"
+    "echoReference": "visszhang zene hangszóró más alkalmazások rendszerhang loopback",
+    "remoteControl": "távirányítás távvezérlés parancssor rpc szkript Stream Deck"
   },
   "search": {
     "label": "Beállítások keresése",
@@ -210,6 +211,7 @@
       "mouseNeedsAccessibility": "A push-to-talk nem érhető el: a Mumcordnak Kisegítő lehetőségek engedélyre van szüksége az egérgombok érzékeléséhez."
     },
     "suggestVoiceActivation": "Használj inkább hangaktiválást.",
+    "useRemoteControl": "Az asztali környezeted nem kínál globális gyorsbillentyűket az alkalmazásoknak. Helyette összekötheted egy asztali gyorsbillentyűt a Mumcord távirányításával.",
     "keyCurrent": "Push-to-talk billentyű:",
     "keyNone": "nincs",
     "keySet": "Billentyű beállítása",
@@ -1281,6 +1283,26 @@
     "resetHint": "Eltávolítja a saját billentyűidet, így visszajönnek az alapértelmezettek. A push-to-talk megtartja a billentyűjét.",
     "camera": "Kamera be / ki",
     "cameraHint": "Megnyitja az előnézetet, ha a kamera ki van kapcsolva, és kikapcsolja, ha be van kapcsolva."
+  },
+  "remoteControl": {
+    "title": "Távirányítás",
+    "allow": "Távirányítás engedélyezése",
+    "allowHint": "Lehetővé teszi, hogy a számítógépen futó, a te felhasználói fiókod alatt működő más programok parancsokat küldjenek a Mumcordnak – például egy asztali gyorsbillentyű, egy gombdoboz vagy egy szkript. Soha nem hálózaton keresztül.",
+    "microphone": "A távparancsok megnyithatják a mikrofont",
+    "microphoneHint": "Szükséges a „némítás feloldása”, a „süketítés feloldása” és a kívülről érkező Push-to-talk használatához. Enélkül a távparancsok elnémíthatnak és megsüketíthetnek, de soha nem tehetnek hallhatóvá.",
+    "talkLimit": "Távoli Push-to-talk leállítása ennyi idő után:",
+    "talkLimitHint": "Megvéd, ha a „stop” parancs soha nem érkezik meg.",
+    "notice": "Értesítés megjelenítése, ha egy távparancs megnyitja a mikrofont",
+    "needsAllow": "Először kapcsold be a „Távirányítás engedélyezése” beállítást",
+    "commandLineReady": "Parancssor: kész",
+    "commandLineUnavailable": "Parancssor: nem érhető el",
+    "seconds_one": "{{value}} másodperc",
+    "seconds_other": "{{value}} másodperc",
+    "minutes_one": "{{value}} perc",
+    "minutes_other": "{{value}} perc",
+    "noticeUnmuted": "A mikrofon némítását egy távparancs feloldotta",
+    "noticeUndeafened": "A süketítést egy távparancs feloldotta",
+    "noticeTalkLimit": "A távoli Push-to-talk leállt {{duration}} után"
   },
   "developerMode": {
     "title": "Fejlesztői mód",

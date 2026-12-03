@@ -54,7 +54,8 @@
     "screenSharing": "sdílení obrazovky kvalita rozlišení fps kodek AV1 VP9 enkodér grafická karta",
     "camera": "kamera webkamera video pozadí rozostření virtuální pozadí zrcadlit vlastní náhled",
     "localMutes": "ztlumit ztlumení pro mě zapomenout spuštění",
-    "echoReference": "ozvěna echo hudba reproduktory ostatní aplikace systémový zvuk loopback"
+    "echoReference": "ozvěna echo hudba reproduktory ostatní aplikace systémový zvuk loopback",
+    "remoteControl": "dálkové ovládání příkazový řádek rpc skript Stream Deck"
   },
   "search": {
     "label": "Hledat v nastavení",
@@ -216,6 +217,7 @@
       "mouseNeedsAccessibility": "Push-to-talk není dostupné: Mumcord potřebuje oprávnění Zpřístupnění, aby viděl tlačítka myši."
     },
     "suggestVoiceActivation": "Použij místo toho aktivaci hlasem.",
+    "useRemoteControl": "Tvé pracovní prostředí nenabízí aplikacím globální zkratky. Místo toho můžeš zkratku na ploše navázat na dálkové ovládání Mumcordu.",
     "keyCurrent": "Klávesa Push-to-talk:",
     "keyNone": "žádná",
     "keySet": "Nastavit klávesu",
@@ -1299,6 +1301,30 @@
     "resetHint": "Odebere tvoje vlastní zkratky, takže se vrátí výchozí. Push-to-talk si svou zkratku ponechá.",
     "camera": "Zapnout / vypnout kameru",
     "cameraHint": "Otevře náhled, když je kamera vypnutá, a vypne ji, když je zapnutá."
+  },
+  "remoteControl": {
+    "title": "Dálkové ovládání",
+    "allow": "Povolit dálkové ovládání",
+    "allowHint": "Umožní ostatním programům na tomto počítači, které běží pod tvým uživatelským účtem, posílat Mumcordu příkazy – například klávesová zkratka na ploše, skříňka s tlačítky nebo skript. Nikdy přes síť.",
+    "microphone": "Povolit dálkovým příkazům zapnout mikrofon",
+    "microphoneHint": "Potřebné pro „zrušit ztlumení mikrofonu“, „zrušit ztlumení zvuku“ a Push-to-talk zvenčí. Bez toho tě dálkové příkazy mohou ztlumit, ale nikdy nezpůsobí, že tě ostatní uslyší.",
+    "talkLimit": "Ukončit dálkový Push-to-talk po",
+    "talkLimitHint": "Chrání tě, kdyby příkaz „stop“ nikdy nedorazil.",
+    "notice": "Zobrazit upozornění, když dálkový příkaz zapne mikrofon",
+    "needsAllow": "Nejdřív zapni „Povolit dálkové ovládání“",
+    "commandLineReady": "Příkazový řádek: připraven",
+    "commandLineUnavailable": "Příkazový řádek: není k dispozici",
+    "seconds_one": "{{value}} sekunda",
+    "seconds_few": "{{value}} sekundy",
+    "seconds_many": "{{value}} sekundy",
+    "seconds_other": "{{value}} sekund",
+    "minutes_one": "{{value}} minuta",
+    "minutes_few": "{{value}} minuty",
+    "minutes_many": "{{value}} minuty",
+    "minutes_other": "{{value}} minut",
+    "noticeUnmuted": "Mikrofon byl zapnut dálkovým příkazem",
+    "noticeUndeafened": "Zvuk byl zapnut dálkovým příkazem",
+    "noticeTalkLimit": "Dálkový Push-to-talk byl ukončen po {{duration}}"
   },
   "developerMode": {
     "title": "Režim vývojáře",

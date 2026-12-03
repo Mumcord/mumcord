@@ -54,7 +54,8 @@
     "fileSharing": "faili sūtīt saņemt lejupielādēt saglabāt mape pielikums zip",
     "screenSharing": "ekrāna kopīgošana kvalitāte izšķirtspēja fps kodeks AV1 VP9 kodētājs grafiskā karte",
     "camera": "kamera tīmekļa kamera video fons izpludināšana virtuālais fons spoguļot paša skats",
-    "echoReference": "atbalss mūzika skaļruņi citas lietotnes sistēmas skaņa loopback"
+    "echoReference": "atbalss mūzika skaļruņi citas lietotnes sistēmas skaņa loopback",
+    "remoteControl": "tālvadība komandrinda rpc skripts Stream Deck"
   },
   "search": {
     "label": "Meklēt iestatījumos",
@@ -213,6 +214,7 @@
       "mouseNeedsAccessibility": "Push-to-talk nav pieejams: Mumcord ir nepieciešama pieejamības atļauja, lai redzētu peles pogas."
     },
     "suggestVoiceActivation": "Izmanto balss aktivizāciju.",
+    "useRemoteControl": "Tava darbvirsma nepiedāvā lietotnēm globālus īsinājumtaustiņus. Tā vietā vari piesaistīt darbvirsmas īsinājumtaustiņu Mumcord tālvadībai.",
     "keyCurrent": "Push-to-talk taustiņš:",
     "keyNone": "nav",
     "keySet": "Iestatīt taustiņu",
@@ -1290,6 +1292,28 @@
     "resetHint": "Noņem tavus taustiņus un atjauno noklusējuma taustiņus. Push-to-talk patur savu taustiņu.",
     "camera": "Ieslēgt / izslēgt kameru",
     "cameraHint": "Atver priekšskatījumu, kad kamera ir izslēgta, un izslēdz to, kad tā ir ieslēgta."
+  },
+  "remoteControl": {
+    "title": "Tālvadība",
+    "allow": "Atļaut tālvadību",
+    "allowHint": "Ļauj citām programmām šajā datorā, kas darbojas ar tavu lietotāja kontu, sūtīt Mumcord komandas — piemēram, darbvirsmas īsinājumtaustiņu, pogu kārbu vai skriptu. Nekad pa tīklu.",
+    "microphone": "Atļaut tālvadības komandām atvērt mikrofonu",
+    "microphoneHint": "Vajadzīgs komandām „atcelt apklusināšanu“, „ieslēgt skaņu“ un Push-to-talk no ārpuses. Bez tā tālvadības komandas var tevi apklusināt un izslēgt skaņu, bet nekad nepadarīt dzirdamu.",
+    "talkLimit": "Apturēt tālvadības Push-to-talk pēc",
+    "talkLimitHint": "Pasargā tevi, ja komanda „stop“ nekad nenonāk.",
+    "notice": "Rādīt paziņojumu, kad tālvadības komanda atver mikrofonu",
+    "needsAllow": "Vispirms ieslēdz „Atļaut tālvadību“",
+    "commandLineReady": "Komandrinda: gatava",
+    "commandLineUnavailable": "Komandrinda: nav pieejama",
+    "seconds_zero": "{{value}} sekunžu",
+    "seconds_one": "{{value}} sekunde",
+    "seconds_other": "{{value}} sekundes",
+    "minutes_zero": "{{value}} minūšu",
+    "minutes_one": "{{value}} minūte",
+    "minutes_other": "{{value}} minūtes",
+    "noticeUnmuted": "Mikrofona apklusināšanu atcēla tālvadības komanda",
+    "noticeUndeafened": "Skaņu ieslēdza tālvadības komanda",
+    "noticeTalkLimit": "Tālvadības Push-to-talk apturēts pēc {{duration}}"
   },
   "developerMode": {
     "title": "Izstrādātāja režīms",

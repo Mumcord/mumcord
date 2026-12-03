@@ -203,5 +203,9 @@
     "meterImages": "Размер с изображения",
     "meterTextTip": "Лимит на сървъра за текст (message_length)",
     "meterImageTip": "Лимит на сървъра за съобщения с изображения (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Дистанционно",
+    "spoken": "Push-to-talk се държи от дистанционна команда"
   }
 }

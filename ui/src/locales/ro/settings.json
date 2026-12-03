@@ -54,7 +54,8 @@
     "fileSharing": "fișiere trimite primește descarcă salvează folder atașament zip",
     "screenSharing": "partajare ecran calitate rezoluție fps codec AV1 VP9 encoder placă video",
     "camera": "cameră webcam video fundal estompare fundal virtual oglindire propria imagine",
-    "echoReference": "ecou muzică difuzoare boxe alte aplicații sunetul sistemului loopback"
+    "echoReference": "ecou muzică difuzoare boxe alte aplicații sunetul sistemului loopback",
+    "remoteControl": "control de la distanță telecomandă linie de comandă rpc script Stream Deck"
   },
   "search": {
     "label": "Caută în setări",
@@ -213,6 +214,7 @@
       "mouseNeedsAccessibility": "Push-to-talk nu e disponibil: Mumcord are nevoie de permisiunea Accesibilitate ca să vadă butoanele mouse-ului."
     },
     "suggestVoiceActivation": "Folosește în schimb activarea vocală.",
+    "useRemoteControl": "Desktopul tău nu oferă aplicațiilor scurtături globale. Poți lega în schimb o scurtătură de desktop de controlul de la distanță al Mumcord.",
     "keyCurrent": "Tasta push-to-talk:",
     "keyNone": "niciuna",
     "keySet": "Setează tasta",
@@ -1290,6 +1292,28 @@
     "resetHint": "Elimină tastele tale, așa că revin cele implicite. Push-to-talk își păstrează tasta.",
     "camera": "Pornește / oprește camera",
     "cameraHint": "Deschide previzualizarea când camera este oprită și o oprește când este pornită."
+  },
+  "remoteControl": {
+    "title": "Control de la distanță",
+    "allow": "Permite controlul de la distanță",
+    "allowHint": "Permite altor programe de pe acest calculator, care rulează cu contul tău de utilizator, să trimită comenzi către Mumcord — de exemplu o scurtătură de pe desktop, o cutie cu butoane sau un script. Niciodată prin rețea.",
+    "microphone": "Permite comenzilor de la distanță să deschidă microfonul",
+    "microphoneHint": "Necesar pentru „activează microfonul”, „activează sunetul” și push-to-talk din exterior. Fără el, comenzile de la distanță îți pot opri microfonul și sunetul, dar nu te pot face niciodată auzit.",
+    "talkLimit": "Oprește push-to-talk de la distanță după",
+    "talkLimitHint": "Te protejează dacă comanda „stop” nu ajunge niciodată.",
+    "notice": "Afișează o notificare când o comandă de la distanță deschide microfonul",
+    "needsAllow": "Activează mai întâi „Permite controlul de la distanță”",
+    "commandLineReady": "Linie de comandă: pregătită",
+    "commandLineUnavailable": "Linie de comandă: indisponibilă",
+    "seconds_one": "{{value}} secundă",
+    "seconds_few": "{{value}} secunde",
+    "seconds_other": "{{value}} de secunde",
+    "minutes_one": "{{value}} minut",
+    "minutes_few": "{{value}} minute",
+    "minutes_other": "{{value}} de minute",
+    "noticeUnmuted": "Microfon repornit de o comandă de la distanță",
+    "noticeUndeafened": "Sunet repornit de o comandă de la distanță",
+    "noticeTalkLimit": "Push-to-talk de la distanță a fost oprit după {{duration}}"
   },
   "developerMode": {
     "title": "Mod dezvoltator",

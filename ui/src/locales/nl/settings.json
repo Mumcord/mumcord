@@ -54,7 +54,8 @@
     "fileSharing": "bestanden versturen ontvangen downloaden opslaan map bijlage zip",
     "screenSharing": "scherm delen kwaliteit resolutie fps videocodec AV1 VP9 encoder videokaart",
     "camera": "camera webcam video achtergrond vervagen virtuele achtergrond spiegelen zelfbeeld",
-    "echoReference": "echo muziek luidsprekers speakers andere apps systeemgeluid loopback"
+    "echoReference": "echo muziek luidsprekers speakers andere apps systeemgeluid loopback",
+    "remoteControl": "afstandsbediening op afstand opdrachtregel rpc script Stream Deck"
   },
   "search": {
     "label": "Instellingen zoeken",
@@ -210,6 +211,7 @@
       "mouseNeedsAccessibility": "Push-to-talk is niet beschikbaar: Mumcord heeft het recht Toegankelijkheid nodig om muisknoppen te zien."
     },
     "suggestVoiceActivation": "Gebruik in plaats daarvan spraakactivering.",
+    "useRemoteControl": "Je bureaublad biedt apps geen globale sneltoetsen. Je kunt in plaats daarvan een sneltoets van het bureaublad koppelen aan de afstandsbediening van Mumcord.",
     "keyCurrent": "Push-to-talk-toets:",
     "keyNone": "geen",
     "keySet": "Toets instellen",
@@ -1281,6 +1283,26 @@
     "resetHint": "Verwijdert je eigen toetsen, zodat de standaardsneltoetsen terugkomen. Push-to-talk houdt zijn toets.",
     "camera": "Camera aan / uit zetten",
     "cameraHint": "Opent het voorbeeld als je camera uit staat en zet hem uit als hij aan staat."
+  },
+  "remoteControl": {
+    "title": "Afstandsbediening",
+    "allow": "Afstandsbediening toestaan",
+    "allowHint": "Staat andere programma's op deze computer, die onder jouw gebruikersaccount draaien, toe om opdrachten naar Mumcord te sturen, bijvoorbeeld een sneltoets op het bureaublad, een knoppenbox of een script. Nooit via het netwerk.",
+    "microphone": "Toestaan dat opdrachten op afstand de microfoon openen",
+    "microphoneHint": "Nodig voor „dempen opheffen”, „doof zetten opheffen” en Push-to-talk van buitenaf. Zonder dit kunnen opdrachten op afstand je dempen en doof zetten, maar je nooit hoorbaar maken.",
+    "talkLimit": "Push-to-talk op afstand stoppen na",
+    "talkLimitHint": "Beschermt je als de opdracht „stop” nooit aankomt.",
+    "notice": "Melding tonen wanneer een opdracht op afstand de microfoon opent",
+    "needsAllow": "Zet eerst „Afstandsbediening toestaan” aan",
+    "commandLineReady": "Opdrachtregel: gereed",
+    "commandLineUnavailable": "Opdrachtregel: niet beschikbaar",
+    "seconds_one": "{{value}} seconde",
+    "seconds_other": "{{value}} seconden",
+    "minutes_one": "{{value}} minuut",
+    "minutes_other": "{{value}} minuten",
+    "noticeUnmuted": "Dempen van de microfoon opgeheven door een opdracht op afstand",
+    "noticeUndeafened": "Doof zetten opgeheven door een opdracht op afstand",
+    "noticeTalkLimit": "Push-to-talk op afstand is gestopt na {{duration}}"
   },
   "developerMode": {
     "title": "Ontwikkelaarsmodus",

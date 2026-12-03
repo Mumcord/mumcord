@@ -54,7 +54,8 @@
     "screenSharing": "ekraani jagamine kvaliteet eraldusvõime fps kodek AV1 VP9 kodeerija graafikakaart",
     "camera": "kaamera veebikaamera video taust hägustamine virtuaalne taust peegeldamine enda vaade",
     "localMutes": "vaigista vaigistatud kohalik unusta käivitus",
-    "echoReference": "kaja muusika kõlarid teised rakendused süsteemi heli loopback"
+    "echoReference": "kaja muusika kõlarid teised rakendused süsteemi heli loopback",
+    "remoteControl": "kaugjuhtimine käsurida rpc skript Stream Deck"
   },
   "search": {
     "label": "Otsi seadeid",
@@ -210,6 +211,7 @@
       "mouseNeedsAccessibility": "Push-to-talk pole saadaval: Mumcord vajab hiirenuppude nägemiseks juurdepääsetavuse õigust."
     },
     "suggestVoiceActivation": "Kasuta selle asemel hääleaktiveerimist.",
+    "useRemoteControl": "Sinu töölaud ei paku rakendustele globaalseid kiirklahve. Selle asemel saad siduda töölaua kiirklahvi Mumcordi kaugjuhtimisega.",
     "keyCurrent": "Push-to-talk-klahv:",
     "keyNone": "puudub",
     "keySet": "Määra klahv",
@@ -1281,6 +1283,26 @@
     "resetHint": "Eemaldab sinu enda klahvid, nii et vaikeväärtused tulevad tagasi. Push-to-talk-klahv jääb alles.",
     "camera": "Lülita kaamera sisse / välja",
     "cameraHint": "Avab eelvaate, kui kaamera on väljas, ja lülitab selle välja, kui see on sees."
+  },
+  "remoteControl": {
+    "title": "Kaugjuhtimine",
+    "allow": "Luba kaugjuhtimine",
+    "allowHint": "Lubab teistel selles arvutis sinu kasutajakontoga töötavatel programmidel saata Mumcordile käske – näiteks töölaua kiirklahv, nuppudega kast või skript. Mitte kunagi üle võrgu.",
+    "microphone": "Luba kaugkäskudel mikrofon avada",
+    "microphoneHint": "Vajalik käskude „tühista vaigistus“, „tühista kurdistus“ ja väljastpoolt Push-to-talk jaoks. Ilma selleta saavad kaugkäsud sind vaigistada ja kurdistada, kuid mitte kunagi kuuldavaks teha.",
+    "talkLimit": "Lõpeta kaug-Push-to-talk pärast",
+    "talkLimitHint": "Kaitseb sind, kui käsk „stop“ ei jõua kohale.",
+    "notice": "Näita teadet, kui kaugkäsk avab mikrofoni",
+    "needsAllow": "Lülita kõigepealt sisse „Luba kaugjuhtimine“",
+    "commandLineReady": "Käsurida: valmis",
+    "commandLineUnavailable": "Käsurida: pole saadaval",
+    "seconds_one": "{{value}} sekund",
+    "seconds_other": "{{value}} sekundit",
+    "minutes_one": "{{value}} minut",
+    "minutes_other": "{{value}} minutit",
+    "noticeUnmuted": "Kaugkäsk tühistas mikrofoni vaigistuse",
+    "noticeUndeafened": "Kaugkäsk tühistas kurdistuse",
+    "noticeTalkLimit": "Kaug-Push-to-talk lõpetati pärast {{duration}}"
   },
   "developerMode": {
     "title": "Arendajarežiim",

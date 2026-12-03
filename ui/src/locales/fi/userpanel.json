@@ -203,5 +203,9 @@
     "meterImages": "Koko kuvien kanssa",
     "meterTextTip": "Palvelimen raja tekstille (message_length)",
     "meterImageTip": "Palvelimen raja kuvallisille viesteille (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Etä",
+    "spoken": "Etäkomento pitää Push-to-talkia painettuna"
   }
 }

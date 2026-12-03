@@ -54,7 +54,8 @@
     "screenSharing": "屏幕共享 画质 分辨率 fps 编解码器 AV1 VP9 编码器 显卡",
     "camera": "摄像头 视频 背景 模糊 虚拟背景 镜像 自我视图",
     "localMutes": "静音 对我静音 本地静音 忘记 启动 mute local mute forget startup start",
-    "echoReference": "回声 回音 音乐 扬声器 音箱 其他应用 系统声音 loopback"
+    "echoReference": "回声 回音 音乐 扬声器 音箱 其他应用 系统声音 loopback",
+    "remoteControl": "远程控制 遥控 命令行 rpc 脚本 Stream Deck"
   },
   "search": {
     "label": "搜索设置",
@@ -207,6 +208,7 @@
       "mouseNeedsAccessibility": "按键说话不可用：Mumcord 需要辅助功能权限才能看到鼠标按钮。"
     },
     "suggestVoiceActivation": "改用语音激活。",
+    "useRemoteControl": "你的桌面环境不向应用提供全局快捷键。你可以改为把桌面快捷键绑定到 Mumcord 的远程控制。",
     "keyCurrent": "按键说话键：",
     "keyNone": "无",
     "keySet": "设置按键",
@@ -1080,7 +1082,10 @@
     "channel": "更新频道",
     "channelHint": "选择 Mumcord 提供的发布类型。候选发布版是下一版本的早期构建。",
     "channels": {
-      "stable": { "name": "稳定版", "hint": "仅正式版本" },
+      "stable": {
+        "name": "稳定版",
+        "hint": "仅正式版本"
+      },
       "releaseCandidates": {
         "name": "候选发布版",
         "hint": "下一版本的早期构建；可能包含错误"
@@ -1269,6 +1274,24 @@
     "resetHint": "移除你自己的按键，恢复默认。按键说话保留其按键。",
     "camera": "开启 / 关闭摄像头",
     "cameraHint": "摄像头关闭时打开预览，开启时将其关闭。"
+  },
+  "remoteControl": {
+    "title": "远程控制",
+    "allow": "允许远程控制",
+    "allowHint": "允许此电脑上以你的用户账户运行的其他程序向 Mumcord 发送命令，例如桌面快捷键、按键盒或脚本。绝不通过网络。",
+    "microphone": "允许远程命令打开麦克风",
+    "microphoneHint": "从外部使用“取消静音”、“取消闭音”和按键说话需要此选项。关闭时，远程命令可以让你静音和闭音，但绝不会让别人听到你。",
+    "talkLimit": "远程按键说话在以下时间后停止",
+    "talkLimitHint": "如果“停止”命令一直没有送达，这可以保护你。",
+    "notice": "远程命令打开麦克风时显示通知",
+    "needsAllow": "请先开启“允许远程控制”",
+    "commandLineReady": "命令行：就绪",
+    "commandLineUnavailable": "命令行：不可用",
+    "seconds_other": "{{value}} 秒",
+    "minutes_other": "{{value}} 分钟",
+    "noticeUnmuted": "远程命令已取消麦克风静音",
+    "noticeUndeafened": "远程命令已取消闭音",
+    "noticeTalkLimit": "远程按键说话已在 {{duration}} 后停止"
   },
   "developerMode": {
     "title": "开发者模式",

@@ -203,5 +203,9 @@
     "meterImages": "Μέγεθος με εικόνες",
     "meterTextTip": "Όριο διακομιστή για κείμενο (message_length)",
     "meterImageTip": "Όριο διακομιστή για μηνύματα με εικόνες (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Απομακρυσμένα",
+    "spoken": "Το push-to-talk κρατιέται από απομακρυσμένη εντολή"
   }
 }

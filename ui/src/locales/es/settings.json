@@ -54,7 +54,8 @@
     "screenSharing": "compartir pantalla calidad resolución fps códec AV1 VP9 codificador tarjeta gráfica",
     "camera": "cámara webcam vídeo fondo desenfoque fondo virtual espejo autovista",
     "localMutes": "silenciar silenciados local olvidar inicio",
-    "echoReference": "eco música altavoces otras aplicaciones sonido del sistema loopback"
+    "echoReference": "eco música altavoces otras aplicaciones sonido del sistema loopback",
+    "remoteControl": "control remoto línea de comandos rpc script Stream Deck"
   },
   "search": {
     "label": "Buscar ajustes",
@@ -213,6 +214,7 @@
       "mouseNeedsAccessibility": "Push-to-talk no está disponible: Mumcord necesita el permiso de Accesibilidad para ver los botones del ratón."
     },
     "suggestVoiceActivation": "Usa la activación por voz en su lugar.",
+    "useRemoteControl": "Tu escritorio no ofrece atajos globales a las aplicaciones. En su lugar, puedes asignar un atajo del escritorio al control remoto de Mumcord.",
     "keyCurrent": "Tecla de Push-to-talk:",
     "keyNone": "ninguna",
     "keySet": "Elegir tecla",
@@ -1290,6 +1292,28 @@
     "resetHint": "Quita tus propios atajos para que vuelvan los predeterminados. Push-to-talk conserva su tecla.",
     "camera": "Activar / desactivar la cámara",
     "cameraHint": "Abre la vista previa cuando tu cámara está apagada y la apaga cuando está encendida."
+  },
+  "remoteControl": {
+    "title": "Control remoto",
+    "allow": "Permitir el control remoto",
+    "allowHint": "Permite que otros programas de este equipo, ejecutados con tu cuenta de usuario, envíen comandos a Mumcord, por ejemplo un atajo del escritorio, una caja de botones o un script. Nunca a través de la red.",
+    "microphone": "Permitir que los comandos remotos abran el micrófono",
+    "microphoneHint": "Necesario para «dejar de silenciar», «dejar de ensordecer» y el Push-to-talk desde fuera. Sin esto, los comandos remotos pueden silenciarte y ensordecerte, pero nunca hacer que te oigan.",
+    "talkLimit": "Detener el Push-to-talk remoto después de",
+    "talkLimitHint": "Te protege si el comando «stop» nunca llega.",
+    "notice": "Mostrar un aviso cuando un comando remoto abre el micrófono",
+    "needsAllow": "Activa primero «Permitir el control remoto»",
+    "commandLineReady": "Línea de comandos: lista",
+    "commandLineUnavailable": "Línea de comandos: no disponible",
+    "seconds_one": "{{value}} segundo",
+    "seconds_many": "{{value}} de segundos",
+    "seconds_other": "{{value}} segundos",
+    "minutes_one": "{{value}} minuto",
+    "minutes_many": "{{value}} de minutos",
+    "minutes_other": "{{value}} minutos",
+    "noticeUnmuted": "Micrófono reactivado por un comando remoto",
+    "noticeUndeafened": "Sonido reactivado por un comando remoto",
+    "noticeTalkLimit": "El Push-to-talk remoto se detuvo después de {{duration}}"
   },
   "developerMode": {
     "title": "Modo desarrollador",

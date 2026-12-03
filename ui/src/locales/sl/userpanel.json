@@ -203,5 +203,9 @@
     "meterImages": "Velikost s slikami",
     "meterTextTip": "Omejitev strežnika za besedilo (message_length)",
     "meterImageTip": "Omejitev strežnika za sporočila s slikami (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Daljinsko",
+    "spoken": "Push-to-talk drži daljinski ukaz"
   }
 }

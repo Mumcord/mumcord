@@ -54,7 +54,8 @@
     "fileSharing": "datoteke pošalji primi preuzmi spremi mapa privitak zip",
     "screenSharing": "dijeljenje zaslona kvaliteta rezolucija fps kodek AV1 VP9 enkoder grafička kartica",
     "camera": "kamera web-kamera video pozadina zamućenje virtualna pozadina zrcaljenje vlastiti prikaz",
-    "echoReference": "jeka glazba muzika zvučnici druge aplikacije zvuk sustava loopback"
+    "echoReference": "jeka glazba muzika zvučnici druge aplikacije zvuk sustava loopback",
+    "remoteControl": "daljinsko upravljanje naredbeni redak rpc skripta Stream Deck"
   },
   "search": {
     "label": "Pretraži postavke",
@@ -213,6 +214,7 @@
       "mouseNeedsAccessibility": "Push-to-talk nije dostupan: Mumcordu treba dopuštenje Pristupačnost da vidi tipke miša."
     },
     "suggestVoiceActivation": "Umjesto toga koristi glasovnu aktivaciju.",
+    "useRemoteControl": "Tvoje radno okruženje ne nudi aplikacijama globalne prečace. Umjesto toga možeš povezati prečac radne površine s Mumcordovim daljinskim upravljanjem.",
     "keyCurrent": "Tipka Push-to-talk:",
     "keyNone": "nema",
     "keySet": "Postavi tipku",
@@ -1290,6 +1292,28 @@
     "resetHint": "Uklanja tvoje vlastite prečace pa se vraćaju zadani. Push-to-talk zadržava svoju tipku.",
     "camera": "Uključi / isključi kameru",
     "cameraHint": "Otvara pregled kad je kamera isključena, a isključuje je kad je uključena."
+  },
+  "remoteControl": {
+    "title": "Daljinsko upravljanje",
+    "allow": "Dopusti daljinsko upravljanje",
+    "allowHint": "Omogućuje drugim programima na ovom računalu, koji rade pod tvojim korisničkim računom, da šalju naredbe Mumcordu – na primjer prečac radne površine, kutija s tipkama ili skripta. Nikada putem mreže.",
+    "microphone": "Dopusti daljinskim naredbama da uključe mikrofon",
+    "microphoneHint": "Potrebno za „ukini utišavanje“, „vrati zvuk“ i Push-to-talk izvana. Bez toga te daljinske naredbe mogu utišati i isključiti ti zvuk, ali te nikada ne mogu učiniti čujnim.",
+    "talkLimit": "Zaustavi daljinski Push-to-talk nakon",
+    "talkLimitHint": "Štiti te ako naredba „stop“ nikada ne stigne.",
+    "notice": "Prikaži obavijest kad daljinska naredba uključi mikrofon",
+    "needsAllow": "Prvo uključi „Dopusti daljinsko upravljanje“",
+    "commandLineReady": "Naredbeni redak: spreman",
+    "commandLineUnavailable": "Naredbeni redak: nije dostupan",
+    "seconds_one": "{{value}} sekunda",
+    "seconds_few": "{{value}} sekunde",
+    "seconds_other": "{{value}} sekundi",
+    "minutes_one": "{{value}} minuta",
+    "minutes_few": "{{value}} minute",
+    "minutes_other": "{{value}} minuta",
+    "noticeUnmuted": "Daljinska naredba ukinula je utišavanje mikrofona",
+    "noticeUndeafened": "Daljinska naredba vratila je zvuk",
+    "noticeTalkLimit": "Daljinski Push-to-talk zaustavljen je nakon {{duration}}"
   },
   "developerMode": {
     "title": "Programerski način",

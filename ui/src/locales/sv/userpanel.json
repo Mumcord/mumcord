@@ -203,5 +203,9 @@
     "meterImages": "Storlek med bilder",
     "meterTextTip": "Serverns gräns för text (message_length)",
     "meterImageTip": "Serverns gräns för meddelanden med bilder (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Fjärr",
+    "spoken": "Push-to-talk hålls av ett fjärrkommando"
   }
 }

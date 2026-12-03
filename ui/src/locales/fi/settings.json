@@ -54,7 +54,8 @@
     "screenSharing": "näytön jakaminen laatu tarkkuus fps koodekki AV1 VP9 enkooderi näytönohjain",
     "camera": "kamera web-kamera video tausta sumennus virtuaalitausta peilaus omakuva",
     "localMutes": "mykistä mykistetty unohda käynnistys",
-    "echoReference": "kaiku musiikki kaiuttimet muut sovellukset järjestelmän ääni loopback"
+    "echoReference": "kaiku musiikki kaiuttimet muut sovellukset järjestelmän ääni loopback",
+    "remoteControl": "etähallinta kauko-ohjaus komentorivi rpc skripti Stream Deck"
   },
   "search": {
     "label": "Hae asetuksista",
@@ -210,6 +211,7 @@
       "mouseNeedsAccessibility": "Push-to-talk ei ole käytettävissä: Mumcord tarvitsee Käyttöapu-oikeuden nähdäkseen hiiren painikkeet."
     },
     "suggestVoiceActivation": "Käytä sen sijaan puheaktivointia.",
+    "useRemoteControl": "Työpöytäsi ei tarjoa sovelluksille yleisiä pikanäppäimiä. Voit sen sijaan sitoa työpöydän pikanäppäimen Mumcordin etähallintaan.",
     "keyCurrent": "Push-to-talk-näppäin:",
     "keyNone": "ei mitään",
     "keySet": "Aseta näppäin",
@@ -1281,6 +1283,26 @@
     "resetHint": "Poistaa omat näppäimesi, jolloin oletukset palaavat. Push-to-talk-näppäin säilyy ennallaan.",
     "camera": "Kamera päälle / pois",
     "cameraHint": "Avaa esikatselun, kun kamera on pois päältä, ja sammuttaa kameran, kun se on päällä."
+  },
+  "remoteControl": {
+    "title": "Etähallinta",
+    "allow": "Salli etähallinta",
+    "allowHint": "Sallii tämän tietokoneen muiden ohjelmien, jotka toimivat käyttäjätililläsi, lähettää komentoja Mumcordille – esimerkiksi työpöydän pikanäppäin, painikelaite tai skripti. Ei koskaan verkon yli.",
+    "microphone": "Salli etäkomentojen avata mikrofoni",
+    "microphoneHint": "Tarvitaan komentoihin ”poista mykistys”, ”poista kuulokkeiden hiljennys” ja Push-to-talk ulkopuolelta. Ilman tätä etäkomennot voivat mykistää sinut ja hiljentää kuulokkeesi, mutta eivät koskaan tehdä sinua kuuluvaksi.",
+    "talkLimit": "Lopeta etä-Push-to-talk, kun on kulunut",
+    "talkLimitHint": "Suojaa sinua, jos ”stop”-komento ei koskaan saavu perille.",
+    "notice": "Näytä ilmoitus, kun etäkomento avaa mikrofonin",
+    "needsAllow": "Ota ensin käyttöön ”Salli etähallinta”",
+    "commandLineReady": "Komentorivi: valmis",
+    "commandLineUnavailable": "Komentorivi: ei käytettävissä",
+    "seconds_one": "{{value}} sekunti",
+    "seconds_other": "{{value}} sekuntia",
+    "minutes_one": "{{value}} minuutti",
+    "minutes_other": "{{value}} minuuttia",
+    "noticeUnmuted": "Etäkomento poisti mikrofonin mykistyksen",
+    "noticeUndeafened": "Etäkomento poisti kuulokkeiden hiljennyksen",
+    "noticeTalkLimit": "Etä-Push-to-talk lopetettiin, kun oli kulunut {{duration}}"
   },
   "developerMode": {
     "title": "Kehittäjätila",

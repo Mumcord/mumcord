@@ -54,7 +54,8 @@
     "screenSharing": "jIH 'angghach pov tIn fps codec AV1 VP9 ngoqmoHwI' mIllogh jan",
     "camera": "mIllogh qonwI' mIllogh Hap QIv mIllogh Hap Qup'a' 'ej legh'egh",
     "localMutes": "tam Daq tam lIjmoH taghghach tagh",
-    "echoReference": "'eQo' QoQ jachwI'mey latlh ghunmey pat wab loopback"
+    "echoReference": "'eQo' QoQ jachwI'mey latlh ghunmey pat wab loopback",
+    "remoteControl": "Hop SeH ra' mu'tlhegh rpc mIw Stream Deck"
   },
   "search": {
     "label": "SeHlaw yInej",
@@ -207,6 +208,7 @@
       "mouseNeedsAccessibility": "Push-to-talk lo'laHbe'lu': SeHjan leQmey leghmeH lo'laHghach chaw' poQ Mumcord."
     },
     "suggestVoiceActivation": "ghogh vang yIlo'.",
+    "useRemoteControl": "mIwmey Hoch leQmey chaw'be' De'wI'lIj. 'a Mumcord Hop SeHvaD De'wI' leQ yIchen.",
     "keyCurrent": "Push-to-talk leQ:",
     "keyNone": "pagh",
     "keySet": "leQ yIwIv",
@@ -1272,6 +1274,24 @@
     "resetHint": "leQmeylIj teq; vaj motlh leQmey chegh. leQDaj pol Push-to-talk.",
     "camera": "mIllogh qonwI' yIchu' / yIchu'Ha'",
     "cameraHint": "chu'Ha'lu'chugh mIllogh qonwI'lIj, nubwI' legh poSmoH; chu'lu'chugh chu'Ha'."
+  },
+  "remoteControl": {
+    "title": "Hop SeH",
+    "allow": "Hop SeH yIchaw'",
+    "allowHint": "Mumcord ra'meH latlh mIwmey De'wI'vamDaq chaw', ngu'ghachlIj lo'taHvIS — leQ, nuHmey tetlh, mIw je. De'wI'vam neH.",
+    "microphone": "ghogh qonwI' poSmoHmeH Hop ra'mey yIchaw'",
+    "microphoneHint": "\"yItamHa'\", \"QoyHa'\" je Push-to-talk Hop ra'meyvaD poQ. pagh chaw'chugh, Hop ra'mey DatammoHlaH 'ej DaQoyQo'moHlaH, 'ach ghoghlaHmoHlaHbe'.",
+    "talkLimit": "Hop Push-to-talk yImevmeH poH",
+    "talkLimitHint": "\"yImev\" ra' ghoSbe'chugh, SoH Hub.",
+    "notice": "Hop ra' ghogh qonwI' poSmoHDI' yIja'",
+    "needsAllow": "wa'DIch 'Hop SeH yIchaw'' yIchu'",
+    "commandLineReady": "ra' mu'tlhegh: Qap",
+    "commandLineUnavailable": "ra' mu'tlhegh: tu'lu'be'",
+    "seconds_other": "{{value}} lup",
+    "minutes_other": "{{value}} tup",
+    "noticeUnmuted": "Hop ra' ghogh qonwI' tamHa'moHpu'",
+    "noticeUndeafened": "Hop ra' QoyHa'moHpu'",
+    "noticeTalkLimit": "Hop Push-to-talk mevlu'pu': {{duration}}"
   },
   "developerMode": {
     "title": "chenmoHwI' mIw",
