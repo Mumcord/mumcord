@@ -57,7 +57,7 @@ beforeAll(async () => {
 describe("translation files", () => {
   it("lists every language once, each with its own name", () => {
     expect([...SUPPORTED_LANGUAGES].sort()).toEqual(Object.keys(ENDONYMS).sort());
-    expect(SUPPORTED_LANGUAGES).toHaveLength(27);
+    expect(SUPPORTED_LANGUAGES).toHaveLength(28);
   });
 
   it.each(SUPPORTED_LANGUAGES)("%s has the same namespaces as English", (language) => {
@@ -297,6 +297,14 @@ describe("language selection", () => {
     expect(resolveLanguage(null, ["hi-IN", "en-US"])).toBe("hi");
   });
 
+  it("picks Serbian from the OS, also for the Latin script", () => {
+    expect(detectOsLanguage(["sr"])).toBe("sr");
+    expect(detectOsLanguage(["sr-RS"])).toBe("sr");
+    expect(detectOsLanguage(["sr-Cyrl"])).toBe("sr");
+    expect(detectOsLanguage(["sr-Latn-RS", "en-US"])).toBe("sr");
+    expect(resolveLanguage(null, ["sr-RS", "en-US"])).toBe("sr");
+  });
+
   it("never picks Klingon from the OS", () => {
     expect(detectOsLanguage(["tlh"])).toBe("en");
     expect(detectOsLanguage(["tlh-Latn", "fr-FR"])).toBe("fr");
@@ -346,6 +354,24 @@ describe("language selection", () => {
       "0 व्यक्ति",
       "1 व्यक्ति",
       "2 लोग",
+    ]);
+    await applyLanguage("en");
+  });
+
+  it("uses the one, few and other forms in Serbian", async () => {
+    i18n.addResourceBundle("sr", "test", {
+      messages_one: "{{count}} порука",
+      messages_few: "{{count}} поруке",
+      messages_other: "{{count}} порука",
+    });
+    await applyLanguage("sr");
+    expect([1, 2, 5, 21, 22, 12].map((count) => i18n.t("test:messages", { count }))).toEqual([
+      "1 порука",
+      "2 поруке",
+      "5 порука",
+      "21 порука",
+      "22 поруке",
+      "12 порука",
     ]);
     await applyLanguage("en");
   });

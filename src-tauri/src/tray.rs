@@ -65,7 +65,7 @@ struct Labels {
     camera_on: String,
     turn_off_camera: String,
 }
-const LOCALES: [(&str, &str); 27] = [
+const LOCALES: [(&str, &str); 28] = [
     ("bg", include_str!("../../ui/src/locales/bg/tray.json")),
     ("cs", include_str!("../../ui/src/locales/cs/tray.json")),
     ("da", include_str!("../../ui/src/locales/da/tray.json")),
@@ -90,6 +90,7 @@ const LOCALES: [(&str, &str); 27] = [
     ("ro", include_str!("../../ui/src/locales/ro/tray.json")),
     ("sk", include_str!("../../ui/src/locales/sk/tray.json")),
     ("sl", include_str!("../../ui/src/locales/sl/tray.json")),
+    ("sr", include_str!("../../ui/src/locales/sr/tray.json")),
     ("sv", include_str!("../../ui/src/locales/sv/tray.json")),
     ("tlh", include_str!("../../ui/src/locales/tlh/tray.json")),
     ("zh", include_str!("../../ui/src/locales/zh/tray.json")),
@@ -696,6 +697,16 @@ mod tests {
         assert_eq!(labels(None, Some("hi_IN.UTF-8")).quit, hindi);
         assert_eq!(labels(None, Some("hi")).quit, hindi);
         assert_eq!(labels(Some("hi"), Some("de_DE.UTF-8")).quit, hindi);
+    }
+
+    #[test]
+    fn tray_uses_serbian_for_every_serbian_system_locale() {
+        let serbian = labels(Some("sr"), None).quit;
+        assert_ne!(serbian, "Quit");
+        assert_eq!(labels(None, Some("sr_RS.UTF-8")).quit, serbian);
+        assert_eq!(labels(None, Some("sr_RS@latin")).quit, serbian);
+        assert_eq!(labels(None, Some("sr-Cyrl-RS")).quit, serbian);
+        assert_eq!(labels(Some("sr"), Some("de_DE.UTF-8")).quit, serbian);
     }
 
     #[test]
