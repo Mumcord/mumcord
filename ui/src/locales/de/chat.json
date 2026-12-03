@@ -227,7 +227,8 @@
     "editedToday": "Heute um {{time}} bearbeitet",
     "editedYesterday": "Gestern um {{time}} bearbeitet",
     "editedOn": "Bearbeitet: {{date}}",
-    "mumbleNote": "Wer den ursprünglichen Mumble-Client nutzt, sieht weiterhin die erste Fassung."
+    "mumbleNote": "Wer den ursprünglichen Mumble-Client nutzt, sieht weiterhin die erste Fassung.",
+    "reportedTooltip": "{{author}} hat diese Nachricht bearbeitet, während du weg warst. Du siehst das Original, bis das Mumcord von {{author}} gleichzeitig mit dir online ist."
   },
   "delete": {
     "tooltip": "Löschen",
@@ -239,7 +240,11 @@
     "confirm": "Löschen",
     "announce": "Nachricht gelöscht",
     "placeholder": "Nachricht gelöscht",
-    "failed": "Die Nachricht konnte nicht gelöscht werden. Versuche es erneut."
+    "failed": "Die Nachricht konnte nicht gelöscht werden. Versuche es erneut.",
+    "reportedTooltip": "Laut dem Verlauf von {{holder}} gelöscht. Das Mumcord von {{author}} hat das noch nicht bestätigt.",
+    "show": "Nachricht anzeigen",
+    "shown": "Nachricht angezeigt",
+    "showFailed": "Die Nachricht konnte nicht angezeigt werden. Versuche es erneut."
   },
   "pending": {
     "editNotSent": "Bearbeitung nicht gesendet.",

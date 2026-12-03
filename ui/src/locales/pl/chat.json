@@ -235,7 +235,8 @@
     "editedToday": "Edytowano dziś o {{time}}",
     "editedYesterday": "Edytowano wczoraj o {{time}}",
     "editedOn": "Edytowano: {{date}}",
-    "mumbleNote": "Osoby korzystające z oryginalnego klienta Mumble nadal widzą pierwszą wersję."
+    "mumbleNote": "Osoby korzystające z oryginalnego klienta Mumble nadal widzą pierwszą wersję.",
+    "reportedTooltip": "{{author}} edytował(a) tę wiadomość, gdy cię nie było. Widzisz oryginał, dopóki Mumcord użytkownika {{author}} nie będzie online razem z tobą."
   },
   "delete": {
     "tooltip": "Usuń",
@@ -247,7 +248,11 @@
     "confirm": "Usuń",
     "announce": "Wiadomość usunięta",
     "placeholder": "Wiadomość usunięta",
-    "failed": "Nie udało się usunąć wiadomości. Spróbuj ponownie."
+    "failed": "Nie udało się usunąć wiadomości. Spróbuj ponownie.",
+    "reportedTooltip": "Według historii użytkownika {{holder}} usunięta. Mumcord użytkownika {{author}} jeszcze tego nie potwierdził.",
+    "show": "Pokaż wiadomość",
+    "shown": "Wiadomość pokazana",
+    "showFailed": "Nie udało się pokazać wiadomości. Spróbuj ponownie."
   },
   "pending": {
     "editNotSent": "Zmiana nie została wysłana.",

@@ -231,7 +231,8 @@
     "editedToday": "Editat azi la {{time}}",
     "editedYesterday": "Editat ieri la {{time}}",
     "editedOn": "Editat: {{date}}",
-    "mumbleNote": "Cei care folosesc clientul Mumble original văd în continuare prima versiune."
+    "mumbleNote": "Cei care folosesc clientul Mumble original văd în continuare prima versiune.",
+    "reportedTooltip": "{{author}} a editat acest mesaj cât ai lipsit. Vezi originalul până când Mumcord-ul lui {{author}} este online în același timp cu tine."
   },
   "delete": {
     "tooltip": "Șterge",
@@ -243,7 +244,11 @@
     "confirm": "Șterge",
     "announce": "Mesaj șters",
     "placeholder": "Mesaj șters",
-    "failed": "Mesajul nu a putut fi șters. Încearcă din nou."
+    "failed": "Mesajul nu a putut fi șters. Încearcă din nou.",
+    "reportedTooltip": "Semnalat ca șters de istoricul lui {{holder}}. Mumcord-ul lui {{author}} nu a confirmat încă.",
+    "show": "Arată mesajul",
+    "shown": "Mesaj afișat",
+    "showFailed": "Mesajul nu a putut fi afișat. Încearcă din nou."
   },
   "pending": {
     "editNotSent": "Editarea nu a fost trimisă.",

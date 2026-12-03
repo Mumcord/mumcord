@@ -227,7 +227,8 @@
     "editedToday": "Vandaag om {{time}} bewerkt",
     "editedYesterday": "Gisteren om {{time}} bewerkt",
     "editedOn": "Bewerkt: {{date}}",
-    "mumbleNote": "Mensen met de oorspronkelijke Mumble-client zien nog steeds de eerste versie."
+    "mumbleNote": "Mensen met de oorspronkelijke Mumble-client zien nog steeds de eerste versie.",
+    "reportedTooltip": "{{author}} heeft dit bericht bewerkt terwijl je weg was. Je ziet het origineel tot de Mumcord van {{author}} tegelijk met jou online is."
   },
   "delete": {
     "tooltip": "Verwijderen",
@@ -239,7 +240,11 @@
     "confirm": "Verwijderen",
     "announce": "Bericht verwijderd",
     "placeholder": "Bericht verwijderd",
-    "failed": "Het bericht kon niet worden verwijderd. Probeer het opnieuw."
+    "failed": "Het bericht kon niet worden verwijderd. Probeer het opnieuw.",
+    "reportedTooltip": "Volgens de geschiedenis van {{holder}} verwijderd. De Mumcord van {{author}} heeft dit nog niet bevestigd.",
+    "show": "Bericht tonen",
+    "shown": "Bericht getoond",
+    "showFailed": "Het bericht kon niet worden getoond. Probeer het opnieuw."
   },
   "pending": {
     "editNotSent": "Bewerking niet verzonden.",

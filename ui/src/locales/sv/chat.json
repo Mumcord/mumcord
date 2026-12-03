@@ -227,7 +227,8 @@
     "editedToday": "Redigerat idag kl. {{time}}",
     "editedYesterday": "Redigerat igår kl. {{time}}",
     "editedOn": "Redigerat {{date}}",
-    "mumbleNote": "Personer med den ursprungliga Mumble-klienten ser fortfarande den första versionen."
+    "mumbleNote": "Personer med den ursprungliga Mumble-klienten ser fortfarande den första versionen.",
+    "reportedTooltip": "{{author}} redigerade det här meddelandet medan du var borta. Du ser originalet tills {{author}}s Mumcord är online samtidigt som du."
   },
   "delete": {
     "tooltip": "Ta bort",
@@ -239,7 +240,11 @@
     "confirm": "Ta bort",
     "announce": "Meddelandet borttaget",
     "placeholder": "Meddelandet borttaget",
-    "failed": "Meddelandet kunde inte tas bort. Försök igen."
+    "failed": "Meddelandet kunde inte tas bort. Försök igen.",
+    "reportedTooltip": "Rapporterat som borttaget av historiken hos {{holder}}. {{author}}s Mumcord har inte bekräftat det än.",
+    "show": "Visa meddelande",
+    "shown": "Meddelandet visas",
+    "showFailed": "Meddelandet kunde inte visas. Försök igen."
   },
   "pending": {
     "editNotSent": "Redigeringen har inte skickats.",

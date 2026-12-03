@@ -223,7 +223,8 @@
     "editedToday": "今天 {{time}} 编辑",
     "editedYesterday": "昨天 {{time}} 编辑",
     "editedOn": "编辑于 {{date}}",
-    "mumbleNote": "使用原版 Mumble 客户端的人仍会看到第一个版本。"
+    "mumbleNote": "使用原版 Mumble 客户端的人仍会看到第一个版本。",
+    "reportedTooltip": "你离开期间，{{author}} 编辑了这条消息。在 {{author}} 的 Mumcord 与你同时在线之前，你看到的是原始内容。"
   },
   "delete": {
     "tooltip": "删除",
@@ -235,7 +236,11 @@
     "confirm": "删除",
     "announce": "消息已删除",
     "placeholder": "消息已删除",
-    "failed": "消息无法删除。请重试。"
+    "failed": "消息无法删除。请重试。",
+    "reportedTooltip": "{{holder}} 的历史记录报告此消息已删除。{{author}} 的 Mumcord 尚未确认。",
+    "show": "显示消息",
+    "shown": "消息已显示",
+    "showFailed": "无法显示消息。请重试。"
   },
   "pending": {
     "editNotSent": "编辑未发送。",

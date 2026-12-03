@@ -227,7 +227,8 @@
     "editedToday": "Szerkesztve ma {{time}}-kor",
     "editedYesterday": "Szerkesztve tegnap {{time}}-kor",
     "editedOn": "Szerkesztve: {{date}}",
-    "mumbleNote": "Akik az eredeti Mumble klienst használják, továbbra is az első változatot látják."
+    "mumbleNote": "Akik az eredeti Mumble klienst használják, továbbra is az első változatot látják.",
+    "reportedTooltip": "{{author}} szerkesztette ezt az üzenetet, amíg távol voltál. Az eredetit látod, amíg {{author}} Mumcordja nem lesz veled egyszerre online."
   },
   "delete": {
     "tooltip": "Törlés",
@@ -239,7 +240,11 @@
     "confirm": "Törlés",
     "announce": "Üzenet törölve",
     "placeholder": "Üzenet törölve",
-    "failed": "Az üzenetet nem sikerült törölni. Próbáld újra."
+    "failed": "Az üzenetet nem sikerült törölni. Próbáld újra.",
+    "reportedTooltip": "{{holder}} előzményei szerint törölve. {{author}} Mumcordja ezt még nem erősítette meg.",
+    "show": "Üzenet megjelenítése",
+    "shown": "Üzenet megjelenítve",
+    "showFailed": "Az üzenetet nem sikerült megjeleníteni. Próbáld újra."
   },
   "pending": {
     "editNotSent": "A szerkesztés nincs elküldve.",

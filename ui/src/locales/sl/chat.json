@@ -235,7 +235,8 @@
     "editedToday": "Urejeno danes ob {{time}}",
     "editedYesterday": "Urejeno včeraj ob {{time}}",
     "editedOn": "Urejeno: {{date}}",
-    "mumbleNote": "Ljudje z izvirnim odjemalcem Mumble še vedno vidijo prvo različico."
+    "mumbleNote": "Ljudje z izvirnim odjemalcem Mumble še vedno vidijo prvo različico.",
+    "reportedTooltip": "Oseba {{author}} je urejala to sporočilo, ko te ni bilo. Izvirnik vidiš, dokler Mumcord osebe {{author}} ni povezan hkrati s tabo."
   },
   "delete": {
     "tooltip": "Izbriši",
@@ -247,7 +248,11 @@
     "confirm": "Izbriši",
     "announce": "Sporočilo je izbrisano",
     "placeholder": "Sporočilo je izbrisano",
-    "failed": "Sporočila ni bilo mogoče izbrisati. Poskusi znova."
+    "failed": "Sporočila ni bilo mogoče izbrisati. Poskusi znova.",
+    "reportedTooltip": "Po zgodovini osebe {{holder}} izbrisano. Mumcord osebe {{author}} tega še ni potrdil.",
+    "show": "Prikaži sporočilo",
+    "shown": "Sporočilo prikazano",
+    "showFailed": "Sporočila ni bilo mogoče prikazati. Poskusi znova."
   },
   "pending": {
     "editNotSent": "Sprememba ni poslana.",

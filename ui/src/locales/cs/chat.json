@@ -235,7 +235,8 @@
     "editedToday": "Upraveno dnes v {{time}}",
     "editedYesterday": "Upraveno včera v {{time}}",
     "editedOn": "Upraveno {{date}}",
-    "mumbleNote": "Lidé s původním klientem Mumble stále vidí první verzi."
+    "mumbleNote": "Lidé s původním klientem Mumble stále vidí první verzi.",
+    "reportedTooltip": "{{author}} tuto zprávu upravil(a), když jsi nebyl(a) přítomen(a). Původní znění uvidíš, dokud nebude Mumcord uživatele {{author}} online zároveň s tebou."
   },
   "delete": {
     "tooltip": "Smazat",
@@ -247,7 +248,11 @@
     "confirm": "Smazat",
     "announce": "Zpráva smazána",
     "placeholder": "Zpráva smazána",
-    "failed": "Zprávu se nepodařilo smazat. Zkus to znovu."
+    "failed": "Zprávu se nepodařilo smazat. Zkus to znovu.",
+    "reportedTooltip": "Historie uživatele {{holder}} hlásí, že zpráva byla smazána. Mumcord uživatele {{author}} to zatím nepotvrdil.",
+    "show": "Zobrazit zprávu",
+    "shown": "Zpráva zobrazena",
+    "showFailed": "Zprávu se nepodařilo zobrazit. Zkus to znovu."
   },
   "pending": {
     "editNotSent": "Úprava nebyla odeslána.",

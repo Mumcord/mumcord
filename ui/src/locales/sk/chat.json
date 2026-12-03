@@ -235,7 +235,8 @@
     "editedToday": "Upravené dnes o {{time}}",
     "editedYesterday": "Upravené včera o {{time}}",
     "editedOn": "Upravené {{date}}",
-    "mumbleNote": "Ľudia s pôvodným klientom Mumble stále vidia prvú verziu."
+    "mumbleNote": "Ľudia s pôvodným klientom Mumble stále vidia prvú verziu.",
+    "reportedTooltip": "{{author}} upravil(a) túto správu, kým si bol(a) preč. Pôvodné znenie uvidíš, kým nebude Mumcord používateľa {{author}} online súčasne s tebou."
   },
   "delete": {
     "tooltip": "Odstrániť",
@@ -247,7 +248,11 @@
     "confirm": "Odstrániť",
     "announce": "Správa odstránená",
     "placeholder": "Správa odstránená",
-    "failed": "Správu sa nepodarilo odstrániť. Skús to znova."
+    "failed": "Správu sa nepodarilo odstrániť. Skús to znova.",
+    "reportedTooltip": "Podľa histórie používateľa {{holder}} odstránená. Mumcord používateľa {{author}} to zatiaľ nepotvrdil.",
+    "show": "Zobraziť správu",
+    "shown": "Správa zobrazená",
+    "showFailed": "Správu sa nepodarilo zobraziť. Skús to znova."
   },
   "pending": {
     "editNotSent": "Úprava nebola odoslaná.",

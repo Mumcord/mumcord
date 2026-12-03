@@ -231,7 +231,8 @@
     "editedToday": "Uređeno danas u {{time}}",
     "editedYesterday": "Uređeno jučer u {{time}}",
     "editedOn": "Uređeno: {{date}}",
-    "mumbleNote": "Osobe s izvornim Mumble klijentom i dalje vide prvu verziju."
+    "mumbleNote": "Osobe s izvornim Mumble klijentom i dalje vide prvu verziju.",
+    "reportedTooltip": "{{author}} je uredio/la ovu poruku dok te nije bilo. Vidiš izvornik dok Mumcord korisnika {{author}} ne bude na mreži u isto vrijeme kad i ti."
   },
   "delete": {
     "tooltip": "Izbriši",
@@ -243,7 +244,11 @@
     "confirm": "Izbriši",
     "announce": "Poruka je izbrisana",
     "placeholder": "Poruka je izbrisana",
-    "failed": "Poruku nije bilo moguće izbrisati. Pokušaj ponovno."
+    "failed": "Poruku nije bilo moguće izbrisati. Pokušaj ponovno.",
+    "reportedTooltip": "Povijest korisnika {{holder}} navodi da je izbrisana. Mumcord korisnika {{author}} to još nije potvrdio.",
+    "show": "Prikaži poruku",
+    "shown": "Poruka prikazana",
+    "showFailed": "Poruku nije bilo moguće prikazati. Pokušaj ponovno."
   },
   "pending": {
     "editNotSent": "Izmjena nije poslana.",

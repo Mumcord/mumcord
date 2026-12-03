@@ -227,7 +227,8 @@
     "editedToday": "Edited today at {{time}}",
     "editedYesterday": "Edited yesterday at {{time}}",
     "editedOn": "Edited {{date}}",
-    "mumbleNote": "People on the original Mumble client still see the first version."
+    "mumbleNote": "People on the original Mumble client still see the first version.",
+    "reportedTooltip": "{{author}} edited this message while you were away. You see the original until {{author}}’s Mumcord is online with you."
   },
   "delete": {
     "tooltip": "Delete",
@@ -239,7 +240,11 @@
     "confirm": "Delete",
     "announce": "Message deleted",
     "placeholder": "Message deleted",
-    "failed": "The message couldn’t be deleted. Try again."
+    "failed": "The message couldn’t be deleted. Try again.",
+    "reportedTooltip": "Reported as deleted by {{holder}}’s history. {{author}}’s Mumcord has not confirmed it yet.",
+    "show": "Show message",
+    "shown": "Message shown",
+    "showFailed": "The message couldn’t be shown. Try again."
   },
   "pending": {
     "editNotSent": "Edit not sent.",

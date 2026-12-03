@@ -231,7 +231,8 @@
     "editedToday": "Rediģēts šodien {{time}}",
     "editedYesterday": "Rediģēts vakar {{time}}",
     "editedOn": "Rediģēts: {{date}}",
-    "mumbleNote": "Cilvēki, kas lieto sākotnējo Mumble klientu, joprojām redz pirmo versiju."
+    "mumbleNote": "Cilvēki, kas lieto sākotnējo Mumble klientu, joprojām redz pirmo versiju.",
+    "reportedTooltip": "{{author}} rediģēja šo ziņu, kamēr tevis nebija. Tu redzi oriģinālu, līdz {{author}} Mumcord būs tiešsaistē vienlaikus ar tevi."
   },
   "delete": {
     "tooltip": "Dzēst",
@@ -243,7 +244,11 @@
     "confirm": "Dzēst",
     "announce": "Ziņa izdzēsta",
     "placeholder": "Ziņa izdzēsta",
-    "failed": "Ziņu neizdevās izdzēst. Mēģini vēlreiz."
+    "failed": "Ziņu neizdevās izdzēst. Mēģini vēlreiz.",
+    "reportedTooltip": "Saskaņā ar {{holder}} vēsturi izdzēsta. {{author}} Mumcord to vēl nav apstiprinājis.",
+    "show": "Rādīt ziņu",
+    "shown": "Ziņa parādīta",
+    "showFailed": "Ziņu neizdevās parādīt. Mēģini vēlreiz."
   },
   "pending": {
     "editNotSent": "Labojums nav nosūtīts.",

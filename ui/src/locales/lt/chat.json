@@ -235,7 +235,8 @@
     "editedToday": "Redaguota šiandien {{time}}",
     "editedYesterday": "Redaguota vakar {{time}}",
     "editedOn": "Redaguota: {{date}}",
-    "mumbleNote": "Žmonės, naudojantys originalų Mumble klientą, vis dar mato pirmąją versiją."
+    "mumbleNote": "Žmonės, naudojantys originalų Mumble klientą, vis dar mato pirmąją versiją.",
+    "reportedTooltip": "{{author}} redagavo šią žinutę, kol tavęs nebuvo. Matysi originalą, kol {{author}} Mumcord nebus prisijungęs kartu su tavimi."
   },
   "delete": {
     "tooltip": "Ištrinti",
@@ -247,7 +248,11 @@
     "confirm": "Ištrinti",
     "announce": "Žinutė ištrinta",
     "placeholder": "Žinutė ištrinta",
-    "failed": "Nepavyko ištrinti žinutės. Bandyk dar kartą."
+    "failed": "Nepavyko ištrinti žinutės. Bandyk dar kartą.",
+    "reportedTooltip": "Pagal {{holder}} istoriją ištrinta. {{author}} Mumcord to dar nepatvirtino.",
+    "show": "Rodyti žinutę",
+    "shown": "Žinutė parodyta",
+    "showFailed": "Nepavyko parodyti žinutės. Bandyk dar kartą."
   },
   "pending": {
     "editNotSent": "Pakeitimas neišsiųstas.",

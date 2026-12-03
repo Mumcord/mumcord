@@ -227,7 +227,8 @@
     "editedToday": "Redigeret i dag kl. {{time}}",
     "editedYesterday": "Redigeret i går kl. {{time}}",
     "editedOn": "Redigeret {{date}}",
-    "mumbleNote": "Personer med den oprindelige Mumble-klient ser stadig den første version."
+    "mumbleNote": "Personer med den oprindelige Mumble-klient ser stadig den første version.",
+    "reportedTooltip": "{{author}} redigerede denne besked, mens du var væk. Du ser originalen, indtil {{author}}s Mumcord er online samtidig med dig."
   },
   "delete": {
     "tooltip": "Slet",
@@ -239,7 +240,11 @@
     "confirm": "Slet",
     "announce": "Besked slettet",
     "placeholder": "Besked slettet",
-    "failed": "Beskeden kunne ikke slettes. Prøv igen."
+    "failed": "Beskeden kunne ikke slettes. Prøv igen.",
+    "reportedTooltip": "Meldt som slettet af {{holder}}s historik. {{author}}s Mumcord har ikke bekræftet det endnu.",
+    "show": "Vis besked",
+    "shown": "Beskeden vises",
+    "showFailed": "Beskeden kunne ikke vises. Prøv igen."
   },
   "pending": {
     "editNotSent": "Redigeringen er ikke sendt.",

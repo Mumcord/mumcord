@@ -63,6 +63,7 @@ import { FullImageBars } from "./FullImageBars";
 import { HistoryImageHints } from "./HistoryImageHints";
 import { PLACEHOLDER_CLASS } from "./historyImages";
 import { PendingChangeLine } from "./PendingChangeLine";
+import { showReportedMessage } from "./reportedChange";
 import { SendFailure } from "./SendFailure";
 import { findThemeCode } from "../../theme/shareCodec";
 import { ThemeCard } from "./ThemeCard";
@@ -303,17 +304,45 @@ function ActionIcon({ d }: { d: string }) {
 
 function Body(props: BodyProps) {
   const { message } = props;
-  if (message.deletedAt !== null) return <DeletedBody />;
+  if (message.deletedAt !== null) {
+    return (
+      <DeletedBody
+        reportedBy={message.reported?.kind === "deletion" ? message.reported.by : null}
+        author={message.senderName}
+        tabIndex={props.tabIndex}
+      />
+    );
+  }
   return message.file === null ? <TextBody {...props} /> : <FileCardView card={message.file} />;
 }
 
-/** What is left of a deleted message (FR-21.37): its row stays, the text is replaced. */
-function DeletedBody() {
+/**
+ * What is left of a deleted message (FR-21.37): its row stays, the text is replaced. A message
+ * only reported as deleted by someone else's history (FR-21.19) looks the same; its tooltip
+ * names who reported it, and the context menu can show it again (FR-21.20).
+ */
+function DeletedBody({
+  reportedBy,
+  author,
+  tabIndex,
+}: {
+  reportedBy: string | null;
+  author: string;
+  tabIndex: number;
+}) {
   const { t } = useTranslation("chat");
+  const reported =
+    reportedBy === null
+      ? {}
+      : {
+          tabIndex,
+          "data-tooltip": t("delete.reportedTooltip", { holder: reportedBy, author }),
+          "data-tooltip-placement": "right",
+        };
   return (
     <div className="chat-message__body">
       <p>
-        <span className="chat-message__deleted">
+        <span className="chat-message__deleted" {...reported}>
           <svg viewBox="0 0 24 24" width={14} height={14} aria-hidden="true" focusable="false">
             <path
               d={DELETE_ICON}
@@ -1074,7 +1103,8 @@ export function MessageList({
     // With a selection the menu leads with Copy (#114); the webview's own menu would drop it.
     const own = offered(messages[index]);
     const canReply = onReply !== undefined && messages[index]?.deletedAt === null;
-    if (!canReply && selection === "" && own.edit === null && !own.remove) return;
+    const canShow = messages[index]?.reported?.kind === "deletion";
+    if (!canReply && !canShow && selection === "" && own.edit === null && !own.remove) return;
     event.preventDefault();
     const rect = event.currentTarget.getBoundingClientRect();
     const keyboard = event.clientX === 0 && event.clientY === 0;
@@ -1361,6 +1391,17 @@ export function MessageList({
                 ]
               : []),
             ...ownMenuItems(menu.index),
+            ...(messages[menu.index]?.reported?.kind === "deletion"
+              ? [
+                  {
+                    label: t("delete.show"),
+                    onSelect: () => {
+                      const message = messages[menu.index];
+                      if (message) showReportedMessage(message.id, t);
+                    },
+                  },
+                ]
+              : []),
           ]}
         />
       ) : null}
@@ -1710,10 +1751,12 @@ const MessageItem = memo(function MessageItem({
       {time.format(sentAt)}
     </time>
   );
+  const reportedEdit = message.reported?.kind === "edit";
   const edited =
-    message.editedAt !== null && message.deletedAt === null ? (
+    (message.editedAt !== null || reportedEdit) && message.deletedAt === null ? (
       <EditedMarker
         editedAt={message.editedAt}
+        {...(reportedEdit ? { reportedAuthor: senderName } : {})}
         own={message.own}
         time={time}
         fullTime={fullTime}

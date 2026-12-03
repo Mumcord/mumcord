@@ -239,7 +239,8 @@
     "editedToday": "Curtha in eagar inniu ag {{time}}",
     "editedYesterday": "Curtha in eagar inné ag {{time}}",
     "editedOn": "Curtha in eagar: {{date}}",
-    "mumbleNote": "Feiceann daoine ar an gcliant Mumble bunaidh an chéad leagan fós."
+    "mumbleNote": "Feiceann daoine ar an gcliant Mumble bunaidh an chéad leagan fós.",
+    "reportedTooltip": "Chuir {{author}} an teachtaireacht seo in eagar agus tú as láthair. Feicfidh tú an bunleagan go dtí go mbeidh Mumcord {{author}} ar líne in éineacht leat."
   },
   "delete": {
     "tooltip": "Scrios",
@@ -251,7 +252,11 @@
     "confirm": "Scrios",
     "announce": "Scriosadh an teachtaireacht",
     "placeholder": "Scriosadh an teachtaireacht",
-    "failed": "Níorbh fhéidir an teachtaireacht a scriosadh. Bain triail eile as."
+    "failed": "Níorbh fhéidir an teachtaireacht a scriosadh. Bain triail eile as.",
+    "reportedTooltip": "Tuairiscithe mar scriosta ag stair {{holder}}. Níor dheimhnigh Mumcord {{author}} é fós.",
+    "show": "Taispeáin an teachtaireacht",
+    "shown": "Teachtaireacht taispeánta",
+    "showFailed": "Níorbh fhéidir an teachtaireacht a thaispeáint. Bain triail eile as."
   },
   "pending": {
     "editNotSent": "Níor seoladh an t-eagar.",

@@ -231,7 +231,8 @@
     "editedToday": "Modifié aujourd’hui à {{time}}",
     "editedYesterday": "Modifié hier à {{time}}",
     "editedOn": "Modifié : {{date}}",
-    "mumbleNote": "Les personnes qui utilisent le client Mumble d’origine voient toujours la première version."
+    "mumbleNote": "Les personnes qui utilisent le client Mumble d’origine voient toujours la première version.",
+    "reportedTooltip": "{{author}} a modifié ce message pendant ton absence. Tu vois l’original jusqu’à ce que le Mumcord de {{author}} soit en ligne en même temps que toi."
   },
   "delete": {
     "tooltip": "Supprimer",
@@ -243,7 +244,11 @@
     "confirm": "Supprimer",
     "announce": "Message supprimé",
     "placeholder": "Message supprimé",
-    "failed": "Le message n’a pas pu être supprimé. Réessaie."
+    "failed": "Le message n’a pas pu être supprimé. Réessaie.",
+    "reportedTooltip": "Signalé comme supprimé par l’historique de {{holder}}. Le Mumcord de {{author}} ne l’a pas encore confirmé.",
+    "show": "Afficher le message",
+    "shown": "Message affiché",
+    "showFailed": "Le message n’a pas pu être affiché. Réessaie."
   },
   "pending": {
     "editNotSent": "Modification non envoyée.",

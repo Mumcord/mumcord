@@ -31,6 +31,7 @@ function message(
     deletedAt: null,
     quoteKeys: [],
     pending: null,
+    reported: null,
     file: null,
     ...patch,
   };
@@ -257,5 +258,57 @@ describe("edited marker (spec 21, section 5.3)", () => {
     const deletedAt = new Date(NOW).toISOString();
     renderList([message("1", "Priya", 30, "", { editedAt, deletedAt })]);
     expect(screen.queryByText("(edited)")).toBeNull();
+  });
+});
+
+describe("changes passed on by someone else's history (spec 21, FR-21.19, FR-21.20)", () => {
+  const deletedAt = new Date(NOW.getTime() - 60_000).toISOString();
+
+  it("marks an edit known only second-hand and says the original stays until the author is on", async () => {
+    const { rows, container } = renderList([
+      message("1", "Priya", 30, "Raid at eight.", {
+        reported: { kind: "edit", by: "Jonas" },
+      }),
+    ]);
+    const marker = within(row(rows, 0)).getByText("(edited)");
+    expect(marker).toHaveAttribute(
+      "data-tooltip",
+      "Priya edited this message while you were away. You see the original until Priya’s Mumcord is online with you.",
+    );
+    expect(marker).not.toHaveAttribute("data-tooltip-detail");
+    // The text received first-hand stays.
+    expect(within(row(rows, 0)).getByText("Raid at eight.")).toBeInTheDocument();
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("hides a message reported deleted behind the placeholder that names who reported it", async () => {
+    const { rows, container } = renderList([
+      message("1", "Priya", 30, "", { deletedAt, reported: { kind: "deletion", by: "Jonas" } }),
+    ]);
+    const placeholder = within(row(rows, 0)).getByText("Message deleted");
+    expect(placeholder).toHaveAttribute(
+      "data-tooltip",
+      "Reported as deleted by Jonas’s history. Priya’s Mumcord has not confirmed it yet.",
+    );
+    expect(placeholder).toHaveAttribute("tabindex");
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("offers Show message only on a message hidden on a passed-on deletion", () => {
+    const { rows } = renderList([
+      message("1", "Priya", 30, "", { deletedAt, reported: { kind: "deletion", by: "Jonas" } }),
+      message("2", "Jonas", 20, "", { deletedAt }),
+    ]);
+    fireEvent.contextMenu(row(rows, 0));
+    expect(
+      within(screen.getByRole("menu"))
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Show message"]);
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+    fireEvent.contextMenu(row(rows, 1));
+    expect(screen.queryByRole("menuitem", { name: "Show message" })).toBeNull();
+    // A deletion its author made has no tooltip about a report.
+    expect(within(row(rows, 1)).getByText("Message deleted")).not.toHaveAttribute("data-tooltip");
   });
 });

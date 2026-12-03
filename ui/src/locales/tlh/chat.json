@@ -223,7 +223,8 @@
     "editedToday": "DaHjaj {{time}} choHlu'pu'",
     "editedYesterday": "wa'Hu' {{time}} choHlu'pu'",
     "editedOn": "{{date}} choHlu'pu'",
-    "mumbleNote": "Mumble ghun wa'DIch lo'bogh ghotpu'vaD QIn wa'DIch 'anglu'taH."
+    "mumbleNote": "Mumble ghun wa'DIch lo'bogh ghotpu'vaD QIn wa'DIch 'anglu'taH.",
+    "reportedTooltip": "SoHbe'taHvIS SoH {{author}} QIn choHpu'. {{author}} Mumcord DaH Hoch jIHDaq tu'lu'chugh, wa'DIch QIn Dalegh."
   },
   "delete": {
     "tooltip": "yIteq",
@@ -235,7 +236,11 @@
     "confirm": "yIteq",
     "announce": "QIn teqlu'pu'",
     "placeholder": "QIn teqlu'pu'",
-    "failed": "QIn teqlaHbe'lu'. yInIDqa'."
+    "failed": "QIn teqlaHbe'lu'. yInIDqa'.",
+    "reportedTooltip": "{{holder}} qunvo' QIn teqlu'pu' 'e' ja'lu'. {{author}} Mumcord 'oHbe'taH.",
+    "show": "QIn yI'ang",
+    "shown": "QIn 'anglu'pu'",
+    "showFailed": "QIn 'anglaHbe'lu'. yInIDqa'."
   },
   "pending": {
     "editNotSent": "choHghach ngeHlu'be'.",

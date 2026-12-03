@@ -227,7 +227,8 @@
     "editedToday": "Muudetud täna kell {{time}}",
     "editedYesterday": "Muudetud eile kell {{time}}",
     "editedOn": "Muudetud {{date}}",
-    "mumbleNote": "Algse Mumble'i kliendi kasutajad näevad endiselt esimest versiooni."
+    "mumbleNote": "Algse Mumble'i kliendi kasutajad näevad endiselt esimest versiooni.",
+    "reportedTooltip": "{{author}} muutis seda sõnumit sinu äraolekul. Näed originaali, kuni kasutaja {{author}} Mumcord on sinuga samal ajal võrgus."
   },
   "delete": {
     "tooltip": "Kustuta",
@@ -239,7 +240,11 @@
     "confirm": "Kustuta",
     "announce": "Sõnum kustutatud",
     "placeholder": "Sõnum kustutatud",
-    "failed": "Sõnumit ei õnnestunud kustutada. Proovi uuesti."
+    "failed": "Sõnumit ei õnnestunud kustutada. Proovi uuesti.",
+    "reportedTooltip": "Kasutaja {{holder}} ajaloo järgi kustutatud. Kasutaja {{author}} Mumcord pole seda veel kinnitanud.",
+    "show": "Näita sõnumit",
+    "shown": "Sõnum on nähtaval",
+    "showFailed": "Sõnumit ei õnnestunud näidata. Proovi uuesti."
   },
   "pending": {
     "editNotSent": "Muudatus on saatmata.",

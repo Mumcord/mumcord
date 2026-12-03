@@ -227,7 +227,8 @@
     "editedToday": "Muokattu tänään klo {{time}}",
     "editedYesterday": "Muokattu eilen klo {{time}}",
     "editedOn": "Muokattu {{date}}",
-    "mumbleNote": "Alkuperäistä Mumble-asiakasohjelmaa käyttävät näkevät yhä ensimmäisen version."
+    "mumbleNote": "Alkuperäistä Mumble-asiakasohjelmaa käyttävät näkevät yhä ensimmäisen version.",
+    "reportedTooltip": "{{author}} muokkasi tätä viestiä poissaolosi aikana. Näet alkuperäisen, kunnes käyttäjän {{author}} Mumcord on verkossa yhtä aikaa kanssasi."
   },
   "delete": {
     "tooltip": "Poista",
@@ -239,7 +240,11 @@
     "confirm": "Poista",
     "announce": "Viesti poistettu",
     "placeholder": "Viesti poistettu",
-    "failed": "Viestiä ei voitu poistaa. Yritä uudelleen."
+    "failed": "Viestiä ei voitu poistaa. Yritä uudelleen.",
+    "reportedTooltip": "Käyttäjän {{holder}} historian mukaan poistettu. Käyttäjän {{author}} Mumcord ei ole vielä vahvistanut sitä.",
+    "show": "Näytä viesti",
+    "shown": "Viesti näytetään",
+    "showFailed": "Viestiä ei voitu näyttää. Yritä uudelleen."
   },
   "pending": {
     "editNotSent": "Muokkausta ei lähetetty.",

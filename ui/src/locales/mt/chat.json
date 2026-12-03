@@ -239,7 +239,8 @@
     "editedToday": "Editjat illum fil-{{time}}",
     "editedYesterday": "Editjat ilbieraħ fil-{{time}}",
     "editedOn": "Editjat: {{date}}",
-    "mumbleNote": "Min juża l-klijent oriġinali ta' Mumble għadu jara l-ewwel verżjoni."
+    "mumbleNote": "Min juża l-klijent oriġinali ta' Mumble għadu jara l-ewwel verżjoni.",
+    "reportedTooltip": "{{author}} biddel dan il-messaġġ waqt li ma kontx hawn. Tara l-oriġinal sakemm il-Mumcord ta' {{author}} ikun online fl-istess ħin bħalek."
   },
   "delete": {
     "tooltip": "Ħassar",
@@ -251,7 +252,11 @@
     "confirm": "Ħassar",
     "announce": "Il-messaġġ tħassar",
     "placeholder": "Il-messaġġ tħassar",
-    "failed": "Il-messaġġ ma setax jitħassar. Erġa' pprova."
+    "failed": "Il-messaġġ ma setax jitħassar. Erġa' pprova.",
+    "reportedTooltip": "Irrappurtat bħala mħassar mill-istorja ta' {{holder}}. Il-Mumcord ta' {{author}} għadu ma kkonfermahx.",
+    "show": "Uri l-messaġġ",
+    "shown": "Il-messaġġ jidher",
+    "showFailed": "Il-messaġġ ma setax jintwera. Erġa' pprova."
   },
   "pending": {
     "editNotSent": "Il-bidla ma ntbagħtitx.",
