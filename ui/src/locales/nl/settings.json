@@ -815,7 +815,8 @@
       "stoppedAfterCrash": "Gestopt na een crash",
       "notResponding": "Reageert niet",
       "changed": "Gewijzigd sinds je goedkeuring",
-      "runningPositions": "Actief · levert posities"
+      "runningPositions": "Actief · levert posities",
+      "audioTooSlow": "Actief · audiotoegang uitgeschakeld"
     },
     "statusLong": {
       "off": "De Mumble-plug-in {{name}} staat uit.",
@@ -826,7 +827,8 @@
       "stoppedAfterCrash": "De Mumble-plug-in {{name}} is gestopt na een crash. Hij blijft uit totdat je hem weer inschakelt.",
       "notResponding": "De Mumble-plug-in {{name}} reageerde niet en is gestopt. Hij blijft uit totdat je hem weer inschakelt.",
       "changed": "Het bestand van de Mumble-plug-in {{name}} is gewijzigd sinds je het goedkeurde. De plug-in wordt pas gestart nadat je hem opnieuw hebt bekeken en goedgekeurd.",
-      "runningPositions": "De Mumble-plugin {{name}} is actief en levert posities."
+      "runningPositions": "De Mumble-plugin {{name}} is actief en levert posities.",
+      "audioTooSlow": "De audiotoegang van de Mumble-plug-in {{name}} is uitgeschakeld: de plug-in was te traag. De plug-in blijft actief."
     },
     "announce": {
       "installed": "De Mumble-plug-in {{name}} is geïnstalleerd. Hij staat uit.",
@@ -840,7 +842,7 @@
       "remove": "Verwijderen",
       "author": "door {{author}}",
       "file": "Bestand {{file}} · {{size}}",
-      "audioNote": "Audiofuncties van deze plug-in worden nog niet ondersteund"
+      "audioAgain": "Audiotoegang weer inschakelen"
     },
     "fingerprint": {
       "label": "Vingerafdruk",
@@ -911,7 +913,9 @@
       "positional": "Positiegegevens",
       "positionalHint": "De positie in een game lezen voor positionele audio.",
       "positionalNote": "Plugins die het geheugen van een game lezen, kunnen door sommige anti-cheatsystemen worden gemarkeerd; zet dit uit voor games met strenge anti-cheat.",
-      "audio": "Audiotoegang (nog niet ondersteund)"
+      "audio": "Audiotoegang",
+      "audioHint": "Hoort je microfoon en iedereen die jij hoort, en kan beide veranderen. Voegt 10 ms vertraging toe zolang het aan staat.",
+      "audioTooSlow": "Audiotoegang is uitgeschakeld: de plug-in was te traag"
     },
     "update": {
       "available": "De plugin meldt dat er een update beschikbaar is",
@@ -919,6 +923,11 @@
       "copied": "Gekopieerd",
       "copyFailed": "Het adres kon niet worden gekopieerd.",
       "note": "Mumcord downloadt nooit updates. Haal het nieuwe bestand zelf op en installeer het hier."
+    },
+    "audioConfirm": {
+      "title": "Audiotoegang inschakelen voor {{name}}?",
+      "text": "Deze plug-in hoort je microfoon en iedereen die jij hoort, en kan beide veranderen.",
+      "confirm": "Audiotoegang inschakelen"
     }
   },
   "servers": {

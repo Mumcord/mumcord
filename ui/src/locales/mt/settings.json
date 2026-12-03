@@ -839,7 +839,8 @@
       "stoppedAfterCrash": "Twaqqaf wara kraxx",
       "notResponding": "Ma jwieġibx",
       "changed": "Inbidel minn mindu approvajtu",
-      "runningPositions": "Jaħdem · jipprovdi pożizzjonijiet"
+      "runningPositions": "Jaħdem · jipprovdi pożizzjonijiet",
+      "audioTooSlow": "Jaħdem · aċċess għall-awdjo mitfi"
     },
     "statusLong": {
       "off": "Il-Mumble plugin {{name}} mitfi.",
@@ -850,7 +851,8 @@
       "stoppedAfterCrash": "Il-Mumble plugin {{name}} twaqqaf wara kraxx. Jibqa' mitfi sakemm terġa' tixgħelu.",
       "notResponding": "Il-Mumble plugin {{name}} ma weġibx u twaqqaf. Jibqa' mitfi sakemm terġa' tixgħelu.",
       "changed": "Il-fajl tal-Mumble plugin {{name}} inbidel minn mindu approvajtu. Ma jinbediex sakemm terġa' tirrevedih u tapprovah.",
-      "runningPositions": "Il-plugin tal-Mumble {{name}} qed jaħdem u jipprovdi pożizzjonijiet."
+      "runningPositions": "Il-plugin tal-Mumble {{name}} qed jaħdem u jipprovdi pożizzjonijiet.",
+      "audioTooSlow": "L-aċċess għall-awdjo tal-Mumble plugin {{name}} ntefa: il-plugin kien bil-mod wisq. Il-plugin jibqa' jaħdem."
     },
     "announce": {
       "installed": "Il-Mumble plugin {{name}} ġie installat. Mitfi.",
@@ -864,7 +866,7 @@
       "remove": "Neħħi",
       "author": "minn {{author}}",
       "file": "Fajl {{file}} · {{size}}",
-      "audioNote": "Il-karatteristiċi tal-awdjo ta' dan il-plugin għadhom mhux appoġġjati"
+      "audioAgain": "Erġa' ixgħel l-aċċess għall-awdjo"
     },
     "fingerprint": {
       "label": "Marka tas-swaba'",
@@ -935,7 +937,9 @@
       "positional": "Data tal-pożizzjoni",
       "positionalHint": "Taqra l-pożizzjoni f'logħba għall-awdjo pożizzjonali.",
       "positionalNote": "Xi sistemi anti-cheat jistgħu jimmarkaw plugins li jaqraw il-memorja tal-logħba; itfi dan għal logħob b'anti-cheat strett.",
-      "audio": "Aċċess għall-awdjo (għadu mhux appoġġjat)"
+      "audio": "Aċċess għall-awdjo",
+      "audioHint": "Jisma' l-mikrofonu tiegħek u lil kulħadd li tisma' int, u jista' jibdel it-tnejn. Iżid dewmien ta' 10 ms sakemm ikun mixgħul.",
+      "audioTooSlow": "L-aċċess għall-awdjo ntefa: il-plugin kien bil-mod wisq"
     },
     "update": {
       "available": "Il-plugin jgħid li hemm aġġornament disponibbli",
@@ -943,6 +947,11 @@
       "copied": "Ikkupjat",
       "copyFailed": "L-indirizz ma setax jiġi kkupjat.",
       "note": "Mumcord qatt ma jniżżel aġġornamenti. Ġib il-fajl il-ġdid int stess u installah hawn."
+    },
+    "audioConfirm": {
+      "title": "Tixgħel l-aċċess għall-awdjo għal {{name}}?",
+      "text": "Dan il-plugin se jisma' l-mikrofonu tiegħek u lil kulħadd li tisma' int, u jista' jibdel it-tnejn.",
+      "confirm": "Ixgħel l-aċċess għall-awdjo"
     }
   },
   "servers": {

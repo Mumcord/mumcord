@@ -831,7 +831,8 @@
       "stoppedAfterCrash": "Zastaveno po pádu",
       "notResponding": "Neodpovídá",
       "changed": "Změněno od schválení",
-      "runningPositions": "Běží · dodává polohy"
+      "runningPositions": "Běží · dodává polohy",
+      "audioTooSlow": "Běží · přístup ke zvuku vypnut"
     },
     "statusLong": {
       "off": "Plugin Mumble {{name}} je vypnutý.",
@@ -842,7 +843,8 @@
       "stoppedAfterCrash": "Plugin Mumble {{name}} se zastavil po pádu. Zůstane vypnutý, dokud ho znovu nezapneš.",
       "notResponding": "Plugin Mumble {{name}} neodpověděl a byl zastaven. Zůstane vypnutý, dokud ho znovu nezapneš.",
       "changed": "Soubor pluginu Mumble {{name}} se od schválení změnil. Nespustí se, dokud ho znovu nezkontroluješ a neschválíš.",
-      "runningPositions": "Plugin Mumble {{name}} běží a dodává polohy."
+      "runningPositions": "Plugin Mumble {{name}} běží a dodává polohy.",
+      "audioTooSlow": "Přístup ke zvuku pluginu Mumble {{name}} byl vypnut: plugin byl příliš pomalý. Plugin dál běží."
     },
     "announce": {
       "installed": "Plugin Mumble {{name}} byl nainstalován. Je vypnutý.",
@@ -856,7 +858,7 @@
       "remove": "Odebrat",
       "author": "od {{author}}",
       "file": "Soubor {{file}} · {{size}}",
-      "audioNote": "Zvukové funkce tohoto pluginu zatím nejsou podporovány"
+      "audioAgain": "Znovu zapnout přístup ke zvuku"
     },
     "fingerprint": {
       "label": "Otisk",
@@ -927,7 +929,9 @@
       "positional": "Polohová data",
       "positionalHint": "Číst polohu ve hře pro poziční zvuk.",
       "positionalNote": "Pluginy, které čtou paměť hry, mohou některé anti-cheat systémy označit; u her s přísným anti-cheatem toto vypněte.",
-      "audio": "Přístup ke zvuku (zatím nepodporováno)"
+      "audio": "Přístup ke zvuku",
+      "audioHint": "Slyší váš mikrofon i všechny, které slyšíte, a může obojí měnit. Dokud je zapnutý, přidává zpoždění 10 ms.",
+      "audioTooSlow": "Přístup ke zvuku byl vypnut: plugin byl příliš pomalý"
     },
     "update": {
       "available": "Plugin hlásí, že je k dispozici aktualizace",
@@ -935,6 +939,11 @@
       "copied": "Zkopírováno",
       "copyFailed": "Adresu se nepodařilo zkopírovat.",
       "note": "Mumcord nikdy nestahuje aktualizace. Nový soubor si obstarejte sami a nainstalujte ho zde."
+    },
+    "audioConfirm": {
+      "title": "Zapnout přístup ke zvuku pro {{name}}?",
+      "text": "Tento plugin uslyší váš mikrofon i všechny, které slyšíte, a může obojí měnit.",
+      "confirm": "Zapnout přístup ke zvuku"
     }
   },
   "servers": {

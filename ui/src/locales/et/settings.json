@@ -815,7 +815,8 @@
       "stoppedAfterCrash": "Peatus pärast krahhi",
       "notResponding": "Ei reageeri",
       "changed": "Muutunud pärast sinu kinnitust",
-      "runningPositions": "Töötab · edastab asukohti"
+      "runningPositions": "Töötab · edastab asukohti",
+      "audioTooSlow": "Töötab · helile juurdepääs välja lülitatud"
     },
     "statusLong": {
       "off": "Mumble'i plugin {{name}} on väljas.",
@@ -826,7 +827,8 @@
       "stoppedAfterCrash": "Mumble'i plugin {{name}} peatus pärast krahhi. See jääb välja lülitatuks, kuni lülitad selle uuesti sisse.",
       "notResponding": "Mumble'i plugin {{name}} ei vastanud ja peatati. See jääb välja lülitatuks, kuni lülitad selle uuesti sisse.",
       "changed": "Mumble'i plugina {{name}} fail on muutunud pärast sinu kinnitust. Seda ei käivitata enne, kui oled selle uuesti üle vaadanud ja kinnitanud.",
-      "runningPositions": "Mumble'i plugin {{name}} töötab ja edastab asukohti."
+      "runningPositions": "Mumble'i plugin {{name}} töötab ja edastab asukohti.",
+      "audioTooSlow": "Mumble'i plugina {{name}} helile juurdepääs lülitati välja: plugin oli liiga aeglane. Plugin töötab edasi."
     },
     "announce": {
       "installed": "Mumble'i plugin {{name}} paigaldati. See on välja lülitatud.",
@@ -840,7 +842,7 @@
       "remove": "Eemalda",
       "author": "autor: {{author}}",
       "file": "Fail {{file}} · {{size}}",
-      "audioNote": "Selle plugina helifunktsioone ei toetata veel"
+      "audioAgain": "Lülita helile juurdepääs uuesti sisse"
     },
     "fingerprint": {
       "label": "Sõrmejälg",
@@ -911,7 +913,9 @@
       "positional": "Asukohaandmed",
       "positionalHint": "Lugeda mängu asukohta ruumilise heli jaoks.",
       "positionalNote": "Mõned petmisvastased süsteemid võivad mängu mälu lugevad pluginad märgistada; lülita see range petmisvastase kaitsega mängudes välja.",
-      "audio": "Helile juurdepääs (veel ei toetata)"
+      "audio": "Helile juurdepääs",
+      "audioHint": "Kuuleb sinu mikrofoni ja kõiki, keda sina kuuled, ning saab mõlemat muuta. Lisab sisselülitatuna 10 ms viivitust.",
+      "audioTooSlow": "Helile juurdepääs lülitati välja: plugin oli liiga aeglane"
     },
     "update": {
       "available": "Plugin teatab, et uuendus on saadaval",
@@ -919,6 +923,11 @@
       "copied": "Kopeeritud",
       "copyFailed": "Aadressi ei õnnestunud kopeerida.",
       "note": "Mumcord ei laadi kunagi uuendusi alla. Hangi uus fail ise ja paigalda see siin."
+    },
+    "audioConfirm": {
+      "title": "Kas lülitada {{name}} jaoks helile juurdepääs sisse?",
+      "text": "See plugin kuuleb sinu mikrofoni ja kõiki, keda sina kuuled, ning saab mõlemat muuta.",
+      "confirm": "Lülita helile juurdepääs sisse"
     }
   },
   "servers": {

@@ -831,7 +831,8 @@
       "stoppedAfterCrash": "Ustavljen po zrušitvi",
       "notResponding": "Se ne odziva",
       "changed": "Spremenjen od potrditve",
-      "runningPositions": "Deluje · posreduje položaje"
+      "runningPositions": "Deluje · posreduje položaje",
+      "audioTooSlow": "Teče · dostop do zvoka izklopljen"
     },
     "statusLong": {
       "off": "Vtičnik Mumble {{name}} je izklopljen.",
@@ -842,7 +843,8 @@
       "stoppedAfterCrash": "Vtičnik Mumble {{name}} se je ustavil po zrušitvi. Ostane izklopljen, dokler ga ponovno ne vklopiš.",
       "notResponding": "Vtičnik Mumble {{name}} se ni odzval in je bil ustavljen. Ostane izklopljen, dokler ga ponovno ne vklopiš.",
       "changed": "Datoteka vtičnika Mumble {{name}} se je spremenila, odkar si ga potrdil. Ne zažene se, dokler je ponovno ne pregledaš in potrdiš.",
-      "runningPositions": "Vtičnik Mumble {{name}} deluje in posreduje položaje."
+      "runningPositions": "Vtičnik Mumble {{name}} deluje in posreduje položaje.",
+      "audioTooSlow": "Dostop do zvoka vtičnika Mumble {{name}} je bil izklopljen: vtičnik je bil prepočasen. Vtičnik še naprej teče."
     },
     "announce": {
       "installed": "Vtičnik Mumble {{name}} je nameščen. Izklopljen je.",
@@ -856,7 +858,7 @@
       "remove": "Odstrani",
       "author": "avtor: {{author}}",
       "file": "Datoteka {{file}} · {{size}}",
-      "audioNote": "Zvočne funkcije tega vtičnika še niso podprte"
+      "audioAgain": "Ponovno vklopi dostop do zvoka"
     },
     "fingerprint": {
       "label": "Prstni odtis",
@@ -927,7 +929,9 @@
       "positional": "Podatki o položaju",
       "positionalHint": "Brati položaj v igri za prostorski zvok.",
       "positionalNote": "Nekateri sistemi proti goljufanju lahko označijo vtičnike, ki berejo pomnilnik igre; pri igrah s strogo zaščito to izklopite.",
-      "audio": "Dostop do zvoka (še ni podprt)"
+      "audio": "Dostop do zvoka",
+      "audioHint": "Sliši vaš mikrofon in vse, ki jih slišite, ter lahko spreminja oboje. Dokler je vklopljen, doda 10 ms zakasnitve.",
+      "audioTooSlow": "Dostop do zvoka je bil izklopljen: vtičnik je bil prepočasen"
     },
     "update": {
       "available": "Vtičnik sporoča, da je na voljo posodobitev",
@@ -935,6 +939,11 @@
       "copied": "Kopirano",
       "copyFailed": "Naslova ni bilo mogoče kopirati.",
       "note": "Mumcord nikoli ne prenaša posodobitev. Novo datoteko pridobite sami in jo namestite tukaj."
+    },
+    "audioConfirm": {
+      "title": "Vklopim dostop do zvoka za {{name}}?",
+      "text": "Ta vtičnik bo slišal vaš mikrofon in vse, ki jih slišite, ter lahko spreminjal oboje.",
+      "confirm": "Vklopi dostop do zvoka"
     }
   },
   "servers": {

@@ -839,7 +839,8 @@
       "stoppedAfterCrash": "Stoptha tar éis tuairte",
       "notResponding": "Gan freagairt",
       "changed": "Athraithe ó cheadaigh tú é",
-      "runningPositions": "Ag rith · ag soláthar suíomhanna"
+      "runningPositions": "Ag rith · ag soláthar suíomhanna",
+      "audioTooSlow": "Ag rith · rochtain fuaime múchta"
     },
     "statusLong": {
       "off": "Tá an breiseán Mumble {{name}} múchta.",
@@ -850,7 +851,8 @@
       "stoppedAfterCrash": "Stop an breiseán Mumble {{name}} tar éis tuairte. Fanann sé múchta go dtí go gcuireann tú ar siúl arís é.",
       "notResponding": "Níor fhreagair an breiseán Mumble {{name}} agus stopadh é. Fanann sé múchta go dtí go gcuireann tú ar siúl arís é.",
       "changed": "Tá comhad an bhreiseáin Mumble {{name}} athraithe ó cheadaigh tú é. Ní thosófar é go dtí go ndéanfaidh tú athbhreithniú air agus go gceadóidh tú arís é.",
-      "runningPositions": "Tá an breiseán Mumble {{name}} ag rith agus ag soláthar suíomhanna."
+      "runningPositions": "Tá an breiseán Mumble {{name}} ag rith agus ag soláthar suíomhanna.",
+      "audioTooSlow": "Múchadh rochtain fuaime an bhreiseáin Mumble {{name}}: bhí an breiseán ró-mhall. Tá an breiseán fós ag rith."
     },
     "announce": {
       "installed": "Suiteáladh an breiseán Mumble {{name}}. Tá sé múchta.",
@@ -864,7 +866,7 @@
       "remove": "Bain",
       "author": "le {{author}}",
       "file": "Comhad {{file}} · {{size}}",
-      "audioNote": "Ní thacaítear fós le gnéithe fuaime an bhreiseáin seo"
+      "audioAgain": "Cuir an rochtain fuaime ar siúl arís"
     },
     "fingerprint": {
       "label": "Méarlorg",
@@ -935,7 +937,9 @@
       "positional": "Sonraí suímh",
       "positionalHint": "Suíomh i gcluiche a léamh le haghaidh fuaime suímh.",
       "positionalNote": "D'fhéadfadh roinnt córas frith-chaimiléireachta breiseáin a léann cuimhne cluiche a mharcáil; múch é seo do chluichí le frith-chaimiléireacht dhian.",
-      "audio": "Rochtain fuaime (gan tacaíocht fós)"
+      "audio": "Rochtain fuaime",
+      "audioHint": "Cloiseann sé do mhicreafón agus gach duine a chloiseann tú, agus is féidir leis an dá rud a athrú. Cuireann sé moill 10 ms leis fad atá sé ar siúl.",
+      "audioTooSlow": "Múchadh an rochtain fuaime: bhí an breiseán ró-mhall"
     },
     "update": {
       "available": "Deir an breiseán go bhfuil nuashonrú ar fáil",
@@ -943,6 +947,11 @@
       "copied": "Cóipeáilte",
       "copyFailed": "Níorbh fhéidir an seoladh a chóipeáil.",
       "note": "Ní íoslódálann Mumcord nuashonruithe riamh. Faigh an comhad nua tú féin agus suiteáil anseo é."
+    },
+    "audioConfirm": {
+      "title": "Cuir rochtain fuaime ar siúl do {{name}}?",
+      "text": "Cloisfidh an breiseán seo do mhicreafón agus gach duine a chloiseann tú, agus is féidir leis an dá rud a athrú.",
+      "confirm": "Cuir rochtain fuaime ar siúl"
     }
   },
   "servers": {

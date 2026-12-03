@@ -815,7 +815,8 @@
       "stoppedAfterCrash": "Nach einem Absturz gestoppt",
       "notResponding": "Reagiert nicht",
       "changed": "Seit deiner Freigabe geändert",
-      "runningPositions": "Läuft · liefert Positionen"
+      "runningPositions": "Läuft · liefert Positionen",
+      "audioTooSlow": "Läuft · Audiozugriff ausgeschaltet"
     },
     "statusLong": {
       "off": "Das Mumble-Plugin {{name}} ist ausgeschaltet.",
@@ -826,7 +827,8 @@
       "stoppedAfterCrash": "Das Mumble-Plugin {{name}} wurde nach einem Absturz gestoppt. Es bleibt ausgeschaltet, bis du es wieder einschaltest.",
       "notResponding": "Das Mumble-Plugin {{name}} hat nicht reagiert und wurde gestoppt. Es bleibt ausgeschaltet, bis du es wieder einschaltest.",
       "changed": "Die Datei des Mumble-Plugins {{name}} hat sich seit deiner Freigabe geändert. Es wird erst gestartet, wenn du es erneut prüfst und freigibst.",
-      "runningPositions": "Das Mumble-Plugin {{name}} läuft und liefert Positionen."
+      "runningPositions": "Das Mumble-Plugin {{name}} läuft und liefert Positionen.",
+      "audioTooSlow": "Der Audiozugriff des Mumble-Plugins {{name}} wurde ausgeschaltet: Das Plugin war zu langsam. Das Plugin läuft weiter."
     },
     "announce": {
       "installed": "Das Mumble-Plugin {{name}} wurde installiert. Es ist ausgeschaltet.",
@@ -840,7 +842,7 @@
       "remove": "Entfernen",
       "author": "von {{author}}",
       "file": "Datei {{file}} · {{size}}",
-      "audioNote": "Audiofunktionen dieses Plugins werden noch nicht unterstützt"
+      "audioAgain": "Audiozugriff wieder einschalten"
     },
     "fingerprint": {
       "label": "Fingerabdruck",
@@ -911,7 +913,9 @@
       "positional": "Positionsdaten",
       "positionalHint": "Die Position in einem Spiel für Positionsaudio lesen.",
       "positionalNote": "Plugins, die Spielspeicher lesen, können von manchen Anti-Cheat-Systemen erkannt werden; schalte dies für Spiele mit strengem Anti-Cheat aus.",
-      "audio": "Audiozugriff (noch nicht unterstützt)"
+      "audio": "Audiozugriff",
+      "audioHint": "Hört dein Mikrofon und alle, die du hörst, und kann beides verändern. Fügt 10 ms Verzögerung hinzu, solange es an ist.",
+      "audioTooSlow": "Audiozugriff wurde ausgeschaltet: Das Plugin war zu langsam"
     },
     "update": {
       "available": "Das Plugin meldet, dass ein Update verfügbar ist",
@@ -919,6 +923,11 @@
       "copied": "Kopiert",
       "copyFailed": "Die Adresse konnte nicht kopiert werden.",
       "note": "Mumcord lädt nie Updates herunter. Hole die neue Datei selbst und installiere sie hier."
+    },
+    "audioConfirm": {
+      "title": "Audiozugriff für {{name}} einschalten?",
+      "text": "Dieses Plugin hört dein Mikrofon und alle, die du hörst, und kann beides verändern.",
+      "confirm": "Audiozugriff einschalten"
     }
   },
   "servers": {

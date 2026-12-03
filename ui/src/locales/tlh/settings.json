@@ -807,7 +807,8 @@
       "stoppedAfterCrash": "Qagh 'ej mev",
       "notResponding": "jangbe'",
       "changed": "choHpu' chaw'DI'",
-      "runningPositions": "Qap · Daq'e' nob"
+      "runningPositions": "Qap · Daq'e' nob",
+      "audioTooSlow": "Qap · wab naD chu'Ha'lu'"
     },
     "statusLong": {
       "off": "Mumble chelwI' {{name}} chu'be'.",
@@ -818,7 +819,8 @@
       "stoppedAfterCrash": "Mumble chelwI' {{name}} Qagh 'ej mev. chu'be' taH, chu' DaghItlhDI' neH.",
       "notResponding": "Mumble chelwI' {{name}} jangbe' 'ej mevmoHlu'. chu'be' taH, chu' DaghItlhDI' neH.",
       "changed": "Mumble chelwI' {{name}} ta choHpu' chaw'DI'. tagh pagh, yIleghqa' 'ej yIchaw'qa' mIw.",
-      "runningPositions": "Qap Mumble chelwI' {{name}}'e' 'ej Daq'e' nob."
+      "runningPositions": "Qap Mumble chelwI' {{name}}'e' 'ej Daq'e' nob.",
+      "audioTooSlow": "Mumble chelwI' {{name}} wab naD chu'Ha'lu': QIt chelwI'. Qap chelwI'."
     },
     "announce": {
       "installed": "Mumble chelwI' {{name}} jomlu'pu'. chu'be'.",
@@ -832,7 +834,7 @@
       "remove": "yIteq",
       "author": "ghItlhwI': {{author}}",
       "file": "ta {{file}} · {{size}}",
-      "audioNote": "chelwI'vam wab Qapmey wIlajbe' DaH"
+      "audioAgain": "wab naD chu'qa'"
     },
     "fingerprint": {
       "label": "ghoSmeH patlh",
@@ -903,7 +905,9 @@
       "positional": "Daq De'",
       "positionalHint": "Quj Daq laD ghogh Daq'e' lo'meH.",
       "positionalNote": "Quj qawHaq laDbogh chelwI'pu' tu'laH 'op toDuj'a'mey; Quj ghajbogh toDuj'a' ngaQ, yIchu'Ha'.",
-      "audio": "wab naD (wIlajbe' DaH)"
+      "audio": "wab naD",
+      "audioHint": "mIvwa'lIj wab 'ej Hoch DaQoyluSbogh ghaH Qoy, 'ej cha'DIch choH laH. Qapchugh 10 ms mIm chel.",
+      "audioTooSlow": "wab naD chu'Ha'lu': QIt chelwI'"
     },
     "update": {
       "available": "chu' lI' chelwI' jatlh",
@@ -911,6 +915,11 @@
       "copied": "lIngta'",
       "copyFailed": "Daq lIngla'be'.",
       "note": "chu'mey luSuqbe' Mumcord reH. De'wI' chu' yISuq 'ej naDev yIjom."
+    },
+    "audioConfirm": {
+      "title": "{{name}} wab naD Dachu''a'?",
+      "text": "mIvwa'lIj wab 'ej Hoch DaQoybogh nuv Qoy chelwI'vam, 'ej cha'DIch choH laH.",
+      "confirm": "wab naD chu'"
     }
   },
   "servers": {

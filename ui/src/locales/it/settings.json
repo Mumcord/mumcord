@@ -823,7 +823,8 @@
       "stoppedAfterCrash": "Arrestato dopo un arresto anomalo",
       "notResponding": "Non risponde",
       "changed": "Modificato dopo la tua approvazione",
-      "runningPositions": "In esecuzione · fornisce posizioni"
+      "runningPositions": "In esecuzione · fornisce posizioni",
+      "audioTooSlow": "In esecuzione · accesso all'audio disattivato"
     },
     "statusLong": {
       "off": "Il plugin Mumble {{name}} è disattivato.",
@@ -834,7 +835,8 @@
       "stoppedAfterCrash": "Il plugin Mumble {{name}} si è arrestato dopo un arresto anomalo. Resta disattivato finché non lo riattivi.",
       "notResponding": "Il plugin Mumble {{name}} non ha risposto ed è stato arrestato. Resta disattivato finché non lo riattivi.",
       "changed": "Il file del plugin Mumble {{name}} è cambiato dopo la tua approvazione. Non viene avviato finché non lo riesamini e non lo approvi di nuovo.",
-      "runningPositions": "Il plugin Mumble {{name}} è in esecuzione e fornisce posizioni."
+      "runningPositions": "Il plugin Mumble {{name}} è in esecuzione e fornisce posizioni.",
+      "audioTooSlow": "L'accesso all'audio del plugin Mumble {{name}} è stato disattivato: il plugin era troppo lento. Il plugin resta in esecuzione."
     },
     "announce": {
       "installed": "Il plugin Mumble {{name}} è stato installato. È disattivato.",
@@ -848,7 +850,7 @@
       "remove": "Rimuovi",
       "author": "di {{author}}",
       "file": "File {{file}} · {{size}}",
-      "audioNote": "Le funzioni audio di questo plugin non sono ancora supportate"
+      "audioAgain": "Riattiva l'accesso all'audio"
     },
     "fingerprint": {
       "label": "Impronta",
@@ -919,7 +921,9 @@
       "positional": "Dati di posizione",
       "positionalHint": "Leggere la posizione in un gioco per l'audio posizionale.",
       "positionalNote": "Alcuni sistemi anti-cheat possono segnalare i plugin che leggono la memoria del gioco; disattivalo per i giochi con anti-cheat rigoroso.",
-      "audio": "Accesso all'audio (non ancora supportato)"
+      "audio": "Accesso all'audio",
+      "audioHint": "Sente il tuo microfono e tutte le persone che senti, e può modificare entrambi. Aggiunge 10 ms di ritardo finché è attivo.",
+      "audioTooSlow": "L'accesso all'audio è stato disattivato: il plugin era troppo lento"
     },
     "update": {
       "available": "Il plugin dice che è disponibile un aggiornamento",
@@ -927,6 +931,11 @@
       "copied": "Copiato",
       "copyFailed": "Impossibile copiare l'indirizzo.",
       "note": "Mumcord non scarica mai aggiornamenti. Procurati tu il nuovo file e installalo qui."
+    },
+    "audioConfirm": {
+      "title": "Attivare l'accesso all'audio per {{name}}?",
+      "text": "Questo plugin sentirà il tuo microfono e tutte le persone che senti, e potrà modificare entrambi.",
+      "confirm": "Attiva l'accesso all'audio"
     }
   },
   "servers": {

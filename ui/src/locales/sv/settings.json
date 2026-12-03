@@ -815,7 +815,8 @@
       "stoppedAfterCrash": "Stoppades efter en krasch",
       "notResponding": "Svarar inte",
       "changed": "Ändrat sedan du godkände det",
-      "runningPositions": "Körs · levererar positioner"
+      "runningPositions": "Körs · levererar positioner",
+      "audioTooSlow": "Körs · ljudåtkomst avstängd"
     },
     "statusLong": {
       "off": "Mumble-tillägget {{name}} är avstängt.",
@@ -826,7 +827,8 @@
       "stoppedAfterCrash": "Mumble-tillägget {{name}} stoppades efter en krasch. Det förblir avstängt tills du slår på det igen.",
       "notResponding": "Mumble-tillägget {{name}} svarade inte och stoppades. Det förblir avstängt tills du slår på det igen.",
       "changed": "Filen för Mumble-tillägget {{name}} har ändrats sedan du godkände det. Det startas inte förrän du granskar och godkänner det igen.",
-      "runningPositions": "Mumble-pluginet {{name}} körs och levererar positioner."
+      "runningPositions": "Mumble-pluginet {{name}} körs och levererar positioner.",
+      "audioTooSlow": "Ljudåtkomsten för Mumble-tillägget {{name}} stängdes av: tillägget var för långsamt. Tillägget fortsätter att köras."
     },
     "announce": {
       "installed": "Mumble-tillägget {{name}} installerades. Det är avstängt.",
@@ -840,7 +842,7 @@
       "remove": "Ta bort",
       "author": "av {{author}}",
       "file": "Fil {{file}} · {{size}}",
-      "audioNote": "Ljudfunktioner i det här tillägget stöds inte ännu"
+      "audioAgain": "Slå på ljudåtkomst igen"
     },
     "fingerprint": {
       "label": "Fingeravtryck",
@@ -911,7 +913,9 @@
       "positional": "Positionsdata",
       "positionalHint": "Läsa positionen i ett spel för positionsljud.",
       "positionalNote": "Plugin som läser spelminne kan flaggas av vissa antifusksystem; stäng av detta för spel med strikt antifusk.",
-      "audio": "Ljudåtkomst (stöds inte än)"
+      "audio": "Ljudåtkomst",
+      "audioHint": "Hör din mikrofon och alla du hör, och kan ändra båda. Lägger till 10 ms fördröjning medan den är på.",
+      "audioTooSlow": "Ljudåtkomsten stängdes av: tillägget var för långsamt"
     },
     "update": {
       "available": "Pluginet säger att en uppdatering finns",
@@ -919,6 +923,11 @@
       "copied": "Kopierad",
       "copyFailed": "Adressen kunde inte kopieras.",
       "note": "Mumcord laddar aldrig ner uppdateringar. Skaffa den nya filen själv och installera den här."
+    },
+    "audioConfirm": {
+      "title": "Slå på ljudåtkomst för {{name}}?",
+      "text": "Det här tillägget kommer att höra din mikrofon och alla du hör, och kan ändra båda.",
+      "confirm": "Slå på ljudåtkomst"
     }
   },
   "servers": {

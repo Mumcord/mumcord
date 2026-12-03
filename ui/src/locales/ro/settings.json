@@ -823,7 +823,8 @@
       "stoppedAfterCrash": "Oprit după un crash",
       "notResponding": "Nu răspunde",
       "changed": "Modificat după aprobare",
-      "runningPositions": "Rulează · furnizează poziții"
+      "runningPositions": "Rulează · furnizează poziții",
+      "audioTooSlow": "Rulează · acces audio oprit"
     },
     "statusLong": {
       "off": "Pluginul Mumble {{name}} este oprit.",
@@ -834,7 +835,8 @@
       "stoppedAfterCrash": "Pluginul Mumble {{name}} s-a oprit după un crash. Rămâne oprit până îl pornești din nou.",
       "notResponding": "Pluginul Mumble {{name}} nu a răspuns și a fost oprit. Rămâne oprit până îl pornești din nou.",
       "changed": "Fișierul pluginului Mumble {{name}} s-a modificat după ce l-ai aprobat. Nu pornește până nu îl verifici și îl aprobi din nou.",
-      "runningPositions": "Pluginul Mumble {{name}} rulează și furnizează poziții."
+      "runningPositions": "Pluginul Mumble {{name}} rulează și furnizează poziții.",
+      "audioTooSlow": "Accesul audio al pluginului Mumble {{name}} a fost oprit: pluginul a fost prea lent. Pluginul continuă să ruleze."
     },
     "announce": {
       "installed": "Pluginul Mumble {{name}} a fost instalat. Este oprit.",
@@ -848,7 +850,7 @@
       "remove": "Elimină",
       "author": "de {{author}}",
       "file": "Fișier {{file}} · {{size}}",
-      "audioNote": "Funcțiile audio ale acestui plugin nu sunt încă acceptate"
+      "audioAgain": "Pornește din nou accesul audio"
     },
     "fingerprint": {
       "label": "Amprentă",
@@ -919,7 +921,9 @@
       "positional": "Date de poziție",
       "positionalHint": "Citirea poziției dintr-un joc pentru audio pozițional.",
       "positionalNote": "Unele sisteme anti-cheat pot semnala pluginurile care citesc memoria jocului; dezactivează asta pentru jocurile cu anti-cheat strict.",
-      "audio": "Acces audio (încă neacceptat)"
+      "audio": "Acces audio",
+      "audioHint": "Aude microfonul tău și pe toți cei pe care îi auzi și le poate modifica pe amândouă. Adaugă o întârziere de 10 ms cât timp este pornit.",
+      "audioTooSlow": "Accesul audio a fost oprit: pluginul a fost prea lent"
     },
     "update": {
       "available": "Pluginul spune că este disponibilă o actualizare",
@@ -927,6 +931,11 @@
       "copied": "Copiat",
       "copyFailed": "Adresa nu a putut fi copiată.",
       "note": "Mumcord nu descarcă niciodată actualizări. Obține singur fișierul nou și instalează-l aici."
+    },
+    "audioConfirm": {
+      "title": "Pornești accesul audio pentru {{name}}?",
+      "text": "Acest plugin va auzi microfonul tău și pe toți cei pe care îi auzi și le poate modifica pe amândouă.",
+      "confirm": "Pornește accesul audio"
     }
   },
   "servers": {

@@ -823,7 +823,8 @@
       "stoppedAfterCrash": "Zaustavljeno nakon rušenja",
       "notResponding": "Ne odgovara",
       "changed": "Promijenjeno nakon tvog odobrenja",
-      "runningPositions": "Radi · isporučuje položaje"
+      "runningPositions": "Radi · isporučuje položaje",
+      "audioTooSlow": "Radi · pristup zvuku isključen"
     },
     "statusLong": {
       "off": "Mumble dodatak {{name}} je isključen.",
@@ -834,7 +835,8 @@
       "stoppedAfterCrash": "Mumble dodatak {{name}} zaustavio se nakon rušenja. Ostaje isključen dok ga ponovno ne uključiš.",
       "notResponding": "Mumble dodatak {{name}} nije odgovorio i zaustavljen je. Ostaje isključen dok ga ponovno ne uključiš.",
       "changed": "Datoteka Mumble dodatka {{name}} promijenila se nakon tvog odobrenja. Neće se pokrenuti dok ga ponovno ne pregledaš i odobriš.",
-      "runningPositions": "Mumble dodatak {{name}} radi i isporučuje položaje."
+      "runningPositions": "Mumble dodatak {{name}} radi i isporučuje položaje.",
+      "audioTooSlow": "Pristup zvuku Mumble dodatka {{name}} je isključen: dodatak je bio prespor. Dodatak i dalje radi."
     },
     "announce": {
       "installed": "Mumble dodatak {{name}} je instaliran. Isključen je.",
@@ -848,7 +850,7 @@
       "remove": "Ukloni",
       "author": "autor: {{author}}",
       "file": "Datoteka {{file}} · {{size}}",
-      "audioNote": "Audio značajke ovog dodatka još nisu podržane"
+      "audioAgain": "Ponovno uključi pristup zvuku"
     },
     "fingerprint": {
       "label": "Otisak",
@@ -919,7 +921,9 @@
       "positional": "Podaci o položaju",
       "positionalHint": "Čitati položaj u igri za pozicijski zvuk.",
       "positionalNote": "Neki sustavi protiv varanja mogu označiti dodatke koji čitaju memoriju igre; isključite ovo za igre sa strogom zaštitom.",
-      "audio": "Pristup zvuku (još nije podržano)"
+      "audio": "Pristup zvuku",
+      "audioHint": "Čuje vaš mikrofon i sve koje vi čujete te može mijenjati oboje. Dok je uključen, dodaje kašnjenje od 10 ms.",
+      "audioTooSlow": "Pristup zvuku je isključen: dodatak je bio prespor"
     },
     "update": {
       "available": "Dodatak javlja da je dostupno ažuriranje",
@@ -927,6 +931,11 @@
       "copied": "Kopirano",
       "copyFailed": "Adresu nije bilo moguće kopirati.",
       "note": "Mumcord nikad ne preuzima ažuriranja. Sami nabavite novu datoteku i instalirajte je ovdje."
+    },
+    "audioConfirm": {
+      "title": "Uključiti pristup zvuku za {{name}}?",
+      "text": "Ovaj dodatak čut će vaš mikrofon i sve koje vi čujete te može mijenjati oboje.",
+      "confirm": "Uključi pristup zvuku"
     }
   },
   "servers": {

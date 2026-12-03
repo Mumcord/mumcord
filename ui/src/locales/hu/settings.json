@@ -815,7 +815,8 @@
       "stoppedAfterCrash": "Összeomlás után leállt",
       "notResponding": "Nem válaszol",
       "changed": "A jóváhagyásod óta megváltozott",
-      "runningPositions": "Fut · pozíciókat szolgáltat"
+      "runningPositions": "Fut · pozíciókat szolgáltat",
+      "audioTooSlow": "Fut · hanghozzáférés kikapcsolva"
     },
     "statusLong": {
       "off": "A(z) {{name}} Mumble-bővítmény ki van kapcsolva.",
@@ -826,7 +827,8 @@
       "stoppedAfterCrash": "A(z) {{name}} Mumble-bővítmény összeomlás után leállt. Kikapcsolva marad, amíg újra be nem kapcsolod.",
       "notResponding": "A(z) {{name}} Mumble-bővítmény nem válaszolt, ezért leállítottuk. Kikapcsolva marad, amíg újra be nem kapcsolod.",
       "changed": "A(z) {{name}} Mumble-bővítmény fájlja megváltozott a jóváhagyásod óta. Addig nem indul el, amíg újra át nem nézed és jóvá nem hagyod.",
-      "runningPositions": "A(z) {{name}} Mumble-bővítmény fut és pozíciókat szolgáltat."
+      "runningPositions": "A(z) {{name}} Mumble-bővítmény fut és pozíciókat szolgáltat.",
+      "audioTooSlow": "A(z) {{name}} Mumble-bővítmény hanghozzáférése ki lett kapcsolva: a bővítmény túl lassú volt. A bővítmény tovább fut."
     },
     "announce": {
       "installed": "A(z) {{name}} Mumble-bővítmény telepítve lett. Ki van kapcsolva.",
@@ -840,7 +842,7 @@
       "remove": "Eltávolítás",
       "author": "készítette: {{author}}",
       "file": "Fájl: {{file}} · {{size}}",
-      "audioNote": "A bővítmény hangfunkciói még nem támogatottak"
+      "audioAgain": "Hanghozzáférés újbóli bekapcsolása"
     },
     "fingerprint": {
       "label": "Ujjlenyomat",
@@ -911,7 +913,9 @@
       "positional": "Pozícióadatok",
       "positionalHint": "A játékbeli pozíció olvasása térhatású hanghoz.",
       "positionalNote": "A játék memóriáját olvasó bővítményeket egyes csalásgátlók megjelölhetik; szigorú csalásgátlóval rendelkező játékoknál kapcsold ki.",
-      "audio": "Hanghozzáférés (még nem támogatott)"
+      "audio": "Hanghozzáférés",
+      "audioHint": "Hallja a mikrofonodat és mindenkit, akit te hallasz, és mindkettőt módosíthatja. Bekapcsolva 10 ms késleltetést ad hozzá.",
+      "audioTooSlow": "A hanghozzáférés ki lett kapcsolva: a bővítmény túl lassú volt"
     },
     "update": {
       "available": "A bővítmény szerint frissítés érhető el",
@@ -919,6 +923,11 @@
       "copied": "Másolva",
       "copyFailed": "A címet nem sikerült másolni.",
       "note": "A Mumcord soha nem tölt le frissítéseket. Szerezd be magad az új fájlt, és telepítsd itt."
+    },
+    "audioConfirm": {
+      "title": "Bekapcsolod a hanghozzáférést ehhez: {{name}}?",
+      "text": "Ez a bővítmény hallani fogja a mikrofonodat és mindenkit, akit te hallasz, és mindkettőt módosíthatja.",
+      "confirm": "Hanghozzáférés bekapcsolása"
     }
   },
   "servers": {

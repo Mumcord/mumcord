@@ -807,7 +807,8 @@
       "stoppedAfterCrash": "崩溃后已停止",
       "notResponding": "无响应",
       "changed": "自你批准后已更改",
-      "runningPositions": "运行中 · 正在提供位置"
+      "runningPositions": "运行中 · 正在提供位置",
+      "audioTooSlow": "运行中 · 音频访问已关闭"
     },
     "statusLong": {
       "off": "Mumble 插件 {{name}} 已关闭。",
@@ -818,7 +819,8 @@
       "stoppedAfterCrash": "Mumble 插件 {{name}} 在崩溃后已停止。在你再次开启之前它会保持关闭。",
       "notResponding": "Mumble 插件 {{name}} 没有响应，已被停止。在你再次开启之前它会保持关闭。",
       "changed": "Mumble 插件 {{name}} 的文件在你批准后发生了更改。在你重新审查并批准之前，它不会启动。",
-      "runningPositions": "Mumble 插件 {{name}} 正在运行并提供位置。"
+      "runningPositions": "Mumble 插件 {{name}} 正在运行并提供位置。",
+      "audioTooSlow": "Mumble 插件 {{name}} 的音频访问已关闭：插件太慢。插件会继续运行。"
     },
     "announce": {
       "installed": "Mumble 插件 {{name}} 已安装。它处于关闭状态。",
@@ -832,7 +834,7 @@
       "remove": "移除",
       "author": "作者：{{author}}",
       "file": "文件 {{file}} · {{size}}",
-      "audioNote": "此插件的音频功能暂不支持"
+      "audioAgain": "再次开启音频访问"
     },
     "fingerprint": {
       "label": "指纹",
@@ -903,7 +905,9 @@
       "positional": "位置数据",
       "positionalHint": "读取游戏中的位置以用于位置音频。",
       "positionalNote": "读取游戏内存的插件可能会被某些反作弊系统标记；对反作弊严格的游戏请关闭此项。",
-      "audio": "音频访问（尚不支持）"
+      "audio": "音频访问",
+      "audioHint": "可以听到你的麦克风和你听到的所有人，并可以更改这两者。开启期间会增加 10 毫秒延迟。",
+      "audioTooSlow": "音频访问已关闭：插件太慢"
     },
     "update": {
       "available": "插件表示有可用更新",
@@ -911,6 +915,11 @@
       "copied": "已复制",
       "copyFailed": "无法复制该地址。",
       "note": "Mumcord 从不下载更新。请自行获取新文件并在此安装。"
+    },
+    "audioConfirm": {
+      "title": "为 {{name}} 开启音频访问？",
+      "text": "此插件将听到你的麦克风和你听到的所有人，并可以更改这两者。",
+      "confirm": "开启音频访问"
     }
   },
   "servers": {

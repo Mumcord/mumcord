@@ -815,7 +815,8 @@
       "stoppedAfterCrash": "Stopped after a crash",
       "notResponding": "Not responding",
       "changed": "Changed since you approved it",
-      "runningPositions": "Running · delivering positions"
+      "runningPositions": "Running · delivering positions",
+      "audioTooSlow": "Running · audio access turned off"
     },
     "statusLong": {
       "off": "The Mumble plugin {{name}} is off.",
@@ -826,7 +827,8 @@
       "stoppedAfterCrash": "The Mumble plugin {{name}} stopped after a crash. It stays off until you turn it on again.",
       "notResponding": "The Mumble plugin {{name}} did not respond and was stopped. It stays off until you turn it on again.",
       "changed": "The file of the Mumble plugin {{name}} changed since you approved it. It is not started until you review and approve it again.",
-      "runningPositions": "The Mumble plugin {{name}} is running and delivering positions."
+      "runningPositions": "The Mumble plugin {{name}} is running and delivering positions.",
+      "audioTooSlow": "Audio access of the Mumble plugin {{name}} was turned off: the plugin was too slow. The plugin keeps running."
     },
     "announce": {
       "installed": "The Mumble plugin {{name}} was installed. It is off.",
@@ -840,7 +842,7 @@
       "remove": "Remove",
       "author": "by {{author}}",
       "file": "File {{file}} · {{size}}",
-      "audioNote": "Audio features of this plugin are not supported yet"
+      "audioAgain": "Turn audio access on again"
     },
     "fingerprint": {
       "label": "Fingerprint",
@@ -911,7 +913,9 @@
       "positional": "Positional data",
       "positionalHint": "Read a game's position for positional audio.",
       "positionalNote": "Plugins that read game memory may be flagged by some anti-cheat systems; turn this off for games with strict anti-cheat.",
-      "audio": "Audio access (not supported yet)"
+      "audio": "Audio access",
+      "audioHint": "Hear your microphone and everyone you hear, and change both. Adds 10 ms of delay while it is on.",
+      "audioTooSlow": "Audio access was turned off: the plugin was too slow"
     },
     "update": {
       "available": "The plugin says an update is available",
@@ -919,6 +923,11 @@
       "copied": "Copied",
       "copyFailed": "The address could not be copied.",
       "note": "Mumcord never downloads updates. Get the new file yourself and install it here."
+    },
+    "audioConfirm": {
+      "title": "Turn on audio access for {{name}}?",
+      "text": "This plugin will hear your microphone and everyone you hear, and can change both.",
+      "confirm": "Turn on audio access"
     }
   },
   "servers": {

@@ -831,7 +831,8 @@
       "stoppedAfterCrash": "Zatrzymana po awarii",
       "notResponding": "Nie odpowiada",
       "changed": "Zmieniona od zatwierdzenia",
-      "runningPositions": "Działa · dostarcza pozycje"
+      "runningPositions": "Działa · dostarcza pozycje",
+      "audioTooSlow": "Działa · dostęp do dźwięku wyłączony"
     },
     "statusLong": {
       "off": "Wtyczka Mumble {{name}} jest wyłączona.",
@@ -842,7 +843,8 @@
       "stoppedAfterCrash": "Wtyczka Mumble {{name}} zatrzymała się po awarii. Pozostaje wyłączona, dopóki jej ponownie nie włączysz.",
       "notResponding": "Wtyczka Mumble {{name}} nie odpowiedziała i została zatrzymana. Pozostaje wyłączona, dopóki jej ponownie nie włączysz.",
       "changed": "Plik wtyczki Mumble {{name}} zmienił się od chwili jej zatwierdzenia. Nie zostanie uruchomiona, dopóki jej ponownie nie przejrzysz i nie zatwierdzisz.",
-      "runningPositions": "Wtyczka Mumble {{name}} działa i dostarcza pozycje."
+      "runningPositions": "Wtyczka Mumble {{name}} działa i dostarcza pozycje.",
+      "audioTooSlow": "Dostęp do dźwięku wtyczki Mumble {{name}} został wyłączony: wtyczka była zbyt wolna. Wtyczka nadal działa."
     },
     "announce": {
       "installed": "Zainstalowano wtyczkę Mumble {{name}}. Jest wyłączona.",
@@ -856,7 +858,7 @@
       "remove": "Usuń",
       "author": "autor: {{author}}",
       "file": "Plik {{file}} · {{size}}",
-      "audioNote": "Funkcje audio tej wtyczki nie są jeszcze obsługiwane"
+      "audioAgain": "Włącz ponownie dostęp do dźwięku"
     },
     "fingerprint": {
       "label": "Odcisk palca",
@@ -927,7 +929,9 @@
       "positional": "Dane pozycji",
       "positionalHint": "Odczytywać pozycję w grze dla dźwięku pozycyjnego.",
       "positionalNote": "Wtyczki czytające pamięć gry mogą zostać oznaczone przez niektóre systemy anty-cheat; wyłącz to w grach z rygorystycznym anty-cheatem.",
-      "audio": "Dostęp do dźwięku (jeszcze nieobsługiwany)"
+      "audio": "Dostęp do dźwięku",
+      "audioHint": "Słyszy twój mikrofon i wszystkich, których słyszysz, i może zmieniać jedno i drugie. Gdy jest włączony, dodaje 10 ms opóźnienia.",
+      "audioTooSlow": "Dostęp do dźwięku został wyłączony: wtyczka była zbyt wolna"
     },
     "update": {
       "available": "Wtyczka informuje, że dostępna jest aktualizacja",
@@ -935,6 +939,11 @@
       "copied": "Skopiowano",
       "copyFailed": "Nie udało się skopiować adresu.",
       "note": "Mumcord nigdy nie pobiera aktualizacji. Pobierz nowy plik samodzielnie i zainstaluj go tutaj."
+    },
+    "audioConfirm": {
+      "title": "Włączyć dostęp do dźwięku dla {{name}}?",
+      "text": "Ta wtyczka będzie słyszeć twój mikrofon i wszystkich, których słyszysz, i może zmieniać jedno i drugie.",
+      "confirm": "Włącz dostęp do dźwięku"
     }
   },
   "servers": {

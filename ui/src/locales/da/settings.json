@@ -815,7 +815,8 @@
       "stoppedAfterCrash": "Stoppet efter et nedbrud",
       "notResponding": "Svarer ikke",
       "changed": "Ændret siden du godkendte det",
-      "runningPositions": "Kører · leverer positioner"
+      "runningPositions": "Kører · leverer positioner",
+      "audioTooSlow": "Kører · lydadgang slået fra"
     },
     "statusLong": {
       "off": "Mumble-pluginet {{name}} er slået fra.",
@@ -826,7 +827,8 @@
       "stoppedAfterCrash": "Mumble-pluginet {{name}} stoppede efter et nedbrud. Det forbliver slået fra, indtil du slår det til igen.",
       "notResponding": "Mumble-pluginet {{name}} svarede ikke og blev stoppet. Det forbliver slået fra, indtil du slår det til igen.",
       "changed": "Filen til Mumble-pluginet {{name}} er ændret, siden du godkendte det. Det startes ikke, før du har gennemgået og godkendt det igen.",
-      "runningPositions": "Mumble-pluginet {{name}} kører og leverer positioner."
+      "runningPositions": "Mumble-pluginet {{name}} kører og leverer positioner.",
+      "audioTooSlow": "Lydadgangen for Mumble-pluginet {{name}} blev slået fra: pluginet var for langsomt. Pluginet kører videre."
     },
     "announce": {
       "installed": "Mumble-pluginet {{name}} blev installeret. Det er slået fra.",
@@ -840,7 +842,7 @@
       "remove": "Fjern",
       "author": "af {{author}}",
       "file": "Fil {{file}} · {{size}}",
-      "audioNote": "Lydfunktioner i dette plugin understøttes endnu ikke"
+      "audioAgain": "Slå lydadgang til igen"
     },
     "fingerprint": {
       "label": "Fingeraftryk",
@@ -911,7 +913,9 @@
       "positional": "Positionsdata",
       "positionalHint": "Læse positionen i et spil til positionel lyd.",
       "positionalNote": "Plugins, der læser spillets hukommelse, kan blive markeret af visse anti-snyd-systemer; slå dette fra i spil med streng anti-snyd.",
-      "audio": "Lydadgang (understøttes endnu ikke)"
+      "audio": "Lydadgang",
+      "audioHint": "Hører din mikrofon og alle, du hører, og kan ændre begge. Tilføjer 10 ms forsinkelse, mens den er slået til.",
+      "audioTooSlow": "Lydadgang blev slået fra: pluginet var for langsomt"
     },
     "update": {
       "available": "Pluginet siger, at der er en opdatering",
@@ -919,6 +923,11 @@
       "copied": "Kopieret",
       "copyFailed": "Adressen kunne ikke kopieres.",
       "note": "Mumcord henter aldrig opdateringer. Hent selv den nye fil, og installer den her."
+    },
+    "audioConfirm": {
+      "title": "Slå lydadgang til for {{name}}?",
+      "text": "Dette plugin vil høre din mikrofon og alle, du hører, og kan ændre begge.",
+      "confirm": "Slå lydadgang til"
     }
   },
   "servers": {

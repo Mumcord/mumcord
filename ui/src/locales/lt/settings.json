@@ -831,7 +831,8 @@
       "stoppedAfterCrash": "Sustojo po strigimo",
       "notResponding": "Neatsako",
       "changed": "Pakeistas, kai jį patvirtinai",
-      "runningPositions": "Veikia · teikia pozicijas"
+      "runningPositions": "Veikia · teikia pozicijas",
+      "audioTooSlow": "Veikia · prieiga prie garso išjungta"
     },
     "statusLong": {
       "off": "Mumble papildinys {{name}} išjungtas.",
@@ -842,7 +843,8 @@
       "stoppedAfterCrash": "Mumble papildinys {{name}} sustojo po strigimo. Jis lieka išjungtas, kol vėl jį įjungsi.",
       "notResponding": "Mumble papildinys {{name}} neatsakė ir buvo sustabdytas. Jis lieka išjungtas, kol vėl jį įjungsi.",
       "changed": "Mumble papildinio {{name}} failas pasikeitė, kai jį patvirtinai. Jis nepaleidžiamas, kol jo vėl neperžiūrėsi ir nepatvirtinsi.",
-      "runningPositions": "Mumble papildinys {{name}} veikia ir teikia pozicijas."
+      "runningPositions": "Mumble papildinys {{name}} veikia ir teikia pozicijas.",
+      "audioTooSlow": "Mumble papildinio {{name}} prieiga prie garso išjungta: papildinys buvo per lėtas. Papildinys toliau veikia."
     },
     "announce": {
       "installed": "Mumble papildinys {{name}} įdiegtas. Jis išjungtas.",
@@ -856,7 +858,7 @@
       "remove": "Pašalinti",
       "author": "Autorius: {{author}}",
       "file": "Failas {{file}} · {{size}}",
-      "audioNote": "Šio papildinio garso funkcijos kol kas nepalaikomos"
+      "audioAgain": "Vėl įjungti prieigą prie garso"
     },
     "fingerprint": {
       "label": "Atspaudas",
@@ -927,7 +929,9 @@
       "positional": "Pozicijos duomenys",
       "positionalHint": "Skaityti poziciją žaidime erdviniam garsui.",
       "positionalNote": "Kai kurios apsaugos nuo sukčiavimo sistemos gali pažymėti papildinius, skaitančius žaidimo atmintį; išjunkite tai žaidimuose su griežta apsauga.",
-      "audio": "Prieiga prie garso (dar nepalaikoma)"
+      "audio": "Prieiga prie garso",
+      "audioHint": "Girdi jūsų mikrofoną ir visus, kuriuos girdite jūs, ir gali keisti abu. Kol įjungta, prideda 10 ms delsą.",
+      "audioTooSlow": "Prieiga prie garso išjungta: papildinys buvo per lėtas"
     },
     "update": {
       "available": "Papildinys praneša, kad yra atnaujinimas",
@@ -935,6 +939,11 @@
       "copied": "Nukopijuota",
       "copyFailed": "Adreso nukopijuoti nepavyko.",
       "note": "Mumcord niekada neatsisiunčia atnaujinimų. Naują failą gaukite patys ir įdiekite čia."
+    },
+    "audioConfirm": {
+      "title": "Įjungti prieigą prie garso papildiniui {{name}}?",
+      "text": "Šis papildinys girdės jūsų mikrofoną ir visus, kuriuos girdite jūs, ir galės keisti abu.",
+      "confirm": "Įjungti prieigą prie garso"
     }
   },
   "servers": {

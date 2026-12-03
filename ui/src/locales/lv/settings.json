@@ -823,7 +823,8 @@
       "stoppedAfterCrash": "Apturēts pēc avārijas",
       "notResponding": "Neatbild",
       "changed": "Mainīts pēc tavas apstiprināšanas",
-      "runningPositions": "Darbojas · sniedz pozīcijas"
+      "runningPositions": "Darbojas · sniedz pozīcijas",
+      "audioTooSlow": "Darbojas · piekļuve audio izslēgta"
     },
     "statusLong": {
       "off": "Mumble spraudnis {{name}} ir izslēgts.",
@@ -834,7 +835,8 @@
       "stoppedAfterCrash": "Mumble spraudnis {{name}} apstājās pēc avārijas. Tas paliek izslēgts, līdz to atkal ieslēgsi.",
       "notResponding": "Mumble spraudnis {{name}} nereaģēja un tika apturēts. Tas paliek izslēgts, līdz to atkal ieslēgsi.",
       "changed": "Mumble spraudņa {{name}} fails ir mainījies pēc tam, kad to apstiprināji. Tas netiek startēts, līdz to atkal pārskatīsi un apstiprināsi.",
-      "runningPositions": "Mumble spraudnis {{name}} darbojas un sniedz pozīcijas."
+      "runningPositions": "Mumble spraudnis {{name}} darbojas un sniedz pozīcijas.",
+      "audioTooSlow": "Mumble spraudņa {{name}} piekļuve audio tika izslēgta: spraudnis bija pārāk lēns. Spraudnis turpina darboties."
     },
     "announce": {
       "installed": "Mumble spraudnis {{name}} tika instalēts. Tas ir izslēgts.",
@@ -848,7 +850,7 @@
       "remove": "Noņemt",
       "author": "Autors: {{author}}",
       "file": "Fails {{file}} · {{size}}",
-      "audioNote": "Šī spraudņa audio funkcijas vēl netiek atbalstītas"
+      "audioAgain": "Atkal ieslēgt piekļuvi audio"
     },
     "fingerprint": {
       "label": "Pirkstu nospiedums",
@@ -919,7 +921,9 @@
       "positional": "Pozīcijas dati",
       "positionalHint": "Lasīt pozīciju spēlē telpiskajai skaņai.",
       "positionalNote": "Daži pretkrāpšanas risinājumi var atzīmēt spraudņus, kas lasa spēles atmiņu; izslēdziet to spēlēm ar stingru pretkrāpšanu.",
-      "audio": "Piekļuve audio (vēl netiek atbalstīta)"
+      "audio": "Piekļuve audio",
+      "audioHint": "Dzird jūsu mikrofonu un visus, ko dzirdat jūs, un var mainīt abus. Kamēr ieslēgta, pievieno 10 ms aizkavi.",
+      "audioTooSlow": "Piekļuve audio tika izslēgta: spraudnis bija pārāk lēns"
     },
     "update": {
       "available": "Spraudnis ziņo, ka pieejams atjauninājums",
@@ -927,6 +931,11 @@
       "copied": "Nokopēts",
       "copyFailed": "Adresi neizdevās nokopēt.",
       "note": "Mumcord nekad nelejupielādē atjauninājumus. Iegūstiet jauno failu paši un instalējiet to šeit."
+    },
+    "audioConfirm": {
+      "title": "Vai ieslēgt piekļuvi audio spraudnim {{name}}?",
+      "text": "Šis spraudnis dzirdēs jūsu mikrofonu un visus, ko dzirdat jūs, un varēs mainīt abus.",
+      "confirm": "Ieslēgt piekļuvi audio"
     }
   },
   "servers": {

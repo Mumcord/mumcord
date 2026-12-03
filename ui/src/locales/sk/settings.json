@@ -831,7 +831,8 @@
       "stoppedAfterCrash": "Zastavený po páde",
       "notResponding": "Neodpovedá",
       "changed": "Zmenený od schválenia",
-      "runningPositions": "Beží · dodáva polohy"
+      "runningPositions": "Beží · dodáva polohy",
+      "audioTooSlow": "Beží · prístup k zvuku vypnutý"
     },
     "statusLong": {
       "off": "Doplnok Mumble {{name}} je vypnutý.",
@@ -842,7 +843,8 @@
       "stoppedAfterCrash": "Doplnok Mumble {{name}} sa zastavil po páde. Zostane vypnutý, kým ho znova nezapneš.",
       "notResponding": "Doplnok Mumble {{name}} neodpovedal a bol zastavený. Zostane vypnutý, kým ho znova nezapneš.",
       "changed": "Súbor doplnku Mumble {{name}} sa zmenil od chvíle, keď si ho schválil(a). Nespustí sa, kým ho znova neskontroluješ a neschváliš.",
-      "runningPositions": "Plugin Mumble {{name}} beží a dodáva polohy."
+      "runningPositions": "Plugin Mumble {{name}} beží a dodáva polohy.",
+      "audioTooSlow": "Prístup k zvuku doplnku Mumble {{name}} bol vypnutý: doplnok bol príliš pomalý. Doplnok ďalej beží."
     },
     "announce": {
       "installed": "Doplnok Mumble {{name}} bol nainštalovaný. Je vypnutý.",
@@ -856,7 +858,7 @@
       "remove": "Odstrániť",
       "author": "od {{author}}",
       "file": "Súbor {{file}} · {{size}}",
-      "audioNote": "Zvukové funkcie tohto doplnku zatiaľ nie sú podporované"
+      "audioAgain": "Znova zapnúť prístup k zvuku"
     },
     "fingerprint": {
       "label": "Odtlačok",
@@ -927,7 +929,9 @@
       "positional": "Polohové údaje",
       "positionalHint": "Čítať polohu v hre pre priestorový zvuk.",
       "positionalNote": "Pluginy, ktoré čítajú pamäť hry, môžu niektoré anti-cheat systémy označiť; pri hrách s prísnym anti-cheatom to vypnite.",
-      "audio": "Prístup k zvuku (zatiaľ nepodporovaný)"
+      "audio": "Prístup k zvuku",
+      "audioHint": "Počuje váš mikrofón aj všetkých, ktorých počujete, a môže oboje meniť. Kým je zapnutý, pridáva oneskorenie 10 ms.",
+      "audioTooSlow": "Prístup k zvuku bol vypnutý: doplnok bol príliš pomalý"
     },
     "update": {
       "available": "Plugin hlási, že je dostupná aktualizácia",
@@ -935,6 +939,11 @@
       "copied": "Skopírované",
       "copyFailed": "Adresu sa nepodarilo skopírovať.",
       "note": "Mumcord nikdy nesťahuje aktualizácie. Nový súbor si zaobstarajte sami a nainštalujte ho tu."
+    },
+    "audioConfirm": {
+      "title": "Zapnúť prístup k zvuku pre {{name}}?",
+      "text": "Tento doplnok bude počuť váš mikrofón aj všetkých, ktorých počujete, a môže oboje meniť.",
+      "confirm": "Zapnúť prístup k zvuku"
     }
   },
   "servers": {
