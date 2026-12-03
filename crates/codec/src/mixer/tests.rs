@@ -1160,7 +1160,11 @@ fn the_record_tap_hands_each_person_over_separately() {
             .unwrap_or(0)
     };
     let count = |session: u32| frames.iter().filter(|f| f.session == session).count();
-    assert!(count(SESSION) >= 40 && count(SESSION + 1) >= 40, "{}", frames.len());
+    assert!(
+        count(SESSION) >= 40 && count(SESSION + 1) >= 40,
+        "{}",
+        frames.len()
+    );
     assert!(peak(SESSION) > 8000, "loud peak {}", peak(SESSION));
     assert!(peak(SESSION + 1) < 3000, "quiet peak {}", peak(SESSION + 1));
 }
@@ -1185,7 +1189,8 @@ fn mixing_with_a_running_recording_does_not_allocate() {
         mixer.mix(&mut left, &mut right, None, now, &mut |_| {});
     }
     assert_eq!(crate::dsp::tests::allocations(), before);
-    let sessions: std::collections::HashSet<u32> =
-        std::iter::from_fn(|| frames.pop().ok()).map(|f| f.session).collect();
+    let sessions: std::collections::HashSet<u32> = std::iter::from_fn(|| frames.pop().ok())
+        .map(|f| f.session)
+        .collect();
     assert_eq!(sessions.len(), people.len());
 }
