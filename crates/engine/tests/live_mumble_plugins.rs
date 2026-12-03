@@ -25,10 +25,13 @@ use std::process::Command;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::Duration;
 
+use mumbot::protocol::Event as BotEvent;
 use mumbot::protocol::proto;
 use mumbot::voice::{BotVoice, Clip, PlayOptions};
 use mumbot::{Bot, BotConfig, UserCheck, env};
-use mumcord_engine::mumble_plugins::{MumblePluginManager, MumblePluginState};
+use mumcord_engine::mumble_plugins::{
+    MumblePluginManager, MumblePluginPermission, MumblePluginState,
+};
 use mumcord_engine::{
     Engine, EngineEvent, EventReceiver, PasswordChange, SecretStore, ServerFields, ServerId,
     Snapshot,
@@ -184,6 +187,19 @@ impl ResultFile {
         self.wait_count(line, 1).await;
     }
 
+    /// Waits for a line that starts with `start`.
+    async fn wait_start(&self, start: &str) {
+        let deadline = tokio::time::Instant::now() + WAIT;
+        while !self.lines().iter().any(|l| l.starts_with(start)) {
+            assert!(
+                tokio::time::Instant::now() < deadline,
+                "timed out waiting for {start:?}; the plugin wrote: {:#?}",
+                self.lines()
+            );
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    }
+
     /// Waits for the plugin's `round`th series of API calls (it makes one after every
     /// `mumble_onServerSynchronized`) and returns its answers by function.
     async fn answers(&self, round: usize) -> HashMap<String, String> {
@@ -240,6 +256,11 @@ struct Run {
 impl Run {
     /// An engine with the test plugin installed, switched on and running in `mode`.
     async fn start(name: &str, mode: &str) -> Self {
+        Self::start_with(name, mode, &[]).await
+    }
+
+    /// Like `start`, with these permission switches on before the plugin starts.
+    async fn start_with(name: &str, mode: &str, permissions: &[MumblePluginPermission]) -> Self {
         let fixtures = fixtures();
         let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
         let _ = std::fs::remove_dir_all(&dir);
@@ -308,6 +329,12 @@ impl Run {
             server: server.id,
             dir,
         };
+        for permission in permissions {
+            run.manager
+                .set_permission(PLUGIN, *permission, true)
+                .await
+                .expect("switch on");
+        }
         run.manager.set_enabled(PLUGIN, true).await.expect("enable");
         run.wait_state(MumblePluginState::Running).await;
         run
@@ -595,20 +622,14 @@ async fn a_plugin_sees_the_events_and_the_state_of_the_server() {
     for (function, expected) in expected {
         assert_eq!(first[function], expected, "{function} after the sync");
     }
-    // Functions of later phases answer an error, write nothing, and the plugin goes on
-    // (AC-19.8).
-    for function in [
-        "requestLocalUserMute",
-        "requestUserMove",
-        "getMumbleSetting_int",
-        "sendData",
-        "playSample",
-    ] {
-        assert_eq!(
-            first[function], "-1 -",
-            "{function} belongs to a later phase"
-        );
+    // Functions behind a switch that is off answer an error and write nothing, and the plugin
+    // goes on (AC-19.8, AC-19.20 off). Voice hold has no counterpart in Mumcord.
+    for function in ["requestLocalUserMute", "requestUserMove", "sendData"] {
+        assert_eq!(first[function], "-1 -", "{function} needs its switch");
     }
+    assert_eq!(first["getMumbleSetting_int"], "14 -");
+    // No switch, but the file does not exist.
+    assert_eq!(first["playSample"], "8 -");
     assert_eq!(run.state().await, MumblePluginState::Running);
 
     // The own comment, to be read back in the next round.
@@ -901,6 +922,121 @@ async fn a_plugin_that_crashes_on_a_join_leaves_the_engine_connected() {
     .await
     .expect("the engine still acts on the server");
     assert_eq!(run.state().await, MumblePluginState::StoppedAfterCrash);
+    bob.disconnect().await.expect("Bob leaves");
+    run.engine.disconnect(run.server);
+    run.manager.shutdown().await;
+}
+
+/// AC-19.20 (on): with "Act for me" the plugin's requests take effect like the user's own:
+/// the second client sees the comment the plugin set, and the settings show its values.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs a private testenv v15 (MUMCORD_LIVE=1)"]
+async fn act_for_me_acts_on_the_server_like_the_user() {
+    if !live() {
+        return;
+    }
+    Log::capture();
+    let mut run = Run::start_with(
+        "live_mumble_plugins_act",
+        "actions",
+        &[MumblePluginPermission::Act],
+    )
+    .await;
+    let bob = Bot::connect(run.bot(BOB)).await.expect("Bob");
+    run.connect().await;
+    run.result.wait_start("api playSample:null").await;
+    let answers = run.result.lines();
+    let code = |name: &str| {
+        answers
+            .iter()
+            .find(|l| l.starts_with(&format!("api {name} ")))
+            .cloned()
+            .unwrap_or_default()
+    };
+    assert!(code("requestLocalUserMute").starts_with("api requestLocalUserMute 0"));
+    assert!(code("requestSetLocalUserComment").starts_with("api requestSetLocalUserComment 0"));
+    bob.wait_user(
+        ME,
+        &UserCheck {
+            comment_contains: Some("from the plugin".into()),
+            ..UserCheck::default()
+        },
+    )
+    .await
+    .expect("Bob sees the comment the plugin set");
+    let settings = run.engine.settings().expect("settings");
+    assert!((settings.positional.max_distance - 40.0).abs() < f32::EPSILON);
+    bob.disconnect().await.expect("Bob leaves");
+    run.engine.disconnect(run.server);
+    run.manager.shutdown().await;
+}
+
+/// AC-19.21 to AC-19.23 between the engine and a second client: the plugin's own data
+/// arrives, `mumcord.` ids never leave with the plugin's payload and never reach the plugin,
+/// and a flood is held to the burst.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs a private testenv v15 (MUMCORD_LIVE=1)"]
+async fn plugin_data_goes_both_ways_without_mumcord_ids() {
+    if !live() {
+        return;
+    }
+    Log::capture();
+    let mut run = Run::start_with(
+        "live_mumble_plugins_data",
+        "messages",
+        &[MumblePluginPermission::Messages],
+    )
+    .await;
+    let bob = Bot::connect(run.bot(BOB)).await.expect("Bob");
+    let mut seen = bob.subscribe();
+    run.connect().await;
+    run.result.wait_start("api sendData:flood").await;
+    let me = bob
+        .wait_user(ME, &UserCheck::default())
+        .await
+        .expect("the engine is there")
+        .session;
+    let mut received = Vec::new();
+    let until = tokio::time::Instant::now() + Duration::from_secs(8);
+    while let Ok(Ok(event)) = tokio::time::timeout_at(until, seen.recv()).await {
+        if let BotEvent::PluginData(data) = event
+            && data.sender == Some(me)
+        {
+            received.push((data.data_id.clone(), data.data.to_vec()));
+        }
+    }
+    assert!(
+        received.contains(&("test.chat".to_owned(), b"hello".to_vec())),
+        "{received:?}"
+    );
+    assert!(!received.iter().any(|(id, _)| id == "MUMCORD.p.dice"));
+    assert!(
+        !received
+            .iter()
+            .any(|(id, data)| id == "mumcord.hello" && data == b"hello")
+    );
+    let flood = received.iter().filter(|(id, _)| id == "test.flood").count();
+    assert!(flood <= 4, "{flood} flood messages left the client");
+
+    let bob_session = bob.own_user().expect("Bob").session;
+    bob.handle()
+        .send_plugin_data(&[me], "mumcord.hello", b"forged".to_vec())
+        .expect("send");
+    bob.handle()
+        .send_plugin_data(&[me], "test.chat", b"from-bob".to_vec())
+        .expect("send");
+    run.result
+        .wait(&format!(
+            "event onReceiveData 1 {bob_session} test.chat from-bob"
+        ))
+        .await;
+    assert!(
+        !run.result
+            .lines()
+            .iter()
+            .any(|l| l.starts_with("event onReceiveData") && l.contains("mumcord")),
+        "a Mumcord id reached the plugin"
+    );
     bob.disconnect().await.expect("Bob leaves");
     run.engine.disconnect(run.server);
     run.manager.shutdown().await;
