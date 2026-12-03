@@ -55,7 +55,8 @@
     "screenSharing": "skärmdelning kvalitet upplösning fps videokodek AV1 VP9 kodare grafikkort",
     "camera": "kamera webbkamera video bakgrund oskärpa virtuell bakgrund spegla egenvy",
     "echoReference": "eko musik högtalare andra appar systemljud loopback",
-    "readAloud": "uppläsning tal röst text till tal skärmläsare TTS text to speech"
+    "readAloud": "uppläsning tal röst text till tal skärmläsare TTS text to speech",
+    "remoteControl": "fjärrstyrning fjärrkontroll kommandorad rpc skript Stream Deck"
   },
   "search": {
     "label": "Sök i inställningar",
@@ -336,7 +337,8 @@
       "savedStatus": "Sparat.",
       "nameMissing": "Ge målet ett namn.",
       "receiversMissing": "Välj minst en person eller en kanal."
-    }
+    },
+    "useRemoteControl": "Ditt skrivbord erbjuder inte globala genvägar till program. Du kan i stället koppla en genväg på skrivbordet till Mumcords fjärrstyrning."
   },
   "history": {
     "title": "Meddelandehistorik",
@@ -1537,5 +1539,25 @@
     "linkPreviewsOnDiskHint": "Av behåller förhandsvisningar endast i minnet för den här sessionen.",
     "pluginRegistryCache": "Behåll en kopia av tilläggsregistret på disk",
     "pluginRegistryCacheHint": "Av hämtar alltid registret på nytt."
+  },
+  "remoteControl": {
+    "title": "Fjärrstyrning",
+    "allow": "Tillåt fjärrstyrning",
+    "allowHint": "Låter andra program på den här datorn, som körs under ditt användarkonto, skicka kommandon till Mumcord – till exempel en genväg på skrivbordet, en knapplåda eller ett skript. Aldrig över nätverket.",
+    "microphone": "Låt fjärrkommandon öppna mikrofonen",
+    "microphoneHint": "Behövs för ”slå på mikrofonen”, ”slå på ljudet” och Push-to-talk utifrån. Utan det kan fjärrkommandon tysta dig och stänga av ljudet, men aldrig göra dig hörbar.",
+    "talkLimit": "Stoppa fjärr-Push-to-talk efter",
+    "talkLimitHint": "Skyddar dig om kommandot ”stop” aldrig kommer fram.",
+    "notice": "Visa ett meddelande när ett fjärrkommando öppnar mikrofonen",
+    "needsAllow": "Slå först på ”Tillåt fjärrstyrning”",
+    "commandLineReady": "Kommandorad: redo",
+    "commandLineUnavailable": "Kommandorad: inte tillgänglig",
+    "seconds_one": "{{value}} sekund",
+    "seconds_other": "{{value}} sekunder",
+    "minutes_one": "{{value}} minut",
+    "minutes_other": "{{value}} minuter",
+    "noticeUnmuted": "Mikrofonen slogs på av ett fjärrkommando",
+    "noticeUndeafened": "Ljudet slogs på av ett fjärrkommando",
+    "noticeTalkLimit": "Fjärr-Push-to-talk stoppades efter {{duration}}"
   }
 }

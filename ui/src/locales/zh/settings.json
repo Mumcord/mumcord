@@ -55,7 +55,8 @@
     "camera": "摄像头 视频 背景 模糊 虚拟背景 镜像 自我视图",
     "localMutes": "静音 对我静音 本地静音 忘记 启动 mute local mute forget startup start",
     "echoReference": "回声 回音 音乐 扬声器 音箱 其他应用 系统声音 loopback",
-    "readAloud": "朗读 语音 语音合成 文字转语音 屏幕阅读器 TTS text to speech"
+    "readAloud": "朗读 语音 语音合成 文字转语音 屏幕阅读器 TTS text to speech",
+    "remoteControl": "远程控制 遥控 命令行 rpc 脚本 Stream Deck"
   },
   "search": {
     "label": "搜索设置",
@@ -332,7 +333,8 @@
       "savedStatus": "已保存。",
       "nameMissing": "请给目标起个名称。",
       "receiversMissing": "请至少选择一个人或一个频道。"
-    }
+    },
+    "useRemoteControl": "你的桌面环境不向应用提供全局快捷键。你可以改为把桌面快捷键绑定到 Mumcord 的远程控制。"
   },
   "history": {
     "title": "消息记录",
@@ -1119,7 +1121,10 @@
     "channel": "更新频道",
     "channelHint": "选择 Mumcord 提供的发布类型。候选发布版是下一版本的早期构建。",
     "channels": {
-      "stable": { "name": "稳定版", "hint": "仅正式版本" },
+      "stable": {
+        "name": "稳定版",
+        "hint": "仅正式版本"
+      },
       "releaseCandidates": {
         "name": "候选发布版",
         "hint": "下一版本的早期构建；可能包含错误"
@@ -1523,5 +1528,23 @@
     "linkPreviewsOnDiskHint": "关闭时预览仅保留在本次会话的内存中。",
     "pluginRegistryCache": "将插件注册表副本保留在磁盘上",
     "pluginRegistryCacheHint": "关闭时始终重新获取注册表。"
+  },
+  "remoteControl": {
+    "title": "远程控制",
+    "allow": "允许远程控制",
+    "allowHint": "允许此电脑上以你的用户账户运行的其他程序向 Mumcord 发送命令，例如桌面快捷键、按键盒或脚本。绝不通过网络。",
+    "microphone": "允许远程命令打开麦克风",
+    "microphoneHint": "从外部使用“取消静音”、“取消闭音”和按键说话需要此选项。关闭时，远程命令可以让你静音和闭音，但绝不会让别人听到你。",
+    "talkLimit": "远程按键说话在以下时间后停止",
+    "talkLimitHint": "如果“停止”命令一直没有送达，这可以保护你。",
+    "notice": "远程命令打开麦克风时显示通知",
+    "needsAllow": "请先开启“允许远程控制”",
+    "commandLineReady": "命令行：就绪",
+    "commandLineUnavailable": "命令行：不可用",
+    "seconds_other": "{{value}} 秒",
+    "minutes_other": "{{value}} 分钟",
+    "noticeUnmuted": "远程命令已取消麦克风静音",
+    "noticeUndeafened": "远程命令已取消闭音",
+    "noticeTalkLimit": "远程按键说话已在 {{duration}} 后停止"
   }
 }

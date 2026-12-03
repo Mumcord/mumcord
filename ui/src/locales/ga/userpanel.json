@@ -207,5 +207,9 @@
     "meterImages": "Méid le híomhánna",
     "meterTextTip": "Teorainn an fhreastalaí don téacs (message_length)",
     "meterImageTip": "Teorainn an fhreastalaí do theachtaireachtaí le híomhánna (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Cianda",
+    "spoken": "Tá Push-to-talk á choinneáil ag ordú cianda"
   }
 }

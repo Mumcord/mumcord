@@ -207,5 +207,9 @@
     "meterImages": "Veľkosť s obrázkami",
     "meterTextTip": "Limit servera pre text (message_length)",
     "meterImageTip": "Limit servera pre správy s obrázkami (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Diaľkovo",
+    "spoken": "Push-to-talk drží diaľkový príkaz"
   }
 }

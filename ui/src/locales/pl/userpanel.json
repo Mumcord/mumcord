@@ -207,5 +207,9 @@
     "meterImages": "Rozmiar z obrazami",
     "meterTextTip": "Limit serwera dla tekstu (message_length)",
     "meterImageTip": "Limit serwera dla wiadomości z obrazami (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Zdalnie",
+    "spoken": "Push-to-talk jest przytrzymany przez polecenie zdalne"
   }
 }

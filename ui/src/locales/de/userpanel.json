@@ -207,5 +207,9 @@
     "meterImages": "Größe mit Bildern",
     "meterTextTip": "Serverlimit für Text (message_length)",
     "meterImageTip": "Serverlimit für Nachrichten mit Bildern (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Fern",
+    "spoken": "Push-to-Talk wird von einem Fernbefehl gehalten"
   }
 }

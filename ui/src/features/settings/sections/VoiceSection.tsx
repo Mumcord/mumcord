@@ -119,6 +119,8 @@ export function TalkModeCard({ settings, update }: SettingsSectionProps) {
       {unavailable !== null && (
         <p className="settings-warning">
           {t(`voice.unavailable.${unavailable}`)} {t("voice.suggestVoiceActivation")}
+          {/* Spec 23: a desktop shortcut can call Mumcord's remote control instead. */}
+          {unavailable === "waylandNoPortal" && <> {t("voice.useRemoteControl")}</>}
         </p>
       )}
       {settings.talkMode === "continuous" && (

@@ -55,7 +55,8 @@
     "camera": "webcam video background blur virtual background mirror self-view",
     "localMutes": "mute local mute forget startup start",
     "echoReference": "echo music speakers other apps system sound loopback",
-    "readAloud": "read aloud speech text to speech TTS voice screen reader"
+    "readAloud": "read aloud speech text to speech TTS voice screen reader",
+    "remoteControl": "remote control command line rpc script Stream Deck"
   },
   "search": {
     "label": "Search settings",
@@ -336,7 +337,8 @@
       "savedStatus": "Saved.",
       "nameMissing": "Give the target a name.",
       "receiversMissing": "Pick at least one person or a channel."
-    }
+    },
+    "useRemoteControl": "Your desktop does not offer global shortcuts to applications. You can bind a desktop shortcut to Mumcord's remote control instead."
   },
   "history": {
     "title": "Message history",
@@ -1537,5 +1539,25 @@
     "linkPreviewsOnDiskHint": "Off keeps previews in memory for this session only.",
     "pluginRegistryCache": "Keep plugin registry copy on disk",
     "pluginRegistryCacheHint": "Off always fetches the registry fresh."
+  },
+  "remoteControl": {
+    "title": "Remote control",
+    "allow": "Allow remote control",
+    "allowHint": "Lets other programs on this computer, running under your user account, send commands to Mumcord — for example a desktop shortcut, a button box or a script. Never over the network.",
+    "microphone": "Allow remote commands to open the microphone",
+    "microphoneHint": "Needed for \"unmute\", \"undeafen\" and push-to-talk from outside. Without it, remote commands can mute and deafen you but never make you audible.",
+    "talkLimit": "Stop remote push-to-talk after",
+    "talkLimitHint": "Protects you if the \"stop\" command never arrives.",
+    "notice": "Show a notice when a remote command opens the microphone",
+    "needsAllow": "Turn on 'Allow remote control' first",
+    "commandLineReady": "Command line: ready",
+    "commandLineUnavailable": "Command line: not available",
+    "seconds_one": "{{value}} second",
+    "seconds_other": "{{value}} seconds",
+    "minutes_one": "{{value}} minute",
+    "minutes_other": "{{value}} minutes",
+    "noticeUnmuted": "Microphone unmuted by a remote command",
+    "noticeUndeafened": "Undeafened by a remote command",
+    "noticeTalkLimit": "Remote push-to-talk was stopped after {{duration}}"
   }
 }

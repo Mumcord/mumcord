@@ -55,7 +55,8 @@
     "camera": "वेबकैम वीडियो बैकग्राउंड ब्लर वर्चुअल बैकग्राउंड मिरर सेल्फ़-व्यू webcam video background blur virtual background mirror self-view",
     "localMutes": "म्यूट लोकल म्यूट भूलें स्टार्टअप शुरू mute local mute forget startup start",
     "echoReference": "इको गूँज संगीत म्यूज़िक स्पीकर दूसरे ऐप्स सिस्टम साउंड सिस्टम की आवाज़ loopback",
-    "readAloud": "ज़ोर से पढ़ना आवाज़ स्पीच टेक्स्ट टू स्पीच स्क्रीन रीडर TTS text to speech"
+    "readAloud": "ज़ोर से पढ़ना आवाज़ स्पीच टेक्स्ट टू स्पीच स्क्रीन रीडर TTS text to speech",
+    "remoteControl": "रिमोट कंट्रोल रिमोट कमांड लाइन rpc स्क्रिप्ट Stream Deck"
   },
   "search": {
     "label": "सेटिंग्स खोजें",
@@ -336,7 +337,8 @@
       "savedStatus": "सेव हो गया।",
       "nameMissing": "टारगेट को एक नाम दें।",
       "receiversMissing": "कम से कम एक व्यक्ति या एक चैनल चुनें।"
-    }
+    },
+    "useRemoteControl": "आपका डेस्कटॉप ऐप्लिकेशन को ग्लोबल शॉर्टकट नहीं देता। इसके बजाय आप डेस्कटॉप शॉर्टकट को Mumcord के रिमोट कंट्रोल से जोड़ सकते हैं।"
   },
   "history": {
     "title": "मैसेज हिस्ट्री",
@@ -1537,5 +1539,25 @@
     "linkPreviewsOnDiskHint": "बंद होने पर प्रीव्यू सिर्फ़ इस सेशन के लिए मेमोरी में रहते हैं।",
     "pluginRegistryCache": "प्लगइन रजिस्ट्री की कॉपी डिस्क पर रखें",
     "pluginRegistryCacheHint": "बंद होने पर रजिस्ट्री हमेशा नए सिरे से लाई जाती है।"
+  },
+  "remoteControl": {
+    "title": "रिमोट कंट्रोल",
+    "allow": "रिमोट कंट्रोल की अनुमति दें",
+    "allowHint": "इस कंप्यूटर पर आपके यूज़र अकाउंट में चल रहे दूसरे प्रोग्राम को Mumcord को कमांड भेजने देता है — जैसे डेस्कटॉप शॉर्टकट, बटन बॉक्स या स्क्रिप्ट। नेटवर्क पर कभी नहीं।",
+    "microphone": "रिमोट कमांड को माइक्रोफ़ोन खोलने दें",
+    "microphoneHint": "बाहर से “अनम्यूट”, “अनडेफ़न” और Push-to-talk के लिए ज़रूरी है। इसके बिना रिमोट कमांड आपको म्यूट और डेफ़न कर सकते हैं, लेकिन कभी आपको सुनाई देने वाला नहीं बना सकते।",
+    "talkLimit": "रिमोट Push-to-talk रोकें इतने समय बाद",
+    "talkLimitHint": "अगर “stop” कमांड कभी न पहुँचे तो यह आपको बचाता है।",
+    "notice": "रिमोट कमांड के माइक्रोफ़ोन खोलने पर सूचना दिखाएँ",
+    "needsAllow": "पहले “रिमोट कंट्रोल की अनुमति दें” चालू करें",
+    "commandLineReady": "कमांड लाइन: तैयार",
+    "commandLineUnavailable": "कमांड लाइन: उपलब्ध नहीं",
+    "seconds_one": "{{value}} सेकंड",
+    "seconds_other": "{{value}} सेकंड",
+    "minutes_one": "{{value}} मिनट",
+    "minutes_other": "{{value}} मिनट",
+    "noticeUnmuted": "रिमोट कमांड ने माइक्रोफ़ोन अनम्यूट किया",
+    "noticeUndeafened": "रिमोट कमांड ने अनडेफ़न किया",
+    "noticeTalkLimit": "रिमोट Push-to-talk {{duration}} बाद रोका गया"
   }
 }

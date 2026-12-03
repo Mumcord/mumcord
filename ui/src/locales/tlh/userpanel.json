@@ -207,5 +207,9 @@
     "meterImages": "mIlloghmey tInghach",
     "meterTextTip": "mu'tlheghvaD jabwI' veH (message_length)",
     "meterImageTip": "mIllogh QInmeyvaD jabwI' veH (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Hop",
+    "spoken": "Hop ra' Push-to-talk lo'taH"
   }
 }

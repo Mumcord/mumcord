@@ -55,7 +55,8 @@
     "camera": "mIllogh qonwI' mIllogh Hap QIv mIllogh Hap Qup'a' 'ej legh'egh",
     "localMutes": "tam Daq tam lIjmoH taghghach tagh",
     "echoReference": "'eQo' QoQ jachwI'mey latlh ghunmey pat wab loopback",
-    "readAloud": "QInmey jatlh QIch ghogh QIch jabwI' TTS text to speech"
+    "readAloud": "QInmey jatlh QIch ghogh QIch jabwI' TTS text to speech",
+    "remoteControl": "Hop SeH ra' mu'tlhegh rpc mIw Stream Deck"
   },
   "search": {
     "label": "SeHlaw yInej",
@@ -332,7 +333,8 @@
       "savedStatus": "pollu'pu'.",
       "nameMissing": "DoS pong yInob.",
       "receiversMissing": "wa' ghot pagh Qum He yIwIv."
-    }
+    },
+    "useRemoteControl": "mIwmey Hoch leQmey chaw'be' De'wI'lIj. 'a Mumcord Hop SeHvaD De'wI' leQ yIchen."
   },
   "history": {
     "title": "QIn qun",
@@ -1526,5 +1528,23 @@
     "linkPreviewsOnDiskHint": "chu'Ha'lu'chugh, ghomvamvaD qawHaqDaq neH nubwI' legh pol.",
     "pluginRegistryCache": "pol janDaq chelwI' tetlh velqa' yIpol",
     "pluginRegistryCacheHint": "chu'Ha'lu'chugh, reH tetlh chu' Suq."
+  },
+  "remoteControl": {
+    "title": "Hop SeH",
+    "allow": "Hop SeH yIchaw'",
+    "allowHint": "Mumcord ra'meH latlh mIwmey De'wI'vamDaq chaw', ngu'ghachlIj lo'taHvIS — leQ, nuHmey tetlh, mIw je. De'wI'vam neH.",
+    "microphone": "ghogh qonwI' poSmoHmeH Hop ra'mey yIchaw'",
+    "microphoneHint": "\"yItamHa'\", \"QoyHa'\" je Push-to-talk Hop ra'meyvaD poQ. pagh chaw'chugh, Hop ra'mey DatammoHlaH 'ej DaQoyQo'moHlaH, 'ach ghoghlaHmoHlaHbe'.",
+    "talkLimit": "Hop Push-to-talk yImevmeH poH",
+    "talkLimitHint": "\"yImev\" ra' ghoSbe'chugh, SoH Hub.",
+    "notice": "Hop ra' ghogh qonwI' poSmoHDI' yIja'",
+    "needsAllow": "wa'DIch 'Hop SeH yIchaw'' yIchu'",
+    "commandLineReady": "ra' mu'tlhegh: Qap",
+    "commandLineUnavailable": "ra' mu'tlhegh: tu'lu'be'",
+    "seconds_other": "{{value}} lup",
+    "minutes_other": "{{value}} tup",
+    "noticeUnmuted": "Hop ra' ghogh qonwI' tamHa'moHpu'",
+    "noticeUndeafened": "Hop ra' QoyHa'moHpu'",
+    "noticeTalkLimit": "Hop Push-to-talk mevlu'pu': {{duration}}"
   }
 }

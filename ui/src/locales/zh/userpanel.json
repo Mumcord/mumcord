@@ -207,5 +207,9 @@
     "meterImages": "含图片的大小",
     "meterTextTip": "服务器文本限制（message_length）",
     "meterImageTip": "服务器含图片消息限制（image_message_length）"
+  },
+  "remoteMarker": {
+    "label": "远程",
+    "spoken": "按键说话由远程命令按住"
   }
 }

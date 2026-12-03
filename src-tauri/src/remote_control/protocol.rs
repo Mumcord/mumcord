@@ -1,0 +1,350 @@
+//! The commands, the wire format of the control channel and the exit codes (FR-23.12,
+//! FR-23.16, FR-23.19).
+//!
+//! The wire format is internal: one line of JSON per request (`{"v":1,"cmd":"togglemute"}`) and
+//! one per answer (`{"ok":true}` or `{"ok":false,"error":"not_allowed"}`). Scripts use the
+//! command line, never the socket directly.
+
+use serde::{Deserialize, Serialize};
+
+/// Format version sent with every request.
+pub const VERSION: u32 = 1;
+
+/// Largest accepted request, newline included (FR-23.10).
+pub const MAX_REQUEST: usize = 4 * 1024;
+
+/// One remote command. The names are exactly Mumble's `rpc` names, plus the window commands.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Command {
+    Mute,
+    Unmute,
+    ToggleMute,
+    Deaf,
+    Undeaf,
+    ToggleDeaf,
+    StartTalking,
+    StopTalking,
+    Show,
+    Hide,
+    ToggleWindow,
+}
+
+impl Command {
+    pub const ALL: [Self; 11] = [
+        Self::Mute,
+        Self::Unmute,
+        Self::ToggleMute,
+        Self::Deaf,
+        Self::Undeaf,
+        Self::ToggleDeaf,
+        Self::StartTalking,
+        Self::StopTalking,
+        Self::Show,
+        Self::Hide,
+        Self::ToggleWindow,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Mute => "mute",
+            Self::Unmute => "unmute",
+            Self::ToggleMute => "togglemute",
+            Self::Deaf => "deaf",
+            Self::Undeaf => "undeaf",
+            Self::ToggleDeaf => "toggledeaf",
+            Self::StartTalking => "starttalking",
+            Self::StopTalking => "stoptalking",
+            Self::Show => "show",
+            Self::Hide => "hide",
+            Self::ToggleWindow => "togglewindow",
+        }
+    }
+
+    /// The command with exactly this name; no aliases, no other spelling.
+    pub fn parse(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|c| c.name() == name)
+    }
+
+    /// Commands that can only close the microphone. They are never refused as "busy", so a
+    /// runaway script can never keep the user from going quiet (FR-23.9, FR-23.31).
+    pub fn only_closes(self) -> bool {
+        matches!(self, Self::Mute | Self::Deaf | Self::StopTalking)
+    }
+
+    /// One-line description for `mumcord rpc --help`.
+    fn help(self) -> &'static str {
+        match self {
+            Self::Mute => "Mute yourself",
+            Self::Unmute => "Unmute yourself (needs the microphone permission)",
+            Self::ToggleMute => "Mute or unmute (unmuting needs the microphone permission)",
+            Self::Deaf => "Deafen yourself (also mutes)",
+            Self::Undeaf => "Undeafen yourself (needs the microphone permission)",
+            Self::ToggleDeaf => "Deafen or undeafen (undeafening needs the microphone permission)",
+            Self::StartTalking => "Hold push-to-talk (needs the microphone permission)",
+            Self::StopTalking => "Release push-to-talk",
+            Self::Show => "Bring the main window to the front",
+            Self::Hide => "Hide the main window",
+            Self::ToggleWindow => "Show the window if hidden, hide it if shown",
+        }
+    }
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct Request {
+    pub v: u32,
+    pub cmd: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Response {
+    pub ok: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<Failure>,
+}
+
+impl Response {
+    pub const OK: Self = Self {
+        ok: true,
+        error: None,
+    };
+
+    pub fn failed(failure: Failure) -> Self {
+        Self {
+            ok: false,
+            error: Some(failure),
+        }
+    }
+}
+
+/// Why a command was not carried out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Failure {
+    UnknownCommand,
+    NotAllowed,
+    NotInVoice,
+    NotApplicable,
+    Busy,
+    /// Also stands for any reason a newer Mumcord may add later.
+    #[serde(other)]
+    Internal,
+}
+
+impl Failure {
+    /// Short English word for the log.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Internal => "internal error",
+            Self::UnknownCommand => "unknown command",
+            Self::NotAllowed => "not allowed",
+            Self::NotInVoice => "not in voice",
+            Self::NotApplicable => "not applicable",
+            Self::Busy => "busy",
+        }
+    }
+}
+
+/// Decodes one request line into a command. `None` for anything that is not a request at all
+/// (it is dropped without an answer, FR-23.10); `Err` for a well-formed request naming a
+/// command this version does not know (FR-23.19).
+pub fn decode_request(line: &[u8]) -> Option<Result<Command, Failure>> {
+    let request: Request = serde_json::from_slice(line).ok()?;
+    if request.v == 0 {
+        return None;
+    }
+    Some(Command::parse(&request.cmd).ok_or(Failure::UnknownCommand))
+}
+
+/// The request line for `command`, newline included.
+pub fn encode_request(command: Command) -> Vec<u8> {
+    let mut line = serde_json::to_vec(&Request {
+        v: VERSION,
+        cmd: command.name().to_owned(),
+    })
+    .unwrap_or_default();
+    line.push(b'\n');
+    line
+}
+
+/// The answer line, newline included.
+pub fn encode_response(response: Response) -> Vec<u8> {
+    let mut line = serde_json::to_vec(&response).unwrap_or_else(|_| b"{\"ok\":false}".to_vec());
+    line.push(b'\n');
+    line
+}
+
+/// Process exit codes of `mumcord rpc` (FR-23.16). Stable: scripts depend on them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Exit {
+    Done = 0,
+    Internal = 1,
+    Usage = 2,
+    NotRunning = 3,
+    NotAllowed = 4,
+    NotInVoice = 5,
+    NotApplicable = 6,
+    Busy = 7,
+    NoAnswer = 8,
+}
+
+impl Exit {
+    pub fn code(self) -> i32 {
+        self as i32
+    }
+
+    /// The fixed English line printed as `mumcord: <message>`; never translated (FR-23.15).
+    pub fn message(self) -> Option<&'static str> {
+        match self {
+            Self::Done | Self::Usage => None,
+            Self::Internal => Some("internal error"),
+            Self::NotRunning => Some(
+                "Mumcord is not running, or remote control is turned off (Settings → Remote control)",
+            ),
+            Self::NotAllowed => {
+                Some("this command opens the microphone; allow it in Settings → Remote control")
+            }
+            Self::NotInVoice => Some("not in voice"),
+            Self::NotApplicable => Some("push-to-talk is not the active talk mode"),
+            Self::Busy => Some("busy, try again"),
+            Self::NoAnswer => Some("no answer from Mumcord"),
+        }
+    }
+
+    pub fn from_response(response: Response) -> Self {
+        if response.ok {
+            return Self::Done;
+        }
+        match response.error.unwrap_or(Failure::Internal) {
+            Failure::Internal => Self::Internal,
+            Failure::UnknownCommand => Self::Usage,
+            Failure::NotAllowed => Self::NotAllowed,
+            Failure::NotInVoice => Self::NotInVoice,
+            Failure::NotApplicable => Self::NotApplicable,
+            Failure::Busy => Self::Busy,
+        }
+    }
+}
+
+/// `mumcord rpc --help`.
+pub fn rpc_help() -> String {
+    let mut text = String::from(
+        "Usage: mumcord rpc <command>\n\n\
+         Sends a command to the running Mumcord of this user on this computer.\n\
+         Turn it on first: Settings → Remote control.\n\nCommands:\n",
+    );
+    for command in Command::ALL {
+        text.push_str(&format!("  {:<14}{}\n", command.name(), command.help()));
+    }
+    text.push_str("\nExit codes:\n");
+    for (code, meaning) in [
+        (Exit::Done, "done"),
+        (Exit::Internal, "internal error"),
+        (Exit::Usage, "unknown command or wrong arguments"),
+        (
+            Exit::NotRunning,
+            "Mumcord is not running, or remote control is off",
+        ),
+        (Exit::NotAllowed, "not allowed by the settings"),
+        (Exit::NotInVoice, "voice is not active on any server"),
+        (
+            Exit::NotApplicable,
+            "push-to-talk is not the active talk mode",
+        ),
+        (Exit::Busy, "too many commands, try again"),
+        (Exit::NoAnswer, "Mumcord did not answer within 2 seconds"),
+    ] {
+        text.push_str(&format!("  {}  {meaning}\n", code.code()));
+    }
+    text
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_command_round_trips_by_its_exact_name() {
+        for command in Command::ALL {
+            assert_eq!(Command::parse(command.name()), Some(command));
+            let line = encode_request(command);
+            assert!(line.ends_with(b"\n"));
+            assert_eq!(decode_request(line.trim_ascii_end()), Some(Ok(command)));
+        }
+        for wrong in ["Mute", "toggle-mute", "status", "open", "", " mute"] {
+            assert_eq!(Command::parse(wrong), None, "{wrong:?}");
+        }
+    }
+
+    #[test]
+    fn only_mute_deafen_and_stop_talking_only_close() {
+        let closing: Vec<_> = Command::ALL
+            .into_iter()
+            .filter(|c| c.only_closes())
+            .collect();
+        assert_eq!(
+            closing,
+            [Command::Mute, Command::Deaf, Command::StopTalking]
+        );
+    }
+
+    #[test]
+    fn malformed_requests_are_dropped_and_unknown_commands_answered() {
+        assert_eq!(decode_request(b"garbage"), None);
+        assert_eq!(decode_request(b"{\"cmd\":\"mute\"}"), None, "no version");
+        assert_eq!(decode_request(b"{\"v\":0,\"cmd\":\"mute\"}"), None);
+        assert_eq!(decode_request(b"[\"mute\"]"), None);
+        // A newer command line talking to this version.
+        assert_eq!(
+            decode_request(b"{\"v\":2,\"cmd\":\"status\"}"),
+            Some(Err(Failure::UnknownCommand))
+        );
+        assert_eq!(
+            decode_request(b"{\"v\":2,\"cmd\":\"mute\",\"extra\":1}"),
+            Some(Ok(Command::Mute)),
+            "known commands keep working across versions"
+        );
+    }
+
+    #[test]
+    fn answers_map_to_the_documented_exit_codes() {
+        let cases = [
+            (Response::OK, 0),
+            (Response::failed(Failure::Internal), 1),
+            (Response::failed(Failure::UnknownCommand), 2),
+            (Response::failed(Failure::NotAllowed), 4),
+            (Response::failed(Failure::NotInVoice), 5),
+            (Response::failed(Failure::NotApplicable), 6),
+            (Response::failed(Failure::Busy), 7),
+        ];
+        for (response, code) in cases {
+            let line = encode_response(response);
+            let decoded: Response = serde_json::from_slice(&line).expect("decodes");
+            assert_eq!(Exit::from_response(decoded).code(), code, "{response:?}");
+        }
+        let future: Response =
+            serde_json::from_str("{\"ok\":false,\"error\":\"something_new\"}").expect("decodes");
+        assert_eq!(Exit::from_response(future), Exit::Internal);
+        assert_eq!(Exit::NotRunning.code(), 3);
+        assert_eq!(Exit::NoAnswer.code(), 8);
+    }
+
+    #[test]
+    fn messages_are_the_specified_english_lines() {
+        assert_eq!(
+            Exit::NotRunning.message(),
+            Some(
+                "Mumcord is not running, or remote control is turned off (Settings → Remote control)"
+            )
+        );
+        assert_eq!(
+            Exit::NotAllowed.message(),
+            Some("this command opens the microphone; allow it in Settings → Remote control")
+        );
+        assert_eq!(Exit::Done.message(), None);
+        let help = rpc_help();
+        for command in Command::ALL {
+            assert!(help.contains(command.name()), "{}", command.name());
+        }
+        assert!(help.contains("  8  "));
+    }
+}

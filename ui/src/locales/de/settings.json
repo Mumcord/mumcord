@@ -55,7 +55,8 @@
     "camera": "Kamera Webcam Video Hintergrund Unschärfe virtueller Hintergrund spiegeln Selbstansicht",
     "localMutes": "Stummschalten stummgeschaltet lokal vergessen Start",
     "echoReference": "Echo Musik Lautsprecher andere Apps Systemton Systemsound Loopback",
-    "readAloud": "Vorlesen Sprachausgabe Stimme Text-zu-Sprache Screenreader TTS text to speech"
+    "readAloud": "Vorlesen Sprachausgabe Stimme Text-zu-Sprache Screenreader TTS text to speech",
+    "remoteControl": "Fernsteuerung Fernbedienung Kommandozeile rpc Skript Stream Deck"
   },
   "search": {
     "label": "Einstellungen durchsuchen",
@@ -336,7 +337,8 @@
       "savedStatus": "Gespeichert.",
       "nameMissing": "Gib dem Ziel einen Namen.",
       "receiversMissing": "Wähle mindestens eine Person oder einen Kanal."
-    }
+    },
+    "useRemoteControl": "Dein Desktop bietet Anwendungen keine globalen Tastenkürzel an. Du kannst stattdessen ein Desktop-Tastenkürzel mit der Fernsteuerung von Mumcord verknüpfen."
   },
   "history": {
     "title": "Nachrichtenverlauf",
@@ -1537,5 +1539,25 @@
     "linkPreviewsOnDiskHint": "Aus hält Vorschauen nur für diese Sitzung im Speicher.",
     "pluginRegistryCache": "Kopie des Plugin-Registers auf der Festplatte behalten",
     "pluginRegistryCacheHint": "Aus lädt das Register immer neu."
+  },
+  "remoteControl": {
+    "title": "Fernsteuerung",
+    "allow": "Fernsteuerung erlauben",
+    "allowHint": "Erlaubt anderen Programmen auf diesem Computer, die unter deinem Benutzerkonto laufen, Mumcord Befehle zu senden – zum Beispiel ein Desktop-Tastenkürzel, eine Tastenbox oder ein Skript. Niemals über das Netzwerk.",
+    "microphone": "Fernbefehlen erlauben, das Mikrofon zu öffnen",
+    "microphoneHint": "Nötig für „Stummschaltung aufheben“, „Taubschaltung aufheben“ und Push-to-Talk von außen. Ohne diese Option können Fernbefehle dich stumm- und taubschalten, aber nie hörbar machen.",
+    "talkLimit": "Fern-Push-to-Talk beenden nach",
+    "talkLimitHint": "Schützt dich, falls der Befehl „stop“ nie ankommt.",
+    "notice": "Hinweis anzeigen, wenn ein Fernbefehl das Mikrofon öffnet",
+    "needsAllow": "Schalte zuerst „Fernsteuerung erlauben“ ein",
+    "commandLineReady": "Kommandozeile: bereit",
+    "commandLineUnavailable": "Kommandozeile: nicht verfügbar",
+    "seconds_one": "{{value}} Sekunde",
+    "seconds_other": "{{value}} Sekunden",
+    "minutes_one": "{{value}} Minute",
+    "minutes_other": "{{value}} Minuten",
+    "noticeUnmuted": "Stummschaltung des Mikrofons durch einen Fernbefehl aufgehoben",
+    "noticeUndeafened": "Taubschaltung durch einen Fernbefehl aufgehoben",
+    "noticeTalkLimit": "Fern-Push-to-Talk wurde nach {{duration}} beendet"
   }
 }

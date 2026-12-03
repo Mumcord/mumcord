@@ -207,5 +207,9 @@
     "meterImages": "Suurus piltidega",
     "meterTextTip": "Serveri piir tekstile (message_length)",
     "meterImageTip": "Serveri piir piltidega sõnumitele (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Kaug",
+    "spoken": "Push-to-talk'i hoiab kaugkäsk"
   }
 }

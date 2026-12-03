@@ -55,7 +55,8 @@
     "screenSharing": "ekrano bendrinimas kokybė skiriamoji geba fps kodekas AV1 VP9 kodavimo įrenginys vaizdo plokštė",
     "camera": "kamera internetinė kamera vaizdo įrašas fonas suliejimas virtualus fonas atspindys savo vaizdas",
     "echoReference": "aidas muzika garsiakalbiai kolonėlės kitos programos sistemos garsas loopback",
-    "readAloud": "skaitymas balsu kalba balsas teksto vertimas į kalbą ekrano skaitytuvas TTS text to speech"
+    "readAloud": "skaitymas balsu kalba balsas teksto vertimas į kalbą ekrano skaitytuvas TTS text to speech",
+    "remoteControl": "nuotolinis valdymas komandų eilutė rpc scenarijus Stream Deck"
   },
   "search": {
     "label": "Ieškoti nustatymų",
@@ -344,7 +345,8 @@
       "savedStatus": "Išsaugota.",
       "nameMissing": "Pavadink tikslą.",
       "receiversMissing": "Pasirink bent vieną žmogų arba kanalą."
-    }
+    },
+    "useRemoteControl": "Tavo darbalaukis nesiūlo programoms visuotinių sparčiųjų klavišų. Vietoj to gali susieti darbalaukio spartųjį klavišą su Mumcord nuotoliniu valdymu."
   },
   "history": {
     "title": "Žinučių istorija",
@@ -1559,5 +1561,29 @@
     "linkPreviewsOnDiskHint": "Išjungta peržiūras laiko tik atmintyje šiai sesijai.",
     "pluginRegistryCache": "Laikyti papildinių registro kopiją diske",
     "pluginRegistryCacheHint": "Išjungta registrą visada atsisiunčia iš naujo."
+  },
+  "remoteControl": {
+    "title": "Nuotolinis valdymas",
+    "allow": "Leisti nuotolinį valdymą",
+    "allowHint": "Leidžia kitoms šiame kompiuteryje veikiančioms programoms, paleistoms su tavo naudotojo paskyra, siųsti komandas Mumcord — pavyzdžiui, darbalaukio spartusis klavišas, mygtukų dėžutė ar scenarijus. Niekada per tinklą.",
+    "microphone": "Leisti nuotolinėms komandoms įjungti mikrofoną",
+    "microphoneHint": "Reikalinga komandoms „panaikinti nutildymą“, „įjungti garsą“ ir Push-to-talk iš išorės. Be to nuotolinės komandos gali tave nutildyti ir išjungti garsą, bet niekada nepadaryti tavęs girdimo.",
+    "talkLimit": "Nutraukti nuotolinį Push-to-talk po",
+    "talkLimitHint": "Apsaugo tave, jei komanda „stop“ niekada nepasiekia.",
+    "notice": "Rodyti pranešimą, kai nuotolinė komanda įjungia mikrofoną",
+    "needsAllow": "Pirmiausia įjunk „Leisti nuotolinį valdymą“",
+    "commandLineReady": "Komandų eilutė: paruošta",
+    "commandLineUnavailable": "Komandų eilutė: nepasiekiama",
+    "seconds_one": "{{value}} sekundė",
+    "seconds_few": "{{value}} sekundės",
+    "seconds_many": "{{value}} sekundės",
+    "seconds_other": "{{value}} sekundžių",
+    "minutes_one": "{{value}} minutė",
+    "minutes_few": "{{value}} minutės",
+    "minutes_many": "{{value}} minutės",
+    "minutes_other": "{{value}} minučių",
+    "noticeUnmuted": "Mikrofono nutildymą panaikino nuotolinė komanda",
+    "noticeUndeafened": "Garsą įjungė nuotolinė komanda",
+    "noticeTalkLimit": "Nuotolinis Push-to-talk nutrauktas po {{duration}}"
   }
 }

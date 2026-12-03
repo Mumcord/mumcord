@@ -206,7 +206,7 @@ pub fn reveal_at_start(app: &AppHandle, start_hidden: bool) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         if crate::tray::is_visible(&app).await {
-            tracing::info!("started at login; staying in the tray");
+            tracing::info!("started hidden; staying in the tray");
             return;
         }
         let Some(window) = main_window(&app) else {

@@ -55,7 +55,8 @@
     "screenSharing": "partage écran qualité résolution fps codec vidéo AV1 VP9 encodeur carte graphique",
     "camera": "caméra webcam vidéo arrière-plan flou fond virtuel miroir auto-visualisation",
     "echoReference": "écho musique haut-parleurs enceintes autres applications son du système loopback",
-    "readAloud": "lecture voix haute synthèse vocale voix lecteur d’écran TTS text to speech"
+    "readAloud": "lecture voix haute synthèse vocale voix lecteur d’écran TTS text to speech",
+    "remoteControl": "télécommande contrôle à distance ligne de commande rpc script Stream Deck"
   },
   "search": {
     "label": "Rechercher dans les paramètres",
@@ -340,7 +341,8 @@
       "savedStatus": "Enregistré.",
       "nameMissing": "Donne un nom à la cible.",
       "receiversMissing": "Choisis au moins une personne ou un salon."
-    }
+    },
+    "useRemoteControl": "Ton bureau ne propose pas de raccourcis globaux aux applications. Tu peux à la place associer un raccourci du bureau à la télécommande de Mumcord."
   },
   "history": {
     "title": "Historique des messages",
@@ -1548,5 +1550,27 @@
     "linkPreviewsOnDiskHint": "Si désactivé, les aperçus restent uniquement en mémoire pour cette session.",
     "pluginRegistryCache": "Garder une copie du registre des plugins sur le disque",
     "pluginRegistryCacheHint": "Si désactivé, le registre est toujours retéléchargé."
+  },
+  "remoteControl": {
+    "title": "Contrôle à distance",
+    "allow": "Autoriser le contrôle à distance",
+    "allowHint": "Permet à d’autres programmes de cet ordinateur, exécutés sous ton compte utilisateur, d’envoyer des commandes à Mumcord, par exemple un raccourci du bureau, un boîtier à boutons ou un script. Jamais via le réseau.",
+    "microphone": "Autoriser les commandes à distance à ouvrir le micro",
+    "microphoneHint": "Nécessaire pour « réactiver le micro », « réactiver le son » et le Push-to-talk depuis l’extérieur. Sans cela, les commandes à distance peuvent te couper le micro et le son, mais jamais te rendre audible.",
+    "talkLimit": "Arrêter le Push-to-talk à distance après",
+    "talkLimitHint": "Te protège si la commande « stop » n’arrive jamais.",
+    "notice": "Afficher un avis quand une commande à distance ouvre le micro",
+    "needsAllow": "Active d’abord « Autoriser le contrôle à distance »",
+    "commandLineReady": "Ligne de commande : prête",
+    "commandLineUnavailable": "Ligne de commande : indisponible",
+    "seconds_one": "{{value}} seconde",
+    "seconds_many": "{{value}} de secondes",
+    "seconds_other": "{{value}} secondes",
+    "minutes_one": "{{value}} minute",
+    "minutes_many": "{{value}} de minutes",
+    "minutes_other": "{{value}} minutes",
+    "noticeUnmuted": "Micro réactivé par une commande à distance",
+    "noticeUndeafened": "Son réactivé par une commande à distance",
+    "noticeTalkLimit": "Le Push-to-talk à distance a été arrêté après {{duration}}"
   }
 }

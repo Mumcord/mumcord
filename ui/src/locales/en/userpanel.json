@@ -207,5 +207,9 @@
     "meterImages": "Size with images",
     "meterTextTip": "Server limit for text (message_length)",
     "meterImageTip": "Server limit for messages with images (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Remote",
+    "spoken": "Push-to-talk is held by a remote command"
   }
 }

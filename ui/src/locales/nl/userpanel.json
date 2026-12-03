@@ -207,5 +207,9 @@
     "meterImages": "Grootte met afbeeldingen",
     "meterTextTip": "Serverlimiet voor tekst (message_length)",
     "meterImageTip": "Serverlimiet voor berichten met afbeeldingen (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Op afstand",
+    "spoken": "Push-to-talk wordt ingedrukt gehouden door een opdracht op afstand"
   }
 }

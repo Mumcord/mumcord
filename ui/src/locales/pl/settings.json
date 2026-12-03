@@ -55,7 +55,8 @@
     "screenSharing": "udostępnianie ekranu jakość rozdzielczość fps kodek AV1 VP9 enkoder karta graficzna",
     "camera": "kamera kamerka wideo tło rozmycie wirtualne tło lustro podgląd własny",
     "echoReference": "echo muzyka głośniki inne aplikacje dźwięk systemowy loopback",
-    "readAloud": "czytanie na głos mowa głos zamiana tekstu na mowę czytnik ekranu TTS text to speech"
+    "readAloud": "czytanie na głos mowa głos zamiana tekstu na mowę czytnik ekranu TTS text to speech",
+    "remoteControl": "zdalne sterowanie pilot wiersz poleceń rpc skrypt Stream Deck"
   },
   "search": {
     "label": "Szukaj w ustawieniach",
@@ -344,7 +345,8 @@
       "savedStatus": "Zapisano.",
       "nameMissing": "Nadaj celowi nazwę.",
       "receiversMissing": "Wybierz co najmniej jedną osobę lub kanał."
-    }
+    },
+    "useRemoteControl": "Twój pulpit nie oferuje aplikacjom globalnych skrótów. Zamiast tego możesz powiązać skrót pulpitu ze zdalnym sterowaniem Mumcord."
   },
   "history": {
     "title": "Historia wiadomości",
@@ -1559,5 +1561,29 @@
     "linkPreviewsOnDiskHint": "Wyłączone: podglądy są trzymane tylko w pamięci na czas tej sesji.",
     "pluginRegistryCache": "Trzymaj kopię rejestru wtyczek na dysku",
     "pluginRegistryCacheHint": "Wyłączone: rejestr jest zawsze pobierany na nowo."
+  },
+  "remoteControl": {
+    "title": "Zdalne sterowanie",
+    "allow": "Zezwól na zdalne sterowanie",
+    "allowHint": "Pozwala innym programom na tym komputerze, uruchomionym na Twoim koncie użytkownika, wysyłać polecenia do Mumcord — na przykład skrót na pulpicie, skrzynka z przyciskami lub skrypt. Nigdy przez sieć.",
+    "microphone": "Zezwól poleceniom zdalnym na włączanie mikrofonu",
+    "microphoneHint": "Potrzebne do „wyłącz wyciszenie”, „wyłącz ogłuszenie” i Push-to-talk z zewnątrz. Bez tego polecenia zdalne mogą cię wyciszyć i ogłuszyć, ale nigdy sprawić, że będziesz słyszalny.",
+    "talkLimit": "Zatrzymaj zdalny Push-to-talk po",
+    "talkLimitHint": "Chroni cię, gdyby polecenie „stop” nigdy nie dotarło.",
+    "notice": "Pokaż powiadomienie, gdy polecenie zdalne włączy mikrofon",
+    "needsAllow": "Najpierw włącz „Zezwól na zdalne sterowanie”",
+    "commandLineReady": "Wiersz poleceń: gotowy",
+    "commandLineUnavailable": "Wiersz poleceń: niedostępny",
+    "seconds_one": "{{value}} sekunda",
+    "seconds_few": "{{value}} sekundy",
+    "seconds_many": "{{value}} sekund",
+    "seconds_other": "{{value}} sekundy",
+    "minutes_one": "{{value}} minuta",
+    "minutes_few": "{{value}} minuty",
+    "minutes_many": "{{value}} minut",
+    "minutes_other": "{{value}} minuty",
+    "noticeUnmuted": "Wyciszenie mikrofonu zostało wyłączone poleceniem zdalnym",
+    "noticeUndeafened": "Ogłuszenie zostało wyłączone poleceniem zdalnym",
+    "noticeTalkLimit": "Zdalny Push-to-talk zatrzymano po {{duration}}"
   }
 }

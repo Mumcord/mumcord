@@ -55,7 +55,8 @@
     "screenSharing": "comhroinnt scáileáin cáilíocht taifeach fps códác AV1 VP9 ionchódóir cárta grafaicí",
     "camera": "ceamara webcam físeán cúlra doiléiriú cúlra fíorúil scáthánú m’amharc féin",
     "echoReference": "macalla ceol callairí aipeanna eile fuaim an chórais loopback",
-    "readAloud": "léamh os ard caint guth téacs go caint léitheoir scáileáin TTS text to speech"
+    "readAloud": "léamh os ard caint guth téacs go caint léitheoir scáileáin TTS text to speech",
+    "remoteControl": "cianrialtú ordú líne rpc script Stream Deck"
   },
   "search": {
     "label": "Cuardaigh socruithe",
@@ -348,7 +349,8 @@
       "savedStatus": "Sábháilte.",
       "nameMissing": "Tabhair ainm don sprioc.",
       "receiversMissing": "Roghnaigh duine amháin ar a laghad nó cainéal."
-    }
+    },
+    "useRemoteControl": "Ní thairgeann do dheasc aicearraí domhanda d'aipeanna. Is féidir leat aicearra deisce a cheangal le cianrialú Mumcord ina áit."
   },
   "history": {
     "title": "Stair na dteachtaireachtaí",
@@ -1570,5 +1572,31 @@
     "linkPreviewsOnDiskHint": "Nuair a bhíonn sé as, coinnítear réamhamhairc sa chuimhne amháin don seisiún seo.",
     "pluginRegistryCache": "Coinnigh cóip de chlár na mbreiseán ar an diosca",
     "pluginRegistryCacheHint": "Nuair a bhíonn sé as, faightear an clár as an nua i gcónaí."
+  },
+  "remoteControl": {
+    "title": "Cianrialú",
+    "allow": "Ceadaigh cianrialú",
+    "allowHint": "Ligeann sé do chláir eile ar an ríomhaire seo, a ritheann faoi do chuntas úsáideora, orduithe a sheoladh chuig Mumcord — mar shampla aicearra deisce, bosca cnaipí nó script. Ní thar an líonra go deo.",
+    "microphone": "Lig d'orduithe cianda an micreafón a oscailt",
+    "microphoneHint": "Riachtanach do “díbhalbhaigh”, “díbhodhraigh” agus Push-to-talk ón taobh amuigh. Gan é, is féidir le horduithe cianda tú a bhalbhú agus a bhodhrú, ach gan tú a dhéanamh inchloiste go deo.",
+    "talkLimit": "Stop Push-to-talk cianda tar éis",
+    "talkLimitHint": "Cosnaíonn sé thú mura sroicheann an t-ordú “stop” go deo.",
+    "notice": "Taispeáin fógra nuair a osclaíonn ordú cianda an micreafón",
+    "needsAllow": "Cuir “Ceadaigh cianrialú” air ar dtús",
+    "commandLineReady": "Líne ordaithe: réidh",
+    "commandLineUnavailable": "Líne ordaithe: níl sí ar fáil",
+    "seconds_one": "{{value}} soicind",
+    "seconds_two": "{{value}} shoicind",
+    "seconds_few": "{{value}} shoicind",
+    "seconds_many": "{{value}} soicind",
+    "seconds_other": "{{value}} soicind",
+    "minutes_one": "{{value}} nóiméad",
+    "minutes_two": "{{value}} nóiméad",
+    "minutes_few": "{{value}} nóiméad",
+    "minutes_many": "{{value}} nóiméad",
+    "minutes_other": "{{value}} nóiméad",
+    "noticeUnmuted": "Díbhalbhaíodh an micreafón le hordú cianda",
+    "noticeUndeafened": "Díbhodhraíodh tú le hordú cianda",
+    "noticeTalkLimit": "Stopadh an Push-to-talk cianda tar éis {{duration}}"
   }
 }

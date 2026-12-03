@@ -55,7 +55,8 @@
     "screenSharing": "deljenje zaslona kakovost ločljivost fps kodek AV1 VP9 kodirnik grafična kartica",
     "camera": "kamera spletna kamera video ozadje zameglitev virtualno ozadje zrcaljenje lasten pogled",
     "echoReference": "odmev glasba zvočniki druge aplikacije sistemski zvok loopback",
-    "readAloud": "glasno branje govor glas pretvorba besedila v govor bralnik zaslona TTS text to speech"
+    "readAloud": "glasno branje govor glas pretvorba besedila v govor bralnik zaslona TTS text to speech",
+    "remoteControl": "daljinsko upravljanje ukazna vrstica rpc skript Stream Deck"
   },
   "search": {
     "label": "Išči nastavitve",
@@ -344,7 +345,8 @@
       "savedStatus": "Shranjeno.",
       "nameMissing": "Daj cilju ime.",
       "receiversMissing": "Izberi vsaj eno osebo ali kanal."
-    }
+    },
+    "useRemoteControl": "Tvoje namizje aplikacijam ne ponuja globalnih bližnjic. Namesto tega lahko bližnjico na namizju povežeš z Mumcordovim daljinskim upravljanjem."
   },
   "history": {
     "title": "Zgodovina sporočil",
@@ -1559,5 +1561,29 @@
     "linkPreviewsOnDiskHint": "Izklopljeno hrani predoglede samo v pomnilniku za to sejo.",
     "pluginRegistryCache": "Hrani kopijo registra vtičnikov na disku",
     "pluginRegistryCacheHint": "Izklopljeno vedno znova prenese register."
+  },
+  "remoteControl": {
+    "title": "Daljinsko upravljanje",
+    "allow": "Dovoli daljinsko upravljanje",
+    "allowHint": "Omogoča drugim programom v tem računalniku, ki se izvajajo pod tvojim uporabniškim računom, pošiljanje ukazov Mumcordu — na primer bližnjico na namizju, škatlo z gumbi ali skript. Nikoli prek omrežja.",
+    "microphone": "Dovoli daljinskim ukazom odpreti mikrofon",
+    "microphoneHint": "Potrebno za »odtišaj«, »vklopi zvok« in Push-to-talk od zunaj. Brez tega te lahko daljinski ukazi utišajo in ti izklopijo zvok, nikoli pa ne naredijo slišnega.",
+    "talkLimit": "Ustavi daljinski Push-to-talk po",
+    "talkLimitHint": "Ščiti te, če ukaz »stop« nikoli ne prispe.",
+    "notice": "Pokaži obvestilo, ko daljinski ukaz odpre mikrofon",
+    "needsAllow": "Najprej vklopi »Dovoli daljinsko upravljanje«",
+    "commandLineReady": "Ukazna vrstica: pripravljena",
+    "commandLineUnavailable": "Ukazna vrstica: ni na voljo",
+    "seconds_one": "{{value}} sekunda",
+    "seconds_two": "{{value}} sekundi",
+    "seconds_few": "{{value}} sekunde",
+    "seconds_other": "{{value}} sekund",
+    "minutes_one": "{{value}} minuta",
+    "minutes_two": "{{value}} minuti",
+    "minutes_few": "{{value}} minute",
+    "minutes_other": "{{value}} minut",
+    "noticeUnmuted": "Daljinski ukaz je odtišal mikrofon",
+    "noticeUndeafened": "Daljinski ukaz je vklopil zvok",
+    "noticeTalkLimit": "Daljinski Push-to-talk je bil ustavljen po {{duration}}"
   }
 }

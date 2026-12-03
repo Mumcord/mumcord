@@ -767,6 +767,7 @@ export const commands = {
 	 *  there is nothing to undo; other errors as for allowing.
 	 */
 	pttKdeX11Undo: (options?: InvokeOptions) => typedError<KdeX11Access, ApiError>(__TAURI_INVOKE("ptt_kde_x11_undo", undefined, options)),
+	remoteControlState: (options?: InvokeOptions) => typedError<RemoteControlState, ApiError>(__TAURI_INVOKE("remote_control_state", undefined, options)),
 	/**  Answers `CloseRequested`; `remember` stores the choice as the close behaviour. */
 	closeChoice: (choice: CloseChoice, remember: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("close_choice", { choice, remember }, options)),
 	/**  Disconnects cleanly and starts Mumcord again, e.g. to apply compatibility mode (FR-1.48). */
@@ -1623,6 +1624,8 @@ export const events = {
 	positionalStatusChanged: makeEvent<PositionalStatusChanged, PositionalStatusChanged>("positional-status-changed"),
 	readAloudChanged: makeEvent<ReadAloudChanged, ReadAloudChanged>("read-aloud-changed"),
 	relayChanged: makeEvent<RelayChanged, RelayChanged>("relay-changed"),
+	remoteControlNotice: makeEvent<RemoteControlNotice, RemoteControlNotice>("remote-control-notice"),
+	remoteControlState: makeEvent<RemoteControlState, RemoteControlState>("remote-control-state"),
 	screenEncoderStatusChanged: makeEvent<ScreenEncoderStatusChanged, ScreenEncoderStatusChanged>("screen-encoder-status-changed"),
 	screenSharesChanged: makeEvent<ScreenSharesChanged, ScreenSharesChanged>("screen-shares-changed"),
 	serverDenied: makeEvent<ServerDenied, ServerDenied>("server-denied"),
@@ -5427,6 +5430,31 @@ export type ReleaseNote = {
 	changes: string,
 };
 
+/**  A passive notice about something a remote command did (FR-23.37, FR-23.29). */
+export type RemoteControlNotice = {
+	kind: RemoteNoticeKind,
+	/**  The safety limit that ended the hold, in milliseconds (`talkLimit` only). */
+	limitMs: number | null,
+};
+
+export type RemoteControlState = {
+	/**
+	 *  "Command line: ready": the control channel is open. False while remote control is off
+	 *  or the channel could not be created.
+	 */
+	commandLineReady: boolean,
+	/**  Push-to-talk is held by a remote command right now (the "Remote" marker, FR-23.37). */
+	talkHeld: boolean,
+};
+
+export type RemoteNoticeKind = 
+/**  "Microphone unmuted by a remote command". */
+"unmuted" | 
+/**  "Undeafened by a remote command". */
+"undeafened" | 
+/**  "Remote push-to-talk was stopped after {duration}". */
+"talkLimit";
+
 /**  What the Add dialog shows before the user confirms (FR-6.74). */
 export type RepositoryPreview = {
 	url: string,
@@ -5822,6 +5850,17 @@ export type Settings = {
 	autostart: boolean,
 	/**  "Start minimized": a start at login goes straight to the tray (default on). */
 	startMinimized: boolean,
+	/**
+	 *  "Allow remote control" (default off, spec 23): other programs of this user on this
+	 *  computer may send commands; while off nothing listens.
+	 */
+	remoteControl: boolean,
+	/**  "Allow remote commands to open the microphone" (default off, FR-23.8). */
+	remoteControlMicrophone: boolean,
+	/**  "Stop remote push-to-talk after": 30, 60, 120, 300 or 600 seconds (default 120). */
+	remoteTalkLimitSecs: number,
+	/**  "Show a notice when a remote command opens the microphone" (default on). */
+	remoteControlNotice: boolean,
 	/**  "Connect muted until I join a channel" (default on; QA.22). */
 	connectMuted: boolean,
 	/**

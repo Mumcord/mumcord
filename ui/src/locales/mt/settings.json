@@ -55,7 +55,8 @@
     "screenSharing": "qsim tal-iskrin kwalità riżoluzzjoni fps kodek AV1 VP9 enkoder karta grafika",
     "camera": "kamera webcam vidjo isfond tbajja isfond virtwali mirja veduta tiegħi",
     "echoReference": "eku mużika spikers apps oħra ħoss tas-sistema loopback",
-    "readAloud": "qari leħen għoli diskors vuċi test għal diskors qarrej tal-iskrin TTS text to speech"
+    "readAloud": "qari leħen għoli diskors vuċi test għal diskors qarrej tal-iskrin TTS text to speech",
+    "remoteControl": "kontroll mill-bogħod remote kmand linja rpc skript Stream Deck"
   },
   "search": {
     "label": "Fittex fl-issettjar",
@@ -348,7 +349,8 @@
       "savedStatus": "Issejvjat.",
       "nameMissing": "Agħti isem lill-mira.",
       "receiversMissing": "Agħżel mill-inqas persuna waħda jew kanal."
-    }
+    },
+    "useRemoteControl": "Id-desktop tiegħek ma joffrix shortcuts globali lill-applikazzjonijiet. Minflok tista' torbot shortcut tad-desktop mal-kontroll mill-bogħod ta' Mumcord."
   },
   "history": {
     "title": "Storja tal-messaġġi",
@@ -1570,5 +1572,31 @@
     "linkPreviewsOnDiskHint": "Mitfi jżomm il-previews fil-memorja biss għal din is-sessjoni.",
     "pluginRegistryCache": "Żomm kopja tar-reġistru tal-plugins fuq id-diska",
     "pluginRegistryCacheHint": "Mitfi dejjem iniżżel ir-reġistru mill-ġdid."
+  },
+  "remoteControl": {
+    "title": "Kontroll mill-bogħod",
+    "allow": "Ħalli kontroll mill-bogħod",
+    "allowHint": "Iħalli programmi oħra fuq dan il-kompjuter, li jaħdmu bil-kont tal-utent tiegħek, jibagħtu kmandi lil Mumcord — pereżempju shortcut tad-desktop, kaxxa tal-buttuni jew skript. Qatt fuq in-netwerk.",
+    "microphone": "Ħalli l-kmandi mill-bogħod jiftħu l-mikrofonu",
+    "microphoneHint": "Meħtieġ għal “neħħi s-sikkit”, “erġa' ixgħel is-smigħ” u l-push-to-talk minn barra. Mingħajru, il-kmandi mill-bogħod jistgħu jsikktuk u jitfu s-smigħ tiegħek, imma qatt ma jagħmlukhom jinstemgħu.",
+    "talkLimit": "Waqqaf il-push-to-talk mill-bogħod wara",
+    "talkLimitHint": "Jipproteġik jekk il-kmand “stop” ma jasalx qatt.",
+    "notice": "Uri avviż meta kmand mill-bogħod jiftaħ il-mikrofonu",
+    "needsAllow": "L-ewwel ixgħel “Ħalli kontroll mill-bogħod”",
+    "commandLineReady": "Linja tal-kmandi: lesta",
+    "commandLineUnavailable": "Linja tal-kmandi: mhix disponibbli",
+    "seconds_one": "{{value}} sekonda",
+    "seconds_two": "{{value}} sekondi",
+    "seconds_few": "{{value}} sekondi",
+    "seconds_many": "{{value}} sekonda",
+    "seconds_other": "{{value}} sekonda",
+    "minutes_one": "{{value}} minuta",
+    "minutes_two": "{{value}} minuti",
+    "minutes_few": "{{value}} minuti",
+    "minutes_many": "{{value}} minuta",
+    "minutes_other": "{{value}} minuta",
+    "noticeUnmuted": "Is-sikkit tal-mikrofonu tneħħa b'kmand mill-bogħod",
+    "noticeUndeafened": "Is-smigħ infetaħ b'kmand mill-bogħod",
+    "noticeTalkLimit": "Il-push-to-talk mill-bogħod twaqqaf wara {{duration}}"
   }
 }

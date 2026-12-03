@@ -207,5 +207,9 @@
     "meterImages": "Méret képekkel",
     "meterTextTip": "A szerver korlátja szövegre (message_length)",
     "meterImageTip": "A szerver korlátja képes üzenetekre (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Távoli",
+    "spoken": "A Push-to-talkot egy távparancs tartja lenyomva"
   }
 }

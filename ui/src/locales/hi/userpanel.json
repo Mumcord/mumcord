@@ -207,5 +207,9 @@
     "meterImages": "इमेज के साथ आकार",
     "meterTextTip": "टेक्स्ट के लिए सर्वर की सीमा (message_length)",
     "meterImageTip": "इमेज वाले मैसेज के लिए सर्वर की सीमा (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "रिमोट",
+    "spoken": "Push-to-talk को रिमोट कमांड ने दबाए रखा है"
   }
 }

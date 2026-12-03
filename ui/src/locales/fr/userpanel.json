@@ -207,5 +207,9 @@
     "meterImages": "Taille avec images",
     "meterTextTip": "Limite du serveur pour le texte (message_length)",
     "meterImageTip": "Limite du serveur pour les messages avec images (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "À distance",
+    "spoken": "Le Push-to-talk est maintenu par une commande à distance"
   }
 }

@@ -207,5 +207,9 @@
     "meterImages": "Dydis su paveikslėliais",
     "meterTextTip": "Serverio riba tekstui (message_length)",
     "meterImageTip": "Serverio riba žinutėms su paveikslėliais (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Nuotolinis",
+    "spoken": "Push-to-talk laiko nuotolinė komanda"
   }
 }

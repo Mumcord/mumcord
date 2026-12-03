@@ -785,6 +785,15 @@ pub struct Settings {
     pub autostart: bool,
     /// "Start minimized": a start at login goes straight to the tray (default on).
     pub start_minimized: bool,
+    /// "Allow remote control" (default off, spec 23): other programs of this user on this
+    /// computer may send commands; while off nothing listens.
+    pub remote_control: bool,
+    /// "Allow remote commands to open the microphone" (default off, FR-23.8).
+    pub remote_control_microphone: bool,
+    /// "Stop remote push-to-talk after": 30, 60, 120, 300 or 600 seconds (default 120).
+    pub remote_talk_limit_secs: u32,
+    /// "Show a notice when a remote command opens the microphone" (default on).
+    pub remote_control_notice: bool,
     /// "Connect muted until I join a channel" (default on; QA.22).
     pub connect_muted: bool,
     /// "Show link previews and embeds" (default on; FR-1.49, QA.34). Off: plain links only
@@ -1008,6 +1017,10 @@ impl Settings {
             send_default_avatar: s.send_default_avatar,
             autostart: s.autostart,
             start_minimized: s.start_minimized,
+            remote_control: s.remote_control,
+            remote_control_microphone: s.remote_control_microphone,
+            remote_talk_limit_secs: s.remote_talk_limit_secs,
+            remote_control_notice: s.remote_control_notice,
             connect_muted: s.connect_muted,
             link_previews: s.link_previews,
             link_previews_on_disk: s.link_previews_on_disk,
@@ -1188,6 +1201,16 @@ impl Settings {
         s.send_default_avatar = self.send_default_avatar;
         s.autostart = self.autostart;
         s.start_minimized = self.start_minimized;
+        s.remote_control = self.remote_control;
+        s.remote_control_microphone = self.remote_control_microphone;
+        // Only the offered choices; there is no "never" (FR-23.29).
+        s.remote_talk_limit_secs =
+            if crate::remote_control::TALK_LIMITS_SECS.contains(&self.remote_talk_limit_secs) {
+                self.remote_talk_limit_secs
+            } else {
+                crate::remote_control::DEFAULT_TALK_LIMIT_SECS
+            };
+        s.remote_control_notice = self.remote_control_notice;
         s.connect_muted = self.connect_muted;
         s.link_previews = self.link_previews;
         s.link_previews_on_disk = self.link_previews_on_disk;
@@ -1479,12 +1502,28 @@ pub async fn settings_update(
     if stored.developer_mode != previous.developer_mode {
         crate::plugins::developer_mode_changed(&app, stored.developer_mode);
     }
+    crate::remote_control::settings_changed(&app, &stored);
     Ok(Settings::from_store(&stored))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_remote_talk_limit_only_takes_the_offered_choices() {
+        let base = store::Settings::default();
+        let mut ui = Settings::from_store(&base);
+        assert!(!ui.remote_control && !ui.remote_control_microphone);
+        ui.remote_talk_limit_secs = 300;
+        assert_eq!(ui.to_store(&base).remote_talk_limit_secs, 300);
+        ui.remote_talk_limit_secs = 0;
+        assert_eq!(
+            ui.to_store(&base).remote_talk_limit_secs,
+            120,
+            "no \"never\""
+        );
+    }
 
     #[test]
     fn default_settings_match_a_fresh_store() {

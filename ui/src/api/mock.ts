@@ -83,6 +83,7 @@ import type {
   PttMouseStatus,
   RelayInfo,
   RelayUnavailable,
+  RemoteControlState,
   SavedServer,
   ServerInfo,
   ServerInput,
@@ -526,6 +527,10 @@ const DEFAULT_SETTINGS: Settings = {
   cameraReduceMotion: "system",
   cameraStripPosition: "beside",
   cameraHotkey: null,
+  remoteControl: false,
+  remoteControlMicrophone: false,
+  remoteTalkLimitSecs: 120,
+  remoteControlNotice: true,
 };
 
 /** Fictional titles and covers for the demo party's videos (issue #163). */
@@ -1407,6 +1412,9 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     mockCompanions ? [[1, MOCK_COMPANION_UPDATES]] : [],
   );
   const inspector = createMockInspector();
+  // `?mockRemoteTalk`: a remote command holds push-to-talk, for photographing the "Remote"
+  // marker (spec 23).
+  const mockRemoteTalk = new URLSearchParams(window.location.search).has("mockRemoteTalk");
   // `?window=media-popout&kind=stage&plugin=<id>`: the stage pop-out page of that plugin.
   const popoutQuery = new URLSearchParams(
     typeof window === "undefined" ? "" : window.location.search,
@@ -1464,6 +1472,11 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     ...(mockUpdate || mockCompanions ? { updateCheck: "yes" } : {}),
     mumblePluginsAllowed: mumblePluginsSeed !== null,
   };
+  // The command line is ready exactly while remote control is allowed; the mock never fails it.
+  const remoteControlState = (): RemoteControlState => ({
+    commandLineReady: settings.remoteControl,
+    talkHeld: mockRemoteTalk,
+  });
   // The demo shows the targets of the whisper mockup (issue #67); tests start without any.
   let whisperTargets: WhisperTarget[] = demo
     ? [
@@ -4251,8 +4264,10 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     settingsUpdate: (next) => {
       const positionalSwitched = next.positional.enabled !== settings.positional.enabled;
       const mumblePluginsSwitched = next.mumblePluginsAllowed !== settings.mumblePluginsAllowed;
+      const remoteSwitched = next.remoteControl !== settings.remoteControl;
       settings = { ...next };
       emit("readAloudChanged", { status: readAloudStatus() });
+      if (remoteSwitched) emit("remoteControlState", remoteControlState());
       if (mumblePluginsSwitched) mumblePlugins.allowedChanged();
       if (positionalSwitched) {
         emit("positionalStatusChanged", {
@@ -4343,6 +4358,8 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       emit("whisperStateChanged", { state: { state: "idle" } });
       return Promise.resolve(null);
     },
+
+    remoteControlState: () => Promise.resolve(remoteControlState()),
 
     // push-to-talk
     pttAvailability: () => Promise.resolve<PttAvailability>({ status: "available" }),

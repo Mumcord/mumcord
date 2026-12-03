@@ -11,8 +11,8 @@ use mumcord_store::{OwnVoice, ServerId};
 use crate::session::convert::{channel_path, join_path};
 use crate::session::machine::SelfVoice;
 use crate::session::{
-    Core, Engine, EngineError, EngineEvent, EngineResult, ErrorKind, Inner, convert, load_server,
-    lock, store_error,
+    Core, Engine, EngineError, EngineEvent, EngineResult, ErrorKind, Inner, OwnMuteState, convert,
+    load_server, lock, store_error,
 };
 
 impl Engine {
@@ -38,6 +38,37 @@ impl Engine {
     /// Deafens like [`Engine::set_self_mute`] mutes.
     pub fn set_self_deaf(&self, deaf: bool) -> EngineResult<()> {
         self.inner.change_own_voice(|v| v.set_deaf(deaf))
+    }
+
+    /// The own mute and deafen state that mute and deafen act on: the voice server's, else the
+    /// choice remembered for the next join (remote control, FR-23.20).
+    pub fn own_mute_state(&self) -> OwnMuteState {
+        {
+            let core = lock(&self.inner.core);
+            if let Some(slot) = core.voice_server.and_then(|id| core.slots.get(&id)) {
+                return OwnMuteState {
+                    muted: slot.self_voice.mute,
+                    deafened: slot.self_voice.deaf,
+                };
+            }
+        }
+        let own = self.inner.own_voice();
+        OwnMuteState {
+            muted: own.mute || own.deaf,
+            deafened: own.deaf,
+        }
+    }
+
+    /// Mutes like [`Engine::set_self_mute`], but never turns voice on: without a voice server
+    /// only the choice for the next join changes, even with a single read-only server
+    /// (remote control, FR-23.22).
+    pub fn set_self_mute_in_voice(&self, mute: bool) -> EngineResult<()> {
+        self.inner.change_voice_or_remember(|v| v.set_mute(mute))
+    }
+
+    /// Deafens like [`Engine::set_self_mute_in_voice`] mutes.
+    pub fn set_self_deaf_in_voice(&self, deaf: bool) -> EngineResult<()> {
+        self.inner.change_voice_or_remember(|v| v.set_deaf(deaf))
     }
 
     /// Explicit join: moves there (unless already there) and turns voice on with the user's last
@@ -258,6 +289,22 @@ impl Inner {
         if let Some(server_id) = target {
             return self.change_self_voice(server_id, change);
         }
+        self.remember_own_change(change)
+    }
+
+    fn change_voice_or_remember(
+        self: &Arc<Self>,
+        change: impl FnOnce(&mut SelfVoice),
+    ) -> EngineResult<()> {
+        let target = lock(&self.core).voice_server;
+        match target {
+            Some(server_id) => self.change_self_voice(server_id, change),
+            None => self.remember_own_change(change),
+        }
+    }
+
+    /// Applies `change` to the remembered choice only, without touching any connection.
+    fn remember_own_change(&self, change: impl FnOnce(&mut SelfVoice)) -> EngineResult<()> {
         let mut voice = SelfVoice::read_only();
         voice.join(self.own_voice());
         change(&mut voice);
@@ -342,6 +389,41 @@ fn fresh_voice(connect_muted: bool, own: OwnVoice) -> SelfVoice {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Remote control never turns voice on: without a voice server only the remembered choice
+    /// changes, and the state it reports follows that choice (FR-23.20, FR-23.22).
+    #[tokio::test]
+    async fn remote_mute_without_voice_only_remembers() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let (engine, _rx) = Engine::new(
+            dir.path(),
+            crate::SecretStore::in_memory(),
+            tokio::runtime::Handle::current(),
+        )
+        .expect("engine");
+        assert_eq!(engine.own_mute_state(), OwnMuteState::default());
+        engine.set_self_mute_in_voice(true).expect("mute");
+        assert_eq!(
+            engine.own_mute_state(),
+            OwnMuteState {
+                muted: true,
+                deafened: false
+            }
+        );
+        engine.set_self_deaf_in_voice(true).expect("deafen");
+        engine.set_self_deaf_in_voice(false).expect("undeafen");
+        assert_eq!(
+            engine.own_mute_state(),
+            OwnMuteState {
+                muted: true,
+                deafened: false
+            },
+            "undeafening restores the earlier mute"
+        );
+        engine.set_self_mute_in_voice(false).expect("unmute");
+        assert_eq!(engine.own_mute_state(), OwnMuteState::default());
+        assert_eq!(engine.voice_server(), None, "no voice was started");
+    }
 
     #[test]
     fn fresh_connect_is_read_only_unless_the_setting_is_off() {

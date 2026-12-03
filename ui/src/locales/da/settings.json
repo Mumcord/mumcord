@@ -55,7 +55,8 @@
     "camera": "kamera webcam video baggrund sløring virtuel baggrund spejl egenvisning",
     "localMutes": "slå lyd fra for mig glem opstart",
     "echoReference": "ekko musik højttalere andre apps systemlyd loopback",
-    "readAloud": "højtlæsning oplæsning tale stemme tekst til tale skærmlæser TTS text to speech"
+    "readAloud": "højtlæsning oplæsning tale stemme tekst til tale skærmlæser TTS text to speech",
+    "remoteControl": "fjernbetjening kommandolinje rpc script Stream Deck"
   },
   "search": {
     "label": "Søg i indstillinger",
@@ -336,7 +337,8 @@
       "savedStatus": "Gemt.",
       "nameMissing": "Giv målet et navn.",
       "receiversMissing": "Vælg mindst én person eller en kanal."
-    }
+    },
+    "useRemoteControl": "Dit skrivebord tilbyder ikke globale genveje til programmer. Du kan i stedet knytte en genvej på skrivebordet til Mumcords fjernbetjening."
   },
   "history": {
     "title": "Beskedhistorik",
@@ -1537,5 +1539,25 @@
     "linkPreviewsOnDiskHint": "Når det er slået fra, gemmes forhåndsvisninger kun i hukommelsen i denne session.",
     "pluginRegistryCache": "Gem kopi af pluginregistret på disken",
     "pluginRegistryCacheHint": "Når det er slået fra, hentes registret altid på ny."
+  },
+  "remoteControl": {
+    "title": "Fjernbetjening",
+    "allow": "Tillad fjernbetjening",
+    "allowHint": "Lader andre programmer på denne computer, som kører under din brugerkonto, sende kommandoer til Mumcord – for eksempel en genvej på skrivebordet, en knapboks eller et script. Aldrig over netværket.",
+    "microphone": "Lad fjernkommandoer åbne mikrofonen",
+    "microphoneHint": "Kræves til „slå mikrofonen til“, „slå lyden til“ og Push-to-talk udefra. Uden den kan fjernkommandoer slå din mikrofon og lyd fra, men aldrig gøre dig hørbar.",
+    "talkLimit": "Stop fjern-Push-to-talk efter",
+    "talkLimitHint": "Beskytter dig, hvis kommandoen „stop“ aldrig kommer frem.",
+    "notice": "Vis en meddelelse, når en fjernkommando åbner mikrofonen",
+    "needsAllow": "Slå først „Tillad fjernbetjening“ til",
+    "commandLineReady": "Kommandolinje: klar",
+    "commandLineUnavailable": "Kommandolinje: ikke tilgængelig",
+    "seconds_one": "{{value}} sekund",
+    "seconds_other": "{{value}} sekunder",
+    "minutes_one": "{{value}} minut",
+    "minutes_other": "{{value}} minutter",
+    "noticeUnmuted": "Mikrofonen blev slået til af en fjernkommando",
+    "noticeUndeafened": "Lyden blev slået til af en fjernkommando",
+    "noticeTalkLimit": "Fjern-Push-to-talk blev stoppet efter {{duration}}"
   }
 }

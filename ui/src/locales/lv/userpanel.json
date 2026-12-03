@@ -207,5 +207,9 @@
     "meterImages": "Izmērs ar attēliem",
     "meterTextTip": "Servera ierobežojums tekstam (message_length)",
     "meterImageTip": "Servera ierobežojums ziņām ar attēliem (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Tālvadība",
+    "spoken": "Push-to-talk tur tālvadības komanda"
   }
 }

@@ -549,6 +549,13 @@ pub struct ProfileView {
     pub note: String,
 }
 
+/// The own mute and deafen state (deafened implies muted), see [`Engine::own_mute_state`].
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct OwnMuteState {
+    pub muted: bool,
+    pub deafened: bool,
+}
+
 /// Everything the engine reports to the UI.
 #[derive(Debug, Clone, PartialEq)]
 pub enum EngineEvent {
