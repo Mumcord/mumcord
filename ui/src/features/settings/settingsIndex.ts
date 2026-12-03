@@ -230,6 +230,7 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
       "hotkeys.action.openPositionalViewer",
       "hotkeys.action.openQuickSettings",
       "hotkeys.action.openMumcord",
+      "hotkeys.action.toggleRecording",
       "hotkeys.camera",
     ],
   },
@@ -294,6 +295,15 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     control: "screenShare.checkAgain",
     terms: ["screenShare.av1Encode", "screenShare.vp9Encode"],
   },
+  {
+    section: "recording",
+    group: "recording.defaults",
+    control: "recording.format.label",
+    terms: ["recording.format.hint", "searchTerms.recording"],
+  },
+  { section: "recording", group: "recording.defaults", control: "recording.folder.label" },
+  { section: "recording", group: "recording.defaults", control: "recording.ask" },
+  { section: "recording", group: "recording.hotkey", control: "recording.hotkeyAction" },
   {
     section: "camera",
     group: "camera.cameraTitle",
