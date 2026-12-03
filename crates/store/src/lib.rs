@@ -29,6 +29,7 @@ mod plugin_trust;
 mod plugins;
 mod pm_overview;
 mod ref_keys;
+mod search;
 mod relay_pin;
 mod secrets;
 mod servers;
