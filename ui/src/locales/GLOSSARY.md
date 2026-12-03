@@ -4,11 +4,7 @@ Rules for every language under `ui/src/locales/<language>/`. They keep the trans
 
 ## Register and tone
 
-- Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", Turkish "sen", and the informal form in every other language. Use it in every file of the language, never mixed. Hindi is the exception: its apps address the user with the polite "आप" (see its section).
-- Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", Ukrainian "ти", and the informal form in every other language. Use it in every file of the language, never mixed. Hindi is the exception: its apps address the user with the polite "आप" (see its section).
-- Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", and the informal form in every other language. Use it in every file of the language, never mixed. Norwegian Bokmål uses "du" as well. Hindi is the exception: its apps address the user with the polite "आप" (see its section).
-- Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", and the informal form in every other language. Use it in every file of the language, never mixed. Hindi and Japanese are the exceptions: Hindi apps address the user with the polite "आप", Japanese software uses polite です/ます sentences (see their sections).
-- Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", and the informal form in every other language. Use it in every file of the language, never mixed. Hindi and Korean are the exceptions: their apps address the user politely (Hindi "आप", Korean 합니다/하세요; see their sections).
+- Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", Turkish "sen", Ukrainian "ти", Norwegian Bokmål "du", and the informal form in every other language. Use it in every file of the language, never mixed. Hindi, Japanese and Korean are the exceptions: their apps address the user politely (Hindi "आप", Japanese です/ます sentences, Korean 합니다/하세요; see their sections).
 - Short and plain, like the English text. Buttons, tabs, menu entries and badges use the shortest natural wording; a button is a verb ("Join", "Save"), not a sentence.
 - Use the words that the language's own large apps use for the same thing (the localisations of Windows, Android, Firefox, Discord). No words from a neighbouring language.
 - Keep capitalisation rules of the language (e.g. sentence case in French and Spanish titles, nouns capitalised in German).
@@ -39,13 +35,7 @@ Everything not listed above is translated, including the product words that the 
 
 ## Plural forms
 
-Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0. Turkish (tr) has `_one` and `_other` like English, although a Turkish noun stays singular after a number.
-Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0. Ukrainian (uk) has `_one`, `_few`, `_many` and `_other`; whole numbers never use `_other`, but it must still be there.
-Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0; in Icelandic (is) it covers 1, 21, 31 … but not 11.
-Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh), Japanese (ja) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0.
-Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh), Korean (ko) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0.
-Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh, zh-TW) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0.
-Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh, zh-HK) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0.
+Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh, zh-HK, zh-TW), Japanese (ja), Korean (ko) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0; in Icelandic (is) it covers 1, 21, 31 … but not 11. Turkish (tr) has `_one` and `_other` like English, although a Turkish noun stays singular after a number. Ukrainian (uk) has `_one`, `_few`, `_many` and `_other`; whole numbers never use `_other`, but it must still be there.
 
 ## Term tables per language
 
@@ -1697,6 +1687,7 @@ Japanese follows the UI Japanese of the large apps (Windows, macOS, Android, Dis
 | secure storage / keychain      | セキュアストレージ / キーチェーン             |                                                                                                    |
 | Beta / New (badges)            | ベータ / 新機能                               |                                                                                                    |
 | live (badge)                   | ライブ                                        |                                                                                                    |
+
 ### 한국어 (ko)
 
 Korean follows the UI Korean of the large apps (Windows, Android, Discord, KakaoTalk): everyday words, with the English loanword in Hangul where that is what people really say ("서버", "채널", "플러그인"), and the native word where apps use one ("설정", "알림", "음소거").
@@ -3165,6 +3156,7 @@ Turkish follows the everyday wording of the large Turkish apps (Windows, Android
 | data saver              | Veri tasarrufu    | camera quality option                             |
 | fps                     | fps               |                                                   |
 | positional audio        | konumsal ses      |                                                   |
+
 ### Українська (uk)
 
 Ukrainian is written in Ukrainian Cyrillic with its own letters і, ї, є, ґ and the apostrophe ʼ written as the typographic apostrophe ’ ("об’єкт", "пам’ять"). It is never Russian: no ы, э, ё, ъ, and no Russian words or forms ("настройки", "пользователь", "сервер подключён" are wrong; "налаштування", "користувач", "підключено" are right). Follow the wording of Windows, Android, Firefox and Discord in Ukrainian.
@@ -3263,6 +3255,7 @@ Ukrainian is written in Ukrainian Cyrillic with its own letters і, ї, є, ґ a
 | secure storage       | захищене сховище системи                      |                                                              |
 | online / offline     | у мережі / не в мережі                        |                                                              |
 | relay                | ретранслятор                                  |                                                              |
+
 ### 繁體中文（台灣）(zh-TW)
 
 Traditional Chinese as written in Taiwan, following the Taiwanese localisations of Windows, macOS, Android, Firefox and Discord. It is translated from English, not converted from the Simplified Chinese (zh) files: many software words differ between Taiwan and mainland China, and the Taiwanese word is always the one to use (檔案 not 文件, 伺服器 not 服务器, 設定 not 设置, 影片 not 视频, 軟體 not 软件, 網路 not 网络, 程式 not 程序, 資訊 not 信息, 預設 not 默认, 連線 not 连接).
@@ -3344,6 +3337,7 @@ Traditional Chinese as written in Taiwan, following the Taiwanese localisations 
 | apps (menu)           | 應用程式         |                                           |
 | official / unofficial | 官方 / 非官方    |                                           |
 | version               | 版本             |                                           |
+
 ### 繁體中文（香港） (zh-HK)
 
 Traditional Chinese as written in Hong Kong software: written standard Chinese (書面語) in Traditional characters, with the vocabulary of Hong Kong user interfaces where it differs from Taiwan or the mainland. It is not colloquial Cantonese: no 嘅, 咗, 唔, 冇, 喺 in UI text. The folder is `zh-HK`, the stored setting is `zh-HK`, and Mumcord picks it for system languages zh-HK, zh-MO, zh-Hant-HK and zh-Hant-MO. It is translated from English, never converted from the Simplified `zh` files; `zh` may be consulted for the meaning only.

@@ -82,6 +82,8 @@ h3 {
 :lang(ja) {
   word-break: auto-phrase;
   line-break: strict;
+}
+
 /* Korean separates words with spaces, but browsers break Hangul between any two syllables, which
    splits words in the middle ("있\n습니다"). Korean UIs break only at the spaces; overflow-wrap
    still breaks a single word that is wider than its box. */
