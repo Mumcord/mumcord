@@ -28,6 +28,8 @@ mod now_gaming;
 mod now_playing;
 mod plugins;
 mod portable;
+#[cfg(unix)]
+mod private_dir;
 mod ptt;
 mod screen_frames;
 // The single-instance handover the plugin covers on the other platforms (FR-13.12).
