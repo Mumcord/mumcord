@@ -12,8 +12,17 @@
     "listening": "Kuulab"
   },
   "pill": {
-    "label": "Kuulad kanalit {{channel}}, ava kuulamisvalikud",
+    "label": "Kuulad kanalit {{channel}}, helitugevus {{percent}} protsenti, ava helitugevus",
+    "labelMuted": "Kuulad kanalit {{channel}}, vaigistatud, ava helitugevus",
     "paused": "Peatatud – hääl pole sellel serveril aktiivne"
+  },
+  "volume": {
+    "title": "Helitugevus",
+    "menuTitle": "Kuulamise helitugevus",
+    "label": "Kanali {{channel}} kuulamise helitugevus",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} protsenti",
+    "muted": "Vaigistatud"
   },
   "popover": {
     "title": "Kuulad kanalit {{channel}}",

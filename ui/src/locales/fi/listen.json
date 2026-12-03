@@ -12,8 +12,17 @@
     "listening": "Kuuntelet"
   },
   "pill": {
-    "label": "Kuuntelet kanavaa {{channel}}, avaa kuunteluasetukset",
+    "label": "Kuuntelet kanavaa {{channel}}, äänenvoimakkuus {{percent}} prosenttia, avaa äänenvoimakkuus",
+    "labelMuted": "Kuuntelet kanavaa {{channel}}, mykistetty, avaa äänenvoimakkuus",
     "paused": "Tauolla – ääni ei ole aktiivinen tällä palvelimella"
+  },
+  "volume": {
+    "title": "Äänenvoimakkuus",
+    "menuTitle": "Kuuntelun äänenvoimakkuus",
+    "label": "Kanavan {{channel}} kuuntelun äänenvoimakkuus",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} prosenttia",
+    "muted": "Mykistetty"
   },
   "popover": {
     "title": "Kuuntelet kanavaa {{channel}}",

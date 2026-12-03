@@ -12,8 +12,17 @@
     "listening": "Posloucháš"
   },
   "pill": {
-    "label": "Posloucháš kanál {{channel}}, otevřít možnosti poslechu",
+    "label": "Posloucháš kanál {{channel}}, hlasitost {{percent}} procent, otevřít hlasitost",
+    "labelMuted": "Posloucháš kanál {{channel}}, ztlumeno, otevřít hlasitost",
     "paused": "Pozastaveno – hlas na tomto serveru není aktivní"
+  },
+  "volume": {
+    "title": "Hlasitost",
+    "menuTitle": "Hlasitost poslechu",
+    "label": "Hlasitost poslechu kanálu {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} procent",
+    "muted": "Ztlumeno"
   },
   "popover": {
     "title": "Posloucháš kanál {{channel}}",

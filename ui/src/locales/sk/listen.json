@@ -12,8 +12,17 @@
     "listening": "Počúvaš"
   },
   "pill": {
-    "label": "Počúvaš {{channel}}, otvoriť možnosti počúvania",
+    "label": "Počúvaš {{channel}}, hlasitosť {{percent}} percent, otvoriť hlasitosť",
+    "labelMuted": "Počúvaš {{channel}}, stlmené, otvoriť hlasitosť",
     "paused": "Pozastavené – hlas nie je na tomto serveri aktívny"
+  },
+  "volume": {
+    "title": "Hlasitosť",
+    "menuTitle": "Hlasitosť počúvania",
+    "label": "Hlasitosť počúvania pre {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} percent",
+    "muted": "Stlmené"
   },
   "popover": {
     "title": "Počúvaš {{channel}}",

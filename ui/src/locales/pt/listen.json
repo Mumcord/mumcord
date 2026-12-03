@@ -12,8 +12,17 @@
     "listening": "A ouvir"
   },
   "pill": {
-    "label": "A ouvir {{channel}}, abrir opções de escuta",
+    "label": "A ouvir {{channel}}, volume {{percent}} por cento, abrir volume",
+    "labelMuted": "A ouvir {{channel}}, silenciado, abrir volume",
     "paused": "Em pausa – a voz não está ativa neste servidor"
+  },
+  "volume": {
+    "title": "Volume",
+    "menuTitle": "Volume de escuta",
+    "label": "Volume de escuta de {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} por cento",
+    "muted": "Silenciado"
   },
   "popover": {
     "title": "A ouvir {{channel}}",

@@ -12,8 +12,17 @@
     "listening": "Mithörend"
   },
   "pill": {
-    "label": "Du hörst {{channel}} mit, Mithör-Optionen öffnen",
+    "label": "Du hörst {{channel}} mit, Lautstärke {{percent}} Prozent, Lautstärke öffnen",
+    "labelMuted": "Du hörst {{channel}} mit, stummgeschaltet, Lautstärke öffnen",
     "paused": "Pausiert – Sprache ist auf diesem Server nicht aktiv"
+  },
+  "volume": {
+    "title": "Lautstärke",
+    "menuTitle": "Mithör-Lautstärke",
+    "label": "Mithör-Lautstärke für {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} Prozent",
+    "muted": "Stumm"
   },
   "popover": {
     "title": "Du hörst {{channel}} mit",

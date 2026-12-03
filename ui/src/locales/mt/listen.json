@@ -12,8 +12,17 @@
     "listening": "Qed jisma'"
   },
   "pill": {
-    "label": "Qed tisma' {{channel}}, iftaħ l-għażliet tas-smigħ",
+    "label": "Qed tisma' {{channel}}, volum {{percent}} fil-mija, iftaħ il-volum",
+    "labelMuted": "Qed tisma' {{channel}}, imsikket, iftaħ il-volum",
     "paused": "Fuq pawża – il-vuċi mhijiex attiva fuq dan is-server"
+  },
+  "volume": {
+    "title": "Volum",
+    "menuTitle": "Volum tas-smigħ",
+    "label": "Volum tas-smigħ għal {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} fil-mija",
+    "muted": "Imsikket"
   },
   "popover": {
     "title": "Qed tisma' {{channel}}",

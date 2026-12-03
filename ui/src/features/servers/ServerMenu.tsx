@@ -29,6 +29,11 @@ export interface MenuItem {
    * running `onSelect`; Enter, Space or → open it, ← or Escape go back.
    */
   submenu?: MenuItem[];
+  /**
+   * Controls shown under the item, e.g. a slider that belongs to it. Their inputs are reached
+   * with the arrow keys like the items; they are not menu items themselves.
+   */
+  controls?: ReactNode;
   onSelect: () => void;
 }
 
@@ -50,7 +55,8 @@ interface OpenSubmenu {
 
 const ITEM_ROLES = '[role="menuitem"], [role="menuitemcheckbox"]';
 /** This menu's own items, without those of an open sub-menu inside it. */
-const OWN_ITEMS = ':scope > [role="menuitem"], :scope > [role="menuitemcheckbox"]';
+const OWN_ITEMS =
+  ':scope > [role="menuitem"], :scope > [role="menuitemcheckbox"], :scope > .server-menu__controls input';
 
 /** Context menu for a server icon: arrow keys move, Enter selects, Escape/Tab close. */
 export function ServerMenu({ label, items, position, onClose, nested = false }: ServerMenuProps) {
@@ -64,8 +70,12 @@ export function ServerMenu({ label, items, position, onClose, nested = false }: 
     setSubmenu({ id: item.id, position: { x: rect.right + 4, y: rect.top }, opener });
   };
 
+  // Only when the menu opens: a later render (a slider inside moved) must not take the focus.
   useEffect(() => {
     ref.current?.querySelector<HTMLElement>(ITEM_ROLES)?.focus();
+  }, []);
+
+  useEffect(() => {
     // The parent menu decides about presses outside; a sub-menu sits inside its parent's element.
     if (nested) return;
     const onPointerDown = (event: PointerEvent) => {
@@ -98,8 +108,8 @@ export function ServerMenu({ label, items, position, onClose, nested = false }: 
         focusAt(menuItems.length - 1);
         break;
       case "ArrowRight": {
-        const item = items[index];
         const element = menuItems[index];
+        const item = items.find((candidate) => candidate.id === element?.dataset.item);
         if (item?.submenu === undefined || element === undefined) return;
         openSubmenu(item, element);
         break;
@@ -146,6 +156,7 @@ export function ServerMenu({ label, items, position, onClose, nested = false }: 
             }
             aria-haspopup={item.submenu === undefined ? undefined : "menu"}
             aria-expanded={item.submenu === undefined ? undefined : submenu?.id === item.id}
+            data-item={item.id}
             tabIndex={-1}
             className={
               item.danger ? "server-menu__item server-menu__item--danger" : "server-menu__item"
@@ -190,6 +201,9 @@ export function ServerMenu({ label, items, position, onClose, nested = false }: 
               </svg>
             )}
           </button>
+          {item.controls !== undefined && (
+            <div className="server-menu__controls">{item.controls}</div>
+          )}
         </Fragment>
       ))}
       {submenu !== null && openItem?.submenu !== undefined && (

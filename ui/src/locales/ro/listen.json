@@ -12,8 +12,17 @@
     "listening": "Ascultă"
   },
   "pill": {
-    "label": "Asculți {{channel}}, deschide opțiunile de ascultare",
+    "label": "Asculți {{channel}}, volum {{percent}} la sută, deschide volumul",
+    "labelMuted": "Asculți {{channel}}, mut, deschide volumul",
     "paused": "În pauză – vocea nu este activă pe acest server"
+  },
+  "volume": {
+    "title": "Volum",
+    "menuTitle": "Volumul ascultării",
+    "label": "Volumul ascultării pentru {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} la sută",
+    "muted": "Mut"
   },
   "popover": {
     "title": "Asculți {{channel}}",

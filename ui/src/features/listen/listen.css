@@ -20,9 +20,12 @@
   width: auto;
 }
 
-/* The hover-only Join button floats left of the action slot, which the pill made wider. */
+/* The hover-only Join button floats left of the action slot, which the pill made wider. The
+   pill reports its width (it grows with the volume figure). */
 .tree-channel__row:has(.listen-pill) .tree-channel__join {
-  right: calc(var(--space-2) + 1rem + var(--space-2) + 2rem + var(--space-2));
+  right: calc(
+    var(--space-2) + 1rem + var(--space-2) + var(--listen-pill-width, 2rem) + var(--space-2)
+  );
 }
 
 .listen-pill,
@@ -39,9 +42,13 @@
 
 .listen-pill {
   justify-content: center;
-  width: 2rem;
+  gap: var(--space-1);
+  min-width: 2rem;
   height: 1.375rem;
-  padding: 0;
+  padding: 0 var(--space-2);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
 }
 
 .listen-pill .listen-ear {
@@ -136,4 +143,78 @@
 .listen-popover__stop:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: 2px;
+}
+
+/* Volume of a listened channel: label and figure, the slider, and the 100 % mark under it. */
+.listen-volume {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.listen-volume__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-weight: var(--font-weight-bold);
+}
+
+.listen-volume__head output {
+  color: var(--color-accent);
+}
+
+.listen-volume__slider {
+  position: relative;
+  /* Room for the mark's label, so it is never clipped (spec 17, deviation 4). */
+  padding-bottom: 1.25rem;
+}
+
+.listen-volume[data-menu="true"] .listen-volume__slider {
+  padding-bottom: 0;
+}
+
+.listen-volume__slider input[type="range"] {
+  display: block;
+  width: 100%;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.listen-volume__slider input[type="range"]:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.listen-volume__tick {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.listen-volume__tick::before {
+  width: 2px;
+  height: 6px;
+  margin-bottom: 2px;
+  background: var(--color-text-secondary);
+  content: "";
+}
+
+/* Inside the channel menu, under "Stop listening" (mockup "menu variant"). */
+.server-menu__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.server-menu__controls .listen-volume__head {
+  font-weight: inherit;
 }

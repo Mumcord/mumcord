@@ -12,8 +12,17 @@
     "listening": "Słuchasz"
   },
   "pill": {
-    "label": "Słuchasz kanału {{channel}}, otwórz opcje słuchania",
+    "label": "Słuchasz kanału {{channel}}, głośność {{percent}} procent, otwórz głośność",
+    "labelMuted": "Słuchasz kanału {{channel}}, wyciszone, otwórz głośność",
     "paused": "Wstrzymano – głos nie jest aktywny na tym serwerze"
+  },
+  "volume": {
+    "title": "Głośność",
+    "menuTitle": "Głośność słuchania",
+    "label": "Głośność słuchania kanału {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} procent",
+    "muted": "Wyciszono"
   },
   "popover": {
     "title": "Słuchasz kanału {{channel}}",

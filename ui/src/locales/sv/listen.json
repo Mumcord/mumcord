@@ -12,8 +12,17 @@
     "listening": "Lyssnar"
   },
   "pill": {
-    "label": "Lyssnar på {{channel}}, öppna lyssningsalternativ",
+    "label": "Lyssnar på {{channel}}, volym {{percent}} procent, öppna volym",
+    "labelMuted": "Lyssnar på {{channel}}, tystad, öppna volym",
     "paused": "Pausad – rösten är inte aktiv på den här servern"
+  },
+  "volume": {
+    "title": "Volym",
+    "menuTitle": "Lyssningsvolym",
+    "label": "Lyssningsvolym för {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} procent",
+    "muted": "Tystad"
   },
   "popover": {
     "title": "Lyssnar på {{channel}}",

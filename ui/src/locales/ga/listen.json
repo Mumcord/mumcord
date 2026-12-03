@@ -12,8 +12,17 @@
     "listening": "Ag éisteacht"
   },
   "pill": {
-    "label": "Ag éisteacht le {{channel}}, oscail roghanna éisteachta",
+    "label": "Ag éisteacht le {{channel}}, airde fuaime {{percent}} faoin gcéad, oscail airde fuaime",
+    "labelMuted": "Ag éisteacht le {{channel}}, balbhaithe, oscail airde fuaime",
     "paused": "Ar sos – níl guth gníomhach ar an bhfreastalaí seo"
+  },
+  "volume": {
+    "title": "Airde fuaime",
+    "menuTitle": "Airde fuaime éisteachta",
+    "label": "Airde fuaime éisteachta do {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} faoin gcéad",
+    "muted": "Balbhaithe"
   },
   "popover": {
     "title": "Ag éisteacht le {{channel}}",

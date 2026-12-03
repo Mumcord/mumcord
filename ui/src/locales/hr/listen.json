@@ -12,8 +12,17 @@
     "listening": "Slušaš"
   },
   "pill": {
-    "label": "Slušaš {{channel}}, otvori opcije slušanja",
+    "label": "Slušaš {{channel}}, glasnoća {{percent}} posto, otvori glasnoću",
+    "labelMuted": "Slušaš {{channel}}, utišano, otvori glasnoću",
     "paused": "Pauzirano – glas nije aktivan na ovom poslužitelju"
+  },
+  "volume": {
+    "title": "Glasnoća",
+    "menuTitle": "Glasnoća slušanja",
+    "label": "Glasnoća slušanja za {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} posto",
+    "muted": "Utišano"
   },
   "popover": {
     "title": "Slušaš {{channel}}",

@@ -12,8 +12,17 @@
     "listening": "正在收听"
   },
   "pill": {
-    "label": "正在收听 {{channel}}，打开收听选项",
+    "label": "正在收听 {{channel}}，音量百分之 {{percent}}，打开音量",
+    "labelMuted": "正在收听 {{channel}}，已静音，打开音量",
     "paused": "已暂停 – 此服务器上的语音未启用"
+  },
+  "volume": {
+    "title": "音量",
+    "menuTitle": "收听音量",
+    "label": "{{channel}} 的收听音量",
+    "value": "{{percent}}%",
+    "valueText": "百分之 {{percent}}",
+    "muted": "静音"
   },
   "popover": {
     "title": "正在收听 {{channel}}",

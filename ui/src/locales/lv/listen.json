@@ -12,8 +12,17 @@
     "listening": "Klausās"
   },
   "pill": {
-    "label": "Klausās kanālu {{channel}}, atvērt klausīšanās opcijas",
+    "label": "Klausās kanālu {{channel}}, skaļums {{percent}} procenti, atvērt skaļumu",
+    "labelMuted": "Klausās kanālu {{channel}}, apklusināts, atvērt skaļumu",
     "paused": "Apturēts – balss šajā serverī nav aktīva"
+  },
+  "volume": {
+    "title": "Skaļums",
+    "menuTitle": "Klausīšanās skaļums",
+    "label": "Kanāla {{channel}} klausīšanās skaļums",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} procenti",
+    "muted": "Apklusināts"
   },
   "popover": {
     "title": "Klausās kanālu {{channel}}",

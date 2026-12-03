@@ -129,6 +129,14 @@ describe("listening to a channel", () => {
     const popover = await screen.findByRole("dialog", { name: "Listening to Raid" });
     expect(popover).toHaveTextContent("People there can see that you are listening.");
     const stop = within(popover).getByRole("button", { name: "Stop listening" });
+    const slider = within(popover).getByRole("slider", { name: "Listening volume for Raid" });
+    expect(slider).toHaveFocus();
+    // Tab goes round inside the popover.
+    fireEvent.keyDown(slider, { key: "Tab" });
+    expect(stop).toHaveFocus();
+    fireEvent.keyDown(stop, { key: "Tab" });
+    expect(slider).toHaveFocus();
+    fireEvent.keyDown(slider, { key: "Tab", shiftKey: true });
     expect(stop).toHaveFocus();
     // Escape closes without stopping.
     fireEvent.keyDown(stop, { key: "Escape" });
@@ -183,6 +191,132 @@ describe("listening to a channel", () => {
     expect(screen.queryByRole("button", { name: /^Listen/ })).toBeNull();
     const menu = await openRaidMenu();
     expect(within(menu).queryByRole("menuitem", { name: /listen/i })).toBeNull();
+  });
+});
+
+describe("volume of a listened channel", () => {
+  async function openPopover() {
+    await act(() => api.channelListen(1, RAID));
+    const pill = await within(raidRow()).findByRole("button", { name: /^Listening to Raid/ });
+    fireEvent.click(pill);
+    const popover = await screen.findByRole("dialog", { name: "Listening to Raid" });
+    const slider = within(popover).getByRole("slider", { name: "Listening volume for Raid" });
+    return { pill, popover, slider };
+  }
+
+  /** Moves the slider like an arrow key does: a new value, then the key goes up. */
+  function step(slider: HTMLElement, percent: number) {
+    fireEvent.change(slider, { target: { value: String(percent) } });
+    fireEvent.keyUp(slider, { key: "ArrowLeft" });
+  }
+
+  it("shows the figure in the pill only when it is not 100 %", async () => {
+    const view = await setup();
+    const { pill, popover, slider } = await openPopover();
+    expect(pill).toHaveAccessibleName("Listening to Raid, volume 100 percent, open volume");
+    expect(pill).not.toHaveTextContent("%");
+    expect(slider).toHaveAttribute("min", "0");
+    expect(slider).toHaveAttribute("max", "150");
+    // Arrow keys move a native range input by its step.
+    expect(slider).toHaveAttribute("step", "5");
+    expect(slider).toHaveValue("100");
+    expect(slider).toHaveAttribute("aria-valuetext", "100 percent");
+    expect(await axeViolations(view.container)).toEqual([]);
+
+    step(slider, 80);
+    await waitFor(() => {
+      expect(pill).toHaveTextContent("80%");
+    });
+    expect(pill).toHaveAccessibleName("Listening to Raid, volume 80 percent, open volume");
+    expect(slider).toHaveAttribute("aria-valuetext", "80 percent");
+    expect(within(popover).getByRole("status")).toHaveTextContent("80%");
+
+    step(slider, 100);
+    await waitFor(() => {
+      expect(pill).not.toHaveTextContent("%");
+    });
+  });
+
+  it("0 % keeps listening and says Muted", async () => {
+    await setup();
+    const { pill, popover, slider } = await openPopover();
+    step(slider, 0);
+    await waitFor(() => {
+      expect(pill).toHaveTextContent("Muted");
+    });
+    expect(pill).toHaveAccessibleName("Listening to Raid, muted, open volume");
+    expect(slider).toHaveAttribute("aria-valuetext", "Muted");
+    expect(within(popover).getByRole("status")).toHaveTextContent("Muted");
+    expect(screen.getByRole("button", { name: "Listening" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  it("previews while dragging and saves once when the drag ends", async () => {
+    await setup();
+    const { slider } = await openPopover();
+    const calls: [number, boolean][] = [];
+    const original = api.channelSetListenVolume.bind(api);
+    api.channelSetListenVolume = (serverId, channelId, percent, save) => {
+      calls.push([percent, save]);
+      return original(serverId, channelId, percent, save);
+    };
+    fireEvent.change(slider, { target: { value: "70" } });
+    fireEvent.change(slider, { target: { value: "65" } });
+    fireEvent.change(slider, { target: { value: "60" } });
+    expect(slider).toHaveValue("60");
+    fireEvent.pointerUp(slider);
+    await waitFor(() => {
+      expect(calls.filter(([, save]) => save)).toEqual([[60, true]]);
+    });
+    // At most one preview per animation frame, never one per step.
+    expect(calls.filter(([, save]) => !save).length).toBeLessThan(3);
+  });
+
+  it("comes back with the earlier level after listening again", async () => {
+    await setup();
+    const { slider } = await openPopover();
+    step(slider, 60);
+    await waitFor(() => {
+      expect(within(raidRow()).getByRole("button", { name: /^Listening/ })).toHaveTextContent(
+        "60%",
+      );
+    });
+    await act(() => api.channelUnlisten(1, RAID));
+    await act(() => api.channelListen(1, RAID));
+    expect(
+      await within(raidRow()).findByRole("button", { name: /^Listening to Raid/ }),
+    ).toHaveTextContent("60%");
+  });
+
+  it("offers the same slider in the channel menu, reached with the arrow keys", async () => {
+    await setup();
+    await act(() => api.channelListen(1, RAID));
+    await within(raidRow()).findByRole("button", { name: /^Listening to Raid/ });
+    const menu = await openRaidMenu();
+    const stop = within(menu).getByRole("menuitem", { name: /Stop listening/ });
+    const slider = within(menu).getByRole("slider", { name: "Listening volume for Raid" });
+    expect(menu).toHaveTextContent("Listening volume");
+    stop.focus();
+    fireEvent.keyDown(stop, { key: "ArrowDown" });
+    expect(slider).toHaveFocus();
+    step(slider, 50);
+    await waitFor(() => {
+      expect(within(raidRow()).getByRole("button", { name: /^Listening/ })).toHaveTextContent(
+        "50%",
+      );
+    });
+    // Changing the volume leaves the menu open.
+    expect(menu).toBeInTheDocument();
+    fireEvent.keyDown(slider, { key: "ArrowUp" });
+    expect(stop).toHaveFocus();
+  });
+
+  it("has no slider in the menu of a channel that is not listened to", async () => {
+    await setup();
+    const menu = await openRaidMenu();
+    expect(within(menu).queryByRole("slider")).toBeNull();
   });
 });
 

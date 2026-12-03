@@ -12,8 +12,17 @@
     "listening": "Luistert"
   },
   "pill": {
-    "label": "Luisteren naar {{channel}}, luisteropties openen",
+    "label": "Luisteren naar {{channel}}, volume {{percent}} procent, volume openen",
+    "labelMuted": "Luisteren naar {{channel}}, gedempt, volume openen",
     "paused": "Gepauzeerd – spraak is niet actief op deze server"
+  },
+  "volume": {
+    "title": "Volume",
+    "menuTitle": "Luistervolume",
+    "label": "Luistervolume voor {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} procent",
+    "muted": "Gedempt"
   },
   "popover": {
     "title": "Luisteren naar {{channel}}",

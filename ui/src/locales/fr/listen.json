@@ -12,8 +12,17 @@
     "listening": "Écoute"
   },
   "pill": {
-    "label": "Écoute de {{channel}}, ouvrir les options d'écoute",
+    "label": "Écoute de {{channel}}, volume {{percent}} pour cent, ouvrir le volume",
+    "labelMuted": "Écoute de {{channel}}, muet, ouvrir le volume",
     "paused": "En pause – la voix n'est pas active sur ce serveur"
+  },
+  "volume": {
+    "title": "Volume",
+    "menuTitle": "Volume d'écoute",
+    "label": "Volume d'écoute de {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} pour cent",
+    "muted": "Muet"
   },
   "popover": {
     "title": "Écoute de {{channel}}",

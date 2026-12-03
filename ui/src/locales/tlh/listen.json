@@ -12,8 +12,17 @@
     "listening": "'IjtaH"
   },
   "pill": {
-    "label": "{{channel}} 'IjtaH, 'Ij poQmey yIpoSmoH",
+    "label": "{{channel}} 'IjtaH, wab HoS {{percent}}%, wab HoS yIpoSmoH",
+    "labelMuted": "{{channel}} 'IjtaH, tam, wab HoS yIpoSmoH",
     "paused": "mev – jabwI'vamDaq jatlh Daqbe'"
+  },
+  "volume": {
+    "title": "wab HoS",
+    "menuTitle": "'Ij wab HoS",
+    "label": "{{channel}} 'Ij wab HoS",
+    "value": "{{percent}}%",
+    "valueText": "{{percent}}%",
+    "muted": "tam"
   },
   "popover": {
     "title": "{{channel}} 'IjtaH",

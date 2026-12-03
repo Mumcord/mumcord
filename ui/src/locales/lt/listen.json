@@ -12,8 +12,17 @@
     "listening": "Klausoma"
   },
   "pill": {
-    "label": "Klausomas kanalas {{channel}}, atidaryti klausymo parinktis",
+    "label": "Klausomas kanalas {{channel}}, garsumas {{percent}} procentų, atidaryti garsumą",
+    "labelMuted": "Klausomas kanalas {{channel}}, nutildytas, atidaryti garsumą",
     "paused": "Pristabdyta – balsas šiame serveryje neaktyvus"
+  },
+  "volume": {
+    "title": "Garsumas",
+    "menuTitle": "Klausymo garsumas",
+    "label": "Kanalo {{channel}} klausymo garsumas",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} procentų",
+    "muted": "Nutildyta"
   },
   "popover": {
     "title": "Klausomas kanalas {{channel}}",

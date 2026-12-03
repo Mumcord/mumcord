@@ -12,8 +12,17 @@
     "listening": "Listening"
   },
   "pill": {
-    "label": "Listening to {{channel}}, open listening options",
+    "label": "Listening to {{channel}}, volume {{percent}} percent, open volume",
+    "labelMuted": "Listening to {{channel}}, muted, open volume",
     "paused": "Paused – voice is not active on this server"
+  },
+  "volume": {
+    "title": "Volume",
+    "menuTitle": "Listening volume",
+    "label": "Listening volume for {{channel}}",
+    "value": "{{percent}}%",
+    "valueText": "{{percent}} percent",
+    "muted": "Muted"
   },
   "popover": {
     "title": "Listening to {{channel}}",

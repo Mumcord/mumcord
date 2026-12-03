@@ -12,8 +12,17 @@
     "listening": "Lytter"
   },
   "pill": {
-    "label": "Lytter til {{channel}}, åbn lyttemuligheder",
+    "label": "Lytter til {{channel}}, lydstyrke {{percent}} procent, åbn lydstyrke",
+    "labelMuted": "Lytter til {{channel}}, slået fra, åbn lydstyrke",
     "paused": "Sat på pause – stemmen er ikke aktiv på denne server"
+  },
+  "volume": {
+    "title": "Lydstyrke",
+    "menuTitle": "Lydstyrke ved lytning",
+    "label": "Lydstyrke ved lytning til {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} procent",
+    "muted": "Slået fra"
   },
   "popover": {
     "title": "Lytter til {{channel}}",
