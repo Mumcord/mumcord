@@ -133,6 +133,108 @@ Register: informal "ти" everywhere (ти/те/твой, "Използвай", 
 | Do Not Disturb                   | Не безпокойте                                                    | (unsure) fixed feature name, only formal form allowed                     |
 | keychain                         | ключодържател                                                    | Apple term                                                                |
 
+### Bosanski (bs)
+
+Latin script only. Register: informal "ti" everywhere (tvoj, možeš, izaberi, koristi); never formal "Vi" (vaš, možete, izaberite). Buttons: 2nd person singular imperative ("Sačuvaj", "Pridruži se", "Poveži se"); permission names and status labels use verbal nouns ("Šaptanje", "Izbacivanje").
+
+Bosnian shares most terms with Croatian (hr) but is its own standard. Do not copy Croatian wording where Bosnian differs:
+
+- Ijekavian spelling like Croatian ("vrijeme", "obavještenje", "provjeri"), but "ponovo" (not "ponovno"), "ko" (not "tko"), "šta" for the question word (not "što"), "tačno", "tačka" (not "točno", "točka"), "hiljada" (not "tisuća"), "sedmica" (not "tjedan"), "historija" (not "povijest"), "muzika" (not "glazba"), "procenat" (not "postotak"), "kvalitet" (not "kvaliteta"), "greška" (not "pogreška"), "porodica" (not "obitelj"), "uslov" (not "uvjet").
+- International words as in Bosnian Windows and Android: "server" (not "poslužitelj"), "ekran" (not "zaslon"), "računar" (not "računalo"), "sistem" (not "sustav"), "meni" (not "izbornik"), "dugme" (not "gumb"), "interfejs" (not "sučelje"), "opcije" (not "mogućnosti").
+- Verbs on -ovati / -isati where Bosnian uses them: "registrovati", "konfigurisati", "definisati", "šifrovati", "kopirati" (not "registrirati", "konfigurirati", "definirati", "šifrirati"). "Instalirati", "ažurirati" and "aktivirati" are the same as in Croatian.
+- "Sačuvaj" for save (not "Spremi"), "Otkaži" for cancel (not "Odustani"), "Izaberi" for choose (not "Odaberi").
+
+| English                               | Bosnian                                                | Note                                                                                       |
+| ------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| channel                               | kanal                                                  |                                                                                            |
+| sub-channel                           | podkanal                                               |                                                                                            |
+| server                                | server                                                 | hr "poslužitelj"                                                                           |
+| server browser                        | preglednik servera                                     |                                                                                            |
+| screen share                          | dijeljenje ekrana                                      | always "ekran", never "zaslon" (hr)                                                        |
+| share your screen                     | Podijeli ekran                                         |                                                                                            |
+| camera                                | kamera                                                 |                                                                                            |
+| watch party                           | zajedničko gledanje                                    |                                                                                            |
+| player                                | plejer                                                 | "mini plejer"; hr "reproduktor" (unsure)                                                   |
+| playlist                              | lista za reprodukciju                                  | short tab label "Lista" allowed; hr "popis"                                                |
+| plugin                                | dodatak                                                |                                                                                            |
+| stage                                 | medijska scena                                         | (unsure)                                                                                   |
+| whisper                               | šapat (noun), šaptanje (permission), šapni (button)    |                                                                                            |
+| Push-to-talk                          | Push-to-talk                                           | stays English per glossary; "tipka Push-to-talk"                                           |
+| voice activity                        | glasovna aktivnost                                     |                                                                                            |
+| mute                                  | Isključi mikrofon (self) / Utišaj (others)             | state: "mikrofon isključen" / "utišan"                                                     |
+| deafen                                | Isključi zvuk                                          | state: "zvuk isključen"; server: "Isključi zvuk na serveru"                                |
+| friend                                | prijatelj                                              |                                                                                            |
+| friend request                        | zahtjev za prijateljstvo                               |                                                                                            |
+| direct message                        | direktna poruka                                        | hr "izravna"                                                                               |
+| private message                       | privatna poruka                                        |                                                                                            |
+| message                               | poruka                                                 |                                                                                            |
+| edited                                | uređeno                                                | the marker on an edited chat message, in brackets                                          |
+| Message deleted                       | Poruka je izbrisana                                    | placeholder left by a deleted chat message                                                 |
+| notification                          | obavještenje                                           | hr "obavijest"                                                                             |
+| settings                              | postavke                                               |                                                                                            |
+| profile                               | profil                                                 |                                                                                            |
+| avatar                                | avatar                                                 |                                                                                            |
+| badge                                 | značka                                                 |                                                                                            |
+| overlay                               | overlay (u igri)                                       | loanword common in gaming (unsure)                                                         |
+| join                                  | Pridruži se                                            | permission name "Ulazak"                                                                   |
+| leave                                 | Napusti                                                | "Izađi iz" only for views (full screen, large view)                                        |
+| connect                               | Poveži se                                              | state "povezan"                                                                            |
+| disconnect                            | Prekini vezu                                           | state "nije povezan"                                                                       |
+| certificate                           | certifikat                                             |                                                                                            |
+| ban                                   | Zabrani (verb), zabrana (noun)                         | not "Banuj"                                                                                |
+| kick                                  | Izbaci                                                 |                                                                                            |
+| move                                  | Premjesti                                              |                                                                                            |
+| comment                               | komentar                                               |                                                                                            |
+| nickname                              | nadimak                                                |                                                                                            |
+| username                              | korisničko ime                                         |                                                                                            |
+| register                              | Registruj se                                           | state "registrovan"; hr "Registriraj se"                                                   |
+| admin                                 | administrator / Administracija (menu)                  | not bare "Admin"                                                                           |
+| permission                            | dozvola                                                | Bosnian Windows term; hr "dopuštenje"                                                      |
+| invite                                | pozivnica (noun), Pozovi (verb)                        |                                                                                            |
+| tray                                  | sistemska traka                                        | hr "područje obavijesti" (unsure)                                                          |
+| pin                                   | Zakači                                                 | hr "Prikvači"; "Ping" stays "ping"                                                         |
+| reaction                              | reakcija                                               |                                                                                            |
+| emoji                                 | emoji                                                  |                                                                                            |
+| file                                  | datoteka                                               | colloquial "fajl" is not used                                                              |
+| upload                                | slanje                                                 | "Ograničenje slanja"                                                                       |
+| download                              | preuzimanje                                            |                                                                                            |
+| stream                                | prijenos                                               |                                                                                            |
+| viewer                                | gledalac                                               | hr "gledatelj"; image viewer: "preglednik slika"                                           |
+| live                                  | uživo                                                  |                                                                                            |
+| chat                                  | chat                                                   | established loanword                                                                       |
+| mention                               | spominjanje                                            |                                                                                            |
+| activity                              | aktivnost                                              |                                                                                            |
+| follow                                | Prati                                                  |                                                                                            |
+| repository                            | repozitorij                                            |                                                                                            |
+| install                               | Instaliraj                                             | noun "instalacija"                                                                         |
+| update                                | Ažuriraj                                               | noun "ažuriranje"                                                                          |
+| volume                                | jačina zvuka                                           | short "jačina"; hr "glasnoća"                                                              |
+| microphone                            | mikrofon                                               |                                                                                            |
+| speaker                               | zvučnik (device), govornik (person)                    |                                                                                            |
+| headphones                            | slušalice                                              |                                                                                            |
+| noise suppression                     | potiskivanje šuma                                      |                                                                                            |
+| echo cancellation                     | poništavanje eha                                       | hr "jeke"                                                                                  |
+| hotkey / shortcut                     | prečica                                                | "prečica na tastaturi" when needed; hr "prečac"                                            |
+| keyboard                              | tastatura                                              | hr "tipkovnica"                                                                            |
+| favourite / favorite                  | omiljeno; Dodaj u omiljene                             |                                                                                            |
+| options                               | opcije                                                 | hr "mogućnosti"                                                                            |
+| reset                                 | Vrati na zadano (settings) / Poništi (avatar, comment) |                                                                                            |
+| full screen                           | cijeli ekran                                           |                                                                                            |
+| save / cancel                         | Sačuvaj / Otkaži                                       | hr "Spremi" / "Odustani"                                                                   |
+| error                                 | greška                                                 | hr "pogreška"                                                                              |
+| computer                              | računar                                                | hr "računalo"                                                                              |
+| system                                | sistem                                                 | hr "sustav"                                                                                |
+| menu                                  | meni                                                   | hr "izbornik"                                                                              |
+| button                                | dugme                                                  | hr "gumb"                                                                                  |
+| past-tense actor (started, invited …) | pokrenuo/la, pozvao/la                                 | "/la" everywhere, also 2nd person (unsure)                                                 |
+| you are connected / not connected     | Povezan/a si, Nisi povezan/a                           | short status labels about others ("utišan", "Registrovan") stay masculine generic (unsure) |
+| relay                                 | relej                                                  | "bot releja", "Relej servera {{server}}"                                                   |
+| online / offline                      | na mreži / van mreže                                   | hr "izvan mreže"                                                                           |
+| end-to-end encrypted                  | šifrovano s kraja na kraj                              | (unsure)                                                                                   |
+| transport (UDP/TCP)                   | protokol                                               | "prijenos" is reserved for stream                                                          |
+| quotation marks                       | „…“                                                    | low-high quotes everywhere                                                                 |
+| menu path after "u"                   | u odjeljku Postavke → …                                | keeps the menu name in the nominative                                                      |
+
 ### Čeština (cs)
 
 Register: informal "ty" (tykání) everywhere: "tvůj", "připoj se", "vyber"; never "vy/váš" or "-te" imperatives. Past-tense verbs about other people use "(a)": "pozval(a)". Buttons: infinitive ("Uložit", "Připojit se", "Nainstalovat"), not the imperative.
