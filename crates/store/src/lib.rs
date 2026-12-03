@@ -29,8 +29,8 @@ mod plugin_trust;
 mod plugins;
 mod pm_overview;
 mod ref_keys;
-mod search;
 mod relay_pin;
+mod search;
 mod secrets;
 mod servers;
 mod settings;
@@ -66,6 +66,7 @@ pub use plugins::{
 pub use pm_overview::{MUTED_FOREVER, PmConversationPrefs, PrivateConversationSummary};
 pub use ref_keys::{PRIVATE_REF_PART, RefKeyFn};
 pub use relay_pin::RelayPin;
+pub use search::{SearchHit, SearchPage, SearchTextFn};
 pub use secrets::{KEYRING_SERVICE, SecretBackend, SecretStore};
 pub use servers::{DEFAULT_PORT, NewServer, SavedServer, ServerId};
 pub use settings::{

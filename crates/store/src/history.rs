@@ -162,6 +162,7 @@ impl Store {
                     p.message.body,
                     ref_key.as_ref().map(<[u8; 16]>::as_slice),
                 ])?;
+                self.index_message(&tx, p.id, &p.message.body)?;
             }
         }
         tx.commit()?;

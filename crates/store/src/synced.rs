@@ -56,7 +56,12 @@ impl Store {
         // This direct insert took an auto-increment id; forget the queued-message counter so
         // the next queued message re-derives from `MAX(id)` and cannot collide.
         *self.next_message_id.borrow_mut() = None;
-        Ok((inserted == 1).then(|| self.conn.last_insert_rowid()))
+        if inserted == 0 {
+            return Ok(None);
+        }
+        let id = self.conn.last_insert_rowid();
+        self.index_message(&self.conn, id, &message.body)?;
+        Ok(Some(id))
     }
 
     /// When the user last cleared the history of the channel `channel_key` on `server`, by
@@ -214,10 +219,15 @@ impl Store {
             return Ok(());
         };
         let ref_key = self.ref_key_of(&message);
-        self.conn.execute(
+        // The update drops the search entry (trigger of v36); the new text replaces it in
+        // the same transaction.
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute(
             "UPDATE chat_message SET body = ?2, ref_key = ?3 WHERE id = ?1",
             params![id, body, ref_key.as_ref().map(<[u8; 16]>::as_slice)],
         )?;
+        self.index_message(&tx, id, body)?;
+        tx.commit()?;
         Ok(())
     }
 
