@@ -687,6 +687,14 @@ mod tests {
             }
         }
         let mut frame: Frame = [0.0; FRAME_SAMPLES];
+        // Capture ran while the output opened: drop that backlog first, so the timing below
+        // measures the real-time pace and not how fast queued frames can be read (on Windows
+        // the output opens slowly enough to queue more than 100 ms).
+        for _ in 0..1000 {
+            if !source.wait_frame(&mut frame, Duration::ZERO) {
+                break;
+            }
+        }
         let started = Instant::now();
         let mut frames = 0;
         while frames < 50 {
