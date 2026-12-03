@@ -55,6 +55,23 @@ and netsim ~1.5 min, smoke spec a few seconds); warm ~15 s without code changes,
 rebuild otherwise. In CI expect roughly 3–4x that. Build caches (cargo registry, target dir, bot
 certificates) live in `~/.cache/mumcord-build/e2e/` (override with `MUMCORD_E2E_CACHE`), never in `target/` or `/tmp`.
 
+Each checkout (main checkout or git worktree) gets its own cargo target dir
+`<cache>/targets/<hash>`, where `<hash>` is derived from the checkout's path; `run.sh` prints it at
+start (`e2e target dir: …`), and `<hash>/.worktree` names the checkout. Cargo decides freshness by
+file mtimes, so a target dir shared between worktrees made one branch's build look up to date for
+another and tested stale code. Repeated runs of the same checkout reuse its target dir; the cargo
+registry, native libraries and test homes stay shared. `MUMCORD_E2E_TARGET` overrides the target
+dir; CI (one checkout) keeps `<cache>/target`. `CARGO_BUILD_JOBS` is passed into the container when
+set. A target dir takes several GB; remove those whose checkout is gone with:
+
+```sh
+for d in ~/.cache/mumcord-build/e2e/targets/*/; do [ -d "$(cat "$d.worktree" 2>/dev/null)" ] || rm -rf "$d"; done
+```
+
+`rm -rf ~/.cache/mumcord-build/e2e/targets` removes all of them (the next run of each checkout
+rebuilds from scratch). The old shared `~/.cache/mumcord-build/e2e/target` is no longer used
+locally and can be deleted once no run uses it.
+
 ## How it works
 
 - `e2e/run.sh` (host): builds the image from `e2e/Dockerfile`, creates `testenv/.env` with a random
