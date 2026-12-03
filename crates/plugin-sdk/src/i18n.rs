@@ -562,6 +562,8 @@ mod tests {
             ("tlh", &[(0, "other"), (1, "other"), (2, "other")]),
             ("hi", &[(0, "one"), (1, "one"), (2, "other"), (21, "other")]),
             ("hi-IN", &[(0, "one"), (5, "other")]),
+            ("nb", &[(0, "other"), (1, "one"), (2, "other")]),
+            ("nb-NO", &[(1, "one"), (21, "other")]),
         ];
         let languages: Vec<&str> = cases.iter().map(|(tag, _)| *tag).collect();
         for tag in LANGUAGES.iter() {

@@ -65,7 +65,7 @@ struct Labels {
     camera_on: String,
     turn_off_camera: String,
 }
-const LOCALES: [(&str, &str); 27] = [
+const LOCALES: [(&str, &str); 28] = [
     ("bg", include_str!("../../ui/src/locales/bg/tray.json")),
     ("cs", include_str!("../../ui/src/locales/cs/tray.json")),
     ("da", include_str!("../../ui/src/locales/da/tray.json")),
@@ -84,6 +84,7 @@ const LOCALES: [(&str, &str); 27] = [
     ("lt", include_str!("../../ui/src/locales/lt/tray.json")),
     ("lv", include_str!("../../ui/src/locales/lv/tray.json")),
     ("mt", include_str!("../../ui/src/locales/mt/tray.json")),
+    ("nb", include_str!("../../ui/src/locales/nb/tray.json")),
     ("nl", include_str!("../../ui/src/locales/nl/tray.json")),
     ("pl", include_str!("../../ui/src/locales/pl/tray.json")),
     ("pt", include_str!("../../ui/src/locales/pt/tray.json")),
@@ -110,7 +111,13 @@ fn labels(setting: Option<&str>, system: Option<&str>) -> Labels {
     let system =
         system.filter(|locale| !is_traditional_chinese(locale) && language_code(locale) != "tlh");
     let lang = setting.or(system).unwrap_or("en");
-    labels_for(&language_code(lang))
+    let code = language_code(lang);
+    // Generic Norwegian (`no`) and Nynorsk (`nn`) readers get the bundled Bokmål translation.
+    let code = match code.as_str() {
+        "no" | "nn" => "nb".to_owned(),
+        _ => code,
+    };
+    labels_for(&code)
 }
 
 /// The language subtag in lower case: `de_AT.UTF-8` → `de`, `tlh` → `tlh`.
@@ -696,6 +703,16 @@ mod tests {
         assert_eq!(labels(None, Some("hi_IN.UTF-8")).quit, hindi);
         assert_eq!(labels(None, Some("hi")).quit, hindi);
         assert_eq!(labels(Some("hi"), Some("de_DE.UTF-8")).quit, hindi);
+    }
+
+    #[test]
+    fn tray_uses_norwegian_bokmal_from_the_setting_or_the_system() {
+        let bokmal = labels(Some("nb"), None).quit;
+        assert_ne!(bokmal, "Quit");
+        assert_eq!(labels(None, Some("nb_NO.UTF-8")).quit, bokmal);
+        assert_eq!(labels(None, Some("no_NO.UTF-8")).quit, bokmal);
+        assert_eq!(labels(None, Some("nn_NO.UTF-8")).quit, bokmal);
+        assert_eq!(labels(Some("nb"), Some("de_DE.UTF-8")).quit, bokmal);
     }
 
     #[test]

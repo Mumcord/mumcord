@@ -57,7 +57,7 @@ beforeAll(async () => {
 describe("translation files", () => {
   it("lists every language once, each with its own name", () => {
     expect([...SUPPORTED_LANGUAGES].sort()).toEqual(Object.keys(ENDONYMS).sort());
-    expect(SUPPORTED_LANGUAGES).toHaveLength(27);
+    expect(SUPPORTED_LANGUAGES).toHaveLength(28);
   });
 
   it.each(SUPPORTED_LANGUAGES)("%s has the same namespaces as English", (language) => {
@@ -273,7 +273,7 @@ describe("translation files", () => {
 
 describe("language selection", () => {
   it("uses the first supported OS language", () => {
-    expect(detectOsLanguage(["nb-NO", "de-AT", "en-US"])).toBe("de");
+    expect(detectOsLanguage(["ja-JP", "de-AT", "en-US"])).toBe("de");
     expect(detectOsLanguage(["pt-BR"])).toBe("pt");
     expect(detectOsLanguage(["GA-ie"])).toBe("ga");
     expect(detectOsLanguage(["es"])).toBe("es");
@@ -297,6 +297,14 @@ describe("language selection", () => {
     expect(resolveLanguage(null, ["hi-IN", "en-US"])).toBe("hi");
   });
 
+  it("picks Norwegian Bokmål from the OS, also for generic Norwegian and Nynorsk", () => {
+    expect(detectOsLanguage(["nb-NO"])).toBe("nb");
+    expect(detectOsLanguage(["nb"])).toBe("nb");
+    expect(detectOsLanguage(["no"])).toBe("nb");
+    expect(detectOsLanguage(["nn-NO"])).toBe("nb");
+    expect(resolveLanguage(null, ["no-NO", "en-US"])).toBe("nb");
+  });
+
   it("never picks Klingon from the OS", () => {
     expect(detectOsLanguage(["tlh"])).toBe("en");
     expect(detectOsLanguage(["tlh-Latn", "fr-FR"])).toBe("fr");
@@ -304,7 +312,7 @@ describe("language selection", () => {
   });
 
   it("falls back to English for unsupported OS languages", () => {
-    expect(detectOsLanguage(["nb-NO", "ja"])).toBe("en");
+    expect(detectOsLanguage(["ko-KR", "ja"])).toBe("en");
     expect(detectOsLanguage([])).toBe("en");
   });
 
