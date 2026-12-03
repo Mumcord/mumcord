@@ -91,6 +91,11 @@ of the specs and what has shipped.
   whom a client believes, catching up through the changes list of spec 16, and the honest limit
   that the original Mumble client keeps the original. Built in phases A to C; needs matching work
   in mumbot (mumbot#91).
+- `24-context-actions-specification.md` — server-defined actions in the person, channel and server
+  menus (Mumble's context actions, issue #867, milestone 0.11.0): plain-text entries under a
+  "Server actions" heading, a click sends only the action and its target. Built in phases A to C:
+  a release of `mumble-client-protocol`, the menus, and E2E tests with Ice on the local test
+  server.
 
 ## Current state
 
