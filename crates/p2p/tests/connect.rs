@@ -31,6 +31,7 @@ fn p2p(identity: &ClientIdentity) -> P2p {
             connect_timeout: TIMEOUT,
             port_mapping: false,
             allow_loopback: true,
+            ..P2pConfig::default()
         },
     )
 }

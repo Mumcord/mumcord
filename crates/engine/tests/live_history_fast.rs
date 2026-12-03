@@ -183,6 +183,7 @@ impl Side {
             connect_timeout: Duration::from_secs(10),
             port_mapping: false,
             allow_loopback: true,
+            ..P2pConfig::default()
         });
         Self {
             engine,

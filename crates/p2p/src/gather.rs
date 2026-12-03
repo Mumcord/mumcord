@@ -88,6 +88,20 @@ pub(crate) async fn candidates(
     (list, guard)
 }
 
+/// The operator's `addresses` with the bound `port` ([`crate::P2pConfig::fixed_addresses`]),
+/// in the given order, each once, at most [`MAX_CANDIDATES`].
+pub(crate) fn fixed(addresses: &[IpAddr], port: u16) -> Vec<SocketAddr> {
+    let mut list: Vec<SocketAddr> = Vec::new();
+    for &ip in addresses {
+        let addr = SocketAddr::new(ip, port);
+        if !list.contains(&addr) {
+            list.push(addr);
+        }
+    }
+    list.truncate(MAX_CANDIDATES);
+    list
+}
+
 /// Most IPv6 addresses offered: privacy/temporary addresses can be numerous and would otherwise
 /// crowd the LAN IPv4 out of [`MAX_CANDIDATES`].
 const MAX_IPV6: usize = 3;
@@ -370,6 +384,19 @@ mod tests {
                 "{ip}"
             );
         }
+    }
+
+    #[test]
+    fn fixed_addresses_keep_their_order_once_each_and_the_cap() {
+        let ips: Vec<IpAddr> = (1..=10)
+            .map(|n| format!("203.0.113.{n}").parse().expect("ip"))
+            .chain(["203.0.113.1".parse().expect("ip")])
+            .collect();
+        let list = fixed(&ips, 40100);
+        assert_eq!(list.len(), MAX_CANDIDATES);
+        assert_eq!(list[0], "203.0.113.1:40100".parse().expect("addr"));
+        assert_eq!(list[1], "203.0.113.2:40100".parse().expect("addr"));
+        assert!(fixed(&[], 1).is_empty());
     }
 
     #[tokio::test]
