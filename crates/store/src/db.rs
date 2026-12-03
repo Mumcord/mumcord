@@ -919,6 +919,44 @@ const MIGRATIONS: &[Migration] = &[
         "ALTER TABLE chat_message ADD COLUMN second_hand INTEGER NOT NULL DEFAULT 0;",
         Down::Sql("ALTER TABLE chat_message DROP COLUMN second_hand;"),
     ),
+    // v40: Game plugins run in helper processes after a one-time approval of each file (spec 19
+    // section 16.8). `game_plugin_approval` holds the approved fingerprint of each Game plugin,
+    // how it was approved and what the plugin reported at its first start with that
+    // fingerprint. `game_plugin_carry_over` lists the Game plugins that were turned on before
+    // (FR-19.100): the app approves their files once at its next start, because only the app
+    // can read them, then empties it and shows the information line of FR-19.103.
+    additive(
+        r"
+    CREATE TABLE game_plugin_approval (
+        id               TEXT    PRIMARY KEY,
+        path             TEXT    NOT NULL,
+        sha256           TEXT    NOT NULL,
+        origin           TEXT    NOT NULL CHECK (origin IN
+            ('confirmed', 'carried_over', 'followed_protected_update')),
+        approved_at      INTEGER NOT NULL,
+        reported_name    TEXT,
+        reported_version TEXT,
+        api_version      TEXT,
+        last_problem     TEXT CHECK (last_problem IN
+            ('incompatible', 'cannot_load', 'crash', 'not_responding'))
+    );
+    CREATE TABLE game_plugin_carry_over (
+        id TEXT PRIMARY KEY
+    );
+    INSERT INTO game_plugin_carry_over (id)
+        SELECT DISTINCT plugin.value
+        FROM settings, json_each(settings.data, '$.enabled_plugins') AS plugin
+        WHERE json_valid(settings.data)
+            AND json_type(settings.data, '$.enabled_plugins') = 'array'
+            AND plugin.type = 'text';
+    ",
+        Down::Sql(
+            r"
+            DROP TABLE game_plugin_carry_over;
+            DROP TABLE game_plugin_approval;
+            ",
+        ),
+    ),
 ];
 
 /// The migration that creates `migration_down`. From here on every migration stores its down
@@ -1377,6 +1415,49 @@ pub(crate) mod tests {
             )
             .expect("down step");
         assert_eq!(down_steps, 1);
+    }
+
+    /// v40 (spec 19, FR-19.100): the Game plugins a profile had turned on wait for the
+    /// one-time carry over; other profiles have none.
+    #[test]
+    fn version_39_database_upgrades_to_v40_listing_enabled_game_plugins() {
+        assert!(
+            MIGRATIONS[39]
+                .sql
+                .contains("CREATE TABLE game_plugin_approval")
+        );
+        for (data, carried) in [
+            (
+                r#"{"enabled_plugins":["test_plugin","GTAV","test_plugin"]}"#,
+                &["GTAV", "test_plugin"][..],
+            ),
+            (r#"{"enabled_plugins":[]}"#, &[][..]),
+            (r#"{"theme":"dark"}"#, &[][..]),
+        ] {
+            let dir = tempfile::tempdir().expect("tempdir");
+            {
+                let mut conn = Connection::open(dir.path().join(DB_FILE_NAME)).expect("open");
+                for index in 0..39 {
+                    apply(&mut conn, index).expect("migration");
+                }
+                conn.execute("INSERT INTO settings (id, data) VALUES (1, ?1)", [data])
+                    .expect("settings");
+            }
+            let store = Store::open(dir.path()).expect("upgrade");
+            assert_eq!(
+                store.schema_version().expect("version"),
+                MIGRATIONS.len() as i64
+            );
+            assert_eq!(
+                store.game_plugin_carry_over().expect("carry over"),
+                carried,
+                "{data}"
+            );
+            assert_eq!(store.game_plugin_approvals().expect("approvals"), []);
+        }
+        let (_dir, store) = temp_store();
+        assert_eq!(store.game_plugin_carry_over().expect("carry over"), [""; 0]);
+        assert!(store.settings().expect("settings").game_plugins_notice_seen);
     }
 
     #[test]

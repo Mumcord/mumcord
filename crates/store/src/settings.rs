@@ -868,6 +868,10 @@ pub struct Settings {
     pub positional: PositionalSettings,
     /// Identifiers of individually enabled game plugins (FR-1.42).
     pub enabled_plugins: Vec<String>,
+    /// The one-time information line about Game plugins in helper processes was closed, or
+    /// never applies (spec 19, FR-19.103). The app sets it to `false` when it carries over
+    /// Game plugins that were turned on before phase D.
+    pub game_plugins_notice_seen: bool,
     /// Send the default avatar to servers connected to for the first time (FR-1.47).
     pub send_default_avatar: bool,
     /// Start Mumcord when the user logs in (FR-1.48d, QA.17). The OS entry follows this value.
@@ -1288,6 +1292,7 @@ impl Default for Settings {
             ingame_overlay: InGameOverlaySettings::default(),
             positional: PositionalSettings::default(),
             enabled_plugins: Vec::new(),
+            game_plugins_notice_seen: true,
             send_default_avatar: true,
             autostart: false,
             start_minimized: true,
