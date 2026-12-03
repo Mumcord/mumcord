@@ -139,7 +139,7 @@ const DEFAULT_SETTINGS: Settings = Settings {
 /// 200 % is only +6 dB, which the limiter eats on normal speech). The cubic
 /// curve – the convention desktop mixers use – gives −18 dB at 50 % and
 /// +18 dB at 200 % while keeping 100 % at unity.
-fn volume_gain(volume: f32) -> f32 {
+pub fn volume_gain(volume: f32) -> f32 {
     volume.clamp(0.0, MAX_VOLUME).powi(3)
 }
 

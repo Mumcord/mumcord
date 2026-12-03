@@ -1,5 +1,5 @@
-//! Listening to channels without joining them (spec 17, phase A) against the local test
-//! servers: what is heard, what stays silent, refusals and restoring after a reconnect.
+//! Listening to channels without joining them (spec 17) against the local test servers: what
+//! is heard and how loud, what stays silent, refusals and restoring after a reconnect.
 //! `testenv/up.sh v15`, `v14`, `v13`, `v16` and `limit`, then:
 //! `MUMCORD_LIVE=1 cargo test -p mumcord-engine --features test-backend --test live_listen -- --ignored --test-threads=1 --nocapture`
 #![cfg(all(feature = "test-backend", not(target_os = "freebsd")))]
@@ -211,7 +211,10 @@ impl App {
         self.engine
             .snapshot_of(self.server)
             .expect("snapshot")
-            .listened_channel_ids
+            .listened_channels
+            .iter()
+            .map(|c| c.channel_id)
+            .collect()
     }
 
     /// Level of what the app plays during the next [`WINDOW`].
@@ -222,12 +225,49 @@ impl App {
         rms(&played[SETTLE.min(played.len())..])
     }
 
+    /// The listening volume of a listened channel, as the UI is told.
+    fn volume(&self, channel: u32) -> Option<u8> {
+        self.engine
+            .snapshot_of(self.server)
+            .expect("snapshot")
+            .listened_channels
+            .iter()
+            .find(|c| c.channel_id == channel)
+            .map(|c| c.volume_percent)
+    }
+
+    fn set_volume(&self, channel: u32, percent: u8) {
+        self.engine
+            .channel_set_listen_volume(self.server, channel, percent, true)
+            .expect("listen volume");
+    }
+
+    /// The session of the only person in `channel`.
+    fn person_in(&self, channel: u32) -> u32 {
+        let users = self
+            .engine
+            .snapshot_of(self.server)
+            .expect("snapshot")
+            .users;
+        let mut there = users.iter().filter(|u| u.channel_id == channel);
+        let session = there.next().expect("someone in the channel").session;
+        assert!(there.next().is_none(), "only one person in the channel");
+        session
+    }
+
     async fn wait_listened(&mut self, expected: &[u32]) {
         if self.listened() == expected {
             return;
         }
         wait_for(&mut self.events, "the listened channels", |e| match e {
-            EngineEvent::ListenedChannelsChanged(ids) if ids == expected => Some(()),
+            EngineEvent::ListenedChannelsChanged(channels)
+                if channels
+                    .iter()
+                    .map(|c| c.channel_id)
+                    .eq(expected.iter().copied()) =>
+            {
+                Some(())
+            }
             _ => None,
         })
         .await;
@@ -543,7 +583,12 @@ async fn the_listener_limit_refuses_listening() {
     // The choice is kept for the next connect (FR-17.16).
     let store = mumcord_engine::store::Store::open(&data).expect("store");
     assert_eq!(
-        store.listened_channels(app.server).expect("listened"),
+        store
+            .listened_channels(app.server)
+            .expect("listened")
+            .into_iter()
+            .map(|c| c.channel_path)
+            .collect::<Vec<_>>(),
         ["AFK", "Raid"]
     );
 }
@@ -790,5 +835,118 @@ async fn whispers_shouts_and_links_reach_a_listener_on_1_4() {
 async fn whispers_shouts_and_links_reach_a_listener_on_1_6() {
     if live() {
         whisper_shout_and_link_flow("v16", common::v16()).await;
+    }
+}
+
+/// AC-17.14 – AC-17.17 on the server at `port`: the volume of a listened channel.
+async fn volume_flow(label: &str, port: u16) {
+    let dir = work_dir(&format!("engine-live-listen-volume-{label}"));
+    let name = unique("mc-ear");
+    let data = dir.join("data");
+    let keyring = Keyring::default();
+    let mut app = App::start_with(&data, &name, port, &keyring).await;
+    app.join("Lobby").await;
+    let raid = app.channel("Raid");
+    let raid_bot = ToneBot::start(&dir, port, "Raid", 440.0).await;
+    app.listen("Raid").await;
+    assert_eq!(app.volume(raid), Some(100), "{label}: default volume");
+    let normal = app.level().await;
+    assert!(normal > HEARD, "{label}: heard at 100 %: {normal}");
+
+    // AC-17.14: 50 % is clearly quieter (the slider curve: −18 dB), 150 % louder.
+    app.set_volume(raid, 50);
+    assert_eq!(app.volume(raid), Some(50));
+    let half = app.level().await;
+    let ratio = half / normal;
+    assert!((0.09..0.17).contains(&ratio), "{label}: 50 %: {ratio}");
+    app.set_volume(raid, 150);
+    let loud = app.level().await;
+    assert!(loud > normal * 2.0, "{label}: 150 %: {loud} vs {normal}");
+    assert!(
+        app.engine
+            .channel_set_listen_volume(app.server, raid, 155, true)
+            .is_err(),
+        "above 150 % is refused"
+    );
+
+    // AC-17.16: the channel volume multiplies with the person's, and a local mute wins.
+    app.set_volume(raid, 50);
+    let speaker = app.person_in(raid);
+    app.engine
+        .person_set_volume(app.server, speaker, 50)
+        .expect("person volume");
+    let both = app.level().await;
+    assert!(both < half * 0.3, "{label}: both at 50 %: {both} vs {half}");
+    assert!(both > 0.0, "{label}: still audible");
+    app.engine
+        .person_set_volume(app.server, speaker, 100)
+        .expect("person volume");
+    app.engine
+        .person_set_local_mute(app.server, speaker, true)
+        .expect("local mute");
+    assert_eq!(app.level().await, 0.0, "{label}: locally muted");
+    app.engine
+        .person_set_local_mute(app.server, speaker, false)
+        .expect("local unmute");
+
+    // AC-17.15: 0 % is silent, but the listener stays registered for everyone to see.
+    let (watcher, _watcher_voice) = observer(&dir, port, "AFK").await;
+    app.set_volume(raid, 0);
+    assert_eq!(app.level().await, 0.0, "{label}: muted channel");
+    assert_eq!(app.listened(), [raid], "{label}: still listened at 0 %");
+    assert!(sees_listener(&watcher, app.session, raid, true).await);
+
+    // AC-17.14: someone in the own channel is not touched by the channel's volume.
+    drop(raid_bot);
+    let _lobby_bot = ToneBot::start(&dir, port, "Lobby", 660.0).await;
+    tokio::time::sleep(Duration::from_secs(2)).await;
+    let own = app.level().await;
+    assert!(
+        (own / normal - 1.0).abs() < 0.15,
+        "{label}: own channel at its level: {own} vs {normal}"
+    );
+
+    // AC-17.17: the level outlives stopping to listen and an app restart.
+    app.set_volume(raid, 60);
+    app.engine
+        .channel_unlisten(app.server, raid)
+        .expect("unlisten");
+    app.engine.disconnect(app.server);
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    drop(app);
+    let mut app = App::start_with(&data, &name, port, &keyring).await;
+    app.join("Lobby").await;
+    assert!(
+        app.listened().is_empty(),
+        "{label}: not listened after the restart"
+    );
+    app.listen("Raid").await;
+    assert_eq!(
+        app.volume(raid),
+        Some(60),
+        "{label}: the earlier level is back"
+    );
+    app.engine
+        .channel_set_listen_volume(app.server, raid, 100, true)
+        .expect("reset volume");
+    app.engine
+        .channel_unlisten(app.server, raid)
+        .expect("unlisten");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs testenv v15 (MUMCORD_LIVE=1)"]
+async fn a_listened_channel_has_its_own_volume() {
+    if live() {
+        volume_flow("v15", common::v15()).await;
+    }
+}
+
+/// AC-17.18: the volume is applied in the app, so a 1.4 server behaves the same.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs testenv v14 (MUMCORD_LIVE=1)"]
+async fn a_listened_channel_has_its_own_volume_on_a_1_4_server() {
+    if live() {
+        volume_flow("v14", common::v14()).await;
     }
 }

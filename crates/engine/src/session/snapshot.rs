@@ -74,7 +74,7 @@ impl Inner {
                 channels: s.channels.values().map(|c| channel_view(s, c)).collect(),
                 users,
                 followed_channel_ids: followed_ids(&store, server_id, s),
-                listened_channel_ids: crate::follow::listened_ids(&self.listened, server_id),
+                listened_channels: crate::follow::listened_views(&self.listened, server_id),
                 unread: Vec::new(),
                 read_only: slot.self_voice.own().is_none(),
                 rejoin_channel_id: session.rejoin_offer,

@@ -540,6 +540,13 @@ export const commands = {
 	channelListen: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_listen", { serverId, channelId }, options)),
 	/**  Stops playing the channel's voices; following it, if switched on, goes on. */
 	channelUnlisten: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_unlisten", { serverId, channelId }, options)),
+	/**
+	 *  Sets the volume of a listened channel in percent, 0–150 (0 = muted). It multiplies with
+	 *  each person's own volume. `save` remembers it for the channel, also after listening stops;
+	 *  pass `false` while a slider is dragged and `true` when the drag ends.
+	 *  Fails with `invalidInput` above 150.
+	 */
+	channelSetListenVolume: (serverId: number, channelId: number, percent: number, save: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_set_listen_volume", { serverId, channelId, percent, save }, options)),
 	/**  Resets the unread count of a conversation. */
 	conversationMarkRead: (serverId: number, conversation: Conversation, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("conversation_mark_read", { serverId, conversation }, options)),
 	/**
@@ -3339,10 +3346,20 @@ export type ListenRestoreFailed = {
 	count: number,
 };
 
-/**  The channels whose voices are played through listening; the server confirmed each. */
+/**  A channel whose voices are played through listening, and its level. */
+export type ListenedChannel = {
+	channelId: number,
+	/**  0–150 in steps of 5; 0 keeps the channel listened but silent. */
+	volumePercent: number,
+};
+
+/**
+ *  The channels whose voices are played through listening, sorted by id; the server
+ *  confirmed each. Also sent when one's volume changed.
+ */
 export type ListenedChannelsChanged = {
 	serverId: number,
-	channelIds: number[],
+	channels: ListenedChannel[],
 };
 
 /**  The numbers behind a load fallback, for the "Details" of the notice. */
@@ -5239,7 +5256,7 @@ export type ServerSnapshot = {
 	users: User[],
 	followedChannelIds: number[],
 	/**  Channels whose voices are played through listening (spec 17). */
-	listenedChannelIds: number[],
+	listenedChannels: ListenedChannel[],
 	unread: UnreadCount[],
 	/**  Self-muted and deafened by a fresh connect, until an explicit join or undeafen. */
 	readOnly: boolean,

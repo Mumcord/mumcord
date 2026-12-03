@@ -77,5 +77,5 @@ pub use settings::{
     SetupPreset, SoundSettings, SoundTheme, TalkMode, Theme, ThemePreference, UpdateChannel,
     VoiceActivation, WhisperReceivers, WhisperTarget,
 };
-pub use social::{FollowedChannel, PersonSetting};
+pub use social::{FollowedChannel, ListenedChannel, MAX_LISTEN_VOLUME_PERCENT, PersonSetting};
 pub use synced::RangeSummary;

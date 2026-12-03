@@ -315,6 +315,14 @@ pub enum ConversationRef {
     PrivateSession { session: u32 },
 }
 
+/// A channel whose voices are played through listening, and its level (spec 17).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ListenedChannelView {
+    pub channel_id: u32,
+    /// 0–150; 0 keeps the channel listened but silent (FR-17.20).
+    pub volume_percent: u8,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UnreadView {
     pub conversation: ConversationRef,
@@ -330,7 +338,7 @@ pub struct Snapshot {
     pub users: Vec<UserView>,
     pub followed_channel_ids: Vec<u32>,
     /// Channels whose voices are played through listening (spec 17); the server confirmed them.
-    pub listened_channel_ids: Vec<u32>,
+    pub listened_channels: Vec<ListenedChannelView>,
     pub unread: Vec<UnreadView>,
     /// Self-muted and deafened by a fresh connect, until an explicit join or undeafen (QA.2).
     pub read_only: bool,
@@ -593,7 +601,7 @@ pub enum EngineEvent {
     },
     FollowedChannelsChanged(Vec<u32>),
     /// The channels heard through listening changed (spec 17).
-    ListenedChannelsChanged(Vec<u32>),
+    ListenedChannelsChanged(Vec<ListenedChannelView>),
     /// Listening to a channel ended without the user's doing: the permission or the channel is
     /// gone (FR-17.12). The name is untrusted plain text from the server.
     ListenEnded {

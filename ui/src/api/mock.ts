@@ -1187,6 +1187,8 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   const queryAnswers = new Map<string, MumbleLinkStats>();
   const serverVersion = options.serverVersion ?? "1.5.735";
   const maxListeners = options.maxListeners ?? 2;
+  /** Listening volume per channel, remembered also while it is not listened to (FR-17.23). */
+  const listenVolumes = new Map<number, number>();
   const connectDelayMs = options.connectDelayMs ?? 0;
 
   /**
@@ -2050,9 +2052,13 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     return requireUser(SELF_SESSION);
   }
 
+  function listenedIds(snap: ServerSnapshot): number[] {
+    return snap.listenedChannels.map((channel) => channel.channelId);
+  }
+
   /** Channels the own user is a listener of: followed and listened ones share one listener. */
   function listenersOf(snap: ServerSnapshot): number[] {
-    return [...new Set([...snap.followedChannelIds, ...snap.listenedChannelIds])];
+    return [...new Set([...snap.followedChannelIds, ...listenedIds(snap)])];
   }
 
   function syncListeners(snap: ServerSnapshot): void {
@@ -2233,7 +2239,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       channels,
       users,
       followedChannelIds: [],
-      listenedChannelIds: [],
+      listenedChannels: [],
       unread: [],
       readOnly,
       rejoinChannelId: offer?.id ?? null,
@@ -3458,10 +3464,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         fail("permissionDenied", "You may not listen to this channel.");
       }
       if (snap.followedChannelIds.includes(channelId)) return Promise.resolve(null);
-      if (
-        !snap.listenedChannelIds.includes(channelId) &&
-        listenersOf(snap).length >= maxListeners
-      ) {
+      if (!listenedIds(snap).includes(channelId) && listenersOf(snap).length >= maxListeners) {
         fail("listenerLimitReached", "the server's listener limit is reached");
       }
       snap.followedChannelIds = [...snap.followedChannelIds, channelId];
@@ -3485,24 +3488,42 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       if (!requireChannel(channelId).permissions.listen) {
         fail("permissionDenied", "You may not listen to this channel.");
       }
-      if (snap.listenedChannelIds.includes(channelId)) return Promise.resolve(null);
+      if (listenedIds(snap).includes(channelId)) return Promise.resolve(null);
       if (
         !snap.followedChannelIds.includes(channelId) &&
         listenersOf(snap).length >= maxListeners
       ) {
         fail("listenerLimitReached", "the server's listener limit is reached");
       }
-      snap.listenedChannelIds = [...snap.listenedChannelIds, channelId].sort((a, b) => a - b);
+      // The volume of an earlier listen comes back with the channel (FR-17.23).
+      const volumePercent = listenVolumes.get(channelId) ?? 100;
+      snap.listenedChannels = [...snap.listenedChannels, { channelId, volumePercent }].sort(
+        (a, b) => a.channelId - b.channelId,
+      );
       syncListeners(snap);
-      emitServer("listenedChannelsChanged", { channelIds: snap.listenedChannelIds });
+      emitServer("listenedChannelsChanged", { channels: snap.listenedChannels });
       return Promise.resolve(null);
     },
     channelUnlisten: (serverId, channelId) => {
       requireSession(serverId);
       const snap = requireSnapshot();
-      snap.listenedChannelIds = snap.listenedChannelIds.filter((id) => id !== channelId);
+      snap.listenedChannels = snap.listenedChannels.filter((c) => c.channelId !== channelId);
       syncListeners(snap);
-      emitServer("listenedChannelsChanged", { channelIds: snap.listenedChannelIds });
+      emitServer("listenedChannelsChanged", { channels: snap.listenedChannels });
+      return Promise.resolve(null);
+    },
+    channelSetListenVolume: (serverId, channelId, percent, save) => {
+      requireSession(serverId);
+      const snap = requireSnapshot();
+      requireChannel(channelId);
+      if (percent > 150) fail("invalidInput", "listening volume must be 0–150");
+      if (save) listenVolumes.set(channelId, percent);
+      if (listenedIds(snap).includes(channelId)) {
+        snap.listenedChannels = snap.listenedChannels.map((c) =>
+          c.channelId === channelId ? { ...c, volumePercent: percent } : c,
+        );
+        emitServer("listenedChannelsChanged", { channels: snap.listenedChannels });
+      }
       return Promise.resolve(null);
     },
     channelFollowAll: (serverId) => {
@@ -5119,10 +5140,10 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     },
     endListening: (channelId) => {
       const snap = requireSnapshot();
-      snap.listenedChannelIds = snap.listenedChannelIds.filter((id) => id !== channelId);
+      snap.listenedChannels = snap.listenedChannels.filter((c) => c.channelId !== channelId);
       syncListeners(snap);
       emitServer("listenEnded", { channelId, channelName: requireChannel(channelId).name });
-      emitServer("listenedChannelsChanged", { channelIds: snap.listenedChannelIds });
+      emitServer("listenedChannelsChanged", { channels: snap.listenedChannels });
     },
     reportListenRestore: (count) => {
       emitServer("listenRestoreFailed", { count });

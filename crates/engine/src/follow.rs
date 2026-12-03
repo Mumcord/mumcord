@@ -13,6 +13,8 @@ use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 
 use mumble_client_protocol::{DenyKind, PermissionDenied, ServerState};
+use mumcord_audio::mixer::volume_gain;
+use mumcord_store as store;
 use mumcord_store::ServerId;
 use tokio::sync::broadcast;
 use tokio::sync::broadcast::error::TryRecvError;
@@ -23,8 +25,8 @@ use crate::session::convert::{
     channel_path, channel_view, command_error, denial_error, join_path, split_path,
 };
 use crate::session::{
-    ConversationRef, Engine, EngineError, EngineEvent, EngineResult, ErrorKind, SessionCtx,
-    UnreadView, lock, store_error,
+    ConversationRef, Engine, EngineError, EngineEvent, EngineResult, ErrorKind,
+    ListenedChannelView, SessionCtx, UnreadView, lock, store_error,
 };
 
 /// How long a command waits for the server's answer.
@@ -173,8 +175,21 @@ fn release_listener(ctx: &SessionCtx, channel_id: u32, still_wanted: bool) -> En
     Ok(())
 }
 
-/// Stored paths of the channels with Listen switched on.
-fn stored_listened(ctx: &SessionCtx) -> Vec<String> {
+/// Marks the own listener of a channel on servers with listener volumes (1.5+): 0 while the
+/// channel is only followed, neutral 1 while it is listened to (FR-17.22). Only this on/off
+/// marker is sent, never the slider value; the level is applied in the mixer.
+pub(crate) fn mark_listener(ctx: &SessionCtx, channel_id: u32, volume: f32) {
+    if ctx
+        .handle
+        .with_state(|s| s.server.supports_listener_volume())
+        && let Err(e) = ctx.handle.set_listener_volume(channel_id, volume)
+    {
+        tracing::warn!(error = %e, "setting the listener volume failed");
+    }
+}
+
+/// The stored channels with Listen switched on.
+fn stored_listened(ctx: &SessionCtx) -> Vec<store::ListenedChannel> {
     ctx.store()
         .listened_channels(ctx.server_id)
         .unwrap_or_else(|e| {
@@ -184,18 +199,31 @@ fn stored_listened(ctx: &SessionCtx) -> Vec<String> {
 }
 
 /// The channels whose voices are played, per connected server: Listen is switched on and the
-/// server confirmed the listener (FR-17.7). Channel id → stored path. Kept in memory because
-/// the session looks it up for incoming voice.
-pub(crate) type Listened = Mutex<HashMap<ServerId, HashMap<u32, String>>>;
+/// server confirmed the listener (FR-17.7). Channel id → stored path and settings. Kept in
+/// memory because the session looks it up for incoming voice.
+pub(crate) type Listened = Mutex<HashMap<ServerId, HashMap<u32, ListenedEntry>>>;
 
-/// Ids of the channels the user hears through listening on `server_id`, sorted.
-pub(crate) fn listened_ids(listened: &Listened, server_id: ServerId) -> Vec<u32> {
-    let mut ids: Vec<u32> = lock(listened)
+/// A channel heard through listening.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct ListenedEntry {
+    path: String,
+    /// 0–150; the level of everyone heard from this channel (FR-17.18).
+    volume_percent: u8,
+}
+
+/// The channels the user hears through listening on `server_id`, sorted by id.
+pub(crate) fn listened_views(listened: &Listened, server_id: ServerId) -> Vec<ListenedChannelView> {
+    let mut views: Vec<ListenedChannelView> = lock(listened)
         .get(&server_id)
-        .map(|listened| listened.keys().copied().collect())
-        .unwrap_or_default();
-    ids.sort_unstable();
-    ids
+        .into_iter()
+        .flatten()
+        .map(|(id, entry)| ListenedChannelView {
+            channel_id: *id,
+            volume_percent: entry.volume_percent,
+        })
+        .collect();
+    views.sort_unstable_by_key(|view| view.channel_id);
+    views
 }
 
 /// What [`refresh_listened`] found.
@@ -209,25 +237,32 @@ struct Refresh {
 /// Brings `listened` in line with the store and the own user's listeners on the server.
 fn refresh_listened(listened: &Listened, ctx: &SessionCtx) -> Refresh {
     let wanted = stored_listened(ctx);
-    let now: HashMap<u32, String> = ctx.handle.with_state(|s| {
+    let now: HashMap<u32, ListenedEntry> = ctx.handle.with_state(|s| {
         if !s.server.supports_listening() {
             return HashMap::new();
         }
         wanted
             .iter()
-            .filter_map(|path| {
-                let id = resolve_path(s, &split_path(path))?;
-                listening(s, id).then(|| (id, path.clone()))
+            .filter_map(|stored| {
+                let id = resolve_path(s, &split_path(&stored.channel_path))?;
+                let entry = ListenedEntry {
+                    path: stored.channel_path.clone(),
+                    volume_percent: stored.volume_percent,
+                };
+                listening(s, id).then_some((id, entry))
             })
             .collect()
     });
     let before = lock(listened)
         .insert(ctx.server_id, now.clone())
         .unwrap_or_default();
-    let changed = before.len() != now.len() || before.keys().any(|id| !now.contains_key(id));
+    let changed = before != now;
     let lost = before
         .into_iter()
-        .filter(|(id, path)| !now.contains_key(id) && wanted.contains(path))
+        .filter(|(id, entry)| {
+            !now.contains_key(id) && wanted.iter().any(|w| w.channel_path == entry.path)
+        })
+        .map(|(id, entry)| (id, entry.path))
         .collect();
     Refresh { changed, lost }
 }
@@ -235,7 +270,7 @@ fn refresh_listened(listened: &Listened, ctx: &SessionCtx) -> Refresh {
 /// Tells the UI which channels are heard through listening.
 fn emit_listened(listened: &Listened, ctx: &SessionCtx) {
     ctx.events
-        .emit(EngineEvent::ListenedChannelsChanged(listened_ids(
+        .emit(EngineEvent::ListenedChannelsChanged(listened_views(
             listened,
             ctx.server_id,
         )));
@@ -281,7 +316,7 @@ pub(crate) fn on_permissions(listened: &Listened, ctx: &SessionCtx, changed: imp
                         .get(id)
                         .is_some_and(|c| !channel_view(s, c).permissions.listen)
                 })
-                .map(|(id, path)| (*id, path.clone()))
+                .map(|(id, entry)| (*id, entry.path.clone()))
                 .collect()
         })
     };
@@ -318,8 +353,9 @@ fn end_listening(listened: &Listened, ctx: &SessionCtx, channels: Vec<(u32, Stri
 }
 
 /// Gain for voice of `session` that arrives only because the user is a channel listener:
-/// 1 if the speaker's channel is listened to, 0 if it is merely followed (FR-17.3). A speaker
-/// heard through a channel link uses the listened channel linked to theirs (FR-17.34).
+/// the volume of the speaker's channel if it is listened to (FR-17.18), 0 if it is merely
+/// followed (FR-17.3). A speaker heard through a channel link uses the listened channel
+/// linked to theirs, the loudest of several (FR-17.34).
 pub(crate) fn listen_gain(
     listened: &Listened,
     server_id: ServerId,
@@ -330,19 +366,26 @@ pub(crate) fn listen_gain(
     let Some(channels) = all.get(&server_id).filter(|l| !l.is_empty()) else {
         return 0.0;
     };
-    gain_of(state, session, |id| channels.contains_key(&id))
+    let percent = volume_of(state, session, |id| {
+        channels.get(&id).map(|entry| entry.volume_percent)
+    });
+    // The curve of the per-person slider (FR-17.21).
+    volume_gain(f32::from(percent) / 100.0)
 }
 
-fn gain_of(state: &ServerState, session: u32, listened: impl Fn(u32) -> bool) -> f32 {
+/// Listening volume in percent for `session`: of the loudest listened channel their voice
+/// passes through, 0 if there is none. `listened` gives a listened channel's volume.
+fn volume_of(state: &ServerState, session: u32, listened: impl Fn(u32) -> Option<u8>) -> u8 {
     let Some(own) = state.users.get(&session).map(|u| u.channel_id) else {
-        return 0.0;
+        return 0;
     };
     // Links pass voice on transitively, so walk everything reachable from the speaker.
     let mut reached = vec![own];
     let mut next = 0;
+    let mut loudest = 0;
     while let Some(&channel) = reached.get(next) {
-        if listened(channel) {
-            return 1.0;
+        if let Some(percent) = listened(channel) {
+            loudest = loudest.max(percent);
         }
         for linked in state
             .channels
@@ -356,7 +399,7 @@ fn gain_of(state: &ServerState, session: u32, listened: impl Fn(u32) -> bool) ->
         }
         next += 1;
     }
-    0.0
+    loudest
 }
 
 /// After a connect: tells the UI once how many listened channels the server did not take
@@ -369,7 +412,7 @@ pub(crate) async fn report_restore(ctx: SessionCtx) {
     let missing = |s: &ServerState| {
         wanted
             .iter()
-            .filter_map(|path| resolve_path(s, &split_path(path)))
+            .filter_map(|l| resolve_path(s, &split_path(&l.channel_path)))
             .filter(|id| !listening(s, *id))
             .count()
     };
@@ -381,6 +424,17 @@ pub(crate) async fn report_restore(ctx: SessionCtx) {
             return;
         }
         refused = ctx.handle.with_state(|s| missing(s));
+    }
+    // A server that remembers listener volumes may still hold Follow's silent marker.
+    let heard: Vec<u32> = ctx.handle.with_state(|s| {
+        wanted
+            .iter()
+            .filter_map(|l| resolve_path(s, &split_path(&l.channel_path)))
+            .filter(|id| listening(s, *id))
+            .collect()
+    });
+    for channel_id in heard {
+        mark_listener(&ctx, channel_id, 1.0);
     }
     if refused > 0 {
         ctx.events.emit(EngineEvent::ListenRestoreFailed {
@@ -490,7 +544,7 @@ impl Engine {
             .ok_or_else(|| EngineError::new(ErrorKind::NotFound, "unknown channel"))?;
         let path = join_path(&path);
         // Listen keeps the server-side listener when Follow goes (FR-17.2).
-        let listened = stored_listened(&ctx).contains(&path);
+        let listened = stored_listened(&ctx).iter().any(|l| l.channel_path == path);
         release_listener(&ctx, channel_id, listened)?;
         ctx.store()
             .unfollow_channel(ctx.server_id, &path)
@@ -516,6 +570,8 @@ impl Engine {
         let ctx = self.session_ctx_for(server_id)?;
         let path = listenable_path(&ctx, channel_id, "listening to channels")?;
         ensure_listener(&ctx, channel_id, "listening to the channel").await?;
+        // Follow may have marked the listener silent on the server (FR-17.22).
+        mark_listener(&ctx, channel_id, 1.0);
         ctx.store()
             .set_channel_listening(ctx.server_id, &path, true)
             .map_err(store_error)?;
@@ -532,10 +588,50 @@ impl Engine {
             .ok_or_else(|| EngineError::new(ErrorKind::NotFound, "unknown channel"))?;
         let followed = ctx.followed_channel_ids().contains(&channel_id);
         release_listener(&ctx, channel_id, followed)?;
+        if followed {
+            // Back to followed only: silent on the server as well (FR-17.22).
+            mark_listener(&ctx, channel_id, 0.0);
+        }
         ctx.store()
             .set_channel_listening(ctx.server_id, &path, false)
             .map_err(store_error)?;
         on_listeners_changed(self.listened_state(), &ctx);
+        Ok(())
+    }
+}
+
+impl Engine {
+    /// Sets the volume of a listened channel in percent (0–150, FR-17.18); it applies from
+    /// the next voice packet on. `save` remembers it for the channel; a drag passes `false`
+    /// until it ends, so the store is written once.
+    pub fn channel_set_listen_volume(
+        &self,
+        server_id: ServerId,
+        channel_id: u32,
+        percent: u8,
+        save: bool,
+    ) -> EngineResult<()> {
+        if percent > store::MAX_LISTEN_VOLUME_PERCENT {
+            return Err(EngineError::invalid("listening volume must be 0–150"));
+        }
+        let ctx = self.session_ctx_for(server_id)?;
+        let path = ctx
+            .channel_path(channel_id)
+            .map(|path| join_path(&path))
+            .ok_or_else(|| EngineError::new(ErrorKind::NotFound, "unknown channel"))?;
+        if save {
+            ctx.store()
+                .set_listen_volume(ctx.server_id, &path, percent)
+                .map_err(store_error)?;
+        }
+        let listened = self.listened_state();
+        let changed = lock(listened)
+            .get_mut(&server_id)
+            .and_then(|channels| channels.get_mut(&channel_id))
+            .is_some_and(|entry| std::mem::replace(&mut entry.volume_percent, percent) != percent);
+        if changed {
+            emit_listened(listened, &ctx);
+        }
         Ok(())
     }
 }
@@ -660,7 +756,10 @@ impl Engine {
                 .copied()
                 .filter(|id| listening(s, *id))
                 .filter(|id| {
-                    channel_path(s, *id).is_none_or(|path| !kept.contains(&join_path(&path)))
+                    channel_path(s, *id).is_none_or(|path| {
+                        let path = join_path(&path);
+                        !kept.iter().any(|l| l.channel_path == path)
+                    })
                 })
                 .collect()
         });
@@ -811,13 +910,25 @@ mod tests {
                 },
             );
         }
-        let listened = |id| id == 1 || id == 4;
-        assert_eq!(gain_of(&s, 10, listened), 1.0, "in a listened channel");
-        assert_eq!(gain_of(&s, 14, listened), 1.0);
-        assert_eq!(gain_of(&s, 12, listened), 1.0, "linked through 3 to 4");
-        assert_eq!(gain_of(&s, 15, listened), 0.0, "followed only");
-        assert_eq!(gain_of(&s, 99, listened), 0.0, "unknown speaker");
-        assert_eq!(gain_of(&s, 12, |_| false), 0.0, "nothing listened");
+        let listened = |id| match id {
+            1 => Some(100),
+            4 => Some(60),
+            _ => None,
+        };
+        assert_eq!(volume_of(&s, 10, listened), 100, "in a listened channel");
+        assert_eq!(volume_of(&s, 14, listened), 60);
+        assert_eq!(volume_of(&s, 12, listened), 60, "linked through 3 to 4");
+        assert_eq!(volume_of(&s, 15, listened), 0, "followed only");
+        assert_eq!(volume_of(&s, 99, listened), 0, "unknown speaker");
+        assert_eq!(volume_of(&s, 12, |_| None), 0, "nothing listened");
+        // FR-17.34: several listened channels on the way, the loudest counts.
+        let both = |id| match id {
+            2 => Some(40),
+            4 => Some(120),
+            _ => None,
+        };
+        assert_eq!(volume_of(&s, 12, both), 120);
+        assert_eq!(volume_of(&s, 14, both), 120);
     }
 
     #[test]

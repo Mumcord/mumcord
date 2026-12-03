@@ -432,7 +432,7 @@ pub mod fixtures {
             channels,
             users,
             followed_channel_ids: vec![],
-            listened_channel_ids: vec![],
+            listened_channels: vec![],
             unread: vec![],
             read_only: false,
             rejoin_channel_id: None,

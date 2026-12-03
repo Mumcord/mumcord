@@ -17,11 +17,15 @@ export interface ListenControl {
   /** Listening is on, but this server does not play voice right now (FR-17.9). */
   paused: boolean;
   busy: boolean;
+  /** Listening volume in percent, 0–150; 0 keeps listening but plays nothing (FR-17.20). */
+  volumePercent: number;
   channel: string;
   /** Name of the user's own voice channel, if they are in one. */
   ownChannel: string | null;
   start: () => void;
   stop: () => void;
+  /** Sets the listening volume; `save` is false while a slider is still being dragged. */
+  setVolume: (percent: number, save: boolean) => void;
 }
 
 /** Listen state of a channel of the shown server and the actions that change it. */
@@ -52,7 +56,8 @@ export function useListenControl(channelId: number): ListenControl {
     }
   }
 
-  const listening = listened.includes(channelId);
+  const entry = listened.find((c) => c.channelId === channelId);
+  const listening = entry !== undefined;
   return {
     supported: server.info?.followSupported ?? false,
     allowed: channel?.permissions.listen ?? false,
@@ -60,6 +65,7 @@ export function useListenControl(channelId: number): ListenControl {
     own: inVoice && ownChannelId === channelId,
     paused: listening && !inVoice,
     busy,
+    volumePercent: entry?.volumePercent ?? 100,
     channel: name,
     ownChannel:
       inVoice && ownChannelId !== null ? (server.channels.get(ownChannelId)?.name ?? null) : null,
@@ -68,6 +74,15 @@ export function useListenControl(channelId: number): ListenControl {
     },
     stop: () => {
       void run("stop");
+    },
+    setVolume: (percent, save) => {
+      const serverId = server.serverId;
+      if (serverId === null) return;
+      getApi()
+        .channelSetListenVolume(serverId, channelId, percent, save)
+        .catch((error: unknown) => {
+          console.error("Setting the listening volume failed", error);
+        });
     },
   };
 }

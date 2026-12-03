@@ -516,7 +516,7 @@ impl Inner {
             // Listened channels need the same server-side listener as followed ones (FR-17.15).
             let listened: Vec<u32> = listened_paths
                 .iter()
-                .filter_map(|path| resolve_path(s, &split_path(path)))
+                .filter_map(|l| resolve_path(s, &split_path(&l.channel_path)))
                 .filter(|id| !followed.contains(id))
                 .collect();
             (join, offer, followed, listened)

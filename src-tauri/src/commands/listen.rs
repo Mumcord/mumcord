@@ -8,12 +8,31 @@ use tauri_specta::Event;
 
 use super::types::{ApiResult, ChannelId, ServerId, to_engine_server_id};
 
-/// The channels whose voices are played through listening; the server confirmed each.
+/// A channel whose voices are played through listening, and its level.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ListenedChannel {
+    pub channel_id: ChannelId,
+    /// 0–150 in steps of 5; 0 keeps the channel listened but silent.
+    pub volume_percent: u8,
+}
+
+impl From<mumcord_engine::ListenedChannelView> for ListenedChannel {
+    fn from(view: mumcord_engine::ListenedChannelView) -> Self {
+        Self {
+            channel_id: view.channel_id,
+            volume_percent: view.volume_percent,
+        }
+    }
+}
+
+/// The channels whose voices are played through listening, sorted by id; the server
+/// confirmed each. Also sent when one's volume changed.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type, Event)]
 #[serde(rename_all = "camelCase")]
 pub struct ListenedChannelsChanged {
     pub server_id: ServerId,
-    pub channel_ids: Vec<ChannelId>,
+    pub channels: Vec<ListenedChannel>,
 }
 
 /// Listening to a channel ended without the user's doing: the permission or the channel is
@@ -59,4 +78,25 @@ pub fn channel_unlisten(
     channel_id: ChannelId,
 ) -> ApiResult<()> {
     Ok(engine.channel_unlisten(to_engine_server_id(server_id), channel_id)?)
+}
+
+/// Sets the volume of a listened channel in percent, 0–150 (0 = muted). It multiplies with
+/// each person's own volume. `save` remembers it for the channel, also after listening stops;
+/// pass `false` while a slider is dragged and `true` when the drag ends.
+/// Fails with `invalidInput` above 150.
+#[tauri::command]
+#[specta::specta]
+pub fn channel_set_listen_volume(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    channel_id: ChannelId,
+    percent: u8,
+    save: bool,
+) -> ApiResult<()> {
+    Ok(engine.channel_set_listen_volume(
+        to_engine_server_id(server_id),
+        channel_id,
+        percent,
+        save,
+    )?)
 }

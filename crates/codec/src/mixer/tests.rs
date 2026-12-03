@@ -191,6 +191,61 @@ fn the_listen_gain_never_touches_audio_from_the_own_channel() {
 }
 
 #[test]
+fn a_listened_channels_volume_uses_the_slider_curve_and_multiplies_with_the_person() {
+    // FR-17.21: the channel volume is given to the mixer as the gain of `volume_gain`.
+    let quiet = |configure: fn(&mut Mixer)| steady_rms(&speaker_at(0.04, configure, true));
+    let normal = quiet(|m| assert!(m.set_listen_gain(SESSION, volume_gain(1.0))));
+    let half = quiet(|m| assert!(m.set_listen_gain(SESSION, volume_gain(0.5))));
+    let boosted = quiet(|m| assert!(m.set_listen_gain(SESSION, volume_gain(1.5))));
+    assert!((db(half, normal) + 18.0).abs() < 0.5, "50 %: {half}");
+    assert!((db(boosted, normal) - 10.6).abs() < 0.5, "150 %: {boosted}");
+    // FR-17.19: channel at 50 % and person at 50 % is quieter than either alone.
+    let both = quiet(|m| {
+        m.set_listen_gain(SESSION, volume_gain(0.5));
+        m.set_volume(SESSION, 0.5);
+    });
+    assert!((db(both, normal) + 36.0).abs() < 1.0, "both: {both}");
+    // FR-17.20: 0 % is silent.
+    assert_eq!(quiet(|m| assert!(m.set_listen_gain(SESSION, 0.0))), 0.0);
+}
+
+#[test]
+fn a_listen_volume_change_fades_without_a_click() {
+    let packets = tone_packets(50, 0);
+    let mut mixer = Mixer::new().expect("mixer");
+    mixer.set_listen_gain(SESSION, 1.0);
+    let speech = [Speech {
+        session: SESSION,
+        packets: &packets,
+        start_ms: 0,
+        via_listener: true,
+    }];
+    let (mut out, _) = run(&mut mixer, &speech, None, 500);
+    let steady_step = out[200 * 48..]
+        .windows(2)
+        .map(|w| (w[1] - w[0]).abs())
+        .fold(0.0, f32::max);
+    // Muting the channel in the middle of the tone.
+    mixer.set_listen_gain(SESSION, 0.0);
+    let mut frame = [0.0; FRAME_SAMPLES];
+    let mut right = [0.0; FRAME_SAMPLES];
+    for now in (500..600).step_by(FRAME_MS as usize) {
+        mixer.mix(&mut frame, &mut right, None, now, &mut |_| {});
+        out.extend_from_slice(&frame);
+    }
+    let fade_step = out[499 * 48..]
+        .windows(2)
+        .map(|w| (w[1] - w[0]).abs())
+        .fold(0.0, f32::max);
+    // A hard cut would jump by up to the tone's peak; the fade stays near the tone's own slope.
+    assert!(
+        fade_step < steady_step * 1.5,
+        "{fade_step} vs {steady_step}"
+    );
+    assert_eq!(rms(&out[520 * 48..]), 0.0, "silent after the fade");
+}
+
+#[test]
 fn listened_voices_play_flat_even_with_a_position() {
     let packets = tone_packets(50, 0);
     let listener = Arc::new(crate::spatial::Listener::default());

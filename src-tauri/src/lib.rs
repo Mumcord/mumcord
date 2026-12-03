@@ -230,6 +230,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             follow::channel_unfollow_all,
             commands::listen::channel_listen,
             commands::listen::channel_unlisten,
+            commands::listen::channel_set_listen_volume,
             follow::conversation_mark_read,
             history::history_load,
             history::history_clear,
@@ -1112,10 +1113,10 @@ fn emit_engine_event(
             channel_ids,
         }
         .emit(app),
-        EngineEvent::ListenedChannelsChanged(channel_ids) => {
+        EngineEvent::ListenedChannelsChanged(channels) => {
             commands::listen::ListenedChannelsChanged {
                 server_id,
-                channel_ids,
+                channels: channels.into_iter().map(Into::into).collect(),
             }
             .emit(app)
         }

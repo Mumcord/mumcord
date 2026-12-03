@@ -89,10 +89,10 @@ pub use session::{
     ChannelAudioView, ChannelPasswordChannel, ChannelPasswordState, ChannelPasswordView,
     ChannelPermissions, ChannelView, ConnState, ConnectionStatsView, ConversationRef,
     EchoCancellationMode, EngineError, EngineEvent, EngineResult, ErrorKind, EventReceiver, Events,
-    HistoryImageState, HistorySyncEnd, IdentityView, MAX_RECONNECT_ATTEMPTS, MicTestDevices,
-    MicTestPhase, PasswordChange, ProfileView, ServerFields, ServerInfoView, ServerTestInput,
-    ServerView, SessionCtx, Snapshot, TaggedEvent, TestConnectionView, UnreadView, UserView,
-    VoiceTransportKind,
+    HistoryImageState, HistorySyncEnd, IdentityView, ListenedChannelView, MAX_RECONNECT_ATTEMPTS,
+    MicTestDevices, MicTestPhase, PasswordChange, ProfileView, ServerFields, ServerInfoView,
+    ServerTestInput, ServerView, SessionCtx, Snapshot, TaggedEvent, TestConnectionView, UnreadView,
+    UserView, VoiceTransportKind,
 };
 pub use session::{DenialKind, Right};
 #[cfg(feature = "mumble-import")]

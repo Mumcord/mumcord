@@ -12,6 +12,19 @@ pub struct FollowedChannel {
     pub last_read_at: UnixMillis,
 }
 
+/// Highest listening volume of a channel, in percent (FR-17.18).
+pub const MAX_LISTEN_VOLUME_PERCENT: u8 = 150;
+
+/// A channel the user listens to, keyed by path like [`FollowedChannel`] (spec 17).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ListenedChannel {
+    pub channel_path: String,
+    /// Listening volume in percent, 0–150; 0 keeps the channel listened but silent.
+    pub volume_percent: u8,
+    /// Whether the channel gets quieter while someone in the own channel talks (FR-17.24).
+    pub lower_while_talking: bool,
+}
+
 /// Local volume and mute for a person, keyed by (server, certificate hash) (FR-1.19).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PersonSetting {
@@ -124,14 +137,57 @@ impl Store {
         Ok(())
     }
 
-    /// Paths of the channels the user listens to on `server` (spec 17, FR-17.14).
-    pub fn listened_channels(&self, server: ServerId) -> Result<Vec<String>> {
+    /// The channels the user listens to on `server`, with each one's listen settings
+    /// (spec 17, FR-17.14), ordered by path.
+    pub fn listened_channels(&self, server: ServerId) -> Result<Vec<ListenedChannel>> {
         let mut stmt = self.conn.prepare(
-            "SELECT channel_path FROM listened_channel
+            "SELECT channel_path, volume_percent, lower_while_talking FROM listened_channel
              WHERE server_id = ?1 AND listening = 1 ORDER BY channel_path",
         )?;
-        let rows = stmt.query_map([server], |row| row.get(0))?;
+        let rows = stmt.query_map([server], |row| {
+            Ok(ListenedChannel {
+                channel_path: row.get(0)?,
+                volume_percent: row.get(1)?,
+                lower_while_talking: row.get(2)?,
+            })
+        })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Sets a channel's listening volume in percent; above [`MAX_LISTEN_VOLUME_PERCENT`]
+    /// counts as that. Kept while the channel is not listened to (FR-17.23).
+    pub fn set_listen_volume(
+        &self,
+        server: ServerId,
+        channel_path: &str,
+        percent: u8,
+    ) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO listened_channel (server_id, channel_path, listening, volume_percent)
+             VALUES (?1, ?2, 0, ?3)
+             ON CONFLICT (server_id, channel_path)
+             DO UPDATE SET volume_percent = excluded.volume_percent",
+            params![server, channel_path, percent.min(MAX_LISTEN_VOLUME_PERCENT)],
+        )?;
+        Ok(())
+    }
+
+    /// Whether a listened channel gets quieter while the own channel talks (FR-17.24). Kept
+    /// while the channel is not listened to (FR-17.23).
+    pub fn set_listen_lowering(
+        &self,
+        server: ServerId,
+        channel_path: &str,
+        lower_while_talking: bool,
+    ) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO listened_channel (server_id, channel_path, listening, lower_while_talking)
+             VALUES (?1, ?2, 0, ?3)
+             ON CONFLICT (server_id, channel_path)
+             DO UPDATE SET lower_while_talking = excluded.lower_while_talking",
+            params![server, channel_path, lower_while_talking],
+        )?;
+        Ok(())
     }
 
     /// Switches Listen on or off for a channel. Switching it off keeps the row, so the
@@ -307,6 +363,63 @@ mod tests {
         assert_eq!(store.followed_channels(id).expect("list").len(), 1);
     }
 
+    fn listened_paths(store: &Store, server: ServerId) -> Vec<String> {
+        store
+            .listened_channels(server)
+            .expect("list")
+            .into_iter()
+            .map(|c| c.channel_path)
+            .collect()
+    }
+
+    #[test]
+    fn listen_settings_default_and_survive_stopping_to_listen() {
+        let (_dir, store) = temp_store();
+        let a = store
+            .add_server(&NewServer::new("A", "a", "u"))
+            .expect("add")
+            .id;
+        store
+            .set_channel_listening(a, "Raid", true)
+            .expect("listen");
+        assert_eq!(
+            store.listened_channels(a).expect("list"),
+            [ListenedChannel {
+                channel_path: "Raid".into(),
+                volume_percent: 100,
+                lower_while_talking: true,
+            }]
+        );
+
+        store.set_listen_volume(a, "Raid", 60).expect("volume");
+        store.set_listen_lowering(a, "Raid", false).expect("lower");
+        store
+            .set_channel_listening(a, "Raid", false)
+            .expect("stop listening");
+        assert!(store.listened_channels(a).expect("list").is_empty());
+        // FR-17.23: listening again finds the earlier level.
+        store
+            .set_channel_listening(a, "Raid", true)
+            .expect("listen again");
+        assert_eq!(
+            store.listened_channels(a).expect("list"),
+            [ListenedChannel {
+                channel_path: "Raid".into(),
+                volume_percent: 60,
+                lower_while_talking: false,
+            }]
+        );
+
+        // Settings of a channel that is not listened to are kept without switching Listen on.
+        store.set_listen_volume(a, "AFK", 200).expect("volume");
+        assert_eq!(listened_paths(&store, a), ["Raid"]);
+        store.set_channel_listening(a, "AFK", true).expect("listen");
+        assert_eq!(
+            store.listened_channels(a).expect("list")[0].volume_percent,
+            150
+        );
+    }
+
     #[test]
     fn listened_channels_are_kept_per_server_and_independent_of_follow() {
         let (_dir, store) = temp_store();
@@ -329,14 +442,14 @@ mod tests {
             .set_channel_listening(b, "Raid", true)
             .expect("listen");
         store.follow_channel(a, "Raid", 1).expect("follow");
-        assert_eq!(store.listened_channels(a).expect("list"), ["AFK", "Raid"]);
+        assert_eq!(listened_paths(&store, a), ["AFK", "Raid"]);
 
         store.unfollow_channel(a, "Raid").expect("unfollow");
         store
             .set_channel_listening(a, "AFK", false)
             .expect("stop listening");
-        assert_eq!(store.listened_channels(a).expect("list"), ["Raid"]);
-        assert_eq!(store.listened_channels(b).expect("list"), ["Raid"]);
+        assert_eq!(listened_paths(&store, a), ["Raid"]);
+        assert_eq!(listened_paths(&store, b), ["Raid"]);
         // Stopping keeps the row for the channel's volume (FR-17.23).
         let rows: i64 = store
             .conn
