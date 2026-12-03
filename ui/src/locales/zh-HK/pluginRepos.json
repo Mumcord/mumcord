@@ -1,0 +1,60 @@
+{
+  "intro": "存放庫是由其他人營運的額外插件清單。Mumcord 不會審查其中的插件。請只加入你信任的存放庫。",
+  "add": {
+    "button": "加入存放庫",
+    "title": "加入存放庫",
+    "address": "存放庫地址",
+    "expectedKey": "預期金鑰（選用）",
+    "expectedKeyHint": "如果擁有者給了你金鑰，請貼在這裏。存放庫屆時必須使用完全相同的金鑰。",
+    "check": "檢查存放庫",
+    "found": "檢查結果",
+    "confirm": "加入存放庫",
+    "subtitle": "請只加入你信任的人所提供的存放庫。",
+    "signatureValid": "簽署有效",
+    "contactLine": "聯絡方式：{{contact}}",
+    "pluginsLine": "插件：{{number}}",
+    "signingKey": "簽署金鑰",
+    "warningTitle": "非官方存放庫",
+    "warningBody": "Mumcord 不會審查這些插件。此金鑰會被記住：如果日後有所變更，存放庫會暫停，直至你檢查為止。瀏覽存放庫會讓其主機看到你的 IP 地址。永遠不會從中取得使用官方名稱的插件。"
+  },
+  "limit": "你最多可以加入 {{max}} 個存放庫。",
+  "limitReached": "已達 {{max}} 個存放庫的上限。",
+  "empty": "暫時未有加入任何存放庫。",
+  "listLabel": "已加入的存放庫",
+  "loadFailed": "無法載入存放庫。",
+  "status": {
+    "keyChanged": "金鑰已變更，已暫停"
+  },
+  "fingerprintLine": "金鑰指紋：{{fingerprint}}",
+  "neverChecked": "尚未檢查",
+  "lastChecked": "上次檢查：{{when}}",
+  "installedCount": "已安裝的插件：{{number}}",
+  "toggle": "使用 {{name}}",
+  "remove": {
+    "button": "移除",
+    "label": "移除 {{name}}",
+    "title": "移除 {{name}}？",
+    "message": "存放庫會被移除，其插件亦會被關閉。插件會連同數據保持安裝，但不會再收到更新。",
+    "confirm": "移除"
+  },
+  "keyChange": {
+    "title": "{{name}} 已變更金鑰",
+    "message": "此存放庫現在以另一個金鑰簽署其插件清單。在你作出決定之前，存放庫會保持暫停。請只在擁有者通知你有此變更時才信任新金鑰。",
+    "oldKey": "你之前信任的金鑰",
+    "newKey": "新金鑰",
+    "keepPaused": "保持暫停",
+    "trust": "信任新金鑰",
+    "review": "檢視金鑰變更"
+  },
+  "mirror": {
+    "title": "進階",
+    "label": "官方插件清單的鏡像（選用）",
+    "hint": "只在你獲提供鏡像地址時才更改。鏡像必須提供相同的已簽署檔案；Mumcord 仍會檢查每個簽署。",
+    "save": "儲存",
+    "reset": "使用預設值"
+  },
+  "official": {
+    "name": "Mumcord 官方插件",
+    "alwaysOn": "永遠開啟"
+  }
+}

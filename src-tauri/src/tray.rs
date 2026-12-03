@@ -104,6 +104,8 @@ const LOCALES: [(&str, &str); 28] = [
     (
         "zh-TW",
         include_str!("../../ui/src/locales/zh-TW/tray.json"),
+        "zh-HK",
+        include_str!("../../ui/src/locales/zh-HK/tray.json"),
     ),
 ];
 
@@ -117,9 +119,13 @@ fn labels_for(code: &str) -> Labels {
 
 /// Picks the tray language: the app setting, else the system locale, else English.
 fn labels(setting: Option<&str>, system: Option<&str>) -> Labels {
+    // Hong Kong and Macau get Traditional Chinese (Hong Kong); any other Traditional Chinese
+    // system locale gets English rather than Simplified Chinese.
     // Klingon is only ever an explicit choice in the settings, never taken from the system.
-    let system =
-        system.filter(|locale| !is_traditional_chinese(locale) && language_code(locale) != "tlh");
+    let system = system.filter(|locale| {
+        (is_hong_kong_chinese(locale) || !is_traditional_chinese(locale))
+            && language_code(locale) != "tlh"
+    });
     let lang = setting.or(system).unwrap_or("en");
     let code = language_code(lang);
     // Generic Norwegian (`no`) and Nynorsk (`nn`) readers get the bundled Bokmål translation.
@@ -133,6 +139,15 @@ fn labels(setting: Option<&str>, system: Option<&str>) -> Labels {
         .filter(|code| code != "tlh");
     let lang = setting.map(str::to_owned).or(system);
     labels_for(lang.as_deref().unwrap_or("en"))
+    labels_for(&bundled_code(lang))
+}
+
+/// The bundled locale for a setting or system locale: `zh_HK.UTF-8` → `zh-HK`, `de_AT` → `de`.
+fn bundled_code(locale: &str) -> String {
+    if is_hong_kong_chinese(locale) {
+        return "zh-HK".to_owned();
+    }
+    language_code(locale)
 }
 
 /// Traditional Chinese by region subtag. Each region names its own bundled variant.
@@ -173,6 +188,16 @@ fn system_language(locale: &str) -> Option<String> {
         return Some("zh-TW".to_owned());
     }
     Some("zh".to_owned())
+}
+
+/// Chinese for Hong Kong or Macau (`zh_HK`, `zh_MO`, `zh-Hant-HK`, also the stored `zh-HK`).
+fn is_hong_kong_chinese(locale: &str) -> bool {
+    let locale = locale.to_ascii_lowercase();
+    let tag = locale.split(['.', '@']).next().unwrap_or_default();
+    let mut subtags = tag.split(['_', '-']);
+    subtags.next() == Some("zh")
+        && !tag.contains("hans")
+        && subtags.any(|subtag| ["hk", "mo"].contains(&subtag))
 }
 
 impl Labels {
@@ -818,6 +843,21 @@ mod tests {
         assert_eq!(labels(None, Some("zh-Hant-TW")).quit, taiwan);
         assert_eq!(labels(None, Some("zh-Hant")).quit, taiwan);
         assert_eq!(labels(Some("zh-TW"), Some("de_DE.UTF-8")).quit, taiwan);
+        assert_eq!(labels(None, Some("zh_TW.UTF-8")).quit, "Quit");
+        assert_ne!(labels(None, Some("zh_HK.UTF-8")).quit, chinese);
+    }
+
+    #[test]
+    fn tray_uses_hong_kong_chinese_for_hong_kong_and_macau() {
+        let hong_kong = labels(Some("zh-HK"), None).quit;
+        assert_ne!(hong_kong, "Quit");
+        assert_ne!(hong_kong, labels(Some("zh"), None).quit);
+        assert_eq!(labels(None, Some("zh_HK.UTF-8")).quit, hong_kong);
+        assert_eq!(labels(None, Some("zh_MO.UTF-8")).quit, hong_kong);
+        assert_eq!(labels(None, Some("zh-Hant-HK")).quit, hong_kong);
+        assert_eq!(labels(None, Some("zh-Hant-MO")).quit, hong_kong);
+        assert_eq!(labels(Some("zh-HK"), Some("de_DE.UTF-8")).quit, hong_kong);
+        assert_ne!(labels(None, Some("zh_CN.UTF-8")).quit, hong_kong);
     }
 
     #[test]

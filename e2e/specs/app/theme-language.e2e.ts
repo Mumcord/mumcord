@@ -147,6 +147,7 @@ const neutral = (t: string) =>
   /^(Български|Čeština|Dansk|Deutsch|Ελληνικά|English|Español|Eesti|Suomi|Français|Gaeilge|हिन्दी|Hrvatski|Magyar|Italiano|日本語|Lietuvių|Latviešu|Malti|Nederlands|Polski|Português|Română|Slovenčina|Slovenščina|Svenska|tlhIngan Hol|简体中文)$/.test(t) ||
   /^(Български|Čeština|Dansk|Deutsch|Ελληνικά|English|Español|Eesti|Suomi|Français|Gaeilge|हिन्दी|Hrvatski|Magyar|Italiano|한국어|Lietuvių|Latviešu|Malti|Nederlands|Polski|Português|Română|Slovenčina|Slovenščina|Svenska|tlhIngan Hol|简体中文)$/.test(t) ||
   /^(Български|Čeština|Dansk|Deutsch|Ελληνικά|English|Español|Eesti|Suomi|Français|Gaeilge|हिन्दी|Hrvatski|Magyar|Italiano|Lietuvių|Latviešu|Malti|Nederlands|Polski|Português|Română|Slovenčina|Slovenščina|Svenska|tlhIngan Hol|简体中文|繁體中文（台灣）)$/.test(t) ||
+  /^(Български|Čeština|Dansk|Deutsch|Ελληνικά|English|Español|Eesti|Suomi|Français|Gaeilge|हिन्दी|Hrvatski|Magyar|Italiano|Lietuvių|Latviešu|Malti|Nederlands|Polski|Português|Română|Slovenčina|Slovenščina|Svenska|tlhIngan Hol|简体中文|繁體中文（香港）)$/.test(t) ||
   // Dev builds show their version as dev~<commit> or dev~YYYYMMDD (RELEASING.md).
   /^dev~[\w.-]+$/.test(t) ||
   // Pixel values like "240 px" (and the bare unit) are not translated.
@@ -294,6 +295,8 @@ describe("AC-1.26 language switch without restart", () => {
     expect(names).toEqual(expect.arrayContaining(["Français", "Ελληνικά", "Gaeilge", "Malti", "Български", "简体中文", "हिन्दी", "한국어", "tlhIngan Hol"]));
     expect(names).toEqual(expect.arrayContaining(["Français", "Ελληνικά", "Gaeilge", "Malti", "Български", "简体中文", "繁體中文（台灣）", "हिन्दी", "tlhIngan Hol"]));
     expect(names).toHaveLength(29);
+    expect(names).toEqual(expect.arrayContaining(["Français", "Ελληνικά", "Gaeilge", "Malti", "Български", "简体中文", "繁體中文（香港）", "हिन्दी", "tlhIngan Hol"]));
+    expect(names).toHaveLength(28);
     for (const [lang, search] of [
       ["fr", "French"],
       ["el", "Greek"],

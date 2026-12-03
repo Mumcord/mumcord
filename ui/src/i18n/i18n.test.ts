@@ -288,6 +288,18 @@ describe("language selection", () => {
     expect(detectOsLanguage(["zh-Hans-TW"])).toBe("zh");
     expect(detectOsLanguage(["zh-HK", "de-DE"])).toBe("de");
     expect(detectOsLanguage(["zh-MO"])).toBe("en");
+    expect(detectOsLanguage(["zh-TW", "de-DE"])).toBe("de");
+    expect(detectOsLanguage(["zh-Hant"])).toBe("en");
+  });
+
+  it("picks Traditional Chinese (Hong Kong) for Hong Kong and Macau", () => {
+    expect(detectOsLanguage(["zh-HK"])).toBe("zh-HK");
+    expect(detectOsLanguage(["zh-MO"])).toBe("zh-HK");
+    expect(detectOsLanguage(["zh-Hant-HK"])).toBe("zh-HK");
+    expect(detectOsLanguage(["zh-Hant-MO", "en-GB"])).toBe("zh-HK");
+    expect(detectOsLanguage(["zh_HK"])).toBe("zh-HK");
+    expect(detectOsLanguage(["zh-Hans-HK"])).toBe("zh");
+    expect(resolveLanguage(null, ["zh-HK", "en-US"])).toBe("zh-HK");
   });
 
   it("picks Hindi from the OS", () => {

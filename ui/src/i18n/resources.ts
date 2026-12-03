@@ -15,6 +15,9 @@ import type { Language } from "../api";
  * Hindi and Klingon, as stored in the settings: ISO 639-1 codes, or ISO 639-2/3 where a language
  * has none (Klingon `tlh`), with a region where one language has several written standards
  * (`zh-TW`). The code is also the name of the language's folder under `locales/`. */
+/** The 24 official EU languages (FR-1.36) plus Simplified Chinese, Traditional Chinese (Hong Kong),
+ * Hindi and Klingon, as stored in the settings: ISO 639-1 codes, or ISO 639-2/3 where a language
+ * has none (Klingon `tlh`), with a region where the language needs one (`zh-HK`). */
 export const SUPPORTED_LANGUAGES = [
   "bg",
   "bs",
@@ -52,6 +55,7 @@ export const SUPPORTED_LANGUAGES = [
   "uk",
   "zh",
   "zh-TW",
+  "zh-HK",
 ] as const satisfies readonly Language[];
 
 /** Each language's name in that language, so everyone finds theirs in the picker. */
@@ -92,6 +96,7 @@ export const ENDONYMS: Record<Language, string> = {
   uk: "Українська",
   zh: "简体中文",
   "zh-TW": "繁體中文（台灣）",
+  "zh-HK": "繁體中文（香港）",
 };
 
 /** Each language's English name, so the picker also finds "German" for Deutsch. */
@@ -132,6 +137,7 @@ export const ENGLISH_NAMES: Record<Language, string> = {
   uk: "Ukrainian",
   zh: "Chinese (Simplified)",
   "zh-TW": "Chinese (Traditional, Taiwan)",
+  "zh-HK": "Chinese (Traditional, Hong Kong)",
 };
 
 /**
@@ -160,6 +166,7 @@ const otherFiles = import.meta.glob<TranslationTree>(
 );
 
 function parsePath(path: string): { language: Language; namespace: string } {
+  // Folders are the stored codes, region included (`locales/zh-HK/`).
   const match = /\/locales\/([\w-]+)\/([\w-]+)\.json$/.exec(path);
   const language = SUPPORTED_LANGUAGES.find((lang) => lang === match?.[1]);
   const namespace = match?.[2];

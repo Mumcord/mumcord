@@ -21,6 +21,7 @@ export { ENDONYMS, SUPPORTED_LANGUAGES } from "./resources";
 // it, lt, mt, pl, pt, sk) and `_zero` (lv); Chinese (zh), Korean (ko) and Klingon (tlh)
 // have only `_other`.
 // it, lt, mt, pl, pt, sk) and `_zero` (lv); Chinese (zh, zh-TW) and Klingon (tlh) have only `_other`.
+// it, lt, mt, pl, pt, sk) and `_zero` (lv); Chinese (zh, zh-HK) and Klingon (tlh) have only `_other`.
 // i18n.test.ts names exactly which forms are missing.
 //
 // Starts in English synchronously so the module is usable at import time; the entry points wait

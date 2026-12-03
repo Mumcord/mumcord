@@ -43,6 +43,7 @@
 - Icelandic (Íslenska) as a UI language, in the language picker and the tray menu. Mumcord picks it automatically when the system language is Icelandic
 - Bosnian (Bosanski) as a UI language, in the language picker and the tray menu. Mumcord picks it automatically when the system language is Bosnian
 - Korean (한국어) as a UI language, in the language picker and the tray menu. Mumcord picks it automatically when the system language is Korean
+- Traditional Chinese for Hong Kong (繁體中文（香港）) as a UI language, in the language picker and the tray menu, written with Hong Kong software conventions. Mumcord picks it automatically when the system language is Chinese for Hong Kong or Macau (zh-HK, zh-MO, zh-Hant-HK, zh-Hant-MO)
 
 ### Changed
 

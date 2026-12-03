@@ -24,6 +24,16 @@ function chineseVariant(subtags: readonly string[]): Language | null {
   if (subtags.some((subtag) => OTHER_TRADITIONAL_REGIONS.includes(subtag))) return null;
   if (subtags.includes("hant")) return "zh-TW";
   return "zh";
+/** Hong Kong and Macau Chinese (`zh-HK`, `zh-MO`, `zh-Hant-HK`, `zh-Hant-MO`), not `zh-Hans-HK`. */
+function isHongKongChinese(subtags: readonly string[]): boolean {
+  if (subtags.includes("hans")) return false;
+  return subtags.some((subtag) => ["hk", "mo"].includes(subtag));
+}
+
+/** Traditional Chinese tags (`zh-Hant`, `zh-TW`, `zh-HK`, `zh-MO`). */
+function isTraditionalChinese(subtags: readonly string[]): boolean {
+  if (subtags.includes("hans")) return false;
+  return subtags.some((subtag) => ["hant", "tw", "hk", "mo"].includes(subtag));
 }
 
 /** OS languages served by a bundled sibling: generic Norwegian (`no`) and Nynorsk (`nn`) readers
@@ -40,6 +50,9 @@ export function detectOsLanguage(osLanguages: readonly string[]): Language {
       if (variant) return variant;
       continue;
     }
+    if (base === "zh" && isHongKongChinese(subtags)) return "zh-HK";
+    // A Traditional Chinese reader is better served by their next preference than by Simplified.
+    if (base === "zh" && isTraditionalChinese(subtags)) continue;
     if (base === "tlh") continue;
     const wanted = base === undefined ? base : (ALIASES[base] ?? base);
     const supported = SUPPORTED_LANGUAGES.find((lang) => lang === wanted);

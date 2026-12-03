@@ -1,0 +1,61 @@
+{
+  "mediaLabel": "媒體區：{{plugin}}",
+  "tabsLabel": "媒體區顯示的內容",
+  "tab": "{{plugin}} · 插件",
+  "tabLabel": "{{plugin}}，插件活動，第 {{index}} 個分頁，共 {{count}} 個",
+  "tabsHint": "切換不會停止任何內容 · Alt+1 / Alt+2",
+  "tabsHintMany": "切換不會停止任何內容 · Alt+1 … Alt+{{count}}",
+  "chipPlugin": "插件",
+  "unofficial": "非官方",
+  "unofficialRepository": "非官方 · {{repository}}",
+  "official": "官方",
+  "startedBy": "由 {{name}} 開始 · {{count}} 人參與遊戲",
+  "startedByYou": "由你開始 · {{count}} 人參與遊戲",
+  "pluginBy": "由 {{author}} 開發的插件",
+  "connection": {
+    "relay": "中繼站 · 端對端加密",
+    "mumble": "Mumble 連線 · 較慢"
+  },
+  "controlsLabel": "{{plugin}} 控制項",
+  "popOut": "在獨立視窗開啟",
+  "fullScreen": "全螢幕",
+  "leave": "離開 {{plugin}}",
+  "join": "加入",
+  "joinLabel": "加入 {{plugin}}",
+  "open": "開啟",
+  "openLabel": "開啟 {{plugin}}",
+  "getPlugin": "取得插件",
+  "getPluginLabel": "取得 {{plugin}}",
+  "activityStarted": "{{name}} 開始了 {{plugin}}",
+  "activityPlaying": "{{name}} 正在玩 {{plugin}}",
+  "activitiesLabel": "插件活動",
+  "noRelayTitle": "此伺服器沒有可傳送插件數據的中繼站。",
+  "noRelayText": "{{server}} 的中繼站不允許插件數據，因此 {{plugin}} 會使用較慢的 Mumble 連線：步驟可能需要一點時間，而且大型棋盤已關閉。",
+  "noRelayDetails": "詳情",
+  "tooMany": "此頻道的活動太多",
+  "full": "此活動已滿",
+  "joinGone": "此活動已結束",
+  "joinNotPermitted": "你目前無法加入 {{plugin}}",
+  "joinFailed": "無法加入 {{plugin}}",
+  "leaveFailed": "無法離開 {{plugin}}",
+  "fullScreenBanner": "{{plugin}} 正以全螢幕顯示 · 按 Esc 退出",
+  "frame": {
+    "tag": "插件內容 · {{plugin}}",
+    "tagUnofficial": "插件內容 · {{plugin}} · 非官方",
+    "label": "{{plugin}}，插件內容",
+    "stopped": "{{plugin}} 已停止回應",
+    "reload": "重新載入",
+    "mute": "將來自 {{plugin}} 的音效靜音",
+    "unmute": "取消將來自 {{plugin}} 的音效靜音"
+  },
+  "sidePanel": {
+    "label": "{{plugin}} 側邊面板",
+    "options": "{{plugin}} 選項",
+    "close": "關閉 {{plugin}} 側邊面板",
+    "resize": "調整 {{plugin}} 側邊面板大小"
+  },
+  "dialog": {
+    "close": "關閉 {{plugin}}",
+    "footer": "框內的內容來自插件。Mumcord 永遠不會在該處要求你輸入密碼。按 Esc 關閉。"
+  }
+}
