@@ -359,7 +359,7 @@ impl Inner {
                     shown.as_deref(),
                 );
             }
-            Event::ServerConfigUpdated(_) | Event::Disconnected(_) => {}
+            Event::ServerConfigUpdated(_) | Event::Disconnected(_) | Event::ContextAction(_) => {}
         }
         extension::on_event(ctx, &event);
     }

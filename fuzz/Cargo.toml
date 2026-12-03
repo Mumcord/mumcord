@@ -13,7 +13,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 bytes = "1"
-mumble-client-protocol = "0.2"
+mumble-client-protocol = "0.3"
 mumcord-engine = { path = "../crates/engine" }
 
 [[bin]]
