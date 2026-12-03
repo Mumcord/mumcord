@@ -303,6 +303,71 @@ impl ActivityNotifySettings {
     }
 }
 
+/// Read aloud (spec 22, section 7): speaks new messages with the system's voices. Off by
+/// default; the other fields keep their values while it is off.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ReadAloudSettings {
+    /// The main switch (FR-22.1).
+    pub enabled: bool,
+    /// New messages in the own channel (FR-22.4).
+    pub channel_chat: bool,
+    /// New private messages (FR-22.5).
+    pub private_messages: bool,
+    /// Only messages that mention the user; overrides the two above without changing them
+    /// (FR-22.6).
+    pub mentions_only: bool,
+    /// Someone joins or leaves the own channel (FR-22.11).
+    pub joins: bool,
+    /// A screen share or watch party starts in the own channel (FR-22.12).
+    pub shares: bool,
+    /// Server and system messages (FR-22.13).
+    pub system_messages: bool,
+    /// The system's identifier of the voice; `None` is the system default. Kept when the
+    /// voice is missing, in case it comes back (FR-22.26).
+    pub voice: Option<String>,
+    /// 50–200 (0.5× to 2.0×), step 10. Clamped on load.
+    pub speed_percent: u16,
+    /// 0–100, step 5. Clamped on load.
+    pub volume_percent: u8,
+    /// Say the sender's name first (FR-22.20).
+    pub sender_name: bool,
+    /// Cut long messages at 300 characters instead of 1,000 (FR-22.19).
+    pub shorten_long: bool,
+}
+
+/// Slowest and fastest read-aloud speed in percent (FR-22.27).
+pub const MIN_READ_ALOUD_SPEED_PERCENT: u16 = 50;
+pub const MAX_READ_ALOUD_SPEED_PERCENT: u16 = 200;
+
+impl Default for ReadAloudSettings {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            channel_chat: true,
+            private_messages: true,
+            mentions_only: false,
+            joins: true,
+            shares: false,
+            system_messages: false,
+            voice: None,
+            speed_percent: 100,
+            volume_percent: 70,
+            sender_name: true,
+            shorten_long: true,
+        }
+    }
+}
+
+impl ReadAloudSettings {
+    fn clamp(&mut self) {
+        self.speed_percent = self
+            .speed_percent
+            .clamp(MIN_READ_ALOUD_SPEED_PERCENT, MAX_READ_ALOUD_SPEED_PERCENT);
+        self.volume_percent = self.volume_percent.min(100);
+    }
+}
+
 /// Per-event sound toggles (FR-1.27) and the sound theme.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -750,6 +815,8 @@ pub struct Settings {
     /// (default 30, FR-17.26). Clamped on load.
     pub listen_ducking_percent: u8,
     pub sounds: SoundSettings,
+    /// Read aloud (spec 22).
+    pub read_aloud: ReadAloudSettings,
     pub notifications: NotificationMode,
     /// How activity events notify (#597, #660). Stored under a new key: the old one held one
     /// switch per kind, which an older Mumcord still reads.
@@ -1142,6 +1209,7 @@ impl Default for Settings {
             video_ducking_percent: DEFAULT_VIDEO_DUCKING_PERCENT,
             listen_ducking_percent: DEFAULT_LISTEN_DUCKING_PERCENT,
             sounds: SoundSettings::default(),
+            read_aloud: ReadAloudSettings::default(),
             notifications: NotificationMode::default(),
             activity_notify: ActivityNotifySettings::default(),
             keep_activity_history: false,
@@ -1357,6 +1425,7 @@ impl Store {
                     .clamp(MIN_UPDATE_INTERVAL_HOURS, MAX_UPDATE_INTERVAL_HOURS);
                 settings.input_gain_percent = settings.input_gain_percent.min(200);
                 settings.plugins.clamp();
+                settings.read_aloud.clamp();
                 settings.camera_blur_strength =
                     settings.camera_blur_strength.min(MAX_CAMERA_BLUR_STRENGTH);
                 settings.output_volume_percent = settings.output_volume_percent.min(100);
@@ -1913,6 +1982,35 @@ mod tests {
         assert_eq!(loaded.side_panel_width["b"], 24.0);
         assert_eq!(loaded.side_panel_width["c"], 32.0);
         assert!(loaded.relay_data_enabled);
+    }
+
+    #[test]
+    fn read_aloud_is_off_with_the_spec_defaults_and_clamped_on_load() {
+        let (_dir, store) = temp_store();
+        let loaded = store.settings().expect("load").read_aloud;
+        assert_eq!(loaded, ReadAloudSettings::default());
+        assert!(!loaded.enabled);
+        assert!(loaded.channel_chat && loaded.private_messages && loaded.joins);
+        assert!(!loaded.mentions_only && !loaded.shares && !loaded.system_messages);
+        assert_eq!((loaded.speed_percent, loaded.volume_percent), (100, 70));
+        // Settings from before the feature, and out-of-range values.
+        store
+            .conn
+            .execute(
+                "INSERT INTO settings (id, data) VALUES (1, ?1)
+                 ON CONFLICT (id) DO UPDATE SET data = excluded.data",
+                params![
+                    r#"{"read_aloud":{"enabled":true,"speed_percent":900,"volume_percent":250}}"#
+                ],
+            )
+            .expect("insert");
+        let loaded = store.settings().expect("load").read_aloud;
+        assert!(loaded.enabled);
+        assert!(
+            loaded.sender_name,
+            "missing fields fall back to their defaults"
+        );
+        assert_eq!((loaded.speed_percent, loaded.volume_percent), (200, 100));
     }
 
     #[test]
