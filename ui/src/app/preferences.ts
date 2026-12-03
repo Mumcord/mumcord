@@ -52,6 +52,7 @@ export interface Preferences {
       | "cameraMirrorSelf"
       | "cameraReduceMotion"
       | "keepActivityHistory"
+      | "readAloud"
       | HintPreference
     >,
   ) => void;

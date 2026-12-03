@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { setActivityHistoryKept } from "../features/activity/activityStore";
+import { setReadAloudSettings } from "../features/readAloud/readAloudStore";
 import { applyHintPreferences, type HintPreference } from "../a11y";
 import type { ChatDisplay, Language, Settings, Theme } from "../api";
 import { applyLanguage, osLanguages, resolveLanguage } from "../i18n";
@@ -89,6 +90,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         | "cameraMirrorSelf"
         | "cameraReduceMotion"
         | "keepActivityHistory"
+        | "readAloud"
         | HintPreference
       >,
     ) => {
@@ -96,6 +98,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setHotkeySettings(settings);
       setCameraLookSettings(settings);
       setActivityHistoryKept(settings.keepActivityHistory);
+      setReadAloudSettings(settings.readAloud);
       setAppThemes(settings.appThemeId, settings.customThemes);
       ducker.setSettings({
         enabled: settings.videoDucking,

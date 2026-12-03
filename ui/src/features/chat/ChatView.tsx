@@ -8,6 +8,7 @@
 import { useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { announce } from "../../a11y";
+import { readsAloud } from "../readAloud/readMessage";
 import { getApi, type ChatMessage, type Conversation, type User } from "../../api";
 import { getShownServerId, shownServerId } from "../channels/serverStore";
 import { PreferencesContext } from "../../app/preferences";
@@ -275,6 +276,9 @@ function ConversationChat({
     const unsubscribe = subscribeIncoming((message, serverId) => {
       if (serverId !== getShownServerId()) return;
       if (message.own || conversationKey(message.conversation) !== key) return;
+      // Read aloud speaks it already: the screen reader must not say it a second time
+      // (FR-22.44).
+      if (readsAloud(message, serverId)) return;
       lines.resolve(message.id, (view) => {
         const name = message.senderName;
         if (view.kind === "card") {

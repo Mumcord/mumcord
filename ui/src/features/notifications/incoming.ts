@@ -24,9 +24,12 @@ import {
   showToast,
 } from "./notificationStore";
 import { hasImage, plainPreview } from "./preview";
+import { readMessageAloud } from "../readAloud/readMessage";
 
 export interface IncomingContext {
   t: TFunction<"notifications">;
+  /** The spoken phrases of read aloud (spec 22). */
+  tSpeech: TFunction<"speech">;
   /** A full-window overlay (settings) covers the chat. */
   overlayOpen: boolean;
   /** Saved name of a server (FR-2.10), `undefined` if unknown. */
@@ -97,6 +100,8 @@ export async function handleIncoming(
   const { conversation } = message;
   const onScreen = isOnScreen(serverId, conversation, context.overlayOpen);
   if (context.muted(serverId, conversation)) return;
+  // Read aloud comes in addition to sound and notification (FR-22.38).
+  readMessageAloud(message, serverId, context.tSpeech);
   // Before the engine decides about sound and toast: the centre also collects during Do Not
   // Disturb (Q1.5).
   recordIncoming(message, serverId, onScreen);

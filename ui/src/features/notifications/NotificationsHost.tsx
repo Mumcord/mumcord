@@ -64,6 +64,7 @@ export function NotificationsHost({ overlayOpen, onOpenChat }: NotificationsHost
   const { t: tP2p } = useTranslation("p2p");
   const { t: tAdmin } = useTranslation("admin");
   const { t: tSettings } = useTranslation("settings");
+  const { t: tSpeech } = useTranslation("speech");
   const { conversation: selected } = useSelectedConversation();
   const shown = useShownServerId();
   const { servers } = useServers();
@@ -82,6 +83,7 @@ export function NotificationsHost({ overlayOpen, onOpenChat }: NotificationsHost
   );
   const live = useRef({
     t,
+    tSpeech,
     tActivity,
     tP2p,
     tAdmin,
@@ -96,6 +98,7 @@ export function NotificationsHost({ overlayOpen, onOpenChat }: NotificationsHost
   useEffect(() => {
     live.current = {
       t,
+      tSpeech,
       tActivity,
       tP2p,
       tAdmin,
@@ -130,6 +133,7 @@ export function NotificationsHost({ overlayOpen, onOpenChat }: NotificationsHost
       subscribeIncoming((message, serverId) => {
         void handleIncoming(message, serverId, {
           t: live.current.t,
+          tSpeech: live.current.tSpeech,
           overlayOpen: live.current.overlayOpen,
           serverName: (id) => live.current.serverName(id),
           muted: (id, conversation) => live.current.muted(id, conversation),
