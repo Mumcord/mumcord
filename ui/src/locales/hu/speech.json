@@ -1,0 +1,10 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, privát: {{text}}",
+  "sentImage": "{{name}} képet küldött.",
+  "sentFile": "{{name}} fájlt küldött.",
+  "image": "kép",
+  "link": "hivatkozás",
+  "andMore": "… és még több.",
+  "test": "Így olvassa fel a Mumcord az üzeneteket."
+}

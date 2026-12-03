@@ -54,7 +54,8 @@
     "screenSharing": "स्क्रीन शेयर क्वालिटी रिज़ॉल्यूशन fps कोडेक AV1 VP9 एन्कोडर ग्राफ़िक्स कार्ड screen share quality resolution codec encoder graphics card",
     "camera": "वेबकैम वीडियो बैकग्राउंड ब्लर वर्चुअल बैकग्राउंड मिरर सेल्फ़-व्यू webcam video background blur virtual background mirror self-view",
     "localMutes": "म्यूट लोकल म्यूट भूलें स्टार्टअप शुरू mute local mute forget startup start",
-    "echoReference": "इको गूँज संगीत म्यूज़िक स्पीकर दूसरे ऐप्स सिस्टम साउंड सिस्टम की आवाज़ loopback"
+    "echoReference": "इको गूँज संगीत म्यूज़िक स्पीकर दूसरे ऐप्स सिस्टम साउंड सिस्टम की आवाज़ loopback",
+    "readAloud": "ज़ोर से पढ़ना आवाज़ स्पीच टेक्स्ट टू स्पीच स्क्रीन रीडर TTS text to speech"
   },
   "search": {
     "label": "सेटिंग्स खोजें",
@@ -986,6 +987,44 @@
     "releasePage": "रिलीज़ पेज",
     "entries": "एंट्री: {{count}}",
     "englishNote": "चेंजलॉग अंग्रेज़ी में लिखा गया है।"
+  },
+  "readAloud": {
+    "title": "ज़ोर से पढ़ना",
+    "new": "नई",
+    "intro": "आपके सिस्टम के स्पीच इंजन से नए मैसेज और इवेंट ज़ोर से पढ़कर सुनाता है। कुछ भी आपके कंप्यूटर से बाहर नहीं जाता।",
+    "switch": "ज़ोर से पढ़ना",
+    "checkAgain": "फिर से जाँचें",
+    "unavailable": {
+      "dispatcherMissing": "ज़ोर से पढ़ने के लिए सिस्टम की स्पीच सर्विस (Speech Dispatcher) चाहिए, जो नहीं मिली। speech-dispatcher पैकेज और एक आवाज़ (जैसे espeak-ng) इंस्टॉल करें, फिर “फिर से जाँचें” चुनें।",
+      "dispatcherNoVoice": "स्पीच सर्विस चल रही है, लेकिन उसमें कोई आवाज़ नहीं है। एक आवाज़ (जैसे espeak-ng) इंस्टॉल करें, फिर “फिर से जाँचें” चुनें।",
+      "windowsNoVoice": "कोई आवाज़ इंस्टॉल नहीं है। Windows Settings → Time & language → Speech में एक जोड़ें, फिर “फिर से जाँचें” चुनें।",
+      "macNoVoice": "कोई आवाज़ उपलब्ध नहीं है। System Settings → Accessibility → Spoken Content में एक जोड़ें, फिर “फिर से जाँचें” चुनें।",
+      "notResponding": "स्पीच सर्विस ने जवाब देना बंद कर दिया। Mumcord अगले मैसेज पर फिर कोशिश करेगा।"
+    },
+    "whatToRead": "क्या पढ़ा जाए",
+    "channelChat": "मेरे चैनल की चैट",
+    "privateMessages": "निजी मैसेज",
+    "mentionsOnly": "सिर्फ़ वे मैसेज जिनमें मेरा ज़िक्र है",
+    "mentionsOnlyHint": "चालू होने पर ऊपर के दोनों विकल्पों की जगह लेता है",
+    "voice": "आवाज़",
+    "systemDefault": "सिस्टम डिफ़ॉल्ट",
+    "voiceHint": "आपके सिस्टम से मिलती है। और आवाज़ें सिस्टम सेटिंग्स में जोड़ें।",
+    "voiceMissing": "चुनी हुई आवाज़ अब इंस्टॉल नहीं है। जब तक वह वापस नहीं आती, Mumcord सिस्टम डिफ़ॉल्ट इस्तेमाल करता है।",
+    "voiceLanguage": "यह आवाज़ {{language}} बोलती है। दूसरी भाषाओं के मैसेज गलत सुनाई दे सकते हैं।",
+    "speed": "गति",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} गुना",
+    "volume": "वॉल्यूम",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} प्रतिशत",
+    "senderName": "पहले भेजने वाले का नाम पढ़ें",
+    "senderNameHint": "“Alex: पाँच मिनट में मिलते हैं”",
+    "shortenLong": "लंबे मैसेज छोटे करें",
+    "shortenLongHint": "पहले 300 अक्षर पढ़ता है, फिर “और भी” कहता है",
+    "tryIt": "आज़माएँ",
+    "tryItHint": "इन सेटिंग्स के साथ एक नमूना वाक्य पढ़कर सुनाता है।",
+    "test": "टेस्ट",
+    "footnote": "“परेशान न करें” ज़ोर से पढ़ना भी बंद कर देता है। जिन लोगों को आपने सिर्फ़ अपने लिए म्यूट किया है, उनके मैसेज कभी नहीं पढ़े जाते। आवाज़ आपके सिस्टम के डिफ़ॉल्ट आउटपुट डिवाइस पर चलती है।"
   },
   "dnd": {
     "title": "परेशान न करें",

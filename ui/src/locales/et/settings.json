@@ -54,7 +54,8 @@
     "screenSharing": "ekraani jagamine kvaliteet eraldusvõime fps kodek AV1 VP9 kodeerija graafikakaart",
     "camera": "kaamera veebikaamera video taust hägustamine virtuaalne taust peegeldamine enda vaade",
     "localMutes": "vaigista vaigistatud kohalik unusta käivitus",
-    "echoReference": "kaja muusika kõlarid teised rakendused süsteemi heli loopback"
+    "echoReference": "kaja muusika kõlarid teised rakendused süsteemi heli loopback",
+    "readAloud": "ettelugemine kõne hääl tekstist kõneks ekraaniluger TTS text to speech"
   },
   "search": {
     "label": "Otsi seadeid",
@@ -986,6 +987,44 @@
     "releasePage": "Väljalaske leht",
     "entries": "Kirjeid: {{count}}",
     "englishNote": "Muudatuste logi on inglise keeles."
+  },
+  "readAloud": {
+    "title": "Ettelugemine",
+    "new": "Uus",
+    "intro": "Loeb uusi sõnumeid ja sündmusi valjusti ette sinu süsteemi kõnemootoriga. Midagi ei lahku sinu arvutist.",
+    "switch": "Ettelugemine",
+    "checkAgain": "Kontrolli uuesti",
+    "unavailable": {
+      "dispatcherMissing": "Ettelugemiseks on vaja süsteemi kõneteenust (Speech Dispatcher), mida ei leitud. Installi pakett speech-dispatcher ja hääl (näiteks espeak-ng) ning vali siis Kontrolli uuesti.",
+      "dispatcherNoVoice": "Kõneteenus töötab, kuid sellel pole häält. Installi hääl (näiteks espeak-ng) ning vali siis Kontrolli uuesti.",
+      "windowsNoVoice": "Ühtegi häält pole installitud. Lisa hääl Windowsi sätetes: Aeg ja keel → Kõne, ning vali siis Kontrolli uuesti.",
+      "macNoVoice": "Ühtegi häält pole saadaval. Lisa hääl süsteemisätetes: Juurdepääsetavus → Öeldud sisu, ning vali siis Kontrolli uuesti.",
+      "notResponding": "Kõneteenus lakkas vastamast. Mumcord proovib uuesti järgmise sõnumi puhul."
+    },
+    "whatToRead": "Mida ette lugeda",
+    "channelChat": "Vestlus minu kanalis",
+    "privateMessages": "Privaatsõnumid",
+    "mentionsOnly": "Ainult sõnumid, mis mind mainivad",
+    "mentionsOnlyHint": "Asendab kaks ülaltoodud valikut, kui sisse lülitatud",
+    "voice": "Hääl",
+    "systemDefault": "Süsteemi vaikimisi",
+    "voiceHint": "Pakub sinu süsteem. Lisa rohkem süsteemisätetes.",
+    "voiceMissing": "Valitud häält pole enam installitud. Mumcord kasutab süsteemi vaikehäält, kuni see tagasi tuleb.",
+    "voiceLanguage": "See hääl räägib keelt {{language}}. Muudes keeltes sõnumid võivad kõlada valesti.",
+    "speed": "Kiirus",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} korda",
+    "volume": "Helitugevus",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} protsenti",
+    "senderName": "Loe enne saatja nime",
+    "senderNameHint": "„Alex: näeme viie minuti pärast“",
+    "shortenLong": "Lühenda pikki sõnumeid",
+    "shortenLongHint": "Loeb esimesed 300 märki ja ütleb siis „ja veel“",
+    "tryIt": "Proovi",
+    "tryItHint": "Loeb nende sätetega ette näitelause.",
+    "test": "Test",
+    "footnote": "Režiim „Ära sega“ vaigistab ka ettelugemise. Inimeste sõnumeid, keda oled vaigistanud ainult enda jaoks, ei loeta kunagi ette. Heli esitatakse sinu süsteemi vaikimisi väljundseadmes."
   },
   "dnd": {
     "title": "Ära sega",

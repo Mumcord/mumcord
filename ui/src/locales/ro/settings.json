@@ -54,7 +54,8 @@
     "fileSharing": "fișiere trimite primește descarcă salvează folder atașament zip",
     "screenSharing": "partajare ecran calitate rezoluție fps codec AV1 VP9 encoder placă video",
     "camera": "cameră webcam video fundal estompare fundal virtual oglindire propria imagine",
-    "echoReference": "ecou muzică difuzoare boxe alte aplicații sunetul sistemului loopback"
+    "echoReference": "ecou muzică difuzoare boxe alte aplicații sunetul sistemului loopback",
+    "readAloud": "citire cu voce tare vorbire voce sinteză vocală cititor de ecran TTS text to speech"
   },
   "search": {
     "label": "Caută în setări",
@@ -992,6 +993,44 @@
     "releasePage": "Pagina versiunii",
     "entries": "Intrări: {{count}}",
     "englishNote": "Lista de modificări este scrisă în engleză."
+  },
+  "readAloud": {
+    "title": "Citire cu voce tare",
+    "new": "Nou",
+    "intro": "Citește cu voce tare mesajele și evenimentele noi cu motorul vocal al sistemului tău. Nimic nu părăsește calculatorul tău.",
+    "switch": "Citire cu voce tare",
+    "checkAgain": "Verifică din nou",
+    "unavailable": {
+      "dispatcherMissing": "Citirea cu voce tare are nevoie de serviciul vocal al sistemului (Speech Dispatcher), care nu a fost găsit. Instalează pachetul speech-dispatcher și o voce (de exemplu espeak-ng), apoi alege Verifică din nou.",
+      "dispatcherNoVoice": "Serviciul vocal rulează, dar nu are nicio voce. Instalează o voce (de exemplu espeak-ng), apoi alege Verifică din nou.",
+      "windowsNoVoice": "Nu este instalată nicio voce. Adaug-o în Setări Windows → Oră și limbă → Vorbire, apoi alege Verifică din nou.",
+      "macNoVoice": "Nu este disponibilă nicio voce. Adaug-o în Setări de sistem → Accesibilitate → Conținut vorbit, apoi alege Verifică din nou.",
+      "notResponding": "Serviciul vocal nu mai răspunde. Mumcord încearcă din nou la următorul mesaj."
+    },
+    "whatToRead": "Ce se citește",
+    "channelChat": "Chatul din canalul meu",
+    "privateMessages": "Mesaje private",
+    "mentionsOnly": "Doar mesajele care mă menționează",
+    "mentionsOnlyHint": "Înlocuiește cele două opțiuni de mai sus cât timp este activat",
+    "voice": "Voce",
+    "systemDefault": "Implicită a sistemului",
+    "voiceHint": "Oferită de sistemul tău. Adaugă altele în setările sistemului.",
+    "voiceMissing": "Vocea aleasă nu mai este instalată. Mumcord folosește vocea implicită a sistemului până revine.",
+    "voiceLanguage": "Această voce vorbește {{language}}. Mesajele în alte limbi pot suna ciudat.",
+    "speed": "Viteză",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "de {{speed}} ori",
+    "volume": "Volum",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} la sută",
+    "senderName": "Citește mai întâi numele expeditorului",
+    "senderNameHint": "„Alex: ne vedem în cinci minute”",
+    "shortenLong": "Scurtează mesajele lungi",
+    "shortenLongHint": "Citește primele 300 de caractere, apoi spune „și altele”",
+    "tryIt": "Încearcă",
+    "tryItHint": "Citește o propoziție de probă cu aceste setări.",
+    "test": "Test",
+    "footnote": "Nu deranja oprește și citirea cu voce tare. Mesajele de la persoanele pe care le-ai oprit doar pentru tine nu sunt citite niciodată. Sunetul se redă pe dispozitivul de ieșire implicit al sistemului tău."
   },
   "dnd": {
     "title": "Nu deranja",

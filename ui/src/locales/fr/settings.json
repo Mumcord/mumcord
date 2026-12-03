@@ -54,7 +54,8 @@
     "fileSharing": "fichiers envoyer recevoir télécharger enregistrer dossier pièce jointe zip",
     "screenSharing": "partage écran qualité résolution fps codec vidéo AV1 VP9 encodeur carte graphique",
     "camera": "caméra webcam vidéo arrière-plan flou fond virtuel miroir auto-visualisation",
-    "echoReference": "écho musique haut-parleurs enceintes autres applications son du système loopback"
+    "echoReference": "écho musique haut-parleurs enceintes autres applications son du système loopback",
+    "readAloud": "lecture voix haute synthèse vocale voix lecteur d’écran TTS text to speech"
   },
   "search": {
     "label": "Rechercher dans les paramètres",
@@ -992,6 +993,44 @@
     "releasePage": "Page de la version",
     "entries": "Entrées : {{count}}",
     "englishNote": "Le journal des modifications est rédigé en anglais."
+  },
+  "readAloud": {
+    "title": "Lecture à voix haute",
+    "new": "Nouveau",
+    "intro": "Lit à voix haute les nouveaux messages et événements avec la synthèse vocale de ton système. Rien ne quitte ton ordinateur.",
+    "switch": "Lecture à voix haute",
+    "checkAgain": "Vérifier à nouveau",
+    "unavailable": {
+      "dispatcherMissing": "La lecture à voix haute a besoin du service vocal du système (Speech Dispatcher), introuvable. Installe le paquet speech-dispatcher et une voix (par exemple espeak-ng), puis choisis Vérifier à nouveau.",
+      "dispatcherNoVoice": "Le service vocal fonctionne, mais n’a aucune voix. Installe une voix (par exemple espeak-ng), puis choisis Vérifier à nouveau.",
+      "windowsNoVoice": "Aucune voix n’est installée. Ajoutes-en une dans Paramètres Windows → Heure et langue → Voix, puis choisis Vérifier à nouveau.",
+      "macNoVoice": "Aucune voix n’est disponible. Ajoutes-en une dans Réglages Système → Accessibilité → Contenu énoncé, puis choisis Vérifier à nouveau.",
+      "notResponding": "Le service vocal ne répond plus. Mumcord réessaie au message suivant."
+    },
+    "whatToRead": "Ce qui est lu",
+    "channelChat": "Discussion de mon salon",
+    "privateMessages": "Messages privés",
+    "mentionsOnly": "Seulement les messages qui me mentionnent",
+    "mentionsOnlyHint": "Remplace les deux options ci-dessus tant que c’est activé",
+    "voice": "Voix",
+    "systemDefault": "Valeur par défaut du système",
+    "voiceHint": "Fournie par ton système. Ajoutes-en d’autres dans les paramètres système.",
+    "voiceMissing": "La voix choisie n’est plus installée. Mumcord utilise la voix par défaut du système jusqu’à son retour.",
+    "voiceLanguage": "Cette voix parle {{language}}. Les messages dans d’autres langues peuvent sonner bizarrement.",
+    "speed": "Vitesse",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} fois",
+    "volume": "Volume",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} pour cent",
+    "senderName": "Lire d’abord le nom de l’expéditeur",
+    "senderNameHint": "« Alex : à dans cinq minutes »",
+    "shortenLong": "Raccourcir les longs messages",
+    "shortenLongHint": "Lit les 300 premiers caractères, puis dit « et plus »",
+    "tryIt": "Essayer",
+    "tryItHint": "Lit une phrase d’exemple avec ces réglages.",
+    "test": "Test",
+    "footnote": "Ne pas déranger coupe aussi la lecture à voix haute. Les messages des personnes que tu as rendues muettes pour toi ne sont jamais lus. La lecture passe par le périphérique de sortie par défaut de ton système."
   },
   "dnd": {
     "title": "Ne pas déranger",

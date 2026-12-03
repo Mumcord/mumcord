@@ -54,7 +54,8 @@
     "screenSharing": "skærmdeling kvalitet opløsning fps kodek AV1 VP9 encoder grafikkort",
     "camera": "kamera webcam video baggrund sløring virtuel baggrund spejl egenvisning",
     "localMutes": "slå lyd fra for mig glem opstart",
-    "echoReference": "ekko musik højttalere andre apps systemlyd loopback"
+    "echoReference": "ekko musik højttalere andre apps systemlyd loopback",
+    "readAloud": "højtlæsning oplæsning tale stemme tekst til tale skærmlæser TTS text to speech"
   },
   "search": {
     "label": "Søg i indstillinger",
@@ -986,6 +987,44 @@
     "releasePage": "Udgivelsesside",
     "entries": "Poster: {{count}}",
     "englishNote": "Ændringsloggen er skrevet på engelsk."
+  },
+  "readAloud": {
+    "title": "Højtlæsning",
+    "new": "Ny",
+    "intro": "Læser nye beskeder og begivenheder højt med dit systems talemotor. Intet forlader din computer.",
+    "switch": "Højtlæsning",
+    "checkAgain": "Tjek igen",
+    "unavailable": {
+      "dispatcherMissing": "Højtlæsning kræver systemets talefunktion (Speech Dispatcher), som ikke blev fundet. Installér pakken speech-dispatcher og en stemme (for eksempel espeak-ng), og vælg derefter Tjek igen.",
+      "dispatcherNoVoice": "Talefunktionen kører, men har ingen stemme. Installér en stemme (for eksempel espeak-ng), og vælg derefter Tjek igen.",
+      "windowsNoVoice": "Der er ikke installeret nogen stemme. Tilføj en under Windows-indstillinger → Tid og sprog → Tale, og vælg derefter Tjek igen.",
+      "macNoVoice": "Der er ingen stemme til rådighed. Tilføj en under Systemindstillinger → Hjælpemidler → Oplæst indhold, og vælg derefter Tjek igen.",
+      "notResponding": "Talefunktionen svarer ikke længere. Mumcord prøver igen ved næste besked."
+    },
+    "whatToRead": "Hvad der læses højt",
+    "channelChat": "Chat i min kanal",
+    "privateMessages": "Private beskeder",
+    "mentionsOnly": "Kun beskeder, der nævner mig",
+    "mentionsOnlyHint": "Erstatter de to valgmuligheder ovenfor, mens den er slået til",
+    "voice": "Stemme",
+    "systemDefault": "Systemets standard",
+    "voiceHint": "Leveres af dit system. Tilføj flere i systemindstillingerne.",
+    "voiceMissing": "Den valgte stemme er ikke installeret længere. Mumcord bruger systemets standard, indtil den er tilbage.",
+    "voiceLanguage": "Denne stemme taler {{language}}. Beskeder på andre sprog kan lyde forkert.",
+    "speed": "Hastighed",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} gange",
+    "volume": "Lydstyrke",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} procent",
+    "senderName": "Læs afsenderens navn først",
+    "senderNameHint": "»Alex: vi ses om fem minutter«",
+    "shortenLong": "Forkort lange beskeder",
+    "shortenLongHint": "Læser de første 300 tegn og siger derefter »og mere«",
+    "tryIt": "Prøv",
+    "tryItHint": "Læser en eksempelsætning højt med disse indstillinger.",
+    "test": "Test",
+    "footnote": "Forstyr ikke gør også højtlæsningen lydløs. Beskeder fra personer, du har slået fra for dig selv, bliver aldrig læst. Lyden afspilles på dit systems standardudgangsenhed."
   },
   "dnd": {
     "title": "Forstyr ikke",

@@ -1,0 +1,10 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, zasebno: {{text}}",
+  "sentImage": "Slika od {{name}}.",
+  "sentFile": "Datoteka od {{name}}.",
+  "image": "slika",
+  "link": "povezava",
+  "andMore": "… in več.",
+  "test": "Tako Mumcord glasno bere sporočila."
+}

@@ -54,7 +54,8 @@
     "fileSharing": "failai siųsti gauti atsisiųsti išsaugoti aplankas priedas zip",
     "screenSharing": "ekrano bendrinimas kokybė skiriamoji geba fps kodekas AV1 VP9 kodavimo įrenginys vaizdo plokštė",
     "camera": "kamera internetinė kamera vaizdo įrašas fonas suliejimas virtualus fonas atspindys savo vaizdas",
-    "echoReference": "aidas muzika garsiakalbiai kolonėlės kitos programos sistemos garsas loopback"
+    "echoReference": "aidas muzika garsiakalbiai kolonėlės kitos programos sistemos garsas loopback",
+    "readAloud": "skaitymas balsu kalba balsas teksto vertimas į kalbą ekrano skaitytuvas TTS text to speech"
   },
   "search": {
     "label": "Ieškoti nustatymų",
@@ -998,6 +999,44 @@
     "releasePage": "Laidos puslapis",
     "entries": "Įrašų: {{count}}",
     "englishNote": "Pakeitimų žurnalas parašytas anglų kalba."
+  },
+  "readAloud": {
+    "title": "Skaitymas balsu",
+    "new": "Nauja",
+    "intro": "Naujas žinutes ir įvykius perskaito balsu naudodamas tavo sistemos kalbos variklį. Niekas nepalieka tavo kompiuterio.",
+    "switch": "Skaitymas balsu",
+    "checkAgain": "Patikrinti dar kartą",
+    "unavailable": {
+      "dispatcherMissing": "Skaitymui balsu reikia sistemos kalbos tarnybos (Speech Dispatcher), kurios nerasta. Įdiek paketą speech-dispatcher ir balsą (pavyzdžiui, espeak-ng), tada pasirink Patikrinti dar kartą.",
+      "dispatcherNoVoice": "Kalbos tarnyba veikia, bet neturi balso. Įdiek balsą (pavyzdžiui, espeak-ng), tada pasirink Patikrinti dar kartą.",
+      "windowsNoVoice": "Neįdiegta jokio balso. Pridėk jį per Windows nustatymai → Laikas ir kalba → Kalba, tada pasirink Patikrinti dar kartą.",
+      "macNoVoice": "Nėra jokio balso. Pridėk jį per Sistemos nustatymai → Pritaikymas neįgaliesiems → Tariamas turinys, tada pasirink Patikrinti dar kartą.",
+      "notResponding": "Kalbos tarnyba nustojo atsakyti. Mumcord bandys dar kartą su kita žinute."
+    },
+    "whatToRead": "Ką skaityti",
+    "channelChat": "Pokalbis mano kanale",
+    "privateMessages": "Privačios žinutės",
+    "mentionsOnly": "Tik žinutės, kuriose minimas mano vardas",
+    "mentionsOnlyHint": "Kol įjungta, pakeičia dvi pirmiau esančias parinktis",
+    "voice": "Balsas",
+    "systemDefault": "Sistemos numatytasis",
+    "voiceHint": "Pateikia tavo sistema. Daugiau pridėk sistemos nustatymuose.",
+    "voiceMissing": "Pasirinkto balso nebėra. Mumcord naudoja sistemos numatytąjį balsą, kol jis sugrįš.",
+    "voiceLanguage": "Šis balsas kalba kalba: {{language}}. Kitomis kalbomis parašytos žinutės gali skambėti blogai.",
+    "speed": "Greitis",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} karto",
+    "volume": "Garsumas",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} procentų",
+    "senderName": "Pirma skaityti siuntėjo vardą",
+    "senderNameHint": "„Alex: iki pasimatymo po penkių minučių“",
+    "shortenLong": "Trumpinti ilgas žinutes",
+    "shortenLongHint": "Perskaito pirmus 300 simbolių, tada pasako „ir daugiau“",
+    "tryIt": "Išbandyti",
+    "tryItHint": "Perskaito pavyzdinį sakinį su šiais nustatymais.",
+    "test": "Bandymas",
+    "footnote": "Režimas „Netrukdyti“ nutildo ir skaitymą balsu. Žinutės iš žmonių, kuriuos nutildei tik sau, niekada neskaitomos. Garsas leidžiamas sistemos numatytuoju išvesties įrenginiu."
   },
   "dnd": {
     "title": "Netrukdyti",

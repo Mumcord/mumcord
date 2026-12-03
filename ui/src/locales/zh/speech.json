@@ -1,0 +1,10 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}，私信：{{text}}",
+  "sentImage": "{{name}} 发来一张图片。",
+  "sentFile": "{{name}} 发来一个文件。",
+  "image": "图片",
+  "link": "链接",
+  "andMore": "……还有更多。",
+  "test": "Mumcord 就是这样朗读消息的。"
+}

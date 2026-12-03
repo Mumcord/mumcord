@@ -1,0 +1,10 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, soukromě: {{text}}",
+  "sentImage": "Obrázek od {{name}}.",
+  "sentFile": "Soubor od {{name}}.",
+  "image": "obrázek",
+  "link": "odkaz",
+  "andMore": "… a další.",
+  "test": "Takto Mumcord čte zprávy nahlas."
+}

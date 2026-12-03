@@ -1,0 +1,10 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, privat: {{text}}",
+  "sentImage": "{{name}} bagħat stampa.",
+  "sentFile": "{{name}} bagħat fajl.",
+  "image": "stampa",
+  "link": "link",
+  "andMore": "… u aktar.",
+  "test": "Hekk Mumcord jaqra l-messaġġi b’leħen għoli."
+}

@@ -1,0 +1,10 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, privat: {{text}}",
+  "sentImage": "{{name}} sendte et billede.",
+  "sentFile": "{{name}} sendte en fil.",
+  "image": "billede",
+  "link": "link",
+  "andMore": "… og mere.",
+  "test": "Sådan læser Mumcord beskeder højt."
+}

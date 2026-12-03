@@ -54,7 +54,8 @@
     "fileSharing": "comhaid seol faigh íoslódáil sábháil fillteán ceangaltán zip",
     "screenSharing": "comhroinnt scáileáin cáilíocht taifeach fps códác AV1 VP9 ionchódóir cárta grafaicí",
     "camera": "ceamara webcam físeán cúlra doiléiriú cúlra fíorúil scáthánú m’amharc féin",
-    "echoReference": "macalla ceol callairí aipeanna eile fuaim an chórais loopback"
+    "echoReference": "macalla ceol callairí aipeanna eile fuaim an chórais loopback",
+    "readAloud": "léamh os ard caint guth téacs go caint léitheoir scáileáin TTS text to speech"
   },
   "search": {
     "label": "Cuardaigh socruithe",
@@ -1004,6 +1005,44 @@
     "releasePage": "Leathanach an eisiúna",
     "entries": "Iontrálacha: {{count}}",
     "englishNote": "Tá an loga athruithe scríofa i mBéarla."
+  },
+  "readAloud": {
+    "title": "Léamh os ard",
+    "new": "Nua",
+    "intro": "Léann sé teachtaireachtaí agus imeachtaí nua os ard le inneall cainte do chórais. Ní fhágann aon rud do ríomhaire.",
+    "switch": "Léamh os ard",
+    "checkAgain": "Seiceáil arís",
+    "unavailable": {
+      "dispatcherMissing": "Teastaíonn seirbhís chainte an chórais (Speech Dispatcher) don léamh os ard, ach níor aimsíodh í. Suiteáil an pacáiste speech-dispatcher agus guth (espeak-ng, mar shampla), ansin roghnaigh Seiceáil arís.",
+      "dispatcherNoVoice": "Tá an tseirbhís chainte ag rith ach níl aon ghuth aici. Suiteáil guth (espeak-ng, mar shampla), ansin roghnaigh Seiceáil arís.",
+      "windowsNoVoice": "Níl aon ghuth suiteáilte. Cuir ceann leis in Windows Settings → Time & language → Speech, ansin roghnaigh Seiceáil arís.",
+      "macNoVoice": "Níl aon ghuth ar fáil. Cuir ceann leis in System Settings → Accessibility → Spoken Content, ansin roghnaigh Seiceáil arís.",
+      "notResponding": "Stop an tseirbhís chainte ag freagairt. Déanfaidh Mumcord iarracht arís leis an gcéad teachtaireacht eile."
+    },
+    "whatToRead": "Cad a léitear",
+    "channelChat": "Comhrá i mo chainéal",
+    "privateMessages": "Teachtaireachtaí príobháideacha",
+    "mentionsOnly": "Teachtaireachtaí a luann mé amháin",
+    "mentionsOnlyHint": "Cuireann sé seo in ionad an dá rogha thuas nuair atá sé ar siúl",
+    "voice": "Guth",
+    "systemDefault": "Réamhshocrú an chórais",
+    "voiceHint": "Soláthraíonn do chóras é. Cuir tuilleadh leis i socruithe an chórais.",
+    "voiceMissing": "Níl an guth roghnaithe suiteáilte a thuilleadh. Úsáideann Mumcord réamhshocrú an chórais go dtí go bhfillfidh sé.",
+    "voiceLanguage": "Labhraíonn an guth seo {{language}}. D’fhéadfadh teachtaireachtaí i dteangacha eile fuaim mhícheart a bheith orthu.",
+    "speed": "Luas",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} uair",
+    "volume": "Airde fuaime",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} faoin gcéad",
+    "senderName": "Léigh ainm an tseoltóra ar dtús",
+    "senderNameHint": "“Alex: feicfidh mé thú i gceann cúig nóiméad”",
+    "shortenLong": "Giorraigh teachtaireachtaí fada",
+    "shortenLongHint": "Léann sé na chéad 300 carachtar, ansin deir sé “agus tuilleadh”",
+    "tryIt": "Bain triail as",
+    "tryItHint": "Léann sé abairt shamplach leis na socruithe seo.",
+    "test": "Tástáil",
+    "footnote": "Múchann Ná Cuir Isteach an léamh os ard freisin. Ní léitear teachtaireachtaí ó dhaoine a bhalbhaigh tú duit féin riamh. Seinntear an fuaim ar réamhghléas aschuir do chórais."
   },
   "dnd": {
     "title": "Ná Cuir Isteach",

@@ -54,7 +54,8 @@
     "screenSharing": "compartir pantalla calidad resolución fps códec AV1 VP9 codificador tarjeta gráfica",
     "camera": "cámara webcam vídeo fondo desenfoque fondo virtual espejo autovista",
     "localMutes": "silenciar silenciados local olvidar inicio",
-    "echoReference": "eco música altavoces otras aplicaciones sonido del sistema loopback"
+    "echoReference": "eco música altavoces otras aplicaciones sonido del sistema loopback",
+    "readAloud": "lectura voz alta síntesis de voz texto a voz lector de pantalla TTS text to speech"
   },
   "search": {
     "label": "Buscar ajustes",
@@ -992,6 +993,44 @@
     "releasePage": "Página de la versión",
     "entries": "Entradas: {{count}}",
     "englishNote": "El registro de cambios está escrito en inglés."
+  },
+  "readAloud": {
+    "title": "Lectura en voz alta",
+    "new": "Nuevo",
+    "intro": "Lee en voz alta los mensajes y eventos nuevos con el motor de voz de tu sistema. Nada sale de tu ordenador.",
+    "switch": "Lectura en voz alta",
+    "checkAgain": "Comprobar de nuevo",
+    "unavailable": {
+      "dispatcherMissing": "La lectura en voz alta necesita el servicio de voz del sistema (Speech Dispatcher), que no se encontró. Instala el paquete speech-dispatcher y una voz (por ejemplo espeak-ng) y elige Comprobar de nuevo.",
+      "dispatcherNoVoice": "El servicio de voz está activo, pero no tiene ninguna voz. Instala una voz (por ejemplo espeak-ng) y elige Comprobar de nuevo.",
+      "windowsNoVoice": "No hay ninguna voz instalada. Añade una en Configuración de Windows → Hora e idioma → Voz y elige Comprobar de nuevo.",
+      "macNoVoice": "No hay ninguna voz disponible. Añade una en Ajustes del Sistema → Accesibilidad → Contenido hablado y elige Comprobar de nuevo.",
+      "notResponding": "El servicio de voz dejó de responder. Mumcord lo intenta de nuevo con el siguiente mensaje."
+    },
+    "whatToRead": "Qué se lee",
+    "channelChat": "Chat de mi canal",
+    "privateMessages": "Mensajes privados",
+    "mentionsOnly": "Solo mensajes que me mencionan",
+    "mentionsOnlyHint": "Sustituye a las dos opciones anteriores mientras está activado",
+    "voice": "Voz",
+    "systemDefault": "Predeterminada del sistema",
+    "voiceHint": "La proporciona tu sistema. Añade más en los ajustes del sistema.",
+    "voiceMissing": "La voz elegida ya no está instalada. Mumcord usa la predeterminada del sistema hasta que vuelva.",
+    "voiceLanguage": "Esta voz habla {{language}}. Los mensajes en otros idiomas pueden sonar mal.",
+    "speed": "Velocidad",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} veces",
+    "volume": "Volumen",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} por ciento",
+    "senderName": "Leer primero el nombre del remitente",
+    "senderNameHint": "«Álex: nos vemos en cinco minutos»",
+    "shortenLong": "Acortar los mensajes largos",
+    "shortenLongHint": "Lee los primeros 300 caracteres y luego dice «y más»",
+    "tryIt": "Probar",
+    "tryItHint": "Lee una frase de ejemplo con estos ajustes.",
+    "test": "Prueba",
+    "footnote": "No molestar también silencia la lectura en voz alta. Los mensajes de las personas que silenciaste para ti nunca se leen. Se reproduce en el dispositivo de salida predeterminado de tu sistema."
   },
   "dnd": {
     "title": "No molestar",

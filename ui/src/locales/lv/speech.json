@@ -1,0 +1,10 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, privāti: {{text}}",
+  "sentImage": "Attēls no {{name}}.",
+  "sentFile": "Fails no {{name}}.",
+  "image": "attēls",
+  "link": "saite",
+  "andMore": "… un vēl.",
+  "test": "Tā Mumcord skaļi lasa ziņas."
+}

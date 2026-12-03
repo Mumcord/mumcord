@@ -54,7 +54,8 @@
     "screenSharing": "jIH 'angghach pov tIn fps codec AV1 VP9 ngoqmoHwI' mIllogh jan",
     "camera": "mIllogh qonwI' mIllogh Hap QIv mIllogh Hap Qup'a' 'ej legh'egh",
     "localMutes": "tam Daq tam lIjmoH taghghach tagh",
-    "echoReference": "'eQo' QoQ jachwI'mey latlh ghunmey pat wab loopback"
+    "echoReference": "'eQo' QoQ jachwI'mey latlh ghunmey pat wab loopback",
+    "readAloud": "QInmey jatlh QIch ghogh QIch jabwI' TTS text to speech"
   },
   "search": {
     "label": "SeHlaw yInej",
@@ -980,6 +981,44 @@
     "releasePage": "nobghach nav",
     "entries": "ghItlhmey: {{count}}",
     "englishNote": "DIvI' HolDaq choHmey tetlh ghItlhlu'."
+  },
+  "readAloud": {
+    "title": "QInmey jatlh",
+    "new": "chu'",
+    "intro": "De'wI' ghogh QIch lo'law' QInmey 'ej Dochmey chu' jatlh. pagh ghaH De'wI'lIj Hoch.",
+    "switch": "QInmey jatlh",
+    "checkAgain": "vaj yIchov",
+    "unavailable": {
+      "dispatcherMissing": "QInmey jatlh Daneb: patlIj QIch jabwI' (Speech Dispatcher) tu'lu'be'. speech-dispatcher yIchenmoH, ghogh yIchenmoH je (espeak-ng), vaj “vaj yIchov” yIwIv.",
+      "dispatcherNoVoice": "QIch jabwI' Qap, 'ach ghogh pagh ghaj. ghogh yIchenmoH (espeak-ng), vaj “vaj yIchov” yIwIv.",
+      "windowsNoVoice": "ghogh chenmoHlu'pu'be'. Windows Settings → Time & language → Speech Daq wa' yIchel, vaj “vaj yIchov” yIwIv.",
+      "macNoVoice": "ghogh tu'lu'be'. System Settings → Accessibility → Spoken Content Daq wa' yIchel, vaj “vaj yIchov” yIwIv.",
+      "notResponding": "QIch jabwI' jangbe'. QIn latlh Daq Mumcord nID."
+    },
+    "whatToRead": "Hoch laD",
+    "channelChat": "Qum Hemey Sovbogh QInmey",
+    "privateMessages": "QIn pegh",
+    "mentionsOnly": "jIH ja'bogh QInmey neH",
+    "mentionsOnlyHint": "chu'lu'DI' cha' wIvmey Dung choH",
+    "voice": "ghogh",
+    "systemDefault": "pat wIv",
+    "voiceHint": "patlIj nob. patlIj SeHlaw Daq latlh yIchel.",
+    "voiceMissing": "ghogh wIvlu'pu'bogh chenmoHlu'pu'be' vay'. patlIj wIv lo' Mumcord, ghogh ghoSDI'.",
+    "voiceLanguage": "{{language}} jatlh ghogh. latlh Hol QInmey Do'be' ghItlh.",
+    "speed": "nom",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} bID",
+    "volume": "wab HoS",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} vatlh",
+    "senderName": "QInwI' pong wa'DIch yIjatlh",
+    "senderNameHint": "“Alex: vagh rep tuj ghoS”",
+    "shortenLong": "QIn ro' yIQav",
+    "shortenLongHint": "300 mI' wa'DIch jatlh, vaj “'ej latlh” jatlh",
+    "tryIt": "yInID",
+    "tryItHint": "DaH SeHlawmey lo' wa' ghItlh jatlh.",
+    "test": "nID",
+    "footnote": "HInuQQo' QInmey jatlh je Qap. jIH neH tamlu'bogh nuvpu' QInmey laD jatlhlu'be' neH. patlIj Qapla' ngoq lo'lu'."
   },
   "dnd": {
     "title": "HInuQQo'",

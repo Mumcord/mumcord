@@ -54,7 +54,8 @@
     "fileSharing": "faili sūtīt saņemt lejupielādēt saglabāt mape pielikums zip",
     "screenSharing": "ekrāna kopīgošana kvalitāte izšķirtspēja fps kodeks AV1 VP9 kodētājs grafiskā karte",
     "camera": "kamera tīmekļa kamera video fons izpludināšana virtuālais fons spoguļot paša skats",
-    "echoReference": "atbalss mūzika skaļruņi citas lietotnes sistēmas skaņa loopback"
+    "echoReference": "atbalss mūzika skaļruņi citas lietotnes sistēmas skaņa loopback",
+    "readAloud": "lasīšana skaļi runa balss teksta pārvēršana runā ekrāna lasītājs TTS text to speech"
   },
   "search": {
     "label": "Meklēt iestatījumos",
@@ -992,6 +993,44 @@
     "releasePage": "Laidiena lapa",
     "entries": "Ieraksti: {{count}}",
     "englishNote": "Izmaiņu žurnāls ir angļu valodā."
+  },
+  "readAloud": {
+    "title": "Lasīšana skaļi",
+    "new": "Jauna",
+    "intro": "Skaļi nolasa jaunas ziņas un notikumus ar tavas sistēmas runas dzinēju. Nekas neatstāj tavu datoru.",
+    "switch": "Lasīšana skaļi",
+    "checkAgain": "Pārbaudīt vēlreiz",
+    "unavailable": {
+      "dispatcherMissing": "Lasīšanai skaļi vajag sistēmas runas pakalpojumu (Speech Dispatcher), kas netika atrasts. Instalē pakotni speech-dispatcher un balsi (piemēram, espeak-ng), tad izvēlies Pārbaudīt vēlreiz.",
+      "dispatcherNoVoice": "Runas pakalpojums darbojas, bet tam nav balss. Instalē balsi (piemēram, espeak-ng), tad izvēlies Pārbaudīt vēlreiz.",
+      "windowsNoVoice": "Nav instalēta neviena balss. Pievieno to sadaļā Windows iestatījumi → Laiks un valoda → Runa, tad izvēlies Pārbaudīt vēlreiz.",
+      "macNoVoice": "Nav pieejama neviena balss. Pievieno to sadaļā Sistēmas iestatījumi → Pieejamība → Izrunātais saturs, tad izvēlies Pārbaudīt vēlreiz.",
+      "notResponding": "Runas pakalpojums pārstāja atbildēt. Mumcord mēģinās vēlreiz ar nākamo ziņu."
+    },
+    "whatToRead": "Ko lasīt",
+    "channelChat": "Tērzēšana manā kanālā",
+    "privateMessages": "Privātās ziņas",
+    "mentionsOnly": "Tikai ziņas, kurās mani piemin",
+    "mentionsOnlyHint": "Kamēr ieslēgts, aizstāj abas iepriekšējās iespējas",
+    "voice": "Balss",
+    "systemDefault": "Sistēmas noklusējums",
+    "voiceHint": "Nodrošina tava sistēma. Vairāk balsu pievieno sistēmas iestatījumos.",
+    "voiceMissing": "Izvēlētā balss vairs nav instalēta. Mumcord izmanto sistēmas noklusējuma balsi, līdz tā atgriežas.",
+    "voiceLanguage": "Šī balss runā valodā: {{language}}. Ziņas citās valodās var skanēt nepareizi.",
+    "speed": "Ātrums",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} reizes",
+    "volume": "Skaļums",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} procenti",
+    "senderName": "Vispirms lasīt sūtītāja vārdu",
+    "senderNameHint": "„Alex: tiksimies pēc piecām minūtēm”",
+    "shortenLong": "Saīsināt garas ziņas",
+    "shortenLongHint": "Nolasa pirmās 300 rakstzīmes, tad pasaka „un vēl”",
+    "tryIt": "Izmēģināt",
+    "tryItHint": "Nolasa parauga teikumu ar šiem iestatījumiem.",
+    "test": "Tests",
+    "footnote": "Režīms „Netraucēt” apklusina arī lasīšanu skaļi. Ziņas no cilvēkiem, kurus esi apklusinājis tikai sev, netiek lasītas nekad. Skaņa tiek atskaņota sistēmas noklusējuma izvades ierīcē."
   },
   "dnd": {
     "title": "Netraucēt",

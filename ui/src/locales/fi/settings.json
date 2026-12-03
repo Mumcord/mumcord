@@ -54,7 +54,8 @@
     "screenSharing": "näytön jakaminen laatu tarkkuus fps koodekki AV1 VP9 enkooderi näytönohjain",
     "camera": "kamera web-kamera video tausta sumennus virtuaalitausta peilaus omakuva",
     "localMutes": "mykistä mykistetty unohda käynnistys",
-    "echoReference": "kaiku musiikki kaiuttimet muut sovellukset järjestelmän ääni loopback"
+    "echoReference": "kaiku musiikki kaiuttimet muut sovellukset järjestelmän ääni loopback",
+    "readAloud": "ääneen lukeminen puhe ääni tekstistä puheeksi ruudunlukija TTS text to speech"
   },
   "search": {
     "label": "Hae asetuksista",
@@ -986,6 +987,44 @@
     "releasePage": "Julkaisusivu",
     "entries": "Merkinnät: {{count}}",
     "englishNote": "Muutosloki on kirjoitettu englanniksi."
+  },
+  "readAloud": {
+    "title": "Ääneen lukeminen",
+    "new": "Uusi",
+    "intro": "Lukee uudet viestit ja tapahtumat ääneen järjestelmäsi puhesyntetisaattorilla. Mikään ei lähde tietokoneeltasi.",
+    "switch": "Ääneen lukeminen",
+    "checkAgain": "Tarkista uudelleen",
+    "unavailable": {
+      "dispatcherMissing": "Ääneen lukeminen tarvitsee järjestelmän puhepalvelun (Speech Dispatcher), jota ei löytynyt. Asenna paketti speech-dispatcher ja ääni (esimerkiksi espeak-ng) ja valitse sitten Tarkista uudelleen.",
+      "dispatcherNoVoice": "Puhepalvelu on käynnissä, mutta siinä ei ole ääntä. Asenna ääni (esimerkiksi espeak-ng) ja valitse sitten Tarkista uudelleen.",
+      "windowsNoVoice": "Ääntä ei ole asennettu. Lisää ääni kohdassa Windowsin asetukset → Aika ja kieli → Puhe ja valitse sitten Tarkista uudelleen.",
+      "macNoVoice": "Ääntä ei ole saatavilla. Lisää ääni kohdassa Järjestelmäasetukset → Käytettävyys → Puhuttu sisältö ja valitse sitten Tarkista uudelleen.",
+      "notResponding": "Puhepalvelu lakkasi vastaamasta. Mumcord yrittää uudelleen seuraavan viestin kohdalla."
+    },
+    "whatToRead": "Mitä luetaan",
+    "channelChat": "Kanavani chat",
+    "privateMessages": "Yksityisviestit",
+    "mentionsOnly": "Vain viestit, joissa minut mainitaan",
+    "mentionsOnlyHint": "Korvaa kaksi yllä olevaa valintaa, kun päällä",
+    "voice": "Ääni",
+    "systemDefault": "Järjestelmän oletus",
+    "voiceHint": "Järjestelmäsi tarjoama. Lisää ääniä järjestelmäasetuksissa.",
+    "voiceMissing": "Valittua ääntä ei ole enää asennettuna. Mumcord käyttää järjestelmän oletusta, kunnes ääni on takaisin.",
+    "voiceLanguage": "Tämä ääni puhuu kieltä {{language}}. Muunkieliset viestit voivat kuulostaa oudoilta.",
+    "speed": "Nopeus",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} kertaa",
+    "volume": "Äänenvoimakkuus",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} prosenttia",
+    "senderName": "Lue lähettäjän nimi ensin",
+    "senderNameHint": "”Alex: nähdään viiden minuutin päästä”",
+    "shortenLong": "Lyhennä pitkät viestit",
+    "shortenLongHint": "Lukee ensimmäiset 300 merkkiä ja sanoo sitten ”ja lisää”",
+    "tryIt": "Kokeile",
+    "tryItHint": "Lukee esimerkkilauseen näillä asetuksilla.",
+    "test": "Testi",
+    "footnote": "Älä häiritse -tila vaimentaa myös ääneen lukemisen. Henkilöiden viestejä, jotka olet mykistänyt itseltäsi, ei koskaan lueta. Ääni toistetaan järjestelmäsi oletuslähtölaitteella."
   },
   "dnd": {
     "title": "Älä häiritse",

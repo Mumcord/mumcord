@@ -1,0 +1,10 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, privačiai: {{text}}",
+  "sentImage": "Paveikslėlis nuo {{name}}.",
+  "sentFile": "Failas nuo {{name}}.",
+  "image": "paveikslėlis",
+  "link": "nuoroda",
+  "andMore": "… ir daugiau.",
+  "test": "Taip Mumcord skaito žinutes balsu."
+}

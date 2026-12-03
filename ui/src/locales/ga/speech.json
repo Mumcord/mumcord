@@ -1,0 +1,10 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, príobháideach: {{text}}",
+  "sentImage": "Sheol {{name}} íomhá.",
+  "sentFile": "Sheol {{name}} comhad.",
+  "image": "íomhá",
+  "link": "nasc",
+  "andMore": "… agus tuilleadh.",
+  "test": "Seo mar a léann Mumcord teachtaireachtaí os ard."
+}

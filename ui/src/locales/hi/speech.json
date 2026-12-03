@@ -1,0 +1,10 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, निजी: {{text}}",
+  "sentImage": "{{name}} ने एक तस्वीर भेजी।",
+  "sentFile": "{{name}} ने एक फ़ाइल भेजी।",
+  "image": "तस्वीर",
+  "link": "लिंक",
+  "andMore": "… और भी।",
+  "test": "Mumcord इस तरह मैसेज ज़ोर से पढ़ता है।"
+}

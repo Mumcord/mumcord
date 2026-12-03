@@ -54,7 +54,8 @@
     "screenSharing": "Bildschirmfreigabe Qualität Auflösung fps Videocodec AV1 VP9 Encoder Grafikkarte",
     "camera": "Kamera Webcam Video Hintergrund Unschärfe virtueller Hintergrund spiegeln Selbstansicht",
     "localMutes": "Stummschalten stummgeschaltet lokal vergessen Start",
-    "echoReference": "Echo Musik Lautsprecher andere Apps Systemton Systemsound Loopback"
+    "echoReference": "Echo Musik Lautsprecher andere Apps Systemton Systemsound Loopback",
+    "readAloud": "Vorlesen Sprachausgabe Stimme Text-zu-Sprache Screenreader TTS text to speech"
   },
   "search": {
     "label": "Einstellungen durchsuchen",
@@ -986,6 +987,44 @@
     "releasePage": "Release-Seite",
     "entries": "Einträge: {{count}}",
     "englishNote": "Das Änderungsprotokoll ist auf Englisch."
+  },
+  "readAloud": {
+    "title": "Vorlesen",
+    "new": "Neu",
+    "intro": "Liest neue Nachrichten und Ereignisse mit der Sprachausgabe deines Systems laut vor. Nichts verlässt deinen Computer.",
+    "switch": "Vorlesen",
+    "checkAgain": "Erneut prüfen",
+    "unavailable": {
+      "dispatcherMissing": "Vorlesen braucht den Sprachdienst des Systems (Speech Dispatcher), der nicht gefunden wurde. Installiere das Paket speech-dispatcher und eine Stimme (zum Beispiel espeak-ng) und wähle dann „Erneut prüfen“.",
+      "dispatcherNoVoice": "Der Sprachdienst läuft, hat aber keine Stimme. Installiere eine Stimme (zum Beispiel espeak-ng) und wähle dann „Erneut prüfen“.",
+      "windowsNoVoice": "Es ist keine Stimme installiert. Füge in den Windows-Einstellungen unter Zeit & Sprache → Sprache eine hinzu und wähle dann „Erneut prüfen“.",
+      "macNoVoice": "Es ist keine Stimme verfügbar. Füge in den Systemeinstellungen unter Bedienungshilfen → Gesprochene Inhalte eine hinzu und wähle dann „Erneut prüfen“.",
+      "notResponding": "Der Sprachdienst antwortet nicht mehr. Mumcord versucht es bei der nächsten Nachricht erneut."
+    },
+    "whatToRead": "Was vorgelesen wird",
+    "channelChat": "Chat in meinem Kanal",
+    "privateMessages": "Privatnachrichten",
+    "mentionsOnly": "Nur Nachrichten, die mich erwähnen",
+    "mentionsOnlyHint": "Ersetzt die beiden Optionen oben, solange aktiv",
+    "voice": "Stimme",
+    "systemDefault": "Systemstandard",
+    "voiceHint": "Wird von deinem System bereitgestellt. Weitere findest du in den Systemeinstellungen.",
+    "voiceMissing": "Die gewählte Stimme ist nicht mehr installiert. Mumcord nutzt den Systemstandard, bis sie wieder da ist.",
+    "voiceLanguage": "Diese Stimme spricht {{language}}. Nachrichten in anderen Sprachen klingen möglicherweise falsch.",
+    "speed": "Geschwindigkeit",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}}-fach",
+    "volume": "Lautstärke",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} Prozent",
+    "senderName": "Namen des Absenders zuerst vorlesen",
+    "senderNameHint": "„Alex: bis in fünf Minuten“",
+    "shortenLong": "Lange Nachrichten kürzen",
+    "shortenLongHint": "Liest die ersten 300 Zeichen und sagt dann „und mehr“",
+    "tryIt": "Ausprobieren",
+    "tryItHint": "Liest einen Beispielsatz mit diesen Einstellungen vor.",
+    "test": "Test",
+    "footnote": "„Nicht stören“ schaltet auch das Vorlesen stumm. Nachrichten von Personen, die du für dich stummgeschaltet hast, werden nie vorgelesen. Die Wiedergabe erfolgt über das Standard-Ausgabegerät deines Systems."
   },
   "dnd": {
     "title": "Nicht stören",

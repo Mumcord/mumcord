@@ -54,7 +54,8 @@
     "fileSharing": "fajls ibgħat irċievi niżżel sejvja folder anness zip",
     "screenSharing": "qsim tal-iskrin kwalità riżoluzzjoni fps kodek AV1 VP9 enkoder karta grafika",
     "camera": "kamera webcam vidjo isfond tbajja isfond virtwali mirja veduta tiegħi",
-    "echoReference": "eku mużika spikers apps oħra ħoss tas-sistema loopback"
+    "echoReference": "eku mużika spikers apps oħra ħoss tas-sistema loopback",
+    "readAloud": "qari leħen għoli diskors vuċi test għal diskors qarrej tal-iskrin TTS text to speech"
   },
   "search": {
     "label": "Fittex fl-issettjar",
@@ -1004,6 +1005,44 @@
     "releasePage": "Paġna tar-rilaxx",
     "entries": "Entrati: {{count}}",
     "englishNote": "Ir-reġistru tal-bidliet huwa miktub bl-Ingliż."
+  },
+  "readAloud": {
+    "title": "Qari b’leħen għoli",
+    "new": "Ġdid",
+    "intro": "Jaqra messaġġi u avvenimenti ġodda b’leħen għoli bil-magna tad-diskors tas-sistema tiegħek. Xejn ma johroġ mill-kompjuter tiegħek.",
+    "switch": "Qari b’leħen għoli",
+    "checkAgain": "Iċċekkja mill-ġdid",
+    "unavailable": {
+      "dispatcherMissing": "Il-qari b’leħen għoli jeħtieġ is-servizz tad-diskors tas-sistema (Speech Dispatcher), li ma nstabx. Installa l-pakkett speech-dispatcher u vuċi (pereżempju espeak-ng), imbagħad agħżel Iċċekkja mill-ġdid.",
+      "dispatcherNoVoice": "Is-servizz tad-diskors qed jaħdem imma m’għandux vuċi. Installa vuċi (pereżempju espeak-ng), imbagħad agħżel Iċċekkja mill-ġdid.",
+      "windowsNoVoice": "Ma hemm l-ebda vuċi installata. Żid waħda f’Windows Settings → Time & language → Speech, imbagħad agħżel Iċċekkja mill-ġdid.",
+      "macNoVoice": "Ma hemm l-ebda vuċi disponibbli. Żid waħda f’System Settings → Accessibility → Spoken Content, imbagħad agħżel Iċċekkja mill-ġdid.",
+      "notResponding": "Is-servizz tad-diskors waqaf iwieġeb. Mumcord jerġa’ jipprova bil-messaġġ li jmiss."
+    },
+    "whatToRead": "X’għandu jinqara",
+    "channelChat": "Chat fil-kanal tiegħi",
+    "privateMessages": "Messaġġi privati",
+    "mentionsOnly": "Messaġġi li jsemmuni biss",
+    "mentionsOnlyHint": "Jieħu post iż-żewġ għażliet ta’ hawn fuq waqt li jkun mixgħul",
+    "voice": "Vuċi",
+    "systemDefault": "Default tas-sistema",
+    "voiceHint": "Ipprovduta mis-sistema tiegħek. Żid aktar fl-issettjar tas-sistema.",
+    "voiceMissing": "Il-vuċi magħżula m’għadhiex installata. Mumcord juża d-default tas-sistema sakemm terġa’ lura.",
+    "voiceLanguage": "Din il-vuċi titkellem {{language}}. Messaġġi b’lingwi oħra jistgħu jinstemgħu ħażin.",
+    "speed": "Veloċità",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} drabi",
+    "volume": "Volum",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} fil-mija",
+    "senderName": "Aqra l-ewwel l-isem tal-mittent",
+    "senderNameHint": "“Alex: narawk wara ħames minuti”",
+    "shortenLong": "Qassar il-messaġġi twal",
+    "shortenLongHint": "Jaqra l-ewwel 300 karattru, imbagħad jgħid “u aktar”",
+    "tryIt": "Ipprova",
+    "tryItHint": "Jaqra sentenza ta’ eżempju b’dawn l-issettjar.",
+    "test": "Test",
+    "footnote": "Tiddisturbax jiskitta wkoll il-qari b’leħen għoli. Il-messaġġi minn nies li skittajt għalik innifsek qatt ma jinqraw. Jindaqq fuq l-apparat tal-output default tas-sistema tiegħek."
   },
   "dnd": {
     "title": "Tiddisturbax",

@@ -1,0 +1,10 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, лично: {{text}}",
+  "sentImage": "Изображение от {{name}}.",
+  "sentFile": "Файл от {{name}}.",
+  "image": "изображение",
+  "link": "връзка",
+  "andMore": "… и още.",
+  "test": "Така Mumcord чете съобщенията на глас."
+}

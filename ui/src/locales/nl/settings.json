@@ -54,7 +54,8 @@
     "fileSharing": "bestanden versturen ontvangen downloaden opslaan map bijlage zip",
     "screenSharing": "scherm delen kwaliteit resolutie fps videocodec AV1 VP9 encoder videokaart",
     "camera": "camera webcam video achtergrond vervagen virtuele achtergrond spiegelen zelfbeeld",
-    "echoReference": "echo muziek luidsprekers speakers andere apps systeemgeluid loopback"
+    "echoReference": "echo muziek luidsprekers speakers andere apps systeemgeluid loopback",
+    "readAloud": "voorlezen spraak stem tekst-naar-spraak schermlezer TTS text to speech"
   },
   "search": {
     "label": "Instellingen zoeken",
@@ -986,6 +987,44 @@
     "releasePage": "Releasepagina",
     "entries": "Items: {{count}}",
     "englishNote": "Het wijzigingslogboek is in het Engels."
+  },
+  "readAloud": {
+    "title": "Voorlezen",
+    "new": "Nieuw",
+    "intro": "Leest nieuwe berichten en gebeurtenissen hardop voor met de spraakengine van je systeem. Er verlaat niets je computer.",
+    "switch": "Voorlezen",
+    "checkAgain": "Opnieuw controleren",
+    "unavailable": {
+      "dispatcherMissing": "Voorlezen heeft de spraakservice van het systeem nodig (Speech Dispatcher), die niet is gevonden. Installeer het pakket speech-dispatcher en een stem (bijvoorbeeld espeak-ng) en kies dan Opnieuw controleren.",
+      "dispatcherNoVoice": "De spraakservice draait, maar heeft geen stem. Installeer een stem (bijvoorbeeld espeak-ng) en kies dan Opnieuw controleren.",
+      "windowsNoVoice": "Er is geen stem geïnstalleerd. Voeg er een toe via Windows-instellingen → Tijd en taal → Spraak en kies dan Opnieuw controleren.",
+      "macNoVoice": "Er is geen stem beschikbaar. Voeg er een toe via Systeeminstellingen → Toegankelijkheid → Gesproken content en kies dan Opnieuw controleren.",
+      "notResponding": "De spraakservice reageert niet meer. Mumcord probeert het opnieuw bij het volgende bericht."
+    },
+    "whatToRead": "Wat wordt voorgelezen",
+    "channelChat": "Chat in mijn kanaal",
+    "privateMessages": "Privéberichten",
+    "mentionsOnly": "Alleen berichten waarin ik word genoemd",
+    "mentionsOnlyHint": "Vervangt de twee opties hierboven zolang het aan staat",
+    "voice": "Stem",
+    "systemDefault": "Systeemstandaard",
+    "voiceHint": "Geleverd door je systeem. Voeg er meer toe in de systeeminstellingen.",
+    "voiceMissing": "De gekozen stem is niet meer geïnstalleerd. Mumcord gebruikt de systeemstandaard totdat hij terug is.",
+    "voiceLanguage": "Deze stem spreekt {{language}}. Berichten in andere talen kunnen verkeerd klinken.",
+    "speed": "Snelheid",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} keer",
+    "volume": "Volume",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} procent",
+    "senderName": "Eerst de naam van de afzender voorlezen",
+    "senderNameHint": "“Alex: tot over vijf minuten”",
+    "shortenLong": "Lange berichten inkorten",
+    "shortenLongHint": "Leest de eerste 300 tekens voor en zegt dan “en meer”",
+    "tryIt": "Uitproberen",
+    "tryItHint": "Leest een voorbeeldzin voor met deze instellingen.",
+    "test": "Test",
+    "footnote": "Niet storen dempt ook het voorlezen. Berichten van mensen die je voor jezelf hebt gedempt worden nooit voorgelezen. Het afspelen gebeurt op het standaard-uitvoerapparaat van je systeem."
   },
   "dnd": {
     "title": "Niet storen",

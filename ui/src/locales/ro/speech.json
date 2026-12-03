@@ -1,0 +1,10 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, privat: {{text}}",
+  "sentImage": "{{name}} a trimis o imagine.",
+  "sentFile": "{{name}} a trimis un fișier.",
+  "image": "imagine",
+  "link": "link",
+  "andMore": "… și altele.",
+  "test": "Așa citește Mumcord mesajele cu voce tare."
+}

@@ -1,0 +1,10 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, QIn pegh: {{text}}",
+  "sentImage": "{{name}} nagh nob.",
+  "sentFile": "{{name}} teywI' nob.",
+  "image": "nagh",
+  "link": "rarwI'",
+  "andMore": "… 'ej latlh.",
+  "test": "QInmey jatlh Mumcord, naDev."
+}

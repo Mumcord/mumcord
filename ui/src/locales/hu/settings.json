@@ -54,7 +54,8 @@
     "fileSharing": "fájlok küldés fogadás letöltés mentés mappa melléklet zip",
     "screenSharing": "képernyőmegosztás képernyő minőség felbontás fps kodek AV1 VP9 kódoló videokártya",
     "camera": "kamera webkamera videó háttér elmosás virtuális háttér tükrözés saját kép",
-    "echoReference": "visszhang zene hangszóró más alkalmazások rendszerhang loopback"
+    "echoReference": "visszhang zene hangszóró más alkalmazások rendszerhang loopback",
+    "readAloud": "felolvasás beszéd hang szövegfelolvasás képernyőolvasó TTS text to speech"
   },
   "search": {
     "label": "Beállítások keresése",
@@ -986,6 +987,44 @@
     "releasePage": "Kiadási oldal",
     "entries": "Bejegyzések: {{count}}",
     "englishNote": "A változásnapló angol nyelvű."
+  },
+  "readAloud": {
+    "title": "Felolvasás",
+    "new": "Új",
+    "intro": "Felolvassa az új üzeneteket és eseményeket a rendszered beszédmotorjával. Semmi sem hagyja el a számítógépedet.",
+    "switch": "Felolvasás",
+    "checkAgain": "Újraellenőrzés",
+    "unavailable": {
+      "dispatcherMissing": "A felolvasáshoz szükség van a rendszer beszédszolgáltatására (Speech Dispatcher), amely nem található. Telepítsd a speech-dispatcher csomagot és egy hangot (például espeak-ng), majd válaszd az Újraellenőrzést.",
+      "dispatcherNoVoice": "A beszédszolgáltatás fut, de nincs hangja. Telepíts egy hangot (például espeak-ng), majd válaszd az Újraellenőrzést.",
+      "windowsNoVoice": "Nincs telepítve hang. Adj hozzá egyet a Windows Beállítások → Idő és nyelv → Beszéd alatt, majd válaszd az Újraellenőrzést.",
+      "macNoVoice": "Nincs elérhető hang. Adj hozzá egyet a Rendszerbeállítások → Kisegítő lehetőségek → Felolvasott tartalom alatt, majd válaszd az Újraellenőrzést.",
+      "notResponding": "A beszédszolgáltatás nem válaszol. A Mumcord a következő üzenetnél újra megpróbálja."
+    },
+    "whatToRead": "Mit olvasson fel",
+    "channelChat": "Csevegés a csatornámon",
+    "privateMessages": "Privát üzenetek",
+    "mentionsOnly": "Csak a rám hivatkozó üzenetek",
+    "mentionsOnlyHint": "Bekapcsolva felváltja a fenti két lehetőséget",
+    "voice": "Hang",
+    "systemDefault": "Rendszer alapértelmezése",
+    "voiceHint": "A rendszered biztosítja. Továbbiakat a rendszerbeállításokban adhatsz hozzá.",
+    "voiceMissing": "A kiválasztott hang már nincs telepítve. A Mumcord a rendszer alapértelmezését használja, amíg vissza nem tér.",
+    "voiceLanguage": "Ez a hang ezen a nyelven beszél: {{language}}. Más nyelvű üzenetek hibásan hangozhatnak.",
+    "speed": "Sebesség",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}}-szeres",
+    "volume": "Hangerő",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} százalék",
+    "senderName": "Először a feladó nevének felolvasása",
+    "senderNameHint": "„Alex: öt perc múlva találkozunk”",
+    "shortenLong": "Hosszú üzenetek rövidítése",
+    "shortenLongHint": "Felolvassa az első 300 karaktert, majd azt mondja: „és még több”",
+    "tryIt": "Kipróbálás",
+    "tryItHint": "Felolvas egy példamondatot ezekkel a beállításokkal.",
+    "test": "Teszt",
+    "footnote": "A Ne zavarjanak mód a felolvasást is elnémítja. Azoknak az üzenetei, akiket csak magadnak némítottál el, soha nem kerülnek felolvasásra. A hang a rendszer alapértelmezett kimeneti eszközén szólal meg."
   },
   "dnd": {
     "title": "Ne zavarjanak",

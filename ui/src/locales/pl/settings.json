@@ -54,7 +54,8 @@
     "fileSharing": "pliki wyślij odbierz pobierz zapisz folder załącznik zip",
     "screenSharing": "udostępnianie ekranu jakość rozdzielczość fps kodek AV1 VP9 enkoder karta graficzna",
     "camera": "kamera kamerka wideo tło rozmycie wirtualne tło lustro podgląd własny",
-    "echoReference": "echo muzyka głośniki inne aplikacje dźwięk systemowy loopback"
+    "echoReference": "echo muzyka głośniki inne aplikacje dźwięk systemowy loopback",
+    "readAloud": "czytanie na głos mowa głos zamiana tekstu na mowę czytnik ekranu TTS text to speech"
   },
   "search": {
     "label": "Szukaj w ustawieniach",
@@ -998,6 +999,44 @@
     "releasePage": "Strona wydania",
     "entries": "Wpisy: {{count}}",
     "englishNote": "Lista zmian jest napisana po angielsku."
+  },
+  "readAloud": {
+    "title": "Czytanie na głos",
+    "new": "Nowa",
+    "intro": "Czyta nowe wiadomości i zdarzenia na głos za pomocą syntezatora mowy twojego systemu. Nic nie opuszcza twojego komputera.",
+    "switch": "Czytanie na głos",
+    "checkAgain": "Sprawdź ponownie",
+    "unavailable": {
+      "dispatcherMissing": "Czytanie na głos wymaga systemowej usługi mowy (Speech Dispatcher), której nie znaleziono. Zainstaluj pakiet speech-dispatcher i głos (na przykład espeak-ng), a potem wybierz Sprawdź ponownie.",
+      "dispatcherNoVoice": "Usługa mowy działa, ale nie ma żadnego głosu. Zainstaluj głos (na przykład espeak-ng), a potem wybierz Sprawdź ponownie.",
+      "windowsNoVoice": "Nie zainstalowano żadnego głosu. Dodaj go w Ustawienia systemu Windows → Czas i język → Mowa, a potem wybierz Sprawdź ponownie.",
+      "macNoVoice": "Brak dostępnego głosu. Dodaj go w Ustawienia systemowe → Dostępność → Treści mówione, a potem wybierz Sprawdź ponownie.",
+      "notResponding": "Usługa mowy przestała odpowiadać. Mumcord spróbuje ponownie przy następnej wiadomości."
+    },
+    "whatToRead": "Co czytać",
+    "channelChat": "Czat na moim kanale",
+    "privateMessages": "Wiadomości prywatne",
+    "mentionsOnly": "Tylko wiadomości, które o mnie wspominają",
+    "mentionsOnlyHint": "Zastępuje dwie opcje powyżej, gdy jest włączone",
+    "voice": "Głos",
+    "systemDefault": "Domyślny systemowy",
+    "voiceHint": "Dostarcza go twój system. Więcej dodasz w ustawieniach systemu.",
+    "voiceMissing": "Wybrany głos nie jest już zainstalowany. Mumcord używa domyślnego głosu systemowego, dopóki nie wróci.",
+    "voiceLanguage": "Ten głos mówi w języku: {{language}}. Wiadomości w innych językach mogą brzmieć źle.",
+    "speed": "Szybkość",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} razy",
+    "volume": "Głośność",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} procent",
+    "senderName": "Najpierw czytaj nazwę nadawcy",
+    "senderNameHint": "„Alex: do zobaczenia za pięć minut”",
+    "shortenLong": "Skracaj długie wiadomości",
+    "shortenLongHint": "Czyta pierwsze 300 znaków, a potem mówi „i więcej”",
+    "tryIt": "Wypróbuj",
+    "tryItHint": "Czyta przykładowe zdanie z tymi ustawieniami.",
+    "test": "Test",
+    "footnote": "Tryb „Nie przeszkadzać” wycisza też czytanie na głos. Wiadomości od osób wyciszonych tylko dla ciebie nie są nigdy czytane. Dźwięk jest odtwarzany na domyślnym urządzeniu wyjściowym twojego systemu."
   },
   "dnd": {
     "title": "Nie przeszkadzać",

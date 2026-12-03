@@ -1,0 +1,10 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, ιδιωτικά: {{text}}",
+  "sentImage": "Εικόνα από {{name}}.",
+  "sentFile": "Αρχείο από {{name}}.",
+  "image": "εικόνα",
+  "link": "σύνδεσμος",
+  "andMore": "… και περισσότερα.",
+  "test": "Έτσι διαβάζει το Mumcord τα μηνύματα φωναχτά."
+}

@@ -54,7 +54,8 @@
     "fileSharing": "súbory odoslať prijať stiahnuť uložiť priečinok príloha zip",
     "screenSharing": "zdieľanie obrazovky kvalita rozlíšenie fps kodek AV1 VP9 enkodér grafická karta",
     "camera": "kamera webkamera video pozadie rozmazanie virtuálne pozadie zrkadliť vlastný náhľad",
-    "echoReference": "ozvena echo hudba reproduktory ostatné aplikácie systémový zvuk loopback"
+    "echoReference": "ozvena echo hudba reproduktory ostatné aplikácie systémový zvuk loopback",
+    "readAloud": "čítanie nahlas reč hlas prevod textu na reč čítačka obrazovky TTS text to speech"
   },
   "search": {
     "label": "Hľadať v nastaveniach",
@@ -998,6 +999,44 @@
     "releasePage": "Stránka vydania",
     "entries": "Položky: {{count}}",
     "englishNote": "Zoznam zmien je napísaný po anglicky."
+  },
+  "readAloud": {
+    "title": "Čítanie nahlas",
+    "new": "Nové",
+    "intro": "Číta nové správy a udalosti nahlas hlasovým výstupom tvojho systému. Nič neopúšťa tvoj počítač.",
+    "switch": "Čítanie nahlas",
+    "checkAgain": "Skontrolovať znova",
+    "unavailable": {
+      "dispatcherMissing": "Čítanie nahlas potrebuje systémovú službu reči (Speech Dispatcher), ktorá sa nenašla. Nainštaluj balík speech-dispatcher a hlas (napríklad espeak-ng) a potom vyber Skontrolovať znova.",
+      "dispatcherNoVoice": "Služba reči beží, ale nemá žiadny hlas. Nainštaluj hlas (napríklad espeak-ng) a potom vyber Skontrolovať znova.",
+      "windowsNoVoice": "Nie je nainštalovaný žiadny hlas. Pridaj ho v Nastaveniach Windowsu → Čas a jazyk → Reč a potom vyber Skontrolovať znova.",
+      "macNoVoice": "Nie je k dispozícii žiadny hlas. Pridaj ho v Nastaveniach systému → Zjednodušenie ovládania → Hovorený obsah a potom vyber Skontrolovať znova.",
+      "notResponding": "Služba reči prestala odpovedať. Mumcord to skúsi znova pri ďalšej správe."
+    },
+    "whatToRead": "Čo sa číta",
+    "channelChat": "Chat v mojom kanáli",
+    "privateMessages": "Súkromné správy",
+    "mentionsOnly": "Len správy, ktoré sa ma týkajú",
+    "mentionsOnlyHint": "Nahrádza dve možnosti vyššie, kým je zapnuté",
+    "voice": "Hlas",
+    "systemDefault": "Predvolený systémový",
+    "voiceHint": "Poskytuje tvoj systém. Ďalšie pridáš v nastaveniach systému.",
+    "voiceMissing": "Vybraný hlas už nie je nainštalovaný. Mumcord používa predvolený systémový hlas, kým sa nevráti.",
+    "voiceLanguage": "Tento hlas hovorí jazykom {{language}}. Správy v iných jazykoch môžu znieť zle.",
+    "speed": "Rýchlosť",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} krát",
+    "volume": "Hlasitosť",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} percent",
+    "senderName": "Najprv čítať meno odosielateľa",
+    "senderNameHint": "„Alex: vidíme sa o päť minút“",
+    "shortenLong": "Skracovať dlhé správy",
+    "shortenLongHint": "Prečíta prvých 300 znakov a potom povie „a ďalšie“",
+    "tryIt": "Vyskúšať",
+    "tryItHint": "Prečíta ukážkovú vetu s týmto nastavením.",
+    "test": "Test",
+    "footnote": "Režim Nerušiť stlmí aj čítanie nahlas. Správy od ľudí, ktorých máš stlmených len pre seba, sa nikdy nečítajú. Prehráva sa na predvolenom výstupnom zariadení tvojho systému."
   },
   "dnd": {
     "title": "Nerušiť",

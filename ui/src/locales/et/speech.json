@@ -1,0 +1,10 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, privaatselt: {{text}}",
+  "sentImage": "{{name}} saatis pildi.",
+  "sentFile": "{{name}} saatis faili.",
+  "image": "pilt",
+  "link": "link",
+  "andMore": "… ja veel.",
+  "test": "Nii loeb Mumcord sõnumeid ette."
+}

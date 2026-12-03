@@ -54,7 +54,8 @@
     "screenSharing": "屏幕共享 画质 分辨率 fps 编解码器 AV1 VP9 编码器 显卡",
     "camera": "摄像头 视频 背景 模糊 虚拟背景 镜像 自我视图",
     "localMutes": "静音 对我静音 本地静音 忘记 启动 mute local mute forget startup start",
-    "echoReference": "回声 回音 音乐 扬声器 音箱 其他应用 系统声音 loopback"
+    "echoReference": "回声 回音 音乐 扬声器 音箱 其他应用 系统声音 loopback",
+    "readAloud": "朗读 语音 语音合成 文字转语音 屏幕阅读器 TTS text to speech"
   },
   "search": {
     "label": "搜索设置",
@@ -980,6 +981,44 @@
     "releasePage": "发布页面",
     "entries": "条目：{{count}}",
     "englishNote": "更新日志以英文撰写。"
+  },
+  "readAloud": {
+    "title": "朗读",
+    "new": "新",
+    "intro": "用系统的语音引擎朗读新消息和事件。所有内容都不会离开你的电脑。",
+    "switch": "朗读",
+    "checkAgain": "重新检测",
+    "unavailable": {
+      "dispatcherMissing": "朗读需要系统的语音服务（Speech Dispatcher），但未找到。请安装 speech-dispatcher 软件包和一个语音（例如 espeak-ng），然后选择“重新检测”。",
+      "dispatcherNoVoice": "语音服务正在运行，但没有可用语音。请安装一个语音（例如 espeak-ng），然后选择“重新检测”。",
+      "windowsNoVoice": "尚未安装任何语音。请在 Windows 设置 → 时间和语言 → 语音 中添加，然后选择“重新检测”。",
+      "macNoVoice": "没有可用的语音。请在 系统设置 → 辅助功能 → 朗读内容 中添加，然后选择“重新检测”。",
+      "notResponding": "语音服务不再响应。Mumcord 会在下一条消息时重试。"
+    },
+    "whatToRead": "朗读内容",
+    "channelChat": "我所在频道的聊天",
+    "privateMessages": "私信",
+    "mentionsOnly": "仅限提到我的消息",
+    "mentionsOnlyHint": "开启后将替代上面两个选项",
+    "voice": "语音",
+    "systemDefault": "系统默认",
+    "voiceHint": "由你的系统提供。可在系统设置中添加更多。",
+    "voiceMissing": "所选语音已不再安装。在它恢复之前，Mumcord 会使用系统默认语音。",
+    "voiceLanguage": "此语音使用{{language}}。其他语言的消息可能听起来不准确。",
+    "speed": "语速",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} 倍",
+    "volume": "音量",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "百分之 {{percent}}",
+    "senderName": "先朗读发送者的名字",
+    "senderNameHint": "“Alex：五分钟后见”",
+    "shortenLong": "缩短过长的消息",
+    "shortenLongHint": "朗读前 300 个字符，然后说“还有更多”",
+    "tryIt": "试听",
+    "tryItHint": "用这些设置朗读一句示例。",
+    "test": "测试",
+    "footnote": "勿扰模式也会让朗读静音。你仅对自己静音的人发来的消息永远不会被朗读。声音通过系统默认输出设备播放。"
   },
   "dnd": {
     "title": "勿扰模式",

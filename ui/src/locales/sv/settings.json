@@ -54,7 +54,8 @@
     "fileSharing": "filer skicka ta emot ladda ner spara mapp bilaga zip",
     "screenSharing": "skärmdelning kvalitet upplösning fps videokodek AV1 VP9 kodare grafikkort",
     "camera": "kamera webbkamera video bakgrund oskärpa virtuell bakgrund spegla egenvy",
-    "echoReference": "eko musik högtalare andra appar systemljud loopback"
+    "echoReference": "eko musik högtalare andra appar systemljud loopback",
+    "readAloud": "uppläsning tal röst text till tal skärmläsare TTS text to speech"
   },
   "search": {
     "label": "Sök i inställningar",
@@ -986,6 +987,44 @@
     "releasePage": "Versionssida",
     "entries": "Poster: {{count}}",
     "englishNote": "Ändringsloggen är skriven på engelska."
+  },
+  "readAloud": {
+    "title": "Uppläsning",
+    "new": "Ny",
+    "intro": "Läser upp nya meddelanden och händelser med systemets talmotor. Inget lämnar din dator.",
+    "switch": "Uppläsning",
+    "checkAgain": "Kontrollera igen",
+    "unavailable": {
+      "dispatcherMissing": "Uppläsning kräver systemets talsyntestjänst (Speech Dispatcher), som inte hittades. Installera paketet speech-dispatcher och en röst (till exempel espeak-ng) och välj sedan Kontrollera igen.",
+      "dispatcherNoVoice": "Talsyntestjänsten körs men har ingen röst. Installera en röst (till exempel espeak-ng) och välj sedan Kontrollera igen.",
+      "windowsNoVoice": "Ingen röst är installerad. Lägg till en under Windows-inställningar → Tid och språk → Tal och välj sedan Kontrollera igen.",
+      "macNoVoice": "Ingen röst är tillgänglig. Lägg till en under Systeminställningar → Hjälpmedel → Talat innehåll och välj sedan Kontrollera igen.",
+      "notResponding": "Talsyntestjänsten slutade svara. Mumcord försöker igen vid nästa meddelande."
+    },
+    "whatToRead": "Vad som läses upp",
+    "channelChat": "Chatt i min kanal",
+    "privateMessages": "Privata meddelanden",
+    "mentionsOnly": "Bara meddelanden som nämner mig",
+    "mentionsOnlyHint": "Ersätter de två alternativen ovan så länge det är på",
+    "voice": "Röst",
+    "systemDefault": "Systemets standard",
+    "voiceHint": "Tillhandahålls av ditt system. Lägg till fler i systeminställningarna.",
+    "voiceMissing": "Den valda rösten är inte längre installerad. Mumcord använder systemets standard tills den är tillbaka.",
+    "voiceLanguage": "Den här rösten talar {{language}}. Meddelanden på andra språk kan låta fel.",
+    "speed": "Hastighet",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} gånger",
+    "volume": "Volym",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} procent",
+    "senderName": "Läs upp avsändarens namn först",
+    "senderNameHint": "”Alex: vi ses om fem minuter”",
+    "shortenLong": "Förkorta långa meddelanden",
+    "shortenLongHint": "Läser de första 300 tecknen och säger sedan ”och mer”",
+    "tryIt": "Prova",
+    "tryItHint": "Läser upp en exempelmening med de här inställningarna.",
+    "test": "Test",
+    "footnote": "Stör ej tystar även uppläsningen. Meddelanden från personer som du har tystat för dig själv läses aldrig upp. Ljudet spelas på systemets standardutenhet."
   },
   "dnd": {
     "title": "Stör ej",

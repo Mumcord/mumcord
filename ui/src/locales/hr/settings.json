@@ -54,7 +54,8 @@
     "fileSharing": "datoteke pošalji primi preuzmi spremi mapa privitak zip",
     "screenSharing": "dijeljenje zaslona kvaliteta rezolucija fps kodek AV1 VP9 enkoder grafička kartica",
     "camera": "kamera web-kamera video pozadina zamućenje virtualna pozadina zrcaljenje vlastiti prikaz",
-    "echoReference": "jeka glazba muzika zvučnici druge aplikacije zvuk sustava loopback"
+    "echoReference": "jeka glazba muzika zvučnici druge aplikacije zvuk sustava loopback",
+    "readAloud": "čitanje naglas govor glas pretvaranje teksta u govor čitač zaslona TTS text to speech"
   },
   "search": {
     "label": "Pretraži postavke",
@@ -992,6 +993,44 @@
     "releasePage": "Stranica izdanja",
     "entries": "Unosi: {{count}}",
     "englishNote": "Popis promjena napisan je na engleskom."
+  },
+  "readAloud": {
+    "title": "Čitanje naglas",
+    "new": "Novo",
+    "intro": "Čita nove poruke i događaje naglas govornim modulom tvog sustava. Ništa ne napušta tvoje računalo.",
+    "switch": "Čitanje naglas",
+    "checkAgain": "Provjeri ponovno",
+    "unavailable": {
+      "dispatcherMissing": "Čitanje naglas treba sistemsku govornu uslugu (Speech Dispatcher), koja nije pronađena. Instaliraj paket speech-dispatcher i glas (na primjer espeak-ng), a zatim odaberi Provjeri ponovno.",
+      "dispatcherNoVoice": "Govorna usluga radi, ali nema glasa. Instaliraj glas (na primjer espeak-ng), a zatim odaberi Provjeri ponovno.",
+      "windowsNoVoice": "Nije instaliran nijedan glas. Dodaj ga u Windows postavkama → Vrijeme i jezik → Govor, a zatim odaberi Provjeri ponovno.",
+      "macNoVoice": "Nije dostupan nijedan glas. Dodaj ga u Postavkama sustava → Pristupačnost → Izgovoreni sadržaj, a zatim odaberi Provjeri ponovno.",
+      "notResponding": "Govorna usluga više ne odgovara. Mumcord pokušava ponovno kod sljedeće poruke."
+    },
+    "whatToRead": "Što se čita",
+    "channelChat": "Chat u mom kanalu",
+    "privateMessages": "Privatne poruke",
+    "mentionsOnly": "Samo poruke koje me spominju",
+    "mentionsOnlyHint": "Zamjenjuje dvije gornje opcije dok je uključeno",
+    "voice": "Glas",
+    "systemDefault": "Zadani sustava",
+    "voiceHint": "Pruža ga tvoj sustav. Više njih dodaj u postavkama sustava.",
+    "voiceMissing": "Odabrani glas više nije instaliran. Mumcord koristi zadani glas sustava dok se ne vrati.",
+    "voiceLanguage": "Ovaj glas govori jezik: {{language}}. Poruke na drugim jezicima mogu zvučati pogrešno.",
+    "speed": "Brzina",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} puta",
+    "volume": "Glasnoća",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} posto",
+    "senderName": "Prvo čitaj ime pošiljatelja",
+    "senderNameHint": "„Alex: vidimo se za pet minuta“",
+    "shortenLong": "Skrati duge poruke",
+    "shortenLongHint": "Čita prvih 300 znakova, a zatim kaže „i više“",
+    "tryIt": "Isprobaj",
+    "tryItHint": "Čita probnu rečenicu s ovim postavkama.",
+    "test": "Test",
+    "footnote": "Ne ometaj utišava i čitanje naglas. Poruke osoba koje si utišao samo za sebe nikad se ne čitaju. Zvuk se reproducira na zadanom izlaznom uređaju tvog sustava."
   },
   "dnd": {
     "title": "Ne ometaj",

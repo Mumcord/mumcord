@@ -1,0 +1,10 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, privada: {{text}}",
+  "sentImage": "{{name}} enviou uma imagem.",
+  "sentFile": "{{name}} enviou um ficheiro.",
+  "image": "imagem",
+  "link": "ligação",
+  "andMore": "… e mais.",
+  "test": "É assim que o Mumcord lê as mensagens em voz alta."
+}
