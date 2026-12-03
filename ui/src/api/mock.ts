@@ -67,6 +67,7 @@ import type {
   GameKey,
   GameOverlayEntry,
   GamePlugin,
+  MumblePlugin,
   InGameOverlayState,
   PmRequests,
   HotkeyConflict,
@@ -111,6 +112,7 @@ import { createMockCamera } from "./mockCamera";
 import { STRESS_SELF_CHANNEL_PATH, stressChannels, stressUsers } from "./mockStress";
 import { createMockInspector } from "./mockInspector";
 import { createMockPopouts } from "./mockPopout";
+import { createMockMumblePlugins, mumblePluginsVariant } from "./mockMumblePlugins";
 import { createMockUpdater } from "./mockUpdater";
 
 export interface MockOptions {
@@ -175,6 +177,10 @@ export interface MockControls {
   reportListenRestore(count: number): void;
   /** Simulates a person starting (`kind`) or stopping (`null`) to whisper or shout to the user. */
   setIncomingWhisper(session: number, kind: "whisper" | "shout" | null): void;
+  /** Replaces the installed third-party Mumble plugins (spec 19), e.g. to show a crash. */
+  setMumblePlugins(plugins: readonly MumblePlugin[]): void;
+  /** Pretends this run was started with `--no-mumble-plugins` (FR-19.4). */
+  setMumblePluginsDisabledForRun(disabled: boolean): void;
   /** Makes whisper keys unavailable, like a native Wayland session. */
   setWhisperKeysUnavailable(unavailable: boolean): void;
   /** Changes what `connectionStats` reports while connected (e.g. a lower bitrate). */
@@ -428,6 +434,7 @@ const DEFAULT_SETTINGS: Settings = {
   pluginsMirrorUrl: null,
   pluginRegistryCache: true,
   developerMode: false,
+  mumblePluginsAllowed: false,
   updateIntervalHours: 12,
   updateChannel: "stable",
   updateSkipped: null,
@@ -1363,6 +1370,18 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       emit("updateStatusChanged", { status, prompt });
     },
   });
+  // `?mockMumblePlugins=<variant>`: Mumble plugins allowed, with the list of that variant, for
+  // trying and photographing the "Mumble plugins" group (spec 19).
+  const mumblePluginsSeed = mumblePluginsVariant(
+    typeof window === "undefined" ? "" : window.location.search,
+  );
+  const mumblePlugins = createMockMumblePlugins({
+    variant: mumblePluginsSeed,
+    allowed: () => settings.mumblePluginsAllowed,
+    changed: () => {
+      emit("mumblePluginsChanged", {});
+    },
+  });
   let inspectorView: InspectorView | null = null;
   let windowLook: WindowLook | null = null;
   const certPrompts = new Map<number, string | null>();
@@ -1388,6 +1407,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     wizardCompleted: !fresh,
     // Both only exist for someone who allowed update checks.
     ...(mockUpdate || mockCompanions ? { updateCheck: "yes" } : {}),
+    mumblePluginsAllowed: mumblePluginsSeed !== null,
   };
   // The demo shows the targets of the whisper mockup (issue #67); tests start without any.
   let whisperTargets: WhisperTarget[] = demo
@@ -3823,6 +3843,26 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       return Promise.resolve(gamePlugins.map((p) => ({ ...p })));
     },
 
+    // third-party Mumble plugins (spec 19); the list and its variants live in mockMumblePlugins
+    mumblePluginsList: () => Promise.resolve(mumblePlugins.list()),
+    mumblePluginsPick: () => Promise.resolve(mumblePlugins.pick()),
+    mumblePluginsInspect: (path) => Promise.resolve(mumblePlugins.inspect(path)),
+    mumblePluginsApproveChanged: (id) => Promise.resolve(mumblePlugins.approveChanged(id)),
+    mumblePluginsInstall: (token) => Promise.resolve(mumblePlugins.install(token)),
+    mumblePluginsCancel: (token) => {
+      mumblePlugins.cancel(token);
+      return Promise.resolve(null);
+    },
+    mumblePluginsRemove: (id) => {
+      mumblePlugins.remove(id);
+      return Promise.resolve(null);
+    },
+    mumblePluginsSetEnabled: (id, enabled) => {
+      mumblePlugins.setEnabled(id, enabled);
+      return Promise.resolve(null);
+    },
+    mumblePluginsSelectServer: () => Promise.resolve(),
+
     // in-game overlay (FR-1.46b)
     ingameOverlayState: () => Promise.resolve(ingameOverlay),
     ingameOverlaySetMode: (mode) => {
@@ -3847,7 +3887,9 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     settingsDefault: () => Promise.resolve({ ...DEFAULT_SETTINGS }),
     settingsUpdate: (next) => {
       const positionalSwitched = next.positional.enabled !== settings.positional.enabled;
+      const mumblePluginsSwitched = next.mumblePluginsAllowed !== settings.mumblePluginsAllowed;
       settings = { ...next };
+      if (mumblePluginsSwitched) mumblePlugins.allowedChanged();
       if (positionalSwitched) {
         emit("positionalStatusChanged", {
           status: { enabled: settings.positional.enabled, source: null, game: null, senders: [] },
@@ -5259,6 +5301,12 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     },
     focusServer: (serverId) => {
       focusedServerId = serverId;
+    },
+    setMumblePlugins: (plugins) => {
+      mumblePlugins.set(plugins);
+    },
+    setMumblePluginsDisabledForRun: (disabled) => {
+      mumblePlugins.setDisabledForRun(disabled);
     },
   };
 

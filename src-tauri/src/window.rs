@@ -267,6 +267,10 @@ pub fn after_disconnect(app: &AppHandle, then: impl FnOnce(&AppHandle) + Send + 
             // left and skips this wait, so it never blocks a forced quit.
             let closed = app.state::<Engine>().shutdown();
             tokio::join!(closed, tokio::time::sleep(QUIT_GRACE));
+        } else {
+            // The engine's shutdown ends the helper processes of Mumble plugins; without a
+            // connection it is skipped, and they must still not outlive Mumcord.
+            crate::commands::mumble_plugins::stop(&app).await;
         }
         then(&app);
     });

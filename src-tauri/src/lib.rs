@@ -82,6 +82,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
         // One TS type per Rust type: `Option` fields stay required `T | null` instead of
         // splitting every type into `_Serialize`/`_Deserialize` variants.
         .disable_serde_phases()
+        // No command names it: it travels as the `message` of a `mumblePlugin` error.
+        .typ::<commands::mumble_plugins::MumblePluginFailure>()
         .commands(collect_commands![
             identity::identity_get,
             identity::identity_list,
@@ -397,6 +399,15 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::positional::positional_status,
             commands::positional::game_plugins_list,
             commands::positional::game_plugin_set_enabled,
+            commands::mumble_plugins::mumble_plugins_list,
+            commands::mumble_plugins::mumble_plugins_pick,
+            commands::mumble_plugins::mumble_plugins_inspect,
+            commands::mumble_plugins::mumble_plugins_approve_changed,
+            commands::mumble_plugins::mumble_plugins_install,
+            commands::mumble_plugins::mumble_plugins_cancel,
+            commands::mumble_plugins::mumble_plugins_remove,
+            commands::mumble_plugins::mumble_plugins_set_enabled,
+            commands::mumble_plugins::mumble_plugins_select_server,
             commands::ingame_overlay::ingame_overlay_state,
             commands::ingame_overlay::ingame_overlay_set_mode,
             commands::ingame_overlay::ingame_overlay_set_game,
@@ -539,6 +550,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::now_gaming::NowGamingChanged,
             commands::positional::PositionalStatusChanged,
             commands::positional::PositionalSendingChanged,
+            commands::mumble_plugins::MumblePluginsChanged,
             commands::whisper::WhisperStateChanged,
             commands::whisper::IncomingWhisperChanged,
             commands::ingame_overlay::InGameOverlayChanged,
@@ -738,6 +750,8 @@ pub fn run() {
                 // For exits that did not come through `window::quit` (the system ending
                 // the app); after a normal quit the plugins are stopped already (#704).
                 tauri::async_runtime::block_on(plugins::stop_all(app));
+                // Helper processes of Mumble plugins never outlive Mumcord (spec 19).
+                tauri::async_runtime::block_on(commands::mumble_plugins::stop(app));
                 mumcord_engine::diag::flush_log();
                 if let Some(engine) = app.try_state::<Engine>() {
                     engine.flush_chat_pending();
@@ -919,6 +933,7 @@ fn start_engine(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     now_playing::start(engine.clone());
     now_gaming::start(engine.clone());
     start_plugin_host(app, &engine, &data_dir, &stored.enabled_plugins);
+    commands::mumble_plugins::start(app, &engine);
     plugins::start(app, &engine);
     app.manage(engine.clone());
     let at_start = engine.clone();

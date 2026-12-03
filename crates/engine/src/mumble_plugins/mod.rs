@@ -46,6 +46,8 @@ use tokio::sync::watch;
 
 use crate::session::lock;
 
+/// Why a plugin file is refused; the app turns it into a message of its own.
+pub use mumcord_mumble_plugins::Error as MumblePluginFileError;
 pub use mumcord_mumble_plugins::inspect::Abilities as MumblePluginAbilities;
 pub use mumcord_mumble_plugins::protocol::{ApiError, ApiRequest, ApiResponse, PluginEvent};
 pub use mumcord_mumble_plugins::supervisor::Timings;

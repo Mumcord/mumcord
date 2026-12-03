@@ -829,6 +829,8 @@ pub struct Settings {
     pub plugin_registry_cache: bool,
     /// Developer mode (dev folders, local HTTP repositories).
     pub developer_mode: bool,
+    /// Third-party Mumble plugins may be installed and run (spec 19, FR-19.1). Default off.
+    pub mumble_plugins_allowed: bool,
     /// Id of the app theme: a built-in preset or one of `customThemes` (FR-2.14).
     pub app_theme_id: String,
     pub custom_themes: Vec<ThemeRecord>,
@@ -1024,6 +1026,7 @@ impl Settings {
             plugins_mirror_url: s.plugins_mirror_url.clone(),
             plugin_registry_cache: s.plugin_registry_cache,
             developer_mode: s.developer_mode,
+            mumble_plugins_allowed: s.mumble_plugins_allowed,
             app_theme_id: s.app_theme_id.clone(),
             custom_themes: s
                 .custom_themes
@@ -1228,6 +1231,7 @@ impl Settings {
         s.plugins_mirror_url.clone_from(&self.plugins_mirror_url);
         s.plugin_registry_cache = self.plugin_registry_cache;
         s.developer_mode = self.developer_mode;
+        s.mumble_plugins_allowed = self.mumble_plugins_allowed;
         s.appimage_menu_entry = self.appimage_menu_entry.into();
         s.window_overlay_notice_shown = self.window_overlay_notice_shown;
         s.whats_new_auto = self.whats_new_auto;

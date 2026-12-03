@@ -109,6 +109,20 @@ pub async fn pick_files(window: &WebviewWindow, title: &str) -> ApiResult<Vec<Pa
         .collect()
 }
 
+/// Asks for one existing file of the given types; `None` when the user cancelled.
+pub async fn pick_file(
+    window: &WebviewWindow,
+    title: &str,
+    filter_name: &str,
+    extensions: &[&str],
+) -> ApiResult<Option<PathBuf>> {
+    let builder = builder(window, title).add_filter(filter_name, extensions);
+    run(move || builder.blocking_pick_file())
+        .await?
+        .map(local_path)
+        .transpose()
+}
+
 /// Asks for a folder, starting in `start`; `None` when the user cancelled.
 pub async fn pick_folder(
     window: &WebviewWindow,

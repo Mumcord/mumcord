@@ -1113,6 +1113,48 @@ export const commands = {
 	gamePluginsList: (options?: InvokeOptions) => typedError<GamePlugin[], ApiError>(__TAURI_INVOKE("game_plugins_list", undefined, options)),
 	/**  Enables or disables one game plugin and stores the choice; returns the updated list. */
 	gamePluginSetEnabled: (id: string, enabled: boolean, options?: InvokeOptions) => typedError<GamePlugin[], ApiError>(__TAURI_INVOKE("game_plugin_set_enabled", { id, enabled }, options)),
+	/**  The installed Mumble plugins with their states, and whether they may run at all. */
+	mumblePluginsList: (options?: InvokeOptions) => typedError<MumblePluginsOverview, ApiError>(__TAURI_INVOKE("mumble_plugins_list", undefined, options)),
+	/**
+	 *  Opens the system file picker for "Install from file…" (FR-19.6) and inspects the chosen
+	 *  `.mumble_plugin` bundle or library without running it; `null` when the user cancelled.
+	 *  `title` and `filter_name` are the dialog's translated texts. Fails with `notAllowed` or
+	 *  `disabledForRun` before any dialog opens, else as `mumble_plugins_inspect`.
+	 */
+	mumblePluginsPick: (title: string, filterName: string, options?: InvokeOptions) => typedError<MumblePluginInstallCandidate | null, ApiError>(__TAURI_INVOKE("mumble_plugins_pick", { title, filterName }, options)),
+	/**
+	 *  Inspects a file the user just dropped onto the window (once per drop) without running it,
+	 *  for the consent dialog. Fails with the reason code `notDropped` for any other path, and
+	 *  with the reason why the file is refused: `unsupportedFile`, `notAMumblePlugin`,
+	 *  `noVersionForThisComputer`, `invalidId`, `fileTooLarge` or one of the `bundle…` codes.
+	 */
+	mumblePluginsInspect: (path: string, options?: InvokeOptions) => typedError<MumblePluginInstallCandidate, ApiError>(__TAURI_INVOKE("mumble_plugins_inspect", { path }, options)),
+	/**
+	 *  Reads the installed file of a plugin in the state `changed` again (FR-19.52). The result
+	 *  goes through the same consent dialog as an install; `mumble_plugins_install` then approves
+	 *  the new fingerprint.
+	 */
+	mumblePluginsApproveChanged: (id: string, options?: InvokeOptions) => typedError<MumblePluginInstallCandidate, ApiError>(__TAURI_INVOKE("mumble_plugins_approve_changed", { id }, options)),
+	/**
+	 *  Installs the inspected file the user approved in the consent dialog and returns the
+	 *  plugin's id. The plugin is off afterwards (FR-19.15).
+	 */
+	mumblePluginsInstall: (token: string, options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("mumble_plugins_install", { token }, options)),
+	/**  Forgets an inspected file the user declined. */
+	mumblePluginsCancel: (token: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_cancel", { token }, options)),
+	/**  Stops the plugin and deletes its file, approval and switches (FR-19.16). */
+	mumblePluginsRemove: (id: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_remove", { id }, options)),
+	/**
+	 *  The switch of one plugin. Turning it on returns once its start was tried; how that went
+	 *  shows in the plugin's `status` (`mumble-plugins://changed`).
+	 */
+	mumblePluginsSetEnabled: (id: string, enabled: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_set_enabled", { id, enabled }, options)),
+	/**
+	 *  Tells the Mumble plugins which server the window shows: it is their "active server
+	 *  connection" (FR-19.34). `null`, or a server that is not connected, lets the server
+	 *  connected for the longest time stand in.
+	 */
+	mumblePluginsSelectServer: (serverId: number | null, options?: InvokeOptions) => __TAURI_INVOKE<void>("mumble_plugins_select_server", { serverId }, options),
 	/**  Current in-game overlay settings, platform support and the games that can be configured. */
 	ingameOverlayState: (options?: InvokeOptions) => typedError<InGameOverlayState, ApiError>(__TAURI_INVOKE("ingame_overlay_state", undefined, options)),
 	/**  Sets the global mode (off/on). */
@@ -1495,6 +1537,7 @@ export const events = {
 	messageReceived: makeEvent<MessageReceived, MessageReceived>("message-received"),
 	micLevel: makeEvent<MicLevel, MicLevel>("mic-level"),
 	micTestPhaseChanged: makeEvent<MicTestPhaseChanged, MicTestPhaseChanged>("mic-test-phase-changed"),
+	mumblePluginsChanged: makeEvent<MumblePluginsChanged, MumblePluginsChanged>("mumble-plugins://changed"),
 	noiseSuppressionFallback: makeEvent<NoiseSuppressionFallback, NoiseSuppressionFallback>("noise-suppression-fallback"),
 	notificationActivated: makeEvent<NotificationActivated, NotificationActivated>("notification-activated"),
 	nowGamingChanged: makeEvent<NowGamingChanged, NowGamingChanged>("now-gaming-changed"),
@@ -2658,6 +2701,15 @@ export type ErrorCode =
  *  or `noCertificate`.
  */
 "camera" | 
+/**
+ *  A request about third-party Mumble plugins failed (spec 19); `message` is the reason
+ *  code, one of `MumblePluginFailure`: `notAllowed`, `disabledForRun`, `unavailable`,
+ *  `unknownPlugin`, `unknownToken`, `notDropped`, `unsupportedFile`, `fileTooLarge`,
+ *  `notAMumblePlugin`, `noVersionForThisComputer`, `invalidId`, `bundleUnreadable`,
+ *  `bundleTooLarge`, `bundleTooManyEntries`, `bundleUnsafePath`, `bundleLink`,
+ *  `bundleUnpackedTooLarge`, `bundleManifest`, `io` or `internal`.
+ */
+"mumblePlugin" | 
 /**  Unexpected internal failure. */
 "internal";
 
@@ -3603,6 +3655,139 @@ export type MumbleLink = {
  *  answer within the query timeout. The figures are untrusted server data, shown as plain text.
  */
 export type MumbleLinkStats = { kind: "privacyOff" } | { kind: "unreachable" } | { kind: "answered"; pingMs: number; users: number; maxUsers: number; version: string };
+
+/**  An installed Mumble plugin. Every text is untrusted plain text from the plugin or its file. */
+export type MumblePlugin = {
+	/**  Stable identifier, from the library's file name (FR-19.12). */
+	id: string,
+	/**  What the plugin called itself when it last ran; `null` before its first start. */
+	reportedName: string | null,
+	/**  The name in the bundle it was installed from, if any. */
+	bundleName: string | null,
+	reportedVersion: string | null,
+	bundleVersion: string | null,
+	author: string | null,
+	description: string | null,
+	/**  The plugin interface version the plugin was built for. */
+	apiVersion: string | null,
+	fileName: string,
+	/**  Size of the library in bytes. */
+	size: number,
+	/**  The approved fingerprint: SHA-256 as 64 lower-case hex digits. */
+	sha256: string,
+	/**  `null` if the installed file is missing or not the approved one. */
+	abilities: MumblePluginAbilityList | null,
+	status: MumblePluginStatus,
+	/**  The user's switch. It stays on while the global switch keeps the plugin stopped. */
+	enabled: boolean,
+};
+
+/**  What the approved library of a plugin can ask for (FR-19.11). */
+export type MumblePluginAbilityList = {
+	/**  Audio access, which Mumcord does not offer yet. */
+	audio: boolean,
+	keyboard: boolean,
+	positional: boolean,
+	pluginMessages: boolean,
+	selfReportedUpdates: boolean,
+};
+
+/**
+ *  Why a request about Mumble plugins failed. It travels as the `message` of an error with
+ *  the code `mumblePlugin`; the UI has a text for each.
+ */
+export type MumblePluginFailure = 
+/**  The setting `mumblePluginsAllowed` is off. */
+"notAllowed" | 
+/**  This run was started with `--no-mumble-plugins`. */
+"disabledForRun" | 
+/**  The Mumble plugins could not be opened at the start of Mumcord, or are still opening. */
+"unavailable" | 
+/**  No plugin with this id is installed. */
+"unknownPlugin" | 
+/**  The inspected file is no longer waiting for a decision; inspect it again. */
+"unknownToken" | 
+/**  The path is not one the user just dropped onto the window. */
+"notDropped" | 
+/**  Neither a `.mumble_plugin` bundle nor a library of this system. */
+"unsupportedFile" | "fileTooLarge" | 
+/**  A library without the functions every Mumble plugin has (FR-19.10). */
+"notAMumblePlugin" | 
+/**  The bundle has no library for this system and processor (FR-19.9). */
+"noVersionForThisComputer" | 
+/**  The file name gives no usable plugin id; renaming the file helps. */
+"invalidId" | 
+/**  The bundle was refused (FR-19.8): it is not a readable zip file. */
+"bundleUnreadable" | "bundleTooLarge" | "bundleTooManyEntries" | 
+/**  A file in the bundle has a path that could leave it. */
+"bundleUnsafePath" | "bundleLink" | "bundleUnpackedTooLarge" | 
+/**  `manifest.xml` is missing or not valid. */
+"bundleManifest" | 
+/**  Reading or writing a plugin file failed. */
+"io" | "internal";
+
+/**
+ *  An inspected plugin file for the consent dialog (FR-19.21). Nothing of it has run. Untrusted
+ *  plain text, like [`MumblePlugin`].
+ */
+export type MumblePluginInstallCandidate = {
+	/**  Names this file in `mumble_plugins_install` and `mumble_plugins_cancel`; valid once. */
+	token: string,
+	id: string,
+	/**  The bundle's name, else the file name. */
+	displayName: string,
+	fileName: string,
+	bundleVersion: string | null,
+	/**  Size of the library in bytes. */
+	size: number,
+	/**  The fingerprint the user is asked to approve: SHA-256 as 64 lower-case hex digits. */
+	sha256: string,
+	abilities: MumblePluginAbilityList,
+	/**  Set if a plugin with this id is installed; approving replaces it. */
+	replaces: MumblePluginReplaced | null,
+};
+
+/**  The installed plugin an inspected file would replace. */
+export type MumblePluginReplaced = {
+	/**  The version the installed plugin reported when it last ran, else its bundle's. */
+	version: string | null,
+	/**  The fingerprint approved so far. */
+	sha256: string,
+};
+
+/**  The state of an installed Mumble plugin (spec 19, section 5). */
+export type MumblePluginStatus = "off" | "starting" | "running" | 
+/**  Built for a plugin interface version Mumcord does not offer. */
+"incompatible" | 
+/**
+ *  Its library is missing, could not be loaded or refused to start; also when this
+ *  installation of Mumcord lacks the program that runs Mumble plugins.
+ */
+"cannotLoad" | "stoppedAfterCrash" | "notResponding" | 
+/**
+ *  The installed file is not the one the user approved (FR-19.52); `mumble_plugins_approve_changed`
+ *  starts the review.
+ */
+"changed";
+
+/**
+ *  `mumble-plugins://changed`: the list of Mumble plugins or the state of one changed, e.g. a
+ *  plugin started, crashed or stopped answering; reload `mumble_plugins_list`.
+ */
+export type MumblePluginsChanged = Record<string, never>;
+
+/**  What the "Mumble plugins" group of the settings shows. */
+export type MumblePluginsOverview = {
+	/**  The setting `mumblePluginsAllowed`. */
+	allowed: boolean,
+	/**
+	 *  This run was started with `--no-mumble-plugins`: nothing runs and nothing can be
+	 *  installed or switched on until Mumcord is started without it (FR-19.4).
+	 */
+	disabledForRun: boolean,
+	/**  Ordered by id. */
+	plugins: MumblePlugin[],
+};
 
 /**  Why Mumble's push-to-talk shortcut cannot be used in Mumcord. */
 export type MumblePttIssue = "modifierOnly" | "tooManyKeys" | "unknown";
@@ -5458,6 +5643,8 @@ export type Settings = {
 	pluginRegistryCache: boolean,
 	/**  Developer mode (dev folders, local HTTP repositories). */
 	developerMode: boolean,
+	/**  Third-party Mumble plugins may be installed and run (spec 19, FR-19.1). Default off. */
+	mumblePluginsAllowed: boolean,
 	/**  Id of the app theme: a built-in preset or one of `customThemes` (FR-2.14). */
 	appThemeId: string,
 	customThemes: ThemeRecord[],

@@ -36,6 +36,7 @@ pub mod links;
 pub mod listen;
 pub mod media_popout;
 pub mod mumble_import;
+pub mod mumble_plugins;
 pub mod notifications;
 pub mod now_gaming;
 pub mod now_playing;
