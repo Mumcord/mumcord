@@ -100,8 +100,11 @@ pub(crate) fn open_arguments(app: &AppHandle, args: &[String]) {
         .filter(|url| matches!(url.scheme(), "mumble" | "mumcord"))
         .collect();
     if urls.is_empty() {
-        // A launch without a link: the user just wants the running window.
-        window::show(app);
+        // A launch without a link: the user just wants the running window — unless it is a
+        // login or hidden start, which must not pop it up (FR-23.33).
+        if !crate::autostart::launched_at_login(args) && !crate::autostart::launched_hidden(args) {
+            window::show(app);
+        }
         return;
     }
     open_urls(app, &urls);

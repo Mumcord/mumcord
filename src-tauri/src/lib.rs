@@ -664,12 +664,12 @@ pub fn run() {
 
     let tauri_builder = tauri::Builder::default();
     // Must be registered first so a second launch hands over to the running instance. The plugin
-    // has no FreeBSD implementation; there a second launch opens a second window.
+    // has no FreeBSD implementation; there `single_instance` above does the same.
     #[cfg(not(target_os = "freebsd"))]
     let tauri_builder =
         tauri_builder.plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
-            // A login start while Mumcord already runs must not pop the window up.
-            if !autostart::launched_at_login(&argv) {
+            // A login or hidden start while Mumcord already runs must not pop the window up.
+            if !autostart::launched_at_login(&argv) && !autostart::launched_hidden(&argv) {
                 window::show(app);
             }
         }));
@@ -1023,7 +1023,8 @@ fn start_window_and_autostart(app: &AppHandle) {
     match app.state::<Engine>().settings() {
         Ok(stored) => {
             let at_login = autostart::launched_at_login(std::env::args_os());
-            window::reveal_at_start(app, autostart::start_hidden(at_login, &stored));
+            let hidden = autostart::launched_hidden(std::env::args_os());
+            window::reveal_at_start(app, hidden || autostart::start_hidden(at_login, &stored));
             autostart::sync(app, stored.autostart);
         }
         Err(e) => {
