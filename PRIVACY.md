@@ -158,6 +158,8 @@ Mumcord stores the following locally, in your user profile's application data fo
 
 To remove everything, uninstall Mumcord and delete its application data folder; remove the "Mumcord" entries from the operating system's secure storage if you want to delete your identity as well (export it first if you want to keep it).
 
+**Sound of your computer (only if you switch it on):** with _Settings → Voice → Also remove other apps' sound_ (off by default), Mumcord captures the sound of the output device it plays to, so that music, videos and games coming from your speakers can be subtracted from your microphone signal. It does so only while that option is on and you are connected to a server. The captured sound is used for nothing else: it stays in memory for a fraction of a second, is never sent to a server or another person, never written to disk, never passed to plugins and never logged; log files contain no device or application names from it. On Linux, sound mixers show a recording stream named "Mumcord echo reference" while it runs.
+
 Notifications, activity sounds (for watch parties and screen shares) and the activity banners in the chat are created on your computer from what the server and other Mumcord users already sent; showing or playing them sends nothing.
 
 ## Changes and contact

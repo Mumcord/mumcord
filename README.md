@@ -180,6 +180,22 @@ With one copy per viewer, up to 8 people can watch one share. When the relay off
 
 </details>
 
+<details>
+<summary><b>Keeping other apps' sound out of your microphone (Beta): what each system supports</b></summary>
+
+With speakers, your microphone also hears the music, videos and games your computer plays. Echo cancellation alone only removes what Mumcord itself plays (the other people's voices). With _Settings → Voice → Also remove other apps' sound_ switched on, Mumcord also listens to everything the output device plays and subtracts it from your microphone. That sound is used only for this, only while you are connected, and is never sent, recorded or stored. The option is off by default; with headphones you do not need it.
+
+|                            | Other apps' sound                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **Linux with PipeWire**    | Available. Sound mixers show a recording stream named "Mumcord echo reference" while it runs; no prompt |
+| **Linux without PipeWire** | Not available (PulseAudio only, plain ALSA); the switch says "Needs PipeWire"                           |
+| **Windows**, **macOS**     | Not available yet; planned                                                                              |
+| **FreeBSD**                | Not available                                                                                           |
+
+Limits: it needs echo cancellation and does not work in low-latency mode. Only sound on the output device Mumcord plays to is removed, so music on your speakers while Mumcord plays to a headset stays in the microphone. Expect "clearly quieter", not "always gone": loud music through small speakers distorts, and distortion cannot be subtracted completely. If the capture stops working, Mumcord goes back to removing only its own sound and keeps trying; the line below the switch shows the state.
+
+</details>
+
 ## Compatibility
 
 - **Unmodified servers.** Mumcord speaks the standard Mumble protocol and needs nothing on the server: no plugins, no companion service, no config changes. Mumble 1.4 and newer are fully supported; older servers work on a best-effort basis and features they lack are hidden.
