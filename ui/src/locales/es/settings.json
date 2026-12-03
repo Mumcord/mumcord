@@ -1628,6 +1628,12 @@
   },
   "recording": {
     "defaults": "Valores predeterminados",
+    "mode": {
+      "label": "Modo",
+      "hint": "Se usa cuando inicias una grabación. Un archivo por persona da pistas separadas de la misma duración para editar.",
+      "mixed": "Archivo mezclado",
+      "perPerson": "Un archivo por persona"
+    },
     "format": {
       "label": "Formato",
       "hint": "Opus ocupa poco; WAV es sin pérdida y ocupa mucho.",

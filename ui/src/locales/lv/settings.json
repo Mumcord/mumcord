@@ -1628,6 +1628,12 @@
   },
   "recording": {
     "defaults": "Noklusējumi",
+    "mode": {
+      "label": "Režīms",
+      "hint": "Tiek izmantots, kad sāc ierakstu. Viens fails katrai personai dod atsevišķus vienāda garuma celiņus montāžai.",
+      "mixed": "Kopīgs fails",
+      "perPerson": "Viens fails katrai personai"
+    },
     "format": {
       "label": "Formāts",
       "hint": "Opus ir mazs; WAV ir bez zudumiem un liels.",

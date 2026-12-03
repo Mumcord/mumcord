@@ -1614,6 +1614,12 @@
   },
   "recording": {
     "defaults": "Oletukset",
+    "mode": {
+      "label": "Tapa",
+      "hint": "Käytetään, kun aloitat tallennuksen. Yksi tiedosto henkilöä kohden antaa editointia varten erilliset, samanpituiset raidat.",
+      "mixed": "Yhdistetty tiedosto",
+      "perPerson": "Yksi tiedosto henkilöä kohden"
+    },
     "format": {
       "label": "Muoto",
       "hint": "Opus on pieni; WAV on häviötön ja suuri.",

@@ -1628,6 +1628,12 @@
   },
   "recording": {
     "defaults": "Predefiniti",
+    "mode": {
+      "label": "Modalità",
+      "hint": "Usata quando avvii una registrazione. Un file per persona dà tracce separate della stessa durata per il montaggio.",
+      "mixed": "File mixato",
+      "perPerson": "Un file per persona"
+    },
     "format": {
       "label": "Formato",
       "hint": "Opus è leggero; WAV è senza perdita e pesante.",

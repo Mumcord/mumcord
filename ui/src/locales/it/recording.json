@@ -6,7 +6,7 @@
   },
   "menu": {
     "start": "Avvia registrazione…",
-    "startHint": "Un solo file con tutti, salvato su questo computer",
+    "startHint": "File mixato o un file per persona",
     "stop": "Ferma registrazione"
   },
   "notInVoice": "Entra in un canale vocale per registrare.",
@@ -18,7 +18,8 @@
     "label": "Registrazione",
     "stop": "Ferma",
     "slowDisk": "Una parte dell'audio non è stata salvata: il disco è troppo lento.",
-    "reconnecting": "Riconnessione…"
+    "reconnecting": "Riconnessione…",
+    "tooManyPeople": "Troppe persone: solo le prime 32 vengono registrate separatamente."
   },
   "dialog": {
     "title": "Registra questa chiamata",
@@ -27,6 +28,13 @@
     "visibility": "Tutti su questo server vedono un indicatore REC accanto al tuo nome mentre registri. Avvisa gli altri e chiedi il loro consenso dove la legge lo richiede.",
     "cancel": "Annulla",
     "start": "Avvia registrazione"
+  },
+  "mode": {
+    "label": "Modalità di registrazione",
+    "mixed": "File mixato",
+    "mixedHint": "Tutti in un file, come una normale registrazione di chiamata",
+    "perPerson": "Un file per persona",
+    "perPersonHint": "Tracce separate, ideali per montare podcast"
   },
   "format": {
     "label": "Formato",
@@ -50,6 +58,7 @@
     "title": "Registrazione salvata",
     "summary": "{{channel}} · {{duration}} · {{size}}",
     "parts": "Salvata in {{count}} parti, perché i file WAV vengono divisi a 3,9 GB.",
+    "people": "File salvati: {{count}}, uno per persona.",
     "lowSpace": "La registrazione si è interrotta perché il disco è quasi pieno. È stata salvata.",
     "writeError": "La registrazione si è interrotta: {{reason}}. La parte registrata finora è nella cartella.",
     "serverRefused": "Il server non consente la registrazione. La registrazione effettuata finora è stata salvata.",

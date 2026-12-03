@@ -6,7 +6,7 @@
   },
   "menu": {
     "start": "Start optagelse…",
-    "startHint": "Én fil med alle, gemt på denne computer",
+    "startHint": "Samlet fil eller én fil pr. person",
     "stop": "Stop optagelse"
   },
   "notInVoice": "Gå ind i en talekanal for at optage.",
@@ -18,7 +18,8 @@
     "label": "Optager",
     "stop": "Stop",
     "slowDisk": "Noget af lyden kunne ikke gemmes: drevet er for langsomt.",
-    "reconnecting": "Genforbinder…"
+    "reconnecting": "Genforbinder…",
+    "tooManyPeople": "For mange personer: kun de første 32 optages hver for sig."
   },
   "dialog": {
     "title": "Optag dette opkald",
@@ -27,6 +28,13 @@
     "visibility": "Alle på denne server ser et REC-mærke ved siden af dit navn, mens du optager. Fortæl det til de andre, og bed om deres samtykke, hvor loven kræver det.",
     "cancel": "Annullér",
     "start": "Start optagelse"
+  },
+  "mode": {
+    "label": "Optagetilstand",
+    "mixed": "Samlet fil",
+    "mixedHint": "Alle i én fil, som en almindelig opkaldsoptagelse",
+    "perPerson": "Én fil pr. person",
+    "perPersonHint": "Separate spor, gode til redigering af podcasts"
   },
   "format": {
     "label": "Format",
@@ -50,6 +58,7 @@
     "title": "Optagelse gemt",
     "summary": "{{channel}} · {{duration}} · {{size}}",
     "parts": "Gemt i {{count}} dele, fordi WAV-filer deles ved 3,9 GB.",
+    "people": "Gemte filer: {{count}}, én pr. person.",
     "lowSpace": "Optagelsen stoppede, fordi drevet er næsten fuldt. Den blev gemt.",
     "writeError": "Optagelsen stoppede: {{reason}}. Den hidtil optagede del ligger i mappen.",
     "serverRefused": "Serveren tillader ikke optagelse. Optagelsen indtil nu blev gemt.",

@@ -6,7 +6,7 @@
   },
   "menu": {
     "start": "Opname starten…",
-    "startHint": "Eén bestand met iedereen, opgeslagen op deze computer",
+    "startHint": "Gemengd bestand of één bestand per persoon",
     "stop": "Opname stoppen"
   },
   "notInVoice": "Neem deel aan een spraakkanaal om op te nemen.",
@@ -18,7 +18,8 @@
     "label": "Opname",
     "stop": "Stoppen",
     "slowDisk": "Een deel van de audio kon niet worden opgeslagen: de schijf is te traag.",
-    "reconnecting": "Opnieuw verbinden…"
+    "reconnecting": "Opnieuw verbinden…",
+    "tooManyPeople": "Te veel mensen: alleen de eerste 32 worden apart opgenomen."
   },
   "dialog": {
     "title": "Dit gesprek opnemen",
@@ -27,6 +28,13 @@
     "visibility": "Iedereen op deze server ziet een REC-markering naast je naam zolang je opneemt. Zeg het tegen de anderen en vraag om hun toestemming waar de wet dat vereist.",
     "cancel": "Annuleren",
     "start": "Opname starten"
+  },
+  "mode": {
+    "label": "Opnamemodus",
+    "mixed": "Gemengd bestand",
+    "mixedHint": "Iedereen in één bestand, zoals een gewone gespreksopname",
+    "perPerson": "Eén bestand per persoon",
+    "perPersonHint": "Aparte sporen, handig voor het bewerken van podcasts"
   },
   "format": {
     "label": "Formaat",
@@ -50,6 +58,7 @@
     "title": "Opname opgeslagen",
     "summary": "{{channel}} · {{duration}} · {{size}}",
     "parts": "Opgeslagen in {{count}} delen, omdat WAV-bestanden bij 3,9 GB worden gesplitst.",
+    "people": "Opgeslagen bestanden: {{count}}, één per persoon.",
     "lowSpace": "De opname is gestopt omdat de schijf bijna vol is. Ze is opgeslagen.",
     "writeError": "De opname is gestopt: {{reason}}. Het tot nu toe opgenomen deel staat in de map.",
     "serverRefused": "De server staat opnemen niet toe. De opname tot nu toe is opgeslagen.",

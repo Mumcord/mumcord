@@ -1614,6 +1614,12 @@
   },
   "recording": {
     "defaults": "Standardværdier",
+    "mode": {
+      "label": "Tilstand",
+      "hint": "Bruges, når du starter en optagelse. Én fil pr. person giver separate spor af samme længde til redigering.",
+      "mixed": "Samlet fil",
+      "perPerson": "Én fil pr. person"
+    },
     "format": {
       "label": "Format",
       "hint": "Opus er lille; WAV er tabsfri og stor.",

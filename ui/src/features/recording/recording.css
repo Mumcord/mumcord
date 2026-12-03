@@ -111,21 +111,71 @@
   font-weight: var(--font-weight-bold);
 }
 
+.recording-dialog__modes {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+}
+
+.recording-dialog__modes legend {
+  padding: 0;
+}
+
+.recording-dialog__mode {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin-bottom: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+
+.recording-dialog__mode--on {
+  border-color: var(--color-accent);
+  background: var(--color-bg-selected);
+}
+
+.recording-dialog__mode input {
+  margin: 2px 0 0;
+  accent-color: var(--color-accent);
+}
+
+.recording-dialog__mode-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.recording-dialog__mode-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
 .recording-dialog__row {
   display: flex;
   gap: var(--space-2);
   align-items: center;
 }
 
+.recording-dialog__row > :first-child {
+  flex: 0 1 150px;
+  min-width: 0;
+}
+
 .recording-dialog__folder {
   flex: 1;
-  min-width: 160px;
+  min-width: 0;
   padding: var(--space-2);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text);
   font-size: var(--font-size-sm);
+}
+
+.recording-dialog__browse {
+  flex: none;
 }
 
 .recording-dialog__browse,

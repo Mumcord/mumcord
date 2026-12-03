@@ -6,7 +6,7 @@
   },
   "menu": {
     "start": "Pornește înregistrarea…",
-    "startHint": "Un singur fișier cu toți, salvat pe acest computer",
+    "startHint": "Fișier mixat sau un fișier pentru fiecare persoană",
     "stop": "Oprește înregistrarea"
   },
   "notInVoice": "Intră pe un canal vocal ca să înregistrezi.",
@@ -18,7 +18,8 @@
     "label": "Înregistrare",
     "stop": "Oprește",
     "slowDisk": "O parte din audio nu a putut fi salvată: discul este prea lent.",
-    "reconnecting": "Se reconectează…"
+    "reconnecting": "Se reconectează…",
+    "tooManyPeople": "Prea multe persoane: doar primele 32 sunt înregistrate separat."
   },
   "dialog": {
     "title": "Înregistrează acest apel",
@@ -27,6 +28,13 @@
     "visibility": "Toți cei de pe acest server văd un marcaj REC lângă numele tău cât timp înregistrezi. Anunță-i pe ceilalți și cere-le acordul acolo unde legea o cere.",
     "cancel": "Anulează",
     "start": "Pornește înregistrarea"
+  },
+  "mode": {
+    "label": "Mod de înregistrare",
+    "mixed": "Fișier mixat",
+    "mixedHint": "Toată lumea într-un fișier, ca o înregistrare obișnuită a unui apel",
+    "perPerson": "Un fișier pentru fiecare persoană",
+    "perPersonHint": "Piste separate, bune pentru editarea podcasturilor"
   },
   "format": {
     "label": "Format",
@@ -50,6 +58,7 @@
     "title": "Înregistrare salvată",
     "summary": "{{channel}} · {{duration}} · {{size}}",
     "parts": "Salvată în {{count}} părți, deoarece fișierele WAV se împart la 3,9 GB.",
+    "people": "Fișiere salvate: {{count}}, câte unul pentru fiecare persoană.",
     "lowSpace": "Înregistrarea s-a oprit deoarece discul este aproape plin. A fost salvată.",
     "writeError": "Înregistrarea s-a oprit: {{reason}}. Partea înregistrată până acum este în folder.",
     "serverRefused": "Serverul nu permite înregistrarea. Înregistrarea de până acum a fost salvată.",

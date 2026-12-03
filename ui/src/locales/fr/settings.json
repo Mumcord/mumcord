@@ -1628,6 +1628,12 @@
   },
   "recording": {
     "defaults": "Par défaut",
+    "mode": {
+      "label": "Mode",
+      "hint": "Utilisé quand tu lances un enregistrement. Un fichier par personne donne des pistes séparées de même durée pour le montage.",
+      "mixed": "Fichier mixé",
+      "perPerson": "Un fichier par personne"
+    },
     "format": {
       "label": "Format",
       "hint": "Opus est léger ; WAV est sans perte et volumineux.",

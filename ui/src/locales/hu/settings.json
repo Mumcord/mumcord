@@ -1614,6 +1614,12 @@
   },
   "recording": {
     "defaults": "Alapértelmezések",
+    "mode": {
+      "label": "Mód",
+      "hint": "Felvétel indításakor használatos. A személyenkénti fájlok azonos hosszúságú, külön sávokat adnak vágáshoz.",
+      "mixed": "Kevert fájl",
+      "perPerson": "Személyenként egy fájl"
+    },
     "format": {
       "label": "Formátum",
       "hint": "Az Opus kicsi; a WAV veszteségmentes és nagy.",

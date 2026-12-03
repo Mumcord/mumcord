@@ -1614,6 +1614,12 @@
   },
   "recording": {
     "defaults": "Standaardwaarden",
+    "mode": {
+      "label": "Modus",
+      "hint": "Wordt gebruikt wanneer je een opname start. Eén bestand per persoon geeft aparte sporen van dezelfde lengte om te bewerken.",
+      "mixed": "Gemengd bestand",
+      "perPerson": "Eén bestand per persoon"
+    },
     "format": {
       "label": "Formaat",
       "hint": "Opus is klein; WAV is verliesvrij en groot.",

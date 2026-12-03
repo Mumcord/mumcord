@@ -1642,6 +1642,12 @@
   },
   "recording": {
     "defaults": "Výchozí nastavení",
+    "mode": {
+      "label": "Režim",
+      "hint": "Použije se, když spustíš nahrávání. Jeden soubor na osobu dává oddělené stopy stejné délky pro střih.",
+      "mixed": "Smíšený soubor",
+      "perPerson": "Jeden soubor na osobu"
+    },
     "format": {
       "label": "Formát",
       "hint": "Opus je malý; WAV je bezztrátový a velký.",

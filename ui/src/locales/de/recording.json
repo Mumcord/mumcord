@@ -6,7 +6,7 @@
   },
   "menu": {
     "start": "Aufnahme starten…",
-    "startHint": "Eine Datei mit allen, auf diesem Computer gespeichert",
+    "startHint": "Gemischte Datei oder eine Datei pro Person",
     "stop": "Aufnahme beenden"
   },
   "notInVoice": "Tritt einem Sprachkanal bei, um aufzunehmen.",
@@ -18,7 +18,8 @@
     "label": "Aufnahme",
     "stop": "Beenden",
     "slowDisk": "Ein Teil des Audios konnte nicht gespeichert werden: Das Laufwerk ist zu langsam.",
-    "reconnecting": "Wird neu verbunden…"
+    "reconnecting": "Wird neu verbunden…",
+    "tooManyPeople": "Zu viele Personen: Nur die ersten 32 werden einzeln aufgenommen."
   },
   "dialog": {
     "title": "Dieses Gespräch aufnehmen",
@@ -27,6 +28,13 @@
     "visibility": "Alle auf diesem Server sehen eine REC-Markierung neben deinem Namen, solange du aufnimmst. Sag es den anderen und frag nach ihrer Zustimmung, wo das Gesetz es verlangt.",
     "cancel": "Abbrechen",
     "start": "Aufnahme starten"
+  },
+  "mode": {
+    "label": "Aufnahmemodus",
+    "mixed": "Gemischte Datei",
+    "mixedHint": "Alle in einer Datei, wie eine normale Anrufaufnahme",
+    "perPerson": "Eine Datei pro Person",
+    "perPersonHint": "Getrennte Spuren, gut zum Schneiden von Podcasts"
   },
   "format": {
     "label": "Format",
@@ -50,6 +58,7 @@
     "title": "Aufnahme gespeichert",
     "summary": "{{channel}} · {{duration}} · {{size}}",
     "parts": "In {{count}} Teilen gespeichert, weil WAV-Dateien bei 3,9 GB geteilt werden.",
+    "people": "Gespeicherte Dateien: {{count}}, eine pro Person.",
     "lowSpace": "Die Aufnahme wurde beendet, weil das Laufwerk fast voll ist. Sie wurde gespeichert.",
     "writeError": "Die Aufnahme wurde beendet: {{reason}}. Der bisher aufgenommene Teil liegt im Ordner.",
     "serverRefused": "Der Server erlaubt keine Aufnahmen. Die bisherige Aufnahme wurde gespeichert.",

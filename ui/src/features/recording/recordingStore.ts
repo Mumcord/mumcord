@@ -81,7 +81,15 @@ export function setPrompt(prompt: RecordingPrompt): void {
 /** The status the engine sends right after a start, shown before its first event arrives. */
 export function setStarted(): void {
   if (state.status === null) {
-    set({ status: { elapsedMs: 0, bytes: 0, slowDisk: false, reconnecting: false } });
+    set({
+      status: {
+        elapsedMs: 0,
+        bytes: 0,
+        slowDisk: false,
+        reconnecting: false,
+        tooManyPeople: false,
+      },
+    });
   }
 }
 

@@ -6,7 +6,7 @@
   },
   "menu": {
     "start": "Pokreni snimanje…",
-    "startHint": "Jedna datoteka sa svima, spremljena na ovom računalu",
+    "startHint": "Miješana datoteka ili jedna datoteka po osobi",
     "stop": "Zaustavi snimanje"
   },
   "notInVoice": "Pridruži se glasovnom kanalu za snimanje.",
@@ -18,7 +18,8 @@
     "label": "Snimanje",
     "stop": "Zaustavi",
     "slowDisk": "Dio zvuka nije mogao biti spremljen: disk je prespor.",
-    "reconnecting": "Ponovno povezivanje…"
+    "reconnecting": "Ponovno povezivanje…",
+    "tooManyPeople": "Previše ljudi: zasebno se snima samo prvih 32."
   },
   "dialog": {
     "title": "Snimi ovaj poziv",
@@ -27,6 +28,13 @@
     "visibility": "Svi na ovom poslužitelju vide oznaku REC pokraj tvog imena dok snimaš. Reci to drugima i zatraži njihov pristanak ondje gdje to zakon traži.",
     "cancel": "Odustani",
     "start": "Pokreni snimanje"
+  },
+  "mode": {
+    "label": "Način snimanja",
+    "mixed": "Miješana datoteka",
+    "mixedHint": "Svi u jednoj datoteci, kao obična snimka poziva",
+    "perPerson": "Jedna datoteka po osobi",
+    "perPersonHint": "Zasebne trake, dobre za montažu podcasta"
   },
   "format": {
     "label": "Format",
@@ -50,6 +58,7 @@
     "title": "Snimka spremljena",
     "summary": "{{channel}} · {{duration}} · {{size}}",
     "parts": "Spremljeno u dijelovima: {{count}}, jer se WAV datoteke dijele na 3,9 GB.",
+    "people": "Spremljene datoteke: {{count}}, jedna po osobi.",
     "lowSpace": "Snimanje je zaustavljeno jer je disk gotovo pun. Snimka je spremljena.",
     "writeError": "Snimanje je zaustavljeno: {{reason}}. Dosad snimljeni dio je u mapi.",
     "serverRefused": "Poslužitelj ne dopušta snimanje. Dosadašnja snimka je spremljena.",

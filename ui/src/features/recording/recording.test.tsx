@@ -54,7 +54,29 @@ describe("starting a recording", () => {
     });
     fireEvent.click(startButton);
     await waitFor(() => {
-      expect(start).toHaveBeenCalledWith("opus");
+      expect(start).toHaveBeenCalledWith("mixed", "opus");
+    });
+  });
+
+  it("the dialog offers both modes and starts one file per person", async () => {
+    const settings = await api.settingsGet();
+    await api.settingsUpdate({ ...settings, recordingNoticeConfirmed: true });
+    const start = vi.spyOn(api, "recordingStart");
+    render(<RecordingHost />);
+    await act(() => toggleRecording("button"));
+    await screen.findByRole("dialog", { name: "Record this call" });
+    const group = screen.getByRole("group", { name: "Recording mode" });
+    expect(group).toBeTruthy();
+    const mixed = screen.getByRole("radio", { name: /Mixed file/ });
+    const perPerson = screen.getByRole("radio", { name: /One file per person/ });
+    await waitFor(() => {
+      expect((mixed as HTMLInputElement).checked).toBe(true);
+    });
+    fireEvent.click(perPerson);
+    expect((perPerson as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Start recording" }));
+    await waitFor(() => {
+      expect(start).toHaveBeenCalledWith("perPerson", "opus");
     });
   });
 
@@ -63,12 +85,13 @@ describe("starting a recording", () => {
     await api.settingsUpdate({
       ...settings,
       recordingNoticeConfirmed: true,
+      recordingMode: "perPerson",
       recordingFormat: "wav",
     });
     const start = vi.spyOn(api, "recordingStart");
     render(<RecordingHost />);
     await act(() => toggleRecording("hotkey"));
-    expect(start).toHaveBeenCalledWith("wav");
+    expect(start).toHaveBeenCalledWith("perPerson", "wav");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(getRecording().status).not.toBeNull();
   });
@@ -89,12 +112,19 @@ describe("while and after recording", () => {
     render(<RecordingStrip />);
     act(() => {
       api.mock.emit("recordingChanged", {
-        status: { elapsedMs: 754_000, bytes: 0, slowDisk: true, reconnecting: false },
+        status: {
+          elapsedMs: 754_000,
+          bytes: 0,
+          slowDisk: true,
+          reconnecting: false,
+          tooManyPeople: true,
+        },
       });
     });
     expect(screen.getByText("REC")).toBeTruthy();
     expect(screen.getByText("00:12:34")).toBeTruthy();
     expect(screen.getByText(/drive is too slow/)).toBeTruthy();
+    expect(screen.getByText(/only the first 32 are recorded separately/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Stop" }));
     expect(stop).toHaveBeenCalled();
   });
@@ -112,6 +142,7 @@ describe("while and after recording", () => {
           durationMs: 2_530_000,
           bytes: 39_845_888,
           files: 1,
+          perPerson: false,
           lostAudio: false,
         },
       });
@@ -121,5 +152,26 @@ describe("while and after recording", () => {
     expect(screen.getByText(/drive is almost full/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Open folder" }));
     expect(open).toHaveBeenCalled();
+  });
+
+  it("a per-person recording says how many files were saved", () => {
+    render(<RecordingHost />);
+    act(() => {
+      setPrompt({
+        kind: "saved",
+        saved: {
+          end: { kind: "stopped" },
+          folderName: "Home",
+          channel: "Lobby",
+          durationMs: 60_000,
+          bytes: 1_048_576,
+          files: 3,
+          perPerson: true,
+          lostAudio: false,
+        },
+      });
+    });
+    expect(screen.getByText("Files saved: 3, one per person.")).toBeTruthy();
+    expect(screen.queryByText(/WAV files are split/)).toBeNull();
   });
 });

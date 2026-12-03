@@ -1,19 +1,18 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getApi, type RecordingFormat } from "../../../api";
+import { getApi, type RecordingFormat, type RecordingMode } from "../../../api";
 import { Select } from "../../../components/Select";
 import { useRecordingHotkey } from "../../recording/recordingFormat";
+import { RadioGroup } from "../components/RadioGroup";
 import { Group } from "../components/Section";
 import { Switch } from "../components/Switch";
 import { useSettingsNavigation } from "../settingsNavigation";
 import type { SettingsSectionProps } from "./types";
 
 const FORMATS: readonly RecordingFormat[] = ["opus", "wav"];
+const MODES: readonly RecordingMode[] = ["mixed", "perPerson"];
 
-/**
- * Settings → Recording (FR-26.36, mockup state 4): the defaults for recording calls. Phase A
- * records one mixed file, so there is no mode choice yet.
- */
+/** Settings → Recording (FR-26.36, mockup state 4): the defaults for recording calls. */
 export function RecordingCard({ settings, update }: SettingsSectionProps) {
   const { t } = useTranslation("settings");
   const navigation = useSettingsNavigation();
@@ -27,6 +26,15 @@ export function RecordingCard({ settings, update }: SettingsSectionProps) {
   return (
     <>
       <Group title={t("recording.defaults")} icon="music">
+        <RadioGroup
+          legend={t("recording.mode.label")}
+          value={settings.recordingMode}
+          options={MODES.map((m) => ({ value: m, label: t(`recording.mode.${m}`) }))}
+          onChange={(recordingMode) => {
+            update({ recordingMode });
+          }}
+        />
+        <p className="settings-hint">{t("recording.mode.hint")}</p>
         <div className="settings-control-row">
           <label htmlFor="recording-format">{t("recording.format.label")}</label>
           <Select

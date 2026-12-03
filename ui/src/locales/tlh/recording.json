@@ -6,7 +6,7 @@
   },
   "menu": {
     "start": "qonghach yItagh…",
-    "startHint": "wa' ta Hoch ghogh, De'wI'vamDaq pollu'",
+    "startHint": "ta DuD, nuvvaD wa' ta pagh",
     "stop": "qonghach yImev"
   },
   "notInVoice": "qonmeH, ghogh Qum He yImuv.",
@@ -18,7 +18,8 @@
     "label": "qonghach",
     "stop": "yImev",
     "slowDisk": "ghogh ghajmey pollaHbe'lu': jan SIbI'be'.",
-    "reconnecting": "rarqa'taH…"
+    "reconnecting": "rarqa'taH…",
+    "tooManyPeople": "nuv law' tlhoy': nuv 32 wa'DIch neH tamey pIm ghaj."
   },
   "dialog": {
     "title": "ja'chuqvam yIqon",
@@ -27,6 +28,13 @@
     "visibility": "qonlIj qaStaHvIS, jabwI'vamDaq Hoch ponglIj pIH REC Degh legh. latlhpu' yIja', 'ej chut ra'chugh chaw'ghach yIpIq.",
     "cancel": "yIqIl",
     "start": "qonghach yItagh"
+  },
+  "mode": {
+    "label": "ta mIw",
+    "mixed": "ta DuD",
+    "mixedHint": "Hoch wa' taDaq tu'lu', motlh ja'chuq ta rur",
+    "perPerson": "nuvvaD wa' ta",
+    "perPersonHint": "ghogh tamey pIm, podcast choHmeH QaQ"
   },
   "format": {
     "label": "mIw",
@@ -50,6 +58,7 @@
     "title": "qonghach pollu'",
     "summary": "{{channel}} · {{duration}} · {{size}}",
     "parts": "{{count}} ngoDmey pollu', 'ej WAV tamey 3.9 GBDaq Qopmoh.",
+    "people": "tamey pollu': {{count}}, nuvvaD wa'.",
     "lowSpace": "qonghach mev, 'ej jan buS neH. pollu'.",
     "writeError": "qonghach mev: {{reason}}. DaH tlheD qonlu'pu'bogh ngoD ta 'aplo'Daq 'oH.",
     "serverRefused": "jabwI' qonghach chaw'be'. DaH tlheD qonghach pollu'.",

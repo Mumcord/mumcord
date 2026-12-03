@@ -1614,6 +1614,12 @@
   },
   "recording": {
     "defaults": "Defaults",
+    "mode": {
+      "label": "Mode",
+      "hint": "Used when you start a recording. One file per person gives separate tracks of the same length for editing.",
+      "mixed": "Mixed file",
+      "perPerson": "One file per person"
+    },
     "format": {
       "label": "Format",
       "hint": "Opus is small; WAV is lossless and large.",

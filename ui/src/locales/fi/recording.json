@@ -6,7 +6,7 @@
   },
   "menu": {
     "start": "Aloita tallennus…",
-    "startHint": "Yksi tiedosto kaikista, tallennettuna tälle tietokoneelle",
+    "startHint": "Yhdistetty tiedosto tai yksi tiedosto henkilöä kohden",
     "stop": "Lopeta tallennus"
   },
   "notInVoice": "Liity puhekanavalle tallentaaksesi.",
@@ -18,7 +18,8 @@
     "label": "Tallennus",
     "stop": "Lopeta",
     "slowDisk": "Osaa äänestä ei voitu tallentaa: asema on liian hidas.",
-    "reconnecting": "Yhdistetään uudelleen…"
+    "reconnecting": "Yhdistetään uudelleen…",
+    "tooManyPeople": "Liian monta henkilöä: vain ensimmäiset 32 tallennetaan erikseen."
   },
   "dialog": {
     "title": "Tallenna tämä puhelu",
@@ -27,6 +28,13 @@
     "visibility": "Kaikki tällä palvelimella näkevät REC-merkin nimesi vieressä, kun tallennat. Kerro asiasta muille ja pyydä heidän suostumuksensa, jos laki sitä vaatii.",
     "cancel": "Peruuta",
     "start": "Aloita tallennus"
+  },
+  "mode": {
+    "label": "Tallennustapa",
+    "mixed": "Yhdistetty tiedosto",
+    "mixedHint": "Kaikki yhdessä tiedostossa, kuten tavallinen puhelutallenne",
+    "perPerson": "Yksi tiedosto henkilöä kohden",
+    "perPersonHint": "Erilliset raidat, hyvä podcastien editointiin"
   },
   "format": {
     "label": "Muoto",
@@ -50,6 +58,7 @@
     "title": "Tallenne tallennettu",
     "summary": "{{channel}} · {{duration}} · {{size}}",
     "parts": "Tallennettu {{count}} osana, koska WAV-tiedostot jaetaan 3,9 GB:n kohdalla.",
+    "people": "Tallennettuja tiedostoja: {{count}}, yksi henkilöä kohden.",
     "lowSpace": "Tallennus pysähtyi, koska asema on lähes täynnä. Tallenne on tallennettu.",
     "writeError": "Tallennus pysähtyi: {{reason}}. Tähän asti tallennettu osa on kansiossa.",
     "serverRefused": "Palvelin ei salli tallennusta. Tähänastinen tallenne tallennettiin.",

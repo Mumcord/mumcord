@@ -1614,6 +1614,12 @@
   },
   "recording": {
     "defaults": "Standardwerte",
+    "mode": {
+      "label": "Modus",
+      "hint": "Gilt, wenn du eine Aufnahme startest. Eine Datei pro Person ergibt getrennte, gleich lange Spuren zum Schneiden.",
+      "mixed": "Gemischte Datei",
+      "perPerson": "Eine Datei pro Person"
+    },
     "format": {
       "label": "Format",
       "hint": "Opus ist klein; WAV ist verlustfrei und groß.",

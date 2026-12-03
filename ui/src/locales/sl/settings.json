@@ -1642,6 +1642,12 @@
   },
   "recording": {
     "defaults": "Privzeto",
+    "mode": {
+      "label": "Način",
+      "hint": "Uporabi se, ko začneš snemanje. Ena datoteka na osebo da ločene sledi enake dolžine za urejanje.",
+      "mixed": "Mešana datoteka",
+      "perPerson": "Ena datoteka na osebo"
+    },
     "format": {
       "label": "Format",
       "hint": "Opus je majhen; WAV je brez izgub in velik.",

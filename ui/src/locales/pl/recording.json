@@ -6,7 +6,7 @@
   },
   "menu": {
     "start": "Rozpocznij nagrywanie…",
-    "startHint": "Jeden plik ze wszystkimi, zapisany na tym komputerze",
+    "startHint": "Plik zmiksowany lub jeden plik na osobę",
     "stop": "Zatrzymaj nagrywanie"
   },
   "notInVoice": "Dołącz do kanału głosowego, aby nagrywać.",
@@ -18,7 +18,8 @@
     "label": "Nagrywanie",
     "stop": "Zatrzymaj",
     "slowDisk": "Nie udało się zapisać części dźwięku: dysk jest zbyt wolny.",
-    "reconnecting": "Ponowne łączenie…"
+    "reconnecting": "Ponowne łączenie…",
+    "tooManyPeople": "Za dużo osób: osobno nagrywanych jest tylko pierwszych 32."
   },
   "dialog": {
     "title": "Nagraj tę rozmowę",
@@ -27,6 +28,13 @@
     "visibility": "Wszyscy na tym serwerze widzą znacznik REC obok twojej nazwy, gdy nagrywasz. Powiedz o tym innym i poproś ich o zgodę tam, gdzie wymaga tego prawo.",
     "cancel": "Anuluj",
     "start": "Rozpocznij nagrywanie"
+  },
+  "mode": {
+    "label": "Tryb nagrywania",
+    "mixed": "Plik zmiksowany",
+    "mixedHint": "Wszyscy w jednym pliku, jak zwykłe nagranie rozmowy",
+    "perPerson": "Jeden plik na osobę",
+    "perPersonHint": "Osobne ścieżki, dobre do montażu podcastów"
   },
   "format": {
     "label": "Format",
@@ -50,6 +58,7 @@
     "title": "Nagranie zapisane",
     "summary": "{{channel}} · {{duration}} · {{size}}",
     "parts": "Zapisano w częściach: {{count}}, ponieważ pliki WAV są dzielone przy 3,9 GB.",
+    "people": "Zapisane pliki: {{count}}, po jednym na osobę.",
     "lowSpace": "Nagrywanie zatrzymało się, bo dysk jest prawie pełny. Nagranie zostało zapisane.",
     "writeError": "Nagrywanie zatrzymało się: {{reason}}. Dotychczas nagrana część jest w folderze.",
     "serverRefused": "Serwer nie zezwala na nagrywanie. Dotychczasowe nagranie zostało zapisane.",

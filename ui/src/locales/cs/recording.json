@@ -6,7 +6,7 @@
   },
   "menu": {
     "start": "Spustit nahrávání…",
-    "startHint": "Jeden soubor se všemi, uložený na tomto počítači",
+    "startHint": "Smíšený soubor nebo jeden soubor na osobu",
     "stop": "Zastavit nahrávání"
   },
   "notInVoice": "Pro nahrávání se připoj do hlasového kanálu.",
@@ -18,7 +18,8 @@
     "label": "Nahrávání",
     "stop": "Zastavit",
     "slowDisk": "Část zvuku se nepodařilo uložit: disk je příliš pomalý.",
-    "reconnecting": "Opětovné připojování…"
+    "reconnecting": "Opětovné připojování…",
+    "tooManyPeople": "Příliš mnoho lidí: odděleně se nahrává jen prvních 32."
   },
   "dialog": {
     "title": "Nahrát tento hovor",
@@ -27,6 +28,13 @@
     "visibility": "Všichni na tomto serveru vidí u tvého jména značku REC, dokud nahráváš. Řekni to ostatním a tam, kde to vyžaduje zákon, požádej o jejich souhlas.",
     "cancel": "Zrušit",
     "start": "Spustit nahrávání"
+  },
+  "mode": {
+    "label": "Režim nahrávání",
+    "mixed": "Smíšený soubor",
+    "mixedHint": "Všichni v jednom souboru, jako běžný záznam hovoru",
+    "perPerson": "Jeden soubor na osobu",
+    "perPersonHint": "Oddělené stopy, vhodné pro střih podcastů"
   },
   "format": {
     "label": "Formát",
@@ -50,6 +58,7 @@
     "title": "Nahrávka uložena",
     "summary": "{{channel}} · {{duration}} · {{size}}",
     "parts": "Uloženo po částech ({{count}}), protože soubory WAV se dělí při 3,9 GB.",
+    "people": "Uložené soubory: {{count}}, jeden na osobu.",
     "lowSpace": "Nahrávání se zastavilo, protože je disk téměř plný. Nahrávka byla uložena.",
     "writeError": "Nahrávání se zastavilo: {{reason}}. Dosud nahraná část je ve složce.",
     "serverRefused": "Server nahrávání nepovoluje. Dosavadní nahrávka byla uložena.",

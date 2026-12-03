@@ -1628,6 +1628,12 @@
   },
   "recording": {
     "defaults": "Predefinições",
+    "mode": {
+      "label": "Modo",
+      "hint": "Usado quando começas uma gravação. Um ficheiro por pessoa dá faixas separadas com a mesma duração para editar.",
+      "mixed": "Ficheiro misturado",
+      "perPerson": "Um ficheiro por pessoa"
+    },
     "format": {
       "label": "Formato",
       "hint": "O Opus é pequeno; o WAV não tem perdas e é grande.",

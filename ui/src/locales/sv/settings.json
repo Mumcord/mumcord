@@ -1614,6 +1614,12 @@
   },
   "recording": {
     "defaults": "Standardvärden",
+    "mode": {
+      "label": "Läge",
+      "hint": "Används när du startar en inspelning. En fil per person ger separata spår av samma längd att redigera.",
+      "mixed": "Mixad fil",
+      "perPerson": "En fil per person"
+    },
     "format": {
       "label": "Format",
       "hint": "Opus är litet; WAV är förlustfritt och stort.",

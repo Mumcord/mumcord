@@ -6,7 +6,7 @@
   },
   "menu": {
     "start": "Alusta salvestamist…",
-    "startHint": "Üks fail kõigiga, salvestatud sellesse arvutisse",
+    "startHint": "Segafail või üks fail inimese kohta",
     "stop": "Lõpeta salvestamine"
   },
   "notInVoice": "Salvestamiseks liitu häälkanaliga.",
@@ -18,7 +18,8 @@
     "label": "Salvestamine",
     "stop": "Lõpeta",
     "slowDisk": "Osa heli jäi salvestamata: ketas on liiga aeglane.",
-    "reconnecting": "Ühendun uuesti…"
+    "reconnecting": "Ühendun uuesti…",
+    "tooManyPeople": "Liiga palju inimesi: eraldi salvestatakse ainult esimesed 32."
   },
   "dialog": {
     "title": "Salvesta see kõne",
@@ -27,6 +28,13 @@
     "visibility": "Kõik selles serveris näevad sinu nime kõrval REC-märki, kuni sa salvestad. Ütle teistele ja küsi nende nõusolekut seal, kus seadus seda nõuab.",
     "cancel": "Loobu",
     "start": "Alusta salvestamist"
+  },
+  "mode": {
+    "label": "Salvestusrežiim",
+    "mixed": "Segafail",
+    "mixedHint": "Kõik ühes failis, nagu tavaline kõnesalvestis",
+    "perPerson": "Üks fail inimese kohta",
+    "perPersonHint": "Eraldi rajad, sobivad taskuhäälingu monteerimiseks"
   },
   "format": {
     "label": "Vorming",
@@ -50,6 +58,7 @@
     "title": "Salvestus talletatud",
     "summary": "{{channel}} · {{duration}} · {{size}}",
     "parts": "Osade arv: {{count}}, sest WAV-failid jagatakse 3,9 GB juures.",
+    "people": "Salvestatud faile: {{count}}, üks inimese kohta.",
     "lowSpace": "Salvestamine peatus, sest ketas on peaaegu täis. Salvestus on talletatud.",
     "writeError": "Salvestamine peatus: {{reason}}. Seni salvestatud osa on kaustas.",
     "serverRefused": "Server ei luba salvestada. Seni salvestatu on talletatud.",

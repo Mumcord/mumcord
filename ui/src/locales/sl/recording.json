@@ -6,7 +6,7 @@
   },
   "menu": {
     "start": "Začni snemati …",
-    "startHint": "Ena datoteka z vsemi, shranjena v tem računalniku",
+    "startHint": "Mešana datoteka ali ena datoteka na osebo",
     "stop": "Ustavi snemanje"
   },
   "notInVoice": "Za snemanje se pridruži glasovnemu kanalu.",
@@ -18,7 +18,8 @@
     "label": "Snemanje",
     "stop": "Ustavi",
     "slowDisk": "Dela zvoka ni bilo mogoče shraniti: pogon je prepočasen.",
-    "reconnecting": "Ponovno povezovanje …"
+    "reconnecting": "Ponovno povezovanje …",
+    "tooManyPeople": "Preveč ljudi: ločeno se snema samo prvih 32."
   },
   "dialog": {
     "title": "Posnemi ta klic",
@@ -27,6 +28,13 @@
     "visibility": "Vsi na tem strežniku vidijo oznako REC ob tvojem imenu, medtem ko snemaš. Povej drugim in jih tam, kjer to zahteva zakon, prosi za soglasje.",
     "cancel": "Prekliči",
     "start": "Začni snemati"
+  },
+  "mode": {
+    "label": "Način snemanja",
+    "mixed": "Mešana datoteka",
+    "mixedHint": "Vsi v eni datoteki, kot običajen posnetek klica",
+    "perPerson": "Ena datoteka na osebo",
+    "perPersonHint": "Ločene sledi, primerne za urejanje podcastov"
   },
   "format": {
     "label": "Format",
@@ -50,6 +58,7 @@
     "title": "Posnetek shranjen",
     "summary": "{{channel}} · {{duration}} · {{size}}",
     "parts": "Shranjeno v delih: {{count}}, ker se datoteke WAV razdelijo pri 3,9 GB.",
+    "people": "Shranjene datoteke: {{count}}, ena na osebo.",
     "lowSpace": "Snemanje se je ustavilo, ker je pogon skoraj poln. Posnetek je shranjen.",
     "writeError": "Snemanje se je ustavilo: {{reason}}. Do zdaj posneti del je v mapi.",
     "serverRefused": "Strežnik ne dovoljuje snemanja. Do zdaj posneti del je shranjen.",

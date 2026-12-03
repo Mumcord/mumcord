@@ -1642,6 +1642,12 @@
   },
   "recording": {
     "defaults": "Numatytieji nustatymai",
+    "mode": {
+      "label": "Režimas",
+      "hint": "Naudojama, kai pradedi įrašymą. Po failą kiekvienam asmeniui suteikia atskirus vienodo ilgio takelius montavimui.",
+      "mixed": "Bendras failas",
+      "perPerson": "Po failą kiekvienam asmeniui"
+    },
     "format": {
       "label": "Formatas",
       "hint": "Opus yra mažas; WAV be nuostolių ir didelis.",

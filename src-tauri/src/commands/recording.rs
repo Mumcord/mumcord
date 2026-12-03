@@ -1,4 +1,4 @@
-//! Call recordings (spec 26, phase A): start, stop, the status for the recording strip, the
+//! Call recordings (spec 26): start, stop, the status for the recording strip, the
 //! "Recording saved" message and the repair of interrupted recordings.
 
 use std::path::{Path, PathBuf};
@@ -6,8 +6,8 @@ use std::sync::Mutex;
 
 use mumcord_engine::Engine;
 use mumcord_engine::recording::{
-    RecordingEnd as EngineEnd, RecordingSaved as EngineSaved, RecordingStartError,
-    RecordingStatus as EngineStatus,
+    RecordingEnd as EngineEnd, RecordingMode as RecordingModeEngine, RecordingSaved as EngineSaved,
+    RecordingStartError, RecordingStatus as EngineStatus,
 };
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -16,7 +16,7 @@ use tauri_specta::Event;
 
 use super::file_dialog;
 use super::files::{path_text, reveal_file};
-use super::settings::RecordingFormat;
+use super::settings::{RecordingFormat, RecordingMode};
 use super::types::{ApiError, ApiResult, ErrorCode};
 
 /// Name of the default folder inside the music folder (FR-26.19).
@@ -49,6 +49,8 @@ pub struct RecordingStatus {
     pub slow_disk: bool,
     /// "Reconnecting…": the connection is lost, the recording continues.
     pub reconnecting: bool,
+    /// "Too many people: only the first 32 are recorded separately." stays until the end.
+    pub too_many_people: bool,
 }
 
 impl From<EngineStatus> for RecordingStatus {
@@ -58,6 +60,7 @@ impl From<EngineStatus> for RecordingStatus {
             bytes: s.bytes as f64,
             slow_disk: s.slow_disk,
             reconnecting: s.reconnecting,
+            too_many_people: s.too_many_people,
         }
     }
 }
@@ -82,12 +85,14 @@ pub enum RecordingEnd {
 #[serde(rename_all = "camelCase")]
 pub struct RecordingSaved {
     pub end: RecordingEnd,
-    /// Name of the folder the file is in, for "Saved to {folder}".
+    /// Name of the folder the file (or the per-person folder) is in, for "Saved to {folder}".
     pub folder_name: String,
     pub channel: String,
     pub duration_ms: f64,
     pub bytes: f64,
     pub files: u32,
+    /// One file per person: `files` counts people, not WAV parts.
+    pub per_person: bool,
     /// Some audio could not be saved because the drive was too slow.
     pub lost_audio: bool,
 }
@@ -107,6 +112,7 @@ impl From<EngineSaved> for RecordingSaved {
             duration_ms: s.duration_ms as f64,
             bytes: s.bytes as f64,
             files: s.files,
+            per_person: s.mode == RecordingModeEngine::PerPerson,
             lost_audio: s.lost_audio,
         }
     }
@@ -223,18 +229,19 @@ pub async fn recording_folder_reset(
     Ok(path_text(&default_folder(&app)?))
 }
 
-/// Starts recording the call on the voice server with the given format into the recordings
-/// folder. `Err` names why not; the consent notice is the UI's business (FR-26.33).
+/// Starts recording the call on the voice server with the given mode and format into the
+/// recordings folder. `Err` names why not; the consent notice is the UI's business (FR-26.33).
 #[tauri::command]
 #[specta::specta]
 pub fn recording_start(
     app: AppHandle,
     engine: State<'_, Engine>,
+    mode: RecordingMode,
     format: RecordingFormat,
 ) -> ApiResult<Result<(), RecordingStartFailure>> {
     let folder = folder(&app, &engine)?;
     Ok(engine
-        .start_recording(&folder, format.into())
+        .start_recording(&folder, format.into(), mode.into())
         .map_err(RecordingStartFailure::from))
 }
 
@@ -302,6 +309,7 @@ mod tests {
             file: PathBuf::from(
                 "/home/a/Music/Mumcord recordings/Home/2026-12-03 14-05 Lobby.opus",
             ),
+            mode: RecordingModeEngine::Mixed,
             files: 1,
             channel: "Lobby".into(),
             duration_ms: 20_000,
@@ -316,5 +324,22 @@ mod tests {
             }
         );
         assert!(saved.lost_audio);
+    }
+
+    #[test]
+    fn a_per_person_recording_names_its_server_folder() {
+        let saved = RecordingSaved::from(EngineSaved {
+            end: EngineEnd::Stopped,
+            file: PathBuf::from("/home/a/Music/Mumcord recordings/Home/2026-12-03 14-05 Lobby"),
+            mode: RecordingModeEngine::PerPerson,
+            files: 3,
+            channel: "Lobby".into(),
+            duration_ms: 20_000,
+            bytes: 480_000,
+            lost_audio: false,
+        });
+        assert_eq!(saved.folder_name, "Home");
+        assert_eq!(saved.files, 3);
+        assert!(saved.per_person);
     }
 }

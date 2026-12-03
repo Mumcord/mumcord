@@ -475,10 +475,10 @@ export const commands = {
 	/**  Goes back to the default folder, offered when the chosen one cannot be used (FR-26.38). */
 	recordingFolderReset: (options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("recording_folder_reset", undefined, options)),
 	/**
-	 *  Starts recording the call on the voice server with the given format into the recordings
-	 *  folder. `Err` names why not; the consent notice is the UI's business (FR-26.33).
+	 *  Starts recording the call on the voice server with the given mode and format into the
+	 *  recordings folder. `Err` names why not; the consent notice is the UI's business (FR-26.33).
 	 */
-	recordingStart: (format: RecordingFormat, options?: InvokeOptions) => typedError<Result<null, RecordingStartFailure>, ApiError>(__TAURI_INVOKE("recording_start", { format }, options)),
+	recordingStart: (mode: RecordingMode, format: RecordingFormat, options?: InvokeOptions) => typedError<Result<null, RecordingStartFailure>, ApiError>(__TAURI_INVOKE("recording_start", { mode, format }, options)),
 	/**  Stops the running recording and saves it; `RecordingSaved` follows. */
 	recordingStop: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("recording_stop", undefined, options)),
 	/**  The running recording, or `null`. */
@@ -5431,15 +5431,20 @@ export type RecordingEnd = { kind: "stopped" } |
 /**  File format of call recordings (spec 26). */
 export type RecordingFormat = "opus" | "wav";
 
+/**  What a call recording writes (spec 26). */
+export type RecordingMode = "mixed" | "perPerson";
+
 /**  A recording ended and was saved (FR-26.35). */
 export type RecordingSaved = {
 	end: RecordingEnd,
-	/**  Name of the folder the file is in, for "Saved to {folder}". */
+	/**  Name of the folder the file (or the per-person folder) is in, for "Saved to {folder}". */
 	folderName: string,
 	channel: string,
 	durationMs: number | null,
 	bytes: number | null,
 	files: number,
+	/**  One file per person: `files` counts people, not WAV parts. */
+	perPerson: boolean,
 	/**  Some audio could not be saved because the drive was too slow. */
 	lostAudio: boolean,
 };
@@ -5461,6 +5466,8 @@ export type RecordingStatus = {
 	slowDisk: boolean,
 	/**  "Reconnecting…": the connection is lost, the recording continues. */
 	reconnecting: boolean,
+	/**  "Too many people: only the first 32 are recorded separately." stays until the end. */
+	tooManyPeople: boolean,
 };
 
 /**
@@ -6197,6 +6204,8 @@ export type Settings = {
 	cameraStripPosition: CameraStripPosition,
 	/**  Global camera hotkey (FR-8.20); `None` is unset. */
 	cameraHotkey: string | null,
+	/**  One mixed file or one file per person (FR-26.13, FR-26.14). */
+	recordingMode: RecordingMode,
 	recordingFormat: RecordingFormat,
 	/**
 	 *  Folder for call recordings; `None` is the default folder (FR-26.19). Read-only here:

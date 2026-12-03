@@ -1614,6 +1614,12 @@
   },
   "recording": {
     "defaults": "Vaikeseaded",
+    "mode": {
+      "label": "Režiim",
+      "hint": "Kasutatakse, kui alustad salvestamist. Üks fail inimese kohta annab monteerimiseks eraldi ühepikkused rajad.",
+      "mixed": "Segafail",
+      "perPerson": "Üks fail inimese kohta"
+    },
     "format": {
       "label": "Vorming",
       "hint": "Opus on väike; WAV on kadudeta ja suur.",

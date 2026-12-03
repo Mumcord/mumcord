@@ -6,7 +6,7 @@
   },
   "menu": {
     "start": "Sākt ierakstīšanu…",
-    "startHint": "Viens fails ar visiem, saglabāts šajā datorā",
+    "startHint": "Kopīgs fails vai viens fails katrai personai",
     "stop": "Apturēt ierakstīšanu"
   },
   "notInVoice": "Pievienojies balss kanālam, lai ierakstītu.",
@@ -18,7 +18,8 @@
     "label": "Ierakstīšana",
     "stop": "Apturēt",
     "slowDisk": "Daļa audio netika saglabāta: disks ir pārāk lēns.",
-    "reconnecting": "Notiek atkārtota savienošana…"
+    "reconnecting": "Notiek atkārtota savienošana…",
+    "tooManyPeople": "Pārāk daudz cilvēku: atsevišķi tiek ierakstīti tikai pirmie 32."
   },
   "dialog": {
     "title": "Ierakstīt šo zvanu",
@@ -27,6 +28,13 @@
     "visibility": "Visi šajā serverī redz REC atzīmi pie tava vārda, kamēr ieraksti. Pastāsti citiem un lūdz viņu piekrišanu, ja to prasa likums.",
     "cancel": "Atcelt",
     "start": "Sākt ierakstīšanu"
+  },
+  "mode": {
+    "label": "Ierakstīšanas režīms",
+    "mixed": "Kopīgs fails",
+    "mixedHint": "Visi vienā failā, kā parasts zvana ieraksts",
+    "perPerson": "Viens fails katrai personai",
+    "perPersonHint": "Atsevišķi celiņi, ērti podkāstu montāžai"
   },
   "format": {
     "label": "Formāts",
@@ -50,6 +58,7 @@
     "title": "Ieraksts saglabāts",
     "summary": "{{channel}} · {{duration}} · {{size}}",
     "parts": "Saglabāts daļās: {{count}}, jo WAV faili tiek dalīti pie 3,9 GB.",
+    "people": "Saglabātie faili: {{count}}, pa vienam katrai personai.",
     "lowSpace": "Ierakstīšana apstājās, jo disks ir gandrīz pilns. Ieraksts tika saglabāts.",
     "writeError": "Ierakstīšana apstājās: {{reason}}. Līdz šim ierakstītā daļa ir mapē.",
     "serverRefused": "Serveris neļauj ierakstīt. Līdz šim ierakstītais tika saglabāts.",

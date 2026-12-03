@@ -1628,6 +1628,12 @@
   },
   "recording": {
     "defaults": "Implicite",
+    "mode": {
+      "label": "Mod",
+      "hint": "Folosit când pornești o înregistrare. Un fișier pentru fiecare persoană oferă piste separate de aceeași lungime pentru editare.",
+      "mixed": "Fișier mixat",
+      "perPerson": "Un fișier pentru fiecare persoană"
+    },
     "format": {
       "label": "Format",
       "hint": "Opus e mic; WAV e fără pierderi și mare.",

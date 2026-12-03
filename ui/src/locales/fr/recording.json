@@ -6,7 +6,7 @@
   },
   "menu": {
     "start": "Démarrer l’enregistrement…",
-    "startHint": "Un seul fichier avec tout le monde, enregistré sur cet ordinateur",
+    "startHint": "Fichier mixé ou un fichier par personne",
     "stop": "Arrêter l’enregistrement"
   },
   "notInVoice": "Rejoins un salon vocal pour enregistrer.",
@@ -18,7 +18,8 @@
     "label": "Enregistrement",
     "stop": "Arrêter",
     "slowDisk": "Une partie de l’audio n’a pas pu être sauvegardée : le disque est trop lent.",
-    "reconnecting": "Reconnexion…"
+    "reconnecting": "Reconnexion…",
+    "tooManyPeople": "Trop de personnes : seules les 32 premières sont enregistrées séparément."
   },
   "dialog": {
     "title": "Enregistrer cet appel",
@@ -27,6 +28,13 @@
     "visibility": "Tout le monde sur ce serveur voit un marqueur REC à côté de ton nom pendant que tu enregistres. Préviens les autres et demande leur consentement là où la loi l’exige.",
     "cancel": "Annuler",
     "start": "Démarrer l’enregistrement"
+  },
+  "mode": {
+    "label": "Mode d’enregistrement",
+    "mixed": "Fichier mixé",
+    "mixedHint": "Tout le monde dans un fichier, comme un enregistrement d’appel normal",
+    "perPerson": "Un fichier par personne",
+    "perPersonHint": "Pistes séparées, idéal pour monter des podcasts"
   },
   "format": {
     "label": "Format",
@@ -50,6 +58,7 @@
     "title": "Enregistrement sauvegardé",
     "summary": "{{channel}} · {{duration}} · {{size}}",
     "parts": "Sauvegardé en {{count}} parties, car les fichiers WAV sont découpés à 3,9 Go.",
+    "people": "Fichiers enregistrés : {{count}}, un par personne.",
     "lowSpace": "L’enregistrement s’est arrêté, car le disque est presque plein. Il a été sauvegardé.",
     "writeError": "L’enregistrement s’est arrêté : {{reason}}. La partie enregistrée jusque-là se trouve dans le dossier.",
     "serverRefused": "Le serveur n’autorise pas l’enregistrement. L’enregistrement réalisé jusque-là a été sauvegardé.",

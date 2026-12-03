@@ -6,7 +6,7 @@
   },
   "menu": {
     "start": "Starta inspelning…",
-    "startHint": "En fil med alla, sparad på den här datorn",
+    "startHint": "Mixad fil eller en fil per person",
     "stop": "Stoppa inspelning"
   },
   "notInVoice": "Gå med i en röstkanal för att spela in.",
@@ -18,7 +18,8 @@
     "label": "Inspelning",
     "stop": "Stoppa",
     "slowDisk": "En del av ljudet kunde inte sparas: enheten är för långsam.",
-    "reconnecting": "Ansluter igen…"
+    "reconnecting": "Ansluter igen…",
+    "tooManyPeople": "För många personer: bara de första 32 spelas in separat."
   },
   "dialog": {
     "title": "Spela in det här samtalet",
@@ -27,6 +28,13 @@
     "visibility": "Alla på den här servern ser en REC-markering bredvid ditt namn medan du spelar in. Berätta det för de andra och be om deras samtycke där lagen kräver det.",
     "cancel": "Avbryt",
     "start": "Starta inspelning"
+  },
+  "mode": {
+    "label": "Inspelningsläge",
+    "mixed": "Mixad fil",
+    "mixedHint": "Alla i en fil, som en vanlig samtalsinspelning",
+    "perPerson": "En fil per person",
+    "perPersonHint": "Separata spår, bra för att redigera poddar"
   },
   "format": {
     "label": "Format",
@@ -50,6 +58,7 @@
     "title": "Inspelning sparad",
     "summary": "{{channel}} · {{duration}} · {{size}}",
     "parts": "Sparad i {{count}} delar, eftersom WAV-filer delas vid 3,9 GB.",
+    "people": "Sparade filer: {{count}}, en per person.",
     "lowSpace": "Inspelningen stoppades eftersom enheten nästan är full. Den sparades.",
     "writeError": "Inspelningen stoppades: {{reason}}. Den hittills inspelade delen finns i mappen.",
     "serverRefused": "Servern tillåter inte inspelning. Inspelningen hittills sparades.",

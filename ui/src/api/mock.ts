@@ -536,6 +536,7 @@ const DEFAULT_SETTINGS: Settings = {
   remoteControlMicrophone: false,
   remoteTalkLimitSecs: 120,
   remoteControlNotice: true,
+  recordingMode: "mixed",
   recordingFormat: "opus",
   recordingFolder: null,
   recordingAskBeforeStart: true,
@@ -1864,6 +1865,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   }
 
   let recordingTimer = 0;
+  let recordingPerPerson = false;
   function emit<K extends EventName>(event: K, payload: EventPayloads[K]): void {
     dispatch(event, payload);
     if (
@@ -4858,8 +4860,9 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     recordingFolder: () => Promise.resolve("~/Music/Mumcord recordings"),
     recordingFolderChoose: () => Promise.resolve(null),
     recordingFolderReset: () => Promise.resolve("~/Music/Mumcord recordings"),
-    recordingStart: () => {
+    recordingStart: (mode) => {
       // The mock records nothing; it only runs the strip's clock (spec 26).
+      recordingPerPerson = mode === "perPerson";
       const started = Date.now();
       const tick = () => {
         emit("recordingChanged", {
@@ -4868,6 +4871,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
             bytes: 0,
             slowDisk: false,
             reconnecting: false,
+            tooManyPeople: false,
           },
         });
       };
@@ -4884,7 +4888,9 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         channel: "Lobby",
         durationMs: 2_530_000,
         bytes: 39_845_888,
-        files: 1,
+        // Per person: the user, Jonas and Mira in the Lobby.
+        files: recordingPerPerson ? 3 : 1,
+        perPerson: recordingPerPerson,
         lostAudio: false,
       });
       return Promise.resolve(null);

@@ -6,7 +6,7 @@
   },
   "menu": {
     "start": "Iniciar grabación…",
-    "startHint": "Un solo archivo con todos, guardado en este ordenador",
+    "startHint": "Archivo mezclado o un archivo por persona",
     "stop": "Detener grabación"
   },
   "notInVoice": "Únete a un canal de voz para grabar.",
@@ -18,7 +18,8 @@
     "label": "Grabación",
     "stop": "Detener",
     "slowDisk": "No se pudo guardar parte del audio: el disco es demasiado lento.",
-    "reconnecting": "Reconectando…"
+    "reconnecting": "Reconectando…",
+    "tooManyPeople": "Demasiadas personas: solo las primeras 32 se graban por separado."
   },
   "dialog": {
     "title": "Grabar esta llamada",
@@ -27,6 +28,13 @@
     "visibility": "Todos en este servidor ven una marca REC junto a tu nombre mientras grabas. Avisa a los demás y pide su consentimiento donde la ley lo exija.",
     "cancel": "Cancelar",
     "start": "Iniciar grabación"
+  },
+  "mode": {
+    "label": "Modo de grabación",
+    "mixed": "Archivo mezclado",
+    "mixedHint": "Todos en un archivo, como una grabación de llamada normal",
+    "perPerson": "Un archivo por persona",
+    "perPersonHint": "Pistas separadas, ideales para editar pódcasts"
   },
   "format": {
     "label": "Formato",
@@ -50,6 +58,7 @@
     "title": "Grabación guardada",
     "summary": "{{channel}} · {{duration}} · {{size}}",
     "parts": "Guardada en {{count}} partes, porque los archivos WAV se dividen a los 3,9 GB.",
+    "people": "Archivos guardados: {{count}}, uno por persona.",
     "lowSpace": "La grabación se detuvo porque el disco está casi lleno. Se ha guardado.",
     "writeError": "La grabación se detuvo: {{reason}}. La parte grabada hasta ahora está en la carpeta.",
     "serverRefused": "El servidor no permite grabar. La grabación hecha hasta ahora se ha guardado.",

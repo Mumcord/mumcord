@@ -1642,6 +1642,12 @@
   },
   "recording": {
     "defaults": "Ustawienia domyślne",
+    "mode": {
+      "label": "Tryb",
+      "hint": "Używany, gdy zaczynasz nagrywanie. Jeden plik na osobę daje osobne ścieżki tej samej długości do montażu.",
+      "mixed": "Plik zmiksowany",
+      "perPerson": "Jeden plik na osobę"
+    },
     "format": {
       "label": "Format",
       "hint": "Opus jest mały; WAV jest bezstratny i duży.",

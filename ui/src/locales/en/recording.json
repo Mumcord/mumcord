@@ -6,7 +6,7 @@
   },
   "menu": {
     "start": "Start recording…",
-    "startHint": "One file with everyone, saved on this computer",
+    "startHint": "Mixed file or one file per person",
     "stop": "Stop recording"
   },
   "notInVoice": "Join a voice channel to record.",
@@ -18,7 +18,8 @@
     "label": "Recording",
     "stop": "Stop",
     "slowDisk": "Some audio could not be saved: the drive is too slow.",
-    "reconnecting": "Reconnecting…"
+    "reconnecting": "Reconnecting…",
+    "tooManyPeople": "Too many people: only the first 32 are recorded separately."
   },
   "dialog": {
     "title": "Record this call",
@@ -27,6 +28,13 @@
     "visibility": "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it.",
     "cancel": "Cancel",
     "start": "Start recording"
+  },
+  "mode": {
+    "label": "Recording mode",
+    "mixed": "Mixed file",
+    "mixedHint": "Everyone in one file, like a normal call recording",
+    "perPerson": "One file per person",
+    "perPersonHint": "Separate tracks, good for editing podcasts"
   },
   "format": {
     "label": "Format",
@@ -50,6 +58,7 @@
     "title": "Recording saved",
     "summary": "{{channel}} · {{duration}} · {{size}}",
     "parts": "Saved in {{count}} parts, because WAV files are split at 3.9 GB.",
+    "people": "Files saved: {{count}}, one per person.",
     "lowSpace": "The recording stopped because the drive is almost full. It was saved.",
     "writeError": "The recording stopped: {{reason}}. The part recorded so far is in the folder.",
     "serverRefused": "The server does not allow recording. The recording so far was saved.",

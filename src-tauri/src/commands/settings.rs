@@ -401,6 +401,13 @@ mirror_enum! {
     }
 }
 mirror_enum! {
+    /// What a call recording writes (spec 26).
+    RecordingMode => RecordingMode {
+        #[serde(rename = "mixed")] Mixed,
+        #[serde(rename = "perPerson")] PerPerson,
+    }
+}
+mirror_enum! {
     /// File format of call recordings (spec 26).
     RecordingFormat => RecordingFormat {
         #[serde(rename = "opus")] Opus,
@@ -961,6 +968,8 @@ pub struct Settings {
     pub camera_strip_position: CameraStripPosition,
     /// Global camera hotkey (FR-8.20); `None` is unset.
     pub camera_hotkey: Option<String>,
+    /// One mixed file or one file per person (FR-26.13, FR-26.14).
+    pub recording_mode: RecordingMode,
     pub recording_format: RecordingFormat,
     /// Folder for call recordings; `None` is the default folder (FR-26.19). Read-only here:
     /// only `recording_folder_choose` changes it, so a script in the page cannot point
@@ -1150,6 +1159,7 @@ impl Settings {
             camera_reduce_motion: s.camera_reduce_motion.into(),
             camera_strip_position: s.camera_strip_position.into(),
             camera_hotkey: s.camera_hotkey.clone(),
+            recording_mode: s.recording_mode.into(),
             recording_format: s.recording_format.into(),
             recording_folder: s.recording_folder.clone(),
             recording_ask_before_start: s.recording_ask_before_start,
@@ -1349,6 +1359,7 @@ impl Settings {
         s.camera_reduce_motion = self.camera_reduce_motion.into();
         s.camera_strip_position = self.camera_strip_position.into();
         s.camera_hotkey = self.camera_hotkey.clone().filter(|key| !key.is_empty());
+        s.recording_mode = self.recording_mode.into();
         s.recording_format = self.recording_format.into();
         s.recording_ask_before_start = self.recording_ask_before_start;
         s.recording_notice_confirmed = self.recording_notice_confirmed;

@@ -4,6 +4,7 @@ import { announce } from "../../a11y";
 import {
   getApi,
   type RecordingFormat,
+  type RecordingMode,
   type RecordingStartFailure,
   type RecordingStatus,
 } from "../../api";
@@ -57,15 +58,22 @@ export function RecordingStrip() {
 function StripBody({ status }: { status: RecordingStatus }) {
   const { t } = useTranslation("recording");
   const [stopping, setStopping] = useState(false);
-  const warning = status.reconnecting
-    ? t("strip.reconnecting")
-    : status.slowDisk
-      ? t("strip.slowDisk")
-      : null;
-  // Warnings are announced once, the running time never (5.3).
+  const warnings = [
+    status.reconnecting ? t("strip.reconnecting") : null,
+    status.slowDisk ? t("strip.slowDisk") : null,
+    status.tooManyPeople ? t("strip.tooManyPeople") : null,
+  ].filter((w) => w !== null);
+  // Each warning is announced once, the running time never (5.3).
+  const announced = useRef(new Set<string>());
+  const shown = warnings.join("\n");
   useEffect(() => {
-    if (warning) announce(warning);
-  }, [warning]);
+    for (const warning of shown.split("\n")) {
+      if (warning && !announced.current.has(warning)) {
+        announced.current.add(warning);
+        announce(warning);
+      }
+    }
+  }, [shown]);
   return (
     <div className="recording-strip" role="group" aria-label={t("strip.label")}>
       <div className="recording-strip__row">
@@ -87,20 +95,22 @@ function StripBody({ status }: { status: RecordingStatus }) {
           {t("strip.stop")}
         </button>
       </div>
-      {warning ? (
-        <div className="recording-strip__warning">
+      {warnings.map((warning) => (
+        <div key={warning} className="recording-strip__warning">
           <span aria-hidden="true">⚠</span> {warning}
         </div>
-      ) : null}
+      ))}
     </div>
   );
 }
 
 const FORMATS: readonly RecordingFormat[] = ["opus", "wav"];
+const MODES: readonly RecordingMode[] = ["mixed", "perPerson"];
 
-/** "Record this call" (mockup state 1). Phase A has only the mixed file, so no mode cards. */
+/** "Record this call" (mockup state 1): mode cards, format and folder, the visibility line. */
 function RecordDialog() {
   const { t } = useTranslation("recording");
+  const [mode, setMode] = useState<RecordingMode>("mixed");
   const [format, setFormat] = useState<RecordingFormat>("opus");
   const [folder, setFolder] = useState("");
   const [error, setError] = useState<RecordingStartFailure | null>(null);
@@ -116,6 +126,7 @@ function RecordDialog() {
     startButton.current?.focus();
     const api = getApi();
     void api.settingsGet().then((s) => {
+      setMode(s.recordingMode);
       setFormat(s.recordingFormat);
     });
     void api.recordingFolder().then(setFolder);
@@ -123,7 +134,7 @@ function RecordDialog() {
 
   const start = async () => {
     setBusy(true);
-    const failure = await startRecording(format);
+    const failure = await startRecording(mode, format);
     setBusy(false);
     if (failure) setError(failure);
     else close();
@@ -137,6 +148,37 @@ function RecordDialog() {
       onClose={close}
       className="recording-dialog"
     >
+      <fieldset className="recording-dialog__modes">
+        <legend className="recording-dialog__label">{t("mode.label")}</legend>
+        {MODES.map((m) => (
+          <label
+            key={m}
+            htmlFor={`recording-mode-${m}`}
+            className={`recording-dialog__mode${mode === m ? " recording-dialog__mode--on" : ""}`}
+          >
+            <input
+              id={`recording-mode-${m}`}
+              type="radio"
+              name="recording-mode"
+              value={m}
+              aria-labelledby={`recording-mode-${m}-title`}
+              checked={mode === m}
+              aria-describedby={`recording-mode-${m}-hint`}
+              onChange={() => {
+                setMode(m);
+              }}
+            />
+            <span className="recording-dialog__mode-text">
+              <span className="recording-dialog__mode-title" id={`recording-mode-${m}-title`}>
+                {t(`mode.${m}`)}
+              </span>
+              <span className="recording-dialog__mode-hint" id={`recording-mode-${m}-hint`}>
+                {t(`mode.${m}Hint`)}
+              </span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
       <div className="recording-dialog__label" id="recording-format-label">
         {t("dialog.formatAndFolder")}
       </div>
@@ -285,7 +327,8 @@ function RecordingMessage() {
           size: formatBytes(saved.bytes ?? 0),
         }),
       ];
-      if (saved.files > 1) lines.push(t("saved.parts", { count: saved.files }));
+      if (saved.perPerson) lines.push(t("saved.people", { count: saved.files }));
+      else if (saved.files > 1) lines.push(t("saved.parts", { count: saved.files }));
       switch (saved.end.kind) {
         case "lowSpace":
           lines.push(t("saved.lowSpace"));

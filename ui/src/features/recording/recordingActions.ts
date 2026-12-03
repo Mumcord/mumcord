@@ -1,5 +1,10 @@
 import { announce } from "../../a11y";
-import { getApi, type RecordingFormat, type RecordingStartFailure } from "../../api";
+import {
+  getApi,
+  type RecordingFormat,
+  type RecordingMode,
+  type RecordingStartFailure,
+} from "../../api";
 import { i18n } from "../../i18n";
 import { getRecording, setPrompt, setStarted } from "./recordingStore";
 
@@ -24,7 +29,7 @@ export async function toggleRecording(source: RecordingSource): Promise<void> {
     return;
   }
   if (direct) {
-    const failure = await startRecording(settings.recordingFormat);
+    const failure = await startRecording(settings.recordingMode, settings.recordingFormat);
     if (failure) setPrompt({ kind: "failed", failure });
     return;
   }
@@ -41,15 +46,16 @@ export async function confirmNotice(then: "dialog" | "start"): Promise<void> {
     return;
   }
   setPrompt({ kind: "none" });
-  const failure = await startRecording(saved.recordingFormat);
+  const failure = await startRecording(saved.recordingMode, saved.recordingFormat);
   if (failure) setPrompt({ kind: "failed", failure });
 }
 
-/** Starts with `format`; returns why it could not start, or `null`. */
+/** Starts with `mode` and `format`; returns why it could not start, or `null`. */
 export async function startRecording(
+  mode: RecordingMode,
   format: RecordingFormat,
 ): Promise<RecordingStartFailure | null> {
-  const result = await getApi().recordingStart(format);
+  const result = await getApi().recordingStart(mode, format);
   if ("Err" in result) return result.Err;
   setStarted();
   announce(i18n.t("announce.started", { ns: "recording" }));

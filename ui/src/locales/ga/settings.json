@@ -1656,6 +1656,12 @@
   },
   "recording": {
     "defaults": "Réamhshocruithe",
+    "mode": {
+      "label": "Mód",
+      "hint": "Úsáidtear é nuair a thosaíonn tú taifeadadh. Tugann comhad amháin in aghaidh an duine rianta ar leith den fhad céanna le cur in eagar.",
+      "mixed": "Comhad measctha",
+      "perPerson": "Comhad amháin in aghaidh an duine"
+    },
     "format": {
       "label": "Formáid",
       "hint": "Tá Opus beag; tá WAV gan chaillteanas agus mór.",

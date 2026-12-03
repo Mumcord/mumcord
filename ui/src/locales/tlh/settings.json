@@ -1600,6 +1600,12 @@
   },
   "recording": {
     "defaults": "motlhmey",
+    "mode": {
+      "label": "mIw",
+      "hint": "ta DataghDI' lo'lu'. nuvvaD wa' ta DawIvchugh, choHmeH ghogh tamey pIm DaSuq; Hoch tamey nI'taHghach rap.",
+      "mixed": "ta DuD",
+      "perPerson": "nuvvaD wa' ta"
+    },
     "format": {
       "label": "mIw",
       "hint": "Opus mach; WAV Hegh tlhoy' 'ej tIn.",

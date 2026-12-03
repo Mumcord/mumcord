@@ -1656,6 +1656,12 @@
   },
   "recording": {
     "defaults": "Default",
+    "mode": {
+      "label": "Mod",
+      "hint": "Jintuża meta tibda reġistrazzjoni. Fajl wieħed għal kull persuna jagħti binarji separati tal-istess tul għall-editjar.",
+      "mixed": "Fajl imħallat",
+      "perPerson": "Fajl wieħed għal kull persuna"
+    },
     "format": {
       "label": "Format",
       "hint": "Opus huwa żgħir; WAV huwa bla telf u kbir.",

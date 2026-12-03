@@ -6,7 +6,7 @@
   },
   "menu": {
     "start": "开始录音…",
-    "startHint": "所有人的声音录入一个文件，保存在此电脑上",
+    "startHint": "混合文件或每人一个文件",
     "stop": "停止录音"
   },
   "notInVoice": "加入语音频道后才能录音。",
@@ -18,7 +18,8 @@
     "label": "录音",
     "stop": "停止",
     "slowDisk": "部分音频未能保存：磁盘太慢。",
-    "reconnecting": "正在重新连接…"
+    "reconnecting": "正在重新连接…",
+    "tooManyPeople": "人数过多：只有前 32 人会被单独录制。"
   },
   "dialog": {
     "title": "录制此通话",
@@ -27,6 +28,13 @@
     "visibility": "你录音期间，此服务器上的所有人都会在你的名字旁看到 REC 标记。请告知其他人，并在法律要求时征得他们的同意。",
     "cancel": "取消",
     "start": "开始录音"
+  },
+  "mode": {
+    "label": "录制模式",
+    "mixed": "混合文件",
+    "mixedHint": "所有人在一个文件中，就像普通的通话录音",
+    "perPerson": "每人一个文件",
+    "perPersonHint": "独立音轨，适合剪辑播客"
   },
   "format": {
     "label": "格式",
@@ -50,6 +58,7 @@
     "title": "录音已保存",
     "summary": "{{channel}} · {{duration}} · {{size}}",
     "parts": "已分成 {{count}} 个部分保存，因为 WAV 文件在 3.9 GB 处拆分。",
+    "people": "已保存文件：{{count}} 个，每人一个。",
     "lowSpace": "磁盘几乎已满，录音已停止。录音已保存。",
     "writeError": "录音已停止：{{reason}}。目前已录制的部分在文件夹中。",
     "serverRefused": "服务器不允许录音。此前的录音已保存。",

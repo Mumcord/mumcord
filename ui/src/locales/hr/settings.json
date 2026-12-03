@@ -1628,6 +1628,12 @@
   },
   "recording": {
     "defaults": "Zadane postavke",
+    "mode": {
+      "label": "Način",
+      "hint": "Koristi se kad pokreneš snimanje. Jedna datoteka po osobi daje zasebne trake iste duljine za montažu.",
+      "mixed": "Miješana datoteka",
+      "perPerson": "Jedna datoteka po osobi"
+    },
     "format": {
       "label": "Format",
       "hint": "Opus je malen; WAV je bez gubitaka i velik.",

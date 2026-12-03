@@ -1600,6 +1600,12 @@
   },
   "recording": {
     "defaults": "默认设置",
+    "mode": {
+      "label": "模式",
+      "hint": "开始录制时使用。每人一个文件会生成长度相同的独立音轨，便于剪辑。",
+      "mixed": "混合文件",
+      "perPerson": "每人一个文件"
+    },
     "format": {
       "label": "格式",
       "hint": "Opus 体积小；WAV 无损但体积大。",
