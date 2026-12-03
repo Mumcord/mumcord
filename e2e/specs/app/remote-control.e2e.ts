@@ -230,6 +230,14 @@ describe("remote control from the command line (spec 23 phase A, #865)", () => {
     expect((await rpc("unmute")).code).toBe(0);
     await expectMuted(false);
     expect((await rpc("status", "muted")).stdout).toBe("false\n");
+    // Like the mute button: unmuting while deafened undeafens too.
+    expect((await rpc("deaf")).code).toBe(0);
+    await expectMuted(true);
+    expect((await rpc("status", "deafened")).stdout).toBe("true\n");
+    await sleep(300);
+    expect((await rpc("unmute")).code).toBe(0);
+    await expectMuted(false);
+    expect((await rpc("status", "deafened")).stdout).toBe("false\n");
     expect((await rpc("starttalking")).code).toBe(0);
     expect((await rpc("status", "remote_talk")).stdout).toBe("true\n");
     expect((await rpc("stoptalking")).code).toBe(0);

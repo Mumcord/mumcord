@@ -65,6 +65,11 @@ const MUTED: OwnMuteState = OwnMuteState {
     deafened: false,
 };
 
+const DEAF: OwnMuteState = OwnMuteState {
+    muted: true,
+    deafened: true,
+};
+
 fn settings(enabled: bool, microphone: bool) -> Settings {
     Settings {
         remote_control: enabled,
@@ -253,6 +258,24 @@ async fn a_remote_unmute_shows_one_notice_per_ten_seconds() {
         [RemoteNoticeKind::Unmuted],
         "five pairs, one notice (AC-23.5)"
     );
+}
+
+/// The mute button sends "unmute" while deafened, and that undeafens too; the remote command
+/// does exactly the same and says so (FR-23.20, FR-23.37).
+#[tokio::test(flavor = "multi_thread")]
+async fn unmuting_while_deafened_undeafens_like_the_button() {
+    for command in [Command::Unmute, Command::ToggleMute] {
+        let s = setup(&settings(true, true), None);
+        s.set_voice(DEAF);
+        assert_eq!(s.exit(command).await, 0, "{command:?}");
+        assert_eq!(
+            *s.fake.changes.lock().expect("lock"),
+            [VoiceChange::Mute(false)],
+            "{command:?} sends what the button sends"
+        );
+        assert_eq!(s.voice(), OwnMuteState::default(), "{command:?}");
+        assert_eq!(s.notices(), [RemoteNoticeKind::Unmuted], "{command:?}");
+    }
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -698,6 +721,11 @@ mod over_dbus {
             assert_eq!(call(&client, method, &()).await, not_allowed, "{method}");
         }
         assert!(s.voice().muted, "refusals change nothing");
+        s.set_voice(DEAF);
+        for method in ["Unmute", "ToggleMute"] {
+            assert_eq!(call(&client, method, &()).await, not_allowed, "{method}");
+        }
+        assert_eq!(s.voice(), DEAF, "unmuting while deafened opens too");
         assert_eq!(call(&client, "StopTalking", &()).await, Ok(()));
         for method in ["ShowWindow", "HideWindow", "ToggleWindow"] {
             assert_eq!(call(&client, method, &()).await, Ok(()), "{method}");
@@ -708,7 +736,12 @@ mod over_dbus {
         );
 
         s.remote.apply_settings(&settings(true, true));
-        s.set_voice(OwnMuteState::default());
+        for method in ["Unmute", "ToggleMute"] {
+            s.set_voice(DEAF);
+            next_server_slot().await;
+            assert_eq!(call(&client, method, &()).await, Ok(()), "{method}");
+            assert_eq!(s.voice(), OwnMuteState::default(), "{method} undeafens too");
+        }
         assert_eq!(call(&client, "StartTalking", &()).await, Ok(()));
         assert!(s.talking() && s.held());
         assert_eq!(call(&client, "StopTalking", &()).await, Ok(()));

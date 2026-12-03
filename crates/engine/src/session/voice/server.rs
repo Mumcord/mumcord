@@ -425,6 +425,22 @@ mod tests {
         assert_eq!(engine.voice_server(), None, "no voice was started");
     }
 
+    /// Like the mute button, unmuting while deafened undeafens too (FR-1.22, FR-23.20).
+    #[tokio::test]
+    async fn remote_unmute_while_deafened_undeafens() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let (engine, _rx) = Engine::new(
+            dir.path(),
+            crate::SecretStore::in_memory(),
+            tokio::runtime::Handle::current(),
+        )
+        .expect("engine");
+        engine.set_self_mute_in_voice(true).expect("mute");
+        engine.set_self_deaf_in_voice(true).expect("deafen");
+        engine.set_self_mute_in_voice(false).expect("unmute");
+        assert_eq!(engine.own_mute_state(), OwnMuteState::default());
+    }
+
     #[test]
     fn fresh_connect_is_read_only_unless_the_setting_is_off() {
         let own = OwnVoice {
