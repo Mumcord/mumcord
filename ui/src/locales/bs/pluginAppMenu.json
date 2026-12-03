@@ -1,0 +1,9 @@
+{
+  "pluginsGroup": "Dodaci",
+  "moreItems": "Još dodataka",
+  "subline": "{{plugin}} · Nezvanično",
+  "sublineOfficial": "{{plugin}}",
+  "footer": "Stavke dodataka uvijek prikazuju naziv dodatka. Upravljaj njima u Postavke → Dodaci.",
+  "paletteItem": "{{plugin}}: {{label}}",
+  "disabledRestarting": "Ponovno pokretanje nakon problema, pokušaj ponovo za trenutak"
+}

@@ -1,0 +1,63 @@
+{
+  "follow": "Prati",
+  "unsupported": "Praćenje kanala zahtijeva server s verzijom 1.4 ili novijom.",
+  "unread_one": "{{count}} nepročitana poruka",
+  "unread_few": "{{count}} nepročitane poruke",
+  "unread_other": "{{count}} nepročitanih poruka",
+  "errors": {
+    "denied": "Server ti ne dozvoljava da pratiš ovaj kanal.",
+    "limit": "Ne možeš pratiti više kanala na ovom serveru. Prvo prestani pratiti neki drugi kanal.",
+    "tooOld": "Ovaj server je prestar za praćenje kanala (potrebna je verzija 1.4 ili novija).",
+    "notConnected": "Nisi povezan/a sa serverom.",
+    "generic": "Praćenje ovog kanala nije uspjelo. Pokušaj ponovo."
+  },
+  "dm": {
+    "unknown": "Nepoznata osoba"
+  },
+  "notify": {
+    "channel": "{{name}} u kanalu {{channel}}: {{text}}",
+    "private": "{{name}} (privatno): {{text}}",
+    "more_one": "još {{count}} nova poruka",
+    "more_few": "još {{count}} nove poruke",
+    "more_other": "još {{count}} novih poruka",
+    "channelOn": "{{name}} u kanalu {{channel}} na serveru {{server}}: {{text}}",
+    "privateOn": "{{name}} (privatno, {{server}}): {{text}}"
+  },
+  "history": {
+    "clear": "Obriši historiju",
+    "title": "Obrisati historiju?",
+    "body": "Ovo trajno briše sačuvane poruke ovog razgovora s ovog računara. Druge osobe zadržavaju svoje kopije. Njihove kopije se neće ponovo sinhronizovati na ovaj računar.",
+    "confirm": "Obriši historiju",
+    "cancel": "Otkaži",
+    "failed": "Historija se nije mogla obrisati. Pokušaj ponovo."
+  },
+  "star": {
+    "follow": "Prati kanal {{channel}}",
+    "unfollow": "Prestani pratiti kanal {{channel}}"
+  },
+  "all": {
+    "menu": "Opcije servera {{server}}",
+    "menuLabel": "Opcije servera",
+    "follow": "Prati sve kanale",
+    "unfollow": "Prestani pratiti sve kanale",
+    "working": "Praćenje kanala…",
+    "followed_one": "Praćen {{count}} kanal.",
+    "followed_few": "Praćena {{count}} kanala.",
+    "followed_other": "Praćeno {{count}} kanala.",
+    "skipped_one": "{{count}} preskočen: {{reasons}}.",
+    "skipped_few": "{{count}} preskočena: {{reasons}}.",
+    "skipped_other": "{{count}} preskočeno: {{reasons}}.",
+    "limit": "dostignuto ograničenje",
+    "notAllowed": "nije dozvoljeno",
+    "noAnswer": "nema odgovora od servera",
+    "unfollowed": "Više ne pratiš nijedan kanal.",
+    "failed": "Praćenje svih kanala nije uspjelo. Pokušaj ponovo.",
+    "dismiss": "Odbaci",
+    "unfollowFailed": "Prestanak praćenja svih kanala nije uspio. Pokušaj ponovo."
+  },
+  "mention": "sadrži spominjanje tebe",
+  "header": {
+    "follow": "Prati kanal",
+    "unfollow": "Pratiš, klikni da prestaneš pratiti"
+  }
+}

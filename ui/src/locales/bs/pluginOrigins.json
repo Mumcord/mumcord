@@ -1,0 +1,61 @@
+{
+  "title": "Komunikacija s ovim web stranicama",
+  "intro": "{{plugin}} i njegova stranica mogu slati i primati podatke samo sa:",
+  "introUpdate": "{{plugin}} i njegova stranica bi tada mogli pristupiti:",
+  "privacy": "Ove web stranice mogu vidjeti tvoju IP adresu i sve što im {{plugin}} pošalje.",
+  "includesNames": "To može uključivati imena osoba u tvom kanalu.",
+  "listLabel": "Web stranice",
+  "changesLabel": "Promjene",
+  "new": "Novo",
+  "changed": "Promijenjeno",
+  "notOwnDomain": "Jedna od njih nije na vlastitoj domeni dodatka.",
+  "details": {
+    "title": "Web stranice s kojima komunicira",
+    "text": "{{plugin}} i njegova stranica mogu pristupiti samo ovima. Odobrio/la si ih {{date}}; ažuriranje koje dodaje novu čeka tvoje odobrenje.",
+    "lastRequest": "Posljednji zahtjev",
+    "requestsToday": "Zahtjevi danas",
+    "requestsTodayValue": "{{count}} (blokirano: {{blocked}})",
+    "none": "Još nijedan",
+    "wherePlace": "Gdje se prikazuje",
+    "places": {
+      "stage": "Medijsko područje",
+      "side-panel": "Bočni panel",
+      "dialog": "Dijalog",
+      "panel": "Traka dodataka",
+      "appMenu": "Meni aplikacija · stavki: {{count}}",
+      "chat": "Kartice u chatu"
+    },
+    "ownCode": "Vlastiti kod",
+    "sealedPage": "Zapečaćena stranica",
+    "sealedPageText": "{{entry}} · {{size}} · bez pristupa Mumcordu, datotekama, mikrofonu, kameri ili međuspremniku",
+    "sealedPageTextNoSize": "{{entry}} · bez pristupa Mumcordu, datotekama, mikrofonu, kameri ili međuspremniku",
+    "relayAsks": "Traži da ga koristi · ti odlučuješ pri instalaciji",
+    "securityTitle": "Sigurnost",
+    "relayData": "Podaci preko releja",
+    "relayOff": "Isključeno ·",
+    "relayOn": "Uključeno",
+    "turnOnInPermissions": "Uključi u dozvolama",
+    "tags": {
+      "webview": "Vlastiti web sadržaj",
+      "origins": "Web stranice: {{count}}",
+      "stage": "Medijsko područje",
+      "sidePanel": "Bočni panel",
+      "relay": "Podaci preko releja",
+      "appMenu": "Meni aplikacija"
+    }
+  },
+  "update": {
+    "wantsNew_one": "Ovo ažuriranje želi komunicirati s {{count}} novom web stranicom.",
+    "wantsNew_few": "Ovo ažuriranje želi komunicirati s {{count}} nove web stranice.",
+    "wantsNew_other": "Ovo ažuriranje želi komunicirati s {{count}} novih web stranica.",
+    "staysOn": "{{plugin}} ostaje na verziji {{version}} dok ne odlučiš.",
+    "banner_one": "{{count}} ažuriranje te čeka. Ažuriranja koja dodaju dozvole ili web stranice nikada se ne instaliraju automatski.",
+    "banner_few": "{{count}} ažuriranja te čekaju. Ažuriranja koja dodaju dozvole ili web stranice nikada se ne instaliraju automatski.",
+    "banner_other": "{{count}} ažuriranja te čeka. Ažuriranja koja dodaju dozvole ili web stranice nikada se ne instaliraju automatski.",
+    "noOther": "Nijedna druga dozvola se ne mijenja.",
+    "whatsNew": "Šta je novo u verziji {{version}}",
+    "skipKeeps": "Ako preskočiš, {{version}} nastavlja raditi.",
+    "skip": "Preskoči ovu verziju",
+    "allow": "Dozvoli i ažuriraj"
+  }
+}
