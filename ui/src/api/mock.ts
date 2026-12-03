@@ -72,7 +72,6 @@ import type {
   MumbleLink,
   GameKey,
   GameOverlayEntry,
-  GamePlugin,
   MumblePlugin,
   InGameOverlayState,
   PmRequests,
@@ -117,6 +116,7 @@ import {
 } from "./client";
 import { createMockCamera } from "./mockCamera";
 import { STRESS_SELF_CHANNEL_PATH, stressChannels, stressUsers } from "./mockStress";
+import { createMockGamePlugins, gamePluginsVariant } from "./mockGamePlugins";
 import { createMockInspector } from "./mockInspector";
 import { createMockPopouts } from "./mockPopout";
 import { createMockMumblePlugins, mumblePluginsVariant } from "./mockMumblePlugins";
@@ -235,6 +235,8 @@ export interface MockControls {
   setIncomingWhisper(session: number, kind: "whisper" | "shout" | null): void;
   /** Marks a game plugin as installed as a Mumble plugin (FR-19.62): listed, never loaded, not switchable. */
   setGamePluginManagedElsewhere(id: string, managed: boolean): void;
+  /** Shows or hides the one-time line about Game plugins in helper processes (FR-19.103). */
+  setGamePluginsNotice(on: boolean): void;
   /** Replaces the installed third-party Mumble plugins (spec 19), e.g. to show a crash. */
   setMumblePlugins(plugins: readonly MumblePlugin[]): void;
   /** Pretends this run was started with `--no-mumble-plugins` (FR-19.4). */
@@ -1572,18 +1574,10 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     keysUnavailable: whisperKeysUnavailable ? "waylandPortal" : null,
     failedKeys: [],
   });
-  // One official game plugin as found in a Mumble installation; no game runs in the mock.
-  let gamePlugins: GamePlugin[] = [
-    {
-      id: "gtav",
-      name: "Grand Theft Auto V",
-      version: "1.0.0",
-      enabled: false,
-      active: false,
-      problem: null,
-      managedElsewhere: false,
-    },
-  ];
+  // Game plugins (spec 19 section 16); `?mockGamePlugins=states` shows every state.
+  const gamePlugins = createMockGamePlugins(
+    gamePluginsVariant(typeof window === "undefined" ? "" : window.location.search),
+  );
   let defaultAvatar: string | null = demo ? demoAvatar("#14b8a6", "#3b82f6") : null;
   let servers: SavedServer[] = fresh
     ? []
@@ -4468,15 +4462,36 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     positionalViewerOpen: () => Promise.resolve(positional.open()),
     positionalViewerClose: () => Promise.resolve(null),
 
-    gamePluginsList: () => Promise.resolve(gamePlugins.map((p) => ({ ...p }))),
+    gamePluginsList: () => Promise.resolve(gamePlugins.overview()),
     gamePluginSetEnabled: (id, enabled) => {
-      const plugin = gamePlugins.find((p) => p.id === id);
+      const plugin = gamePlugins.find(id);
       if (!plugin) fail("notFound", "no such game plugin");
-      if (enabled && plugin.managedElsewhere) {
+      if (enabled && plugin.state === "managedElsewhere") {
         fail("invalidInput", "the game plugin is installed as a Mumble plugin");
       }
-      gamePlugins = gamePlugins.map((p) => (p.id === id ? { ...p, enabled } : p));
-      return Promise.resolve(gamePlugins.map((p) => ({ ...p })));
+      if (gamePlugins.setEnabled(id, enabled) === "needsConfirmation") {
+        fail("invalidInput", "the game plugin file needs the user's confirmation");
+      }
+      return Promise.resolve(gamePlugins.overview());
+    },
+    gamePluginConsent: (id) => {
+      const consent = gamePlugins.consent(id);
+      if (!consent) fail("notFound", "no such game plugin");
+      return Promise.resolve(consent);
+    },
+    gamePluginConsentCancel: (token) => {
+      gamePlugins.cancel(token);
+      return Promise.resolve(null);
+    },
+    gamePluginApprove: (token) => {
+      if (gamePlugins.approve(token) === null) {
+        fail("notFound", "this plugin file is no longer waiting for a decision");
+      }
+      return Promise.resolve(gamePlugins.overview());
+    },
+    gamePluginsNoticeDismiss: () => {
+      gamePlugins.dismissNotice();
+      return Promise.resolve(null);
     },
 
     // third-party Mumble plugins (spec 19); the list and its variants live in mockMumblePlugins
@@ -6044,17 +6059,19 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       focusedServerId = serverId;
     },
     setGamePluginManagedElsewhere: (id, managed) => {
-      gamePlugins = gamePlugins.map((p) =>
-        p.id === id
-          ? { ...p, managedElsewhere: managed, enabled: p.enabled && !managed, active: false }
-          : p,
-      );
+      gamePlugins.setManagedElsewhere(id, managed);
+      emit("gamePluginsChanged", {});
+    },
+    setGamePluginsNotice: (on) => {
+      gamePlugins.setNotice(on);
     },
     setMumblePlugins: (plugins) => {
       mumblePlugins.set(plugins);
     },
     setMumblePluginsDisabledForRun: (disabled) => {
       mumblePlugins.setDisabledForRun(disabled);
+      // The same switch stops Game plugins (FR-19.90).
+      gamePlugins.setDisabledForRun(disabled);
     },
   };
 

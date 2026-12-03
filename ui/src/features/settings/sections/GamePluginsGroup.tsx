@@ -1,75 +1,97 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getApi, type GamePlugin, type PositionalStatus } from "../../../api";
+import { getApi, type GamePluginConsent, type GamePlugins } from "../../../api";
 import { BetaBadge } from "../../../components/BetaBadge";
+import "../../mumblePlugins/mumblePlugins.css";
 import { Group } from "../components/Section";
-import { Switch } from "../components/Switch";
+import { GamePluginConsentDialog } from "./GamePluginConsentDialog";
+import { GamePluginRow } from "./GamePluginRow";
+import { needsConsent } from "./gamePluginTexts";
 
-/** Game plugins and the positional status, kept up to date while the group is shown. */
+type Failure = "load" | "switch";
+
+/** The Game plugins, kept up to date while the group is shown. */
 function useGamePlugins() {
-  const [plugins, setPlugins] = useState<GamePlugin[] | null>(null);
-  const [status, setStatus] = useState<PositionalStatus | null>(null);
-  const [error, setError] = useState<"load" | "switch" | null>(null);
+  const [overview, setOverview] = useState<GamePlugins | null>(null);
+  const [error, setError] = useState<Failure | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    const api = getApi();
-    api.gamePluginsList().then(
-      (loaded) => {
-        if (active) setPlugins(loaded);
-      },
-      (e: unknown) => {
+  const reload = useCallback(() => {
+    getApi()
+      .gamePluginsList()
+      .then(setOverview, (e: unknown) => {
         console.error("Listing the game plugins failed", e);
-        if (active) setError("load");
-      },
-    );
-    api.positionalStatus().then(
-      (loaded) => {
-        if (active) setStatus(loaded);
-      },
-      (e: unknown) => {
-        console.error("Reading the positional audio status failed", e);
-      },
-    );
-    const off = api.on("positionalStatusChanged", (event) => {
-      setStatus(event.status);
-    });
-    return () => {
-      active = false;
-      off();
-    };
+        setError("load");
+      });
   }, []);
 
-  const setEnabled = (id: string, enabled: boolean) => {
+  useEffect(() => {
+    reload();
+    // States change by themselves: a plugin finds its game, crashes or stops.
+    return getApi().on("gamePluginsChanged", reload);
+  }, [reload]);
+
+  const run = (request: Promise<GamePlugins>) => {
     setError(null);
-    getApi()
-      .gamePluginSetEnabled(id, enabled)
-      .then(setPlugins, (e: unknown) => {
+    setBusy(true);
+    request
+      .then(setOverview, (e: unknown) => {
         console.error("Switching a game plugin failed", e);
         setError("switch");
+      })
+      .finally(() => {
+        setBusy(false);
       });
   };
 
-  return { plugins, status, error, setEnabled };
+  return { overview, setOverview, error, setError, busy, run };
 }
 
 /**
- * Positional audio sources (FR-1.42b): the official Mumble game plugins, each switched on individually, with the anti-cheat
- * notice. Plugin names come from third-party libraries and are shown as plain text.
+ * Positional audio sources (FR-1.42b, spec 19 section 16): the official Mumble game plugins,
+ * each turned on individually. A file is confirmed once before it first runs, and plugins run in
+ * helper processes. Plugin names come from third-party libraries and are shown as plain text.
  */
 export function GamePluginsGroup() {
   const { t } = useTranslation("settings");
-  const { plugins, status, error, setEnabled } = useGamePlugins();
+  const { overview, setOverview, error, setError, busy, run } = useGamePlugins();
+  const [consent, setConsent] = useState<GamePluginConsent | null>(null);
+  const [noticeClosed, setNoticeClosed] = useState(false);
+  const plugins = overview?.plugins ?? null;
 
-  // Spread into the switch: it takes no `status` at all when there is nothing to say.
-  const pluginStatus = (p: GamePlugin): { status?: string } => {
-    // Installed as a Mumble plugin (FR-19.62): nothing of the library is known here.
-    if (p.managedElsewhere) return { status: t("gamePlugins.managedElsewhere") };
-    const parts: string[] = [];
-    if (p.version) parts.push(t("gamePlugins.version", { version: p.version }));
-    if (p.problem) parts.push(t(`gamePlugins.problem.${p.problem}`));
-    else if (p.enabled && status?.source === p.name) parts.push(t("gamePlugins.active"));
-    return parts.length > 0 ? { status: parts.join(" · ") } : {};
+  const onSwitch = (id: string, on: boolean) => {
+    const plugin = plugins?.find((p) => p.id === id);
+    if (on && plugin && needsConsent(plugin)) {
+      setError(null);
+      getApi()
+        .gamePluginConsent(id)
+        .then(setConsent, (e: unknown) => {
+          console.error("Reading a game plugin file failed", e);
+          setError("switch");
+        });
+      return;
+    }
+    run(getApi().gamePluginSetEnabled(id, on));
+  };
+
+  const cancelConsent = () => {
+    if (consent) {
+      getApi()
+        .gamePluginConsentCancel(consent.token)
+        .catch((e: unknown) => {
+          console.error("Forgetting a game plugin file failed", e);
+        });
+    }
+    setConsent(null);
+  };
+
+  const dismissNotice = () => {
+    setNoticeClosed(true);
+    getApi()
+      .gamePluginsNoticeDismiss()
+      .catch((e: unknown) => {
+        console.error("Closing the game plugin notice failed", e);
+      });
   };
 
   return (
@@ -80,27 +102,50 @@ export function GamePluginsGroup() {
       info={`${t("gamePlugins.explanation")} ${t("gamePlugins.antiCheat")}`}
       wide
     >
+      {overview?.notice === true && !noticeClosed && (
+        <div className="game-plugins__notice" role="note">
+          <p>{t("gamePlugins.notice.text")}</p>
+          <button type="button" className="settings-button" onClick={dismissNotice}>
+            {t("gamePlugins.notice.gotIt")}
+          </button>
+        </div>
+      )}
+      {overview?.disabledForRun === true && (
+        <p className="settings-hint">{t("gamePlugins.disabledForRun")}</p>
+      )}
       {plugins === null && error === null && (
         <p className="settings-hint">{t("gamePlugins.loading")}</p>
       )}
       {plugins?.length === 0 && <p className="settings-hint">{t("gamePlugins.none")}</p>}
-      {plugins?.map((p) => (
-        <Switch
-          key={p.id}
-          label={p.name}
-          {...pluginStatus(p)}
-          checked={p.enabled}
-          disabled={p.problem === "incompatible" || p.managedElsewhere}
-          onChange={(on) => {
-            setEnabled(p.id, on);
-          }}
-        />
-      ))}
+      {plugins !== null && plugins.length > 0 && (
+        <ul className="mumble-plugins mumble-plugins__list" aria-label={t("gamePlugins.listLabel")}>
+          {plugins.map((p) => (
+            <GamePluginRow
+              key={p.id}
+              plugin={p}
+              disabled={busy}
+              onSwitch={(on) => {
+                onSwitch(p.id, on);
+              }}
+            />
+          ))}
+        </ul>
+      )}
       <p className="settings-hint">{t("gamePlugins.mumblePluginsHint")}</p>
       {error !== null && (
         <p role="alert" className="settings-error">
           {t(error === "load" ? "gamePlugins.loadFailed" : "gamePlugins.switchFailed")}
         </p>
+      )}
+      {consent !== null && (
+        <GamePluginConsentDialog
+          consent={consent}
+          onApproved={(updated) => {
+            setConsent(null);
+            setOverview(updated);
+          }}
+          onCancel={cancelConsent}
+        />
       )}
     </Group>
   );

@@ -773,21 +773,66 @@
   },
   "gamePlugins": {
     "title": "Game plugins",
-    "explanation": "Games tell Mumcord where you are through Mumble Link or through official Mumble game plugins. Mumcord finds the plugins in its own plugin folder and in an existing Mumble installation. Turn on only the plugins for games you play.",
+    "explanation": "Games tell Mumcord where you are through Mumble Link or through official Mumble game plugins. Mumcord finds the plugin files in its own plugin folder and in an existing Mumble installation without running them. Each file asks for your confirmation once before it first runs, and plugins run in their own helper process, only while positional audio is on.",
     "antiCheat": "Game plugins read the game's memory. Some anti-cheat systems may flag this; turn plugins off for games with strict anti-cheat.",
     "loading": "Looking for game plugins…",
     "none": "No game plugins found. Install Mumble or copy plugin files into Mumcord's plugin folder.",
     "loadFailed": "The game plugins could not be listed.",
     "switchFailed": "The game plugin could not be switched.",
     "version": "Version {{version}}",
-    "active": "Delivering positions",
-    "problem": {
-      "incompatible": "Not compatible with Mumcord.",
-      "initFailed": "Failed to start.",
-      "unsupported": "Not available on this system.",
-      "failed": "Stopped after an error. Turn it off and on again to retry."
+    "listLabel": "Game plugins found on this computer",
+    "folderKind": {
+      "mumcord": "Mumcord's game plugin folder",
+      "userMumble": "Your Mumble folder",
+      "mumbleInstallation": "Mumble installation",
+      "mumbleInstallationProtected": "Mumble installation, protected"
     },
-    "managedElsewhere": "Managed under Plugins → Mumble plugins",
+    "state": {
+      "deliveringPositions": "Delivering positions",
+      "needsConfirmation": "Needs your confirmation",
+      "changed": "Changed since you approved it",
+      "incompatible": "Incompatible",
+      "cannotLoad": "Cannot be loaded",
+      "stoppedAfterCrash": "Stopped after a crash",
+      "notResponding": "Not responding",
+      "managedElsewhere": "Managed under Plugins → Mumble plugins"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} delivers positions for positional audio.",
+      "needsConfirmation": "{{name}} has not run yet. Turning it on asks you to confirm its file first.",
+      "changed": "The file of {{name}} changed since you approved it. Turning it on asks you to confirm the new file.",
+      "incompatible": "{{name}} was built for a plugin interface Mumcord does not support.",
+      "cannotLoad": "{{name}} cannot be loaded: a library it needs is missing, the file has the wrong format, or the plugin failed to start.",
+      "stoppedAfterCrash": "{{name}} stopped after a crash and was turned off. Mumcord and your call kept running.",
+      "notResponding": "{{name}} stopped answering and was ended. It was turned off.",
+      "managedElsewhere": "{{name}} is installed as a Mumble plugin and is managed under Plugins → Mumble plugins."
+    },
+    "updatedByInstallation": "Updated by your Mumble installation",
+    "row": {
+      "details": "Details",
+      "folder": "Folder: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "You confirmed this file.",
+      "carriedOver": "Carried over from before the update.",
+      "followedProtectedUpdate": "Updated by your Mumble installation."
+    },
+    "consent": {
+      "title": "Turn on the game plugin \"{{id}}\"?",
+      "file": "File",
+      "folder": "Folder",
+      "size": "Size",
+      "access": "Game plugins are programs written for the official Mumble client. They are not sandboxed: this one can do anything a program you install can do. Mumcord runs it in a separate helper process and only hands it the list of running programs, so it can find its game and read your position in it.",
+      "antiCheat": "Some anti-cheat systems flag plugins that read game memory.",
+      "trust": "I trust where this file came from",
+      "turnOn": "Turn on",
+      "failed": "The game plugin could not be turned on. Its file may have changed; close this dialog and try again."
+    },
+    "notice": {
+      "text": "Game plugins now run in their own helper process, so a faulty plugin can no longer close Mumcord. Plugins you had turned on keep working. New plugin files, and files that change, ask for your confirmation first.",
+      "gotIt": "Got it"
+    },
+    "disabledForRun": "Mumcord was started with --no-mumble-plugins. No game plugin runs in this run.",
     "mumblePluginsHint": "Other Mumble plugins, which do more than positional audio, are under Plugins → Mumble plugins."
   },
   "mumblePlugins": {

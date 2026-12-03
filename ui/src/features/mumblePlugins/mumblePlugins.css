@@ -200,3 +200,19 @@
 .mumble-plugin__update .settings-hint:last-child {
   flex-basis: 100%;
 }
+
+/* The one-time line about Game plugins in helper processes (spec 19, FR-19.103). */
+.game-plugins__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.game-plugins__notice p {
+  flex: 1 1 20rem;
+  margin: 0;
+}
