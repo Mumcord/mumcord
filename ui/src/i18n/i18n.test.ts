@@ -301,6 +301,12 @@ describe("language selection", () => {
     expect(detectOsLanguage(["tr-TR"])).toBe("tr");
     expect(detectOsLanguage(["tr"])).toBe("tr");
     expect(resolveLanguage(null, ["tr-TR", "en-US"])).toBe("tr");
+  it("picks Ukrainian from the OS, but never for Russian", () => {
+    expect(detectOsLanguage(["uk-UA"])).toBe("uk");
+    expect(detectOsLanguage(["uk"])).toBe("uk");
+    expect(resolveLanguage(null, ["uk-UA", "en-US"])).toBe("uk");
+    expect(detectOsLanguage(["ru-RU"])).toBe("en");
+    expect(detectOsLanguage(["ru-UA", "de-DE"])).toBe("de");
   });
 
   it("never picks Klingon from the OS", () => {
@@ -352,6 +358,26 @@ describe("language selection", () => {
       "0 व्यक्ति",
       "1 व्यक्ति",
       "2 लोग",
+    ]);
+    await applyLanguage("en");
+  });
+
+  it("uses the one, few and many forms in Ukrainian", async () => {
+    i18n.addResourceBundle("uk", "test", {
+      channels_one: "{{count}} канал",
+      channels_few: "{{count}} канали",
+      channels_many: "{{count}} каналів",
+      channels_other: "{{count}} каналу",
+    });
+    await applyLanguage("uk");
+    expect([1, 2, 5, 11, 21, 22, 0].map((count) => i18n.t("test:channels", { count }))).toEqual([
+      "1 канал",
+      "2 канали",
+      "5 каналів",
+      "11 каналів",
+      "21 канал",
+      "22 канали",
+      "0 каналів",
     ]);
     await applyLanguage("en");
   });

@@ -93,6 +93,7 @@ const LOCALES: [(&str, &str); 28] = [
     ("sv", include_str!("../../ui/src/locales/sv/tray.json")),
     ("tlh", include_str!("../../ui/src/locales/tlh/tray.json")),
     ("tr", include_str!("../../ui/src/locales/tr/tray.json")),
+    ("uk", include_str!("../../ui/src/locales/uk/tray.json")),
     ("zh", include_str!("../../ui/src/locales/zh/tray.json")),
 ];
 
@@ -706,6 +707,16 @@ mod tests {
         assert_eq!(labels(None, Some("hi_IN.UTF-8")).quit, hindi);
         assert_eq!(labels(None, Some("hi")).quit, hindi);
         assert_eq!(labels(Some("hi"), Some("de_DE.UTF-8")).quit, hindi);
+    }
+
+    #[test]
+    fn tray_uses_ukrainian_from_the_setting_or_the_system() {
+        let ukrainian = labels(Some("uk"), None).quit;
+        assert_ne!(ukrainian, "Quit");
+        assert_eq!(labels(None, Some("uk_UA.UTF-8")).quit, ukrainian);
+        assert_eq!(labels(None, Some("uk")).quit, ukrainian);
+        assert_eq!(labels(Some("uk"), Some("de_DE.UTF-8")).quit, ukrainian);
+        assert_eq!(labels(None, Some("ru_RU.UTF-8")).quit, "Quit");
     }
 
     #[test]

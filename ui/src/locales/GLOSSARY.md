@@ -5,6 +5,7 @@ Rules for every language under `ui/src/locales/<language>/`. They keep the trans
 ## Register and tone
 
 - Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", Turkish "sen", and the informal form in every other language. Use it in every file of the language, never mixed. Hindi is the exception: its apps address the user with the polite "आप" (see its section).
+- Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", Ukrainian "ти", and the informal form in every other language. Use it in every file of the language, never mixed. Hindi is the exception: its apps address the user with the polite "आप" (see its section).
 - Short and plain, like the English text. Buttons, tabs, menu entries and badges use the shortest natural wording; a button is a verb ("Join", "Save"), not a sentence.
 - Use the words that the language's own large apps use for the same thing (the localisations of Windows, Android, Firefox, Discord). No words from a neighbouring language.
 - Keep capitalisation rules of the language (e.g. sentence case in French and Spanish titles, nouns capitalised in German).
@@ -36,6 +37,7 @@ Everything not listed above is translated, including the product words that the 
 ## Plural forms
 
 Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0. Turkish (tr) has `_one` and `_other` like English, although a Turkish noun stays singular after a number.
+Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0. Ukrainian (uk) has `_one`, `_few`, `_many` and `_other`; whole numbers never use `_other`, but it must still be there.
 
 ## Term tables per language
 
@@ -2574,3 +2576,101 @@ Turkish follows the everyday wording of the large Turkish apps (Windows, Android
 | data saver              | Veri tasarrufu    | camera quality option                             |
 | fps                     | fps               |                                                   |
 | positional audio        | konumsal ses      |                                                   |
+### Українська (uk)
+
+Ukrainian is written in Ukrainian Cyrillic with its own letters і, ї, є, ґ and the apostrophe ʼ written as the typographic apostrophe ’ ("об’єкт", "пам’ять"). It is never Russian: no ы, э, ё, ъ, and no Russian words or forms ("настройки", "пользователь", "сервер подключён" are wrong; "налаштування", "користувач", "підключено" are right). Follow the wording of Windows, Android, Firefox and Discord in Ukrainian.
+
+- Register: informal **ти** everywhere ("твій", "можеш", "обери"), as Discord in Ukrainian does; never formal "Ви/ваш" or "-іть" imperatives ("Оберіть", "Натисніть"). Pronouns lower case mid-sentence.
+- Buttons and menu actions: 2nd person singular imperative, shortest form ("Збережи", "Приєднайся", "Встанови", "Перемісти"); tabs, headings, permission names and status labels use nouns or verbal nouns ("Налаштування", "Встановлення", "Шепіт").
+- Gender: past-tense verbs about people use the masculine form with "(-ла)" only where a person is the subject and it reads naturally; prefer neutral wording ("{{name}} приєднується", "{{name}}: запрошення надіслано").
+- Typography: quotes «…», dash "—" with spaces, ellipsis "…", menu paths with "→".
+- Plurals: `_one` (1, 21, 31 …), `_few` (2–4, 22–24 …), `_many` (0, 5–20, 25–30 …) and `_other` (fractions); every pluralised key has all four forms, each with `{{count}}`.
+- System language: only `uk` picks Ukrainian; `ru` never does.
+
+| English              | Ukrainian                                     | Note                                                         |
+| -------------------- | --------------------------------------------- | ------------------------------------------------------------ |
+| channel              | канал                                         |                                                              |
+| sub-channel          | підканал                                      |                                                              |
+| server               | сервер                                        |                                                              |
+| server browser       | каталог серверів                              |                                                              |
+| screen share         | демонстрація екрана                           | button "Показати екран"                                      |
+| camera               | камера                                        |                                                              |
+| watch party          | спільний перегляд                             |                                                              |
+| player               | програвач                                     |                                                              |
+| playlist             | список відтворення                            |                                                              |
+| plugin               | плагін                                        |                                                              |
+| stage                | сцена                                         |                                                              |
+| whisper              | шепіт (noun), шепотіти (verb), Шепни (button) |                                                              |
+| Push-to-talk         | Push-to-talk                                  | stays English; "клавіша Push-to-talk"                        |
+| voice activity       | голосова активація                            | talk mode; "голосова активність" only for the event          |
+| mute                 | вимкни мікрофон / мікрофон вимкнено           | "Заглуш" when muting another person                          |
+| deafen               | вимкни звук / звук вимкнено                   |                                                              |
+| friend               | друг / друзі                                  |                                                              |
+| friend request       | запит у друзі                                 |                                                              |
+| direct message       | особисте повідомлення                         | same as private message                                      |
+| private message      | особисте повідомлення                         |                                                              |
+| message              | повідомлення                                  |                                                              |
+| edited               | змінено                                       | the marker on an edited chat message                         |
+| Message deleted      | Повідомлення видалено                         |                                                              |
+| notification         | сповіщення                                    | never "повідомлення" for notifications                       |
+| settings             | налаштування                                  | never "настройки"                                            |
+| profile              | профіль                                       |                                                              |
+| avatar               | аватар                                        |                                                              |
+| badge                | значок                                        |                                                              |
+| overlay              | оверлей                                       | as in Ukrainian gaming apps                                  |
+| join                 | приєднайся / приєднатися                      |                                                              |
+| leave                | вийди / залишити                              | "Leave voice" → "Вийти з голосового каналу"                  |
+| connect              | підключися / підключено                       |                                                              |
+| disconnect           | відключися / відключено                       |                                                              |
+| certificate          | сертифікат                                    |                                                              |
+| ban                  | заблокуй / бан / блокування                   |                                                              |
+| kick                 | вижени / вигнання                             |                                                              |
+| move                 | перемісти                                     |                                                              |
+| comment              | коментар                                      |                                                              |
+| nickname             | псевдонім                                     |                                                              |
+| username             | ім’я користувача                              |                                                              |
+| register             | зареєструй / зареєстровано                    |                                                              |
+| admin                | адміністратор                                 | "Адмін" only as short menu label                             |
+| permission           | дозвіл                                        |                                                              |
+| invite               | запрошення / запроси                          |                                                              |
+| tray                 | системний трей                                |                                                              |
+| pin                  | закріпи / закріплено                          |                                                              |
+| ping                 | пінг                                          |                                                              |
+| reaction             | реакція                                       |                                                              |
+| emoji                | емодзі                                        |                                                              |
+| file                 | файл                                          |                                                              |
+| upload               | завантаження / вивантаж                       | upload = "надіслати" in chat context                         |
+| download             | завантаж / завантаження                       |                                                              |
+| stream               | трансляція                                    |                                                              |
+| viewer               | глядач / глядачі                              |                                                              |
+| live                 | наживо                                        | the badge on a share or camera                               |
+| chat                 | чат                                           |                                                              |
+| mention              | згадка                                        |                                                              |
+| activity             | активність                                    |                                                              |
+| follow               | стеж / стеження                               | following another user between channels                      |
+| repository           | репозиторій                                   |                                                              |
+| install              | встанови / встановлення                       |                                                              |
+| update               | оновлення / онови                             |                                                              |
+| volume               | гучність                                      |                                                              |
+| microphone           | мікрофон                                      |                                                              |
+| speaker (device)     | динаміки                                      |                                                              |
+| speaker (person)     | доповідач                                     |                                                              |
+| headphones           | навушники                                     |                                                              |
+| noise suppression    | шумозаглушення                                |                                                              |
+| echo cancellation    | придушення луни                               |                                                              |
+| push to mute         | Push-to-mute                                  | stays English like Push-to-talk                              |
+| hotkey / shortcut    | гаряча клавіша / сполучення клавіш            | short form "клавіша"                                         |
+| theme                | тема                                          |                                                              |
+| dark / light (theme) | темна / світла                                |                                                              |
+| tip                  | порада                                        |                                                              |
+| wizard               | майстер                                       |                                                              |
+| import               | імпорт / імпортуй                             |                                                              |
+| link                 | посилання                                     | "links" between channels = "зв’язки"                         |
+| favourite / favorite | вибране                                       | "Додати до вибраного"                                        |
+| Mumcord              | Mumcord                                       | not declined; "у Mumcord", "застосунок Mumcord" where needed |
+| app                  | застосунок                                    | never "приложение"/"додаток"                                 |
+| preset               | пресет                                        |                                                              |
+| system keychain      | системне сховище ключів                       | chip "Сховище ключів"                                        |
+| secure storage       | захищене сховище системи                      |                                                              |
+| online / offline     | у мережі / не в мережі                        |                                                              |
+| relay                | ретранслятор                                  |                                                              |

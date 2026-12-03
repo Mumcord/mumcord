@@ -1,0 +1,91 @@
+{
+  "region": "Сповіщення",
+  "channel": "#{{name}}",
+  "unknownChannel": "Канал",
+  "line": "{{sender}}: {{preview}}",
+  "groupedChannel_one": "{{count}} нове повідомлення в {{name}}",
+  "groupedChannel_few": "{{count}} нові повідомлення в {{name}}",
+  "groupedChannel_many": "{{count}} нових повідомлень у {{name}}",
+  "groupedChannel_other": "{{count}} нового повідомлення в {{name}}",
+  "groupedPrivate_one": "{{count}} нове повідомлення від {{name}}",
+  "groupedPrivate_few": "{{count}} нові повідомлення від {{name}}",
+  "groupedPrivate_many": "{{count}} нових повідомлень від {{name}}",
+  "groupedPrivate_other": "{{count}} нового повідомлення від {{name}}",
+  "image": "Надсилає зображення",
+  "open": "Відкрити чат",
+  "close": "Закрити сповіщення",
+  "mentionLine": "{{sender}} згадує тебе: {{preview}}",
+  "withServer": "{{server}} · {{what}}",
+  "centre": {
+    "title": "Сповіщення",
+    "bellUnread_one": "Сповіщення, {{count}} непрочитане",
+    "bellUnread_few": "Сповіщення, {{count}} непрочитані",
+    "bellUnread_many": "Сповіщення, {{count}} непрочитаних",
+    "bellUnread_other": "Сповіщення, {{count}} непрочитаного",
+    "shortcut": "Ctrl+Shift+N",
+    "markAllRead": "Позначити всі як прочитані",
+    "filterLabel": "Показати сповіщення",
+    "filter": {
+      "all": "Усі",
+      "mentions": "Згадки",
+      "requests": "Запити",
+      "invites": "Запрошення",
+      "plugins": "Плагіни"
+    },
+    "empty": "Нових сповіщень немає.",
+    "unread": "Непрочитані",
+    "dndOn": "«Не турбувати» ввімкнено",
+    "dndOff": "«Не турбувати» вимкнено",
+    "settings": "Налаштування сповіщень",
+    "someone": "Хтось",
+    "quoted": "«{{text}}»",
+    "mention": "{{name}} згадує тебе",
+    "mentionGroup": "{{name}} згадує всіх",
+    "reply": "{{name}} відповідає на твоє повідомлення",
+    "chatRequest": "{{name}} хоче поспілкуватися з тобою",
+    "messageRequest": "Запит на повідомлення від {{name}}",
+    "messageRequestBody_one": "{{count}} повідомлення зі стандартного клієнта Mumble",
+    "messageRequestBody_few": "{{count}} повідомлення зі стандартного клієнта Mumble",
+    "messageRequestBody_many": "{{count}} повідомлень зі стандартного клієнта Mumble",
+    "messageRequestBody_other": "{{count}} повідомлення зі стандартного клієнта Mumble",
+    "invite": {
+      "watchParty": "{{name}} запрошує тебе на спільний перегляд",
+      "screenShare": "{{name}} показує свій екран",
+      "card": "{{name}} надсилає тобі картку",
+      "theme": "{{name}} ділиться з тобою темою"
+    },
+    "connection": "{{server}} недоступний",
+    "type": {
+      "chatRequest": "Запит на чат",
+      "messageRequest": "Запит на повідомлення",
+      "invite": "Запрошення",
+      "private": "Особисте повідомлення",
+      "connection": "З’єднання",
+      "update": "Оновлення"
+    },
+    "accept": "Прийняти",
+    "decline": "Відхилити",
+    "join": "Приєднатися",
+    "watch": "Дивитися",
+    "open": "Відкрити",
+    "dismiss": "Закрити",
+    "dismissItem": "Закрити: {{title}}",
+    "failed": "Не вдалося. Спробуй ще раз.",
+    "block": "Заблокувати",
+    "update": {
+      "title": "Mumcord {{version}} готовий",
+      "body": "Перезапусти, щоб оновити",
+      "restart": "Перезапустити й оновити",
+      "whatsNew": "Що нового"
+    },
+    "relay": {
+      "title": "Ретранслятор змінено на {{server}}",
+      "body": "Демонстрацію екрана й надсилання файлів призупинено, доки ти не довіришся новому ретранслятору.",
+      "decision": "Потрібне твоє рішення"
+    }
+  },
+  "suppressionFallback": {
+    "title": "Шумозаглушення надто повільне",
+    "text": "Зараз надто повільне на цьому комп’ютері. Використовується «{{standard}}», доки воно не встигатиме."
+  }
+}
