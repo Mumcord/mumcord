@@ -14,6 +14,8 @@ use std::sync::{Arc, Mutex, PoisonError, Weak};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
+use mumcord_codec::recording::RecordTap;
+
 use bytes::Bytes;
 use mumble_client_protocol::{OutgoingAudio, VoiceTransport};
 use mumcord_audio::codec::{
@@ -51,6 +53,11 @@ use crate::session::{
 // The encoder caps every packet at the audio crate's budget; it must be the one the protocol
 // crate derives from Mumble's voice packet limit, or packets would be dropped (issue #7).
 const _: () = assert!(MAX_VOICE_PAYLOAD_BYTES == mumble_client_protocol::MAX_VOICE_PAYLOAD);
+
+/// Room for tap changes queued for the capture thread (start, stop, a restart in between).
+const MIC_RECORD_HANDOFF: usize = 4;
+/// Source key of the own microphone on the recording timeline; never a server session.
+pub(crate) const MIC_RECORD_SESSION: u32 = u32::MAX;
 
 const METER_INTERVAL: Duration = Duration::from_millis(50);
 /// Shortest time between two notices that noise suppression fell back. Under lasting load it
@@ -454,6 +461,8 @@ pub(crate) struct VoicePipeline {
     /// Low-latency mode of the playback side, as last sent to the mixer thread.
     low_latency: bool,
     queue_target_ms: u32,
+    /// Hands recording taps to the capture thread.
+    mic_record: rtrb::Producer<Option<RecordTap>>,
 }
 
 impl VoicePipeline {
@@ -506,6 +515,8 @@ impl VoicePipeline {
         let low_latency = controls.low_latency() && playback.set_low_latency(true);
 
         let stop = Arc::new(AtomicBool::new(false));
+        // Hands the microphone's recording tap to the capture thread without a lock.
+        let (mic_record, mic_record_rx) = rtrb::RingBuffer::new(MIC_RECORD_HANDOFF);
         let capture = {
             let stop = stop.clone();
             let controls = controls.clone();
@@ -514,7 +525,12 @@ impl VoicePipeline {
                 .name("mumcord-capture".into())
                 .spawn(move || {
                     let references = (echo_consumer, system_consumer);
-                    capture_loop(source, controls, references, &transport, &shared, &stop)
+                    let io = CaptureIo {
+                        references,
+                        transport: &transport,
+                        record: mic_record_rx,
+                    };
+                    capture_loop(source, controls, io, &shared, &stop)
                 })
                 .map_err(|e| EngineError::internal(format!("capture thread: {e}")))?
         };
@@ -597,6 +613,7 @@ impl VoicePipeline {
                 health: HealthHistory::new(Instant::now()),
                 low_latency,
                 queue_target_ms: PlaybackConfig::default().target_queue_ms,
+                mic_record,
             },
             ports.packets,
         ))
@@ -664,6 +681,15 @@ impl VoicePipeline {
         self.playback.set_listen_gain(session, gain, lower)
     }
 
+    /// Starts (`Some((voices, microphone))`) or stops (`None`) handing audio to a recording.
+    /// Returns `false` if a command did not fit.
+    pub fn set_record_taps(&mut self, taps: Option<(RecordTap, RecordTap)>) -> bool {
+        let (voices, mic) = taps.map_or((None, None), |(v, m)| (Some(v), Some(m)));
+        let voices_sent = self.playback.set_record_tap(voices);
+        let mic_sent = self.mic_record.push(mic).is_ok();
+        voices_sent && mic_sent
+    }
+
     pub fn forget(&mut self, session: u32) {
         let _ = self.playback.forget_speaker(session);
     }
@@ -691,14 +717,26 @@ impl Drop for VoicePipeline {
     }
 }
 
+/// What the capture thread exchanges with others besides the microphone.
+struct CaptureIo<'a> {
+    references: (EchoRefConsumer, EchoRefConsumer),
+    transport: &'a VoiceTransport,
+    record: rtrb::Consumer<Option<RecordTap>>,
+}
+
 fn capture_loop(
     mut source: FrameSource,
     controls: Arc<DspControls>,
-    (echo, system_echo): (EchoRefConsumer, EchoRefConsumer),
-    transport: &VoiceTransport,
+    io: CaptureIo<'_>,
     shared: &VoiceShared,
     stop: &AtomicBool,
 ) -> FrameSource {
+    let CaptureIo {
+        references: (echo, system_echo),
+        transport,
+        record: mut record_handoff,
+    } = io;
+    let mut record: Option<RecordTap> = None;
     let mut bitrate = shared.bitrate_bps.load(Ordering::Relaxed);
     let mut loss = shared.loss_percent.load(Ordering::Relaxed);
     let mut encoders = match SendEncoders::new(bitrate as i32) {
@@ -767,6 +805,19 @@ fn capture_loop(
         // Holding a whisper target transmits like push-to-talk, in either talk mode.
         let target = controls.voice_target();
         let open = (gate == Gate::Open || target != 0) && !shared.muted.load(Ordering::Relaxed);
+        // A replaced tap is only released here: the writer still holds the queue, so no memory
+        // is freed on this thread.
+        while let Ok(tap) = record_handoff.pop() {
+            record = tap;
+        }
+        // The own voice is recorded as the channel hears it: only while it is sent there, never
+        // a whisper or shout (FR-26.9, FR-26.10).
+        if open
+            && target == 0
+            && let Some(tap) = record.as_mut()
+        {
+            tap.push(MIC_RECORD_SESSION, Instant::now(), &output);
+        }
         if capture_frame_late(queued, open || sending) {
             shared.capture_late_frames.fetch_add(1, Ordering::Relaxed);
         }
@@ -904,7 +955,10 @@ pub(crate) fn playback_packet(
         packet.via_listener,
         Instant::now(),
     )
-    .map(|p| p.with_position(packet.positional))
+    .map(|p| {
+        p.with_position(packet.positional)
+            .with_whisper(packet.whisper.is_some())
+    })
 }
 
 /// Starts a mic test on the devices of `audio` (they must not be lent to a pipeline).
