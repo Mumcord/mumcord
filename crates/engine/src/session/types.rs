@@ -608,6 +608,11 @@ pub enum EngineEvent {
         /// A ban rather than a kick.
         ban: bool,
     },
+    /// Someone else moved the own user, from the `actor` of the standard `UserState` message.
+    MovedByOther {
+        actor: u32,
+        channel_id: u32,
+    },
     TalkStateChanged {
         session: u32,
         talking: bool,
