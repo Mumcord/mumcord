@@ -10,8 +10,8 @@ const codes = (query: string) => filterOptions(LANGUAGE_OPTIONS, query).map((o) 
 
 describe("language filter", () => {
   it("shows every language under its own name for an empty search", () => {
-    expect(codes("")).toHaveLength(27);
-    expect(codes("  ")).toHaveLength(27);
+    expect(codes("")).toHaveLength(28);
+    expect(codes("  ")).toHaveLength(28);
     expect(LANGUAGE_OPTIONS.find((o) => o.value === "el")?.label).toBe("Ελληνικά");
   });
 
@@ -23,6 +23,8 @@ describe("language filter", () => {
     expect(codes("greek")).toEqual(["el"]);
     expect(codes("हिन्दी")).toEqual(["hi"]);
     expect(codes("hindi")).toEqual(["hi"]);
+    expect(codes("한국어")).toEqual(["ko"]);
+    expect(codes("korean")).toEqual(["ko"]);
     // Gaeilge starts with "ga"; Hungarian, Klingon (tlhIngan) and Bulgarian only contain it.
     expect(codes("ga")).toEqual(["ga", "hu", "tlh", "bg"]);
   });
@@ -61,7 +63,7 @@ describe("LanguagePicker", () => {
     fireEvent.keyDown(field, { key: "ArrowDown" });
     expect(field).toHaveAttribute("aria-expanded", "true");
     const options = screen.getAllByRole("option");
-    expect(options).toHaveLength(28);
+    expect(options).toHaveLength(29);
     expect(options[0]).toHaveTextContent("Follow system");
     expect(screen.getByRole("option", { name: "Français" })).toHaveAttribute(
       "aria-selected",

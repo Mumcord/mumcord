@@ -57,7 +57,7 @@ beforeAll(async () => {
 describe("translation files", () => {
   it("lists every language once, each with its own name", () => {
     expect([...SUPPORTED_LANGUAGES].sort()).toEqual(Object.keys(ENDONYMS).sort());
-    expect(SUPPORTED_LANGUAGES).toHaveLength(27);
+    expect(SUPPORTED_LANGUAGES).toHaveLength(28);
   });
 
   it.each(SUPPORTED_LANGUAGES)("%s has the same namespaces as English", (language) => {
@@ -297,6 +297,12 @@ describe("language selection", () => {
     expect(resolveLanguage(null, ["hi-IN", "en-US"])).toBe("hi");
   });
 
+  it("picks Korean from the OS", () => {
+    expect(detectOsLanguage(["ko-KR"])).toBe("ko");
+    expect(detectOsLanguage(["ko"])).toBe("ko");
+    expect(resolveLanguage(null, ["ko-KR", "en-US"])).toBe("ko");
+  });
+
   it("never picks Klingon from the OS", () => {
     expect(detectOsLanguage(["tlh"])).toBe("en");
     expect(detectOsLanguage(["tlh-Latn", "fr-FR"])).toBe("fr");
@@ -357,6 +363,17 @@ describe("language selection", () => {
       "0 Duj",
       "1 Duj",
       "2 Duj",
+    ]);
+    await applyLanguage("en");
+  });
+
+  it("uses only the other form in Korean", async () => {
+    i18n.addResourceBundle("ko", "test", { people_other: "{{count}}명" });
+    await applyLanguage("ko");
+    expect([0, 1, 2].map((count) => i18n.t("test:people", { count }))).toEqual([
+      "0명",
+      "1명",
+      "2명",
     ]);
     await applyLanguage("en");
   });
