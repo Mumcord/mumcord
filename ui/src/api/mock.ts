@@ -11,6 +11,7 @@ import type {
   CompanionUpdate,
   CrashReport,
   DndState,
+  ReadAloudStatus,
   FileCard,
   FileChip,
   InspectorView,
@@ -433,6 +434,20 @@ const DEFAULT_SETTINGS: Settings = {
     pluginEvent: "inApp",
   },
   keepActivityHistory: false,
+  readAloud: {
+    enabled: false,
+    channelChat: true,
+    privateMessages: true,
+    mentionsOnly: false,
+    joins: true,
+    shares: false,
+    systemMessages: false,
+    voice: null,
+    speedPercent: 100,
+    volumePercent: 70,
+    senderName: true,
+    shortenLong: true,
+  },
   logLevel: "info",
   logToDisk: true,
   durableSaves: true,
@@ -1566,9 +1581,15 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     system: { desktop: "KDE Plasma", on: false },
   };
   const dndActive = () => dnd.manual || (dnd.followSystem && dnd.system.on === true);
+  // Read aloud (spec 22): the mock always has a speech service with three voices.
+  const readAloudStatus = (): ReadAloudStatus => ({
+    availability: "available",
+    silenced: settings.readAloud.enabled && dndActive() ? "doNotDisturb" : null,
+  });
   const setDnd = (next: DndState) => {
     dnd = next;
     emit("dndChanged", { state: dnd });
+    emit("readAloudChanged", { status: readAloudStatus() });
     return Promise.resolve(dnd);
   };
   let ingameOverlay: InGameOverlayState = {
@@ -4231,6 +4252,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       const positionalSwitched = next.positional.enabled !== settings.positional.enabled;
       const mumblePluginsSwitched = next.mumblePluginsAllowed !== settings.mumblePluginsAllowed;
       settings = { ...next };
+      emit("readAloudChanged", { status: readAloudStatus() });
       if (mumblePluginsSwitched) mumblePlugins.allowedChanged();
       if (positionalSwitched) {
         emit("positionalStatusChanged", {
@@ -4661,6 +4683,18 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     pluginDetailsOpen: () => Promise.resolve(null),
     dndState: () => Promise.resolve(dnd),
     dndSet: (on) => setDnd({ ...dnd, manual: on }),
+    readAloudSay: () => Promise.resolve(settings.readAloud.enabled && !dndActive()),
+    readAloudTest: () => Promise.resolve(),
+    readAloudCheck: () =>
+      Promise.resolve({
+        status: readAloudStatus(),
+        voices: [
+          { id: "mock-de", name: "Anna", language: "de-DE" },
+          { id: "mock-en-gb", name: "Daniel", language: "en-GB" },
+          { id: "mock-en-us", name: "Samantha", language: "en-US" },
+        ],
+      }),
+    readAloudStatus: () => Promise.resolve(readAloudStatus()),
     dndSetFollowSystem: (on) => setDnd({ ...dnd, followSystem: on }),
 
     // Epic 2 contract, not built in the engine yet.

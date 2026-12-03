@@ -1120,6 +1120,13 @@ export const commands = {
 	dndState: (options?: InvokeOptions) => typedError<DndState, ApiError>(__TAURI_INVOKE("dnd_state", undefined, options)),
 	/**  Turns the Mumcord switch on or off; it is saved and applies to all servers at once. */
 	dndSet: (on: boolean, options?: InvokeOptions) => typedError<DndState, ApiError>(__TAURI_INVOKE("dnd_set", { on }, options)),
+	/**  Queues one line; `false` when it is not read (off, silenced, unavailable, flood rules). */
+	readAloudSay: (line: ReadAloudLine, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("read_aloud_say", { line }, options),
+	/**  "Test": speaks the sample sentence with the current settings (FR-22.29). */
+	readAloudTest: (line: string, options?: InvokeOptions) => __TAURI_INVOKE<void>("read_aloud_test", { line }, options),
+	/**  Checks whether the system can speak and lists its voices (FR-22.48). */
+	readAloudCheck: (options?: InvokeOptions) => typedError<ReadAloudCheck, ApiError>(__TAURI_INVOKE("read_aloud_check", undefined, options)),
+	readAloudStatus: (options?: InvokeOptions) => __TAURI_INVOKE<ReadAloudStatus>("read_aloud_status", undefined, options),
 	/**  "Follow system Do Not Disturb". */
 	dndSetFollowSystem: (on: boolean, options?: InvokeOptions) => typedError<DndState, ApiError>(__TAURI_INVOKE("dnd_set_follow_system", { on }, options)),
 	/**  The user opened this chat: its system notification is outdated. */
@@ -1614,6 +1621,7 @@ export const events = {
 	pmRequestsChanged: makeEvent<PmRequestsChanged, PmRequestsChanged>("pm-requests-changed"),
 	positionalSendingChanged: makeEvent<PositionalSendingChanged, PositionalSendingChanged>("positional-sending-changed"),
 	positionalStatusChanged: makeEvent<PositionalStatusChanged, PositionalStatusChanged>("positional-status-changed"),
+	readAloudChanged: makeEvent<ReadAloudChanged, ReadAloudChanged>("read-aloud-changed"),
 	relayChanged: makeEvent<RelayChanged, RelayChanged>("relay-changed"),
 	screenEncoderStatusChanged: makeEvent<ScreenEncoderStatusChanged, ScreenEncoderStatusChanged>("screen-encoder-status-changed"),
 	screenSharesChanged: makeEvent<ScreenSharesChanged, ScreenSharesChanged>("screen-shares-changed"),
@@ -5228,6 +5236,59 @@ export type QuoteRef = {
 	snippet: string,
 };
 
+/**  Whether the system can speak (section 5.4). */
+export type ReadAloudAvailability = 
+/**  Not checked yet. */
+"unknown" | "available" | "notInstalled" | "noVoice" | "notResponding";
+
+/**  The reader's status changed. */
+export type ReadAloudChanged = {
+	status: ReadAloudStatus,
+};
+
+export type ReadAloudCheck = {
+	status: ReadAloudStatus,
+	/**  Sorted by language and name; empty while unavailable. */
+	voices: SpeechVoice[],
+};
+
+/**  One line to read, built by the UI. */
+export type ReadAloudLine = {
+	serverId: number | null,
+	/**  Stable key of the sender (certificate hash or name) for the per-person limits. */
+	sender: string | null,
+	/**  Names contained in `line`; the engine limits them again. */
+	names: string[],
+	line: string,
+};
+
+/**  The "Read aloud" card (spec 22 section 7). */
+export type ReadAloudSettings = {
+	enabled: boolean,
+	channelChat: boolean,
+	privateMessages: boolean,
+	mentionsOnly: boolean,
+	joins: boolean,
+	shares: boolean,
+	systemMessages: boolean,
+	/**  The system's voice identifier; `null` is the system default. */
+	voice: string | null,
+	/**  50–200 (0.5× to 2.0×). */
+	speedPercent: number,
+	/**  0–100. */
+	volumePercent: number,
+	senderName: boolean,
+	shortenLong: boolean,
+};
+
+/**  Why read aloud is on but quiet (FR-22.50). */
+export type ReadAloudSilenced = "doNotDisturb" | "deafened";
+
+export type ReadAloudStatus = {
+	availability: ReadAloudAvailability,
+	silenced: ReadAloudSilenced | null,
+};
+
 /**
  *  A plugin refused before it was stored, as Diagnostics lists it. Carries only the id or folder
  *  name, the fixed reason and the time, never the plugin's own text.
@@ -5737,6 +5798,8 @@ export type Settings = {
 	/**  "Sound theme: Classic / Rich" (default classic, #339). */
 	soundTheme: SoundTheme,
 	sounds: SoundSettings,
+	/**  Read aloud (spec 22). */
+	readAloud: ReadAloudSettings,
 	/**  "Notifications: In-app / Desktop / Both / Off" (default both, FR-1.48c). */
 	notifications: NotificationMode,
 	/**  Activity events that notify (#597). */
@@ -6085,6 +6148,14 @@ export type SoundUnavailableReason =
  *  no desktop portal, so a share is the whole X11 screen without sound.
  */
 "platform";
+
+/**  One voice the system offers. */
+export type SpeechVoice = {
+	id: string,
+	name: string,
+	/**  BCP 47 tag such as "en-US"; empty when the system does not say. */
+	language: string,
+};
 
 export type StageActivityKind = 
 /**  "<name> started <plugin> · Join". */

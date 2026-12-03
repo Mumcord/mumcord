@@ -763,6 +763,8 @@ pub struct Settings {
     /// "Sound theme: Classic / Rich" (default classic, #339).
     pub sound_theme: SoundTheme,
     pub sounds: SoundSettings,
+    /// Read aloud (spec 22).
+    pub read_aloud: super::read_aloud::ReadAloudSettings,
     /// "Notifications: In-app / Desktop / Both / Off" (default both, FR-1.48c).
     pub notifications: NotificationMode,
     /// Activity events that notify (#597).
@@ -960,6 +962,7 @@ impl Settings {
             video_ducking: s.video_ducking,
             video_ducking_percent: s.video_ducking_percent,
             listen_ducking_percent: s.listen_ducking_percent,
+            read_aloud: (&s.read_aloud).into(),
             sounds: SoundSettings {
                 join_leave: s.sounds.user_joined || s.sounds.user_left,
                 self_mute: s.sounds.self_mute,
@@ -1140,6 +1143,7 @@ impl Settings {
             store::MIN_VIDEO_DUCKING_PERCENT,
             store::MAX_VIDEO_DUCKING_PERCENT,
         );
+        s.read_aloud = self.read_aloud.to_store();
         s.sounds.user_joined = self.sounds.join_leave;
         s.sounds.user_left = self.sounds.join_leave;
         s.sounds.self_mute = self.sounds.self_mute;

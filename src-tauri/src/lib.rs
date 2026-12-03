@@ -393,6 +393,10 @@ fn specta_builder() -> Builder<tauri::Wry> {
             notify::notify_activity,
             commands::dnd::dnd_state,
             commands::dnd::dnd_set,
+            commands::read_aloud::read_aloud_say,
+            commands::read_aloud::read_aloud_test,
+            commands::read_aloud::read_aloud_check,
+            commands::read_aloud::read_aloud_status,
             commands::dnd::dnd_set_follow_system,
             notify::notification_dismiss,
             commands::tray::tray_attention_set,
@@ -555,6 +559,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             identity::ServerIdentityMissing,
             notify::NotificationActivated,
             commands::dnd::DndChanged,
+            commands::read_aloud::ReadAloudChanged,
             commands::now_playing::NowPlayingChanged,
             commands::now_gaming::NowGamingChanged,
             commands::positional::PositionalStatusChanged,
@@ -1196,6 +1201,10 @@ fn emit_engine_event(
             .emit(app)
         }
         EngineEvent::MicLevel(level) => audio::MicLevel { level }.emit(app),
+        EngineEvent::ReadAloudChanged(status) => commands::read_aloud::ReadAloudChanged {
+            status: status.into(),
+        }
+        .emit(app),
         EngineEvent::MicTestPhaseChanged(phase) => audio::MicTestPhaseChanged {
             phase: phase.into(),
         }
