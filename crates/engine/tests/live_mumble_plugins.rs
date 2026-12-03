@@ -261,10 +261,43 @@ impl Run {
 
     /// Like `start`, with these permission switches on before the plugin starts.
     async fn start_with(name: &str, mode: &str, permissions: &[MumblePluginPermission]) -> Self {
+        Self::start_full(name, mode, permissions, false).await
+    }
+
+    /// Like `start`, with a steady tone as the microphone (`<dir>/in.wav`) and always sending.
+    async fn start_talking(name: &str, mode: &str) -> Self {
+        let run = Self::start_full(name, mode, &[], true).await;
+        let mut settings = run.engine.settings().expect("settings");
+        settings.talk_mode = mumcord_engine::store::TalkMode::Continuous;
+        run.engine.update_settings(settings).await.expect("talk");
+        run
+    }
+
+    async fn start_full(
+        name: &str,
+        mode: &str,
+        permissions: &[MumblePluginPermission],
+        talking: bool,
+    ) -> Self {
         let fixtures = fixtures();
         let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("work dir");
+        let backend = if talking {
+            let (input, output) = (dir.join("in.wav"), dir.join("out.wav"));
+            // A 440 Hz tone at -14 dBFS for a minute: loud enough for any gate, far from
+            // the limiter.
+            Clip::from_samples(
+                (0..48_000 * 60)
+                    .map(|i| 0.2 * (i as f32 * 440.0 * std::f32::consts::TAU / 48_000.0).sin())
+                    .collect(),
+            )
+            .save(&input)
+            .expect("save the microphone");
+            format!("file:{}:{}", input.display(), output.display())
+        } else {
+            "null".to_owned()
+        };
         let result = dir.join("result.txt");
         // The helper starts with an empty environment, so the plugin's mode and result file
         // are set by a script standing in for the helper.
@@ -283,7 +316,7 @@ impl Run {
             .expect("make the helper script executable");
         // SAFETY: set before any audio thread exists; tests run with --test-threads=1.
         unsafe {
-            std::env::set_var("MUMCORD_AUDIO_BACKEND", "null");
+            std::env::set_var("MUMCORD_AUDIO_BACKEND", backend);
             std::env::set_var("MUMCORD_MUMBLE_PLUGIN_HOST", &script);
         }
         let (engine, rx) = Engine::new(
@@ -1037,6 +1070,106 @@ async fn plugin_data_goes_both_ways_without_mumcord_ids() {
             .any(|l| l.starts_with("event onReceiveData") && l.contains("mumcord")),
         "a Mumcord id reached the plugin"
     );
+    bob.disconnect().await.expect("Bob leaves");
+    run.engine.disconnect(run.server);
+    run.manager.shutdown().await;
+}
+
+/// The engine's voice as Bob hears it, in dBFS, over `window`.
+async fn heard_db(voice: &BotVoice, session: u32, window: Duration) -> f32 {
+    let from = std::time::Instant::now();
+    tokio::time::sleep(window).await;
+    let samples = voice.render(Some(session), from, std::time::Instant::now());
+    mumbot::voice::analysis::rms_db(&samples)
+}
+
+/// AC-19.40 against the server: "Audio access" off, Bob hears the tone as it is; on, the gain
+/// mode halves what Bob hears (-6 dB).
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs a private testenv v15 (MUMCORD_LIVE=1)"]
+async fn audio_access_halves_what_the_other_client_hears() {
+    if !live() {
+        return;
+    }
+    Log::capture();
+    let mut run = Run::start_talking("live_mumble_plugins_gain", "audio_gain").await;
+    let bob = Bot::connect(run.bot(BOB)).await.expect("Bob");
+    let voice = BotVoice::start(&bob).await.expect("Bob's voice");
+    let snapshot = run.connect().await;
+    let me = snapshot.self_session;
+    // A fresh connect keeps the engine muted until it joins a channel (QA.2).
+    bob.join("Raid").await.expect("Bob joins Raid");
+    run.engine
+        .join_channel(run.server, channel(&snapshot, "Raid"))
+        .expect("join Raid");
+    tokio::time::sleep(Duration::from_secs(2)).await;
+    let plain = heard_db(&voice, me, Duration::from_secs(2)).await;
+    assert!(plain > -30.0, "Bob hears nothing: {plain} dBFS");
+    run.manager
+        .set_permission(PLUGIN, MumblePluginPermission::Audio, true)
+        .await
+        .expect("audio on");
+    run.result
+        .wait_start("audio onAudioInput 480 1 48000")
+        .await;
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    let halved = heard_db(&voice, me, Duration::from_secs(2)).await;
+    eprintln!("Bob hears {plain:.1} dBFS, with the plugin {halved:.1} dBFS");
+    assert!((plain - halved - 6.0).abs() < 1.5, "{plain} → {halved}");
+    bob.disconnect().await.expect("Bob leaves");
+    run.engine.disconnect(run.server);
+    run.manager.shutdown().await;
+}
+
+/// AC-19.41 against the server: with a plugin that takes 20 ms per frame Bob hears the tone
+/// unchanged and without gaps, and "Audio access" turns itself off within 15 seconds.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs a private testenv v15 (MUMCORD_LIVE=1)"]
+async fn a_slow_audio_plugin_never_breaks_the_voice_and_loses_audio_access() {
+    if !live() {
+        return;
+    }
+    Log::capture();
+    let mut run = Run::start_talking("live_mumble_plugins_slow", "audio_slow").await;
+    let bob = Bot::connect(run.bot(BOB)).await.expect("Bob");
+    let voice = BotVoice::start(&bob).await.expect("Bob's voice");
+    let snapshot = run.connect().await;
+    let me = snapshot.self_session;
+    // A fresh connect keeps the engine muted until it joins a channel (QA.2).
+    bob.join("Raid").await.expect("Bob joins Raid");
+    run.engine
+        .join_channel(run.server, channel(&snapshot, "Raid"))
+        .expect("join Raid");
+    tokio::time::sleep(Duration::from_secs(2)).await;
+    let plain = heard_db(&voice, me, Duration::from_secs(2)).await;
+    let from = std::time::Instant::now();
+    run.manager
+        .set_permission(PLUGIN, MumblePluginPermission::Audio, true)
+        .await
+        .expect("audio on");
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(15);
+    loop {
+        let list = run.manager.list().await.expect("list");
+        let plugin = list.iter().find(|p| p.id == PLUGIN).expect("plugin");
+        if plugin.audio_too_slow {
+            assert!(!plugin.permissions.audio);
+            assert_eq!(plugin.state, MumblePluginState::Running);
+            break;
+        }
+        assert!(
+            tokio::time::Instant::now() < deadline,
+            "audio access stayed on"
+        );
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    // Nothing missing and nothing changed while the plugin was too slow.
+    let levels = voice.levels(Some(me), from, std::time::Instant::now(), 100);
+    let quiet = levels.iter().filter(|db| **db < plain - 3.0).count();
+    eprintln!(
+        "{} windows of 100 ms, {quiet} quieter than {plain:.1} dBFS - 3 dB",
+        levels.len()
+    );
+    assert!(quiet <= 1, "{levels:?}");
     bob.disconnect().await.expect("Bob leaves");
     run.engine.disconnect(run.server);
     run.manager.shutdown().await;
