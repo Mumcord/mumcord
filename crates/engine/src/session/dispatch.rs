@@ -286,6 +286,7 @@ impl Inner {
                 crate::now_gaming::on_plugin_data(&self.now_gaming, ctx, data);
                 if let Some(session) = crate::mumcord::on_plugin_data(&self.mumcord, ctx, data) {
                     self.republish_user(ctx, session);
+                    self.message_changes.on_peer_known(ctx, session);
                     crate::plugins::on_peer_known(
                         ctx.events.plugins(),
                         &self.mumcord,

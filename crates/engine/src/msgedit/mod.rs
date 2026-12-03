@@ -218,6 +218,17 @@ impl Changes {
         }
     }
 
+    /// A session said hello: the own private changes that waited for that partner go out
+    /// (FR-21.32), and an author whose changes another holder passed on is asked to confirm
+    /// them (spec 21 FR-21.29).
+    pub(crate) fn on_peer_known(&self, ctx: &SessionCtx, session: u32) {
+        let Some(engine) = self.engine() else {
+            return;
+        };
+        engine.resend_partner_changes(ctx, session);
+        engine.history_ask_authors(ctx.server_id, Some(session));
+    }
+
     pub(crate) fn on_user_removed(&self, server_id: ServerId, session: u32) {
         self.with(server_id, |c| {
             c.index.forget_session(session);

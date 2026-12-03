@@ -26,6 +26,8 @@ use crate::session::{
 const TOO_LARGE: &str = "messageTooLarge";
 /// The name every other failure to hand a notice to the server is kept under.
 const NOT_SENT: &str = "notSent";
+/// How long an own private change waits for a partner who was offline (FR-21.32).
+pub(crate) const PARTNER_WAIT_MS: UnixMillis = 30 * 24 * 60 * 60 * 1000;
 
 /// Whose sessions a notice is for (FR-21.25a).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -233,6 +235,9 @@ impl Engine {
             ),
         };
         let to = receivers(ctx, self.mumcord_state(), &target);
+        if let (Outgoing::Stored(id), Target::Private(partner)) = (outgoing, &target) {
+            self.track_partner(ctx, *id, partner, &to, notice.at);
+        }
         if to.is_empty() {
             return Ok(());
         }
@@ -249,6 +254,56 @@ impl Engine {
             }
         }
         Ok(())
+    }
+
+    /// Remembers an own private change that no session of the partner can receive now, so it
+    /// is sent once more when the partner is back within 30 days (FR-21.32); a change the
+    /// partner receives is not sent again. There is no acknowledgement: handing it to a
+    /// session of the partner counts.
+    fn track_partner(&self, ctx: &SessionCtx, id: i64, partner: &str, to: &[u32], at: UnixMillis) {
+        let reached = ctx.handle.with_state(|s| {
+            to.iter().any(|session| {
+                s.users.get(session).and_then(|u| u.cert_hash.as_deref()) == Some(partner)
+            })
+        });
+        let handle = self.store_handle();
+        let store = lock(&handle);
+        let written = if reached {
+            store.partner_reached(id)
+        } else {
+            store.wait_for_partner(id, at)
+        };
+        if let Err(e) = written {
+            tracing::warn!(error = %e, "remembering a private change for the partner failed");
+        }
+    }
+
+    /// Sends the own private changes that wait for the partner whose session `session` just
+    /// said hello with [`FEATURE`] (FR-21.32): each once, if made within the last 30 days.
+    pub(crate) fn resend_partner_changes(&self, ctx: &SessionCtx, session: u32) {
+        let partner = ctx
+            .handle
+            .with_state(|s| s.users.get(&session).and_then(|u| u.cert_hash.clone()));
+        let Some(partner) = partner else {
+            return;
+        };
+        let speaks = lock(self.mumcord_state())
+            .get(&ctx.server_id)
+            .and_then(|p| p.features(session))
+            .is_some_and(|f| f.iter().any(|x| x == FEATURE));
+        if !speaks {
+            return;
+        }
+        let since = now_millis().saturating_sub(PARTNER_WAIT_MS);
+        let waiting = lock(&self.store_handle()).partner_changes(ctx.server_id, &partner, since);
+        match waiting {
+            Ok(waiting) => {
+                for id in waiting {
+                    self.enqueue_change(ctx.server_id, Outgoing::Stored(id));
+                }
+            }
+            Err(e) => tracing::warn!(error = %e, "reading private changes for the partner failed"),
+        }
     }
 
     /// Keeps own changes of stored messages that were not handed to the server as pending
