@@ -883,6 +883,35 @@ const MIGRATIONS: &[Migration] = &[
             ",
         ),
     ),
+    // v38: changes that reach people through history sync (spec 21 phase B, section 7).
+    // `change_state` says what a change someone else passed on left on a message (FR-21.19):
+    // 0 none or author-verified, 1 hidden on a passed-on deletion (`deleted_at` is set, the
+    // text stays until the author's client confirms), 2 marked as edited on a passed-on edit
+    // (the original text stays). `change_reporter` is the display name of the holder that
+    // passed it on. The partial index finds the few such messages, whose author is asked to
+    // confirm when present (FR-21.29). `chat_partner_change` keeps an own private change that
+    // was sent while the partner was offline, so it is sent once more when the partner is
+    // back within 30 days (FR-21.32); it goes away with its message.
+    additive(
+        r"
+    ALTER TABLE chat_message ADD COLUMN change_state INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE chat_message ADD COLUMN change_reporter TEXT;
+    CREATE INDEX chat_message_unconfirmed ON chat_message (server_id, sender_cert_hash)
+        WHERE change_state <> 0;
+    CREATE TABLE chat_partner_change (
+        message_id INTEGER PRIMARY KEY REFERENCES chat_message (id) ON DELETE CASCADE,
+        changed_at INTEGER NOT NULL
+    );
+    ",
+        Down::Sql(
+            r"
+            DROP TABLE chat_partner_change;
+            DROP INDEX chat_message_unconfirmed;
+            ALTER TABLE chat_message DROP COLUMN change_reporter;
+            ALTER TABLE chat_message DROP COLUMN change_state;
+            ",
+        ),
+    ),
 ];
 
 /// The migration that creates `migration_down`. From here on every migration stores its down
@@ -1586,6 +1615,50 @@ pub(crate) mod tests {
             .collect::<rusqlite::Result<_>>()
             .expect("bodies");
         assert_eq!(bodies, ["hi"]);
+    }
+
+    #[test]
+    fn second_hand_change_migration_keeps_rows_and_rolls_back() {
+        let index = MIGRATIONS
+            .iter()
+            .position(|m| m.sql.contains("CREATE TABLE chat_partner_change"))
+            .expect("the second-hand change migration");
+        assert_eq!(index + 1, 38, "v38");
+        assert_eq!(MIGRATIONS[index].change, Change::Additive);
+        let dir = tempfile::tempdir().expect("tempdir");
+        let mut conn = Connection::open(dir.path().join(DB_FILE_NAME)).expect("open");
+        conn.pragma_update(None, "foreign_keys", true).expect("fk");
+        for earlier in 0..index {
+            apply(&mut conn, earlier).expect("migration");
+        }
+        conn.execute_batch(
+            "INSERT INTO saved_server (label, address, username, sort_order)
+                 VALUES ('Old', 'localhost', 'Tester', 0);
+             INSERT INTO chat_message
+                 (server_id, conversation_kind, conversation_key, sender_name, sent_at, body)
+                 VALUES (1, 'channel', 'Lobby', 'Alice', 5, 'hi');",
+        )
+        .expect("rows");
+        apply(&mut conn, index).expect("v38");
+        let (state, reporter): (i64, Option<String>) = conn
+            .query_row(
+                "SELECT change_state, change_reporter FROM chat_message",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .expect("row");
+        assert_eq!((state, reporter), (0, None));
+        conn.execute(
+            "INSERT INTO chat_partner_change (message_id, changed_at) VALUES (1, 9)",
+            [],
+        )
+        .expect("wait");
+        conn.execute("DELETE FROM chat_message", [])
+            .expect("delete");
+        let waiting: i64 = conn
+            .query_row("SELECT count(*) FROM chat_partner_change", [], |r| r.get(0))
+            .expect("count");
+        assert_eq!(waiting, 0, "goes away with its message");
     }
 
     #[test]

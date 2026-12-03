@@ -24,7 +24,8 @@ pub const MAX_QUOTE_KEYS: usize = 8;
 const STORED_COLUMNS: &str = "m.id, m.conversation_kind, m.conversation_key, m.sender_name,
     m.sender_cert_hash, m.sent_at, m.body, m.server_id, m.ref_key, m.orig_ref_key,
     m.synced_from IS NOT NULL, m.edited_at, m.deleted_at, m.edit_rev, m.quote_keys,
-    p.kind, p.new_body, p.rev, p.created_at, p.quote_key, p.last_error";
+    p.kind, p.new_body, p.rev, p.created_at, p.quote_key, p.last_error, m.change_state,
+    m.change_reporter";
 
 /// What an own change that was not sent yet does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -51,6 +52,41 @@ pub struct PendingChange {
     pub last_error: Option<String>,
 }
 
+/// What a change someone other than the author passed on did to a message (spec 21 FR-21.19).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReportedKind {
+    /// A passed-on deletion hid the message: `deleted_at` is set, the text stays stored until
+    /// the author's client confirms, and the viewer can show it again (FR-21.20).
+    Deletion,
+    /// A passed-on edit marked the message as edited; the original text stays (FR-21.19).
+    Edit,
+}
+
+/// A change passed on by a holder that is not the author, and not confirmed by the author yet.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Reported {
+    pub kind: ReportedKind,
+    /// Display name of the holder that passed it on.
+    pub by: String,
+}
+
+/// `chat_message.change_state` of a hidden message.
+const STATE_HIDDEN: i64 = 1;
+/// `chat_message.change_state` of a message marked as edited second-hand.
+const STATE_MARKED: i64 = 2;
+
+fn reported_from(state: i64, by: Option<String>) -> Option<Reported> {
+    let kind = match state {
+        STATE_HIDDEN => ReportedKind::Deletion,
+        STATE_MARKED => ReportedKind::Edit,
+        _ => return None,
+    };
+    Some(Reported {
+        kind,
+        by: by.unwrap_or_default(),
+    })
+}
+
 /// What changes left on a message.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ChangeState {
@@ -63,6 +99,23 @@ pub struct ChangeState {
     /// Quote keys of earlier versions, oldest first, at most [`MAX_QUOTE_KEYS`].
     pub quote_keys: Vec<[u8; KEY_LEN]>,
     pub pending: Option<PendingChange>,
+    /// A change passed on second-hand that the author has not confirmed yet.
+    pub reported: Option<Reported>,
+}
+
+impl ChangeState {
+    /// Whether the message is hidden on a passed-on deletion: it shows as deleted, but its
+    /// text is still stored and a change of its author still applies (FR-21.19, FR-21.20).
+    pub fn is_hidden(&self) -> bool {
+        self.reported
+            .as_ref()
+            .is_some_and(|r| r.kind == ReportedKind::Deletion)
+    }
+
+    /// Whether the message is deleted for good: erased, not merely hidden.
+    pub fn is_erased(&self) -> bool {
+        self.deleted_at.is_some() && !self.is_hidden()
+    }
 }
 
 /// A stored message with everything a change needs to know about it.
@@ -129,7 +182,7 @@ fn kind_name(kind: PendingKind) -> &'static str {
 }
 
 /// Reads the change columns that start at `at`: the four of the message, then the six of its
-/// pending change (all `NULL` without one).
+/// pending change (all `NULL` without one), then the two of a change passed on second-hand.
 fn change_from_row(row: &Row<'_>, id: i64, at: usize) -> rusqlite::Result<ChangeState> {
     let pending = match row.get::<_, Option<String>>(at + 4)? {
         None => None,
@@ -149,6 +202,7 @@ fn change_from_row(row: &Row<'_>, id: i64, at: usize) -> rusqlite::Result<Change
         edit_rev: row.get(at + 2)?,
         quote_keys: keys_from(row.get(at + 3)?),
         pending,
+        reported: reported_from(row.get(at + 10)?, row.get(at + 11)?),
     })
 }
 
@@ -193,12 +247,14 @@ impl Store {
         self.flush_pending()?;
         let mut stmt = self.conn.prepare(
             "SELECT m.edited_at, m.deleted_at, m.edit_rev, m.quote_keys,
-                    p.kind, p.new_body, p.rev, p.created_at, p.quote_key, p.last_error
+                    p.kind, p.new_body, p.rev, p.created_at, p.quote_key, p.last_error,
+                    m.change_state, m.change_reporter
              FROM chat_message m
              LEFT JOIN chat_pending_change p ON p.message_id = m.id
              WHERE m.id = ?1
                AND (m.edited_at IS NOT NULL OR m.deleted_at IS NOT NULL
-                    OR m.quote_keys IS NOT NULL OR p.message_id IS NOT NULL)",
+                    OR m.quote_keys IS NOT NULL OR p.message_id IS NOT NULL
+                    OR m.change_state <> 0)",
         )?;
         let mut found = HashMap::new();
         for &id in message_ids {
@@ -338,7 +394,9 @@ impl Store {
     /// the key of the original stays in `orig_ref_key`; `quote_keys` are the quote keys of
     /// earlier versions to remember. Preview dismissals of links the new text no longer has
     /// are dropped (FR-21.43), and so is a pending change of the message, which this edit
-    /// settles. Returns false for an unknown or deleted message.
+    /// settles. An edit also ends a state a change passed on second-hand left (a hidden
+    /// message shows again, an edit mark goes): it carries the newest text. Returns false for
+    /// an unknown or deleted message.
     pub fn apply_message_edit(
         &self,
         id: i64,
@@ -351,7 +409,7 @@ impl Store {
         let Some(stored) = self.stored_by_id(id)? else {
             return Ok(false);
         };
-        if stored.change.deleted_at.is_some() {
+        if stored.change.is_erased() {
             return Ok(false);
         }
         let original = stored
@@ -378,7 +436,7 @@ impl Store {
         tx.execute(
             "UPDATE chat_message
              SET body = ?2, ref_key = ?3, orig_ref_key = ?4, edited_at = ?5, edit_rev = ?6,
-                 quote_keys = ?7
+                 quote_keys = ?7, deleted_at = NULL, change_state = 0, change_reporter = NULL
              WHERE id = ?1",
             params![
                 id,
@@ -412,8 +470,8 @@ impl Store {
     /// stays as the placeholder with its author and time, and keeps the reference key of the
     /// original so a repeated change still finds it. Unlike new messages this is written at
     /// once, with the freed bytes overwritten and the write-ahead log emptied, so the text
-    /// does not linger in the database files. Returns false for an unknown or already deleted
-    /// message.
+    /// does not linger in the database files. A message hidden on a passed-on deletion is
+    /// erased now. Returns false for an unknown or already deleted message.
     pub fn apply_message_deletion(
         &self,
         id: i64,
@@ -424,7 +482,7 @@ impl Store {
         let Some(stored) = self.stored_by_id(id)? else {
             return Ok(false);
         };
-        if stored.change.deleted_at.is_some() {
+        if stored.change.is_erased() {
             return Ok(false);
         }
         let original = stored
@@ -455,7 +513,8 @@ impl Store {
         let tx = self.conn.unchecked_transaction()?;
         tx.execute(
             "UPDATE chat_message
-             SET body = '', ref_key = NULL, orig_ref_key = ?2, deleted_at = ?3, quote_keys = ?4
+             SET body = '', ref_key = NULL, orig_ref_key = ?2, deleted_at = ?3, quote_keys = ?4,
+                 change_state = 0, change_reporter = NULL
              WHERE id = ?1",
             params![
                 id,
@@ -539,6 +598,183 @@ impl Store {
             [message_id],
         )?;
         Ok(removed == 1)
+    }
+
+    /// Hides a message on a deletion that a holder other than the author passed on (spec 21
+    /// FR-21.19): it shows as deleted from `at` on and leaves the search index, but its text
+    /// stays stored, so the author's client can still confirm the deletion and the viewer can
+    /// show it again (FR-21.20). `reporter` is the holder's display name. Returns false for an
+    /// unknown or already deleted message.
+    pub fn hide_message(&self, id: i64, at: UnixMillis, reporter: &str) -> Result<bool> {
+        self.flush_pending()?;
+        let tx = self.conn.unchecked_transaction()?;
+        let changed = tx.execute(
+            "UPDATE chat_message
+             SET deleted_at = ?2, change_state = ?3, change_reporter = ?4
+             WHERE id = ?1 AND deleted_at IS NULL",
+            params![id, at, STATE_HIDDEN, reporter],
+        )?;
+        if changed == 1 {
+            tx.execute("DELETE FROM chat_message_fts WHERE rowid = ?1", [id])?;
+        }
+        tx.commit()?;
+        Ok(changed == 1)
+    }
+
+    /// Marks a message as edited on an edit that a holder other than the author passed on
+    /// (FR-21.19): the text stays what was received. Returns false for an unknown, deleted or
+    /// hidden message.
+    pub fn mark_message_edited(&self, id: i64, reporter: &str) -> Result<bool> {
+        self.flush_pending()?;
+        let changed = self.conn.execute(
+            "UPDATE chat_message SET change_state = ?2, change_reporter = ?3
+             WHERE id = ?1 AND deleted_at IS NULL",
+            params![id, STATE_MARKED, reporter],
+        )?;
+        Ok(changed == 1)
+    }
+
+    /// "Show message" (FR-21.20): a message hidden on a passed-on deletion shows again with its
+    /// text and is found by search again. Returns false when the message is not hidden.
+    pub fn show_hidden_message(&self, id: i64) -> Result<bool> {
+        self.flush_pending()?;
+        let tx = self.conn.unchecked_transaction()?;
+        let changed = tx.execute(
+            "UPDATE chat_message SET deleted_at = NULL, change_state = 0, change_reporter = NULL
+             WHERE id = ?1 AND change_state = ?2",
+            params![id, STATE_HIDDEN],
+        )?;
+        if changed == 1 {
+            let body: String =
+                tx.query_row("SELECT body FROM chat_message WHERE id = ?1", [id], |row| {
+                    row.get(0)
+                })?;
+            self.index_message(&tx, id, &body)?;
+        }
+        tx.commit()?;
+        Ok(changed == 1)
+    }
+
+    /// Relabels a message synced from someone's history as coming from `holder`, whose
+    /// passed-on edit replaced its text (FR-21.19, second row).
+    pub fn set_synced_from(&self, id: i64, holder: &str) -> Result<()> {
+        self.flush_pending()?;
+        self.conn.execute(
+            "UPDATE chat_message SET synced_from = ?2
+             WHERE id = ?1 AND synced_from IS NOT NULL",
+            params![id, holder],
+        )?;
+        Ok(())
+    }
+
+    /// Records on a message that arrived through history sync in its edited form what an
+    /// edit leaves (FR-16.28, FR-21.30): the reference key of the original text, which changes
+    /// name it by, when it was last edited and the revision.
+    pub fn set_synced_edit(
+        &self,
+        id: i64,
+        original: &[u8; KEY_LEN],
+        edited_at: UnixMillis,
+        rev: u32,
+    ) -> Result<()> {
+        self.flush_pending()?;
+        self.conn.execute(
+            "UPDATE chat_message SET orig_ref_key = ?2, edited_at = ?3, edit_rev = ?4
+             WHERE id = ?1",
+            params![id, original.as_slice(), edited_at, rev],
+        )?;
+        Ok(())
+    }
+
+    /// For the given messages that were edited: the reference key of the original text, when
+    /// they were last edited and the revision; what a history holder sends along (FR-16.28).
+    pub fn edit_origins(
+        &self,
+        message_ids: &[i64],
+    ) -> Result<HashMap<i64, ([u8; KEY_LEN], UnixMillis, u32)>> {
+        self.flush_pending()?;
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT orig_ref_key, edited_at, edit_rev FROM chat_message
+             WHERE id = ?1 AND orig_ref_key IS NOT NULL AND edited_at IS NOT NULL",
+        )?;
+        let mut found = HashMap::new();
+        for &id in message_ids {
+            let row = stmt
+                .query_row([id], |row| {
+                    Ok((
+                        key_from(row.get(0)?),
+                        row.get::<_, UnixMillis>(1)?,
+                        row.get::<_, u32>(2)?,
+                    ))
+                })
+                .optional()?;
+            if let Some((Some(key), at, rev)) = row {
+                found.insert(id, (key, at, rev.max(1)));
+            }
+        }
+        Ok(found)
+    }
+
+    /// The authors and channels of messages whose state a holder other than the author passed
+    /// on and that the author's client has not confirmed yet (FR-21.29): certificate hash and
+    /// channel key, each pair once.
+    pub fn unconfirmed_changes(&self, server: ServerId) -> Result<Vec<(String, String)>> {
+        self.flush_pending()?;
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT DISTINCT sender_cert_hash, conversation_key FROM chat_message
+             WHERE server_id = ?1 AND change_state <> 0 AND sender_cert_hash IS NOT NULL
+               AND conversation_kind = 'channel'",
+        )?;
+        let rows = stmt.query_map([server], |row| Ok((row.get(0)?, row.get(1)?)))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Remembers that the own change of the private message `id` was sent while no session of
+    /// the partner could receive it (FR-21.32). A newer change of the same message replaces
+    /// the time.
+    pub fn wait_for_partner(&self, id: i64, changed_at: UnixMillis) -> Result<()> {
+        self.flush_pending()?;
+        self.conn.execute(
+            "INSERT INTO chat_partner_change (message_id, changed_at)
+             SELECT id, ?2 FROM chat_message WHERE id = ?1
+             ON CONFLICT (message_id) DO UPDATE SET changed_at = excluded.changed_at",
+            params![id, changed_at],
+        )?;
+        Ok(())
+    }
+
+    /// The own private messages whose change waits for the partner with the certificate
+    /// `partner_cert_hash`, as seen from `server`, oldest change first. Changes made before
+    /// `since` are dropped: they are not sent any more (FR-21.32).
+    pub fn partner_changes(
+        &self,
+        server: ServerId,
+        partner_cert_hash: &str,
+        since: UnixMillis,
+    ) -> Result<Vec<i64>> {
+        self.flush_pending()?;
+        self.conn.execute(
+            "DELETE FROM chat_partner_change WHERE changed_at < ?1",
+            [since],
+        )?;
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT w.message_id FROM chat_partner_change w
+             JOIN chat_message m ON m.id = w.message_id
+             WHERE m.conversation_kind = 'private' AND m.conversation_key = ?2
+               AND (m.server_id = ?1 OR m.conversation_key IN (SELECT cert_hash FROM friend))
+             ORDER BY w.changed_at, w.message_id",
+        )?;
+        let rows = stmt.query_map(params![server, partner_cert_hash], |row| row.get(0))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// The partner received the change of message `id`: it is not sent again.
+    pub fn partner_reached(&self, id: i64) -> Result<()> {
+        self.conn.execute(
+            "DELETE FROM chat_partner_change WHERE message_id = ?1",
+            [id],
+        )?;
+        Ok(())
     }
 }
 
@@ -1116,5 +1352,224 @@ mod tests {
             .apply_message_deletion(fourth, 50, &[])
             .expect("delete");
         assert_eq!(n(10, first), 2);
+    }
+
+    fn indexed(store: &Store, id: i64) -> bool {
+        store.flush_pending().expect("flush");
+        count(
+            store,
+            &format!("SELECT count(*) FROM chat_message_fts WHERE rowid = {id}"),
+        ) == 1
+    }
+
+    fn reported(store: &Store, id: i64) -> Option<Reported> {
+        store
+            .change_states(&[id])
+            .expect("states")
+            .remove(&id)
+            .and_then(|s| s.reported)
+    }
+
+    #[test]
+    fn a_passed_on_deletion_hides_and_keeps_the_text_until_confirmed() {
+        let (_dir, store, server) = store_with_server();
+        store.set_search_text_fn(|body| body.to_owned());
+        let id = insert(&store, server, &msg(lobby(), 1, "keep me"));
+        assert!(indexed(&store, id));
+        assert!(store.hide_message(id, 40, "Carol").expect("hide"));
+        let stored = store
+            .message_for_change(server, id)
+            .expect("read")
+            .expect("row");
+        assert_eq!(stored.message.body, "keep me");
+        assert_eq!(stored.change.deleted_at, Some(40));
+        assert!(stored.change.is_hidden() && !stored.change.is_erased());
+        assert_eq!(
+            reported(&store, id),
+            Some(Reported {
+                kind: ReportedKind::Deletion,
+                by: "Carol".into()
+            })
+        );
+        // Not searched and not offered to others while hidden (FR-21.30, FR-21.42).
+        assert!(!indexed(&store, id));
+        assert!(
+            store
+                .messages_between(server, &lobby(), 0, 100, 10)
+                .expect("between")
+                .is_empty()
+        );
+        // Hidden once: a second report changes nothing.
+        assert!(!store.hide_message(id, 50, "Dave").expect("again"));
+        // The author's client confirms: erased, the state is gone.
+        assert!(store.apply_message_deletion(id, 60, &[]).expect("erase"));
+        let erased = store
+            .message_for_change(server, id)
+            .expect("read")
+            .expect("row");
+        assert_eq!(erased.message.body, "");
+        assert_eq!(erased.change.deleted_at, Some(60));
+        assert!(erased.change.is_erased());
+        assert_eq!(erased.change.reported, None);
+        assert!(!store.apply_message_deletion(id, 70, &[]).expect("final"));
+        assert!(!store.show_hidden_message(id).expect("not hidden"));
+    }
+
+    #[test]
+    fn show_message_brings_a_hidden_message_back_with_its_text() {
+        let (_dir, store, server) = store_with_server();
+        store.set_search_text_fn(|body| body.to_owned());
+        let id = insert(&store, server, &msg(lobby(), 1, "still here"));
+        store.hide_message(id, 40, "Carol").expect("hide");
+        assert!(store.show_hidden_message(id).expect("show"));
+        let stored = store
+            .message_for_change(server, id)
+            .expect("read")
+            .expect("row");
+        assert_eq!(stored.message.body, "still here");
+        assert_eq!(stored.change.deleted_at, None);
+        assert_eq!(stored.change.reported, None);
+        assert!(indexed(&store, id));
+        assert_eq!(
+            store
+                .messages_between(server, &lobby(), 0, 100, 10)
+                .expect("between")
+                .len(),
+            1
+        );
+    }
+
+    #[test]
+    fn a_passed_on_edit_only_marks_and_the_authors_edit_replaces_the_text() {
+        let (_dir, store, server) = store_with_server();
+        let id = insert(&store, server, &msg(lobby(), 1, "original"));
+        assert!(store.mark_message_edited(id, "Carol").expect("mark"));
+        let stored = store
+            .message_for_change(server, id)
+            .expect("read")
+            .expect("row");
+        assert_eq!(stored.message.body, "original");
+        assert_eq!(stored.change.edited_at, None);
+        assert_eq!(
+            stored.change.reported,
+            Some(Reported {
+                kind: ReportedKind::Edit,
+                by: "Carol".into()
+            })
+        );
+        assert!(
+            store
+                .apply_message_edit(id, "new", 30, 1, &[])
+                .expect("edit")
+        );
+        let edited = store
+            .message_for_change(server, id)
+            .expect("read")
+            .expect("row");
+        assert_eq!(edited.message.body, "new");
+        assert_eq!(edited.change.reported, None);
+        // A deleted message takes no mark.
+        store.apply_message_deletion(id, 40, &[]).expect("delete");
+        assert!(!store.mark_message_edited(id, "Carol").expect("deleted"));
+    }
+
+    #[test]
+    fn an_edit_of_its_author_shows_a_hidden_message_again() {
+        let (_dir, store, server) = store_with_server();
+        let id = insert(&store, server, &msg(lobby(), 1, "original"));
+        store.hide_message(id, 40, "Carol").expect("hide");
+        assert!(
+            store
+                .apply_message_edit(id, "fixed", 50, 1, &[])
+                .expect("edit")
+        );
+        let stored = store
+            .message_for_change(server, id)
+            .expect("read")
+            .expect("row");
+        assert_eq!(stored.message.body, "fixed");
+        assert_eq!(stored.change.deleted_at, None);
+        assert_eq!(stored.change.reported, None);
+    }
+
+    #[test]
+    fn unconfirmed_changes_name_author_and_channel_once() {
+        let (_dir, store, server) = store_with_server();
+        let a = insert(&store, server, &msg(lobby(), 1, "one"));
+        let b = insert(&store, server, &msg(lobby(), 2, "two"));
+        insert(&store, server, &msg(lobby(), 3, "three"));
+        assert!(store.unconfirmed_changes(server).expect("none").is_empty());
+        store.hide_message(a, 10, "Carol").expect("hide");
+        store.mark_message_edited(b, "Carol").expect("mark");
+        assert_eq!(
+            store.unconfirmed_changes(server).expect("q"),
+            vec![("aa".to_owned(), "Lobby".to_owned())]
+        );
+    }
+
+    #[test]
+    fn a_synced_edited_copy_keeps_its_original_reference() {
+        let (_dir, store, server) = store_with_server();
+        let id = store
+            .insert_synced_message(server, &msg(lobby(), 1, "edited"), "Carol")
+            .expect("insert")
+            .expect("id");
+        assert!(store.edit_origins(&[id]).expect("none").is_empty());
+        store.set_synced_edit(id, &[7; 16], 20, 2).expect("set");
+        assert_eq!(store.edit_origins(&[id]).expect("q")[&id], ([7; 16], 20, 2));
+        let stored = store
+            .message_for_change(server, id)
+            .expect("read")
+            .expect("row");
+        assert_eq!(stored.original_ref_key(), Some([7; 16]));
+        assert!(stored.synced);
+        let found = store
+            .messages_by_original_ref(server, &lobby(), &[7; 16], 0, 10)
+            .expect("found");
+        assert_eq!(found.len(), 1);
+        store.set_synced_from(id, "Dave").expect("relabel");
+        assert_eq!(store.synced_origins(&[id]).expect("origins")[&id], "Dave");
+    }
+
+    #[test]
+    fn a_private_change_waits_for_the_partner_for_a_limited_time() {
+        let (_dir, store, server) = store_with_server();
+        let private = |at, body| msg(Conversation::Private("bb".into()), at, body);
+        let old = insert(&store, server, &private(1, "old"));
+        let first = insert(&store, server, &private(2, "first"));
+        let second = insert(&store, server, &private(3, "second"));
+        let other = insert(
+            &store,
+            server,
+            &msg(Conversation::Private("cc".into()), 4, "x"),
+        );
+        store.wait_for_partner(old, 10).expect("wait");
+        store.wait_for_partner(second, 300).expect("wait");
+        store.wait_for_partner(first, 200).expect("wait");
+        store.wait_for_partner(other, 200).expect("wait");
+        assert_eq!(
+            store.partner_changes(server, "bb", 100).expect("q"),
+            vec![first, second]
+        );
+        // The change older than the limit was dropped for good.
+        assert_eq!(
+            store.partner_changes(server, "bb", 0).expect("q"),
+            vec![first, second]
+        );
+        assert_eq!(
+            store.partner_changes(server, "cc", 0).expect("q"),
+            vec![other]
+        );
+        store.partner_reached(first).expect("reached");
+        assert_eq!(
+            store.partner_changes(server, "bb", 0).expect("q"),
+            vec![second]
+        );
+        // A newer change of the same message only moves its time.
+        store.wait_for_partner(second, 400).expect("again");
+        assert_eq!(
+            store.partner_changes(server, "bb", 350).expect("q"),
+            vec![second]
+        );
     }
 }
