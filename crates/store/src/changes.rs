@@ -246,6 +246,38 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
+    /// The private messages written with the certificate `author_cert_hash` whose text as
+    /// originally sent has the reference key `key` and that were sent in `[from, to)`, oldest
+    /// first, in whichever private chat they are: the candidates for a change the author made
+    /// on another device (FR-21.23), which does not say who the partner is. Only rows that
+    /// already have their key are found; the background fill gives old rows theirs.
+    pub fn private_messages_by_original_ref(
+        &self,
+        server: ServerId,
+        author_cert_hash: &str,
+        key: &[u8; KEY_LEN],
+        from: UnixMillis,
+        to: UnixMillis,
+    ) -> Result<Vec<StoredMessage>> {
+        self.flush_pending()?;
+        let mut stmt = self.conn.prepare(&format!(
+            "SELECT {STORED_COLUMNS}
+             FROM chat_message m
+             LEFT JOIN chat_pending_change p ON p.message_id = m.id
+             WHERE m.conversation_kind = 'private' AND m.sender_cert_hash = ?2
+               AND m.sent_at >= ?4 AND m.sent_at < ?5
+               AND COALESCE(m.orig_ref_key, m.ref_key) = ?3
+               AND (m.server_id = ?1
+                    OR m.conversation_key IN (SELECT cert_hash FROM friend))
+             ORDER BY m.sent_at, m.id"
+        ))?;
+        let rows = stmt.query_map(
+            params![server, author_cert_hash, key.as_slice(), from, to],
+            stored_from_row,
+        )?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
     /// How many messages of a conversation were received from other people at or after the
     /// message `id` sent at `sent_at`, that message included: not deleted, not synced and not
     /// written with the certificate `own_cert_hash`. A message counts as unread when this is
