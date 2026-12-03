@@ -35,7 +35,7 @@ Everything not listed above is translated, including the product words that the 
 
 ## Plural forms
 
-Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0.
+Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh, zh-TW) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0.
 
 ## Term tables per language
 
@@ -2473,3 +2473,85 @@ Klingon is a constructed language; `tlh` is its ISO 639-2/639-3 code (there is n
 | media area                 | HaSta Daq                                                    | "display place"                                            |
 | key (signing key)          | ngaQHa'moHwI'                                                | "unlocker"                                                 |
 | mirror (repository)        | cha'DIch Daq                                                 | "second place"                                             |
+
+### 繁體中文（台灣）(zh-TW)
+
+Traditional Chinese as written in Taiwan, following the Taiwanese localisations of Windows, macOS, Android, Firefox and Discord. It is translated from English, not converted from the Simplified Chinese (zh) files: many software words differ between Taiwan and mainland China, and the Taiwanese word is always the one to use (檔案 not 文件, 伺服器 not 服务器, 設定 not 设置, 影片 not 视频, 軟體 not 软件, 網路 not 网络, 程式 not 程序, 資訊 not 信息, 預設 not 默认, 連線 not 连接).
+
+- Register: address the user as **你**, never 您, as Taiwanese chat and gaming apps (Discord, LINE) do. Buttons and menu entries are short verbs or verb phrases ("加入", "儲存", "移除", "重新命名"); tabs and titles are bare nouns ("設定", "好友"). No "請" on buttons; use it sparingly in instructions ("請選擇一個檔案").
+- Characters: Traditional characters with the Taiwanese standard forms (台 is fine in 台灣; use 裡 not 裏, 為 not 爲, 線 not 綫, 啟 not 啓, 群組, 麥克風). Never mix in Simplified characters.
+- Punctuation: full-width ，。：；！？（）、「」『』 in Chinese text; quotes are 「」, nested 『』. Ellipsis is "…" (or "……" in running sentences). No end mark on buttons, labels and titles. Brackets around Latin-only content may stay half-width when the whole content is Latin (e.g. "(Opus)").
+- Spacing: one half-width space between Chinese text and a Latin word, a number or a `{{placeholder}}` ("連線到 {{server}}", "{{count}} 個頻道", "Mumcord 無法…"), as the Simplified files do; no space next to full-width punctuation ("{{name}}：").
+- Latin script stays for: product and service names (Mumcord, Mumble, mumpeer, mumbot, YouTube, Spotify, Twitch, GitHub, Discord, TeamSpeak), Push-to-talk and PTT, the technical names and abbreviations in "Words that stay in English" (Opus, TLS, QUIC, P2P, SHA-256, RNNoise, VAD, Mumble Link, GIF, URL, ID, IP, OK, CPU, GPU), file names, paths, commands, codec names, units (ms, kbit/s, MB, px, Hz, dB, fps), keyboard shortcuts and key names (Ctrl+K, Shift, Enter, Esc). "Beta" is written "Beta".
+- Plurals: only the `_other` form. Add `key_other` for every English plural set, no `_one`. Use a measure word where Chinese needs one ("{{count}} 個頻道", "{{count}} 位使用者", "{{count}} 則訊息", "{{count}} 個檔案").
+- Names of tabs, buttons and menu entries inside a sentence are written exactly as their own label reads, in 「」 where the sentence would otherwise be unclear ("設定 → 隱私", "按下「儲存」"). Menu paths of the operating system stay in English as the English text has them.
+
+| English               | 繁體中文（台灣） | Note                                      |
+| --------------------- | ---------------- | ----------------------------------------- |
+| channel               | 頻道             | measure word 個                           |
+| sub-channel           | 子頻道           |                                           |
+| server                | 伺服器           | never 服務器                              |
+| server browser        | 伺服器瀏覽器     |                                           |
+| connect / connection  | 連線             | verb and noun                             |
+| disconnect            | 中斷連線         |                                           |
+| settings              | 設定             | never 設置                                |
+| file                  | 檔案             | never 文件                                |
+| folder                | 資料夾           |                                           |
+| video                 | 影片 / 視訊      | 影片 for a clip or stream; 視訊 for calls |
+| software              | 軟體             |                                           |
+| network               | 網路             |                                           |
+| program / app         | 程式 / 應用程式  |                                           |
+| information           | 資訊             |                                           |
+| default               | 預設             |                                           |
+| user                  | 使用者           | measure word 位                           |
+| friend                | 好友             |                                           |
+| message               | 訊息             | measure word 則                           |
+| chat                  | 聊天             |                                           |
+| private message       | 私人訊息         |                                           |
+| microphone            | 麥克風           |                                           |
+| speaker / output      | 喇叭 / 輸出      |                                           |
+| headphones            | 耳機             |                                           |
+| audio                 | 音訊             |                                           |
+| volume                | 音量             |                                           |
+| mute / unmute         | 靜音 / 取消靜音  |                                           |
+| deafen / undeafen     | 拒聽 / 取消拒聽  | Mumble's "deaf"; turns off all sound      |
+| screen share          | 螢幕分享         |                                           |
+| camera                | 攝影機           |                                           |
+| watch party           | 一起看           |                                           |
+| stage                 | 舞台             |                                           |
+| whisper               | 悄悄話           |                                           |
+| overlay               | 遊戲內覆蓋層     |                                           |
+| plugin                | 外掛程式         | short form 外掛 in tight labels           |
+| codec                 | 編解碼器         |                                           |
+| ping                  | 延遲 (Ping)      | "Ping" alone in tight labels              |
+| live (badge)          | 直播             |                                           |
+| avatar                | 頭像             |                                           |
+| badge                 | 徽章             |                                           |
+| profile               | 個人檔案         |                                           |
+| certificate           | 憑證             | never 證書                                |
+| identity              | 身分             | Taiwanese spelling 身分, not 身份         |
+| password              | 密碼             |                                           |
+| account               | 帳號             |                                           |
+| notification          | 通知             |                                           |
+| Do Not Disturb        | 勿擾             |                                           |
+| recording             | 錄製 / 錄音      |                                           |
+| upload / download     | 上傳 / 下載      |                                           |
+| install / uninstall   | 安裝 / 解除安裝  |                                           |
+| update                | 更新             |                                           |
+| repository (plugins)  | 套件庫           |                                           |
+| signature             | 簽章             |                                           |
+| security score        | 安全評分         |                                           |
+| permission            | 權限             |                                           |
+| clipboard             | 剪貼簿           |                                           |
+| theme                 | 主題             |                                           |
+| tab                   | 分頁             |                                           |
+| online / offline      | 線上 / 離線      |                                           |
+| shortcut              | 快速鍵           |                                           |
+| search                | 搜尋             |                                           |
+| link                  | 連結             |                                           |
+| quality               | 畫質 / 音質      | by medium                                 |
+| bitrate               | 位元速率         |                                           |
+| latency               | 延遲             |                                           |
+| apps (menu)           | 應用程式         |                                           |
+| official / unofficial | 官方 / 非官方    |                                           |
+| version               | 版本             |                                           |
