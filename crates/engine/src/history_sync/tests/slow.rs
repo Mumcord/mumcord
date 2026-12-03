@@ -162,6 +162,7 @@ fn log(net: &mut Net, holder: u32, kind: mumcord_store::ChangeKind, sent_at: Uni
             },
         )
         .expect("log")
+        .expect("logged")
 }
 
 #[test]

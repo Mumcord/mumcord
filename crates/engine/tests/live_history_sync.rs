@@ -627,7 +627,8 @@ async fn a_deletion_from_the_authors_change_log_reaches_a_returning_member() {
                     quote_keys: Vec::new(),
                 },
             )
-            .expect("log");
+            .expect("log")
+            .expect("logged");
         (cert, seq)
     };
     tokio::time::sleep(Duration::from_millis(1100)).await;

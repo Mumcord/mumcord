@@ -197,32 +197,47 @@ impl Store {
         self.change_log_epoch()
     }
 
-    /// Writes a record into the own change log and returns its sequence number. An edit
-    /// replaces an older edit record of the same message, so the log holds the newest one only
-    /// (spec 21 FR-21.28).
-    pub fn log_change(&self, server: ServerId, change: &LoggedChange) -> Result<u64> {
+    /// Writes a record into the own change log and returns its sequence number, or `None`
+    /// when the log already says as much. The log holds one record per message (spec 21
+    /// FR-21.28): an edit replaces an older edit record and is dropped when a record of a
+    /// newer revision or a deletion is there; a deletion replaces the message's edit record,
+    /// so the log never serves the text of a deleted message, and is written once.
+    pub fn log_change(&self, server: ServerId, change: &LoggedChange) -> Result<Option<u64>> {
         self.change_log_epoch()?;
         let tx = self.conn.unchecked_transaction()?;
+        let same = "server_id = ?1 AND channel_key = ?2 AND ref_key = ?3
+                    AND sent_at BETWEEN ?4 - ?5 AND ?4 + ?5";
+        let message = params![
+            server,
+            change.channel_key,
+            change.ref_key.as_slice(),
+            change.sent_at,
+            SKEW_MS
+        ];
+        let logged: Vec<(String, u32, UnixMillis)> = tx
+            .prepare(&format!(
+                "SELECT kind, rev, at FROM history_change WHERE {same}"
+            ))?
+            .query_map(message, |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?
+            .collect::<rusqlite::Result<_>>()?;
+        // Of two edits the higher revision wins, on a tie the later one (FR-21.23).
+        let superseded = logged.iter().any(|(kind, rev, at)| match &change.kind {
+            ChangeKind::Delete => kind == "del",
+            ChangeKind::Edit { .. } => kind == "del" || (*rev, *at) >= (change.rev, change.at),
+        });
+        if superseded {
+            return Ok(None);
+        }
+        tx.execute(
+            &format!("DELETE FROM history_change WHERE kind = 'edit' AND {same}"),
+            message,
+        )?;
         let seq: i64 = tx.query_row("SELECT next_seq FROM history_change_epoch", [], |row| {
             row.get(0)
         })?;
         tx.execute("UPDATE history_change_epoch SET next_seq = ?1", [seq + 1])?;
         let body = match &change.kind {
-            ChangeKind::Edit { body } => {
-                tx.execute(
-                    "DELETE FROM history_change
-                     WHERE server_id = ?1 AND channel_key = ?2 AND kind = 'edit' AND ref_key = ?3
-                       AND sent_at BETWEEN ?4 - ?5 AND ?4 + ?5",
-                    params![
-                        server,
-                        change.channel_key,
-                        change.ref_key.as_slice(),
-                        change.sent_at,
-                        SKEW_MS
-                    ],
-                )?;
-                Some(body.as_str())
-            }
+            ChangeKind::Edit { body } => Some(body.as_str()),
             ChangeKind::Delete => None,
         };
         tx.execute(
@@ -245,7 +260,61 @@ impl Store {
             ],
         )?;
         tx.commit()?;
-        Ok(seq as u64)
+        Ok(Some(seq as u64))
+    }
+
+    /// The edit record of the own change log for the channel message with the original
+    /// reference key `ref_key` sent at `sent_at` (within 5 s): a copy of the original that
+    /// arrives through history sync is stored in this edited form (spec 21 FR-21.30).
+    pub fn logged_edit(
+        &self,
+        server: ServerId,
+        channel_key: &str,
+        ref_key: &[u8; 16],
+        sent_at: UnixMillis,
+    ) -> Result<Option<LoggedChange>> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT seq, at, by_cert, body, rev, quote_keys FROM history_change
+                 WHERE server_id = ?1 AND channel_key = ?2 AND ref_key = ?3 AND kind = 'edit'
+                   AND body IS NOT NULL AND sent_at BETWEEN ?4 - ?5 AND ?4 + ?5
+                 ORDER BY abs(sent_at - ?4) LIMIT 1",
+                params![server, channel_key, ref_key.as_slice(), sent_at, SKEW_MS],
+                |row| {
+                    Ok(LoggedChange {
+                        seq: row.get::<_, i64>(0)? as u64,
+                        channel_key: channel_key.to_owned(),
+                        kind: ChangeKind::Edit { body: row.get(3)? },
+                        ref_key: *ref_key,
+                        sent_at,
+                        at: row.get(1)?,
+                        by_cert: row.get(2)?,
+                        rev: row.get(4)?,
+                        quote_keys: quote_keys(row.get(5)?),
+                    })
+                },
+            )
+            .optional()?)
+    }
+
+    /// Forgets the deletion marker of a message that was only reported as deleted by someone
+    /// other than its author, once the viewer showed it again (spec 21 FR-21.20). A marker the
+    /// author confirmed stays.
+    pub fn remove_unverified_tombstone(
+        &self,
+        server: ServerId,
+        channel_key: &str,
+        ref_key: &[u8; 16],
+        sent_at: UnixMillis,
+    ) -> Result<()> {
+        self.conn.execute(
+            "DELETE FROM history_tombstone
+             WHERE server_id = ?1 AND channel_key = ?2 AND ref_key = ?3 AND verified = 0
+               AND sent_at BETWEEN ?4 - ?5 AND ?4 + ?5",
+            params![server, channel_key, ref_key.as_slice(), sent_at, SKEW_MS],
+        )?;
+        Ok(())
     }
 
     /// Up to `limit` records of the own change log of a channel from sequence number `from`
@@ -519,25 +588,37 @@ mod tests {
                 &change(ChangeKind::Edit { body: "v2".into() }, 3_000),
             )
             .expect("log");
-        let deletion = store
-            .log_change(server, &change(ChangeKind::Delete, 4_000))
-            .expect("log");
-        assert!(first < second && second < deletion);
+        assert!(first < second);
         let (all, more) = store.changes_from(server, "Lobby", 0, 10).expect("list");
         assert!(!more);
         assert_eq!(
             all.iter().map(|c| c.kind.clone()).collect::<Vec<_>>(),
-            [ChangeKind::Edit { body: "v2".into() }, ChangeKind::Delete]
+            [ChangeKind::Edit { body: "v2".into() }]
         );
         assert_eq!(all[0].quote_keys, vec![[1; 16]]);
+        // An older edit coming in late does not replace the newer one.
+        assert_eq!(
+            store
+                .log_change(
+                    server,
+                    &change(ChangeKind::Edit { body: "v0".into() }, 1_000),
+                )
+                .expect("log"),
+            None
+        );
+        let other = LoggedChange {
+            ref_key: [9; 16],
+            ..change(ChangeKind::Edit { body: "x".into() }, 2_500)
+        };
+        store.log_change(server, &other).expect("log");
         let (rest, more) = store
-            .changes_from(server, "Lobby", second + 1, 10)
+            .changes_from(server, "Lobby", second.expect("seq") + 1, 10)
             .expect("q");
         assert_eq!((rest.len(), more), (1, false));
         let (one, more) = store.changes_from(server, "Lobby", 0, 1).expect("q");
         assert_eq!((one.len(), more), (1, true));
         store
-            .prune_sync_changes(4_000 + CHANGE_LOG_KEEP_MS, None)
+            .prune_sync_changes(3_000 + CHANGE_LOG_KEEP_MS, None)
             .expect("prune");
         assert_eq!(
             store
@@ -546,6 +627,107 @@ mod tests {
                 .0
                 .len(),
             1
+        );
+    }
+
+    #[test]
+    fn a_deletion_replaces_the_edit_record_and_is_logged_once() {
+        let (_dir, store, server) = store();
+        store
+            .log_change(
+                server,
+                &change(
+                    ChangeKind::Edit {
+                        body: "secret".into(),
+                    },
+                    2_000,
+                ),
+            )
+            .expect("log");
+        let deletion = store
+            .log_change(server, &change(ChangeKind::Delete, 4_000))
+            .expect("log");
+        assert!(deletion.is_some());
+        assert_eq!(
+            store
+                .log_change(server, &change(ChangeKind::Delete, 5_000))
+                .expect("again"),
+            None
+        );
+        assert_eq!(
+            store
+                .log_change(
+                    server,
+                    &change(
+                        ChangeKind::Edit {
+                            body: "later".into()
+                        },
+                        6_000
+                    ),
+                )
+                .expect("edit after deletion"),
+            None
+        );
+        let (all, _) = store.changes_from(server, "Lobby", 0, 10).expect("list");
+        assert_eq!(
+            all.iter().map(|c| c.kind.clone()).collect::<Vec<_>>(),
+            [ChangeKind::Delete]
+        );
+        assert_eq!(
+            store
+                .logged_edit(server, "Lobby", &all[0].ref_key, all[0].sent_at)
+                .expect("q"),
+            None
+        );
+    }
+
+    #[test]
+    fn the_logged_edit_of_a_message_is_found_by_its_original_reference() {
+        let (_dir, store, server) = store();
+        let logged = change(ChangeKind::Edit { body: "v2".into() }, 2_000);
+        store.log_change(server, &logged).expect("log");
+        let found = store
+            .logged_edit(server, "Lobby", &logged.ref_key, logged.sent_at + 3_000)
+            .expect("q")
+            .expect("found");
+        assert_eq!(found.kind, ChangeKind::Edit { body: "v2".into() });
+        assert_eq!(found.by_cert, logged.by_cert);
+        assert_eq!(
+            store
+                .logged_edit(server, "Lobby", &logged.ref_key, logged.sent_at + 9_000)
+                .expect("q"),
+            None
+        );
+        assert_eq!(
+            store
+                .logged_edit(server, "Raid", &logged.ref_key, logged.sent_at)
+                .expect("q"),
+            None
+        );
+    }
+
+    #[test]
+    fn showing_a_hidden_message_forgets_only_an_unverified_marker() {
+        let (_dir, store, server) = store();
+        let mut marker = tombstone(10_000, false);
+        store.add_tombstone(server, &marker).expect("add");
+        store
+            .remove_unverified_tombstone(server, "Lobby", &marker.ref_key, 10_002)
+            .expect("remove");
+        assert!(
+            !store
+                .is_tombstoned(server, "Lobby", &marker.ref_key, 10_000)
+                .expect("q")
+        );
+        marker.verified = true;
+        store.add_tombstone(server, &marker).expect("add");
+        store
+            .remove_unverified_tombstone(server, "Lobby", &marker.ref_key, 10_000)
+            .expect("remove");
+        assert!(
+            store
+                .is_tombstoned(server, "Lobby", &marker.ref_key, 10_000)
+                .expect("q")
         );
     }
 
