@@ -659,7 +659,9 @@ describe("Voice section", () => {
     });
     vi.spyOn(api, "pttMouseStatus").mockResolvedValue({ support: "evdev", state: "ready" });
     await openSection("Voice & Audio");
-    expect(await screen.findByText(/does not offer global shortcuts/)).toBeInTheDocument();
+    expect(await screen.findByText(/does not offer global shortcuts/)).toHaveTextContent(
+      "bind a desktop shortcut to Mumcord's remote control instead.",
+    );
     expect(screen.getByRole("radio", { name: /Push-to-talk/ })).toBeDisabled();
   });
 

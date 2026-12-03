@@ -54,7 +54,8 @@
     "screenSharing": "screen share quality resolution fps codec AV1 VP9 encoder graphics card",
     "camera": "webcam video background blur virtual background mirror self-view",
     "localMutes": "mute local mute forget startup start",
-    "echoReference": "echo music speakers other apps system sound loopback"
+    "echoReference": "echo music speakers other apps system sound loopback",
+    "remoteControl": "remote control command line rpc script Stream Deck"
   },
   "search": {
     "label": "Search settings",
@@ -210,6 +211,7 @@
       "mouseNeedsAccessibility": "Push-to-talk is not available: Mumcord needs the Accessibility permission to see mouse buttons."
     },
     "suggestVoiceActivation": "Use voice activation instead.",
+    "useRemoteControl": "Your desktop does not offer global shortcuts to applications. You can bind a desktop shortcut to Mumcord's remote control instead.",
     "keyCurrent": "Push-to-talk key:",
     "keyNone": "none",
     "keySet": "Set key",
@@ -1281,6 +1283,26 @@
     "resetHint": "Removes your own keys, so the defaults come back. Push-to-talk keeps its key.",
     "camera": "Turn camera on / off",
     "cameraHint": "Opens the preview when your camera is off and turns it off when it's on."
+  },
+  "remoteControl": {
+    "title": "Remote control",
+    "allow": "Allow remote control",
+    "allowHint": "Lets other programs on this computer, running under your user account, send commands to Mumcord — for example a desktop shortcut, a button box or a script. Never over the network.",
+    "microphone": "Allow remote commands to open the microphone",
+    "microphoneHint": "Needed for \"unmute\", \"undeafen\" and push-to-talk from outside. Without it, remote commands can mute and deafen you but never make you audible.",
+    "talkLimit": "Stop remote push-to-talk after",
+    "talkLimitHint": "Protects you if the \"stop\" command never arrives.",
+    "notice": "Show a notice when a remote command opens the microphone",
+    "needsAllow": "Turn on 'Allow remote control' first",
+    "commandLineReady": "Command line: ready",
+    "commandLineUnavailable": "Command line: not available",
+    "seconds_one": "{{value}} second",
+    "seconds_other": "{{value}} seconds",
+    "minutes_one": "{{value}} minute",
+    "minutes_other": "{{value}} minutes",
+    "noticeUnmuted": "Microphone unmuted by a remote command",
+    "noticeUndeafened": "Undeafened by a remote command",
+    "noticeTalkLimit": "Remote push-to-talk was stopped after {{duration}}"
   },
   "developerMode": {
     "title": "Developer mode",

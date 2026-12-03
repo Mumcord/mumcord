@@ -494,6 +494,11 @@
   margin: 0 0 var(--space-1);
 }
 
+/* Greyed while the switch above is off; the controls themselves are disabled. */
+.settings-suboption[data-off] label {
+  color: var(--color-text-muted);
+}
+
 /* Empty while there is nothing to report; it stays in the page as a live region. */
 .echo-reference-status:empty {
   display: none;
@@ -518,6 +523,11 @@
    "?" onto a line of its own (#585). */
 .settings-switch__text > label {
   max-width: calc(100% - 3 * var(--space-2) - 1.25rem);
+}
+
+/* Without a "?" there is nothing to make room for, so a short label stays on one line. */
+.settings-switch__text:not(:has(.info-tip)) > label {
+  max-width: none;
 }
 
 .settings-control-row > .select,

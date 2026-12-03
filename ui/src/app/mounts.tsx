@@ -70,6 +70,7 @@ import {
   type AudioDeviceNoticeApi,
 } from "../features/app";
 import { CrashNotice } from "../features/app/CrashNotice";
+import { RemoteControlNotices } from "../features/remoteControl";
 import { WhisperBanner } from "../features/whisper/WhisperBanner";
 
 // Screens the first frame does not need load as chunks of their own (issue #323).
@@ -177,6 +178,7 @@ export function ChatStatusMount() {
       <WindowOverlayNotice api={windowOverlayNoticeApi} onOpenSettings={openOverlaySettings} />
       <AudioDeviceNotice api={audioDeviceNoticeApi} onOpenSettings={openAudioSettings} />
       <CrashNotice />
+      <RemoteControlNotices />
       <Updater />
       <CompanionNotices />
       <PluginsHost />

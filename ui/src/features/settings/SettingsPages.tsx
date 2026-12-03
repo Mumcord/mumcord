@@ -50,6 +50,7 @@ import type { SettingsSectionProps } from "./sections/types";
 import { UpdatesCard } from "./sections/UpdatesSection";
 import { DeveloperModeCard, PluginsSection } from "../plugins";
 import { HotkeysCard } from "./sections/HotkeysSection";
+import { RemoteControlCard } from "./sections/RemoteControlCard";
 import { ConnectingCard, ProcessingCard, TalkModeCard } from "./sections/VoiceSection";
 import type { SectionId } from "./sectionIds";
 import type { PresetId } from "../wizard/presets";
@@ -100,6 +101,7 @@ export function SettingsPageCards({
           <MicTestCard />
           <TalkModeCard {...props} />
           <HotkeysCard {...props} />
+          <RemoteControlCard {...props} />
           <ProcessingCard {...props} />
           <WhisperTargetsGroup />
           <ConnectingCard {...props} />

@@ -25,6 +25,7 @@ import { usePushToTalk } from "./usePushToTalk";
 import { useUserPanel } from "./useUserPanel";
 import { onUiHotkey } from "../hotkeys";
 import { useOwnCamera } from "../camera/availability";
+import { RemoteMarker, useRemoteControlState } from "../remoteControl";
 import { CameraButton, CameraOnLine } from "../camera/CameraButton";
 import "./userpanel.css";
 
@@ -75,6 +76,7 @@ export function UserPanel() {
   const present = self !== null;
   const ptt = usePushToTalk();
   const transmitting = self !== null && state.talking.has(self.session);
+  const remoteTalk = useRemoteControlState().talkHeld;
   // The own shared track (only reported while "Now playing" is on); no session matches -1.
   const ownTrack = useNowPlaying(shownSelf?.session ?? -1);
   const ownGame = useNowGaming(shownSelf?.session ?? -1);
@@ -228,8 +230,11 @@ export function UserPanel() {
             ) : null}
           </span>
           <span className="userpanel__text">
-            <span className="userpanel__name" data-tooltip={name} data-tooltip-overflow>
-              {name}
+            <span className="userpanel__name-row">
+              <span className="userpanel__name" data-tooltip={name} data-tooltip-overflow>
+                {name}
+              </span>
+              {remoteTalk ? <RemoteMarker /> : null}
             </span>{" "}
             {cameraOnAir ? (
               <span className="userpanel__status">

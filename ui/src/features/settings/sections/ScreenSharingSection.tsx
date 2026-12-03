@@ -52,12 +52,14 @@ export function SelectRow<T extends string>({
   value,
   options,
   describedBy,
+  disabled = false,
   onChange,
 }: {
   label: string;
   value: T;
   options: readonly { value: T; label: string }[];
   describedBy?: string;
+  disabled?: boolean;
   onChange: (value: T) => void;
 }) {
   const id = useId();
@@ -68,6 +70,7 @@ export function SelectRow<T extends string>({
         id={id}
         value={value}
         describedBy={describedBy}
+        disabled={disabled}
         options={options}
         onChange={(next) => {
           const option = options.find((candidate) => candidate.value === next);

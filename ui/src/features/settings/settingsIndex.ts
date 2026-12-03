@@ -232,6 +232,25 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     ],
   },
   {
+    section: "voiceAudio",
+    group: "remoteControl.title",
+    control: "remoteControl.allow",
+    terms: ["remoteControl.allowHint", "searchTerms.remoteControl"],
+  },
+  {
+    section: "voiceAudio",
+    group: "remoteControl.title",
+    control: "remoteControl.microphone",
+    terms: ["remoteControl.microphoneHint"],
+  },
+  {
+    section: "voiceAudio",
+    group: "remoteControl.title",
+    control: "remoteControl.talkLimit",
+    terms: ["remoteControl.talkLimitHint"],
+  },
+  { section: "voiceAudio", group: "remoteControl.title", control: "remoteControl.notice" },
+  {
     section: "screenSharing",
     group: "screenShare.qualityTitle",
     control: "screenShare.resolution",
