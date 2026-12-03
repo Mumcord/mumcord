@@ -4,12 +4,15 @@
 #   scripts/build-freebsd-pkg.sh [--no-build] [--no-strip] [output-dir]
 #
 # Builds the app by default (`cargo build --release -p mumcord --features custom-protocol`, the
-# switch the Tauri CLI sets for a production build); --no-build packages an existing binary.
+# switch the Tauri CLI sets for a production build) and the helper program that runs Mumble
+# plugins (`cargo build --release -p mumcord-mumble-plugins --bin mumcord-mumble-plugin-host`);
+# --no-build packages existing binaries.
 #
-# Expects `target/release/mumcord` (cargo build --release -p mumcord --features custom-protocol)
-# and the built UI in `dist/`. The package installs under /usr/local, like every FreeBSD port:
+# Expects `target/release/mumcord` and `target/release/mumcord-mumble-plugin-host` (the two
+# commands above) and the built UI in `dist/`. The package installs under /usr/local, like every FreeBSD port:
 #
 #   /usr/local/bin/mumcord
+#   /usr/local/lib/mumcord/mumcord-mumble-plugin-host    (helper_path() in crates/mumble-plugins)
 #   /usr/local/lib/mumcord/camera-backgrounds/*.webp     (resources, see resource_dir() in the app)
 #   /usr/local/share/applications/app.mumcord.client.desktop
 #   /usr/local/share/icons/hicolor/<size>/apps/app.mumcord.client.png
@@ -46,15 +49,23 @@ esac
 
 app_id=app.mumcord.client
 binary="$root_dir/target/release/mumcord"
+plugin_host="$root_dir/target/release/mumcord-mumble-plugin-host"
 if [ "$build" -eq 1 ]; then
   # --features custom-protocol is what the Tauri CLI turns on for `tauri build`: without it the
   # binary is a development build that expects the Vite dev server and shows an empty window.
   echo "== building the app"
   (cd "$root_dir" && CARGO_PROFILE_RELEASE_DEBUG=0 cargo build --release -p mumcord \
     --features custom-protocol >/dev/null) || { echo "the build failed" >&2; exit 1; }
+  echo "== building the Mumble plugin helper"
+  (cd "$root_dir" && CARGO_PROFILE_RELEASE_DEBUG=0 cargo build --release -p mumcord-mumble-plugins \
+    --bin mumcord-mumble-plugin-host >/dev/null) || { echo "the helper build failed" >&2; exit 1; }
 fi
 if [ ! -x "$binary" ]; then
   echo "missing $binary: run 'cargo build --release -p mumcord --features custom-protocol'" >&2
+  exit 2
+fi
+if [ ! -x "$plugin_host" ]; then
+  echo "missing $plugin_host: run 'cargo build --release -p mumcord-mumble-plugins --bin mumcord-mumble-plugin-host'" >&2
   exit 2
 fi
 if [ ! -d "$root_dir/dist" ]; then
@@ -79,6 +90,10 @@ echo "== staging the app"
 cp "$binary" "$stage/usr/local/bin/mumcord"
 [ "$strip_binary" -eq 0 ] || strip -s "$stage/usr/local/bin/mumcord"
 chmod 755 "$stage/usr/local/bin/mumcord"
+# Mumcord looks for the helper in ../lib/mumcord from its own executable.
+cp "$plugin_host" "$stage/usr/local/lib/mumcord/mumcord-mumble-plugin-host"
+[ "$strip_binary" -eq 0 ] || strip -s "$stage/usr/local/lib/mumcord/mumcord-mumble-plugin-host"
+chmod 755 "$stage/usr/local/lib/mumcord/mumcord-mumble-plugin-host"
 
 echo "== staging the resources and the desktop entry"
 cp "$root_dir"/assets/backgrounds/*.webp "$stage/usr/local/lib/mumcord/camera-backgrounds/"
@@ -113,7 +128,7 @@ fi
 # Runtime dependencies: every linked library outside the base system, mapped to the package that
 # installs it, plus the sonames the package needs (pkg checks them at install time).
 echo "== collecting the runtime dependencies"
-linked=$(ldd "$stage/usr/local/bin/mumcord")
+linked=$(ldd "$stage/usr/local/bin/mumcord" "$stage/usr/local/lib/mumcord/mumcord-mumble-plugin-host")
 shlibs=$(printf '%s\n' "$linked" | awk '/=>/ {print $1}' | sort -u | paste -sd, - | sed 's/,/, /g')
 deps=""
 for lib in $(printf '%s\n' "$linked" | awk '/=>/ {print $3}' | sort -u); do

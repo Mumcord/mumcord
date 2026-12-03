@@ -12,7 +12,8 @@ mkdir -p "$work/bin" "$fixture/scripts" "$fixture/target/release" "$fixture/dist
 cp "$root/scripts/build-freebsd-pkg.sh" "$fixture/scripts/"
 printf 'version = "9.8.7"\n' > "$fixture/Cargo.toml"
 printf '#!/bin/sh\nexit 0\n' > "$fixture/target/release/mumcord"
-chmod +x "$fixture/target/release/mumcord"
+cp "$fixture/target/release/mumcord" "$fixture/target/release/mumcord-mumble-plugin-host"
+chmod +x "$fixture/target/release/mumcord" "$fixture/target/release/mumcord-mumble-plugin-host"
 for file in LICENSE assets/backgrounds/test.webp packaging/freebsd/mumcord.desktop \
   packaging/freebsd/alsa-mumcord.conf packaging/freebsd/pkg-message \
   src-tauri/icons/32x32.png src-tauri/icons/128x128.png \

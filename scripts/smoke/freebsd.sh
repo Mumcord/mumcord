@@ -40,7 +40,11 @@ trap cleanup EXIT
 # The VM still has build dependencies installed. Detect omissions from the package manifest
 # even when the undeclared library happens to be available on this machine.
 pkg query '%do' mumcord > "$work/deps"
-linked=$(ldd /usr/local/bin/mumcord)
+# Mumble plugins: the helper program, where Mumcord looks for it (../lib/mumcord from its own
+# executable), with every library it links declared like the app's.
+helper=/usr/local/lib/mumcord/mumcord-mumble-plugin-host
+[[ -x $helper ]] || { echo "the Mumble plugin helper is missing or not executable" >&2; exit 1; }
+linked=$(ldd /usr/local/bin/mumcord "$helper")
 if grep -q 'not found' <<< "$linked"; then
   echo "$linked" >&2; exit 1
 fi
