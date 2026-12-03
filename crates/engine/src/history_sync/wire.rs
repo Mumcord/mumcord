@@ -7,7 +7,7 @@
 //! | `t`      | Body                         | Meaning                                              |
 //! |----------|------------------------------|------------------------------------------------------|
 //! | `areq`   | –                            | Who holds channel `c` in `[from, to)`? (to everyone) |
-//! | `avail`  | –                            | Holder's summary: `n` messages from `old` to `new`   |
+//! | `avail`  | –                            | Summary: `n` messages, `old` to `new`, clock `now`   |
 //! | `hreq`   | –                            | Send me the hashes of your messages in `[from, to)`  |
 //! | `hashes` | 8-byte content hashes        | Chunk `i` of the hash list (oldest first)            |
 //! | `get`    | bitmap (bit k = hash k)      | Send these messages from the hash list               |
@@ -56,6 +56,10 @@ pub enum Packet {
         count: u32,
         oldest: i64,
         newest: i64,
+        /// The holder's clock when it answered (Unix milliseconds). Message times are the
+        /// holder's own; the requester compares this with its clock to correct them. Holders
+        /// before this field send none.
+        now: Option<i64>,
     },
     HashRequest {
         req: u32,
@@ -151,6 +155,8 @@ enum Kind {
         n: u32,
         old: i64,
         new: i64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        now: Option<i64>,
     },
     Hreq {
         r: u32,
@@ -207,6 +213,7 @@ pub fn encode(packet: &Packet) -> Vec<u8> {
             count,
             oldest,
             newest,
+            now,
         } => (
             Kind::Avail {
                 r: *req,
@@ -214,6 +221,7 @@ pub fn encode(packet: &Packet) -> Vec<u8> {
                 n: *count,
                 old: *oldest,
                 new: *newest,
+                now: *now,
             },
             Vec::new(),
         ),
@@ -309,12 +317,20 @@ pub fn decode(data: &[u8]) -> Result<Packet, WireError> {
             from,
             to,
         }),
-        Kind::Avail { r, c, n, old, new } => no_body(Packet::Availability {
+        Kind::Avail {
+            r,
+            c,
+            n,
+            old,
+            new,
+            now,
+        } => no_body(Packet::Availability {
             req: r,
             channel: c,
             count: n,
             oldest: old,
             newest: new,
+            now,
         }),
         Kind::Hreq { r, c, from, to } => no_body(Packet::HashRequest {
             req: r,
@@ -460,6 +476,15 @@ mod tests {
             count: 500,
             oldest: 1,
             newest: 2,
+            now: Some(1_700_000_000_000),
+        });
+        roundtrip(Packet::Availability {
+            req: 1,
+            channel: 3,
+            count: 500,
+            oldest: 1,
+            newest: 2,
+            now: None,
         });
         roundtrip(Packet::HashRequest {
             req: 2,
@@ -562,6 +587,22 @@ mod tests {
         assert_eq!(
             decode(br#"{"v":2,"t":"deny","r":1,"future":true}"#),
             Ok(Packet::Deny { req: 1 })
+        );
+    }
+
+    #[test]
+    fn a_summary_without_the_holders_clock_decodes() {
+        // Holders before the `now` field: their clock is unknown.
+        assert_eq!(
+            decode(br#"{"v":1,"t":"avail","r":1,"c":3,"n":5,"old":10,"new":20}"#),
+            Ok(Packet::Availability {
+                req: 1,
+                channel: 3,
+                count: 5,
+                oldest: 10,
+                newest: 20,
+                now: None,
+            })
         );
     }
 
