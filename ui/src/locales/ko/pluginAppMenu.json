@@ -1,0 +1,9 @@
+{
+  "pluginsGroup": "플러그인",
+  "moreItems": "플러그인 더 보기",
+  "subline": "{{plugin}} · 비공식",
+  "sublineOfficial": "{{plugin}}",
+  "footer": "플러그인 항목에는 항상 플러그인 이름이 표시됩니다. 설정 → 플러그인에서 관리하세요.",
+  "paletteItem": "{{plugin}}: {{label}}",
+  "disabledRestarting": "문제가 발생해 다시 시작하는 중입니다. 잠시 후 다시 시도하세요"
+}

@@ -1,0 +1,48 @@
+{
+  "title": "공개 서버",
+  "loading": "목록을 불러오는 중…",
+  "subtitle": "이 페이지를 열어서 불러옴 · {{total}}개 중 {{shown}}개 표시",
+  "search": "이름, 주소 또는 국가로 검색",
+  "refresh": "새로 고침",
+  "retry": "다시 시도",
+  "loadFailed": "공개 서버 목록을 불러올 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
+  "noMatch": "검색어 및 필터와 일치하는 서버가 없습니다.",
+  "saveFailed": "서버를 추가할 수 없습니다. 다시 시도하세요.",
+  "filters": {
+    "label": "필터",
+    "country": "국가",
+    "anyCountry": "모든 국가",
+    "ping": "핑",
+    "anyPing": "모든 핑",
+    "pingBelow": "{{ms}}ms 미만",
+    "hideEmpty": "빈 서버 숨기기",
+    "hideFull": "꽉 찬 서버 숨기기"
+  },
+  "sortedBy": "정렬: {{column}}",
+  "columns": {
+    "name": "이름",
+    "country": "국가",
+    "ping": "핑",
+    "users": "사용자",
+    "actions": "작업"
+  },
+  "badge": {
+    "empty": "비어 있음",
+    "full": "꽉 참"
+  },
+  "users": "{{users}} / {{max}}",
+  "unknown": "아직 알 수 없음",
+  "measuring": "측정 중",
+  "noAnswer": "응답 없음",
+  "ms": "{{ms}}ms",
+  "connect": "연결",
+  "connectTo": "{{server}}에 연결",
+  "favourite": "즐겨찾기",
+  "favouriteServer": "{{server}}을(를) 내 서버에 추가",
+  "saved": "저장됨",
+  "savedAs": "{{server}}이(가) 내 서버에 있음",
+  "announce": {
+    "saved": "{{server}}을(를) 내 서버에 추가함"
+  },
+  "note": "화면에 보이는 행에만 몇 개씩 핑을 보냅니다. 연결하기 전까지 서버에 다른 데이터는 보내지 않습니다."
+}

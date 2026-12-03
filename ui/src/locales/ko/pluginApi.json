@@ -1,0 +1,7 @@
+{
+  "tooNew": "Mumcord {{version}} 이상 필요",
+  "heldForApi": "Mumcord를 업데이트하면 업데이트할 수 있음",
+  "updateMumcord": "Mumcord 업데이트",
+  "oldMajor": "이전 Mumcord용으로 제작됨 – 작동하지 않을 수 있음",
+  "deprecated": "{{plugin}}에서 Mumcord가 아직 지원하는 이전 플러그인 인터페이스를 사용합니다."
+}

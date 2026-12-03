@@ -1,0 +1,29 @@
+{
+  "regions": {
+    "servers": "서버",
+    "channels": "채널",
+    "chat": "채팅",
+    "members": "멤버",
+    "userPanel": "내 상태"
+  },
+  "skipLinks": {
+    "label": "바로 가기 링크",
+    "chat": "채팅으로 건너뛰기",
+    "channels": "채널로 건너뛰기"
+  },
+  "resize": {
+    "channels": "채널 목록 크기 조정",
+    "members": "멤버 목록 크기 조정"
+  },
+  "settings": {
+    "title": "설정"
+  },
+  "wizard": {
+    "title": "Mumcord에 오신 것을 환영합니다"
+  },
+  "placeholder": "준비 중",
+  "startupError": {
+    "title": "Mumcord를 시작할 수 없습니다",
+    "description": "앱에서 설정을 불러올 수 없습니다. 다시 시도하고, 계속 실패하면 Mumcord를 다시 시작하세요."
+  }
+}
