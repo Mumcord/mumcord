@@ -102,8 +102,11 @@ export function SettingsPageCards({
           <ProcessingCard {...props} />
           <WhisperTargetsGroup />
           <ConnectingCard {...props} />
-          <DuckingGroup {...props} />
-          <ListenDuckingGroup {...props} />
+          {/* One cell of the card grid, so "Listened channels" stays directly below "Video sound". */}
+          <div className="settings-stack">
+            <DuckingGroup {...props} />
+            <ListenDuckingGroup {...props} />
+          </div>
           <SoundsCard {...props} />
         </>
       );

@@ -249,6 +249,13 @@
   gap: var(--space-4);
 }
 
+/* Cards that belong together share one cell and stay under each other in every layout. */
+.settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 .settings-group {
   container-type: inline-size;
   min-width: 0;
