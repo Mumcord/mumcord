@@ -1,6 +1,6 @@
 // AC-1.26: OS light -> light, OS dark -> dark (WebKitGTK prefers-color-scheme driven by GTK_THEME),
 // manual override; language es/de switch live (no restart) and every UI text is translated;
-// the picker offers all 27 languages by their own names (FR-1.36) and French/Greek apply live.
+// the picker offers all 28 languages by their own names (FR-1.36) and French/Greek apply live.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { browser, expect, $ } from "@wdio/globals";
@@ -138,7 +138,7 @@ const neutral = (t: string) =>
   // "In <channel> (<count>)" reads the same in English and German.
   /^In \S+ \(\d+\)$/.test(t) ||
   // Language names in the picker are shown in their own language (endonyms).
-  /^(Български|Čeština|Dansk|Deutsch|Ελληνικά|English|Español|Eesti|Suomi|Français|Gaeilge|हिन्दी|Hrvatski|Magyar|Italiano|Lietuvių|Latviešu|Malti|Nederlands|Polski|Português|Română|Slovenčina|Slovenščina|Svenska|tlhIngan Hol|简体中文)$/.test(t) ||
+  /^(Български|Čeština|Dansk|Deutsch|Ελληνικά|English|Español|Eesti|Suomi|Français|Gaeilge|हिन्दी|Hrvatski|Magyar|Italiano|Lietuvių|Latviešu|Malti|Nederlands|Polski|Português|Română|Slovenčina|Slovenščina|Svenska|tlhIngan Hol|Türkçe|简体中文)$/.test(t) ||
   // Dev builds show their version as dev~<commit> or dev~YYYYMMDD (RELEASING.md).
   /^dev~[\w.-]+$/.test(t) ||
   // Pixel values like "240 px" (and the bare unit) are not translated.
@@ -264,7 +264,7 @@ describe("AC-1.26 language switch without restart", () => {
     });
   }
 
-  it("offers all 27 languages by their own names and switches to French and Greek live", async () => {
+  it("offers all 28 languages by their own names and switches to French and Greek live", async () => {
     const pid = await browser.execute(() => performance.timeOrigin);
     await openSettings();
     await settingsTabNamed("general");
@@ -276,8 +276,8 @@ describe("AC-1.26 language switch without restart", () => {
       Array.from(document.querySelectorAll(".language-picker [role=option]"), (o) => o.textContent.trim()),
     );
     await browser.keys(["Escape"]);
-    expect(names).toEqual(expect.arrayContaining(["Français", "Ελληνικά", "Gaeilge", "Malti", "Български", "简体中文", "हिन्दी", "tlhIngan Hol"]));
-    expect(names).toHaveLength(28);
+    expect(names).toEqual(expect.arrayContaining(["Français", "Ελληνικά", "Gaeilge", "Malti", "Български", "简体中文", "हिन्दी", "tlhIngan Hol", "Türkçe"]));
+    expect(names).toHaveLength(29);
     for (const [lang, search] of [
       ["fr", "French"],
       ["el", "Greek"],
