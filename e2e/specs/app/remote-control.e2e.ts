@@ -5,7 +5,11 @@
 // the socket), AC-23.16 (owner-only permissions) and AC-23.2 (nothing running).
 // Phase B: the D-Bus name follows the main switch (AC-23.22), D-Bus methods behave like the
 // command line (AC-23.23) and `open` / `OpenUrl` hand links to the link handling (AC-23.24).
+// Phase C: `status` (AC-23.26), nothing about others in any output (AC-23.27), D-Bus properties
+// and PropertiesChanged (AC-23.28), the loose speed guard (AC-23.29) and English output with a
+// German app (AC-23.31).
 // D-Bus calls go to the container's private session bus, which instance A uses.
+import { spawn } from "node:child_process";
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { $, browser, expect } from "@wdio/globals";
@@ -210,6 +214,112 @@ describe("remote control from the command line (spec 23 phase A, #865)", () => {
     expect((await dbusCall("HideWindow")).code).toBe(0);
     expect((await dbusCall("OpenUrl", link)).code).toBe(0);
     await browser.waitUntil(windowVisible, { timeout: 5_000, timeoutMsg: "OpenUrl did not show the window" });
+  });
+
+  it("prints the own status as lines, one field or JSON (AC-23.26, AC-23.27)", async () => {
+    await expectMuted(false);
+    const plain = await rpc("status");
+    expect(plain.code).toBe(0);
+    expect(plain.stdout).toBe(
+      "connected=true\nvoice=true\nmuted=false\ndeafened=false\ntalking=false\n" +
+        "talk_mode=push_to_talk\nremote_talk=false\n",
+    );
+    expect((await rpc("mute")).code).toBe(0);
+    await expectMuted(true);
+    expect((await rpc("status", "muted")).stdout).toBe("true\n");
+    expect((await rpc("unmute")).code).toBe(0);
+    await expectMuted(false);
+    expect((await rpc("status", "muted")).stdout).toBe("false\n");
+    expect((await rpc("starttalking")).code).toBe(0);
+    expect((await rpc("status", "remote_talk")).stdout).toBe("true\n");
+    expect((await rpc("stoptalking")).code).toBe(0);
+    const json = await rpc("status", "--json");
+    expect(json.code).toBe(0);
+    const parsed = JSON.parse(json.stdout) as Record<string, unknown>;
+    expect(parsed).toMatchObject({ version: 1, connected: true, voice: true, muted: false, talk_mode: "push_to_talk" });
+    expect((await rpc("status", "server")).code).toBe(2);
+
+    // Nothing about the test setup leaves: no own name, no server address, no channel.
+    const props = await gdbus(
+      "--dest", DBUS_NAME, "--object-path", DBUS_PATH,
+      "--method", "org.freedesktop.DBus.Properties.GetAll", DBUS_INTERFACE,
+    );
+    const errors = [await rpc("nonsense"), await dbusCall("OpenUrl", "https://example.org")];
+    const outputs = [plain.stdout, json.stdout, props.stdout, ...errors.map((r) => r.stdout + r.stderr)];
+    for (const output of outputs) {
+      for (const secret of [ME, "localhost", "127.0.0.1", String(testenv.ports.v15), "Root"]) {
+        expect(output).not.toContain(secret);
+      }
+    }
+  });
+
+  it("offers the status as D-Bus properties with a change signal (AC-23.28)", async () => {
+    const get = async (property: string) =>
+      (await gdbus(
+        "--dest", DBUS_NAME, "--object-path", DBUS_PATH,
+        "--method", "org.freedesktop.DBus.Properties.Get", DBUS_INTERFACE, property,
+      )).stdout;
+    expect(await get("Muted")).toContain("false");
+    expect(await get("Voice")).toContain("true");
+    expect(await get("Connected")).toContain("true");
+    expect(await get("RemoteTalk")).toContain("false");
+    expect(await get("TalkMode")).toContain("push_to_talk");
+
+    const monitor = spawn("gdbus", ["monitor", "--session", "--dest", DBUS_NAME]);
+    let seen = "";
+    monitor.stdout.on("data", (d: Buffer) => (seen += d.toString()));
+    try {
+      await sleep(500);
+      await muteButton().click();
+      await expectMuted(true);
+      await browser.waitUntil(() => /PropertiesChanged.*'Muted': <true>/s.test(seen), {
+        timeout: 5_000,
+        timeoutMsg: `no PropertiesChanged for Muted: ${seen}`,
+      });
+      expect(await get("Muted")).toContain("true");
+    } finally {
+      monitor.kill("SIGTERM");
+    }
+    await muteButton().click();
+    await expectMuted(false);
+  });
+
+  it("answers push-to-talk quickly enough (AC-23.29, loose guard)", async () => {
+    const p95 = (times: number[]) => [...times].sort((a, b) => a - b)[Math.floor(times.length * 0.95)];
+    const timed = async (call: () => Promise<{ code: number }>) => {
+      const started = performance.now();
+      expect((await call()).code).toBe(0);
+      return performance.now() - started;
+    };
+    const dbusTimes: number[] = [];
+    const cliTimes: number[] = [];
+    for (let i = 0; i < 100; i++) {
+      dbusTimes.push(await timed(() => dbusCall("StartTalking")));
+      await timed(() => dbusCall("StopTalking"));
+      cliTimes.push(await timed(() => rpc("starttalking")));
+      await timed(() => rpc("stoptalking"));
+    }
+    console.log(`remote push-to-talk p95: D-Bus ${p95(dbusTimes).toFixed(1)} ms, command line ${p95(cliTimes).toFixed(1)} ms`);
+    expect(p95(dbusTimes)).toBeLessThan(100);
+    expect(p95(cliTimes)).toBeLessThan(100);
+  });
+
+  it("keeps the command line English with a German app (AC-23.31)", async () => {
+    await updateSettings({ language: "de" });
+    try {
+      expect((await rpc("status")).stdout).toContain("talk_mode=push_to_talk");
+      await updateSettings({ remoteControlMicrophone: false });
+      expect((await rpc("mute")).code).toBe(0);
+      const refused = await rpc("unmute");
+      expect(refused.code).toBe(4);
+      expect(refused.stderr).toContain("this command opens the microphone; allow it in Settings → Remote control");
+      // The window follows the app language; the command line does not.
+      await $("button[aria-label='Mikrofon stummschalten']").waitForExist({ timeout: 5_000 });
+    } finally {
+      await updateSettings({ language: "en", remoteControlMicrophone: true });
+    }
+    expect((await rpc("unmute")).code).toBe(0);
+    await expectMuted(false);
   });
 
   it("closes the socket when the main switch goes off (AC-23.15)", async () => {
