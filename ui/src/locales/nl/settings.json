@@ -812,7 +812,8 @@
       "cannotLoad": "Kan niet worden geladen",
       "stoppedAfterCrash": "Gestopt na een crash",
       "notResponding": "Reageert niet",
-      "changed": "Gewijzigd sinds je goedkeuring"
+      "changed": "Gewijzigd sinds je goedkeuring",
+      "runningPositions": "Actief · levert posities"
     },
     "statusLong": {
       "off": "De Mumble-plug-in {{name}} staat uit.",
@@ -822,7 +823,8 @@
       "cannotLoad": "De Mumble-plug-in {{name}} kan niet worden geladen.",
       "stoppedAfterCrash": "De Mumble-plug-in {{name}} is gestopt na een crash. Hij blijft uit totdat je hem weer inschakelt.",
       "notResponding": "De Mumble-plug-in {{name}} reageerde niet en is gestopt. Hij blijft uit totdat je hem weer inschakelt.",
-      "changed": "Het bestand van de Mumble-plug-in {{name}} is gewijzigd sinds je het goedkeurde. De plug-in wordt pas gestart nadat je hem opnieuw hebt bekeken en goedgekeurd."
+      "changed": "Het bestand van de Mumble-plug-in {{name}} is gewijzigd sinds je het goedkeurde. De plug-in wordt pas gestart nadat je hem opnieuw hebt bekeken en goedgekeurd.",
+      "runningPositions": "De Mumble-plugin {{name}} is actief en levert posities."
     },
     "announce": {
       "installed": "De Mumble-plug-in {{name}} is geïnstalleerd. Hij staat uit.",
@@ -869,7 +871,8 @@
         "none": "geen"
       },
       "trust": "Ik vertrouw de maker van deze plug-in",
-      "install": "Installeren"
+      "install": "Installeren",
+      "keepSettings": "Schakelaars van deze plugin behouden (schakelaars voor mogelijkheden die de oude versie niet had blijven uit)"
     },
     "error": {
       "notAllowed": "Mumble-plug-ins staan uit. Schakel eerst “Mumble-plug-ins toestaan” in.",
@@ -892,6 +895,28 @@
       "bundleManifest": "De Mumble-plug-inbundel is geweigerd: het manifest ontbreekt of is ongeldig.",
       "io": "Een Mumble-plug-inbestand kon niet worden gelezen of geschreven.",
       "internal": "Er is iets misgegaan met de Mumble-plug-ins. Probeer het opnieuw."
+    },
+    "permissions": {
+      "title": "Wat deze plugin via Mumcord mag doen",
+      "honest": "Deze schakelaars bepalen wat de plugin via Mumcord doet. Ze beperken niet wat hij op je computer kan doen.",
+      "act": "Namens mij handelen",
+      "actHint": "Je zendwijze wijzigen, mensen verplaatsen, dempen en doof zetten, je opmerking instellen en instellingen wijzigen.",
+      "messages": "Pluginberichten",
+      "messagesHint": "Gegevens naar andere gebruikers sturen en die van hen ontvangen.",
+      "keyboard": "Toetsenbord",
+      "keyboardHint": "Elke toets horen die je indrukt terwijl Mumcord draait.",
+      "keyboardUnavailable": "Niet beschikbaar op dit systeem",
+      "positional": "Positiegegevens",
+      "positionalHint": "De positie in een game lezen voor positionele audio.",
+      "positionalNote": "Plugins die het geheugen van een game lezen, kunnen door sommige anti-cheatsystemen worden gemarkeerd; zet dit uit voor games met strenge anti-cheat.",
+      "audio": "Audiotoegang (nog niet ondersteund)"
+    },
+    "update": {
+      "available": "De plugin meldt dat er een update beschikbaar is",
+      "copy": "Adres kopiëren",
+      "copied": "Gekopieerd",
+      "copyFailed": "Het adres kon niet worden gekopieerd.",
+      "note": "Mumcord downloadt nooit updates. Haal het nieuwe bestand zelf op en installeer het hier."
     }
   },
   "servers": {

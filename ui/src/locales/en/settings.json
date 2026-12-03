@@ -812,7 +812,8 @@
       "cannotLoad": "Cannot be loaded",
       "stoppedAfterCrash": "Stopped after a crash",
       "notResponding": "Not responding",
-      "changed": "Changed since you approved it"
+      "changed": "Changed since you approved it",
+      "runningPositions": "Running · delivering positions"
     },
     "statusLong": {
       "off": "The Mumble plugin {{name}} is off.",
@@ -822,7 +823,8 @@
       "cannotLoad": "The Mumble plugin {{name}} cannot be loaded.",
       "stoppedAfterCrash": "The Mumble plugin {{name}} stopped after a crash. It stays off until you turn it on again.",
       "notResponding": "The Mumble plugin {{name}} did not respond and was stopped. It stays off until you turn it on again.",
-      "changed": "The file of the Mumble plugin {{name}} changed since you approved it. It is not started until you review and approve it again."
+      "changed": "The file of the Mumble plugin {{name}} changed since you approved it. It is not started until you review and approve it again.",
+      "runningPositions": "The Mumble plugin {{name}} is running and delivering positions."
     },
     "announce": {
       "installed": "The Mumble plugin {{name}} was installed. It is off.",
@@ -869,7 +871,8 @@
         "none": "none"
       },
       "trust": "I trust the author of this plugin",
-      "install": "Install"
+      "install": "Install",
+      "keepSettings": "Keep this plugin's switches (switches for abilities the old version did not have stay off)"
     },
     "error": {
       "notAllowed": "Mumble plugins are turned off. Turn on \"Allow Mumble plugins\" first.",
@@ -892,6 +895,28 @@
       "bundleManifest": "The Mumble plugin bundle was refused: its manifest is missing or not valid.",
       "io": "A Mumble plugin file could not be read or written.",
       "internal": "Something went wrong with the Mumble plugins. Try again."
+    },
+    "permissions": {
+      "title": "What this plugin may do through Mumcord",
+      "honest": "These switches control what the plugin does through Mumcord. They do not limit what it can do on your computer.",
+      "act": "Act for me",
+      "actHint": "Change how you transmit, move people, mute and deafen, set your comment and change settings.",
+      "messages": "Plugin messages",
+      "messagesHint": "Send data to other users and receive theirs.",
+      "keyboard": "Keyboard",
+      "keyboardHint": "Be told about every key you press while Mumcord runs.",
+      "keyboardUnavailable": "Not available on this system",
+      "positional": "Positional data",
+      "positionalHint": "Read a game's position for positional audio.",
+      "positionalNote": "Plugins that read game memory may be flagged by some anti-cheat systems; turn this off for games with strict anti-cheat.",
+      "audio": "Audio access (not supported yet)"
+    },
+    "update": {
+      "available": "The plugin says an update is available",
+      "copy": "Copy address",
+      "copied": "Copied",
+      "copyFailed": "The address could not be copied.",
+      "note": "Mumcord never downloads updates. Get the new file yourself and install it here."
     }
   },
   "servers": {

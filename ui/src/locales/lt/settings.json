@@ -828,7 +828,8 @@
       "cannotLoad": "Neįmanoma įkelti",
       "stoppedAfterCrash": "Sustojo po strigimo",
       "notResponding": "Neatsako",
-      "changed": "Pakeistas, kai jį patvirtinai"
+      "changed": "Pakeistas, kai jį patvirtinai",
+      "runningPositions": "Veikia · teikia pozicijas"
     },
     "statusLong": {
       "off": "Mumble papildinys {{name}} išjungtas.",
@@ -838,7 +839,8 @@
       "cannotLoad": "Mumble papildinio {{name}} neįmanoma įkelti.",
       "stoppedAfterCrash": "Mumble papildinys {{name}} sustojo po strigimo. Jis lieka išjungtas, kol vėl jį įjungsi.",
       "notResponding": "Mumble papildinys {{name}} neatsakė ir buvo sustabdytas. Jis lieka išjungtas, kol vėl jį įjungsi.",
-      "changed": "Mumble papildinio {{name}} failas pasikeitė, kai jį patvirtinai. Jis nepaleidžiamas, kol jo vėl neperžiūrėsi ir nepatvirtinsi."
+      "changed": "Mumble papildinio {{name}} failas pasikeitė, kai jį patvirtinai. Jis nepaleidžiamas, kol jo vėl neperžiūrėsi ir nepatvirtinsi.",
+      "runningPositions": "Mumble papildinys {{name}} veikia ir teikia pozicijas."
     },
     "announce": {
       "installed": "Mumble papildinys {{name}} įdiegtas. Jis išjungtas.",
@@ -885,7 +887,8 @@
         "none": "nėra"
       },
       "trust": "Pasitikiu šio papildinio autoriumi",
-      "install": "Įdiegti"
+      "install": "Įdiegti",
+      "keepSettings": "Išlaikyti šio papildinio jungiklius (jungikliai galimybėms, kurių senoji versija neturėjo, lieka išjungti)"
     },
     "error": {
       "notAllowed": "Mumble papildiniai išjungti. Pirmiausia įjunk „Leisti Mumble papildinius“.",
@@ -908,6 +911,28 @@
       "bundleManifest": "Mumble papildinio paketas atmestas: jo manifesto nėra arba jis netinkamas.",
       "io": "Nepavyko nuskaityti arba įrašyti Mumble papildinio failo.",
       "internal": "Kažkas nepavyko su Mumble papildiniais. Pabandyk dar kartą."
+    },
+    "permissions": {
+      "title": "Ką šis papildinys gali daryti per Mumcord",
+      "honest": "Šie jungikliai valdo, ką papildinys daro per Mumcord. Jie neriboja, ką jis gali daryti jūsų kompiuteryje.",
+      "act": "Veikti už mane",
+      "actHint": "Keisti siuntimo būdą, perkelti žmones, nutildyti ir apkurtinti, nustatyti jūsų komentarą ir keisti nustatymus.",
+      "messages": "Papildinių žinutės",
+      "messagesHint": "Siųsti duomenis kitiems naudotojams ir gauti jų duomenis.",
+      "keyboard": "Klaviatūra",
+      "keyboardHint": "Sužinoti apie kiekvieną paspaustą klavišą, kol veikia Mumcord.",
+      "keyboardUnavailable": "Šioje sistemoje neprieinama",
+      "positional": "Pozicijos duomenys",
+      "positionalHint": "Skaityti poziciją žaidime erdviniam garsui.",
+      "positionalNote": "Kai kurios apsaugos nuo sukčiavimo sistemos gali pažymėti papildinius, skaitančius žaidimo atmintį; išjunkite tai žaidimuose su griežta apsauga.",
+      "audio": "Prieiga prie garso (dar nepalaikoma)"
+    },
+    "update": {
+      "available": "Papildinys praneša, kad yra atnaujinimas",
+      "copy": "Kopijuoti adresą",
+      "copied": "Nukopijuota",
+      "copyFailed": "Adreso nukopijuoti nepavyko.",
+      "note": "Mumcord niekada neatsisiunčia atnaujinimų. Naują failą gaukite patys ir įdiekite čia."
     }
   },
   "servers": {

@@ -804,7 +804,8 @@
       "cannotLoad": "laDlaHbe'",
       "stoppedAfterCrash": "Qagh 'ej mev",
       "notResponding": "jangbe'",
-      "changed": "choHpu' chaw'DI'"
+      "changed": "choHpu' chaw'DI'",
+      "runningPositions": "Qap · Daq'e' nob"
     },
     "statusLong": {
       "off": "Mumble chelwI' {{name}} chu'be'.",
@@ -814,7 +815,8 @@
       "cannotLoad": "Mumble chelwI' {{name}} laDlaHbe'.",
       "stoppedAfterCrash": "Mumble chelwI' {{name}} Qagh 'ej mev. chu'be' taH, chu' DaghItlhDI' neH.",
       "notResponding": "Mumble chelwI' {{name}} jangbe' 'ej mevmoHlu'. chu'be' taH, chu' DaghItlhDI' neH.",
-      "changed": "Mumble chelwI' {{name}} ta choHpu' chaw'DI'. tagh pagh, yIleghqa' 'ej yIchaw'qa' mIw."
+      "changed": "Mumble chelwI' {{name}} ta choHpu' chaw'DI'. tagh pagh, yIleghqa' 'ej yIchaw'qa' mIw.",
+      "runningPositions": "Qap Mumble chelwI' {{name}}'e' 'ej Daq'e' nob."
     },
     "announce": {
       "installed": "Mumble chelwI' {{name}} jomlu'pu'. chu'be'.",
@@ -861,7 +863,8 @@
         "none": "pagh"
       },
       "trust": "chelwI'vam ghunwI' vIvoq",
-      "install": "yIjom"
+      "install": "yIjom",
+      "keepSettings": "chelwI'vam SeHlaw'mey yIpol (ghajbe'pu'bogh vIn ngo' SeHlaw'mey chu'Ha'taH)"
     },
     "error": {
       "notAllowed": "Mumble chelwI'mey chu'be'. “Mumble chelwI'mey yIchaw'” yIchu' wa'DIch.",
@@ -884,6 +887,28 @@
       "bundleManifest": "Mumble chelwI' tamey lajlu'pu'be': ghItlh pagh pagh 'ej lu'be'.",
       "io": "Mumble chelwI' ta laDlaHbe' ghItlhlaHbe' je.",
       "internal": "Mumble chelwI'mey Qagh ghaj. yInID."
+    },
+    "permissions": {
+      "title": "Mumcord vegh nuq ta'laH chelwI'vam",
+      "honest": "chelwI' ta'meH Mumcord vegh SeHlaw'meyvam. De'wI'lIjDaq ta'laHbogh vuSbe'.",
+      "act": "jIH vIQaH",
+      "actHint": "ghogh ngermeH mIw choH, nuvpu' vIH, tamtaH 'ej QoyHa'moH, QIjlIj cher, SeHmey choH.",
+      "messages": "chelwI' QIn",
+      "messagesHint": "latlh lo'wI'pu'vaD De' ngeH 'ej De'chaj Hev.",
+      "keyboard": "SeHlaw'",
+      "keyboardHint": "Qap Mumcord 'ej leQ Dabuchbogh Hoch Sov.",
+      "keyboardUnavailable": "pat'vamDaq lI'be'",
+      "positional": "Daq De'",
+      "positionalHint": "Quj Daq laD ghogh Daq'e' lo'meH.",
+      "positionalNote": "Quj qawHaq laDbogh chelwI'pu' tu'laH 'op toDuj'a'mey; Quj ghajbogh toDuj'a' ngaQ, yIchu'Ha'.",
+      "audio": "wab naD (wIlajbe' DaH)"
+    },
+    "update": {
+      "available": "chu' lI' chelwI' jatlh",
+      "copy": "Daq yIlIng",
+      "copied": "lIngta'",
+      "copyFailed": "Daq lIngla'be'.",
+      "note": "chu'mey luSuqbe' Mumcord reH. De'wI' chu' yISuq 'ej naDev yIjom."
     }
   },
   "servers": {

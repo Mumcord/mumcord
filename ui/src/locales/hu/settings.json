@@ -812,7 +812,8 @@
       "cannotLoad": "Nem tölthető be",
       "stoppedAfterCrash": "Összeomlás után leállt",
       "notResponding": "Nem válaszol",
-      "changed": "A jóváhagyásod óta megváltozott"
+      "changed": "A jóváhagyásod óta megváltozott",
+      "runningPositions": "Fut · pozíciókat szolgáltat"
     },
     "statusLong": {
       "off": "A(z) {{name}} Mumble-bővítmény ki van kapcsolva.",
@@ -822,7 +823,8 @@
       "cannotLoad": "A(z) {{name}} Mumble-bővítmény nem tölthető be.",
       "stoppedAfterCrash": "A(z) {{name}} Mumble-bővítmény összeomlás után leállt. Kikapcsolva marad, amíg újra be nem kapcsolod.",
       "notResponding": "A(z) {{name}} Mumble-bővítmény nem válaszolt, ezért leállítottuk. Kikapcsolva marad, amíg újra be nem kapcsolod.",
-      "changed": "A(z) {{name}} Mumble-bővítmény fájlja megváltozott a jóváhagyásod óta. Addig nem indul el, amíg újra át nem nézed és jóvá nem hagyod."
+      "changed": "A(z) {{name}} Mumble-bővítmény fájlja megváltozott a jóváhagyásod óta. Addig nem indul el, amíg újra át nem nézed és jóvá nem hagyod.",
+      "runningPositions": "A(z) {{name}} Mumble-bővítmény fut és pozíciókat szolgáltat."
     },
     "announce": {
       "installed": "A(z) {{name}} Mumble-bővítmény telepítve lett. Ki van kapcsolva.",
@@ -869,7 +871,8 @@
         "none": "nincs"
       },
       "trust": "Megbízom a bővítmény szerzőjében",
-      "install": "Telepítés"
+      "install": "Telepítés",
+      "keepSettings": "A bővítmény kapcsolóinak megtartása (a régi verzióban nem létező képességek kapcsolói kikapcsolva maradnak)"
     },
     "error": {
       "notAllowed": "A Mumble-bővítmények ki vannak kapcsolva. Először kapcsold be a „Mumble-bővítmények engedélyezése” beállítást.",
@@ -892,6 +895,28 @@
       "bundleManifest": "A Mumble-bővítménycsomagot elutasítottuk: a jegyzékfájlja hiányzik vagy érvénytelen.",
       "io": "Egy Mumble-bővítményfájlt nem sikerült beolvasni vagy kiírni.",
       "internal": "Hiba történt a Mumble-bővítményekkel. Próbáld újra."
+    },
+    "permissions": {
+      "title": "Mit tehet ez a bővítmény a Mumcordon keresztül",
+      "honest": "Ezek a kapcsolók azt szabályozzák, mit tesz a bővítmény a Mumcordon keresztül. Nem korlátozzák, mit tehet a számítógépeden.",
+      "act": "Cselekvés helyettem",
+      "actHint": "Az adásmód módosítása, emberek áthelyezése, némítás és süketítés, a megjegyzésed beállítása és a beállítások módosítása.",
+      "messages": "Bővítményüzenetek",
+      "messagesHint": "Adatok küldése más felhasználóknak és az övéik fogadása.",
+      "keyboard": "Billentyűzet",
+      "keyboardHint": "Értesülés minden lenyomott billentyűről, amíg a Mumcord fut.",
+      "keyboardUnavailable": "Ezen a rendszeren nem érhető el",
+      "positional": "Pozícióadatok",
+      "positionalHint": "A játékbeli pozíció olvasása térhatású hanghoz.",
+      "positionalNote": "A játék memóriáját olvasó bővítményeket egyes csalásgátlók megjelölhetik; szigorú csalásgátlóval rendelkező játékoknál kapcsold ki.",
+      "audio": "Hanghozzáférés (még nem támogatott)"
+    },
+    "update": {
+      "available": "A bővítmény szerint frissítés érhető el",
+      "copy": "Cím másolása",
+      "copied": "Másolva",
+      "copyFailed": "A címet nem sikerült másolni.",
+      "note": "A Mumcord soha nem tölt le frissítéseket. Szerezd be magad az új fájlt, és telepítsd itt."
     }
   },
   "servers": {

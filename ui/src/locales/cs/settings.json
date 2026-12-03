@@ -828,7 +828,8 @@
       "cannotLoad": "Nelze načíst",
       "stoppedAfterCrash": "Zastaveno po pádu",
       "notResponding": "Neodpovídá",
-      "changed": "Změněno od schválení"
+      "changed": "Změněno od schválení",
+      "runningPositions": "Běží · dodává polohy"
     },
     "statusLong": {
       "off": "Plugin Mumble {{name}} je vypnutý.",
@@ -838,7 +839,8 @@
       "cannotLoad": "Plugin Mumble {{name}} nelze načíst.",
       "stoppedAfterCrash": "Plugin Mumble {{name}} se zastavil po pádu. Zůstane vypnutý, dokud ho znovu nezapneš.",
       "notResponding": "Plugin Mumble {{name}} neodpověděl a byl zastaven. Zůstane vypnutý, dokud ho znovu nezapneš.",
-      "changed": "Soubor pluginu Mumble {{name}} se od schválení změnil. Nespustí se, dokud ho znovu nezkontroluješ a neschválíš."
+      "changed": "Soubor pluginu Mumble {{name}} se od schválení změnil. Nespustí se, dokud ho znovu nezkontroluješ a neschválíš.",
+      "runningPositions": "Plugin Mumble {{name}} běží a dodává polohy."
     },
     "announce": {
       "installed": "Plugin Mumble {{name}} byl nainstalován. Je vypnutý.",
@@ -885,7 +887,8 @@
         "none": "nic"
       },
       "trust": "Věřím autorovi tohoto pluginu",
-      "install": "Nainstalovat"
+      "install": "Nainstalovat",
+      "keepSettings": "Ponechat přepínače tohoto pluginu (přepínače pro schopnosti, které stará verze neměla, zůstanou vypnuté)"
     },
     "error": {
       "notAllowed": "Pluginy Mumble jsou vypnuté. Nejdřív zapni „Povolit pluginy Mumble“.",
@@ -908,6 +911,28 @@
       "bundleManifest": "Balíček pluginu Mumble byl odmítnut: jeho manifest chybí nebo není platný.",
       "io": "Soubor pluginu Mumble se nepodařilo přečíst nebo zapsat.",
       "internal": "S pluginy Mumble se něco pokazilo. Zkus to znovu."
+    },
+    "permissions": {
+      "title": "Co tento plugin smí dělat přes Mumcord",
+      "honest": "Tyto přepínače řídí, co plugin dělá přes Mumcord. Neomezují, co může dělat na vašem počítači.",
+      "act": "Jednat za mě",
+      "actHint": "Měnit způsob vysílání, přesouvat lidi, ztlumit a ohlušit, nastavit váš komentář a měnit nastavení.",
+      "messages": "Zprávy pluginů",
+      "messagesHint": "Posílat data jiným uživatelům a přijímat jejich.",
+      "keyboard": "Klávesnice",
+      "keyboardHint": "Dozvídat se o každé stisknuté klávese, dokud Mumcord běží.",
+      "keyboardUnavailable": "V tomto systému není k dispozici",
+      "positional": "Polohová data",
+      "positionalHint": "Číst polohu ve hře pro poziční zvuk.",
+      "positionalNote": "Pluginy, které čtou paměť hry, mohou některé anti-cheat systémy označit; u her s přísným anti-cheatem toto vypněte.",
+      "audio": "Přístup ke zvuku (zatím nepodporováno)"
+    },
+    "update": {
+      "available": "Plugin hlásí, že je k dispozici aktualizace",
+      "copy": "Kopírovat adresu",
+      "copied": "Zkopírováno",
+      "copyFailed": "Adresu se nepodařilo zkopírovat.",
+      "note": "Mumcord nikdy nestahuje aktualizace. Nový soubor si obstarejte sami a nainstalujte ho zde."
     }
   },
   "servers": {

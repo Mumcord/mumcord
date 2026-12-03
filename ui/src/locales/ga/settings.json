@@ -836,7 +836,8 @@
       "cannotLoad": "Ní féidir é a lódáil",
       "stoppedAfterCrash": "Stoptha tar éis tuairte",
       "notResponding": "Gan freagairt",
-      "changed": "Athraithe ó cheadaigh tú é"
+      "changed": "Athraithe ó cheadaigh tú é",
+      "runningPositions": "Ag rith · ag soláthar suíomhanna"
     },
     "statusLong": {
       "off": "Tá an breiseán Mumble {{name}} múchta.",
@@ -846,7 +847,8 @@
       "cannotLoad": "Ní féidir an breiseán Mumble {{name}} a lódáil.",
       "stoppedAfterCrash": "Stop an breiseán Mumble {{name}} tar éis tuairte. Fanann sé múchta go dtí go gcuireann tú ar siúl arís é.",
       "notResponding": "Níor fhreagair an breiseán Mumble {{name}} agus stopadh é. Fanann sé múchta go dtí go gcuireann tú ar siúl arís é.",
-      "changed": "Tá comhad an bhreiseáin Mumble {{name}} athraithe ó cheadaigh tú é. Ní thosófar é go dtí go ndéanfaidh tú athbhreithniú air agus go gceadóidh tú arís é."
+      "changed": "Tá comhad an bhreiseáin Mumble {{name}} athraithe ó cheadaigh tú é. Ní thosófar é go dtí go ndéanfaidh tú athbhreithniú air agus go gceadóidh tú arís é.",
+      "runningPositions": "Tá an breiseán Mumble {{name}} ag rith agus ag soláthar suíomhanna."
     },
     "announce": {
       "installed": "Suiteáladh an breiseán Mumble {{name}}. Tá sé múchta.",
@@ -893,7 +895,8 @@
         "none": "aon cheann"
       },
       "trust": "Tá muinín agam as údar an bhreiseáin seo",
-      "install": "Suiteáil"
+      "install": "Suiteáil",
+      "keepSettings": "Coinnigh lasca an bhreiseáin seo (fanann lasca na gcumas nach raibh ag an seanleagan múchta)"
     },
     "error": {
       "notAllowed": "Tá breiseáin Mumble múchta. Cuir “Ceadaigh breiseáin Mumble” ar siúl ar dtús.",
@@ -916,6 +919,28 @@
       "bundleManifest": "Diúltaíodh do bheart an bhreiseáin Mumble: tá a mhainifest ar iarraidh nó neamhbhailí.",
       "io": "Níorbh fhéidir comhad breiseáin Mumble a léamh ná a scríobh.",
       "internal": "Chuaigh rud éigin cearr leis na breiseáin Mumble. Bain triail eile as."
+    },
+    "permissions": {
+      "title": "Cad is féidir leis an mbreiseán seo a dhéanamh trí Mumcord",
+      "honest": "Rialaíonn na lasca seo cad a dhéanann an breiseán trí Mumcord. Ní chuireann siad teorainn leis an méid is féidir leis a dhéanamh ar do ríomhaire.",
+      "act": "Gníomhaigh ar mo shon",
+      "actHint": "Do mhodh tarchurtha a athrú, daoine a bhogadh, balbhú agus bodhrú, do thrácht a shocrú agus socruithe a athrú.",
+      "messages": "Teachtaireachtaí breiseáin",
+      "messagesHint": "Sonraí a sheoladh chuig úsáideoirí eile agus a gcuid sonraí a fháil.",
+      "keyboard": "Méarchlár",
+      "keyboardHint": "Eolas a fháil faoi gach eochair a bhrúnn tú fad atá Mumcord ag rith.",
+      "keyboardUnavailable": "Níl ar fáil ar an gcóras seo",
+      "positional": "Sonraí suímh",
+      "positionalHint": "Suíomh i gcluiche a léamh le haghaidh fuaime suímh.",
+      "positionalNote": "D'fhéadfadh roinnt córas frith-chaimiléireachta breiseáin a léann cuimhne cluiche a mharcáil; múch é seo do chluichí le frith-chaimiléireacht dhian.",
+      "audio": "Rochtain fuaime (gan tacaíocht fós)"
+    },
+    "update": {
+      "available": "Deir an breiseán go bhfuil nuashonrú ar fáil",
+      "copy": "Cóipeáil an seoladh",
+      "copied": "Cóipeáilte",
+      "copyFailed": "Níorbh fhéidir an seoladh a chóipeáil.",
+      "note": "Ní íoslódálann Mumcord nuashonruithe riamh. Faigh an comhad nua tú féin agus suiteáil anseo é."
     }
   },
   "servers": {

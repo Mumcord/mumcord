@@ -828,7 +828,8 @@
       "cannotLoad": "Ni ga mogoče naložiti",
       "stoppedAfterCrash": "Ustavljen po zrušitvi",
       "notResponding": "Se ne odziva",
-      "changed": "Spremenjen od potrditve"
+      "changed": "Spremenjen od potrditve",
+      "runningPositions": "Deluje · posreduje položaje"
     },
     "statusLong": {
       "off": "Vtičnik Mumble {{name}} je izklopljen.",
@@ -838,7 +839,8 @@
       "cannotLoad": "Vtičnika Mumble {{name}} ni mogoče naložiti.",
       "stoppedAfterCrash": "Vtičnik Mumble {{name}} se je ustavil po zrušitvi. Ostane izklopljen, dokler ga ponovno ne vklopiš.",
       "notResponding": "Vtičnik Mumble {{name}} se ni odzval in je bil ustavljen. Ostane izklopljen, dokler ga ponovno ne vklopiš.",
-      "changed": "Datoteka vtičnika Mumble {{name}} se je spremenila, odkar si ga potrdil. Ne zažene se, dokler je ponovno ne pregledaš in potrdiš."
+      "changed": "Datoteka vtičnika Mumble {{name}} se je spremenila, odkar si ga potrdil. Ne zažene se, dokler je ponovno ne pregledaš in potrdiš.",
+      "runningPositions": "Vtičnik Mumble {{name}} deluje in posreduje položaje."
     },
     "announce": {
       "installed": "Vtičnik Mumble {{name}} je nameščen. Izklopljen je.",
@@ -885,7 +887,8 @@
         "none": "nič"
       },
       "trust": "Zaupam avtorju tega vtičnika",
-      "install": "Namesti"
+      "install": "Namesti",
+      "keepSettings": "Obdrži stikala tega vtičnika (stikala za zmožnosti, ki jih stara različica ni imela, ostanejo izklopljena)"
     },
     "error": {
       "notAllowed": "Vtičniki Mumble so izklopljeni. Najprej vklopi »Dovoli vtičnike Mumble«.",
@@ -908,6 +911,28 @@
       "bundleManifest": "Paket vtičnika Mumble je bil zavrnjen: manifest manjka ali ni veljaven.",
       "io": "Datoteke vtičnika Mumble ni bilo mogoče prebrati ali zapisati.",
       "internal": "Pri vtičnikih Mumble je šlo nekaj narobe. Poskusi znova."
+    },
+    "permissions": {
+      "title": "Kaj sme ta vtičnik početi prek Mumcorda",
+      "honest": "Ta stikala določajo, kaj vtičnik počne prek Mumcorda. Ne omejujejo, kaj lahko počne v vašem računalniku.",
+      "act": "Ukrepaj namesto mene",
+      "actHint": "Spreminjati način oddajanja, premikati ljudi, utišati in oglušiti, nastaviti vaš komentar in spreminjati nastavitve.",
+      "messages": "Sporočila vtičnikov",
+      "messagesHint": "Pošiljati podatke drugim uporabnikom in prejemati njihove.",
+      "keyboard": "Tipkovnica",
+      "keyboardHint": "Izvedeti za vsako pritisnjeno tipko, dokler Mumcord deluje.",
+      "keyboardUnavailable": "V tem sistemu ni na voljo",
+      "positional": "Podatki o položaju",
+      "positionalHint": "Brati položaj v igri za prostorski zvok.",
+      "positionalNote": "Nekateri sistemi proti goljufanju lahko označijo vtičnike, ki berejo pomnilnik igre; pri igrah s strogo zaščito to izklopite.",
+      "audio": "Dostop do zvoka (še ni podprt)"
+    },
+    "update": {
+      "available": "Vtičnik sporoča, da je na voljo posodobitev",
+      "copy": "Kopiraj naslov",
+      "copied": "Kopirano",
+      "copyFailed": "Naslova ni bilo mogoče kopirati.",
+      "note": "Mumcord nikoli ne prenaša posodobitev. Novo datoteko pridobite sami in jo namestite tukaj."
     }
   },
   "servers": {

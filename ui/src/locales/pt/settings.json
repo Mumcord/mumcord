@@ -820,7 +820,8 @@
       "cannotLoad": "Não pode ser carregado",
       "stoppedAfterCrash": "Parado após uma falha",
       "notResponding": "Não responde",
-      "changed": "Alterado desde que o aprovaste"
+      "changed": "Alterado desde que o aprovaste",
+      "runningPositions": "Em execução · fornece posições"
     },
     "statusLong": {
       "off": "O plugin do Mumble {{name}} está desativado.",
@@ -830,7 +831,8 @@
       "cannotLoad": "O plugin do Mumble {{name}} não pode ser carregado.",
       "stoppedAfterCrash": "O plugin do Mumble {{name}} parou após uma falha. Fica desativado até o ativares de novo.",
       "notResponding": "O plugin do Mumble {{name}} não respondeu e foi parado. Fica desativado até o ativares de novo.",
-      "changed": "O ficheiro do plugin do Mumble {{name}} foi alterado desde que o aprovaste. Não é iniciado até o reveres e aprovares de novo."
+      "changed": "O ficheiro do plugin do Mumble {{name}} foi alterado desde que o aprovaste. Não é iniciado até o reveres e aprovares de novo.",
+      "runningPositions": "O plugin do Mumble {{name}} está em execução e fornece posições."
     },
     "announce": {
       "installed": "O plugin do Mumble {{name}} foi instalado. Está desativado.",
@@ -877,7 +879,8 @@
         "none": "nenhuma"
       },
       "trust": "Confio no autor deste plugin",
-      "install": "Instalar"
+      "install": "Instalar",
+      "keepSettings": "Manter os interruptores deste plugin (os de capacidades que a versão antiga não tinha ficam desligados)"
     },
     "error": {
       "notAllowed": "Os plugins do Mumble estão desativados. Ativa primeiro «Permitir plugins do Mumble».",
@@ -900,6 +903,28 @@
       "bundleManifest": "O pacote do plugin do Mumble foi recusado: o respetivo manifesto está em falta ou não é válido.",
       "io": "Não foi possível ler ou escrever um ficheiro de plugin do Mumble.",
       "internal": "Algo correu mal com os plugins do Mumble. Tenta de novo."
+    },
+    "permissions": {
+      "title": "O que este plugin pode fazer através do Mumcord",
+      "honest": "Estes interruptores controlam o que o plugin faz através do Mumcord. Não limitam o que ele pode fazer no seu computador.",
+      "act": "Agir por mim",
+      "actHint": "Mudar o modo de transmissão, mover pessoas, silenciar e ensurdecer, definir o seu comentário e alterar definições.",
+      "messages": "Mensagens de plugin",
+      "messagesHint": "Enviar dados a outros utilizadores e receber os deles.",
+      "keyboard": "Teclado",
+      "keyboardHint": "Ser informado de cada tecla que prime enquanto o Mumcord está em execução.",
+      "keyboardUnavailable": "Não disponível neste sistema",
+      "positional": "Dados de posição",
+      "positionalHint": "Ler a posição num jogo para áudio posicional.",
+      "positionalNote": "Alguns sistemas anti-batota podem sinalizar plugins que leem a memória do jogo; desative isto em jogos com anti-batota rigoroso.",
+      "audio": "Acesso ao áudio (ainda não suportado)"
+    },
+    "update": {
+      "available": "O plugin diz que há uma atualização disponível",
+      "copy": "Copiar endereço",
+      "copied": "Copiado",
+      "copyFailed": "Não foi possível copiar o endereço.",
+      "note": "O Mumcord nunca descarrega atualizações. Obtenha o novo ficheiro e instale-o aqui."
     }
   },
   "servers": {

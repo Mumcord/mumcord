@@ -812,7 +812,8 @@
       "cannotLoad": "Ei saa laadida",
       "stoppedAfterCrash": "Peatus pärast krahhi",
       "notResponding": "Ei reageeri",
-      "changed": "Muutunud pärast sinu kinnitust"
+      "changed": "Muutunud pärast sinu kinnitust",
+      "runningPositions": "Töötab · edastab asukohti"
     },
     "statusLong": {
       "off": "Mumble'i plugin {{name}} on väljas.",
@@ -822,7 +823,8 @@
       "cannotLoad": "Mumble'i pluginat {{name}} ei saa laadida.",
       "stoppedAfterCrash": "Mumble'i plugin {{name}} peatus pärast krahhi. See jääb välja lülitatuks, kuni lülitad selle uuesti sisse.",
       "notResponding": "Mumble'i plugin {{name}} ei vastanud ja peatati. See jääb välja lülitatuks, kuni lülitad selle uuesti sisse.",
-      "changed": "Mumble'i plugina {{name}} fail on muutunud pärast sinu kinnitust. Seda ei käivitata enne, kui oled selle uuesti üle vaadanud ja kinnitanud."
+      "changed": "Mumble'i plugina {{name}} fail on muutunud pärast sinu kinnitust. Seda ei käivitata enne, kui oled selle uuesti üle vaadanud ja kinnitanud.",
+      "runningPositions": "Mumble'i plugin {{name}} töötab ja edastab asukohti."
     },
     "announce": {
       "installed": "Mumble'i plugin {{name}} paigaldati. See on välja lülitatud.",
@@ -869,7 +871,8 @@
         "none": "puudub"
       },
       "trust": "Usaldan selle plugina autorit",
-      "install": "Paigalda"
+      "install": "Paigalda",
+      "keepSettings": "Säilita selle plugina lülitid (lülitid võimetele, mida vanal versioonil polnud, jäävad välja)"
     },
     "error": {
       "notAllowed": "Mumble'i pluginad on välja lülitatud. Lülita kõigepealt sisse „Luba Mumble'i pluginad“.",
@@ -892,6 +895,28 @@
       "bundleManifest": "Mumble'i plugina pakett lükati tagasi: selle manifest puudub või ei ole kehtiv.",
       "io": "Mumble'i plugina faili ei õnnestunud lugeda ega kirjutada.",
       "internal": "Mumble'i pluginatega läks midagi valesti. Proovi uuesti."
+    },
+    "permissions": {
+      "title": "Mida see plugin tohib Mumcordi kaudu teha",
+      "honest": "Need lülitid määravad, mida plugin Mumcordi kaudu teeb. Need ei piira, mida see sinu arvutis teha saab.",
+      "act": "Tegutse minu eest",
+      "actHint": "Muuta saatmisviisi, liigutada inimesi, vaigistada ja kurdistada, määrata sinu kommentaari ja muuta seadeid.",
+      "messages": "Pluginate sõnumid",
+      "messagesHint": "Saata andmeid teistele kasutajatele ja võtta vastu nende omi.",
+      "keyboard": "Klaviatuur",
+      "keyboardHint": "Saada teada igast klahvivajutusest, kuni Mumcord töötab.",
+      "keyboardUnavailable": "Selles süsteemis pole saadaval",
+      "positional": "Asukohaandmed",
+      "positionalHint": "Lugeda mängu asukohta ruumilise heli jaoks.",
+      "positionalNote": "Mõned petmisvastased süsteemid võivad mängu mälu lugevad pluginad märgistada; lülita see range petmisvastase kaitsega mängudes välja.",
+      "audio": "Helile juurdepääs (veel ei toetata)"
+    },
+    "update": {
+      "available": "Plugin teatab, et uuendus on saadaval",
+      "copy": "Kopeeri aadress",
+      "copied": "Kopeeritud",
+      "copyFailed": "Aadressi ei õnnestunud kopeerida.",
+      "note": "Mumcord ei laadi kunagi uuendusi alla. Hangi uus fail ise ja paigalda see siin."
     }
   },
   "servers": {
