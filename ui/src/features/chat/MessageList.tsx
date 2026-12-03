@@ -28,6 +28,8 @@ import { useT } from "../../i18n/useT";
 import { getApi, type ChatDisplay, type ChatMessage } from "../../api";
 import { useServerSelector } from "../channels";
 import { useShownServerId } from "../channels/serverStore";
+import { readingKey, useReadingMark } from "../readAloud/readAloudStore";
+import { ReadingState } from "../readAloud/ReadingState";
 import { isFromServer } from "./serverSender";
 import { MumcordBadge } from "../channels/MumcordBadge";
 import {
@@ -44,6 +46,7 @@ import {
 } from "../members";
 import { useMessageWindow } from "./messageWindow";
 import {
+  conversationKey,
   insertByTime,
   OUTGOING_PREFIX,
   renderKey,
@@ -1633,6 +1636,14 @@ const MessageItem = memo(function MessageItem({
           actions.jumpTo(original);
         };
   const mentioned = useIsMention(message) && !collapsed;
+  const shownServer = useShownServerId();
+  const readingMark = useReadingMark(
+    readingKey(shownServer ?? -1, conversationKey(message.conversation), message.id),
+  );
+  const reading =
+    readingMark === null || collapsed ? null : (
+      <ReadingState mark={readingMark} tabIndex={tabIndex} />
+    );
   // An own edit that others do not see yet shows greyed like an unsent message (FR-21.33).
   const unsentEdit = message.pending?.kind === "edit" && message.pending.state !== "expired";
   const sentAt = new Date(message.sentAt);
@@ -1746,6 +1757,7 @@ const MessageItem = memo(function MessageItem({
           onCopy={copyLink}
         />
         {origin}
+        {reading}
       </div>
     );
   } else if (start) {
@@ -1789,6 +1801,7 @@ const MessageItem = memo(function MessageItem({
             onCopy={copyLink}
           />
           {origin}
+          {reading}
         </div>
       </div>
     );
@@ -1817,6 +1830,7 @@ const MessageItem = memo(function MessageItem({
           />
           {edited}
           {origin}
+          {reading}
         </div>
       </div>
     );
@@ -1832,6 +1846,7 @@ const MessageItem = memo(function MessageItem({
         (start ? "chat-message chat-message--start" : "chat-message") +
         (mentioned ? " chat-message--mention" : "") +
         (highlighted ? " chat-message--highlight" : "") +
+        (readingMark?.kind === "speaking" && !collapsed ? " chat-message--reading" : "") +
         (editing ? " chat-message--editing" : "") +
         (outgoing || unsentEdit ? " chat-message--pending" : "")
       }
