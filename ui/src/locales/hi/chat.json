@@ -231,7 +231,28 @@
   },
   "delete": {
     "tooltip": "Delete",
-    "action": "Delete message"
+    "action": "Delete message",
+    "title": "Delete this message?",
+    "lead": "It will be removed for everyone who uses Mumcord.",
+    "warning": "This cannot take the message back everywhere. People on the original Mumble client keep it, and so does anyone who has already seen it.",
+    "cancel": "Cancel",
+    "confirm": "Delete",
+    "announce": "Message deleted",
+    "placeholder": "Message deleted",
+    "failed": "The message couldn’t be deleted. Try again."
+  },
+  "pending": {
+    "editNotSent": "Edit not sent.",
+    "editNotSentLabel": "Edit not sent",
+    "notDeleted": "Not deleted for others yet.",
+    "notDeletedLabel": "Not deleted for others yet",
+    "notConnected": "You are not connected.",
+    "othersSeeOriginal": "Others still see the original text.",
+    "refused": "The server didn’t allow this change.",
+    "expired": "This edit was not sent in time. Others see the original text.",
+    "discard": "Discard edit",
+    "dismiss": "Dismiss",
+    "failed": "That didn’t work. Try again."
   },
   "actions": {
     "label": "साथ में शुरू करें",
@@ -383,7 +404,8 @@
       "block": "{{name}} को ब्लॉक करें",
       "deleteHistory": "हिस्ट्री हटाएं",
       "deleteHint": "सिर्फ़ यह डिवाइस · {{name}} के पास उनकी कॉपी बनी रहती है"
-    }
+    },
+    "deleted": "Message deleted"
   },
   "audio": {
     "card": "ऑडियो फ़ाइल: {{name}}",
