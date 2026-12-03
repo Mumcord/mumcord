@@ -10,13 +10,11 @@
 //! entry is validated for type, length and range, entries a receiver does not know are
 //! ignored, and a higher `v` (of the packet or of the document) is dropped.
 
-use std::collections::HashMap;
-
 use bovnar::{Base, Writer};
 use mumble_client_protocol::PLUGIN_DATA_MAX;
-use serde::{Deserialize, Serialize};
 
 use crate::history_sync::MAX_BODY;
+pub use crate::history_sync::v2::slices::{Assembled, Assembler, SLICE_BUDGET, Slice, Slicing};
 pub use crate::history_sync::v2::wire::MessageRef;
 use crate::history_sync::v2::wire::{
     begin_list, carryable, document, list, octets, optional, parse_document, required, text, time,
@@ -38,12 +36,6 @@ pub const MAX_REVISION: u32 = 100;
 const MAX_CHANNEL_KEY: usize = 2048;
 /// Bytes of a whole document at most: the largest body plus everything around it.
 pub const MAX_DOCUMENT: usize = MAX_BODY + MAX_CHANNEL_KEY + 1024;
-/// Bytes of the document in one packet; the rest of the packet is the envelope line.
-pub const SLICE_BUDGET: usize = PLUGIN_DATA_MAX - 100;
-/// Slices of one document at most.
-pub const MAX_SLICES: usize = MAX_DOCUMENT.div_ceil(SLICE_BUDGET);
-/// Senders whose unfinished document is kept at a time.
-const MAX_ASSEMBLIES: usize = 64;
 
 /// What a notice does to its message.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -144,154 +136,20 @@ pub fn decode(bytes: &[u8]) -> Result<Notice, WireError> {
     })
 }
 
-/// The envelope line of one packet.
-#[derive(Serialize, Deserialize)]
-struct Envelope {
-    v: u32,
-    r: u32,
-    i: u16,
-    last: bool,
-}
-
-/// One packet: a slice of a document.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Slice {
-    /// Tells the documents of one sender apart.
-    pub id: u32,
-    pub index: u16,
-    pub last: bool,
-    pub data: Vec<u8>,
-}
+/// The slices of a notice: the envelope of history sync (FR-16.22) with this layout version.
+pub const SLICES: Slicing = Slicing {
+    version: VERSION,
+    max_document: MAX_DOCUMENT,
+};
 
 /// The plugin-data packets that carry `document`, each within [`PLUGIN_DATA_MAX`].
 pub fn packets(id: u32, document: &[u8]) -> Vec<Vec<u8>> {
-    let count = document.len().div_ceil(SLICE_BUDGET).max(1);
-    (0..count)
-        .map(|index| {
-            let envelope = Envelope {
-                v: VERSION,
-                r: id,
-                i: u16::try_from(index).unwrap_or(u16::MAX),
-                last: index + 1 == count,
-            };
-            let mut packet = serde_json::to_vec(&envelope).unwrap_or_default();
-            packet.push(b'\n');
-            let from = index * SLICE_BUDGET;
-            let to = document.len().min(from + SLICE_BUDGET);
-            packet.extend_from_slice(&document[from..to]);
-            packet
-        })
-        .collect()
+    SLICES.packets(id, document)
 }
 
 /// Reads one received packet.
 pub fn decode_packet(data: &[u8]) -> Result<Slice, WireError> {
-    if data.len() > PLUGIN_DATA_MAX {
-        return Err(WireError::TooLarge);
-    }
-    let at = data
-        .iter()
-        .position(|&b| b == b'\n')
-        .ok_or(WireError::Malformed)?;
-    let envelope: Envelope =
-        serde_json::from_slice(&data[..at]).map_err(|_| WireError::Malformed)?;
-    if envelope.v == 0 {
-        return Err(WireError::Malformed);
-    }
-    if envelope.v > VERSION {
-        return Err(WireError::Version(envelope.v));
-    }
-    if usize::from(envelope.i) >= MAX_SLICES {
-        return Err(WireError::TooLarge);
-    }
-    Ok(Slice {
-        id: envelope.r,
-        index: envelope.i,
-        last: envelope.last,
-        data: data[at + 1..].to_vec(),
-    })
-}
-
-/// A document of one sender that has not arrived completely yet.
-struct Partial {
-    id: u32,
-    next: u16,
-    bytes: Vec<u8>,
-    /// Orders the unfinished documents, so the oldest goes when there are too many.
-    started: u64,
-}
-
-/// What a slice did.
-#[derive(Debug, PartialEq, Eq)]
-pub enum Assembled {
-    /// More slices are to come.
-    Waiting,
-    /// The whole document.
-    Document(Vec<u8>),
-    /// The slice does not continue the sender's document, or the document is too large.
-    Refused,
-}
-
-/// Puts the slices of each sender together again. A sender has one document on its way at a
-/// time; a slice with index 0 starts a new one and drops an unfinished one.
-#[derive(Default)]
-pub struct Assembler {
-    partial: HashMap<u32, Partial>,
-    counter: u64,
-}
-
-impl Assembler {
-    pub fn push(&mut self, sender: u32, slice: Slice) -> Assembled {
-        if slice.index == 0 {
-            self.partial.remove(&sender);
-            if slice.last {
-                return Assembled::Document(slice.data);
-            }
-            if self.partial.len() >= MAX_ASSEMBLIES
-                && let Some(oldest) = self
-                    .partial
-                    .iter()
-                    .min_by_key(|(_, p)| p.started)
-                    .map(|(s, _)| *s)
-            {
-                self.partial.remove(&oldest);
-            }
-            self.counter += 1;
-            self.partial.insert(
-                sender,
-                Partial {
-                    id: slice.id,
-                    next: 1,
-                    bytes: slice.data,
-                    started: self.counter,
-                },
-            );
-            return Assembled::Waiting;
-        }
-        let Some(partial) = self.partial.get_mut(&sender) else {
-            return Assembled::Refused;
-        };
-        if partial.id != slice.id
-            || partial.next != slice.index
-            || partial.bytes.len() + slice.data.len() > MAX_DOCUMENT
-        {
-            self.partial.remove(&sender);
-            return Assembled::Refused;
-        }
-        partial.bytes.extend_from_slice(&slice.data);
-        partial.next += 1;
-        if !slice.last {
-            return Assembled::Waiting;
-        }
-        self.partial
-            .remove(&sender)
-            .map_or(Assembled::Refused, |done| Assembled::Document(done.bytes))
-    }
-
-    /// Drops what `sender` has on its way; they left.
-    pub fn forget(&mut self, sender: u32) {
-        self.partial.remove(&sender);
-    }
+    SLICES.decode_packet(data)
 }
 
 #[cfg(test)]
@@ -326,7 +184,7 @@ mod tests {
 
     fn reassembled(notice: &Notice) -> Notice {
         let document = encode(notice).expect("fits");
-        let mut assembler = Assembler::default();
+        let mut assembler = SLICES.assembler();
         let mut out = None;
         for packet in packets(5, &document) {
             assert!(packet.len() <= PLUGIN_DATA_MAX);
@@ -352,7 +210,7 @@ mod tests {
         let notice = edit(&"x".repeat(MAX_BODY));
         let document = encode(&notice).expect("fits");
         let packets = packets(1, &document);
-        assert!(packets.len() > 1 && packets.len() <= MAX_SLICES);
+        assert!(packets.len() > 1 && packets.len() <= SLICES.max_slices());
         assert_eq!(reassembled(&notice), notice);
     }
 
@@ -460,7 +318,7 @@ mod tests {
 
     #[test]
     fn slices_out_of_order_or_too_many_are_refused() {
-        let mut assembler = Assembler::default();
+        let mut assembler = SLICES.assembler();
         // A slice without a start, a skipped one, one of another document.
         assert_eq!(assembler.push(1, slice(1, 1, true, 10)), Assembled::Refused);
         assert_eq!(
@@ -479,7 +337,7 @@ mod tests {
             Assembled::Waiting
         );
         let mut outcome = Assembled::Waiting;
-        for index in 1..=MAX_SLICES {
+        for index in 1..=SLICES.max_slices() {
             outcome = assembler.push(1, slice(1, index as u16, false, SLICE_BUDGET));
             if outcome != Assembled::Waiting {
                 break;
@@ -491,16 +349,5 @@ mod tests {
         assert_eq!(assembler.push(2, slice(1, 1, true, 1)), Assembled::Refused);
         assembler.forget(1);
         assert_eq!(assembler.push(1, slice(1, 1, true, 1)), Assembled::Refused);
-    }
-
-    #[test]
-    fn unfinished_documents_are_bounded() {
-        let mut assembler = Assembler::default();
-        for sender in 0..(MAX_ASSEMBLIES as u32 + 10) {
-            assembler.push(sender, slice(1, 0, false, 1));
-        }
-        assert_eq!(assembler.partial.len(), MAX_ASSEMBLIES);
-        // The oldest went first.
-        assert_eq!(assembler.push(0, slice(1, 1, true, 1)), Assembled::Refused);
     }
 }

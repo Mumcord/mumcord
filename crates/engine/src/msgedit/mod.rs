@@ -102,7 +102,7 @@ impl Connection {
     fn new(now: Instant) -> Self {
         Self {
             index: Index::default(),
-            assembler: wire::Assembler::default(),
+            assembler: wire::SLICES.assembler(),
             senders: HashMap::new(),
             budget: Bucket::full(now),
             queue: VecDeque::new(),
