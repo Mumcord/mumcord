@@ -502,6 +502,8 @@ async fn a_crashed_plugin_stays_off() {
     let manager = bench.manager(Some(MODE_CRASH));
     install_and_run(&manager, &bench, "alpha").await;
 
+    // The test plugin crashes on a join, not on the people announced while connecting.
+    manager.broadcast_event(PluginEvent::ServerSynchronized { connection: 1 });
     manager.broadcast_event(user_added());
     wait_for_state(&manager, "alpha", MumblePluginState::StoppedAfterCrash).await;
     assert!(!bench.record("alpha").enabled);

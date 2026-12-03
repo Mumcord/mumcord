@@ -458,11 +458,26 @@ fn a_crash_ends_only_that_plugin() {
     other.started();
     crashing.started();
 
+    // The test plugin crashes on a join, not on the people announced while connecting.
+    assert!(crashing.process.send_event(PluginEvent::UserAdded {
+        connection: 1,
+        user: 1
+    }));
+    assert!(
+        crashing
+            .process
+            .send_event(PluginEvent::ServerSynchronized { connection: 1 })
+    );
     assert!(crashing.process.send_event(PluginEvent::UserAdded {
         connection: 1,
         user: 2
     }));
     assert_eq!(crashing.exited(), Outcome::Crashed);
+    assert!(
+        crashing
+            .lines()
+            .contains(&"event onUserAdded 1 1".to_owned())
+    );
     assert!(
         crashing
             .lines()

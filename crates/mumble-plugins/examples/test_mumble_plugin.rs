@@ -11,7 +11,7 @@
 use std::ffi::{CStr, CString, c_char, c_void};
 use std::fmt::Display;
 use std::io::Write;
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 
@@ -20,7 +20,10 @@ use mumcord_mumble_plugins::abi::{
     UserId, Version,
 };
 
-/// Aborts the process inside `mumble_onUserAdded`.
+/// Aborts the process inside `mumble_onUserAdded`, but only for a user added after
+/// `mumble_onServerSynchronized`. Upstream calls `mumble_onUserAdded` for everyone already on
+/// the server while the local user connects, the local user included; aborting there would end
+/// the plugin at every connect instead of "when the second client joins" (AC-19.9).
 const MODE_CRASH: &str = "crash";
 /// Never returns from `mumble_onChannelEntered`.
 const MODE_HANG: &str = "hang";
@@ -41,6 +44,8 @@ const CONNECTION: ConnectionId = 1;
 static API: Mutex<Option<MumbleApiV1_2>> = Mutex::new(None);
 static ID: AtomicU32 = AtomicU32::new(0);
 static RESULT: Mutex<()> = Mutex::new(());
+/// Set between `mumble_onServerSynchronized` and `mumble_onServerDisconnected`.
+static SYNCHRONIZED: AtomicBool = AtomicBool::new(false);
 
 fn mode_is(mode: &str) -> bool {
     std::env::var("MUMCORD_TEST_MUMBLE_PLUGIN_MODE").is_ok_and(|m| m == mode)
@@ -208,11 +213,13 @@ pub extern "C" fn mumble_onServerConnected(connection: ConnectionId) {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn mumble_onServerDisconnected(connection: ConnectionId) {
+    SYNCHRONIZED.store(false, Ordering::SeqCst);
     record(format_args!("event onServerDisconnected {connection}"));
 }
 
 #[unsafe(no_mangle)]
 pub extern "C" fn mumble_onServerSynchronized(connection: ConnectionId) {
+    SYNCHRONIZED.store(true, Ordering::SeqCst);
     record(format_args!("event onServerSynchronized {connection}"));
     call_the_api();
     // A call from a thread of the plugin's own takes its turn after this function returned.
@@ -266,7 +273,7 @@ pub extern "C" fn mumble_onUserTalkingStateChanged(
 #[unsafe(no_mangle)]
 pub extern "C" fn mumble_onUserAdded(connection: ConnectionId, user: UserId) {
     record(format_args!("event onUserAdded {connection} {user}"));
-    if mode_is(MODE_CRASH) {
+    if mode_is(MODE_CRASH) && SYNCHRONIZED.load(Ordering::SeqCst) {
         std::process::abort();
     }
 }
