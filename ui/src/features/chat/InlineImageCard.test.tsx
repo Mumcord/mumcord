@@ -37,6 +37,7 @@ function message(body: string): ChatMessage {
     body,
     dismissedPreviews: [],
     syncedFrom: null,
+    passedOn: false,
     editedAt: null,
     deletedAt: null,
     quoteKeys: [],

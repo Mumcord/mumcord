@@ -19,6 +19,7 @@ function message(id: string, patch: Partial<ChatMessage> = {}): ChatMessage {
     body: "hello",
     dismissedPreviews: [],
     syncedFrom: null,
+    passedOn: false,
     editedAt: null,
     deletedAt: null,
     quoteKeys: [],

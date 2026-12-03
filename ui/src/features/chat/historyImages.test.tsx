@@ -30,6 +30,7 @@ function synced(id: string, body: string): ChatMessage {
     body,
     dismissedPreviews: [],
     syncedFrom: "Alice",
+    passedOn: false,
     editedAt: null,
     deletedAt: null,
     quoteKeys: [],

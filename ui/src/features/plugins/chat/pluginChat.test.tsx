@@ -63,6 +63,7 @@ function message(id: string, body: string, own = false): ChatMessage {
     body,
     dismissedPreviews: [],
     syncedFrom: null,
+    passedOn: false,
     editedAt: null,
     deletedAt: null,
     quoteKeys: [],

@@ -70,11 +70,14 @@ export interface ConversationLog {
   syncCount?: number | undefined;
   /**
    * Why "Load earlier messages" is not offered after the last sync the user asked for (spec 16,
-   * section 5.1): nobody connected has anything older, or this device keeps nothing older.
+   * section 5.1): nobody connected has anything older, this device keeps nothing older, or a
+   * history bot shares nothing older.
    */
-  syncEnd?: "exhausted" | "ownLimit" | undefined;
+  syncEnd?: "exhausted" | "ownLimit" | "holderLimit" | undefined;
   /** With `syncEnd: "ownLimit"`: the days the automatic history deletion keeps. */
   syncLimitDays?: number | undefined;
+  /** With `syncEnd: "holderLimit"`: the history bot whose read-back limit was reached. */
+  syncLimitHolder?: string | undefined;
   /** Own messages not confirmed yet (sending or failed), oldest first; absent when none. */
   outgoing?: readonly OutgoingSend[];
 }
@@ -247,7 +250,7 @@ function insertSynced(serverId: number, channelId: number, incoming: readonly Ch
 }
 
 function onSyncStatus(status: HistorySyncStatus): void {
-  const { serverId, channelId, running, added, holder, fast, end, limitDays } = status;
+  const { serverId, channelId, running, added, holder, fast, end, limitDays, limitHolder } = status;
   const key = channelKey(serverId, channelId);
   const log = getLog(key);
   if (running) {
@@ -273,7 +276,7 @@ function onSyncStatus(status: HistorySyncStatus): void {
   if (!asked) {
     // A sync on joining, or someone connected who may hold older messages: no result line, but
     // "nothing older" no longer holds when more can be asked for.
-    const again = end === "more" && log.syncEnd === "exhausted";
+    const again = end === "more" && (log.syncEnd === "exhausted" || log.syncEnd === "holderLimit");
     setLog(key, { ...idle, syncResult: null, syncEnd: again ? undefined : log.syncEnd });
     return;
   }
@@ -281,8 +284,9 @@ function onSyncStatus(status: HistorySyncStatus): void {
     ...idle,
     syncResult: added,
     syncFailed: end === "failed",
-    syncEnd: end === "exhausted" || end === "ownLimit" ? end : undefined,
+    syncEnd: end === "exhausted" || end === "ownLimit" || end === "holderLimit" ? end : undefined,
     syncLimitDays: limitDays ?? undefined,
+    syncLimitHolder: limitHolder ?? undefined,
   });
 }
 
@@ -539,6 +543,7 @@ export function addOutgoing(
       body: send.html,
       dismissedPreviews: [],
       syncedFrom: null,
+      passedOn: false,
       editedAt: null,
       deletedAt: null,
       quoteKeys: [],

@@ -71,6 +71,7 @@ function message(patch: Partial<ChatMessage> = {}): ChatMessage {
     body: "see you in five",
     dismissedPreviews: [],
     syncedFrom: null,
+    passedOn: false,
     file: null,
     editedAt: null,
     deletedAt: null,

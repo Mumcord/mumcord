@@ -18,6 +18,7 @@ function message(body: string, file: ChatMessage["file"] = null): ChatMessage {
     body,
     sentAt: new Date().toISOString(),
     syncedFrom: null,
+    passedOn: false,
     dismissedPreviews: [],
     file,
     editedAt: null,

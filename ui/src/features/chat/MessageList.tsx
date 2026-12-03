@@ -1499,6 +1499,8 @@ function SyncStatus({ log }: { log: ConversationLog }) {
           age: t("settings:retention.days", { count: log.syncLimitDays }),
         }),
       );
+    } else if (log.syncEnd === "holderLimit" && log.syncLimitHolder !== undefined) {
+      parts.push(t("list.syncHolderLimit", { name: log.syncLimitHolder }));
     } else if (log.syncEnd !== undefined) parts.push(t("list.syncNone"));
   }
   return (
@@ -1741,11 +1743,24 @@ const MessageItem = memo(function MessageItem({
     )
   );
   const origin =
-    message.syncedFrom !== null ? (
+    message.syncedFrom === null ? null : message.passedOn ? (
+      // The holder did not see it live (spec 16 FR-16.52): the tooltip says so, reachable like
+      // the "(edited)" marker.
+      <span className="chat-message__origin">
+        {/* Inline inside the block line, so the tooltip sits beside the words. */}
+        <span
+          tabIndex={tabIndex}
+          data-tooltip={t("list.passedOnTooltip", { name: message.syncedFrom })}
+          data-tooltip-placement="right"
+        >
+          {t("list.passedOn", { name: message.syncedFrom })}
+        </span>
+      </span>
+    ) : (
       <span className="chat-message__origin">
         {t("list.syncedFrom", { name: message.syncedFrom })}
       </span>
-    ) : null;
+    );
   const stamp = (className: string) => (
     <time className={className} dateTime={message.sentAt} data-tooltip={fullTime.format(sentAt)}>
       {time.format(sentAt)}

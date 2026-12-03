@@ -144,6 +144,7 @@ describe("sending", () => {
           body: html,
           dismissedPreviews: [],
           syncedFrom: null,
+          passedOn: false,
           editedAt: null,
           deletedAt: null,
           quoteKeys: [],

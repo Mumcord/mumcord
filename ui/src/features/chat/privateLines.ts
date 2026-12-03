@@ -71,6 +71,7 @@ export function addPrivateLine(input: {
       body: escapeHtml(input.text),
       dismissedPreviews: [],
       syncedFrom: null,
+      passedOn: false,
       editedAt: null,
       deletedAt: null,
       quoteKeys: [],

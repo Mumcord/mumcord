@@ -166,6 +166,14 @@ const MOCK_CONTEXT_ACTIONS: readonly ContextAction[] = [
   },
 ];
 
+/** One message a mock history holder offers (see `MockControls.offerHistory`). */
+export interface OfferedLine {
+  senderName: string;
+  body: string;
+  sentAt: string;
+  passedOn?: boolean;
+}
+
 export interface MockControls {
   emit<K extends EventName>(event: K, payload: EventPayloads[K]): void;
   /** Makes the next call of `command` fail with the given error. */
@@ -186,12 +194,15 @@ export interface MockControls {
   ): ChatMessage;
   /**
    * What the next `historySyncRequest` for `channelId` finds in `holderName`'s history
-   * (FR-1.60); without it, a sync finds nothing.
+   * (FR-1.60); without it, a sync finds nothing. A line with `passedOn` is one the holder only
+   * had from someone else (spec 16 FR-16.52); `botLimit` makes the holder a history bot whose
+   * read-back limit ends the page (spec 16 section 5.1).
    */
   offerHistory(
     channelId: number,
     holderName: string,
-    lines: readonly { senderName: string; body: string; sentAt: string }[],
+    lines: readonly OfferedLine[],
+    botLimit?: boolean,
   ): void;
   /**
    * A history bot named `botName` that answers message searches of `channelId` from `lines`
@@ -1107,6 +1118,7 @@ function demoHistory(): ChatMessage[] {
     body,
     dismissedPreviews: [],
     syncedFrom: null,
+    passedOn: false,
     editedAt: null,
     deletedAt: null,
     quoteKeys: [],
@@ -1863,6 +1875,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       body: text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"),
       dismissedPreviews: [],
       syncedFrom: null,
+      passedOn: false,
       editedAt: null,
       deletedAt: null,
       quoteKeys: [],
@@ -2343,7 +2356,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     terms.every((term) => text.toLowerCase().includes(term.toLowerCase()));
   const offeredHistory = new Map<
     number,
-    { holderName: string; lines: readonly { senderName: string; body: string; sentAt: string }[] }
+    { holderName: string; lines: readonly OfferedLine[]; botLimit: boolean }
   >();
 
   function serverHistory(serverId: number): Map<string, ChatMessage[]> {
@@ -2624,6 +2637,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       body: html,
       dismissedPreviews: [],
       syncedFrom: null,
+      passedOn: false,
       editedAt: null,
       deletedAt: null,
       quoteKeys: [],
@@ -2671,6 +2685,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       body,
       dismissedPreviews: [],
       syncedFrom: null,
+      passedOn: false,
       editedAt: null,
       deletedAt: null,
       quoteKeys: [],
@@ -2719,6 +2734,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       line("hidden", demo ? 5 : 4, demo ? "Jonas" : "Carla", "", 15, {
         deletedAt: soon(5),
         syncedFrom: null,
+        passedOn: false,
         reported: { kind: "deletion", by: demo ? "Maya" : "Anna" },
       }),
       line("marked", 2, demo ? "Maya" : "Anna", "Meet in the Raid channel at nine.", 12, {
@@ -4358,6 +4374,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         fast: false,
         end: null,
         limitDays: null,
+        limitHolder: null,
       });
       offeredHistory.delete(channelId);
       const messages: ChatMessage[] = (offer?.lines ?? []).map((line) => ({
@@ -4371,6 +4388,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         body: line.body,
         dismissedPreviews: [],
         syncedFrom: offer?.holderName ?? null,
+        passedOn: line.passedOn === true,
         editedAt: null,
         deletedAt: null,
         quoteKeys: [],
@@ -4381,16 +4399,22 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       messages.sort((a, b) => Date.parse(a.sentAt) - Date.parse(b.sentAt));
       for (const message of messages) storeByTime(message);
       if (messages.length > 0) emitServer("historySynced", { channelId, messages });
-      // One offer is one page: afterwards nobody has anything older, or this device keeps
-      // nothing older.
+      // One offer is one page: afterwards nobody has anything older, a history bot shares
+      // nothing older, or this device keeps nothing older.
+      const botLimit = offer?.botLimit === true;
       emitServer("historySyncStatus", {
         channelId,
         running: false,
         added: messages.length,
         holder: null,
         fast: false,
-        end: settings.historyMaxAgeDays === null ? "exhausted" : "ownLimit",
-        limitDays: settings.historyMaxAgeDays,
+        end: botLimit
+          ? "holderLimit"
+          : settings.historyMaxAgeDays === null
+            ? "exhausted"
+            : "ownLimit",
+        limitDays: botLimit ? null : settings.historyMaxAgeDays,
+        limitHolder: botLimit ? offer.holderName : null,
       });
       return Promise.resolve(null);
     },
@@ -5791,8 +5815,8 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     requireCertTrust: (serverId, previousFingerprint) => {
       certPrompts.set(serverId, previousFingerprint ?? null);
     },
-    offerHistory: (channelId, holderName, lines) => {
-      offeredHistory.set(channelId, { holderName, lines });
+    offerHistory: (channelId, holderName, lines, botLimit = false) => {
+      offeredHistory.set(channelId, { holderName, lines, botLimit });
     },
     offerSearchBot: (channelId, botName, lines, options = {}) => {
       searchBots.set(channelId, {
@@ -5827,6 +5851,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
           body,
           dismissedPreviews: [],
           syncedFrom: null,
+          passedOn: false,
           editedAt: null,
           deletedAt: null,
           quoteKeys: [],
@@ -5857,6 +5882,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         body,
         dismissedPreviews: [],
         syncedFrom: null,
+        passedOn: false,
         editedAt: null,
         deletedAt: null,
         quoteKeys: [],

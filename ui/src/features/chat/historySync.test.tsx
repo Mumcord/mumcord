@@ -26,6 +26,7 @@ const STATUS: HistorySyncStatus = {
   fast: false,
   end: null,
   limitDays: null,
+  limitHolder: null,
 };
 const NOW = Date.now();
 
@@ -34,6 +35,7 @@ function message(
   minutesAgo: number,
   body: string,
   syncedFrom: string | null = null,
+  passedOn = false,
 ): ChatMessage {
   return {
     id,
@@ -46,6 +48,7 @@ function message(
     body,
     dismissedPreviews: [],
     syncedFrom,
+    passedOn,
     editedAt: null,
     deletedAt: null,
     quoteKeys: [],
@@ -204,6 +207,23 @@ describe("history sync in the chat store (FR-1.60b)", () => {
     expect(result.current.syncEnd).toBeUndefined();
   });
 
+  it("keeps the name of the history bot whose limit ended the page", async () => {
+    const api = await connectedMock({ bindStore: true });
+    resetChatStore();
+    const { result } = renderHook(() => useConversationLog(LOBBY));
+    vi.spyOn(api, "historySyncRequest").mockResolvedValue(null);
+    await act(() => requestSync(LOBBY));
+    act(() => {
+      api.mock.emit("historySyncStatus", {
+        ...STATUS,
+        end: "holderLimit",
+        limitHolder: "HistoryBot",
+      });
+    });
+    expect(result.current.syncEnd).toBe("holderLimit");
+    expect(result.current.syncLimitHolder).toBe("HistoryBot");
+  });
+
   it("reports when earlier messages cannot be requested", async () => {
     await connectedMock({ bindStore: true });
     resetChatStore();
@@ -313,6 +333,18 @@ describe("synced messages in the message list (FR-1.60b, AC-1.51d)", () => {
     expect(screen.getAllByText(/history/)).toHaveLength(1);
   });
 
+  it("labels a message its holder only had from someone else as passed on", async () => {
+    await connectedMock({ bindStore: true });
+    renderLog({ messages: [message("1", 5, "hello", "HistoryBot", true)] });
+    const label = screen.getByText("passed on by HistoryBot");
+    expect(label).toHaveAttribute(
+      "data-tooltip",
+      "HistoryBot did not see this message live but got it from someone else's history.",
+    );
+    // Shown once, instead of the usual origin.
+    expect(screen.queryByText(/history$/)).toBeNull();
+  });
+
   it("offers earlier messages once the local history is exhausted and shows progress", async () => {
     await connectedMock({ bindStore: true });
     const onSync = vi.fn();
@@ -362,6 +394,18 @@ describe("synced messages in the message list (FR-1.60b, AC-1.51d)", () => {
     // Someone new connected: the button is back.
     update({ messages: TEN });
     expect(screen.getByRole("button", { name: "Load earlier messages" })).toBeEnabled();
+  });
+
+  it("says how far back a history bot shares when its limit is reached", async () => {
+    await connectedMock({ bindStore: true });
+    renderLog(
+      { messages: TEN, syncResult: 0, syncEnd: "holderLimit", syncLimitHolder: "HistoryBot" },
+      vi.fn(),
+    );
+    expect(screen.queryByRole("button", { name: "Load earlier messages" })).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "This is as far back as HistoryBot shares history on this server.",
+    );
   });
 
   it("explains the own deletion window and links to its setting", async () => {

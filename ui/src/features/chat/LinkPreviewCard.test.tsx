@@ -83,6 +83,7 @@ function message(body: string, dismissedPreviews: string[] = []): ChatMessage {
     body,
     dismissedPreviews,
     syncedFrom: null,
+    passedOn: false,
     editedAt: null,
     deletedAt: null,
     quoteKeys: [],
