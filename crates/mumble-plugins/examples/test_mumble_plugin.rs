@@ -51,8 +51,15 @@ const MODE_MESSAGES: &str = "messages";
 const MODE_POSITIONAL: &str = "positional";
 /// Reports an update at [`UPDATE_URL`].
 const MODE_UPDATE: &str = "update";
+/// Halves the samples in every audio callback (phase C, "audio gain").
+const MODE_AUDIO_GAIN: &str = "audio_gain";
+/// Sleeps [`SLOW_AUDIO`] in every audio callback (phase C, "slow audio").
+const MODE_AUDIO_SLOW: &str = "audio_slow";
+/// Aborts the process in the first audio callback.
+const MODE_AUDIO_CRASH: &str = "audio_crash";
 
 const FLOOD_LINES: u32 = 1000;
+const SLOW_AUDIO: Duration = Duration::from_millis(20);
 const FLOOD_MESSAGES: usize = 20;
 const DEFAULT_GAME: &str = "mumcord-test-game";
 const UPDATE_URL: &CStr = c"https://example.invalid/plugin-update";
@@ -65,6 +72,9 @@ static ID: AtomicU32 = AtomicU32::new(0);
 static RESULT: Mutex<()> = Mutex::new(());
 /// Set between `mumble_onServerSynchronized` and `mumble_onServerDisconnected`.
 static SYNCHRONIZED: AtomicBool = AtomicBool::new(false);
+/// Audio callbacks recorded so far, one bit per callback: each is written down once, not for
+/// every frame.
+static AUDIO_SEEN: AtomicU32 = AtomicU32::new(0);
 
 fn mode_is(mode: &str) -> bool {
     std::env::var("MUMCORD_TEST_MUMBLE_PLUGIN_MODE").is_ok_and(|m| m == mode)
@@ -809,4 +819,94 @@ fn send_messages() {
         })
         .collect();
     record(format_args!("api sendData:flood {}", codes.join(",")));
+}
+
+/// What every audio callback does: records its first call and acts on the audio mode.
+/// Returns whether it changed `samples`.
+fn on_audio<T: Copy>(
+    callback: u32,
+    line: impl Display,
+    samples: &mut [T],
+    half: impl Fn(T) -> T,
+) -> bool {
+    if AUDIO_SEEN.fetch_or(1 << callback, Ordering::Relaxed) & (1 << callback) == 0 {
+        record(line);
+    }
+    if mode_is(MODE_AUDIO_CRASH) {
+        std::process::abort();
+    }
+    if mode_is(MODE_AUDIO_SLOW) {
+        std::thread::sleep(SLOW_AUDIO);
+        return false;
+    }
+    if !mode_is(MODE_AUDIO_GAIN) {
+        return false;
+    }
+    for sample in samples {
+        *sample = half(*sample);
+    }
+    true
+}
+
+/// # Safety
+/// `pcm` holds `samples × channels` values.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn mumble_onAudioInput(
+    pcm: *mut i16,
+    samples: u32,
+    channels: u16,
+    rate: u32,
+    speech: bool,
+) -> bool {
+    // SAFETY: see the function contract.
+    let pcm =
+        unsafe { std::slice::from_raw_parts_mut(pcm, samples as usize * usize::from(channels)) };
+    on_audio(
+        0,
+        format_args!("audio onAudioInput {samples} {channels} {rate} {speech}"),
+        pcm,
+        |s| s / 2,
+    )
+}
+
+/// # Safety
+/// `pcm` holds `samples × channels` values.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn mumble_onAudioSourceFetched(
+    pcm: *mut f32,
+    samples: u32,
+    channels: u16,
+    rate: u32,
+    speech: bool,
+    user: UserId,
+) -> bool {
+    // SAFETY: see the function contract.
+    let pcm =
+        unsafe { std::slice::from_raw_parts_mut(pcm, samples as usize * usize::from(channels)) };
+    on_audio(
+        1,
+        format_args!("audio onAudioSourceFetched {samples} {channels} {rate} {speech} {user}"),
+        pcm,
+        |s| s / 2.0,
+    )
+}
+
+/// # Safety
+/// `pcm` holds `samples × channels` values.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn mumble_onAudioOutputAboutToPlay(
+    pcm: *mut f32,
+    samples: u32,
+    channels: u16,
+    rate: u32,
+) -> bool {
+    // SAFETY: see the function contract.
+    let pcm =
+        unsafe { std::slice::from_raw_parts_mut(pcm, samples as usize * usize::from(channels)) };
+    on_audio(
+        2,
+        format_args!("audio onAudioOutputAboutToPlay {samples} {channels} {rate}"),
+        pcm,
+        |s| s / 2.0,
+    )
 }

@@ -1372,3 +1372,142 @@ fn long_texts_in_results_are_capped_and_cleaned() {
     run.process.stop();
     assert_eq!(run.exited(), Outcome::Stopped);
 }
+
+/// Phase C: the shared audio file of a plugin, named to its helper.
+struct Audio {
+    hub: mumcord_mumble_plugins::audio::AudioHub,
+    bridge: Arc<mumcord_mumble_plugins::audio::AudioBridge>,
+    _dir: tempfile::TempDir,
+}
+
+impl Run {
+    /// Starts the plugin's audio callbacks the way the engine does after "Audio access" was
+    /// turned on.
+    fn start_audio(&self) -> Audio {
+        use mumcord_mumble_plugins::audio::{ALL_LANES, AudioBridge, AudioHub};
+        let dir = tempfile::tempdir().expect("a folder for the shared file");
+        let bridge = Arc::new(AudioBridge::create_in(dir.path()).expect("the shared file"));
+        let path = bridge.path().expect("its file");
+        assert_eq!(
+            self.call(PluginCall::StartAudio { path }),
+            Some(CallResult::Audio { lanes: ALL_LANES })
+        );
+        bridge.remove_file();
+        bridge.activate(ALL_LANES);
+        let hub = AudioHub::default();
+        assert!(hub.add(bridge.clone()));
+        Audio {
+            hub,
+            bridge,
+            _dir: dir,
+        }
+    }
+}
+
+/// One frame of the microphone at `level`, in 16-bit steps so halving is exact.
+fn mic(level: i16) -> [f32; mumcord_mumble_plugins::audio::FRAME_SAMPLES] {
+    [f32::from(level) / 32768.0; mumcord_mumble_plugins::audio::FRAME_SAMPLES]
+}
+
+/// AC-19.40: without "Audio access" no audio callback runs; with it the gain mode halves the
+/// microphone, one frame later, in the helper.
+#[test]
+fn audio_callbacks_run_only_when_asked_and_change_the_audio() {
+    let mut run = Run::plugin("audio_gain", Timings::default());
+    run.started();
+    for event in ALL_EVENTS {
+        assert!(run.process.send_event(event));
+    }
+    run.wait_for_line("event onChannelRemoved 1 5");
+    assert!(
+        run.lines_starting("audio ").is_empty(),
+        "{:#?}",
+        run.lines()
+    );
+
+    let audio = run.start_audio();
+    let mut tap = audio.hub.input_tap();
+    let mut halved = 0;
+    for n in 1..40_i16 {
+        let mut frame = mic(n * 64);
+        tap.process(&mut frame, true);
+        if frame == mic((n - 1) * 32) {
+            halved += 1;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert!(halved >= 30, "only {halved} of 39 frames were halved");
+    run.wait_for_line("audio onAudioInput 480 1 48000 true");
+
+    let mut mix = audio.hub.mix_tap();
+    for _ in 0..5 {
+        let mut voice = [0.5; mumcord_mumble_plugins::audio::FRAME_SAMPLES];
+        let (mut left, mut right) = (voice, voice);
+        mix.begin();
+        mix.source(0, 7, &mut voice);
+        mix.end();
+        mix.output(&mut left, &mut right);
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    run.wait_for_line("audio onAudioSourceFetched 480 1 48000 true 7");
+    run.wait_for_line("audio onAudioOutputAboutToPlay 480 2 48000");
+
+    assert_eq!(run.call(PluginCall::StopAudio), None);
+    run.process.stop();
+    assert_eq!(run.exited(), Outcome::Stopped);
+}
+
+/// AC-19.41: a plugin that takes 20 ms per frame never holds up the audio: every frame passes
+/// unchanged and is counted as a miss.
+#[test]
+fn a_slow_audio_plugin_is_bypassed_and_counted() {
+    let mut run = Run::plugin("audio_slow", Timings::default());
+    run.started();
+    let audio = run.start_audio();
+    let mut tap = audio.hub.input_tap();
+    let mut worst = Duration::ZERO;
+    for n in 1..60_i16 {
+        let mut frame = mic(n * 64);
+        let started = Instant::now();
+        tap.process(&mut frame, true);
+        worst = worst.max(started.elapsed());
+        assert_eq!(frame, mic((n - 1) * 64), "frame {n} did not pass unchanged");
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert!(worst < Duration::from_millis(2), "a frame took {worst:?}");
+    assert!(audio.bridge.stats().misses() > 50);
+    run.process.stop();
+    assert_eq!(run.exited(), Outcome::Stopped);
+}
+
+/// A plugin that crashes in its audio callback ends only its own helper; the audio goes on.
+#[test]
+fn a_crash_in_the_audio_path_ends_only_that_plugin_and_the_audio_goes_on() {
+    let mut other = Run::plugin("normal", Timings::default());
+    let mut crashing = Run::plugin("audio_crash", Timings::default());
+    other.started();
+    crashing.started();
+    let audio = crashing.start_audio();
+    let mut tap = audio.hub.input_tap();
+    let mut frame = mic(64);
+    tap.process(&mut frame, true);
+    assert_eq!(crashing.exited(), Outcome::Crashed);
+    for n in 2..30_i16 {
+        let mut frame = mic(n * 64);
+        let started = Instant::now();
+        tap.process(&mut frame, true);
+        assert!(started.elapsed() < Duration::from_millis(2));
+        assert_eq!(frame, mic((n - 1) * 64));
+    }
+    assert!(audio.bridge.stats().stalled_frames() > 0);
+
+    assert_eq!(other.process.outcome(), None);
+    assert!(
+        other
+            .process
+            .send_event(PluginEvent::ServerConnected { connection: 1 })
+    );
+    other.wait_for_line("event onServerConnected 1");
+    other.process.stop();
+    assert_eq!(other.exited(), Outcome::Stopped);
+}
