@@ -773,21 +773,66 @@
   },
   "gamePlugins": {
     "title": "Speltillägg",
-    "explanation": "Spel talar om för Mumcord var du befinner dig via Mumble Link eller via officiella Mumble-speltillägg. Mumcord hittar tilläggen i sin egen tilläggsmapp och i en befintlig Mumble-installation. Slå bara på tilläggen för spel du spelar.",
+    "explanation": "Spel talar om för Mumcord var du befinner dig via Mumble Link eller via officiella Mumble-speltillägg. Mumcord hittar tilläggsfilerna i sin egen tilläggsmapp och i en befintlig Mumble-installation utan att köra dem. Varje fil ber om din bekräftelse en gång innan den körs första gången, och tilläggen körs i en egen hjälpprocess, bara medan positionsljud är på.",
     "antiCheat": "Speltillägg läser spelets minne. Vissa anti-cheat-system kan flagga detta. Stäng av tilläggen för spel med strikt anti-cheat.",
     "loading": "Letar efter speltillägg…",
     "none": "Inga speltillägg hittades. Installera Mumble eller kopiera tilläggsfiler till Mumcords tilläggsmapp.",
     "loadFailed": "Speltilläggen kunde inte listas.",
     "switchFailed": "Speltillägget kunde inte slås på eller av.",
     "version": "Version {{version}}",
-    "active": "Levererar positioner",
-    "problem": {
-      "incompatible": "Inte kompatibelt med Mumcord.",
-      "initFailed": "Kunde inte starta.",
-      "unsupported": "Inte tillgängligt på det här systemet.",
-      "failed": "Stoppades efter ett fel. Stäng av och slå på det igen för att försöka på nytt."
+    "listLabel": "Speltillägg som hittats på den här datorn",
+    "folderKind": {
+      "mumcord": "Mumcords mapp för speltillägg",
+      "userMumble": "Din Mumble-mapp",
+      "mumbleInstallation": "Mumble-installation",
+      "mumbleInstallationProtected": "Mumble-installation, skyddad"
     },
-    "managedElsewhere": "Hanteras under Tillägg → Mumble-tillägg",
+    "state": {
+      "deliveringPositions": "Levererar positioner",
+      "needsConfirmation": "Behöver din bekräftelse",
+      "changed": "Ändrat sedan du godkände det",
+      "incompatible": "Inkompatibelt",
+      "cannotLoad": "Kan inte läsas in",
+      "stoppedAfterCrash": "Stoppades efter en krasch",
+      "notResponding": "Svarar inte",
+      "managedElsewhere": "Hanteras under Tillägg → Mumble-tillägg"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} levererar positioner för positionsljud.",
+      "needsConfirmation": "{{name}} har aldrig körts. När du slår på det bekräftar du först dess fil.",
+      "changed": "Filen för {{name}} har ändrats sedan du bekräftade den. När du slår på det bekräftar du den nya filen.",
+      "incompatible": "{{name}} är gjort för ett tilläggsgränssnitt som Mumcord inte stöder.",
+      "cannotLoad": "{{name}} kan inte läsas in: ett bibliotek som behövs saknas, filen har fel format eller tillägget kunde inte starta.",
+      "stoppedAfterCrash": "{{name}} stoppades efter en krasch och stängdes av. Mumcord och ditt samtal fortsatte.",
+      "notResponding": "{{name}} slutade svara och avslutades. Det stängdes av.",
+      "managedElsewhere": "{{name}} är installerat som Mumble-tillägg och hanteras under Tillägg → Mumble-tillägg."
+    },
+    "updatedByInstallation": "Uppdaterat av din Mumble-installation",
+    "row": {
+      "details": "Detaljer",
+      "folder": "Mapp: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Du bekräftade den här filen.",
+      "carriedOver": "Överfört från före uppdateringen.",
+      "followedProtectedUpdate": "Uppdaterat av din Mumble-installation."
+    },
+    "consent": {
+      "title": "Slå på speltillägget \"{{id}}\"?",
+      "file": "Fil",
+      "folder": "Mapp",
+      "size": "Storlek",
+      "access": "Speltillägg är program skrivna för den officiella Mumble-klienten. De körs inte i en sandlåda: det här kan göra allt som ett program du installerar kan göra. Mumcord kör det i en separat hjälpprocess och ger det bara listan över program som körs, så att det kan hitta sitt spel och läsa din position i det.",
+      "antiCheat": "Vissa antifusksystem flaggar tillägg som läser spelens minne.",
+      "trust": "Jag litar på var den här filen kommer ifrån",
+      "turnOn": "Slå på",
+      "failed": "Speltillägget kunde inte slås på. Filen kan ha ändrats; stäng det här fönstret och försök igen."
+    },
+    "notice": {
+      "text": "Speltillägg körs nu i en egen hjälpprocess, så ett trasigt tillägg kan inte längre stänga Mumcord. Tillägg som du hade slagit på fortsätter att fungera. Nya tilläggsfiler och filer som ändras ber först om din bekräftelse.",
+      "gotIt": "Uppfattat"
+    },
+    "disabledForRun": "Mumcord startades med --no-mumble-plugins. Inget speltillägg körs i den här sessionen.",
     "mumblePluginsHint": "Andra Mumble-tillägg, som gör mer än positionellt ljud, finns under Tillägg → Mumble-tillägg."
   },
   "mumblePlugins": {

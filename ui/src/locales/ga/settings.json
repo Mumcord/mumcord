@@ -797,21 +797,66 @@
   },
   "gamePlugins": {
     "title": "Breiseáin chluiche",
-    "explanation": "Insíonn cluichí do Mumcord cá bhfuil tú trí Mumble Link nó trí bhreiseáin chluichí oifigiúla Mumble. Aimsíonn Mumcord na breiseáin ina fhillteán breiseán féin agus i suiteáil Mumble atá ann cheana. Ná cuir ar siúl ach na breiseáin do chluichí a imríonn tú.",
+    "explanation": "Insíonn cluichí do Mumcord cá bhfuil tú trí Mumble Link nó trí bhreiseáin chluichí oifigiúla Mumble. Aimsíonn Mumcord comhaid na mbreiseán ina fhillteán breiseán féin agus i suiteáil Mumble atá ann cheana gan iad a rith. Iarrann gach comhad do dheimhniú uair amháin sula ritheann sé den chéad uair, agus ritheann breiseáin ina bpróiseas cúntóra féin, fad is atá fuaim shuímh ar siúl amháin.",
     "antiCheat": "Léann breiseáin chluichí cuimhne an chluiche. D’fhéadfadh córais áirithe frithcheilge é seo a thuairisciú; cuir breiseáin as do chluichí a bhfuil frithcheilg dhian acu.",
     "loading": "Ag lorg breiseán cluichí…",
     "none": "Níor aimsíodh aon bhreiseán cluichí. Suiteáil Mumble nó cóipeáil comhaid bhreiseáin isteach i bhfillteán breiseán Mumcord.",
     "loadFailed": "Níorbh fhéidir na breiseáin chluichí a liostú.",
     "switchFailed": "Níorbh fhéidir an breiseán cluiche a athrú.",
     "version": "Leagan {{version}}",
-    "active": "Ag soláthar suíomhanna",
-    "problem": {
-      "incompatible": "Gan a bheith comhoiriúnach le Mumcord.",
-      "initFailed": "Theip ar thosú.",
-      "unsupported": "Níl sé ar fáil ar an gcóras seo.",
-      "failed": "Stad sé tar éis earráide. Cuir as agus ar siúl arís é chun triail eile a bhaint as."
+    "listLabel": "Breiseáin chluiche a aimsíodh ar an ríomhaire seo",
+    "folderKind": {
+      "mumcord": "Fillteán breiseán cluiche Mumcord",
+      "userMumble": "D'fhillteán Mumble",
+      "mumbleInstallation": "Suiteáil Mumble",
+      "mumbleInstallationProtected": "Suiteáil Mumble, cosanta"
     },
-    "managedElsewhere": "Á bhainistiú faoi Bhreiseáin → Breiseáin Mumble",
+    "state": {
+      "deliveringPositions": "Ag soláthar suíomhanna",
+      "needsConfirmation": "Teastaíonn do dheimhniú",
+      "changed": "Athraithe ó cheadaigh tú é",
+      "incompatible": "Neamhoiriúnach",
+      "cannotLoad": "Ní féidir é a lódáil",
+      "stoppedAfterCrash": "Stoptha tar éis tuairte",
+      "notResponding": "Gan freagairt",
+      "managedElsewhere": "Á bhainistiú faoi Bhreiseáin → Breiseáin Mumble"
+    },
+    "stateLong": {
+      "deliveringPositions": "Tugann {{name}} suíomhanna don fhuaim shuímh.",
+      "needsConfirmation": "Níor rith {{name}} riamh. Nuair a chuireann tú ar siúl é, deimhníonn tú a chomhad ar dtús.",
+      "changed": "Tá comhad {{name}} athraithe ó dheimhnigh tú é. Nuair a chuireann tú ar siúl é, deimhníonn tú an comhad nua.",
+      "incompatible": "Rinneadh {{name}} do chomhéadan breiseán nach dtacaíonn Mumcord leis.",
+      "cannotLoad": "Ní féidir {{name}} a lódáil: tá leabharlann riachtanach ar iarraidh, tá formáid mhícheart ar an gcomhad, nó níorbh fhéidir an breiseán a thosú.",
+      "stoppedAfterCrash": "Stop {{name}} tar éis tuairte agus cuireadh as é. Lean Mumcord agus do ghlao ar aghaidh.",
+      "notResponding": "Stop {{name}} ag freagairt agus críochnaíodh é. Cuireadh as é.",
+      "managedElsewhere": "Tá {{name}} suiteáilte mar bhreiseán Mumble agus bainistítear é faoi Breiseáin → Breiseáin Mumble."
+    },
+    "updatedByInstallation": "Nuashonraithe ag do shuiteáil Mumble",
+    "row": {
+      "details": "Sonraí",
+      "folder": "Fillteán: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Dheimhnigh tú an comhad seo.",
+      "carriedOver": "Tugtha anall ó roimh an nuashonrú.",
+      "followedProtectedUpdate": "Nuashonraithe ag do shuiteáil Mumble."
+    },
+    "consent": {
+      "title": "An breiseán cluiche \"{{id}}\" a chur ar siúl?",
+      "file": "Comhad",
+      "folder": "Fillteán",
+      "size": "Méid",
+      "access": "Is cláir iad breiseáin chluiche a scríobhadh don chliant oifigiúil Mumble. Níl siad i mbosca gainimh: is féidir leis an gceann seo aon rud a dhéanamh is féidir le clár a shuiteálann tú. Ritheann Mumcord é i bpróiseas cúntóra ar leith agus ní thugann sé dó ach liosta na gclár atá ag rith, ionas go n-aimseoidh sé a chluiche agus go léifidh sé do shuíomh ann.",
+      "antiCheat": "Cuireann roinnt córas frith-chaimiléireachta bratach ar bhreiseáin a léann cuimhne cluichí.",
+      "trust": "Tá muinín agam as foinse an chomhaid seo",
+      "turnOn": "Cuir ar siúl",
+      "failed": "Níorbh fhéidir an breiseán cluiche a chur ar siúl. B'fhéidir gur athraigh a chomhad; dún an fhuinneog seo agus bain triail eile as."
+    },
+    "notice": {
+      "text": "Ritheann breiseáin chluiche ina bpróiseas cúntóra féin anois, mar sin ní féidir le breiseán lochtach Mumcord a dhúnadh a thuilleadh. Leanann na breiseáin a bhí ar siúl agat ag obair. Iarrann comhaid bhreiseáin nua agus comhaid a athraíonn do dheimhniú ar dtús.",
+      "gotIt": "Tuigim"
+    },
+    "disabledForRun": "Tosaíodh Mumcord le --no-mumble-plugins. Níl aon bhreiseán cluiche ag rith sa seisiún seo.",
     "mumblePluginsHint": "Tá breiseáin eile Mumble, a dhéanann níos mó ná fuaim shuímh, faoi Bhreiseáin → Breiseáin Mumble."
   },
   "mumblePlugins": {

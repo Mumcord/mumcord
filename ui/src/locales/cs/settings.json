@@ -789,21 +789,66 @@
   },
   "gamePlugins": {
     "title": "Herní pluginy",
-    "explanation": "Hry sdělují Mumcordu, kde se nacházíš, přes Mumble Link nebo přes oficiální herní pluginy Mumble. Mumcord hledá pluginy ve své vlastní složce pluginů a v existující instalaci Mumble. Zapni jen pluginy pro hry, které hraješ.",
+    "explanation": "Hry sdělují Mumcordu, kde se nacházíš, přes Mumble Link nebo přes oficiální herní pluginy Mumble. Mumcord najde soubory pluginů ve své vlastní složce pluginů a v existující instalaci Mumble, aniž by je spustil. Každý soubor se jednou zeptá na tvé potvrzení, než se poprvé spustí, a pluginy běží ve vlastním pomocném procesu, jen dokud je zapnutý poziční zvuk.",
     "antiCheat": "Herní pluginy čtou paměť hry. Některé systémy anti-cheat to můžou označit; u her s přísným anti-cheatem pluginy vypni.",
     "loading": "Hledám herní pluginy…",
     "none": "Nebyly nalezeny žádné herní pluginy. Nainstaluj Mumble nebo zkopíruj soubory pluginů do složky pluginů Mumcordu.",
     "loadFailed": "Herní pluginy se nepodařilo vypsat.",
     "switchFailed": "Herní plugin se nepodařilo přepnout.",
     "version": "Verze {{version}}",
-    "active": "Dodává pozice",
-    "problem": {
-      "incompatible": "Není kompatibilní s Mumcordem.",
-      "initFailed": "Nepodařilo se spustit.",
-      "unsupported": "Na tomto systému není dostupné.",
-      "failed": "Zastaveno po chybě. Pro nový pokus ho vypni a znovu zapni."
+    "listLabel": "Herní pluginy nalezené v tomto počítači",
+    "folderKind": {
+      "mumcord": "Složka herních pluginů Mumcordu",
+      "userMumble": "Tvoje složka Mumble",
+      "mumbleInstallation": "Instalace Mumble",
+      "mumbleInstallationProtected": "Instalace Mumble, chráněná"
     },
-    "managedElsewhere": "Spravuje se v Pluginy → Pluginy Mumble",
+    "state": {
+      "deliveringPositions": "Dodává pozice",
+      "needsConfirmation": "Vyžaduje tvé potvrzení",
+      "changed": "Změněno od schválení",
+      "incompatible": "Nekompatibilní",
+      "cannotLoad": "Nelze načíst",
+      "stoppedAfterCrash": "Zastaveno po pádu",
+      "notResponding": "Neodpovídá",
+      "managedElsewhere": "Spravuje se v Pluginy → Pluginy Mumble"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} dodává pozice pro poziční zvuk.",
+      "needsConfirmation": "{{name}} ještě nikdy neběžel. Při zapnutí nejprve potvrdíš jeho soubor.",
+      "changed": "Soubor pluginu {{name}} se od tvého potvrzení změnil. Při zapnutí potvrdíš nový soubor.",
+      "incompatible": "{{name}} byl vytvořen pro rozhraní pluginů, které Mumcord nepodporuje.",
+      "cannotLoad": "{{name}} nelze načíst: chybí potřebná knihovna, soubor má špatný formát nebo se plugin nepodařilo spustit.",
+      "stoppedAfterCrash": "{{name}} se po pádu zastavil a byl vypnut. Mumcord i tvůj hovor běžely dál.",
+      "notResponding": "{{name}} přestal odpovídat a byl ukončen. Byl vypnut.",
+      "managedElsewhere": "{{name}} je nainstalovaný jako plugin Mumble a spravuje se v Pluginy → Pluginy Mumble."
+    },
+    "updatedByInstallation": "Aktualizováno tvou instalací Mumble",
+    "row": {
+      "details": "Podrobnosti",
+      "folder": "Složka: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Tento soubor jsi potvrdil.",
+      "carriedOver": "Převzato z doby před aktualizací.",
+      "followedProtectedUpdate": "Aktualizováno tvou instalací Mumble."
+    },
+    "consent": {
+      "title": "Zapnout herní plugin „{{id}}“?",
+      "file": "Soubor",
+      "folder": "Složka",
+      "size": "Velikost",
+      "access": "Herní pluginy jsou programy napsané pro oficiálního klienta Mumble. Neběží v izolovaném prostředí: tento může dělat vše, co program, který si nainstaluješ. Mumcord ho spouští v samostatném pomocném procesu a předává mu jen seznam běžících programů, aby našel svou hru a přečetl v ní tvou pozici.",
+      "antiCheat": "Některé anti-cheat systémy označují pluginy, které čtou paměť her.",
+      "trust": "Důvěřuji původu tohoto souboru",
+      "turnOn": "Zapnout",
+      "failed": "Herní plugin se nepodařilo zapnout. Možná se jeho soubor změnil; zavři toto okno a zkus to znovu."
+    },
+    "notice": {
+      "text": "Herní pluginy teď běží ve vlastním pomocném procesu, takže vadný plugin už nemůže zavřít Mumcord. Pluginy, které jsi měl zapnuté, fungují dál. Nové soubory pluginů a změněné soubory se nejprve zeptají na tvé potvrzení.",
+      "gotIt": "Rozumím"
+    },
+    "disabledForRun": "Mumcord byl spuštěn s --no-mumble-plugins. V tomto běhu neběží žádný herní plugin.",
     "mumblePluginsHint": "Další pluginy Mumble, které umí víc než polohový zvuk, najdeš v Pluginy → Pluginy Mumble."
   },
   "mumblePlugins": {

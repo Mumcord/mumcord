@@ -797,21 +797,66 @@
   },
   "gamePlugins": {
     "title": "Plugins tal-logħob",
-    "explanation": "Il-logħob jgħidu lil Mumcord fejn int permezz ta' Mumble Link jew permezz ta' plugins uffiċjali tal-logħob ta' Mumble. Mumcord isib il-plugins fil-folder tal-plugins tiegħu stess u f'installazzjoni eżistenti ta' Mumble. Ixgħel biss il-plugins tal-logħob li tilgħab.",
+    "explanation": "Il-logħob jgħidu lil Mumcord fejn int permezz ta' Mumble Link jew permezz ta' plugins uffiċjali tal-logħob ta' Mumble. Mumcord isib il-fajls tal-plugins fil-folder tal-plugins tiegħu u f'installazzjoni eżistenti ta' Mumble mingħajr ma jħaddimhom. Kull fajl jitolbok konferma darba qabel ma jaħdem għall-ewwel darba, u l-plugins jaħdmu fi proċess ta' għajnuna tagħhom stess, biss sakemm l-awdjo pożizzjonali jkun mixgħul.",
     "antiCheat": "Il-plugins tal-logħob jaqraw il-memorja tal-logħba. Xi sistemi anti-cheat jistgħu jimmarkaw dan; itfi l-plugins għal logħob b'anti-cheat strett.",
     "loading": "Qed infittxu plugins tal-logħob…",
     "none": "Ma nstab l-ebda plugin tal-logħob. Installa Mumble jew ikkopja fajls tal-plugins fil-folder tal-plugins ta' Mumcord.",
     "loadFailed": "Il-plugins tal-logħob ma setgħux jiġu elenkati.",
     "switchFailed": "Il-plugin tal-logħba ma setax jinxtegħel jew jintefa.",
     "version": "Verżjoni {{version}}",
-    "active": "Qed iwassal pożizzjonijiet",
-    "problem": {
-      "incompatible": "Mhux kompatibbli ma' Mumcord.",
-      "initFailed": "Ma setax jibda.",
-      "unsupported": "Mhux disponibbli fuq din is-sistema.",
-      "failed": "Waqaf wara żball. Itfih u ixgħelu mill-ġdid biex terġa' tipprova."
+    "listLabel": "Plugins tal-logħob misjuba f'dan il-kompjuter",
+    "folderKind": {
+      "mumcord": "Il-folder tal-plugins tal-logħob ta' Mumcord",
+      "userMumble": "Il-folder tiegħek ta' Mumble",
+      "mumbleInstallation": "Installazzjoni ta' Mumble",
+      "mumbleInstallationProtected": "Installazzjoni ta' Mumble, protetta"
     },
-    "managedElsewhere": "Jiġi ġestit taħt Plugins → Mumble plugins",
+    "state": {
+      "deliveringPositions": "Qed iwassal pożizzjonijiet",
+      "needsConfirmation": "Jeħtieġ il-konferma tiegħek",
+      "changed": "Inbidel minn mindu approvajtu",
+      "incompatible": "Mhux kompatibbli",
+      "cannotLoad": "Ma jistax jitgħabba",
+      "stoppedAfterCrash": "Twaqqaf wara kraxx",
+      "notResponding": "Ma jwieġibx",
+      "managedElsewhere": "Jiġi ġestit taħt Plugins → Mumble plugins"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} jagħti pożizzjonijiet għall-awdjo pożizzjonali.",
+      "needsConfirmation": "{{name}} qatt ma ħadem s'issa. Meta tixgħlu, l-ewwel tikkonferma l-fajl tiegħu.",
+      "changed": "Il-fajl ta' {{name}} inbidel minn meta kkonfermajtu. Meta tixgħlu, tikkonferma l-fajl il-ġdid.",
+      "incompatible": "{{name}} sar għal interfaċċa tal-plugins li Mumcord ma jappoġġjax.",
+      "cannotLoad": "{{name}} ma jistax jitgħabba: hemm librerija meħtieġa nieqsa, il-fajl għandu format ħażin, jew il-plugin ma setax jibda.",
+      "stoppedAfterCrash": "{{name}} waqaf wara ħabta u ntefa. Mumcord u t-telefonata tiegħek komplew.",
+      "notResponding": "{{name}} waqaf iwieġeb u ntemm. Intefa.",
+      "managedElsewhere": "{{name}} huwa installat bħala plugin ta' Mumble u jiġi ġestit taħt Plugins → Plugins ta' Mumble."
+    },
+    "updatedByInstallation": "Aġġornat mill-installazzjoni tiegħek ta' Mumble",
+    "row": {
+      "details": "Dettalji",
+      "folder": "Folder: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Ikkonfermajt dan il-fajl.",
+      "carriedOver": "Miżmum minn qabel l-aġġornament.",
+      "followedProtectedUpdate": "Aġġornat mill-installazzjoni tiegħek ta' Mumble."
+    },
+    "consent": {
+      "title": "Tixgħel il-plugin tal-logħob \"{{id}}\"?",
+      "file": "Fajl",
+      "folder": "Folder",
+      "size": "Daqs",
+      "access": "Il-plugins tal-logħob huma programmi miktuba għall-klijent uffiċjali ta' Mumble. Mhumiex iżolati: dan jista' jagħmel kull ma jista' jagħmel programm li tinstalla. Mumcord iħaddmu fi proċess ta' għajnuna separat u jagħtih biss il-lista tal-programmi li qed jaħdmu, biex isib il-logħba tiegħu u jaqra l-pożizzjoni tiegħek fiha.",
+      "antiCheat": "Xi sistemi kontra l-qerq jimmarkaw plugins li jaqraw il-memorja tal-logħob.",
+      "trust": "Nafda l-oriġini ta' dan il-fajl",
+      "turnOn": "Ixgħel",
+      "failed": "Il-plugin tal-logħob ma setax jinxtegħel. Forsi l-fajl tiegħu nbidel; agħlaq din it-tieqa u erġa' pprova."
+    },
+    "notice": {
+      "text": "Il-plugins tal-logħob issa jaħdmu fi proċess ta' għajnuna tagħhom stess, għalhekk plugin difettuż ma jistax jagħlaq lil Mumcord aktar. Il-plugins li kellek mixgħula jibqgħu jaħdmu. Fajls ġodda tal-plugins u fajls li jinbidlu l-ewwel jitolbu l-konferma tiegħek.",
+      "gotIt": "Fhimt"
+    },
+    "disabledForRun": "Mumcord inbeda b'--no-mumble-plugins. F'din is-sessjoni ma jaħdem ebda plugin tal-logħob.",
     "mumblePluginsHint": "Mumble plugins oħra, li jagħmlu aktar mill-awdjo pożizzjonali, jinsabu taħt Plugins → Mumble plugins."
   },
   "mumblePlugins": {

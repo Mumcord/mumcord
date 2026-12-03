@@ -765,21 +765,66 @@
   },
   "gamePlugins": {
     "title": "游戏插件",
-    "explanation": "游戏通过 Mumble Link 或官方 Mumble 游戏插件告诉 Mumcord 你的位置。Mumcord 会在自己的插件文件夹和现有的 Mumble 安装中查找插件。只为你玩的游戏开启插件。",
+    "explanation": "游戏通过 Mumble Link 或官方 Mumble 游戏插件告诉 Mumcord 你的位置。Mumcord 会在自己的插件文件夹和现有的 Mumble 安装中查找插件文件，但不会运行它们。每个文件在首次运行前会请你确认一次，插件在各自的辅助进程中运行，并且只在位置音频开启时运行。",
     "antiCheat": "游戏插件会读取游戏内存。某些反作弊系统可能会标记此行为；对反作弊严格的游戏请关闭插件。",
     "loading": "正在查找游戏插件…",
     "none": "未找到游戏插件。请安装 Mumble 或将插件文件复制到 Mumcord 的插件文件夹。",
     "loadFailed": "游戏插件无法列出。",
     "switchFailed": "游戏插件无法切换。",
     "version": "版本 {{version}}",
-    "active": "正在提供位置",
-    "problem": {
-      "incompatible": "与 Mumcord 不兼容。",
-      "initFailed": "启动失败。",
-      "unsupported": "此系统上不可用。",
-      "failed": "出错后已停止。请关闭再开启以重试。"
+    "listLabel": "在此电脑上找到的游戏插件",
+    "folderKind": {
+      "mumcord": "Mumcord 的游戏插件文件夹",
+      "userMumble": "你的 Mumble 文件夹",
+      "mumbleInstallation": "Mumble 安装",
+      "mumbleInstallationProtected": "Mumble 安装（受保护）"
     },
-    "managedElsewhere": "在 插件 → Mumble 插件 中管理",
+    "state": {
+      "deliveringPositions": "正在提供位置",
+      "needsConfirmation": "需要你确认",
+      "changed": "自你批准后已更改",
+      "incompatible": "不兼容",
+      "cannotLoad": "无法加载",
+      "stoppedAfterCrash": "崩溃后已停止",
+      "notResponding": "无响应",
+      "managedElsewhere": "在 插件 → Mumble 插件 中管理"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} 正在为位置音频提供位置。",
+      "needsConfirmation": "{{name}} 从未运行过。开启它时，你需要先确认它的文件。",
+      "changed": "自你确认以来，{{name}} 的文件已更改。开启它时，你需要确认新文件。",
+      "incompatible": "{{name}} 是为 Mumcord 不支持的插件接口构建的。",
+      "cannotLoad": "无法加载 {{name}}：缺少所需的库、文件格式错误，或插件无法启动。",
+      "stoppedAfterCrash": "{{name}} 崩溃后已停止并关闭。Mumcord 和你的通话继续运行。",
+      "notResponding": "{{name}} 停止响应，已被结束并关闭。",
+      "managedElsewhere": "{{name}} 已作为 Mumble 插件安装，在 插件 → Mumble 插件 中管理。"
+    },
+    "updatedByInstallation": "已由你的 Mumble 安装更新",
+    "row": {
+      "details": "详情",
+      "folder": "文件夹：{{folder}}"
+    },
+    "origin": {
+      "confirmed": "你确认了此文件。",
+      "carriedOver": "从更新前沿用。",
+      "followedProtectedUpdate": "已由你的 Mumble 安装更新。"
+    },
+    "consent": {
+      "title": "开启游戏插件“{{id}}”？",
+      "file": "文件",
+      "folder": "文件夹",
+      "size": "大小",
+      "access": "游戏插件是为官方 Mumble 客户端编写的程序。它们不在沙盒中运行：这个插件能做你安装的任何程序能做的事。Mumcord 在单独的辅助进程中运行它，只把正在运行的程序列表交给它，让它找到自己的游戏并读取你在其中的位置。",
+      "antiCheat": "某些反作弊系统会标记读取游戏内存的插件。",
+      "trust": "我信任此文件的来源",
+      "turnOn": "开启",
+      "failed": "无法开启游戏插件。它的文件可能已更改；请关闭此窗口后重试。"
+    },
+    "notice": {
+      "text": "游戏插件现在在各自的辅助进程中运行，有问题的插件不会再导致 Mumcord 关闭。你已开启的插件会继续工作。新的插件文件和有改动的文件会先请你确认。",
+      "gotIt": "知道了"
+    },
+    "disabledForRun": "Mumcord 以 --no-mumble-plugins 启动。本次运行中不会运行任何游戏插件。",
     "mumblePluginsHint": "其他 Mumble 插件（功能不止位置音频）在 插件 → Mumble 插件 中。"
   },
   "mumblePlugins": {

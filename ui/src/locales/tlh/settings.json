@@ -765,21 +765,66 @@
   },
   "gamePlugins": {
     "title": "Quj chelwI'mey",
-    "explanation": "Mumble Link pagh Mumble Quj chelwI'mey nugh lo'taHvIS Dachlu' Mumcord ja' Qujmey. chelwI' 'aplo'Daj Mumble jomghach QaptaHbogh je Daq chelwI'mey tu' Mumcord. Qujmey DaQujbogh chelwI'mey neH yIchu'.",
+    "explanation": "Mumble Link pagh Mumble Quj chelwI'mey nugh lo'taHvIS Dachlu' Mumcord ja' Qujmey. chelwI' De'wI' QIn 'aplo'Daj Mumble jomghach QaptaHbogh je Daq chelwI' De'wI' QInmey tu' Mumcord, 'ach bIQaptaHmoHbe'. wa'DIch QaptaHpa' wa'logh Hutlh'eghmoHmeH DayajmoH De'wI' QIn Hoch, 'ej boQwI' mIwDajDaq Qap chelwI'mey, Daq wab chu'lu'taHvIS neH.",
     "antiCheat": "Quj qawHaq laD Quj chelwI'mey. Dochvam luqel 'urmeH Hub 'op; Qujmey 'urmeH Hub ral ghajbogh, chelwI'mey yIchu'Ha'.",
     "loading": "Quj chelwI'mey nejlu'taH…",
     "none": "Quj chelwI' tu'lu'be'. Mumble yIjom pagh Mumcord chelwI' 'aplo'Daq chelwI' tamey yIlutlh.",
     "loadFailed": "Quj chelwI'mey tetlh chenmoHlu'pu'be'.",
     "switchFailed": "Quj chelwI' choHlu'pu'be'.",
     "version": "mI' {{version}}",
-    "active": "Dachmey nob",
-    "problem": {
-      "incompatible": "Mumcord rap 'oHbe'.",
-      "initFailed": "taghlaHbe'.",
-      "unsupported": "patvamDaq lo'laHbe'lu'.",
-      "failed": "Qagh ret mev. DanIDqa'meH yIchu'Ha' 'ej yIchu'qa'."
+    "listLabel": "De'wI'vamDaq Quj chelwI'mey tu'lu'bogh",
+    "folderKind": {
+      "mumcord": "Mumcord Quj chelwI' 'aplo'",
+      "userMumble": "Mumble 'aplo'lIj",
+      "mumbleInstallation": "Mumble jomghach",
+      "mumbleInstallationProtected": "Mumble jomghach, Qanlu'bogh"
     },
-    "managedElsewhere": "chelwI'mey → Mumble chelwI'meyDaq SeHlu'",
+    "state": {
+      "deliveringPositions": "Dachmey nob",
+      "needsConfirmation": "DaHutlh'eghmoHnIS",
+      "changed": "choHpu' chaw'DI'",
+      "incompatible": "rarbe'",
+      "cannotLoad": "laDlaHbe'",
+      "stoppedAfterCrash": "Qagh 'ej mev",
+      "notResponding": "jangbe'",
+      "managedElsewhere": "chelwI'mey → Mumble chelwI'meyDaq SeHlu'"
+    },
+    "stateLong": {
+      "deliveringPositions": "Daq wab DaqmeyvaD nob {{name}}.",
+      "needsConfirmation": "wej Qap {{name}}. bIchu'DI', wa'DIch De'wI' QInDaj DaHutlh'eghmoH.",
+      "changed": "bIHutlh'eghmoHpu'DI' De'wI' QIn {{name}} choHlu'. bIchu'DI', De'wI' QIn chu' DaHutlh'eghmoH.",
+      "incompatible": "chelwI' rarwI' Qaw'be'bogh Mumcord vaD chenmoHlu' {{name}}.",
+      "cannotLoad": "{{name}} buSHa'laHbe'lu': De'wI' Ha'DIbaH poQlu'bogh tu'be'lu', De'wI' QIn mIw Qagh, pagh taghlaHbe' chelwI'.",
+      "stoppedAfterCrash": "Qaw'pu'DI' mev {{name}} 'ej chu'Ha'lu'. Qap'eghtaH Mumcord ghoghlIj je.",
+      "notResponding": "jangbe'choHpu' {{name}} 'ej rInmoHlu'. chu'Ha'lu'.",
+      "managedElsewhere": "Mumble chelwI' Dalo'meH jomlu' {{name}}; chelwI'mey → Mumble chelwI'meyDaq SeHlu'."
+    },
+    "updatedByInstallation": "Mumble jomghachlIj chu'qa'moHlu'",
+    "row": {
+      "details": "De'wI'",
+      "folder": "'aplo': {{folder}}"
+    },
+    "origin": {
+      "confirmed": "De'wI' QInvam DaHutlh'eghmoHpu'.",
+      "carriedOver": "chu'qa'moHpa' lo'lu'pu'bogh.",
+      "followedProtectedUpdate": "Mumble jomghachlIj chu'qa'moHlu'."
+    },
+    "consent": {
+      "title": "Quj chelwI' \"{{id}}\" Dachu'?",
+      "file": "ta",
+      "folder": "'aplo'",
+      "size": "teb",
+      "access": "Mumble De'wI' ghunlu'bogh nugh vaD ghunlu'pu'bogh ghun chu'wI'mey chaH Quj chelwI'mey. 'aplo' ngaQDaq Qapbe': Qaplu'meH ghun Dajombogh vaD Hoch Qaplu'laHbogh Qaplu'laH. boQwI' mIw pIm Daq Qap Mumcord 'ej ghunmey QaptaHbogh tetlh neH nob, Qujvetlh tu'meH 'ej DaqlIj laDmeH.",
+      "antiCheat": "Quj qawHaq laDbogh chelwI'mey luqel 'urmeH Hub 'op.",
+      "trust": "De'wI' QInvam Hal vIvoq",
+      "turnOn": "chu'",
+      "failed": "Quj chelwI' chu'laHbe'lu'. ghaytan De'wI' QInDaj choHlu'; HIvje'vam yISoQmoH 'ej yInIDqa'."
+    },
+    "notice": {
+      "text": "DaH boQwI' mIwDajDaq Qap Quj chelwI'mey, vaj Mumcord SoQmoHlaHbe'choH chelwI' QaghHom. chelwI'mey Dachu'pu'bogh Qap'eghtaH. wa'DIch DaHutlh'eghmoHnIS chelwI' De'wI' QInmey chu' De'wI' QInmey choHlu'bogh je.",
+      "gotIt": "lu'"
+    },
+    "disabledForRun": "--no-mumble-plugins lo'taHvIS tagh Mumcord. QaptaHvamDaq Qapbe' Quj chelwI' pagh.",
     "mumblePluginsHint": "latlh Mumble chelwI'mey, wab neH lo'be'bogh, chelwI'mey → Mumble chelwI'meyDaq tu'lu'."
   },
   "mumblePlugins": {

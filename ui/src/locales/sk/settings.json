@@ -789,21 +789,66 @@
   },
   "gamePlugins": {
     "title": "Doplnky pre hry",
-    "explanation": "Hry oznamujú Mumcordu, kde sa nachádzaš, cez Mumble Link alebo cez oficiálne herné doplnky Mumble. Mumcord hľadá doplnky vo vlastnom priečinku doplnkov a v existujúcej inštalácii Mumble. Zapni len doplnky pre hry, ktoré hráš.",
+    "explanation": "Hry oznamujú Mumcordu, kde sa nachádzaš, cez Mumble Link alebo cez oficiálne herné doplnky Mumble. Mumcord nájde súbory doplnkov vo vlastnom priečinku doplnkov a v existujúcej inštalácii Mumble bez toho, aby ich spustil. Každý súbor sa raz spýta na tvoje potvrdenie, než sa prvýkrát spustí, a doplnky bežia vo vlastnom pomocnom procese, len kým je zapnutý pozičný zvuk.",
     "antiCheat": "Herné doplnky čítajú pamäť hry. Niektoré systémy anti-cheat to môžu označiť; pre hry s prísnym anti-cheatom doplnky vypni.",
     "loading": "Hľadám herné doplnky…",
     "none": "Nenašli sa žiadne herné doplnky. Nainštaluj Mumble alebo skopíruj súbory doplnkov do priečinka doplnkov Mumcordu.",
     "loadFailed": "Herné doplnky sa nepodarilo zistiť.",
     "switchFailed": "Herný doplnok sa nepodarilo prepnúť.",
     "version": "Verzia {{version}}",
-    "active": "Posiela pozície",
-    "problem": {
-      "incompatible": "Nie je kompatibilný s Mumcordom.",
-      "initFailed": "Nepodarilo sa spustiť.",
-      "unsupported": "Na tomto systéme nie je dostupný.",
-      "failed": "Zastavený po chybe. Vypni ho a znova zapni, ak to chceš skúsiť znova."
+    "listLabel": "Doplnky pre hry nájdené v tomto počítači",
+    "folderKind": {
+      "mumcord": "Priečinok herných doplnkov Mumcordu",
+      "userMumble": "Tvoj priečinok Mumble",
+      "mumbleInstallation": "Inštalácia Mumble",
+      "mumbleInstallationProtected": "Inštalácia Mumble, chránená"
     },
-    "managedElsewhere": "Spravuje sa v časti Doplnky → Doplnky Mumble",
+    "state": {
+      "deliveringPositions": "Posiela pozície",
+      "needsConfirmation": "Vyžaduje tvoje potvrdenie",
+      "changed": "Zmenený od schválenia",
+      "incompatible": "Nekompatibilný",
+      "cannotLoad": "Nedá sa načítať",
+      "stoppedAfterCrash": "Zastavený po páde",
+      "notResponding": "Neodpovedá",
+      "managedElsewhere": "Spravuje sa v časti Doplnky → Doplnky Mumble"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} dodáva pozície pre pozičný zvuk.",
+      "needsConfirmation": "{{name}} ešte nikdy nebežal. Pri zapnutí najprv potvrdíš jeho súbor.",
+      "changed": "Súbor doplnku {{name}} sa od tvojho potvrdenia zmenil. Pri zapnutí potvrdíš nový súbor.",
+      "incompatible": "{{name}} bol vytvorený pre rozhranie doplnkov, ktoré Mumcord nepodporuje.",
+      "cannotLoad": "{{name}} sa nedá načítať: chýba potrebná knižnica, súbor má nesprávny formát alebo sa doplnok nepodarilo spustiť.",
+      "stoppedAfterCrash": "{{name}} sa po páde zastavil a bol vypnutý. Mumcord aj tvoj hovor bežali ďalej.",
+      "notResponding": "{{name}} prestal odpovedať a bol ukončený. Bol vypnutý.",
+      "managedElsewhere": "{{name}} je nainštalovaný ako doplnok Mumble a spravuje sa v Doplnky → Doplnky Mumble."
+    },
+    "updatedByInstallation": "Aktualizované tvojou inštaláciou Mumble",
+    "row": {
+      "details": "Podrobnosti",
+      "folder": "Priečinok: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Tento súbor si potvrdil.",
+      "carriedOver": "Prevzaté spred aktualizácie.",
+      "followedProtectedUpdate": "Aktualizované tvojou inštaláciou Mumble."
+    },
+    "consent": {
+      "title": "Zapnúť herný doplnok „{{id}}“?",
+      "file": "Súbor",
+      "folder": "Priečinok",
+      "size": "Veľkosť",
+      "access": "Herné doplnky sú programy napísané pre oficiálneho klienta Mumble. Nebežia v izolovanom prostredí: tento môže robiť všetko, čo program, ktorý si nainštaluješ. Mumcord ho spúšťa v samostatnom pomocnom procese a odovzdáva mu iba zoznam bežiacich programov, aby našiel svoju hru a prečítal v nej tvoju pozíciu.",
+      "antiCheat": "Niektoré anti-cheat systémy označujú doplnky, ktoré čítajú pamäť hier.",
+      "trust": "Dôverujem pôvodu tohto súboru",
+      "turnOn": "Zapnúť",
+      "failed": "Herný doplnok sa nepodarilo zapnúť. Možno sa jeho súbor zmenil; zavri toto okno a skús to znova."
+    },
+    "notice": {
+      "text": "Herné doplnky teraz bežia vo vlastnom pomocnom procese, takže chybný doplnok už nemôže zavrieť Mumcord. Doplnky, ktoré si mal zapnuté, fungujú ďalej. Nové súbory doplnkov a zmenené súbory sa najprv spýtajú na tvoje potvrdenie.",
+      "gotIt": "Rozumiem"
+    },
+    "disabledForRun": "Mumcord bol spustený s --no-mumble-plugins. V tomto behu nebeží žiadny herný doplnok.",
     "mumblePluginsHint": "Ďalšie doplnky Mumble, ktoré robia viac než pozičný zvuk, nájdeš v časti Doplnky → Doplnky Mumble."
   },
   "mumblePlugins": {

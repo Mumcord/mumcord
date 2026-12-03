@@ -773,21 +773,66 @@
   },
   "gamePlugins": {
     "title": "Spilplugins",
-    "explanation": "Spil fortæller Mumcord, hvor du er, via Mumble Link eller via officielle Mumble-spilplugins. Mumcord finder pluginsene i sin egen pluginmappe og i en eksisterende Mumble-installation. Slå kun plugins til for spil, du spiller.",
+    "explanation": "Spil fortæller Mumcord, hvor du er, via Mumble Link eller via officielle Mumble-spilplugins. Mumcord finder pluginfilerne i sin egen pluginmappe og i en eksisterende Mumble-installation uden at køre dem. Hver fil beder om din bekræftelse én gang, før den kører første gang, og plugins kører i deres egen hjælpeproces, kun mens positionslyd er slået til.",
     "antiCheat": "Spilplugins læser spillets hukommelse. Nogle anti-cheat-systemer kan markere det; slå plugins fra for spil med streng anti-cheat.",
     "loading": "Leder efter spilplugins…",
     "none": "Ingen spilplugins fundet. Installér Mumble, eller kopiér pluginfiler til Mumcords pluginmappe.",
     "loadFailed": "Spilpluginsene kunne ikke vises.",
     "switchFailed": "Spilpluginet kunne ikke skiftes.",
     "version": "Version {{version}}",
-    "active": "Leverer positioner",
-    "problem": {
-      "incompatible": "Ikke kompatibelt med Mumcord.",
-      "initFailed": "Kunne ikke starte.",
-      "unsupported": "Ikke tilgængeligt på dette system.",
-      "failed": "Stoppede efter en fejl. Slå det fra og til igen for at prøve igen."
+    "listLabel": "Spilplugins fundet på denne computer",
+    "folderKind": {
+      "mumcord": "Mumcords mappe til spilplugins",
+      "userMumble": "Din Mumble-mappe",
+      "mumbleInstallation": "Mumble-installation",
+      "mumbleInstallationProtected": "Mumble-installation, beskyttet"
     },
-    "managedElsewhere": "Administreres under Plugins → Mumble-plugins",
+    "state": {
+      "deliveringPositions": "Leverer positioner",
+      "needsConfirmation": "Kræver din bekræftelse",
+      "changed": "Ændret siden du godkendte det",
+      "incompatible": "Inkompatibelt",
+      "cannotLoad": "Kan ikke indlæses",
+      "stoppedAfterCrash": "Stoppet efter et nedbrud",
+      "notResponding": "Svarer ikke",
+      "managedElsewhere": "Administreres under Plugins → Mumble-plugins"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} leverer positioner til positionslyd.",
+      "needsConfirmation": "{{name}} har aldrig kørt. Når du slår det til, bekræfter du først dets fil.",
+      "changed": "Filen for {{name}} er ændret, siden du bekræftede den. Når du slår det til, bekræfter du den nye fil.",
+      "incompatible": "{{name}} er lavet til en plugin-grænseflade, som Mumcord ikke understøtter.",
+      "cannotLoad": "{{name}} kan ikke indlæses: Et nødvendigt bibliotek mangler, filen har forkert format, eller pluginnet kunne ikke starte.",
+      "stoppedAfterCrash": "{{name}} stoppede efter et nedbrud og blev slået fra. Mumcord og dit opkald kørte videre.",
+      "notResponding": "{{name}} holdt op med at svare og blev afsluttet. Det blev slået fra.",
+      "managedElsewhere": "{{name}} er installeret som Mumble-plugin og administreres under Plugins → Mumble-plugins."
+    },
+    "updatedByInstallation": "Opdateret af din Mumble-installation",
+    "row": {
+      "details": "Detaljer",
+      "folder": "Mappe: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Du bekræftede denne fil.",
+      "carriedOver": "Overført fra før opdateringen.",
+      "followedProtectedUpdate": "Opdateret af din Mumble-installation."
+    },
+    "consent": {
+      "title": "Slå spilpluginnet \"{{id}}\" til?",
+      "file": "Fil",
+      "folder": "Mappe",
+      "size": "Størrelse",
+      "access": "Spilplugins er programmer skrevet til den officielle Mumble-klient. De kører ikke i en sandkasse: Dette kan alt, hvad et program, du installerer, kan. Mumcord kører det i en separat hjælpeproces og giver det kun listen over kørende programmer, så det kan finde sit spil og læse din position i det.",
+      "antiCheat": "Nogle anti-cheat-systemer markerer plugins, der læser spillenes hukommelse.",
+      "trust": "Jeg stoler på, hvor denne fil kommer fra",
+      "turnOn": "Slå til",
+      "failed": "Spilpluginnet kunne ikke slås til. Måske er filen ændret; luk dette vindue, og prøv igen."
+    },
+    "notice": {
+      "text": "Spilplugins kører nu i deres egen hjælpeproces, så et defekt plugin ikke længere kan lukke Mumcord. Plugins, du havde slået til, virker stadig. Nye pluginfiler og ændrede filer beder først om din bekræftelse.",
+      "gotIt": "Forstået"
+    },
+    "disabledForRun": "Mumcord blev startet med --no-mumble-plugins. Intet spilplugin kører i denne session.",
     "mumblePluginsHint": "Andre Mumble-plugins, der kan mere end positionslyd, findes under Plugins → Mumble-plugins."
   },
   "mumblePlugins": {

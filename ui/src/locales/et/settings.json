@@ -773,21 +773,66 @@
   },
   "gamePlugins": {
     "title": "Mängupluginad",
-    "explanation": "Mängud annavad Mumcordile teada, kus sa oled, Mumble Linki või ametlike Mumble'i mängupluginate kaudu. Mumcord leiab pluginad oma pluginakaustast ja olemasolevast Mumble'i paigaldusest. Lülita sisse ainult mängude pluginad, mida mängid.",
+    "explanation": "Mängud annavad Mumcordile teada, kus sa oled, Mumble Linki või ametlike Mumble'i mängupluginate kaudu. Mumcord leiab pluginafailid oma pluginakaustast ja olemasolevast Mumble'i paigaldusest neid käivitamata. Iga fail küsib enne esimest käivitamist korra sinu kinnitust ning pluginad töötavad omaette abiprotsessis ainult siis, kui ruumiline heli on sees.",
     "antiCheat": "Mängupluginad loevad mängu mälu. Mõned petmisvastased süsteemid võivad seda märgistada; lülita pluginad range petmisvastase kaitsega mängudel välja.",
     "loading": "Otsin mängupluginaid…",
     "none": "Mängupluginaid ei leitud. Paigalda Mumble või kopeeri pluginafailid Mumcordi pluginakausta.",
     "loadFailed": "Mängupluginaid ei õnnestunud loetleda.",
     "switchFailed": "Mängupluginat ei õnnestunud ümber lülitada.",
     "version": "Versioon {{version}}",
-    "active": "Annab positsioone",
-    "problem": {
-      "incompatible": "Mumcordiga ühildumatu.",
-      "initFailed": "Käivitamine ebaõnnestus.",
-      "unsupported": "Sellel süsteemil pole saadaval.",
-      "failed": "Peatus vea tõttu. Proovimiseks lülita välja ja uuesti sisse."
+    "listLabel": "Selles arvutis leitud mängupluginad",
+    "folderKind": {
+      "mumcord": "Mumcordi mängupluginate kaust",
+      "userMumble": "Sinu Mumble'i kaust",
+      "mumbleInstallation": "Mumble'i paigaldus",
+      "mumbleInstallationProtected": "Mumble'i paigaldus, kaitstud"
     },
-    "managedElsewhere": "Haldus asub jaotises Pluginad → Mumble'i pluginad",
+    "state": {
+      "deliveringPositions": "Annab positsioone",
+      "needsConfirmation": "Vajab sinu kinnitust",
+      "changed": "Muutunud pärast sinu kinnitust",
+      "incompatible": "Ühildumatu",
+      "cannotLoad": "Ei saa laadida",
+      "stoppedAfterCrash": "Peatus pärast krahhi",
+      "notResponding": "Ei reageeri",
+      "managedElsewhere": "Haldus asub jaotises Pluginad → Mumble'i pluginad"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} edastab ruumilise heli jaoks asukohti.",
+      "needsConfirmation": "{{name}} pole veel kordagi töötanud. Sisse lülitades kinnitad kõigepealt selle faili.",
+      "changed": "Plugina {{name}} fail on pärast sinu kinnitust muutunud. Sisse lülitades kinnitad uue faili.",
+      "incompatible": "{{name}} on tehtud pluginaliidese jaoks, mida Mumcord ei toeta.",
+      "cannotLoad": "Pluginat {{name}} ei saa laadida: vajalik teek puudub, fail on vales vormingus või plugin ei käivitunud.",
+      "stoppedAfterCrash": "{{name}} peatus pärast krahhi ja lülitati välja. Mumcord ja sinu kõne jätkasid tööd.",
+      "notResponding": "{{name}} lakkas vastamast ja lõpetati. See lülitati välja.",
+      "managedElsewhere": "{{name}} on paigaldatud Mumble'i pluginana ja seda hallatakse jaotises Pluginad → Mumble'i pluginad."
+    },
+    "updatedByInstallation": "Uuendatud sinu Mumble'i paigalduse poolt",
+    "row": {
+      "details": "Üksikasjad",
+      "folder": "Kaust: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Sa kinnitasid selle faili.",
+      "carriedOver": "Üle võetud enne uuendust olnust.",
+      "followedProtectedUpdate": "Uuendatud sinu Mumble'i paigalduse poolt."
+    },
+    "consent": {
+      "title": "Kas lülitada mänguplugin „{{id}}“ sisse?",
+      "file": "Fail",
+      "folder": "Kaust",
+      "size": "Suurus",
+      "access": "Mängupluginad on ametliku Mumble'i kliendi jaoks kirjutatud programmid. Need ei tööta liivakastis: see suudab kõike, mida suudab sinu paigaldatud programm. Mumcord käivitab selle eraldi abiprotsessis ja annab sellele ainult töötavate programmide loendi, et see leiaks oma mängu ja loeks sealt sinu asukoha.",
+      "antiCheat": "Mõned petmisvastased süsteemid märgistavad pluginad, mis loevad mängude mälu.",
+      "trust": "Usaldan selle faili päritolu",
+      "turnOn": "Lülita sisse",
+      "failed": "Mänguplugina sisselülitamine ebaõnnestus. Võib-olla on selle fail muutunud; sulge see aken ja proovi uuesti."
+    },
+    "notice": {
+      "text": "Mängupluginad töötavad nüüd omaette abiprotsessis, nii et vigane plugin ei saa enam Mumcordi sulgeda. Sinu sisse lülitatud pluginad töötavad edasi. Uued ja muutunud pluginafailid küsivad kõigepealt sinu kinnitust.",
+      "gotIt": "Selge"
+    },
+    "disabledForRun": "Mumcord käivitati võtmega --no-mumble-plugins. Selles käivituses ei tööta ükski mänguplugin.",
     "mumblePluginsHint": "Muud Mumble'i pluginad, mis teevad rohkem kui positsiooniheli, leiad jaotisest Pluginad → Mumble'i pluginad."
   },
   "mumblePlugins": {

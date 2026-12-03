@@ -773,21 +773,66 @@
   },
   "gamePlugins": {
     "title": "Gameplug-ins",
-    "explanation": "Games vertellen Mumcord waar je bent via Mumble Link of via officiële gameplug-ins van Mumble. Mumcord vindt de plug-ins in zijn eigen plug-inmap en in een bestaande Mumble-installatie. Schakel alleen de plug-ins in voor games die je speelt.",
+    "explanation": "Games vertellen Mumcord waar je bent via Mumble Link of via de officiële gameplug-ins van Mumble. Mumcord vindt de plug-inbestanden in zijn eigen plug-inmap en in een bestaande Mumble-installatie zonder ze uit te voeren. Elk bestand vraagt één keer om je bevestiging voordat het voor het eerst draait, en plug-ins draaien in een eigen hulpproces, alleen zolang positionele audio aan staat.",
     "antiCheat": "Gameplug-ins lezen het geheugen van de game. Sommige anticheatsystemen kunnen dit markeren; schakel plug-ins uit voor games met strenge anticheat.",
     "loading": "Zoeken naar gameplug-ins…",
     "none": "Geen gameplug-ins gevonden. Installeer Mumble of kopieer plug-inbestanden naar de plug-inmap van Mumcord.",
     "loadFailed": "De gameplug-ins konden niet worden weergegeven.",
     "switchFailed": "De gameplug-in kon niet worden in- of uitgeschakeld.",
     "version": "Versie {{version}}",
-    "active": "Levert posities",
-    "problem": {
-      "incompatible": "Niet compatibel met Mumcord.",
-      "initFailed": "Starten mislukt.",
-      "unsupported": "Niet beschikbaar op dit systeem.",
-      "failed": "Gestopt na een fout. Zet hem uit en weer aan om het opnieuw te proberen."
+    "listLabel": "Gameplug-ins gevonden op deze computer",
+    "folderKind": {
+      "mumcord": "Gameplug-inmap van Mumcord",
+      "userMumble": "Je Mumble-map",
+      "mumbleInstallation": "Mumble-installatie",
+      "mumbleInstallationProtected": "Mumble-installatie, beveiligd"
     },
-    "managedElsewhere": "Beheer je onder Plug-ins → Mumble-plug-ins",
+    "state": {
+      "deliveringPositions": "Levert posities",
+      "needsConfirmation": "Heeft je bevestiging nodig",
+      "changed": "Gewijzigd sinds je goedkeuring",
+      "incompatible": "Incompatibel",
+      "cannotLoad": "Kan niet worden geladen",
+      "stoppedAfterCrash": "Gestopt na een crash",
+      "notResponding": "Reageert niet",
+      "managedElsewhere": "Beheer je onder Plug-ins → Mumble-plug-ins"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} levert posities voor positionele audio.",
+      "needsConfirmation": "{{name}} heeft nog nooit gedraaid. Als je het aanzet, bevestig je eerst het bestand.",
+      "changed": "Het bestand van {{name}} is gewijzigd sinds je het bevestigde. Als je het aanzet, bevestig je het nieuwe bestand.",
+      "incompatible": "{{name}} is gemaakt voor een plug-ininterface die Mumcord niet ondersteunt.",
+      "cannotLoad": "{{name}} kan niet worden geladen: een benodigde bibliotheek ontbreekt, het bestand heeft het verkeerde formaat of de plug-in kon niet starten.",
+      "stoppedAfterCrash": "{{name}} is na een crash gestopt en uitgezet. Mumcord en je gesprek liepen door.",
+      "notResponding": "{{name}} reageerde niet meer en is beëindigd. Het is uitgezet.",
+      "managedElsewhere": "{{name}} is geïnstalleerd als Mumble-plug-in en wordt beheerd onder Plug-ins → Mumble-plug-ins."
+    },
+    "updatedByInstallation": "Bijgewerkt door je Mumble-installatie",
+    "row": {
+      "details": "Details",
+      "folder": "Map: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Je hebt dit bestand bevestigd.",
+      "carriedOver": "Overgenomen van vóór de update.",
+      "followedProtectedUpdate": "Bijgewerkt door je Mumble-installatie."
+    },
+    "consent": {
+      "title": "Gameplug-in \"{{id}}\" aanzetten?",
+      "file": "Bestand",
+      "folder": "Map",
+      "size": "Grootte",
+      "access": "Gameplug-ins zijn programma's die voor de officiële Mumble-client zijn geschreven. Ze draaien niet in een sandbox: deze kan alles wat een programma dat je installeert kan. Mumcord voert hem uit in een apart hulpproces en geeft hem alleen de lijst met actieve programma's, zodat hij zijn game kan vinden en je positie daarin kan lezen.",
+      "antiCheat": "Sommige anti-cheatsystemen markeren plug-ins die het geheugen van games lezen.",
+      "trust": "Ik vertrouw de herkomst van dit bestand",
+      "turnOn": "Aanzetten",
+      "failed": "De gameplug-in kon niet worden aangezet. Misschien is het bestand gewijzigd; sluit dit venster en probeer het opnieuw."
+    },
+    "notice": {
+      "text": "Gameplug-ins draaien nu in een eigen hulpproces, zodat een defecte plug-in Mumcord niet meer kan afsluiten. Plug-ins die je had aangezet, blijven werken. Nieuwe plug-inbestanden en gewijzigde bestanden vragen eerst om je bevestiging.",
+      "gotIt": "Begrepen"
+    },
+    "disabledForRun": "Mumcord is gestart met --no-mumble-plugins. In deze sessie draait geen gameplug-in.",
     "mumblePluginsHint": "Andere Mumble-plug-ins, die meer doen dan positionele audio, vind je onder Plug-ins → Mumble-plug-ins."
   },
   "mumblePlugins": {

@@ -789,21 +789,66 @@
   },
   "gamePlugins": {
     "title": "Žaidimų papildiniai",
-    "explanation": "Žaidimai Mumcord praneša, kur esi, per Mumble Link arba oficialius Mumble žaidimų papildinius. Mumcord randa papildinius savo papildinių aplanke ir esamame Mumble diegime. Įjunk tik žaidimų, kuriuos žaidi, papildinius.",
+    "explanation": "Žaidimai Mumcord praneša, kur esi, per Mumble Link arba oficialius Mumble žaidimų papildinius. Mumcord randa papildinių failus savo papildinių aplanke ir esamame Mumble diegime jų nepaleisdamas. Kiekvienas failas vieną kartą paprašo tavo patvirtinimo prieš pirmą kartą paleidžiamas, o papildiniai veikia atskirame pagalbiniame procese tik tada, kai erdvinis garsas įjungtas.",
     "antiCheat": "Žaidimų papildiniai skaito žaidimo atmintį. Kai kurios apsaugos nuo sukčiavimo sistemos tai gali pažymėti; išjunk papildinius žaidimams su griežta apsauga nuo sukčiavimo.",
     "loading": "Ieškoma žaidimų papildinių…",
     "none": "Žaidimų papildinių nerasta. Įdiek Mumble arba nukopijuok papildinių failus į Mumcord papildinių aplanką.",
     "loadFailed": "Nepavyko išvardyti žaidimų papildinių.",
     "switchFailed": "Nepavyko perjungti žaidimo papildinio.",
     "version": "Versija {{version}}",
-    "active": "Teikia pozicijas",
-    "problem": {
-      "incompatible": "Nesuderinama su Mumcord.",
-      "initFailed": "Nepavyko paleisti.",
-      "unsupported": "Šioje sistemoje nepasiekiama.",
-      "failed": "Sustojo dėl klaidos. Išjunk ir vėl įjunk, kad bandytum iš naujo."
+    "listLabel": "Šiame kompiuteryje rasti žaidimų papildiniai",
+    "folderKind": {
+      "mumcord": "Mumcord žaidimų papildinių aplankas",
+      "userMumble": "Tavo Mumble aplankas",
+      "mumbleInstallation": "Mumble diegimas",
+      "mumbleInstallationProtected": "Mumble diegimas, apsaugotas"
     },
-    "managedElsewhere": "Tvarkoma skiltyje Papildiniai → Mumble papildiniai",
+    "state": {
+      "deliveringPositions": "Teikia pozicijas",
+      "needsConfirmation": "Reikia tavo patvirtinimo",
+      "changed": "Pakeistas, kai jį patvirtinai",
+      "incompatible": "Nesuderinamas",
+      "cannotLoad": "Neįmanoma įkelti",
+      "stoppedAfterCrash": "Sustojo po strigimo",
+      "notResponding": "Neatsako",
+      "managedElsewhere": "Tvarkoma skiltyje Papildiniai → Mumble papildiniai"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} teikia padėtis erdviniam garsui.",
+      "needsConfirmation": "{{name}} dar niekada nebuvo paleistas. Jį įjungdamas pirmiausia patvirtini jo failą.",
+      "changed": "{{name}} failas pasikeitė nuo tavo patvirtinimo. Jį įjungdamas patvirtini naują failą.",
+      "incompatible": "{{name}} sukurtas papildinių sąsajai, kurios Mumcord nepalaiko.",
+      "cannotLoad": "{{name}} negalima įkelti: trūksta reikalingos bibliotekos, failo formatas netinkamas arba papildinys nepasileido.",
+      "stoppedAfterCrash": "{{name}} sustojo po strigties ir buvo išjungtas. Mumcord ir tavo pokalbis veikė toliau.",
+      "notResponding": "{{name}} nustojo atsakinėti ir buvo nutrauktas. Jis išjungtas.",
+      "managedElsewhere": "{{name}} įdiegtas kaip Mumble papildinys ir valdomas skiltyje Papildiniai → Mumble papildiniai."
+    },
+    "updatedByInstallation": "Atnaujino tavo Mumble diegimas",
+    "row": {
+      "details": "Išsami informacija",
+      "folder": "Aplankas: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Tu patvirtinai šį failą.",
+      "carriedOver": "Perkelta iš laikų prieš atnaujinimą.",
+      "followedProtectedUpdate": "Atnaujino tavo Mumble diegimas."
+    },
+    "consent": {
+      "title": "Įjungti žaidimo papildinį „{{id}}“?",
+      "file": "Failas",
+      "folder": "Aplankas",
+      "size": "Dydis",
+      "access": "Žaidimų papildiniai yra programos, parašytos oficialiam Mumble klientui. Jie neveikia izoliuotoje aplinkoje: šis gali daryti viską, ką gali tavo įdiegta programa. Mumcord jį paleidžia atskirame pagalbiniame procese ir perduoda tik veikiančių programų sąrašą, kad jis rastų savo žaidimą ir nuskaitytų tavo padėtį jame.",
+      "antiCheat": "Kai kurios apsaugos nuo sukčiavimo sistemos pažymi papildinius, kurie skaito žaidimų atmintį.",
+      "trust": "Pasitikiu šio failo kilme",
+      "turnOn": "Įjungti",
+      "failed": "Nepavyko įjungti žaidimo papildinio. Galbūt jo failas pasikeitė; uždaryk šį langą ir bandyk dar kartą."
+    },
+    "notice": {
+      "text": "Žaidimų papildiniai dabar veikia atskirame pagalbiniame procese, todėl sugedęs papildinys nebegali uždaryti Mumcord. Tavo įjungti papildiniai veikia toliau. Nauji ir pasikeitę papildinių failai pirmiausia paprašo tavo patvirtinimo.",
+      "gotIt": "Supratau"
+    },
+    "disabledForRun": "Mumcord paleistas su --no-mumble-plugins. Šiame paleidime neveikia joks žaidimo papildinys.",
     "mumblePluginsHint": "Kiti Mumble papildiniai, kurie daro daugiau nei pozicinis garsas, yra skiltyje Papildiniai → Mumble papildiniai."
   },
   "mumblePlugins": {

@@ -773,21 +773,66 @@
   },
   "gamePlugins": {
     "title": "Játékbővítmények",
-    "explanation": "A játékok a Mumble Linken vagy hivatalos Mumble-játékbővítményeken keresztül közlik a Mumcorddal, hol vagy. A Mumcord a saját bővítménymappájában és egy meglévő Mumble-telepítésben keresi a bővítményeket. Csak azoknak a játékoknak a bővítményeit kapcsold be, amelyekkel játszol.",
+    "explanation": "A játékok a Mumble Linken vagy hivatalos Mumble-játékbővítményeken keresztül közlik a Mumcorddal, hol vagy. A Mumcord a saját bővítménymappájában és egy meglévő Mumble-telepítésben megtalálja a bővítményfájlokat, de nem futtatja őket. Minden fájl egyszer megerősítést kér tőled, mielőtt először fut, a bővítmények pedig saját segédfolyamatban futnak, csak amíg a térhatású hang be van kapcsolva.",
     "antiCheat": "A játékbővítmények olvassák a játék memóriáját. Egyes csalásvédelmi rendszerek ezt megjelölhetik; szigorú csalásvédelemmel rendelkező játékoknál kapcsold ki a bővítményeket.",
     "loading": "Játékbővítmények keresése…",
     "none": "Nem található játékbővítmény. Telepítsd a Mumble-t, vagy másold a bővítményfájlokat a Mumcord bővítménymappájába.",
     "loadFailed": "A játékbővítményeket nem sikerült listázni.",
     "switchFailed": "A játékbővítményt nem sikerült be- vagy kikapcsolni.",
     "version": "Verzió: {{version}}",
-    "active": "Pozíciókat szolgáltat",
-    "problem": {
-      "incompatible": "Nem kompatibilis a Mumcorddal.",
-      "initFailed": "Nem sikerült elindítani.",
-      "unsupported": "Ezen a rendszeren nem érhető el.",
-      "failed": "Hiba után leállt. Kapcsold ki, majd be az újrapróbáláshoz."
+    "listLabel": "Ezen a számítógépen talált játékbővítmények",
+    "folderKind": {
+      "mumcord": "A Mumcord játékbővítmény-mappája",
+      "userMumble": "A Mumble-mappád",
+      "mumbleInstallation": "Mumble-telepítés",
+      "mumbleInstallationProtected": "Mumble-telepítés, védett"
     },
-    "managedElsewhere": "A Bővítmények → Mumble-bővítmények alatt kezelhető",
+    "state": {
+      "deliveringPositions": "Pozíciókat szolgáltat",
+      "needsConfirmation": "Megerősítésedre vár",
+      "changed": "A jóváhagyásod óta megváltozott",
+      "incompatible": "Nem kompatibilis",
+      "cannotLoad": "Nem tölthető be",
+      "stoppedAfterCrash": "Összeomlás után leállt",
+      "notResponding": "Nem válaszol",
+      "managedElsewhere": "A Bővítmények → Mumble-bővítmények alatt kezelhető"
+    },
+    "stateLong": {
+      "deliveringPositions": "A(z) {{name}} pozíciókat ad a térhatású hanghoz.",
+      "needsConfirmation": "A(z) {{name}} még sosem futott. Bekapcsoláskor először megerősíted a fájlját.",
+      "changed": "A(z) {{name}} fájlja megváltozott, mióta megerősítetted. Bekapcsoláskor az új fájlt erősíted meg.",
+      "incompatible": "A(z) {{name}} olyan bővítményfelülethez készült, amelyet a Mumcord nem támogat.",
+      "cannotLoad": "A(z) {{name}} nem tölthető be: hiányzik egy szükséges könyvtár, a fájl formátuma hibás, vagy a bővítmény nem tudott elindulni.",
+      "stoppedAfterCrash": "A(z) {{name}} egy összeomlás után leállt, és ki lett kapcsolva. A Mumcord és a hívásod tovább futott.",
+      "notResponding": "A(z) {{name}} nem válaszolt, ezért le lett állítva. Ki lett kapcsolva.",
+      "managedElsewhere": "A(z) {{name}} Mumble-bővítményként van telepítve, a Bővítmények → Mumble-bővítmények alatt kezelhető."
+    },
+    "updatedByInstallation": "A Mumble-telepítésed frissítette",
+    "row": {
+      "details": "Részletek",
+      "folder": "Mappa: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Ezt a fájlt te erősítetted meg.",
+      "carriedOver": "A frissítés előttről átvéve.",
+      "followedProtectedUpdate": "A Mumble-telepítésed frissítette."
+    },
+    "consent": {
+      "title": "Bekapcsolod a(z) „{{id}}” játékbővítményt?",
+      "file": "Fájl",
+      "folder": "Mappa",
+      "size": "Méret",
+      "access": "A játékbővítmények a hivatalos Mumble-klienshez írt programok. Nem futnak elszigetelt környezetben: ez bármire képes, amire egy általad telepített program. A Mumcord külön segédfolyamatban futtatja, és csak a futó programok listáját adja át neki, hogy megtalálja a játékát, és kiolvassa benne a pozíciódat.",
+      "antiCheat": "Egyes csalás elleni rendszerek megjelölik a játékmemóriát olvasó bővítményeket.",
+      "trust": "Megbízom ennek a fájlnak a forrásában",
+      "turnOn": "Bekapcsolás",
+      "failed": "Nem sikerült bekapcsolni a játékbővítményt. Lehet, hogy a fájlja megváltozott; zárd be ezt az ablakot, és próbáld újra."
+    },
+    "notice": {
+      "text": "A játékbővítmények mostantól saját segédfolyamatban futnak, így egy hibás bővítmény már nem tudja bezárni a Mumcordot. A bekapcsolt bővítményeid továbbra is működnek. Az új és a megváltozott bővítményfájlok előbb megerősítést kérnek tőled.",
+      "gotIt": "Értem"
+    },
+    "disabledForRun": "A Mumcord a --no-mumble-plugins kapcsolóval indult. Ebben a futásban egyetlen játékbővítmény sem fut.",
     "mumblePluginsHint": "A többi Mumble-bővítmény, amely a helyfüggő hangnál többet tud, a Bővítmények → Mumble-bővítmények alatt található."
   },
   "mumblePlugins": {

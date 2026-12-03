@@ -773,21 +773,66 @@
   },
   "gamePlugins": {
     "title": "Spiel-Plugins",
-    "explanation": "Spiele teilen Mumcord über Mumble Link oder über offizielle Mumble-Spiel-Plugins mit, wo du bist. Mumcord findet die Plugins in seinem eigenen Plugin-Ordner und in einer vorhandenen Mumble-Installation. Schalte nur die Plugins für Spiele ein, die du spielst.",
+    "explanation": "Spiele teilen Mumcord über Mumble Link oder über offizielle Mumble-Spiel-Plugins mit, wo du bist. Mumcord findet die Plugin-Dateien in seinem eigenen Plugin-Ordner und in einer vorhandenen Mumble-Installation, ohne sie auszuführen. Jede Datei fragt einmal nach deiner Bestätigung, bevor sie zum ersten Mal läuft, und Plugins laufen in einem eigenen Hilfsprozess, nur solange Positionsaudio an ist.",
     "antiCheat": "Spiel-Plugins lesen den Speicher des Spiels. Manche Anti-Cheat-Systeme können das beanstanden; schalte Plugins für Spiele mit strengem Anti-Cheat aus.",
     "loading": "Suche nach Spiel-Plugins…",
     "none": "Keine Spiel-Plugins gefunden. Installiere Mumble oder kopiere Plugin-Dateien in Mumcords Plugin-Ordner.",
     "loadFailed": "Die Spiel-Plugins konnten nicht aufgelistet werden.",
     "switchFailed": "Das Spiel-Plugin konnte nicht umgeschaltet werden.",
     "version": "Version {{version}}",
-    "active": "Liefert Positionen",
-    "problem": {
-      "incompatible": "Nicht mit Mumcord kompatibel.",
-      "initFailed": "Start fehlgeschlagen.",
-      "unsupported": "Auf diesem System nicht verfügbar.",
-      "failed": "Nach einem Fehler angehalten. Aus- und wieder einschalten, um es erneut zu versuchen."
+    "listLabel": "Auf diesem Computer gefundene Spiel-Plugins",
+    "folderKind": {
+      "mumcord": "Mumcords Spiel-Plugin-Ordner",
+      "userMumble": "Dein Mumble-Ordner",
+      "mumbleInstallation": "Mumble-Installation",
+      "mumbleInstallationProtected": "Mumble-Installation, geschützt"
     },
-    "managedElsewhere": "Verwaltet unter Plugins → Mumble-Plugins",
+    "state": {
+      "deliveringPositions": "Liefert Positionen",
+      "needsConfirmation": "Braucht deine Bestätigung",
+      "changed": "Seit deiner Freigabe geändert",
+      "incompatible": "Inkompatibel",
+      "cannotLoad": "Kann nicht geladen werden",
+      "stoppedAfterCrash": "Nach einem Absturz gestoppt",
+      "notResponding": "Reagiert nicht",
+      "managedElsewhere": "Verwaltet unter Plugins → Mumble-Plugins"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} liefert Positionen für Positionsaudio.",
+      "needsConfirmation": "{{name}} lief noch nie. Beim Einschalten bestätigst du zuerst seine Datei.",
+      "changed": "Die Datei von {{name}} hat sich seit deiner Bestätigung geändert. Beim Einschalten bestätigst du die neue Datei.",
+      "incompatible": "{{name}} wurde für eine Plugin-Schnittstelle gebaut, die Mumcord nicht unterstützt.",
+      "cannotLoad": "{{name}} kann nicht geladen werden: Eine benötigte Bibliothek fehlt, die Datei hat das falsche Format oder das Plugin ließ sich nicht starten.",
+      "stoppedAfterCrash": "{{name}} wurde nach einem Absturz gestoppt und ausgeschaltet. Mumcord und dein Gespräch liefen weiter.",
+      "notResponding": "{{name}} hat nicht mehr geantwortet und wurde beendet. Es wurde ausgeschaltet.",
+      "managedElsewhere": "{{name}} ist als Mumble-Plugin installiert und wird unter Plugins → Mumble-Plugins verwaltet."
+    },
+    "updatedByInstallation": "Von deiner Mumble-Installation aktualisiert",
+    "row": {
+      "details": "Details",
+      "folder": "Ordner: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Du hast diese Datei bestätigt.",
+      "carriedOver": "Vor dem Update übernommen.",
+      "followedProtectedUpdate": "Von deiner Mumble-Installation aktualisiert."
+    },
+    "consent": {
+      "title": "Spiel-Plugin „{{id}}“ einschalten?",
+      "file": "Datei",
+      "folder": "Ordner",
+      "size": "Größe",
+      "access": "Spiel-Plugins sind Programme für den offiziellen Mumble-Client. Sie laufen nicht in einer Sandbox: Dieses kann alles, was ein installiertes Programm kann. Mumcord führt es in einem eigenen Hilfsprozess aus und gibt ihm nur die Liste der laufenden Programme, damit es sein Spiel findet und deine Position darin liest.",
+      "antiCheat": "Manche Anti-Cheat-Systeme beanstanden Plugins, die Spielspeicher lesen.",
+      "trust": "Ich vertraue der Herkunft dieser Datei",
+      "turnOn": "Einschalten",
+      "failed": "Das Spiel-Plugin konnte nicht eingeschaltet werden. Vielleicht hat sich seine Datei geändert; schließe diesen Dialog und versuche es erneut."
+    },
+    "notice": {
+      "text": "Spiel-Plugins laufen jetzt in einem eigenen Hilfsprozess, damit ein fehlerhaftes Plugin Mumcord nicht mehr schließen kann. Plugins, die du eingeschaltet hattest, funktionieren weiter. Neue Plugin-Dateien und geänderte Dateien fragen zuerst nach deiner Bestätigung.",
+      "gotIt": "Verstanden"
+    },
+    "disabledForRun": "Mumcord wurde mit --no-mumble-plugins gestartet. In diesem Lauf läuft kein Spiel-Plugin.",
     "mumblePluginsHint": "Weitere Mumble-Plugins, die mehr können als Positionsaudio, findest du unter Plugins → Mumble-Plugins."
   },
   "mumblePlugins": {

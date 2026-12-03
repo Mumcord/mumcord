@@ -789,21 +789,66 @@
   },
   "gamePlugins": {
     "title": "Wtyczki do gier",
-    "explanation": "Gry informują Mumcord, gdzie jesteś, przez Mumble Link lub oficjalne wtyczki gier Mumble. Mumcord znajduje wtyczki we własnym folderze wtyczek i w istniejącej instalacji Mumble. Włącz tylko wtyczki do gier, w które grasz.",
+    "explanation": "Gry informują Mumcord, gdzie jesteś, przez Mumble Link lub oficjalne wtyczki gier Mumble. Mumcord znajduje pliki wtyczek we własnym folderze wtyczek i w istniejącej instalacji Mumble, nie uruchamiając ich. Każdy plik raz prosi o twoje potwierdzenie, zanim zostanie uruchomiony po raz pierwszy, a wtyczki działają we własnym procesie pomocniczym, tylko gdy dźwięk pozycyjny jest włączony.",
     "antiCheat": "Wtyczki gier odczytują pamięć gry. Niektóre systemy anti-cheat mogą uznać to za podejrzane; wyłącz wtyczki dla gier z rygorystycznym anti-cheatem.",
     "loading": "Szukanie wtyczek gier…",
     "none": "Nie znaleziono wtyczek gier. Zainstaluj Mumble lub skopiuj pliki wtyczek do folderu wtyczek Mumcorda.",
     "loadFailed": "Nie udało się wyświetlić listy wtyczek gier.",
     "switchFailed": "Nie udało się przełączyć wtyczki gry.",
     "version": "Wersja {{version}}",
-    "active": "Dostarcza pozycje",
-    "problem": {
-      "incompatible": "Niezgodna z Mumcordem.",
-      "initFailed": "Nie udało się uruchomić.",
-      "unsupported": "Niedostępna w tym systemie.",
-      "failed": "Zatrzymana po błędzie. Wyłącz i włącz ją ponownie, aby spróbować jeszcze raz."
+    "listLabel": "Wtyczki do gier znalezione na tym komputerze",
+    "folderKind": {
+      "mumcord": "Folder wtyczek do gier Mumcord",
+      "userMumble": "Twój folder Mumble",
+      "mumbleInstallation": "Instalacja Mumble",
+      "mumbleInstallationProtected": "Instalacja Mumble, chroniona"
     },
-    "managedElsewhere": "Zarządzane w: Wtyczki → Wtyczki Mumble",
+    "state": {
+      "deliveringPositions": "Dostarcza pozycje",
+      "needsConfirmation": "Wymaga twojego potwierdzenia",
+      "changed": "Zmieniona od zatwierdzenia",
+      "incompatible": "Niezgodna",
+      "cannotLoad": "Nie można wczytać",
+      "stoppedAfterCrash": "Zatrzymana po awarii",
+      "notResponding": "Nie odpowiada",
+      "managedElsewhere": "Zarządzane w: Wtyczki → Wtyczki Mumble"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} dostarcza pozycje dla dźwięku pozycyjnego.",
+      "needsConfirmation": "{{name}} jeszcze nigdy nie działała. Po włączeniu najpierw potwierdzasz jej plik.",
+      "changed": "Plik wtyczki {{name}} zmienił się od twojego potwierdzenia. Po włączeniu potwierdzasz nowy plik.",
+      "incompatible": "{{name}} powstała dla interfejsu wtyczek, którego Mumcord nie obsługuje.",
+      "cannotLoad": "Nie można wczytać {{name}}: brakuje potrzebnej biblioteki, plik ma zły format albo wtyczka nie mogła się uruchomić.",
+      "stoppedAfterCrash": "{{name}} zatrzymała się po awarii i została wyłączona. Mumcord i twoja rozmowa działały dalej.",
+      "notResponding": "{{name}} przestała odpowiadać i została zakończona. Została wyłączona.",
+      "managedElsewhere": "{{name}} jest zainstalowana jako wtyczka Mumble i zarządza się nią w Wtyczki → Wtyczki Mumble."
+    },
+    "updatedByInstallation": "Zaktualizowana przez twoją instalację Mumble",
+    "row": {
+      "details": "Szczegóły",
+      "folder": "Folder: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Potwierdziłeś ten plik.",
+      "carriedOver": "Przeniesiona sprzed aktualizacji.",
+      "followedProtectedUpdate": "Zaktualizowana przez twoją instalację Mumble."
+    },
+    "consent": {
+      "title": "Włączyć wtyczkę do gier „{{id}}”?",
+      "file": "Plik",
+      "folder": "Folder",
+      "size": "Rozmiar",
+      "access": "Wtyczki do gier to programy napisane dla oficjalnego klienta Mumble. Nie działają w piaskownicy: ta może zrobić wszystko, co może zrobić zainstalowany przez ciebie program. Mumcord uruchamia ją w osobnym procesie pomocniczym i przekazuje jej tylko listę działających programów, aby znalazła swoją grę i odczytała w niej twoją pozycję.",
+      "antiCheat": "Niektóre systemy anty-cheat oznaczają wtyczki odczytujące pamięć gier.",
+      "trust": "Ufam źródłu tego pliku",
+      "turnOn": "Włącz",
+      "failed": "Nie udało się włączyć wtyczki do gier. Być może jej plik się zmienił; zamknij to okno i spróbuj ponownie."
+    },
+    "notice": {
+      "text": "Wtyczki do gier działają teraz we własnym procesie pomocniczym, więc wadliwa wtyczka nie może już zamknąć Mumcord. Wtyczki, które były włączone, działają dalej. Nowe pliki wtyczek i zmienione pliki najpierw proszą o twoje potwierdzenie.",
+      "gotIt": "Rozumiem"
+    },
+    "disabledForRun": "Mumcord uruchomiono z --no-mumble-plugins. W tej sesji nie działa żadna wtyczka do gier.",
     "mumblePluginsHint": "Pozostałe wtyczki Mumble, które robią więcej niż dźwięk pozycyjny, są w Wtyczki → Wtyczki Mumble."
   },
   "mumblePlugins": {

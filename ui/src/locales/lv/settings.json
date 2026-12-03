@@ -781,21 +781,66 @@
   },
   "gamePlugins": {
     "title": "Spēļu spraudņi",
-    "explanation": "Spēles pasaka Mumcord, kur tu atrodies, izmantojot Mumble Link vai oficiālos Mumble spēļu spraudņus. Mumcord atrod spraudņus savā spraudņu mapē un esošā Mumble instalācijā. Ieslēdz tikai to spēļu spraudņus, kuras spēlē.",
+    "explanation": "Spēles pasaka Mumcord, kur tu atrodies, izmantojot Mumble Link vai oficiālos Mumble spēļu spraudņus. Mumcord atrod spraudņu failus savā spraudņu mapē un esošā Mumble instalācijā, tos nepalaižot. Katrs fails vienreiz lūdz tavu apstiprinājumu, pirms tas pirmo reizi tiek palaists, un spraudņi darbojas savā palīgprocesā tikai tad, kad ir ieslēgta telpiskā skaņa.",
     "antiCheat": "Spēļu spraudņi nolasa spēles atmiņu. Dažas pretkrāpšanās sistēmas to var atzīmēt; izslēdz spraudņus spēlēm ar stingru pretkrāpšanās aizsardzību.",
     "loading": "Meklē spēļu spraudņus…",
     "none": "Spēļu spraudņi netika atrasti. Instalē Mumble vai nokopē spraudņu failus Mumcord spraudņu mapē.",
     "loadFailed": "Spēļu spraudņus neizdevās uzskaitīt.",
     "switchFailed": "Spēles spraudni neizdevās pārslēgt.",
     "version": "Versija {{version}}",
-    "active": "Piegādā pozīcijas",
-    "problem": {
-      "incompatible": "Nav saderīgs ar Mumcord.",
-      "initFailed": "Neizdevās startēt.",
-      "unsupported": "Nav pieejams šajā sistēmā.",
-      "failed": "Apturēts kļūdas dēļ. Izslēdz un ieslēdz to atkal, lai mēģinātu vēlreiz."
+    "listLabel": "Šajā datorā atrastie spēļu spraudņi",
+    "folderKind": {
+      "mumcord": "Mumcord spēļu spraudņu mape",
+      "userMumble": "Tava Mumble mape",
+      "mumbleInstallation": "Mumble instalācija",
+      "mumbleInstallationProtected": "Mumble instalācija, aizsargāta"
     },
-    "managedElsewhere": "Pārvaldāms sadaļā Spraudņi → Mumble spraudņi",
+    "state": {
+      "deliveringPositions": "Piegādā pozīcijas",
+      "needsConfirmation": "Nepieciešams tavs apstiprinājums",
+      "changed": "Mainīts pēc tavas apstiprināšanas",
+      "incompatible": "Nesaderīgs",
+      "cannotLoad": "Nevar ielādēt",
+      "stoppedAfterCrash": "Apturēts pēc avārijas",
+      "notResponding": "Neatbild",
+      "managedElsewhere": "Pārvaldāms sadaļā Spraudņi → Mumble spraudņi"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} nodod pozīcijas telpiskajai skaņai.",
+      "needsConfirmation": "{{name}} vēl nekad nav darbojies. To ieslēdzot, tu vispirms apstiprini tā failu.",
+      "changed": "{{name}} fails ir mainījies kopš tava apstiprinājuma. To ieslēdzot, tu apstiprini jauno failu.",
+      "incompatible": "{{name}} ir veidots spraudņu saskarnei, ko Mumcord neatbalsta.",
+      "cannotLoad": "{{name}} nevar ielādēt: trūkst nepieciešamas bibliotēkas, failam ir nepareizs formāts vai spraudnis nevarēja startēt.",
+      "stoppedAfterCrash": "{{name}} apstājās pēc avārijas un tika izslēgts. Mumcord un tava saruna turpināja darboties.",
+      "notResponding": "{{name}} pārstāja atbildēt un tika apturēts. Tas tika izslēgts.",
+      "managedElsewhere": "{{name}} ir instalēts kā Mumble spraudnis un tiek pārvaldīts sadaļā Spraudņi → Mumble spraudņi."
+    },
+    "updatedByInstallation": "Atjaunināja tava Mumble instalācija",
+    "row": {
+      "details": "Detaļas",
+      "folder": "Mape: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Tu apstiprināji šo failu.",
+      "carriedOver": "Pārnests no laika pirms atjauninājuma.",
+      "followedProtectedUpdate": "Atjaunināja tava Mumble instalācija."
+    },
+    "consent": {
+      "title": "Vai ieslēgt spēles spraudni “{{id}}”?",
+      "file": "Fails",
+      "folder": "Mape",
+      "size": "Izmērs",
+      "access": "Spēļu spraudņi ir programmas, kas rakstītas oficiālajam Mumble klientam. Tie nedarbojas smilškastē: šis var darīt visu, ko var tevis instalēta programma. Mumcord to palaiž atsevišķā palīgprocesā un nodod tam tikai darbojošos programmu sarakstu, lai tas atrastu savu spēli un nolasītu tajā tavu pozīciju.",
+      "antiCheat": "Dažas krāpšanās novēršanas sistēmas atzīmē spraudņus, kas lasa spēļu atmiņu.",
+      "trust": "Es uzticos šī faila izcelsmei",
+      "turnOn": "Ieslēgt",
+      "failed": "Spēles spraudni neizdevās ieslēgt. Iespējams, tā fails ir mainījies; aizver šo logu un mēģini vēlreiz."
+    },
+    "notice": {
+      "text": "Spēļu spraudņi tagad darbojas savā palīgprocesā, tāpēc bojāts spraudnis vairs nevar aizvērt Mumcord. Tevis ieslēgtie spraudņi turpina darboties. Jauni un mainīti spraudņu faili vispirms lūdz tavu apstiprinājumu.",
+      "gotIt": "Skaidrs"
+    },
+    "disabledForRun": "Mumcord tika palaists ar --no-mumble-plugins. Šajā palaišanas reizē nedarbojas neviens spēles spraudnis.",
     "mumblePluginsHint": "Citi Mumble spraudņi, kas dara vairāk nekā pozicionālā skaņa, ir sadaļā Spraudņi → Mumble spraudņi."
   },
   "mumblePlugins": {

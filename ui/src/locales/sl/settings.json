@@ -789,21 +789,66 @@
   },
   "gamePlugins": {
     "title": "Vtičniki za igre",
-    "explanation": "Igre Mumcordu sporočajo, kje si, prek Mumble Link ali prek uradnih vtičnikov iger za Mumble. Mumcord najde vtičnike v svoji mapi z vtičniki in v obstoječi namestitvi Mumble. Vklopi samo vtičnike za igre, ki jih igraš.",
+    "explanation": "Igre Mumcordu sporočajo, kje si, prek Mumble Link ali prek uradnih vtičnikov iger za Mumble. Mumcord najde datoteke vtičnikov v svoji mapi z vtičniki in v obstoječi namestitvi Mumble, ne da bi jih zagnal. Vsaka datoteka te enkrat prosi za potrditev, preden se prvič zažene, vtičniki pa tečejo v lastnem pomožnem procesu, le dokler je prostorski zvok vklopljen.",
     "antiCheat": "Vtičniki iger berejo pomnilnik igre. Nekateri protigoljufijski sistemi to lahko označijo; za igre s strogo protigoljufijsko zaščito vtičnike izklopi.",
     "loading": "Iskanje vtičnikov iger …",
     "none": "Ni najdenih vtičnikov iger. Namesti Mumble ali kopiraj datoteke vtičnikov v Mumcordovo mapo z vtičniki.",
     "loadFailed": "Vtičnikov iger ni bilo mogoče našteti.",
     "switchFailed": "Vtičnika igre ni bilo mogoče preklopiti.",
     "version": "Različica {{version}}",
-    "active": "Pošilja položaje",
-    "problem": {
-      "incompatible": "Ni združljiv z Mumcordom.",
-      "initFailed": "Zagon ni uspel.",
-      "unsupported": "Ni na voljo v tem sistemu.",
-      "failed": "Ustavljen po napaki. Izklopi ga in znova vklopi, da poskusiš znova."
+    "listLabel": "Vtičniki za igre, najdeni v tem računalniku",
+    "folderKind": {
+      "mumcord": "Mumcordova mapa vtičnikov za igre",
+      "userMumble": "Tvoja mapa Mumble",
+      "mumbleInstallation": "Namestitev Mumble",
+      "mumbleInstallationProtected": "Namestitev Mumble, zaščitena"
     },
-    "managedElsewhere": "Upravlja se v Vtičniki → Vtičniki Mumble",
+    "state": {
+      "deliveringPositions": "Pošilja položaje",
+      "needsConfirmation": "Potrebuje tvojo potrditev",
+      "changed": "Spremenjen od potrditve",
+      "incompatible": "Nezdružljiv",
+      "cannotLoad": "Ni ga mogoče naložiti",
+      "stoppedAfterCrash": "Ustavljen po zrušitvi",
+      "notResponding": "Se ne odziva",
+      "managedElsewhere": "Upravlja se v Vtičniki → Vtičniki Mumble"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} posreduje položaje za prostorski zvok.",
+      "needsConfirmation": "{{name}} se še ni nikoli zagnal. Ko ga vklopiš, najprej potrdiš njegovo datoteko.",
+      "changed": "Datoteka vtičnika {{name}} se je spremenila, odkar si jo potrdil. Ko ga vklopiš, potrdiš novo datoteko.",
+      "incompatible": "{{name}} je bil narejen za vmesnik vtičnikov, ki ga Mumcord ne podpira.",
+      "cannotLoad": "{{name}} ni mogoče naložiti: manjka potrebna knjižnica, datoteka ima napačno obliko ali se vtičnik ni mogel zagnati.",
+      "stoppedAfterCrash": "{{name}} se je po sesutju ustavil in je bil izklopljen. Mumcord in tvoj klic sta tekla naprej.",
+      "notResponding": "{{name}} se ni več odzival in je bil končan. Izklopljen je.",
+      "managedElsewhere": "{{name}} je nameščen kot vtičnik Mumble in se upravlja v Vtičniki → Vtičniki Mumble."
+    },
+    "updatedByInstallation": "Posodobila tvoja namestitev Mumble",
+    "row": {
+      "details": "Podrobnosti",
+      "folder": "Mapa: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "To datoteko si potrdil.",
+      "carriedOver": "Prevzeto od pred posodobitvijo.",
+      "followedProtectedUpdate": "Posodobila tvoja namestitev Mumble."
+    },
+    "consent": {
+      "title": "Vklopim vtičnik za igre »{{id}}«?",
+      "file": "Datoteka",
+      "folder": "Mapa",
+      "size": "Velikost",
+      "access": "Vtičniki za igre so programi, napisani za uradnega odjemalca Mumble. Ne tečejo v peskovniku: ta lahko naredi vse, kar lahko naredi program, ki ga namestiš. Mumcord ga zažene v ločenem pomožnem procesu in mu preda le seznam zagnanih programov, da najde svojo igro in v njej prebere tvoj položaj.",
+      "antiCheat": "Nekateri sistemi proti goljufanju označijo vtičnike, ki berejo pomnilnik iger.",
+      "trust": "Zaupam izvoru te datoteke",
+      "turnOn": "Vklopi",
+      "failed": "Vtičnika za igre ni bilo mogoče vklopiti. Morda se je njegova datoteka spremenila; zapri to okno in poskusi znova."
+    },
+    "notice": {
+      "text": "Vtičniki za igre zdaj tečejo v lastnem pomožnem procesu, zato pokvarjen vtičnik ne more več zapreti Mumcorda. Vtičniki, ki si jih imel vklopljene, delujejo naprej. Nove datoteke vtičnikov in spremenjene datoteke najprej prosijo za tvojo potrditev.",
+      "gotIt": "Razumem"
+    },
+    "disabledForRun": "Mumcord je bil zagnan z --no-mumble-plugins. V tem zagonu ne teče noben vtičnik za igre.",
     "mumblePluginsHint": "Drugi vtičniki Mumble, ki zmorejo več kot pozicijski zvok, so v Vtičniki → Vtičniki Mumble."
   },
   "mumblePlugins": {

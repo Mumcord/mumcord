@@ -781,21 +781,66 @@
   },
   "gamePlugins": {
     "title": "Dodaci za igre",
-    "explanation": "Igre govore Mumcordu gdje si putem Mumble Linka ili službenih Mumble dodataka za igre. Mumcord pronalazi dodatke u svojoj mapi dodataka i u postojećoj instalaciji Mumblea. Uključi samo dodatke za igre koje igraš.",
+    "explanation": "Igre govore Mumcordu gdje si putem Mumble Linka ili službenih Mumble dodataka za igre. Mumcord pronalazi datoteke dodataka u svojoj mapi dodataka i u postojećoj instalaciji Mumblea, a da ih ne pokreće. Svaka datoteka jednom traži tvoju potvrdu prije prvog pokretanja, a dodaci rade u vlastitom pomoćnom procesu, samo dok je prostorni zvuk uključen.",
     "antiCheat": "Dodaci za igre čitaju memoriju igre. Neki sustavi protiv varanja to mogu označiti; isključi dodatke za igre sa strogom zaštitom protiv varanja.",
     "loading": "Traženje dodataka za igre…",
     "none": "Nisu pronađeni dodaci za igre. Instaliraj Mumble ili kopiraj datoteke dodataka u Mumcordovu mapu dodataka.",
     "loadFailed": "Dodatke za igre nije bilo moguće izlistati.",
     "switchFailed": "Dodatak za igru nije bilo moguće uključiti ili isključiti.",
     "version": "Verzija {{version}}",
-    "active": "Isporučuje položaje",
-    "problem": {
-      "incompatible": "Nije kompatibilno s Mumcordom.",
-      "initFailed": "Pokretanje nije uspjelo.",
-      "unsupported": "Nije dostupno na ovom sustavu.",
-      "failed": "Zaustavljeno nakon pogreške. Isključi i ponovno uključi za novi pokušaj."
+    "listLabel": "Dodaci za igre pronađeni na ovom računalu",
+    "folderKind": {
+      "mumcord": "Mumcordova mapa dodataka za igre",
+      "userMumble": "Tvoja mapa Mumblea",
+      "mumbleInstallation": "Instalacija Mumblea",
+      "mumbleInstallationProtected": "Instalacija Mumblea, zaštićena"
     },
-    "managedElsewhere": "Upravlja se u Dodaci → Mumble dodaci",
+    "state": {
+      "deliveringPositions": "Isporučuje položaje",
+      "needsConfirmation": "Treba tvoju potvrdu",
+      "changed": "Promijenjeno nakon tvog odobrenja",
+      "incompatible": "Nekompatibilno",
+      "cannotLoad": "Nije moguće učitati",
+      "stoppedAfterCrash": "Zaustavljeno nakon rušenja",
+      "notResponding": "Ne odgovara",
+      "managedElsewhere": "Upravlja se u Dodaci → Mumble dodaci"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} daje položaje za prostorni zvuk.",
+      "needsConfirmation": "{{name}} se još nikad nije pokrenuo. Kad ga uključiš, najprije potvrđuješ njegovu datoteku.",
+      "changed": "Datoteka dodatka {{name}} promijenila se otkad si je potvrdio. Kad ga uključiš, potvrđuješ novu datoteku.",
+      "incompatible": "{{name}} je napravljen za sučelje dodataka koje Mumcord ne podržava.",
+      "cannotLoad": "{{name}} se ne može učitati: nedostaje potrebna biblioteka, datoteka je pogrešnog formata ili se dodatak nije mogao pokrenuti.",
+      "stoppedAfterCrash": "{{name}} se zaustavio nakon rušenja i isključen je. Mumcord i tvoj poziv nastavili su raditi.",
+      "notResponding": "{{name}} je prestao odgovarati i zatvoren je. Isključen je.",
+      "managedElsewhere": "{{name}} je instaliran kao Mumble dodatak i upravlja se pod Dodaci → Mumble dodaci."
+    },
+    "updatedByInstallation": "Ažurirala tvoja instalacija Mumblea",
+    "row": {
+      "details": "Detalji",
+      "folder": "Mapa: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Potvrdio si ovu datoteku.",
+      "carriedOver": "Preneseno od prije ažuriranja.",
+      "followedProtectedUpdate": "Ažurirala tvoja instalacija Mumblea."
+    },
+    "consent": {
+      "title": "Uključiti dodatak za igre „{{id}}”?",
+      "file": "Datoteka",
+      "folder": "Mapa",
+      "size": "Veličina",
+      "access": "Dodaci za igre programi su napisani za službeni Mumble klijent. Nisu u izoliranom okruženju: ovaj može raditi sve što može program koji instaliraš. Mumcord ga pokreće u zasebnom pomoćnom procesu i predaje mu samo popis pokrenutih programa kako bi pronašao svoju igru i u njoj očitao tvoj položaj.",
+      "antiCheat": "Neki sustavi protiv varanja označavaju dodatke koji čitaju memoriju igara.",
+      "trust": "Vjerujem izvoru ove datoteke",
+      "turnOn": "Uključi",
+      "failed": "Dodatak za igre nije se mogao uključiti. Možda se njegova datoteka promijenila; zatvori ovaj prozor i pokušaj ponovno."
+    },
+    "notice": {
+      "text": "Dodaci za igre sada rade u vlastitom pomoćnom procesu, pa neispravan dodatak više ne može zatvoriti Mumcord. Dodaci koje si imao uključene i dalje rade. Nove datoteke dodataka i promijenjene datoteke najprije traže tvoju potvrdu.",
+      "gotIt": "Razumijem"
+    },
+    "disabledForRun": "Mumcord je pokrenut s --no-mumble-plugins. U ovom pokretanju ne radi nijedan dodatak za igre.",
     "mumblePluginsHint": "Ostali Mumble dodaci, koji mogu više od pozicijskog zvuka, nalaze se u Dodaci → Mumble dodaci."
   },
   "mumblePlugins": {

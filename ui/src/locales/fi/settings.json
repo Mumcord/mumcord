@@ -773,21 +773,66 @@
   },
   "gamePlugins": {
     "title": "Pelilisäosat",
-    "explanation": "Pelit kertovat Mumcordille sijaintisi Mumble Linkin tai virallisten Mumble-pelilisäosien kautta. Mumcord etsii lisäosia omasta lisäosakansiostaan ja olemassa olevasta Mumble-asennuksesta. Ota käyttöön vain niiden pelien lisäosat, joita pelaat.",
+    "explanation": "Pelit kertovat Mumcordille sijaintisi Mumble Linkin tai virallisten Mumble-pelilisäosien kautta. Mumcord löytää lisäosatiedostot omasta lisäosakansiostaan ja olemassa olevasta Mumble-asennuksesta suorittamatta niitä. Jokainen tiedosto pyytää vahvistustasi kerran ennen ensimmäistä suorituskertaa, ja lisäosat toimivat omassa apuprosessissaan vain silloin, kun sijaintiääni on päällä.",
     "antiCheat": "Pelilisäosat lukevat pelin muistia. Jotkin huijauksenestojärjestelmät voivat merkitä tämän; poista lisäosat käytöstä peleissä, joissa on tiukka huijauksenesto.",
     "loading": "Etsitään pelilisäosia…",
     "none": "Pelilisäosia ei löytynyt. Asenna Mumble tai kopioi lisäosatiedostot Mumcordin lisäosakansioon.",
     "loadFailed": "Pelilisäosia ei voitu listata.",
     "switchFailed": "Pelilisäosan tilaa ei voitu vaihtaa.",
     "version": "Versio {{version}}",
-    "active": "Toimittaa sijainteja",
-    "problem": {
-      "incompatible": "Ei yhteensopiva Mumcordin kanssa.",
-      "initFailed": "Käynnistys epäonnistui.",
-      "unsupported": "Ei käytettävissä tässä järjestelmässä.",
-      "failed": "Pysähtyi virheen jälkeen. Yritä uudelleen poistamalla se käytöstä ja ottamalla uudelleen käyttöön."
+    "listLabel": "Tältä tietokoneelta löytyneet pelilisäosat",
+    "folderKind": {
+      "mumcord": "Mumcordin pelilisäosakansio",
+      "userMumble": "Oma Mumble-kansiosi",
+      "mumbleInstallation": "Mumble-asennus",
+      "mumbleInstallationProtected": "Mumble-asennus, suojattu"
     },
-    "managedElsewhere": "Hallinta: Lisäosat → Mumble-lisäosat",
+    "state": {
+      "deliveringPositions": "Toimittaa sijainteja",
+      "needsConfirmation": "Tarvitsee vahvistuksesi",
+      "changed": "Muuttunut hyväksymisesi jälkeen",
+      "incompatible": "Yhteensopimaton",
+      "cannotLoad": "Ei voi ladata",
+      "stoppedAfterCrash": "Pysähtyi kaatumisen jälkeen",
+      "notResponding": "Ei vastaa",
+      "managedElsewhere": "Hallinta: Lisäosat → Mumble-lisäosat"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} antaa sijainteja sijaintiääntä varten.",
+      "needsConfirmation": "{{name}} ei ole vielä koskaan ollut käynnissä. Kun otat sen käyttöön, vahvistat ensin sen tiedoston.",
+      "changed": "Lisäosan {{name}} tiedosto on muuttunut vahvistuksesi jälkeen. Kun otat sen käyttöön, vahvistat uuden tiedoston.",
+      "incompatible": "{{name}} on tehty lisäosarajapinnalle, jota Mumcord ei tue.",
+      "cannotLoad": "Lisäosaa {{name}} ei voi ladata: tarvittava kirjasto puuttuu, tiedosto on väärää muotoa tai lisäosa ei käynnistynyt.",
+      "stoppedAfterCrash": "{{name}} pysähtyi kaatumisen jälkeen ja poistettiin käytöstä. Mumcord ja puhelusi jatkuivat.",
+      "notResponding": "{{name}} lakkasi vastaamasta ja lopetettiin. Se poistettiin käytöstä.",
+      "managedElsewhere": "{{name}} on asennettu Mumble-lisäosana, ja sitä hallitaan kohdassa Lisäosat → Mumble-lisäosat."
+    },
+    "updatedByInstallation": "Mumble-asennuksesi päivitti",
+    "row": {
+      "details": "Tiedot",
+      "folder": "Kansio: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Vahvistit tämän tiedoston.",
+      "carriedOver": "Siirretty päivitystä edeltävästä.",
+      "followedProtectedUpdate": "Mumble-asennuksesi päivitti."
+    },
+    "consent": {
+      "title": "Otetaanko pelilisäosa ”{{id}}” käyttöön?",
+      "file": "Tiedosto",
+      "folder": "Kansio",
+      "size": "Koko",
+      "access": "Pelilisäosat ovat virallista Mumble-asiakasohjelmaa varten kirjoitettuja ohjelmia. Ne eivät toimi eristettyinä: tämä voi tehdä kaiken, mitä asentamasi ohjelma voi. Mumcord suorittaa sen erillisessä apuprosessissa ja antaa sille vain käynnissä olevien ohjelmien luettelon, jotta se löytää pelinsä ja lukee sijaintisi siinä.",
+      "antiCheat": "Jotkin huijauksenestojärjestelmät merkitsevät lisäosat, jotka lukevat pelien muistia.",
+      "trust": "Luotan tämän tiedoston alkuperään",
+      "turnOn": "Ota käyttöön",
+      "failed": "Pelilisäosaa ei voitu ottaa käyttöön. Sen tiedosto on ehkä muuttunut; sulje tämä ikkuna ja yritä uudelleen."
+    },
+    "notice": {
+      "text": "Pelilisäosat toimivat nyt omassa apuprosessissaan, joten viallinen lisäosa ei voi enää sulkea Mumcordia. Käyttöön ottamasi lisäosat toimivat edelleen. Uudet ja muuttuneet lisäosatiedostot pyytävät ensin vahvistustasi.",
+      "gotIt": "Selvä"
+    },
+    "disabledForRun": "Mumcord käynnistettiin valitsimella --no-mumble-plugins. Tällä käyttökerralla mikään pelilisäosa ei ole käynnissä.",
     "mumblePluginsHint": "Muut Mumble-lisäosat, jotka tekevät muutakin kuin paikkaperusteista ääntä, ovat kohdassa Lisäosat → Mumble-lisäosat."
   },
   "mumblePlugins": {
