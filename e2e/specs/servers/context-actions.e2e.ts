@@ -155,7 +155,7 @@ describe("server-defined actions in menus (AC-24.1 – AC-24.17)", function () {
     await closeMenu();
   });
 
-  it("AC-24.1, AC-24.4: the person menu of another person; a click reaches the script", async () => {
+  it("AC-24.1, AC-24.4: the person menu of another person; a click reaches the script and its reply shows", async () => {
     await contextMenuOn(personRow(OTHER));
     expect(await groupLabels()).toEqual(["Show stats", "Ping"]);
     const items = await itemLabels();
@@ -169,6 +169,23 @@ describe("server-defined actions in menus (AC-24.1 – AC-24.17)", function () {
       session: await ctx.sessionOf(OTHER),
       channel: -1,
     });
+    // The script answers without sender, to the user's session: the open chat shows it as
+    // from "Server" (FR-24.22, FR-24.23).
+    const reply = `Context action showstats received (session ${String(click.session)}, channel -1)`;
+    await browser.waitUntil(
+      async () =>
+        browser.execute(
+          (text: string) =>
+            Array.from(document.querySelectorAll(".chat-message__content")).some(
+              (item) =>
+                item.querySelector(".chat-message__sender--server")?.textContent.trim() ===
+                  "Server" &&
+                item.querySelector(".chat-message__body")?.textContent.includes(text) === true,
+            ),
+          reply,
+        ),
+      { timeout: 15_000, timeoutMsg: "the script's reply did not appear as from Server" },
+    );
   });
 
   it("AC-24.6: the own person menu has the entries too", async () => {
