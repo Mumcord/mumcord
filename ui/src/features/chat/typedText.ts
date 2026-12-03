@@ -193,6 +193,16 @@ function plainOf(html: string): string | null {
 }
 
 /**
+ * `html` cleaned as the list shows it, in one spelling: the field writes `'` as `&#39;`, the
+ * engine stores it as it is, and the cleaning leaves text without tags untouched.
+ */
+function shown(html: string): string {
+  const template = document.createElement("template");
+  template.innerHTML = sanitizeHtml(html);
+  return template.innerHTML;
+}
+
+/**
  * Stored text HTML → what the user would type for it, or `null` when the message field cannot
  * express it (a message card, HTML written by another program). The result is only returned when
  * `typedToHtml` turns it into exactly the stored text again.
@@ -200,12 +210,12 @@ function plainOf(html: string): string | null {
 export function htmlToTyped(html: string, allowHtml: boolean): string | null {
   // Both sides go through the same cleaning the list uses to show a message, so only differences
   // a reader could see count (the engine writes e.g. a longer `rel` on links).
-  const stored = sanitizeHtml(html);
+  const stored = shown(html);
   const candidates = allowHtml
     ? [markdownOf(stored, asTyped), markdownOf(stored, escaped)]
     : [plainOf(stored)];
   for (const typed of candidates) {
-    if (typed !== null && sanitizeHtml(typedToHtml(typed, allowHtml)) === stored) {
+    if (typed !== null && shown(typedToHtml(typed, allowHtml)) === stored) {
       return typed.trim();
     }
   }

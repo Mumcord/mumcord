@@ -81,6 +81,16 @@ describe("typed text round trip", () => {
     expect(htmlToTyped("*stars*", true)).toBe("\\*stars\\*");
   });
 
+  it("reads quotes and apostrophes however the stored text spells them", () => {
+    // The engine stores `'` and `"` in text as they are; the field writes them as entities.
+    for (const html of ['I\'ll bring the "snacks".', "I&#39;ll bring the &quot;snacks&quot;."]) {
+      expect(htmlToTyped(html, true)).toBe('I\'ll bring the "snacks".');
+      expect(htmlToTyped(html, false)).toBe('I\'ll bring the "snacks".');
+    }
+    const formatted = stored("**it's** *it's*").replaceAll("&#39;", "'");
+    expect(htmlToTyped(formatted, true)).toBe("**it's** *it's*");
+  });
+
   it.each([
     "<b>bold from another client</b>",
     '<span style="color:#ff0000">red</span>',
