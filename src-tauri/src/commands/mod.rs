@@ -55,6 +55,7 @@ pub mod ptt;
 pub mod public_servers;
 pub mod read_aloud;
 pub mod remote_control;
+pub mod recording;
 pub mod screen_share;
 pub mod servers;
 pub mod session;

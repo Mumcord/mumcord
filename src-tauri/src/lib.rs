@@ -212,6 +212,14 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::files::files_cancel,
             commands::files::files_save_folder,
             commands::files::files_save_folder_choose,
+            commands::recording::recording_folder,
+            commands::recording::recording_folder_choose,
+            commands::recording::recording_folder_reset,
+            commands::recording::recording_start,
+            commands::recording::recording_stop,
+            commands::recording::recording_status,
+            commands::recording::recording_repair,
+            commands::recording::recording_open_folder,
             commands::files::files_open,
             commands::files::files_open_folder,
             links::link_preview,
@@ -555,6 +563,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             audio::AudioDeviceFallback,
             audio::NoiseSuppressionFallback,
             audio::BitrateMaxChanged,
+            commands::recording::RecordingChanged,
+            commands::recording::RecordingSaved,
             audio::SystemEchoReferenceChanged,
             channel_audio::ChannelAudioProfilesChanged,
             channel_audio::ActiveAudioProfileChanged,
@@ -1207,6 +1217,13 @@ fn emit_engine_event(
             status: status.into(),
         }
         .emit(app),
+        EngineEvent::RecordingChanged(status) => commands::recording::RecordingChanged {
+            status: status.map(Into::into),
+        }
+        .emit(app),
+        EngineEvent::RecordingSaved(saved) => {
+            commands::recording::RecordingSaved::from(*saved).emit(app)
+        }
         EngineEvent::BitrateMaxChanged(max_bps) => audio::BitrateMaxChanged {
             kbps: max_bps.map(|b| b / 1000),
         }

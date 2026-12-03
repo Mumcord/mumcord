@@ -321,6 +321,7 @@ fn action_id(action: &HotkeyAction) -> String {
         HotkeyAction::OpenPositionalViewer => "positional-viewer",
         HotkeyAction::OpenQuickSettings => "quick-settings",
         HotkeyAction::OpenMumcord => "open",
+        HotkeyAction::ToggleRecording => "recording",
     };
     name.to_owned()
 }
@@ -342,6 +343,7 @@ fn action_description(action: &HotkeyAction) -> String {
         HotkeyAction::OpenPositionalViewer => "Open positional audio viewer".to_owned(),
         HotkeyAction::OpenQuickSettings => "Open quick settings".to_owned(),
         HotkeyAction::OpenMumcord => "Open Mumcord".to_owned(),
+        HotkeyAction::ToggleRecording => "Start / stop recording".to_owned(),
     }
 }
 

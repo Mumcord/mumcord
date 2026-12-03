@@ -36,6 +36,8 @@ pub enum HotkeyAction {
     OpenPositionalViewer,
     OpenQuickSettings,
     OpenMumcord,
+    /// Starts a call recording with the saved defaults, or stops it (FR-26.37).
+    ToggleRecording,
 }
 
 impl From<store::HotkeyAction> for HotkeyAction {
@@ -57,6 +59,7 @@ impl From<store::HotkeyAction> for HotkeyAction {
             S::OpenPositionalViewer => Self::OpenPositionalViewer,
             S::OpenQuickSettings => Self::OpenQuickSettings,
             S::OpenMumcord => Self::OpenMumcord,
+            S::ToggleRecording => Self::ToggleRecording,
         }
     }
 }
@@ -80,6 +83,7 @@ impl From<HotkeyAction> for store::HotkeyAction {
             A::OpenPositionalViewer => Self::OpenPositionalViewer,
             A::OpenQuickSettings => Self::OpenQuickSettings,
             A::OpenMumcord => Self::OpenMumcord,
+            A::ToggleRecording => Self::ToggleRecording,
         }
     }
 }

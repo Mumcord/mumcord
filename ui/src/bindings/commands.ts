@@ -465,6 +465,31 @@ export const commands = {
 	 *  an autostart folder.
 	 */
 	filesSaveFolderChoose: (title: string, options?: InvokeOptions) => typedError<string | null, ApiError>(__TAURI_INVOKE("files_save_folder_choose", { title }, options)),
+	/**  The folder recordings go to: the setting, else the default folder. */
+	recordingFolder: (options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("recording_folder", undefined, options)),
+	/**
+	 *  Opens the folder picker and makes the chosen folder the recordings folder; returns it, or
+	 *  `null` when the user cancelled. The only way to change it (see `Settings.recordingFolder`).
+	 */
+	recordingFolderChoose: (title: string, options?: InvokeOptions) => typedError<string | null, ApiError>(__TAURI_INVOKE("recording_folder_choose", { title }, options)),
+	/**  Goes back to the default folder, offered when the chosen one cannot be used (FR-26.38). */
+	recordingFolderReset: (options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("recording_folder_reset", undefined, options)),
+	/**
+	 *  Starts recording the call on the voice server with the given format into the recordings
+	 *  folder. `Err` names why not; the consent notice is the UI's business (FR-26.33).
+	 */
+	recordingStart: (format: RecordingFormat, options?: InvokeOptions) => typedError<Result<null, RecordingStartFailure>, ApiError>(__TAURI_INVOKE("recording_start", { format }, options)),
+	/**  Stops the running recording and saves it; `RecordingSaved` follows. */
+	recordingStop: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("recording_stop", undefined, options)),
+	/**  The running recording, or `null`. */
+	recordingStatus: (options?: InvokeOptions) => __TAURI_INVOKE<RecordingStatus | null>("recording_status", undefined, options),
+	/**
+	 *  Repairs recordings interrupted by a crash or power loss and returns them, once per start
+	 *  (FR-26.29).
+	 */
+	recordingRepair: (options?: InvokeOptions) => typedError<RepairedRecording[], ApiError>(__TAURI_INVOKE("recording_repair", undefined, options)),
+	/**  Shows the last saved or repaired recording in the file manager (FR-26.35). */
+	recordingOpenFolder: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("recording_open_folder", undefined, options)),
 	/**
 	 *  Opens a downloaded file with the system's default program (FR-7.29). The saved file keeps
 	 *  its mark-of-the-web, so the system still warns about it. Errors: `notFound` with "The file is
@@ -5570,6 +5595,8 @@ export type RepositoryView = {
 	installedPlugins: number,
 };
 
+export type Result<T, E> = ({ Ok: T }) & { Err?: never } | ({ Err: E }) & { Ok?: never };
+
 /**  A Mumble permission, as named in a refusal (#248). */
 export type Right = "write" | "traverse" | "enter" | "speak" | "muteDeafen" | "move" | "makeChannel" | "linkChannel" | "whisper" | "textMessage" | "makeTempChannel" | "listen" | "kick" | "ban" | "register" | "selfRegister" | "resetUserContent";
 
@@ -6105,6 +6132,17 @@ export type Settings = {
 	cameraStripPosition: CameraStripPosition,
 	/**  Global camera hotkey (FR-8.20); `None` is unset. */
 	cameraHotkey: string | null,
+	recordingFormat: RecordingFormat,
+	/**
+	 *  Folder for call recordings; `None` is the default folder (FR-26.19). Read-only here:
+	 *  only `recording_folder_choose` changes it, so a script in the page cannot point
+	 *  recordings somewhere else.
+	 */
+	recordingFolder: string | null,
+	/**  "Ask before each recording" (FR-26.32). */
+	recordingAskBeforeStart: boolean,
+	/**  The one-time consent notice was confirmed (FR-26.33). */
+	recordingNoticeConfirmed: boolean,
 };
 
 /**  The setup style chosen in the setup wizard (issue #159): one of the three presets or Custom. */
