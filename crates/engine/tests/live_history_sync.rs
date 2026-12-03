@@ -466,7 +466,7 @@ async fn wait_sync_end(
             channel_id,
             end: Some(end),
             ..
-        } if *channel_id == channel => Some(*end),
+        } if *channel_id == channel => Some(end.clone()),
         _ => None,
     })
     .await;

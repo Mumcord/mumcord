@@ -142,7 +142,7 @@ async fn wait_page(rx: &mut EventReceiver, channel: u32, seen: &mut HashSet<Stri
             end: Some(end),
             ..
         } if *channel_id == channel => {
-            page.end = *end;
+            page.end = end.clone();
             Some(())
         }
         EngineEvent::DirectConsentRequired => {
@@ -518,7 +518,10 @@ async fn history_and_its_pictures_arrive_over_a_direct_link() {
         "pages {counts:?}"
     );
     assert_eq!(counts[0], 500, "one page is 500 messages");
-    assert_eq!(pages.last().map(|p| p.end), Some(HistorySyncEnd::Exhausted));
+    assert_eq!(
+        pages.last().map(|p| p.end.clone()),
+        Some(HistorySyncEnd::Exhausted)
+    );
     for (i, page) in pages.iter().enumerate() {
         assert!(page.fast && !page.slow, "page {i} came over the fast link");
         // The first page includes the connection setup.
@@ -771,6 +774,67 @@ async fn an_answer_only_holder_on_a_fixed_port_is_reached_per_mode() {
         a.engine.disconnect(a.server());
         b.engine.disconnect(b.server());
     }
+}
+
+/// AC-16.16 with a client as the holder: a message A only has from someone else's history
+/// travels with `src` = 1 and is stored and shown on B as passed on by A (FR-16.52).
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs testenv v15 (MUMCORD_LIVE=1)"]
+async fn a_message_the_holder_had_second_hand_arrives_as_passed_on() {
+    if !live() {
+        return;
+    }
+    audio_off();
+    let dir = work_dir("engine-live-history-passed-on");
+    let mut a = Side::start(&dir, "mc-hpa", P2pMode::DirectRelay, Consent::Yes).await;
+    let mut b = Side::start(&dir, "mc-hpb", P2pMode::DirectRelay, Consent::Yes).await;
+    let (_admin, room) = temp_room().await;
+    let (channel, _) = holder_with_history(&mut a, &room).await;
+    let passed = mumcord_engine::chat::sanitize_message_html("passed along by Casey");
+    {
+        let now = i64::try_from(
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .expect("clock")
+                .as_millis(),
+        )
+        .expect("time");
+        let store = mumcord_store::Store::open(&a.dir).expect("A's store");
+        store
+            .insert_synced_message(
+                a.server(),
+                &mumcord_store::NewChatMessage {
+                    conversation: mumcord_store::Conversation::Channel(room.clone()),
+                    sender_name: "someone".into(),
+                    sender_cert_hash: None,
+                    sent_at: now - 30_000,
+                    body: passed.clone(),
+                },
+                "Casey",
+                false,
+            )
+            .expect("insert")
+            .expect("stored");
+    }
+
+    b.connect().await;
+    b.fast_peer(&a.name).await;
+    b.engine
+        .join_channel(b.server(), channel)
+        .expect("B joins the room");
+    let page = wait_page(&mut b.rx, channel, &mut HashSet::new()).await;
+    assert!(page.fast && !page.slow, "over the fast link");
+    let shown: Vec<&ChatMessageView> = page.messages.iter().filter(|m| m.passed_on).collect();
+    assert_eq!(shown.len(), 1, "only the second-hand message is passed on");
+    assert_eq!(shown[0].body, passed);
+    assert_eq!(shown[0].synced_from.as_deref(), Some(a.name.as_str()));
+    // Stored with the marker, so the label survives a restart.
+    let id: i64 = shown[0].id.parse().expect("stored id");
+    let store = mumcord_store::Store::open(&b.dir).expect("B's store");
+    let origins = store.synced_origins(&[id]).expect("origins");
+    assert!(origins[&id].second_hand);
+    a.engine.disconnect(a.server());
+    b.engine.disconnect(b.server());
 }
 
 /// A loopback port that was free a moment ago.
