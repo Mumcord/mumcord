@@ -104,6 +104,11 @@ of the specs and what has shipped.
   (issue #860, milestone 0.11.0, built in phases A to C): one mixed file (default) or one file
   per person, Opus or WAV, never uploaded. Sets Mumble's `recording` flag so everyone sees a REC
   marker, shows that marker for others too, and shows a one-time consent notice.
+- `27-emoji-reactions-specification.md` — emoji picker, `:` suggestions and message reactions
+  (issue #991, milestone 0.12.0, built in phases A to C): one bundled emoji set (Noto Color Emoji
+  as pictures) with CLDR names in every shipped language, reactions as hidden notices between
+  Mumcord clients that never notify, and catching up through the changes list of spec 16. The
+  original Mumble client sees nothing. Needs matching work in mumbot.
 
 ## Current state
 
