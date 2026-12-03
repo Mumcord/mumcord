@@ -229,6 +229,7 @@ mod tests {
                 Command::Show,
                 Command::Hide,
                 Command::ToggleWindow,
+                Command::Open,
             ] {
                 assert!(!needs_microphone(command, state), "{command:?} {state:?}");
             }

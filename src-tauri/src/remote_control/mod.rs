@@ -1,8 +1,9 @@
-//! Remote control from scripts (spec 23, phase A: the command line).
+//! Remote control from scripts (spec 23): the command line and, on Linux and FreeBSD, D-Bus.
 //!
 //! One place holds the rules — the two switches, the rate limits, the safety limit of a remote
-//! push-to-talk hold — and the control channel is a thin door into it. Off by default: while
-//! "Allow remote control" is off nothing listens at all (FR-23.6). Commands that can make the
+//! push-to-talk hold — and the control channel and the D-Bus service are two thin doors into it,
+//! so both always behave the same. Off by default: while
+//! "Allow remote control" is off nothing listens and no D-Bus name is owned (FR-23.6). Commands that can make the
 //! user audible need the second switch "Allow remote commands to open the microphone" (FR-23.8).
 //! Nothing private ever leaves: answers carry only success or a fixed reason, and the log only
 //! the command name, the channel and the result (FR-23.5, FR-23.11).
@@ -10,6 +11,8 @@
 pub mod cli;
 
 mod channel;
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+mod dbus;
 mod host;
 mod protocol;
 mod rules;
@@ -23,12 +26,12 @@ use std::time::{Duration, Instant};
 
 use mumcord_engine::OwnMuteState;
 use mumcord_engine::store::{ServerId, Settings, TalkMode};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Url};
 use tokio::runtime::Handle;
 
 use crate::commands::remote_control::{RemoteControlNotice, RemoteControlState, RemoteNoticeKind};
 use channel::{Handler, Refusal};
-use protocol::{Command, Failure, Response};
+use protocol::{Call, Command, Failure, Response};
 use rules::{Hold, Once, RateLimit, ServerPace, VoiceChange};
 
 /// Shortens the safety limit for tests; it can never extend the configured one (spec 23, §11).
@@ -40,8 +43,26 @@ const LOG_INTERVAL: Duration = Duration::from_secs(10);
 /// Unmute notices within this time collapse into one (FR-23.37).
 const NOTICE_INTERVAL: Duration = Duration::from_secs(10);
 
-/// The channel name in the log.
-const COMMAND_LINE: &str = "command line";
+/// Whether this platform offers the D-Bus door (FR-23.34).
+const HAS_DBUS: bool = cfg!(any(target_os = "linux", target_os = "freebsd"));
+
+/// The door a command came through; the log names it (FR-23.11).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Via {
+    CommandLine,
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    DBus,
+}
+
+impl Via {
+    fn name(self) -> &'static str {
+        match self {
+            Self::CommandLine => "command line",
+            #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+            Self::DBus => "D-Bus",
+        }
+    }
+}
 
 /// Feeds the one push-to-talk switch of the audio pipeline from two sources, the real key and
 /// a remote hold, combined with "or" (FR-23.26). Nothing on the audio path changes.
@@ -89,6 +110,9 @@ trait Host: Send + Sync + 'static {
     /// starts voice (FR-23.20, FR-23.22).
     fn change_voice(&self, change: VoiceChange) -> Result<(), String>;
     fn window(&self, action: WindowAction);
+    /// Hands a `mumble://` or `mumcord://` link to the link handling, which shows the window
+    /// (FR-23.24).
+    fn open_link(&self, link: Url);
     fn state_changed(&self, state: RemoteControlState);
     fn notice(&self, notice: RemoteControlNotice);
 }
@@ -128,6 +152,11 @@ impl Gate {
 struct State {
     gate: Gate,
     listener: Option<channel::Listener>,
+    /// The D-Bus door, started the first time remote control is turned on.
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    dbus: Option<dbus::Service>,
+    /// The D-Bus name is owned and the interface served ("D-Bus: ready").
+    dbus_ready: bool,
     rate: RateLimit,
     pace: ServerPace,
     /// A mute or deafen change waiting for its turn at the server (FR-23.9).
@@ -149,6 +178,7 @@ struct Effects {
     state_changed: bool,
     notice: Option<RemoteControlNotice>,
     window: Option<WindowAction>,
+    link: Option<Url>,
 }
 
 /// Remote control of this Mumcord; managed by the app as `Arc<RemoteControl>`.
@@ -157,6 +187,9 @@ pub struct RemoteControl {
     ptt: Arc<PttSwitch>,
     runtime: Handle,
     listen: Box<Listen>,
+    /// The bus the D-Bus door uses; `None` leaves it out (tests of the command line).
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    bus: Option<dbus::Bus>,
     talk_limit_override_ms: Option<u64>,
     state: Mutex<State>,
 }
@@ -175,6 +208,7 @@ impl RemoteControl {
     fn ui_state_of(state: &State) -> RemoteControlState {
         RemoteControlState {
             command_line_ready: state.listener.is_some(),
+            dbus_ready: HAS_DBUS.then_some(state.dbus_ready),
             talk_held: state.hold.held(),
         }
     }
@@ -194,6 +228,7 @@ impl RemoteControl {
             {
                 state.pending = None;
             }
+            self.switch_dbus(&mut state, gate.enabled);
             if gate.enabled && state.listener.is_none() {
                 let handler: Arc<dyn Handler> = Arc::new(Door(self.clone()));
                 match (self.listen)(&self.runtime, handler) {
@@ -215,9 +250,46 @@ impl RemoteControl {
         self.run(effects);
     }
 
-    /// Runs one command from the channel. `None`: remote control was switched off meanwhile, so
+    /// Starts the D-Bus door the first time remote control is turned on and tells it the main
+    /// switch, so it owns the name exactly while the switch is on (FR-23.6, FR-23.34).
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    fn switch_dbus(self: &Arc<Self>, state: &mut State, enabled: bool) {
+        if enabled
+            && state.dbus.is_none()
+            && let Some(bus) = &self.bus
+        {
+            state.dbus = Some(dbus::Service::start(
+                &self.runtime,
+                Arc::downgrade(self),
+                bus.clone(),
+            ));
+        }
+        if let Some(service) = &state.dbus {
+            service.switch(enabled);
+        }
+    }
+
+    #[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
+    fn switch_dbus(self: &Arc<Self>, _state: &mut State, _enabled: bool) {}
+
+    /// The D-Bus door got or lost its name.
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    fn dbus_ready(&self, ready: bool) {
+        let state = {
+            let mut state = self.lock();
+            if state.dbus_ready == ready {
+                return;
+            }
+            state.dbus_ready = ready;
+            Self::ui_state_of(&state)
+        };
+        self.host.state_changed(state);
+    }
+
+    /// Runs one command from a door. `None`: remote control was switched off meanwhile, so
     /// nobody answers (FR-23.6).
-    fn execute(self: &Arc<Self>, command: Command) -> Option<Response> {
+    fn execute(self: &Arc<Self>, call: Call, via: Via) -> Option<Response> {
+        let command = call.command;
         let now = Instant::now();
         let mut effects = Effects::default();
         let result = {
@@ -229,20 +301,20 @@ impl RemoteControl {
                 if log_once(&mut state.log_busy, now) {
                     tracing::info!(
                         command = command.name(),
-                        channel = COMMAND_LINE,
+                        channel = via.name(),
                         result = Failure::Busy.name(),
                         "remote control (logged once per 10 seconds)"
                     );
                 }
                 return Some(Response::failed(Failure::Busy));
             }
-            let result = self.decide(&mut state, command, now, &mut effects);
+            let result = self.decide(&mut state, call, now, &mut effects);
             let quiet =
                 result == Err(Failure::NotAllowed) && !log_once(&mut state.log_refused, now);
             if !quiet {
                 tracing::info!(
                     command = command.name(),
-                    channel = COMMAND_LINE,
+                    channel = via.name(),
                     result = result.err().map_or("done", Failure::name),
                     "remote control"
                 );
@@ -256,10 +328,11 @@ impl RemoteControl {
     fn decide(
         self: &Arc<Self>,
         state: &mut State,
-        command: Command,
+        call: Call,
         now: Instant,
         effects: &mut Effects,
     ) -> Result<(), Failure> {
+        let command = call.command;
         let engine_state = self.host.own_mute_state();
         let current = state
             .pending
@@ -308,6 +381,16 @@ impl RemoteControl {
             }
             Command::ToggleWindow => {
                 effects.window = Some(WindowAction::Toggle);
+                Ok(())
+            }
+            Command::Open => {
+                // The doors only pass mumble:// and mumcord:// links; it must also parse.
+                let link = call
+                    .link
+                    .filter(|link| protocol::is_openable_link(link))
+                    .and_then(|link| Url::parse(&link).ok())
+                    .ok_or(Failure::BadLink)?;
+                effects.link = Some(link);
                 Ok(())
             }
             Command::Mute
@@ -434,17 +517,21 @@ impl RemoteControl {
         self.run(effects);
     }
 
-    /// Closes the channel and releases a hold when Mumcord quits.
+    /// Closes the channel, releases the D-Bus name and a hold when Mumcord quits.
     fn shut_down(&self) {
         let mut state = self.lock();
         if let Some(listener) = state.listener.take() {
             listener.stop();
         }
+        #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+        if let Some(service) = state.dbus.take() {
+            service.stop();
+        }
         let mut effects = Effects::default();
         self.end_hold(&mut state, &mut effects);
     }
 
-    fn refused(&self, why: Refusal) {
+    fn refused(&self, why: Refusal, via: Via) {
         let now = Instant::now();
         let mut state = self.lock();
         let (slot, message) = match why {
@@ -458,7 +545,7 @@ impl RemoteControl {
             ),
         };
         if log_once(slot, now) {
-            tracing::info!(channel = COMMAND_LINE, "{message}");
+            tracing::info!(channel = via.name(), "{message}");
         }
     }
 
@@ -472,6 +559,9 @@ impl RemoteControl {
         if let Some(action) = effects.window {
             self.host.window(action);
         }
+        if let Some(link) = effects.link {
+            self.host.open_link(link);
+        }
     }
 }
 
@@ -484,15 +574,15 @@ fn log_once(slot: &mut Option<Once>, now: Instant) -> bool {
 struct Door(Arc<RemoteControl>);
 
 impl Handler for Door {
-    fn command(&self, command: Result<Command, Failure>) -> Option<Response> {
-        match command {
-            Ok(command) => self.0.execute(command),
+    fn command(&self, call: Result<Call, Failure>) -> Option<Response> {
+        match call {
+            Ok(call) => self.0.execute(call, Via::CommandLine),
             Err(failure) => Some(Response::failed(failure)),
         }
     }
 
     fn refused(&self, why: Refusal) {
-        self.0.refused(why);
+        self.0.refused(why, Via::CommandLine);
     }
 }
 
@@ -504,6 +594,8 @@ pub fn init(app: &AppHandle, ptt: Arc<PttSwitch>, settings: &Settings) {
         ptt,
         runtime: tauri::async_runtime::handle().inner().clone(),
         listen: Box::new(channel::listen),
+        #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+        bus: Some(dbus::Bus::Session),
         talk_limit_override_ms: std::env::var(TALK_LIMIT_OVERRIDE_ENV)
             .ok()
             .and_then(|v| v.parse().ok()),

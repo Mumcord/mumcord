@@ -149,21 +149,22 @@ mod tests {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
     use super::*;
-    use crate::remote_control::protocol::{self, Command, Failure};
+    use crate::remote_control::protocol::{self, Call, Command, Failure};
 
     #[derive(Default)]
     struct Recorder {
-        commands: Mutex<Vec<Result<Command, Failure>>>,
+        commands: Mutex<Vec<Result<Call, Failure>>>,
         refusals: Mutex<Vec<Refusal>>,
     }
 
     impl Handler for Recorder {
-        fn command(&self, command: Result<Command, Failure>) -> Option<Response> {
-            self.commands.lock().expect("lock").push(command);
-            Some(match command {
+        fn command(&self, command: Result<Call, Failure>) -> Option<Response> {
+            let response = match &command {
                 Ok(_) => Response::OK,
-                Err(failure) => Response::failed(failure),
-            })
+                Err(failure) => Response::failed(*failure),
+            };
+            self.commands.lock().expect("lock").push(command);
+            Some(response)
         }
         fn refused(&self, why: Refusal) {
             self.refusals.lock().expect("lock").push(why);
@@ -185,17 +186,17 @@ mod tests {
         let mode = std::fs::metadata(&path).expect("socket").mode();
         assert_eq!(mode & 0o077, 0, "mode {mode:o}");
 
-        let answer = request_at(&path, &protocol::encode_request(Command::Mute)).await;
+        let answer = request_at(&path, &protocol::encode_request(&Call::new(Command::Mute))).await;
         assert_eq!(answer, Ok(Response::OK));
         assert_eq!(
             *recorder.commands.lock().expect("lock"),
-            [Ok(Command::Mute)]
+            [Ok(Call::new(Command::Mute))]
         );
 
         listener.stop();
         assert!(!path.exists(), "stopping removes the socket");
         assert_eq!(
-            request_at(&path, &protocol::encode_request(Command::Mute)).await,
+            request_at(&path, &protocol::encode_request(&Call::new(Command::Mute))).await,
             Err(ClientError::NotRunning)
         );
     }
@@ -238,14 +239,14 @@ mod tests {
 
         let answer = tokio::time::timeout(
             Duration::from_secs(5),
-            request_at(&path, &protocol::encode_request(Command::Deaf)),
+            request_at(&path, &protocol::encode_request(&Call::new(Command::Deaf))),
         )
         .await
         .expect("answered in time");
         assert_eq!(answer, Ok(Response::OK));
         assert_eq!(
             *recorder.commands.lock().expect("lock"),
-            [Ok(Command::Deaf)],
+            [Ok(Call::new(Command::Deaf))],
             "nothing but the real command ran"
         );
         let mut rest = Vec::new();

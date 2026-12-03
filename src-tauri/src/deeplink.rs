@@ -179,6 +179,12 @@ fn open_urls(app: &AppHandle, urls: &[Url]) {
     }
 }
 
+/// Opens a link sent by remote control (`mumcord rpc open`, D-Bus `OpenUrl`, FR-23.24) exactly
+/// like a link from a later launch: saved servers connect and the window comes to the front.
+pub(crate) fn open_link(app: &AppHandle, link: Url) {
+    open_urls(app, &[link]);
+}
+
 /// What a link leads to, decided from the saved server it names and the running connections.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum LinkPlan {

@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 
-use super::protocol::{self, Command, Failure, MAX_REQUEST, Response};
+use super::protocol::{self, Call, Failure, MAX_REQUEST, Response};
 
 #[cfg(unix)]
 mod unix;
@@ -30,9 +30,9 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(1);
 
 /// What the channel hands to the remote-control rules.
 pub trait Handler: Send + Sync + 'static {
-    /// A request from this user: the command, or why it is not one this version knows.
+    /// A request from this user: the call, or why it is not one this version knows.
     /// `None` closes the connection without an answer.
-    fn command(&self, command: Result<Command, Failure>) -> Option<Response>;
+    fn command(&self, call: Result<Call, Failure>) -> Option<Response>;
     /// A connection that was dropped without an answer.
     fn refused(&self, why: Refusal);
 }
@@ -63,11 +63,11 @@ async fn serve<S: AsyncRead + AsyncWrite + Unpin>(mut stream: S, handler: &Arc<d
             return;
         }
     };
-    let Some(command) = protocol::decode_request(&line) else {
+    let Some(call) = protocol::decode_request(&line) else {
         handler.refused(Refusal::Malformed);
         return;
     };
-    let Some(response) = handler.command(command) else {
+    let Some(response) = handler.command(call) else {
         return;
     };
     let answer = protocol::encode_response(response);

@@ -14,6 +14,7 @@ struct Fake {
     changes: Mutex<Vec<VoiceChange>>,
     notices: Mutex<Vec<RemoteControlNotice>>,
     windows: Mutex<Vec<WindowAction>>,
+    links: Mutex<Vec<String>>,
     talking: AtomicBool,
 }
 
@@ -34,6 +35,9 @@ impl Host for FakeHost {
     }
     fn window(&self, action: WindowAction) {
         self.0.windows.lock().expect("lock").push(action);
+    }
+    fn open_link(&self, link: Url) {
+        self.0.links.lock().expect("lock").push(link.into());
     }
     fn state_changed(&self, _state: RemoteControlState) {}
     fn notice(&self, notice: RemoteControlNotice) {
@@ -63,22 +67,35 @@ fn settings(enabled: bool, microphone: bool) -> Settings {
 }
 
 fn setup(settings: &Settings, limit_ms: Option<u64>) -> Setup {
+    setup_with(settings, limit_ms, |_| {})
+}
+
+/// As [`setup`], with `configure` adjusting remote control before the settings apply.
+fn setup_with(
+    settings: &Settings,
+    limit_ms: Option<u64>,
+    configure: impl FnOnce(&mut RemoteControl),
+) -> Setup {
     let dir = tempfile::tempdir().expect("temp dir");
     let socket = dir.path().join("rpc.sock");
     let fake = Arc::new(Fake::default());
     *fake.voice_server.lock().expect("lock") = Some(1);
     let talking = fake.clone();
     let path = socket.clone();
-    let remote = Arc::new(RemoteControl {
+    let mut remote = RemoteControl {
         host: Box::new(FakeHost(fake.clone())),
         ptt: Arc::new(PttSwitch::new(move |open| {
             talking.talking.store(open, Ordering::SeqCst);
         })),
         runtime: Handle::current(),
         listen: Box::new(move |runtime, handler| channel::bind(runtime, &path, handler)),
+        #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+        bus: None,
         talk_limit_override_ms: limit_ms,
         state: Mutex::new(State::default()),
-    });
+    };
+    configure(&mut remote);
+    let remote = Arc::new(remote);
     remote.apply_settings(settings);
     Setup {
         _dir: dir,
@@ -89,12 +106,16 @@ fn setup(settings: &Settings, limit_ms: Option<u64>) -> Setup {
 }
 
 impl Setup {
-    async fn send(&self, command: Command) -> Result<Response, ClientError> {
-        channel::request_at(&self.socket, &protocol::encode_request(command)).await
+    async fn send(&self, call: &Call) -> Result<Response, ClientError> {
+        channel::request_at(&self.socket, &protocol::encode_request(call)).await
     }
 
     async fn exit(&self, command: Command) -> i32 {
-        match self.send(command).await {
+        self.exit_call(&Call::new(command)).await
+    }
+
+    async fn exit_call(&self, call: &Call) -> i32 {
+        match self.send(call).await {
             Ok(response) => protocol::Exit::from_response(response).code(),
             Err(ClientError::NotRunning) => protocol::Exit::NotRunning.code(),
             Err(ClientError::NoAnswer) => protocol::Exit::NoAnswer.code(),
@@ -368,6 +389,41 @@ async fn window_commands_reach_the_window() {
     );
 }
 
+#[tokio::test(flavor = "multi_thread")]
+async fn open_hands_a_mumble_link_to_the_link_handling() {
+    let s = setup(&settings(true, false), None);
+    let open = |link: &str| Call {
+        command: Command::Open,
+        link: Some(link.to_owned()),
+    };
+    assert_eq!(
+        s.exit_call(&open("mumble://localhost:64738/Lobby")).await,
+        0,
+        "only the main switch is needed (AC-23.24)"
+    );
+    assert_eq!(
+        s.exit_call(&open("https://example.org")).await,
+        2,
+        "not one of the two link types"
+    );
+    assert_eq!(
+        *s.fake.links.lock().expect("lock"),
+        ["mumble://localhost:64738/Lobby"]
+    );
+    assert!(
+        s.fake.windows.lock().expect("lock").is_empty(),
+        "the link handling shows the window itself"
+    );
+
+    s.remote.apply_settings(&settings(false, false));
+    assert_eq!(
+        s.exit_call(&open("mumble://localhost/")).await,
+        3,
+        "off means off"
+    );
+    assert_eq!(s.fake.links.lock().expect("lock").len(), 1);
+}
+
 #[test]
 fn the_microphone_is_open_while_the_key_or_the_remote_hold_is_down() {
     let open = Arc::new(AtomicBool::new(false));
@@ -397,4 +453,268 @@ fn the_switches_are_off_by_default() {
     assert!(!gate.microphone, "the microphone switch is off by default");
     assert!(gate.notice);
     assert_eq!(gate.limit_secs, rules::DEFAULT_TALK_LIMIT_SECS);
+}
+
+/// The D-Bus door on a private session bus of its own, as `dbus-run-session` gives one
+/// (AC-23.22 – AC-23.25).
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+mod over_dbus {
+    use std::io::{BufRead, BufReader};
+    use std::process::{Child, Stdio};
+
+    use zbus::Connection;
+    use zbus::fdo::{DBusProxy, IntrospectableProxy};
+
+    use super::*;
+
+    /// A private session bus; `None` where `dbus-daemon` is not installed.
+    struct PrivateBus {
+        daemon: Child,
+        address: String,
+    }
+
+    impl PrivateBus {
+        fn start() -> Option<Self> {
+            let mut daemon = std::process::Command::new("dbus-daemon")
+                .args(["--session", "--nofork", "--print-address=1"])
+                .stdout(Stdio::piped())
+                .stderr(Stdio::null())
+                .spawn()
+                .ok()?;
+            let mut address = String::new();
+            BufReader::new(daemon.stdout.take()?)
+                .read_line(&mut address)
+                .ok()?;
+            let address = address.trim().to_owned();
+            if address.is_empty() {
+                let _ = daemon.kill();
+                return None;
+            }
+            Some(Self { daemon, address })
+        }
+
+        async fn client(&self) -> Connection {
+            zbus::connection::Builder::address(self.address.as_str())
+                .build()
+                .await
+                .expect("connects to the private bus")
+        }
+    }
+
+    impl Drop for PrivateBus {
+        fn drop(&mut self) {
+            let _ = self.daemon.kill();
+            let _ = self.daemon.wait();
+        }
+    }
+
+    fn private_bus() -> Option<PrivateBus> {
+        let bus = PrivateBus::start();
+        if bus.is_none() {
+            eprintln!("skipped: dbus-daemon is not installed");
+        }
+        bus
+    }
+
+    fn on_bus(bus: &PrivateBus, settings: &Settings, limit_ms: Option<u64>) -> Setup {
+        let address = bus.address.clone();
+        setup_with(settings, limit_ms, move |remote| {
+            remote.bus = Some(dbus::Bus::Address(address));
+        })
+    }
+
+    async fn has_owner(client: &Connection) -> bool {
+        DBusProxy::new(client)
+            .await
+            .expect("bus proxy")
+            .name_has_owner(dbus::NAME.try_into().expect("name"))
+            .await
+            .expect("asks the bus")
+    }
+
+    /// Waits until the D-Bus status of the settings card is `ready`.
+    async fn wait_ready(s: &Setup, ready: bool) {
+        for _ in 0..100 {
+            if s.remote.ui_state().dbus_ready == Some(ready) {
+                return;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        panic!("D-Bus did not become ready={ready}");
+    }
+
+    /// Calls a method; `Err` carries the D-Bus error name.
+    async fn call<B>(client: &Connection, method: &str, body: &B) -> Result<(), String>
+    where
+        B: serde::Serialize + zbus::zvariant::DynamicType,
+    {
+        match client
+            .call_method(
+                Some(dbus::NAME),
+                dbus::PATH,
+                Some(dbus::INTERFACE),
+                method,
+                body,
+            )
+            .await
+        {
+            Ok(_) => Ok(()),
+            Err(zbus::Error::MethodError(name, _, _)) => Err(name.to_string()),
+            // Standard errors come back decoded.
+            Err(zbus::Error::FDO(e)) => Err(zbus::DBusError::name(&*e).to_string()),
+            Err(e) => panic!("{method}: {e}"),
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn the_name_is_owned_exactly_while_the_main_switch_is_on() {
+        let Some(bus) = private_bus() else { return };
+        let client = bus.client().await;
+        let s = on_bus(&bus, &Settings::default(), None);
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        assert!(!has_owner(&client).await, "off: no owner (AC-23.22)");
+        assert_eq!(s.remote.ui_state().dbus_ready, Some(false));
+
+        s.remote.apply_settings(&settings(true, false));
+        wait_ready(&s, true).await;
+        assert!(has_owner(&client).await, "on: owned");
+        let xml = IntrospectableProxy::builder(&client)
+            .destination(dbus::NAME)
+            .path(dbus::PATH)
+            .build()
+            .await
+            .expect("proxy")
+            .introspect()
+            .await
+            .expect("introspectable");
+        for method in [
+            "Mute",
+            "Unmute",
+            "ToggleMute",
+            "Deafen",
+            "Undeafen",
+            "ToggleDeafen",
+            "StartTalking",
+            "StopTalking",
+            "ShowWindow",
+            "HideWindow",
+            "ToggleWindow",
+            "OpenUrl",
+        ] {
+            assert!(
+                xml.contains(&format!("<method name=\"{method}\"")),
+                "{method} in {xml}"
+            );
+        }
+        assert!(xml.contains(dbus::INTERFACE));
+
+        s.remote.apply_settings(&settings(false, false));
+        wait_ready(&s, false).await;
+        assert!(!has_owner(&client).await, "off releases the name at once");
+
+        s.remote.apply_settings(&settings(true, false));
+        wait_ready(&s, true).await;
+        assert!(has_owner(&client).await, "and on owns it again");
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn methods_follow_the_rules_of_the_command_line() {
+        let Some(bus) = private_bus() else { return };
+        let client = bus.client().await;
+        let s = on_bus(&bus, &settings(true, false), Some(300));
+        wait_ready(&s, true).await;
+
+        assert_eq!(call(&client, "Mute", &()).await, Ok(()));
+        assert!(s.voice().muted, "AC-23.23");
+        let not_allowed = Err(format!("{}.Error.NotAllowed", dbus::INTERFACE));
+        for method in ["Unmute", "Undeafen", "StartTalking", "ToggleMute"] {
+            assert_eq!(call(&client, method, &()).await, not_allowed, "{method}");
+        }
+        assert!(s.voice().muted, "refusals change nothing");
+        assert_eq!(call(&client, "StopTalking", &()).await, Ok(()));
+        for method in ["ShowWindow", "HideWindow", "ToggleWindow"] {
+            assert_eq!(call(&client, method, &()).await, Ok(()), "{method}");
+        }
+        assert_eq!(
+            *s.fake.windows.lock().expect("lock"),
+            [WindowAction::Show, WindowAction::Hide, WindowAction::Toggle]
+        );
+
+        s.remote.apply_settings(&settings(true, true));
+        s.set_voice(OwnMuteState::default());
+        assert_eq!(call(&client, "StartTalking", &()).await, Ok(()));
+        assert!(s.talking() && s.held());
+        assert_eq!(call(&client, "StopTalking", &()).await, Ok(()));
+        assert!(!s.talking());
+        assert_eq!(call(&client, "StartTalking", &()).await, Ok(()));
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        assert!(!s.talking(), "the safety limit applies to D-Bus too");
+
+        s.remote.apply_settings(&Settings {
+            talk_mode: TalkMode::VoiceActivation,
+            ..settings(true, true)
+        });
+        assert_eq!(
+            call(&client, "StartTalking", &()).await,
+            Err(format!("{}.Error.NotApplicable", dbus::INTERFACE))
+        );
+        *s.fake.voice_server.lock().expect("lock") = None;
+        s.remote.apply_settings(&settings(true, true));
+        assert_eq!(
+            call(&client, "StartTalking", &()).await,
+            Err(format!("{}.Error.NotInVoice", dbus::INTERFACE))
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn open_url_takes_only_mumble_links() {
+        let Some(bus) = private_bus() else { return };
+        let client = bus.client().await;
+        let s = on_bus(&bus, &settings(true, false), None);
+        wait_ready(&s, true).await;
+        assert_eq!(
+            call(&client, "OpenUrl", &("https://example.org",)).await,
+            Err("org.freedesktop.DBus.Error.InvalidArgs".to_owned()),
+            "AC-23.24"
+        );
+        assert!(s.fake.links.lock().expect("lock").is_empty());
+        assert_eq!(
+            call(&client, "OpenUrl", &("mumble://localhost/Lobby",)).await,
+            Ok(())
+        );
+        assert_eq!(
+            *s.fake.links.lock().expect("lock"),
+            ["mumble://localhost/Lobby"]
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_taken_name_leaves_the_command_line_working() {
+        let Some(bus) = private_bus() else { return };
+        let squatter = bus.client().await;
+        squatter
+            .request_name(dbus::NAME)
+            .await
+            .expect("the helper takes the name first");
+        let s = on_bus(&bus, &settings(true, false), None);
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        assert_eq!(
+            s.remote.ui_state().dbus_ready,
+            Some(false),
+            "D-Bus: not available (AC-23.25)"
+        );
+        assert!(s.remote.ui_state().command_line_ready);
+        assert_eq!(s.exit(Command::Mute).await, 0, "the command line works");
+        let owner = DBusProxy::new(&squatter)
+            .await
+            .expect("bus proxy")
+            .get_name_owner(dbus::NAME.try_into().expect("name"))
+            .await
+            .expect("owned");
+        assert_eq!(
+            owner.as_str(),
+            squatter.unique_name().expect("unique name").as_str(),
+            "nothing was taken from the helper"
+        );
+    }
 }

@@ -1,8 +1,8 @@
 //! The commands, the wire format of the control channel and the exit codes (FR-23.12,
 //! FR-23.16, FR-23.19).
 //!
-//! The wire format is internal: one line of JSON per request (`{"v":1,"cmd":"togglemute"}`) and
-//! one per answer (`{"ok":true}` or `{"ok":false,"error":"not_allowed"}`). Scripts use the
+//! The wire format is internal: one line of JSON per request (`{"v":1,"cmd":"togglemute"}`,
+//! `{"v":1,"cmd":"open","link":"mumble://…"}`) and one per answer (`{"ok":true}` or `{"ok":false,"error":"not_allowed"}`). Scripts use the
 //! command line, never the socket directly.
 
 use serde::{Deserialize, Serialize};
@@ -13,7 +13,8 @@ pub const VERSION: u32 = 1;
 /// Largest accepted request, newline included (FR-23.10).
 pub const MAX_REQUEST: usize = 4 * 1024;
 
-/// One remote command. The names are exactly Mumble's `rpc` names, plus the window commands.
+/// One remote command. The names are exactly Mumble's `rpc` names, plus the window commands and
+/// `open`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Command {
     Mute,
@@ -27,10 +28,11 @@ pub enum Command {
     Show,
     Hide,
     ToggleWindow,
+    Open,
 }
 
 impl Command {
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 12] = [
         Self::Mute,
         Self::Unmute,
         Self::ToggleMute,
@@ -42,6 +44,7 @@ impl Command {
         Self::Show,
         Self::Hide,
         Self::ToggleWindow,
+        Self::Open,
     ];
 
     pub fn name(self) -> &'static str {
@@ -57,7 +60,13 @@ impl Command {
             Self::Show => "show",
             Self::Hide => "hide",
             Self::ToggleWindow => "togglewindow",
+            Self::Open => "open",
         }
+    }
+
+    /// `open` is the only command with an argument: the link.
+    pub fn takes_link(self) -> bool {
+        self == Self::Open
     }
 
     /// The command with exactly this name; no aliases, no other spelling.
@@ -85,6 +94,7 @@ impl Command {
             Self::Show => "Bring the main window to the front",
             Self::Hide => "Hide the main window",
             Self::ToggleWindow => "Show the window if hidden, hide it if shown",
+            Self::Open => "Open a mumble:// link: connect or join, and show the window",
         }
     }
 }
@@ -93,6 +103,31 @@ impl Command {
 pub struct Request {
     pub v: u32,
     pub cmd: String,
+    /// The link of `open`; never logged, it can hold a password.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub link: Option<String>,
+}
+
+/// A decoded request: the command and, for `open`, its link.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Call {
+    pub command: Command,
+    pub link: Option<String>,
+}
+
+impl Call {
+    pub fn new(command: Command) -> Self {
+        Self {
+            command,
+            link: None,
+        }
+    }
+}
+
+/// Whether `link` is one `open` hands on: a `mumble://` or `mumcord://` link (FR-23.24).
+pub fn is_openable_link(link: &str) -> bool {
+    let lower = link.get(..10).unwrap_or(link).to_ascii_lowercase();
+    lower.starts_with("mumble://") || lower.starts_with("mumcord://")
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -125,6 +160,8 @@ pub enum Failure {
     NotInVoice,
     NotApplicable,
     Busy,
+    /// `open` with something other than a `mumble://` or `mumcord://` link.
+    BadLink,
     /// Also stands for any reason a newer Mumcord may add later.
     #[serde(other)]
     Internal,
@@ -140,26 +177,39 @@ impl Failure {
             Self::NotInVoice => "not in voice",
             Self::NotApplicable => "not applicable",
             Self::Busy => "busy",
+            Self::BadLink => "not a mumble:// link",
         }
     }
 }
 
-/// Decodes one request line into a command. `None` for anything that is not a request at all
-/// (it is dropped without an answer, FR-23.10); `Err` for a well-formed request naming a
-/// command this version does not know (FR-23.19).
-pub fn decode_request(line: &[u8]) -> Option<Result<Command, Failure>> {
+/// Decodes one request line into a call. `None` for anything that is not a request at all (it
+/// is dropped without an answer, FR-23.10); `Err` for a well-formed request naming a command
+/// this version does not know (FR-23.19) or with the wrong argument.
+pub fn decode_request(line: &[u8]) -> Option<Result<Call, Failure>> {
     let request: Request = serde_json::from_slice(line).ok()?;
     if request.v == 0 {
         return None;
     }
-    Some(Command::parse(&request.cmd).ok_or(Failure::UnknownCommand))
+    let Some(command) = Command::parse(&request.cmd) else {
+        return Some(Err(Failure::UnknownCommand));
+    };
+    Some(match (command.takes_link(), request.link) {
+        (true, Some(link)) if is_openable_link(&link) => Ok(Call {
+            command,
+            link: Some(link),
+        }),
+        (true, _) => Err(Failure::BadLink),
+        (false, None) => Ok(Call::new(command)),
+        (false, Some(_)) => Err(Failure::UnknownCommand),
+    })
 }
 
-/// The request line for `command`, newline included.
-pub fn encode_request(command: Command) -> Vec<u8> {
+/// The request line for `call`, newline included.
+pub fn encode_request(call: &Call) -> Vec<u8> {
     let mut line = serde_json::to_vec(&Request {
         v: VERSION,
-        cmd: command.name().to_owned(),
+        cmd: call.command.name().to_owned(),
+        link: call.link.clone(),
     })
     .unwrap_or_default();
     line.push(b'\n');
@@ -216,7 +266,7 @@ impl Exit {
         }
         match response.error.unwrap_or(Failure::Internal) {
             Failure::Internal => Self::Internal,
-            Failure::UnknownCommand => Self::Usage,
+            Failure::UnknownCommand | Failure::BadLink => Self::Usage,
             Failure::NotAllowed => Self::NotAllowed,
             Failure::NotInVoice => Self::NotInVoice,
             Failure::NotApplicable => Self::NotApplicable,
@@ -228,12 +278,17 @@ impl Exit {
 /// `mumcord rpc --help`.
 pub fn rpc_help() -> String {
     let mut text = String::from(
-        "Usage: mumcord rpc <command>\n\n\
+        "Usage: mumcord rpc <command> [argument]\n\n\
          Sends a command to the running Mumcord of this user on this computer.\n\
          Turn it on first: Settings → Remote control.\n\nCommands:\n",
     );
     for command in Command::ALL {
-        text.push_str(&format!("  {:<14}{}\n", command.name(), command.help()));
+        let name = if command.takes_link() {
+            format!("{} <link>", command.name())
+        } else {
+            command.name().to_owned()
+        };
+        text.push_str(&format!("  {name:<14}{}\n", command.help()));
     }
     text.push_str("\nExit codes:\n");
     for (code, meaning) in [
@@ -266,11 +321,17 @@ mod tests {
     fn every_command_round_trips_by_its_exact_name() {
         for command in Command::ALL {
             assert_eq!(Command::parse(command.name()), Some(command));
-            let line = encode_request(command);
+            let call = Call {
+                command,
+                link: command
+                    .takes_link()
+                    .then(|| "mumble://example.org/".to_owned()),
+            };
+            let line = encode_request(&call);
             assert!(line.ends_with(b"\n"));
-            assert_eq!(decode_request(line.trim_ascii_end()), Some(Ok(command)));
+            assert_eq!(decode_request(line.trim_ascii_end()), Some(Ok(call)));
         }
-        for wrong in ["Mute", "toggle-mute", "status", "open", "", " mute"] {
+        for wrong in ["Mute", "toggle-mute", "status", "OPEN", "", " mute"] {
             assert_eq!(Command::parse(wrong), None, "{wrong:?}");
         }
     }
@@ -300,8 +361,51 @@ mod tests {
         );
         assert_eq!(
             decode_request(b"{\"v\":2,\"cmd\":\"mute\",\"extra\":1}"),
-            Some(Ok(Command::Mute)),
+            Some(Ok(Call::new(Command::Mute))),
             "known commands keep working across versions"
+        );
+    }
+
+    #[test]
+    fn open_takes_exactly_one_mumble_or_mumcord_link() {
+        let open = |link: &str| {
+            decode_request(
+                &serde_json::to_vec(&Request {
+                    v: 1,
+                    cmd: "open".to_owned(),
+                    link: Some(link.to_owned()),
+                })
+                .expect("encodes"),
+            )
+        };
+        for link in [
+            "mumble://example.org/Lobby",
+            "MUMBLE://example.org",
+            "mumcord://plugins/example",
+        ] {
+            assert!(matches!(open(link), Some(Ok(_))), "{link}");
+        }
+        for link in [
+            "https://example.org",
+            "mumble:example.org",
+            "",
+            "file:///etc/passwd",
+        ] {
+            assert_eq!(open(link), Some(Err(Failure::BadLink)), "{link}");
+        }
+        assert_eq!(
+            decode_request(b"{\"v\":1,\"cmd\":\"open\"}"),
+            Some(Err(Failure::BadLink)),
+            "open needs its link"
+        );
+        assert_eq!(
+            decode_request(b"{\"v\":1,\"cmd\":\"mute\",\"link\":\"mumble://x\"}"),
+            Some(Err(Failure::UnknownCommand)),
+            "no other command takes an argument"
+        );
+        assert_eq!(
+            Exit::from_response(Response::failed(Failure::BadLink)),
+            Exit::Usage
         );
     }
 

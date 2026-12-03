@@ -1,6 +1,6 @@
-//! Remote control as the window sees it (spec 23): whether the command line is ready, whether
-//! push-to-talk is held by a remote command, and the passive notices. The window never talks to
-//! the control channel itself.
+//! Remote control as the window sees it (spec 23): whether the command line and D-Bus are ready,
+//! whether push-to-talk is held by a remote command, and the passive notices. The window never
+//! talks to the control channel or the D-Bus service itself.
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -16,6 +16,9 @@ pub struct RemoteControlState {
     /// "Command line: ready": the control channel is open. False while remote control is off
     /// or the channel could not be created.
     pub command_line_ready: bool,
+    /// "D-Bus: ready": the D-Bus name is owned. `None` where there is no D-Bus (Windows, macOS),
+    /// so the window leaves that part out.
+    pub dbus_ready: Option<bool>,
     /// Push-to-talk is held by a remote command right now (the "Remote" marker, FR-23.37).
     pub talk_held: bool,
 }

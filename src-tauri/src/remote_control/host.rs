@@ -2,7 +2,7 @@
 
 use mumcord_engine::store::ServerId;
 use mumcord_engine::{Engine, OwnMuteState};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Url};
 use tauri_specta::Event;
 
 use super::rules::VoiceChange;
@@ -45,6 +45,10 @@ impl Host for AppHost {
         } else {
             window::show(app);
         }
+    }
+
+    fn open_link(&self, link: Url) {
+        crate::deeplink::open_link(&self.0, link);
     }
 
     fn state_changed(&self, state: RemoteControlState) {
