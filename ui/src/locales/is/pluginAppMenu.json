@@ -1,0 +1,9 @@
+{
+  "pluginsGroup": "Viðbætur",
+  "moreItems": "Fleiri viðbætur",
+  "subline": "{{plugin}} · Óopinber",
+  "sublineOfficial": "{{plugin}}",
+  "footer": "Atriði viðbóta sýna alltaf nafn viðbótarinnar. Sýslaðu með þau í Stillingar → Viðbætur.",
+  "paletteItem": "{{plugin}}: {{label}}",
+  "disabledRestarting": "Endurræsist eftir vandamál, reyndu aftur eftir augnablik"
+}

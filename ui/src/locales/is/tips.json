@@ -1,0 +1,53 @@
+{
+  "label": "Aaron, ábendingahjálparinn",
+  "greeting": {
+    "title": "Hæ, ég er Aaron!",
+    "body": "Ég er axolotl og rata um Mumcord. Viltu stutta kynnisferð? Hún tekur um mínútu. Ef ekki núna finnurðu mig í Stillingar → Um → Ábendingar.",
+    "start": "Sýndu mér",
+    "later": "Ekki núna"
+  },
+  "progress": "Ábending {{current}} af {{total}}",
+  "back": "Til baka",
+  "next": "Áfram",
+  "done": "Lokið",
+  "skip": "Sleppa kynnisferð",
+  "close": "Loka ábendingum",
+  "tips": {
+    "servers": {
+      "title": "Netþjónarnir þínir",
+      "body": "Stikan lengst til vinstri geymir netþjónana þína. Bættu einum við með + eða finndu opinbera netþjóna með stækkunarglerinu. Þú getur verið tengd(ur) við marga netþjóna í einu."
+    },
+    "channels": {
+      "title": "Rásir",
+      "body": "Tvísmelltu á rás til að ganga í hana fyrir tal. Einn smellur sýnir spjall hennar án þess að ganga í, og Fylgja heldur þér upplýstri/upplýstum um hana."
+    },
+    "talk": {
+      "title": "Hvernig þú talar",
+      "body": "Push-to-talk eða raddvirkjun? Veldu í Stillingar → Rödd og hljóð, eða opnaðu Raddstillingar… með litlu örinni við hljóðnemann. Push-to-talk virkar líka með músarhnöppum."
+    },
+    "panel": {
+      "title": "Notendaspjaldið þitt",
+      "body": "Neðst til vinstri þaggarðu hljóðnemann, tekur af hljóð, kveikir á myndavélinni eða leggur á. Litlu örvarnar við þá opna fleiri valkosti."
+    },
+    "search": {
+      "title": "Finndu hvað sem er",
+      "body": "Ýttu á {{key}} til að finna fólk og rásir, líka á stórum netþjónum."
+    },
+    "chat": {
+      "title": "Spjall",
+      "body": "Svaraðu skilaboðum, vitnaðu í þau, @nefndu fólk og deildu myndum og skrám. Sniðhnapparnir birtast á meðan þú skrifar."
+    },
+    "apps": {
+      "title": "Forrit",
+      "body": "Hnappurinn Forrit í skilaboðastikunni hefur skjádeilingu, sameiginlegt áhorf eða myndavélina. Viðbætur bæta fleiru við."
+    },
+    "themes": {
+      "title": "Útlitið þitt",
+      "body": "Tannhjólið neðst til vinstri skiptir á milli dökks og ljóss. Stillingar → Útlit hefur fleiri þemu, og netþjónn getur fengið sitt eigið: hægrismelltu á hann og veldu Þema."
+    },
+    "end": {
+      "title": "Þetta er allt!",
+      "body": "Skemmtu þér í Mumcord. Þú getur kallað á mig hvenær sem er í Stillingar → Um → Ábendingar."
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "region": "Hliðarspjald {{plugin}}",
+  "close": "Loka hliðarspjaldi {{plugin}}",
+  "resize": "Breyta stærð hliðarspjalds {{plugin}}",
+  "failed": "Ekki tókst að loka hliðarspjaldi {{plugin}}. Reyndu aftur.",
+  "options": "Valkostir {{plugin}}",
+  "details": "Upplýsingar um viðbót",
+  "closePanel": "Loka spjaldi"
+}
