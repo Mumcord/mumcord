@@ -102,12 +102,15 @@ impl Strings {
         strings
     }
 
-    /// Switches the language. `de-AT` tries `de-at`, then `de`, then `en`.
+    /// Switches the language. `de-AT` tries `de-at`, then `de`, then `en`. Traditional Chinese
+    /// (`zh-TW`) skips Simplified `zh`, which a Traditional Chinese reader is not served by.
     pub fn set_language(&mut self, tag: &str) {
         let mut chain = Vec::new();
         let mut current = normalise(tag);
+        let traditional = is_traditional_chinese(&current);
         loop {
-            if !current.is_empty() && !chain.contains(&current) {
+            if !current.is_empty() && !chain.contains(&current) && !(traditional && current == "zh")
+            {
                 chain.push(current.clone());
             }
             match current.rfind('-') {
@@ -322,6 +325,14 @@ pub fn plural_category(tag: &str, count: u64) -> &'static str {
 }
 
 /// `de_AT` and `DE-at` both become `de-at`.
+/// A normalised Chinese tag with a Traditional script or region: `zh-hant`, `zh-tw`, `zh-hk`, `zh-mo`.
+fn is_traditional_chinese(tag: &str) -> bool {
+    let mut subtags = tag.split('-');
+    subtags.next() == Some("zh")
+        && !tag.split('-').any(|s| s == "hans")
+        && subtags.any(|s| ["hant", "tw", "hk", "mo"].contains(&s))
+}
+
 fn normalise(tag: &str) -> String {
     tag.trim().replace('_', "-").to_ascii_lowercase()
 }
@@ -391,6 +402,24 @@ mod tests {
         assert_eq!(s.t_with("hi", &[("name", "Ada")]), "Hallo Ada!");
         s.set_language("fr");
         assert_eq!(s.t_with("hi", &[("name", "Ada")]), "Hello Ada!");
+    }
+
+    #[test]
+    fn traditional_chinese_skips_simplified() {
+        let mut s = Strings::new(&[
+            ("en", EN),
+            ("zh", r#"{"hi":"你好 {{name}}!","only_zh":"简体"}"#),
+            ("zh-TW", r#"{"hi":"您好 {{name}}！"}"#),
+        ]);
+        s.set_language("zh-TW");
+        assert_eq!(s.t_with("hi", &[("name", "Ada")]), "您好 Ada！");
+        assert_eq!(s.t("only_zh"), "only_zh");
+        s.set_language("zh-Hant");
+        assert_eq!(s.t_with("hi", &[("name", "Ada")]), "Hello Ada!");
+        s.set_language("zh-Hans-TW");
+        assert_eq!(s.t("only_zh"), "简体");
+        s.set_language("zh-CN");
+        assert_eq!(s.t("only_zh"), "简体");
     }
 
     #[test]
@@ -579,6 +608,7 @@ mod tests {
             ),
             ("zh", &[(0, "other"), (1, "other"), (2, "other")]),
             ("zh-CN", &[(1, "other")]),
+            ("zh-TW", &[(0, "other"), (1, "other"), (2, "other")]),
             ("tlh", &[(0, "other"), (1, "other"), (2, "other")]),
             ("hi", &[(0, "one"), (1, "one"), (2, "other"), (21, "other")]),
             ("hi-IN", &[(0, "one"), (5, "other")]),

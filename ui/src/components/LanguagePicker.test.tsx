@@ -39,6 +39,8 @@ describe("language filter", () => {
     expect(codes("japanese")).toEqual(["ja"]);
     expect(codes("한국어")).toEqual(["ko"]);
     expect(codes("korean")).toEqual(["ko"]);
+    expect(codes("繁體")).toEqual(["zh-TW"]);
+    expect(codes("taiwan")).toEqual(["zh-TW"]);
     // Gaeilge starts with "ga"; Hungarian, Klingon (tlhIngan) and Bulgarian only contain it.
     expect(codes("ga")).toEqual(["ga", "hu", "tlh", "bg"]);
   });

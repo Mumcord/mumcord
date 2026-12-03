@@ -1,0 +1,23 @@
+{
+  "title": "透過中繼傳送外掛程式資料",
+  "switchLabel": "允許外掛程式使用伺服器的中繼",
+  "switchText": "你允許的外掛程式可以透過伺服器社群的中繼，更快傳送較大的資料（遊戲動作、繪圖）。採用端對端加密：中繼無法讀取內容。沒有中繼時，它們會改用較慢的 Mumble 連線。",
+  "servers": "你的伺服器",
+  "serverAllows": "{{server}} · 中繼允許外掛程式資料",
+  "serverAllowsRate": "每個外掛程式最高 {{rate}} kbit/s",
+  "serverDenies": "{{server}} · 中繼不允許外掛程式資料",
+  "serverNone": "{{server}} · 沒有中繼",
+  "mumbleOnly": "僅限 Mumble 連線",
+  "plugins": "允許使用的外掛程式",
+  "pluginUsed": "非官方 · 本次工作階段 {{size}}",
+  "pluginUsedOfficial": "官方 · 本次工作階段 {{size}}",
+  "mayUse": "{{plugin}} 可以使用中繼",
+  "officialNone": "官方 · 未要求中繼資料",
+  "noPlugins": "沒有外掛程式要求中繼資料。",
+  "sounds": {
+    "title": "外掛程式音效",
+    "volume": "外掛程式音效音量",
+    "mute": "將外掛程式音效靜音",
+    "text": "外掛程式附帶的短音效。音量和靜音設定會套用到所有外掛程式。"
+  }
+}

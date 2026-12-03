@@ -1,0 +1,44 @@
+{
+  "tab": { "tabsLabel": "成員欄", "members": "成員", "activity": "動態" },
+  "you": "你",
+  "selfName": "你的",
+  "someone": "某人",
+  "verb": {
+    "connected": "已連線",
+    "disconnected": "已中斷連線",
+    "moved": "已切換頻道",
+    "screenShareStarted": "開始了螢幕分享",
+    "screenShareStopped": "停止了螢幕分享",
+    "watchPartyStarted": "開始了一起看",
+    "watchPartyStopped": "停止了一起看",
+    "pluginActivityStarted": "啟動了 {{plugin}}",
+    "pluginActivityStopped": "停止了 {{plugin}}",
+    "pluginEvent": "「{{text}}」",
+    "kicked": "被踢出",
+    "banned": "被封鎖",
+    "kickedBy": "被 {{name}} 踢出",
+    "bannedBy": "被 {{name}} 封鎖"
+  },
+  "channel": "# {{channel}}",
+  "plugin": "外掛程式",
+  "live": "直播",
+  "watch": "觀看",
+  "join": "加入",
+  "today": "今天",
+  "yesterday": "昨天",
+  "empty": "尚無動態。",
+  "rowLabel": {
+    "screenShare": "{{action}} {{name}} 的螢幕分享",
+    "watchParty": "{{action}} {{name}} 的一起看",
+    "pluginActivity": "{{action}} {{name}} 的 {{plugin}}",
+    "pluginEvent": "{{action}} {{plugin}}"
+  },
+  "joinPartyFailed": "無法加入一起看。",
+  "joinActivityFailed": "無法加入外掛程式活動。",
+  "earlier": "更早",
+  "earlierLabel": "更早，本次工作階段之前",
+  "notice": {
+    "body": "{{name}} {{action}}",
+    "bodyInChannel": "{{name}} 在 #{{channel}} {{action}}"
+  }
+}

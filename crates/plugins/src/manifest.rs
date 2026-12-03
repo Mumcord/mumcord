@@ -1553,7 +1553,7 @@ pub(crate) mod tests {
 
     #[test]
     fn language_tags() {
-        for tag in ["en", "de", "pt-BR", "fil"] {
+        for tag in ["en", "de", "pt-BR", "zh-TW", "fil"] {
             assert!(is_language_tag(tag), "{tag}");
         }
         for tag in ["", "EN", "en-us", "en_US", "../x", "en-BR-x"] {
