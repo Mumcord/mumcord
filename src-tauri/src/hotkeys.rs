@@ -231,8 +231,10 @@ fn trigger(app: &AppHandle, action: &HotkeyAction) {
             crate::window::show(app);
             return;
         }
-        // The menu opens in the window, which must be in front to be seen.
-        HotkeyAction::OpenQuickSettings => crate::window::show(app),
+        // The menu and the viewer open in the window, which must be in front to be seen.
+        HotkeyAction::OpenQuickSettings | HotkeyAction::OpenPositionalViewer => {
+            crate::window::show(app);
+        }
         _ => {}
     }
     let event = HotkeyPressed {
@@ -315,6 +317,8 @@ fn action_id(action: &HotkeyAction) -> String {
         }
         HotkeyAction::PreviousChannel => "previous-channel",
         HotkeyAction::ToggleMemberColumn => "member-column",
+        HotkeyAction::TogglePositional => "positional",
+        HotkeyAction::OpenPositionalViewer => "positional-viewer",
         HotkeyAction::OpenQuickSettings => "quick-settings",
         HotkeyAction::OpenMumcord => "open",
     };
@@ -334,6 +338,8 @@ fn action_description(action: &HotkeyAction) -> String {
         }
         HotkeyAction::PreviousChannel => "Back to previous channel".to_owned(),
         HotkeyAction::ToggleMemberColumn => "Show / hide member column".to_owned(),
+        HotkeyAction::TogglePositional => "Toggle positional audio".to_owned(),
+        HotkeyAction::OpenPositionalViewer => "Open positional audio viewer".to_owned(),
         HotkeyAction::OpenQuickSettings => "Open quick settings".to_owned(),
         HotkeyAction::OpenMumcord => "Open Mumcord".to_owned(),
     }
@@ -677,5 +683,18 @@ mod tests {
         assert_ne!(action_id(&a), action_id(&b));
         assert_eq!(action_id(&HotkeyAction::ToggleMute), "mute");
         assert_eq!(action_description(&a), "Switch to channel Lobby");
+    }
+
+    #[test]
+    fn positional_actions_have_their_own_ids() {
+        assert_eq!(action_id(&HotkeyAction::TogglePositional), "positional");
+        assert_eq!(
+            action_id(&HotkeyAction::OpenPositionalViewer),
+            "positional-viewer"
+        );
+        assert_eq!(
+            action_description(&HotkeyAction::TogglePositional),
+            "Toggle positional audio"
+        );
     }
 }

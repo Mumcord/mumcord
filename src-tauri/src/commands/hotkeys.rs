@@ -30,6 +30,10 @@ pub enum HotkeyAction {
     },
     PreviousChannel,
     ToggleMemberColumn,
+    /// Switches positional audio on or off (FR-25.20).
+    TogglePositional,
+    /// Opens the positional audio viewer, or closes it when open (FR-25.22).
+    OpenPositionalViewer,
     OpenQuickSettings,
     OpenMumcord,
 }
@@ -49,6 +53,8 @@ impl From<store::HotkeyAction> for HotkeyAction {
             },
             S::PreviousChannel => Self::PreviousChannel,
             S::ToggleMemberColumn => Self::ToggleMemberColumn,
+            S::TogglePositional => Self::TogglePositional,
+            S::OpenPositionalViewer => Self::OpenPositionalViewer,
             S::OpenQuickSettings => Self::OpenQuickSettings,
             S::OpenMumcord => Self::OpenMumcord,
         }
@@ -70,6 +76,8 @@ impl From<HotkeyAction> for store::HotkeyAction {
             },
             A::PreviousChannel => Self::PreviousChannel,
             A::ToggleMemberColumn => Self::ToggleMemberColumn,
+            A::TogglePositional => Self::TogglePositional,
+            A::OpenPositionalViewer => Self::OpenPositionalViewer,
             A::OpenQuickSettings => Self::OpenQuickSettings,
             A::OpenMumcord => Self::OpenMumcord,
         }
@@ -257,6 +265,22 @@ pub fn configure(app: &tauri::AppHandle, settings: &store::Settings) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn positional_actions_round_trip_through_the_store() {
+        for action in [
+            HotkeyAction::TogglePositional,
+            HotkeyAction::OpenPositionalViewer,
+        ] {
+            let stored: store::HotkeyAction = action.clone().into();
+            assert_eq!(HotkeyAction::from(stored), action);
+        }
+        let json = serde_json::to_value(HotkeyAction::OpenPositionalViewer).expect("serialise");
+        assert_eq!(json, serde_json::json!({ "kind": "openPositionalViewer" }));
+        let stored =
+            serde_json::to_value(store::HotkeyAction::TogglePositional).expect("serialise");
+        assert_eq!(stored, serde_json::json!({ "kind": "toggle_positional" }));
+    }
 
     #[test]
     fn actions_round_trip_through_the_store() {

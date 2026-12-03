@@ -685,6 +685,10 @@ pub enum HotkeyAction {
     },
     PreviousChannel,
     ToggleMemberColumn,
+    /// Switches positional audio on or off (FR-25.20).
+    TogglePositional,
+    /// Opens the positional audio viewer, or closes it when open (FR-25.22).
+    OpenPositionalViewer,
     OpenQuickSettings,
     OpenMumcord,
 }

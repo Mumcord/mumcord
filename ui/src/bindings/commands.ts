@@ -3118,7 +3118,11 @@ export type HotkeyAction = { kind: "toggleMute" } | { kind: "toggleDeafen" } | {
 /**  Moves voice to the next connected server. */
 { kind: "switchVoiceServer" } | 
 /**  Moves voice to the channel at `path` (names below the root) on `serverId`. */
-{ kind: "switchChannel"; serverId: number; path: string[] } | { kind: "previousChannel" } | { kind: "toggleMemberColumn" } | { kind: "openQuickSettings" } | { kind: "openMumcord" };
+{ kind: "switchChannel"; serverId: number; path: string[] } | { kind: "previousChannel" } | { kind: "toggleMemberColumn" } | 
+/**  Switches positional audio on or off (FR-25.20). */
+{ kind: "togglePositional" } | 
+/**  Opens the positional audio viewer, or closes it when open (FR-25.22). */
+{ kind: "openPositionalViewer" } | { kind: "openQuickSettings" } | { kind: "openMumcord" };
 
 export type HotkeyCheck = {
 	/**  The key in the stored form, e.g. `"Ctrl+Shift+D"`. */
