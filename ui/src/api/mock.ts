@@ -4288,7 +4288,12 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     mumblePluginsPick: () => Promise.resolve(mumblePlugins.pick()),
     mumblePluginsInspect: (path) => Promise.resolve(mumblePlugins.inspect(path)),
     mumblePluginsApproveChanged: (id) => Promise.resolve(mumblePlugins.approveChanged(id)),
-    mumblePluginsInstall: (token) => Promise.resolve(mumblePlugins.install(token)),
+    mumblePluginsInstall: (token, keepSettings) =>
+      Promise.resolve(mumblePlugins.install(token, keepSettings)),
+    mumblePluginsSetPermission: (id, permission, on) => {
+      mumblePlugins.setPermission(id, permission, on);
+      return Promise.resolve(null);
+    },
     mumblePluginsCancel: (token) => {
       mumblePlugins.cancel(token);
       return Promise.resolve(null);

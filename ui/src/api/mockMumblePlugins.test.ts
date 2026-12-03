@@ -49,15 +49,15 @@ describe("mock Mumble plugins", () => {
     if (candidate === null) throw new Error("the mock picker always finds a file");
     expect(candidate.sha256).toMatch(/^[0-9a-f]{64}$/);
     expect(candidate.replaces).toBeNull();
-    expect(await api.mumblePluginsInstall(candidate.token)).toBe(candidate.id);
-    expect(await reason(api.mumblePluginsInstall(candidate.token))).toBe("unknownToken");
+    expect(await api.mumblePluginsInstall(candidate.token, false)).toBe(candidate.id);
+    expect(await reason(api.mumblePluginsInstall(candidate.token, false))).toBe("unknownToken");
     const installed = (await api.mumblePluginsList()).plugins.find((p) => p.id === candidate.id);
     expect(installed).toMatchObject({ status: "off", enabled: false, reportedName: null });
 
     const again = await api.mumblePluginsPick("Install", "Mumble plugins");
     expect(again?.replaces?.sha256).toBe(candidate.sha256);
     if (again) await api.mumblePluginsCancel(again.token);
-    expect(await reason(api.mumblePluginsInstall(again?.token ?? ""))).toBe("unknownToken");
+    expect(await reason(api.mumblePluginsInstall(again?.token ?? "", false))).toBe("unknownToken");
   });
 
   it("refuses a dropped file that is no plugin file", async () => {
