@@ -23,6 +23,9 @@ use crate::session::{Core, Engine, EngineEvent, Inner, lock};
 /// How often a running recording checks the connection and reports its status.
 const TICK: Duration = Duration::from_millis(500);
 /// A flag still unset this long after it was sent counts as refused by the server (FR-26.5).
+/// Watching the flag is the only signal: Mumble servers send no `PermissionDenied` for it.
+/// They kick a client that sets it while recording is not allowed, and silently drop a
+/// rate-limited or foreign user state.
 const FLAG_GRACE: Duration = Duration::from_secs(3);
 
 pub(crate) struct ActiveRecording {
