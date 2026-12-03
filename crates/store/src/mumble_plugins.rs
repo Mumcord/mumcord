@@ -245,11 +245,54 @@ impl Store {
         Ok(changed > 0)
     }
 
+    /// Sets the phase B permission switches of a plugin (section 3). Returns whether the plugin
+    /// is installed.
+    pub fn set_mumble_plugin_permissions(
+        &self,
+        id: &str,
+        permissions: &MumblePluginPermissions,
+    ) -> Result<bool> {
+        let changed = self.conn.execute(
+            "UPDATE mumble_plugin
+             SET allow_act = ?2, allow_messages = ?3, allow_keyboard = ?4, allow_positional = ?5
+             WHERE id = ?1",
+            params![
+                id,
+                permissions.act,
+                permissions.messages,
+                permissions.keyboard,
+                permissions.positional,
+            ],
+        )?;
+        Ok(changed > 0)
+    }
+
     /// Forgets a plugin: its approval, switches and crash state (FR-19.16).
     pub fn delete_mumble_plugin(&self, id: &str) -> Result<()> {
         self.conn
             .execute("DELETE FROM mumble_plugin WHERE id = ?1", params![id])?;
         Ok(())
+    }
+}
+
+/// The per-plugin switches of phase B (spec 19, section 3); all off after install.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MumblePluginPermissions {
+    pub act: bool,
+    pub messages: bool,
+    pub keyboard: bool,
+    pub positional: bool,
+}
+
+impl MumblePluginRecord {
+    /// The phase B switches of this plugin.
+    pub fn permissions(&self) -> MumblePluginPermissions {
+        MumblePluginPermissions {
+            act: self.allow_act,
+            messages: self.allow_messages,
+            keyboard: self.allow_keyboard,
+            positional: self.allow_positional,
+        }
     }
 }
 
@@ -507,5 +550,32 @@ mod tests {
             .upsert_mumble_plugin_approval(&approval("demo", "aa"))
             .expect("reinstall");
         assert_eq!(installed(&store, "demo").last_problem, None);
+    }
+
+    #[test]
+    fn permission_switches_are_stored_and_kept_apart_from_audio() {
+        let (_dir, store) = temp_store();
+        store
+            .upsert_mumble_plugin_approval(&approval("radio", &"a".repeat(64)))
+            .expect("approve");
+        let on = MumblePluginPermissions {
+            act: true,
+            messages: false,
+            keyboard: true,
+            positional: true,
+        };
+        assert!(
+            store
+                .set_mumble_plugin_permissions("radio", &on)
+                .expect("set")
+        );
+        let record = store.mumble_plugin("radio").expect("read").expect("there");
+        assert_eq!(record.permissions(), on);
+        assert!(!record.allow_audio);
+        assert!(
+            !store
+                .set_mumble_plugin_permissions("nothing", &on)
+                .expect("set")
+        );
     }
 }
