@@ -46,6 +46,10 @@ function message(
     body,
     dismissedPreviews: [],
     syncedFrom,
+    editedAt: null,
+    deletedAt: null,
+    quoteKeys: [],
+    pending: null,
     file: null,
   };
 }

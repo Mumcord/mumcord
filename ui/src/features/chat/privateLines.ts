@@ -71,6 +71,10 @@ export function addPrivateLine(input: {
       body: escapeHtml(input.text),
       dismissedPreviews: [],
       syncedFrom: null,
+      editedAt: null,
+      deletedAt: null,
+      quoteKeys: [],
+      pending: null,
       file: null,
     },
   };

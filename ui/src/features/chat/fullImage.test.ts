@@ -144,6 +144,10 @@ describe("sending", () => {
           body: html,
           dismissedPreviews: [],
           syncedFrom: null,
+          editedAt: null,
+          deletedAt: null,
+          quoteKeys: [],
+          pending: null,
           file: null,
         }),
       );

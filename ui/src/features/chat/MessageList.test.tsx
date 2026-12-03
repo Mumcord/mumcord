@@ -33,6 +33,10 @@ function message(id: string, sender: string, minutesAgo: number, body: string): 
     body,
     dismissedPreviews: [],
     syncedFrom: null,
+    editedAt: null,
+    deletedAt: null,
+    quoteKeys: [],
+    pending: null,
     file: null,
   };
 }

@@ -30,6 +30,10 @@ function synced(id: string, body: string): ChatMessage {
     body,
     dismissedPreviews: [],
     syncedFrom: "Alice",
+    editedAt: null,
+    deletedAt: null,
+    quoteKeys: [],
+    pending: null,
     file: null,
   };
 }

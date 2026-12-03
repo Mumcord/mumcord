@@ -14,6 +14,10 @@ function message(sender: string, sentAt: Date, patch: Partial<ChatMessage> = {})
     body: "hi",
     dismissedPreviews: [],
     syncedFrom: null,
+    editedAt: null,
+    deletedAt: null,
+    quoteKeys: [],
+    pending: null,
     file: null,
     ...patch,
   };
