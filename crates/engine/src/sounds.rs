@@ -598,6 +598,11 @@ impl SoundHub {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// Whether the user is deafened on the server with the voice pipeline.
+    pub fn deafened(&self) -> bool {
+        self.state().tracker.own_deaf()
+    }
+
     /// Do Not Disturb turned on or off: notification sounds stay silent while it is on.
     pub fn set_do_not_disturb(&self, on: bool) {
         self.do_not_disturb.store(on, Ordering::Relaxed);

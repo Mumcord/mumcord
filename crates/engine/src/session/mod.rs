@@ -104,6 +104,8 @@ fn load_server(slot: &AtomicI64) -> Option<ServerId> {
 pub struct Events {
     tx: mpsc::UnboundedSender<TaggedEvent>,
     sounds: Arc<SoundHub>,
+    /// Read aloud (spec 22).
+    read_aloud: Arc<crate::read_aloud::ReadAloud>,
     friends: Arc<FriendHub>,
     plugins: Arc<crate::plugins::PluginHub>,
     /// The connected servers as installed Mumble plugins see them (spec 19).
@@ -117,6 +119,11 @@ impl Events {
     /// Notification sounds (B26); also reachable for `Sound::Message` from chat code.
     pub fn sounds(&self) -> &Arc<SoundHub> {
         &self.sounds
+    }
+
+    /// The read-aloud reader (spec 22).
+    pub fn read_aloud(&self) -> &Arc<crate::read_aloud::ReadAloud> {
+        &self.read_aloud
     }
 
     /// Friends and their online state (FR-1.64).
@@ -147,6 +154,13 @@ impl Events {
         // The sound hub follows the server with the voice pipeline: sounds are about voice.
         if server.is_none() || server == load_server(&self.routing.audio) {
             self.sounds.observe(&event);
+            // Deafened means quiet, for read aloud as for the sounds (FR-22.40).
+            self.read_aloud.set_deafened(self.sounds.deafened());
+        }
+        if let (Some(server), EngineEvent::StateChanged(ConnState::Disconnected { .. })) =
+            (server, &event)
+        {
+            self.read_aloud.forget_server(server);
         }
         let friends = self.friends.observe(server, &event);
         self.plugins.observe(server, &event);
@@ -494,9 +508,21 @@ impl Engine {
             .collect();
         let store = Arc::new(Mutex::new(store));
         let (tx, rx) = mpsc::unbounded_channel();
+        let read_aloud = {
+            let tx = tx.clone();
+            crate::read_aloud::ReadAloud::new(
+                &rt,
+                mumcord_speech::Speech::new(&rt),
+                settings.read_aloud.clone(),
+                move |status| {
+                    let _ = tx.send((None, EngineEvent::ReadAloudChanged(status)));
+                },
+            )
+        };
         let events = Events {
             tx,
             sounds: SoundHub::from_store(store.clone()),
+            read_aloud,
             friends: FriendHub::new(store.clone(), rt.clone()),
             plugins: Arc::default(),
             #[cfg(feature = "mumble-plugins")]

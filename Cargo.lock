@@ -4513,6 +4513,7 @@ dependencies = [
  "mumcord-mumble-plugins",
  "mumcord-p2p 0.10.1",
  "mumcord-positional",
+ "mumcord-speech",
  "mumcord-store",
  "netsim",
  "objc2",

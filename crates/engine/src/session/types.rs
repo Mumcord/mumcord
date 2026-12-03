@@ -635,6 +635,8 @@ pub enum EngineEvent {
     ChannelAudioProfilesChanged(Vec<super::ChannelAudioView>),
     /// Microphone level 0.0–1.0.
     MicLevel(f32),
+    /// Read aloud became available or not, or silent for a reason (spec 22).
+    ReadAloudChanged(crate::read_aloud::ReadAloudStatus),
     /// The mic test moved to a new phase (FR-1.4).
     MicTestPhaseChanged(MicTestPhase),
     /// Incoming channel, followed-channel or private message (own messages are only

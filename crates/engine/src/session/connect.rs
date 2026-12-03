@@ -181,6 +181,8 @@ impl Engine {
     pub fn shutdown(&self) -> impl Future<Output = ()> + Send + use<> {
         self.files_quit();
         self.camera_quit();
+        // Quitting never waits for speech (FR-22.37).
+        self.inner.events.read_aloud().stop_all();
         self.flush_chat_pending();
         let mut core = lock(&self.inner.core);
         let mut slots: Vec<(ServerId, u64)> = core

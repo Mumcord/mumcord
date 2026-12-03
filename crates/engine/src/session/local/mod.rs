@@ -86,6 +86,36 @@ impl Engine {
     /// is. The app shell combines the switch with the followed system state.
     pub fn set_do_not_disturb(&self, on: bool) {
         self.inner.events.sounds().set_do_not_disturb(on);
+        // Read aloud is silenced completely, joins and leaves included (FR-22.39).
+        self.inner.events.read_aloud().set_do_not_disturb(on);
+    }
+
+    /// Read aloud (spec 22): queues one line the UI built for a new message, or says why it
+    /// is not read.
+    pub fn read_aloud_say(
+        &self,
+        item: crate::read_aloud::ReadAloudItem,
+    ) -> Result<(), crate::read_aloud::NotRead> {
+        self.inner.events.read_aloud().say(item)
+    }
+
+    /// "Test" in the read-aloud card (FR-22.29).
+    pub fn read_aloud_test(&self, line: &str) {
+        self.inner.events.read_aloud().test(line);
+    }
+
+    /// Checks again whether the system can speak and which voices it has (FR-22.48).
+    pub async fn read_aloud_check(
+        &self,
+    ) -> (
+        crate::read_aloud::ReadAloudStatus,
+        Vec<mumcord_speech::Voice>,
+    ) {
+        self.inner.events.read_aloud().check().await
+    }
+
+    pub fn read_aloud_status(&self) -> crate::read_aloud::ReadAloudStatus {
+        self.inner.events.read_aloud().status()
     }
 
     /// Stores the settings and applies DSP switches, talk mode and devices immediately.
@@ -98,6 +128,10 @@ impl Engine {
             store.save_settings(&settings).map_err(store_error)?;
             previous
         };
+        self.inner
+            .events
+            .read_aloud()
+            .apply_settings(&self.inner.rt, &settings.read_aloud);
         {
             // A channel audio profile in effect keeps overriding its values (issue #171).
             let mut core = lock(&self.inner.core);

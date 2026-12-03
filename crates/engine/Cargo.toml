@@ -11,6 +11,7 @@ crossbeam-queue.workspace = true
 mumble-client-protocol.workspace = true
 mumcord-audio.workspace = true
 mumcord-store.workspace = true
+mumcord-speech.workspace = true
 mumcord-positional = { workspace = true, optional = true }
 # Third-party Mumble plugins in helper processes (spec 19); not Mumcord's own Wasm plugins.
 mumcord-mumble-plugins = { workspace = true, optional = true }
