@@ -331,6 +331,30 @@
   margin-top: var(--space-5);
 }
 
+/* The honest limit of a dialog's action (blocking a person, deleting a message). */
+.servers-dialog__warning {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  overflow-wrap: anywhere;
+}
+
+/* The confirming button of a destructive dialog. Doubled class: shell.css loads later and its
+   `.button` background would win otherwise. */
+.button.servers-dialog__danger,
+.button.servers-dialog__danger:hover:not(:disabled) {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+  color: var(--color-bg-chat);
+  font-weight: var(--font-weight-bold);
+}
+
+.button.servers-dialog__danger:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
 /* Outline style: danger text is contrast-checked on every background, a filled button is not. */
 .servers-button--danger {
   border-color: var(--color-danger);
