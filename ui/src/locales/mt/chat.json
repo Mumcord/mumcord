@@ -500,5 +500,28 @@
     "showPath": "Uri {{path}} fil-lista tal-kanali",
     "copy": "Ikkopja l-isem",
     "menu": "Kanal {{channel}}"
+  },
+  "search": {
+    "open": "Fittex fil-messaġġi",
+    "label": "Tfittxija tal-messaġġi",
+    "placeholder": "Fittex f’din il-konversazzjoni",
+    "close": "Agħlaq it-tfittxija",
+    "results": "Riżultati tat-tfittxija",
+    "tooShort": "Ikteb mill-inqas 3 karattri.",
+    "tooLong": "Uża mhux aktar minn 8 kelmiet.",
+    "empty": "Ma nstab l-ebda messaġġ.",
+    "indexing": "Il-messaġġi l-qodma għadhom qed jiġu indiċjati; xi wħud jistgħu jkunu nieqsa.",
+    "privateOnly": "Iċ-chats privati jiġu mfittxija biss fuq dan l-apparat.",
+    "noBot": "Jiġu mfittxija biss il-messaġġi fuq dan l-apparat. M’hemmx bot tal-istorja fuq dan is-server.",
+    "askBot": "Fittex ukoll fl-istorja ta’ {{name}}",
+    "asking": "Qed infittex fl-istorja ta’ {{name}}…",
+    "askingSlow": "Qed infittex fl-istorja ta’ {{name}} fuq konnessjoni bil-mod…",
+    "done": "Riżultati minn dan l-apparat u minn {{name}}.",
+    "noAnswer": "{{name}} ma weġibx.",
+    "retry": "Erġa’ pprova",
+    "more": "Tella’ aktar riżultati",
+    "back": "Lura għar-riżultati",
+    "loading": "Qed jitgħabbew il-messaġġi…",
+    "contextLabel": "Messaġġi madwar ir-riżultat"
   }
 }

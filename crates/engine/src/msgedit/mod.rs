@@ -13,7 +13,7 @@
 //! never logged with its content (FR-21.46).
 
 mod index;
-mod receive;
+pub(crate) mod receive;
 mod send;
 pub mod wire;
 
@@ -102,7 +102,7 @@ impl Connection {
     fn new(now: Instant) -> Self {
         Self {
             index: Index::default(),
-            assembler: wire::Assembler::default(),
+            assembler: wire::SLICES.assembler(),
             senders: HashMap::new(),
             budget: Bucket::full(now),
             queue: VecDeque::new(),

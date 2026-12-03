@@ -464,5 +464,28 @@
     "showPath": "Qum He tetlhDaq {{path}} yI'ang",
     "copy": "pong yIghItlhqa'",
     "menu": "Qum He {{channel}}"
+  },
+  "search": {
+    "open": "QIn tu'",
+    "label": "QIn tu'meH",
+    "placeholder": "ja'chuqvam yItu'",
+    "close": "tu'meH yISoQmoH",
+    "results": "tu'meH ghotlh",
+    "tooShort": "wej ngutlh yIghItlh.",
+    "tooLong": "jatlh chorgh yIlo' neH.",
+    "empty": "QIn tu'lu'be'.",
+    "indexing": "ngo' QInmey ghItlhlu'taH; 'op tu'lu'be'laH.",
+    "privateOnly": "De'wI'vamDaq neH pegh QIn tu'lu'.",
+    "noBot": "De'wI'vamDaq QInmey neH tu'lu'. qo'lIjDaq qun QaS tu'lu'be'.",
+    "askBot": "{{name}} qun yItu' je",
+    "asking": "{{name}} qun vItu'taH…",
+    "askingSlow": "QIt rarwI' lo'taHvIS {{name}} qun vItu'taH…",
+    "done": "De'wI'vam {{name}} je ghotlh vI'ang.",
+    "noAnswer": "jangbe' {{name}}.",
+    "retry": "yInIDqa'",
+    "more": "latlh ghotlh yIlI'",
+    "back": "ghotlhDaq yIchegh",
+    "loading": "QInmey lI'lu'taH…",
+    "contextLabel": "ghotlh retlhDaq QInmey"
   }
 }

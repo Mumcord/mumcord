@@ -473,5 +473,28 @@
     "showPath": "Vis {{path}} i kanallisten",
     "copy": "Kopiér navn",
     "menu": "Kanal {{channel}}"
+  },
+  "search": {
+    "open": "Søg i beskeder",
+    "label": "Beskedsøgning",
+    "placeholder": "Søg i denne samtale",
+    "close": "Luk søgning",
+    "results": "Søgeresultater",
+    "tooShort": "Skriv mindst 3 tegn.",
+    "tooLong": "Brug højst 8 ord.",
+    "empty": "Ingen beskeder fundet.",
+    "indexing": "Ældre beskeder indekseres stadig; nogle kan mangle.",
+    "privateOnly": "Private chats søges kun på denne enhed.",
+    "noBot": "Kun beskeder på denne enhed søges. Der er ingen historikbot på denne server.",
+    "askBot": "Søg også i {{name}}s historik",
+    "asking": "Søger i {{name}}s historik…",
+    "askingSlow": "Søger i {{name}}s historik over en langsom forbindelse…",
+    "done": "Viser resultater fra denne enhed og fra {{name}}.",
+    "noAnswer": "{{name}} svarede ikke.",
+    "retry": "Prøv igen",
+    "more": "Indlæs flere resultater",
+    "back": "Tilbage til resultaterne",
+    "loading": "Indlæser beskeder…",
+    "contextLabel": "Beskeder omkring resultatet"
   }
 }

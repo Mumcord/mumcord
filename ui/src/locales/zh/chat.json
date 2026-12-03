@@ -464,5 +464,28 @@
     "showPath": "在频道列表中显示 {{path}}",
     "copy": "复制名称",
     "menu": "频道 {{channel}}"
+  },
+  "search": {
+    "open": "搜索消息",
+    "label": "消息搜索",
+    "placeholder": "搜索此对话",
+    "close": "关闭搜索",
+    "results": "搜索结果",
+    "tooShort": "请至少输入 3 个字符。",
+    "tooLong": "最多使用 8 个词。",
+    "empty": "未找到消息。",
+    "indexing": "较早的消息仍在建立索引，可能有部分缺失。",
+    "privateOnly": "私聊仅在此设备上搜索。",
+    "noBot": "仅搜索此设备上的消息。此服务器上没有历史机器人。",
+    "askBot": "同时搜索 {{name}} 的历史",
+    "asking": "正在搜索 {{name}} 的历史…",
+    "askingSlow": "正在通过慢速连接搜索 {{name}} 的历史…",
+    "done": "显示来自此设备和 {{name}} 的结果。",
+    "noAnswer": "{{name}} 没有回应。",
+    "retry": "重试",
+    "more": "加载更多结果",
+    "back": "返回结果",
+    "loading": "正在加载消息…",
+    "contextLabel": "结果附近的消息"
   }
 }

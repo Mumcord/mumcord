@@ -473,5 +473,28 @@
     "showPath": "{{path}} tonen in kanaallijst",
     "copy": "Naam kopiëren",
     "menu": "Kanaal {{channel}}"
+  },
+  "search": {
+    "open": "Berichten doorzoeken",
+    "label": "Berichten zoeken",
+    "placeholder": "Dit gesprek doorzoeken",
+    "close": "Zoeken sluiten",
+    "results": "Zoekresultaten",
+    "tooShort": "Typ minstens 3 tekens.",
+    "tooLong": "Gebruik hoogstens 8 woorden.",
+    "empty": "Geen berichten gevonden.",
+    "indexing": "Oudere berichten worden nog geïndexeerd; sommige kunnen ontbreken.",
+    "privateOnly": "Privéchats worden alleen op dit apparaat doorzocht.",
+    "noBot": "Alleen berichten op dit apparaat worden doorzocht. Er is geen geschiedenisbot op deze server.",
+    "askBot": "Ook de geschiedenis van {{name}} doorzoeken",
+    "asking": "Geschiedenis van {{name}} doorzoeken…",
+    "askingSlow": "Geschiedenis van {{name}} doorzoeken via een trage verbinding…",
+    "done": "Resultaten van dit apparaat en van {{name}}.",
+    "noAnswer": "{{name}} heeft niet geantwoord.",
+    "retry": "Opnieuw proberen",
+    "more": "Meer resultaten laden",
+    "back": "Terug naar de resultaten",
+    "loading": "Berichten laden…",
+    "contextLabel": "Berichten rond het resultaat"
   }
 }

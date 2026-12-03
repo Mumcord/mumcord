@@ -302,7 +302,7 @@ pub(crate) fn check_text_size(ctx: &SessionCtx, html: &str) -> EngineResult<()> 
     check_size(html, message, image)
 }
 
-fn stored_conversation(
+pub(crate) fn stored_conversation(
     ctx: &SessionCtx,
     conversation: &ConversationRef,
 ) -> EngineResult<Option<Conversation>> {

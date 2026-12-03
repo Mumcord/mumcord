@@ -789,6 +789,100 @@ const MIGRATIONS: &[Migration] = &[
             ",
         ),
     ),
+    // v36: the local search index (spec 16 section 7, FR-16.32): the plain text of each
+    // message under its id, in an FTS5 table with the trigram tokenizer, so any substring of
+    // at least 3 characters is found in every language. The triggers drop a message's entry
+    // when the row goes (clear history, server removal, automatic deletion) or its text
+    // changes; the app indexes the new text itself, because only the engine knows the plain
+    // text (spec 21 FR-21.42). `secure-delete` removes the words of a deleted entry from the
+    // index at once instead of at the next merge, so deleted text does not linger.
+    // `chat_search_fill` is the highest message id the background first build has reached.
+    additive(
+        r"
+    CREATE VIRTUAL TABLE chat_message_fts USING fts5 (text, tokenize = 'trigram');
+    INSERT INTO chat_message_fts (chat_message_fts, rank) VALUES ('secure-delete', 1);
+    CREATE TRIGGER chat_message_fts_delete AFTER DELETE ON chat_message BEGIN
+        DELETE FROM chat_message_fts WHERE rowid = old.id;
+    END;
+    CREATE TRIGGER chat_message_fts_body AFTER UPDATE OF body ON chat_message BEGIN
+        DELETE FROM chat_message_fts WHERE rowid = old.id;
+    END;
+    CREATE TABLE chat_search_fill (
+        id        INTEGER PRIMARY KEY CHECK (id = 1),
+        filled_to INTEGER NOT NULL
+    );
+    INSERT INTO chat_search_fill (id, filled_to) VALUES (1, 0);
+    ",
+        Down::Sql(
+            r"
+            DROP TABLE chat_search_fill;
+            DROP TRIGGER chat_message_fts_body;
+            DROP TRIGGER chat_message_fts_delete;
+            DROP TABLE chat_message_fts;
+            ",
+        ),
+    ),
+    // v37: the changes list of history sync v2 (spec 16 section 7, FR-16.48 … FR-16.51, with the
+    // amendments of spec 21). `history_tombstone` marks a deleted channel message so history
+    // sync never brings it back: reference, times, quote keys (up to 8 × 16 bytes), whether
+    // the deletion was author-verified; no text, no name. `history_change` is the own change
+    // log served to others, one edit record per message, numbered by `seq` within the epoch of
+    // `history_change_epoch` (one random value per database), which also holds the next
+    // sequence number, so a number is never given twice even after records were dropped. `history_sync_cursor` remembers
+    // per holder certificate and channel how far its changes list was read.
+    additive(
+        r"
+    CREATE TABLE history_tombstone (
+        server_id   INTEGER NOT NULL REFERENCES saved_server (id) ON DELETE CASCADE,
+        channel_key TEXT    NOT NULL,
+        ref_key     BLOB    NOT NULL,
+        sent_at     INTEGER NOT NULL,
+        deleted_at  INTEGER NOT NULL,
+        quote_keys  BLOB,
+        verified    INTEGER NOT NULL DEFAULT 0 CHECK (verified IN (0, 1)),
+        PRIMARY KEY (server_id, channel_key, ref_key, sent_at)
+    );
+    CREATE INDEX history_tombstone_by_time ON history_tombstone (sent_at);
+    CREATE TABLE history_change (
+        seq         INTEGER PRIMARY KEY,
+        server_id   INTEGER NOT NULL REFERENCES saved_server (id) ON DELETE CASCADE,
+        channel_key TEXT    NOT NULL,
+        kind        TEXT    NOT NULL CHECK (kind IN ('edit', 'del')),
+        ref_key     BLOB    NOT NULL,
+        sent_at     INTEGER NOT NULL,
+        at          INTEGER NOT NULL,
+        by_cert     TEXT    NOT NULL,
+        body        TEXT,
+        rev         INTEGER NOT NULL,
+        quote_keys  BLOB
+    );
+    CREATE INDEX history_change_by_channel ON history_change (server_id, channel_key, seq);
+    CREATE TABLE history_change_epoch (
+        id       INTEGER PRIMARY KEY CHECK (id = 1),
+        epoch    INTEGER NOT NULL,
+        next_seq INTEGER NOT NULL
+    );
+    CREATE TABLE history_sync_cursor (
+        server_id        INTEGER NOT NULL REFERENCES saved_server (id) ON DELETE CASCADE,
+        holder_cert_hash TEXT    NOT NULL,
+        channel_key      TEXT    NOT NULL,
+        epoch            INTEGER NOT NULL,
+        seq              INTEGER NOT NULL,
+        updated_at       INTEGER NOT NULL,
+        PRIMARY KEY (server_id, holder_cert_hash, channel_key)
+    );
+    ",
+        Down::Sql(
+            r"
+            DROP TABLE history_sync_cursor;
+            DROP TABLE history_change_epoch;
+            DROP INDEX history_change_by_channel;
+            DROP TABLE history_change;
+            DROP INDEX history_tombstone_by_time;
+            DROP TABLE history_tombstone;
+            ",
+        ),
+    ),
 ];
 
 /// The migration that creates `migration_down`. From here on every migration stores its down
@@ -806,6 +900,12 @@ pub struct Store {
     /// Computes the reference key of a channel message (spec 16 FR-16.24); `None` until the
     /// engine registers it, and then no keys are stored.
     pub(crate) ref_key_fn: Cell<Option<crate::ref_keys::RefKeyFn>>,
+    /// Gives the plain text the search index holds for a body; `None` until the engine
+    /// registers it, and then nothing is indexed.
+    pub(crate) search_text_fn: Cell<Option<crate::search::SearchTextFn>>,
+    /// Whether the background first build of the search index reached the newest message
+    /// in this run (see [`Store::fill_search_index`]).
+    pub(crate) search_fill_done: Cell<bool>,
 }
 
 impl Store {
@@ -837,6 +937,8 @@ impl Store {
             pending_messages: RefCell::new(Vec::new()),
             next_message_id: RefCell::new(None),
             ref_key_fn: Cell::new(None),
+            search_text_fn: Cell::new(None),
+            search_fill_done: Cell::new(false),
         })
     }
 
@@ -1492,7 +1594,7 @@ pub(crate) mod tests {
             .iter()
             .position(|m| m.sql.contains("CREATE TABLE chat_pending_change"))
             .expect("the message change migration");
-        assert_eq!(index, MIGRATIONS.len() - 1, "appended at the end");
+        assert_eq!(index + 1, 35, "v35");
         assert_eq!(MIGRATIONS[index].change, Change::Additive);
         let dir = tempfile::tempdir().expect("tempdir");
         let path = dir.path().join(DB_FILE_NAME);
@@ -1580,15 +1682,90 @@ pub(crate) mod tests {
                 .expect("edited row");
         }
         let mut conn = Connection::open(&path).expect("reopen");
-        down(&mut conn, index);
+        for later in (index..MIGRATIONS.len()).rev() {
+            down(&mut conn, later);
+        }
         assert_eq!(added(&conn), (0, 0));
         let body: String = conn
             .query_row("SELECT body FROM chat_message", [], |row| row.get(0))
             .expect("body");
         assert_eq!(body, "kept");
         // And up again, as after an update that follows a rollback.
-        apply(&mut conn, index).expect("up again");
+        for later in index..MIGRATIONS.len() {
+            apply(&mut conn, later).expect("up again");
+        }
         assert_eq!(added(&conn), (5, 1));
+    }
+
+    /// A v35 database gets the search index, empty and waiting for the background build; the
+    /// triggers drop entries with their message, and the down step removes all of it.
+    #[test]
+    fn search_index_migration_is_v36_and_rolls_back() {
+        let index = MIGRATIONS
+            .iter()
+            .position(|m| m.sql.contains("chat_message_fts"))
+            .expect("the search index migration");
+        assert_eq!(index + 1, 36, "v36");
+        assert_eq!(MIGRATIONS[index].change, Change::Additive);
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join(DB_FILE_NAME);
+        {
+            let mut conn = Connection::open(&path).expect("open");
+            conn.pragma_update(None, "foreign_keys", true).expect("fk");
+            for earlier in 0..index {
+                apply(&mut conn, earlier).expect("migration");
+            }
+            conn.execute_batch(
+                "INSERT INTO saved_server (label, address, username, sort_order)
+                     VALUES ('Old', 'localhost', 'Tester', 0);
+                 INSERT INTO chat_message
+                     (server_id, conversation_kind, conversation_key, sender_name, sent_at, body)
+                     VALUES (1, 'channel', 'Lobby', 'Alice', 5, 'hello');",
+            )
+            .expect("rows");
+        }
+        let objects = |conn: &Connection| -> i64 {
+            conn.query_row(
+                "SELECT count(*) FROM sqlite_master
+                 WHERE name IN ('chat_message_fts', 'chat_message_fts_delete',
+                                'chat_message_fts_body', 'chat_search_fill')",
+                [],
+                |row| row.get(0),
+            )
+            .expect("schema")
+        };
+        {
+            let store = Store::open(dir.path()).expect("upgrade");
+            assert_eq!(objects(&store.conn), 4);
+            let (entries, filled_to): (i64, i64) = store
+                .conn
+                .query_row(
+                    "SELECT (SELECT count(*) FROM chat_message_fts),
+                            (SELECT filled_to FROM chat_search_fill)",
+                    [],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .expect("state");
+            assert_eq!((entries, filled_to), (0, 0), "old rows wait for the build");
+            let secure: i64 = store
+                .conn
+                .query_row(
+                    "SELECT v FROM chat_message_fts_config WHERE k = 'secure-delete'",
+                    [],
+                    |row| row.get(0),
+                )
+                .expect("secure-delete");
+            assert_eq!(secure, 1);
+        }
+        let mut conn = Connection::open(&path).expect("reopen");
+        down(&mut conn, index);
+        assert_eq!(objects(&conn), 0);
+        let body: String = conn
+            .query_row("SELECT body FROM chat_message", [], |row| row.get(0))
+            .expect("body");
+        assert_eq!(body, "hello");
+        apply(&mut conn, index).expect("up again");
+        assert_eq!(objects(&conn), 4);
     }
 
     #[test]
@@ -1961,7 +2138,17 @@ pub(crate) mod tests {
                 let words: Vec<&str> = words.iter().map(String::as_str).collect();
                 let allowed = match words.as_slice() {
                     [] | ["CREATE", "TABLE", ..] | ["CREATE", "INDEX", ..] => true,
-                    ["CREATE", "UNIQUE", "INDEX", ..] => true,
+                    ["CREATE", "UNIQUE", "INDEX", ..] | ["CREATE", "VIRTUAL", "TABLE", ..] => true,
+                    // A trigger's body is split at its `;` too; it ends with a lone `END`.
+                    ["CREATE", "TRIGGER", ..] | ["END"] => true,
+                    // Rows of a table the same migration creates.
+                    ["INSERT", "INTO", table, ..] => {
+                        let table = table.to_ascii_lowercase();
+                        migration.sql.contains(&format!("CREATE TABLE {table} "))
+                            || migration
+                                .sql
+                                .contains(&format!("CREATE VIRTUAL TABLE {table} "))
+                    }
                     ["ALTER", "TABLE", _, "ADD", "COLUMN"] => true,
                     ["UPDATE", table, "SET", column, ..] => migration.sql.contains(&format!(
                         "ALTER TABLE {} ADD COLUMN {} ",
@@ -2013,7 +2200,8 @@ pub(crate) mod tests {
         ));
     }
 
-    /// Every row of `table`, each column quoted as SQL, so values compare byte for byte.
+    /// Every row of `table`, each column quoted as SQL, so values compare byte for byte. Sorted
+    /// by the row text, because some tables (FTS5 shadow tables) have no rowid.
     fn dump(conn: &Connection, table: &str) -> Vec<String> {
         let columns: Vec<String> = conn
             .prepare(&format!("SELECT name FROM pragma_table_info('{table}')"))
@@ -2024,7 +2212,7 @@ pub(crate) mod tests {
             .expect("columns");
         let quoted: Vec<String> = columns.iter().map(|c| format!("quote({c})")).collect();
         conn.prepare(&format!(
-            "SELECT {} FROM {table} ORDER BY rowid",
+            "SELECT {} FROM {table} ORDER BY 1",
             quoted.join(" || '|' || ")
         ))
         .expect("prepare")

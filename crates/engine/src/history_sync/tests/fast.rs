@@ -60,6 +60,7 @@ impl Net {
                 true,
             )],
             FastReply::Deny(why) => vec![v2::encode_answer(&Answer::Deny { why }, true)],
+            FastReply::Answer(answer) => vec![v2::encode_answer(&answer, true)],
         };
         documents
             .iter()

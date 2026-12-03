@@ -11,12 +11,14 @@
 //! The session task feeds user changes and plugin data in; a small driver task per
 //! connection runs timeouts and sends the paced outgoing packets.
 
+mod changes;
 mod core;
 mod fetch;
 pub mod hash;
 pub mod images;
 mod link;
 pub mod proof;
+pub mod search;
 pub(crate) mod v2;
 pub mod wire;
 
@@ -29,6 +31,7 @@ use mumcord_store::{ServerId, Store, UnixMillis};
 use tokio::runtime::Handle as Runtime;
 use tokio::task::JoinHandle;
 
+pub use self::core::slow::DATA_ID as DATA_ID_V2;
 use self::core::{Core, Env, RequestError};
 pub use self::core::{MAX_BODY, SKEW_MS};
 use crate::chat::now_millis;
@@ -268,7 +271,8 @@ pub(crate) fn on_plugin_data(
     ctx: &SessionCtx,
     data: &PluginData,
 ) {
-    if data.data_id != DATA_ID {
+    let v1 = data.data_id == DATA_ID;
+    if !v1 && data.data_id != DATA_ID_V2 {
         return;
     }
     let Some(sender) = data.sender else {
@@ -277,7 +281,12 @@ pub(crate) fn on_plugin_data(
     let now = now_millis();
     let mut fetches = Vec::new();
     with_core(state, ctx, |core| {
-        core.on_packet(&CtxEnv(ctx, Some(peers)), sender, &data.data, now);
+        let env = CtxEnv(ctx, Some(peers));
+        if v1 {
+            core.on_packet(&env, sender, &data.data, now);
+        } else {
+            core.on_packet2(&env, sender, &data.data, now);
+        }
         fetches = core.take_image_fetches();
     });
     images.fetch(ctx.server_id, fetches);
@@ -306,6 +315,7 @@ async fn drive(state: Arc<Mutex<HistorySync>>, engine: Option<WeakEngine>, ctx: 
         let now = now_millis();
         let mut outgoing = Vec::new();
         let mut asks = Vec::new();
+        let mut changes = Vec::new();
         let engine = engine.as_ref().and_then(WeakEngine::upgrade);
         with_core(&state, &ctx, |core| {
             // Without the engine (it is shutting down) nobody is asked over the fast link.
@@ -313,16 +323,30 @@ async fn drive(state: Arc<Mutex<HistorySync>>, engine: Option<WeakEngine>, ctx: 
             core.tick(&CtxEnv(&ctx, peers), now);
             outgoing = core.take_outgoing(now);
             asks = core.take_fast_asks();
+            changes = core.take_changes_asks(now);
         });
         if let Some(engine) = engine {
+            // Only holders that speak v2 have a changes list (FR-16.49).
+            changes.retain(|ask| {
+                lock(engine.mumcord_state())
+                    .get(&ctx.server_id)
+                    .and_then(|p| p.features(ask.holder))
+                    .is_some_and(|f| f.iter().any(|x| x == FEATURE_V2))
+            });
+            for ask in changes {
+                let (worker, server_id) = (engine.clone(), ctx.server_id);
+                engine.runtime().spawn(async move {
+                    worker.history_fetch_changes(server_id, ask).await;
+                });
+            }
             for ask in asks {
                 engine
                     .runtime()
                     .spawn(link::ask(engine.clone(), ctx.server_id, ask));
             }
         }
-        for (receivers, data) in outgoing {
-            match ctx.handle.send_plugin_data(&receivers, DATA_ID, data) {
+        for (receivers, data_id, data) in outgoing {
+            match ctx.handle.send_plugin_data(&receivers, data_id, data) {
                 Ok(()) => {}
                 Err(CommandError::NotConnected) => return,
                 Err(e @ CommandError::Unsupported { .. }) => {

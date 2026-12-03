@@ -1,0 +1,572 @@
+//! The changes list of history sync v2 (spec 16 FR-16.48 … FR-16.51, amended by spec 21):
+//! deletion markers that keep a deleted message from coming back through sync, the own change
+//! log served to others, and how far the change log of each holder was read.
+
+use rusqlite::{OptionalExtension, params};
+
+use crate::db::{Store, UnixMillis};
+use crate::error::Result;
+use crate::servers::ServerId;
+
+/// Two times within this distance belong to the same message (spec 16 FR-16.25).
+const SKEW_MS: i64 = 5000;
+/// Change records and unused cursors are kept this long (spec 21 FR-21.27).
+pub const CHANGE_LOG_KEEP_MS: i64 = 90 * 24 * 60 * 60 * 1000;
+/// Bytes of one quote key.
+const QUOTE_KEY_LEN: usize = 16;
+
+/// A deletion marker: no text, no name.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Tombstone {
+    pub channel_key: String,
+    pub ref_key: [u8; 16],
+    pub sent_at: UnixMillis,
+    pub deleted_at: UnixMillis,
+    pub quote_keys: Vec<[u8; 16]>,
+    /// The deletion came from the author (spec 21 FR-21.17).
+    pub verified: bool,
+}
+
+/// What a change record does.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ChangeKind {
+    /// The newest body the holder knows.
+    Edit {
+        body: String,
+    },
+    Delete,
+}
+
+/// One record of the own change log (spec 16 FR-16.31).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LoggedChange {
+    /// Sequence number within the epoch; 0 for a record not yet written.
+    pub seq: u64,
+    pub channel_key: String,
+    pub kind: ChangeKind,
+    /// The message as originally sent.
+    pub ref_key: [u8; 16],
+    pub sent_at: UnixMillis,
+    pub at: UnixMillis,
+    /// The author's certificate hash.
+    pub by_cert: String,
+    pub rev: u32,
+    pub quote_keys: Vec<[u8; 16]>,
+}
+
+/// Where the change log of one holder was read up to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SyncCursor {
+    pub epoch: u64,
+    pub seq: u64,
+}
+
+fn quote_blob(keys: &[[u8; 16]]) -> Option<Vec<u8>> {
+    (!keys.is_empty()).then(|| keys.concat())
+}
+
+fn quote_keys(blob: Option<Vec<u8>>) -> Vec<[u8; 16]> {
+    blob.map(|b| b.as_chunks::<QUOTE_KEY_LEN>().0.to_vec())
+        .unwrap_or_default()
+}
+
+fn key16(blob: Vec<u8>) -> rusqlite::Result<[u8; 16]> {
+    blob.try_into().map_err(|_| {
+        rusqlite::Error::FromSqlConversionFailure(
+            0,
+            rusqlite::types::Type::Blob,
+            "reference key of the wrong length".into(),
+        )
+    })
+}
+
+impl Store {
+    /// Remembers that a channel message was deleted (spec 16 FR-16.51). A marker for the same
+    /// message (same key, time within 5 s) is kept; an author-verified one wins.
+    pub fn add_tombstone(&self, server: ServerId, tombstone: &Tombstone) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        let existing: Option<UnixMillis> = tx
+            .query_row(
+                "SELECT sent_at FROM history_tombstone
+                 WHERE server_id = ?1 AND channel_key = ?2 AND ref_key = ?3
+                   AND sent_at BETWEEN ?4 - ?5 AND ?4 + ?5
+                 ORDER BY abs(sent_at - ?4) LIMIT 1",
+                params![
+                    server,
+                    tombstone.channel_key,
+                    tombstone.ref_key.as_slice(),
+                    tombstone.sent_at,
+                    SKEW_MS
+                ],
+                |row| row.get(0),
+            )
+            .optional()?;
+        match existing {
+            Some(sent_at) => {
+                tx.execute(
+                    "UPDATE history_tombstone SET verified = max(verified, ?5)
+                     WHERE server_id = ?1 AND channel_key = ?2 AND ref_key = ?3
+                       AND sent_at = ?4",
+                    params![
+                        server,
+                        tombstone.channel_key,
+                        tombstone.ref_key.as_slice(),
+                        sent_at,
+                        tombstone.verified
+                    ],
+                )?;
+            }
+            None => {
+                tx.execute(
+                    "INSERT INTO history_tombstone
+                         (server_id, channel_key, ref_key, sent_at, deleted_at, quote_keys,
+                          verified)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                    params![
+                        server,
+                        tombstone.channel_key,
+                        tombstone.ref_key.as_slice(),
+                        tombstone.sent_at,
+                        tombstone.deleted_at,
+                        quote_blob(&tombstone.quote_keys),
+                        tombstone.verified
+                    ],
+                )?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// The deletion markers of a channel for messages sent in `[from, to)`, widened by 5 s on
+    /// both sides so a holder's clock difference cannot slip a message past its marker.
+    pub fn tombstones_between(
+        &self,
+        server: ServerId,
+        channel_key: &str,
+        from: UnixMillis,
+        to: UnixMillis,
+    ) -> Result<Vec<([u8; 16], UnixMillis)>> {
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT ref_key, sent_at FROM history_tombstone
+             WHERE server_id = ?1 AND channel_key = ?2
+               AND sent_at >= ?3 - ?5 AND sent_at < ?4 + ?5",
+        )?;
+        let rows = stmt
+            .query_map(params![server, channel_key, from, to, SKEW_MS], |row| {
+                Ok((key16(row.get(0)?)?, row.get(1)?))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok(rows)
+    }
+
+    /// Whether a deletion marker covers the message with `ref_key` sent at `sent_at`.
+    pub fn is_tombstoned(
+        &self,
+        server: ServerId,
+        channel_key: &str,
+        ref_key: &[u8; 16],
+        sent_at: UnixMillis,
+    ) -> Result<bool> {
+        Ok(self.conn.query_row(
+            "SELECT EXISTS (SELECT 1 FROM history_tombstone
+                 WHERE server_id = ?1 AND channel_key = ?2 AND ref_key = ?3
+                   AND sent_at BETWEEN ?4 - ?5 AND ?4 + ?5)",
+            params![server, channel_key, ref_key.as_slice(), sent_at, SKEW_MS],
+            |row| row.get(0),
+        )?)
+    }
+
+    /// The epoch of the own change log, created on first use as a random value.
+    pub fn change_log_epoch(&self) -> Result<u64> {
+        let found: Option<i64> = self
+            .conn
+            .query_row("SELECT epoch FROM history_change_epoch", [], |row| {
+                row.get(0)
+            })
+            .optional()?;
+        if let Some(epoch) = found {
+            return Ok(epoch as u64);
+        }
+        // Positive and never 0, so it fits SQLite's integer and a fresh cursor never matches.
+        let epoch = (rand::random::<u64>() >> 1).max(1);
+        self.conn.execute(
+            "INSERT OR IGNORE INTO history_change_epoch (id, epoch, next_seq) VALUES (1, ?1, 1)",
+            [epoch as i64],
+        )?;
+        self.change_log_epoch()
+    }
+
+    /// Writes a record into the own change log and returns its sequence number. An edit
+    /// replaces an older edit record of the same message, so the log holds the newest one only
+    /// (spec 21 FR-21.28).
+    pub fn log_change(&self, server: ServerId, change: &LoggedChange) -> Result<u64> {
+        self.change_log_epoch()?;
+        let tx = self.conn.unchecked_transaction()?;
+        let seq: i64 = tx.query_row("SELECT next_seq FROM history_change_epoch", [], |row| {
+            row.get(0)
+        })?;
+        tx.execute("UPDATE history_change_epoch SET next_seq = ?1", [seq + 1])?;
+        let body = match &change.kind {
+            ChangeKind::Edit { body } => {
+                tx.execute(
+                    "DELETE FROM history_change
+                     WHERE server_id = ?1 AND channel_key = ?2 AND kind = 'edit' AND ref_key = ?3
+                       AND sent_at BETWEEN ?4 - ?5 AND ?4 + ?5",
+                    params![
+                        server,
+                        change.channel_key,
+                        change.ref_key.as_slice(),
+                        change.sent_at,
+                        SKEW_MS
+                    ],
+                )?;
+                Some(body.as_str())
+            }
+            ChangeKind::Delete => None,
+        };
+        tx.execute(
+            "INSERT INTO history_change
+                 (seq, server_id, channel_key, kind, ref_key, sent_at, at, by_cert, body, rev,
+                  quote_keys)
+             VALUES (?11, ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+            params![
+                server,
+                change.channel_key,
+                if body.is_some() { "edit" } else { "del" },
+                change.ref_key.as_slice(),
+                change.sent_at,
+                change.at,
+                change.by_cert,
+                body,
+                change.rev,
+                quote_blob(&change.quote_keys),
+                seq
+            ],
+        )?;
+        tx.commit()?;
+        Ok(seq as u64)
+    }
+
+    /// Up to `limit` records of the own change log of a channel from sequence number `from`
+    /// on, oldest first, and whether more follow.
+    pub fn changes_from(
+        &self,
+        server: ServerId,
+        channel_key: &str,
+        from: u64,
+        limit: u32,
+    ) -> Result<(Vec<LoggedChange>, bool)> {
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT seq, kind, ref_key, sent_at, at, by_cert, body, rev, quote_keys
+             FROM history_change
+             WHERE server_id = ?1 AND channel_key = ?2 AND seq >= ?3
+             ORDER BY seq LIMIT ?4",
+        )?;
+        let mut rows = stmt
+            .query_map(
+                params![
+                    server,
+                    channel_key,
+                    i64::try_from(from).unwrap_or(i64::MAX),
+                    i64::from(limit) + 1
+                ],
+                |row| {
+                    let kind: String = row.get(1)?;
+                    Ok(LoggedChange {
+                        seq: row.get::<_, i64>(0)? as u64,
+                        channel_key: channel_key.to_owned(),
+                        kind: if kind == "edit" {
+                            ChangeKind::Edit {
+                                body: row.get::<_, Option<String>>(6)?.unwrap_or_default(),
+                            }
+                        } else {
+                            ChangeKind::Delete
+                        },
+                        ref_key: key16(row.get(2)?)?,
+                        sent_at: row.get(3)?,
+                        at: row.get(4)?,
+                        by_cert: row.get(5)?,
+                        rev: row.get(7)?,
+                        quote_keys: quote_keys(row.get(8)?),
+                    })
+                },
+            )?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        let more = rows.len() > limit as usize;
+        rows.truncate(limit as usize);
+        Ok((rows, more))
+    }
+
+    /// Where the change log of the holder with `holder_cert` was read up to for a channel.
+    pub fn sync_cursor(
+        &self,
+        server: ServerId,
+        holder_cert: &str,
+        channel_key: &str,
+    ) -> Result<Option<SyncCursor>> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT epoch, seq FROM history_sync_cursor
+                 WHERE server_id = ?1 AND holder_cert_hash = ?2 AND channel_key = ?3",
+                params![server, holder_cert, channel_key],
+                |row| {
+                    Ok(SyncCursor {
+                        epoch: row.get::<_, i64>(0)? as u64,
+                        seq: row.get::<_, i64>(1)? as u64,
+                    })
+                },
+            )
+            .optional()?)
+    }
+
+    pub fn set_sync_cursor(
+        &self,
+        server: ServerId,
+        holder_cert: &str,
+        channel_key: &str,
+        cursor: SyncCursor,
+        now: UnixMillis,
+    ) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO history_sync_cursor
+                 (server_id, holder_cert_hash, channel_key, epoch, seq, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+             ON CONFLICT (server_id, holder_cert_hash, channel_key)
+             DO UPDATE SET epoch = ?4, seq = ?5, updated_at = ?6",
+            params![
+                server,
+                holder_cert,
+                channel_key,
+                cursor.epoch as i64,
+                i64::try_from(cursor.seq).unwrap_or(i64::MAX),
+                now
+            ],
+        )?;
+        Ok(())
+    }
+
+    /// Drops change records and cursors older than 90 days, and deletion markers of messages
+    /// the automatic deletion window has passed (`cutoff`; `None` keeps history without
+    /// limit).
+    pub fn prune_sync_changes(&self, now: UnixMillis, cutoff: Option<UnixMillis>) -> Result<()> {
+        let old = now.saturating_sub(CHANGE_LOG_KEEP_MS);
+        self.conn
+            .execute("DELETE FROM history_change WHERE at < ?1", [old])?;
+        self.conn.execute(
+            "DELETE FROM history_sync_cursor WHERE updated_at < ?1",
+            [old],
+        )?;
+        if let Some(cutoff) = cutoff {
+            self.conn
+                .execute("DELETE FROM history_tombstone WHERE sent_at < ?1", [cutoff])?;
+        }
+        Ok(())
+    }
+
+    /// "Clear history" of a channel (`Some`), a server or everything also forgets the
+    /// deletion markers there (spec 16 section 7).
+    pub(crate) fn clear_tombstones(
+        &self,
+        server: Option<ServerId>,
+        channel_key: Option<&str>,
+    ) -> Result<()> {
+        self.conn.execute(
+            "DELETE FROM history_tombstone
+             WHERE (?1 IS NULL OR server_id = ?1) AND (?2 IS NULL OR channel_key = ?2)",
+            params![server, channel_key],
+        )?;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::NewServer;
+    use crate::db::tests::temp_store;
+
+    fn store() -> (tempfile::TempDir, Store, ServerId) {
+        let (dir, store) = temp_store();
+        let server = store
+            .add_server(&NewServer {
+                label: "Test".into(),
+                address: "localhost".into(),
+                port: 64738,
+                username: "Tester".into(),
+                save_history: true,
+                identity_id: None,
+            })
+            .expect("server")
+            .id;
+        (dir, store, server)
+    }
+
+    fn tombstone(sent_at: UnixMillis, verified: bool) -> Tombstone {
+        Tombstone {
+            channel_key: "Lobby".into(),
+            ref_key: [3; 16],
+            sent_at,
+            deleted_at: sent_at + 100,
+            quote_keys: vec![[9; 16]],
+            verified,
+        }
+    }
+
+    fn change(kind: ChangeKind, at: UnixMillis) -> LoggedChange {
+        LoggedChange {
+            seq: 0,
+            channel_key: "Lobby".into(),
+            kind,
+            ref_key: [5; 16],
+            sent_at: 1_000,
+            at,
+            by_cert: "ab".into(),
+            rev: 1,
+            quote_keys: vec![[1; 16]],
+        }
+    }
+
+    #[test]
+    fn a_tombstone_covers_its_message_within_five_seconds() {
+        let (_dir, store, server) = store();
+        store
+            .add_tombstone(server, &tombstone(10_000, false))
+            .expect("add");
+        store
+            .add_tombstone(server, &tombstone(12_000, true))
+            .expect("same");
+        assert!(
+            store
+                .is_tombstoned(server, "Lobby", &[3; 16], 14_900)
+                .expect("q")
+        );
+        assert!(
+            !store
+                .is_tombstoned(server, "Lobby", &[3; 16], 15_100)
+                .expect("q")
+        );
+        assert!(
+            !store
+                .is_tombstoned(server, "Raid", &[3; 16], 10_000)
+                .expect("q")
+        );
+        assert_eq!(
+            store
+                .tombstones_between(server, "Lobby", 0, 20_000)
+                .expect("list"),
+            vec![([3; 16], 10_000)]
+        );
+        let verified: bool = store
+            .conn
+            .query_row("SELECT verified FROM history_tombstone", [], |r| r.get(0))
+            .expect("row");
+        assert!(verified, "the author-verified deletion wins");
+    }
+
+    #[test]
+    fn clearing_and_the_deletion_window_remove_tombstones() {
+        let (_dir, store, server) = store();
+        store
+            .add_tombstone(server, &tombstone(10_000, true))
+            .expect("add");
+        store
+            .prune_sync_changes(20_000, Some(5_000))
+            .expect("prune");
+        assert!(
+            store
+                .is_tombstoned(server, "Lobby", &[3; 16], 10_000)
+                .expect("q")
+        );
+        store
+            .prune_sync_changes(20_000, Some(11_000))
+            .expect("prune");
+        assert!(
+            !store
+                .is_tombstoned(server, "Lobby", &[3; 16], 10_000)
+                .expect("q")
+        );
+        store
+            .add_tombstone(server, &tombstone(10_000, true))
+            .expect("add");
+        store
+            .clear_conversation_history(
+                server,
+                &crate::Conversation::Channel("Lobby".into()),
+                30_000,
+            )
+            .expect("clear");
+        assert!(
+            !store
+                .is_tombstoned(server, "Lobby", &[3; 16], 10_000)
+                .expect("q")
+        );
+    }
+
+    #[test]
+    fn the_log_keeps_the_newest_edit_and_lists_from_a_sequence_number() {
+        let (_dir, store, server) = store();
+        let first = store
+            .log_change(
+                server,
+                &change(ChangeKind::Edit { body: "v1".into() }, 2_000),
+            )
+            .expect("log");
+        let second = store
+            .log_change(
+                server,
+                &change(ChangeKind::Edit { body: "v2".into() }, 3_000),
+            )
+            .expect("log");
+        let deletion = store
+            .log_change(server, &change(ChangeKind::Delete, 4_000))
+            .expect("log");
+        assert!(first < second && second < deletion);
+        let (all, more) = store.changes_from(server, "Lobby", 0, 10).expect("list");
+        assert!(!more);
+        assert_eq!(
+            all.iter().map(|c| c.kind.clone()).collect::<Vec<_>>(),
+            [ChangeKind::Edit { body: "v2".into() }, ChangeKind::Delete]
+        );
+        assert_eq!(all[0].quote_keys, vec![[1; 16]]);
+        let (rest, more) = store
+            .changes_from(server, "Lobby", second + 1, 10)
+            .expect("q");
+        assert_eq!((rest.len(), more), (1, false));
+        let (one, more) = store.changes_from(server, "Lobby", 0, 1).expect("q");
+        assert_eq!((one.len(), more), (1, true));
+        store
+            .prune_sync_changes(4_000 + CHANGE_LOG_KEEP_MS, None)
+            .expect("prune");
+        assert_eq!(
+            store
+                .changes_from(server, "Lobby", 0, 10)
+                .expect("q")
+                .0
+                .len(),
+            1
+        );
+    }
+
+    #[test]
+    fn the_epoch_is_created_once_and_cursors_are_kept_per_holder_and_channel() {
+        let (_dir, store, server) = store();
+        let epoch = store.change_log_epoch().expect("epoch");
+        assert_ne!(epoch, 0);
+        assert_eq!(store.change_log_epoch().expect("again"), epoch);
+        assert_eq!(
+            store.sync_cursor(server, "aa", "Lobby").expect("none"),
+            None
+        );
+        let cursor = SyncCursor { epoch: 7, seq: 12 };
+        store
+            .set_sync_cursor(server, "aa", "Lobby", cursor, 100)
+            .expect("set");
+        assert_eq!(
+            store.sync_cursor(server, "aa", "Lobby").expect("q"),
+            Some(cursor)
+        );
+        assert_eq!(store.sync_cursor(server, "bb", "Lobby").expect("q"), None);
+    }
+}

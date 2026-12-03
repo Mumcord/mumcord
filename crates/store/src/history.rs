@@ -162,6 +162,7 @@ impl Store {
                     p.message.body,
                     ref_key.as_ref().map(<[u8; 16]>::as_slice),
                 ])?;
+                self.index_message(&tx, p.id, &p.message.body)?;
             }
         }
         tx.commit()?;
@@ -342,6 +343,7 @@ impl Store {
         )?;
         if let Conversation::Channel(path) = conversation {
             self.mark_cleared(Some(server), Some(path), at)?;
+            self.clear_tombstones(Some(server), Some(path))?;
         }
         Ok(())
     }
@@ -351,6 +353,7 @@ impl Store {
         self.flush_pending()?;
         self.conn
             .execute("DELETE FROM chat_message WHERE server_id = ?1", [server])?;
+        self.clear_tombstones(Some(server), None)?;
         self.mark_cleared(Some(server), None, at)
     }
 
@@ -358,6 +361,7 @@ impl Store {
     pub fn clear_all_history(&self, at: UnixMillis) -> Result<()> {
         self.flush_pending()?;
         self.conn.execute("DELETE FROM chat_message", [])?;
+        self.clear_tombstones(None, None)?;
         self.mark_cleared(None, None, at)?;
         // Deleted chat contents must not linger in free pages of the file.
         self.conn.execute_batch("VACUUM")?;

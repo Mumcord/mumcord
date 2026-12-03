@@ -491,5 +491,28 @@
     "showPath": "Zobrazit {{path}} v seznamu kanálů",
     "copy": "Kopírovat název",
     "menu": "Kanál {{channel}}"
+  },
+  "search": {
+    "open": "Hledat ve zprávách",
+    "label": "Hledání zpráv",
+    "placeholder": "Hledat v této konverzaci",
+    "close": "Zavřít hledání",
+    "results": "Výsledky hledání",
+    "tooShort": "Zadejte alespoň 3 znaky.",
+    "tooLong": "Použijte nejvýše 8 slov.",
+    "empty": "Nebyly nalezeny žádné zprávy.",
+    "indexing": "Starší zprávy se ještě indexují; některé mohou chybět.",
+    "privateOnly": "Soukromé chaty se prohledávají jen na tomto zařízení.",
+    "noBot": "Prohledávají se jen zprávy na tomto zařízení. Na tomto serveru není žádný bot historie.",
+    "askBot": "Prohledat i historii {{name}}",
+    "asking": "Prohledávám historii {{name}}…",
+    "askingSlow": "Prohledávám historii {{name}} přes pomalé spojení…",
+    "done": "Zobrazeny výsledky z tohoto zařízení a od {{name}}.",
+    "noAnswer": "{{name}} neodpověděl.",
+    "retry": "Zkusit znovu",
+    "more": "Načíst další výsledky",
+    "back": "Zpět na výsledky",
+    "loading": "Načítání zpráv…",
+    "contextLabel": "Zprávy kolem výsledku"
   }
 }

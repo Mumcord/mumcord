@@ -42,6 +42,7 @@ import { useQuoteTargets } from "./quoteKeys";
 import type { ReplyQuote } from "./reply";
 import { editSource } from "./typedText";
 import { hasImage, htmlToText } from "./sanitize";
+import { SearchPanel } from "./search/SearchPanel";
 import "./chat.css";
 import { senderLabel } from "./serverSender";
 
@@ -301,6 +302,11 @@ function ConversationChat({
     };
   }, [conversation, t]);
 
+  // The panel belongs to the conversation it was opened in; another one starts closed.
+  const conversationId = JSON.stringify(conversation);
+  const [searchOpenIn, setSearchOpenIn] = useState<string | null>(null);
+  const searching = searchOpenIn === conversationId;
+
   let blockedReason: string | null = null;
   if (!info.mayWrite) blockedReason = t("composer.noPermission");
   else if (info.target === null) {
@@ -333,41 +339,72 @@ function ConversationChat({
             certHash={certHash}
           />
         )}
-        {renderHeaderActions ? (
-          <div className="chat-header__actions">{renderHeaderActions(conversation)}</div>
-        ) : null}
+        <div className="chat-header__actions">
+          <button
+            type="button"
+            className="chat-header__search"
+            aria-label={t("search.open")}
+            aria-pressed={searching}
+            data-tooltip={t("search.open")}
+            onClick={() => {
+              setSearchOpenIn(searching ? null : conversationId);
+            }}
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path
+                d="m16 16 4.5 4.5"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+          {renderHeaderActions ? renderHeaderActions(conversation) : null}
+        </div>
       </header>
       {belowHeader}
       {pinnedChannelId !== null && <ActivityBanners channelId={pinnedChannelId} />}
       <PinnedInfoBox blocks={pinnedBlocks} />
-      <MessageList
-        log={log}
-        label={t("list.label", { name: title })}
-        onLoadOlder={() => {
-          void loadOlder(conversation);
-        }}
-        onSyncEarlier={
-          conversation.kind === "channel"
-            ? () => {
-                void requestSync(conversation);
-              }
-            : undefined
-        }
-        clickablePeople
-        display={display}
-        avatarFor={avatarFor}
-        linkPreviews={linkPreviews}
-        onReply={blockedReason === null ? startReply : undefined}
-        ownActions={ownActions}
-        onEdit={blockedReason === null ? startEdit : undefined}
-        onDelete={onDeleteMessage}
-        editingId={editing?.message.id ?? null}
-        editShortcutId={blockedReason === null ? (lastOwn?.id ?? null) : null}
-        quoteTargets={quoteTargets}
-        listKey={`${String(serverId)}:${JSON.stringify(conversation)}`}
-        collapsedIds={blocked.collapsedIds}
-        privateLines={privateLines}
-      />
+      <div className="chat__body">
+        <MessageList
+          log={log}
+          label={t("list.label", { name: title })}
+          onLoadOlder={() => {
+            void loadOlder(conversation);
+          }}
+          onSyncEarlier={
+            conversation.kind === "channel"
+              ? () => {
+                  void requestSync(conversation);
+                }
+              : undefined
+          }
+          clickablePeople
+          display={display}
+          avatarFor={avatarFor}
+          linkPreviews={linkPreviews}
+          onReply={blockedReason === null ? startReply : undefined}
+          ownActions={ownActions}
+          onEdit={blockedReason === null ? startEdit : undefined}
+          onDelete={onDeleteMessage}
+          editingId={editing?.message.id ?? null}
+          editShortcutId={blockedReason === null ? (lastOwn?.id ?? null) : null}
+          quoteTargets={quoteTargets}
+          listKey={`${String(serverId)}:${JSON.stringify(conversation)}`}
+          collapsedIds={blocked.collapsedIds}
+          privateLines={privateLines}
+        />
+        {searching && (
+          <SearchPanel
+            serverId={serverId}
+            conversation={conversation}
+            onClose={() => {
+              setSearchOpenIn(null);
+            }}
+          />
+        )}
+      </div>
       <Composer
         target={info.target}
         conversation={conversation}

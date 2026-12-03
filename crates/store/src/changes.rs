@@ -390,6 +390,9 @@ impl Store {
                 merged_keys(&stored.change.quote_keys, quote_keys),
             ],
         )?;
+        // The update dropped the old search entry (trigger of v36), so search follows the
+        // new text only (spec 21 FR-21.42).
+        self.index_message(&tx, id, body)?;
         tx.execute(
             "DELETE FROM chat_pending_change WHERE message_id = ?1",
             [id],

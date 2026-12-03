@@ -47,7 +47,9 @@
 //! Pure logic: time comes in as Unix milliseconds and packets go out through
 //! [`Core::take_outgoing`], so all of it runs in unit tests without a server.
 
+mod changes;
 mod fast;
+pub(crate) mod slow;
 
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::{Arc, MutexGuard};
@@ -106,6 +108,18 @@ const PAGE_BURST: f64 = PEER_BURST / 2.0;
 /// (4 per second, burst 15).
 const SEND_RATE: f64 = 3.0;
 const SEND_BURST: f64 = 10.0;
+/// A holder's changes list is asked at most this often per channel (FR-16.49).
+const CHANGES_EVERY_MS: i64 = 10 * 60 * 1000;
+
+/// A holder whose changes list is due.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct ChangesAsk {
+    pub holder: u32,
+    pub cert: String,
+    pub channel: u32,
+    pub key: String,
+}
+
 /// How long a requester may fetch the images of an answer after it was sent or last used;
 /// requesters space their fetches to the full-image rate limit, so many images take a while.
 const GRANT_TTL_MS: i64 = 60 * 60 * 1000;
@@ -181,28 +195,37 @@ impl Bucket {
     }
 }
 
-/// Outgoing packets, one queue per receiver list, served round robin.
+/// Outgoing packets of both protocols (`mumcord.history` and `mumcord.history2`), one queue
+/// per receiver list, served round robin under one pace.
 #[derive(Default)]
 struct Outbox {
-    queues: VecDeque<(Vec<u32>, VecDeque<Vec<u8>>)>,
+    queues: VecDeque<(Vec<u32>, VecDeque<Outgoing>)>,
 }
+
+/// One packet and its plugin data id.
+type Outgoing = (&'static str, Vec<u8>);
 
 impl Outbox {
     fn push(&mut self, to: Vec<u32>, packet: &Packet) {
-        let data = wire::encode(packet);
+        self.push_data(to, wire::DATA_ID, wire::encode(packet));
+    }
+
+    fn push_data(&mut self, to: Vec<u32>, data_id: &'static str, data: Vec<u8>) {
         match self.queues.iter_mut().find(|(t, _)| *t == to) {
-            Some((_, queue)) => queue.push_back(data),
-            None => self.queues.push_back((to, VecDeque::from([data]))),
+            Some((_, queue)) => queue.push_back((data_id, data)),
+            None => self
+                .queues
+                .push_back((to, VecDeque::from([(data_id, data)]))),
         }
     }
 
-    fn pop(&mut self) -> Option<(Vec<u32>, Vec<u8>)> {
+    fn pop(&mut self) -> Option<(Vec<u32>, &'static str, Vec<u8>)> {
         let (to, mut queue) = self.queues.pop_front()?;
-        let data = queue.pop_front()?;
+        let (data_id, data) = queue.pop_front()?;
         if !queue.is_empty() {
             self.queues.push_back((to.clone(), queue));
         }
-        Some((to, data))
+        Some((to, data_id, data))
     }
 
     fn forget(&mut self, session: u32) {
@@ -244,6 +267,9 @@ struct Job {
     /// That holder is asked over the fast link.
     fast: bool,
     added: u32,
+    /// Everyone who answered the availability request, also with nothing to offer: their
+    /// changes lists are due when the round ends (FR-16.49).
+    answered: Vec<u32>,
     stage: Stage,
 }
 
@@ -575,6 +601,12 @@ pub(crate) struct Core {
     fast_asks: Vec<FastAsk>,
     /// What this client serves over the fast link.
     fast: fast::Serving,
+    /// Holders whose changes list is due after a sync round.
+    changes_due: Vec<ChangesAsk>,
+    /// When the changes of a holder (certificate) and channel were last asked.
+    changes_asked: HashMap<(String, u32), UnixMillis>,
+    /// Requests and answers on the slow carrier of v2.
+    slow: slow::Slow,
 }
 
 impl Core {
@@ -599,6 +631,9 @@ impl Core {
             max_age: MAX_AGE_MS,
             fast_asks: Vec::new(),
             fast: fast::Serving::default(),
+            changes_due: Vec::new(),
+            changes_asked: HashMap::new(),
+            slow: slow::Slow::default(),
         }
     }
 
@@ -700,6 +735,7 @@ impl Core {
         self.serves.retain(|s| s.requester != session);
         self.challenges.retain(|c| c.requester != session);
         self.fast.left(session);
+        self.slow.left(session);
         self.grants
             .retain(|(requester, _), _| *requester != session);
         self.outbox.forget(session);
@@ -723,15 +759,12 @@ impl Core {
         before: Option<UnixMillis>,
         _now: UnixMillis,
     ) -> Result<(), RequestError> {
-        let own = self.peers.get(&self.own).ok_or(RequestError::NotLive)?;
-        let since = own
-            .live
-            .get(&channel)
-            .copied()
+        self.may_read(env, channel)?;
+        let since = self
+            .peers
+            .get(&self.own)
+            .and_then(|own| own.live.get(&channel).copied())
             .ok_or(RequestError::NotLive)?;
-        if own.inside != channel && env.channel_locked(channel) {
-            return Err(RequestError::Locked);
-        }
         let to = before.or_else(|| self.cursors.get(&channel).copied());
         self.queue(channel, to.map_or(since, |to| to.min(since)), true);
         Ok(())
@@ -836,7 +869,10 @@ impl Core {
     }
 
     /// Packets that may be sent now, as `(receivers, data)`.
-    pub(crate) fn take_outgoing(&mut self, now: UnixMillis) -> Vec<(Vec<u32>, Vec<u8>)> {
+    pub(crate) fn take_outgoing(
+        &mut self,
+        now: UnixMillis,
+    ) -> Vec<(Vec<u32>, &'static str, Vec<u8>)> {
         let mut out = Vec::new();
         while !self.outbox.queues.is_empty() && self.pacing.take(now) {
             out.extend(self.outbox.pop());
@@ -844,11 +880,31 @@ impl Core {
         out
     }
 
+    /// Holders to ask for their changes list now: each holder and channel at most once per
+    /// 10 minutes (FR-16.49).
+    pub(crate) fn take_changes_asks(&mut self, now: UnixMillis) -> Vec<ChangesAsk> {
+        let mut asks = Vec::new();
+        for ask in std::mem::take(&mut self.changes_due) {
+            let key = (ask.cert.clone(), ask.channel);
+            if self
+                .changes_asked
+                .get(&key)
+                .is_some_and(|at| now.saturating_sub(*at) < CHANGES_EVERY_MS)
+            {
+                continue;
+            }
+            self.changes_asked.insert(key, now);
+            asks.push(ask);
+        }
+        asks
+    }
+
     /// Timeouts and the next queued channel.
     pub(crate) fn tick(&mut self, env: &impl Env, now: UnixMillis) {
         self.serves
             .retain(|s| now.saturating_sub(s.created) < SERVE_TTL_MS);
         self.fast.expire(now);
+        self.slow.expire(now);
         self.grants
             .retain(|_, g| now.saturating_sub(g.used) < GRANT_TTL_MS);
         let (expired, open): (Vec<_>, Vec<_>) = std::mem::take(&mut self.challenges)
@@ -928,6 +984,7 @@ impl Core {
                 holder: None,
                 fast: false,
                 added: 0,
+                answered: Vec::new(),
                 stage: Stage::Discover {
                     req,
                     until: now + DISCOVER_MS,
@@ -961,6 +1018,24 @@ impl Core {
         };
         let (end, next) = job.outcome();
         tracing::info!(added = job.added, ?end, "history sync: page done");
+        // The holders of this round are asked what changed since (FR-16.49), also when the
+        // round found nothing missing.
+        let mut asked = job.answered.clone();
+        if let Stage::Transfer { holders, .. } = &job.stage {
+            asked.extend(holders.iter().map(|h| h.session));
+        }
+        asked.sort_unstable();
+        asked.dedup();
+        for holder in asked {
+            if let Some(cert) = self.peers.get(&holder).and_then(|p| p.cert.clone()) {
+                self.changes_due.push(ChangesAsk {
+                    holder,
+                    cert,
+                    channel: job.channel,
+                    key: job.key.clone(),
+                });
+            }
+        }
         if let Some(next) = next {
             self.cursors.insert(job.channel, next);
             if job.user && job.added == 0 && end == HistorySyncEnd::More {
@@ -1263,14 +1338,18 @@ impl Core {
                 if let Some(Job {
                     channel: c,
                     stage: Stage::Discover { req: r, offers, .. },
+                    answered,
                     ..
                 }) = self.job.as_mut()
                     && *r == req
                     && *c == channel
-                    && count > 0
-                    && !offers.iter().any(|&(s, _, _)| s == sender)
                 {
-                    offers.push((sender, count, clock_offset(holder_now, now)));
+                    if !answered.contains(&sender) {
+                        answered.push(sender);
+                    }
+                    if count > 0 && !offers.iter().any(|&(s, _, _)| s == sender) {
+                        offers.push((sender, count, clock_offset(holder_now, now)));
+                    }
                 }
             }
             Packet::Hashes {
@@ -1396,6 +1475,14 @@ impl Core {
             .iter()
             .find(|h| h.session == sender)
             .map_or(0, |h| h.offset);
+        // Deleted messages never come back through sync, on either protocol (FR-16.51).
+        let tombstones = env
+            .store()
+            .tombstones_between(env.server_id(), &job.key, job.from, job.to)
+            .unwrap_or_else(|e| {
+                tracing::warn!(error = %e, "history sync: reading deletion markers failed");
+                Vec::new()
+            });
         let mut accepted: Vec<(Hash, NewChatMessage)> = Vec::new();
         let mut fetch: Vec<ImageRef> = Vec::new();
         // Text keys of this batch join `known` only afterwards: one holder's repeated
@@ -1433,6 +1520,14 @@ impl Core {
                 || m.b.len() > MAX_BODY
                 || m.h.as_deref().is_some_and(|h| !is_cert_hash(h))
             {
+                known.hashes.insert(hash, m.ts.clamp(job.from, job.to - 1));
+                continue;
+            }
+            if tombstones
+                .iter()
+                .any(|(k, at)| *k == reference.k && (at - (m.ts - offset)).abs() <= SKEW_MS)
+            {
+                // Dealt with too: paging moves past a deleted message.
                 known.hashes.insert(hash, m.ts.clamp(job.from, job.to - 1));
                 continue;
             }
@@ -1546,7 +1641,7 @@ impl Core {
     }
 
     /// The store key and clamped range for answering `sender`, or `None` if not allowed.
-    fn answer_range(
+    pub(super) fn answer_range(
         &self,
         env: &impl Env,
         sender: u32,

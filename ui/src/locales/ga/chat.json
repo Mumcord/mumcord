@@ -500,5 +500,28 @@
     "showPath": "Taispeáin {{path}} i liosta na gcainéal",
     "copy": "Cóipeáil an t-ainm",
     "menu": "Cainéal {{channel}}"
+  },
+  "search": {
+    "open": "Cuardaigh teachtaireachtaí",
+    "label": "Cuardach teachtaireachtaí",
+    "placeholder": "Cuardaigh an comhrá seo",
+    "close": "Dún an cuardach",
+    "results": "Torthaí cuardaigh",
+    "tooShort": "Clóscríobh 3 charachtar ar a laghad.",
+    "tooLong": "Úsáid 8 bhfocal ar a mhéad.",
+    "empty": "Níor aimsíodh aon teachtaireacht.",
+    "indexing": "Tá teachtaireachtaí níos sine fós á n-innéacsú; d’fhéadfadh cuid acu a bheith ar iarraidh.",
+    "privateOnly": "Ní chuardaítear comhráite príobháideacha ach ar an ngléas seo.",
+    "noBot": "Ní chuardaítear ach teachtaireachtaí ar an ngléas seo. Níl bot staire ar an bhfreastalaí seo.",
+    "askBot": "Cuardaigh stair {{name}} freisin",
+    "asking": "Stair {{name}} á cuardach…",
+    "askingSlow": "Stair {{name}} á cuardach thar nasc mall…",
+    "done": "Torthaí ón ngléas seo agus ó {{name}}.",
+    "noAnswer": "Níor fhreagair {{name}}.",
+    "retry": "Bain triail eile as",
+    "more": "Lódáil tuilleadh torthaí",
+    "back": "Ar ais chuig na torthaí",
+    "loading": "Teachtaireachtaí á lódáil…",
+    "contextLabel": "Teachtaireachtaí timpeall an toraidh"
   }
 }

@@ -301,6 +301,67 @@ pub(super) async fn blob(
     }
 }
 
+/// How long one v2 request of the user may take on the fast link (spec 16 section 5.2).
+pub(super) const FAST_TIMEOUT: Duration = Duration::from_secs(20);
+
+/// Sends one v2 request (`search`, `changes`, or `list`/`get` for a search context) to
+/// `holder` over the fast link and collects the answer frames up to the one marked `last`.
+/// `None` when the link is not there within 5 s: the caller uses the slow carrier
+/// (FR-16.10). A `chal` is answered with the password proof on the same stream.
+pub(super) async fn request(
+    engine: &Engine,
+    server_id: ServerId,
+    holder: u32,
+    channel: u32,
+    request: &Request,
+    prompt: ConsentPrompt,
+) -> Option<Result<Vec<Answer>, ()>> {
+    let fast = core(engine, server_id, |_, env| env.fast_capable(holder))?;
+    if !fast {
+        return None;
+    }
+    let (mut send, mut recv) = open(engine, server_id, holder, prompt, LINK_WAIT).await?;
+    let exchange = async {
+        write_frame(&mut send, &wire::encode_request(request)).await?;
+        let mut answers = Vec::new();
+        let mut received = 0usize;
+        loop {
+            let document = read_frame(&mut recv).await?;
+            received = received.saturating_add(document.len());
+            if received > MAX_ANSWER {
+                return Err(Failure::Refused);
+            }
+            let frame = wire::decode_answer(&document).map_err(|_| Failure::Refused)?;
+            if let Answer::Chal { nonce } = frame.answer {
+                let macs = core(engine, server_id, |core, env| {
+                    core.prove_to(env, holder, channel, &nonce)
+                })
+                .flatten()
+                .ok_or(Failure::Refused)?;
+                write_frame(&mut send, &wire::encode_request(&Request::Proof { macs })).await?;
+                continue;
+            }
+            answers.push(frame.answer);
+            if frame.last {
+                return Ok(answers);
+            }
+        }
+    };
+    let outcome = tokio::time::timeout(FAST_TIMEOUT, exchange).await;
+    let _ = send.finish();
+    Some(match outcome {
+        Ok(Ok(answers)) => Ok(answers),
+        Ok(Err(failure)) => {
+            tracing::debug!(?failure, "history sync v2: request on the fast link failed");
+            Err(())
+        }
+        Err(_) => {
+            tracing::debug!("history sync v2: no answer on the fast link in time");
+            Err(())
+        }
+    })
+}
+
 /// Frees the stream's slot at the holder however the stream ends, also when its task is
 /// dropped with the connection.
 struct Slot {
@@ -398,6 +459,7 @@ pub(crate) async fn serve(
                 )],
                 false,
             ),
+            FastReply::Answer(answer) => (vec![wire::encode_answer(&answer, true)], false),
             FastReply::Deny(why) => (
                 vec![wire::encode_answer(&Answer::Deny { why }, true)],
                 false,

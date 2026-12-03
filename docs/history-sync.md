@@ -273,6 +273,114 @@ gives more than plugin data does:
 rows from before 0.11.0 are filled in the background in small batches, and on demand for the
 range a `get` asks about.
 
+## Message search (0.11.0, spec 16 phase D)
+
+The search panel of a chat searches this device at once and, for a channel, history bots on
+request. A query is personal data: it goes only to history bots, never to another person's
+client, and neither the requester nor the holder logs it.
+
+### Query rules
+
+Identical for the local index and for every holder: the query is split at whitespace into at
+most 8 terms of at least 3 characters each and is at most 128 bytes. A message matches when its
+plain text (tags removed, entities decoded, whitespace collapsed, case folded) contains every
+term as a substring. No operators, no wildcards. Mumcord leaves out words shorter than 3
+characters before it searches or sends anything ("I am here" searches "here"); with none left
+nothing is searched.
+
+### Local index
+
+`chat_message_fts` (store migration v36) is an SQLite FTS5 table with the trigram tokenizer: one
+row per message (rowid = message id) with its plain text, for channels and private chats.
+Triggers remove the row when the message goes (clear history, automatic deletion, server
+removal) or its body changes; the engine writes the new text, so an edit is re-indexed and a
+deleted message (empty body) is not. Messages from before the update are indexed in the
+background in small batches; until that is done the panel says that older messages may be
+missing.
+
+### Asking a history bot
+
+Holders: sessions whose hello carries the `bot` object with the module `history` and the
+feature `hist2`, at most 2, and only for a channel the requester may read from others (it
+receives the channel live; a locked one only from inside, with the password proof). The search
+starts only on the user's click or Enter.
+
+- Request `search` `{c, q, before?, limit}`; answer `hits` `{n, more, m: [{m: {k, ts}, n, h, s}]}`,
+  newest first. `s` is a plain-text excerpt of at most 300 bytes around the first match; `h` is
+  `null` when absent (every record has the same entries). Limits: 50 hits on the fast link, 20
+  on plugin data.
+- The fast link is used when it is open or comes up within 5 s (the user started the search, so
+  the direct-connection question may be shown); then the answer must arrive within 20 s.
+  Otherwise the request goes over plugin data `mumcord.history2` and may take 60 s.
+- Selecting a remote-only hit loads its context from the same bot: `list` `dir: "back"` with
+  `before` = hit time + 1 and `limit` 21, `list` `dir: "fwd"` from hit time + 1 with `limit`
+  20, then `get` for the references (20 per request on plugin data). The messages are
+  sanitized and shown read-only in the panel.
+- Remote hits and their context are kept in memory only and never stored, so "Load earlier"
+  never meets a block of old messages with a gap before it.
+
+A Mumcord client never searches for others: it answers `search` with `deny` `unsupported` on
+both carriers.
+
+### The slow carrier `mumcord.history2`
+
+v2 documents over plugin data, sent only to sessions that announced `hist2`. Each document is
+cut into slices; every plugin-data packet is the JSON line
+`{"v":2,"r":<request id>,"i":<slice index>,"last":<bool>}`, a line feed and the slice (the
+envelope of `mumcord.msgedit`, with version 2). The answer carries the request id of its
+request; a `chal` is answered with `proof` under the same id. A reassembled document is at most
+64 KiB and is decoded only then. Packets share the pace of v1 (3 per second, round robin per
+receiver), and every v2 request draws from the same per-person budget as v1 (one per 5 s, burst
+6). Only `search`, `changes` and `list`/`get` for a search context travel here, with the limits
+`search` 20, `list` 50, `get` 20, `changes` 100; a Mumcord client answers `list`, `get` and
+`blob` here with `deny` `use-v1`, because it never returns search hits and pages stay on v1.
+
+## Changes list (0.11.0, spec 16 phase E)
+
+Every v2 holder keeps a change log: what was edited or deleted, so a device that was away
+learns about it on its next sync. The format is fixed now; the records are written by the
+edit/delete feature (spec 21 FR-21.27, its phase B).
+
+- Request `changes` `{c, since?: {e, q}, limit}`; answer `changes`
+  `{e, next, more, reset, m: [records]}`, oldest record first. A record is
+  `{q, t: "edit" | "del", m: {k, ts}, at, by, rev, qk: [16-byte keys], b}`: `m` names the
+  message as originally sent, `by` is always the author's certificate hash, `rev` the revision,
+  `qk` up to 8 quote keys, `b` the newest body of an edit (`null` for a deletion, and for an
+  edit of a message older than the requester may read). Limits: 1000 records on the fast link,
+  100 on `mumcord.history2`, and the answer stays within one frame or 64 KiB (`more` then says
+  the rest follows).
+- `e` is the holder's epoch, one random number per database (`history_change_epoch`); `q` rises
+  by one per record and is never reused. `since` with an unknown epoch gets the log from the
+  start with `reset: true`; without `since` the log starts at its beginning.
+- Access is that of `list`: sharing on, the requester receives the channel live, locked channels
+  only from inside. Deletion records carry no text and are listed whatever the holder's 7-day
+  limit; edit records outside it go without `b`. A Mumcord holder serves `changes` for a locked
+  channel it holds passwords for only while the requester's password proof of a `list` moments
+  before is fresh; otherwise it answers `deny` `locked`.
+- The log keeps one edit record per message (the newest) and drops records after 90 days.
+
+### Requester
+
+After a sync round of a channel (also one that found nothing missing), every holder of the
+round that has a certificate and announced `hist2` is asked once, at most every 10 minutes per
+holder and channel, in the background (the direct-connection question is never shown). The
+cursor (`history_sync_cursor`: server, holder certificate, channel → epoch, next) is stored
+after each answer.
+
+Each record goes through one function. A record whose `by` is the holder's own certificate is
+**author-verified** (spec 21 FR-21.17) and carried out like a live change notice of the author,
+with all rules of spec 21; an author-verified deletion also leaves a deletion marker, whether or
+not the message is here. Every other record is **second-hand**: until spec 21 phase B builds
+how those hide or mark a message (FR-21.19), they are counted and dropped.
+
+### Deletion markers
+
+`history_tombstone` holds channel, reference, send and deletion time, quote keys and whether
+the deletion was author-verified; no text, no name. A synced message that matches a marker
+(same key, within 5 s) is dropped on both protocols and counts as dealt with, so paging moves
+on; remote search hits that match one are not shown. Markers go with the automatic deletion
+window, with "clear history" of their channel or server, and with the server.
+
 ## Change notices: edited and deleted messages (spec 21, phase A)
 
 A client that edits or deletes an own message tells the other Mumcord clients with a
@@ -389,3 +497,11 @@ mumbot answers history requests for the channels it records, so it follows the s
 - A bot that only listens to a locked channel is not inside it, so Mumcord requesters will not
   send it proofs: with tokens it can share a password channel's history only while it is
   inside that channel.
+- Search (spec 16 phase D, MB-3, MB-7): answer `search` on the fast link and on
+  `mumcord.history2` with the query rules and limits above, from a full-text index of the plain
+  text, only within the time range the requester may read, newest first; answer `list` and
+  `get` on `mumcord.history2` for the context of a hit (50 references, 20 messages, 64 KiB);
+  never log or store the query.
+- Changes (phase E, MB-7, MB-8): answer `changes` on both carriers from a change log with epoch
+  and sequence numbers as above, with the read-back limit applied to edit bodies only; never
+  serve or re-store (by backfill) a message that has a deletion marker.

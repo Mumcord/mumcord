@@ -482,5 +482,28 @@
     "showPath": "Mostra {{path}} nell'elenco dei canali",
     "copy": "Copia nome",
     "menu": "Canale {{channel}}"
+  },
+  "search": {
+    "open": "Cerca nei messaggi",
+    "label": "Ricerca messaggi",
+    "placeholder": "Cerca in questa conversazione",
+    "close": "Chiudi la ricerca",
+    "results": "Risultati della ricerca",
+    "tooShort": "Digita almeno 3 caratteri.",
+    "tooLong": "Usa al massimo 8 parole.",
+    "empty": "Nessun messaggio trovato.",
+    "indexing": "I messaggi meno recenti sono ancora in indicizzazione; alcuni potrebbero mancare.",
+    "privateOnly": "Le chat private vengono cercate solo su questo dispositivo.",
+    "noBot": "Vengono cercati solo i messaggi su questo dispositivo. Su questo server non c’è un bot della cronologia.",
+    "askBot": "Cerca anche nella cronologia di {{name}}",
+    "asking": "Ricerca nella cronologia di {{name}}…",
+    "askingSlow": "Ricerca nella cronologia di {{name}} su una connessione lenta…",
+    "done": "Risultati da questo dispositivo e da {{name}}.",
+    "noAnswer": "{{name}} non ha risposto.",
+    "retry": "Riprova",
+    "more": "Carica altri risultati",
+    "back": "Torna ai risultati",
+    "loading": "Caricamento dei messaggi…",
+    "contextLabel": "Messaggi attorno al risultato"
   }
 }

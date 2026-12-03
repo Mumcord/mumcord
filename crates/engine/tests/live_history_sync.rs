@@ -560,3 +560,108 @@ async fn a_client_holder_shares_seven_days_however_far_back_is_asked() {
     a.disconnect(only_server(&a));
     b.disconnect(only_server(&b));
 }
+
+/// Spec 16 phase E (AC-16.21, AC-16.22): B was away while A's change log got the deletion of
+/// one of A's own messages (written directly, as the edit/delete feature will write it). On
+/// coming back, B's sync round asks A for its changes over plugin data, carries out the
+/// author-verified deletion, keeps a deletion marker and stores its cursor.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs testenv v15 (MUMCORD_LIVE=1)"]
+async fn a_deletion_from_the_authors_change_log_reaches_a_returning_member() {
+    if !live() {
+        return;
+    }
+    // SAFETY: set before any audio thread exists; tests run with --test-threads=1.
+    unsafe { std::env::set_var("MUMCORD_AUDIO_BACKEND", "null") };
+    let dir = work_dir("engine-live-history-changes");
+    let (a_name, b_name, bot_name) = (unique("mc-hca"), unique("mc-hcb"), unique("mc-hcbot"));
+    let (a, mut a_rx) = start_engine(&dir.join("a"), &a_name).await;
+    let (b, mut b_rx) = start_engine(&dir.join("b"), &b_name).await;
+    let (_admin, bot, room) = temp_room(&dir, &bot_name).await;
+    let a_server = add_server(&a, &a_name).await;
+    let snapshot = connect(&a, &mut a_rx, &a_server).await;
+    let lobby = channel(&snapshot, &room);
+    a.join_channel(only_server(&a), lobby).expect("A joins");
+    bot.wait_user(&a_name, &in_channel(&room))
+        .await
+        .expect("A in");
+    let b_server = add_server(&b, &b_name).await;
+    connect(&b, &mut b_rx, &b_server).await;
+    b.join_channel(only_server(&b), lobby).expect("B joins");
+    bot.wait_user(&b_name, &in_channel(&room))
+        .await
+        .expect("B in");
+
+    let sent = a
+        .send_channel_message(only_server(&a), lobby, "please forget this")
+        .await
+        .expect("A sends");
+    let on_b = wait_message(&mut b_rx, "please forget this").await;
+    bot.send_channel(Some(&room), "stays").expect("send");
+    wait_message(&mut a_rx, "stays").await;
+    wait_message(&mut b_rx, "stays").await;
+
+    // B goes offline; changes are asked at most every 10 minutes per connection.
+    b.disconnect(only_server(&b));
+    let a_store = a.store_handle();
+    let (a_cert, seq) = {
+        let store = a_store.lock().expect("store");
+        let id: i64 = sent.id.parse().expect("stored id");
+        let stored = store
+            .message_for_change(only_server(&a), id)
+            .expect("read")
+            .expect("A's message");
+        let cert = stored.message.sender_cert_hash.clone().expect("A's cert");
+        let seq = store
+            .log_change(
+                only_server(&a),
+                &mumcord_store::LoggedChange {
+                    seq: 0,
+                    channel_key: room.clone(),
+                    kind: mumcord_store::ChangeKind::Delete,
+                    ref_key: stored.ref_key.expect("reference key"),
+                    sent_at: stored.message.sent_at,
+                    at: stored.message.sent_at + 1000,
+                    by_cert: cert.clone(),
+                    rev: 1,
+                    quote_keys: Vec::new(),
+                },
+            )
+            .expect("log");
+        (cert, seq)
+    };
+    tokio::time::sleep(Duration::from_millis(1100)).await;
+
+    connect(&b, &mut b_rx, &b_server).await;
+    b.join_channel(only_server(&b), lobby).expect("B rejoins");
+    let deleted = wait_for(&mut b_rx, "the deletion", |e| match e {
+        EngineEvent::MessageChanged { change, .. }
+            if change.message_id == on_b.id && change.deleted_at.is_some() =>
+        {
+            Some(change.clone())
+        }
+        _ => None,
+    })
+    .await;
+    assert!(deleted.body.is_empty());
+    let b_store = b.store_handle();
+    let store = b_store.lock().expect("store");
+    let cursor = store
+        .sync_cursor(only_server(&b), &a_cert, &room)
+        .expect("cursor")
+        .expect("stored cursor");
+    assert_eq!(cursor.seq, seq + 1);
+    let kept = store
+        .messages(
+            only_server(&b),
+            &mumcord_store::Conversation::Channel(room.clone()),
+            50,
+        )
+        .expect("messages");
+    assert!(kept.iter().any(|m| m.body == "stays"));
+    assert!(!kept.iter().any(|m| m.body.contains("please forget")));
+    drop(store);
+
+    a.disconnect(only_server(&a));
+    b.disconnect(only_server(&b));
+}

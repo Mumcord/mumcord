@@ -30,11 +30,13 @@ mod plugins;
 mod pm_overview;
 mod ref_keys;
 mod relay_pin;
+mod search;
 mod secrets;
 mod servers;
 mod settings;
 mod settings_compat;
 mod social;
+mod sync_changes;
 mod synced;
 pub mod transfer;
 
@@ -67,6 +69,7 @@ pub use plugins::{
 pub use pm_overview::{MUTED_FOREVER, PmConversationPrefs, PrivateConversationSummary};
 pub use ref_keys::{PRIVATE_REF_PART, RefKeyFn};
 pub use relay_pin::RelayPin;
+pub use search::{SearchHit, SearchPage, SearchTextFn};
 pub use secrets::{KEYRING_SERVICE, SecretBackend, SecretStore};
 pub use servers::{DEFAULT_PORT, NewServer, SavedServer, ServerId};
 pub use settings::{
@@ -86,4 +89,5 @@ pub use settings::{
     WhisperTarget,
 };
 pub use social::{FollowedChannel, ListenedChannel, MAX_LISTEN_VOLUME_PERCENT, PersonSetting};
+pub use sync_changes::{CHANGE_LOG_KEEP_MS, ChangeKind, LoggedChange, SyncCursor, Tombstone};
 pub use synced::RangeSummary;

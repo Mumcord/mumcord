@@ -653,6 +653,27 @@ export const commands = {
 	 */
 	historySyncRequest: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("history_sync_request", { serverId, channelId }, options)),
 	/**
+	 *  Searches a conversation on this device, newest first (spec 16 FR-16.32). Words shorter
+	 *  than 3 characters are left out; `invalid` when none is left or the query is longer than 8
+	 *  words or 128 bytes. `before` is the `next` of the page before.
+	 */
+	historySearchLocal: (serverId: number, conversation: Conversation, query: string, before: SearchCursor | null, options?: InvokeOptions) => typedError<LocalSearchPage, ApiError>(__TAURI_INVOKE("history_search_local", { serverId, conversation, query, before }, options)),
+	/**
+	 *  The history bots a remote search of the channel would ask (at most 2); empty when there is
+	 *  none or the channel's history cannot be read from others.
+	 */
+	historySearchHolders: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<SearchHolder[], ApiError>(__TAURI_INVOKE("history_search_holders", { serverId, channelId }, options)),
+	/**
+	 *  Searches the channel on the history bots (spec 16 FR-16.33 … 16.35); one result per bot.
+	 *  The query never goes to other people's clients. Hits are never stored.
+	 */
+	historySearchRemote: (serverId: number, channelId: number, query: string, beforeMs: number | null, options?: InvokeOptions) => typedError<RemoteSearchResult[], ApiError>(__TAURI_INVOKE("history_search_remote", { serverId, channelId, query, beforeMs }, options)),
+	/**
+	 *  Up to 20 messages before and after a remote hit, from the bot that returned it (spec 16
+	 *  FR-16.30); shown read-only in the search panel and never stored.
+	 */
+	historySearchContext: (serverId: number, channelId: number, holder: number, refKey: string, sentAtMs: number | null, options?: InvokeOptions) => typedError<SearchContextMessage[], ApiError>(__TAURI_INVOKE("history_search_context", { serverId, channelId, holder, refKey, sentAtMs }, options)),
+	/**
 	 *  "Load image" on the placeholder of a synced message (FR-1.60f): fetches the referenced
 	 *  image from the person whose history it came from, also while "Load full-size images from
 	 *  others" is off. `notFound` when nobody offers it any more. The outcome arrives as
@@ -3615,6 +3636,27 @@ export type LoadDetails = {
 	dropped: number,
 };
 
+/**  A stored message that matches a search (spec 16 section 5.2). */
+export type LocalSearchHit = {
+	/**  The id the chat list uses, for scrolling to the message. */
+	messageId: string,
+	senderName: string,
+	senderCertHash: string | null,
+	/**  RFC 3339. */
+	sentAt: string,
+	/**  Plain text around the first match; render as text, never as HTML. */
+	excerpt: string,
+	/**  Reference key (hex) for removing remote duplicates. */
+	refKey: string,
+};
+
+export type LocalSearchPage = {
+	hits: LocalSearchHit[],
+	next: SearchCursor | null,
+	/**  `false` while the search index of older messages is still being built. */
+	indexComplete: boolean,
+};
+
 export type LogLevel = "error" | "warn" | "info" | "debug";
 
 /**  Why the share runs below the sharer's pick. */
@@ -5674,6 +5716,27 @@ export type RemoteNoticeKind =
 /**  "Remote push-to-talk was stopped after {duration}". */
 "talkLimit";
 
+export type RemoteSearchHit = {
+	refKey: string,
+	/**  RFC 3339. */
+	sentAt: string,
+	/**  Unix ms, to load the context and to page. */
+	sentAtMs: number | null,
+	senderName: string,
+	senderCertHash: string | null,
+	/**  Plain text; render as text. */
+	excerpt: string,
+};
+
+export type RemoteSearchOutcome = { kind: "hits"; hits: RemoteSearchHit[]; more: boolean } | { kind: "refused" } | { kind: "timeout" };
+
+export type RemoteSearchResult = {
+	holder: SearchHolder,
+	/**  Answered over plugin data (slower). */
+	slow: boolean,
+	outcome: RemoteSearchOutcome,
+};
+
 /**  A recording that was interrupted by a crash and has been repaired (FR-26.29). */
 export type RepairedRecording = {
 	/**  Local start time, e.g. `2026-12-03 14:05`. */
@@ -5843,6 +5906,29 @@ export type ScreenSharesChanged = {
 
 /**  Own upload limit in Mbit/s. */
 export type ScreenUploadLimit = "auto" | "2" | "5" | "10" | "20";
+
+/**  A message around a remote hit: sanitized HTML, shown read-only, never stored. */
+export type SearchContextMessage = {
+	senderName: string,
+	senderCertHash: string | null,
+	/**  RFC 3339. */
+	sentAt: string,
+	body: string,
+	hit: boolean,
+};
+
+/**  Where the next page of local hits starts. */
+export type SearchCursor = {
+	/**  Unix ms; f64 so it fits a JavaScript number exactly. */
+	sentAt: number | null,
+	id: number | null,
+};
+
+/**  A history bot a remote search asks. */
+export type SearchHolder = {
+	session: number,
+	name: string,
+};
 
 /**  The running transfer of an own share. */
 export type SendingTo = {

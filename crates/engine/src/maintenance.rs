@@ -95,6 +95,17 @@ impl Engine {
                 Err(e) => tracing::warn!(error = %e, "deleting old chat history failed"),
             }
         }
+        if history {
+            // Deletion markers live as long as their message would have (FR-16.51); change
+            // records and cursors 90 days.
+            let now = now_millis();
+            let cutoff = settings
+                .history_max_age_days
+                .map(|days| history_cutoff(now, days));
+            if let Err(e) = lock(&self.store_handle()).prune_sync_changes(now, cutoff) {
+                tracing::warn!(error = %e, "pruning the history sync changes failed");
+            }
+        }
     }
 
     /// "Clear now": deletes all cached link previews, thumbnails and images; returns the

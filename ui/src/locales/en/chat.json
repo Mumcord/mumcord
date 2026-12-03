@@ -473,5 +473,28 @@
     "showPath": "Show {{path}} in channel list",
     "copy": "Copy name",
     "menu": "Channel {{channel}}"
+  },
+  "search": {
+    "open": "Search messages",
+    "label": "Message search",
+    "placeholder": "Search this conversation",
+    "close": "Close search",
+    "results": "Search results",
+    "tooShort": "Type at least 3 characters.",
+    "tooLong": "Use at most 8 words.",
+    "empty": "No messages found.",
+    "indexing": "Older messages are still being indexed; some may be missing.",
+    "privateOnly": "Private chats are searched on this device only.",
+    "noBot": "Only messages on this device are searched. No history bot is on this server.",
+    "askBot": "Also search {{name}}'s history",
+    "asking": "Searching {{name}}'s history…",
+    "askingSlow": "Searching {{name}}'s history over a slow connection…",
+    "done": "Showing results from this device and from {{name}}.",
+    "noAnswer": "{{name}} did not answer.",
+    "retry": "Try again",
+    "more": "Load more results",
+    "back": "Back to results",
+    "loading": "Loading messages…",
+    "contextLabel": "Messages around the result"
   }
 }
