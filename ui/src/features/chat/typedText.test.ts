@@ -24,7 +24,7 @@ function message(body: string, file: ChatMessage["file"] = null): ChatMessage {
     deletedAt: null,
     quoteKeys: [],
     pending: null,
-  } as ChatMessage;
+  };
 }
 
 /** What the engine stores for typed text: the sent HTML, cleaned once more with its own `rel`. */
