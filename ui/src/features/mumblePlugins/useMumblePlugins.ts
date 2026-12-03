@@ -5,12 +5,13 @@ import { pluginName } from "./format";
 /** Something that happened to one Mumble plugin since the list was last loaded. */
 export interface MumblePluginChange {
   name: string;
-  what: MumblePluginStatus | "installed" | "removed";
+  what: MumblePluginStatus | "installed" | "removed" | "audioTooSlow";
 }
 
 interface Known {
   name: string;
   status: MumblePluginStatus;
+  audioTooSlow: boolean;
 }
 
 function changesBetween(
@@ -22,6 +23,9 @@ function changesBetween(
     const was = before.get(id);
     if (was === undefined) changes.push({ name: now.name, what: "installed" });
     else if (was.status !== now.status) changes.push({ name: now.name, what: now.status });
+    if (was !== undefined && !was.audioTooSlow && now.audioTooSlow) {
+      changes.push({ name: now.name, what: "audioTooSlow" });
+    }
   }
   for (const [id, was] of before) {
     if (!after.has(id)) changes.push({ name: was.name, what: "removed" });
@@ -56,7 +60,10 @@ export function useMumblePlugins(): {
         (loaded) => {
           if (!active || request !== latest) return;
           const now = new Map(
-            loaded.plugins.map((p) => [p.id, { name: pluginName(p), status: p.status }]),
+            loaded.plugins.map((p) => [
+              p.id,
+              { name: pluginName(p), status: p.status, audioTooSlow: p.audioTooSlow },
+            ]),
           );
           // The first list is what the user opens the page on, not a change.
           if (known.current !== null) setChanges(changesBetween(known.current, now));

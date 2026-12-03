@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   getApi,
+  type MumblePlugin,
   type MumblePluginInstallCandidate,
   type MumblePluginPermissionKind,
 } from "../../api";
@@ -10,6 +11,8 @@ import { hasNativeFileDrop, isOverRect, onNativeFileDrop, takesDrops } from "../
 import { Group } from "../settings/components/Section";
 import { Switch } from "../settings/components/Switch";
 import { failureKey } from "./errors";
+import { pluginName } from "./format";
+import { MumblePluginAudioDialog } from "./MumblePluginAudioDialog";
 import { MumblePluginConsentDialog } from "./MumblePluginConsentDialog";
 import { MumblePluginRow } from "./MumblePluginRow";
 import { MumblePluginsWarningDialog } from "./MumblePluginsWarningDialog";
@@ -33,6 +36,8 @@ export function MumblePluginsGroup({ allowed, onAllowedChange }: MumblePluginsGr
   const { overview, loadFailed, changes } = useMumblePlugins();
   const [warning, setWarning] = useState(false);
   const [candidate, setCandidate] = useState<MumblePluginInstallCandidate | null>(null);
+  /** The plugin whose "Audio access" waits for its one-time confirmation (FR-19.51e). */
+  const [audioAsk, setAudioAsk] = useState<MumblePlugin | null>(null);
   const [error, setError] = useState<ReturnType<typeof failureKey> | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const zone = useRef<HTMLDivElement>(null);
@@ -64,6 +69,16 @@ export function MumblePluginsGroup({ allowed, onAllowedChange }: MumblePluginsGr
     getApi()
       .mumblePluginsSetPermission(id, permission, on)
       .catch(failed("Switching a Mumble plugin permission failed"));
+  };
+
+  /** Like `setPermission`, but "Audio access" asks first the first time (FR-19.51e). */
+  const askPermission = (
+    plugin: MumblePlugin,
+    permission: MumblePluginPermissionKind,
+    on: boolean,
+  ) => {
+    if (permission === "audio" && on && !plugin.audioConfirmed) setAudioAsk(plugin);
+    else setPermission(plugin.id, permission, on);
   };
 
   const remove = (id: string) => {
@@ -144,7 +159,7 @@ export function MumblePluginsGroup({ allowed, onAllowedChange }: MumblePluginsGr
                   setEnabled(plugin.id, enabled);
                 }}
                 onSetPermission={(permission, on) => {
-                  setPermission(plugin.id, permission, on);
+                  askPermission(plugin, permission, on);
                 }}
                 onReview={() => {
                   offer(getApi().mumblePluginsApproveChanged(plugin.id));
@@ -211,6 +226,18 @@ export function MumblePluginsGroup({ allowed, onAllowedChange }: MumblePluginsGr
           onConfirm={() => {
             setWarning(false);
             onAllowedChange(true);
+          }}
+        />
+      )}
+      {audioAsk !== null && (
+        <MumblePluginAudioDialog
+          name={pluginName(audioAsk)}
+          onCancel={() => {
+            setAudioAsk(null);
+          }}
+          onConfirm={() => {
+            setAudioAsk(null);
+            setPermission(audioAsk.id, "audio", true);
           }}
         />
       )}

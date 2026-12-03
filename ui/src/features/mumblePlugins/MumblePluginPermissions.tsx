@@ -7,12 +7,14 @@ const KINDS = [
   "messages",
   "keyboard",
   "positional",
+  "audio",
 ] as const satisfies readonly MumblePluginPermissionKind[];
 
 /**
  * The permission switches of one Mumble plugin (spec 19, section 3), all off after install.
  * They are honest controls over what the plugin does through Mumcord, not a sandbox, and the
- * texts say so. "Audio access" comes with phase C and is shown as not supported yet.
+ * texts say so. "Audio access" asks once before it is turned on (FR-19.51e); the group does
+ * that, this list only reports the change.
  */
 export function MumblePluginPermissions({
   plugin,
@@ -36,6 +38,8 @@ export function MumblePluginPermissions({
         const unavailable = kind === "keyboard" && !keyboardAvailable;
         const inputId = `${id}-${kind}`;
         const hintId = `${inputId}-hint`;
+        const problemId = `${inputId}-problem`;
+        const tooSlow = kind === "audio" && plugin.audioTooSlow;
         return (
           <div key={kind} className="mumble-plugin__permission">
             <input
@@ -43,7 +47,7 @@ export function MumblePluginPermissions({
               type="checkbox"
               role="switch"
               className="settings-switch__input"
-              aria-describedby={hintId}
+              aria-describedby={tooSlow ? `${hintId} ${problemId}` : hintId}
               checked={plugin.permissions[kind] && !unavailable}
               disabled={disabled || unavailable}
               onChange={(event) => {
@@ -57,21 +61,14 @@ export function MumblePluginPermissions({
                 : t(`mumblePlugins.permissions.${kind}Hint`)}
               {kind === "positional" && ` ${t("mumblePlugins.permissions.positionalNote")}`}
             </p>
+            {tooSlow && (
+              <p id={problemId} className="settings-warning">
+                {t("mumblePlugins.permissions.audioTooSlow")}
+              </p>
+            )}
           </div>
         );
       })}
-      <div className="mumble-plugin__permission">
-        <input
-          id={`${id}-audio`}
-          type="checkbox"
-          role="switch"
-          className="settings-switch__input"
-          checked={false}
-          disabled
-          readOnly
-        />
-        <label htmlFor={`${id}-audio`}>{t("mumblePlugins.permissions.audio")}</label>
-      </div>
     </fieldset>
   );
 }

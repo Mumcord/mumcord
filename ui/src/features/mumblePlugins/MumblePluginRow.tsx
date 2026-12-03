@@ -39,8 +39,14 @@ export function MumblePluginRow({
   const name = pluginName(plugin);
   const version = pluginVersion(plugin);
   const { status } = plugin;
-  // "Running · delivering positions" (FR-19.49) is a running plugin that feeds positional audio.
-  const shown = status === "running" && plugin.deliveringPositions ? "runningPositions" : status;
+  // "Running · delivering positions" (FR-19.49) is a running plugin that feeds positional audio;
+  // a running plugin whose audio access Mumcord turned off says so instead (FR-19.51b).
+  const shown =
+    status === "running" && plugin.audioTooSlow
+      ? "audioTooSlow"
+      : status === "running" && plugin.deliveringPositions
+        ? "runningPositions"
+        : status;
   const nameId = `${id}-name`;
   const chipId = `${id}-chip`;
   const statusId = `${id}-status`;
@@ -87,6 +93,19 @@ export function MumblePluginRow({
               }}
             >
               {t("mumblePlugins.row.turnOnAgain")}
+            </button>
+          )}
+          {status === "running" && plugin.audioTooSlow && (
+            <button
+              type="button"
+              className="settings-button"
+              {...named(`${id}-audio-again`)}
+              disabled={stopped}
+              onClick={() => {
+                onSetPermission("audio", true);
+              }}
+            >
+              {t("mumblePlugins.row.audioAgain")}
             </button>
           )}
           {status === "cannotLoad" && (
@@ -170,9 +189,6 @@ export function MumblePluginRow({
               disabled={stopped}
               onChange={onSetPermission}
             />
-            {plugin.abilities?.audio === true && (
-              <p className="settings-hint">{t("mumblePlugins.row.audioNote")}</p>
-            )}
             <div className="mumble-plugin__remove">
               <button
                 type="button"

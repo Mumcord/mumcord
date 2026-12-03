@@ -173,7 +173,8 @@
   align-items: center;
 }
 
-.mumble-plugin__permission .settings-hint {
+.mumble-plugin__permission .settings-hint,
+.mumble-plugin__permission .settings-warning {
   grid-column: 2;
   margin: 0;
 }

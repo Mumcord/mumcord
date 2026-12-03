@@ -90,7 +90,9 @@ function installed(status: MumblePluginStatus, more: Partial<MumblePlugin> = {})
     },
     status,
     enabled: status === "running" || status === "starting",
-    permissions: { act: false, messages: false, keyboard: false, positional: false },
+    permissions: { act: false, messages: false, keyboard: false, positional: false, audio: false },
+    audioConfirmed: false,
+    audioTooSlow: false,
     deliveringPositions: false,
     updateUrl: null,
     ...more,
@@ -387,7 +389,7 @@ describe("MumblePluginsGroup", () => {
     expect(await sample.findByText("Off")).toBeInTheDocument();
   });
 
-  it("shows the details of a plugin as plain text, with the audio note", async () => {
+  it("shows the details of a plugin as plain text, with its switches", async () => {
     const copy = vi.spyOn(api, "copyText").mockResolvedValue(null);
     api.mock.setMumblePlugins([
       installed("off", {
@@ -411,11 +413,10 @@ describe("MumblePluginsGroup", () => {
     expect(sample.getByText(/Does sample things\./)).toBeVisible();
     expect(sample.getByText("3F9A 12C4 … 8B01")).toBeVisible();
     expect(sample.getByText("File libsample.so · 2.0 KB")).toBeVisible();
-    expect(sample.getByText("Audio features of this plugin are not supported yet")).toBeVisible();
-    // The plugin's own switch, the four permission switches and "Audio access", which is
-    // not supported yet.
+    // The plugin's own switch and the five permission switches, "Audio access" among them.
     expect(sample.getAllByRole("switch")).toHaveLength(6);
-    expect(sample.getByRole("switch", { name: "Audio access (not supported yet)" })).toBeDisabled();
+    expect(sample.getByRole("switch", { name: "Audio access" })).toBeEnabled();
+    expect(sample.queryByText(/not supported yet/)).not.toBeInTheDocument();
     expect(sample.queryByRole("checkbox")).not.toBeInTheDocument();
 
     fireEvent.click(sample.getByRole("button", { name: "Copy Fingerprint" }));
@@ -589,10 +590,77 @@ describe("MumblePluginsGroup", () => {
     ).toBeVisible();
   });
 
+  it("asks once before audio access is turned on (FR-19.51e)", async () => {
+    api.mock.setMumblePlugins([installed("running")]);
+    const setPermission = vi.spyOn(api, "mumblePluginsSetPermission");
+    const { container } = await renderGroup();
+    const sample = await row("Sample");
+    fireEvent.click(sample.getByRole("button", { name: "Details Sample" }));
+    const audio = () => sample.getByRole("switch", { name: "Audio access" });
+    expect(audio()).not.toBeChecked();
+
+    fireEvent.click(audio());
+    let dialog = await screen.findByRole("dialog", { name: "Turn on audio access for Sample?" });
+    expect(dialog).toHaveTextContent(en.mumblePlugins.audioConfirm.text);
+    expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
+    expect(await axeViolations(container.ownerDocument.body)).toEqual([]);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(setPermission).not.toHaveBeenCalled();
+    expect(audio()).not.toBeChecked();
+
+    fireEvent.click(audio());
+    dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Turn on audio access" }));
+    expect(setPermission).toHaveBeenCalledWith("sample", "audio", true);
+    await waitFor(() => {
+      expect(audio()).toBeChecked();
+    });
+
+    // Confirmed once: off and on again without asking.
+    fireEvent.click(audio());
+    expect(setPermission).toHaveBeenLastCalledWith("sample", "audio", false);
+    await waitFor(() => {
+      expect(audio()).not.toBeChecked();
+    });
+    fireEvent.click(audio());
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(setPermission).toHaveBeenLastCalledWith("sample", "audio", true);
+  });
+
+  it("shows and announces audio access that Mumcord turned off (FR-19.51b)", async () => {
+    api.mock.setMumblePlugins([installed("running", { audioConfirmed: true })]);
+    const setPermission = vi.spyOn(api, "mumblePluginsSetPermission");
+    await renderGroup();
+    const sample = await row("Sample");
+    setPlugins([installed("running", { audioConfirmed: true, audioTooSlow: true })]);
+    expect(await sample.findByText("Running · audio access turned off")).toBeInTheDocument();
+    const announcement = screen
+      .getAllByRole("status")
+      .find((region) => region.textContent.includes("too slow"));
+    expect(announcement).toHaveTextContent(
+      en.mumblePlugins.statusLong.audioTooSlow.replace("{{name}}", "Sample"),
+    );
+    fireEvent.click(sample.getByRole("button", { name: "Details Sample" }));
+    expect(sample.getByText(en.mumblePlugins.permissions.audioTooSlow)).toBeVisible();
+
+    fireEvent.click(sample.getByRole("button", { name: "Turn audio access on again Sample" }));
+    expect(setPermission).toHaveBeenLastCalledWith("sample", "audio", true);
+    await waitFor(() => {
+      expect(sample.getByText("Running")).toBeInTheDocument();
+    });
+  });
+
   it("shows the keyboard switch as not available where no key source exists", async () => {
     api.mock.setMumblePlugins([
       installed("running", {
-        permissions: { act: false, messages: false, keyboard: true, positional: false },
+        permissions: {
+          act: false,
+          messages: false,
+          keyboard: true,
+          positional: false,
+          audio: false,
+        },
       }),
     ]);
     await renderGroup();
