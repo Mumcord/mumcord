@@ -754,6 +754,9 @@ pub struct Settings {
     pub video_ducking: bool,
     /// The lowered level while people talk, 10–80 % (default 30).
     pub video_ducking_percent: u8,
+    /// Level listened channels drop to while the own channel talks, 10–80 % of their own
+    /// volume (default 30, spec 17).
+    pub listen_ducking_percent: u8,
     /// "Sound theme: Classic / Rich" (default classic, #339).
     pub sound_theme: SoundTheme,
     pub sounds: SoundSettings,
@@ -950,6 +953,7 @@ impl Settings {
             bitrate_kbps: s.bitrate_kbps,
             video_ducking: s.video_ducking,
             video_ducking_percent: s.video_ducking_percent,
+            listen_ducking_percent: s.listen_ducking_percent,
             sounds: SoundSettings {
                 join_leave: s.sounds.user_joined || s.sounds.user_left,
                 self_mute: s.sounds.self_mute,
@@ -1121,6 +1125,10 @@ impl Settings {
         s.bitrate_kbps = self.bitrate_kbps;
         s.video_ducking = self.video_ducking;
         s.video_ducking_percent = self.video_ducking_percent.clamp(
+            store::MIN_VIDEO_DUCKING_PERCENT,
+            store::MAX_VIDEO_DUCKING_PERCENT,
+        );
+        s.listen_ducking_percent = self.listen_ducking_percent.clamp(
             store::MIN_VIDEO_DUCKING_PERCENT,
             store::MAX_VIDEO_DUCKING_PERCENT,
         );
@@ -1827,6 +1835,19 @@ mod tests {
         let cleared = ui.to_store(&base);
         assert_eq!(cleared.camera_device_id, None);
         assert_eq!(cleared.camera_hotkey, None);
+    }
+
+    #[test]
+    fn the_listen_ducking_level_round_trips_within_its_range() {
+        let base = store::Settings::default();
+        let mut ui = Settings::from_store(&base);
+        assert_eq!(ui.listen_ducking_percent, 30);
+        ui.listen_ducking_percent = 60;
+        assert_eq!(ui.to_store(&base).listen_ducking_percent, 60);
+        ui.listen_ducking_percent = 5;
+        assert_eq!(ui.to_store(&base).listen_ducking_percent, 10);
+        ui.listen_ducking_percent = 90;
+        assert_eq!(ui.to_store(&base).listen_ducking_percent, 80);
     }
 
     #[test]

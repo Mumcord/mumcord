@@ -15,6 +15,8 @@ pub struct ListenedChannel {
     pub channel_id: ChannelId,
     /// 0–150 in steps of 5; 0 keeps the channel listened but silent.
     pub volume_percent: u8,
+    /// "Lower while my channel talks" is on for this channel.
+    pub lower_while_talking: bool,
 }
 
 impl From<mumcord_engine::ListenedChannelView> for ListenedChannel {
@@ -22,6 +24,7 @@ impl From<mumcord_engine::ListenedChannelView> for ListenedChannel {
         Self {
             channel_id: view.channel_id,
             volume_percent: view.volume_percent,
+            lower_while_talking: view.lower_while_talking,
         }
     }
 }
@@ -99,4 +102,28 @@ pub fn channel_set_listen_volume(
         percent,
         save,
     )?)
+}
+
+/// Switches "Lower while my channel talks" for a channel: while on, the channel drops to the
+/// `listenDuckingPercent` setting whenever someone in the own channel talks. Remembered per
+/// server and channel like the volume.
+#[tauri::command]
+#[specta::specta]
+pub fn channel_set_listen_lowering(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    channel_id: ChannelId,
+    lower: bool,
+) -> ApiResult<()> {
+    Ok(engine.channel_set_listen_lowering(to_engine_server_id(server_id), channel_id, lower)?)
+}
+
+/// Level of auto-lowered listened channels, 0.0–1.0 as a share of each channel's own volume:
+/// the lowered level while someone in the own channel talks, 1 otherwise. Sent by the same
+/// ducking logic as `screen_share_set_sound_level`; the mixer does the fades.
+#[tauri::command]
+#[specta::specta]
+pub fn listen_set_lowered_level(engine: State<'_, Engine>, level: f32) -> ApiResult<()> {
+    engine.listen_set_lowered_level(level);
+    Ok(())
 }

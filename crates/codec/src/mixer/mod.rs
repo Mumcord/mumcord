@@ -25,6 +25,7 @@ use crate::codec::{CodecError, MAX_PACKET_BYTES};
 use crate::jitter::{JitterBuffer, Pull};
 use crate::spatial::{Listener, Placement, Spatializer};
 use crate::{FRAME_SAMPLES, Frame};
+use share::{GAIN_DOWN_STEP, GAIN_UP_STEP, ShareGain};
 
 /// Speakers that can be buffered at the same time. Slots are created up front
 /// (no allocation while playing) and reused once a speaker falls silent.
@@ -126,12 +127,15 @@ struct Settings {
     /// listening: 0 while their channel is merely followed (FR-1.31), above 0 while it is
     /// listened to (spec 17).
     listen_gain: f32,
+    /// Whether that audio also follows the mixer's listen duck level (auto-lower, FR-17.24).
+    listen_lower: bool,
 }
 
 const DEFAULT_SETTINGS: Settings = Settings {
     gain: 1.0,
     muted: false,
     listen_gain: 0.0,
+    listen_lower: false,
 };
 
 /// Gain for a slider volume (0.0–2.0). Loudness is heard logarithmically, so a
@@ -166,6 +170,10 @@ pub struct Mixer {
     settings: Vec<(u32, Settings)>,
     /// Voices with a position are placed around this listener while it has a pose.
     listener: Option<Arc<Listener>>,
+    /// Level that auto-lowered listened voices fade to (FR-17.24); 1 when nothing is lowered.
+    listen_duck: Arc<ShareGain>,
+    /// The duck level reached at the end of the last frame, ramping towards `listen_duck`.
+    listen_duck_now: f32,
     limiter_gain: f32,
     scratch: Box<Frame>,
     stats: MixerStats,
@@ -194,6 +202,8 @@ impl Mixer {
             speakers,
             settings: Vec::with_capacity(MAX_SPEAKER_SETTINGS),
             listener: None,
+            listen_duck: Arc::default(),
+            listen_duck_now: 1.0,
             limiter_gain: 1.0,
             scratch: Box::new([0.0; FRAME_SAMPLES]),
             stats: MixerStats::default(),
@@ -240,10 +250,21 @@ impl Mixer {
     /// Linear gain for a person's audio that arrives only through channel listening
     /// (default 0: followed channels are muted locally, FR-1.31; 1 plays a listened channel
     /// at its normal level, spec 17). It multiplies with the person's volume and never
-    /// touches audio from the own channel. Returns `false` if the settings table is full.
-    pub fn set_listen_gain(&mut self, session: u32, gain: f32) -> bool {
+    /// touches audio from the own channel. With `lower` that audio additionally follows the
+    /// listen duck level (FR-17.24). Returns `false` if the settings table is full.
+    pub fn set_listen_gain(&mut self, session: u32, gain: f32, lower: bool) -> bool {
         let gain = gain.max(0.0);
-        self.update_settings(session, |s| s.listen_gain = gain)
+        self.update_settings(session, |s| {
+            s.listen_gain = gain;
+            s.listen_lower = lower;
+        })
+    }
+
+    /// The level auto-lowered listened voices fade to, shared with the engine. The mixer
+    /// ramps to it with the timing of the video ducking (FR-17.25).
+    pub fn set_listen_duck(&mut self, level: Arc<ShareGain>) {
+        self.listen_duck_now = level.get();
+        self.listen_duck = level;
     }
 
     /// Low-latency mode (issue #156) for every speaker's jitter buffer, current and future.
@@ -277,6 +298,7 @@ impl Mixer {
         left.fill(0.0);
         right.fill(0.0);
         let listener = self.listener.as_ref().and_then(|l| l.state());
+        self.ramp_listen_duck();
         let mut jitter_delay_ms = None;
         let mut audible = mix_in.is_some();
         for idx in 0..self.speakers.len() {
@@ -348,10 +370,27 @@ impl Mixer {
         if settings.muted {
             0.0
         } else if speaker.via_listener {
-            settings.gain * settings.listen_gain
+            let duck = if settings.listen_lower {
+                self.listen_duck_now
+            } else {
+                1.0
+            };
+            settings.gain * settings.listen_gain * duck
         } else {
             settings.gain
         }
+    }
+
+    /// Moves the listen duck level one frame towards its target. Every speaker's gain is
+    /// ramped across the frame anyway, so the fade has no steps.
+    fn ramp_listen_duck(&mut self) {
+        let target = self.listen_duck.get();
+        let frame = FRAME_SAMPLES as f32;
+        self.listen_duck_now = if target < self.listen_duck_now {
+            (self.listen_duck_now - GAIN_DOWN_STEP * frame).max(target)
+        } else {
+            (self.listen_duck_now + GAIN_UP_STEP * frame).min(target)
+        };
     }
 
     fn settings_of(&self, session: u32) -> Settings {

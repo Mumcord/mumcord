@@ -203,7 +203,7 @@ impl Inner {
         let mut permissions = batch::PermissionBatch::default();
         let mut whispers = crate::whisper::IncomingWhispers::default();
         // Listen gains the current pipeline knows, by session, so only changes are sent.
-        let mut listen_gains: HashMap<u32, f32> = HashMap::new();
+        let mut listen_gains: HashMap<u32, (f32, bool)> = HashMap::new();
         loop {
             let permissions_due = permissions.deadline();
             let voice_event = async {
@@ -296,7 +296,7 @@ impl Inner {
                         {
                             if packet.via_listener {
                                 // Before the packet: the mixer applies the gain ahead of its audio.
-                                let gain = handle.with_state(|s| {
+                                let (gain, lower) = handle.with_state(|s| {
                                     crate::follow::listen_gain(
                                         &self.listened,
                                         server_id,
@@ -304,13 +304,12 @@ impl Inner {
                                         packet.session,
                                     )
                                 });
-                                if listen_gains.get(&packet.session) != Some(&gain)
-                                    && lock(&self.core)
-                                        .pipeline
-                                        .as_mut()
-                                        .is_some_and(|p| p.apply_listen_gain(packet.session, gain))
+                                if listen_gains.get(&packet.session) != Some(&(gain, lower))
+                                    && lock(&self.core).pipeline.as_mut().is_some_and(|p| {
+                                        p.apply_listen_gain(packet.session, gain, lower)
+                                    })
                                 {
-                                    listen_gains.insert(packet.session, gain);
+                                    listen_gains.insert(packet.session, (gain, lower));
                                 }
                             }
                             tx.push(p);

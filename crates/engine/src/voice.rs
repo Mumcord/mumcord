@@ -333,6 +333,8 @@ pub(crate) struct VoiceShared {
     pub share_sound: ShareSoundHub,
     /// Level of watched screen shares' sound, kept across pipelines (auto-ducking, FR-2.76).
     pub share_gain: Arc<ShareGain>,
+    /// Level auto-lowered listened channels drop to, kept across pipelines (FR-17.24).
+    pub listen_duck: Arc<ShareGain>,
 }
 
 impl VoiceShared {
@@ -365,6 +367,7 @@ impl Default for VoiceShared {
             positional: Arc::default(),
             share_sound: ShareSoundHub::default(),
             share_gain: Arc::default(),
+            listen_duck: Arc::default(),
         }
     }
 }
@@ -455,6 +458,7 @@ impl VoicePipeline {
             #[cfg(not(feature = "positional"))]
             listener: None,
             share_gain: shared.share_gain.clone(),
+            listen_duck: shared.listen_duck.clone(),
             on_thread_start: Some({
                 let shared = shared.clone();
                 Box::new(move || Box::new(realtime("playback", &shared)))
@@ -613,8 +617,9 @@ impl VoicePipeline {
 
     /// Gain for a person's voice that arrives only through channel listening (spec 17).
     /// Returns `false` if the command did not fit; the caller sends it again.
-    pub fn apply_listen_gain(&mut self, session: u32, gain: f32) -> bool {
-        self.playback.set_listen_gain(session, gain)
+    /// With `lower` the voice also drops while the own channel talks (FR-17.24).
+    pub fn apply_listen_gain(&mut self, session: u32, gain: f32, lower: bool) -> bool {
+        self.playback.set_listen_gain(session, gain, lower)
     }
 
     pub fn forget(&mut self, session: u32) {

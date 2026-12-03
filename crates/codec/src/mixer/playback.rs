@@ -81,6 +81,8 @@ pub struct PlaybackConfig {
     pub listener: Option<Arc<Listener>>,
     /// Gain of watched screen shares' sound (auto-ducking, FR-2.76).
     pub share_gain: Arc<ShareGain>,
+    /// Level auto-lowered listened channels drop to while the own channel talks (FR-17.24).
+    pub listen_duck: Arc<ShareGain>,
     /// Runs first on the playback thread, e.g. to request real-time scheduling for it.
     pub on_thread_start: Option<ThreadStart>,
 }
@@ -92,6 +94,7 @@ impl Default for PlaybackConfig {
             far_end_tap: None,
             listener: None,
             share_gain: Arc::default(),
+            listen_duck: Arc::default(),
             on_thread_start: None,
         }
     }
@@ -192,7 +195,7 @@ enum Command {
     SetVolume(u32, f32),
     SetMuted(u32, bool),
     Forget(u32),
-    ListenGain(u32, f32),
+    ListenGain(u32, f32, bool),
     MixInGain(f32),
     LowLatency(bool),
     QueueTarget(u32),
@@ -246,6 +249,7 @@ impl Playback {
         if let Some(listener) = &config.listener {
             mixer.set_listener(Arc::clone(listener));
         }
+        mixer.set_listen_duck(Arc::clone(&config.listen_duck));
         let (packet_tx, packet_rx) = rtrb::RingBuffer::new(PACKET_QUEUE);
         let (command_tx, command_rx) = rtrb::RingBuffer::new(COMMAND_QUEUE);
         let (event_tx, event_rx) = rtrb::RingBuffer::new(EVENT_QUEUE);
@@ -304,9 +308,10 @@ impl Playback {
         self.send(Command::Forget(session))
     }
 
-    /// Gain for a person's audio received only via channel listening (default 0, silent).
-    pub fn set_listen_gain(&mut self, session: u32, gain: f32) -> bool {
-        self.send(Command::ListenGain(session, gain))
+    /// Gain for a person's audio received only via channel listening (default 0, silent);
+    /// with `lower` it also follows the listen duck level.
+    pub fn set_listen_gain(&mut self, session: u32, gain: f32, lower: bool) -> bool {
+        self.send(Command::ListenGain(session, gain, lower))
     }
 
     /// Low-latency mode (issue #156): minimal jitter-buffer targets. Applies to streams that
@@ -479,8 +484,8 @@ impl<S: PlaybackSink> Worker<S> {
                     self.mixer.set_muted(session, muted);
                 }
                 Command::Forget(session) => self.mixer.forget_speaker(session),
-                Command::ListenGain(session, gain) => {
-                    self.mixer.set_listen_gain(session, gain);
+                Command::ListenGain(session, gain, lower) => {
+                    self.mixer.set_listen_gain(session, gain, lower);
                 }
                 Command::MixInGain(gain) => self.mix_in_gain = gain,
                 Command::LowLatency(on) => self.mixer.set_low_latency(on),

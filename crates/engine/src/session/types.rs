@@ -321,6 +321,8 @@ pub struct ListenedChannelView {
     pub channel_id: u32,
     /// 0–150; 0 keeps the channel listened but silent (FR-17.20).
     pub volume_percent: u8,
+    /// The channel gets quieter while someone in the own channel talks (FR-17.24).
+    pub lower_while_talking: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

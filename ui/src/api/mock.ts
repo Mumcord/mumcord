@@ -356,6 +356,7 @@ const DEFAULT_SETTINGS: Settings = {
   lowLatency: false,
   videoDucking: true,
   videoDuckingPercent: 30,
+  listenDuckingPercent: 30,
   bitrateKbps: 96,
   sounds: {
     joinLeave: true,
@@ -1189,6 +1190,8 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   const maxListeners = options.maxListeners ?? 2;
   /** Listening volume per channel, remembered also while it is not listened to (FR-17.23). */
   const listenVolumes = new Map<number, number>();
+  /** "Lower while my channel talks" per channel, remembered like the volume (FR-17.24). */
+  const listenLowering = new Map<number, boolean>();
   const connectDelayMs = options.connectDelayMs ?? 0;
 
   /**
@@ -3496,8 +3499,12 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         fail("listenerLimitReached", "the server's listener limit is reached");
       }
       // The volume of an earlier listen comes back with the channel (FR-17.23).
-      const volumePercent = listenVolumes.get(channelId) ?? 100;
-      snap.listenedChannels = [...snap.listenedChannels, { channelId, volumePercent }].sort(
+      const entry = {
+        channelId,
+        volumePercent: listenVolumes.get(channelId) ?? 100,
+        lowerWhileTalking: listenLowering.get(channelId) ?? true,
+      };
+      snap.listenedChannels = [...snap.listenedChannels, entry].sort(
         (a, b) => a.channelId - b.channelId,
       );
       syncListeners(snap);
@@ -3526,6 +3533,21 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       }
       return Promise.resolve(null);
     },
+    channelSetListenLowering: (serverId, channelId, lower) => {
+      requireSession(serverId);
+      const snap = requireSnapshot();
+      requireChannel(channelId);
+      listenLowering.set(channelId, lower);
+      if (listenedIds(snap).includes(channelId)) {
+        snap.listenedChannels = snap.listenedChannels.map((c) =>
+          c.channelId === channelId ? { ...c, lowerWhileTalking: lower } : c,
+        );
+        emitServer("listenedChannelsChanged", { channels: snap.listenedChannels });
+      }
+      return Promise.resolve(null);
+    },
+    // The mock plays no sound, so there is nothing to lower.
+    listenSetLoweredLevel: () => Promise.resolve(null),
     channelFollowAll: (serverId) => {
       requireSession(serverId);
       const snap = requireSnapshot();

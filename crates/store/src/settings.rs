@@ -609,6 +609,9 @@ pub const MAX_MAX_CONNECTED_SERVERS: u8 = 15;
 pub const MIN_VIDEO_DUCKING_PERCENT: u8 = 10;
 pub const MAX_VIDEO_DUCKING_PERCENT: u8 = 80;
 pub const DEFAULT_VIDEO_DUCKING_PERCENT: u8 = 30;
+/// Level listened channels drop to while the own channel talks, in percent of their own
+/// volume (spec 17, FR-17.26). The range is the one of the video ducking.
+pub const DEFAULT_LISTEN_DUCKING_PERCENT: u8 = 30;
 
 /// A saved whisper or shout target (issue #67). Targets and their hotkeys are global: they
 /// name people and channels, which are looked up on the server the user talks on.
@@ -743,6 +746,9 @@ pub struct Settings {
     pub video_ducking: bool,
     /// The lowered level in percent of the normal volume, 10–80 (default 30). Clamped on load.
     pub video_ducking_percent: u8,
+    /// Level of auto-lowered listened channels in percent of their own volume, 10–80
+    /// (default 30, FR-17.26). Clamped on load.
+    pub listen_ducking_percent: u8,
     pub sounds: SoundSettings,
     pub notifications: NotificationMode,
     /// How activity events notify (#597, #660). Stored under a new key: the old one held one
@@ -1131,6 +1137,7 @@ impl Default for Settings {
             bitrate_kbps: Some(DEFAULT_BITRATE_KBPS),
             video_ducking: true,
             video_ducking_percent: DEFAULT_VIDEO_DUCKING_PERCENT,
+            listen_ducking_percent: DEFAULT_LISTEN_DUCKING_PERCENT,
             sounds: SoundSettings::default(),
             notifications: NotificationMode::default(),
             activity_notify: ActivityNotifySettings::default(),
@@ -1337,6 +1344,9 @@ impl Store {
                     .clamp(MIN_MAX_CONNECTED_SERVERS, MAX_MAX_CONNECTED_SERVERS);
                 settings.video_ducking_percent = settings
                     .video_ducking_percent
+                    .clamp(MIN_VIDEO_DUCKING_PERCENT, MAX_VIDEO_DUCKING_PERCENT);
+                settings.listen_ducking_percent = settings
+                    .listen_ducking_percent
                     .clamp(MIN_VIDEO_DUCKING_PERCENT, MAX_VIDEO_DUCKING_PERCENT);
                 settings.update_interval_hours = settings
                     .update_interval_hours
@@ -1905,6 +1915,26 @@ mod tests {
                 .expect("insert");
             assert_eq!(
                 store.settings().expect("load").max_connected_servers,
+                expected
+            );
+        }
+    }
+
+    #[test]
+    fn the_listen_ducking_level_is_30_percent_and_clamped_on_load() {
+        let (_dir, store) = temp_store();
+        assert_eq!(store.settings().expect("load").listen_ducking_percent, 30);
+        for (stored, expected) in [(0, 10), (60, 60), (95, 80)] {
+            store
+                .conn
+                .execute(
+                    "INSERT INTO settings (id, data) VALUES (1, ?1)
+                     ON CONFLICT (id) DO UPDATE SET data = excluded.data",
+                    params![format!(r#"{{"listen_ducking_percent":{stored}}}"#)],
+                )
+                .expect("write");
+            assert_eq!(
+                store.settings().expect("load").listen_ducking_percent,
                 expected
             );
         }

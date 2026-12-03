@@ -79,6 +79,29 @@ fn run_stereo(
     (out, out_right, events)
 }
 
+/// [`run`] for one stretch of time, so a test can change the mixer in between.
+fn run_from(mixer: &mut Mixer, speech: &[Speech<'_>], from_ms: u64, end_ms: u64) -> Vec<f32> {
+    let mut out = Vec::new();
+    let mut frame = [0.0; FRAME_SAMPLES];
+    let mut right = [0.0; FRAME_SAMPLES];
+    let mut now = from_ms;
+    while now < end_ms {
+        for s in speech {
+            let first_seq = s.packets[0].seq;
+            for p in s.packets {
+                let arrival = s.start_ms + (p.seq - first_seq) * FRAME_MS + 1;
+                if arrival + FRAME_MS > now && arrival <= now {
+                    mixer.push_packet(&packet(s.session, p, s.via_listener), arrival);
+                }
+            }
+        }
+        mixer.mix(&mut frame, &mut right, None, now, &mut |_| {});
+        out.extend_from_slice(&frame);
+        now += FRAME_MS;
+    }
+    out
+}
+
 fn rms(samples: &[f32]) -> f32 {
     (samples.iter().map(|s| s * s).sum::<f32>() / samples.len() as f32).sqrt()
 }
@@ -159,23 +182,23 @@ fn listener_audio_is_silent_until_the_speaker_gets_a_listen_gain() {
     let normal = steady_rms(&one_speaker(|_| {}, false));
     let listened = |configure: fn(&mut Mixer)| steady_rms(&one_speaker(configure, true));
     // A listened channel plays at the level of the own channel.
-    let heard = listened(|m| assert!(m.set_listen_gain(SESSION, 1.0)));
+    let heard = listened(|m| assert!(m.set_listen_gain(SESSION, 1.0, false)));
     assert!((db(heard, normal)).abs() < 0.5, "{heard} vs {normal}");
     // It multiplies with the person's volume, and a local mute wins.
     let quieter = listened(|m| {
-        m.set_listen_gain(SESSION, 1.0);
+        m.set_listen_gain(SESSION, 1.0, false);
         m.set_volume(SESSION, 0.5);
     });
     assert!((db(quieter, normal) + 18.0).abs() < 1.0, "{quieter}");
     let muted = listened(|m| {
-        m.set_listen_gain(SESSION, 1.0);
+        m.set_listen_gain(SESSION, 1.0, false);
         m.set_muted(SESSION, true);
     });
     assert_eq!(muted, 0.0);
     // Switching it back off silences the speaker again.
     let off = listened(|m| {
-        m.set_listen_gain(SESSION, 1.0);
-        m.set_listen_gain(SESSION, 0.0);
+        m.set_listen_gain(SESSION, 1.0, false);
+        m.set_listen_gain(SESSION, 0.0, false);
     });
     assert_eq!(off, 0.0);
 }
@@ -184,7 +207,7 @@ fn listener_audio_is_silent_until_the_speaker_gets_a_listen_gain() {
 fn the_listen_gain_never_touches_audio_from_the_own_channel() {
     let normal = steady_rms(&one_speaker(|_| {}, false));
     let with_gain = steady_rms(&one_speaker(
-        |m| assert!(m.set_listen_gain(SESSION, 0.0)),
+        |m| assert!(m.set_listen_gain(SESSION, 0.0, false)),
         false,
     ));
     assert_eq!(normal, with_gain);
@@ -194,26 +217,29 @@ fn the_listen_gain_never_touches_audio_from_the_own_channel() {
 fn a_listened_channels_volume_uses_the_slider_curve_and_multiplies_with_the_person() {
     // FR-17.21: the channel volume is given to the mixer as the gain of `volume_gain`.
     let quiet = |configure: fn(&mut Mixer)| steady_rms(&speaker_at(0.04, configure, true));
-    let normal = quiet(|m| assert!(m.set_listen_gain(SESSION, volume_gain(1.0))));
-    let half = quiet(|m| assert!(m.set_listen_gain(SESSION, volume_gain(0.5))));
-    let boosted = quiet(|m| assert!(m.set_listen_gain(SESSION, volume_gain(1.5))));
+    let normal = quiet(|m| assert!(m.set_listen_gain(SESSION, volume_gain(1.0), false)));
+    let half = quiet(|m| assert!(m.set_listen_gain(SESSION, volume_gain(0.5), false)));
+    let boosted = quiet(|m| assert!(m.set_listen_gain(SESSION, volume_gain(1.5), false)));
     assert!((db(half, normal) + 18.0).abs() < 0.5, "50 %: {half}");
     assert!((db(boosted, normal) - 10.6).abs() < 0.5, "150 %: {boosted}");
     // FR-17.19: channel at 50 % and person at 50 % is quieter than either alone.
     let both = quiet(|m| {
-        m.set_listen_gain(SESSION, volume_gain(0.5));
+        m.set_listen_gain(SESSION, volume_gain(0.5), false);
         m.set_volume(SESSION, 0.5);
     });
     assert!((db(both, normal) + 36.0).abs() < 1.0, "both: {both}");
     // FR-17.20: 0 % is silent.
-    assert_eq!(quiet(|m| assert!(m.set_listen_gain(SESSION, 0.0))), 0.0);
+    assert_eq!(
+        quiet(|m| assert!(m.set_listen_gain(SESSION, 0.0, false))),
+        0.0
+    );
 }
 
 #[test]
 fn a_listen_volume_change_fades_without_a_click() {
     let packets = tone_packets(50, 0);
     let mut mixer = Mixer::new().expect("mixer");
-    mixer.set_listen_gain(SESSION, 1.0);
+    mixer.set_listen_gain(SESSION, 1.0, false);
     let speech = [Speech {
         session: SESSION,
         packets: &packets,
@@ -226,7 +252,7 @@ fn a_listen_volume_change_fades_without_a_click() {
         .map(|w| (w[1] - w[0]).abs())
         .fold(0.0, f32::max);
     // Muting the channel in the middle of the tone.
-    mixer.set_listen_gain(SESSION, 0.0);
+    mixer.set_listen_gain(SESSION, 0.0, false);
     let mut frame = [0.0; FRAME_SAMPLES];
     let mut right = [0.0; FRAME_SAMPLES];
     for now in (500..600).step_by(FRAME_MS as usize) {
@@ -245,6 +271,85 @@ fn a_listen_volume_change_fades_without_a_click() {
     assert_eq!(rms(&out[520 * 48..]), 0.0, "silent after the fade");
 }
 
+/// A listened tone from 0 ms whose duck level is set to each `(at_ms, level)` in turn.
+fn ducked_tone(lower: bool, via_listener: bool, steps: &[(u64, f32)], end_ms: u64) -> Vec<f32> {
+    let packets = tone_packets(end_ms as usize / 20 + 5, 0);
+    let duck = Arc::new(share::ShareGain::default());
+    let mut mixer = Mixer::new().expect("mixer");
+    mixer.set_listen_duck(Arc::clone(&duck));
+    mixer.set_listen_gain(SESSION, 1.0, lower);
+    let speech = [Speech {
+        session: SESSION,
+        packets: &packets,
+        start_ms: 0,
+        via_listener,
+    }];
+    let mut out = Vec::new();
+    let mut from = 0;
+    for (at_ms, level) in steps.iter().copied().chain([(end_ms, 1.0)]) {
+        out.extend(run_from(&mut mixer, &speech, from, at_ms));
+        duck.set(level);
+        from = at_ms;
+    }
+    out
+}
+
+/// RMS of the 20 ms starting at `ms`.
+fn level_at(out: &[f32], ms: usize) -> f32 {
+    rms(&out[ms * 48..(ms + 20) * 48])
+}
+
+#[test]
+fn auto_lower_drops_only_listened_voices_that_ask_for_it() {
+    // FR-17.24, FR-17.26: the lowered level is a share of the channel's own volume.
+    let steps = [(300, 0.3)];
+    let lowered = ducked_tone(true, true, &steps, 1_000);
+    let normal = level_at(&lowered, 250);
+    assert!(normal > 0.2, "audible: {normal}");
+    let ratio = level_at(&lowered, 800) / normal;
+    assert!((ratio - 0.3).abs() < 0.02, "lowered to 30 %: {ratio}");
+    // A channel with the switch off keeps its level.
+    let kept = ducked_tone(false, true, &steps, 1_000);
+    assert!((level_at(&kept, 800) / normal - 1.0).abs() < 0.02);
+    // FR-17.27: the own channel is never lowered.
+    let own = ducked_tone(true, false, &steps, 1_000);
+    assert!((level_at(&own, 800) / normal - 1.0).abs() < 0.02);
+}
+
+#[test]
+fn auto_lower_fades_with_the_timing_of_the_video_ducking() {
+    // FR-17.25: a full swing takes 150 ms down and 300 ms up, so 1 → 0.3 takes 105 ms and
+    // the way back 210 ms.
+    let out = ducked_tone(true, true, &[(300, 0.3), (700, 1.0)], 1_200);
+    let normal = level_at(&out, 250);
+    let at = |ms| level_at(&out, ms) / normal;
+    assert!(
+        (0.5..0.9).contains(&at(340)),
+        "on the way down: {}",
+        at(340)
+    );
+    assert!(
+        (at(420) - 0.3).abs() < 0.02,
+        "down after 105 ms: {}",
+        at(420)
+    );
+    assert!((at(680) - 0.3).abs() < 0.02, "stays down");
+    assert!((0.5..0.8).contains(&at(790)), "on the way up: {}", at(790));
+    assert!(
+        (at(930) - 1.0).abs() < 0.02,
+        "back after 210 ms: {}",
+        at(930)
+    );
+    // No click: the fade never jumps more than the tone itself does.
+    let step = |range: std::ops::Range<usize>| {
+        out[range]
+            .windows(2)
+            .map(|w| (w[1] - w[0]).abs())
+            .fold(0.0, f32::max)
+    };
+    assert!(step(290 * 48..950 * 48) <= step(200 * 48..290 * 48) * 1.05);
+}
+
 #[test]
 fn listened_voices_play_flat_even_with_a_position() {
     let packets = tone_packets(50, 0);
@@ -252,7 +357,7 @@ fn listened_voices_play_flat_even_with_a_position() {
     listener.set_pose([0.0; 3], [0.0, 0.0, 1.0], [0.0, 1.0, 0.0]);
     let mut mixer = Mixer::new().expect("mixer");
     mixer.set_listener(Arc::clone(&listener));
-    mixer.set_listen_gain(1, 1.0);
+    mixer.set_listen_gain(1, 1.0, false);
     let speech = Speech {
         session: 1,
         packets: &packets,

@@ -255,6 +255,26 @@ impl App {
         session
     }
 
+    /// Amplitude of each tone in what the app plays during the next [`WINDOW`], so several
+    /// bots with different tones can be told apart.
+    async fn tones<const N: usize>(&self, hz: [f32; N]) -> [f32; N] {
+        let from = self.host.played_len();
+        tokio::time::sleep(WINDOW).await;
+        let played = self.host.played_from(from);
+        let steady = &played[SETTLE.min(played.len())..];
+        hz.map(|hz| {
+            let step = hz * std::f32::consts::TAU / SAMPLE_RATE as f32;
+            let (re, im) = steady
+                .iter()
+                .enumerate()
+                .fold((0.0, 0.0), |(re, im), (i, x)| {
+                    let phase = i as f32 * step;
+                    (re + x * phase.cos(), im + x * phase.sin())
+                });
+            2.0 * (re * re + im * im).sqrt() / steady.len() as f32
+        })
+    }
+
     async fn wait_listened(&mut self, expected: &[u32]) {
         if self.listened() == expected {
             return;
@@ -948,5 +968,117 @@ async fn a_listened_channel_has_its_own_volume() {
 async fn a_listened_channel_has_its_own_volume_on_a_1_4_server() {
     if live() {
         volume_flow("v14", common::v14()).await;
+    }
+}
+
+/// AC-17.20 – AC-17.23, FR-17.24 – FR-17.27: listened channels drop while the own channel
+/// talks. The decision "someone in my channel talks" is the UI's ducking logic (FR-2.76,
+/// covered by its own tests); this test plays its part from the engine's talk events and
+/// measures what the mixer does with the level.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs testenv v15 (MUMCORD_LIVE=1)"]
+async fn listened_channels_drop_while_the_own_channel_talks() {
+    if !live() {
+        return;
+    }
+    const RAID_HZ: f32 = 440.0;
+    const AFK_HZ: f32 = 550.0;
+    const OWN_HZ: f32 = 660.0;
+    let near = |value: f32, expected: f32| (value / expected - 1.0).abs() < 0.2;
+    let dir = work_dir("engine-live-listen-lower");
+    let port = common::v15();
+    let mut app = App::start(&dir.join("data"), &unique("mc-ear"), port).await;
+    app.join("Lobby").await;
+    let (raid, afk) = (app.channel("Raid"), app.channel("AFK"));
+    let _raid_bot = ToneBot::start(&dir, port, "Raid", RAID_HZ).await;
+    let _afk_bot = ToneBot::start(&dir, port, "AFK", AFK_HZ).await;
+    app.listen("Raid").await;
+    app.listen("AFK").await;
+    let flags = |app: &App| -> Vec<(u32, bool)> {
+        let snapshot = app.engine.snapshot_of(app.server).expect("snapshot");
+        snapshot
+            .listened_channels
+            .iter()
+            .map(|c| (c.channel_id, c.lower_while_talking))
+            .collect()
+    };
+    // FR-17.24: on by default; AC-17.21: switched off for AFK.
+    assert!(flags(&app).iter().all(|(_, lower)| *lower), "on by default");
+    app.engine
+        .channel_set_listen_lowering(app.server, afk, false)
+        .expect("lowering off");
+    assert!(flags(&app).contains(&(afk, false)) && flags(&app).contains(&(raid, true)));
+    let [raid_normal, afk_normal, _] = app.tones([RAID_HZ, AFK_HZ, OWN_HZ]).await;
+    assert!(raid_normal > HEARD && afk_normal > HEARD, "both heard");
+
+    // Someone starts talking in the own channel; the engine reports it like to the UI.
+    let own_bot = ToneBot::start(&dir, port, "Lobby", OWN_HZ).await;
+    let own = app.session;
+    wait_for(&mut app.events, "talking in the own channel", |e| match e {
+        EngineEvent::TalkStateChanged {
+            session,
+            talking: true,
+        } if *session != own => Some(()),
+        _ => None,
+    })
+    .await;
+    app.engine.listen_set_lowered_level(0.3);
+    let [raid_low, afk_low, own_level] = app.tones([RAID_HZ, AFK_HZ, OWN_HZ]).await;
+    assert!(
+        near(raid_low, raid_normal * 0.3),
+        "Raid at 30 %: {raid_low} of {raid_normal}"
+    );
+    assert!(near(afk_low, afk_normal), "AFK keeps its level: {afk_low}");
+    assert!(
+        own_level > HEARD,
+        "the own channel is not lowered: {own_level}"
+    );
+
+    // AC-17.22: another level from the settings.
+    app.engine.listen_set_lowered_level(0.6);
+    let [raid_60, _, _] = app.tones([RAID_HZ, AFK_HZ, OWN_HZ]).await;
+    assert!(near(raid_60, raid_normal * 0.6), "Raid at 60 %: {raid_60}");
+
+    // FR-17.26: a share of the channel's own volume; 50 % is a gain of 0.125.
+    app.set_volume(raid, 50);
+    app.engine.listen_set_lowered_level(0.3);
+    let [raid_both, _, _] = app.tones([RAID_HZ, AFK_HZ, OWN_HZ]).await;
+    assert!(
+        near(raid_both, raid_normal * 0.125 * 0.3),
+        "50 % lowered to 30 %: {raid_both} of {raid_normal}"
+    );
+    assert_eq!(app.volume(raid), Some(50), "the stored volume is untouched");
+    app.set_volume(raid, 100);
+
+    // The talking stops; the level comes back.
+    drop(own_bot);
+    wait_for(&mut app.events, "silence in the own channel", |e| match e {
+        EngineEvent::TalkStateChanged {
+            session,
+            talking: false,
+        } if *session != own => Some(()),
+        _ => None,
+    })
+    .await;
+    app.engine.listen_set_lowered_level(1.0);
+    let [raid_back, _, _] = app.tones([RAID_HZ, AFK_HZ, OWN_HZ]).await;
+    assert!(near(raid_back, raid_normal), "Raid is back: {raid_back}");
+
+    // FR-17.23: the choice outlives stopping to listen.
+    app.engine
+        .channel_unlisten(app.server, afk)
+        .expect("unlisten");
+    app.listen("AFK").await;
+    assert!(
+        flags(&app).contains(&(afk, false)),
+        "the choice is remembered"
+    );
+    app.engine
+        .channel_set_listen_lowering(app.server, afk, true)
+        .expect("lowering on");
+    for channel in [raid, afk] {
+        app.engine
+            .channel_unlisten(app.server, channel)
+            .expect("unlisten");
     }
 }

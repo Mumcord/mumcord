@@ -547,6 +547,18 @@ export const commands = {
 	 *  Fails with `invalidInput` above 150.
 	 */
 	channelSetListenVolume: (serverId: number, channelId: number, percent: number, save: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_set_listen_volume", { serverId, channelId, percent, save }, options)),
+	/**
+	 *  Switches "Lower while my channel talks" for a channel: while on, the channel drops to the
+	 *  `listenDuckingPercent` setting whenever someone in the own channel talks. Remembered per
+	 *  server and channel like the volume.
+	 */
+	channelSetListenLowering: (serverId: number, channelId: number, lower: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_set_listen_lowering", { serverId, channelId, lower }, options)),
+	/**
+	 *  Level of auto-lowered listened channels, 0.0–1.0 as a share of each channel's own volume:
+	 *  the lowered level while someone in the own channel talks, 1 otherwise. Sent by the same
+	 *  ducking logic as `screen_share_set_sound_level`; the mixer does the fades.
+	 */
+	listenSetLoweredLevel: (level: number | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("listen_set_lowered_level", { level }, options)),
 	/**  Resets the unread count of a conversation. */
 	conversationMarkRead: (serverId: number, conversation: Conversation, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("conversation_mark_read", { serverId, conversation }, options)),
 	/**
@@ -3351,6 +3363,8 @@ export type ListenedChannel = {
 	channelId: number,
 	/**  0–150 in steps of 5; 0 keeps the channel listened but silent. */
 	volumePercent: number,
+	/**  "Lower while my channel talks" is on for this channel. */
+	lowerWhileTalking: boolean,
 };
 
 /**
@@ -5351,6 +5365,11 @@ export type Settings = {
 	videoDucking: boolean,
 	/**  The lowered level while people talk, 10–80 % (default 30). */
 	videoDuckingPercent: number,
+	/**
+	 *  Level listened channels drop to while the own channel talks, 10–80 % of their own
+	 *  volume (default 30, spec 17).
+	 */
+	listenDuckingPercent: number,
 	/**  "Sound theme: Classic / Rich" (default classic, #339). */
 	soundTheme: SoundTheme,
 	sounds: SoundSettings,

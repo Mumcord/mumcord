@@ -231,6 +231,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::listen::channel_listen,
             commands::listen::channel_unlisten,
             commands::listen::channel_set_listen_volume,
+            commands::listen::channel_set_listen_lowering,
+            commands::listen::listen_set_lowered_level,
             follow::conversation_mark_read,
             history::history_load,
             history::history_clear,
