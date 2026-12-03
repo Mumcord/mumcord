@@ -69,6 +69,8 @@ Register: informal "ти" everywhere (ти/те/твой, "Използвай", 
 | friend request                   | покана за приятелство                                            |                                                                           |
 | direct message / private message | лично съобщение                                                  |                                                                           |
 | message                          | съобщение                                                        |                                                                           |
+| edited                           | редактирано                                                      | the marker on an edited chat message, in brackets                         |
+| Message deleted                  | Съобщението е изтрито                                            | placeholder left by a deleted chat message; never "unsent"                |
 | notification                     | известие                                                         |                                                                           |
 | settings                         | настройки                                                        |                                                                           |
 | profile                          | профил                                                           |                                                                           |
@@ -160,6 +162,8 @@ Register: informal "ty" (tykání) everywhere: "tvůj", "připoj se", "vyber"; n
 | direct message       | přímá zpráva                      |                                                                                                                                |
 | private message      | soukromá zpráva                   |                                                                                                                                |
 | message              | zpráva                            |                                                                                                                                |
+| edited               | upraveno                          | the marker on an edited chat message, in brackets                                                                              |
+| Message deleted      | Zpráva smazána                    | placeholder left by a deleted chat message; never "unsent"                                                                     |
 | notification         | oznámení                          |                                                                                                                                |
 | settings             | nastavení                         |                                                                                                                                |
 | profile              | profil                            |                                                                                                                                |
@@ -247,6 +251,8 @@ Register: informal "du/dig/din", short and plain, sentence case. Buttons: plain 
 | direct message                | direkte besked                                   |                                                                                                                                     |
 | private message               | privat besked                                    |                                                                                                                                     |
 | message                       | besked                                           | not "meddelelse"                                                                                                                    |
+| edited                        | redigeret                                        | the marker on an edited chat message, in brackets                                                                                   |
+| Message deleted               | Besked slettet                                   | placeholder left by a deleted chat message; never "unsent"                                                                          |
 | notification                  | notifikation                                     |                                                                                                                                     |
 | settings                      | indstillinger                                    |                                                                                                                                     |
 | profile                       | profil                                           |                                                                                                                                     |
@@ -340,6 +346,8 @@ Register: informal "du" everywhere ("du/dein/dich", lower case), never "Sie/Ihr"
 | direct message                     | Direktnachricht                    |                                                                                                                   |
 | private message                    | Privatnachricht                    | one word, not "Private Nachricht"                                                                                 |
 | message                            | Nachricht                          |                                                                                                                   |
+| edited                             | bearbeitet                         | the marker on an edited chat message, in brackets                                                                 |
+| Message deleted                    | Nachricht gelöscht                 | placeholder left by a deleted chat message; never "unsent"                                                        |
 | notification                       | Benachrichtigung                   |                                                                                                                   |
 | settings                           | Einstellungen                      |                                                                                                                   |
 | profile                            | Profil                             |                                                                                                                   |
@@ -434,6 +442,8 @@ Register: informal singular "εσύ" (σου, imperative "Διάλεξε", "Μπ
 | direct message       | άμεσο μήνυμα               |                                                                          |
 | private message      | ιδιωτικό μήνυμα            |                                                                          |
 | message              | μήνυμα                     |                                                                          |
+| edited               | επεξεργασμένο              | the marker on an edited chat message, in brackets                        |
+| Message deleted      | Το μήνυμα διαγράφηκε       | placeholder left by a deleted chat message; never "unsent"               |
 | notification         | ειδοποίηση                 |                                                                          |
 | settings             | ρυθμίσεις                  |                                                                          |
 | profile              | προφίλ                     |                                                                          |
@@ -526,6 +536,8 @@ Register: informal "tú" everywhere ("Únete", "tu pantalla"), never "usted"/"vo
 | direct message       | mensaje directo                    |                                                                                         |
 | private message      | mensaje privado                    |                                                                                         |
 | message              | mensaje                            |                                                                                         |
+| edited               | editado                            | the marker on an edited chat message, in brackets                                       |
+| Message deleted      | Mensaje eliminado                  | placeholder left by a deleted chat message; never "unsent"                              |
 | notification         | notificación                       |                                                                                         |
 | settings             | ajustes                            | Windows ES uses "Configuración"; keep "ajustes" (Android/iOS)                           |
 | profile              | perfil                             |                                                                                         |
@@ -616,6 +628,8 @@ Register: informal "sina" (sa/sinu, verbs in 2nd person singular), never "teie".
 | direct message       | privaatsõnum                 | same as private message                                                            |
 | private message      | privaatsõnum                 |                                                                                    |
 | message              | sõnum                        |                                                                                    |
+| edited               | muudetud                     | the marker on an edited chat message, in brackets                                  |
+| Message deleted      | Sõnum kustutatud             | placeholder left by a deleted chat message; never "unsent"                         |
 | notification         | teavitus                     |                                                                                    |
 | settings             | seaded                       |                                                                                    |
 | profile              | profiil                      |                                                                                    |
@@ -707,6 +721,8 @@ Register: informal "sinä" (2nd person singular, usually only as the verb ending
 | direct message       | yksityisviesti                               | same as private message                                                                  |
 | private message      | yksityisviesti                               |                                                                                          |
 | message              | viesti                                       |                                                                                          |
+| edited               | muokattu                                     | the marker on an edited chat message, in brackets                                        |
+| Message deleted      | Viesti poistettu                             | placeholder left by a deleted chat message; never "unsent"                               |
 | notification         | ilmoitus                                     |                                                                                          |
 | settings             | asetukset                                    |                                                                                          |
 | profile              | profiili                                     |                                                                                          |
@@ -800,6 +816,8 @@ Register: informal "tu" everywhere (as Discord FR), never "vous"; sentence case;
 | direct message       | message privé                   |                                                                                                                                                         |
 | private message      | message privé                   |                                                                                                                                                         |
 | message              | message                         |                                                                                                                                                         |
+| edited               | modifié                         | the marker on an edited chat message, in brackets                                                                                                       |
+| Message deleted      | Message supprimé                | placeholder left by a deleted chat message; never "unsent"                                                                                              |
 | notification         | notification                    |                                                                                                                                                         |
 | settings             | paramètres                      | Quick settings = "Paramètres rapides" (Windows FR); not "réglages"                                                                                      |
 | profile              | profil                          |                                                                                                                                                         |
@@ -892,6 +910,8 @@ Register: informal singular "tú" (do, duit, ort), never plural "sibh"/"-igí". 
 | direct message       | teachtaireacht dhíreach                       |                                                                                       |
 | private message      | teachtaireacht phríobháideach                 |                                                                                       |
 | message              | teachtaireacht                                |                                                                                       |
+| edited               | curtha in eagar                               | the marker on an edited chat message, in brackets                                     |
+| Message deleted      | Scriosadh an teachtaireacht                   | placeholder left by a deleted chat message; never "unsent"                            |
 | notification         | fógra                                         | pl. fógraí                                                                            |
 | settings             | socruithe                                     |                                                                                       |
 | profile              | próifíl                                       |                                                                                       |
@@ -1003,6 +1023,8 @@ Hindi is written in Devanagari and follows the modern app Hindi of the large app
 | direct message        | डायरेक्ट मैसेज             |                                                                                           |
 | private message       | निजी मैसेज               |                                                                                           |
 | message               | मैसेज                    | m.; not "संदेश"                                                                             |
+| edited                | बदला गया               | the marker on an edited chat message, in brackets                                         |
+| Message deleted       | मैसेज हटाया गया          | placeholder left by a deleted chat message; never "unsent"                                |
 | notification          | सूचना                   | f.; plural "सूचनाएं"                                                                        |
 | settings              | सेटिंग्स                  | f. plural                                                                                 |
 | profile               | प्रोफ़ाइल                | f.                                                                                        |
@@ -1134,6 +1156,8 @@ Register: informal "ti" everywhere (tvoj, možeš, odaberi, koristi); never form
 | direct message                        | izravna poruka                                         |                                                                                                                                                        |
 | private message                       | privatna poruka                                        |                                                                                                                                                        |
 | message                               | poruka                                                 |                                                                                                                                                        |
+| edited                                | uređeno                                                | the marker on an edited chat message, in brackets                                                                                                      |
+| Message deleted                       | Poruka je izbrisana                                    | placeholder left by a deleted chat message; never "unsent"                                                                                             |
 | notification                          | obavijest                                              |                                                                                                                                                        |
 | settings                              | postavke                                               |                                                                                                                                                        |
 | profile                               | profil                                                 |                                                                                                                                                        |
@@ -1221,6 +1245,8 @@ Register: informal "te" everywhere (tegező imperative: "Válaszd", "Használj")
 | direct message          | közvetlen üzenet    |                                                                                       |
 | private message         | privát üzenet       |                                                                                       |
 | message                 | üzenet              |                                                                                       |
+| edited                  | szerkesztve         | the marker on an edited chat message, in brackets                                     |
+| Message deleted         | Üzenet törölve      | placeholder left by a deleted chat message; never "unsent"                            |
 | notification            | értesítés           |                                                                                       |
 | settings                | beállítások         |                                                                                       |
 | profile                 | profil              |                                                                                       |
@@ -1311,6 +1337,8 @@ Register: informal "tu" everywhere (Sei, Puoi, Il tuo …); no "Lei", and no imp
 | direct message            | messaggio diretto                                       |                                                                                 |
 | private message           | messaggio privato                                       |                                                                                 |
 | message                   | messaggio                                               |                                                                                 |
+| edited                    | modificato                                              | the marker on an edited chat message, in brackets                               |
+| Message deleted           | Messaggio eliminato                                     | placeholder left by a deleted chat message; never "unsent"                      |
 | notification              | notifica                                                |                                                                                 |
 | settings                  | impostazioni                                            |                                                                                 |
 | profile                   | profilo                                                 |                                                                                 |
@@ -1406,6 +1434,8 @@ Register: informal "tu" (tu, tavo, tave; imperatives naudok, pasirink, spustelė
 | direct message              | privati žinutė                      | same as private message                                                                          |
 | private message             | privati žinutė                      |                                                                                                  |
 | message                     | žinutė                              | chat messages; not "pranešimas"                                                                  |
+| edited                      | redaguota                           | the marker on an edited chat message, in brackets                                                |
+| Message deleted             | Žinutė ištrinta                     | placeholder left by a deleted chat message; never "unsent"                                       |
 | notification                | pranešimas                          |                                                                                                  |
 | settings                    | nustatymai                          |                                                                                                  |
 | profile                     | profilis                            |                                                                                                  |
@@ -1500,6 +1530,8 @@ Register: informal "tu" (tu, tev, tevi, tavs/tava; instructions in 2nd person si
 | direct message           | tiešā ziņa                                           |                                                                                                                                             |
 | private message          | privātā ziņa                                         | definite form, not "privāta ziņa"                                                                                                           |
 | message                  | ziņa                                                 | not "ziņojums" (sounds like report)                                                                                                         |
+| edited                   | rediģēts                                             | the marker on an edited chat message, in brackets                                                                                           |
+| Message deleted          | Ziņa izdzēsta                                        | placeholder left by a deleted chat message; never "unsent"                                                                                  |
 | notification             | paziņojums                                           |                                                                                                                                             |
 | settings                 | iestatījumi                                          |                                                                                                                                             |
 | profile                  | profils                                              |                                                                                                                                             |
@@ -1593,6 +1625,8 @@ Register: informal singular "int" (2nd person singular verbs: "tista'", "għande
 | friend request                     | talba ta' ħbiberija                                     |                                                              |
 | private / direct message           | messaġġ privat                                          |                                                              |
 | message                            | messaġġ (pl. messaġġi)                                  |                                                              |
+| edited                             | editjat                                                 | the marker on an edited chat message, in brackets            |
+| Message deleted                    | Il-messaġġ tħassar                                      | placeholder left by a deleted chat message; never "unsent"   |
 | notification                       | notifika (pl. notifiki)                                 |                                                              |
 | settings                           | issettjar                                               | not English "settings" (unsure)                              |
 | profile                            | profil                                                  |                                                              |
@@ -1683,6 +1717,8 @@ Register: informal "je/jij/jouw" everywhere (never "u/uw"). Buttons: infinitive 
 | direct message       | privébericht           | same as private message                                                               |
 | private message      | privébericht           |                                                                                       |
 | message              | bericht                |                                                                                       |
+| edited               | bewerkt                | the marker on an edited chat message, in brackets                                     |
+| Message deleted      | Bericht verwijderd     | placeholder left by a deleted chat message; never "unsent"                            |
 | notification         | melding                |                                                                                       |
 | settings             | instellingen           |                                                                                       |
 | profile              | profiel                |                                                                                       |
@@ -1775,6 +1811,8 @@ Register: informal "ty" (verbs in 2nd person singular: "możesz", "dołącz"); p
 | direct message       | wiadomość prywatna                                     | same as private message                                                                                      |
 | private message      | wiadomość prywatna                                     |                                                                                                              |
 | message              | wiadomość                                              |                                                                                                              |
+| edited               | edytowano                                              | the marker on an edited chat message, in brackets                                                            |
+| Message deleted      | Wiadomość usunięta                                     | placeholder left by a deleted chat message; never "unsent"                                                   |
 | notification         | powiadomienie                                          |                                                                                                              |
 | settings             | ustawienia                                             |                                                                                                              |
 | profile              | profil                                                 |                                                                                                              |
@@ -1866,6 +1904,8 @@ Register: European Portuguese (pt-PT, post-1990 spelling: ecrã, ficheiro, utili
 | direct message              | mensagem direta                    |                                                                                                            |
 | private message             | mensagem privada                   |                                                                                                            |
 | message                     | mensagem                           |                                                                                                            |
+| edited                      | editada                            | the marker on an edited chat message, in brackets                                                          |
+| Message deleted             | Mensagem eliminada                 | placeholder left by a deleted chat message; never "unsent"                                                 |
 | notification                | notificação                        |                                                                                                            |
 | settings                    | definições                         |                                                                                                            |
 | profile                     | perfil                             |                                                                                                            |
@@ -1958,6 +1998,8 @@ Register: informal "tu" (2nd person singular: "poți", "îți", "ești"), never 
 | direct message       | mesaj direct                                                                              | no strings yet                                                                                                                  |
 | private message      | mesaj privat                                                                              |                                                                                                                                 |
 | message              | mesaj                                                                                     |                                                                                                                                 |
+| edited               | editat                                                                                    | the marker on an edited chat message, in brackets                                                                               |
+| Message deleted      | Mesaj șters                                                                               | placeholder left by a deleted chat message; never "unsent"                                                                      |
 | notification         | notificare                                                                                |                                                                                                                                 |
 | settings             | setări                                                                                    |                                                                                                                                 |
 | profile              | profil                                                                                    |                                                                                                                                 |
@@ -2051,6 +2093,8 @@ Quotes: „…“. Ellipsis: "…".
 | direct message                        | súkromná správa                              |                                                                                                               |
 | private message                       | súkromná správa                              |                                                                                                               |
 | message                               | správa                                       |                                                                                                               |
+| edited                                | upravené                                     | the marker on an edited chat message, in brackets                                                             |
+| Message deleted                       | Správa odstránená                            | placeholder left by a deleted chat message; never "unsent"                                                    |
 | notification                          | upozornenie                                  | not "oznámenie" (Android SK)                                                                                  |
 | settings                              | nastavenia                                   |                                                                                                               |
 | profile                               | profil                                       |                                                                                                               |
@@ -2143,6 +2187,8 @@ Register: informal "ti" everywhere (tvoj, te, izberi, uporabi); never formal "Vi
 | direct message       | zasebno sporočilo                         | same as private message                                                                                                       |
 | private message      | zasebno sporočilo                         |                                                                                                                               |
 | message              | sporočilo                                 |                                                                                                                               |
+| edited               | urejeno                                   | the marker on an edited chat message, in brackets                                                                             |
+| Message deleted      | Sporočilo je izbrisano                    | placeholder left by a deleted chat message; never "unsent"                                                                    |
 | notification         | obvestilo                                 |                                                                                                                               |
 | settings             | nastavitve                                |                                                                                                                               |
 | profile              | profil                                    |                                                                                                                               |
@@ -2233,6 +2279,8 @@ Register: informal "du/dig/din" everywhere (no "ni"), gender-neutral "personen"/
 | direct message             | direktmeddelande                                         |                                                                               |
 | private message            | privat meddelande                                        |                                                                               |
 | message                    | meddelande                                               |                                                                               |
+| edited                     | redigerat                                                | the marker on an edited chat message, in brackets                             |
+| Message deleted            | Meddelandet borttaget                                    | placeholder left by a deleted chat message; never "unsent"                    |
 | notification               | avisering                                                | as Android/Windows sv                                                         |
 | settings                   | inställningar                                            |                                                                               |
 | profile                    | profil                                                   |                                                                               |
@@ -2300,126 +2348,128 @@ Klingon is a constructed language; `tlh` is its ISO 639-2/639-3 code (there is n
 - Plurals: Klingon uses **only the `_other` form**. Add `key_other` for every English plural set and no `_one`, `_two`, `_few`, `_many` or `_zero` keys. The app resolves Klingon plurals like Chinese (`other` only), because Intl.PluralRules has no Klingon data.
 - Where canon Klingon has no word, use a short descriptive paraphrase (`chelwI'` "adder" for plugin, `jabwI'` "server (of food)" for server) or a loan word spelled the Klingon way (`'eQo'`), as Klingon software localisations do. Do not invent new roots.
 
-| English                    | Klingon                                                      | Note                                                |
-| -------------------------- | ------------------------------------------------------------ | --------------------------------------------------- |
-| channel                    | Qum He (pl. Qum Hemey)                                       | "communication route"                               |
-| sub-channel                | Qum He mach                                                  | "small channel"                                     |
-| server                     | jabwI' (pl. jabwI'mey)                                       | canon "one who serves"; the usual Klingon tech word |
-| server browser             | jabwI' tetlh                                                 | tetlh = list                                        |
-| screen share               | jIH 'angghach                                                | jIH = screen, 'ang = show                           |
-| share your screen          | jIHlIj yI'ang                                                | "show your screen!"                                 |
-| camera                     | mIllogh qonwI'                                               | canon: picture recorder                             |
-| watch party                | bej ghom                                                     | "watching gathering"                                |
-| player                     | chu'wI'                                                      | "one that plays"                                    |
-| playlist                   | chu' tetlh                                                   |                                                     |
-| plugin                     | chelwI' (pl. chelwI'mey)                                     | chel = add                                          |
-| stage                      | QIch Daq                                                     | "speech place"                                      |
-| whisper                    | ghoghHom                                                     | "little voice"; verb: ghoghHom yIlo'                |
-| Push-to-talk               | Push-to-talk                                                 | stays English                                       |
-| voice activity             | ghogh vang                                                   |                                                     |
-| mute                       | yItam (self); yItammoH (others/server)                       | state: tam; canon tam = be quiet                    |
-| deafen                     | wab yImev (self); QoyQo'moH (others/server)                  | state: wab Hutlh                                    |
-| friend                     | jup (pl. juppu')                                             | canon                                               |
-| friend request             | jup tlhobghach                                               | tlhob = ask, request                                |
-| direct message             | QIn nIteb                                                    | nIteb = alone, one to one                           |
-| private message            | QIn pegh                                                     | "secret message"                                    |
-| message                    | QIn (pl. QInmey)                                             | canon                                               |
-| notification               | ghuHmoHghach (pl. ghuHmoHghachmey)                           | ghuHmoH = alert, warn                               |
-| settings                   | SeHlaw                                                       | canon: control panel                                |
-| profile                    | ghot De'                                                     | "person's data"                                     |
-| avatar                     | mIllogh                                                      | canon: picture                                      |
-| badge                      | Degh                                                         | canon: badge, emblem                                |
-| overlay                    | Dung jIH                                                     | "screen above"                                      |
-| join                       | yImuv                                                        | canon muv = join                                    |
-| leave                      | yImej                                                        | canon mej = leave, depart                           |
-| connect                    | yIrar / rarlu'pu'                                            | canon rar = connect                                 |
-| disconnect                 | yIrarHa' / rarHa'lu'pu'                                      |                                                     |
-| certificate                | ngu'meH chaw'                                                | "permit for identifying"                            |
-| ban                        | yIghIm / ghImghach                                           | canon ghIm = exile, banish                          |
-| kick                       | yIpup                                                        | canon pup = kick                                    |
-| move                       | yIvIHmoH                                                     | vIHmoH = cause to move                              |
-| comment                    | QInHom                                                       | "little message"                                    |
-| nickname                   | pongHom                                                      | "little name"                                       |
-| username                   | lo'wI' pong                                                  |                                                     |
-| register                   | yIqon / qonlu'pu'                                            | canon qon = record                                  |
-| admin                      | loHwI'                                                       | canon loH = administer                              |
-| permission                 | chaw'                                                        | canon: permit, allow                                |
-| invite                     | yIrI' / rI'ghach                                             | canon rI' = hail, summon                            |
-| tray                       | pat 'aplo'                                                   | "system container"                                  |
-| pin                        | yIHuS                                                        | canon HuS = hang, suspend                           |
-| pin version                | ghunmeH De' yIngaQmoH                                        | "lock the version"; not HuS                         |
-| reaction                   | jang                                                         | canon jang = respond                                |
-| emoji                      | emoji                                                        | loan word                                           |
-| file                       | ta (pl. tamey)                                               | canon ta = record, log                              |
-| upload                     | yIlI' / lI'ghach                                             | canon lI' = transmit data                           |
-| stream                     | lI'ghach                                                     |                                                     |
-| viewer                     | bejwI' (pl. bejwI'pu')                                       | image viewer: mIllogh 'aghwI'                       |
-| live                       | DaH                                                          | "now"                                               |
-| chat                       | ja'chuq                                                      | canon ja'chuq = confer                              |
-| mention                    | pong                                                         | "name (someone)"                                    |
-| activity                   | vang                                                         |                                                     |
-| follow                     | yItlha'                                                      | canon tlha' = follow                                |
-| repository                 | polmeH Daq                                                   | "place for keeping"                                 |
-| install                    | yIjom                                                        | canon jom = install                                 |
-| update                     | yIchu'moH / chu'moHghach                                     | "make new"                                          |
-| volume                     | wab HoS                                                      | "sound strength"                                    |
-| microphone                 | ghogh qonwI'                                                 | "voice recorder"                                    |
-| speaker                    | jachwI' (device); jatlhwI' (person)                          |                                                     |
-| headphones                 | teS jachwI'                                                  | "ear speaker"                                       |
-| noise suppression          | chuS jey                                                     | "defeat noise"; canon chuS = be noisy               |
-| echo cancellation          | 'eQo' Qaw'                                                   | loan word 'eQo' + Qaw' = destroy                    |
-| push to mute               | Push-to-mute                                                 | like Push-to-talk                                   |
-| hotkey                     | leQ                                                          | canon: switch, button                               |
-| shortcut                   | leQ                                                          |                                                     |
-| list (in compounds)        | tetlh                                                        | canon                                               |
-| send                       | yIngeH                                                       | canon ngeH = send                                   |
-| relay                      | lI'wI'                                                       | "transmitter"                                       |
-| setup (first-start wizard) | taghghach / tagh SeHlaw                                      | tagh = begin                                        |
-| Auto (option)              | SeH'egh                                                      | "controls itself"                                   |
-| communicate                | Qum                                                          | canon                                               |
-| shout, call out            | jach                                                         | canon                                               |
-| speech                     | QIch                                                         | canon                                               |
-| tell, report               | ja'                                                          | canon                                               |
-| sentence, text line        | mu'tlhegh                                                    | canon                                               |
-| data, information          | De'                                                          | canon                                               |
-| code                       | ngoq                                                         | canon                                               |
-| language                   | Hol                                                          | canon                                               |
-| voice                      | ghogh                                                        | canon                                               |
-| screen, monitor            | jIH                                                          | canon                                               |
-| immediately                | SIbI'                                                        | canon                                               |
-| computer                   | De'wI'                                                       | canon                                               |
-| user                       | lo'wI' (pl. lo'wI'pu')                                       |                                                     |
-| password                   | ngoq pegh                                                    | "secret code"                                       |
-| error                      | Qagh                                                         | canon                                               |
-| search                     | yInej                                                        | canon nej = look for                                |
-| cancel                     | yIqIl                                                        | canon qIl = cancel                                  |
-| close                      | yISoQmoH                                                     | canon                                               |
-| open                       | yIpoSmoH                                                     | canon                                               |
-| delete, remove             | yIteq                                                        | canon teq = remove                                  |
-| save                       | yIpol                                                        | canon pol = keep                                    |
-| edit                       | yIchoH                                                       | canon choH = change                                 |
-| help                       | QaH                                                          | canon                                               |
-| back                       | yIchegh                                                      | chegh = return                                      |
-| yes / no                   | HIja' / ghobe'                                               | canon                                               |
-| OK                         | lu'                                                          | canon acknowledgement; replaces "OK"                |
-| permission names (lists)   | bare verb stem ("ghIm", "vIHmoH", "jIH yI'ang" → "jIH 'ang") | no yI- prefix                                       |
-| quotes                     | “…”                                                          | never straight "…"                                  |
-| website                    | De' Daq                                                      |                                                     |
-| internet                   | Hoch De' Daqmey                                              |                                                     |
-| security score             | Hung mI'                                                     |                                                     |
-| risk (low/medium/high)     | Qob mach / motlh / tIn                                       |                                                     |
-| version                    | ghunmeH De'                                                  |                                                     |
-| official                   | Mumcord vo'                                                  | "from Mumcord"                                      |
-| clipboard                  | lIngmeH Daq                                                  |                                                     |
-| Do Not Disturb             | HInuQQo'                                                     | "don't annoy me!"                                   |
-| theme                      | rItlh                                                        | canon rItlh = paint                                 |
-| arrow keys                 | naQjejHom leQmey                                             |                                                     |
-| mouse                      | vIHwI'                                                       | "mover"                                             |
-| apps                       | ghunmey                                                      |                                                     |
-| tab                        | 'ay'                                                         | canon 'ay' = section                                |
-| online                     | naDev                                                        | "here"                                              |
-| web page                   | De' Daq nav                                                  |                                                     |
-| unofficial                 | nov                                                          | canon nov = alien                                   |
-| media area                 | HaSta Daq                                                    | "display place"                                     |
-| key (signing key)          | ngaQHa'moHwI'                                                | "unlocker"                                          |
-| mirror (repository)        | cha'DIch Daq                                                 | "second place"                                      |
+| English                    | Klingon                                                      | Note                                                       |
+| -------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------- |
+| channel                    | Qum He (pl. Qum Hemey)                                       | "communication route"                                      |
+| sub-channel                | Qum He mach                                                  | "small channel"                                            |
+| server                     | jabwI' (pl. jabwI'mey)                                       | canon "one who serves"; the usual Klingon tech word        |
+| server browser             | jabwI' tetlh                                                 | tetlh = list                                               |
+| screen share               | jIH 'angghach                                                | jIH = screen, 'ang = show                                  |
+| share your screen          | jIHlIj yI'ang                                                | "show your screen!"                                        |
+| camera                     | mIllogh qonwI'                                               | canon: picture recorder                                    |
+| watch party                | bej ghom                                                     | "watching gathering"                                       |
+| player                     | chu'wI'                                                      | "one that plays"                                           |
+| playlist                   | chu' tetlh                                                   |                                                            |
+| plugin                     | chelwI' (pl. chelwI'mey)                                     | chel = add                                                 |
+| stage                      | QIch Daq                                                     | "speech place"                                             |
+| whisper                    | ghoghHom                                                     | "little voice"; verb: ghoghHom yIlo'                       |
+| Push-to-talk               | Push-to-talk                                                 | stays English                                              |
+| voice activity             | ghogh vang                                                   |                                                            |
+| mute                       | yItam (self); yItammoH (others/server)                       | state: tam; canon tam = be quiet                           |
+| deafen                     | wab yImev (self); QoyQo'moH (others/server)                  | state: wab Hutlh                                           |
+| friend                     | jup (pl. juppu')                                             | canon                                                      |
+| friend request             | jup tlhobghach                                               | tlhob = ask, request                                       |
+| direct message             | QIn nIteb                                                    | nIteb = alone, one to one                                  |
+| private message            | QIn pegh                                                     | "secret message"                                           |
+| message                    | QIn (pl. QInmey)                                             | canon                                                      |
+| edited                     | choHlu'pu'                                                   | the marker on an edited chat message, in brackets          |
+| Message deleted            | QIn teqlu'pu'                                                | placeholder left by a deleted chat message; never "unsent" |
+| notification               | ghuHmoHghach (pl. ghuHmoHghachmey)                           | ghuHmoH = alert, warn                                      |
+| settings                   | SeHlaw                                                       | canon: control panel                                       |
+| profile                    | ghot De'                                                     | "person's data"                                            |
+| avatar                     | mIllogh                                                      | canon: picture                                             |
+| badge                      | Degh                                                         | canon: badge, emblem                                       |
+| overlay                    | Dung jIH                                                     | "screen above"                                             |
+| join                       | yImuv                                                        | canon muv = join                                           |
+| leave                      | yImej                                                        | canon mej = leave, depart                                  |
+| connect                    | yIrar / rarlu'pu'                                            | canon rar = connect                                        |
+| disconnect                 | yIrarHa' / rarHa'lu'pu'                                      |                                                            |
+| certificate                | ngu'meH chaw'                                                | "permit for identifying"                                   |
+| ban                        | yIghIm / ghImghach                                           | canon ghIm = exile, banish                                 |
+| kick                       | yIpup                                                        | canon pup = kick                                           |
+| move                       | yIvIHmoH                                                     | vIHmoH = cause to move                                     |
+| comment                    | QInHom                                                       | "little message"                                           |
+| nickname                   | pongHom                                                      | "little name"                                              |
+| username                   | lo'wI' pong                                                  |                                                            |
+| register                   | yIqon / qonlu'pu'                                            | canon qon = record                                         |
+| admin                      | loHwI'                                                       | canon loH = administer                                     |
+| permission                 | chaw'                                                        | canon: permit, allow                                       |
+| invite                     | yIrI' / rI'ghach                                             | canon rI' = hail, summon                                   |
+| tray                       | pat 'aplo'                                                   | "system container"                                         |
+| pin                        | yIHuS                                                        | canon HuS = hang, suspend                                  |
+| pin version                | ghunmeH De' yIngaQmoH                                        | "lock the version"; not HuS                                |
+| reaction                   | jang                                                         | canon jang = respond                                       |
+| emoji                      | emoji                                                        | loan word                                                  |
+| file                       | ta (pl. tamey)                                               | canon ta = record, log                                     |
+| upload                     | yIlI' / lI'ghach                                             | canon lI' = transmit data                                  |
+| stream                     | lI'ghach                                                     |                                                            |
+| viewer                     | bejwI' (pl. bejwI'pu')                                       | image viewer: mIllogh 'aghwI'                              |
+| live                       | DaH                                                          | "now"                                                      |
+| chat                       | ja'chuq                                                      | canon ja'chuq = confer                                     |
+| mention                    | pong                                                         | "name (someone)"                                           |
+| activity                   | vang                                                         |                                                            |
+| follow                     | yItlha'                                                      | canon tlha' = follow                                       |
+| repository                 | polmeH Daq                                                   | "place for keeping"                                        |
+| install                    | yIjom                                                        | canon jom = install                                        |
+| update                     | yIchu'moH / chu'moHghach                                     | "make new"                                                 |
+| volume                     | wab HoS                                                      | "sound strength"                                           |
+| microphone                 | ghogh qonwI'                                                 | "voice recorder"                                           |
+| speaker                    | jachwI' (device); jatlhwI' (person)                          |                                                            |
+| headphones                 | teS jachwI'                                                  | "ear speaker"                                              |
+| noise suppression          | chuS jey                                                     | "defeat noise"; canon chuS = be noisy                      |
+| echo cancellation          | 'eQo' Qaw'                                                   | loan word 'eQo' + Qaw' = destroy                           |
+| push to mute               | Push-to-mute                                                 | like Push-to-talk                                          |
+| hotkey                     | leQ                                                          | canon: switch, button                                      |
+| shortcut                   | leQ                                                          |                                                            |
+| list (in compounds)        | tetlh                                                        | canon                                                      |
+| send                       | yIngeH                                                       | canon ngeH = send                                          |
+| relay                      | lI'wI'                                                       | "transmitter"                                              |
+| setup (first-start wizard) | taghghach / tagh SeHlaw                                      | tagh = begin                                               |
+| Auto (option)              | SeH'egh                                                      | "controls itself"                                          |
+| communicate                | Qum                                                          | canon                                                      |
+| shout, call out            | jach                                                         | canon                                                      |
+| speech                     | QIch                                                         | canon                                                      |
+| tell, report               | ja'                                                          | canon                                                      |
+| sentence, text line        | mu'tlhegh                                                    | canon                                                      |
+| data, information          | De'                                                          | canon                                                      |
+| code                       | ngoq                                                         | canon                                                      |
+| language                   | Hol                                                          | canon                                                      |
+| voice                      | ghogh                                                        | canon                                                      |
+| screen, monitor            | jIH                                                          | canon                                                      |
+| immediately                | SIbI'                                                        | canon                                                      |
+| computer                   | De'wI'                                                       | canon                                                      |
+| user                       | lo'wI' (pl. lo'wI'pu')                                       |                                                            |
+| password                   | ngoq pegh                                                    | "secret code"                                              |
+| error                      | Qagh                                                         | canon                                                      |
+| search                     | yInej                                                        | canon nej = look for                                       |
+| cancel                     | yIqIl                                                        | canon qIl = cancel                                         |
+| close                      | yISoQmoH                                                     | canon                                                      |
+| open                       | yIpoSmoH                                                     | canon                                                      |
+| delete, remove             | yIteq                                                        | canon teq = remove                                         |
+| save                       | yIpol                                                        | canon pol = keep                                           |
+| edit                       | yIchoH                                                       | canon choH = change                                        |
+| help                       | QaH                                                          | canon                                                      |
+| back                       | yIchegh                                                      | chegh = return                                             |
+| yes / no                   | HIja' / ghobe'                                               | canon                                                      |
+| OK                         | lu'                                                          | canon acknowledgement; replaces "OK"                       |
+| permission names (lists)   | bare verb stem ("ghIm", "vIHmoH", "jIH yI'ang" → "jIH 'ang") | no yI- prefix                                              |
+| quotes                     | “…”                                                          | never straight "…"                                         |
+| website                    | De' Daq                                                      |                                                            |
+| internet                   | Hoch De' Daqmey                                              |                                                            |
+| security score             | Hung mI'                                                     |                                                            |
+| risk (low/medium/high)     | Qob mach / motlh / tIn                                       |                                                            |
+| version                    | ghunmeH De'                                                  |                                                            |
+| official                   | Mumcord vo'                                                  | "from Mumcord"                                             |
+| clipboard                  | lIngmeH Daq                                                  |                                                            |
+| Do Not Disturb             | HInuQQo'                                                     | "don't annoy me!"                                          |
+| theme                      | rItlh                                                        | canon rItlh = paint                                        |
+| arrow keys                 | naQjejHom leQmey                                             |                                                            |
+| mouse                      | vIHwI'                                                       | "mover"                                                    |
+| apps                       | ghunmey                                                      |                                                            |
+| tab                        | 'ay'                                                         | canon 'ay' = section                                       |
+| online                     | naDev                                                        | "here"                                                     |
+| web page                   | De' Daq nav                                                  |                                                            |
+| unofficial                 | nov                                                          | canon nov = alien                                          |
+| media area                 | HaSta Daq                                                    | "display place"                                            |
+| key (signing key)          | ngaQHa'moHwI'                                                | "unlocker"                                                 |
+| mirror (repository)        | cha'DIch Daq                                                 | "second place"                                             |
