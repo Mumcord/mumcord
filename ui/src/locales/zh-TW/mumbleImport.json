@@ -1,0 +1,86 @@
+{
+  "title": "把你的 Mumble 設定帶過來",
+  "intro": "我們在這台電腦上找到了官方 Mumble 用戶端。請選擇要複製的項目。Mumble 中的任何內容都不會變更，也不會有任何資料離開你的電腦。",
+  "optional": "{{progress}} · 選用",
+  "listLabel": "要從 Mumble 複製的項目",
+  "favourites": {
+    "title": "伺服器我的最愛",
+    "found_other": "找到 {{count}} 個",
+    "duplicates_other": "{{count}} 個已在 Mumcord 中（已略過）",
+    "failed": "無法讀取 Mumble 的伺服器清單。",
+    "review": "檢視清單",
+    "hide": "隱藏清單",
+    "listLabel": "要複製的伺服器",
+    "duplicate": "已在 Mumcord 中"
+  },
+  "passwords": {
+    "title": "已儲存的密碼",
+    "count_other": "我的最愛中有 {{count}} 個儲存了密碼",
+    "keychain": "儲存在系統鑰匙圈中"
+  },
+  "identity": {
+    "title": "身分（用戶端憑證）",
+    "keeps": "保留你的註冊名稱和權限",
+    "locked": "在 Mumble 中受密碼保護",
+    "named": "「{{name}}」的憑證",
+    "validUntil": "有效期限至 {{date}}",
+    "passwordNeeded": "需要密碼",
+    "already": "已在 Mumcord 中",
+    "password": "Mumble 的憑證密碼",
+    "passwordRequired": "請輸入憑證密碼。",
+    "wrongPassword": "此密碼無法開啟憑證。請再試一次。"
+  },
+  "devices": {
+    "title": "音訊裝置",
+    "input": "麥克風：{{name}}",
+    "output": "輸出：{{name}}",
+    "missing": "Mumble 的裝置未連接到這台電腦。"
+  },
+  "ptt": {
+    "title": "Push-to-talk 按鍵",
+    "modifierOnly": "Mumble 的按鍵是單獨的輔助鍵，Mumcord 無法使用。你之後可以選擇按鍵。",
+    "tooManyKeys": "Mumble 的快速鍵包含多個按鍵，Mumcord 無法使用。你之後可以選擇按鍵。",
+    "unknown": "Mumble 的快速鍵使用了 Mumcord 不認得的按鍵或裝置。你之後可以選擇按鍵。"
+  },
+  "volume": {
+    "title": "音量和語音設定",
+    "hint": "Mumble 和 Mumcord 使用不同的刻度，因此不會相符",
+    "notRecommended": "不建議"
+  },
+  "selected_other": "已選取 {{count}} 個項目",
+  "import": "匯入",
+  "importing": "匯入中…",
+  "skip": "暫時略過",
+  "cancel": "取消",
+  "failed": "無法完成匯入。請再試一次。",
+  "secureStorage": "Mumcord 無法存取系統的安全儲存空間。請解鎖你的鑰匙圈或密碼管理工具後再試一次。",
+  "settingsFailed": "已複製你的伺服器，但無法儲存設定。",
+  "summary": {
+    "title": "匯入完成",
+    "intro": "已複製你的 Mumble 資料。請檢視匯入結果。",
+    "added_other": "已將 {{count}} 個伺服器加入我的最愛",
+    "skipped_other": "已略過 {{count}} 個伺服器",
+    "skippedDetail_other": "{{names}} 已在你的清單中",
+    "duplicate": "重複",
+    "passwords_other": "已儲存 {{count}} 個密碼",
+    "passwordsDetail": "儲存在系統鑰匙圈中，而不是檔案中",
+    "identity": "已匯入身分",
+    "identityDefault": "Mumcord 現在使用此身分",
+    "identityServers": "用於已複製的伺服器",
+    "identitySkipped": "身分已在 Mumcord 中",
+    "identitySkippedDetail": "此憑證已是你的身分之一",
+    "devicesAndPtt": "音訊裝置和 Push-to-talk 按鍵",
+    "done": "完成",
+    "undo": "復原匯入",
+    "undone": "已復原匯入。",
+    "undoFailed": "無法完全復原匯入。請檢查你的伺服器和身分。"
+  },
+  "settings": {
+    "title": "從 Mumble 匯入",
+    "hint": "從官方 Mumble 用戶端複製伺服器我的最愛、已儲存的密碼、你的憑證和音訊設定。",
+    "button": "從 Mumble 匯入…",
+    "searching": "正在尋找 Mumble…",
+    "notFound": "在這台電腦上找不到官方 Mumble 用戶端。",
+    "breadcrumb": "設定 · 伺服器 · 從 Mumble 匯入"
+  }
+}

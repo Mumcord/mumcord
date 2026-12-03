@@ -1,0 +1,9 @@
+{
+  "pluginsGroup": "外掛程式",
+  "moreItems": "更多外掛程式",
+  "subline": "{{plugin}} · 非官方",
+  "sublineOfficial": "{{plugin}}",
+  "footer": "外掛程式項目一律會顯示外掛程式的名稱。請在「設定 → 外掛程式」中管理。",
+  "paletteItem": "{{plugin}}：{{label}}",
+  "disabledRestarting": "發生問題後正在重新啟動，請稍後再試"
+}

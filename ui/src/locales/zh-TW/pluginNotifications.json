@@ -1,0 +1,30 @@
+{
+  "type": "外掛程式",
+  "autoOff": { "title": "{{name}} 已關閉", "body": "多次當機後已關閉", "open": "在外掛程式中顯示" },
+  "pictureRefused": {
+    "title": "{{name}} 無法使用這張圖片",
+    "body": "無法使用這張圖片。請使用 10 MB 以內的 PNG、JPEG 或 WebP 檔案。"
+  },
+  "update": {
+    "title": "{{name}} 有更新",
+    "body": "版本 {{version}} 正在「更新」分頁中等候",
+    "open": "顯示更新"
+  },
+  "suggestion": {
+    "title": "此伺服器使用 {{name}}",
+    "noReason": "由伺服器建議",
+    "install": "安裝…",
+    "installLabel": "安裝 {{name}}",
+    "addRepositoryLabel": "新增 {{name}} 的套件庫",
+    "details": "查看詳細資訊",
+    "detailsLabel": "{{name}} 的詳細資訊",
+    "notNow": "現在不要",
+    "notNowLabel": "暫時隱藏 {{name}}",
+    "dontAsk": "不要再為此伺服器詢問",
+    "recommended": "推薦",
+    "official": "官方",
+    "unofficial": "非官方 · {{host}}",
+    "footer": "建議絕不會自行安裝任何東西。伺服器不會得知你安裝了什麼。"
+  },
+  "failed": "操作失敗。請再試一次。"
+}
