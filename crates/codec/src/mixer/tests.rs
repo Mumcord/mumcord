@@ -1194,3 +1194,112 @@ fn mixing_with_a_running_recording_does_not_allocate() {
         .collect();
     assert_eq!(sessions.len(), people.len());
 }
+
+/// The voices (slot, session) a [`ScalingHook`] saw in its 20th frame.
+type Seen = Arc<Mutex<Vec<(usize, u32)>>>;
+
+/// Scales every voice and the mix and counts what it saw; allocates nothing.
+struct ScalingHook {
+    voice: f32,
+    mix: f32,
+    seen: Seen,
+    frames: Arc<AtomicUsize>,
+    open: bool,
+}
+
+impl MixHook for ScalingHook {
+    fn begin(&mut self) {
+        assert!(!self.open, "begin twice without end");
+        self.open = true;
+        self.frames.fetch_add(1, Ordering::Relaxed);
+    }
+
+    fn source(&mut self, slot: usize, session: u32, frame: &mut Frame) {
+        assert!(self.open, "a voice outside of begin and end");
+        // Only one frame is noted: a lock here is fine in a test, a list growing on the
+        // mixing thread is not.
+        if self.frames.load(Ordering::Relaxed) == 20
+            && let Ok(mut seen) = self.seen.try_lock()
+        {
+            seen.push((slot, session));
+        }
+        frame.iter_mut().for_each(|s| *s *= self.voice);
+    }
+
+    fn end(&mut self) {
+        self.open = false;
+    }
+
+    fn output(&mut self, left: &mut Frame, right: &mut Frame) {
+        assert!(!self.open, "the mix before end");
+        for s in left.iter_mut().chain(right.iter_mut()) {
+            *s *= self.mix;
+        }
+    }
+}
+
+fn scaling_hook(voice: f32, mix: f32) -> (ScalingHook, Seen) {
+    let seen = Arc::new(Mutex::new(Vec::with_capacity(8)));
+    let hook = ScalingHook {
+        voice,
+        mix,
+        seen: seen.clone(),
+        frames: Arc::default(),
+        open: false,
+    };
+    (hook, seen)
+}
+
+#[test]
+fn a_mix_hook_sees_each_voice_and_the_mix_and_may_change_them() {
+    let plain = steady_rms(&one_speaker(|_| {}, false));
+    let (hook, seen) = scaling_hook(0.5, 1.0);
+    let voices_halved = steady_rms(&one_speaker(|m| m.set_hook(Some(Box::new(hook))), false));
+    assert!(
+        (db(voices_halved, plain) + 6.0).abs() < 0.5,
+        "{}",
+        db(voices_halved, plain)
+    );
+    assert_eq!(seen.lock().expect("seen").as_slice(), &[(0, SESSION)]);
+
+    let (hook, _) = scaling_hook(1.0, 0.5);
+    let mix_halved = steady_rms(&one_speaker(|m| m.set_hook(Some(Box::new(hook))), false));
+    assert!(
+        (db(mix_halved, plain) + 6.0).abs() < 0.5,
+        "{}",
+        db(mix_halved, plain)
+    );
+}
+
+#[test]
+fn a_mix_hook_that_changes_nothing_leaves_the_mix_bit_for_bit() {
+    let plain = one_speaker(|_| {}, false);
+    let (hook, _) = scaling_hook(1.0, 1.0);
+    let hooked = one_speaker(|m| m.set_hook(Some(Box::new(hook))), false);
+    assert!(
+        plain
+            .iter()
+            .zip(&hooked)
+            .all(|(a, b)| a.to_bits() == b.to_bits())
+    );
+}
+
+#[test]
+fn mixing_with_a_hook_does_not_allocate() {
+    let packets = tone_packets(100, 0);
+    let mut mixer = Mixer::new().expect("mixer");
+    let (hook, _) = scaling_hook(0.5, 0.5);
+    mixer.set_hook(Some(Box::new(hook)));
+    let mut left = [0.0; FRAME_SAMPLES];
+    let mut right = [0.0; FRAME_SAMPLES];
+    let people = [SESSION, SESSION + 1, SESSION + 2];
+    let before = crate::dsp::tests::allocations();
+    for (i, p) in packets.iter().enumerate() {
+        let now = i as u64 * FRAME_MS;
+        for &session in &people {
+            mixer.push_packet(&packet(session, p, false), now + 1);
+        }
+        mixer.mix(&mut left, &mut right, None, now, &mut |_| {});
+    }
+    assert_eq!(crate::dsp::tests::allocations(), before);
+}

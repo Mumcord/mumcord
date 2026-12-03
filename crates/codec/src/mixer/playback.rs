@@ -7,7 +7,7 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use super::share::{ShareGain, SharePort, ShareSlots, share_slots};
-use super::{Mixer, TalkEvent, VoicePacket};
+use super::{MixHook, Mixer, TalkEvent, VoicePacket};
 use crate::codec::CodecError;
 use crate::recording::RecordTap;
 use crate::spatial::Listener;
@@ -86,6 +86,8 @@ pub struct PlaybackConfig {
     pub listen_duck: Arc<ShareGain>,
     /// Runs first on the playback thread, e.g. to request real-time scheduling for it.
     pub on_thread_start: Option<ThreadStart>,
+    /// Sees and may change every voice and the final mix (see [`MixHook`]).
+    pub mix_hook: Option<Box<dyn MixHook>>,
 }
 
 impl Default for PlaybackConfig {
@@ -97,6 +99,7 @@ impl Default for PlaybackConfig {
             share_gain: Arc::default(),
             listen_duck: Arc::default(),
             on_thread_start: None,
+            mix_hook: None,
         }
     }
 }
@@ -245,9 +248,10 @@ pub struct Playback {
 impl Playback {
     pub fn start<S: PlaybackSink>(
         sink: S,
-        config: PlaybackConfig,
+        mut config: PlaybackConfig,
     ) -> Result<(Self, PlaybackPorts), PlaybackError> {
         let mut mixer = Mixer::new()?;
+        mixer.set_hook(config.mix_hook.take());
         if let Some(listener) = &config.listener {
             mixer.set_listener(Arc::clone(listener));
         }

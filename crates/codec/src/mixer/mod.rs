@@ -28,6 +28,20 @@ use crate::spatial::{Listener, Placement, Spatializer};
 use crate::{FRAME_SAMPLES, Frame};
 use share::{GAIN_DOWN_STEP, GAIN_UP_STEP, ShareGain};
 
+/// Sees and may change the audio of every mixed frame: each voice before it is placed and
+/// added up, and the final stereo mix (the audio callbacks of Mumble plugins, spec 19 phase
+/// C). Called on the playback thread, so it must not block, allocate or wait.
+pub trait MixHook: Send {
+    /// A new frame begins.
+    fn begin(&mut self);
+    /// One voice (speaker slot and session) about to be mixed.
+    fn source(&mut self, slot: usize, session: u32, frame: &mut Frame);
+    /// All voices of the frame were handed over.
+    fn end(&mut self);
+    /// The final mix, after the limiter.
+    fn output(&mut self, left: &mut Frame, right: &mut Frame);
+}
+
 /// Speakers that can be buffered at the same time. Slots are created up front
 /// (no allocation while playing) and reused once a speaker falls silent.
 pub const MAX_SPEAKERS: usize = 32;
@@ -191,6 +205,7 @@ pub struct Mixer {
     stats: MixerStats,
     /// Hands each recorded voice to the recording writer while a recording runs (spec 26).
     record: Option<RecordTap>,
+    hook: Option<Box<dyn MixHook>>,
 }
 
 impl Mixer {
@@ -223,7 +238,13 @@ impl Mixer {
             scratch: Box::new([0.0; FRAME_SAMPLES]),
             stats: MixerStats::default(),
             record: None,
+            hook: None,
         })
+    }
+
+    /// Lets `hook` see and change every mixed frame; set before playback starts.
+    pub fn set_hook(&mut self, hook: Option<Box<dyn MixHook>>) {
+        self.hook = hook;
     }
 
     /// Routes a packet to its speaker's jitter buffer. `arrival_ms` is on the
@@ -329,6 +350,9 @@ impl Mixer {
             .as_ref()
             .filter(|tap| !tap.paused())
             .map(|_| Instant::now());
+        if let Some(hook) = self.hook.as_mut() {
+            hook.begin();
+        }
         for idx in 0..self.speakers.len() {
             let Some(session) = self.speakers[idx].session else {
                 continue;
@@ -352,6 +376,9 @@ impl Mixer {
                 speaker.spatial.silence();
             } else {
                 audible = true;
+                if let Some(hook) = self.hook.as_mut() {
+                    hook.source(idx, session, &mut self.scratch);
+                }
                 // The recording is the call in the own channel at original levels: no
                 // listened channels, whispers or locally muted people (FR-26.9 to FR-26.11).
                 if let (Some(at), Some(tap)) = (recording_at, self.record.as_mut())
@@ -389,6 +416,9 @@ impl Mixer {
             speaker.counted_concealed = concealed;
             speaker.counted_decoded = stats.decoded_frames;
         }
+        if let Some(hook) = self.hook.as_mut() {
+            hook.end();
+        }
         if let Some(delay) = jitter_delay_ms {
             self.stats.jitter_delay_ms = delay;
         }
@@ -399,6 +429,9 @@ impl Mixer {
             }
         }
         self.limit(left, right);
+        if let Some(hook) = self.hook.as_mut() {
+            hook.output(left, right);
+        }
         audible
     }
 
