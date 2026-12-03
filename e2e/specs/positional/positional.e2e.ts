@@ -2,9 +2,11 @@
 // on the app's stereo output), AC-1.32 (a Mumble game plugin delivers positions) and AC-1.55
 // (switch in quick settings and settings stay in sync; "3D" icon for the own entry and for a Bot).
 // The fake game is fake-link.py (Mumble Link shared memory); the game plugin is the in-repo test
-// plugin, which looks for a program named after MUMCORD_TEST_PLUGIN_GAME.
+// plugin, which looks for the program named in the settings file next to it. Since spec 19
+// section 16 it is listed under its id without being loaded, asks for a confirmation once and
+// runs in a helper process (AC-1.32 as amended).
 import { spawn, type ChildProcess } from "node:child_process";
-import { copyFileSync, mkdirSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { browser, expect, $ } from "@wdio/globals";
 import {
@@ -28,6 +30,7 @@ const fakeLink = join(repoRoot, "e2e", "specs", "positional", "fake-link.py");
 const GAME_CONTEXT = "mumcord-e2e";
 const PLUGIN_GAME = "mumcord-fake-game";
 const PLUGIN_NAME = "Mumcord Test Game";
+const PLUGIN_ID = "test_plugin";
 
 interface PositionalStatus {
   enabled: boolean;
@@ -112,17 +115,22 @@ describe("positional audio (AC-1.31, AC-1.32, AC-1.55)", () => {
   let pluginGame: ChildProcess | undefined;
   const bots: BackgroundBot[] = [];
   const out = f("out.wav");
+  const loadMarker = f("plugin-loaded");
+  let pluginLibrary = "";
 
   before(async () => {
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
     writeWav(f("in.wav"), silence(1));
-    // The plugin goes into Mumcord's own plugin folder; the test plugin reads its game's name
-    // from the environment the app inherits.
+    // The plugin goes into Mumcord's own plugin folder. Its helper gets no environment from
+    // the test, so the plugin reads the game's name and the file it writes when it is loaded
+    // from a settings file next to it.
     const plugins = join(app.profile(), "data", "app.mumcord.client", "plugins");
     mkdirSync(plugins, { recursive: true });
-    copyFileSync(bin.testPlugin, join(plugins, "libtest_plugin.so"));
-    process.env.MUMCORD_TEST_PLUGIN_GAME = PLUGIN_GAME;
+    pluginLibrary = join(plugins, "libtest_plugin.so");
+    copyFileSync(bin.testPlugin, pluginLibrary);
+    rmSync(loadMarker, { force: true });
+    writeFileSync(`${pluginLibrary}.conf`, `game=${PLUGIN_GAME}\nload_marker=${loadMarker}\n`);
 
     await testenv.reset("v15");
     await app.restart({ audio: `file-stereo:${f("in.wav")}:${out}` });
@@ -137,7 +145,6 @@ describe("positional audio (AC-1.31, AC-1.32, AC-1.55)", () => {
     game?.kill();
     pluginGame?.kill();
     for (const b of bots) b.stop();
-    delete process.env.MUMCORD_TEST_PLUGIN_GAME;
     rmSync(`/dev/shm/MumbleLink.${String(process.getuid?.() ?? 0)}`, { force: true });
   });
 
@@ -222,16 +229,35 @@ describe("positional audio (AC-1.31, AC-1.32, AC-1.55)", () => {
     expect((await status()).source).toBeNull();
   });
 
-  it("AC-1.32 an enabled game plugin delivers positions while its game runs", async () => {
+  it("AC-1.32 a confirmed game plugin delivers positions from its helper while its game runs", async () => {
     pluginGame = await startProcess("bash", ["-c", `exec -a ${PLUGIN_GAME} sleep 600`]);
     await openAudioSettings();
-    const toggle = settingsSwitch(PLUGIN_NAME);
-    await toggle.waitForExist({ timeout: 15_000, timeoutMsg: "test plugin not listed" });
-    await expect(toggle).not.toBeSelected();
-    await toggle.click();
-    await expect(toggle).toBeSelected();
+    // Listed under the id from its file name; nothing of the library ran (AC-19.50).
+    const listed = settingsSwitch(PLUGIN_ID);
+    await listed.waitForExist({ timeout: 15_000, timeoutMsg: "test plugin not listed" });
+    await expect(listed).not.toBeSelected();
+    const row = $(`//div[${hasClass("settings-switch")}][.//label[.='${PLUGIN_ID}']]`);
+    expect(await row.getText()).toContain("Needs your confirmation");
+    expect(existsSync(loadMarker)).toBe(false);
 
-    const plugin = $(`//div[${hasClass('settings-switch')}][.//label[.='${PLUGIN_NAME}']]`);
+    // Turning it on asks once for this file (AC-19.51).
+    await listed.click();
+    // The innermost dialog: the settings around it are a dialog as well.
+    const dialog = $(
+      "//*[@role='dialog'][not(.//*[@role='dialog'])][.//*[contains(., 'Turn on the game plugin')]]",
+    );
+    await dialog.waitForExist({ timeout: 10_000, timeoutMsg: "no consent dialog" });
+    const turnOn = dialog.$("//button[.='Turn on']");
+    await expect(turnOn).toBeDisabled();
+    await dialog.$("//label[.='I trust where this file came from']").click();
+    await turnOn.click();
+    await dialog.waitForExist({ reverse: true, timeout: 10_000 });
+
+    // The row now shows the name the plugin reported and that it delivers positions.
+    const toggle = settingsSwitch(PLUGIN_NAME);
+    await toggle.waitForExist({ timeout: 15_000, timeoutMsg: "the reported name is not shown" });
+    await expect(toggle).toBeSelected();
+    const plugin = $(`//div[${hasClass("settings-switch")}][.//label[.='${PLUGIN_NAME}']]`);
     await browser.waitUntil(async () => (await plugin.getText()).includes("Delivering positions"), {
       timeout: 15_000,
       timeoutMsg: "plugin never shown as delivering positions",
@@ -241,5 +267,11 @@ describe("positional audio (AC-1.31, AC-1.32, AC-1.55)", () => {
     // Positions applied: the own voice packets carry them, so the own entry shows 3D.
     await badge("Tester").waitForExist({ timeout: 10_000, timeoutMsg: "no 3D icon from the plugin's positions" });
     expect((await status()).source).toBe(PLUGIN_NAME);
+
+    // A helper process loaded the plugin, never Mumcord itself (AC-19.52).
+    const loadedBy = Number(readFileSync(loadMarker, "utf8"));
+    const appPid = app.appPid("a");
+    expect(loadedBy).not.toBe(appPid);
+    expect(readFileSync(`/proc/${String(appPid)}/maps`, "utf8")).not.toContain(pluginLibrary);
   });
 });
