@@ -370,6 +370,7 @@ async fn engine(dir: &Path, name: &str, mode: P2pMode) -> (Engine, EventReceiver
         connect_timeout: Duration::from_secs(10),
         port_mapping: false,
         allow_loopback: true,
+        ..P2pConfig::default()
     });
     let server = engine
         .server_add(ServerFields {

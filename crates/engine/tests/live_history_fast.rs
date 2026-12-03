@@ -1,7 +1,9 @@
 //! History sync over the fast link between two Mumcord engines (spec 16 phase B: AC-16.6 to
 //! AC-16.9) against the local test server: over a direct connection, through the
 //! relay (a local mumpeer; the test plays the relay bot as `live_relay` does), and on the slow
-//! path when the connection setting allows no link or the link does not come up.
+//! path when the connection setting allows no link or the link does not come up. Phase C: a
+//! holder set up like a history bot with an open port (fixed port and address, answering
+//! without dialling) is reached directly in every mode that allows a direct link.
 //! `testenv/up.sh v15`, then:
 //! `MUMCORD_LIVE=1 cargo test -p mumcord-engine --features test-backend --test live_history_fast -- --ignored --test-threads=1`
 //! The relay test also needs `MUMPEER_BIN=/path/to/mumpeer` and is skipped without it.
@@ -183,6 +185,7 @@ impl Side {
             connect_timeout: Duration::from_secs(10),
             port_mapping: false,
             allow_loopback: true,
+            ..P2pConfig::default()
         });
         Self {
             engine,
@@ -663,6 +666,111 @@ async fn a_declined_link_falls_back_to_plugin_data() {
     assert!(transfer > 0, "sent as plugin data");
     a.engine.disconnect(a.server());
     b.engine.disconnect(b.server());
+}
+
+/// Two consecutive UDP ports that were free a moment ago, for a holder's port range.
+fn free_udp_ports() -> std::ops::RangeInclusive<u16> {
+    for _ in 0..200 {
+        let first = free_udp_port();
+        let Some(second) = first.checked_add(1) else {
+            continue;
+        };
+        let free = [first, second].iter().all(|&port| {
+            UdpSocket::bind(("0.0.0.0", port)).is_ok() && UdpSocket::bind(("::", port)).is_ok()
+        });
+        if free {
+            return first..=second;
+        }
+    }
+    panic!("no two free consecutive UDP ports");
+}
+
+/// Spec 16 phase C, AC-16.14 without the relay: A is set up the way a history bot with an open
+/// port is (MB-5): its sockets come from a fixed port range, it announces only the operator's
+/// address and it never dials, it only accepts. B follows its connection setting: every mode
+/// that allows a direct link reaches A at that address in the background sync, without the
+/// consent question; `relay_only` without a relay stays on the slow path.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs testenv v15 (MUMCORD_LIVE=1)"]
+async fn an_answer_only_holder_on_a_fixed_port_is_reached_per_mode() {
+    if !live() {
+        return;
+    }
+    audio_off();
+    for (i, (mode, consent, direct)) in [
+        (P2pMode::DirectRelay, Consent::Yes, true),
+        // Without a relay "relay first" goes direct and never asks (FR-4.4, FR-16.8).
+        (P2pMode::RelayFirst, Consent::Unset, true),
+        (P2pMode::DirectOnly, Consent::Yes, true),
+        (P2pMode::RelayOnly, Consent::Yes, false),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let dir = work_dir(&format!("engine-live-history-endpoint{i}"));
+        // The operator's consent is the bot's setting (MB-5).
+        let mut a = Side::start(&dir, "mc-hea", P2pMode::DirectRelay, Consent::Yes).await;
+        let ports = free_udp_ports();
+        a.engine.p2p_set_config(P2pConfig {
+            connect_timeout: Duration::from_secs(10),
+            // Ignored with fixed addresses: an operator forwards the port by hand.
+            port_mapping: true,
+            allow_loopback: true,
+            port_range: Some(ports.clone()),
+            fixed_addresses: vec![std::net::Ipv4Addr::LOCALHOST.into()],
+            accept_only: true,
+        });
+        let mut b = Side::start(&dir, "mc-heb", mode, consent).await;
+        let (_admin, room) = temp_room().await;
+        let (channel, bodies) = holder_with_history(&mut a, &room).await;
+
+        b.connect().await;
+        let a_session = b.fast_peer(&a.name).await;
+        b.engine
+            .join_channel(b.server(), channel)
+            .expect("B joins the room");
+        let page = wait_page(&mut b.rx, channel, &mut HashSet::new()).await;
+        assert_eq!(page.messages.len(), 500, "{mode:?}");
+        assert_eq!(
+            b.stored(&room).len(),
+            500,
+            "{mode:?}: the newest page is stored"
+        );
+        let newest = |list: &[String]| -> Vec<String> {
+            list.iter()
+                .filter(|body| !body.contains("picture"))
+                .cloned()
+                .collect()
+        };
+        assert_eq!(
+            newest(&b.stored(&room)),
+            newest(&bodies[bodies.len() - 500..]),
+            "{mode:?}: the newest page, in order"
+        );
+        let link = b.engine.p2p_link(b.server(), a_session);
+        let (transfer, _) = a.slow_packets();
+        if direct {
+            assert!(page.fast && !page.slow, "{mode:?}: over the fast link");
+            // A never dials and announces only 127.0.0.1 with a port of its range, so a direct
+            // link means B dialled exactly that.
+            assert_eq!(
+                link.map(|l| l.path),
+                Some(ConnectionPath::Direct),
+                "{mode:?}"
+            );
+            assert_eq!(transfer, 0, "{mode:?}: no history through the server");
+        } else {
+            assert!(page.slow, "{mode:?}: on the slow path");
+            assert!(link.is_none(), "{mode:?}: no connection was made");
+            assert!(transfer > 0, "{mode:?}: sent as plugin data");
+        }
+        eprintln!(
+            "phase C {mode:?}: first page in {:?}, ports {ports:?}",
+            page.transfer
+        );
+        a.engine.disconnect(a.server());
+        b.engine.disconnect(b.server());
+    }
 }
 
 /// A loopback port that was free a moment ago.
