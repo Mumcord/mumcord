@@ -32,6 +32,7 @@ export function EditedMarker({ editedAt, own, time, fullTime, tabIndex }: Edited
       // A roving stop like the other controls of a message: reachable once the message is active.
       tabIndex={tabIndex}
       data-tooltip={tooltip}
+      data-tooltip-placement="right"
       data-tooltip-detail={own ? t("edit.mumbleNote") : undefined}
     >
       {t("edit.marker")}
