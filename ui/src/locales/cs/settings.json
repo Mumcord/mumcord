@@ -1717,6 +1717,8 @@
     "needsAllow": "Nejdřív zapni „Povolit dálkové ovládání“",
     "commandLineReady": "Příkazový řádek: připraven",
     "commandLineUnavailable": "Příkazový řádek: není k dispozici",
+    "dbusReady": "D-Bus: připraven",
+    "dbusUnavailable": "D-Bus: není k dispozici",
     "seconds_one": "{{value}} sekunda",
     "seconds_few": "{{value}} sekundy",
     "seconds_many": "{{value}} sekundy",

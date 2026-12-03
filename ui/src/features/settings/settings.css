@@ -322,6 +322,11 @@
   color: var(--color-text-secondary);
 }
 
+/* "Command line: ready   D-Bus: ready" (spec 23, 5.1): the two parts wrap as a whole. */
+.remote-control-status-part {
+  margin-inline-start: 1.5em;
+}
+
 .settings-hint--muted {
   color: var(--color-text-muted);
 }

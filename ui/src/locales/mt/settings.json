@@ -1731,6 +1731,8 @@
     "needsAllow": "L-ewwel ixgħel “Ħalli kontroll mill-bogħod”",
     "commandLineReady": "Linja tal-kmandi: lesta",
     "commandLineUnavailable": "Linja tal-kmandi: mhix disponibbli",
+    "dbusReady": "D-Bus: lest",
+    "dbusUnavailable": "D-Bus: mhux disponibbli",
     "seconds_one": "{{value}} sekonda",
     "seconds_two": "{{value}} sekondi",
     "seconds_few": "{{value}} sekondi",

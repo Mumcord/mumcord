@@ -1689,6 +1689,8 @@
     "needsAllow": "Zet eerst „Afstandsbediening toestaan” aan",
     "commandLineReady": "Opdrachtregel: gereed",
     "commandLineUnavailable": "Opdrachtregel: niet beschikbaar",
+    "dbusReady": "D-Bus: gereed",
+    "dbusUnavailable": "D-Bus: niet beschikbaar",
     "seconds_one": "{{value}} seconde",
     "seconds_other": "{{value}} seconden",
     "minutes_one": "{{value}} minuut",

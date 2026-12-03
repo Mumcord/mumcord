@@ -1717,6 +1717,8 @@
     "needsAllow": "Najpierw włącz „Zezwól na zdalne sterowanie”",
     "commandLineReady": "Wiersz poleceń: gotowy",
     "commandLineUnavailable": "Wiersz poleceń: niedostępny",
+    "dbusReady": "D-Bus: gotowy",
+    "dbusUnavailable": "D-Bus: niedostępny",
     "seconds_one": "{{value}} sekunda",
     "seconds_few": "{{value}} sekundy",
     "seconds_many": "{{value}} sekund",

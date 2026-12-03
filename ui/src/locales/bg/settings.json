@@ -1689,6 +1689,8 @@
     "needsAllow": "Първо включи „Разреши дистанционно управление“",
     "commandLineReady": "Команден ред: готов",
     "commandLineUnavailable": "Команден ред: недостъпен",
+    "dbusReady": "D-Bus: готов",
+    "dbusUnavailable": "D-Bus: недостъпен",
     "seconds_one": "{{value}} секунда",
     "seconds_other": "{{value}} секунди",
     "minutes_one": "{{value}} минута",

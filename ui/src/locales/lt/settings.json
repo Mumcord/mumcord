@@ -1717,6 +1717,8 @@
     "needsAllow": "Pirmiausia įjunk „Leisti nuotolinį valdymą“",
     "commandLineReady": "Komandų eilutė: paruošta",
     "commandLineUnavailable": "Komandų eilutė: nepasiekiama",
+    "dbusReady": "D-Bus: paruošta",
+    "dbusUnavailable": "D-Bus: nepasiekiama",
     "seconds_one": "{{value}} sekundė",
     "seconds_few": "{{value}} sekundės",
     "seconds_many": "{{value}} sekundės",

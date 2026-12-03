@@ -1717,6 +1717,8 @@
     "needsAllow": "Najprv zapni „Povoliť diaľkové ovládanie“",
     "commandLineReady": "Príkazový riadok: pripravený",
     "commandLineUnavailable": "Príkazový riadok: nie je k dispozícii",
+    "dbusReady": "D-Bus: pripravený",
+    "dbusUnavailable": "D-Bus: nie je k dispozícii",
     "seconds_one": "{{value}} sekunda",
     "seconds_few": "{{value}} sekundy",
     "seconds_many": "{{value}} sekundy",

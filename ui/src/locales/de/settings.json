@@ -1689,6 +1689,8 @@
     "needsAllow": "Schalte zuerst „Fernsteuerung erlauben“ ein",
     "commandLineReady": "Kommandozeile: bereit",
     "commandLineUnavailable": "Kommandozeile: nicht verfügbar",
+    "dbusReady": "D-Bus: bereit",
+    "dbusUnavailable": "D-Bus: nicht verfügbar",
     "seconds_one": "{{value}} Sekunde",
     "seconds_other": "{{value}} Sekunden",
     "minutes_one": "{{value}} Minute",

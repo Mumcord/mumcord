@@ -1731,6 +1731,8 @@
     "needsAllow": "Cuir “Ceadaigh cianrialú” air ar dtús",
     "commandLineReady": "Líne ordaithe: réidh",
     "commandLineUnavailable": "Líne ordaithe: níl sí ar fáil",
+    "dbusReady": "D-Bus: réidh",
+    "dbusUnavailable": "D-Bus: níl sé ar fáil",
     "seconds_one": "{{value}} soicind",
     "seconds_two": "{{value}} shoicind",
     "seconds_few": "{{value}} shoicind",

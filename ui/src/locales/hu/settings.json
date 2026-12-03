@@ -1689,6 +1689,8 @@
     "needsAllow": "Először kapcsold be a „Távirányítás engedélyezése” beállítást",
     "commandLineReady": "Parancssor: kész",
     "commandLineUnavailable": "Parancssor: nem érhető el",
+    "dbusReady": "D-Bus: kész",
+    "dbusUnavailable": "D-Bus: nem érhető el",
     "seconds_one": "{{value}} másodperc",
     "seconds_other": "{{value}} másodperc",
     "minutes_one": "{{value}} perc",

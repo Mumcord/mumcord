@@ -1675,6 +1675,8 @@
     "needsAllow": "wa'DIch 'Hop SeH yIchaw'' yIchu'",
     "commandLineReady": "ra' mu'tlhegh: Qap",
     "commandLineUnavailable": "ra' mu'tlhegh: tu'lu'be'",
+    "dbusReady": "D-Bus: Qap",
+    "dbusUnavailable": "D-Bus: tu'lu'be'",
     "seconds_other": "{{value}} lup",
     "minutes_other": "{{value}} tup",
     "noticeUnmuted": "Hop ra' ghogh qonwI' tamHa'moHpu'",

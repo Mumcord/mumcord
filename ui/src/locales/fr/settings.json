@@ -1703,6 +1703,8 @@
     "needsAllow": "Active d’abord « Autoriser le contrôle à distance »",
     "commandLineReady": "Ligne de commande : prête",
     "commandLineUnavailable": "Ligne de commande : indisponible",
+    "dbusReady": "D-Bus : prêt",
+    "dbusUnavailable": "D-Bus : indisponible",
     "seconds_one": "{{value}} seconde",
     "seconds_many": "{{value}} de secondes",
     "seconds_other": "{{value}} secondes",

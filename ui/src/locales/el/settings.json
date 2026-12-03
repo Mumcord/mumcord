@@ -1689,6 +1689,8 @@
     "needsAllow": "Ενεργοποίησε πρώτα το «Να επιτρέπεται ο απομακρυσμένος έλεγχος»",
     "commandLineReady": "Γραμμή εντολών: έτοιμη",
     "commandLineUnavailable": "Γραμμή εντολών: μη διαθέσιμη",
+    "dbusReady": "D-Bus: έτοιμο",
+    "dbusUnavailable": "D-Bus: μη διαθέσιμο",
     "seconds_one": "{{value}} δευτερόλεπτο",
     "seconds_other": "{{value}} δευτερόλεπτα",
     "minutes_one": "{{value}} λεπτό",

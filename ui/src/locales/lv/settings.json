@@ -1703,6 +1703,8 @@
     "needsAllow": "Vispirms ieslēdz „Atļaut tālvadību“",
     "commandLineReady": "Komandrinda: gatava",
     "commandLineUnavailable": "Komandrinda: nav pieejama",
+    "dbusReady": "D-Bus: gatavs",
+    "dbusUnavailable": "D-Bus: nav pieejams",
     "seconds_zero": "{{value}} sekunžu",
     "seconds_one": "{{value}} sekunde",
     "seconds_other": "{{value}} sekundes",

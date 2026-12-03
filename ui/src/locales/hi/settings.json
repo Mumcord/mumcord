@@ -1689,6 +1689,8 @@
     "needsAllow": "पहले “रिमोट कंट्रोल की अनुमति दें” चालू करें",
     "commandLineReady": "कमांड लाइन: तैयार",
     "commandLineUnavailable": "कमांड लाइन: उपलब्ध नहीं",
+    "dbusReady": "D-Bus: तैयार",
+    "dbusUnavailable": "D-Bus: उपलब्ध नहीं",
     "seconds_one": "{{value}} सेकंड",
     "seconds_other": "{{value}} सेकंड",
     "minutes_one": "{{value}} मिनट",

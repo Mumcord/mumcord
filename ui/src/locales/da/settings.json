@@ -1689,6 +1689,8 @@
     "needsAllow": "Slå først „Tillad fjernbetjening“ til",
     "commandLineReady": "Kommandolinje: klar",
     "commandLineUnavailable": "Kommandolinje: ikke tilgængelig",
+    "dbusReady": "D-Bus: klar",
+    "dbusUnavailable": "D-Bus: ikke tilgængelig",
     "seconds_one": "{{value}} sekund",
     "seconds_other": "{{value}} sekunder",
     "minutes_one": "{{value}} minut",

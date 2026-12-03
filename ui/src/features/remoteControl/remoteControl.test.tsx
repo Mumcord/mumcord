@@ -98,7 +98,11 @@ describe("RemoteMarker", () => {
     expect(screen.queryByTestId("remote-marker")).toBeNull();
 
     act(() => {
-      api.mock.emit("remoteControlState", { commandLineReady: true, talkHeld: true });
+      api.mock.emit("remoteControlState", {
+        commandLineReady: true,
+        dbusReady: null,
+        talkHeld: true,
+      });
     });
     const marker = screen.getByTestId("remote-marker");
     expect(marker).toHaveTextContent("Remote");
@@ -106,13 +110,21 @@ describe("RemoteMarker", () => {
     expect(marker.querySelector("svg")).not.toBeNull();
 
     act(() => {
-      api.mock.emit("remoteControlState", { commandLineReady: true, talkHeld: true });
+      api.mock.emit("remoteControlState", {
+        commandLineReady: true,
+        dbusReady: null,
+        talkHeld: true,
+      });
     });
     expect(announce).toHaveBeenCalledTimes(1);
     expect(announce).toHaveBeenCalledWith("Push-to-talk is held by a remote command");
 
     act(() => {
-      api.mock.emit("remoteControlState", { commandLineReady: true, talkHeld: false });
+      api.mock.emit("remoteControlState", {
+        commandLineReady: true,
+        dbusReady: null,
+        talkHeld: false,
+      });
     });
     expect(screen.queryByTestId("remote-marker")).toBeNull();
   });

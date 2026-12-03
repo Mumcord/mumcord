@@ -1689,6 +1689,8 @@
     "needsAllow": "Ota ensin käyttöön ”Salli etähallinta”",
     "commandLineReady": "Komentorivi: valmis",
     "commandLineUnavailable": "Komentorivi: ei käytettävissä",
+    "dbusReady": "D-Bus: valmis",
+    "dbusUnavailable": "D-Bus: ei käytettävissä",
     "seconds_one": "{{value}} sekunti",
     "seconds_other": "{{value}} sekuntia",
     "minutes_one": "{{value}} minuutti",

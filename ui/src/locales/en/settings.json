@@ -1689,6 +1689,8 @@
     "needsAllow": "Turn on 'Allow remote control' first",
     "commandLineReady": "Command line: ready",
     "commandLineUnavailable": "Command line: not available",
+    "dbusReady": "D-Bus: ready",
+    "dbusUnavailable": "D-Bus: not available",
     "seconds_one": "{{value}} second",
     "seconds_other": "{{value}} seconds",
     "minutes_one": "{{value}} minute",

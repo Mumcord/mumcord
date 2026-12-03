@@ -1689,6 +1689,8 @@
     "needsAllow": "Slå först på ”Tillåt fjärrstyrning”",
     "commandLineReady": "Kommandorad: redo",
     "commandLineUnavailable": "Kommandorad: inte tillgänglig",
+    "dbusReady": "D-Bus: redo",
+    "dbusUnavailable": "D-Bus: inte tillgänglig",
     "seconds_one": "{{value}} sekund",
     "seconds_other": "{{value}} sekunder",
     "minutes_one": "{{value}} minut",

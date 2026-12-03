@@ -5733,6 +5733,11 @@ export type RemoteControlState = {
 	 *  or the channel could not be created.
 	 */
 	commandLineReady: boolean,
+	/**
+	 *  "D-Bus: ready": the D-Bus name is owned. `None` where there is no D-Bus (Windows, macOS),
+	 *  so the window leaves that part out.
+	 */
+	dbusReady: boolean | null,
 	/**  Push-to-talk is held by a remote command right now (the "Remote" marker, FR-23.37). */
 	talkHeld: boolean,
 };

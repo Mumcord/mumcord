@@ -1511,9 +1511,11 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     mumblePluginsAllowed: mumblePluginsSeed !== null,
     ...(positionalSeed === null ? {} : { positional: MOCK_POSITIONAL_SETTINGS }),
   };
-  // The command line is ready exactly while remote control is allowed; the mock never fails it.
+  // The command line and D-Bus are ready exactly while remote control is allowed; the mock never
+  // fails them.
   const remoteControlState = (): RemoteControlState => ({
     commandLineReady: settings.remoteControl,
+    dbusReady: settings.remoteControl,
     talkHeld: mockRemoteTalk,
   });
   // The demo shows the targets of the whisper mockup (issue #67); tests start without any.

@@ -1703,6 +1703,8 @@
     "needsAllow": "Activează mai întâi „Permite controlul de la distanță”",
     "commandLineReady": "Linie de comandă: pregătită",
     "commandLineUnavailable": "Linie de comandă: indisponibilă",
+    "dbusReady": "D-Bus: pregătit",
+    "dbusUnavailable": "D-Bus: indisponibil",
     "seconds_one": "{{value}} secundă",
     "seconds_few": "{{value}} secunde",
     "seconds_other": "{{value}} de secunde",

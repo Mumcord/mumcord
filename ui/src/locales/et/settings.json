@@ -1689,6 +1689,8 @@
     "needsAllow": "Lülita kõigepealt sisse „Luba kaugjuhtimine“",
     "commandLineReady": "Käsurida: valmis",
     "commandLineUnavailable": "Käsurida: pole saadaval",
+    "dbusReady": "D-Bus: valmis",
+    "dbusUnavailable": "D-Bus: pole saadaval",
     "seconds_one": "{{value}} sekund",
     "seconds_other": "{{value}} sekundit",
     "minutes_one": "{{value}} minut",

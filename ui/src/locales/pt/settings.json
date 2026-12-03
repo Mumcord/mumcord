@@ -1703,6 +1703,8 @@
     "needsAllow": "Ativa primeiro «Permitir controlo remoto»",
     "commandLineReady": "Linha de comandos: pronta",
     "commandLineUnavailable": "Linha de comandos: não disponível",
+    "dbusReady": "D-Bus: pronto",
+    "dbusUnavailable": "D-Bus: não disponível",
     "seconds_one": "{{value}} segundo",
     "seconds_many": "{{value}} de segundos",
     "seconds_other": "{{value}} segundos",

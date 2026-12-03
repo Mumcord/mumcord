@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getApi, type RemoteControlState } from "../../api";
 
-const IDLE: RemoteControlState = { commandLineReady: false, talkHeld: false };
+const IDLE: RemoteControlState = { commandLineReady: false, dbusReady: null, talkHeld: false };
 
 /**
  * Remote control as the engine reports it (spec 23): whether the command line can reach

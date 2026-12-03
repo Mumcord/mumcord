@@ -1703,6 +1703,8 @@
     "needsAllow": "Prvo uključi „Dopusti daljinsko upravljanje“",
     "commandLineReady": "Naredbeni redak: spreman",
     "commandLineUnavailable": "Naredbeni redak: nije dostupan",
+    "dbusReady": "D-Bus: spreman",
+    "dbusUnavailable": "D-Bus: nije dostupan",
     "seconds_one": "{{value}} sekunda",
     "seconds_few": "{{value}} sekunde",
     "seconds_other": "{{value}} sekundi",

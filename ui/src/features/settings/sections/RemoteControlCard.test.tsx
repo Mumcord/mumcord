@@ -98,15 +98,37 @@ describe("RemoteControlCard", () => {
     render(<RemoteControlCard settings={settings} update={vi.fn()} />);
     await screen.findByText("Command line: not available");
     act(() => {
-      api.mock.emit("remoteControlState", { commandLineReady: true, talkHeld: false });
+      api.mock.emit("remoteControlState", {
+        commandLineReady: true,
+        dbusReady: true,
+        talkHeld: false,
+      });
     });
     expect(screen.getByTestId("remote-control-status")).toHaveTextContent("Command line: ready");
+    expect(screen.getByTestId("remote-control-status")).toHaveTextContent("D-Bus: ready");
     act(() => {
-      api.mock.emit("remoteControlState", { commandLineReady: false, talkHeld: false });
+      api.mock.emit("remoteControlState", {
+        commandLineReady: false,
+        dbusReady: false,
+        talkHeld: false,
+      });
     });
     expect(screen.getByTestId("remote-control-status")).toHaveTextContent(
       "Command line: not available",
     );
+    expect(screen.getByTestId("remote-control-status")).toHaveTextContent("D-Bus: not available");
+  });
+
+  it("leaves D-Bus out where the system has none", () => {
+    render(<RemoteControlCard settings={settings} update={vi.fn()} />);
+    act(() => {
+      api.mock.emit("remoteControlState", {
+        commandLineReady: true,
+        dbusReady: null,
+        talkHeld: false,
+      });
+    });
+    expect(screen.getByTestId("remote-control-status")).not.toHaveTextContent("D-Bus");
   });
 
   it("puts every control in the tab order, in reading order", () => {

@@ -12,7 +12,8 @@ const TALK_LIMITS = ["30", "60", "120", "300", "600"] as const;
 /**
  * "Remote control" (spec 23, 5.1): the main switch and, set in below it, the microphone switch,
  * the push-to-talk limit and the notice switch. Those stay visible but disabled while the main
- * switch is off, and say why. The status line shows whether the command line reaches Mumcord.
+ * switch is off, and say why. The status line shows whether the command line and, on Linux and
+ * FreeBSD, D-Bus reach Mumcord.
  */
 export function RemoteControlCard({ settings, update }: SettingsSectionProps) {
   const { t, i18n } = useTranslation("settings");
@@ -21,7 +22,7 @@ export function RemoteControlCard({ settings, update }: SettingsSectionProps) {
   const microphoneHint = `${id}-microphone`;
   const limitHint = `${id}-limit`;
   const reason = `${id}-reason`;
-  const { commandLineReady } = useRemoteControlState(settings.remoteControl);
+  const { commandLineReady, dbusReady } = useRemoteControlState(settings.remoteControl);
   const off = !settings.remoteControl;
   // The reason only describes the rows while it applies.
   const why = (hint?: string) =>
@@ -86,10 +87,18 @@ export function RemoteControlCard({ settings, update }: SettingsSectionProps) {
           }}
         />
         <p className="settings-hint" role="status" data-testid="remote-control-status">
-          {t(
-            commandLineReady
-              ? "remoteControl.commandLineReady"
-              : "remoteControl.commandLineUnavailable",
+          <span>
+            {t(
+              commandLineReady
+                ? "remoteControl.commandLineReady"
+                : "remoteControl.commandLineUnavailable",
+            )}
+          </span>
+          {/* D-Bus exists only on Linux and FreeBSD; elsewhere the backend reports null. */}
+          {dbusReady !== null && (
+            <span className="remote-control-status-part">
+              {t(dbusReady ? "remoteControl.dbusReady" : "remoteControl.dbusUnavailable")}
+            </span>
           )}
         </p>
       </div>

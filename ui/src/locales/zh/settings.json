@@ -1675,6 +1675,8 @@
     "needsAllow": "请先开启“允许远程控制”",
     "commandLineReady": "命令行：就绪",
     "commandLineUnavailable": "命令行：不可用",
+    "dbusReady": "D-Bus：就绪",
+    "dbusUnavailable": "D-Bus：不可用",
     "seconds_other": "{{value}} 秒",
     "minutes_other": "{{value}} 分钟",
     "noticeUnmuted": "远程命令已取消麦克风静音",
