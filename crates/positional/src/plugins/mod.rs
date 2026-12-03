@@ -71,6 +71,10 @@ pub struct PluginInfo {
     /// The plugin found its game and delivers positions.
     pub active: bool,
     pub problem: Option<PluginProblem>,
+    /// A Mumble plugin with this identifier is installed (Plugins → Mumble plugins), so this
+    /// library is not loaded here and cannot be enabled: no library runs twice. Name and
+    /// version are unknown then, because reading them would mean loading it.
+    pub managed_elsewhere: bool,
 }
 
 /// The host thread stopped or did not answer in time.
@@ -177,6 +181,7 @@ fn slot(slots: &Slots, id: &str) -> SharedSlot {
 enum Command {
     List(mpsc::Sender<Vec<PluginInfo>>),
     SetEnabled(Vec<String>),
+    SetManagedElsewhere(Vec<String>),
 }
 
 /// Handle to the plugin host thread. Cheap to clone; the thread shuts every plugin down and
@@ -197,6 +202,7 @@ impl PluginHost {
             dirs,
             plugins: Vec::new(),
             slots: slots.clone(),
+            managed_elsewhere: Vec::new(),
         };
         std::thread::Builder::new()
             .name("mumcord-plugins".into())
@@ -220,6 +226,16 @@ impl PluginHost {
     pub fn set_enabled(&self, ids: &[String]) -> Result<(), PluginHostError> {
         self.commands
             .send(Command::SetEnabled(ids.to_vec()))
+            .map_err(|_| PluginHostError::Unresponsive)
+    }
+
+    /// Names the identifiers of the installed Mumble plugins. A game plugin with one of them is
+    /// shut down and unloaded now, is listed as managed elsewhere and is not loaded again until
+    /// a later call leaves its identifier out. Letter case is ignored: identifiers of installed
+    /// Mumble plugins are lower case, those of game plugins follow the file name.
+    pub fn set_managed_elsewhere(&self, ids: &[String]) -> Result<(), PluginHostError> {
+        self.commands
+            .send(Command::SetManagedElsewhere(ids.to_vec()))
             .map_err(|_| PluginHostError::Unresponsive)
     }
 
@@ -267,6 +283,8 @@ struct Loaded {
 enum Entry {
     Loaded(Box<Loaded>),
     Incompatible,
+    /// Installed as a Mumble plugin: the file was found but is not loaded here.
+    ManagedElsewhere,
 }
 
 struct Plugin {
@@ -280,6 +298,8 @@ struct Host {
     dirs: Vec<PathBuf>,
     plugins: Vec<Plugin>,
     slots: Slots,
+    /// Identifiers of the installed Mumble plugins, in lower case.
+    managed_elsewhere: Vec<String>,
 }
 
 impl Host {
@@ -292,6 +312,7 @@ impl Host {
                     let _ = reply.send(self.infos());
                 }
                 Ok(Command::SetEnabled(ids)) => self.set_enabled(&ids),
+                Ok(Command::SetManagedElsewhere(ids)) => self.set_managed_elsewhere(&ids),
                 Err(RecvTimeoutError::Timeout) => {}
                 Err(RecvTimeoutError::Disconnected) => break,
             }
@@ -319,7 +340,12 @@ impl Host {
                 if self.plugins.iter().any(|p| p.id == id || p.path == path) {
                     continue;
                 }
-                if let Some(entry) = load(&id, &path) {
+                let entry = if self.is_managed_elsewhere(&id) {
+                    Some(Entry::ManagedElsewhere)
+                } else {
+                    load(&id, &path)
+                };
+                if let Some(entry) = entry {
                     self.plugins.push(Plugin { id, path, entry });
                 }
             }
@@ -337,6 +363,16 @@ impl Host {
                     enabled: false,
                     active: false,
                     problem: Some(PluginProblem::Incompatible),
+                    managed_elsewhere: false,
+                },
+                Entry::ManagedElsewhere => PluginInfo {
+                    id: p.id.clone(),
+                    name: p.id.clone(),
+                    version: None,
+                    enabled: false,
+                    active: false,
+                    problem: None,
+                    managed_elsewhere: true,
                 },
                 Entry::Loaded(l) => PluginInfo {
                     id: p.id.clone(),
@@ -352,9 +388,34 @@ impl Host {
                         Phase::Failed(problem) => Some(problem),
                         _ => None,
                     },
+                    managed_elsewhere: false,
                 },
             })
             .collect()
+    }
+
+    fn is_managed_elsewhere(&self, id: &str) -> bool {
+        self.managed_elsewhere.contains(&id.to_lowercase())
+    }
+
+    fn set_managed_elsewhere(&mut self, ids: &[String]) {
+        self.managed_elsewhere = ids.iter().map(|id| id.to_lowercase()).collect();
+        let managed = &self.managed_elsewhere;
+        let is_managed = |id: &str| managed.contains(&id.to_lowercase());
+        // A released plugin is forgotten, so the next scan loads it like a new file.
+        self.plugins
+            .retain(|p| !matches!(p.entry, Entry::ManagedElsewhere) || is_managed(&p.id));
+        for plugin in &mut self.plugins {
+            if !is_managed(&plugin.id) {
+                continue;
+            }
+            if let Entry::Loaded(loaded) = &mut plugin.entry {
+                guarded(&plugin.id, loaded, |l| disable(&plugin.id, l));
+                clear(&self.slots, &plugin.id);
+            }
+            // Dropping a loaded entry closes the library.
+            plugin.entry = Entry::ManagedElsewhere;
+        }
     }
 
     fn set_enabled(&mut self, ids: &[String]) {

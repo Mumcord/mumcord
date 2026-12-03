@@ -206,6 +206,7 @@ mod tests {
             enabled: true,
             active: false,
             problem: Some(PluginProblem::InitFailed),
+            managed_elsewhere: false,
         };
         let plugin = GamePlugin::from(info);
         assert_eq!(plugin.problem, Some(GamePluginProblem::InitFailed));

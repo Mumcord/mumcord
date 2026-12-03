@@ -193,6 +193,7 @@ fn enabled_plugin_delivers_positions_of_a_running_game() {
             enabled: false,
             active: false,
             problem: None,
+            managed_elsewhere: false,
         }]
     );
     assert!(plugin.api_registered(), "API table handed over and answers");
@@ -330,4 +331,86 @@ fn failing_plugins_do_not_affect_the_others() {
     assert_eq!(other.count(COUNT_SEARCH), searches, "never asked again");
     assert!(info(&host, "good").active);
     assert!(good.count(COUNT_FETCH) > 0);
+}
+
+/// FR-19.61: Mumble plugins live in `<data>/mumble-plugins/<id>/`, next to the game plugins
+/// folder `<data>/plugins/`, and the scan does not leave its folders.
+#[test]
+fn installed_mumble_plugins_are_not_found_by_the_scan() {
+    let data = plugin_dir("separate-folders");
+    let game_plugins = data.join("plugins");
+    let installed = data.join("mumble-plugins").join("fakegame");
+    std::fs::create_dir_all(&game_plugins).expect("game plugins folder");
+    std::fs::create_dir_all(&installed).expect("installed plugin folder");
+    let plugin = TestPlugin::install(&installed, "fakegame", MODE_NORMAL, "Fake Game");
+    // Not even a copy below the game plugins folder is picked up.
+    let nested = game_plugins.join("nested");
+    std::fs::create_dir_all(&nested).expect("nested folder");
+    let nested_plugin = TestPlugin::install(&nested, "nestedgame", MODE_NORMAL, "Nested Game");
+    let host = PluginHost::start(vec![game_plugins]).expect("host");
+
+    assert_eq!(host.list().expect("list"), []);
+    assert!(!plugin.api_registered(), "never loaded by the host");
+    assert!(!nested_plugin.api_registered(), "never loaded by the host");
+}
+
+/// FR-19.62: with the same identifier installed as a Mumble plugin, the game plugin is listed
+/// but never loaded.
+#[test]
+fn a_plugin_installed_as_mumble_plugin_is_listed_but_not_loaded() {
+    let dir = plugin_dir("managed-elsewhere");
+    let plugin = TestPlugin::install(&dir, "FakeGame", MODE_NORMAL, "Fake Game");
+    let other = TestPlugin::install(&dir, "othergame", MODE_NORMAL, "Other Game");
+    let host = PluginHost::start(vec![dir]).expect("host");
+    host.set_managed_elsewhere(&ids(&["fakegame"]))
+        .expect("managed");
+
+    assert_eq!(
+        info(&host, "FakeGame"),
+        PluginInfo {
+            id: "FakeGame".into(),
+            name: "FakeGame".into(),
+            version: None,
+            enabled: false,
+            active: false,
+            problem: None,
+            managed_elsewhere: true,
+        }
+    );
+    assert!(!plugin.api_registered(), "never loaded by the host");
+    assert!(!info(&host, "othergame").managed_elsewhere);
+    assert!(other.api_registered(), "other plugins load as before");
+
+    // Enabling it changes nothing while the installed one exists.
+    host.set_enabled(&ids(&["FakeGame", "othergame"]))
+        .expect("enable");
+    assert!(wait_for(|| info(&host, "othergame").enabled.then_some(())).is_some());
+    assert!(!info(&host, "FakeGame").enabled);
+    assert_eq!(plugin.count(COUNT_INIT), 0);
+}
+
+/// FR-19.62: installing the Mumble plugin while the game plugin runs shuts the game plugin
+/// down; removing the installed one makes the game plugin available again.
+#[test]
+fn installing_and_removing_the_mumble_plugin_hands_the_library_over() {
+    let dir = plugin_dir("managed-handover");
+    let plugin = TestPlugin::install(&dir, "fakegame", MODE_NORMAL, "Fake Game");
+    plugin.set_running(true);
+    let host = PluginHost::start(vec![dir]).expect("host");
+    host.set_enabled(&ids(&["fakegame"])).expect("enable");
+    let mut source = host.sources(&ids(&["fakegame"])).remove(0);
+    assert!(poll(&mut source).is_some(), "delivers before the install");
+
+    host.set_managed_elsewhere(&ids(&["fakegame"]))
+        .expect("managed");
+    let listed = info(&host, "fakegame");
+    assert!(listed.managed_elsewhere && !listed.enabled && !listed.active);
+    assert_eq!(plugin.count(COUNT_SHUTDOWN), 1, "shut down at the install");
+    assert_eq!(source.fetch(Instant::now()), None, "no positions any more");
+
+    host.set_managed_elsewhere(&[]).expect("released");
+    let listed = info(&host, "fakegame");
+    assert!(!listed.managed_elsewhere);
+    assert_eq!(listed.name, "Fake Game", "loaded again");
+    assert!(!listed.enabled, "stays off until it is enabled again");
 }
