@@ -424,9 +424,9 @@ async fn edits_and_deletions_reach_mumcord_clients_and_nobody_else() {
     b.knows(&a.name).await;
 
     // Channel: an edit.
-    let token = unique("zq");
-    let sent = a.say(&format!("{token} crahs")).await;
-    let at_b = wait_message(&mut b.rx, &token).await;
+    let marker = unique("zq");
+    let sent = a.say(&format!("{marker} crahs")).await;
+    let at_b = wait_message(&mut b.rx, &marker).await;
     let lobby = b.conversation();
     // The engines of one test process share their unread counts, so only the difference
     // says something here.
@@ -435,9 +435,9 @@ async fn edits_and_deletions_reach_mumcord_clients_and_nobody_else() {
     let started = Instant::now();
     let edited = a
         .engine
-        .edit_message(a.server, &sent.id, &format!("{token} crash"), None)
+        .edit_message(a.server, &sent.id, &format!("{marker} crash"), None)
         .expect("edit");
-    assert_eq!(edited.body, format!("{token} crash"));
+    assert_eq!(edited.body, format!("{marker} crash"));
     assert!(edited.edited_at.is_some() && edited.pending.is_none());
     let change = wait_for(&mut b.rx, "the edit on B", |e| match e {
         EngineEvent::UnreadChanged(u) if u.conversation == lobby => {
@@ -450,9 +450,9 @@ async fn edits_and_deletions_reach_mumcord_clients_and_nobody_else() {
     .await;
     eprintln!("the edit reached B after {:?}", started.elapsed());
     assert_eq!(change.message_id, at_b.id);
-    assert_eq!(change.body, format!("{token} crash"));
+    assert_eq!(change.body, format!("{marker} crash"));
     assert!(change.edited_at.is_some() && change.deleted_at.is_none());
-    assert_eq!(b.shown(&at_b.id).body, format!("{token} crash"));
+    assert_eq!(b.shown(&at_b.id).body, format!("{marker} crash"));
     // An edit is no new message: it raised no unread count on its way (FR-21.41).
     assert_eq!(unread_at_b, unread_before);
 
@@ -479,7 +479,7 @@ async fn edits_and_deletions_reach_mumcord_clients_and_nobody_else() {
     // The text is gone from both databases: by query, and from the files themselves.
     for who in [&a, &b] {
         let left = who.sql(&format!(
-            "SELECT count(*) FROM chat_message WHERE body LIKE '%{token}%'"
+            "SELECT count(*) FROM chat_message WHERE body LIKE '%{marker}%'"
         ));
         assert_eq!(left, "0");
         assert_eq!(
@@ -487,27 +487,27 @@ async fn edits_and_deletions_reach_mumcord_clients_and_nobody_else() {
             "1"
         );
         assert!(
-            !contains(&who.database_bytes(), &token),
+            !contains(&who.database_bytes(), &marker),
             "the deleted text is still in the database files of {}",
             who.name
         );
     }
 
     // Private chat: edit and deletion.
-    let secret = unique("pm");
+    let marker = unique("pm");
     let b_session = a.user(&b.name).session;
     let sent = a
         .engine
-        .send_private_message(a.server, b_session, &format!("{secret} see you at 8"))
+        .send_private_message(a.server, b_session, &format!("{marker} see you at 8"))
         .await
         .expect("private message");
-    let at_b = wait_message(&mut b.rx, &secret).await;
+    let at_b = wait_message(&mut b.rx, &marker).await;
     a.engine
-        .edit_message(a.server, &sent.id, &format!("{secret} see you at 9"), None)
+        .edit_message(a.server, &sent.id, &format!("{marker} see you at 9"), None)
         .expect("edit");
     let change = wait_change(&mut b.rx, "the private edit on B").await;
     assert_eq!(change.message_id, at_b.id);
-    assert_eq!(change.body, format!("{secret} see you at 9"));
+    assert_eq!(change.body, format!("{marker} see you at 9"));
     a.engine
         .delete_message(a.server, &sent.id, None)
         .expect("delete");
@@ -516,7 +516,7 @@ async fn edits_and_deletions_reach_mumcord_clients_and_nobody_else() {
     assert!(change.deleted_at.is_some() && change.body.is_empty());
     assert_eq!(
         b.sql(&format!(
-            "SELECT count(*) FROM chat_message WHERE body LIKE '%{secret}%'"
+            "SELECT count(*) FROM chat_message WHERE body LIKE '%{marker}%'"
         )),
         "0"
     );
@@ -525,7 +525,7 @@ async fn edits_and_deletions_reach_mumcord_clients_and_nobody_else() {
     // text for any change, and no plugin data of this feature (FR-21.45).
     tokio::time::sleep(Duration::from_secs(1)).await;
     let (texts, data) = received(&mut other);
-    assert_eq!(texts, [format!("{token} crahs")]);
+    assert_eq!(texts, [format!("{marker} crahs")]);
     assert!(!data.iter().any(|id| id == DATA_ID), "{data:?}");
     assert_eq!(b.refusals(), 0);
 }
@@ -542,10 +542,10 @@ async fn a_forged_notice_changes_nothing_and_is_counted() {
     let a = client(&dir, "alex").await;
     let mut b = client(&dir, "bea").await;
     let forger = plain(&dir, &unique("carl"), true).await;
-    let token = unique("fg");
-    let original = format!("{token} what Alex said");
+    let marker = unique("fg");
+    let original = format!("{marker} what Alex said");
     a.say(&original).await;
-    let at_b = wait_message(&mut b.rx, &token).await;
+    let at_b = wait_message(&mut b.rx, &marker).await;
     let a_cert = b.user(&a.name).cert_hash.expect("A's certificate");
     let to = [b.user(&b.name).session];
     // Exactly what A's client would send, but from C's session.
@@ -584,10 +584,10 @@ async fn an_edit_of_a_message_older_than_24_hours_is_ignored() {
     let mut b = client(&dir, "bea").await;
     let name = unique("author");
     let author = plain(&dir, &name, true).await;
-    let token = unique("old");
-    let original = format!("{token} from yesterday");
+    let marker = unique("old");
+    let original = format!("{marker} from yesterday");
     say_plain(&author, &original);
-    let at_b = wait_message(&mut b.rx, &token).await;
+    let at_b = wait_message(&mut b.rx, &marker).await;
     // New messages reach the disk with the next batch write.
     tokio::time::sleep(Duration::from_millis(1500)).await;
     let back = 25 * HOUR_MS;
@@ -623,16 +623,16 @@ async fn a_guest_changes_messages_of_the_current_connection_only() {
     let mut b = client(&dir, "bea").await;
     let name = unique("guest");
     let guest = plain(&dir, &name, false).await;
-    let token = unique("gs");
-    let first = format!("{token} one");
-    let second = format!("{token} two");
+    let marker = unique("gs");
+    let first = format!("{marker} one");
+    let second = format!("{marker} two");
     say_plain(&guest, &first);
     let one = wait_message(&mut b.rx, &first).await;
     say_plain(&guest, &second);
     let two = wait_message(&mut b.rx, &second).await;
     assert_eq!(one.sender_cert_hash, None);
     let to = [b.user(&b.name).session];
-    let edited = format!("{token} one, edited");
+    let edited = format!("{marker} one, edited");
     let edit = lobby_notice(&name, None, &first, one.sent_at, Some(&edited), 1);
     send_notice(&guest, &to, 1, &edit);
     let change = wait_change(&mut b.rx, "the guest's edit").await;
@@ -679,15 +679,15 @@ async fn a_flood_of_notices_is_cut_to_the_rate_limit() {
     let mut b = client(&dir, "bea").await;
     let name = unique("flood");
     let bot = plain(&dir, &name, true).await;
-    let token = unique("fl");
-    let original = format!("{token} v0");
+    let marker = unique("fl");
+    let original = format!("{marker} v0");
     say_plain(&bot, &original);
-    let at_b = wait_message(&mut b.rx, &token).await;
+    let at_b = wait_message(&mut b.rx, &marker).await;
     let cert = b.user(&name).cert_hash.expect("the bot's certificate");
     let to = [b.user(&b.name).session];
     let started = Instant::now();
     for rev in 1..=50u32 {
-        let body = format!("{token} v{rev}");
+        let body = format!("{marker} v{rev}");
         let edit = lobby_notice(
             &name,
             Some(&cert),
@@ -727,7 +727,7 @@ async fn a_flood_of_notices_is_cut_to_the_rate_limit() {
     assert!(b.refusals() >= 20, "most of the flood is refused");
     assert!(applied + b.refusals() <= 50);
     // B still works: a new message arrives, and its history can be read.
-    say_plain(&bot, &format!("{token} after the flood"));
+    say_plain(&bot, &format!("{marker} after the flood"));
     wait_message(&mut b.rx, "after the flood").await;
     assert!(b.shown(&at_b.id).edited_at.is_some());
 }
@@ -743,15 +743,15 @@ async fn notices_of_a_blocked_person_change_nothing() {
     let mut a = client(&dir, "alex").await;
     let mut b = client(&dir, "bea").await;
     a.knows(&b.name).await;
-    let token = unique("bl");
-    let original = format!("{token} before the block");
+    let marker = unique("bl");
+    let original = format!("{marker} before the block");
     let sent = a.say(&original).await;
-    let at_b = wait_message(&mut b.rx, &token).await;
+    let at_b = wait_message(&mut b.rx, &marker).await;
     b.engine
         .block_session(b.server, b.user(&a.name).session)
         .expect("block");
     a.engine
-        .edit_message(a.server, &sent.id, &format!("{token} edited"), None)
+        .edit_message(a.server, &sent.id, &format!("{marker} edited"), None)
         .expect("edit");
     a.engine
         .delete_message(a.server, &sent.id, None)
@@ -780,12 +780,12 @@ async fn changes_made_while_not_connected_are_sent_when_the_connection_is_back()
     let mut a = client(&dir, "alex").await;
     let mut b = client(&dir, "bea").await;
     a.knows(&b.name).await;
-    let token = unique("pd");
-    let edited_later = a.say(&format!("{token} first")).await;
+    let marker = unique("pd");
+    let edited_later = a.say(&format!("{marker} first")).await;
     let first_at_b = wait_message(&mut b.rx, "first").await;
-    let deleted_later = a.say(&format!("{token} second")).await;
+    let deleted_later = a.say(&format!("{marker} second")).await;
     let second_at_b = wait_message(&mut b.rx, "second").await;
-    let kept = a.say(&format!("{token} third")).await;
+    let kept = a.say(&format!("{marker} third")).await;
     let third_at_b = wait_message(&mut b.rx, "third").await;
 
     // A loses the connection and changes all three.
@@ -796,7 +796,7 @@ async fn changes_made_while_not_connected_are_sent_when_the_connection_is_back()
         .edit_message(
             a.server,
             &edited_later.id,
-            &format!("{token} first, edited"),
+            &format!("{marker} first, edited"),
             None,
         )
         .expect("edit while not connected");
@@ -805,7 +805,7 @@ async fn changes_made_while_not_connected_are_sent_when_the_connection_is_back()
         (pending.kind, pending.state),
         (PendingChangeKind::Edit, PendingChangeState::Waiting)
     );
-    assert_eq!(waiting.body, format!("{token} first, edited"));
+    assert_eq!(waiting.body, format!("{marker} first, edited"));
     let erased = a
         .engine
         .delete_message(a.server, &deleted_later.id, None)
@@ -816,7 +816,7 @@ async fn changes_made_while_not_connected_are_sent_when_the_connection_is_back()
         Some((PendingChangeKind::Delete, PendingChangeState::Waiting))
     );
     a.engine
-        .edit_message(a.server, &kept.id, &format!("{token} third, edited"), None)
+        .edit_message(a.server, &kept.id, &format!("{marker} third, edited"), None)
         .expect("edit");
     let discarded = a
         .engine
@@ -824,7 +824,7 @@ async fn changes_made_while_not_connected_are_sent_when_the_connection_is_back()
         .expect("discard");
     assert_eq!(
         (discarded.body, discarded.pending),
-        (format!("{token} third"), None)
+        (format!("{marker} third"), None)
     );
     assert!(
         changes_within(&mut b.rx, Duration::from_secs(2))
@@ -859,7 +859,7 @@ async fn changes_made_while_not_connected_are_sent_when_the_connection_is_back()
     };
     assert_eq!(
         stored(&edited_later.id),
-        format!("edit:{token} first, edited")
+        format!("edit:{marker} first, edited")
     );
     assert_eq!(stored(&deleted_later.id), "delete:");
     assert_eq!(stored(&kept.id), "");
@@ -874,13 +874,13 @@ async fn changes_made_while_not_connected_are_sent_when_the_connection_is_back()
         started.elapsed()
     );
     assert_eq!(first.message_id, first_at_b.id);
-    assert_eq!(first.body, format!("{token} first, edited"));
+    assert_eq!(first.body, format!("{marker} first, edited"));
     assert!(first.edited_at.is_some());
     assert_eq!(second.message_id, second_at_b.id);
     assert!(second.deleted_at.is_some());
     // The discarded edit was never sent.
     assert!(changes_within(&mut b.rx, QUIET).await.is_empty());
-    assert_eq!(b.shown(&third_at_b.id).body, format!("{token} third"));
+    assert_eq!(b.shown(&third_at_b.id).body, format!("{marker} third"));
     assert_eq!(stored(&edited_later.id), "");
     assert_eq!(stored(&deleted_later.id), "");
     assert_eq!(b.refusals(), 0);
