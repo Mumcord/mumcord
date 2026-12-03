@@ -758,6 +758,8 @@ pub enum HotkeyAction {
     OpenMumcord,
     /// Starts a call recording with the saved defaults, or stops it (FR-26.37).
     ToggleRecording,
+    /// Stops reading aloud and empties its queue, like "Stop all" (spec 22 section 5.6).
+    StopReading,
 }
 
 /// How plugin updates are handled (FR-6.66).
