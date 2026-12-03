@@ -19,8 +19,6 @@ mod native;
 #[cfg(target_os = "windows")]
 mod windows;
 
-use std::time::Duration;
-
 use tokio::runtime::Handle;
 use tokio::sync::{mpsc, oneshot, watch};
 
@@ -31,9 +29,21 @@ pub const MAX_SPEED_PERCENT: u16 = 200;
 pub const MAX_VOLUME_PERCENT: u8 = 100;
 
 /// How long one request to the system may take before the service counts as not answering.
-const CALL_TIMEOUT: Duration = Duration::from_secs(5);
+#[cfg(any(
+    target_os = "linux",
+    target_os = "freebsd",
+    target_os = "windows",
+    target_os = "macos"
+))]
+const CALL_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
 /// Longest time one utterance may take: 1,000 characters at half speed fit easily.
-const SPEAK_TIMEOUT: Duration = Duration::from_secs(240);
+#[cfg(any(
+    target_os = "linux",
+    target_os = "freebsd",
+    target_os = "windows",
+    target_os = "macos"
+))]
+const SPEAK_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(240);
 
 /// One voice the system offers.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -280,6 +290,12 @@ async fn run(
 }
 
 /// Runs one call to the system with [`CALL_TIMEOUT`]; a timeout counts as not answering.
+#[cfg(any(
+    target_os = "linux",
+    target_os = "freebsd",
+    target_os = "windows",
+    target_os = "macos"
+))]
 async fn timed<T>(call: impl Future<Output = Result<T, Unavailable>>) -> Result<T, Unavailable> {
     tokio::time::timeout(CALL_TIMEOUT, call)
         .await
@@ -287,6 +303,13 @@ async fn timed<T>(call: impl Future<Output = Result<T, Unavailable>>) -> Result<
 }
 
 /// Sorts voices by language, then name (FR-22.24).
+#[cfg(any(
+    test,
+    target_os = "linux",
+    target_os = "freebsd",
+    target_os = "windows",
+    target_os = "macos"
+))]
 fn sorted(mut voices: Vec<Voice>) -> Vec<Voice> {
     voices.sort_by(|a, b| {
         a.language
