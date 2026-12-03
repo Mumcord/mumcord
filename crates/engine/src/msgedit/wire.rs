@@ -17,9 +17,10 @@ use mumble_client_protocol::PLUGIN_DATA_MAX;
 use serde::{Deserialize, Serialize};
 
 use crate::history_sync::MAX_BODY;
+pub use crate::history_sync::v2::wire::MessageRef;
 use crate::history_sync::v2::wire::{
-    MessageRef, begin_list, carryable, document, list, octets, optional, parse_document, required,
-    text, time, uint, write_octets_item, write_time,
+    begin_list, carryable, document, list, octets, optional, parse_document, required, text, time,
+    uint, write_octets_item, write_time,
 };
 pub use crate::history_sync::wire::WireError;
 
