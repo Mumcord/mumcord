@@ -12,6 +12,8 @@ mumble-client-protocol.workspace = true
 mumcord-audio.workspace = true
 mumcord-store.workspace = true
 mumcord-positional = { workspace = true, optional = true }
+# Third-party Mumble plugins in helper processes (spec 19); not Mumcord's own Wasm plugins.
+mumcord-mumble-plugins = { workspace = true, optional = true }
 mumcord-camera.workspace = true
 mumcord-effects = { workspace = true, optional = true }
 mumcord-p2p.workspace = true
@@ -127,6 +129,7 @@ default = ["desktop"]
 # only what they need (spec 05).
 desktop = [
     "positional",
+    "mumble-plugins",
     "camera-effects",
     "screen-capture",
     "mumble-import",
@@ -136,6 +139,8 @@ desktop = [
 ]
 # Positional audio for games (Mumble Link reads POSIX shared memory, which Android lacks).
 positional = ["dep:mumcord-positional"]
+# Third-party Mumble plugins (spec 19): each runs in a helper process, which phones cannot start.
+mumble-plugins = ["dep:mumcord-mumble-plugins"]
 # Camera background blur and images (pulls in the ONNX runtime).
 camera-effects = ["dep:mumcord-effects"]
 # Sending a screen share: capture backends and share sound. Watching is always available.

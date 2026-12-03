@@ -4509,6 +4509,7 @@ dependencies = [
  "mumcord-audio",
  "mumcord-camera",
  "mumcord-effects",
+ "mumcord-mumble-plugins",
  "mumcord-p2p 0.10.1",
  "mumcord-positional",
  "mumcord-store",

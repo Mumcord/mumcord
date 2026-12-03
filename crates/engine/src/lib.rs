@@ -25,6 +25,8 @@ pub mod latency;
 mod maintenance;
 #[cfg(feature = "mumble-import")]
 pub mod mumble_import;
+#[cfg(feature = "mumble-plugins")]
+pub mod mumble_plugins;
 pub mod mumcord;
 pub mod noise_backend;
 pub mod now_gaming;
