@@ -50,29 +50,28 @@ export function RecordingCard({ settings, update }: SettingsSectionProps) {
         <p id="recording-format-hint" className="settings-hint">
           {t("recording.format.hint")}
         </p>
-        <div className="settings-control-row">
-          <span>{t("recording.folder.label")}</span>
-          <span className="recording-settings__folder">
-            <input
-              className="settings-input"
-              aria-label={t("recording.folder.label")}
-              value={folder}
-              readOnly
-            />
-            <button
-              type="button"
-              className="settings-button"
-              onClick={() => {
-                void getApi()
-                  .recordingFolderChoose(t("recording.folder.choose"))
-                  .then((chosen) => {
-                    if (chosen !== null) setFolder(chosen);
-                  });
-              }}
-            >
-              {t("recording.folder.browse")}
-            </button>
+        <div className="settings-control-row files-save-row">
+          <span id="recording-folder-label">{t("recording.folder.label")}</span>
+          {/* The folder is text, not a field: only the system picker changes it (as for files). */}
+          <span className="files-save-row__path" id="recording-folder" data-tooltip={folder}>
+            {folder}
           </span>
+          <button
+            id="recording-folder-browse"
+            type="button"
+            className="settings-button"
+            aria-labelledby="recording-folder-label recording-folder-browse"
+            aria-describedby="recording-folder"
+            onClick={() => {
+              void getApi()
+                .recordingFolderChoose(t("recording.folder.choose"))
+                .then((chosen) => {
+                  if (chosen !== null) setFolder(chosen);
+                });
+            }}
+          >
+            {t("recording.folder.browse")}
+          </button>
         </div>
         <Switch
           label={t("recording.ask")}
