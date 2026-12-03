@@ -245,8 +245,9 @@ impl Store {
         Ok(changed > 0)
     }
 
-    /// Sets the phase B permission switches of a plugin (section 3). Returns whether the plugin
-    /// is installed.
+    /// Sets the permission switches of a plugin (section 3). "Audio access" on also records
+    /// that its one-time confirmation was shown (FR-19.51e), as it is only turned on after it.
+    /// Returns whether the plugin is installed.
     pub fn set_mumble_plugin_permissions(
         &self,
         id: &str,
@@ -254,7 +255,8 @@ impl Store {
     ) -> Result<bool> {
         let changed = self.conn.execute(
             "UPDATE mumble_plugin
-             SET allow_act = ?2, allow_messages = ?3, allow_keyboard = ?4, allow_positional = ?5
+             SET allow_act = ?2, allow_messages = ?3, allow_keyboard = ?4, allow_positional = ?5,
+                 allow_audio = ?6, audio_confirmed = audio_confirmed OR ?6
              WHERE id = ?1",
             params![
                 id,
@@ -262,6 +264,7 @@ impl Store {
                 permissions.messages,
                 permissions.keyboard,
                 permissions.positional,
+                permissions.audio,
             ],
         )?;
         Ok(changed > 0)
@@ -275,23 +278,26 @@ impl Store {
     }
 }
 
-/// The per-plugin switches of phase B (spec 19, section 3); all off after install.
+/// The per-plugin switches of phases B and C (spec 19, section 3); all off after install.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct MumblePluginPermissions {
     pub act: bool,
     pub messages: bool,
     pub keyboard: bool,
     pub positional: bool,
+    /// "Audio access" (phase C).
+    pub audio: bool,
 }
 
 impl MumblePluginRecord {
-    /// The phase B switches of this plugin.
+    /// The permission switches of this plugin.
     pub fn permissions(&self) -> MumblePluginPermissions {
         MumblePluginPermissions {
             act: self.allow_act,
             messages: self.allow_messages,
             keyboard: self.allow_keyboard,
             positional: self.allow_positional,
+            audio: self.allow_audio,
         }
     }
 }
@@ -553,7 +559,7 @@ mod tests {
     }
 
     #[test]
-    fn permission_switches_are_stored_and_kept_apart_from_audio() {
+    fn permission_switches_are_stored_and_audio_access_is_confirmed_once() {
         let (_dir, store) = temp_store();
         store
             .upsert_mumble_plugin_approval(&approval("radio", &"a".repeat(64)))
@@ -563,6 +569,7 @@ mod tests {
             messages: false,
             keyboard: true,
             positional: true,
+            audio: false,
         };
         assert!(
             store
@@ -571,7 +578,22 @@ mod tests {
         );
         let record = store.mumble_plugin("radio").expect("read").expect("there");
         assert_eq!(record.permissions(), on);
-        assert!(!record.allow_audio);
+        assert!(!record.audio_confirmed);
+
+        // Audio access is only turned on after its confirmation (FR-19.51e), which stays
+        // recorded when it is turned off again.
+        let audio = MumblePluginPermissions { audio: true, ..on };
+        store
+            .set_mumble_plugin_permissions("radio", &audio)
+            .expect("set");
+        let record = store.mumble_plugin("radio").expect("read").expect("there");
+        assert_eq!(record.permissions(), audio);
+        assert!(record.audio_confirmed);
+        store
+            .set_mumble_plugin_permissions("radio", &on)
+            .expect("set");
+        let record = store.mumble_plugin("radio").expect("read").expect("there");
+        assert!(!record.allow_audio && record.audio_confirmed);
         assert!(
             !store
                 .set_mumble_plugin_permissions("nothing", &on)
