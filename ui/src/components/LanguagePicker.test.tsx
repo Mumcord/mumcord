@@ -10,8 +10,8 @@ const codes = (query: string) => filterOptions(LANGUAGE_OPTIONS, query).map((o) 
 
 describe("language filter", () => {
   it("shows every language under its own name for an empty search", () => {
-    expect(codes("")).toHaveLength(28);
-    expect(codes("  ")).toHaveLength(28);
+    expect(codes("")).toHaveLength(37);
+    expect(codes("  ")).toHaveLength(37);
     expect(LANGUAGE_OPTIONS.find((o) => o.value === "el")?.label).toBe("Ελληνικά");
   });
 
@@ -39,7 +39,7 @@ describe("language filter", () => {
     expect(codes("japanese")).toEqual(["ja"]);
     expect(codes("한국어")).toEqual(["ko"]);
     expect(codes("korean")).toEqual(["ko"]);
-    expect(codes("繁體")).toEqual(["zh-TW"]);
+    expect(codes("台灣")).toEqual(["zh-TW"]);
     expect(codes("taiwan")).toEqual(["zh-TW"]);
     expect(codes("香港")).toEqual(["zh-HK"]);
     expect(codes("hong kong")).toEqual(["zh-HK"]);
@@ -81,7 +81,7 @@ describe("LanguagePicker", () => {
     fireEvent.keyDown(field, { key: "ArrowDown" });
     expect(field).toHaveAttribute("aria-expanded", "true");
     const options = screen.getAllByRole("option");
-    expect(options).toHaveLength(29);
+    expect(options).toHaveLength(38);
     expect(options[0]).toHaveTextContent("Follow system");
     expect(screen.getByRole("option", { name: "Français" })).toHaveAttribute(
       "aria-selected",
@@ -106,7 +106,7 @@ describe("LanguagePicker", () => {
     const { field, onChange } = renderPicker("bg");
     fireEvent.keyDown(field, { key: "ArrowDown" });
     fireEvent.keyDown(field, { key: "ArrowUp" });
-    expect(field).toHaveAttribute("aria-activedescendant", screen.getAllByRole("option")[25]?.id);
+    expect(field).toHaveAttribute("aria-activedescendant", screen.getAllByRole("option")[28]?.id);
     fireEvent.keyDown(field, { key: "Home" });
     fireEvent.keyDown(field, { key: "Enter" });
     expect(onChange).toHaveBeenCalledWith(null);
