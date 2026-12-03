@@ -169,6 +169,7 @@ The mockup is binding for layout and wording unless a deviation is listed below.
 2. The popover gets one extra sentence, "People there can see that you are listening." Reason: privacy, see below.
 3. The "30%" in the checkbox help text shows the current global level instead of a fixed number.
 4. The 100 % tick label under the slider, slightly clipped in the mockup, must be fully visible.
+5. The end labels "Muted", "Default" and "150%" drawn under the slider in the sketch above are hidden in the mockup and are not shown; only the 100 % mark carries a label. The current value ("Muted" at 0 %) stands next to "Volume".
 
 **Privacy: what others see.** Mumble shows listeners to everyone in the channel, and so does Mumcord: a listener appears in that channel's member list with an ear icon and the label "Listening only" (FR-2.58, `ui/src/features/members/MembersPanel.tsx:307`). This is the same for Follow today, because both are the same thing to the server; other people cannot tell whether someone follows or listens. Mumcord cannot hide it and does not try. The popover says so in plain words. Nothing new is shown about other people, and nobody sees the user's volume or auto-lower settings.
 
@@ -223,7 +224,7 @@ One schema migration adds the table; it follows the existing migration order.
 
 ## 8. Technology & architecture
 
-- **`engine`:** Listen commands live next to Follow in `crates/engine/src/follow.rs` and reuse its confirm-or-deny waiting, denial mapping and error kinds (`ServerTooOld`, `PermissionDenied`, `ListenerLimitReached`). A small shared helper decides when the server-side listener is added or removed (the "at least one of Follow/Listen" rule, FR-17.2), so Follow's behaviour cannot drift. The restore step in `session/mod.rs` uses the union of both sets. The engine also computes each speaker's listen gain and the auto-lower factor, reusing the "own channel is talking" signal of FR-2.76.
+- **`engine`:** Listen commands live next to Follow in `crates/engine/src/follow.rs` and reuse its confirm-or-deny waiting, denial mapping and error kinds (`ServerTooOld`, `PermissionDenied`, `ListenerLimitReached`). A small shared helper decides when the server-side listener is added or removed (the "at least one of Follow/Listen" rule, FR-17.2), so Follow's behaviour cannot drift. The restore step in `session/mod.rs` uses the union of both sets. The engine also computes each speaker's listen gain and whether the speaker follows auto-lower. The "own channel is talking" signal of FR-2.76 lives in the UI (`ui/src/features/watchparty/ducking.ts`): it is reused as it is, and sends the lowered level to the engine next to the one for video sound (`listen_set_lowered_level`); the mixer fades to it with the steps of the existing ducking.
 - **`codec` (mixer):** the global discard switch becomes a per-speaker listen gain with ramping (section 6). Listened audio skips positional placement.
 - **`store`:** new table and accessors in the style of the follow accessors; one settings key.
 - **`src-tauri` and UI:** new commands and events through tauri-specta as usual. UI pieces: a `listen` feature folder beside `ui/src/features/follow` (store, control hook, ear pill, popover), small additions to the tree rows, the channel header and the Audio settings page. State and presentation stay separated, as in the follow feature.
