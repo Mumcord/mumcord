@@ -62,11 +62,26 @@ h3 {
 
 /* Devanagari joins the letters of a word with one continuous headline, and any letter-spacing
    tears that line apart. The tracking meant for Latin labels and titles is therefore off in
-   Hindi; !important because those rules are spread over many component stylesheets. */
+   Hindi; !important because those rules are spread over many component stylesheets. Japanese
+   kana and kanji are set solid as well: the Latin tracking spreads buttons and badges apart
+   character by character. */
 :lang(hi),
 :lang(hi)::before,
-:lang(hi)::after {
+:lang(hi)::after,
+:lang(ja),
+:lang(ja)::before,
+:lang(ja)::after {
   letter-spacing: normal !important;
+}
+
+/* Japanese has no spaces between words, so lines may break between any two characters, even in
+   the middle of a word ("アイデン|ティティ"). Phrase-aware breaking keeps words together where the
+   engine supports it (Chromium, so WebView2 on Windows); other engines keep the normal Japanese
+   line breaking. Strict line breaking never starts a line with a small kana or a long vowel mark
+   ("バージ|ョン"). */
+:lang(ja) {
+  word-break: auto-phrase;
+  line-break: strict;
 }
 
 a {
