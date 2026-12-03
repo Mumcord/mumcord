@@ -93,11 +93,15 @@ pub enum ReadAloudSilenced {
     Deafened,
 }
 
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ReadAloudStatus {
     pub availability: ReadAloudAvailability,
     pub silenced: Option<ReadAloudSilenced>,
+    /// The `id` of the line being spoken, when it is a chat message (section 5.3).
+    pub speaking: Option<String>,
+    /// The `id`s of the waiting lines in the order they will be spoken; `null` for events.
+    pub waiting: Vec<Option<String>>,
 }
 
 impl From<reader::ReadAloudStatus> for ReadAloudStatus {
@@ -116,6 +120,8 @@ impl From<reader::ReadAloudStatus> for ReadAloudStatus {
                 reader::ReadAloudSilenced::DoNotDisturb => ReadAloudSilenced::DoNotDisturb,
                 reader::ReadAloudSilenced::Deafened => ReadAloudSilenced::Deafened,
             }),
+            speaking: s.speaking,
+            waiting: s.waiting,
         }
     }
 }
@@ -148,10 +154,15 @@ pub struct ReadAloudLine {
     /// Names contained in `line`; the engine limits them again.
     pub names: Vec<String>,
     pub line: String,
+    /// The chat message's key, reported back in the status while it waits or is spoken;
+    /// `null` for events.
+    pub id: Option<String>,
+    /// Joins and leaves: the translated line that replaces them in a burst (FR-22.34).
+    pub burst: Option<String>,
 }
 
 /// The reader's status changed.
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type, Event)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type, Event)]
 #[serde(rename_all = "camelCase")]
 pub struct ReadAloudChanged {
     pub status: ReadAloudStatus,
@@ -167,8 +178,24 @@ pub fn read_aloud_say(engine: State<'_, Engine>, line: ReadAloudLine) -> bool {
             sender: line.sender,
             names: line.names,
             line: line.line,
+            id: line.id,
+            burst: line.burst,
         })
         .is_ok()
+}
+
+/// "Skip": stops the line being spoken; the next one follows (FR-22.36).
+#[tauri::command]
+#[specta::specta]
+pub fn read_aloud_skip(engine: State<'_, Engine>) {
+    engine.read_aloud_skip();
+}
+
+/// "Stop all" and the hotkey: stops speaking and empties the queue (FR-22.36).
+#[tauri::command]
+#[specta::specta]
+pub fn read_aloud_stop_all(engine: State<'_, Engine>) {
+    engine.read_aloud_stop_all();
 }
 
 /// "Test": speaks the sample sentence with the current settings (FR-22.29).

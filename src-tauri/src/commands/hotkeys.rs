@@ -38,6 +38,8 @@ pub enum HotkeyAction {
     OpenMumcord,
     /// Starts a call recording with the saved defaults, or stops it (FR-26.37).
     ToggleRecording,
+    /// Stops reading aloud and empties its queue (spec 22 section 5.6).
+    StopReading,
 }
 
 impl From<store::HotkeyAction> for HotkeyAction {
@@ -60,6 +62,7 @@ impl From<store::HotkeyAction> for HotkeyAction {
             S::OpenQuickSettings => Self::OpenQuickSettings,
             S::OpenMumcord => Self::OpenMumcord,
             S::ToggleRecording => Self::ToggleRecording,
+            S::StopReading => Self::StopReading,
         }
     }
 }
@@ -84,6 +87,7 @@ impl From<HotkeyAction> for store::HotkeyAction {
             A::OpenQuickSettings => Self::OpenQuickSettings,
             A::OpenMumcord => Self::OpenMumcord,
             A::ToggleRecording => Self::ToggleRecording,
+            A::StopReading => Self::StopReading,
         }
     }
 }

@@ -1156,6 +1156,10 @@ export const commands = {
 	readAloudSay: (line: ReadAloudLine, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("read_aloud_say", { line }, options),
 	/**  "Test": speaks the sample sentence with the current settings (FR-22.29). */
 	readAloudTest: (line: string, options?: InvokeOptions) => __TAURI_INVOKE<void>("read_aloud_test", { line }, options),
+	/**  "Skip": stops the line being spoken; the next one follows (FR-22.36). */
+	readAloudSkip: (options?: InvokeOptions) => __TAURI_INVOKE<void>("read_aloud_skip", undefined, options),
+	/**  "Stop all" and the hotkey: stops speaking and empties the queue (FR-22.36). */
+	readAloudStopAll: (options?: InvokeOptions) => __TAURI_INVOKE<void>("read_aloud_stop_all", undefined, options),
 	/**  Checks whether the system can speak and lists its voices (FR-22.48). */
 	readAloudCheck: (options?: InvokeOptions) => typedError<ReadAloudCheck, ApiError>(__TAURI_INVOKE("read_aloud_check", undefined, options)),
 	readAloudStatus: (options?: InvokeOptions) => __TAURI_INVOKE<ReadAloudStatus>("read_aloud_status", undefined, options),
@@ -1635,6 +1639,7 @@ export const events = {
 	messageReceived: makeEvent<MessageReceived, MessageReceived>("message-received"),
 	micLevel: makeEvent<MicLevel, MicLevel>("mic-level"),
 	micTestPhaseChanged: makeEvent<MicTestPhaseChanged, MicTestPhaseChanged>("mic-test-phase-changed"),
+	movedByOther: makeEvent<MovedByOther, MovedByOther>("moved-by-other"),
 	mumblePluginsChanged: makeEvent<MumblePluginsChanged, MumblePluginsChanged>("mumble-plugins://changed"),
 	noiseSuppressionFallback: makeEvent<NoiseSuppressionFallback, NoiseSuppressionFallback>("noise-suppression-fallback"),
 	notificationActivated: makeEvent<NotificationActivated, NotificationActivated>("notification-activated"),
@@ -3168,7 +3173,9 @@ export type HotkeyAction = { kind: "toggleMute" } | { kind: "toggleDeafen" } | {
 /**  Opens the positional audio viewer, or closes it when open (FR-25.22). */
 { kind: "openPositionalViewer" } | { kind: "openQuickSettings" } | { kind: "openMumcord" } | 
 /**  Starts a call recording with the saved defaults, or stops it (FR-26.37). */
-{ kind: "toggleRecording" };
+{ kind: "toggleRecording" } | 
+/**  Stops reading aloud and empties its queue (spec 22 section 5.6). */
+{ kind: "stopReading" };
 
 export type HotkeyCheck = {
 	/**  The key in the stored form, e.g. `"Ctrl+Shift+D"`. */
@@ -3777,6 +3784,15 @@ export type MicTestPhaseChanged = {
 
 /**  A server-side moderation action on one person (issue #257). */
 export type ModerateInput = { kind: "mute"; on: boolean } | { kind: "deafen"; on: boolean } | { kind: "prioritySpeaker"; on: boolean } | { kind: "unsuppress" } | { kind: "resetComment" } | { kind: "resetAvatar" };
+
+/**  Someone else moved the own user to another channel (spec 22, FR-22.13). */
+export type MovedByOther = {
+	serverId: number,
+	/**  Who moved the user. */
+	actor: number,
+	/**  The channel the user is in now. */
+	channelId: number,
+};
 
 export type MumbleCertificate = {
 	/**  Common name; empty while locked by a password. */
@@ -5385,6 +5401,13 @@ export type ReadAloudLine = {
 	/**  Names contained in `line`; the engine limits them again. */
 	names: string[],
 	line: string,
+	/**
+	 *  The chat message's key, reported back in the status while it waits or is spoken;
+	 *  `null` for events.
+	 */
+	id: string | null,
+	/**  Joins and leaves: the translated line that replaces them in a burst (FR-22.34). */
+	burst: string | null,
 };
 
 /**  The "Read aloud" card (spec 22 section 7). */
@@ -5412,6 +5435,10 @@ export type ReadAloudSilenced = "doNotDisturb" | "deafened";
 export type ReadAloudStatus = {
 	availability: ReadAloudAvailability,
 	silenced: ReadAloudSilenced | null,
+	/**  The `id` of the line being spoken, when it is a chat message (section 5.3). */
+	speaking: string | null,
+	/**  The `id`s of the waiting lines in the order they will be spoken; `null` for events. */
+	waiting: (string | null)[],
 };
 
 /**  A recording runs (sent on change and once per second); `status` is `null` when none runs. */
