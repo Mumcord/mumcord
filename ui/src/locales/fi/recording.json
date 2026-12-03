@@ -41,6 +41,10 @@
     "opus": "Opus (pieni)",
     "wav": "WAV (häviötön, suuri)"
   },
+  "size": {
+    "mixed": "Noin {{mb}} Mt tunnissa.",
+    "perPerson": "Noin {{mb}} Mt tunnissa kutakin henkilöä kohden."
+  },
   "folder": {
     "label": "Kansio",
     "browse": "Selaa…",

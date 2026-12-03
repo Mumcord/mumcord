@@ -41,6 +41,10 @@
     "opus": "Opus (majhen)",
     "wav": "WAV (brez izgub, velik)"
   },
+  "size": {
+    "mixed": "Približno {{mb}} MB na uro.",
+    "perPerson": "Približno {{mb}} MB na uro za vsako osebo."
+  },
   "folder": {
     "label": "Mapa",
     "browse": "Prebrskaj …",

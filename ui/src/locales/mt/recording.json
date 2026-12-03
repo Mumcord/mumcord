@@ -41,6 +41,10 @@
     "opus": "Opus (żgħir)",
     "wav": "WAV (bla telf, kbir)"
   },
+  "size": {
+    "mixed": "Madwar {{mb}} MB kull siegħa.",
+    "perPerson": "Madwar {{mb}} MB kull siegħa għal kull persuna."
+  },
   "folder": {
     "label": "Folder",
     "browse": "Ibbrawża…",

@@ -41,6 +41,10 @@
     "opus": "Opus（小）",
     "wav": "WAV（无损，大）"
   },
+  "size": {
+    "mixed": "每小时约 {{mb}} MB。",
+    "perPerson": "每人每小时约 {{mb}} MB。"
+  },
   "folder": {
     "label": "文件夹",
     "browse": "浏览…",

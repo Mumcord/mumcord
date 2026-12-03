@@ -41,6 +41,10 @@
     "opus": "Opus (mazs)",
     "wav": "WAV (bez zudumiem, liels)"
   },
+  "size": {
+    "mixed": "Aptuveni {{mb}} MB stundā.",
+    "perPerson": "Aptuveni {{mb}} MB stundā katrai personai."
+  },
   "folder": {
     "label": "Mape",
     "browse": "Pārlūkot…",

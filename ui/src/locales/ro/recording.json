@@ -41,6 +41,10 @@
     "opus": "Opus (mic)",
     "wav": "WAV (fără pierderi, mare)"
   },
+  "size": {
+    "mixed": "Aproximativ {{mb}} MB pe oră.",
+    "perPerson": "Aproximativ {{mb}} MB pe oră pentru fiecare persoană."
+  },
   "folder": {
     "label": "Folder",
     "browse": "Răsfoiește…",

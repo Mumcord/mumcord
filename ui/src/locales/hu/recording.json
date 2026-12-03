@@ -41,6 +41,10 @@
     "opus": "Opus (kicsi)",
     "wav": "WAV (veszteségmentes, nagy)"
   },
+  "size": {
+    "mixed": "Óránként körülbelül {{mb}} MB.",
+    "perPerson": "Személyenként óránként körülbelül {{mb}} MB."
+  },
   "folder": {
     "label": "Mappa",
     "browse": "Tallózás…",

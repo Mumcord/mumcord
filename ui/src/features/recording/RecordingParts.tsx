@@ -12,7 +12,13 @@ import { Select } from "../../components/Select";
 import { Modal } from "../userpanel/Modal";
 import { confirmNotice, startRecording, stopRecording, toggleRecording } from "./recordingActions";
 import { setPrompt, useRecording } from "./recordingStore";
-import { failureText, formatBytes, formatElapsed, useRecordingHotkey } from "./recordingFormat";
+import {
+  failureText,
+  formatBytes,
+  formatElapsed,
+  sizePerHourMb,
+  useRecordingHotkey,
+} from "./recordingFormat";
 import "./recording.css";
 
 interface RecordButtonProps {
@@ -215,6 +221,11 @@ function RecordDialog() {
         >
           {t("folder.browse")}
         </button>
+      </div>
+      <div className="recording-dialog__estimate">
+        {t(mode === "perPerson" ? "size.perPerson" : "size.mixed", {
+          mb: sizePerHourMb(format),
+        })}
       </div>
       {folderError ? (
         <div className="recording-dialog__error" id="recording-folder-error" role="alert">

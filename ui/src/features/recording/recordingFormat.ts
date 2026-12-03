@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 import { useEffect, useState } from "react";
-import { getApi, type RecordingStartFailure } from "../../api";
+import { getApi, type RecordingFormat, type RecordingStartFailure } from "../../api";
 
 /** `HH:MM:SS` for the strip and the saved message. */
 export function formatElapsed(ms: number): string {
@@ -13,6 +13,12 @@ export function formatElapsed(ms: number): string {
 export function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${String(Math.max(1, Math.round(bytes / 1024)))} KB`;
   return `${String(Math.round(bytes / (1024 * 1024)))} MB`;
+}
+
+/** About how many MB one hour of one file takes (FR-26.17, FR-26.18): Opus at 64 kbit/s, WAV
+ * as 48 kHz mono 16-bit. */
+export function sizePerHourMb(format: RecordingFormat): number {
+  return format === "opus" ? 30 : 350;
 }
 
 /** Why a start was refused, as the user reads it. */

@@ -41,6 +41,10 @@
     "opus": "Opus (mažas)",
     "wav": "WAV (be nuostolių, didelis)"
   },
+  "size": {
+    "mixed": "Apie {{mb}} MB per valandą.",
+    "perPerson": "Apie {{mb}} MB per valandą kiekvienam asmeniui."
+  },
   "folder": {
     "label": "Aplankas",
     "browse": "Naršyti…",

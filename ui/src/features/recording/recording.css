@@ -199,6 +199,12 @@
   color: var(--color-on-accent);
 }
 
+.recording-dialog__estimate {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
 .recording-dialog__error {
   margin-top: var(--space-2);
   color: var(--color-danger);

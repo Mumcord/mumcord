@@ -41,6 +41,10 @@
     "opus": "Opus (väike)",
     "wav": "WAV (kadudeta, suur)"
   },
+  "size": {
+    "mixed": "Umbes {{mb}} MB tunnis.",
+    "perPerson": "Umbes {{mb}} MB tunnis iga inimese kohta."
+  },
   "folder": {
     "label": "Kaust",
     "browse": "Sirvi…",

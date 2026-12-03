@@ -41,6 +41,10 @@
     "opus": "Opus (pequeno)",
     "wav": "WAV (sem perdas, grande)"
   },
+  "size": {
+    "mixed": "Cerca de {{mb}} MB por hora.",
+    "perPerson": "Cerca de {{mb}} MB por hora por cada pessoa."
+  },
   "folder": {
     "label": "Pasta",
     "browse": "Procurar…",

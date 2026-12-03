@@ -41,6 +41,10 @@
     "opus": "Opus (lille)",
     "wav": "WAV (tabsfri, stor)"
   },
+  "size": {
+    "mixed": "Cirka {{mb}} MB i timen.",
+    "perPerson": "Cirka {{mb}} MB i timen for hver person."
+  },
   "folder": {
     "label": "Mappe",
     "browse": "Gennemse…",

@@ -41,6 +41,10 @@
     "opus": "Opus (klein)",
     "wav": "WAV (verliesvrij, groot)"
   },
+  "size": {
+    "mixed": "Ongeveer {{mb}} MB per uur.",
+    "perPerson": "Ongeveer {{mb}} MB per uur voor elke persoon."
+  },
   "folder": {
     "label": "Map",
     "browse": "Bladeren…",

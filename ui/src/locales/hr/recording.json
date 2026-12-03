@@ -41,6 +41,10 @@
     "opus": "Opus (malen)",
     "wav": "WAV (bez gubitaka, velik)"
   },
+  "size": {
+    "mixed": "Otprilike {{mb}} MB na sat.",
+    "perPerson": "Otprilike {{mb}} MB na sat za svaku osobu."
+  },
   "folder": {
     "label": "Mapa",
     "browse": "Pregledaj…",

@@ -41,6 +41,10 @@
     "opus": "Opus (leggero)",
     "wav": "WAV (senza perdita, pesante)"
   },
+  "size": {
+    "mixed": "Circa {{mb}} MB all'ora.",
+    "perPerson": "Circa {{mb}} MB all'ora per ogni persona."
+  },
   "folder": {
     "label": "Cartella",
     "browse": "Sfoglia…",

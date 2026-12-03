@@ -41,6 +41,10 @@
     "opus": "Opus (beag)",
     "wav": "WAV (gan chaillteanas, mór)"
   },
+  "size": {
+    "mixed": "Thart ar {{mb}} MB san uair.",
+    "perPerson": "Thart ar {{mb}} MB san uair do gach duine."
+  },
   "folder": {
     "label": "Fillteán",
     "browse": "Brabhsáil…",

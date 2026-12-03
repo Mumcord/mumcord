@@ -41,6 +41,10 @@
     "opus": "Opus (mach)",
     "wav": "WAV (Hegh tlhoy', tIn)"
   },
+  "size": {
+    "mixed": "rep Hoch: {{mb}} MB Sum.",
+    "perPerson": "ghot Hoch rep Hoch: {{mb}} MB Sum."
+  },
   "folder": {
     "label": "ta 'aplo'",
     "browse": "yInej…",

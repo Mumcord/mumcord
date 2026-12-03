@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockApi, setApi, type MockApi } from "../../api";
 import "../../i18n";
 import { toggleRecording } from "./recordingActions";
-import { formatBytes, formatElapsed } from "./recordingFormat";
+import { formatBytes, formatElapsed, sizePerHourMb } from "./recordingFormat";
 import { RecordingHost, RecordingStrip } from "./RecordingParts";
 import { getRecording, resetRecordingStore, setPrompt } from "./recordingStore";
 
@@ -78,6 +78,21 @@ describe("starting a recording", () => {
     await waitFor(() => {
       expect(start).toHaveBeenCalledWith("perPerson", "opus");
     });
+  });
+
+  it("the dialog estimates the size per hour for the format and mode", async () => {
+    const settings = await api.settingsGet();
+    await api.settingsUpdate({
+      ...settings,
+      recordingNoticeConfirmed: true,
+      recordingFormat: "wav",
+    });
+    render(<RecordingHost />);
+    await act(() => toggleRecording("button"));
+    await screen.findByText("About 350 MB per hour.");
+    fireEvent.click(screen.getByRole("radio", { name: /One file per person/ }));
+    expect(screen.getByText("About 350 MB per hour for each person.")).toBeTruthy();
+    expect(sizePerHourMb("opus")).toBe(30);
   });
 
   it("the hotkey starts directly with the saved defaults once the notice is confirmed", async () => {

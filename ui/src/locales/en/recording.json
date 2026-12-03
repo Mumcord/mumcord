@@ -41,6 +41,10 @@
     "opus": "Opus (small)",
     "wav": "WAV (lossless, large)"
   },
+  "size": {
+    "mixed": "About {{mb}} MB per hour.",
+    "perPerson": "About {{mb}} MB per hour for each person."
+  },
   "folder": {
     "label": "Folder",
     "browse": "Browse…",

@@ -41,6 +41,10 @@
     "opus": "Opus (léger)",
     "wav": "WAV (sans perte, volumineux)"
   },
+  "size": {
+    "mixed": "Environ {{mb}} Mo par heure.",
+    "perPerson": "Environ {{mb}} Mo par heure pour chaque personne."
+  },
   "folder": {
     "label": "Dossier",
     "browse": "Parcourir…",

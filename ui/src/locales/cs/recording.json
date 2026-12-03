@@ -41,6 +41,10 @@
     "opus": "Opus (malý)",
     "wav": "WAV (bezztrátový, velký)"
   },
+  "size": {
+    "mixed": "Přibližně {{mb}} MB za hodinu.",
+    "perPerson": "Přibližně {{mb}} MB za hodinu pro každou osobu."
+  },
   "folder": {
     "label": "Složka",
     "browse": "Procházet…",

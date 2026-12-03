@@ -41,6 +41,10 @@
     "opus": "Opus (litet)",
     "wav": "WAV (förlustfritt, stort)"
   },
+  "size": {
+    "mixed": "Ungefär {{mb}} MB per timme.",
+    "perPerson": "Ungefär {{mb}} MB per timme för varje person."
+  },
   "folder": {
     "label": "Mapp",
     "browse": "Bläddra…",
