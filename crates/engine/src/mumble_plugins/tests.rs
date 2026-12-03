@@ -290,6 +290,31 @@ fn without_a_connection_every_api_call_fails() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn the_engine_passes_the_setting_on_and_stops_the_plugins_when_it_shuts_down() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let (engine, _events) = crate::Engine::new(
+        dir.path(),
+        crate::SecretStore::in_memory(),
+        Runtime::current(),
+    )
+    .expect("engine");
+    assert!(engine.mumble_plugins().is_none());
+    let manager = engine.open_mumble_plugins(false).await.expect("open");
+    assert!(!manager.allowed());
+
+    let mut settings = engine.settings().expect("settings");
+    settings.mumble_plugins_allowed = true;
+    engine.update_settings(settings).await.expect("save");
+    assert!(manager.allowed());
+    assert!(engine.mumble_plugins().is_some_and(|m| m.allowed()));
+
+    engine.shutdown().await;
+    assert!(!manager.allowed());
+    // The setting itself is untouched by the shutdown.
+    assert!(engine.settings().expect("settings").mumble_plugins_allowed);
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn while_the_switch_is_off_nothing_is_inspected_installed_or_started() {
     let bench = Bench::new(true);
     let first = bench.manager(None);

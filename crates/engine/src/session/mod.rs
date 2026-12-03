@@ -279,6 +279,9 @@ struct Inner {
     /// Positional audio (FR-1.41).
     #[cfg(feature = "positional")]
     positional: crate::positional::Positional,
+    /// The installed Mumble plugins (spec 19), once the app has opened them.
+    #[cfg(feature = "mumble-plugins")]
+    mumble_plugins: std::sync::OnceLock<crate::mumble_plugins::MumblePluginManager>,
     /// Watch parties in the user's channels (FR-2.39).
     watch_parties: crate::watch_party::ServerParties,
     /// Screen shares in the user's channels (FR-2.42).
@@ -559,6 +562,8 @@ impl Engine {
                 voice.positional.clone(),
                 &settings.positional,
             ),
+            #[cfg(feature = "mumble-plugins")]
+            mumble_plugins: std::sync::OnceLock::new(),
         });
         let engine = Self { inner };
         engine.inner.direct.bind(engine.downgrade());

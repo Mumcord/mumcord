@@ -175,6 +175,36 @@ impl Engine {
         &self.inner.positional
     }
 
+    /// Opens the installed Mumble plugins (spec 19) and starts those the user has switched
+    /// on. `no_mumble_plugins` keeps all of them stopped for this run (FR-19.4). The app
+    /// calls this once at its start; later calls return the same manager.
+    #[cfg(feature = "mumble-plugins")]
+    pub async fn open_mumble_plugins(
+        &self,
+        no_mumble_plugins: bool,
+    ) -> crate::mumble_plugins::MumblePluginResult<crate::mumble_plugins::MumblePluginManager> {
+        use crate::mumble_plugins::{MumblePluginManager, MumblePluginsConfig, NoConnection};
+        if let Some(manager) = self.inner.mumble_plugins.get() {
+            return Ok(manager.clone());
+        }
+        let manager = MumblePluginManager::new(
+            self.inner.store.clone(),
+            self.inner.rt.clone(),
+            MumblePluginsConfig::new(&self.inner.data_dir, no_mumble_plugins),
+            Arc::new(NoConnection),
+        )?;
+        let manager = self.inner.mumble_plugins.get_or_init(|| manager).clone();
+        manager.start().await;
+        Ok(manager)
+    }
+
+    /// The installed Mumble plugins; `None` until
+    /// [`open_mumble_plugins`](Self::open_mumble_plugins) ran.
+    #[cfg(feature = "mumble-plugins")]
+    pub fn mumble_plugins(&self) -> Option<&crate::mumble_plugins::MumblePluginManager> {
+        self.inner.mumble_plugins.get()
+    }
+
     pub(crate) fn events(&self) -> &Events {
         &self.inner.events
     }

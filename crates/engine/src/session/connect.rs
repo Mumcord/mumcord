@@ -220,9 +220,18 @@ impl Engine {
                 tracing::warn!("connections did not close in time on shutdown");
             }
         };
+        #[cfg(feature = "mumble-plugins")]
+        let mumble_plugins = self.inner.mumble_plugins.get().cloned();
+        // The helper processes of Mumble plugins end with Mumcord.
+        let helpers = async move {
+            #[cfg(feature = "mumble-plugins")]
+            if let Some(plugins) = mumble_plugins {
+                plugins.shutdown().await;
+            }
+        };
         // The quit sound plays while the connections drain, not after.
         async move {
-            tokio::join!(drained, tokio::time::sleep(sound));
+            tokio::join!(drained, tokio::time::sleep(sound), helpers);
         }
     }
 

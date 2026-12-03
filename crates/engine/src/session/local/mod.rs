@@ -151,6 +151,13 @@ impl Engine {
         if previous.positional != settings.positional {
             self.positional_configure(&settings.positional);
         }
+        #[cfg(feature = "mumble-plugins")]
+        if previous.mumble_plugins_allowed != settings.mumble_plugins_allowed
+            && let Some(plugins) = self.inner.mumble_plugins.get()
+        {
+            // Off returns once every helper process is gone (FR-19.5).
+            plugins.set_allowed(settings.mumble_plugins_allowed).await;
+        }
         if settings.talk_mode != TalkMode::PushToTalk {
             self.inner.controls.set_ptt_pressed(false);
         }
