@@ -267,6 +267,9 @@ struct Job {
     /// That holder is asked over the fast link.
     fast: bool,
     added: u32,
+    /// Everyone who answered the availability request, also with nothing to offer: their
+    /// changes lists are due when the round ends (FR-16.49).
+    answered: Vec<u32>,
     stage: Stage,
 }
 
@@ -981,6 +984,7 @@ impl Core {
                 holder: None,
                 fast: false,
                 added: 0,
+                answered: Vec::new(),
                 stage: Stage::Discover {
                     req,
                     until: now + DISCOVER_MS,
@@ -1016,16 +1020,20 @@ impl Core {
         tracing::info!(added = job.added, ?end, "history sync: page done");
         // The holders of this round are asked what changed since (FR-16.49), also when the
         // round found nothing missing.
+        let mut asked = job.answered.clone();
         if let Stage::Transfer { holders, .. } = &job.stage {
-            for holder in holders {
-                if let Some(cert) = self.peers.get(&holder.session).and_then(|p| p.cert.clone()) {
-                    self.changes_due.push(ChangesAsk {
-                        holder: holder.session,
-                        cert,
-                        channel: job.channel,
-                        key: job.key.clone(),
-                    });
-                }
+            asked.extend(holders.iter().map(|h| h.session));
+        }
+        asked.sort_unstable();
+        asked.dedup();
+        for holder in asked {
+            if let Some(cert) = self.peers.get(&holder).and_then(|p| p.cert.clone()) {
+                self.changes_due.push(ChangesAsk {
+                    holder,
+                    cert,
+                    channel: job.channel,
+                    key: job.key.clone(),
+                });
             }
         }
         if let Some(next) = next {
@@ -1330,14 +1338,18 @@ impl Core {
                 if let Some(Job {
                     channel: c,
                     stage: Stage::Discover { req: r, offers, .. },
+                    answered,
                     ..
                 }) = self.job.as_mut()
                     && *r == req
                     && *c == channel
-                    && count > 0
-                    && !offers.iter().any(|&(s, _, _)| s == sender)
                 {
-                    offers.push((sender, count, clock_offset(holder_now, now)));
+                    if !answered.contains(&sender) {
+                        answered.push(sender);
+                    }
+                    if count > 0 && !offers.iter().any(|&(s, _, _)| s == sender) {
+                        offers.push((sender, count, clock_offset(holder_now, now)));
+                    }
                 }
             }
             Packet::Hashes {
