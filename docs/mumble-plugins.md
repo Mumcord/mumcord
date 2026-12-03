@@ -58,16 +58,17 @@ The fingerprint is not a signature. Mumcord does not verify who made a plugin an
 
 ## States
 
-| State                         | What it means                                                                                               | What you can do                             |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Off                           | Installed, not switched on                                                                                  | Turn on, remove                             |
-| Starting                      | The helper process is starting                                                                              | Wait                                        |
-| Running                       | The plugin runs and answers                                                                                 | Turn off                                    |
-| Incompatible                  | The plugin was built for a plugin interface Mumcord does not speak (anything other than 1.0, 1.1 or 1.2)    | Remove                                      |
-| Cannot be loaded              | A system library the plugin needs is missing, the file has the wrong format, or the plugin refused to start | Remove, or try again after fixing the cause |
-| Stopped after a crash         | The plugin crashed. Mumcord and your call kept running                                                      | Turn on again, remove                       |
-| Not responding                | The plugin did not answer for 5 seconds and was ended                                                       | Turn on again, remove                       |
-| Changed since you approved it | The installed file is no longer the one you approved                                                        | Review and approve, remove                  |
+| State                             | What it means                                                                                               | What you can do                             |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Off                               | Installed, not switched on                                                                                  | Turn on, remove                             |
+| Starting                          | The helper process is starting                                                                              | Wait                                        |
+| Running                           | The plugin runs and answers                                                                                 | Turn off                                    |
+| Incompatible                      | The plugin was built for a plugin interface Mumcord does not speak (anything other than 1.0, 1.1 or 1.2)    | Remove                                      |
+| Cannot be loaded                  | A system library the plugin needs is missing, the file has the wrong format, or the plugin refused to start | Remove, or try again after fixing the cause |
+| Stopped after a crash             | The plugin crashed. Mumcord and your call kept running                                                      | Turn on again, remove                       |
+| Not responding                    | The plugin did not answer for 5 seconds and was ended                                                       | Turn on again, remove                       |
+| Changed since you approved it     | The installed file is no longer the one you approved                                                        | Review and approve, remove                  |
+| Running · audio access turned off | The plugin was too slow with audio, so Mumcord turned its "Audio access" off; the plugin keeps running      | Turn audio access on again                  |
 
 A plugin that crashed or stopped responding stays off until you turn it on again. Nothing restarts by itself.
 
@@ -96,8 +97,9 @@ Mumcord sends no information about your installed Mumble plugins anywhere. A cra
   - **Plugin messages:** sending data to other users and receiving theirs, at most one message per second (five at once), and always after Mumcord's own data. Data under Mumcord's own names (`mumcord.…`) can never be sent or received by a plugin, and data from people you blocked never reaches it.
   - **Positional data:** the plugin delivers a game's position for positional audio, like a Game plugin, while positional audio is on. The row then says "Running · delivering positions". Some anti-cheat systems may flag plugins that read game memory.
   - **Keyboard:** not available yet. Mumcord's global shortcuts only see the keys bound to them, so the switch says "Not available on this system".
+  - **Audio access:** the plugin hears your microphone (after Mumcord's own noise suppression and echo cancellation), every voice you hear and the final mix, and may change them, for example to make voices sound like a radio. The first time you turn it on Mumcord asks once more. The plugin's audio work runs in its helper, never in Mumcord's audio: each path the plugin uses gets 10 ms of delay while the switch is on, and nothing changes while it is off. A plugin has 2 ms per 10 ms of audio. When it takes longer, that piece of audio passes unchanged; if that happens more than 50 times within 10 seconds, or the plugin does not answer for a second, Mumcord turns "Audio access" off, tells the plugin and shows "Audio access was turned off: the plugin was too slow". The plugin keeps running otherwise, and you can turn audio access on again. With two plugins using the same path, each adds its own 10 ms; a plugin that changes both single voices and the final mix delays what you hear by 20 ms. When you are connected to several servers at once, the plugin gets the audio of the first connection that starts sending or playing.
 - **Updates:** if a running plugin says a newer version exists, its row shows the address as plain text with "Copy address". Mumcord never opens or downloads it. Installing the newer file asks for your consent again and whether to keep the plugin's switches; switches for abilities the old version did not have stay off.
-- **Not supported yet:** any access to audio. A plugin that asks for something it may not do gets an error answer; it does not crash and nothing happens.
+- A plugin that asks for something it may not do gets an error answer; it does not crash and nothing happens.
 
 These switches control what a plugin does through Mumcord. They do not limit what it can do on your computer (see above).
 
