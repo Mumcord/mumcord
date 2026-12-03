@@ -1,0 +1,57 @@
+{
+  "title": "通信するWebサイト",
+  "intro": "{{plugin}}とそのページがデータを送受信できるのは、次のWebサイトだけです：",
+  "introUpdate": "これにより、{{plugin}}とそのページは次のWebサイトに接続できるようになります：",
+  "privacy": "これらのWebサイトには、あなたのIPアドレスと、{{plugin}}が送信するすべての内容が見えます。",
+  "includesNames": "これには、あなたのチャンネルにいる人の名前が含まれることがあります。",
+  "listLabel": "Webサイト",
+  "changesLabel": "変更点",
+  "new": "新規",
+  "changed": "変更",
+  "notOwnDomain": "そのうちの1つは、プラグイン自身のドメインではありません。",
+  "details": {
+    "title": "通信するWebサイト",
+    "text": "{{plugin}}とそのページが接続できるのはこれらだけです。{{date}}にあなたが承認しました。Webサイトを追加するアップデートは、あなたの承認を待ちます。",
+    "lastRequest": "最終リクエスト",
+    "requestsToday": "今日のリクエスト",
+    "requestsTodayValue": "{{count}}（ブロック：{{blocked}}）",
+    "none": "まだありません",
+    "wherePlace": "表示場所",
+    "places": {
+      "stage": "メディアエリア",
+      "side-panel": "サイドパネル",
+      "dialog": "ダイアログ",
+      "panel": "プラグインバー",
+      "appMenu": "アプリメニュー · {{count}}項目",
+      "chat": "チャットカード"
+    },
+    "ownCode": "独自のコード",
+    "sealedPage": "隔離されたページ",
+    "sealedPageText": "{{entry}} · {{size}} · Mumcord、ファイル、マイク、カメラ、クリップボードにはアクセスできません",
+    "sealedPageTextNoSize": "{{entry}} · Mumcord、ファイル、マイク、カメラ、クリップボードにはアクセスできません",
+    "relayAsks": "使用を要求 · インストール時にあなたが決めます",
+    "securityTitle": "セキュリティ",
+    "relayData": "リレーデータ",
+    "relayOff": "オフ ·",
+    "relayOn": "オン",
+    "turnOnInPermissions": "権限でオンにする",
+    "tags": {
+      "webview": "独自のWebコンテンツ",
+      "origins": "Webサイト{{count}}件",
+      "stage": "メディアエリア",
+      "sidePanel": "サイドパネル",
+      "relay": "リレーデータ",
+      "appMenu": "アプリメニュー"
+    }
+  },
+  "update": {
+    "wantsNew_other": "このアップデートは、新たに{{count}}件のWebサイトと通信しようとしています。",
+    "staysOn": "あなたが決めるまで、{{plugin}}は{{version}}のままです。",
+    "banner_other": "{{count}}件のアップデートがあなたの判断を待っています。権限やWebサイトを追加するアップデートが自動でインストールされることはありません。",
+    "noOther": "ほかの権限に変更はありません。",
+    "whatsNew": "{{version}}の新機能",
+    "skipKeeps": "スキップしても{{version}}は引き続き動作します。",
+    "skip": "このバージョンをスキップ",
+    "allow": "許可してアップデート"
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "inChannel_other": "{{channel}}内（{{count}}）",
+  "noChannel": "チャンネルを選ぶと、誰がいるかが表示されます。",
+  "nobody": "ここには誰もいません。",
+  "nobodyElse": "サーバーにはほかに誰もいません。",
+  "inOtherChannels": "ほかのチャンネル",
+  "you": "（あなた）",
+  "registered": "登録済み",
+  "unregistered": "未登録",
+  "talking": "発言中",
+  "quality": {
+    "label": "接続",
+    "summary": "接続：{{level}}",
+    "level": {
+      "good": "良好",
+      "fair": "普通",
+      "weak": "不安定",
+      "unknown": "不明"
+    },
+    "ping": "Ping",
+    "loss": "パケットロス",
+    "late": "遅延パケット",
+    "lossRollingMinutes": "パケットロス（過去{{minutes}}分）",
+    "lossRollingSeconds": "パケットロス（過去{{seconds}}秒）",
+    "lateRollingMinutes": "遅延パケット（過去{{minutes}}分）",
+    "lateRollingSeconds": "遅延パケット（過去{{seconds}}秒）",
+    "bandwidth": "帯域幅",
+    "transport": "ボイスのトランスポート",
+    "client": "クライアント",
+    "os": "OS",
+    "ms": "{{value}} ms",
+    "percent": "{{value}} %",
+    "kbps": "{{value}} kbit/s"
+  },
+  "card": {
+    "close": "閉じる",
+    "loadFailed": "プロフィールを読み込めませんでした。",
+    "volume": "音量",
+    "volumeValue": "{{value}} %",
+    "localMute": "自分だけミュート",
+    "sessionOnly": "この人は証明書を持っていないため、これらの設定はこのセッションの間だけ有効です。",
+    "sendPrivateMessage": "プライベートメッセージを送信",
+    "privateMessage": "プライベートメッセージ",
+    "localSettingsHint": "これらはあなたにだけ表示されます。変更はすぐに保存されます。",
+    "settingsFor": "{{name}}の設定",
+    "hintMuted": "ミュート中",
+    "hintVolume": "音量 {{value}} %",
+    "localMuteHint": "この人の声は聞こえなくなります。",
+    "privateNote": "プライベートメモ",
+    "privateNoteHint": "このメモはあなたにだけ表示されます。",
+    "saved": "保存しました"
+  },
+  "errors": {
+    "notConnected": "サーバーに接続していません。",
+    "generic": "うまくいきませんでした。もう一度お試しください。"
+  },
+  "menu": {
+    "label": "{{name}}の操作",
+    "viewProfile": "プロフィールを表示",
+    "sendMessage": "メッセージを送信",
+    "join": "{{channel}}に参加",
+    "joinFull": "このチャンネルは満員です。",
+    "joinLocked": "このチャンネルに入る権限がないか、パスワードが必要です。",
+    "mute": "自分だけミュート",
+    "connectionInfo": "接続情報",
+    "chatRequestPending": "チャットリクエスト保留中",
+    "revokeConsent": "チャットの同意を取り消す",
+    "moveToMe": "自分のチャンネルに移動",
+    "moveTo": "移動先"
+  },
+  "nowPlaying": {
+    "label": "再生中",
+    "listening": "聴いている曲",
+    "paused": "一時停止中",
+    "progress": "再生の進行状況",
+    "position": "{{position}} / {{duration}}"
+  },
+  "nowGaming": {
+    "label": "プレイ中のゲーム",
+    "playing": "プレイ中",
+    "playedFor": "{{time}}",
+    "hoursMinutes": "{{hours}}時間{{minutes}}分",
+    "minutes_other": "{{count}}分",
+    "join": "ゲームに参加",
+    "joinTitle": "ゲームに参加しますか？",
+    "joinMessage": "Steamが開き、この人が{{game}}をプレイしているサーバーに接続します。信頼できるサーバーにだけ参加してください。",
+    "joinConfirm": "Steamを開く",
+    "joinFailed": "Steamを開けませんでした。"
+  },
+  "preview": {
+    "privateMessage": "プライベートメッセージ",
+    "fullProfile": "プロフィール全体"
+  },
+  "chatRequest": {
+    "title": "{{name}}へのチャットリクエスト",
+    "note": "メモ（任意）",
+    "counter": "{{count}} / {{max}}",
+    "counterLabel": "{{max}}文字中{{count}}文字を使用",
+    "send": "送信",
+    "failed": "チャットリクエストを送信できませんでした。もう一度お試しください。"
+  },
+  "toggle": {
+    "show": "メンバーを表示",
+    "hide": "メンバーを非表示",
+    "showCount_other": "メンバーを表示（{{count}}）",
+    "talkingOne": "{{name}}が話しています",
+    "talkingTwo": "{{first}}と{{second}}が話しています",
+    "talkingMore_other": "{{name}}とほか{{count}}人が話しています"
+  },
+  "revokeConsent": {
+    "title": "{{name}}とのチャットの同意を取り消しますか？",
+    "message": "{{name}}のメッセージが再びあなたに届くには、新しいメッセージリクエストが必要になります。チャット履歴は残ります。",
+    "confirm": "取り消す",
+    "failed": "チャットの同意を取り消せませんでした。もう一度お試しください。"
+  },
+  "block": {
+    "menu": "ブロック",
+    "unblock": "ブロック解除",
+    "title": "{{name}}をブロックしますか？",
+    "onServer": "{{server}}上",
+    "whatHappens": "ブロックするとどうなるか",
+    "private": "{{name}}からのプライベートメッセージは表示されず、通知もされません。",
+    "channelCollapsed": "{{name}}のチャンネルメッセージは折りたたまれます。開いて読むことはできます。",
+    "channelHidden": "{{name}}のチャンネルメッセージは非表示になります。",
+    "voice": "ボイスでは、ささやきも含めて{{name}}があなたに対してミュートされます。",
+    "data": "{{name}}からの履歴の同期、招待、その他のMumcordデータは受け取りません。",
+    "followsCert": "ブロックは{{name}}の証明書に紐づくため、名前を変えても回避できません。",
+    "nameOnly": "{{name}}は証明書を持っていないため、ブロックは{{server}}上のこの名前にのみ適用されます。",
+    "warning": "{{name}}は引き続きあなたを見ることができ、あなたのメッセージも読めます。Mumbleには、あなたの側だけでそれを防ぐ方法がありません。ブロックしたことは{{name}}には伝わりません。",
+    "cancel": "キャンセル",
+    "confirm": "{{name}}をブロック",
+    "done": "{{name}}をブロックしました。",
+    "failed": "{{name}}をブロックできませんでした。もう一度お試しください。",
+    "badge": "ブロック中",
+    "collapsed": "ブロックしたユーザーからのメッセージ",
+    "show": "表示",
+    "showLabel": "ブロックしたユーザーからのメッセージを表示"
+  }
+}
