@@ -2251,6 +2251,95 @@ Register: informal "ti" everywhere (tvoj, te, izberi, uporabi); never formal "Vi
 | menu path            | v razdelku Nastavitve → …                 | arrow, not ">"                                                                                                                |
 | quit                 | zapri                                     |                                                                                                                               |
 
+### Српски (sr)
+
+Serbian is written in **Cyrillic** (the official script; a Latin variant is not offered yet) and in the **ekavian** standard of Serbia (млеко, време, делити, обавештење), never the ijekavian forms of Croatian or Bosnian (вријеме, дијелити, обавијест). Use the vocabulary of Serbian Windows, Android and Google products, not Croatian words: сервер not послужитељ, екран not заслон, подешавања not поставке, сачувај not спреми, тастер and тастатура not типка and типковница, пречица not пречац, налог not рачун, историја not повијест, сертификат not цертификат.
+
+- Register: informal ти everywhere (твој, можеш, изабери, користи); never formal Ви (ваш, можете, изаберите). Buttons: 2nd person singular imperative (Сачувај, Придружи се, Повежи се); permission names and status labels use verbal nouns (Шаптање, Избацивање).
+- Past tense about the user or a `{{name}}` takes both genders with "/ла": покренуо/ла, Повезан/а си, Да ли си мислио/ла. Prefer wording that avoids gender where it reads naturally (Покренуо/ла: {{наме}} or a noun phrase).
+- Latin script stays for product and service names, the terms under "Words that stay in English", key names (Ctrl, Shift, Enter, Esc, Tab), unit symbols (ms, fps, kbit/s, MB), file and command names (`.mumble_plugin`, `/roll`, `net.http`) and the English menu paths of macOS, which has no Serbian UI. A Serbian case ending on a Latin name is attached with a hyphen in Cyrillic: Mumcord-а, Mumble-у, GitHub-у, FreeBSD-у.
+- The feature badge "Beta" is written "Бета", in Cyrillic like Bulgarian.
+- Plurals: `_one` (1, 21, 31 …), `_few` (2–4, 22–24 …) and `_other` (0, 5–20, 25 …), the same rule as Croatian; write `{{count}}` in every form: {{цоунт}} порука / {{цоунт}} поруке / {{цоунт}} порука, {{цоунт}} канал / {{цоунт}} канала / {{цоунт}} канала.
+- Quotation marks „…“; a menu path keeps the names in the nominative: у Подешавања → Приватност.
+
+| English                       | Serbian                                                       | Note                                                 |
+| ----------------------------- | ------------------------------------------------------------- | ---------------------------------------------------- |
+| channel                       | канал                                                         |                                                      |
+| sub-channel                   | потканал                                                      |                                                      |
+| server                        | сервер                                                        | never послужитељ                                     |
+| server browser                | прегледач сервера                                             |                                                      |
+| screen share                  | дељење екрана                                                 | екран, never заслон                                  |
+| share your screen             | Подели екран                                                  |                                                      |
+| camera                        | камера                                                        |                                                      |
+| watch party                   | заједничко гледање                                            |                                                      |
+| player                        | плејер                                                        |                                                      |
+| playlist                      | листа за репродукцију                                         |                                                      |
+| plugin                        | додатак                                                       |                                                      |
+| media area (stage)            | медијска област                                               |                                                      |
+| whisper                       | шапат (noun), шаптање (permission), Шапни (button)            | shout: викање, Викни                                 |
+| Push-to-talk                  | Push-to-talk                                                  | stays English; тастер за Пусх-то-талк                |
+| voice activity                | гласовна активност                                            |                                                      |
+| mute                          | Искључи микрофон (self) / Утишај (others)                     | state микрофон искључен / утишан/а                   |
+| deafen                        | Искључи звук                                                  | state звук искључен; server: Искључи звук на серверу |
+| friend                        | пријатељ                                                      |                                                      |
+| friend request / chat request | захтев за ћаскање                                             |                                                      |
+| direct / private message      | приватна порука                                               |                                                      |
+| message                       | порука                                                        |                                                      |
+| edited                        | измењено                                                      | the marker on an edited message, in brackets         |
+| notification                  | обавештење                                                    | not обавијест                                        |
+| settings                      | подешавања                                                    | not поставке                                         |
+| profile                       | профил                                                        |                                                      |
+| avatar                        | аватар                                                        |                                                      |
+| badge                         | значка                                                        |                                                      |
+| overlay                       | оверлеј                                                       | оверлеј у игри                                       |
+| join                          | Придружи се                                                   | entering a channel: уђи у канал; permission Улазак   |
+| leave                         | Напусти                                                       | Изађи из for views (full screen) and voice           |
+| connect                       | Повежи се                                                     | state повезан/а                                      |
+| disconnect                    | Прекини везу                                                  | state веза прекинута                                 |
+| certificate                   | сертификат                                                    | not цертификат                                       |
+| fingerprint                   | отисак                                                        |                                                      |
+| ban                           | Забрани (verb), забрана (noun)                                |                                                      |
+| kick                          | Избаци                                                        |                                                      |
+| move                          | Премести                                                      |                                                      |
+| nickname / username           | надимак / корисничко име                                      |                                                      |
+| register                      | Региструј се                                                  | state регистрован/а                                  |
+| admin                         | администратор / Администрација (menu)                         |                                                      |
+| permission                    | дозвола                                                       |                                                      |
+| invite                        | позивница (noun), Позови (verb)                               |                                                      |
+| tray                          | системска трака                                               |                                                      |
+| pin                           | Закачи / Откачи                                               |                                                      |
+| emoji                         | емоџи                                                         |                                                      |
+| file / folder                 | датотека / фасцикла                                           |                                                      |
+| upload / download             | отпремање / преузимање                                        |                                                      |
+| stream                        | пренос                                                        |                                                      |
+| viewer                        | гледалац                                                      | image viewer: прегледач слика                        |
+| live                          | уживо                                                         |                                                      |
+| chat                          | ћаскање                                                       | verb ћаскати                                         |
+| mention                       | помињање                                                      |                                                      |
+| follow                        | Прати                                                         | state Пратиш                                         |
+| repository                    | репозиторијум                                                 |                                                      |
+| install / update              | Инсталирај / Ажурирај                                         | nouns инсталација, ажурирање                         |
+| volume                        | јачина звука                                                  |                                                      |
+| noise suppression             | потискивање шума                                              |                                                      |
+| echo cancellation             | поништавање еха                                               |                                                      |
+| hotkey / shortcut             | пречица                                                       | not пречац                                           |
+| key (keyboard)                | тастер                                                        | not типка                                            |
+| options                       | опције                                                        |                                                      |
+| reset                         | Врати на подразумевано (settings) / Поништи (avatar, comment) |                                                      |
+| default                       | подразумевано                                                 |                                                      |
+| full screen                   | цео екран                                                     |                                                      |
+| online / offline              | на мрежи / ван мреже                                          |                                                      |
+| relay                         | релеј                                                         | бот релеја                                           |
+| peer-to-peer                  | равноправна веза                                              | the short form P2P stays                             |
+| end-to-end encrypted          | шифровано с краја на крај                                     |                                                      |
+| account                       | налог                                                         | not рачун                                            |
+| history                       | историја                                                      | not повијест                                         |
+| save / cancel / delete        | Сачувај / Откажи / Избриши                                    | clear history or cache: Обриши                       |
+| Do Not Disturb                | Не узнемиравај                                                |                                                      |
+| read aloud                    | читање наглас                                                 |                                                      |
+| identity                      | идентитет                                                     |                                                      |
+| anti-cheat                    | заштита од варања                                             |                                                      |
+
 ### Svenska (sv)
 
 Register: informal "du/dig/din" everywhere (no "ni"), gender-neutral "personen"/"hen" instead of "han". Buttons: imperative verb ("Gå med", "Spara", "Bannlys"), never infinitive ("Bannlysa") or present tense ("Bannlyser").
