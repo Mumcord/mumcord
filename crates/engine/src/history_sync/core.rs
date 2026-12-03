@@ -8,7 +8,9 @@
 //! subtract what is already stored (±1 s, see [`super::hash`]), assign every missing hash to
 //! exactly one holder (spread evenly) and fetch it (`get`). Received messages are checked
 //! against the requested hashes, sanitized, deduplicated again (by hash, and by sender and
-//! text within [`SKEW_MS`] for clients with skewed clocks) and inserted. When a holder drops
+//! text within [`SKEW_MS`] for clients with skewed clocks) and inserted. The message times
+//! of a holder whose clock (sent with its summary) is off are first corrected to the own
+//! clock, for the comparison and for storing (see [`clock_offset`]). When a holder drops
 //! out mid-transfer, the messages it still owed are fetched from another holder that has
 //! them (after asking it for a fresh hash list).
 //!
@@ -68,6 +70,12 @@ pub const MAX_AGE_MS: i64 = 7 * 24 * 60 * 60 * 1000;
 /// Messages with the same channel, sender and text stamped at most this far apart are the
 /// same message: clients stamp messages with their own clocks, which may be off by seconds.
 pub const SKEW_MS: i64 = 5000;
+/// A holder's clock within this of the own one is left alone: the content hashes already
+/// match copies stamped in neighbouring seconds.
+const CLOCK_TOLERANCE_MS: i64 = 1000;
+/// A holder's clock off by more than this is not used: no message that old is synced, so the
+/// clock is broken rather than skewed.
+const MAX_CLOCK_OFFSET_MS: i64 = MAX_AGE_MS;
 /// How long summaries are collected after asking.
 pub const DISCOVER_MS: i64 = 1500;
 /// A holder that stops sending its hash list for this long is given up.
@@ -302,7 +310,8 @@ enum Stage {
     Discover {
         req: u32,
         until: UnixMillis,
-        offers: Vec<(u32, u32)>,
+        /// Session, message count and clock offset (see [`clock_offset`]) of each holder.
+        offers: Vec<(u32, u32, i64)>,
     },
     Transfer {
         holders: Vec<Holder>,
@@ -365,6 +374,8 @@ impl Known {
 struct Holder {
     session: u32,
     req: u32,
+    /// How far its clock is ahead of the own one (see [`clock_offset`]).
+    offset: i64,
     deadline: UnixMillis,
     state: HolderState,
     /// Its latest complete hash list, to find a replacement for a holder that dropped out.
@@ -982,29 +993,36 @@ impl Core {
         };
         let mut offers = std::mem::take(offers);
         let (channel, key, from, to) = (*channel, key.clone(), *from, *to);
-        offers.sort_by_key(|&(session, count)| (std::cmp::Reverse(count), session));
+        offers.sort_by_key(|&(session, count, _)| (std::cmp::Reverse(count), session));
         offers.truncate(MAX_HOLDERS);
         if offers.is_empty() {
             self.finish();
             return;
         }
+        // Corrected times of a skewed holder may fall outside the requested range.
+        let spread = offers
+            .iter()
+            .map(|&(_, _, offset)| offset.abs())
+            .max()
+            .unwrap_or(0);
         // Fast holders first: what they deliver is not asked from the slow ones (FR-16.17).
-        let mut offers: Vec<(u32, u32, bool)> = offers
+        let mut offers: Vec<(u32, u32, i64, bool)> = offers
             .into_iter()
-            .map(|(session, count)| (session, count, env.fast_capable(session)))
+            .map(|(session, count, offset)| (session, count, offset, env.fast_capable(session)))
             .collect();
-        offers.sort_by_key(|&(_, _, fast)| !fast);
-        let known = known_messages(env, &key, from, to);
-        let first = offers.first().map(|&(session, _, fast)| (session, fast));
+        offers.sort_by_key(|&(_, _, _, fast)| !fast);
+        let known = known_messages(env, &key, from, to, spread);
+        let first = offers.first().map(|&(session, _, _, fast)| (session, fast));
         let name = first
             .and_then(|(session, _)| self.peers.get(&session))
             .map(|p| p.name.clone());
         let fast = first.is_some_and(|(_, fast)| fast);
         let holders = offers
             .into_iter()
-            .map(|(session, count, fast)| Holder {
+            .map(|(session, count, offset, fast)| Holder {
                 session,
                 req: 0,
+                offset,
                 deadline: now,
                 state: HolderState::Waiting { fast },
                 list: Vec::new(),
@@ -1239,6 +1257,7 @@ impl Core {
                 req,
                 channel,
                 count,
+                now: holder_now,
                 ..
             } => {
                 if let Some(Job {
@@ -1249,9 +1268,9 @@ impl Core {
                     && *r == req
                     && *c == channel
                     && count > 0
-                    && !offers.iter().any(|&(s, _)| s == sender)
+                    && !offers.iter().any(|&(s, _, _)| s == sender)
                 {
-                    offers.push((sender, count));
+                    offers.push((sender, count, clock_offset(holder_now, now)));
                 }
             }
             Packet::Hashes {
@@ -1369,9 +1388,14 @@ impl Core {
         };
         // The user may have cleared the channel while this sync was running.
         let from = cleared_floor(env, &job.key).map_or(job.from, |f| f.max(job.from));
-        let Stage::Transfer { known, .. } = &mut job.stage else {
+        let Stage::Transfer { known, holders, .. } = &mut job.stage else {
             return wanted;
         };
+        // The same for both protocols: the offset comes from the holder's `avail`.
+        let offset = holders
+            .iter()
+            .find(|h| h.session == sender)
+            .map_or(0, |h| h.offset);
         let mut accepted: Vec<(Hash, NewChatMessage)> = Vec::new();
         let mut fetch: Vec<ImageRef> = Vec::new();
         // Text keys of this batch join `known` only afterwards: one holder's repeated
@@ -1412,7 +1436,20 @@ impl Core {
                 known.hashes.insert(hash, m.ts.clamp(job.from, job.to - 1));
                 continue;
             }
-            if known.contains(&hash, &content) {
+            // The holder's hashes use its clock; what is here uses the own one.
+            let sent_at = m.ts - offset;
+            // A holder whose clock runs ahead must not bring back what was cleared.
+            if sent_at < from {
+                known.hashes.insert(hash, m.ts.clamp(job.from, job.to - 1));
+                continue;
+            }
+            let content = Content { sent_at, ..content };
+            let own_hash = if refs.is_empty() {
+                content_hash(&content)
+            } else {
+                hash
+            };
+            if known.contains(&own_hash, &content) {
                 known.hashes.entry(hash).or_insert(m.ts);
                 // The copy here may still lack its images: a failed fetch is retried now.
                 fetch.extend(refs);
@@ -1422,11 +1459,11 @@ impl Core {
                 for variant in variants(&content) {
                     known.hashes.insert(variant, m.ts);
                 }
-            } else {
-                known.hashes.insert(hash, m.ts);
             }
+            // The holder's list uses its own clock: paging must find the message there too.
+            known.hashes.insert(hash, m.ts);
             fetch.extend(refs);
-            texts.push((text_key(&content), m.ts));
+            texts.push((text_key(&content), sent_at));
             let Some(name) = crate::web::meta::clean(&m.n, MAX_NAME) else {
                 continue;
             };
@@ -1436,7 +1473,7 @@ impl Core {
                     conversation: Conversation::Channel(job.key.clone()),
                     sender_name: name,
                     sender_cert_hash: m.h,
-                    sent_at: m.ts,
+                    sent_at,
                     body: sanitize_message_html(&m.b),
                 },
             ));
@@ -1583,6 +1620,7 @@ impl Core {
                 count: u32::try_from(summary.count).unwrap_or(u32::MAX),
                 oldest,
                 newest,
+                now: Some(now),
             },
         );
     }
@@ -1963,13 +2001,20 @@ fn cleared_floor(env: &impl Env, key: &str) -> Option<UnixMillis> {
     }
 }
 
-/// The stored messages around `[from, to)`.
-fn known_messages(env: &impl Env, key: &str, from: UnixMillis, to: UnixMillis) -> Known {
+/// The stored messages around `[from, to)`, widened by `spread` for skewed holder clocks.
+fn known_messages(
+    env: &impl Env,
+    key: &str,
+    from: UnixMillis,
+    to: UnixMillis,
+    spread: i64,
+) -> Known {
+    let margin = SKEW_MS + 1000 + spread;
     let rows = env.store().messages_between(
         env.server_id(),
         &Conversation::Channel(key.to_owned()),
-        from - SKEW_MS - 1000,
-        to.saturating_add(SKEW_MS + 1000),
+        from - margin,
+        to.saturating_add(margin),
         MAX_KNOWN,
     );
     let mut known = Known::default();
@@ -1992,6 +2037,22 @@ fn known_messages(env: &impl Env, key: &str, from: UnixMillis, to: UnixMillis) -
         }
     }
     known
+}
+
+/// How far a holder's clock is ahead of the own one (negative: behind), from the clock
+/// `holder_now` it sent with its summary, received at `now`. Includes the summary's way through
+/// the server, far below [`SKEW_MS`]. 0 for holders that send no clock, for clocks within
+/// [`CLOCK_TOLERANCE_MS`] and for clocks off by more than [`MAX_CLOCK_OFFSET_MS`].
+fn clock_offset(holder_now: Option<UnixMillis>, now: UnixMillis) -> i64 {
+    let Some(holder_now) = holder_now else {
+        return 0;
+    };
+    let offset = holder_now.saturating_sub(now);
+    if (CLOCK_TOLERANCE_MS + 1..=MAX_CLOCK_OFFSET_MS).contains(&offset.saturating_abs()) {
+        offset
+    } else {
+        0
+    }
 }
 
 fn is_cert_hash(value: &str) -> bool {

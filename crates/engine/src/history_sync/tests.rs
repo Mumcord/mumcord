@@ -106,6 +106,8 @@ struct Node {
     /// Answers as if every request reached back the full week, like a client that ignores
     /// the requested range.
     ignores_from: bool,
+    /// How far this client's clock is ahead of the server's (negative: behind).
+    clock: i64,
 }
 
 /// Clients by session plus a clock; [`Net::run`] ticks everyone and forwards packets.
@@ -132,8 +134,17 @@ fn cert(session: u32) -> String {
 
 impl Net {
     fn new(sessions: &[u32]) -> Self {
+        Self::with_clocks(sessions, &[])
+    }
+
+    /// Like [`Net::new`], with the clocks of some clients off by (session, ms).
+    fn with_clocks(sessions: &[u32], clocks: &[(u32, i64)]) -> Self {
         let mut nodes = BTreeMap::new();
         for &session in sessions {
+            let clock = clocks
+                .iter()
+                .find(|&&(s, _)| s == session)
+                .map_or(0, |&(_, ms)| ms);
             let dir = tempfile::tempdir().expect("tempdir");
             let store = Store::open(dir.path()).expect("store");
             store.set_ref_key_fn(super::v2::refkeys::store_ref_key);
@@ -151,7 +162,7 @@ impl Net {
             nodes.insert(
                 session,
                 Node {
-                    core: Core::new(session, START),
+                    core: Core::new(session, START + clock),
                     env: TestEnv {
                         _dir: dir,
                         store: Mutex::new(store),
@@ -170,6 +181,7 @@ impl Net {
                     events: Vec::new(),
                     fetches: Vec::new(),
                     ignores_from: false,
+                    clock,
                 },
             );
         }
@@ -202,7 +214,7 @@ impl Net {
                 Some(&cert),
                 inside,
                 listening.iter().copied(),
-                self.now,
+                self.now + node.clock,
             );
             node.events.extend(node.core.take_events());
         }
@@ -224,7 +236,9 @@ impl Net {
     ) -> Result<(), RequestError> {
         let now = self.now;
         let node = self.node(session);
-        let result = node.core.request(&node.env, channel, before, now);
+        let result = node
+            .core
+            .request(&node.env, channel, before, now + node.clock);
         node.events.extend(node.core.take_events());
         result
     }
@@ -278,7 +292,8 @@ impl Net {
                     }),
                     _ => data.to_vec(),
                 };
-                node.core.on_packet(&node.env, from, &data, self.now);
+                node.core
+                    .on_packet(&node.env, from, &data, self.now + node.clock);
                 node.events.extend(node.core.take_events());
                 node.fetches.extend(node.core.take_image_fetches());
             }
@@ -293,15 +308,16 @@ impl Net {
             let mut sent = Vec::new();
             let mut asks = Vec::new();
             for (&session, node) in &mut self.nodes {
+                let now = self.now + node.clock;
                 // The server answers PermissionQueries before later plugin data.
                 let queried = std::mem::take(&mut *node.env.queried.lock().expect("queried"));
                 for channel in queried {
                     let enter = !node.env.no_entry.contains(&channel);
-                    node.core.own_permissions(channel, enter, self.now);
+                    node.core.own_permissions(channel, enter, now);
                 }
-                node.core.tick(&node.env, self.now);
+                node.core.tick(&node.env, now);
                 node.events.extend(node.core.take_events());
-                for (to, data) in node.core.take_outgoing(self.now) {
+                for (to, data) in node.core.take_outgoing(now) {
                     sent.push((session, to, data));
                 }
                 for ask in node.core.take_fast_asks() {
@@ -620,6 +636,7 @@ fn unsolicited_and_tampered_data_is_ignored() {
             count: 5,
             oldest: 0,
             newest: 1,
+            now: None,
         }])
     {
         net.deliver(1, &[2], &wire::encode(&packet));
@@ -756,6 +773,64 @@ fn skewed_holders_deliver_each_message_once_but_keep_repeats() {
         "one copy each, the repeat kept"
     );
     assert_eq!(net.stored(2, LOBBY).len(), 4);
+}
+
+#[test]
+fn a_holder_with_a_slow_clock_brings_no_duplicates_and_its_times_are_corrected() {
+    // Holder 1's clock runs 19.5 s slow: every message it holds is stamped 19.5 s earlier
+    // than the joiner's copy of it, far beyond `SKEW_MS`.
+    const SLOW: i64 = -19_500;
+    let mut net = Net::with_clocks(&[1, 2], &[(1, SLOW)]);
+    net.place(1, &[LOBBY]);
+    let t = START - 60_000;
+    net.hold(1, LOBBY, 9, t + SLOW, "seen by both");
+    net.hold(2, LOBBY, 9, t, "seen by both");
+    net.hold(1, LOBBY, 9, t + 20_000 + SLOW, "only at 1");
+
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+
+    assert_eq!(bodies(&net.synced(2)), ["only at 1"]);
+    let stored = net.stored(2, LOBBY);
+    let mut got: Vec<&str> = stored.iter().map(|(_, body)| body.as_str()).collect();
+    got.sort_unstable();
+    assert_eq!(got, ["only at 1", "seen by both"]);
+    let (at, _) = stored
+        .iter()
+        .find(|(_, body)| body == "only at 1")
+        .expect("synced message");
+    // Stored by the joiner's clock (give or take the summary's way through the server).
+    assert!((at - (t + 20_000)).abs() <= 1_000, "stored at {at}");
+}
+
+#[test]
+fn holders_with_different_clocks_deliver_each_message_once() {
+    // Holder 1's clock runs 30 s fast, holder 3's is right; the joiner missed everything.
+    let mut net = Net::with_clocks(&[1, 2, 3], &[(1, 30_000)]);
+    net.place(1, &[LOBBY]);
+    net.place(3, &[LOBBY]);
+    let t = START - 120_000;
+    for (i, body) in ["a", "b", "ok", "ok"].iter().enumerate() {
+        let at = t + i64::try_from(i).unwrap_or(0) * 10_000;
+        net.hold(1, LOBBY, 9, at + 30_000, body);
+        net.hold(3, LOBBY, 9, at, body);
+    }
+
+    net.place(2, &[LOBBY]);
+    net.run(15_000);
+
+    let mut got: Vec<(UnixMillis, String)> = net.stored(2, LOBBY);
+    got.sort_unstable();
+    let bodies: Vec<&str> = got.iter().map(|(_, body)| body.as_str()).collect();
+    assert_eq!(
+        bodies,
+        ["a", "b", "ok", "ok"],
+        "one copy each, the repeat kept"
+    );
+    for (i, (at, _)) in got.iter().enumerate() {
+        let expected = t + i64::try_from(i).unwrap_or(0) * 10_000;
+        assert!((at - expected).abs() <= 1_000, "{at} instead of {expected}");
+    }
 }
 
 #[test]
@@ -1557,6 +1632,7 @@ fn proofs_go_only_to_holders_inside_the_channel() {
         count: 5,
         oldest: START - 9000,
         newest: START - 1000,
+        now: None,
     });
     net.deliver(9, &[2], &offer);
     net.run(2000);
