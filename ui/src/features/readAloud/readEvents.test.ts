@@ -17,7 +17,7 @@ import { resetReadAloudStore, setReadAloudSettings, setReadAloudStatus } from ".
 type ServerListener = (serverId: number, change: ServerChange, state: ServerState) => void;
 
 const world = vi.hoisted(() => ({
-  voiceServer: 1,
+  voiceServer: null as number | null,
   serverListener: null as ServerListener | null,
   activityListener: null as ((event: ActivityEvent) => void) | null,
   state: null as unknown as ServerState,
@@ -212,7 +212,10 @@ describe("server and system messages", () => {
 });
 
 describe("connectionEvent", () => {
-  const lost = { state: "disconnected", error: { code: "network", message: "x" } } as const;
+  const lost = {
+    state: "disconnected",
+    error: { code: "serverUnreachable", message: "x" },
+  } as const;
   it("tells lost, back, kicked and banned apart and ignores a requested disconnect", () => {
     expect(connectionEvent("connected", lost as ConnectionState)).toBe("lost");
     expect(connectionEvent("connected", { state: "disconnected", error: null })).toBeNull();
