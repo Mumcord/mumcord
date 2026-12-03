@@ -1656,6 +1656,8 @@ export const events = {
 	positionalStatusChanged: makeEvent<PositionalStatusChanged, PositionalStatusChanged>("positional-status-changed"),
 	positionalViewerUpdated: makeEvent<PositionalViewerUpdated, PositionalViewerUpdated>("positional-viewer-updated"),
 	readAloudChanged: makeEvent<ReadAloudChanged, ReadAloudChanged>("read-aloud-changed"),
+	recordingChanged: makeEvent<RecordingChanged, RecordingChanged>("recording-changed"),
+	recordingSaved: makeEvent<RecordingSaved, RecordingSaved>("recording-saved"),
 	relayChanged: makeEvent<RelayChanged, RelayChanged>("relay-changed"),
 	remoteControlNotice: makeEvent<RemoteControlNotice, RemoteControlNotice>("remote-control-notice"),
 	remoteControlState: makeEvent<RemoteControlState, RemoteControlState>("remote-control-state"),
@@ -3158,7 +3160,9 @@ export type HotkeyAction = { kind: "toggleMute" } | { kind: "toggleDeafen" } | {
 /**  Switches positional audio on or off (FR-25.20). */
 { kind: "togglePositional" } | 
 /**  Opens the positional audio viewer, or closes it when open (FR-25.22). */
-{ kind: "openPositionalViewer" } | { kind: "openQuickSettings" } | { kind: "openMumcord" };
+{ kind: "openPositionalViewer" } | { kind: "openQuickSettings" } | { kind: "openMumcord" } | 
+/**  Starts a call recording with the saved defaults, or stops it (FR-26.37). */
+{ kind: "toggleRecording" };
 
 export type HotkeyCheck = {
 	/**  The key in the stored form, e.g. `"Ctrl+Shift+D"`. */
@@ -5404,6 +5408,55 @@ export type ReadAloudStatus = {
 	silenced: ReadAloudSilenced | null,
 };
 
+/**  A recording runs (sent on change and once per second); `status` is `null` when none runs. */
+export type RecordingChanged = {
+	status: RecordingStatus | null,
+};
+
+/**  Why a recording ended. */
+export type RecordingEnd = { kind: "stopped" } | 
+/**  "The recording stopped because the drive is almost full. It was saved." */
+{ kind: "lowSpace" } | 
+/**  "The recording stopped: {reason}. The part recorded so far is in the folder." */
+{ kind: "writeError"; reason: string } | 
+/**  "The server does not allow recording. The recording so far was saved." */
+{ kind: "serverRefused" };
+
+/**  File format of call recordings (spec 26). */
+export type RecordingFormat = "opus" | "wav";
+
+/**  A recording ended and was saved (FR-26.35). */
+export type RecordingSaved = {
+	end: RecordingEnd,
+	/**  Name of the folder the file is in, for "Saved to {folder}". */
+	folderName: string,
+	channel: string,
+	durationMs: number | null,
+	bytes: number | null,
+	files: number,
+	/**  Some audio could not be saved because the drive was too slow. */
+	lostAudio: boolean,
+};
+
+/**  Why a recording did not start; the UI shows the matching message. */
+export type RecordingStartFailure = { kind: "notInVoice" } | 
+/**  "This server does not allow recording." */
+{ kind: "notAllowed" } | { kind: "alreadyRecording" } | 
+/**  "Not enough free space in the recordings folder." */
+{ kind: "lowSpace" } | 
+/**  The folder cannot be created or written; shown under the folder field (FR-26.38). */
+{ kind: "folder"; reason: string };
+
+export type RecordingStatus = {
+	/**  Milliseconds since the start (fits a number for 285 000 years). */
+	elapsedMs: number | null,
+	bytes: number | null,
+	/**  "Some audio could not be saved: the drive is too slow." stays until the end. */
+	slowDisk: boolean,
+	/**  "Reconnecting…": the connection is lost, the recording continues. */
+	reconnecting: boolean,
+};
+
 /**
  *  A plugin refused before it was stored, as Diagnostics lists it. Carries only the id or folder
  *  name, the fixed reason and the time, never the plugin's own text.
@@ -5566,6 +5619,12 @@ export type RemoteNoticeKind =
 "undeafened" | 
 /**  "Remote push-to-talk was stopped after {duration}". */
 "talkLimit";
+
+/**  A recording that was interrupted by a crash and has been repaired (FR-26.29). */
+export type RepairedRecording = {
+	/**  Local start time, e.g. `2026-12-03 14:05`. */
+	started: string,
+};
 
 /**  What the Add dialog shows before the user confirms (FR-6.74). */
 export type RepositoryPreview = {
