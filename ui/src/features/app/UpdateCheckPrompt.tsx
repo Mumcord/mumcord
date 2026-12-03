@@ -113,7 +113,9 @@ export function UpdateCheckPrompt({ api = engineApi }: { api?: UpdateCheckPrompt
       <h2 id={titleId} className="app-dialog__title">
         {t("updateCheck.title")}
       </h2>
-      <p id={descriptionId}>{t("updateCheck.description")}</p>
+      <p id={descriptionId}>
+        {t("updateCheck.description")} {t("updateCheck.companions")}
+      </p>
       {failed && (
         <p role="alert" className="app-dialog__error">
           {t("updateCheck.failed")}

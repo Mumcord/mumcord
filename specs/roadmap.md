@@ -18,6 +18,8 @@ of the specs and what has shipped.
 | Epic 4.1 — File sharing, camera, screen-share upgrade, plugin platform 1.1 | `07-file-sharing-screenshare-*`, `08-camera-sharing-*`, `09-plugin-platform-1-1-*` | Released (0.7.0) |
 | Epic 4 — Admin features | `10-admin-moderation-*` | In progress (0.7.x → 0.8.0) |
 | Activity log | `11-activity-log-*` | Released (0.7.2) |
+| History sync v2 — fast link, paging beyond 7 days, search, changes list | `16-history-sync-v2-*` | Specified, open questions with the product owner (0.11.0) |
+| Edit and delete your own chat messages | `21-edit-delete-messages-*` | Specified, open questions with the product owner; builds on history sync v2 |
 | Epic 5 — Android and iOS | `05-mobile-app-*` | In progress: Android functionally complete (draft PR Mumcord/mumcord-mobile#29), iOS paused at about 55 % |
 | Epic 6 — Release and distribution (store listings) | — | Later |
 
@@ -58,6 +60,50 @@ of the specs and what has shipped.
   plugin web pages (0.8.0).
 - `14-hwcodec-crate-specification.md` — the video encoders and decoders as the standalone
   open-source crate `hwcodec` (0.9.0). With brainstorming and tasks. Lives in its own repository.
+- `17-channel-listening-specification.md` — listening to another channel's voice without
+  joining it, a volume per listened channel and lowering listened channels while the own channel
+  talks (0.11.0; issues #873 and #863). Built in three phases.
+- `18-companion-update-notice-specification.md` — tells server admins when the optional companions
+  Mumbot and Mumpeer on their server are outdated (issue #962, planned for 0.11.0). Mumcord only
+  informs; it never updates a companion.
+- `19-mumble-plugins-specification.md` — third-party Mumble plugins: native libraries for the
+  official client's plugin interface, run in helper processes, installed only from a file after
+  explicit consent; kept strictly apart from the sandboxed Mumcord plugins (issue #869, 0.11.0,
+  built in phases A to C).
+- `20-system-echo-reference-specification.md` — keeping other applications' sound (music, videos,
+  games) out of the microphone: the echo canceller also gets the sound of the output device as
+  its reference (issue #900, milestone 0.11.0). Linux with PipeWire and Windows; macOS 14.2 or
+  newer after a feasibility check; opt-in.
+- `22-text-to-speech-specification.md` — "Read aloud": reads new chat messages and selected events
+  with the voices installed in the operating system, offline, off by default (issue #861,
+  milestone 0.11.0, built in phases A to C). Supersedes the "no text-to-speech" decision of
+  `01-foundation-specification.md` (FR-1.27, AC-1.24).
+- `16-history-sync-v2-specification.md` — history sync v2 (0.11.0): chat history over the direct
+  or relayed link, paging beyond 7 days, search on the holder, and the changes list for the later
+  edit/delete feature. Needs matching work in mumbot and mumpeer.
+- `23-remote-control-specification.md` — remote control from scripts: `mumcord rpc` on the command
+  line (Mumble's command names) and a D-Bus interface on Linux and FreeBSD for mute, deafen,
+  push-to-talk, the window and the own status (issue #865, milestone 0.11.0, built in phases A
+  to C). Off by default, same user and same computer only, never over the network; opening the
+  microphone needs a second switch.
+- `21-edit-delete-messages-specification.md` — editing and deleting your own chat messages in
+  channel and private chats (issue #971): hidden notices between Mumcord clients, the rule for
+  whom a client believes, catching up through the changes list of spec 16, and the honest limit
+  that the original Mumble client keeps the original. Built in phases A to C; needs matching work
+  in mumbot (mumbot#91).
+- `25-positional-audio-viewer-specification.md` — positional audio: a viewer that shows where the
+  people you hear are around you (map, text list and your own raw game data), hotkeys to toggle
+  positional audio and open the viewer, and the checklist for leaving Beta (issue #868, milestone
+  0.11.0, built in phases A to C). Game plugins stay Beta until spec 19 phase D.
+- `24-context-actions-specification.md` — server-defined actions in the person, channel and server
+  menus (Mumble's context actions, issue #867, milestone 0.11.0): plain-text entries under a
+  "Server actions" heading, a click sends only the action and its target. Built in phases A to C:
+  a release of `mumble-client-protocol`, the menus, and E2E tests with Ice on the local test
+  server.
+- `26-call-recording-specification.md` — recording the call you are in, on your own computer
+  (issue #860, milestone 0.11.0, built in phases A to C): one mixed file (default) or one file
+  per person, Opus or WAV, never uploaded. Sets Mumble's `recording` flag so everyone sees a REC
+  marker, shows that marker for others too, and shows a one-time consent notice.
 
 ## Current state
 

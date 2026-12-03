@@ -41,6 +41,12 @@ function message(id: string, overrides: Partial<ChatMessage> = {}): ChatMessage 
     own: false,
     dismissedPreviews: [],
     syncedFrom: null,
+    passedOn: false,
+    editedAt: null,
+    deletedAt: null,
+    quoteKeys: [],
+    pending: null,
+    reported: null,
     file: null,
     ...overrides,
   };

@@ -117,6 +117,7 @@ async fn start(dir: &Path, who: &str) -> Client {
         connect_timeout: Duration::from_secs(10),
         port_mapping: false,
         allow_loopback: true,
+        ..P2pConfig::default()
     });
     let name = unique(who);
     let server = engine

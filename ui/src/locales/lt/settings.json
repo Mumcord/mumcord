@@ -18,7 +18,8 @@
     "hotkeys": "Spartieji klavišai",
     "plugins": "Papildiniai",
     "screenSharing": "Ekrano bendrinimas",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Įrašymas"
   },
   "sectionDescriptions": {
     "general": "Paleidimas, kalba, atnaujinimai ir prieinamumas.",
@@ -33,7 +34,8 @@
     "about": "Versija, pagalba ir sąrankos vedlys.",
     "plugins": "Papildiniai veikia izoliuotoje aplinkoje ir gauna tik tai, ką leidi. Jie niekada nemato tavo garso, failų ar sertifikato.",
     "screenSharing": "Ekrano bendrinimo kokybė, kodekas ir aparatinė įranga. Prieš pradedant bendrinti visada pasirenki, ką matys žiūrovai.",
-    "camera": "Tavo kamera, fono efektai ir tai, kaip matai kitų kameras. Kameros bendrinimui reikia serverio su mumpeer perdavimo mazgu."
+    "camera": "Tavo kamera, fono efektai ir tai, kaip matai kitų kameras. Kameros bendrinimui reikia serverio su mumpeer perdavimo mazgu.",
+    "recording": "Numatytieji skambučių įrašymo šiame kompiuteryje nustatymai."
   },
   "breadcrumb": "Nustatymai / {{section}}",
   "moreInfo": "Daugiau informacijos: {{topic}}",
@@ -53,7 +55,11 @@
     "externalContent": "įterpiniai paveikslėliai peržiūros",
     "fileSharing": "failai siųsti gauti atsisiųsti išsaugoti aplankas priedas zip",
     "screenSharing": "ekrano bendrinimas kokybė skiriamoji geba fps kodekas AV1 VP9 kodavimo įrenginys vaizdo plokštė",
-    "camera": "kamera internetinė kamera vaizdo įrašas fonas suliejimas virtualus fonas atspindys savo vaizdas"
+    "camera": "kamera internetinė kamera vaizdo įrašas fonas suliejimas virtualus fonas atspindys savo vaizdas",
+    "echoReference": "aidas muzika garsiakalbiai kolonėlės kitos programos sistemos garsas loopback",
+    "recording": "įrašyti įrašymas skambutis tinklalaidė podcast išsaugoti garsas failas opus wav",
+    "readAloud": "skaitymas balsu kalba balsas teksto vertimas į kalbą ekrano skaitytuvas TTS text to speech",
+    "remoteControl": "nuotolinis valdymas komandų eilutė rpc scenarijus Stream Deck"
   },
   "search": {
     "label": "Ieškoti nustatymų",
@@ -189,6 +195,9 @@
     "duckingHint": "Bendros peržiūros vaizdo įrašo ir ekrano bendrinimo garsas prityla, kai kas nors tavo balso kanale kalba.",
     "duckingLevel": "Pritildytas garsumas",
     "duckingLevelValue": "{{percent}} %",
+    "listenedChannels": "Klausomi kanalai",
+    "listenLevel": "Lygis, kai mano kanale kalbama",
+    "listenLevelHint": "Klausomi kanalai, kuriuose įjungta „Pritildyti, kai mano kanale kalbama“, nukrenta iki šios savo garsumo dalies.",
     "lowLatency": "Mažos delsos režimas",
     "lowLatencyHint": "Muzikuoti kartu realiuoju laiku",
     "lowLatencyWarningTitle": "Stabilumą iškeičia į greitį",
@@ -241,6 +250,20 @@
     "detectorHint": "Balso aktyvumas atpažįsta kalbą su RNNoise modeliu; jis nekeičia tavo garso.",
     "echoCancellation": "Aido slopinimas",
     "echoCancellationHint": "Neleidžia kitiems girdėti savęs, kai naudoji garsiakalbius.",
+    "echoReference": "Šalinti ir kitų programų garsą",
+    "echoReferenceHint": "Neleidžia per tavo garsiakalbius grojančiai muzikai, vaizdo įrašams ir žaidimams patekti į tavo mikrofoną. Mumcord klausosi tavo kompiuterio garso tik tam, kad jį atimtų. Jis niekada nesiunčiamas, neįrašomas ir nesaugomas. Su ausinėmis to nereikia.",
+    "echoReferenceStatus": {
+      "active": "Veikia",
+      "startsOnConnect": "Pradės veikti, kai prisijungsi",
+      "fallback": "Šiuo metu neveikia. Šalinamas tik paties Mumcord garsas. Mumcord bando toliau.",
+      "permissionNeeded": "macOS to dar neleido.",
+      "needsEchoCancellation": "Reikia aido slopinimo.",
+      "lowLatency": "Neprieinama mažos delsos režime.",
+      "noPipewire": "Reikia PipeWire. Su ausinėmis tau to nereikia.",
+      "osTooOld": "Reikia macOS 14.2 arba naujesnės. Su ausinėmis tau to nereikia.",
+      "freebsd": "Neprieinama FreeBSD sistemoje. Su ausinėmis tau to nereikia.",
+      "unsupported": "Šioje sistemoje dar neprieinama. Su ausinėmis tau to nereikia."
+    },
     "autoGain": "Automatinis garsumas",
     "connecting": "Prisijungimas",
     "connectMuted": "Jungtis nutildytu mikrofonu, kol prisijungsiu prie kanalo",
@@ -325,7 +348,8 @@
       "savedStatus": "Išsaugota.",
       "nameMissing": "Pavadink tikslą.",
       "receiversMissing": "Pasirink bent vieną žmogų arba kanalą."
-    }
+    },
+    "useRemoteControl": "Tavo darbalaukis nesiūlo programoms visuotinių sparčiųjų klavišų. Vietoj to gali susieti darbalaukio spartųjį klavišą su Mumcord nuotoliniu valdymu."
   },
   "history": {
     "title": "Žinučių istorija",
@@ -438,7 +462,9 @@
     "announcements": "Ekrano skaitytuvo pranešimai",
     "announcementsHint": "Tavo ekrano skaitytuvas perskaito tokius įvykius kaip žmonių prisijungimas, išėjimas ar kalbėjimo pradžia.",
     "skipLinks": "Praleidimo nuorodos",
-    "skipLinksHint": "Nuorodos lango pradžioje, kurios paspaudus Tab iškart nukelia į pokalbį ar kanalų sąrašą."
+    "skipLinksHint": "Nuorodos lango pradžioje, kurios paspaudus Tab iškart nukelia į pokalbį ar kanalų sąrašą.",
+    "readAloud": "Skaitymas balsu — Mumcord gali skaityti žinutes ir įvykius sistemos balsu.",
+    "openReadAloud": "Atidaryti skaitymo balsu nustatymus"
   },
   "language": {
     "title": "Kalba",
@@ -687,23 +713,282 @@
     "sourceGame": "Pozicijos iš: {{source}} – {{game}}",
     "source": "Pozicijos iš: {{source}}",
     "none": "Žaidimo neaptikta",
-    "betaHint": "Rezultatai priklauso nuo žaidimo ir jo papildinių palaikymo."
+    "betaHint": "Rezultatai priklauso nuo žaidimo ir jo papildinių palaikymo.",
+    "showViewer": "Rodyti rodinį",
+    "changeHotkey": "Keisti…",
+    "announceOn": "Pozicinis garsas įjungtas",
+    "announceOff": "Pozicinis garsas išjungtas",
+    "viewer": {
+      "title": "Pozicinis garsas",
+      "close": "Uždaryti rodinį",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "Netoliese · {{inRange}} iš {{total}} pasiekiamumo ribose",
+      "direction": {
+        "ahead": "priekyje",
+        "aheadRight": "priekyje dešinėje",
+        "right": "dešinėje",
+        "behindRight": "už nugaros dešinėje",
+        "behind": "už nugaros",
+        "behindLeft": "už nugaros kairėje",
+        "left": "kairėje",
+        "aheadLeft": "priekyje kairėje"
+      },
+      "height": {
+        "above": "{{direction}}, aukščiau",
+        "below": "{{direction}}, žemiau"
+      },
+      "talking": "Kalba · {{direction}}",
+      "stale": "{{direction}} · Paskutinį kartą girdėta prieš {{seconds}} s",
+      "outOfRange": "Už pasiekiamumo ribų",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Tu",
+      "front": "Priekis",
+      "orientation": "Žemėlapio orientacija",
+      "facingUp": "Žvilgsnis į viršų",
+      "northUp": "Šiaurė viršuje",
+      "range": "Pasiekiamumas: pilnas garsumas iki {{min}} m, tyla toliau nei {{max}} m",
+      "legendCone": "Kūgis = tavo žvilgsnis",
+      "legendRing": "Žiedas = kalba",
+      "off": "Pozicinis garsas išjungtas",
+      "turnOn": "Įjungti",
+      "waiting": "Laukiama žaidimo su Mumble Link",
+      "waitingHint": "Paleisk žaidimą, kuris palaiko Mumble Link arba Mumble žaidimų papildinį. Pozicijos čia atsiras, kai tik žaidimas jomis pasidalins.",
+      "gamePlugins": "Žaidimų papildiniai…",
+      "learnGames": "Sužinok, kurie žaidimai veikia",
+      "nobody": "Niekas netoliese dar neturi pozicijos. Kitų pozicijos ateina jiems kalbant.",
+      "notConnected": "Neprisijungta prie balso serverio.",
+      "mapSummary_one": "Žemėlapis su {{count}} žmogumi aplink tave. Sąraše yra ta pati informacija.",
+      "mapSummary_few": "Žemėlapis su {{count}} žmonėmis aplink tave. Sąraše yra ta pati informacija.",
+      "mapSummary_many": "Žemėlapis su {{count}} žmogaus aplink tave. Sąraše yra ta pati informacija.",
+      "mapSummary_other": "Žemėlapis su {{count}} žmonių aplink tave. Sąraše yra ta pati informacija.",
+      "details": {
+        "title": "Išsami informacija",
+        "avatarPosition": "Tavo pozicija",
+        "avatarDirection": "Tavo kryptis",
+        "cameraPosition": "Kameros pozicija",
+        "cameraDirection": "Kameros kryptis",
+        "context": "Žaidimo kontekstas",
+        "identity": "Žaidimo tapatybė"
+      },
+      "a11y": {
+        "talking": "kalba",
+        "metres_one": "{{count}} metras",
+        "metres_few": "{{count}} metrai",
+        "metres_many": "{{count}} metro",
+        "metres_other": "{{count}} metrų",
+        "underOneMetre": "mažiau nei 1 metras",
+        "stale_one": "paskutinį kartą girdėta prieš {{count}} sekundę",
+        "stale_few": "paskutinį kartą girdėta prieš {{count}} sekundes",
+        "stale_many": "paskutinį kartą girdėta prieš {{count}} sekundės",
+        "stale_other": "paskutinį kartą girdėta prieš {{count}} sekundžių",
+        "outOfRange": "{{name}}, už pasiekiamumo ribų, daugiau nei {{max}} metrų"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Žaidimų papildiniai",
-    "explanation": "Žaidimai Mumcord praneša, kur esi, per Mumble Link arba oficialius Mumble žaidimų papildinius. Mumcord randa papildinius savo papildinių aplanke ir esamame Mumble diegime. Įjunk tik žaidimų, kuriuos žaidi, papildinius.",
+    "explanation": "Žaidimai Mumcord praneša, kur esi, per Mumble Link arba oficialius Mumble žaidimų papildinius. Mumcord randa papildinių failus savo papildinių aplanke ir esamame Mumble diegime jų nepaleisdamas. Kiekvienas failas vieną kartą paprašo tavo patvirtinimo prieš pirmą kartą paleidžiamas, o papildiniai veikia atskirame pagalbiniame procese tik tada, kai erdvinis garsas įjungtas.",
     "antiCheat": "Žaidimų papildiniai skaito žaidimo atmintį. Kai kurios apsaugos nuo sukčiavimo sistemos tai gali pažymėti; išjunk papildinius žaidimams su griežta apsauga nuo sukčiavimo.",
     "loading": "Ieškoma žaidimų papildinių…",
     "none": "Žaidimų papildinių nerasta. Įdiek Mumble arba nukopijuok papildinių failus į Mumcord papildinių aplanką.",
     "loadFailed": "Nepavyko išvardyti žaidimų papildinių.",
     "switchFailed": "Nepavyko perjungti žaidimo papildinio.",
     "version": "Versija {{version}}",
-    "active": "Teikia pozicijas",
-    "problem": {
-      "incompatible": "Nesuderinama su Mumcord.",
-      "initFailed": "Nepavyko paleisti.",
-      "unsupported": "Šioje sistemoje nepasiekiama.",
-      "failed": "Sustojo dėl klaidos. Išjunk ir vėl įjunk, kad bandytum iš naujo."
+    "listLabel": "Šiame kompiuteryje rasti žaidimų papildiniai",
+    "folderKind": {
+      "mumcord": "Mumcord žaidimų papildinių aplankas",
+      "userMumble": "Tavo Mumble aplankas",
+      "mumbleInstallation": "Mumble diegimas",
+      "mumbleInstallationProtected": "Mumble diegimas, apsaugotas"
+    },
+    "state": {
+      "deliveringPositions": "Teikia pozicijas",
+      "needsConfirmation": "Reikia tavo patvirtinimo",
+      "changed": "Pakeistas, kai jį patvirtinai",
+      "incompatible": "Nesuderinamas",
+      "cannotLoad": "Neįmanoma įkelti",
+      "stoppedAfterCrash": "Sustojo po strigimo",
+      "notResponding": "Neatsako",
+      "managedElsewhere": "Tvarkoma skiltyje Papildiniai → Mumble papildiniai"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} teikia padėtis erdviniam garsui.",
+      "needsConfirmation": "{{name}} dar niekada nebuvo paleistas. Jį įjungdamas pirmiausia patvirtini jo failą.",
+      "changed": "{{name}} failas pasikeitė nuo tavo patvirtinimo. Jį įjungdamas patvirtini naują failą.",
+      "incompatible": "{{name}} sukurtas papildinių sąsajai, kurios Mumcord nepalaiko.",
+      "cannotLoad": "{{name}} negalima įkelti: trūksta reikalingos bibliotekos, failo formatas netinkamas arba papildinys nepasileido.",
+      "stoppedAfterCrash": "{{name}} sustojo po strigties ir buvo išjungtas. Mumcord ir tavo pokalbis veikė toliau.",
+      "notResponding": "{{name}} nustojo atsakinėti ir buvo nutrauktas. Jis išjungtas.",
+      "managedElsewhere": "{{name}} įdiegtas kaip Mumble papildinys ir valdomas skiltyje Papildiniai → Mumble papildiniai."
+    },
+    "updatedByInstallation": "Atnaujino tavo Mumble diegimas",
+    "row": {
+      "details": "Išsami informacija",
+      "folder": "Aplankas: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Tu patvirtinai šį failą.",
+      "carriedOver": "Perkelta iš laikų prieš atnaujinimą.",
+      "followedProtectedUpdate": "Atnaujino tavo Mumble diegimas."
+    },
+    "consent": {
+      "title": "Įjungti žaidimo papildinį „{{id}}“?",
+      "file": "Failas",
+      "folder": "Aplankas",
+      "size": "Dydis",
+      "access": "Žaidimų papildiniai yra programos, parašytos oficialiam Mumble klientui. Jie neveikia izoliuotoje aplinkoje: šis gali daryti viską, ką gali tavo įdiegta programa. Mumcord jį paleidžia atskirame pagalbiniame procese ir perduoda tik veikiančių programų sąrašą, kad jis rastų savo žaidimą ir nuskaitytų tavo padėtį jame.",
+      "antiCheat": "Kai kurios apsaugos nuo sukčiavimo sistemos pažymi papildinius, kurie skaito žaidimų atmintį.",
+      "trust": "Pasitikiu šio failo kilme",
+      "turnOn": "Įjungti",
+      "failed": "Nepavyko įjungti žaidimo papildinio. Galbūt jo failas pasikeitė; uždaryk šį langą ir bandyk dar kartą."
+    },
+    "notice": {
+      "text": "Žaidimų papildiniai dabar veikia atskirame pagalbiniame procese, todėl sugedęs papildinys nebegali uždaryti Mumcord. Tavo įjungti papildiniai veikia toliau. Nauji ir pasikeitę papildinių failai pirmiausia paprašo tavo patvirtinimo.",
+      "gotIt": "Supratau"
+    },
+    "disabledForRun": "Mumcord paleistas su --no-mumble-plugins. Šiame paleidime neveikia joks žaidimo papildinys.",
+    "mumblePluginsHint": "Kiti Mumble papildiniai, kurie daro daugiau nei pozicinis garsas, yra skiltyje Papildiniai → Mumble papildiniai."
+  },
+  "mumblePlugins": {
+    "title": "Mumble papildiniai",
+    "description": "Programos, parašytos oficialiam Mumble klientui. Jos nėra izoliuotos ir turi visišką prieigą prie tavo kompiuterio.",
+    "allow": "Leisti Mumble papildinius",
+    "chip": "Vietinis · visa prieiga",
+    "loading": "Įkeliami Mumble papildiniai…",
+    "loadFailed": "Nepavyko parodyti Mumble papildinių sąrašo.",
+    "none": "Mumble papildinių neįdiegta.",
+    "turnedOff": "Mumble papildiniai išjungti.",
+    "disabledForRun": "Mumcord paleista su --no-mumble-plugins. Šį kartą nė vienas Mumble papildinys nepaleidžiamas ir nė vieno negalima įdiegti ar įjungti.",
+    "listLabel": "Įdiegti Mumble papildiniai",
+    "install": "Įdiegti iš failo…",
+    "dropHint": "arba nuvilk čia .mumble_plugin failą",
+    "dropActive": "Nuvilk failą čia, kad įdiegtum jį kaip Mumble papildinį.",
+    "pickTitle": "Įdiegti Mumble papildinį",
+    "pickFilter": "Mumble papildiniai",
+    "status": {
+      "off": "Išjungtas",
+      "starting": "Paleidžiamas",
+      "running": "Veikia",
+      "incompatible": "Nesuderinamas",
+      "cannotLoad": "Neįmanoma įkelti",
+      "stoppedAfterCrash": "Sustojo po strigimo",
+      "notResponding": "Neatsako",
+      "changed": "Pakeistas, kai jį patvirtinai",
+      "runningPositions": "Veikia · teikia pozicijas",
+      "audioTooSlow": "Veikia · prieiga prie garso išjungta"
+    },
+    "statusLong": {
+      "off": "Mumble papildinys {{name}} išjungtas.",
+      "starting": "Mumble papildinys {{name}} paleidžiamas.",
+      "running": "Mumble papildinys {{name}} veikia.",
+      "incompatible": "Mumble papildinys {{name}} nesuderinamas: jis sukurtas papildinių sąsajai, kurios Mumcord nepalaiko.",
+      "cannotLoad": "Mumble papildinio {{name}} neįmanoma įkelti.",
+      "stoppedAfterCrash": "Mumble papildinys {{name}} sustojo po strigimo. Jis lieka išjungtas, kol vėl jį įjungsi.",
+      "notResponding": "Mumble papildinys {{name}} neatsakė ir buvo sustabdytas. Jis lieka išjungtas, kol vėl jį įjungsi.",
+      "changed": "Mumble papildinio {{name}} failas pasikeitė, kai jį patvirtinai. Jis nepaleidžiamas, kol jo vėl neperžiūrėsi ir nepatvirtinsi.",
+      "runningPositions": "Mumble papildinys {{name}} veikia ir teikia pozicijas.",
+      "audioTooSlow": "Mumble papildinio {{name}} prieiga prie garso išjungta: papildinys buvo per lėtas. Papildinys toliau veikia."
+    },
+    "announce": {
+      "installed": "Mumble papildinys {{name}} įdiegtas. Jis išjungtas.",
+      "removed": "Mumble papildinys {{name}} pašalintas."
+    },
+    "row": {
+      "details": "Išsami informacija",
+      "turnOnAgain": "Vėl įjungti",
+      "tryAgain": "Bandyti dar kartą",
+      "review": "Peržiūrėti ir patvirtinti",
+      "remove": "Pašalinti",
+      "author": "Autorius: {{author}}",
+      "file": "Failas {{file}} · {{size}}",
+      "audioAgain": "Vėl įjungti prieigą prie garso"
+    },
+    "fingerprint": {
+      "label": "Atspaudas",
+      "showFull": "Rodyti visą",
+      "showShort": "Rodyti trumpą",
+      "copy": "Kopijuoti",
+      "copied": "Nukopijuota",
+      "copyFailed": "Nepavyko nukopijuoti atspaudo."
+    },
+    "warning": {
+      "title": "Mumble papildiniai nėra izoliuoti",
+      "intro": "Mumble papildiniai yra programos, parašytos oficialiam Mumble klientui. Skirtingai nei Mumcord papildiniai, jie niekaip neribojami: Mumble papildinys gali skaityti tavo failus, naudotis internetu ir matyti, ką rašai, kaip ir bet kuri įdiegta programa.",
+      "advice": "Mumcord negali patikrinti Mumble papildinių ir nežino, kas juos sukūrė. Įdiek Mumble papildinį tik jei pasitiki jo autoriumi ir gavai jį autoriaus svetainėje.",
+      "confirm": "Leisti Mumble papildinius"
+    },
+    "consent": {
+      "title": "Įdiegti Mumble papildinį „{{name}}“?",
+      "file": "Failas",
+      "version": "Versija",
+      "size": "Dydis",
+      "replaces": "Pakeičia versiją {{version}} (atspaudas {{fingerprint}})",
+      "replacesUnknownVersion": "Pakeičia įdiegtą versiją (atspaudas {{fingerprint}})",
+      "access": "Šis papildinys yra programa, turinti visišką prieigą prie tavo kompiuterio ir jame esančios tavo paskyros. Programoje Mumcord jis taip pat mato, kas yra tavo serveriuose (vardus, kanalus, komentarus).",
+      "abilities": "Papildomai jis gali prašyti šių galimybių: {{abilities}}. Jos lieka išjungtos, kol jų neįjungsi.",
+      "ability": {
+        "keyboard": "klaviatūra",
+        "audio": "garsas",
+        "positional": "pozicijos duomenys",
+        "pluginMessages": "papildinių pranešimai",
+        "none": "nėra"
+      },
+      "trust": "Pasitikiu šio papildinio autoriumi",
+      "install": "Įdiegti",
+      "keepSettings": "Išlaikyti šio papildinio jungiklius (jungikliai galimybėms, kurių senoji versija neturėjo, lieka išjungti)"
+    },
+    "error": {
+      "notAllowed": "Mumble papildiniai išjungti. Pirmiausia įjunk „Leisti Mumble papildinius“.",
+      "disabledForRun": "Mumcord paleista su --no-mumble-plugins. Kad naudotum Mumble papildinius, paleisk Mumcord be jo.",
+      "unavailable": "Mumble papildiniai dar nepasirengę. Pabandyk dar kartą po akimirkos.",
+      "unknownPlugin": "Šis Mumble papildinys nebeįdiegtas.",
+      "unknownToken": "Šis failas nebelaukia tavo sprendimo. Pasirink failą dar kartą.",
+      "notDropped": "Mumcord gali nuskaityti tik ką nuvilktą failą. Nuvilk failą dar kartą.",
+      "unsupportedFile": "Šis failas nėra nei .mumble_plugin paketas, nei Mumble papildinio biblioteka šiam kompiuteriui.",
+      "fileTooLarge": "Šis failas per didelis Mumble papildiniui.",
+      "notAMumblePlugin": "Šis failas nėra Mumble papildinys.",
+      "noVersionForThisComputer": "Šis papildinys neturi versijos šiam kompiuteriui",
+      "invalidId": "Failo pavadinimo negalima naudoti Mumble papildiniui. Pervardyk failą ir bandyk dar kartą.",
+      "bundleUnreadable": "Nepavyko nuskaityti Mumble papildinio paketo. Tai nėra tinkamas .mumble_plugin failas.",
+      "bundleTooLarge": "Mumble papildinio paketas per didelis.",
+      "bundleTooManyEntries": "Mumble papildinio pakete per daug failų.",
+      "bundleUnsafePath": "Mumble papildinio paketas atmestas: jame yra failas su nesaugiu keliu.",
+      "bundleLink": "Mumble papildinio paketas atmestas: jame yra nuoroda, o ne failas.",
+      "bundleUnpackedTooLarge": "Išpakuotas Mumble papildinio paketas per didelis.",
+      "bundleManifest": "Mumble papildinio paketas atmestas: jo manifesto nėra arba jis netinkamas.",
+      "io": "Nepavyko nuskaityti arba įrašyti Mumble papildinio failo.",
+      "internal": "Kažkas nepavyko su Mumble papildiniais. Pabandyk dar kartą."
+    },
+    "permissions": {
+      "title": "Ką šis papildinys gali daryti per Mumcord",
+      "honest": "Šie jungikliai valdo, ką papildinys daro per Mumcord. Jie neriboja, ką jis gali daryti jūsų kompiuteryje.",
+      "act": "Veikti už mane",
+      "actHint": "Keisti siuntimo būdą, perkelti žmones, nutildyti ir apkurtinti, nustatyti jūsų komentarą ir keisti nustatymus.",
+      "messages": "Papildinių žinutės",
+      "messagesHint": "Siųsti duomenis kitiems naudotojams ir gauti jų duomenis.",
+      "keyboard": "Klaviatūra",
+      "keyboardHint": "Sužinoti apie kiekvieną paspaustą klavišą, kol veikia Mumcord.",
+      "keyboardUnavailable": "Šioje sistemoje neprieinama",
+      "positional": "Pozicijos duomenys",
+      "positionalHint": "Skaityti poziciją žaidime erdviniam garsui.",
+      "positionalNote": "Kai kurios apsaugos nuo sukčiavimo sistemos gali pažymėti papildinius, skaitančius žaidimo atmintį; išjunkite tai žaidimuose su griežta apsauga.",
+      "audio": "Prieiga prie garso",
+      "audioHint": "Girdi jūsų mikrofoną ir visus, kuriuos girdite jūs, ir gali keisti abu. Kol įjungta, prideda 10 ms delsą.",
+      "audioTooSlow": "Prieiga prie garso išjungta: papildinys buvo per lėtas"
+    },
+    "update": {
+      "available": "Papildinys praneša, kad yra atnaujinimas",
+      "copy": "Kopijuoti adresą",
+      "copied": "Nukopijuota",
+      "copyFailed": "Adreso nukopijuoti nepavyko.",
+      "note": "Mumcord niekada neatsisiunčia atnaujinimų. Naują failą gaukite patys ir įdiekite čia."
+    },
+    "audioConfirm": {
+      "title": "Įjungti prieigą prie garso papildiniui {{name}}?",
+      "text": "Šis papildinys girdės jūsų mikrofoną ir visus, kuriuos girdite jūs, ir galės keisti abu.",
+      "confirm": "Įjungti prieigą prie garso"
     }
   },
   "servers": {
@@ -873,6 +1158,53 @@
     "entries": "Įrašų: {{count}}",
     "englishNote": "Pakeitimų žurnalas parašytas anglų kalba."
   },
+  "readAloud": {
+    "title": "Skaitymas balsu",
+    "new": "Nauja",
+    "intro": "Naujas žinutes ir įvykius perskaito balsu naudodamas tavo sistemos kalbos variklį. Niekas nepalieka tavo kompiuterio.",
+    "switch": "Skaitymas balsu",
+    "checkAgain": "Patikrinti dar kartą",
+    "unavailable": {
+      "dispatcherMissing": "Skaitymui balsu reikia sistemos kalbos tarnybos (Speech Dispatcher), kurios nerasta. Įdiek paketą speech-dispatcher ir balsą (pavyzdžiui, espeak-ng), tada pasirink Patikrinti dar kartą.",
+      "dispatcherNoVoice": "Kalbos tarnyba veikia, bet neturi balso. Įdiek balsą (pavyzdžiui, espeak-ng), tada pasirink Patikrinti dar kartą.",
+      "windowsNoVoice": "Neįdiegta jokio balso. Pridėk jį per Windows nustatymai → Laikas ir kalba → Kalba, tada pasirink Patikrinti dar kartą.",
+      "macNoVoice": "Nėra jokio balso. Pridėk jį per Sistemos nustatymai → Pritaikymas neįgaliesiems → Tariamas turinys, tada pasirink Patikrinti dar kartą.",
+      "notResponding": "Kalbos tarnyba nustojo atsakyti. Mumcord bandys dar kartą su kita žinute."
+    },
+    "whatToRead": "Ką skaityti",
+    "channelChat": "Pokalbis mano kanale",
+    "privateMessages": "Privačios žinutės",
+    "mentionsOnly": "Tik žinutės, kuriose minimas mano vardas",
+    "mentionsOnlyHint": "Kol įjungta, pakeičia dvi pirmiau esančias parinktis",
+    "voice": "Balsas",
+    "systemDefault": "Sistemos numatytasis",
+    "voiceHint": "Pateikia tavo sistema. Daugiau pridėk sistemos nustatymuose.",
+    "voiceMissing": "Pasirinkto balso nebėra. Mumcord naudoja sistemos numatytąjį balsą, kol jis sugrįš.",
+    "voiceLanguage": "Šis balsas kalba kalba: {{language}}. Kitomis kalbomis parašytos žinutės gali skambėti blogai.",
+    "speed": "Greitis",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} karto",
+    "volume": "Garsumas",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} procentų",
+    "senderName": "Pirma skaityti siuntėjo vardą",
+    "senderNameHint": "„Alex: iki pasimatymo po penkių minučių“",
+    "shortenLong": "Trumpinti ilgas žinutes",
+    "shortenLongHint": "Perskaito pirmus 300 simbolių, tada pasako „ir daugiau“",
+    "tryIt": "Išbandyti",
+    "tryItHint": "Perskaito pavyzdinį sakinį su šiais nustatymais.",
+    "test": "Bandymas",
+    "footnote": "Režimas „Netrukdyti“ nutildo ir skaitymą balsu. Žinutės iš žmonių, kuriuos nutildei tik sau, niekada neskaitomos. Garsas leidžiamas sistemos numatytuoju išvesties įrenginiu.",
+    "joins": "Kas nors ateina į mano kanalą arba iš jo išeina",
+    "shares": "Kas nors pradeda bendrinti ekraną arba bendrą žiūrėjimą",
+    "systemMessages": "Serverio ir sistemos žinutės",
+    "notice": {
+      "global": "Skaitymas balsu įjungtas. Sustabdyk jį bet kada klavišu {{key}}.",
+      "focused": "Skaitymas balsu įjungtas. Sustabdyk jį bet kada klavišu {{key}}, kol Mumcord yra priekyje. Visur veikiantį klavišą nustatyk skiltyje Nustatymai → Spartieji klavišai.",
+      "noKey": "Skaitymas balsu įjungtas. Sustabdymo klavišą nustatyk skiltyje Nustatymai → Spartieji klavišai."
+    },
+    "screenReader": "Veikia ekrano skaitytuvas. Mumcord kiekvieną žinutę perskaito tik kartą, čia pasirinktu balsu."
+  },
   "dnd": {
     "title": "Netrukdyti",
     "label": "Netrukdyti",
@@ -964,6 +1296,7 @@
     },
     "mode": "Kai randamas naujinys",
     "modeHint": "Naujiniai visada patikrinami ir patvirtinami prieš įdiegiant.",
+    "companionsHint": "Serveriuose, kuriuos administruoji, Mumcord taip pat tikrina, ar yra naujų Mumbot ir Mumpeer versijų.",
     "modeAuto": "Atsisiųsti automatiškai",
     "modeNotify": "Tik pranešti",
     "modeOff": "Išjungta",
@@ -1134,8 +1467,12 @@
       "switchChannel": "Pereiti į kanalą…",
       "previousChannel": "Atgal į ankstesnį kanalą",
       "toggleMemberColumn": "Rodyti / slėpti narių stulpelį",
+      "togglePositional": "Perjungti pozicinį garsą",
+      "openPositionalViewer": "Atidaryti pozicinio garso rodinį",
       "openQuickSettings": "Atidaryti sparčiuosius nustatymus",
-      "openMumcord": "Atidaryti Mumcord"
+      "openMumcord": "Atidaryti Mumcord",
+      "toggleRecording": "Pradėti / sustabdyti įrašymą",
+      "stopReading": "Sustabdyti skaitymą balsu"
     },
     "pushToTalkHint": "Siunčia, kol laikai klavišus",
     "pushToTalkOff": "Naudojama, kai skiltyje Balsas pasirinktas Push-to-talk režimas",
@@ -1393,5 +1730,61 @@
     "linkPreviewsOnDiskHint": "Išjungta peržiūras laiko tik atmintyje šiai sesijai.",
     "pluginRegistryCache": "Laikyti papildinių registro kopiją diske",
     "pluginRegistryCacheHint": "Išjungta registrą visada atsisiunčia iš naujo."
+  },
+  "recording": {
+    "defaults": "Numatytieji nustatymai",
+    "mode": {
+      "label": "Režimas",
+      "hint": "Naudojama, kai pradedi įrašymą. Po failą kiekvienam asmeniui suteikia atskirus vienodo ilgio takelius montavimui.",
+      "mixed": "Bendras failas",
+      "perPerson": "Po failą kiekvienam asmeniui"
+    },
+    "format": {
+      "label": "Formatas",
+      "hint": "Opus yra mažas; WAV be nuostolių ir didelis.",
+      "opus": "Opus (mažas)",
+      "wav": "WAV (be nuostolių, didelis)"
+    },
+    "folder": {
+      "label": "Aplankas",
+      "browse": "Naršyti…",
+      "choose": "Pasirink įrašų aplanką"
+    },
+    "ask": "Klausti prieš kiekvieną įrašymą",
+    "askHint": "Kiekvieną kartą rodyti pradžios langą",
+    "hotkey": "Spartusis klavišas",
+    "hotkeyAction": "Pradėti / sustabdyti įrašymą",
+    "hotkeyHint": "Nustatyk skiltyje Spartieji klavišai",
+    "noHotkey": "Nenustatytas",
+    "changeHotkey": "Keisti skiltyje Spartieji klavišai",
+    "privacy": "Įrašai lieka šiame kompiuteryje. Visi serveryje mato REC žymą prie tavo vardo, kol įrašai."
+  },
+  "remoteControl": {
+    "title": "Nuotolinis valdymas",
+    "allow": "Leisti nuotolinį valdymą",
+    "allowHint": "Leidžia kitoms šiame kompiuteryje veikiančioms programoms, paleistoms su tavo naudotojo paskyra, siųsti komandas Mumcord — pavyzdžiui, darbalaukio spartusis klavišas, mygtukų dėžutė ar scenarijus. Niekada per tinklą.",
+    "microphone": "Leisti nuotolinėms komandoms įjungti mikrofoną",
+    "microphoneHint": "Reikalinga komandoms „panaikinti nutildymą“, „įjungti garsą“ ir Push-to-talk iš išorės. Be to nuotolinės komandos gali tave nutildyti ir išjungti garsą, bet niekada nepadaryti tavęs girdimo.",
+    "talkLimit": "Nutraukti nuotolinį Push-to-talk po",
+    "talkLimitHint": "Apsaugo tave, jei komanda „stop“ niekada nepasiekia.",
+    "notice": "Rodyti pranešimą, kai nuotolinė komanda įjungia mikrofoną",
+    "needsAllow": "Pirmiausia įjunk „Leisti nuotolinį valdymą“",
+    "commandLineReady": "Komandų eilutė: paruošta",
+    "commandLineUnavailable": "Komandų eilutė: nepasiekiama",
+    "dbusReady": "D-Bus: paruošta",
+    "dbusUnavailable": "D-Bus: nepasiekiama",
+    "docs": "Kaip naudoti",
+    "docsLabel": "Kaip naudoti nuotolinį valdymą, atsidaro naršyklėje",
+    "seconds_one": "{{value}} sekundė",
+    "seconds_few": "{{value}} sekundės",
+    "seconds_many": "{{value}} sekundės",
+    "seconds_other": "{{value}} sekundžių",
+    "minutes_one": "{{value}} minutė",
+    "minutes_few": "{{value}} minutės",
+    "minutes_many": "{{value}} minutės",
+    "minutes_other": "{{value}} minučių",
+    "noticeUnmuted": "Mikrofono nutildymą panaikino nuotolinė komanda",
+    "noticeUndeafened": "Garsą įjungė nuotolinė komanda",
+    "noticeTalkLimit": "Nuotolinis Push-to-talk nutrauktas po {{duration}}"
   }
 }

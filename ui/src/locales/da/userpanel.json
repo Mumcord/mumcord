@@ -84,6 +84,8 @@
     "label": "Hurtige indstillinger",
     "positional": "Positionslyd",
     "positionalHint": "Stemmer placeres i 3D omkring dig",
+    "positionalViewer": "Oversigt over positionslyd",
+    "positionalViewerHint": "Se, hvor de personer, du hører, er omkring dig",
     "offerImages": "Tilbyd billeder i fuld størrelse",
     "offerImagesHint": "Lad andre indlæse dine originale billeder",
     "loadImages": "Indlæs billeder i fuld størrelse",
@@ -91,6 +93,10 @@
     "dnd": "Forstyr ikke",
     "dndHint": "Slår lyde og bannere for notifikationer fra",
     "dndSystemHint": "Slået til via skrivebordets Forstyr ikke",
+    "readAloud": "Højtlæsning",
+    "readAloudHint": "Læser nye beskeder og begivenheder højt",
+    "readAloudDnd": "Tavs, mens Forstyr ikke er slået til",
+    "readAloudDeafened": "Tavs, mens din lyd er slået fra",
     "privateMessages": "Beskeder fra",
     "pm_everyone": "Alle",
     "pm_friendsOnly": "Venner",
@@ -203,5 +209,9 @@
     "meterImages": "Størrelse med billeder",
     "meterTextTip": "Serverens grænse for tekst (message_length)",
     "meterImageTip": "Serverens grænse for beskeder med billeder (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Fjern",
+    "spoken": "Push-to-talk holdes af en fjernkommando"
   }
 }

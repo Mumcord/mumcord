@@ -12,6 +12,7 @@
     "mumbot": "Mumbot",
     "relay": "Mumpeer रिले",
     "mumpeerVersion": "Mumpeer वर्शन",
+    "mumbotVersion": "Mumbot वर्शन",
     "yes": "हां",
     "yesNamed": "हां ({{names}})",
     "no": "नहीं",
@@ -34,6 +35,16 @@
     "modeOff": "बंद",
     "modeDirectOnly": "सिर्फ़ सीधा",
     "hideNoRelay": "{{server}} के लिए यह सूचना छिपाएं"
+  },
+  "companion": {
+    "updateAvailable": "अपडेट उपलब्ध है: {{latest}}",
+    "securityUpdateAvailable": "सुरक्षा अपडेट उपलब्ध है: {{latest}}",
+    "upToDate": "अप-टू-डेट है",
+    "unknown": "पता नहीं",
+    "updateRecommended": "अपडेट करने की सलाह है",
+    "needsNewer": "दिखाने के लिए Mumpeer 0.3.2 और Mumbot 0.6.1 या उससे नया वर्शन चाहिए",
+    "releaseNotes": "रिलीज़ नोट्स",
+    "releaseNotesLabel": "{{product}} {{latest}} के रिलीज़ नोट्स, आपके ब्राउज़र में खुलेंगे"
   },
   "reason": {
     "p2pOff": "पीयर-टू-पीयर बंद है।",

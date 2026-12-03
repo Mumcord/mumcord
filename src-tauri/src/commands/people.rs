@@ -27,6 +27,8 @@ pub struct User {
     pub suppressed: bool,
     /// Heard over everyone else in the channel, set by an admin (issue #257).
     pub priority_speaker: bool,
+    /// Records the conversation, as their client announced to the server (FR-26.39).
+    pub recording: bool,
     /// Channels this person listens to (ear icon).
     pub listening_channel_ids: Vec<ChannelId>,
     pub has_avatar: bool,
@@ -95,6 +97,17 @@ pub struct UserRemoved {
     pub ban: bool,
 }
 
+/// Someone else moved the own user to another channel (spec 22, FR-22.13).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type, Event)]
+#[serde(rename_all = "camelCase")]
+pub struct MovedByOther {
+    pub server_id: ServerId,
+    /// Who moved the user.
+    pub actor: SessionId,
+    /// The channel the user is in now.
+    pub channel_id: ChannelId,
+}
+
 /// Someone (including the own user) started or stopped talking.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type, Event)]
 #[serde(rename_all = "camelCase")]
@@ -118,6 +131,7 @@ impl From<UserView> for User {
             server_deaf: v.server_deaf,
             suppressed: v.suppressed,
             priority_speaker: v.priority_speaker,
+            recording: v.recording,
             listening_channel_ids: v.listening_channel_ids,
             has_avatar: v.has_avatar,
             avatar_hash: v.avatar_hash,

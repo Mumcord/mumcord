@@ -1,8 +1,8 @@
 /**
  * Data of the private messages overview (issue #173): the newest message of every private
  * conversation per connected server, and the saved pin and mute state. The newest messages come
- * from the stored history when a server syncs and follow every message received or sent; they are
- * dropped on disconnect. One store for the app; it binds to the active engine client and re-binds
+ * from the stored history when a server syncs and follow every message received, sent, edited or
+ * deleted; they are dropped on disconnect. One store for the app; it binds to the active engine client and re-binds
  * when tests swap it.
  */
 import { useSyncExternalStore } from "react";
@@ -10,21 +10,27 @@ import {
   getApi,
   type ChatMessage,
   type Conversation,
+  type MessageChange,
   type MumcordApi,
   type PmConversationPrefs,
   type Unsubscribe,
 } from "../../api";
 import { conversationKey, subscribeSent } from "../chat";
 import { hasImage, plainPreview } from "../notifications/preview";
+import { isFromServer } from "../chat/serverSender";
 
 /** The newest message of one private conversation, as plain text. */
 export interface LastMessage {
+  /** The message this is the preview of, so an edit or a deletion of it can be followed. */
+  messageId: string;
   conversation: Conversation;
   /** Name the other person last wrote under; untrusted plain text. */
   peerName: string | null;
   /** Plain-text preview; empty for a message that is only an image. */
   text: string;
   image: boolean;
+  /** The message was deleted (spec 21): nothing of its text is left to preview. */
+  deleted: boolean;
   own: boolean;
   /** Unix milliseconds. */
   at: number;
@@ -59,10 +65,12 @@ function setServer(serverId: number, entries: ReadonlyMap<string, LastMessage> |
 
 function toLast(message: ChatMessage, peerName: string | null): LastMessage {
   return {
+    messageId: message.id,
     conversation: message.conversation,
     peerName,
     text: plainPreview(message.body),
     image: hasImage(message.body),
+    deleted: message.deletedAt !== null,
     own: message.own,
     at: Date.parse(message.sentAt),
   };
@@ -74,9 +82,33 @@ function record(serverId: number, message: ChatMessage): void {
   const key = conversationKey(message.conversation);
   const server = state.last.get(serverId) ?? new Map<string, LastMessage>();
   const old = server.get(key);
-  const next = toLast(message, message.own ? (old?.peerName ?? null) : message.senderName);
+  // The server's own messages never rename the partner (FR-24.25).
+  const keepName = message.own || isFromServer(message);
+  const next = toLast(message, keepName ? (old?.peerName ?? null) : message.senderName);
   if (old && old.at > next.at) return;
   setServer(serverId, new Map(server).set(key, next));
+}
+
+/**
+ * Follows an edit or a deletion of the newest message (FR-21.38): the preview is a copy of its
+ * text, so it shows the new text, or that the message was deleted.
+ */
+function applyChange(serverId: number, change: MessageChange): void {
+  const server = state.last.get(serverId);
+  if (server === undefined) return;
+  for (const [key, last] of server) {
+    if (last.messageId !== change.messageId) continue;
+    setServer(
+      serverId,
+      new Map(server).set(key, {
+        ...last,
+        text: plainPreview(change.body),
+        image: hasImage(change.body),
+        deleted: change.deletedAt !== null,
+      }),
+    );
+    return;
+  }
 }
 
 function load(api: MumcordApi, serverId: number): void {
@@ -111,6 +143,9 @@ function bind(api: MumcordApi): void {
     }),
     api.on("messageReceived", ({ serverId, message }) => {
       record(serverId, message);
+    }),
+    api.on("messageChanged", ({ serverId, change }) => {
+      applyChange(serverId, change);
     }),
     api.on("pmConversationPrefsChanged", ({ prefs }) => {
       state = { ...state, prefs };

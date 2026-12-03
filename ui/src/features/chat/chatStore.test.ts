@@ -1,15 +1,18 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Conversation, FileCard } from "../../api";
+import type { Conversation, FileCard, MessageChange } from "../../api";
 import type { RelayInfo } from "../../bindings/commands";
 import { connectedMock, resetAll } from "../channels/testUtils";
 import {
   addSentMessage,
+  applyMessageChange,
   clearConversation,
   ensureLoaded,
   HISTORY_PAGE,
   loadOlder,
   resetChatStore,
+  subscribeIncoming,
+  subscribeSent,
   useConversationLog,
 } from "./chatStore";
 
@@ -161,5 +164,134 @@ describe("chat store", () => {
     });
     await act(() => api.disconnect(1));
     expect(result.current.messages).toHaveLength(0);
+  });
+
+  it("patches an edited message in place without treating it as a new one (FR-21.41)", async () => {
+    const api = await connectedMock({ bindStore: true });
+    resetChatStore();
+    const { result } = renderHook(() => useConversationLog(LOBBY));
+    const incoming = vi.fn();
+    const sent = vi.fn();
+    const stopIncoming = subscribeIncoming(incoming);
+    const stopSent = subscribeSent(sent);
+    act(() => {
+      api.mock.receiveMessage(LOBBY, "first", 2);
+      api.mock.receiveMessage(LOBBY, "the crahs", 2);
+    });
+    incoming.mockClear();
+    const [first, second] = result.current.messages;
+    act(() => {
+      api.mock.emit("messageChanged", {
+        serverId: 1,
+        change: {
+          messageId: second?.id ?? "",
+          body: "the crash",
+          editedAt: "2026-06-15T12:53:00Z",
+          deletedAt: null,
+          quoteKeys: ["ab"],
+          pending: null,
+          reported: null,
+        },
+      });
+    });
+    expect(result.current.messages).toHaveLength(2);
+    expect(result.current.messages[0]).toBe(first);
+    expect(result.current.messages[1]).toMatchObject({
+      id: second?.id,
+      body: "the crash",
+      editedAt: "2026-06-15T12:53:00Z",
+      quoteKeys: ["ab"],
+      sentAt: second?.sentAt,
+    });
+    expect(incoming).not.toHaveBeenCalled();
+    expect(sent).not.toHaveBeenCalled();
+    stopIncoming();
+    stopSent();
+  });
+
+  it("carries a change another history passed on, and its end (FR-21.19, FR-21.20)", async () => {
+    const api = await connectedMock({ bindStore: true });
+    resetChatStore();
+    const { result } = renderHook(() => useConversationLog(LOBBY));
+    act(() => {
+      api.mock.receiveMessage(LOBBY, "maybe gone", 2);
+    });
+    const id = result.current.messages[0]?.id ?? "";
+    const change = (patch: Partial<MessageChange>): MessageChange => ({
+      messageId: id,
+      body: "",
+      editedAt: null,
+      deletedAt: "2026-06-15T12:53:00Z",
+      quoteKeys: [],
+      pending: null,
+      reported: { kind: "deletion", by: "Jonas" },
+      ...patch,
+    });
+    act(() => {
+      api.mock.emit("messageChanged", { serverId: 1, change: change({}) });
+    });
+    expect(result.current.messages[0]).toMatchObject({
+      body: "",
+      reported: { kind: "deletion", by: "Jonas" },
+    });
+    act(() => {
+      api.mock.emit("messageChanged", {
+        serverId: 1,
+        change: change({ body: "maybe gone", deletedAt: null, reported: null }),
+      });
+    });
+    expect(result.current.messages[0]).toMatchObject({ body: "maybe gone", reported: null });
+  });
+
+  it("applies a command result once, also when the event repeats it", async () => {
+    const api = await connectedMock({ bindStore: true });
+    resetChatStore();
+    const { result } = renderHook(() => useConversationLog(LOBBY));
+    await act(async () => {
+      addSentMessage(await api.sendChannelMessage(1, 1, "helo"));
+    });
+    const id = result.current.messages[0]?.id ?? "";
+    let change: Awaited<ReturnType<typeof api.editMessage>> | undefined;
+    await act(async () => {
+      change = await api.editMessage(1, id, "hello", "helo");
+    });
+    const patched = result.current.messages[0];
+    expect(patched).toMatchObject({ body: "hello" });
+    expect(patched?.editedAt).not.toBeNull();
+    act(() => {
+      if (change) applyMessageChange(1, change);
+    });
+    expect(result.current.messages[0]).toBe(patched);
+  });
+
+  it("empties a deleted message, its file card included, and ignores other servers", async () => {
+    const api = await connectedMock({ bindStore: true });
+    resetChatStore();
+    const { result } = renderHook(() => useConversationLog(LOBBY));
+    act(() => {
+      api.mock.receiveMessage(LOBBY, "offer", 2, { shareId: "s1" } as FileCard);
+    });
+    const before = result.current.messages[0];
+    const change = {
+      messageId: before?.id ?? "",
+      body: "",
+      editedAt: null,
+      deletedAt: "2026-06-15T12:53:00Z",
+      quoteKeys: [],
+      pending: null,
+      reported: null,
+    };
+    act(() => {
+      applyMessageChange(2, change);
+    });
+    expect(result.current.messages[0]).toBe(before);
+    act(() => {
+      applyMessageChange(1, change);
+    });
+    expect(result.current.messages[0]).toMatchObject({
+      body: "",
+      file: null,
+      deletedAt: "2026-06-15T12:53:00Z",
+    });
   });
 });

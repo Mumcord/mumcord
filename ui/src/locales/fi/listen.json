@@ -1,0 +1,53 @@
+{
+  "menu": {
+    "listen": "Kuuntele kanavaa",
+    "listenHint": "Kuule äänet liittymättä",
+    "stop": "Lopeta kuuntelu",
+    "stopHint": "Kuulet tätä kanavaa",
+    "denied": "Palvelin ei salli tämän kanavan kuuntelua",
+    "tooOld": "Vaatii uudemman palvelimen"
+  },
+  "header": {
+    "listen": "Kuuntele",
+    "listening": "Kuuntelet"
+  },
+  "pill": {
+    "label": "Kuuntelet kanavaa {{channel}}, äänenvoimakkuus {{percent}} prosenttia, avaa äänenvoimakkuus",
+    "labelMuted": "Kuuntelet kanavaa {{channel}}, mykistetty, avaa äänenvoimakkuus",
+    "paused": "Tauolla – ääni ei ole aktiivinen tällä palvelimella"
+  },
+  "volume": {
+    "title": "Äänenvoimakkuus",
+    "menuTitle": "Kuuntelun äänenvoimakkuus",
+    "label": "Kanavan {{channel}} kuuntelun äänenvoimakkuus",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} prosenttia",
+    "muted": "Mykistetty"
+  },
+  "lower": {
+    "label": "Hiljennä, kun kanavallani puhutaan",
+    "hint": "Laskee tasolle {{percent}} %, kun joku puhuu kanavalla {{own}}, ja palautuu sen jälkeen.",
+    "hintNoVoice": "Laskee tasolle {{percent}} %, kun joku puhuu puhekanavallasi, ja palautuu sen jälkeen."
+  },
+  "popover": {
+    "title": "Kuuntelet kanavaa {{channel}}",
+    "body": "Kuulet tämän kanavan. Äänesi pysyy kanavalla {{own}}.",
+    "bodyNoVoice": "Kuulet tämän kanavan. Ääntäsi ei lähetetä sinne.",
+    "visible": "Siellä olevat näkevät, että kuuntelet.",
+    "stop": "Lopeta kuuntelu"
+  },
+  "toast": {
+    "failedTitle": "Kanavaa {{channel}} ei voi kuunnella",
+    "denied": "Palvelin ei salli tämän kanavan kuuntelua.",
+    "limitTitle": "Kuuntelun raja täynnä",
+    "limit": "Et voi kuunnella useampia kanavia tällä palvelimella. Lopeta ensin jonkin toisen kanavan kuuntelu.",
+    "tooOld": "Tämä palvelin on liian vanha kanavien kuunteluun (tarvitaan versio 1.4 tai uudempi).",
+    "notConnected": "Et ole yhteydessä palvelimeen.",
+    "generic": "Tämän kanavan kuuntelu ei onnistunut. Yritä uudelleen.",
+    "endedTitle": "Kanavan {{channel}} kuuntelu päättyi",
+    "ended": "Kanavaa ei enää ole tai palvelin ei enää salli sen kuuntelua.",
+    "restoreTitle": "Kuuntelua ei jatkettu",
+    "restore_one": "{{count}} kanavan kuuntelun jatkaminen ei onnistunut.",
+    "restore_other": "{{count}} kanavan kuuntelun jatkaminen ei onnistunut."
+  }
+}

@@ -1,4 +1,4 @@
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::path::Path;
 
 use rusqlite::{Connection, OpenFlags};
@@ -662,6 +662,301 @@ const MIGRATIONS: &[Migration] = &[
     ",
         Down::Sql("DROP TABLE migration_down;"),
     ),
+    // v31: update notice for the optional companions Mumbot and Mumpeer (spec 18).
+    // `companion_release` caches the latest stable release per companion (FR-18.10); a row
+    // without a version only remembers a failed attempt. `companion_dismissal` remembers which
+    // latest version an admin dismissed per server and companion (FR-18.14) and goes away with
+    // the server (FR-18.18). Neither holds names or addresses.
+    additive(
+        r"
+    CREATE TABLE companion_release (
+        companion         TEXT PRIMARY KEY CHECK (companion IN ('mumbot', 'mumpeer')),
+        latest_version    TEXT,
+        tag               TEXT,
+        security_versions TEXT NOT NULL DEFAULT '[]',
+        checked_at        INTEGER,
+        last_attempt_at   INTEGER
+    );
+
+    CREATE TABLE companion_dismissal (
+        server_id INTEGER NOT NULL REFERENCES saved_server (id) ON DELETE CASCADE,
+        companion TEXT    NOT NULL CHECK (companion IN ('mumbot', 'mumpeer')),
+        version   TEXT    NOT NULL,
+        PRIMARY KEY (server_id, companion)
+    );
+    ",
+        Down::Sql("DROP TABLE companion_dismissal; DROP TABLE companion_release;"),
+    ),
+    // v32: the reference key of a channel message (spec 16 FR-16.24), which history sync v2
+    // uses to point at a message without ids. NULL for private chats and for rows from before
+    // this migration, which the app fills in the background in batches. The index finds the
+    // copies of a referenced message in one conversation.
+    additive(
+        r"
+    ALTER TABLE chat_message ADD COLUMN ref_key BLOB;
+    CREATE INDEX chat_message_by_ref
+        ON chat_message (server_id, conversation_kind, conversation_key, ref_key);
+    ",
+        Down::Sql(
+            r"
+            DROP INDEX chat_message_by_ref;
+            ALTER TABLE chat_message DROP COLUMN ref_key;
+            ",
+        ),
+    ),
+    // v33: channels the user listens to (spec 17, FR-17.14), per saved server and keyed by
+    // channel path like `followed_channel`. A row with `listening = 0` only keeps the channel's
+    // volume and auto-lower choice for the next time (FR-17.23).
+    additive(
+        r"
+    CREATE TABLE listened_channel (
+        server_id           INTEGER NOT NULL REFERENCES saved_server (id) ON DELETE CASCADE,
+        channel_path        TEXT    NOT NULL,
+        listening           INTEGER NOT NULL CHECK (listening IN (0, 1)),
+        volume_percent      INTEGER NOT NULL DEFAULT 100
+                            CHECK (volume_percent BETWEEN 0 AND 150),
+        lower_while_talking INTEGER NOT NULL DEFAULT 1 CHECK (lower_while_talking IN (0, 1)),
+        PRIMARY KEY (server_id, channel_path)
+    );
+    ",
+        Down::Sql("DROP TABLE listened_channel;"),
+    ),
+    // v34: installed Mumble plugins (spec 19 section 7), one row per plugin id. `sha256` is
+    // the fingerprint of the one library file the user approved (FR-19.14). A plugin starts
+    // off with every permission switch off (FR-19.15). The bundle and reported texts come
+    // from the plugin and are untrusted. `last_problem` says why Mumcord stopped the plugin.
+    additive(
+        r"
+    CREATE TABLE mumble_plugin (
+        id               TEXT    PRIMARY KEY,
+        file_name        TEXT    NOT NULL,
+        size             INTEGER NOT NULL,
+        sha256           TEXT    NOT NULL,
+        approved_at      INTEGER NOT NULL,
+        bundle_name      TEXT,
+        bundle_version   TEXT,
+        reported_name    TEXT,
+        reported_version TEXT,
+        author           TEXT,
+        description      TEXT,
+        api_version      TEXT,
+        enabled          INTEGER NOT NULL DEFAULT 0 CHECK (enabled IN (0, 1)),
+        allow_act        INTEGER NOT NULL DEFAULT 0 CHECK (allow_act IN (0, 1)),
+        allow_messages   INTEGER NOT NULL DEFAULT 0 CHECK (allow_messages IN (0, 1)),
+        allow_keyboard   INTEGER NOT NULL DEFAULT 0 CHECK (allow_keyboard IN (0, 1)),
+        allow_positional INTEGER NOT NULL DEFAULT 0 CHECK (allow_positional IN (0, 1)),
+        allow_audio      INTEGER NOT NULL DEFAULT 0 CHECK (allow_audio IN (0, 1)),
+        audio_confirmed  INTEGER NOT NULL DEFAULT 0 CHECK (audio_confirmed IN (0, 1)),
+        last_problem     TEXT CHECK (last_problem IN
+            ('crash', 'not_responding', 'changed', 'cannot_load', 'incompatible',
+             'audio_too_slow'))
+    );
+    ",
+        Down::Sql("DROP TABLE mumble_plugin;"),
+    ),
+    // v35: editing and deleting own chat messages (spec 21, section 7). `orig_ref_key` and `edited_at` are the columns spec 16 section 7 defines: the
+    // reference key of the text as originally sent, which changes are matched against, and
+    // when the stored text was last edited. `deleted_at` marks the placeholder of a deleted
+    // message (its body is emptied in the same write), `edit_rev` is the highest applied
+    // revision and `quote_keys` holds up to 8 fingerprints of 16 bytes each of earlier
+    // versions, so replies still find their message (FR-21.40). `chat_pending_change` keeps an
+    // own change that could not be sent yet (FR-21.33); it goes away with its message.
+    additive(
+        r"
+    ALTER TABLE chat_message ADD COLUMN orig_ref_key BLOB;
+    ALTER TABLE chat_message ADD COLUMN edited_at INTEGER;
+    ALTER TABLE chat_message ADD COLUMN deleted_at INTEGER;
+    ALTER TABLE chat_message ADD COLUMN edit_rev INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE chat_message ADD COLUMN quote_keys BLOB;
+    CREATE TABLE chat_pending_change (
+        message_id INTEGER PRIMARY KEY REFERENCES chat_message (id) ON DELETE CASCADE,
+        kind       TEXT    NOT NULL CHECK (kind IN ('edit', 'delete')),
+        new_body   TEXT,
+        rev        INTEGER NOT NULL,
+        created_at INTEGER NOT NULL,
+        quote_key  BLOB,
+        last_error TEXT
+    );
+    ",
+        Down::Sql(
+            r"
+            DROP TABLE chat_pending_change;
+            ALTER TABLE chat_message DROP COLUMN quote_keys;
+            ALTER TABLE chat_message DROP COLUMN edit_rev;
+            ALTER TABLE chat_message DROP COLUMN deleted_at;
+            ALTER TABLE chat_message DROP COLUMN edited_at;
+            ALTER TABLE chat_message DROP COLUMN orig_ref_key;
+            ",
+        ),
+    ),
+    // v36: the local search index (spec 16 section 7, FR-16.32): the plain text of each
+    // message under its id, in an FTS5 table with the trigram tokenizer, so any substring of
+    // at least 3 characters is found in every language. The triggers drop a message's entry
+    // when the row goes (clear history, server removal, automatic deletion) or its text
+    // changes; the app indexes the new text itself, because only the engine knows the plain
+    // text (spec 21 FR-21.42). `secure-delete` removes the words of a deleted entry from the
+    // index at once instead of at the next merge, so deleted text does not linger.
+    // `chat_search_fill` is the highest message id the background first build has reached.
+    additive(
+        r"
+    CREATE VIRTUAL TABLE chat_message_fts USING fts5 (text, tokenize = 'trigram');
+    INSERT INTO chat_message_fts (chat_message_fts, rank) VALUES ('secure-delete', 1);
+    CREATE TRIGGER chat_message_fts_delete AFTER DELETE ON chat_message BEGIN
+        DELETE FROM chat_message_fts WHERE rowid = old.id;
+    END;
+    CREATE TRIGGER chat_message_fts_body AFTER UPDATE OF body ON chat_message BEGIN
+        DELETE FROM chat_message_fts WHERE rowid = old.id;
+    END;
+    CREATE TABLE chat_search_fill (
+        id        INTEGER PRIMARY KEY CHECK (id = 1),
+        filled_to INTEGER NOT NULL
+    );
+    INSERT INTO chat_search_fill (id, filled_to) VALUES (1, 0);
+    ",
+        Down::Sql(
+            r"
+            DROP TABLE chat_search_fill;
+            DROP TRIGGER chat_message_fts_body;
+            DROP TRIGGER chat_message_fts_delete;
+            DROP TABLE chat_message_fts;
+            ",
+        ),
+    ),
+    // v37: the changes list of history sync v2 (spec 16 section 7, FR-16.48 … FR-16.51, with the
+    // amendments of spec 21). `history_tombstone` marks a deleted channel message so history
+    // sync never brings it back: reference, times, quote keys (up to 8 × 16 bytes), whether
+    // the deletion was author-verified; no text, no name. `history_change` is the own change
+    // log served to others, one edit record per message, numbered by `seq` within the epoch of
+    // `history_change_epoch` (one random value per database), which also holds the next
+    // sequence number, so a number is never given twice even after records were dropped. `history_sync_cursor` remembers
+    // per holder certificate and channel how far its changes list was read.
+    additive(
+        r"
+    CREATE TABLE history_tombstone (
+        server_id   INTEGER NOT NULL REFERENCES saved_server (id) ON DELETE CASCADE,
+        channel_key TEXT    NOT NULL,
+        ref_key     BLOB    NOT NULL,
+        sent_at     INTEGER NOT NULL,
+        deleted_at  INTEGER NOT NULL,
+        quote_keys  BLOB,
+        verified    INTEGER NOT NULL DEFAULT 0 CHECK (verified IN (0, 1)),
+        PRIMARY KEY (server_id, channel_key, ref_key, sent_at)
+    );
+    CREATE INDEX history_tombstone_by_time ON history_tombstone (sent_at);
+    CREATE TABLE history_change (
+        seq         INTEGER PRIMARY KEY,
+        server_id   INTEGER NOT NULL REFERENCES saved_server (id) ON DELETE CASCADE,
+        channel_key TEXT    NOT NULL,
+        kind        TEXT    NOT NULL CHECK (kind IN ('edit', 'del')),
+        ref_key     BLOB    NOT NULL,
+        sent_at     INTEGER NOT NULL,
+        at          INTEGER NOT NULL,
+        by_cert     TEXT    NOT NULL,
+        body        TEXT,
+        rev         INTEGER NOT NULL,
+        quote_keys  BLOB
+    );
+    CREATE INDEX history_change_by_channel ON history_change (server_id, channel_key, seq);
+    CREATE TABLE history_change_epoch (
+        id       INTEGER PRIMARY KEY CHECK (id = 1),
+        epoch    INTEGER NOT NULL,
+        next_seq INTEGER NOT NULL
+    );
+    CREATE TABLE history_sync_cursor (
+        server_id        INTEGER NOT NULL REFERENCES saved_server (id) ON DELETE CASCADE,
+        holder_cert_hash TEXT    NOT NULL,
+        channel_key      TEXT    NOT NULL,
+        epoch            INTEGER NOT NULL,
+        seq              INTEGER NOT NULL,
+        updated_at       INTEGER NOT NULL,
+        PRIMARY KEY (server_id, holder_cert_hash, channel_key)
+    );
+    ",
+        Down::Sql(
+            r"
+            DROP TABLE history_sync_cursor;
+            DROP TABLE history_change_epoch;
+            DROP INDEX history_change_by_channel;
+            DROP TABLE history_change;
+            DROP INDEX history_tombstone_by_time;
+            DROP TABLE history_tombstone;
+            ",
+        ),
+    ),
+    // v38: changes that reach people through history sync (spec 21 phase B, section 7).
+    // `change_state` says what a change someone else passed on left on a message (FR-21.19):
+    // 0 none or author-verified, 1 hidden on a passed-on deletion (`deleted_at` is set, the
+    // text stays until the author's client confirms), 2 marked as edited on a passed-on edit
+    // (the original text stays). `change_reporter` is the display name of the holder that
+    // passed it on. The partial index finds the few such messages, whose author is asked to
+    // confirm when present (FR-21.29). `chat_partner_change` keeps an own private change that
+    // was sent while the partner was offline, so it is sent once more when the partner is
+    // back within 30 days (FR-21.32); it goes away with its message.
+    additive(
+        r"
+    ALTER TABLE chat_message ADD COLUMN change_state INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE chat_message ADD COLUMN change_reporter TEXT;
+    CREATE INDEX chat_message_unconfirmed ON chat_message (server_id, sender_cert_hash)
+        WHERE change_state <> 0;
+    CREATE TABLE chat_partner_change (
+        message_id INTEGER PRIMARY KEY REFERENCES chat_message (id) ON DELETE CASCADE,
+        changed_at INTEGER NOT NULL
+    );
+    ",
+        Down::Sql(
+            r"
+            DROP TABLE chat_partner_change;
+            DROP INDEX chat_message_unconfirmed;
+            ALTER TABLE chat_message DROP COLUMN change_reporter;
+            ALTER TABLE chat_message DROP COLUMN change_state;
+            ",
+        ),
+    ),
+    // v39: the second-hand marker of history sync v2 (spec 16 section 7, FR-16.52): set on a
+    // message from someone's history that the holder itself had from someone else (`src: 1`),
+    // so it is labelled "passed on by ‹holder›".
+    additive(
+        "ALTER TABLE chat_message ADD COLUMN second_hand INTEGER NOT NULL DEFAULT 0;",
+        Down::Sql("ALTER TABLE chat_message DROP COLUMN second_hand;"),
+    ),
+    // v40: Game plugins run in helper processes after a one-time approval of each file (spec 19
+    // section 16.8). `game_plugin_approval` holds the approved fingerprint of each Game plugin,
+    // how it was approved and what the plugin reported at its first start with that
+    // fingerprint. `game_plugin_carry_over` lists the Game plugins that were turned on before
+    // (FR-19.100): the app approves their files once at its next start, because only the app
+    // can read them, then empties it and shows the information line of FR-19.103.
+    additive(
+        r"
+    CREATE TABLE game_plugin_approval (
+        id               TEXT    PRIMARY KEY,
+        path             TEXT    NOT NULL,
+        sha256           TEXT    NOT NULL,
+        origin           TEXT    NOT NULL CHECK (origin IN
+            ('confirmed', 'carried_over', 'followed_protected_update')),
+        approved_at      INTEGER NOT NULL,
+        reported_name    TEXT,
+        reported_version TEXT,
+        api_version      TEXT,
+        last_problem     TEXT CHECK (last_problem IN
+            ('incompatible', 'cannot_load', 'crash', 'not_responding'))
+    );
+    CREATE TABLE game_plugin_carry_over (
+        id TEXT PRIMARY KEY
+    );
+    INSERT INTO game_plugin_carry_over (id)
+        SELECT DISTINCT plugin.value
+        FROM settings, json_each(settings.data, '$.enabled_plugins') AS plugin
+        WHERE json_valid(settings.data)
+            AND json_type(settings.data, '$.enabled_plugins') = 'array'
+            AND plugin.type = 'text';
+    ",
+        Down::Sql(
+            r"
+            DROP TABLE game_plugin_carry_over;
+            DROP TABLE game_plugin_approval;
+            ",
+        ),
+    ),
 ];
 
 /// The migration that creates `migration_down`. From here on every migration stores its down
@@ -676,6 +971,15 @@ pub struct Store {
     pub(crate) pending_messages: RefCell<Vec<crate::history::PendingMessage>>,
     /// Next row id for a queued message; `None` until the first queue reads `MAX(id)`.
     pub(crate) next_message_id: RefCell<Option<i64>>,
+    /// Computes the reference key of a channel message (spec 16 FR-16.24); `None` until the
+    /// engine registers it, and then no keys are stored.
+    pub(crate) ref_key_fn: Cell<Option<crate::ref_keys::RefKeyFn>>,
+    /// Gives the plain text the search index holds for a body; `None` until the engine
+    /// registers it, and then nothing is indexed.
+    pub(crate) search_text_fn: Cell<Option<crate::search::SearchTextFn>>,
+    /// Whether the background first build of the search index reached the newest message
+    /// in this run (see [`Store::fill_search_index`]).
+    pub(crate) search_fill_done: Cell<bool>,
 }
 
 impl Store {
@@ -706,6 +1010,9 @@ impl Store {
             conn,
             pending_messages: RefCell::new(Vec::new()),
             next_message_id: RefCell::new(None),
+            ref_key_fn: Cell::new(None),
+            search_text_fn: Cell::new(None),
+            search_fill_done: Cell::new(false),
         })
     }
 
@@ -1077,6 +1384,83 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn mumble_plugin_is_v34_after_listened_channel() {
+        assert!(MIGRATIONS.len() >= 34);
+        assert!(MIGRATIONS[32].sql.contains("CREATE TABLE listened_channel"));
+        assert!(MIGRATIONS[33].sql.contains("CREATE TABLE mumble_plugin"));
+    }
+
+    /// A v33 database gets the Mumble plugins table, empty, with its down step stored.
+    #[test]
+    fn version_33_database_upgrades_to_v34_with_the_mumble_plugin_table() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        {
+            let mut conn = Connection::open(dir.path().join(DB_FILE_NAME)).expect("open");
+            for index in 0..33 {
+                apply(&mut conn, index).expect("migration");
+            }
+        }
+        let store = Store::open(dir.path()).expect("upgrade");
+        assert_eq!(
+            store.schema_version().expect("version"),
+            MIGRATIONS.len() as i64
+        );
+        assert_eq!(store.mumble_plugins().expect("plugins"), []);
+        let down_steps: i64 = store
+            .conn
+            .query_row(
+                "SELECT count(*) FROM migration_down WHERE version = 34",
+                [],
+                |row| row.get(0),
+            )
+            .expect("down step");
+        assert_eq!(down_steps, 1);
+    }
+
+    /// v40 (spec 19, FR-19.100): the Game plugins a profile had turned on wait for the
+    /// one-time carry over; other profiles have none.
+    #[test]
+    fn version_39_database_upgrades_to_v40_listing_enabled_game_plugins() {
+        assert!(
+            MIGRATIONS[39]
+                .sql
+                .contains("CREATE TABLE game_plugin_approval")
+        );
+        for (data, carried) in [
+            (
+                r#"{"enabled_plugins":["test_plugin","GTAV","test_plugin"]}"#,
+                &["GTAV", "test_plugin"][..],
+            ),
+            (r#"{"enabled_plugins":[]}"#, &[][..]),
+            (r#"{"theme":"dark"}"#, &[][..]),
+        ] {
+            let dir = tempfile::tempdir().expect("tempdir");
+            {
+                let mut conn = Connection::open(dir.path().join(DB_FILE_NAME)).expect("open");
+                for index in 0..39 {
+                    apply(&mut conn, index).expect("migration");
+                }
+                conn.execute("INSERT INTO settings (id, data) VALUES (1, ?1)", [data])
+                    .expect("settings");
+            }
+            let store = Store::open(dir.path()).expect("upgrade");
+            assert_eq!(
+                store.schema_version().expect("version"),
+                MIGRATIONS.len() as i64
+            );
+            assert_eq!(
+                store.game_plugin_carry_over().expect("carry over"),
+                carried,
+                "{data}"
+            );
+            assert_eq!(store.game_plugin_approvals().expect("approvals"), []);
+        }
+        let (_dir, store) = temp_store();
+        assert_eq!(store.game_plugin_carry_over().expect("carry over"), [""; 0]);
+        assert!(store.settings().expect("settings").game_plugins_notice_seen);
+    }
+
+    #[test]
     fn fresh_database_is_fully_migrated() {
         let (_dir, store) = temp_store();
         assert_eq!(
@@ -1263,6 +1647,323 @@ pub(crate) mod tests {
                 .expect("origins")
                 .is_empty()
         );
+    }
+
+    #[test]
+    fn version_30_database_upgrades_with_empty_reference_keys_and_rolls_back() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join(DB_FILE_NAME);
+        {
+            let mut conn = Connection::open(&path).expect("open");
+            for index in 0..30 {
+                apply(&mut conn, index).expect("migration");
+            }
+            conn.execute_batch(
+                "INSERT INTO saved_server (label, address, username, sort_order)
+                     VALUES ('Old', 'localhost', 'Tester', 0);
+                 INSERT INTO chat_message
+                     (server_id, conversation_kind, conversation_key, sender_name, sent_at, body)
+                     VALUES (1, 'channel', 'Lobby', 'Alice', 5, 'hi');",
+            )
+            .expect("rows");
+        }
+        let ref_columns = |conn: &Connection| -> (i64, i64) {
+            conn.query_row(
+                "SELECT (SELECT count(*) FROM pragma_table_info('chat_message')
+                             WHERE name = 'ref_key' AND type = 'BLOB'),
+                        (SELECT count(*) FROM pragma_index_list('chat_message')
+                             WHERE name = 'chat_message_by_ref')",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .expect("schema")
+        };
+        {
+            let store = Store::open(dir.path()).expect("upgrade");
+            assert!(store.schema_version().expect("version") >= 31);
+            assert_eq!(ref_columns(&store.conn), (1, 1));
+            let key: Option<Vec<u8>> = store
+                .conn
+                .query_row("SELECT ref_key FROM chat_message", [], |row| row.get(0))
+                .expect("key");
+            assert_eq!(key, None, "old rows wait for the background fill");
+            let lobby = crate::Conversation::Channel("Lobby".into());
+            assert_eq!(store.messages(1, &lobby, 10).expect("messages").len(), 1);
+        }
+        let mut conn = Connection::open(&path).expect("reopen");
+        for index in (30..MIGRATIONS.len()).rev() {
+            down(&mut conn, index);
+        }
+        assert_eq!(ref_columns(&conn), (0, 0));
+        let bodies: Vec<String> = conn
+            .prepare("SELECT body FROM chat_message")
+            .expect("prepare")
+            .query_map([], |row| row.get(0))
+            .expect("query")
+            .collect::<rusqlite::Result<_>>()
+            .expect("bodies");
+        assert_eq!(bodies, ["hi"]);
+    }
+
+    #[test]
+    fn second_hand_change_migration_keeps_rows_and_rolls_back() {
+        let index = MIGRATIONS
+            .iter()
+            .position(|m| m.sql.contains("CREATE TABLE chat_partner_change"))
+            .expect("the second-hand change migration");
+        assert_eq!(index + 1, 38, "v38");
+        assert_eq!(MIGRATIONS[index].change, Change::Additive);
+        let dir = tempfile::tempdir().expect("tempdir");
+        let mut conn = Connection::open(dir.path().join(DB_FILE_NAME)).expect("open");
+        conn.pragma_update(None, "foreign_keys", true).expect("fk");
+        for earlier in 0..index {
+            apply(&mut conn, earlier).expect("migration");
+        }
+        conn.execute_batch(
+            "INSERT INTO saved_server (label, address, username, sort_order)
+                 VALUES ('Old', 'localhost', 'Tester', 0);
+             INSERT INTO chat_message
+                 (server_id, conversation_kind, conversation_key, sender_name, sent_at, body)
+                 VALUES (1, 'channel', 'Lobby', 'Alice', 5, 'hi');",
+        )
+        .expect("rows");
+        apply(&mut conn, index).expect("v38");
+        let (state, reporter): (i64, Option<String>) = conn
+            .query_row(
+                "SELECT change_state, change_reporter FROM chat_message",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .expect("row");
+        assert_eq!((state, reporter), (0, None));
+        conn.execute(
+            "INSERT INTO chat_partner_change (message_id, changed_at) VALUES (1, 9)",
+            [],
+        )
+        .expect("wait");
+        conn.execute("DELETE FROM chat_message", [])
+            .expect("delete");
+        let waiting: i64 = conn
+            .query_row("SELECT count(*) FROM chat_partner_change", [], |r| r.get(0))
+            .expect("count");
+        assert_eq!(waiting, 0, "goes away with its message");
+    }
+
+    #[test]
+    fn second_hand_marker_migration_keeps_rows_and_rolls_back() {
+        let index = MIGRATIONS
+            .iter()
+            .position(|m| m.sql.contains("ADD COLUMN second_hand"))
+            .expect("the second-hand marker migration");
+        assert_eq!(index + 1, 39, "v39");
+        assert_eq!(MIGRATIONS[index].change, Change::Additive);
+        let dir = tempfile::tempdir().expect("tempdir");
+        let mut conn = Connection::open(dir.path().join(DB_FILE_NAME)).expect("open");
+        for earlier in 0..index {
+            apply(&mut conn, earlier).expect("migration");
+        }
+        conn.execute_batch(
+            "INSERT INTO saved_server (label, address, username, sort_order)
+                 VALUES ('Old', 'localhost', 'Tester', 0);
+             INSERT INTO chat_message
+                 (server_id, conversation_kind, conversation_key, sender_name, sent_at, body,
+                  synced_from)
+                 VALUES (1, 'channel', 'Lobby', 'Alice', 5, 'hi', 'Bob');",
+        )
+        .expect("rows");
+        apply(&mut conn, index).expect("v39");
+        let second_hand: i64 = conn
+            .query_row("SELECT second_hand FROM chat_message", [], |row| row.get(0))
+            .expect("row");
+        assert_eq!(second_hand, 0, "existing rows count as first-hand");
+        let Down::Sql(down) = MIGRATIONS[index].down else {
+            panic!("an SQL down step");
+        };
+        conn.execute_batch(down).expect("down");
+        let body: String = conn
+            .query_row("SELECT body FROM chat_message", [], |row| row.get(0))
+            .expect("row kept");
+        assert_eq!(body, "hi");
+    }
+
+    #[test]
+    fn message_change_migration_upgrades_existing_rows_and_rolls_back() {
+        let index = MIGRATIONS
+            .iter()
+            .position(|m| m.sql.contains("CREATE TABLE chat_pending_change"))
+            .expect("the message change migration");
+        assert_eq!(index + 1, 35, "v35");
+        assert_eq!(MIGRATIONS[index].change, Change::Additive);
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join(DB_FILE_NAME);
+        {
+            let mut conn = Connection::open(&path).expect("open");
+            conn.pragma_update(None, "foreign_keys", true).expect("fk");
+            for earlier in 0..index {
+                apply(&mut conn, earlier).expect("migration");
+            }
+            conn.execute_batch(
+                "INSERT INTO saved_server (label, address, username, sort_order)
+                     VALUES ('Old', 'localhost', 'Tester', 0);
+                 INSERT INTO chat_message
+                     (server_id, conversation_kind, conversation_key, sender_name, sent_at, body)
+                     VALUES (1, 'channel', 'Lobby', 'Alice', 5, 'hi');",
+            )
+            .expect("rows");
+        }
+        let added = |conn: &Connection| -> (i64, i64) {
+            conn.query_row(
+                "SELECT (SELECT count(*) FROM pragma_table_info('chat_message')
+                             WHERE name IN ('orig_ref_key', 'edited_at', 'deleted_at',
+                                            'edit_rev', 'quote_keys')),
+                        (SELECT count(*) FROM sqlite_master
+                             WHERE type = 'table' AND name = 'chat_pending_change')",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .expect("schema")
+        };
+        {
+            let store = Store::open(dir.path()).expect("upgrade");
+            assert_eq!(added(&store.conn), (5, 1));
+            type Defaults = (
+                Option<Vec<u8>>,
+                Option<i64>,
+                Option<i64>,
+                i64,
+                Option<Vec<u8>>,
+            );
+            let defaults: Defaults = store
+                .conn
+                .query_row(
+                    "SELECT orig_ref_key, edited_at, deleted_at, edit_rev, quote_keys
+                     FROM chat_message",
+                    [],
+                    |row| {
+                        Ok((
+                            row.get(0)?,
+                            row.get(1)?,
+                            row.get(2)?,
+                            row.get(3)?,
+                            row.get(4)?,
+                        ))
+                    },
+                )
+                .expect("row");
+            assert_eq!(defaults, (None, None, None, 0, None));
+            store
+                .conn
+                .execute(
+                    "INSERT INTO chat_pending_change (message_id, kind, new_body, rev, created_at)
+                     VALUES (1, 'edit', 'hello', 1, 9)",
+                    [],
+                )
+                .expect("pending");
+            store
+                .conn
+                .execute("DELETE FROM chat_message", [])
+                .expect("delete");
+            let left: i64 = store
+                .conn
+                .query_row("SELECT count(*) FROM chat_pending_change", [], |r| r.get(0))
+                .expect("count");
+            assert_eq!(left, 0, "a pending change goes away with its message");
+            store
+                .conn
+                .execute(
+                    "INSERT INTO chat_message
+                         (server_id, conversation_kind, conversation_key, sender_name, sent_at,
+                          body, edited_at, edit_rev)
+                     VALUES (1, 'channel', 'Lobby', 'Alice', 6, 'kept', 7, 2)",
+                    [],
+                )
+                .expect("edited row");
+        }
+        let mut conn = Connection::open(&path).expect("reopen");
+        for later in (index..MIGRATIONS.len()).rev() {
+            down(&mut conn, later);
+        }
+        assert_eq!(added(&conn), (0, 0));
+        let body: String = conn
+            .query_row("SELECT body FROM chat_message", [], |row| row.get(0))
+            .expect("body");
+        assert_eq!(body, "kept");
+        // And up again, as after an update that follows a rollback.
+        for later in index..MIGRATIONS.len() {
+            apply(&mut conn, later).expect("up again");
+        }
+        assert_eq!(added(&conn), (5, 1));
+    }
+
+    /// A v35 database gets the search index, empty and waiting for the background build; the
+    /// triggers drop entries with their message, and the down step removes all of it.
+    #[test]
+    fn search_index_migration_is_v36_and_rolls_back() {
+        let index = MIGRATIONS
+            .iter()
+            .position(|m| m.sql.contains("chat_message_fts"))
+            .expect("the search index migration");
+        assert_eq!(index + 1, 36, "v36");
+        assert_eq!(MIGRATIONS[index].change, Change::Additive);
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join(DB_FILE_NAME);
+        {
+            let mut conn = Connection::open(&path).expect("open");
+            conn.pragma_update(None, "foreign_keys", true).expect("fk");
+            for earlier in 0..index {
+                apply(&mut conn, earlier).expect("migration");
+            }
+            conn.execute_batch(
+                "INSERT INTO saved_server (label, address, username, sort_order)
+                     VALUES ('Old', 'localhost', 'Tester', 0);
+                 INSERT INTO chat_message
+                     (server_id, conversation_kind, conversation_key, sender_name, sent_at, body)
+                     VALUES (1, 'channel', 'Lobby', 'Alice', 5, 'hello');",
+            )
+            .expect("rows");
+        }
+        let objects = |conn: &Connection| -> i64 {
+            conn.query_row(
+                "SELECT count(*) FROM sqlite_master
+                 WHERE name IN ('chat_message_fts', 'chat_message_fts_delete',
+                                'chat_message_fts_body', 'chat_search_fill')",
+                [],
+                |row| row.get(0),
+            )
+            .expect("schema")
+        };
+        {
+            let store = Store::open(dir.path()).expect("upgrade");
+            assert_eq!(objects(&store.conn), 4);
+            let (entries, filled_to): (i64, i64) = store
+                .conn
+                .query_row(
+                    "SELECT (SELECT count(*) FROM chat_message_fts),
+                            (SELECT filled_to FROM chat_search_fill)",
+                    [],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .expect("state");
+            assert_eq!((entries, filled_to), (0, 0), "old rows wait for the build");
+            let secure: i64 = store
+                .conn
+                .query_row(
+                    "SELECT v FROM chat_message_fts_config WHERE k = 'secure-delete'",
+                    [],
+                    |row| row.get(0),
+                )
+                .expect("secure-delete");
+            assert_eq!(secure, 1);
+        }
+        let mut conn = Connection::open(&path).expect("reopen");
+        down(&mut conn, index);
+        assert_eq!(objects(&conn), 0);
+        let body: String = conn
+            .query_row("SELECT body FROM chat_message", [], |row| row.get(0))
+            .expect("body");
+        assert_eq!(body, "hello");
+        apply(&mut conn, index).expect("up again");
+        assert_eq!(objects(&conn), 4);
     }
 
     #[test]
@@ -1635,7 +2336,17 @@ pub(crate) mod tests {
                 let words: Vec<&str> = words.iter().map(String::as_str).collect();
                 let allowed = match words.as_slice() {
                     [] | ["CREATE", "TABLE", ..] | ["CREATE", "INDEX", ..] => true,
-                    ["CREATE", "UNIQUE", "INDEX", ..] => true,
+                    ["CREATE", "UNIQUE", "INDEX", ..] | ["CREATE", "VIRTUAL", "TABLE", ..] => true,
+                    // A trigger's body is split at its `;` too; it ends with a lone `END`.
+                    ["CREATE", "TRIGGER", ..] | ["END"] => true,
+                    // Rows of a table the same migration creates.
+                    ["INSERT", "INTO", table, ..] => {
+                        let table = table.to_ascii_lowercase();
+                        migration.sql.contains(&format!("CREATE TABLE {table} "))
+                            || migration
+                                .sql
+                                .contains(&format!("CREATE VIRTUAL TABLE {table} "))
+                    }
                     ["ALTER", "TABLE", _, "ADD", "COLUMN"] => true,
                     ["UPDATE", table, "SET", column, ..] => migration.sql.contains(&format!(
                         "ALTER TABLE {} ADD COLUMN {} ",
@@ -1687,7 +2398,8 @@ pub(crate) mod tests {
         ));
     }
 
-    /// Every row of `table`, each column quoted as SQL, so values compare byte for byte.
+    /// Every row of `table`, each column quoted as SQL, so values compare byte for byte. Sorted
+    /// by the row text, because some tables (FTS5 shadow tables) have no rowid.
     fn dump(conn: &Connection, table: &str) -> Vec<String> {
         let columns: Vec<String> = conn
             .prepare(&format!("SELECT name FROM pragma_table_info('{table}')"))
@@ -1698,7 +2410,7 @@ pub(crate) mod tests {
             .expect("columns");
         let quoted: Vec<String> = columns.iter().map(|c| format!("quote({c})")).collect();
         conn.prepare(&format!(
-            "SELECT {} FROM {table} ORDER BY rowid",
+            "SELECT {} FROM {table} ORDER BY 1",
             quoted.join(" || '|' || ")
         ))
         .expect("prepare")
@@ -1836,6 +2548,14 @@ pub(crate) mod tests {
         };
         let tx = conn.transaction().expect("tx");
         tx.execute_batch(sql).expect("down step");
+        // Like `roll_back`: the stored down step of an undone migration goes with it.
+        if index >= DOWN_STEPS_VERSION {
+            tx.execute(
+                "DELETE FROM migration_down WHERE version > ?1",
+                [index as i64],
+            )
+            .expect("forget the down step");
+        }
         tx.pragma_update(None, "user_version", index as i64)
             .expect("pragma");
         tx.pragma_update(None, "application_id", min_reader_version(index))

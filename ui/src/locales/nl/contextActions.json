@@ -1,0 +1,7 @@
+{
+  "heading": "Serveracties",
+  "groupLabel": "Serveracties van {{server}}",
+  "sent": "Naar server verzonden",
+  "tooFast": "Wacht even voordat je nog een serveractie verstuurt.",
+  "gone": "Deze serveractie is niet meer beschikbaar."
+}

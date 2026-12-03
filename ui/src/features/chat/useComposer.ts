@@ -4,16 +4,19 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getApi } from "../../api";
+import { announce } from "../../a11y/announcer";
+import { getApi, type ChatMessage } from "../../api";
 import { shownServerId } from "../channels/serverStore";
 import type { SendTarget } from "./conversationInfo";
 import { readClipboardImage, readDroppedFiles, type DropFailure } from "./fileDrop";
 import { FULL_ATTRIBUTE_RESERVE, fullImageTag, keepFullImage } from "./fullImage";
 import { imageTag, prepareImage, type MessageLimits } from "./images";
-import { composeCards } from "./cards";
-import { markdownToHtml, plainTextToHtml } from "./markdown";
-import { quoteHtml, type ReplyQuote } from "./reply";
+import { applyMessageChange } from "./chatStore";
+import { describeSendError } from "./errors";
+import { quoteFor, quoteHtml, type ReplyQuote } from "./reply";
 import { sendOwn } from "./sendMessage";
+import { editedBody, hasKeptPicture, typedToHtml, type EditableParts } from "./typedText";
+import { senderLabel } from "./serverSender";
 
 /** One image in the attachment tray: being processed, or ready to send. */
 export interface Attachment {
@@ -32,11 +35,18 @@ export interface Attachment {
 
 const noop = (): void => undefined;
 
-function bodyHtml(text: string, limits: MessageLimits): string {
-  // Cards go out as HTML official clients can read (issue #72); without HTML the typed BB code
-  // stays text, which Mumcord still renders as a card.
-  if (!limits.allowHtml) return plainTextToHtml(text);
-  return composeCards(text, markdownToHtml) ?? markdownToHtml(text);
+/** An own message whose text is being edited in the message field (spec 21, section 5.2). */
+export interface ComposerEdit {
+  message: ChatMessage;
+  /** The typed form of its text and the parts that stay as they are. */
+  parts: EditableParts;
+  /** Ends editing: after a save, a cancel, or when nothing changed. */
+  onEnd: () => void;
+  /**
+   * Asks to delete the message, for a save with empty text (FR-21.8). Whoever handles it confirms
+   * with the user first; editing goes on until the message is really gone.
+   */
+  onDelete?: ((message: ChatMessage) => void) | undefined;
 }
 
 export interface Composer {
@@ -58,9 +68,11 @@ export interface Composer {
   error: string | null;
   /**
    * Sends the text and the images: the input empties at once and the messages show greyed until
-   * confirmed (FR-2.74).
+   * confirmed (FR-2.74). While a message is edited, it saves the edit instead.
    */
   submit: () => void;
+  /** Whether saving the edit would do anything; `false` while no message is edited. */
+  canSave: boolean;
   /** Sends a link as its own message right away (GIF favorites); the typed text stays. */
   sendLink: (url: string) => Promise<void>;
 }
@@ -70,16 +82,32 @@ const ERROR_SHOWN_MS = 6000;
 
 /**
  * `reply` is the message being replied to (FR-2.60): its quote goes in front of the text, and
- * `onReplied` runs once the reply is sent.
+ * `onReplied` runs once the reply is sent. `edit` is the own message being edited: its text is
+ * loaded into the field, and what was typed before is put aside until editing ends.
  */
 export function useComposer(
   target: SendTarget | null,
   limits: MessageLimits,
   reply: ReplyQuote | null = null,
   onReplied: () => void = noop,
+  edit: ComposerEdit | null = null,
 ): Composer {
   const { t } = useTranslation("chat");
   const [text, setTextState] = useState("");
+  // The text typed before editing began; it returns to the field when editing ends.
+  const [aside, setAside] = useState("");
+  const editId = edit?.message.id ?? null;
+  const [loadedId, setLoadedId] = useState<string | null>(null);
+  if (editId !== loadedId) {
+    // Editing began, moved to another message or ended (also because the message was deleted
+    // meanwhile): the field follows in the same render, so no frame shows the wrong text.
+    setLoadedId(editId);
+    if (loadedId === null) setAside(text);
+    setTextState(edit === null ? aside : edit.parts.text);
+    if (edit === null) setAside("");
+  }
+  // One save at a time: a second Enter must not send the same edit again.
+  const saving = useRef(false);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [error, setError] = useState<string | null>(null);
   const nextId = useRef(1);
@@ -248,7 +276,7 @@ export function useComposer(
   const submit = useCallback(() => {
     if (target === null) return;
     if (attachments.some((item) => item.status === "processing")) return;
-    const typed = bodyHtml(text, limits);
+    const typed = typedToHtml(text, limits.allowHtml);
     if (typed === "" && attachments.length === 0) return;
     // The quote needs text to go with; images alone are sent without it.
     const body =
@@ -278,10 +306,57 @@ export function useComposer(
     if (attachments.length > 0) setAttachments([]);
   }, [attachments, limits, onReplied, reply, t, target, text, tooLong]);
 
+  const canSave =
+    edit !== null &&
+    (text.trim() !== "" || hasKeptPicture(edit.parts) || edit.onDelete !== undefined);
+
+  const save = useCallback(() => {
+    if (edit === null || saving.current) return;
+    const { message, parts } = edit;
+    const typed = typedToHtml(text, limits.allowHtml);
+    if (typed === "" && !hasKeptPicture(parts)) {
+      // Nothing would be left of the message: that is a deletion, which asks first (FR-21.8).
+      edit.onDelete?.(message);
+      return;
+    }
+    const html = editedBody(parts, typed);
+    if (text.trim() === parts.text || html === message.body) {
+      edit.onEnd();
+      return;
+    }
+    // A kept picture counts against the server's limit for picture messages, text against its own.
+    const pictures = hasKeptPicture(parts);
+    if (pictures ? html.length > limits.image : limits.text > 0 && html.length > limits.text) {
+      setError(pictures ? t("errors.imageTooLarge") : tooLong);
+      return;
+    }
+    setError(null);
+    saving.current = true;
+    const serverId = shownServerId();
+    // The words replies quote from the version that is replaced; the engine keys them (FR-21.40).
+    const replaced = quoteFor(message, senderLabel(message), t("reply.image")).snippet;
+    getApi()
+      .editMessage(serverId, message.id, html, replaced)
+      .then(
+        (change) => {
+          applyMessageChange(serverId, change);
+          // An edit that waits for the connection is not done yet; its own line says so.
+          announce(change.pending === null ? t("edit.announce") : t("pending.editNotSentLabel"));
+          edit.onEnd();
+        },
+        (error: unknown) => {
+          setError(describeSendError(t, error, tooLong));
+        },
+      )
+      .finally(() => {
+        saving.current = false;
+      });
+  }, [edit, limits, t, text, tooLong]);
+
   const sendLink = useCallback(
     (url: string) => {
       if (target === null) return Promise.resolve();
-      const html = bodyHtml(url, limits);
+      const html = typedToHtml(url, limits.allowHtml);
       if (limits.text > 0 && html.length > limits.text) {
         setError(t("errors.tooLong", { max: limits.text }));
         return Promise.reject(new Error("link too long"));
@@ -302,7 +377,8 @@ export function useComposer(
     addFromClipboard,
     removeAttachment,
     error,
-    submit,
+    submit: edit === null ? submit : save,
+    canSave,
     sendLink,
   };
 }

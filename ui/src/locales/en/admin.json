@@ -118,6 +118,10 @@
   "serverDefault": "Server default",
   "quickFixed": "the server decides both",
   "noCertificate": "This person has no certificate, so only their address can be banned.",
+  "banScopeBoth": "Certificate and IP address",
+  "banScopeIp": "IP address only",
+  "banScopeCert": "Certificate only",
+  "certOnlyNotice": "The server sets the length of this ban and removes them right away.",
   "certRegisteredHint": "the server compares the certificate only for a registered person",
   "ipAlwaysOnHint": "the server matches the address, so Mumcord always keeps it on the entry",
   "denied": {

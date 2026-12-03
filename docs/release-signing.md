@@ -18,7 +18,7 @@ When the two secrets and the variable below exist in the `release` environment, 
 2. downloads SimplySign Desktop from Certum's download server (`files.certum.eu`), checks it against the pinned SHA-256 checksum and installs it silently,
 3. checks the built-in TOTP generator against the RFC 6238 test vectors (`scripts/ci/totp.test.ps1`) and the signing script's argument handling (`scripts/ci/sign-windows.test.ps1`, also run on every PR),
 4. logs SimplySign Desktop in (`scripts/ci/simplysign-login.ps1`): it computes the current code from `CERTUM_TOTP_SECRET`, types the account name and the code into the login window and waits until the certificate with the thumbprint `CERTUM_CERT_SHA1` appears in the Windows certificate store. When the login window does not appear, it restarts SimplySign Desktop up to three times with a growing pause before typing anything,
-5. bundles the NSIS installer with a CI-only Tauri config overlay whose `bundle.windows.signCommand` calls `scripts/sign-windows.ps1`. Tauri signs `mumcord.exe` first, then the uninstaller and finally the installer, so the installer contains the signed app. Each file is signed with
+5. bundles the NSIS installer with a CI-only Tauri config overlay whose `bundle.windows.signCommand` calls `scripts/sign-windows.ps1`. Tauri signs `mumcord.exe`, the Mumble plugin helper `mumcord-mumble-plugin-host.exe` and the remote control console helper `mumcord-rpc.exe` (external binaries, `src-tauri/tauri.helpers.windows.json`) first, then the uninstaller and finally the installer, so the installer contains the signed app and helpers. The portable packaging step checks all three signatures in a signed release. Each file is signed with
 
    ```
    signtool sign /sha1 <CERTUM_CERT_SHA1> /fd sha256 /tr http://time.certum.pl /td sha256 /d Mumcord <file>
@@ -122,14 +122,19 @@ Signing is done by Tauri itself. It needs no server-side change. The **Build mac
   The `APPLE_SIGNING_IDENTITY` secret overrides it for signed releases. Tauri signs inside out
   with that one identity: the ONNX Runtime library in `Contents/Frameworks` (camera background
   effects; `src-tauri/tauri.onnxruntime.macos.json`, staged by `scripts/stage-onnxruntime.js`
-  for the build's architecture), then the app's only executable (the `Mumcord` binary; there
-  are no helpers or sidecars), then the `.app` bundle. The smoke test checks that the library
-  is signed by the same team as the app.
+  for the build's architecture), then the app's two executables (the `Mumcord` binary and the
+  Mumble plugin helper `mumcord-mumble-plugin-host` next to it, an external binary from
+  `src-tauri/tauri.mumble-plugin-host.json`), then the `.app` bundle. The smoke test checks
+  that the library and the helper are signed by the same team as the app.
 - **Hardened runtime** (Tauri's default) with `src-tauri/Entitlements.plist`:
   - `com.apple.security.device.audio-input`: the microphone; without it the hardened runtime
     blocks capture.
   - `com.apple.security.cs.disable-library-validation`: positional audio loads Mumble game
-    plugins (third-party `.dylib` files); library validation would refuse them.
+    plugins (third-party `.dylib` files); library validation would refuse them. The Mumble
+    plugin helper needs it for the same reason. Tauri signs every executable in the bundle
+    with this one file, so the helper carries all entitlements of the app and the app keeps
+    this one; a helper-only entitlements file would need a signing step of our own after
+    Tauri's.
   - Nothing else is needed: WebKit runs its JIT in Apple's own WebContent process, the network
     needs no entitlement outside the App Sandbox (Mumcord is not sandboxed), and screen capture,
     Input Monitoring and Accessibility are runtime permissions, not entitlements.

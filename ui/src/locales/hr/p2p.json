@@ -12,6 +12,7 @@
     "mumbot": "Mumbot",
     "relay": "Mumpeer relej",
     "mumpeerVersion": "Mumpeer verzija",
+    "mumbotVersion": "Mumbot verzija",
     "yes": "Da",
     "yesNamed": "Da ({{names}})",
     "no": "Ne",
@@ -34,6 +35,16 @@
     "modeOff": "Isključeno",
     "modeDirectOnly": "Samo izravno",
     "hideNoRelay": "Sakrij ovaj savjet za {{server}}"
+  },
+  "companion": {
+    "updateAvailable": "Dostupno je ažuriranje: {{latest}}",
+    "securityUpdateAvailable": "Dostupno je sigurnosno ažuriranje: {{latest}}",
+    "upToDate": "Ažurno",
+    "unknown": "Nepoznato",
+    "updateRecommended": "Preporučuje se ažuriranje",
+    "needsNewer": "Za prikaz je potreban Mumpeer 0.3.2 i Mumbot 0.6.1 ili noviji",
+    "releaseNotes": "Napomene uz izdanje",
+    "releaseNotesLabel": "Napomene uz izdanje za {{product}} {{latest}}, otvara se u pregledniku"
   },
   "reason": {
     "p2pOff": "Peer-to-peer je isključen.",

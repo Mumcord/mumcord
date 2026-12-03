@@ -52,6 +52,8 @@ pub const STREAM_FILE: u8 = 3;
 pub const STREAM_PLUGIN_DATA: u8 = 4;
 /// A direct camera stream, opened by the sharer to one admitted viewer (spec 08 FR-8.92).
 pub const STREAM_CAMERA: u8 = 5;
+/// History sync v2 between clients (spec 16 FR-16.4): one request and its answer per stream.
+pub const STREAM_HISTORY: u8 = crate::history_sync::v2::wire::STREAM_KIND;
 
 /// What a stream of `kind` uses the relay for (FR-7.6); `None` for an unknown kind.
 pub(crate) fn stream_use(kind: u8) -> Option<RelayUse> {
@@ -61,6 +63,7 @@ pub(crate) fn stream_use(kind: u8) -> Option<RelayUse> {
         STREAM_FILE => Some(RelayUse::Files),
         STREAM_PLUGIN_DATA => Some(RelayUse::PluginData),
         STREAM_CAMERA => Some(RelayUse::Camera),
+        STREAM_HISTORY => Some(RelayUse::History),
         _ => None,
     }
 }
@@ -808,6 +811,9 @@ async fn accept_streams(engine: WeakEngine, key: Key, connection: quinn::Connect
                 STREAM_CAMERA => {
                     crate::camera::recv::serve_direct(&engine, key.0, key.1, send, recv).await;
                 }
+                STREAM_HISTORY => {
+                    crate::history_sync::serve_fast(&engine, key, send, recv).await;
+                }
                 other => tracing::debug!(kind = other, "ignoring an unknown direct stream"),
             }
         });
@@ -1205,6 +1211,13 @@ impl Engine {
         }
     }
 
+    /// Whether a peer-to-peer connection to `session` is open right now.
+    pub(crate) fn p2p_link_open(&self, server_id: ServerId, session: u32) -> bool {
+        self.direct()
+            .open_link((server_id, session), |_| ())
+            .is_some()
+    }
+
     /// Opens a stream of `kind` (a `STREAM_*` constant) on the direct connection to `session`,
     /// connecting first when needed. The kind byte is already sent; the other side routes the
     /// stream to its handler for that kind. `prompt` says whether a new connection may ask the
@@ -1407,6 +1420,78 @@ mod tests {
         ));
     }
 
+    /// The table of spec 16 FR-16.8. History has no rules of its own: a history stream asks
+    /// for the relay use `hist` and gets the plan every feature gets. An error means "no fast
+    /// link", which the history sync answers with the slow path.
+    #[test]
+    fn history_follows_the_connection_setting_like_every_other_use() {
+        use Consent::{No, Unset, Yes};
+        use P2pMode::*;
+        let allowed = || Ok(());
+        let none = || Err(RelayUnavailable::NoRelay);
+        let not_for_history = || Err(RelayUnavailable::UseNotAllowed(RelayUse::History));
+        let fast =
+            |mode, relay: Result<(), RelayUnavailable>, consent| match plan(mode, relay, consent) {
+                Ok(p) => match (p.direct, p.relay) {
+                    (DirectUse::Yes, true) => "direct, relay",
+                    (DirectUse::Yes, false) => "direct",
+                    // Background sync never asks (FR-16.9): undecided counts as "no" there.
+                    (DirectUse::Ask, true) => "ask, relay",
+                    (DirectUse::Ask, false) => "ask",
+                    (DirectUse::No, true) => "relay",
+                    (DirectUse::No, false) => "slow",
+                },
+                Err(_) => "slow",
+            };
+        let table = [
+            (
+                DirectRelay,
+                ["direct, relay", "ask, relay", "relay"],
+                ["direct", "ask", "slow"],
+            ),
+            (
+                RelayFirst,
+                ["relay", "relay", "relay"],
+                ["direct", "direct", "slow"],
+            ),
+            (
+                DirectOnly,
+                ["direct", "ask", "slow"],
+                ["direct", "ask", "slow"],
+            ),
+            (
+                RelayOnly,
+                ["relay", "relay", "relay"],
+                ["slow", "slow", "slow"],
+            ),
+            (Off, ["slow", "slow", "slow"], ["slow", "slow", "slow"]),
+        ];
+        for (mode, with_relay, without) in table {
+            for (i, consent) in [Yes, Unset, No].into_iter().enumerate() {
+                assert_eq!(
+                    fast(mode, allowed(), consent),
+                    with_relay[i],
+                    "{mode:?} {consent:?}"
+                );
+                assert_eq!(
+                    fast(mode, none(), consent),
+                    without[i],
+                    "{mode:?} {consent:?}"
+                );
+            }
+        }
+        // A relay that does not allow `hist` is never used for it; direct stays where the mode
+        // allows it (FR-16.55, last row).
+        for consent in [Yes, Unset, No] {
+            assert_eq!(fast(RelayOnly, not_for_history(), consent), "slow");
+            assert_eq!(fast(RelayFirst, not_for_history(), consent), "slow");
+        }
+        assert_eq!(fast(DirectRelay, not_for_history(), Yes), "direct");
+        assert_eq!(fast(DirectOnly, not_for_history(), Yes), "direct");
+        assert_eq!(fast(DirectRelay, not_for_history(), No), "slow");
+        assert_eq!(stream_use(STREAM_HISTORY), Some(RelayUse::History));
+    }
+
     #[test]
     fn streams_map_to_their_relay_use() {
         assert_eq!(stream_use(STREAM_FULL_IMAGE), Some(RelayUse::Images));
@@ -1414,6 +1499,7 @@ mod tests {
         assert_eq!(stream_use(STREAM_FILE), Some(RelayUse::Files));
         assert_eq!(stream_use(STREAM_PLUGIN_DATA), Some(RelayUse::PluginData));
         assert_eq!(stream_use(STREAM_CAMERA), Some(RelayUse::Camera));
+        assert_eq!(stream_use(STREAM_HISTORY), Some(RelayUse::History));
         assert_eq!(stream_use(0), None);
     }
 

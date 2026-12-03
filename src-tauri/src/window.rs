@@ -206,7 +206,7 @@ pub fn reveal_at_start(app: &AppHandle, start_hidden: bool) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         if crate::tray::is_visible(&app).await {
-            tracing::info!("started at login; staying in the tray");
+            tracing::info!("started hidden; staying in the tray");
             return;
         }
         let Some(window) = main_window(&app) else {
@@ -267,6 +267,10 @@ pub fn after_disconnect(app: &AppHandle, then: impl FnOnce(&AppHandle) + Send + 
             // left and skips this wait, so it never blocks a forced quit.
             let closed = app.state::<Engine>().shutdown();
             tokio::join!(closed, tokio::time::sleep(QUIT_GRACE));
+        } else {
+            // The engine's shutdown ends the helper processes of Mumble plugins; without a
+            // connection it is skipped, and they must still not outlive Mumcord.
+            crate::commands::mumble_plugins::stop(&app).await;
         }
         then(&app);
     });

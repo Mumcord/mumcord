@@ -43,8 +43,10 @@
     "suppressed": "faoi chois (ní féidir labhairt anseo)",
     "localMuted": "balbhaithe duitse",
     "unregistered": "gan chlárú",
-    "prioritySpeaker": "cainteoir tosaíochta"
+    "prioritySpeaker": "cainteoir tosaíochta",
+    "recording": "ag taifeadadh"
   },
+  "recMark": "REC",
   "mumcordBadge": "Úsáideann Mumcord",
   "botBadge": "Bot",
   "bots": {
@@ -71,7 +73,8 @@
     "nowGaming": "Ag imirt {{game}}",
     "weakConnection": "Ceangal lag – ping ard nó caillteanas paicéad",
     "positional": "Fuaim shuímh gníomhach",
-    "prioritySpeaker": "Cainteoir tosaíochta – cloistear thar chách é"
+    "prioritySpeaker": "Cainteoir tosaíochta – cloistear thar chách é",
+    "recording": "Ag taifeadadh"
   },
   "announce": {
     "joined": "Chuaigh {{name}} isteach i do chainéal",

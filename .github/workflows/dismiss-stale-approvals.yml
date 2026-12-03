@@ -3,14 +3,18 @@
 # there now. GitHub's own "dismiss stale approvals" switch only works on protected branches;
 # this covers every base branch, milestone branches included.
 #
-# `pull_request_target` runs this file from the base branch with a token that may dismiss
+# It starts after "Pull request pushed" (`pull-request-pushed.yml`) has run for the push. A
+# `workflow_run` job runs this file from the default branch with a token that may dismiss
 # reviews, also for pull requests from forks. That is safe here because the job never checks
-# out or runs code from the pull request; it only calls the GitHub API.
+# out or runs code from the pull request; it only calls the GitHub API. It replaces the earlier
+# `pull_request_target` trigger, which GitHub no longer allows on public repositories by
+# default.
 name: Dismiss stale approvals
 
 on:
-  pull_request_target:
-    types: [synchronize]
+  workflow_run:
+    workflows: [Pull request pushed]
+    types: [completed]
 
 permissions:
   contents: read
@@ -22,19 +26,24 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      # An approval given on the commit that is the head right now stays: the review of this
-      # very push may already have finished when this job starts late.
+      # The pull request is looked up by its branch and repository, because `workflow_run`
+      # lists no pull request for forks. Its current head is used, not the pushed commit: when
+      # more commits arrived in the meantime, an approval of the newest one stays.
       - name: Dismiss approvals of earlier commits
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
         run: |
-          gh api --paginate "repos/$REPO/pulls/$PR/reviews" \
-            --jq ".[] | select(.state == \"APPROVED\" and .commit_id != \"$HEAD_SHA\") | .id" |
-          while read -r id; do
-            gh api -X PUT "repos/$REPO/pulls/$PR/reviews/$id/dismissals" \
-              -f message="New commits were pushed after this approval." -f event=DISMISS > /dev/null
-            echo "dismissed review $id"
+          gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" \
+            --jq ".[] | select(.head.ref == env.HEAD_BRANCH and .head.repo.full_name == env.HEAD_REPO) | \"\(.number) \(.head.sha)\"" |
+          while read -r pr head_sha; do
+            gh api --paginate "repos/$REPO/pulls/$pr/reviews" \
+              --jq ".[] | select(.state == \"APPROVED\" and .commit_id != \"$head_sha\") | .id" |
+            while read -r id; do
+              gh api -X PUT "repos/$REPO/pulls/$pr/reviews/$id/dismissals" \
+                -f message="New commits were pushed after this approval." -f event=DISMISS > /dev/null
+              echo "dismissed review $id on pull request $pr"
+            done
           done

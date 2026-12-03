@@ -1,0 +1,21 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, súkromne: {{text}}",
+  "sentImage": "Obrázok od {{name}}.",
+  "sentFile": "Súbor od {{name}}.",
+  "image": "obrázok",
+  "link": "odkaz",
+  "andMore": "… a ďalšie.",
+  "test": "Takto Mumcord číta správy nahlas.",
+  "joined": "{{name}} prišiel.",
+  "left": "{{name}} odišiel.",
+  "burst": "Niekoľko ľudí prišlo alebo odišlo.",
+  "screenShare": "{{name}} začal zdieľať obrazovku.",
+  "watchParty": "{{name}} spustil spoločné sledovanie.",
+  "serverMessage": "Správa servera: {{text}}",
+  "moved": "Presunuli ťa do {{channel}}.",
+  "kicked": "Vyhodili ťa zo servera {{server}}.",
+  "banned": "Dostal si zákaz na serveri {{server}}.",
+  "connectionLost": "Spojenie so serverom {{server}} sa stratilo.",
+  "connectionBack": "Znova pripojené k serveru {{server}}."
+}

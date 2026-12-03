@@ -303,6 +303,71 @@ impl ActivityNotifySettings {
     }
 }
 
+/// Read aloud (spec 22, section 7): speaks new messages with the system's voices. Off by
+/// default; the other fields keep their values while it is off.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ReadAloudSettings {
+    /// The main switch (FR-22.1).
+    pub enabled: bool,
+    /// New messages in the own channel (FR-22.4).
+    pub channel_chat: bool,
+    /// New private messages (FR-22.5).
+    pub private_messages: bool,
+    /// Only messages that mention the user; overrides the two above without changing them
+    /// (FR-22.6).
+    pub mentions_only: bool,
+    /// Someone joins or leaves the own channel (FR-22.11).
+    pub joins: bool,
+    /// A screen share or watch party starts in the own channel (FR-22.12).
+    pub shares: bool,
+    /// Server and system messages (FR-22.13).
+    pub system_messages: bool,
+    /// The system's identifier of the voice; `None` is the system default. Kept when the
+    /// voice is missing, in case it comes back (FR-22.26).
+    pub voice: Option<String>,
+    /// 50–200 (0.5× to 2.0×), step 10. Clamped on load.
+    pub speed_percent: u16,
+    /// 0–100, step 5. Clamped on load.
+    pub volume_percent: u8,
+    /// Say the sender's name first (FR-22.20).
+    pub sender_name: bool,
+    /// Cut long messages at 300 characters instead of 1,000 (FR-22.19).
+    pub shorten_long: bool,
+}
+
+/// Slowest and fastest read-aloud speed in percent (FR-22.27).
+pub const MIN_READ_ALOUD_SPEED_PERCENT: u16 = 50;
+pub const MAX_READ_ALOUD_SPEED_PERCENT: u16 = 200;
+
+impl Default for ReadAloudSettings {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            channel_chat: true,
+            private_messages: true,
+            mentions_only: false,
+            joins: true,
+            shares: false,
+            system_messages: false,
+            voice: None,
+            speed_percent: 100,
+            volume_percent: 70,
+            sender_name: true,
+            shorten_long: true,
+        }
+    }
+}
+
+impl ReadAloudSettings {
+    fn clamp(&mut self) {
+        self.speed_percent = self
+            .speed_percent
+            .clamp(MIN_READ_ALOUD_SPEED_PERCENT, MAX_READ_ALOUD_SPEED_PERCENT);
+        self.volume_percent = self.volume_percent.min(100);
+    }
+}
+
 /// Per-event sound toggles (FR-1.27) and the sound theme.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -484,6 +549,19 @@ pub struct PositionalSettings {
     pub min_distance: f32,
     /// Metres; voices are fully attenuated beyond this distance.
     pub max_distance: f32,
+    /// How the positional audio viewer turns its map (FR-25.9).
+    pub viewer_orientation: ViewerOrientation,
+}
+
+/// Map orientation of the positional audio viewer (FR-25.9).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ViewerOrientation {
+    /// The map turns with the view: ahead is always up.
+    #[default]
+    FacingUp,
+    /// The game's forward axis is up; the view cone turns.
+    NorthUp,
 }
 
 impl Default for PositionalSettings {
@@ -493,6 +571,7 @@ impl Default for PositionalSettings {
             enabled: false,
             min_distance: 1.0,
             max_distance: 15.0,
+            viewer_orientation: ViewerOrientation::FacingUp,
         }
     }
 }
@@ -609,6 +688,9 @@ pub const MAX_MAX_CONNECTED_SERVERS: u8 = 15;
 pub const MIN_VIDEO_DUCKING_PERCENT: u8 = 10;
 pub const MAX_VIDEO_DUCKING_PERCENT: u8 = 80;
 pub const DEFAULT_VIDEO_DUCKING_PERCENT: u8 = 30;
+/// Level listened channels drop to while the own channel talks, in percent of their own
+/// volume (spec 17, FR-17.26). The range is the one of the video ducking.
+pub const DEFAULT_LISTEN_DUCKING_PERCENT: u8 = 30;
 
 /// A saved whisper or shout target (issue #67). Targets and their hotkeys are global: they
 /// name people and channels, which are looked up on the server the user talks on.
@@ -668,8 +750,16 @@ pub enum HotkeyAction {
     },
     PreviousChannel,
     ToggleMemberColumn,
+    /// Switches positional audio on or off (FR-25.20).
+    TogglePositional,
+    /// Opens the positional audio viewer, or closes it when open (FR-25.22).
+    OpenPositionalViewer,
     OpenQuickSettings,
     OpenMumcord,
+    /// Starts a call recording with the saved defaults, or stops it (FR-26.37).
+    ToggleRecording,
+    /// Stops reading aloud and empties its queue, like "Stop all" (spec 22 section 5.6).
+    StopReading,
 }
 
 /// How plugin updates are handled (FR-6.66).
@@ -716,6 +806,10 @@ pub struct Settings {
     /// Noise suppression backend (Settings → Voice); only the selected one processes the mic.
     pub noise_suppression_backend: NoiseBackend,
     pub echo_cancellation: bool,
+    /// Lets the echo canceller also remove the sound of other applications, by using the sound
+    /// of the whole output device as its reference (specs/20, FR-20.1). Needs
+    /// `echo_cancellation`; never changed by the app itself.
+    pub system_echo_reference: bool,
     pub auto_gain: bool,
     /// Manual microphone gain in percent, 0–200 (100 = unchanged); the voice-bar popover slider.
     pub input_gain_percent: u16,
@@ -739,7 +833,12 @@ pub struct Settings {
     pub video_ducking: bool,
     /// The lowered level in percent of the normal volume, 10–80 (default 30). Clamped on load.
     pub video_ducking_percent: u8,
+    /// Level of auto-lowered listened channels in percent of their own volume, 10–80
+    /// (default 30, FR-17.26). Clamped on load.
+    pub listen_ducking_percent: u8,
     pub sounds: SoundSettings,
+    /// Read aloud (spec 22).
+    pub read_aloud: ReadAloudSettings,
     pub notifications: NotificationMode,
     /// How activity events notify (#597, #660). Stored under a new key: the old one held one
     /// switch per kind, which an older Mumcord still reads.
@@ -769,12 +868,27 @@ pub struct Settings {
     pub positional: PositionalSettings,
     /// Identifiers of individually enabled game plugins (FR-1.42).
     pub enabled_plugins: Vec<String>,
+    /// The one-time information line about Game plugins in helper processes was closed, or
+    /// never applies (spec 19, FR-19.103). The app sets it to `false` when it carries over
+    /// Game plugins that were turned on before phase D.
+    pub game_plugins_notice_seen: bool,
     /// Send the default avatar to servers connected to for the first time (FR-1.47).
     pub send_default_avatar: bool,
     /// Start Mumcord when the user logs in (FR-1.48d, QA.17). The OS entry follows this value.
     pub autostart: bool,
     /// When started at login, go straight to the tray instead of showing the window.
     pub start_minimized: bool,
+    /// "Allow remote control" (spec 23, FR-23.6): other programs of this user on this computer
+    /// may send commands. Off by default; while off nothing listens.
+    pub remote_control: bool,
+    /// "Allow remote commands to open the microphone" (FR-23.8). Off by default; kept when the
+    /// main switch is turned off and on again.
+    pub remote_control_microphone: bool,
+    /// Safety limit of a remote push-to-talk hold in seconds: 30, 60, 120, 300 or 600
+    /// (FR-23.29). Other values count as 120.
+    pub remote_talk_limit_secs: u32,
+    /// "Show a notice when a remote command opens the microphone" (FR-23.37). On by default.
+    pub remote_control_notice: bool,
     /// A fresh connect lands read-only (muted and deafened) until the user joins a channel.
     /// Off: it applies the last own mute/deafen choice right away (FR-1.14, QA.22).
     pub connect_muted: bool,
@@ -825,6 +939,9 @@ pub struct Settings {
     pub plugin_registry_cache: bool,
     /// Developer mode: dev folders, local HTTP repositories.
     pub developer_mode: bool,
+    /// Third-party Mumble plugins may be installed and run (spec 19, FR-19.1). Off by default:
+    /// while it is off no helper process starts and no Mumble plugin is loaded.
+    pub mumble_plugins_allowed: bool,
     /// Highest sequence number seen from the official repository (rollback protection).
     pub plugins_last_official_sequence: i64,
     /// When revocations were last checked, in milliseconds since the Unix epoch.
@@ -928,6 +1045,38 @@ pub struct Settings {
     pub camera_hotkey: Option<String>,
     /// Settings of the phone apps (Epic 5). The desktop app keeps them untouched.
     pub mobile: MobileSettings,
+    /// One mixed file or one file per person (FR-26.13, FR-26.14).
+    pub recording_mode: RecordingMode,
+    /// File format of call recordings (FR-26.17, FR-26.18).
+    pub recording_format: RecordingFormat,
+    /// Folder for call recordings; `None` is the default folder (FR-26.19).
+    pub recording_folder: Option<String>,
+    /// The record button and menu entry open the start dialog first (FR-26.32).
+    pub recording_ask_before_start: bool,
+    /// The one-time consent notice was confirmed with "I understand" (FR-26.33).
+    pub recording_notice_confirmed: bool,
+}
+
+/// What a call recording writes (spec 26).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RecordingMode {
+    /// Everyone in one file (FR-26.13).
+    #[default]
+    Mixed,
+    /// One file per person, all of the same length (FR-26.14).
+    PerPerson,
+}
+
+/// File format of call recordings (spec 26).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RecordingFormat {
+    /// Ogg Opus, 64 kbit/s: small (FR-26.17).
+    #[default]
+    Opus,
+    /// 16-bit PCM: lossless and large (FR-26.18).
+    Wav,
 }
 
 /// Where voice plays on a phone when nothing else (a headset) is connected (FR-5.100).
@@ -1118,6 +1267,7 @@ impl Default for Settings {
             noise_suppression: true,
             noise_suppression_backend: NoiseBackend::default(),
             echo_cancellation: true,
+            system_echo_reference: false,
             auto_gain: true,
             input_gain_percent: 100,
             output_volume_percent: 100,
@@ -1126,7 +1276,9 @@ impl Default for Settings {
             bitrate_kbps: Some(DEFAULT_BITRATE_KBPS),
             video_ducking: true,
             video_ducking_percent: DEFAULT_VIDEO_DUCKING_PERCENT,
+            listen_ducking_percent: DEFAULT_LISTEN_DUCKING_PERCENT,
             sounds: SoundSettings::default(),
+            read_aloud: ReadAloudSettings::default(),
             notifications: NotificationMode::default(),
             activity_notify: ActivityNotifySettings::default(),
             keep_activity_history: false,
@@ -1140,9 +1292,14 @@ impl Default for Settings {
             ingame_overlay: InGameOverlaySettings::default(),
             positional: PositionalSettings::default(),
             enabled_plugins: Vec::new(),
+            game_plugins_notice_seen: true,
             send_default_avatar: true,
             autostart: false,
             start_minimized: true,
+            remote_control: false,
+            remote_control_microphone: false,
+            remote_talk_limit_secs: 120,
+            remote_control_notice: true,
             connect_muted: true,
             link_previews: true,
             preview_cache_days: Some(DEFAULT_PREVIEW_CACHE_DAYS),
@@ -1163,6 +1320,7 @@ impl Default for Settings {
             plugins_mirror_url: None,
             plugin_registry_cache: true,
             developer_mode: false,
+            mumble_plugins_allowed: false,
             plugins_last_official_sequence: 0,
             plugins_revoked_checked_at: None,
             plugins_offered_permissions: BTreeMap::new(),
@@ -1215,6 +1373,11 @@ impl Default for Settings {
             camera_strip_position: CameraStripPosition::default(),
             camera_hotkey: None,
             mobile: MobileSettings::default(),
+            recording_mode: RecordingMode::default(),
+            recording_format: RecordingFormat::default(),
+            recording_folder: None,
+            recording_ask_before_start: true,
+            recording_notice_confirmed: false,
         }
     }
 }
@@ -1333,11 +1496,15 @@ impl Store {
                 settings.video_ducking_percent = settings
                     .video_ducking_percent
                     .clamp(MIN_VIDEO_DUCKING_PERCENT, MAX_VIDEO_DUCKING_PERCENT);
+                settings.listen_ducking_percent = settings
+                    .listen_ducking_percent
+                    .clamp(MIN_VIDEO_DUCKING_PERCENT, MAX_VIDEO_DUCKING_PERCENT);
                 settings.update_interval_hours = settings
                     .update_interval_hours
                     .clamp(MIN_UPDATE_INTERVAL_HOURS, MAX_UPDATE_INTERVAL_HOURS);
                 settings.input_gain_percent = settings.input_gain_percent.min(200);
                 settings.plugins.clamp();
+                settings.read_aloud.clamp();
                 settings.camera_blur_strength =
                     settings.camera_blur_strength.min(MAX_CAMERA_BLUR_STRENGTH);
                 settings.output_volume_percent = settings.output_volume_percent.min(100);
@@ -1395,6 +1562,28 @@ mod tests {
     use crate::db::tests::temp_store;
 
     #[test]
+    fn viewer_orientation_defaults_to_facing_up_and_is_kept() {
+        let old: PositionalSettings =
+            serde_json::from_str(r#"{"enabled":true,"min_distance":2.0,"max_distance":20.0}"#)
+                .expect("settings without the field");
+        assert_eq!(old.viewer_orientation, ViewerOrientation::FacingUp);
+        assert!(old.enabled);
+
+        let (_dir, store) = temp_store();
+        let mut changed = store.settings().expect("defaults");
+        changed.positional.viewer_orientation = ViewerOrientation::NorthUp;
+        store.save_settings(&changed).expect("save");
+        assert_eq!(
+            store
+                .settings()
+                .expect("load")
+                .positional
+                .viewer_orientation,
+            ViewerOrientation::NorthUp
+        );
+    }
+
+    #[test]
     fn hotkeys_round_trip() {
         let (_dir, store) = temp_store();
         let mut changed = store.settings().expect("defaults");
@@ -1424,6 +1613,7 @@ mod tests {
         let defaults = store.settings().expect("load");
         assert_eq!(defaults, Settings::default());
         assert!(defaults.noise_suppression && defaults.echo_cancellation && defaults.auto_gain);
+        assert!(!defaults.system_echo_reference);
         assert_eq!(defaults.noise_suppression_backend, NoiseBackend::Standard);
         assert_eq!(defaults.talk_mode, TalkMode::VoiceActivation);
         assert_eq!(defaults.voice_activation, VoiceActivation::Automatic);
@@ -1826,6 +2016,16 @@ mod tests {
     }
 
     #[test]
+    fn mumble_plugins_are_off_until_allowed() {
+        let (_dir, store) = temp_store();
+        let mut settings = store.settings().expect("load");
+        assert!(!settings.mumble_plugins_allowed);
+        settings.mumble_plugins_allowed = true;
+        store.save_settings(&settings).expect("save");
+        assert!(store.settings().expect("load").mumble_plugins_allowed);
+    }
+
+    #[test]
     fn plugin_settings_default_and_round_trip() {
         let (_dir, store) = temp_store();
         let loaded = store.settings().expect("load");
@@ -1886,6 +2086,35 @@ mod tests {
     }
 
     #[test]
+    fn read_aloud_is_off_with_the_spec_defaults_and_clamped_on_load() {
+        let (_dir, store) = temp_store();
+        let loaded = store.settings().expect("load").read_aloud;
+        assert_eq!(loaded, ReadAloudSettings::default());
+        assert!(!loaded.enabled);
+        assert!(loaded.channel_chat && loaded.private_messages && loaded.joins);
+        assert!(!loaded.mentions_only && !loaded.shares && !loaded.system_messages);
+        assert_eq!((loaded.speed_percent, loaded.volume_percent), (100, 70));
+        // Settings from before the feature, and out-of-range values.
+        store
+            .conn
+            .execute(
+                "INSERT INTO settings (id, data) VALUES (1, ?1)
+                 ON CONFLICT (id) DO UPDATE SET data = excluded.data",
+                params![
+                    r#"{"read_aloud":{"enabled":true,"speed_percent":900,"volume_percent":250}}"#
+                ],
+            )
+            .expect("insert");
+        let loaded = store.settings().expect("load").read_aloud;
+        assert!(loaded.enabled);
+        assert!(
+            loaded.sender_name,
+            "missing fields fall back to their defaults"
+        );
+        assert_eq!((loaded.speed_percent, loaded.volume_percent), (200, 100));
+    }
+
+    #[test]
     fn max_connected_servers_is_clamped_on_load() {
         let (_dir, store) = temp_store();
         for (stored, expected) in [(0, 1), (7, 7), (200, 15)] {
@@ -1899,6 +2128,26 @@ mod tests {
                 .expect("insert");
             assert_eq!(
                 store.settings().expect("load").max_connected_servers,
+                expected
+            );
+        }
+    }
+
+    #[test]
+    fn the_listen_ducking_level_is_30_percent_and_clamped_on_load() {
+        let (_dir, store) = temp_store();
+        assert_eq!(store.settings().expect("load").listen_ducking_percent, 30);
+        for (stored, expected) in [(0, 10), (60, 60), (95, 80)] {
+            store
+                .conn
+                .execute(
+                    "INSERT INTO settings (id, data) VALUES (1, ?1)
+                     ON CONFLICT (id) DO UPDATE SET data = excluded.data",
+                    params![format!(r#"{{"listen_ducking_percent":{stored}}}"#)],
+                )
+                .expect("write");
+            assert_eq!(
+                store.settings().expect("load").listen_ducking_percent,
                 expected
             );
         }
@@ -2256,6 +2505,12 @@ mod tests {
         assert!(parsed.global_hotkeys);
         assert!(parsed.start_minimized);
         assert!(parsed.connect_muted, "read-only connect stays the default");
+        assert!(
+            !parsed.remote_control && !parsed.remote_control_microphone,
+            "an update never turns remote control on (spec 23)"
+        );
+        assert_eq!(parsed.remote_talk_limit_secs, 120);
+        assert!(parsed.remote_control_notice);
     }
 
     #[test]

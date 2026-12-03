@@ -1,0 +1,7 @@
+{
+  "heading": "Acțiuni ale serverului",
+  "groupLabel": "Acțiuni de la serverul {{server}}",
+  "sent": "Trimis serverului",
+  "tooFast": "Așteaptă un moment înainte să trimiți altă acțiune a serverului.",
+  "gone": "Această acțiune a serverului nu mai este disponibilă."
+}

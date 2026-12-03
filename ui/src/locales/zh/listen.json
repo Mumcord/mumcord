@@ -1,0 +1,52 @@
+{
+  "menu": {
+    "listen": "收听频道",
+    "listenHint": "无需加入即可听到语音",
+    "stop": "停止收听",
+    "stopHint": "正在收听此频道",
+    "denied": "服务器不允许你收听此频道",
+    "tooOld": "需要更新的服务器"
+  },
+  "header": {
+    "listen": "收听",
+    "listening": "正在收听"
+  },
+  "pill": {
+    "label": "正在收听 {{channel}}，音量百分之 {{percent}}，打开音量",
+    "labelMuted": "正在收听 {{channel}}，已静音，打开音量",
+    "paused": "已暂停 – 此服务器上的语音未启用"
+  },
+  "volume": {
+    "title": "音量",
+    "menuTitle": "收听音量",
+    "label": "{{channel}} 的收听音量",
+    "value": "{{percent}}%",
+    "valueText": "百分之 {{percent}}",
+    "muted": "静音"
+  },
+  "lower": {
+    "label": "我的频道有人说话时降低音量",
+    "hint": "当 {{own}} 中有人说话时降至 {{percent}}%，随后恢复。",
+    "hintNoVoice": "当你的语音频道中有人说话时降至 {{percent}}%，随后恢复。"
+  },
+  "popover": {
+    "title": "正在收听 {{channel}}",
+    "body": "你能听到此频道。你的声音仍留在 {{own}}。",
+    "bodyNoVoice": "你能听到此频道。你的声音不会发送到该频道。",
+    "visible": "频道中的人可以看到你在收听。",
+    "stop": "停止收听"
+  },
+  "toast": {
+    "failedTitle": "无法收听 {{channel}}",
+    "denied": "服务器不允许你收听此频道。",
+    "limitTitle": "已达到收听上限",
+    "limit": "你无法在此服务器上收听更多频道。请先停止收听其他频道。",
+    "tooOld": "此服务器版本过旧，不支持收听频道（需要 1.4 或更高版本）。",
+    "notConnected": "你未连接到服务器。",
+    "generic": "收听此频道失败，请重试。",
+    "endedTitle": "已停止收听 {{channel}}",
+    "ended": "该频道已不存在，或服务器不再允许你收听。",
+    "restoreTitle": "未恢复收听",
+    "restore_other": "无法恢复收听 {{count}} 个频道。"
+  }
+}

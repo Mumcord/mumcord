@@ -78,7 +78,7 @@ impl DroppedFiles {
     }
 
     /// Removes `path` from the list; true when it was dropped recently.
-    fn take(&self, path: &Path, now: Instant) -> bool {
+    pub(crate) fn take(&self, path: &Path, now: Instant) -> bool {
         self.readable.take(path, now, ALLOW_FOR)
     }
 

@@ -8,7 +8,9 @@
  * Markdown with shortcuts, Enter to send (Shift+Enter for a new line), images (one or several) by
  * button, paste or drop into an attachment tray, and inline errors such as a denied permission or
  * a too-large image. While replying (FR-2.60) a preview of the quoted message sits above the bar;
- * × or Escape cancels it.
+ * × or Escape cancels it. While an own message is edited (spec 21, section 5.2) the bar holds its
+ * text instead: a strip names the message, Send becomes Save next to Cancel, and the Up arrow in
+ * the empty field starts editing the last own message.
  */
 import {
   useEffect,
@@ -21,9 +23,9 @@ import {
   type DragEvent,
   type KeyboardEvent,
 } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { ComposerIcon } from "../../components/ComposerIcon";
-import type { Conversation } from "../../api";
+import type { ChatMessage, Conversation } from "../../api";
 import { isFileDrag } from "../../app/nativeDrag";
 import { selfUser, useServerSelector } from "../channels";
 import { useNoRelayHint } from "../files/composer/noRelayHint";
@@ -36,7 +38,7 @@ import { useAvatars } from "../members/useAvatars";
 import type { SendTarget } from "./conversationInfo";
 import { ChatActionRow } from "./ChatActionRow";
 import { AttachmentTray } from "./AttachmentTray";
-import { hasNativeFileDrop, isOverRect, onNativeFileDrop } from "./fileDrop";
+import { hasNativeFileDrop, isOverRect, onNativeFileDrop, takesDrops } from "./fileDrop";
 import { FormatToolbar } from "./FormatToolbar";
 import { GifPicker } from "./GifPicker";
 import { applyFormat, formatForKey, type Edit, type Format } from "./formatting";
@@ -59,7 +61,8 @@ import { MentionPicker, type MentionOption } from "./MentionPicker";
 import { SlashPicker } from "./SlashPicker";
 import { commandOptionId, useSlashCommands } from "./slashCommands";
 import { useAdminSlash } from "../admin/commands/useAdminSlash";
-import type { ReplyQuote } from "./reply";
+import { messageText, snippet, type ReplyQuote } from "./reply";
+import type { EditableParts } from "./typedText";
 import { credentialLinks as countCredentials, mumbleLinks } from "./mumbleLink";
 import { MumbleLinkCard } from "./MumbleLinkCard";
 import { useComposer } from "./useComposer";
@@ -87,12 +90,28 @@ export interface ComposerProps {
   /** The message being replied to, shown as a preview and quoted in the sent message. */
   reply?: ReplyQuote | null;
   onCancelReply?: () => void;
+  /** The own message being edited in the field (spec 21), with its text taken apart. */
+  editing?: { message: ChatMessage; parts: EditableParts } | null;
+  /** Ends editing: Cancel, Escape, a save, or a save that changed nothing. */
+  onEndEdit?: () => void;
+  /**
+   * The Up arrow in the empty field: starts editing the last own message that can be edited.
+   * Returns whether there was one.
+   */
+  onEditLast?: () => boolean;
+  /**
+   * Asks to delete a message whose edit was saved with empty text (FR-21.8); the handler confirms
+   * with the user. Without it, such a save does nothing.
+   */
+  onDeleteMessage?: ((message: ChatMessage) => void) | undefined;
 }
 
 // Up arrow, as in the mockup: sending is a plain "send", not a paper plane.
 const IMAGE_ICON = "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01";
 const SEND_ICON = "M12 19V5M5 12l7-7 7 7";
 const CANCEL_ICON = "M6 6l12 12M18 6L6 18";
+const EDIT_ICON = "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z";
+const SAVE_ICON = "M5 12.5l4.5 4.5L19 7.5";
 const LOCK_ICON = ["M5 11h14v9H5z", "M8 11V8a4 4 0 0 1 8 0v3"];
 
 /** `DataTransferItemList` is a list, not an iterable, so it is read by index. */
@@ -154,11 +173,23 @@ export function Composer({
   linkPreviews = false,
   reply = null,
   onCancelReply,
+  editing = null,
+  onEndEdit,
+  onEditLast,
+  onDeleteMessage,
 }: ComposerProps) {
   const { t } = useTranslation("chat");
   const { t: tFiles } = useTranslation("files");
   const { t: tP2p } = useTranslation("p2p");
-  const composer = useComposer(target, limits, reply, onCancelReply);
+  const edit = useMemo(
+    () =>
+      editing === null || onEndEdit === undefined
+        ? null
+        : { ...editing, onEnd: onEndEdit, onDelete: onDeleteMessage },
+    [editing, onEndEdit, onDeleteMessage],
+  );
+  const editingId = edit?.message.id ?? null;
+  const composer = useComposer(target, limits, reply, onCancelReply, edit);
   const inChannelTarget = target?.kind === "channel";
   const fileChips = useFileChips(inChannelTarget);
   const serverId = useServerSelector((state) => state.serverId);
@@ -207,8 +238,10 @@ export function Composer({
   const disabled = blockedReason !== null;
   // Mumcord's own admin commands, then the plugins' (FR-10.30, FR-6.43): a typed command goes to
   // the engine or its plugin, never into the chat.
-  const admin = useAdminSlash(composer.text, composer.setText, disabled, conversation);
-  const slash = useSlashCommands(composer.text, composer.setText, disabled, admin);
+  // The text of a message being edited is never a command, even when it starts with a slash.
+  const noCommands = disabled || edit !== null;
+  const admin = useAdminSlash(composer.text, composer.setText, noCommands, conversation);
+  const slash = useSlashCommands(composer.text, composer.setText, noCommands, admin);
 
   // Mention autocomplete (FR-1.51).
   const [caret, setCaret] = useState(0);
@@ -340,6 +373,7 @@ export function Composer({
       const over =
         form !== null &&
         !nativeDrop.current.disabled &&
+        takesDrops(form) &&
         isOverRect(event.position, form.getBoundingClientRect(), window.devicePixelRatio);
       if (event.type === "drop") {
         setNativeOver(false);
@@ -374,8 +408,12 @@ export function Composer({
     if (element.scrollHeight > 0) element.style.height = `${String(element.scrollHeight)}px`;
   }, [composer.text, pillShown]);
 
-  /** Sends the typed text and images, then one offer per ready file chip. */
+  /** Sends the typed text and images, then one offer per ready file chip; or saves the edit. */
   function submitAll() {
+    if (edit !== null) {
+      composer.submit();
+      return;
+    }
     if (fileChips.busy) return;
     composer.submit();
     if (target?.kind === "channel" && fileChips.hasSendable) void fileChips.send(target.channelId);
@@ -466,16 +504,45 @@ export function Composer({
     if (reply !== null) input.current?.focus();
   }, [reply]);
 
+  // So does starting to edit, with the cursor at the end of the loaded text.
+  useLayoutEffect(() => {
+    const element = input.current;
+    if (editingId === null || element === null) return;
+    element.focus();
+    element.setSelectionRange(element.value.length, element.value.length);
+    setCaret(element.value.length);
+  }, [editingId]);
+
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (slash.onKey(event)) return;
     if (onPickerKey(event)) return;
+    if (event.key === "Escape" && edit !== null) {
+      event.preventDefault();
+      edit.onEnd();
+      return;
+    }
     if (event.key === "Escape" && reply !== null && onCancelReply) {
       event.preventDefault();
       onCancelReply();
       return;
     }
     if (
+      event.key === "ArrowUp" &&
+      edit === null &&
+      composer.text === "" &&
+      !event.shiftKey &&
+      !event.ctrlKey &&
+      !event.altKey &&
+      !event.metaKey &&
+      !event.nativeEvent.isComposing &&
+      onEditLast?.() === true
+    ) {
+      event.preventDefault();
+      return;
+    }
+    if (
       event.key === "Backspace" &&
+      edit === null &&
       composer.text === "" &&
       composer.attachments.length > 0 &&
       !event.nativeEvent.isComposing
@@ -494,12 +561,14 @@ export function Composer({
     }
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
-      if (!slash.run(composer.text)) submitAll();
+      if (edit !== null || !slash.run(composer.text)) submitAll();
     }
   }
 
   function onPaste(event: ClipboardEvent<HTMLTextAreaElement>) {
     const data = event.clipboardData;
+    // Editing changes the text only (FR-21.5): a pasted picture is not taken, pasted text is.
+    if (edit !== null) return;
     const files = pasteFiles(data);
     if (files.length === 0) {
       // Image data in the paste always wins over a file reference, so it can never come here.
@@ -558,7 +627,9 @@ export function Composer({
     setDragging(false);
     // In the desktop app the native drop event delivers the files; reading them here too
     // would attach every image twice.
-    if (!disabled && !hasNativeFileDrop()) composer.addFiles(Array.from(event.dataTransfer.files));
+    if (!disabled && edit === null && !hasNativeFileDrop()) {
+      composer.addFiles(Array.from(event.dataTransfer.files));
+    }
   }
 
   return (
@@ -576,7 +647,7 @@ export function Composer({
         onDrop={onDrop}
         onSubmit={(event) => {
           event.preventDefault();
-          if (!slash.run(composer.text)) submitAll();
+          if (edit !== null || !slash.run(composer.text)) submitAll();
         }}
       >
         {reasonShown && reasonText !== null ? (
@@ -638,7 +709,31 @@ export function Composer({
             {composer.error}
           </p>
         ) : null}
-        {reply !== null ? (
+        {edit !== null ? (
+          <div className="chat-composer__reply">
+            <span className="chat-composer__editing-icon">
+              <ComposerIcon d={EDIT_ICON} size={16} />
+            </span>
+            <span className="chat-composer__reply-text">
+              <span className="chat-composer__editing-label">{t("edit.editing")}</span>
+              {": "}
+              {snippet(messageText(edit.message))}
+            </span>
+            <button
+              type="button"
+              className="chat-composer__reply-cancel"
+              aria-label={t("edit.cancel")}
+              data-tooltip={t("edit.cancel")}
+              onClick={() => {
+                edit.onEnd();
+                input.current?.focus();
+              }}
+            >
+              <ComposerIcon d={CANCEL_ICON} size={18} />
+            </button>
+          </div>
+        ) : null}
+        {reply !== null && edit === null ? (
           <div className="chat-composer__reply">
             <span className="chat-composer__reply-text">
               {t("reply.replyingTo")} <span className="chat-reply__name">{reply.name}</span>
@@ -674,8 +769,13 @@ export function Composer({
             ))}
           </div>
         ) : null}
-        <FileChipTray chips={fileChips.chips} onRemove={fileChips.remove} />
-        <AttachmentTray items={composer.attachments} onRemove={composer.removeAttachment} />
+        {/* Pictures and files waiting to be sent are put aside with the text while editing. */}
+        {edit === null ? (
+          <>
+            <FileChipTray chips={fileChips.chips} onRemove={fileChips.remove} />
+            <AttachmentTray items={composer.attachments} onRemove={composer.removeAttachment} />
+          </>
+        ) : null}
         {pickerOpen ? (
           <MentionPicker
             id={pickerId}
@@ -739,55 +839,88 @@ export function Composer({
               onKeyDown={onKeyDown}
               onPaste={onPaste}
             />
-            <div className="chat-composer__tools">
-              <ChatActionRow />
-              {inChannelTarget ? (
-                <PaperclipButton
+            {edit !== null ? (
+              <div className="chat-composer__tools chat-composer__tools--editing">
+                {/* The keys are read out as the field's description below. */}
+                <p className="chat-composer__keys" aria-hidden="true">
+                  <Trans
+                    ns="chat"
+                    i18nKey="edit.keys"
+                    components={{ esc: <kbd />, enter: <kbd /> }}
+                  />
+                </p>
+                <button
+                  type="button"
+                  className="chat-composer__cancel"
+                  aria-label={t("edit.cancel")}
+                  onClick={() => {
+                    edit.onEnd();
+                    input.current?.focus();
+                  }}
+                >
+                  {t("edit.cancelShort")}
+                </button>
+                <button
+                  type="submit"
+                  className="chat-composer__send"
+                  aria-label={t("edit.save")}
+                  aria-disabled={composer.canSave ? undefined : true}
+                >
+                  <ComposerIcon d={SAVE_ICON} size={16} />
+                  <span className="chat-composer__send-label">{t("edit.saveShort")}</span>
+                </button>
+              </div>
+            ) : (
+              <div className="chat-composer__tools">
+                <ChatActionRow />
+                {inChannelTarget ? (
+                  <PaperclipButton
+                    disabled={disabled}
+                    reason={reasonText}
+                    describedBy={reasonShown ? reasonId : undefined}
+                    onPick={(paths) => {
+                      void fileChips.addPaths(paths);
+                    }}
+                  />
+                ) : null}
+                <button
+                  type="button"
+                  className="chat-composer__icon"
+                  aria-label={t("composer.addImage")}
+                  data-tooltip={t("composer.addImage")}
                   disabled={disabled}
-                  reason={reasonText}
-                  describedBy={reasonShown ? reasonId : undefined}
-                  onPick={(paths) => {
-                    void fileChips.addPaths(paths);
+                  onClick={() => fileInput.current?.click()}
+                >
+                  <ComposerIcon d={IMAGE_ICON} />
+                </button>
+                <GifPicker
+                  onSend={composer.sendLink}
+                  disabled={disabled}
+                  linkPreviews={linkPreviews}
+                />
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept="image/png,image/jpeg,image/gif,image/webp"
+                  hidden
+                  multiple
+                  onChange={(event) => {
+                    composer.addFiles(Array.from(event.currentTarget.files ?? []));
+                    event.currentTarget.value = "";
                   }}
                 />
-              ) : null}
-              <button
-                type="button"
-                className="chat-composer__icon"
-                aria-label={t("composer.addImage")}
-                data-tooltip={t("composer.addImage")}
-                disabled={disabled}
-                onClick={() => fileInput.current?.click()}
-              >
-                <ComposerIcon d={IMAGE_ICON} />
-              </button>
-              <GifPicker
-                onSend={composer.sendLink}
-                disabled={disabled}
-                linkPreviews={linkPreviews}
-              />
-              <input
-                ref={fileInput}
-                type="file"
-                accept="image/png,image/jpeg,image/gif,image/webp"
-                hidden
-                multiple
-                onChange={(event) => {
-                  composer.addFiles(Array.from(event.currentTarget.files ?? []));
-                  event.currentTarget.value = "";
-                }}
-              />
-              <button
-                type="submit"
-                className="chat-composer__send"
-                aria-label={t("composer.send")}
-                // Stays focusable when there is nothing to send, so its state can be discovered.
-                aria-disabled={canSend ? undefined : true}
-              >
-                <ComposerIcon d={SEND_ICON} size={16} />
-                <span className="chat-composer__send-label">{t("composer.send")}</span>
-              </button>
-            </div>
+                <button
+                  type="submit"
+                  className="chat-composer__send"
+                  aria-label={t("composer.send")}
+                  // Stays focusable when there is nothing to send, so its state can be discovered.
+                  aria-disabled={canSend ? undefined : true}
+                >
+                  <ComposerIcon d={SEND_ICON} size={16} />
+                  <span className="chat-composer__send-label">{t("composer.send")}</span>
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           // Without the text-message permission there is no field to disable but a note: the
@@ -802,7 +935,7 @@ export function Composer({
           </div>
         )}
         <p id={hintId} className="visually-hidden">
-          {t("composer.hint")}
+          {edit !== null ? t("edit.hint") : t("composer.hint")}
         </p>
         {pendingDrop !== null ? (
           <DropChoice

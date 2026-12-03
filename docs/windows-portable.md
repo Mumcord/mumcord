@@ -4,12 +4,13 @@ Every release ships `Mumcord_<version>_x64-portable.zip` next to the installer (
 
 ## What the zip contains
 
-| File                                       | Purpose                                                              |
-| ------------------------------------------ | -------------------------------------------------------------------- |
-| `Mumcord.exe`                              | The same program the installer installs (signed when the release is) |
-| `portable`                                 | Empty marker file that switches portable mode on                     |
-| `README-portable.txt`                      | Short user guide (`packaging/windows/README-portable.txt`)           |
-| `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES` | Mumcord's licence and the third-party components with their licences |
+| File                                       | Purpose                                                                                                                   |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `Mumcord.exe`                              | The same program the installer installs (signed when the release is)                                                      |
+| `mumcord-mumble-plugin-host.exe`           | Helper program that runs Mumble plugins ([docs/mumble-plugins.md](mumble-plugins.md)); it must stay next to `Mumcord.exe` |
+| `portable`                                 | Empty marker file that switches portable mode on                                                                          |
+| `README-portable.txt`                      | Short user guide (`packaging/windows/README-portable.txt`)                                                                |
+| `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES` | Mumcord's licence and the third-party components with their licences                                                      |
 
 There is no single-file `-portable.exe` download: a lone exe cannot carry the marker file, so it would quietly use the normal profile folders, and it would ship without the licence texts.
 

@@ -1,0 +1,21 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}，私信：{{text}}",
+  "sentImage": "{{name}} 发来一张图片。",
+  "sentFile": "{{name}} 发来一个文件。",
+  "image": "图片",
+  "link": "链接",
+  "andMore": "……还有更多。",
+  "test": "Mumcord 就是这样朗读消息的。",
+  "joined": "{{name}} 加入了。",
+  "left": "{{name}} 离开了。",
+  "burst": "有几个人加入或离开了。",
+  "screenShare": "{{name}} 开始了屏幕共享。",
+  "watchParty": "{{name}} 开始了一起看。",
+  "serverMessage": "服务器消息：{{text}}",
+  "moved": "你被移到了 {{channel}}。",
+  "kicked": "你被踢出了 {{server}}。",
+  "banned": "你被 {{server}} 封禁了。",
+  "connectionLost": "与 {{server}} 的连接已断开。",
+  "connectionBack": "已重新连接到 {{server}}。"
+}

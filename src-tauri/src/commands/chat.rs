@@ -1,6 +1,6 @@
 //! Sending and receiving text messages (FR-1.28–1.30).
 
-use mumcord_engine::{ChatMessageView, Engine};
+use mumcord_engine::{ChatMessageView, Engine, EngineError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::{State, WebviewWindow};
@@ -33,8 +33,60 @@ pub struct ChatMessage {
     /// Name of the person whose history this message was synced from (FR-1.60); `null` for
     /// messages received or sent here. Show "from ‹name›'s history".
     pub synced_from: Option<String>,
+    /// `synced_from` did not receive the message live but had it from someone else's history
+    /// (spec 16 FR-16.52). Show "passed on by ‹name›" instead of "from ‹name›'s history".
+    pub passed_on: bool,
     /// The file card of a file offer (spec 07); show it instead of the plain `body` line.
     pub file: Option<super::files::FileCard>,
+    /// When the text was last edited (spec 21), RFC 3339; `null` for a message that never was.
+    /// Show the "(edited)" marker.
+    pub edited_at: Option<String>,
+    /// When the message was deleted, RFC 3339. The message is then the placeholder "Message
+    /// deleted": `body` is empty and `file` is `null`.
+    pub deleted_at: Option<String>,
+    /// Quote keys of earlier versions of the message (lower-case hex, at most 8). A reply whose
+    /// quote has one of these keys (`quote_keys`) quotes this message (FR-21.40).
+    pub quote_keys: Vec<String>,
+    /// An own change that was not sent yet (FR-21.33). While an edit waits, `body` is the new
+    /// text.
+    pub pending: Option<PendingChange>,
+    /// A change another person's history passed on that the author's Mumcord has not
+    /// confirmed yet (spec 21 FR-21.19); `null` otherwise.
+    pub reported: Option<ReportedChange>,
+}
+
+/// What a change passed on by someone else's history did (spec 21 FR-21.19).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum ReportedChangeKind {
+    /// The message is hidden: it shows as deleted (`deletedAt` is set, `body` is empty), and
+    /// "Show message" (`message_show_reported`) brings it back.
+    Deletion,
+    /// The message was edited while the user was away; it still shows the text the user
+    /// received, with the "(edited)" marker.
+    Edit,
+}
+
+/// A change passed on by someone else's history that the author has not confirmed yet.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ReportedChange {
+    pub kind: ReportedChangeKind,
+    /// Display name of the person whose history passed it on.
+    pub by: String,
+}
+
+impl From<mumcord_engine::store::Reported> for ReportedChange {
+    fn from(v: mumcord_engine::store::Reported) -> Self {
+        use mumcord_engine::store::ReportedKind;
+        Self {
+            kind: match v.kind {
+                ReportedKind::Deletion => ReportedChangeKind::Deletion,
+                ReportedKind::Edit => ReportedChangeKind::Edit,
+            },
+            by: v.by,
+        }
+    }
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type, Event)]
@@ -42,6 +94,227 @@ pub struct ChatMessage {
 pub struct MessageReceived {
     pub server_id: ServerId,
     pub message: ChatMessage,
+}
+
+/// What an own change that was not sent yet does.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum PendingChangeKind {
+    Edit,
+    Delete,
+}
+
+/// Where an own change that was not sent yet stands.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum PendingChangeState {
+    /// It waits for the connection to the server and is sent without a click.
+    Waiting,
+    /// The server refused it; `error` says why. "Retry" sends it again.
+    Refused,
+    /// An edit that was not sent within 24 hours (FR-21.35): `body` is the original text again.
+    /// Show "This edit was not sent in time. Others see the original text." until the user
+    /// dismisses it with `message_change_discard`.
+    Expired,
+}
+
+/// An own edit or deletion that was not sent yet (spec 21, section 4.6).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct PendingChange {
+    pub kind: PendingChangeKind,
+    pub state: PendingChangeState,
+    /// Why the server refused the change; `null` unless `state` is `refused`.
+    pub error: Option<ErrorCode>,
+}
+
+/// What a change did to a message. Patch the message with this id in place, in every list
+/// that shows it; a message that is not loaded needs nothing.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct MessageChange {
+    pub message_id: String,
+    /// The text to show: the new text while an edit waits to be sent, empty once deleted.
+    pub body: String,
+    pub edited_at: Option<String>,
+    pub deleted_at: Option<String>,
+    pub quote_keys: Vec<String>,
+    pub pending: Option<PendingChange>,
+    pub reported: Option<ReportedChange>,
+}
+
+/// A stored message was edited or deleted, or its pending change moved on (spec 21): by the
+/// user, or by its author on another device. Never notify for it and never count it as unread
+/// (FR-21.41).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type, Event)]
+#[serde(rename_all = "camelCase")]
+pub struct MessageChanged {
+    pub server_id: ServerId,
+    pub change: MessageChange,
+}
+
+/// A quote as a reply carries it: the quoted person's name and the quote text exactly as
+/// `reply.ts` builds it.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct QuoteRef {
+    pub name: String,
+    pub snippet: String,
+}
+
+impl From<mumcord_engine::PendingChangeView> for PendingChange {
+    fn from(v: mumcord_engine::PendingChangeView) -> Self {
+        use mumcord_engine::{PendingChangeKind as Kind, PendingChangeState as State};
+        Self {
+            kind: match v.kind {
+                Kind::Edit => PendingChangeKind::Edit,
+                Kind::Delete => PendingChangeKind::Delete,
+            },
+            state: match v.state {
+                State::Waiting => PendingChangeState::Waiting,
+                State::Refused => PendingChangeState::Refused,
+                State::Expired => PendingChangeState::Expired,
+            },
+            error: v
+                .error
+                .map(|kind| ApiError::from(EngineError::new(kind, String::new())).code),
+        }
+    }
+}
+
+impl From<mumcord_engine::MessageChange> for MessageChange {
+    fn from(v: mumcord_engine::MessageChange) -> Self {
+        Self {
+            message_id: v.message_id,
+            body: v.body,
+            edited_at: v.edited_at.map(rfc3339),
+            deleted_at: v.deleted_at.map(rfc3339),
+            quote_keys: v.quote_keys,
+            pending: v.pending.map(Into::into),
+            reported: v.reported.map(Into::into),
+        }
+    }
+}
+
+/// "Show message" (spec 21 FR-21.20): brings back a message that is hidden because someone
+/// else's history reported it deleted (`reported.kind` is `deletion`). Fails with
+/// `invalidInput` for a message that is not hidden and `notFound` for an unknown one.
+#[tauri::command]
+#[specta::specta]
+pub async fn message_show_reported(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    message_id: String,
+) -> ApiResult<MessageChange> {
+    Ok(engine
+        .message_show_reported(to_engine_server_id(server_id), &message_id)?
+        .into())
+}
+
+/// Replaces the text of an own message (spec 21). `html` is the complete new body: the kept
+/// quote block and pictures plus the newly typed text, converted like a new message.
+/// `quote_snippet` is the quote text a reply to the version being replaced carries (as
+/// `reply.ts` builds it), or `null` if that version has no quotable text. Works on stored
+/// messages also while the server is not connected. Text that says the same as before changes
+/// nothing and returns the message as it is. Fails with `permissionDenied` for a message that
+/// is not the user's own, `invalidInput` for empty text, a deleted message or one sent more
+/// than 24 hours ago, `messageTooLarge` above the limits of a new message and `notFound` for
+/// an unknown message or one that was not stored (`tmp-` id).
+#[tauri::command]
+#[specta::specta]
+pub async fn edit_message(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    message_id: String,
+    html: String,
+    quote_snippet: Option<String>,
+) -> ApiResult<MessageChange> {
+    Ok(engine
+        .edit_message(
+            to_engine_server_id(server_id),
+            &message_id,
+            &html,
+            quote_snippet.as_deref(),
+        )?
+        .into())
+}
+
+/// Deletes an own message (spec 21), at any time: its text, pictures and file card are erased
+/// here at once and the placeholder stays. `quote_snippet` is the quote text a reply to the
+/// message carries, or `null`. Works on stored messages also while the server is not
+/// connected. Fails like `edit_message`; a second deletion gives `invalidInput`.
+#[tauri::command]
+#[specta::specta]
+pub async fn delete_message(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    message_id: String,
+    quote_snippet: Option<String>,
+) -> ApiResult<MessageChange> {
+    Ok(engine
+        .delete_message(
+            to_engine_server_id(server_id),
+            &message_id,
+            quote_snippet.as_deref(),
+        )?
+        .into())
+}
+
+/// "Retry": sends the pending change of a message again (FR-21.34). Fails with `notConnected`
+/// while the server is not connected (the change keeps waiting), `notFound` without a pending
+/// change and `invalidInput` for an edit that was not sent in time.
+#[tauri::command]
+#[specta::specta]
+pub async fn message_change_retry(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    message_id: String,
+) -> ApiResult<MessageChange> {
+    Ok(engine
+        .message_change_retry(to_engine_server_id(server_id), &message_id)?
+        .into())
+}
+
+/// "Discard edit": drops the pending edit of a message, which then shows the text other people
+/// still see (FR-21.34); also dismisses an edit that was not sent in time (FR-21.35). Fails
+/// with `notFound` without a pending change and `invalidInput` for a pending deletion, which
+/// cannot be taken back.
+#[tauri::command]
+#[specta::specta]
+pub async fn message_change_discard(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    message_id: String,
+) -> ApiResult<MessageChange> {
+    Ok(engine
+        .message_change_discard(to_engine_server_id(server_id), &message_id)?
+        .into())
+}
+
+/// The quote key of each quote in `conversation` (lower-case hex), in the order given
+/// (FR-21.40). Compare them with the `quoteKeys` of messages: a match is the message a reply
+/// quotes, also once its text was edited or deleted. Fails with `notConnected` for a channel
+/// while the server is not connected.
+#[tauri::command]
+#[specta::specta]
+pub async fn quote_keys(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    conversation: Conversation,
+    quotes: Vec<QuoteRef>,
+) -> ApiResult<Vec<String>> {
+    let quotes: Vec<mumcord_engine::QuoteRef> = quotes
+        .into_iter()
+        .map(|q| mumcord_engine::QuoteRef {
+            name: q.name,
+            snippet: q.snippet,
+        })
+        .collect();
+    Ok(engine.quote_keys(
+        to_engine_server_id(server_id),
+        &conversation.into(),
+        &quotes,
+    )?)
 }
 
 /// Sends Mumble-compatible HTML (the UI converts Markdown and scales images).
@@ -88,7 +361,13 @@ impl From<ChatMessageView> for ChatMessage {
             body: v.body,
             dismissed_previews: v.dismissed_previews,
             synced_from: v.synced_from,
+            passed_on: v.passed_on,
             file: v.file.map(Into::into),
+            edited_at: v.edited_at.map(rfc3339),
+            deleted_at: v.deleted_at.map(rfc3339),
+            quote_keys: v.quote_keys,
+            pending: v.pending.map(Into::into),
+            reported: v.reported.map(Into::into),
         }
     }
 }

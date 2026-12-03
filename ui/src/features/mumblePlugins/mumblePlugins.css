@@ -1,0 +1,218 @@
+/* Settings → Plugins → "Mumble plugins" (spec 19, section 5). */
+.mumble-plugins {
+  border-radius: var(--radius-md);
+}
+
+/* The texts take the room the controls leave, so a label is not measured against its own
+   width and wrapped early. */
+.mumble-plugins .settings-switch__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* A file is dragged over the group: it takes the drop. */
+.mumble-plugins--drag {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: var(--space-2);
+  background: var(--color-bg-hover);
+}
+
+.mumble-plugins__list {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--color-border);
+  list-style: none;
+}
+
+.mumble-plugin + .mumble-plugin {
+  border-top: 1px solid var(--color-border);
+}
+
+.mumble-plugin__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Greyed out while nothing can run; still readable, the texts stay above the contrast minimum. */
+.mumble-plugin--stopped .mumble-plugin__name {
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
+/* Text, not colour, carries the warning: the chip is part of the row's accessible name. */
+.mumble-plugin__chip {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.mumble-plugin__controls {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.mumble-plugin__details:not([hidden]) {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0 0 var(--space-3);
+}
+
+.mumble-plugin__details p {
+  margin: 0;
+}
+
+.mumble-plugin__about {
+  overflow-wrap: anywhere;
+}
+
+.mumble-plugin__fingerprint,
+.mumble-fingerprint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mumble-fingerprint__value {
+  overflow-wrap: anywhere;
+}
+
+.mumble-fingerprint .settings-hint:empty {
+  display: none;
+}
+
+.mumble-plugin__remove {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mumble-plugins__install {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.mumble-plugins__drop {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.mumble-plugins__drop--off {
+  color: var(--color-text-muted);
+}
+
+/* The consent dialog (FR-19.21): wide enough for a full fingerprint. */
+.mumble-consent {
+  width: min(34rem, calc(100vw - 2 * var(--space-4)));
+}
+
+.mumble-consent__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  margin: 0 0 var(--space-3);
+}
+
+.mumble-consent__facts dt {
+  color: var(--color-text-secondary);
+}
+
+.mumble-consent__facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mumble-consent__trust {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.mumble-consent__check {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+/* The permission switches of phase B (spec 19, section 3). */
+.mumble-plugin__permissions {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  min-width: 0;
+}
+
+.mumble-plugin__permissions legend {
+  padding: 0;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.mumble-plugin__permission {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-2);
+  align-items: center;
+}
+
+.mumble-plugin__permission .settings-hint,
+.mumble-plugin__permission .settings-warning {
+  grid-column: 2;
+  margin: 0;
+}
+
+/* "The plugin says an update is available": the address is plain text, never a link. */
+.mumble-plugin__update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 0 var(--space-3);
+}
+
+.mumble-plugin__update p {
+  margin: 0;
+}
+
+.mumble-plugin__update-url {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.mumble-plugin__update .settings-hint:last-child {
+  flex-basis: 100%;
+}
+
+/* The one-time line about Game plugins in helper processes (spec 19, FR-19.103). */
+.game-plugins__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.game-plugins__notice p {
+  flex: 1 1 20rem;
+  margin: 0;
+}

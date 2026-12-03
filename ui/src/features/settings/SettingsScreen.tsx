@@ -16,6 +16,7 @@ import { DialogHostContext, type DialogHost } from "./components/dialogHost";
 import { ChangedSettingsContext } from "./components/changedSettings";
 import { SettingsIcon } from "./components/SettingsIcon";
 import { SettingsNavigationContext, type SettingsNavigation } from "./settingsNavigation";
+import { onSettingsJump } from "./settingsOpener";
 import { SettingsSearch } from "./SettingsSearch";
 import type { SearchResult } from "./settingsIndex";
 import { findGroup, findTarget, headingOf, type JumpTarget } from "./settingsJump";
@@ -126,6 +127,9 @@ export function SettingsScreen({
     }),
     [compatibilityFocusPending],
   );
+
+  // "Game plugins…" in the positional audio viewer and similar links from outside Settings.
+  useEffect(() => onSettingsJump(navigation.jumpTo), [navigation.jumpTo]);
 
   const select = (id: SectionId) => {
     setJump(null);

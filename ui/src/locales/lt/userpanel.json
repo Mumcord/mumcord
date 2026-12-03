@@ -84,6 +84,8 @@
     "label": "Greitieji nustatymai",
     "positional": "Pozicinis garsas",
     "positionalHint": "Balsai išdėstomi 3D erdvėje aplink tave",
+    "positionalViewer": "Pozicinio garso rodinys",
+    "positionalViewerHint": "Pažiūrėk, kur aplink tave yra žmonės, kuriuos girdi",
     "offerImages": "Siūlyti pilno dydžio paveikslėlius",
     "offerImagesHint": "Leisti kitiems įkelti tavo originalius paveikslėlius",
     "loadImages": "Įkelti pilno dydžio paveikslėlius",
@@ -91,6 +93,10 @@
     "dnd": "Netrukdyti",
     "dndHint": "Nutildo pranešimų garsus ir slepia iškylančius pranešimus",
     "dndSystemHint": "Įjungta per darbalaukio režimą „Netrukdyti“",
+    "readAloud": "Skaitymas balsu",
+    "readAloudHint": "Skaito naujas žinutes ir įvykius",
+    "readAloudDnd": "Tyliai, kol įjungtas „Netrukdyti“",
+    "readAloudDeafened": "Tyliai, kol garsas išjungtas",
     "privateMessages": "Kas gali rašyti žinutes",
     "pm_everyone": "Visi",
     "pm_friendsOnly": "Draugai",
@@ -203,5 +209,9 @@
     "meterImages": "Dydis su paveikslėliais",
     "meterTextTip": "Serverio riba tekstui (message_length)",
     "meterImageTip": "Serverio riba žinutėms su paveikslėliais (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Nuotolinis",
+    "spoken": "Push-to-talk laiko nuotolinė komanda"
   }
 }

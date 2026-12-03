@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MockApi } from "../../api";
 import { axeViolations } from "../../test/axe";
 import { getServerState } from "../channels/serverStore";
@@ -139,6 +139,151 @@ describe("the ban dialog", () => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
     expect(getServerState().users.get(CARLA)).toBeUndefined();
+  });
+
+  it("keeps the two switches on a server before Mumble 1.6 (issue #963)", async () => {
+    const dialog = await open("ban");
+    const lines = within(dialog);
+    expect(lines.getByRole("switch", { name: "Certificate" })).toBeTruthy();
+    expect(lines.getByRole("switch", { name: "IP address" })).toBeTruthy();
+    expect(lines.queryByRole("button", { name: "Certificate only" })).toBeNull();
+  });
+
+  it("offers three choices on Mumble 1.6, certificate and IP address first (issue #963)", async () => {
+    api.mock.setPersonTarget(1, CARLA, { certOnlyBan: true });
+    const dialog = await open("ban");
+    const lines = within(dialog);
+    const group = within(lines.getByRole("group", { name: "Ban by" }));
+    expect(group.getByRole("button", { name: "Certificate and IP address" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(group.getByRole("button", { name: "IP address only" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(group.getByRole("button", { name: "Certificate only" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(group.queryByRole("switch")).toBeNull();
+    expect(await axeViolations(dialog)).toEqual([]);
+
+    // The default is an entry in the ban list with the certificate and the address, as before.
+    const sent = vi.spyOn(api, "personBan");
+    act(() => {
+      fireEvent.click(lines.getByRole("button", { name: "Ban for 1 hour" }));
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    expect(sent.mock.calls[0]?.[2]).toMatchObject({ byCert: true, byIp: true, quick: false });
+    const entry = (await api.banListOpen(1)).find((e) => e.name === "Carla");
+    expect(entry?.certHash).not.toBeNull();
+    expect(entry?.address).toBe("198.51.100.4");
+    expect(entry?.durationSecs).toBe(3600);
+  });
+
+  it("“IP address only” adds an entry without the certificate (issue #963)", async () => {
+    api.mock.setPersonTarget(1, CARLA, { certOnlyBan: true });
+    const dialog = await open("ban");
+    const lines = within(dialog);
+    const sent = vi.spyOn(api, "personBan");
+    act(() => {
+      fireEvent.click(lines.getByRole("button", { name: "IP address only" }));
+    });
+    expect(lines.getByRole("spinbutton", { name: "Subnet mask" })).toBeTruthy();
+    act(() => {
+      fireEvent.click(lines.getByRole("button", { name: "Ban for 1 hour" }));
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    expect(sent.mock.calls[0]?.[2]).toMatchObject({ byCert: false, byIp: true, quick: false });
+    const entry = (await api.banListOpen(1)).find((e) => e.name === "Carla");
+    expect(entry?.certHash).toBeNull();
+    expect(entry?.address).toBe("198.51.100.4");
+  });
+
+  it("“Certificate only” is the server's own ban: its length, and the person removed (issue #963)", async () => {
+    api.mock.setPersonTarget(1, CARLA, { certOnlyBan: true });
+    const dialog = await open("ban");
+    const lines = within(dialog);
+    const sent = vi.spyOn(api, "personBan");
+    act(() => {
+      fireEvent.click(lines.getByRole("button", { name: "Certificate only" }));
+    });
+    expect(lines.getByRole("button", { name: "Certificate only" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(
+      lines.getByText("The server sets the length of this ban and removes them right away."),
+    ).toBeTruthy();
+    expect(lines.getByRole("button", { name: "Server default" })).toBeDisabled();
+    expect(lines.queryByRole("button", { name: "1 hour" })).toBeNull();
+    expect(lines.queryByRole("spinbutton", { name: "Subnet mask" })).toBeNull();
+    const remove = lines.getByRole("switch", { name: "Remove from server now" });
+    expect(remove).toHaveAttribute("aria-checked", "true");
+    expect(remove).toBeDisabled();
+    expect(await axeViolations(dialog)).toEqual([]);
+
+    act(() => {
+      fireEvent.click(lines.getByRole("button", { name: "Ban" }));
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    expect(sent.mock.calls[0]?.[2]).toMatchObject({ byCert: true, byIp: false, quick: false });
+    const entry = (await api.banListOpen(1)).find((e) => e.name === "Carla");
+    expect(entry?.certHash).not.toBeNull();
+    expect(entry?.durationSecs).toBe(0);
+    expect(getServerState().users.get(CARLA)).toBeUndefined();
+  });
+
+  it("does not offer the certificate for a guest without one on Mumble 1.6 (issue #963)", async () => {
+    api.mock.setPersonTarget(1, CARLA, { certOnlyBan: true, certHash: null });
+    const dialog = await open("ban");
+    const lines = within(dialog);
+    expect(lines.getByRole("button", { name: "Certificate only" })).toBeDisabled();
+    expect(lines.getByRole("button", { name: "Certificate and IP address" })).toBeDisabled();
+    expect(lines.getByRole("button", { name: "IP address only" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(
+      lines.getByText("This person has no certificate, so only their address can be banned."),
+    ).toBeTruthy();
+    expect(lines.getByRole("button", { name: "Ban for 1 hour" })).toBeEnabled();
+    // The engine refuses it as well, whatever a caller sends.
+    await expect(
+      api.personBan(1, CARLA, {
+        reason: null,
+        duration: 0,
+        byCert: true,
+        byIp: false,
+        mask: 32,
+        removeNow: true,
+        force: false,
+        quick: false,
+      }),
+    ).rejects.toMatchObject({ code: "invalidInput" });
+  });
+
+  it("never sends a ban on the certificate alone to a server before Mumble 1.6 (issue #963)", async () => {
+    await expect(
+      api.personBan(1, CARLA, {
+        reason: null,
+        duration: 0,
+        byCert: true,
+        byIp: false,
+        mask: 32,
+        removeNow: true,
+        force: false,
+        quick: false,
+      }),
+    ).rejects.toMatchObject({ code: "invalidInput" });
+    expect((await api.banListOpen(1)).some((e) => e.name === "Carla")).toBe(false);
   });
 
   it("warns for a wider range than the address itself (issue #253)", async () => {

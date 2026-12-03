@@ -1,0 +1,52 @@
+{
+  "menu": {
+    "listen": "Qum He yI'Ij",
+    "listenHint": "ghotpu' jatlhmey yI'Ij, yIghoSbe'",
+    "stop": "yI'IjQo'",
+    "stopHint": "Qum Hevam 'IjtaH",
+    "denied": "Qum Hevam 'Ij 'e' chaw'be' jabwI'",
+    "tooOld": "jabwI' chu' poQlu'"
+  },
+  "header": {
+    "listen": "yI'Ij",
+    "listening": "'IjtaH"
+  },
+  "pill": {
+    "label": "{{channel}} 'IjtaH, wab HoS {{percent}}%, wab HoS yIpoSmoH",
+    "labelMuted": "{{channel}} 'IjtaH, tam, wab HoS yIpoSmoH",
+    "paused": "mev – jabwI'vamDaq jatlh Daqbe'"
+  },
+  "volume": {
+    "title": "wab HoS",
+    "menuTitle": "'Ij wab HoS",
+    "label": "{{channel}} 'Ij wab HoS",
+    "value": "{{percent}}%",
+    "valueText": "{{percent}}%",
+    "muted": "tam"
+  },
+  "lower": {
+    "label": "jatlhtaHvIS Qum HewIj yIQaymoH",
+    "hint": "{{own}}Daq jatlhtaHvIS vay', {{percent}}% tamchoH. ghIq cheghqa'.",
+    "hintNoVoice": "ghogh Qum HelIjDaq jatlhtaHvIS vay', {{percent}}% tamchoH. ghIq cheghqa'."
+  },
+  "popover": {
+    "title": "{{channel}} 'IjtaH",
+    "body": "Qum Hevam 'Ij. jatlhlIj {{own}}Daq lutu'.",
+    "bodyNoVoice": "Qum Hevam 'Ij. jatlhlIj Qum Hevamvaq vay'be'.",
+    "visible": "pa'Daq ghotpu' 'Ij 'e' legh.",
+    "stop": "yI'IjQo'"
+  },
+  "toast": {
+    "failedTitle": "{{channel}} 'IjlaHbe'",
+    "denied": "Qum Hevam 'Ij 'e' chaw'be' jabwI'.",
+    "limitTitle": "'IjmeH chuq tIv",
+    "limit": "jabwI'vamDaq latlh Qum Hemey 'IjlaHbe'. wa'DIch latlh Qum He yI'IjQo'.",
+    "tooOld": "Qum Hemey 'IjmeH ngo'qu' jabwI'vam (ghun 1.4 pagh chu'qu' poQlu').",
+    "notConnected": "jabwI'Daq bIrarbe'.",
+    "generic": "Qum Hevam 'IjlaHbe'. yInIDqa'.",
+    "endedTitle": "{{channel}} 'IjQo'ta'",
+    "ended": "Qum He ghaHbe' pagh jabwI' 'Ij 'e' chaw'be' 'adlaw'.",
+    "restoreTitle": "'Ij tlha'be'",
+    "restore_other": "{{count}} Qum He 'Ij tlha'laHbe'."
+  }
+}

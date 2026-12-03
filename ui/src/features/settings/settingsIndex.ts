@@ -108,6 +108,14 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   },
   { section: "voiceAudio", group: "audio.videoSound", control: "audio.duckingLevel" },
   {
+    section: "voiceAudio",
+    group: "audio.listenedChannels",
+    control: "audio.listenLevel",
+    terms: ["audio.listenLevelHint"],
+    // The technical word for it, which no visible text uses.
+    literals: ["ducking"],
+  },
+  {
     section: "gaming",
     group: "positional.title",
     control: "positional.switch",
@@ -189,6 +197,12 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   {
     section: "voiceAudio",
     group: "voice.processing",
+    control: "voice.echoReference",
+    terms: ["voice.echoReferenceHint", "searchTerms.echoReference"],
+  },
+  {
+    section: "voiceAudio",
+    group: "voice.processing",
     control: "voice.autoGain",
     terms: ["voice.autoGainHint"],
   },
@@ -212,11 +226,34 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
       "hotkeys.action.switchChannel",
       "hotkeys.action.previousChannel",
       "hotkeys.action.toggleMemberColumn",
+      "hotkeys.action.togglePositional",
+      "hotkeys.action.openPositionalViewer",
       "hotkeys.action.openQuickSettings",
       "hotkeys.action.openMumcord",
+      "hotkeys.action.toggleRecording",
+      "hotkeys.action.stopReading",
       "hotkeys.camera",
     ],
   },
+  {
+    section: "voiceAudio",
+    group: "remoteControl.title",
+    control: "remoteControl.allow",
+    terms: ["remoteControl.allowHint", "searchTerms.remoteControl"],
+  },
+  {
+    section: "voiceAudio",
+    group: "remoteControl.title",
+    control: "remoteControl.microphone",
+    terms: ["remoteControl.microphoneHint"],
+  },
+  {
+    section: "voiceAudio",
+    group: "remoteControl.title",
+    control: "remoteControl.talkLimit",
+    terms: ["remoteControl.talkLimitHint"],
+  },
+  { section: "voiceAudio", group: "remoteControl.title", control: "remoteControl.notice" },
   {
     section: "screenSharing",
     group: "screenShare.qualityTitle",
@@ -259,6 +296,15 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     control: "screenShare.checkAgain",
     terms: ["screenShare.av1Encode", "screenShare.vp9Encode"],
   },
+  {
+    section: "recording",
+    group: "recording.defaults",
+    control: "recording.format.label",
+    terms: ["recording.format.hint", "searchTerms.recording"],
+  },
+  { section: "recording", group: "recording.defaults", control: "recording.folder.label" },
+  { section: "recording", group: "recording.defaults", control: "recording.ask" },
+  { section: "recording", group: "recording.hotkey", control: "recording.hotkeyAction" },
   {
     section: "camera",
     group: "camera.cameraTitle",
@@ -481,6 +527,30 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     }),
   ),
   {
+    section: "chatNotifications",
+    group: "readAloud.title",
+    control: "readAloud.switch",
+    terms: ["searchTerms.readAloud", "readAloud.intro"],
+  },
+  ...(
+    [
+      "joins",
+      "shares",
+      "systemMessages",
+      "voice",
+      "speed",
+      "volume",
+      "test",
+      "senderName",
+      "shortenLong",
+    ] as const
+  ).map((control) => ({
+    section: "chatNotifications" as const,
+    group: "readAloud.title",
+    control: `readAloud.${control}`,
+    terms: ["searchTerms.readAloud"],
+  })),
+  {
     section: "gaming",
     group: "overlay.inGame.title",
     terms: ["overlay.inGame.explanation", "overlay.inGame.games"],
@@ -586,6 +656,20 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     terms: ["pluginSounds.hint"],
   },
   { section: "plugins", group: "pluginSounds.title", control: "pluginSounds.mute" },
+  {
+    section: "plugins",
+    group: "mumblePlugins.title",
+    terms: ["mumblePlugins.description", "mumblePlugins.chip", "mumblePlugins.dropHint"],
+    // The file types a Mumble plugin comes in read the same in every language.
+    literals: ["mumble_plugin", "dll", "so", "dylib"],
+  },
+  {
+    section: "plugins",
+    group: "mumblePlugins.title",
+    control: "mumblePlugins.allow",
+    terms: ["mumblePlugins.warning.title"],
+  },
+  { section: "plugins", group: "mumblePlugins.title", control: "mumblePlugins.install" },
   { section: "advanced", group: "diagnostics.title", control: "diagnostics.logLevel" },
   { section: "advanced", group: "diagnostics.title", control: "diagnostics.writeToDisk" },
   {
@@ -615,7 +699,13 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     section: "general",
     group: "updates.title",
     control: "updates.mode",
-    terms: ["searchTerms.updates", "updates.modeHint", "updates.modeAuto", "updates.modeNotify"],
+    terms: [
+      "searchTerms.updates",
+      "updates.modeHint",
+      "updates.companionsHint",
+      "updates.modeAuto",
+      "updates.modeNotify",
+    ],
   },
   { section: "general", group: "updates.title", control: "updates.interval" },
   { section: "general", group: "updates.title", control: "updates.checkNow" },

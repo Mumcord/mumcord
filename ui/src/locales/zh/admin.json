@@ -118,6 +118,10 @@
   "serverDefault": "服务器默认",
   "quickFixed": "由服务器决定两者",
   "noCertificate": "此人没有证书，因此只能封禁其地址。",
+  "banScopeBoth": "证书和 IP 地址",
+  "banScopeIp": "仅 IP 地址",
+  "banScopeCert": "仅证书",
+  "certOnlyNotice": "此封禁的时长由服务器决定，并且会立即移除此人。",
   "certRegisteredHint": "服务器仅对已注册者比对证书",
   "ipAlwaysOnHint": "服务器会匹配地址，因此 Mumcord 始终在条目中保留它",
   "denied": {

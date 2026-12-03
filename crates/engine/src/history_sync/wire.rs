@@ -7,7 +7,7 @@
 //! | `t`      | Body                         | Meaning                                              |
 //! |----------|------------------------------|------------------------------------------------------|
 //! | `areq`   | –                            | Who holds channel `c` in `[from, to)`? (to everyone) |
-//! | `avail`  | –                            | Holder's summary: `n` messages from `old` to `new`   |
+//! | `avail`  | –                            | Summary: `n` messages, `old` to `new`, clock `now`   |
 //! | `hreq`   | –                            | Send me the hashes of your messages in `[from, to)`  |
 //! | `hashes` | 8-byte content hashes        | Chunk `i` of the hash list (oldest first)            |
 //! | `get`    | bitmap (bit k = hash k)      | Send these messages from the hash list               |
@@ -56,6 +56,10 @@ pub enum Packet {
         count: u32,
         oldest: i64,
         newest: i64,
+        /// The holder's clock when it answered (Unix milliseconds). Message times are the
+        /// holder's own; the requester compares this with its clock to correct them. Holders
+        /// before this field send none.
+        now: Option<i64>,
     },
     HashRequest {
         req: u32,
@@ -112,6 +116,14 @@ pub struct WireMessage {
     /// became references: the requester cannot compute it without the image bytes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub k: Option<String>,
+    /// Only on history sync v2 (entry `e`, FR-16.28): the copy is an edited version, and of
+    /// which original. Never on the v1 wire.
+    #[serde(skip)]
+    pub edited: Option<super::v2::wire::Edited>,
+    /// Only on history sync v2 (entry `src`, FR-16.52): the holder had the message from
+    /// someone else's history. Never on the v1 wire.
+    #[serde(skip)]
+    pub second_hand: bool,
 }
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
@@ -151,6 +163,8 @@ enum Kind {
         n: u32,
         old: i64,
         new: i64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        now: Option<i64>,
     },
     Hreq {
         r: u32,
@@ -207,6 +221,7 @@ pub fn encode(packet: &Packet) -> Vec<u8> {
             count,
             oldest,
             newest,
+            now,
         } => (
             Kind::Avail {
                 r: *req,
@@ -214,6 +229,7 @@ pub fn encode(packet: &Packet) -> Vec<u8> {
                 n: *count,
                 old: *oldest,
                 new: *newest,
+                now: *now,
             },
             Vec::new(),
         ),
@@ -309,12 +325,20 @@ pub fn decode(data: &[u8]) -> Result<Packet, WireError> {
             from,
             to,
         }),
-        Kind::Avail { r, c, n, old, new } => no_body(Packet::Availability {
+        Kind::Avail {
+            r,
+            c,
+            n,
+            old,
+            new,
+            now,
+        } => no_body(Packet::Availability {
             req: r,
             channel: c,
             count: n,
             oldest: old,
             newest: new,
+            now,
         }),
         Kind::Hreq { r, c, from, to } => no_body(Packet::HashRequest {
             req: r,
@@ -460,6 +484,15 @@ mod tests {
             count: 500,
             oldest: 1,
             newest: 2,
+            now: Some(1_700_000_000_000),
+        });
+        roundtrip(Packet::Availability {
+            req: 1,
+            channel: 3,
+            count: 500,
+            oldest: 1,
+            newest: 2,
+            now: None,
         });
         roundtrip(Packet::HashRequest {
             req: 2,
@@ -566,6 +599,22 @@ mod tests {
     }
 
     #[test]
+    fn a_summary_without_the_holders_clock_decodes() {
+        // Holders before the `now` field: their clock is unknown.
+        assert_eq!(
+            decode(br#"{"v":1,"t":"avail","r":1,"c":3,"n":5,"old":10,"new":20}"#),
+            Ok(Packet::Availability {
+                req: 1,
+                channel: 3,
+                count: 5,
+                oldest: 10,
+                newest: 20,
+                now: None,
+            })
+        );
+    }
+
+    #[test]
     fn untrusted_packets_are_rejected() {
         assert_eq!(
             decode(&vec![b' '; PLUGIN_DATA_MAX + 1]),
@@ -612,6 +661,8 @@ mod tests {
                 h: Some("ab".into()),
                 b: "<b>hi</b>\n".into(),
                 k: None,
+                edited: None,
+                second_hand: false,
             },
             WireMessage {
                 ts: 2,
@@ -619,6 +670,8 @@ mod tests {
                 h: None,
                 b: String::new(),
                 k: None,
+                edited: None,
+                second_hand: false,
             },
         ];
         assert_eq!(decode_messages(&encode_messages(&messages)), Ok(messages));

@@ -12,6 +12,7 @@
     "mumbot": "Mumbot",
     "relay": "Mumpeer 中继",
     "mumpeerVersion": "Mumpeer 版本",
+    "mumbotVersion": "Mumbot 版本",
     "yes": "是",
     "yesNamed": "是（{{names}}）",
     "no": "否",
@@ -34,6 +35,16 @@
     "modeOff": "关闭",
     "modeDirectOnly": "仅直连",
     "hideNoRelay": "对 {{server}} 隐藏此提示"
+  },
+  "companion": {
+    "updateAvailable": "有可用更新：{{latest}}",
+    "securityUpdateAvailable": "有可用安全更新：{{latest}}",
+    "upToDate": "已是最新",
+    "unknown": "未知",
+    "updateRecommended": "建议更新",
+    "needsNewer": "需要 Mumpeer 0.3.2 和 Mumbot 0.6.1 或更新版本才能显示",
+    "releaseNotes": "发行说明",
+    "releaseNotesLabel": "{{product}} {{latest}} 的发行说明，将在浏览器中打开"
   },
   "reason": {
     "p2pOff": "点对点已关闭。",

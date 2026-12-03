@@ -1,0 +1,7 @@
+{
+  "heading": "Akcie servera",
+  "groupLabel": "Akcie zo servera {{server}}",
+  "sent": "Odoslané na server",
+  "tooFast": "Chvíľu počkaj, kým odošleš ďalšiu akciu servera.",
+  "gone": "Táto akcia servera už nie je dostupná."
+}

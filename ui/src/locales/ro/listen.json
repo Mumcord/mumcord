@@ -1,0 +1,54 @@
+{
+  "menu": {
+    "listen": "Ascultă canalul",
+    "listenHint": "Auzi vocile fără să intri",
+    "stop": "Nu mai asculta",
+    "stopHint": "Auzi acest canal",
+    "denied": "Serverul nu îți permite să asculți acest canal",
+    "tooOld": "Necesită un server mai nou"
+  },
+  "header": {
+    "listen": "Ascultă",
+    "listening": "Ascultă"
+  },
+  "pill": {
+    "label": "Asculți {{channel}}, volum {{percent}} la sută, deschide volumul",
+    "labelMuted": "Asculți {{channel}}, mut, deschide volumul",
+    "paused": "În pauză – vocea nu este activă pe acest server"
+  },
+  "volume": {
+    "title": "Volum",
+    "menuTitle": "Volumul ascultării",
+    "label": "Volumul ascultării pentru {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} la sută",
+    "muted": "Mut"
+  },
+  "lower": {
+    "label": "Redu cât timp se vorbește pe canalul meu",
+    "hint": "Scade la {{percent}} % cât timp vorbește cineva în {{own}}, apoi revine.",
+    "hintNoVoice": "Scade la {{percent}} % cât timp vorbește cineva pe canalul tău vocal, apoi revine."
+  },
+  "popover": {
+    "title": "Asculți {{channel}}",
+    "body": "Auzi acest canal. Vocea ta rămâne în {{own}}.",
+    "bodyNoVoice": "Auzi acest canal. Vocea ta nu este trimisă către el.",
+    "visible": "Persoanele de acolo pot vedea că asculți.",
+    "stop": "Nu mai asculta"
+  },
+  "toast": {
+    "failedTitle": "Nu se poate asculta {{channel}}",
+    "denied": "Serverul nu îți permite să asculți acest canal.",
+    "limitTitle": "Limita de ascultare a fost atinsă",
+    "limit": "Nu mai poți asculta alte canale pe acest server. Oprește mai întâi ascultarea unui alt canal.",
+    "tooOld": "Acest server este prea vechi pentru ascultarea canalelor (este necesară versiunea 1.4 sau mai nouă).",
+    "notConnected": "Nu ești conectat la server.",
+    "generic": "Ascultarea acestui canal nu a funcționat. Încearcă din nou.",
+    "endedTitle": "Ai oprit ascultarea canalului {{channel}}",
+    "ended": "Canalul nu mai există sau serverul nu îți mai permite să îl asculți.",
+    "restoreTitle": "Ascultarea nu a fost reluată",
+    "restore_one": "Nu s-a putut relua ascultarea a {{count}} canal.",
+    "restore_few": "Nu s-a putut relua ascultarea a {{count}} canale.",
+    "restore_other": "Nu s-a putut relua ascultarea a {{count}} de canale."
+  }
+}

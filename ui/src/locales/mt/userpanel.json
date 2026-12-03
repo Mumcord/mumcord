@@ -84,6 +84,8 @@
     "label": "Issettjar rapidu",
     "positional": "Awdjo pożizzjonali",
     "positionalHint": "Vuċijiet f'3D madwarek",
+    "positionalViewer": "Veduta tal-awdjo pożizzjonali",
+    "positionalViewerHint": "Ara fejn qegħdin madwarek in-nies li qed tisma’",
     "offerImages": "Offri stampi b'daqs sħiħ",
     "offerImagesHint": "Ħalli lill-oħrajn iniżżlu l-istampi oriġinali tiegħek",
     "loadImages": "Għabbi stampi b'daqs sħiħ",
@@ -91,6 +93,10 @@
     "dnd": "Tiddisturbax",
     "dndHint": "Isikket il-ħsejjes u l-banners tan-notifiki",
     "dndSystemHint": "Mixgħul permezz ta' Tiddisturbax tad-desktop tiegħek",
+    "readAloud": "Qari b’leħen għoli",
+    "readAloudHint": "Jaqra messaġġi u avvenimenti ġodda",
+    "readAloudDnd": "Skiet waqt li Tiddisturbax ikun mixgħul",
+    "readAloudDeafened": "Skiet waqt li inti bla smigħ",
     "privateMessages": "Messaġġi minn",
     "pm_everyone": "Kulħadd",
     "pm_friendsOnly": "Ħbieb",
@@ -203,5 +209,9 @@
     "meterImages": "Daqs bl-istampi",
     "meterTextTip": "Limitu tas-server għat-test (message_length)",
     "meterImageTip": "Limitu tas-server għall-messaġġi bl-istampi (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Mill-bogħod",
+    "spoken": "Il-push-to-talk inżamm minn kmand mill-bogħod"
   }
 }

@@ -189,6 +189,7 @@ function AvatarStackView({ id, people: given, total }: AvatarStackProps) {
       const voice = voiceState(user);
       if (voice) parts.push(t(VOICE_STATE_KEY[voice]));
       if (user.localMute) parts.push(t("status.localMuted"));
+      if (user.recording) parts.push(t("status.recording"));
       return parts.length > 0
         ? t("tree.stack.person", { name: user.name, status: parts.join(", ") })
         : user.name;
@@ -206,6 +207,7 @@ function AvatarStackView({ id, people: given, total }: AvatarStackProps) {
           <span key={p.user.session} className="avatar-stack__item">
             <Avatar name={p.user.name} src={p.src} talking={p.talking} size="sm" />
             {badge && <StatusBadge state={badge} />}
+            {p.user.recording && <span className="avatar-stack__rec" />}
           </span>
         );
       })}

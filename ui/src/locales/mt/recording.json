@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Ibda r-reġistrazzjoni",
+    "startWithKey": "Ibda r-reġistrazzjoni ({{key}})"
+  },
+  "menu": {
+    "start": "Ibda r-reġistrazzjoni…",
+    "startHint": "Fajl imħallat jew fajl wieħed għal kull persuna",
+    "stop": "Waqqaf ir-reġistrazzjoni"
+  },
+  "notInVoice": "Ingħaqad ma' kanal tal-vuċi biex tirreġistra.",
+  "notAllowed": "Dan is-server ma jippermettix ir-reġistrazzjoni.",
+  "lowSpace": "M'hemmx biżżejjed spazju ħieles fil-folder tar-reġistrazzjonijiet.",
+  "folderError": "Il-folder tar-reġistrazzjonijiet ma jistax jintuża: {{reason}}",
+  "alreadyRecording": "Reġistrazzjoni diġà għaddejja.",
+  "strip": {
+    "label": "Reġistrazzjoni",
+    "stop": "Waqqaf",
+    "slowDisk": "Xi awdjo ma setax jiġi ssejvjat: id-disk huwa bil-mod wisq.",
+    "reconnecting": "Qed terġa' tikkonnettja…",
+    "tooManyPeople": "Wisq nies: l-ewwel 32 biss jiġu rreġistrati separatament."
+  },
+  "dialog": {
+    "title": "Irreġistra din is-sejħa",
+    "subtitle": "Ir-reġistrazzjoni tiġi ssejvjata biss fuq dan il-kompjuter. Xejn ma jittella'.",
+    "formatAndFolder": "Format u folder",
+    "visibility": "Kulħadd fuq dan is-server jara marka REC ħdejn ismek waqt li tirreġistra. Għid lill-oħrajn u staqsi għall-kunsens tagħhom fejn tirrikjedi l-liġi.",
+    "cancel": "Ikkanċella",
+    "start": "Ibda r-reġistrazzjoni"
+  },
+  "mode": {
+    "label": "Mod tar-reġistrazzjoni",
+    "mixed": "Fajl imħallat",
+    "mixedHint": "Kulħadd f'fajl wieħed, bħal reġistrazzjoni normali ta' sejħa",
+    "perPerson": "Fajl wieħed għal kull persuna",
+    "perPersonHint": "Binarji separati, tajbin biex teditja podcasts"
+  },
+  "format": {
+    "label": "Format",
+    "opus": "Opus (żgħir)",
+    "wav": "WAV (bla telf, kbir)"
+  },
+  "size": {
+    "mixed": "Madwar {{mb}} MB kull siegħa.",
+    "perPerson": "Madwar {{mb}} MB kull siegħa għal kull persuna."
+  },
+  "folder": {
+    "label": "Folder",
+    "browse": "Ibbrawża…",
+    "choose": "Agħżel il-folder tar-reġistrazzjonijiet",
+    "useDefault": "Uża l-folder default"
+  },
+  "notice": {
+    "title": "Qabel l-ewwel reġistrazzjoni tiegħek",
+    "local": "Ir-reġistrazzjonijiet jiġu ssejvjati biss fuq dan il-kompjuter u qatt ma jittellgħu.",
+    "visible": "Waqt li tirreġistra, kulħadd fuq dan is-server jara marka REC ħdejn ismek.",
+    "consent": "F'ħafna pajjiżi jeħtieġ il-kunsens tal-persuni li tirreġistra, u l-qsim ta' reġistrazzjoni jista' jkollu regoli tiegħu. Mumcord ma jistax jgħidlek x'japplika għalik. Meta tkun fid-dubju, staqsi lil kulħadd qabel tibda.",
+    "confirm": "Nifhem"
+  },
+  "saved": {
+    "title": "Reġistrazzjoni ssejvjata",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Partijiet ssejvjati: {{count}}, għax il-fajls WAV jinqasmu f'3.9 GB.",
+    "people": "Fajls issejvjati: {{count}}, wieħed għal kull persuna.",
+    "lowSpace": "Ir-reġistrazzjoni waqfet għax id-disk kważi mimli. Ġiet issejvjata.",
+    "writeError": "Ir-reġistrazzjoni waqfet: {{reason}}. Il-parti rreġistrata s'issa hija fil-folder.",
+    "serverRefused": "Is-server ma jippermettix ir-reġistrazzjoni. Ir-reġistrazzjoni s'issa ġiet issejvjata.",
+    "openFolder": "Iftaħ il-folder",
+    "dismiss": "Neħħi"
+  },
+  "repaired": {
+    "title": "Reġistrazzjoni rranġata",
+    "text": "Reġistrazzjoni minn {{date}} ġiet interrotta u rranġata."
+  },
+  "failed": {
+    "title": "Ir-reġistrazzjoni ma bdietx"
+  },
+  "announce": {
+    "started": "Reġistrazzjoni nbdiet",
+    "stopped": "Reġistrazzjoni twaqqfet. Ssejvjata f'{{folder}}."
+  }
+}

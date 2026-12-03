@@ -64,6 +64,13 @@ describe("settings search index", () => {
     expect(searchSettings("zzzz", t)).toEqual([]);
   });
 
+  it("finds the switch for other apps' sound (AC-20.15)", () => {
+    for (const query of ["music", "speakers", "other apps", "system sound", "loopback", "echo"]) {
+      expect(labels(searchSettings(query, t))).toContain("voice.echoReference");
+    }
+    expect(labels(searchSettings("loopback", t))).toEqual(["voice.echoReference"]);
+  });
+
   it("finds the newer settings rows", () => {
     expect(labels(searchSettings("connected servers", t))).toEqual(["servers.limit"]);
     expect(labels(searchSettings("hide empty", t))).toEqual(["channelList.hideEmpty"]);
@@ -73,6 +80,15 @@ describe("settings search index", () => {
     expect(labels(searchSettings("allow direct connections", t))).toContain("privacyDirect.allow");
     expect(labels(searchSettings("download automatically", t))).toEqual(["updates.mode"]);
     expect(labels(searchSettings("advanced (ai)", t))).toEqual(["voice.noiseSuppression"]);
+  });
+
+  it("finds the Mumble plugins group (spec 19, section 5)", () => {
+    for (const query of ["Mumble plugin", "native", "plugin", "dll", "mumble_plugin"]) {
+      const found = searchSettings(query, t).flatMap((result) =>
+        result.kind === "setting" ? [`${result.entry.section}/${result.entry.group}`] : [],
+      );
+      expect(found, query).toContain("plugins/mumblePlugins.title");
+    }
   });
 
   it("finds the history sharing switch (FR-1.60)", () => {

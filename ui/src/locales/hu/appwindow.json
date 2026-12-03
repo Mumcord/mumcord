@@ -30,9 +30,20 @@
   "updateCheck": {
     "title": "Keressünk új verziókat?",
     "description": "A Mumcord rendszeresen megkérdezheti a GitHubtól, hogy van-e újabb verzió, és szólhat róla. Megkérdezésed nélkül semmi nem töltődik le és nem települ, és a kérésen, valamint az alkalmazás nevén és verzióján kívül semmit nem küld el. Ezt később a Beállításokban módosíthatod.",
+    "companions": "Azokon a szervereken, amelyeket te adminisztrálsz, a Mumcord a Mumbot és a Mumpeer új verzióit is keresi.",
     "no": "Nem",
     "yes": "Igen",
     "failed": "Ez nem sikerült. Próbáld újra."
+  },
+  "companionNotice": {
+    "titleOne": "Frissítés érhető el a(z) {{product}} programhoz itt: \"{{server}}\"",
+    "titleMany": "Frissítések érhetők el itt: \"{{server}}\"",
+    "titleSecurityOne": "Biztonsági frissítés érhető el a(z) {{product}} programhoz itt: \"{{server}}\"",
+    "titleSecurityMany": "Biztonsági frissítések érhetők el itt: \"{{server}}\"",
+    "line": "A(z) {{product}} {{running}} fut. Elérhető: {{latest}}.",
+    "lineSecurity": "A(z) {{product}} {{running}} fut. A(z) {{latest}} biztonsági hibát javít.",
+    "reason": "Ezt azért látod, mert adminisztrálhatod ezt a szervert.",
+    "dismiss": "Értem"
   },
   "directConsent": {
     "title": "Engedélyezed a közvetlen kapcsolatokat?",

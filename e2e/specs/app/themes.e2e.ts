@@ -481,8 +481,9 @@ describe("themes (AC-2.12 – AC-2.16)", function () {
   it("AC-2.16: controls sit right-aligned in every section card of every settings group", async () => {
     await appearance();
     const names = await $$('.settings__nav [role="tab"]').map((t) => t.getText());
-    // The thirteen top-level groups: the ten of #161 plus Plugins, Screen sharing and Camera.
-    expect(names).toHaveLength(13);
+    // The fourteen top-level groups: the ten of #161 plus Plugins, Screen sharing, Camera and
+    // Recording (spec 26, FR-26.36).
+    expect(names).toHaveLength(14);
     const off: string[] = [];
     for (const name of names) {
       await $(`[role="tab"]=${name}`).click();

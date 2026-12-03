@@ -18,7 +18,8 @@
     "hotkeys": "Genveje",
     "plugins": "Plugins",
     "screenSharing": "Skærmdeling",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Optagelse"
   },
   "sectionDescriptions": {
     "general": "Start, sprog, opdateringer og tilgængelighed.",
@@ -33,7 +34,8 @@
     "about": "Version, support og opsætningsguiden.",
     "plugins": "Plugins kører i en sandbox og får kun det, du tillader. De ser aldrig din lyd, dine filer eller dit certifikat.",
     "screenSharing": "Kvalitet, kodek og hardware til deling af din skærm. Seerne ser altid det, du vælger, før du starter.",
-    "camera": "Dit kamera, baggrundseffekter og hvordan du ser andres kameraer. Kameradeling kræver en server med et mumpeer-relæ."
+    "camera": "Dit kamera, baggrundseffekter og hvordan du ser andres kameraer. Kameradeling kræver en server med et mumpeer-relæ.",
+    "recording": "Standardindstillinger for optagelse af opkald på denne computer."
   },
   "breadcrumb": "Indstillinger / {{section}}",
   "moreInfo": "Mere information: {{topic}}",
@@ -53,7 +55,11 @@
     "fileSharing": "filer send modtag download gem mappe vedhæftning zip",
     "screenSharing": "skærmdeling kvalitet opløsning fps kodek AV1 VP9 encoder grafikkort",
     "camera": "kamera webcam video baggrund sløring virtuel baggrund spejl egenvisning",
-    "localMutes": "slå lyd fra for mig glem opstart"
+    "localMutes": "slå lyd fra for mig glem opstart",
+    "echoReference": "ekko musik højttalere andre apps systemlyd loopback",
+    "recording": "optag optagelse opkald samtale podcast gem lyd fil opus wav",
+    "readAloud": "højtlæsning oplæsning tale stemme tekst til tale skærmlæser TTS text to speech",
+    "remoteControl": "fjernbetjening kommandolinje rpc script Stream Deck"
   },
   "search": {
     "label": "Søg i indstillinger",
@@ -183,6 +189,9 @@
     "duckingHint": "Lyden fra fællesvisningens video og skærmdelingen bliver lavere, mens nogen i din talekanal taler.",
     "duckingLevel": "Sænket lydstyrke",
     "duckingLevelValue": "{{percent}} %",
+    "listenedChannels": "Kanaler, du lytter til",
+    "listenLevel": "Niveau, mens min kanal taler",
+    "listenLevelHint": "Kanaler, du lytter til med „Sænk, mens min kanal taler“ slået til, falder til denne andel af deres egen lydstyrke.",
     "lowLatency": "Tilstand med lav latenstid",
     "lowLatencyHint": "Til at spille musik sammen i realtid",
     "lowLatencyWarningTitle": "Bytter robusthed for hastighed",
@@ -235,6 +244,20 @@
     "detectorHint": "Stemmeaktivering opdager tale med RNNoise-modellen; den ændrer ikke din lyd.",
     "echoCancellation": "Ekkoannullering",
     "echoCancellationHint": "Forhindrer, at andre hører sig selv, når du bruger højttalere.",
+    "echoReference": "Fjern også lyd fra andre apps",
+    "echoReferenceHint": "Holder musik, videoer og spil, der afspilles gennem dine højttalere, ude af din mikrofon. Mumcord lytter kun til computerens lyd for at trække den fra. Den bliver aldrig sendt, optaget eller gemt. Ikke nødvendigt med hovedtelefoner.",
+    "echoReferenceStatus": {
+      "active": "Aktiv",
+      "startsOnConnect": "Starter, når du opretter forbindelse",
+      "fallback": "Virker ikke lige nu. Kun Mumcords egen lyd fjernes. Mumcord bliver ved med at prøve.",
+      "permissionNeeded": "macOS har ikke tilladt dette endnu.",
+      "needsEchoCancellation": "Kræver ekkoannullering.",
+      "lowLatency": "Ikke tilgængelig i tilstand med lav latenstid.",
+      "noPipewire": "Kræver PipeWire. Med hovedtelefoner har du ikke brug for dette.",
+      "osTooOld": "Kræver macOS 14.2 eller nyere. Med hovedtelefoner har du ikke brug for dette.",
+      "freebsd": "Ikke tilgængelig på FreeBSD. Med hovedtelefoner har du ikke brug for dette.",
+      "unsupported": "Ikke tilgængelig på dette system endnu. Med hovedtelefoner har du ikke brug for dette."
+    },
     "autoGain": "Automatisk lydstyrke",
     "connecting": "Forbinder",
     "connectMuted": "Forbind med mikrofonen slået fra, indtil jeg går ind i en kanal",
@@ -317,7 +340,8 @@
       "savedStatus": "Gemt.",
       "nameMissing": "Giv målet et navn.",
       "receiversMissing": "Vælg mindst én person eller en kanal."
-    }
+    },
+    "useRemoteControl": "Dit skrivebord tilbyder ikke globale genveje til programmer. Du kan i stedet knytte en genvej på skrivebordet til Mumcords fjernbetjening."
   },
   "history": {
     "title": "Beskedhistorik",
@@ -430,7 +454,9 @@
     "announcements": "Meddelelser til skærmlæser",
     "announcementsHint": "Din skærmlæser læser begivenheder op, som når nogen kommer, går eller begynder at tale.",
     "skipLinks": "Spring over-links",
-    "skipLinksHint": "Links i begyndelsen af vinduet, der hopper direkte til chatten eller kanallisten, når du trykker på Tab."
+    "skipLinksHint": "Links i begyndelsen af vinduet, der hopper direkte til chatten eller kanallisten, når du trykker på Tab.",
+    "readAloud": "Højtlæsning — Mumcord kan læse beskeder og begivenheder op med en systemstemme.",
+    "openReadAloud": "Åbn indstillinger for højtlæsning"
   },
   "language": {
     "title": "Sprog",
@@ -677,23 +703,276 @@
     "sourceGame": "Positioner fra: {{source}} – {{game}}",
     "source": "Positioner fra: {{source}}",
     "none": "Intet spil registreret",
-    "betaHint": "Resultatet afhænger af spillet og dets pluginunderstøttelse."
+    "betaHint": "Resultatet afhænger af spillet og dets pluginunderstøttelse.",
+    "showViewer": "Vis oversigt",
+    "changeHotkey": "Skift…",
+    "announceOn": "Positionslyd til",
+    "announceOff": "Positionslyd fra",
+    "viewer": {
+      "title": "Positionslyd",
+      "close": "Luk oversigten",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "I nærheden · {{inRange}} af {{total}} inden for rækkevidde",
+      "direction": {
+        "ahead": "forude",
+        "aheadRight": "forude til højre",
+        "right": "til højre",
+        "behindRight": "bagved til højre",
+        "behind": "bagved",
+        "behindLeft": "bagved til venstre",
+        "left": "til venstre",
+        "aheadLeft": "forude til venstre"
+      },
+      "height": {
+        "above": "{{direction}}, over dig",
+        "below": "{{direction}}, under dig"
+      },
+      "talking": "Taler · {{direction}}",
+      "stale": "{{direction}} · Sidst hørt for {{seconds}} s siden",
+      "outOfRange": "Uden for rækkevidde",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Dig",
+      "front": "Fremad",
+      "orientation": "Kortets retning",
+      "facingUp": "Blikretning opad",
+      "northUp": "Nord opad",
+      "range": "Rækkevidde: fuld lydstyrke op til {{min}} m, lydløs efter {{max}} m",
+      "legendCone": "Kegle = dit synsfelt",
+      "legendRing": "Ring = taler",
+      "off": "Positionslyd er slået fra",
+      "turnOn": "Slå til",
+      "waiting": "Venter på et spil med Mumble Link",
+      "waitingHint": "Start et spil, der understøtter Mumble Link eller et Mumble-spilplugin. Positionerne vises her, så snart spillet deler dem.",
+      "gamePlugins": "Spilplugins…",
+      "learnGames": "Se, hvilke spil der virker",
+      "nobody": "Ingen i nærheden har en position endnu. Andres positioner kommer, mens de taler.",
+      "notConnected": "Ikke forbundet til en taleserver.",
+      "mapSummary_one": "Kort over {{count}} person omkring dig. Listen indeholder de samme oplysninger.",
+      "mapSummary_other": "Kort over {{count}} personer omkring dig. Listen indeholder de samme oplysninger.",
+      "details": {
+        "title": "Detaljer",
+        "avatarPosition": "Din position",
+        "avatarDirection": "Din retning",
+        "cameraPosition": "Kameraposition",
+        "cameraDirection": "Kameraretning",
+        "context": "Spilkontekst",
+        "identity": "Spilidentitet"
+      },
+      "a11y": {
+        "talking": "taler",
+        "metres_one": "{{count}} meter",
+        "metres_other": "{{count}} meter",
+        "underOneMetre": "mindre end 1 meter",
+        "stale_one": "sidst hørt for {{count}} sekund siden",
+        "stale_other": "sidst hørt for {{count}} sekunder siden",
+        "outOfRange": "{{name}}, uden for rækkevidde, mere end {{max}} meter"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Spilplugins",
-    "explanation": "Spil fortæller Mumcord, hvor du er, via Mumble Link eller via officielle Mumble-spilplugins. Mumcord finder pluginsene i sin egen pluginmappe og i en eksisterende Mumble-installation. Slå kun plugins til for spil, du spiller.",
+    "explanation": "Spil fortæller Mumcord, hvor du er, via Mumble Link eller via officielle Mumble-spilplugins. Mumcord finder pluginfilerne i sin egen pluginmappe og i en eksisterende Mumble-installation uden at køre dem. Hver fil beder om din bekræftelse én gang, før den kører første gang, og plugins kører i deres egen hjælpeproces, kun mens positionslyd er slået til.",
     "antiCheat": "Spilplugins læser spillets hukommelse. Nogle anti-cheat-systemer kan markere det; slå plugins fra for spil med streng anti-cheat.",
     "loading": "Leder efter spilplugins…",
     "none": "Ingen spilplugins fundet. Installér Mumble, eller kopiér pluginfiler til Mumcords pluginmappe.",
     "loadFailed": "Spilpluginsene kunne ikke vises.",
     "switchFailed": "Spilpluginet kunne ikke skiftes.",
     "version": "Version {{version}}",
-    "active": "Leverer positioner",
-    "problem": {
-      "incompatible": "Ikke kompatibelt med Mumcord.",
-      "initFailed": "Kunne ikke starte.",
-      "unsupported": "Ikke tilgængeligt på dette system.",
-      "failed": "Stoppede efter en fejl. Slå det fra og til igen for at prøve igen."
+    "listLabel": "Spilplugins fundet på denne computer",
+    "folderKind": {
+      "mumcord": "Mumcords mappe til spilplugins",
+      "userMumble": "Din Mumble-mappe",
+      "mumbleInstallation": "Mumble-installation",
+      "mumbleInstallationProtected": "Mumble-installation, beskyttet"
+    },
+    "state": {
+      "deliveringPositions": "Leverer positioner",
+      "needsConfirmation": "Kræver din bekræftelse",
+      "changed": "Ændret siden du godkendte det",
+      "incompatible": "Inkompatibelt",
+      "cannotLoad": "Kan ikke indlæses",
+      "stoppedAfterCrash": "Stoppet efter et nedbrud",
+      "notResponding": "Svarer ikke",
+      "managedElsewhere": "Administreres under Plugins → Mumble-plugins"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} leverer positioner til positionslyd.",
+      "needsConfirmation": "{{name}} har aldrig kørt. Når du slår det til, bekræfter du først dets fil.",
+      "changed": "Filen for {{name}} er ændret, siden du bekræftede den. Når du slår det til, bekræfter du den nye fil.",
+      "incompatible": "{{name}} er lavet til en plugin-grænseflade, som Mumcord ikke understøtter.",
+      "cannotLoad": "{{name}} kan ikke indlæses: Et nødvendigt bibliotek mangler, filen har forkert format, eller pluginnet kunne ikke starte.",
+      "stoppedAfterCrash": "{{name}} stoppede efter et nedbrud og blev slået fra. Mumcord og dit opkald kørte videre.",
+      "notResponding": "{{name}} holdt op med at svare og blev afsluttet. Det blev slået fra.",
+      "managedElsewhere": "{{name}} er installeret som Mumble-plugin og administreres under Plugins → Mumble-plugins."
+    },
+    "updatedByInstallation": "Opdateret af din Mumble-installation",
+    "row": {
+      "details": "Detaljer",
+      "folder": "Mappe: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Du bekræftede denne fil.",
+      "carriedOver": "Overført fra før opdateringen.",
+      "followedProtectedUpdate": "Opdateret af din Mumble-installation."
+    },
+    "consent": {
+      "title": "Slå spilpluginnet \"{{id}}\" til?",
+      "file": "Fil",
+      "folder": "Mappe",
+      "size": "Størrelse",
+      "access": "Spilplugins er programmer skrevet til den officielle Mumble-klient. De kører ikke i en sandkasse: Dette kan alt, hvad et program, du installerer, kan. Mumcord kører det i en separat hjælpeproces og giver det kun listen over kørende programmer, så det kan finde sit spil og læse din position i det.",
+      "antiCheat": "Nogle anti-cheat-systemer markerer plugins, der læser spillenes hukommelse.",
+      "trust": "Jeg stoler på, hvor denne fil kommer fra",
+      "turnOn": "Slå til",
+      "failed": "Spilpluginnet kunne ikke slås til. Måske er filen ændret; luk dette vindue, og prøv igen."
+    },
+    "notice": {
+      "text": "Spilplugins kører nu i deres egen hjælpeproces, så et defekt plugin ikke længere kan lukke Mumcord. Plugins, du havde slået til, virker stadig. Nye pluginfiler og ændrede filer beder først om din bekræftelse.",
+      "gotIt": "Forstået"
+    },
+    "disabledForRun": "Mumcord blev startet med --no-mumble-plugins. Intet spilplugin kører i denne session.",
+    "mumblePluginsHint": "Andre Mumble-plugins, der kan mere end positionslyd, findes under Plugins → Mumble-plugins."
+  },
+  "mumblePlugins": {
+    "title": "Mumble-plugins",
+    "description": "Programmer skrevet til den officielle Mumble-klient. De kører ikke i en sandbox og har fuld adgang til din computer.",
+    "allow": "Tillad Mumble-plugins",
+    "chip": "Native · fuld adgang",
+    "loading": "Indlæser Mumble-plugins…",
+    "loadFailed": "Mumble-pluginsene kunne ikke vises.",
+    "none": "Ingen Mumble-plugins installeret.",
+    "turnedOff": "Mumble-plugins er slået fra.",
+    "disabledForRun": "Mumcord blev startet med --no-mumble-plugins. Ingen Mumble-plugins startes i denne kørsel, og der kan ikke installeres eller slås nogen til.",
+    "listLabel": "Installerede Mumble-plugins",
+    "install": "Installér fra fil…",
+    "dropHint": "eller slip en .mumble_plugin-fil her",
+    "dropActive": "Slip filen her for at installere den som et Mumble-plugin.",
+    "pickTitle": "Installér et Mumble-plugin",
+    "pickFilter": "Mumble-plugins",
+    "status": {
+      "off": "Fra",
+      "starting": "Starter",
+      "running": "Kører",
+      "incompatible": "Inkompatibelt",
+      "cannotLoad": "Kan ikke indlæses",
+      "stoppedAfterCrash": "Stoppet efter et nedbrud",
+      "notResponding": "Svarer ikke",
+      "changed": "Ændret siden du godkendte det",
+      "runningPositions": "Kører · leverer positioner",
+      "audioTooSlow": "Kører · lydadgang slået fra"
+    },
+    "statusLong": {
+      "off": "Mumble-pluginet {{name}} er slået fra.",
+      "starting": "Mumble-pluginet {{name}} starter.",
+      "running": "Mumble-pluginet {{name}} kører.",
+      "incompatible": "Mumble-pluginet {{name}} er inkompatibelt: det er bygget til en plugin-grænseflade, som Mumcord ikke tilbyder.",
+      "cannotLoad": "Mumble-pluginet {{name}} kan ikke indlæses.",
+      "stoppedAfterCrash": "Mumble-pluginet {{name}} stoppede efter et nedbrud. Det forbliver slået fra, indtil du slår det til igen.",
+      "notResponding": "Mumble-pluginet {{name}} svarede ikke og blev stoppet. Det forbliver slået fra, indtil du slår det til igen.",
+      "changed": "Filen til Mumble-pluginet {{name}} er ændret, siden du godkendte det. Det startes ikke, før du har gennemgået og godkendt det igen.",
+      "runningPositions": "Mumble-pluginet {{name}} kører og leverer positioner.",
+      "audioTooSlow": "Lydadgangen for Mumble-pluginet {{name}} blev slået fra: pluginet var for langsomt. Pluginet kører videre."
+    },
+    "announce": {
+      "installed": "Mumble-pluginet {{name}} blev installeret. Det er slået fra.",
+      "removed": "Mumble-pluginet {{name}} blev fjernet."
+    },
+    "row": {
+      "details": "Detaljer",
+      "turnOnAgain": "Slå til igen",
+      "tryAgain": "Prøv igen",
+      "review": "Gennemgå og godkend",
+      "remove": "Fjern",
+      "author": "af {{author}}",
+      "file": "Fil {{file}} · {{size}}",
+      "audioAgain": "Slå lydadgang til igen"
+    },
+    "fingerprint": {
+      "label": "Fingeraftryk",
+      "showFull": "Vis hele",
+      "showShort": "Vis kort",
+      "copy": "Kopiér",
+      "copied": "Kopieret",
+      "copyFailed": "Fingeraftrykket kunne ikke kopieres."
+    },
+    "warning": {
+      "title": "Mumble-plugins kører ikke i en sandbox",
+      "intro": "Mumble-plugins er programmer skrevet til den officielle Mumble-klient. I modsætning til Mumcord-plugins er de ikke begrænset på nogen måde: et Mumble-plugin kan læse dine filer, bruge internettet og se, hvad du skriver, ligesom ethvert program, du installerer.",
+      "advice": "Mumcord kan ikke kontrollere Mumble-plugins og ved ikke, hvem der har lavet dem. Installér kun et Mumble-plugin, hvis du stoler på dets forfatter og har hentet det fra forfatterens egen side.",
+      "confirm": "Tillad Mumble-plugins"
+    },
+    "consent": {
+      "title": "Installér Mumble-pluginet »{{name}}«?",
+      "file": "Fil",
+      "version": "Version",
+      "size": "Størrelse",
+      "replaces": "Erstatter version {{version}} (fingeraftryk {{fingerprint}})",
+      "replacesUnknownVersion": "Erstatter den installerede version (fingeraftryk {{fingerprint}})",
+      "access": "Dette plugin er et program med fuld adgang til din computer og din konto på den. I Mumcord kan det også se, hvem der er på dine servere (navne, kanaler, kommentarer).",
+      "abilities": "Det kan desuden bede om: {{abilities}}. Disse forbliver slået fra, indtil du slår dem til.",
+      "ability": {
+        "keyboard": "tastatur",
+        "audio": "lyd",
+        "positional": "positionsdata",
+        "pluginMessages": "pluginbeskeder",
+        "none": "ingen"
+      },
+      "trust": "Jeg stoler på dette plugins forfatter",
+      "install": "Installér",
+      "keepSettings": "Behold dette plugins kontakter (kontakter for evner, den gamle version ikke havde, forbliver slået fra)"
+    },
+    "error": {
+      "notAllowed": "Mumble-plugins er slået fra. Slå først »Tillad Mumble-plugins« til.",
+      "disabledForRun": "Mumcord blev startet med --no-mumble-plugins. Start Mumcord uden den for at bruge Mumble-plugins.",
+      "unavailable": "Mumble-plugins er ikke klar endnu. Prøv igen om et øjeblik.",
+      "unknownPlugin": "Dette Mumble-plugin er ikke længere installeret.",
+      "unknownToken": "Denne fil venter ikke længere på din beslutning. Vælg filen igen.",
+      "notDropped": "Mumcord kan kun læse en fil, du lige har sluppet. Slip filen igen.",
+      "unsupportedFile": "Denne fil er hverken en .mumble_plugin-pakke eller et Mumble-pluginbibliotek til denne computer.",
+      "fileTooLarge": "Denne fil er for stor til et Mumble-plugin.",
+      "notAMumblePlugin": "Denne fil er ikke et Mumble-plugin.",
+      "noVersionForThisComputer": "Dette plugin har ingen version til denne computer",
+      "invalidId": "Filnavnet kan ikke bruges til et Mumble-plugin. Omdøb filen, og prøv igen.",
+      "bundleUnreadable": "Mumble-pluginpakken kunne ikke læses. Det er ikke en gyldig .mumble_plugin-fil.",
+      "bundleTooLarge": "Mumble-pluginpakken er for stor.",
+      "bundleTooManyEntries": "Mumble-pluginpakken indeholder for mange filer.",
+      "bundleUnsafePath": "Mumble-pluginpakken blev afvist: den indeholder en fil med en usikker sti.",
+      "bundleLink": "Mumble-pluginpakken blev afvist: den indeholder et link i stedet for en fil.",
+      "bundleUnpackedTooLarge": "Mumble-pluginpakken er for stor, når den er pakket ud.",
+      "bundleManifest": "Mumble-pluginpakken blev afvist: dens manifest mangler eller er ugyldigt.",
+      "io": "En Mumble-pluginfil kunne ikke læses eller skrives.",
+      "internal": "Noget gik galt med Mumble-pluginsene. Prøv igen."
+    },
+    "permissions": {
+      "title": "Hvad dette plugin må gøre gennem Mumcord",
+      "honest": "Disse kontakter styrer, hvad pluginet gør gennem Mumcord. De begrænser ikke, hvad det kan gøre på din computer.",
+      "act": "Handl for mig",
+      "actHint": "Ændre hvordan du sender, flytte personer, slå lyd fra og døvgøre, sætte din kommentar og ændre indstillinger.",
+      "messages": "Plugin-beskeder",
+      "messagesHint": "Sende data til andre brugere og modtage deres.",
+      "keyboard": "Tastatur",
+      "keyboardHint": "Få besked om hver tast, du trykker på, mens Mumcord kører.",
+      "keyboardUnavailable": "Ikke tilgængelig på dette system",
+      "positional": "Positionsdata",
+      "positionalHint": "Læse positionen i et spil til positionel lyd.",
+      "positionalNote": "Plugins, der læser spillets hukommelse, kan blive markeret af visse anti-snyd-systemer; slå dette fra i spil med streng anti-snyd.",
+      "audio": "Lydadgang",
+      "audioHint": "Hører din mikrofon og alle, du hører, og kan ændre begge. Tilføjer 10 ms forsinkelse, mens den er slået til.",
+      "audioTooSlow": "Lydadgang blev slået fra: pluginet var for langsomt"
+    },
+    "update": {
+      "available": "Pluginet siger, at der er en opdatering",
+      "copy": "Kopiér adresse",
+      "copied": "Kopieret",
+      "copyFailed": "Adressen kunne ikke kopieres.",
+      "note": "Mumcord henter aldrig opdateringer. Hent selv den nye fil, og installer den her."
+    },
+    "audioConfirm": {
+      "title": "Slå lydadgang til for {{name}}?",
+      "text": "Dette plugin vil høre din mikrofon og alle, du hører, og kan ændre begge.",
+      "confirm": "Slå lydadgang til"
     }
   },
   "servers": {
@@ -861,6 +1140,53 @@
     "entries": "Poster: {{count}}",
     "englishNote": "Ændringsloggen er skrevet på engelsk."
   },
+  "readAloud": {
+    "title": "Højtlæsning",
+    "new": "Ny",
+    "intro": "Læser nye beskeder og begivenheder højt med dit systems talemotor. Intet forlader din computer.",
+    "switch": "Højtlæsning",
+    "checkAgain": "Tjek igen",
+    "unavailable": {
+      "dispatcherMissing": "Højtlæsning kræver systemets talefunktion (Speech Dispatcher), som ikke blev fundet. Installér pakken speech-dispatcher og en stemme (for eksempel espeak-ng), og vælg derefter Tjek igen.",
+      "dispatcherNoVoice": "Talefunktionen kører, men har ingen stemme. Installér en stemme (for eksempel espeak-ng), og vælg derefter Tjek igen.",
+      "windowsNoVoice": "Der er ikke installeret nogen stemme. Tilføj en under Windows-indstillinger → Tid og sprog → Tale, og vælg derefter Tjek igen.",
+      "macNoVoice": "Der er ingen stemme til rådighed. Tilføj en under Systemindstillinger → Hjælpemidler → Oplæst indhold, og vælg derefter Tjek igen.",
+      "notResponding": "Talefunktionen svarer ikke længere. Mumcord prøver igen ved næste besked."
+    },
+    "whatToRead": "Hvad der læses højt",
+    "channelChat": "Chat i min kanal",
+    "privateMessages": "Private beskeder",
+    "mentionsOnly": "Kun beskeder, der nævner mig",
+    "mentionsOnlyHint": "Erstatter de to valgmuligheder ovenfor, mens den er slået til",
+    "voice": "Stemme",
+    "systemDefault": "Systemets standard",
+    "voiceHint": "Leveres af dit system. Tilføj flere i systemindstillingerne.",
+    "voiceMissing": "Den valgte stemme er ikke installeret længere. Mumcord bruger systemets standard, indtil den er tilbage.",
+    "voiceLanguage": "Denne stemme taler {{language}}. Beskeder på andre sprog kan lyde forkert.",
+    "speed": "Hastighed",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} gange",
+    "volume": "Lydstyrke",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} procent",
+    "senderName": "Læs afsenderens navn først",
+    "senderNameHint": "»Alex: vi ses om fem minutter«",
+    "shortenLong": "Forkort lange beskeder",
+    "shortenLongHint": "Læser de første 300 tegn og siger derefter »og mere«",
+    "tryIt": "Prøv",
+    "tryItHint": "Læser en eksempelsætning højt med disse indstillinger.",
+    "test": "Test",
+    "footnote": "Forstyr ikke gør også højtlæsningen lydløs. Beskeder fra personer, du har slået fra for dig selv, bliver aldrig læst. Lyden afspilles på dit systems standardudgangsenhed.",
+    "joins": "Nogen kommer ind i eller forlader min kanal",
+    "shares": "Nogen starter en skærmdeling eller watch party",
+    "systemMessages": "Server- og systembeskeder",
+    "notice": {
+      "global": "Højtlæsning er slået til. Stop den når som helst med {{key}}.",
+      "focused": "Højtlæsning er slået til. Stop den når som helst med {{key}}, mens Mumcord er forrest. Vælg en tast, der virker overalt, under Indstillinger → Genveje.",
+      "noKey": "Højtlæsning er slået til. Vælg en tast til at stoppe den under Indstillinger → Genveje."
+    },
+    "screenReader": "En skærmlæser kører. Mumcord læser hver besked kun én gang, med stemmen valgt her."
+  },
   "dnd": {
     "title": "Forstyr ikke",
     "label": "Forstyr ikke",
@@ -952,6 +1278,7 @@
     },
     "mode": "Når en opdatering er fundet",
     "modeHint": "Opdateringer tjekkes og bekræftes altid, før de installeres.",
+    "companionsHint": "På servere, du administrerer, tjekker Mumcord også efter nye versioner af Mumbot og Mumpeer.",
     "modeAuto": "Hent automatisk",
     "modeNotify": "Giv kun besked",
     "modeOff": "Fra",
@@ -1116,8 +1443,12 @@
       "switchChannel": "Skift til kanal…",
       "previousChannel": "Tilbage til forrige kanal",
       "toggleMemberColumn": "Vis / skjul medlemskolonne",
+      "togglePositional": "Skift positionslyd",
+      "openPositionalViewer": "Åbn oversigt over positionslyd",
       "openQuickSettings": "Åbn hurtige indstillinger",
-      "openMumcord": "Åbn Mumcord"
+      "openMumcord": "Åbn Mumcord",
+      "toggleRecording": "Start / stop optagelse",
+      "stopReading": "Stop højtlæsning"
     },
     "pushToTalkHint": "Sender, mens tasterne holdes nede",
     "pushToTalkOff": "Bruges, når taletilstanden under Tale og lyd er push-to-talk",
@@ -1371,5 +1702,57 @@
     "linkPreviewsOnDiskHint": "Når det er slået fra, gemmes forhåndsvisninger kun i hukommelsen i denne session.",
     "pluginRegistryCache": "Gem kopi af pluginregistret på disken",
     "pluginRegistryCacheHint": "Når det er slået fra, hentes registret altid på ny."
+  },
+  "recording": {
+    "defaults": "Standardværdier",
+    "mode": {
+      "label": "Tilstand",
+      "hint": "Bruges, når du starter en optagelse. Én fil pr. person giver separate spor af samme længde til redigering.",
+      "mixed": "Samlet fil",
+      "perPerson": "Én fil pr. person"
+    },
+    "format": {
+      "label": "Format",
+      "hint": "Opus er lille; WAV er tabsfri og stor.",
+      "opus": "Opus (lille)",
+      "wav": "WAV (tabsfri, stor)"
+    },
+    "folder": {
+      "label": "Mappe",
+      "browse": "Gennemse…",
+      "choose": "Vælg mappen til optagelser"
+    },
+    "ask": "Spørg før hver optagelse",
+    "askHint": "Vis startdialogen hver gang",
+    "hotkey": "Genvejstast",
+    "hotkeyAction": "Start / stop optagelse",
+    "hotkeyHint": "Indstil den under Genveje",
+    "noHotkey": "Ikke indstillet",
+    "changeHotkey": "Skift under Genveje",
+    "privacy": "Optagelser bliver på denne computer. Alle på serveren ser et REC-mærke ved siden af dit navn, mens du optager."
+  },
+  "remoteControl": {
+    "title": "Fjernbetjening",
+    "allow": "Tillad fjernbetjening",
+    "allowHint": "Lader andre programmer på denne computer, som kører under din brugerkonto, sende kommandoer til Mumcord – for eksempel en genvej på skrivebordet, en knapboks eller et script. Aldrig over netværket.",
+    "microphone": "Lad fjernkommandoer åbne mikrofonen",
+    "microphoneHint": "Kræves til „slå mikrofonen til“, „slå lyden til“ og Push-to-talk udefra. Uden den kan fjernkommandoer slå din mikrofon og lyd fra, men aldrig gøre dig hørbar.",
+    "talkLimit": "Stop fjern-Push-to-talk efter",
+    "talkLimitHint": "Beskytter dig, hvis kommandoen „stop“ aldrig kommer frem.",
+    "notice": "Vis en meddelelse, når en fjernkommando åbner mikrofonen",
+    "needsAllow": "Slå først „Tillad fjernbetjening“ til",
+    "commandLineReady": "Kommandolinje: klar",
+    "commandLineUnavailable": "Kommandolinje: ikke tilgængelig",
+    "dbusReady": "D-Bus: klar",
+    "dbusUnavailable": "D-Bus: ikke tilgængelig",
+    "docs": "Sådan bruges det",
+    "docsLabel": "Sådan bruges fjernbetjening, åbner i din browser",
+    "seconds_one": "{{value}} sekund",
+    "seconds_other": "{{value}} sekunder",
+    "minutes_one": "{{value}} minut",
+    "minutes_other": "{{value}} minutter",
+    "noticeUnmuted": "Mikrofonen blev slået til af en fjernkommando",
+    "noticeUndeafened": "Lyden blev slået til af en fjernkommando",
+    "noticeTalkLimit": "Fjern-Push-to-talk blev stoppet efter {{duration}}"
   }
 }

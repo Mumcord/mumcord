@@ -84,6 +84,8 @@
     "label": "Pika-asetukset",
     "positional": "Sijaintiääni",
     "positionalHint": "Äänet sijoitetaan 3D-tilaan ympärillesi",
+    "positionalViewer": "Sijaintiäänen näkymä",
+    "positionalViewerHint": "Katso, missä kuulemasi ihmiset ovat ympärilläsi",
     "offerImages": "Tarjoa täysikokoiset kuvat",
     "offerImagesHint": "Anna muiden ladata alkuperäiset kuvasi",
     "loadImages": "Lataa täysikokoiset kuvat",
@@ -91,6 +93,10 @@
     "dnd": "Älä häiritse",
     "dndHint": "Mykistää ilmoitusäänet ja -bannerit",
     "dndSystemHint": "Päällä työpöydän Älä häiritse -tilan kautta",
+    "readAloud": "Ääneen lukeminen",
+    "readAloudHint": "Lukee uudet viestit ja tapahtumat",
+    "readAloudDnd": "Hiljaa, kun Älä häiritse on päällä",
+    "readAloudDeafened": "Hiljaa, kun kuulokkeet on hiljennetty",
     "privateMessages": "Viestit",
     "pm_everyone": "Kaikilta",
     "pm_friendsOnly": "Kavereilta",
@@ -203,5 +209,9 @@
     "meterImages": "Koko kuvien kanssa",
     "meterTextTip": "Palvelimen raja tekstille (message_length)",
     "meterImageTip": "Palvelimen raja kuvallisille viesteille (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Etä",
+    "spoken": "Etäkomento pitää Push-to-talkia painettuna"
   }
 }

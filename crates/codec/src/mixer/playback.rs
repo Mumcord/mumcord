@@ -7,8 +7,9 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use super::share::{ShareGain, SharePort, ShareSlots, share_slots};
-use super::{Mixer, TalkEvent, VoicePacket};
+use super::{MixHook, Mixer, TalkEvent, VoicePacket};
 use crate::codec::CodecError;
+use crate::recording::RecordTap;
 use crate::spatial::Listener;
 use crate::{FRAME_SAMPLES, Frame, SAMPLE_RATE};
 
@@ -81,8 +82,12 @@ pub struct PlaybackConfig {
     pub listener: Option<Arc<Listener>>,
     /// Gain of watched screen shares' sound (auto-ducking, FR-2.76).
     pub share_gain: Arc<ShareGain>,
+    /// Level auto-lowered listened channels drop to while the own channel talks (FR-17.24).
+    pub listen_duck: Arc<ShareGain>,
     /// Runs first on the playback thread, e.g. to request real-time scheduling for it.
     pub on_thread_start: Option<ThreadStart>,
+    /// Sees and may change every voice and the final mix (see [`MixHook`]).
+    pub mix_hook: Option<Box<dyn MixHook>>,
 }
 
 impl Default for PlaybackConfig {
@@ -92,7 +97,9 @@ impl Default for PlaybackConfig {
             far_end_tap: None,
             listener: None,
             share_gain: Arc::default(),
+            listen_duck: Arc::default(),
             on_thread_start: None,
+            mix_hook: None,
         }
     }
 }
@@ -192,10 +199,11 @@ enum Command {
     SetVolume(u32, f32),
     SetMuted(u32, bool),
     Forget(u32),
-    DiscardListenerAudio(bool),
+    ListenGain(u32, f32, bool),
     MixInGain(f32),
     LowLatency(bool),
     QueueTarget(u32),
+    Record(Option<RecordTap>),
 }
 
 /// Producer side of the incoming packet queue. Single producer: route UDP
@@ -240,12 +248,14 @@ pub struct Playback {
 impl Playback {
     pub fn start<S: PlaybackSink>(
         sink: S,
-        config: PlaybackConfig,
+        mut config: PlaybackConfig,
     ) -> Result<(Self, PlaybackPorts), PlaybackError> {
         let mut mixer = Mixer::new()?;
+        mixer.set_hook(config.mix_hook.take());
         if let Some(listener) = &config.listener {
             mixer.set_listener(Arc::clone(listener));
         }
+        mixer.set_listen_duck(Arc::clone(&config.listen_duck));
         let (packet_tx, packet_rx) = rtrb::RingBuffer::new(PACKET_QUEUE);
         let (command_tx, command_rx) = rtrb::RingBuffer::new(COMMAND_QUEUE);
         let (event_tx, event_rx) = rtrb::RingBuffer::new(EVENT_QUEUE);
@@ -304,9 +314,10 @@ impl Playback {
         self.send(Command::Forget(session))
     }
 
-    /// Silences audio received only via channel listening (default on).
-    pub fn set_discard_listener_audio(&mut self, discard: bool) -> bool {
-        self.send(Command::DiscardListenerAudio(discard))
+    /// Gain for a person's audio received only via channel listening (default 0, silent);
+    /// with `lower` it also follows the listen duck level.
+    pub fn set_listen_gain(&mut self, session: u32, gain: f32, lower: bool) -> bool {
+        self.send(Command::ListenGain(session, gain, lower))
     }
 
     /// Low-latency mode (issue #156): minimal jitter-buffer targets. Applies to streams that
@@ -319,6 +330,13 @@ impl Playback {
     /// [`LOW_LATENCY_QUEUE_MS`] plus a device period in low-latency mode.
     pub fn set_queue_target_ms(&mut self, ms: u32) -> bool {
         self.send(Command::QueueTarget(ms.max(1)))
+    }
+
+    /// Starts (`Some`) or stops (`None`) handing every recorded voice to a recording writer.
+    /// The writer keeps its end of the queue until it sees this end dropped, so the queue's
+    /// memory is never freed on the playback thread.
+    pub fn set_record_tap(&mut self, tap: Option<RecordTap>) -> bool {
+        self.send(Command::Record(tap))
     }
 
     /// Gain of the mix-in input (default 1.0).
@@ -479,12 +497,15 @@ impl<S: PlaybackSink> Worker<S> {
                     self.mixer.set_muted(session, muted);
                 }
                 Command::Forget(session) => self.mixer.forget_speaker(session),
-                Command::DiscardListenerAudio(discard) => {
-                    self.mixer.set_discard_listener_audio(discard);
+                Command::ListenGain(session, gain, lower) => {
+                    self.mixer.set_listen_gain(session, gain, lower);
                 }
                 Command::MixInGain(gain) => self.mix_in_gain = gain,
                 Command::LowLatency(on) => self.mixer.set_low_latency(on),
                 Command::QueueTarget(ms) => self.queue_target_ms = ms,
+                Command::Record(tap) => {
+                    self.mixer.set_record_tap(tap);
+                }
             }
         }
     }

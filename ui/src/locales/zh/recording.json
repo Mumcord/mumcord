@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "开始录音",
+    "startWithKey": "开始录音（{{key}}）"
+  },
+  "menu": {
+    "start": "开始录音…",
+    "startHint": "混合文件或每人一个文件",
+    "stop": "停止录音"
+  },
+  "notInVoice": "加入语音频道后才能录音。",
+  "notAllowed": "此服务器不允许录音。",
+  "lowSpace": "录音文件夹的可用空间不足。",
+  "folderError": "无法使用录音文件夹：{{reason}}",
+  "alreadyRecording": "已有一个录音正在进行。",
+  "strip": {
+    "label": "录音",
+    "stop": "停止",
+    "slowDisk": "部分音频未能保存：磁盘太慢。",
+    "reconnecting": "正在重新连接…",
+    "tooManyPeople": "人数过多：只有前 32 人会被单独录制。"
+  },
+  "dialog": {
+    "title": "录制此通话",
+    "subtitle": "录音只保存在此电脑上，不会上传任何内容。",
+    "formatAndFolder": "格式和文件夹",
+    "visibility": "你录音期间，此服务器上的所有人都会在你的名字旁看到 REC 标记。请告知其他人，并在法律要求时征得他们的同意。",
+    "cancel": "取消",
+    "start": "开始录音"
+  },
+  "mode": {
+    "label": "录制模式",
+    "mixed": "混合文件",
+    "mixedHint": "所有人在一个文件中，就像普通的通话录音",
+    "perPerson": "每人一个文件",
+    "perPersonHint": "独立音轨，适合剪辑播客"
+  },
+  "format": {
+    "label": "格式",
+    "opus": "Opus（小）",
+    "wav": "WAV（无损，大）"
+  },
+  "size": {
+    "mixed": "每小时约 {{mb}} MB。",
+    "perPerson": "每人每小时约 {{mb}} MB。"
+  },
+  "folder": {
+    "label": "文件夹",
+    "browse": "浏览…",
+    "choose": "选择录音文件夹",
+    "useDefault": "使用默认文件夹"
+  },
+  "notice": {
+    "title": "首次录音之前",
+    "local": "录音只保存在此电脑上，绝不会上传。",
+    "visible": "你录音期间，此服务器上的所有人都会在你的名字旁看到 REC 标记。",
+    "consent": "在许多国家，录制他人需要征得其同意，分享录音也可能有专门的规定。Mumcord 无法告诉你适用哪些规定。如有疑问，请在开始前征求所有人的意见。",
+    "confirm": "我明白了"
+  },
+  "saved": {
+    "title": "录音已保存",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "已分成 {{count}} 个部分保存，因为 WAV 文件在 3.9 GB 处拆分。",
+    "people": "已保存文件：{{count}} 个，每人一个。",
+    "lowSpace": "磁盘几乎已满，录音已停止。录音已保存。",
+    "writeError": "录音已停止：{{reason}}。目前已录制的部分在文件夹中。",
+    "serverRefused": "服务器不允许录音。此前的录音已保存。",
+    "openFolder": "打开文件夹",
+    "dismiss": "关闭"
+  },
+  "repaired": {
+    "title": "录音已修复",
+    "text": "{{date}} 的一段录音曾被中断，现已修复。"
+  },
+  "failed": {
+    "title": "录音未能开始"
+  },
+  "announce": {
+    "started": "录音已开始",
+    "stopped": "录音已停止。已保存到 {{folder}}。"
+  }
+}

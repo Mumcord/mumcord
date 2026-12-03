@@ -84,13 +84,31 @@ describe("ducker", () => {
 
   it("follows the slider and does nothing while switched off", () => {
     const { d, levels } = ducker();
-    d.setSettings({ videoDucking: true, videoDuckingPercent: 60 });
+    d.setSettings({ enabled: true, percent: 60 });
     d.setTalking(true);
     expect(d.level).toBe(0.6);
-    d.setSettings({ videoDucking: false, videoDuckingPercent: 60 });
+    d.setSettings({ enabled: false, percent: 60 });
     expect(d.level).toBe(1);
     d.setTalking(false);
     d.setTalking(true);
     expect(levels).toEqual([0.6, 1]);
+  });
+
+  it("keeps two duckers apart: each has its own level and switch (FR-17.26)", () => {
+    vi.useFakeTimers();
+    const video = new Ducker();
+    const listened = new Ducker();
+    video.setSettings({ enabled: false, percent: 30 });
+    listened.setSettings({ enabled: true, percent: 45 });
+    video.setTalking(true);
+    listened.setTalking(true);
+    expect(video.level).toBe(1);
+    expect(listened.level).toBe(0.45);
+    listened.setTalking(false);
+    vi.advanceTimersByTime(RELEASE_DELAY_MS);
+    expect(listened.level).toBe(1);
+    listened.reset();
+    listened.setTalking(true);
+    expect(listened.level).toBe(0.3);
   });
 });

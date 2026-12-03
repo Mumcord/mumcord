@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Start recording",
+    "startWithKey": "Start recording ({{key}})"
+  },
+  "menu": {
+    "start": "Start recording…",
+    "startHint": "Mixed file or one file per person",
+    "stop": "Stop recording"
+  },
+  "notInVoice": "Join a voice channel to record.",
+  "notAllowed": "This server does not allow recording.",
+  "lowSpace": "Not enough free space in the recordings folder.",
+  "folderError": "The recordings folder cannot be used: {{reason}}",
+  "alreadyRecording": "A recording is already running.",
+  "strip": {
+    "label": "Recording",
+    "stop": "Stop",
+    "slowDisk": "Some audio could not be saved: the drive is too slow.",
+    "reconnecting": "Reconnecting…",
+    "tooManyPeople": "Too many people: only the first 32 are recorded separately."
+  },
+  "dialog": {
+    "title": "Record this call",
+    "subtitle": "The recording is saved on this computer only. Nothing is uploaded.",
+    "formatAndFolder": "Format and folder",
+    "visibility": "Everyone on this server sees a REC marker next to your name while you record. Tell the others, and ask for their consent where the law requires it.",
+    "cancel": "Cancel",
+    "start": "Start recording"
+  },
+  "mode": {
+    "label": "Recording mode",
+    "mixed": "Mixed file",
+    "mixedHint": "Everyone in one file, like a normal call recording",
+    "perPerson": "One file per person",
+    "perPersonHint": "Separate tracks, good for editing podcasts"
+  },
+  "format": {
+    "label": "Format",
+    "opus": "Opus (small)",
+    "wav": "WAV (lossless, large)"
+  },
+  "size": {
+    "mixed": "About {{mb}} MB per hour.",
+    "perPerson": "About {{mb}} MB per hour for each person."
+  },
+  "folder": {
+    "label": "Folder",
+    "browse": "Browse…",
+    "choose": "Choose the recordings folder",
+    "useDefault": "Use the default folder"
+  },
+  "notice": {
+    "title": "Before your first recording",
+    "local": "Recordings are saved only on this computer and are never uploaded.",
+    "visible": "While you record, everyone on this server sees a REC marker next to your name.",
+    "consent": "In many countries you need the consent of the people you record, and sharing a recording can have its own rules. Mumcord cannot tell you what applies to you. When in doubt, ask everyone before you start.",
+    "confirm": "I understand"
+  },
+  "saved": {
+    "title": "Recording saved",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Saved in {{count}} parts, because WAV files are split at 3.9 GB.",
+    "people": "Files saved: {{count}}, one per person.",
+    "lowSpace": "The recording stopped because the drive is almost full. It was saved.",
+    "writeError": "The recording stopped: {{reason}}. The part recorded so far is in the folder.",
+    "serverRefused": "The server does not allow recording. The recording so far was saved.",
+    "openFolder": "Open folder",
+    "dismiss": "Dismiss"
+  },
+  "repaired": {
+    "title": "Recording repaired",
+    "text": "A recording from {{date}} was interrupted and has been repaired."
+  },
+  "failed": {
+    "title": "Recording not started"
+  },
+  "announce": {
+    "started": "Recording started",
+    "stopped": "Recording stopped. Saved to {{folder}}."
+  }
+}

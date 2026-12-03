@@ -26,15 +26,19 @@ tauri-build.workspace = true
 [dependencies]
 mumcord-engine.workspace = true
 mumcord-overlay-ipc = { workspace = true, features = ["render"] }
+mumcord-rpc.workspace = true
 mumble-client-protocol.workspace = true
 mumcord-plugins.workspace = true
 semver.workspace = true
 base64 = "0.23"
 # Not inherited from the workspace: the Tauri CLI ignores the features of inherited dependencies
 # and only bundles the tray library (libayatana-appindicator3) into the AppImage when it sees
-# `tray-icon` here. `macos-private-api`: a transparent webview background for the overlay
-# window (FR-1.44) on macOS.
-tauri = { version = "2.12", features = ["tray-icon", "macos-private-api"] }
+# `tray-icon` here; the CLI still does that with `linux-ksni`, although the app no longer loads
+# the library. `linux-ksni`: Tauri's Linux tray, the fallback of our own one, is a
+# StatusNotifierItem over D-Bus instead of the deprecated AppIndicator library (issue #822).
+# `macos-private-api`: a transparent webview background for the overlay window (FR-1.44) on
+# macOS.
+tauri = { version = "2.13", features = ["tray-icon", "linux-ksni", "macos-private-api"] }
 tauri-plugin-deep-link.workspace = true
 tauri-plugin-dialog.workspace = true
 # Native message when the profile is too new to start the app (issue #510).
@@ -78,8 +82,8 @@ webkit2gtk.workspace = true
 # Mouse-button push-to-talk: XInput2 raw button events on X11.
 libc.workspace = true
 x11rb = { workspace = true, features = ["xinput"] }
-# Tray icon as a StatusNotifierItem (FR-2.52).
-ksni = { version = "0.3.7", default-features = false, features = ["tokio"] }
+# Tray icon as a StatusNotifierItem (FR-2.52). `async-io` as in the Linux block below.
+ksni = { version = "0.3.7", default-features = false, features = ["async-io"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 ashpd = { workspace = true, features = ["global_shortcuts"] }
@@ -96,8 +100,9 @@ webkit2gtk.workspace = true
 # Mouse-button push-to-talk: evdev reads on Wayland, XInput2 raw button events on X11.
 libc.workspace = true
 x11rb = { workspace = true, features = ["xinput"] }
-# Tray icon as a StatusNotifierItem (FR-2.52): Tauri's Linux tray cannot show a tooltip.
-ksni = { version = "0.3.7", default-features = false, features = ["tokio"] }
+# Tray icon as a StatusNotifierItem (FR-2.52). `async-io`, not `tokio`: Tauri's `linux-ksni` tray
+# uses the same crate with `async-io`, and ksni refuses to build with both.
+ksni = { version = "0.3.7", default-features = false, features = ["async-io"] }
 
 [target.'cfg(any(target_os = "windows", target_os = "macos"))'.dependencies]
 # Opens links in the default browser (see browser.rs; Linux uses the launchers directly).
@@ -122,16 +127,18 @@ windows = { version = "0.62", features = ["Foundation", "Media_Control"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 # `unstable`: plugin frames as child web views of the main window (plugins/child_webview.rs).
-tauri = { version = "2.12", features = ["macos-private-api", "unstable"] }
+tauri = { version = "2.13", features = ["macos-private-api", "unstable"] }
 # WKWebView runtime features (plugin frame measures, see plugins/webview.rs).
 objc2.workspace = true
 # Mouse-button push-to-talk: listen-only event tap and the Accessibility check.
 core-graphics.workspace = true
 core-foundation.workspace = true
+# The user id that guards the private socket folder (private_dir.rs).
+libc.workspace = true
 
 [dev-dependencies]
 # `tauri::test` mock app for the X11 push-to-talk check.
-tauri = { version = "2.12", features = ["test"] }
+tauri = { version = "2.13", features = ["test"] }
 tempfile.workspace = true
 # Signs throwaway update bundles in the updater tests (issue #168); never used to ship.
 minisign = "0.10"

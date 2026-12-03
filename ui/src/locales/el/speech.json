@@ -1,0 +1,21 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, ιδιωτικά: {{text}}",
+  "sentImage": "Εικόνα από {{name}}.",
+  "sentFile": "Αρχείο από {{name}}.",
+  "image": "εικόνα",
+  "link": "σύνδεσμος",
+  "andMore": "… και περισσότερα.",
+  "test": "Έτσι διαβάζει το Mumcord τα μηνύματα φωναχτά.",
+  "joined": "Ο/Η {{name}} μπήκε.",
+  "left": "Ο/Η {{name}} έφυγε.",
+  "burst": "Αρκετά άτομα μπήκαν ή έφυγαν.",
+  "screenShare": "Ο/Η {{name}} ξεκίνησε κοινή χρήση οθόνης.",
+  "watchParty": "Ο/Η {{name}} ξεκίνησε κοινή προβολή.",
+  "serverMessage": "Μήνυμα διακομιστή: {{text}}",
+  "moved": "Μετακινήθηκες στο {{channel}}.",
+  "kicked": "Αποβλήθηκες από το {{server}}.",
+  "banned": "Αποκλείστηκες από το {{server}}.",
+  "connectionLost": "Η σύνδεση με το {{server}} χάθηκε.",
+  "connectionBack": "Συνδέθηκες ξανά στο {{server}}."
+}

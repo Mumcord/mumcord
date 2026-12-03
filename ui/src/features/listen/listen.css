@@ -1,0 +1,261 @@
+/* Listen (spec 17): ear pill and accent bar in the channel tree, header button, popover. */
+
+/* A listened channel: accent bar on the left and a faint accent tint (mockup state 2). The pill
+   is only rendered while the channel is listened to and the user is not inside it, so the own
+   channel keeps its green bar. Never colour alone: the bar always comes with the ear. */
+.tree-channel__row:has(.listen-pill) {
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.tree-channel__row:has(.listen-pill)[data-selected="true"] {
+  box-shadow:
+    inset 3px 0 0 var(--color-accent),
+    inset 0 0 0 2px var(--color-focus);
+}
+
+/* The pill and the follow eye share the row's action slot. */
+.tree-channel__action:has(.listen-pill) {
+  gap: var(--space-2);
+  width: auto;
+}
+
+/* The hover-only Join button floats left of the action slot, which the pill made wider. The
+   pill reports its width (it grows with the volume figure). */
+.tree-channel__row:has(.listen-pill) .tree-channel__join {
+  right: calc(
+    var(--space-2) + 1rem + var(--space-2) + var(--listen-pill-width, 2rem) + var(--space-2)
+  );
+}
+
+.listen-pill,
+.listen-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.listen-pill {
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 2rem;
+  height: 1.375rem;
+  padding: 0 var(--space-2);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.listen-pill .listen-ear {
+  width: 14px;
+  height: 14px;
+}
+
+.listen-pill:hover,
+.listen-toggle[aria-pressed="true"]:hover {
+  background: color-mix(in srgb, var(--color-accent) 26%, transparent);
+}
+
+.listen-pill[data-paused="true"],
+.listen-toggle[data-paused="true"] {
+  opacity: 0.5;
+}
+
+.listen-toggle {
+  gap: var(--space-2);
+  height: 2rem;
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+
+/* "Listen" (off) is a quiet outline; "Listening" carries the accent. */
+.listen-toggle[aria-pressed="false"] {
+  border-color: var(--color-border-strong);
+  background: transparent;
+  color: var(--color-text);
+}
+
+.listen-toggle[aria-pressed="false"]:hover {
+  background: var(--color-bg-hover);
+}
+
+.listen-toggle:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.listen-pill:focus-visible,
+.listen-toggle:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.listen-popover {
+  position: fixed;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(19rem, calc(100vw - 2 * var(--space-2)));
+  box-sizing: border-box;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-tile);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text);
+}
+
+.listen-popover__title {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-display);
+}
+
+.listen-popover__text {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.listen-popover__stop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  padding: var(--space-2) 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-danger);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.listen-popover__stop:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Volume of a listened channel: label and figure, the slider, and the 100 % mark under it. */
+.listen-volume {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.listen-volume__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-weight: var(--font-weight-bold);
+}
+
+.listen-volume__head output {
+  color: var(--color-accent);
+}
+
+.listen-volume__slider {
+  position: relative;
+  /* Room for the mark's label, so it is never clipped (spec 17, deviation 4). */
+  padding-bottom: 1.25rem;
+}
+
+.listen-volume[data-menu="true"] .listen-volume__slider {
+  padding-bottom: 0;
+}
+
+.listen-volume__slider input[type="range"] {
+  display: block;
+  width: 100%;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.listen-volume__slider input[type="range"]:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.listen-volume__tick {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.listen-volume__tick::before {
+  width: 2px;
+  height: 6px;
+  margin-bottom: 2px;
+  background: var(--color-text-secondary);
+  content: "";
+}
+
+/* "Lower while my channel talks": box left, bold label, muted help text under the label. */
+.listen-lowering {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.listen-lowering input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--color-accent);
+}
+
+.listen-lowering input[type="checkbox"]:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.listen-lowering__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.listen-lowering label {
+  font-weight: var(--font-weight-bold);
+}
+
+.listen-lowering__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Inside the channel menu, under "Stop listening" (mockup "menu variant"). */
+.server-menu__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.server-menu__controls .listen-volume__head {
+  font-weight: inherit;
+}
+
+.server-menu__controls .listen-lowering label {
+  font-weight: inherit;
+}

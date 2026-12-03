@@ -87,7 +87,7 @@ jobs:
             bundle: "target/release/bundle/appimage/*.AppImage target/release/bundle/deb/*.deb target/release/bundle/rpm/*.rpm"
           - name: windows
             os: windows-latest
-            args: --bundles nsis --config src-tauri/tauri.onnxruntime.windows.json
+            args: --bundles nsis --config src-tauri/tauri.onnxruntime.windows.json --config src-tauri/tauri.helpers.windows.json
             # This system's Tauri config overlay, also used by the sign job's `tauri bundle`.
             config: src-tauri/tauri.onnxruntime.windows.json
             # The installer and the portable zip (packaged below from the same Mumcord.exe).
@@ -99,13 +99,13 @@ jobs:
           # otherwise); releases pack it into the updater archive.
           - name: macos-aarch64
             os: macos-latest
-            args: --bundles app,dmg --config src-tauri/tauri.onnxruntime.macos.json
+            args: --bundles app,dmg --config src-tauri/tauri.onnxruntime.macos.json --config src-tauri/tauri.mumble-plugin-host.json
             config: src-tauri/tauri.onnxruntime.macos.json
             bundle: target/release/bundle/dmg/*.dmg
             arch: aarch64
           - name: macos-x64
             os: macos-15-intel
-            args: --bundles app,dmg --config src-tauri/tauri.onnxruntime.macos.json
+            args: --bundles app,dmg --config src-tauri/tauri.onnxruntime.macos.json --config src-tauri/tauri.mumble-plugin-host.json
             config: src-tauri/tauri.onnxruntime.macos.json
             bundle: target/release/bundle/dmg/*.dmg
             arch: x64
@@ -352,20 +352,30 @@ jobs:
           ls -l target/release/bundle/rpm/*.rpm
 
       # Windows and macOS releases are bundled and signed by the sign job from this compiled app,
-      # so a failed signature or notarization is re-run without compiling again.
+      # so a failed signature or notarization is re-run without compiling again. The Mumble plugin
+      # helper (spec 19) goes along: the build's before-command staged it in
+      # src-tauri/gen/mumble-plugin-host, where the sign job's `tauri bundle` takes it from
+      # (src-tauri/tauri.mumble-plugin-host.json). On Windows the remote control console helper
+      # (spec 23) goes along the same way from src-tauri/gen/rpc-helper
+      # (src-tauri/tauri.helpers.windows.json).
       - name: Build app for the sign job
         if: inputs.release && runner.os != 'Linux'
         shell: bash
         env:
           CONFIG: ${{ matrix.config }}
-        run: npm run tauri build -- --no-bundle --config "$CONFIG" -- --locked
+          HELPERS: ${{ runner.os == 'Windows' && 'src-tauri/tauri.helpers.windows.json' || 'src-tauri/tauri.mumble-plugin-host.json' }}
+        run: npm run tauri build -- --no-bundle --config "$CONFIG" --config "$HELPERS" -- --locked
 
       - name: Upload app for the sign job
         if: inputs.release && runner.os != 'Linux'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unbundled-${{ matrix.name }}
-          path: target/release/mumcord${{ runner.os == 'Windows' && '.exe' || '' }}
+          # Two paths: the artifact keeps them relative to the repository root.
+          path: |
+            target/release/mumcord${{ runner.os == 'Windows' && '.exe' || '' }}
+            src-tauri/gen/mumble-plugin-host/
+            src-tauri/gen/rpc-helper/
           if-no-files-found: error
           retention-days: 7
 
@@ -481,12 +491,12 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: unbundled-${{ matrix.name }}
-          path: target/release
+          path: .
 
       # Artifacts do not keep the executable bit.
-      - name: Make the app executable
+      - name: Make the app and the Mumble plugin helper executable
         if: runner.os == 'macOS'
-        run: chmod +x target/release/mumcord
+        run: chmod +x target/release/mumcord src-tauri/gen/mumble-plugin-host/*
 
       # Tauri imports the certificate into a temporary keychain, signs with the hardened runtime
       # and entitlements, then notarizes and staples. All of that is switched on by these env vars.
@@ -532,7 +542,7 @@ jobs:
         run: |
           # shellcheck disable=SC2016 # expanded by the inner bash, from the step's environment
           scripts/ci/retry.sh 3 60 bash -c \
-            'rm -rf target/release/bundle && npm run tauri bundle -- --bundles app,dmg --config "$CONFIG"'
+            'rm -rf target/release/bundle && npm run tauri bundle -- --bundles app,dmg --config "$CONFIG" --config src-tauri/tauri.mumble-plugin-host.json'
 
       - name: Check Windows signing setup
         id: certum
@@ -592,7 +602,8 @@ jobs:
           Write-Host "::add-mask::$env:CERTUM_USER"
           ./scripts/ci/simplysign-login.ps1
 
-      # Tauri signs the app exe, the uninstaller and the installer through scripts/sign-windows.ps1
+      # Tauri signs the app exe, the Mumble plugin helper and the remote control console helper
+      # (external binaries, signed where they are staged), the uninstaller and the installer through scripts/sign-windows.ps1
       # (signtool with the Certum certificate from SimplySign Desktop; it retries a time stamp
       # that fails), so the installer contains the signed exe. The signCommand lives only in this
       # CI overlay, never in tauri.conf.json, so local builds stay unsigned.
@@ -614,7 +625,7 @@ jobs:
               }
             }
           } | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 $overlay
-          npm run tauri bundle -- --bundles nsis --config $overlay --config $env:CONFIG
+          npm run tauri bundle -- --bundles nsis --config $overlay --config $env:CONFIG --config src-tauri/tauri.helpers.windows.json
           if ($LASTEXITCODE -ne 0) { throw "tauri bundle failed (exit code $LASTEXITCODE)." }
           "MUMCORD_WINDOWS_SIGNED=true" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
@@ -623,7 +634,7 @@ jobs:
         shell: bash
         env:
           CONFIG: ${{ matrix.config }}
-        run: npm run tauri bundle -- --bundles nsis --config "$CONFIG"
+        run: npm run tauri bundle -- --bundles nsis --config "$CONFIG" --config src-tauri/tauri.helpers.windows.json
 
       - name: Package portable Windows zip
         if: runner.os == 'Windows'
@@ -1010,6 +1021,10 @@ jobs:
           # crates/effects/src/runtime.rs looks for it (usr/lib/mumcord beside usr/bin).
           test -x "$RUNNER_TEMP/squashfs-root/usr/bin/mumcord" \
             || { echo "usr/bin/mumcord is missing from the AppImage" >&2; exit 1; }
+          # Mumble plugins (spec 19): the helper program, where crates/mumble-plugins/src/spawn.rs
+          # looks for it (usr/lib/mumcord beside usr/bin).
+          test -x "$root/usr/lib/mumcord/mumcord-mumble-plugin-host" \
+            || { echo "the Mumble plugin helper is missing from the AppImage or not executable" >&2; exit 1; }
           python3 -I scripts/smoke/check-onnxruntime.py "$root/usr/lib/mumcord/libonnxruntime.so.1.23.2"
           rm -rf "$root"
           # Secret Service (unlocked gnome-keyring) for the identity, and a virtual display.
@@ -1045,6 +1060,9 @@ jobs:
             missing=$(ldd /usr/bin/mumcord | grep "=> not found" || true)
             if [ -n "$missing" ]; then echo "unresolved libraries: $missing" >&2; exit 1; fi
             test -e /usr/lib/mumcord/libmumcord_overlay_layer.so
+            test -x /usr/lib/mumcord/mumcord-mumble-plugin-host
+            missing=$(ldd /usr/lib/mumcord/mumcord-mumble-plugin-host | grep "=> not found" || true)
+            if [ -n "$missing" ]; then echo "Mumble plugin helper: unresolved libraries: $missing" >&2; exit 1; fi
             missing=$(ldd /usr/lib/mumcord/libonnxruntime.so.1.23.2 | grep "=> not found" || true)
             if [ -n "$missing" ]; then echo "ONNX Runtime: unresolved libraries: $missing" >&2; exit 1; fi
             grep -qx "MimeType=x-scheme-handler/mumble;" /usr/share/applications/Mumcord.desktop
@@ -1091,6 +1109,26 @@ jobs:
             python -I scripts/smoke/check-onnxruntime.py "$(cygpath -w "$dir/onnxruntime.dll")"
           }
           check_onnxruntime "$(dirname "$app")"
+          # Mumble plugins (spec 19): the helper program next to Mumcord.exe, where
+          # crates/mumble-plugins/src/spawn.rs looks for it.
+          check_plugin_host() {
+            test -f "$1/mumcord-mumble-plugin-host.exe" \
+              || { echo "mumcord-mumble-plugin-host.exe is missing next to Mumcord.exe in $1" >&2; return 1; }
+          }
+          check_plugin_host "$(dirname "$app")"
+          # Remote control (spec 23): the console helper next to Mumcord.exe answers without a
+          # running Mumcord (help, and code 3 for "not running").
+          check_rpc_helper() {
+            test -f "$1/mumcord-rpc.exe" \
+              || { echo "mumcord-rpc.exe is missing next to Mumcord.exe in $1" >&2; return 1; }
+            "$1/mumcord-rpc.exe" --help | grep -q "mumcord-rpc <command>" \
+              || { echo "mumcord-rpc.exe --help did not print its usage" >&2; return 1; }
+            local code=0
+            "$1/mumcord-rpc.exe" status >/dev/null 2>&1 || code=$?
+            test "$code" -eq 3 \
+              || { echo "mumcord-rpc.exe status without a running Mumcord exited $code, not 3" >&2; return 1; }
+          }
+          check_rpc_helper "$(dirname "$app")"
           dir=$(cygpath -w "$RUNNER_TEMP")\\mumble-server
           dump() { powershell -NoProfile -File scripts/smoke/dump-win-server.ps1 "$dir" || true; }
           # Same step as the smoke run, so the server process stays alive for it.
@@ -1116,6 +1154,7 @@ jobs:
           ls -l "$portable"
           test -f "$portable/portable" || { echo "the portable marker is missing from the zip" >&2; exit 1; }
           check_onnxruntime "$portable"
+          check_plugin_host "$portable"
           scripts/smoke/smoke.sh --portable --app "$portable/Mumcord.exe" --seed target/release/mumcord-smoke-seed.exe --bot "$RUNNER_TEMP/mumbot/mumbot.exe" || { dump; exit 1; }
           test -d "$portable/MumcordData/local/EBWebView" || { echo "no web view data in MumcordData" >&2; exit 1; }
           [[ -n $(ls -A "$portable/MumcordData/logs" 2>/dev/null) ]] || { echo "no logs in MumcordData" >&2; exit 1; }
@@ -1145,16 +1184,29 @@ jobs:
             || { echo "runner is $(uname -m), expected $ARCH" >&2; exit 1; }
           ort=/Applications/Mumcord.app/Contents/Frameworks/libonnxruntime.1.23.2.dylib
           exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' /Applications/Mumcord.app/Contents/Info.plist)
-          for bin in "/Applications/Mumcord.app/Contents/MacOS/$exe" "$ort"; do
+          # Mumble plugins (spec 19): the helper program next to the app's executable, where
+          # crates/mumble-plugins/src/spawn.rs looks for it.
+          helper=/Applications/Mumcord.app/Contents/MacOS/mumcord-mumble-plugin-host
+          test -x "$helper" || { echo "the Mumble plugin helper is missing from the app or not executable" >&2; exit 1; }
+          for bin in "/Applications/Mumcord.app/Contents/MacOS/$exe" "$ort" "$helper"; do
             archs=$(lipo -archs "$bin")
             [[ "$archs" == "$ARCH" ]] \
               || { echo "$bin has architectures '$archs', expected only $ARCH" >&2; exit 1; }
           done
           codesign --verify --strict --verbose=2 "$ort"
+          codesign --verify --strict --verbose=2 "$helper"
           if [[ -e build/MACOS-SIGNED ]]; then
             team() { codesign -dv "$1" 2>&1 | grep '^TeamIdentifier='; }
             [[ -n "$(team "$ort")" && "$(team "$ort")" == "$(team /Applications/Mumcord.app)" ]] \
               || { echo "ONNX Runtime is not signed by the app's team" >&2; exit 1; }
+            [[ "$(team "$helper")" == "$(team /Applications/Mumcord.app)" ]] \
+              || { echo "the Mumble plugin helper is not signed by the app's team" >&2; exit 1; }
+            # The helper loads plugin libraries nobody at Mumcord signed: that needs the hardened
+            # runtime's library validation exception (src-tauri/Entitlements.plist).
+            codesign -dv "$helper" 2>&1 | grep 'flags=.*runtime' >/dev/null \
+              || { echo "the Mumble plugin helper is not signed with the hardened runtime" >&2; exit 1; }
+            codesign -d --entitlements - "$helper" 2>/dev/null | grep 'com.apple.security.cs.disable-library-validation' >/dev/null \
+              || { echo "the Mumble plugin helper lacks the library validation exception" >&2; exit 1; }
           fi
           python3 -I scripts/smoke/check-onnxruntime.py "$ort"
           # The server is a pre-release: if it cannot be fetched or started, an upstream problem

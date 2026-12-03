@@ -48,7 +48,7 @@ function ToastItem({
   }
 
   return (
-    <div className="toast" data-tone={toast.tone}>
+    <div className="toast" data-tone={toast.tone} data-full={toast.full === true || undefined}>
       <button
         type="button"
         className="toast__open"

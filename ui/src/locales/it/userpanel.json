@@ -84,6 +84,8 @@
     "label": "Impostazioni rapide",
     "positional": "Audio posizionale",
     "positionalHint": "Voci disposte in 3D intorno a te",
+    "positionalViewer": "Visualizzazione audio posizionale",
+    "positionalViewerHint": "Guarda dove si trovano intorno a te le persone che senti",
     "offerImages": "Offri immagini a dimensione intera",
     "offerImagesHint": "Permetti agli altri di caricare le tue immagini originali",
     "loadImages": "Carica immagini a dimensione intera",
@@ -91,6 +93,10 @@
     "dnd": "Non disturbare",
     "dndHint": "Silenzia suoni e banner delle notifiche",
     "dndSystemHint": "Attivo tramite il Non disturbare del desktop",
+    "readAloud": "Lettura ad alta voce",
+    "readAloudHint": "Legge i nuovi messaggi ed eventi",
+    "readAloudDnd": "Silenzioso con Non disturbare attivo",
+    "readAloudDeafened": "Silenzioso mentre l’audio è disattivato",
     "privateMessages": "Messaggi da",
     "pm_everyone": "Tutti",
     "pm_friendsOnly": "Amici",
@@ -203,5 +209,9 @@
     "meterImages": "Dimensione con immagini",
     "meterTextTip": "Limite del server per il testo (message_length)",
     "meterImageTip": "Limite del server per i messaggi con immagini (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Remoto",
+    "spoken": "Il Push-to-talk è tenuto premuto da un comando remoto"
   }
 }

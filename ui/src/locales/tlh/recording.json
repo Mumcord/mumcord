@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "qonghach yItagh",
+    "startWithKey": "qonghach yItagh ({{key}})"
+  },
+  "menu": {
+    "start": "qonghach yItagh…",
+    "startHint": "ta DuD, nuvvaD wa' ta pagh",
+    "stop": "qonghach yImev"
+  },
+  "notInVoice": "qonmeH, ghogh Qum He yImuv.",
+  "notAllowed": "jabwI'vam qonghach chaw'be'.",
+  "lowSpace": "qonghach ta 'aplo'Daq Daq yap tu'lu'be'.",
+  "folderError": "qonghach ta 'aplo' lo'laHbe': {{reason}}",
+  "alreadyRecording": "qonghach taHlI'pu'.",
+  "strip": {
+    "label": "qonghach",
+    "stop": "yImev",
+    "slowDisk": "ghogh ghajmey pollaHbe'lu': jan SIbI'be'.",
+    "reconnecting": "rarqa'taH…",
+    "tooManyPeople": "nuv law' tlhoy': nuv 32 wa'DIch neH tamey pIm ghaj."
+  },
+  "dialog": {
+    "title": "ja'chuqvam yIqon",
+    "subtitle": "qonghach De'wI'vamDaq neH pollu'. pagh lI'lu'be'.",
+    "formatAndFolder": "mIw ta 'aplo' je",
+    "visibility": "qonlIj qaStaHvIS, jabwI'vamDaq Hoch ponglIj pIH REC Degh legh. latlhpu' yIja', 'ej chut ra'chugh chaw'ghach yIpIq.",
+    "cancel": "yIqIl",
+    "start": "qonghach yItagh"
+  },
+  "mode": {
+    "label": "ta mIw",
+    "mixed": "ta DuD",
+    "mixedHint": "Hoch wa' taDaq tu'lu', motlh ja'chuq ta rur",
+    "perPerson": "nuvvaD wa' ta",
+    "perPersonHint": "ghogh tamey pIm, podcast choHmeH QaQ"
+  },
+  "format": {
+    "label": "mIw",
+    "opus": "Opus (mach)",
+    "wav": "WAV (Hegh tlhoy', tIn)"
+  },
+  "size": {
+    "mixed": "rep Hoch: {{mb}} MB Sum.",
+    "perPerson": "ghot Hoch rep Hoch: {{mb}} MB Sum."
+  },
+  "folder": {
+    "label": "ta 'aplo'",
+    "browse": "yInej…",
+    "choose": "qonghach ta 'aplo' yIwIv",
+    "useDefault": "motlh ta 'aplo' yIlo'"
+  },
+  "notice": {
+    "title": "qonghachlIj wa'DIch ret",
+    "local": "qonghachmey De'wI'vamDaq neH pollu', 'ej lI'lu'be' reH.",
+    "visible": "qonlIj qaStaHvIS, jabwI'vamDaq Hoch ponglIj pIH REC Degh legh.",
+    "consent": "wo'mey law'Daq, ghotpu' Daqonbogh chaw'ghach DapIqnIS, 'ej qonghach 'anglu'DI' chutmey ghajlaH. Mumcord 'e' ja'laHbe' nuq chut Dachev. Daw'chugh, wa'DIch Hoch yIpIq.",
+    "confirm": "vIyaj"
+  },
+  "saved": {
+    "title": "qonghach pollu'",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "{{count}} ngoDmey pollu', 'ej WAV tamey 3.9 GBDaq Qopmoh.",
+    "people": "tamey pollu': {{count}}, nuvvaD wa'.",
+    "lowSpace": "qonghach mev, 'ej jan buS neH. pollu'.",
+    "writeError": "qonghach mev: {{reason}}. DaH tlheD qonlu'pu'bogh ngoD ta 'aplo'Daq 'oH.",
+    "serverRefused": "jabwI' qonghach chaw'be'. DaH tlheD qonghach pollu'.",
+    "openFolder": "ta 'aplo' yIpoSmoH",
+    "dismiss": "yISoQmoH"
+  },
+  "repaired": {
+    "title": "qonghach tI'lu'pu'",
+    "text": "{{date}} qonghach mevlu'pu', 'ej tI'lu'pu'."
+  },
+  "failed": {
+    "title": "qonghach tagh ghobe'"
+  },
+  "announce": {
+    "started": "qonghach tagh",
+    "stopped": "qonghach mev. {{folder}}Daq pollu'."
+  }
+}

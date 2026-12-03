@@ -243,6 +243,8 @@ impl Engine {
     }
 
     fn spawn_zip(&self, id: u64, src: PathBuf, cancel: Cancel) {
+        // The start-up removal of old zips must not delete the zip written here.
+        self.file_sharing().finish_cleanup();
         let engine = self.downgrade();
         let progress_engine = self.downgrade();
         let cache = super::zip_cache(self.data_dir());

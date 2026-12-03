@@ -1,0 +1,54 @@
+{
+  "menu": {
+    "listen": "Slušaj kanal",
+    "listenHint": "Čuj glasove bez ulaska",
+    "stop": "Prestani slušati",
+    "stopHint": "Čuješ ovaj kanal",
+    "denied": "Poslužitelj ti ne dopušta slušati ovaj kanal",
+    "tooOld": "Potreban noviji poslužitelj"
+  },
+  "header": {
+    "listen": "Slušaj",
+    "listening": "Slušaš"
+  },
+  "pill": {
+    "label": "Slušaš {{channel}}, glasnoća {{percent}} posto, otvori glasnoću",
+    "labelMuted": "Slušaš {{channel}}, utišano, otvori glasnoću",
+    "paused": "Pauzirano – glas nije aktivan na ovom poslužitelju"
+  },
+  "volume": {
+    "title": "Glasnoća",
+    "menuTitle": "Glasnoća slušanja",
+    "label": "Glasnoća slušanja za {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} posto",
+    "muted": "Utišano"
+  },
+  "lower": {
+    "label": "Stišaj dok se u mojem kanalu govori",
+    "hint": "Pada na {{percent}} % dok netko u {{own}} govori, zatim se vraća.",
+    "hintNoVoice": "Pada na {{percent}} % dok netko u tvojem glasovnom kanalu govori, zatim se vraća."
+  },
+  "popover": {
+    "title": "Slušaš {{channel}}",
+    "body": "Čuješ ovaj kanal. Tvoj glas ostaje u {{own}}.",
+    "bodyNoVoice": "Čuješ ovaj kanal. Tvoj glas se ne šalje u njega.",
+    "visible": "Ljudi tamo vide da slušaš.",
+    "stop": "Prestani slušati"
+  },
+  "toast": {
+    "failedTitle": "Ne možeš slušati {{channel}}",
+    "denied": "Poslužitelj ti ne dopušta slušati ovaj kanal.",
+    "limitTitle": "Dosegnuto ograničenje slušanja",
+    "limit": "Ne možeš slušati više kanala na ovom poslužitelju. Prvo prestani slušati neki drugi kanal.",
+    "tooOld": "Ovaj poslužitelj je prestar za slušanje kanala (potrebna je verzija 1.4 ili novija).",
+    "notConnected": "Nisi povezan s poslužiteljem.",
+    "generic": "Slušanje ovog kanala nije uspjelo. Pokušaj ponovno.",
+    "endedTitle": "Prestao si slušati {{channel}}",
+    "ended": "Kanal više ne postoji ili ti poslužitelj više ne dopušta da ga slušaš.",
+    "restoreTitle": "Slušanje nije nastavljeno",
+    "restore_one": "Nije uspjelo nastaviti slušanje {{count}} kanala.",
+    "restore_few": "Nije uspjelo nastaviti slušanje {{count}} kanala.",
+    "restore_other": "Nije uspjelo nastaviti slušanje {{count}} kanala."
+  }
+}

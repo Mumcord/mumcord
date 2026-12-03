@@ -23,8 +23,24 @@ use std::time::Instant;
 
 use crate::codec::{CodecError, MAX_PACKET_BYTES};
 use crate::jitter::{JitterBuffer, Pull};
+use crate::recording::RecordTap;
 use crate::spatial::{Listener, Placement, Spatializer};
 use crate::{FRAME_SAMPLES, Frame};
+use share::{GAIN_DOWN_STEP, GAIN_UP_STEP, ShareGain};
+
+/// Sees and may change the audio of every mixed frame: each voice before it is placed and
+/// added up, and the final stereo mix (the audio callbacks of Mumble plugins, spec 19 phase
+/// C). Called on the playback thread, so it must not block, allocate or wait.
+pub trait MixHook: Send {
+    /// A new frame begins.
+    fn begin(&mut self);
+    /// One voice (speaker slot and session) about to be mixed.
+    fn source(&mut self, slot: usize, session: u32, frame: &mut Frame);
+    /// All voices of the frame were handed over.
+    fn end(&mut self);
+    /// The final mix, after the limiter.
+    fn output(&mut self, left: &mut Frame, right: &mut Frame);
+}
 
 /// Speakers that can be buffered at the same time. Slots are created up front
 /// (no allocation while playing) and reused once a speaker falls silent.
@@ -48,8 +64,10 @@ pub struct VoicePacket {
     pub seq: u64,
     /// The sender's last packet of a talk burst.
     pub is_last: bool,
-    /// The packet reached us only because we listen to (follow) a channel.
+    /// The packet reached us only because we are a listener of a channel (Follow or Listen).
     pub via_listener: bool,
+    /// The packet is a whisper or shout to us, not channel talk; never recorded (FR-26.10).
+    pub whisper: bool,
     /// When the packet was received; drives the jitter estimate.
     pub arrival: Instant,
     /// The speaker's position (positional audio), if the packet carries one.
@@ -75,6 +93,7 @@ impl VoicePacket {
             seq,
             is_last,
             via_listener,
+            whisper: false,
             arrival,
             position: None,
             len: opus.len(),
@@ -85,6 +104,12 @@ impl VoicePacket {
     /// The same packet carrying the speaker's position.
     pub fn with_position(mut self, position: Option<[f32; 3]>) -> Self {
         self.position = position;
+        self
+    }
+
+    /// The same packet marked as a whisper or shout.
+    pub fn with_whisper(mut self, whisper: bool) -> Self {
+        self.whisper = whisper;
         self
     }
 
@@ -122,11 +147,19 @@ struct Settings {
     /// Linear gain derived from the slider volume by [`volume_gain`].
     gain: f32,
     muted: bool,
+    /// Extra linear gain for this person's audio that arrives only through channel
+    /// listening: 0 while their channel is merely followed (FR-1.31), above 0 while it is
+    /// listened to (spec 17).
+    listen_gain: f32,
+    /// Whether that audio also follows the mixer's listen duck level (auto-lower, FR-17.24).
+    listen_lower: bool,
 }
 
 const DEFAULT_SETTINGS: Settings = Settings {
     gain: 1.0,
     muted: false,
+    listen_gain: 0.0,
+    listen_lower: false,
 };
 
 /// Gain for a slider volume (0.0–2.0). Loudness is heard logarithmically, so a
@@ -134,7 +167,7 @@ const DEFAULT_SETTINGS: Settings = Settings {
 /// 200 % is only +6 dB, which the limiter eats on normal speech). The cubic
 /// curve – the convention desktop mixers use – gives −18 dB at 50 % and
 /// +18 dB at 200 % while keeping 100 % at unity.
-fn volume_gain(volume: f32) -> f32 {
+pub fn volume_gain(volume: f32) -> f32 {
     volume.clamp(0.0, MAX_VOLUME).powi(3)
 }
 
@@ -145,6 +178,8 @@ struct Speaker {
     gain: f32,
     talking: bool,
     via_listener: bool,
+    /// The latest packet was a whisper or shout.
+    whisper: bool,
     /// Position from the latest packet; `None` plays the voice unplaced.
     position: Option<[f32; 3]>,
     spatial: Spatializer,
@@ -159,12 +194,18 @@ struct Speaker {
 pub struct Mixer {
     speakers: Vec<Speaker>,
     settings: Vec<(u32, Settings)>,
-    discard_listener_audio: bool,
     /// Voices with a position are placed around this listener while it has a pose.
     listener: Option<Arc<Listener>>,
+    /// Level that auto-lowered listened voices fade to (FR-17.24); 1 when nothing is lowered.
+    listen_duck: Arc<ShareGain>,
+    /// The duck level reached at the end of the last frame, ramping towards `listen_duck`.
+    listen_duck_now: f32,
     limiter_gain: f32,
     scratch: Box<Frame>,
     stats: MixerStats,
+    /// Hands each recorded voice to the recording writer while a recording runs (spec 26).
+    record: Option<RecordTap>,
+    hook: Option<Box<dyn MixHook>>,
 }
 
 impl Mixer {
@@ -177,6 +218,7 @@ impl Mixer {
                     gain: 0.0,
                     talking: false,
                     via_listener: false,
+                    whisper: false,
                     position: None,
                     spatial: Spatializer::default(),
                     released: false,
@@ -189,12 +231,20 @@ impl Mixer {
         Ok(Self {
             speakers,
             settings: Vec::with_capacity(MAX_SPEAKER_SETTINGS),
-            discard_listener_audio: true,
             listener: None,
+            listen_duck: Arc::default(),
+            listen_duck_now: 1.0,
             limiter_gain: 1.0,
             scratch: Box::new([0.0; FRAME_SAMPLES]),
             stats: MixerStats::default(),
+            record: None,
+            hook: None,
         })
+    }
+
+    /// Lets `hook` see and change every mixed frame; set before playback starts.
+    pub fn set_hook(&mut self, hook: Option<Box<dyn MixHook>>) {
+        self.hook = hook;
     }
 
     /// Routes a packet to its speaker's jitter buffer. `arrival_ms` is on the
@@ -206,6 +256,7 @@ impl Mixer {
         };
         let speaker = &mut self.speakers[idx];
         speaker.via_listener = packet.via_listener;
+        speaker.whisper = packet.whisper;
         speaker.position = packet.position;
         speaker
             .jitter
@@ -234,10 +285,24 @@ impl Mixer {
         }
     }
 
-    /// Whether audio that only arrives via channel listening is silenced
-    /// (default on: followed channels are muted locally, FR-1.31).
-    pub fn set_discard_listener_audio(&mut self, discard: bool) {
-        self.discard_listener_audio = discard;
+    /// Linear gain for a person's audio that arrives only through channel listening
+    /// (default 0: followed channels are muted locally, FR-1.31; 1 plays a listened channel
+    /// at its normal level, spec 17). It multiplies with the person's volume and never
+    /// touches audio from the own channel. With `lower` that audio additionally follows the
+    /// listen duck level (FR-17.24). Returns `false` if the settings table is full.
+    pub fn set_listen_gain(&mut self, session: u32, gain: f32, lower: bool) -> bool {
+        let gain = gain.max(0.0);
+        self.update_settings(session, |s| {
+            s.listen_gain = gain;
+            s.listen_lower = lower;
+        })
+    }
+
+    /// The level auto-lowered listened voices fade to, shared with the engine. The mixer
+    /// ramps to it with the timing of the video ducking (FR-17.25).
+    pub fn set_listen_duck(&mut self, level: Arc<ShareGain>) {
+        self.listen_duck_now = level.get();
+        self.listen_duck = level;
     }
 
     /// Low-latency mode (issue #156) for every speaker's jitter buffer, current and future.
@@ -250,6 +315,12 @@ impl Mixer {
     /// The listener voices are placed around (positional audio).
     pub fn set_listener(&mut self, listener: Arc<Listener>) {
         self.listener = Some(listener);
+    }
+
+    /// Starts or stops handing voices to a recording; returns the previous tap so it is not
+    /// dropped here (the caller decides where its memory is freed).
+    pub fn set_record_tap(&mut self, tap: Option<RecordTap>) -> Option<RecordTap> {
+        std::mem::replace(&mut self.record, tap)
     }
 
     pub fn stats(&self) -> MixerStats {
@@ -271,8 +342,17 @@ impl Mixer {
         left.fill(0.0);
         right.fill(0.0);
         let listener = self.listener.as_ref().and_then(|l| l.state());
+        self.ramp_listen_duck();
         let mut jitter_delay_ms = None;
         let mut audible = mix_in.is_some();
+        let recording_at = self
+            .record
+            .as_ref()
+            .filter(|tap| !tap.paused())
+            .map(|_| Instant::now());
+        if let Some(hook) = self.hook.as_mut() {
+            hook.begin();
+        }
         for idx in 0..self.speakers.len() {
             let Some(session) = self.speakers[idx].session else {
                 continue;
@@ -282,6 +362,7 @@ impl Mixer {
                 continue;
             }
             let target_gain = self.target_gain(idx, session);
+            let locally_muted = self.settings_of(session).muted;
             let speaker = &mut self.speakers[idx];
             let pull = speaker.jitter.pull(&mut self.scratch, now_ms);
             if speaker.jitter.is_playing() != speaker.talking {
@@ -295,10 +376,24 @@ impl Mixer {
                 speaker.spatial.silence();
             } else {
                 audible = true;
+                if let Some(hook) = self.hook.as_mut() {
+                    hook.source(idx, session, &mut self.scratch);
+                }
+                // The recording is the call in the own channel at original levels: no
+                // listened channels, whispers or locally muted people (FR-26.9 to FR-26.11).
+                if let (Some(at), Some(tap)) = (recording_at, self.record.as_mut())
+                    && !speaker.via_listener
+                    && !speaker.whisper
+                    && !locally_muted
+                {
+                    tap.push(session, at, &self.scratch[..]);
+                }
                 let delay = speaker.jitter.target_delay_ms();
                 jitter_delay_ms = Some(jitter_delay_ms.map_or(delay, |d: u64| d.max(delay)));
+                // Listened voices play flat: their positions describe a game the listener
+                // is usually not in (FR-17.33).
                 let placement = match (&listener, speaker.position) {
-                    (Some(l), Some(p)) => Placement::at(l, p),
+                    (Some(l), Some(p)) if !speaker.via_listener => Placement::at(l, p),
                     _ => Placement::CENTER,
                 };
                 speaker.spatial.render(
@@ -321,6 +416,9 @@ impl Mixer {
             speaker.counted_concealed = concealed;
             speaker.counted_decoded = stats.decoded_frames;
         }
+        if let Some(hook) = self.hook.as_mut() {
+            hook.end();
+        }
         if let Some(delay) = jitter_delay_ms {
             self.stats.jitter_delay_ms = delay;
         }
@@ -331,17 +429,39 @@ impl Mixer {
             }
         }
         self.limit(left, right);
+        if let Some(hook) = self.hook.as_mut() {
+            hook.output(left, right);
+        }
         audible
     }
 
     fn target_gain(&self, idx: usize, session: u32) -> f32 {
         let speaker = &self.speakers[idx];
         let settings = self.settings_of(session);
-        if settings.muted || (self.discard_listener_audio && speaker.via_listener) {
+        if settings.muted {
             0.0
+        } else if speaker.via_listener {
+            let duck = if settings.listen_lower {
+                self.listen_duck_now
+            } else {
+                1.0
+            };
+            settings.gain * settings.listen_gain * duck
         } else {
             settings.gain
         }
+    }
+
+    /// Moves the listen duck level one frame towards its target. Every speaker's gain is
+    /// ramped across the frame anyway, so the fade has no steps.
+    fn ramp_listen_duck(&mut self) {
+        let target = self.listen_duck.get();
+        let frame = FRAME_SAMPLES as f32;
+        self.listen_duck_now = if target < self.listen_duck_now {
+            (self.listen_duck_now - GAIN_DOWN_STEP * frame).max(target)
+        } else {
+            (self.listen_duck_now + GAIN_UP_STEP * frame).min(target)
+        };
     }
 
     fn settings_of(&self, session: u32) -> Settings {

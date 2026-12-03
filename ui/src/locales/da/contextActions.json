@@ -1,0 +1,7 @@
+{
+  "heading": "Serverhandlinger",
+  "groupLabel": "Serverhandlinger fra {{server}}",
+  "sent": "Sendt til serveren",
+  "tooFast": "Vent et øjeblik, før du sender endnu en serverhandling.",
+  "gone": "Denne serverhandling er ikke længere tilgængelig."
+}

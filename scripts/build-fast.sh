@@ -28,4 +28,5 @@ else
 fi
 
 npm run build:overlay-layer
+npm run build:mumble-plugin-host -- --release
 npm run tauri build -- --no-bundle --config '{"build":{"beforeBuildCommand":""}}'

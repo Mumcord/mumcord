@@ -1,0 +1,21 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, yksityinen: {{text}}",
+  "sentImage": "{{name}} lähetti kuvan.",
+  "sentFile": "{{name}} lähetti tiedoston.",
+  "image": "kuva",
+  "link": "linkki",
+  "andMore": "… ja lisää.",
+  "test": "Näin Mumcord lukee viestit ääneen.",
+  "joined": "{{name}} liittyi.",
+  "left": "{{name}} poistui.",
+  "burst": "Useita ihmisiä liittyi tai poistui.",
+  "screenShare": "{{name}} aloitti näytön jakamisen.",
+  "watchParty": "{{name}} aloitti yhteiskatselun.",
+  "serverMessage": "Palvelimen viesti: {{text}}",
+  "moved": "Sinut siirrettiin kanavalle {{channel}}.",
+  "kicked": "Sinut potkittiin palvelimelta {{server}}.",
+  "banned": "Sinulle annettiin porttikielto palvelimelle {{server}}.",
+  "connectionLost": "Yhteys palvelimeen {{server}} katkesi.",
+  "connectionBack": "Yhteys palvelimeen {{server}} palasi."
+}

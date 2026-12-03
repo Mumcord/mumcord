@@ -18,7 +18,8 @@
     "hotkeys": "快捷键",
     "plugins": "插件",
     "screenSharing": "屏幕共享",
-    "camera": "摄像头"
+    "camera": "摄像头",
+    "recording": "录音"
   },
   "sectionDescriptions": {
     "general": "启动、语言、更新和无障碍。",
@@ -33,7 +34,8 @@
     "about": "版本、支持和设置向导。",
     "plugins": "插件在沙盒中运行，只获得你允许的权限。它们永远看不到你的音频、文件或证书。",
     "screenSharing": "共享屏幕的画质、编解码器和硬件。观看者始终会在你开始前看到你所选择的内容。",
-    "camera": "你的摄像头、背景效果以及你如何查看他人的摄像头。摄像头共享需要带 mumpeer 中继的服务器。"
+    "camera": "你的摄像头、背景效果以及你如何查看他人的摄像头。摄像头共享需要带 mumpeer 中继的服务器。",
+    "recording": "在此电脑上录制通话的默认设置。"
   },
   "breadcrumb": "设置 / {{section}}",
   "moreInfo": "更多信息：{{topic}}",
@@ -53,7 +55,11 @@
     "fileSharing": "文件 发送 接收 下载 保存 文件夹 附件 zip",
     "screenSharing": "屏幕共享 画质 分辨率 fps 编解码器 AV1 VP9 编码器 显卡",
     "camera": "摄像头 视频 背景 模糊 虚拟背景 镜像 自我视图",
-    "localMutes": "静音 对我静音 本地静音 忘记 启动 mute local mute forget startup start"
+    "localMutes": "静音 对我静音 本地静音 忘记 启动 mute local mute forget startup start",
+    "echoReference": "回声 回音 音乐 扬声器 音箱 其他应用 系统声音 loopback",
+    "recording": "录音 录制 通话 播客 保存 音频 文件 文件夹 opus wav record recording",
+    "readAloud": "朗读 语音 语音合成 文字转语音 屏幕阅读器 TTS text to speech",
+    "remoteControl": "远程控制 遥控 命令行 rpc 脚本 Stream Deck"
   },
   "search": {
     "label": "搜索设置",
@@ -180,6 +186,9 @@
     "duckingHint": "当你语音频道中有人说话时，一起看视频和屏幕共享的声音会变小。",
     "duckingLevel": "降低后的音量",
     "duckingLevelValue": "{{percent}} %",
+    "listenedChannels": "收听的频道",
+    "listenLevel": "我的频道有人说话时的音量",
+    "listenLevelHint": "开启了“我的频道有人说话时降低音量”的收听频道会降至其自身音量的这一比例。",
     "lowLatency": "低延迟模式",
     "lowLatencyHint": "用于实时一起演奏音乐",
     "lowLatencyWarningTitle": "以鲁棒性换取速度",
@@ -232,6 +241,20 @@
     "detectorHint": "语音激活使用 RNNoise 模型检测语音；它不会改变你的音频。",
     "echoCancellation": "回声消除",
     "echoCancellationHint": "防止他人通过扬声器听到自己。",
+    "echoReference": "同时消除其他应用的声音",
+    "echoReferenceHint": "防止扬声器播放的音乐、视频和游戏声音进入你的麦克风。Mumcord 监听电脑的声音只是为了将其消除，绝不会发送、录制或保存。使用耳机时无需开启。",
+    "echoReferenceStatus": {
+      "active": "已启用",
+      "startsOnConnect": "连接后开始",
+      "fallback": "目前无法工作。只消除了 Mumcord 自己的声音。Mumcord 会继续尝试。",
+      "permissionNeeded": "macOS 尚未允许此功能。",
+      "needsEchoCancellation": "需要开启回声消除。",
+      "lowLatency": "低延迟模式下不可用。",
+      "noPipewire": "需要 PipeWire。使用耳机时不需要此功能。",
+      "osTooOld": "需要 macOS 14.2 或更高版本。使用耳机时不需要此功能。",
+      "freebsd": "FreeBSD 上不可用。使用耳机时不需要此功能。",
+      "unsupported": "此系统暂不支持。使用耳机时不需要此功能。"
+    },
     "autoGain": "自动音量",
     "connecting": "连接中",
     "connectMuted": "加入频道前保持静音连接",
@@ -313,7 +336,8 @@
       "savedStatus": "已保存。",
       "nameMissing": "请给目标起个名称。",
       "receiversMissing": "请至少选择一个人或一个频道。"
-    }
+    },
+    "useRemoteControl": "你的桌面环境不向应用提供全局快捷键。你可以改为把桌面快捷键绑定到 Mumcord 的远程控制。"
   },
   "history": {
     "title": "消息记录",
@@ -426,7 +450,9 @@
     "announcements": "屏幕阅读器播报",
     "announcementsHint": "你的屏幕阅读器会播报诸如人员加入、离开或开始说话等事件。",
     "skipLinks": "跳转链接",
-    "skipLinksHint": "窗口开头的链接，按 Tab 时可直接跳转到聊天或频道列表。"
+    "skipLinksHint": "窗口开头的链接，按 Tab 时可直接跳转到聊天或频道列表。",
+    "readAloud": "朗读 — Mumcord 可以用系统语音朗读消息和事件。",
+    "openReadAloud": "打开朗读设置"
   },
   "language": {
     "title": "语言",
@@ -672,23 +698,273 @@
     "sourceGame": "位置来自：{{source}} – {{game}}",
     "source": "位置来自：{{source}}",
     "none": "未检测到游戏",
-    "betaHint": "结果取决于游戏及其插件支持。"
+    "betaHint": "结果取决于游戏及其插件支持。",
+    "showViewer": "显示查看器",
+    "changeHotkey": "更改…",
+    "announceOn": "定位音频已开启",
+    "announceOff": "定位音频已关闭",
+    "viewer": {
+      "title": "定位音频",
+      "close": "关闭查看器",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "附近 · {{total}} 人中有 {{inRange}} 人在范围内",
+      "direction": {
+        "ahead": "前方",
+        "aheadRight": "右前方",
+        "right": "右侧",
+        "behindRight": "右后方",
+        "behind": "后方",
+        "behindLeft": "左后方",
+        "left": "左侧",
+        "aheadLeft": "左前方"
+      },
+      "height": {
+        "above": "{{direction}}，上方",
+        "below": "{{direction}}，下方"
+      },
+      "talking": "正在说话 · {{direction}}",
+      "stale": "{{direction}} · 上次听到是在 {{seconds}} 秒前",
+      "outOfRange": "超出范围",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "你",
+      "front": "前方",
+      "orientation": "地图方向",
+      "facingUp": "朝向向上",
+      "northUp": "北向上",
+      "range": "范围：{{min}} m 内为全音量，超过 {{max}} m 则静音",
+      "legendCone": "扇形 = 你的视野",
+      "legendRing": "圆环 = 正在说话",
+      "off": "定位音频已关闭",
+      "turnOn": "开启",
+      "waiting": "正在等待支持 Mumble Link 的游戏",
+      "waitingHint": "启动支持 Mumble Link 或 Mumble 游戏插件的游戏。游戏一共享位置，它们就会显示在这里。",
+      "gamePlugins": "游戏插件…",
+      "learnGames": "了解哪些游戏可用",
+      "nobody": "附近还没有人有位置。其他人说话时才会收到他们的位置。",
+      "notConnected": "未连接到语音服务器。",
+      "mapSummary_other": "你周围有 {{count}} 人的地图。列表中包含相同的信息。",
+      "details": {
+        "title": "详细信息",
+        "avatarPosition": "你的位置",
+        "avatarDirection": "你的方向",
+        "cameraPosition": "摄像头位置",
+        "cameraDirection": "摄像头方向",
+        "context": "游戏上下文",
+        "identity": "游戏身份"
+      },
+      "a11y": {
+        "talking": "正在说话",
+        "metres_other": "{{count}} 米",
+        "underOneMetre": "不到 1 米",
+        "stale_other": "上次听到是在 {{count}} 秒前",
+        "outOfRange": "{{name}}，超出范围，超过 {{max}} 米"
+      }
+    }
   },
   "gamePlugins": {
     "title": "游戏插件",
-    "explanation": "游戏通过 Mumble Link 或官方 Mumble 游戏插件告诉 Mumcord 你的位置。Mumcord 会在自己的插件文件夹和现有的 Mumble 安装中查找插件。只为你玩的游戏开启插件。",
+    "explanation": "游戏通过 Mumble Link 或官方 Mumble 游戏插件告诉 Mumcord 你的位置。Mumcord 会在自己的插件文件夹和现有的 Mumble 安装中查找插件文件，但不会运行它们。每个文件在首次运行前会请你确认一次，插件在各自的辅助进程中运行，并且只在位置音频开启时运行。",
     "antiCheat": "游戏插件会读取游戏内存。某些反作弊系统可能会标记此行为；对反作弊严格的游戏请关闭插件。",
     "loading": "正在查找游戏插件…",
     "none": "未找到游戏插件。请安装 Mumble 或将插件文件复制到 Mumcord 的插件文件夹。",
     "loadFailed": "游戏插件无法列出。",
     "switchFailed": "游戏插件无法切换。",
     "version": "版本 {{version}}",
-    "active": "正在提供位置",
-    "problem": {
-      "incompatible": "与 Mumcord 不兼容。",
-      "initFailed": "启动失败。",
-      "unsupported": "此系统上不可用。",
-      "failed": "出错后已停止。请关闭再开启以重试。"
+    "listLabel": "在此电脑上找到的游戏插件",
+    "folderKind": {
+      "mumcord": "Mumcord 的游戏插件文件夹",
+      "userMumble": "你的 Mumble 文件夹",
+      "mumbleInstallation": "Mumble 安装",
+      "mumbleInstallationProtected": "Mumble 安装（受保护）"
+    },
+    "state": {
+      "deliveringPositions": "正在提供位置",
+      "needsConfirmation": "需要你确认",
+      "changed": "自你批准后已更改",
+      "incompatible": "不兼容",
+      "cannotLoad": "无法加载",
+      "stoppedAfterCrash": "崩溃后已停止",
+      "notResponding": "无响应",
+      "managedElsewhere": "在 插件 → Mumble 插件 中管理"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} 正在为位置音频提供位置。",
+      "needsConfirmation": "{{name}} 从未运行过。开启它时，你需要先确认它的文件。",
+      "changed": "自你确认以来，{{name}} 的文件已更改。开启它时，你需要确认新文件。",
+      "incompatible": "{{name}} 是为 Mumcord 不支持的插件接口构建的。",
+      "cannotLoad": "无法加载 {{name}}：缺少所需的库、文件格式错误，或插件无法启动。",
+      "stoppedAfterCrash": "{{name}} 崩溃后已停止并关闭。Mumcord 和你的通话继续运行。",
+      "notResponding": "{{name}} 停止响应，已被结束并关闭。",
+      "managedElsewhere": "{{name}} 已作为 Mumble 插件安装，在 插件 → Mumble 插件 中管理。"
+    },
+    "updatedByInstallation": "已由你的 Mumble 安装更新",
+    "row": {
+      "details": "详情",
+      "folder": "文件夹：{{folder}}"
+    },
+    "origin": {
+      "confirmed": "你确认了此文件。",
+      "carriedOver": "从更新前沿用。",
+      "followedProtectedUpdate": "已由你的 Mumble 安装更新。"
+    },
+    "consent": {
+      "title": "开启游戏插件“{{id}}”？",
+      "file": "文件",
+      "folder": "文件夹",
+      "size": "大小",
+      "access": "游戏插件是为官方 Mumble 客户端编写的程序。它们不在沙盒中运行：这个插件能做你安装的任何程序能做的事。Mumcord 在单独的辅助进程中运行它，只把正在运行的程序列表交给它，让它找到自己的游戏并读取你在其中的位置。",
+      "antiCheat": "某些反作弊系统会标记读取游戏内存的插件。",
+      "trust": "我信任此文件的来源",
+      "turnOn": "开启",
+      "failed": "无法开启游戏插件。它的文件可能已更改；请关闭此窗口后重试。"
+    },
+    "notice": {
+      "text": "游戏插件现在在各自的辅助进程中运行，有问题的插件不会再导致 Mumcord 关闭。你已开启的插件会继续工作。新的插件文件和有改动的文件会先请你确认。",
+      "gotIt": "知道了"
+    },
+    "disabledForRun": "Mumcord 以 --no-mumble-plugins 启动。本次运行中不会运行任何游戏插件。",
+    "mumblePluginsHint": "其他 Mumble 插件（功能不止位置音频）在 插件 → Mumble 插件 中。"
+  },
+  "mumblePlugins": {
+    "title": "Mumble 插件",
+    "description": "为官方 Mumble 客户端编写的程序。它们不在沙盒中运行，对你的电脑拥有完全访问权限。",
+    "allow": "允许 Mumble 插件",
+    "chip": "原生 · 完全访问",
+    "loading": "正在加载 Mumble 插件…",
+    "loadFailed": "无法列出 Mumble 插件。",
+    "none": "尚未安装 Mumble 插件。",
+    "turnedOff": "Mumble 插件已关闭。",
+    "disabledForRun": "Mumcord 是以 --no-mumble-plugins 启动的。本次运行不会启动任何 Mumble 插件，也无法安装或开启任何插件。",
+    "listLabel": "已安装的 Mumble 插件",
+    "install": "从文件安装…",
+    "dropHint": "或将 .mumble_plugin 文件拖到此处",
+    "dropActive": "将文件拖到此处，即可作为 Mumble 插件安装。",
+    "pickTitle": "安装 Mumble 插件",
+    "pickFilter": "Mumble 插件",
+    "status": {
+      "off": "已关闭",
+      "starting": "正在启动",
+      "running": "运行中",
+      "incompatible": "不兼容",
+      "cannotLoad": "无法加载",
+      "stoppedAfterCrash": "崩溃后已停止",
+      "notResponding": "无响应",
+      "changed": "自你批准后已更改",
+      "runningPositions": "运行中 · 正在提供位置",
+      "audioTooSlow": "运行中 · 音频访问已关闭"
+    },
+    "statusLong": {
+      "off": "Mumble 插件 {{name}} 已关闭。",
+      "starting": "Mumble 插件 {{name}} 正在启动。",
+      "running": "Mumble 插件 {{name}} 正在运行。",
+      "incompatible": "Mumble 插件 {{name}} 不兼容：它是为 Mumcord 不提供的插件接口构建的。",
+      "cannotLoad": "无法加载 Mumble 插件 {{name}}。",
+      "stoppedAfterCrash": "Mumble 插件 {{name}} 在崩溃后已停止。在你再次开启之前它会保持关闭。",
+      "notResponding": "Mumble 插件 {{name}} 没有响应，已被停止。在你再次开启之前它会保持关闭。",
+      "changed": "Mumble 插件 {{name}} 的文件在你批准后发生了更改。在你重新审查并批准之前，它不会启动。",
+      "runningPositions": "Mumble 插件 {{name}} 正在运行并提供位置。",
+      "audioTooSlow": "Mumble 插件 {{name}} 的音频访问已关闭：插件太慢。插件会继续运行。"
+    },
+    "announce": {
+      "installed": "Mumble 插件 {{name}} 已安装。它处于关闭状态。",
+      "removed": "Mumble 插件 {{name}} 已移除。"
+    },
+    "row": {
+      "details": "详情",
+      "turnOnAgain": "再次开启",
+      "tryAgain": "重试",
+      "review": "审查并批准",
+      "remove": "移除",
+      "author": "作者：{{author}}",
+      "file": "文件 {{file}} · {{size}}",
+      "audioAgain": "再次开启音频访问"
+    },
+    "fingerprint": {
+      "label": "指纹",
+      "showFull": "显示完整指纹",
+      "showShort": "显示简短指纹",
+      "copy": "复制",
+      "copied": "已复制",
+      "copyFailed": "无法复制指纹。"
+    },
+    "warning": {
+      "title": "Mumble 插件不在沙盒中运行",
+      "intro": "Mumble 插件是为官方 Mumble 客户端编写的程序。与 Mumcord 插件不同，它们不受任何限制：Mumble 插件可以读取你的文件、使用互联网并看到你输入的内容，就像你安装的任何程序一样。",
+      "advice": "Mumcord 无法检查 Mumble 插件，也不知道它们是谁制作的。只有在你信任作者、并且是从作者自己的网站获取时，才安装 Mumble 插件。",
+      "confirm": "允许 Mumble 插件"
+    },
+    "consent": {
+      "title": "安装 Mumble 插件“{{name}}”？",
+      "file": "文件",
+      "version": "版本",
+      "size": "大小",
+      "replaces": "将替换版本 {{version}}（指纹 {{fingerprint}}）",
+      "replacesUnknownVersion": "将替换已安装的版本（指纹 {{fingerprint}}）",
+      "access": "此插件是一个程序，对你的电脑及你在其上的账户拥有完全访问权限。在 Mumcord 中，它还能看到你的服务器上有谁（名称、频道、备注）。",
+      "abilities": "它还可以另外请求：{{abilities}}。在你开启之前，这些权限保持关闭。",
+      "ability": {
+        "keyboard": "键盘",
+        "audio": "音频",
+        "positional": "位置数据",
+        "pluginMessages": "插件消息",
+        "none": "无"
+      },
+      "trust": "我信任此插件的作者",
+      "install": "安装",
+      "keepSettings": "保留此插件的开关（旧版本没有的能力对应的开关保持关闭）"
+    },
+    "error": {
+      "notAllowed": "Mumble 插件已关闭。请先开启“允许 Mumble 插件”。",
+      "disabledForRun": "Mumcord 是以 --no-mumble-plugins 启动的。要使用 Mumble 插件，请不带该参数启动 Mumcord。",
+      "unavailable": "Mumble 插件尚未就绪。请稍后再试。",
+      "unknownPlugin": "此 Mumble 插件已不再安装。",
+      "unknownToken": "此文件已不再等待你的决定。请重新选择文件。",
+      "notDropped": "Mumcord 只能读取你刚刚拖入的文件。请重新拖入文件。",
+      "unsupportedFile": "此文件既不是 .mumble_plugin 包，也不是适用于这台电脑的 Mumble 插件库。",
+      "fileTooLarge": "此文件对 Mumble 插件来说太大。",
+      "notAMumblePlugin": "此文件不是 Mumble 插件。",
+      "noVersionForThisComputer": "此插件没有适用于这台电脑的版本",
+      "invalidId": "该文件名不能用于 Mumble 插件。请重命名文件后重试。",
+      "bundleUnreadable": "无法读取 Mumble 插件包。它不是有效的 .mumble_plugin 文件。",
+      "bundleTooLarge": "Mumble 插件包太大。",
+      "bundleTooManyEntries": "Mumble 插件包包含的文件太多。",
+      "bundleUnsafePath": "Mumble 插件包被拒绝：其中有一个文件的路径不安全。",
+      "bundleLink": "Mumble 插件包被拒绝：其中包含链接而不是文件。",
+      "bundleUnpackedTooLarge": "Mumble 插件包解压后太大。",
+      "bundleManifest": "Mumble 插件包被拒绝：缺少清单或清单无效。",
+      "io": "无法读取或写入 Mumble 插件文件。",
+      "internal": "Mumble 插件出了问题。请重试。"
+    },
+    "permissions": {
+      "title": "此插件可以通过 Mumcord 做什么",
+      "honest": "这些开关控制插件通过 Mumcord 做什么，但不限制它在你的电脑上能做什么。",
+      "act": "代我操作",
+      "actHint": "更改发送方式、移动他人、静音和禁听、设置你的备注以及更改设置。",
+      "messages": "插件消息",
+      "messagesHint": "向其他用户发送数据并接收他们的数据。",
+      "keyboard": "键盘",
+      "keyboardHint": "在 Mumcord 运行时获知你按下的每个按键。",
+      "keyboardUnavailable": "此系统不可用",
+      "positional": "位置数据",
+      "positionalHint": "读取游戏中的位置以用于位置音频。",
+      "positionalNote": "读取游戏内存的插件可能会被某些反作弊系统标记；对反作弊严格的游戏请关闭此项。",
+      "audio": "音频访问",
+      "audioHint": "可以听到你的麦克风和你听到的所有人，并可以更改这两者。开启期间会增加 10 毫秒延迟。",
+      "audioTooSlow": "音频访问已关闭：插件太慢"
+    },
+    "update": {
+      "available": "插件表示有可用更新",
+      "copy": "复制地址",
+      "copied": "已复制",
+      "copyFailed": "无法复制该地址。",
+      "note": "Mumcord 从不下载更新。请自行获取新文件并在此安装。"
+    },
+    "audioConfirm": {
+      "title": "为 {{name}} 开启音频访问？",
+      "text": "此插件将听到你的麦克风和你听到的所有人，并可以更改这两者。",
+      "confirm": "开启音频访问"
     }
   },
   "servers": {
@@ -855,6 +1131,53 @@
     "entries": "条目：{{count}}",
     "englishNote": "更新日志以英文撰写。"
   },
+  "readAloud": {
+    "title": "朗读",
+    "new": "新",
+    "intro": "用系统的语音引擎朗读新消息和事件。所有内容都不会离开你的电脑。",
+    "switch": "朗读",
+    "checkAgain": "重新检测",
+    "unavailable": {
+      "dispatcherMissing": "朗读需要系统的语音服务（Speech Dispatcher），但未找到。请安装 speech-dispatcher 软件包和一个语音（例如 espeak-ng），然后选择“重新检测”。",
+      "dispatcherNoVoice": "语音服务正在运行，但没有可用语音。请安装一个语音（例如 espeak-ng），然后选择“重新检测”。",
+      "windowsNoVoice": "尚未安装任何语音。请在 Windows 设置 → 时间和语言 → 语音 中添加，然后选择“重新检测”。",
+      "macNoVoice": "没有可用的语音。请在 系统设置 → 辅助功能 → 朗读内容 中添加，然后选择“重新检测”。",
+      "notResponding": "语音服务不再响应。Mumcord 会在下一条消息时重试。"
+    },
+    "whatToRead": "朗读内容",
+    "channelChat": "我所在频道的聊天",
+    "privateMessages": "私信",
+    "mentionsOnly": "仅限提到我的消息",
+    "mentionsOnlyHint": "开启后将替代上面两个选项",
+    "voice": "语音",
+    "systemDefault": "系统默认",
+    "voiceHint": "由你的系统提供。可在系统设置中添加更多。",
+    "voiceMissing": "所选语音已不再安装。在它恢复之前，Mumcord 会使用系统默认语音。",
+    "voiceLanguage": "此语音使用{{language}}。其他语言的消息可能听起来不准确。",
+    "speed": "语速",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} 倍",
+    "volume": "音量",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "百分之 {{percent}}",
+    "senderName": "先朗读发送者的名字",
+    "senderNameHint": "“Alex：五分钟后见”",
+    "shortenLong": "缩短过长的消息",
+    "shortenLongHint": "朗读前 300 个字符，然后说“还有更多”",
+    "tryIt": "试听",
+    "tryItHint": "用这些设置朗读一句示例。",
+    "test": "测试",
+    "footnote": "勿扰模式也会让朗读静音。你仅对自己静音的人发来的消息永远不会被朗读。声音通过系统默认输出设备播放。",
+    "joins": "有人加入或离开我的频道",
+    "shares": "有人开始屏幕共享或一起看",
+    "systemMessages": "服务器和系统消息",
+    "notice": {
+      "global": "朗读已开启。随时按 {{key}} 停止。",
+      "focused": "朗读已开启。Mumcord 在前台时，随时按 {{key}} 停止。可在“设置 → 快捷键”中设置一个在任何地方都能用的按键。",
+      "noKey": "朗读已开启。请在“设置 → 快捷键”中设置一个停止按键。"
+    },
+    "screenReader": "检测到屏幕阅读器正在运行。Mumcord 每条消息只读一次，使用这里选择的语音。"
+  },
   "dnd": {
     "title": "勿扰模式",
     "label": "勿扰模式",
@@ -946,6 +1269,7 @@
     },
     "mode": "发现更新时",
     "modeHint": "更新在安装前始终会检查并校验。",
+    "companionsHint": "在你管理的服务器上，Mumcord 还会检查 Mumbot 和 Mumpeer 的新版本。",
     "modeAuto": "自动下载",
     "modeNotify": "仅通知",
     "modeOff": "关闭",
@@ -953,7 +1277,10 @@
     "channel": "更新频道",
     "channelHint": "选择 Mumcord 提供的发布类型。候选发布版是下一版本的早期构建。",
     "channels": {
-      "stable": { "name": "稳定版", "hint": "仅正式版本" },
+      "stable": {
+        "name": "稳定版",
+        "hint": "仅正式版本"
+      },
       "releaseCandidates": {
         "name": "候选发布版",
         "hint": "下一版本的早期构建；可能包含错误"
@@ -1104,8 +1431,12 @@
       "switchChannel": "切换到频道…",
       "previousChannel": "返回上一个频道",
       "toggleMemberColumn": "显示 / 隐藏成员栏",
+      "togglePositional": "切换定位音频",
+      "openPositionalViewer": "打开定位音频查看器",
       "openQuickSettings": "打开快速设置",
-      "openMumcord": "打开 Mumcord"
+      "openMumcord": "打开 Mumcord",
+      "toggleRecording": "开始 / 停止录音",
+      "stopReading": "停止朗读"
     },
     "pushToTalkHint": "按住键时发送",
     "pushToTalkOff": "当语音中的说话模式为按键说话时使用",
@@ -1357,5 +1688,55 @@
     "linkPreviewsOnDiskHint": "关闭时预览仅保留在本次会话的内存中。",
     "pluginRegistryCache": "将插件注册表副本保留在磁盘上",
     "pluginRegistryCacheHint": "关闭时始终重新获取注册表。"
+  },
+  "recording": {
+    "defaults": "默认设置",
+    "mode": {
+      "label": "模式",
+      "hint": "开始录制时使用。每人一个文件会生成长度相同的独立音轨，便于剪辑。",
+      "mixed": "混合文件",
+      "perPerson": "每人一个文件"
+    },
+    "format": {
+      "label": "格式",
+      "hint": "Opus 体积小；WAV 无损但体积大。",
+      "opus": "Opus（小）",
+      "wav": "WAV（无损，大）"
+    },
+    "folder": {
+      "label": "文件夹",
+      "browse": "浏览…",
+      "choose": "选择录音文件夹"
+    },
+    "ask": "每次录音前询问",
+    "askHint": "每次都显示开始对话框",
+    "hotkey": "快捷键",
+    "hotkeyAction": "开始 / 停止录音",
+    "hotkeyHint": "在“快捷键”中设置",
+    "noHotkey": "未设置",
+    "changeHotkey": "在“快捷键”中更改",
+    "privacy": "录音保存在此电脑上。你录音期间，服务器上的所有人都会在你的名字旁看到 REC 标记。"
+  },
+  "remoteControl": {
+    "title": "远程控制",
+    "allow": "允许远程控制",
+    "allowHint": "允许此电脑上以你的用户账户运行的其他程序向 Mumcord 发送命令，例如桌面快捷键、按键盒或脚本。绝不通过网络。",
+    "microphone": "允许远程命令打开麦克风",
+    "microphoneHint": "从外部使用“取消静音”、“取消闭音”和按键说话需要此选项。关闭时，远程命令可以让你静音和闭音，但绝不会让别人听到你。",
+    "talkLimit": "远程按键说话在以下时间后停止",
+    "talkLimitHint": "如果“停止”命令一直没有送达，这可以保护你。",
+    "notice": "远程命令打开麦克风时显示通知",
+    "needsAllow": "请先开启“允许远程控制”",
+    "commandLineReady": "命令行：就绪",
+    "commandLineUnavailable": "命令行：不可用",
+    "dbusReady": "D-Bus：就绪",
+    "dbusUnavailable": "D-Bus：不可用",
+    "docs": "使用方法",
+    "docsLabel": "远程控制的使用方法，在浏览器中打开",
+    "seconds_other": "{{value}} 秒",
+    "minutes_other": "{{value}} 分钟",
+    "noticeUnmuted": "远程命令已取消麦克风静音",
+    "noticeUndeafened": "远程命令已取消闭音",
+    "noticeTalkLimit": "远程按键说话已在 {{duration}} 后停止"
   }
 }

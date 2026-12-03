@@ -1,0 +1,54 @@
+{
+  "menu": {
+    "listen": "Klausīties kanālu",
+    "listenHint": "Dzirdēt balsis, nepievienojoties",
+    "stop": "Beigt klausīties",
+    "stopHint": "Tu dzirdi šo kanālu",
+    "denied": "Serveris neļauj tev klausīties šo kanālu",
+    "tooOld": "Nepieciešams jaunāks serveris"
+  },
+  "header": {
+    "listen": "Klausīties",
+    "listening": "Klausās"
+  },
+  "pill": {
+    "label": "Klausās kanālu {{channel}}, skaļums {{percent}} procenti, atvērt skaļumu",
+    "labelMuted": "Klausās kanālu {{channel}}, apklusināts, atvērt skaļumu",
+    "paused": "Apturēts – balss šajā serverī nav aktīva"
+  },
+  "volume": {
+    "title": "Skaļums",
+    "menuTitle": "Klausīšanās skaļums",
+    "label": "Kanāla {{channel}} klausīšanās skaļums",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} procenti",
+    "muted": "Apklusināts"
+  },
+  "lower": {
+    "label": "Klusināt, kamēr manā kanālā runā",
+    "hint": "Samazinās līdz {{percent}} %, kamēr kāds kanālā {{own}} runā, pēc tam atgriežas.",
+    "hintNoVoice": "Samazinās līdz {{percent}} %, kamēr kāds tavā balss kanālā runā, pēc tam atgriežas."
+  },
+  "popover": {
+    "title": "Klausās kanālu {{channel}}",
+    "body": "Tu dzirdi šo kanālu. Tava balss paliek kanālā {{own}}.",
+    "bodyNoVoice": "Tu dzirdi šo kanālu. Tava balss uz to netiek sūtīta.",
+    "visible": "Cilvēki tur redz, ka tu klausies.",
+    "stop": "Beigt klausīties"
+  },
+  "toast": {
+    "failedTitle": "Nevar klausīties kanālu {{channel}}",
+    "denied": "Serveris neļauj tev klausīties šo kanālu.",
+    "limitTitle": "Sasniegts klausīšanās ierobežojums",
+    "limit": "Šajā serverī tu nevari klausīties vairāk kanālu. Vispirms beidz klausīties kādu citu kanālu.",
+    "tooOld": "Šis serveris ir pārāk vecs kanālu klausīšanai (nepieciešama versija 1.4 vai jaunāka).",
+    "notConnected": "Tu neesi pieslēdzies serverim.",
+    "generic": "Šī kanāla klausīšanās neizdevās. Mēģini vēlreiz.",
+    "endedTitle": "Beigta kanāla {{channel}} klausīšanās",
+    "ended": "Kanāla vairs nav, vai serveris tev vairs neļauj to klausīties.",
+    "restoreTitle": "Klausīšanās netika atjaunota",
+    "restore_zero": "Neizdevās atjaunot {{count}} kanālu klausīšanos.",
+    "restore_one": "Neizdevās atjaunot {{count}} kanāla klausīšanos.",
+    "restore_other": "Neizdevās atjaunot {{count}} kanālu klausīšanos."
+  }
+}

@@ -18,7 +18,8 @@
     "hotkeys": "Gyorsbillentyűk",
     "plugins": "Bővítmények",
     "screenSharing": "Képernyőmegosztás",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Felvétel"
   },
   "sectionDescriptions": {
     "general": "Indítás, nyelv, frissítések és kisegítő lehetőségek.",
@@ -33,7 +34,8 @@
     "about": "Verzió, támogatás és a beállítási varázsló.",
     "plugins": "A bővítmények elszigetelt környezetben futnak, és csak azt kapják meg, amit engedélyezel. Soha nem látják a hangodat, a fájljaidat vagy a tanúsítványodat.",
     "screenSharing": "Minőség, kodek és hardver a képernyőd megosztásához. A nézők mindig azt látják, amit a kezdés előtt kiválasztasz.",
-    "camera": "A kamerád, a háttéreffektek és az, hogyan látod mások kameráit. A kamera megosztásához mumpeer-átjátszóval rendelkező szerver kell."
+    "camera": "A kamerád, a háttéreffektek és az, hogyan látod mások kameráit. A kamera megosztásához mumpeer-átjátszóval rendelkező szerver kell.",
+    "recording": "Alapértelmezések a hívások felvételéhez ezen a számítógépen."
   },
   "breadcrumb": "Beállítások / {{section}}",
   "moreInfo": "További információ: {{topic}}",
@@ -53,7 +55,11 @@
     "externalContent": "beágyazások képek előnézetek",
     "fileSharing": "fájlok küldés fogadás letöltés mentés mappa melléklet zip",
     "screenSharing": "képernyőmegosztás képernyő minőség felbontás fps kodek AV1 VP9 kódoló videokártya",
-    "camera": "kamera webkamera videó háttér elmosás virtuális háttér tükrözés saját kép"
+    "camera": "kamera webkamera videó háttér elmosás virtuális háttér tükrözés saját kép",
+    "echoReference": "visszhang zene hangszóró más alkalmazások rendszerhang loopback",
+    "recording": "felvétel rögzítés hívás podcast mentés hang fájl opus wav",
+    "readAloud": "felolvasás beszéd hang szövegfelolvasás képernyőolvasó TTS text to speech",
+    "remoteControl": "távirányítás távvezérlés parancssor rpc szkript Stream Deck"
   },
   "search": {
     "label": "Beállítások keresése",
@@ -183,6 +189,9 @@
     "duckingHint": "A közös nézés videójának és a képernyőmegosztásnak a hangja halkabb lesz, amíg valaki beszél a hangcsatornádban.",
     "duckingLevel": "Csökkentett hangerő",
     "duckingLevelValue": "{{percent}} %",
+    "listenedChannels": "Hallgatott csatornák",
+    "listenLevel": "Szint, amíg a csatornámban beszélnek",
+    "listenLevelHint": "A hallgatott csatornák, amelyeknél a „Halkítás, amíg a csatornámban beszélnek” be van kapcsolva, a saját hangerejük ekkora részére csökkennek.",
     "lowLatency": "Alacsony késleltetésű mód",
     "lowLatencyHint": "Valós idejű közös zenélésre",
     "lowLatencyWarningTitle": "Gyorsabb, de kevésbé hibatűrő",
@@ -235,6 +244,20 @@
     "detectorHint": "A hangaktiválás az RNNoise modellel ismeri fel a beszédet; nem módosítja a hangot.",
     "echoCancellation": "Visszhangszűrés",
     "echoCancellationHint": "Megakadályozza, hogy mások visszahallják magukat, ha hangszórót használsz.",
+    "echoReference": "Más alkalmazások hangjának eltávolítása is",
+    "echoReferenceHint": "Távol tartja a mikrofonodtól a hangszóróidon szóló zenét, videókat és játékokat. A Mumcord csak azért hallgatja a számítógéped hangját, hogy kivonja. Soha nem küldi el, nem rögzíti és nem tárolja. Fejhallgatóval nincs rá szükség.",
+    "echoReferenceStatus": {
+      "active": "Aktív",
+      "startsOnConnect": "Csatlakozáskor indul",
+      "fallback": "Most nem működik. Csak a Mumcord saját hangja van eltávolítva. A Mumcord tovább próbálkozik.",
+      "permissionNeeded": "A macOS ezt még nem engedélyezte.",
+      "needsEchoCancellation": "Visszhangszűrés szükséges hozzá.",
+      "lowLatency": "Alacsony késleltetésű módban nem érhető el.",
+      "noPipewire": "PipeWire szükséges hozzá. Fejhallgatóval nincs rá szükséged.",
+      "osTooOld": "macOS 14.2 vagy újabb szükséges hozzá. Fejhallgatóval nincs rá szükséged.",
+      "freebsd": "FreeBSD-n nem érhető el. Fejhallgatóval nincs rá szükséged.",
+      "unsupported": "Ezen a rendszeren még nem érhető el. Fejhallgatóval nincs rá szükséged."
+    },
     "autoGain": "Automatikus hangerő",
     "connecting": "Csatlakozás",
     "connectMuted": "Némítva csatlakozás, amíg be nem lépek egy csatornába",
@@ -317,7 +340,8 @@
       "savedStatus": "Mentve.",
       "nameMissing": "Adj nevet a célnak.",
       "receiversMissing": "Válassz legalább egy személyt vagy egy csatornát."
-    }
+    },
+    "useRemoteControl": "Az asztali környezeted nem kínál globális gyorsbillentyűket az alkalmazásoknak. Helyette összekötheted egy asztali gyorsbillentyűt a Mumcord távirányításával."
   },
   "history": {
     "title": "Üzenetelőzmények",
@@ -430,7 +454,9 @@
     "announcements": "Képernyőolvasó-bejelentések",
     "announcementsHint": "A képernyőolvasód felolvassa az eseményeket, például ha valaki belép, kilép vagy beszélni kezd.",
     "skipLinks": "Ugróhivatkozások",
-    "skipLinksHint": "Hivatkozások az ablak elején, amelyek Tab lenyomására egyenesen a csevegéshez vagy a csatornalistához ugranak."
+    "skipLinksHint": "Hivatkozások az ablak elején, amelyek Tab lenyomására egyenesen a csevegéshez vagy a csatornalistához ugranak.",
+    "readAloud": "Felolvasás — a Mumcord rendszerhanggal fel tudja olvasni az üzeneteket és eseményeket.",
+    "openReadAloud": "Felolvasási beállítások megnyitása"
   },
   "language": {
     "title": "Nyelv",
@@ -677,23 +703,276 @@
     "sourceGame": "Pozíciók forrása: {{source}} – {{game}}",
     "source": "Pozíciók forrása: {{source}}",
     "none": "Nem észlelhető játék",
-    "betaHint": "Az eredmény a játéktól és annak bővítménytámogatásától függ."
+    "betaHint": "Az eredmény a játéktól és annak bővítménytámogatásától függ.",
+    "showViewer": "Nézet megjelenítése",
+    "changeHotkey": "Módosítás…",
+    "announceOn": "Térhatású hang bekapcsolva",
+    "announceOff": "Térhatású hang kikapcsolva",
+    "viewer": {
+      "title": "Térhatású hang",
+      "close": "Nézet bezárása",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "Közelben · {{total}} közül {{inRange}} hatótávolságon belül",
+      "direction": {
+        "ahead": "elöl",
+        "aheadRight": "elöl jobbra",
+        "right": "jobbra",
+        "behindRight": "hátul jobbra",
+        "behind": "hátul",
+        "behindLeft": "hátul balra",
+        "left": "balra",
+        "aheadLeft": "elöl balra"
+      },
+      "height": {
+        "above": "{{direction}}, fent",
+        "below": "{{direction}}, lent"
+      },
+      "talking": "Beszél · {{direction}}",
+      "stale": "{{direction}} · Utoljára {{seconds}} mp-cel ezelőtt hallva",
+      "outOfRange": "Hatótávolságon kívül",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Te",
+      "front": "Elöl",
+      "orientation": "Térkép tájolása",
+      "facingUp": "Nézési irány felfelé",
+      "northUp": "Észak felül",
+      "range": "Hatótávolság: teljes hangerő {{min}} m-ig, csend {{max}} m felett",
+      "legendCone": "Kúp = a te látószöged",
+      "legendRing": "Gyűrű = beszél",
+      "off": "A térhatású hang ki van kapcsolva",
+      "turnOn": "Bekapcsolás",
+      "waiting": "Várakozás egy Mumble Linket használó játékra",
+      "waitingHint": "Indíts egy játékot, amely támogatja a Mumble Linket vagy egy Mumble-játékbővítményt. A pozíciók itt jelennek meg, amint a játék megosztja őket.",
+      "gamePlugins": "Játékbővítmények…",
+      "learnGames": "Nézd meg, mely játékok működnek",
+      "nobody": "A közelben senkinek nincs még pozíciója. Mások pozíciója beszéd közben érkezik meg.",
+      "notConnected": "Nincs kapcsolat hangszerverrel.",
+      "mapSummary_one": "Térkép {{count}} személlyel körülötted. A lista ugyanezeket az információkat tartalmazza.",
+      "mapSummary_other": "Térkép {{count}} személlyel körülötted. A lista ugyanezeket az információkat tartalmazza.",
+      "details": {
+        "title": "Részletek",
+        "avatarPosition": "A te pozíciód",
+        "avatarDirection": "A te irányod",
+        "cameraPosition": "Kamera pozíciója",
+        "cameraDirection": "Kamera iránya",
+        "context": "Játék kontextusa",
+        "identity": "Játékazonosító"
+      },
+      "a11y": {
+        "talking": "beszél",
+        "metres_one": "{{count}} méter",
+        "metres_other": "{{count}} méter",
+        "underOneMetre": "kevesebb mint 1 méter",
+        "stale_one": "utoljára {{count}} másodperccel ezelőtt hallva",
+        "stale_other": "utoljára {{count}} másodperccel ezelőtt hallva",
+        "outOfRange": "{{name}}, hatótávolságon kívül, több mint {{max}} méter"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Játékbővítmények",
-    "explanation": "A játékok a Mumble Linken vagy hivatalos Mumble-játékbővítményeken keresztül közlik a Mumcorddal, hol vagy. A Mumcord a saját bővítménymappájában és egy meglévő Mumble-telepítésben keresi a bővítményeket. Csak azoknak a játékoknak a bővítményeit kapcsold be, amelyekkel játszol.",
+    "explanation": "A játékok a Mumble Linken vagy hivatalos Mumble-játékbővítményeken keresztül közlik a Mumcorddal, hol vagy. A Mumcord a saját bővítménymappájában és egy meglévő Mumble-telepítésben megtalálja a bővítményfájlokat, de nem futtatja őket. Minden fájl egyszer megerősítést kér tőled, mielőtt először fut, a bővítmények pedig saját segédfolyamatban futnak, csak amíg a térhatású hang be van kapcsolva.",
     "antiCheat": "A játékbővítmények olvassák a játék memóriáját. Egyes csalásvédelmi rendszerek ezt megjelölhetik; szigorú csalásvédelemmel rendelkező játékoknál kapcsold ki a bővítményeket.",
     "loading": "Játékbővítmények keresése…",
     "none": "Nem található játékbővítmény. Telepítsd a Mumble-t, vagy másold a bővítményfájlokat a Mumcord bővítménymappájába.",
     "loadFailed": "A játékbővítményeket nem sikerült listázni.",
     "switchFailed": "A játékbővítményt nem sikerült be- vagy kikapcsolni.",
     "version": "Verzió: {{version}}",
-    "active": "Pozíciókat szolgáltat",
-    "problem": {
-      "incompatible": "Nem kompatibilis a Mumcorddal.",
-      "initFailed": "Nem sikerült elindítani.",
-      "unsupported": "Ezen a rendszeren nem érhető el.",
-      "failed": "Hiba után leállt. Kapcsold ki, majd be az újrapróbáláshoz."
+    "listLabel": "Ezen a számítógépen talált játékbővítmények",
+    "folderKind": {
+      "mumcord": "A Mumcord játékbővítmény-mappája",
+      "userMumble": "A Mumble-mappád",
+      "mumbleInstallation": "Mumble-telepítés",
+      "mumbleInstallationProtected": "Mumble-telepítés, védett"
+    },
+    "state": {
+      "deliveringPositions": "Pozíciókat szolgáltat",
+      "needsConfirmation": "Megerősítésedre vár",
+      "changed": "A jóváhagyásod óta megváltozott",
+      "incompatible": "Nem kompatibilis",
+      "cannotLoad": "Nem tölthető be",
+      "stoppedAfterCrash": "Összeomlás után leállt",
+      "notResponding": "Nem válaszol",
+      "managedElsewhere": "A Bővítmények → Mumble-bővítmények alatt kezelhető"
+    },
+    "stateLong": {
+      "deliveringPositions": "A(z) {{name}} pozíciókat ad a térhatású hanghoz.",
+      "needsConfirmation": "A(z) {{name}} még sosem futott. Bekapcsoláskor először megerősíted a fájlját.",
+      "changed": "A(z) {{name}} fájlja megváltozott, mióta megerősítetted. Bekapcsoláskor az új fájlt erősíted meg.",
+      "incompatible": "A(z) {{name}} olyan bővítményfelülethez készült, amelyet a Mumcord nem támogat.",
+      "cannotLoad": "A(z) {{name}} nem tölthető be: hiányzik egy szükséges könyvtár, a fájl formátuma hibás, vagy a bővítmény nem tudott elindulni.",
+      "stoppedAfterCrash": "A(z) {{name}} egy összeomlás után leállt, és ki lett kapcsolva. A Mumcord és a hívásod tovább futott.",
+      "notResponding": "A(z) {{name}} nem válaszolt, ezért le lett állítva. Ki lett kapcsolva.",
+      "managedElsewhere": "A(z) {{name}} Mumble-bővítményként van telepítve, a Bővítmények → Mumble-bővítmények alatt kezelhető."
+    },
+    "updatedByInstallation": "A Mumble-telepítésed frissítette",
+    "row": {
+      "details": "Részletek",
+      "folder": "Mappa: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Ezt a fájlt te erősítetted meg.",
+      "carriedOver": "A frissítés előttről átvéve.",
+      "followedProtectedUpdate": "A Mumble-telepítésed frissítette."
+    },
+    "consent": {
+      "title": "Bekapcsolod a(z) „{{id}}” játékbővítményt?",
+      "file": "Fájl",
+      "folder": "Mappa",
+      "size": "Méret",
+      "access": "A játékbővítmények a hivatalos Mumble-klienshez írt programok. Nem futnak elszigetelt környezetben: ez bármire képes, amire egy általad telepített program. A Mumcord külön segédfolyamatban futtatja, és csak a futó programok listáját adja át neki, hogy megtalálja a játékát, és kiolvassa benne a pozíciódat.",
+      "antiCheat": "Egyes csalás elleni rendszerek megjelölik a játékmemóriát olvasó bővítményeket.",
+      "trust": "Megbízom ennek a fájlnak a forrásában",
+      "turnOn": "Bekapcsolás",
+      "failed": "Nem sikerült bekapcsolni a játékbővítményt. Lehet, hogy a fájlja megváltozott; zárd be ezt az ablakot, és próbáld újra."
+    },
+    "notice": {
+      "text": "A játékbővítmények mostantól saját segédfolyamatban futnak, így egy hibás bővítmény már nem tudja bezárni a Mumcordot. A bekapcsolt bővítményeid továbbra is működnek. Az új és a megváltozott bővítményfájlok előbb megerősítést kérnek tőled.",
+      "gotIt": "Értem"
+    },
+    "disabledForRun": "A Mumcord a --no-mumble-plugins kapcsolóval indult. Ebben a futásban egyetlen játékbővítmény sem fut.",
+    "mumblePluginsHint": "A többi Mumble-bővítmény, amely a helyfüggő hangnál többet tud, a Bővítmények → Mumble-bővítmények alatt található."
+  },
+  "mumblePlugins": {
+    "title": "Mumble-bővítmények",
+    "description": "A hivatalos Mumble-klienshez írt programok. Nem futnak homokozóban, és teljes hozzáférésük van a számítógépedhez.",
+    "allow": "Mumble-bővítmények engedélyezése",
+    "chip": "Natív · teljes hozzáférés",
+    "loading": "Mumble-bővítmények betöltése…",
+    "loadFailed": "A Mumble-bővítmények listája nem tölthető be.",
+    "none": "Nincs telepített Mumble-bővítmény.",
+    "turnedOff": "A Mumble-bővítmények ki vannak kapcsolva.",
+    "disabledForRun": "A Mumcord a --no-mumble-plugins kapcsolóval indult. Ebben a futásban egyetlen Mumble-bővítmény sem indul el, és egyet sem lehet telepíteni vagy bekapcsolni.",
+    "listLabel": "Telepített Mumble-bővítmények",
+    "install": "Telepítés fájlból…",
+    "dropHint": "vagy húzz ide egy .mumble_plugin fájlt",
+    "dropActive": "Húzd ide a fájlt, hogy Mumble-bővítményként telepítsd.",
+    "pickTitle": "Mumble-bővítmény telepítése",
+    "pickFilter": "Mumble-bővítmények",
+    "status": {
+      "off": "Ki",
+      "starting": "Indul",
+      "running": "Fut",
+      "incompatible": "Nem kompatibilis",
+      "cannotLoad": "Nem tölthető be",
+      "stoppedAfterCrash": "Összeomlás után leállt",
+      "notResponding": "Nem válaszol",
+      "changed": "A jóváhagyásod óta megváltozott",
+      "runningPositions": "Fut · pozíciókat szolgáltat",
+      "audioTooSlow": "Fut · hanghozzáférés kikapcsolva"
+    },
+    "statusLong": {
+      "off": "A(z) {{name}} Mumble-bővítmény ki van kapcsolva.",
+      "starting": "A(z) {{name}} Mumble-bővítmény indul.",
+      "running": "A(z) {{name}} Mumble-bővítmény fut.",
+      "incompatible": "A(z) {{name}} Mumble-bővítmény nem kompatibilis: olyan bővítményfelületre készült, amelyet a Mumcord nem kínál.",
+      "cannotLoad": "A(z) {{name}} Mumble-bővítmény nem tölthető be.",
+      "stoppedAfterCrash": "A(z) {{name}} Mumble-bővítmény összeomlás után leállt. Kikapcsolva marad, amíg újra be nem kapcsolod.",
+      "notResponding": "A(z) {{name}} Mumble-bővítmény nem válaszolt, ezért leállítottuk. Kikapcsolva marad, amíg újra be nem kapcsolod.",
+      "changed": "A(z) {{name}} Mumble-bővítmény fájlja megváltozott a jóváhagyásod óta. Addig nem indul el, amíg újra át nem nézed és jóvá nem hagyod.",
+      "runningPositions": "A(z) {{name}} Mumble-bővítmény fut és pozíciókat szolgáltat.",
+      "audioTooSlow": "A(z) {{name}} Mumble-bővítmény hanghozzáférése ki lett kapcsolva: a bővítmény túl lassú volt. A bővítmény tovább fut."
+    },
+    "announce": {
+      "installed": "A(z) {{name}} Mumble-bővítmény telepítve lett. Ki van kapcsolva.",
+      "removed": "A(z) {{name}} Mumble-bővítmény el lett távolítva."
+    },
+    "row": {
+      "details": "Részletek",
+      "turnOnAgain": "Újra bekapcsolás",
+      "tryAgain": "Próbáld újra",
+      "review": "Átnézés és jóváhagyás",
+      "remove": "Eltávolítás",
+      "author": "készítette: {{author}}",
+      "file": "Fájl: {{file}} · {{size}}",
+      "audioAgain": "Hanghozzáférés újbóli bekapcsolása"
+    },
+    "fingerprint": {
+      "label": "Ujjlenyomat",
+      "showFull": "Teljes megjelenítése",
+      "showShort": "Rövid megjelenítése",
+      "copy": "Másolás",
+      "copied": "Másolva",
+      "copyFailed": "Az ujjlenyomatot nem sikerült másolni."
+    },
+    "warning": {
+      "title": "A Mumble-bővítmények nem futnak homokozóban",
+      "intro": "A Mumble-bővítmények a hivatalos Mumble-klienshez írt programok. A Mumcord-bővítményekkel ellentétben semmilyen korlátozás nem vonatkozik rájuk: egy Mumble-bővítmény olvashatja a fájljaidat, használhatja az internetet, és láthatja, amit gépelsz, akárcsak bármely más telepített program.",
+      "advice": "A Mumcord nem tudja ellenőrizni a Mumble-bővítményeket, és nem tudja, ki készítette őket. Csak akkor telepíts Mumble-bővítményt, ha megbízol a szerzőjében, és a szerző saját oldaláról szerezted.",
+      "confirm": "Mumble-bővítmények engedélyezése"
+    },
+    "consent": {
+      "title": "Telepíted a(z) „{{name}}” Mumble-bővítményt?",
+      "file": "Fájl",
+      "version": "Verzió",
+      "size": "Méret",
+      "replaces": "Lecseréli a(z) {{version}} verziót (ujjlenyomat: {{fingerprint}})",
+      "replacesUnknownVersion": "Lecseréli a telepített verziót (ujjlenyomat: {{fingerprint}})",
+      "access": "Ez a bővítmény egy program, amely teljes hozzáféréssel rendelkezik a számítógépedhez és a rajta lévő fiókodhoz. A Mumcordban azt is láthatja, hogy kik vannak a szervereiden (nevek, csatornák, megjegyzések).",
+      "abilities": "Ezenkívül kérhet még: {{abilities}}. Ezek kikapcsolva maradnak, amíg be nem kapcsolod őket.",
+      "ability": {
+        "keyboard": "billentyűzet",
+        "audio": "hang",
+        "positional": "helyadatok",
+        "pluginMessages": "bővítményüzenetek",
+        "none": "nincs"
+      },
+      "trust": "Megbízom a bővítmény szerzőjében",
+      "install": "Telepítés",
+      "keepSettings": "A bővítmény kapcsolóinak megtartása (a régi verzióban nem létező képességek kapcsolói kikapcsolva maradnak)"
+    },
+    "error": {
+      "notAllowed": "A Mumble-bővítmények ki vannak kapcsolva. Először kapcsold be a „Mumble-bővítmények engedélyezése” beállítást.",
+      "disabledForRun": "A Mumcord a --no-mumble-plugins kapcsolóval indult. A Mumble-bővítmények használatához indítsd a Mumcordot enélkül.",
+      "unavailable": "A Mumble-bővítmények még nem állnak készen. Próbáld újra egy pillanat múlva.",
+      "unknownPlugin": "Ez a Mumble-bővítmény már nincs telepítve.",
+      "unknownToken": "Ez a fájl már nem vár a döntésedre. Válaszd ki újra a fájlt.",
+      "notDropped": "A Mumcord csak az imént ide húzott fájlt tudja olvasni. Húzd ide újra a fájlt.",
+      "unsupportedFile": "Ez a fájl nem .mumble_plugin csomag, és nem is ehhez a számítógéphez való Mumble-bővítménykönyvtár.",
+      "fileTooLarge": "Ez a fájl túl nagy egy Mumble-bővítményhez.",
+      "notAMumblePlugin": "Ez a fájl nem Mumble-bővítmény.",
+      "noVersionForThisComputer": "Ehhez a bővítményhez nincs verzió ehhez a számítógéphez",
+      "invalidId": "A fájlnév nem használható Mumble-bővítményhez. Nevezd át a fájlt, és próbáld újra.",
+      "bundleUnreadable": "A Mumble-bővítménycsomag nem olvasható. Nem érvényes .mumble_plugin fájl.",
+      "bundleTooLarge": "A Mumble-bővítménycsomag túl nagy.",
+      "bundleTooManyEntries": "A Mumble-bővítménycsomag túl sok fájlt tartalmaz.",
+      "bundleUnsafePath": "A Mumble-bővítménycsomagot elutasítottuk: nem biztonságos elérési útú fájlt tartalmaz.",
+      "bundleLink": "A Mumble-bővítménycsomagot elutasítottuk: fájl helyett hivatkozást tartalmaz.",
+      "bundleUnpackedTooLarge": "A Mumble-bővítménycsomag kicsomagolva túl nagy.",
+      "bundleManifest": "A Mumble-bővítménycsomagot elutasítottuk: a jegyzékfájlja hiányzik vagy érvénytelen.",
+      "io": "Egy Mumble-bővítményfájlt nem sikerült beolvasni vagy kiírni.",
+      "internal": "Hiba történt a Mumble-bővítményekkel. Próbáld újra."
+    },
+    "permissions": {
+      "title": "Mit tehet ez a bővítmény a Mumcordon keresztül",
+      "honest": "Ezek a kapcsolók azt szabályozzák, mit tesz a bővítmény a Mumcordon keresztül. Nem korlátozzák, mit tehet a számítógépeden.",
+      "act": "Cselekvés helyettem",
+      "actHint": "Az adásmód módosítása, emberek áthelyezése, némítás és süketítés, a megjegyzésed beállítása és a beállítások módosítása.",
+      "messages": "Bővítményüzenetek",
+      "messagesHint": "Adatok küldése más felhasználóknak és az övéik fogadása.",
+      "keyboard": "Billentyűzet",
+      "keyboardHint": "Értesülés minden lenyomott billentyűről, amíg a Mumcord fut.",
+      "keyboardUnavailable": "Ezen a rendszeren nem érhető el",
+      "positional": "Pozícióadatok",
+      "positionalHint": "A játékbeli pozíció olvasása térhatású hanghoz.",
+      "positionalNote": "A játék memóriáját olvasó bővítményeket egyes csalásgátlók megjelölhetik; szigorú csalásgátlóval rendelkező játékoknál kapcsold ki.",
+      "audio": "Hanghozzáférés",
+      "audioHint": "Hallja a mikrofonodat és mindenkit, akit te hallasz, és mindkettőt módosíthatja. Bekapcsolva 10 ms késleltetést ad hozzá.",
+      "audioTooSlow": "A hanghozzáférés ki lett kapcsolva: a bővítmény túl lassú volt"
+    },
+    "update": {
+      "available": "A bővítmény szerint frissítés érhető el",
+      "copy": "Cím másolása",
+      "copied": "Másolva",
+      "copyFailed": "A címet nem sikerült másolni.",
+      "note": "A Mumcord soha nem tölt le frissítéseket. Szerezd be magad az új fájlt, és telepítsd itt."
+    },
+    "audioConfirm": {
+      "title": "Bekapcsolod a hanghozzáférést ehhez: {{name}}?",
+      "text": "Ez a bővítmény hallani fogja a mikrofonodat és mindenkit, akit te hallasz, és mindkettőt módosíthatja.",
+      "confirm": "Hanghozzáférés bekapcsolása"
     }
   },
   "servers": {
@@ -861,6 +1140,53 @@
     "entries": "Bejegyzések: {{count}}",
     "englishNote": "A változásnapló angol nyelvű."
   },
+  "readAloud": {
+    "title": "Felolvasás",
+    "new": "Új",
+    "intro": "Felolvassa az új üzeneteket és eseményeket a rendszered beszédmotorjával. Semmi sem hagyja el a számítógépedet.",
+    "switch": "Felolvasás",
+    "checkAgain": "Újraellenőrzés",
+    "unavailable": {
+      "dispatcherMissing": "A felolvasáshoz szükség van a rendszer beszédszolgáltatására (Speech Dispatcher), amely nem található. Telepítsd a speech-dispatcher csomagot és egy hangot (például espeak-ng), majd válaszd az Újraellenőrzést.",
+      "dispatcherNoVoice": "A beszédszolgáltatás fut, de nincs hangja. Telepíts egy hangot (például espeak-ng), majd válaszd az Újraellenőrzést.",
+      "windowsNoVoice": "Nincs telepítve hang. Adj hozzá egyet a Windows Beállítások → Idő és nyelv → Beszéd alatt, majd válaszd az Újraellenőrzést.",
+      "macNoVoice": "Nincs elérhető hang. Adj hozzá egyet a Rendszerbeállítások → Kisegítő lehetőségek → Felolvasott tartalom alatt, majd válaszd az Újraellenőrzést.",
+      "notResponding": "A beszédszolgáltatás nem válaszol. A Mumcord a következő üzenetnél újra megpróbálja."
+    },
+    "whatToRead": "Mit olvasson fel",
+    "channelChat": "Csevegés a csatornámon",
+    "privateMessages": "Privát üzenetek",
+    "mentionsOnly": "Csak a rám hivatkozó üzenetek",
+    "mentionsOnlyHint": "Bekapcsolva felváltja a fenti két lehetőséget",
+    "voice": "Hang",
+    "systemDefault": "Rendszer alapértelmezése",
+    "voiceHint": "A rendszered biztosítja. Továbbiakat a rendszerbeállításokban adhatsz hozzá.",
+    "voiceMissing": "A kiválasztott hang már nincs telepítve. A Mumcord a rendszer alapértelmezését használja, amíg vissza nem tér.",
+    "voiceLanguage": "Ez a hang ezen a nyelven beszél: {{language}}. Más nyelvű üzenetek hibásan hangozhatnak.",
+    "speed": "Sebesség",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}}-szeres",
+    "volume": "Hangerő",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} százalék",
+    "senderName": "Először a feladó nevének felolvasása",
+    "senderNameHint": "„Alex: öt perc múlva találkozunk”",
+    "shortenLong": "Hosszú üzenetek rövidítése",
+    "shortenLongHint": "Felolvassa az első 300 karaktert, majd azt mondja: „és még több”",
+    "tryIt": "Kipróbálás",
+    "tryItHint": "Felolvas egy példamondatot ezekkel a beállításokkal.",
+    "test": "Teszt",
+    "footnote": "A Ne zavarjanak mód a felolvasást is elnémítja. Azoknak az üzenetei, akiket csak magadnak némítottál el, soha nem kerülnek felolvasásra. A hang a rendszer alapértelmezett kimeneti eszközén szólal meg.",
+    "joins": "Valaki belép a csatornámba vagy kilép onnan",
+    "shares": "Valaki képernyőmegosztást vagy közös nézést indít",
+    "systemMessages": "Szerver- és rendszerüzenetek",
+    "notice": {
+      "global": "A felolvasás be van kapcsolva. Bármikor leállíthatod ezzel: {{key}}.",
+      "focused": "A felolvasás be van kapcsolva. Bármikor leállíthatod ezzel: {{key}}, amíg a Mumcord van előtérben. Mindenhol működő billentyűt a Beállítások → Gyorsbillentyűk alatt adhatsz meg.",
+      "noKey": "A felolvasás be van kapcsolva. A leállításhoz adj meg egy billentyűt a Beállítások → Gyorsbillentyűk alatt."
+    },
+    "screenReader": "Fut egy képernyőolvasó. A Mumcord minden üzenetet csak egyszer olvas fel, az itt választott hanggal."
+  },
   "dnd": {
     "title": "Ne zavarjanak",
     "label": "Ne zavarjanak",
@@ -952,6 +1278,7 @@
     },
     "mode": "Ha frissítés található",
     "modeHint": "A frissítéseket telepítés előtt mindig ellenőrizzük és hitelesítjük.",
+    "companionsHint": "Azokon a szervereken, amelyeket te adminisztrálsz, a Mumcord a Mumbot és a Mumpeer új verzióit is keresi.",
     "modeAuto": "Automatikus letöltés",
     "modeNotify": "Csak értesítés",
     "modeOff": "Ki",
@@ -1116,8 +1443,12 @@
       "switchChannel": "Váltás csatornára…",
       "previousChannel": "Vissza az előző csatornára",
       "toggleMemberColumn": "Tagoszlop megjelenítése / elrejtése",
+      "togglePositional": "Térhatású hang váltása",
+      "openPositionalViewer": "Térhatású hang nézetének megnyitása",
       "openQuickSettings": "Gyorsbeállítások megnyitása",
-      "openMumcord": "Mumcord megnyitása"
+      "openMumcord": "Mumcord megnyitása",
+      "toggleRecording": "Felvétel indítása / leállítása",
+      "stopReading": "Felolvasás leállítása"
     },
     "pushToTalkHint": "Küld, amíg a billentyűk lenyomva vannak",
     "pushToTalkOff": "Akkor használatos, ha a beszédmód push-to-talk",
@@ -1371,5 +1702,57 @@
     "linkPreviewsOnDiskHint": "Kikapcsolva az előnézetek csak a memóriában maradnak erre a munkamenetre.",
     "pluginRegistryCache": "Bővítményregiszter másolatának tárolása a lemezen",
     "pluginRegistryCacheHint": "Kikapcsolva mindig újra letölti a regisztert."
+  },
+  "recording": {
+    "defaults": "Alapértelmezések",
+    "mode": {
+      "label": "Mód",
+      "hint": "Felvétel indításakor használatos. A személyenkénti fájlok azonos hosszúságú, külön sávokat adnak vágáshoz.",
+      "mixed": "Kevert fájl",
+      "perPerson": "Személyenként egy fájl"
+    },
+    "format": {
+      "label": "Formátum",
+      "hint": "Az Opus kicsi; a WAV veszteségmentes és nagy.",
+      "opus": "Opus (kicsi)",
+      "wav": "WAV (veszteségmentes, nagy)"
+    },
+    "folder": {
+      "label": "Mappa",
+      "browse": "Tallózás…",
+      "choose": "Válaszd ki a felvételek mappáját"
+    },
+    "ask": "Rákérdezés minden felvétel előtt",
+    "askHint": "Az indítási párbeszédablak megjelenítése minden alkalommal",
+    "hotkey": "Gyorsbillentyű",
+    "hotkeyAction": "Felvétel indítása / leállítása",
+    "hotkeyHint": "A Gyorsbillentyűk között állíthatod be",
+    "noHotkey": "Nincs beállítva",
+    "changeHotkey": "Módosítás a Gyorsbillentyűk között",
+    "privacy": "A felvételek ezen a számítógépen maradnak. A szerveren mindenki egy REC jelölést lát a neved mellett, amíg felveszel."
+  },
+  "remoteControl": {
+    "title": "Távirányítás",
+    "allow": "Távirányítás engedélyezése",
+    "allowHint": "Lehetővé teszi, hogy a számítógépen futó, a te felhasználói fiókod alatt működő más programok parancsokat küldjenek a Mumcordnak – például egy asztali gyorsbillentyű, egy gombdoboz vagy egy szkript. Soha nem hálózaton keresztül.",
+    "microphone": "A távparancsok megnyithatják a mikrofont",
+    "microphoneHint": "Szükséges a „némítás feloldása”, a „süketítés feloldása” és a kívülről érkező Push-to-talk használatához. Enélkül a távparancsok elnémíthatnak és megsüketíthetnek, de soha nem tehetnek hallhatóvá.",
+    "talkLimit": "Távoli Push-to-talk leállítása ennyi idő után:",
+    "talkLimitHint": "Megvéd, ha a „stop” parancs soha nem érkezik meg.",
+    "notice": "Értesítés megjelenítése, ha egy távparancs megnyitja a mikrofont",
+    "needsAllow": "Először kapcsold be a „Távirányítás engedélyezése” beállítást",
+    "commandLineReady": "Parancssor: kész",
+    "commandLineUnavailable": "Parancssor: nem érhető el",
+    "dbusReady": "D-Bus: kész",
+    "dbusUnavailable": "D-Bus: nem érhető el",
+    "docs": "Hogyan használható",
+    "docsLabel": "A távvezérlés használata, a böngészőben nyílik meg",
+    "seconds_one": "{{value}} másodperc",
+    "seconds_other": "{{value}} másodperc",
+    "minutes_one": "{{value}} perc",
+    "minutes_other": "{{value}} perc",
+    "noticeUnmuted": "A mikrofon némítását egy távparancs feloldotta",
+    "noticeUndeafened": "A süketítést egy távparancs feloldotta",
+    "noticeTalkLimit": "A távoli Push-to-talk leállt {{duration}} után"
   }
 }

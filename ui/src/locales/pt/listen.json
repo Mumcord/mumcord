@@ -1,0 +1,54 @@
+{
+  "menu": {
+    "listen": "Ouvir o canal",
+    "listenHint": "Ouvir vozes sem entrar",
+    "stop": "Deixar de ouvir",
+    "stopHint": "A ouvir este canal",
+    "denied": "O servidor não permite que ouças este canal",
+    "tooOld": "Requer um servidor mais recente"
+  },
+  "header": {
+    "listen": "Ouvir",
+    "listening": "A ouvir"
+  },
+  "pill": {
+    "label": "A ouvir {{channel}}, volume {{percent}} por cento, abrir volume",
+    "labelMuted": "A ouvir {{channel}}, silenciado, abrir volume",
+    "paused": "Em pausa – a voz não está ativa neste servidor"
+  },
+  "volume": {
+    "title": "Volume",
+    "menuTitle": "Volume de escuta",
+    "label": "Volume de escuta de {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} por cento",
+    "muted": "Silenciado"
+  },
+  "lower": {
+    "label": "Baixar enquanto o meu canal fala",
+    "hint": "Desce para {{percent}} % enquanto alguém fala em {{own}} e depois volta a subir.",
+    "hintNoVoice": "Desce para {{percent}} % enquanto alguém fala no teu canal de voz e depois volta a subir."
+  },
+  "popover": {
+    "title": "A ouvir {{channel}}",
+    "body": "Ouves este canal. A tua voz permanece em {{own}}.",
+    "bodyNoVoice": "Ouves este canal. A tua voz não é enviada para ele.",
+    "visible": "As pessoas desse canal podem ver que estás a ouvir.",
+    "stop": "Deixar de ouvir"
+  },
+  "toast": {
+    "failedTitle": "Não é possível ouvir {{channel}}",
+    "denied": "O servidor não permite que ouças este canal.",
+    "limitTitle": "Limite de escuta atingido",
+    "limit": "Não podes ouvir mais canais neste servidor. Deixa primeiro de ouvir outro canal.",
+    "tooOld": "Este servidor é demasiado antigo para ouvir canais (é necessária a versão 1.4 ou posterior).",
+    "notConnected": "Não estás ligado ao servidor.",
+    "generic": "Não foi possível ouvir este canal. Tenta novamente.",
+    "endedTitle": "Deixaste de ouvir {{channel}}",
+    "ended": "O canal já não existe ou o servidor já não permite que o ouças.",
+    "restoreTitle": "Escuta não retomada",
+    "restore_one": "Não foi possível retomar a escuta de {{count}} canal.",
+    "restore_many": "Não foi possível retomar a escuta de {{count}} de canais.",
+    "restore_other": "Não foi possível retomar a escuta de {{count}} canais."
+  }
+}

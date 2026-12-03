@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Pokreni snimanje",
+    "startWithKey": "Pokreni snimanje ({{key}})"
+  },
+  "menu": {
+    "start": "Pokreni snimanje…",
+    "startHint": "Miješana datoteka ili jedna datoteka po osobi",
+    "stop": "Zaustavi snimanje"
+  },
+  "notInVoice": "Pridruži se glasovnom kanalu za snimanje.",
+  "notAllowed": "Ovaj poslužitelj ne dopušta snimanje.",
+  "lowSpace": "U mapi sa snimkama nema dovoljno slobodnog prostora.",
+  "folderError": "Mapa sa snimkama ne može se koristiti: {{reason}}",
+  "alreadyRecording": "Snimanje je već u tijeku.",
+  "strip": {
+    "label": "Snimanje",
+    "stop": "Zaustavi",
+    "slowDisk": "Dio zvuka nije mogao biti spremljen: disk je prespor.",
+    "reconnecting": "Ponovno povezivanje…",
+    "tooManyPeople": "Previše ljudi: zasebno se snima samo prvih 32."
+  },
+  "dialog": {
+    "title": "Snimi ovaj poziv",
+    "subtitle": "Snimka se sprema samo na ovom računalu. Ništa se ne prenosi.",
+    "formatAndFolder": "Format i mapa",
+    "visibility": "Svi na ovom poslužitelju vide oznaku REC pokraj tvog imena dok snimaš. Reci to drugima i zatraži njihov pristanak ondje gdje to zakon traži.",
+    "cancel": "Odustani",
+    "start": "Pokreni snimanje"
+  },
+  "mode": {
+    "label": "Način snimanja",
+    "mixed": "Miješana datoteka",
+    "mixedHint": "Svi u jednoj datoteci, kao obična snimka poziva",
+    "perPerson": "Jedna datoteka po osobi",
+    "perPersonHint": "Zasebne trake, dobre za montažu podcasta"
+  },
+  "format": {
+    "label": "Format",
+    "opus": "Opus (malen)",
+    "wav": "WAV (bez gubitaka, velik)"
+  },
+  "size": {
+    "mixed": "Otprilike {{mb}} MB na sat.",
+    "perPerson": "Otprilike {{mb}} MB na sat za svaku osobu."
+  },
+  "folder": {
+    "label": "Mapa",
+    "browse": "Pregledaj…",
+    "choose": "Odaberi mapu za snimke",
+    "useDefault": "Koristi zadanu mapu"
+  },
+  "notice": {
+    "title": "Prije tvoje prve snimke",
+    "local": "Snimke se spremaju samo na ovom računalu i nikad se ne prenose.",
+    "visible": "Dok snimaš, svi na ovom poslužitelju vide oznaku REC pokraj tvog imena.",
+    "consent": "U mnogim zemljama trebaš pristanak osoba koje snimaš, a dijeljenje snimke može imati vlastita pravila. Mumcord ti ne može reći što vrijedi za tebe. Ako nisi siguran/a, pitaj sve prije početka.",
+    "confirm": "Razumijem"
+  },
+  "saved": {
+    "title": "Snimka spremljena",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Spremljeno u dijelovima: {{count}}, jer se WAV datoteke dijele na 3,9 GB.",
+    "people": "Spremljene datoteke: {{count}}, jedna po osobi.",
+    "lowSpace": "Snimanje je zaustavljeno jer je disk gotovo pun. Snimka je spremljena.",
+    "writeError": "Snimanje je zaustavljeno: {{reason}}. Dosad snimljeni dio je u mapi.",
+    "serverRefused": "Poslužitelj ne dopušta snimanje. Dosadašnja snimka je spremljena.",
+    "openFolder": "Otvori mapu",
+    "dismiss": "Odbaci"
+  },
+  "repaired": {
+    "title": "Snimka popravljena",
+    "text": "Snimka od {{date}} je prekinuta i popravljena."
+  },
+  "failed": {
+    "title": "Snimanje nije pokrenuto"
+  },
+  "announce": {
+    "started": "Snimanje je pokrenuto",
+    "stopped": "Snimanje je zaustavljeno. Spremljeno u {{folder}}."
+  }
+}

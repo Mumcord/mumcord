@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Pradėti įrašymą",
+    "startWithKey": "Pradėti įrašymą ({{key}})"
+  },
+  "menu": {
+    "start": "Pradėti įrašymą…",
+    "startHint": "Bendras failas arba po failą kiekvienam asmeniui",
+    "stop": "Sustabdyti įrašymą"
+  },
+  "notInVoice": "Prisijunk prie balso kanalo, kad galėtum įrašyti.",
+  "notAllowed": "Šis serveris neleidžia įrašyti.",
+  "lowSpace": "Įrašų aplanke nepakanka laisvos vietos.",
+  "folderError": "Įrašų aplanko naudoti negalima: {{reason}}",
+  "alreadyRecording": "Įrašymas jau vyksta.",
+  "strip": {
+    "label": "Įrašymas",
+    "stop": "Sustabdyti",
+    "slowDisk": "Dalis garso negalėjo būti išsaugota: diskas per lėtas.",
+    "reconnecting": "Jungiamasi iš naujo…",
+    "tooManyPeople": "Per daug žmonių: atskirai įrašomi tik pirmieji 32."
+  },
+  "dialog": {
+    "title": "Įrašyti šį skambutį",
+    "subtitle": "Įrašas išsaugomas tik šiame kompiuteryje. Niekas neįkeliama.",
+    "formatAndFolder": "Formatas ir aplankas",
+    "visibility": "Visi šiame serveryje mato REC žymą prie tavo vardo, kol įrašai. Pasakyk kitiems ir paprašyk jų sutikimo ten, kur to reikalauja įstatymai.",
+    "cancel": "Atšaukti",
+    "start": "Pradėti įrašymą"
+  },
+  "mode": {
+    "label": "Įrašymo režimas",
+    "mixed": "Bendras failas",
+    "mixedHint": "Visi viename faile, kaip įprastas skambučio įrašas",
+    "perPerson": "Po failą kiekvienam asmeniui",
+    "perPersonHint": "Atskiri takeliai, patogu montuoti tinklalaides"
+  },
+  "format": {
+    "label": "Formatas",
+    "opus": "Opus (mažas)",
+    "wav": "WAV (be nuostolių, didelis)"
+  },
+  "size": {
+    "mixed": "Apie {{mb}} MB per valandą.",
+    "perPerson": "Apie {{mb}} MB per valandą kiekvienam asmeniui."
+  },
+  "folder": {
+    "label": "Aplankas",
+    "browse": "Naršyti…",
+    "choose": "Pasirink įrašų aplanką",
+    "useDefault": "Naudoti numatytąjį aplanką"
+  },
+  "notice": {
+    "title": "Prieš pirmąjį įrašymą",
+    "local": "Įrašai išsaugomi tik šiame kompiuteryje ir niekada neįkeliami.",
+    "visible": "Kol įrašai, visi šiame serveryje mato REC žymą prie tavo vardo.",
+    "consent": "Daugelyje šalių reikia žmonių, kuriuos įrašai, sutikimo, o įrašo bendrinimui gali galioti atskiros taisyklės. Mumcord negali pasakyti, kas taikoma tau. Kai abejoji, paklausk visų prieš pradėdamas.",
+    "confirm": "Suprantu"
+  },
+  "saved": {
+    "title": "Įrašas išsaugotas",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Išsaugota dalimis: {{count}}, nes WAV failai skaidomi ties 3,9 GB.",
+    "people": "Išsaugota failų: {{count}}, po vieną kiekvienam asmeniui.",
+    "lowSpace": "Įrašymas sustojo, nes diskas beveik pilnas. Įrašas išsaugotas.",
+    "writeError": "Įrašymas sustojo: {{reason}}. Iki šiol įrašyta dalis yra aplanke.",
+    "serverRefused": "Serveris neleidžia įrašyti. Iki šiol įrašytas įrašas išsaugotas.",
+    "openFolder": "Atidaryti aplanką",
+    "dismiss": "Paslėpti"
+  },
+  "repaired": {
+    "title": "Įrašas pataisytas",
+    "text": "{{date}} įrašas buvo nutrauktas ir pataisytas."
+  },
+  "failed": {
+    "title": "Įrašymas nepradėtas"
+  },
+  "announce": {
+    "started": "Įrašymas pradėtas",
+    "stopped": "Įrašymas sustabdytas. Išsaugota: {{folder}}."
+  }
+}

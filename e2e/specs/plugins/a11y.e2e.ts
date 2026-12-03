@@ -59,6 +59,10 @@ async function checkPluginSettings(theme: string): Promise<void> {
     await pluginTab(name).click();
     await browser.waitUntil(async () => (await pluginTab(name).getAttribute("aria-selected")) === "true");
     await browser.pause(500);
+    // The installs above leave the panel scrolled, which tucks the page's Reset button under the
+    // dialog header. It is clipped there and cannot be hit, but axe's target-size rule ignores the
+    // clipping and reports it as covering Close. Scan each tab from the top, as a user opens it.
+    await browser.execute(() => document.querySelector(".settings__panel")?.scrollTo(0, 0));
     await check(`${theme}-settings-${name}`, [".overlay__dialog"]);
   }
 }

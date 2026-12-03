@@ -25,6 +25,18 @@ where
     args.into_iter().any(|arg| arg.as_ref() == FLAG)
 }
 
+/// Flag for a start without the window (FR-23.33), for scripts that start Mumcord themselves.
+pub const HIDDEN_FLAG: &str = "--hidden";
+
+/// Whether these program arguments ask for a start without the window.
+pub fn launched_hidden<I>(args: I) -> bool
+where
+    I: IntoIterator,
+    I::Item: AsRef<OsStr>,
+{
+    args.into_iter().any(|arg| arg.as_ref() == HIDDEN_FLAG)
+}
+
 /// A start at login with "Start minimized" on keeps the window hidden. A manual start always
 /// shows it, and so does a stale entry the user already turned off.
 pub fn start_hidden(launched_at_login: bool, settings: &store::Settings) -> bool {
@@ -283,6 +295,14 @@ mod tests {
         assert!(launched_at_login(["mumcord", FLAG]));
         assert!(!launched_at_login(["mumcord"]));
         assert!(!launched_at_login(["mumcord", "mumble://host"]));
+    }
+
+    #[test]
+    fn the_hidden_flag_is_recognised_only_exactly() {
+        assert!(launched_hidden(["mumcord", "--hidden"]));
+        assert!(launched_hidden(["--hidden", "mumble://example.org/"]));
+        assert!(!launched_hidden(["mumcord"]));
+        assert!(!launched_hidden(["mumcord", "--hidden=no", "--autostart"]));
     }
 
     #[test]

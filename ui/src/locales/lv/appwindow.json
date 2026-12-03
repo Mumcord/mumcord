@@ -30,9 +30,20 @@
   "updateCheck": {
     "title": "Meklēt jaunas versijas?",
     "description": "Mumcord var regulāri pajautāt GitHub, vai ir jaunāka versija, un tev par to paziņot. Bez tavas piekrišanas nekas netiek lejupielādēts vai instalēts, un netiek sūtīts nekas, izņemot pašu pieprasījumu un lietotnes nosaukumu un versiju. To vari vēlāk mainīt iestatījumos.",
+    "companions": "Serveros, kurus administrē, Mumcord pārbauda arī jaunas Mumbot un Mumpeer versijas.",
     "no": "Nē",
     "yes": "Jā",
     "failed": "Neizdevās. Mēģini vēlreiz."
+  },
+  "companionNotice": {
+    "titleOne": "Pieejams {{product}} atjauninājums serverim \"{{server}}\"",
+    "titleMany": "Pieejami atjauninājumi serverim \"{{server}}\"",
+    "titleSecurityOne": "Pieejams {{product}} drošības atjauninājums serverim \"{{server}}\"",
+    "titleSecurityMany": "Pieejami drošības atjauninājumi serverim \"{{server}}\"",
+    "line": "Darbojas {{product}} {{running}}. Pieejams {{latest}}.",
+    "lineSecurity": "Darbojas {{product}} {{running}}. {{latest}} novērš drošības problēmu.",
+    "reason": "Tu to redzi, jo vari administrēt šo serveri.",
+    "dismiss": "Skaidrs"
   },
   "directConsent": {
     "title": "Atļaut tiešos savienojumus?",

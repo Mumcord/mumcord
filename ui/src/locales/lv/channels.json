@@ -37,8 +37,10 @@
     "suppressed": "apslāpēts (šeit nevar runāt)",
     "localMuted": "tev apklusināts",
     "unregistered": "nereģistrēts",
-    "prioritySpeaker": "prioritārs runātājs"
+    "prioritySpeaker": "prioritārs runātājs",
+    "recording": "ieraksta"
   },
+  "recMark": "REC",
   "mumcordBadge": "Izmanto Mumcord",
   "botBadge": "Bots",
   "bots": {
@@ -65,7 +67,8 @@
     "nowGaming": "Spēlē {{game}}",
     "weakConnection": "Vājš savienojums – augsts ping vai pakešu zudums",
     "positional": "Pozicionālā skaņa ir aktīva",
-    "prioritySpeaker": "Prioritārs runātājs – dzirdams pāri visiem"
+    "prioritySpeaker": "Prioritārs runātājs – dzirdams pāri visiem",
+    "recording": "Ieraksta"
   },
   "announce": {
     "joined": "{{name}} pievienojās tavam kanālam",

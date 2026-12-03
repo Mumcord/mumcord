@@ -18,7 +18,8 @@
     "hotkeys": "Īsinājumtaustiņi",
     "plugins": "Spraudņi",
     "screenSharing": "Ekrāna kopīgošana",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Ierakstīšana"
   },
   "sectionDescriptions": {
     "general": "Palaišana, valoda, atjauninājumi un pieejamība.",
@@ -33,7 +34,8 @@
     "about": "Versija, atbalsts un iestatīšanas vednis.",
     "plugins": "Spraudņi darbojas izolētā vidē un saņem tikai to, ko tu atļauj. Tie nekad neredz tavu audio, failus vai sertifikātu.",
     "screenSharing": "Ekrāna kopīgošanas kvalitāte, kodeks un aparatūra. Skatītāji vienmēr redz to, ko izvēlies pirms sākšanas.",
-    "camera": "Tava kamera, fona efekti un tas, kā tu redzi citu kameras. Kameras kopīgošanai nepieciešams serveris ar mumpeer releju."
+    "camera": "Tava kamera, fona efekti un tas, kā tu redzi citu kameras. Kameras kopīgošanai nepieciešams serveris ar mumpeer releju.",
+    "recording": "Noklusējumi zvanu ierakstīšanai šajā datorā."
   },
   "breadcrumb": "Iestatījumi / {{section}}",
   "moreInfo": "Papildinformācija: {{topic}}",
@@ -53,7 +55,11 @@
     "externalContent": "iegulumi attēli priekšskatījumi",
     "fileSharing": "faili sūtīt saņemt lejupielādēt saglabāt mape pielikums zip",
     "screenSharing": "ekrāna kopīgošana kvalitāte izšķirtspēja fps kodeks AV1 VP9 kodētājs grafiskā karte",
-    "camera": "kamera tīmekļa kamera video fons izpludināšana virtuālais fons spoguļot paša skats"
+    "camera": "kamera tīmekļa kamera video fons izpludināšana virtuālais fons spoguļot paša skats",
+    "echoReference": "atbalss mūzika skaļruņi citas lietotnes sistēmas skaņa loopback",
+    "recording": "ierakstīt ierakstīšana zvans aplāde podkāsts saglabāt audio fails opus wav",
+    "readAloud": "lasīšana skaļi runa balss teksta pārvēršana runā ekrāna lasītājs TTS text to speech",
+    "remoteControl": "tālvadība komandrinda rpc skripts Stream Deck"
   },
   "search": {
     "label": "Meklēt iestatījumos",
@@ -186,6 +192,9 @@
     "duckingHint": "Kopīgās skatīšanās video un ekrāna kopīgošanas skaņa kļūst klusāka, kamēr kāds tavā balss kanālā runā.",
     "duckingLevel": "Samazināts skaļums",
     "duckingLevelValue": "{{percent}} %",
+    "listenedChannels": "Klausītie kanāli",
+    "listenLevel": "Līmenis, kamēr manā kanālā runā",
+    "listenLevelHint": "Klausītie kanāli, kuriem ieslēgts „Klusināt, kamēr manā kanālā runā“, samazinās līdz šai sava skaļuma daļai.",
     "lowLatency": "Zemas aizkaves režīms",
     "lowLatencyHint": "Lai kopā spēlētu mūziku reāllaikā",
     "lowLatencyWarningTitle": "Ātrums uz noturības rēķina",
@@ -238,6 +247,20 @@
     "detectorHint": "Balss aktivizācija atpazīst runu ar RNNoise modeli; tā nemaina tavu audio.",
     "echoCancellation": "Atbalss slāpēšana",
     "echoCancellationHint": "Neļauj citiem dzirdēt pašiem sevi, kad tu izmanto skaļruņus.",
+    "echoReference": "Noņemt arī citu lietotņu skaņu",
+    "echoReferenceHint": "Neļauj mūzikai, video un spēlēm, kas skan tavos skaļruņos, nonākt tavā mikrofonā. Mumcord klausās tava datora skaņu tikai tāpēc, lai to atņemtu. Tā nekad netiek sūtīta, ierakstīta vai saglabāta. Ar austiņām tas nav vajadzīgs.",
+    "echoReferenceStatus": {
+      "active": "Aktīvs",
+      "startsOnConnect": "Sāks darboties, kad izveidosi savienojumu",
+      "fallback": "Pašlaik nedarbojas. Tiek noņemta tikai paša Mumcord skaņa. Mumcord turpina mēģināt.",
+      "permissionNeeded": "macOS to vēl nav atļāvis.",
+      "needsEchoCancellation": "Nepieciešama atbalss slāpēšana.",
+      "lowLatency": "Nav pieejams zemas aizkaves režīmā.",
+      "noPipewire": "Nepieciešams PipeWire. Ar austiņām tev tas nav vajadzīgs.",
+      "osTooOld": "Nepieciešams macOS 14.2 vai jaunāks. Ar austiņām tev tas nav vajadzīgs.",
+      "freebsd": "Nav pieejams sistēmā FreeBSD. Ar austiņām tev tas nav vajadzīgs.",
+      "unsupported": "Šajā sistēmā vēl nav pieejams. Ar austiņām tev tas nav vajadzīgs."
+    },
     "autoGain": "Automātiskais skaļums",
     "connecting": "Savienošanās",
     "connectMuted": "Savienoties ar apklusinātu mikrofonu, līdz pievienojos kanālam",
@@ -321,7 +344,8 @@
       "savedStatus": "Saglabāts.",
       "nameMissing": "Piešķir mērķim nosaukumu.",
       "receiversMissing": "Izvēlies vismaz vienu cilvēku vai kanālu."
-    }
+    },
+    "useRemoteControl": "Tava darbvirsma nepiedāvā lietotnēm globālus īsinājumtaustiņus. Tā vietā vari piesaistīt darbvirsmas īsinājumtaustiņu Mumcord tālvadībai."
   },
   "history": {
     "title": "Ziņu vēsture",
@@ -434,7 +458,9 @@
     "announcements": "Ekrāna lasītāja paziņojumi",
     "announcementsHint": "Tavs ekrāna lasītājs nolasa notikumus, piemēram, kad cilvēki pievienojas, aiziet vai sāk runāt.",
     "skipLinks": "Izlaišanas saites",
-    "skipLinksHint": "Saites loga sākumā, kas pēc Tab nospiešanas pārlec tieši uz tērzēšanu vai kanālu sarakstu."
+    "skipLinksHint": "Saites loga sākumā, kas pēc Tab nospiešanas pārlec tieši uz tērzēšanu vai kanālu sarakstu.",
+    "readAloud": "Lasīšana skaļi — Mumcord var nolasīt ziņas un notikumus ar sistēmas balsi.",
+    "openReadAloud": "Atvērt lasīšanas skaļi iestatījumus"
   },
   "language": {
     "title": "Valoda",
@@ -682,23 +708,279 @@
     "sourceGame": "Pozīcijas no: {{source}} – {{game}}",
     "source": "Pozīcijas no: {{source}}",
     "none": "Spēle netiek atpazīta",
-    "betaHint": "Rezultāti ir atkarīgi no spēles un tās spraudņu atbalsta."
+    "betaHint": "Rezultāti ir atkarīgi no spēles un tās spraudņu atbalsta.",
+    "showViewer": "Rādīt skatu",
+    "changeHotkey": "Mainīt…",
+    "announceOn": "Pozicionālā skaņa ieslēgta",
+    "announceOff": "Pozicionālā skaņa izslēgta",
+    "viewer": {
+      "title": "Pozicionālā skaņa",
+      "close": "Aizvērt skatu",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "Tuvumā · {{inRange}} no {{total}} sasniedzamības robežās",
+      "direction": {
+        "ahead": "priekšā",
+        "aheadRight": "priekšā pa labi",
+        "right": "pa labi",
+        "behindRight": "aiz muguras pa labi",
+        "behind": "aiz muguras",
+        "behindLeft": "aiz muguras pa kreisi",
+        "left": "pa kreisi",
+        "aheadLeft": "priekšā pa kreisi"
+      },
+      "height": {
+        "above": "{{direction}}, augšā",
+        "below": "{{direction}}, lejā"
+      },
+      "talking": "Runā · {{direction}}",
+      "stale": "{{direction}} · Pēdējo reizi dzirdēts pirms {{seconds}} s",
+      "outOfRange": "Ārpus sasniedzamības",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Tu",
+      "front": "Priekša",
+      "orientation": "Kartes orientācija",
+      "facingUp": "Skatiens uz augšu",
+      "northUp": "Ziemeļi augšā",
+      "range": "Sasniedzamība: pilns skaļums līdz {{min}} m, klusums aiz {{max}} m",
+      "legendCone": "Konuss = tavs skatiens",
+      "legendRing": "Gredzens = runā",
+      "off": "Pozicionālā skaņa ir izslēgta",
+      "turnOn": "Ieslēgt",
+      "waiting": "Gaida spēli ar Mumble Link",
+      "waitingHint": "Palaid spēli, kas atbalsta Mumble Link vai Mumble spēļu spraudni. Pozīcijas parādīsies šeit, tiklīdz spēle tās kopīgos.",
+      "gamePlugins": "Spēļu spraudņi…",
+      "learnGames": "Uzzini, kuras spēles darbojas",
+      "nobody": "Nevienam tuvumā vēl nav pozīcijas. Citu pozīcijas pienāk, kamēr viņi runā.",
+      "notConnected": "Nav savienojuma ar balss serveri.",
+      "mapSummary_zero": "Karte ar {{count}} cilvēkiem ap tevi. Sarakstā ir tā pati informācija.",
+      "mapSummary_one": "Karte ar {{count}} cilvēku ap tevi. Sarakstā ir tā pati informācija.",
+      "mapSummary_other": "Karte ar {{count}} cilvēkiem ap tevi. Sarakstā ir tā pati informācija.",
+      "details": {
+        "title": "Informācija",
+        "avatarPosition": "Tava pozīcija",
+        "avatarDirection": "Tavs virziens",
+        "cameraPosition": "Kameras pozīcija",
+        "cameraDirection": "Kameras virziens",
+        "context": "Spēles konteksts",
+        "identity": "Spēles identitāte"
+      },
+      "a11y": {
+        "talking": "runā",
+        "metres_zero": "{{count}} metru",
+        "metres_one": "{{count}} metrs",
+        "metres_other": "{{count}} metri",
+        "underOneMetre": "mazāk nekā 1 metrs",
+        "stale_zero": "pēdējo reizi dzirdēts pirms {{count}} sekundēm",
+        "stale_one": "pēdējo reizi dzirdēts pirms {{count}} sekundes",
+        "stale_other": "pēdējo reizi dzirdēts pirms {{count}} sekundēm",
+        "outOfRange": "{{name}}, ārpus sasniedzamības, vairāk nekā {{max}} metru"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Spēļu spraudņi",
-    "explanation": "Spēles pasaka Mumcord, kur tu atrodies, izmantojot Mumble Link vai oficiālos Mumble spēļu spraudņus. Mumcord atrod spraudņus savā spraudņu mapē un esošā Mumble instalācijā. Ieslēdz tikai to spēļu spraudņus, kuras spēlē.",
+    "explanation": "Spēles pasaka Mumcord, kur tu atrodies, izmantojot Mumble Link vai oficiālos Mumble spēļu spraudņus. Mumcord atrod spraudņu failus savā spraudņu mapē un esošā Mumble instalācijā, tos nepalaižot. Katrs fails vienreiz lūdz tavu apstiprinājumu, pirms tas pirmo reizi tiek palaists, un spraudņi darbojas savā palīgprocesā tikai tad, kad ir ieslēgta telpiskā skaņa.",
     "antiCheat": "Spēļu spraudņi nolasa spēles atmiņu. Dažas pretkrāpšanās sistēmas to var atzīmēt; izslēdz spraudņus spēlēm ar stingru pretkrāpšanās aizsardzību.",
     "loading": "Meklē spēļu spraudņus…",
     "none": "Spēļu spraudņi netika atrasti. Instalē Mumble vai nokopē spraudņu failus Mumcord spraudņu mapē.",
     "loadFailed": "Spēļu spraudņus neizdevās uzskaitīt.",
     "switchFailed": "Spēles spraudni neizdevās pārslēgt.",
     "version": "Versija {{version}}",
-    "active": "Piegādā pozīcijas",
-    "problem": {
-      "incompatible": "Nav saderīgs ar Mumcord.",
-      "initFailed": "Neizdevās startēt.",
-      "unsupported": "Nav pieejams šajā sistēmā.",
-      "failed": "Apturēts kļūdas dēļ. Izslēdz un ieslēdz to atkal, lai mēģinātu vēlreiz."
+    "listLabel": "Šajā datorā atrastie spēļu spraudņi",
+    "folderKind": {
+      "mumcord": "Mumcord spēļu spraudņu mape",
+      "userMumble": "Tava Mumble mape",
+      "mumbleInstallation": "Mumble instalācija",
+      "mumbleInstallationProtected": "Mumble instalācija, aizsargāta"
+    },
+    "state": {
+      "deliveringPositions": "Piegādā pozīcijas",
+      "needsConfirmation": "Nepieciešams tavs apstiprinājums",
+      "changed": "Mainīts pēc tavas apstiprināšanas",
+      "incompatible": "Nesaderīgs",
+      "cannotLoad": "Nevar ielādēt",
+      "stoppedAfterCrash": "Apturēts pēc avārijas",
+      "notResponding": "Neatbild",
+      "managedElsewhere": "Pārvaldāms sadaļā Spraudņi → Mumble spraudņi"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} nodod pozīcijas telpiskajai skaņai.",
+      "needsConfirmation": "{{name}} vēl nekad nav darbojies. To ieslēdzot, tu vispirms apstiprini tā failu.",
+      "changed": "{{name}} fails ir mainījies kopš tava apstiprinājuma. To ieslēdzot, tu apstiprini jauno failu.",
+      "incompatible": "{{name}} ir veidots spraudņu saskarnei, ko Mumcord neatbalsta.",
+      "cannotLoad": "{{name}} nevar ielādēt: trūkst nepieciešamas bibliotēkas, failam ir nepareizs formāts vai spraudnis nevarēja startēt.",
+      "stoppedAfterCrash": "{{name}} apstājās pēc avārijas un tika izslēgts. Mumcord un tava saruna turpināja darboties.",
+      "notResponding": "{{name}} pārstāja atbildēt un tika apturēts. Tas tika izslēgts.",
+      "managedElsewhere": "{{name}} ir instalēts kā Mumble spraudnis un tiek pārvaldīts sadaļā Spraudņi → Mumble spraudņi."
+    },
+    "updatedByInstallation": "Atjaunināja tava Mumble instalācija",
+    "row": {
+      "details": "Detaļas",
+      "folder": "Mape: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Tu apstiprināji šo failu.",
+      "carriedOver": "Pārnests no laika pirms atjauninājuma.",
+      "followedProtectedUpdate": "Atjaunināja tava Mumble instalācija."
+    },
+    "consent": {
+      "title": "Vai ieslēgt spēles spraudni “{{id}}”?",
+      "file": "Fails",
+      "folder": "Mape",
+      "size": "Izmērs",
+      "access": "Spēļu spraudņi ir programmas, kas rakstītas oficiālajam Mumble klientam. Tie nedarbojas smilškastē: šis var darīt visu, ko var tevis instalēta programma. Mumcord to palaiž atsevišķā palīgprocesā un nodod tam tikai darbojošos programmu sarakstu, lai tas atrastu savu spēli un nolasītu tajā tavu pozīciju.",
+      "antiCheat": "Dažas krāpšanās novēršanas sistēmas atzīmē spraudņus, kas lasa spēļu atmiņu.",
+      "trust": "Es uzticos šī faila izcelsmei",
+      "turnOn": "Ieslēgt",
+      "failed": "Spēles spraudni neizdevās ieslēgt. Iespējams, tā fails ir mainījies; aizver šo logu un mēģini vēlreiz."
+    },
+    "notice": {
+      "text": "Spēļu spraudņi tagad darbojas savā palīgprocesā, tāpēc bojāts spraudnis vairs nevar aizvērt Mumcord. Tevis ieslēgtie spraudņi turpina darboties. Jauni un mainīti spraudņu faili vispirms lūdz tavu apstiprinājumu.",
+      "gotIt": "Skaidrs"
+    },
+    "disabledForRun": "Mumcord tika palaists ar --no-mumble-plugins. Šajā palaišanas reizē nedarbojas neviens spēles spraudnis.",
+    "mumblePluginsHint": "Citi Mumble spraudņi, kas dara vairāk nekā pozicionālā skaņa, ir sadaļā Spraudņi → Mumble spraudņi."
+  },
+  "mumblePlugins": {
+    "title": "Mumble spraudņi",
+    "description": "Programmas, kas rakstītas oficiālajam Mumble klientam. Tās nav izolētas, un tām ir pilna piekļuve tavam datoram.",
+    "allow": "Atļaut Mumble spraudņus",
+    "chip": "Vietējs · pilna piekļuve",
+    "loading": "Ielādē Mumble spraudņus…",
+    "loadFailed": "Neizdevās parādīt Mumble spraudņu sarakstu.",
+    "none": "Nav instalēts neviens Mumble spraudnis.",
+    "turnedOff": "Mumble spraudņi ir izslēgti.",
+    "disabledForRun": "Mumcord tika palaists ar --no-mumble-plugins. Šajā palaišanas reizē netiek startēts neviens Mumble spraudnis, un nevienu nevar instalēt vai ieslēgt.",
+    "listLabel": "Instalētie Mumble spraudņi",
+    "install": "Instalēt no faila…",
+    "dropHint": "vai velc šeit .mumble_plugin failu",
+    "dropActive": "Nomet failu šeit, lai instalētu to kā Mumble spraudni.",
+    "pickTitle": "Instalēt Mumble spraudni",
+    "pickFilter": "Mumble spraudņi",
+    "status": {
+      "off": "Izslēgts",
+      "starting": "Startē",
+      "running": "Darbojas",
+      "incompatible": "Nesaderīgs",
+      "cannotLoad": "Nevar ielādēt",
+      "stoppedAfterCrash": "Apturēts pēc avārijas",
+      "notResponding": "Neatbild",
+      "changed": "Mainīts pēc tavas apstiprināšanas",
+      "runningPositions": "Darbojas · sniedz pozīcijas",
+      "audioTooSlow": "Darbojas · piekļuve audio izslēgta"
+    },
+    "statusLong": {
+      "off": "Mumble spraudnis {{name}} ir izslēgts.",
+      "starting": "Mumble spraudnis {{name}} startē.",
+      "running": "Mumble spraudnis {{name}} darbojas.",
+      "incompatible": "Mumble spraudnis {{name}} ir nesaderīgs: tas veidots spraudņu saskarnei, ko Mumcord nepiedāvā.",
+      "cannotLoad": "Mumble spraudni {{name}} nevar ielādēt.",
+      "stoppedAfterCrash": "Mumble spraudnis {{name}} apstājās pēc avārijas. Tas paliek izslēgts, līdz to atkal ieslēgsi.",
+      "notResponding": "Mumble spraudnis {{name}} nereaģēja un tika apturēts. Tas paliek izslēgts, līdz to atkal ieslēgsi.",
+      "changed": "Mumble spraudņa {{name}} fails ir mainījies pēc tam, kad to apstiprināji. Tas netiek startēts, līdz to atkal pārskatīsi un apstiprināsi.",
+      "runningPositions": "Mumble spraudnis {{name}} darbojas un sniedz pozīcijas.",
+      "audioTooSlow": "Mumble spraudņa {{name}} piekļuve audio tika izslēgta: spraudnis bija pārāk lēns. Spraudnis turpina darboties."
+    },
+    "announce": {
+      "installed": "Mumble spraudnis {{name}} tika instalēts. Tas ir izslēgts.",
+      "removed": "Mumble spraudnis {{name}} tika noņemts."
+    },
+    "row": {
+      "details": "Detaļas",
+      "turnOnAgain": "Ieslēgt atkal",
+      "tryAgain": "Mēģināt vēlreiz",
+      "review": "Pārskatīt un apstiprināt",
+      "remove": "Noņemt",
+      "author": "Autors: {{author}}",
+      "file": "Fails {{file}} · {{size}}",
+      "audioAgain": "Atkal ieslēgt piekļuvi audio"
+    },
+    "fingerprint": {
+      "label": "Pirkstu nospiedums",
+      "showFull": "Rādīt pilnu",
+      "showShort": "Rādīt īsu",
+      "copy": "Kopēt",
+      "copied": "Nokopēts",
+      "copyFailed": "Neizdevās nokopēt pirkstu nospiedumu."
+    },
+    "warning": {
+      "title": "Mumble spraudņi nav izolēti",
+      "intro": "Mumble spraudņi ir programmas, kas rakstītas oficiālajam Mumble klientam. Atšķirībā no Mumcord spraudņiem tie nav nekādi ierobežoti: Mumble spraudnis var lasīt tavus failus, izmantot internetu un redzēt, ko tu raksti, tāpat kā jebkura programma, ko instalē.",
+      "advice": "Mumcord nevar pārbaudīt Mumble spraudņus un nezina, kas tos radījis. Instalē Mumble spraudni tikai tad, ja uzticies tā autoram un ieguvi to autora paša vietnē.",
+      "confirm": "Atļaut Mumble spraudņus"
+    },
+    "consent": {
+      "title": "Instalēt Mumble spraudni „{{name}}”?",
+      "file": "Fails",
+      "version": "Versija",
+      "size": "Izmērs",
+      "replaces": "Aizstāj versiju {{version}} (pirkstu nospiedums {{fingerprint}})",
+      "replacesUnknownVersion": "Aizstāj instalēto versiju (pirkstu nospiedums {{fingerprint}})",
+      "access": "Šis spraudnis ir programma ar pilnu piekļuvi tavam datoram un tavam kontam tajā. Programmā Mumcord tas var redzēt arī to, kas ir tavos serveros (vārdus, kanālus, komentārus).",
+      "abilities": "Papildus tas var pieprasīt: {{abilities}}. Tās paliek izslēgtas, līdz tās ieslēgsi.",
+      "ability": {
+        "keyboard": "tastatūra",
+        "audio": "audio",
+        "positional": "pozicionālie dati",
+        "pluginMessages": "spraudņu ziņojumi",
+        "none": "nav"
+      },
+      "trust": "Es uzticos šī spraudņa autoram",
+      "install": "Instalēt",
+      "keepSettings": "Saglabāt šī spraudņa slēdžus (slēdži spējām, kuru vecajai versijai nebija, paliek izslēgti)"
+    },
+    "error": {
+      "notAllowed": "Mumble spraudņi ir izslēgti. Vispirms ieslēdz „Atļaut Mumble spraudņus”.",
+      "disabledForRun": "Mumcord tika palaists ar --no-mumble-plugins. Palaid Mumcord bez tā, lai izmantotu Mumble spraudņus.",
+      "unavailable": "Mumble spraudņi vēl nav gatavi. Pēc brīža mēģini vēlreiz.",
+      "unknownPlugin": "Šis Mumble spraudnis vairs nav instalēts.",
+      "unknownToken": "Šis fails vairs negaida tavu lēmumu. Izvēlies failu vēlreiz.",
+      "notDropped": "Mumcord var nolasīt tikai tikko nomestu failu. Nomet failu vēlreiz.",
+      "unsupportedFile": "Šis fails nav ne .mumble_plugin pakotne, ne Mumble spraudņa bibliotēka šim datoram.",
+      "fileTooLarge": "Šis fails ir pārāk liels Mumble spraudnim.",
+      "notAMumblePlugin": "Šis fails nav Mumble spraudnis.",
+      "noVersionForThisComputer": "Šim spraudnim nav versijas šim datoram",
+      "invalidId": "Faila nosaukumu nevar izmantot Mumble spraudnim. Pārsauc failu un mēģini vēlreiz.",
+      "bundleUnreadable": "Mumble spraudņa pakotni nevarēja nolasīt. Tas nav derīgs .mumble_plugin fails.",
+      "bundleTooLarge": "Mumble spraudņa pakotne ir pārāk liela.",
+      "bundleTooManyEntries": "Mumble spraudņa pakotnē ir pārāk daudz failu.",
+      "bundleUnsafePath": "Mumble spraudņa pakotne tika noraidīta: tajā ir fails ar nedrošu ceļu.",
+      "bundleLink": "Mumble spraudņa pakotne tika noraidīta: tajā ir saite faila vietā.",
+      "bundleUnpackedTooLarge": "Atpakota Mumble spraudņa pakotne ir pārāk liela.",
+      "bundleManifest": "Mumble spraudņa pakotne tika noraidīta: tās manifesta nav vai tas nav derīgs.",
+      "io": "Neizdevās nolasīt vai ierakstīt Mumble spraudņa failu.",
+      "internal": "Kaut kas nogāja greizi ar Mumble spraudņiem. Mēģini vēlreiz."
+    },
+    "permissions": {
+      "title": "Ko šis spraudnis drīkst darīt caur Mumcord",
+      "honest": "Šie slēdži nosaka, ko spraudnis dara caur Mumcord. Tie neierobežo, ko tas var darīt jūsu datorā.",
+      "act": "Rīkoties manā vārdā",
+      "actHint": "Mainīt raidīšanas veidu, pārvietot cilvēkus, izslēgt skaņu un apkurtināt, iestatīt jūsu komentāru un mainīt iestatījumus.",
+      "messages": "Spraudņu ziņas",
+      "messagesHint": "Sūtīt datus citiem lietotājiem un saņemt viņu datus.",
+      "keyboard": "Tastatūra",
+      "keyboardHint": "Uzzināt par katru nospiesto taustiņu, kamēr Mumcord darbojas.",
+      "keyboardUnavailable": "Šajā sistēmā nav pieejams",
+      "positional": "Pozīcijas dati",
+      "positionalHint": "Lasīt pozīciju spēlē telpiskajai skaņai.",
+      "positionalNote": "Daži pretkrāpšanas risinājumi var atzīmēt spraudņus, kas lasa spēles atmiņu; izslēdziet to spēlēm ar stingru pretkrāpšanu.",
+      "audio": "Piekļuve audio",
+      "audioHint": "Dzird jūsu mikrofonu un visus, ko dzirdat jūs, un var mainīt abus. Kamēr ieslēgta, pievieno 10 ms aizkavi.",
+      "audioTooSlow": "Piekļuve audio tika izslēgta: spraudnis bija pārāk lēns"
+    },
+    "update": {
+      "available": "Spraudnis ziņo, ka pieejams atjauninājums",
+      "copy": "Kopēt adresi",
+      "copied": "Nokopēts",
+      "copyFailed": "Adresi neizdevās nokopēt.",
+      "note": "Mumcord nekad nelejupielādē atjauninājumus. Iegūstiet jauno failu paši un instalējiet to šeit."
+    },
+    "audioConfirm": {
+      "title": "Vai ieslēgt piekļuvi audio spraudnim {{name}}?",
+      "text": "Šis spraudnis dzirdēs jūsu mikrofonu un visus, ko dzirdat jūs, un varēs mainīt abus.",
+      "confirm": "Ieslēgt piekļuvi audio"
     }
   },
   "servers": {
@@ -867,6 +1149,53 @@
     "entries": "Ieraksti: {{count}}",
     "englishNote": "Izmaiņu žurnāls ir angļu valodā."
   },
+  "readAloud": {
+    "title": "Lasīšana skaļi",
+    "new": "Jauna",
+    "intro": "Skaļi nolasa jaunas ziņas un notikumus ar tavas sistēmas runas dzinēju. Nekas neatstāj tavu datoru.",
+    "switch": "Lasīšana skaļi",
+    "checkAgain": "Pārbaudīt vēlreiz",
+    "unavailable": {
+      "dispatcherMissing": "Lasīšanai skaļi vajag sistēmas runas pakalpojumu (Speech Dispatcher), kas netika atrasts. Instalē pakotni speech-dispatcher un balsi (piemēram, espeak-ng), tad izvēlies Pārbaudīt vēlreiz.",
+      "dispatcherNoVoice": "Runas pakalpojums darbojas, bet tam nav balss. Instalē balsi (piemēram, espeak-ng), tad izvēlies Pārbaudīt vēlreiz.",
+      "windowsNoVoice": "Nav instalēta neviena balss. Pievieno to sadaļā Windows iestatījumi → Laiks un valoda → Runa, tad izvēlies Pārbaudīt vēlreiz.",
+      "macNoVoice": "Nav pieejama neviena balss. Pievieno to sadaļā Sistēmas iestatījumi → Pieejamība → Izrunātais saturs, tad izvēlies Pārbaudīt vēlreiz.",
+      "notResponding": "Runas pakalpojums pārstāja atbildēt. Mumcord mēģinās vēlreiz ar nākamo ziņu."
+    },
+    "whatToRead": "Ko lasīt",
+    "channelChat": "Tērzēšana manā kanālā",
+    "privateMessages": "Privātās ziņas",
+    "mentionsOnly": "Tikai ziņas, kurās mani piemin",
+    "mentionsOnlyHint": "Kamēr ieslēgts, aizstāj abas iepriekšējās iespējas",
+    "voice": "Balss",
+    "systemDefault": "Sistēmas noklusējums",
+    "voiceHint": "Nodrošina tava sistēma. Vairāk balsu pievieno sistēmas iestatījumos.",
+    "voiceMissing": "Izvēlētā balss vairs nav instalēta. Mumcord izmanto sistēmas noklusējuma balsi, līdz tā atgriežas.",
+    "voiceLanguage": "Šī balss runā valodā: {{language}}. Ziņas citās valodās var skanēt nepareizi.",
+    "speed": "Ātrums",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} reizes",
+    "volume": "Skaļums",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} procenti",
+    "senderName": "Vispirms lasīt sūtītāja vārdu",
+    "senderNameHint": "„Alex: tiksimies pēc piecām minūtēm”",
+    "shortenLong": "Saīsināt garas ziņas",
+    "shortenLongHint": "Nolasa pirmās 300 rakstzīmes, tad pasaka „un vēl”",
+    "tryIt": "Izmēģināt",
+    "tryItHint": "Nolasa parauga teikumu ar šiem iestatījumiem.",
+    "test": "Tests",
+    "footnote": "Režīms „Netraucēt” apklusina arī lasīšanu skaļi. Ziņas no cilvēkiem, kurus esi apklusinājis tikai sev, netiek lasītas nekad. Skaņa tiek atskaņota sistēmas noklusējuma izvades ierīcē.",
+    "joins": "Kāds ienāk manā kanālā vai to pamet",
+    "shares": "Kāds sāk ekrāna kopīgošanu vai kopīgo skatīšanos",
+    "systemMessages": "Servera un sistēmas ziņas",
+    "notice": {
+      "global": "Lasīšana skaļi ir ieslēgta. Aptur to jebkurā brīdī ar {{key}}.",
+      "focused": "Lasīšana skaļi ir ieslēgta. Aptur to jebkurā brīdī ar {{key}}, kamēr Mumcord ir priekšplānā. Taustiņu, kas strādā visur, iestati sadaļā Iestatījumi → Īsinājumtaustiņi.",
+      "noKey": "Lasīšana skaļi ir ieslēgta. Apturēšanas taustiņu iestati sadaļā Iestatījumi → Īsinājumtaustiņi."
+    },
+    "screenReader": "Darbojas ekrāna lasītājs. Mumcord katru ziņu nolasa tikai vienreiz, ar šeit izvēlēto balsi."
+  },
   "dnd": {
     "title": "Netraucēt",
     "label": "Netraucēt",
@@ -958,6 +1287,7 @@
     },
     "mode": "Kad atrasts atjauninājums",
     "modeHint": "Atjauninājumi vienmēr tiek pārbaudīti un apstiprināti pirms instalēšanas.",
+    "companionsHint": "Serveros, kurus administrē, Mumcord pārbauda arī jaunas Mumbot un Mumpeer versijas.",
     "modeAuto": "Lejupielādēt automātiski",
     "modeNotify": "Tikai paziņot",
     "modeOff": "Izslēgts",
@@ -1125,8 +1455,12 @@
       "switchChannel": "Pāriet uz kanālu…",
       "previousChannel": "Atpakaļ uz iepriekšējo kanālu",
       "toggleMemberColumn": "Rādīt / slēpt dalībnieku kolonnu",
+      "togglePositional": "Pārslēgt pozicionālo skaņu",
+      "openPositionalViewer": "Atvērt pozicionālās skaņas skatu",
       "openQuickSettings": "Atvērt ātros iestatījumus",
-      "openMumcord": "Atvērt Mumcord"
+      "openMumcord": "Atvērt Mumcord",
+      "toggleRecording": "Sākt / apturēt ierakstīšanu",
+      "stopReading": "Apturēt lasīšanu skaļi"
     },
     "pushToTalkHint": "Sūta, kamēr turi taustiņus",
     "pushToTalkOff": "Tiek izmantots, kad runāšanas režīms sadaļā Balss ir Push-to-talk",
@@ -1382,5 +1716,59 @@
     "linkPreviewsOnDiskHint": "Izslēgts priekšskatījumus glabā tikai atmiņā šai sesijai.",
     "pluginRegistryCache": "Glabāt spraudņu reģistra kopiju diskā",
     "pluginRegistryCacheHint": "Izslēgts reģistru vienmēr ielādē no jauna."
+  },
+  "recording": {
+    "defaults": "Noklusējumi",
+    "mode": {
+      "label": "Režīms",
+      "hint": "Tiek izmantots, kad sāc ierakstu. Viens fails katrai personai dod atsevišķus vienāda garuma celiņus montāžai.",
+      "mixed": "Kopīgs fails",
+      "perPerson": "Viens fails katrai personai"
+    },
+    "format": {
+      "label": "Formāts",
+      "hint": "Opus ir mazs; WAV ir bez zudumiem un liels.",
+      "opus": "Opus (mazs)",
+      "wav": "WAV (bez zudumiem, liels)"
+    },
+    "folder": {
+      "label": "Mape",
+      "browse": "Pārlūkot…",
+      "choose": "Izvēlies ierakstu mapi"
+    },
+    "ask": "Jautāt pirms katra ieraksta",
+    "askHint": "Katru reizi rādīt sākšanas logu",
+    "hotkey": "Īsinājumtaustiņš",
+    "hotkeyAction": "Sākt / apturēt ierakstīšanu",
+    "hotkeyHint": "Iestati sadaļā Īsinājumtaustiņi",
+    "noHotkey": "Nav iestatīts",
+    "changeHotkey": "Mainīt sadaļā Īsinājumtaustiņi",
+    "privacy": "Ieraksti paliek šajā datorā. Visi serverī redz REC atzīmi pie tava vārda, kamēr ieraksti."
+  },
+  "remoteControl": {
+    "title": "Tālvadība",
+    "allow": "Atļaut tālvadību",
+    "allowHint": "Ļauj citām programmām šajā datorā, kas darbojas ar tavu lietotāja kontu, sūtīt Mumcord komandas — piemēram, darbvirsmas īsinājumtaustiņu, pogu kārbu vai skriptu. Nekad pa tīklu.",
+    "microphone": "Atļaut tālvadības komandām atvērt mikrofonu",
+    "microphoneHint": "Vajadzīgs komandām „atcelt apklusināšanu“, „ieslēgt skaņu“ un Push-to-talk no ārpuses. Bez tā tālvadības komandas var tevi apklusināt un izslēgt skaņu, bet nekad nepadarīt dzirdamu.",
+    "talkLimit": "Apturēt tālvadības Push-to-talk pēc",
+    "talkLimitHint": "Pasargā tevi, ja komanda „stop“ nekad nenonāk.",
+    "notice": "Rādīt paziņojumu, kad tālvadības komanda atver mikrofonu",
+    "needsAllow": "Vispirms ieslēdz „Atļaut tālvadību“",
+    "commandLineReady": "Komandrinda: gatava",
+    "commandLineUnavailable": "Komandrinda: nav pieejama",
+    "dbusReady": "D-Bus: gatavs",
+    "dbusUnavailable": "D-Bus: nav pieejams",
+    "docs": "Kā to lietot",
+    "docsLabel": "Kā lietot tālvadību, atveras pārlūkā",
+    "seconds_zero": "{{value}} sekunžu",
+    "seconds_one": "{{value}} sekunde",
+    "seconds_other": "{{value}} sekundes",
+    "minutes_zero": "{{value}} minūšu",
+    "minutes_one": "{{value}} minūte",
+    "minutes_other": "{{value}} minūtes",
+    "noticeUnmuted": "Mikrofona apklusināšanu atcēla tālvadības komanda",
+    "noticeUndeafened": "Skaņu ieslēdza tālvadības komanda",
+    "noticeTalkLimit": "Tālvadības Push-to-talk apturēts pēc {{duration}}"
   }
 }

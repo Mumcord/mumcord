@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Začni snemati",
+    "startWithKey": "Začni snemati ({{key}})"
+  },
+  "menu": {
+    "start": "Začni snemati …",
+    "startHint": "Mešana datoteka ali ena datoteka na osebo",
+    "stop": "Ustavi snemanje"
+  },
+  "notInVoice": "Za snemanje se pridruži glasovnemu kanalu.",
+  "notAllowed": "Ta strežnik ne dovoljuje snemanja.",
+  "lowSpace": "V mapi s posnetki ni dovolj prostega prostora.",
+  "folderError": "Mape s posnetki ni mogoče uporabiti: {{reason}}",
+  "alreadyRecording": "Snemanje že poteka.",
+  "strip": {
+    "label": "Snemanje",
+    "stop": "Ustavi",
+    "slowDisk": "Dela zvoka ni bilo mogoče shraniti: pogon je prepočasen.",
+    "reconnecting": "Ponovno povezovanje …",
+    "tooManyPeople": "Preveč ljudi: ločeno se snema samo prvih 32."
+  },
+  "dialog": {
+    "title": "Posnemi ta klic",
+    "subtitle": "Posnetek se shrani samo v tem računalniku. Nič se ne naloži.",
+    "formatAndFolder": "Format in mapa",
+    "visibility": "Vsi na tem strežniku vidijo oznako REC ob tvojem imenu, medtem ko snemaš. Povej drugim in jih tam, kjer to zahteva zakon, prosi za soglasje.",
+    "cancel": "Prekliči",
+    "start": "Začni snemati"
+  },
+  "mode": {
+    "label": "Način snemanja",
+    "mixed": "Mešana datoteka",
+    "mixedHint": "Vsi v eni datoteki, kot običajen posnetek klica",
+    "perPerson": "Ena datoteka na osebo",
+    "perPersonHint": "Ločene sledi, primerne za urejanje podcastov"
+  },
+  "format": {
+    "label": "Format",
+    "opus": "Opus (majhen)",
+    "wav": "WAV (brez izgub, velik)"
+  },
+  "size": {
+    "mixed": "Približno {{mb}} MB na uro.",
+    "perPerson": "Približno {{mb}} MB na uro za vsako osebo."
+  },
+  "folder": {
+    "label": "Mapa",
+    "browse": "Prebrskaj …",
+    "choose": "Izberi mapo za posnetke",
+    "useDefault": "Uporabi privzeto mapo"
+  },
+  "notice": {
+    "title": "Pred prvim snemanjem",
+    "local": "Posnetki se shranijo samo v tem računalniku in se nikoli ne naložijo.",
+    "visible": "Medtem ko snemaš, vsi na tem strežniku vidijo oznako REC ob tvojem imenu.",
+    "consent": "V mnogih državah potrebuješ soglasje oseb, ki jih snemaš, in za deljenje posnetka lahko veljajo posebna pravila. Mumcord ti ne more povedati, kaj velja zate. Če nisi prepričan(a), vprašaj vse, preden začneš.",
+    "confirm": "Razumem"
+  },
+  "saved": {
+    "title": "Posnetek shranjen",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Shranjeno v delih: {{count}}, ker se datoteke WAV razdelijo pri 3,9 GB.",
+    "people": "Shranjene datoteke: {{count}}, ena na osebo.",
+    "lowSpace": "Snemanje se je ustavilo, ker je pogon skoraj poln. Posnetek je shranjen.",
+    "writeError": "Snemanje se je ustavilo: {{reason}}. Do zdaj posneti del je v mapi.",
+    "serverRefused": "Strežnik ne dovoljuje snemanja. Do zdaj posneti del je shranjen.",
+    "openFolder": "Odpri mapo",
+    "dismiss": "Opusti"
+  },
+  "repaired": {
+    "title": "Posnetek popravljen",
+    "text": "Posnetek z {{date}} je bil prekinjen in popravljen."
+  },
+  "failed": {
+    "title": "Snemanje ni začeto"
+  },
+  "announce": {
+    "started": "Snemanje začeto",
+    "stopped": "Snemanje ustavljeno. Shranjeno v {{folder}}."
+  }
+}

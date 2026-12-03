@@ -84,6 +84,8 @@
     "label": "Schnelleinstellungen",
     "positional": "Positionsabhängiger Ton",
     "positionalHint": "Stimmen werden in 3D um dich verteilt",
+    "positionalViewer": "Ansicht für Positionston",
+    "positionalViewerHint": "Sieh, wo die Leute, die du hörst, um dich herum sind",
     "offerImages": "Originalbilder anbieten",
     "offerImagesHint": "Andere dürfen deine Originalbilder laden",
     "loadImages": "Originalbilder laden",
@@ -91,6 +93,10 @@
     "dnd": "Nicht stören",
     "dndHint": "Stellt Benachrichtigungstöne und -banner stumm",
     "dndSystemHint": "Aktiv durch „Nicht stören“ deines Desktops",
+    "readAloud": "Vorlesen",
+    "readAloudHint": "Liest neue Nachrichten und Ereignisse vor",
+    "readAloudDnd": "Stumm bei aktivem „Nicht stören“",
+    "readAloudDeafened": "Stumm, solange du taubgeschaltet bist",
     "privateMessages": "Nachrichten von",
     "pm_everyone": "Alle",
     "pm_friendsOnly": "Freunde",
@@ -203,5 +209,9 @@
     "meterImages": "Größe mit Bildern",
     "meterTextTip": "Serverlimit für Text (message_length)",
     "meterImageTip": "Serverlimit für Nachrichten mit Bildern (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Fern",
+    "spoken": "Push-to-Talk wird von einem Fernbefehl gehalten"
   }
 }

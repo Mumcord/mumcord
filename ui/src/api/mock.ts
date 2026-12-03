@@ -8,8 +8,10 @@ import type {
   CameraRoomView,
   CameraTile,
   CameraView,
+  CompanionUpdate,
   CrashReport,
   DndState,
+  ReadAloudStatus,
   FileCard,
   FileChip,
   InspectorView,
@@ -21,6 +23,7 @@ import type {
   MumbleLinkStats,
   NotifyOutcome,
   SystemDnd,
+  SystemEchoReferenceStatus,
   WhisperSetup,
   WhisperState,
   WhisperTarget,
@@ -29,6 +32,9 @@ import type {
 import { parseMumbleLink } from "../features/chat/mumbleLink";
 import type {
   AcceptedConversation,
+  ContextAction,
+  ContextActionResult,
+  ContextActionTarget,
   RegisteredUserEntry,
   BlockedUser,
   ActiveAudioProfile,
@@ -48,6 +54,7 @@ import type {
   DenialKind,
   Right,
   ChatMessage,
+  MessageChange,
   ConnectionState,
   ConnectionStats,
   LatencyEstimate,
@@ -65,7 +72,7 @@ import type {
   MumbleLink,
   GameKey,
   GameOverlayEntry,
-  GamePlugin,
+  MumblePlugin,
   InGameOverlayState,
   PmRequests,
   HotkeyConflict,
@@ -75,6 +82,7 @@ import type {
   PttMouseStatus,
   RelayInfo,
   RelayUnavailable,
+  RemoteControlState,
   SavedServer,
   ServerInfo,
   ServerInput,
@@ -108,8 +116,15 @@ import {
 } from "./client";
 import { createMockCamera } from "./mockCamera";
 import { STRESS_SELF_CHANNEL_PATH, stressChannels, stressUsers } from "./mockStress";
+import { createMockGamePlugins, gamePluginsVariant } from "./mockGamePlugins";
 import { createMockInspector } from "./mockInspector";
 import { createMockPopouts } from "./mockPopout";
+import { createMockMumblePlugins, mumblePluginsVariant } from "./mockMumblePlugins";
+import {
+  createMockPositional,
+  MOCK_POSITIONAL_SETTINGS,
+  positionalVariant,
+} from "./mockPositional";
 import { createMockUpdater } from "./mockUpdater";
 
 export interface MockOptions {
@@ -136,6 +151,29 @@ export interface MockOptions {
 }
 
 /** Test and dev controls on top of the normal API. */
+/** The entries of the spec 24 test script, plus one overlong label (mockup panel 2). */
+const MOCK_CONTEXT_ACTIONS: readonly ContextAction[] = [
+  { key: 1, label: "Show stats", server: false, channel: false, user: true },
+  { key: 2, label: "Start trivia round", server: false, channel: true, user: false },
+  { key: 3, label: "Show server rules", server: true, channel: false, user: false },
+  { key: 4, label: "Ping", server: true, channel: true, user: true },
+  {
+    key: 5,
+    label: "Remove all inactive players from every channel and send a summary to the moderators",
+    server: false,
+    channel: true,
+    user: false,
+  },
+];
+
+/** One message a mock history holder offers (see `MockControls.offerHistory`). */
+export interface OfferedLine {
+  senderName: string;
+  body: string;
+  sentAt: string;
+  passedOn?: boolean;
+}
+
 export interface MockControls {
   emit<K extends EventName>(event: K, payload: EventPayloads[K]): void;
   /** Makes the next call of `command` fail with the given error. */
@@ -156,20 +194,53 @@ export interface MockControls {
   ): ChatMessage;
   /**
    * What the next `historySyncRequest` for `channelId` finds in `holderName`'s history
-   * (FR-1.60); without it, a sync finds nothing.
+   * (FR-1.60); without it, a sync finds nothing. A line with `passedOn` is one the holder only
+   * had from someone else (spec 16 FR-16.52); `botLimit` makes the holder a history bot whose
+   * read-back limit ends the page (spec 16 section 5.1).
    */
   offerHistory(
     channelId: number,
     holderName: string,
-    lines: readonly { senderName: string; body: string; sentAt: string }[],
+    lines: readonly OfferedLine[],
+    botLimit?: boolean,
   ): void;
+  /**
+   * A history bot named `botName` that answers message searches of `channelId` from `lines`
+   * (spec 16 section 5.2); `delayMs` holds each answer back, `slow` marks it as sent over
+   * plugin data, `silent` never answers (the "did not answer" state).
+   */
+  offerSearchBot(
+    channelId: number,
+    botName: string,
+    lines: readonly { senderName: string; body: string; sentAt: string }[],
+    options?: { delayMs?: number; slow?: boolean; silent?: boolean },
+  ): void;
+  /**
+   * The server (default: the current one) announces these menu entries for its connection
+   * (spec 24); the mock hands them to the UI at once, as one `contextActionsChanged`.
+   */
+  setContextActions(actions: readonly ContextAction[], serverId?: number): void;
+  /** The clicks on server entries the mock "sent", oldest first. */
+  contextActionClicks(): readonly { serverId: number; key: number; target: ContextActionTarget }[];
   /** Simulates a dropped connection; the mock enters `reconnecting`. */
   loseConnection(): void;
   /** Ends a reconnect attempt successfully. */
   completeReconnect(): void;
   setTalking(session: number, talking: boolean): void;
+  /** The server no longer lets the user listen to this channel (spec 17, FR-17.12). */
+  endListening(channelId: number): void;
+  /** After a connect the server did not take back `count` listened channels (FR-17.16). */
+  reportListenRestore(count: number): void;
   /** Simulates a person starting (`kind`) or stopping (`null`) to whisper or shout to the user. */
   setIncomingWhisper(session: number, kind: "whisper" | "shout" | null): void;
+  /** Marks a game plugin as installed as a Mumble plugin (FR-19.62): listed, never loaded, not switchable. */
+  setGamePluginManagedElsewhere(id: string, managed: boolean): void;
+  /** Shows or hides the one-time line about Game plugins in helper processes (FR-19.103). */
+  setGamePluginsNotice(on: boolean): void;
+  /** Replaces the installed third-party Mumble plugins (spec 19), e.g. to show a crash. */
+  setMumblePlugins(plugins: readonly MumblePlugin[]): void;
+  /** Pretends this run was started with `--no-mumble-plugins` (FR-19.4). */
+  setMumblePluginsDisabledForRun(disabled: boolean): void;
   /** Makes whisper keys unavailable, like a native Wayland session. */
   setWhisperKeysUnavailable(unavailable: boolean): void;
   /** Changes what `connectionStats` reports while connected (e.g. a lower bitrate). */
@@ -183,6 +254,12 @@ export interface MockControls {
   setWindowFocused(focused: boolean): void;
   /** Simulates the desktop's own Do Not Disturb (FR-3.112). */
   setSystemDnd(system: SystemDnd): void;
+  /**
+   * Forces what `systemEchoReferenceStatus` answers and announces it with
+   * `systemEchoReferenceChanged`, like a capture that starts or fails (specs/20); `null` derives
+   * the status from the settings again.
+   */
+  setSystemEchoReferenceStatus(status: SystemEchoReferenceStatus | null): void;
   /** System notifications `notifyMessage` "showed", oldest first. */
   desktopNotices(): readonly MessageNotice[];
   /** System notifications `notifyActivity` "showed", oldest first (#597). */
@@ -344,6 +421,7 @@ const DEFAULT_SETTINGS: Settings = {
   noiseSuppression: true,
   noiseSuppressionBackend: "standard",
   echoCancellation: true,
+  systemEchoReference: false,
   autoGain: true,
   inputGainPercent: 100,
   outputVolumePercent: 100,
@@ -351,6 +429,7 @@ const DEFAULT_SETTINGS: Settings = {
   lowLatency: false,
   videoDucking: true,
   videoDuckingPercent: 30,
+  listenDuckingPercent: 30,
   bitrateKbps: 96,
   sounds: {
     joinLeave: true,
@@ -385,6 +464,20 @@ const DEFAULT_SETTINGS: Settings = {
     pluginEvent: "inApp",
   },
   keepActivityHistory: false,
+  readAloud: {
+    enabled: false,
+    channelChat: true,
+    privateMessages: true,
+    mentionsOnly: false,
+    joins: true,
+    shares: false,
+    systemMessages: false,
+    voice: null,
+    speedPercent: 100,
+    volumePercent: 70,
+    senderName: true,
+    shortenLong: true,
+  },
   logLevel: "info",
   logToDisk: true,
   durableSaves: true,
@@ -404,7 +497,7 @@ const DEFAULT_SETTINGS: Settings = {
   skipLinks: true,
   offerFullImages: true,
   loadFullImages: true,
-  positional: { enabled: false, minDistance: 1, maxDistance: 15 },
+  positional: { enabled: false, minDistance: 1, maxDistance: 15, viewerOrientation: "facingUp" },
   maxConnectedServers: 5,
   appThemeId: "mumcord-dark",
   customThemes: [],
@@ -422,6 +515,7 @@ const DEFAULT_SETTINGS: Settings = {
   pluginsMirrorUrl: null,
   pluginRegistryCache: true,
   developerMode: false,
+  mumblePluginsAllowed: false,
   updateIntervalHours: 12,
   updateChannel: "stable",
   updateSkipped: null,
@@ -462,6 +556,15 @@ const DEFAULT_SETTINGS: Settings = {
   cameraReduceMotion: "system",
   cameraStripPosition: "beside",
   cameraHotkey: null,
+  remoteControl: false,
+  remoteControlMicrophone: false,
+  remoteTalkLimitSecs: 120,
+  remoteControlNotice: true,
+  recordingMode: "mixed",
+  recordingFormat: "opus",
+  recordingFolder: null,
+  recordingAskBeforeStart: true,
+  recordingNoticeConfirmed: false,
 };
 
 /** Fictional titles and covers for the demo party's videos (issue #163). */
@@ -1017,6 +1120,12 @@ function demoHistory(): ChatMessage[] {
     body,
     dismissedPreviews: [],
     syncedFrom: null,
+    passedOn: false,
+    editedAt: null,
+    deletedAt: null,
+    quoteKeys: [],
+    pending: null,
+    reported: null,
     file: null,
   }));
 }
@@ -1034,6 +1143,7 @@ function person(session: number, name: string, channelId: number, certHash: stri
     serverDeaf: false,
     suppressed: false,
     prioritySpeaker: false,
+    recording: false,
     listeningChannelIds: [],
     hasAvatar: false,
     avatarHash: null,
@@ -1117,6 +1227,33 @@ function parseLink(url: string): MumbleLink {
 }
 
 /** Length of each mic-test phase (recording, playback) in the mock. */
+/**
+ * What an admin is told about outdated companions (spec 18), for `?mockCompanions`: Mumbot with
+ * a security update and an older relay.
+ */
+const MOCK_COMPANION_UPDATES: CompanionUpdate[] = [
+  {
+    companion: "mumbot",
+    state: "outdated",
+    running: "0.4.1",
+    latest: "0.6.1",
+    security: false,
+    releaseUrl: "https://github.com/Mumcord/mumbot/releases/tag/v0.6.1",
+    hint: false,
+    notice: true,
+  },
+  {
+    companion: "mumpeer",
+    state: "outdated",
+    running: "0.3.1",
+    latest: "0.3.2",
+    security: false,
+    releaseUrl: "https://github.com/Mumcord/mumpeer/releases/tag/v0.3.2",
+    hint: false,
+    notice: true,
+  },
+];
+
 const MIC_TEST_PHASE_MS = 5000;
 
 /** Fictional crash reports for screenshots of the crash UI (#568). */
@@ -1155,6 +1292,10 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   const queryAnswers = new Map<string, MumbleLinkStats>();
   const serverVersion = options.serverVersion ?? "1.5.735";
   const maxListeners = options.maxListeners ?? 2;
+  /** Listening volume per channel, remembered also while it is not listened to (FR-17.23). */
+  const listenVolumes = new Map<number, number>();
+  /** "Lower while my channel talks" per channel, remembered like the volume (FR-17.24). */
+  const listenLowering = new Map<number, boolean>();
   const connectDelayMs = options.connectDelayMs ?? 0;
 
   /**
@@ -1301,7 +1442,16 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   // `?mockUpdate` on a demo seed: someone who chose "Notify only" while a new version is out,
   // for trying and photographing the updater.
   const mockUpdate = demo && new URLSearchParams(window.location.search).has("mockUpdate");
+  // `?mockCompanions`: the user administers the first server, whose Mumbot and relay are
+  // outdated, for trying and photographing the companion update notice (spec 18).
+  const mockCompanions = new URLSearchParams(window.location.search).has("mockCompanions");
+  const companionUpdates = new Map<number, CompanionUpdate[]>(
+    mockCompanions ? [[1, MOCK_COMPANION_UPDATES]] : [],
+  );
   const inspector = createMockInspector();
+  // `?mockRemoteTalk`: a remote command holds push-to-talk, for photographing the "Remote"
+  // marker (spec 23).
+  const mockRemoteTalk = new URLSearchParams(window.location.search).has("mockRemoteTalk");
   // `?window=media-popout&kind=stage&plugin=<id>`: the stage pop-out page of that plugin.
   const popoutQuery = new URLSearchParams(
     typeof window === "undefined" ? "" : window.location.search,
@@ -1318,6 +1468,34 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     settings: () => settings,
     emit: (status, prompt) => {
       emit("updateStatusChanged", { status, prompt });
+    },
+  });
+  // `?mockMumblePlugins=<variant>`: Mumble plugins allowed, with the list of that variant, for
+  // trying and photographing the "Mumble plugins" group (spec 19).
+  const mumblePluginsSeed = mumblePluginsVariant(
+    typeof window === "undefined" ? "" : window.location.search,
+  );
+  const mumblePlugins = createMockMumblePlugins({
+    variant: mumblePluginsSeed,
+    allowed: () => settings.mumblePluginsAllowed,
+    changed: () => {
+      emit("mumblePluginsChanged", {});
+    },
+  });
+  // `?mockPositional[=noGame]`: positional audio on, with a game and people around you (or
+  // without a game), for trying and photographing the viewer (spec 25).
+  const positionalSeed = positionalVariant(
+    typeof window === "undefined" ? "" : window.location.search,
+  );
+  const positional = createMockPositional({
+    variant: positionalSeed,
+    settings: () => settings.positional,
+    talk: (session) => {
+      emit("talkStateChanged", {
+        serverId: voiceServerId ?? currentServerId,
+        session,
+        talking: true,
+      });
     },
   });
   let inspectorView: InspectorView | null = null;
@@ -1343,8 +1521,18 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   let settings: Settings = {
     ...DEFAULT_SETTINGS,
     wizardCompleted: !fresh,
-    ...(mockUpdate ? { updateCheck: "yes" } : {}),
+    // Both only exist for someone who allowed update checks.
+    ...(mockUpdate || mockCompanions ? { updateCheck: "yes" } : {}),
+    mumblePluginsAllowed: mumblePluginsSeed !== null,
+    ...(positionalSeed === null ? {} : { positional: MOCK_POSITIONAL_SETTINGS }),
   };
+  // The command line and D-Bus are ready exactly while remote control is allowed; the mock never
+  // fails them.
+  const remoteControlState = (): RemoteControlState => ({
+    commandLineReady: settings.remoteControl,
+    dbusReady: settings.remoteControl,
+    talkHeld: mockRemoteTalk,
+  });
   // The demo shows the targets of the whisper mockup (issue #67); tests start without any.
   let whisperTargets: WhisperTarget[] = demo
     ? [
@@ -1386,17 +1574,10 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     keysUnavailable: whisperKeysUnavailable ? "waylandPortal" : null,
     failedKeys: [],
   });
-  // One official game plugin as found in a Mumble installation; no game runs in the mock.
-  let gamePlugins: GamePlugin[] = [
-    {
-      id: "gtav",
-      name: "Grand Theft Auto V",
-      version: "1.0.0",
-      enabled: false,
-      active: false,
-      problem: null,
-    },
-  ];
+  // Game plugins (spec 19 section 16); `?mockGamePlugins=states` shows every state.
+  const gamePlugins = createMockGamePlugins(
+    gamePluginsVariant(typeof window === "undefined" ? "" : window.location.search),
+  );
   let defaultAvatar: string | null = demo ? demoAvatar("#14b8a6", "#3b82f6") : null;
   let servers: SavedServer[] = fresh
     ? []
@@ -1461,9 +1642,42 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     system: { desktop: "KDE Plasma", on: false },
   };
   const dndActive = () => dnd.manual || (dnd.followSystem && dnd.system.on === true);
+  // Read aloud (spec 22): the mock always has a speech service with three voices. Each line
+  // "speaks" for a while, so the chat shows the pill and the waiting lines (section 5.3).
+  const MOCK_SPEAK_MS = 20_000;
+  let reading: { speaking: boolean; id: string | null; waiting: (string | null)[] } = {
+    speaking: false,
+    id: null,
+    waiting: [],
+  };
+  let readingTimer: ReturnType<typeof setTimeout> | undefined;
+  const readAloudStatus = (): ReadAloudStatus => ({
+    availability: "available",
+    silenced: settings.readAloud.enabled && dndActive() ? "doNotDisturb" : null,
+    speaking: reading.id,
+    waiting: reading.waiting,
+  });
+  const nextReading = (): void => {
+    clearTimeout(readingTimer);
+    const [next, ...rest] = reading.waiting;
+    reading =
+      next === undefined
+        ? { speaking: false, id: null, waiting: [] }
+        : { speaking: true, id: next, waiting: rest };
+    if (reading.speaking) readingTimer = setTimeout(nextReading, MOCK_SPEAK_MS);
+    emit("readAloudChanged", { status: readAloudStatus() });
+  };
+  const sayMock = (id: string | null): boolean => {
+    if (!settings.readAloud.enabled || dndActive()) return false;
+    reading = { ...reading, waiting: [...reading.waiting, id].slice(-5) };
+    if (reading.speaking) emit("readAloudChanged", { status: readAloudStatus() });
+    else nextReading();
+    return true;
+  };
   const setDnd = (next: DndState) => {
     dnd = next;
     emit("dndChanged", { state: dnd });
+    emit("readAloudChanged", { status: readAloudStatus() });
     return Promise.resolve(dnd);
   };
   let ingameOverlay: InGameOverlayState = {
@@ -1497,9 +1711,14 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   const messageSounds: ("message" | "mention")[] = [];
   const rejoinOffers = new Map<number, string[]>();
   // History per server id, keyed by conversation.
+  // `?mockEdits`: the Lobby of the first server ends with an edited message, a deleted one with a
+  // reply to it, an edit and a deletion that were not sent yet, and a message hidden and one
+  // marked by a change someone else's history passed on, for trying and photographing spec 21.
+  const mockEdits = new URLSearchParams(window.location.search).has("mockEdits");
+  const seededLobby = [...(demo ? demoHistory() : []), ...(mockEdits ? demoChanges() : [])];
   const history = new Map<number, Map<string, ChatMessage[]>>(
-    demo
-      ? [[1, new Map([[conversationKey({ kind: "channel", channelId: 1 }), demoHistory()]])]]
+    seededLobby.length > 0
+      ? [[1, new Map([[conversationKey({ kind: "channel", channelId: 1 }), seededLobby]])]]
       : [],
   );
   // When "Clear history" last ran (issue #119): per server and channel, per server, or for all.
@@ -1607,6 +1826,61 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     return direct || relay ? null : { blocked: "consentOff", relayReason: null };
   }
 
+  // Server menu entries (spec 24): `?mockContextActions` gives every connection the entries of
+  // the spec's test script, for trying and photographing the menus.
+  const mockContextActions = new URLSearchParams(window.location.search).has("mockContextActions");
+  const contextActions = new Map<number, readonly ContextAction[]>();
+  const contextActionClicks: { serverId: number; key: number; target: ContextActionTarget }[] = [];
+  function setContextActions(serverId: number, actions: readonly ContextAction[]): void {
+    contextActions.set(serverId, actions);
+    emit("contextActionsChanged", { serverId, actions: [...actions] });
+  }
+  function triggerContextAction(
+    serverId: number,
+    key: number,
+    target: ContextActionTarget,
+  ): ContextActionResult {
+    if (sessions.get(serverId)?.state.state !== "connected") return "notConnected";
+    const place = target.kind === "person" ? "user" : target.kind;
+    const action = contextActions.get(serverId)?.find((a) => a.key === key);
+    if (action?.[place] !== true) return "gone";
+    contextActionClicks.push({ serverId, key, target });
+    replyAsServer(serverId, `Context action "${action.label}" received`);
+    return "sent";
+  }
+
+  /** The conversation open in the chat column per server (`conversationShown`). */
+  const shownConversations = new Map<number, Conversation>();
+
+  /**
+   * Like a server script answering a click (spec 24 FR-24.22): a message without sender goes to
+   * the open conversation, or to the root channel's chat when none is open.
+   */
+  function replyAsServer(serverId: number, text: string): void {
+    if (serverId !== currentServerId) return;
+    const message: ChatMessage = {
+      id: String(nextMessageId++),
+      conversation: shownConversations.get(serverId) ?? { kind: "channel", channelId: 0 },
+      senderName: "",
+      senderCertHash: null,
+      senderSession: null,
+      own: false,
+      sentAt: new Date().toISOString(),
+      body: text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"),
+      dismissedPreviews: [],
+      syncedFrom: null,
+      passedOn: false,
+      editedAt: null,
+      deletedAt: null,
+      quoteKeys: [],
+      pending: null,
+      reported: null,
+      file: null,
+    };
+    store(message);
+    emitServer("messageReceived", { message });
+  }
+
   function setRelay(serverId: number, info: RelayInfo): void {
     relays.set(serverId, info);
     emit("relayChanged", { serverId, info });
@@ -1615,6 +1889,15 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   /** The camera rooms the tests and the demo set (spec 08); empty and closed otherwise. */
   const cameraRooms = new Map<number, CameraRoomView>();
   let ownCamera: CameraView | null = null;
+  let forcedEchoReference: SystemEchoReferenceStatus | null = null;
+  // Mirrors the engine's order (specs/20, FR-20.13); the mock's capture always works.
+  function echoReferenceStatus(): SystemEchoReferenceStatus {
+    if (forcedEchoReference !== null) return forcedEchoReference;
+    if (!settings.echoCancellation)
+      return { state: "unavailable", reason: "echo_cancellation_off" };
+    if (settings.lowLatency) return { state: "unavailable", reason: "low_latency" };
+    return { state: settings.systemEchoReference ? "active" : "off", reason: null };
+  }
   const offCamera: CameraView = {
     serverId: 1,
     state: "off",
@@ -1630,6 +1913,8 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     emit("cameraRoomChanged", { view });
   }
 
+  let recordingTimer = 0;
+  let recordingPerPerson = false;
   function emit<K extends EventName>(event: K, payload: EventPayloads[K]): void {
     dispatch(event, payload);
     if (
@@ -2011,6 +2296,19 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     return requireUser(SELF_SESSION);
   }
 
+  function listenedIds(snap: ServerSnapshot): number[] {
+    return snap.listenedChannels.map((channel) => channel.channelId);
+  }
+
+  /** Channels the own user is a listener of: followed and listened ones share one listener. */
+  function listenersOf(snap: ServerSnapshot): number[] {
+    return [...new Set([...snap.followedChannelIds, ...listenedIds(snap)])];
+  }
+
+  function syncListeners(snap: ServerSnapshot): void {
+    updateUser(SELF_SESSION, { listeningChannelIds: listenersOf(snap) });
+  }
+
   /** Pretend size of the preview cache, freed by `previewCacheClear`. */
   let cachedPreviewBytes = 1_468_006;
   /** Pretend sizes of the other caches, freed by `cacheClear`. */
@@ -2021,9 +2319,38 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   let nextChipId = 1;
   /** Originals kept by `fullImageKeep`, by reference. */
   const fullImages = new Map<string, string>();
+  const searchBots = new Map<
+    number,
+    {
+      botName: string;
+      lines: readonly { senderName: string; body: string; sentAt: string }[];
+      delayMs: number;
+      slow: boolean;
+      silent: boolean;
+    }
+  >();
+  const BOT_SESSION = 9000;
+  const searchTerms = (query: string): string[] =>
+    query
+      .split(/\s+/u)
+      .filter((w) => w.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/gu, "_").length >= 3);
+  const plainOf = (body: string): string =>
+    body
+      .replace(/<[^>]*>/gu, " ")
+      .replace(/\s+/gu, " ")
+      .trim();
+  const refOf = (line: { senderName: string; body: string }): string => {
+    let hash = 7;
+    for (const c of `${line.senderName}\u0000${plainOf(line.body)}`) {
+      hash = (hash * 31 + (c.codePointAt(0) ?? 0)) >>> 0;
+    }
+    return hash.toString(16).padStart(32, "0");
+  };
+  const matchesAll = (text: string, terms: readonly string[]): boolean =>
+    terms.every((term) => text.toLowerCase().includes(term.toLowerCase()));
   const offeredHistory = new Map<
     number,
-    { holderName: string; lines: readonly { senderName: string; body: string; sentAt: string }[] }
+    { holderName: string; lines: readonly OfferedLine[]; botLimit: boolean }
   >();
 
   function serverHistory(serverId: number): Map<string, ChatMessage[]> {
@@ -2134,6 +2461,17 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       : demo
         ? demoUsers(self)
         : [self, anna, person(3, "Ben", 1, null), carla];
+    if (companionUpdates.has(serverId)) {
+      const root = channels.find((channel) => channel.id === 0);
+      if (root) root.permissions = { ...root.permissions, write: true };
+      users.push({
+        ...person(90, "RelayBot", 0, mockCertHash("relaybot")),
+        isMumcord: true,
+        product: "Mumbot",
+        version: "0.4.1",
+        bot: { voice: false, modules: ["history", "peer"] },
+      });
+    }
     const saved = requireServer(serverId);
     const info: ServerInfo = {
       version: serverVersion,
@@ -2149,7 +2487,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       os: "Linux",
       maxBandwidth: 128_000,
       maxUsers: 100,
-      recordingAllowed: false,
+      recordingAllowed: true,
       serverLabel: saved.label,
       serverAddress: saved.address,
       serverPort: saved.port,
@@ -2174,6 +2512,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       channels,
       users,
       followedChannelIds: [],
+      listenedChannels: [],
       unread: [],
       readOnly,
       rejoinChannelId: offer?.id ?? null,
@@ -2189,7 +2528,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     return [
       withAvatar(self),
       withAvatar({ ...person(2, "Maya", 1, "mayahash"), hasComment: true, isMumcord: true }),
-      withAvatar({ ...person(5, "Jonas", 1, "jonashash"), isMumcord: true }),
+      withAvatar({ ...person(5, "Jonas", 1, "jonashash"), isMumcord: true, recording: true }),
       withAvatar(person(7, "Priya", 1, "priyahash")),
       // A guest: "Register on server…" has someone to offer it to, and the friend and profile
       // tests keep showing what a person without a certificate cannot do (issue #256).
@@ -2218,6 +2557,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     setState({ state: "connected", serverId });
     emitServer("transportChanged", { transport: "udp" });
     emit("serverSynced", { snapshot: requireSnapshot() });
+    if (mockContextActions) setContextActions(serverId, MOCK_CONTEXT_ACTIONS);
     // The demo seeds show the media views with the mock's own fictional data (issue #163).
     if (mediaDemo.share !== null) emitServer("screenSharesChanged", { shares: [mediaDemo.share] });
     if (mediaDemo.party !== null) emitServer("watchPartyChanged", { party: mediaDemo.party });
@@ -2291,10 +2631,286 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       body: html,
       dismissedPreviews: [],
       syncedFrom: null,
+      passedOn: false,
+      editedAt: null,
+      deletedAt: null,
+      quoteKeys: [],
+      pending: null,
+      reported: null,
       file: null,
     };
     store(message);
     return message;
+  }
+
+  // Edited and deleted messages (spec 21), in memory: a change of a stored own message is
+  // carried out at once while the server is connected and waits as a pending change otherwise.
+  const EDIT_LIMIT_MS = 24 * 60 * 60 * 1000;
+  /** The text other people still see, per message with a pending edit. */
+  const pendingOriginals = new Map<string, string>();
+  /** The text of a message hidden on a deletion someone else's history reported. */
+  const hiddenTexts = new Map<string, string>();
+  // What "Discard edit" brings back for the unsent edit of `demoChanges`, and what "Show
+  // message" brings back for its hidden message.
+  if (mockEdits) {
+    pendingOriginals.set("demo-edit-waiting", "Evening! Did anyone look into the crahs yet?");
+    hiddenTexts.set("demo-edit-hidden", "Who wants to test the new build tonight?");
+  }
+
+  /** The states of spec 21 after the demo history: see `mockEdits`. */
+  function demoChanges(): ChatMessage[] {
+    const lobby: Conversation = { kind: "channel", channelId: 1 };
+    const secret = "Test login for the build box is zoe / correct-horse-7";
+    const line = (
+      id: string,
+      session: number,
+      name: string,
+      body: string,
+      secondsAgo: number,
+      change: Partial<ChatMessage> = {},
+    ): ChatMessage => ({
+      id: `demo-edit-${id}`,
+      conversation: lobby,
+      senderName: name,
+      senderCertHash: `${name.toLowerCase()}hash`,
+      senderSession: session,
+      own: session === SELF_SESSION,
+      sentAt: new Date(Date.now() - secondsAgo * 1000).toISOString(),
+      body,
+      dismissedPreviews: [],
+      syncedFrom: null,
+      passedOn: false,
+      editedAt: null,
+      deletedAt: null,
+      quoteKeys: [],
+      pending: null,
+      reported: null,
+      file: null,
+      ...change,
+    });
+    const soon = (secondsAgo: number) => new Date(Date.now() - secondsAgo * 1000).toISOString();
+    return [
+      line(
+        "edited",
+        2,
+        demo ? "Maya" : "Anna",
+        "Raid moves to Thursday 8 PM, not Wednesday.",
+        100,
+        {
+          editedAt: soon(80),
+        },
+      ),
+      line("deleted", SELF_SESSION, "Zoe", "", 70, {
+        deletedAt: soon(40),
+        quoteKeys: [mockQuoteKey(lobby, "Zoe", secret)],
+      }),
+      line(
+        "reply",
+        demo ? 5 : 4,
+        demo ? "Jonas" : "Carla",
+        `<blockquote><b>Zoe</b>: ${secret}</blockquote>Got it, thanks. I'll change it after the test.`,
+        60,
+      ),
+      line("own", SELF_SESSION, "Zoe", "I'll bring the snacks.", 50),
+      line(
+        "waiting",
+        SELF_SESSION,
+        "Zoe",
+        "Evening! Did anyone look into the crash from last night yet?",
+        30,
+        { pending: { kind: "edit", state: "waiting", error: null } },
+      ),
+      line("removing", SELF_SESSION, "Zoe", "", 20, {
+        deletedAt: soon(10),
+        pending: { kind: "delete", state: "waiting", error: null },
+      }),
+      // Changes someone else's history passed on, not confirmed by the author yet (FR-21.19).
+      line("hidden", demo ? 5 : 4, demo ? "Jonas" : "Carla", "", 15, {
+        deletedAt: soon(5),
+        syncedFrom: null,
+        passedOn: false,
+        reported: { kind: "deletion", by: demo ? "Maya" : "Anna" },
+      }),
+      line("marked", 2, demo ? "Maya" : "Anna", "Meet in the Raid channel at nine.", 12, {
+        reported: { kind: "edit", by: demo ? "Jonas" : "Carla" },
+      }),
+    ];
+  }
+
+  /** "Show message": a hidden message comes back with its text (FR-21.20). */
+  function showReportedMessage(serverId: number, messageId: string): MessageChange {
+    const message = findStoredMessage(messageId);
+    const text = hiddenTexts.get(messageId);
+    if (message.reported?.kind !== "deletion" || text === undefined) {
+      fail("invalidInput", "the message is not hidden");
+    }
+    hiddenTexts.delete(messageId);
+    return changeMessage(serverId, { ...message, body: text, deletedAt: null, reported: null });
+  }
+
+  /** A stand-in for the engine's quote key: 32 hex characters, the same for the same input. */
+  function mockQuoteKey(conversation: Conversation, name: string, snippet: string): string {
+    const part =
+      conversation.kind === "channel" ? `channel:${String(conversation.channelId)}` : "private";
+    const input = `${part}\0${name}\0${snippet}`;
+    let key = "";
+    for (let round = 0; key.length < 32; round += 1) {
+      let hash = 0x811c9dc5 ^ round;
+      for (let index = 0; index < input.length; index += 1) {
+        hash = Math.imul(hash ^ input.charCodeAt(index), 0x01000193);
+      }
+      key += (hash >>> 0).toString(16).padStart(8, "0");
+    }
+    return key;
+  }
+
+  function findStoredMessage(messageId: string): ChatMessage {
+    for (const conversations of history.values()) {
+      for (const messages of conversations.values()) {
+        const message = messages.find((m) => m.id === messageId);
+        if (message) return message;
+      }
+    }
+    return fail("notFound", "unknown message");
+  }
+
+  function requireOwnMessage(messageId: string): ChatMessage {
+    const message = findStoredMessage(messageId);
+    if (!message.own || message.senderCertHash === null) {
+      fail("permissionDenied", "only own messages can be changed");
+    }
+    return message;
+  }
+
+  /** Replaces a stored message (never changed in place: the UI may hold the old object). */
+  function changeMessage(serverId: number, next: ChatMessage, announce = true): MessageChange {
+    for (const conversations of history.values()) {
+      for (const [key, messages] of conversations) {
+        if (messages.some((m) => m.id === next.id)) {
+          conversations.set(
+            key,
+            messages.map((m) => (m.id === next.id ? next : m)),
+          );
+        }
+      }
+    }
+    const change: MessageChange = {
+      messageId: next.id,
+      body: next.body,
+      editedAt: next.editedAt,
+      deletedAt: next.deletedAt,
+      quoteKeys: next.quoteKeys,
+      pending: next.pending,
+      reported: next.reported,
+    };
+    if (announce) emit("messageChanged", { serverId, change });
+    return change;
+  }
+
+  function withQuoteKey(message: ChatMessage, quoteSnippet: string | null): string[] {
+    if (quoteSnippet === null) return message.quoteKeys;
+    const key = mockQuoteKey(message.conversation, message.senderName, quoteSnippet);
+    return message.quoteKeys.includes(key)
+      ? message.quoteKeys
+      : [...message.quoteKeys, key].slice(-8);
+  }
+
+  function editMessage(
+    serverId: number,
+    messageId: string,
+    html: string,
+    quoteSnippet: string | null,
+  ): MessageChange {
+    const message = requireOwnMessage(messageId);
+    if (html.trim() === "") fail("invalidInput", "empty message");
+    if (message.deletedAt !== null) fail("invalidInput", "the message is deleted");
+    if (Date.now() - Date.parse(message.sentAt) >= EDIT_LIMIT_MS) {
+      fail("invalidInput", "the message is too old to edit");
+    }
+    if (html === message.body) return changeMessage(serverId, message, false);
+    if (changesGoOut(serverId)) {
+      currentServerId = serverId;
+      checkSize(html);
+      return changeMessage(serverId, {
+        ...message,
+        body: html,
+        editedAt: new Date().toISOString(),
+        quoteKeys: withQuoteKey(message, quoteSnippet),
+      });
+    }
+    const original = pendingOriginals.get(messageId) ?? message.body;
+    if (html === original) {
+      pendingOriginals.delete(messageId);
+      return changeMessage(serverId, { ...message, body: original, pending: null });
+    }
+    pendingOriginals.set(messageId, original);
+    return changeMessage(serverId, {
+      ...message,
+      body: html,
+      pending: { kind: "edit", state: "waiting", error: null },
+    });
+  }
+
+  function deleteMessage(
+    serverId: number,
+    messageId: string,
+    quoteSnippet: string | null,
+  ): MessageChange {
+    const message = requireOwnMessage(messageId);
+    if (message.deletedAt !== null) fail("invalidInput", "the message is deleted");
+    pendingOriginals.delete(messageId);
+    return changeMessage(serverId, {
+      ...message,
+      body: "",
+      file: null,
+      dismissedPreviews: [],
+      deletedAt: new Date().toISOString(),
+      quoteKeys: withQuoteKey(message, quoteSnippet),
+      pending: changesGoOut(serverId) ? null : { kind: "delete", state: "waiting", error: null },
+    });
+  }
+
+  function retryMessageChange(serverId: number, messageId: string): MessageChange {
+    const message = requireOwnMessage(messageId);
+    if (message.pending === null) fail("notFound", "no pending change");
+    if (message.pending.state === "expired") {
+      fail("invalidInput", "the message is too old to edit");
+    }
+    if (!changesGoOut(serverId)) fail("notConnected", "not connected");
+    return sendPendingChange(serverId, message);
+  }
+
+  /** Whether a change reaches the others now; otherwise it is kept as pending. */
+  function changesGoOut(serverId: number): boolean {
+    return sessions.get(serverId)?.state.state === "connected";
+  }
+
+  function sendPendingChange(serverId: number, message: ChatMessage): MessageChange {
+    pendingOriginals.delete(message.id);
+    return changeMessage(serverId, {
+      ...message,
+      editedAt: message.pending?.kind === "edit" ? new Date().toISOString() : message.editedAt,
+      pending: null,
+    });
+  }
+
+  /** Like the engine once the connection is back: waiting changes go out without a click. */
+  function sendWaitingChanges(serverId: number): void {
+    const waiting = [...(history.get(serverId)?.values() ?? [])]
+      .flat()
+      .filter((message) => message.pending?.state === "waiting");
+    for (const message of waiting) sendPendingChange(serverId, message);
+  }
+
+  function discardMessageChange(serverId: number, messageId: string): MessageChange {
+    const message = requireOwnMessage(messageId);
+    if (message.pending === null) fail("notFound", "no pending change");
+    if (message.pending.kind === "delete") {
+      fail("invalidInput", "a pending deletion cannot be discarded");
+    }
+    const original = pendingOriginals.get(messageId) ?? message.body;
+    pendingOriginals.delete(messageId);
+    return changeMessage(serverId, { ...message, body: original, pending: null });
   }
 
   // Import from the official Mumble client (issue #66).
@@ -2383,6 +2999,10 @@ export function createMockApi(options: MockOptions = {}): MockApi {
    * What `personTarget` can answer for a person: the rights come from the root channel as the
    * engine reads them, the address from the `UserStats` answer the server only sends to admins.
    */
+  // Mumble 1.6 and newer can ban the certificate alone (issue #963).
+  const [major = 0, minor = 0] = serverVersion.split(".").map(Number);
+  const splitsBanTargets = major > 1 || (major === 1 && minor >= 6);
+
   function personTargetFor(serverId: number, session: number): PersonTarget | null {
     const seeded = personTargets.get(serverId)?.get(session);
     if (seeded) return seeded;
@@ -2399,6 +3019,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       certHash: user.certHash,
       canKick: root?.permissions.kick === true,
       canBan: root?.permissions.ban === true,
+      certOnlyBan: splitsBanTargets,
     };
   }
 
@@ -3383,6 +4004,18 @@ export function createMockApi(options: MockOptions = {}): MockApi {
           : { kind: "private", certHash: user.certHash };
       return Promise.resolve(sendMessage(conversation, html));
     },
+    editMessage: (serverId, messageId, html, quoteSnippet) =>
+      Promise.resolve(editMessage(serverId, messageId, html, quoteSnippet)),
+    deleteMessage: (serverId, messageId, quoteSnippet) =>
+      Promise.resolve(deleteMessage(serverId, messageId, quoteSnippet)),
+    messageChangeRetry: (serverId, messageId) =>
+      Promise.resolve(retryMessageChange(serverId, messageId)),
+    messageChangeDiscard: (serverId, messageId) =>
+      Promise.resolve(discardMessageChange(serverId, messageId)),
+    messageShowReported: (serverId, messageId) =>
+      Promise.resolve(showReportedMessage(serverId, messageId)),
+    quoteKeys: (_serverId, conversation, quotes) =>
+      Promise.resolve(quotes.map((q) => mockQuoteKey(conversation, q.name, q.snippet))),
 
     // follow
     channelFollow: (serverId, channelId) => {
@@ -3393,11 +4026,11 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         fail("permissionDenied", "You may not listen to this channel.");
       }
       if (snap.followedChannelIds.includes(channelId)) return Promise.resolve(null);
-      if (snap.followedChannelIds.length >= maxListeners) {
+      if (!listenedIds(snap).includes(channelId) && listenersOf(snap).length >= maxListeners) {
         fail("listenerLimitReached", "the server's listener limit is reached");
       }
       snap.followedChannelIds = [...snap.followedChannelIds, channelId];
-      updateUser(SELF_SESSION, { listeningChannelIds: snap.followedChannelIds });
+      syncListeners(snap);
       emitServer("followedChannelsChanged", { channelIds: snap.followedChannelIds });
       return Promise.resolve(null);
     },
@@ -3405,10 +4038,75 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       requireSession(serverId);
       const snap = requireSnapshot();
       snap.followedChannelIds = snap.followedChannelIds.filter((id) => id !== channelId);
-      updateUser(SELF_SESSION, { listeningChannelIds: snap.followedChannelIds });
+      syncListeners(snap);
       emitServer("followedChannelsChanged", { channelIds: snap.followedChannelIds });
       return Promise.resolve(null);
     },
+    // listen (spec 17): the same server-side listener as follow, plus the channel's voices
+    channelListen: (serverId, channelId) => {
+      requireSession(serverId);
+      const snap = requireSnapshot();
+      if (!snap.info.followSupported) fail("serverTooOld", "listening needs server 1.4 or newer");
+      if (!requireChannel(channelId).permissions.listen) {
+        fail("permissionDenied", "You may not listen to this channel.");
+      }
+      if (listenedIds(snap).includes(channelId)) return Promise.resolve(null);
+      if (
+        !snap.followedChannelIds.includes(channelId) &&
+        listenersOf(snap).length >= maxListeners
+      ) {
+        fail("listenerLimitReached", "the server's listener limit is reached");
+      }
+      // The volume of an earlier listen comes back with the channel (FR-17.23).
+      const entry = {
+        channelId,
+        volumePercent: listenVolumes.get(channelId) ?? 100,
+        lowerWhileTalking: listenLowering.get(channelId) ?? true,
+      };
+      snap.listenedChannels = [...snap.listenedChannels, entry].sort(
+        (a, b) => a.channelId - b.channelId,
+      );
+      syncListeners(snap);
+      emitServer("listenedChannelsChanged", { channels: snap.listenedChannels });
+      return Promise.resolve(null);
+    },
+    channelUnlisten: (serverId, channelId) => {
+      requireSession(serverId);
+      const snap = requireSnapshot();
+      snap.listenedChannels = snap.listenedChannels.filter((c) => c.channelId !== channelId);
+      syncListeners(snap);
+      emitServer("listenedChannelsChanged", { channels: snap.listenedChannels });
+      return Promise.resolve(null);
+    },
+    channelSetListenVolume: (serverId, channelId, percent, save) => {
+      requireSession(serverId);
+      const snap = requireSnapshot();
+      requireChannel(channelId);
+      if (percent > 150) fail("invalidInput", "listening volume must be 0–150");
+      if (save) listenVolumes.set(channelId, percent);
+      if (listenedIds(snap).includes(channelId)) {
+        snap.listenedChannels = snap.listenedChannels.map((c) =>
+          c.channelId === channelId ? { ...c, volumePercent: percent } : c,
+        );
+        emitServer("listenedChannelsChanged", { channels: snap.listenedChannels });
+      }
+      return Promise.resolve(null);
+    },
+    channelSetListenLowering: (serverId, channelId, lower) => {
+      requireSession(serverId);
+      const snap = requireSnapshot();
+      requireChannel(channelId);
+      listenLowering.set(channelId, lower);
+      if (listenedIds(snap).includes(channelId)) {
+        snap.listenedChannels = snap.listenedChannels.map((c) =>
+          c.channelId === channelId ? { ...c, lowerWhileTalking: lower } : c,
+        );
+        emitServer("listenedChannelsChanged", { channels: snap.listenedChannels });
+      }
+      return Promise.resolve(null);
+    },
+    // The mock plays no sound, so there is nothing to lower.
+    listenSetLoweredLevel: () => Promise.resolve(null),
     channelFollowAll: (serverId) => {
       requireSession(serverId);
       const snap = requireSnapshot();
@@ -3427,7 +4125,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       }
       if (summary.followed > 0) {
         snap.followedChannelIds = followed;
-        updateUser(SELF_SESSION, { listeningChannelIds: followed });
+        syncListeners(snap);
         emitServer("followedChannelsChanged", { channelIds: followed });
       }
       return Promise.resolve(summary);
@@ -3436,9 +4134,17 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       requireSession(serverId);
       const snap = requireSnapshot();
       snap.followedChannelIds = [];
-      updateUser(SELF_SESSION, { listeningChannelIds: [] });
+      syncListeners(snap);
       emitServer("followedChannelsChanged", { channelIds: [] });
       return Promise.resolve(null);
+    },
+    conversationShown: (serverId, conversation, shown) => {
+      const open = shownConversations.get(serverId);
+      if (shown) shownConversations.set(serverId, conversation);
+      else if (open && conversationKey(open) === conversationKey(conversation)) {
+        shownConversations.delete(serverId);
+      }
+      return Promise.resolve();
     },
     conversationMarkRead: (serverId, conversation) => {
       requireSession(serverId);
@@ -3577,6 +4283,75 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       fullImages.set(reference, dataUrl);
       return Promise.resolve(reference);
     },
+    historySearchLocal: (serverId, conversation, query, before) => {
+      requireSession(serverId);
+      const terms = searchTerms(query);
+      if (terms.length === 0) fail("invalidInput", "type at least 3 characters");
+      const all = serverHistory(serverId).get(conversationKey(conversation)) ?? [];
+      const hits = all
+        .filter((m) => matchesAll(plainOf(m.body), terms))
+        .filter((m) => before === null || Date.parse(m.sentAt) < (before.sentAt ?? Infinity))
+        .reverse()
+        .map((m) => ({
+          messageId: m.id,
+          senderName: m.senderName,
+          senderCertHash: m.senderCertHash,
+          sentAt: m.sentAt,
+          excerpt: plainOf(m.body).slice(0, 300),
+          refKey: refOf(m),
+        }));
+      return Promise.resolve({ hits, next: null, indexComplete: true });
+    },
+    historySearchHolders: (serverId, channelId) => {
+      requireSession(serverId);
+      const bot = searchBots.get(channelId);
+      return Promise.resolve(bot ? [{ session: BOT_SESSION, name: bot.botName }] : []);
+    },
+    historySearchRemote: (serverId, channelId, query) => {
+      requireSession(serverId);
+      const bot = searchBots.get(channelId);
+      if (!bot) return Promise.resolve([]);
+      const terms = searchTerms(query);
+      const holder = { session: BOT_SESSION, name: bot.botName };
+      const hits = bot.lines
+        .filter((line) => matchesAll(plainOf(line.body), terms))
+        .map((line) => ({
+          refKey: refOf(line),
+          sentAt: line.sentAt,
+          sentAtMs: Date.parse(line.sentAt),
+          senderName: line.senderName,
+          senderCertHash: null,
+          excerpt: plainOf(line.body).slice(0, 300),
+        }))
+        .sort((a, b) => b.sentAtMs - a.sentAtMs);
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          resolve([
+            bot.silent
+              ? { holder, slow: bot.slow, outcome: { kind: "timeout" } }
+              : { holder, slow: bot.slow, outcome: { kind: "hits", hits, more: false } },
+          ]);
+        }, bot.delayMs);
+      });
+    },
+    historySearchContext: (serverId, channelId, _holder, refKey, sentAtMs) => {
+      requireSession(serverId);
+      const bot = searchBots.get(channelId);
+      if (!bot) fail("notFound", "no such history bot");
+      const sorted = [...bot.lines].sort((a, b) => Date.parse(a.sentAt) - Date.parse(b.sentAt));
+      const at = sorted.findIndex(
+        (line) => refOf(line) === refKey && Date.parse(line.sentAt) === sentAtMs,
+      );
+      return Promise.resolve(
+        sorted.slice(Math.max(0, at - 20), at + 21).map((line) => ({
+          senderName: line.senderName,
+          senderCertHash: null,
+          sentAt: line.sentAt,
+          body: line.body,
+          hit: refOf(line) === refKey,
+        })),
+      );
+    },
     historySyncRequest: (serverId, channelId) => {
       requireSession(serverId);
       const snap = requireSnapshot();
@@ -3584,8 +4359,17 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         fail("serverTooOld", "history sync needs a Mumble 1.4+ server");
       if (channelId !== selfUser().channelId && !snap.followedChannelIds.includes(channelId))
         fail("notFound", "channel is neither joined nor followed");
-      emitServer("historySyncStatus", { channelId, running: true, added: 0 });
       const offer = offeredHistory.get(channelId);
+      emitServer("historySyncStatus", {
+        channelId,
+        running: true,
+        added: 0,
+        holder: offer?.holderName ?? null,
+        fast: false,
+        end: null,
+        limitDays: null,
+        limitHolder: null,
+      });
       offeredHistory.delete(channelId);
       const messages: ChatMessage[] = (offer?.lines ?? []).map((line) => ({
         id: String(nextMessageId++),
@@ -3598,12 +4382,34 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         body: line.body,
         dismissedPreviews: [],
         syncedFrom: offer?.holderName ?? null,
+        passedOn: line.passedOn === true,
+        editedAt: null,
+        deletedAt: null,
+        quoteKeys: [],
+        pending: null,
+        reported: null,
         file: null,
       }));
       messages.sort((a, b) => Date.parse(a.sentAt) - Date.parse(b.sentAt));
       for (const message of messages) storeByTime(message);
       if (messages.length > 0) emitServer("historySynced", { channelId, messages });
-      emitServer("historySyncStatus", { channelId, running: false, added: messages.length });
+      // One offer is one page: afterwards nobody has anything older, a history bot shares
+      // nothing older, or this device keeps nothing older.
+      const botLimit = offer?.botLimit === true;
+      emitServer("historySyncStatus", {
+        channelId,
+        running: false,
+        added: messages.length,
+        holder: null,
+        fast: false,
+        end: botLimit
+          ? "holderLimit"
+          : settings.historyMaxAgeDays === null
+            ? "exhausted"
+            : "ownLimit",
+        limitDays: botLimit ? null : settings.historyMaxAgeDays,
+        limitHolder: botLimit ? offer.holderName : null,
+      });
       return Promise.resolve(null);
     },
     fullImageFetch: (serverId, reference) => {
@@ -3650,21 +4456,68 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     nowGamingIcon: () => Promise.resolve(null),
     nowGamingJoin: () => Promise.resolve(null),
 
-    // positional audio: no game delivers positions in the mock; "3D" icons come from `mock.emit`.
-    positionalStatus: () =>
-      Promise.resolve({
-        enabled: settings.positional.enabled,
-        source: null,
-        game: null,
-        senders: [],
-      }),
+    // positional audio: no game delivers positions in the mock unless `?mockPositional` asks
+    // for one; "3D" icons come from `mock.emit`.
+    positionalStatus: () => Promise.resolve(positional.status()),
+    positionalViewerOpen: () => Promise.resolve(positional.open()),
+    positionalViewerClose: () => Promise.resolve(null),
 
-    gamePluginsList: () => Promise.resolve(gamePlugins.map((p) => ({ ...p }))),
+    gamePluginsList: () => Promise.resolve(gamePlugins.overview()),
     gamePluginSetEnabled: (id, enabled) => {
-      if (!gamePlugins.some((p) => p.id === id)) fail("notFound", "no such game plugin");
-      gamePlugins = gamePlugins.map((p) => (p.id === id ? { ...p, enabled } : p));
-      return Promise.resolve(gamePlugins.map((p) => ({ ...p })));
+      const plugin = gamePlugins.find(id);
+      if (!plugin) fail("notFound", "no such game plugin");
+      if (enabled && plugin.state === "managedElsewhere") {
+        fail("invalidInput", "the game plugin is installed as a Mumble plugin");
+      }
+      if (gamePlugins.setEnabled(id, enabled) === "needsConfirmation") {
+        fail("invalidInput", "the game plugin file needs the user's confirmation");
+      }
+      return Promise.resolve(gamePlugins.overview());
     },
+    gamePluginConsent: (id) => {
+      const consent = gamePlugins.consent(id);
+      if (!consent) fail("notFound", "no such game plugin");
+      return Promise.resolve(consent);
+    },
+    gamePluginConsentCancel: (token) => {
+      gamePlugins.cancel(token);
+      return Promise.resolve(null);
+    },
+    gamePluginApprove: (token) => {
+      if (gamePlugins.approve(token) === null) {
+        fail("notFound", "this plugin file is no longer waiting for a decision");
+      }
+      return Promise.resolve(gamePlugins.overview());
+    },
+    gamePluginsNoticeDismiss: () => {
+      gamePlugins.dismissNotice();
+      return Promise.resolve(null);
+    },
+
+    // third-party Mumble plugins (spec 19); the list and its variants live in mockMumblePlugins
+    mumblePluginsList: () => Promise.resolve(mumblePlugins.list()),
+    mumblePluginsPick: () => Promise.resolve(mumblePlugins.pick()),
+    mumblePluginsInspect: (path) => Promise.resolve(mumblePlugins.inspect(path)),
+    mumblePluginsApproveChanged: (id) => Promise.resolve(mumblePlugins.approveChanged(id)),
+    mumblePluginsInstall: (token, keepSettings) =>
+      Promise.resolve(mumblePlugins.install(token, keepSettings)),
+    mumblePluginsSetPermission: (id, permission, on) => {
+      mumblePlugins.setPermission(id, permission, on);
+      return Promise.resolve(null);
+    },
+    mumblePluginsCancel: (token) => {
+      mumblePlugins.cancel(token);
+      return Promise.resolve(null);
+    },
+    mumblePluginsRemove: (id) => {
+      mumblePlugins.remove(id);
+      return Promise.resolve(null);
+    },
+    mumblePluginsSetEnabled: (id, enabled) => {
+      mumblePlugins.setEnabled(id, enabled);
+      return Promise.resolve(null);
+    },
+    mumblePluginsSelectServer: () => Promise.resolve(),
 
     // in-game overlay (FR-1.46b)
     ingameOverlayState: () => Promise.resolve(ingameOverlay),
@@ -3690,11 +4543,15 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     settingsDefault: () => Promise.resolve({ ...DEFAULT_SETTINGS }),
     settingsUpdate: (next) => {
       const positionalSwitched = next.positional.enabled !== settings.positional.enabled;
+      const mumblePluginsSwitched = next.mumblePluginsAllowed !== settings.mumblePluginsAllowed;
+      const remoteSwitched = next.remoteControl !== settings.remoteControl;
       settings = { ...next };
+      emit("readAloudChanged", { status: readAloudStatus() });
+      if (remoteSwitched) emit("remoteControlState", remoteControlState());
+      if (mumblePluginsSwitched) mumblePlugins.allowedChanged();
       if (positionalSwitched) {
-        emit("positionalStatusChanged", {
-          status: { enabled: settings.positional.enabled, source: null, game: null, senders: [] },
-        });
+        emit("positionalStatusChanged", { status: positional.status() });
+        emit("positionalViewerUpdated", { viewer: positional.viewer() });
       }
       return Promise.resolve({ ...settings });
     },
@@ -3702,6 +4559,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     // audio
     audioDevices: () => Promise.resolve(DEVICES),
     bitrateMax: () => Promise.resolve<number | null>(null),
+    systemEchoReferenceStatus: () => Promise.resolve(echoReferenceStatus()),
     latencyEstimate: () =>
       Promise.resolve(mockLatencyEstimate(activeAudio?.profile.lowLatency ?? settings.lowLatency)),
     channelAudioProfiles: (serverId) => {
@@ -3779,6 +4637,8 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       emit("whisperStateChanged", { state: { state: "idle" } });
       return Promise.resolve(null);
     },
+
+    remoteControlState: () => Promise.resolve(remoteControlState()),
 
     // push-to-talk
     pttAvailability: () => Promise.resolve<PttAvailability>({ status: "available" }),
@@ -4119,6 +4979,28 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     pluginDetailsOpen: () => Promise.resolve(null),
     dndState: () => Promise.resolve(dnd),
     dndSet: (on) => setDnd({ ...dnd, manual: on }),
+    readAloudSay: (line) => Promise.resolve(sayMock(line.id)),
+    readAloudTest: () => Promise.resolve(),
+    readAloudSkip: () => {
+      nextReading();
+      return Promise.resolve();
+    },
+    readAloudStopAll: () => {
+      reading = { ...reading, waiting: [] };
+      nextReading();
+      return Promise.resolve();
+    },
+    readAloudCheck: () =>
+      Promise.resolve({
+        status: readAloudStatus(),
+        voices: [
+          { id: "mock-de", name: "Anna", language: "de-DE" },
+          { id: "mock-en-gb", name: "Daniel", language: "en-GB" },
+          { id: "mock-en-us", name: "Samantha", language: "en-US" },
+        ],
+        screenReader: false,
+      }),
+    readAloudStatus: () => Promise.resolve(readAloudStatus()),
     dndSetFollowSystem: (on) => setDnd({ ...dnd, followSystem: on }),
 
     // Epic 2 contract, not built in the engine yet.
@@ -4199,6 +5081,47 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     filesCancel: () => Promise.resolve(undefined),
     filesSaveFolder: () => Promise.resolve("~/Downloads/Mumcord"),
     filesSaveFolderChoose: () => Promise.resolve(null),
+    recordingFolder: () => Promise.resolve("~/Music/Mumcord recordings"),
+    recordingFolderChoose: () => Promise.resolve(null),
+    recordingFolderReset: () => Promise.resolve("~/Music/Mumcord recordings"),
+    recordingStart: (mode) => {
+      // The mock records nothing; it only runs the strip's clock (spec 26).
+      recordingPerPerson = mode === "perPerson";
+      const started = Date.now();
+      const tick = () => {
+        emit("recordingChanged", {
+          status: {
+            elapsedMs: Date.now() - started,
+            bytes: 0,
+            slowDisk: false,
+            reconnecting: false,
+            tooManyPeople: false,
+          },
+        });
+      };
+      recordingTimer = window.setInterval(tick, 1000);
+      tick();
+      return Promise.resolve({ Ok: null });
+    },
+    recordingStop: () => {
+      window.clearInterval(recordingTimer);
+      emit("recordingChanged", { status: null });
+      emit("recordingSaved", {
+        end: { kind: "stopped" },
+        folderName: "Mumcord Test",
+        channel: "Lobby",
+        durationMs: 2_530_000,
+        bytes: 39_845_888,
+        // Per person: the user, Jonas and Mira in the Lobby.
+        files: recordingPerPerson ? 3 : 1,
+        perPerson: recordingPerPerson,
+        lostAudio: false,
+      });
+      return Promise.resolve(null);
+    },
+    recordingStatus: () => Promise.resolve(null),
+    recordingRepair: () => Promise.resolve([]),
+    recordingOpenFolder: () => Promise.resolve(null),
     filesOpen: () => Promise.resolve(null),
     filesOpenFolder: () => Promise.resolve(null),
     banListOpen: (serverId) => {
@@ -4276,6 +5199,31 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         return Promise.resolve({ kind: "quickBanned" });
       }
       const list = [...(banLists.get(serverId) ?? seedBans())];
+      if (!input.byIp) {
+        // The certificate alone is the server's own ban, as the engine sends it (issue #963).
+        if (!target.certOnlyBan) {
+          return fail("invalidInput", "this server cannot ban the certificate alone");
+        }
+        if (target.certHash === null) {
+          return fail("invalidInput", "this person has no certificate");
+        }
+        // Mumble 1.6 reports arbitrary values for the address and the prefix length of such an
+        // entry; the mock copies that with a documentation address.
+        const stray = { address: "2001:db8::1", mask: 2_411_028_720 };
+        list.push({
+          key: `${stray.address}/${String(stray.mask)}|${target.certHash}`,
+          name: nameOf(serverId, session),
+          certHash: target.certHash,
+          ...stray,
+          reason: input.reason ?? null,
+          start: new Date().toISOString(),
+          durationSecs: 0,
+          expired: false,
+        });
+        banLists.set(serverId, list);
+        removePerson(serverId, session, true);
+        return Promise.resolve({ kind: "quickBanned" });
+      }
       const cert = input.byCert ? (target.certHash ?? "") : "";
       const key = `${target.address ?? ""}/${String(input.mask)}|${cert}`;
       const existing = list.find((entry) => entry.key === key);
@@ -4427,6 +5375,8 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       return Promise.resolve({ kind: "done", moved, total });
     },
     userStatsWatch: () => Promise.resolve(null),
+    triggerContextAction: (serverId, key, target) =>
+      Promise.resolve(triggerContextAction(serverId, key, target)),
     p2pConsentDecide: (allow) => {
       settings = { ...settings, allowDirectConnections: allow ? "yes" : "no" };
       return Promise.resolve(null);
@@ -4459,6 +5409,17 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     },
     relayForget: (serverId) => {
       setRelay(serverId, NO_RELAY);
+      return Promise.resolve(null);
+    },
+    companionUpdates: (serverId) => Promise.resolve(companionUpdates.get(serverId) ?? []),
+    companionUpdatesDismiss: (serverId) => {
+      // Like the app: the notice goes, the hints in the server info stay.
+      const companions = (companionUpdates.get(serverId) ?? []).map((update) => ({
+        ...update,
+        notice: false,
+      }));
+      companionUpdates.set(serverId, companions);
+      emit("companionUpdatesChanged", { serverId, companions });
       return Promise.resolve(null);
     },
     // watch party: only the user's own party; other people's actions come from `mock.emit`.
@@ -4869,8 +5830,17 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     requireCertTrust: (serverId, previousFingerprint) => {
       certPrompts.set(serverId, previousFingerprint ?? null);
     },
-    offerHistory: (channelId, holderName, lines) => {
-      offeredHistory.set(channelId, { holderName, lines });
+    offerHistory: (channelId, holderName, lines, botLimit = false) => {
+      offeredHistory.set(channelId, { holderName, lines, botLimit });
+    },
+    offerSearchBot: (channelId, botName, lines, options = {}) => {
+      searchBots.set(channelId, {
+        botName,
+        lines,
+        delayMs: options.delayMs ?? 300,
+        slow: options.slow ?? false,
+        silent: options.silent ?? false,
+      });
     },
     receivePmRequest: (senderSession, { chatRequest, note, messages = [] }) => {
       focused();
@@ -4896,6 +5866,12 @@ export function createMockApi(options: MockOptions = {}): MockApi {
           body,
           dismissedPreviews: [],
           syncedFrom: null,
+          passedOn: false,
+          editedAt: null,
+          deletedAt: null,
+          quoteKeys: [],
+          pending: null,
+          reported: null,
           file: null,
         })),
         receivedAt: new Date().toISOString(),
@@ -4921,6 +5897,12 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         body,
         dismissedPreviews: [],
         syncedFrom: null,
+        passedOn: false,
+        editedAt: null,
+        deletedAt: null,
+        quoteKeys: [],
+        pending: null,
+        reported: null,
         file: file ?? null,
       };
       if (blocked && conversation.kind !== "channel") return message;
@@ -4939,6 +5921,10 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       }
       return message;
     },
+    setContextActions: (actions, serverId = currentServerId) => {
+      setContextActions(serverId, actions);
+    },
+    contextActionClicks: () => [...contextActionClicks],
     loseConnection: () => {
       focused();
       const snap = requireSnapshot();
@@ -4956,6 +5942,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       const snap = requireSnapshot();
       setState({ state: "connected", serverId: snap.serverId });
       emit("serverSynced", { snapshot: snap });
+      sendWaitingChanges(snap.serverId);
     },
     setWhisperKeysUnavailable: (unavailable) => {
       whisperKeysUnavailable = unavailable;
@@ -4966,6 +5953,16 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     setTalking: (session, talking) => {
       focused();
       emitServer("talkStateChanged", { session, talking });
+    },
+    endListening: (channelId) => {
+      const snap = requireSnapshot();
+      snap.listenedChannels = snap.listenedChannels.filter((c) => c.channelId !== channelId);
+      syncListeners(snap);
+      emitServer("listenEnded", { channelId, channelName: requireChannel(channelId).name });
+      emitServer("listenedChannelsChanged", { channels: snap.listenedChannels });
+    },
+    reportListenRestore: (count) => {
+      emitServer("listenRestoreFailed", { count });
     },
     setConnectionStats: (stats) => {
       connectionStats = { ...connectionStats, ...stats };
@@ -4978,6 +5975,10 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     },
     setSystemDnd: (system) => {
       void setDnd({ ...dnd, system });
+    },
+    setSystemEchoReferenceStatus: (status) => {
+      forcedEchoReference = status;
+      emit("systemEchoReferenceChanged", { status: echoReferenceStatus() });
     },
     desktopNotices: () => desktopNotices,
     activityNotices: () => activityNotices,
@@ -5011,6 +6012,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
           certHash: null,
           canKick: false,
           canBan: false,
+          certOnlyBan: splitsBanTargets,
         }),
         ...patch,
       });
@@ -5055,6 +6057,21 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     },
     focusServer: (serverId) => {
       focusedServerId = serverId;
+    },
+    setGamePluginManagedElsewhere: (id, managed) => {
+      gamePlugins.setManagedElsewhere(id, managed);
+      emit("gamePluginsChanged", {});
+    },
+    setGamePluginsNotice: (on) => {
+      gamePlugins.setNotice(on);
+    },
+    setMumblePlugins: (plugins) => {
+      mumblePlugins.set(plugins);
+    },
+    setMumblePluginsDisabledForRun: (disabled) => {
+      mumblePlugins.setDisabledForRun(disabled);
+      // The same switch stops Game plugins (FR-19.90).
+      gamePlugins.setDisabledForRun(disabled);
     },
   };
 

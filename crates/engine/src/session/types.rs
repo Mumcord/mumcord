@@ -253,6 +253,8 @@ pub struct UserView {
     pub suppressed: bool,
     /// Heard over everyone else in the channel, set by an admin (issue #257).
     pub priority_speaker: bool,
+    /// Records the conversation, as their client announced to the server (FR-26.39).
+    pub recording: bool,
     pub listening_channel_ids: Vec<u32>,
     pub has_avatar: bool,
     /// Hex of the avatar texture hash, when the server sent one; changes when the avatar is replaced.
@@ -290,7 +292,9 @@ pub struct ServerInfoView {
     pub allow_html: bool,
     pub max_bandwidth: Option<u32>,
     pub max_users: Option<u32>,
-    pub recording_allowed: bool,
+    /// What the server said about recording; `None` (older servers) means allowed, as in the
+    /// official client (FR-26.4).
+    pub recording_allowed: Option<bool>,
     pub server_label: Option<String>,
     pub server_address: Option<String>,
     pub server_port: Option<u16>,
@@ -315,6 +319,16 @@ pub enum ConversationRef {
     PrivateSession { session: u32 },
 }
 
+/// A channel whose voices are played through listening, and its level (spec 17).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ListenedChannelView {
+    pub channel_id: u32,
+    /// 0–150; 0 keeps the channel listened but silent (FR-17.20).
+    pub volume_percent: u8,
+    /// The channel gets quieter while someone in the own channel talks (FR-17.24).
+    pub lower_while_talking: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UnreadView {
     pub conversation: ConversationRef,
@@ -329,6 +343,8 @@ pub struct Snapshot {
     pub channels: Vec<ChannelView>,
     pub users: Vec<UserView>,
     pub followed_channel_ids: Vec<u32>,
+    /// Channels whose voices are played through listening (spec 17); the server confirmed them.
+    pub listened_channels: Vec<ListenedChannelView>,
     pub unread: Vec<UnreadView>,
     /// Self-muted and deafened by a fresh connect, until an explicit join or undeafen (QA.2).
     pub read_only: bool,
@@ -537,6 +553,13 @@ pub struct ProfileView {
     pub note: String,
 }
 
+/// The own mute and deafen state (deafened implies muted), see [`Engine::own_mute_state`].
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct OwnMuteState {
+    pub muted: bool,
+    pub deafened: bool,
+}
+
 /// Everything the engine reports to the UI.
 #[derive(Debug, Clone, PartialEq)]
 pub enum EngineEvent {
@@ -585,11 +608,28 @@ pub enum EngineEvent {
         /// A ban rather than a kick.
         ban: bool,
     },
+    /// Someone else moved the own user, from the `actor` of the standard `UserState` message.
+    MovedByOther {
+        actor: u32,
+        channel_id: u32,
+    },
     TalkStateChanged {
         session: u32,
         talking: bool,
     },
     FollowedChannelsChanged(Vec<u32>),
+    /// The channels heard through listening changed (spec 17).
+    ListenedChannelsChanged(Vec<ListenedChannelView>),
+    /// Listening to a channel ended without the user's doing: the permission or the channel is
+    /// gone (FR-17.12). The name is untrusted plain text from the server.
+    ListenEnded {
+        channel_id: u32,
+        channel_name: String,
+    },
+    /// After a connect the server did not take back this many listened channels (FR-17.16).
+    ListenRestoreFailed {
+        count: u32,
+    },
     AudioDevicesChanged(AudioDeviceList),
     /// The chosen device is gone and the system default plays in its place (`input` is the
     /// microphone, otherwise the output). Sent once per switch, not on every poll.
@@ -599,9 +639,16 @@ pub enum EngineEvent {
     /// The selected noise suppression cannot keep up with the microphone and the standard one
     /// stands in for now (issue #753). Sent at most once every ten minutes.
     NoiseSuppressionFallback,
+    /// The system echo reference started, stopped working or recovered (specs/20, FR-20.13).
+    SystemEchoReferenceChanged(crate::echo_reference::SystemEchoReferenceStatus),
     /// The highest bitrate the bitrate slider can reach changed (FR-2.64); `None` without a
     /// voice server.
     BitrateMaxChanged(Option<u32>),
+    /// The call recording started, changed or ended (`None`); sent once per second while it
+    /// runs (spec 26).
+    RecordingChanged(Option<crate::recording::RecordingStatus>),
+    /// A recording ended and was saved (FR-26.35).
+    RecordingSaved(Box<crate::recording::RecordingSaved>),
     /// The channel audio profile in effect changed (issue #171); `None` runs on the global
     /// settings.
     ActiveAudioProfileChanged(Option<super::ActiveAudioProfile>),
@@ -609,11 +656,19 @@ pub enum EngineEvent {
     ChannelAudioProfilesChanged(Vec<super::ChannelAudioView>),
     /// Microphone level 0.0–1.0.
     MicLevel(f32),
+    /// Read aloud became available or not, or silent for a reason (spec 22).
+    ReadAloudChanged(crate::read_aloud::ReadAloudStatus),
     /// The mic test moved to a new phase (FR-1.4).
     MicTestPhaseChanged(MicTestPhase),
     /// Incoming channel, followed-channel or private message (own messages are only
     /// returned by the send call).
     MessageReceived(Box<crate::chat::ChatMessageView>),
+    /// A stored message was edited or deleted, or its pending change moved on (spec 21): by
+    /// the user, or by its author on another device. Patch the message with that id in place.
+    MessageChanged {
+        server_id: ServerId,
+        change: crate::chat::MessageChange,
+    },
     UnreadChanged(UnreadView),
     /// The default avatar could not be sent to this server because it cannot fit the
     /// server's image limit (FR-1.47).
@@ -638,11 +693,19 @@ pub enum EngineEvent {
         channel_id: u32,
         messages: Vec<crate::chat::ChatMessageView>,
     },
-    /// A history sync of a channel started (`running`) or ended with `added` new messages.
+    /// A history sync of a channel is running (with `added` messages so far, and the largest
+    /// holder asked once known) or ended with `added` new messages and `end`. An end with
+    /// [`HistorySyncEnd::More`] also arrives without a sync when someone new connected who may
+    /// hold older messages.
     HistorySyncStatus {
         channel_id: u32,
         running: bool,
         added: u32,
+        holder: Option<String>,
+        /// The named holder is asked over a peer-to-peer link (spec 16, section 5.1); the
+        /// slow path through the server otherwise.
+        fast: bool,
+        end: Option<HistorySyncEnd>,
     },
     /// The placeholder of a referenced image in synced messages (FR-1.60f) needs a hint:
     /// the image could not be loaded, or waits for a manual load. A loaded image arrives as an
@@ -684,6 +747,10 @@ pub enum EngineEvent {
     PositionalStatusChanged(crate::positional::PositionalStatus),
     /// A person (or the user, with the own session) started or stopped sending positions
     /// (the "3D" icon, FR-1.72).
+    /// The open positional audio viewer's snapshot changed (spec 25); at most 10 per second,
+    /// only while the viewer is open.
+    #[cfg(feature = "positional")]
+    PositionalViewerUpdated(crate::positional::viewer::ViewerSnapshot),
     #[cfg(feature = "positional")]
     PositionalSendingChanged {
         session: u32,
@@ -715,6 +782,8 @@ pub enum EngineEvent {
     ScreenEncoderStatusChanged(crate::screen_share::EncoderStatus),
     /// What the server info panel shows about the server's relay changed (FR-4.20).
     RelayChanged(crate::peer::RelayInfo),
+    /// The server's menu entries changed (spec 24); at most 4 times per second per server.
+    ContextActionsChanged(Vec<crate::context_actions::ContextActionView>),
     /// Camera sharing became available (`None`) or unavailable, with the reason (FR-8.2, FR-8.4).
     CameraAvailabilityChanged(Option<crate::camera::avail::CameraUnavailable>),
     /// A plugin message from `session` through the relay (spec 09 FR-9.62): new, in order per
@@ -746,6 +815,23 @@ pub enum EngineEvent {
     ServerIdentityMissing {
         server_id: ServerId,
     },
+}
+
+/// How a history sync of a channel ended, for the "Load earlier messages" control (spec 16,
+/// section 5.1).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum HistorySyncEnd {
+    /// Holders have older messages still: the next page can be asked for.
+    More,
+    /// Nobody who is connected offers anything older.
+    Exhausted,
+    /// The automatic history deletion of this device keeps nothing older than `days` days.
+    OwnLimit { days: u32 },
+    /// The history bot `holder` shares nothing older with this user (its read-back limit,
+    /// spec 16 FR-16.40) and nobody else has more.
+    HolderLimit { holder: String },
+    /// Every holder refused or dropped out, or the page stayed incomplete.
+    Failed,
 }
 
 /// Why a referenced image of a synced message is still a placeholder (FR-1.60f).

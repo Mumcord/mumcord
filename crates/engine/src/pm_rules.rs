@@ -468,6 +468,7 @@ pub(crate) fn on_disconnect(requests: &ServerRequests, server_id: ServerId) {
 fn accept(
     ctx: &SessionCtx,
     requests: &ServerRequests,
+    changes: &crate::msgedit::Changes,
     session: u32,
     name: &str,
     cert_hash: Option<&str>,
@@ -496,7 +497,7 @@ fn accept(
         .get_mut(&ctx.server_id)
         .and_then(|server| server.take_incoming(|r| r.person == person));
     if let Some(held) = held {
-        release(ctx, held);
+        release(ctx, changes, held);
         publish(ctx, requests);
     }
     Ok(())
@@ -513,18 +514,79 @@ fn person_in(ctx: &SessionCtx, session: u32) -> Option<(String, Option<String>)>
 }
 
 /// Shows the held messages of an accepted request as if they had just arrived.
-fn release(ctx: &SessionCtx, held: Incoming) {
+fn release(ctx: &SessionCtx, changes: &crate::msgedit::Changes, held: Incoming) {
     for message in held.messages {
-        deliver(ctx, message, true);
+        deliver(ctx, changes, message, true);
     }
 }
 
+/// The author deleted a private message that is only held here as a message request (spec 21
+/// FR-21.38): the held copy goes, and with its last message the request. `who` is the sender
+/// of the deletion notice as the server reports them; only their own request is looked at.
+/// `key` is the reference key of the message and `expected` when it was sent by this
+/// client's clock (FR-21.13).
+pub(crate) fn drop_held(
+    ctx: &SessionCtx,
+    requests: &ServerRequests,
+    who: &crate::msgedit::Who,
+    key: &[u8; 16],
+    expected: UnixMillis,
+) {
+    let person = Person::of(who.session, who.cert.as_deref());
+    let changed = lock(requests)
+        .get_mut(&ctx.server_id)
+        .is_some_and(|server| drop_held_message(server, &person, key, expected));
+    if changed {
+        publish(ctx, requests);
+    }
+}
+
+fn drop_held_message(
+    server: &mut Requests,
+    person: &Person,
+    key: &[u8; 16],
+    expected: UnixMillis,
+) -> bool {
+    let Some(at) = server.incoming.iter().position(|r| r.person == *person) else {
+        return false;
+    };
+    let request = &mut server.incoming[at];
+    let is_meant = |m: &ChatMessageView| {
+        crate::history_sync::v2::refkeys::store_ref_key(
+            mumcord_store::PRIVATE_REF_PART,
+            &m.sender_name,
+            m.sender_cert_hash.as_deref(),
+            &m.body,
+        ) == *key
+    };
+    let candidates = request
+        .messages
+        .iter()
+        .enumerate()
+        .filter(|(_, m)| is_meant(m));
+    let Some((meant, _)) = crate::chat::changes::nearest(candidates, expected, |(_, m)| m.sent_at)
+    else {
+        return false;
+    };
+    request.messages.remove(meant);
+    // A request that only ever was its messages has nothing left to show.
+    if request.messages.is_empty() && !request.chat_request {
+        server.incoming.remove(at);
+    }
+    true
+}
+
 /// Writing to someone accepts the conversation ("I wrote first or replied", issue #141).
-pub(crate) fn on_own_private_message(ctx: &SessionCtx, requests: &ServerRequests, session: u32) {
+pub(crate) fn on_own_private_message(
+    ctx: &SessionCtx,
+    requests: &ServerRequests,
+    changes: &crate::msgedit::Changes,
+    session: u32,
+) {
     let Some((name, cert_hash)) = person_in(ctx, session) else {
         return;
     };
-    if let Err(e) = accept(ctx, requests, session, &name, cert_hash.as_deref()) {
+    if let Err(e) = accept(ctx, requests, changes, session, &name, cert_hash.as_deref()) {
         tracing::warn!(error = %e, "could not accept the conversation");
     }
 }
@@ -555,7 +617,14 @@ impl Engine {
                 )
             })
             .ok_or_else(|| EngineError::new(ErrorKind::NotFound, "unknown request"))?;
-        accept(&ctx, requests, session, &name, cert_hash.as_deref())?;
+        accept(
+            &ctx,
+            requests,
+            self.message_changes(),
+            session,
+            &name,
+            cert_hash.as_deref(),
+        )?;
         // A sender who left has nobody to tell; the acceptance is stored all the same.
         let still_there = person_in(&ctx, session).is_some_and(|(_, h)| h == cert_hash);
         if chat_request && still_there {
@@ -617,7 +686,14 @@ impl Engine {
         ctx.handle
             .send_plugin_data(&[session], DATA_ID, encode(&wire))
             .map_err(command_error)?;
-        accept(&ctx, requests, session, &name, cert_hash.as_deref())?;
+        accept(
+            &ctx,
+            requests,
+            self.message_changes(),
+            session,
+            &name,
+            cert_hash.as_deref(),
+        )?;
         {
             let mut all = lock(requests);
             let server = all.entry(server_id).or_default();
@@ -793,6 +869,63 @@ mod tests {
         assert_eq!(requests.view().incoming.len(), 1);
         assert_eq!(requests.view().incoming[0].name, "Carol");
         assert!(!requests.drop_incoming(blocked));
+    }
+
+    #[test]
+    fn a_deleted_private_message_leaves_the_message_request() {
+        let held = |body: &str, sent_at| ChatMessageView {
+            id: "tmp-1".into(),
+            conversation: crate::session::ConversationRef::Private {
+                cert_hash: "aa".into(),
+            },
+            sender_name: "Alex".into(),
+            sender_cert_hash: Some("aa".into()),
+            sender_session: Some(4),
+            own: false,
+            sent_at,
+            body: body.into(),
+            dismissed_previews: Vec::new(),
+            synced_from: None,
+            passed_on: false,
+            file: None,
+            edited_at: None,
+            deleted_at: None,
+            quote_keys: Vec::new(),
+            pending: None,
+            reported: None,
+        };
+        let alex = Person::of(4, Some("aa"));
+        let mut server = Requests::default();
+        server.incoming.push(Incoming {
+            id: 1,
+            person: alex.clone(),
+            session: 4,
+            name: "Alex".into(),
+            cert_hash: Some("aa".into()),
+            chat_request: false,
+            note: None,
+            messages: vec![held("first", 1_000), held("second", 2_000)],
+            received_at: 1_000,
+        });
+        let key = |body| {
+            crate::history_sync::v2::refkeys::store_ref_key("private", "Alex", Some("aa"), body)
+        };
+        // Someone else's notice, another text and another time change nothing.
+        let carl = Person::of(9, Some("cc"));
+        assert!(!drop_held_message(&mut server, &carl, &key("first"), 1_000));
+        assert!(!drop_held_message(&mut server, &alex, &key("third"), 1_000));
+        assert!(!drop_held_message(
+            &mut server,
+            &alex,
+            &key("first"),
+            60_000
+        ));
+        assert_eq!(server.incoming[0].messages.len(), 2);
+        assert!(drop_held_message(&mut server, &alex, &key("first"), 1_200));
+        assert_eq!(server.incoming[0].messages[0].body, "second");
+        // With its last message the request goes too.
+        assert!(drop_held_message(&mut server, &alex, &key("second"), 2_000));
+        assert!(server.incoming.is_empty());
     }
 
     #[test]

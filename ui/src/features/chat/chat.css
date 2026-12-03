@@ -157,6 +157,21 @@
   background: var(--color-bg-hover);
 }
 
+.chat-list__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.chat-list__link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 .chat-list__notice,
 .chat-list__empty {
   margin: var(--space-4);
@@ -1984,6 +1999,62 @@
   white-space: nowrap;
 }
 
+/* The quoted message was deleted (FR-21.40): said in place of its words. */
+.chat-reply__text--gone {
+  padding-inline-end: 0.25rem;
+  font-style: italic;
+}
+
+/* Delete is the one destructive action in the row: danger colour on hover and focus only. */
+.chat-message__action--danger:hover,
+.chat-message__action--danger:focus-visible {
+  color: var(--color-danger);
+}
+
+/* Deleted placeholder (FR-21.37): the row stays, the text is replaced. */
+.chat-message__deleted {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+/* "Delete this message?" (spec 21, section 5.4): the message as a quote. */
+.delete-dialog__quote {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-elevated);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.delete-dialog__quote b {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+
+/* A long message is cut short: the dialog is about one message, not a place to read it. */
+.delete-dialog__text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.delete-dialog__lead {
+  margin: var(--space-3) 0 0;
+}
+
+.delete-dialog__error {
+  margin: var(--space-3) 0 0;
+  color: var(--color-danger);
+}
+
 .chat-message--highlight {
   background: color-mix(in srgb, var(--color-accent) 20%, transparent);
   transition: background-color 0.3s;
@@ -2501,4 +2572,133 @@ a.message-card__title:hover {
   font-size: var(--font-size-xs, 0.75rem);
   font-style: italic;
   color: var(--color-text-muted);
+}
+
+/* Editing an own message (spec 21, mockups 1 to 3). */
+
+/* The message whose text is in the message field. */
+.chat-message--editing,
+.chat-message--editing .chat-message__row {
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+}
+
+/* "(edited)": quiet text in the timestamp style; the brackets and the word carry it, not a colour. */
+.chat-message__edited {
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+  cursor: default;
+}
+
+.chat-message__edited:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* A grouped message has no header line: the marker follows the end of its text. */
+.chat-message__content--edited > .chat-message__body {
+  display: inline;
+}
+
+.chat-message__content--edited > .chat-message__edited {
+  margin-inline-start: var(--space-1);
+}
+
+.chat-message__action[aria-disabled="true"] {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.chat-message__action[aria-disabled="true"]:hover {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.chat-composer__editing-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.chat-composer__editing-label {
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-bold);
+}
+
+/* While editing, the icon row gives way to the keys on the left and Cancel and Save on the right. */
+.chat-composer__tools--editing {
+  gap: var(--space-2);
+  margin-inline-start: 0;
+}
+
+.chat-composer__keys {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-composer__keys kbd {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-family: inherit;
+}
+
+.chat-composer__cancel {
+  flex: none;
+  height: 1.875rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.chat-composer__cancel:hover {
+  background: var(--color-bg-hover);
+}
+
+.chat-composer__tools--editing .chat-composer__send {
+  margin-inline-start: 0;
+}
+
+/* The message list with the search panel beside it (spec 16 section 5.2). */
+.chat__body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.chat__body > .chat-list {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-header__search {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.chat-header__search:hover,
+.chat-header__search[aria-pressed="true"] {
+  background: var(--color-bg-hover);
+  color: var(--color-accent-text);
 }

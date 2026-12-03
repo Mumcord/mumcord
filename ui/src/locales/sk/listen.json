@@ -1,0 +1,55 @@
+{
+  "menu": {
+    "listen": "Počúvať kanál",
+    "listenHint": "Počuješ hlasy bez pripojenia",
+    "stop": "Prestať počúvať",
+    "stopHint": "Počuješ tento kanál",
+    "denied": "Server ti nedovoľuje počúvať tento kanál",
+    "tooOld": "Vyžaduje novší server"
+  },
+  "header": {
+    "listen": "Počúvať",
+    "listening": "Počúvaš"
+  },
+  "pill": {
+    "label": "Počúvaš {{channel}}, hlasitosť {{percent}} percent, otvoriť hlasitosť",
+    "labelMuted": "Počúvaš {{channel}}, stlmené, otvoriť hlasitosť",
+    "paused": "Pozastavené – hlas nie je na tomto serveri aktívny"
+  },
+  "volume": {
+    "title": "Hlasitosť",
+    "menuTitle": "Hlasitosť počúvania",
+    "label": "Hlasitosť počúvania pre {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} percent",
+    "muted": "Stlmené"
+  },
+  "lower": {
+    "label": "Stíšiť, keď sa v mojom kanáli hovorí",
+    "hint": "Klesne na {{percent}} %, keď niekto v {{own}} hovorí, a potom sa vráti.",
+    "hintNoVoice": "Klesne na {{percent}} %, keď niekto v tvojom hlasovom kanáli hovorí, a potom sa vráti."
+  },
+  "popover": {
+    "title": "Počúvaš {{channel}}",
+    "body": "Počuješ tento kanál. Tvoj hlas zostáva v {{own}}.",
+    "bodyNoVoice": "Počuješ tento kanál. Tvoj hlas sa don neposiela.",
+    "visible": "Ľudia tam vidia, že počúvaš.",
+    "stop": "Prestať počúvať"
+  },
+  "toast": {
+    "failedTitle": "Kanál {{channel}} sa nedá počúvať",
+    "denied": "Server ti nedovoľuje počúvať tento kanál.",
+    "limitTitle": "Dosiahol sa limit počúvania",
+    "limit": "Na tomto serveri už nemôžeš počúvať ďalšie kanály. Najprv prestaň počúvať iný kanál.",
+    "tooOld": "Tento server je príliš starý na počúvanie kanálov (vyžaduje sa verzia 1.4 alebo novšia).",
+    "notConnected": "Nie si pripojený k serveru.",
+    "generic": "Počúvanie tohto kanála sa nepodarilo. Skús to znova.",
+    "endedTitle": "Prestal si počúvať {{channel}}",
+    "ended": "Kanál už neexistuje alebo ti ho server už nedovoľuje počúvať.",
+    "restoreTitle": "Počúvanie sa neobnovilo",
+    "restore_one": "Nepodarilo sa obnoviť počúvanie {{count}} kanála.",
+    "restore_few": "Nepodarilo sa obnoviť počúvanie {{count}} kanálov.",
+    "restore_many": "Nepodarilo sa obnoviť počúvanie {{count}} kanála.",
+    "restore_other": "Nepodarilo sa obnoviť počúvanie {{count}} kanálov."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "heading": "Servera darbības",
+  "groupLabel": "Servera {{server}} darbības",
+  "sent": "Nosūtīts serverim",
+  "tooFast": "Uzgaidi brīdi, pirms sūti nākamo servera darbību.",
+  "gone": "Šī servera darbība vairs nav pieejama."
+}

@@ -18,9 +18,18 @@
     "loadEarlier": "QInmey ret yIlI'",
     "syncing": "latlh Mumcord lo'wI'pu'vo' QInmey ret nejlu'taH…",
     "syncAdded_other": "latlh Mumcord lo'wI'pu'vo' {{count}} QIn ret chellu'pu'.",
+    "syncingFrom": "{{name}}vo' QInmey ret lI'lu'taH…",
+    "syncSlow": "QIt {{name}} rarghach. poH nI' poQlaH.",
+    "syncSoFar": "DaH lI'lu'pu'bogh: {{count}}.",
     "syncNone": "QInmey ret tu'lu'be'.",
+    "syncHolderLimit": "ngo'qu' qun neH nob {{name}} jabwI'vamDaq.",
+    "syncOwnLimit": "janvamDaq QInmey ngo' pollu'be' ({{age}} qaSpu'DI' qun teqlu').",
+    "syncOwnLimitSetting": "SeHlaw yIpoSmoH",
     "syncFailed": "naDev QInmey ret lI'laHbe'lu'.",
+    "syncRetry": "yInIDqa'",
     "syncedFrom": "{{name}} qunvo'",
+    "passedOn": "{{name}} nob",
+    "passedOnTooltip": "QInvam ngeHlu'DI' leghbe'pu' {{name}}; latlh ghot qunvo' Suqpu'.",
     "jumpToNewest": "QIn chu'qu'Daq yISup",
     "jumpToNewestUnseen_other": "QIn chu'qu'Daq yISup, {{count}} QIn chu'"
   },
@@ -201,6 +210,54 @@
     "replyingTo": "jangtaH:",
     "cancel": "jang yIqIl"
   },
+  "edit": {
+    "tooltip": "yIchoH",
+    "action": "QIn yIchoH",
+    "unsupported": "QInvam choHlaHbe'lu'.",
+    "editing": "QIn choHlu'taH",
+    "cancel": "choHghach yIqIl",
+    "cancelShort": "yIqIl",
+    "save": "choHmey yIpol",
+    "saveShort": "yIpol",
+    "keys": "bIqIlmeH <esc>Esc</esc> · bIpolmeH <enter>Enter</enter>",
+    "hint": "bIpolmeH Enter yI'uy; mu'tlhegh chu'vaD Shift+Enter yI'uy; bIqIlmeH Escape yI'uy.",
+    "announce": "QIn choHlu'pu'",
+    "marker": "(choHlu'pu')",
+    "editedToday": "DaHjaj {{time}} choHlu'pu'",
+    "editedYesterday": "wa'Hu' {{time}} choHlu'pu'",
+    "editedOn": "{{date}} choHlu'pu'",
+    "mumbleNote": "Mumble ghun wa'DIch lo'bogh ghotpu'vaD QIn wa'DIch 'anglu'taH.",
+    "reportedTooltip": "SoHbe'taHvIS SoH {{author}} QIn choHpu'. {{author}} Mumcord DaH Hoch jIHDaq tu'lu'chugh, wa'DIch QIn Dalegh."
+  },
+  "delete": {
+    "tooltip": "yIteq",
+    "action": "QIn yIteq",
+    "title": "QInvam Dateq'a'?",
+    "lead": "Mumcord lo'bogh Hoch ghotvaD teqlu'.",
+    "warning": "Hoch DaqDaq QIn nge'laHbe'lu'. QIn lupol Mumble ghun wa'DIch lo'bogh ghotpu'; QIn pol je QIn leghpu'bogh Hoch ghot.",
+    "cancel": "yIqIl",
+    "confirm": "yIteq",
+    "announce": "QIn teqlu'pu'",
+    "placeholder": "QIn teqlu'pu'",
+    "failed": "QIn teqlaHbe'lu'. yInIDqa'.",
+    "reportedTooltip": "{{holder}} qunvo' QIn teqlu'pu' 'e' ja'lu'. {{author}} Mumcord 'oHbe'taH.",
+    "show": "QIn yI'ang",
+    "shown": "QIn 'anglu'pu'",
+    "showFailed": "QIn 'anglaHbe'lu'. yInIDqa'."
+  },
+  "pending": {
+    "editNotSent": "choHghach ngeHlu'be'.",
+    "editNotSentLabel": "choHghach ngeHlu'be'",
+    "notDeleted": "latlhpu'vaD wej teqlu'.",
+    "notDeletedLabel": "latlhpu'vaD wej teqlu'",
+    "notConnected": "bIrarbe'.",
+    "othersSeeOriginal": "ghItlh wa'DIch luleghtaH latlhpu'.",
+    "refused": "choHvam chaw'be' jabwI'.",
+    "expired": "paSmo' choHghachvam ngeHlu'be'. ghItlh wa'DIch lulegh latlhpu'.",
+    "discard": "choHghach yIlon",
+    "dismiss": "yISo'",
+    "failed": "Qapbe'. yInIDqa'."
+  },
   "actions": {
     "label": "tay' yItagh",
     "notConnected": "jabwI'Daq rarlu'be'.",
@@ -347,7 +404,8 @@
       "block": "{{name}} yIbot",
       "deleteHistory": "qun yIteq",
       "deleteHint": "De'wI'vam neH · QInmeyDaj pol {{name}}"
-    }
+    },
+    "deleted": "QIn teqlu'pu'"
   },
   "audio": {
     "card": "wab ta: {{name}}",
@@ -414,5 +472,39 @@
     "showPath": "Qum He tetlhDaq {{path}} yI'ang",
     "copy": "pong yIghItlhqa'",
     "menu": "Qum He {{channel}}"
+  },
+  "search": {
+    "open": "QIn tu'",
+    "label": "QIn tu'meH",
+    "placeholder": "ja'chuqvam yItu'",
+    "close": "tu'meH yISoQmoH",
+    "results": "tu'meH ghotlh",
+    "tooShort": "wej ngutlh yIghItlh.",
+    "tooLong": "jatlh chorgh yIlo' neH.",
+    "empty": "QIn tu'lu'be'.",
+    "indexing": "ngo' QInmey ghItlhlu'taH; 'op tu'lu'be'laH.",
+    "privateOnly": "De'wI'vamDaq neH pegh QIn tu'lu'.",
+    "noBot": "De'wI'vamDaq QInmey neH tu'lu'. qo'lIjDaq qun QaS tu'lu'be'.",
+    "askBot": "{{name}} qun yItu' je",
+    "asking": "{{name}} qun vItu'taH…",
+    "askingSlow": "QIt rarwI' lo'taHvIS {{name}} qun vItu'taH…",
+    "done": "De'wI'vam {{name}} je ghotlh vI'ang.",
+    "noAnswer": "jangbe' {{name}}.",
+    "retry": "yInIDqa'",
+    "more": "latlh ghotlh yIlI'",
+    "back": "ghotlhDaq yIchegh",
+    "loading": "QInmey lI'lu'taH…",
+    "contextLabel": "ghotlh retlhDaq QInmey"
+  },
+  "reading": {
+    "label": "QInmey jatlhtaH",
+    "skip": "yIpoD",
+    "skipLabel": "QIn yIpoD",
+    "stopAll": "Hoch yImev",
+    "stopAllLabel": "QInmey jatlh yImev 'ej tlheghmey yIchIm",
+    "waiting": "laDlu'meH loS",
+    "waitingMore": "laDlu'meH loS · tlheghDaq {{number}} latlh",
+    "skipped": "poDlu'",
+    "stopped": "jatlh mev"
   }
 }

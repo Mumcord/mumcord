@@ -1,7 +1,7 @@
 //! Conformance vectors for the media profile's codec against the C reference (FR-7.89, AC-7.83).
 //!
 //! The media profile uses the pure-Rust `bovnar::codec` (`MuxWriter`/`MuxReader`). The C library
-//! that `bovnar` 2.1.0 links is the reference for the wire format: `bovnar::Writer::mux_begin`/
+//! that `bovnar` 2.2.0 links is the reference for the wire format: `bovnar::Writer::mux_begin`/
 //! `mux_send`/`mux_end` call `bvnr_mux_begin`/`bvnr_mux_send`/`bvnr_mux_end`, and
 //! `bovnar::stream::mux_load` reads through `bvnr_demux_on_event`. Both are reached through the
 //! crate's safe public API; the raw FFI module is private.

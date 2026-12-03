@@ -14,7 +14,7 @@ import { selectConversation } from "../channels/selection";
 import { connectedMock, resetAll } from "../channels/testUtils";
 import { openMedia, resetMediaView } from "../media/mediaView";
 import { PartySync } from "./partySync";
-import { ducker, RELEASE_DELAY_MS } from "./ducking";
+import { ducker, listenDucker, RELEASE_DELAY_MS } from "./ducking";
 import { VideoDucking } from "./VideoDucking";
 
 import { WatchHeaderActions } from "./WatchHeader";
@@ -326,6 +326,7 @@ describe("panel", () => {
   afterEach(() => {
     vi.useRealTimers();
     ducker.reset();
+    listenDucker.reset();
     resetWatchPartyStore();
     resetMediaView();
     resetAll();
@@ -527,7 +528,7 @@ describe("panel", () => {
     expect(post).toHaveBeenLastCalledWith({ type: "setVolume", level: 1 }, PAGE_ORIGIN);
     expect(level).toHaveBeenLastCalledWith(1);
 
-    ducker.setSettings({ videoDucking: true, videoDuckingPercent: 60 });
+    ducker.setSettings({ enabled: true, percent: 60 });
     talk(true);
     expect(post).toHaveBeenLastCalledWith({ type: "setVolume", level: 0.6 }, PAGE_ORIGIN);
     talk(false);
@@ -535,13 +536,65 @@ describe("panel", () => {
       vi.advanceTimersByTime(RELEASE_DELAY_MS);
     });
 
-    ducker.setSettings({ videoDucking: false, videoDuckingPercent: 60 });
+    ducker.setSettings({ enabled: false, percent: 60 });
     post.mockClear();
     talk(true);
     expect(post).not.toHaveBeenCalledWith(
       expect.objectContaining({ type: "setVolume" }),
       PAGE_ORIGIN,
     );
+  });
+
+  it("lowers listened channels on the same trigger, whatever the video switch says (FR-17.25)", async () => {
+    const level = vi.spyOn(api, "listenSetLoweredLevel");
+    ducker.setSettings({ enabled: false, percent: 30 });
+    listenDucker.setSettings({ enabled: true, percent: 40 });
+    act(() => {
+      api.mock.emit("voiceServerChanged", { serverId: 1 });
+    });
+    render(<VideoDucking />);
+    vi.useFakeTimers();
+    const { users, selfSession } = getServerState();
+    const other = [...users.values()].find(
+      (user) => user.session !== selfSession && user.channelId === channelId,
+    );
+    if (other === undefined) throw new Error("nobody else in the own channel");
+    const talk = (session: number, talking: boolean) => {
+      act(() => {
+        api.mock.emit("talkStateChanged", { serverId: 1, session, talking });
+        flushServerUpdates();
+      });
+    };
+    const release = () => {
+      act(() => {
+        vi.advanceTimersByTime(RELEASE_DELAY_MS);
+      });
+    };
+
+    // The user's own speech counts.
+    talk(selfSession ?? -1, true);
+    expect(level).toHaveBeenLastCalledWith(0.4);
+    talk(selfSession ?? -1, false);
+    act(() => {
+      vi.advanceTimersByTime(RELEASE_DELAY_MS - 1);
+    });
+    expect(level).toHaveBeenCalledTimes(1);
+    release();
+    expect(level).toHaveBeenLastCalledWith(1);
+
+    // Someone else in the channel counts too, unless they are muted locally.
+    talk(other.session, true);
+    expect(level).toHaveBeenLastCalledWith(0.4);
+    talk(other.session, false);
+    release();
+    expect(level).toHaveBeenCalledTimes(4);
+    await act(async () => {
+      await api.personSetLocalMute(1, other.session, true);
+      flushServerUpdates();
+    });
+    talk(other.session, true);
+    expect(level).toHaveBeenCalledTimes(4);
+    expect(listenDucker.level).toBe(1);
   });
 
   it("starts a party from a YouTube card in the own channel and leaves it", async () => {

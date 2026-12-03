@@ -118,6 +118,10 @@
   "serverDefault": "Servera noklusējums",
   "quickFixed": "serveris izlem abus",
   "noCertificate": "Šai personai nav sertifikāta, tāpēc piekļuvi var liegt tikai tās adresei.",
+  "banScopeBoth": "Sertifikāts un IP adrese",
+  "banScopeIp": "Tikai IP adrese",
+  "banScopeCert": "Tikai sertifikāts",
+  "certOnlyNotice": "Šī lieguma ilgumu nosaka serveris un uzreiz izmet personu.",
   "certRegisteredHint": "serveris salīdzina sertifikātu tikai reģistrētam lietotājam",
   "ipAlwaysOnHint": "serveris salīdzina adresi, tāpēc Mumcord to vienmēr saglabā ierakstā",
   "denied": {

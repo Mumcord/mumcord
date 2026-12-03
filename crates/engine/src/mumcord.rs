@@ -37,7 +37,7 @@ pub const FEATURE_FILES: &str = crate::files::FEATURE;
 pub const FEATURE_SCREEN_BROADCAST: &str = "screen-broadcast";
 /// Feature name of clients that read the Bovnar media profile (FR-7.96).
 pub const FEATURE_MEDIA_V2: &str = "media-v2";
-/// What this client can do for other Mumcord clients.
+/// What this client can do for other Mumcord clients. Append only, see [`MAX_FEATURES`].
 pub const FEATURES: &[&str] = &[
     "now-playing",
     "now-gaming",
@@ -53,8 +53,13 @@ pub const FEATURES: &[&str] = &[
     crate::pm_rules::FEATURE,
     crate::plugins::FEATURE,
     crate::plugins::SERVER_FEATURE,
+    crate::history_sync::FEATURE_V2,
+    crate::msgedit::FEATURE,
 ];
-const MAX_FEATURES: usize = 16;
+/// Feature names read from one hello. Clients before spec 21 kept only the first 16 names they
+/// were sent, so [`FEATURES`] only ever grows at its end: every name such a client knows stays
+/// among the first 16 (FR-21.25b).
+const MAX_FEATURES: usize = 64;
 const MAX_FEATURE_LEN: usize = 32;
 /// Caps for the untrusted `bot` object: modules per bot, and the length of names and modules.
 const MAX_BOT_MODULES: usize = 16;
@@ -633,8 +638,10 @@ mod tests {
                 "chat-request",
                 "files",
                 "full-image",
+                "hist2",
                 "histimg",
                 "media-v2",
+                "msgedit",
                 "now-gaming",
                 "now-playing",
                 "p2p",
@@ -646,6 +653,54 @@ mod tests {
             ]
         );
         assert!(encode(true).len() <= PLUGIN_DATA_MAX);
+    }
+
+    /// The names a client before spec 21 knew, in the order they are announced.
+    const BEFORE_MSGEDIT: [&str; 15] = [
+        "now-playing",
+        "now-gaming",
+        crate::full_image::FEATURE,
+        crate::history_sync::images::FEATURE,
+        FEATURE_FILES,
+        crate::p2p::FEATURE,
+        crate::watch_party::FEATURE,
+        crate::screen_share::signal::FEATURE,
+        crate::camera::signal::FEATURE,
+        FEATURE_SCREEN_BROADCAST,
+        FEATURE_MEDIA_V2,
+        crate::pm_rules::FEATURE,
+        crate::plugins::FEATURE,
+        crate::plugins::SERVER_FEATURE,
+        crate::history_sync::FEATURE_V2,
+    ];
+
+    #[test]
+    fn the_own_hello_fits_one_packet_and_names_message_changes_last() {
+        assert_eq!(FEATURES.len(), 16);
+        assert_eq!(FEATURES.last(), Some(&crate::msgedit::FEATURE));
+        assert!(FEATURES.len() <= MAX_FEATURES);
+        assert!(encode(true).len() <= PLUGIN_DATA_MAX);
+        assert!(encode(false).len() <= PLUGIN_DATA_MAX);
+    }
+
+    #[test]
+    fn a_client_that_keeps_only_sixteen_names_still_gets_every_name_it_knew() {
+        // The list only grows at its end.
+        assert_eq!(FEATURES[..BEFORE_MSGEDIT.len()], BEFORE_MSGEDIT);
+        // What a client before spec 21 does with the own hello: the first 16 valid names.
+        let wire: Wire = serde_json::from_slice(&encode(false)).expect("own hello");
+        let kept: Vec<String> = wire.features.into_iter().take(16).collect();
+        for name in BEFORE_MSGEDIT {
+            assert!(kept.iter().any(|k| k == name), "{name} was cut off");
+        }
+    }
+
+    #[test]
+    fn more_than_sixteen_names_are_read() {
+        let names: Vec<String> = (0..40).map(|i| format!("f{i:02}")).collect();
+        let json = serde_json::json!({ "app": "mumcord", "v": 1, "features": names });
+        let features = decode(json.to_string().as_bytes()).expect("valid").features;
+        assert_eq!(features.len(), 40);
     }
 
     #[test]
@@ -676,7 +731,7 @@ mod tests {
 
     #[test]
     fn features_are_sanitised_and_capped() {
-        let mut names: Vec<String> = (0..40).map(|i| format!("f{i}")).collect();
+        let mut names: Vec<String> = (0..80).map(|i| format!("f{i}")).collect();
         names.extend([
             "BAD NAME".into(),
             String::new(),

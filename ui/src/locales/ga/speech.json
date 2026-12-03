@@ -1,0 +1,21 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, príobháideach: {{text}}",
+  "sentImage": "Sheol {{name}} íomhá.",
+  "sentFile": "Sheol {{name}} comhad.",
+  "image": "íomhá",
+  "link": "nasc",
+  "andMore": "… agus tuilleadh.",
+  "test": "Seo mar a léann Mumcord teachtaireachtaí os ard.",
+  "joined": "Tháinig {{name}} isteach.",
+  "left": "D’imigh {{name}}.",
+  "burst": "Tháinig nó d’imigh roinnt daoine.",
+  "screenShare": "Thosaigh {{name}} comhroinnt scáileáin.",
+  "watchParty": "Thosaigh {{name}} cóisir féachana.",
+  "serverMessage": "Teachtaireacht ón bhfreastalaí: {{text}}",
+  "moved": "Bogadh thú go {{channel}}.",
+  "kicked": "Caitheadh amach thú as {{server}}.",
+  "banned": "Cuireadh cosc ort ar {{server}}.",
+  "connectionLost": "Cailleadh an ceangal le {{server}}.",
+  "connectionBack": "Ceangailte le {{server}} arís."
+}

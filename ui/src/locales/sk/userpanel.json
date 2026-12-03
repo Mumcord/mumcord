@@ -84,6 +84,8 @@
     "label": "Rýchle nastavenia",
     "positional": "Priestorový zvuk",
     "positionalHint": "Hlasy rozmiestnené v 3D okolo teba",
+    "positionalViewer": "Prehľad priestorového zvuku",
+    "positionalViewerHint": "Pozri sa, kde sú okolo teba ľudia, ktorých počuješ",
     "offerImages": "Ponúkať obrázky v plnej veľkosti",
     "offerImagesHint": "Ostatní si môžu načítať tvoje originálne obrázky",
     "loadImages": "Načítavať obrázky v plnej veľkosti",
@@ -91,6 +93,10 @@
     "dnd": "Nerušiť",
     "dndHint": "Stlmí zvuky a bannery upozornení",
     "dndSystemHint": "Zapnuté cez režim Nerušiť tvojho prostredia",
+    "readAloud": "Čítanie nahlas",
+    "readAloudHint": "Číta nové správy a udalosti",
+    "readAloudDnd": "Ticho, keď je zapnuté Nerušiť",
+    "readAloudDeafened": "Ticho, keď máš stlmený zvuk",
     "privateMessages": "Správy od",
     "pm_everyone": "Všetci",
     "pm_friendsOnly": "Priatelia",
@@ -203,5 +209,9 @@
     "meterImages": "Veľkosť s obrázkami",
     "meterTextTip": "Limit servera pre text (message_length)",
     "meterImageTip": "Limit servera pre správy s obrázkami (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Diaľkovo",
+    "spoken": "Push-to-talk drží diaľkový príkaz"
   }
 }

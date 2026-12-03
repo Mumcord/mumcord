@@ -46,8 +46,12 @@ const BEFORE_CHANNELS: readonly FixedKind[] = [
 const AFTER_CHANNELS: readonly FixedKind[] = [
   "previousChannel",
   "toggleMemberColumn",
+  "togglePositional",
+  "openPositionalViewer",
   "openQuickSettings",
   "openMumcord",
+  "toggleRecording",
+  "stopReading",
 ];
 
 /** Takes the key from a whisper target (#67); the target itself stays. */

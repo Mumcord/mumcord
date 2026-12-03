@@ -84,6 +84,8 @@
     "label": "Snabbinställningar",
     "positional": "Positionsljud",
     "positionalHint": "Röster placeras i 3D runt dig",
+    "positionalViewer": "Vy för positionsljud",
+    "positionalViewerHint": "Se var personerna du hör befinner sig runt dig",
     "offerImages": "Erbjud bilder i full storlek",
     "offerImagesHint": "Låt andra läsa in dina originalbilder",
     "loadImages": "Läs in bilder i full storlek",
@@ -91,6 +93,10 @@
     "dnd": "Stör ej",
     "dndHint": "Tystar ljud och banderoller för aviseringar",
     "dndSystemHint": "På via skrivbordets Stör ej",
+    "readAloud": "Uppläsning",
+    "readAloudHint": "Läser upp nya meddelanden och händelser",
+    "readAloudDnd": "Tyst när Stör ej är på",
+    "readAloudDeafened": "Tyst när du har ljudet av",
     "privateMessages": "Meddelanden från",
     "pm_everyone": "Alla",
     "pm_friendsOnly": "Vänner",
@@ -203,5 +209,9 @@
     "meterImages": "Storlek med bilder",
     "meterTextTip": "Serverns gräns för text (message_length)",
     "meterImageTip": "Serverns gräns för meddelanden med bilder (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Fjärr",
+    "spoken": "Push-to-talk hålls av ett fjärrkommando"
   }
 }

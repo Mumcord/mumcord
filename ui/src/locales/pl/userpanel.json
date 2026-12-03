@@ -84,6 +84,8 @@
     "label": "Szybkie ustawienia",
     "positional": "Dźwięk pozycyjny",
     "positionalHint": "Głosy rozmieszczone wokół ciebie w 3D",
+    "positionalViewer": "Podgląd dźwięku pozycyjnego",
+    "positionalViewerHint": "Zobacz, gdzie wokół ciebie są osoby, które słyszysz",
     "offerImages": "Udostępniaj obrazy w pełnym rozmiarze",
     "offerImagesHint": "Pozwól innym pobierać twoje oryginalne obrazy",
     "loadImages": "Wczytuj obrazy w pełnym rozmiarze",
@@ -91,6 +93,10 @@
     "dnd": "Nie przeszkadzać",
     "dndHint": "Wycisza dźwięki i banery powiadomień",
     "dndSystemHint": "Włączone przez systemowy tryb „Nie przeszkadzać”",
+    "readAloud": "Czytanie na głos",
+    "readAloudHint": "Czyta nowe wiadomości i zdarzenia",
+    "readAloudDnd": "Cicho, gdy „Nie przeszkadzać” jest włączone",
+    "readAloudDeafened": "Cicho, gdy masz wyłączony dźwięk",
     "privateMessages": "Wiadomości od",
     "pm_everyone": "Wszystkich",
     "pm_friendsOnly": "Znajomych",
@@ -203,5 +209,9 @@
     "meterImages": "Rozmiar z obrazami",
     "meterTextTip": "Limit serwera dla tekstu (message_length)",
     "meterImageTip": "Limit serwera dla wiadomości z obrazami (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Zdalnie",
+    "spoken": "Push-to-talk jest przytrzymany przez polecenie zdalne"
   }
 }

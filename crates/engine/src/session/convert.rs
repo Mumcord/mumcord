@@ -145,6 +145,7 @@ pub fn user_view(
         server_mute: user.mute,
         server_deaf: user.deaf,
         priority_speaker: user.priority_speaker,
+        recording: user.recording,
         suppressed: user.suppress,
         listening_channel_ids: user.listening.iter().copied().collect(),
         avatar_hash: user.texture_hash.as_deref().map(hex),
@@ -183,7 +184,7 @@ pub fn server_info_view(state: &ServerState) -> ServerInfoView {
         allow_html: info.allow_html.unwrap_or(true),
         max_bandwidth: info.max_bandwidth,
         max_users: info.max_users,
-        recording_allowed: info.recording_allowed.unwrap_or(false),
+        recording_allowed: info.recording_allowed,
         server_label: None,
         server_address: None,
         server_port: None,
@@ -412,6 +413,29 @@ mod tests {
             ..User::default()
         };
         assert_eq!(comment_hash(&empty), None);
+    }
+
+    #[test]
+    fn the_users_recording_flag_reaches_the_view() {
+        let recording = User {
+            recording: true,
+            ..User::default()
+        };
+        let view = user_view(&recording, PersonSetting::default(), None, None);
+        assert!(view.recording);
+        let view = user_view(&User::default(), PersonSetting::default(), None, None);
+        assert!(!view.recording);
+    }
+
+    #[test]
+    fn recording_allowed_keeps_not_sent_apart_from_false() {
+        // FR-26.4: older servers that do not send the field allow recording.
+        let mut state = ServerState::default();
+        assert_eq!(server_info_view(&state).recording_allowed, None);
+        state.server.recording_allowed = Some(false);
+        assert_eq!(server_info_view(&state).recording_allowed, Some(false));
+        state.server.recording_allowed = Some(true);
+        assert_eq!(server_info_view(&state).recording_allowed, Some(true));
     }
 
     #[test]

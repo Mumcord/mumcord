@@ -6,6 +6,7 @@ members = [
     "crates/store",
     "crates/engine",
     "crates/positional",
+    "crates/mumble-plugins",
     "crates/overlay-ipc",
     "crates/overlay-layer",
     "crates/p2p",
@@ -13,6 +14,8 @@ members = [
     "crates/effects",
     "crates/plugins",
     "crates/plugin-sdk",
+    "crates/speech",
+    "crates/rpc",
     "tools/netsim",
     "tools/mumcord-plugin",
     "src-tauri",
@@ -28,7 +31,7 @@ repository = "https://github.com/Mumcord/mumcord"
 [workspace.dependencies]
 # The Mumble protocol (control channel, state, voice transport); it started as crates/protocol and
 # now lives in its own repository (https://github.com/Mumcord/mumble-client-protocol).
-mumble-client-protocol = "0.2"
+mumble-client-protocol = "0.3.0"
 
 # Internal crates
 # The version is the minor series: crates.io needs it for the publish of the crates that depend on it (mumcord-audio, mumcord-p2p, mumcord-plugins, mumcord-plugin), and it only changes with a minor/major bump.
@@ -37,7 +40,10 @@ mumcord-audio = { path = "crates/audio" }
 mumcord-store = { path = "crates/store", version = "0.10" }
 mumcord-engine = { path = "crates/engine" }
 mumcord-positional = { path = "crates/positional" }
+mumcord-speech = { path = "crates/speech" }
+mumcord-mumble-plugins = { path = "crates/mumble-plugins" }
 mumcord-overlay-ipc = { path = "crates/overlay-ipc" }
+mumcord-rpc = { path = "crates/rpc" }
 mumcord-p2p = { path = "crates/p2p" }
 # No default features: the engine switches the codecs on (its features `vp9`, `av1-decode` and
 # `desktop-codecs`), so a phone build compiles none of the C libraries.
@@ -128,16 +134,23 @@ dasp_sample = "0.11"
 audio_thread_priority = { version = "0.35", default-features = false }
 # opusic-sys builds libopus statically from bundled sources.
 opus = "0.4"
+# Ogg container for Opus call recordings; already in the tree through lewton.
+ogg = "0.8"
 nnnoiseless = { version = "0.5", default-features = false }
 # rnnoise-rs is not published on crates.io, so Mumcord pins its own fork (BSD-3-Clause, no
 # dependencies). The library name is `rnnoise`, and the build needs network for it. It is used by
 # the engine, because a published crate cannot carry a git dependency (issue #176).
 rnnoise-rs = { git = "https://github.com/Mumcord/rnnoise-rs", rev = "d85520adcddea2abd6cd054205f00444fefd703f" }
-# Bovnar (MIT), published on crates.io (issue #400). The build compiles the bundled C sources, so
-# it needs a C compiler but no Python. All unit-profile features stay on (the default). 2.1.0
-# adds the incremental streaming mux codec (`bovnar::codec`) for the 0.9.0 media profile; its
-# crate carries PROVENANCE.json, which scripts/notices.js checks.
-bovnar = "2.1.0"
+# Bovnar (MIT), published on crates.io (issue #400). All unit-profile features stay on (the
+# default). The crate carries PROVENANCE.json, which scripts/notices.js checks. 2.2.0 keeps the
+# format (spec 1.2) and the C ABI of 2.1.0; only its writer prints subnormal 16- and 32-bit floats
+# with fewer digits. From 2.2.0 the crate would link its own prebuilt C library on Windows (MSVC)
+# and macOS; .cargo/config.toml sets BOVNAR_BUILD_FROM_SOURCE so that every target compiles the
+# bundled C sources instead (a C compiler, no Python), because Mumcord ships only code it
+# compiled itself. Where that compiler is GCC or Clang, the crate builds for x86_64 with
+# -march=x86-64-v2, so Mumcord needs SSE4.2 and POPCNT there. The plugin SDK pins this same
+# version: raise it only together with crates/plugin-sdk (bundled wasm32 library, docs).
+bovnar = "2.2.0"
 sonora = "0.3"
 rtrb = "0.4"
 # Lock-free bounded queue: the camera frame pool hands buffers between capture and consumer
@@ -216,6 +229,9 @@ psl = "2"
 # Vorbis decoding for plugin sound effects (WAV is covered by hound)
 lewton = "0.10"
 regex-syntax = "0.8"
+# Cutting server context-action labels at whole user-perceived characters (spec 24); already
+# comes in via other crates.
+unicode-segmentation = "1.13"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
 
 # In-game overlay (FR-1.46b): glyph rasterizing in the game-side renderer, Vulkan bindings for
@@ -235,19 +251,20 @@ windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Securit
 # Linux desktop portals (Wayland global shortcuts)
 ashpd = "0.14"
 # XDG activation token so the desktop may raise the window a portal call opens (already in the tree via Tauri).
-# Keep gdk/gtk on Tauri and WebKitGTK's 0.18 series: 0.19 links a different GLib series.
-gdk = "0.18"
+# Keep gdk/gtk on Tauri and WebKitGTK's 0.19 series: only one version may link GTK.
+gdk = "0.19"
 # Desktop notifications for new messages (FR-1.48c): the freedesktop notification service on D-Bus,
 # talked to directly for click actions and per-channel replacement (zbus and futures-util are
 # already in the tree via ashpd; gtk via Tauri, used to hand the activation token to the window).
-zbus = { version = "6.1", default-features = false, features = ["tokio", "proxy"] }
+# "service" serves remote control's own D-Bus interface (spec 23, FR-23.34).
+zbus = { version = "6.1", default-features = false, features = ["tokio", "proxy", "service"] }
 futures-util = { version = "0.3", default-features = false }
 # Desktop launchers for links, run with the host environment inside an AppImage (issue #9).
 open = "5.4"
-gtk = "0.18"
+gtk = "0.19"
 # The WebKitGTK web view, for the signals a page's full-screen request needs (issue #419).
 # The same version Tauri's wry runtime already links.
-webkit2gtk = "2.0"
+webkit2gtk = "3"
 # Desktop notifications on Windows and macOS (show only; no click callback there).
 notify-rust = { version = "4.18", default-features = false }
 
@@ -273,14 +290,13 @@ tempfile = "3"
 proptest = "1"
 
 # Tauri
-tauri-build = { version = "2.7", features = [] }
+tauri-build = { version = "2.8", features = [] }
 tauri-plugin-single-instance = { version = "2.5", features = ["deep-link"] }
 tauri-plugin-deep-link = "2.6"
 tauri-plugin-global-shortcut = "2.4"
-tauri-plugin-dialog = "2.8"
+tauri-plugin-dialog = "2.9"
 # The same build tauri-plugin-dialog uses, for a message before Tauri starts.
-# 0.18's GTK3 backend needs gtk-sys 0.19, which conflicts with Tauri's 0.18.
-rfd = { version = "0.17", default-features = false, features = ["gtk3", "common-controls-v6"] }
+rfd = { version = "0.18", default-features = false, features = ["gtk3", "common-controls-v6"] }
 tauri-plugin-opener = "2.7"
 tauri-plugin-clipboard-manager = "2.5"
 tauri-plugin-updater = { version = "2.10", default-features = false, features = ["rustls-tls", "zip"] }

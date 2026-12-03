@@ -12,6 +12,7 @@
     "mumbot": "mumbot",
     "relay": "mumpeer-relay",
     "mumpeerVersion": "mumpeer-versie",
+    "mumbotVersion": "mumbot-versie",
     "yes": "Ja",
     "yesNamed": "Ja ({{names}})",
     "no": "Nee",
@@ -34,6 +35,16 @@
     "modeOff": "Uit",
     "modeDirectOnly": "Alleen direct",
     "hideNoRelay": "Deze tip verbergen voor {{server}}"
+  },
+  "companion": {
+    "updateAvailable": "Update beschikbaar: {{latest}}",
+    "securityUpdateAvailable": "Beveiligingsupdate beschikbaar: {{latest}}",
+    "upToDate": "Up-to-date",
+    "unknown": "Onbekend",
+    "updateRecommended": "Update aanbevolen",
+    "needsNewer": "Vereist Mumpeer 0.3.2 en Mumbot 0.6.1 of nieuwer om te worden getoond",
+    "releaseNotes": "Release-opmerkingen",
+    "releaseNotesLabel": "Release-opmerkingen voor {{product}} {{latest}}, opent in je browser"
   },
   "reason": {
     "p2pOff": "Peer-to-peer staat uit.",

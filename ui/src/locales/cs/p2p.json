@@ -12,6 +12,7 @@
     "mumbot": "Mumbot",
     "relay": "Relay Mumpeer",
     "mumpeerVersion": "Verze Mumpeer",
+    "mumbotVersion": "Verze Mumbot",
     "yes": "Ano",
     "yesNamed": "Ano ({{names}})",
     "no": "Ne",
@@ -34,6 +35,16 @@
     "modeOff": "Vypnuto",
     "modeDirectOnly": "Pouze přímé",
     "hideNoRelay": "Skrýt tento tip pro {{server}}"
+  },
+  "companion": {
+    "updateAvailable": "K dispozici je aktualizace: {{latest}}",
+    "securityUpdateAvailable": "K dispozici je bezpečnostní aktualizace: {{latest}}",
+    "upToDate": "Aktuální",
+    "unknown": "Neznámá",
+    "updateRecommended": "Doporučena aktualizace",
+    "needsNewer": "K zobrazení je potřeba Mumpeer 0.3.2 a Mumbot 0.6.1 nebo novější",
+    "releaseNotes": "Poznámky k vydání",
+    "releaseNotesLabel": "Poznámky k vydání pro {{product}} {{latest}}, otevře se v prohlížeči"
   },
   "reason": {
     "p2pOff": "Peer-to-peer je vypnuto.",

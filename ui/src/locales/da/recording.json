@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Start optagelse",
+    "startWithKey": "Start optagelse ({{key}})"
+  },
+  "menu": {
+    "start": "Start optagelse…",
+    "startHint": "Samlet fil eller én fil pr. person",
+    "stop": "Stop optagelse"
+  },
+  "notInVoice": "Gå ind i en talekanal for at optage.",
+  "notAllowed": "Denne server tillader ikke optagelse.",
+  "lowSpace": "Ikke nok ledig plads i mappen til optagelser.",
+  "folderError": "Mappen til optagelser kan ikke bruges: {{reason}}",
+  "alreadyRecording": "En optagelse kører allerede.",
+  "strip": {
+    "label": "Optager",
+    "stop": "Stop",
+    "slowDisk": "Noget af lyden kunne ikke gemmes: drevet er for langsomt.",
+    "reconnecting": "Genforbinder…",
+    "tooManyPeople": "For mange personer: kun de første 32 optages hver for sig."
+  },
+  "dialog": {
+    "title": "Optag dette opkald",
+    "subtitle": "Optagelsen gemmes kun på denne computer. Intet bliver uploadet.",
+    "formatAndFolder": "Format og mappe",
+    "visibility": "Alle på denne server ser et REC-mærke ved siden af dit navn, mens du optager. Fortæl det til de andre, og bed om deres samtykke, hvor loven kræver det.",
+    "cancel": "Annullér",
+    "start": "Start optagelse"
+  },
+  "mode": {
+    "label": "Optagetilstand",
+    "mixed": "Samlet fil",
+    "mixedHint": "Alle i én fil, som en almindelig opkaldsoptagelse",
+    "perPerson": "Én fil pr. person",
+    "perPersonHint": "Separate spor, gode til redigering af podcasts"
+  },
+  "format": {
+    "label": "Format",
+    "opus": "Opus (lille)",
+    "wav": "WAV (tabsfri, stor)"
+  },
+  "size": {
+    "mixed": "Cirka {{mb}} MB i timen.",
+    "perPerson": "Cirka {{mb}} MB i timen for hver person."
+  },
+  "folder": {
+    "label": "Mappe",
+    "browse": "Gennemse…",
+    "choose": "Vælg mappen til optagelser",
+    "useDefault": "Brug standardmappen"
+  },
+  "notice": {
+    "title": "Før din første optagelse",
+    "local": "Optagelser gemmes kun på denne computer og bliver aldrig uploadet.",
+    "visible": "Mens du optager, ser alle på denne server et REC-mærke ved siden af dit navn.",
+    "consent": "I mange lande skal du have samtykke fra de personer, du optager, og deling af en optagelse kan have sine egne regler. Mumcord kan ikke fortælle dig, hvad der gælder for dig. Spørg alle, før du begynder, hvis du er i tvivl.",
+    "confirm": "Forstået"
+  },
+  "saved": {
+    "title": "Optagelse gemt",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Gemt i {{count}} dele, fordi WAV-filer deles ved 3,9 GB.",
+    "people": "Gemte filer: {{count}}, én pr. person.",
+    "lowSpace": "Optagelsen stoppede, fordi drevet er næsten fuldt. Den blev gemt.",
+    "writeError": "Optagelsen stoppede: {{reason}}. Den hidtil optagede del ligger i mappen.",
+    "serverRefused": "Serveren tillader ikke optagelse. Optagelsen indtil nu blev gemt.",
+    "openFolder": "Åbn mappe",
+    "dismiss": "Luk"
+  },
+  "repaired": {
+    "title": "Optagelse repareret",
+    "text": "En optagelse fra {{date}} blev afbrudt og er blevet repareret."
+  },
+  "failed": {
+    "title": "Optagelsen blev ikke startet"
+  },
+  "announce": {
+    "started": "Optagelse startet",
+    "stopped": "Optagelse stoppet. Gemt i {{folder}}."
+  }
+}

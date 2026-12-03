@@ -1,0 +1,6 @@
+[
+  { "action": "showstats", "text": "Show stats", "context": 4 },
+  { "action": "trivia", "text": "Start trivia round", "context": 2 },
+  { "action": "rules", "text": "Show server rules", "context": 1 },
+  { "action": "ping", "text": "Ping", "context": 7 }
+]

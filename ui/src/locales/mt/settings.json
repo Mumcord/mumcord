@@ -18,7 +18,8 @@
     "hotkeys": "Shortcuts",
     "plugins": "Plugins",
     "screenSharing": "Qsim tal-iskrin",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Reġistrazzjoni"
   },
   "sectionDescriptions": {
     "general": "Tnedija, lingwa, aġġornamenti u aċċessibbiltà.",
@@ -33,7 +34,8 @@
     "about": "Verżjoni, appoġġ u l-wizard tal-konfigurazzjoni.",
     "plugins": "Il-plugins jaħdmu f'sandbox u jirċievu biss dak li tippermetti. Qatt ma jaraw l-awdjo, il-fajls jew iċ-ċertifikat tiegħek.",
     "screenSharing": "Kwalità, kodek u ħardwer biex taqsam l-iskrin tiegħek. L-ispettaturi dejjem jaraw dak li tagħżel qabel tibda.",
-    "camera": "Il-kamera tiegħek, l-effetti tal-isfond u kif tara l-kameras tal-oħrajn. Il-qsim tal-kamera jeħtieġ server b'relay mumpeer."
+    "camera": "Il-kamera tiegħek, l-effetti tal-isfond u kif tara l-kameras tal-oħrajn. Il-qsim tal-kamera jeħtieġ server b'relay mumpeer.",
+    "recording": "Valuri default għar-reġistrazzjoni tas-sejħiet fuq dan il-kompjuter."
   },
   "breadcrumb": "Issettjar / {{section}}",
   "moreInfo": "Aktar informazzjoni: {{topic}}",
@@ -53,7 +55,11 @@
     "externalContent": "embeds immaġini previews",
     "fileSharing": "fajls ibgħat irċievi niżżel sejvja folder anness zip",
     "screenSharing": "qsim tal-iskrin kwalità riżoluzzjoni fps kodek AV1 VP9 enkoder karta grafika",
-    "camera": "kamera webcam vidjo isfond tbajja isfond virtwali mirja veduta tiegħi"
+    "camera": "kamera webcam vidjo isfond tbajja isfond virtwali mirja veduta tiegħi",
+    "echoReference": "eku mużika spikers apps oħra ħoss tas-sistema loopback",
+    "recording": "irreġistra reġistrazzjoni sejħa podcast ssejvja awdjo fajl opus wav",
+    "readAloud": "qari leħen għoli diskors vuċi test għal diskors qarrej tal-iskrin TTS text to speech",
+    "remoteControl": "kontroll mill-bogħod remote kmand linja rpc skript Stream Deck"
   },
   "search": {
     "label": "Fittex fl-issettjar",
@@ -192,6 +198,9 @@
     "duckingHint": "Il-ħoss tal-video tal-ħarsa flimkien u tal-qsim tal-iskrin jitbaxxa waqt li xi ħadd fil-kanal tal-vuċi tiegħek ikun qed jitkellem.",
     "duckingLevel": "Volum imbaxxi",
     "duckingLevelValue": "{{percent}} %",
+    "listenedChannels": "Kanali li qed tisma'",
+    "listenLevel": "Livell waqt li l-kanal tiegħi jitkellem",
+    "listenLevelHint": "Il-kanali li qed tisma' b'\"Baxxi waqt li l-kanal tiegħi jitkellem\" mixgħul jinżlu għal dan is-sehem tal-volum tagħhom stess.",
     "lowLatency": "Modalità ta' latenza baxxa",
     "lowLatencyHint": "Biex tkun tista' ddoqq il-mużika flimkien f'ħin reali",
     "lowLatencyWarningTitle": "Aktar veloċi, inqas stabbli",
@@ -244,6 +253,20 @@
     "detectorHint": "L-attivazzjoni bil-vuċi tagħraf it-taħdit bil-mudell RNNoise; ma tbiddilx l-awdjo tiegħek.",
     "echoCancellation": "Tneħħija tal-eku",
     "echoCancellationHint": "Iwaqqaf lill-oħrajn milli jisimgħu lilhom infushom meta tuża l-ispikers.",
+    "echoReference": "Neħħi wkoll il-ħoss ta' apps oħra",
+    "echoReferenceHint": "Iżomm il-mużika, il-vidjows u l-logħob li jindaqqu mill-ispikers tiegħek barra mill-mikrofonu tiegħek. Mumcord jisma' l-ħoss tal-kompjuter tiegħek biss biex inaqqsu. Qatt ma jintbagħat, jiġi rrekordjat jew jinħażen. Mhux meħtieġ bil-headphones.",
+    "echoReferenceStatus": {
+      "active": "Attiv",
+      "startsOnConnect": "Jibda meta tikkonnettja",
+      "fallback": "Bħalissa mhux qed jaħdem. Jitneħħa biss il-ħoss ta' Mumcord innifsu. Mumcord jibqa' jipprova.",
+      "permissionNeeded": "macOS għadu ma ppermettiex dan.",
+      "needsEchoCancellation": "Jeħtieġ it-tneħħija tal-eku.",
+      "lowLatency": "Mhux disponibbli fil-modalità ta' latenza baxxa.",
+      "noPipewire": "Jeħtieġ PipeWire. Bil-headphones m'għandekx bżonn dan.",
+      "osTooOld": "Jeħtieġ macOS 14.2 jew aktar ġdid. Bil-headphones m'għandekx bżonn dan.",
+      "freebsd": "Mhux disponibbli fuq FreeBSD. Bil-headphones m'għandekx bżonn dan.",
+      "unsupported": "Għadu mhux disponibbli fuq din is-sistema. Bil-headphones m'għandekx bżonn dan."
+    },
     "autoGain": "Volum awtomatiku",
     "connecting": "Konnessjoni",
     "connectMuted": "Ikkonnettja msikket sakemm ningħaqad ma' kanal",
@@ -329,7 +352,8 @@
       "savedStatus": "Issejvjat.",
       "nameMissing": "Agħti isem lill-mira.",
       "receiversMissing": "Agħżel mill-inqas persuna waħda jew kanal."
-    }
+    },
+    "useRemoteControl": "Id-desktop tiegħek ma joffrix shortcuts globali lill-applikazzjonijiet. Minflok tista' torbot shortcut tad-desktop mal-kontroll mill-bogħod ta' Mumcord."
   },
   "history": {
     "title": "Storja tal-messaġġi",
@@ -442,7 +466,9 @@
     "announcements": "Annunċji għall-qarrej tal-iskrin",
     "announcementsHint": "Il-qarrej tal-iskrin tiegħek jaqra avvenimenti bħal persuni li jingħaqdu, jitilqu jew jibdew jitkellmu.",
     "skipLinks": "Links biex taqbeż",
-    "skipLinksHint": "Links fil-bidu tat-tieqa li jaqbżu direttament għaċ-chat jew il-lista tal-kanali meta tagħfas Tab."
+    "skipLinksHint": "Links fil-bidu tat-tieqa li jaqbżu direttament għaċ-chat jew il-lista tal-kanali meta tagħfas Tab.",
+    "readAloud": "Qari b’leħen għoli — Mumcord jista’ jaqra messaġġi u avvenimenti b’leħen tas-sistema.",
+    "openReadAloud": "Iftaħ is-settings tal-qari b’leħen għoli"
   },
   "language": {
     "title": "Lingwa",
@@ -692,23 +718,285 @@
     "sourceGame": "Pożizzjonijiet minn: {{source}} – {{game}}",
     "source": "Pożizzjonijiet minn: {{source}}",
     "none": "L-ebda logħba skoperta",
-    "betaHint": "Ir-riżultati jiddependu mil-logħba u mill-appoġġ tal-plugin tagħha."
+    "betaHint": "Ir-riżultati jiddependu mil-logħba u mill-appoġġ tal-plugin tagħha.",
+    "showViewer": "Uri l-veduta",
+    "changeHotkey": "Biddel…",
+    "announceOn": "Awdjo pożizzjonali mixgħul",
+    "announceOff": "Awdjo pożizzjonali mitfi",
+    "viewer": {
+      "title": "Awdjo pożizzjonali",
+      "close": "Agħlaq il-veduta",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "Fil-qrib · {{inRange}} minn {{total}} fil-firxa",
+      "direction": {
+        "ahead": "quddiem",
+        "aheadRight": "quddiem fuq il-lemin",
+        "right": "fuq il-lemin",
+        "behindRight": "wara fuq il-lemin",
+        "behind": "wara",
+        "behindLeft": "wara fuq ix-xellug",
+        "left": "fuq ix-xellug",
+        "aheadLeft": "quddiem fuq ix-xellug"
+      },
+      "height": {
+        "above": "{{direction}}, fuq",
+        "below": "{{direction}}, taħt"
+      },
+      "talking": "Qed jitkellem · {{direction}}",
+      "stale": "{{direction}} · Instema’ l-aħħar {{seconds}} s ilu",
+      "outOfRange": "Barra mill-firxa",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Int",
+      "front": "Quddiem",
+      "orientation": "Orjentazzjoni tal-mappa",
+      "facingUp": "Iħares ’il fuq",
+      "northUp": "Tramuntana ’l fuq",
+      "range": "Firxa: volum sħiħ sa {{min}} m, skiet lil hinn minn {{max}} m",
+      "legendCone": "Kon = il-veduta tiegħek",
+      "legendRing": "Ċirku = qed jitkellem",
+      "off": "L-awdjo pożizzjonali mhuwiex attivat",
+      "turnOn": "Attiva",
+      "waiting": "Nistennew logħba b’Mumble Link",
+      "waitingHint": "Ibda logħba li tappoġġja Mumble Link jew plugin tal-logħob ta’ Mumble. Il-pożizzjonijiet jidhru hawn hekk kif il-logħba taqsamhom.",
+      "gamePlugins": "Plugins tal-logħob…",
+      "learnGames": "Sir taf liema logħbiet jaħdmu",
+      "nobody": "Ħadd fil-qrib m’għandu pożizzjoni għadu. Il-pożizzjonijiet tal-oħrajn jaslu waqt li jitkellmu.",
+      "notConnected": "Mhux konness ma’ server tal-vuċi.",
+      "mapSummary_one": "Mappa ta’ {{count}} persuna madwarek. Il-lista fiha l-istess informazzjoni.",
+      "mapSummary_two": "Mappa ta’ {{count}} persuni madwarek. Il-lista fiha l-istess informazzjoni.",
+      "mapSummary_few": "Mappa ta’ {{count}} persuni madwarek. Il-lista fiha l-istess informazzjoni.",
+      "mapSummary_many": "Mappa ta’ {{count}} persuna madwarek. Il-lista fiha l-istess informazzjoni.",
+      "mapSummary_other": "Mappa ta’ {{count}} persuna madwarek. Il-lista fiha l-istess informazzjoni.",
+      "details": {
+        "title": "Dettalji",
+        "avatarPosition": "Il-pożizzjoni tiegħek",
+        "avatarDirection": "Id-direzzjoni tiegħek",
+        "cameraPosition": "Pożizzjoni tal-kamera",
+        "cameraDirection": "Direzzjoni tal-kamera",
+        "context": "Kuntest tal-logħba",
+        "identity": "Identità tal-logħba"
+      },
+      "a11y": {
+        "talking": "qed jitkellem",
+        "metres_one": "{{count}} metru",
+        "metres_two": "{{count}} metri",
+        "metres_few": "{{count}} metri",
+        "metres_many": "{{count}} metru",
+        "metres_other": "{{count}} metru",
+        "underOneMetre": "inqas minn metru",
+        "stale_one": "instema’ l-aħħar {{count}} sekonda ilu",
+        "stale_two": "instema’ l-aħħar {{count}} sekondi ilu",
+        "stale_few": "instema’ l-aħħar {{count}} sekondi ilu",
+        "stale_many": "instema’ l-aħħar {{count}} sekonda ilu",
+        "stale_other": "instema’ l-aħħar {{count}} sekonda ilu",
+        "outOfRange": "{{name}}, barra mill-firxa, aktar minn {{max}} metru"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Plugins tal-logħob",
-    "explanation": "Il-logħob jgħidu lil Mumcord fejn int permezz ta' Mumble Link jew permezz ta' plugins uffiċjali tal-logħob ta' Mumble. Mumcord isib il-plugins fil-folder tal-plugins tiegħu stess u f'installazzjoni eżistenti ta' Mumble. Ixgħel biss il-plugins tal-logħob li tilgħab.",
+    "explanation": "Il-logħob jgħidu lil Mumcord fejn int permezz ta' Mumble Link jew permezz ta' plugins uffiċjali tal-logħob ta' Mumble. Mumcord isib il-fajls tal-plugins fil-folder tal-plugins tiegħu u f'installazzjoni eżistenti ta' Mumble mingħajr ma jħaddimhom. Kull fajl jitolbok konferma darba qabel ma jaħdem għall-ewwel darba, u l-plugins jaħdmu fi proċess ta' għajnuna tagħhom stess, biss sakemm l-awdjo pożizzjonali jkun mixgħul.",
     "antiCheat": "Il-plugins tal-logħob jaqraw il-memorja tal-logħba. Xi sistemi anti-cheat jistgħu jimmarkaw dan; itfi l-plugins għal logħob b'anti-cheat strett.",
     "loading": "Qed infittxu plugins tal-logħob…",
     "none": "Ma nstab l-ebda plugin tal-logħob. Installa Mumble jew ikkopja fajls tal-plugins fil-folder tal-plugins ta' Mumcord.",
     "loadFailed": "Il-plugins tal-logħob ma setgħux jiġu elenkati.",
     "switchFailed": "Il-plugin tal-logħba ma setax jinxtegħel jew jintefa.",
     "version": "Verżjoni {{version}}",
-    "active": "Qed iwassal pożizzjonijiet",
-    "problem": {
-      "incompatible": "Mhux kompatibbli ma' Mumcord.",
-      "initFailed": "Ma setax jibda.",
-      "unsupported": "Mhux disponibbli fuq din is-sistema.",
-      "failed": "Waqaf wara żball. Itfih u ixgħelu mill-ġdid biex terġa' tipprova."
+    "listLabel": "Plugins tal-logħob misjuba f'dan il-kompjuter",
+    "folderKind": {
+      "mumcord": "Il-folder tal-plugins tal-logħob ta' Mumcord",
+      "userMumble": "Il-folder tiegħek ta' Mumble",
+      "mumbleInstallation": "Installazzjoni ta' Mumble",
+      "mumbleInstallationProtected": "Installazzjoni ta' Mumble, protetta"
+    },
+    "state": {
+      "deliveringPositions": "Qed iwassal pożizzjonijiet",
+      "needsConfirmation": "Jeħtieġ il-konferma tiegħek",
+      "changed": "Inbidel minn mindu approvajtu",
+      "incompatible": "Mhux kompatibbli",
+      "cannotLoad": "Ma jistax jitgħabba",
+      "stoppedAfterCrash": "Twaqqaf wara kraxx",
+      "notResponding": "Ma jwieġibx",
+      "managedElsewhere": "Jiġi ġestit taħt Plugins → Mumble plugins"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} jagħti pożizzjonijiet għall-awdjo pożizzjonali.",
+      "needsConfirmation": "{{name}} qatt ma ħadem s'issa. Meta tixgħlu, l-ewwel tikkonferma l-fajl tiegħu.",
+      "changed": "Il-fajl ta' {{name}} inbidel minn meta kkonfermajtu. Meta tixgħlu, tikkonferma l-fajl il-ġdid.",
+      "incompatible": "{{name}} sar għal interfaċċa tal-plugins li Mumcord ma jappoġġjax.",
+      "cannotLoad": "{{name}} ma jistax jitgħabba: hemm librerija meħtieġa nieqsa, il-fajl għandu format ħażin, jew il-plugin ma setax jibda.",
+      "stoppedAfterCrash": "{{name}} waqaf wara ħabta u ntefa. Mumcord u t-telefonata tiegħek komplew.",
+      "notResponding": "{{name}} waqaf iwieġeb u ntemm. Intefa.",
+      "managedElsewhere": "{{name}} huwa installat bħala plugin ta' Mumble u jiġi ġestit taħt Plugins → Plugins ta' Mumble."
+    },
+    "updatedByInstallation": "Aġġornat mill-installazzjoni tiegħek ta' Mumble",
+    "row": {
+      "details": "Dettalji",
+      "folder": "Folder: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Ikkonfermajt dan il-fajl.",
+      "carriedOver": "Miżmum minn qabel l-aġġornament.",
+      "followedProtectedUpdate": "Aġġornat mill-installazzjoni tiegħek ta' Mumble."
+    },
+    "consent": {
+      "title": "Tixgħel il-plugin tal-logħob \"{{id}}\"?",
+      "file": "Fajl",
+      "folder": "Folder",
+      "size": "Daqs",
+      "access": "Il-plugins tal-logħob huma programmi miktuba għall-klijent uffiċjali ta' Mumble. Mhumiex iżolati: dan jista' jagħmel kull ma jista' jagħmel programm li tinstalla. Mumcord iħaddmu fi proċess ta' għajnuna separat u jagħtih biss il-lista tal-programmi li qed jaħdmu, biex isib il-logħba tiegħu u jaqra l-pożizzjoni tiegħek fiha.",
+      "antiCheat": "Xi sistemi kontra l-qerq jimmarkaw plugins li jaqraw il-memorja tal-logħob.",
+      "trust": "Nafda l-oriġini ta' dan il-fajl",
+      "turnOn": "Ixgħel",
+      "failed": "Il-plugin tal-logħob ma setax jinxtegħel. Forsi l-fajl tiegħu nbidel; agħlaq din it-tieqa u erġa' pprova."
+    },
+    "notice": {
+      "text": "Il-plugins tal-logħob issa jaħdmu fi proċess ta' għajnuna tagħhom stess, għalhekk plugin difettuż ma jistax jagħlaq lil Mumcord aktar. Il-plugins li kellek mixgħula jibqgħu jaħdmu. Fajls ġodda tal-plugins u fajls li jinbidlu l-ewwel jitolbu l-konferma tiegħek.",
+      "gotIt": "Fhimt"
+    },
+    "disabledForRun": "Mumcord inbeda b'--no-mumble-plugins. F'din is-sessjoni ma jaħdem ebda plugin tal-logħob.",
+    "mumblePluginsHint": "Mumble plugins oħra, li jagħmlu aktar mill-awdjo pożizzjonali, jinsabu taħt Plugins → Mumble plugins."
+  },
+  "mumblePlugins": {
+    "title": "Mumble plugins",
+    "description": "Programmi miktubin għall-klijent uffiċjali ta' Mumble. Mhumiex f'sandbox u għandhom aċċess sħiħ għall-kompjuter tiegħek.",
+    "allow": "Ippermetti Mumble plugins",
+    "chip": "Nattiv · aċċess sħiħ",
+    "loading": "Qed jitgħabbew il-Mumble plugins…",
+    "loadFailed": "Il-lista tal-Mumble plugins ma setgħetx tintwera.",
+    "none": "L-ebda Mumble plugin installat.",
+    "turnedOff": "Il-Mumble plugins mitfija.",
+    "disabledForRun": "Mumcord inbeda bi --no-mumble-plugins. F'din it-tħaddim l-ebda Mumble plugin ma jinbeda, u l-ebda wieħed ma jista' jiġi installat jew mixgħul.",
+    "listLabel": "Mumble plugins installati",
+    "install": "Installa minn fajl…",
+    "dropHint": "jew ixxolja fajl .mumble_plugin hawn",
+    "dropActive": "Ixxolja l-fajl hawn biex tinstallah bħala Mumble plugin.",
+    "pickTitle": "Installa Mumble plugin",
+    "pickFilter": "Mumble plugins",
+    "status": {
+      "off": "Mitfi",
+      "starting": "Qed jibda",
+      "running": "Jaħdem",
+      "incompatible": "Mhux kompatibbli",
+      "cannotLoad": "Ma jistax jitgħabba",
+      "stoppedAfterCrash": "Twaqqaf wara kraxx",
+      "notResponding": "Ma jwieġibx",
+      "changed": "Inbidel minn mindu approvajtu",
+      "runningPositions": "Jaħdem · jipprovdi pożizzjonijiet",
+      "audioTooSlow": "Jaħdem · aċċess għall-awdjo mitfi"
+    },
+    "statusLong": {
+      "off": "Il-Mumble plugin {{name}} mitfi.",
+      "starting": "Il-Mumble plugin {{name}} qed jibda.",
+      "running": "Il-Mumble plugin {{name}} qed jaħdem.",
+      "incompatible": "Il-Mumble plugin {{name}} mhux kompatibbli: inbena għal interface tal-plugins li Mumcord ma joffrix.",
+      "cannotLoad": "Il-Mumble plugin {{name}} ma jistax jitgħabba.",
+      "stoppedAfterCrash": "Il-Mumble plugin {{name}} twaqqaf wara kraxx. Jibqa' mitfi sakemm terġa' tixgħelu.",
+      "notResponding": "Il-Mumble plugin {{name}} ma weġibx u twaqqaf. Jibqa' mitfi sakemm terġa' tixgħelu.",
+      "changed": "Il-fajl tal-Mumble plugin {{name}} inbidel minn mindu approvajtu. Ma jinbediex sakemm terġa' tirrevedih u tapprovah.",
+      "runningPositions": "Il-plugin tal-Mumble {{name}} qed jaħdem u jipprovdi pożizzjonijiet.",
+      "audioTooSlow": "L-aċċess għall-awdjo tal-Mumble plugin {{name}} ntefa: il-plugin kien bil-mod wisq. Il-plugin jibqa' jaħdem."
+    },
+    "announce": {
+      "installed": "Il-Mumble plugin {{name}} ġie installat. Mitfi.",
+      "removed": "Il-Mumble plugin {{name}} tneħħa."
+    },
+    "row": {
+      "details": "Dettalji",
+      "turnOnAgain": "Erġa' ixgħel",
+      "tryAgain": "Erġa' pprova",
+      "review": "Irrevedi u approva",
+      "remove": "Neħħi",
+      "author": "minn {{author}}",
+      "file": "Fajl {{file}} · {{size}}",
+      "audioAgain": "Erġa' ixgħel l-aċċess għall-awdjo"
+    },
+    "fingerprint": {
+      "label": "Marka tas-swaba'",
+      "showFull": "Uri kollha",
+      "showShort": "Uri qasira",
+      "copy": "Ikkopja",
+      "copied": "Ikkopjat",
+      "copyFailed": "Il-marka tas-swaba' ma setgħetx tiġi kkopjata."
+    },
+    "warning": {
+      "title": "Il-Mumble plugins mhumiex f'sandbox",
+      "intro": "Il-Mumble plugins huma programmi miktubin għall-klijent uffiċjali ta' Mumble. B'differenza mill-plugins ta' Mumcord, ma humiex ristretti bl-ebda mod: Mumble plugin jista' jaqra l-fajls tiegħek, juża l-internet u jara dak li tikteb, bħal kull programm li tinstalla.",
+      "advice": "Mumcord ma jistax jivverifika l-Mumble plugins u ma jafx min għamilhom. Installa Mumble plugin biss jekk temmen fl-awtur tiegħu u kisbitu mill-websajt tal-awtur stess.",
+      "confirm": "Ippermetti Mumble plugins"
+    },
+    "consent": {
+      "title": "Tinstalla l-Mumble plugin “{{name}}”?",
+      "file": "Fajl",
+      "version": "Verżjoni",
+      "size": "Daqs",
+      "replaces": "Jieħu post il-verżjoni {{version}} (marka tas-swaba' {{fingerprint}})",
+      "replacesUnknownVersion": "Jieħu post il-verżjoni installata (marka tas-swaba' {{fingerprint}})",
+      "access": "Dan il-plugin huwa programm b'aċċess sħiħ għall-kompjuter tiegħek u għall-kont tiegħek fuqu. F'Mumcord jista' jara wkoll min hu fuq is-servers tiegħek (ismijiet, kanali, kummenti).",
+      "abilities": "Barra minn hekk jista' jitlob: {{abilities}}. Dawn jibqgħu mitfija sakemm tixgħelhom int.",
+      "ability": {
+        "keyboard": "tastiera",
+        "audio": "awdjo",
+        "positional": "dejta pożizzjonali",
+        "pluginMessages": "messaġġi tal-plugin",
+        "none": "xejn"
+      },
+      "trust": "Nafda fl-awtur ta' dan il-plugin",
+      "install": "Installa",
+      "keepSettings": "Żomm is-swiċċijiet ta' dan il-plugin (is-swiċċijiet għal kapaċitajiet li l-verżjoni l-qadima ma kellhiex jibqgħu mitfija)"
+    },
+    "error": {
+      "notAllowed": "Il-Mumble plugins mitfija. Ixgħel “Ippermetti Mumble plugins” l-ewwel.",
+      "disabledForRun": "Mumcord inbeda bi --no-mumble-plugins. Ibda Mumcord mingħajru biex tuża l-Mumble plugins.",
+      "unavailable": "Il-Mumble plugins għadhom mhux lesti. Erġa' pprova wara ftit.",
+      "unknownPlugin": "Dan il-Mumble plugin m'għadux installat.",
+      "unknownToken": "Dan il-fajl m'għadux qed jistenna d-deċiżjoni tiegħek. Agħżel il-fajl mill-ġdid.",
+      "notDropped": "Mumcord jista' jaqra biss fajl li għadek kemm ixxoljajt. Ixxolja l-fajl mill-ġdid.",
+      "unsupportedFile": "Dan il-fajl la huwa bundle .mumble_plugin u lanqas librerija ta' Mumble plugin għal dan il-kompjuter.",
+      "fileTooLarge": "Dan il-fajl huwa kbir wisq għal Mumble plugin.",
+      "notAMumblePlugin": "Dan il-fajl mhuwiex Mumble plugin.",
+      "noVersionForThisComputer": "Dan il-plugin m'għandux verżjoni għal dan il-kompjuter",
+      "invalidId": "L-isem tal-fajl ma jistax jintuża għal Mumble plugin. Semmi l-fajl mill-ġdid u erġa' pprova.",
+      "bundleUnreadable": "Il-bundle tal-Mumble plugin ma setax jinqara. Mhuwiex fajl .mumble_plugin validu.",
+      "bundleTooLarge": "Il-bundle tal-Mumble plugin huwa kbir wisq.",
+      "bundleTooManyEntries": "Il-bundle tal-Mumble plugin fih wisq fajls.",
+      "bundleUnsafePath": "Il-bundle tal-Mumble plugin ġie miċħud: fih fajl b'passaġġ mhux sikur.",
+      "bundleLink": "Il-bundle tal-Mumble plugin ġie miċħud: fih link minflok fajl.",
+      "bundleUnpackedTooLarge": "Il-bundle tal-Mumble plugin huwa kbir wisq meta jinfetaħ.",
+      "bundleManifest": "Il-bundle tal-Mumble plugin ġie miċħud: il-manifest tiegħu nieqes jew mhuwiex validu.",
+      "io": "Fajl ta' Mumble plugin ma setax jinqara jew jinkiteb.",
+      "internal": "Xi ħaġa marret ħażin bil-Mumble plugins. Erġa' pprova."
+    },
+    "permissions": {
+      "title": "X'jista' jagħmel dan il-plugin permezz ta' Mumcord",
+      "honest": "Dawn is-swiċċijiet jikkontrollaw x'jagħmel il-plugin permezz ta' Mumcord. Ma jillimitawx x'jista' jagħmel fuq il-kompjuter tiegħek.",
+      "act": "Aġixxi għalija",
+      "actHint": "Tibdel kif tittrażmetti, tmexxi nies, tisikket u tagħmel trux, tissettja l-kumment tiegħek u tibdel is-settings.",
+      "messages": "Messaġġi tal-plugins",
+      "messagesHint": "Tibgħat data lil utenti oħra u tirċievi tagħhom.",
+      "keyboard": "Tastiera",
+      "keyboardHint": "Tkun taf b'kull buttuna li tagħfas waqt li Mumcord jaħdem.",
+      "keyboardUnavailable": "Mhux disponibbli fuq din is-sistema",
+      "positional": "Data tal-pożizzjoni",
+      "positionalHint": "Taqra l-pożizzjoni f'logħba għall-awdjo pożizzjonali.",
+      "positionalNote": "Xi sistemi anti-cheat jistgħu jimmarkaw plugins li jaqraw il-memorja tal-logħba; itfi dan għal logħob b'anti-cheat strett.",
+      "audio": "Aċċess għall-awdjo",
+      "audioHint": "Jisma' l-mikrofonu tiegħek u lil kulħadd li tisma' int, u jista' jibdel it-tnejn. Iżid dewmien ta' 10 ms sakemm ikun mixgħul.",
+      "audioTooSlow": "L-aċċess għall-awdjo ntefa: il-plugin kien bil-mod wisq"
+    },
+    "update": {
+      "available": "Il-plugin jgħid li hemm aġġornament disponibbli",
+      "copy": "Ikkopja l-indirizz",
+      "copied": "Ikkupjat",
+      "copyFailed": "L-indirizz ma setax jiġi kkupjat.",
+      "note": "Mumcord qatt ma jniżżel aġġornamenti. Ġib il-fajl il-ġdid int stess u installah hawn."
+    },
+    "audioConfirm": {
+      "title": "Tixgħel l-aċċess għall-awdjo għal {{name}}?",
+      "text": "Dan il-plugin se jisma' l-mikrofonu tiegħek u lil kulħadd li tisma' int, u jista' jibdel it-tnejn.",
+      "confirm": "Ixgħel l-aċċess għall-awdjo"
     }
   },
   "servers": {
@@ -879,6 +1167,53 @@
     "entries": "Entrati: {{count}}",
     "englishNote": "Ir-reġistru tal-bidliet huwa miktub bl-Ingliż."
   },
+  "readAloud": {
+    "title": "Qari b’leħen għoli",
+    "new": "Ġdid",
+    "intro": "Jaqra messaġġi u avvenimenti ġodda b’leħen għoli bil-magna tad-diskors tas-sistema tiegħek. Xejn ma johroġ mill-kompjuter tiegħek.",
+    "switch": "Qari b’leħen għoli",
+    "checkAgain": "Iċċekkja mill-ġdid",
+    "unavailable": {
+      "dispatcherMissing": "Il-qari b’leħen għoli jeħtieġ is-servizz tad-diskors tas-sistema (Speech Dispatcher), li ma nstabx. Installa l-pakkett speech-dispatcher u vuċi (pereżempju espeak-ng), imbagħad agħżel Iċċekkja mill-ġdid.",
+      "dispatcherNoVoice": "Is-servizz tad-diskors qed jaħdem imma m’għandux vuċi. Installa vuċi (pereżempju espeak-ng), imbagħad agħżel Iċċekkja mill-ġdid.",
+      "windowsNoVoice": "Ma hemm l-ebda vuċi installata. Żid waħda f’Windows Settings → Time & language → Speech, imbagħad agħżel Iċċekkja mill-ġdid.",
+      "macNoVoice": "Ma hemm l-ebda vuċi disponibbli. Żid waħda f’System Settings → Accessibility → Spoken Content, imbagħad agħżel Iċċekkja mill-ġdid.",
+      "notResponding": "Is-servizz tad-diskors waqaf iwieġeb. Mumcord jerġa’ jipprova bil-messaġġ li jmiss."
+    },
+    "whatToRead": "X’għandu jinqara",
+    "channelChat": "Chat fil-kanal tiegħi",
+    "privateMessages": "Messaġġi privati",
+    "mentionsOnly": "Messaġġi li jsemmuni biss",
+    "mentionsOnlyHint": "Jieħu post iż-żewġ għażliet ta’ hawn fuq waqt li jkun mixgħul",
+    "voice": "Vuċi",
+    "systemDefault": "Default tas-sistema",
+    "voiceHint": "Ipprovduta mis-sistema tiegħek. Żid aktar fl-issettjar tas-sistema.",
+    "voiceMissing": "Il-vuċi magħżula m’għadhiex installata. Mumcord juża d-default tas-sistema sakemm terġa’ lura.",
+    "voiceLanguage": "Din il-vuċi titkellem {{language}}. Messaġġi b’lingwi oħra jistgħu jinstemgħu ħażin.",
+    "speed": "Veloċità",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} drabi",
+    "volume": "Volum",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} fil-mija",
+    "senderName": "Aqra l-ewwel l-isem tal-mittent",
+    "senderNameHint": "“Alex: narawk wara ħames minuti”",
+    "shortenLong": "Qassar il-messaġġi twal",
+    "shortenLongHint": "Jaqra l-ewwel 300 karattru, imbagħad jgħid “u aktar”",
+    "tryIt": "Ipprova",
+    "tryItHint": "Jaqra sentenza ta’ eżempju b’dawn l-issettjar.",
+    "test": "Test",
+    "footnote": "Tiddisturbax jiskitta wkoll il-qari b’leħen għoli. Il-messaġġi minn nies li skittajt għalik innifsek qatt ma jinqraw. Jindaqq fuq l-apparat tal-output default tas-sistema tiegħek.",
+    "joins": "Xi ħadd jidħol fil-kanal tiegħi jew joħroġ minnu",
+    "shares": "Xi ħadd jibda qsim tal-iskrin jew watch party",
+    "systemMessages": "Messaġġi tas-server u tas-sistema",
+    "notice": {
+      "global": "Il-qari b’leħen għoli mixgħul. Waqqfu meta trid b’{{key}}.",
+      "focused": "Il-qari b’leħen għoli mixgħul. Waqqfu meta trid b’{{key}} waqt li Mumcord ikun quddiem. Agħżel buttuna li taħdem kullimkien f’Settings → Shortcuts.",
+      "noKey": "Il-qari b’leħen għoli mixgħul. Agħżel buttuna biex twaqqfu f’Settings → Shortcuts."
+    },
+    "screenReader": "Qed jaħdem screen reader. Mumcord jaqra kull messaġġ darba biss, bil-leħen magħżul hawn."
+  },
   "dnd": {
     "title": "Tiddisturbax",
     "label": "Tiddisturbax",
@@ -970,6 +1305,7 @@
     },
     "mode": "Meta jinstab aġġornament",
     "modeHint": "L-aġġornamenti dejjem jiġu ċċekkjati u vverifikati qabel jiġu installati.",
+    "companionsHint": "Fuq is-servers li tamministra, Mumcord jiċċekkja wkoll għal verżjonijiet ġodda ta' Mumbot u Mumpeer.",
     "modeAuto": "Niżżel awtomatikament",
     "modeNotify": "Ibgħat notifika biss",
     "modeOff": "Mitfi",
@@ -1143,8 +1479,12 @@
       "switchChannel": "Mur fil-kanal…",
       "previousChannel": "Lura għall-kanal ta' qabel",
       "toggleMemberColumn": "Uri / aħbi l-kolonna tal-membri",
+      "togglePositional": "Biddel l-awdjo pożizzjonali",
+      "openPositionalViewer": "Iftaħ il-veduta tal-awdjo pożizzjonali",
       "openQuickSettings": "Iftaħ l-issettjar rapidu",
-      "openMumcord": "Iftaħ Mumcord"
+      "openMumcord": "Iftaħ Mumcord",
+      "toggleRecording": "Ibda / waqqaf ir-reġistrazzjoni",
+      "stopReading": "Waqqaf il-qari b’leħen għoli"
     },
     "pushToTalkHint": "Jibgħat waqt li żżomm il-buttuni",
     "pushToTalkOff": "Jintuża meta l-mod tat-tkellim f'Vuċi jkun push-to-talk",
@@ -1404,5 +1744,63 @@
     "linkPreviewsOnDiskHint": "Mitfi jżomm il-previews fil-memorja biss għal din is-sessjoni.",
     "pluginRegistryCache": "Żomm kopja tar-reġistru tal-plugins fuq id-diska",
     "pluginRegistryCacheHint": "Mitfi dejjem iniżżel ir-reġistru mill-ġdid."
+  },
+  "recording": {
+    "defaults": "Default",
+    "mode": {
+      "label": "Mod",
+      "hint": "Jintuża meta tibda reġistrazzjoni. Fajl wieħed għal kull persuna jagħti binarji separati tal-istess tul għall-editjar.",
+      "mixed": "Fajl imħallat",
+      "perPerson": "Fajl wieħed għal kull persuna"
+    },
+    "format": {
+      "label": "Format",
+      "hint": "Opus huwa żgħir; WAV huwa bla telf u kbir.",
+      "opus": "Opus (żgħir)",
+      "wav": "WAV (bla telf, kbir)"
+    },
+    "folder": {
+      "label": "Folder",
+      "browse": "Ibbrawża…",
+      "choose": "Agħżel il-folder tar-reġistrazzjonijiet"
+    },
+    "ask": "Staqsi qabel kull reġistrazzjoni",
+    "askHint": "Uri d-dialogu tal-bidu kull darba",
+    "hotkey": "Shortcut",
+    "hotkeyAction": "Ibda / waqqaf ir-reġistrazzjoni",
+    "hotkeyHint": "Issettjah taħt Shortcuts",
+    "noHotkey": "Mhux issettjat",
+    "changeHotkey": "Biddel f'Shortcuts",
+    "privacy": "Ir-reġistrazzjonijiet jibqgħu fuq dan il-kompjuter. Kulħadd fuq is-server jara marka REC ħdejn ismek waqt li tirreġistra."
+  },
+  "remoteControl": {
+    "title": "Kontroll mill-bogħod",
+    "allow": "Ħalli kontroll mill-bogħod",
+    "allowHint": "Iħalli programmi oħra fuq dan il-kompjuter, li jaħdmu bil-kont tal-utent tiegħek, jibagħtu kmandi lil Mumcord — pereżempju shortcut tad-desktop, kaxxa tal-buttuni jew skript. Qatt fuq in-netwerk.",
+    "microphone": "Ħalli l-kmandi mill-bogħod jiftħu l-mikrofonu",
+    "microphoneHint": "Meħtieġ għal “neħħi s-sikkit”, “erġa' ixgħel is-smigħ” u l-push-to-talk minn barra. Mingħajru, il-kmandi mill-bogħod jistgħu jsikktuk u jitfu s-smigħ tiegħek, imma qatt ma jagħmlukhom jinstemgħu.",
+    "talkLimit": "Waqqaf il-push-to-talk mill-bogħod wara",
+    "talkLimitHint": "Jipproteġik jekk il-kmand “stop” ma jasalx qatt.",
+    "notice": "Uri avviż meta kmand mill-bogħod jiftaħ il-mikrofonu",
+    "needsAllow": "L-ewwel ixgħel “Ħalli kontroll mill-bogħod”",
+    "commandLineReady": "Linja tal-kmandi: lesta",
+    "commandLineUnavailable": "Linja tal-kmandi: mhix disponibbli",
+    "dbusReady": "D-Bus: lest",
+    "dbusUnavailable": "D-Bus: mhux disponibbli",
+    "docs": "Kif tużah",
+    "docsLabel": "Kif tuża l-kontroll mill-bogħod, jinfetaħ fil-browser tiegħek",
+    "seconds_one": "{{value}} sekonda",
+    "seconds_two": "{{value}} sekondi",
+    "seconds_few": "{{value}} sekondi",
+    "seconds_many": "{{value}} sekonda",
+    "seconds_other": "{{value}} sekonda",
+    "minutes_one": "{{value}} minuta",
+    "minutes_two": "{{value}} minuti",
+    "minutes_few": "{{value}} minuti",
+    "minutes_many": "{{value}} minuta",
+    "minutes_other": "{{value}} minuta",
+    "noticeUnmuted": "Is-sikkit tal-mikrofonu tneħħa b'kmand mill-bogħod",
+    "noticeUndeafened": "Is-smigħ infetaħ b'kmand mill-bogħod",
+    "noticeTalkLimit": "Il-push-to-talk mill-bogħod twaqqaf wara {{duration}}"
   }
 }

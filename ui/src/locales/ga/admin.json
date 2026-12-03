@@ -118,6 +118,10 @@
   "serverDefault": "Réamhshocrú an fhreastalaí",
   "quickFixed": "socraíonn an freastalaí an dá rud",
   "noCertificate": "Níl teastas ag an duine seo, mar sin ní féidir ach an seoladh a chosc.",
+  "banScopeBoth": "Teastas agus seoladh IP",
+  "banScopeIp": "Seoladh IP amháin",
+  "banScopeCert": "Teastas amháin",
+  "certOnlyNotice": "Socraíonn an freastalaí fad an choisc seo agus baineann sé an duine láithreach.",
   "certRegisteredHint": "ní chuireann an freastalaí an teastas i gcomparáid ach amháin do dhuine cláraithe",
   "ipAlwaysOnHint": "cuireann an freastalaí an seoladh i gcomparáid, mar sin coinníonn Mumcord ar an iontráil é i gcónaí",
   "denied": {

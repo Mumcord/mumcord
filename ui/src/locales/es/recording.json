@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Iniciar grabación",
+    "startWithKey": "Iniciar grabación ({{key}})"
+  },
+  "menu": {
+    "start": "Iniciar grabación…",
+    "startHint": "Archivo mezclado o un archivo por persona",
+    "stop": "Detener grabación"
+  },
+  "notInVoice": "Únete a un canal de voz para grabar.",
+  "notAllowed": "Este servidor no permite grabar.",
+  "lowSpace": "No hay suficiente espacio libre en la carpeta de grabaciones.",
+  "folderError": "No se puede usar la carpeta de grabaciones: {{reason}}",
+  "alreadyRecording": "Ya hay una grabación en curso.",
+  "strip": {
+    "label": "Grabación",
+    "stop": "Detener",
+    "slowDisk": "No se pudo guardar parte del audio: el disco es demasiado lento.",
+    "reconnecting": "Reconectando…",
+    "tooManyPeople": "Demasiadas personas: solo las primeras 32 se graban por separado."
+  },
+  "dialog": {
+    "title": "Grabar esta llamada",
+    "subtitle": "La grabación se guarda solo en este ordenador. No se sube nada.",
+    "formatAndFolder": "Formato y carpeta",
+    "visibility": "Todos en este servidor ven una marca REC junto a tu nombre mientras grabas. Avisa a los demás y pide su consentimiento donde la ley lo exija.",
+    "cancel": "Cancelar",
+    "start": "Iniciar grabación"
+  },
+  "mode": {
+    "label": "Modo de grabación",
+    "mixed": "Archivo mezclado",
+    "mixedHint": "Todos en un archivo, como una grabación de llamada normal",
+    "perPerson": "Un archivo por persona",
+    "perPersonHint": "Pistas separadas, ideales para editar pódcasts"
+  },
+  "format": {
+    "label": "Formato",
+    "opus": "Opus (pequeño)",
+    "wav": "WAV (sin pérdida, grande)"
+  },
+  "size": {
+    "mixed": "Unos {{mb}} MB por hora.",
+    "perPerson": "Unos {{mb}} MB por hora por cada persona."
+  },
+  "folder": {
+    "label": "Carpeta",
+    "browse": "Examinar…",
+    "choose": "Elige la carpeta de grabaciones",
+    "useDefault": "Usar la carpeta predeterminada"
+  },
+  "notice": {
+    "title": "Antes de tu primera grabación",
+    "local": "Las grabaciones se guardan solo en este ordenador y nunca se suben.",
+    "visible": "Mientras grabas, todos en este servidor ven una marca REC junto a tu nombre.",
+    "consent": "En muchos países necesitas el consentimiento de las personas a las que grabas, y compartir una grabación puede tener sus propias reglas. Mumcord no puede decirte qué te corresponde. Si tienes dudas, pregunta a todos antes de empezar.",
+    "confirm": "Entendido"
+  },
+  "saved": {
+    "title": "Grabación guardada",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Guardada en {{count}} partes, porque los archivos WAV se dividen a los 3,9 GB.",
+    "people": "Archivos guardados: {{count}}, uno por persona.",
+    "lowSpace": "La grabación se detuvo porque el disco está casi lleno. Se ha guardado.",
+    "writeError": "La grabación se detuvo: {{reason}}. La parte grabada hasta ahora está en la carpeta.",
+    "serverRefused": "El servidor no permite grabar. La grabación hecha hasta ahora se ha guardado.",
+    "openFolder": "Abrir carpeta",
+    "dismiss": "Cerrar"
+  },
+  "repaired": {
+    "title": "Grabación reparada",
+    "text": "Una grabación del {{date}} se interrumpió y se ha reparado."
+  },
+  "failed": {
+    "title": "Grabación no iniciada"
+  },
+  "announce": {
+    "started": "Grabación iniciada",
+    "stopped": "Grabación detenida. Guardada en {{folder}}."
+  }
+}

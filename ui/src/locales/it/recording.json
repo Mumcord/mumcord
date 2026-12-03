@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Avvia registrazione",
+    "startWithKey": "Avvia registrazione ({{key}})"
+  },
+  "menu": {
+    "start": "Avvia registrazione…",
+    "startHint": "File mixato o un file per persona",
+    "stop": "Ferma registrazione"
+  },
+  "notInVoice": "Entra in un canale vocale per registrare.",
+  "notAllowed": "Questo server non consente la registrazione.",
+  "lowSpace": "Spazio libero insufficiente nella cartella delle registrazioni.",
+  "folderError": "Impossibile usare la cartella delle registrazioni: {{reason}}",
+  "alreadyRecording": "Una registrazione è già in corso.",
+  "strip": {
+    "label": "Registrazione",
+    "stop": "Ferma",
+    "slowDisk": "Una parte dell'audio non è stata salvata: il disco è troppo lento.",
+    "reconnecting": "Riconnessione…",
+    "tooManyPeople": "Troppe persone: solo le prime 32 vengono registrate separatamente."
+  },
+  "dialog": {
+    "title": "Registra questa chiamata",
+    "subtitle": "La registrazione viene salvata solo su questo computer. Non viene caricato nulla.",
+    "formatAndFolder": "Formato e cartella",
+    "visibility": "Tutti su questo server vedono un indicatore REC accanto al tuo nome mentre registri. Avvisa gli altri e chiedi il loro consenso dove la legge lo richiede.",
+    "cancel": "Annulla",
+    "start": "Avvia registrazione"
+  },
+  "mode": {
+    "label": "Modalità di registrazione",
+    "mixed": "File mixato",
+    "mixedHint": "Tutti in un file, come una normale registrazione di chiamata",
+    "perPerson": "Un file per persona",
+    "perPersonHint": "Tracce separate, ideali per montare podcast"
+  },
+  "format": {
+    "label": "Formato",
+    "opus": "Opus (leggero)",
+    "wav": "WAV (senza perdita, pesante)"
+  },
+  "size": {
+    "mixed": "Circa {{mb}} MB all'ora.",
+    "perPerson": "Circa {{mb}} MB all'ora per ogni persona."
+  },
+  "folder": {
+    "label": "Cartella",
+    "browse": "Sfoglia…",
+    "choose": "Scegli la cartella delle registrazioni",
+    "useDefault": "Usa la cartella predefinita"
+  },
+  "notice": {
+    "title": "Prima della tua prima registrazione",
+    "local": "Le registrazioni vengono salvate solo su questo computer e non vengono mai caricate.",
+    "visible": "Mentre registri, tutti su questo server vedono un indicatore REC accanto al tuo nome.",
+    "consent": "In molti paesi serve il consenso delle persone che registri, e condividere una registrazione può avere regole proprie. Mumcord non può dirti cosa vale per te. Nel dubbio, chiedi a tutti prima di iniziare.",
+    "confirm": "Ho capito"
+  },
+  "saved": {
+    "title": "Registrazione salvata",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Salvata in {{count}} parti, perché i file WAV vengono divisi a 3,9 GB.",
+    "people": "File salvati: {{count}}, uno per persona.",
+    "lowSpace": "La registrazione si è interrotta perché il disco è quasi pieno. È stata salvata.",
+    "writeError": "La registrazione si è interrotta: {{reason}}. La parte registrata finora è nella cartella.",
+    "serverRefused": "Il server non consente la registrazione. La registrazione effettuata finora è stata salvata.",
+    "openFolder": "Apri cartella",
+    "dismiss": "Chiudi"
+  },
+  "repaired": {
+    "title": "Registrazione riparata",
+    "text": "Una registrazione del {{date}} era stata interrotta ed è stata riparata."
+  },
+  "failed": {
+    "title": "Registrazione non avviata"
+  },
+  "announce": {
+    "started": "Registrazione avviata",
+    "stopped": "Registrazione fermata. Salvata in {{folder}}."
+  }
+}

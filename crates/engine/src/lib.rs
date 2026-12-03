@@ -11,19 +11,27 @@ pub mod camera;
 pub mod channel_acl;
 pub mod channel_admin;
 pub mod chat;
+mod companion;
+pub mod context_actions;
 pub mod crash;
 pub mod diag;
+pub mod echo_reference;
 pub mod files;
 pub mod follow;
 pub mod friends;
 pub mod full_image;
+#[cfg(feature = "mumble-plugins")]
+pub mod game_plugins;
 pub mod history_sync;
 pub mod ingame_overlay;
 pub mod inspector;
 pub mod latency;
 mod maintenance;
+pub mod msgedit;
 #[cfg(feature = "mumble-import")]
 pub mod mumble_import;
+#[cfg(feature = "mumble-plugins")]
+pub mod mumble_plugins;
 pub mod mumcord;
 pub mod noise_backend;
 pub mod now_gaming;
@@ -41,6 +49,8 @@ pub mod pm_rules;
 pub mod positional;
 pub mod profile;
 pub mod public_servers;
+pub mod read_aloud;
+pub mod recording;
 pub mod registered;
 pub mod screen_share;
 pub mod server_query;
@@ -61,7 +71,11 @@ pub use admin::{
 pub use banlist::{BanChange, BanSaveOutcome, BanView};
 pub use channel_acl::{AclGroup, AclRule, AclSaveOutcome, ChannelAcl, PasswordState, password_of};
 pub use channel_admin::{ChannelChange, ChannelCreate, ChannelOutcome};
-pub use chat::{ChatMessageView, HistoryScope};
+pub use chat::{
+    ChatMessageView, HistoryScope, MessageChange, PendingChangeKind, PendingChangeState,
+    PendingChangeView, QuoteRef,
+};
+pub use context_actions::{ContextActionView, ContextTarget, TriggerOutcome};
 pub use follow::FollowAllSummary;
 pub use friends::{FriendPresence, FriendView};
 pub use ingame_overlay::{
@@ -88,10 +102,10 @@ pub use session::{
     ChannelAudioView, ChannelPasswordChannel, ChannelPasswordState, ChannelPasswordView,
     ChannelPermissions, ChannelView, ConnState, ConnectionStatsView, ConversationRef,
     EchoCancellationMode, EngineError, EngineEvent, EngineResult, ErrorKind, EventReceiver, Events,
-    HistoryImageState, IdentityView, MAX_RECONNECT_ATTEMPTS, MicTestDevices, MicTestPhase,
-    PasswordChange, ProfileView, ServerFields, ServerInfoView, ServerTestInput, ServerView,
-    SessionCtx, Snapshot, TaggedEvent, TestConnectionView, UnreadView, UserView,
-    VoiceTransportKind,
+    HistoryImageState, HistorySyncEnd, IdentityView, ListenedChannelView, MAX_RECONNECT_ATTEMPTS,
+    MicTestDevices, MicTestPhase, OwnMuteState, PasswordChange, ProfileView, ServerFields,
+    ServerInfoView, ServerTestInput, ServerView, SessionCtx, Snapshot, TaggedEvent,
+    TestConnectionView, UnreadView, UserView, VoiceTransportKind,
 };
 pub use session::{DenialKind, Right};
 #[cfg(feature = "mumble-import")]

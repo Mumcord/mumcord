@@ -11,11 +11,15 @@
 //! The session task feeds user changes and plugin data in; a small driver task per
 //! connection runs timeouts and sends the paced outgoing packets.
 
+pub(crate) mod changes;
 mod core;
 mod fetch;
 pub mod hash;
 pub mod images;
+mod link;
 pub mod proof;
+pub mod search;
+pub(crate) mod v2;
 pub mod wire;
 
 use std::collections::HashMap;
@@ -27,13 +31,20 @@ use mumcord_store::{ServerId, Store, UnixMillis};
 use tokio::runtime::Handle as Runtime;
 use tokio::task::JoinHandle;
 
+pub use self::core::slow::DATA_ID as DATA_ID_V2;
 use self::core::{Core, Env, RequestError};
+pub use self::core::{MAX_BODY, SKEW_MS};
 use crate::chat::now_millis;
 use crate::mumcord::ServerPeers;
 use crate::session::convert::join_path;
-use crate::session::{Engine, EngineError, EngineResult, ErrorKind, SessionCtx, lock};
+use crate::session::{Engine, EngineError, EngineResult, ErrorKind, SessionCtx, WeakEngine, lock};
 pub(crate) use fetch::HistoryImages;
+pub(crate) use link::serve as serve_fast;
 pub use wire::DATA_ID;
+
+/// Hello feature of clients that speak protocol v2 on the fast link (spec 16 FR-16.2). Only
+/// announced together with v1: this client keeps answering both.
+pub const FEATURE_V2: &str = "hist2";
 
 /// How often timeouts are checked and queued packets go out.
 const TICK: Duration = Duration::from_millis(100);
@@ -80,7 +91,7 @@ impl Env for CtxEnv<'_> {
     fn history_max_age_days(&self) -> Option<u32> {
         self.0.store().settings().map_or_else(
             |e| {
-                tracing::warn!(error = %e, "reading settings failed; syncing the full week");
+                tracing::warn!(error = %e, "reading settings failed; syncing without the deletion window");
                 None
             },
             |s| s.history_max_age_days,
@@ -128,6 +139,28 @@ impl Env for CtxEnv<'_> {
             },
             |s| s.offer_full_images,
         )
+    }
+
+    fn fast_capable(&self, session: u32) -> bool {
+        self.1.is_some_and(|peers| {
+            lock(peers)
+                .get(&self.0.server_id)
+                .and_then(|p| p.features(session))
+                .is_some_and(|f| {
+                    [FEATURE_V2, crate::p2p::FEATURE]
+                        .iter()
+                        .all(|wanted| f.iter().any(|x| x == wanted))
+                })
+        })
+    }
+
+    fn history_bot(&self, session: u32) -> bool {
+        self.1.is_some_and(|peers| {
+            lock(peers)
+                .get(&self.0.server_id)
+                .and_then(|p| p.bot(session))
+                .is_some_and(|b| b.modules.iter().any(|m| m == search::HISTORY_MODULE))
+        })
     }
 }
 
@@ -180,7 +213,12 @@ fn with_core(state: &Mutex<HistorySync>, ctx: &SessionCtx, f: impl FnOnce(&mut C
 }
 
 /// After every (re)sync: a fresh core that knows everyone; queues the own channels.
-pub(crate) fn on_synced(state: &Arc<Mutex<HistorySync>>, ctx: &SessionCtx, rt: &Runtime) {
+pub(crate) fn on_synced(
+    state: &Arc<Mutex<HistorySync>>,
+    images: &HistoryImages,
+    ctx: &SessionCtx,
+    rt: &Runtime,
+) {
     let now = now_millis();
     let Some(own) = ctx.handle.with_state(|s| s.session) else {
         return;
@@ -195,7 +233,7 @@ pub(crate) fn on_synced(state: &Arc<Mutex<HistorySync>>, ctx: &SessionCtx, rt: &
     }
     let connection = Connection {
         core: Some(core),
-        driver: rt.spawn(drive(state.clone(), ctx.clone())),
+        driver: rt.spawn(drive(state.clone(), images.weak(), ctx.clone())),
     };
     // Replacing the connection of an earlier sync stops its driver.
     lock(state).insert(ctx.server_id, connection);
@@ -226,6 +264,20 @@ pub(crate) fn on_permissions(state: &Mutex<HistorySync>, ctx: &SessionCtx, chann
     });
 }
 
+/// Holders whose changes list is to be read on the next tick, within the usual limit of once
+/// per 10 minutes per holder and channel.
+pub(crate) fn ask_changes(
+    state: &Mutex<HistorySync>,
+    ctx: &SessionCtx,
+    asks: Vec<core::ChangesAsk>,
+) {
+    with_core(state, ctx, |core| {
+        for ask in asks {
+            core.ask_changes(ask);
+        }
+    });
+}
+
 pub(crate) fn on_user_removed(state: &Mutex<HistorySync>, server_id: ServerId, session: u32) {
     if let Some(core) = lock(state)
         .get_mut(&server_id)
@@ -242,7 +294,8 @@ pub(crate) fn on_plugin_data(
     ctx: &SessionCtx,
     data: &PluginData,
 ) {
-    if data.data_id != DATA_ID {
+    let v1 = data.data_id == DATA_ID;
+    if !v1 && data.data_id != DATA_ID_V2 {
         return;
     }
     let Some(sender) = data.sender else {
@@ -251,7 +304,12 @@ pub(crate) fn on_plugin_data(
     let now = now_millis();
     let mut fetches = Vec::new();
     with_core(state, ctx, |core| {
-        core.on_packet(&CtxEnv(ctx, Some(peers)), sender, &data.data, now);
+        let env = CtxEnv(ctx, Some(peers));
+        if v1 {
+            core.on_packet(&env, sender, &data.data, now);
+        } else {
+            core.on_packet2(&env, sender, &data.data, now);
+        }
         fetches = core.take_image_fetches();
     });
     images.fetch(ctx.server_id, fetches);
@@ -273,18 +331,45 @@ pub(crate) fn image_for(
 }
 
 /// Timeouts, the next queued channel and paced sending, until the connection ends.
-async fn drive(state: Arc<Mutex<HistorySync>>, ctx: SessionCtx) {
+async fn drive(state: Arc<Mutex<HistorySync>>, engine: Option<WeakEngine>, ctx: SessionCtx) {
     let mut tick = tokio::time::interval(TICK);
     loop {
         tick.tick().await;
         let now = now_millis();
         let mut outgoing = Vec::new();
+        let mut asks = Vec::new();
+        let mut changes = Vec::new();
+        let engine = engine.as_ref().and_then(WeakEngine::upgrade);
         with_core(&state, &ctx, |core| {
-            core.tick(&CtxEnv(&ctx, None), now);
+            // Without the engine (it is shutting down) nobody is asked over the fast link.
+            let peers = engine.as_ref().map(Engine::mumcord_state);
+            core.tick(&CtxEnv(&ctx, peers), now);
             outgoing = core.take_outgoing(now);
+            asks = core.take_fast_asks();
+            changes = core.take_changes_asks(now);
         });
-        for (receivers, data) in outgoing {
-            match ctx.handle.send_plugin_data(&receivers, DATA_ID, data) {
+        if let Some(engine) = engine {
+            // Only holders that speak v2 have a changes list (FR-16.49).
+            changes.retain(|ask| {
+                lock(engine.mumcord_state())
+                    .get(&ctx.server_id)
+                    .and_then(|p| p.features(ask.holder))
+                    .is_some_and(|f| f.iter().any(|x| x == FEATURE_V2))
+            });
+            for ask in changes {
+                let (worker, server_id) = (engine.clone(), ctx.server_id);
+                engine.runtime().spawn(async move {
+                    worker.history_fetch_changes(server_id, ask).await;
+                });
+            }
+            for ask in asks {
+                engine
+                    .runtime()
+                    .spawn(link::ask(engine.clone(), ctx.server_id, ask));
+            }
+        }
+        for (receivers, data_id, data) in outgoing {
+            match ctx.handle.send_plugin_data(&receivers, data_id, data) {
                 Ok(()) => {}
                 Err(CommandError::NotConnected) => return,
                 Err(e @ CommandError::Unsupported { .. }) => {

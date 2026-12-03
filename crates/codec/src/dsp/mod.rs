@@ -11,6 +11,10 @@
 //! - The playback side pushes every frame it writes to the `FrameSink` into
 //!   the [`EchoRefProducer`] from [`echo_reference`]; the chain uses those
 //!   frames as the echo canceller's far-end reference.
+//! - Optionally a capture of the whole output device pushes its frames into a second
+//!   [`echo_reference`] pair handed over with [`DspChain::with_system_reference`]. While that one
+//!   delivers and [`DspControls::set_system_echo_reference`] is on, it replaces the playback
+//!   reference, so sound of other applications is cancelled too (see `system_ref`).
 //! - Settings, push-to-talk key state and the level meter live in a shared
 //!   [`DspControls`] (atomics only), so UI and hotkey threads never touch
 //!   the chain itself.
@@ -32,8 +36,9 @@ mod echo_ref;
 mod gate;
 mod leveler;
 mod noise_suppression;
+mod system_ref;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -53,6 +58,7 @@ pub use noise_suppression::{
 
 use gate::{PttGate, ThresholdGate, VoiceDetector};
 use leveler::Leveler;
+use system_ref::{Source, SystemReference};
 
 /// A frame of the selected noise suppression that takes longer than this counts as slow: half the
 /// frame period, so the rest of the send path (echo cancellation, gain, Opus) still fits.
@@ -117,6 +123,8 @@ pub enum Gate {
 pub struct DspChain {
     controls: Arc<DspControls>,
     echo_ref: EchoRefConsumer,
+    /// The reference of the whole output device, when a capture is attached.
+    system_ref: Option<SystemReference>,
     aec: AudioProcessing,
     agc: AudioProcessing,
     /// The selected noise suppression backend; only this one changes the audio.
@@ -173,6 +181,7 @@ impl DspChain {
         Self {
             controls,
             echo_ref,
+            system_ref: None,
             aec,
             agc,
             backend,
@@ -189,6 +198,15 @@ impl DspChain {
             render_out: [0.0; FRAME_SAMPLES],
             processed: [0.0; FRAME_SAMPLES],
         }
+    }
+
+    /// Attaches the consumer of a second [`echo_reference`] pair that carries the sound of the
+    /// whole output device. Whether and when it replaces the playback reference is decided per
+    /// frame in [`process`](Self::process).
+    #[must_use]
+    pub fn with_system_reference(mut self, system_ref: EchoRefConsumer) -> Self {
+        self.system_ref = Some(SystemReference::new(system_ref));
+        self
     }
 
     /// The shared controls of this chain.
@@ -221,16 +239,23 @@ impl DspChain {
         let bypass = controls.low_latency();
         let aec_on = controls.echo_cancellation() && !bypass;
 
-        // Always drain the reference so it never goes stale while echo
-        // cancellation is off.
+        // Exactly one reference feeds the canceller; both are always drained so neither goes
+        // stale while it is not in use or while echo cancellation is off.
+        let source = match &mut self.system_ref {
+            Some(system) => system.select(aec_on && controls.system_echo_reference(), controls),
+            None => Source::Own,
+        };
+        if let Some(system) = &mut self.system_ref {
+            while system.pop(&mut self.render) {
+                if source == Source::System {
+                    controls.count_system_reference_frame();
+                    feed_reference(&mut self.aec, &self.render, &mut self.render_out, controls);
+                }
+            }
+        }
         while self.echo_ref.pop(&mut self.render) {
-            if aec_on
-                && self
-                    .aec
-                    .process_render_f32(&[&self.render], &mut [&mut self.render_out])
-                    .is_err()
-            {
-                controls.count_error();
+            if aec_on && source == Source::Own {
+                feed_reference(&mut self.aec, &self.render, &mut self.render_out, controls);
             }
         }
 
@@ -339,5 +364,20 @@ impl DspChain {
         };
         controls.publish_frame(peak, rms, voice, open);
         if open { Gate::Open } else { Gate::Closed }
+    }
+}
+
+/// Gives one far-end frame to the echo canceller.
+fn feed_reference(
+    aec: &mut AudioProcessing,
+    render: &Frame,
+    render_out: &mut Frame,
+    controls: &DspControls,
+) {
+    if aec
+        .process_render_f32(&[render], &mut [render_out])
+        .is_err()
+    {
+        controls.count_error();
     }
 }

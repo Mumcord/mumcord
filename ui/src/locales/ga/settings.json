@@ -18,7 +18,8 @@
     "hotkeys": "Aicearraí",
     "plugins": "Breiseáin",
     "screenSharing": "Comhroinnt scáileáin",
-    "camera": "Ceamara"
+    "camera": "Ceamara",
+    "recording": "Taifeadadh"
   },
   "sectionDescriptions": {
     "general": "Tosú, teanga, nuashonruithe agus inrochtaineacht.",
@@ -33,7 +34,8 @@
     "about": "Leagan, tacaíocht agus an treoraí socraithe.",
     "plugins": "Ritheann breiseáin i mbosca gainimh agus ní fhaigheann siad ach an méid a cheadaíonn tú. Ní fheiceann siad d’fhuaim, do chomhaid ná do theastas riamh.",
     "screenSharing": "Cáilíocht, códác agus crua-earraí chun do scáileán a chomhroinnt. Feiceann lucht féachana i gcónaí an rud a roghnaíonn tú sula dtosaíonn tú.",
-    "camera": "Do cheamara, éifeachtaí cúlra agus an chaoi a bhfeiceann tú ceamaraí daoine eile. Chun ceamara a chomhroinnt, teastaíonn freastalaí a bhfuil athsheachadán mumpeer aige."
+    "camera": "Do cheamara, éifeachtaí cúlra agus an chaoi a bhfeiceann tú ceamaraí daoine eile. Chun ceamara a chomhroinnt, teastaíonn freastalaí a bhfuil athsheachadán mumpeer aige.",
+    "recording": "Réamhshocruithe do thaifeadadh glaonna ar an ríomhaire seo."
   },
   "breadcrumb": "Socruithe / {{section}}",
   "moreInfo": "Tuilleadh eolais: {{topic}}",
@@ -53,7 +55,11 @@
     "externalContent": "leabaithe íomhánna réamhamharcanna",
     "fileSharing": "comhaid seol faigh íoslódáil sábháil fillteán ceangaltán zip",
     "screenSharing": "comhroinnt scáileáin cáilíocht taifeach fps códác AV1 VP9 ionchódóir cárta grafaicí",
-    "camera": "ceamara webcam físeán cúlra doiléiriú cúlra fíorúil scáthánú m’amharc féin"
+    "camera": "ceamara webcam físeán cúlra doiléiriú cúlra fíorúil scáthánú m’amharc féin",
+    "echoReference": "macalla ceol callairí aipeanna eile fuaim an chórais loopback",
+    "recording": "taifead taifeadadh glao podchraoladh sábháil fuaim comhad opus wav",
+    "readAloud": "léamh os ard caint guth téacs go caint léitheoir scáileáin TTS text to speech",
+    "remoteControl": "cianrialtú ordú líne rpc script Stream Deck"
   },
   "search": {
     "label": "Cuardaigh socruithe",
@@ -192,6 +198,9 @@
     "duckingHint": "Éiríonn fuaim an fhíseáin i mBreathnú le chéile agus fuaim na comhroinnte scáileáin níos ciúine fad a bhíonn duine i do chainéal gutha ag caint.",
     "duckingLevel": "Airde íslithe",
     "duckingLevelValue": "{{percent}} %",
+    "listenedChannels": "Cainéil a bhfuiltear ag éisteacht leo",
+    "listenLevel": "Leibhéal fad a bhíonn mo chainéal ag caint",
+    "listenLevelHint": "Titeann cainéil a bhfuil tú ag éisteacht leo agus “Ísligh fad a bhíonn mo chainéal ag caint” ar siúl go dtí an sciar seo dá n-airde féin.",
     "lowLatency": "Mód moille ísle",
     "lowLatencyHint": "Chun ceol a sheinm le chéile i bhfíoram",
     "lowLatencyWarningTitle": "Malartaíonn sé stóinseacht ar luas",
@@ -244,6 +253,20 @@
     "detectorHint": "Braitheann gníomhachtú gutha caint leis an múnla RNNoise; ní athraíonn sé d’fhuaim.",
     "echoCancellation": "Cealú macalla",
     "echoCancellationHint": "Cuireann sé stop le daoine eile iad féin a chloisteáil nuair a úsáideann tú callairí.",
+    "echoReference": "Bain fuaim aipeanna eile freisin",
+    "echoReferenceHint": "Coinníonn sé ceol, físeáin agus cluichí a sheinntear trí do challairí amach as do mhicreafón. Ní éisteann Mumcord le fuaim do ríomhaire ach chun í a dhealú. Ní sheoltar, ní thaifeadtar agus ní stóráiltear riamh í. Ní gá é le cluasáin.",
+    "echoReferenceStatus": {
+      "active": "Gníomhach",
+      "startsOnConnect": "Tosaíonn sé nuair a nascann tú",
+      "fallback": "Níl sé ag obair faoi láthair. Ní bhaintear ach fuaim Mumcord féin. Leanann Mumcord air ag triail.",
+      "permissionNeeded": "Níor cheadaigh macOS é seo go fóill.",
+      "needsEchoCancellation": "Teastaíonn cealú macalla.",
+      "lowLatency": "Níl sé ar fáil i mód moille ísle.",
+      "noPipewire": "Teastaíonn PipeWire. Le cluasáin, ní theastaíonn sé seo uait.",
+      "osTooOld": "Teastaíonn macOS 14.2 nó níos nuaí. Le cluasáin, ní theastaíonn sé seo uait.",
+      "freebsd": "Níl sé ar fáil ar FreeBSD. Le cluasáin, ní theastaíonn sé seo uait.",
+      "unsupported": "Níl sé ar fáil ar an gcóras seo go fóill. Le cluasáin, ní theastaíonn sé seo uait."
+    },
     "autoGain": "Airde fuaime uathoibríoch",
     "connecting": "Ag ceangal",
     "connectMuted": "Ceangail balbhaithe go dtí go rachaidh mé isteach i gcainéal",
@@ -329,7 +352,8 @@
       "savedStatus": "Sábháilte.",
       "nameMissing": "Tabhair ainm don sprioc.",
       "receiversMissing": "Roghnaigh duine amháin ar a laghad nó cainéal."
-    }
+    },
+    "useRemoteControl": "Ní thairgeann do dheasc aicearraí domhanda d'aipeanna. Is féidir leat aicearra deisce a cheangal le cianrialú Mumcord ina áit."
   },
   "history": {
     "title": "Stair na dteachtaireachtaí",
@@ -442,7 +466,9 @@
     "announcements": "Fógraí léitheora scáileáin",
     "announcementsHint": "Léann do léitheoir scáileáin amach imeachtaí ar nós daoine ag dul isteach, ag imeacht nó ag tosú ag caint.",
     "skipLinks": "Naisc scipeála",
-    "skipLinksHint": "Naisc ag tús na fuinneoige a léimeann díreach go dtí an comhrá nó liosta na gcainéal nuair a bhrúnn tú Tab."
+    "skipLinksHint": "Naisc ag tús na fuinneoige a léimeann díreach go dtí an comhrá nó liosta na gcainéal nuair a bhrúnn tú Tab.",
+    "readAloud": "Léamh os ard — Is féidir le Mumcord teachtaireachtaí agus imeachtaí a léamh le guth córais.",
+    "openReadAloud": "Oscail socruithe léamh os ard"
   },
   "language": {
     "title": "Teanga",
@@ -692,23 +718,285 @@
     "sourceGame": "Suíomhanna ó: {{source}} – {{game}}",
     "source": "Suíomhanna ó: {{source}}",
     "none": "Níor braitheadh aon chluiche",
-    "betaHint": "Braitheann na torthaí ar an gcluiche agus ar a thacaíocht do bhreiseáin."
+    "betaHint": "Braitheann na torthaí ar an gcluiche agus ar a thacaíocht do bhreiseáin.",
+    "showViewer": "Taispeáin an radharc",
+    "changeHotkey": "Athraigh…",
+    "announceOn": "Fuaim shuímh air",
+    "announceOff": "Fuaim shuímh múchta",
+    "viewer": {
+      "title": "Fuaim shuímh",
+      "close": "Dún an radharc",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "In aice láimhe · {{inRange}} as {{total}} laistigh den raon",
+      "direction": {
+        "ahead": "os do chomhair",
+        "aheadRight": "os do chomhair ar dheis",
+        "right": "ar dheis",
+        "behindRight": "taobh thiar ar dheis",
+        "behind": "taobh thiar",
+        "behindLeft": "taobh thiar ar chlé",
+        "left": "ar chlé",
+        "aheadLeft": "os do chomhair ar chlé"
+      },
+      "height": {
+        "above": "{{direction}}, thuas",
+        "below": "{{direction}}, thíos"
+      },
+      "talking": "Ag labhairt · {{direction}}",
+      "stale": "{{direction}} · Cloiste go deireanach {{seconds}} s ó shin",
+      "outOfRange": "Lasmuigh den raon",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Tú",
+      "front": "Tosach",
+      "orientation": "Treoshuíomh an léarscáil",
+      "facingUp": "Ag amharc suas",
+      "northUp": "An tuaisceart suas",
+      "range": "Raon: airde iomlán suas le {{min}} m, ciúin thar {{max}} m",
+      "legendCone": "Cón = do radharc",
+      "legendRing": "Fáinne = ag labhairt",
+      "off": "Tá fuaim shuímh múchta",
+      "turnOn": "Cuir air",
+      "waiting": "Ag fanacht le cluiche le Mumble Link",
+      "waitingHint": "Tosaigh cluiche a thacaíonn le Mumble Link nó le breiseán cluiche Mumble. Taispeánfar na suímh anseo chomh luath agus a roinneann sé iad.",
+      "gamePlugins": "Breiseáin chluiche…",
+      "learnGames": "Foghlaim cé na cluichí a oibríonn",
+      "nobody": "Níl suíomh ag aon duine in aice láimhe fós. Tagann suímh daoine eile le linn dóibh labhairt.",
+      "notConnected": "Níl tú ceangailte le freastalaí gutha.",
+      "mapSummary_one": "Léarscáil de {{count}} duine timpeall ort. Tá an fhaisnéis chéanna sa liosta.",
+      "mapSummary_two": "Léarscáil de {{count}} dhuine timpeall ort. Tá an fhaisnéis chéanna sa liosta.",
+      "mapSummary_few": "Léarscáil de {{count}} dhuine timpeall ort. Tá an fhaisnéis chéanna sa liosta.",
+      "mapSummary_many": "Léarscáil de {{count}} nduine timpeall ort. Tá an fhaisnéis chéanna sa liosta.",
+      "mapSummary_other": "Léarscáil de {{count}} duine timpeall ort. Tá an fhaisnéis chéanna sa liosta.",
+      "details": {
+        "title": "Sonraí",
+        "avatarPosition": "Do shuíomh",
+        "avatarDirection": "Do threo",
+        "cameraPosition": "Suíomh an cheamara",
+        "cameraDirection": "Treo an cheamara",
+        "context": "Comhthéacs an chluiche",
+        "identity": "Aitheantas an chluiche"
+      },
+      "a11y": {
+        "talking": "ag labhairt",
+        "metres_one": "{{count}} méadar",
+        "metres_two": "{{count}} mhéadar",
+        "metres_few": "{{count}} méadar",
+        "metres_many": "{{count}} méadar",
+        "metres_other": "{{count}} méadar",
+        "underOneMetre": "níos lú ná 1 méadar",
+        "stale_one": "cloiste go deireanach {{count}} soicind ó shin",
+        "stale_two": "cloiste go deireanach {{count}} shoicind ó shin",
+        "stale_few": "cloiste go deireanach {{count}} shoicind ó shin",
+        "stale_many": "cloiste go deireanach {{count}} soicind ó shin",
+        "stale_other": "cloiste go deireanach {{count}} soicind ó shin",
+        "outOfRange": "{{name}}, lasmuigh den raon, níos mó ná {{max}} méadar"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Breiseáin chluiche",
-    "explanation": "Insíonn cluichí do Mumcord cá bhfuil tú trí Mumble Link nó trí bhreiseáin chluichí oifigiúla Mumble. Aimsíonn Mumcord na breiseáin ina fhillteán breiseán féin agus i suiteáil Mumble atá ann cheana. Ná cuir ar siúl ach na breiseáin do chluichí a imríonn tú.",
+    "explanation": "Insíonn cluichí do Mumcord cá bhfuil tú trí Mumble Link nó trí bhreiseáin chluichí oifigiúla Mumble. Aimsíonn Mumcord comhaid na mbreiseán ina fhillteán breiseán féin agus i suiteáil Mumble atá ann cheana gan iad a rith. Iarrann gach comhad do dheimhniú uair amháin sula ritheann sé den chéad uair, agus ritheann breiseáin ina bpróiseas cúntóra féin, fad is atá fuaim shuímh ar siúl amháin.",
     "antiCheat": "Léann breiseáin chluichí cuimhne an chluiche. D’fhéadfadh córais áirithe frithcheilge é seo a thuairisciú; cuir breiseáin as do chluichí a bhfuil frithcheilg dhian acu.",
     "loading": "Ag lorg breiseán cluichí…",
     "none": "Níor aimsíodh aon bhreiseán cluichí. Suiteáil Mumble nó cóipeáil comhaid bhreiseáin isteach i bhfillteán breiseán Mumcord.",
     "loadFailed": "Níorbh fhéidir na breiseáin chluichí a liostú.",
     "switchFailed": "Níorbh fhéidir an breiseán cluiche a athrú.",
     "version": "Leagan {{version}}",
-    "active": "Ag soláthar suíomhanna",
-    "problem": {
-      "incompatible": "Gan a bheith comhoiriúnach le Mumcord.",
-      "initFailed": "Theip ar thosú.",
-      "unsupported": "Níl sé ar fáil ar an gcóras seo.",
-      "failed": "Stad sé tar éis earráide. Cuir as agus ar siúl arís é chun triail eile a bhaint as."
+    "listLabel": "Breiseáin chluiche a aimsíodh ar an ríomhaire seo",
+    "folderKind": {
+      "mumcord": "Fillteán breiseán cluiche Mumcord",
+      "userMumble": "D'fhillteán Mumble",
+      "mumbleInstallation": "Suiteáil Mumble",
+      "mumbleInstallationProtected": "Suiteáil Mumble, cosanta"
+    },
+    "state": {
+      "deliveringPositions": "Ag soláthar suíomhanna",
+      "needsConfirmation": "Teastaíonn do dheimhniú",
+      "changed": "Athraithe ó cheadaigh tú é",
+      "incompatible": "Neamhoiriúnach",
+      "cannotLoad": "Ní féidir é a lódáil",
+      "stoppedAfterCrash": "Stoptha tar éis tuairte",
+      "notResponding": "Gan freagairt",
+      "managedElsewhere": "Á bhainistiú faoi Bhreiseáin → Breiseáin Mumble"
+    },
+    "stateLong": {
+      "deliveringPositions": "Tugann {{name}} suíomhanna don fhuaim shuímh.",
+      "needsConfirmation": "Níor rith {{name}} riamh. Nuair a chuireann tú ar siúl é, deimhníonn tú a chomhad ar dtús.",
+      "changed": "Tá comhad {{name}} athraithe ó dheimhnigh tú é. Nuair a chuireann tú ar siúl é, deimhníonn tú an comhad nua.",
+      "incompatible": "Rinneadh {{name}} do chomhéadan breiseán nach dtacaíonn Mumcord leis.",
+      "cannotLoad": "Ní féidir {{name}} a lódáil: tá leabharlann riachtanach ar iarraidh, tá formáid mhícheart ar an gcomhad, nó níorbh fhéidir an breiseán a thosú.",
+      "stoppedAfterCrash": "Stop {{name}} tar éis tuairte agus cuireadh as é. Lean Mumcord agus do ghlao ar aghaidh.",
+      "notResponding": "Stop {{name}} ag freagairt agus críochnaíodh é. Cuireadh as é.",
+      "managedElsewhere": "Tá {{name}} suiteáilte mar bhreiseán Mumble agus bainistítear é faoi Breiseáin → Breiseáin Mumble."
+    },
+    "updatedByInstallation": "Nuashonraithe ag do shuiteáil Mumble",
+    "row": {
+      "details": "Sonraí",
+      "folder": "Fillteán: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Dheimhnigh tú an comhad seo.",
+      "carriedOver": "Tugtha anall ó roimh an nuashonrú.",
+      "followedProtectedUpdate": "Nuashonraithe ag do shuiteáil Mumble."
+    },
+    "consent": {
+      "title": "An breiseán cluiche \"{{id}}\" a chur ar siúl?",
+      "file": "Comhad",
+      "folder": "Fillteán",
+      "size": "Méid",
+      "access": "Is cláir iad breiseáin chluiche a scríobhadh don chliant oifigiúil Mumble. Níl siad i mbosca gainimh: is féidir leis an gceann seo aon rud a dhéanamh is féidir le clár a shuiteálann tú. Ritheann Mumcord é i bpróiseas cúntóra ar leith agus ní thugann sé dó ach liosta na gclár atá ag rith, ionas go n-aimseoidh sé a chluiche agus go léifidh sé do shuíomh ann.",
+      "antiCheat": "Cuireann roinnt córas frith-chaimiléireachta bratach ar bhreiseáin a léann cuimhne cluichí.",
+      "trust": "Tá muinín agam as foinse an chomhaid seo",
+      "turnOn": "Cuir ar siúl",
+      "failed": "Níorbh fhéidir an breiseán cluiche a chur ar siúl. B'fhéidir gur athraigh a chomhad; dún an fhuinneog seo agus bain triail eile as."
+    },
+    "notice": {
+      "text": "Ritheann breiseáin chluiche ina bpróiseas cúntóra féin anois, mar sin ní féidir le breiseán lochtach Mumcord a dhúnadh a thuilleadh. Leanann na breiseáin a bhí ar siúl agat ag obair. Iarrann comhaid bhreiseáin nua agus comhaid a athraíonn do dheimhniú ar dtús.",
+      "gotIt": "Tuigim"
+    },
+    "disabledForRun": "Tosaíodh Mumcord le --no-mumble-plugins. Níl aon bhreiseán cluiche ag rith sa seisiún seo.",
+    "mumblePluginsHint": "Tá breiseáin eile Mumble, a dhéanann níos mó ná fuaim shuímh, faoi Bhreiseáin → Breiseáin Mumble."
+  },
+  "mumblePlugins": {
+    "title": "Breiseáin Mumble",
+    "description": "Cláir a scríobhadh don chliant oifigiúil Mumble. Níl siad i mbosca gainimh agus tá rochtain iomlán acu ar do ríomhaire.",
+    "allow": "Ceadaigh breiseáin Mumble",
+    "chip": "Dúchasach · rochtain iomlán",
+    "loading": "Breiseáin Mumble á lódáil…",
+    "loadFailed": "Níorbh fhéidir na breiseáin Mumble a liostú.",
+    "none": "Níl aon bhreiseán Mumble suiteáilte.",
+    "turnedOff": "Tá breiseáin Mumble múchta.",
+    "disabledForRun": "Cuireadh Mumcord ar bun le --no-mumble-plugins. Ní thosófar aon bhreiseán Mumble sa rith seo, agus ní féidir ceann ar bith a shuiteáil ná a chur ar siúl.",
+    "listLabel": "Breiseáin Mumble suiteáilte",
+    "install": "Suiteáil ó chomhad…",
+    "dropHint": "nó scaoil comhad .mumble_plugin anseo",
+    "dropActive": "Scaoil an comhad anseo chun é a shuiteáil mar bhreiseán Mumble.",
+    "pickTitle": "Suiteáil breiseán Mumble",
+    "pickFilter": "Breiseáin Mumble",
+    "status": {
+      "off": "Múchta",
+      "starting": "Ag tosú",
+      "running": "Ag rith",
+      "incompatible": "Neamhoiriúnach",
+      "cannotLoad": "Ní féidir é a lódáil",
+      "stoppedAfterCrash": "Stoptha tar éis tuairte",
+      "notResponding": "Gan freagairt",
+      "changed": "Athraithe ó cheadaigh tú é",
+      "runningPositions": "Ag rith · ag soláthar suíomhanna",
+      "audioTooSlow": "Ag rith · rochtain fuaime múchta"
+    },
+    "statusLong": {
+      "off": "Tá an breiseán Mumble {{name}} múchta.",
+      "starting": "Tá an breiseán Mumble {{name}} ag tosú.",
+      "running": "Tá an breiseán Mumble {{name}} ag rith.",
+      "incompatible": "Tá an breiseán Mumble {{name}} neamhoiriúnach: tógadh é do chomhéadan breiseáin nach gcuireann Mumcord ar fáil.",
+      "cannotLoad": "Ní féidir an breiseán Mumble {{name}} a lódáil.",
+      "stoppedAfterCrash": "Stop an breiseán Mumble {{name}} tar éis tuairte. Fanann sé múchta go dtí go gcuireann tú ar siúl arís é.",
+      "notResponding": "Níor fhreagair an breiseán Mumble {{name}} agus stopadh é. Fanann sé múchta go dtí go gcuireann tú ar siúl arís é.",
+      "changed": "Tá comhad an bhreiseáin Mumble {{name}} athraithe ó cheadaigh tú é. Ní thosófar é go dtí go ndéanfaidh tú athbhreithniú air agus go gceadóidh tú arís é.",
+      "runningPositions": "Tá an breiseán Mumble {{name}} ag rith agus ag soláthar suíomhanna.",
+      "audioTooSlow": "Múchadh rochtain fuaime an bhreiseáin Mumble {{name}}: bhí an breiseán ró-mhall. Tá an breiseán fós ag rith."
+    },
+    "announce": {
+      "installed": "Suiteáladh an breiseán Mumble {{name}}. Tá sé múchta.",
+      "removed": "Baineadh an breiseán Mumble {{name}}."
+    },
+    "row": {
+      "details": "Sonraí",
+      "turnOnAgain": "Cuir ar siúl arís",
+      "tryAgain": "Bain triail eile as",
+      "review": "Athbhreithnigh agus ceadaigh",
+      "remove": "Bain",
+      "author": "le {{author}}",
+      "file": "Comhad {{file}} · {{size}}",
+      "audioAgain": "Cuir an rochtain fuaime ar siúl arís"
+    },
+    "fingerprint": {
+      "label": "Méarlorg",
+      "showFull": "Taispeáin go hiomlán",
+      "showShort": "Taispeáin go gairid",
+      "copy": "Cóipeáil",
+      "copied": "Cóipeáilte",
+      "copyFailed": "Níorbh fhéidir an mhéarlorg a chóipeáil."
+    },
+    "warning": {
+      "title": "Níl breiseáin Mumble i mbosca gainimh",
+      "intro": "Is cláir iad breiseáin Mumble a scríobhadh don chliant oifigiúil Mumble. Murab ionann agus breiseáin Mumcord, níl aon srian orthu: is féidir le breiseán Mumble do chomhaid a léamh, an t-idirlíon a úsáid agus a fheiceáil cad a chlóscríobhann tú, díreach cosúil le clár ar bith a shuiteálann tú.",
+      "advice": "Ní féidir le Mumcord breiseáin Mumble a sheiceáil agus níl a fhios aige cé a rinne iad. Ná suiteáil breiseán Mumble ach amháin má tá muinín agat as a údar agus gur ó shuíomh an údair féin a fuair tú é.",
+      "confirm": "Ceadaigh breiseáin Mumble"
+    },
+    "consent": {
+      "title": "An suiteálfar an breiseán Mumble “{{name}}”?",
+      "file": "Comhad",
+      "version": "Leagan",
+      "size": "Méid",
+      "replaces": "Cuireann sé leagan {{version}} in ionad (méarlorg {{fingerprint}})",
+      "replacesUnknownVersion": "Cuireann sé an leagan suiteáilte in ionad (méarlorg {{fingerprint}})",
+      "access": "Is clár é an breiseán seo a bhfuil rochtain iomlán aige ar do ríomhaire agus ar do chuntas air. I Mumcord, is féidir leis a fheiceáil freisin cé atá ar do fhreastalaithe (ainmneacha, cainéil, tuairimí).",
+      "abilities": "Is féidir leis iarraidh freisin: {{abilities}}. Fanann siad múchta go dtí go gcuireann tú ar siúl iad.",
+      "ability": {
+        "keyboard": "méarchlár",
+        "audio": "fuaim",
+        "positional": "sonraí suímh",
+        "pluginMessages": "teachtaireachtaí breiseáin",
+        "none": "aon cheann"
+      },
+      "trust": "Tá muinín agam as údar an bhreiseáin seo",
+      "install": "Suiteáil",
+      "keepSettings": "Coinnigh lasca an bhreiseáin seo (fanann lasca na gcumas nach raibh ag an seanleagan múchta)"
+    },
+    "error": {
+      "notAllowed": "Tá breiseáin Mumble múchta. Cuir “Ceadaigh breiseáin Mumble” ar siúl ar dtús.",
+      "disabledForRun": "Cuireadh Mumcord ar bun le --no-mumble-plugins. Cuir Mumcord ar bun gan é chun breiseáin Mumble a úsáid.",
+      "unavailable": "Níl breiseáin Mumble réidh fós. Bain triail eile as i gceann nóiméid.",
+      "unknownPlugin": "Níl an breiseán Mumble seo suiteáilte a thuilleadh.",
+      "unknownToken": "Níl an comhad seo ag fanacht le do chinneadh a thuilleadh. Roghnaigh an comhad arís.",
+      "notDropped": "Ní féidir le Mumcord ach comhad a scaoil tú díreach anois a léamh. Scaoil an comhad arís.",
+      "unsupportedFile": "Ní beart .mumble_plugin ná leabharlann breiseáin Mumble don ríomhaire seo an comhad seo.",
+      "fileTooLarge": "Tá an comhad seo rómhór do bhreiseán Mumble.",
+      "notAMumblePlugin": "Ní breiseán Mumble é an comhad seo.",
+      "noVersionForThisComputer": "Níl leagan ag an mbreiseán seo don ríomhaire seo",
+      "invalidId": "Ní féidir ainm an chomhaid a úsáid do bhreiseán Mumble. Athainmnigh an comhad agus bain triail eile as.",
+      "bundleUnreadable": "Níorbh fhéidir beart an bhreiseáin Mumble a léamh. Ní comhad .mumble_plugin bailí é.",
+      "bundleTooLarge": "Tá beart an bhreiseáin Mumble rómhór.",
+      "bundleTooManyEntries": "Tá an iomarca comhad i mbeart an bhreiseáin Mumble.",
+      "bundleUnsafePath": "Diúltaíodh do bheart an bhreiseáin Mumble: tá comhad ann le cosán neamhshábháilte.",
+      "bundleLink": "Diúltaíodh do bheart an bhreiseáin Mumble: tá nasc ann in ionad comhaid.",
+      "bundleUnpackedTooLarge": "Tá beart an bhreiseáin Mumble rómhór nuair a dhíphacáiltear é.",
+      "bundleManifest": "Diúltaíodh do bheart an bhreiseáin Mumble: tá a mhainifest ar iarraidh nó neamhbhailí.",
+      "io": "Níorbh fhéidir comhad breiseáin Mumble a léamh ná a scríobh.",
+      "internal": "Chuaigh rud éigin cearr leis na breiseáin Mumble. Bain triail eile as."
+    },
+    "permissions": {
+      "title": "Cad is féidir leis an mbreiseán seo a dhéanamh trí Mumcord",
+      "honest": "Rialaíonn na lasca seo cad a dhéanann an breiseán trí Mumcord. Ní chuireann siad teorainn leis an méid is féidir leis a dhéanamh ar do ríomhaire.",
+      "act": "Gníomhaigh ar mo shon",
+      "actHint": "Do mhodh tarchurtha a athrú, daoine a bhogadh, balbhú agus bodhrú, do thrácht a shocrú agus socruithe a athrú.",
+      "messages": "Teachtaireachtaí breiseáin",
+      "messagesHint": "Sonraí a sheoladh chuig úsáideoirí eile agus a gcuid sonraí a fháil.",
+      "keyboard": "Méarchlár",
+      "keyboardHint": "Eolas a fháil faoi gach eochair a bhrúnn tú fad atá Mumcord ag rith.",
+      "keyboardUnavailable": "Níl ar fáil ar an gcóras seo",
+      "positional": "Sonraí suímh",
+      "positionalHint": "Suíomh i gcluiche a léamh le haghaidh fuaime suímh.",
+      "positionalNote": "D'fhéadfadh roinnt córas frith-chaimiléireachta breiseáin a léann cuimhne cluiche a mharcáil; múch é seo do chluichí le frith-chaimiléireacht dhian.",
+      "audio": "Rochtain fuaime",
+      "audioHint": "Cloiseann sé do mhicreafón agus gach duine a chloiseann tú, agus is féidir leis an dá rud a athrú. Cuireann sé moill 10 ms leis fad atá sé ar siúl.",
+      "audioTooSlow": "Múchadh an rochtain fuaime: bhí an breiseán ró-mhall"
+    },
+    "update": {
+      "available": "Deir an breiseán go bhfuil nuashonrú ar fáil",
+      "copy": "Cóipeáil an seoladh",
+      "copied": "Cóipeáilte",
+      "copyFailed": "Níorbh fhéidir an seoladh a chóipeáil.",
+      "note": "Ní íoslódálann Mumcord nuashonruithe riamh. Faigh an comhad nua tú féin agus suiteáil anseo é."
+    },
+    "audioConfirm": {
+      "title": "Cuir rochtain fuaime ar siúl do {{name}}?",
+      "text": "Cloisfidh an breiseán seo do mhicreafón agus gach duine a chloiseann tú, agus is féidir leis an dá rud a athrú.",
+      "confirm": "Cuir rochtain fuaime ar siúl"
     }
   },
   "servers": {
@@ -879,6 +1167,53 @@
     "entries": "Iontrálacha: {{count}}",
     "englishNote": "Tá an loga athruithe scríofa i mBéarla."
   },
+  "readAloud": {
+    "title": "Léamh os ard",
+    "new": "Nua",
+    "intro": "Léann sé teachtaireachtaí agus imeachtaí nua os ard le inneall cainte do chórais. Ní fhágann aon rud do ríomhaire.",
+    "switch": "Léamh os ard",
+    "checkAgain": "Seiceáil arís",
+    "unavailable": {
+      "dispatcherMissing": "Teastaíonn seirbhís chainte an chórais (Speech Dispatcher) don léamh os ard, ach níor aimsíodh í. Suiteáil an pacáiste speech-dispatcher agus guth (espeak-ng, mar shampla), ansin roghnaigh Seiceáil arís.",
+      "dispatcherNoVoice": "Tá an tseirbhís chainte ag rith ach níl aon ghuth aici. Suiteáil guth (espeak-ng, mar shampla), ansin roghnaigh Seiceáil arís.",
+      "windowsNoVoice": "Níl aon ghuth suiteáilte. Cuir ceann leis in Windows Settings → Time & language → Speech, ansin roghnaigh Seiceáil arís.",
+      "macNoVoice": "Níl aon ghuth ar fáil. Cuir ceann leis in System Settings → Accessibility → Spoken Content, ansin roghnaigh Seiceáil arís.",
+      "notResponding": "Stop an tseirbhís chainte ag freagairt. Déanfaidh Mumcord iarracht arís leis an gcéad teachtaireacht eile."
+    },
+    "whatToRead": "Cad a léitear",
+    "channelChat": "Comhrá i mo chainéal",
+    "privateMessages": "Teachtaireachtaí príobháideacha",
+    "mentionsOnly": "Teachtaireachtaí a luann mé amháin",
+    "mentionsOnlyHint": "Cuireann sé seo in ionad an dá rogha thuas nuair atá sé ar siúl",
+    "voice": "Guth",
+    "systemDefault": "Réamhshocrú an chórais",
+    "voiceHint": "Soláthraíonn do chóras é. Cuir tuilleadh leis i socruithe an chórais.",
+    "voiceMissing": "Níl an guth roghnaithe suiteáilte a thuilleadh. Úsáideann Mumcord réamhshocrú an chórais go dtí go bhfillfidh sé.",
+    "voiceLanguage": "Labhraíonn an guth seo {{language}}. D’fhéadfadh teachtaireachtaí i dteangacha eile fuaim mhícheart a bheith orthu.",
+    "speed": "Luas",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} uair",
+    "volume": "Airde fuaime",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} faoin gcéad",
+    "senderName": "Léigh ainm an tseoltóra ar dtús",
+    "senderNameHint": "“Alex: feicfidh mé thú i gceann cúig nóiméad”",
+    "shortenLong": "Giorraigh teachtaireachtaí fada",
+    "shortenLongHint": "Léann sé na chéad 300 carachtar, ansin deir sé “agus tuilleadh”",
+    "tryIt": "Bain triail as",
+    "tryItHint": "Léann sé abairt shamplach leis na socruithe seo.",
+    "test": "Tástáil",
+    "footnote": "Múchann Ná Cuir Isteach an léamh os ard freisin. Ní léitear teachtaireachtaí ó dhaoine a bhalbhaigh tú duit féin riamh. Seinntear an fuaim ar réamhghléas aschuir do chórais.",
+    "joins": "Tagann duine isteach i mo chainéal nó fágann sé é",
+    "shares": "Tosaíonn duine comhroinnt scáileáin nó cóisir féachana",
+    "systemMessages": "Teachtaireachtaí freastalaí agus córais",
+    "notice": {
+      "global": "Tá léamh os ard ar siúl. Stop é am ar bith le {{key}}.",
+      "focused": "Tá léamh os ard ar siúl. Stop é am ar bith le {{key}} fad is atá Mumcord chun tosaigh. Socraigh eochair a oibríonn i ngach áit i Socruithe → Aicearraí.",
+      "noKey": "Tá léamh os ard ar siúl. Socraigh eochair chun é a stopadh i Socruithe → Aicearraí."
+    },
+    "screenReader": "Tá léitheoir scáileáin ar siúl. Léann Mumcord gach teachtaireacht uair amháin, leis an nguth a roghnaítear anseo."
+  },
   "dnd": {
     "title": "Ná Cuir Isteach",
     "label": "Ná Cuir Isteach",
@@ -970,6 +1305,7 @@
     },
     "mode": "Nuair a aimsítear nuashonrú",
     "modeHint": "Seiceáiltear agus fíoraítear nuashonruithe i gcónaí sula suiteáiltear iad.",
+    "companionsHint": "Ar fhreastalaithe a riarann tú, seiceálann Mumcord freisin le haghaidh leaganacha nua de Mumbot agus Mumpeer.",
     "modeAuto": "Íoslódáil go huathoibríoch",
     "modeNotify": "Fógair amháin",
     "modeOff": "As",
@@ -1143,8 +1479,12 @@
       "switchChannel": "Athraigh go cainéal…",
       "previousChannel": "Ar ais go dtí an cainéal roimhe seo",
       "toggleMemberColumn": "Taispeáin / folaigh colún na mball",
+      "togglePositional": "Scoránaigh fuaim shuímh",
+      "openPositionalViewer": "Oscail radharc na fuaime suímh",
       "openQuickSettings": "Oscail na socruithe tapa",
-      "openMumcord": "Oscail Mumcord"
+      "openMumcord": "Oscail Mumcord",
+      "toggleRecording": "Tosaigh / stop an taifeadadh",
+      "stopReading": "Stop léamh os ard"
     },
     "pushToTalkHint": "Seolann sé fad a choinnítear na heochracha",
     "pushToTalkOff": "Úsáidtear é nuair is Push-to-talk an mód cainte faoi Guth",
@@ -1404,5 +1744,63 @@
     "linkPreviewsOnDiskHint": "Nuair a bhíonn sé as, coinnítear réamhamhairc sa chuimhne amháin don seisiún seo.",
     "pluginRegistryCache": "Coinnigh cóip de chlár na mbreiseán ar an diosca",
     "pluginRegistryCacheHint": "Nuair a bhíonn sé as, faightear an clár as an nua i gcónaí."
+  },
+  "recording": {
+    "defaults": "Réamhshocruithe",
+    "mode": {
+      "label": "Mód",
+      "hint": "Úsáidtear é nuair a thosaíonn tú taifeadadh. Tugann comhad amháin in aghaidh an duine rianta ar leith den fhad céanna le cur in eagar.",
+      "mixed": "Comhad measctha",
+      "perPerson": "Comhad amháin in aghaidh an duine"
+    },
+    "format": {
+      "label": "Formáid",
+      "hint": "Tá Opus beag; tá WAV gan chaillteanas agus mór.",
+      "opus": "Opus (beag)",
+      "wav": "WAV (gan chaillteanas, mór)"
+    },
+    "folder": {
+      "label": "Fillteán",
+      "browse": "Brabhsáil…",
+      "choose": "Roghnaigh fillteán na dtaifead"
+    },
+    "ask": "Fiafraigh roimh gach taifeadadh",
+    "askHint": "Taispeáin an dialóg tosaithe gach uair",
+    "hotkey": "Aicearra",
+    "hotkeyAction": "Tosaigh / stop an taifeadadh",
+    "hotkeyHint": "Socraigh faoi Aicearraí",
+    "noHotkey": "Gan socrú",
+    "changeHotkey": "Athraigh in Aicearraí",
+    "privacy": "Fanann taifid ar an ríomhaire seo. Feiceann gach duine ar an bhfreastalaí marc REC cois d’ainm agus tú ag taifeadadh."
+  },
+  "remoteControl": {
+    "title": "Cianrialú",
+    "allow": "Ceadaigh cianrialú",
+    "allowHint": "Ligeann sé do chláir eile ar an ríomhaire seo, a ritheann faoi do chuntas úsáideora, orduithe a sheoladh chuig Mumcord — mar shampla aicearra deisce, bosca cnaipí nó script. Ní thar an líonra go deo.",
+    "microphone": "Lig d'orduithe cianda an micreafón a oscailt",
+    "microphoneHint": "Riachtanach do “díbhalbhaigh”, “díbhodhraigh” agus Push-to-talk ón taobh amuigh. Gan é, is féidir le horduithe cianda tú a bhalbhú agus a bhodhrú, ach gan tú a dhéanamh inchloiste go deo.",
+    "talkLimit": "Stop Push-to-talk cianda tar éis",
+    "talkLimitHint": "Cosnaíonn sé thú mura sroicheann an t-ordú “stop” go deo.",
+    "notice": "Taispeáin fógra nuair a osclaíonn ordú cianda an micreafón",
+    "needsAllow": "Cuir “Ceadaigh cianrialú” air ar dtús",
+    "commandLineReady": "Líne ordaithe: réidh",
+    "commandLineUnavailable": "Líne ordaithe: níl sí ar fáil",
+    "dbusReady": "D-Bus: réidh",
+    "dbusUnavailable": "D-Bus: níl sé ar fáil",
+    "docs": "Conas é a úsáid",
+    "docsLabel": "Conas cianrialú a úsáid, osclaítear i do bhrabhsálaí é",
+    "seconds_one": "{{value}} soicind",
+    "seconds_two": "{{value}} shoicind",
+    "seconds_few": "{{value}} shoicind",
+    "seconds_many": "{{value}} soicind",
+    "seconds_other": "{{value}} soicind",
+    "minutes_one": "{{value}} nóiméad",
+    "minutes_two": "{{value}} nóiméad",
+    "minutes_few": "{{value}} nóiméad",
+    "minutes_many": "{{value}} nóiméad",
+    "minutes_other": "{{value}} nóiméad",
+    "noticeUnmuted": "Díbhalbhaíodh an micreafón le hordú cianda",
+    "noticeUndeafened": "Díbhodhraíodh tú le hordú cianda",
+    "noticeTalkLimit": "Stopadh an Push-to-talk cianda tar éis {{duration}}"
   }
 }

@@ -18,7 +18,8 @@
     "hotkeys": "Comenzi rapide",
     "plugins": "Pluginuri",
     "screenSharing": "Partajarea ecranului",
-    "camera": "Cameră"
+    "camera": "Cameră",
+    "recording": "Înregistrare"
   },
   "sectionDescriptions": {
     "general": "Pornire, limbă, actualizări și accesibilitate.",
@@ -33,7 +34,8 @@
     "about": "Versiune, asistență și asistentul de configurare.",
     "plugins": "Pluginurile rulează într-un mediu izolat și primesc doar ce permiți. Nu îți văd niciodată sunetul, fișierele sau certificatul.",
     "screenSharing": "Calitate, codec și hardware pentru partajarea ecranului. Spectatorii văd mereu ce alegi înainte de a începe.",
-    "camera": "Camera ta, efectele de fundal și modul în care vezi camerele celorlalți. Partajarea camerei necesită un server cu releu mumpeer."
+    "camera": "Camera ta, efectele de fundal și modul în care vezi camerele celorlalți. Partajarea camerei necesită un server cu releu mumpeer.",
+    "recording": "Setări implicite pentru înregistrarea apelurilor pe acest computer."
   },
   "breadcrumb": "Setări / {{section}}",
   "moreInfo": "Mai multe informații: {{topic}}",
@@ -53,7 +55,11 @@
     "externalContent": "conținut încorporat imagini previzualizări",
     "fileSharing": "fișiere trimite primește descarcă salvează folder atașament zip",
     "screenSharing": "partajare ecran calitate rezoluție fps codec AV1 VP9 encoder placă video",
-    "camera": "cameră webcam video fundal estompare fundal virtual oglindire propria imagine"
+    "camera": "cameră webcam video fundal estompare fundal virtual oglindire propria imagine",
+    "echoReference": "ecou muzică difuzoare boxe alte aplicații sunetul sistemului loopback",
+    "recording": "înregistrare înregistrează apel podcast salvare audio fișier opus wav",
+    "readAloud": "citire cu voce tare vorbire voce sinteză vocală cititor de ecran TTS text to speech",
+    "remoteControl": "control de la distanță telecomandă linie de comandă rpc script Stream Deck"
   },
   "search": {
     "label": "Caută în setări",
@@ -186,6 +192,9 @@
     "duckingHint": "Sunetul videoclipului din vizionarea comună și al partajării ecranului scade cât timp vorbește cineva pe canalul tău vocal.",
     "duckingLevel": "Volum redus",
     "duckingLevelValue": "{{percent}} %",
+    "listenedChannels": "Canale ascultate",
+    "listenLevel": "Nivel cât timp se vorbește pe canalul meu",
+    "listenLevelHint": "Canalele ascultate cu „Redu cât timp se vorbește pe canalul meu” activat scad la această parte din volumul propriu.",
     "lowLatency": "Mod cu latență redusă",
     "lowLatencyHint": "Pentru a cânta împreună în timp real",
     "lowLatencyWarningTitle": "Sacrifică robustețea pentru viteză",
@@ -238,6 +247,20 @@
     "detectorHint": "Activarea vocală detectează vorbirea cu modelul RNNoise; nu îți schimbă sunetul.",
     "echoCancellation": "Anularea ecoului",
     "echoCancellationHint": "Îi împiedică pe ceilalți să se audă pe ei înșiși când folosești difuzoare.",
+    "echoReference": "Elimină și sunetul altor aplicații",
+    "echoReferenceHint": "Ține muzica, videoclipurile și jocurile redate prin difuzoarele tale departe de microfon. Mumcord ascultă sunetul calculatorului tău doar pentru a-l scădea. Nu este niciodată trimis, înregistrat sau stocat. Nu este necesar cu căști.",
+    "echoReferenceStatus": {
+      "active": "Activ",
+      "startsOnConnect": "Pornește când te conectezi",
+      "fallback": "Nu funcționează acum. Se elimină doar sunetul propriu al Mumcord. Mumcord încearcă în continuare.",
+      "permissionNeeded": "macOS nu a permis încă acest lucru.",
+      "needsEchoCancellation": "Necesită anularea ecoului.",
+      "lowLatency": "Indisponibil în modul cu latență redusă.",
+      "noPipewire": "Necesită PipeWire. Cu căști nu ai nevoie de asta.",
+      "osTooOld": "Necesită macOS 14.2 sau mai nou. Cu căști nu ai nevoie de asta.",
+      "freebsd": "Indisponibil pe FreeBSD. Cu căști nu ai nevoie de asta.",
+      "unsupported": "Încă indisponibil pe acest sistem. Cu căști nu ai nevoie de asta."
+    },
     "autoGain": "Volum automat",
     "connecting": "Conectare",
     "connectMuted": "Conectează-mă cu microfonul oprit până intru într-un canal",
@@ -321,7 +344,8 @@
       "savedStatus": "Salvat.",
       "nameMissing": "Dă un nume țintei.",
       "receiversMissing": "Alege cel puțin o persoană sau un canal."
-    }
+    },
+    "useRemoteControl": "Desktopul tău nu oferă aplicațiilor scurtături globale. Poți lega în schimb o scurtătură de desktop de controlul de la distanță al Mumcord."
   },
   "history": {
     "title": "Istoricul mesajelor",
@@ -434,7 +458,9 @@
     "announcements": "Anunțuri pentru cititorul de ecran",
     "announcementsHint": "Cititorul de ecran anunță evenimente precum persoane care intră, ies sau încep să vorbească.",
     "skipLinks": "Linkuri de salt",
-    "skipLinksHint": "Linkuri la începutul ferestrei care sar direct la chat sau la lista de canale când apeși Tab."
+    "skipLinksHint": "Linkuri la începutul ferestrei care sar direct la chat sau la lista de canale când apeși Tab.",
+    "readAloud": "Citire cu voce tare — Mumcord poate citi mesaje și evenimente cu o voce a sistemului.",
+    "openReadAloud": "Deschide setările de citire cu voce tare"
   },
   "language": {
     "title": "Limbă",
@@ -682,23 +708,279 @@
     "sourceGame": "Poziții de la: {{source}} – {{game}}",
     "source": "Poziții de la: {{source}}",
     "none": "Niciun joc detectat",
-    "betaHint": "Rezultatele depind de joc și de suportul pentru pluginuri."
+    "betaHint": "Rezultatele depind de joc și de suportul pentru pluginuri.",
+    "showViewer": "Afișează vizualizarea",
+    "changeHotkey": "Schimbă…",
+    "announceOn": "Audio pozițional activat",
+    "announceOff": "Audio pozițional dezactivat",
+    "viewer": {
+      "title": "Audio pozițional",
+      "close": "Închide vizualizarea",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "În apropiere · {{inRange}} din {{total}} în rază",
+      "direction": {
+        "ahead": "în față",
+        "aheadRight": "în față, la dreapta",
+        "right": "la dreapta",
+        "behindRight": "în spate, la dreapta",
+        "behind": "în spate",
+        "behindLeft": "în spate, la stânga",
+        "left": "la stânga",
+        "aheadLeft": "în față, la stânga"
+      },
+      "height": {
+        "above": "{{direction}}, deasupra",
+        "below": "{{direction}}, dedesubt"
+      },
+      "talking": "Vorbește · {{direction}}",
+      "stale": "{{direction}} · Auzit ultima dată acum {{seconds}} s",
+      "outOfRange": "În afara razei",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Tu",
+      "front": "Față",
+      "orientation": "Orientarea hărții",
+      "facingUp": "Privire în sus",
+      "northUp": "Nordul sus",
+      "range": "Rază: volum maxim până la {{min}} m, liniște dincolo de {{max}} m",
+      "legendCone": "Con = câmpul tău vizual",
+      "legendRing": "Inel = vorbește",
+      "off": "Audio pozițional este dezactivat",
+      "turnOn": "Activează",
+      "waiting": "Se așteaptă un joc cu Mumble Link",
+      "waitingHint": "Pornește un joc care acceptă Mumble Link sau un plugin de joc pentru Mumble. Pozițiile apar aici imediat ce jocul le partajează.",
+      "gamePlugins": "Pluginuri pentru jocuri…",
+      "learnGames": "Află ce jocuri funcționează",
+      "nobody": "Nimeni din apropiere nu are încă o poziție. Pozițiile celorlalți sosesc cât timp vorbesc.",
+      "notConnected": "Nu ești conectat la un server vocal.",
+      "mapSummary_one": "Hartă cu {{count}} persoană în jurul tău. Lista conține aceleași informații.",
+      "mapSummary_few": "Hartă cu {{count}} persoane în jurul tău. Lista conține aceleași informații.",
+      "mapSummary_other": "Hartă cu {{count}} de persoane în jurul tău. Lista conține aceleași informații.",
+      "details": {
+        "title": "Detalii",
+        "avatarPosition": "Poziția ta",
+        "avatarDirection": "Direcția ta",
+        "cameraPosition": "Poziția camerei",
+        "cameraDirection": "Direcția camerei",
+        "context": "Contextul jocului",
+        "identity": "Identitatea din joc"
+      },
+      "a11y": {
+        "talking": "vorbește",
+        "metres_one": "{{count}} metru",
+        "metres_few": "{{count}} metri",
+        "metres_other": "{{count}} de metri",
+        "underOneMetre": "mai puțin de 1 metru",
+        "stale_one": "auzit ultima dată acum {{count}} secundă",
+        "stale_few": "auzit ultima dată acum {{count}} secunde",
+        "stale_other": "auzit ultima dată acum {{count}} de secunde",
+        "outOfRange": "{{name}}, în afara razei, la peste {{max}} de metri"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Pluginuri pentru jocuri",
-    "explanation": "Jocurile îi spun lui Mumcord unde te afli prin Mumble Link sau prin pluginurile oficiale de jocuri Mumble. Mumcord găsește pluginurile în propriul folder de pluginuri și într-o instalare Mumble existentă. Activează doar pluginurile pentru jocurile pe care le joci.",
+    "explanation": "Jocurile îi spun lui Mumcord unde te afli prin Mumble Link sau prin pluginurile oficiale de jocuri Mumble. Mumcord găsește fișierele pluginurilor în propriul folder de pluginuri și într-o instalare Mumble existentă, fără să le ruleze. Fiecare fișier îți cere confirmarea o singură dată înainte să ruleze prima oară, iar pluginurile rulează în propriul proces ajutător, doar cât timp sunetul pozițional este pornit.",
     "antiCheat": "Pluginurile de jocuri citesc memoria jocului. Unele sisteme anti-cheat pot semnala asta; oprește pluginurile pentru jocurile cu anti-cheat strict.",
     "loading": "Se caută pluginuri de jocuri…",
     "none": "Nu s-au găsit pluginuri de jocuri. Instalează Mumble sau copiază fișierele pluginurilor în folderul de pluginuri al lui Mumcord.",
     "loadFailed": "Pluginurile de jocuri nu au putut fi listate.",
     "switchFailed": "Pluginul de joc nu a putut fi comutat.",
     "version": "Versiunea {{version}}",
-    "active": "Transmite poziții",
-    "problem": {
-      "incompatible": "Nu este compatibil cu Mumcord.",
-      "initFailed": "Nu a pornit.",
-      "unsupported": "Nu e disponibil pe acest sistem.",
-      "failed": "Oprit după o eroare. Oprește-l și pornește-l din nou ca să reîncerci."
+    "listLabel": "Pluginuri pentru jocuri găsite pe acest computer",
+    "folderKind": {
+      "mumcord": "Folderul Mumcord pentru pluginuri de jocuri",
+      "userMumble": "Folderul tău Mumble",
+      "mumbleInstallation": "Instalare Mumble",
+      "mumbleInstallationProtected": "Instalare Mumble, protejată"
+    },
+    "state": {
+      "deliveringPositions": "Transmite poziții",
+      "needsConfirmation": "Necesită confirmarea ta",
+      "changed": "Modificat după aprobare",
+      "incompatible": "Incompatibil",
+      "cannotLoad": "Nu poate fi încărcat",
+      "stoppedAfterCrash": "Oprit după un crash",
+      "notResponding": "Nu răspunde",
+      "managedElsewhere": "Gestionat în Pluginuri → Pluginuri Mumble"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} furnizează poziții pentru sunetul pozițional.",
+      "needsConfirmation": "{{name}} nu a rulat încă niciodată. Când îl pornești, îi confirmi mai întâi fișierul.",
+      "changed": "Fișierul lui {{name}} s-a schimbat de când l-ai confirmat. Când îl pornești, confirmi fișierul nou.",
+      "incompatible": "{{name}} a fost creat pentru o interfață de pluginuri pe care Mumcord nu o acceptă.",
+      "cannotLoad": "{{name}} nu poate fi încărcat: lipsește o bibliotecă necesară, fișierul are un format greșit sau pluginul nu a putut porni.",
+      "stoppedAfterCrash": "{{name}} s-a oprit după o eroare fatală și a fost oprit. Mumcord și apelul tău au continuat.",
+      "notResponding": "{{name}} nu a mai răspuns și a fost închis. A fost oprit.",
+      "managedElsewhere": "{{name}} este instalat ca plugin Mumble și se gestionează în Pluginuri → Pluginuri Mumble."
+    },
+    "updatedByInstallation": "Actualizat de instalarea ta Mumble",
+    "row": {
+      "details": "Detalii",
+      "folder": "Folder: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Ai confirmat acest fișier.",
+      "carriedOver": "Preluat de dinainte de actualizare.",
+      "followedProtectedUpdate": "Actualizat de instalarea ta Mumble."
+    },
+    "consent": {
+      "title": "Pornești pluginul de joc „{{id}}”?",
+      "file": "Fișier",
+      "folder": "Folder",
+      "size": "Dimensiune",
+      "access": "Pluginurile de jocuri sunt programe scrise pentru clientul oficial Mumble. Nu rulează izolat: acesta poate face tot ce poate face un program pe care îl instalezi. Mumcord îl rulează într-un proces ajutător separat și îi dă doar lista programelor care rulează, ca să își găsească jocul și să îți citească poziția în el.",
+      "antiCheat": "Unele sisteme anti-cheat semnalează pluginurile care citesc memoria jocurilor.",
+      "trust": "Am încredere în proveniența acestui fișier",
+      "turnOn": "Pornește",
+      "failed": "Pluginul de joc nu a putut fi pornit. Poate fișierul lui s-a schimbat; închide această fereastră și încearcă din nou."
+    },
+    "notice": {
+      "text": "Pluginurile de jocuri rulează acum în propriul proces ajutător, așa că un plugin defect nu mai poate închide Mumcord. Pluginurile pe care le aveai pornite funcționează în continuare. Fișierele de pluginuri noi și cele modificate îți cer mai întâi confirmarea.",
+      "gotIt": "Am înțeles"
+    },
+    "disabledForRun": "Mumcord a fost pornit cu --no-mumble-plugins. În această sesiune nu rulează niciun plugin de joc.",
+    "mumblePluginsHint": "Alte pluginuri Mumble, care fac mai mult decât audio pozițional, se află în Pluginuri → Pluginuri Mumble."
+  },
+  "mumblePlugins": {
+    "title": "Pluginuri Mumble",
+    "description": "Programe scrise pentru clientul Mumble oficial. Nu rulează izolat (sandbox) și au acces complet la computerul tău.",
+    "allow": "Permite pluginurile Mumble",
+    "chip": "Native · acces complet",
+    "loading": "Se încarcă pluginurile Mumble…",
+    "loadFailed": "Pluginurile Mumble nu au putut fi listate.",
+    "none": "Niciun plugin Mumble instalat.",
+    "turnedOff": "Pluginurile Mumble sunt oprite.",
+    "disabledForRun": "Mumcord a fost pornit cu --no-mumble-plugins. În această rulare nu pornește niciun plugin Mumble și niciunul nu poate fi instalat sau pornit.",
+    "listLabel": "Pluginuri Mumble instalate",
+    "install": "Instalează din fișier…",
+    "dropHint": "sau trage aici un fișier .mumble_plugin",
+    "dropActive": "Trage fișierul aici ca să îl instalezi ca plugin Mumble.",
+    "pickTitle": "Instalează un plugin Mumble",
+    "pickFilter": "Pluginuri Mumble",
+    "status": {
+      "off": "Oprit",
+      "starting": "Pornește",
+      "running": "Rulează",
+      "incompatible": "Incompatibil",
+      "cannotLoad": "Nu poate fi încărcat",
+      "stoppedAfterCrash": "Oprit după un crash",
+      "notResponding": "Nu răspunde",
+      "changed": "Modificat după aprobare",
+      "runningPositions": "Rulează · furnizează poziții",
+      "audioTooSlow": "Rulează · acces audio oprit"
+    },
+    "statusLong": {
+      "off": "Pluginul Mumble {{name}} este oprit.",
+      "starting": "Pluginul Mumble {{name}} pornește.",
+      "running": "Pluginul Mumble {{name}} rulează.",
+      "incompatible": "Pluginul Mumble {{name}} este incompatibil: a fost creat pentru o interfață de plugin pe care Mumcord nu o oferă.",
+      "cannotLoad": "Pluginul Mumble {{name}} nu poate fi încărcat.",
+      "stoppedAfterCrash": "Pluginul Mumble {{name}} s-a oprit după un crash. Rămâne oprit până îl pornești din nou.",
+      "notResponding": "Pluginul Mumble {{name}} nu a răspuns și a fost oprit. Rămâne oprit până îl pornești din nou.",
+      "changed": "Fișierul pluginului Mumble {{name}} s-a modificat după ce l-ai aprobat. Nu pornește până nu îl verifici și îl aprobi din nou.",
+      "runningPositions": "Pluginul Mumble {{name}} rulează și furnizează poziții.",
+      "audioTooSlow": "Accesul audio al pluginului Mumble {{name}} a fost oprit: pluginul a fost prea lent. Pluginul continuă să ruleze."
+    },
+    "announce": {
+      "installed": "Pluginul Mumble {{name}} a fost instalat. Este oprit.",
+      "removed": "Pluginul Mumble {{name}} a fost eliminat."
+    },
+    "row": {
+      "details": "Detalii",
+      "turnOnAgain": "Pornește din nou",
+      "tryAgain": "Încearcă din nou",
+      "review": "Verifică și aprobă",
+      "remove": "Elimină",
+      "author": "de {{author}}",
+      "file": "Fișier {{file}} · {{size}}",
+      "audioAgain": "Pornește din nou accesul audio"
+    },
+    "fingerprint": {
+      "label": "Amprentă",
+      "showFull": "Arată complet",
+      "showShort": "Arată scurt",
+      "copy": "Copiază",
+      "copied": "Copiat",
+      "copyFailed": "Amprenta nu a putut fi copiată."
+    },
+    "warning": {
+      "title": "Pluginurile Mumble nu sunt izolate (sandbox)",
+      "intro": "Pluginurile Mumble sunt programe scrise pentru clientul Mumble oficial. Spre deosebire de pluginurile Mumcord, nu sunt limitate în niciun fel: un plugin Mumble îți poate citi fișierele, poate folosi internetul și poate vedea ce tastezi, exact ca orice program pe care îl instalezi.",
+      "advice": "Mumcord nu poate verifica pluginurile Mumble și nu știe cine le-a creat. Instalează un plugin Mumble doar dacă ai încredere în autorul lui și l-ai luat de pe site-ul autorului.",
+      "confirm": "Permite pluginurile Mumble"
+    },
+    "consent": {
+      "title": "Instalezi pluginul Mumble „{{name}}”?",
+      "file": "Fișier",
+      "version": "Versiune",
+      "size": "Dimensiune",
+      "replaces": "Înlocuiește versiunea {{version}} (amprentă {{fingerprint}})",
+      "replacesUnknownVersion": "Înlocuiește versiunea instalată (amprentă {{fingerprint}})",
+      "access": "Acest plugin este un program cu acces complet la computerul tău și la contul tău de pe el. În Mumcord poate vedea și cine se află pe serverele tale (nume, canale, comentarii).",
+      "abilities": "Poate cere suplimentar: {{abilities}}. Acestea rămân oprite până le pornești.",
+      "ability": {
+        "keyboard": "tastatură",
+        "audio": "audio",
+        "positional": "date poziționale",
+        "pluginMessages": "mesaje de plugin",
+        "none": "niciuna"
+      },
+      "trust": "Am încredere în autorul acestui plugin",
+      "install": "Instalează",
+      "keepSettings": "Păstrează comutatoarele acestui plugin (cele pentru capacități pe care versiunea veche nu le avea rămân oprite)"
+    },
+    "error": {
+      "notAllowed": "Pluginurile Mumble sunt oprite. Pornește mai întâi „Permite pluginurile Mumble”.",
+      "disabledForRun": "Mumcord a fost pornit cu --no-mumble-plugins. Pornește Mumcord fără el ca să folosești pluginuri Mumble.",
+      "unavailable": "Pluginurile Mumble nu sunt încă gata. Încearcă din nou peste puțin timp.",
+      "unknownPlugin": "Acest plugin Mumble nu mai este instalat.",
+      "unknownToken": "Acest fișier nu mai așteaptă decizia ta. Alege din nou fișierul.",
+      "notDropped": "Mumcord poate citi doar un fișier pe care tocmai l-ai tras aici. Trage din nou fișierul.",
+      "unsupportedFile": "Acest fișier nu este nici un pachet .mumble_plugin, nici o bibliotecă de plugin Mumble pentru acest computer.",
+      "fileTooLarge": "Acest fișier este prea mare pentru un plugin Mumble.",
+      "notAMumblePlugin": "Acest fișier nu este un plugin Mumble.",
+      "noVersionForThisComputer": "Acest plugin nu are o versiune pentru acest computer",
+      "invalidId": "Numele fișierului nu poate fi folosit pentru un plugin Mumble. Redenumește fișierul și încearcă din nou.",
+      "bundleUnreadable": "Pachetul pluginului Mumble nu a putut fi citit. Nu este un fișier .mumble_plugin valid.",
+      "bundleTooLarge": "Pachetul pluginului Mumble este prea mare.",
+      "bundleTooManyEntries": "Pachetul pluginului Mumble conține prea multe fișiere.",
+      "bundleUnsafePath": "Pachetul pluginului Mumble a fost refuzat: conține un fișier cu o cale nesigură.",
+      "bundleLink": "Pachetul pluginului Mumble a fost refuzat: conține o legătură în loc de un fișier.",
+      "bundleUnpackedTooLarge": "Pachetul pluginului Mumble este prea mare după dezarhivare.",
+      "bundleManifest": "Pachetul pluginului Mumble a fost refuzat: manifestul lipsește sau nu este valid.",
+      "io": "Un fișier de plugin Mumble nu a putut fi citit sau scris.",
+      "internal": "Ceva nu a mers bine cu pluginurile Mumble. Încearcă din nou."
+    },
+    "permissions": {
+      "title": "Ce poate face acest plugin prin Mumcord",
+      "honest": "Aceste comutatoare controlează ce face pluginul prin Mumcord. Nu limitează ce poate face pe computerul tău.",
+      "act": "Acționează pentru mine",
+      "actHint": "Schimbarea modului de transmisie, mutarea persoanelor, dezactivarea microfonului și a sunetului, setarea comentariului și schimbarea setărilor.",
+      "messages": "Mesaje de plugin",
+      "messagesHint": "Trimiterea datelor către alți utilizatori și primirea datelor lor.",
+      "keyboard": "Tastatură",
+      "keyboardHint": "Aflarea fiecărei taste apăsate cât timp rulează Mumcord.",
+      "keyboardUnavailable": "Indisponibil pe acest sistem",
+      "positional": "Date de poziție",
+      "positionalHint": "Citirea poziției dintr-un joc pentru audio pozițional.",
+      "positionalNote": "Unele sisteme anti-cheat pot semnala pluginurile care citesc memoria jocului; dezactivează asta pentru jocurile cu anti-cheat strict.",
+      "audio": "Acces audio",
+      "audioHint": "Aude microfonul tău și pe toți cei pe care îi auzi și le poate modifica pe amândouă. Adaugă o întârziere de 10 ms cât timp este pornit.",
+      "audioTooSlow": "Accesul audio a fost oprit: pluginul a fost prea lent"
+    },
+    "update": {
+      "available": "Pluginul spune că este disponibilă o actualizare",
+      "copy": "Copiază adresa",
+      "copied": "Copiat",
+      "copyFailed": "Adresa nu a putut fi copiată.",
+      "note": "Mumcord nu descarcă niciodată actualizări. Obține singur fișierul nou și instalează-l aici."
+    },
+    "audioConfirm": {
+      "title": "Pornești accesul audio pentru {{name}}?",
+      "text": "Acest plugin va auzi microfonul tău și pe toți cei pe care îi auzi și le poate modifica pe amândouă.",
+      "confirm": "Pornește accesul audio"
     }
   },
   "servers": {
@@ -867,6 +1149,53 @@
     "entries": "Intrări: {{count}}",
     "englishNote": "Lista de modificări este scrisă în engleză."
   },
+  "readAloud": {
+    "title": "Citire cu voce tare",
+    "new": "Nou",
+    "intro": "Citește cu voce tare mesajele și evenimentele noi cu motorul vocal al sistemului tău. Nimic nu părăsește calculatorul tău.",
+    "switch": "Citire cu voce tare",
+    "checkAgain": "Verifică din nou",
+    "unavailable": {
+      "dispatcherMissing": "Citirea cu voce tare are nevoie de serviciul vocal al sistemului (Speech Dispatcher), care nu a fost găsit. Instalează pachetul speech-dispatcher și o voce (de exemplu espeak-ng), apoi alege Verifică din nou.",
+      "dispatcherNoVoice": "Serviciul vocal rulează, dar nu are nicio voce. Instalează o voce (de exemplu espeak-ng), apoi alege Verifică din nou.",
+      "windowsNoVoice": "Nu este instalată nicio voce. Adaug-o în Setări Windows → Oră și limbă → Vorbire, apoi alege Verifică din nou.",
+      "macNoVoice": "Nu este disponibilă nicio voce. Adaug-o în Setări de sistem → Accesibilitate → Conținut vorbit, apoi alege Verifică din nou.",
+      "notResponding": "Serviciul vocal nu mai răspunde. Mumcord încearcă din nou la următorul mesaj."
+    },
+    "whatToRead": "Ce se citește",
+    "channelChat": "Chatul din canalul meu",
+    "privateMessages": "Mesaje private",
+    "mentionsOnly": "Doar mesajele care mă menționează",
+    "mentionsOnlyHint": "Înlocuiește cele două opțiuni de mai sus cât timp este activat",
+    "voice": "Voce",
+    "systemDefault": "Implicită a sistemului",
+    "voiceHint": "Oferită de sistemul tău. Adaugă altele în setările sistemului.",
+    "voiceMissing": "Vocea aleasă nu mai este instalată. Mumcord folosește vocea implicită a sistemului până revine.",
+    "voiceLanguage": "Această voce vorbește {{language}}. Mesajele în alte limbi pot suna ciudat.",
+    "speed": "Viteză",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "de {{speed}} ori",
+    "volume": "Volum",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} la sută",
+    "senderName": "Citește mai întâi numele expeditorului",
+    "senderNameHint": "„Alex: ne vedem în cinci minute”",
+    "shortenLong": "Scurtează mesajele lungi",
+    "shortenLongHint": "Citește primele 300 de caractere, apoi spune „și altele”",
+    "tryIt": "Încearcă",
+    "tryItHint": "Citește o propoziție de probă cu aceste setări.",
+    "test": "Test",
+    "footnote": "Nu deranja oprește și citirea cu voce tare. Mesajele de la persoanele pe care le-ai oprit doar pentru tine nu sunt citite niciodată. Sunetul se redă pe dispozitivul de ieșire implicit al sistemului tău.",
+    "joins": "Cineva intră sau iese din canalul meu",
+    "shares": "Cineva pornește o partajare de ecran sau o vizionare comună",
+    "systemMessages": "Mesaje de la server și de sistem",
+    "notice": {
+      "global": "Citirea cu voce tare e pornită. Oprește-o oricând cu {{key}}.",
+      "focused": "Citirea cu voce tare e pornită. Oprește-o oricând cu {{key}} cât timp Mumcord e în față. Setează o tastă care merge peste tot în Setări → Comenzi rapide.",
+      "noKey": "Citirea cu voce tare e pornită. Setează o tastă pentru oprire în Setări → Comenzi rapide."
+    },
+    "screenReader": "Rulează un cititor de ecran. Mumcord citește fiecare mesaj o singură dată, cu vocea aleasă aici."
+  },
   "dnd": {
     "title": "Nu deranja",
     "label": "Nu deranja",
@@ -958,6 +1287,7 @@
     },
     "mode": "Când se găsește o actualizare",
     "modeHint": "Actualizările sunt întotdeauna verificate și validate înainte de a fi instalate.",
+    "companionsHint": "Pe serverele pe care le administrezi, Mumcord caută și versiuni noi de Mumbot și Mumpeer.",
     "modeAuto": "Descarcă automat",
     "modeNotify": "Doar notifică",
     "modeOff": "Dezactivat",
@@ -1125,8 +1455,12 @@
       "switchChannel": "Treci la canalul…",
       "previousChannel": "Înapoi la canalul anterior",
       "toggleMemberColumn": "Arată / ascunde coloana de membri",
+      "togglePositional": "Comută audio pozițional",
+      "openPositionalViewer": "Deschide vizualizarea audio pozițional",
       "openQuickSettings": "Deschide setările rapide",
-      "openMumcord": "Deschide Mumcord"
+      "openMumcord": "Deschide Mumcord",
+      "toggleRecording": "Pornește / oprește înregistrarea",
+      "stopReading": "Oprește citirea cu voce tare"
     },
     "pushToTalkHint": "Transmite cât ții tastele apăsate",
     "pushToTalkOff": "Folosit când modul de vorbire din Voce este push-to-talk",
@@ -1382,5 +1716,59 @@
     "linkPreviewsOnDiskHint": "Când e dezactivat, previzualizările rămân doar în memorie pentru această sesiune.",
     "pluginRegistryCache": "Păstrează o copie a registrului de pluginuri pe disc",
     "pluginRegistryCacheHint": "Când e dezactivat, registrul este descărcat mereu din nou."
+  },
+  "recording": {
+    "defaults": "Implicite",
+    "mode": {
+      "label": "Mod",
+      "hint": "Folosit când pornești o înregistrare. Un fișier pentru fiecare persoană oferă piste separate de aceeași lungime pentru editare.",
+      "mixed": "Fișier mixat",
+      "perPerson": "Un fișier pentru fiecare persoană"
+    },
+    "format": {
+      "label": "Format",
+      "hint": "Opus e mic; WAV e fără pierderi și mare.",
+      "opus": "Opus (mic)",
+      "wav": "WAV (fără pierderi, mare)"
+    },
+    "folder": {
+      "label": "Folder",
+      "browse": "Răsfoiește…",
+      "choose": "Alege folderul înregistrărilor"
+    },
+    "ask": "Întreabă înainte de fiecare înregistrare",
+    "askHint": "Arată fereastra de pornire de fiecare dată",
+    "hotkey": "Comandă rapidă",
+    "hotkeyAction": "Pornește / oprește înregistrarea",
+    "hotkeyHint": "Setează-o în Comenzi rapide",
+    "noHotkey": "Nedefinită",
+    "changeHotkey": "Schimbă în Comenzi rapide",
+    "privacy": "Înregistrările rămân pe acest computer. Toți cei de pe server văd un marcaj REC lângă numele tău cât timp înregistrezi."
+  },
+  "remoteControl": {
+    "title": "Control de la distanță",
+    "allow": "Permite controlul de la distanță",
+    "allowHint": "Permite altor programe de pe acest calculator, care rulează cu contul tău de utilizator, să trimită comenzi către Mumcord — de exemplu o scurtătură de pe desktop, o cutie cu butoane sau un script. Niciodată prin rețea.",
+    "microphone": "Permite comenzilor de la distanță să deschidă microfonul",
+    "microphoneHint": "Necesar pentru „activează microfonul”, „activează sunetul” și push-to-talk din exterior. Fără el, comenzile de la distanță îți pot opri microfonul și sunetul, dar nu te pot face niciodată auzit.",
+    "talkLimit": "Oprește push-to-talk de la distanță după",
+    "talkLimitHint": "Te protejează dacă comanda „stop” nu ajunge niciodată.",
+    "notice": "Afișează o notificare când o comandă de la distanță deschide microfonul",
+    "needsAllow": "Activează mai întâi „Permite controlul de la distanță”",
+    "commandLineReady": "Linie de comandă: pregătită",
+    "commandLineUnavailable": "Linie de comandă: indisponibilă",
+    "dbusReady": "D-Bus: pregătit",
+    "dbusUnavailable": "D-Bus: indisponibil",
+    "docs": "Cum se folosește",
+    "docsLabel": "Cum se folosește controlul de la distanță, se deschide în browser",
+    "seconds_one": "{{value}} secundă",
+    "seconds_few": "{{value}} secunde",
+    "seconds_other": "{{value}} de secunde",
+    "minutes_one": "{{value}} minut",
+    "minutes_few": "{{value}} minute",
+    "minutes_other": "{{value}} de minute",
+    "noticeUnmuted": "Microfon repornit de o comandă de la distanță",
+    "noticeUndeafened": "Sunet repornit de o comandă de la distanță",
+    "noticeTalkLimit": "Push-to-talk de la distanță a fost oprit după {{duration}}"
   }
 }

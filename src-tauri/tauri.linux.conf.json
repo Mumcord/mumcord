@@ -1,15 +1,16 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "build": {
-    "beforeDevCommand": "npm run build:overlay-layer && npm run dev",
-    "beforeBuildCommand": "npm run build:overlay-layer && npm run build"
+    "beforeDevCommand": "npm run build:overlay-layer && npm run build:mumble-plugin-host && npm run dev",
+    "beforeBuildCommand": "npm run build:overlay-layer && npm run build:mumble-plugin-host && npm run build"
   },
   "bundle": {
     "linux": {
       "appimage": {
         "bundleMediaFramework": true,
         "files": {
-          "/usr/lib/mumcord/libmumcord_overlay_layer.so": "gen/overlay-layer/libmumcord_overlay_layer.so"
+          "/usr/lib/mumcord/libmumcord_overlay_layer.so": "gen/overlay-layer/libmumcord_overlay_layer.so",
+          "/usr/lib/mumcord/mumcord-mumble-plugin-host": "gen/mumble-plugin-host/mumcord-mumble-plugin-host"
         }
       },
       "deb": {
@@ -20,7 +21,8 @@
           "gstreamer1.0-plugins-bad"
         ],
         "files": {
-          "/usr/lib/mumcord/libmumcord_overlay_layer.so": "gen/overlay-layer/libmumcord_overlay_layer.so"
+          "/usr/lib/mumcord/libmumcord_overlay_layer.so": "gen/overlay-layer/libmumcord_overlay_layer.so",
+          "/usr/lib/mumcord/mumcord-mumble-plugin-host": "gen/mumble-plugin-host/mumcord-mumble-plugin-host"
         }
       },
       "rpm": {
@@ -31,7 +33,8 @@
         ],
         "desktopTemplate": "linux/mumcord.desktop",
         "files": {
-          "/usr/lib/mumcord/libmumcord_overlay_layer.so": "gen/overlay-layer/libmumcord_overlay_layer.so"
+          "/usr/lib/mumcord/libmumcord_overlay_layer.so": "gen/overlay-layer/libmumcord_overlay_layer.so",
+          "/usr/lib/mumcord/mumcord-mumble-plugin-host": "gen/mumble-plugin-host/mumcord-mumble-plugin-host"
         }
       }
     }

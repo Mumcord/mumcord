@@ -24,6 +24,8 @@ export interface Toast {
   title: string;
   /** Plain, already translated summary line ("Alice: hi" or "5 new messages in #Raid"). */
   text: string;
+  /** The message whose text the toast shows; it goes when that message is deleted (FR-21.38). */
+  messageId?: string | undefined;
   /** Grows with every update, so the toast restarts its timer. */
   version: number;
   /** Replaces opening the chat, for toasts that are not about a message (#600). */
@@ -32,6 +34,8 @@ export interface Toast {
   actions?: readonly ToastAction[] | undefined;
   /** "error" marks something that did not work, e.g. a refused channel move (#676). */
   tone?: "error" | undefined;
+  /** Shows the whole text: an app notice the user must read to the end, not a chat preview. */
+  full?: boolean | undefined;
 }
 
 export interface ToastAction {
@@ -45,6 +49,11 @@ let counts = new Map<string, number>();
 let version = 0;
 /** Chats with an unseen message that mentions the user. */
 let mentions: ReadonlySet<string> = new Set();
+/**
+ * The messages counted since their chat was last seen, with the chat's key and whether they
+ * marked a mention, so a deleted one can be taken back out (FR-21.38, FR-21.41).
+ */
+let noticed = new Map<string, { key: string; mention: boolean }>();
 const listeners = new Set<() => void>();
 
 function setToasts(next: readonly Toast[]): void {
@@ -53,14 +62,16 @@ function setToasts(next: readonly Toast[]): void {
 }
 
 /** One more message for this chat; returns the new count. */
-export function bumpCount(key: string): number {
+export function bumpCount(key: string, messageId: string): number {
   const count = (counts.get(key) ?? 0) + 1;
   counts.set(key, count);
+  noticed.set(messageId, { key, mention: false });
   return count;
 }
 
 /** An unseen message in this chat mentions the user. */
-export function markMention(key: string): void {
+export function markMention(key: string, messageId: string): void {
+  if (noticed.has(messageId)) noticed.set(messageId, { key, mention: true });
   if (mentions.has(key)) return;
   mentions = new Set(mentions).add(key);
   for (const listener of listeners) listener();
@@ -87,9 +98,39 @@ function forgetMention(key: string): void {
   for (const listener of listeners) listener();
 }
 
+function forgetNoticed(match: (key: string) => boolean): void {
+  for (const [messageId, entry] of noticed) if (match(entry.key)) noticed.delete(messageId);
+}
+
+/**
+ * A message was deleted before its chat was seen: it no longer counts, its mention mark goes
+ * unless another unseen message mentions the user, and a toast showing its text is removed.
+ * Returns the key of its chat when it was the newest counted message there, the one a system
+ * notification shows; `null` otherwise.
+ */
+export function forgetMessage(messageId: string): string | null {
+  const entry = noticed.get(messageId);
+  if (entry === undefined) return null;
+  // The map keeps the order the messages arrived in.
+  let newest: string | undefined;
+  for (const [id, other] of noticed) if (other.key === entry.key) newest = id;
+  noticed.delete(messageId);
+  const count = (counts.get(entry.key) ?? 0) - 1;
+  if (count > 0) counts.set(entry.key, count);
+  else counts.delete(entry.key);
+  if (entry.mention && ![...noticed.values()].some((n) => n.key === entry.key && n.mention)) {
+    forgetMention(entry.key);
+  }
+  if (toasts.some((toast) => toast.messageId === messageId)) {
+    setToasts(toasts.filter((toast) => toast.messageId !== messageId));
+  }
+  return newest === messageId ? entry.key : null;
+}
+
 /** The chat was seen: start counting from zero and drop its toast. */
 export function markSeen(key: string): void {
   counts.delete(key);
+  forgetNoticed((entry) => entry === key);
   forgetMention(key);
   removeToast(key);
 }
@@ -109,6 +150,7 @@ export function removeToast(key: string): void {
 export function clearServerNotifications(serverId: number): void {
   const prefix = noticeKey(serverId, "");
   for (const key of [...counts.keys()]) if (key.startsWith(prefix)) counts.delete(key);
+  forgetNoticed((key) => key.startsWith(prefix));
   if ([...mentions].some((key) => key.startsWith(prefix))) {
     mentions = new Set([...mentions].filter((key) => !key.startsWith(prefix)));
     for (const listener of listeners) listener();
@@ -139,6 +181,7 @@ export function useToasts(): readonly Toast[] {
 export function resetNotifications(): void {
   toasts = [];
   counts = new Map();
+  noticed = new Map();
   mentions = new Set();
   version = 0;
 }

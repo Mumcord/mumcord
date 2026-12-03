@@ -8,24 +8,8 @@ use sha2::{Digest, Sha256};
 
 use crate::commands::settings::UpdateChannel;
 use crate::commands::updates::ReleaseNote;
-
-/// A parsed `major.minor.patch[-pre]` version in SemVer order, so release candidates follow each
-/// other and come before their release (`0.8.0-rc.1` < `0.8.0-rc.2` < `0.8.0`). Build metadata
-/// (`+…`) does not count.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Version(semver::Version);
-
-impl Version {
-    pub fn parse(text: &str) -> Option<Self> {
-        let mut version = semver::Version::parse(text.trim().trim_start_matches('v')).ok()?;
-        version.build = semver::BuildMetadata::EMPTY;
-        Some(Self(version))
-    }
-
-    pub fn is_prerelease(&self) -> bool {
-        !self.0.pre.is_empty()
-    }
-}
+pub use crate::listed::Version;
+use crate::listed::{Listed, listed};
 
 /// The newest release to offer and the notes of every release since `current`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -52,13 +36,11 @@ pub fn pick_offer(
     let mut newer: Vec<(Version, bool, ReleaseNote)> = releases
         .iter()
         .filter_map(|release| {
-            let flag = |key| release.get(key).and_then(serde_json::Value::as_bool);
-            if flag("draft") == Some(true) {
-                return None;
-            }
-            let tag = release.get("tag_name")?.as_str()?;
-            let version = Version::parse(tag)?;
-            let pre = flag("prerelease") == Some(true) || version.is_prerelease();
+            let Listed {
+                tag,
+                version,
+                prerelease: pre,
+            } = listed(release)?;
             if (pre && channel == UpdateChannel::Stable) || version <= current {
                 return None;
             }

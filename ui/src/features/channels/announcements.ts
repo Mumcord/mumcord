@@ -7,6 +7,8 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { announce } from "../../a11y";
+import { readsEventsAloud } from "../readAloud/readEvents";
+import { presenceOf } from "./presence";
 import {
   getShownServerId,
   getVoiceServerId,
@@ -48,13 +50,11 @@ export function useServerAnnouncements(): void {
       const now = Date.now();
       let message: string | undefined;
       let talkingSession: number | undefined;
-      if (change.kind === "userUpserted" && change.user.session !== self.session) {
-        const wasHere = change.previous?.channelId === self.channelId;
-        const isHere = change.user.channelId === self.channelId;
-        if (isHere && !wasHere) message = t("announce.joined", { name: change.user.name });
-        if (wasHere && !isHere) message = t("announce.left", { name: change.user.name });
-      } else if (change.kind === "userRemoved" && change.user.channelId === self.channelId) {
-        message = t("announce.left", { name: change.user.name });
+      const presence = presenceOf(change, self);
+      if (presence !== null) {
+        // Read aloud speaks it already; the screen reader would say it a second time (FR-22.44).
+        const spoken = serverId === getVoiceServerId() && readsEventsAloud("joins");
+        if (!spoken) message = t(`announce.${presence.kind}`, { name: presence.name });
       } else if (change.kind === "talk" && change.talking && change.session !== self.session) {
         const user = state.users.get(change.session);
         if (user?.channelId === self.channelId) {

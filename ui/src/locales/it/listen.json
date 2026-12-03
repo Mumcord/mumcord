@@ -1,0 +1,54 @@
+{
+  "menu": {
+    "listen": "Ascolta il canale",
+    "listenHint": "Ascolta le voci senza entrare",
+    "stop": "Smetti di ascoltare",
+    "stopHint": "Stai ascoltando questo canale",
+    "denied": "Il server non ti permette di ascoltare questo canale",
+    "tooOld": "Serve un server più recente"
+  },
+  "header": {
+    "listen": "Ascolta",
+    "listening": "In ascolto"
+  },
+  "pill": {
+    "label": "In ascolto di {{channel}}, volume {{percent}} per cento, apri il volume",
+    "labelMuted": "In ascolto di {{channel}}, silenziato, apri il volume",
+    "paused": "In pausa – la voce non è attiva su questo server"
+  },
+  "volume": {
+    "title": "Volume",
+    "menuTitle": "Volume di ascolto",
+    "label": "Volume di ascolto per {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} per cento",
+    "muted": "Muto"
+  },
+  "lower": {
+    "label": "Abbassa mentre il mio canale parla",
+    "hint": "Scende al {{percent}} % mentre qualcuno parla in {{own}}, poi risale.",
+    "hintNoVoice": "Scende al {{percent}} % mentre qualcuno parla nel tuo canale vocale, poi risale."
+  },
+  "popover": {
+    "title": "In ascolto di {{channel}}",
+    "body": "Senti questo canale. La tua voce resta in {{own}}.",
+    "bodyNoVoice": "Senti questo canale. La tua voce non viene inviata al canale.",
+    "visible": "Le persone lì vedono che stai ascoltando.",
+    "stop": "Smetti di ascoltare"
+  },
+  "toast": {
+    "failedTitle": "Impossibile ascoltare {{channel}}",
+    "denied": "Il server non ti permette di ascoltare questo canale.",
+    "limitTitle": "Limite di ascolto raggiunto",
+    "limit": "Non puoi ascoltare altri canali su questo server. Smetti prima di ascoltare un altro canale.",
+    "tooOld": "Questo server è troppo vecchio per ascoltare i canali (serve la versione 1.4 o successiva).",
+    "notConnected": "Non sei connesso al server.",
+    "generic": "L'ascolto di questo canale non ha funzionato. Riprova.",
+    "endedTitle": "Ascolto di {{channel}} interrotto",
+    "ended": "Il canale non esiste più o il server non ti permette più di ascoltarlo.",
+    "restoreTitle": "Ascolto non ripreso",
+    "restore_one": "Impossibile riprendere l'ascolto di {{count}} canale.",
+    "restore_many": "Impossibile riprendere l'ascolto di {{count}} di canali.",
+    "restore_other": "Impossibile riprendere l'ascolto di {{count}} canali."
+  }
+}
