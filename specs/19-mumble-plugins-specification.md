@@ -1,6 +1,6 @@
 # Mumcord · Feature 19 – Third-party Mumble plugins (Mumble plugin API) · Specification
 
-> Status: Final for building on the defaults in section 13 (written directly from issue #869 and the product-owner decision given with the task, no brainstorming file) · As of: 2026-12-02
+> Status: Final for building on the defaults in section 13 (written directly from issue #869 and the product-owner decision given with the task, no brainstorming file) · As of: 2026-12-02 · Amended 2026-12-03 by section 16 (phase D: Game plugins in helper processes, issue #869)
 > Sources: issue #869 ("Support third-party Mumble plugins (Mumble plugin API)", label `enhancement`, milestone 0.11.0); product-owner decision of 2026-12-02: the feature is built, including the fact that these plugins are native code without a sandbox.
 > Upstream reference: `mumble-voip/mumble`, commit `0d30a6d` (2026-11-28): `plugins/MumblePlugin.h` and `docs/dev/plugins/` (`README.md`, `PluginAPI.md`, `MumbleAPI.md`, `PluginLifecycle.md`, `Bundling.md`, `Versioning.md`, `LanguageBindings.md`). Line numbers of upstream files in this spec refer to that commit.
 > Builds on: `specs/01-foundation-specification.md` (FR-1.42 (b) and FR-1.43 game plugins, AC-1.32, locales, accessibility), `specs/06-plugin-system-specification.md`, `specs/09-plugin-platform-1-1-specification.md` and `specs/13-plugin-platform-1-2-specification.md` (Mumcord's own sandboxed plugin platform, which this feature must never be confused with). All decisions there stay valid.
@@ -22,7 +22,7 @@ This feature closes that gap in small steps. Two things make it delicate, and th
 |---|---|---|
 | **Mumcord plugins** | WebAssembly plugins of specs 06, 09 and 13, from the registry | Sandboxed, permissions enforced by Mumcord |
 | **Mumble plugins** | Native libraries written for the official Mumble client's plugin interface | Not sandboxed, full access to the computer |
-| **Game plugins** (existing) | The Mumble plugins for positional audio that Mumcord already lists under Gaming | Native as well; unchanged by phases A to C |
+| **Game plugins** (existing) | The Mumble plugins for positional audio that Mumcord already lists under Gaming | Native as well; unchanged by phases A to C; move into helper processes in phase D (section 16) |
 
 ### 1.1 What exists today and what is missing
 
@@ -71,7 +71,7 @@ The upstream interface has **no** functions for context menus, dialogs, windows 
 - **Plugin-drawn user interface inside Mumcord** (the interface has none).
 - **Android and iOS.** Desktop only: Linux, Windows, macOS. FreeBSD is included only if it works without extra work; it is not an acceptance target.
 - **Signing or reviewing Mumble plugins.** Upstream has no signatures; Mumcord shows the fingerprint and remembers the user's decision, nothing more.
-- **Changing how Game plugins work** in phases A to C (see FR-19.60 … FR-19.63 and phase D in section 15).
+- **Changing how Game plugins work** in phases A to C (see FR-19.60 … FR-19.63). Phase D changes it; it is specified in section 16.
 - **Any server-side change**, as always.
 
 ## 3. Roles & permissions
@@ -499,6 +499,7 @@ Upstream publishes no list of popular third-party plugins; which further plugins
 | Plugin data | `mumcord.` ids blocked in both directions; 1 message/s (burst 5) per plugin | Enforced on the Mumcord side |
 | Settings place | Settings → Plugins, own group below Mumcord plugins | Game plugins stay under Gaming |
 | Game plugins | Unchanged in phases A to C; no double loading; move into helpers is phase D | |
+| Phase D (section 16) | Listed without loading; consent once per file and fingerprint; plugins enabled before the update carried over without a prompt; one helper per enabled Game plugin, only while positional audio is on; Beta badge stays | 2026-12-03 |
 | Logging | Ids, versions, states only; plugin's own log text capped and marked | |
 
 ## 13. Open points & risks
@@ -511,7 +512,7 @@ Open questions, each with the default that building starts on:
 - **Q4 – Are "Act for me" and "Plugin messages" worth two extra switches?** Upstream has only keyboard and positional switches. Default: **yes, keep both**; they cost one click and make plugin actions and outgoing data a decision.
 - **Q5 – Should a crashed plugin restart by itself?** Default: **no**.
 - **Q6 – Phase C at all, and when?** Default: **build A and B first; start C only after B has shipped**, and only with the budget design of FR-19.51a … FR-19.51e.
-- **Q7 – Move the existing Game plugins into helper processes (phase D)?** Today the Game plugins list opens every library found in Mumble's folders inside Mumcord when the list is shown (`crates/positional/src/plugins/mod.rs:3-6`, `:438-468`), which is weaker than the rules of this spec. Default: **yes, as phase D after phase B**, as its own small spec change; not part of phases A to C.
+- **Q7 – Move the existing Game plugins into helper processes (phase D)?** Today the Game plugins list opens every library found in Mumble's folders inside Mumcord when the list is shown (`crates/positional/src/plugins/mod.rs:3-6`, `:438-468`), which is weaker than the rules of this spec. Default: **yes, as phase D after phase B**, as its own small spec change; not part of phases A to C. **Settled by section 16.**
 - **Q8 – Which third-party plugins matter to our users?** Default: **the five targets of section 11.3**; ask in the issue and the community before phase B and add what is named.
 - **Q9 – Show a plugin's log lines in the UI?** Default: **no**, log file only.
 - **Q10 – ARM bundles.** Upstream's manifest has no ARM value. Default: **follow upstream strictly** (single-library install on ARM) and raise it upstream rather than inventing a private value.
@@ -529,7 +530,7 @@ Risks:
 ## 14. Impact on the roadmap
 
 - `specs/roadmap.md` lists this spec in the spec index. It is a standalone feature of milestone 0.11.0 (phase A), not an epic; phases B to D may follow in later milestones.
-- Spec 01 (FR-1.42 (b), FR-1.43, AC-1.32) stays valid unchanged; phase D would amend it.
+- Spec 01 (FR-1.42 (b), FR-1.43, AC-1.32) stays valid unchanged in phases A to C; phase D amends FR-1.42 (b) and AC-1.32 (section 16.10; notes in spec 01).
 - Specs 06, 09 and 13 are untouched. Their UI gets the heading "Mumcord plugins" where it is missing (FR-19.73).
 
 ## 15. Implementation split
@@ -551,4 +552,203 @@ One fresh agent per task; every step ends verifiable in the running client on Li
 | B5 | Update notice and update install flow; UI switches, states, translations, screenshots | FR-19.56, 19.57 | AC-19.29, 19.30; manual checklist 8 |
 | C1 | Audio bridge design note reviewed against the audio thread rules, then shared buffer, budget, bypass, automatic switch-off | FR-19.51a … 19.51d | AC-19.41, 19.42 |
 | C2 | "Audio access" switch, confirmation, state, translations, screenshots | FR-19.51e | AC-19.40; manual checklist 9 |
-| D | (Own spec change) Game plugins move into helper processes; the in-process host is retired | Q7 | AC-1.32 unchanged |
+| D | Game plugins move into helper processes; the in-process host is retired. Split into D1 … D3 | Section 16 | Section 16.11; AC-1.32 as amended |
+
+## 16. Phase D: Game plugins in helper processes
+
+> Amendment of 2026-12-03 for issue #869, written because the phase C builder stopped on three undefined points: consent for Game plugin files already on disk, a migration plan for current positional-audio users, and the conflict with AC-1.32. Base branch: `milestone/0.11.0` or the milestone the product owner assigns. Everything in sections 1 to 15 stays valid unless this section says otherwise. New requirement ids continue at `FR-19.80` and `AC-19.50`.
+
+### 16.1 Why, and what changes for the user
+
+Today the Game plugins list (Settings → Gaming) **opens every library it finds** in Mumcord's `plugins` folder and in the folders of an installed Mumble, inside the Mumcord process, the moment the list is shown (`crates/positional/src/plugins/mod.rs:337-361`, `PluginHost::list` at `:223`; the library is opened and `mumble_getName` and other functions are called in `library.rs:111-167`). Opening a library already runs its code. So a file nobody switched on runs inside Mumcord, and a crashing plugin takes Mumcord and the call down (`mod.rs:14-17`). That is weaker than everything sections 4.1 and 4.8 promise for Mumble plugins.
+
+Phase D brings Game plugins up to the same rules, with as little friction as possible for the people who use positional audio today:
+
+| | Today | After phase D |
+|---|---|---|
+| Showing the list | Every library found is loaded into Mumcord | Files are only read as data (name, folder, size, fingerprint, exported functions); nothing runs |
+| Turning a plugin on | One click | One click plus a one-time confirmation for that exact file; afterwards one click as before |
+| Plugins already turned on before the update | — | Keep working, no prompt (section 16.5) |
+| Where the plugin runs | Inside Mumcord | In its own helper process (`mumcord-mumble-plugin-host`), only while positional audio is on |
+| A plugin crashes or hangs | Mumcord crashes or freezes | Only the helper ends; Mumcord and the call continue |
+| The plugin file changes | Loaded silently | Asks again (exception: protected Mumble install folders, FR-19.86) |
+| Beta badge | Shown | Still shown (FR-19.99) |
+
+### 16.2 Listing without loading (phase D1)
+
+- **FR-19.80** The Game plugins scan keeps today's folders and order of precedence (`plugin_dirs`, `mod.rs:87-140`): Mumcord's own `<data>/plugins/` first, then the user's and the system's Mumble plugin folders. An id found in several folders is taken from the first, as today.
+- **FR-19.81** For every file with the platform's library extension the scan reads, **without opening it as code** (the rule of FR-19.2): file name, id (FR-19.12 rule), folder, size, modification time, SHA-256 fingerprint and the exported `mumble_…` functions, using the existing inspector of the `mumble-plugins` crate (`crates/mumble-plugins/src/inspect.rs`). A file is listed as a Game plugin only if it exports the six mandatory functions (FR-19.10) **and** the three positional functions (`mumble_initPositionalData`, `mumble_fetchPositionalData`, `mumble_shutdownPositionalData`). Everything else is skipped, as today's "not positional" rule does (`library.rs:131-143`), but now without running it.
+- **FR-19.82** Fingerprints are cached for the running session per path, size and modification time, so opening the list again does not re-read unchanged files. With 50 files of typical plugin size the list appears within 2 seconds on the first scan.
+- **FR-19.83** **What the row shows before the plugin ever ran.** The name a plugin reports comes from calling `mumble_getName`, which means running it; there is no reliable way to read it from the file. So a row shows:
+  - **never started with this fingerprint:** the id as its title (for example "gtav"), and below it the file name and the kind of folder ("Mumble installation", "Your Mumble folder", "Mumcord's game plugin folder"), plus the state "Needs your confirmation" while it has no approval;
+  - **started at least once with this fingerprint:** the name and version the plugin reported (untrusted text, FR-19.22), with the file name and folder below. Name, version and interface version are stored with the approval (section 16.8) and shown from there while the plugin is off.
+
+  Recommendation: **no built-in table of display names** for known upstream plugin files. Reason: Mumcord would be putting a trusted-looking game name on a file it has not checked, and any file called `gtav.dll` would get it. One click on a real plugin shows its real name forever after.
+- **FR-19.84** "Incompatible" (other major interface version) can only be known by running the plugin. It is now detected in the helper at the first start (FR-19.25 rules) and stored with the approval, so the row then shows it while off as well.
+- **FR-19.85** The rule of FR-19.62 is unchanged: an id that is installed as a Mumble plugin is shown as "Managed under Plugins → Mumble plugins" and never started from the Game plugins list.
+
+### 16.3 Consent for Game plugin files (phase D1)
+
+Decision for the product owner, with the recommendation in bold:
+
+| Option | What the user does | Security | Verdict |
+|---|---|---|---|
+| **Once per file and fingerprint** | Confirms each plugin the first time they turn it on; again only if the file changes | Same rule as Mumble plugins (FR-19.14); a swapped file never runs silently | **Recommended** |
+| One-time "trust Mumble's plugin folders" | One dialog, then every file there may run | A file that appears there later runs without anyone looking; the user's own Mumble folder can be written by any program of the user | Not recommended |
+| Detect "official" bundled plugins and trust them | Nothing for official ones | Upstream signs nothing and Linux distributions build their own copies, so a list of known fingerprints would always be incomplete and outdated; matching by file name can be faked. It would also make Mumcord claim "verified" about code it never checked, which section 4.8 forbids | Not possible honestly |
+
+**Recommendation: once per file and fingerprint, with one comfort rule for protected install folders (FR-19.86).** Most people use one to three Game plugins, so this costs one or two clicks once, and it is the same rule users already meet for Mumble plugins.
+
+- **FR-19.86** **Consent rule.** Turning on a Game plugin whose current file has no approval (id and SHA-256, as FR-19.14) opens the Game plugin consent dialog (FR-19.88). Nothing is opened as code before the user confirms. An approval stays valid while the file's fingerprint is unchanged.
+- **FR-19.87** **Changed file.** If an approved plugin's fingerprint changes:
+  - in a **user-writable** folder (Mumcord's own folder, the user's Mumble folder, or any install folder the user can write to): the plugin is not started and shows "Changed since you approved it" (as FR-19.52) until the user confirms again or turns it off;
+  - in a **protected Mumble install folder** — the operating system's own access check says the current user can write neither the file nor its folder, and Mumcord itself does not run with administrator or root rights: the approval moves to the new fingerprint automatically, the change is logged (id, old and new fingerprint, first 16 characters each) and the row shows "Updated by your Mumble installation" until the next start. Reason: only someone with administrator rights (in practice the package manager or Mumble's installer updating Mumble) can replace that file, and such a person can already change anything on the computer, including Mumcord itself; asking the user after every Mumble update would only teach them to click "confirm" without reading.
+  - Typical result: Linux packages (`/usr/lib/mumble/plugins`) and Windows (`Program Files\Mumble`) count as protected; on macOS `/Applications/Mumble.app` is usually writable by an administrator user without a password prompt and therefore counts as user-writable.
+- **FR-19.88** **Game plugin consent dialog** (English source; translated per FR-19.74 and marked for the priority quality pass like the other warnings). Default focus on "Cancel"; "Turn on" is disabled until the checkbox is ticked; no "don't ask again".
+
+```text
+Turn on the game plugin "<id>"?
+
+File          <file name>
+Folder        <folder>   (<Mumble installation, protected | Your Mumble folder | Mumcord's game plugin folder>)
+Size          <size>
+Fingerprint   3F9A 12C4 … 8B01   [Show full] [Copy]
+
+Game plugins are programs written for the official Mumble client. They
+are not sandboxed: this one can do anything a program you install can do.
+Mumcord runs it in a separate helper process and only hands it the list of
+running programs, so it can find its game and read your position in it.
+
+Some anti-cheat systems flag plugins that read game memory.
+
+[ ] I trust where this file came from
+
+[ Cancel ]                                             [ Turn on ]
+```
+
+- **FR-19.89** Game plugins get exactly today's interface and nothing more: the lifecycle and positional functions listed in section 1.1, and a Mumble API table on which every function answers with an error (as `abi.rs` does today). They receive no server, user or channel events and no permission switches. That is why the dialog can truthfully say what Mumcord hands them, and why it is shorter than the Mumble plugin dialog of FR-19.21.
+- **FR-19.90** Game plugins do **not** depend on the global "Allow Mumble plugins" switch (FR-19.1). Reason: positional-audio users never turned that switch on, and tying Game plugins to it would switch their plugins off with the update. The command-line switch `--no-mumble-plugins` (FR-19.4) does stop Game plugins too in phase D: it is the emergency "start without any native plugin" switch for troubleshooting.
+
+### 16.4 Running in helper processes (phase D2)
+
+- **FR-19.91** Every enabled, approved Game plugin runs in its **own** helper process (`mumcord-mumble-plugin-host`, section 8.2), started by the existing supervisor (`crates/mumble-plugins/src/supervisor.rs`). The helper is started only while the plugin is enabled **and** positional audio is on. When positional audio is turned off, the plugin stops reading the game within 1 second (today's rule, `mod.rs:11-12`) and its helper ends within 5 seconds. When positional audio is off, no Game plugin helper runs.
+- **FR-19.92** The first time a plugin is turned on with a new fingerprint, its helper is started once even if positional audio is off, to read name, version and interface version (FR-19.83, FR-19.84), and ended right after.
+- **FR-19.93** Positions flow through the path phase B built for installed Mumble plugins (FR-19.49): same polling rhythm (every 20 ms while the game is found, a search with the running programs every 2 seconds), same `PositionSource` interface, same status display. There is one helper-based position path for both kinds of plugin, not two.
+- **FR-19.94** **Crash containment** follows FR-19.54, FR-19.55 and FR-19.55b exactly: a helper that ends unexpectedly or does not answer for 5 seconds is ended, the row shows "Stopped after a crash" or "Not responding", the plugin is removed from the enabled list, the voice connection is not interrupted, and the next position source (for example Mumble Link) takes over under the rules of FR-19.63. Nothing restarts by itself (Q5). Helper crashes never reach Mumcord's crash reporting.
+- **FR-19.95** The helper of a Game plugin holds no Mumcord secrets and inherits nothing but its channel (FR-19.55a).
+- **FR-19.96** The in-process host is **retired**: `crates/positional/src/plugins/library.rs` and the plugin host thread go away; after phase D no code path in the Mumcord process opens a Game plugin library. `crates/positional` keeps Mumble Link, the folder list and the list of running programs (`processes.rs`), which the supervisor hands to the helper.
+- **FR-19.97** **One helper per plugin, not one shared helper** (performance decision):
+
+| | One helper per Game plugin (**recommended**) | One shared helper for all Game plugins |
+|---|---|---|
+| Memory | Up to about 20 MiB per enabled plugin (section 9 target); most users enable one to three | About 20 MiB plus the plugins |
+| Processes when positional audio is off | None | None |
+| A plugin crashes | Only that plugin stops; the crash is attributed exactly | All Game plugins stop; which one crashed is unclear |
+| Build cost | None new: the helper already runs one plugin | A new multi-plugin mode in the helper and protocol |
+
+  Recommendation: one per plugin. The memory difference matters only for someone who turns on many plugins at once, and no helper runs at all while positional audio is off.
+- **FR-19.98** Platforms: the helper is already packaged and signed for every desktop platform (section 10). On macOS it carries the entitlement for loading libraries not signed by Mumcord, so plugins from `Mumble.app` load in it; the main app needs nothing new.
+- **FR-19.99** **Beta badge stays.** The Game plugins group keeps its Beta badge and its row in the Beta features card (`GamePluginsGroup.tsx:79`, `BetaFeaturesCard.tsx`), as spec 25 FR-25.41 and #982 say. Phase D is a precondition for Game plugins leaving Beta, not the decision; that decision is taken separately under spec 25's criteria after phase D has shipped.
+
+### 16.5 Migration of current users (phase D3)
+
+Decision for the product owner, with the recommendation in bold:
+
+| Option | What existing users see | Security |
+|---|---|---|
+| **Carry over plugins that were on** | Nothing breaks: plugins they had on keep delivering positions, now in a helper; one information line explains the change | The user already chose exactly this plugin; its code already ran inside Mumcord with more reach than the helper gives it |
+| Ask once per enabled plugin | Positional audio silently stops in their next game until they find the setting and confirm | No information gain: the user cannot judge the file better now than when they turned it on; it teaches clicking through warnings |
+| Turn everything off | Same silent break, worse | — |
+
+**Recommendation: carry over.** It is strictly safer than today on the day of the update (the plugin moves out of Mumcord, and its fingerprint is pinned from then on) and causes no break. The one weakness — a file swapped before the update is carried over — is not new: that file would run today anyway.
+
+- **FR-19.100** On the first start of a version with phase D, once: for every id in the stored list of enabled Game plugins (`enabled_plugins`, `crates/store/src/settings.rs:869-870`) whose file is found under the rules of FR-19.80, Mumcord stores an approval for the file's current fingerprint with the origin "carried over" and keeps the plugin enabled. No dialog is shown. The migration is a new database migration step appended after the existing ones and runs exactly once.
+- **FR-19.101** Not carried over: plugins that were listed but off, files that appear later, and enabled ids whose file is not found at migration time. These stay or become "Needs your confirmation" and follow FR-19.86.
+- **FR-19.102** A carried-over plugin that is **incompatible** or fails to start shows its state as before; nothing else changes for it.
+- **FR-19.103** After the migration the Game plugins group shows a one-time information line, closed with "Got it" and never shown again: "Game plugins now run in their own helper process, so a faulty plugin can no longer close Mumcord. Plugins you had turned on keep working. New plugin files, and files that change, ask for your confirmation first." It is shown only to users who had at least one Game plugin enabled. The CHANGELOG entry (under "Changed") says the same.
+
+### 16.6 UI
+
+The group stays where it is (Settings → Gaming) with its structure (`GamePluginsGroup.tsx:61-104`). Changes:
+
+- Row title and second line as in FR-19.83. The second line shows file name and folder kind, so two plugins with similar ids can be told apart.
+- New states, each with its own screen-reader text: "Needs your confirmation", "Changed since you approved it", "Updated by your Mumble installation", "Stopped after a crash", "Not responding", "Cannot be loaded" (missing system libraries, wrong format, `mumble_init` failed); existing: "Incompatible", "Delivering positions", "Managed under Plugins → Mumble plugins".
+- A details area per row, like the Mumble plugins group: full fingerprint with "Copy", folder path, approval origin ("You confirmed this file", "Carried over from before the update", "Updated by your Mumble installation").
+- The consent dialog of FR-19.88 and the information line of FR-19.103. Dialog rules of section 5 apply (focus trap, Escape, focus returns to the switch).
+- Beta badge, anti-cheat notice and the hint pointing to Mumble plugins stay.
+- Dark and light screenshots of the list in every new state, the dialog and the information line go to `docs/images/screenshots/` with the UI pull request. All new strings in every shipped locale (FR-19.74).
+
+### 16.7 Logging and privacy
+
+FR-19.70 to FR-19.72 apply to Game plugins: log lines name id, fingerprint (first 16 characters), state changes, error codes and counters. Folder paths are logged without the user's home path (shown as `~`). No game positions or program lists are logged.
+
+### 16.8 Data
+
+| Entity | Field | Type | Rules/notes |
+|---|---|---|---|
+| Game plugin approval (new table) | `id` | text | Primary key; FR-19.12 rule |
+| | `path` | text | File the approval was given for |
+| | `sha256` | text | Approved fingerprint |
+| | `origin` | enum | `confirmed`, `carried_over`, `followed_protected_update` |
+| | `approved_at` | timestamp | |
+| | `reported_name`, `reported_version`, `api_version` | text, optional | From the first start with this fingerprint; untrusted, capped (FR-19.22) |
+| | `last_problem` | enum, optional | Incompatible, cannot load, crash, not responding |
+| App settings | `enabled_plugins` | list of ids | Unchanged meaning: which Game plugins the user turned on |
+| App settings | `game_plugins_notice_seen` | boolean | FR-19.103 |
+
+Removing a Game plugin file from disk removes nothing stored; if the same bytes come back, the approval still fits.
+
+### 16.9 Testing
+
+The in-repo Game test plugin (`crates/positional/examples/test_plugin.rs`) gains modes: **load marker** (writes a file from a load-time initialiser, so any loading — not just calling — is visible), **crash in fetch** and **hang in fetch**. Because the helper's environment is an allow-list (FR-19.55a, `crates/mumble-plugins/src/spawn.rs:102`), the test plugin reads its settings, including the game name today taken from `MUMCORD_TEST_PLUGIN_GAME`, from a configuration file next to its library instead of the environment; the allow-list is not widened for tests.
+
+**Automated on Linux** (running client, local test server, test plugin in Mumcord's own `plugins` folder):
+
+- **AC-19.50** Opening Settings → Gaming lists the test plugin under its id with file name and folder kind and the state "Needs your confirmation"; the load-marker file does not exist and no helper process runs.
+- **AC-19.51** Turning it on opens the dialog of FR-19.88 with correct file name, folder, size and SHA-256; focus starts on "Cancel"; "Turn on" is disabled until the checkbox is ticked; "Cancel" leaves it off with no marker file.
+- **AC-19.52** After confirming, with positional audio on and the simulated game running: one helper process runs the plugin; the row title becomes the reported name and the row shows "Delivering positions"; positions are applied (the amended AC-1.32). At no moment of the whole test run does the Mumcord process have the library mapped (checked in `/proc/<pid>/maps`).
+- **AC-19.53** Restart: the plugin is on again without a dialog; while turned off, the row keeps showing the reported name.
+- **AC-19.54** Turning positional audio off ends the helper within 5 seconds; turning it on starts it again.
+- **AC-19.55** One byte of the file changed and Mumcord restarted: "Changed since you approved it", the plugin does not start; confirming again starts it.
+- **AC-19.56** Crash-in-fetch mode: Mumcord stays connected and a second client still hears the first; the row shows "Stopped after a crash", the switch is off, and stays off after a restart; with a bot feeding Mumble Link, the position source falls back to Mumble Link. Hang-in-fetch mode: "Not responding" within 10 seconds, helper gone, Mumcord responsive.
+- **AC-19.57** Migration: a profile written by the previous release with the test plugin enabled and a second test plugin copy present but off. First start of the new version: no dialog, the first plugin delivers positions from a helper, the information line is shown once; the second needs confirmation. A second start shows no information line.
+- **AC-19.58** The protected-folder rule (FR-19.87) is covered by crate tests with the access check replaced by a test double: a changed fingerprint follows automatically only when "not writable by the user" and "not running as administrator" are both true. (E2E cannot create root-owned folders without elevated rights.)
+- **AC-19.59** `--no-mumble-plugins` starts no Game plugin helper; FR-19.62 still holds (AC-19.14's second half); the Beta badge is shown; the log contains no user, channel or program names; dark and light screenshots are committed and the automated accessibility check of the group and dialog passes.
+
+**Manual checklist for Windows and macOS** (added to section 11.2, run per release of phase D):
+
+1. A plugin from the official Mumble install (`Program Files\Mumble` on Windows; `Mumble.app` on macOS) is listed without loading, asks once, then delivers positions in a real game or the test harness from its helper.
+2. Windows: after a Mumble update in `Program Files` the plugin keeps working with "Updated by your Mumble installation". macOS: after a Mumble update the plugin asks again (folder is user-writable).
+3. Upgrade from the previous Mumcord release with a Game plugin enabled: positions keep working without a prompt.
+4. Crash and hang modes of the test plugin leave Mumcord running and connected.
+5. Linux, manually once: a plugin from the distribution's Mumble package, then a package update, behaves as Windows in item 2.
+
+The official game plugins and the `link` plugin of section 11.3, target 1, are the regression targets.
+
+### 16.10 Amended requirements in other specs
+
+- **Spec 01, FR-1.42 (b):** official Mumble game plugins run in helper processes after a one-time confirmation per file; see the note there.
+- **Spec 01, AC-1.32**, amended: the plugin is listed under its file-derived id before it is turned on (the library is not loaded), turning it on asks for confirmation once, and after confirmation the settings show the plugin's reported name as active and positions are applied, with the plugin in a helper process. The E2E test (`e2e/specs/positional/positional.e2e.ts:225`) finds the switch by the id `test_plugin` instead of the reported name before enabling, confirms the dialog, then expects the reported name "Mumcord Test Game" as today.
+- **AC-19.14** ("Game plugins tests still pass unchanged") applies to phases A to C; from phase D on, the amended AC-1.32 applies.
+- **FR-19.60** ("same in-process host") applies to phases A to C only; phase D replaces it with section 16.
+
+### 16.11 Phasing
+
+Each step is a fresh task, verifiable in the running client on Linux. **D1, D2 and D3 ship in the same release**: D1 alone would ask existing users to confirm plugins they already use, and no release may break positional audio for them.
+
+| Step | Task | Covers | Verifiable by |
+|---|---|---|---|
+| D1 | Scan by reading files only (inspector, fingerprint cache); approval table; consent dialog; changed-file and protected-folder rules; new row layout and states; translations; screenshots. Plugins still run in-process after consent in this step | FR-19.80 … 19.90 | AC-19.50, 19.51, 19.55, 19.58 |
+| D2 | Game plugins started through the supervisor in helpers, only while positional audio is on; positions through the FR-19.49 path; crash and hang handling; in-process host removed; test plugin modes and configuration file | FR-19.91 … 19.99 | AC-19.52 … 19.54, 19.56, 19.59; amended AC-1.32 |
+| D3 | One-time migration, information line, CHANGELOG, docs page update, manual checklist | FR-19.100 … 19.103 | AC-19.57; manual checklist of 16.9 |
+
+### 16.12 Open questions (defaults are what building starts on)
+
+- **QD1 – Built-in display names for known upstream plugin files?** Default: **no** (FR-19.83).
+- **QD2 – Follow fingerprint changes automatically in protected Mumble install folders?** Default: **yes** (FR-19.87); macOS normally does not qualify.
+- **QD3 – Should Game plugins require "Allow Mumble plugins"?** Default: **no** (FR-19.90).
+- **QD4 – Does `--no-mumble-plugins` also stop Game plugins?** Default: **yes** (FR-19.90).
+- **QD5 – One helper per Game plugin or one shared?** Default: **one per plugin** (FR-19.97).
+- **QD6 – Carry over plugins that were enabled before the update without a prompt?** Default: **yes**; plugins that were off are not carried over (FR-19.100, FR-19.101).
+- **QD7 – Restart a crashed Game plugin by itself, for example when the game starts again?** Default: **no**, as Q5.
+- **QD8 – Do Game plugins leave Beta with phase D?** Default: **no**; separate decision under spec 25 after phase D has shipped (FR-19.99).

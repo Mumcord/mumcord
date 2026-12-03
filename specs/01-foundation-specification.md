@@ -130,7 +130,7 @@ Mumcord enforces nothing itself; the server's ACLs decide. The client reflects p
 
 ### 4.8 Stage 1c – positional audio
 - **FR-1.41** Positional audio can be enabled in settings (default off). When enabled, voices of people who send positional data in the same game context are placed in 3D around the listener (headphone-optimized panning and distance attenuation, configurable min/max distance).
-- **FR-1.42** Position sources (Q3.9): (a) the **Mumble Link** shared-memory interface used by games and mods; (b) the **official Mumble game plugins**, loaded as plugin libraries via Mumble's plugin interface. Plugins can be enabled individually; a notice explains that some anti-cheat systems may flag memory-reading plugins.
+- **FR-1.42** Position sources (Q3.9): (a) the **Mumble Link** shared-memory interface used by games and mods; (b) the **official Mumble game plugins**, loaded as plugin libraries via Mumble's plugin interface. Plugins can be enabled individually; a notice explains that some anti-cheat systems may flag memory-reading plugins. *Amended by spec 19 section 16 (phase D): plugins are listed without being loaded, each file is confirmed once by fingerprint before it first runs, and enabled plugins run in helper processes outside Mumcord, only while positional audio is on.*
 - **FR-1.43** The settings show which game/plugin is currently delivering positions, so users can tell whether it works.
 
 ### 4.9 Stage 1c – overlay
@@ -407,7 +407,7 @@ Unless stated otherwise: a fresh Mumcord install, a local test server (1.5) runn
 
 **Stage 1c – in-game**
 - **AC-1.31** Enable positional audio; two Bots feed Mumble Link positions (left and right of the listener) → voices are heard from the matching side and get quieter with distance (automated channel-level check; 🎧 manual check).
-- **AC-1.32** Enable an official Mumble game plugin with a test harness simulating the game → settings show the plugin as active and positions are applied.
+- **AC-1.32** Enable an official Mumble game plugin with a test harness simulating the game → settings show the plugin as active and positions are applied. *Amended by spec 19 section 16.10 (phase D): before it is turned on, the plugin is listed under its file-derived id (for example `test_plugin`) with file name and folder, and its library is not loaded; turning it on asks for confirmation once; after confirming, the settings show the name the plugin reports (for example "Mumcord Test Game") as delivering positions, positions are applied, and the plugin runs in a helper process, never inside Mumcord.*
 - **AC-1.33** Enable the overlay → floating window shows the talking Bot's avatar and name while it talks, while a second Bot talking in another channel never appears (QA.60); it stays on top of a borderless-fullscreen app, lets clicks pass through (also on X11: the mouse keeps working in every other window, QA.61), and position/opacity changes are kept after restart.
 - **AC-1.34** On a desktop where on-top isn't guaranteed, settings show the explanation text.
 - **AC-1.34b** With the in-game overlay enabled for a test Vulkan program (Linux) / Direct3D 11 test program (Windows), the talking Bot appears inside the program's frames, also in exclusive fullscreen; with the global setting "On" a program without a per-game entry shows the overlay, a program switched off per game shows nothing, and with "Off" nothing is drawn anywhere; enabling shows the anti-cheat warning; per-game position/opacity are kept after restart.
