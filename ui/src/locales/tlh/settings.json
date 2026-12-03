@@ -450,7 +450,9 @@
     "announcements": "jIH laDwI' maqghachmey",
     "announcementsHint": "wanI'mey laD jIH laDwI'lIj, mu'mey: nuvpu' muv, mej, jatlh je.",
     "skipLinks": "Supmey",
-    "skipLinksHint": "Qorwagh taghDaq rarwI'mey; Tab Da'uyDI' ja'chuq pagh Qum He tetlhDaq SupHa'."
+    "skipLinksHint": "Qorwagh taghDaq rarwI'mey; Tab Da'uyDI' ja'chuq pagh Qum He tetlhDaq SupHa'.",
+    "readAloud": "QInmey jatlh — QInmey wanI'mey je laD Mumcord pat ghogh lo'taHvIS.",
+    "openReadAloud": "QInmey jatlh SeHlaw yIpoSmoH"
   },
   "language": {
     "title": "Hol",
@@ -1094,7 +1096,8 @@
       "global": "QInmey jatlh chu'lu'. {{key}} yIlo'taH 'ej yImev.",
       "focused": "QInmey jatlh chu'lu'. Mumcord tlhopDaq Dachbogh, {{key}} yIlo' 'ej yImev. Hoch Daqvo' leQ yIwIv: SeHlaw → leQmey.",
       "noKey": "QInmey jatlh chu'lu'. mevmeH leQ yIwIv: SeHlaw → leQmey."
-    }
+    },
+    "screenReader": "HaSta laDwI' Qap. QIn Hoch wa'logh neH laD Mumcord, naDev ghogh wIvlu'bogh lo'taHvIS."
   },
   "dnd": {
     "title": "HInuQQo'",

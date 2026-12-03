@@ -5,6 +5,8 @@ import { setReadAloudStatus } from "./readAloudStore";
 export interface ReadAloudCheck {
   /** The system's voices; empty until checked or while unavailable. */
   voices: SpeechVoice[];
+  /** A screen reader is running, as far as the system says (FR-22.45). */
+  screenReader: boolean;
   checking: boolean;
   /** "Check again" (FR-22.48). */
   checkAgain: () => void;
@@ -13,6 +15,7 @@ export interface ReadAloudCheck {
 /** Asks the system for its voices when the caller mounts and on "Check again". */
 export function useReadAloudCheck(enabled = true): ReadAloudCheck {
   const [voices, setVoices] = useState<SpeechVoice[]>([]);
+  const [screenReader, setScreenReader] = useState(false);
   const [round, setRound] = useState(0);
   const [done, setDone] = useState(-1);
 
@@ -25,6 +28,7 @@ export function useReadAloudCheck(enabled = true): ReadAloudCheck {
         (result) => {
           if (!active) return;
           setVoices(result.voices);
+          setScreenReader(result.screenReader);
           setReadAloudStatus(result.status);
         },
         (error: unknown) => {
@@ -42,5 +46,5 @@ export function useReadAloudCheck(enabled = true): ReadAloudCheck {
   const checkAgain = useCallback(() => {
     setRound((r) => r + 1);
   }, []);
-  return { voices, checking: enabled && done !== round, checkAgain };
+  return { voices, screenReader, checking: enabled && done !== round, checkAgain };
 }

@@ -454,7 +454,9 @@
     "announcements": "Skärmläsarmeddelanden",
     "announcementsHint": "Din skärmläsare läser upp händelser som att personer går med, lämnar eller börjar prata.",
     "skipLinks": "Hopplänkar",
-    "skipLinksHint": "Länkar i början av fönstret som hoppar direkt till chatten eller kanallistan när du trycker på Tab."
+    "skipLinksHint": "Länkar i början av fönstret som hoppar direkt till chatten eller kanallistan när du trycker på Tab.",
+    "readAloud": "Uppläsning — Mumcord kan läsa upp meddelanden och händelser med en systemröst.",
+    "openReadAloud": "Öppna inställningar för uppläsning"
   },
   "language": {
     "title": "Språk",
@@ -1103,7 +1105,8 @@
       "global": "Uppläsning är på. Stoppa den när du vill med {{key}}.",
       "focused": "Uppläsning är på. Stoppa den när du vill med {{key}} medan Mumcord är i förgrunden. Välj en tangent som fungerar överallt under Inställningar → Kortkommandon.",
       "noKey": "Uppläsning är på. Välj en tangent för att stoppa den under Inställningar → Kortkommandon."
-    }
+    },
+    "screenReader": "En skärmläsare körs. Mumcord läser varje meddelande bara en gång, med rösten som väljs här."
   },
   "dnd": {
     "title": "Stör ej",

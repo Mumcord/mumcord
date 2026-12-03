@@ -454,7 +454,9 @@
     "announcements": "Screen reader announcements",
     "announcementsHint": "Your screen reader reads out events such as people joining, leaving or starting to talk.",
     "skipLinks": "Skip links",
-    "skipLinksHint": "Links at the start of the window that jump straight to the chat or the channel list when you press Tab."
+    "skipLinksHint": "Links at the start of the window that jump straight to the chat or the channel list when you press Tab.",
+    "readAloud": "Read aloud — Mumcord can read messages and events with a system voice.",
+    "openReadAloud": "Open Read aloud settings"
   },
   "language": {
     "title": "Language",
@@ -1103,7 +1105,8 @@
       "global": "Read aloud is on. Stop it any time with {{key}}.",
       "focused": "Read aloud is on. Stop it any time with {{key}} while Mumcord is in front. Set a key that works everywhere in Settings → Hotkeys.",
       "noKey": "Read aloud is on. Set a key to stop it in Settings → Hotkeys."
-    }
+    },
+    "screenReader": "A screen reader is running. Mumcord reads each message only once, with the voice chosen here."
   },
   "dnd": {
     "title": "Do Not Disturb",

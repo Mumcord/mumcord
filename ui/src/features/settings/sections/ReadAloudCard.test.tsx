@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockApi, setApi, type MockApi, type Settings } from "../../../api";
 import { chooseOption, optionLabels } from "../../../components/SelectTestUtils";
@@ -92,6 +92,25 @@ describe("ReadAloudCard", () => {
     ]);
   });
 
+  it("says when a screen reader runs, and not otherwise (FR-22.45)", async () => {
+    const hint =
+      "A screen reader is running. Mumcord reads each message only once, with the voice chosen here.";
+    const check = vi.spyOn(api, "readAloudCheck");
+    render(<ReadAloudCard settings={settings} update={vi.fn()} />);
+    await waitFor(() => {
+      expect(check).toHaveBeenCalled();
+    });
+    expect(screen.queryByText(hint)).toBeNull();
+    check.mockResolvedValue({
+      status: { availability: "available", silenced: null, speaking: null, waiting: [] },
+      voices: [],
+      screenReader: true,
+    });
+    cleanup();
+    render(<ReadAloudCard settings={settings} update={vi.fn()} />);
+    expect(await screen.findByText(hint)).toBeVisible();
+  });
+
   it("disables the two chat options while only mentions are read, keeping their values", () => {
     const readAloud = { ...settings.readAloud, mentionsOnly: true, privateMessages: false };
     render(<ReadAloudCard settings={{ ...settings, readAloud }} update={vi.fn()} />);
@@ -154,14 +173,17 @@ describe("ReadAloudCard", () => {
       .mockResolvedValueOnce({
         status: { availability: "notInstalled", silenced: null, speaking: null, waiting: [] },
         voices: [],
+        screenReader: false,
       })
       .mockResolvedValueOnce({
         status: { availability: "noVoice", silenced: null, speaking: null, waiting: [] },
         voices: [],
+        screenReader: false,
       })
       .mockResolvedValue({
         status: { availability: "available", silenced: null, speaking: null, waiting: [] },
         voices: [],
+        screenReader: false,
       });
     render(<ReadAloudCard settings={settings} update={vi.fn()} />);
     expect(await screen.findByText(/Speech Dispatcher\), which was not found/)).toBeVisible();

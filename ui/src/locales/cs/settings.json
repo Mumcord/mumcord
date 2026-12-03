@@ -462,7 +462,9 @@
     "announcements": "Hlášení pro čtečku obrazovky",
     "announcementsHint": "Tvoje čtečka obrazovky přečte události, jako když se lidé připojí, odejdou nebo začnou mluvit.",
     "skipLinks": "Rychlé odkazy",
-    "skipLinksHint": "Odkazy na začátku okna, které po stisku Tab skočí rovnou na chat nebo seznam kanálů."
+    "skipLinksHint": "Odkazy na začátku okna, které po stisku Tab skočí rovnou na chat nebo seznam kanálů.",
+    "readAloud": "Čtení nahlas — Mumcord umí číst zprávy a události systémovým hlasem.",
+    "openReadAloud": "Otevřít nastavení čtení nahlas"
   },
   "language": {
     "title": "Jazyk",
@@ -1121,7 +1123,8 @@
       "global": "Čtení nahlas je zapnuté. Kdykoli ho zastavíš klávesou {{key}}.",
       "focused": "Čtení nahlas je zapnuté. Kdykoli ho zastavíš klávesou {{key}}, když je Mumcord v popředí. Klávesu, která funguje všude, nastavíš v Nastavení → Klávesové zkratky.",
       "noKey": "Čtení nahlas je zapnuté. Klávesu pro zastavení nastavíš v Nastavení → Klávesové zkratky."
-    }
+    },
+    "screenReader": "Běží čtečka obrazovky. Mumcord přečte každou zprávu jen jednou, hlasem zvoleným zde."
   },
   "dnd": {
     "title": "Nerušit",

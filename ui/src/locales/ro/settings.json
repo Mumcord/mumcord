@@ -458,7 +458,9 @@
     "announcements": "Anunțuri pentru cititorul de ecran",
     "announcementsHint": "Cititorul de ecran anunță evenimente precum persoane care intră, ies sau încep să vorbească.",
     "skipLinks": "Linkuri de salt",
-    "skipLinksHint": "Linkuri la începutul ferestrei care sar direct la chat sau la lista de canale când apeși Tab."
+    "skipLinksHint": "Linkuri la începutul ferestrei care sar direct la chat sau la lista de canale când apeși Tab.",
+    "readAloud": "Citire cu voce tare — Mumcord poate citi mesaje și evenimente cu o voce a sistemului.",
+    "openReadAloud": "Deschide setările de citire cu voce tare"
   },
   "language": {
     "title": "Limbă",
@@ -1112,7 +1114,8 @@
       "global": "Citirea cu voce tare e pornită. Oprește-o oricând cu {{key}}.",
       "focused": "Citirea cu voce tare e pornită. Oprește-o oricând cu {{key}} cât timp Mumcord e în față. Setează o tastă care merge peste tot în Setări → Comenzi rapide.",
       "noKey": "Citirea cu voce tare e pornită. Setează o tastă pentru oprire în Setări → Comenzi rapide."
-    }
+    },
+    "screenReader": "Rulează un cititor de ecran. Mumcord citește fiecare mesaj o singură dată, cu vocea aleasă aici."
   },
   "dnd": {
     "title": "Nu deranja",

@@ -454,7 +454,9 @@
     "announcements": "Ekraanilugeja teated",
     "announcementsHint": "Sinu ekraanilugeja loeb ette sündmused, nagu inimeste liitumine, lahkumine või rääkima hakkamine.",
     "skipLinks": "Vahelejätmislingid",
-    "skipLinksHint": "Akna alguses olevad lingid, mis viivad Tab-klahvi vajutades otse vestlusesse või kanalite loendisse."
+    "skipLinksHint": "Akna alguses olevad lingid, mis viivad Tab-klahvi vajutades otse vestlusesse või kanalite loendisse.",
+    "readAloud": "Ettelugemine — Mumcord saab sõnumeid ja sündmusi süsteemihäälega ette lugeda.",
+    "openReadAloud": "Ava ettelugemise seaded"
   },
   "language": {
     "title": "Keel",
@@ -1103,7 +1105,8 @@
       "global": "Ettelugemine on sees. Peata see igal ajal klahviga {{key}}.",
       "focused": "Ettelugemine on sees. Peata see igal ajal klahviga {{key}}, kui Mumcord on esiplaanil. Klahvi, mis töötab kõikjal, saad määrata jaotises Seaded → Kiirklahvid.",
       "noKey": "Ettelugemine on sees. Määra peatamiseks klahv jaotises Seaded → Kiirklahvid."
-    }
+    },
+    "screenReader": "Ekraanilugeja töötab. Mumcord loeb iga sõnumi ette ainult üks kord, siin valitud häälega."
   },
   "dnd": {
     "title": "Ära sega",

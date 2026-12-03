@@ -466,7 +466,9 @@
     "announcements": "Annunċji għall-qarrej tal-iskrin",
     "announcementsHint": "Il-qarrej tal-iskrin tiegħek jaqra avvenimenti bħal persuni li jingħaqdu, jitilqu jew jibdew jitkellmu.",
     "skipLinks": "Links biex taqbeż",
-    "skipLinksHint": "Links fil-bidu tat-tieqa li jaqbżu direttament għaċ-chat jew il-lista tal-kanali meta tagħfas Tab."
+    "skipLinksHint": "Links fil-bidu tat-tieqa li jaqbżu direttament għaċ-chat jew il-lista tal-kanali meta tagħfas Tab.",
+    "readAloud": "Qari b’leħen għoli — Mumcord jista’ jaqra messaġġi u avvenimenti b’leħen tas-sistema.",
+    "openReadAloud": "Iftaħ is-settings tal-qari b’leħen għoli"
   },
   "language": {
     "title": "Lingwa",
@@ -1130,7 +1132,8 @@
       "global": "Il-qari b’leħen għoli mixgħul. Waqqfu meta trid b’{{key}}.",
       "focused": "Il-qari b’leħen għoli mixgħul. Waqqfu meta trid b’{{key}} waqt li Mumcord ikun quddiem. Agħżel buttuna li taħdem kullimkien f’Settings → Shortcuts.",
       "noKey": "Il-qari b’leħen għoli mixgħul. Agħżel buttuna biex twaqqfu f’Settings → Shortcuts."
-    }
+    },
+    "screenReader": "Qed jaħdem screen reader. Mumcord jaqra kull messaġġ darba biss, bil-leħen magħżul hawn."
   },
   "dnd": {
     "title": "Tiddisturbax",

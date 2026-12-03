@@ -458,7 +458,9 @@
     "announcements": "Ekrāna lasītāja paziņojumi",
     "announcementsHint": "Tavs ekrāna lasītājs nolasa notikumus, piemēram, kad cilvēki pievienojas, aiziet vai sāk runāt.",
     "skipLinks": "Izlaišanas saites",
-    "skipLinksHint": "Saites loga sākumā, kas pēc Tab nospiešanas pārlec tieši uz tērzēšanu vai kanālu sarakstu."
+    "skipLinksHint": "Saites loga sākumā, kas pēc Tab nospiešanas pārlec tieši uz tērzēšanu vai kanālu sarakstu.",
+    "readAloud": "Lasīšana skaļi — Mumcord var nolasīt ziņas un notikumus ar sistēmas balsi.",
+    "openReadAloud": "Atvērt lasīšanas skaļi iestatījumus"
   },
   "language": {
     "title": "Valoda",
@@ -1112,7 +1114,8 @@
       "global": "Lasīšana skaļi ir ieslēgta. Aptur to jebkurā brīdī ar {{key}}.",
       "focused": "Lasīšana skaļi ir ieslēgta. Aptur to jebkurā brīdī ar {{key}}, kamēr Mumcord ir priekšplānā. Taustiņu, kas strādā visur, iestati sadaļā Iestatījumi → Īsinājumtaustiņi.",
       "noKey": "Lasīšana skaļi ir ieslēgta. Apturēšanas taustiņu iestati sadaļā Iestatījumi → Īsinājumtaustiņi."
-    }
+    },
+    "screenReader": "Darbojas ekrāna lasītājs. Mumcord katru ziņu nolasa tikai vienreiz, ar šeit izvēlēto balsi."
   },
   "dnd": {
     "title": "Netraucēt",

@@ -33,7 +33,7 @@ function primary(tag: string): string {
 export function ReadAloudCard({ settings, update }: SettingsSectionProps) {
   const { t, i18n } = useTranslation("settings");
   const { t: tSpeech } = useTranslation("speech");
-  const { voices, checking, checkAgain } = useReadAloudCheck();
+  const { voices, screenReader, checking, checkAgain } = useReadAloudCheck();
   const { availability } = useReadAloudStatus();
   const info = useAppInfo();
   const id = useId();
@@ -56,6 +56,9 @@ export function ReadAloudCard({ settings, update }: SettingsSectionProps) {
       }
     >
       <p className="settings-hint">{t("readAloud.intro")}</p>
+      {screenReader && (
+        <p className="settings-hint read-aloud__screen-reader">{t("readAloud.screenReader")}</p>
+      )}
       <div className="read-aloud__main">
         <Switch
           label={t("readAloud.switch")}

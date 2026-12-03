@@ -458,7 +458,9 @@
     "announcements": "Avisos del lector de pantalla",
     "announcementsHint": "Tu lector de pantalla anuncia eventos como cuando alguien entra, sale o empieza a hablar.",
     "skipLinks": "Enlaces de salto",
-    "skipLinksHint": "Enlaces al principio de la ventana que, con la tecla Tab, saltan directamente al chat o a la lista de canales."
+    "skipLinksHint": "Enlaces al principio de la ventana que, con la tecla Tab, saltan directamente al chat o a la lista de canales.",
+    "readAloud": "Lectura en voz alta — Mumcord puede leer mensajes y eventos con una voz del sistema.",
+    "openReadAloud": "Abrir ajustes de lectura en voz alta"
   },
   "language": {
     "title": "Idioma",
@@ -1112,7 +1114,8 @@
       "global": "La lectura en voz alta está activada. Detenla cuando quieras con {{key}}.",
       "focused": "La lectura en voz alta está activada. Detenla cuando quieras con {{key}} mientras Mumcord esté en primer plano. Elige una tecla que funcione en todas partes en Ajustes → Atajos.",
       "noKey": "La lectura en voz alta está activada. Elige una tecla para detenerla en Ajustes → Atajos."
-    }
+    },
+    "screenReader": "Hay un lector de pantalla en marcha. Mumcord lee cada mensaje una sola vez, con la voz elegida aquí."
   },
   "dnd": {
     "title": "No molestar",

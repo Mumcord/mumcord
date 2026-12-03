@@ -454,7 +454,9 @@
     "announcements": "Meddelelser til skærmlæser",
     "announcementsHint": "Din skærmlæser læser begivenheder op, som når nogen kommer, går eller begynder at tale.",
     "skipLinks": "Spring over-links",
-    "skipLinksHint": "Links i begyndelsen af vinduet, der hopper direkte til chatten eller kanallisten, når du trykker på Tab."
+    "skipLinksHint": "Links i begyndelsen af vinduet, der hopper direkte til chatten eller kanallisten, når du trykker på Tab.",
+    "readAloud": "Højtlæsning — Mumcord kan læse beskeder og begivenheder op med en systemstemme.",
+    "openReadAloud": "Åbn indstillinger for højtlæsning"
   },
   "language": {
     "title": "Sprog",
@@ -1103,7 +1105,8 @@
       "global": "Højtlæsning er slået til. Stop den når som helst med {{key}}.",
       "focused": "Højtlæsning er slået til. Stop den når som helst med {{key}}, mens Mumcord er forrest. Vælg en tast, der virker overalt, under Indstillinger → Genveje.",
       "noKey": "Højtlæsning er slået til. Vælg en tast til at stoppe den under Indstillinger → Genveje."
-    }
+    },
+    "screenReader": "En skærmlæser kører. Mumcord læser hver besked kun én gang, med stemmen valgt her."
   },
   "dnd": {
     "title": "Forstyr ikke",

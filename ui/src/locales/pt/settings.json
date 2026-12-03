@@ -458,7 +458,9 @@
     "announcements": "Anúncios para leitores de ecrã",
     "announcementsHint": "O teu leitor de ecrã lê eventos como pessoas a entrar, a sair ou a começar a falar.",
     "skipLinks": "Ligações de salto",
-    "skipLinksHint": "Ligações no início da janela que saltam diretamente para o chat ou para a lista de canais quando premes Tab."
+    "skipLinksHint": "Ligações no início da janela que saltam diretamente para o chat ou para a lista de canais quando premes Tab.",
+    "readAloud": "Ler em voz alta — o Mumcord pode ler mensagens e eventos com uma voz do sistema.",
+    "openReadAloud": "Abrir definições de ler em voz alta"
   },
   "language": {
     "title": "Idioma",
@@ -1112,7 +1114,8 @@
       "global": "Ler em voz alta está ligado. Para-o quando quiseres com {{key}}.",
       "focused": "Ler em voz alta está ligado. Para-o quando quiseres com {{key}} enquanto o Mumcord estiver à frente. Define uma tecla que funcione em todo o lado em Definições → Atalhos.",
       "noKey": "Ler em voz alta está ligado. Define uma tecla para o parar em Definições → Atalhos."
-    }
+    },
+    "screenReader": "Está a correr um leitor de ecrã. O Mumcord lê cada mensagem só uma vez, com a voz escolhida aqui."
   },
   "dnd": {
     "title": "Não incomodar",

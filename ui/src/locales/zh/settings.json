@@ -450,7 +450,9 @@
     "announcements": "屏幕阅读器播报",
     "announcementsHint": "你的屏幕阅读器会播报诸如人员加入、离开或开始说话等事件。",
     "skipLinks": "跳转链接",
-    "skipLinksHint": "窗口开头的链接，按 Tab 时可直接跳转到聊天或频道列表。"
+    "skipLinksHint": "窗口开头的链接，按 Tab 时可直接跳转到聊天或频道列表。",
+    "readAloud": "朗读 — Mumcord 可以用系统语音朗读消息和事件。",
+    "openReadAloud": "打开朗读设置"
   },
   "language": {
     "title": "语言",
@@ -1094,7 +1096,8 @@
       "global": "朗读已开启。随时按 {{key}} 停止。",
       "focused": "朗读已开启。Mumcord 在前台时，随时按 {{key}} 停止。可在“设置 → 快捷键”中设置一个在任何地方都能用的按键。",
       "noKey": "朗读已开启。请在“设置 → 快捷键”中设置一个停止按键。"
-    }
+    },
+    "screenReader": "检测到屏幕阅读器正在运行。Mumcord 每条消息只读一次，使用这里选择的语音。"
   },
   "dnd": {
     "title": "勿扰模式",

@@ -458,7 +458,9 @@
     "announcements": "Najave čitača zaslona",
     "announcementsHint": "Tvoj čitač zaslona čita događaje poput ulaska, izlaska ili početka govora drugih osoba.",
     "skipLinks": "Brze poveznice",
-    "skipLinksHint": "Poveznice na početku prozora koje pritiskom na Tab skaču izravno na chat ili popis kanala."
+    "skipLinksHint": "Poveznice na početku prozora koje pritiskom na Tab skaču izravno na chat ili popis kanala.",
+    "readAloud": "Čitanje naglas — Mumcord može čitati poruke i događaje glasom sustava.",
+    "openReadAloud": "Otvori postavke čitanja naglas"
   },
   "language": {
     "title": "Jezik",
@@ -1112,7 +1114,8 @@
       "global": "Čitanje naglas je uključeno. Zaustavi ga bilo kada tipkom {{key}}.",
       "focused": "Čitanje naglas je uključeno. Zaustavi ga bilo kada tipkom {{key}} dok je Mumcord u prvom planu. Tipku koja radi svugdje postavi u Postavke → Prečaci.",
       "noKey": "Čitanje naglas je uključeno. Tipku za zaustavljanje postavi u Postavke → Prečaci."
-    }
+    },
+    "screenReader": "Čitač zaslona je pokrenut. Mumcord čita svaku poruku samo jednom, glasom odabranim ovdje."
   },
   "dnd": {
     "title": "Ne ometaj",

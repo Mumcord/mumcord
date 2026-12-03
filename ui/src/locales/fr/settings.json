@@ -458,7 +458,9 @@
     "announcements": "Annonces du lecteur d’écran",
     "announcementsHint": "Ton lecteur d’écran annonce des événements comme l’arrivée, le départ ou la prise de parole de quelqu’un.",
     "skipLinks": "Liens d’accès rapide",
-    "skipLinksHint": "Liens au début de la fenêtre qui mènent directement au chat ou à la liste des salons quand tu appuies sur Tab."
+    "skipLinksHint": "Liens au début de la fenêtre qui mènent directement au chat ou à la liste des salons quand tu appuies sur Tab.",
+    "readAloud": "Lecture à voix haute — Mumcord peut lire les messages et les événements avec une voix du système.",
+    "openReadAloud": "Ouvrir les paramètres de lecture à voix haute"
   },
   "language": {
     "title": "Langue",
@@ -1112,7 +1114,8 @@
       "global": "La lecture à voix haute est activée. Arrête-la à tout moment avec {{key}}.",
       "focused": "La lecture à voix haute est activée. Arrête-la à tout moment avec {{key}} tant que Mumcord est au premier plan. Choisis une touche qui marche partout dans Paramètres → Raccourcis.",
       "noKey": "La lecture à voix haute est activée. Choisis une touche pour l’arrêter dans Paramètres → Raccourcis."
-    }
+    },
+    "screenReader": "Un lecteur d’écran est actif. Mumcord lit chaque message une seule fois, avec la voix choisie ici."
   },
   "dnd": {
     "title": "Ne pas déranger",

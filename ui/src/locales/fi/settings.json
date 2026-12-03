@@ -454,7 +454,9 @@
     "announcements": "Ruudunlukijan ilmoitukset",
     "announcementsHint": "Ruudunlukijasi lukee ääneen tapahtumia, kuten henkilöiden liittymisen, poistumisen tai puhumisen aloittamisen.",
     "skipLinks": "Ohituslinkit",
-    "skipLinksHint": "Linkit ikkunan alussa, jotka vievät suoraan chattiin tai kanavalistaan, kun painat Tab-näppäintä."
+    "skipLinksHint": "Linkit ikkunan alussa, jotka vievät suoraan chattiin tai kanavalistaan, kun painat Tab-näppäintä.",
+    "readAloud": "Ääneen lukeminen — Mumcord voi lukea viestit ja tapahtumat järjestelmän äänellä.",
+    "openReadAloud": "Avaa ääneen lukemisen asetukset"
   },
   "language": {
     "title": "Kieli",
@@ -1103,7 +1105,8 @@
       "global": "Ääneen lukeminen on päällä. Lopeta se milloin tahansa näppäimellä {{key}}.",
       "focused": "Ääneen lukeminen on päällä. Lopeta se milloin tahansa näppäimellä {{key}}, kun Mumcord on edessä. Kaikkialla toimivan näppäimen voit asettaa kohdassa Asetukset → Pikanäppäimet.",
       "noKey": "Ääneen lukeminen on päällä. Aseta lopettamiseen näppäin kohdassa Asetukset → Pikanäppäimet."
-    }
+    },
+    "screenReader": "Näytönlukuohjelma on käynnissä. Mumcord lukee jokaisen viestin vain kerran, tässä valitulla äänellä."
   },
   "dnd": {
     "title": "Älä häiritse",
