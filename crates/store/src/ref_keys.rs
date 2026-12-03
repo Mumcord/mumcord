@@ -1,7 +1,9 @@
-//! Reference keys of channel messages (spec 16 FR-16.24): history sync v2 points at a message
-//! by a 16-byte key over its channel, sender and text instead of an id. The engine owns the
-//! key's definition and registers the function here, because this crate cannot depend on the
-//! engine; the store keeps the key next to each channel message and finds messages by it.
+//! Reference keys of chat messages (spec 16 FR-16.24, spec 21 FR-21.11): history sync v2 and
+//! message changes point at a message by a 16-byte key over its conversation, sender and text
+//! instead of an id. The engine owns the key's definition and registers the function here,
+//! because this crate cannot depend on the engine; the store keeps the key next to each
+//! message and finds messages by it. Private chats have a key only so their messages can be
+//! edited and deleted; history sync never shares or references them.
 
 use rusqlite::{OptionalExtension, params};
 
@@ -10,9 +12,14 @@ use crate::error::Result;
 use crate::history::{ChatMessage, Conversation, NewChatMessage, message_from_row};
 use crate::servers::ServerId;
 
-/// Computes the reference key of a channel message from its channel key, sender and body.
+/// What stands for the conversation in the reference key of a private message (FR-21.11):
+/// which chat is meant follows from who sends a change and to whom.
+pub const PRIVATE_REF_PART: &str = "private";
+
+/// Computes the reference key of a message from its conversation part (the channel key, or
+/// [`PRIVATE_REF_PART`]), sender and body.
 pub type RefKeyFn = fn(
-    channel_key: &str,
+    conversation_part: &str,
     sender_name: &str,
     sender_cert_hash: Option<&str>,
     body: &str,
@@ -25,35 +32,31 @@ const MAX_BY_REF: u32 = 8;
 /// What the key of a stored row is computed from.
 struct Unkeyed {
     id: i64,
-    channel_key: String,
+    conversation: Conversation,
     sender_name: String,
     sender_cert_hash: Option<String>,
     body: String,
 }
 
 impl Store {
-    /// Registers the function that computes reference keys. From then on every stored channel
-    /// message gets its key; without it no keys are stored and nothing is filled.
+    /// Registers the function that computes reference keys. From then on every stored message
+    /// gets its key; without it no keys are stored and nothing is filled.
     pub fn set_ref_key_fn(&self, f: RefKeyFn) {
         self.ref_key_fn.set(Some(f));
     }
 
-    /// The reference key to store with `message`: `None` for private chats, which history
-    /// sync never references, and while no function is registered.
+    /// The reference key to store with `message`; `None` while no function is registered.
     pub(crate) fn ref_key_of(&self, message: &NewChatMessage) -> Option<[u8; 16]> {
         let f = self.ref_key_fn.get()?;
-        match &message.conversation {
-            Conversation::Channel(key) => Some(f(
-                key,
-                &message.sender_name,
-                message.sender_cert_hash.as_deref(),
-                &message.body,
-            )),
-            Conversation::Private(_) => None,
-        }
+        Some(f(
+            ref_part(&message.conversation),
+            &message.sender_name,
+            message.sender_cert_hash.as_deref(),
+            &message.body,
+        ))
     }
 
-    /// Gives up to `limit` channel messages from before the key existed their reference key
+    /// Gives up to `limit` messages from before the key existed their reference key
     /// and returns how many; 0 when none are left or no function is registered. Meant to be
     /// called in small batches (spec 12 write rules), each one a short transaction.
     pub fn fill_ref_keys(&self, limit: u32) -> Result<usize> {
@@ -69,10 +72,12 @@ impl Store {
              LIMIT 1",
         )?;
         let mut unkeyed = self.conn.prepare(
-            "SELECT id, conversation_key, sender_name, sender_cert_hash, body FROM chat_message
-             WHERE server_id = ?1 AND conversation_kind = 'channel' AND conversation_key = ?2
-               AND ref_key IS NULL
-             LIMIT ?3",
+            // A deleted message has no text and so no key (spec 21): it is never filled.
+            "SELECT id, conversation_kind, conversation_key, sender_name, sender_cert_hash, body
+             FROM chat_message
+             WHERE server_id = ?1 AND conversation_kind = ?2 AND conversation_key = ?3
+               AND ref_key IS NULL AND deleted_at IS NULL
+             LIMIT ?4",
         )?;
         let mut rows: Vec<Unkeyed> = Vec::new();
         let mut after: (ServerId, String, String) = (ServerId::MIN, String::new(), String::new());
@@ -86,11 +91,9 @@ impl Store {
                 break;
             };
             after = conversation;
-            if after.1 != "channel" {
-                continue;
-            }
             let left = limit as usize - rows.len();
-            let batch = unkeyed.query_map(params![after.0, after.2, left as i64], unkeyed_row)?;
+            let batch =
+                unkeyed.query_map(params![after.0, after.1, after.2, left as i64], unkeyed_row)?;
             rows.extend(batch.collect::<rusqlite::Result<Vec<_>>>()?);
         }
         self.store_keys(f, &rows)
@@ -106,19 +109,21 @@ impl Store {
         from: UnixMillis,
         to: UnixMillis,
     ) -> Result<usize> {
-        let (Some(f), Conversation::Channel(key)) = (self.ref_key_fn.get(), conversation) else {
+        let Some(f) = self.ref_key_fn.get() else {
             return Ok(0);
         };
+        let (kind, key) = conversation.parts();
         let rows = self
             .conn
             .prepare(
-                "SELECT id, conversation_key, sender_name, sender_cert_hash, body
+                "SELECT id, conversation_kind, conversation_key, sender_name, sender_cert_hash,
+                        body
                  FROM chat_message
-                 WHERE server_id = ?1 AND conversation_kind = 'channel'
-                   AND conversation_key = ?2 AND sent_at >= ?3 AND sent_at < ?4
-                   AND ref_key IS NULL",
+                 WHERE server_id = ?1 AND conversation_kind = ?2
+                   AND conversation_key = ?3 AND sent_at >= ?4 AND sent_at < ?5
+                   AND ref_key IS NULL AND deleted_at IS NULL",
             )?
-            .query_map(params![server, key, from, to], unkeyed_row)?
+            .query_map(params![server, kind, key, from, to], unkeyed_row)?
             .collect::<rusqlite::Result<Vec<_>>>()?;
         self.store_keys(f, &rows)
     }
@@ -132,7 +137,7 @@ impl Store {
             let mut stmt = tx.prepare("UPDATE chat_message SET ref_key = ?2 WHERE id = ?1")?;
             for row in rows {
                 let key = f(
-                    &row.channel_key,
+                    ref_part(&row.conversation),
                     &row.sender_name,
                     row.sender_cert_hash.as_deref(),
                     &row.body,
@@ -181,13 +186,21 @@ impl Store {
     }
 }
 
+/// The conversation part of a reference key.
+pub(crate) fn ref_part(conversation: &Conversation) -> &str {
+    match conversation {
+        Conversation::Channel(key) => key,
+        Conversation::Private(_) => PRIVATE_REF_PART,
+    }
+}
+
 fn unkeyed_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Unkeyed> {
     Ok(Unkeyed {
         id: row.get(0)?,
-        channel_key: row.get(1)?,
-        sender_name: row.get(2)?,
-        sender_cert_hash: row.get(3)?,
-        body: row.get(4)?,
+        conversation: Conversation::from_parts(&row.get::<_, String>(1)?, row.get(2)?)?,
+        sender_name: row.get(3)?,
+        sender_cert_hash: row.get(4)?,
+        body: row.get(5)?,
     })
 }
 
@@ -227,9 +240,8 @@ mod tests {
     }
 
     fn key_of(message: &NewChatMessage) -> [u8; 16] {
-        let (_, key) = message.conversation.parts();
         test_key(
-            key,
+            ref_part(&message.conversation),
             &message.sender_name,
             message.sender_cert_hash.as_deref(),
             &message.body,
@@ -325,7 +337,7 @@ mod tests {
     }
 
     #[test]
-    fn private_messages_never_get_a_key() {
+    fn private_messages_get_a_key_with_the_fixed_conversation_part() {
         let (_dir, store) = temp_store();
         store.set_ref_key_fn(test_key);
         let id = server(&store, "Test");
@@ -334,22 +346,43 @@ mod tests {
             .insert_message(id, &msg(private.clone(), 1, "hi"))
             .expect("live")
             .expect("id");
-        let synced = store
-            .insert_synced_message(id, &msg(private.clone(), 2, "ho"), "Bob")
-            .expect("synced")
+        let expected = test_key(PRIVATE_REF_PART, "Alice", Some("aa"), "hi");
+        assert_eq!(stored_key(&store, live), Some(expected.to_vec()));
+        // The partner is not part of the key: the same text to someone else has the same one.
+        let other = store
+            .insert_message(id, &msg(Conversation::Private("cc".into()), 1, "hi"))
+            .expect("other")
             .expect("id");
-        assert_eq!(stored_key(&store, live), None);
-        assert_eq!(stored_key(&store, synced), None);
+        assert_eq!(stored_key(&store, other), Some(expected.to_vec()));
         store.set_message_body(live, "hi!").expect("body");
-        assert_eq!(stored_key(&store, live), None);
-        assert_eq!(store.fill_ref_keys(10).expect("fill"), 0);
+        assert_eq!(
+            stored_key(&store, live),
+            Some(test_key(PRIVATE_REF_PART, "Alice", Some("aa"), "hi!").to_vec())
+        );
+        let found = store
+            .messages_by_ref(id, &private, &expected, 0, 10)
+            .expect("by ref");
+        assert!(found.is_empty(), "the edited row has a new key");
+    }
+
+    #[test]
+    fn the_fills_cover_private_chats() {
+        let private = Conversation::Private("bb".into());
+        let rows = [
+            msg(private.clone(), 1, "one"),
+            msg(private.clone(), 5, "two"),
+            msg(Conversation::Private("cc".into()), 1, "three"),
+        ];
+        let (_dir, store, id, ids) = store_with_old_rows(&rows);
         assert_eq!(
             store
-                .fill_ref_keys_between(id, &private, 0, 10)
-                .expect("fill"),
-            0
+                .fill_ref_keys_between(id, &private, 0, 5)
+                .expect("range"),
+            1
         );
-        assert_eq!(unkeyed_count(&store), 2);
+        assert_eq!(stored_key(&store, ids[0]), Some(key_of(&rows[0]).to_vec()));
+        assert_eq!(store.fill_ref_keys(10).expect("fill"), 2);
+        assert_eq!(unkeyed_count(&store), 0);
     }
 
     #[test]
@@ -384,12 +417,11 @@ mod tests {
 
         assert_eq!(store.fill_ref_keys(4).expect("first"), 4);
         assert_eq!(unkeyed_count(&store), 3);
-        assert_eq!(store.fill_ref_keys(4).expect("second"), 2);
+        assert_eq!(store.fill_ref_keys(4).expect("second"), 3);
         assert_eq!(store.fill_ref_keys(4).expect("done"), 0);
-        for (row, message) in ids.iter().zip(&rows).take(5) {
+        for (row, message) in ids.iter().zip(&rows) {
             assert_eq!(stored_key(&store, *row), Some(key_of(message).to_vec()));
         }
-        assert_eq!(stored_key(&store, ids[5]), None, "private stays empty");
         assert_eq!(stored_key(&store, far_id), Some(key_of(&far).to_vec()));
         assert_eq!(store.messages(id, &lobby(), 10).expect("kept").len(), 3);
     }

@@ -169,7 +169,7 @@ impl Store {
 
     /// The server whose messages make up `conversation` on `server`; `None` for a private chat
     /// with a friend, which is linked across servers by certificate hash (FR-1.65).
-    fn history_scope(
+    pub(crate) fn history_scope(
         &self,
         server: ServerId,
         conversation: &Conversation,
@@ -205,7 +205,6 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
-    /// Number of stored messages in a conversation newer than `since` (unread badges).
     /// Up to `limit` messages of a conversation older than message `before` (by send time,
     /// then id), oldest first. Used to page backwards through history.
     pub fn messages_before(
@@ -258,6 +257,8 @@ impl Store {
             .optional()?)
     }
 
+    /// Number of stored messages in a conversation newer than `since` (unread badges). A
+    /// deleted message is not counted: its placeholder is nothing to read (FR-21.41).
     pub fn count_messages_since(
         &self,
         server: ServerId,
@@ -269,7 +270,7 @@ impl Store {
         let count: i64 = self.conn.query_row(
             "SELECT COUNT(*) FROM chat_message
              WHERE server_id = ?1 AND conversation_kind = ?2 AND conversation_key = ?3
-               AND sent_at > ?4",
+               AND sent_at > ?4 AND deleted_at IS NULL",
             params![server, kind, key, since],
             |row| row.get(0),
         )?;
