@@ -22,3 +22,7 @@ reason = "zbus_names is unmaintained (no vulnerability); via zbus 5 (#131)"
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0372"
 reason = "zvariant_derive is unmaintained (no vulnerability); via zbus 5 (#131)"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+reason = "chrono is unmaintained (no vulnerability); only listed in Cargo.lock as an optional dependency of serde_with (via tauri-utils) and never compiled, so cargo deny does not report it and deny.toml needs no entry"
