@@ -124,3 +124,28 @@
 .avatar-stack__badge[data-state="localMuted"] {
   color: var(--color-local-muted);
 }
+
+/* Red dot while the person records (FR-26.40); top left, clear of the status badge and of the
+   next avatar. The stack's label says "recording" for screen readers. */
+.avatar-stack__rec {
+  position: absolute;
+  top: -0.0625rem;
+  left: -0.0625rem;
+  z-index: 1;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 1px var(--stack-ring);
+  background: var(--color-danger);
+  animation: rec-mark-pulse 2s ease-in-out infinite;
+}
+
+:root[data-effects="off"] .avatar-stack__rec {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-stack__rec {
+    animation: none;
+  }
+}

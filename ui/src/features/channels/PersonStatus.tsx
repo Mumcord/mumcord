@@ -130,6 +130,7 @@ export function StatusIcons({ user, listener = false }: { user: User; listener?:
       {user.prioritySpeaker && (
         <Icon name="star" variant="priority" tip={t("statusTip.prioritySpeaker")} />
       )}
+      {user.recording && <RecMark tip={t("statusTip.recording")} text={t("recMark")} />}
       {user.localMute && (
         <Icon name="volume-x" variant="local-muted" tip={t("statusTip.localMuted")} />
       )}
@@ -172,4 +173,17 @@ function WeakConnectionIcon({ session }: { session: number }) {
   if (!enabled || !weak) return null;
   const tip = t("statusTip.weakConnection");
   return <Icon name="signal" variant="weak-connection" tip={tip} label={tip} />;
+}
+
+/**
+ * Red dot plus "REC" while the person records (FR-26.40, D5): the text keeps it readable without
+ * colour. Hidden from screen readers like the icons; `useStatusText` says "recording".
+ */
+function RecMark({ tip, text }: { tip: string; text: string }) {
+  return (
+    <span className="rec-mark" data-tooltip={tip} aria-hidden="true">
+      <span className="rec-mark__dot" />
+      {text}
+    </span>
+  );
 }

@@ -73,3 +73,41 @@
   text-transform: uppercase;
   vertical-align: middle;
 }
+
+/* Someone records the conversation (FR-26.40): danger red, dot plus text so colour is not the
+   only cue. The dot pulses slowly unless the user asked for less motion. */
+.rec-mark {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+  align-items: center;
+  color: var(--color-danger);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.03em;
+  line-height: 16px;
+}
+
+.rec-mark__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: currentColor;
+  animation: rec-mark-pulse 2s ease-in-out infinite;
+}
+
+@keyframes rec-mark-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+:root[data-effects="off"] .rec-mark__dot {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rec-mark__dot {
+    animation: none;
+  }
+}
