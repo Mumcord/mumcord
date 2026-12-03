@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-03
+
 ### Added
 
 - Read aloud (issue #861, first part): Mumcord can read new chat messages out loud with a voice that is already installed in your system, in the new card "Read aloud" under Settings → Chat & Notifications and as a switch in the quick settings. It is off by default. When on, it reads messages in your own channel and private messages, or only messages that mention you, with the sender's name first; you choose the voice, speed and volume and can try them with "Test". Links are read as "link", pictures and files are named instead of described, long messages are cut after 300 characters, and floods are limited (at most five waiting, three per person in ten seconds, nothing older than 30 seconds). Do Not Disturb and deafen keep it quiet, and a message that is read aloud is not announced to the screen reader a second time. Nothing leaves your computer: the text goes only to the system's own speech service (Speech Dispatcher on Linux, the Windows and macOS speech engines). Without a speech service or voice the switch is disabled with the reason and a "Check again" button.
@@ -908,6 +910,7 @@ _**License change:** Mumcord is licensed under the GNU AGPL-3.0 only from this v
 
 _First release._
 
+[0.11.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.11.0
 [0.10.1]: https://github.com/Mumcord/mumcord/releases/tag/v0.10.1
 [0.10.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.10.0
 [0.9.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.9.0
