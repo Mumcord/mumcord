@@ -532,5 +532,6 @@ pub fn shut_down(app: &AppHandle) {
     }
 }
 
-#[cfg(test)]
+// The end-to-end tests go through a Unix socket; the Windows pipe has its own tests.
+#[cfg(all(test, unix))]
 mod tests;
