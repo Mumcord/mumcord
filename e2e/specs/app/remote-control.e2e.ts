@@ -3,12 +3,16 @@
 // (unmute notice), AC-23.6/23.7 (remote push-to-talk marker and safety limit), AC-23.8,
 // AC-23.10, AC-23.13 (window), AC-23.14 (usage, help, version), AC-23.15 (switch off removes
 // the socket), AC-23.16 (owner-only permissions) and AC-23.2 (nothing running).
+// Phase B: the D-Bus name follows the main switch (AC-23.22), D-Bus methods behave like the
+// command line (AC-23.23) and `open` / `OpenUrl` hand links to the link handling (AC-23.24).
+// D-Bus calls go to the container's private session bus, which instance A uses.
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { $, browser, expect } from "@wdio/globals";
 import { app, bin, testenv } from "../../helpers/index.ts";
 import { run } from "../../helpers/run.ts";
 import { addAndConnect, completeWizard, joinIfReadOnly } from "../../helpers/voice-ui.ts";
+import { windowVisible } from "./flows.ts";
 
 const ME = "RemoteQA";
 const LIMIT_MS = 1500;
@@ -17,7 +21,23 @@ const runtimeDir = process.env.XDG_RUNTIME_DIR;
 const socketDir = runtimeDir ? join(runtimeDir, "mumcord") : undefined;
 const socket = socketDir ? join(socketDir, "rpc.sock") : undefined;
 
+const DBUS_NAME = "app.mumcord.client.RemoteControl";
+const DBUS_PATH = "/app/mumcord/client/RemoteControl";
+const DBUS_INTERFACE = "app.mumcord.client.RemoteControl1";
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const gdbus = (...args: string[]) => run("gdbus", ["call", "--session", ...args]);
+/** Calls a method of the remote control interface; a refusal exits non-zero with its name. */
+const dbusCall = (method: string, ...args: string[]) =>
+  gdbus("--dest", DBUS_NAME, "--object-path", DBUS_PATH, "--method", `${DBUS_INTERFACE}.${method}`, ...args);
+
+async function dbusOwned(): Promise<boolean> {
+  const result = await gdbus(
+    "--dest", "org.freedesktop.DBus", "--object-path", "/org/freedesktop/DBus",
+    "--method", "org.freedesktop.DBus.NameHasOwner", DBUS_NAME,
+  );
+  return result.stdout.includes("true");
+}
 const rpc = (...args: string[]) => run(bin.app, ["rpc", ...args]);
 const muteButton = () => $("button[aria-label='Mute microphone']");
 const marker = () => $("[data-testid='remote-marker']");
@@ -69,6 +89,7 @@ describe("remote control from the command line (spec 23 phase A, #865)", () => {
       "mumcord: Mumcord is not running, or remote control is turned off (Settings → Remote control)",
     );
     if (socket) expect(existsSync(socket)).toBe(false);
+    expect(await dbusOwned()).toBe(false);
     await expectMuted(false);
   });
 
@@ -144,11 +165,59 @@ describe("remote control from the command line (spec 23 phase A, #865)", () => {
     }
   });
 
+  it("offers the D-Bus interface while remote control is on (AC-23.22)", async () => {
+    await browser.waitUntil(dbusOwned, { timeout: 5_000, timeoutMsg: "D-Bus name not owned" });
+    const xml = await gdbus(
+      "--dest", DBUS_NAME, "--object-path", DBUS_PATH,
+      "--method", "org.freedesktop.DBus.Introspectable.Introspect",
+    );
+    for (const method of ["Mute", "ToggleMute", "Deafen", "StartTalking", "StopTalking", "ShowWindow", "OpenUrl"]) {
+      expect(xml.stdout).toMatch(new RegExp(`<method name=\\\\?"${method}\\\\?"`));
+    }
+  });
+
+  it("mutes, refuses and holds push-to-talk over D-Bus like the command line (AC-23.23)", async () => {
+    expect((await dbusCall("Mute")).code).toBe(0);
+    await expectMuted(true);
+    await updateSettings({ remoteControlMicrophone: false });
+    const refused = await dbusCall("Unmute");
+    expect(refused.code).not.toBe(0);
+    expect(refused.stderr).toContain(`${DBUS_INTERFACE}.Error.NotAllowed`);
+    await expectMuted(true);
+    await updateSettings({ remoteControlMicrophone: true });
+    expect((await dbusCall("ToggleMute")).code).toBe(0);
+    await expectMuted(false);
+    expect((await dbusCall("StartTalking")).code).toBe(0);
+    await marker().waitForExist({ timeout: 5_000 });
+    expect((await dbusCall("StopTalking")).code).toBe(0);
+    await marker().waitForExist({ timeout: 5_000, reverse: true });
+    expect((await dbusCall("HideWindow")).code).toBe(0);
+    expect((await dbusCall("ShowWindow")).code).toBe(0);
+  });
+
+  it("opens only mumble:// links, by command line and D-Bus (AC-23.24)", async () => {
+    const link = `mumble://${ME}@${testenv.address("v15")}/`;
+    const wrong = await rpc("open", "https://example.org");
+    expect(wrong.code).toBe(2);
+    expect(wrong.stderr).toContain("only mumble:// and mumcord:// links can be opened");
+    const refused = await dbusCall("OpenUrl", "https://example.org");
+    expect(refused.stderr).toContain("org.freedesktop.DBus.Error.InvalidArgs");
+
+    // The saved test server is connected already: the link only brings the window up.
+    expect((await rpc("hide")).code).toBe(0);
+    expect((await rpc("open", link)).code).toBe(0);
+    await browser.waitUntil(windowVisible, { timeout: 5_000, timeoutMsg: "open did not show the window" });
+    expect((await dbusCall("HideWindow")).code).toBe(0);
+    expect((await dbusCall("OpenUrl", link)).code).toBe(0);
+    await browser.waitUntil(windowVisible, { timeout: 5_000, timeoutMsg: "OpenUrl did not show the window" });
+  });
+
   it("closes the socket when the main switch goes off (AC-23.15)", async () => {
     await updateSettings({ remoteControl: false });
     if (socket) {
       await browser.waitUntil(() => !existsSync(socket), { timeout: 5_000, timeoutMsg: "socket left" });
     }
+    await browser.waitUntil(async () => !(await dbusOwned()), { timeout: 5_000, timeoutMsg: "name kept" });
     expect((await rpc("mute")).code).toBe(3);
     await expectMuted(false);
   });
