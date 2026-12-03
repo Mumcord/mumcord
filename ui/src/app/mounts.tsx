@@ -72,6 +72,7 @@ import {
 import { CrashNotice } from "../features/app/CrashNotice";
 import { RemoteControlNotices } from "../features/remoteControl";
 import { WhisperBanner } from "../features/whisper/WhisperBanner";
+import { PositionalViewerHost } from "../features/positional/PositionalViewer";
 
 // Screens the first frame does not need load as chunks of their own (issue #323).
 const SettingsScreen = lazy(() =>
@@ -185,6 +186,7 @@ export function ChatStatusMount() {
       <UpdateCheckPrompt />
       <AppImageMenuPrompt />
       <DirectConsentPrompt />
+      <PositionalViewerHost />
     </>
   );
 }

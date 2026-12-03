@@ -80,7 +80,7 @@ pub use settings::{
     PluginUpdates, PmRule, PositionalSettings, PrivateMessageSettings, ReadAloudSettings,
     ScreenCodec, ScreenFps, ScreenOptimize, ScreenResolution, ScreenUploadLimit, Settings,
     SetupPreset, SoundSettings, SoundTheme, TalkMode, Theme, ThemePreference, UpdateChannel,
-    VoiceActivation, WhisperReceivers, WhisperTarget,
+    ViewerOrientation, VoiceActivation, WhisperReceivers, WhisperTarget,
 };
 pub use social::{FollowedChannel, ListenedChannel, MAX_LISTEN_VOLUME_PERCENT, PersonSetting};
 pub use synced::RangeSummary;

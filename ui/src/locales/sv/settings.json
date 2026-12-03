@@ -698,7 +698,73 @@
     "sourceGame": "Positioner från: {{source}} – {{game}}",
     "source": "Positioner från: {{source}}",
     "none": "Inget spel upptäckt",
-    "betaHint": "Resultatet beror på spelet och dess stöd för speltillägg."
+    "betaHint": "Resultatet beror på spelet och dess stöd för speltillägg.",
+    "showViewer": "Visa vyn",
+    "changeHotkey": "Ändra…",
+    "announceOn": "Positionsljud på",
+    "announceOff": "Positionsljud av",
+    "viewer": {
+      "title": "Positionsljud",
+      "close": "Stäng vyn",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "I närheten · {{inRange}} av {{total}} inom räckvidd",
+      "direction": {
+        "ahead": "framåt",
+        "aheadRight": "framåt höger",
+        "right": "höger",
+        "behindRight": "bakåt höger",
+        "behind": "bakåt",
+        "behindLeft": "bakåt vänster",
+        "left": "vänster",
+        "aheadLeft": "framåt vänster"
+      },
+      "height": {
+        "above": "{{direction}}, ovanför",
+        "below": "{{direction}}, nedanför"
+      },
+      "talking": "Pratar · {{direction}}",
+      "stale": "{{direction}} · Senast hörd för {{seconds}} s sedan",
+      "outOfRange": "Utom räckhåll",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Du",
+      "front": "Fram",
+      "orientation": "Kartans riktning",
+      "facingUp": "Blickriktning uppåt",
+      "northUp": "Norr uppåt",
+      "range": "Räckvidd: full volym upp till {{min}} m, tyst bortom {{max}} m",
+      "legendCone": "Kon = din vy",
+      "legendRing": "Ring = pratar",
+      "off": "Positionsljud är av",
+      "turnOn": "Slå på",
+      "waiting": "Väntar på ett spel med Mumble Link",
+      "waitingHint": "Starta ett spel som stöder Mumble Link eller ett Mumble-speltillägg. Positionerna visas här så fort spelet delar dem.",
+      "gamePlugins": "Speltillägg…",
+      "learnGames": "Se vilka spel som fungerar",
+      "nobody": "Ingen i närheten har någon position ännu. Andras positioner kommer in medan de pratar.",
+      "notConnected": "Inte ansluten till en röstserver.",
+      "mapSummary_one": "Karta över {{count}} person runt dig. Listan har samma information.",
+      "mapSummary_other": "Karta över {{count}} personer runt dig. Listan har samma information.",
+      "details": {
+        "title": "Detaljer",
+        "avatarPosition": "Din position",
+        "avatarDirection": "Din riktning",
+        "cameraPosition": "Kamerans position",
+        "cameraDirection": "Kamerans riktning",
+        "context": "Spelkontext",
+        "identity": "Spelidentitet"
+      },
+      "a11y": {
+        "talking": "pratar",
+        "metres_one": "{{count}} meter",
+        "metres_other": "{{count}} meter",
+        "underOneMetre": "mindre än 1 meter",
+        "stale_one": "senast hörd för {{count}} sekund sedan",
+        "stale_other": "senast hörd för {{count}} sekunder sedan",
+        "outOfRange": "{{name}}, utom räckhåll, mer än {{max}} meter"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Speltillägg",
@@ -1284,6 +1350,8 @@
       "switchChannel": "Byt till kanal…",
       "previousChannel": "Tillbaka till föregående kanal",
       "toggleMemberColumn": "Visa / dölj medlemskolumnen",
+      "togglePositional": "Växla positionsljud",
+      "openPositionalViewer": "Öppna vyn för positionsljud",
       "openQuickSettings": "Öppna snabbinställningar",
       "openMumcord": "Öppna Mumcord"
     },

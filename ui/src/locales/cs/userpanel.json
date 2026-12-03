@@ -84,6 +84,8 @@
     "label": "Rychlé nastavení",
     "positional": "Poziční zvuk",
     "positionalHint": "Hlasy rozmístěné ve 3D kolem tebe",
+    "positionalViewer": "Přehled pozičního zvuku",
+    "positionalViewerHint": "Podívej se, kde kolem tebe jsou lidé, které slyšíš",
     "offerImages": "Nabízet obrázky v plné velikosti",
     "offerImagesHint": "Ostatní si můžou načíst tvé originální obrázky",
     "loadImages": "Načítat obrázky v plné velikosti",

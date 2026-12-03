@@ -120,6 +120,11 @@ import { STRESS_SELF_CHANNEL_PATH, stressChannels, stressUsers } from "./mockStr
 import { createMockInspector } from "./mockInspector";
 import { createMockPopouts } from "./mockPopout";
 import { createMockMumblePlugins, mumblePluginsVariant } from "./mockMumblePlugins";
+import {
+  createMockPositional,
+  MOCK_POSITIONAL_SETTINGS,
+  positionalVariant,
+} from "./mockPositional";
 import { createMockUpdater } from "./mockUpdater";
 
 export interface MockOptions {
@@ -468,7 +473,7 @@ const DEFAULT_SETTINGS: Settings = {
   skipLinks: true,
   offerFullImages: true,
   loadFullImages: true,
-  positional: { enabled: false, minDistance: 1, maxDistance: 15 },
+  positional: { enabled: false, minDistance: 1, maxDistance: 15, viewerOrientation: "facingUp" },
   maxConnectedServers: 5,
   appThemeId: "mumcord-dark",
   customThemes: [],
@@ -1445,6 +1450,22 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       emit("mumblePluginsChanged", {});
     },
   });
+  // `?mockPositional[=noGame]`: positional audio on, with a game and people around you (or
+  // without a game), for trying and photographing the viewer (spec 25).
+  const positionalSeed = positionalVariant(
+    typeof window === "undefined" ? "" : window.location.search,
+  );
+  const positional = createMockPositional({
+    variant: positionalSeed,
+    settings: () => settings.positional,
+    talk: (session) => {
+      emit("talkStateChanged", {
+        serverId: voiceServerId ?? currentServerId,
+        session,
+        talking: true,
+      });
+    },
+  });
   let inspectorView: InspectorView | null = null;
   let windowLook: WindowLook | null = null;
   const certPrompts = new Map<number, string | null>();
@@ -1471,6 +1492,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     // Both only exist for someone who allowed update checks.
     ...(mockUpdate || mockCompanions ? { updateCheck: "yes" } : {}),
     mumblePluginsAllowed: mumblePluginsSeed !== null,
+    ...(positionalSeed === null ? {} : { positional: MOCK_POSITIONAL_SETTINGS }),
   };
   // The command line is ready exactly while remote control is allowed; the mock never fails it.
   const remoteControlState = (): RemoteControlState => ({
@@ -4199,14 +4221,11 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     nowGamingIcon: () => Promise.resolve(null),
     nowGamingJoin: () => Promise.resolve(null),
 
-    // positional audio: no game delivers positions in the mock; "3D" icons come from `mock.emit`.
-    positionalStatus: () =>
-      Promise.resolve({
-        enabled: settings.positional.enabled,
-        source: null,
-        game: null,
-        senders: [],
-      }),
+    // positional audio: no game delivers positions in the mock unless `?mockPositional` asks
+    // for one; "3D" icons come from `mock.emit`.
+    positionalStatus: () => Promise.resolve(positional.status()),
+    positionalViewerOpen: () => Promise.resolve(positional.open()),
+    positionalViewerClose: () => Promise.resolve(null),
 
     gamePluginsList: () => Promise.resolve(gamePlugins.map((p) => ({ ...p }))),
     gamePluginSetEnabled: (id, enabled) => {
@@ -4270,9 +4289,8 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       if (remoteSwitched) emit("remoteControlState", remoteControlState());
       if (mumblePluginsSwitched) mumblePlugins.allowedChanged();
       if (positionalSwitched) {
-        emit("positionalStatusChanged", {
-          status: { enabled: settings.positional.enabled, source: null, game: null, senders: [] },
-        });
+        emit("positionalStatusChanged", { status: positional.status() });
+        emit("positionalViewerUpdated", { viewer: positional.viewer() });
       }
       return Promise.resolve({ ...settings });
     },

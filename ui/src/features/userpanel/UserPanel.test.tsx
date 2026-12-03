@@ -1,3 +1,4 @@
+import { closePositionalViewer, isPositionalViewerOpen } from "../positional/viewerStore";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -1050,6 +1051,16 @@ describe("quick settings (FR-1.66)", () => {
         expect(after.offerFullImages).toBe(!before.offerFullImages);
         expect(after.loadFullImages).toBe(!before.loadFullImages);
       });
+    });
+
+    it("opens the positional audio viewer and closes the menu (FR-25.18)", async () => {
+      await setup();
+      fireEvent.contextMenu(gear());
+      fireEvent.click(await header());
+      fireEvent.click(screen.getByRole("menuitem", { name: "Positional audio viewer" }));
+      expect(screen.queryByRole("menu")).toBeNull();
+      expect(isPositionalViewerOpen()).toBe(true);
+      closePositionalViewer();
     });
 
     it("is keyboard operable and takes part in arrow navigation", async () => {

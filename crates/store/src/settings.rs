@@ -549,6 +549,19 @@ pub struct PositionalSettings {
     pub min_distance: f32,
     /// Metres; voices are fully attenuated beyond this distance.
     pub max_distance: f32,
+    /// How the positional audio viewer turns its map (FR-25.9).
+    pub viewer_orientation: ViewerOrientation,
+}
+
+/// Map orientation of the positional audio viewer (FR-25.9).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ViewerOrientation {
+    /// The map turns with the view: ahead is always up.
+    #[default]
+    FacingUp,
+    /// The game's forward axis is up; the view cone turns.
+    NorthUp,
 }
 
 impl Default for PositionalSettings {
@@ -558,6 +571,7 @@ impl Default for PositionalSettings {
             enabled: false,
             min_distance: 1.0,
             max_distance: 15.0,
+            viewer_orientation: ViewerOrientation::FacingUp,
         }
     }
 }
@@ -736,6 +750,10 @@ pub enum HotkeyAction {
     },
     PreviousChannel,
     ToggleMemberColumn,
+    /// Switches positional audio on or off (FR-25.20).
+    TogglePositional,
+    /// Opens the positional audio viewer, or closes it when open (FR-25.22).
+    OpenPositionalViewer,
     OpenQuickSettings,
     OpenMumcord,
 }
@@ -1496,6 +1514,28 @@ impl Store {
 mod tests {
     use super::*;
     use crate::db::tests::temp_store;
+
+    #[test]
+    fn viewer_orientation_defaults_to_facing_up_and_is_kept() {
+        let old: PositionalSettings =
+            serde_json::from_str(r#"{"enabled":true,"min_distance":2.0,"max_distance":20.0}"#)
+                .expect("settings without the field");
+        assert_eq!(old.viewer_orientation, ViewerOrientation::FacingUp);
+        assert!(old.enabled);
+
+        let (_dir, store) = temp_store();
+        let mut changed = store.settings().expect("defaults");
+        changed.positional.viewer_orientation = ViewerOrientation::NorthUp;
+        store.save_settings(&changed).expect("save");
+        assert_eq!(
+            store
+                .settings()
+                .expect("load")
+                .positional
+                .viewer_orientation,
+            ViewerOrientation::NorthUp
+        );
+    }
 
     #[test]
     fn hotkeys_round_trip() {

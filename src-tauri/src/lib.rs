@@ -411,6 +411,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::now_gaming::now_gaming_icon,
             commands::now_gaming::now_gaming_join,
             commands::positional::positional_status,
+            commands::positional::positional_viewer_open,
+            commands::positional::positional_viewer_close,
             commands::positional::game_plugins_list,
             commands::positional::game_plugin_set_enabled,
             commands::mumble_plugins::mumble_plugins_list,
@@ -568,6 +570,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::now_gaming::NowGamingChanged,
             commands::positional::PositionalStatusChanged,
             commands::positional::PositionalSendingChanged,
+            commands::positional::PositionalViewerUpdated,
             commands::mumble_plugins::MumblePluginsChanged,
             commands::whisper::WhisperStateChanged,
             commands::whisper::IncomingWhisperChanged,
@@ -1350,6 +1353,12 @@ fn emit_engine_event(
         EngineEvent::PositionalStatusChanged(status) => {
             commands::positional::PositionalStatusChanged {
                 status: status.into(),
+            }
+            .emit(app)
+        }
+        EngineEvent::PositionalViewerUpdated(viewer) => {
+            commands::positional::PositionalViewerUpdated {
+                viewer: viewer.into(),
             }
             .emit(app)
         }

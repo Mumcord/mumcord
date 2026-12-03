@@ -693,7 +693,70 @@
     "sourceGame": "Dachmey vo': {{source}} – {{game}}",
     "source": "Dachmey vo': {{source}}",
     "none": "Quj tu'lu'be'",
-    "betaHint": "Quj, chelwI' QaHghach je wIv ghotvam."
+    "betaHint": "Quj, chelwI' QaHghach je wIv ghotvam.",
+    "showViewer": "bejwI' yI'ang",
+    "changeHotkey": "yIchoH…",
+    "announceOn": "Daq wab chu'ta'",
+    "announceOff": "Daq wab chu'be'",
+    "viewer": {
+      "title": "Daq wab",
+      "close": "bejwI' yIvoq",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "pa' · {{total}} vo' {{inRange}} Hop",
+      "direction": {
+        "ahead": "ghoS",
+        "aheadRight": "ghoS rIt",
+        "right": "rIt",
+        "behindRight": "ghoSHa' rIt",
+        "behind": "ghoSHa'",
+        "behindLeft": "ghoSHa' lef",
+        "left": "lef",
+        "aheadLeft": "ghoS lef"
+      },
+      "height": {
+        "above": "{{direction}}, Dung",
+        "below": "{{direction}}, bIng"
+      },
+      "talking": "ghogh · {{direction}}",
+      "stale": "{{direction}} · {{seconds}} lup Dochvo' jatlhHa'pu'",
+      "outOfRange": "Hop law'",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "SoH",
+      "front": "nIH",
+      "orientation": "mach Dach 'aghmey",
+      "facingUp": "Dung legh",
+      "northUp": "Dung boq",
+      "range": "Hop: wab HoS naQ {{min}} m ghoS, tam {{max}} m Hop",
+      "legendCone": "tIq = leghlIj",
+      "legendRing": "tlhegh = ghogh",
+      "off": "Daq wab ghItlhbe'",
+      "turnOn": "yIchu'",
+      "waiting": "Mumble Link Quj yIchoH",
+      "waitingHint": "Mumble Link pagh Mumble Quj chelwI' Quj yIchu'. Dachmey naDev tu'lu' Quj nob.",
+      "gamePlugins": "Quj chelwI'mey…",
+      "learnGames": "Quj Qapmey yIngu'",
+      "nobody": "pa' ghot Daq ghajbe'. nuvpu' Dachmey ghoghDI' ghoS.",
+      "notConnected": "ghogh jabwI' rarlu'be'.",
+      "mapSummary_other": "mIllogh {{count}} ghot Sambogh. tetlh De' rap.",
+      "details": {
+        "title": "Del",
+        "avatarPosition": "Daqlij",
+        "avatarDirection": "ghoSlij",
+        "cameraPosition": "mIllogh qonwI' Daq",
+        "cameraDirection": "mIllogh qonwI' ghoS",
+        "context": "Quj Qap",
+        "identity": "Quj pong"
+      },
+      "a11y": {
+        "talking": "ghogh",
+        "metres_other": "{{count}} metrey",
+        "underOneMetre": "wa' metrey puS",
+        "stale_other": "{{count}} lup Dochvo' jatlhHa'pu'",
+        "outOfRange": "{{name}}, Hop law', {{max}} metrey law'"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Quj chelwI'mey",
@@ -1275,6 +1338,8 @@
       "switchChannel": "Qum HeDaq yIjaH…",
       "previousChannel": "Qum He ngo'Daq yIchegh",
       "toggleMemberColumn": "ghom ghot tlhegh yI'ang / yISo'",
+      "togglePositional": "Daq wab yIchoH",
+      "openPositionalViewer": "Daq wab bejwI' yIpoSmoH",
       "openQuickSettings": "SeHlaw nom yIpoSmoH",
       "openMumcord": "Mumcord yIpoSmoH"
     },

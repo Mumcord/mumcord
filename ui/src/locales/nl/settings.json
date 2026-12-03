@@ -698,7 +698,73 @@
     "sourceGame": "Posities van: {{source}} – {{game}}",
     "source": "Posities van: {{source}}",
     "none": "Geen game gedetecteerd",
-    "betaHint": "De resultaten hangen af van de game en de ondersteuning voor plug-ins."
+    "betaHint": "De resultaten hangen af van de game en de ondersteuning voor plug-ins.",
+    "showViewer": "Weergave tonen",
+    "changeHotkey": "Wijzigen…",
+    "announceOn": "Positionele audio aan",
+    "announceOff": "Positionele audio uit",
+    "viewer": {
+      "title": "Positionele audio",
+      "close": "Weergave sluiten",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "In de buurt · {{inRange}} van {{total}} binnen bereik",
+      "direction": {
+        "ahead": "voor",
+        "aheadRight": "rechtsvoor",
+        "right": "rechts",
+        "behindRight": "rechtsachter",
+        "behind": "achter",
+        "behindLeft": "linksachter",
+        "left": "links",
+        "aheadLeft": "linksvoor"
+      },
+      "height": {
+        "above": "{{direction}}, boven",
+        "below": "{{direction}}, onder"
+      },
+      "talking": "Praat · {{direction}}",
+      "stale": "{{direction}} · Laatst gehoord {{seconds}} s geleden",
+      "outOfRange": "Buiten bereik",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Jij",
+      "front": "Voor",
+      "orientation": "Kaartoriëntatie",
+      "facingUp": "Kijkrichting omhoog",
+      "northUp": "Noord boven",
+      "range": "Bereik: volledig volume tot {{min}} m, stil na {{max}} m",
+      "legendCone": "Kegel = jouw zicht",
+      "legendRing": "Ring = praat",
+      "off": "Positionele audio staat uit",
+      "turnOn": "Aanzetten",
+      "waiting": "Wachten op een game met Mumble Link",
+      "waitingHint": "Start een game die Mumble Link of een Mumble-gameplug-in ondersteunt. De posities verschijnen hier zodra de game ze deelt.",
+      "gamePlugins": "Gameplug-ins…",
+      "learnGames": "Bekijk welke games werken",
+      "nobody": "Niemand in de buurt heeft al een positie. Posities van anderen komen binnen terwijl ze praten.",
+      "notConnected": "Niet verbonden met een spraakserver.",
+      "mapSummary_one": "Kaart met {{count}} persoon om je heen. De lijst bevat dezelfde informatie.",
+      "mapSummary_other": "Kaart met {{count}} mensen om je heen. De lijst bevat dezelfde informatie.",
+      "details": {
+        "title": "Details",
+        "avatarPosition": "Jouw positie",
+        "avatarDirection": "Jouw richting",
+        "cameraPosition": "Camerapositie",
+        "cameraDirection": "Camerarichting",
+        "context": "Gamecontext",
+        "identity": "Game-identiteit"
+      },
+      "a11y": {
+        "talking": "praat",
+        "metres_one": "{{count}} meter",
+        "metres_other": "{{count}} meter",
+        "underOneMetre": "minder dan 1 meter",
+        "stale_one": "laatst gehoord {{count}} seconde geleden",
+        "stale_other": "laatst gehoord {{count}} seconden geleden",
+        "outOfRange": "{{name}}, buiten bereik, meer dan {{max}} meter"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Gameplug-ins",
@@ -1284,6 +1350,8 @@
       "switchChannel": "Naar kanaal gaan…",
       "previousChannel": "Terug naar vorig kanaal",
       "toggleMemberColumn": "Ledenkolom tonen / verbergen",
+      "togglePositional": "Positionele audio aan- of uitzetten",
+      "openPositionalViewer": "Weergave van positionele audio openen",
       "openQuickSettings": "Snelle instellingen openen",
       "openMumcord": "Mumcord openen"
     },

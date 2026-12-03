@@ -89,6 +89,8 @@ describe("Settings → Voice & Audio → Hotkeys (#64)", { timeout: 30_000 }, ()
       "Join / leave voice",
       "Switch voice server",
       "Back to previous channel",
+      "Toggle positional audio",
+      "Open positional audio viewer",
       "Open Mumcord",
     ]) {
       expect(field(action)).toHaveTextContent("Not set");

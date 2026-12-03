@@ -84,6 +84,8 @@
     "label": "Szybkie ustawienia",
     "positional": "Dźwięk pozycyjny",
     "positionalHint": "Głosy rozmieszczone wokół ciebie w 3D",
+    "positionalViewer": "Podgląd dźwięku pozycyjnego",
+    "positionalViewerHint": "Zobacz, gdzie wokół ciebie są osoby, które słyszysz",
     "offerImages": "Udostępniaj obrazy w pełnym rozmiarze",
     "offerImagesHint": "Pozwól innym pobierać twoje oryginalne obrazy",
     "loadImages": "Wczytuj obrazy w pełnym rozmiarze",

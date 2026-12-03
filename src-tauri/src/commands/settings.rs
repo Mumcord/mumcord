@@ -583,6 +583,36 @@ pub struct PositionalSettings {
     /// Metres (default 15): voices are silent beyond this distance. Kept above `minDistance`
     /// on save.
     pub max_distance: f32,
+    /// How the viewer turns its map (FR-25.9); default `facingUp`.
+    pub viewer_orientation: ViewerOrientation,
+}
+
+/// Map orientation of the positional audio viewer (FR-25.9).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum ViewerOrientation {
+    /// The map turns with the view: ahead is always up.
+    FacingUp,
+    /// The game's forward axis is up; the view cone turns.
+    NorthUp,
+}
+
+impl From<store::ViewerOrientation> for ViewerOrientation {
+    fn from(o: store::ViewerOrientation) -> Self {
+        match o {
+            store::ViewerOrientation::FacingUp => Self::FacingUp,
+            store::ViewerOrientation::NorthUp => Self::NorthUp,
+        }
+    }
+}
+
+impl From<ViewerOrientation> for store::ViewerOrientation {
+    fn from(o: ViewerOrientation) -> Self {
+        match o {
+            ViewerOrientation::FacingUp => Self::FacingUp,
+            ViewerOrientation::NorthUp => Self::NorthUp,
+        }
+    }
 }
 
 /// Channel messages of blocked users (issue #140).
@@ -1038,6 +1068,7 @@ impl Settings {
                 enabled: s.positional.enabled,
                 min_distance: s.positional.min_distance,
                 max_distance: s.positional.max_distance,
+                viewer_orientation: s.positional.viewer_orientation.into(),
             },
             max_connected_servers: s.max_connected_servers,
             plugins_updates: s.plugins_updates.into(),
@@ -1355,6 +1386,7 @@ fn positional_to_store(p: &PositionalSettings) -> store::PositionalSettings {
         enabled: p.enabled,
         min_distance: min,
         max_distance: max,
+        viewer_orientation: p.viewer_orientation.into(),
     }
 }
 
@@ -1699,10 +1731,12 @@ mod tests {
             enabled: true,
             min_distance: 5.0,
             max_distance: 2.0,
+            viewer_orientation: ViewerOrientation::NorthUp,
         };
         let stored = ui.to_store(&base).positional;
         assert!(stored.enabled);
         assert_eq!((stored.min_distance, stored.max_distance), (5.0, 6.0));
+        assert_eq!(stored.viewer_orientation, store::ViewerOrientation::NorthUp);
         ui.positional.min_distance = f32::NAN;
         ui.positional.max_distance = 1e9;
         let stored = ui.to_store(&base).positional;

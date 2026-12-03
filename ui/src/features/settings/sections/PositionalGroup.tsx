@@ -2,9 +2,15 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BetaBadge } from "../../../components/BetaBadge";
 import { usePositionalStatus } from "../../positional/usePositionalStatus";
+import { openPositionalViewer } from "../../positional/viewerStore";
+import { useIsMacos } from "../../../api/useIsMacos";
+import { useActionKey } from "../../hotkeys/defaultHotkeys";
+import { keyParts } from "../../hotkeys/hotkeyKeys";
+import { useSettingsNavigation } from "../settingsNavigation";
 import { Group } from "../components/Section";
 import { Switch } from "../components/Switch";
 import type { SettingsSectionProps } from "./types";
+import "./hotkeys.css";
 
 /** Largest distance the engine accepts, in metres. */
 const MAX_DISTANCE = 1000;
@@ -21,6 +27,55 @@ function validDistances(min: number | null, max: number | null): boolean {
   return min !== null && max !== null && min >= 0 && max >= min + 1 && max <= MAX_DISTANCE;
 }
 
+/**
+ * The key of "Toggle positional audio" (FR-25.24). Only shown here; "Change…" jumps to its row
+ * in Settings → Hotkeys, the one place to set it.
+ */
+function ToggleHotkeyLine() {
+  const { t } = useTranslation("settings");
+  const key = useActionKey("togglePositional");
+  const macos = useIsMacos();
+  const navigation = useSettingsNavigation();
+  const labelId = useId();
+  const action = t("hotkeys.action.togglePositional");
+  return (
+    <div className="settings-positional-hotkey">
+      <span id={labelId}>{action}</span>
+      {key === null ? (
+        <span className="settings-hint">{t("hotkeys.notSet")}</span>
+      ) : (
+        <span>
+          <span className="visually-hidden">{keyParts(key, macos).join(" + ")}</span>
+          <span aria-hidden="true" className="hotkey-row__chips">
+            {keyParts(key, macos).map((part, i) => (
+              <span key={i}>
+                {i > 0 && <span className="hotkey-row__plus">+</span>}
+                <kbd className="settings-kbd">{part}</kbd>
+              </span>
+            ))}
+          </span>
+        </span>
+      )}
+      {navigation !== null && (
+        <button
+          type="button"
+          className="button"
+          aria-describedby={labelId}
+          onClick={() => {
+            navigation.jumpTo({
+              section: "voiceAudio",
+              group: "sections.hotkeys",
+              control: "hotkeys.action.togglePositional",
+            });
+          }}
+        >
+          {t("positional.changeHotkey")}
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** What the status line says (FR-1.43). */
 function useStatusLine(): string | null {
   const { t } = useTranslation("settings");
@@ -33,8 +88,8 @@ function useStatusLine(): string | null {
 }
 
 /**
- * Positional audio (FR-1.41, FR-1.43): on/off, the distance range and where positions come
- * from right now. The same switch is in the quick settings. The game plugins have their
+ * Positional audio (FR-1.41, FR-1.43, FR-25.26): on/off, the distance range, where positions
+ * come from right now and the button that opens the viewer. The same switch is in the quick settings. The game plugins have their
  * own group next to this one.
  */
 export function PositionalGroup({ settings, update }: SettingsSectionProps) {
@@ -116,11 +171,23 @@ export function PositionalGroup({ settings, update }: SettingsSectionProps) {
           {t("positional.invalid")}
         </p>
       )}
-      {line !== null && (
-        <p className="settings-hint" role="status">
-          {line}
-        </p>
-      )}
+      <ToggleHotkeyLine />
+      <div className="settings-positional-status">
+        {line !== null && (
+          <p className="settings-hint" role="status">
+            {line}
+          </p>
+        )}
+        <button
+          type="button"
+          className="button"
+          onClick={(event) => {
+            openPositionalViewer(event.currentTarget);
+          }}
+        >
+          {t("positional.showViewer")}
+        </button>
+      </div>
     </Group>
   );
 }

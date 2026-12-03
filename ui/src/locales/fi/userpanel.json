@@ -84,6 +84,8 @@
     "label": "Pika-asetukset",
     "positional": "Sijaintiääni",
     "positionalHint": "Äänet sijoitetaan 3D-tilaan ympärillesi",
+    "positionalViewer": "Sijaintiäänen näkymä",
+    "positionalViewerHint": "Katso, missä kuulemasi ihmiset ovat ympärilläsi",
     "offerImages": "Tarjoa täysikokoiset kuvat",
     "offerImagesHint": "Anna muiden ladata alkuperäiset kuvasi",
     "loadImages": "Lataa täysikokoiset kuvat",

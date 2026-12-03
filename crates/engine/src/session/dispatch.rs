@@ -92,6 +92,10 @@ impl Inner {
                 }
                 if change.moved_from.is_some() {
                     self.direct.moved(ctx, user.session, own);
+                    #[cfg(feature = "positional")]
+                    if audio {
+                        self.positional.on_user_moved(user.session, own);
+                    }
                 }
                 if own {
                     crate::follow::on_listeners_changed(&self.listened, ctx);

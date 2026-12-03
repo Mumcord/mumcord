@@ -126,6 +126,14 @@ impl Listener {
         self.max_distance.store(max.to_bits(), Ordering::Relaxed);
     }
 
+    /// The current distances in metres: (full volume up to, silent from).
+    pub fn distances(&self) -> (f32, f32) {
+        (
+            f32::from_bits(self.min_distance.load(Ordering::Relaxed)),
+            f32::from_bits(self.max_distance.load(Ordering::Relaxed)),
+        )
+    }
+
     /// The listener's camera pose; voices are placed around it from now on.
     pub fn set_pose(&self, position: Vec3, front: Vec3, top: Vec3) {
         for (slot, v) in self

@@ -84,6 +84,8 @@
     "label": "Snelle instellingen",
     "positional": "Positionele audio",
     "positionalHint": "Stemmen in 3D om je heen geplaatst",
+    "positionalViewer": "Weergave voor positionele audio",
+    "positionalViewerHint": "Zie waar de mensen die je hoort zich om je heen bevinden",
     "offerImages": "Afbeeldingen op volledige grootte aanbieden",
     "offerImagesHint": "Laat anderen je originele afbeeldingen laden",
     "loadImages": "Afbeeldingen op volledige grootte laden",

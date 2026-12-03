@@ -698,7 +698,73 @@
     "sourceGame": "Sijainnit lähteestä: {{source}} – {{game}}",
     "source": "Sijainnit lähteestä: {{source}}",
     "none": "Peliä ei tunnistettu",
-    "betaHint": "Tulokset riippuvat pelistä ja sen lisäosatuesta."
+    "betaHint": "Tulokset riippuvat pelistä ja sen lisäosatuesta.",
+    "showViewer": "Näytä näkymä",
+    "changeHotkey": "Muuta…",
+    "announceOn": "Sijaintiääni päällä",
+    "announceOff": "Sijaintiääni pois päältä",
+    "viewer": {
+      "title": "Sijaintiääni",
+      "close": "Sulje näkymä",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "Lähellä · {{inRange}}/{{total}} kuuluvuusalueella",
+      "direction": {
+        "ahead": "edessä",
+        "aheadRight": "edessä oikealla",
+        "right": "oikealla",
+        "behindRight": "takana oikealla",
+        "behind": "takana",
+        "behindLeft": "takana vasemmalla",
+        "left": "vasemmalla",
+        "aheadLeft": "edessä vasemmalla"
+      },
+      "height": {
+        "above": "{{direction}}, ylhäällä",
+        "below": "{{direction}}, alhaalla"
+      },
+      "talking": "Puhuu · {{direction}}",
+      "stale": "{{direction}} · Kuultu viimeksi {{seconds}} s sitten",
+      "outOfRange": "Kuuluvuusalueen ulkopuolella",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Sinä",
+      "front": "Etu",
+      "orientation": "Kartan suunta",
+      "facingUp": "Katsesuunta ylös",
+      "northUp": "Pohjoinen ylös",
+      "range": "Kuuluvuus: täysi äänenvoimakkuus {{min}} m asti, hiljainen {{max}} m jälkeen",
+      "legendCone": "Kartio = sinun näkymäsi",
+      "legendRing": "Rengas = puhuu",
+      "off": "Sijaintiääni on pois päältä",
+      "turnOn": "Ota käyttöön",
+      "waiting": "Odotetaan peliä, jossa on Mumble Link",
+      "waitingHint": "Käynnistä peli, joka tukee Mumble Linkiä tai Mumblen pelilisäosaa. Sijainnit näkyvät tässä heti, kun peli jakaa ne.",
+      "gamePlugins": "Pelilisäosat…",
+      "learnGames": "Katso, mitkä pelit toimivat",
+      "nobody": "Kenelläkään lähellä ei ole vielä sijaintia. Muiden sijainnit saapuvat heidän puhuessaan.",
+      "notConnected": "Ei yhteyttä puhepalvelimeen.",
+      "mapSummary_one": "Kartta, jossa on {{count}} henkilö ympärilläsi. Luettelossa on samat tiedot.",
+      "mapSummary_other": "Kartta, jossa on {{count}} henkilöä ympärilläsi. Luettelossa on samat tiedot.",
+      "details": {
+        "title": "Tiedot",
+        "avatarPosition": "Sijaintisi",
+        "avatarDirection": "Suuntasi",
+        "cameraPosition": "Kameran sijainti",
+        "cameraDirection": "Kameran suunta",
+        "context": "Pelin konteksti",
+        "identity": "Pelin identiteetti"
+      },
+      "a11y": {
+        "talking": "puhuu",
+        "metres_one": "{{count}} metri",
+        "metres_other": "{{count}} metriä",
+        "underOneMetre": "alle 1 metri",
+        "stale_one": "kuultu viimeksi {{count}} sekunti sitten",
+        "stale_other": "kuultu viimeksi {{count}} sekuntia sitten",
+        "outOfRange": "{{name}}, kuuluvuusalueen ulkopuolella, yli {{max}} metriä"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Pelilisäosat",
@@ -1284,6 +1350,8 @@
       "switchChannel": "Vaihda kanavalle…",
       "previousChannel": "Takaisin edelliselle kanavalle",
       "toggleMemberColumn": "Näytä / piilota jäsensarake",
+      "togglePositional": "Sijaintiääni päälle / pois",
+      "openPositionalViewer": "Avaa sijaintiäänen näkymä",
       "openQuickSettings": "Avaa pika-asetukset",
       "openMumcord": "Avaa Mumcord"
     },

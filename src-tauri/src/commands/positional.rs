@@ -63,6 +63,177 @@ pub fn positional_status(engine: State<'_, Engine>) -> ApiResult<PositionalStatu
     Ok(engine.positional_status().into())
 }
 
+/// Direction of a person seen from the listener, in eight 45° sectors (FR-25.4).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum PositionalSector {
+    Ahead,
+    AheadRight,
+    Right,
+    BehindRight,
+    Behind,
+    BehindLeft,
+    Left,
+    AheadLeft,
+}
+
+/// Whether a person is 2 m or more above or below the listener (FR-25.4).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum PositionalHeight {
+    Level,
+    Above,
+    Below,
+}
+
+/// A person whose voice is placed around the user (FR-25.4–FR-25.7). Distances in metres.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct PositionalPerson {
+    pub session: u32,
+    /// Plain text from the server.
+    pub name: String,
+    /// To the right of the view (negative: left); the "Facing up" map.
+    pub side: f32,
+    /// In the view direction (negative: behind); the "Facing up" map.
+    pub ahead: f32,
+    /// Along the game's X axis; the "North up" map.
+    pub east: f32,
+    /// Along the game's Z axis; the "North up" map.
+    pub north: f32,
+    pub distance: f32,
+    pub sector: PositionalSector,
+    pub height: PositionalHeight,
+    /// At most the maximum distance away: drawn on the map.
+    pub in_range: bool,
+    pub seconds_since_heard: u32,
+    /// Heard more than 3 seconds ago: drawn faded with "Last heard".
+    pub stale: bool,
+}
+
+/// Position and view direction (x, y, z) of the own avatar or camera.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct PositionalPose {
+    pub position: [f32; 3],
+    pub front: [f32; 3],
+}
+
+/// The own raw game data for "Details" (FR-25.10). Shown only to the user.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct PositionalOwn {
+    pub avatar: PositionalPose,
+    pub camera: PositionalPose,
+    /// Plain text.
+    pub context: String,
+    /// Plain text.
+    pub identity: String,
+}
+
+/// What the positional audio viewer shows (spec 25).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct PositionalViewer {
+    pub enabled: bool,
+    /// As in `PositionalStatus`; `null` while no game delivers positions.
+    pub source: Option<String>,
+    pub game: Option<String>,
+    /// A voice server is connected.
+    pub connected: bool,
+    pub min_distance: f32,
+    pub max_distance: f32,
+    /// The view direction in radians clockwise from the game's forward axis; `null` without a
+    /// game.
+    pub heading: Option<f32>,
+    pub own: Option<PositionalOwn>,
+    /// Alphabetical, people out of range last.
+    pub people: Vec<PositionalPerson>,
+}
+
+/// The open viewer's snapshot changed; at most 10 per second, only while it is open
+/// (FR-25.16).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Type, Event)]
+#[serde(rename_all = "camelCase")]
+pub struct PositionalViewerUpdated {
+    pub viewer: PositionalViewer,
+}
+
+impl From<mumcord_engine::positional::viewer::ViewerSnapshot> for PositionalViewer {
+    fn from(s: mumcord_engine::positional::viewer::ViewerSnapshot) -> Self {
+        use mumcord_engine::positional::viewer::{Height, Sector};
+        let pose = |p: mumcord_engine::positional::viewer::ViewerPose| PositionalPose {
+            position: p.position,
+            front: p.front,
+        };
+        Self {
+            enabled: s.enabled,
+            source: s.source,
+            game: s.game,
+            connected: s.connected,
+            min_distance: s.min_distance,
+            max_distance: s.max_distance,
+            heading: s.heading,
+            own: s.own.map(|o| PositionalOwn {
+                avatar: pose(o.avatar),
+                camera: pose(o.camera),
+                context: o.context,
+                identity: o.identity,
+            }),
+            people: s
+                .people
+                .into_iter()
+                .map(|p| {
+                    let r = p.relative;
+                    PositionalPerson {
+                        session: p.session,
+                        name: p.name,
+                        side: r.side,
+                        ahead: r.ahead,
+                        east: r.east,
+                        north: r.north,
+                        distance: r.distance,
+                        sector: match r.sector {
+                            Sector::Ahead => PositionalSector::Ahead,
+                            Sector::AheadRight => PositionalSector::AheadRight,
+                            Sector::Right => PositionalSector::Right,
+                            Sector::BehindRight => PositionalSector::BehindRight,
+                            Sector::Behind => PositionalSector::Behind,
+                            Sector::BehindLeft => PositionalSector::BehindLeft,
+                            Sector::Left => PositionalSector::Left,
+                            Sector::AheadLeft => PositionalSector::AheadLeft,
+                        },
+                        height: match r.height {
+                            Height::Level => PositionalHeight::Level,
+                            Height::Above => PositionalHeight::Above,
+                            Height::Below => PositionalHeight::Below,
+                        },
+                        in_range: p.in_range,
+                        seconds_since_heard: p.seconds_since_heard,
+                        stale: p.stale,
+                    }
+                })
+                .collect(),
+        }
+    }
+}
+
+/// Opens the positional audio viewer: returns its snapshot, then `positionalViewerUpdated`
+/// follows until `positional_viewer_close`.
+#[tauri::command]
+#[specta::specta]
+pub fn positional_viewer_open(engine: State<'_, Engine>) -> ApiResult<PositionalViewer> {
+    Ok(engine.positional_viewer_open().into())
+}
+
+/// Closes the positional audio viewer: no more updates are computed or sent.
+#[tauri::command]
+#[specta::specta]
+pub fn positional_viewer_close(engine: State<'_, Engine>) -> ApiResult<()> {
+    engine.positional_viewer_close();
+    Ok(())
+}
+
 /// Why a listed game plugin delivers no positions.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
