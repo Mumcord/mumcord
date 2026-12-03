@@ -419,6 +419,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::ingame_overlay::ingame_overlay_set_game,
             commands::ingame_overlay::ingame_overlay_remove_game,
             commands::user_stats::user_stats_watch,
+            commands::context_actions::trigger_context_action,
             commands::p2p::p2p_consent_decide,
             commands::p2p::relay_info,
             commands::p2p::camera_unavailable,
@@ -564,6 +565,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::ingame_overlay::InGameOverlayChanged,
             session::VoiceServerChanged,
             commands::user_stats::UserStatsChanged,
+            commands::context_actions::ContextActionsChanged,
             commands::p2p::DirectConsentRequired,
             commands::p2p::RelayChanged,
             commands::companions::CompanionUpdatesChanged,
@@ -1364,6 +1366,13 @@ fn emit_engine_event(
         EngineEvent::PluginRelayData { .. }
         | EngineEvent::PluginRelayJoined { .. }
         | EngineEvent::PluginRelayBroadcast(_) => Ok(()),
+        EngineEvent::ContextActionsChanged(actions) => {
+            commands::context_actions::ContextActionsChanged {
+                server_id,
+                actions: actions.into_iter().map(Into::into).collect(),
+            }
+            .emit(app)
+        }
         EngineEvent::RelayChanged(info) => commands::p2p::RelayChanged {
             server_id,
             info: info.into(),

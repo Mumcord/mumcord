@@ -223,6 +223,9 @@ psl = "2"
 # Vorbis decoding for plugin sound effects (WAV is covered by hound)
 lewton = "0.10"
 regex-syntax = "0.8"
+# Cutting server context-action labels at whole user-perceived characters (spec 24); already
+# comes in via other crates.
+unicode-segmentation = "1.13"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
 
 # In-game overlay (FR-1.46b): glyph rasterizing in the game-side renderer, Vulkan bindings for

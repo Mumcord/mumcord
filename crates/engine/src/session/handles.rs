@@ -140,6 +140,10 @@ impl Engine {
         &self.inner.ban_lists
     }
 
+    pub(crate) fn context_actions_state(&self) -> &Mutex<crate::context_actions::ContextActions> {
+        &self.inner.context_actions
+    }
+
     /// What the open kick and ban dialogs hold (issue #253).
     pub(crate) fn channel_acl_state(&self) -> &Mutex<crate::channel_acl::ChannelAcls> {
         &self.inner.channel_acls

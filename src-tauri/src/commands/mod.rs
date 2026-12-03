@@ -17,6 +17,7 @@ pub mod channel_audio;
 pub mod channels;
 pub mod chat;
 pub mod companions;
+pub mod context_actions;
 pub mod crash;
 pub mod diagnostics;
 pub mod dnd;

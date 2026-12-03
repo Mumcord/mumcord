@@ -4549,6 +4549,7 @@ dependencies = [
  "tracing",
  "tracing-appender",
  "tracing-subscriber",
+ "unicode-segmentation",
  "windows",
  "windows-core 0.62.2",
  "windows-future 0.100.0",
