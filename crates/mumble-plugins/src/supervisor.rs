@@ -21,9 +21,11 @@ use std::time::{Duration, Instant};
 
 use crate::abi;
 use crate::protocol::{
-    ApiRequest, ApiResponse, HelperMessage, HostMessage, MAX_HELPER_FRAME, PROTOCOL_VERSION,
-    PluginCall, PluginEvent, ProtocolError, ReportedInfo, StartFailure, WireVersion, read_frame,
-    write_frame,
+    ApiRequest, ApiResponse, CallResult, HelperMessage, HostMessage, MAX_DATA_BYTES,
+    MAX_DATA_ID_BYTES, MAX_DATA_USERS, MAX_HELPER_FRAME, MAX_POSITIONAL_CONTEXT,
+    MAX_POSITIONAL_IDENTITY, MAX_UPDATE_URL_CHARS, PROTOCOL_VERSION, PluginCall, PluginEvent,
+    PositionalData, ProtocolError, ReportedInfo, ResultKind, SettingValue, StartFailure,
+    WireVersion, read_frame, write_frame,
 };
 use crate::spawn::{ChannelCloser, HelperChild, Stream, helper_env, spawn_helper};
 
@@ -157,8 +159,9 @@ pub trait PluginHandler: Send + Sync + 'static {
     /// The plugin is initialised; events may be sent from now on. Not called if the plugin
     /// fails to start.
     fn started(&self, info: &PluginInfo);
-    /// Answers a read-only API call of the plugin from session state (FR-19.32). The plugin
-    /// waits at most one second for it.
+    /// Answers an API call of the plugin (FR-19.32, FR-19.38 to FR-19.42). The plugin waits
+    /// at most one second for it. Floats in the request are finite and plugin messages within
+    /// the `MAX_DATA_*` caps; everything else is unchecked plugin input.
     fn api_request(&self, request: ApiRequest) -> ApiResponse;
     /// One line the plugin wrote with the API function `log`: control characters removed,
     /// cut and rate-limited as FR-19.37 demands.
@@ -175,12 +178,21 @@ enum Phase {
     Exited,
 }
 
+/// A call the plugin has not returned from.
+struct Pending {
+    seq: u64,
+    /// The kind of result the call comes back with, if any.
+    expects: Option<ResultKind>,
+    /// Who waits for the result; dropped unanswered if the helper ends first.
+    reply: Option<SyncSender<Option<CallResult>>>,
+}
+
 struct State {
     phase: Phase,
     info: Option<PluginInfo>,
     outcome: Option<Outcome>,
     /// Calls the plugin has not returned from, oldest first.
-    pending: VecDeque<u64>,
+    pending: VecDeque<Pending>,
     /// Since when the plugin has been working on the oldest pending call (or on its start).
     busy_since: Instant,
     next_seq: u64,
@@ -218,6 +230,88 @@ fn plain_text(text: &str, max: usize) -> String {
         .collect::<String>()
         .trim()
         .to_owned()
+}
+
+/// At most `max` bytes of `text`, cut at a character boundary. For texts that are data, not
+/// shown, and must stay exactly as the plugin made them (positional context and identity).
+fn capped(mut text: String, max: usize) -> String {
+    if text.len() > max {
+        let mut end = max;
+        while !text.is_char_boundary(end) {
+            end -= 1;
+        }
+        text.truncate(end);
+    }
+    text
+}
+
+/// Checks what the helper cannot have sent if it follows the protocol: the floats it refuses
+/// and the caps of plugin messages.
+fn check_request(request: &ApiRequest) -> Result<(), &'static str> {
+    match request {
+        ApiRequest::SetMumbleSetting {
+            value: SettingValue::Double(value),
+            ..
+        } if !value.is_finite() => Err("the helper sent a setting that is not a number"),
+        ApiRequest::PlaySample { volume, .. } if !volume.is_finite() => {
+            Err("the helper sent a volume that is not a number")
+        }
+        ApiRequest::SendData {
+            users,
+            data,
+            data_id,
+            ..
+        } if users.len() > MAX_DATA_USERS
+            || data.len() > MAX_DATA_BYTES
+            || data_id.len() > MAX_DATA_ID_BYTES =>
+        {
+            Err("the helper sent plugin data beyond the limits")
+        }
+        _ => Ok(()),
+    }
+}
+
+/// A call result as Mumcord may use it: texts capped (and the shown ones plain), parts that
+/// do not belong to the answer dropped. Coordinates that are no finite numbers or an unknown
+/// positional code break the protocol.
+fn clean_result(result: CallResult) -> Result<CallResult, &'static str> {
+    Ok(match result {
+        CallResult::Handled(handled) => CallResult::Handled(handled),
+        CallResult::PositionalInit {
+            code,
+            context_prefix,
+        } => {
+            if code > abi::PDEC_ERROR_PERM {
+                return Err("the helper sent an unknown positional code");
+            }
+            CallResult::PositionalInit {
+                code,
+                context_prefix: context_prefix
+                    .filter(|_| code == abi::PDEC_OK)
+                    .map(|prefix| plain_text(&prefix, MAX_POSITIONAL_CONTEXT))
+                    .map(|prefix| capped(prefix, MAX_POSITIONAL_CONTEXT))
+                    .filter(|prefix| !prefix.is_empty()),
+            }
+        }
+        CallResult::Positional(None) => CallResult::Positional(None),
+        CallResult::Positional(Some(data)) => {
+            if !data.is_finite() {
+                return Err("the helper sent coordinates that are not numbers");
+            }
+            CallResult::Positional(Some(PositionalData {
+                context: capped(data.context, MAX_POSITIONAL_CONTEXT),
+                identity: capped(data.identity, MAX_POSITIONAL_IDENTITY),
+                ..data
+            }))
+        }
+        CallResult::Update { available, url } => CallResult::Update {
+            available,
+            url: url
+                .filter(|_| available)
+                .map(|url| plain_text(&url, MAX_UPDATE_URL_CHARS))
+                .filter(|url| !url.is_empty()),
+        },
+    })
 }
 
 fn plugin_info(reported: ReportedInfo) -> PluginInfo {
@@ -276,7 +370,7 @@ impl Shared {
         self.outgoing.try_send(message)
     }
 
-    fn call(&self, call: PluginCall) -> bool {
+    fn call(&self, call: PluginCall, reply: Option<SyncSender<Option<CallResult>>>) -> bool {
         let sent = {
             let mut state = lock(&self.state);
             if state.phase != Phase::Running {
@@ -290,7 +384,11 @@ impl Shared {
                 if state.pending.is_empty() {
                     state.busy_since = Instant::now();
                 }
-                state.pending.push_back(seq);
+                state.pending.push_back(Pending {
+                    seq,
+                    expects: call.result_kind(),
+                    reply,
+                });
                 self.queue(HostMessage::Call { seq, call }).map_err(|_| ())
             }
         };
@@ -357,24 +455,49 @@ impl Shared {
                 }
                 return false;
             }
-            HelperMessage::Done { seq } => {
-                let known = {
+            HelperMessage::Done { seq, result } => {
+                let pending = {
                     let mut state = lock(&self.state);
                     // The plugin works through its calls in order, so only the oldest can
                     // be done.
-                    let known = state.pending.front() == Some(&seq);
-                    if known {
-                        state.pending.pop_front();
+                    if state
+                        .pending
+                        .front()
+                        .is_some_and(|pending| pending.seq == seq)
+                    {
                         state.busy_since = Instant::now();
+                        state.pending.pop_front()
+                    } else if state.phase == Phase::Exited {
+                        return true;
+                    } else {
+                        None
                     }
-                    known || state.phase == Phase::Exited
                 };
-                if !known {
+                let Some(pending) = pending else {
                     self.protocol_error("the helper confirmed a call that was not open");
                     return false;
+                };
+                if result.as_ref().map(CallResult::kind) != pending.expects {
+                    self.protocol_error("the helper answered a call with the wrong result");
+                    return false;
+                }
+                let result = match result.map(clean_result).transpose() {
+                    Ok(result) => result,
+                    Err(detail) => {
+                        self.protocol_error(detail);
+                        return false;
+                    }
+                };
+                if let Some(reply) = pending.reply {
+                    // Whoever asked may have stopped waiting.
+                    let _ = reply.try_send(result);
                 }
             }
             HelperMessage::ApiRequest { id, request } => {
+                if let Err(detail) = check_request(&request) {
+                    self.protocol_error(detail);
+                    return false;
+                }
                 let response = self.handler.api_request(request);
                 if let Err(TrySendError::Full(_)) =
                     self.queue(HostMessage::ApiAnswer { id, response })
@@ -598,14 +721,23 @@ impl PluginProcess {
     /// the plugin is not running (not started yet, stopping or gone). Never waits: a plugin
     /// that cannot keep up is ended as not responding.
     pub fn send_event(&self, event: PluginEvent) -> bool {
-        self.shared.call(PluginCall::Event(event))
+        self.shared.call(PluginCall::Event(event), None)
+    }
+
+    /// Hands any call to the plugin, in order with the events, and returns where its result
+    /// arrives: `Some(result)` for a call with a result, `None` for one without, once the
+    /// plugin returned. The receiver disconnects without a message if the helper ends first.
+    /// `None` if the plugin is not running. Never waits.
+    pub fn call_with_result(&self, call: PluginCall) -> Option<Receiver<Option<CallResult>>> {
+        let (reply, result) = mpsc::sync_channel(1);
+        self.shared.call(call, Some(reply)).then_some(result)
     }
 
     /// Tells the plugin that `abi::FEATURE_*` features were switched off (FR-19.28). `false`
     /// if the plugin is not running.
     pub fn deactivate_features(&self, features: u32) -> bool {
         self.shared
-            .call(PluginCall::DeactivateFeatures { features })
+            .call(PluginCall::DeactivateFeatures { features }, None)
     }
 
     /// Asks the plugin to shut down and returns at once. The helper ends by itself or is

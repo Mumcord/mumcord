@@ -539,7 +539,38 @@ fn connection_of(request: &ApiRequest) -> Option<i32> {
         | R::GetChannelDescription { connection, .. }
         | R::FindUserByName { connection, .. }
         | R::FindChannelByName { connection, .. } => Some(*connection),
+        // Not answered from session state; see `is_phase_b`.
+        R::RequestLocalUserTransmissionMode { .. }
+        | R::RequestUserMove { .. }
+        | R::RequestMicrophoneActivationOverwrite { .. }
+        | R::RequestLocalMute { .. }
+        | R::RequestLocalUserMute { .. }
+        | R::RequestLocalUserDeaf { .. }
+        | R::RequestSetLocalUserComment { .. }
+        | R::GetMumbleSetting { .. }
+        | R::SetMumbleSetting { .. }
+        | R::SendData { .. }
+        | R::PlaySample { .. } => None,
     }
+}
+
+/// The calls of spec 19 phase B, which `SessionApi` does not carry out (yet).
+fn is_phase_b(request: &ApiRequest) -> bool {
+    use ApiRequest as R;
+    matches!(
+        request,
+        R::RequestLocalUserTransmissionMode { .. }
+            | R::RequestUserMove { .. }
+            | R::RequestMicrophoneActivationOverwrite { .. }
+            | R::RequestLocalMute { .. }
+            | R::RequestLocalUserMute { .. }
+            | R::RequestLocalUserDeaf { .. }
+            | R::RequestSetLocalUserComment { .. }
+            | R::GetMumbleSetting { .. }
+            | R::SetMumbleSetting { .. }
+            | R::SendData { .. }
+            | R::PlaySample { .. }
+    )
 }
 
 fn user_of(request: &ApiRequest) -> Option<u32> {
@@ -653,6 +684,17 @@ fn answer_from(
         | R::GetLocalUserTransmissionMode
         | R::IsLocalUserMuted
         | R::IsLocalUserDeafened => error(ApiError::Internal),
+        R::RequestLocalUserTransmissionMode { .. }
+        | R::RequestUserMove { .. }
+        | R::RequestMicrophoneActivationOverwrite { .. }
+        | R::RequestLocalMute { .. }
+        | R::RequestLocalUserMute { .. }
+        | R::RequestLocalUserDeaf { .. }
+        | R::RequestSetLocalUserComment { .. }
+        | R::GetMumbleSetting { .. }
+        | R::SetMumbleSetting { .. }
+        | R::SendData { .. }
+        | R::PlaySample { .. } => error(ApiError::Generic),
     }
 }
 
@@ -674,6 +716,9 @@ fn text(
 }
 
 fn answer(sessions: &Sessions, local: Local, request: &ApiRequest) -> ApiResponse {
+    if is_phase_b(request) {
+        return ApiResponse::Error(ApiError::Generic);
+    }
     let Some(connection) = connection_of(request) else {
         return match request {
             ApiRequest::GetLocalUserTransmissionMode => ApiResponse::TransmissionMode(local.mode),

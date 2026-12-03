@@ -30,9 +30,11 @@ use crate::abi::{
     UserId, symbols,
 };
 use crate::protocol::{
-    ApiRequest, ApiResponse, HelperMessage, HostMessage, MAX_HELPER_TEXT, MAX_HOST_FRAME,
-    PROTOCOL_VERSION, PluginCall, PluginEvent, ProtocolError, ReportedInfo, StartFailure,
-    read_frame, write_frame,
+    ApiRequest, ApiResponse, CallResult, HelperMessage, HostMessage, MAX_DATA_BYTES,
+    MAX_DATA_ID_BYTES, MAX_DATA_USERS, MAX_HELPER_TEXT, MAX_HOST_FRAME, MAX_POSITIONAL_CONTEXT,
+    MAX_POSITIONAL_IDENTITY, MAX_UPDATE_URL_CHARS, PROTOCOL_VERSION, PluginCall, PluginEvent,
+    PositionalData, ProtocolError, ReportedInfo, SettingKind, SettingValue, StartFailure,
+    TransmissionMode, read_frame, write_frame,
 };
 use crate::spawn::{CHANNEL_ARG, Channel, Stream};
 
@@ -516,35 +518,297 @@ unsafe extern "C" fn log(caller: PluginId, message: *const c_char) -> ErrorCode 
     abi::EC_OK
 }
 
-/// The API functions of later phases: they report an error and never touch their output
-/// arguments (FR-19.33).
-macro_rules! unavailable {
-    ($($name:ident($($argument:ty),*);)*) => {
-        $(unsafe extern "C" fn $name($(_: $argument),*) -> ErrorCode {
-            abi::EC_GENERIC_ERROR
-        })*
-    };
+// The functions of phase B (FR-19.38 to FR-19.42). Whether the plugin may use them is
+// Mumcord's decision; the helper only answers what it can check alone.
+
+/// Answers an API function that carries out an action and returns nothing else.
+fn action(caller: PluginId, request: ApiRequest) -> ErrorCode {
+    match ask(caller, request) {
+        Ok((_, ApiResponse::Ok)) => abi::EC_OK,
+        Ok(_) => abi::EC_INTERNAL_ERROR,
+        Err(code) => code,
+    }
 }
 
-unavailable! {
-    request_local_user_transmission_mode(PluginId, abi::TransmissionMode);
-    request_user_move(PluginId, ConnectionId, UserId, ChannelId, *const c_char);
-    request_microphone_activation_overwrite(PluginId, bool);
-    request_local_mute(PluginId, ConnectionId, UserId, bool);
-    request_local_user_mute(PluginId, bool);
-    request_local_user_deaf(PluginId, bool);
-    request_set_local_user_comment(PluginId, ConnectionId, *const c_char);
-    get_mumble_setting_bool(PluginId, SettingsKey, *mut bool);
-    get_mumble_setting_int(PluginId, SettingsKey, *mut i64);
-    get_mumble_setting_double(PluginId, SettingsKey, *mut f64);
-    get_mumble_setting_string(PluginId, SettingsKey, *mut *const c_char);
-    set_mumble_setting_bool(PluginId, SettingsKey, bool);
-    set_mumble_setting_int(PluginId, SettingsKey, i64);
-    set_mumble_setting_double(PluginId, SettingsKey, f64);
-    set_mumble_setting_string(PluginId, SettingsKey, *const c_char);
-    send_data(PluginId, ConnectionId, *const UserId, usize, *const u8, usize, *const c_char);
-    play_sample_v1_0(PluginId, *const c_char);
-    play_sample_v1_2(PluginId, *const c_char, f32);
+unsafe extern "C" fn request_local_user_transmission_mode(
+    caller: PluginId,
+    mode: abi::TransmissionMode,
+) -> ErrorCode {
+    if let Err(code) = host_for(caller) {
+        return code;
+    }
+    let Some(mode) = TransmissionMode::from_abi(mode) else {
+        return abi::EC_UNKNOWN_TRANSMISSION_MODE;
+    };
+    action(
+        caller,
+        ApiRequest::RequestLocalUserTransmissionMode { mode },
+    )
+}
+
+unsafe extern "C" fn request_user_move(
+    caller: PluginId,
+    connection: ConnectionId,
+    user: UserId,
+    channel: ChannelId,
+    password: *const c_char,
+) -> ErrorCode {
+    // SAFETY: the API demands a NUL-terminated password or null for none.
+    let password = unsafe { text_argument(password) };
+    let request = ApiRequest::RequestUserMove {
+        connection,
+        user,
+        channel,
+        password,
+    };
+    action(caller, request)
+}
+
+unsafe extern "C" fn request_microphone_activation_overwrite(
+    caller: PluginId,
+    activate: bool,
+) -> ErrorCode {
+    action(
+        caller,
+        ApiRequest::RequestMicrophoneActivationOverwrite { activate },
+    )
+}
+
+unsafe extern "C" fn request_local_mute(
+    caller: PluginId,
+    connection: ConnectionId,
+    user: UserId,
+    muted: bool,
+) -> ErrorCode {
+    let request = ApiRequest::RequestLocalMute {
+        connection,
+        user,
+        muted,
+    };
+    action(caller, request)
+}
+
+unsafe extern "C" fn request_local_user_mute(caller: PluginId, muted: bool) -> ErrorCode {
+    action(caller, ApiRequest::RequestLocalUserMute { muted })
+}
+
+unsafe extern "C" fn request_local_user_deaf(caller: PluginId, deafened: bool) -> ErrorCode {
+    action(caller, ApiRequest::RequestLocalUserDeaf { deafened })
+}
+
+unsafe extern "C" fn request_set_local_user_comment(
+    caller: PluginId,
+    connection: ConnectionId,
+    comment: *const c_char,
+) -> ErrorCode {
+    // SAFETY: the API demands a NUL-terminated comment.
+    let Some(comment) = (unsafe { text_argument(comment) }) else {
+        return abi::EC_GENERIC_ERROR;
+    };
+    action(
+        caller,
+        ApiRequest::RequestSetLocalUserComment {
+            connection,
+            comment,
+        },
+    )
+}
+
+unsafe extern "C" fn get_mumble_setting_bool(
+    caller: PluginId,
+    key: SettingsKey,
+    out: *mut bool,
+) -> ErrorCode {
+    let request = ApiRequest::GetMumbleSetting {
+        key,
+        kind: SettingKind::Bool,
+    };
+    value(caller, request, out, boolean)
+}
+
+unsafe extern "C" fn get_mumble_setting_int(
+    caller: PluginId,
+    key: SettingsKey,
+    out: *mut i64,
+) -> ErrorCode {
+    let request = ApiRequest::GetMumbleSetting {
+        key,
+        kind: SettingKind::Int,
+    };
+    value(caller, request, out, |r| match r {
+        ApiResponse::Int(value) => Some(value),
+        _ => None,
+    })
+}
+
+unsafe extern "C" fn get_mumble_setting_double(
+    caller: PluginId,
+    key: SettingsKey,
+    out: *mut f64,
+) -> ErrorCode {
+    let request = ApiRequest::GetMumbleSetting {
+        key,
+        kind: SettingKind::Double,
+    };
+    value(caller, request, out, |r| match r {
+        ApiResponse::Double(value) => Some(value),
+        _ => None,
+    })
+}
+
+unsafe extern "C" fn get_mumble_setting_string(
+    caller: PluginId,
+    key: SettingsKey,
+    out: *mut *const c_char,
+) -> ErrorCode {
+    let request = ApiRequest::GetMumbleSetting {
+        key,
+        kind: SettingKind::String,
+    };
+    text(caller, request, out)
+}
+
+fn set_setting(caller: PluginId, key: SettingsKey, value: SettingValue) -> ErrorCode {
+    action(caller, ApiRequest::SetMumbleSetting { key, value })
+}
+
+unsafe extern "C" fn set_mumble_setting_bool(
+    caller: PluginId,
+    key: SettingsKey,
+    value: bool,
+) -> ErrorCode {
+    set_setting(caller, key, SettingValue::Bool(value))
+}
+
+unsafe extern "C" fn set_mumble_setting_int(
+    caller: PluginId,
+    key: SettingsKey,
+    value: i64,
+) -> ErrorCode {
+    set_setting(caller, key, SettingValue::Int(value))
+}
+
+unsafe extern "C" fn set_mumble_setting_double(
+    caller: PluginId,
+    key: SettingsKey,
+    value: f64,
+) -> ErrorCode {
+    // JSON has no way to carry NaN or infinity, and no setting takes them.
+    if !value.is_finite() {
+        return host_for(caller).err().unwrap_or(abi::EC_GENERIC_ERROR);
+    }
+    set_setting(caller, key, SettingValue::Double(value))
+}
+
+unsafe extern "C" fn set_mumble_setting_string(
+    caller: PluginId,
+    key: SettingsKey,
+    value: *const c_char,
+) -> ErrorCode {
+    // SAFETY: the API demands a NUL-terminated value.
+    let Some(value) = (unsafe { text_argument(value) }) else {
+        return abi::EC_GENERIC_ERROR;
+    };
+    set_setting(caller, key, SettingValue::Text(value))
+}
+
+/// `len` values at `pointer`, which may be null if `len` is 0.
+///
+/// # Safety
+/// `pointer` is valid for `len` values unless `len` is 0.
+unsafe fn borrowed<'a, T>(pointer: *const T, len: usize) -> &'a [T] {
+    if len == 0 {
+        &[]
+    } else {
+        // SAFETY: see the function contract.
+        unsafe { std::slice::from_raw_parts(pointer, len) }
+    }
+}
+
+/// The arguments of `sendData` as one request, or the error code the helper answers itself.
+///
+/// # Safety
+/// Each pointer is null or valid for the length the plugin gives with it; `data_id` is null or
+/// NUL-terminated.
+unsafe fn data_request(
+    connection: ConnectionId,
+    users: *const UserId,
+    user_count: usize,
+    data: *const u8,
+    data_length: usize,
+    data_id: *const c_char,
+) -> Result<ApiRequest, ErrorCode> {
+    if data_id.is_null()
+        || (users.is_null() && user_count > 0)
+        || (data.is_null() && data_length > 0)
+    {
+        return Err(abi::EC_GENERIC_ERROR);
+    }
+    if data_length > MAX_DATA_BYTES {
+        return Err(abi::EC_DATA_TOO_BIG);
+    }
+    // SAFETY: see the function contract.
+    let data_id = unsafe { CStr::from_ptr(data_id) }.to_bytes();
+    if data_id.len() > MAX_DATA_ID_BYTES {
+        return Err(abi::EC_DATA_ID_TOO_LONG);
+    }
+    if user_count > MAX_DATA_USERS {
+        return Err(abi::EC_GENERIC_ERROR);
+    }
+    Ok(ApiRequest::SendData {
+        connection,
+        // SAFETY: see the function contract.
+        users: unsafe { borrowed(users, user_count) }.to_vec(),
+        // SAFETY: as above.
+        data: unsafe { borrowed(data, data_length) }.to_vec(),
+        data_id: String::from_utf8_lossy(data_id).into_owned(),
+    })
+}
+
+unsafe extern "C" fn send_data(
+    caller: PluginId,
+    connection: ConnectionId,
+    users: *const UserId,
+    user_count: usize,
+    data: *const u8,
+    data_length: usize,
+    data_id: *const c_char,
+) -> ErrorCode {
+    if let Err(code) = host_for(caller) {
+        return code;
+    }
+    // SAFETY: the API demands these pointers with these lengths.
+    match unsafe { data_request(connection, users, user_count, data, data_length, data_id) } {
+        Ok(request) => action(caller, request),
+        Err(code) => code,
+    }
+}
+
+/// # Safety
+/// `path` is null or NUL-terminated.
+unsafe fn play_sample(caller: PluginId, path: *const c_char, volume: f32) -> ErrorCode {
+    // SAFETY: see the function contract.
+    let Some(path) = (unsafe { text_argument(path) }) else {
+        return abi::EC_GENERIC_ERROR;
+    };
+    if !volume.is_finite() {
+        return host_for(caller).err().unwrap_or(abi::EC_GENERIC_ERROR);
+    }
+    action(caller, ApiRequest::PlaySample { path, volume })
+}
+
+unsafe extern "C" fn play_sample_v1_0(caller: PluginId, path: *const c_char) -> ErrorCode {
+    // SAFETY: the API demands a NUL-terminated path.
+    unsafe { play_sample(caller, path, 1.0) }
+}
+
+unsafe extern "C" fn play_sample_v1_2(
+    caller: PluginId,
+    path: *const c_char,
+    volume: f32,
+) -> ErrorCode {
+    // SAFETY: the API demands a NUL-terminated path.
+    unsafe { play_sample(caller, path, volume) }
 }
 
 extern "C" fn spare() -> ErrorCode {
@@ -560,7 +824,7 @@ struct ApiTable<PlaySample> {
     spare: [extern "C" fn() -> ErrorCode; abi::API_SLOTS - abi::API_FUNCTION_COUNT],
 }
 
-const fn api_table<PlaySample: Copy>(play_sample: PlaySample) -> ApiTable<PlaySample> {
+const fn api_table<PlaySample: Copy>(play_sample_fn: PlaySample) -> ApiTable<PlaySample> {
     ApiTable {
         api: MumbleApi {
             free_memory,
@@ -600,7 +864,7 @@ const fn api_table<PlaySample: Copy>(play_sample: PlaySample) -> ApiTable<PlaySa
             set_mumble_setting_string,
             send_data,
             log,
-            play_sample,
+            play_sample: play_sample_fn,
         },
         spare: [spare; abi::API_SLOTS - abi::API_FUNCTION_COUNT],
     }
@@ -634,11 +898,15 @@ unsafe fn symbol<T: Copy>(library: &Library, name: &str) -> Option<T> {
 ///
 /// # Safety
 /// `wrapper` comes from the plugin `release` belongs to.
-unsafe fn reported_text(wrapper: StringWrapper, release: abi::ReleaseResourceFn) -> String {
+unsafe fn reported_text(
+    wrapper: StringWrapper,
+    release: abi::ReleaseResourceFn,
+    max: usize,
+) -> String {
     if wrapper.data.is_null() {
         return String::new();
     }
-    let len = wrapper.size.min(MAX_REPORTED_TEXT);
+    let len = wrapper.size.min(max);
     // SAFETY: the plugin states `size` readable bytes at `data`.
     let text = unsafe {
         String::from_utf8_lossy(std::slice::from_raw_parts(wrapper.data.cast::<u8>(), len))
@@ -702,13 +970,14 @@ fn start(
         }
 
         let text = |name: &str| {
-            symbol::<abi::GetStringFn>(&library, name).map(|get| reported_text(get(), release))
+            symbol::<abi::GetStringFn>(&library, name)
+                .map(|get| reported_text(get(), release, MAX_REPORTED_TEXT))
         };
         let features = symbol::<abi::GetFeaturesFn>(&library, symbols::GET_FEATURES)
             .map_or(abi::FEATURE_NONE, |get| get());
         let info = ReportedInfo {
             api_version: api_version.into(),
-            name: reported_text(get_name(), release),
+            name: reported_text(get_name(), release, MAX_REPORTED_TEXT),
             version: symbol::<abi::GetVersionFn>(&library, symbols::GET_VERSION)
                 .map(|get| get().into()),
             author: text(symbols::GET_AUTHOR),
@@ -828,6 +1097,207 @@ fn deliver(library: &Library, event: PluginEvent) {
     }
 }
 
+/// Makes one plugin call and returns its result, if the call has one.
+fn perform(library: &Library, call: PluginCall) -> Option<CallResult> {
+    match call {
+        PluginCall::Event(event) => deliver(library, event),
+        PluginCall::DeactivateFeatures { features } => deactivate_features(library, features),
+        PluginCall::ReceiveData {
+            connection,
+            sender,
+            data,
+            data_id,
+        } => {
+            return Some(CallResult::Handled(receive_data(
+                library, connection, sender, &data, data_id,
+            )));
+        }
+        PluginCall::KeyEvent { code, pressed } => {
+            // SAFETY: name and type are those of Mumble's plugin interface.
+            unsafe {
+                if let Some(f) = symbol::<abi::OnKeyEventFn>(library, symbols::ON_KEY_EVENT) {
+                    f(code, pressed);
+                }
+            }
+        }
+        PluginCall::InitPositional { programs } => return Some(init_positional(library, programs)),
+        PluginCall::FetchPositional => {
+            return Some(CallResult::Positional(fetch_positional(library)));
+        }
+        PluginCall::ShutdownPositional => {
+            // SAFETY: name and type are those of Mumble's plugin interface.
+            unsafe {
+                if let Some(f) = symbol::<abi::ShutdownPositionalDataFn>(
+                    library,
+                    symbols::SHUTDOWN_POSITIONAL_DATA,
+                ) {
+                    f();
+                }
+            }
+        }
+        PluginCall::CheckUpdate => return Some(check_update(library)),
+    }
+    None
+}
+
+/// A C string from Mumcord's text; a NUL inside would end it early, so none stays.
+fn c_text(mut text: String) -> CString {
+    text.retain(|c| c != '\0');
+    CString::new(text).unwrap_or_default()
+}
+
+/// Hands plugin data to the plugin; `true` if it says it handled it.
+fn receive_data(
+    library: &Library,
+    connection: ConnectionId,
+    sender: UserId,
+    data: &[u8],
+    data_id: String,
+) -> bool {
+    let data_id = c_text(data_id);
+    // SAFETY: name and type are those of Mumble's plugin interface; data and id stay alive
+    // for the call.
+    unsafe {
+        symbol::<abi::OnReceiveDataFn>(library, symbols::ON_RECEIVE_DATA).is_some_and(|f| {
+            f(
+                connection,
+                sender,
+                data.as_ptr(),
+                data.len(),
+                data_id.as_ptr(),
+            )
+        })
+    }
+}
+
+/// Asks the plugin whether one of `programs` is its game.
+fn init_positional(library: &Library, programs: Vec<(String, u64)>) -> CallResult {
+    let (names, pids): (Vec<CString>, Vec<u64>) = programs
+        .into_iter()
+        .map(|(name, pid)| (c_text(name), pid))
+        .unzip();
+    let pointers: Vec<*const c_char> = names.iter().map(|name| name.as_ptr()).collect();
+    // SAFETY: names and types are those of Mumble's plugin interface; the arrays have
+    // `pointers.len()` entries and outlive the call.
+    unsafe {
+        let Some(init) =
+            symbol::<abi::InitPositionalDataFn>(library, symbols::INIT_POSITIONAL_DATA)
+        else {
+            return CallResult::PositionalInit {
+                code: abi::PDEC_ERROR_PERM,
+                context_prefix: None,
+            };
+        };
+        // Upstream takes every answer but "found" and "not now" as "never".
+        let code = match init(pointers.as_ptr(), pids.as_ptr(), pointers.len()) {
+            code @ (abi::PDEC_OK | abi::PDEC_ERROR_TEMP) => code,
+            _ => abi::PDEC_ERROR_PERM,
+        };
+        let context_prefix = if code == abi::PDEC_OK {
+            symbol::<abi::GetStringFn>(library, symbols::GET_POSITIONAL_DATA_CONTEXT_PREFIX)
+                .zip(symbol::<abi::ReleaseResourceFn>(
+                    library,
+                    symbols::RELEASE_RESOURCE,
+                ))
+                .map(|(get, release)| reported_text(get(), release, MAX_POSITIONAL_CONTEXT))
+                .filter(|prefix| !prefix.is_empty())
+        } else {
+            None
+        };
+        CallResult::PositionalInit {
+            code,
+            context_prefix,
+        }
+    }
+}
+
+/// At most `max` bytes of a text the plugin keeps owning; empty for null.
+///
+/// # Safety
+/// `text` is null or NUL-terminated.
+unsafe fn borrowed_text(text: *const c_char, max: usize) -> String {
+    if text.is_null() {
+        return String::new();
+    }
+    // SAFETY: see the function contract.
+    let bytes = unsafe { CStr::from_ptr(text) }.to_bytes();
+    String::from_utf8_lossy(&bytes[..bytes.len().min(max)]).into_owned()
+}
+
+/// One reading of the plugin's positions; `None` if it has none, or none that make sense.
+fn fetch_positional(library: &Library) -> Option<PositionalData> {
+    // SAFETY: name and type are those of Mumble's plugin interface.
+    let fetch =
+        unsafe { symbol::<abi::FetchPositionalDataFn>(library, symbols::FETCH_POSITIONAL_DATA) }?;
+    let mut vectors = [[0f32; 3]; 6];
+    let [ap, ad, aa, cp, cd, ca] = &mut vectors;
+    let mut context: *const c_char = std::ptr::null();
+    let mut identity: *const c_char = std::ptr::null();
+    // SAFETY: three writable floats per vector and two writable text pointers, as upstream
+    // hands them over.
+    let delivered = unsafe {
+        fetch(
+            ap.as_mut_ptr(),
+            ad.as_mut_ptr(),
+            aa.as_mut_ptr(),
+            cp.as_mut_ptr(),
+            cd.as_mut_ptr(),
+            ca.as_mut_ptr(),
+            &raw mut context,
+            &raw mut identity,
+        )
+    };
+    if !delivered {
+        return None;
+    }
+    let [
+        avatar_pos,
+        avatar_dir,
+        avatar_axis,
+        camera_pos,
+        camera_dir,
+        camera_axis,
+    ] = vectors;
+    let data = PositionalData {
+        avatar_pos,
+        avatar_dir,
+        avatar_axis,
+        camera_pos,
+        camera_dir,
+        camera_axis,
+        // SAFETY: the plugin set them to its own NUL-terminated texts or left them null.
+        context: unsafe { borrowed_text(context, MAX_POSITIONAL_CONTEXT) },
+        // SAFETY: as above.
+        identity: unsafe { borrowed_text(identity, MAX_POSITIONAL_IDENTITY) },
+    };
+    // JSON cannot carry NaN or infinity; a reading with them is no reading.
+    data.is_finite().then_some(data)
+}
+
+/// Whether the plugin says an update is available, and where.
+fn check_update(library: &Library) -> CallResult {
+    // SAFETY: names and types are those of Mumble's plugin interface.
+    unsafe {
+        let available = symbol::<abi::HasUpdateFn>(library, symbols::HAS_UPDATE)
+            .is_some_and(|has_update| has_update());
+        let url = if available {
+            symbol::<abi::GetStringFn>(library, symbols::GET_UPDATE_DOWNLOAD_URL)
+                .zip(symbol::<abi::ReleaseResourceFn>(
+                    library,
+                    symbols::RELEASE_RESOURCE,
+                ))
+                .map(|(get, release)| {
+                    let url = reported_text(get(), release, MAX_UPDATE_URL_CHARS * 4);
+                    url.chars().take(MAX_UPDATE_URL_CHARS).collect::<String>()
+                })
+                .filter(|url| !url.is_empty())
+        } else {
+            None
+        };
+        CallResult::Update { available, url }
+    }
+}
+
 /// Receives Mumcord's messages for as long as the channel is open.
 fn read_messages(mut reader: Stream, host: &Host, answers: &Sender<(u64, ApiResponse)>) -> ! {
     loop {
@@ -889,13 +1359,8 @@ fn serve(host: &Host, tasks: &Receiver<Task>) -> i32 {
             }
             Task::Host(HostMessage::Call { seq, call }) => {
                 let Some(library) = &plugin else { return 1 };
-                match call {
-                    PluginCall::Event(event) => deliver(library, event),
-                    PluginCall::DeactivateFeatures { features } => {
-                        deactivate_features(library, features);
-                    }
-                }
-                host.send(&HelperMessage::Done { seq });
+                let result = perform(library, call);
+                host.send(&HelperMessage::Done { seq, result });
             }
             Task::Host(HostMessage::Shutdown) => {
                 if let Some(library) = plugin.take() {
