@@ -79,14 +79,6 @@ pub fn excerpt(text: &str, terms: &[String]) -> String {
     out
 }
 
-/// Whether `text` contains every term, ignoring case: the check a holder's hits must pass.
-pub fn matches(text: &str, terms: &[String]) -> bool {
-    let lower = text.to_lowercase();
-    terms
-        .iter()
-        .all(|term| lower.contains(&term.to_lowercase()))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -105,13 +97,6 @@ mod tests {
         assert_eq!(terms(nine), Err(QueryError::TooLong));
         assert_eq!(terms(&"x".repeat(129)), Err(QueryError::TooLong));
         assert_eq!(terms(&"x".repeat(128)).map(|t| t.len()), Ok(1));
-    }
-
-    #[test]
-    fn every_term_must_match_ignoring_case() {
-        let terms = vec!["PIZZA".to_owned(), "night".to_owned()];
-        assert!(matches("Pizza night tomorrow", &terms));
-        assert!(!matches("pizza tomorrow", &terms));
     }
 
     #[test]

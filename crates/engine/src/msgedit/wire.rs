@@ -11,6 +11,7 @@
 //! ignored, and a higher `v` (of the packet or of the document) is dropped.
 
 use bovnar::{Base, Writer};
+#[cfg(test)]
 use mumble_client_protocol::PLUGIN_DATA_MAX;
 
 use crate::history_sync::MAX_BODY;
@@ -142,7 +143,7 @@ pub const SLICES: Slicing = Slicing {
     max_document: MAX_DOCUMENT,
 };
 
-/// The plugin-data packets that carry `document`, each within [`PLUGIN_DATA_MAX`].
+/// The plugin-data packets that carry `document`, each within [`mumble_client_protocol::PLUGIN_DATA_MAX`].
 pub fn packets(id: u32, document: &[u8]) -> Vec<Vec<u8>> {
     SLICES.packets(id, document)
 }

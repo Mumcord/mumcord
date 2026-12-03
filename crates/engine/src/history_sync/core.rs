@@ -48,6 +48,7 @@
 //! [`Core::take_outgoing`], so all of it runs in unit tests without a server.
 
 mod fast;
+pub(crate) mod slow;
 
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::{Arc, MutexGuard};
@@ -181,28 +182,37 @@ impl Bucket {
     }
 }
 
-/// Outgoing packets, one queue per receiver list, served round robin.
+/// Outgoing packets of both protocols (`mumcord.history` and `mumcord.history2`), one queue
+/// per receiver list, served round robin under one pace.
 #[derive(Default)]
 struct Outbox {
-    queues: VecDeque<(Vec<u32>, VecDeque<Vec<u8>>)>,
+    queues: VecDeque<(Vec<u32>, VecDeque<Outgoing>)>,
 }
+
+/// One packet and its plugin data id.
+type Outgoing = (&'static str, Vec<u8>);
 
 impl Outbox {
     fn push(&mut self, to: Vec<u32>, packet: &Packet) {
-        let data = wire::encode(packet);
+        self.push_data(to, wire::DATA_ID, wire::encode(packet));
+    }
+
+    fn push_data(&mut self, to: Vec<u32>, data_id: &'static str, data: Vec<u8>) {
         match self.queues.iter_mut().find(|(t, _)| *t == to) {
-            Some((_, queue)) => queue.push_back(data),
-            None => self.queues.push_back((to, VecDeque::from([data]))),
+            Some((_, queue)) => queue.push_back((data_id, data)),
+            None => self
+                .queues
+                .push_back((to, VecDeque::from([(data_id, data)]))),
         }
     }
 
-    fn pop(&mut self) -> Option<(Vec<u32>, Vec<u8>)> {
+    fn pop(&mut self) -> Option<(Vec<u32>, &'static str, Vec<u8>)> {
         let (to, mut queue) = self.queues.pop_front()?;
-        let data = queue.pop_front()?;
+        let (data_id, data) = queue.pop_front()?;
         if !queue.is_empty() {
             self.queues.push_back((to.clone(), queue));
         }
-        Some((to, data))
+        Some((to, data_id, data))
     }
 
     fn forget(&mut self, session: u32) {
@@ -575,6 +585,8 @@ pub(crate) struct Core {
     fast_asks: Vec<FastAsk>,
     /// What this client serves over the fast link.
     fast: fast::Serving,
+    /// Requests and answers on the slow carrier of v2.
+    slow: slow::Slow,
 }
 
 impl Core {
@@ -599,6 +611,7 @@ impl Core {
             max_age: MAX_AGE_MS,
             fast_asks: Vec::new(),
             fast: fast::Serving::default(),
+            slow: slow::Slow::default(),
         }
     }
 
@@ -700,6 +713,7 @@ impl Core {
         self.serves.retain(|s| s.requester != session);
         self.challenges.retain(|c| c.requester != session);
         self.fast.left(session);
+        self.slow.left(session);
         self.grants
             .retain(|(requester, _), _| *requester != session);
         self.outbox.forget(session);
@@ -723,15 +737,12 @@ impl Core {
         before: Option<UnixMillis>,
         _now: UnixMillis,
     ) -> Result<(), RequestError> {
-        let own = self.peers.get(&self.own).ok_or(RequestError::NotLive)?;
-        let since = own
-            .live
-            .get(&channel)
-            .copied()
+        self.may_read(env, channel)?;
+        let since = self
+            .peers
+            .get(&self.own)
+            .and_then(|own| own.live.get(&channel).copied())
             .ok_or(RequestError::NotLive)?;
-        if own.inside != channel && env.channel_locked(channel) {
-            return Err(RequestError::Locked);
-        }
         let to = before.or_else(|| self.cursors.get(&channel).copied());
         self.queue(channel, to.map_or(since, |to| to.min(since)), true);
         Ok(())
@@ -836,7 +847,10 @@ impl Core {
     }
 
     /// Packets that may be sent now, as `(receivers, data)`.
-    pub(crate) fn take_outgoing(&mut self, now: UnixMillis) -> Vec<(Vec<u32>, Vec<u8>)> {
+    pub(crate) fn take_outgoing(
+        &mut self,
+        now: UnixMillis,
+    ) -> Vec<(Vec<u32>, &'static str, Vec<u8>)> {
         let mut out = Vec::new();
         while !self.outbox.queues.is_empty() && self.pacing.take(now) {
             out.extend(self.outbox.pop());
@@ -849,6 +863,7 @@ impl Core {
         self.serves
             .retain(|s| now.saturating_sub(s.created) < SERVE_TTL_MS);
         self.fast.expire(now);
+        self.slow.expire(now);
         self.grants
             .retain(|_, g| now.saturating_sub(g.used) < GRANT_TTL_MS);
         let (expired, open): (Vec<_>, Vec<_>) = std::mem::take(&mut self.challenges)

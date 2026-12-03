@@ -3,6 +3,7 @@
 //! would forward plugin data.
 
 mod fast;
+mod slow;
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Mutex, MutexGuard};
@@ -317,8 +318,8 @@ impl Net {
                 }
                 node.core.tick(&node.env, now);
                 node.events.extend(node.core.take_events());
-                for (to, data) in node.core.take_outgoing(now) {
-                    sent.push((session, to, data));
+                for (to, data_id, data) in node.core.take_outgoing(now) {
+                    sent.push((session, to, data_id, data));
                 }
                 for ask in node.core.take_fast_asks() {
                     asks.push((session, ask));
@@ -327,7 +328,15 @@ impl Net {
             for (requester, ask) in asks {
                 self.fast_ask(requester, &ask);
             }
-            for (from, to, data) in sent {
+            for (from, to, data_id, data) in sent {
+                if data_id != wire::DATA_ID {
+                    for receiver in &to {
+                        if let Some(node) = self.nodes.get_mut(receiver) {
+                            node.core.on_packet2(&node.env, from, &data, self.now);
+                        }
+                    }
+                    continue;
+                }
                 self.log
                     .push((from, to.clone(), wire::decode(&data).expect("valid packet")));
                 self.deliver(from, &to, &data);
@@ -599,7 +608,7 @@ fn holders_clamp_requests_reaching_past_the_requesters_cutoff() {
     let outgoing = net.node(1).core.take_outgoing(later);
     let hashes: Vec<_> = outgoing
         .iter()
-        .filter_map(|(_, d)| match wire::decode(d) {
+        .filter_map(|(_, _, d)| match wire::decode(d) {
             Ok(Packet::Hashes { hashes, .. }) => Some(hashes),
             _ => None,
         })
@@ -1048,7 +1057,7 @@ fn holders_answer_only_from_the_requested_start() {
         .core
         .take_outgoing(later)
         .iter()
-        .filter_map(|(_, d)| match wire::decode(d) {
+        .filter_map(|(_, _, d)| match wire::decode(d) {
             Ok(Packet::Hashes { hashes, .. }) => Some(hashes),
             _ => None,
         })

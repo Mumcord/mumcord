@@ -17,6 +17,7 @@ pub mod hash;
 pub mod images;
 mod link;
 pub mod proof;
+pub mod search;
 pub(crate) mod v2;
 pub mod wire;
 
@@ -29,6 +30,7 @@ use mumcord_store::{ServerId, Store, UnixMillis};
 use tokio::runtime::Handle as Runtime;
 use tokio::task::JoinHandle;
 
+pub use self::core::slow::DATA_ID as DATA_ID_V2;
 use self::core::{Core, Env, RequestError};
 pub use self::core::{MAX_BODY, SKEW_MS};
 use crate::chat::now_millis;
@@ -268,7 +270,8 @@ pub(crate) fn on_plugin_data(
     ctx: &SessionCtx,
     data: &PluginData,
 ) {
-    if data.data_id != DATA_ID {
+    let v1 = data.data_id == DATA_ID;
+    if !v1 && data.data_id != DATA_ID_V2 {
         return;
     }
     let Some(sender) = data.sender else {
@@ -277,7 +280,12 @@ pub(crate) fn on_plugin_data(
     let now = now_millis();
     let mut fetches = Vec::new();
     with_core(state, ctx, |core| {
-        core.on_packet(&CtxEnv(ctx, Some(peers)), sender, &data.data, now);
+        let env = CtxEnv(ctx, Some(peers));
+        if v1 {
+            core.on_packet(&env, sender, &data.data, now);
+        } else {
+            core.on_packet2(&env, sender, &data.data, now);
+        }
         fetches = core.take_image_fetches();
     });
     images.fetch(ctx.server_id, fetches);
@@ -321,8 +329,8 @@ async fn drive(state: Arc<Mutex<HistorySync>>, engine: Option<WeakEngine>, ctx: 
                     .spawn(link::ask(engine.clone(), ctx.server_id, ask));
             }
         }
-        for (receivers, data) in outgoing {
-            match ctx.handle.send_plugin_data(&receivers, DATA_ID, data) {
+        for (receivers, data_id, data) in outgoing {
+            match ctx.handle.send_plugin_data(&receivers, data_id, data) {
                 Ok(()) => {}
                 Err(CommandError::NotConnected) => return,
                 Err(e @ CommandError::Unsupported { .. }) => {

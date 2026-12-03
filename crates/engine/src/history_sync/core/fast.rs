@@ -151,24 +151,11 @@ impl Core {
         nonce: &Nonce,
     ) -> Option<Vec<Mac>> {
         let channel = self.job.as_ref().map(|j| j.channel)?;
-        let holder_cert = self
-            .peers
-            .get(&session)
-            .filter(|p| p.inside == channel)
-            .and_then(|p| p.cert.clone())?;
-        let own_cert = env.own_cert()?;
-        let tokens = env.own_tokens();
         let holder = self.holder(session, req)?;
-        if tokens.is_empty() || !matches!(holder.state, HolderState::Fast { .. }) {
+        if !matches!(holder.state, HolderState::Fast { .. }) {
             return None;
         }
-        Some(proof::prove(
-            &tokens,
-            nonce,
-            channel,
-            &own_cert,
-            &holder_cert,
-        ))
+        self.prove_to(env, session, channel, nonce)
     }
 
     /// The reference list of a fast holder. Returns the references to fetch from it: those not

@@ -662,7 +662,7 @@ fn many_messages_are_split_into_frames() {
         .map(|index| Message {
             ts: TS + index as i64,
             edited: (index % 3 == 0).then_some(Edited { at: TS, k: KEY }),
-            h: (index % 2 == 0).then(|| "ab".repeat(20)),
+            h: index.is_multiple_of(2).then(|| "ab".repeat(20)),
             ..plain(&"b".repeat(MAX_BODY))
         })
         .collect();
@@ -821,7 +821,7 @@ fn hit(index: usize, excerpt: &str) -> Hit {
     Hit {
         m: reference(index),
         n: "Alice".into(),
-        h: (index % 2 == 0).then(|| "ab".repeat(20)),
+        h: index.is_multiple_of(2).then(|| "ab".repeat(20)),
         s: excerpt.into(),
     }
 }
