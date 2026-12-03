@@ -5,6 +5,7 @@
 //! second, and [`repair_wav`] fixes the header lengths of a WAV file that was never closed.
 
 mod ogg_opus;
+mod tap;
 mod wav;
 
 use std::fs::{File, OpenOptions};
@@ -12,6 +13,7 @@ use std::io;
 use std::path::Path;
 
 pub use ogg_opus::OggOpusWriter;
+pub use tap::{RecordFrame, RecordTap, TAP_MAX_PEOPLE, TAP_SECONDS, TapShared};
 pub use wav::{WAV_SPLIT_BYTES, WavWriter, repair_wav};
 
 /// Sample rate of every recording file.

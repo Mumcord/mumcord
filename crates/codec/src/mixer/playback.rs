@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 use super::share::{ShareGain, SharePort, ShareSlots, share_slots};
 use super::{Mixer, TalkEvent, VoicePacket};
 use crate::codec::CodecError;
+use crate::recording::RecordTap;
 use crate::spatial::Listener;
 use crate::{FRAME_SAMPLES, Frame, SAMPLE_RATE};
 
@@ -199,6 +200,7 @@ enum Command {
     MixInGain(f32),
     LowLatency(bool),
     QueueTarget(u32),
+    Record(Option<RecordTap>),
 }
 
 /// Producer side of the incoming packet queue. Single producer: route UDP
@@ -324,6 +326,13 @@ impl Playback {
     /// [`LOW_LATENCY_QUEUE_MS`] plus a device period in low-latency mode.
     pub fn set_queue_target_ms(&mut self, ms: u32) -> bool {
         self.send(Command::QueueTarget(ms.max(1)))
+    }
+
+    /// Starts (`Some`) or stops (`None`) handing every recorded voice to a recording writer.
+    /// The writer keeps its end of the queue until it sees this end dropped, so the queue's
+    /// memory is never freed on the playback thread.
+    pub fn set_record_tap(&mut self, tap: Option<RecordTap>) -> bool {
+        self.send(Command::Record(tap))
     }
 
     /// Gain of the mix-in input (default 1.0).
@@ -490,6 +499,9 @@ impl<S: PlaybackSink> Worker<S> {
                 Command::MixInGain(gain) => self.mix_in_gain = gain,
                 Command::LowLatency(on) => self.mixer.set_low_latency(on),
                 Command::QueueTarget(ms) => self.queue_target_ms = ms,
+                Command::Record(tap) => {
+                    self.mixer.set_record_tap(tap);
+                }
             }
         }
     }

@@ -23,6 +23,7 @@ use std::time::Instant;
 
 use crate::codec::{CodecError, MAX_PACKET_BYTES};
 use crate::jitter::{JitterBuffer, Pull};
+use crate::recording::RecordTap;
 use crate::spatial::{Listener, Placement, Spatializer};
 use crate::{FRAME_SAMPLES, Frame};
 use share::{GAIN_DOWN_STEP, GAIN_UP_STEP, ShareGain};
@@ -51,6 +52,8 @@ pub struct VoicePacket {
     pub is_last: bool,
     /// The packet reached us only because we are a listener of a channel (Follow or Listen).
     pub via_listener: bool,
+    /// The packet is a whisper or shout to us, not channel talk; never recorded (FR-26.10).
+    pub whisper: bool,
     /// When the packet was received; drives the jitter estimate.
     pub arrival: Instant,
     /// The speaker's position (positional audio), if the packet carries one.
@@ -76,6 +79,7 @@ impl VoicePacket {
             seq,
             is_last,
             via_listener,
+            whisper: false,
             arrival,
             position: None,
             len: opus.len(),
@@ -86,6 +90,12 @@ impl VoicePacket {
     /// The same packet carrying the speaker's position.
     pub fn with_position(mut self, position: Option<[f32; 3]>) -> Self {
         self.position = position;
+        self
+    }
+
+    /// The same packet marked as a whisper or shout.
+    pub fn with_whisper(mut self, whisper: bool) -> Self {
+        self.whisper = whisper;
         self
     }
 
@@ -154,6 +164,8 @@ struct Speaker {
     gain: f32,
     talking: bool,
     via_listener: bool,
+    /// The latest packet was a whisper or shout.
+    whisper: bool,
     /// Position from the latest packet; `None` plays the voice unplaced.
     position: Option<[f32; 3]>,
     spatial: Spatializer,
@@ -177,6 +189,8 @@ pub struct Mixer {
     limiter_gain: f32,
     scratch: Box<Frame>,
     stats: MixerStats,
+    /// Hands each recorded voice to the recording writer while a recording runs (spec 26).
+    record: Option<RecordTap>,
 }
 
 impl Mixer {
@@ -189,6 +203,7 @@ impl Mixer {
                     gain: 0.0,
                     talking: false,
                     via_listener: false,
+                    whisper: false,
                     position: None,
                     spatial: Spatializer::default(),
                     released: false,
@@ -207,6 +222,7 @@ impl Mixer {
             limiter_gain: 1.0,
             scratch: Box::new([0.0; FRAME_SAMPLES]),
             stats: MixerStats::default(),
+            record: None,
         })
     }
 
@@ -219,6 +235,7 @@ impl Mixer {
         };
         let speaker = &mut self.speakers[idx];
         speaker.via_listener = packet.via_listener;
+        speaker.whisper = packet.whisper;
         speaker.position = packet.position;
         speaker
             .jitter
@@ -279,6 +296,12 @@ impl Mixer {
         self.listener = Some(listener);
     }
 
+    /// Starts or stops handing voices to a recording; returns the previous tap so it is not
+    /// dropped here (the caller decides where its memory is freed).
+    pub fn set_record_tap(&mut self, tap: Option<RecordTap>) -> Option<RecordTap> {
+        std::mem::replace(&mut self.record, tap)
+    }
+
     pub fn stats(&self) -> MixerStats {
         self.stats
     }
@@ -301,6 +324,11 @@ impl Mixer {
         self.ramp_listen_duck();
         let mut jitter_delay_ms = None;
         let mut audible = mix_in.is_some();
+        let recording_at = self
+            .record
+            .as_ref()
+            .filter(|tap| !tap.paused())
+            .map(|_| Instant::now());
         for idx in 0..self.speakers.len() {
             let Some(session) = self.speakers[idx].session else {
                 continue;
@@ -310,6 +338,7 @@ impl Mixer {
                 continue;
             }
             let target_gain = self.target_gain(idx, session);
+            let locally_muted = self.settings_of(session).muted;
             let speaker = &mut self.speakers[idx];
             let pull = speaker.jitter.pull(&mut self.scratch, now_ms);
             if speaker.jitter.is_playing() != speaker.talking {
@@ -323,6 +352,15 @@ impl Mixer {
                 speaker.spatial.silence();
             } else {
                 audible = true;
+                // The recording is the call in the own channel at original levels: no
+                // listened channels, whispers or locally muted people (FR-26.9 to FR-26.11).
+                if let (Some(at), Some(tap)) = (recording_at, self.record.as_mut())
+                    && !speaker.via_listener
+                    && !speaker.whisper
+                    && !locally_muted
+                {
+                    tap.push(session, at, &self.scratch[..]);
+                }
                 let delay = speaker.jitter.target_delay_ms();
                 jitter_delay_ms = Some(jitter_delay_ms.map_or(delay, |d: u64| d.max(delay)));
                 // Listened voices play flat: their positions describe a game the listener
