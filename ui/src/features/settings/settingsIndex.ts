@@ -197,6 +197,12 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   {
     section: "voiceAudio",
     group: "voice.processing",
+    control: "voice.echoReference",
+    terms: ["voice.echoReferenceHint", "searchTerms.echoReference"],
+  },
+  {
+    section: "voiceAudio",
+    group: "voice.processing",
     control: "voice.autoGain",
     terms: ["voice.autoGainHint"],
   },

@@ -172,6 +172,7 @@ export const TRACKED_SETTINGS: readonly TrackedSetting[] = [
   top("voiceAudio", "voice.mouseToggle", ["allowMouseButtons"]),
   top("voiceAudio", "voice.noiseSuppression", ["noiseSuppression", "noiseSuppressionBackend"]),
   top("voiceAudio", "voice.echoCancellation", ["echoCancellation"]),
+  top("voiceAudio", "voice.echoReference", ["systemEchoReference"]),
   top("voiceAudio", "voice.autoGain", ["autoGain"]),
   top("voiceAudio", "audio.musicQuality", ["musicQuality"]),
   top("voiceAudio", "audio.lowLatency", ["lowLatency"], { beta: true }),

@@ -53,7 +53,8 @@
     "fileSharing": "files send receive download save folder attachment zip",
     "screenSharing": "screen share quality resolution fps codec AV1 VP9 encoder graphics card",
     "camera": "webcam video background blur virtual background mirror self-view",
-    "localMutes": "mute local mute forget startup start"
+    "localMutes": "mute local mute forget startup start",
+    "echoReference": "echo music speakers other apps system sound loopback"
   },
   "search": {
     "label": "Search settings",
@@ -238,6 +239,20 @@
     "detectorHint": "Voice activation detects speech with the RNNoise model; it does not change your audio.",
     "echoCancellation": "Echo cancellation",
     "echoCancellationHint": "Stops others from hearing themselves when you use speakers.",
+    "echoReference": "Also remove other apps' sound",
+    "echoReferenceHint": "Keeps music, videos and games that play through your speakers out of your microphone. Mumcord listens to your computer's sound only to subtract it. It is never sent, recorded or stored. Not needed with headphones.",
+    "echoReferenceStatus": {
+      "active": "Active",
+      "startsOnConnect": "Starts when you connect",
+      "fallback": "Not working right now. Only Mumcord's own sound is removed. Mumcord keeps trying.",
+      "permissionNeeded": "macOS has not allowed this yet.",
+      "needsEchoCancellation": "Needs echo cancellation.",
+      "lowLatency": "Not available in low-latency mode.",
+      "noPipewire": "Needs PipeWire. With headphones you do not need this.",
+      "osTooOld": "Needs macOS 14.2 or newer. With headphones you do not need this.",
+      "freebsd": "Not available on FreeBSD. With headphones you do not need this.",
+      "unsupported": "Not available on this system yet. With headphones you do not need this."
+    },
     "autoGain": "Automatic volume",
     "connecting": "Connecting",
     "connectMuted": "Connect muted until I join a channel",

@@ -16,6 +16,7 @@ import { Switch } from "../components/Switch";
 import { ThresholdMeter } from "../components/ThresholdMeter";
 import { NoiseSuppressionRadios } from "./NoiseSuppressionRadios";
 import { PttKeyCapture } from "./PttKeyCapture";
+import { SystemEchoReferenceSwitch } from "./SystemEchoReferenceSwitch";
 import type { SettingsSectionProps } from "./types";
 
 /** The command that adds the user to the `input` group (FR-1.21, AC-1.37). */
@@ -223,6 +224,7 @@ export function ProcessingCard({ settings, update }: SettingsSectionProps) {
           update({ echoCancellation });
         }}
       />
+      <SystemEchoReferenceSwitch settings={settings} update={update} />
       <Switch
         label={t("voice.autoGain")}
         description={t("voice.autoGainHint")}

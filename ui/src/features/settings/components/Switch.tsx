@@ -18,6 +18,8 @@ interface SwitchProps {
   badge?: ReactNode;
   /** Shows the green "Recommended" pill: this switch's recommended choice is "on" (#159). */
   recommended?: boolean;
+  /** Ids of further texts that describe the switch, e.g. a hint the caller renders below it. */
+  describedBy?: string;
   /** Lets the caller focus the switch, e.g. when another section links to it. */
   inputRef?: Ref<HTMLInputElement>;
 }
@@ -36,6 +38,7 @@ export function Switch({
   disabled = false,
   badge,
   recommended = false,
+  describedBy,
   inputRef,
 }: SwitchProps) {
   const { t } = useTranslation("settings");
@@ -43,6 +46,9 @@ export function Switch({
   const statusId = `${id}-status`;
   const labelId = `${id}-label`;
   const badgesId = `${id}-badges`;
+  const describedByIds = [status !== undefined ? statusId : undefined, describedBy]
+    .filter((part) => part !== undefined)
+    .join(" ");
   return (
     <div className="settings-switch">
       <div className="settings-switch__text">
@@ -76,7 +82,7 @@ export function Switch({
         aria-labelledby={`${labelId} ${badgesId}`}
         checked={checked}
         disabled={disabled}
-        aria-describedby={status !== undefined ? statusId : undefined}
+        aria-describedby={describedByIds === "" ? undefined : describedByIds}
         onChange={(event) => {
           onChange(event.target.checked);
         }}

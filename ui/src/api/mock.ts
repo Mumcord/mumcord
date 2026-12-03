@@ -22,6 +22,7 @@ import type {
   MumbleLinkStats,
   NotifyOutcome,
   SystemDnd,
+  SystemEchoReferenceStatus,
   WhisperSetup,
   WhisperState,
   WhisperTarget,
@@ -196,6 +197,12 @@ export interface MockControls {
   setWindowFocused(focused: boolean): void;
   /** Simulates the desktop's own Do Not Disturb (FR-3.112). */
   setSystemDnd(system: SystemDnd): void;
+  /**
+   * Forces what `systemEchoReferenceStatus` answers and announces it with
+   * `systemEchoReferenceChanged`, like a capture that starts or fails (specs/20); `null` derives
+   * the status from the settings again.
+   */
+  setSystemEchoReferenceStatus(status: SystemEchoReferenceStatus | null): void;
   /** System notifications `notifyMessage` "showed", oldest first. */
   desktopNotices(): readonly MessageNotice[];
   /** System notifications `notifyActivity` "showed", oldest first (#597). */
@@ -1683,6 +1690,15 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   /** The camera rooms the tests and the demo set (spec 08); empty and closed otherwise. */
   const cameraRooms = new Map<number, CameraRoomView>();
   let ownCamera: CameraView | null = null;
+  let forcedEchoReference: SystemEchoReferenceStatus | null = null;
+  // Mirrors the engine's order (specs/20, FR-20.13); the mock's capture always works.
+  function echoReferenceStatus(): SystemEchoReferenceStatus {
+    if (forcedEchoReference !== null) return forcedEchoReference;
+    if (!settings.echoCancellation)
+      return { state: "unavailable", reason: "echo_cancellation_off" };
+    if (settings.lowLatency) return { state: "unavailable", reason: "low_latency" };
+    return { state: settings.systemEchoReference ? "active" : "off", reason: null };
+  }
   const offCamera: CameraView = {
     serverId: 1,
     state: "off",
@@ -3909,19 +3925,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     // audio
     audioDevices: () => Promise.resolve(DEVICES),
     bitrateMax: () => Promise.resolve<number | null>(null),
-    // Mirrors the engine's order (specs/20, FR-20.13); the mock's capture always works.
-    systemEchoReferenceStatus: () => {
-      if (!settings.echoCancellation) {
-        return Promise.resolve({ state: "unavailable", reason: "echo_cancellation_off" });
-      }
-      if (settings.lowLatency) {
-        return Promise.resolve({ state: "unavailable", reason: "low_latency" });
-      }
-      return Promise.resolve({
-        state: settings.systemEchoReference ? "active" : "off",
-        reason: null,
-      });
-    },
+    systemEchoReferenceStatus: () => Promise.resolve(echoReferenceStatus()),
     latencyEstimate: () =>
       Promise.resolve(mockLatencyEstimate(activeAudio?.profile.lowLatency ?? settings.lowLatency)),
     channelAudioProfiles: (serverId) => {
@@ -5244,6 +5248,10 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     },
     setSystemDnd: (system) => {
       void setDnd({ ...dnd, system });
+    },
+    setSystemEchoReferenceStatus: (status) => {
+      forcedEchoReference = status;
+      emit("systemEchoReferenceChanged", { status: echoReferenceStatus() });
     },
     desktopNotices: () => desktopNotices,
     activityNotices: () => activityNotices,

@@ -64,6 +64,13 @@ describe("settings search index", () => {
     expect(searchSettings("zzzz", t)).toEqual([]);
   });
 
+  it("finds the switch for other apps' sound (AC-20.15)", () => {
+    for (const query of ["music", "speakers", "other apps", "system sound", "loopback", "echo"]) {
+      expect(labels(searchSettings(query, t))).toContain("voice.echoReference");
+    }
+    expect(labels(searchSettings("loopback", t))).toEqual(["voice.echoReference"]);
+  });
+
   it("finds the newer settings rows", () => {
     expect(labels(searchSettings("connected servers", t))).toEqual(["servers.limit"]);
     expect(labels(searchSettings("hide empty", t))).toEqual(["channelList.hideEmpty"]);

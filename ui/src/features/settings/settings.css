@@ -484,6 +484,27 @@
   margin: 0;
 }
 
+/* An option that extends the switch above it: set in, with its hint and status always visible. */
+.settings-suboption {
+  margin-inline-start: var(--space-5);
+  padding-bottom: var(--space-1);
+}
+
+.settings-suboption > .settings-hint {
+  margin: 0 0 var(--space-1);
+}
+
+/* Empty while there is nothing to report; it stays in the page as a live region. */
+.echo-reference-status:empty {
+  display: none;
+}
+
+.echo-reference-status[data-line="active"]::before {
+  content: "●";
+  margin-inline-end: var(--space-1);
+  color: var(--color-success);
+}
+
 /* A label with its "?" tip. */
 .settings-control-row__label,
 .settings-switch__text {
