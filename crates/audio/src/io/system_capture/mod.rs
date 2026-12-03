@@ -122,6 +122,11 @@ struct Shared {
 }
 
 impl Shared {
+    // Only a platform capture or the test hook can fail; some targets have neither.
+    #[cfg_attr(
+        not(any(target_os = "linux", test, feature = "test-backend")),
+        allow(dead_code)
+    )]
     fn fail(&self, error: CaptureError) {
         self.server_lost
             .store(error == CaptureError::ServerLost, Ordering::Relaxed);
