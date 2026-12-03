@@ -97,7 +97,8 @@
 }
 
 .recording-dialog {
-  max-width: 440px;
+  width: min(480px, 92vw);
+  max-width: none;
 }
 
 .recording-dialog p {
@@ -118,7 +119,7 @@
 
 .recording-dialog__folder {
   flex: 1;
-  min-width: 0;
+  min-width: 160px;
   padding: var(--space-2);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
