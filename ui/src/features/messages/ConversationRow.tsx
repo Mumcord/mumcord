@@ -35,8 +35,11 @@ export function ConversationRow({
 }: ConversationRowProps) {
   const { t } = useTranslation("chat");
   const last = row.last;
-  const text = last === null ? "" : last.text || (last.image ? t("overview.image") : "");
-  const preview = last?.own === true && text !== "" ? t("overview.you", { text }) : text;
+  let text = "";
+  if (last?.deleted === true) text = t("overview.deleted");
+  else if (last !== null) text = last.text || (last.image ? t("overview.image") : "");
+  const preview =
+    last?.own === true && !last.deleted && text !== "" ? t("overview.you", { text }) : text;
   const unread = row.unread > 99 ? "99+" : String(row.unread);
   const label = [
     row.name,

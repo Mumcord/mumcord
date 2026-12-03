@@ -9,7 +9,16 @@ const ben: Conversation = { kind: "private", certHash: "ben" };
 const carl: Conversation = { kind: "private", certHash: "carl" };
 
 function last(conversation: Conversation, at: number, text = "hi"): LastMessage {
-  return { conversation, peerName: null, text, image: false, own: false, at };
+  return {
+    messageId: `m${String(at)}`,
+    conversation,
+    peerName: null,
+    text,
+    image: false,
+    deleted: false,
+    own: false,
+    at,
+  };
 }
 
 function input(over: Partial<RowsInput>): RowsInput {
