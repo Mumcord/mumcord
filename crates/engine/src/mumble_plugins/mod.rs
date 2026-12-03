@@ -59,7 +59,7 @@ mod actions;
 mod audio;
 mod gate;
 mod phase_b;
-mod positional;
+pub(crate) mod positional;
 mod sessions;
 #[cfg(all(test, target_os = "linux"))]
 mod tests;

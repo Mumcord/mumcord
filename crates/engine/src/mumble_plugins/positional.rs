@@ -1,16 +1,16 @@
-//! Installed Mumble plugins as a position source (spec 19, FR-19.49, FR-19.63).
+//! Plugins in helper processes as a position source: installed Mumble plugins with "Positional
+//! data" (spec 19, FR-19.49, FR-19.63) and Game plugins (section 16, FR-19.93) share this one
+//! path.
 //!
-//! Follows the game plugin host (`mumcord_positional::plugins`): while the engine asks for
-//! positions (positional audio is on), a plugin with "Positional data" is handed the running
+//! While the engine asks for positions (positional audio is on), a plugin is handed the running
 //! programs every [`SEARCH_INTERVAL`] until it finds its game, then asked for positions on every
-//! poll. Once nobody asks for [`DEMAND_TIMEOUT`], or the switch goes off, the plugin is told to
-//! stop reading the game.
+//! poll. Once nobody asks for [`DEMAND_TIMEOUT`], or the plugin stops, it is told to stop
+//! reading the game.
 //!
 //! The poll never waits for a helper: each call's answer is picked up on a later poll, and only
 //! one call per plugin is open at a time. A plugin that does not answer is ended by its
 //! supervisor's watchdog.
 
-use std::collections::HashMap;
 use std::sync::mpsc::{Receiver, TryRecvError};
 use std::sync::{Arc, Weak};
 use std::time::{Duration, Instant};
@@ -46,6 +46,7 @@ enum Step {
 }
 
 struct Reader {
+    id: String,
     generation: u64,
     name: String,
     process: Arc<PluginProcess>,
@@ -66,7 +67,12 @@ impl Reader {
         self.latest = None;
     }
 
-    fn tick(&mut self, now: Instant, programs: &mut Option<Vec<(String, u64)>>) {
+    fn tick(
+        &mut self,
+        now: Instant,
+        programs: &mut Option<Vec<(String, u64)>>,
+        context_prefix: ContextPrefix,
+    ) {
         let step = std::mem::replace(&mut self.step, Step::Failed);
         self.step = match step {
             Step::Searching { next } if now >= next => {
@@ -80,12 +86,11 @@ impl Reader {
                 Err(TryRecvError::Empty) => Step::Initialising(answer),
                 Ok(Some(CallResult::PositionalInit {
                     code: abi::PDEC_OK,
-                    context_prefix,
+                    context_prefix: reported_prefix,
                 })) => {
-                    tracing::info!(plugin = %self.name, "Mumble plugin found its game");
-                    let prefix = context_prefix.unwrap_or_else(|| self.name.clone());
+                    tracing::info!(plugin = %self.id, "plugin found its game");
                     Step::Active {
-                        prefix: prefix.into_bytes(),
+                        prefix: context_prefix(&self.name, reported_prefix),
                     }
                 }
                 Ok(Some(CallResult::PositionalInit {
@@ -161,60 +166,87 @@ fn to_fetch(name: &str, prefix: &[u8], data: PositionalData) -> Option<Fetch> {
     })
 }
 
-/// All installed Mumble plugins with "Positional data" as one source; the first that delivers
-/// wins, as only one source is active at a time (FR-19.63).
-pub struct MumblePluginPositions {
-    inner: Weak<Inner>,
-    readers: HashMap<String, Reader>,
+/// Builds the bytes in front of a game's context from the plugin's name and the prefix it
+/// reported, if any.
+pub(crate) type ContextPrefix = fn(&str, Option<String>) -> Vec<u8>;
+
+/// A running helper that may deliver positions.
+pub(crate) struct PositionHelper {
+    pub id: String,
+    /// Tells this start of the plugin from an earlier one.
+    pub generation: u64,
+    /// The name the plugin reported; the position source's name.
+    pub name: String,
+    pub process: Arc<PluginProcess>,
+}
+
+/// The plugins behind one [`HelperPositions`] source.
+pub(crate) trait PositionPlugins: Send + Sync + 'static {
+    /// The helpers that may deliver positions now, the preferred first.
+    fn position_helpers(&self) -> Vec<PositionHelper>;
+    /// Whether the plugin delivers positions right now, for the settings.
+    fn set_delivering(&self, id: &str, generation: u64, delivering: bool);
+    /// How the context the server gets is prefixed.
+    const CONTEXT_PREFIX: ContextPrefix;
+}
+
+/// The plugins of one kind as one source; the first that delivers wins, as only one source is
+/// active at a time (FR-19.63).
+pub(crate) struct HelperPositions<P: PositionPlugins> {
+    plugins: Weak<P>,
+    /// In the order of [`PositionPlugins::position_helpers`].
+    readers: Vec<Reader>,
     demanded_at: Option<Instant>,
 }
 
-impl PositionSource for MumblePluginPositions {
-    fn fetch(&mut self, now: Instant) -> Option<Fetch> {
-        self.demanded_at = Some(now);
-        self.poll(now);
-        self.readers
-            .values()
-            .filter_map(|reader| reader.latest.as_ref())
-            .find(|(at, _)| now.saturating_duration_since(*at) < STALE)
-            .map(|(_, fetch)| fetch.clone())
+impl<P: PositionPlugins> HelperPositions<P> {
+    pub(crate) fn new(plugins: Weak<P>) -> Self {
+        Self {
+            plugins,
+            readers: Vec::new(),
+            demanded_at: None,
+        }
     }
-}
 
-impl MumblePluginPositions {
     fn poll(&mut self, now: Instant) {
-        let Some(inner) = self.inner.upgrade() else {
+        let Some(plugins) = self.plugins.upgrade() else {
             self.readers.clear();
             return;
         };
-        let allowed = inner.positional_plugins();
+        let helpers = plugins.position_helpers();
         // Plugins that stopped, restarted or lost the switch.
-        self.readers.retain(|id, reader| {
-            let keep = allowed
+        self.readers.retain_mut(|reader| {
+            let keep = helpers
                 .iter()
-                .any(|(other, generation, ..)| other == id && *generation == reader.generation);
+                .any(|h| h.id == reader.id && h.generation == reader.generation);
             if !keep {
                 reader.stop_reading(now);
-                inner.set_delivering(id, reader.generation, false);
+                plugins.set_delivering(&reader.id, reader.generation, false);
             }
             keep
         });
-        for (id, generation, name, process) in allowed {
-            self.readers.entry(id).or_insert_with(|| Reader {
-                generation,
-                name,
-                process,
-                step: Step::Searching { next: now },
-                latest: None,
-            });
+        let mut readers = std::mem::take(&mut self.readers);
+        for helper in helpers {
+            let reader = match readers.iter().position(|r| r.id == helper.id) {
+                Some(at) => readers.swap_remove(at),
+                None => Reader {
+                    id: helper.id,
+                    generation: helper.generation,
+                    name: helper.name,
+                    process: helper.process,
+                    step: Step::Searching { next: now },
+                    latest: None,
+                },
+            };
+            self.readers.push(reader);
         }
         let demanded = self
             .demanded_at
             .is_some_and(|at| now.saturating_duration_since(at) < DEMAND_TIMEOUT);
         let mut programs = None;
-        for (id, reader) in &mut self.readers {
+        for reader in &mut self.readers {
             if demanded {
-                reader.tick(now, &mut programs);
+                reader.tick(now, &mut programs, P::CONTEXT_PREFIX);
             } else {
                 reader.stop_reading(now);
             }
@@ -222,33 +254,55 @@ impl MumblePluginPositions {
                 .latest
                 .as_ref()
                 .is_some_and(|(at, _)| now.saturating_duration_since(*at) < STALE);
-            inner.set_delivering(id, reader.generation, delivering);
+            plugins.set_delivering(&reader.id, reader.generation, delivering);
         }
     }
 }
 
-impl Drop for MumblePluginPositions {
+impl<P: PositionPlugins> PositionSource for HelperPositions<P> {
+    fn fetch(&mut self, now: Instant) -> Option<Fetch> {
+        self.demanded_at = Some(now);
+        self.poll(now);
+        self.readers
+            .iter()
+            .filter_map(|reader| reader.latest.as_ref())
+            .find(|(at, _)| now.saturating_duration_since(*at) < STALE)
+            .map(|(_, fetch)| fetch.clone())
+    }
+}
+
+impl<P: PositionPlugins> Drop for HelperPositions<P> {
     fn drop(&mut self) {
         let now = Instant::now();
-        let inner = self.inner.upgrade();
-        for (id, reader) in &mut self.readers {
+        let plugins = self.plugins.upgrade();
+        for reader in &mut self.readers {
             reader.stop_reading(now);
-            if let Some(inner) = &inner {
-                inner.set_delivering(id, reader.generation, false);
+            if let Some(plugins) = &plugins {
+                plugins.set_delivering(&reader.id, reader.generation, false);
             }
         }
     }
+}
+
+impl PositionPlugins for Inner {
+    fn position_helpers(&self) -> Vec<PositionHelper> {
+        self.positional_plugins()
+    }
+
+    fn set_delivering(&self, id: &str, generation: u64, delivering: bool) {
+        Inner::set_delivering(self, id, generation, delivering);
+    }
+
+    /// A Mumble plugin's own prefix, else its name (FR-19.49).
+    const CONTEXT_PREFIX: ContextPrefix =
+        |name, reported| reported.unwrap_or_else(|| name.to_owned()).into_bytes();
 }
 
 impl MumblePluginManager {
     /// The installed Mumble plugins as a position source, for `Engine::set_position_sources`
     /// after the game plugins.
     pub fn position_source(&self) -> Box<dyn PositionSource> {
-        Box::new(MumblePluginPositions {
-            inner: Arc::downgrade(&self.inner),
-            readers: HashMap::new(),
-            demanded_at: None,
-        })
+        Box::new(HelperPositions::new(Arc::downgrade(&self.inner)))
     }
 }
 

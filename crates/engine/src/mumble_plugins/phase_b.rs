@@ -305,7 +305,7 @@ impl Inner {
     }
 
     /// Whether the plugin's file offers positional data and the plugin may deliver it.
-    pub(super) fn positional_plugins(&self) -> Vec<(String, u64, String, Arc<PluginProcess>)> {
+    pub(super) fn positional_plugins(&self) -> Vec<super::positional::PositionHelper> {
         let state = lock(&self.state);
         state
             .slots
@@ -315,8 +315,14 @@ impl Inner {
             .filter_map(|(id, slot)| {
                 let process = slot.process.clone()?;
                 let info = process.info()?;
-                (info.features & abi::FEATURE_POSITIONAL != 0)
-                    .then(|| (id.clone(), slot.generation, info.name.clone(), process))
+                (info.features & abi::FEATURE_POSITIONAL != 0).then(|| {
+                    super::positional::PositionHelper {
+                        id: id.clone(),
+                        generation: slot.generation,
+                        name: info.name.clone(),
+                        process,
+                    }
+                })
             })
             .collect()
     }
