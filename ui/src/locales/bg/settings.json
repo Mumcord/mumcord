@@ -18,7 +18,8 @@
     "hotkeys": "Бързи клавиши",
     "plugins": "Добавки",
     "screenSharing": "Споделяне на екрана",
-    "camera": "Камера"
+    "camera": "Камера",
+    "recording": "Recording"
   },
   "sectionDescriptions": {
     "general": "Стартиране, език, актуализации и достъпност.",
@@ -33,7 +34,8 @@
     "about": "Версия, поддръжка и помощникът за настройка.",
     "plugins": "Добавките работят в изолирана среда и получават само това, което разрешиш. Те никога не виждат звука, файловете или сертификата ти.",
     "screenSharing": "Качество, кодек и хардуер за споделяне на екрана ти. Зрителите винаги виждат избраното от теб, преди да започнеш.",
-    "camera": "Твоята камера, ефектите за фона и начинът, по който виждаш камерите на другите. Споделянето на камера изисква сървър с реле mumpeer."
+    "camera": "Твоята камера, ефектите за фона и начинът, по който виждаш камерите на другите. Споделянето на камера изисква сървър с реле mumpeer.",
+    "recording": "Defaults for recording calls on this computer."
   },
   "breadcrumb": "Настройки / {{section}}",
   "moreInfo": "Повече информация: {{topic}}",
@@ -55,6 +57,7 @@
     "camera": "камера уебкамера видео фон размазване виртуален фон огледално собствен изглед",
     "localMutes": "заглуши заглушен локално забрави стартиране",
     "echoReference": "ехо музика високоговорители тонколони други приложения системен звук loopback",
+    "recording": "record recording call podcast save audio file opus wav",
     "readAloud": "четене на глас реч глас синтез на реч екранен четец TTS text to speech",
     "remoteControl": "дистанционно управление команден ред rpc скрипт Stream Deck"
   },
@@ -1353,7 +1356,8 @@
       "togglePositional": "Превключване на позиционния звук",
       "openPositionalViewer": "Отваряне на изгледа на позиционния звук",
       "openQuickSettings": "Отваряне на бързите настройки",
-      "openMumcord": "Отваряне на Mumcord"
+      "openMumcord": "Отваряне на Mumcord",
+      "toggleRecording": "Start / stop recording"
     },
     "pushToTalkHint": "Предава, докато клавишите са натиснати",
     "pushToTalkOff": "Използва се, когато режимът на говорене в „Глас“ е Push-to-talk",
@@ -1607,6 +1611,28 @@
     "linkPreviewsOnDiskHint": "Изключено пази визуализациите само в паметта за тази сесия.",
     "pluginRegistryCache": "Пази копие на регистъра на добавките на диска",
     "pluginRegistryCacheHint": "Изключено винаги изтегля регистъра наново."
+  },
+  "recording": {
+    "defaults": "Defaults",
+    "format": {
+      "label": "Format",
+      "hint": "Opus is small; WAV is lossless and large.",
+      "opus": "Opus (small)",
+      "wav": "WAV (lossless, large)"
+    },
+    "folder": {
+      "label": "Folder",
+      "browse": "Browse…",
+      "choose": "Choose the recordings folder"
+    },
+    "ask": "Ask before each recording",
+    "askHint": "Show the start dialog every time",
+    "hotkey": "Hotkey",
+    "hotkeyAction": "Start / stop recording",
+    "hotkeyHint": "Set it under Hotkeys",
+    "noHotkey": "Not set",
+    "changeHotkey": "Change in Hotkeys",
+    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
   },
   "remoteControl": {
     "title": "Дистанционно управление",

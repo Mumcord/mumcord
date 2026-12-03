@@ -18,7 +18,8 @@
     "hotkeys": "Gyorsbillentyűk",
     "plugins": "Bővítmények",
     "screenSharing": "Képernyőmegosztás",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Recording"
   },
   "sectionDescriptions": {
     "general": "Indítás, nyelv, frissítések és kisegítő lehetőségek.",
@@ -33,7 +34,8 @@
     "about": "Verzió, támogatás és a beállítási varázsló.",
     "plugins": "A bővítmények elszigetelt környezetben futnak, és csak azt kapják meg, amit engedélyezel. Soha nem látják a hangodat, a fájljaidat vagy a tanúsítványodat.",
     "screenSharing": "Minőség, kodek és hardver a képernyőd megosztásához. A nézők mindig azt látják, amit a kezdés előtt kiválasztasz.",
-    "camera": "A kamerád, a háttéreffektek és az, hogyan látod mások kameráit. A kamera megosztásához mumpeer-átjátszóval rendelkező szerver kell."
+    "camera": "A kamerád, a háttéreffektek és az, hogyan látod mások kameráit. A kamera megosztásához mumpeer-átjátszóval rendelkező szerver kell.",
+    "recording": "Defaults for recording calls on this computer."
   },
   "breadcrumb": "Beállítások / {{section}}",
   "moreInfo": "További információ: {{topic}}",
@@ -55,6 +57,7 @@
     "screenSharing": "képernyőmegosztás képernyő minőség felbontás fps kodek AV1 VP9 kódoló videokártya",
     "camera": "kamera webkamera videó háttér elmosás virtuális háttér tükrözés saját kép",
     "echoReference": "visszhang zene hangszóró más alkalmazások rendszerhang loopback",
+    "recording": "record recording call podcast save audio file opus wav",
     "readAloud": "felolvasás beszéd hang szövegfelolvasás képernyőolvasó TTS text to speech",
     "remoteControl": "távirányítás távvezérlés parancssor rpc szkript Stream Deck"
   },
@@ -1353,7 +1356,8 @@
       "togglePositional": "Térhatású hang váltása",
       "openPositionalViewer": "Térhatású hang nézetének megnyitása",
       "openQuickSettings": "Gyorsbeállítások megnyitása",
-      "openMumcord": "Mumcord megnyitása"
+      "openMumcord": "Mumcord megnyitása",
+      "toggleRecording": "Start / stop recording"
     },
     "pushToTalkHint": "Küld, amíg a billentyűk lenyomva vannak",
     "pushToTalkOff": "Akkor használatos, ha a beszédmód push-to-talk",
@@ -1607,6 +1611,28 @@
     "linkPreviewsOnDiskHint": "Kikapcsolva az előnézetek csak a memóriában maradnak erre a munkamenetre.",
     "pluginRegistryCache": "Bővítményregiszter másolatának tárolása a lemezen",
     "pluginRegistryCacheHint": "Kikapcsolva mindig újra letölti a regisztert."
+  },
+  "recording": {
+    "defaults": "Defaults",
+    "format": {
+      "label": "Format",
+      "hint": "Opus is small; WAV is lossless and large.",
+      "opus": "Opus (small)",
+      "wav": "WAV (lossless, large)"
+    },
+    "folder": {
+      "label": "Folder",
+      "browse": "Browse…",
+      "choose": "Choose the recordings folder"
+    },
+    "ask": "Ask before each recording",
+    "askHint": "Show the start dialog every time",
+    "hotkey": "Hotkey",
+    "hotkeyAction": "Start / stop recording",
+    "hotkeyHint": "Set it under Hotkeys",
+    "noHotkey": "Not set",
+    "changeHotkey": "Change in Hotkeys",
+    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
   },
   "remoteControl": {
     "title": "Távirányítás",

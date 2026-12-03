@@ -18,7 +18,8 @@
     "hotkeys": "हॉटकी",
     "plugins": "प्लगइन",
     "screenSharing": "स्क्रीन शेयर",
-    "camera": "कैमरा"
+    "camera": "कैमरा",
+    "recording": "Recording"
   },
   "sectionDescriptions": {
     "general": "स्टार्टअप, भाषा, अपडेट और सुलभता।",
@@ -33,7 +34,8 @@
     "about": "वर्शन, सहायता और सेटअप विज़ार्ड।",
     "plugins": "प्लगइन सैंडबॉक्स में चलते हैं और उन्हें सिर्फ़ वही मिलता है जिसकी आप अनुमति देते हैं। वे आपका ऑडियो, फ़ाइलें या सर्टिफ़िकेट कभी नहीं देखते।",
     "screenSharing": "अपनी स्क्रीन शेयर करने के लिए क्वालिटी, कोडेक और हार्डवेयर। दर्शकों को हमेशा वही दिखता है जो आप शुरू करने से पहले चुनते हैं।",
-    "camera": "आपका कैमरा, बैकग्राउंड इफ़ेक्ट और आप दूसरों के कैमरे कैसे देखते हैं। कैमरा शेयर करने के लिए mumpeer रिले वाला सर्वर चाहिए।"
+    "camera": "आपका कैमरा, बैकग्राउंड इफ़ेक्ट और आप दूसरों के कैमरे कैसे देखते हैं। कैमरा शेयर करने के लिए mumpeer रिले वाला सर्वर चाहिए।",
+    "recording": "Defaults for recording calls on this computer."
   },
   "breadcrumb": "सेटिंग्स / {{section}}",
   "moreInfo": "ज़्यादा जानकारी: {{topic}}",
@@ -55,6 +57,7 @@
     "camera": "वेबकैम वीडियो बैकग्राउंड ब्लर वर्चुअल बैकग्राउंड मिरर सेल्फ़-व्यू webcam video background blur virtual background mirror self-view",
     "localMutes": "म्यूट लोकल म्यूट भूलें स्टार्टअप शुरू mute local mute forget startup start",
     "echoReference": "इको गूँज संगीत म्यूज़िक स्पीकर दूसरे ऐप्स सिस्टम साउंड सिस्टम की आवाज़ loopback",
+    "recording": "record recording call podcast save audio file opus wav",
     "readAloud": "ज़ोर से पढ़ना आवाज़ स्पीच टेक्स्ट टू स्पीच स्क्रीन रीडर TTS text to speech",
     "remoteControl": "रिमोट कंट्रोल रिमोट कमांड लाइन rpc स्क्रिप्ट Stream Deck"
   },
@@ -1353,7 +1356,8 @@
       "togglePositional": "पोज़िशनल ऑडियो चालू / बंद करें",
       "openPositionalViewer": "पोज़िशनल ऑडियो व्यूअर खोलें",
       "openQuickSettings": "क्विक सेटिंग्स खोलें",
-      "openMumcord": "Mumcord खोलें"
+      "openMumcord": "Mumcord खोलें",
+      "toggleRecording": "Start / stop recording"
     },
     "pushToTalkHint": "कुंजियां दबाए रखने तक भेजें",
     "pushToTalkOff": "तब इस्तेमाल होता है, जब वॉइस में बोलने का मोड Push-to-talk हो",
@@ -1607,6 +1611,28 @@
     "linkPreviewsOnDiskHint": "बंद होने पर प्रीव्यू सिर्फ़ इस सेशन के लिए मेमोरी में रहते हैं।",
     "pluginRegistryCache": "प्लगइन रजिस्ट्री की कॉपी डिस्क पर रखें",
     "pluginRegistryCacheHint": "बंद होने पर रजिस्ट्री हमेशा नए सिरे से लाई जाती है।"
+  },
+  "recording": {
+    "defaults": "Defaults",
+    "format": {
+      "label": "Format",
+      "hint": "Opus is small; WAV is lossless and large.",
+      "opus": "Opus (small)",
+      "wav": "WAV (lossless, large)"
+    },
+    "folder": {
+      "label": "Folder",
+      "browse": "Browse…",
+      "choose": "Choose the recordings folder"
+    },
+    "ask": "Ask before each recording",
+    "askHint": "Show the start dialog every time",
+    "hotkey": "Hotkey",
+    "hotkeyAction": "Start / stop recording",
+    "hotkeyHint": "Set it under Hotkeys",
+    "noHotkey": "Not set",
+    "changeHotkey": "Change in Hotkeys",
+    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
   },
   "remoteControl": {
     "title": "रिमोट कंट्रोल",

@@ -18,7 +18,8 @@
     "hotkeys": "Atajos",
     "plugins": "Plugins",
     "screenSharing": "Compartir pantalla",
-    "camera": "Cámara"
+    "camera": "Cámara",
+    "recording": "Recording"
   },
   "sectionDescriptions": {
     "general": "Inicio, idioma, actualizaciones y accesibilidad.",
@@ -33,7 +34,8 @@
     "about": "Versión, soporte y el asistente de configuración.",
     "plugins": "Los plugins se ejecutan en un entorno aislado y solo reciben lo que permites. Nunca ven tu audio, tus archivos ni tu certificado.",
     "screenSharing": "Calidad, códec y hardware para compartir tu pantalla. Los espectadores siempre ven lo que eliges antes de empezar.",
-    "camera": "Tu cámara, los efectos de fondo y cómo ves las cámaras de los demás. Compartir cámara necesita un servidor con un relé mumpeer."
+    "camera": "Tu cámara, los efectos de fondo y cómo ves las cámaras de los demás. Compartir cámara necesita un servidor con un relé mumpeer.",
+    "recording": "Defaults for recording calls on this computer."
   },
   "breadcrumb": "Ajustes / {{section}}",
   "moreInfo": "Más información: {{topic}}",
@@ -55,6 +57,7 @@
     "camera": "cámara webcam vídeo fondo desenfoque fondo virtual espejo autovista",
     "localMutes": "silenciar silenciados local olvidar inicio",
     "echoReference": "eco música altavoces otras aplicaciones sonido del sistema loopback",
+    "recording": "record recording call podcast save audio file opus wav",
     "readAloud": "lectura voz alta síntesis de voz texto a voz lector de pantalla TTS text to speech",
     "remoteControl": "control remoto línea de comandos rpc script Stream Deck"
   },
@@ -1365,7 +1368,8 @@
       "togglePositional": "Alternar audio posicional",
       "openPositionalViewer": "Abrir visor de audio posicional",
       "openQuickSettings": "Abrir ajustes rápidos",
-      "openMumcord": "Abrir Mumcord"
+      "openMumcord": "Abrir Mumcord",
+      "toggleRecording": "Start / stop recording"
     },
     "pushToTalkHint": "Transmite mientras mantienes las teclas",
     "pushToTalkOff": "Se usa cuando el modo de habla en Voz es Push-to-talk",
@@ -1621,6 +1625,28 @@
     "linkPreviewsOnDiskHint": "Si está desactivado, las vistas previas se guardan solo en memoria durante esta sesión.",
     "pluginRegistryCache": "Guardar copia del registro de plugins en el disco",
     "pluginRegistryCacheHint": "Si está desactivado, el registro se descarga siempre de nuevo."
+  },
+  "recording": {
+    "defaults": "Defaults",
+    "format": {
+      "label": "Format",
+      "hint": "Opus is small; WAV is lossless and large.",
+      "opus": "Opus (small)",
+      "wav": "WAV (lossless, large)"
+    },
+    "folder": {
+      "label": "Folder",
+      "browse": "Browse…",
+      "choose": "Choose the recordings folder"
+    },
+    "ask": "Ask before each recording",
+    "askHint": "Show the start dialog every time",
+    "hotkey": "Hotkey",
+    "hotkeyAction": "Start / stop recording",
+    "hotkeyHint": "Set it under Hotkeys",
+    "noHotkey": "Not set",
+    "changeHotkey": "Change in Hotkeys",
+    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
   },
   "remoteControl": {
     "title": "Control remoto",

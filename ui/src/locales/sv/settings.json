@@ -18,7 +18,8 @@
     "hotkeys": "Kortkommandon",
     "plugins": "Tillägg",
     "screenSharing": "Skärmdelning",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Recording"
   },
   "sectionDescriptions": {
     "general": "Start, språk, uppdateringar och tillgänglighet.",
@@ -33,7 +34,8 @@
     "about": "Version, support och konfigurationsguiden.",
     "plugins": "Tillägg körs i en sandlåda och får bara det du tillåter. De ser aldrig ditt ljud, dina filer eller ditt certifikat.",
     "screenSharing": "Kvalitet, kodek och hårdvara för att dela din skärm. Tittarna ser alltid det du väljer innan du börjar.",
-    "camera": "Din kamera, bakgrundseffekter och hur du ser andras kameror. Kameradelning kräver en server med mumpeer-relä."
+    "camera": "Din kamera, bakgrundseffekter och hur du ser andras kameror. Kameradelning kräver en server med mumpeer-relä.",
+    "recording": "Defaults for recording calls on this computer."
   },
   "breadcrumb": "Inställningar / {{section}}",
   "moreInfo": "Mer information: {{topic}}",
@@ -55,6 +57,7 @@
     "screenSharing": "skärmdelning kvalitet upplösning fps videokodek AV1 VP9 kodare grafikkort",
     "camera": "kamera webbkamera video bakgrund oskärpa virtuell bakgrund spegla egenvy",
     "echoReference": "eko musik högtalare andra appar systemljud loopback",
+    "recording": "record recording call podcast save audio file opus wav",
     "readAloud": "uppläsning tal röst text till tal skärmläsare TTS text to speech",
     "remoteControl": "fjärrstyrning fjärrkontroll kommandorad rpc skript Stream Deck"
   },
@@ -1353,7 +1356,8 @@
       "togglePositional": "Växla positionsljud",
       "openPositionalViewer": "Öppna vyn för positionsljud",
       "openQuickSettings": "Öppna snabbinställningar",
-      "openMumcord": "Öppna Mumcord"
+      "openMumcord": "Öppna Mumcord",
+      "toggleRecording": "Start / stop recording"
     },
     "pushToTalkHint": "Skickar medan tangenterna hålls nere",
     "pushToTalkOff": "Används när pratläget under Röst är Push-to-talk",
@@ -1607,6 +1611,28 @@
     "linkPreviewsOnDiskHint": "Av behåller förhandsvisningar endast i minnet för den här sessionen.",
     "pluginRegistryCache": "Behåll en kopia av tilläggsregistret på disk",
     "pluginRegistryCacheHint": "Av hämtar alltid registret på nytt."
+  },
+  "recording": {
+    "defaults": "Defaults",
+    "format": {
+      "label": "Format",
+      "hint": "Opus is small; WAV is lossless and large.",
+      "opus": "Opus (small)",
+      "wav": "WAV (lossless, large)"
+    },
+    "folder": {
+      "label": "Folder",
+      "browse": "Browse…",
+      "choose": "Choose the recordings folder"
+    },
+    "ask": "Ask before each recording",
+    "askHint": "Show the start dialog every time",
+    "hotkey": "Hotkey",
+    "hotkeyAction": "Start / stop recording",
+    "hotkeyHint": "Set it under Hotkeys",
+    "noHotkey": "Not set",
+    "changeHotkey": "Change in Hotkeys",
+    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
   },
   "remoteControl": {
     "title": "Fjärrstyrning",

@@ -18,7 +18,8 @@
     "hotkeys": "Συντομεύσεις",
     "plugins": "Πρόσθετα",
     "screenSharing": "Κοινή χρήση οθόνης",
-    "camera": "Κάμερα"
+    "camera": "Κάμερα",
+    "recording": "Recording"
   },
   "sectionDescriptions": {
     "general": "Εκκίνηση, γλώσσα, ενημερώσεις και προσβασιμότητα.",
@@ -33,7 +34,8 @@
     "about": "Έκδοση, υποστήριξη και ο οδηγός ρύθμισης.",
     "plugins": "Τα πρόσθετα εκτελούνται σε απομονωμένο περιβάλλον και λαμβάνουν μόνο ό,τι επιτρέπεις. Δεν βλέπουν ποτέ τον ήχο, τα αρχεία ή το πιστοποιητικό σου.",
     "screenSharing": "Ποιότητα, κωδικοποιητής και υλικό για την κοινή χρήση της οθόνης σου. Οι θεατές βλέπουν πάντα ό,τι επιλέγεις πριν ξεκινήσεις.",
-    "camera": "Η κάμερά σου, τα εφέ φόντου και ο τρόπος που βλέπεις τις κάμερες των άλλων. Η κοινή χρήση κάμερας απαιτεί διακομιστή με ρελέ mumpeer."
+    "camera": "Η κάμερά σου, τα εφέ φόντου και ο τρόπος που βλέπεις τις κάμερες των άλλων. Η κοινή χρήση κάμερας απαιτεί διακομιστή με ρελέ mumpeer.",
+    "recording": "Defaults for recording calls on this computer."
   },
   "breadcrumb": "Ρυθμίσεις / {{section}}",
   "moreInfo": "Περισσότερες πληροφορίες: {{topic}}",
@@ -55,6 +57,7 @@
     "camera": "κάμερα webcam βίντεο φόντο θόλωμα εικονικό φόντο καθρέφτης δική μου εικόνα",
     "localMutes": "σίγαση σιγάσεις για μένα ξέχνα εκκίνηση",
     "echoReference": "ηχώ μουσική ηχεία άλλες εφαρμογές ήχος συστήματος loopback",
+    "recording": "record recording call podcast save audio file opus wav",
     "readAloud": "ανάγνωση φωναχτά ομιλία φωνή μετατροπή κειμένου σε ομιλία αναγνώστης οθόνης TTS text to speech",
     "remoteControl": "απομακρυσμένος έλεγχος τηλεχειρισμός γραμμή εντολών rpc σενάριο script Stream Deck"
   },
@@ -1353,7 +1356,8 @@
       "togglePositional": "Εναλλαγή θεσιακού ήχου",
       "openPositionalViewer": "Άνοιγμα προβολής θεσιακού ήχου",
       "openQuickSettings": "Άνοιγμα γρήγορων ρυθμίσεων",
-      "openMumcord": "Άνοιγμα του Mumcord"
+      "openMumcord": "Άνοιγμα του Mumcord",
+      "toggleRecording": "Start / stop recording"
     },
     "pushToTalkHint": "Στέλνει όσο κρατάς πατημένα τα πλήκτρα",
     "pushToTalkOff": "Χρησιμοποιείται όταν ο τρόπος ομιλίας στη Φωνή είναι push-to-talk",
@@ -1607,6 +1611,28 @@
     "linkPreviewsOnDiskHint": "Όταν είναι απενεργοποιημένο, οι προεπισκοπήσεις μένουν μόνο στη μνήμη για αυτή τη συνεδρία.",
     "pluginRegistryCache": "Διατήρηση αντιγράφου μητρώου πρόσθετων στον δίσκο",
     "pluginRegistryCacheHint": "Όταν είναι απενεργοποιημένο, το μητρώο ανακτάται πάντα από την αρχή."
+  },
+  "recording": {
+    "defaults": "Defaults",
+    "format": {
+      "label": "Format",
+      "hint": "Opus is small; WAV is lossless and large.",
+      "opus": "Opus (small)",
+      "wav": "WAV (lossless, large)"
+    },
+    "folder": {
+      "label": "Folder",
+      "browse": "Browse…",
+      "choose": "Choose the recordings folder"
+    },
+    "ask": "Ask before each recording",
+    "askHint": "Show the start dialog every time",
+    "hotkey": "Hotkey",
+    "hotkeyAction": "Start / stop recording",
+    "hotkeyHint": "Set it under Hotkeys",
+    "noHotkey": "Not set",
+    "changeHotkey": "Change in Hotkeys",
+    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
   },
   "remoteControl": {
     "title": "Απομακρυσμένος έλεγχος",

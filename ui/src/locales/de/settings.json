@@ -18,7 +18,8 @@
     "hotkeys": "Tastenkürzel",
     "plugins": "Plugins",
     "screenSharing": "Bildschirmfreigabe",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Recording"
   },
   "sectionDescriptions": {
     "general": "Start, Sprache, Updates und Barrierefreiheit.",
@@ -33,7 +34,8 @@
     "about": "Version, Support und der Einrichtungsassistent.",
     "plugins": "Plugins laufen in einer Sandbox und bekommen nur, was du erlaubst. Sie sehen nie dein Audio, deine Dateien oder dein Zertifikat.",
     "screenSharing": "Qualität, Codec und Hardware für die Freigabe deines Bildschirms. Zuschauer sehen immer das, was du auswählst, bevor du startest.",
-    "camera": "Deine Kamera, Hintergrundeffekte und wie du die Kameras anderer siehst. Für das Teilen der Kamera brauchst du einen Server mit mumpeer-Relay."
+    "camera": "Deine Kamera, Hintergrundeffekte und wie du die Kameras anderer siehst. Für das Teilen der Kamera brauchst du einen Server mit mumpeer-Relay.",
+    "recording": "Defaults for recording calls on this computer."
   },
   "breadcrumb": "Einstellungen / {{section}}",
   "moreInfo": "Mehr Informationen: {{topic}}",
@@ -55,6 +57,7 @@
     "camera": "Kamera Webcam Video Hintergrund Unschärfe virtueller Hintergrund spiegeln Selbstansicht",
     "localMutes": "Stummschalten stummgeschaltet lokal vergessen Start",
     "echoReference": "Echo Musik Lautsprecher andere Apps Systemton Systemsound Loopback",
+    "recording": "record recording call podcast save audio file opus wav",
     "readAloud": "Vorlesen Sprachausgabe Stimme Text-zu-Sprache Screenreader TTS text to speech",
     "remoteControl": "Fernsteuerung Fernbedienung Kommandozeile rpc Skript Stream Deck"
   },
@@ -1353,7 +1356,8 @@
       "togglePositional": "Positionsabhängigen Ton umschalten",
       "openPositionalViewer": "Ansicht für positionsabhängigen Ton öffnen",
       "openQuickSettings": "Schnelleinstellungen öffnen",
-      "openMumcord": "Mumcord öffnen"
+      "openMumcord": "Mumcord öffnen",
+      "toggleRecording": "Start / stop recording"
     },
     "pushToTalkHint": "Sendet, solange die Tasten gehalten werden",
     "pushToTalkOff": "Wird verwendet, wenn der Sprechmodus unter Sprache & Audio auf Push-to-Talk steht",
@@ -1607,6 +1611,28 @@
     "linkPreviewsOnDiskHint": "Aus hält Vorschauen nur für diese Sitzung im Speicher.",
     "pluginRegistryCache": "Kopie des Plugin-Registers auf der Festplatte behalten",
     "pluginRegistryCacheHint": "Aus lädt das Register immer neu."
+  },
+  "recording": {
+    "defaults": "Defaults",
+    "format": {
+      "label": "Format",
+      "hint": "Opus is small; WAV is lossless and large.",
+      "opus": "Opus (small)",
+      "wav": "WAV (lossless, large)"
+    },
+    "folder": {
+      "label": "Folder",
+      "browse": "Browse…",
+      "choose": "Choose the recordings folder"
+    },
+    "ask": "Ask before each recording",
+    "askHint": "Show the start dialog every time",
+    "hotkey": "Hotkey",
+    "hotkeyAction": "Start / stop recording",
+    "hotkeyHint": "Set it under Hotkeys",
+    "noHotkey": "Not set",
+    "changeHotkey": "Change in Hotkeys",
+    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
   },
   "remoteControl": {
     "title": "Fernsteuerung",

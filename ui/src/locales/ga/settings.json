@@ -18,7 +18,8 @@
     "hotkeys": "Aicearraí",
     "plugins": "Breiseáin",
     "screenSharing": "Comhroinnt scáileáin",
-    "camera": "Ceamara"
+    "camera": "Ceamara",
+    "recording": "Recording"
   },
   "sectionDescriptions": {
     "general": "Tosú, teanga, nuashonruithe agus inrochtaineacht.",
@@ -33,7 +34,8 @@
     "about": "Leagan, tacaíocht agus an treoraí socraithe.",
     "plugins": "Ritheann breiseáin i mbosca gainimh agus ní fhaigheann siad ach an méid a cheadaíonn tú. Ní fheiceann siad d’fhuaim, do chomhaid ná do theastas riamh.",
     "screenSharing": "Cáilíocht, códác agus crua-earraí chun do scáileán a chomhroinnt. Feiceann lucht féachana i gcónaí an rud a roghnaíonn tú sula dtosaíonn tú.",
-    "camera": "Do cheamara, éifeachtaí cúlra agus an chaoi a bhfeiceann tú ceamaraí daoine eile. Chun ceamara a chomhroinnt, teastaíonn freastalaí a bhfuil athsheachadán mumpeer aige."
+    "camera": "Do cheamara, éifeachtaí cúlra agus an chaoi a bhfeiceann tú ceamaraí daoine eile. Chun ceamara a chomhroinnt, teastaíonn freastalaí a bhfuil athsheachadán mumpeer aige.",
+    "recording": "Defaults for recording calls on this computer."
   },
   "breadcrumb": "Socruithe / {{section}}",
   "moreInfo": "Tuilleadh eolais: {{topic}}",
@@ -55,6 +57,7 @@
     "screenSharing": "comhroinnt scáileáin cáilíocht taifeach fps códác AV1 VP9 ionchódóir cárta grafaicí",
     "camera": "ceamara webcam físeán cúlra doiléiriú cúlra fíorúil scáthánú m’amharc féin",
     "echoReference": "macalla ceol callairí aipeanna eile fuaim an chórais loopback",
+    "recording": "record recording call podcast save audio file opus wav",
     "readAloud": "léamh os ard caint guth téacs go caint léitheoir scáileáin TTS text to speech",
     "remoteControl": "cianrialtú ordú líne rpc script Stream Deck"
   },
@@ -1389,7 +1392,8 @@
       "togglePositional": "Scoránaigh fuaim shuímh",
       "openPositionalViewer": "Oscail radharc na fuaime suímh",
       "openQuickSettings": "Oscail na socruithe tapa",
-      "openMumcord": "Oscail Mumcord"
+      "openMumcord": "Oscail Mumcord",
+      "toggleRecording": "Start / stop recording"
     },
     "pushToTalkHint": "Seolann sé fad a choinnítear na heochracha",
     "pushToTalkOff": "Úsáidtear é nuair is Push-to-talk an mód cainte faoi Guth",
@@ -1649,6 +1653,28 @@
     "linkPreviewsOnDiskHint": "Nuair a bhíonn sé as, coinnítear réamhamhairc sa chuimhne amháin don seisiún seo.",
     "pluginRegistryCache": "Coinnigh cóip de chlár na mbreiseán ar an diosca",
     "pluginRegistryCacheHint": "Nuair a bhíonn sé as, faightear an clár as an nua i gcónaí."
+  },
+  "recording": {
+    "defaults": "Defaults",
+    "format": {
+      "label": "Format",
+      "hint": "Opus is small; WAV is lossless and large.",
+      "opus": "Opus (small)",
+      "wav": "WAV (lossless, large)"
+    },
+    "folder": {
+      "label": "Folder",
+      "browse": "Browse…",
+      "choose": "Choose the recordings folder"
+    },
+    "ask": "Ask before each recording",
+    "askHint": "Show the start dialog every time",
+    "hotkey": "Hotkey",
+    "hotkeyAction": "Start / stop recording",
+    "hotkeyHint": "Set it under Hotkeys",
+    "noHotkey": "Not set",
+    "changeHotkey": "Change in Hotkeys",
+    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
   },
   "remoteControl": {
     "title": "Cianrialú",

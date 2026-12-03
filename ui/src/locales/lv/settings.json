@@ -18,7 +18,8 @@
     "hotkeys": "Īsinājumtaustiņi",
     "plugins": "Spraudņi",
     "screenSharing": "Ekrāna kopīgošana",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Recording"
   },
   "sectionDescriptions": {
     "general": "Palaišana, valoda, atjauninājumi un pieejamība.",
@@ -33,7 +34,8 @@
     "about": "Versija, atbalsts un iestatīšanas vednis.",
     "plugins": "Spraudņi darbojas izolētā vidē un saņem tikai to, ko tu atļauj. Tie nekad neredz tavu audio, failus vai sertifikātu.",
     "screenSharing": "Ekrāna kopīgošanas kvalitāte, kodeks un aparatūra. Skatītāji vienmēr redz to, ko izvēlies pirms sākšanas.",
-    "camera": "Tava kamera, fona efekti un tas, kā tu redzi citu kameras. Kameras kopīgošanai nepieciešams serveris ar mumpeer releju."
+    "camera": "Tava kamera, fona efekti un tas, kā tu redzi citu kameras. Kameras kopīgošanai nepieciešams serveris ar mumpeer releju.",
+    "recording": "Defaults for recording calls on this computer."
   },
   "breadcrumb": "Iestatījumi / {{section}}",
   "moreInfo": "Papildinformācija: {{topic}}",
@@ -55,6 +57,7 @@
     "screenSharing": "ekrāna kopīgošana kvalitāte izšķirtspēja fps kodeks AV1 VP9 kodētājs grafiskā karte",
     "camera": "kamera tīmekļa kamera video fons izpludināšana virtuālais fons spoguļot paša skats",
     "echoReference": "atbalss mūzika skaļruņi citas lietotnes sistēmas skaņa loopback",
+    "recording": "record recording call podcast save audio file opus wav",
     "readAloud": "lasīšana skaļi runa balss teksta pārvēršana runā ekrāna lasītājs TTS text to speech",
     "remoteControl": "tālvadība komandrinda rpc skripts Stream Deck"
   },
@@ -1365,7 +1368,8 @@
       "togglePositional": "Pārslēgt pozicionālo skaņu",
       "openPositionalViewer": "Atvērt pozicionālās skaņas skatu",
       "openQuickSettings": "Atvērt ātros iestatījumus",
-      "openMumcord": "Atvērt Mumcord"
+      "openMumcord": "Atvērt Mumcord",
+      "toggleRecording": "Start / stop recording"
     },
     "pushToTalkHint": "Sūta, kamēr turi taustiņus",
     "pushToTalkOff": "Tiek izmantots, kad runāšanas režīms sadaļā Balss ir Push-to-talk",
@@ -1621,6 +1625,28 @@
     "linkPreviewsOnDiskHint": "Izslēgts priekšskatījumus glabā tikai atmiņā šai sesijai.",
     "pluginRegistryCache": "Glabāt spraudņu reģistra kopiju diskā",
     "pluginRegistryCacheHint": "Izslēgts reģistru vienmēr ielādē no jauna."
+  },
+  "recording": {
+    "defaults": "Defaults",
+    "format": {
+      "label": "Format",
+      "hint": "Opus is small; WAV is lossless and large.",
+      "opus": "Opus (small)",
+      "wav": "WAV (lossless, large)"
+    },
+    "folder": {
+      "label": "Folder",
+      "browse": "Browse…",
+      "choose": "Choose the recordings folder"
+    },
+    "ask": "Ask before each recording",
+    "askHint": "Show the start dialog every time",
+    "hotkey": "Hotkey",
+    "hotkeyAction": "Start / stop recording",
+    "hotkeyHint": "Set it under Hotkeys",
+    "noHotkey": "Not set",
+    "changeHotkey": "Change in Hotkeys",
+    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
   },
   "remoteControl": {
     "title": "Tālvadība",

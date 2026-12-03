@@ -18,7 +18,8 @@
     "hotkeys": "leQmey",
     "plugins": "chelwI'mey",
     "screenSharing": "jIH 'angghach",
-    "camera": "mIllogh qonwI'"
+    "camera": "mIllogh qonwI'",
+    "recording": "Recording"
   },
   "sectionDescriptions": {
     "general": "taghghach, Hol, chu'moHghachmey, lo'laHghach je.",
@@ -33,7 +34,8 @@
     "about": "mI', QaH, taghghach je.",
     "plugins": "ghIchHom ngeDDaq Qap chelwI'mey; Dachaw'bogh neH Hev. wablIj, tameylIj, ngu'meH chaw'lIj ghap leghbe' reH.",
     "screenSharing": "pov, ngoq mIw, jan je jIHlIj 'angmeH. Datagh pa' DawIvbogh legh bejwI'pu' reH.",
-    "camera": "mIllogh qonwI'lIj, Dung Hap mIllogh, chay' latlhpu' mIllogh qonwI'mey Dalegh je. mumpeer lI'wI' ghajbogh jabwI' poQ mIllogh qonwI' 'angghach."
+    "camera": "mIllogh qonwI'lIj, Dung Hap mIllogh, chay' latlhpu' mIllogh qonwI'mey Dalegh je. mumpeer lI'wI' ghajbogh jabwI' poQ mIllogh qonwI' 'angghach.",
+    "recording": "Defaults for recording calls on this computer."
   },
   "breadcrumb": "SeHlaw / {{section}}",
   "moreInfo": "De' latlh: {{topic}}",
@@ -55,6 +57,7 @@
     "camera": "mIllogh qonwI' mIllogh Hap QIv mIllogh Hap Qup'a' 'ej legh'egh",
     "localMutes": "tam Daq tam lIjmoH taghghach tagh",
     "echoReference": "'eQo' QoQ jachwI'mey latlh ghunmey pat wab loopback",
+    "recording": "record recording call podcast save audio file opus wav",
     "readAloud": "QInmey jatlh QIch ghogh QIch jabwI' TTS text to speech",
     "remoteControl": "Hop SeH ra' mu'tlhegh rpc mIw Stream Deck"
   },
@@ -1341,7 +1344,8 @@
       "togglePositional": "Daq wab yIchoH",
       "openPositionalViewer": "Daq wab bejwI' yIpoSmoH",
       "openQuickSettings": "SeHlaw nom yIpoSmoH",
-      "openMumcord": "Mumcord yIpoSmoH"
+      "openMumcord": "Mumcord yIpoSmoH",
+      "toggleRecording": "Start / stop recording"
     },
     "pushToTalkHint": "leQmey DaHoltaHvIS yIngeH",
     "pushToTalkOff": "ghoghDaq jatlhmeH mIw'e' Push-to-talk 'oHchugh lo'lu'",
@@ -1593,6 +1597,28 @@
     "linkPreviewsOnDiskHint": "chu'Ha'lu'chugh, ghomvamvaD qawHaqDaq neH nubwI' legh pol.",
     "pluginRegistryCache": "pol janDaq chelwI' tetlh velqa' yIpol",
     "pluginRegistryCacheHint": "chu'Ha'lu'chugh, reH tetlh chu' Suq."
+  },
+  "recording": {
+    "defaults": "Defaults",
+    "format": {
+      "label": "Format",
+      "hint": "Opus is small; WAV is lossless and large.",
+      "opus": "Opus (small)",
+      "wav": "WAV (lossless, large)"
+    },
+    "folder": {
+      "label": "Folder",
+      "browse": "Browse…",
+      "choose": "Choose the recordings folder"
+    },
+    "ask": "Ask before each recording",
+    "askHint": "Show the start dialog every time",
+    "hotkey": "Hotkey",
+    "hotkeyAction": "Start / stop recording",
+    "hotkeyHint": "Set it under Hotkeys",
+    "noHotkey": "Not set",
+    "changeHotkey": "Change in Hotkeys",
+    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
   },
   "remoteControl": {
     "title": "Hop SeH",
