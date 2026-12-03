@@ -357,6 +357,7 @@ const DEFAULT_SETTINGS: Settings = {
   noiseSuppression: true,
   noiseSuppressionBackend: "standard",
   echoCancellation: true,
+  systemEchoReference: false,
   autoGain: true,
   inputGainPercent: 100,
   outputVolumePercent: 100,
@@ -3908,6 +3909,19 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     // audio
     audioDevices: () => Promise.resolve(DEVICES),
     bitrateMax: () => Promise.resolve<number | null>(null),
+    // Mirrors the engine's order (specs/20, FR-20.13); the mock's capture always works.
+    systemEchoReferenceStatus: () => {
+      if (!settings.echoCancellation) {
+        return Promise.resolve({ state: "unavailable", reason: "echo_cancellation_off" });
+      }
+      if (settings.lowLatency) {
+        return Promise.resolve({ state: "unavailable", reason: "low_latency" });
+      }
+      return Promise.resolve({
+        state: settings.systemEchoReference ? "active" : "off",
+        reason: null,
+      });
+    },
     latencyEstimate: () =>
       Promise.resolve(mockLatencyEstimate(activeAudio?.profile.lowLatency ?? settings.lowLatency)),
     channelAudioProfiles: (serverId) => {

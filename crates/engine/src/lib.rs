@@ -14,6 +14,7 @@ pub mod chat;
 mod companion;
 pub mod crash;
 pub mod diag;
+pub mod echo_reference;
 pub mod files;
 pub mod follow;
 pub mod friends;

@@ -627,6 +627,12 @@ export const commands = {
 	 *  server. Follow `BitrateMaxChanged` afterwards.
 	 */
 	bitrateMax: (options?: InvokeOptions) => typedError<number | null, ApiError>(__TAURI_INVOKE("bitrate_max", undefined, options)),
+	/**
+	 *  How "Also remove other apps' sound" is doing right now. Follow `SystemEchoReferenceChanged`
+	 *  afterwards, and ask again after changing echo cancellation, low-latency mode or the option
+	 *  itself.
+	 */
+	systemEchoReferenceStatus: (options?: InvokeOptions) => typedError<SystemEchoReferenceStatus, ApiError>(__TAURI_INVOKE("system_echo_reference_status", undefined, options)),
 	/**  The channels of a connected server that have an audio profile. */
 	channelAudioProfiles: (serverId: number, options?: InvokeOptions) => typedError<ChannelAudioEntry[], ApiError>(__TAURI_INVOKE("channel_audio_profiles", { serverId }, options)),
 	/**
@@ -1569,6 +1575,7 @@ export const events = {
 	serverIdentityMissing: makeEvent<ServerIdentityMissing, ServerIdentityMissing>("server-identity-missing"),
 	serverSynced: makeEvent<ServerSynced, ServerSynced>("server-synced"),
 	syncProgress: makeEvent<SyncProgress, SyncProgress>("sync-progress"),
+	systemEchoReferenceChanged: makeEvent<SystemEchoReferenceChanged, SystemEchoReferenceChanged>("system-echo-reference-changed"),
 	talkStateChanged: makeEvent<TalkStateChanged, TalkStateChanged>("talk-state-changed"),
 	transportChanged: makeEvent<TransportChanged, TransportChanged>("transport-changed"),
 	traySettingsRequested: makeEvent<TraySettingsRequested, TraySettingsRequested>("tray-settings-requested"),
@@ -5530,6 +5537,11 @@ export type Settings = {
 	/**  Selected noise suppression (default Standard). */
 	noiseSuppressionBackend: NoiseBackend,
 	echoCancellation: boolean,
+	/**
+	 *  Also remove the sound of other applications from the microphone (specs/20; default
+	 *  off). Needs `echoCancellation`; see `systemEchoReferenceStatus` for whether it works.
+	 */
+	systemEchoReference: boolean,
 	autoGain: boolean,
 	/**  Manual microphone gain in percent, 0–200 (default 100). */
 	inputGainPercent: number,
@@ -5984,6 +5996,36 @@ export type SystemDnd = {
 	desktop: string | null,
 	/**  Whether the system's Do Not Disturb is on; `null` when it can't be read. */
 	on: boolean | null,
+};
+
+/**
+ *  The capture behind "Also remove other apps' sound" started, stopped working or recovered.
+ *  Changes of the settings it depends on are not announced: ask again after saving them.
+ */
+export type SystemEchoReferenceChanged = {
+	status: SystemEchoReferenceStatus,
+};
+
+/**  Why "Also remove other apps' sound" cannot be used. */
+export type SystemEchoReferenceReason = "no_pipewire" | "os_too_old" | "unsupported_platform" | "low_latency" | "echo_cancellation_off";
+
+/**  How "Also remove other apps' sound" is doing (specs/20, FR-20.13). */
+export type SystemEchoReferenceState = 
+/**  Switched off, or switched on and not started yet (not connected, or just starting). */
+"off" | 
+/**  The system sound is being removed from the microphone. */
+"active" | 
+/**  Switched on, but the capture does not work; only Mumcord's own sound is removed. */
+"fallback" | 
+/**  The system has not allowed the capture (macOS). */
+"permission_needed" | 
+/**  It cannot work here or with the current settings; see `reason`. */
+"unavailable";
+
+export type SystemEchoReferenceStatus = {
+	state: SystemEchoReferenceState,
+	/**  Set exactly when `state` is `unavailable`. */
+	reason: SystemEchoReferenceReason | null,
 };
 
 export type TalkMode = "voiceActivation" | "pushToTalk" | "continuous";

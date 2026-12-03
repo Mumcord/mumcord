@@ -12,6 +12,7 @@ use mumcord_audio::dsp::DspControls;
 use mumcord_audio::io::{BackendKind, IoError};
 
 use crate::audio_rating::AudioRatingView;
+use crate::echo_reference::SystemEchoReferenceStatus;
 use crate::people;
 use crate::session::machine::SelfVoice;
 use crate::session::{
@@ -32,6 +33,16 @@ impl Engine {
     /// latter instead of a switch that would do nothing.
     pub fn echo_cancellation_mode(&self) -> EchoCancellationMode {
         self.inner.echo_cancellation_mode()
+    }
+
+    /// How the system echo reference is doing (specs/20, FR-20.13), for the settings row. Asks
+    /// the sound system whether it can capture its output, so call it off the UI thread.
+    pub fn system_echo_reference_status(&self) -> SystemEchoReferenceStatus {
+        crate::echo_reference::current_status(
+            self.inner.echo_cancellation_mode(),
+            &self.inner.controls,
+            &self.inner.voice.echo_reference,
+        )
     }
 
     /// Limits the voice bitrate at runtime, in kbit/s; `None` lifts the limit. It is not

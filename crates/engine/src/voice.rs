@@ -37,9 +37,11 @@ use tokio::runtime::Handle as Runtime;
 use tokio::task::JoinHandle as TaskHandle;
 
 use crate::audio_rating::HealthHistory;
+use crate::echo_reference::{EchoReferenceShared, EchoReferenceSupervisor, OutputRoute};
 #[cfg(feature = "positional")]
 use crate::positional::PositionalShared;
 use crate::screen_share::sound::ShareSoundHub;
+use crate::session::EchoCancellationMode;
 use crate::session::batch::TalkBatch;
 use crate::session::{
     AudioDeviceList, AudioDeviceView, EngineError, EngineEvent, EngineResult, Events,
@@ -131,6 +133,10 @@ pub(crate) struct Audio {
     /// `None` while lent to a voice pipeline or the mic test.
     source: Option<FrameSource>,
     sink: SharedSink,
+    /// Which output device plays, for the capture of the system echo reference.
+    route: Arc<OutputRoute>,
+    /// Who cancels echo on this backend: the system does where the app supplies the audio.
+    echo: EchoCancellationMode,
 }
 
 impl Audio {
@@ -140,6 +146,11 @@ impl Audio {
         output: Option<String>,
         events: Events,
     ) -> EngineResult<Self> {
+        let echo = match backend {
+            Ok(BackendKind::External(_)) => EchoCancellationMode::System,
+            _ => EchoCancellationMode::Engine,
+        };
+        let route = Arc::new(OutputRoute::new(output.clone()));
         let handles = backend
             .and_then(|kind| AudioIo::start_with(kind, input, output))
             .map_err(|e| EngineError::internal(format!("audio: {e}")))?;
@@ -148,7 +159,10 @@ impl Audio {
         let device_events = handles.events;
         std::thread::Builder::new()
             .name("mumcord-devices".into())
-            .spawn(move || forward_device_events(&device_events, &weak, &events))
+            .spawn({
+                let route = route.clone();
+                move || forward_device_events(&device_events, &weak, &events, &route)
+            })
             .map_err(|e| EngineError::internal(format!("device thread: {e}")))?;
         Ok(Self {
             io,
@@ -157,6 +171,8 @@ impl Audio {
                 sink: Arc::new(Mutex::new(Some(handles.sink))),
                 volume: Arc::new(AtomicU32::new(1.0f32.to_bits())),
             },
+            route,
+            echo,
         })
     }
 
@@ -167,6 +183,7 @@ impl Audio {
     pub fn set_devices(&self, input: Option<String>, output: Option<String>) -> EngineResult<()> {
         let err = |e| EngineError::internal(format!("audio: {e}"));
         self.io.set_input_device(input).map_err(err)?;
+        self.route.set_chosen(output.clone());
         self.io.set_output_device(output).map_err(err)
     }
 
@@ -270,6 +287,7 @@ fn forward_device_events(
     rx: &std::sync::mpsc::Receiver<DeviceEvent>,
     io: &Weak<AudioIo>,
     events: &Events,
+    route: &OutputRoute,
 ) {
     // Whether each direction is already known to run on the fallback, so the notice is sent once.
     let (mut input_fallback, mut output_fallback) = (false, false);
@@ -289,6 +307,9 @@ fn forward_device_events(
             } => {
                 tracing::info!(?direction, fallback, "audio stream active");
                 let input = direction == Direction::Input;
+                if !input {
+                    route.set_fallback(fallback);
+                }
                 let known = if input {
                     &mut input_fallback
                 } else {
@@ -335,6 +356,8 @@ pub(crate) struct VoiceShared {
     pub share_gain: Arc<ShareGain>,
     /// Level auto-lowered listened channels drop to, kept across pipelines (FR-17.24).
     pub listen_duck: Arc<ShareGain>,
+    /// How the capture of the system echo reference is doing (specs/20).
+    pub echo_reference: Arc<EchoReferenceShared>,
 }
 
 impl VoiceShared {
@@ -368,6 +391,7 @@ impl Default for VoiceShared {
             share_sound: ShareSoundHub::default(),
             share_gain: Arc::default(),
             listen_duck: Arc::default(),
+            echo_reference: Arc::default(),
         }
     }
 }
@@ -418,6 +442,9 @@ pub(crate) struct VoicePipeline {
     playback: Playback,
     stop: Arc<AtomicBool>,
     capture: Option<JoinHandle<FrameSource>>,
+    /// Keeps the capture of the system echo reference running; `None` if its thread did not
+    /// start, which only leaves the playback reference.
+    _echo_reference: Option<EchoReferenceSupervisor>,
     talk_task: TaskHandle<()>,
     sounds: Arc<crate::sounds::SoundHub>,
     shared: Arc<VoiceShared>,
@@ -448,6 +475,9 @@ impl VoicePipeline {
         let io_base = audio.io().stats();
         shared.realtime_threads.store(0, Ordering::Relaxed);
         let (mut echo_producer, echo_consumer) = echo_reference();
+        // The second reference: what the whole output device plays (specs/20). Its ring exists
+        // for every pipeline; whether a capture feeds it is the supervisor's business.
+        let (system_producer, system_consumer) = echo_reference();
         let config = PlaybackConfig {
             far_end_tap: Some(Box::new(move |frame: &Frame| {
                 // A full reference queue only degrades echo cancellation briefly.
@@ -483,10 +513,21 @@ impl VoicePipeline {
             std::thread::Builder::new()
                 .name("mumcord-capture".into())
                 .spawn(move || {
-                    capture_loop(source, controls, echo_consumer, &transport, &shared, &stop)
+                    let references = (echo_consumer, system_consumer);
+                    capture_loop(source, controls, references, &transport, &shared, &stop)
                 })
                 .map_err(|e| EngineError::internal(format!("capture thread: {e}")))?
         };
+        let echo_reference = EchoReferenceSupervisor::start(
+            system_producer,
+            controls.clone(),
+            audio.route.clone(),
+            shared.echo_reference.clone(),
+            audio.echo,
+            events.clone(),
+        )
+        .map_err(|e| tracing::error!(error = %e, "echo reference control thread not started"))
+        .ok();
 
         // Notification sounds (B26) go through the mixer's mix-in port while this pipeline lives.
         let sounds = events.sounds().clone();
@@ -548,6 +589,7 @@ impl VoicePipeline {
                 playback,
                 stop,
                 capture: Some(capture),
+                _echo_reference: echo_reference,
                 talk_task,
                 sounds,
                 shared: pipeline_shared,
@@ -652,7 +694,7 @@ impl Drop for VoicePipeline {
 fn capture_loop(
     mut source: FrameSource,
     controls: Arc<DspControls>,
-    echo: EchoRefConsumer,
+    (echo, system_echo): (EchoRefConsumer, EchoRefConsumer),
     transport: &VoiceTransport,
     shared: &VoiceShared,
     stop: &AtomicBool,
@@ -667,7 +709,7 @@ fn capture_loop(
         }
     };
     let mut music = false;
-    let mut chain = DspChain::new(controls.clone(), echo);
+    let mut chain = DspChain::new(controls.clone(), echo).with_system_reference(system_echo);
     let mut input: Frame = [0.0; FRAME_SAMPLES];
     let mut output: Frame = [0.0; FRAME_SAMPLES];
     let silence: Frame = [0.0; FRAME_SAMPLES];

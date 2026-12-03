@@ -256,6 +256,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             settings::audio_device_notice_dismiss,
             audio::audio_devices,
             audio::bitrate_max,
+            audio::system_echo_reference_status,
             channel_audio::channel_audio_profiles,
             channel_audio::channel_audio_profile_set,
             channel_audio::active_audio_profile,
@@ -537,6 +538,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             audio::AudioDeviceFallback,
             audio::NoiseSuppressionFallback,
             audio::BitrateMaxChanged,
+            audio::SystemEchoReferenceChanged,
             channel_audio::ChannelAudioProfilesChanged,
             channel_audio::ActiveAudioProfileChanged,
             audio::MicLevel,
@@ -1164,6 +1166,10 @@ fn emit_engine_event(
             audio::AudioDeviceFallback { input }.emit(app)
         }
         EngineEvent::NoiseSuppressionFallback => audio::NoiseSuppressionFallback.emit(app),
+        EngineEvent::SystemEchoReferenceChanged(status) => audio::SystemEchoReferenceChanged {
+            status: status.into(),
+        }
+        .emit(app),
         EngineEvent::BitrateMaxChanged(max_bps) => audio::BitrateMaxChanged {
             kbps: max_bps.map(|b| b / 1000),
         }

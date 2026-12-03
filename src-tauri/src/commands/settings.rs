@@ -735,6 +735,9 @@ pub struct Settings {
     /// Selected noise suppression (default Standard).
     pub noise_suppression_backend: NoiseBackend,
     pub echo_cancellation: bool,
+    /// Also remove the sound of other applications from the microphone (specs/20; default
+    /// off). Needs `echoCancellation`; see `systemEchoReferenceStatus` for whether it works.
+    pub system_echo_reference: bool,
     pub auto_gain: bool,
     /// Manual microphone gain in percent, 0–200 (default 100).
     pub input_gain_percent: u16,
@@ -947,6 +950,7 @@ impl Settings {
                 store::NoiseBackend::Advanced => NoiseBackend::Advanced,
             },
             echo_cancellation: s.echo_cancellation,
+            system_echo_reference: s.system_echo_reference,
             auto_gain: s.auto_gain,
             input_gain_percent: s.input_gain_percent,
             output_volume_percent: s.output_volume_percent,
@@ -1120,6 +1124,7 @@ impl Settings {
             NoiseBackend::Advanced => store::NoiseBackend::Advanced,
         };
         s.echo_cancellation = self.echo_cancellation;
+        s.system_echo_reference = self.system_echo_reference;
         s.auto_gain = self.auto_gain;
         s.input_gain_percent = self.input_gain_percent.min(200);
         s.output_volume_percent = self.output_volume_percent.min(100);

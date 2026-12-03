@@ -1,5 +1,9 @@
 //! Audio devices and the microphone test (FR-1.4, §6).
 
+use mumcord_engine::echo_reference::{
+    SystemEchoReferenceStatus as EngineEchoStatus,
+    SystemEchoReferenceUnavailable as EngineEchoUnavailable,
+};
 use mumcord_engine::{
     AudioDeviceList, AudioDeviceView, Engine, MicTestDevices as EngineMicTestDevices,
     MicTestPhase as EnginePhase,
@@ -93,6 +97,88 @@ pub async fn audio_devices(engine: State<'_, Engine>) -> ApiResult<AudioDevices>
 #[specta::specta]
 pub fn bitrate_max(engine: State<'_, Engine>) -> ApiResult<Option<u32>> {
     Ok(engine.bitrate_max().map(|b| b / 1000))
+}
+
+/// How "Also remove other apps' sound" is doing (specs/20, FR-20.13).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum SystemEchoReferenceState {
+    /// Switched off, or switched on and not started yet (not connected, or just starting).
+    Off,
+    /// The system sound is being removed from the microphone.
+    Active,
+    /// Switched on, but the capture does not work; only Mumcord's own sound is removed.
+    Fallback,
+    /// The system has not allowed the capture (macOS).
+    PermissionNeeded,
+    /// It cannot work here or with the current settings; see `reason`.
+    Unavailable,
+}
+
+/// Why "Also remove other apps' sound" cannot be used.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum SystemEchoReferenceReason {
+    NoPipewire,
+    OsTooOld,
+    UnsupportedPlatform,
+    LowLatency,
+    EchoCancellationOff,
+}
+
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct SystemEchoReferenceStatus {
+    pub state: SystemEchoReferenceState,
+    /// Set exactly when `state` is `unavailable`.
+    pub reason: Option<SystemEchoReferenceReason>,
+}
+
+impl From<EngineEchoStatus> for SystemEchoReferenceStatus {
+    fn from(status: EngineEchoStatus) -> Self {
+        let (state, reason) = match status {
+            EngineEchoStatus::Off => (SystemEchoReferenceState::Off, None),
+            EngineEchoStatus::Active => (SystemEchoReferenceState::Active, None),
+            EngineEchoStatus::Fallback => (SystemEchoReferenceState::Fallback, None),
+            EngineEchoStatus::PermissionNeeded => {
+                (SystemEchoReferenceState::PermissionNeeded, None)
+            }
+            EngineEchoStatus::Unavailable(reason) => (
+                SystemEchoReferenceState::Unavailable,
+                Some(match reason {
+                    EngineEchoUnavailable::NoPipewire => SystemEchoReferenceReason::NoPipewire,
+                    EngineEchoUnavailable::OsTooOld => SystemEchoReferenceReason::OsTooOld,
+                    EngineEchoUnavailable::UnsupportedPlatform => {
+                        SystemEchoReferenceReason::UnsupportedPlatform
+                    }
+                    EngineEchoUnavailable::LowLatency => SystemEchoReferenceReason::LowLatency,
+                    EngineEchoUnavailable::EchoCancellationOff => {
+                        SystemEchoReferenceReason::EchoCancellationOff
+                    }
+                }),
+            ),
+        };
+        Self { state, reason }
+    }
+}
+
+/// The capture behind "Also remove other apps' sound" started, stopped working or recovered.
+/// Changes of the settings it depends on are not announced: ask again after saving them.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type, Event)]
+#[serde(rename_all = "camelCase")]
+pub struct SystemEchoReferenceChanged {
+    pub status: SystemEchoReferenceStatus,
+}
+
+/// How "Also remove other apps' sound" is doing right now. Follow `SystemEchoReferenceChanged`
+/// afterwards, and ask again after changing echo cancellation, low-latency mode or the option
+/// itself.
+#[tauri::command]
+#[specta::specta]
+pub async fn system_echo_reference_status(
+    engine: State<'_, Engine>,
+) -> ApiResult<SystemEchoReferenceStatus> {
+    Ok(engine.system_echo_reference_status().into())
 }
 
 /// Devices a microphone test runs on instead of the stored ones (wizard rerun, #149).
