@@ -267,6 +267,41 @@
   background: var(--color-border);
 }
 
+/* The server's own entries (spec 24): a small muted heading, then plain rows without icons. A label
+   never wraps; it is cut at the menu's width, and the tooltip and accessible name keep it whole. */
+.server-menu:has(.server-menu__group) {
+  max-width: 20rem;
+}
+
+.server-menu__group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.server-menu__heading {
+  padding: var(--space-1) var(--space-3);
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.server-menu__group .server-menu__item {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* In menus whose rows have icons, the labels stay aligned with theirs. */
+.server-menu:has(.server-menu__icon) .server-menu__group .server-menu__item {
+  padding-inline-start: calc(var(--space-3) + 18px + var(--space-2));
+}
+
 .server-menu__check {
   display: inline-block;
   width: 1.25em;
