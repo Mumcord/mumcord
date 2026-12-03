@@ -200,10 +200,10 @@ async fn exchange(
                 .ok_or(Failure::Refused)?;
                 write_frame(&mut send, &wire::encode_request(&Request::Proof { macs })).await?;
             }
-            Answer::Refs { more, refs, .. } => {
+            Answer::Refs { more, floor, refs } => {
                 let now = now_millis();
-                break core(engine, server_id, |core, _| {
-                    core.fast_refs(ask.holder, ask.req, refs, more, now)
+                break core(engine, server_id, |core, env| {
+                    core.fast_refs(env, ask.holder, ask.req, refs, more, floor, now)
                 })
                 .flatten()
                 .ok_or(Failure::Refused)?;

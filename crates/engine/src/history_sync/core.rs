@@ -159,6 +159,9 @@ pub(crate) trait Env {
     /// peer-to-peer connections (spec 16 FR-16.7). Whether a link really comes up is decided
     /// when it is opened, by the connection setting and the consent.
     fn fast_capable(&self, session: u32) -> bool;
+    /// Whether `session` is a history bot (its hello lists the `history` module): only a
+    /// bot's read-back limit ends "load earlier" with its name (spec 16 section 5.1).
+    fn history_bot(&self, session: u32) -> bool;
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -289,9 +292,27 @@ enum Covered {
 }
 
 impl Job {
+    /// The history bot whose read-back limit lies inside the range, so that it and not the
+    /// own deletion window ends the list there; with several, the one reaching furthest back.
+    fn bot_limit(&self) -> Option<String> {
+        let Stage::Transfer { holders, .. } = &self.stage else {
+            return None;
+        };
+        holders
+            .iter()
+            .filter(|h| !matches!(h.state, HolderState::Dropped { .. }))
+            .filter_map(|h| h.fast.as_ref()?.bot_limit.as_ref())
+            .filter(|(limit, _)| *limit > self.from)
+            .min_by_key(|(limit, _)| *limit)
+            .map(|(_, name)| name.clone())
+    }
+
     /// How the job ended and, if its page is complete, where the next page ends.
     fn outcome(&self) -> (HistorySyncEnd, Option<UnixMillis>) {
-        let exhausted = exhausted(self.own_limit);
+        let exhausted = self.bot_limit().map_or_else(
+            || exhausted(self.own_limit),
+            |holder| HistorySyncEnd::HolderLimit { holder },
+        );
         let Stage::Transfer {
             holders,
             known,
@@ -422,6 +443,9 @@ struct Holder {
 struct FastList {
     refs: Vec<MessageRef>,
     more: bool,
+    /// The read-back limit (own clock) and name of a history bot that reported one with
+    /// `floor` (FR-16.27, FR-16.40).
+    bot_limit: Option<(UnixMillis, String)>,
 }
 
 impl Holder {
@@ -596,8 +620,9 @@ pub(crate) struct Core {
     image_fetches: Vec<ImageFetch>,
     /// Where the next "load earlier" page of a channel ends, while it is received live.
     cursors: HashMap<u32, UnixMillis>,
-    /// Channels whose last sync found nothing older; a new person may hold more.
-    exhausted: HashSet<u32>,
+    /// Channels whose last sync found nothing older, with the history bot whose read-back
+    /// limit ended it, if one did; a new person may hold more.
+    exhausted: HashMap<u32, Option<String>>,
     /// Paces pages to the request budget the holders grant.
     pages: Bucket,
     /// How far back this client answers.
@@ -634,7 +659,7 @@ impl Core {
             grants: HashMap::new(),
             image_fetches: Vec::new(),
             cursors: HashMap::new(),
-            exhausted: HashSet::new(),
+            exhausted: HashMap::new(),
             pages: Bucket::new(PAGE_RATE, PAGE_BURST, now),
             max_age: MAX_AGE_MS,
             fast_asks: Vec::new(),
@@ -650,6 +675,12 @@ impl Core {
     #[cfg(test)]
     pub(crate) fn share_everything(&mut self) {
         self.max_age = i64::MAX;
+    }
+
+    /// Answers like a history bot whose read-back limit is `max_age` milliseconds.
+    #[cfg(test)]
+    pub(crate) fn share_back(&mut self, max_age: i64) {
+        self.max_age = max_age;
     }
 
     /// A person's current state: `inside` is the channel they are in, `listening` the ones
@@ -698,7 +729,7 @@ impl Core {
         if appeared {
             // Someone new may hold older messages: "load earlier" is offered again and starts
             // from the top, because the newcomer's messages may lie anywhere.
-            let mut channels: Vec<u32> = self.exhausted.drain().collect();
+            let mut channels: Vec<u32> = self.exhausted.drain().map(|(c, _)| c).collect();
             channels.sort_unstable();
             for channel in channels {
                 self.cursors.remove(&channel);
@@ -715,7 +746,8 @@ impl Core {
         if session == self.own {
             let live = &self.peers[&session].live;
             self.cursors.retain(|channel, _| live.contains_key(channel));
-            self.exhausted.retain(|channel| live.contains_key(channel));
+            self.exhausted
+                .retain(|channel, _| live.contains_key(channel));
             // Entering a locked channel that was only followed so far reaches back to the
             // follow, like any other live channel.
             let since = self.peers[&session].live.get(&inside).copied();
@@ -804,8 +836,14 @@ impl Core {
     }
 
     fn ended(&mut self, channel: u32, added: u32, end: HistorySyncEnd) {
-        if end == HistorySyncEnd::Exhausted {
-            self.exhausted.insert(channel);
+        match &end {
+            HistorySyncEnd::Exhausted => {
+                self.exhausted.insert(channel, None);
+            }
+            HistorySyncEnd::HolderLimit { holder } => {
+                self.exhausted.insert(channel, Some(holder.clone()));
+            }
+            _ => {}
         }
         self.events.push(EngineEvent::HistorySyncStatus {
             channel_id: channel,
@@ -975,8 +1013,15 @@ impl Core {
             };
             let (from, own_limit) = sync_floor(env, &key, now);
             if from >= pending.to {
-                // Nothing to ask for (e.g. cleared since): "load earlier" still gets its answer.
-                self.ended(pending.channel, 0, exhausted(own_limit));
+                // Nothing to ask for (e.g. cleared since, or a bot's limit reached before):
+                // "load earlier" still gets its answer.
+                let end = match self.exhausted.get(&pending.channel) {
+                    Some(Some(holder)) => HistorySyncEnd::HolderLimit {
+                        holder: holder.clone(),
+                    },
+                    _ => exhausted(own_limit),
+                };
+                self.ended(pending.channel, 0, end);
                 continue;
             }
             if !pending.announced {

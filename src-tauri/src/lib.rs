@@ -1336,7 +1336,11 @@ fn emit_engine_event(
                 Some(mumcord_engine::HistorySyncEnd::OwnLimit { days }) => Some(days),
                 _ => None,
             },
-            end: end.map(Into::into),
+            end: end.as_ref().map(Into::into),
+            limit_holder: match end {
+                Some(mumcord_engine::HistorySyncEnd::HolderLimit { holder }) => Some(holder),
+                _ => None,
+            },
         }
         .emit(app),
         EngineEvent::HistoryImageStatus { reference, state } => history::HistoryImageStatus {

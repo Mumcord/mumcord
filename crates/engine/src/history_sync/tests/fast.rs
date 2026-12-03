@@ -115,16 +115,16 @@ impl Net {
                 .fast_call_on(requester, ask.holder, stream, &Request::Proof { macs })
                 .remove(0);
         }
-        let Answer::Refs { more, refs, .. } = answer else {
+        let Answer::Refs { more, floor, refs } = answer else {
             self.node(requester)
                 .core
                 .fast_failed(ask.holder, ask.req, now);
             return;
         };
-        let wanted = self
-            .node(requester)
+        let node = self.node(requester);
+        let wanted = node
             .core
-            .fast_refs(ask.holder, ask.req, refs, more, now);
+            .fast_refs(&node.env, ask.holder, ask.req, refs, more, floor, now);
         let Some(wanted) = wanted else {
             return;
         };
@@ -978,4 +978,76 @@ fn a_message_the_holder_had_from_someone_else_arrives_as_passed_on() {
         .expect("origins");
     assert!(!origins[&ids[0]].second_hand);
     assert!(origins[&ids[1]].second_hand);
+}
+
+/// 1 answers like a history bot that shares 14 days and holds messages 3, 10 and 20 days old.
+fn bot_with_limit() -> Net {
+    let mut net = Net::new(&[1, 2]);
+    net.all_fast();
+    net.node(2).env.bots.insert(1);
+    net.node(1).core.share_back(14 * DAY);
+    net.place(1, &[LOBBY]);
+    for days in [20, 10, 3] {
+        net.hold(1, LOBBY, 3, START - days * DAY, &format!("{days} days"));
+    }
+    net
+}
+
+#[test]
+fn paging_that_reaches_a_bots_limit_names_the_bot() {
+    let mut net = bot_with_limit();
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    assert_eq!(stored_bodies(&mut net, 2), ["10 days", "3 days"]);
+    assert_eq!(
+        net.ends(2, LOBBY),
+        [(
+            2,
+            HistorySyncEnd::HolderLimit {
+                holder: "user1".into()
+            }
+        )]
+    );
+}
+
+#[test]
+fn load_earlier_after_a_bots_limit_names_the_bot_again() {
+    let mut net = bot_with_limit();
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    // The sync on joining reached the limit; the user still clicks "load earlier".
+    assert_eq!(
+        net.load_earlier(2),
+        (
+            0,
+            HistorySyncEnd::HolderLimit {
+                holder: "user1".into()
+            }
+        )
+    );
+}
+
+#[test]
+fn the_own_deletion_window_wins_over_a_bots_limit_further_back() {
+    let mut net = bot_with_limit();
+    net.node(2).env.max_age_days = Some(5);
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    assert_eq!(stored_bodies(&mut net, 2), ["3 days"]);
+    assert_eq!(
+        net.ends(2, LOBBY),
+        [(1, HistorySyncEnd::OwnLimit { days: 5 })]
+    );
+}
+
+#[test]
+fn a_persons_seven_days_are_no_bot_limit() {
+    let mut net = bot_with_limit();
+    // The same holder, but a person's client: its 7-day floor promises nothing more.
+    net.node(2).env.bots.clear();
+    net.node(1).core.share_back(7 * DAY);
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    assert_eq!(stored_bodies(&mut net, 2), ["3 days"]);
+    assert_eq!(net.ends(2, LOBBY), [(1, HistorySyncEnd::Exhausted)]);
 }

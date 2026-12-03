@@ -164,12 +164,15 @@ impl Core {
 
     /// The reference list of a fast holder. Returns the references to fetch from it: those not
     /// here yet. `None` when the list answers no open request.
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn fast_refs(
         &mut self,
+        env: &impl Env,
         session: u32,
         req: u32,
         mut refs: Vec<MessageRef>,
         more: bool,
+        floor: Option<UnixMillis>,
         now: UnixMillis,
     ) -> Option<Vec<MessageRef>> {
         let job = self.job.as_mut()?;
@@ -209,7 +212,15 @@ impl Core {
             wanted.push(*reference);
         }
         holder.deadline = now + IDLE_MS;
-        holder.fast = Some(super::FastList { refs, more });
+        let bot_limit = floor
+            .filter(|_| env.history_bot(session))
+            .zip(self.peers.get(&session))
+            .map(|(floor, peer)| (floor - offset, peer.name.clone()));
+        holder.fast = Some(super::FastList {
+            refs,
+            more,
+            bot_limit,
+        });
         holder.state = HolderState::Fast {
             wanted: wanted.iter().copied().collect(),
         };

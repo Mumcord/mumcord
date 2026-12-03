@@ -116,16 +116,20 @@ pub enum HistorySyncEnd {
     Exhausted,
     /// The automatic history deletion of this device keeps nothing older (`limitDays`).
     OwnLimit,
+    /// The history bot `limitHolder` shares nothing older on this server and nobody else
+    /// has more (its read-back limit, spec 16 FR-16.40).
+    HolderLimit,
     /// Every holder refused or dropped out, or the page stayed incomplete.
     Failed,
 }
 
-impl From<mumcord_engine::HistorySyncEnd> for HistorySyncEnd {
-    fn from(end: mumcord_engine::HistorySyncEnd) -> Self {
+impl From<&mumcord_engine::HistorySyncEnd> for HistorySyncEnd {
+    fn from(end: &mumcord_engine::HistorySyncEnd) -> Self {
         match end {
             mumcord_engine::HistorySyncEnd::More => Self::More,
             mumcord_engine::HistorySyncEnd::Exhausted => Self::Exhausted,
             mumcord_engine::HistorySyncEnd::OwnLimit { .. } => Self::OwnLimit,
+            mumcord_engine::HistorySyncEnd::HolderLimit { .. } => Self::HolderLimit,
             mumcord_engine::HistorySyncEnd::Failed => Self::Failed,
         }
     }
@@ -148,6 +152,8 @@ pub struct HistorySyncStatus {
     pub end: Option<HistorySyncEnd>,
     /// With the end `ownLimit`: the days the automatic history deletion keeps.
     pub limit_days: Option<u32>,
+    /// With the end `holderLimit`: the name of the history bot whose limit was reached.
+    pub limit_holder: Option<String>,
 }
 
 /// Why a referenced image of a synced message is still a placeholder (FR-1.60f).

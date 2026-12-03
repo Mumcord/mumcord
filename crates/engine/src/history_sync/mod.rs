@@ -153,6 +153,15 @@ impl Env for CtxEnv<'_> {
                 })
         })
     }
+
+    fn history_bot(&self, session: u32) -> bool {
+        self.1.is_some_and(|peers| {
+            lock(peers)
+                .get(&self.0.server_id)
+                .and_then(|p| p.bot(session))
+                .is_some_and(|b| b.modules.iter().any(|m| m == search::HISTORY_MODULE))
+        })
+    }
 }
 
 /// Whether `channel` or one of its parents restricts entering (issue #382). The server flags

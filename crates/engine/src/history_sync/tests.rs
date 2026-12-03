@@ -45,6 +45,8 @@ struct TestEnv {
     offer: bool,
     /// Peers that announced `hist2` and `p2p` (none unless a test says otherwise).
     fast_peers: HashSet<u32>,
+    /// Peers that are history bots (none unless a test says otherwise).
+    bots: HashSet<u32>,
 }
 
 fn parent(channel: u32) -> Option<u32> {
@@ -95,6 +97,9 @@ impl Env for TestEnv {
     }
     fn fast_capable(&self, session: u32) -> bool {
         self.fast_peers.contains(&session)
+    }
+    fn history_bot(&self, session: u32) -> bool {
+        self.bots.contains(&session)
     }
 }
 
@@ -178,6 +183,7 @@ impl Net {
                         old_peers: HashSet::new(),
                         offer: true,
                         fast_peers: HashSet::new(),
+                        bots: HashSet::new(),
                     },
                     events: Vec::new(),
                     fetches: Vec::new(),
@@ -379,7 +385,7 @@ impl Net {
                     added,
                     end: Some(end),
                     ..
-                } if *channel_id == channel => Some((*added, *end)),
+                } if *channel_id == channel => Some((*added, end.clone())),
                 _ => None,
             })
             .collect()
@@ -401,7 +407,7 @@ impl Net {
         self.run(120_000);
         let ends = self.ends(session, LOBBY);
         assert_eq!(ends.len(), before + 1, "one end per click: {ends:?}");
-        ends[before]
+        ends[before].clone()
     }
 
     fn stored(&mut self, session: u32, channel: u32) -> Vec<(UnixMillis, String)> {
@@ -1205,13 +1211,13 @@ fn a_sparse_holder_reaching_further_back_leaves_no_gap() {
     net.place(2, &[LOBBY]);
     net.run(120_000);
     let mut pages = 0;
-    while net.ends(2, LOBBY).last().map(|(_, end)| *end) == Some(HistorySyncEnd::More) {
+    while net.ends(2, LOBBY).last().map(|(_, end)| end.clone()) == Some(HistorySyncEnd::More) {
         net.load_earlier(2);
         pages += 1;
         assert!(pages < 5, "paging ends");
     }
     assert_eq!(
-        net.ends(2, LOBBY).last().map(|(_, end)| *end),
+        net.ends(2, LOBBY).last().map(|(_, end)| end.clone()),
         Some(HistorySyncEnd::Exhausted)
     );
     let stored = net.stored(2, LOBBY);

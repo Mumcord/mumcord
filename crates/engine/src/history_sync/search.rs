@@ -28,7 +28,7 @@ const LOCAL_PAGE: u32 = 50;
 /// Messages shown before and after a remote hit (spec 16 section 5.2).
 const CONTEXT: u32 = 20;
 /// The bot module that keeps history.
-const HISTORY_MODULE: &str = "history";
+pub(super) const HISTORY_MODULE: &str = "history";
 
 /// A history bot that a remote search asks.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -3161,6 +3161,11 @@ export type HistorySyncEnd =
 "exhausted" | 
 /**  The automatic history deletion of this device keeps nothing older (`limitDays`). */
 "ownLimit" | 
+/**
+ *  The history bot `limitHolder` shares nothing older on this server and nobody else
+ *  has more (its read-back limit, spec 16 FR-16.40).
+ */
+"holderLimit" | 
 /**  Every holder refused or dropped out, or the page stayed incomplete. */
 "failed";
 
@@ -3183,6 +3188,8 @@ export type HistorySyncStatus = {
 	end: HistorySyncEnd | null,
 	/**  With the end `ownLimit`: the days the automatic history deletion keeps. */
 	limitDays: number | null,
+	/**  With the end `holderLimit`: the name of the history bot whose limit was reached. */
+	limitHolder: string | null,
 };
 
 /**

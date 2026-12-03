@@ -819,7 +819,7 @@ pub enum EngineEvent {
 
 /// How a history sync of a channel ended, for the "Load earlier messages" control (spec 16,
 /// section 5.1).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum HistorySyncEnd {
     /// Holders have older messages still: the next page can be asked for.
     More,
@@ -827,6 +827,9 @@ pub enum HistorySyncEnd {
     Exhausted,
     /// The automatic history deletion of this device keeps nothing older than `days` days.
     OwnLimit { days: u32 },
+    /// The history bot `holder` shares nothing older with this user (its read-back limit,
+    /// spec 16 FR-16.40) and nobody else has more.
+    HolderLimit { holder: String },
     /// Every holder refused or dropped out, or the page stayed incomplete.
     Failed,
 }
