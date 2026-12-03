@@ -311,6 +311,9 @@ struct Inner {
     /// The installed Mumble plugins (spec 19), once the app has opened them.
     #[cfg(feature = "mumble-plugins")]
     mumble_plugins: std::sync::OnceLock<crate::mumble_plugins::MumblePluginManager>,
+    /// The Game plugins (spec 19 section 16), once the app has opened them.
+    #[cfg(feature = "mumble-plugins")]
+    game_plugins: std::sync::OnceLock<crate::game_plugins::GamePluginManager>,
     /// Watch parties in the user's channels (FR-2.39).
     watch_parties: crate::watch_party::ServerParties,
     /// Screen shares in the user's channels (FR-2.42).
@@ -613,6 +616,8 @@ impl Engine {
             ),
             #[cfg(feature = "mumble-plugins")]
             mumble_plugins: std::sync::OnceLock::new(),
+            #[cfg(feature = "mumble-plugins")]
+            game_plugins: std::sync::OnceLock::new(),
         });
         let engine = Self { inner };
         engine.inner.direct.bind(engine.downgrade());

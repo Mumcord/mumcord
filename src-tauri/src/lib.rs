@@ -431,6 +431,10 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::positional::positional_viewer_close,
             commands::positional::game_plugins_list,
             commands::positional::game_plugin_set_enabled,
+            commands::positional::game_plugin_consent,
+            commands::positional::game_plugin_consent_cancel,
+            commands::positional::game_plugin_approve,
+            commands::positional::game_plugins_notice_dismiss,
             commands::mumble_plugins::mumble_plugins_list,
             commands::mumble_plugins::mumble_plugins_pick,
             commands::mumble_plugins::mumble_plugins_inspect,
@@ -591,6 +595,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::positional::PositionalStatusChanged,
             commands::positional::PositionalSendingChanged,
             commands::positional::PositionalViewerUpdated,
+            commands::positional::GamePluginsChanged,
             commands::mumble_plugins::MumblePluginsChanged,
             commands::mumble_plugins::MumblePluginsSettingsChanged,
             commands::whisper::WhisperStateChanged,
@@ -993,8 +998,9 @@ fn start_engine(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     }
     now_playing::start(engine.clone());
     now_gaming::start(engine.clone());
-    start_plugin_host(app, &engine, &data_dir, &stored.enabled_plugins);
-    commands::mumble_plugins::start(app, &engine);
+    let no_mumble_plugins = commands::mumble_plugins::no_mumble_plugins(std::env::args_os());
+    commands::positional::start(app, &engine, data_dir.join("plugins"), no_mumble_plugins);
+    commands::mumble_plugins::start(app, &engine, no_mumble_plugins);
     plugins::start(app, &engine);
     app.manage(engine.clone());
     remote_control::init(app, ptt_switch, &stored);
@@ -1022,33 +1028,6 @@ fn start_engine(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         }
     });
     Ok(())
-}
-
-/// Starts the host for the official Mumble game plugins (FR-1.42b) and applies the enabled
-/// ones, except those installed as Mumble plugins. Without it positional audio still works
-/// through Mumble Link.
-fn start_plugin_host(
-    app: &AppHandle,
-    engine: &Engine,
-    data_dir: &std::path::Path,
-    enabled: &[String],
-) {
-    let dirs = mumcord_engine::positional_sources::plugins::plugin_dirs(data_dir.join("plugins"));
-    match mumcord_engine::positional_sources::PluginHost::start(dirs) {
-        Ok(host) => {
-            // Before anything is loaded: a library installed as a Mumble plugin never runs in
-            // this host, not even for its name (FR-19.62).
-            let managed = commands::mumble_plugins::installed_ids(engine);
-            if let Err(e) = host.set_managed_elsewhere(&managed) {
-                tracing::warn!(error = %e, "naming the installed Mumble plugins failed");
-            }
-            if let Err(e) = commands::positional::apply_plugins(engine, &host, enabled) {
-                tracing::warn!(error = %e, "enabling the game plugins failed");
-            }
-            app.manage(host);
-        }
-        Err(e) => tracing::error!(error = %e, "starting the game plugin host failed"),
-    }
 }
 
 /// Sets up the in-game overlay (FR-1.46b): starts its IPC server, installs the Vulkan layer

@@ -20,6 +20,8 @@ pub mod files;
 pub mod follow;
 pub mod friends;
 pub mod full_image;
+#[cfg(feature = "mumble-plugins")]
+pub mod game_plugins;
 pub mod history_sync;
 pub mod ingame_overlay;
 pub mod inspector;

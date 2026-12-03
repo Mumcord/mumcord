@@ -492,6 +492,13 @@ impl Engine {
             self.positional_poll_restart();
             self.events()
                 .emit(EngineEvent::PositionalStatusChanged(positional.status()));
+            // Game plugin helpers run only while positional audio is on (FR-19.91).
+            #[cfg(feature = "mumble-plugins")]
+            if let Some(game_plugins) = self.game_plugins().cloned() {
+                let enabled = settings.enabled;
+                self.runtime()
+                    .spawn(async move { game_plugins.set_positional(enabled).await });
+            }
         }
     }
 

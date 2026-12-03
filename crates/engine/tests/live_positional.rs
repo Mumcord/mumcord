@@ -663,3 +663,187 @@ async fn viewer_shows_people_heard_around_the_listener() {
     viewer_until(&engine, "own data offline", |s| s.own.is_some()).await;
     engine.positional_viewer_close();
 }
+
+/// The helper program and the Game test plugin, built on demand: they belong to other
+/// packages.
+#[cfg(target_os = "linux")]
+fn game_plugin_fixtures() -> (PathBuf, PathBuf) {
+    let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+    let build = std::process::Command::new(cargo)
+        .args([
+            "build",
+            "--locked",
+            "-p",
+            "mumcord-mumble-plugins",
+            "--bin",
+            "mumcord-mumble-plugin-host",
+            "-p",
+            "mumcord-positional",
+            "--example",
+            "test_plugin",
+            "--message-format=json",
+        ])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("run cargo");
+    assert!(build.status.success(), "building the fixtures failed");
+    let stdout = String::from_utf8_lossy(&build.stdout);
+    let artifact = |name: &str| {
+        stdout
+            .split('"')
+            .filter(|part| part.ends_with(name))
+            .map(PathBuf::from)
+            .find(|path| path.is_file())
+            .unwrap_or_else(|| panic!("cargo reported no {name}"))
+    };
+    (
+        artifact("/mumcord-mumble-plugin-host"),
+        artifact("/libtest_plugin.so"),
+    )
+}
+
+/// AC-1.32 as amended by spec 19 section 16.10, and AC-19.52 (engine part): a confirmed Game
+/// plugin runs in a helper process, its positions reach a person in the same game, and the
+/// library is never mapped into Mumcord's own process.
+#[cfg(target_os = "linux")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs testenv v15 (MUMCORD_LIVE=1)"]
+async fn a_game_plugin_in_its_helper_sends_positions() {
+    use mumcord_engine::game_plugins::{FolderKind, GamePluginState, GamePluginsConfig, PluginDir};
+
+    if !live() {
+        return;
+    }
+    let dir = work_dir("engine-live-game-plugin");
+    let name = unique("gp-me");
+    let clip = speech();
+    let (helper, plugin) = game_plugin_fixtures();
+    let plugins = dir.join("data").join("plugins");
+    std::fs::create_dir_all(&plugins).expect("plugin folder");
+    let library = plugins.join("libtest_plugin.so");
+    std::fs::copy(&plugin, &library).expect("copy the test plugin");
+    let program = std::env::args().next().expect("argv[0]");
+    let program = Path::new(&program)
+        .file_name()
+        .expect("name")
+        .to_string_lossy();
+    std::fs::write(
+        plugins.join("libtest_plugin.so.conf"),
+        format!("game={program}\n"),
+    )
+    .expect("plugin settings");
+
+    let mut mic = vec![0.0; SAMPLE_RATE * 5];
+    mic.extend(clip.samples.iter().take(SAMPLE_RATE * 4));
+    mic.extend(std::iter::repeat_n(0.0, SAMPLE_RATE * 60));
+    let (input, output) = (dir.join("in.wav"), dir.join("out.wav"));
+    Clip::from_samples(mic).save(&input).expect("save input");
+    // SAFETY: set before this test's audio threads exist; tests run one at a time.
+    unsafe {
+        std::env::set_var(
+            "MUMCORD_AUDIO_BACKEND",
+            format!("file:{}:{}", input.display(), output.display()),
+        );
+    }
+    let game = b"Mumcord Test Game\0test-context".to_vec();
+    let (_peer_bot, peer) = bot_in_channel(&dir, &unique("gp-peer"), &game).await;
+
+    let (engine, mut rx) = mumcord_engine::Engine::new(
+        &dir.join("data"),
+        SecretStore::in_memory(),
+        tokio::runtime::Handle::current(),
+    )
+    .expect("engine");
+    let config = GamePluginsConfig {
+        helper: Some(helper),
+        // Only Mumcord's own folder: a Mumble installed on this machine stays out of the test.
+        dirs: vec![PluginDir {
+            path: plugins.clone(),
+            kind: FolderKind::Mumcord,
+        }],
+        ..GamePluginsConfig::new(plugins.clone(), false)
+    };
+    let manager = engine
+        .open_game_plugins(config, &[])
+        .await
+        .expect("game plugins");
+    let listed = manager.list().await.expect("list");
+    assert_eq!(listed[0].state, GamePluginState::NeedsConfirmation);
+    let candidate = manager.consent("test_plugin").await.expect("consent");
+    manager.approve(&candidate.token).await.expect("approve");
+    let mut settings = engine.settings().expect("settings");
+    settings.enabled_plugins = vec!["test_plugin".into()];
+    settings.positional.enabled = true;
+    engine.update_settings(settings).await.expect("enable");
+    manager.apply().await;
+    engine.set_position_sources(vec![manager.position_source()]);
+
+    engine
+        .identity_create(name.clone(), None)
+        .await
+        .expect("identity");
+    let server = engine
+        .server_add(ServerFields {
+            label: "v15".into(),
+            address: env::HOST.into(),
+            port: common::v15(),
+            username: name.clone(),
+            password: match env::testenv_var("SERVER_PASSWORD") {
+                Some(p) => PasswordChange::Set(p),
+                None => PasswordChange::Keep,
+            },
+        })
+        .await
+        .expect("server");
+    engine.connect(server.id, None).expect("connect");
+    let deadline = tokio::time::Instant::now() + WAIT;
+    let snapshot: Snapshot = loop {
+        let event = tokio::time::timeout_at(deadline, rx.recv())
+            .await
+            .expect("timed out waiting for sync")
+            .expect("event stream open");
+        match event {
+            EngineEvent::CertTrustRequired { fingerprint, .. } => engine
+                .cert_trust_decide(server.id, &fingerprint, true)
+                .expect("trust"),
+            EngineEvent::ServerSynced(s) => break *s,
+            _ => {}
+        }
+    };
+    let channel = snapshot
+        .channels
+        .iter()
+        .find(|c| c.name == CHANNEL)
+        .expect("channel")
+        .id;
+    engine
+        .join_channel(only_server(&engine), channel)
+        .expect("join");
+    let me = snapshot.self_session;
+
+    let flagged_by = Instant::now() + WAIT;
+    while !engine.positional_status().senders.contains(&me) {
+        assert!(Instant::now() < flagged_by, "own entry never flagged");
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    assert_eq!(
+        engine.positional_status().source.as_deref(),
+        Some("Mumcord Test Game")
+    );
+    let shown = manager.list().await.expect("list");
+    assert_eq!(shown[0].state, GamePluginState::DeliveringPositions);
+    assert_eq!(shown[0].reported_name.as_deref(), Some("Mumcord Test Game"));
+
+    // We talk: the person in the same game gets the plugin's position.
+    let mut peer_rx = peer.subscribe_packets();
+    let to_peer = packets_of(&mut peer_rx, me, Duration::from_secs(12)).await;
+    assert!(to_peer.len() > 20, "peer got {} packets", to_peer.len());
+    assert!(
+        to_peer
+            .iter()
+            .all(|p| p.positional == Some([1.0, 2.0, 3.0]))
+    );
+    let maps = std::fs::read_to_string("/proc/self/maps").expect("maps");
+    assert!(!maps.contains(&*library.to_string_lossy()));
+    manager.shutdown().await;
+}

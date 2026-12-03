@@ -38,7 +38,7 @@ struct Fixtures {
 }
 
 /// The built examples, built on demand: `cargo test` compiles them itself, but a restored
-/// target cache can hide the artifacts (see `crates/positional/tests/plugin_host.rs`).
+/// target cache can hide the artifacts (seen in CI with the Game plugin tests).
 fn fixtures() -> &'static Fixtures {
     static FIXTURES: OnceLock<Fixtures> = OnceLock::new();
     FIXTURES.get_or_init(|| {

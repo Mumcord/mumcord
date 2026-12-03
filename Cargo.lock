@@ -4732,9 +4732,8 @@ name = "mumcord-positional"
 version = "0.10.1"
 dependencies = [
  "libc",
- "libloading 0.9.1",
  "mumcord-mumble-plugins",
- "thiserror 2.0.21",
+ "tempfile",
  "tracing",
  "windows-sys 0.61.2",
 ]

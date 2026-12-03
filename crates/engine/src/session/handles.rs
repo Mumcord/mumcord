@@ -221,6 +221,34 @@ impl Engine {
         Ok(manager)
     }
 
+    /// Opens the Game plugins (spec 19 section 16): carries over the plugins that were
+    /// turned on before approvals existed, once, and starts the enabled ones while positional
+    /// audio is on. `plugin_dir` is Mumcord's own Game plugin folder, `managed` the ids of the
+    /// installed Mumble plugins. The app calls this once at its start; later calls return the
+    /// same manager.
+    #[cfg(feature = "mumble-plugins")]
+    pub async fn open_game_plugins(
+        &self,
+        config: crate::game_plugins::GamePluginsConfig,
+        managed: &[String],
+    ) -> crate::game_plugins::GamePluginResult<crate::game_plugins::GamePluginManager> {
+        use crate::game_plugins::GamePluginManager;
+        if let Some(manager) = self.inner.game_plugins.get() {
+            return Ok(manager.clone());
+        }
+        let manager =
+            GamePluginManager::new(self.inner.store.clone(), self.inner.rt.clone(), config);
+        let manager = self.inner.game_plugins.get_or_init(|| manager).clone();
+        manager.open(managed, self.positional().enabled()).await?;
+        Ok(manager)
+    }
+
+    /// The Game plugins; `None` until [`open_game_plugins`](Self::open_game_plugins) ran.
+    #[cfg(feature = "mumble-plugins")]
+    pub fn game_plugins(&self) -> Option<&crate::game_plugins::GamePluginManager> {
+        self.inner.game_plugins.get()
+    }
+
     /// The installed Mumble plugins; `None` until
     /// [`open_mumble_plugins`](Self::open_mumble_plugins) ran.
     #[cfg(feature = "mumble-plugins")]

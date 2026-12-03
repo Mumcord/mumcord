@@ -1,14 +1,19 @@
 //! Positional audio status and the official game plugins (FR-1.41–1.43, FR-1.72). The switch
 //! and the distances live in the settings record (`settings_update`); so do the enabled
-//! plugins, but they are changed through `game_plugin_set_enabled`.
+//! plugins, but they are changed through `game_plugin_set_enabled` and `game_plugin_approve`
+//! (spec 19 section 16).
+
+use std::path::PathBuf;
 
 use mumcord_engine::Engine;
-use mumcord_engine::positional_sources::{
-    LinkSource, PluginHost, PluginInfo, PluginProblem, PositionSource, plugins::PluginHostError,
+use mumcord_engine::game_plugins::{
+    self as engine_game, FolderKind, GamePluginCandidate, GamePluginError, GamePluginManager,
+    GamePluginOrigin, GamePluginView, GamePluginsConfig,
 };
+use mumcord_engine::positional_sources::{LinkSource, PositionSource};
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::State;
+use tauri::{AppHandle, State};
 use tauri_specta::Event;
 
 use super::types::{ApiError, ApiResult, ErrorCode, ServerId};
@@ -234,141 +239,345 @@ pub fn positional_viewer_close(engine: State<'_, Engine>) -> ApiResult<()> {
     Ok(())
 }
 
-/// Why a listed game plugin delivers no positions.
+/// The kind of folder a Game plugin was found in (FR-19.83).
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
-pub enum GamePluginProblem {
-    /// Built for a plugin interface Mumcord does not implement.
-    Incompatible,
-    /// The plugin failed to start.
-    InitFailed,
-    /// The plugin cannot work on this system.
-    Unsupported,
-    /// The plugin failed and is not used until it is enabled again.
-    Failed,
+pub enum GamePluginFolderKind {
+    /// Mumcord's own game plugin folder.
+    Mumcord,
+    /// The user's own Mumble plugin folder.
+    UserMumble,
+    /// The plugin folder of an installed Mumble.
+    MumbleInstallation,
 }
 
-/// An official Mumble game plugin found on this computer (FR-1.42b).
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct GamePlugin {
-    /// Stable identifier (the file name), as stored in the settings.
-    pub id: String,
-    /// Name the plugin reports. Plain text from a third-party library.
-    pub name: String,
-    /// Version the plugin reports. Plain text.
-    pub version: Option<String>,
-    pub enabled: bool,
-    /// The plugin found its game and delivers positions.
-    pub active: bool,
-    pub problem: Option<GamePluginProblem>,
-    /// A Mumble plugin with this identifier is installed (FR-19.62): this entry is never
-    /// loaded and cannot be switched; it is managed under Plugins → Mumble plugins.
-    pub managed_elsewhere: bool,
-}
-
-impl From<PluginInfo> for GamePlugin {
-    fn from(p: PluginInfo) -> Self {
-        Self {
-            id: p.id,
-            name: p.name,
-            version: p.version,
-            enabled: p.enabled,
-            active: p.active,
-            problem: p.problem.map(|problem| match problem {
-                PluginProblem::Incompatible => GamePluginProblem::Incompatible,
-                PluginProblem::InitFailed => GamePluginProblem::InitFailed,
-                PluginProblem::Unsupported => GamePluginProblem::Unsupported,
-                PluginProblem::Failed => GamePluginProblem::Failed,
-            }),
-            managed_elsewhere: p.managed_elsewhere,
+impl From<FolderKind> for GamePluginFolderKind {
+    fn from(kind: FolderKind) -> Self {
+        match kind {
+            FolderKind::Mumcord => Self::Mumcord,
+            FolderKind::UserMumble => Self::UserMumble,
+            FolderKind::MumbleInstallation => Self::MumbleInstallation,
         }
     }
 }
 
-impl From<PluginHostError> for ApiError {
-    fn from(e: PluginHostError) -> Self {
-        ApiError::new(ErrorCode::Internal, e.to_string())
+/// How the current file of a Game plugin was approved.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum GamePluginApprovalOrigin {
+    /// "You confirmed this file".
+    Confirmed,
+    /// "Carried over from before the update" (FR-19.100).
+    CarriedOver,
+    /// "Updated by your Mumble installation" (FR-19.87).
+    FollowedProtectedUpdate,
+}
+
+impl From<GamePluginOrigin> for GamePluginApprovalOrigin {
+    fn from(origin: GamePluginOrigin) -> Self {
+        match origin {
+            GamePluginOrigin::Confirmed => Self::Confirmed,
+            GamePluginOrigin::CarriedOver => Self::CarriedOver,
+            GamePluginOrigin::FollowedProtectedUpdate => Self::FollowedProtectedUpdate,
+        }
     }
 }
 
-/// Enables exactly `ids` in the plugin host and hands the engine its position sources:
-/// Mumble Link first, then the enabled plugins in the stored order.
-pub fn apply_plugins(
-    engine: &Engine,
-    host: &PluginHost,
-    ids: &[String],
-) -> Result<(), PluginHostError> {
-    host.set_enabled(ids)?;
+/// A Game plugin's state in the settings (spec 19 section 16.6).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum GamePluginState {
+    Off,
+    /// Turned on; waiting for positional audio or for its game.
+    On,
+    DeliveringPositions,
+    /// The file has no approval yet: turning it on opens the consent dialog.
+    NeedsConfirmation,
+    /// The file is not the one the user approved: turning it on asks again.
+    Changed,
+    Incompatible,
+    CannotLoad,
+    StoppedAfterCrash,
+    NotResponding,
+    /// Installed as a Mumble plugin (FR-19.85): never started here.
+    ManagedElsewhere,
+}
+
+impl From<engine_game::GamePluginState> for GamePluginState {
+    fn from(state: engine_game::GamePluginState) -> Self {
+        use engine_game::GamePluginState as S;
+        match state {
+            S::Off => Self::Off,
+            S::On => Self::On,
+            S::DeliveringPositions => Self::DeliveringPositions,
+            S::NeedsConfirmation => Self::NeedsConfirmation,
+            S::Changed => Self::Changed,
+            S::Incompatible => Self::Incompatible,
+            S::CannotLoad => Self::CannotLoad,
+            S::StoppedAfterCrash => Self::StoppedAfterCrash,
+            S::NotResponding => Self::NotResponding,
+            S::ManagedElsewhere => Self::ManagedElsewhere,
+        }
+    }
+}
+
+/// An official Mumble game plugin found on this computer (FR-1.42b). Its file was only read,
+/// never run, unless the user approved it.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct GamePlugin {
+    /// Stable identifier derived from the file name, as stored in the settings.
+    pub id: String,
+    /// The name the plugin reported at its first start with this file; `null` before. Plain
+    /// text from a third-party library.
+    pub name: Option<String>,
+    /// The version it reported. Plain text.
+    pub version: Option<String>,
+    pub file_name: String,
+    /// The folder it was found in.
+    pub folder: String,
+    pub folder_kind: GamePluginFolderKind,
+    /// The folder is a protected Mumble installation (FR-19.87).
+    pub protected: bool,
+    /// Size of the file in bytes.
+    pub size: u32,
+    /// The file's fingerprint: SHA-256 as 64 lower-case hex digits.
+    pub sha256: String,
+    /// How the current file was approved; `null` without an approval for it.
+    pub origin: Option<GamePluginApprovalOrigin>,
+    /// The approval followed an update of the protected Mumble installation in this run.
+    pub updated_by_installation: bool,
+    pub enabled: bool,
+    pub state: GamePluginState,
+}
+
+impl From<GamePluginView> for GamePlugin {
+    fn from(v: GamePluginView) -> Self {
+        Self {
+            id: v.id,
+            name: v.reported_name,
+            version: v.reported_version,
+            file_name: v.file_name,
+            folder: v.folder.to_string_lossy().into_owned(),
+            folder_kind: v.folder_kind.into(),
+            protected: v.protected,
+            size: u32::try_from(v.size).unwrap_or(u32::MAX),
+            sha256: v.sha256,
+            origin: v.origin.map(Into::into),
+            updated_by_installation: v.updated_by_installation,
+            enabled: v.enabled,
+            state: v.state.into(),
+        }
+    }
+}
+
+/// The Game plugins group of the settings.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct GamePlugins {
+    pub plugins: Vec<GamePlugin>,
+    /// Show the one-time information line about helper processes (FR-19.103).
+    pub notice: bool,
+    /// Mumcord was started with `--no-mumble-plugins`: no Game plugin runs (FR-19.90).
+    pub disabled_for_run: bool,
+}
+
+/// A Game plugin file for the consent dialog (FR-19.88). Nothing of it has run.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct GamePluginConsent {
+    /// Pass to `game_plugin_approve` or `game_plugin_consent_cancel`; valid once.
+    pub token: String,
+    pub id: String,
+    pub file_name: String,
+    pub folder: String,
+    pub folder_kind: GamePluginFolderKind,
+    pub protected: bool,
+    pub size: u32,
+    pub sha256: String,
+}
+
+impl From<GamePluginCandidate> for GamePluginConsent {
+    fn from(c: GamePluginCandidate) -> Self {
+        Self {
+            token: c.token,
+            id: c.id,
+            file_name: c.file_name,
+            folder: c.folder.to_string_lossy().into_owned(),
+            folder_kind: c.folder_kind.into(),
+            protected: c.protected,
+            size: u32::try_from(c.size).unwrap_or(u32::MAX),
+            sha256: c.sha256,
+        }
+    }
+}
+
+/// The Game plugins changed: a plugin started, stopped, found its game or lost it. Ask for
+/// the list again.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type, Event)]
+#[serde(rename_all = "camelCase")]
+pub struct GamePluginsChanged {}
+
+impl From<GamePluginError> for ApiError {
+    fn from(error: GamePluginError) -> Self {
+        let code = match &error {
+            GamePluginError::Unknown | GamePluginError::UnknownToken => ErrorCode::NotFound,
+            GamePluginError::ManagedElsewhere
+            | GamePluginError::NeedsConfirmation
+            | GamePluginError::FileChanged => ErrorCode::InvalidInput,
+            GamePluginError::Store(_) | GamePluginError::Internal(_) => {
+                tracing::warn!(%error, "a Game plugin request failed");
+                ErrorCode::Internal
+            }
+        };
+        ApiError::new(code, error.to_string())
+    }
+}
+
+/// Hands the engine its position sources: Mumble Link first, then the enabled Game plugins in
+/// the order they were turned on, then installed Mumble plugins with "Positional data"
+/// (FR-19.63). Call it once each manager is open.
+pub fn apply_sources(engine: &Engine) {
     let mut sources: Vec<Box<dyn PositionSource>> = vec![Box::new(LinkSource::new())];
-    sources.extend(host.sources(ids));
-    // Installed Mumble plugins with "Positional data" come last (spec 19, FR-19.49, FR-19.63).
+    if let Some(game_plugins) = engine.game_plugins() {
+        sources.push(game_plugins.position_source());
+    }
     if let Some(manager) = engine.mumble_plugins() {
         sources.push(manager.position_source());
     }
     engine.set_position_sources(sources);
-    Ok(())
 }
 
-/// Hands the host the identifiers of the installed Mumble plugins (FR-19.62) and applies the
-/// enabled game plugins again: one that became managed is unloaded, one that was released is
-/// loaded and started as the settings say.
-pub fn apply_managed_elsewhere(
-    engine: &Engine,
-    host: &PluginHost,
-    managed: &[String],
-) -> ApiResult<()> {
-    host.set_managed_elsewhere(managed)?;
-    apply_plugins(engine, host, &engine.settings()?.enabled_plugins)?;
-    Ok(())
+/// Opens the Game plugins (spec 19 section 16) off the start path, hands out the position
+/// sources and tells the UI whenever the plugins change. Without the helper program
+/// positional audio still works through Mumble Link.
+pub fn start(app: &AppHandle, engine: &Engine, plugin_dir: PathBuf, no_mumble_plugins: bool) {
+    let app = app.clone();
+    let engine = engine.clone();
+    tauri::async_runtime::spawn(async move {
+        let managed = super::mumble_plugins::installed_ids(&engine);
+        let config = GamePluginsConfig::new(plugin_dir, no_mumble_plugins);
+        let mut changes = match engine.open_game_plugins(config, &managed).await {
+            Ok(manager) => manager.subscribe(),
+            Err(error) => {
+                tracing::error!(%error, "opening the Game plugins failed");
+                return;
+            }
+        };
+        apply_sources(&engine);
+        loop {
+            if let Err(e) = (GamePluginsChanged {}).emit(&app) {
+                tracing::warn!(error = %e, "telling the UI about the Game plugins failed");
+            }
+            if changes.changed().await.is_err() {
+                return;
+            }
+        }
+    });
 }
 
-/// Lists the plugins without holding up the async runtime (the first call loads them).
-async fn list(host: &PluginHost) -> ApiResult<Vec<PluginInfo>> {
-    let host = host.clone();
-    tauri::async_runtime::spawn_blocking(move || host.list())
-        .await
-        .map_err(|e| ApiError::new(ErrorCode::Internal, e.to_string()))?
-        .map_err(ApiError::from)
+/// Ends every Game plugin helper; for the end of the app.
+pub async fn stop(engine: &Engine) {
+    if let Some(manager) = engine.game_plugins().cloned() {
+        manager.shutdown().await;
+    }
 }
 
-/// The official Mumble game plugins found in Mumcord's and Mumble's plugin folders.
+fn manager(engine: &Engine) -> ApiResult<GamePluginManager> {
+    engine
+        .game_plugins()
+        .cloned()
+        .ok_or_else(|| ApiError::new(ErrorCode::Internal, "the game plugins are not open yet"))
+}
+
+async fn overview(engine: &Engine, manager: &GamePluginManager) -> ApiResult<GamePlugins> {
+    let plugins = manager.list().await?;
+    Ok(GamePlugins {
+        plugins: plugins.into_iter().map(Into::into).collect(),
+        notice: !engine.settings()?.game_plugins_notice_seen,
+        disabled_for_run: manager.disabled_for_run(),
+    })
+}
+
+/// The official Mumble game plugins found in Mumcord's and Mumble's plugin folders. Files are
+/// only read, never loaded (FR-19.81).
 #[tauri::command]
 #[specta::specta]
-pub async fn game_plugins_list(host: State<'_, PluginHost>) -> ApiResult<Vec<GamePlugin>> {
-    Ok(list(&host).await?.into_iter().map(Into::into).collect())
+pub async fn game_plugins_list(engine: State<'_, Engine>) -> ApiResult<GamePlugins> {
+    overview(&engine, &manager(&engine)?).await
 }
 
-/// Enables or disables one game plugin and stores the choice; returns the updated list.
+/// Turns one Game plugin on or off and stores the choice; returns the updated list. Turning
+/// on a plugin whose file is not approved fails with `invalidInput`: ask
+/// `game_plugin_consent` first.
 #[tauri::command]
 #[specta::specta]
 pub async fn game_plugin_set_enabled(
     engine: State<'_, Engine>,
-    host: State<'_, PluginHost>,
     id: String,
     enabled: bool,
-) -> ApiResult<Vec<GamePlugin>> {
+) -> ApiResult<GamePlugins> {
+    let manager = manager(&engine)?;
     if enabled {
-        may_enable(&list(&host).await?, &id)?;
+        manager.prepare_enable(&id).await?;
     }
-    let mut stored = engine.settings()?;
-    stored.enabled_plugins = with_plugin(stored.enabled_plugins, id, enabled);
-    let stored = engine.update_settings(stored).await?;
-    apply_plugins(&engine, &host, &stored.enabled_plugins)?;
-    Ok(list(&host).await?.into_iter().map(Into::into).collect())
+    switch(&engine, &manager, id, enabled).await?;
+    overview(&engine, &manager).await
 }
 
-/// Whether the user may switch `id` on: it must be listed and not be installed as a Mumble
-/// plugin (FR-19.62). The host decides what is managed elsewhere, ignoring letter case.
-fn may_enable(plugins: &[PluginInfo], id: &str) -> ApiResult<()> {
-    match plugins.iter().find(|p| p.id == id) {
-        None => Err(ApiError::new(ErrorCode::NotFound, "no such game plugin")),
-        Some(p) if p.managed_elsewhere => Err(ApiError::new(
-            ErrorCode::InvalidInput,
-            "the game plugin is installed as a Mumble plugin",
-        )),
-        Some(_) => Ok(()),
-    }
+async fn switch(
+    engine: &Engine,
+    manager: &GamePluginManager,
+    id: String,
+    enabled: bool,
+) -> ApiResult<()> {
+    let mut stored = engine.settings()?;
+    stored.enabled_plugins = with_plugin(stored.enabled_plugins, id, enabled);
+    engine.update_settings(stored).await?;
+    manager.apply().await;
+    Ok(())
+}
+
+/// Reads the file of a Game plugin for the consent dialog (FR-19.88). Nothing of it runs.
+#[tauri::command]
+#[specta::specta]
+pub async fn game_plugin_consent(
+    engine: State<'_, Engine>,
+    id: String,
+) -> ApiResult<GamePluginConsent> {
+    Ok(manager(&engine)?.consent(&id).await?.into())
+}
+
+/// The user confirmed the file in the consent dialog: approves its fingerprint and turns the
+/// plugin on. Returns the updated list.
+#[tauri::command]
+#[specta::specta]
+pub async fn game_plugin_approve(
+    engine: State<'_, Engine>,
+    token: String,
+) -> ApiResult<GamePlugins> {
+    let manager = manager(&engine)?;
+    let id = manager.approve(&token).await?;
+    switch(&engine, &manager, id, true).await?;
+    overview(&engine, &manager).await
+}
+
+/// The user closed the consent dialog without confirming.
+#[tauri::command]
+#[specta::specta]
+pub fn game_plugin_consent_cancel(engine: State<'_, Engine>, token: String) -> ApiResult<()> {
+    manager(&engine)?.cancel(&token);
+    Ok(())
+}
+
+/// Closes the one-time information line for good (FR-19.103).
+#[tauri::command]
+#[specta::specta]
+pub async fn game_plugins_notice_dismiss(engine: State<'_, Engine>) -> ApiResult<()> {
+    let mut stored = engine.settings()?;
+    stored.game_plugins_notice_seen = true;
+    engine.update_settings(stored).await?;
+    Ok(())
 }
 
 /// The enabled plugin identifiers with `id` switched; a newly enabled plugin comes last.
@@ -400,47 +609,5 @@ mod tests {
             ids(&["b"])
         );
         assert_eq!(with_plugin(ids(&["a"]), "x".into(), false), ids(&["a"]));
-    }
-
-    fn info(id: &str, managed_elsewhere: bool) -> PluginInfo {
-        PluginInfo {
-            id: id.into(),
-            name: "Grand Theft Auto V".into(),
-            version: None,
-            enabled: !managed_elsewhere,
-            active: false,
-            problem: (!managed_elsewhere).then_some(PluginProblem::InitFailed),
-            managed_elsewhere,
-        }
-    }
-
-    #[test]
-    fn plugin_problems_map_one_to_one() {
-        let plugin = GamePlugin::from(info("gtav", false));
-        assert_eq!(plugin.problem, Some(GamePluginProblem::InitFailed));
-        assert_eq!(plugin.name, "Grand Theft Auto V");
-        assert!(!plugin.managed_elsewhere);
-    }
-
-    #[test]
-    fn a_plugin_installed_as_a_mumble_plugin_is_listed_as_managed_elsewhere() {
-        let plugin = GamePlugin::from(info("GTAV", true));
-        assert!(plugin.managed_elsewhere);
-        assert!(!plugin.enabled);
-        assert_eq!(plugin.id, "GTAV");
-    }
-
-    #[test]
-    fn a_plugin_managed_elsewhere_cannot_be_switched_on() {
-        let plugins = [info("GTAV", true), info("rl", false)];
-        assert_eq!(
-            may_enable(&plugins, "GTAV").map_err(|e| e.code),
-            Err(ErrorCode::InvalidInput)
-        );
-        assert_eq!(may_enable(&plugins, "rl").map_err(|e| e.code), Ok(()));
-        assert_eq!(
-            may_enable(&plugins, "none").map_err(|e| e.code),
-            Err(ErrorCode::NotFound)
-        );
     }
 }

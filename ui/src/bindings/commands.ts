@@ -1231,10 +1231,28 @@ export const commands = {
 	positionalViewerOpen: (options?: InvokeOptions) => typedError<PositionalViewer, ApiError>(__TAURI_INVOKE("positional_viewer_open", undefined, options)),
 	/**  Closes the positional audio viewer: no more updates are computed or sent. */
 	positionalViewerClose: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("positional_viewer_close", undefined, options)),
-	/**  The official Mumble game plugins found in Mumcord's and Mumble's plugin folders. */
-	gamePluginsList: (options?: InvokeOptions) => typedError<GamePlugin[], ApiError>(__TAURI_INVOKE("game_plugins_list", undefined, options)),
-	/**  Enables or disables one game plugin and stores the choice; returns the updated list. */
-	gamePluginSetEnabled: (id: string, enabled: boolean, options?: InvokeOptions) => typedError<GamePlugin[], ApiError>(__TAURI_INVOKE("game_plugin_set_enabled", { id, enabled }, options)),
+	/**
+	 *  The official Mumble game plugins found in Mumcord's and Mumble's plugin folders. Files are
+	 *  only read, never loaded (FR-19.81).
+	 */
+	gamePluginsList: (options?: InvokeOptions) => typedError<GamePlugins, ApiError>(__TAURI_INVOKE("game_plugins_list", undefined, options)),
+	/**
+	 *  Turns one Game plugin on or off and stores the choice; returns the updated list. Turning
+	 *  on a plugin whose file is not approved fails with `invalidInput`: ask
+	 *  `game_plugin_consent` first.
+	 */
+	gamePluginSetEnabled: (id: string, enabled: boolean, options?: InvokeOptions) => typedError<GamePlugins, ApiError>(__TAURI_INVOKE("game_plugin_set_enabled", { id, enabled }, options)),
+	/**  Reads the file of a Game plugin for the consent dialog (FR-19.88). Nothing of it runs. */
+	gamePluginConsent: (id: string, options?: InvokeOptions) => typedError<GamePluginConsent, ApiError>(__TAURI_INVOKE("game_plugin_consent", { id }, options)),
+	/**  The user closed the consent dialog without confirming. */
+	gamePluginConsentCancel: (token: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("game_plugin_consent_cancel", { token }, options)),
+	/**
+	 *  The user confirmed the file in the consent dialog: approves its fingerprint and turns the
+	 *  plugin on. Returns the updated list.
+	 */
+	gamePluginApprove: (token: string, options?: InvokeOptions) => typedError<GamePlugins, ApiError>(__TAURI_INVOKE("game_plugin_approve", { token }, options)),
+	/**  Closes the one-time information line for good (FR-19.103). */
+	gamePluginsNoticeDismiss: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("game_plugins_notice_dismiss", undefined, options)),
 	/**  The installed Mumble plugins with their states, and whether they may run at all. */
 	mumblePluginsList: (options?: InvokeOptions) => typedError<MumblePluginsOverview, ApiError>(__TAURI_INVOKE("mumble_plugins_list", undefined, options)),
 	/**
@@ -1655,6 +1673,7 @@ export const events = {
 	followedChannelsChanged: makeEvent<FollowedChannelsChanged, FollowedChannelsChanged>("followed-channels-changed"),
 	friendsChanged: makeEvent<FriendsChanged, FriendsChanged>("friends-changed"),
 	fullImageProgress: makeEvent<FullImageProgress, FullImageProgress>("full-image-progress"),
+	gamePluginsChanged: makeEvent<GamePluginsChanged, GamePluginsChanged>("game-plugins-changed"),
 	historyImageStatus: makeEvent<HistoryImageStatus, HistoryImageStatus>("history-image-status"),
 	historySyncStatus: makeEvent<HistorySyncStatus, HistorySyncStatus>("history-sync-status"),
 	historySynced: makeEvent<HistorySynced, HistorySynced>("history-synced"),
@@ -3094,35 +3113,94 @@ export type GameOverlayEntry = {
 	effective: Effect,
 };
 
-/**  An official Mumble game plugin found on this computer (FR-1.42b). */
+/**
+ *  An official Mumble game plugin found on this computer (FR-1.42b). Its file was only read,
+ *  never run, unless the user approved it.
+ */
 export type GamePlugin = {
-	/**  Stable identifier (the file name), as stored in the settings. */
+	/**  Stable identifier derived from the file name, as stored in the settings. */
 	id: string,
-	/**  Name the plugin reports. Plain text from a third-party library. */
-	name: string,
-	/**  Version the plugin reports. Plain text. */
-	version: string | null,
-	enabled: boolean,
-	/**  The plugin found its game and delivers positions. */
-	active: boolean,
-	problem: GamePluginProblem | null,
 	/**
-	 *  A Mumble plugin with this identifier is installed (FR-19.62): this entry is never
-	 *  loaded and cannot be switched; it is managed under Plugins → Mumble plugins.
+	 *  The name the plugin reported at its first start with this file; `null` before. Plain
+	 *  text from a third-party library.
 	 */
-	managedElsewhere: boolean,
+	name: string | null,
+	/**  The version it reported. Plain text. */
+	version: string | null,
+	fileName: string,
+	/**  The folder it was found in. */
+	folder: string,
+	folderKind: GamePluginFolderKind,
+	/**  The folder is a protected Mumble installation (FR-19.87). */
+	protected: boolean,
+	/**  Size of the file in bytes. */
+	size: number,
+	/**  The file's fingerprint: SHA-256 as 64 lower-case hex digits. */
+	sha256: string,
+	/**  How the current file was approved; `null` without an approval for it. */
+	origin: GamePluginApprovalOrigin | null,
+	/**  The approval followed an update of the protected Mumble installation in this run. */
+	updatedByInstallation: boolean,
+	enabled: boolean,
+	state: GamePluginState,
 };
 
-/**  Why a listed game plugin delivers no positions. */
-export type GamePluginProblem = 
-/**  Built for a plugin interface Mumcord does not implement. */
-"incompatible" | 
-/**  The plugin failed to start. */
-"initFailed" | 
-/**  The plugin cannot work on this system. */
-"unsupported" | 
-/**  The plugin failed and is not used until it is enabled again. */
-"failed";
+/**  How the current file of a Game plugin was approved. */
+export type GamePluginApprovalOrigin = 
+/**  "You confirmed this file". */
+"confirmed" | 
+/**  "Carried over from before the update" (FR-19.100). */
+"carriedOver" | 
+/**  "Updated by your Mumble installation" (FR-19.87). */
+"followedProtectedUpdate";
+
+/**  A Game plugin file for the consent dialog (FR-19.88). Nothing of it has run. */
+export type GamePluginConsent = {
+	/**  Pass to `game_plugin_approve` or `game_plugin_consent_cancel`; valid once. */
+	token: string,
+	id: string,
+	fileName: string,
+	folder: string,
+	folderKind: GamePluginFolderKind,
+	protected: boolean,
+	size: number,
+	sha256: string,
+};
+
+/**  The kind of folder a Game plugin was found in (FR-19.83). */
+export type GamePluginFolderKind = 
+/**  Mumcord's own game plugin folder. */
+"mumcord" | 
+/**  The user's own Mumble plugin folder. */
+"userMumble" | 
+/**  The plugin folder of an installed Mumble. */
+"mumbleInstallation";
+
+/**  A Game plugin's state in the settings (spec 19 section 16.6). */
+export type GamePluginState = "off" | 
+/**  Turned on; waiting for positional audio or for its game. */
+"on" | "deliveringPositions" | 
+/**  The file has no approval yet: turning it on opens the consent dialog. */
+"needsConfirmation" | 
+/**  The file is not the one the user approved: turning it on asks again. */
+"changed" | "incompatible" | "cannotLoad" | "stoppedAfterCrash" | "notResponding" | 
+/**  Installed as a Mumble plugin (FR-19.85): never started here. */
+"managedElsewhere";
+
+/**  The Game plugins group of the settings. */
+export type GamePlugins = {
+	plugins: GamePlugin[],
+	/**  Show the one-time information line about helper processes (FR-19.103). */
+	notice: boolean,
+	/**  Mumcord was started with `--no-mumble-plugins`: no Game plugin runs (FR-19.90). */
+	disabledForRun: boolean,
+};
+
+/**
+ *  The Game plugins changed: a plugin started, stopped, found its game or lost it. Ask for
+ *  the list again.
+ */
+export type GamePluginsChanged = Record<string, never>;
 
 /**  Who made the graphics card an encoder runs on. */
 export type GpuVendor = "nvidia" | "amd" | "intel" | "unknown";
