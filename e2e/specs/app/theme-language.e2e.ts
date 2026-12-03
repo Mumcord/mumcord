@@ -108,10 +108,11 @@ const neutral = (t: string) =>
   gameTitles.has(t) ||
   /^[\d\s.,:%/#()+–\-·…★☆×▾▸○?]*$/.test(t) ||
   // Size values ("500 MB"), estimated durations ("≈ 98 ms", the same SI symbol in every locale)
-  // and file-system paths (the save folder) are not words.
+  // and file-system paths (the save folder, the recordings folder "…/Mumcord recordings", whose
+  // name has a space and is the same in every language) are not words.
   /^\d+(\.\d+)? ?(B|KB|MB|GB)$/.test(t) ||
   /^≈ \d+ ms$/.test(t) ||
-  /^(\/|[A-Za-z]:\\)\S*$/.test(t) ||
+  /^(\/|[A-Za-z]:\\)\S*( \S+)*$/.test(t) ||
   // A single letter (avatar initial), the test audio backend's device name, the OS string.
   /^\p{L}$/u.test(t) ||
   /^(null|linux \S+|windows \S+|macos \S+)$/i.test(t) ||
@@ -119,10 +120,11 @@ const neutral = (t: string) =>
   /^· # /.test(t) ||
   // "Beta" is the same word in English, German and Spanish; "Details" is the German one.
   /^(Beta|Details)$/.test(t) ||
-  // "Apps" and "Plugin(s)" are also the German and Spanish words, "Bitrate", "Status" and "Updates" the German ones;
+  // "Apps" and "Plugin(s)" are also the German and Spanish words, "Bitrate", "Format", "Status" and "Updates" the
+  // German ones;
   // "Push-to-talk" stays English in every language (ui/src/locales/GLOSSARY.md);
   // preset theme names are names, not translated.
-  /^(Apps|Plugins?|Push-to-talk|Bitrate|Status|Updates|Deep Ocean|Forest|Paper)$/.test(t) ||
+  /^(Apps|Plugins?|Push-to-talk|Bitrate|Format|Status|Updates|Deep Ocean|Forest|Paper)$/.test(t) ||
   // "Standard" is the German default-identity badge ("Default"), which only matches the English
   // noise suppression level by chance.
   /^Standard$/.test(t) ||
