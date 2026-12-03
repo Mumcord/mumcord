@@ -100,6 +100,10 @@ of the specs and what has shipped.
   "Server actions" heading, a click sends only the action and its target. Built in phases A to C:
   a release of `mumble-client-protocol`, the menus, and E2E tests with Ice on the local test
   server.
+- `26-call-recording-specification.md` — recording the call you are in, on your own computer
+  (issue #860, milestone 0.11.0, built in phases A to C): one mixed file (default) or one file
+  per person, Opus or WAV, never uploaded. Sets Mumble's `recording` flag so everyone sees a REC
+  marker, shows that marker for others too, and shows a one-time consent notice.
 
 ## Current state
 
