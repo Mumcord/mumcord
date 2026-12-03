@@ -30,9 +30,20 @@
   "updateCheck": {
     "title": "Cauți versiuni noi?",
     "description": "Mumcord poate întreba periodic GitHub dacă există o versiune mai nouă și te poate anunța. Nimic nu se descarcă și nu se instalează fără acordul tău și nu se trimite nimic în afară de cererea în sine și de numele și versiunea aplicației. Poți schimba asta mai târziu din Setări.",
+    "companions": "Pe serverele pe care le administrezi, Mumcord caută și versiuni noi de Mumbot și Mumpeer.",
     "no": "Nu",
     "yes": "Da",
     "failed": "Nu a funcționat. Încearcă din nou."
+  },
+  "companionNotice": {
+    "titleOne": "Actualizare disponibilă pentru {{product}} pe \"{{server}}\"",
+    "titleMany": "Actualizări disponibile pentru \"{{server}}\"",
+    "titleSecurityOne": "Actualizare de securitate disponibilă pentru {{product}} pe \"{{server}}\"",
+    "titleSecurityMany": "Actualizări de securitate disponibile pentru \"{{server}}\"",
+    "line": "{{product}} {{running}} rulează. {{latest}} este disponibilă.",
+    "lineSecurity": "{{product}} {{running}} rulează. {{latest}} rezolvă o problemă de securitate.",
+    "reason": "Vezi asta pentru că poți administra acest server.",
+    "dismiss": "Închide"
   },
   "directConsent": {
     "title": "Permiți conexiuni directe?",

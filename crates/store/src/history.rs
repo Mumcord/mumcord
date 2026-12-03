@@ -23,7 +23,7 @@ impl Conversation {
         }
     }
 
-    fn from_parts(kind: &str, key: String) -> rusqlite::Result<Self> {
+    pub(crate) fn from_parts(kind: &str, key: String) -> rusqlite::Result<Self> {
         match kind {
             "channel" => Ok(Self::Channel(key)),
             "private" => Ok(Self::Private(key)),
@@ -36,7 +36,8 @@ impl Conversation {
     }
 }
 
-/// A message to store. `body` must already be sanitized HTML.
+/// A message to store. `body` must already be sanitized HTML. An empty `sender_name` marks a
+/// message from the server itself (spec 24 FR-24.24); people always have a name.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewChatMessage {
     pub conversation: Conversation,
@@ -144,11 +145,12 @@ impl Store {
             let mut stmt = tx.prepare(
                 "INSERT INTO chat_message
                      (id, server_id, conversation_kind, conversation_key, sender_name,
-                      sender_cert_hash, sent_at, body)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                      sender_cert_hash, sent_at, body, ref_key)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
             )?;
             for p in &pending {
                 let (kind, key) = p.message.conversation.parts();
+                let ref_key = self.ref_key_of(&p.message);
                 stmt.execute(params![
                     p.id,
                     p.server,
@@ -158,7 +160,9 @@ impl Store {
                     p.message.sender_cert_hash,
                     p.message.sent_at,
                     p.message.body,
+                    ref_key.as_ref().map(<[u8; 16]>::as_slice),
                 ])?;
+                self.index_message(&tx, p.id, &p.message.body)?;
             }
         }
         tx.commit()?;
@@ -167,7 +171,7 @@ impl Store {
 
     /// The server whose messages make up `conversation` on `server`; `None` for a private chat
     /// with a friend, which is linked across servers by certificate hash (FR-1.65).
-    fn history_scope(
+    pub(crate) fn history_scope(
         &self,
         server: ServerId,
         conversation: &Conversation,
@@ -203,7 +207,6 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
-    /// Number of stored messages in a conversation newer than `since` (unread badges).
     /// Up to `limit` messages of a conversation older than message `before` (by send time,
     /// then id), oldest first. Used to page backwards through history.
     pub fn messages_before(
@@ -256,6 +259,8 @@ impl Store {
             .optional()?)
     }
 
+    /// Number of stored messages in a conversation newer than `since` (unread badges). A
+    /// deleted message is not counted: its placeholder is nothing to read (FR-21.41).
     pub fn count_messages_since(
         &self,
         server: ServerId,
@@ -267,7 +272,7 @@ impl Store {
         let count: i64 = self.conn.query_row(
             "SELECT COUNT(*) FROM chat_message
              WHERE server_id = ?1 AND conversation_kind = ?2 AND conversation_key = ?3
-               AND sent_at > ?4",
+               AND sent_at > ?4 AND deleted_at IS NULL",
             params![server, kind, key, since],
             |row| row.get(0),
         )?;
@@ -338,6 +343,7 @@ impl Store {
         )?;
         if let Conversation::Channel(path) = conversation {
             self.mark_cleared(Some(server), Some(path), at)?;
+            self.clear_tombstones(Some(server), Some(path))?;
         }
         Ok(())
     }
@@ -347,6 +353,7 @@ impl Store {
         self.flush_pending()?;
         self.conn
             .execute("DELETE FROM chat_message WHERE server_id = ?1", [server])?;
+        self.clear_tombstones(Some(server), None)?;
         self.mark_cleared(Some(server), None, at)
     }
 
@@ -354,6 +361,7 @@ impl Store {
     pub fn clear_all_history(&self, at: UnixMillis) -> Result<()> {
         self.flush_pending()?;
         self.conn.execute("DELETE FROM chat_message", [])?;
+        self.clear_tombstones(None, None)?;
         self.mark_cleared(None, None, at)?;
         // Deleted chat contents must not linger in free pages of the file.
         self.conn.execute_batch("VACUUM")?;

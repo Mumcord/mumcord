@@ -84,6 +84,8 @@
     "label": "SIbI' SeHlaw",
     "positional": "Daq wab",
     "positionalHint": "SoH Dech 3D Daq ghoghmey lanlu'",
+    "positionalViewer": "Daq wab bejwI'",
+    "positionalViewerHint": "Dachmey ghotpu' Sambogh ghoghmey yIlegh",
     "offerImages": "mIllogh tIn yInob",
     "offerImagesHint": "mIlloghmeylIj wa'DIch lI'laH latlhpu'",
     "loadImages": "mIllogh tIn yIlI'",
@@ -91,6 +93,10 @@
     "dnd": "HInuQQo'",
     "dndHint": "ghuHmoHghach wab ghItlh je tammoH",
     "dndSystemHint": "pat HInuQQo'vo' chu'lu'",
+    "readAloud": "QInmey jatlh",
+    "readAloudHint": "QInmey chu' Dochmey chu' je jatlh",
+    "readAloudDnd": "HInuQQo' chu'lu'DI' tam",
+    "readAloudDeafened": "wab Hutlh 'oHDI' tam",
     "privateMessages": "QInmey vo'",
     "pm_everyone": "Hoch",
     "pm_friendsOnly": "juppu'",
@@ -203,5 +209,9 @@
     "meterImages": "mIlloghmey tInghach",
     "meterTextTip": "mu'tlheghvaD jabwI' veH (message_length)",
     "meterImageTip": "mIllogh QInmeyvaD jabwI' veH (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Hop",
+    "spoken": "Hop ra' Push-to-talk lo'taH"
   }
 }

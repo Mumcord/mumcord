@@ -12,6 +12,7 @@
     "mumbot": "Mumbot",
     "relay": "Mumpeer lI'wI'",
     "mumpeerVersion": "Mumpeer mI'",
+    "mumbotVersion": "Mumbot mI'",
     "yes": "HIja'",
     "yesNamed": "HIja' ({{names}})",
     "no": "ghobe'",
@@ -34,6 +35,16 @@
     "modeOff": "chu'Ha'",
     "modeDirectOnly": "nIteb neH",
     "hideNoRelay": "{{server}}vaD ghuHvam yIso'"
+  },
+  "companion": {
+    "updateAvailable": "chu'moHghach tu'lu': {{latest}}",
+    "securityUpdateAvailable": "Hung chu'moHghach tu'lu': {{latest}}",
+    "upToDate": "chu'",
+    "unknown": "Sovbe'lu'",
+    "updateRecommended": "chu'moHghach QaQ",
+    "needsNewer": "Mumpeer 0.3.2 'ej Mumbot 0.6.1 pagh chu' poQ 'e' tu'lu'",
+    "releaseNotes": "ghunmeH De' ghItlh",
+    "releaseNotesLabel": "{{product}} {{latest}} ghunmeH De' ghItlh, legh'ey Daq poSmoH"
   },
   "reason": {
     "p2pOff": "ghot ghotvaD chu'Ha'lu'.",

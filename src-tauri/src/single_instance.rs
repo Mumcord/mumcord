@@ -5,17 +5,12 @@
 //! runs — would open a second window with its own connections, sound streams and tray icon.
 //!
 //! So a launch first tries to hand its command line to the running instance over a Unix socket in
-//! `$XDG_RUNTIME_DIR` (a directory only this user can enter, which is what makes the socket safe).
-//! Without that directory — a terminal start, a minimal environment — a per-user 0700 folder in
-//! the temporary directory is used, but only if it really belongs to this user; another user could
-//! have created it first to read or inject the handed-over links. If it does not, the socket goes
-//! into a 0700 folder in the app's own data directory. When nobody is listening this process
-//! becomes the single instance and serves the socket.
+//! a folder only this user can enter (see `private_dir`), which is what makes the socket safe.
+//! When nobody is listening this process becomes the single instance and serves the socket.
 
 use std::io::{BufRead, BufReader, Read, Write};
-use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::os::unix::net::{UnixListener, UnixStream};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, Sender};
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
@@ -173,68 +168,17 @@ pub fn remove_socket() {
     }
 }
 
-/// The app identifier, which also names the socket and the app's data directory.
-const IDENTIFIER: &str = "app.mumcord.client";
-
-/// Longest socket path that fits into `sun_path` (104 bytes on FreeBSD, NUL included).
-const MAX_SOCKET_PATH: usize = 103;
-
 /// `$XDG_RUNTIME_DIR/app.mumcord.client.sock`, else the socket in a folder only this user owns.
 /// `None` when no such folder can be had.
 fn socket_path() -> Option<PathBuf> {
-    let name = format!("{IDENTIFIER}.sock");
-    if let Some(runtime) = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from)
-        && runtime.is_dir()
-    {
-        return Some(runtime.join(name));
-    }
-    // SAFETY: getuid has no preconditions and cannot fail.
-    let uid = unsafe { libc::getuid() };
-    let shared = std::env::temp_dir().join(format!("mumcord-{uid}"));
-    let own = crate::cache_dirs::before_start(IDENTIFIER).map(|dirs| dirs.local_data.join("ipc"));
-    for dir in std::iter::once(shared).chain(own) {
-        let socket = dir.join(&name);
-        if socket.as_os_str().len() > MAX_SOCKET_PATH {
-            eprintln!("single-instance socket {socket:?} is too long for a Unix socket");
-            continue;
-        }
-        match private_dir(&dir, uid) {
-            Ok(()) => return Some(socket),
-            Err(e) => eprintln!("single-instance folder {dir:?} not used: {e}"),
-        }
-    }
-    None
-}
-
-/// Creates `dir` with mode 0700, or accepts an existing one only if it is safe for the socket.
-fn private_dir(dir: &Path, uid: u32) -> std::io::Result<()> {
-    if let Some(parent) = dir.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
-    match std::fs::DirBuilder::new().mode(0o700).create(dir) {
-        Ok(()) => {}
-        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
-        Err(e) => return Err(e),
-    }
-    // Not `metadata`: a symlink planted by another user must not be followed.
-    let meta = std::fs::symlink_metadata(dir)?;
-    check_private_dir(meta.file_type().is_dir(), meta.uid(), meta.mode(), uid)
-        .map_err(|reason| std::io::Error::new(std::io::ErrorKind::PermissionDenied, reason))
-}
-
-/// A socket folder is safe when it is a real directory (not a symlink), owned by this user and
-/// closed to group and others. Anything else may be in another user's hands.
-fn check_private_dir(is_dir: bool, owner: u32, mode: u32, uid: u32) -> Result<(), String> {
-    if !is_dir {
-        return Err("not a directory (or a symlink)".to_owned());
-    }
-    if owner != uid {
-        return Err(format!("owned by uid {owner}, not by this user"));
-    }
-    if mode & 0o077 != 0 {
-        return Err(format!("mode {:o} lets other users in", mode & 0o777));
-    }
-    Ok(())
+    // Logging is not initialised this early, so the reasons go to stderr.
+    crate::private_dir::socket_path(
+        None,
+        &format!("{}.sock", crate::private_dir::IDENTIFIER),
+        true,
+        crate::remote_control::app_socket_folder(),
+        |reason| eprintln!("single-instance {reason}"),
+    )
 }
 
 #[cfg(test)]
@@ -282,81 +226,12 @@ mod tests {
     fn the_socket_path_is_short_and_user_private() {
         let path = socket_path().expect("a private socket folder");
         assert!(
-            path.as_os_str().len() <= MAX_SOCKET_PATH,
+            path.as_os_str().len() <= crate::private_dir::MAX_SOCKET_PATH,
             "{path:?} is too long"
         );
         assert_eq!(
             path.file_name().and_then(|n| n.to_str()),
             Some("app.mumcord.client.sock")
-        );
-    }
-
-    fn uid() -> u32 {
-        // SAFETY: getuid has no preconditions and cannot fail.
-        unsafe { libc::getuid() }
-    }
-
-    #[test]
-    fn a_new_folder_is_created_private() {
-        let base = tempfile::tempdir().expect("temp dir");
-        let dir = base.path().join("mumcord");
-        private_dir(&dir, uid()).expect("created");
-        let mode = std::fs::metadata(&dir).expect("metadata").mode();
-        assert_eq!(mode & 0o077, 0, "mode {mode:o}");
-    }
-
-    #[test]
-    fn an_own_0700_folder_is_accepted() {
-        let base = tempfile::tempdir().expect("temp dir");
-        let dir = base.path().join("mumcord");
-        std::fs::DirBuilder::new()
-            .mode(0o700)
-            .create(&dir)
-            .expect("create");
-        private_dir(&dir, uid()).expect("accepted");
-    }
-
-    #[test]
-    fn a_symlinked_folder_is_rejected() {
-        let base = tempfile::tempdir().expect("temp dir");
-        let target = base.path().join("target");
-        std::fs::DirBuilder::new()
-            .mode(0o700)
-            .create(&target)
-            .expect("create");
-        let link = base.path().join("mumcord");
-        std::os::unix::fs::symlink(&target, &link).expect("symlink");
-        assert!(private_dir(&link, uid()).is_err());
-    }
-
-    #[test]
-    fn an_open_folder_is_rejected() {
-        use std::os::unix::fs::PermissionsExt;
-        let base = tempfile::tempdir().expect("temp dir");
-        let dir = base.path().join("mumcord");
-        std::fs::create_dir(&dir).expect("create");
-        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o777)).expect("chmod");
-        assert!(private_dir(&dir, uid()).is_err());
-    }
-
-    #[test]
-    fn only_a_private_directory_of_this_user_passes() {
-        assert!(check_private_dir(true, 1001, 0o40700, 1001).is_ok());
-        assert!(
-            check_private_dir(true, 1002, 0o40700, 1001).is_err(),
-            "other owner"
-        );
-        assert!(
-            check_private_dir(true, 1001, 0o40750, 1001).is_err(),
-            "group bits"
-        );
-        assert!(
-            check_private_dir(true, 1001, 0o40701, 1001).is_err(),
-            "other bits"
-        );
-        assert!(
-            check_private_dir(false, 1001, 0o120700, 1001).is_err(),
-            "symlink"
         );
     }
 

@@ -7,12 +7,15 @@
  * the engine. Functions without a `serverId` act on the shown server.
  */
 import { useCallback, useSyncExternalStore } from "react";
+import { forgetDismissedPreviews } from "./dismissedPreviews";
 import { bindHistoryImages } from "./historyImages";
 import {
   getApi,
   type ChatMessage,
   type Conversation,
   type FileCard,
+  type HistorySyncStatus,
+  type MessageChange,
   type MumcordApi,
   type Unsubscribe,
 } from "../../api";
@@ -57,8 +60,24 @@ export interface ConversationLog {
   syncing: boolean;
   /** Messages added by the last sync the user asked for; `null` while none finished. */
   syncResult: number | null;
-  /** The last sync the user asked for could not start. */
+  /** The last sync the user asked for could not start, or every holder refused or dropped out. */
   syncFailed: boolean;
+  /** While a sync runs: the person asked first, once known. */
+  syncHolder?: string | undefined;
+  /** While a sync runs: `syncHolder` is asked over a peer-to-peer link, not the slow path. */
+  syncFast?: boolean | undefined;
+  /** While a sync runs: the messages it added so far. */
+  syncCount?: number | undefined;
+  /**
+   * Why "Load earlier messages" is not offered after the last sync the user asked for (spec 16,
+   * section 5.1): nobody connected has anything older, this device keeps nothing older, or a
+   * history bot shares nothing older.
+   */
+  syncEnd?: "exhausted" | "ownLimit" | "holderLimit" | undefined;
+  /** With `syncEnd: "ownLimit"`: the days the automatic history deletion keeps. */
+  syncLimitDays?: number | undefined;
+  /** With `syncEnd: "holderLimit"`: the history bot whose read-back limit was reached. */
+  syncLimitHolder?: string | undefined;
   /** Own messages not confirmed yet (sending or failed), oldest first; absent when none. */
   outgoing?: readonly OutgoingSend[];
 }
@@ -230,14 +249,44 @@ function insertSynced(serverId: number, channelId: number, incoming: readonly Ch
   });
 }
 
-function onSyncStatus(serverId: number, channelId: number, running: boolean, added: number): void {
+function onSyncStatus(status: HistorySyncStatus): void {
+  const { serverId, channelId, running, added, holder, fast, end, limitDays, limitHolder } = status;
   const key = channelKey(serverId, channelId);
+  const log = getLog(key);
+  if (running) {
+    setLog(key, {
+      ...log,
+      syncing: true,
+      syncHolder: holder ?? undefined,
+      syncFast: fast,
+      syncCount: added,
+      syncResult: null,
+    });
+    return;
+  }
   const asked = syncRequested.has(key);
-  if (!running) syncRequested.delete(key);
+  syncRequested.delete(key);
+  const idle = {
+    ...log,
+    syncing: false,
+    syncHolder: undefined,
+    syncFast: undefined,
+    syncCount: undefined,
+  };
+  if (!asked) {
+    // A sync on joining, or someone connected who may hold older messages: no result line, but
+    // "nothing older" no longer holds when more can be asked for.
+    const again = end === "more" && (log.syncEnd === "exhausted" || log.syncEnd === "holderLimit");
+    setLog(key, { ...idle, syncResult: null, syncEnd: again ? undefined : log.syncEnd });
+    return;
+  }
   setLog(key, {
-    ...getLog(key),
-    syncing: running,
-    syncResult: !running && asked ? added : null,
+    ...idle,
+    syncResult: added,
+    syncFailed: end === "failed",
+    syncEnd: end === "exhausted" || end === "ownLimit" || end === "holderLimit" ? end : undefined,
+    syncLimitDays: limitDays ?? undefined,
+    syncLimitHolder: limitHolder ?? undefined,
   });
 }
 
@@ -251,13 +300,16 @@ function bind(api: MumcordApi): void {
       append(serverId, message);
       for (const listener of incomingListeners) listener(message, serverId);
     }),
+    // Deliberately not passed to the incoming listeners: a change is never a new message, so it
+    // neither notifies nor counts as unread nor is read out (FR-21.41).
+    api.on("messageChanged", ({ serverId, change }) => {
+      applyMessageChange(serverId, change);
+    }),
     api.on("historySynced", ({ serverId, channelId, messages }) => {
       insertSynced(serverId, channelId, messages);
     }),
     bindHistoryImages(api),
-    api.on("historySyncStatus", ({ serverId, channelId, running, added }) => {
-      onSyncStatus(serverId, channelId, running, added);
-    }),
+    api.on("historySyncStatus", onSyncStatus),
     api.on("serverSynced", ({ snapshot }) => {
       reset(snapshot.serverId);
     }),
@@ -311,6 +363,60 @@ function updateFileCard(serverId: number, card: FileCard): void {
     changed = true;
   }
   if (!changed) return;
+  logs = next;
+  notify();
+}
+
+function sameStrings(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
+function sameChange(message: ChatMessage, change: MessageChange): boolean {
+  return (
+    message.body === change.body &&
+    message.editedAt === change.editedAt &&
+    message.deletedAt === change.deletedAt &&
+    message.pending?.kind === change.pending?.kind &&
+    message.pending?.state === change.pending?.state &&
+    message.pending?.error === change.pending?.error &&
+    message.reported?.kind === change.reported?.kind &&
+    message.reported?.by === change.reported?.by &&
+    sameStrings(message.quoteKeys, change.quoteKeys)
+  );
+}
+
+/**
+ * Puts an edit or a deletion into the message with that id, in place (spec 21). It comes as the
+ * `messageChanged` event and as the result of the edit and delete commands; a state the message
+ * already has changes nothing, so both may arrive. A deleted message keeps its row (the
+ * placeholder) but loses its text and its file card.
+ */
+export function applyMessageChange(serverId: number, change: MessageChange): void {
+  ensureBound();
+  // Links the user hid under the message are part of its text (FR-21.38).
+  if (change.deletedAt !== null) forgetDismissedPreviews(change.messageId);
+  const prefix = serverPrefix(serverId);
+  let next: Map<string, ConversationLog> | undefined;
+  for (const [key, log] of logs) {
+    if (!key.startsWith(prefix)) continue;
+    const index = log.messages.findIndex((m) => m.id === change.messageId);
+    const message = log.messages[index];
+    if (message === undefined || sameChange(message, change)) continue;
+    const messages = [...log.messages];
+    messages[index] = {
+      ...message,
+      body: change.body,
+      editedAt: change.editedAt,
+      deletedAt: change.deletedAt,
+      quoteKeys: change.quoteKeys,
+      pending: change.pending,
+      reported: change.reported,
+      file: change.deletedAt === null ? message.file : null,
+    };
+    next ??= new Map(logs);
+    next.set(key, { ...log, messages });
+  }
+  if (next === undefined) return;
   logs = next;
   notify();
 }
@@ -370,9 +476,10 @@ export function loadOlder(conversation: Conversation, serverId = shownServerId()
 }
 
 /**
- * "Load earlier messages" beyond the local history (FR-1.60): asks other Mumcord users for the
- * channel's earlier messages. Progress and the result show in the log (`syncing`,
- * `syncResult`, `syncFailed`); the messages arrive as `historySynced`.
+ * "Load earlier messages" beyond the local history (FR-1.60, spec 16): asks other Mumcord users
+ * and history bots for the next page of the channel's earlier messages. Progress and the result
+ * show in the log (`syncing`, `syncResult`, `syncFailed`, `syncEnd`); the messages arrive as
+ * `historySynced`.
  */
 export async function requestSync(
   conversation: Conversation,
@@ -383,7 +490,7 @@ export async function requestSync(
   const key = logKey(serverId, conversation);
   if (getLog(key).syncing) return;
   syncRequested.add(key);
-  setLog(key, { ...getLog(key), syncResult: null, syncFailed: false });
+  setLog(key, { ...getLog(key), syncResult: null, syncFailed: false, syncEnd: undefined });
   try {
     await api.historySyncRequest(serverId, conversation.channelId);
   } catch (error) {
@@ -436,6 +543,12 @@ export function addOutgoing(
       body: send.html,
       dismissedPreviews: [],
       syncedFrom: null,
+      passedOn: false,
+      editedAt: null,
+      deletedAt: null,
+      quoteKeys: [],
+      pending: null,
+      reported: null,
       file: null,
     },
     error: null,

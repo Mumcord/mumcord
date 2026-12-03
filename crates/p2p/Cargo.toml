@@ -33,6 +33,10 @@ mumble-client-protocol.workspace = true
 # The stream description of the Bovnar media profile (spec 07, FR-7.95).
 bovnar.workspace = true
 
+[target.'cfg(windows)'.dependencies]
+# SO_EXCLUSIVEADDRUSE, which socket2 does not offer.
+windows-sys = { workspace = true, features = ["Win32_Networking_WinSock"] }
+
 [dev-dependencies]
 rcgen.workspace = true
 # Path only, so the published package does not depend on mumcord-store.

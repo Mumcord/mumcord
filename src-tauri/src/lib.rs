@@ -28,7 +28,10 @@ mod now_gaming;
 mod now_playing;
 mod plugins;
 mod portable;
+#[cfg(unix)]
+use mumcord_rpc::private_dir;
 mod ptt;
+mod remote_control;
 mod screen_frames;
 // The single-instance handover the plugin covers on the other platforms (FR-13.12).
 #[cfg(target_os = "freebsd")]
@@ -36,6 +39,12 @@ mod single_instance;
 mod tray;
 // Which release channel the settings show; the same rule everywhere, see the module.
 mod update_channel;
+// The companion update notice (spec 18) sits beside the updater but runs on every platform,
+// FreeBSD included, so it and the release-list reading it shares are declared here.
+#[path = "updater/companion.rs"]
+mod companion;
+#[path = "updater/listed.rs"]
+mod listed;
 // FreeBSD has no in-app updater: `pkg` owns the install (see updater_freebsd.rs).
 #[cfg(not(target_os = "freebsd"))]
 mod updater;
@@ -76,6 +85,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
         // One TS type per Rust type: `Option` fields stay required `T | null` instead of
         // splitting every type into `_Serialize`/`_Deserialize` variants.
         .disable_serde_phases()
+        // No command names it: it travels as the `message` of a `mumblePlugin` error.
+        .typ::<commands::mumble_plugins::MumblePluginFailure>()
         .commands(collect_commands![
             identity::identity_get,
             identity::identity_list,
@@ -175,6 +186,12 @@ fn specta_builder() -> Builder<tauri::Wry> {
             pm_overview::pm_conversation_unmute,
             chat::send_channel_message,
             chat::send_private_message,
+            chat::edit_message,
+            chat::delete_message,
+            chat::message_change_retry,
+            chat::message_change_discard,
+            chat::message_show_reported,
+            chat::quote_keys,
             chat::save_image,
             chat::copy_image,
             chat::save_text,
@@ -196,6 +213,14 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::files::files_cancel,
             commands::files::files_save_folder,
             commands::files::files_save_folder_choose,
+            commands::recording::recording_folder,
+            commands::recording::recording_folder_choose,
+            commands::recording::recording_folder_reset,
+            commands::recording::recording_start,
+            commands::recording::recording_stop,
+            commands::recording::recording_status,
+            commands::recording::recording_repair,
+            commands::recording::recording_open_folder,
             commands::files::files_open,
             commands::files::files_open_folder,
             links::link_preview,
@@ -222,12 +247,22 @@ fn specta_builder() -> Builder<tauri::Wry> {
             follow::channel_unfollow,
             follow::channel_follow_all,
             follow::channel_unfollow_all,
+            commands::listen::channel_listen,
+            commands::listen::channel_unlisten,
+            commands::listen::channel_set_listen_volume,
+            commands::listen::channel_set_listen_lowering,
+            commands::listen::listen_set_lowered_level,
             follow::conversation_mark_read,
+            follow::conversation_shown,
             history::history_load,
             history::history_clear,
             history::history_cleared_at,
             history::history_set_saving,
             history::history_sync_request,
+            history::history_search_local,
+            history::history_search_holders,
+            history::history_search_remote,
+            history::history_search_context,
             history::history_image_load,
             profile::set_own_avatar,
             profile::default_avatar_get,
@@ -243,6 +278,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             settings::audio_device_notice_dismiss,
             audio::audio_devices,
             audio::bitrate_max,
+            audio::system_echo_reference_status,
             channel_audio::channel_audio_profiles,
             channel_audio::channel_audio_profile_set,
             channel_audio::active_audio_profile,
@@ -266,6 +302,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::ptt::ptt_kde_x11_access,
             commands::ptt::ptt_kde_x11_allow_mouse,
             commands::ptt::ptt_kde_x11_undo,
+            commands::remote_control::remote_control_state,
             app::close_choice,
             app::app_restart,
             app::app_start_painted,
@@ -374,6 +411,12 @@ fn specta_builder() -> Builder<tauri::Wry> {
             notify::notify_activity,
             commands::dnd::dnd_state,
             commands::dnd::dnd_set,
+            commands::read_aloud::read_aloud_say,
+            commands::read_aloud::read_aloud_test,
+            commands::read_aloud::read_aloud_skip,
+            commands::read_aloud::read_aloud_stop_all,
+            commands::read_aloud::read_aloud_check,
+            commands::read_aloud::read_aloud_status,
             commands::dnd::dnd_set_follow_system,
             notify::notification_dismiss,
             commands::tray::tray_attention_set,
@@ -384,13 +427,30 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::now_gaming::now_gaming_icon,
             commands::now_gaming::now_gaming_join,
             commands::positional::positional_status,
+            commands::positional::positional_viewer_open,
+            commands::positional::positional_viewer_close,
             commands::positional::game_plugins_list,
             commands::positional::game_plugin_set_enabled,
+            commands::positional::game_plugin_consent,
+            commands::positional::game_plugin_consent_cancel,
+            commands::positional::game_plugin_approve,
+            commands::positional::game_plugins_notice_dismiss,
+            commands::mumble_plugins::mumble_plugins_list,
+            commands::mumble_plugins::mumble_plugins_pick,
+            commands::mumble_plugins::mumble_plugins_inspect,
+            commands::mumble_plugins::mumble_plugins_approve_changed,
+            commands::mumble_plugins::mumble_plugins_install,
+            commands::mumble_plugins::mumble_plugins_cancel,
+            commands::mumble_plugins::mumble_plugins_remove,
+            commands::mumble_plugins::mumble_plugins_set_enabled,
+            commands::mumble_plugins::mumble_plugins_set_permission,
+            commands::mumble_plugins::mumble_plugins_select_server,
             commands::ingame_overlay::ingame_overlay_state,
             commands::ingame_overlay::ingame_overlay_set_mode,
             commands::ingame_overlay::ingame_overlay_set_game,
             commands::ingame_overlay::ingame_overlay_remove_game,
             commands::user_stats::user_stats_watch,
+            commands::context_actions::trigger_context_action,
             commands::p2p::p2p_consent_decide,
             commands::p2p::relay_info,
             commands::p2p::camera_unavailable,
@@ -476,6 +536,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::updates::update_cancel,
             commands::updates::update_restart,
             commands::updates::appimage_menu_entry_add,
+            commands::companions::companion_updates,
+            commands::companions::companion_updates_dismiss,
         ])
         .events(collect_events![
             servers::DeepLinkOpened,
@@ -491,6 +553,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             channels::ChannelRemoved,
             people::UserUpserted,
             people::UserRemoved,
+            people::MovedByOther,
             people::TalkStateChanged,
             friends::FriendsChanged,
             pm_rules::PmRequestsChanged,
@@ -498,6 +561,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             blocking::BlockedUsersChanged,
             pm_overview::PmConversationPrefsChanged,
             chat::MessageReceived,
+            chat::MessageChanged,
             history::HistorySynced,
             history::HistorySyncStatus,
             history::HistoryImageStatus,
@@ -505,11 +569,17 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::files::FileChipChanged,
             commands::files::FileCardChanged,
             follow::FollowedChannelsChanged,
+            commands::listen::ListenedChannelsChanged,
+            commands::listen::ListenEnded,
+            commands::listen::ListenRestoreFailed,
             follow::UnreadChanged,
             audio::AudioDevicesChanged,
             audio::AudioDeviceFallback,
             audio::NoiseSuppressionFallback,
             audio::BitrateMaxChanged,
+            commands::recording::RecordingChanged,
+            commands::recording::RecordingSaved,
+            audio::SystemEchoReferenceChanged,
             channel_audio::ChannelAudioProfilesChanged,
             channel_audio::ActiveAudioProfileChanged,
             audio::MicLevel,
@@ -519,17 +589,26 @@ fn specta_builder() -> Builder<tauri::Wry> {
             identity::ServerIdentityMissing,
             notify::NotificationActivated,
             commands::dnd::DndChanged,
+            commands::read_aloud::ReadAloudChanged,
             commands::now_playing::NowPlayingChanged,
             commands::now_gaming::NowGamingChanged,
             commands::positional::PositionalStatusChanged,
             commands::positional::PositionalSendingChanged,
+            commands::positional::PositionalViewerUpdated,
+            commands::positional::GamePluginsChanged,
+            commands::mumble_plugins::MumblePluginsChanged,
+            commands::mumble_plugins::MumblePluginsSettingsChanged,
             commands::whisper::WhisperStateChanged,
             commands::whisper::IncomingWhisperChanged,
             commands::ingame_overlay::InGameOverlayChanged,
             session::VoiceServerChanged,
+            commands::remote_control::RemoteControlState,
+            commands::remote_control::RemoteControlNotice,
             commands::user_stats::UserStatsChanged,
+            commands::context_actions::ContextActionsChanged,
             commands::p2p::DirectConsentRequired,
             commands::p2p::RelayChanged,
+            commands::companions::CompanionUpdatesChanged,
             commands::p2p::CameraAvailabilityChanged,
             commands::camera::CameraChanged,
             commands::camera::CameraRoomChanged,
@@ -566,6 +645,16 @@ fn specta_builder() -> Builder<tauri::Wry> {
 #[cfg(any(debug_assertions, test))]
 fn export_bindings(builder: &Builder<tauri::Wry>) -> Result<(), specta_typescript::Error> {
     builder.export(specta_typescript::Typescript::default(), BINDINGS_PATH)
+}
+
+/// Handles `mumcord rpc …`, `--help` and `--version` before anything of the app starts
+/// (FR-23.13). `Some(code)`: exit with it; `None`: go on with [`run`].
+pub fn run_command_line() -> Option<i32> {
+    mumcord_rpc::cli::run(
+        std::env::args_os().skip(1).collect(),
+        version::DISPLAY,
+        remote_control::app_socket_folder().as_deref(),
+    )
 }
 
 /// Starts the desktop app.
@@ -623,12 +712,12 @@ pub fn run() {
 
     let tauri_builder = tauri::Builder::default();
     // Must be registered first so a second launch hands over to the running instance. The plugin
-    // has no FreeBSD implementation; there a second launch opens a second window.
+    // has no FreeBSD implementation; there `single_instance` above does the same.
     #[cfg(not(target_os = "freebsd"))]
     let tauri_builder =
         tauri_builder.plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
-            // A login start while Mumcord already runs must not pop the window up.
-            if !autostart::launched_at_login(&argv) {
+            // A login or hidden start while Mumcord already runs must not pop the window up.
+            if !autostart::launched_at_login(&argv) && !autostart::launched_hidden(&argv) {
                 window::show(app);
             }
         }));
@@ -717,10 +806,13 @@ pub fn run() {
             if matches!(event, tauri::RunEvent::Exit) {
                 #[cfg(target_os = "freebsd")]
                 single_instance::remove_socket();
+                remote_control::shut_down(app);
                 mumcord_engine::crash::clean_exit();
                 // For exits that did not come through `window::quit` (the system ending
                 // the app); after a normal quit the plugins are stopped already (#704).
                 tauri::async_runtime::block_on(plugins::stop_all(app));
+                // Helper processes of Mumble plugins never outlive Mumcord (spec 19).
+                tauri::async_runtime::block_on(commands::mumble_plugins::stop(app));
                 mumcord_engine::diag::flush_log();
                 if let Some(engine) = app.try_state::<Engine>() {
                     engine.flush_chat_pending();
@@ -878,7 +970,12 @@ fn start_engine(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     diag::set_info_provider(move || info_engine.diagnostic_info(&diag_version));
 
     let controls = engine.dsp_controls();
-    ptt::set_handler(move |pressed| controls.set_ptt_pressed(pressed));
+    // The real key and a remote hold share the one push-to-talk switch (FR-23.26).
+    let ptt_switch = std::sync::Arc::new(remote_control::PttSwitch::new(move |pressed| {
+        controls.set_ptt_pressed(pressed);
+    }));
+    let key = ptt_switch.clone();
+    ptt::set_handler(move |pressed| key.set_key(pressed));
     ptt::set_evdev_mouse_allowed(stored.allow_mouse_buttons);
     settings::configure_ptt(app, settings::active_ptt_key(&stored));
     commands::whisper::install_key_handler(app);
@@ -901,15 +998,21 @@ fn start_engine(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     }
     now_playing::start(engine.clone());
     now_gaming::start(engine.clone());
-    start_plugin_host(app, &engine, &data_dir, &stored.enabled_plugins);
+    let no_mumble_plugins = commands::mumble_plugins::no_mumble_plugins(std::env::args_os());
+    commands::positional::start(app, &engine, data_dir.join("plugins"), no_mumble_plugins);
+    commands::mumble_plugins::start(app, &engine, no_mumble_plugins);
     plugins::start(app, &engine);
     app.manage(engine.clone());
+    remote_control::init(app, ptt_switch, &stored);
     let at_start = engine.clone();
     tauri::async_runtime::spawn(async move {
         if let Err(e) = at_start.connect_at_start().await {
             tracing::warn!(error = %e, "connecting the servers at start failed");
         }
     });
+    let companions = companion::CompanionUpdates::new(app.clone(), engine.clone());
+    app.manage(companions.clone());
+    companions.start();
     let updater = updater::Updater::new(app.clone(), engine);
     app.manage(updater.clone());
     updater.start();
@@ -925,26 +1028,6 @@ fn start_engine(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         }
     });
     Ok(())
-}
-
-/// Starts the host for the official Mumble game plugins (FR-1.42b) and applies the enabled
-/// ones. Without it positional audio still works through Mumble Link.
-fn start_plugin_host(
-    app: &AppHandle,
-    engine: &Engine,
-    data_dir: &std::path::Path,
-    enabled: &[String],
-) {
-    let dirs = mumcord_engine::positional_sources::plugins::plugin_dirs(data_dir.join("plugins"));
-    match mumcord_engine::positional_sources::PluginHost::start(dirs) {
-        Ok(host) => {
-            if let Err(e) = commands::positional::apply_plugins(engine, &host, enabled) {
-                tracing::warn!(error = %e, "enabling the game plugins failed");
-            }
-            app.manage(host);
-        }
-        Err(e) => tracing::error!(error = %e, "starting the game plugin host failed"),
-    }
 }
 
 /// Sets up the in-game overlay (FR-1.46b): starts its IPC server, installs the Vulkan layer
@@ -969,7 +1052,8 @@ fn start_window_and_autostart(app: &AppHandle) {
     match app.state::<Engine>().settings() {
         Ok(stored) => {
             let at_login = autostart::launched_at_login(std::env::args_os());
-            window::reveal_at_start(app, autostart::start_hidden(at_login, &stored));
+            let hidden = autostart::launched_hidden(std::env::args_os());
+            window::reveal_at_start(app, hidden || autostart::start_hidden(at_login, &stored));
             autostart::sync(app, stored.autostart);
         }
         Err(e) => {
@@ -987,8 +1071,10 @@ fn emit_engine_event(
     event: EngineEvent,
 ) -> tauri::Result<()> {
     tray::on_engine_event(app, server_id, &event);
+    remote_control::on_engine_event(app);
     notifications::on_engine_event(app, server_id, &event);
     plugins::on_engine_event(app, server_id, &event);
+    companion::on_engine_event(app, commands::types::to_engine_server_id(server_id), &event);
     if let (Some(runtime), Some(engine)) = (
         app.try_state::<ingame_overlay::Runtime>(),
         app.try_state::<Engine>(),
@@ -1083,6 +1169,12 @@ fn emit_engine_event(
             ban,
         }
         .emit(app),
+        EngineEvent::MovedByOther { actor, channel_id } => people::MovedByOther {
+            server_id,
+            actor,
+            channel_id,
+        }
+        .emit(app),
         EngineEvent::TalkStateChanged { session, talking } => people::TalkStateChanged {
             server_id,
             session,
@@ -1094,6 +1186,25 @@ fn emit_engine_event(
             channel_ids,
         }
         .emit(app),
+        EngineEvent::ListenedChannelsChanged(channels) => {
+            commands::listen::ListenedChannelsChanged {
+                server_id,
+                channels: channels.into_iter().map(Into::into).collect(),
+            }
+            .emit(app)
+        }
+        EngineEvent::ListenEnded {
+            channel_id,
+            channel_name,
+        } => commands::listen::ListenEnded {
+            server_id,
+            channel_id,
+            channel_name,
+        }
+        .emit(app),
+        EngineEvent::ListenRestoreFailed { count } => {
+            commands::listen::ListenRestoreFailed { server_id, count }.emit(app)
+        }
         EngineEvent::AudioDevicesChanged(devices) => audio::AudioDevicesChanged {
             devices: devices.into(),
         }
@@ -1102,6 +1213,17 @@ fn emit_engine_event(
             audio::AudioDeviceFallback { input }.emit(app)
         }
         EngineEvent::NoiseSuppressionFallback => audio::NoiseSuppressionFallback.emit(app),
+        EngineEvent::SystemEchoReferenceChanged(status) => audio::SystemEchoReferenceChanged {
+            status: status.into(),
+        }
+        .emit(app),
+        EngineEvent::RecordingChanged(status) => commands::recording::RecordingChanged {
+            status: status.map(Into::into),
+        }
+        .emit(app),
+        EngineEvent::RecordingSaved(saved) => {
+            commands::recording::RecordingSaved::from(*saved).emit(app)
+        }
         EngineEvent::BitrateMaxChanged(max_bps) => audio::BitrateMaxChanged {
             kbps: max_bps.map(|b| b / 1000),
         }
@@ -1120,6 +1242,10 @@ fn emit_engine_event(
             .emit(app)
         }
         EngineEvent::MicLevel(level) => audio::MicLevel { level }.emit(app),
+        EngineEvent::ReadAloudChanged(status) => commands::read_aloud::ReadAloudChanged {
+            status: status.into(),
+        }
+        .emit(app),
         EngineEvent::MicTestPhaseChanged(phase) => audio::MicTestPhaseChanged {
             phase: phase.into(),
         }
@@ -1127,6 +1253,11 @@ fn emit_engine_event(
         EngineEvent::MessageReceived(message) => chat::MessageReceived {
             server_id,
             message: (*message).into(),
+        }
+        .emit(app),
+        EngineEvent::MessageChanged { server_id, change } => chat::MessageChanged {
+            server_id: commands::types::to_api_server_id(server_id),
+            change: change.into(),
         }
         .emit(app),
         EngineEvent::UnreadChanged(unread) => follow::UnreadChanged {
@@ -1170,11 +1301,25 @@ fn emit_engine_event(
             channel_id,
             running,
             added,
+            holder,
+            fast,
+            end,
         } => history::HistorySyncStatus {
             server_id,
             channel_id,
             running,
             added,
+            holder,
+            fast,
+            limit_days: match end {
+                Some(mumcord_engine::HistorySyncEnd::OwnLimit { days }) => Some(days),
+                _ => None,
+            },
+            end: end.as_ref().map(Into::into),
+            limit_holder: match end {
+                Some(mumcord_engine::HistorySyncEnd::HolderLimit { holder }) => Some(holder),
+                _ => None,
+            },
         }
         .emit(app),
         EngineEvent::HistoryImageStatus { reference, state } => history::HistoryImageStatus {
@@ -1232,6 +1377,12 @@ fn emit_engine_event(
             }
             .emit(app)
         }
+        EngineEvent::PositionalViewerUpdated(viewer) => {
+            commands::positional::PositionalViewerUpdated {
+                viewer: viewer.into(),
+            }
+            .emit(app)
+        }
         EngineEvent::PositionalSendingChanged { session, sending } => {
             commands::positional::PositionalSendingChanged {
                 server_id,
@@ -1275,6 +1426,13 @@ fn emit_engine_event(
         EngineEvent::PluginRelayData { .. }
         | EngineEvent::PluginRelayJoined { .. }
         | EngineEvent::PluginRelayBroadcast(_) => Ok(()),
+        EngineEvent::ContextActionsChanged(actions) => {
+            commands::context_actions::ContextActionsChanged {
+                server_id,
+                actions: actions.into_iter().map(Into::into).collect(),
+            }
+            .emit(app)
+        }
         EngineEvent::RelayChanged(info) => commands::p2p::RelayChanged {
             server_id,
             info: info.into(),

@@ -34,8 +34,10 @@
     "suppressed": "elnémítva (itt nem beszélhet)",
     "localMuted": "nálad némítva",
     "unregistered": "nem regisztrált",
-    "prioritySpeaker": "elsőbbségi beszélő"
+    "prioritySpeaker": "elsőbbségi beszélő",
+    "recording": "felvétel"
   },
+  "recMark": "REC",
   "mumcordBadge": "Mumcordot használ",
   "botBadge": "Bot",
   "bots": {
@@ -62,7 +64,8 @@
     "nowGaming": "Most játszik: {{game}}",
     "weakConnection": "Gyenge kapcsolat – magas ping vagy csomagvesztés",
     "positional": "Térhatású hang aktív",
-    "prioritySpeaker": "Elsőbbségi beszélő – mindenki más fölött hallható"
+    "prioritySpeaker": "Elsőbbségi beszélő – mindenki más fölött hallható",
+    "recording": "Felvétel"
   },
   "announce": {
     "joined": "{{name}} belépett a csatornádba",

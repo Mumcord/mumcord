@@ -29,10 +29,11 @@ import { useServers } from "../servers/store";
 import type { RegisteredUserEntry } from "../../api";
 import { errorText } from "./errors";
 import {
+  addressText,
   banName as rowName,
   endsText as sharedEndsText,
   filterBans,
-  maskAddress,
+  hasAddress,
   plain,
   searchBans,
   shortHash,
@@ -545,10 +546,7 @@ function ServerAdminWindow({ state }: { state: BanWindow }) {
                         </button>
                       </div>
                       <div className="admin-cell admin-cell--actions" role="cell">
-                        <span className="admin-cell__text">
-                          {revealed ? entry.address : maskAddress(entry.address, entry.mask)}
-                          {`/${String(entry.mask)}`}
-                        </span>
+                        <span className="admin-cell__text">{addressText(entry, revealed)}</span>
                         <button
                           type="button"
                           className="button button--small"
@@ -559,7 +557,7 @@ function ServerAdminWindow({ state }: { state: BanWindow }) {
                               : t("admin:showAddressOf", { name })
                           }
                           tabIndex={active ? 0 : -1}
-                          disabled={readOnly}
+                          disabled={readOnly || !hasAddress(entry)}
                           onClick={() => {
                             reveal(entry.key, !revealed);
                           }}
@@ -572,7 +570,7 @@ function ServerAdminWindow({ state }: { state: BanWindow }) {
                           aria-label={t("admin:copyAddressOf", { name })}
                           tabIndex={active ? 0 : -1}
                           data-tooltip={t("admin:copyFullHint")}
-                          disabled={readOnly}
+                          disabled={readOnly || !hasAddress(entry)}
                           onClick={() => void getApi().copyText(entry.address)}
                         >
                           {t("admin:copy")}

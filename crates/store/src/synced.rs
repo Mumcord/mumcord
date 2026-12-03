@@ -4,7 +4,7 @@
 
 use std::collections::HashMap;
 
-use rusqlite::params;
+use rusqlite::{OptionalExtension, params};
 
 use crate::db::{Store, UnixMillis};
 use crate::error::Result;
@@ -20,8 +20,19 @@ pub struct RangeSummary {
     pub newest: Option<UnixMillis>,
 }
 
+/// Where a message from someone's history came from.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SyncedOrigin {
+    /// Display name of the holder it came from.
+    pub holder: String,
+    /// The holder did not receive it live itself but had it from someone else's history
+    /// (spec 16 FR-16.52).
+    pub second_hand: bool,
+}
+
 impl Store {
-    /// Stores a message from another person's history, remembering whose (`holder`). Like
+    /// Stores a message from another person's history, remembering whose (`holder`) and
+    /// whether that holder only had it from someone else (`second_hand`, FR-16.52). Like
     /// [`Store::insert_message`], nothing is stored while the server's "Save history" switch
     /// is off; returns the new id, or `None` when not stored.
     pub fn insert_synced_message(
@@ -29,16 +40,18 @@ impl Store {
         server: ServerId,
         message: &NewChatMessage,
         holder: &str,
+        second_hand: bool,
     ) -> Result<Option<i64>> {
         // Pending live messages hold ids ahead of `MAX(id)`; flush them first so the
         // auto-increment id cannot collide with a queued one.
         self.flush_pending()?;
         let (kind, key) = message.conversation.parts();
+        let ref_key = self.ref_key_of(message);
         let inserted = self.conn.execute(
             "INSERT INTO chat_message
                  (server_id, conversation_kind, conversation_key, sender_name, sender_cert_hash,
-                  sent_at, body, synced_from)
-             SELECT id, ?2, ?3, ?4, ?5, ?6, ?7, ?8 FROM saved_server
+                  sent_at, body, synced_from, ref_key, second_hand)
+             SELECT id, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10 FROM saved_server
              WHERE id = ?1 AND save_history = 1",
             params![
                 server,
@@ -48,13 +61,20 @@ impl Store {
                 message.sender_cert_hash,
                 message.sent_at,
                 message.body,
-                holder
+                holder,
+                ref_key.as_ref().map(<[u8; 16]>::as_slice),
+                second_hand,
             ],
         )?;
         // This direct insert took an auto-increment id; forget the queued-message counter so
         // the next queued message re-derives from `MAX(id)` and cannot collide.
         *self.next_message_id.borrow_mut() = None;
-        Ok((inserted == 1).then(|| self.conn.last_insert_rowid()))
+        if inserted == 0 {
+            return Ok(None);
+        }
+        let id = self.conn.last_insert_rowid();
+        self.index_message(&self.conn, id, &message.body)?;
+        Ok(Some(id))
     }
 
     /// When the user last cleared the history of the channel `channel_key` on `server`, by
@@ -96,6 +116,10 @@ impl Store {
     }
 
     /// The newest `limit` messages of a conversation sent in `[from, to)`, oldest first.
+    /// History sync reads what it holds and shares through this and the two queries below. Left
+    /// out of all three, so they are never offered to others: a deleted message's placeholder,
+    /// and a message from the server itself (empty sender name, spec 24 FR-24.24), which others
+    /// would otherwise receive as written by a person.
     pub fn messages_between(
         &self,
         server: ServerId,
@@ -112,10 +136,38 @@ impl Store {
                         sent_at, body
                  FROM chat_message
                  WHERE server_id = ?1 AND conversation_kind = ?2 AND conversation_key = ?3
-                   AND sent_at >= ?4 AND sent_at < ?5
+                   AND sent_at >= ?4 AND sent_at < ?5 AND deleted_at IS NULL AND sender_name <> ''
                  ORDER BY sent_at DESC, id DESC
                  LIMIT ?6)
              ORDER BY sent_at, id",
+        )?;
+        let rows = stmt.query_map(
+            params![server, kind, key, from, to, limit],
+            message_from_row,
+        )?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// The oldest `limit` messages of a conversation sent in `[from, to)`, oldest first: the
+    /// forward direction of a history `list` (spec 16, FR-16.27).
+    pub fn messages_from(
+        &self,
+        server: ServerId,
+        conversation: &Conversation,
+        from: UnixMillis,
+        to: UnixMillis,
+        limit: u32,
+    ) -> Result<Vec<ChatMessage>> {
+        self.flush_pending()?;
+        let (kind, key) = conversation.parts();
+        let mut stmt = self.conn.prepare(
+            "SELECT id, conversation_kind, conversation_key, sender_name, sender_cert_hash,
+                    sent_at, body
+             FROM chat_message
+             WHERE server_id = ?1 AND conversation_kind = ?2 AND conversation_key = ?3
+               AND sent_at >= ?4 AND sent_at < ?5 AND deleted_at IS NULL AND sender_name <> ''
+             ORDER BY sent_at, id
+             LIMIT ?6",
         )?;
         let rows = stmt.query_map(
             params![server, kind, key, from, to, limit],
@@ -151,13 +203,44 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
-    /// Replaces the body of a stored message (a synced message whose images arrived).
+    /// Replaces the body of a stored message (a synced message whose images arrived). The
+    /// reference key covers the body (spec 16 FR-16.24), so it is recomputed with it.
     pub fn set_message_body(&self, id: i64, body: &str) -> Result<()> {
         self.flush_pending()?;
-        self.conn.execute(
-            "UPDATE chat_message SET body = ?2 WHERE id = ?1",
-            params![id, body],
+        let stored = self
+            .conn
+            .query_row(
+                "SELECT conversation_kind, conversation_key, sender_name, sender_cert_hash,
+                        sent_at
+                 FROM chat_message WHERE id = ?1",
+                [id],
+                |row| {
+                    Ok(NewChatMessage {
+                        conversation: Conversation::from_parts(
+                            &row.get::<_, String>(0)?,
+                            row.get(1)?,
+                        )?,
+                        sender_name: row.get(2)?,
+                        sender_cert_hash: row.get(3)?,
+                        sent_at: row.get(4)?,
+                        body: body.to_owned(),
+                    })
+                },
+            )
+            .optional()?;
+        let Some(message) = stored else {
+            return Ok(());
+        };
+        let ref_key = self.ref_key_of(&message);
+        // The update drops the search entry (trigger of v36); the new text replaces it in
+        // the same transaction.
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute(
+            "UPDATE chat_message SET body = ?2, ref_key = ?3 WHERE id = ?1",
+            params![id, body, ref_key.as_ref().map(<[u8; 16]>::as_slice)],
         )?;
+        self.index_message(&tx, id, body)?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -174,7 +257,7 @@ impl Store {
         let (count, oldest, newest): (i64, Option<i64>, Option<i64>) = self.conn.query_row(
             "SELECT COUNT(*), MIN(sent_at), MAX(sent_at) FROM chat_message
              WHERE server_id = ?1 AND conversation_kind = ?2 AND conversation_key = ?3
-               AND sent_at >= ?4 AND sent_at < ?5",
+               AND sent_at >= ?4 AND sent_at < ?5 AND deleted_at IS NULL AND sender_name <> ''",
             params![server, kind, key, from, to],
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )?;
@@ -186,16 +269,22 @@ impl Store {
     }
 
     /// Whose history the given messages came from; messages received live are absent.
-    pub fn synced_origins(&self, message_ids: &[i64]) -> Result<HashMap<i64, String>> {
+    pub fn synced_origins(&self, message_ids: &[i64]) -> Result<HashMap<i64, SyncedOrigin>> {
         self.flush_pending()?;
         let mut stmt = self.conn.prepare(
-            "SELECT synced_from FROM chat_message WHERE id = ?1 AND synced_from IS NOT NULL",
+            "SELECT synced_from, second_hand FROM chat_message
+             WHERE id = ?1 AND synced_from IS NOT NULL",
         )?;
         let mut found = HashMap::new();
         for &id in message_ids {
-            let mut rows = stmt.query_map([id], |row| row.get::<_, String>(0))?;
-            if let Some(holder) = rows.next().transpose()? {
-                found.insert(id, holder);
+            let mut rows = stmt.query_map([id], |row| {
+                Ok(SyncedOrigin {
+                    holder: row.get(0)?,
+                    second_hand: row.get(1)?,
+                })
+            })?;
+            if let Some(origin) = rows.next().transpose()? {
+                found.insert(id, origin);
             }
         }
         Ok(found)
@@ -265,19 +354,64 @@ mod tests {
     }
 
     #[test]
+    fn server_messages_are_never_offered_for_sync() {
+        let (_dir, store) = temp_store();
+        let id = server(&store);
+        store
+            .append_message(id, &msg(10, "person"))
+            .expect("person");
+        let from_server = NewChatMessage {
+            sender_name: String::new(),
+            sender_cert_hash: None,
+            ..msg(20, "Stats: 3 kills")
+        };
+        store.append_message(id, &from_server).expect("server");
+        let lobby = Conversation::Channel("Lobby".into());
+        let bodies = |rows: Vec<ChatMessage>| rows.into_iter().map(|m| m.body).collect::<Vec<_>>();
+        let between = store
+            .messages_between(id, &lobby, 0, 100, 10)
+            .expect("between");
+        assert_eq!(bodies(between), ["person"]);
+        let from = store.messages_from(id, &lobby, 0, 100, 10).expect("from");
+        assert_eq!(bodies(from), ["person"]);
+        let summary = store.range_summary(id, &lobby, 0, 100).expect("summary");
+        assert_eq!((summary.count, summary.newest), (1, Some(10)));
+        // The user's own history still shows it.
+        let shown = store.messages(id, &lobby, 10).expect("history");
+        assert_eq!(shown.len(), 2);
+    }
+
+    #[test]
     fn synced_messages_remember_the_holder_and_respect_save_history() {
         let (_dir, store) = temp_store();
         let id = server(&store);
         let live = store.insert_message(id, &msg(5, "live")).expect("live");
         let synced = store
-            .insert_synced_message(id, &msg(1, "old"), "Bob")
+            .insert_synced_message(id, &msg(1, "old"), "Bob", false)
+            .expect("synced")
+            .expect("stored");
+        let passed_on = store
+            .insert_synced_message(id, &msg(2, "older"), "Bot", true)
             .expect("synced")
             .expect("stored");
         let origins = store
-            .synced_origins(&[live.expect("stored"), synced])
+            .synced_origins(&[live.expect("stored"), synced, passed_on])
             .expect("origins");
-        assert_eq!(origins.len(), 1);
-        assert_eq!(origins[&synced], "Bob");
+        assert_eq!(origins.len(), 2);
+        assert_eq!(
+            origins[&synced],
+            SyncedOrigin {
+                holder: "Bob".into(),
+                second_hand: false
+            }
+        );
+        assert_eq!(
+            origins[&passed_on],
+            SyncedOrigin {
+                holder: "Bot".into(),
+                second_hand: true
+            }
+        );
         let lobby = Conversation::Channel("Lobby".into());
         let all = store.messages(id, &lobby, 10).expect("all");
         assert_eq!(all[0].body, "old", "ordered by send time");
@@ -285,7 +419,7 @@ mod tests {
         store.set_save_history(id, false).expect("off");
         assert_eq!(
             store
-                .insert_synced_message(id, &msg(2, "skipped"), "Bob")
+                .insert_synced_message(id, &msg(2, "skipped"), "Bob", false)
                 .expect("insert"),
             None
         );
@@ -301,7 +435,7 @@ mod tests {
             .expect("queue")
             .expect("stored");
         let synced = store
-            .insert_synced_message(id, &msg(2, "old"), "Bob")
+            .insert_synced_message(id, &msg(2, "old"), "Bob", false)
             .expect("synced")
             .expect("stored");
         let second = store
@@ -321,7 +455,12 @@ mod tests {
         let (_dir, store) = temp_store();
         let id = server(&store);
         let waiting = store
-            .insert_synced_message(id, &msg(1, "<img data-mumcord-image=\"ab%_\">"), "Bob")
+            .insert_synced_message(
+                id,
+                &msg(1, "<img data-mumcord-image=\"ab%_\">"),
+                "Bob",
+                false,
+            )
             .expect("synced")
             .expect("stored");
         store

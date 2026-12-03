@@ -1,0 +1,53 @@
+{
+  "menu": {
+    "listen": "Naar kanaal luisteren",
+    "listenHint": "Stemmen horen zonder deel te nemen",
+    "stop": "Stoppen met luisteren",
+    "stopHint": "Je hoort dit kanaal",
+    "denied": "De server staat je niet toe naar dit kanaal te luisteren",
+    "tooOld": "Nieuwere server nodig"
+  },
+  "header": {
+    "listen": "Luisteren",
+    "listening": "Luistert"
+  },
+  "pill": {
+    "label": "Luisteren naar {{channel}}, volume {{percent}} procent, volume openen",
+    "labelMuted": "Luisteren naar {{channel}}, gedempt, volume openen",
+    "paused": "Gepauzeerd – spraak is niet actief op deze server"
+  },
+  "volume": {
+    "title": "Volume",
+    "menuTitle": "Luistervolume",
+    "label": "Luistervolume voor {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} procent",
+    "muted": "Gedempt"
+  },
+  "lower": {
+    "label": "Zachter terwijl mijn kanaal praat",
+    "hint": "Zakt naar {{percent}} % terwijl iemand in {{own}} praat en komt daarna terug.",
+    "hintNoVoice": "Zakt naar {{percent}} % terwijl iemand in je spraakkanaal praat en komt daarna terug."
+  },
+  "popover": {
+    "title": "Luisteren naar {{channel}}",
+    "body": "Je hoort dit kanaal. Je stem blijft in {{own}}.",
+    "bodyNoVoice": "Je hoort dit kanaal. Je stem wordt er niet naartoe gestuurd.",
+    "visible": "Mensen daar kunnen zien dat je luistert.",
+    "stop": "Stoppen met luisteren"
+  },
+  "toast": {
+    "failedTitle": "Kan niet naar {{channel}} luisteren",
+    "denied": "De server staat je niet toe naar dit kanaal te luisteren.",
+    "limitTitle": "Luisterlimiet bereikt",
+    "limit": "Je kunt op deze server naar geen andere kanalen meer luisteren. Stop eerst met luisteren naar een ander kanaal.",
+    "tooOld": "Deze server is te oud om naar kanalen te luisteren (versie 1.4 of nieuwer is nodig).",
+    "notConnected": "Je bent niet verbonden met de server.",
+    "generic": "Luisteren naar dit kanaal is mislukt. Probeer het opnieuw.",
+    "endedTitle": "Gestopt met luisteren naar {{channel}}",
+    "ended": "Het kanaal bestaat niet meer of de server staat je niet meer toe ernaar te luisteren.",
+    "restoreTitle": "Luisteren niet hervat",
+    "restore_one": "Luisteren naar {{count}} kanaal kon niet worden hervat.",
+    "restore_other": "Luisteren naar {{count}} kanalen kon niet worden hervat."
+  }
+}

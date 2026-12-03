@@ -116,6 +116,14 @@ pub struct WireMessage {
     /// became references: the requester cannot compute it without the image bytes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub k: Option<String>,
+    /// Only on history sync v2 (entry `e`, FR-16.28): the copy is an edited version, and of
+    /// which original. Never on the v1 wire.
+    #[serde(skip)]
+    pub edited: Option<super::v2::wire::Edited>,
+    /// Only on history sync v2 (entry `src`, FR-16.52): the holder had the message from
+    /// someone else's history. Never on the v1 wire.
+    #[serde(skip)]
+    pub second_hand: bool,
 }
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
@@ -653,6 +661,8 @@ mod tests {
                 h: Some("ab".into()),
                 b: "<b>hi</b>\n".into(),
                 k: None,
+                edited: None,
+                second_hand: false,
             },
             WireMessage {
                 ts: 2,
@@ -660,6 +670,8 @@ mod tests {
                 h: None,
                 b: String::new(),
                 k: None,
+                edited: None,
+                second_hand: false,
             },
         ];
         assert_eq!(decode_messages(&encode_messages(&messages)), Ok(messages));

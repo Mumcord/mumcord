@@ -1,0 +1,55 @@
+{
+  "menu": {
+    "listen": "Słuchaj kanału",
+    "listenHint": "Słyszysz głosy bez dołączania",
+    "stop": "Przestań słuchać",
+    "stopHint": "Słyszysz ten kanał",
+    "denied": "Serwer nie pozwala Ci słuchać tego kanału",
+    "tooOld": "Wymaga nowszego serwera"
+  },
+  "header": {
+    "listen": "Słuchaj",
+    "listening": "Słuchasz"
+  },
+  "pill": {
+    "label": "Słuchasz kanału {{channel}}, głośność {{percent}} procent, otwórz głośność",
+    "labelMuted": "Słuchasz kanału {{channel}}, wyciszone, otwórz głośność",
+    "paused": "Wstrzymano – głos nie jest aktywny na tym serwerze"
+  },
+  "volume": {
+    "title": "Głośność",
+    "menuTitle": "Głośność słuchania",
+    "label": "Głośność słuchania kanału {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} procent",
+    "muted": "Wyciszono"
+  },
+  "lower": {
+    "label": "Ścisz, gdy na moim kanale ktoś mówi",
+    "hint": "Spada do {{percent}} %, gdy ktoś na kanale {{own}} mówi, a potem wraca.",
+    "hintNoVoice": "Spada do {{percent}} %, gdy ktoś na twoim kanale głosowym mówi, a potem wraca."
+  },
+  "popover": {
+    "title": "Słuchasz kanału {{channel}}",
+    "body": "Słyszysz ten kanał. Twój głos zostaje w kanale {{own}}.",
+    "bodyNoVoice": "Słyszysz ten kanał. Twój głos nie jest do niego wysyłany.",
+    "visible": "Osoby z tego kanału widzą, że go słuchasz.",
+    "stop": "Przestań słuchać"
+  },
+  "toast": {
+    "failedTitle": "Nie można słuchać kanału {{channel}}",
+    "denied": "Serwer nie pozwala Ci słuchać tego kanału.",
+    "limitTitle": "Osiągnięto limit słuchania",
+    "limit": "Nie możesz słuchać kolejnych kanałów na tym serwerze. Najpierw przestań słuchać innego kanału.",
+    "tooOld": "Ten serwer jest zbyt stary, aby słuchać kanałów (wymagana wersja 1.4 lub nowsza).",
+    "notConnected": "Nie masz połączenia z serwerem.",
+    "generic": "Nie udało się słuchać tego kanału. Spróbuj ponownie.",
+    "endedTitle": "Przestano słuchać kanału {{channel}}",
+    "ended": "Kanał już nie istnieje lub serwer nie pozwala Ci go już słuchać.",
+    "restoreTitle": "Nie wznowiono słuchania",
+    "restore_one": "Nie udało się wznowić słuchania {{count}} kanału.",
+    "restore_few": "Nie udało się wznowić słuchania {{count}} kanałów.",
+    "restore_many": "Nie udało się wznowić słuchania {{count}} kanałów.",
+    "restore_other": "Nie udało się wznowić słuchania {{count}} kanału."
+  }
+}

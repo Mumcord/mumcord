@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Aloita tallennus",
+    "startWithKey": "Aloita tallennus ({{key}})"
+  },
+  "menu": {
+    "start": "Aloita tallennus…",
+    "startHint": "Yhdistetty tiedosto tai yksi tiedosto henkilöä kohden",
+    "stop": "Lopeta tallennus"
+  },
+  "notInVoice": "Liity puhekanavalle tallentaaksesi.",
+  "notAllowed": "Tämä palvelin ei salli tallennusta.",
+  "lowSpace": "Tallennuskansiossa ei ole tarpeeksi vapaata tilaa.",
+  "folderError": "Tallennuskansiota ei voi käyttää: {{reason}}",
+  "alreadyRecording": "Tallennus on jo käynnissä.",
+  "strip": {
+    "label": "Tallennus",
+    "stop": "Lopeta",
+    "slowDisk": "Osaa äänestä ei voitu tallentaa: asema on liian hidas.",
+    "reconnecting": "Yhdistetään uudelleen…",
+    "tooManyPeople": "Liian monta henkilöä: vain ensimmäiset 32 tallennetaan erikseen."
+  },
+  "dialog": {
+    "title": "Tallenna tämä puhelu",
+    "subtitle": "Tallenne tallennetaan vain tälle tietokoneelle. Mitään ei lähetetä.",
+    "formatAndFolder": "Muoto ja kansio",
+    "visibility": "Kaikki tällä palvelimella näkevät REC-merkin nimesi vieressä, kun tallennat. Kerro asiasta muille ja pyydä heidän suostumuksensa, jos laki sitä vaatii.",
+    "cancel": "Peruuta",
+    "start": "Aloita tallennus"
+  },
+  "mode": {
+    "label": "Tallennustapa",
+    "mixed": "Yhdistetty tiedosto",
+    "mixedHint": "Kaikki yhdessä tiedostossa, kuten tavallinen puhelutallenne",
+    "perPerson": "Yksi tiedosto henkilöä kohden",
+    "perPersonHint": "Erilliset raidat, hyvä podcastien editointiin"
+  },
+  "format": {
+    "label": "Muoto",
+    "opus": "Opus (pieni)",
+    "wav": "WAV (häviötön, suuri)"
+  },
+  "size": {
+    "mixed": "Noin {{mb}} Mt tunnissa.",
+    "perPerson": "Noin {{mb}} Mt tunnissa kutakin henkilöä kohden."
+  },
+  "folder": {
+    "label": "Kansio",
+    "browse": "Selaa…",
+    "choose": "Valitse tallennuskansio",
+    "useDefault": "Käytä oletuskansiota"
+  },
+  "notice": {
+    "title": "Ennen ensimmäistä tallennustasi",
+    "local": "Tallenteet tallennetaan vain tälle tietokoneelle, eikä niitä koskaan lähetetä.",
+    "visible": "Kun tallennat, kaikki tällä palvelimella näkevät REC-merkin nimesi vieressä.",
+    "consent": "Monissa maissa tarvitset tallennettavien ihmisten suostumuksen, ja tallenteen jakamiseen voi liittyä omia sääntöjä. Mumcord ei voi kertoa, mikä koskee sinua. Kysy epäselvässä tapauksessa kaikilta ennen aloittamista.",
+    "confirm": "Ymmärrän"
+  },
+  "saved": {
+    "title": "Tallenne tallennettu",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Tallennettu {{count}} osana, koska WAV-tiedostot jaetaan 3,9 GB:n kohdalla.",
+    "people": "Tallennettuja tiedostoja: {{count}}, yksi henkilöä kohden.",
+    "lowSpace": "Tallennus pysähtyi, koska asema on lähes täynnä. Tallenne on tallennettu.",
+    "writeError": "Tallennus pysähtyi: {{reason}}. Tähän asti tallennettu osa on kansiossa.",
+    "serverRefused": "Palvelin ei salli tallennusta. Tähänastinen tallenne tallennettiin.",
+    "openFolder": "Avaa kansio",
+    "dismiss": "Sulje"
+  },
+  "repaired": {
+    "title": "Tallenne korjattu",
+    "text": "Tallenne ajalta {{date}} keskeytyi ja se on korjattu."
+  },
+  "failed": {
+    "title": "Tallennusta ei aloitettu"
+  },
+  "announce": {
+    "started": "Tallennus aloitettu",
+    "stopped": "Tallennus lopetettu. Tallennettu kansioon {{folder}}."
+  }
+}

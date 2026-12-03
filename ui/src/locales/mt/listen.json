@@ -1,0 +1,56 @@
+{
+  "menu": {
+    "listen": "Isma' il-kanal",
+    "listenHint": "Isma' il-vuċijiet mingħajr ma tissieħeb",
+    "stop": "Waqqaf is-smigħ",
+    "stopHint": "Qed tisma' dan il-kanal",
+    "denied": "Is-server ma jippermettilekx tisma' dan il-kanal",
+    "tooOld": "Jinħtieġ server aktar ġdid"
+  },
+  "header": {
+    "listen": "Isma'",
+    "listening": "Qed jisma'"
+  },
+  "pill": {
+    "label": "Qed tisma' {{channel}}, volum {{percent}} fil-mija, iftaħ il-volum",
+    "labelMuted": "Qed tisma' {{channel}}, imsikket, iftaħ il-volum",
+    "paused": "Fuq pawża – il-vuċi mhijiex attiva fuq dan is-server"
+  },
+  "volume": {
+    "title": "Volum",
+    "menuTitle": "Volum tas-smigħ",
+    "label": "Volum tas-smigħ għal {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} fil-mija",
+    "muted": "Imsikket"
+  },
+  "lower": {
+    "label": "Baxxi waqt li l-kanal tiegħi jitkellem",
+    "hint": "Jinżel għal {{percent}} % waqt li xi ħadd f'{{own}} ikun qed jitkellem, imbagħad jerġa' jogħla.",
+    "hintNoVoice": "Jinżel għal {{percent}} % waqt li xi ħadd fil-kanal tal-vuċi tiegħek ikun qed jitkellem, imbagħad jerġa' jogħla."
+  },
+  "popover": {
+    "title": "Qed tisma' {{channel}}",
+    "body": "Qed tisma' dan il-kanal. Il-vuċi tiegħek tibqa' f'{{own}}.",
+    "bodyNoVoice": "Qed tisma' dan il-kanal. Il-vuċi tiegħek ma tintbagħatx lilu.",
+    "visible": "In-nies hemm jaraw li qed tisma'.",
+    "stop": "Waqqaf is-smigħ"
+  },
+  "toast": {
+    "failedTitle": "Ma tistax tisma' {{channel}}",
+    "denied": "Is-server ma jippermettilekx tisma' dan il-kanal.",
+    "limitTitle": "Intlaħaq il-limitu tas-smigħ",
+    "limit": "Ma tistax tisma' aktar kanali fuq dan is-server. Waqqaf is-smigħ ta' kanal ieħor l-ewwel.",
+    "tooOld": "Dan is-server huwa qadim wisq biex tisma' l-kanali (tinħtieġ verżjoni 1.4 jew aktar ġdida).",
+    "notConnected": "Mhux imqabbad mas-server.",
+    "generic": "Is-smigħ ta' dan il-kanal ma ħadimx. Erġa' pprova.",
+    "endedTitle": "Waqaf is-smigħ ta' {{channel}}",
+    "ended": "Il-kanal m'għadux hemm jew is-server ma jippermettilekx tisma' lilu aktar.",
+    "restoreTitle": "Is-smigħ ma kompliex",
+    "restore_one": "Ma setax jissokta s-smigħ ta' {{count}} kanal.",
+    "restore_two": "Ma setax jissokta s-smigħ ta' {{count}} kanali.",
+    "restore_few": "Ma setax jissokta s-smigħ ta' {{count}} kanali.",
+    "restore_many": "Ma setax jissokta s-smigħ ta' {{count}} kanal.",
+    "restore_other": "Ma setax jissokta s-smigħ ta' {{count}} kanal."
+  }
+}

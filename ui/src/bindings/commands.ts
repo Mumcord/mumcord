@@ -320,6 +320,51 @@ export const commands = {
 	sendChannelMessage: (serverId: number, channelId: number, html: string, options?: InvokeOptions) => typedError<ChatMessage, ApiError>(__TAURI_INVOKE("send_channel_message", { serverId, channelId, html }, options)),
 	sendPrivateMessage: (serverId: number, session: number, html: string, options?: InvokeOptions) => typedError<ChatMessage, ApiError>(__TAURI_INVOKE("send_private_message", { serverId, session, html }, options)),
 	/**
+	 *  Replaces the text of an own message (spec 21). `html` is the complete new body: the kept
+	 *  quote block and pictures plus the newly typed text, converted like a new message.
+	 *  `quote_snippet` is the quote text a reply to the version being replaced carries (as
+	 *  `reply.ts` builds it), or `null` if that version has no quotable text. Works on stored
+	 *  messages also while the server is not connected. Text that says the same as before changes
+	 *  nothing and returns the message as it is. Fails with `permissionDenied` for a message that
+	 *  is not the user's own, `invalidInput` for empty text, a deleted message or one sent more
+	 *  than 24 hours ago, `messageTooLarge` above the limits of a new message and `notFound` for
+	 *  an unknown message or one that was not stored (`tmp-` id).
+	 */
+	editMessage: (serverId: number, messageId: string, html: string, quoteSnippet: string | null, options?: InvokeOptions) => typedError<MessageChange, ApiError>(__TAURI_INVOKE("edit_message", { serverId, messageId, html, quoteSnippet }, options)),
+	/**
+	 *  Deletes an own message (spec 21), at any time: its text, pictures and file card are erased
+	 *  here at once and the placeholder stays. `quote_snippet` is the quote text a reply to the
+	 *  message carries, or `null`. Works on stored messages also while the server is not
+	 *  connected. Fails like `edit_message`; a second deletion gives `invalidInput`.
+	 */
+	deleteMessage: (serverId: number, messageId: string, quoteSnippet: string | null, options?: InvokeOptions) => typedError<MessageChange, ApiError>(__TAURI_INVOKE("delete_message", { serverId, messageId, quoteSnippet }, options)),
+	/**
+	 *  "Retry": sends the pending change of a message again (FR-21.34). Fails with `notConnected`
+	 *  while the server is not connected (the change keeps waiting), `notFound` without a pending
+	 *  change and `invalidInput` for an edit that was not sent in time.
+	 */
+	messageChangeRetry: (serverId: number, messageId: string, options?: InvokeOptions) => typedError<MessageChange, ApiError>(__TAURI_INVOKE("message_change_retry", { serverId, messageId }, options)),
+	/**
+	 *  "Discard edit": drops the pending edit of a message, which then shows the text other people
+	 *  still see (FR-21.34); also dismisses an edit that was not sent in time (FR-21.35). Fails
+	 *  with `notFound` without a pending change and `invalidInput` for a pending deletion, which
+	 *  cannot be taken back.
+	 */
+	messageChangeDiscard: (serverId: number, messageId: string, options?: InvokeOptions) => typedError<MessageChange, ApiError>(__TAURI_INVOKE("message_change_discard", { serverId, messageId }, options)),
+	/**
+	 *  "Show message" (spec 21 FR-21.20): brings back a message that is hidden because someone
+	 *  else's history reported it deleted (`reported.kind` is `deletion`). Fails with
+	 *  `invalidInput` for a message that is not hidden and `notFound` for an unknown one.
+	 */
+	messageShowReported: (serverId: number, messageId: string, options?: InvokeOptions) => typedError<MessageChange, ApiError>(__TAURI_INVOKE("message_show_reported", { serverId, messageId }, options)),
+	/**
+	 *  The quote key of each quote in `conversation` (lower-case hex), in the order given
+	 *  (FR-21.40). Compare them with the `quoteKeys` of messages: a match is the message a reply
+	 *  quotes, also once its text was edited or deleted. Fails with `notConnected` for a channel
+	 *  while the server is not connected.
+	 */
+	quoteKeys: (serverId: number, conversation: Conversation, quotes: QuoteRef[], options?: InvokeOptions) => typedError<string[], ApiError>(__TAURI_INVOKE("quote_keys", { serverId, conversation, quotes }, options)),
+	/**
 	 *  Asks where to save the image of a `data:` URL and writes it there (the viewer's "Save image",
 	 *  FR-1.56). The data is already in the UI, so nothing is fetched again. Returns false when the
 	 *  user cancelled the save dialog.
@@ -426,6 +471,31 @@ export const commands = {
 	 *  an autostart folder.
 	 */
 	filesSaveFolderChoose: (title: string, options?: InvokeOptions) => typedError<string | null, ApiError>(__TAURI_INVOKE("files_save_folder_choose", { title }, options)),
+	/**  The folder recordings go to: the setting, else the default folder. */
+	recordingFolder: (options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("recording_folder", undefined, options)),
+	/**
+	 *  Opens the folder picker and makes the chosen folder the recordings folder; returns it, or
+	 *  `null` when the user cancelled. The only way to change it (see `Settings.recordingFolder`).
+	 */
+	recordingFolderChoose: (title: string, options?: InvokeOptions) => typedError<string | null, ApiError>(__TAURI_INVOKE("recording_folder_choose", { title }, options)),
+	/**  Goes back to the default folder, offered when the chosen one cannot be used (FR-26.38). */
+	recordingFolderReset: (options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("recording_folder_reset", undefined, options)),
+	/**
+	 *  Starts recording the call on the voice server with the given mode and format into the
+	 *  recordings folder. `Err` names why not; the consent notice is the UI's business (FR-26.33).
+	 */
+	recordingStart: (mode: RecordingMode, format: RecordingFormat, options?: InvokeOptions) => typedError<Result<null, RecordingStartFailure>, ApiError>(__TAURI_INVOKE("recording_start", { mode, format }, options)),
+	/**  Stops the running recording and saves it; `RecordingSaved` follows. */
+	recordingStop: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("recording_stop", undefined, options)),
+	/**  The running recording, or `null`. */
+	recordingStatus: (options?: InvokeOptions) => __TAURI_INVOKE<RecordingStatus | null>("recording_status", undefined, options),
+	/**
+	 *  Repairs recordings interrupted by a crash or power loss and returns them, once per start
+	 *  (FR-26.29).
+	 */
+	recordingRepair: (options?: InvokeOptions) => typedError<RepairedRecording[], ApiError>(__TAURI_INVOKE("recording_repair", undefined, options)),
+	/**  Shows the last saved or repaired recording in the file manager (FR-26.35). */
+	recordingOpenFolder: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("recording_open_folder", undefined, options)),
 	/**
 	 *  Opens a downloaded file with the system's default program (FR-7.29). The saved file keeps
 	 *  its mark-of-the-web, so the system still warns about it. Errors: `notFound` with "The file is
@@ -532,8 +602,41 @@ export const commands = {
 	 */
 	channelFollowAll: (serverId: number, options?: InvokeOptions) => typedError<FollowAllSummary, ApiError>(__TAURI_INVOKE("channel_follow_all", { serverId }, options)),
 	channelUnfollowAll: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_unfollow_all", { serverId }, options)),
+	/**
+	 *  Starts playing the channel's voices while the user stays in their own channel. Returns
+	 *  once the server confirmed.
+	 *  Fails with `serverTooOld`, `permissionDenied` or `listenerLimitReached`.
+	 */
+	channelListen: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_listen", { serverId, channelId }, options)),
+	/**  Stops playing the channel's voices; following it, if switched on, goes on. */
+	channelUnlisten: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_unlisten", { serverId, channelId }, options)),
+	/**
+	 *  Sets the volume of a listened channel in percent, 0–150 (0 = muted). It multiplies with
+	 *  each person's own volume. `save` remembers it for the channel, also after listening stops;
+	 *  pass `false` while a slider is dragged and `true` when the drag ends.
+	 *  Fails with `invalidInput` above 150.
+	 */
+	channelSetListenVolume: (serverId: number, channelId: number, percent: number, save: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_set_listen_volume", { serverId, channelId, percent, save }, options)),
+	/**
+	 *  Switches "Lower while my channel talks" for a channel: while on, the channel drops to the
+	 *  `listenDuckingPercent` setting whenever someone in the own channel talks. Remembered per
+	 *  server and channel like the volume.
+	 */
+	channelSetListenLowering: (serverId: number, channelId: number, lower: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_set_listen_lowering", { serverId, channelId, lower }, options)),
+	/**
+	 *  Level of auto-lowered listened channels, 0.0–1.0 as a share of each channel's own volume:
+	 *  the lowered level while someone in the own channel talks, 1 otherwise. Sent by the same
+	 *  ducking logic as `screen_share_set_sound_level`; the mixer does the fades.
+	 */
+	listenSetLoweredLevel: (level: number | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("listen_set_lowered_level", { level }, options)),
 	/**  Resets the unread count of a conversation. */
 	conversationMarkRead: (serverId: number, conversation: Conversation, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("conversation_mark_read", { serverId, conversation }, options)),
+	/**
+	 *  Tells the backend which conversation is open in the chat column (`shown`) or that it
+	 *  closed. Messages from the server itself that name no channel are placed there (spec 24
+	 *  FR-24.22).
+	 */
+	conversationShown: (serverId: number, conversation: Conversation, shown: boolean, options?: InvokeOptions) => __TAURI_INVOKE<void>("conversation_shown", { serverId, conversation, shown }, options),
 	/**
 	 *  Stored messages of a conversation on the connected server, oldest first.
 	 *  `before` is a message id to page backwards from; `null` loads the newest.
@@ -548,12 +651,34 @@ export const commands = {
 	/**  "Save history" switch per server (default on). */
 	historySetSaving: (serverId: number, enabled: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("history_set_saving", { serverId, enabled }, options)),
 	/**
-	 *  "Load earlier messages" (FR-1.60): asks other Mumcord users for the channel's messages
-	 *  from before the user started receiving it live. The channel must be the own or a followed
+	 *  "Load earlier messages" (FR-1.60, spec 16 FR-16.16): asks other Mumcord users and history
+	 *  bots for the next page of the channel's messages from before the user started receiving it
+	 *  live; every call continues below the page before. The channel must be the own or a followed
 	 *  one (`notFound` otherwise); `serverTooOld` on servers that cannot forward plugin data.
 	 *  Progress arrives as `historySyncStatus`, messages as `historySynced`.
 	 */
 	historySyncRequest: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("history_sync_request", { serverId, channelId }, options)),
+	/**
+	 *  Searches a conversation on this device, newest first (spec 16 FR-16.32). Words shorter
+	 *  than 3 characters are left out; `invalid` when none is left or the query is longer than 8
+	 *  words or 128 bytes. `before` is the `next` of the page before.
+	 */
+	historySearchLocal: (serverId: number, conversation: Conversation, query: string, before: SearchCursor | null, options?: InvokeOptions) => typedError<LocalSearchPage, ApiError>(__TAURI_INVOKE("history_search_local", { serverId, conversation, query, before }, options)),
+	/**
+	 *  The history bots a remote search of the channel would ask (at most 2); empty when there is
+	 *  none or the channel's history cannot be read from others.
+	 */
+	historySearchHolders: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<SearchHolder[], ApiError>(__TAURI_INVOKE("history_search_holders", { serverId, channelId }, options)),
+	/**
+	 *  Searches the channel on the history bots (spec 16 FR-16.33 … 16.35); one result per bot.
+	 *  The query never goes to other people's clients. Hits are never stored.
+	 */
+	historySearchRemote: (serverId: number, channelId: number, query: string, beforeMs: number | null, options?: InvokeOptions) => typedError<RemoteSearchResult[], ApiError>(__TAURI_INVOKE("history_search_remote", { serverId, channelId, query, beforeMs }, options)),
+	/**
+	 *  Up to 20 messages before and after a remote hit, from the bot that returned it (spec 16
+	 *  FR-16.30); shown read-only in the search panel and never stored.
+	 */
+	historySearchContext: (serverId: number, channelId: number, holder: number, refKey: string, sentAtMs: number | null, options?: InvokeOptions) => typedError<SearchContextMessage[], ApiError>(__TAURI_INVOKE("history_search_context", { serverId, channelId, holder, refKey, sentAtMs }, options)),
 	/**
 	 *  "Load image" on the placeholder of a synced message (FR-1.60f): fetches the referenced
 	 *  image from the person whose history it came from, also while "Load full-size images from
@@ -599,6 +724,12 @@ export const commands = {
 	 *  server. Follow `BitrateMaxChanged` afterwards.
 	 */
 	bitrateMax: (options?: InvokeOptions) => typedError<number | null, ApiError>(__TAURI_INVOKE("bitrate_max", undefined, options)),
+	/**
+	 *  How "Also remove other apps' sound" is doing right now. Follow `SystemEchoReferenceChanged`
+	 *  afterwards, and ask again after changing echo cancellation, low-latency mode or the option
+	 *  itself.
+	 */
+	systemEchoReferenceStatus: (options?: InvokeOptions) => typedError<SystemEchoReferenceStatus, ApiError>(__TAURI_INVOKE("system_echo_reference_status", undefined, options)),
 	/**  The channels of a connected server that have an audio profile. */
 	channelAudioProfiles: (serverId: number, options?: InvokeOptions) => typedError<ChannelAudioEntry[], ApiError>(__TAURI_INVOKE("channel_audio_profiles", { serverId }, options)),
 	/**
@@ -694,6 +825,7 @@ export const commands = {
 	 *  there is nothing to undo; other errors as for allowing.
 	 */
 	pttKdeX11Undo: (options?: InvokeOptions) => typedError<KdeX11Access, ApiError>(__TAURI_INVOKE("ptt_kde_x11_undo", undefined, options)),
+	remoteControlState: (options?: InvokeOptions) => typedError<RemoteControlState, ApiError>(__TAURI_INVOKE("remote_control_state", undefined, options)),
 	/**  Answers `CloseRequested`; `remember` stores the choice as the close behaviour. */
 	closeChoice: (choice: CloseChoice, remember: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("close_choice", { choice, remember }, options)),
 	/**  Disconnects cleanly and starts Mumcord again, e.g. to apply compatibility mode (FR-1.48). */
@@ -1047,6 +1179,17 @@ export const commands = {
 	dndState: (options?: InvokeOptions) => typedError<DndState, ApiError>(__TAURI_INVOKE("dnd_state", undefined, options)),
 	/**  Turns the Mumcord switch on or off; it is saved and applies to all servers at once. */
 	dndSet: (on: boolean, options?: InvokeOptions) => typedError<DndState, ApiError>(__TAURI_INVOKE("dnd_set", { on }, options)),
+	/**  Queues one line; `false` when it is not read (off, silenced, unavailable, flood rules). */
+	readAloudSay: (line: ReadAloudLine, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("read_aloud_say", { line }, options),
+	/**  "Test": speaks the sample sentence with the current settings (FR-22.29). */
+	readAloudTest: (line: string, options?: InvokeOptions) => __TAURI_INVOKE<void>("read_aloud_test", { line }, options),
+	/**  "Skip": stops the line being spoken; the next one follows (FR-22.36). */
+	readAloudSkip: (options?: InvokeOptions) => __TAURI_INVOKE<void>("read_aloud_skip", undefined, options),
+	/**  "Stop all" and the hotkey: stops speaking and empties the queue (FR-22.36). */
+	readAloudStopAll: (options?: InvokeOptions) => __TAURI_INVOKE<void>("read_aloud_stop_all", undefined, options),
+	/**  Checks whether the system can speak and lists its voices (FR-22.48). */
+	readAloudCheck: (options?: InvokeOptions) => typedError<ReadAloudCheck, ApiError>(__TAURI_INVOKE("read_aloud_check", undefined, options)),
+	readAloudStatus: (options?: InvokeOptions) => __TAURI_INVOKE<ReadAloudStatus>("read_aloud_status", undefined, options),
 	/**  "Follow system Do Not Disturb". */
 	dndSetFollowSystem: (on: boolean, options?: InvokeOptions) => typedError<DndState, ApiError>(__TAURI_INVOKE("dnd_set_follow_system", { on }, options)),
 	/**  The user opened this chat: its system notification is outdated. */
@@ -1081,10 +1224,81 @@ export const commands = {
 	nowGamingJoin: (serverId: number, session: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("now_gaming_join", { serverId, session }, options)),
 	/**  The current positional audio status. */
 	positionalStatus: (options?: InvokeOptions) => typedError<PositionalStatus, ApiError>(__TAURI_INVOKE("positional_status", undefined, options)),
-	/**  The official Mumble game plugins found in Mumcord's and Mumble's plugin folders. */
-	gamePluginsList: (options?: InvokeOptions) => typedError<GamePlugin[], ApiError>(__TAURI_INVOKE("game_plugins_list", undefined, options)),
-	/**  Enables or disables one game plugin and stores the choice; returns the updated list. */
-	gamePluginSetEnabled: (id: string, enabled: boolean, options?: InvokeOptions) => typedError<GamePlugin[], ApiError>(__TAURI_INVOKE("game_plugin_set_enabled", { id, enabled }, options)),
+	/**
+	 *  Opens the positional audio viewer: returns its snapshot, then `positionalViewerUpdated`
+	 *  follows until `positional_viewer_close`.
+	 */
+	positionalViewerOpen: (options?: InvokeOptions) => typedError<PositionalViewer, ApiError>(__TAURI_INVOKE("positional_viewer_open", undefined, options)),
+	/**  Closes the positional audio viewer: no more updates are computed or sent. */
+	positionalViewerClose: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("positional_viewer_close", undefined, options)),
+	/**
+	 *  The official Mumble game plugins found in Mumcord's and Mumble's plugin folders. Files are
+	 *  only read, never loaded (FR-19.81).
+	 */
+	gamePluginsList: (options?: InvokeOptions) => typedError<GamePlugins, ApiError>(__TAURI_INVOKE("game_plugins_list", undefined, options)),
+	/**
+	 *  Turns one Game plugin on or off and stores the choice; returns the updated list. Turning
+	 *  on a plugin whose file is not approved fails with `invalidInput`: ask
+	 *  `game_plugin_consent` first.
+	 */
+	gamePluginSetEnabled: (id: string, enabled: boolean, options?: InvokeOptions) => typedError<GamePlugins, ApiError>(__TAURI_INVOKE("game_plugin_set_enabled", { id, enabled }, options)),
+	/**  Reads the file of a Game plugin for the consent dialog (FR-19.88). Nothing of it runs. */
+	gamePluginConsent: (id: string, options?: InvokeOptions) => typedError<GamePluginConsent, ApiError>(__TAURI_INVOKE("game_plugin_consent", { id }, options)),
+	/**  The user closed the consent dialog without confirming. */
+	gamePluginConsentCancel: (token: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("game_plugin_consent_cancel", { token }, options)),
+	/**
+	 *  The user confirmed the file in the consent dialog: approves its fingerprint and turns the
+	 *  plugin on. Returns the updated list.
+	 */
+	gamePluginApprove: (token: string, options?: InvokeOptions) => typedError<GamePlugins, ApiError>(__TAURI_INVOKE("game_plugin_approve", { token }, options)),
+	/**  Closes the one-time information line for good (FR-19.103). */
+	gamePluginsNoticeDismiss: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("game_plugins_notice_dismiss", undefined, options)),
+	/**  The installed Mumble plugins with their states, and whether they may run at all. */
+	mumblePluginsList: (options?: InvokeOptions) => typedError<MumblePluginsOverview, ApiError>(__TAURI_INVOKE("mumble_plugins_list", undefined, options)),
+	/**
+	 *  Opens the system file picker for "Install from file…" (FR-19.6) and inspects the chosen
+	 *  `.mumble_plugin` bundle or library without running it; `null` when the user cancelled.
+	 *  `title` and `filter_name` are the dialog's translated texts. Fails with `notAllowed` or
+	 *  `disabledForRun` before any dialog opens, else as `mumble_plugins_inspect`.
+	 */
+	mumblePluginsPick: (title: string, filterName: string, options?: InvokeOptions) => typedError<MumblePluginInstallCandidate | null, ApiError>(__TAURI_INVOKE("mumble_plugins_pick", { title, filterName }, options)),
+	/**
+	 *  Inspects a file the user just dropped onto the window (once per drop) without running it,
+	 *  for the consent dialog. Fails with the reason code `notDropped` for any other path, and
+	 *  with the reason why the file is refused: `unsupportedFile`, `notAMumblePlugin`,
+	 *  `noVersionForThisComputer`, `invalidId`, `fileTooLarge` or one of the `bundle…` codes.
+	 */
+	mumblePluginsInspect: (path: string, options?: InvokeOptions) => typedError<MumblePluginInstallCandidate, ApiError>(__TAURI_INVOKE("mumble_plugins_inspect", { path }, options)),
+	/**
+	 *  Reads the installed file of a plugin in the state `changed` again (FR-19.52). The result
+	 *  goes through the same consent dialog as an install; `mumble_plugins_install` then approves
+	 *  the new fingerprint.
+	 */
+	mumblePluginsApproveChanged: (id: string, options?: InvokeOptions) => typedError<MumblePluginInstallCandidate, ApiError>(__TAURI_INVOKE("mumble_plugins_approve_changed", { id }, options)),
+	/**
+	 *  Installs the inspected file the user approved in the consent dialog and returns the
+	 *  plugin's id. The plugin is off afterwards (FR-19.15), unless it replaces an installed one
+	 *  and the user chose `keep_settings` (FR-19.56): then its switch and permission switches stay,
+	 *  except those for abilities the replaced file did not have.
+	 */
+	mumblePluginsInstall: (token: string, keepSettings: boolean, options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("mumble_plugins_install", { token, keepSettings }, options)),
+	/**  Forgets an inspected file the user declined. */
+	mumblePluginsCancel: (token: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_cancel", { token }, options)),
+	/**  Stops the plugin and deletes its file, approval and switches (FR-19.16). */
+	mumblePluginsRemove: (id: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_remove", { id }, options)),
+	/**
+	 *  The switch of one plugin. Turning it on returns once its start was tried; how that went
+	 *  shows in the plugin's `status` (`mumble-plugins://changed`).
+	 */
+	mumblePluginsSetEnabled: (id: string, enabled: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_set_enabled", { id, enabled }, options)),
+	/**  Turns one permission switch of a plugin on or off, also while it runs (spec 19, section 3). */
+	mumblePluginsSetPermission: (id: string, permission: MumblePluginPermissionKind, on: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_set_permission", { id, permission, on }, options)),
+	/**
+	 *  Tells the Mumble plugins which server the window shows: it is their "active server
+	 *  connection" (FR-19.34). `null`, or a server that is not connected, lets the server
+	 *  connected for the longest time stand in.
+	 */
+	mumblePluginsSelectServer: (serverId: number | null, options?: InvokeOptions) => __TAURI_INVOKE<void>("mumble_plugins_select_server", { serverId }, options),
 	/**  Current in-game overlay settings, platform support and the games that can be configured. */
 	ingameOverlayState: (options?: InvokeOptions) => typedError<InGameOverlayState, ApiError>(__TAURI_INVOKE("ingame_overlay_state", undefined, options)),
 	/**  Sets the global mode (off/on). */
@@ -1103,6 +1317,11 @@ export const commands = {
 	 *  stops the requests. Fails with `notConnected` if the server is not connected.
 	 */
 	userStatsWatch: (serverId: number, sessions: number[], options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("user_stats_watch", { serverId, sessions }, options)),
+	/**
+	 *  Sends a click on entry `key` of the server for `target`. Only the server's identifier for the
+	 *  entry and the one target are sent.
+	 */
+	triggerContextAction: (serverId: number, key: number, target: ContextActionTarget, options?: InvokeOptions) => typedError<ContextActionResult, ApiError>(__TAURI_INVOKE("trigger_context_action", { serverId, key, target }, options)),
 	/**
 	 *  Stores the answer to `directConsentRequired` as `allowDirectConnections` and continues or
 	 *  drops the waiting direct connection.
@@ -1410,6 +1629,16 @@ export const commands = {
 	 *  after the user said yes and then stores the choice in `appimageMenuEntry`.
 	 */
 	appimageMenuEntryAdd: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("appimage_menu_entry_add", undefined, options)),
+	/**
+	 *  The companion state of a server as last evaluated; changes arrive as
+	 *  `CompanionUpdatesChanged`. Reading it contacts nobody.
+	 */
+	companionUpdates: (serverId: number, options?: InvokeOptions) => __TAURI_INVOKE<CompanionUpdate[]>("companion_updates", { serverId }, options),
+	/**
+	 *  "Dismiss" on the notice: remembers the listed latest version of every outdated companion of
+	 *  this server, so the notice only returns for a newer release (FR-18.14).
+	 */
+	companionUpdatesDismiss: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("companion_updates_dismiss", { serverId }, options)),
 };
 
 /** Events */
@@ -1432,7 +1661,9 @@ export const events = {
 	channelUpserted: makeEvent<ChannelUpserted, ChannelUpserted>("channel-upserted"),
 	channelsUpserted: makeEvent<ChannelsUpserted, ChannelsUpserted>("channels-upserted"),
 	closeRequested: makeEvent<CloseRequested, CloseRequested>("close-requested"),
+	companionUpdatesChanged: makeEvent<CompanionUpdatesChanged, CompanionUpdatesChanged>("companion-updates-changed"),
 	connectionStateChanged: makeEvent<ConnectionStateChanged, ConnectionStateChanged>("connection-state-changed"),
+	contextActionsChanged: makeEvent<ContextActionsChanged, ContextActionsChanged>("context-actions-changed"),
 	deepLinkOpened: makeEvent<DeepLinkOpened, DeepLinkOpened>("deep-link-opened"),
 	defaultAvatarSkipped: makeEvent<DefaultAvatarSkipped, DefaultAvatarSkipped>("default-avatar-skipped"),
 	directConsentRequired: makeEvent<DirectConsentRequired, DirectConsentRequired>("direct-consent-required"),
@@ -1442,6 +1673,7 @@ export const events = {
 	followedChannelsChanged: makeEvent<FollowedChannelsChanged, FollowedChannelsChanged>("followed-channels-changed"),
 	friendsChanged: makeEvent<FriendsChanged, FriendsChanged>("friends-changed"),
 	fullImageProgress: makeEvent<FullImageProgress, FullImageProgress>("full-image-progress"),
+	gamePluginsChanged: makeEvent<GamePluginsChanged, GamePluginsChanged>("game-plugins-changed"),
 	historyImageStatus: makeEvent<HistoryImageStatus, HistoryImageStatus>("history-image-status"),
 	historySyncStatus: makeEvent<HistorySyncStatus, HistorySyncStatus>("history-sync-status"),
 	historySynced: makeEvent<HistorySynced, HistorySynced>("history-synced"),
@@ -1449,10 +1681,17 @@ export const events = {
 	inGameOverlayChanged: makeEvent<InGameOverlayChanged, InGameOverlayChanged>("in-game-overlay-changed"),
 	incomingWhisperChanged: makeEvent<IncomingWhisperChanged, IncomingWhisperChanged>("incoming-whisper-changed"),
 	inspectorViewChanged: makeEvent<InspectorViewChanged, InspectorViewChanged>("inspector-view-changed"),
+	listenEnded: makeEvent<ListenEnded, ListenEnded>("listen-ended"),
+	listenRestoreFailed: makeEvent<ListenRestoreFailed, ListenRestoreFailed>("listen-restore-failed"),
+	listenedChannelsChanged: makeEvent<ListenedChannelsChanged, ListenedChannelsChanged>("listened-channels-changed"),
 	mediaPopoutChanged: makeEvent<MediaPopoutChanged, MediaPopoutChanged>("media-popout-changed"),
+	messageChanged: makeEvent<MessageChanged, MessageChanged>("message-changed"),
 	messageReceived: makeEvent<MessageReceived, MessageReceived>("message-received"),
 	micLevel: makeEvent<MicLevel, MicLevel>("mic-level"),
 	micTestPhaseChanged: makeEvent<MicTestPhaseChanged, MicTestPhaseChanged>("mic-test-phase-changed"),
+	movedByOther: makeEvent<MovedByOther, MovedByOther>("moved-by-other"),
+	mumblePluginsChanged: makeEvent<MumblePluginsChanged, MumblePluginsChanged>("mumble-plugins://changed"),
+	mumblePluginsSettingsChanged: makeEvent<MumblePluginsSettingsChanged, MumblePluginsSettingsChanged>("mumble-plugins://settings-changed"),
 	noiseSuppressionFallback: makeEvent<NoiseSuppressionFallback, NoiseSuppressionFallback>("noise-suppression-fallback"),
 	notificationActivated: makeEvent<NotificationActivated, NotificationActivated>("notification-activated"),
 	nowGamingChanged: makeEvent<NowGamingChanged, NowGamingChanged>("now-gaming-changed"),
@@ -1477,13 +1716,20 @@ export const events = {
 	pmRequestsChanged: makeEvent<PmRequestsChanged, PmRequestsChanged>("pm-requests-changed"),
 	positionalSendingChanged: makeEvent<PositionalSendingChanged, PositionalSendingChanged>("positional-sending-changed"),
 	positionalStatusChanged: makeEvent<PositionalStatusChanged, PositionalStatusChanged>("positional-status-changed"),
+	positionalViewerUpdated: makeEvent<PositionalViewerUpdated, PositionalViewerUpdated>("positional-viewer-updated"),
+	readAloudChanged: makeEvent<ReadAloudChanged, ReadAloudChanged>("read-aloud-changed"),
+	recordingChanged: makeEvent<RecordingChanged, RecordingChanged>("recording-changed"),
+	recordingSaved: makeEvent<RecordingSaved, RecordingSaved>("recording-saved"),
 	relayChanged: makeEvent<RelayChanged, RelayChanged>("relay-changed"),
+	remoteControlNotice: makeEvent<RemoteControlNotice, RemoteControlNotice>("remote-control-notice"),
+	remoteControlState: makeEvent<RemoteControlState, RemoteControlState>("remote-control-state"),
 	screenEncoderStatusChanged: makeEvent<ScreenEncoderStatusChanged, ScreenEncoderStatusChanged>("screen-encoder-status-changed"),
 	screenSharesChanged: makeEvent<ScreenSharesChanged, ScreenSharesChanged>("screen-shares-changed"),
 	serverDenied: makeEvent<ServerDenied, ServerDenied>("server-denied"),
 	serverIdentityMissing: makeEvent<ServerIdentityMissing, ServerIdentityMissing>("server-identity-missing"),
 	serverSynced: makeEvent<ServerSynced, ServerSynced>("server-synced"),
 	syncProgress: makeEvent<SyncProgress, SyncProgress>("sync-progress"),
+	systemEchoReferenceChanged: makeEvent<SystemEchoReferenceChanged, SystemEchoReferenceChanged>("system-echo-reference-changed"),
 	talkStateChanged: makeEvent<TalkStateChanged, TalkStateChanged>("talk-state-changed"),
 	transportChanged: makeEvent<TransportChanged, TransportChanged>("transport-changed"),
 	traySettingsRequested: makeEvent<TraySettingsRequested, TraySettingsRequested>("tray-settings-requested"),
@@ -1803,6 +2049,10 @@ export type BanInput = {
 	reason: string | null,
 	/**  Seconds; 0 is permanent. Ignored when `quick` is set. */
 	duration: number,
+	/**
+	 *  Both, or the address alone, add an entry to the ban list. The certificate alone is the
+	 *  server's own ban and needs `certOnlyBan` of the target (issue #963).
+	 */
 	byCert: boolean,
 	byIp: boolean,
 	/**  Subnet length in the family of the address: 32 for a single IPv4, 128 for a single IPv6. */
@@ -2306,8 +2556,38 @@ export type ChatMessage = {
 	 *  messages received or sent here. Show "from ‹name›'s history".
 	 */
 	syncedFrom: string | null,
+	/**
+	 *  `synced_from` did not receive the message live but had it from someone else's history
+	 *  (spec 16 FR-16.52). Show "passed on by ‹name›" instead of "from ‹name›'s history".
+	 */
+	passedOn: boolean,
 	/**  The file card of a file offer (spec 07); show it instead of the plain `body` line. */
 	file: FileCard | null,
+	/**
+	 *  When the text was last edited (spec 21), RFC 3339; `null` for a message that never was.
+	 *  Show the "(edited)" marker.
+	 */
+	editedAt: string | null,
+	/**
+	 *  When the message was deleted, RFC 3339. The message is then the placeholder "Message
+	 *  deleted": `body` is empty and `file` is `null`.
+	 */
+	deletedAt: string | null,
+	/**
+	 *  Quote keys of earlier versions of the message (lower-case hex, at most 8). A reply whose
+	 *  quote has one of these keys (`quote_keys`) quotes this message (FR-21.40).
+	 */
+	quoteKeys: string[],
+	/**
+	 *  An own change that was not sent yet (FR-21.33). While an edit waits, `body` is the new
+	 *  text.
+	 */
+	pending: PendingChange | null,
+	/**
+	 *  A change another person's history passed on that the author's Mumcord has not
+	 *  confirmed yet (spec 21 FR-21.19); `null` otherwise.
+	 */
+	reported: ReportedChange | null,
 };
 
 /**  Why a chip could not be shared. */
@@ -2330,6 +2610,57 @@ export type CloseChoice = "minimizeToTray" | "quit";
 export type CloseRequested = {
 	/**  Servers connected or being connected; the dialog says how many are left (FR-2.1). */
 	connectedServers: number,
+};
+
+/**  A companion service of a server. The product names are not translated. */
+export type CompanionKind = "mumbot" | "mumpeer";
+
+/**  How the running version of a companion compares to the latest stable release. */
+export type CompanionState = 
+/**  Equal to or newer than the latest stable release (FR-18.9). */
+"upToDate" | 
+/**  A higher stable release exists. */
+"outdated" | 
+/**  The companion is there but reports no readable version (FR-18.12). */
+"unknown";
+
+/**  What an admin is told about one companion of a server. */
+export type CompanionUpdate = {
+	companion: CompanionKind,
+	state: CompanionState,
+	/**
+	 *  The running version that was compared (the oldest of several Mumbots); `null` when
+	 *  unknown. Untrusted text from the server, validated as a version number.
+	 */
+	running: string | null,
+	/**  The latest stable version; `null` for a relay without a version, which needs none. */
+	latest: string | null,
+	/**  A stable release newer than the running one is marked as a security update (FR-18.20). */
+	security: boolean,
+	/**
+	 *  The release page of the latest version, built by Mumcord (FR-18.22); open it with
+	 *  `open_link`.
+	 */
+	releaseUrl: string | null,
+	/**
+	 *  `unknown` only: the row explains what to do. `false` for a relay whose Mumbot is already
+	 *  shown as outdated, where the row only says "Unknown" (FR-18.12).
+	 */
+	hint: boolean,
+	/**
+	 *  Whether the notice lists this companion: outdated and not dismissed for this latest
+	 *  version (FR-18.13, FR-18.14).
+	 */
+	notice: boolean,
+};
+
+/**
+ *  The companion state of a server changed. `companions` is empty when there is nothing to
+ *  tell: no admin rights, no companion, update checks off, or the latest version is not known.
+ */
+export type CompanionUpdatesChanged = {
+	serverId: number,
+	companions: CompanionUpdate[],
 };
 
 export type ConnectionState = 
@@ -2371,6 +2702,45 @@ export type ConnectionStats = {
 export type Consent = 
 /**  Not asked yet. */
 "unset" | "yes" | "no";
+
+/**  One entry of the server, in the server's order. */
+export type ContextAction = {
+	/**
+	 *  Mumcord's number for the entry within the connection; pass it to
+	 *  `trigger_context_action`. A replaced entry gets a new key.
+	 */
+	key: number,
+	/**
+	 *  Untrusted plain text from the server (control and direction characters removed, at most
+	 *  100 characters). Render as text, never as HTML, and never translate it.
+	 */
+	label: string,
+	/**  Belongs in the server menu. */
+	server: boolean,
+	/**  Belongs in every channel menu of the server. */
+	channel: boolean,
+	/**  Belongs in every person menu of the server. */
+	user: boolean,
+};
+
+/**  What became of a click; the UI turns it into a toast. */
+export type ContextActionResult = "sent" | 
+/**  The entry, its place or the target no longer exists; nothing was sent. */
+"gone" | 
+/**  More than 5 clicks within 10 seconds on this server; nothing was sent. */
+"tooFast" | "notConnected";
+
+/**  What a click is aimed at. */
+export type ContextActionTarget = { kind: "server" } | { kind: "channel"; channelId: number } | { kind: "person"; session: number };
+
+/**
+ *  The server's entries changed (at most 4 times per second per server). An empty list after a
+ *  disconnect: the connection's entries are gone.
+ */
+export type ContextActionsChanged = {
+	serverId: number,
+	actions: ContextAction[],
+};
 
 /**  A chat conversation: a channel or a private chat with one person. */
 export type Conversation = { kind: "channel"; channelId: number } | 
@@ -2561,6 +2931,15 @@ export type ErrorCode =
  *  or `noCertificate`.
  */
 "camera" | 
+/**
+ *  A request about third-party Mumble plugins failed (spec 19); `message` is the reason
+ *  code, one of `MumblePluginFailure`: `notAllowed`, `disabledForRun`, `unavailable`,
+ *  `unknownPlugin`, `unknownToken`, `notDropped`, `unsupportedFile`, `fileTooLarge`,
+ *  `notAMumblePlugin`, `noVersionForThisComputer`, `invalidId`, `bundleUnreadable`,
+ *  `bundleTooLarge`, `bundleTooManyEntries`, `bundleUnsafePath`, `bundleLink`,
+ *  `bundleUnpackedTooLarge`, `bundleManifest`, `io` or `internal`.
+ */
+"mumblePlugin" | 
 /**  Unexpected internal failure. */
 "internal";
 
@@ -2734,30 +3113,94 @@ export type GameOverlayEntry = {
 	effective: Effect,
 };
 
-/**  An official Mumble game plugin found on this computer (FR-1.42b). */
+/**
+ *  An official Mumble game plugin found on this computer (FR-1.42b). Its file was only read,
+ *  never run, unless the user approved it.
+ */
 export type GamePlugin = {
-	/**  Stable identifier (the file name), as stored in the settings. */
+	/**  Stable identifier derived from the file name, as stored in the settings. */
 	id: string,
-	/**  Name the plugin reports. Plain text from a third-party library. */
-	name: string,
-	/**  Version the plugin reports. Plain text. */
+	/**
+	 *  The name the plugin reported at its first start with this file; `null` before. Plain
+	 *  text from a third-party library.
+	 */
+	name: string | null,
+	/**  The version it reported. Plain text. */
 	version: string | null,
+	fileName: string,
+	/**  The folder it was found in. */
+	folder: string,
+	folderKind: GamePluginFolderKind,
+	/**  The folder is a protected Mumble installation (FR-19.87). */
+	protected: boolean,
+	/**  Size of the file in bytes. */
+	size: number,
+	/**  The file's fingerprint: SHA-256 as 64 lower-case hex digits. */
+	sha256: string,
+	/**  How the current file was approved; `null` without an approval for it. */
+	origin: GamePluginApprovalOrigin | null,
+	/**  The approval followed an update of the protected Mumble installation in this run. */
+	updatedByInstallation: boolean,
 	enabled: boolean,
-	/**  The plugin found its game and delivers positions. */
-	active: boolean,
-	problem: GamePluginProblem | null,
+	state: GamePluginState,
 };
 
-/**  Why a listed game plugin delivers no positions. */
-export type GamePluginProblem = 
-/**  Built for a plugin interface Mumcord does not implement. */
-"incompatible" | 
-/**  The plugin failed to start. */
-"initFailed" | 
-/**  The plugin cannot work on this system. */
-"unsupported" | 
-/**  The plugin failed and is not used until it is enabled again. */
-"failed";
+/**  How the current file of a Game plugin was approved. */
+export type GamePluginApprovalOrigin = 
+/**  "You confirmed this file". */
+"confirmed" | 
+/**  "Carried over from before the update" (FR-19.100). */
+"carriedOver" | 
+/**  "Updated by your Mumble installation" (FR-19.87). */
+"followedProtectedUpdate";
+
+/**  A Game plugin file for the consent dialog (FR-19.88). Nothing of it has run. */
+export type GamePluginConsent = {
+	/**  Pass to `game_plugin_approve` or `game_plugin_consent_cancel`; valid once. */
+	token: string,
+	id: string,
+	fileName: string,
+	folder: string,
+	folderKind: GamePluginFolderKind,
+	protected: boolean,
+	size: number,
+	sha256: string,
+};
+
+/**  The kind of folder a Game plugin was found in (FR-19.83). */
+export type GamePluginFolderKind = 
+/**  Mumcord's own game plugin folder. */
+"mumcord" | 
+/**  The user's own Mumble plugin folder. */
+"userMumble" | 
+/**  The plugin folder of an installed Mumble. */
+"mumbleInstallation";
+
+/**  A Game plugin's state in the settings (spec 19 section 16.6). */
+export type GamePluginState = "off" | 
+/**  Turned on; waiting for positional audio or for its game. */
+"on" | "deliveringPositions" | 
+/**  The file has no approval yet: turning it on opens the consent dialog. */
+"needsConfirmation" | 
+/**  The file is not the one the user approved: turning it on asks again. */
+"changed" | "incompatible" | "cannotLoad" | "stoppedAfterCrash" | "notResponding" | 
+/**  Installed as a Mumble plugin (FR-19.85): never started here. */
+"managedElsewhere";
+
+/**  The Game plugins group of the settings. */
+export type GamePlugins = {
+	plugins: GamePlugin[],
+	/**  Show the one-time information line about helper processes (FR-19.103). */
+	notice: boolean,
+	/**  Mumcord was started with `--no-mumble-plugins`: no Game plugin runs (FR-19.90). */
+	disabledForRun: boolean,
+};
+
+/**
+ *  The Game plugins changed: a plugin started, stopped, found its game or lost it. Ask for
+ *  the list again.
+ */
+export type GamePluginsChanged = Record<string, never>;
 
 /**  Who made the graphics card an encoder runs on. */
 export type GpuVendor = "nvidia" | "amd" | "intel" | "unknown";
@@ -2788,12 +3231,43 @@ export type HistoryItem = {
 
 export type HistoryScope = { kind: "conversation"; serverId: number; conversation: Conversation } | { kind: "server"; serverId: number } | { kind: "all" };
 
-/**  A channel's history sync started (`running: true`) or ended with `added` new messages. */
+/**  How a channel's history sync ended (spec 16, section 5.1). */
+export type HistorySyncEnd = 
+/**  Holders have older messages still: "Load earlier messages" brings the next page. */
+"more" | 
+/**  Nobody who is connected offers anything older. */
+"exhausted" | 
+/**  The automatic history deletion of this device keeps nothing older (`limitDays`). */
+"ownLimit" | 
+/**
+ *  The history bot `limitHolder` shares nothing older on this server and nobody else
+ *  has more (its read-back limit, spec 16 FR-16.40).
+ */
+"holderLimit" | 
+/**  Every holder refused or dropped out, or the page stayed incomplete. */
+"failed";
+
+/**
+ *  A channel's history sync is running (`added` messages so far; `holder` names the person
+ *  asked first once known) or ended with `added` new messages and `end`. An end
+ *  `more` also arrives without a sync when someone connected who may hold older messages.
+ */
 export type HistorySyncStatus = {
 	serverId: number,
 	channelId: number,
 	running: boolean,
 	added: number,
+	holder: string | null,
+	/**
+	 *  The named holder is asked over a peer-to-peer link, not the slow path through the
+	 *  server (spec 16, section 5.1).
+	 */
+	fast: boolean,
+	end: HistorySyncEnd | null,
+	/**  With the end `ownLimit`: the days the automatic history deletion keeps. */
+	limitDays: number | null,
+	/**  With the end `holderLimit`: the name of the history bot whose limit was reached. */
+	limitHolder: string | null,
 };
 
 /**
@@ -2820,7 +3294,15 @@ export type HotkeyAction = { kind: "toggleMute" } | { kind: "toggleDeafen" } | {
 /**  Moves voice to the next connected server. */
 { kind: "switchVoiceServer" } | 
 /**  Moves voice to the channel at `path` (names below the root) on `serverId`. */
-{ kind: "switchChannel"; serverId: number; path: string[] } | { kind: "previousChannel" } | { kind: "toggleMemberColumn" } | { kind: "openQuickSettings" } | { kind: "openMumcord" };
+{ kind: "switchChannel"; serverId: number; path: string[] } | { kind: "previousChannel" } | { kind: "toggleMemberColumn" } | 
+/**  Switches positional audio on or off (FR-25.20). */
+{ kind: "togglePositional" } | 
+/**  Opens the positional audio viewer, or closes it when open (FR-25.22). */
+{ kind: "openPositionalViewer" } | { kind: "openQuickSettings" } | { kind: "openMumcord" } | 
+/**  Starts a call recording with the saved defaults, or stops it (FR-26.37). */
+{ kind: "toggleRecording" } | 
+/**  Stops reading aloud and empties its queue (spec 22 section 5.6). */
+{ kind: "stopReading" };
 
 export type HotkeyCheck = {
 	/**  The key in the stored form, e.g. `"Ctrl+Shift+D"`. */
@@ -3218,11 +3700,69 @@ export type LinuxDistro = {
 	idLike: string[],
 };
 
+/**
+ *  Listening to a channel ended without the user's doing: the permission or the channel is
+ *  gone. `channel_name` is untrusted plain text from the server.
+ */
+export type ListenEnded = {
+	serverId: number,
+	channelId: number,
+	channelName: string,
+};
+
+/**
+ *  After a connect the server did not take back `count` listened channels. They stay
+ *  remembered and are tried again on the next connect.
+ */
+export type ListenRestoreFailed = {
+	serverId: number,
+	count: number,
+};
+
+/**  A channel whose voices are played through listening, and its level. */
+export type ListenedChannel = {
+	channelId: number,
+	/**  0–150 in steps of 5; 0 keeps the channel listened but silent. */
+	volumePercent: number,
+	/**  "Lower while my channel talks" is on for this channel. */
+	lowerWhileTalking: boolean,
+};
+
+/**
+ *  The channels whose voices are played through listening, sorted by id; the server
+ *  confirmed each. Also sent when one's volume changed.
+ */
+export type ListenedChannelsChanged = {
+	serverId: number,
+	channels: ListenedChannel[],
+};
+
 /**  The numbers behind a load fallback, for the "Details" of the notice. */
 export type LoadDetails = {
 	encodeMs: number | null,
 	budgetMs: number | null,
 	dropped: number,
+};
+
+/**  A stored message that matches a search (spec 16 section 5.2). */
+export type LocalSearchHit = {
+	/**  The id the chat list uses, for scrolling to the message. */
+	messageId: string,
+	senderName: string,
+	senderCertHash: string | null,
+	/**  RFC 3339. */
+	sentAt: string,
+	/**  Plain text around the first match; render as text, never as HTML. */
+	excerpt: string,
+	/**  Reference key (hex) for removing remote duplicates. */
+	refKey: string,
+};
+
+export type LocalSearchPage = {
+	hits: LocalSearchHit[],
+	next: SearchCursor | null,
+	/**  `false` while the search index of older messages is still being built. */
+	indexComplete: boolean,
 };
 
 export type LogLevel = "error" | "warn" | "info" | "debug";
@@ -3302,6 +3842,31 @@ export type MediaPopoutTarget = {
 	plugin: string | null,
 };
 
+/**
+ *  What a change did to a message. Patch the message with this id in place, in every list
+ *  that shows it; a message that is not loaded needs nothing.
+ */
+export type MessageChange = {
+	messageId: string,
+	/**  The text to show: the new text while an edit waits to be sent, empty once deleted. */
+	body: string,
+	editedAt: string | null,
+	deletedAt: string | null,
+	quoteKeys: string[],
+	pending: PendingChange | null,
+	reported: ReportedChange | null,
+};
+
+/**
+ *  A stored message was edited or deleted, or its pending change moved on (spec 21): by the
+ *  user, or by its author on another device. Never notify for it and never count it as unread
+ *  (FR-21.41).
+ */
+export type MessageChanged = {
+	serverId: number,
+	change: MessageChange,
+};
+
 /**  One new message as the UI would announce it. Texts are translated and plain (no HTML). */
 export type MessageNotice = {
 	serverId: number,
@@ -3368,6 +3933,15 @@ export type MicTestPhaseChanged = {
 
 /**  A server-side moderation action on one person (issue #257). */
 export type ModerateInput = { kind: "mute"; on: boolean } | { kind: "deafen"; on: boolean } | { kind: "prioritySpeaker"; on: boolean } | { kind: "unsuppress" } | { kind: "resetComment" } | { kind: "resetAvatar" };
+
+/**  Someone else moved the own user to another channel (spec 22, FR-22.13). */
+export type MovedByOther = {
+	serverId: number,
+	/**  Who moved the user. */
+	actor: number,
+	/**  The channel the user is in now. */
+	channelId: number,
+};
 
 export type MumbleCertificate = {
 	/**  Common name; empty while locked by a password. */
@@ -3445,6 +4019,187 @@ export type MumbleLink = {
  *  answer within the query timeout. The figures are untrusted server data, shown as plain text.
  */
 export type MumbleLinkStats = { kind: "privacyOff" } | { kind: "unreachable" } | { kind: "answered"; pingMs: number; users: number; maxUsers: number; version: string };
+
+/**  An installed Mumble plugin. Every text is untrusted plain text from the plugin or its file. */
+export type MumblePlugin = {
+	/**  Stable identifier, from the library's file name (FR-19.12). */
+	id: string,
+	/**  What the plugin called itself when it last ran; `null` before its first start. */
+	reportedName: string | null,
+	/**  The name in the bundle it was installed from, if any. */
+	bundleName: string | null,
+	reportedVersion: string | null,
+	bundleVersion: string | null,
+	author: string | null,
+	description: string | null,
+	/**  The plugin interface version the plugin was built for. */
+	apiVersion: string | null,
+	fileName: string,
+	/**  Size of the library in bytes. */
+	size: number,
+	/**  The approved fingerprint: SHA-256 as 64 lower-case hex digits. */
+	sha256: string,
+	/**  `null` if the installed file is missing or not the approved one. */
+	abilities: MumblePluginAbilityList | null,
+	status: MumblePluginStatus,
+	/**  The user's switch. It stays on while the global switch keeps the plugin stopped. */
+	enabled: boolean,
+	/**  The permission switches; all off after install. */
+	permissions: MumblePluginPermissionSet,
+	/**
+	 *  The one-time confirmation of "Audio access" was shown (FR-19.51e); until then the UI
+	 *  asks before it turns the switch on.
+	 */
+	audioConfirmed: boolean,
+	/**
+	 *  Mumcord turned "Audio access" off because the plugin was too slow (FR-19.51b); stays
+	 *  until the user turns it on again.
+	 */
+	audioTooSlow: boolean,
+	/**  It runs and delivers positions for positional audio (FR-19.49). */
+	deliveringPositions: boolean,
+	/**
+	 *  The plugin says an update is available here (FR-19.57): an `https://` address of at
+	 *  most 500 characters. Untrusted plain text; Mumcord never opens or fetches it.
+	 */
+	updateUrl: string | null,
+};
+
+/**  What the approved library of a plugin can ask for (FR-19.11). */
+export type MumblePluginAbilityList = {
+	/**  Audio access: at least one of the three audio callbacks. */
+	audio: boolean,
+	keyboard: boolean,
+	positional: boolean,
+	pluginMessages: boolean,
+	selfReportedUpdates: boolean,
+};
+
+/**
+ *  Why a request about Mumble plugins failed. It travels as the `message` of an error with
+ *  the code `mumblePlugin`; the UI has a text for each.
+ */
+export type MumblePluginFailure = 
+/**  The setting `mumblePluginsAllowed` is off. */
+"notAllowed" | 
+/**  This run was started with `--no-mumble-plugins`. */
+"disabledForRun" | 
+/**  The Mumble plugins could not be opened at the start of Mumcord, or are still opening. */
+"unavailable" | 
+/**  No plugin with this id is installed. */
+"unknownPlugin" | 
+/**  The inspected file is no longer waiting for a decision; inspect it again. */
+"unknownToken" | 
+/**  The path is not one the user just dropped onto the window. */
+"notDropped" | 
+/**  Neither a `.mumble_plugin` bundle nor a library of this system. */
+"unsupportedFile" | "fileTooLarge" | 
+/**  A library without the functions every Mumble plugin has (FR-19.10). */
+"notAMumblePlugin" | 
+/**  The bundle has no library for this system and processor (FR-19.9). */
+"noVersionForThisComputer" | 
+/**  The file name gives no usable plugin id; renaming the file helps. */
+"invalidId" | 
+/**  The bundle was refused (FR-19.8): it is not a readable zip file. */
+"bundleUnreadable" | "bundleTooLarge" | "bundleTooManyEntries" | 
+/**  A file in the bundle has a path that could leave it. */
+"bundleUnsafePath" | "bundleLink" | "bundleUnpackedTooLarge" | 
+/**  `manifest.xml` is missing or not valid. */
+"bundleManifest" | 
+/**  Reading or writing a plugin file failed. */
+"io" | "internal";
+
+/**
+ *  An inspected plugin file for the consent dialog (FR-19.21). Nothing of it has run. Untrusted
+ *  plain text, like [`MumblePlugin`].
+ */
+export type MumblePluginInstallCandidate = {
+	/**  Names this file in `mumble_plugins_install` and `mumble_plugins_cancel`; valid once. */
+	token: string,
+	id: string,
+	/**  The bundle's name, else the file name. */
+	displayName: string,
+	fileName: string,
+	bundleVersion: string | null,
+	/**  Size of the library in bytes. */
+	size: number,
+	/**  The fingerprint the user is asked to approve: SHA-256 as 64 lower-case hex digits. */
+	sha256: string,
+	abilities: MumblePluginAbilityList,
+	/**  Set if a plugin with this id is installed; approving replaces it. */
+	replaces: MumblePluginReplaced | null,
+};
+
+/**  One switch of [`MumblePluginPermissionSet`]. */
+export type MumblePluginPermissionKind = "act" | "messages" | "keyboard" | "positional" | "audio";
+
+/**  The per-plugin switches of phases B and C (spec 19, section 3). */
+export type MumblePluginPermissionSet = {
+	/**  "Act for me": actions on the user's behalf and changed settings. */
+	act: boolean,
+	/**  "Plugin messages": sending and receiving plugin data. */
+	messages: boolean,
+	/**  "Keyboard": key presses and releases. */
+	keyboard: boolean,
+	/**  "Positional data": a game's position for positional audio. */
+	positional: boolean,
+	/**  "Audio access": the microphone, every voice and the final mix (phase C). */
+	audio: boolean,
+};
+
+/**  The installed plugin an inspected file would replace. */
+export type MumblePluginReplaced = {
+	/**  The version the installed plugin reported when it last ran, else its bundle's. */
+	version: string | null,
+	/**  The fingerprint approved so far. */
+	sha256: string,
+};
+
+/**  The state of an installed Mumble plugin (spec 19, section 5). */
+export type MumblePluginStatus = "off" | "starting" | "running" | 
+/**  Built for a plugin interface version Mumcord does not offer. */
+"incompatible" | 
+/**
+ *  Its library is missing, could not be loaded or refused to start; also when this
+ *  installation of Mumcord lacks the program that runs Mumble plugins.
+ */
+"cannotLoad" | "stoppedAfterCrash" | "notResponding" | 
+/**
+ *  The installed file is not the one the user approved (FR-19.52); `mumble_plugins_approve_changed`
+ *  starts the review.
+ */
+"changed";
+
+/**
+ *  `mumble-plugins://changed`: the list of Mumble plugins or the state of one changed, e.g. a
+ *  plugin started, crashed or stopped answering; reload `mumble_plugins_list`.
+ */
+export type MumblePluginsChanged = Record<string, never>;
+
+/**  What the "Mumble plugins" group of the settings shows. */
+export type MumblePluginsOverview = {
+	/**  The setting `mumblePluginsAllowed`. */
+	allowed: boolean,
+	/**
+	 *  This run was started with `--no-mumble-plugins`: nothing runs and nothing can be
+	 *  installed or switched on until Mumcord is started without it (FR-19.4).
+	 */
+	disabledForRun: boolean,
+	/**  Ordered by id. */
+	plugins: MumblePlugin[],
+	/**
+	 *  Whether Mumcord can tell Mumble plugins about key presses on this system (FR-19.47).
+	 *  Mumcord's global shortcuts only report the keys bound to them, so no system has a
+	 *  source for every key yet and "Keyboard" shows "Not available on this system".
+	 */
+	keyboardAvailable: boolean,
+};
+
+/**
+ *  A Mumble plugin with "Act for me" changed Mumcord's settings (FR-19.48); the settings page
+ *  reads them again.
+ */
+export type MumblePluginsSettingsChanged = Record<string, never>;
 
 /**  Why Mumble's push-to-talk shortcut cannot be used in Mumcord. */
 export type MumblePttIssue = "modifierOnly" | "tooManyKeys" | "unknown";
@@ -3711,6 +4466,30 @@ export type PasswordView = { kind: "none" } | { kind: "set"; password: string } 
 /**  The Join rules are more than a password; they are edited under Permissions. */
 { kind: "custom" };
 
+/**  An own edit or deletion that was not sent yet (spec 21, section 4.6). */
+export type PendingChange = {
+	kind: PendingChangeKind,
+	state: PendingChangeState,
+	/**  Why the server refused the change; `null` unless `state` is `refused`. */
+	error: ErrorCode | null,
+};
+
+/**  What an own change that was not sent yet does. */
+export type PendingChangeKind = "edit" | "delete";
+
+/**  Where an own change that was not sent yet stands. */
+export type PendingChangeState = 
+/**  It waits for the connection to the server and is sent without a click. */
+"waiting" | 
+/**  The server refused it; `error` says why. "Retry" sends it again. */
+"refused" | 
+/**
+ *  An edit that was not sent within 24 hours (FR-21.35): `body` is the original text again.
+ *  Show "This edit was not sent in time. Others see the original text." until the user
+ *  dismisses it with `message_change_discard`.
+ */
+"expired";
+
 /**  What an action on a person produced: the server's answer, or nothing within 5 s (FR-10.59). */
 export type PersonAction = "confirmed" | "unconfirmed";
 
@@ -3741,6 +4520,8 @@ export type PersonTarget = {
 	/**  The rights in the root channel, which decide what the menu offers at all (FR-10.1, FR-10.2). */
 	canKick: boolean,
 	canBan: boolean,
+	/**  True on Mumble 1.6 and newer, where a ban can cover the certificate alone (issue #963). */
+	certOnlyBan: boolean,
 };
 
 /**  A transfer on show. */
@@ -4557,6 +5338,51 @@ export type PmRequestsChanged = {
 /**  "Private messages from" (issue #141). */
 export type PmRule = "everyone" | "friendsOnly" | "nobody";
 
+/**  Whether a person is 2 m or more above or below the listener (FR-25.4). */
+export type PositionalHeight = "level" | "above" | "below";
+
+/**  The own raw game data for "Details" (FR-25.10). Shown only to the user. */
+export type PositionalOwn = {
+	avatar: PositionalPose,
+	camera: PositionalPose,
+	/**  Plain text. */
+	context: string,
+	/**  Plain text. */
+	identity: string,
+};
+
+/**  A person whose voice is placed around the user (FR-25.4–FR-25.7). Distances in metres. */
+export type PositionalPerson = {
+	session: number,
+	/**  Plain text from the server. */
+	name: string,
+	/**  To the right of the view (negative: left); the "Facing up" map. */
+	side: number | null,
+	/**  In the view direction (negative: behind); the "Facing up" map. */
+	ahead: number | null,
+	/**  Along the game's X axis; the "North up" map. */
+	east: number | null,
+	/**  Along the game's Z axis; the "North up" map. */
+	north: number | null,
+	distance: number | null,
+	sector: PositionalSector,
+	height: PositionalHeight,
+	/**  At most the maximum distance away: drawn on the map. */
+	inRange: boolean,
+	secondsSinceHeard: number,
+	/**  Heard more than 3 seconds ago: drawn faded with "Last heard". */
+	stale: boolean,
+};
+
+/**  Position and view direction (x, y, z) of the own avatar or camera. */
+export type PositionalPose = {
+	position: [(number | null), (number | null), (number | null)],
+	front: [(number | null), (number | null), (number | null)],
+};
+
+/**  Direction of a person seen from the listener, in eight 45° sectors (FR-25.4). */
+export type PositionalSector = "ahead" | "aheadRight" | "right" | "behindRight" | "behind" | "behindLeft" | "left" | "aheadLeft";
+
 /**
  *  A person (or the user, with the own session) started or stopped sending positions: show or
  *  hide the "3D" icon. Forget all on a new `serverSynced` and when a person leaves.
@@ -4578,6 +5404,8 @@ export type PositionalSettings = {
 	 *  on save.
 	 */
 	maxDistance: number | null,
+	/**  How the viewer turns its map (FR-25.9); default `facingUp`. */
+	viewerOrientation: ViewerOrientation,
 };
 
 /**  What the settings show (FR-1.43) and who gets the "3D" icon (FR-1.72). */
@@ -4600,6 +5428,34 @@ export type PositionalStatus = {
  */
 export type PositionalStatusChanged = {
 	status: PositionalStatus,
+};
+
+/**  What the positional audio viewer shows (spec 25). */
+export type PositionalViewer = {
+	enabled: boolean,
+	/**  As in `PositionalStatus`; `null` while no game delivers positions. */
+	source: string | null,
+	game: string | null,
+	/**  A voice server is connected. */
+	connected: boolean,
+	minDistance: number | null,
+	maxDistance: number | null,
+	/**
+	 *  The view direction in radians clockwise from the game's forward axis; `null` without a
+	 *  game.
+	 */
+	heading: number | null,
+	own: PositionalOwn | null,
+	/**  Alphabetical, people out of range last. */
+	people: PositionalPerson[],
+};
+
+/**
+ *  The open viewer's snapshot changed; at most 10 per second, only while it is open
+ *  (FR-25.16).
+ */
+export type PositionalViewerUpdated = {
+	viewer: PositionalViewer,
 };
 
 /**  How the share would reach its viewers, for the start dialog's "Viewers get" line. */
@@ -4707,6 +5563,137 @@ export type QualityChoice = {
 	fps: ScreenFps,
 	optimize: ScreenOptimize,
 	uploadLimit: ScreenUploadLimit,
+};
+
+/**
+ *  A quote as a reply carries it: the quoted person's name and the quote text exactly as
+ *  `reply.ts` builds it.
+ */
+export type QuoteRef = {
+	name: string,
+	snippet: string,
+};
+
+/**  Whether the system can speak (section 5.4). */
+export type ReadAloudAvailability = 
+/**  Not checked yet. */
+"unknown" | "available" | "notInstalled" | "noVoice" | "notResponding";
+
+/**  The reader's status changed. */
+export type ReadAloudChanged = {
+	status: ReadAloudStatus,
+};
+
+export type ReadAloudCheck = {
+	status: ReadAloudStatus,
+	/**  Sorted by language and name; empty while unavailable. */
+	voices: SpeechVoice[],
+	/**  A screen reader is running, as far as the system says (FR-22.45). */
+	screenReader: boolean,
+};
+
+/**  One line to read, built by the UI. */
+export type ReadAloudLine = {
+	serverId: number | null,
+	/**  Stable key of the sender (certificate hash or name) for the per-person limits. */
+	sender: string | null,
+	/**  Names contained in `line`; the engine limits them again. */
+	names: string[],
+	line: string,
+	/**
+	 *  The chat message's key, reported back in the status while it waits or is spoken;
+	 *  `null` for events.
+	 */
+	id: string | null,
+	/**  Joins and leaves: the translated line that replaces them in a burst (FR-22.34). */
+	burst: string | null,
+};
+
+/**  The "Read aloud" card (spec 22 section 7). */
+export type ReadAloudSettings = {
+	enabled: boolean,
+	channelChat: boolean,
+	privateMessages: boolean,
+	mentionsOnly: boolean,
+	joins: boolean,
+	shares: boolean,
+	systemMessages: boolean,
+	/**  The system's voice identifier; `null` is the system default. */
+	voice: string | null,
+	/**  50–200 (0.5× to 2.0×). */
+	speedPercent: number,
+	/**  0–100. */
+	volumePercent: number,
+	senderName: boolean,
+	shortenLong: boolean,
+};
+
+/**  Why read aloud is on but quiet (FR-22.50). */
+export type ReadAloudSilenced = "doNotDisturb" | "deafened";
+
+export type ReadAloudStatus = {
+	availability: ReadAloudAvailability,
+	silenced: ReadAloudSilenced | null,
+	/**  The `id` of the line being spoken, when it is a chat message (section 5.3). */
+	speaking: string | null,
+	/**  The `id`s of the waiting lines in the order they will be spoken; `null` for events. */
+	waiting: (string | null)[],
+};
+
+/**  A recording runs (sent on change and once per second); `status` is `null` when none runs. */
+export type RecordingChanged = {
+	status: RecordingStatus | null,
+};
+
+/**  Why a recording ended. */
+export type RecordingEnd = { kind: "stopped" } | 
+/**  "The recording stopped because the drive is almost full. It was saved." */
+{ kind: "lowSpace" } | 
+/**  "The recording stopped: {reason}. The part recorded so far is in the folder." */
+{ kind: "writeError"; reason: string } | 
+/**  "The server does not allow recording. The recording so far was saved." */
+{ kind: "serverRefused" };
+
+/**  File format of call recordings (spec 26). */
+export type RecordingFormat = "opus" | "wav";
+
+/**  What a call recording writes (spec 26). */
+export type RecordingMode = "mixed" | "perPerson";
+
+/**  A recording ended and was saved (FR-26.35). */
+export type RecordingSaved = {
+	end: RecordingEnd,
+	/**  Name of the folder the file (or the per-person folder) is in, for "Saved to {folder}". */
+	folderName: string,
+	channel: string,
+	durationMs: number | null,
+	bytes: number | null,
+	files: number,
+	/**  One file per person: `files` counts people, not WAV parts. */
+	perPerson: boolean,
+	/**  Some audio could not be saved because the drive was too slow. */
+	lostAudio: boolean,
+};
+
+/**  Why a recording did not start; the UI shows the matching message. */
+export type RecordingStartFailure = { kind: "notInVoice" } | 
+/**  "This server does not allow recording." */
+{ kind: "notAllowed" } | { kind: "alreadyRecording" } | 
+/**  "Not enough free space in the recordings folder." */
+{ kind: "lowSpace" } | 
+/**  The folder cannot be created or written; shown under the folder field (FR-26.38). */
+{ kind: "folder"; reason: string };
+
+export type RecordingStatus = {
+	/**  Milliseconds since the start (fits a number for 285 000 years). */
+	elapsedMs: number | null,
+	bytes: number | null,
+	/**  "Some audio could not be saved: the drive is too slow." stays until the end. */
+	slowDisk: boolean,
+	/**  "Reconnecting…": the connection is lost, the recording continues. */
+	reconnecting: boolean,
+	/**  "Too many people: only the first 32 are recorded separately." stays until the end. */
+	tooManyPeople: boolean,
 };
 
 /**
@@ -4847,6 +5834,83 @@ export type ReleaseNote = {
 	changes: string,
 };
 
+/**  A passive notice about something a remote command did (FR-23.37, FR-23.29). */
+export type RemoteControlNotice = {
+	kind: RemoteNoticeKind,
+	/**  The safety limit that ended the hold, in milliseconds (`talkLimit` only). */
+	limitMs: number | null,
+};
+
+export type RemoteControlState = {
+	/**
+	 *  "Command line: ready": the control channel is open. False while remote control is off
+	 *  or the channel could not be created.
+	 */
+	commandLineReady: boolean,
+	/**
+	 *  "D-Bus: ready": the D-Bus name is owned. `None` where there is no D-Bus (Windows, macOS),
+	 *  so the window leaves that part out.
+	 */
+	dbusReady: boolean | null,
+	/**  Push-to-talk is held by a remote command right now (the "Remote" marker, FR-23.37). */
+	talkHeld: boolean,
+};
+
+export type RemoteNoticeKind = 
+/**  "Microphone unmuted by a remote command". */
+"unmuted" | 
+/**  "Undeafened by a remote command". */
+"undeafened" | 
+/**  "Remote push-to-talk was stopped after {duration}". */
+"talkLimit";
+
+export type RemoteSearchHit = {
+	refKey: string,
+	/**  RFC 3339. */
+	sentAt: string,
+	/**  Unix ms, to load the context and to page. */
+	sentAtMs: number | null,
+	senderName: string,
+	senderCertHash: string | null,
+	/**  Plain text; render as text. */
+	excerpt: string,
+};
+
+export type RemoteSearchOutcome = { kind: "hits"; hits: RemoteSearchHit[]; more: boolean } | { kind: "refused" } | { kind: "timeout" };
+
+export type RemoteSearchResult = {
+	holder: SearchHolder,
+	/**  Answered over plugin data (slower). */
+	slow: boolean,
+	outcome: RemoteSearchOutcome,
+};
+
+/**  A recording that was interrupted by a crash and has been repaired (FR-26.29). */
+export type RepairedRecording = {
+	/**  Local start time, e.g. `2026-12-03 14:05`. */
+	started: string,
+};
+
+/**  A change passed on by someone else's history that the author has not confirmed yet. */
+export type ReportedChange = {
+	kind: ReportedChangeKind,
+	/**  Display name of the person whose history passed it on. */
+	by: string,
+};
+
+/**  What a change passed on by someone else's history did (spec 21 FR-21.19). */
+export type ReportedChangeKind = 
+/**
+ *  The message is hidden: it shows as deleted (`deletedAt` is set, `body` is empty), and
+ *  "Show message" (`message_show_reported`) brings it back.
+ */
+"deletion" | 
+/**
+ *  The message was edited while the user was away; it still shows the text the user
+ *  received, with the "(edited)" marker.
+ */
+"edit";
+
 /**  What the Add dialog shows before the user confirms (FR-6.74). */
 export type RepositoryPreview = {
 	url: string,
@@ -4874,6 +5938,8 @@ export type RepositoryView = {
 	/**  Plugins installed from this repository. */
 	installedPlugins: number,
 };
+
+export type Result<T, E> = ({ Ok: T }) & { Err?: never } | ({ Err: E }) & { Ok?: never };
 
 /**  A Mumble permission, as named in a refusal (#248). */
 export type Right = "write" | "traverse" | "enter" | "speak" | "muteDeafen" | "move" | "makeChannel" | "linkChannel" | "whisper" | "textMessage" | "makeTempChannel" | "listen" | "kick" | "ban" | "register" | "selfRegister" | "resetUserContent";
@@ -5009,6 +6075,29 @@ export type ScreenSharesChanged = {
 /**  Own upload limit in Mbit/s. */
 export type ScreenUploadLimit = "auto" | "2" | "5" | "10" | "20";
 
+/**  A message around a remote hit: sanitized HTML, shown read-only, never stored. */
+export type SearchContextMessage = {
+	senderName: string,
+	senderCertHash: string | null,
+	/**  RFC 3339. */
+	sentAt: string,
+	body: string,
+	hit: boolean,
+};
+
+/**  Where the next page of local hits starts. */
+export type SearchCursor = {
+	/**  Unix ms; f64 so it fits a JavaScript number exactly. */
+	sentAt: number | null,
+	id: number | null,
+};
+
+/**  A history bot a remote search asks. */
+export type SearchHolder = {
+	session: number,
+	name: string,
+};
+
 /**  The running transfer of an own share. */
 export type SendingTo = {
 	recipient: string,
@@ -5068,6 +6157,7 @@ export type ServerInfo = {
 	allowHtml: boolean,
 	maxBandwidth: number | null,
 	maxUsers: number | null,
+	/**  False only when the server forbids recording; servers that do not say allow it (FR-26.4). */
 	recordingAllowed: boolean,
 	serverLabel: string | null,
 	serverAddress: string | null,
@@ -5109,6 +6199,8 @@ export type ServerSnapshot = {
 	channels: ChannelInfo[],
 	users: User[],
 	followedChannelIds: number[],
+	/**  Channels whose voices are played through listening (spec 17). */
+	listenedChannels: ListenedChannel[],
 	unread: UnreadCount[],
 	/**  Self-muted and deafened by a fresh connect, until an explicit join or undeafen. */
 	readOnly: boolean,
@@ -5178,6 +6270,11 @@ export type Settings = {
 	/**  Selected noise suppression (default Standard). */
 	noiseSuppressionBackend: NoiseBackend,
 	echoCancellation: boolean,
+	/**
+	 *  Also remove the sound of other applications from the microphone (specs/20; default
+	 *  off). Needs `echoCancellation`; see `systemEchoReferenceStatus` for whether it works.
+	 */
+	systemEchoReference: boolean,
 	autoGain: boolean,
 	/**  Manual microphone gain in percent, 0–200 (default 100). */
 	inputGainPercent: number,
@@ -5203,9 +6300,16 @@ export type Settings = {
 	videoDucking: boolean,
 	/**  The lowered level while people talk, 10–80 % (default 30). */
 	videoDuckingPercent: number,
+	/**
+	 *  Level listened channels drop to while the own channel talks, 10–80 % of their own
+	 *  volume (default 30, spec 17).
+	 */
+	listenDuckingPercent: number,
 	/**  "Sound theme: Classic / Rich" (default classic, #339). */
 	soundTheme: SoundTheme,
 	sounds: SoundSettings,
+	/**  Read aloud (spec 22). */
+	readAloud: ReadAloudSettings,
 	/**  "Notifications: In-app / Desktop / Both / Off" (default both, FR-1.48c). */
 	notifications: NotificationMode,
 	/**  Activity events that notify (#597). */
@@ -5228,6 +6332,17 @@ export type Settings = {
 	autostart: boolean,
 	/**  "Start minimized": a start at login goes straight to the tray (default on). */
 	startMinimized: boolean,
+	/**
+	 *  "Allow remote control" (default off, spec 23): other programs of this user on this
+	 *  computer may send commands; while off nothing listens.
+	 */
+	remoteControl: boolean,
+	/**  "Allow remote commands to open the microphone" (default off, FR-23.8). */
+	remoteControlMicrophone: boolean,
+	/**  "Stop remote push-to-talk after": 30, 60, 120, 300 or 600 seconds (default 120). */
+	remoteTalkLimitSecs: number,
+	/**  "Show a notice when a remote command opens the microphone" (default on). */
+	remoteControlNotice: boolean,
 	/**  "Connect muted until I join a channel" (default on; QA.22). */
 	connectMuted: boolean,
 	/**
@@ -5291,6 +6406,8 @@ export type Settings = {
 	pluginRegistryCache: boolean,
 	/**  Developer mode (dev folders, local HTTP repositories). */
 	developerMode: boolean,
+	/**  Third-party Mumble plugins may be installed and run (spec 19, FR-19.1). Default off. */
+	mumblePluginsAllowed: boolean,
 	/**  Id of the app theme: a built-in preset or one of `customThemes` (FR-2.14). */
 	appThemeId: string,
 	customThemes: ThemeRecord[],
@@ -5382,6 +6499,19 @@ export type Settings = {
 	cameraStripPosition: CameraStripPosition,
 	/**  Global camera hotkey (FR-8.20); `None` is unset. */
 	cameraHotkey: string | null,
+	/**  One mixed file or one file per person (FR-26.13, FR-26.14). */
+	recordingMode: RecordingMode,
+	recordingFormat: RecordingFormat,
+	/**
+	 *  Folder for call recordings; `None` is the default folder (FR-26.19). Read-only here:
+	 *  only `recording_folder_choose` changes it, so a script in the page cannot point
+	 *  recordings somewhere else.
+	 */
+	recordingFolder: string | null,
+	/**  "Ask before each recording" (FR-26.32). */
+	recordingAskBeforeStart: boolean,
+	/**  The one-time consent notice was confirmed (FR-26.33). */
+	recordingNoticeConfirmed: boolean,
 };
 
 /**  The setup style chosen in the setup wizard (issue #159): one of the three presets or Custom. */
@@ -5553,6 +6683,14 @@ export type SoundUnavailableReason =
  */
 "platform";
 
+/**  One voice the system offers. */
+export type SpeechVoice = {
+	id: string,
+	name: string,
+	/**  BCP 47 tag such as "en-US"; empty when the system does not say. */
+	language: string,
+};
+
 export type StageActivityKind = 
 /**  "<name> started <plugin> · Join". */
 "activity" | 
@@ -5625,6 +6763,36 @@ export type SystemDnd = {
 	desktop: string | null,
 	/**  Whether the system's Do Not Disturb is on; `null` when it can't be read. */
 	on: boolean | null,
+};
+
+/**
+ *  The capture behind "Also remove other apps' sound" started, stopped working or recovered.
+ *  Changes of the settings it depends on are not announced: ask again after saving them.
+ */
+export type SystemEchoReferenceChanged = {
+	status: SystemEchoReferenceStatus,
+};
+
+/**  Why "Also remove other apps' sound" cannot be used. */
+export type SystemEchoReferenceReason = "no_pipewire" | "os_too_old" | "unsupported_platform" | "low_latency" | "echo_cancellation_off";
+
+/**  How "Also remove other apps' sound" is doing (specs/20, FR-20.13). */
+export type SystemEchoReferenceState = 
+/**  Switched off, or switched on and not started yet (not connected, or just starting). */
+"off" | 
+/**  The system sound is being removed from the microphone. */
+"active" | 
+/**  Switched on, but the capture does not work; only Mumcord's own sound is removed. */
+"fallback" | 
+/**  The system has not allowed the capture (macOS). */
+"permission_needed" | 
+/**  It cannot work here or with the current settings; see `reason`. */
+"unavailable";
+
+export type SystemEchoReferenceStatus = {
+	state: SystemEchoReferenceState,
+	/**  Set exactly when `state` is `unavailable`. */
+	reason: SystemEchoReferenceReason | null,
 };
 
 export type TalkMode = "voiceActivation" | "pushToTalk" | "continuous";
@@ -5810,6 +6978,8 @@ export type User = {
 	suppressed: boolean,
 	/**  Heard over everyone else in the channel, set by an admin (issue #257). */
 	prioritySpeaker: boolean,
+	/**  Records the conversation, as their client announced to the server (FR-26.39). */
+	recording: boolean,
 	/**  Channels this person listens to (ear icon). */
 	listeningChannelIds: number[],
 	hasAvatar: boolean,
@@ -5923,6 +7093,13 @@ export type VideoEmbed = {
 };
 
 export type VideoSite = "youtube" | "twitch";
+
+/**  Map orientation of the positional audio viewer (FR-25.9). */
+export type ViewerOrientation = 
+/**  The map turns with the view: ahead is always up. */
+"facingUp" | 
+/**  The game's forward axis is up; the view cone turns. */
+"northUp";
 
 /**  How the share reaches one viewer (viewer list, FR-7.52). */
 export type ViewerPath = "direct" | "relay" | "broadcast";

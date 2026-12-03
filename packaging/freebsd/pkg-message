@@ -1,3 +1,7 @@
+Mumcord 0.11.0 and newer need a processor with SSE4.2 (the x86-64-v2 level):
+Intel Core i from 2008 on, AMD from Bulldozer (2011) on. On an older processor
+Mumcord stops with "Illegal instruction".
+
 Mumcord on FreeBSD uses the graphics driver that is loaded.
 
 Intel graphics (Comet Lake, and other Gen9/Gen12 chips) need drm-66-kmod:
@@ -25,3 +29,12 @@ policy and the user in its realtime group:
 
 Without that Mumcord plays at normal priority, which is fine until the CPU is
 fully loaded.
+
+Read aloud (Settings → Chat & Notifications) speaks new messages with a system
+voice through Speech Dispatcher. It is optional and off by default; to use it,
+install the service and a voice:
+
+    pkg install speech-dispatcher espeak-ng
+
+Without them Mumcord works as usual and the Read aloud switch says what is
+missing.

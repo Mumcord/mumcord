@@ -94,7 +94,7 @@ export function UpdateModeRow(props: {
           <span id={titleId}>{t("updates.mode")}</span>
           <InfoTip
             label={t("moreInfo", { topic: t("updates.mode") })}
-            text={t("updates.modeHint")}
+            text={`${t("updates.modeHint")} ${t("updates.companionsHint")}`}
           />
         </p>
         {!props.canInstall && (

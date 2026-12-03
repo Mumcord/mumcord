@@ -1,0 +1,21 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, privát: {{text}}",
+  "sentImage": "{{name}} képet küldött.",
+  "sentFile": "{{name}} fájlt küldött.",
+  "image": "kép",
+  "link": "hivatkozás",
+  "andMore": "… és még több.",
+  "test": "Így olvassa fel a Mumcord az üzeneteket.",
+  "joined": "{{name}} csatlakozott.",
+  "left": "{{name}} kilépett.",
+  "burst": "Többen csatlakoztak vagy kiléptek.",
+  "screenShare": "{{name}} képernyőmegosztást indított.",
+  "watchParty": "{{name}} közös nézést indított.",
+  "serverMessage": "Szerverüzenet: {{text}}",
+  "moved": "Áthelyeztek ide: {{channel}}.",
+  "kicked": "Kirúgtak innen: {{server}}.",
+  "banned": "Kitiltottak innen: {{server}}.",
+  "connectionLost": "Megszakadt a kapcsolat ezzel: {{server}}.",
+  "connectionBack": "Újra kapcsolódva ehhez: {{server}}."
+}

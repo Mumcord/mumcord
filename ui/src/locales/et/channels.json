@@ -34,8 +34,10 @@
     "suppressed": "summutatud (ei saa siin rääkida)",
     "localMuted": "sinu jaoks vaigistatud",
     "unregistered": "registreerimata",
-    "prioritySpeaker": "eelisrääkija"
+    "prioritySpeaker": "eelisrääkija",
+    "recording": "salvestab"
   },
+  "recMark": "REC",
   "mumcordBadge": "Kasutab Mumcordi",
   "botBadge": "Bot",
   "bots": {
@@ -62,7 +64,8 @@
     "nowGaming": "Mängib: {{game}}",
     "weakConnection": "Nõrk ühendus – kõrge ping või pakettide kadu",
     "positional": "Positsiooniheli on aktiivne",
-    "prioritySpeaker": "Eelisrääkija – kostab teistest üle"
+    "prioritySpeaker": "Eelisrääkija – kostab teistest üle",
+    "recording": "Salvestamine"
   },
   "announce": {
     "joined": "{{name}} liitus sinu kanaliga",

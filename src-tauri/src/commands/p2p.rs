@@ -234,8 +234,12 @@ impl From<peer::RelayUse> for RelayUse {
     fn from(u: peer::RelayUse) -> Self {
         match u {
             peer::RelayUse::Images => Self::Images,
-            // Plugin data has no UI variant until the plugin host lands (spec 09, R3a).
-            peer::RelayUse::Files | peer::RelayUse::PluginData => Self::Files,
+            // Plugin data has no UI variant until the plugin host lands (spec 09, R3a), and
+            // history sync shows no relay reason of its own: it falls back to plugin data
+            // silently (spec 16 FR-16.10, FR-16.13).
+            peer::RelayUse::Files | peer::RelayUse::PluginData | peer::RelayUse::History => {
+                Self::Files
+            }
             peer::RelayUse::Camera => Self::Cameras,
             peer::RelayUse::ScreenShare => Self::ScreenShare,
         }

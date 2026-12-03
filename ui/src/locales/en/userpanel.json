@@ -84,6 +84,8 @@
     "label": "Quick settings",
     "positional": "Positional audio",
     "positionalHint": "Voices placed in 3D around you",
+    "positionalViewer": "Positional audio viewer",
+    "positionalViewerHint": "See where the people you hear are around you",
     "offerImages": "Offer full-size images",
     "offerImagesHint": "Let others load your original images",
     "loadImages": "Load full-size images",
@@ -91,6 +93,10 @@
     "dnd": "Do Not Disturb",
     "dndHint": "Silences notification sounds and banners",
     "dndSystemHint": "On through your desktop's Do Not Disturb",
+    "readAloud": "Read aloud",
+    "readAloudHint": "Reads new messages and events",
+    "readAloudDnd": "Silent while Do Not Disturb is on",
+    "readAloudDeafened": "Silent while you are deafened",
     "privateMessages": "Messages from",
     "pm_everyone": "Everyone",
     "pm_friendsOnly": "Friends",
@@ -203,5 +209,9 @@
     "meterImages": "Size with images",
     "meterTextTip": "Server limit for text (message_length)",
     "meterImageTip": "Server limit for messages with images (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Remote",
+    "spoken": "Push-to-talk is held by a remote command"
   }
 }

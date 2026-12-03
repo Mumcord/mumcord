@@ -206,6 +206,12 @@ function fallbackServer(): number | null {
 
 function reportShown(): void {
   for (const listener of changeListeners) listener({ kind: "shown" }, state);
+  // The server the window shows is the "active server" of third-party Mumble plugins (spec 19).
+  void getApi()
+    .mumblePluginsSelectServer(shownServer)
+    .catch((error: unknown) => {
+      console.error("telling the Mumble plugins the shown server failed", error);
+    });
 }
 
 /**

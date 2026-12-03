@@ -7,6 +7,7 @@ import { MovePeopleDialogHost } from "../features/channels/MovePeopleDialog";
 import { NotificationsHost } from "../features/notifications";
 import { ChatRequestDialogHost, RevokeConsentDialogHost } from "../features/requests";
 import { BlockDialogHost } from "../features/blocking";
+import { DeleteDialogHost } from "../features/chat";
 import { CameraPreviewHost } from "../features/camera/preview";
 import { TraySync } from "../features/tray";
 import { GlobalHotkeys } from "../features/hotkeys";
@@ -34,6 +35,7 @@ import { WindowLookShare } from "../features/licences/WindowLookShare";
 import { useServerBrowserOpen } from "../features/serverbrowser";
 import { LazyBoundary } from "../components/LazyBoundary";
 import { useServerTheme } from "./useServerTheme";
+import { useContextActionsListener } from "../features/contextactions";
 import { useView } from "./view";
 import { ViewProvider } from "./ViewProvider";
 import { hideStartScreen } from "./startScreen";
@@ -67,6 +69,7 @@ function MainScreen() {
     };
   }, [openSettings]);
   useServerTheme();
+  useContextActionsListener();
   useDevToolsCapture();
   const devTools = useDevToolsUnlocked();
   const previewing = useThemePreviewing();
@@ -113,6 +116,7 @@ function MainScreen() {
       {overlay === null && <ChatRequestDialogHost />}
       {overlay === null && <RevokeConsentDialogHost />}
       {overlay === null && <BlockDialogHost />}
+      {overlay === null && <DeleteDialogHost />}
       {/* Also above Settings: the camera hotkey may open it from anywhere (FR-8.20). */}
       <CameraPreviewHost />
       {overlay === null && (

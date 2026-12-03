@@ -98,6 +98,16 @@ pub fn encode_delay() -> Option<Duration> {
     parse_millis(var("MUMCORD_TEST_ENCODE_DELAY_MS")?.as_str())
 }
 
+/// Free space in bytes the recordings folder pretends to have (AC-26.18).
+pub fn recording_free_space() -> Option<u64> {
+    parse_number(var("MUMCORD_RECORDING_FREE_SPACE")?.as_str())
+}
+
+/// Delay of every write of the recording writer, to simulate a slow disk (AC-26.19).
+pub fn recording_write_delay() -> Option<Duration> {
+    parse_millis(var("MUMCORD_RECORDING_WRITE_DELAY_MS")?.as_str())
+}
+
 /// Pretend the machine runs on battery (AC-7.40).
 pub fn on_battery() -> bool {
     flag("MUMCORD_TEST_ON_BATTERY")

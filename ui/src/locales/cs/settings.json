@@ -18,7 +18,8 @@
     "hotkeys": "Klávesové zkratky",
     "plugins": "Pluginy",
     "screenSharing": "Sdílení obrazovky",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Nahrávání"
   },
   "sectionDescriptions": {
     "general": "Spuštění, jazyk, aktualizace a přístupnost.",
@@ -33,7 +34,8 @@
     "about": "Verze, podpora a průvodce nastavením.",
     "plugins": "Pluginy běží v izolovaném prostředí a dostanou jen to, co povolíš. Nikdy nevidí tvůj zvuk, soubory ani certifikát.",
     "screenSharing": "Kvalita, kodek a hardware pro sdílení tvé obrazovky. Diváci vždy vidí to, co vybereš, ještě než začneš.",
-    "camera": "Tvoje kamera, efekty pozadí a jak vidíš kamery ostatních. Sdílení kamery vyžaduje server s relay mumpeer."
+    "camera": "Tvoje kamera, efekty pozadí a jak vidíš kamery ostatních. Sdílení kamery vyžaduje server s relay mumpeer.",
+    "recording": "Výchozí nastavení pro nahrávání hovorů na tomto počítači."
   },
   "breadcrumb": "Nastavení / {{section}}",
   "moreInfo": "Další informace: {{topic}}",
@@ -53,7 +55,11 @@
     "fileSharing": "soubory odeslat přijmout stáhnout uložit složka příloha zip",
     "screenSharing": "sdílení obrazovky kvalita rozlišení fps kodek AV1 VP9 enkodér grafická karta",
     "camera": "kamera webkamera video pozadí rozostření virtuální pozadí zrcadlit vlastní náhled",
-    "localMutes": "ztlumit ztlumení pro mě zapomenout spuštění"
+    "localMutes": "ztlumit ztlumení pro mě zapomenout spuštění",
+    "echoReference": "ozvěna echo hudba reproduktory ostatní aplikace systémový zvuk loopback",
+    "recording": "nahrávat nahrávání záznam hovor podcast uložit zvuk soubor opus wav",
+    "readAloud": "čtení nahlas řeč hlas převod textu na řeč odečítač obrazovky TTS text to speech",
+    "remoteControl": "dálkové ovládání příkazový řádek rpc skript Stream Deck"
   },
   "search": {
     "label": "Hledat v nastavení",
@@ -189,6 +195,9 @@
     "duckingHint": "Zvuk videa ze společného sledování a sdílení obrazovky se ztiší, když někdo v tvém hlasovém kanálu mluví.",
     "duckingLevel": "Snížená hlasitost",
     "duckingLevelValue": "{{percent}} %",
+    "listenedChannels": "Poslouchané kanály",
+    "listenLevel": "Úroveň, když se v mém kanálu mluví",
+    "listenLevelHint": "Poslouchané kanály se zapnutou volbou „Ztišit, když se v mém kanálu mluví“ klesnou na tento podíl vlastní hlasitosti.",
     "lowLatency": "Režim nízké latence",
     "lowLatencyHint": "Pro společné hraní hudby v reálném čase",
     "lowLatencyWarningTitle": "Obětuje odolnost ve prospěch rychlosti",
@@ -241,6 +250,20 @@
     "detectorHint": "Aktivace hlasem rozpoznává řeč modelem RNNoise; tvůj zvuk nemění.",
     "echoCancellation": "Potlačení ozvěny",
     "echoCancellationHint": "Zabrání tomu, aby se ostatní slyšeli, když používáš reproduktory.",
+    "echoReference": "Odstranit i zvuk ostatních aplikací",
+    "echoReferenceHint": "Hudba, videa a hry, které hrají z tvých reproduktorů, se nedostanou do tvého mikrofonu. Mumcord poslouchá zvuk tvého počítače jen proto, aby ho odečetl. Nikdy se neodesílá, nenahrává ani neukládá. Se sluchátky to není potřeba.",
+    "echoReferenceStatus": {
+      "active": "Aktivní",
+      "startsOnConnect": "Spustí se, až se připojíš",
+      "fallback": "Teď to nefunguje. Odstraňuje se jen vlastní zvuk Mumcordu. Mumcord to zkouší dál.",
+      "permissionNeeded": "macOS to zatím nepovolil.",
+      "needsEchoCancellation": "Vyžaduje potlačení ozvěny.",
+      "lowLatency": "V režimu nízké latence není k dispozici.",
+      "noPipewire": "Vyžaduje PipeWire. Se sluchátky to nepotřebuješ.",
+      "osTooOld": "Vyžaduje macOS 14.2 nebo novější. Se sluchátky to nepotřebuješ.",
+      "freebsd": "Na FreeBSD není k dispozici. Se sluchátky to nepotřebuješ.",
+      "unsupported": "Na tomto systému zatím není k dispozici. Se sluchátky to nepotřebuješ."
+    },
     "autoGain": "Automatická hlasitost",
     "connecting": "Připojování",
     "connectMuted": "Ztlumit mikrofon, dokud se nepřipojím ke kanálu",
@@ -325,7 +348,8 @@
       "savedStatus": "Uloženo.",
       "nameMissing": "Pojmenuj cíl.",
       "receiversMissing": "Vyber alespoň jednu osobu nebo kanál."
-    }
+    },
+    "useRemoteControl": "Tvé pracovní prostředí nenabízí aplikacím globální zkratky. Místo toho můžeš zkratku na ploše navázat na dálkové ovládání Mumcordu."
   },
   "history": {
     "title": "Historie zpráv",
@@ -438,7 +462,9 @@
     "announcements": "Hlášení pro čtečku obrazovky",
     "announcementsHint": "Tvoje čtečka obrazovky přečte události, jako když se lidé připojí, odejdou nebo začnou mluvit.",
     "skipLinks": "Rychlé odkazy",
-    "skipLinksHint": "Odkazy na začátku okna, které po stisku Tab skočí rovnou na chat nebo seznam kanálů."
+    "skipLinksHint": "Odkazy na začátku okna, které po stisku Tab skočí rovnou na chat nebo seznam kanálů.",
+    "readAloud": "Čtení nahlas — Mumcord umí číst zprávy a události systémovým hlasem.",
+    "openReadAloud": "Otevřít nastavení čtení nahlas"
   },
   "language": {
     "title": "Jazyk",
@@ -687,23 +713,282 @@
     "sourceGame": "Pozice z: {{source}} – {{game}}",
     "source": "Pozice z: {{source}}",
     "none": "Nebyla rozpoznána žádná hra",
-    "betaHint": "Výsledky závisí na hře a podpoře jejího pluginu."
+    "betaHint": "Výsledky závisí na hře a podpoře jejího pluginu.",
+    "showViewer": "Zobrazit přehled",
+    "changeHotkey": "Změnit…",
+    "announceOn": "Poziční zvuk zapnut",
+    "announceOff": "Poziční zvuk vypnut",
+    "viewer": {
+      "title": "Poziční zvuk",
+      "close": "Zavřít přehled",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "Poblíž · {{inRange}} z {{total}} v dosahu",
+      "direction": {
+        "ahead": "vpředu",
+        "aheadRight": "vpředu vpravo",
+        "right": "vpravo",
+        "behindRight": "vzadu vpravo",
+        "behind": "vzadu",
+        "behindLeft": "vzadu vlevo",
+        "left": "vlevo",
+        "aheadLeft": "vpředu vlevo"
+      },
+      "height": {
+        "above": "{{direction}}, nad tebou",
+        "below": "{{direction}}, pod tebou"
+      },
+      "talking": "Mluví · {{direction}}",
+      "stale": "{{direction}} · Naposledy slyšen před {{seconds}} s",
+      "outOfRange": "Mimo dosah",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Ty",
+      "front": "Vpředu",
+      "orientation": "Orientace mapy",
+      "facingUp": "Směr pohledu nahoru",
+      "northUp": "Sever nahoře",
+      "range": "Dosah: plná hlasitost do {{min}} m, ticho za {{max}} m",
+      "legendCone": "Kužel = tvůj pohled",
+      "legendRing": "Kruh = mluví",
+      "off": "Poziční zvuk je vypnutý",
+      "turnOn": "Zapnout",
+      "waiting": "Čekání na hru s Mumble Link",
+      "waitingHint": "Spusť hru, která podporuje Mumble Link, nebo herní plugin pro Mumble. Pozice se tu objeví, jakmile je hra sdílí.",
+      "gamePlugins": "Herní pluginy…",
+      "learnGames": "Zjistit, které hry fungují",
+      "nobody": "Nikdo poblíž zatím nemá pozici. Pozice ostatních přicházejí, když mluví.",
+      "notConnected": "Není připojení k hlasovému serveru.",
+      "mapSummary_one": "Mapa {{count}} člověka kolem tebe. Seznam obsahuje stejné informace.",
+      "mapSummary_few": "Mapa {{count}} lidí kolem tebe. Seznam obsahuje stejné informace.",
+      "mapSummary_many": "Mapa {{count}} lidí kolem tebe. Seznam obsahuje stejné informace.",
+      "mapSummary_other": "Mapa {{count}} lidí kolem tebe. Seznam obsahuje stejné informace.",
+      "details": {
+        "title": "Podrobnosti",
+        "avatarPosition": "Tvoje pozice",
+        "avatarDirection": "Tvůj směr",
+        "cameraPosition": "Pozice kamery",
+        "cameraDirection": "Směr kamery",
+        "context": "Kontext hry",
+        "identity": "Identita ve hře"
+      },
+      "a11y": {
+        "talking": "mluví",
+        "metres_one": "{{count}} metr",
+        "metres_few": "{{count}} metry",
+        "metres_many": "{{count}} metru",
+        "metres_other": "{{count}} metrů",
+        "underOneMetre": "méně než 1 metr",
+        "stale_one": "naposledy slyšen před {{count}} sekundou",
+        "stale_few": "naposledy slyšen před {{count}} sekundami",
+        "stale_many": "naposledy slyšen před {{count}} sekundy",
+        "stale_other": "naposledy slyšen před {{count}} sekundami",
+        "outOfRange": "{{name}}, mimo dosah, více než {{max}} metrů"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Herní pluginy",
-    "explanation": "Hry sdělují Mumcordu, kde se nacházíš, přes Mumble Link nebo přes oficiální herní pluginy Mumble. Mumcord hledá pluginy ve své vlastní složce pluginů a v existující instalaci Mumble. Zapni jen pluginy pro hry, které hraješ.",
+    "explanation": "Hry sdělují Mumcordu, kde se nacházíš, přes Mumble Link nebo přes oficiální herní pluginy Mumble. Mumcord najde soubory pluginů ve své vlastní složce pluginů a v existující instalaci Mumble, aniž by je spustil. Každý soubor se jednou zeptá na tvé potvrzení, než se poprvé spustí, a pluginy běží ve vlastním pomocném procesu, jen dokud je zapnutý poziční zvuk.",
     "antiCheat": "Herní pluginy čtou paměť hry. Některé systémy anti-cheat to můžou označit; u her s přísným anti-cheatem pluginy vypni.",
     "loading": "Hledám herní pluginy…",
     "none": "Nebyly nalezeny žádné herní pluginy. Nainstaluj Mumble nebo zkopíruj soubory pluginů do složky pluginů Mumcordu.",
     "loadFailed": "Herní pluginy se nepodařilo vypsat.",
     "switchFailed": "Herní plugin se nepodařilo přepnout.",
     "version": "Verze {{version}}",
-    "active": "Dodává pozice",
-    "problem": {
-      "incompatible": "Není kompatibilní s Mumcordem.",
-      "initFailed": "Nepodařilo se spustit.",
-      "unsupported": "Na tomto systému není dostupné.",
-      "failed": "Zastaveno po chybě. Pro nový pokus ho vypni a znovu zapni."
+    "listLabel": "Herní pluginy nalezené v tomto počítači",
+    "folderKind": {
+      "mumcord": "Složka herních pluginů Mumcordu",
+      "userMumble": "Tvoje složka Mumble",
+      "mumbleInstallation": "Instalace Mumble",
+      "mumbleInstallationProtected": "Instalace Mumble, chráněná"
+    },
+    "state": {
+      "deliveringPositions": "Dodává pozice",
+      "needsConfirmation": "Vyžaduje tvé potvrzení",
+      "changed": "Změněno od schválení",
+      "incompatible": "Nekompatibilní",
+      "cannotLoad": "Nelze načíst",
+      "stoppedAfterCrash": "Zastaveno po pádu",
+      "notResponding": "Neodpovídá",
+      "managedElsewhere": "Spravuje se v Pluginy → Pluginy Mumble"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} dodává pozice pro poziční zvuk.",
+      "needsConfirmation": "{{name}} ještě nikdy neběžel. Při zapnutí nejprve potvrdíš jeho soubor.",
+      "changed": "Soubor pluginu {{name}} se od tvého potvrzení změnil. Při zapnutí potvrdíš nový soubor.",
+      "incompatible": "{{name}} byl vytvořen pro rozhraní pluginů, které Mumcord nepodporuje.",
+      "cannotLoad": "{{name}} nelze načíst: chybí potřebná knihovna, soubor má špatný formát nebo se plugin nepodařilo spustit.",
+      "stoppedAfterCrash": "{{name}} se po pádu zastavil a byl vypnut. Mumcord i tvůj hovor běžely dál.",
+      "notResponding": "{{name}} přestal odpovídat a byl ukončen. Byl vypnut.",
+      "managedElsewhere": "{{name}} je nainstalovaný jako plugin Mumble a spravuje se v Pluginy → Pluginy Mumble."
+    },
+    "updatedByInstallation": "Aktualizováno tvou instalací Mumble",
+    "row": {
+      "details": "Podrobnosti",
+      "folder": "Složka: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Tento soubor jsi potvrdil.",
+      "carriedOver": "Převzato z doby před aktualizací.",
+      "followedProtectedUpdate": "Aktualizováno tvou instalací Mumble."
+    },
+    "consent": {
+      "title": "Zapnout herní plugin „{{id}}“?",
+      "file": "Soubor",
+      "folder": "Složka",
+      "size": "Velikost",
+      "access": "Herní pluginy jsou programy napsané pro oficiálního klienta Mumble. Neběží v izolovaném prostředí: tento může dělat vše, co program, který si nainstaluješ. Mumcord ho spouští v samostatném pomocném procesu a předává mu jen seznam běžících programů, aby našel svou hru a přečetl v ní tvou pozici.",
+      "antiCheat": "Některé anti-cheat systémy označují pluginy, které čtou paměť her.",
+      "trust": "Důvěřuji původu tohoto souboru",
+      "turnOn": "Zapnout",
+      "failed": "Herní plugin se nepodařilo zapnout. Možná se jeho soubor změnil; zavři toto okno a zkus to znovu."
+    },
+    "notice": {
+      "text": "Herní pluginy teď běží ve vlastním pomocném procesu, takže vadný plugin už nemůže zavřít Mumcord. Pluginy, které jsi měl zapnuté, fungují dál. Nové soubory pluginů a změněné soubory se nejprve zeptají na tvé potvrzení.",
+      "gotIt": "Rozumím"
+    },
+    "disabledForRun": "Mumcord byl spuštěn s --no-mumble-plugins. V tomto běhu neběží žádný herní plugin.",
+    "mumblePluginsHint": "Další pluginy Mumble, které umí víc než polohový zvuk, najdeš v Pluginy → Pluginy Mumble."
+  },
+  "mumblePlugins": {
+    "title": "Pluginy Mumble",
+    "description": "Programy napsané pro oficiální klient Mumble. Nejsou v izolovaném prostředí a mají plný přístup k tvému počítači.",
+    "allow": "Povolit pluginy Mumble",
+    "chip": "Nativní · plný přístup",
+    "loading": "Načítám pluginy Mumble…",
+    "loadFailed": "Pluginy Mumble se nepodařilo vypsat.",
+    "none": "Nejsou nainstalované žádné pluginy Mumble.",
+    "turnedOff": "Pluginy Mumble jsou vypnuté.",
+    "disabledForRun": "Mumcord byl spuštěn s parametrem --no-mumble-plugins. V tomto spuštění se nespustí žádný plugin Mumble a žádný nelze nainstalovat ani zapnout.",
+    "listLabel": "Nainstalované pluginy Mumble",
+    "install": "Nainstalovat ze souboru…",
+    "dropHint": "nebo sem přetáhni soubor .mumble_plugin",
+    "dropActive": "Pusť soubor sem a nainstaluje se jako plugin Mumble.",
+    "pickTitle": "Nainstalovat plugin Mumble",
+    "pickFilter": "Pluginy Mumble",
+    "status": {
+      "off": "Vypnuto",
+      "starting": "Spouští se",
+      "running": "Běží",
+      "incompatible": "Nekompatibilní",
+      "cannotLoad": "Nelze načíst",
+      "stoppedAfterCrash": "Zastaveno po pádu",
+      "notResponding": "Neodpovídá",
+      "changed": "Změněno od schválení",
+      "runningPositions": "Běží · dodává polohy",
+      "audioTooSlow": "Běží · přístup ke zvuku vypnut"
+    },
+    "statusLong": {
+      "off": "Plugin Mumble {{name}} je vypnutý.",
+      "starting": "Plugin Mumble {{name}} se spouští.",
+      "running": "Plugin Mumble {{name}} běží.",
+      "incompatible": "Plugin Mumble {{name}} je nekompatibilní: byl vytvořen pro rozhraní pluginů, které Mumcord nenabízí.",
+      "cannotLoad": "Plugin Mumble {{name}} nelze načíst.",
+      "stoppedAfterCrash": "Plugin Mumble {{name}} se zastavil po pádu. Zůstane vypnutý, dokud ho znovu nezapneš.",
+      "notResponding": "Plugin Mumble {{name}} neodpověděl a byl zastaven. Zůstane vypnutý, dokud ho znovu nezapneš.",
+      "changed": "Soubor pluginu Mumble {{name}} se od schválení změnil. Nespustí se, dokud ho znovu nezkontroluješ a neschválíš.",
+      "runningPositions": "Plugin Mumble {{name}} běží a dodává polohy.",
+      "audioTooSlow": "Přístup ke zvuku pluginu Mumble {{name}} byl vypnut: plugin byl příliš pomalý. Plugin dál běží."
+    },
+    "announce": {
+      "installed": "Plugin Mumble {{name}} byl nainstalován. Je vypnutý.",
+      "removed": "Plugin Mumble {{name}} byl odebrán."
+    },
+    "row": {
+      "details": "Podrobnosti",
+      "turnOnAgain": "Znovu zapnout",
+      "tryAgain": "Zkusit znovu",
+      "review": "Zkontrolovat a schválit",
+      "remove": "Odebrat",
+      "author": "od {{author}}",
+      "file": "Soubor {{file}} · {{size}}",
+      "audioAgain": "Znovu zapnout přístup ke zvuku"
+    },
+    "fingerprint": {
+      "label": "Otisk",
+      "showFull": "Zobrazit celý",
+      "showShort": "Zobrazit zkrácený",
+      "copy": "Kopírovat",
+      "copied": "Zkopírováno",
+      "copyFailed": "Otisk se nepodařilo zkopírovat."
+    },
+    "warning": {
+      "title": "Pluginy Mumble nejsou v izolovaném prostředí",
+      "intro": "Pluginy Mumble jsou programy napsané pro oficiální klient Mumble. Na rozdíl od pluginů Mumcordu nejsou nijak omezené: plugin Mumble může číst tvé soubory, používat internet a vidět, co píšeš, stejně jako každý program, který si nainstaluješ.",
+      "advice": "Mumcord pluginy Mumble nemůže zkontrolovat a neví, kdo je vytvořil. Plugin Mumble instaluj jen tehdy, když věříš jeho autorovi a plugin pochází z autorových vlastních stránek.",
+      "confirm": "Povolit pluginy Mumble"
+    },
+    "consent": {
+      "title": "Nainstalovat plugin Mumble „{{name}}“?",
+      "file": "Soubor",
+      "version": "Verze",
+      "size": "Velikost",
+      "replaces": "Nahrazuje verzi {{version}} (otisk {{fingerprint}})",
+      "replacesUnknownVersion": "Nahrazuje nainstalovanou verzi (otisk {{fingerprint}})",
+      "access": "Tento plugin je program s plným přístupem k tvému počítači a tvému účtu na něm. V Mumcordu navíc vidí, kdo je na tvých serverech (jména, kanály, komentáře).",
+      "abilities": "Může si navíc říct o: {{abilities}}. Zůstanou vypnuté, dokud je nezapneš.",
+      "ability": {
+        "keyboard": "klávesnice",
+        "audio": "zvuk",
+        "positional": "polohová data",
+        "pluginMessages": "zprávy pluginů",
+        "none": "nic"
+      },
+      "trust": "Věřím autorovi tohoto pluginu",
+      "install": "Nainstalovat",
+      "keepSettings": "Ponechat přepínače tohoto pluginu (přepínače pro schopnosti, které stará verze neměla, zůstanou vypnuté)"
+    },
+    "error": {
+      "notAllowed": "Pluginy Mumble jsou vypnuté. Nejdřív zapni „Povolit pluginy Mumble“.",
+      "disabledForRun": "Mumcord byl spuštěn s parametrem --no-mumble-plugins. Spusť Mumcord bez něj, pokud chceš používat pluginy Mumble.",
+      "unavailable": "Pluginy Mumble ještě nejsou připravené. Zkus to za chvíli znovu.",
+      "unknownPlugin": "Tento plugin Mumble už není nainstalován.",
+      "unknownToken": "Tento soubor už nečeká na tvé rozhodnutí. Vyber soubor znovu.",
+      "notDropped": "Mumcord umí číst jen soubor, který byl právě přetažen. Přetáhni soubor znovu.",
+      "unsupportedFile": "Tento soubor není ani balíček .mumble_plugin, ani knihovna pluginu Mumble pro tento počítač.",
+      "fileTooLarge": "Tento soubor je na plugin Mumble příliš velký.",
+      "notAMumblePlugin": "Tento soubor není plugin Mumble.",
+      "noVersionForThisComputer": "Tento plugin nemá verzi pro tento počítač",
+      "invalidId": "Název souboru nelze pro plugin Mumble použít. Přejmenuj soubor a zkus to znovu.",
+      "bundleUnreadable": "Balíček pluginu Mumble se nepodařilo přečíst. Není platným souborem .mumble_plugin.",
+      "bundleTooLarge": "Balíček pluginu Mumble je příliš velký.",
+      "bundleTooManyEntries": "Balíček pluginu Mumble obsahuje příliš mnoho souborů.",
+      "bundleUnsafePath": "Balíček pluginu Mumble byl odmítnut: obsahuje soubor s nebezpečnou cestou.",
+      "bundleLink": "Balíček pluginu Mumble byl odmítnut: obsahuje odkaz místo souboru.",
+      "bundleUnpackedTooLarge": "Balíček pluginu Mumble je po rozbalení příliš velký.",
+      "bundleManifest": "Balíček pluginu Mumble byl odmítnut: jeho manifest chybí nebo není platný.",
+      "io": "Soubor pluginu Mumble se nepodařilo přečíst nebo zapsat.",
+      "internal": "S pluginy Mumble se něco pokazilo. Zkus to znovu."
+    },
+    "permissions": {
+      "title": "Co tento plugin smí dělat přes Mumcord",
+      "honest": "Tyto přepínače řídí, co plugin dělá přes Mumcord. Neomezují, co může dělat na vašem počítači.",
+      "act": "Jednat za mě",
+      "actHint": "Měnit způsob vysílání, přesouvat lidi, ztlumit a ohlušit, nastavit váš komentář a měnit nastavení.",
+      "messages": "Zprávy pluginů",
+      "messagesHint": "Posílat data jiným uživatelům a přijímat jejich.",
+      "keyboard": "Klávesnice",
+      "keyboardHint": "Dozvídat se o každé stisknuté klávese, dokud Mumcord běží.",
+      "keyboardUnavailable": "V tomto systému není k dispozici",
+      "positional": "Polohová data",
+      "positionalHint": "Číst polohu ve hře pro poziční zvuk.",
+      "positionalNote": "Pluginy, které čtou paměť hry, mohou některé anti-cheat systémy označit; u her s přísným anti-cheatem toto vypněte.",
+      "audio": "Přístup ke zvuku",
+      "audioHint": "Slyší váš mikrofon i všechny, které slyšíte, a může obojí měnit. Dokud je zapnutý, přidává zpoždění 10 ms.",
+      "audioTooSlow": "Přístup ke zvuku byl vypnut: plugin byl příliš pomalý"
+    },
+    "update": {
+      "available": "Plugin hlásí, že je k dispozici aktualizace",
+      "copy": "Kopírovat adresu",
+      "copied": "Zkopírováno",
+      "copyFailed": "Adresu se nepodařilo zkopírovat.",
+      "note": "Mumcord nikdy nestahuje aktualizace. Nový soubor si obstarejte sami a nainstalujte ho zde."
+    },
+    "audioConfirm": {
+      "title": "Zapnout přístup ke zvuku pro {{name}}?",
+      "text": "Tento plugin uslyší váš mikrofon i všechny, které slyšíte, a může obojí měnit.",
+      "confirm": "Zapnout přístup ke zvuku"
     }
   },
   "servers": {
@@ -873,6 +1158,53 @@
     "entries": "Položky: {{count}}",
     "englishNote": "Seznam změn je psán anglicky."
   },
+  "readAloud": {
+    "title": "Čtení nahlas",
+    "new": "Nový",
+    "intro": "Čte nové zprávy a události nahlas hlasovým výstupem tvého systému. Nic neopouští tvůj počítač.",
+    "switch": "Čtení nahlas",
+    "checkAgain": "Zkontrolovat znovu",
+    "unavailable": {
+      "dispatcherMissing": "Čtení nahlas potřebuje systémovou službu pro řeč (Speech Dispatcher), která nebyla nalezena. Nainstaluj balíček speech-dispatcher a hlas (například espeak-ng) a pak vyber Zkontrolovat znovu.",
+      "dispatcherNoVoice": "Služba pro řeč běží, ale nemá žádný hlas. Nainstaluj hlas (například espeak-ng) a pak vyber Zkontrolovat znovu.",
+      "windowsNoVoice": "Není nainstalován žádný hlas. Přidej ho v Nastavení Windows → Čas a jazyk → Řeč a pak vyber Zkontrolovat znovu.",
+      "macNoVoice": "Není k dispozici žádný hlas. Přidej ho v Nastavení systému → Zpřístupnění → Mluvený obsah a pak vyber Zkontrolovat znovu.",
+      "notResponding": "Služba pro řeč přestala odpovídat. Mumcord to zkusí znovu u další zprávy."
+    },
+    "whatToRead": "Co se čte",
+    "channelChat": "Chat v mém kanálu",
+    "privateMessages": "Soukromé zprávy",
+    "mentionsOnly": "Jen zprávy, které se mě týkají",
+    "mentionsOnlyHint": "Nahrazuje dvě možnosti výše, dokud je zapnuto",
+    "voice": "Hlas",
+    "systemDefault": "Výchozí systémový",
+    "voiceHint": "Poskytuje tvůj systém. Další přidáš v nastavení systému.",
+    "voiceMissing": "Vybraný hlas už není nainstalován. Mumcord používá výchozí systémový hlas, dokud se nevrátí.",
+    "voiceLanguage": "Tento hlas mluví jazykem {{language}}. Zprávy v jiných jazycích mohou znít špatně.",
+    "speed": "Rychlost",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} krát",
+    "volume": "Hlasitost",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} procent",
+    "senderName": "Nejdřív číst jméno odesílatele",
+    "senderNameHint": "„Alex: uvidíme se za pět minut“",
+    "shortenLong": "Zkracovat dlouhé zprávy",
+    "shortenLongHint": "Přečte prvních 300 znaků a pak řekne „a další“",
+    "tryIt": "Vyzkoušet",
+    "tryItHint": "Přečte ukázkovou větu s tímto nastavením.",
+    "test": "Test",
+    "footnote": "Režim Nerušit ztlumí i čtení nahlas. Zprávy od lidí, které máš ztlumené jen pro sebe, se nikdy nečtou. Přehrává se na výchozí výstupní zařízení tvého systému.",
+    "joins": "Někdo přijde do mého kanálu nebo z něj odejde",
+    "shares": "Někdo začne sdílet obrazovku nebo spustí společné sledování",
+    "systemMessages": "Zprávy serveru a systému",
+    "notice": {
+      "global": "Čtení nahlas je zapnuté. Kdykoli ho zastavíš klávesou {{key}}.",
+      "focused": "Čtení nahlas je zapnuté. Kdykoli ho zastavíš klávesou {{key}}, když je Mumcord v popředí. Klávesu, která funguje všude, nastavíš v Nastavení → Klávesové zkratky.",
+      "noKey": "Čtení nahlas je zapnuté. Klávesu pro zastavení nastavíš v Nastavení → Klávesové zkratky."
+    },
+    "screenReader": "Běží čtečka obrazovky. Mumcord přečte každou zprávu jen jednou, hlasem zvoleným zde."
+  },
   "dnd": {
     "title": "Nerušit",
     "label": "Nerušit",
@@ -964,6 +1296,7 @@
     },
     "mode": "Když se najde aktualizace",
     "modeHint": "Aktualizace se před instalací vždy kontrolují a ověřují.",
+    "companionsHint": "Na serverech, které spravuješ, Mumcord kontroluje také nové verze Mumbot a Mumpeer.",
     "modeAuto": "Stahovat automaticky",
     "modeNotify": "Jen upozornit",
     "modeOff": "Vypnuto",
@@ -1134,8 +1467,12 @@
       "switchChannel": "Přepnout do kanálu…",
       "previousChannel": "Zpět do předchozího kanálu",
       "toggleMemberColumn": "Zobrazit / skrýt sloupec členů",
+      "togglePositional": "Přepnout poziční zvuk",
+      "openPositionalViewer": "Otevřít přehled pozičního zvuku",
       "openQuickSettings": "Otevřít rychlé nastavení",
-      "openMumcord": "Otevřít Mumcord"
+      "openMumcord": "Otevřít Mumcord",
+      "toggleRecording": "Spustit / zastavit nahrávání",
+      "stopReading": "Zastavit čtení nahlas"
     },
     "pushToTalkHint": "Vysílá, dokud jsou klávesy stisknuté",
     "pushToTalkOff": "Používá se, když je režim mluvení v části Hlas nastaven na Push-to-talk",
@@ -1393,5 +1730,61 @@
     "linkPreviewsOnDiskHint": "Vypnuto uchovává náhledy jen v paměti pro tuto relaci.",
     "pluginRegistryCache": "Ukládat kopii registru pluginů na disk",
     "pluginRegistryCacheHint": "Vypnuto vždy stahuje registr znovu."
+  },
+  "recording": {
+    "defaults": "Výchozí nastavení",
+    "mode": {
+      "label": "Režim",
+      "hint": "Použije se, když spustíš nahrávání. Jeden soubor na osobu dává oddělené stopy stejné délky pro střih.",
+      "mixed": "Smíšený soubor",
+      "perPerson": "Jeden soubor na osobu"
+    },
+    "format": {
+      "label": "Formát",
+      "hint": "Opus je malý; WAV je bezztrátový a velký.",
+      "opus": "Opus (malý)",
+      "wav": "WAV (bezztrátový, velký)"
+    },
+    "folder": {
+      "label": "Složka",
+      "browse": "Procházet…",
+      "choose": "Vyber složku pro nahrávky"
+    },
+    "ask": "Zeptat se před každým nahráváním",
+    "askHint": "Pokaždé zobrazit dialog pro spuštění",
+    "hotkey": "Klávesová zkratka",
+    "hotkeyAction": "Spustit / zastavit nahrávání",
+    "hotkeyHint": "Nastav ji v části Klávesové zkratky",
+    "noHotkey": "Nenastaveno",
+    "changeHotkey": "Změnit v Klávesových zkratkách",
+    "privacy": "Nahrávky zůstávají na tomto počítači. Všichni na serveru vidí u tvého jména značku REC, dokud nahráváš."
+  },
+  "remoteControl": {
+    "title": "Dálkové ovládání",
+    "allow": "Povolit dálkové ovládání",
+    "allowHint": "Umožní ostatním programům na tomto počítači, které běží pod tvým uživatelským účtem, posílat Mumcordu příkazy – například klávesová zkratka na ploše, skříňka s tlačítky nebo skript. Nikdy přes síť.",
+    "microphone": "Povolit dálkovým příkazům zapnout mikrofon",
+    "microphoneHint": "Potřebné pro „zrušit ztlumení mikrofonu“, „zrušit ztlumení zvuku“ a Push-to-talk zvenčí. Bez toho tě dálkové příkazy mohou ztlumit, ale nikdy nezpůsobí, že tě ostatní uslyší.",
+    "talkLimit": "Ukončit dálkový Push-to-talk po",
+    "talkLimitHint": "Chrání tě, kdyby příkaz „stop“ nikdy nedorazil.",
+    "notice": "Zobrazit upozornění, když dálkový příkaz zapne mikrofon",
+    "needsAllow": "Nejdřív zapni „Povolit dálkové ovládání“",
+    "commandLineReady": "Příkazový řádek: připraven",
+    "commandLineUnavailable": "Příkazový řádek: není k dispozici",
+    "dbusReady": "D-Bus: připraven",
+    "dbusUnavailable": "D-Bus: není k dispozici",
+    "docs": "Jak to používat",
+    "docsLabel": "Jak používat dálkové ovládání, otevře se v prohlížeči",
+    "seconds_one": "{{value}} sekunda",
+    "seconds_few": "{{value}} sekundy",
+    "seconds_many": "{{value}} sekundy",
+    "seconds_other": "{{value}} sekund",
+    "minutes_one": "{{value}} minuta",
+    "minutes_few": "{{value}} minuty",
+    "minutes_many": "{{value}} minuty",
+    "minutes_other": "{{value}} minut",
+    "noticeUnmuted": "Mikrofon byl zapnut dálkovým příkazem",
+    "noticeUndeafened": "Zvuk byl zapnut dálkovým příkazem",
+    "noticeTalkLimit": "Dálkový Push-to-talk byl ukončen po {{duration}}"
   }
 }

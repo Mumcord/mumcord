@@ -1,8 +1,9 @@
 //! The history sync state machine of one connection, both sides (FR-1.60, QA.48, QA.49).
 //!
 //! **Requesting** (one channel at a time, queued): ask everyone who holds the channel's
-//! messages in `[now − 7 days, cutoff)` (`areq`; starting later after the user cleared the
-//! channel or within the automatic deletion window, see `sync_floor`), collect summaries for
+//! messages before the cutoff (`areq`; starting only after the user cleared the channel and
+//! inside the automatic deletion window, see `sync_floor`; no 7-day start any more, spec 16
+//! FR-16.14), collect summaries for
 //! [`DISCOVER_MS`], ask the [`MAX_HOLDERS`] largest holders for their hash lists (`hreq`),
 //! subtract what is already stored (±1 s, see [`super::hash`]), assign every missing hash to
 //! exactly one holder (spread evenly) and fetch it (`get`). Received messages are checked
@@ -13,9 +14,16 @@
 //! out mid-transfer, the messages it still owed are fetched from another holder that has
 //! them (after asking it for a fresh hash list).
 //!
+//! **Paging** (spec 16, FR-16.16): a holder answers with its newest [`MAX_MESSAGES`] messages
+//! of the range. Where the page of a holder that has more ends is remembered per channel
+//! (`cursors`), and "load earlier" asks for the range below it, so pages follow each other
+//! without gaps whatever is already stored. A page that brought nothing new is followed by the
+//! next one right away. Pages asked for by the user are paced to the holders' request budget.
+//!
 //! **Answering** (only while the "share history" setting is on): channel messages only,
-//! never private chats, and only up to the moment the requester started receiving that
-//! channel live as seen here (join or follow); requests reaching later are clamped.
+//! never private chats, at most [`MAX_AGE_MS`] back (a client shares its last 7 days, spec
+//! 16 FR-16.15), and only up to the moment the requester started receiving that channel live
+//! as seen here (join or follow); requests reaching further are clamped.
 //!
 //! **Locked channels** (the channel or a parent restricts entering, issue #382): following
 //! is not enough. Only requesters physically in the channel are answered, checked again for
@@ -29,23 +37,40 @@
 //! Outgoing packets are paced below the server's plugin message rate limit and sent round
 //! robin per receiver, so one long answer does not block the others.
 //!
+//! **Fast link** (spec 16, phase B): a holder that announced `hist2` and can be reached over a
+//! peer-to-peer link is asked with protocol v2 on that link instead ([`fast`]): the same idea
+//! with a reference list (`list`) and a fetch (`get`). Fast holders are asked one after
+//! another before the slow ones, so every later holder is only asked for what is still
+//! missing; a holder whose link does not come up in time is asked with v1 like the others.
+//! Both paths end in [`Core::deliver`], so checking, sanitizing and deduplication exist once.
+//!
 //! Pure logic: time comes in as Unix milliseconds and packets go out through
 //! [`Core::take_outgoing`], so all of it runs in unit tests without a server.
+
+mod changes;
+mod fast;
+pub(crate) mod slow;
 
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::{Arc, MutexGuard};
 
-use mumcord_store::{ChatMessage, Conversation, NewChatMessage, ServerId, Store, UnixMillis};
+use mumcord_store::{
+    ChangeKind, ChatMessage, Conversation, EditOrigin, NewChatMessage, ServerId, Store, UnixMillis,
+};
 
-use super::hash::{Content, content_hash, text_key, variants};
+pub(crate) use self::fast::{FastAsk, FastReply};
+use super::hash::{Content, content_hash, ref_key, text_key, variants};
 use super::images::{self, ImageRef};
 use super::proof::{self, NONCE_TTL_MS, Nonce};
+use super::v2::wire::{ChangeRecord, ChangeWhat, MessageRef, RefKey};
 use super::wire::{self, HASH_LEN, Hash, MAX_MESSAGES, Packet, WireMessage};
 use crate::chat::{ChatMessageView, sanitize_message_html, transient_id};
 use crate::maintenance::history_cutoff;
-use crate::session::{ConversationRef, EngineEvent};
+use crate::msgedit::receive::edited_body;
+use crate::session::{ConversationRef, EngineEvent, HistorySyncEnd};
 
-/// How far back a sync reaches (FR-1.60).
+/// How far back this client answers (FR-1.60, spec 16 FR-16.15). Requests are not limited by
+/// it: a history bot may share more.
 pub const MAX_AGE_MS: i64 = 7 * 24 * 60 * 60 * 1000;
 /// Messages with the same channel, sender and text stamped at most this far apart are the
 /// same message: clients stamp messages with their own clocks, which may be off by seconds.
@@ -79,10 +104,27 @@ const MAX_KNOWN: u32 = 5000;
 /// Requests per person: refill rate per second and burst.
 const PEER_RATE: f64 = 0.2;
 const PEER_BURST: f64 = 6.0;
+/// A page costs every holder two requests (`areq`, `hreq`) of that budget.
+const PAGE_RATE: f64 = PEER_RATE / 2.0;
+const PAGE_BURST: f64 = PEER_BURST / 2.0;
 /// Outgoing packets per second and burst, below murmur's default plugin message limit
 /// (4 per second, burst 15).
 const SEND_RATE: f64 = 3.0;
 const SEND_BURST: f64 = 10.0;
+/// A holder's changes list is asked at most this often per channel (FR-16.49).
+const CHANGES_EVERY_MS: i64 = 10 * 60 * 1000;
+
+/// A holder whose changes list is due.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct ChangesAsk {
+    pub holder: u32,
+    pub cert: String,
+    /// The holder's display name, which a change it passes on second-hand is shown with.
+    pub name: String,
+    pub channel: u32,
+    pub key: String,
+}
+
 /// How long a requester may fetch the images of an answer after it was sent or last used;
 /// requesters space their fetches to the full-image rate limit, so many images take a while.
 const GRANT_TTL_MS: i64 = 60 * 60 * 1000;
@@ -113,6 +155,13 @@ pub(crate) trait Env {
     /// The "Offer my full-size images" setting (FR-1.74). Never called while [`Env::store`] is
     /// held.
     fn offer_images(&self) -> bool;
+    /// Whether `session` may be asked over the fast link: it announced `hist2` and
+    /// peer-to-peer connections (spec 16 FR-16.7). Whether a link really comes up is decided
+    /// when it is opened, by the connection setting and the consent.
+    fn fast_capable(&self, session: u32) -> bool;
+    /// Whether `session` is a history bot (its hello lists the `history` module): only a
+    /// bot's read-back limit ends "load earlier" with its name (spec 16 section 5.1).
+    fn history_bot(&self, session: u32) -> bool;
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -154,28 +203,37 @@ impl Bucket {
     }
 }
 
-/// Outgoing packets, one queue per receiver list, served round robin.
+/// Outgoing packets of both protocols (`mumcord.history` and `mumcord.history2`), one queue
+/// per receiver list, served round robin under one pace.
 #[derive(Default)]
 struct Outbox {
-    queues: VecDeque<(Vec<u32>, VecDeque<Vec<u8>>)>,
+    queues: VecDeque<(Vec<u32>, VecDeque<Outgoing>)>,
 }
+
+/// One packet and its plugin data id.
+type Outgoing = (&'static str, Vec<u8>);
 
 impl Outbox {
     fn push(&mut self, to: Vec<u32>, packet: &Packet) {
-        let data = wire::encode(packet);
+        self.push_data(to, wire::DATA_ID, wire::encode(packet));
+    }
+
+    fn push_data(&mut self, to: Vec<u32>, data_id: &'static str, data: Vec<u8>) {
         match self.queues.iter_mut().find(|(t, _)| *t == to) {
-            Some((_, queue)) => queue.push_back(data),
-            None => self.queues.push_back((to, VecDeque::from([data]))),
+            Some((_, queue)) => queue.push_back((data_id, data)),
+            None => self
+                .queues
+                .push_back((to, VecDeque::from([(data_id, data)]))),
         }
     }
 
-    fn pop(&mut self) -> Option<(Vec<u32>, Vec<u8>)> {
+    fn pop(&mut self) -> Option<(Vec<u32>, &'static str, Vec<u8>)> {
         let (to, mut queue) = self.queues.pop_front()?;
-        let data = queue.pop_front()?;
+        let (data_id, data) = queue.pop_front()?;
         if !queue.is_empty() {
             self.queues.push_back((to.clone(), queue));
         }
-        Some((to, data))
+        Some((to, data_id, data))
     }
 
     fn forget(&mut self, session: u32) {
@@ -191,11 +249,17 @@ struct Peer {
     /// Channels this person receives live (in it or following it) and since when.
     live: HashMap<u32, UnixMillis>,
     budget: Bucket,
+    /// Requests over the fast link (FR-16.44).
+    fast_budget: Bucket,
 }
 
 struct Pending {
     channel: u32,
     to: UnixMillis,
+    /// Asked for with "load earlier" (not by joining or following).
+    user: bool,
+    /// The user was already told that it is running.
+    announced: bool,
 }
 
 struct Job {
@@ -203,8 +267,95 @@ struct Job {
     key: String,
     from: UnixMillis,
     to: UnixMillis,
+    user: bool,
+    /// The days the automatic history deletion keeps, if `from` is where it starts.
+    own_limit: Option<u32>,
+    /// The holder asked first, named to the user while it runs.
+    holder: Option<String>,
+    /// That holder is asked over the fast link.
+    fast: bool,
     added: u32,
+    /// Everyone who answered the availability request, also with nothing to offer: their
+    /// changes lists are due when the round ends (FR-16.49).
+    answered: Vec<u32>,
     stage: Stage,
+}
+
+/// How far down the page a holder listed is here now.
+enum Covered {
+    /// All of it, and the holder has nothing older in the range.
+    All,
+    /// Down to this send time; older messages are still missing or were not listed.
+    Down(UnixMillis),
+    /// Not even its newest message.
+    Nothing,
+}
+
+impl Job {
+    /// The history bot whose read-back limit lies inside the range, so that it and not the
+    /// own deletion window ends the list there; with several, the one reaching furthest back.
+    fn bot_limit(&self) -> Option<String> {
+        let Stage::Transfer { holders, .. } = &self.stage else {
+            return None;
+        };
+        holders
+            .iter()
+            .filter(|h| !matches!(h.state, HolderState::Dropped { .. }))
+            .filter_map(|h| h.fast.as_ref()?.bot_limit.as_ref())
+            .filter(|(limit, _)| *limit > self.from)
+            .min_by_key(|(limit, _)| *limit)
+            .map(|(_, name)| name.clone())
+    }
+
+    /// How the job ended and, if its page is complete, where the next page ends.
+    fn outcome(&self) -> (HistorySyncEnd, Option<UnixMillis>) {
+        let exhausted = self.bot_limit().map_or_else(
+            || exhausted(self.own_limit),
+            |holder| HistorySyncEnd::HolderLimit { holder },
+        );
+        let Stage::Transfer {
+            holders,
+            known,
+            orphans,
+            ..
+        } = &self.stage
+        else {
+            // Nobody offered anything in the range.
+            return (exhausted, None);
+        };
+        let unfinished = if self.added == 0 {
+            HistorySyncEnd::Failed
+        } else {
+            HistorySyncEnd::More
+        };
+        let mut answered = false;
+        let mut owed = !orphans.is_empty();
+        let mut next: Option<UnixMillis> = None;
+        for holder in holders {
+            if let HolderState::Dropped { orphans } = &holder.state {
+                owed |= !orphans.is_empty();
+                continue;
+            }
+            answered = true;
+            match holder.covered(known) {
+                Covered::All => {}
+                Covered::Down(at) => next = next.max(Some(at)),
+                Covered::Nothing => return (unfinished, None),
+            }
+        }
+        if !answered || owed {
+            return (unfinished, None);
+        }
+        match next {
+            None => (exhausted, Some(self.from)),
+            // Messages sharing the page's oldest millisecond are listed again; a page always
+            // ends below the one before.
+            Some(at) => (
+                HistorySyncEnd::More,
+                Some(at.saturating_add(1).min(self.to - 1)),
+            ),
+        }
+    }
 }
 
 enum Stage {
@@ -227,16 +378,35 @@ enum Stage {
 /// What is already here, for deduplication.
 #[derive(Default)]
 struct Known {
-    /// Hashes (all ±1 s variants).
-    hashes: HashSet<Hash>,
+    /// Hashes (all ±1 s variants) with the send time of their message.
+    hashes: HashMap<Hash, UnixMillis>,
     /// Send times by [`text_key`], to match copies stamped up to [`SKEW_MS`] apart.
     texts: HashMap<Hash, Vec<UnixMillis>>,
+    /// Send times by reference key, to match the reference list of a fast holder
+    /// (spec 16 FR-16.25).
+    refs: HashMap<RefKey, Vec<UnixMillis>>,
 }
 
 impl Known {
     fn add(&mut self, content: &Content<'_>) {
-        self.hashes.extend(variants(content));
+        for hash in variants(content) {
+            self.hashes.insert(hash, content.sent_at);
+        }
         self.add_text(text_key(content), content.sent_at);
+        self.add_ref(ref_key(content), content.sent_at);
+    }
+
+    fn add_ref(&mut self, key: RefKey, sent_at: UnixMillis) {
+        self.refs.entry(key).or_default().push(sent_at);
+    }
+
+    /// Whether the message `reference` points at is here (FR-16.25).
+    fn has_ref(&self, reference: &MessageRef) -> bool {
+        self.refs.get(&reference.k).is_some_and(|times| {
+            times
+                .iter()
+                .any(|t| t.abs_diff(reference.ts) <= SKEW_MS.unsigned_abs())
+        })
     }
 
     fn add_text(&mut self, key: Hash, sent_at: UnixMillis) {
@@ -244,7 +414,7 @@ impl Known {
     }
 
     fn contains(&self, hash: &Hash, content: &Content<'_>) -> bool {
-        self.hashes.contains(hash)
+        self.hashes.contains_key(hash)
             || self.texts.get(&text_key(content)).is_some_and(|times| {
                 times
                     .iter()
@@ -262,9 +432,52 @@ struct Holder {
     state: HolderState,
     /// Its latest complete hash list, to find a replacement for a holder that dropped out.
     list: Vec<Hash>,
+    /// How many messages it offered for the whole range.
+    count: u32,
+    /// Its reference list, when it was asked over the fast link.
+    fast: Option<FastList>,
+}
+
+/// The answer of a fast holder to `list`: its references (oldest first) and whether it has
+/// older messages in the range.
+struct FastList {
+    refs: Vec<MessageRef>,
+    more: bool,
+    /// The read-back limit (own clock) and name of a history bot that reported one with
+    /// `floor` (FR-16.27, FR-16.40).
+    bot_limit: Option<(UnixMillis, String)>,
 }
 
 impl Holder {
+    fn covered(&self, known: &Known) -> Covered {
+        let mut floor = None;
+        if let Some(fast) = &self.fast {
+            for reference in fast.refs.iter().rev() {
+                if !known.has_ref(reference) {
+                    return floor.map_or(Covered::Nothing, Covered::Down);
+                }
+                floor = Some(reference.ts);
+            }
+            return match (fast.more, floor) {
+                (false, _) => Covered::All,
+                (true, Some(at)) => Covered::Down(at),
+                (true, None) => Covered::Nothing,
+            };
+        }
+        // Oldest first: walk down from the newest until a message is missing.
+        for hash in self.list.iter().rev() {
+            match known.hashes.get(hash) {
+                Some(&at) => floor = Some(at),
+                None => return floor.map_or(Covered::Nothing, Covered::Down),
+            }
+        }
+        if usize::try_from(self.count).is_ok_and(|count| count <= MAX_MESSAGES) {
+            Covered::All
+        } else {
+            floor.map_or(Covered::Nothing, Covered::Down)
+        }
+    }
+
     /// Gives up on this holder; what it still owed goes to another one.
     fn drop_out(&mut self) {
         let orphans = match std::mem::replace(
@@ -281,6 +494,15 @@ impl Holder {
 }
 
 enum HolderState {
+    /// Not asked yet: fast holders are asked one after another, the slow ones after them
+    /// (spec 16 FR-16.17).
+    Waiting {
+        fast: bool,
+    },
+    /// Asked over the fast link; `wanted` are the references asked for with `get`.
+    Fast {
+        wanted: HashSet<MessageRef>,
+    },
     Listing {
         hashes: Vec<Hash>,
         next: u16,
@@ -299,6 +521,30 @@ enum HolderState {
     Dropped {
         orphans: HashSet<Hash>,
     },
+}
+
+/// What was asked from a holder and has not arrived yet: hashes on the slow path,
+/// references on the fast link.
+enum Wanted {
+    Hashes(HashSet<Hash>),
+    Refs(HashSet<MessageRef>),
+}
+
+impl Wanted {
+    fn len(&self) -> usize {
+        match self {
+            Self::Hashes(wanted) => wanted.len(),
+            Self::Refs(wanted) => wanted.len(),
+        }
+    }
+
+    /// Takes a received message off the list; false when it was not asked for.
+    fn remove(&mut self, hash: &Hash, reference: &MessageRef) -> bool {
+        match self {
+            Self::Hashes(wanted) => wanted.remove(hash),
+            Self::Refs(wanted) => wanted.remove(reference),
+        }
+    }
 }
 
 /// An answer waiting for the requester's `get`.
@@ -372,6 +618,28 @@ pub(crate) struct Core {
     /// Images requesters may fetch, by requester and image hash.
     grants: HashMap<(u32, [u8; 32]), Grant>,
     image_fetches: Vec<ImageFetch>,
+    /// Where the next "load earlier" page of a channel ends, while it is received live.
+    cursors: HashMap<u32, UnixMillis>,
+    /// Channels whose last sync found nothing older, with the history bot whose read-back
+    /// limit ended it, if one did; a new person may hold more.
+    exhausted: HashMap<u32, Option<String>>,
+    /// Paces pages to the request budget the holders grant.
+    pages: Bucket,
+    /// How far back this client answers.
+    max_age: i64,
+    /// Holders to ask over the fast link, for the driver.
+    fast_asks: Vec<FastAsk>,
+    /// What this client serves over the fast link.
+    fast: fast::Serving,
+    /// Holders whose changes list is due after a sync round.
+    changes_due: Vec<ChangesAsk>,
+    /// Edited copies a holder sent of messages held here, for the one function that applies
+    /// changes (FR-16.28, spec 21 FR-21.19).
+    held_edits: Vec<(ChangesAsk, ChangeRecord)>,
+    /// When the changes of a holder (certificate) and channel were last asked.
+    changes_asked: HashMap<(String, u32), UnixMillis>,
+    /// Requests and answers on the slow carrier of v2.
+    slow: slow::Slow,
 }
 
 impl Core {
@@ -390,7 +658,29 @@ impl Core {
             events: Vec::new(),
             grants: HashMap::new(),
             image_fetches: Vec::new(),
+            cursors: HashMap::new(),
+            exhausted: HashMap::new(),
+            pages: Bucket::new(PAGE_RATE, PAGE_BURST, now),
+            max_age: MAX_AGE_MS,
+            fast_asks: Vec::new(),
+            fast: fast::Serving::default(),
+            changes_due: Vec::new(),
+            held_edits: Vec::new(),
+            changes_asked: HashMap::new(),
+            slow: slow::Slow::default(),
         }
+    }
+
+    /// Answers like a history bot without a read-back limit, which Mumcord itself never is.
+    #[cfg(test)]
+    pub(crate) fn share_everything(&mut self) {
+        self.max_age = i64::MAX;
+    }
+
+    /// Answers like a history bot whose read-back limit is `max_age` milliseconds.
+    #[cfg(test)]
+    pub(crate) fn share_back(&mut self, max_age: i64) {
+        self.max_age = max_age;
     }
 
     /// A person's current state: `inside` is the channel they are in, `listening` the ones
@@ -407,12 +697,14 @@ impl Core {
         listening: impl IntoIterator<Item = u32>,
         now: UnixMillis,
     ) {
+        let appeared = session != self.own && !self.peers.contains_key(&session);
         let peer = self.peers.entry(session).or_insert_with(|| Peer {
             name: String::new(),
             cert: None,
             inside,
             live: HashMap::new(),
             budget: Bucket::new(PEER_RATE, PEER_BURST, now),
+            fast_budget: Bucket::new(fast::RATE, fast::BURST, now),
         });
         name.clone_into(&mut peer.name);
         peer.cert = cert.map(str::to_owned);
@@ -433,7 +725,29 @@ impl Core {
             .retain(|s| s.requester != session || !s.locked || s.channel == inside);
         self.challenges
             .retain(|c| c.requester != session || c.channel == inside);
+        self.fast.moved(session, inside);
+        if appeared {
+            // Someone new may hold older messages: "load earlier" is offered again and starts
+            // from the top, because the newcomer's messages may lie anywhere.
+            let mut channels: Vec<u32> = self.exhausted.drain().map(|(c, _)| c).collect();
+            channels.sort_unstable();
+            for channel in channels {
+                self.cursors.remove(&channel);
+                self.events.push(EngineEvent::HistorySyncStatus {
+                    channel_id: channel,
+                    running: false,
+                    added: 0,
+                    holder: None,
+                    fast: false,
+                    end: Some(HistorySyncEnd::More),
+                });
+            }
+        }
         if session == self.own {
+            let live = &self.peers[&session].live;
+            self.cursors.retain(|channel, _| live.contains_key(channel));
+            self.exhausted
+                .retain(|channel, _| live.contains_key(channel));
             // Entering a locked channel that was only followed so far reaches back to the
             // follow, like any other live channel.
             let since = self.peers[&session].live.get(&inside).copied();
@@ -442,11 +756,11 @@ impl Core {
                 && env.channel_locked(inside)
                 && let Some(since) = since
             {
-                self.queue(inside, since);
+                self.queue(inside, since, false);
             }
             for channel in added {
                 if channel == inside || !env.channel_locked(channel) {
-                    self.queue(channel, now);
+                    self.queue(channel, now, false);
                 }
             }
         }
@@ -461,6 +775,8 @@ impl Core {
         self.peers.remove(&session);
         self.serves.retain(|s| s.requester != session);
         self.challenges.retain(|c| c.requester != session);
+        self.fast.left(session);
+        self.slow.left(session);
         self.grants
             .retain(|(requester, _), _| *requester != session);
         self.outbox.forget(session);
@@ -475,7 +791,8 @@ impl Core {
         }
     }
 
-    /// "Load earlier messages": sync the channel up to `before` (or its cutoff).
+    /// "Load earlier messages": the next page of the channel, ending at `before` or, without
+    /// it, where the page before ended (first at the channel's cutoff).
     pub(crate) fn request(
         &mut self,
         env: &impl Env,
@@ -483,25 +800,59 @@ impl Core {
         before: Option<UnixMillis>,
         _now: UnixMillis,
     ) -> Result<(), RequestError> {
-        let own = self.peers.get(&self.own).ok_or(RequestError::NotLive)?;
-        let since = own
-            .live
-            .get(&channel)
-            .copied()
+        self.may_read(env, channel)?;
+        let since = self
+            .peers
+            .get(&self.own)
+            .and_then(|own| own.live.get(&channel).copied())
             .ok_or(RequestError::NotLive)?;
-        if own.inside != channel && env.channel_locked(channel) {
-            return Err(RequestError::Locked);
-        }
-        self.queue(channel, before.map_or(since, |b| b.min(since)));
+        let to = before.or_else(|| self.cursors.get(&channel).copied());
+        self.queue(channel, to.map_or(since, |to| to.min(since)), true);
         Ok(())
     }
 
-    fn queue(&mut self, channel: u32, to: UnixMillis) {
+    fn queue(&mut self, channel: u32, to: UnixMillis, user: bool) {
         let busy = self.job.as_ref().is_some_and(|j| j.channel == channel)
             || self.pending.iter().any(|p| p.channel == channel);
         if !busy {
-            self.pending.push_back(Pending { channel, to });
+            self.pending.push_back(Pending {
+                channel,
+                to,
+                user,
+                announced: false,
+            });
         }
+    }
+
+    fn status(&mut self, channel: u32, added: u32, holder: Option<String>, fast: bool) {
+        self.events.push(EngineEvent::HistorySyncStatus {
+            channel_id: channel,
+            running: true,
+            added,
+            holder,
+            fast,
+            end: None,
+        });
+    }
+
+    fn ended(&mut self, channel: u32, added: u32, end: HistorySyncEnd) {
+        match &end {
+            HistorySyncEnd::Exhausted => {
+                self.exhausted.insert(channel, None);
+            }
+            HistorySyncEnd::HolderLimit { holder } => {
+                self.exhausted.insert(channel, Some(holder.clone()));
+            }
+            _ => {}
+        }
+        self.events.push(EngineEvent::HistorySyncStatus {
+            channel_id: channel,
+            running: false,
+            added,
+            holder: None,
+            fast: false,
+            end: Some(end),
+        });
     }
 
     fn take_req(&mut self) -> u32 {
@@ -565,7 +916,10 @@ impl Core {
     }
 
     /// Packets that may be sent now, as `(receivers, data)`.
-    pub(crate) fn take_outgoing(&mut self, now: UnixMillis) -> Vec<(Vec<u32>, Vec<u8>)> {
+    pub(crate) fn take_outgoing(
+        &mut self,
+        now: UnixMillis,
+    ) -> Vec<(Vec<u32>, &'static str, Vec<u8>)> {
         let mut out = Vec::new();
         while !self.outbox.queues.is_empty() && self.pacing.take(now) {
             out.extend(self.outbox.pop());
@@ -573,10 +927,45 @@ impl Core {
         out
     }
 
+    /// Edited copies of held messages that arrived since the last call; the caller applies
+    /// them outside the sync state.
+    pub(crate) fn take_held_edits(&mut self) -> Vec<(ChangesAsk, ChangeRecord)> {
+        std::mem::take(&mut self.held_edits)
+    }
+
+    /// Asks the author of messages whose change a holder passed on second-hand for its own
+    /// changes list, so its client confirms or settles them (spec 21 FR-21.29).
+    pub(crate) fn ask_changes(&mut self, ask: ChangesAsk) {
+        if !self.changes_due.contains(&ask) {
+            self.changes_due.push(ask);
+        }
+    }
+
+    /// Holders to ask for their changes list now: each holder and channel at most once per
+    /// 10 minutes (FR-16.49).
+    pub(crate) fn take_changes_asks(&mut self, now: UnixMillis) -> Vec<ChangesAsk> {
+        let mut asks = Vec::new();
+        for ask in std::mem::take(&mut self.changes_due) {
+            let key = (ask.cert.clone(), ask.channel);
+            if self
+                .changes_asked
+                .get(&key)
+                .is_some_and(|at| now.saturating_sub(*at) < CHANGES_EVERY_MS)
+            {
+                continue;
+            }
+            self.changes_asked.insert(key, now);
+            asks.push(ask);
+        }
+        asks
+    }
+
     /// Timeouts and the next queued channel.
     pub(crate) fn tick(&mut self, env: &impl Env, now: UnixMillis) {
         self.serves
             .retain(|s| now.saturating_sub(s.created) < SERVE_TTL_MS);
+        self.fast.expire(now);
+        self.slow.expire(now);
         self.grants
             .retain(|_, g| now.saturating_sub(g.used) < GRANT_TTL_MS);
         let (expired, open): (Vec<_>, Vec<_>) = std::mem::take(&mut self.challenges)
@@ -600,7 +989,9 @@ impl Core {
                     // Listed holders wait for the others; nothing more is expected from them.
                     if matches!(
                         holder.state,
-                        HolderState::Listing { .. } | HolderState::Fetching { .. }
+                        HolderState::Listing { .. }
+                            | HolderState::Fetching { .. }
+                            | HolderState::Fast { .. }
                     ) {
                         holder.drop_out();
                     }
@@ -616,25 +1007,34 @@ impl Core {
     }
 
     fn start_next(&mut self, env: &impl Env, now: UnixMillis) {
-        while let Some(pending) = self.pending.pop_front() {
+        while let Some(mut pending) = self.pending.pop_front() {
             let Some(key) = env.channel_key(pending.channel) else {
                 continue;
             };
-            let from = sync_floor(env, &key, now);
+            let (from, own_limit) = sync_floor(env, &key, now);
             if from >= pending.to {
-                // Nothing to ask for (e.g. cleared since): "load earlier" still gets its answer.
-                self.events.push(EngineEvent::HistorySyncStatus {
-                    channel_id: pending.channel,
-                    running: false,
-                    added: 0,
-                });
+                // Nothing to ask for (e.g. cleared since, or a bot's limit reached before):
+                // "load earlier" still gets its answer.
+                let end = match self.exhausted.get(&pending.channel) {
+                    Some(Some(holder)) => HistorySyncEnd::HolderLimit {
+                        holder: holder.clone(),
+                    },
+                    _ => exhausted(own_limit),
+                };
+                self.ended(pending.channel, 0, end);
                 continue;
             }
-            self.events.push(EngineEvent::HistorySyncStatus {
-                channel_id: pending.channel,
-                running: true,
-                added: 0,
-            });
+            if !pending.announced {
+                pending.announced = true;
+                self.status(pending.channel, 0, None, false);
+            }
+            // Holders stay silent once a person's request budget is used up, which would look
+            // like "nothing older": pages the user clicks through wait for it instead. Joining
+            // and following are never held back.
+            if !self.pages.take(now) && pending.user {
+                self.pending.push_front(pending);
+                return;
+            }
             let req = self.take_req();
             let others: Vec<u32> = self
                 .peers
@@ -647,7 +1047,12 @@ impl Core {
                 key,
                 from,
                 to: pending.to,
+                user: pending.user,
+                own_limit,
+                holder: None,
+                fast: false,
                 added: 0,
+                answered: Vec::new(),
                 stage: Stage::Discover {
                     req,
                     until: now + DISCOVER_MS,
@@ -676,14 +1081,47 @@ impl Core {
     }
 
     fn finish(&mut self) {
-        if let Some(job) = self.job.take() {
-            tracing::info!(added = job.added, "history sync: channel done");
-            self.events.push(EngineEvent::HistorySyncStatus {
-                channel_id: job.channel,
-                running: false,
-                added: job.added,
-            });
+        let Some(job) = self.job.take() else {
+            return;
+        };
+        let (end, next) = job.outcome();
+        tracing::info!(added = job.added, ?end, "history sync: page done");
+        // The holders of this round are asked what changed since (FR-16.49), also when the
+        // round found nothing missing.
+        let mut asked = job.answered.clone();
+        if let Stage::Transfer { holders, .. } = &job.stage {
+            asked.extend(holders.iter().map(|h| h.session));
         }
+        asked.sort_unstable();
+        asked.dedup();
+        for holder in asked {
+            if let Some(peer) = self.peers.get(&holder)
+                && let Some(cert) = peer.cert.clone()
+            {
+                self.changes_due.push(ChangesAsk {
+                    holder,
+                    cert,
+                    name: peer.name.clone(),
+                    channel: job.channel,
+                    key: job.key.clone(),
+                });
+            }
+        }
+        if let Some(next) = next {
+            self.cursors.insert(job.channel, next);
+            if job.user && job.added == 0 && end == HistorySyncEnd::More {
+                // Everything on this page was here already: the user asked for earlier
+                // messages, so go on with the page below.
+                self.pending.push_front(Pending {
+                    channel: job.channel,
+                    to: next,
+                    user: true,
+                    announced: true,
+                });
+                return;
+            }
+        }
+        self.ended(job.channel, job.added, end);
     }
 
     /// After the discovery window: ask the largest holders for their hash lists.
@@ -713,32 +1151,35 @@ impl Core {
             .map(|&(_, _, offset)| offset.abs())
             .max()
             .unwrap_or(0);
+        // Fast holders first: what they deliver is not asked from the slow ones (FR-16.17).
+        let mut offers: Vec<(u32, u32, i64, bool)> = offers
+            .into_iter()
+            .map(|(session, count, offset)| (session, count, offset, env.fast_capable(session)))
+            .collect();
+        offers.sort_by_key(|&(_, _, _, fast)| !fast);
         let known = known_messages(env, &key, from, to, spread);
-        let mut holders = Vec::new();
-        for (session, _, offset) in offers {
-            let req = self.take_req();
-            self.outbox.push(
-                vec![session],
-                &Packet::HashRequest {
-                    req,
-                    channel,
-                    from,
-                    to,
-                },
-            );
-            holders.push(Holder {
+        let first = offers.first().map(|&(session, _, _, fast)| (session, fast));
+        let name = first
+            .and_then(|(session, _)| self.peers.get(&session))
+            .map(|p| p.name.clone());
+        let fast = first.is_some_and(|(_, fast)| fast);
+        let holders = offers
+            .into_iter()
+            .map(|(session, count, offset, fast)| Holder {
                 session,
-                req,
+                req: 0,
                 offset,
-                deadline: now + LIST_TIMEOUT_MS,
-                state: HolderState::Listing {
-                    hashes: Vec::new(),
-                    next: 0,
-                },
+                deadline: now,
+                state: HolderState::Waiting { fast },
                 list: Vec::new(),
-            });
-        }
+                count,
+                fast: None,
+            })
+            .collect();
+        self.status(channel, 0, name.clone(), fast);
         if let Some(job) = self.job.as_mut() {
+            job.holder = name;
+            job.fast = fast;
             job.stage = Stage::Transfer {
                 holders,
                 planned: false,
@@ -746,11 +1187,110 @@ impl Core {
                 orphans: HashSet::new(),
             };
         }
+        self.advance(now);
+    }
+
+    /// Asks the next waiting holder: one fast holder at a time, then all slow ones at once.
+    fn ask_waiting(&mut self, now: UnixMillis) {
+        let needed = match self.job.as_ref().map(|j| &j.stage) {
+            Some(Stage::Transfer { holders, .. }) => {
+                let waiting = |fast| {
+                    holders
+                        .iter()
+                        .filter(
+                            |h| matches!(h.state, HolderState::Waiting { fast: f } if f == fast),
+                        )
+                        .count()
+                };
+                if holders
+                    .iter()
+                    .any(|h| matches!(h.state, HolderState::Fast { .. }))
+                {
+                    0
+                } else {
+                    waiting(true).min(1).max(waiting(false))
+                }
+            }
+            _ => 0,
+        };
+        let mut reqs = (0..needed)
+            .map(|_| self.take_req())
+            .collect::<Vec<_>>()
+            .into_iter();
+        let Some(Job {
+            channel,
+            from,
+            to,
+            user,
+            holder: named,
+            fast: named_fast,
+            added,
+            stage: Stage::Transfer { holders, .. },
+            ..
+        }) = self.job.as_mut()
+        else {
+            return;
+        };
+        if needed == 0 {
+            return;
+        }
+        if let Some(holder) = holders
+            .iter_mut()
+            .find(|h| matches!(h.state, HolderState::Waiting { fast: true }))
+        {
+            holder.req = reqs.next().unwrap_or_default();
+            holder.deadline = now + fast::IDLE_MS;
+            holder.state = HolderState::Fast {
+                wanted: HashSet::new(),
+            };
+            self.fast_asks.push(FastAsk {
+                holder: holder.session,
+                req: holder.req,
+                channel: *channel,
+                from: *from,
+                to: *to,
+                user: *user,
+            });
+            return;
+        }
+        let mut first = None;
+        for holder in holders
+            .iter_mut()
+            .filter(|h| matches!(h.state, HolderState::Waiting { fast: false }))
+        {
+            holder.req = reqs.next().unwrap_or_default();
+            holder.deadline = now + LIST_TIMEOUT_MS;
+            holder.fast = None;
+            holder.state = HolderState::Listing {
+                hashes: Vec::new(),
+                next: 0,
+            };
+            first.get_or_insert(holder.session);
+            self.outbox.push(
+                vec![holder.session],
+                &Packet::HashRequest {
+                    req: holder.req,
+                    channel: *channel,
+                    from: *from,
+                    to: *to,
+                },
+            );
+        }
+        // The user was told about a fast holder: the rest of the page comes the slow way.
+        if let Some(session) = first
+            && *named_fast
+        {
+            *named_fast = false;
+            *named = self.peers.get(&session).map(|p| p.name.clone());
+            let (channel, added, named) = (*channel, *added, named.clone());
+            self.status(channel, added, named, false);
+        }
     }
 
     /// Plans the fetch once every hash list is in, hands what dropped-out holders owed to
     /// another holder, and ends the job when all are done.
     fn advance(&mut self, now: UnixMillis) {
+        self.ask_waiting(now);
         let mut fetches = Vec::new();
         let mut relist = None;
         let done = match self.job.as_mut().map(|j| &mut j.stage) {
@@ -761,9 +1301,14 @@ impl Core {
                 orphans,
             }) => {
                 if !*planned
-                    && holders
-                        .iter()
-                        .all(|h| !matches!(h.state, HolderState::Listing { .. }))
+                    && holders.iter().all(|h| {
+                        !matches!(
+                            h.state,
+                            HolderState::Listing { .. }
+                                | HolderState::Waiting { .. }
+                                | HolderState::Fast { .. }
+                        )
+                    })
                 {
                     *planned = true;
                     fetches = plan_fetch(holders, &known.hashes, now);
@@ -864,14 +1409,18 @@ impl Core {
                 if let Some(Job {
                     channel: c,
                     stage: Stage::Discover { req: r, offers, .. },
+                    answered,
                     ..
                 }) = self.job.as_mut()
                     && *r == req
                     && *c == channel
-                    && count > 0
-                    && !offers.iter().any(|&(s, _, _)| s == sender)
                 {
-                    offers.push((sender, count, clock_offset(holder_now, now)));
+                    if !answered.contains(&sender) {
+                        answered.push(sender);
+                    }
+                    if count > 0 && !offers.iter().any(|&(s, _, _)| s == sender) {
+                        offers.push((sender, count, clock_offset(holder_now, now)));
+                    }
                 }
             }
             Packet::Hashes {
@@ -895,7 +1444,14 @@ impl Core {
                     .holder(sender, req)
                     .and_then(|holder| receive_part(holder, index, last, data, now));
                 if let Some((wanted, stream)) = complete {
-                    self.deliver(env, sender, wanted, &stream);
+                    match wire::decode_messages(&stream) {
+                        Ok(messages) => {
+                            self.deliver(env, sender, Wanted::Hashes(wanted), messages);
+                        }
+                        Err(e) => {
+                            tracing::debug!(error = %e, "history sync: unreadable message stream");
+                        }
+                    }
                 }
                 self.advance(now);
             }
@@ -962,46 +1518,51 @@ impl Core {
         }
     }
 
-    /// Checks, sanitizes, deduplicates and stores the messages of one holder.
-    fn deliver(&mut self, env: &impl Env, sender: u32, mut wanted: HashSet<Hash>, stream: &[u8]) {
+    /// Checks, sanitizes, deduplicates and stores the messages of one holder, of either
+    /// protocol. Returns what was asked for and did not arrive.
+    fn deliver(
+        &mut self,
+        env: &impl Env,
+        sender: u32,
+        mut wanted: Wanted,
+        messages: Vec<WireMessage>,
+    ) -> Wanted {
         let holder_name = self
             .peers
             .get(&sender)
             .map(|p| p.name.clone())
             .unwrap_or_default();
+        let holder_cert = self.peers.get(&sender).and_then(|p| p.cert.clone());
         let own_cert = env.own_cert();
+        let mut held_edits = Vec::new();
         let Some(job) = self.job.as_mut() else {
-            return;
+            return wanted;
         };
         // The user may have cleared the channel while this sync was running.
         let from = cleared_floor(env, &job.key).map_or(job.from, |f| f.max(job.from));
         let Stage::Transfer { known, holders, .. } = &mut job.stage else {
-            return;
+            return wanted;
         };
+        // The same for both protocols: the offset comes from the holder's `avail`.
         let offset = holders
             .iter()
             .find(|h| h.session == sender)
             .map_or(0, |h| h.offset);
-        let messages = match wire::decode_messages(stream) {
-            Ok(messages) => messages,
-            Err(e) => {
-                tracing::debug!(error = %e, "history sync: unreadable message stream");
-                return;
-            }
-        };
-        let mut accepted: Vec<(Hash, NewChatMessage)> = Vec::new();
+        // Deleted messages never come back through sync, on either protocol (FR-16.51).
+        let tombstones = env
+            .store()
+            .tombstones_between(env.server_id(), &job.key, job.from, job.to)
+            .unwrap_or_else(|e| {
+                tracing::warn!(error = %e, "history sync: reading deletion markers failed");
+                Vec::new()
+            });
+        // With whether the holder had the message from someone else (FR-16.52).
+        let mut accepted: Vec<(Hash, NewChatMessage, Option<EditOrigin>, bool)> = Vec::new();
         let mut fetch: Vec<ImageRef> = Vec::new();
         // Text keys of this batch join `known` only afterwards: one holder's repeated
         // message ("ok", "ok") is two messages, while another source's copy is a duplicate.
         let mut texts = Vec::new();
         for m in messages.into_iter().take(wanted.len()) {
-            // Also guards against holders that ignore the requested range.
-            if m.ts < from || m.ts >= job.to || m.b.len() > MAX_BODY {
-                continue;
-            }
-            if m.h.as_deref().is_some_and(|h| !is_cert_hash(h)) {
-                continue;
-            }
             let content = Content {
                 channel: &job.key,
                 sender_name: &m.n,
@@ -1011,45 +1572,143 @@ impl Core {
             };
             let refs = images::references(&m.b);
             // A body with image references carries the hash of the holder's inline body.
-            let hash = if refs.is_empty() {
-                content_hash(&content)
-            } else {
-                match m.k.as_deref().and_then(parse_hash) {
-                    Some(hash) => hash,
-                    None => continue,
-                }
+            let carried = m.k.as_deref().and_then(parse_hash);
+            let hash = match (refs.is_empty(), carried, &wanted) {
+                (true, _, _) | (false, None, Wanted::Refs(_)) => content_hash(&content),
+                (false, Some(hash), _) => hash,
+                (false, None, Wanted::Hashes(_)) => continue,
+            };
+            let reference = MessageRef {
+                k: ref_key(&content),
+                ts: m.ts,
             };
             // Only what was asked for, each at most once; and nothing already here.
-            if !wanted.remove(&hash) {
+            if !wanted.remove(&hash, &reference) {
+                continue;
+            }
+            known.add_ref(reference.k, reference.ts);
+            // Also guards against holders that ignore the requested range. What is refused
+            // still counts as dealt with, so paging moves past it.
+            if m.ts < from
+                || m.ts >= job.to
+                || m.b.len() > MAX_BODY
+                || m.h.as_deref().is_some_and(|h| !is_cert_hash(h))
+            {
+                known.hashes.insert(hash, m.ts.clamp(job.from, job.to - 1));
+                continue;
+            }
+            if tombstones
+                .iter()
+                .any(|(k, at)| *k == reference.k && (at - (m.ts - offset)).abs() <= SKEW_MS)
+            {
+                // Dealt with too: paging moves past a deleted message.
+                known.hashes.insert(hash, m.ts.clamp(job.from, job.to - 1));
                 continue;
             }
             // The holder's hashes use its clock; what is here uses the own one.
             let sent_at = m.ts - offset;
             // A holder whose clock runs ahead must not bring back what was cleared.
             if sent_at < from {
+                known.hashes.insert(hash, m.ts.clamp(job.from, job.to - 1));
                 continue;
             }
             let content = Content { sent_at, ..content };
+            // An edited copy names the original it was edited from (FR-16.28): a deleted
+            // original stays deleted, and one held here is changed instead of stored twice.
+            let original = m.edited.map_or(reference.k, |e| e.k);
+            if m.edited.is_some()
+                && tombstones
+                    .iter()
+                    .any(|(k, at)| *k == original && (at - sent_at).abs() <= SKEW_MS)
+            {
+                known.hashes.insert(hash, m.ts.clamp(job.from, job.to - 1));
+                continue;
+            }
+            match held_original(env, &job.key, &original, &reference.k, sent_at) {
+                Held::Nothing => {}
+                Held::Same => {
+                    known.hashes.entry(hash).or_insert(m.ts);
+                    continue;
+                }
+                Held::Other => {
+                    known.hashes.entry(hash).or_insert(m.ts);
+                    if let (Some(edited), Some(by)) = (m.edited, m.h.clone()) {
+                        held_edits.push((
+                            ChangesAsk {
+                                holder: sender,
+                                cert: holder_cert.clone().unwrap_or_default(),
+                                name: holder_name.clone(),
+                                channel: job.channel,
+                                key: job.key.clone(),
+                            },
+                            ChangeRecord {
+                                q: 0,
+                                what: ChangeWhat::Edit {
+                                    body: Some(m.b.clone()),
+                                },
+                                m: MessageRef {
+                                    k: edited.k,
+                                    ts: sent_at,
+                                },
+                                at: edited.at - offset,
+                                by,
+                                rev: edited.rev,
+                                qk: Vec::new(),
+                            },
+                        ));
+                    }
+                    continue;
+                }
+            }
             let own_hash = if refs.is_empty() {
                 content_hash(&content)
             } else {
                 hash
             };
             if known.contains(&own_hash, &content) {
+                known.hashes.entry(hash).or_insert(m.ts);
                 // The copy here may still lack its images: a failed fetch is retried now.
                 fetch.extend(refs);
                 continue;
             }
             if refs.is_empty() {
-                known.hashes.extend(variants(&content));
-            } else {
-                known.hashes.insert(hash);
+                for variant in variants(&content) {
+                    known.hashes.insert(variant, m.ts);
+                }
+            }
+            // The holder's list uses its own clock: paging must find the message there too.
+            known.hashes.insert(hash, m.ts);
+            if offset != 0 {
+                // Another holder's reference to it carries a correct clock.
+                known.add_ref(reference.k, sent_at);
             }
             fetch.extend(refs);
             texts.push((text_key(&content), sent_at));
             let Some(name) = crate::web::meta::clean(&m.n, MAX_NAME) else {
                 continue;
             };
+            let mut body = sanitize_message_html(&m.b);
+            // What this client knows of the message's edits: the copy's own, or one in the own
+            // change log, which a copy of the original arrives in (FR-21.30).
+            let mut edit = m.edited.map(|e| EditOrigin {
+                original: e.k,
+                edited_at: e.at - offset,
+                rev: e.rev,
+            });
+            if edit.is_none()
+                && let Ok(Some(logged)) =
+                    env.store()
+                        .logged_edit(env.server_id(), &job.key, &reference.k, sent_at)
+                && let ChangeKind::Edit { body: new } = &logged.kind
+                && let Ok(edited) = edited_body(new, &body, sent_at)
+            {
+                body = edited;
+                edit = Some(EditOrigin {
+                    original: reference.k,
+                    edited_at: logged.at,
+                    rev: logged.rev,
+                });
+            }
             accepted.push((
                 hash,
                 NewChatMessage {
@@ -1057,10 +1716,13 @@ impl Core {
                     sender_name: name,
                     sender_cert_hash: m.h,
                     sent_at,
-                    body: sanitize_message_html(&m.b),
+                    body,
                 },
+                edit,
+                m.second_hand,
             ));
         }
+        self.held_edits.extend(held_edits);
         for (key, sent_at) in texts {
             known.add_text(key, sent_at);
         }
@@ -1075,16 +1737,22 @@ impl Core {
             });
         }
         if accepted.is_empty() {
-            return;
+            return wanted;
         }
-        accepted.sort_by_key(|(hash, m)| (m.sent_at, *hash));
+        accepted.sort_by_key(|(hash, m, _, _)| (m.sent_at, *hash));
         let messages: Vec<ChatMessageView> = {
             let store = env.store();
             accepted
                 .into_iter()
-                .map(|(_, new)| {
+                .map(|(_, new, edit, second_hand)| {
                     let id = store
-                        .insert_synced_message(env.server_id(), &new, &holder_name)
+                        .insert_synced_message(env.server_id(), &new, &holder_name, second_hand)
+                        .and_then(|id| {
+                            if let (Some(id), Some(e)) = (id, edit) {
+                                store.set_synced_edit(id, &e.original, e.edited_at, e.rev)?;
+                            }
+                            Ok(id)
+                        })
                         .unwrap_or_else(|e| {
                             tracing::warn!(error = %e, "storing a synced message failed");
                             None
@@ -1103,7 +1771,13 @@ impl Core {
                         body: new.body,
                         dismissed_previews: Vec::new(),
                         synced_from: Some(holder_name.clone()),
+                        passed_on: second_hand,
                         file: None,
+                        edited_at: edit.map(|e| e.edited_at),
+                        deleted_at: None,
+                        quote_keys: Vec::new(),
+                        pending: None,
+                        reported: None,
                     }
                 })
                 .collect()
@@ -1111,14 +1785,17 @@ impl Core {
         job.added = job
             .added
             .saturating_add(u32::try_from(messages.len()).unwrap_or(u32::MAX));
+        let (channel, added, holder, fast) = (job.channel, job.added, job.holder.clone(), job.fast);
         self.events.push(EngineEvent::HistorySynced {
-            channel_id: job.channel,
+            channel_id: channel,
             messages,
         });
+        self.status(channel, added, holder, fast);
+        wanted
     }
 
     /// The store key and clamped range for answering `sender`, or `None` if not allowed.
-    fn answer_range(
+    pub(super) fn answer_range(
         &self,
         env: &impl Env,
         sender: u32,
@@ -1138,7 +1815,7 @@ impl Core {
             return None;
         }
         let to = to.min(since).min(now);
-        let from = from.max(now - MAX_AGE_MS);
+        let from = from.max(now.saturating_sub(self.max_age));
         if from >= to {
             return None;
         }
@@ -1443,6 +2120,8 @@ impl Core {
                 h: m.sender_cert_hash.clone(),
                 b: body,
                 k: hash,
+                edited: None,
+                second_hand: false,
             };
             size += wire::encode_messages(std::slice::from_ref(&message)).len();
             if size > MAX_STREAM {
@@ -1541,15 +2220,27 @@ fn stored_content<'a>(key: &'a str, m: &'a ChatMessage) -> Content<'a> {
     }
 }
 
-/// The oldest send time a sync of the channel `key` takes (issue #119): at most
-/// [`MAX_AGE_MS`] back, nothing the automatic history deletion would delete right away, and
-/// nothing from before the user last cleared the channel.
-fn sync_floor(env: &impl Env, key: &str, now: UnixMillis) -> UnixMillis {
-    let mut floor = now - MAX_AGE_MS;
-    if let Some(days) = env.history_max_age_days() {
-        floor = floor.max(history_cutoff(now, days));
+/// The oldest send time a sync of the channel `key` takes (issue #119, spec 16 FR-16.14):
+/// nothing the automatic history deletion would delete right away and nothing from before the
+/// user last cleared the channel, otherwise as far back as holders answer. Also gives the
+/// days the automatic deletion keeps when that is what sets it.
+fn sync_floor(env: &impl Env, key: &str, now: UnixMillis) -> (UnixMillis, Option<u32>) {
+    let kept = env
+        .history_max_age_days()
+        .map(|days| (history_cutoff(now, days), days));
+    let cleared = cleared_floor(env, key);
+    match (kept, cleared) {
+        (Some((kept, _)), Some(cleared)) if cleared > kept => (cleared, None),
+        (Some((kept, days)), _) => (kept, Some(days)),
+        (None, cleared) => (cleared.unwrap_or(0), None),
     }
-    cleared_floor(env, key).map_or(floor, |f| f.max(floor))
+}
+
+/// The end of a sync that found nothing older in its range.
+fn exhausted(own_limit: Option<u32>) -> HistorySyncEnd {
+    own_limit.map_or(HistorySyncEnd::Exhausted, |days| HistorySyncEnd::OwnLimit {
+        days,
+    })
 }
 
 /// The first send time after the user last cleared the channel `key`, if they did. Holders
@@ -1562,6 +2253,52 @@ fn cleared_floor(env: &impl Env, key: &str) -> Option<UnixMillis> {
             tracing::warn!(error = %e, "history sync: reading when history was cleared failed");
             None
         }
+    }
+}
+
+/// What is held here of a message a holder sent, found by the reference key of its original
+/// text.
+enum Held {
+    Nothing,
+    /// The same version: nothing to do.
+    Same,
+    /// Another version of it: an edited one here or there, or its deletion placeholder.
+    Other,
+}
+
+/// Looks up what is held of a message a holder sent: by the reference key `original` of its
+/// original text near `sent_at`; `current` is the key of the text the holder sent, which
+/// differs from `original` for an edited copy. A copy of an unchanged original is left to the
+/// usual text checks, which also tell repeated messages apart; this only catches what those
+/// miss: a message that was edited or deleted here, or edited in the copy (spec 21 FR-21.30).
+fn held_original(
+    env: &impl Env,
+    key: &str,
+    original: &RefKey,
+    current: &RefKey,
+    sent_at: UnixMillis,
+) -> Held {
+    let rows = env.store().messages_by_original_ref(
+        env.server_id(),
+        &Conversation::Channel(key.to_owned()),
+        original,
+        sent_at.saturating_sub(SKEW_MS),
+        sent_at.saturating_add(SKEW_MS + 1),
+    );
+    let rows = match rows {
+        Ok(rows) => rows,
+        Err(e) => {
+            tracing::warn!(error = %e, "history sync: looking up an original failed");
+            return Held::Nothing;
+        }
+    };
+    let copy_edited = original != current;
+    if rows.is_empty() || (!copy_edited && rows.iter().all(|r| r.orig_ref_key.is_none())) {
+        Held::Nothing
+    } else if rows.iter().any(|r| r.ref_key.as_ref() == Some(current)) {
+        Held::Same
+    } else {
+        Held::Other
     }
 }
 
@@ -1676,7 +2413,7 @@ fn receive_part(
 /// the fewest assignments among those that have it; returns the `get` packets to send.
 fn plan_fetch(
     holders: &mut [Holder],
-    known: &HashSet<Hash>,
+    known: &HashMap<Hash, UnixMillis>,
     now: UnixMillis,
 ) -> Vec<(u32, Packet)> {
     let mut lists: Vec<Vec<Hash>> = holders
@@ -1707,7 +2444,7 @@ fn plan_fetch(
     let mut wanted: Vec<HashSet<Hash>> = vec![HashSet::new(); holders.len()];
     for hash in order
         .into_iter()
-        .filter(|h| !known.contains(h))
+        .filter(|h| !known.contains_key(h))
         .take(MAX_MESSAGES)
     {
         if let Some(&(h, k)) = where_[&hash].iter().min_by_key(|(h, _)| assigned[*h].len()) {
@@ -1717,6 +2454,11 @@ fn plan_fetch(
     }
     let mut packets = Vec::new();
     for (h, holder) in holders.iter_mut().enumerate() {
+        // A holder that refused or timed out stays dropped, so the page counts as failed
+        // when nobody answered.
+        if matches!(holder.state, HolderState::Dropped { .. }) {
+            continue;
+        }
         holder.list = std::mem::take(&mut lists[h]);
         if assigned[h].is_empty() {
             holder.state = HolderState::Done;

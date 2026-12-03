@@ -957,6 +957,8 @@ impl Engine {
         let patterns = lock(&self.events().plugins().chat_patterns).clone();
         Ok(messages
             .into_iter()
+            // A deleted message has no text left to hand to a plugin (spec 21 FR-21.38).
+            .filter(|m| m.deleted_at.is_none())
             .filter(|m| {
                 m.own
                     || !crate::blocking::blocks(

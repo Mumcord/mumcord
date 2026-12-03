@@ -88,6 +88,8 @@ export function PluginsSection({
 
   return (
     <div className="plugins-section">
+      {/* The fixed name of this kind of plugin, next to the "Mumble plugins" group (FR-19.73). */}
+      <h3 className="plugins-section__heading">{t("heading")}</h3>
       {overview?.noPlugins === true && (
         <p role="status" className="plugins-banner">
           {t("noPlugins")}

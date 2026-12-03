@@ -84,6 +84,8 @@
     "label": "Ātrie iestatījumi",
     "positional": "Pozicionālā skaņa",
     "positionalHint": "Balsis tiek izvietotas 3D telpā ap tevi",
+    "positionalViewer": "Pozicionālās skaņas skats",
+    "positionalViewerHint": "Skaties, kur ap tevi atrodas cilvēki, kurus dzirdi",
     "offerImages": "Piedāvāt pilna izmēra attēlus",
     "offerImagesHint": "Ļauj citiem ielādēt tavus oriģinālos attēlus",
     "loadImages": "Ielādēt pilna izmēra attēlus",
@@ -91,6 +93,10 @@
     "dnd": "Netraucēt",
     "dndHint": "Izslēdz paziņojumu skaņas un uznirstošos paziņojumus",
     "dndSystemHint": "Ieslēgts ar darbvirsmas režīmu „Netraucēt”",
+    "readAloud": "Lasīšana skaļi",
+    "readAloudHint": "Nolasa jaunas ziņas un notikumus",
+    "readAloudDnd": "Klusums, kamēr ir ieslēgts „Netraucēt”",
+    "readAloudDeafened": "Klusums, kamēr skaņa ir izslēgta",
     "privateMessages": "Ziņas no",
     "pm_everyone": "Visiem",
     "pm_friendsOnly": "Draugi",
@@ -203,5 +209,9 @@
     "meterImages": "Izmērs ar attēliem",
     "meterTextTip": "Servera ierobežojums tekstam (message_length)",
     "meterImageTip": "Servera ierobežojums ziņām ar attēliem (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Tālvadība",
+    "spoken": "Push-to-talk tur tālvadības komanda"
   }
 }

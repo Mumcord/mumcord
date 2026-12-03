@@ -1,14 +1,16 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Conversation, MockApi, NotificationMode } from "../../api";
+import type { ChatMessage, Conversation, MockApi, NotificationMode } from "../../api";
 import { axeViolations } from "../../test/axe";
 import { getSelectedConversation, selectConversation, shownServerId } from "../channels";
 import { connectedMock, resetAll } from "../channels/testUtils";
 import { resetChatStore } from "../chat/chatStore";
 import { toggleGroupMentionsMuted } from "../servers/store";
+import { messageItemId } from "./centreModel";
+import { getCentreState } from "./centreStore";
 import { MAX_PREVIEW, plainPreview } from "./preview";
 import { TOAST_MS } from "./Toasts";
-import { NotificationsHost, resetNotifications } from ".";
+import { NotificationsHost, resetCentre, resetNotifications } from ".";
 
 const LOBBY: Conversation = { kind: "channel", channelId: 1 };
 const RAID: Conversation = { kind: "channel", channelId: 2 };
@@ -55,6 +57,7 @@ function toastRegion() {
 afterEach(() => {
   vi.useRealTimers();
   resetNotifications();
+  resetCentre();
   resetAll();
 });
 
@@ -159,6 +162,119 @@ describe("message toasts", () => {
     expect(within(toastRegion()).getByRole("button", { name: /#AFK/ })).toBeInTheDocument();
     fireEvent.mouseLeave(toastRegion());
     await act(() => vi.advanceTimersByTimeAsync(TOAST_MS));
+    expect(within(toastRegion()).queryByRole("button")).toBeNull();
+  });
+});
+
+describe("a deleted message (spec 21, FR-21.38, FR-21.41)", () => {
+  function deleteMessage(message: ChatMessage) {
+    act(() => {
+      api.mock.emit("messageChanged", {
+        serverId: 1,
+        change: {
+          messageId: message.id,
+          body: "",
+          editedAt: null,
+          deletedAt: new Date().toISOString(),
+          quoteKeys: [],
+          pending: null,
+          reported: null,
+        },
+      });
+    });
+  }
+
+  it("takes its toast away and no longer counts", async () => {
+    await setup();
+    let first!: ChatMessage;
+    let second!: ChatMessage;
+    act(() => {
+      first = api.mock.receiveMessage(RAID, "one", ANNA);
+      second = api.mock.receiveMessage(RAID, "the password is hunter2", ANNA);
+    });
+    expect(
+      await within(toastRegion()).findByRole("button", { name: /2 new messages in #Raid/ }),
+    ).toHaveTextContent("Anna: the password is hunter2");
+
+    // An edit changes nothing here: it never notifies (FR-21.41).
+    act(() => {
+      api.mock.emit("messageChanged", {
+        serverId: 1,
+        change: {
+          messageId: first.id,
+          body: "one!",
+          editedAt: new Date().toISOString(),
+          deletedAt: null,
+          quoteKeys: [],
+          pending: null,
+          reported: null,
+        },
+      });
+    });
+    expect(within(toastRegion()).getByRole("button", { name: /2 new messages/ })).toBeVisible();
+
+    deleteMessage(second);
+    expect(toastRegion().textContent).not.toContain("hunter2");
+    expect(within(toastRegion()).queryByRole("button")).toBeNull();
+    receive(RAID, "three");
+    // Two unseen messages are left: the first and this one.
+    expect(
+      await within(toastRegion()).findByRole("button", { name: /2 new messages in #Raid/ }),
+    ).toHaveTextContent("Anna: three");
+  });
+
+  it("withdraws the system notification that shows it, not one that shows a later message", async () => {
+    await setup({ mode: "desktop" });
+    const dismiss = vi.spyOn(api, "notificationDismiss");
+    let first!: ChatMessage;
+    let second!: ChatMessage;
+    act(() => {
+      first = api.mock.receiveMessage(RAID, "one", ANNA);
+      second = api.mock.receiveMessage(RAID, "two", ANNA);
+    });
+    await waitFor(() => {
+      expect(api.mock.desktopNotices()).toHaveLength(2);
+    });
+    dismiss.mockClear();
+    deleteMessage(first);
+    expect(dismiss).not.toHaveBeenCalled();
+    deleteMessage(second);
+    expect(dismiss).toHaveBeenCalledWith(1, RAID);
+  });
+
+  it("shows nothing for a message deleted while its notification was being decided", async () => {
+    await setup();
+    let message!: ChatMessage;
+    act(() => {
+      message = api.mock.receiveMessage(RAID, "gone at once", ANNA);
+      api.mock.emit("messageChanged", {
+        serverId: 1,
+        change: {
+          messageId: message.id,
+          body: "",
+          editedAt: null,
+          deletedAt: new Date().toISOString(),
+          quoteKeys: [],
+          pending: null,
+          reported: null,
+        },
+      });
+    });
+    receive(AFK, "later");
+    await within(toastRegion()).findByRole("button", { name: /#AFK/ });
+    expect(toastRegion().textContent).not.toContain("gone at once");
+  });
+
+  it("removes its entry from the notification centre and its mention mark", async () => {
+    await setup();
+    let mention!: ChatMessage;
+    act(() => {
+      mention = api.mock.receiveMessage(AFK, "@Zoe lunch?", ANNA);
+    });
+    await within(toastRegion()).findByRole("button", { name: /#AFK/ });
+    expect(getCentreState().items.map((item) => item.id)).toEqual([messageItemId(mention.id)]);
+    deleteMessage(mention);
+    expect(getCentreState().items).toEqual([]);
     expect(within(toastRegion()).queryByRole("button")).toBeNull();
   });
 });

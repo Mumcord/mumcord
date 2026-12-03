@@ -203,6 +203,7 @@ mod tests {
             connect_timeout: Duration::from_secs(10),
             port_mapping: false,
             allow_loopback: true,
+            ..P2pConfig::default()
         };
         let carry = |s: &Signal| Signal::decode(&s.encode().expect("encode")).expect("decode");
         let ((a, a_hash), (b, b_hash)) = (identity(), identity());

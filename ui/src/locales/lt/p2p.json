@@ -12,6 +12,7 @@
     "mumbot": "Mumbot",
     "relay": "Mumpeer perdavimo mazgas",
     "mumpeerVersion": "Mumpeer versija",
+    "mumbotVersion": "Mumbot versija",
     "yes": "Taip",
     "yesNamed": "Taip ({{names}})",
     "no": "Ne",
@@ -34,6 +35,16 @@
     "modeOff": "Išjungta",
     "modeDirectOnly": "Tik tiesiogiai",
     "hideNoRelay": "Slėpti šį patarimą serveriui {{server}}"
+  },
+  "companion": {
+    "updateAvailable": "Yra naujinys: {{latest}}",
+    "securityUpdateAvailable": "Yra saugumo naujinys: {{latest}}",
+    "upToDate": "Naujausia versija",
+    "unknown": "Nežinoma",
+    "updateRecommended": "Rekomenduojama atnaujinti",
+    "needsNewer": "Kad būtų rodoma, reikia Mumpeer 0.3.2 ir Mumbot 0.6.1 arba naujesnės versijos",
+    "releaseNotes": "Laidos pastabos",
+    "releaseNotesLabel": "{{product}} {{latest}} laidos pastabos, atsidaro naršyklėje"
   },
   "reason": {
     "p2pOff": "P2P išjungtas.",

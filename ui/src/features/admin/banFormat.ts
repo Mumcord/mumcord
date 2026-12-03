@@ -14,6 +14,16 @@ export const DURATION_CHIPS: readonly { secs: number; key: string }[] = [
   { secs: 0, key: "chipPermanent" },
 ];
 
+/**
+ * What a ban covers on a server that lets the admin choose (Mumble 1.6 and newer, issue #963).
+ * There is no entry with both off: a server ignores such a ban completely.
+ */
+export const BAN_SCOPES: readonly { key: string; byCert: boolean; byIp: boolean }[] = [
+  { key: "banScopeBoth", byCert: true, byIp: true },
+  { key: "banScopeIp", byCert: false, byIp: true },
+  { key: "banScopeCert", byCert: true, byIp: false },
+];
+
 /** Server text is untrusted: render it as plain text, without control characters (FR-10.67). */
 export function plain(value: string | null): string {
   return (value ?? "").replace(/\p{C}/gu, "").slice(0, 200);
@@ -40,6 +50,22 @@ export function maskAddress(address: string, mask: number): string {
   return `${groups.slice(0, shown).join(".")}.*`;
 }
 
+/**
+ * Whether an entry bans an address at all. Mumble 1.6 leaves the address and the prefix length of
+ * a certificate-only ban unset and reports arbitrary values for them, so a prefix length that is
+ * longer than the address means there is no address to show (issue #963).
+ */
+export function hasAddress(entry: Pick<BanEntry, "address" | "mask">): boolean {
+  return entry.mask <= (entry.address.includes(":") ? 128 : 32);
+}
+
+/** The address of an entry as the list shows it, masked unless revealed; "—" when it has none. */
+export function addressText(entry: Pick<BanEntry, "address" | "mask">, revealed: boolean): string {
+  if (!hasAddress(entry)) return "—";
+  const shown = revealed ? entry.address : maskAddress(entry.address, entry.mask);
+  return `${shown}/${String(entry.mask)}`;
+}
+
 /** When a ban ends; `null` for a permanent one or an unreadable start. */
 export function endTime(entry: BanEntry): Date | null {
   if (!entry.start || entry.durationSecs === 0) return null;
@@ -48,9 +74,13 @@ export function endTime(entry: BanEntry): Date | null {
   return new Date(start.getTime() + entry.durationSecs * 1000);
 }
 
-/** What a ban row is called, for its own labels: its name, else the address it bans (FR-10.51). */
+/**
+ * What a ban row is called, for its own labels: its name, else the address it bans, else the
+ * fingerprint of a certificate-only ban (FR-10.51).
+ */
 export function banName(entry: BanEntry): string {
-  return plain(entry.name) || `${maskAddress(entry.address, entry.mask)}/${String(entry.mask)}`;
+  if (plain(entry.name) !== "") return plain(entry.name);
+  return hasAddress(entry) ? addressText(entry, false) : shortHash(entry.certHash);
 }
 
 /** When a ban ends, in words: "permanent", "Expired", or the date in the user's locale (FR-10.51). */
@@ -94,8 +124,9 @@ export function searchBans(entries: readonly BanEntry[], query: string): BanEntr
   const needle = query.trim().toLowerCase();
   if (needle === "") return [...entries];
   return entries.filter((entry) =>
-    [entry.name, entry.address, entry.certHash, entry.reason].some((value) =>
-      (value ?? "").toLowerCase().includes(needle),
+    // An address that is not shown is not found either (issue #963).
+    [entry.name, hasAddress(entry) ? entry.address : null, entry.certHash, entry.reason].some(
+      (value) => (value ?? "").toLowerCase().includes(needle),
     ),
   );
 }

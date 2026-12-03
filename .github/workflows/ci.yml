@@ -685,7 +685,8 @@ jobs:
         with:
           release: "15.1"
           usesh: true
-          mem: 8192
+          # 0.11.0 made the app crate's test build too big for 8 GB (rustc was killed).
+          mem: 12288
           cpu: 4
           prepare: |
             # git: the plugin tool's publish test runs git. cmake and gmake build the bundled

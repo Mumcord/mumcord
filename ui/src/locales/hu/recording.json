@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Felvétel indítása",
+    "startWithKey": "Felvétel indítása ({{key}})"
+  },
+  "menu": {
+    "start": "Felvétel indítása…",
+    "startHint": "Kevert fájl vagy személyenként egy fájl",
+    "stop": "Felvétel leállítása"
+  },
+  "notInVoice": "A felvételhez lépj be egy hangcsatornába.",
+  "notAllowed": "Ez a szerver nem engedélyezi a felvételt.",
+  "lowSpace": "Nincs elég szabad hely a felvételek mappájában.",
+  "folderError": "A felvételek mappája nem használható: {{reason}}",
+  "alreadyRecording": "Már fut egy felvétel.",
+  "strip": {
+    "label": "Felvétel",
+    "stop": "Leállítás",
+    "slowDisk": "A hang egy része nem menthető: a meghajtó túl lassú.",
+    "reconnecting": "Újracsatlakozás…",
+    "tooManyPeople": "Túl sok ember: csak az első 32 kerül külön felvételre."
+  },
+  "dialog": {
+    "title": "Hívás felvétele",
+    "subtitle": "A felvétel csak ezen a számítógépen mentődik. Semmi sem kerül feltöltésre.",
+    "formatAndFolder": "Formátum és mappa",
+    "visibility": "Ezen a szerveren mindenki egy REC jelölést lát a neved mellett, amíg felveszel. Szólj a többieknek, és kérd a hozzájárulásukat ott, ahol a törvény előírja.",
+    "cancel": "Mégse",
+    "start": "Felvétel indítása"
+  },
+  "mode": {
+    "label": "Felvételi mód",
+    "mixed": "Kevert fájl",
+    "mixedHint": "Mindenki egy fájlban, mint egy szokásos hívásfelvétel",
+    "perPerson": "Személyenként egy fájl",
+    "perPersonHint": "Külön sávok, podcastok vágásához"
+  },
+  "format": {
+    "label": "Formátum",
+    "opus": "Opus (kicsi)",
+    "wav": "WAV (veszteségmentes, nagy)"
+  },
+  "size": {
+    "mixed": "Óránként körülbelül {{mb}} MB.",
+    "perPerson": "Személyenként óránként körülbelül {{mb}} MB."
+  },
+  "folder": {
+    "label": "Mappa",
+    "browse": "Tallózás…",
+    "choose": "Válaszd ki a felvételek mappáját",
+    "useDefault": "Az alapértelmezett mappa használata"
+  },
+  "notice": {
+    "title": "Az első felvételed előtt",
+    "local": "A felvételek csak ezen a számítógépen mentődnek, és soha nem kerülnek feltöltésre.",
+    "visible": "Amíg felveszel, ezen a szerveren mindenki egy REC jelölést lát a neved mellett.",
+    "consent": "Sok országban a felvett emberek hozzájárulása kell, és a felvétel megosztásának is lehetnek saját szabályai. A Mumcord nem tudja megmondani, mi vonatkozik rád. Ha bizonytalan vagy, kérdezz meg mindenkit, mielőtt elkezdesz.",
+    "confirm": "Értem"
+  },
+  "saved": {
+    "title": "Felvétel mentve",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Részek száma: {{count}}, mert a WAV-fájlok 3,9 GB-nál feldarabolódnak.",
+    "people": "Mentett fájlok: {{count}}, személyenként egy.",
+    "lowSpace": "A felvétel leállt, mert a meghajtó majdnem tele van. A felvétel mentésre került.",
+    "writeError": "A felvétel leállt: {{reason}}. Az eddig felvett rész a mappában van.",
+    "serverRefused": "A szerver nem engedélyezi a felvételt. Az eddigi felvétel mentésre került.",
+    "openFolder": "Mappa megnyitása",
+    "dismiss": "Bezárás"
+  },
+  "repaired": {
+    "title": "Felvétel helyreállítva",
+    "text": "A(z) {{date}} dátumú felvétel megszakadt, és helyre lett állítva."
+  },
+  "failed": {
+    "title": "A felvétel nem indult el"
+  },
+  "announce": {
+    "started": "A felvétel elindult",
+    "stopped": "A felvétel leállt. Mentve ide: {{folder}}."
+  }
+}

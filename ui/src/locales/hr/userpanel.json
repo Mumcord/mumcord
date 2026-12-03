@@ -84,6 +84,8 @@
     "label": "Brze postavke",
     "positional": "Pozicijski zvuk",
     "positionalHint": "Glasovi raspoređeni u 3D oko tebe",
+    "positionalViewer": "Pregled pozicijskog zvuka",
+    "positionalViewerHint": "Vidi gdje se oko tebe nalaze osobe koje čuješ",
     "offerImages": "Nudi slike pune veličine",
     "offerImagesHint": "Dopusti drugima da učitaju tvoje originalne slike",
     "loadImages": "Učitavaj slike pune veličine",
@@ -91,6 +93,10 @@
     "dnd": "Ne ometaj",
     "dndHint": "Utišava zvukove i natpise obavijesti",
     "dndSystemHint": "Uključeno putem načina Ne ometaj na tvojoj radnoj površini",
+    "readAloud": "Čitanje naglas",
+    "readAloudHint": "Čita nove poruke i događaje",
+    "readAloudDnd": "Tiho dok je Ne ometaj uključeno",
+    "readAloudDeafened": "Tiho dok je zvuk isključen",
     "privateMessages": "Poruke od",
     "pm_everyone": "Svi",
     "pm_friendsOnly": "Prijatelji",
@@ -203,5 +209,9 @@
     "meterImages": "Veličina sa slikama",
     "meterTextTip": "Ograničenje poslužitelja za tekst (message_length)",
     "meterImageTip": "Ograničenje poslužitelja za poruke sa slikama (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Daljinski",
+    "spoken": "Push-to-talk drži daljinska naredba"
   }
 }

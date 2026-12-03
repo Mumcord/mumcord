@@ -117,6 +117,12 @@ describe("a long conversation", { timeout: 30_000 }, () => {
       body: `message ${String(index)}`,
       dismissedPreviews: [],
       syncedFrom: null,
+      passedOn: false,
+      editedAt: null,
+      deletedAt: null,
+      quoteKeys: [],
+      pending: null,
+      reported: null,
       file: null,
     };
   }

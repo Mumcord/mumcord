@@ -17,6 +17,7 @@ import { useFollowStates } from "../follow/followStore";
 import { displayName, initials } from "./format";
 import { openServerAdmin } from "../admin";
 import { adminEntry } from "../admin/adminMenu";
+import { serverActionItems, useServerActions } from "../contextactions";
 import { canBan, canRegister } from "../admin/permissions";
 import { mentionCount, useMentions } from "./mentions";
 import { ServerMenu, type MenuItem } from "./ServerMenu";
@@ -66,6 +67,7 @@ function ServerOptions({
   const hiddenWelcome = useHiddenHash(welcomeKey(server.id));
   const connected = status !== null && status !== "error" && status !== "failed";
   const hasPrevious = useHasPreviousChannel(server.id);
+  const serverActions = useServerActions(server.id, { kind: "server" });
   const items: MenuItem[] = [
     connected
       ? {
@@ -189,11 +191,18 @@ function ServerOptions({
         ]
       : []),
   ]);
+  // The server's own entries (spec 24): after Mumcord's items, before Admin ▸ and Remove.
+  const serverItems = serverActionItems(serverActions, () => {
+    onClose(true);
+  });
+  items.push(...serverItems);
   if (admin !== null) items.push(admin);
   items.push({
     id: "remove",
     label: t("menu.remove"),
     danger: true,
+    // Apart from the server's entries, so it never reads as one of them.
+    separatorBefore: admin === null && serverItems.length > 0,
     onSelect: act(() => {
       openDialog({ kind: "remove", serverId: server.id });
     }),

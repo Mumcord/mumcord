@@ -22,6 +22,8 @@ export interface Preferences {
   showWeakConnectionIcon: boolean;
   /** Low-latency mode as set globally (#156); a channel audio profile can override it. */
   lowLatency: boolean;
+  /** Level of auto-lowered listened channels in percent of their own volume (FR-17.26). */
+  listenDuckingPercent: number;
   /**
    * Applies theme, language, chat layout and link previews and accessibility switches from a settings record immediately. The engine sends no event
    * when settings change, so whoever calls `settingsUpdate` passes the result here.
@@ -42,6 +44,7 @@ export interface Preferences {
       | "customThemes"
       | "videoDucking"
       | "videoDuckingPercent"
+      | "listenDuckingPercent"
       | "globalHotkeys"
       | "hotkeys"
       | "pttKey"
@@ -49,6 +52,7 @@ export interface Preferences {
       | "cameraMirrorSelf"
       | "cameraReduceMotion"
       | "keepActivityHistory"
+      | "readAloud"
       | HintPreference
     >,
   ) => void;
@@ -89,4 +93,9 @@ export function useShowWeakConnectionIcon(): boolean {
 /** The global low-latency switch (#156); off without a provider, like its default setting. */
 export function useLowLatencySetting(): boolean {
   return (useContext(PreferencesContext) ?? { lowLatency: false }).lowLatency;
+}
+
+/** The lowered level of listened channels (FR-17.26); 30 without a provider, like its default. */
+export function useListenDuckingPercent(): number {
+  return (useContext(PreferencesContext) ?? { listenDuckingPercent: 30 }).listenDuckingPercent;
 }

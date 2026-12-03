@@ -70,6 +70,7 @@ fn local_config(connect_timeout: Duration) -> P2pConfig {
         connect_timeout,
         port_mapping: false,
         allow_loopback: true,
+        ..P2pConfig::default()
     }
 }
 

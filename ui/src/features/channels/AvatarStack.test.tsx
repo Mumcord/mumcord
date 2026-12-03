@@ -24,6 +24,7 @@ function user(session: number, name: string, channelId: number): User {
     serverDeaf: false,
     suppressed: false,
     prioritySpeaker: false,
+    recording: false,
     listeningChannelIds: [],
     hasAvatar: false,
     avatarHash: null,
@@ -146,6 +147,19 @@ describe("AvatarStack", () => {
     expect(container.querySelector(".avatar-stack__more")).toBeNull();
     expect(container.querySelector(".avatar[data-talking='true']")).not.toBeNull();
     expect(screen.getByRole("img")).toHaveAccessibleName("2 people: Ana, Ben (talking)");
+  });
+
+  it("puts a red dot on the avatar of someone who records and names it", () => {
+    const [ana, ben] = people(2);
+    if (!ana || !ben) throw new Error("people(2) has two people");
+    const stacked = [ana, { ...ben, user: { ...ben.user, recording: true } }];
+    const { container } = render(<AvatarStack people={stacked} total={2} />);
+    const items = Array.from(container.querySelectorAll(".avatar-stack__item"));
+    expect(items.map((item) => item.querySelector(".avatar-stack__rec") !== null)).toEqual([
+      false,
+      true,
+    ]);
+    expect(screen.getByRole("img")).toHaveAccessibleName("2 people: Ana, Ben (recording)");
   });
 
   it("badges muted, deafened and locally muted avatars and names their state", () => {

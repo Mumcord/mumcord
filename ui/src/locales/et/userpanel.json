@@ -84,6 +84,8 @@
     "label": "Kiirseaded",
     "positional": "Positsiooniheli",
     "positionalHint": "Hääled paigutatakse 3D-s sinu ümber",
+    "positionalViewer": "Positsioonihelli vaade",
+    "positionalViewerHint": "Vaata, kus su ümber on inimesed, keda kuuled",
     "offerImages": "Paku täissuuruses pilte",
     "offerImagesHint": "Luba teistel laadida sinu originaalpilte",
     "loadImages": "Laadi täissuuruses pildid",
@@ -91,6 +93,10 @@
     "dnd": "Ära sega",
     "dndHint": "Vaigistab teavituste helid ja bännerid",
     "dndSystemHint": "Sees töölaua režiimi „Ära sega“ kaudu",
+    "readAloud": "Ettelugemine",
+    "readAloudHint": "Loeb uusi sõnumeid ja sündmusi ette",
+    "readAloudDnd": "Vaikne, kui „Ära sega“ on sees",
+    "readAloudDeafened": "Vaikne, kui oled kurdistatud",
     "privateMessages": "Kes saab sõnumeid saata",
     "pm_everyone": "Kõik",
     "pm_friendsOnly": "Sõbrad",
@@ -203,5 +209,9 @@
     "meterImages": "Suurus piltidega",
     "meterTextTip": "Serveri piir tekstile (message_length)",
     "meterImageTip": "Serveri piir piltidega sõnumitele (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Kaug",
+    "spoken": "Push-to-talk'i hoiab kaugkäsk"
   }
 }

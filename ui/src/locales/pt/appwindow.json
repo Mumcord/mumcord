@@ -30,9 +30,20 @@
   "updateCheck": {
     "title": "Procurar novas versões?",
     "description": "O Mumcord pode perguntar regularmente ao GitHub se existe uma versão mais recente e avisar-te. Nada é transferido nem instalado sem te perguntar, e não é enviado nada além do próprio pedido e do nome e versão da aplicação. Podes alterar isto mais tarde nas Definições.",
+    "companions": "Nos servidores que administras, o Mumcord também procura novas versões do Mumbot e do Mumpeer.",
     "no": "Não",
     "yes": "Sim",
     "failed": "Não funcionou. Tenta novamente."
+  },
+  "companionNotice": {
+    "titleOne": "Atualização disponível para {{product}} em \"{{server}}\"",
+    "titleMany": "Atualizações disponíveis para \"{{server}}\"",
+    "titleSecurityOne": "Atualização de segurança disponível para {{product}} em \"{{server}}\"",
+    "titleSecurityMany": "Atualizações de segurança disponíveis para \"{{server}}\"",
+    "line": "O {{product}} {{running}} está em execução. A {{latest}} está disponível.",
+    "lineSecurity": "O {{product}} {{running}} está em execução. A {{latest}} corrige um problema de segurança.",
+    "reason": "Vês isto porque podes administrar este servidor.",
+    "dismiss": "Dispensar"
   },
   "directConsent": {
     "title": "Permitir ligações diretas?",

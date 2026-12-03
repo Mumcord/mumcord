@@ -21,10 +21,12 @@ import {
   FollowStar,
   MessageNotifications,
 } from "../features/follow";
+import { ListenNotices, ListenPill } from "../features/listen";
 import { ChannelAudioHost } from "../features/channelaudio";
 import { ChannelHeader, ChannelTreeMenu } from "../features/channelheader";
-import { ChatView } from "../features/chat";
+import { ChatView, requestDeleteMessage } from "../features/chat";
 import { Updater } from "../features/updates";
+import { CompanionNotices } from "../features/updates/companion";
 import { PluginActivityLines, PluginMiniBars, PluginsHost } from "../features/plugins";
 import { SidePanelHost } from "../features/plugins/sidepanel";
 import { UserStatsWatcher } from "../features/connection";
@@ -68,7 +70,9 @@ import {
   type AudioDeviceNoticeApi,
 } from "../features/app";
 import { CrashNotice } from "../features/app/CrashNotice";
+import { RemoteControlNotices } from "../features/remoteControl";
 import { WhisperBanner } from "../features/whisper/WhisperBanner";
+import { PositionalViewerHost } from "../features/positional/PositionalViewer";
 
 // Screens the first frame does not need load as chunks of their own (issue #323).
 const SettingsScreen = lazy(() =>
@@ -124,10 +128,16 @@ export function ChannelsMount() {
         header={<FollowAllMenu />}
         aboveTree={<RequestsEntry />}
         channelBadge={(channelId) => <ChannelUnreadBadge channelId={channelId} />}
-        channelAction={(channel) => <FollowStar {...channel} />}
+        channelAction={(channel) => (
+          <>
+            <ListenPill {...channel} />
+            <FollowStar {...channel} />
+          </>
+        )}
         channelMenu={(menu) => <ChannelTreeMenu key={menu.channelId} {...menu} />}
       />
       <FollowNoticeLine />
+      <ListenNotices />
       <UserStatsWatcher />
       <MessageNotifications />
     </>
@@ -169,11 +179,14 @@ export function ChatStatusMount() {
       <WindowOverlayNotice api={windowOverlayNoticeApi} onOpenSettings={openOverlaySettings} />
       <AudioDeviceNotice api={audioDeviceNoticeApi} onOpenSettings={openAudioSettings} />
       <CrashNotice />
+      <RemoteControlNotices />
       <Updater />
+      <CompanionNotices />
       <PluginsHost />
       <UpdateCheckPrompt />
       <AppImageMenuPrompt />
       <DirectConsentPrompt />
+      <PositionalViewerHost />
     </>
   );
 }
@@ -228,6 +241,7 @@ export function ChatMount() {
     );
   return (
     <ChatView
+      onDeleteMessage={requestDeleteMessage}
       renderChannelTitle={(channelId) =>
         serverId === null ? (
           <ChannelHeader channelId={channelId} />

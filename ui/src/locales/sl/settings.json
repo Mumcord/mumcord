@@ -18,7 +18,8 @@
     "hotkeys": "Bližnjice",
     "plugins": "Vtičniki",
     "screenSharing": "Deljenje zaslona",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Snemanje"
   },
   "sectionDescriptions": {
     "general": "Zagon, jezik, posodobitve in dostopnost.",
@@ -33,7 +34,8 @@
     "about": "Različica, podpora in čarovnik za nastavitev.",
     "plugins": "Vtičniki delujejo v peskovniku in dobijo le tisto, kar dovoliš. Nikoli ne vidijo tvojega zvoka, datotek ali potrdila.",
     "screenSharing": "Kakovost, kodek in strojna oprema za deljenje zaslona. Gledalci vedno vidijo tisto, kar izbereš pred začetkom.",
-    "camera": "Tvoja kamera, učinki ozadja in kako vidiš kamere drugih. Za deljenje kamere potrebuješ strežnik z relejem mumpeer."
+    "camera": "Tvoja kamera, učinki ozadja in kako vidiš kamere drugih. Za deljenje kamere potrebuješ strežnik z relejem mumpeer.",
+    "recording": "Privzete nastavitve za snemanje klicev v tem računalniku."
   },
   "breadcrumb": "Nastavitve / {{section}}",
   "moreInfo": "Več informacij: {{topic}}",
@@ -53,7 +55,11 @@
     "externalContent": "vdelana vsebina slike predogledi",
     "fileSharing": "datoteke pošlji prejmi prenesi shrani mapa priloga zip",
     "screenSharing": "deljenje zaslona kakovost ločljivost fps kodek AV1 VP9 kodirnik grafična kartica",
-    "camera": "kamera spletna kamera video ozadje zameglitev virtualno ozadje zrcaljenje lasten pogled"
+    "camera": "kamera spletna kamera video ozadje zameglitev virtualno ozadje zrcaljenje lasten pogled",
+    "echoReference": "odmev glasba zvočniki druge aplikacije sistemski zvok loopback",
+    "recording": "snemanje snemati klic podcast shrani zvok datoteka opus wav",
+    "readAloud": "glasno branje govor glas pretvorba besedila v govor bralnik zaslona TTS text to speech",
+    "remoteControl": "daljinsko upravljanje ukazna vrstica rpc skript Stream Deck"
   },
   "search": {
     "label": "Išči nastavitve",
@@ -189,6 +195,9 @@
     "duckingHint": "Zvok videa skupnega gledanja in deljenja zaslona se utiša, ko nekdo v tvojem glasovnem kanalu govori.",
     "duckingLevel": "Znižana glasnost",
     "duckingLevelValue": "{{percent}} %",
+    "listenedChannels": "Poslušani kanali",
+    "listenLevel": "Raven, ko v mojem kanalu govorijo",
+    "listenLevelHint": "Poslušani kanali z vklopljeno možnostjo »Utišaj, ko v mojem kanalu govorijo« padejo na ta delež lastne glasnosti.",
     "lowLatency": "Način nizke zakasnitve",
     "lowLatencyHint": "Za skupno igranje glasbe v realnem času",
     "lowLatencyWarningTitle": "Hitrost na račun zanesljivosti",
@@ -241,6 +250,20 @@
     "detectorHint": "Glasovna aktivacija prepozna govor z modelom RNNoise; tvojega zvoka ne spremeni.",
     "echoCancellation": "Odpravljanje odmeva",
     "echoCancellationHint": "Prepreči, da bi drugi slišali sami sebe, ko uporabljaš zvočnike.",
+    "echoReference": "Odstrani tudi zvok drugih aplikacij",
+    "echoReferenceHint": "Glasbi, videoposnetkom in igram, ki se predvajajo prek tvojih zvočnikov, prepreči pot v tvoj mikrofon. Mumcord posluša zvok tvojega računalnika samo zato, da ga odšteje. Nikoli se ne pošilja, snema ali shranjuje. S slušalkami to ni potrebno.",
+    "echoReferenceStatus": {
+      "active": "Dejavno",
+      "startsOnConnect": "Začne se, ko se povežeš",
+      "fallback": "Trenutno ne deluje. Odstranjuje se samo lastni zvok Mumcorda. Mumcord še naprej poskuša.",
+      "permissionNeeded": "macOS tega še ni dovolil.",
+      "needsEchoCancellation": "Zahteva odpravljanje odmeva.",
+      "lowLatency": "Ni na voljo v načinu nizke zakasnitve.",
+      "noPipewire": "Zahteva PipeWire. S slušalkami tega ne potrebuješ.",
+      "osTooOld": "Zahteva macOS 14.2 ali novejši. S slušalkami tega ne potrebuješ.",
+      "freebsd": "Ni na voljo v sistemu FreeBSD. S slušalkami tega ne potrebuješ.",
+      "unsupported": "V tem sistemu še ni na voljo. S slušalkami tega ne potrebuješ."
+    },
     "autoGain": "Samodejna glasnost",
     "connecting": "Povezovanje",
     "connectMuted": "Poveži z utišanim mikrofonom, dokler se ne pridružim kanalu",
@@ -325,7 +348,8 @@
       "savedStatus": "Shranjeno.",
       "nameMissing": "Daj cilju ime.",
       "receiversMissing": "Izberi vsaj eno osebo ali kanal."
-    }
+    },
+    "useRemoteControl": "Tvoje namizje aplikacijam ne ponuja globalnih bližnjic. Namesto tega lahko bližnjico na namizju povežeš z Mumcordovim daljinskim upravljanjem."
   },
   "history": {
     "title": "Zgodovina sporočil",
@@ -438,7 +462,9 @@
     "announcements": "Obvestila bralnika zaslona",
     "announcementsHint": "Tvoj bralnik zaslona prebere dogodke, na primer ko se kdo pridruži, odide ali začne govoriti.",
     "skipLinks": "Povezave za preskok",
-    "skipLinksHint": "Povezave na začetku okna, ki ob pritisku tipke Tab skočijo naravnost na klepet ali seznam kanalov."
+    "skipLinksHint": "Povezave na začetku okna, ki ob pritisku tipke Tab skočijo naravnost na klepet ali seznam kanalov.",
+    "readAloud": "Glasno branje — Mumcord lahko bere sporočila in dogodke s sistemskim glasom.",
+    "openReadAloud": "Odpri nastavitve glasnega branja"
   },
   "language": {
     "title": "Jezik",
@@ -687,23 +713,282 @@
     "sourceGame": "Položaji iz: {{source}} – {{game}}",
     "source": "Položaji iz: {{source}}",
     "none": "Ni zaznane igre",
-    "betaHint": "Rezultati so odvisni od igre in podpore za njen vtičnik."
+    "betaHint": "Rezultati so odvisni od igre in podpore za njen vtičnik.",
+    "showViewer": "Prikaži pogled",
+    "changeHotkey": "Spremeni…",
+    "announceOn": "Prostorski zvok vklopljen",
+    "announceOff": "Prostorski zvok izklopljen",
+    "viewer": {
+      "title": "Prostorski zvok",
+      "close": "Zapri pogled",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "V bližini · {{inRange}} od {{total}} v dosegu",
+      "direction": {
+        "ahead": "spredaj",
+        "aheadRight": "spredaj desno",
+        "right": "desno",
+        "behindRight": "zadaj desno",
+        "behind": "zadaj",
+        "behindLeft": "zadaj levo",
+        "left": "levo",
+        "aheadLeft": "spredaj levo"
+      },
+      "height": {
+        "above": "{{direction}}, zgoraj",
+        "below": "{{direction}}, spodaj"
+      },
+      "talking": "Govori · {{direction}}",
+      "stale": "{{direction}} · Nazadnje slišan pred {{seconds}} s",
+      "outOfRange": "Zunaj dosega",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Ti",
+      "front": "Spredaj",
+      "orientation": "Usmerjenost zemljevida",
+      "facingUp": "Pogled navzgor",
+      "northUp": "Sever zgoraj",
+      "range": "Doseg: polna glasnost do {{min}} m, tišina za {{max}} m",
+      "legendCone": "Stožec = tvoj pogled",
+      "legendRing": "Obroč = govori",
+      "off": "Prostorski zvok je izklopljen",
+      "turnOn": "Vklopi",
+      "waiting": "Čakanje na igro z Mumble Link",
+      "waitingHint": "Zaženi igro, ki podpira Mumble Link ali vtičnik za igre za Mumble. Položaji se prikažejo tukaj, takoj ko jih igra deli.",
+      "gamePlugins": "Vtičniki za igre…",
+      "learnGames": "Poglej, katere igre delujejo",
+      "nobody": "Nihče v bližini še nima položaja. Položaji drugih prispejo, medtem ko govorijo.",
+      "notConnected": "Nisi povezan z glasovnim strežnikom.",
+      "mapSummary_one": "Zemljevid {{count}} osebe okoli tebe. Seznam vsebuje iste informacije.",
+      "mapSummary_two": "Zemljevid {{count}} oseb okoli tebe. Seznam vsebuje iste informacije.",
+      "mapSummary_few": "Zemljevid {{count}} oseb okoli tebe. Seznam vsebuje iste informacije.",
+      "mapSummary_other": "Zemljevid {{count}} oseb okoli tebe. Seznam vsebuje iste informacije.",
+      "details": {
+        "title": "Podrobnosti",
+        "avatarPosition": "Tvoj položaj",
+        "avatarDirection": "Tvoja smer",
+        "cameraPosition": "Položaj kamere",
+        "cameraDirection": "Smer kamere",
+        "context": "Kontekst igre",
+        "identity": "Identiteta v igri"
+      },
+      "a11y": {
+        "talking": "govori",
+        "metres_one": "{{count}} meter",
+        "metres_two": "{{count}} metra",
+        "metres_few": "{{count}} metri",
+        "metres_other": "{{count}} metrov",
+        "underOneMetre": "manj kot 1 meter",
+        "stale_one": "nazadnje slišan pred {{count}} sekundo",
+        "stale_two": "nazadnje slišan pred {{count}} sekundama",
+        "stale_few": "nazadnje slišan pred {{count}} sekundami",
+        "stale_other": "nazadnje slišan pred {{count}} sekundami",
+        "outOfRange": "{{name}}, zunaj dosega, več kot {{max}} metrov"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Vtičniki za igre",
-    "explanation": "Igre Mumcordu sporočajo, kje si, prek Mumble Link ali prek uradnih vtičnikov iger za Mumble. Mumcord najde vtičnike v svoji mapi z vtičniki in v obstoječi namestitvi Mumble. Vklopi samo vtičnike za igre, ki jih igraš.",
+    "explanation": "Igre Mumcordu sporočajo, kje si, prek Mumble Link ali prek uradnih vtičnikov iger za Mumble. Mumcord najde datoteke vtičnikov v svoji mapi z vtičniki in v obstoječi namestitvi Mumble, ne da bi jih zagnal. Vsaka datoteka te enkrat prosi za potrditev, preden se prvič zažene, vtičniki pa tečejo v lastnem pomožnem procesu, le dokler je prostorski zvok vklopljen.",
     "antiCheat": "Vtičniki iger berejo pomnilnik igre. Nekateri protigoljufijski sistemi to lahko označijo; za igre s strogo protigoljufijsko zaščito vtičnike izklopi.",
     "loading": "Iskanje vtičnikov iger …",
     "none": "Ni najdenih vtičnikov iger. Namesti Mumble ali kopiraj datoteke vtičnikov v Mumcordovo mapo z vtičniki.",
     "loadFailed": "Vtičnikov iger ni bilo mogoče našteti.",
     "switchFailed": "Vtičnika igre ni bilo mogoče preklopiti.",
     "version": "Različica {{version}}",
-    "active": "Pošilja položaje",
-    "problem": {
-      "incompatible": "Ni združljiv z Mumcordom.",
-      "initFailed": "Zagon ni uspel.",
-      "unsupported": "Ni na voljo v tem sistemu.",
-      "failed": "Ustavljen po napaki. Izklopi ga in znova vklopi, da poskusiš znova."
+    "listLabel": "Vtičniki za igre, najdeni v tem računalniku",
+    "folderKind": {
+      "mumcord": "Mumcordova mapa vtičnikov za igre",
+      "userMumble": "Tvoja mapa Mumble",
+      "mumbleInstallation": "Namestitev Mumble",
+      "mumbleInstallationProtected": "Namestitev Mumble, zaščitena"
+    },
+    "state": {
+      "deliveringPositions": "Pošilja položaje",
+      "needsConfirmation": "Potrebuje tvojo potrditev",
+      "changed": "Spremenjen od potrditve",
+      "incompatible": "Nezdružljiv",
+      "cannotLoad": "Ni ga mogoče naložiti",
+      "stoppedAfterCrash": "Ustavljen po zrušitvi",
+      "notResponding": "Se ne odziva",
+      "managedElsewhere": "Upravlja se v Vtičniki → Vtičniki Mumble"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} posreduje položaje za prostorski zvok.",
+      "needsConfirmation": "{{name}} se še ni nikoli zagnal. Ko ga vklopiš, najprej potrdiš njegovo datoteko.",
+      "changed": "Datoteka vtičnika {{name}} se je spremenila, odkar si jo potrdil. Ko ga vklopiš, potrdiš novo datoteko.",
+      "incompatible": "{{name}} je bil narejen za vmesnik vtičnikov, ki ga Mumcord ne podpira.",
+      "cannotLoad": "{{name}} ni mogoče naložiti: manjka potrebna knjižnica, datoteka ima napačno obliko ali se vtičnik ni mogel zagnati.",
+      "stoppedAfterCrash": "{{name}} se je po sesutju ustavil in je bil izklopljen. Mumcord in tvoj klic sta tekla naprej.",
+      "notResponding": "{{name}} se ni več odzival in je bil končan. Izklopljen je.",
+      "managedElsewhere": "{{name}} je nameščen kot vtičnik Mumble in se upravlja v Vtičniki → Vtičniki Mumble."
+    },
+    "updatedByInstallation": "Posodobila tvoja namestitev Mumble",
+    "row": {
+      "details": "Podrobnosti",
+      "folder": "Mapa: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "To datoteko si potrdil.",
+      "carriedOver": "Prevzeto od pred posodobitvijo.",
+      "followedProtectedUpdate": "Posodobila tvoja namestitev Mumble."
+    },
+    "consent": {
+      "title": "Vklopim vtičnik za igre »{{id}}«?",
+      "file": "Datoteka",
+      "folder": "Mapa",
+      "size": "Velikost",
+      "access": "Vtičniki za igre so programi, napisani za uradnega odjemalca Mumble. Ne tečejo v peskovniku: ta lahko naredi vse, kar lahko naredi program, ki ga namestiš. Mumcord ga zažene v ločenem pomožnem procesu in mu preda le seznam zagnanih programov, da najde svojo igro in v njej prebere tvoj položaj.",
+      "antiCheat": "Nekateri sistemi proti goljufanju označijo vtičnike, ki berejo pomnilnik iger.",
+      "trust": "Zaupam izvoru te datoteke",
+      "turnOn": "Vklopi",
+      "failed": "Vtičnika za igre ni bilo mogoče vklopiti. Morda se je njegova datoteka spremenila; zapri to okno in poskusi znova."
+    },
+    "notice": {
+      "text": "Vtičniki za igre zdaj tečejo v lastnem pomožnem procesu, zato pokvarjen vtičnik ne more več zapreti Mumcorda. Vtičniki, ki si jih imel vklopljene, delujejo naprej. Nove datoteke vtičnikov in spremenjene datoteke najprej prosijo za tvojo potrditev.",
+      "gotIt": "Razumem"
+    },
+    "disabledForRun": "Mumcord je bil zagnan z --no-mumble-plugins. V tem zagonu ne teče noben vtičnik za igre.",
+    "mumblePluginsHint": "Drugi vtičniki Mumble, ki zmorejo več kot pozicijski zvok, so v Vtičniki → Vtičniki Mumble."
+  },
+  "mumblePlugins": {
+    "title": "Vtičniki Mumble",
+    "description": "Programi, napisani za uradni odjemalec Mumble. Ne tečejo v peskovniku in imajo poln dostop do tvojega računalnika.",
+    "allow": "Dovoli vtičnike Mumble",
+    "chip": "Izvorni · poln dostop",
+    "loading": "Nalaganje vtičnikov Mumble …",
+    "loadFailed": "Vtičnikov Mumble ni bilo mogoče našteti.",
+    "none": "Ni nameščenih vtičnikov Mumble.",
+    "turnedOff": "Vtičniki Mumble so izklopljeni.",
+    "disabledForRun": "Mumcord je bil zagnan z --no-mumble-plugins. V tem zagonu se noben vtičnik Mumble ne zažene in nobenega ni mogoče namestiti ali vklopiti.",
+    "listLabel": "Nameščeni vtičniki Mumble",
+    "install": "Namesti iz datoteke …",
+    "dropHint": "ali spusti datoteko .mumble_plugin sem",
+    "dropActive": "Spusti datoteko sem, da jo namestiš kot vtičnik Mumble.",
+    "pickTitle": "Namesti vtičnik Mumble",
+    "pickFilter": "Vtičniki Mumble",
+    "status": {
+      "off": "Izklopljen",
+      "starting": "Zaganja se",
+      "running": "Teče",
+      "incompatible": "Nezdružljiv",
+      "cannotLoad": "Ni ga mogoče naložiti",
+      "stoppedAfterCrash": "Ustavljen po zrušitvi",
+      "notResponding": "Se ne odziva",
+      "changed": "Spremenjen od potrditve",
+      "runningPositions": "Deluje · posreduje položaje",
+      "audioTooSlow": "Teče · dostop do zvoka izklopljen"
+    },
+    "statusLong": {
+      "off": "Vtičnik Mumble {{name}} je izklopljen.",
+      "starting": "Vtičnik Mumble {{name}} se zaganja.",
+      "running": "Vtičnik Mumble {{name}} teče.",
+      "incompatible": "Vtičnik Mumble {{name}} je nezdružljiv: izdelan je bil za vmesnik vtičnikov, ki ga Mumcord ne ponuja.",
+      "cannotLoad": "Vtičnika Mumble {{name}} ni mogoče naložiti.",
+      "stoppedAfterCrash": "Vtičnik Mumble {{name}} se je ustavil po zrušitvi. Ostane izklopljen, dokler ga ponovno ne vklopiš.",
+      "notResponding": "Vtičnik Mumble {{name}} se ni odzval in je bil ustavljen. Ostane izklopljen, dokler ga ponovno ne vklopiš.",
+      "changed": "Datoteka vtičnika Mumble {{name}} se je spremenila, odkar si ga potrdil. Ne zažene se, dokler je ponovno ne pregledaš in potrdiš.",
+      "runningPositions": "Vtičnik Mumble {{name}} deluje in posreduje položaje.",
+      "audioTooSlow": "Dostop do zvoka vtičnika Mumble {{name}} je bil izklopljen: vtičnik je bil prepočasen. Vtičnik še naprej teče."
+    },
+    "announce": {
+      "installed": "Vtičnik Mumble {{name}} je nameščen. Izklopljen je.",
+      "removed": "Vtičnik Mumble {{name}} je odstranjen."
+    },
+    "row": {
+      "details": "Podrobnosti",
+      "turnOnAgain": "Ponovno vklopi",
+      "tryAgain": "Poskusi znova",
+      "review": "Preglej in potrdi",
+      "remove": "Odstrani",
+      "author": "avtor: {{author}}",
+      "file": "Datoteka {{file}} · {{size}}",
+      "audioAgain": "Ponovno vklopi dostop do zvoka"
+    },
+    "fingerprint": {
+      "label": "Prstni odtis",
+      "showFull": "Pokaži celoten",
+      "showShort": "Pokaži skrajšan",
+      "copy": "Kopiraj",
+      "copied": "Kopirano",
+      "copyFailed": "Prstnega odtisa ni bilo mogoče kopirati."
+    },
+    "warning": {
+      "title": "Vtičniki Mumble ne tečejo v peskovniku",
+      "intro": "Vtičniki Mumble so programi, napisani za uradni odjemalec Mumble. Za razliko od vtičnikov Mumcord niso nikakor omejeni: vtičnik Mumble lahko bere tvoje datoteke, uporablja internet in vidi, kaj tipkaš, tako kot vsak program, ki ga namestiš.",
+      "advice": "Mumcord vtičnikov Mumble ne more preveriti in ne ve, kdo jih je naredil. Vtičnik Mumble namesti le, če zaupaš njegovemu avtorju in si ga dobil z avtorjeve spletne strani.",
+      "confirm": "Dovoli vtičnike Mumble"
+    },
+    "consent": {
+      "title": "Namestim vtičnik Mumble »{{name}}«?",
+      "file": "Datoteka",
+      "version": "Različica",
+      "size": "Velikost",
+      "replaces": "Zamenja različico {{version}} (prstni odtis {{fingerprint}})",
+      "replacesUnknownVersion": "Zamenja nameščeno različico (prstni odtis {{fingerprint}})",
+      "access": "Ta vtičnik je program s polnim dostopom do tvojega računalnika in tvojega uporabniškega računa na njem. V Mumcordu lahko poleg tega vidi, kdo je na tvojih strežnikih (imena, kanali, komentarji).",
+      "abilities": "Dodatno lahko zahteva: {{abilities}}. Ostanejo izklopljene, dokler jih ne vklopiš.",
+      "ability": {
+        "keyboard": "tipkovnica",
+        "audio": "zvok",
+        "positional": "pozicijski podatki",
+        "pluginMessages": "sporočila vtičnikov",
+        "none": "nič"
+      },
+      "trust": "Zaupam avtorju tega vtičnika",
+      "install": "Namesti",
+      "keepSettings": "Obdrži stikala tega vtičnika (stikala za zmožnosti, ki jih stara različica ni imela, ostanejo izklopljena)"
+    },
+    "error": {
+      "notAllowed": "Vtičniki Mumble so izklopljeni. Najprej vklopi »Dovoli vtičnike Mumble«.",
+      "disabledForRun": "Mumcord je bil zagnan z --no-mumble-plugins. Za uporabo vtičnikov Mumble zaženi Mumcord brez tega.",
+      "unavailable": "Vtičniki Mumble še niso pripravljeni. Poskusi znova čez trenutek.",
+      "unknownPlugin": "Ta vtičnik Mumble ni več nameščen.",
+      "unknownToken": "Ta datoteka ne čaka več na tvojo odločitev. Datoteko izberi znova.",
+      "notDropped": "Mumcord lahko prebere samo datoteko, ki si jo pravkar spustil. Datoteko spusti znova.",
+      "unsupportedFile": "Ta datoteka ni niti paket .mumble_plugin niti knjižnica vtičnika Mumble za ta računalnik.",
+      "fileTooLarge": "Ta datoteka je prevelika za vtičnik Mumble.",
+      "notAMumblePlugin": "Ta datoteka ni vtičnik Mumble.",
+      "noVersionForThisComputer": "Ta vtičnik nima različice za ta računalnik",
+      "invalidId": "Imena datoteke ni mogoče uporabiti za vtičnik Mumble. Preimenuj datoteko in poskusi znova.",
+      "bundleUnreadable": "Paketa vtičnika Mumble ni bilo mogoče prebrati. Ni veljavna datoteka .mumble_plugin.",
+      "bundleTooLarge": "Paket vtičnika Mumble je prevelik.",
+      "bundleTooManyEntries": "Paket vtičnika Mumble vsebuje preveč datotek.",
+      "bundleUnsafePath": "Paket vtičnika Mumble je bil zavrnjen: vsebuje datoteko z nevarno potjo.",
+      "bundleLink": "Paket vtičnika Mumble je bil zavrnjen: vsebuje povezavo namesto datoteke.",
+      "bundleUnpackedTooLarge": "Paket vtičnika Mumble je po razpakiranju prevelik.",
+      "bundleManifest": "Paket vtičnika Mumble je bil zavrnjen: manifest manjka ali ni veljaven.",
+      "io": "Datoteke vtičnika Mumble ni bilo mogoče prebrati ali zapisati.",
+      "internal": "Pri vtičnikih Mumble je šlo nekaj narobe. Poskusi znova."
+    },
+    "permissions": {
+      "title": "Kaj sme ta vtičnik početi prek Mumcorda",
+      "honest": "Ta stikala določajo, kaj vtičnik počne prek Mumcorda. Ne omejujejo, kaj lahko počne v vašem računalniku.",
+      "act": "Ukrepaj namesto mene",
+      "actHint": "Spreminjati način oddajanja, premikati ljudi, utišati in oglušiti, nastaviti vaš komentar in spreminjati nastavitve.",
+      "messages": "Sporočila vtičnikov",
+      "messagesHint": "Pošiljati podatke drugim uporabnikom in prejemati njihove.",
+      "keyboard": "Tipkovnica",
+      "keyboardHint": "Izvedeti za vsako pritisnjeno tipko, dokler Mumcord deluje.",
+      "keyboardUnavailable": "V tem sistemu ni na voljo",
+      "positional": "Podatki o položaju",
+      "positionalHint": "Brati položaj v igri za prostorski zvok.",
+      "positionalNote": "Nekateri sistemi proti goljufanju lahko označijo vtičnike, ki berejo pomnilnik igre; pri igrah s strogo zaščito to izklopite.",
+      "audio": "Dostop do zvoka",
+      "audioHint": "Sliši vaš mikrofon in vse, ki jih slišite, ter lahko spreminja oboje. Dokler je vklopljen, doda 10 ms zakasnitve.",
+      "audioTooSlow": "Dostop do zvoka je bil izklopljen: vtičnik je bil prepočasen"
+    },
+    "update": {
+      "available": "Vtičnik sporoča, da je na voljo posodobitev",
+      "copy": "Kopiraj naslov",
+      "copied": "Kopirano",
+      "copyFailed": "Naslova ni bilo mogoče kopirati.",
+      "note": "Mumcord nikoli ne prenaša posodobitev. Novo datoteko pridobite sami in jo namestite tukaj."
+    },
+    "audioConfirm": {
+      "title": "Vklopim dostop do zvoka za {{name}}?",
+      "text": "Ta vtičnik bo slišal vaš mikrofon in vse, ki jih slišite, ter lahko spreminjal oboje.",
+      "confirm": "Vklopi dostop do zvoka"
     }
   },
   "servers": {
@@ -873,6 +1158,53 @@
     "entries": "Vnosi: {{count}}",
     "englishNote": "Dnevnik sprememb je napisan v angleščini."
   },
+  "readAloud": {
+    "title": "Glasno branje",
+    "new": "Novo",
+    "intro": "Glasno prebere nova sporočila in dogodke z govornim sistemom tvojega računalnika. Nič ne zapusti tvojega računalnika.",
+    "switch": "Glasno branje",
+    "checkAgain": "Preveri znova",
+    "unavailable": {
+      "dispatcherMissing": "Glasno branje potrebuje sistemsko govorno storitev (Speech Dispatcher), ki je ni bilo mogoče najti. Namesti paket speech-dispatcher in glas (na primer espeak-ng), nato izberi Preveri znova.",
+      "dispatcherNoVoice": "Govorna storitev deluje, vendar nima glasu. Namesti glas (na primer espeak-ng), nato izberi Preveri znova.",
+      "windowsNoVoice": "Nameščen ni noben glas. Dodaj ga v Nastavitve sistema Windows → Čas in jezik → Govor, nato izberi Preveri znova.",
+      "macNoVoice": "Na voljo ni nobenega glasu. Dodaj ga v Sistemske nastavitve → Dostopnost → Govorjena vsebina, nato izberi Preveri znova.",
+      "notResponding": "Govorna storitev ne odgovarja več. Mumcord poskusi znova pri naslednjem sporočilu."
+    },
+    "whatToRead": "Kaj se bere",
+    "channelChat": "Klepet v mojem kanalu",
+    "privateMessages": "Zasebna sporočila",
+    "mentionsOnly": "Samo sporočila, ki me omenjajo",
+    "mentionsOnlyHint": "Zamenja zgornji možnosti, dokler je vklopljeno",
+    "voice": "Glas",
+    "systemDefault": "Privzeti sistemski",
+    "voiceHint": "Zagotavlja ga tvoj sistem. Več glasov dodaš v sistemskih nastavitvah.",
+    "voiceMissing": "Izbrani glas ni več nameščen. Mumcord uporablja privzeti sistemski glas, dokler se ne vrne.",
+    "voiceLanguage": "Ta glas govori jezik: {{language}}. Sporočila v drugih jezikih lahko zvenijo narobe.",
+    "speed": "Hitrost",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}}-krat",
+    "volume": "Glasnost",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} odstotkov",
+    "senderName": "Najprej preberi ime pošiljatelja",
+    "senderNameHint": "„Alex: se vidiva čez pet minut“",
+    "shortenLong": "Skrajšaj dolga sporočila",
+    "shortenLongHint": "Prebere prvih 300 znakov, nato reče „in več“",
+    "tryIt": "Preizkusi",
+    "tryItHint": "Prebere vzorčni stavek s temi nastavitvami.",
+    "test": "Preizkus",
+    "footnote": "Ne moti utiša tudi glasno branje. Sporočila oseb, ki si jih utišal samo zase, se nikoli ne preberejo. Zvok se predvaja na privzeti izhodni napravi tvojega sistema.",
+    "joins": "Nekdo pride v moj kanal ali ga zapusti",
+    "shares": "Nekdo začne deliti zaslon ali skupno gledanje",
+    "systemMessages": "Sporočila strežnika in sistema",
+    "notice": {
+      "global": "Glasno branje je vklopljeno. Kadar koli ga ustaviš s tipko {{key}}.",
+      "focused": "Glasno branje je vklopljeno. Kadar koli ga ustaviš s tipko {{key}}, ko je Mumcord v ospredju. Tipko, ki deluje povsod, nastaviš v Nastavitve → Bližnjice.",
+      "noKey": "Glasno branje je vklopljeno. Tipko za ustavitev nastaviš v Nastavitve → Bližnjice."
+    },
+    "screenReader": "Bralnik zaslona je zagnan. Mumcord vsako sporočilo prebere samo enkrat, z glasom, izbranim tukaj."
+  },
   "dnd": {
     "title": "Ne moti",
     "label": "Ne moti",
@@ -964,6 +1296,7 @@
     },
     "mode": "Ko je najdena posodobitev",
     "modeHint": "Posodobitve se pred namestitvijo vedno preverijo in potrdijo.",
+    "companionsHint": "Na strežnikih, ki jih upravljaš, Mumcord preverja tudi nove različice Mumbot in Mumpeer.",
     "modeAuto": "Samodejno prenesi",
     "modeNotify": "Samo obvesti",
     "modeOff": "Izklopljeno",
@@ -1134,8 +1467,12 @@
       "switchChannel": "Preklopi na kanal …",
       "previousChannel": "Nazaj na prejšnji kanal",
       "toggleMemberColumn": "Pokaži / skrij stolpec članov",
+      "togglePositional": "Preklopi prostorski zvok",
+      "openPositionalViewer": "Odpri pogled prostorskega zvoka",
       "openQuickSettings": "Odpri hitre nastavitve",
-      "openMumcord": "Odpri Mumcord"
+      "openMumcord": "Odpri Mumcord",
+      "toggleRecording": "Začni / ustavi snemanje",
+      "stopReading": "Ustavi glasno branje"
     },
     "pushToTalkHint": "Pošilja, medtem ko držiš tipke",
     "pushToTalkOff": "Uporablja se, kadar je način govora v razdelku Glas nastavljen na Push-to-talk",
@@ -1393,5 +1730,61 @@
     "linkPreviewsOnDiskHint": "Izklopljeno hrani predoglede samo v pomnilniku za to sejo.",
     "pluginRegistryCache": "Hrani kopijo registra vtičnikov na disku",
     "pluginRegistryCacheHint": "Izklopljeno vedno znova prenese register."
+  },
+  "recording": {
+    "defaults": "Privzeto",
+    "mode": {
+      "label": "Način",
+      "hint": "Uporabi se, ko začneš snemanje. Ena datoteka na osebo da ločene sledi enake dolžine za urejanje.",
+      "mixed": "Mešana datoteka",
+      "perPerson": "Ena datoteka na osebo"
+    },
+    "format": {
+      "label": "Format",
+      "hint": "Opus je majhen; WAV je brez izgub in velik.",
+      "opus": "Opus (majhen)",
+      "wav": "WAV (brez izgub, velik)"
+    },
+    "folder": {
+      "label": "Mapa",
+      "browse": "Prebrskaj …",
+      "choose": "Izberi mapo za posnetke"
+    },
+    "ask": "Vprašaj pred vsakim snemanjem",
+    "askHint": "Vsakič prikaži pogovorno okno za začetek",
+    "hotkey": "Bližnjica",
+    "hotkeyAction": "Začni / ustavi snemanje",
+    "hotkeyHint": "Nastavi jo v razdelku Bližnjice",
+    "noHotkey": "Ni nastavljeno",
+    "changeHotkey": "Spremeni v Bližnjicah",
+    "privacy": "Posnetki ostanejo v tem računalniku. Vsi na strežniku vidijo oznako REC ob tvojem imenu, medtem ko snemaš."
+  },
+  "remoteControl": {
+    "title": "Daljinsko upravljanje",
+    "allow": "Dovoli daljinsko upravljanje",
+    "allowHint": "Omogoča drugim programom v tem računalniku, ki se izvajajo pod tvojim uporabniškim računom, pošiljanje ukazov Mumcordu — na primer bližnjico na namizju, škatlo z gumbi ali skript. Nikoli prek omrežja.",
+    "microphone": "Dovoli daljinskim ukazom odpreti mikrofon",
+    "microphoneHint": "Potrebno za »odtišaj«, »vklopi zvok« in Push-to-talk od zunaj. Brez tega te lahko daljinski ukazi utišajo in ti izklopijo zvok, nikoli pa ne naredijo slišnega.",
+    "talkLimit": "Ustavi daljinski Push-to-talk po",
+    "talkLimitHint": "Ščiti te, če ukaz »stop« nikoli ne prispe.",
+    "notice": "Pokaži obvestilo, ko daljinski ukaz odpre mikrofon",
+    "needsAllow": "Najprej vklopi »Dovoli daljinsko upravljanje«",
+    "commandLineReady": "Ukazna vrstica: pripravljena",
+    "commandLineUnavailable": "Ukazna vrstica: ni na voljo",
+    "dbusReady": "D-Bus: pripravljen",
+    "dbusUnavailable": "D-Bus: ni na voljo",
+    "docs": "Kako ga uporabljati",
+    "docsLabel": "Kako uporabljati daljinsko upravljanje, odpre se v brskalniku",
+    "seconds_one": "{{value}} sekunda",
+    "seconds_two": "{{value}} sekundi",
+    "seconds_few": "{{value}} sekunde",
+    "seconds_other": "{{value}} sekund",
+    "minutes_one": "{{value}} minuta",
+    "minutes_two": "{{value}} minuti",
+    "minutes_few": "{{value}} minute",
+    "minutes_other": "{{value}} minut",
+    "noticeUnmuted": "Daljinski ukaz je odtišal mikrofon",
+    "noticeUndeafened": "Daljinski ukaz je vklopil zvok",
+    "noticeTalkLimit": "Daljinski Push-to-talk je bil ustavljen po {{duration}}"
   }
 }

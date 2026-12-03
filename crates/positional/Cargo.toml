@@ -1,26 +1,29 @@
 [package]
 name = "mumcord-positional"
-description = "Mumble Link shared memory and official game plugin host"
+description = "Mumble Link shared memory and the files of the official game plugins"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
-libloading.workspace = true
-thiserror.workspace = true
+mumcord-mumble-plugins.workspace = true
 tracing.workspace = true
 
 [target.'cfg(unix)'.dependencies]
 libc.workspace = true
 
 [target.'cfg(windows)'.dependencies]
-windows-sys.workspace = true
+windows-sys = { workspace = true, features = ["Win32_System_Threading"] }
+
+[dev-dependencies]
+tempfile.workspace = true
 
 [lints]
 workspace = true
 
-# A Mumble game plugin for the plugin host tests (AC-1.32); `cargo test` builds it.
+# A Mumble game plugin for the game plugin tests of the engine and the E2E tests (AC-1.32,
+# spec 19 section 16.9).
 [[example]]
 name = "test_plugin"
 crate-type = ["cdylib"]

@@ -43,7 +43,7 @@ unsafe impl GlobalAlloc for CountingAlloc {
 #[global_allocator]
 static GLOBAL: CountingAlloc = CountingAlloc;
 
-fn allocations() -> usize {
+pub(crate) fn allocations() -> usize {
     ALLOCATIONS.with(Cell::get)
 }
 
@@ -1145,3 +1145,5 @@ fn occasional_slow_frames_keep_the_selected_backend() {
     assert_eq!(calls.load(Ordering::Relaxed), frames);
     assert_eq!(chain.controls().suppression_fallbacks(), 0);
 }
+
+mod system_reference;

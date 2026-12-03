@@ -14,6 +14,14 @@
 //! Independently of the setting, people whose voice packets carry a position are reported as
 //! "sending positions" (the "3D" icon) until [`SENDING_TIMEOUT`] passes without such a packet;
 //! the own entry is reported while Mumcord itself sends positions.
+//!
+//! While a game delivers positions, the last position of every person heard directly (not
+//! through channel listening) is kept in memory for the viewer ([`viewer`], spec 25) and
+//! forgotten [`viewer::REMOVE_AFTER`] later, on leaving, on disconnect and when the game stops.
+//! While the viewer is open, a thread sends it a snapshot at most every [`VIEWER_INTERVAL`] and
+//! only when something changed.
+
+pub mod viewer;
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
@@ -22,6 +30,7 @@ use std::time::{Duration, Instant};
 
 use mumcord_audio::spatial::Listener;
 use mumcord_positional::{Fetch, LinkSource, PositionSource};
+use viewer::{ViewerOwn, ViewerPerson, ViewerPose, ViewerSnapshot};
 
 use crate::session::{Engine, EngineEvent, lock};
 
@@ -30,6 +39,8 @@ use crate::session::{Engine, EngineEvent, lock};
 pub const POLL: Duration = Duration::from_millis(20);
 /// A person counts as sending positions until this long after their last positional packet.
 pub const SENDING_TIMEOUT: Duration = Duration::from_secs(3);
+/// Shortest time between two viewer updates: at most 10 per second (FR-25.16).
+pub const VIEWER_INTERVAL: Duration = Duration::from_millis(100);
 
 /// What the settings page shows (FR-1.43) and who has the "3D" icon (FR-1.72).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -98,6 +109,19 @@ struct State {
     senders: HashMap<u32, Instant>,
     /// The own session while Mumcord sends positions.
     own_sending: Option<u32>,
+    /// Last position and its time per person heard directly while a game delivers positions
+    /// (FR-25.17). Memory only; never logged.
+    heard: HashMap<u32, ([f32; 3], Instant)>,
+    /// Stop switch of the viewer's update thread while the viewer is open.
+    viewer: Option<Arc<AtomicBool>>,
+    /// The own game data for "Details", kept only while the viewer is open.
+    own: Option<ViewerOwn>,
+}
+
+impl State {
+    fn forget_heard(&mut self) {
+        self.heard.clear();
+    }
 }
 
 impl Positional {
@@ -129,6 +153,7 @@ impl Positional {
         let mut state = lock(&self.state);
         state.announced = Some(Default::default());
         state.senders.clear();
+        state.forget_heard();
         state.own_sending = None;
         self.shared.set_own_position(None);
     }
@@ -137,19 +162,47 @@ impl Positional {
         let mut state = lock(&self.state);
         state.announced = None;
         state.senders.clear();
+        state.forget_heard();
         state.own_sending = None;
         self.shared.set_own_position(None);
     }
 
     pub fn on_user_removed(&self, session: u32) {
-        lock(&self.state).senders.remove(&session);
+        let mut state = lock(&self.state);
+        state.senders.remove(&session);
+        state.heard.remove(&session);
+    }
+
+    /// `session` changed channel: their last position no longer belongs to the people around
+    /// us; if it is the own session, nobody's does (FR-25.7).
+    pub fn on_user_moved(&self, session: u32, own: bool) {
+        let mut state = lock(&self.state);
+        if own {
+            state.forget_heard();
+        } else {
+            state.heard.remove(&session);
+        }
     }
 
     /// A voice packet of `session` arrived; returns the new "sending positions" flag if it
-    /// changed.
-    pub fn on_voice_packet(&self, session: u32, positional: bool, now: Instant) -> Option<bool> {
+    /// changed. Its position is remembered for the viewer while a game delivers positions,
+    /// unless it was heard through channel listening (FR-25.6, FR-17.33).
+    pub fn on_voice_packet(
+        &self,
+        session: u32,
+        position: Option<[f32; 3]>,
+        via_listener: bool,
+        now: Instant,
+    ) -> Option<bool> {
         let mut state = lock(&self.state);
-        if positional {
+        if let Some(p) = position
+            && !via_listener
+            && state.active.is_some()
+            && p.iter().all(|c| c.is_finite())
+        {
+            state.heard.insert(session, (p, now));
+        }
+        if position.is_some() {
             state.senders.insert(session, now).is_none().then_some(true)
         } else {
             state.senders.remove(&session).map(|_| false)
@@ -168,9 +221,84 @@ impl Positional {
         for session in &expired {
             state.senders.remove(session);
         }
+        state
+            .heard
+            .retain(|_, (_, at)| now.saturating_duration_since(*at) < viewer::REMOVE_AFTER);
         expired
     }
 
+    /// The viewer's snapshot; `name` looks a session up on the voice server (`None` while
+    /// not connected or once the person left).
+    fn viewer_snapshot(
+        &self,
+        connected: bool,
+        name: impl Fn(u32) -> Option<String>,
+        now: Instant,
+    ) -> ViewerSnapshot {
+        // `status` takes the state lock itself.
+        let status = self.status();
+        let (heard, own) = {
+            let state = lock(&self.state);
+            let heard: Vec<_> = state.heard.iter().map(|(s, h)| (*s, *h)).collect();
+            (heard, state.own.clone())
+        };
+        let (min_distance, max_distance) = self.shared.listener.distances();
+        let listener = self
+            .shared
+            .listener
+            .state()
+            .filter(|_| status.source.is_some());
+        let people = listener
+            .map(|l| viewer_people(&l, &heard, connected, &name, now))
+            .unwrap_or_default();
+        ViewerSnapshot {
+            enabled: status.enabled,
+            source: status.source,
+            game: status.game,
+            connected,
+            min_distance,
+            max_distance,
+            heading: listener.as_ref().map(viewer::heading),
+            own: own.filter(|_| listener.is_some()),
+            people,
+        }
+    }
+}
+
+/// The people of the viewer from the remembered positions (FR-25.6, FR-25.7).
+fn viewer_people(
+    listener: &mumcord_audio::spatial::ListenerState,
+    heard: &[(u32, ([f32; 3], Instant))],
+    connected: bool,
+    name: &impl Fn(u32) -> Option<String>,
+    now: Instant,
+) -> Vec<ViewerPerson> {
+    if !connected {
+        return Vec::new();
+    }
+    let mut people: Vec<ViewerPerson> = heard
+        .iter()
+        .filter_map(|&(session, (position, at))| {
+            let since = now.saturating_duration_since(at);
+            if since >= viewer::REMOVE_AFTER {
+                return None;
+            }
+            let relative = viewer::relative(listener, position)?;
+            Some(ViewerPerson {
+                session,
+                name: name(session)?,
+                in_range: relative.distance <= listener.max_distance,
+                relative,
+                seconds_since_heard: since.as_secs() as u32,
+                stale: since >= viewer::STALE_AFTER,
+            })
+        })
+        .collect();
+    viewer::sort_people(&mut people);
+    people
+}
+
+impl Positional {
     fn status(&self) -> PositionalStatus {
         let state = lock(&self.state);
         let (source, game) = state.active.clone().unzip();
@@ -215,8 +343,25 @@ impl Positional {
             } else if state.active.is_some() {
                 tracing::info!("positional audio: no game delivers positions any more");
             }
+            if active.is_none() {
+                state.forget_heard();
+            }
             state.active = active;
             applied.status_changed = true;
+        }
+        if state.viewer.is_some() {
+            state.own = fetch.map(|f| ViewerOwn {
+                avatar: ViewerPose {
+                    position: f.data.avatar.position,
+                    front: f.data.avatar.front,
+                },
+                camera: ViewerPose {
+                    position: f.data.camera.position,
+                    front: f.data.camera.front,
+                },
+                context: viewer::context_text(&f.data.context),
+                identity: f.data.identity.clone(),
+            });
         }
 
         match fetch {
@@ -261,6 +406,65 @@ impl Engine {
         self.positional().status()
     }
 
+    /// The viewer's current snapshot (spec 25).
+    pub fn positional_viewer_snapshot(&self) -> ViewerSnapshot {
+        let ctx = self.voice_ctx();
+        let name = |session: u32| {
+            ctx.as_ref()?
+                .handle
+                .with_state(|s| s.users.get(&session).map(|u| u.name.clone()))
+        };
+        self.positional()
+            .viewer_snapshot(ctx.is_some(), name, Instant::now())
+    }
+
+    /// The viewer opened: from now on, `PositionalViewerUpdated` carries its snapshot at most
+    /// every [`VIEWER_INTERVAL`] and only on change (FR-25.16). Returns the first snapshot.
+    /// Opening it again while open changes nothing.
+    pub fn positional_viewer_open(&self) -> ViewerSnapshot {
+        let positional = self.positional();
+        let mut state = lock(&positional.state);
+        if state.viewer.is_none() {
+            let weak = self.downgrade();
+            let stop = Arc::new(AtomicBool::new(false));
+            let thread_stop = stop.clone();
+            let spawned = std::thread::Builder::new()
+                .name("mumcord-positional-viewer".into())
+                .spawn(move || {
+                    let mut last = None;
+                    while !thread_stop.load(Ordering::Relaxed) {
+                        std::thread::sleep(VIEWER_INTERVAL);
+                        let Some(engine) = weak.upgrade() else { return };
+                        if thread_stop.load(Ordering::Relaxed) {
+                            return;
+                        }
+                        let snapshot = engine.positional_viewer_snapshot();
+                        if last.as_ref() != Some(&snapshot) {
+                            last = Some(snapshot.clone());
+                            engine
+                                .events()
+                                .emit(EngineEvent::PositionalViewerUpdated(snapshot));
+                        }
+                    }
+                });
+            match spawned {
+                Ok(_) => state.viewer = Some(stop),
+                Err(e) => tracing::error!(error = %e, "starting the positional viewer failed"),
+            }
+        }
+        drop(state);
+        self.positional_viewer_snapshot()
+    }
+
+    /// The viewer closed: nothing is computed or sent for it any more.
+    pub fn positional_viewer_close(&self) {
+        let mut state = lock(&self.positional().state);
+        if let Some(stop) = state.viewer.take() {
+            stop.store(true, Ordering::Relaxed);
+        }
+        state.own = None;
+    }
+
     /// Replaces the position sources (default: Mumble Link). The app shell adds the plugin
     /// host here; tests use fake games.
     pub fn set_position_sources(&self, sources: Vec<Box<dyn PositionSource>>) {
@@ -288,6 +492,13 @@ impl Engine {
             self.positional_poll_restart();
             self.events()
                 .emit(EngineEvent::PositionalStatusChanged(positional.status()));
+            // Game plugin helpers run only while positional audio is on (FR-19.91).
+            #[cfg(feature = "mumble-plugins")]
+            if let Some(game_plugins) = self.game_plugins().cloned() {
+                let enabled = settings.enabled;
+                self.runtime()
+                    .spawn(async move { game_plugins.set_positional(enabled).await });
+            }
         }
     }
 
@@ -437,17 +648,139 @@ mod tests {
         );
     }
 
+    const AT: Option<[f32; 3]> = Some([0.0, 0.0, 1.0]);
+
     #[test]
     fn remote_senders_follow_packets_and_time_out() {
         let p = Positional::new(Arc::default(), &settings(false));
         let t0 = Instant::now();
-        assert_eq!(p.on_voice_packet(3, true, t0), Some(true));
-        assert_eq!(p.on_voice_packet(3, true, t0), None);
+        assert_eq!(p.on_voice_packet(3, AT, false, t0), Some(true));
+        assert_eq!(p.on_voice_packet(3, AT, false, t0), None);
         assert_eq!(p.status().senders, [3]);
         assert!(p.expire(t0 + Duration::from_secs(1)).is_empty());
         assert_eq!(p.expire(t0 + SENDING_TIMEOUT), [3]);
-        assert_eq!(p.on_voice_packet(3, false, t0), None);
-        assert_eq!(p.on_voice_packet(4, true, t0), Some(true));
-        assert_eq!(p.on_voice_packet(4, false, t0), Some(false));
+        assert_eq!(p.on_voice_packet(3, None, false, t0), None);
+        assert_eq!(p.on_voice_packet(4, AT, true, t0), Some(true));
+        assert_eq!(p.on_voice_packet(4, None, false, t0), Some(false));
+    }
+
+    fn name(session: u32) -> Option<String> {
+        Some(format!("p{session}"))
+    }
+
+    /// A positional audio with a game facing +Z at the origin, connected as session 7.
+    fn playing() -> Positional {
+        let p = Positional::new(Arc::default(), &settings(true));
+        p.on_synced();
+        p.apply(Some(&game(b"g")), Some(7));
+        p
+    }
+
+    fn people(p: &Positional, now: Instant) -> Vec<(u32, bool, u32)> {
+        p.viewer_snapshot(true, name, now)
+            .people
+            .iter()
+            .map(|v| (v.session, v.stale, v.seconds_since_heard))
+            .collect()
+    }
+
+    #[test]
+    fn last_positions_fade_after_three_and_go_after_thirty_seconds() {
+        let p = playing();
+        let t0 = Instant::now();
+        p.on_voice_packet(3, Some([-3.0, 0.0, 0.0]), false, t0);
+        assert_eq!(people(&p, t0), [(3, false, 0)]);
+        assert_eq!(
+            people(&p, t0 + Duration::from_millis(2900)),
+            [(3, false, 2)]
+        );
+        assert_eq!(people(&p, t0 + Duration::from_secs(3)), [(3, true, 3)]);
+        assert_eq!(people(&p, t0 + Duration::from_secs(29)), [(3, true, 29)]);
+        assert!(people(&p, t0 + viewer::REMOVE_AFTER).is_empty());
+        p.expire(t0 + viewer::REMOVE_AFTER);
+        assert!(
+            lock(&p.state).heard.is_empty(),
+            "forgotten, not only hidden"
+        );
+    }
+
+    #[test]
+    fn snapshot_places_people_and_marks_out_of_range() {
+        let p = playing();
+        let t0 = Instant::now();
+        p.on_voice_packet(1, Some([0.0, 0.0, 40.0]), false, t0);
+        p.on_voice_packet(2, Some([-3.0, 0.0, 0.0]), false, t0);
+        p.on_voice_packet(3, Some([0.0, 0.0, 8.0]), false, t0);
+        let snap = p.viewer_snapshot(true, name, t0);
+        assert_eq!(snap.source.as_deref(), Some("Mumble Link"));
+        assert_eq!((snap.min_distance, snap.max_distance), (1.0, 15.0));
+        assert_eq!(snap.heading, Some(0.0));
+        let rows: Vec<_> = snap
+            .people
+            .iter()
+            .map(|v| (v.name.as_str(), v.relative.sector, v.in_range))
+            .collect();
+        assert_eq!(
+            rows,
+            [
+                ("p2", viewer::Sector::Left, true),
+                ("p3", viewer::Sector::Ahead, true),
+                ("p1", viewer::Sector::Ahead, false),
+            ]
+        );
+        assert!(snap.own.is_none(), "own data only while the viewer is open");
+    }
+
+    #[test]
+    fn nobody_is_remembered_without_a_game_through_listening_or_after_leaving() {
+        let t0 = Instant::now();
+        let p = Positional::new(Arc::default(), &settings(true));
+        p.on_synced();
+        p.on_voice_packet(3, AT, false, t0);
+        assert!(lock(&p.state).heard.is_empty(), "no own game");
+
+        let p = playing();
+        p.on_voice_packet(3, AT, true, t0);
+        p.on_voice_packet(4, Some([f32::NAN, 0.0, 0.0]), false, t0);
+        assert!(lock(&p.state).heard.is_empty(), "listened or invalid");
+
+        p.on_voice_packet(3, AT, false, t0);
+        p.on_voice_packet(4, AT, false, t0);
+        p.on_voice_packet(5, AT, false, t0);
+        p.on_user_removed(3);
+        p.on_user_moved(4, false);
+        assert_eq!(people(&p, t0), [(5, false, 0)]);
+        p.on_user_moved(7, true);
+        assert!(people(&p, t0).is_empty(), "own move forgets everybody");
+
+        p.on_voice_packet(5, AT, false, t0);
+        assert!(
+            p.viewer_snapshot(false, name, t0).people.is_empty(),
+            "not connected"
+        );
+        p.apply(None, Some(7));
+        assert!(lock(&p.state).heard.is_empty(), "the game stopped");
+
+        let p = playing();
+        p.on_voice_packet(5, AT, false, t0);
+        p.on_disconnect();
+        assert!(lock(&p.state).heard.is_empty(), "disconnected");
+    }
+
+    #[test]
+    fn own_details_are_captured_only_while_the_viewer_is_open() {
+        let p = playing();
+        lock(&p.state).viewer = Some(Arc::default());
+        p.apply(Some(&game(b"Link\0a")), Some(7));
+        let own = p
+            .viewer_snapshot(false, name, Instant::now())
+            .own
+            .expect("own data");
+        assert_eq!(own.avatar.position, [1.0, 2.0, 3.0]);
+        assert_eq!(own.camera.front, [0.0, 0.0, 1.0]);
+        assert_eq!(
+            (own.context.as_str(), own.identity.as_str()),
+            ("Link a", "me")
+        );
     }
 }

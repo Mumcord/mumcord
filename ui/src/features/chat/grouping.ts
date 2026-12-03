@@ -32,7 +32,7 @@ export interface MessageLayout {
 
 /**
  * Layout of each message: a group ends when the sender changes, after a gap of more than
- * `GROUP_GAP_MS`, or at a day boundary (the separator sits between them).
+ * `GROUP_GAP_MS`, at a day boundary (the separator sits between them), or before a deleted message.
  */
 export function messageLayout(messages: readonly ChatMessage[]): MessageLayout[] {
   return messages.map((message, index) => {
@@ -43,6 +43,8 @@ export function messageLayout(messages: readonly ChatMessage[]): MessageLayout[]
     const newDay = localDay(sentAt) !== localDay(before);
     const start =
       newDay ||
+      // A deleted message keeps its name, avatar and time (FR-21.37).
+      message.deletedAt !== null ||
       !sameSender(previous, message) ||
       sentAt.getTime() - before.getTime() > GROUP_GAP_MS;
     return { start, newDay };

@@ -1,0 +1,21 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, privat: {{text}}",
+  "sentImage": "{{name}} a trimis o imagine.",
+  "sentFile": "{{name}} a trimis un fișier.",
+  "image": "imagine",
+  "link": "link",
+  "andMore": "… și altele.",
+  "test": "Așa citește Mumcord mesajele cu voce tare.",
+  "joined": "{{name}} a intrat.",
+  "left": "{{name}} a ieșit.",
+  "burst": "Mai multe persoane au intrat sau au ieșit.",
+  "screenShare": "{{name}} a pornit o partajare de ecran.",
+  "watchParty": "{{name}} a pornit o vizionare comună.",
+  "serverMessage": "Mesaj de la server: {{text}}",
+  "moved": "Ai fost mutat în {{channel}}.",
+  "kicked": "Ai fost dat afară de pe {{server}}.",
+  "banned": "Ai fost interzis pe {{server}}.",
+  "connectionLost": "Conexiunea cu {{server}} s-a pierdut.",
+  "connectionBack": "Conectat din nou la {{server}}."
+}

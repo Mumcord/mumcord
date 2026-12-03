@@ -6,7 +6,9 @@
 //! ban needs the server's ban list: `UserRemove` with `ban = true` always takes the server's own
 //! default length and both targets at once, so a chosen duration and the "Ban by" targets only work
 //! through the list (FR-10.12). When the list cannot be read the dialog falls back to that message
-//! (FR-10.13). The rights are the server's own answers (FR-10.1); the server has the final say.
+//! (FR-10.13). Mumble 1.6 added two fields to that message which say what the ban covers, so on
+//! such a server a ban on the certificate alone goes through it as well (issue #963). The rights
+//! are the server's own answers (FR-10.1); the server has the final say.
 //!
 //! Nothing here goes to disk (FR-10.63): what a dialog holds lives in memory for the connection. The
 //! person's address comes from `UserStats`, which standard servers send only to admins (FR-10.65).
@@ -19,7 +21,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use mumble_client_protocol::PermissionDenied;
-use mumble_client_protocol::{CommandError, ban, permissions, proto};
+use mumble_client_protocol::{MumbleVersion, UserRemoveError, ban, permissions, proto};
 use tokio::sync::oneshot;
 
 use crate::ServerId;
@@ -30,6 +32,9 @@ use crate::session::{Engine, EngineError, EngineResult, ErrorKind, SessionCtx, c
 const ROOT: u32 = 0;
 /// How long a dialog waits for the server's answer, as the ban list read does (FR-10.13).
 pub const ANSWER_WAIT: Duration = banlist::ANSWER_WAIT;
+/// The first server that reads `UserRemove.ban_certificate` and `ban_ip`; older ones ignore both
+/// fields and ban the certificate and the address (issue #963).
+const BAN_TARGETS: MumbleVersion = MumbleVersion::new(1, 6, 0);
 /// The flood limit of a standard server: this many moves go out at once, the rest one per second
 /// (FR-10.18; spike S2 may still change these, section 13).
 const MOVE_BURST: usize = 5;
@@ -54,6 +59,9 @@ pub struct PersonView {
     /// (FR-10.1, FR-10.2).
     pub can_kick: bool,
     pub can_ban: bool,
+    /// Whether the server can ban the certificate alone, which only Mumble 1.6 and newer do
+    /// (issue #963). The dialog offers that choice only then.
+    pub cert_only_ban: bool,
 }
 
 /// What the ban dialog sends (FR-10.12).
@@ -62,6 +70,8 @@ pub struct BanRequest {
     pub reason: Option<String>,
     /// Seconds; 0 is permanent. Ignored by the quick ban, which uses the server's own length.
     pub duration_secs: u32,
+    /// The two targets. Both, or the address alone, are written to the ban list. The certificate
+    /// alone is the server's own ban, which only Mumble 1.6 and newer offer (issue #963).
     pub by_cert: bool,
     pub by_ip: bool,
     /// Subnet length in the family of the address: 32 for a single IPv4, 128 for a single IPv6.
@@ -109,10 +119,71 @@ pub(crate) enum Pending {
 pub enum BanOutcome {
     /// One entry added to the server's list with the chosen length and targets.
     Saved { key: String, removed: bool },
-    /// The server's own "remove with ban" message: its default length, certificate and address.
+    /// The server's own "remove with ban" message with the server's default length: certificate
+    /// and address, or on Mumble 1.6 and newer the certificate alone when that was asked for.
     QuickBanned,
     /// The entry the dialog wanted to add is different on the server already (FR-10.66).
     Conflict { key: String, fresh: Vec<BanView> },
+}
+
+/// How a ban reaches the server.
+#[derive(Debug, Clone, PartialEq)]
+enum BanPath {
+    /// One entry in the server's ban list, with the chosen length and mask (FR-10.12).
+    List,
+    /// The server's own ban, which removes the person and sets the length itself.
+    Server(proto::UserRemove),
+}
+
+/// Whether a server reads the two ban fields of `UserRemove` (issue #963). A server that did not
+/// say its version counts as an older one, which bans the certificate and the address.
+fn splits_ban_targets(version: Option<MumbleVersion>) -> bool {
+    version.is_some_and(|v| v >= BAN_TARGETS)
+}
+
+/// Decides how a ban is sent and builds the server's own message where that is the way.
+///
+/// What a Mumble 1.6 server does with the two fields (upstream `src/murmur/Messages.cpp`,
+/// `msgUserRemove`, checked against the local 1.6 server in issues #955 and #963): a missing
+/// field counts as "yes", and a message with both fields set to "no" is ignored completely, with
+/// no ban and no kick. So a field is only ever set for the ban on the certificate alone, and the
+/// two are never both "no". The server also ignores that ban for a person without a certificate,
+/// so it is refused here instead of being sent into nothing.
+fn ban_path(
+    session: u32,
+    request: &BanRequest,
+    splits_targets: bool,
+    has_cert: bool,
+) -> EngineResult<BanPath> {
+    if !request.by_cert && !request.by_ip {
+        return Err(EngineError::invalid("at least one target must stay on"));
+    }
+    let message = |cert_only: bool| proto::UserRemove {
+        session,
+        reason: request.reason.clone(),
+        ban: Some(true),
+        ban_certificate: cert_only.then_some(true),
+        ban_ip: cert_only.then_some(false),
+        ..Default::default()
+    };
+    if request.quick {
+        // Without the two fields every server bans the certificate and the address, exactly like
+        // 1.5 and older (FR-10.13).
+        return Ok(BanPath::Server(message(false)));
+    }
+    if request.by_ip {
+        return Ok(BanPath::List);
+    }
+    if !splits_targets {
+        // An older server would ignore the fields and ban the address as well.
+        return Err(EngineError::invalid(
+            "this server cannot ban the certificate alone",
+        ));
+    }
+    if !has_cert {
+        return Err(EngineError::invalid("this person has no certificate"));
+    }
+    Ok(BanPath::Server(message(true)))
 }
 
 /// The part of a `UserStats` answer the ban dialog uses.
@@ -272,6 +343,7 @@ impl Engine {
             cert_hash,
             can_kick,
             can_ban,
+            cert_only_ban: splits_ban_targets(ctx.handle.server_version()),
         })
     }
 
@@ -291,7 +363,9 @@ impl Engine {
             return Err(EngineError::invalid("kicking yourself is not offered"));
         }
         let outcome = send_and_wait(&ctx, self.admin_state(), session, Pending::Removal, || {
-            ctx.handle.remove_user(session, reason, false)
+            ctx.handle
+                .remove_user(session, reason, false)
+                .map_err(convert::command_error)
         })
         .await;
         report(&ctx, "kick", &outcome);
@@ -300,7 +374,8 @@ impl Engine {
 
     /// Bans a person (FR-10.12): one entry added to the server's ban list with the safe save of
     /// FR-10.66, then the person is removed when the dialog asked for it. `quick` is the fallback
-    /// for servers that do not show their list (FR-10.13).
+    /// for servers that do not show their list (FR-10.13). A ban on the certificate alone is the
+    /// server's own ban with the two fields of Mumble 1.6 (issue #963).
     pub async fn ban_person(
         &self,
         server_id: ServerId,
@@ -314,34 +389,40 @@ impl Engine {
         if is_own(&ctx, session) {
             return Err(EngineError::invalid("banning yourself is not offered"));
         }
-        if !request.by_cert && !request.by_ip {
-            return Err(EngineError::invalid("at least one target must stay on"));
-        }
-
-        if request.quick {
-            let outcome =
-                send_and_wait(&ctx, self.admin_state(), session, Pending::Removal, || {
-                    // `remove_user` sends `UserRemove{ban: true}` without the `ban_certificate`
-                    // and `ban_ip` fields that Mumble 1.6 added. A 1.6 server reads a missing
-                    // field as "yes" (upstream src/murmur/Messages.cpp, msgUserRemove), so this
-                    // still bans by certificate and address, exactly like 1.5 and older. Only
-                    // an explicit `false` in both fields changes that: the server then ignores
-                    // the message and does not even kick. Checked against the local 1.6 server
-                    // (issue #955).
-                    ctx.handle
-                        .remove_user(session, request.reason.as_deref(), true)
-                })
-                .await;
-            report(&ctx, "quick ban", &outcome);
-            return outcome.map(|_| BanOutcome::QuickBanned);
-        }
-
         let hash = ctx.handle.with_state(|state| {
             state
                 .users
                 .get(&session)
                 .and_then(|user| user.cert_hash.clone())
         });
+        let path = ban_path(
+            session,
+            request,
+            splits_ban_targets(ctx.handle.server_version()),
+            hash.is_some(),
+        )?;
+        if let BanPath::Server(message) = path {
+            let action = if request.quick {
+                "quick ban"
+            } else {
+                "certificate ban"
+            };
+            let outcome =
+                send_and_wait(&ctx, self.admin_state(), session, Pending::Removal, || {
+                    ctx.handle
+                        .send_user_remove(message)
+                        .map_err(|error| match error {
+                            UserRemoveError::Command(error) => convert::command_error(error),
+                            // `ban_path` never switches both targets off, so this is not
+                            // reached; the protocol crate refuses such a message as well.
+                            _ => EngineError::invalid("at least one target must stay on"),
+                        })
+                })
+                .await;
+            report(&ctx, action, &outcome);
+            return outcome.map(|_| BanOutcome::QuickBanned);
+        }
+
         let name = ctx
             .handle
             .with_state(|state| state.users.get(&session).map(|user| user.name.clone()));
@@ -394,7 +475,8 @@ impl Engine {
         let confirmed = matches!(
             send_and_wait(&ctx, self.admin_state(), session, Pending::Removal, || ctx
                 .handle
-                .remove_user(session, request.reason.as_deref(), false),)
+                .remove_user(session, request.reason.as_deref(), false)
+                .map_err(convert::command_error))
             .await,
             Ok(ActionOutcome::Confirmed)
         );
@@ -549,7 +631,11 @@ impl Engine {
             self.admin_state(),
             session,
             Pending::State(right),
-            move || handle.send_admin_user_state(change),
+            move || {
+                handle
+                    .send_admin_user_state(change)
+                    .map_err(convert::command_error)
+            },
         )
         .await;
         report(&ctx, what, &outcome);
@@ -718,7 +804,7 @@ impl Engine {
 /// nothing within [`ANSWER_WAIT`] (FR-10.59). The wait is registered first, so a fast answer
 /// cannot miss it. Also used by [`Engine::person_move`], which reports its result to the admin
 /// who typed `/move` (issue #378).
-pub(crate) async fn send_and_wait<S: FnOnce() -> Result<(), CommandError>>(
+pub(crate) async fn send_and_wait<S: FnOnce() -> EngineResult<()>>(
     ctx: &SessionCtx,
     hub: &Mutex<Admin>,
     session: u32,
@@ -726,7 +812,7 @@ pub(crate) async fn send_and_wait<S: FnOnce() -> Result<(), CommandError>>(
     send: S,
 ) -> EngineResult<ActionOutcome> {
     let receiver = { lock(hub).expect_action(ctx.server_id, session, pending) };
-    send().map_err(convert::command_error)?;
+    send()?;
     match tokio::time::timeout(ANSWER_WAIT, receiver).await {
         Ok(Ok(Ok(()))) => Ok(ActionOutcome::Confirmed),
         Ok(Ok(Err(error))) => Err(error),
@@ -849,6 +935,104 @@ pub(crate) fn on_disconnect(hub: &Mutex<Admin>, server_id: ServerId) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn request(by_cert: bool, by_ip: bool, quick: bool) -> BanRequest {
+        BanRequest {
+            reason: Some("spam".into()),
+            duration_secs: 3600,
+            by_cert,
+            by_ip,
+            mask: 32,
+            remove_now: true,
+            force: false,
+            quick,
+        }
+    }
+
+    /// The two fields of the server's own ban, or `None` when the ban goes to the list.
+    fn fields(path: &BanPath) -> Option<(Option<bool>, Option<bool>)> {
+        match path {
+            BanPath::List => None,
+            BanPath::Server(message) => {
+                assert_eq!(message.session, 7);
+                assert_eq!(message.ban, Some(true));
+                assert_eq!(message.reason.as_deref(), Some("spam"));
+                Some((message.ban_certificate, message.ban_ip))
+            }
+        }
+    }
+
+    #[test]
+    fn only_mumble_1_6_and_newer_split_the_ban_targets() {
+        assert!(!splits_ban_targets(None));
+        assert!(!splits_ban_targets(Some(MumbleVersion::new(1, 4, 230))));
+        assert!(!splits_ban_targets(Some(MumbleVersion::new(1, 5, 735))));
+        assert!(splits_ban_targets(Some(MumbleVersion::new(1, 6, 0))));
+        assert!(splits_ban_targets(Some(MumbleVersion::new(1, 6, 1001))));
+    }
+
+    #[test]
+    fn certificate_and_address_or_the_address_alone_go_to_the_ban_list() {
+        for splits in [false, true] {
+            for has_cert in [false, true] {
+                for by_cert in [false, true] {
+                    let path = ban_path(7, &request(by_cert, true, false), splits, has_cert);
+                    assert_eq!(path.expect("a list ban"), BanPath::List);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_certificate_alone_is_the_servers_own_ban_with_only_the_address_switched_off() {
+        let path = ban_path(7, &request(true, false, false), true, true).expect("a server ban");
+        assert_eq!(fields(&path), Some((Some(true), Some(false))));
+    }
+
+    #[test]
+    fn the_certificate_alone_is_refused_on_a_server_that_would_ban_the_address_too() {
+        let refused = ban_path(7, &request(true, false, false), false, true).expect_err("refused");
+        assert_eq!(refused.kind, ErrorKind::InvalidInput);
+    }
+
+    #[test]
+    fn the_certificate_alone_is_refused_for_a_guest_without_a_certificate() {
+        let refused = ban_path(7, &request(true, false, false), true, false).expect_err("refused");
+        assert_eq!(refused.kind, ErrorKind::InvalidInput);
+    }
+
+    #[test]
+    fn the_quick_ban_leaves_both_fields_out_on_every_server() {
+        for splits in [false, true] {
+            for (by_cert, by_ip) in [(true, true), (true, false), (false, true)] {
+                let path = ban_path(7, &request(by_cert, by_ip, true), splits, false)
+                    .expect("a server ban");
+                assert_eq!(fields(&path), Some((None, None)));
+            }
+        }
+    }
+
+    #[test]
+    fn a_ban_never_goes_out_with_both_targets_off() {
+        for splits in [false, true] {
+            for has_cert in [false, true] {
+                for quick in [false, true] {
+                    let refused = ban_path(7, &request(false, false, quick), splits, has_cert)
+                        .expect_err("refused");
+                    assert_eq!(refused.kind, ErrorKind::InvalidInput);
+                    for (by_cert, by_ip) in [(true, true), (true, false), (false, true)] {
+                        let path = ban_path(7, &request(by_cert, by_ip, quick), splits, has_cert);
+                        if let Ok(BanPath::Server(message)) = path {
+                            assert!(
+                                message.ban_certificate != Some(false)
+                                    || message.ban_ip != Some(false)
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     #[test]
     fn deafen_mutes_and_unmute_lifts_deafen() {

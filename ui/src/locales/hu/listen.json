@@ -1,0 +1,53 @@
+{
+  "menu": {
+    "listen": "Csatorna hallgatása",
+    "listenHint": "Hangok hallása csatlakozás nélkül",
+    "stop": "Hallgatás leállítása",
+    "stopHint": "Hallod ezt a csatornát",
+    "denied": "A szerver nem engedi, hogy hallgasd ezt a csatornát",
+    "tooOld": "Újabb szerver szükséges"
+  },
+  "header": {
+    "listen": "Hallgatás",
+    "listening": "Hallgatod"
+  },
+  "pill": {
+    "label": "{{channel}} hallgatása, hangerő {{percent}} százalék, hangerő megnyitása",
+    "labelMuted": "{{channel}} hallgatása, némítva, hangerő megnyitása",
+    "paused": "Szüneteltetve – a hang nem aktív ezen a szerveren"
+  },
+  "volume": {
+    "title": "Hangerő",
+    "menuTitle": "Hallgatás hangereje",
+    "label": "{{channel}} hallgatásának hangereje",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} százalék",
+    "muted": "Némítva"
+  },
+  "lower": {
+    "label": "Halkítás, amíg a csatornámban beszélnek",
+    "hint": "{{percent}} %-ra csökken, amíg valaki beszél itt: {{own}}, majd visszaáll.",
+    "hintNoVoice": "{{percent}} %-ra csökken, amíg valaki beszél a hangcsatornádban, majd visszaáll."
+  },
+  "popover": {
+    "title": "{{channel}} hallgatása",
+    "body": "Hallod ezt a csatornát. A hangod itt marad: {{own}}.",
+    "bodyNoVoice": "Hallod ezt a csatornát. A hangod nem kerül elküldésre oda.",
+    "visible": "Az ottaniak látják, hogy hallgatod.",
+    "stop": "Hallgatás leállítása"
+  },
+  "toast": {
+    "failedTitle": "Nem hallgathatod: {{channel}}",
+    "denied": "A szerver nem engedi, hogy hallgasd ezt a csatornát.",
+    "limitTitle": "Elérted a hallgatási korlátot",
+    "limit": "Ezen a szerveren nem hallgathatsz több csatornát. Előbb állítsd le egy másik csatorna hallgatását.",
+    "tooOld": "Ez a szerver túl régi a csatornák hallgatásához (az 1.4-es vagy újabb verzió szükséges).",
+    "notConnected": "Nem vagy csatlakozva a szerverhez.",
+    "generic": "Ennek a csatornának a hallgatása nem sikerült. Próbáld újra.",
+    "endedTitle": "Leállt a hallgatás: {{channel}}",
+    "ended": "A csatorna megszűnt, vagy a szerver már nem engedi, hogy hallgasd.",
+    "restoreTitle": "A hallgatás nem folytatódott",
+    "restore_one": "{{count}} csatorna hallgatását nem sikerült folytatni.",
+    "restore_other": "{{count}} csatorna hallgatását nem sikerült folytatni."
+  }
+}

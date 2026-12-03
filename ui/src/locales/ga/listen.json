@@ -1,0 +1,56 @@
+{
+  "menu": {
+    "listen": "Éist leis an gcainéal",
+    "listenHint": "Éist gan dul isteach",
+    "stop": "Stop ag éisteacht",
+    "stopHint": "Ag éisteacht leis an gcainéal seo",
+    "denied": "Ní cheadaíonn an freastalaí duit éisteacht leis an gcainéal seo",
+    "tooOld": "Teastaíonn freastalaí níos nuaí"
+  },
+  "header": {
+    "listen": "Éist",
+    "listening": "Ag éisteacht"
+  },
+  "pill": {
+    "label": "Ag éisteacht le {{channel}}, airde fuaime {{percent}} faoin gcéad, oscail airde fuaime",
+    "labelMuted": "Ag éisteacht le {{channel}}, balbhaithe, oscail airde fuaime",
+    "paused": "Ar sos – níl guth gníomhach ar an bhfreastalaí seo"
+  },
+  "volume": {
+    "title": "Airde fuaime",
+    "menuTitle": "Airde fuaime éisteachta",
+    "label": "Airde fuaime éisteachta do {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} faoin gcéad",
+    "muted": "Balbhaithe"
+  },
+  "lower": {
+    "label": "Ísligh fad a bhíonn mo chainéal ag caint",
+    "hint": "Titeann sé go {{percent}} % fad a bhíonn duine i {{own}} ag caint, ansin filleann sé.",
+    "hintNoVoice": "Titeann sé go {{percent}} % fad a bhíonn duine i do chainéal gutha ag caint, ansin filleann sé."
+  },
+  "popover": {
+    "title": "Ag éisteacht le {{channel}}",
+    "body": "Cloiseann tú an cainéal seo. Fanann do ghuth i {{own}}.",
+    "bodyNoVoice": "Cloiseann tú an cainéal seo. Ní sheoltar do ghuth chuige.",
+    "visible": "Feiceann na daoine ansin go bhfuil tú ag éisteacht.",
+    "stop": "Stop ag éisteacht"
+  },
+  "toast": {
+    "failedTitle": "Ní féidir éisteacht le {{channel}}",
+    "denied": "Ní cheadaíonn an freastalaí duit éisteacht leis an gcainéal seo.",
+    "limitTitle": "Sroicheadh an teorainn éisteachta",
+    "limit": "Ní féidir leat éisteacht le tuilleadh cainéal ar an bhfreastalaí seo. Stop ag éisteacht le cainéal eile ar dtús.",
+    "tooOld": "Tá an freastalaí seo róshean le héisteacht le cainéil (teastaíonn leagan 1.4 nó níos nuaí).",
+    "notConnected": "Níl tú ceangailte leis an bhfreastalaí.",
+    "generic": "Níor oibrigh an éisteacht leis an gcainéal seo. Bain triail eile as.",
+    "endedTitle": "Stop an éisteacht le {{channel}}",
+    "ended": "Tá an cainéal imithe nó ní cheadaíonn an freastalaí duit éisteacht leis a thuilleadh.",
+    "restoreTitle": "Níor atosaíodh an éisteacht",
+    "restore_one": "Níorbh fhéidir éisteacht le {{count}} chainéal a atosú.",
+    "restore_two": "Níorbh fhéidir éisteacht le {{count}} chainéal a atosú.",
+    "restore_few": "Níorbh fhéidir éisteacht le {{count}} chainéal a atosú.",
+    "restore_many": "Níorbh fhéidir éisteacht le {{count}} gcainéal a atosú.",
+    "restore_other": "Níorbh fhéidir éisteacht le {{count}} cainéal a atosú."
+  }
+}

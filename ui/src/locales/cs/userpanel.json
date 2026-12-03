@@ -84,6 +84,8 @@
     "label": "Rychlé nastavení",
     "positional": "Poziční zvuk",
     "positionalHint": "Hlasy rozmístěné ve 3D kolem tebe",
+    "positionalViewer": "Přehled pozičního zvuku",
+    "positionalViewerHint": "Podívej se, kde kolem tebe jsou lidé, které slyšíš",
     "offerImages": "Nabízet obrázky v plné velikosti",
     "offerImagesHint": "Ostatní si můžou načíst tvé originální obrázky",
     "loadImages": "Načítat obrázky v plné velikosti",
@@ -91,6 +93,10 @@
     "dnd": "Nerušit",
     "dndHint": "Ztlumí zvuky a bannery oznámení",
     "dndSystemHint": "Zapnuto přes režim Nerušit tvého prostředí",
+    "readAloud": "Čtení nahlas",
+    "readAloudHint": "Čte nové zprávy a události",
+    "readAloudDnd": "Ticho, když je zapnuto Nerušit",
+    "readAloudDeafened": "Ticho, když máš ztlumený zvuk",
     "privateMessages": "Zprávy od",
     "pm_everyone": "Všichni",
     "pm_friendsOnly": "Přátelé",
@@ -203,5 +209,9 @@
     "meterImages": "Velikost s obrázky",
     "meterTextTip": "Limit serveru pro text (message_length)",
     "meterImageTip": "Limit serveru pro zprávy s obrázky (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Dálkově",
+    "spoken": "Push-to-talk drží dálkový příkaz"
   }
 }

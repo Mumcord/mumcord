@@ -1,0 +1,55 @@
+{
+  "menu": {
+    "listen": "Klausyti kanalo",
+    "listenHint": "Girdėti balsus neprisijungus",
+    "stop": "Nustoti klausyti",
+    "stopHint": "Girdi šį kanalą",
+    "denied": "Serveris neleidžia tau klausyti šio kanalo",
+    "tooOld": "Reikia naujesnio serverio"
+  },
+  "header": {
+    "listen": "Klausyti",
+    "listening": "Klausoma"
+  },
+  "pill": {
+    "label": "Klausomas kanalas {{channel}}, garsumas {{percent}} procentų, atidaryti garsumą",
+    "labelMuted": "Klausomas kanalas {{channel}}, nutildytas, atidaryti garsumą",
+    "paused": "Pristabdyta – balsas šiame serveryje neaktyvus"
+  },
+  "volume": {
+    "title": "Garsumas",
+    "menuTitle": "Klausymo garsumas",
+    "label": "Kanalo {{channel}} klausymo garsumas",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} procentų",
+    "muted": "Nutildyta"
+  },
+  "lower": {
+    "label": "Pritildyti, kai mano kanale kalbama",
+    "hint": "Nukrenta iki {{percent}} %, kai kas nors kanale {{own}} kalba, tada grįžta.",
+    "hintNoVoice": "Nukrenta iki {{percent}} %, kai kas nors tavo balso kanale kalba, tada grįžta."
+  },
+  "popover": {
+    "title": "Klausomas kanalas {{channel}}",
+    "body": "Girdi šį kanalą. Tavo balsas lieka kanale {{own}}.",
+    "bodyNoVoice": "Girdi šį kanalą. Tavo balsas į jį nesiunčiamas.",
+    "visible": "Ten esantys žmonės mato, kad klausai.",
+    "stop": "Nustoti klausyti"
+  },
+  "toast": {
+    "failedTitle": "Nepavyksta klausyti kanalo {{channel}}",
+    "denied": "Serveris neleidžia tau klausyti šio kanalo.",
+    "limitTitle": "Pasiektas klausymo limitas",
+    "limit": "Šiame serveryje negali klausyti daugiau kanalų. Pirmiausia nustok klausyti kito kanalo.",
+    "tooOld": "Šis serveris per senas kanalų klausymui (reikalinga 1.4 ar naujesnė versija).",
+    "notConnected": "Nesi prisijungęs prie serverio.",
+    "generic": "Šio kanalo klausymas nepavyko. Bandyk dar kartą.",
+    "endedTitle": "Nustota klausyti kanalo {{channel}}",
+    "ended": "Kanalo nebėra arba serveris nebeleidžia tau jo klausyti.",
+    "restoreTitle": "Klausymas neatnaujintas",
+    "restore_one": "Nepavyko atnaujinti {{count}} kanalo klausymo.",
+    "restore_few": "Nepavyko atnaujinti {{count}} kanalų klausymo.",
+    "restore_many": "Nepavyko atnaujinti {{count}} kanalo klausymo.",
+    "restore_other": "Nepavyko atnaujinti {{count}} kanalų klausymo."
+  }
+}

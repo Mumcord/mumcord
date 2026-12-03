@@ -1,0 +1,53 @@
+{
+  "menu": {
+    "listen": "Listen to channel",
+    "listenHint": "Hear voices without joining",
+    "stop": "Stop listening",
+    "stopHint": "Hearing this channel",
+    "denied": "The server doesn't allow you to listen to this channel",
+    "tooOld": "Needs a newer server"
+  },
+  "header": {
+    "listen": "Listen",
+    "listening": "Listening"
+  },
+  "pill": {
+    "label": "Listening to {{channel}}, volume {{percent}} percent, open volume",
+    "labelMuted": "Listening to {{channel}}, muted, open volume",
+    "paused": "Paused – voice is not active on this server"
+  },
+  "volume": {
+    "title": "Volume",
+    "menuTitle": "Listening volume",
+    "label": "Listening volume for {{channel}}",
+    "value": "{{percent}}%",
+    "valueText": "{{percent}} percent",
+    "muted": "Muted"
+  },
+  "lower": {
+    "label": "Lower while my channel talks",
+    "hint": "Drops to {{percent}}% while someone in {{own}} is speaking, then fades back.",
+    "hintNoVoice": "Drops to {{percent}}% while someone in your voice channel is speaking, then fades back."
+  },
+  "popover": {
+    "title": "Listening to {{channel}}",
+    "body": "You hear this channel. Your voice stays in {{own}}.",
+    "bodyNoVoice": "You hear this channel. Your voice is not sent to it.",
+    "visible": "People there can see that you are listening.",
+    "stop": "Stop listening"
+  },
+  "toast": {
+    "failedTitle": "Can't listen to {{channel}}",
+    "denied": "The server doesn't allow you to listen to this channel.",
+    "limitTitle": "Listening limit reached",
+    "limit": "You can't listen to more channels on this server. Stop listening to another channel first.",
+    "tooOld": "This server is too old for listening to channels (version 1.4 or newer is needed).",
+    "notConnected": "You are not connected to the server.",
+    "generic": "Listening to this channel didn't work. Please try again.",
+    "endedTitle": "Stopped listening to {{channel}}",
+    "ended": "The channel is gone or the server no longer allows you to listen to it.",
+    "restoreTitle": "Listening not resumed",
+    "restore_one": "Couldn't resume listening to {{count}} channel.",
+    "restore_other": "Couldn't resume listening to {{count}} channels."
+  }
+}

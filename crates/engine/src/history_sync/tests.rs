@@ -2,6 +2,9 @@
 //! AC-1.51b, AC-1.51c): each client has its own store; packets are passed on as the server
 //! would forward plugin data.
 
+mod fast;
+mod slow;
+
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Mutex, MutexGuard};
 
@@ -12,7 +15,7 @@ use super::hash::{Content, content_hash};
 use super::images::{self, ImageRef};
 use super::wire::{self, Packet, WireMessage};
 use crate::chat::ChatMessageView;
-use crate::session::EngineEvent;
+use crate::session::{EngineEvent, HistorySyncEnd};
 
 const START: UnixMillis = 1_700_000_000_000;
 const LOBBY: u32 = 1;
@@ -40,6 +43,10 @@ struct TestEnv {
     old_peers: HashSet<u32>,
     /// "Offer my full-size images".
     offer: bool,
+    /// Peers that announced `hist2` and `p2p` (none unless a test says otherwise).
+    fast_peers: HashSet<u32>,
+    /// Peers that are history bots (none unless a test says otherwise).
+    bots: HashSet<u32>,
 }
 
 fn parent(channel: u32) -> Option<u32> {
@@ -88,6 +95,12 @@ impl Env for TestEnv {
     fn offer_images(&self) -> bool {
         self.offer
     }
+    fn fast_capable(&self, session: u32) -> bool {
+        self.fast_peers.contains(&session)
+    }
+    fn history_bot(&self, session: u32) -> bool {
+        self.bots.contains(&session)
+    }
 }
 
 struct Node {
@@ -109,6 +122,8 @@ struct Net {
     now: UnixMillis,
     /// Every forwarded packet as (sender, receivers, packet).
     log: Vec<(u32, Vec<u32>, Packet)>,
+    /// The simulated peer-to-peer links ([`fast`]).
+    links: fast::Links,
 }
 
 fn key(channel: u32) -> &'static str {
@@ -138,6 +153,7 @@ impl Net {
                 .map_or(0, |&(_, ms)| ms);
             let dir = tempfile::tempdir().expect("tempdir");
             let store = Store::open(dir.path()).expect("store");
+            store.set_ref_key_fn(super::v2::refkeys::store_ref_key);
             let server = store
                 .add_server(&NewServer {
                     label: "Test".into(),
@@ -166,6 +182,8 @@ impl Net {
                         queried: Mutex::new(Vec::new()),
                         old_peers: HashSet::new(),
                         offer: true,
+                        fast_peers: HashSet::new(),
+                        bots: HashSet::new(),
                     },
                     events: Vec::new(),
                     fetches: Vec::new(),
@@ -178,6 +196,7 @@ impl Net {
             nodes,
             now: START,
             log: Vec::new(),
+            links: fast::Links::default(),
         };
         for &session in sessions {
             net.place(session, &[ROOT]);
@@ -294,6 +313,7 @@ impl Net {
         while self.now < end {
             self.now += 100;
             let mut sent = Vec::new();
+            let mut asks = Vec::new();
             for (&session, node) in &mut self.nodes {
                 let now = self.now + node.clock;
                 // The server answers PermissionQueries before later plugin data.
@@ -304,11 +324,25 @@ impl Net {
                 }
                 node.core.tick(&node.env, now);
                 node.events.extend(node.core.take_events());
-                for (to, data) in node.core.take_outgoing(now) {
-                    sent.push((session, to, data));
+                for (to, data_id, data) in node.core.take_outgoing(now) {
+                    sent.push((session, to, data_id, data));
+                }
+                for ask in node.core.take_fast_asks() {
+                    asks.push((session, ask));
                 }
             }
-            for (from, to, data) in sent {
+            for (requester, ask) in asks {
+                self.fast_ask(requester, &ask);
+            }
+            for (from, to, data_id, data) in sent {
+                if data_id != wire::DATA_ID {
+                    for receiver in &to {
+                        if let Some(node) = self.nodes.get_mut(receiver) {
+                            node.core.on_packet2(&node.env, from, &data, self.now);
+                        }
+                    }
+                    continue;
+                }
                 self.log
                     .push((from, to.clone(), wire::decode(&data).expect("valid packet")));
                 self.deliver(from, &to, &data);
@@ -334,9 +368,46 @@ impl Net {
                 channel_id,
                 running: false,
                 added,
+                ..
             } if *channel_id == channel => Some(*added),
             _ => None,
         })
+    }
+
+    /// How the syncs of `channel` ended at `session`, with the messages each added.
+    fn ends(&self, session: u32, channel: u32) -> Vec<(u32, HistorySyncEnd)> {
+        self.nodes[&session]
+            .events
+            .iter()
+            .filter_map(|e| match e {
+                EngineEvent::HistorySyncStatus {
+                    channel_id,
+                    added,
+                    end: Some(end),
+                    ..
+                } if *channel_id == channel => Some((*added, end.clone())),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// `holder` stores `count` lobby messages from session 3, one per second, the newest at
+    /// `newest`; their bodies are `"{prefix}{index}"`, counted from the oldest.
+    fn hold_many(&mut self, holder: u32, count: i64, newest: UnixMillis, prefix: &str) {
+        for i in 0..count {
+            let sent_at = newest - (count - 1 - i) * 1000;
+            self.hold(holder, LOBBY, 3, sent_at, &format!("{prefix}{i}"));
+        }
+    }
+
+    /// "Load earlier messages" at `session` in the lobby, run to its end.
+    fn load_earlier(&mut self, session: u32) -> (u32, HistorySyncEnd) {
+        let before = self.ends(session, LOBBY).len();
+        self.request(session, LOBBY, None).expect("request");
+        self.run(120_000);
+        let ends = self.ends(session, LOBBY);
+        assert_eq!(ends.len(), before + 1, "one end per click: {ends:?}");
+        ends[before].clone()
     }
 
     fn stored(&mut self, session: u32, channel: u32) -> Vec<(UnixMillis, String)> {
@@ -346,7 +417,7 @@ impl Net {
             .messages(
                 node.env.server,
                 &Conversation::Channel(key(channel).into()),
-                1000,
+                5000,
             )
             .expect("messages")
             .into_iter()
@@ -543,7 +614,7 @@ fn holders_clamp_requests_reaching_past_the_requesters_cutoff() {
     let outgoing = net.node(1).core.take_outgoing(later);
     let hashes: Vec<_> = outgoing
         .iter()
-        .filter_map(|(_, d)| match wire::decode(d) {
+        .filter_map(|(_, _, d)| match wire::decode(d) {
             Ok(Packet::Hashes { hashes, .. }) => Some(hashes),
             _ => None,
         })
@@ -570,6 +641,8 @@ fn unsolicited_and_tampered_data_is_ignored() {
         h: None,
         b: "spam".into(),
         k: None,
+        edited: None,
+        second_hand: false,
     }]);
     for packet in wire::chunk_stream(1, &stream)
         .into_iter()
@@ -613,6 +686,8 @@ fn unsolicited_and_tampered_data_is_ignored() {
         h: Some(cert(3)),
         b: "forged".into(),
         k: None,
+        edited: None,
+        second_hand: false,
     }]);
     for packet in wire::chunk_stream(fetch_req, &forged) {
         net.deliver(1, &[2], &wire::encode(&packet));
@@ -992,7 +1067,7 @@ fn holders_answer_only_from_the_requested_start() {
         .core
         .take_outgoing(later)
         .iter()
-        .filter_map(|(_, d)| match wire::decode(d) {
+        .filter_map(|(_, _, d)| match wire::decode(d) {
             Ok(Packet::Hashes { hashes, .. }) => Some(hashes),
             _ => None,
         })
@@ -1006,6 +1081,273 @@ fn holders_answer_only_from_the_requested_start() {
         body: "after the start",
     });
     assert_eq!(hashes, [after]);
+}
+
+// Paging without the 7-day start (spec 16, phase A).
+
+const DAY: i64 = 24 * 60 * 60 * 1000;
+
+#[test]
+fn the_requester_names_no_seven_day_start_but_a_client_still_shares_only_seven_days() {
+    let mut net = Net::new(&[1, 2]);
+    net.place(1, &[LOBBY]);
+    net.hold(1, LOBBY, 3, START - 10 * DAY, "ten days old");
+    net.hold(1, LOBBY, 3, START - 3 * DAY, "three days old");
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    assert_eq!(net.lowest_from(2), Some(0), "asked without a start");
+    assert_eq!(bodies(&net.synced(2)), ["three days old"]);
+    // Asking for more explicitly changes nothing: the holder clamps every request.
+    assert_eq!(net.load_earlier(2), (0, HistorySyncEnd::Exhausted));
+    assert_eq!(net.stored(2, LOBBY).len(), 1);
+}
+
+#[test]
+fn a_holder_without_a_limit_is_paged_beyond_seven_days() {
+    let mut net = Net::new(&[1, 2]);
+    net.node(1).core.share_everything();
+    net.place(1, &[LOBBY]);
+    net.hold(1, LOBBY, 3, START - 400 * DAY, "over a year old");
+    net.hold(1, LOBBY, 3, START - 10 * DAY, "ten days old");
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    assert_eq!(
+        bodies(&net.synced(2)),
+        ["over a year old", "ten days old"],
+        "in order"
+    );
+    assert_eq!(net.ends(2, LOBBY), [(2, HistorySyncEnd::Exhausted)]);
+}
+
+#[test]
+fn load_earlier_pages_through_more_than_one_page_to_the_end() {
+    let mut net = Net::new(&[1, 2]);
+    net.place(1, &[LOBBY]);
+    net.hold_many(1, 1200, START - 60_000, "m");
+    net.place(2, &[LOBBY]);
+    net.run(120_000);
+    assert_eq!(net.ends(2, LOBBY), [(500, HistorySyncEnd::More)]);
+    let newest: Vec<String> = (700..1200).map(|i| format!("m{i}")).collect();
+    assert_eq!(bodies(&net.synced(2)), newest, "the newest page first");
+
+    // A page starts at the oldest millisecond of the one before, so that message is listed
+    // again and one fewer is new.
+    assert_eq!(net.load_earlier(2), (499, HistorySyncEnd::More));
+    assert_eq!(net.load_earlier(2), (201, HistorySyncEnd::Exhausted));
+    let stored = net.stored(2, LOBBY);
+    let all: Vec<String> = (0..1200).map(|i| format!("m{i}")).collect();
+    assert_eq!(
+        stored.iter().map(|(_, b)| b.clone()).collect::<Vec<_>>(),
+        all,
+        "everything, in order, each once"
+    );
+    // The end is final until someone new connects.
+    assert_eq!(net.load_earlier(2), (0, HistorySyncEnd::Exhausted));
+    assert_eq!(net.stored(2, LOBBY).len(), 1200);
+}
+
+#[test]
+fn a_page_that_is_already_here_is_skipped_and_the_gap_below_is_filled() {
+    let mut net = Net::new(&[1, 2]);
+    net.place(1, &[LOBBY]);
+    net.hold_many(1, 1100, START - 60_000, "m");
+    // The requester kept the oldest messages from an earlier visit.
+    for i in 0..50 {
+        net.hold(
+            2,
+            LOBBY,
+            3,
+            START - 60_000 - (1099 - i) * 1000,
+            &format!("m{i}"),
+        );
+    }
+    net.place(2, &[LOBBY]);
+    net.run(120_000);
+    assert_eq!(net.ends(2, LOBBY), [(500, HistorySyncEnd::More)]);
+    // The next page lies between the first one and what was kept, not below the oldest
+    // message shown.
+    assert_eq!(net.load_earlier(2), (499, HistorySyncEnd::More));
+    // The last page holds the 50 kept messages and the 51 still missing.
+    assert_eq!(net.load_earlier(2), (51, HistorySyncEnd::Exhausted));
+    let stored = net.stored(2, LOBBY);
+    let all: Vec<String> = (0..1100).map(|i| format!("m{i}")).collect();
+    assert_eq!(
+        stored.iter().map(|(_, b)| b.clone()).collect::<Vec<_>>(),
+        all
+    );
+}
+
+#[test]
+fn a_page_of_known_messages_only_goes_on_to_the_next_one_by_itself() {
+    let mut net = Net::new(&[1, 2]);
+    net.place(1, &[LOBBY]);
+    net.hold_many(1, 1100, START - 60_000, "m");
+    // The requester already has the two newest pages.
+    for i in 100..1100 {
+        net.hold(
+            2,
+            LOBBY,
+            3,
+            START - 60_000 - (1099 - i) * 1000,
+            &format!("m{i}"),
+        );
+    }
+    net.place(2, &[LOBBY]);
+    net.run(60_000);
+    assert_eq!(net.ends(2, LOBBY), [(0, HistorySyncEnd::More)]);
+    // One click walks past the second known page and brings the 100 missing messages.
+    assert_eq!(net.load_earlier(2), (100, HistorySyncEnd::Exhausted));
+    assert_eq!(net.stored(2, LOBBY).len(), 1100);
+}
+
+#[test]
+fn a_sparse_holder_reaching_further_back_leaves_no_gap() {
+    let mut net = Net::new(&[1, 2, 4]);
+    net.place(1, &[LOBBY]);
+    net.place(4, &[LOBBY]);
+    net.hold_many(1, 700, START - 60_000, "dense");
+    // Older than everything the dense holder has, and fewer than a page.
+    net.hold_many(4, 10, START - DAY, "sparse");
+    net.place(2, &[LOBBY]);
+    net.run(120_000);
+    let mut pages = 0;
+    while net.ends(2, LOBBY).last().map(|(_, end)| end.clone()) == Some(HistorySyncEnd::More) {
+        net.load_earlier(2);
+        pages += 1;
+        assert!(pages < 5, "paging ends");
+    }
+    assert_eq!(
+        net.ends(2, LOBBY).last().map(|(_, end)| end.clone()),
+        Some(HistorySyncEnd::Exhausted)
+    );
+    let stored = net.stored(2, LOBBY);
+    assert_eq!(stored.len(), 710, "nothing skipped, nothing twice");
+    assert!(stored.windows(2).all(|w| w[0].0 <= w[1].0), "time order");
+}
+
+#[test]
+fn the_own_deletion_window_ends_load_earlier_with_its_own_state() {
+    let mut net = Net::new(&[1, 2]);
+    net.node(2).env.max_age_days = Some(3);
+    net.place(1, &[LOBBY]);
+    net.hold(1, LOBBY, 3, START - 5 * DAY, "five days old");
+    net.hold(1, LOBBY, 3, START - DAY, "one day old");
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    assert_eq!(bodies(&net.synced(2)), ["one day old"]);
+    assert_eq!(
+        net.load_earlier(2),
+        (0, HistorySyncEnd::OwnLimit { days: 3 })
+    );
+    assert!(net.lowest_from(2).expect("asked") >= START - 3 * DAY);
+    assert_eq!(net.stored(2, LOBBY).len(), 1);
+}
+
+#[test]
+fn clearing_ends_load_earlier_as_nothing_older_not_as_the_own_limit() {
+    let mut net = Net::new(&[1, 2]);
+    net.node(2).env.max_age_days = Some(3);
+    net.place(1, &[LOBBY]);
+    net.hold(1, LOBBY, 3, START - DAY, "one day old");
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    let server = net.nodes[&2].env.server;
+    let now = net.now;
+    net.node(2)
+        .env
+        .store()
+        .clear_conversation_history(server, &Conversation::Channel("Lobby".into()), now)
+        .expect("clear");
+    assert_eq!(net.load_earlier(2), (0, HistorySyncEnd::Exhausted));
+    assert!(net.stored(2, LOBBY).is_empty());
+}
+
+#[test]
+fn load_earlier_is_offered_again_when_someone_new_connects() {
+    let mut net = Net::new(&[1, 2, 4]);
+    // Session 4 connects later.
+    net.node(2).core.user_left(4);
+    net.place(1, &[LOBBY]);
+    net.hold(1, LOBBY, 3, START - DAY, "from the first holder");
+    net.hold(4, LOBBY, 3, START - 2 * DAY, "from the newcomer");
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    assert_eq!(net.load_earlier(2), (0, HistorySyncEnd::Exhausted));
+    net.place(4, &[ROOT]);
+    assert_eq!(
+        net.ends(2, LOBBY).last(),
+        Some(&(0, HistorySyncEnd::More)),
+        "the button comes back"
+    );
+    assert_eq!(net.load_earlier(2), (1, HistorySyncEnd::Exhausted));
+    assert_eq!(net.stored(2, LOBBY).len(), 2);
+}
+
+#[test]
+fn a_page_every_holder_refuses_ends_as_failed() {
+    let mut net = Net::new(&[1, 2]);
+    net.place(1, &[LOBBY]);
+    net.hold(1, LOBBY, 3, START - DAY, "kept back");
+    net.place(2, &[LOBBY]);
+    // The holder offers its messages, then stops sharing before the list is asked for.
+    // (The sync of the root channel both were placed in comes first.)
+    net.run(2500);
+    net.node(1).env.sharing = false;
+    net.run(20_000);
+    assert_eq!(net.ends(2, LOBBY), [(0, HistorySyncEnd::Failed)]);
+    net.node(1).env.sharing = true;
+    assert_eq!(net.load_earlier(2), (1, HistorySyncEnd::Exhausted));
+}
+
+#[test]
+fn a_running_page_names_its_largest_holder_and_counts_what_arrived() {
+    let mut net = Net::new(&[1, 2, 4]);
+    net.place(1, &[LOBBY]);
+    net.place(4, &[LOBBY]);
+    net.hold_many(1, 3, START - 60_000, "a");
+    net.hold_many(4, 2, START - 90_000, "b");
+    net.place(2, &[LOBBY]);
+    net.run(20_000);
+    let running: Vec<(u32, Option<String>)> = net.nodes[&2]
+        .events
+        .iter()
+        .filter_map(|e| match e {
+            EngineEvent::HistorySyncStatus {
+                running: true,
+                added,
+                holder,
+                ..
+            } => Some((*added, holder.clone())),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(running.first(), Some(&(0, None)), "looking for holders");
+    assert!(running.contains(&(0, Some("user1".into()))));
+    assert_eq!(running.last(), Some(&(5, Some("user1".into()))));
+}
+
+#[test]
+fn pages_clicked_quickly_wait_for_the_holders_request_budget() {
+    let mut net = Net::new(&[1, 2]);
+    net.place(1, &[LOBBY]);
+    // Short pages: the transfer itself does not slow the clicks down.
+    net.hold_many(1, 3000, START - 60_000, "m");
+    for i in 500..3000 {
+        net.hold(
+            2,
+            LOBBY,
+            3,
+            START - 60_000 - (2999 - i) * 1000,
+            &format!("m{i}"),
+        );
+    }
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    // Five known pages lie above the missing messages: more requests than a holder's burst
+    // allows. A holder out of budget stays silent, which would end the paging early.
+    assert_eq!(net.load_earlier(2), (495, HistorySyncEnd::More));
+    assert_eq!(net.load_earlier(2), (5, HistorySyncEnd::Exhausted));
+    assert_eq!(net.stored(2, LOBBY).len(), 3000);
 }
 
 // Locked channels (issue #382).

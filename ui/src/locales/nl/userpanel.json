@@ -84,6 +84,8 @@
     "label": "Snelle instellingen",
     "positional": "Positionele audio",
     "positionalHint": "Stemmen in 3D om je heen geplaatst",
+    "positionalViewer": "Weergave voor positionele audio",
+    "positionalViewerHint": "Zie waar de mensen die je hoort zich om je heen bevinden",
     "offerImages": "Afbeeldingen op volledige grootte aanbieden",
     "offerImagesHint": "Laat anderen je originele afbeeldingen laden",
     "loadImages": "Afbeeldingen op volledige grootte laden",
@@ -91,6 +93,10 @@
     "dnd": "Niet storen",
     "dndHint": "Dempt meldingsgeluiden en -banners",
     "dndSystemHint": "Aan via Niet storen van je bureaublad",
+    "readAloud": "Voorlezen",
+    "readAloudHint": "Leest nieuwe berichten en gebeurtenissen voor",
+    "readAloudDnd": "Stil zolang Niet storen aan staat",
+    "readAloudDeafened": "Stil zolang je doof gezet bent",
     "privateMessages": "Berichten van",
     "pm_everyone": "Iedereen",
     "pm_friendsOnly": "Vrienden",
@@ -203,5 +209,9 @@
     "meterImages": "Grootte met afbeeldingen",
     "meterTextTip": "Serverlimiet voor tekst (message_length)",
     "meterImageTip": "Serverlimiet voor berichten met afbeeldingen (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Op afstand",
+    "spoken": "Push-to-talk wordt ingedrukt gehouden door een opdracht op afstand"
   }
 }

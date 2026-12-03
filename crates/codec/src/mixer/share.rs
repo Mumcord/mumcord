@@ -31,13 +31,14 @@ pub const START_SAMPLES: usize = 3 * SAMPLE_RATE as usize / 50;
 /// Above this much queued audio (200 ms) the share skips back to [`START_SAMPLES`].
 pub const MAX_QUEUED_SAMPLES: usize = SAMPLE_RATE as usize / 5;
 
-/// Ramp of the share gain per sample: a full 0–1 swing takes 150 ms down (FR-2.76) …
-const GAIN_DOWN_STEP: f32 = 1.0 / (SAMPLE_RATE as f32 * 0.150);
+/// Ramp of a ducked gain per sample: a full 0–1 swing takes 150 ms down (FR-2.76) …
+pub(crate) const GAIN_DOWN_STEP: f32 = 1.0 / (SAMPLE_RATE as f32 * 0.150);
 /// … and 300 ms back up, so the sound returns softly.
-const GAIN_UP_STEP: f32 = 1.0 / (SAMPLE_RATE as f32 * 0.300);
+pub(crate) const GAIN_UP_STEP: f32 = 1.0 / (SAMPLE_RATE as f32 * 0.300);
 
-/// Gain of all watched shares' sound, 0.0–1.0, set by the engine and read by the playback thread
-/// (auto-ducking, FR-2.76).
+/// A ducked level, 0.0–1.0, set by the engine and read by the playback thread without locking:
+/// the gain of all watched shares' sound (auto-ducking, FR-2.76) and the level listened
+/// channels drop to while the own channel talks (FR-17.24).
 #[derive(Debug)]
 pub struct ShareGain(AtomicU32);
 

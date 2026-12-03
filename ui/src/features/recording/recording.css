@@ -1,0 +1,278 @@
+/* Call recordings (spec 26): record button, strip, dialog and messages. Red is the danger token;
+   "REC" and labels always go with it, so colour is never the only cue. */
+
+.recording-button {
+  color: var(--color-danger);
+}
+
+.recording-button__icon {
+  width: 18px;
+  height: 18px;
+}
+
+.recording-strip {
+  margin: 0 var(--space-2) var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+  color: var(--color-text);
+}
+
+.recording-strip__row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.recording-strip__dot,
+.recording-dialog__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+.recording-strip__dot {
+  color: var(--color-danger);
+  animation: recording-pulse 2s ease-in-out infinite;
+}
+
+@keyframes recording-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+:root[data-effects="off"] .recording-strip__dot {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recording-strip__dot {
+    animation: none;
+  }
+}
+
+.recording-strip__rec {
+  color: var(--color-danger);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.04em;
+}
+
+.recording-strip__time {
+  flex: 1;
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.recording-strip__stop,
+.recording-dialog__start {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-danger);
+  color: var(--color-on-accent);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.recording-strip__stop {
+  padding: var(--space-1) var(--space-2);
+}
+
+.recording-strip__square {
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+}
+
+.recording-strip__warning {
+  margin-top: var(--space-1);
+  color: var(--color-warning);
+  font-size: var(--font-size-xs);
+}
+
+.recording-dialog {
+  width: min(480px, 92vw);
+  max-width: none;
+}
+
+.recording-dialog p {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text);
+}
+
+.recording-dialog__label {
+  margin-bottom: var(--space-2);
+  font-weight: var(--font-weight-bold);
+}
+
+.recording-dialog__modes {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+}
+
+.recording-dialog__modes legend {
+  padding: 0;
+}
+
+.recording-dialog__mode {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin-bottom: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+
+.recording-dialog__mode--on {
+  border-color: var(--color-accent);
+  background: var(--color-bg-selected);
+}
+
+.recording-dialog__mode input {
+  margin: 2px 0 0;
+  accent-color: var(--color-accent);
+}
+
+.recording-dialog__mode-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.recording-dialog__mode-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.recording-dialog__row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.recording-dialog__row > :first-child {
+  flex: 0 1 150px;
+  min-width: 0;
+}
+
+.recording-dialog__folder {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.recording-dialog__browse {
+  flex: none;
+}
+
+.recording-dialog__browse,
+.recording-dialog__cancel,
+.recording-dialog__confirm,
+.recording-message__primary,
+.recording-message__dismiss {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.recording-dialog__confirm,
+.recording-message__primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.recording-dialog__estimate {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.recording-dialog__error {
+  margin-top: var(--space-2);
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.recording-dialog__link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.recording-dialog__info {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-hover);
+  font-size: var(--font-size-sm);
+}
+
+.recording-dialog__actions,
+.recording-message__actions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+  margin-top: var(--space-3);
+}
+
+.recording-dialog__start {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+}
+
+.recording-message {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 50;
+  max-width: 360px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+}
+
+.recording-message__title {
+  font-weight: var(--font-weight-bold);
+}
+
+.recording-message__line {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.recording-message__actions {
+  justify-content: flex-start;
+}
+
+/* Settings → Recording: the folder field with its Browse button, and the hotkey with its link. */
+.recording-settings__folder {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}

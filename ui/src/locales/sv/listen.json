@@ -1,0 +1,53 @@
+{
+  "menu": {
+    "listen": "Lyssna på kanal",
+    "listenHint": "Hör röster utan att gå med",
+    "stop": "Sluta lyssna",
+    "stopHint": "Du hör den här kanalen",
+    "denied": "Servern tillåter inte att du lyssnar på den här kanalen",
+    "tooOld": "Kräver en nyare server"
+  },
+  "header": {
+    "listen": "Lyssna",
+    "listening": "Lyssnar"
+  },
+  "pill": {
+    "label": "Lyssnar på {{channel}}, volym {{percent}} procent, öppna volym",
+    "labelMuted": "Lyssnar på {{channel}}, tystad, öppna volym",
+    "paused": "Pausad – rösten är inte aktiv på den här servern"
+  },
+  "volume": {
+    "title": "Volym",
+    "menuTitle": "Lyssningsvolym",
+    "label": "Lyssningsvolym för {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} procent",
+    "muted": "Tystad"
+  },
+  "lower": {
+    "label": "Sänk medan min kanal pratar",
+    "hint": "Sjunker till {{percent}} % medan någon i {{own}} pratar och tonas sedan upp igen.",
+    "hintNoVoice": "Sjunker till {{percent}} % medan någon i din röstkanal pratar och tonas sedan upp igen."
+  },
+  "popover": {
+    "title": "Lyssnar på {{channel}}",
+    "body": "Du hör den här kanalen. Din röst stannar i {{own}}.",
+    "bodyNoVoice": "Du hör den här kanalen. Din röst skickas inte dit.",
+    "visible": "Personer där kan se att du lyssnar.",
+    "stop": "Sluta lyssna"
+  },
+  "toast": {
+    "failedTitle": "Kan inte lyssna på {{channel}}",
+    "denied": "Servern tillåter inte att du lyssnar på den här kanalen.",
+    "limitTitle": "Lyssningsgränsen är nådd",
+    "limit": "Du kan inte lyssna på fler kanaler på den här servern. Sluta först lyssna på en annan kanal.",
+    "tooOld": "Den här servern är för gammal för att lyssna på kanaler (version 1.4 eller nyare krävs).",
+    "notConnected": "Du är inte ansluten till servern.",
+    "generic": "Det gick inte att lyssna på den här kanalen. Försök igen.",
+    "endedTitle": "Slutade lyssna på {{channel}}",
+    "ended": "Kanalen finns inte längre eller servern tillåter inte längre att du lyssnar på den.",
+    "restoreTitle": "Lyssningen återupptogs inte",
+    "restore_one": "Det gick inte att återuppta lyssningen på {{count}} kanal.",
+    "restore_other": "Det gick inte att återuppta lyssningen på {{count}} kanaler."
+  }
+}

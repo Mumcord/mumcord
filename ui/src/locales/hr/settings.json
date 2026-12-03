@@ -18,7 +18,8 @@
     "hotkeys": "Prečaci",
     "plugins": "Dodaci",
     "screenSharing": "Dijeljenje zaslona",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Snimanje"
   },
   "sectionDescriptions": {
     "general": "Pokretanje, jezik, ažuriranja i pristupačnost.",
@@ -33,7 +34,8 @@
     "about": "Verzija, podrška i čarobnjak za postavljanje.",
     "plugins": "Dodaci rade u izoliranom okruženju i dobivaju samo ono što dopustiš. Nikada ne vide tvoj zvuk, datoteke ni certifikat.",
     "screenSharing": "Kvaliteta, kodek i hardver za dijeljenje tvog zaslona. Gledatelji uvijek vide ono što odabereš prije nego što počneš.",
-    "camera": "Tvoja kamera, efekti pozadine i kako vidiš kamere drugih. Dijeljenje kamere zahtijeva poslužitelj s mumpeer relejem."
+    "camera": "Tvoja kamera, efekti pozadine i kako vidiš kamere drugih. Dijeljenje kamere zahtijeva poslužitelj s mumpeer relejem.",
+    "recording": "Zadane postavke za snimanje poziva na ovom računalu."
   },
   "breadcrumb": "Postavke / {{section}}",
   "moreInfo": "Više informacija: {{topic}}",
@@ -53,7 +55,11 @@
     "externalContent": "ugradnje slike pretpregledi",
     "fileSharing": "datoteke pošalji primi preuzmi spremi mapa privitak zip",
     "screenSharing": "dijeljenje zaslona kvaliteta rezolucija fps kodek AV1 VP9 enkoder grafička kartica",
-    "camera": "kamera web-kamera video pozadina zamućenje virtualna pozadina zrcaljenje vlastiti prikaz"
+    "camera": "kamera web-kamera video pozadina zamućenje virtualna pozadina zrcaljenje vlastiti prikaz",
+    "echoReference": "jeka glazba muzika zvučnici druge aplikacije zvuk sustava loopback",
+    "recording": "snimanje snimati poziv razgovor podcast spremi zvuk datoteka opus wav",
+    "readAloud": "čitanje naglas govor glas pretvaranje teksta u govor čitač zaslona TTS text to speech",
+    "remoteControl": "daljinsko upravljanje naredbeni redak rpc skripta Stream Deck"
   },
   "search": {
     "label": "Pretraži postavke",
@@ -186,6 +192,9 @@
     "duckingHint": "Zvuk videa zajedničkog gledanja i dijeljenja zaslona tiši se dok netko u tvojem glasovnom kanalu govori.",
     "duckingLevel": "Smanjena glasnoća",
     "duckingLevelValue": "{{percent}} %",
+    "listenedChannels": "Slušani kanali",
+    "listenLevel": "Razina dok se u mojem kanalu govori",
+    "listenLevelHint": "Slušani kanali s uključenom opcijom „Stišaj dok se u mojem kanalu govori” padaju na ovaj udio vlastite glasnoće.",
     "lowLatency": "Način niske latencije",
     "lowLatencyHint": "Za zajedničko sviranje glazbe u stvarnom vremenu",
     "lowLatencyWarningTitle": "Brzina nauštrb otpornosti",
@@ -238,6 +247,20 @@
     "detectorHint": "Glasovna aktivacija prepoznaje govor modelom RNNoise; ne mijenja tvoj zvuk.",
     "echoCancellation": "Poništavanje jeke",
     "echoCancellationHint": "Sprječava da drugi čuju sami sebe kad koristiš zvučnike.",
+    "echoReference": "Ukloni i zvuk drugih aplikacija",
+    "echoReferenceHint": "Sprječava da glazba, videozapisi i igre koji sviraju preko tvojih zvučnika uđu u tvoj mikrofon. Mumcord sluša zvuk tvog računala samo da bi ga oduzeo. Nikad se ne šalje, ne snima i ne sprema. Sa slušalicama nije potrebno.",
+    "echoReferenceStatus": {
+      "active": "Aktivno",
+      "startsOnConnect": "Pokreće se kad se povežeš",
+      "fallback": "Trenutačno ne radi. Uklanja se samo vlastiti zvuk Mumcorda. Mumcord i dalje pokušava.",
+      "permissionNeeded": "macOS to još nije dopustio.",
+      "needsEchoCancellation": "Zahtijeva poništavanje jeke.",
+      "lowLatency": "Nije dostupno u načinu niske latencije.",
+      "noPipewire": "Zahtijeva PipeWire. Sa slušalicama ti ovo ne treba.",
+      "osTooOld": "Zahtijeva macOS 14.2 ili noviji. Sa slušalicama ti ovo ne treba.",
+      "freebsd": "Nije dostupno na FreeBSD-u. Sa slušalicama ti ovo ne treba.",
+      "unsupported": "Još nije dostupno na ovom sustavu. Sa slušalicama ti ovo ne treba."
+    },
     "autoGain": "Automatska glasnoća",
     "connecting": "Povezivanje",
     "connectMuted": "Poveži se s isključenim mikrofonom dok se ne pridružim kanalu",
@@ -321,7 +344,8 @@
       "savedStatus": "Spremljeno.",
       "nameMissing": "Daj cilju naziv.",
       "receiversMissing": "Odaberi barem jednu osobu ili kanal."
-    }
+    },
+    "useRemoteControl": "Tvoje radno okruženje ne nudi aplikacijama globalne prečace. Umjesto toga možeš povezati prečac radne površine s Mumcordovim daljinskim upravljanjem."
   },
   "history": {
     "title": "Povijest poruka",
@@ -434,7 +458,9 @@
     "announcements": "Najave čitača zaslona",
     "announcementsHint": "Tvoj čitač zaslona čita događaje poput ulaska, izlaska ili početka govora drugih osoba.",
     "skipLinks": "Brze poveznice",
-    "skipLinksHint": "Poveznice na početku prozora koje pritiskom na Tab skaču izravno na chat ili popis kanala."
+    "skipLinksHint": "Poveznice na početku prozora koje pritiskom na Tab skaču izravno na chat ili popis kanala.",
+    "readAloud": "Čitanje naglas — Mumcord može čitati poruke i događaje glasom sustava.",
+    "openReadAloud": "Otvori postavke čitanja naglas"
   },
   "language": {
     "title": "Jezik",
@@ -682,23 +708,279 @@
     "sourceGame": "Položaji iz: {{source}} – {{game}}",
     "source": "Položaji iz: {{source}}",
     "none": "Nije prepoznata nijedna igra",
-    "betaHint": "Rezultati ovise o igri i njezinoj podršci za dodatke."
+    "betaHint": "Rezultati ovise o igri i njezinoj podršci za dodatke.",
+    "showViewer": "Prikaži pregled",
+    "changeHotkey": "Promijeni…",
+    "announceOn": "Pozicijski zvuk uključen",
+    "announceOff": "Pozicijski zvuk isključen",
+    "viewer": {
+      "title": "Pozicijski zvuk",
+      "close": "Zatvori pregled",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "U blizini · {{inRange}} od {{total}} u dometu",
+      "direction": {
+        "ahead": "ispred",
+        "aheadRight": "ispred desno",
+        "right": "desno",
+        "behindRight": "iza desno",
+        "behind": "iza",
+        "behindLeft": "iza lijevo",
+        "left": "lijevo",
+        "aheadLeft": "ispred lijevo"
+      },
+      "height": {
+        "above": "{{direction}}, iznad",
+        "below": "{{direction}}, ispod"
+      },
+      "talking": "Govori · {{direction}}",
+      "stale": "{{direction}} · Zadnji put čuto prije {{seconds}} s",
+      "outOfRange": "Izvan dometa",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Ti",
+      "front": "Naprijed",
+      "orientation": "Orijentacija karte",
+      "facingUp": "Pogled prema gore",
+      "northUp": "Sjever gore",
+      "range": "Domet: puna glasnoća do {{min}} m, tišina iza {{max}} m",
+      "legendCone": "Stožac = tvoj pogled",
+      "legendRing": "Prsten = govori",
+      "off": "Pozicijski zvuk je isključen",
+      "turnOn": "Uključi",
+      "waiting": "Čekanje igre s Mumble Linkom",
+      "waitingHint": "Pokreni igru koja podržava Mumble Link ili dodatak za igre za Mumble. Pozicije se pojavljuju ovdje čim ih igra podijeli.",
+      "gamePlugins": "Dodaci za igre…",
+      "learnGames": "Saznaj koje igre rade",
+      "nobody": "Nitko u blizini još nema poziciju. Pozicije drugih stižu dok govore.",
+      "notConnected": "Nisi povezan s glasovnim poslužiteljem.",
+      "mapSummary_one": "Karta {{count}} osobe oko tebe. Popis sadrži iste informacije.",
+      "mapSummary_few": "Karta {{count}} osobe oko tebe. Popis sadrži iste informacije.",
+      "mapSummary_other": "Karta {{count}} osoba oko tebe. Popis sadrži iste informacije.",
+      "details": {
+        "title": "Pojedinosti",
+        "avatarPosition": "Tvoja pozicija",
+        "avatarDirection": "Tvoj smjer",
+        "cameraPosition": "Pozicija kamere",
+        "cameraDirection": "Smjer kamere",
+        "context": "Kontekst igre",
+        "identity": "Identitet u igri"
+      },
+      "a11y": {
+        "talking": "govori",
+        "metres_one": "{{count}} metar",
+        "metres_few": "{{count}} metra",
+        "metres_other": "{{count}} metara",
+        "underOneMetre": "manje od 1 metra",
+        "stale_one": "zadnji put čuto prije {{count}} sekundu",
+        "stale_few": "zadnji put čuto prije {{count}} sekunde",
+        "stale_other": "zadnji put čuto prije {{count}} sekundi",
+        "outOfRange": "{{name}}, izvan dometa, više od {{max}} metara"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Dodaci za igre",
-    "explanation": "Igre govore Mumcordu gdje si putem Mumble Linka ili službenih Mumble dodataka za igre. Mumcord pronalazi dodatke u svojoj mapi dodataka i u postojećoj instalaciji Mumblea. Uključi samo dodatke za igre koje igraš.",
+    "explanation": "Igre govore Mumcordu gdje si putem Mumble Linka ili službenih Mumble dodataka za igre. Mumcord pronalazi datoteke dodataka u svojoj mapi dodataka i u postojećoj instalaciji Mumblea, a da ih ne pokreće. Svaka datoteka jednom traži tvoju potvrdu prije prvog pokretanja, a dodaci rade u vlastitom pomoćnom procesu, samo dok je prostorni zvuk uključen.",
     "antiCheat": "Dodaci za igre čitaju memoriju igre. Neki sustavi protiv varanja to mogu označiti; isključi dodatke za igre sa strogom zaštitom protiv varanja.",
     "loading": "Traženje dodataka za igre…",
     "none": "Nisu pronađeni dodaci za igre. Instaliraj Mumble ili kopiraj datoteke dodataka u Mumcordovu mapu dodataka.",
     "loadFailed": "Dodatke za igre nije bilo moguće izlistati.",
     "switchFailed": "Dodatak za igru nije bilo moguće uključiti ili isključiti.",
     "version": "Verzija {{version}}",
-    "active": "Isporučuje položaje",
-    "problem": {
-      "incompatible": "Nije kompatibilno s Mumcordom.",
-      "initFailed": "Pokretanje nije uspjelo.",
-      "unsupported": "Nije dostupno na ovom sustavu.",
-      "failed": "Zaustavljeno nakon pogreške. Isključi i ponovno uključi za novi pokušaj."
+    "listLabel": "Dodaci za igre pronađeni na ovom računalu",
+    "folderKind": {
+      "mumcord": "Mumcordova mapa dodataka za igre",
+      "userMumble": "Tvoja mapa Mumblea",
+      "mumbleInstallation": "Instalacija Mumblea",
+      "mumbleInstallationProtected": "Instalacija Mumblea, zaštićena"
+    },
+    "state": {
+      "deliveringPositions": "Isporučuje položaje",
+      "needsConfirmation": "Treba tvoju potvrdu",
+      "changed": "Promijenjeno nakon tvog odobrenja",
+      "incompatible": "Nekompatibilno",
+      "cannotLoad": "Nije moguće učitati",
+      "stoppedAfterCrash": "Zaustavljeno nakon rušenja",
+      "notResponding": "Ne odgovara",
+      "managedElsewhere": "Upravlja se u Dodaci → Mumble dodaci"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} daje položaje za prostorni zvuk.",
+      "needsConfirmation": "{{name}} se još nikad nije pokrenuo. Kad ga uključiš, najprije potvrđuješ njegovu datoteku.",
+      "changed": "Datoteka dodatka {{name}} promijenila se otkad si je potvrdio. Kad ga uključiš, potvrđuješ novu datoteku.",
+      "incompatible": "{{name}} je napravljen za sučelje dodataka koje Mumcord ne podržava.",
+      "cannotLoad": "{{name}} se ne može učitati: nedostaje potrebna biblioteka, datoteka je pogrešnog formata ili se dodatak nije mogao pokrenuti.",
+      "stoppedAfterCrash": "{{name}} se zaustavio nakon rušenja i isključen je. Mumcord i tvoj poziv nastavili su raditi.",
+      "notResponding": "{{name}} je prestao odgovarati i zatvoren je. Isključen je.",
+      "managedElsewhere": "{{name}} je instaliran kao Mumble dodatak i upravlja se pod Dodaci → Mumble dodaci."
+    },
+    "updatedByInstallation": "Ažurirala tvoja instalacija Mumblea",
+    "row": {
+      "details": "Detalji",
+      "folder": "Mapa: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Potvrdio si ovu datoteku.",
+      "carriedOver": "Preneseno od prije ažuriranja.",
+      "followedProtectedUpdate": "Ažurirala tvoja instalacija Mumblea."
+    },
+    "consent": {
+      "title": "Uključiti dodatak za igre „{{id}}”?",
+      "file": "Datoteka",
+      "folder": "Mapa",
+      "size": "Veličina",
+      "access": "Dodaci za igre programi su napisani za službeni Mumble klijent. Nisu u izoliranom okruženju: ovaj može raditi sve što može program koji instaliraš. Mumcord ga pokreće u zasebnom pomoćnom procesu i predaje mu samo popis pokrenutih programa kako bi pronašao svoju igru i u njoj očitao tvoj položaj.",
+      "antiCheat": "Neki sustavi protiv varanja označavaju dodatke koji čitaju memoriju igara.",
+      "trust": "Vjerujem izvoru ove datoteke",
+      "turnOn": "Uključi",
+      "failed": "Dodatak za igre nije se mogao uključiti. Možda se njegova datoteka promijenila; zatvori ovaj prozor i pokušaj ponovno."
+    },
+    "notice": {
+      "text": "Dodaci za igre sada rade u vlastitom pomoćnom procesu, pa neispravan dodatak više ne može zatvoriti Mumcord. Dodaci koje si imao uključene i dalje rade. Nove datoteke dodataka i promijenjene datoteke najprije traže tvoju potvrdu.",
+      "gotIt": "Razumijem"
+    },
+    "disabledForRun": "Mumcord je pokrenut s --no-mumble-plugins. U ovom pokretanju ne radi nijedan dodatak za igre.",
+    "mumblePluginsHint": "Ostali Mumble dodaci, koji mogu više od pozicijskog zvuka, nalaze se u Dodaci → Mumble dodaci."
+  },
+  "mumblePlugins": {
+    "title": "Mumble dodaci",
+    "description": "Programi napisani za službenog Mumble klijenta. Ne rade u izoliranom okruženju i imaju potpun pristup tvom računalu.",
+    "allow": "Dopusti Mumble dodatke",
+    "chip": "Nativno · potpun pristup",
+    "loading": "Učitavanje Mumble dodataka…",
+    "loadFailed": "Mumble dodatke nije bilo moguće izlistati.",
+    "none": "Nema instaliranih Mumble dodataka.",
+    "turnedOff": "Mumble dodaci su isključeni.",
+    "disabledForRun": "Mumcord je pokrenut s --no-mumble-plugins. U ovom pokretanju ne pokreće se nijedan Mumble dodatak i nijedan se ne može instalirati ni uključiti.",
+    "listLabel": "Instalirani Mumble dodaci",
+    "install": "Instaliraj iz datoteke…",
+    "dropHint": "ili ovdje ispusti datoteku .mumble_plugin",
+    "dropActive": "Ispusti datoteku ovdje da je instaliraš kao Mumble dodatak.",
+    "pickTitle": "Instaliraj Mumble dodatak",
+    "pickFilter": "Mumble dodaci",
+    "status": {
+      "off": "Isključeno",
+      "starting": "Pokreće se",
+      "running": "Radi",
+      "incompatible": "Nekompatibilno",
+      "cannotLoad": "Nije moguće učitati",
+      "stoppedAfterCrash": "Zaustavljeno nakon rušenja",
+      "notResponding": "Ne odgovara",
+      "changed": "Promijenjeno nakon tvog odobrenja",
+      "runningPositions": "Radi · isporučuje položaje",
+      "audioTooSlow": "Radi · pristup zvuku isključen"
+    },
+    "statusLong": {
+      "off": "Mumble dodatak {{name}} je isključen.",
+      "starting": "Mumble dodatak {{name}} se pokreće.",
+      "running": "Mumble dodatak {{name}} radi.",
+      "incompatible": "Mumble dodatak {{name}} nije kompatibilan: izrađen je za sučelje dodataka koje Mumcord ne nudi.",
+      "cannotLoad": "Mumble dodatak {{name}} nije moguće učitati.",
+      "stoppedAfterCrash": "Mumble dodatak {{name}} zaustavio se nakon rušenja. Ostaje isključen dok ga ponovno ne uključiš.",
+      "notResponding": "Mumble dodatak {{name}} nije odgovorio i zaustavljen je. Ostaje isključen dok ga ponovno ne uključiš.",
+      "changed": "Datoteka Mumble dodatka {{name}} promijenila se nakon tvog odobrenja. Neće se pokrenuti dok ga ponovno ne pregledaš i odobriš.",
+      "runningPositions": "Mumble dodatak {{name}} radi i isporučuje položaje.",
+      "audioTooSlow": "Pristup zvuku Mumble dodatka {{name}} je isključen: dodatak je bio prespor. Dodatak i dalje radi."
+    },
+    "announce": {
+      "installed": "Mumble dodatak {{name}} je instaliran. Isključen je.",
+      "removed": "Mumble dodatak {{name}} je uklonjen."
+    },
+    "row": {
+      "details": "Detalji",
+      "turnOnAgain": "Ponovno uključi",
+      "tryAgain": "Pokušaj ponovno",
+      "review": "Pregledaj i odobri",
+      "remove": "Ukloni",
+      "author": "autor: {{author}}",
+      "file": "Datoteka {{file}} · {{size}}",
+      "audioAgain": "Ponovno uključi pristup zvuku"
+    },
+    "fingerprint": {
+      "label": "Otisak",
+      "showFull": "Prikaži cijeli",
+      "showShort": "Prikaži kratki",
+      "copy": "Kopiraj",
+      "copied": "Kopirano",
+      "copyFailed": "Otisak nije bilo moguće kopirati."
+    },
+    "warning": {
+      "title": "Mumble dodaci ne rade u izoliranom okruženju",
+      "intro": "Mumble dodaci su programi napisani za službenog Mumble klijenta. Za razliku od Mumcord dodataka, nisu ni na koji način ograničeni: Mumble dodatak može čitati tvoje datoteke, koristiti internet i vidjeti što tipkaš, baš kao i svaki program koji instaliraš.",
+      "advice": "Mumcord ne može provjeriti Mumble dodatke i ne zna tko ih je napravio. Instaliraj Mumble dodatak samo ako vjeruješ njegovu autoru i dolazi s autorove vlastite stranice.",
+      "confirm": "Dopusti Mumble dodatke"
+    },
+    "consent": {
+      "title": "Instalirati Mumble dodatak „{{name}}“?",
+      "file": "Datoteka",
+      "version": "Verzija",
+      "size": "Veličina",
+      "replaces": "Zamjenjuje verziju {{version}} (otisak {{fingerprint}})",
+      "replacesUnknownVersion": "Zamjenjuje instaliranu verziju (otisak {{fingerprint}})",
+      "access": "Ovaj dodatak je program s potpunim pristupom tvom računalu i tvom računu na njemu. U Mumcordu može vidjeti i tko je na tvojim poslužiteljima (imena, kanali, komentari).",
+      "abilities": "Dodatno može zatražiti: {{abilities}}. Ostaju isključeni dok ih ne uključiš.",
+      "ability": {
+        "keyboard": "tipkovnica",
+        "audio": "zvuk",
+        "positional": "pozicijski podaci",
+        "pluginMessages": "poruke dodataka",
+        "none": "ništa"
+      },
+      "trust": "Vjerujem autoru ovog dodatka",
+      "install": "Instaliraj",
+      "keepSettings": "Zadrži prekidače ovog dodatka (prekidači za mogućnosti koje stara verzija nije imala ostaju isključeni)"
+    },
+    "error": {
+      "notAllowed": "Mumble dodaci su isključeni. Prvo uključi „Dopusti Mumble dodatke“.",
+      "disabledForRun": "Mumcord je pokrenut s --no-mumble-plugins. Pokreni Mumcord bez toga da bi koristio Mumble dodatke.",
+      "unavailable": "Mumble dodaci još nisu spremni. Pokušaj ponovno za trenutak.",
+      "unknownPlugin": "Ovaj Mumble dodatak više nije instaliran.",
+      "unknownToken": "Ova datoteka više ne čeka tvoju odluku. Ponovno odaberi datoteku.",
+      "notDropped": "Mumcord može čitati samo datoteku koju si upravo ispustio. Ponovno ispusti datoteku.",
+      "unsupportedFile": "Ova datoteka nije ni paket .mumble_plugin ni biblioteka Mumble dodatka za ovo računalo.",
+      "fileTooLarge": "Ova datoteka je prevelika za Mumble dodatak.",
+      "notAMumblePlugin": "Ova datoteka nije Mumble dodatak.",
+      "noVersionForThisComputer": "Ovaj dodatak nema verziju za ovo računalo",
+      "invalidId": "Naziv datoteke ne može se koristiti za Mumble dodatak. Preimenuj datoteku i pokušaj ponovno.",
+      "bundleUnreadable": "Paket Mumble dodatka nije bilo moguće pročitati. Nije valjana datoteka .mumble_plugin.",
+      "bundleTooLarge": "Paket Mumble dodatka je prevelik.",
+      "bundleTooManyEntries": "Paket Mumble dodatka sadrži previše datoteka.",
+      "bundleUnsafePath": "Paket Mumble dodatka je odbijen: sadrži datoteku s nesigurnom putanjom.",
+      "bundleLink": "Paket Mumble dodatka je odbijen: sadrži poveznicu umjesto datoteke.",
+      "bundleUnpackedTooLarge": "Paket Mumble dodatka je prevelik nakon raspakiravanja.",
+      "bundleManifest": "Paket Mumble dodatka je odbijen: njegov manifest nedostaje ili nije valjan.",
+      "io": "Datoteku Mumble dodatka nije bilo moguće pročitati ni zapisati.",
+      "internal": "Nešto je pošlo po zlu s Mumble dodacima. Pokušaj ponovno."
+    },
+    "permissions": {
+      "title": "Što ovaj dodatak smije činiti kroz Mumcord",
+      "honest": "Ovi prekidači određuju što dodatak čini kroz Mumcord. Ne ograničavaju što može činiti na vašem računalu.",
+      "act": "Djeluj umjesto mene",
+      "actHint": "Mijenjati način slanja, premještati ljude, utišavati i zaglušivati, postaviti vaš komentar i mijenjati postavke.",
+      "messages": "Poruke dodataka",
+      "messagesHint": "Slati podatke drugim korisnicima i primati njihove.",
+      "keyboard": "Tipkovnica",
+      "keyboardHint": "Saznati za svaku pritisnutu tipku dok Mumcord radi.",
+      "keyboardUnavailable": "Nije dostupno na ovom sustavu",
+      "positional": "Podaci o položaju",
+      "positionalHint": "Čitati položaj u igri za pozicijski zvuk.",
+      "positionalNote": "Neki sustavi protiv varanja mogu označiti dodatke koji čitaju memoriju igre; isključite ovo za igre sa strogom zaštitom.",
+      "audio": "Pristup zvuku",
+      "audioHint": "Čuje vaš mikrofon i sve koje vi čujete te može mijenjati oboje. Dok je uključen, dodaje kašnjenje od 10 ms.",
+      "audioTooSlow": "Pristup zvuku je isključen: dodatak je bio prespor"
+    },
+    "update": {
+      "available": "Dodatak javlja da je dostupno ažuriranje",
+      "copy": "Kopiraj adresu",
+      "copied": "Kopirano",
+      "copyFailed": "Adresu nije bilo moguće kopirati.",
+      "note": "Mumcord nikad ne preuzima ažuriranja. Sami nabavite novu datoteku i instalirajte je ovdje."
+    },
+    "audioConfirm": {
+      "title": "Uključiti pristup zvuku za {{name}}?",
+      "text": "Ovaj dodatak čut će vaš mikrofon i sve koje vi čujete te može mijenjati oboje.",
+      "confirm": "Uključi pristup zvuku"
     }
   },
   "servers": {
@@ -867,6 +1149,53 @@
     "entries": "Unosi: {{count}}",
     "englishNote": "Popis promjena napisan je na engleskom."
   },
+  "readAloud": {
+    "title": "Čitanje naglas",
+    "new": "Novo",
+    "intro": "Čita nove poruke i događaje naglas govornim modulom tvog sustava. Ništa ne napušta tvoje računalo.",
+    "switch": "Čitanje naglas",
+    "checkAgain": "Provjeri ponovno",
+    "unavailable": {
+      "dispatcherMissing": "Čitanje naglas treba sistemsku govornu uslugu (Speech Dispatcher), koja nije pronađena. Instaliraj paket speech-dispatcher i glas (na primjer espeak-ng), a zatim odaberi Provjeri ponovno.",
+      "dispatcherNoVoice": "Govorna usluga radi, ali nema glasa. Instaliraj glas (na primjer espeak-ng), a zatim odaberi Provjeri ponovno.",
+      "windowsNoVoice": "Nije instaliran nijedan glas. Dodaj ga u Windows postavkama → Vrijeme i jezik → Govor, a zatim odaberi Provjeri ponovno.",
+      "macNoVoice": "Nije dostupan nijedan glas. Dodaj ga u Postavkama sustava → Pristupačnost → Izgovoreni sadržaj, a zatim odaberi Provjeri ponovno.",
+      "notResponding": "Govorna usluga više ne odgovara. Mumcord pokušava ponovno kod sljedeće poruke."
+    },
+    "whatToRead": "Što se čita",
+    "channelChat": "Chat u mom kanalu",
+    "privateMessages": "Privatne poruke",
+    "mentionsOnly": "Samo poruke koje me spominju",
+    "mentionsOnlyHint": "Zamjenjuje dvije gornje opcije dok je uključeno",
+    "voice": "Glas",
+    "systemDefault": "Zadani sustava",
+    "voiceHint": "Pruža ga tvoj sustav. Više njih dodaj u postavkama sustava.",
+    "voiceMissing": "Odabrani glas više nije instaliran. Mumcord koristi zadani glas sustava dok se ne vrati.",
+    "voiceLanguage": "Ovaj glas govori jezik: {{language}}. Poruke na drugim jezicima mogu zvučati pogrešno.",
+    "speed": "Brzina",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} puta",
+    "volume": "Glasnoća",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} posto",
+    "senderName": "Prvo čitaj ime pošiljatelja",
+    "senderNameHint": "„Alex: vidimo se za pet minuta“",
+    "shortenLong": "Skrati duge poruke",
+    "shortenLongHint": "Čita prvih 300 znakova, a zatim kaže „i više“",
+    "tryIt": "Isprobaj",
+    "tryItHint": "Čita probnu rečenicu s ovim postavkama.",
+    "test": "Test",
+    "footnote": "Ne ometaj utišava i čitanje naglas. Poruke osoba koje si utišao samo za sebe nikad se ne čitaju. Zvuk se reproducira na zadanom izlaznom uređaju tvog sustava.",
+    "joins": "Netko dođe u moj kanal ili ga napusti",
+    "shares": "Netko pokrene dijeljenje zaslona ili zajedničko gledanje",
+    "systemMessages": "Poruke poslužitelja i sustava",
+    "notice": {
+      "global": "Čitanje naglas je uključeno. Zaustavi ga bilo kada tipkom {{key}}.",
+      "focused": "Čitanje naglas je uključeno. Zaustavi ga bilo kada tipkom {{key}} dok je Mumcord u prvom planu. Tipku koja radi svugdje postavi u Postavke → Prečaci.",
+      "noKey": "Čitanje naglas je uključeno. Tipku za zaustavljanje postavi u Postavke → Prečaci."
+    },
+    "screenReader": "Čitač zaslona je pokrenut. Mumcord čita svaku poruku samo jednom, glasom odabranim ovdje."
+  },
   "dnd": {
     "title": "Ne ometaj",
     "label": "Ne ometaj",
@@ -958,6 +1287,7 @@
     },
     "mode": "Kad se pronađe ažuriranje",
     "modeHint": "Ažuriranja se uvijek provjeravaju i potvrđuju prije instalacije.",
+    "companionsHint": "Na poslužiteljima koje administriraš Mumcord provjerava i nove verzije programa Mumbot i Mumpeer.",
     "modeAuto": "Preuzmi automatski",
     "modeNotify": "Samo obavijesti",
     "modeOff": "Isključeno",
@@ -1125,8 +1455,12 @@
       "switchChannel": "Prebaci na kanal…",
       "previousChannel": "Natrag na prethodni kanal",
       "toggleMemberColumn": "Prikaži / sakrij stupac članova",
+      "togglePositional": "Uključi / isključi pozicijski zvuk",
+      "openPositionalViewer": "Otvori pregled pozicijskog zvuka",
       "openQuickSettings": "Otvori brze postavke",
-      "openMumcord": "Otvori Mumcord"
+      "openMumcord": "Otvori Mumcord",
+      "toggleRecording": "Pokreni / zaustavi snimanje",
+      "stopReading": "Zaustavi čitanje naglas"
     },
     "pushToTalkHint": "Šalje dok držiš tipke",
     "pushToTalkOff": "Koristi se kad je način govora u odjeljku Glas postavljen na Push-to-talk",
@@ -1382,5 +1716,59 @@
     "linkPreviewsOnDiskHint": "Isključeno drži preglede samo u memoriji za ovu sesiju.",
     "pluginRegistryCache": "Drži kopiju registra dodataka na disku",
     "pluginRegistryCacheHint": "Isključeno uvijek iznova dohvaća registar."
+  },
+  "recording": {
+    "defaults": "Zadane postavke",
+    "mode": {
+      "label": "Način",
+      "hint": "Koristi se kad pokreneš snimanje. Jedna datoteka po osobi daje zasebne trake iste duljine za montažu.",
+      "mixed": "Miješana datoteka",
+      "perPerson": "Jedna datoteka po osobi"
+    },
+    "format": {
+      "label": "Format",
+      "hint": "Opus je malen; WAV je bez gubitaka i velik.",
+      "opus": "Opus (malen)",
+      "wav": "WAV (bez gubitaka, velik)"
+    },
+    "folder": {
+      "label": "Mapa",
+      "browse": "Pregledaj…",
+      "choose": "Odaberi mapu za snimke"
+    },
+    "ask": "Pitaj prije svakog snimanja",
+    "askHint": "Svaki put prikaži dijalog za pokretanje",
+    "hotkey": "Prečac",
+    "hotkeyAction": "Pokreni / zaustavi snimanje",
+    "hotkeyHint": "Postavi ga u odjeljku Prečaci",
+    "noHotkey": "Nije postavljeno",
+    "changeHotkey": "Promijeni u Prečacima",
+    "privacy": "Snimke ostaju na ovom računalu. Svi na poslužitelju vide oznaku REC pokraj tvog imena dok snimaš."
+  },
+  "remoteControl": {
+    "title": "Daljinsko upravljanje",
+    "allow": "Dopusti daljinsko upravljanje",
+    "allowHint": "Omogućuje drugim programima na ovom računalu, koji rade pod tvojim korisničkim računom, da šalju naredbe Mumcordu – na primjer prečac radne površine, kutija s tipkama ili skripta. Nikada putem mreže.",
+    "microphone": "Dopusti daljinskim naredbama da uključe mikrofon",
+    "microphoneHint": "Potrebno za „ukini utišavanje“, „vrati zvuk“ i Push-to-talk izvana. Bez toga te daljinske naredbe mogu utišati i isključiti ti zvuk, ali te nikada ne mogu učiniti čujnim.",
+    "talkLimit": "Zaustavi daljinski Push-to-talk nakon",
+    "talkLimitHint": "Štiti te ako naredba „stop“ nikada ne stigne.",
+    "notice": "Prikaži obavijest kad daljinska naredba uključi mikrofon",
+    "needsAllow": "Prvo uključi „Dopusti daljinsko upravljanje“",
+    "commandLineReady": "Naredbeni redak: spreman",
+    "commandLineUnavailable": "Naredbeni redak: nije dostupan",
+    "dbusReady": "D-Bus: spreman",
+    "dbusUnavailable": "D-Bus: nije dostupan",
+    "docs": "Kako se koristi",
+    "docsLabel": "Kako koristiti daljinsko upravljanje, otvara se u pregledniku",
+    "seconds_one": "{{value}} sekunda",
+    "seconds_few": "{{value}} sekunde",
+    "seconds_other": "{{value}} sekundi",
+    "minutes_one": "{{value}} minuta",
+    "minutes_few": "{{value}} minute",
+    "minutes_other": "{{value}} minuta",
+    "noticeUnmuted": "Daljinska naredba ukinula je utišavanje mikrofona",
+    "noticeUndeafened": "Daljinska naredba vratila je zvuk",
+    "noticeTalkLimit": "Daljinski Push-to-talk zaustavljen je nakon {{duration}}"
   }
 }

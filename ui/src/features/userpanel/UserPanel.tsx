@@ -25,7 +25,12 @@ import { usePushToTalk } from "./usePushToTalk";
 import { useUserPanel } from "./useUserPanel";
 import { onUiHotkey } from "../hotkeys";
 import { useOwnCamera } from "../camera/availability";
+import { RemoteMarker, useRemoteControlState } from "../remoteControl";
 import { CameraButton, CameraOnLine } from "../camera/CameraButton";
+import { getServerStateOf } from "../channels/serverStore";
+import { RecordButton, RecordingHost, RecordingStrip } from "../recording/RecordingParts";
+import { toggleRecording } from "../recording/recordingActions";
+import { useRecording } from "../recording/recordingStore";
 import "./userpanel.css";
 
 type Dialog = "profile" | "register" | null;
@@ -69,12 +74,14 @@ export function UserPanel() {
   const micButton = useRef<HTMLButtonElement>(null);
   const audio = useAudioPopover(openAudioSettings);
   const cameraOnAir = useOwnCamera()?.state === "onAir";
+  const recording = useRecording().status !== null;
 
   const mute = self?.selfMute ?? false;
   const deaf = self?.selfDeaf ?? false;
   const present = self !== null;
   const ptt = usePushToTalk();
   const transmitting = self !== null && state.talking.has(self.session);
+  const remoteTalk = useRemoteControlState().talkHeld;
   // The own shared track (only reported while "Now playing" is on); no session matches -1.
   const ownTrack = useNowPlaying(shownSelf?.session ?? -1);
   const ownGame = useNowGaming(shownSelf?.session ?? -1);
@@ -228,8 +235,11 @@ export function UserPanel() {
             ) : null}
           </span>
           <span className="userpanel__text">
-            <span className="userpanel__name" data-tooltip={name} data-tooltip-overflow>
-              {name}
+            <span className="userpanel__name-row">
+              <span className="userpanel__name" data-tooltip={name} data-tooltip-overflow>
+                {name}
+              </span>
+              {remoteTalk ? <RemoteMarker /> : null}
             </span>{" "}
             {cameraOnAir ? (
               <span className="userpanel__status">
@@ -308,6 +318,7 @@ export function UserPanel() {
           if (voice) showServer(voice.serverId);
         }}
       />
+      <RecordingStrip />
       <div className="userpanel__row">
         <span className="userpanel__split" data-tour="talk">
           <button
@@ -351,6 +362,12 @@ export function UserPanel() {
           </button>
           <AudioArrow kind="output" audio={audio} disabled={!connected} />
         </span>
+        <RecordButton
+          inVoice={connected && voice !== null}
+          forbidden={
+            voice !== null && getServerStateOf(voice.serverId).info?.recordingAllowed === false
+          }
+        />
         <CameraButton serverId={voice?.serverId ?? null} />
         {link !== null ? (
           <span className="userpanel__split">
@@ -392,6 +409,7 @@ export function UserPanel() {
         )}
       </div>
       {audio.node}
+      <RecordingHost />
       {quick ? (
         <QuickSettings
           menu={quick}
@@ -420,6 +438,11 @@ export function UserPanel() {
           switchTargets={switchTargets}
           connectedCount={connectedIds.length}
           onLeaveVoice={leaveVoice}
+          canRecord={voice !== null && voice.serverId === link}
+          recording={recording}
+          onToggleRecording={() => {
+            void toggleRecording("menu");
+          }}
           onDisconnect={disconnectShown}
           onSwitchVoice={switchVoice}
           onDisconnectAll={() => {

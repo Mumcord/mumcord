@@ -84,6 +84,8 @@
     "label": "快速设置",
     "positional": "定位音频",
     "positionalHint": "人声以 3D 方式分布在你周围",
+    "positionalViewer": "定位音频查看器",
+    "positionalViewerHint": "查看你听到的人在你周围的位置",
     "offerImages": "提供全尺寸图片",
     "offerImagesHint": "允许他人加载你的原图",
     "loadImages": "加载全尺寸图片",
@@ -91,6 +93,10 @@
     "dnd": "勿扰模式",
     "dndHint": "静音通知声音和横幅",
     "dndSystemHint": "通过你桌面的勿扰模式开启",
+    "readAloud": "朗读",
+    "readAloudHint": "朗读新消息和事件",
+    "readAloudDnd": "勿扰模式开启时保持静音",
+    "readAloudDeafened": "你被拒听时保持静音",
     "privateMessages": "消息来自",
     "pm_everyone": "所有人",
     "pm_friendsOnly": "好友",
@@ -203,5 +209,9 @@
     "meterImages": "含图片的大小",
     "meterTextTip": "服务器文本限制（message_length）",
     "meterImageTip": "服务器含图片消息限制（image_message_length）"
+  },
+  "remoteMarker": {
+    "label": "远程",
+    "spoken": "按键说话由远程命令按住"
   }
 }

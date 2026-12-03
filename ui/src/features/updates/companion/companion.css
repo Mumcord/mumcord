@@ -1,0 +1,104 @@
+/* Companion update notice and row hints (spec 18). */
+
+.cmp-icon {
+  flex: 0 0 auto;
+  margin-inline-end: var(--space-1);
+  vertical-align: -0.15em;
+  color: var(--color-text-secondary);
+}
+
+.cmp-icon--warning {
+  color: var(--color-warning);
+}
+
+.cmp-link-line {
+  display: block;
+  margin-top: var(--space-1);
+}
+
+.cmp-link {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.cmp-link:hover {
+  text-decoration: underline;
+}
+
+.cmp-notices {
+  position: fixed;
+  top: var(--space-4);
+  left: 50%;
+  z-index: 39;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(28rem, calc(100vw - 2 * var(--space-4)));
+  max-height: calc(100vh - 2 * var(--space-4));
+  overflow-y: auto;
+  transform: translateX(-50%);
+}
+
+.cmp-notices:empty {
+  display: none;
+}
+
+.cmp-notice {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  box-shadow: var(--shadow-raised);
+}
+
+.cmp-notice > .cmp-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.1rem;
+}
+
+.cmp-notice__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cmp-notice__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-md);
+}
+
+.cmp-notice__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cmp-notice__line {
+  margin: 0;
+}
+
+.cmp-notice__reason {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.cmp-notice__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-2);
+}

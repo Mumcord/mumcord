@@ -34,6 +34,31 @@
 //! [`PendingAnswer::connect`] are the only calls that dial the peer. Call `offer`/`answer` only
 //! after the user allowed direct connections. [`Reveal`] without `direct` gathers nothing and
 //! opens no port, so the peer never learns this machine's addresses (spec 04, FR-4.13).
+//!
+//! Always-reachable endpoints (a history bot whose operator opened a port, Mumcord spec 16
+//! phase C) set three opt-in [`P2pConfig`] options; the defaults keep a client's behaviour:
+//! - [`P2pConfig::port_range`] makes each attempt bind its UDP socket to the first free port
+//!   of this range instead of a random one, so a firewall or router can forward exactly these
+//!   ports. One attempt (one open connection) holds one port until it is dropped.
+//! - [`P2pConfig::fixed_addresses`] holds the operator's public addresses, announced with the
+//!   bound port in place of the gathered ones. No interface address is gathered and no router
+//!   port mapping is requested.
+//! - With [`P2pConfig::accept_only`], [`PendingAnswer::connect`] (and [`PendingOffer::complete`])
+//!   never dial the other side's addresses; they only accept its dials for
+//!   [`P2pConfig::connect_timeout`]. The other side must be able to reach the announced
+//!   addresses, so two accept-only sides never connect.
+//!
+//! ```no_run
+//! # use mumcord_p2p::{P2p, P2pConfig};
+//! # fn endpoint(identity: &mumble_client_protocol::ClientIdentity) -> P2p {
+//! P2p::new(identity, P2pConfig {
+//!     port_range: Some(40100..=40109),
+//!     fixed_addresses: vec!["203.0.113.7".parse().unwrap()],
+//!     accept_only: true,
+//!     ..P2pConfig::default()
+//! })
+//! # }
+//! ```
 
 pub mod broadcast;
 mod gather;
@@ -43,7 +68,8 @@ mod relay;
 mod signal;
 mod tls;
 
-use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr, UdpSocket};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, UdpSocket};
+use std::ops::RangeInclusive;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -88,6 +114,20 @@ pub struct P2pConfig {
     pub port_mapping: bool,
     /// Offer and dial loopback addresses. Only for tests with two clients on one machine.
     pub allow_loopback: bool,
+    /// Bind each attempt's UDP socket to the first free port of this range (tried in order)
+    /// instead of a random port. When every port is taken the attempt fails with
+    /// [`P2pError::Io`] of kind `AddrInUse`; an empty range or one starting at port 0 fails with
+    /// kind `InvalidInput`. Default: `None`, a random port.
+    pub port_range: Option<RangeInclusive<u16>>,
+    /// Announce these addresses, each with the bound port, instead of gathering the interface
+    /// addresses; no router port mapping is requested ([`Self::port_mapping`] is ignored). For an
+    /// endpoint whose operator knows its public address and forwards the port. At most
+    /// [`MAX_CANDIDATES`] are sent, duplicates once. Default: empty, gather as a client does.
+    pub fixed_addresses: Vec<IpAddr>,
+    /// Never dial the other side's addresses for a direct connection; only accept its dials for
+    /// [`Self::connect_timeout`]. For an endpoint that answers offers at an announced, reachable
+    /// address. Relayed connections are not affected. Default: `false`, dial and accept.
+    pub accept_only: bool,
 }
 
 impl Default for P2pConfig {
@@ -96,6 +136,9 @@ impl Default for P2pConfig {
             connect_timeout: Duration::from_secs(10),
             port_mapping: true,
             allow_loopback: false,
+            port_range: None,
+            fixed_addresses: Vec::new(),
+            accept_only: false,
         }
     }
 }
@@ -259,7 +302,10 @@ impl P2p {
         let mut client = client;
         client.transport_config(transport);
 
-        let (socket, dual_stack) = bind()?;
+        let (socket, dual_stack) = match &self.config.port_range {
+            Some(range) => bind_in(range.clone())?,
+            None => bind(0)?,
+        };
         let port = socket.local_addr()?.port();
         let mut endpoint = Endpoint::new(
             EndpointConfig::default(),
@@ -269,8 +315,11 @@ impl P2p {
         )?;
         endpoint.set_default_client_config(client);
 
-        let (mut candidates, mapping) =
-            gather::candidates(port, self.config.port_mapping, self.config.allow_loopback).await;
+        let (mut candidates, mapping) = if self.config.fixed_addresses.is_empty() {
+            gather::candidates(port, self.config.port_mapping, self.config.allow_loopback).await
+        } else {
+            (gather::fixed(&self.config.fixed_addresses, port), None)
+        };
         if !dual_stack {
             candidates.retain(SocketAddr::is_ipv4);
         }
@@ -519,7 +568,7 @@ impl Attempt {
         let found = tokio::select! {
             found = tokio::time::timeout(
                 self.config.connect_timeout,
-                race(&self.endpoint, &self.peer, &targets, role),
+                race(&self.endpoint, &self.peer, &targets, role, !self.config.accept_only),
             ) => found.ok().flatten(),
             () = self.peer.mismatched() => None,
         };
@@ -537,17 +586,18 @@ impl Attempt {
     }
 }
 
-/// Dials every target and accepts every incoming dial at once; returns the connection both
-/// sides agree on, or `None` when every path failed.
+/// Dials every target (unless `dial` is off) and accepts every incoming dial at once; returns
+/// the connection both sides agree on, or `None` when every path failed.
 async fn race(
     endpoint: &Endpoint,
     peer: &Arc<PinnedPeer>,
     targets: &[SocketAddr],
     role: Role,
+    dial: bool,
 ) -> Option<Connection> {
     let (tx, mut established) = mpsc::channel::<Connection>(MAX_CANDIDATES * 2);
     let mut dials = JoinSet::new();
-    for &addr in targets {
+    for &addr in targets.iter().filter(|_| dial) {
         match endpoint.connect(addr, SERVER_NAME) {
             Ok(connecting) => {
                 let tx = tx.clone();
@@ -653,23 +703,126 @@ async fn await_nomination(established: &mut mpsc::Receiver<Connection>) -> Optio
     }
 }
 
-/// A dual-stack UDP socket on a random port, or IPv4 only where IPv6 is switched off. Returns
-/// whether IPv6 works.
-fn bind() -> std::io::Result<(UdpSocket, bool)> {
+/// A dual-stack UDP socket on `port` (0: a random one), or IPv4 only where IPv6 is switched
+/// off. Returns whether IPv6 works.
+fn bind(port: u16) -> std::io::Result<(UdpSocket, bool)> {
+    let probe = ipv4_probe(port)?;
     let socket =
         socket2::Socket::new(socket2::Domain::IPV6, socket2::Type::DGRAM, None).and_then(|s| {
             // Not the default on Windows: one socket for both families keeps one mapped port.
             s.set_only_v6(false)?;
-            s.bind(&SocketAddr::from((Ipv6Addr::UNSPECIFIED, 0)).into())?;
+            exclusive(&s)?;
+            s.bind(&SocketAddr::from((Ipv6Addr::UNSPECIFIED, port)).into())?;
             Ok(s)
         });
+    // Released before the IPv4-only fallback below, which needs the port itself.
+    drop(probe);
     match socket {
         Ok(socket) => Ok((socket.into(), true)),
+        // A taken port is taken for IPv4 too; the caller tries the next one.
+        Err(e) if port != 0 && e.kind() == std::io::ErrorKind::AddrInUse => Err(e),
         Err(e) => {
             tracing::info!("no IPv6 socket ({e}); direct connections use IPv4 only");
-            Ok((UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0))?, false))
+            let socket = socket2::Socket::new(socket2::Domain::IPV4, socket2::Type::DGRAM, None)?;
+            exclusive(&socket)?;
+            socket.bind(&SocketAddr::from((Ipv4Addr::UNSPECIFIED, port)).into())?;
+            Ok((socket.into(), false))
         }
     }
+}
+
+/// Windows lets a dual-stack socket share its port with a socket of another kind (IPv4 only or
+/// IPv6 only) that another program holds, so [`bind_in`] would take a busy port for a free one.
+/// `SO_EXCLUSIVEADDRUSE` makes such a bind fail with "address in use" and keeps other programs
+/// off the port while it is ours.
+#[cfg(windows)]
+fn exclusive(socket: &socket2::Socket) -> std::io::Result<()> {
+    use std::os::windows::io::AsRawSocket;
+    use windows_sys::Win32::Networking::WinSock::{
+        SO_EXCLUSIVEADDRUSE, SOL_SOCKET, WSAGetLastError, setsockopt,
+    };
+    let on: i32 = 1;
+    // SAFETY: the socket handle is open for the whole call, and `optval` points at an `i32`
+    // whose size is passed as `optlen`.
+    let result = unsafe {
+        setsockopt(
+            socket.as_raw_socket() as usize,
+            SOL_SOCKET,
+            SO_EXCLUSIVEADDRUSE,
+            (&raw const on).cast(),
+            size_of::<i32>() as i32,
+        )
+    };
+    if result == 0 {
+        Ok(())
+    } else {
+        // SAFETY: reads this thread's last Winsock error and has no preconditions.
+        Err(std::io::Error::from_raw_os_error(unsafe {
+            WSAGetLastError()
+        }))
+    }
+}
+
+/// Elsewhere a socket that would share a busy port already fails to bind, or [`ipv4_probe`]
+/// finds the port busy.
+#[cfg(not(windows))]
+fn exclusive(_socket: &socket2::Socket) -> std::io::Result<()> {
+    Ok(())
+}
+
+/// BSD sockets (macOS, iOS, FreeBSD) let a dual-stack socket share its port with an IPv4 socket
+/// bound to 0.0.0.0, so [`bind_in`] would take a port another program uses for IPv4. An IPv4
+/// socket bound to the port first finds out: its bind fails while the port is busy for IPv4. It
+/// is held until the dual-stack socket is bound, so nobody takes the port in between, and then
+/// dropped, because it would take the IPv4 traffic meant for the dual-stack socket. Probing
+/// before the dual-stack bind, not after it, keeps our own socket from looking like a holder.
+#[cfg(not(any(windows, target_os = "linux", target_os = "android")))]
+fn ipv4_probe(port: u16) -> std::io::Result<Option<socket2::Socket>> {
+    if port == 0 {
+        return Ok(None);
+    }
+    let probe =
+        socket2::Socket::new(socket2::Domain::IPV4, socket2::Type::DGRAM, None).and_then(|s| {
+            s.bind(&SocketAddr::from((Ipv4Addr::UNSPECIFIED, port)).into())?;
+            Ok(s)
+        });
+    match probe {
+        Ok(probe) => Ok(Some(probe)),
+        Err(e) if e.kind() == std::io::ErrorKind::AddrInUse => Err(e),
+        // Without IPv4 no IPv4 socket can hold the port either.
+        Err(e) => {
+            tracing::debug!("no IPv4 probe for port {port} ({e})");
+            Ok(None)
+        }
+    }
+}
+
+/// Linux refuses a dual-stack bind on a port busy for IPv4 by itself; Windows binds
+/// [`exclusive`]ly.
+#[cfg(any(windows, target_os = "linux", target_os = "android"))]
+fn ipv4_probe(_port: u16) -> std::io::Result<Option<socket2::Socket>> {
+    Ok(None)
+}
+
+/// [`bind`] on the first free port of `range` ([`P2pConfig::port_range`]).
+fn bind_in(range: RangeInclusive<u16>) -> std::io::Result<(UdpSocket, bool)> {
+    use std::io::{Error, ErrorKind};
+    if range.is_empty() || *range.start() == 0 {
+        return Err(Error::new(
+            ErrorKind::InvalidInput,
+            "the UDP port range for direct connections is empty or starts at 0",
+        ));
+    }
+    for port in range {
+        match bind(port) {
+            Err(e) if e.kind() == ErrorKind::AddrInUse => continue,
+            result => return result,
+        }
+    }
+    Err(Error::new(
+        ErrorKind::AddrInUse,
+        "every UDP port of the range for direct connections is in use",
+    ))
 }
 
 fn normalize_hash(hash: &str) -> Result<String, P2pError> {

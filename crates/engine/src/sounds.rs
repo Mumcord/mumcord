@@ -598,6 +598,11 @@ impl SoundHub {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// Whether the user is deafened on the server with the voice pipeline.
+    pub fn deafened(&self) -> bool {
+        self.state().tracker.own_deaf()
+    }
+
     /// Do Not Disturb turned on or off: notification sounds stay silent while it is on.
     pub fn set_do_not_disturb(&self, on: bool) {
         self.do_not_disturb.store(on, Ordering::Relaxed);
@@ -836,6 +841,7 @@ mod tests {
             server_deaf: false,
             suppressed: false,
             priority_speaker: false,
+            recording: false,
             listening_channel_ids: Vec::new(),
             has_avatar: false,
             avatar_hash: None,
@@ -865,7 +871,7 @@ mod tests {
                 allow_html: false,
                 max_bandwidth: None,
                 max_users: None,
-                recording_allowed: false,
+                recording_allowed: None,
                 server_label: None,
                 server_address: None,
                 server_port: None,
@@ -884,6 +890,7 @@ mod tests {
             channels: Vec::new(),
             users,
             followed_channel_ids: Vec::new(),
+            listened_channels: Vec::new(),
             unread: Vec::new(),
             read_only: false,
             rejoin_channel_id: None,

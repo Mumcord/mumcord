@@ -106,7 +106,38 @@ pub struct HistorySynced {
     pub messages: Vec<ChatMessage>,
 }
 
-/// A channel's history sync started (`running: true`) or ended with `added` new messages.
+/// How a channel's history sync ended (spec 16, section 5.1).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum HistorySyncEnd {
+    /// Holders have older messages still: "Load earlier messages" brings the next page.
+    More,
+    /// Nobody who is connected offers anything older.
+    Exhausted,
+    /// The automatic history deletion of this device keeps nothing older (`limitDays`).
+    OwnLimit,
+    /// The history bot `limitHolder` shares nothing older on this server and nobody else
+    /// has more (its read-back limit, spec 16 FR-16.40).
+    HolderLimit,
+    /// Every holder refused or dropped out, or the page stayed incomplete.
+    Failed,
+}
+
+impl From<&mumcord_engine::HistorySyncEnd> for HistorySyncEnd {
+    fn from(end: &mumcord_engine::HistorySyncEnd) -> Self {
+        match end {
+            mumcord_engine::HistorySyncEnd::More => Self::More,
+            mumcord_engine::HistorySyncEnd::Exhausted => Self::Exhausted,
+            mumcord_engine::HistorySyncEnd::OwnLimit { .. } => Self::OwnLimit,
+            mumcord_engine::HistorySyncEnd::HolderLimit { .. } => Self::HolderLimit,
+            mumcord_engine::HistorySyncEnd::Failed => Self::Failed,
+        }
+    }
+}
+
+/// A channel's history sync is running (`added` messages so far; `holder` names the person
+/// asked first once known) or ended with `added` new messages and `end`. An end
+/// `more` also arrives without a sync when someone connected who may hold older messages.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type, Event)]
 #[serde(rename_all = "camelCase")]
 pub struct HistorySyncStatus {
@@ -114,6 +145,15 @@ pub struct HistorySyncStatus {
     pub channel_id: ChannelId,
     pub running: bool,
     pub added: u32,
+    pub holder: Option<String>,
+    /// The named holder is asked over a peer-to-peer link, not the slow path through the
+    /// server (spec 16, section 5.1).
+    pub fast: bool,
+    pub end: Option<HistorySyncEnd>,
+    /// With the end `ownLimit`: the days the automatic history deletion keeps.
+    pub limit_days: Option<u32>,
+    /// With the end `holderLimit`: the name of the history bot whose limit was reached.
+    pub limit_holder: Option<String>,
 }
 
 /// Why a referenced image of a synced message is still a placeholder (FR-1.60f).
@@ -160,8 +200,9 @@ pub fn history_image_load(
     Ok(engine.history_image_load(to_engine_server_id(server_id), &reference)?)
 }
 
-/// "Load earlier messages" (FR-1.60): asks other Mumcord users for the channel's messages
-/// from before the user started receiving it live. The channel must be the own or a followed
+/// "Load earlier messages" (FR-1.60, spec 16 FR-16.16): asks other Mumcord users and history
+/// bots for the next page of the channel's messages from before the user started receiving it
+/// live; every call continues below the page before. The channel must be the own or a followed
 /// one (`notFound` otherwise); `serverTooOld` on servers that cannot forward plugin data.
 /// Progress arrives as `historySyncStatus`, messages as `historySynced`.
 #[tauri::command]
@@ -172,4 +213,235 @@ pub fn history_sync_request(
     channel_id: ChannelId,
 ) -> ApiResult<()> {
     Ok(engine.history_sync_request(to_engine_server_id(server_id), channel_id, None)?)
+}
+
+/// A stored message that matches a search (spec 16 section 5.2).
+#[derive(Serialize, Clone, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct LocalSearchHit {
+    /// The id the chat list uses, for scrolling to the message.
+    pub message_id: String,
+    pub sender_name: String,
+    pub sender_cert_hash: Option<String>,
+    /// RFC 3339.
+    pub sent_at: String,
+    /// Plain text around the first match; render as text, never as HTML.
+    pub excerpt: String,
+    /// Reference key (hex) for removing remote duplicates.
+    pub ref_key: String,
+}
+
+/// Where the next page of local hits starts.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchCursor {
+    /// Unix ms; f64 so it fits a JavaScript number exactly.
+    pub sent_at: f64,
+    pub id: f64,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct LocalSearchPage {
+    pub hits: Vec<LocalSearchHit>,
+    pub next: Option<SearchCursor>,
+    /// `false` while the search index of older messages is still being built.
+    pub index_complete: bool,
+}
+
+/// A history bot a remote search asks.
+#[derive(Serialize, Clone, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchHolder {
+    pub session: u32,
+    pub name: String,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct RemoteSearchHit {
+    pub ref_key: String,
+    /// RFC 3339.
+    pub sent_at: String,
+    /// Unix ms, to load the context and to page.
+    pub sent_at_ms: f64,
+    pub sender_name: String,
+    pub sender_cert_hash: Option<String>,
+    /// Plain text; render as text.
+    pub excerpt: String,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq, Type)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum RemoteSearchOutcome {
+    Hits {
+        hits: Vec<RemoteSearchHit>,
+        more: bool,
+    },
+    Refused,
+    Timeout,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct RemoteSearchResult {
+    pub holder: SearchHolder,
+    /// Answered over plugin data (slower).
+    pub slow: bool,
+    pub outcome: RemoteSearchOutcome,
+}
+
+/// A message around a remote hit: sanitized HTML, shown read-only, never stored.
+#[derive(Serialize, Clone, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchContextMessage {
+    pub sender_name: String,
+    pub sender_cert_hash: Option<String>,
+    /// RFC 3339.
+    pub sent_at: String,
+    pub body: String,
+    pub hit: bool,
+}
+
+impl From<mumcord_engine::history_sync::search::SearchHolder> for SearchHolder {
+    fn from(h: mumcord_engine::history_sync::search::SearchHolder) -> Self {
+        Self {
+            session: h.session,
+            name: h.name,
+        }
+    }
+}
+
+/// Searches a conversation on this device, newest first (spec 16 FR-16.32). Words shorter
+/// than 3 characters are left out; `invalid` when none is left or the query is longer than 8
+/// words or 128 bytes. `before` is the `next` of the page before.
+#[tauri::command]
+#[specta::specta]
+pub fn history_search_local(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    conversation: Conversation,
+    query: String,
+    before: Option<SearchCursor>,
+) -> ApiResult<LocalSearchPage> {
+    let page = engine.history_search_local(
+        to_engine_server_id(server_id),
+        conversation.into(),
+        &query,
+        before.map(|c| (c.sent_at as i64, c.id as i64)),
+    )?;
+    Ok(LocalSearchPage {
+        hits: page
+            .hits
+            .into_iter()
+            .map(|h| LocalSearchHit {
+                message_id: h.message_id,
+                sender_name: h.sender_name,
+                sender_cert_hash: h.sender_cert_hash,
+                sent_at: rfc3339(h.sent_at),
+                excerpt: h.excerpt,
+                ref_key: h.ref_key,
+            })
+            .collect(),
+        next: page.next.map(|(sent_at, id)| SearchCursor {
+            sent_at: sent_at as f64,
+            id: id as f64,
+        }),
+        index_complete: page.index_complete,
+    })
+}
+
+/// The history bots a remote search of the channel would ask (at most 2); empty when there is
+/// none or the channel's history cannot be read from others.
+#[tauri::command]
+#[specta::specta]
+pub fn history_search_holders(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    channel_id: ChannelId,
+) -> ApiResult<Vec<SearchHolder>> {
+    Ok(engine
+        .history_search_holders(to_engine_server_id(server_id), channel_id)?
+        .into_iter()
+        .map(Into::into)
+        .collect())
+}
+
+/// Searches the channel on the history bots (spec 16 FR-16.33 … 16.35); one result per bot.
+/// The query never goes to other people's clients. Hits are never stored.
+#[tauri::command]
+#[specta::specta]
+pub async fn history_search_remote(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    channel_id: ChannelId,
+    query: String,
+    before_ms: Option<f64>,
+) -> ApiResult<Vec<RemoteSearchResult>> {
+    use mumcord_engine::history_sync::search::RemoteSearchOutcome as Outcome;
+    let results = engine
+        .history_search_remote(
+            to_engine_server_id(server_id),
+            channel_id,
+            &query,
+            before_ms.map(|ms| ms as i64),
+        )
+        .await?;
+    Ok(results
+        .into_iter()
+        .map(|r| RemoteSearchResult {
+            holder: r.holder.into(),
+            slow: r.slow,
+            outcome: match r.outcome {
+                Outcome::Hits { hits, more } => RemoteSearchOutcome::Hits {
+                    hits: hits
+                        .into_iter()
+                        .map(|h| RemoteSearchHit {
+                            ref_key: h.ref_key,
+                            sent_at: rfc3339(h.sent_at),
+                            sent_at_ms: h.sent_at as f64,
+                            sender_name: h.sender_name,
+                            sender_cert_hash: h.sender_cert_hash,
+                            excerpt: h.excerpt,
+                        })
+                        .collect(),
+                    more,
+                },
+                Outcome::Refused => RemoteSearchOutcome::Refused,
+                Outcome::Timeout => RemoteSearchOutcome::Timeout,
+            },
+        })
+        .collect())
+}
+
+/// Up to 20 messages before and after a remote hit, from the bot that returned it (spec 16
+/// FR-16.30); shown read-only in the search panel and never stored.
+#[tauri::command]
+#[specta::specta]
+pub async fn history_search_context(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    channel_id: ChannelId,
+    holder: u32,
+    ref_key: String,
+    sent_at_ms: f64,
+) -> ApiResult<Vec<SearchContextMessage>> {
+    Ok(engine
+        .history_search_context(
+            to_engine_server_id(server_id),
+            channel_id,
+            holder,
+            &ref_key,
+            sent_at_ms as i64,
+        )
+        .await?
+        .into_iter()
+        .map(|m| SearchContextMessage {
+            sender_name: m.sender_name,
+            sender_cert_hash: m.sender_cert_hash,
+            sent_at: rfc3339(m.sent_at),
+            body: m.body,
+            hit: m.hit,
+        })
+        .collect())
 }

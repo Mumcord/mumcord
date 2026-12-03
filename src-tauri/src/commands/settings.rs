@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use mumcord_engine::{Engine, diag, store};
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 
 use super::camera::{CameraBackground, CameraEffectQuality};
 use super::types::{
@@ -400,6 +400,20 @@ mirror_enum! {
         #[serde(rename = "hidden")] Hidden,
     }
 }
+mirror_enum! {
+    /// What a call recording writes (spec 26).
+    RecordingMode => RecordingMode {
+        #[serde(rename = "mixed")] Mixed,
+        #[serde(rename = "perPerson")] PerPerson,
+    }
+}
+mirror_enum! {
+    /// File format of call recordings (spec 26).
+    RecordingFormat => RecordingFormat {
+        #[serde(rename = "opus")] Opus,
+        #[serde(rename = "wav")] Wav,
+    }
+}
 
 /// Which noise suppression runs while it is on (Settings → Voice, FR-3.65).
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
@@ -583,6 +597,36 @@ pub struct PositionalSettings {
     /// Metres (default 15): voices are silent beyond this distance. Kept above `minDistance`
     /// on save.
     pub max_distance: f32,
+    /// How the viewer turns its map (FR-25.9); default `facingUp`.
+    pub viewer_orientation: ViewerOrientation,
+}
+
+/// Map orientation of the positional audio viewer (FR-25.9).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum ViewerOrientation {
+    /// The map turns with the view: ahead is always up.
+    FacingUp,
+    /// The game's forward axis is up; the view cone turns.
+    NorthUp,
+}
+
+impl From<store::ViewerOrientation> for ViewerOrientation {
+    fn from(o: store::ViewerOrientation) -> Self {
+        match o {
+            store::ViewerOrientation::FacingUp => Self::FacingUp,
+            store::ViewerOrientation::NorthUp => Self::NorthUp,
+        }
+    }
+}
+
+impl From<ViewerOrientation> for store::ViewerOrientation {
+    fn from(o: ViewerOrientation) -> Self {
+        match o {
+            ViewerOrientation::FacingUp => Self::FacingUp,
+            ViewerOrientation::NorthUp => Self::NorthUp,
+        }
+    }
 }
 
 /// Channel messages of blocked users (issue #140).
@@ -735,6 +779,9 @@ pub struct Settings {
     /// Selected noise suppression (default Standard).
     pub noise_suppression_backend: NoiseBackend,
     pub echo_cancellation: bool,
+    /// Also remove the sound of other applications from the microphone (specs/20; default
+    /// off). Needs `echoCancellation`; see `systemEchoReferenceStatus` for whether it works.
+    pub system_echo_reference: bool,
     pub auto_gain: bool,
     /// Manual microphone gain in percent, 0–200 (default 100).
     pub input_gain_percent: u16,
@@ -754,9 +801,14 @@ pub struct Settings {
     pub video_ducking: bool,
     /// The lowered level while people talk, 10–80 % (default 30).
     pub video_ducking_percent: u8,
+    /// Level listened channels drop to while the own channel talks, 10–80 % of their own
+    /// volume (default 30, spec 17).
+    pub listen_ducking_percent: u8,
     /// "Sound theme: Classic / Rich" (default classic, #339).
     pub sound_theme: SoundTheme,
     pub sounds: SoundSettings,
+    /// Read aloud (spec 22).
+    pub read_aloud: super::read_aloud::ReadAloudSettings,
     /// "Notifications: In-app / Desktop / Both / Off" (default both, FR-1.48c).
     pub notifications: NotificationMode,
     /// Activity events that notify (#597).
@@ -777,6 +829,15 @@ pub struct Settings {
     pub autostart: bool,
     /// "Start minimized": a start at login goes straight to the tray (default on).
     pub start_minimized: bool,
+    /// "Allow remote control" (default off, spec 23): other programs of this user on this
+    /// computer may send commands; while off nothing listens.
+    pub remote_control: bool,
+    /// "Allow remote commands to open the microphone" (default off, FR-23.8).
+    pub remote_control_microphone: bool,
+    /// "Stop remote push-to-talk after": 30, 60, 120, 300 or 600 seconds (default 120).
+    pub remote_talk_limit_secs: u32,
+    /// "Show a notice when a remote command opens the microphone" (default on).
+    pub remote_control_notice: bool,
     /// "Connect muted until I join a channel" (default on; QA.22).
     pub connect_muted: bool,
     /// "Show link previews and embeds" (default on; FR-1.49, QA.34). Off: plain links only
@@ -826,6 +887,8 @@ pub struct Settings {
     pub plugin_registry_cache: bool,
     /// Developer mode (dev folders, local HTTP repositories).
     pub developer_mode: bool,
+    /// Third-party Mumble plugins may be installed and run (spec 19, FR-19.1). Default off.
+    pub mumble_plugins_allowed: bool,
     /// Id of the app theme: a built-in preset or one of `customThemes` (FR-2.14).
     pub app_theme_id: String,
     pub custom_themes: Vec<ThemeRecord>,
@@ -905,6 +968,17 @@ pub struct Settings {
     pub camera_strip_position: CameraStripPosition,
     /// Global camera hotkey (FR-8.20); `None` is unset.
     pub camera_hotkey: Option<String>,
+    /// One mixed file or one file per person (FR-26.13, FR-26.14).
+    pub recording_mode: RecordingMode,
+    pub recording_format: RecordingFormat,
+    /// Folder for call recordings; `None` is the default folder (FR-26.19). Read-only here:
+    /// only `recording_folder_choose` changes it, so a script in the page cannot point
+    /// recordings somewhere else.
+    pub recording_folder: Option<String>,
+    /// "Ask before each recording" (FR-26.32).
+    pub recording_ask_before_start: bool,
+    /// The one-time consent notice was confirmed (FR-26.33).
+    pub recording_notice_confirmed: bool,
 }
 
 impl Settings {
@@ -942,6 +1016,7 @@ impl Settings {
                 store::NoiseBackend::Advanced => NoiseBackend::Advanced,
             },
             echo_cancellation: s.echo_cancellation,
+            system_echo_reference: s.system_echo_reference,
             auto_gain: s.auto_gain,
             input_gain_percent: s.input_gain_percent,
             output_volume_percent: s.output_volume_percent,
@@ -950,6 +1025,8 @@ impl Settings {
             bitrate_kbps: s.bitrate_kbps,
             video_ducking: s.video_ducking,
             video_ducking_percent: s.video_ducking_percent,
+            listen_ducking_percent: s.listen_ducking_percent,
+            read_aloud: (&s.read_aloud).into(),
             sounds: SoundSettings {
                 join_leave: s.sounds.user_joined || s.sounds.user_left,
                 self_mute: s.sounds.self_mute,
@@ -995,6 +1072,10 @@ impl Settings {
             send_default_avatar: s.send_default_avatar,
             autostart: s.autostart,
             start_minimized: s.start_minimized,
+            remote_control: s.remote_control,
+            remote_control_microphone: s.remote_control_microphone,
+            remote_talk_limit_secs: s.remote_talk_limit_secs,
+            remote_control_notice: s.remote_control_notice,
             connect_muted: s.connect_muted,
             link_previews: s.link_previews,
             link_previews_on_disk: s.link_previews_on_disk,
@@ -1012,6 +1093,7 @@ impl Settings {
                 enabled: s.positional.enabled,
                 min_distance: s.positional.min_distance,
                 max_distance: s.positional.max_distance,
+                viewer_orientation: s.positional.viewer_orientation.into(),
             },
             max_connected_servers: s.max_connected_servers,
             plugins_updates: s.plugins_updates.into(),
@@ -1020,6 +1102,7 @@ impl Settings {
             plugins_mirror_url: s.plugins_mirror_url.clone(),
             plugin_registry_cache: s.plugin_registry_cache,
             developer_mode: s.developer_mode,
+            mumble_plugins_allowed: s.mumble_plugins_allowed,
             app_theme_id: s.app_theme_id.clone(),
             custom_themes: s
                 .custom_themes
@@ -1076,6 +1159,11 @@ impl Settings {
             camera_reduce_motion: s.camera_reduce_motion.into(),
             camera_strip_position: s.camera_strip_position.into(),
             camera_hotkey: s.camera_hotkey.clone(),
+            recording_mode: s.recording_mode.into(),
+            recording_format: s.recording_format.into(),
+            recording_folder: s.recording_folder.clone(),
+            recording_ask_before_start: s.recording_ask_before_start,
+            recording_notice_confirmed: s.recording_notice_confirmed,
         }
     }
 
@@ -1113,6 +1201,7 @@ impl Settings {
             NoiseBackend::Advanced => store::NoiseBackend::Advanced,
         };
         s.echo_cancellation = self.echo_cancellation;
+        s.system_echo_reference = self.system_echo_reference;
         s.auto_gain = self.auto_gain;
         s.input_gain_percent = self.input_gain_percent.min(200);
         s.output_volume_percent = self.output_volume_percent.min(100);
@@ -1124,6 +1213,11 @@ impl Settings {
             store::MIN_VIDEO_DUCKING_PERCENT,
             store::MAX_VIDEO_DUCKING_PERCENT,
         );
+        s.listen_ducking_percent = self.listen_ducking_percent.clamp(
+            store::MIN_VIDEO_DUCKING_PERCENT,
+            store::MAX_VIDEO_DUCKING_PERCENT,
+        );
+        s.read_aloud = self.read_aloud.to_store();
         s.sounds.user_joined = self.sounds.join_leave;
         s.sounds.user_left = self.sounds.join_leave;
         s.sounds.self_mute = self.sounds.self_mute;
@@ -1168,6 +1262,16 @@ impl Settings {
         s.send_default_avatar = self.send_default_avatar;
         s.autostart = self.autostart;
         s.start_minimized = self.start_minimized;
+        s.remote_control = self.remote_control;
+        s.remote_control_microphone = self.remote_control_microphone;
+        // Only the offered choices; there is no "never" (FR-23.29).
+        s.remote_talk_limit_secs =
+            if crate::remote_control::TALK_LIMITS_SECS.contains(&self.remote_talk_limit_secs) {
+                self.remote_talk_limit_secs
+            } else {
+                crate::remote_control::DEFAULT_TALK_LIMIT_SECS
+            };
+        s.remote_control_notice = self.remote_control_notice;
         s.connect_muted = self.connect_muted;
         s.link_previews = self.link_previews;
         s.link_previews_on_disk = self.link_previews_on_disk;
@@ -1220,6 +1324,7 @@ impl Settings {
         s.plugins_mirror_url.clone_from(&self.plugins_mirror_url);
         s.plugin_registry_cache = self.plugin_registry_cache;
         s.developer_mode = self.developer_mode;
+        s.mumble_plugins_allowed = self.mumble_plugins_allowed;
         s.appimage_menu_entry = self.appimage_menu_entry.into();
         s.window_overlay_notice_shown = self.window_overlay_notice_shown;
         s.whats_new_auto = self.whats_new_auto;
@@ -1254,6 +1359,10 @@ impl Settings {
         s.camera_reduce_motion = self.camera_reduce_motion.into();
         s.camera_strip_position = self.camera_strip_position.into();
         s.camera_hotkey = self.camera_hotkey.clone().filter(|key| !key.is_empty());
+        s.recording_mode = self.recording_mode.into();
+        s.recording_format = self.recording_format.into();
+        s.recording_ask_before_start = self.recording_ask_before_start;
+        s.recording_notice_confirmed = self.recording_notice_confirmed;
         s
     }
 }
@@ -1311,6 +1420,7 @@ fn positional_to_store(p: &PositionalSettings) -> store::PositionalSettings {
         enabled: p.enabled,
         min_distance: min,
         max_distance: max,
+        viewer_orientation: p.viewer_orientation.into(),
     }
 }
 
@@ -1413,6 +1523,16 @@ pub async fn settings_update(
         return Err(ApiError::new(ErrorCode::Internal, e.to_string()));
     }
     let stored = engine.update_settings(settings.to_store(&previous)).await?;
+    if stored.update_check != previous.update_check
+        && let Some(companions) = app.try_state::<crate::companion::CompanionUpdates>()
+    {
+        // Off: companion checks stop at once and their hints disappear (FR-18.25).
+        let companions = companions.inner().clone();
+        let consent = stored.update_check;
+        tauri::async_runtime::spawn(async move {
+            companions.consent_changed(consent).await;
+        });
+    }
     if stored.log_level != previous.log_level || stored.log_to_disk != previous.log_to_disk {
         let logs_dir = crate::portable::log_dir(&app)
             .map_err(|e| ApiError::new(ErrorCode::Internal, e.to_string()))?;
@@ -1448,12 +1568,28 @@ pub async fn settings_update(
     if stored.developer_mode != previous.developer_mode {
         crate::plugins::developer_mode_changed(&app, stored.developer_mode);
     }
+    crate::remote_control::settings_changed(&app, &stored);
     Ok(Settings::from_store(&stored))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_remote_talk_limit_only_takes_the_offered_choices() {
+        let base = store::Settings::default();
+        let mut ui = Settings::from_store(&base);
+        assert!(!ui.remote_control && !ui.remote_control_microphone);
+        ui.remote_talk_limit_secs = 300;
+        assert_eq!(ui.to_store(&base).remote_talk_limit_secs, 300);
+        ui.remote_talk_limit_secs = 0;
+        assert_eq!(
+            ui.to_store(&base).remote_talk_limit_secs,
+            120,
+            "no \"never\""
+        );
+    }
 
     #[test]
     fn default_settings_match_a_fresh_store() {
@@ -1629,10 +1765,12 @@ mod tests {
             enabled: true,
             min_distance: 5.0,
             max_distance: 2.0,
+            viewer_orientation: ViewerOrientation::NorthUp,
         };
         let stored = ui.to_store(&base).positional;
         assert!(stored.enabled);
         assert_eq!((stored.min_distance, stored.max_distance), (5.0, 6.0));
+        assert_eq!(stored.viewer_orientation, store::ViewerOrientation::NorthUp);
         ui.positional.min_distance = f32::NAN;
         ui.positional.max_distance = 1e9;
         let stored = ui.to_store(&base).positional;
@@ -1817,6 +1955,19 @@ mod tests {
         let cleared = ui.to_store(&base);
         assert_eq!(cleared.camera_device_id, None);
         assert_eq!(cleared.camera_hotkey, None);
+    }
+
+    #[test]
+    fn the_listen_ducking_level_round_trips_within_its_range() {
+        let base = store::Settings::default();
+        let mut ui = Settings::from_store(&base);
+        assert_eq!(ui.listen_ducking_percent, 30);
+        ui.listen_ducking_percent = 60;
+        assert_eq!(ui.to_store(&base).listen_ducking_percent, 60);
+        ui.listen_ducking_percent = 5;
+        assert_eq!(ui.to_store(&base).listen_ducking_percent, 10);
+        ui.listen_ducking_percent = 90;
+        assert_eq!(ui.to_store(&base).listen_ducking_percent, 80);
     }
 
     #[test]

@@ -84,6 +84,8 @@
     "label": "क्विक सेटिंग्स",
     "positional": "पोज़िशनल ऑडियो",
     "positionalHint": "आवाज़ें आपके चारों ओर 3D में सुनाई देती हैं",
+    "positionalViewer": "पोज़िशनल ऑडियो व्यूअर",
+    "positionalViewerHint": "देखें कि आप जिन्हें सुन रहे हैं वे आपके आसपास कहाँ हैं",
     "offerImages": "पूरे आकार की इमेज दें",
     "offerImagesHint": "दूसरों को आपकी मूल इमेज लोड करने दें",
     "loadImages": "पूरे आकार की इमेज लोड करें",
@@ -91,6 +93,10 @@
     "dnd": "परेशान न करें",
     "dndHint": "सूचना के साउंड और बैनर बंद रहते हैं",
     "dndSystemHint": "आपके डेस्कटॉप के “परेशान न करें” से चालू है",
+    "readAloud": "ज़ोर से पढ़ना",
+    "readAloudHint": "नए मैसेज और इवेंट पढ़कर सुनाता है",
+    "readAloudDnd": "“परेशान न करें” चालू होने पर शांत",
+    "readAloudDeafened": "डेफ़न रहने पर शांत",
     "privateMessages": "किसके मैसेज आएं",
     "pm_everyone": "सभी",
     "pm_friendsOnly": "दोस्त",
@@ -203,5 +209,9 @@
     "meterImages": "इमेज के साथ आकार",
     "meterTextTip": "टेक्स्ट के लिए सर्वर की सीमा (message_length)",
     "meterImageTip": "इमेज वाले मैसेज के लिए सर्वर की सीमा (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "रिमोट",
+    "spoken": "Push-to-talk को रिमोट कमांड ने दबाए रखा है"
   }
 }

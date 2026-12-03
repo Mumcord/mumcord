@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Spustit nahrávání",
+    "startWithKey": "Spustit nahrávání ({{key}})"
+  },
+  "menu": {
+    "start": "Spustit nahrávání…",
+    "startHint": "Smíšený soubor nebo jeden soubor na osobu",
+    "stop": "Zastavit nahrávání"
+  },
+  "notInVoice": "Pro nahrávání se připoj do hlasového kanálu.",
+  "notAllowed": "Tento server nahrávání nepovoluje.",
+  "lowSpace": "Ve složce s nahrávkami není dost volného místa.",
+  "folderError": "Složku s nahrávkami nelze použít: {{reason}}",
+  "alreadyRecording": "Nahrávání už běží.",
+  "strip": {
+    "label": "Nahrávání",
+    "stop": "Zastavit",
+    "slowDisk": "Část zvuku se nepodařilo uložit: disk je příliš pomalý.",
+    "reconnecting": "Opětovné připojování…",
+    "tooManyPeople": "Příliš mnoho lidí: odděleně se nahrává jen prvních 32."
+  },
+  "dialog": {
+    "title": "Nahrát tento hovor",
+    "subtitle": "Nahrávka se ukládá jen na tomto počítači. Nic se neodesílá.",
+    "formatAndFolder": "Formát a složka",
+    "visibility": "Všichni na tomto serveru vidí u tvého jména značku REC, dokud nahráváš. Řekni to ostatním a tam, kde to vyžaduje zákon, požádej o jejich souhlas.",
+    "cancel": "Zrušit",
+    "start": "Spustit nahrávání"
+  },
+  "mode": {
+    "label": "Režim nahrávání",
+    "mixed": "Smíšený soubor",
+    "mixedHint": "Všichni v jednom souboru, jako běžný záznam hovoru",
+    "perPerson": "Jeden soubor na osobu",
+    "perPersonHint": "Oddělené stopy, vhodné pro střih podcastů"
+  },
+  "format": {
+    "label": "Formát",
+    "opus": "Opus (malý)",
+    "wav": "WAV (bezztrátový, velký)"
+  },
+  "size": {
+    "mixed": "Přibližně {{mb}} MB za hodinu.",
+    "perPerson": "Přibližně {{mb}} MB za hodinu pro každou osobu."
+  },
+  "folder": {
+    "label": "Složka",
+    "browse": "Procházet…",
+    "choose": "Vyber složku pro nahrávky",
+    "useDefault": "Použít výchozí složku"
+  },
+  "notice": {
+    "title": "Před první nahrávkou",
+    "local": "Nahrávky se ukládají jen na tomto počítači a nikdy se neodesílají.",
+    "visible": "Dokud nahráváš, všichni na tomto serveru vidí u tvého jména značku REC.",
+    "consent": "V mnoha zemích potřebuješ souhlas lidí, které nahráváš, a sdílení nahrávky může mít vlastní pravidla. Mumcord ti nemůže říct, co platí pro tebe. Pokud si nejsi jistý(á), zeptej se všech před zahájením.",
+    "confirm": "Rozumím"
+  },
+  "saved": {
+    "title": "Nahrávka uložena",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Uloženo po částech ({{count}}), protože soubory WAV se dělí při 3,9 GB.",
+    "people": "Uložené soubory: {{count}}, jeden na osobu.",
+    "lowSpace": "Nahrávání se zastavilo, protože je disk téměř plný. Nahrávka byla uložena.",
+    "writeError": "Nahrávání se zastavilo: {{reason}}. Dosud nahraná část je ve složce.",
+    "serverRefused": "Server nahrávání nepovoluje. Dosavadní nahrávka byla uložena.",
+    "openFolder": "Otevřít složku",
+    "dismiss": "Zavřít"
+  },
+  "repaired": {
+    "title": "Nahrávka opravena",
+    "text": "Nahrávka z {{date}} byla přerušena a byla opravena."
+  },
+  "failed": {
+    "title": "Nahrávání nebylo spuštěno"
+  },
+  "announce": {
+    "started": "Nahrávání spuštěno",
+    "stopped": "Nahrávání zastaveno. Uloženo do {{folder}}."
+  }
+}

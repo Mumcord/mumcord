@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Opname starten",
+    "startWithKey": "Opname starten ({{key}})"
+  },
+  "menu": {
+    "start": "Opname starten…",
+    "startHint": "Gemengd bestand of één bestand per persoon",
+    "stop": "Opname stoppen"
+  },
+  "notInVoice": "Neem deel aan een spraakkanaal om op te nemen.",
+  "notAllowed": "Deze server staat opnemen niet toe.",
+  "lowSpace": "Te weinig vrije ruimte in de map voor opnames.",
+  "folderError": "De map voor opnames kan niet worden gebruikt: {{reason}}",
+  "alreadyRecording": "Er loopt al een opname.",
+  "strip": {
+    "label": "Opname",
+    "stop": "Stoppen",
+    "slowDisk": "Een deel van de audio kon niet worden opgeslagen: de schijf is te traag.",
+    "reconnecting": "Opnieuw verbinden…",
+    "tooManyPeople": "Te veel mensen: alleen de eerste 32 worden apart opgenomen."
+  },
+  "dialog": {
+    "title": "Dit gesprek opnemen",
+    "subtitle": "De opname wordt alleen op deze computer opgeslagen. Er wordt niets geüpload.",
+    "formatAndFolder": "Formaat en map",
+    "visibility": "Iedereen op deze server ziet een REC-markering naast je naam zolang je opneemt. Zeg het tegen de anderen en vraag om hun toestemming waar de wet dat vereist.",
+    "cancel": "Annuleren",
+    "start": "Opname starten"
+  },
+  "mode": {
+    "label": "Opnamemodus",
+    "mixed": "Gemengd bestand",
+    "mixedHint": "Iedereen in één bestand, zoals een gewone gespreksopname",
+    "perPerson": "Eén bestand per persoon",
+    "perPersonHint": "Aparte sporen, handig voor het bewerken van podcasts"
+  },
+  "format": {
+    "label": "Formaat",
+    "opus": "Opus (klein)",
+    "wav": "WAV (verliesvrij, groot)"
+  },
+  "size": {
+    "mixed": "Ongeveer {{mb}} MB per uur.",
+    "perPerson": "Ongeveer {{mb}} MB per uur voor elke persoon."
+  },
+  "folder": {
+    "label": "Map",
+    "browse": "Bladeren…",
+    "choose": "Kies de map voor opnames",
+    "useDefault": "Standaardmap gebruiken"
+  },
+  "notice": {
+    "title": "Vóór je eerste opname",
+    "local": "Opnames worden alleen op deze computer opgeslagen en nooit geüpload.",
+    "visible": "Zolang je opneemt, ziet iedereen op deze server een REC-markering naast je naam.",
+    "consent": "In veel landen heb je de toestemming nodig van de mensen die je opneemt, en het delen van een opname kan eigen regels hebben. Mumcord kan je niet vertellen wat voor jou geldt. Vraag het bij twijfel aan iedereen voordat je begint.",
+    "confirm": "Ik begrijp het"
+  },
+  "saved": {
+    "title": "Opname opgeslagen",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Opgeslagen in {{count}} delen, omdat WAV-bestanden bij 3,9 GB worden gesplitst.",
+    "people": "Opgeslagen bestanden: {{count}}, één per persoon.",
+    "lowSpace": "De opname is gestopt omdat de schijf bijna vol is. Ze is opgeslagen.",
+    "writeError": "De opname is gestopt: {{reason}}. Het tot nu toe opgenomen deel staat in de map.",
+    "serverRefused": "De server staat opnemen niet toe. De opname tot nu toe is opgeslagen.",
+    "openFolder": "Map openen",
+    "dismiss": "Sluiten"
+  },
+  "repaired": {
+    "title": "Opname hersteld",
+    "text": "Een opname van {{date}} was onderbroken en is hersteld."
+  },
+  "failed": {
+    "title": "Opname niet gestart"
+  },
+  "announce": {
+    "started": "Opname gestart",
+    "stopped": "Opname gestopt. Opgeslagen in {{folder}}."
+  }
+}

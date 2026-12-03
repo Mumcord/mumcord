@@ -18,7 +18,8 @@
     "hotkeys": "Kortkommandon",
     "plugins": "Tillägg",
     "screenSharing": "Skärmdelning",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Inspelning"
   },
   "sectionDescriptions": {
     "general": "Start, språk, uppdateringar och tillgänglighet.",
@@ -33,7 +34,8 @@
     "about": "Version, support och konfigurationsguiden.",
     "plugins": "Tillägg körs i en sandlåda och får bara det du tillåter. De ser aldrig ditt ljud, dina filer eller ditt certifikat.",
     "screenSharing": "Kvalitet, kodek och hårdvara för att dela din skärm. Tittarna ser alltid det du väljer innan du börjar.",
-    "camera": "Din kamera, bakgrundseffekter och hur du ser andras kameror. Kameradelning kräver en server med mumpeer-relä."
+    "camera": "Din kamera, bakgrundseffekter och hur du ser andras kameror. Kameradelning kräver en server med mumpeer-relä.",
+    "recording": "Standardvärden för inspelning av samtal på den här datorn."
   },
   "breadcrumb": "Inställningar / {{section}}",
   "moreInfo": "Mer information: {{topic}}",
@@ -53,7 +55,11 @@
     "externalContent": "inbäddat innehåll bilder förhandsvisningar",
     "fileSharing": "filer skicka ta emot ladda ner spara mapp bilaga zip",
     "screenSharing": "skärmdelning kvalitet upplösning fps videokodek AV1 VP9 kodare grafikkort",
-    "camera": "kamera webbkamera video bakgrund oskärpa virtuell bakgrund spegla egenvy"
+    "camera": "kamera webbkamera video bakgrund oskärpa virtuell bakgrund spegla egenvy",
+    "echoReference": "eko musik högtalare andra appar systemljud loopback",
+    "recording": "spela in inspelning samtal podcast spara ljud fil opus wav",
+    "readAloud": "uppläsning tal röst text till tal skärmläsare TTS text to speech",
+    "remoteControl": "fjärrstyrning fjärrkontroll kommandorad rpc skript Stream Deck"
   },
   "search": {
     "label": "Sök i inställningar",
@@ -183,6 +189,9 @@
     "duckingHint": "Ljudet från watch party-videon och skärmdelningen blir tystare medan någon i din röstkanal pratar.",
     "duckingLevel": "Sänkt volym",
     "duckingLevelValue": "{{percent}} %",
+    "listenedChannels": "Kanaler du lyssnar på",
+    "listenLevel": "Nivå medan min kanal pratar",
+    "listenLevelHint": "Kanaler du lyssnar på med ”Sänk medan min kanal pratar” påslaget sjunker till den här andelen av sin egen volym.",
     "lowLatency": "Läge för låg latens",
     "lowLatencyHint": "För att spela musik tillsammans i realtid",
     "lowLatencyWarningTitle": "Byter stabilitet mot snabbhet",
@@ -235,6 +244,20 @@
     "detectorHint": "Röstaktiveringen använder RNNoise-modellen för att upptäcka tal; den ändrar inte ditt ljud.",
     "echoCancellation": "Ekoreducering",
     "echoCancellationHint": "Hindrar andra från att höra sig själva när du använder högtalare.",
+    "echoReference": "Ta även bort ljud från andra appar",
+    "echoReferenceHint": "Håller musik, videor och spel som spelas i dina högtalare borta från din mikrofon. Mumcord lyssnar på datorns ljud bara för att dra bort det. Det skickas, spelas in eller sparas aldrig. Behövs inte med hörlurar.",
+    "echoReferenceStatus": {
+      "active": "Aktiv",
+      "startsOnConnect": "Startar när du ansluter",
+      "fallback": "Fungerar inte just nu. Bara Mumcords eget ljud tas bort. Mumcord fortsätter försöka.",
+      "permissionNeeded": "macOS har inte tillåtit detta än.",
+      "needsEchoCancellation": "Kräver ekoreducering.",
+      "lowLatency": "Inte tillgängligt i läget för låg latens.",
+      "noPipewire": "Kräver PipeWire. Med hörlurar behöver du inte detta.",
+      "osTooOld": "Kräver macOS 14.2 eller senare. Med hörlurar behöver du inte detta.",
+      "freebsd": "Inte tillgängligt på FreeBSD. Med hörlurar behöver du inte detta.",
+      "unsupported": "Inte tillgängligt på det här systemet än. Med hörlurar behöver du inte detta."
+    },
     "autoGain": "Automatisk volym",
     "connecting": "Anslutning",
     "connectMuted": "Anslut med avstängd mikrofon tills jag går med i en kanal",
@@ -317,7 +340,8 @@
       "savedStatus": "Sparat.",
       "nameMissing": "Ge målet ett namn.",
       "receiversMissing": "Välj minst en person eller en kanal."
-    }
+    },
+    "useRemoteControl": "Ditt skrivbord erbjuder inte globala genvägar till program. Du kan i stället koppla en genväg på skrivbordet till Mumcords fjärrstyrning."
   },
   "history": {
     "title": "Meddelandehistorik",
@@ -430,7 +454,9 @@
     "announcements": "Skärmläsarmeddelanden",
     "announcementsHint": "Din skärmläsare läser upp händelser som att personer går med, lämnar eller börjar prata.",
     "skipLinks": "Hopplänkar",
-    "skipLinksHint": "Länkar i början av fönstret som hoppar direkt till chatten eller kanallistan när du trycker på Tab."
+    "skipLinksHint": "Länkar i början av fönstret som hoppar direkt till chatten eller kanallistan när du trycker på Tab.",
+    "readAloud": "Uppläsning — Mumcord kan läsa upp meddelanden och händelser med en systemröst.",
+    "openReadAloud": "Öppna inställningar för uppläsning"
   },
   "language": {
     "title": "Språk",
@@ -677,23 +703,276 @@
     "sourceGame": "Positioner från: {{source}} – {{game}}",
     "source": "Positioner från: {{source}}",
     "none": "Inget spel upptäckt",
-    "betaHint": "Resultatet beror på spelet och dess stöd för speltillägg."
+    "betaHint": "Resultatet beror på spelet och dess stöd för speltillägg.",
+    "showViewer": "Visa vyn",
+    "changeHotkey": "Ändra…",
+    "announceOn": "Positionsljud på",
+    "announceOff": "Positionsljud av",
+    "viewer": {
+      "title": "Positionsljud",
+      "close": "Stäng vyn",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "I närheten · {{inRange}} av {{total}} inom räckvidd",
+      "direction": {
+        "ahead": "framåt",
+        "aheadRight": "framåt höger",
+        "right": "höger",
+        "behindRight": "bakåt höger",
+        "behind": "bakåt",
+        "behindLeft": "bakåt vänster",
+        "left": "vänster",
+        "aheadLeft": "framåt vänster"
+      },
+      "height": {
+        "above": "{{direction}}, ovanför",
+        "below": "{{direction}}, nedanför"
+      },
+      "talking": "Pratar · {{direction}}",
+      "stale": "{{direction}} · Senast hörd för {{seconds}} s sedan",
+      "outOfRange": "Utom räckhåll",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Du",
+      "front": "Fram",
+      "orientation": "Kartans riktning",
+      "facingUp": "Blickriktning uppåt",
+      "northUp": "Norr uppåt",
+      "range": "Räckvidd: full volym upp till {{min}} m, tyst bortom {{max}} m",
+      "legendCone": "Kon = din vy",
+      "legendRing": "Ring = pratar",
+      "off": "Positionsljud är av",
+      "turnOn": "Slå på",
+      "waiting": "Väntar på ett spel med Mumble Link",
+      "waitingHint": "Starta ett spel som stöder Mumble Link eller ett Mumble-speltillägg. Positionerna visas här så fort spelet delar dem.",
+      "gamePlugins": "Speltillägg…",
+      "learnGames": "Se vilka spel som fungerar",
+      "nobody": "Ingen i närheten har någon position ännu. Andras positioner kommer in medan de pratar.",
+      "notConnected": "Inte ansluten till en röstserver.",
+      "mapSummary_one": "Karta över {{count}} person runt dig. Listan har samma information.",
+      "mapSummary_other": "Karta över {{count}} personer runt dig. Listan har samma information.",
+      "details": {
+        "title": "Detaljer",
+        "avatarPosition": "Din position",
+        "avatarDirection": "Din riktning",
+        "cameraPosition": "Kamerans position",
+        "cameraDirection": "Kamerans riktning",
+        "context": "Spelkontext",
+        "identity": "Spelidentitet"
+      },
+      "a11y": {
+        "talking": "pratar",
+        "metres_one": "{{count}} meter",
+        "metres_other": "{{count}} meter",
+        "underOneMetre": "mindre än 1 meter",
+        "stale_one": "senast hörd för {{count}} sekund sedan",
+        "stale_other": "senast hörd för {{count}} sekunder sedan",
+        "outOfRange": "{{name}}, utom räckhåll, mer än {{max}} meter"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Speltillägg",
-    "explanation": "Spel talar om för Mumcord var du befinner dig via Mumble Link eller via officiella Mumble-speltillägg. Mumcord hittar tilläggen i sin egen tilläggsmapp och i en befintlig Mumble-installation. Slå bara på tilläggen för spel du spelar.",
+    "explanation": "Spel talar om för Mumcord var du befinner dig via Mumble Link eller via officiella Mumble-speltillägg. Mumcord hittar tilläggsfilerna i sin egen tilläggsmapp och i en befintlig Mumble-installation utan att köra dem. Varje fil ber om din bekräftelse en gång innan den körs första gången, och tilläggen körs i en egen hjälpprocess, bara medan positionsljud är på.",
     "antiCheat": "Speltillägg läser spelets minne. Vissa anti-cheat-system kan flagga detta. Stäng av tilläggen för spel med strikt anti-cheat.",
     "loading": "Letar efter speltillägg…",
     "none": "Inga speltillägg hittades. Installera Mumble eller kopiera tilläggsfiler till Mumcords tilläggsmapp.",
     "loadFailed": "Speltilläggen kunde inte listas.",
     "switchFailed": "Speltillägget kunde inte slås på eller av.",
     "version": "Version {{version}}",
-    "active": "Levererar positioner",
-    "problem": {
-      "incompatible": "Inte kompatibelt med Mumcord.",
-      "initFailed": "Kunde inte starta.",
-      "unsupported": "Inte tillgängligt på det här systemet.",
-      "failed": "Stoppades efter ett fel. Stäng av och slå på det igen för att försöka på nytt."
+    "listLabel": "Speltillägg som hittats på den här datorn",
+    "folderKind": {
+      "mumcord": "Mumcords mapp för speltillägg",
+      "userMumble": "Din Mumble-mapp",
+      "mumbleInstallation": "Mumble-installation",
+      "mumbleInstallationProtected": "Mumble-installation, skyddad"
+    },
+    "state": {
+      "deliveringPositions": "Levererar positioner",
+      "needsConfirmation": "Behöver din bekräftelse",
+      "changed": "Ändrat sedan du godkände det",
+      "incompatible": "Inkompatibelt",
+      "cannotLoad": "Kan inte läsas in",
+      "stoppedAfterCrash": "Stoppades efter en krasch",
+      "notResponding": "Svarar inte",
+      "managedElsewhere": "Hanteras under Tillägg → Mumble-tillägg"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} levererar positioner för positionsljud.",
+      "needsConfirmation": "{{name}} har aldrig körts. När du slår på det bekräftar du först dess fil.",
+      "changed": "Filen för {{name}} har ändrats sedan du bekräftade den. När du slår på det bekräftar du den nya filen.",
+      "incompatible": "{{name}} är gjort för ett tilläggsgränssnitt som Mumcord inte stöder.",
+      "cannotLoad": "{{name}} kan inte läsas in: ett bibliotek som behövs saknas, filen har fel format eller tillägget kunde inte starta.",
+      "stoppedAfterCrash": "{{name}} stoppades efter en krasch och stängdes av. Mumcord och ditt samtal fortsatte.",
+      "notResponding": "{{name}} slutade svara och avslutades. Det stängdes av.",
+      "managedElsewhere": "{{name}} är installerat som Mumble-tillägg och hanteras under Tillägg → Mumble-tillägg."
+    },
+    "updatedByInstallation": "Uppdaterat av din Mumble-installation",
+    "row": {
+      "details": "Detaljer",
+      "folder": "Mapp: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Du bekräftade den här filen.",
+      "carriedOver": "Överfört från före uppdateringen.",
+      "followedProtectedUpdate": "Uppdaterat av din Mumble-installation."
+    },
+    "consent": {
+      "title": "Slå på speltillägget \"{{id}}\"?",
+      "file": "Fil",
+      "folder": "Mapp",
+      "size": "Storlek",
+      "access": "Speltillägg är program skrivna för den officiella Mumble-klienten. De körs inte i en sandlåda: det här kan göra allt som ett program du installerar kan göra. Mumcord kör det i en separat hjälpprocess och ger det bara listan över program som körs, så att det kan hitta sitt spel och läsa din position i det.",
+      "antiCheat": "Vissa antifusksystem flaggar tillägg som läser spelens minne.",
+      "trust": "Jag litar på var den här filen kommer ifrån",
+      "turnOn": "Slå på",
+      "failed": "Speltillägget kunde inte slås på. Filen kan ha ändrats; stäng det här fönstret och försök igen."
+    },
+    "notice": {
+      "text": "Speltillägg körs nu i en egen hjälpprocess, så ett trasigt tillägg kan inte längre stänga Mumcord. Tillägg som du hade slagit på fortsätter att fungera. Nya tilläggsfiler och filer som ändras ber först om din bekräftelse.",
+      "gotIt": "Uppfattat"
+    },
+    "disabledForRun": "Mumcord startades med --no-mumble-plugins. Inget speltillägg körs i den här sessionen.",
+    "mumblePluginsHint": "Andra Mumble-tillägg, som gör mer än positionellt ljud, finns under Tillägg → Mumble-tillägg."
+  },
+  "mumblePlugins": {
+    "title": "Mumble-tillägg",
+    "description": "Program skrivna för den officiella Mumble-klienten. De körs inte i en sandlåda och har full tillgång till din dator.",
+    "allow": "Tillåt Mumble-tillägg",
+    "chip": "Inbyggd · full åtkomst",
+    "loading": "Läser in Mumble-tillägg…",
+    "loadFailed": "Mumble-tilläggen kunde inte listas.",
+    "none": "Inga Mumble-tillägg är installerade.",
+    "turnedOff": "Mumble-tillägg är avstängda.",
+    "disabledForRun": "Mumcord startades med --no-mumble-plugins. I den här körningen startas inget Mumble-tillägg, och inget kan installeras eller slås på.",
+    "listLabel": "Installerade Mumble-tillägg",
+    "install": "Installera från fil…",
+    "dropHint": "eller släpp en .mumble_plugin-fil här",
+    "dropActive": "Släpp filen här för att installera den som ett Mumble-tillägg.",
+    "pickTitle": "Installera ett Mumble-tillägg",
+    "pickFilter": "Mumble-tillägg",
+    "status": {
+      "off": "Av",
+      "starting": "Startar",
+      "running": "Körs",
+      "incompatible": "Inkompatibelt",
+      "cannotLoad": "Kan inte läsas in",
+      "stoppedAfterCrash": "Stoppades efter en krasch",
+      "notResponding": "Svarar inte",
+      "changed": "Ändrat sedan du godkände det",
+      "runningPositions": "Körs · levererar positioner",
+      "audioTooSlow": "Körs · ljudåtkomst avstängd"
+    },
+    "statusLong": {
+      "off": "Mumble-tillägget {{name}} är avstängt.",
+      "starting": "Mumble-tillägget {{name}} startar.",
+      "running": "Mumble-tillägget {{name}} körs.",
+      "incompatible": "Mumble-tillägget {{name}} är inkompatibelt: det byggdes för ett tilläggsgränssnitt som Mumcord inte erbjuder.",
+      "cannotLoad": "Mumble-tillägget {{name}} kan inte läsas in.",
+      "stoppedAfterCrash": "Mumble-tillägget {{name}} stoppades efter en krasch. Det förblir avstängt tills du slår på det igen.",
+      "notResponding": "Mumble-tillägget {{name}} svarade inte och stoppades. Det förblir avstängt tills du slår på det igen.",
+      "changed": "Filen för Mumble-tillägget {{name}} har ändrats sedan du godkände det. Det startas inte förrän du granskar och godkänner det igen.",
+      "runningPositions": "Mumble-pluginet {{name}} körs och levererar positioner.",
+      "audioTooSlow": "Ljudåtkomsten för Mumble-tillägget {{name}} stängdes av: tillägget var för långsamt. Tillägget fortsätter att köras."
+    },
+    "announce": {
+      "installed": "Mumble-tillägget {{name}} installerades. Det är avstängt.",
+      "removed": "Mumble-tillägget {{name}} togs bort."
+    },
+    "row": {
+      "details": "Detaljer",
+      "turnOnAgain": "Slå på igen",
+      "tryAgain": "Försök igen",
+      "review": "Granska och godkänn",
+      "remove": "Ta bort",
+      "author": "av {{author}}",
+      "file": "Fil {{file}} · {{size}}",
+      "audioAgain": "Slå på ljudåtkomst igen"
+    },
+    "fingerprint": {
+      "label": "Fingeravtryck",
+      "showFull": "Visa hela",
+      "showShort": "Visa kort",
+      "copy": "Kopiera",
+      "copied": "Kopierat",
+      "copyFailed": "Fingeravtrycket kunde inte kopieras."
+    },
+    "warning": {
+      "title": "Mumble-tillägg körs inte i en sandlåda",
+      "intro": "Mumble-tillägg är program skrivna för den officiella Mumble-klienten. Till skillnad från Mumcord-tillägg är de inte begränsade på något sätt: ett Mumble-tillägg kan läsa dina filer, använda internet och se vad du skriver, precis som alla andra program du installerar.",
+      "advice": "Mumcord kan inte kontrollera Mumble-tillägg och vet inte vem som har gjort dem. Installera ett Mumble-tillägg bara om du litar på dess upphovsperson och har fått det från upphovspersonens egen webbplats.",
+      "confirm": "Tillåt Mumble-tillägg"
+    },
+    "consent": {
+      "title": "Installera Mumble-tillägget ”{{name}}”?",
+      "file": "Fil",
+      "version": "Version",
+      "size": "Storlek",
+      "replaces": "Ersätter version {{version}} (fingeravtryck {{fingerprint}})",
+      "replacesUnknownVersion": "Ersätter den installerade versionen (fingeravtryck {{fingerprint}})",
+      "access": "Det här tillägget är ett program med full åtkomst till din dator och ditt konto på den. I Mumcord kan det dessutom se vem som finns på dina servrar (namn, kanaler, kommentarer).",
+      "abilities": "Det kan dessutom be om: {{abilities}}. Dessa förblir avstängda tills du slår på dem.",
+      "ability": {
+        "keyboard": "tangentbord",
+        "audio": "ljud",
+        "positional": "positionsdata",
+        "pluginMessages": "tilläggsmeddelanden",
+        "none": "inget"
+      },
+      "trust": "Jag litar på upphovspersonen till det här tillägget",
+      "install": "Installera",
+      "keepSettings": "Behåll pluginets reglage (reglage för förmågor som den gamla versionen saknade förblir av)"
+    },
+    "error": {
+      "notAllowed": "Mumble-tillägg är avstängda. Slå först på ”Tillåt Mumble-tillägg”.",
+      "disabledForRun": "Mumcord startades med --no-mumble-plugins. Starta Mumcord utan det för att använda Mumble-tillägg.",
+      "unavailable": "Mumble-tilläggen är inte redo ännu. Försök igen om en stund.",
+      "unknownPlugin": "Det här Mumble-tillägget är inte längre installerat.",
+      "unknownToken": "Den här filen väntar inte längre på ditt beslut. Välj filen igen.",
+      "notDropped": "Mumcord kan bara läsa en fil som du nyss släppte. Släpp filen igen.",
+      "unsupportedFile": "Den här filen är varken ett .mumble_plugin-paket eller ett Mumble-tilläggsbibliotek för den här datorn.",
+      "fileTooLarge": "Den här filen är för stor för ett Mumble-tillägg.",
+      "notAMumblePlugin": "Den här filen är inte ett Mumble-tillägg.",
+      "noVersionForThisComputer": "Det här tillägget har ingen version för den här datorn",
+      "invalidId": "Filnamnet kan inte användas för ett Mumble-tillägg. Byt namn på filen och försök igen.",
+      "bundleUnreadable": "Paketet för Mumble-tillägget kunde inte läsas. Det är ingen giltig .mumble_plugin-fil.",
+      "bundleTooLarge": "Paketet för Mumble-tillägget är för stort.",
+      "bundleTooManyEntries": "Paketet för Mumble-tillägget innehåller för många filer.",
+      "bundleUnsafePath": "Paketet för Mumble-tillägget avvisades: det innehåller en fil med en osäker sökväg.",
+      "bundleLink": "Paketet för Mumble-tillägget avvisades: det innehåller en länk i stället för en fil.",
+      "bundleUnpackedTooLarge": "Paketet för Mumble-tillägget är för stort när det packas upp.",
+      "bundleManifest": "Paketet för Mumble-tillägget avvisades: dess manifest saknas eller är ogiltigt.",
+      "io": "En fil för ett Mumble-tillägg kunde inte läsas eller skrivas.",
+      "internal": "Något gick fel med Mumble-tilläggen. Försök igen."
+    },
+    "permissions": {
+      "title": "Vad det här pluginet får göra via Mumcord",
+      "honest": "De här reglagen styr vad pluginet gör via Mumcord. De begränsar inte vad det kan göra på din dator.",
+      "act": "Agera åt mig",
+      "actHint": "Ändra hur du sänder, flytta personer, tysta och döva, ange din kommentar och ändra inställningar.",
+      "messages": "Pluginmeddelanden",
+      "messagesHint": "Skicka data till andra användare och ta emot deras.",
+      "keyboard": "Tangentbord",
+      "keyboardHint": "Få veta varje tangent du trycker på medan Mumcord körs.",
+      "keyboardUnavailable": "Inte tillgängligt på det här systemet",
+      "positional": "Positionsdata",
+      "positionalHint": "Läsa positionen i ett spel för positionsljud.",
+      "positionalNote": "Plugin som läser spelminne kan flaggas av vissa antifusksystem; stäng av detta för spel med strikt antifusk.",
+      "audio": "Ljudåtkomst",
+      "audioHint": "Hör din mikrofon och alla du hör, och kan ändra båda. Lägger till 10 ms fördröjning medan den är på.",
+      "audioTooSlow": "Ljudåtkomsten stängdes av: tillägget var för långsamt"
+    },
+    "update": {
+      "available": "Pluginet säger att en uppdatering finns",
+      "copy": "Kopiera adress",
+      "copied": "Kopierad",
+      "copyFailed": "Adressen kunde inte kopieras.",
+      "note": "Mumcord laddar aldrig ner uppdateringar. Skaffa den nya filen själv och installera den här."
+    },
+    "audioConfirm": {
+      "title": "Slå på ljudåtkomst för {{name}}?",
+      "text": "Det här tillägget kommer att höra din mikrofon och alla du hör, och kan ändra båda.",
+      "confirm": "Slå på ljudåtkomst"
     }
   },
   "servers": {
@@ -861,6 +1140,53 @@
     "entries": "Poster: {{count}}",
     "englishNote": "Ändringsloggen är skriven på engelska."
   },
+  "readAloud": {
+    "title": "Uppläsning",
+    "new": "Ny",
+    "intro": "Läser upp nya meddelanden och händelser med systemets talmotor. Inget lämnar din dator.",
+    "switch": "Uppläsning",
+    "checkAgain": "Kontrollera igen",
+    "unavailable": {
+      "dispatcherMissing": "Uppläsning kräver systemets talsyntestjänst (Speech Dispatcher), som inte hittades. Installera paketet speech-dispatcher och en röst (till exempel espeak-ng) och välj sedan Kontrollera igen.",
+      "dispatcherNoVoice": "Talsyntestjänsten körs men har ingen röst. Installera en röst (till exempel espeak-ng) och välj sedan Kontrollera igen.",
+      "windowsNoVoice": "Ingen röst är installerad. Lägg till en under Windows-inställningar → Tid och språk → Tal och välj sedan Kontrollera igen.",
+      "macNoVoice": "Ingen röst är tillgänglig. Lägg till en under Systeminställningar → Hjälpmedel → Talat innehåll och välj sedan Kontrollera igen.",
+      "notResponding": "Talsyntestjänsten slutade svara. Mumcord försöker igen vid nästa meddelande."
+    },
+    "whatToRead": "Vad som läses upp",
+    "channelChat": "Chatt i min kanal",
+    "privateMessages": "Privata meddelanden",
+    "mentionsOnly": "Bara meddelanden som nämner mig",
+    "mentionsOnlyHint": "Ersätter de två alternativen ovan så länge det är på",
+    "voice": "Röst",
+    "systemDefault": "Systemets standard",
+    "voiceHint": "Tillhandahålls av ditt system. Lägg till fler i systeminställningarna.",
+    "voiceMissing": "Den valda rösten är inte längre installerad. Mumcord använder systemets standard tills den är tillbaka.",
+    "voiceLanguage": "Den här rösten talar {{language}}. Meddelanden på andra språk kan låta fel.",
+    "speed": "Hastighet",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} gånger",
+    "volume": "Volym",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} procent",
+    "senderName": "Läs upp avsändarens namn först",
+    "senderNameHint": "”Alex: vi ses om fem minuter”",
+    "shortenLong": "Förkorta långa meddelanden",
+    "shortenLongHint": "Läser de första 300 tecknen och säger sedan ”och mer”",
+    "tryIt": "Prova",
+    "tryItHint": "Läser upp en exempelmening med de här inställningarna.",
+    "test": "Test",
+    "footnote": "Stör ej tystar även uppläsningen. Meddelanden från personer som du har tystat för dig själv läses aldrig upp. Ljudet spelas på systemets standardutenhet.",
+    "joins": "Någon kommer in i eller lämnar min kanal",
+    "shares": "Någon startar en skärmdelning eller watch party",
+    "systemMessages": "Server- och systemmeddelanden",
+    "notice": {
+      "global": "Uppläsning är på. Stoppa den när du vill med {{key}}.",
+      "focused": "Uppläsning är på. Stoppa den när du vill med {{key}} medan Mumcord är i förgrunden. Välj en tangent som fungerar överallt under Inställningar → Kortkommandon.",
+      "noKey": "Uppläsning är på. Välj en tangent för att stoppa den under Inställningar → Kortkommandon."
+    },
+    "screenReader": "En skärmläsare körs. Mumcord läser varje meddelande bara en gång, med rösten som väljs här."
+  },
   "dnd": {
     "title": "Stör ej",
     "label": "Stör ej",
@@ -952,6 +1278,7 @@
     },
     "mode": "När en uppdatering hittas",
     "modeHint": "Uppdateringar kontrolleras och verifieras alltid innan de installeras.",
+    "companionsHint": "På servrar du administrerar söker Mumcord också efter nya versioner av Mumbot och Mumpeer.",
     "modeAuto": "Ladda ned automatiskt",
     "modeNotify": "Endast avisera",
     "modeOff": "Av",
@@ -1116,8 +1443,12 @@
       "switchChannel": "Byt till kanal…",
       "previousChannel": "Tillbaka till föregående kanal",
       "toggleMemberColumn": "Visa / dölj medlemskolumnen",
+      "togglePositional": "Växla positionsljud",
+      "openPositionalViewer": "Öppna vyn för positionsljud",
       "openQuickSettings": "Öppna snabbinställningar",
-      "openMumcord": "Öppna Mumcord"
+      "openMumcord": "Öppna Mumcord",
+      "toggleRecording": "Starta / stoppa inspelning",
+      "stopReading": "Stoppa uppläsning"
     },
     "pushToTalkHint": "Skickar medan tangenterna hålls nere",
     "pushToTalkOff": "Används när pratläget under Röst är Push-to-talk",
@@ -1371,5 +1702,57 @@
     "linkPreviewsOnDiskHint": "Av behåller förhandsvisningar endast i minnet för den här sessionen.",
     "pluginRegistryCache": "Behåll en kopia av tilläggsregistret på disk",
     "pluginRegistryCacheHint": "Av hämtar alltid registret på nytt."
+  },
+  "recording": {
+    "defaults": "Standardvärden",
+    "mode": {
+      "label": "Läge",
+      "hint": "Används när du startar en inspelning. En fil per person ger separata spår av samma längd att redigera.",
+      "mixed": "Mixad fil",
+      "perPerson": "En fil per person"
+    },
+    "format": {
+      "label": "Format",
+      "hint": "Opus är litet; WAV är förlustfritt och stort.",
+      "opus": "Opus (litet)",
+      "wav": "WAV (förlustfritt, stort)"
+    },
+    "folder": {
+      "label": "Mapp",
+      "browse": "Bläddra…",
+      "choose": "Välj mappen för inspelningar"
+    },
+    "ask": "Fråga före varje inspelning",
+    "askHint": "Visa startdialogen varje gång",
+    "hotkey": "Kortkommando",
+    "hotkeyAction": "Starta / stoppa inspelning",
+    "hotkeyHint": "Ställ in det under Kortkommandon",
+    "noHotkey": "Inte inställt",
+    "changeHotkey": "Ändra under Kortkommandon",
+    "privacy": "Inspelningar stannar på den här datorn. Alla på servern ser en REC-markering bredvid ditt namn medan du spelar in."
+  },
+  "remoteControl": {
+    "title": "Fjärrstyrning",
+    "allow": "Tillåt fjärrstyrning",
+    "allowHint": "Låter andra program på den här datorn, som körs under ditt användarkonto, skicka kommandon till Mumcord – till exempel en genväg på skrivbordet, en knapplåda eller ett skript. Aldrig över nätverket.",
+    "microphone": "Låt fjärrkommandon öppna mikrofonen",
+    "microphoneHint": "Behövs för ”slå på mikrofonen”, ”slå på ljudet” och Push-to-talk utifrån. Utan det kan fjärrkommandon tysta dig och stänga av ljudet, men aldrig göra dig hörbar.",
+    "talkLimit": "Stoppa fjärr-Push-to-talk efter",
+    "talkLimitHint": "Skyddar dig om kommandot ”stop” aldrig kommer fram.",
+    "notice": "Visa ett meddelande när ett fjärrkommando öppnar mikrofonen",
+    "needsAllow": "Slå först på ”Tillåt fjärrstyrning”",
+    "commandLineReady": "Kommandorad: redo",
+    "commandLineUnavailable": "Kommandorad: inte tillgänglig",
+    "dbusReady": "D-Bus: redo",
+    "dbusUnavailable": "D-Bus: inte tillgänglig",
+    "docs": "Så använder du det",
+    "docsLabel": "Så använder du fjärrstyrning, öppnas i webbläsaren",
+    "seconds_one": "{{value}} sekund",
+    "seconds_other": "{{value}} sekunder",
+    "minutes_one": "{{value}} minut",
+    "minutes_other": "{{value}} minuter",
+    "noticeUnmuted": "Mikrofonen slogs på av ett fjärrkommando",
+    "noticeUndeafened": "Ljudet slogs på av ett fjärrkommando",
+    "noticeTalkLimit": "Fjärr-Push-to-talk stoppades efter {{duration}}"
   }
 }

@@ -34,8 +34,10 @@
     "suppressed": "dämpad (kan inte prata här)",
     "localMuted": "tystad för dig",
     "unregistered": "inte registrerad",
-    "prioritySpeaker": "prioriterad talare"
+    "prioritySpeaker": "prioriterad talare",
+    "recording": "spelar in"
   },
+  "recMark": "REC",
   "mumcordBadge": "Använder Mumcord",
   "botBadge": "Bot",
   "bots": {
@@ -62,7 +64,8 @@
     "nowGaming": "Spelar {{game}}",
     "weakConnection": "Svag anslutning – hög ping eller paketförlust",
     "positional": "Positionsljud aktivt",
-    "prioritySpeaker": "Prioriterad talare – hörs över alla andra"
+    "prioritySpeaker": "Prioriterad talare – hörs över alla andra",
+    "recording": "Spelar in"
   },
   "announce": {
     "joined": "{{name}} gick med i din kanal",

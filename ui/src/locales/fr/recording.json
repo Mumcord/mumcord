@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Démarrer l’enregistrement",
+    "startWithKey": "Démarrer l’enregistrement ({{key}})"
+  },
+  "menu": {
+    "start": "Démarrer l’enregistrement…",
+    "startHint": "Fichier mixé ou un fichier par personne",
+    "stop": "Arrêter l’enregistrement"
+  },
+  "notInVoice": "Rejoins un salon vocal pour enregistrer.",
+  "notAllowed": "Ce serveur n’autorise pas l’enregistrement.",
+  "lowSpace": "Pas assez d’espace libre dans le dossier des enregistrements.",
+  "folderError": "Le dossier des enregistrements est inutilisable : {{reason}}",
+  "alreadyRecording": "Un enregistrement est déjà en cours.",
+  "strip": {
+    "label": "Enregistrement",
+    "stop": "Arrêter",
+    "slowDisk": "Une partie de l’audio n’a pas pu être sauvegardée : le disque est trop lent.",
+    "reconnecting": "Reconnexion…",
+    "tooManyPeople": "Trop de personnes : seules les 32 premières sont enregistrées séparément."
+  },
+  "dialog": {
+    "title": "Enregistrer cet appel",
+    "subtitle": "L’enregistrement est sauvegardé uniquement sur cet ordinateur. Rien n’est envoyé.",
+    "formatAndFolder": "Format et dossier",
+    "visibility": "Tout le monde sur ce serveur voit un marqueur REC à côté de ton nom pendant que tu enregistres. Préviens les autres et demande leur consentement là où la loi l’exige.",
+    "cancel": "Annuler",
+    "start": "Démarrer l’enregistrement"
+  },
+  "mode": {
+    "label": "Mode d’enregistrement",
+    "mixed": "Fichier mixé",
+    "mixedHint": "Tout le monde dans un fichier, comme un enregistrement d’appel normal",
+    "perPerson": "Un fichier par personne",
+    "perPersonHint": "Pistes séparées, idéal pour monter des podcasts"
+  },
+  "format": {
+    "label": "Format",
+    "opus": "Opus (léger)",
+    "wav": "WAV (sans perte, volumineux)"
+  },
+  "size": {
+    "mixed": "Environ {{mb}} Mo par heure.",
+    "perPerson": "Environ {{mb}} Mo par heure pour chaque personne."
+  },
+  "folder": {
+    "label": "Dossier",
+    "browse": "Parcourir…",
+    "choose": "Choisir le dossier des enregistrements",
+    "useDefault": "Utiliser le dossier par défaut"
+  },
+  "notice": {
+    "title": "Avant ton premier enregistrement",
+    "local": "Les enregistrements sont sauvegardés uniquement sur cet ordinateur et ne sont jamais envoyés.",
+    "visible": "Pendant que tu enregistres, tout le monde sur ce serveur voit un marqueur REC à côté de ton nom.",
+    "consent": "Dans de nombreux pays, tu as besoin du consentement des personnes que tu enregistres, et le partage d’un enregistrement peut avoir ses propres règles. Mumcord ne peut pas te dire ce qui s’applique à toi. En cas de doute, demande à tout le monde avant de commencer.",
+    "confirm": "J’ai compris"
+  },
+  "saved": {
+    "title": "Enregistrement sauvegardé",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Sauvegardé en {{count}} parties, car les fichiers WAV sont découpés à 3,9 Go.",
+    "people": "Fichiers enregistrés : {{count}}, un par personne.",
+    "lowSpace": "L’enregistrement s’est arrêté, car le disque est presque plein. Il a été sauvegardé.",
+    "writeError": "L’enregistrement s’est arrêté : {{reason}}. La partie enregistrée jusque-là se trouve dans le dossier.",
+    "serverRefused": "Le serveur n’autorise pas l’enregistrement. L’enregistrement réalisé jusque-là a été sauvegardé.",
+    "openFolder": "Ouvrir le dossier",
+    "dismiss": "Fermer"
+  },
+  "repaired": {
+    "title": "Enregistrement réparé",
+    "text": "Un enregistrement du {{date}} avait été interrompu et a été réparé."
+  },
+  "failed": {
+    "title": "Enregistrement non démarré"
+  },
+  "announce": {
+    "started": "Enregistrement démarré",
+    "stopped": "Enregistrement arrêté. Sauvegardé dans {{folder}}."
+  }
+}

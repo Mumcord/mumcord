@@ -7,8 +7,16 @@ import { openMovePeople } from "../channels/movePeople";
 import { ChannelAudioDialog, profileKind, useChannelAudioProfile } from "../channelaudio";
 import { ClearHistoryDialog } from "../chat/history/ClearHistory";
 import { useFollowControl, type FollowControl } from "../follow";
+import {
+  EarIcon,
+  ListenLowering,
+  ListenVolume,
+  useListenControl,
+  type ListenControl,
+} from "../listen";
 import { EyeIcon } from "../follow/EyeIcon";
 import { adminEntry } from "../admin/adminMenu";
+import { serverActionItems, useServerActions } from "../contextactions";
 import { refusalText } from "../channeladmin/channelAdminModel";
 import { ChannelWindow } from "../channeladmin/ChannelWindow";
 import { DeleteChannelDialog } from "../channeladmin/DeleteChannelDialog";
@@ -54,6 +62,7 @@ export interface ChannelActions {
   /** The dialog an item opened, if any; render it next to the menu. */
   dialog: ReactNode;
   follow: FollowControl;
+  listen: ListenControl;
 }
 
 type DialogKind = "info" | "audio" | "clear" | "move" | "create" | "createTemp" | "edit" | "delete";
@@ -73,7 +82,10 @@ export function useChannelActions(
   const { t: tAdmin } = useTranslation("admin");
   const server = useServerState();
   const follow = useFollowControl(channelId);
+  const listen = useListenControl(channelId);
+  const { t: tListen } = useTranslation("listen");
   const audioKind = profileKind(useChannelAudioProfile(server.serverId, channelId));
+  const serverActions = useServerActions(server.serverId, { kind: "channel", channelId });
   const [dialog, setDialog] = useState<DialogKind | null>(() => {
     const rights = server.channels.get(channelId);
     const allowed =
@@ -253,6 +265,7 @@ export function useChannelActions(
         // The icon shows the action, like the label: an open eye to follow, a crossed one to stop.
         icon: follow.following ? <EyeOffIcon /> : <EyeIcon />,
         ...(follow.following ? { hint: t("menu.following") } : {}),
+        description: t("menu.followHint"),
         disabled: follow.busy,
         onSelect: () => {
           closeMenu(true);
@@ -260,6 +273,37 @@ export function useChannelActions(
         },
       }
     : null;
+  // Unlike the other items, Listen stays visible when it cannot be used and says why
+  // (FR-17.10, FR-17.13). The own voice channel has nothing to listen to (FR-17.1).
+  const listenUnavailable = !listen.supported
+    ? tListen("menu.tooOld")
+    : !listen.allowed && !listen.listening
+      ? tListen("menu.denied")
+      : null;
+  const listenItem: MenuItem | null =
+    connected && !listen.own
+      ? {
+          id: "listen",
+          label: listen.listening ? tListen("menu.stop") : tListen("menu.listen"),
+          icon: <EarIcon />,
+          description:
+            listenUnavailable ??
+            (listen.listening ? tListen("menu.stopHint") : tListen("menu.listenHint")),
+          disabled: listenUnavailable !== null || listen.busy,
+          // Mockup "menu variant": volume and auto-lower sit right under "Stop listening".
+          controls: listen.listening ? (
+            <>
+              <ListenVolume control={listen} inMenu />
+              <ListenLowering control={listen} inMenu />
+            </>
+          ) : undefined,
+          onSelect: () => {
+            closeMenu(true);
+            if (listen.listening) listen.stop();
+            else listen.start();
+          },
+        }
+      : null;
   const audioItem: MenuItem | null = connected
     ? {
         id: "audio",
@@ -358,6 +402,7 @@ export function useChannelActions(
   const ordered = [
     joinItem,
     followItem,
+    listenItem,
     audioItem,
     whisperItem,
     copyItem,
@@ -365,6 +410,10 @@ export function useChannelActions(
     infoItem,
     moveItem,
     clearItem,
+    // The server's own entries (spec 24): after Mumcord's items, before Admin ▸.
+    ...serverActionItems(serverActions, () => {
+      closeMenu(true);
+    }),
     admin,
   ].filter((item): item is MenuItem => item !== null);
   // "Join channel" stands apart from the rest, like in the mockup.
@@ -423,5 +472,6 @@ export function useChannelActions(
     items,
     dialog: dialogNode,
     follow,
+    listen,
   };
 }

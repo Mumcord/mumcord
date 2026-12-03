@@ -25,6 +25,12 @@ function message(id: string, body: string, sentAt: string): ChatMessage {
     body,
     dismissedPreviews: [],
     syncedFrom: null,
+    passedOn: false,
+    editedAt: null,
+    deletedAt: null,
+    quoteKeys: [],
+    pending: null,
+    reported: null,
     file: null,
   };
 }

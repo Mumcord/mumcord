@@ -15,6 +15,10 @@
 //! certificate before the login, still without a word, so that is `ServerUnreachable` too and is
 //! not retried. The assertions below describe 1.4 and 1.5; against 1.6 the last part fails.
 //!
+//! The second test is the admin's side (issue #963): what a ban covers. The server under test is
+//! the one at the v15 port, so it runs against 1.6 with `MUMCORD_PORT_BASE` set to the port of
+//! v16 (`testenv/up.sh v16`, `MUMCORD_PORT_BASE=64743`), and says which of the two it met.
+//!
 //! The quick ban covers the address every local client shares, so the list is emptied before
 //! anything is asserted: a failing assertion must not leave the test server unreachable.
 // FreeBSD: see the note on the mumbot dev-dependency in Cargo.toml.
@@ -25,11 +29,12 @@ mod common;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use mumbot::protocol::ban;
+use mumbot::protocol::{ConnectConfig, ban};
 use mumbot::{Bot, BotConfig, env};
+use mumcord_engine::banlist::{BanChange, BanSaveOutcome, BanView};
 use mumcord_engine::{
-    ConnState, Engine, EngineError, EngineEvent, ErrorKind, EventReceiver, PasswordChange,
-    SecretStore, ServerFields, ServerId,
+    BanOutcome, BanRequest, ConnState, Engine, EngineError, EngineEvent, ErrorKind, EventReceiver,
+    PasswordChange, SecretStore, ServerFields, ServerId,
 };
 
 const WAIT: Duration = Duration::from_secs(20);
@@ -254,4 +259,219 @@ async fn a_ban_is_named_only_where_the_server_names_it() {
         after_unban.is_some(),
         "without the ban the login works again"
     );
+}
+
+fn ban_request(by_cert: bool, by_ip: bool) -> BanRequest {
+    BanRequest {
+        reason: Some(REASON.into()),
+        duration_secs: 600,
+        by_cert,
+        by_ip,
+        mask: 32,
+        // The list entries are only looked at: the person stays for the next step.
+        remove_now: false,
+        force: false,
+        quick: false,
+    }
+}
+
+/// Removes every entry through the engine, which is the only admin connection in that test.
+async fn unban_all(engine: &Engine, server: ServerId) -> Vec<BanView> {
+    let entries = engine.ban_list_open(server).await.expect("ban list");
+    let changes: Vec<BanChange> = entries
+        .iter()
+        .map(|entry| BanChange::Remove {
+            key: entry.key.clone(),
+        })
+        .collect();
+    if !changes.is_empty() {
+        let saved = engine
+            .ban_list_save(server, &changes, true)
+            .await
+            .expect("save");
+        assert!(matches!(saved, BanSaveOutcome::Saved(list) if list.is_empty()));
+    }
+    entries
+}
+
+/// What a ban covers (issue #963): certificate and address or the address alone are entries in
+/// the ban list on every server; the certificate alone is the server's own ban on Mumble 1.6 and
+/// refused on older servers, and refused for a guest without a certificate everywhere.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs testenv v15 or v16 (MUMCORD_LIVE=1)"]
+async fn a_ban_covers_what_the_admin_chose() {
+    if !live() {
+        return;
+    }
+    // SAFETY: set before any audio thread exists; tests run with --test-threads=1.
+    unsafe { std::env::set_var("MUMCORD_AUDIO_BACKEND", "null") };
+    let dir = work_dir("engine-live-ban-targets");
+    let port = common::v15();
+    {
+        let admin = Bot::connect(BotConfig::superuser(port))
+            .await
+            .expect("SuperUser bot (SUPERUSER_PASSWORD in testenv/.env)");
+        save_bans(&admin, &[]).await;
+        admin.disconnect().await.expect("disconnect");
+    }
+
+    // The engine is the admin here: SuperUser holds the Ban right in the root channel.
+    let (engine, mut rx) = Engine::new(
+        &dir.join("data"),
+        SecretStore::in_memory(),
+        tokio::runtime::Handle::current(),
+    )
+    .expect("engine");
+    engine
+        .identity_create("admin".into(), None)
+        .await
+        .expect("identity");
+    let server = engine
+        .server_add(ServerFields {
+            label: "ban targets".into(),
+            address: env::HOST.into(),
+            port,
+            username: "SuperUser".into(),
+            password: PasswordChange::Set(
+                env::testenv_var("SUPERUSER_PASSWORD").expect("SUPERUSER_PASSWORD"),
+            ),
+        })
+        .await
+        .expect("server")
+        .id;
+    connect(&engine, &mut rx, server)
+        .await
+        .expect("SuperUser login");
+
+    let member_name = unique("mc-ban-member");
+    let member = Bot::connect(BotConfig {
+        data_dir: Some(dir.join("certs")),
+        ..BotConfig::new(&member_name, port)
+    })
+    .await
+    .expect("member");
+    let member_session = member.own_user().expect("member session").session;
+    // A guest without a certificate: a plain protocol connection with no identity.
+    let guest = mumbot::protocol::connect(ConnectConfig {
+        host: env::HOST.into(),
+        port,
+        username: unique("mc-ban-guest"),
+        password: env::testenv_var("SERVER_PASSWORD"),
+        tokens: Vec::new(),
+        identity: None,
+        verify_cert: std::sync::Arc::new(|_| true),
+        login_timeout: WAIT,
+    })
+    .await
+    .expect("guest");
+    let guest_session = guest
+        .handle
+        .with_state(|state| state.session)
+        .expect("guest session");
+    tokio::time::sleep(Duration::from_millis(500)).await;
+
+    let target = engine
+        .admin_target(server, member_session)
+        .await
+        .expect("member facts");
+    let member_hash = target.cert_hash.clone().expect("the member's certificate");
+    let guest_target = engine
+        .admin_target(server, guest_session)
+        .await
+        .expect("guest facts");
+    assert!(guest_target.cert_hash.is_none(), "the guest has no hash");
+    eprintln!("the server splits ban targets: {}", target.cert_only_ban);
+
+    // Certificate and address, then the address alone: one list entry each.
+    let both = engine
+        .ban_person(server, member_session, &ban_request(true, true))
+        .await;
+    let after_both = unban_all(&engine, server).await;
+    let ip_only = engine
+        .ban_person(server, member_session, &ban_request(false, true))
+        .await;
+    let after_ip_only = unban_all(&engine, server).await;
+
+    // The certificate alone, first for the guest, then for the member.
+    let guest_cert_only = engine
+        .ban_person(server, guest_session, &ban_request(true, false))
+        .await;
+    let after_guest = unban_all(&engine, server).await;
+    let cert_only = engine
+        .ban_person(server, member_session, &ban_request(true, false))
+        .await;
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    let member_stayed = member.own_user().is_ok()
+        && engine
+            .admin_target(server, member_session)
+            .await
+            .is_ok_and(|view| view.cert_hash.is_some());
+    // With the entry in place: the same certificate, and another one from the same address.
+    let same_certificate = Bot::connect(BotConfig {
+        data_dir: Some(dir.join("certs")),
+        timeout: Duration::from_secs(5),
+        ..BotConfig::new(&member_name, port)
+    })
+    .await;
+    let other_certificate = Bot::connect(BotConfig {
+        data_dir: Some(dir.join("certs")),
+        timeout: Duration::from_secs(5),
+        ..BotConfig::new(&unique("mc-ban-other"), port)
+    })
+    .await;
+    let after_cert_only = unban_all(&engine, server).await;
+    engine.disconnect(server);
+
+    assert!(matches!(both, Ok(BanOutcome::Saved { removed: false, .. })));
+    assert_eq!(after_both.len(), 1, "one entry for certificate and address");
+    assert_eq!(
+        after_both[0].cert_hash.as_deref(),
+        Some(member_hash.as_str())
+    );
+    assert_eq!(after_both[0].mask, 32);
+    assert!(matches!(
+        ip_only,
+        Ok(BanOutcome::Saved { removed: false, .. })
+    ));
+    assert_eq!(after_ip_only.len(), 1, "one entry for the address alone");
+    assert!(
+        after_ip_only[0]
+            .cert_hash
+            .as_deref()
+            .is_none_or(str::is_empty),
+        "the address entry names no certificate"
+    );
+
+    let refused = guest_cert_only.expect_err("no certificate ban for a guest without one");
+    assert_eq!(refused.kind, ErrorKind::InvalidInput);
+    assert!(after_guest.is_empty(), "nothing was written for the guest");
+
+    if target.cert_only_ban {
+        assert!(matches!(cert_only, Ok(BanOutcome::QuickBanned)));
+        assert!(!member_stayed, "the server's own ban removes the person");
+        assert_eq!(after_cert_only.len(), 1, "one entry for the certificate");
+        assert_eq!(
+            after_cert_only[0].cert_hash.as_deref(),
+            Some(member_hash.as_str())
+        );
+        assert!(
+            same_certificate.is_err(),
+            "the banned certificate does not get in"
+        );
+        assert!(
+            other_certificate.is_ok(),
+            "the address is not banned: another certificate gets in from it"
+        );
+        // Mumble 1.6.1001 reports arbitrary values here, which the window must not show.
+        eprintln!(
+            "prefix length of the certificate entry in range: {}",
+            after_cert_only[0].mask <= 128
+        );
+    } else {
+        let refused = cert_only.expect_err("an older server cannot ban the certificate alone");
+        assert_eq!(refused.kind, ErrorKind::InvalidInput);
+        assert!(member_stayed, "nothing was sent, the person stays");
+        assert!(after_cert_only.is_empty(), "nothing was written");
+        assert!(same_certificate.is_ok() && other_certificate.is_ok());
+    }
 }

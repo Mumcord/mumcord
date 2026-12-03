@@ -22,6 +22,7 @@ Not covered, because we do not maintain it:
 - **The Mumble server and the original Mumble client.** Report these to the [Mumble project](https://github.com/mumble-voip/mumble/security).
 - **Mumble servers run by other people.** Report problems to the server's operator.
 - **Plugins from other authors.** Report these to the plugin's author. A plugin that breaks out of Mumcord's plugin sandbox or gets around its permissions is a vulnerability in Mumcord and is covered.
+- **What a Mumble plugin does with the user's computer.** Mumble plugins (programs written for the official Mumble client, [docs/mumble-plugins.md](docs/mumble-plugins.md)) are not sandboxed by design: one that the user installed and approved has the user's full rights, and Mumcord says so before every install. The separate helper process they run in protects Mumcord from crashes and keeps Mumcord's secrets out of the plugin's memory; it is not a security boundary against the plugin. Covered are the promises Mumcord does make, see below.
 - **Third-party libraries.** Report these to the library's maintainers. If the problem can be exploited through Mumcord software, please tell us too, so that we can update or work around it.
 
 ## Supported versions
@@ -91,10 +92,14 @@ Examples of problems we want to hear about:
 - content from a server or another user (names, comments, chat messages, images, links) that runs code, reads local files or takes over the user interface,
 - weaknesses in TLS or server certificate checks, or a way to read or misuse a user's client certificate (it is their identity),
 - a plugin that escapes its sandbox or uses abilities it was not granted,
+- a Mumble plugin file that runs before the user approved exactly that file, or after it was changed; a file (for example a crafted `.mumble_plugin` bundle) that harms Mumcord while it is only being inspected; a Mumble plugin's helper process that crashes or stalls Mumcord, or that receives the client certificate, passwords, tokens or chat contents,
 - a way to make the updater, an installer or the plugin registry deliver software that we did not publish, or to get past signature or checksum checks,
 - a way to use the relay server without being a verified user, to read other users' traffic through it, or to learn an IP address it is meant to hide,
 - personal data, chat contents, audio or secrets that end up in logs, crash reports or on the network without the user's consent,
-- secrets or signing material exposed in a repository, a build log or a release.
+- secrets or signing material exposed in a repository, a build log or a release,
+- a way for another user of the same computer, or for anyone over the network, to send remote-control commands (`mumcord rpc …` or the D-Bus interface `app.mumcord.client.RemoteControl`) to a user's Mumcord; a remote command that opens the microphone although "Allow remote commands to open the microphone" is off; a remote push-to-talk that outlives its safety limit; or a remote command that returns names, chat, addresses or secrets.
+
+Remote control trusts exactly one party: programs running as the same user on the same computer, and only after the user turned it on (it is off by default). Its control socket or named pipe is reachable by that user only and Mumcord checks the caller's user again on every connection; on Linux and FreeBSD its D-Bus name lives on the user's session bus only (never the system bus, never a session bus reached over TCP) and every D-Bus call is checked to come from the same user. It never listens on a network port.
 
 Usually not a vulnerability: problems that need an attacker who already controls the user's computer or account, missing hardening without a way to exploit it, and reports from automated scanners without a working example. Ordinary bugs and crashes without a security impact belong in the public issue tracker.
 

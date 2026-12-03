@@ -14,6 +14,8 @@ use std::sync::{Arc, Mutex, PoisonError, Weak};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
+use mumcord_codec::recording::RecordTap;
+
 use bytes::Bytes;
 use mumble_client_protocol::{OutgoingAudio, VoiceTransport};
 use mumcord_audio::codec::{
@@ -37,9 +39,11 @@ use tokio::runtime::Handle as Runtime;
 use tokio::task::JoinHandle as TaskHandle;
 
 use crate::audio_rating::HealthHistory;
+use crate::echo_reference::{EchoReferenceShared, EchoReferenceSupervisor, OutputRoute};
 #[cfg(feature = "positional")]
 use crate::positional::PositionalShared;
 use crate::screen_share::sound::ShareSoundHub;
+use crate::session::EchoCancellationMode;
 use crate::session::batch::TalkBatch;
 use crate::session::{
     AudioDeviceList, AudioDeviceView, EngineError, EngineEvent, EngineResult, Events,
@@ -49,6 +53,11 @@ use crate::session::{
 // The encoder caps every packet at the audio crate's budget; it must be the one the protocol
 // crate derives from Mumble's voice packet limit, or packets would be dropped (issue #7).
 const _: () = assert!(MAX_VOICE_PAYLOAD_BYTES == mumble_client_protocol::MAX_VOICE_PAYLOAD);
+
+/// Room for tap changes queued for the capture thread (start, stop, a restart in between).
+const MIC_RECORD_HANDOFF: usize = 4;
+/// Source key of the own microphone on the recording timeline; never a server session.
+pub(crate) const MIC_RECORD_SESSION: u32 = u32::MAX;
 
 const METER_INTERVAL: Duration = Duration::from_millis(50);
 /// Shortest time between two notices that noise suppression fell back. Under lasting load it
@@ -131,6 +140,10 @@ pub(crate) struct Audio {
     /// `None` while lent to a voice pipeline or the mic test.
     source: Option<FrameSource>,
     sink: SharedSink,
+    /// Which output device plays, for the capture of the system echo reference.
+    route: Arc<OutputRoute>,
+    /// Who cancels echo on this backend: the system does where the app supplies the audio.
+    echo: EchoCancellationMode,
 }
 
 impl Audio {
@@ -140,6 +153,11 @@ impl Audio {
         output: Option<String>,
         events: Events,
     ) -> EngineResult<Self> {
+        let echo = match backend {
+            Ok(BackendKind::External(_)) => EchoCancellationMode::System,
+            _ => EchoCancellationMode::Engine,
+        };
+        let route = Arc::new(OutputRoute::new(output.clone()));
         let handles = backend
             .and_then(|kind| AudioIo::start_with(kind, input, output))
             .map_err(|e| EngineError::internal(format!("audio: {e}")))?;
@@ -148,7 +166,10 @@ impl Audio {
         let device_events = handles.events;
         std::thread::Builder::new()
             .name("mumcord-devices".into())
-            .spawn(move || forward_device_events(&device_events, &weak, &events))
+            .spawn({
+                let route = route.clone();
+                move || forward_device_events(&device_events, &weak, &events, &route)
+            })
             .map_err(|e| EngineError::internal(format!("device thread: {e}")))?;
         Ok(Self {
             io,
@@ -157,6 +178,8 @@ impl Audio {
                 sink: Arc::new(Mutex::new(Some(handles.sink))),
                 volume: Arc::new(AtomicU32::new(1.0f32.to_bits())),
             },
+            route,
+            echo,
         })
     }
 
@@ -167,6 +190,7 @@ impl Audio {
     pub fn set_devices(&self, input: Option<String>, output: Option<String>) -> EngineResult<()> {
         let err = |e| EngineError::internal(format!("audio: {e}"));
         self.io.set_input_device(input).map_err(err)?;
+        self.route.set_chosen(output.clone());
         self.io.set_output_device(output).map_err(err)
     }
 
@@ -270,6 +294,7 @@ fn forward_device_events(
     rx: &std::sync::mpsc::Receiver<DeviceEvent>,
     io: &Weak<AudioIo>,
     events: &Events,
+    route: &OutputRoute,
 ) {
     // Whether each direction is already known to run on the fallback, so the notice is sent once.
     let (mut input_fallback, mut output_fallback) = (false, false);
@@ -289,6 +314,9 @@ fn forward_device_events(
             } => {
                 tracing::info!(?direction, fallback, "audio stream active");
                 let input = direction == Direction::Input;
+                if !input {
+                    route.set_fallback(fallback);
+                }
                 let known = if input {
                     &mut input_fallback
                 } else {
@@ -333,6 +361,13 @@ pub(crate) struct VoiceShared {
     pub share_sound: ShareSoundHub,
     /// Level of watched screen shares' sound, kept across pipelines (auto-ducking, FR-2.76).
     pub share_gain: Arc<ShareGain>,
+    /// Level auto-lowered listened channels drop to, kept across pipelines (FR-17.24).
+    pub listen_duck: Arc<ShareGain>,
+    /// How the capture of the system echo reference is doing (specs/20).
+    pub echo_reference: Arc<EchoReferenceShared>,
+    /// The Mumble plugins with "Audio access" (spec 19, phase C), for the voice threads.
+    #[cfg(feature = "mumble-plugins")]
+    pub plugin_audio: Arc<mumcord_mumble_plugins::audio::AudioHub>,
 }
 
 impl VoiceShared {
@@ -365,6 +400,10 @@ impl Default for VoiceShared {
             positional: Arc::default(),
             share_sound: ShareSoundHub::default(),
             share_gain: Arc::default(),
+            listen_duck: Arc::default(),
+            echo_reference: Arc::default(),
+            #[cfg(feature = "mumble-plugins")]
+            plugin_audio: Arc::default(),
         }
     }
 }
@@ -415,6 +454,9 @@ pub(crate) struct VoicePipeline {
     playback: Playback,
     stop: Arc<AtomicBool>,
     capture: Option<JoinHandle<FrameSource>>,
+    /// Keeps the capture of the system echo reference running; `None` if its thread did not
+    /// start, which only leaves the playback reference.
+    _echo_reference: Option<EchoReferenceSupervisor>,
     talk_task: TaskHandle<()>,
     sounds: Arc<crate::sounds::SoundHub>,
     shared: Arc<VoiceShared>,
@@ -424,6 +466,8 @@ pub(crate) struct VoicePipeline {
     /// Low-latency mode of the playback side, as last sent to the mixer thread.
     low_latency: bool,
     queue_target_ms: u32,
+    /// Hands recording taps to the capture thread.
+    mic_record: rtrb::Producer<Option<RecordTap>>,
 }
 
 impl VoicePipeline {
@@ -445,6 +489,9 @@ impl VoicePipeline {
         let io_base = audio.io().stats();
         shared.realtime_threads.store(0, Ordering::Relaxed);
         let (mut echo_producer, echo_consumer) = echo_reference();
+        // The second reference: what the whole output device plays (specs/20). Its ring exists
+        // for every pipeline; whether a capture feeds it is the supervisor's business.
+        let (system_producer, system_consumer) = echo_reference();
         let config = PlaybackConfig {
             far_end_tap: Some(Box::new(move |frame: &Frame| {
                 // A full reference queue only degrades echo cancellation briefly.
@@ -455,10 +502,13 @@ impl VoicePipeline {
             #[cfg(not(feature = "positional"))]
             listener: None,
             share_gain: shared.share_gain.clone(),
+            listen_duck: shared.listen_duck.clone(),
             on_thread_start: Some({
                 let shared = shared.clone();
                 Box::new(move || Box::new(realtime("playback", &shared)))
             }),
+            #[cfg(feature = "mumble-plugins")]
+            mix_hook: Some(Box::new(PluginMix(shared.plugin_audio.mix_tap()))),
             ..PlaybackConfig::default()
         };
         let (mut playback, ports) = match Playback::start(audio.sink.clone(), config) {
@@ -472,6 +522,8 @@ impl VoicePipeline {
         let low_latency = controls.low_latency() && playback.set_low_latency(true);
 
         let stop = Arc::new(AtomicBool::new(false));
+        // Hands the microphone's recording tap to the capture thread without a lock.
+        let (mic_record, mic_record_rx) = rtrb::RingBuffer::new(MIC_RECORD_HANDOFF);
         let capture = {
             let stop = stop.clone();
             let controls = controls.clone();
@@ -479,10 +531,26 @@ impl VoicePipeline {
             std::thread::Builder::new()
                 .name("mumcord-capture".into())
                 .spawn(move || {
-                    capture_loop(source, controls, echo_consumer, &transport, &shared, &stop)
+                    let references = (echo_consumer, system_consumer);
+                    let io = CaptureIo {
+                        references,
+                        transport: &transport,
+                        record: mic_record_rx,
+                    };
+                    capture_loop(source, controls, io, &shared, &stop)
                 })
                 .map_err(|e| EngineError::internal(format!("capture thread: {e}")))?
         };
+        let echo_reference = EchoReferenceSupervisor::start(
+            system_producer,
+            controls.clone(),
+            audio.route.clone(),
+            shared.echo_reference.clone(),
+            audio.echo,
+            events.clone(),
+        )
+        .map_err(|e| tracing::error!(error = %e, "echo reference control thread not started"))
+        .ok();
 
         // Notification sounds (B26) go through the mixer's mix-in port while this pipeline lives.
         let sounds = events.sounds().clone();
@@ -544,6 +612,7 @@ impl VoicePipeline {
                 playback,
                 stop,
                 capture: Some(capture),
+                _echo_reference: echo_reference,
                 talk_task,
                 sounds,
                 shared: pipeline_shared,
@@ -551,6 +620,7 @@ impl VoicePipeline {
                 health: HealthHistory::new(Instant::now()),
                 low_latency,
                 queue_target_ms: PlaybackConfig::default().target_queue_ms,
+                mic_record,
             },
             ports.packets,
         ))
@@ -611,6 +681,22 @@ impl VoicePipeline {
         }
     }
 
+    /// Gain for a person's voice that arrives only through channel listening (spec 17).
+    /// Returns `false` if the command did not fit; the caller sends it again.
+    /// With `lower` the voice also drops while the own channel talks (FR-17.24).
+    pub fn apply_listen_gain(&mut self, session: u32, gain: f32, lower: bool) -> bool {
+        self.playback.set_listen_gain(session, gain, lower)
+    }
+
+    /// Starts (`Some((voices, microphone))`) or stops (`None`) handing audio to a recording.
+    /// Returns `false` if a command did not fit.
+    pub fn set_record_taps(&mut self, taps: Option<(RecordTap, RecordTap)>) -> bool {
+        let (voices, mic) = taps.map_or((None, None), |(v, m)| (Some(v), Some(m)));
+        let voices_sent = self.playback.set_record_tap(voices);
+        let mic_sent = self.mic_record.push(mic).is_ok();
+        voices_sent && mic_sent
+    }
+
     pub fn forget(&mut self, session: u32) {
         let _ = self.playback.forget_speaker(session);
     }
@@ -638,14 +724,26 @@ impl Drop for VoicePipeline {
     }
 }
 
+/// What the capture thread exchanges with others besides the microphone.
+struct CaptureIo<'a> {
+    references: (EchoRefConsumer, EchoRefConsumer),
+    transport: &'a VoiceTransport,
+    record: rtrb::Consumer<Option<RecordTap>>,
+}
+
 fn capture_loop(
     mut source: FrameSource,
     controls: Arc<DspControls>,
-    echo: EchoRefConsumer,
-    transport: &VoiceTransport,
+    io: CaptureIo<'_>,
     shared: &VoiceShared,
     stop: &AtomicBool,
 ) -> FrameSource {
+    let CaptureIo {
+        references: (echo, system_echo),
+        transport,
+        record: mut record_handoff,
+    } = io;
+    let mut record: Option<RecordTap> = None;
     let mut bitrate = shared.bitrate_bps.load(Ordering::Relaxed);
     let mut loss = shared.loss_percent.load(Ordering::Relaxed);
     let mut encoders = match SendEncoders::new(bitrate as i32) {
@@ -656,7 +754,11 @@ fn capture_loop(
         }
     };
     let mut music = false;
-    let mut chain = DspChain::new(controls.clone(), echo);
+    // Mumble plugins with "Audio access" get the microphone after Mumcord's own processing
+    // (spec 19, FR-19.51a); without one the frame passes untouched.
+    #[cfg(feature = "mumble-plugins")]
+    let mut plugins = shared.plugin_audio.input_tap();
+    let mut chain = DspChain::new(controls.clone(), echo).with_system_reference(system_echo);
     let mut input: Frame = [0.0; FRAME_SAMPLES];
     let mut output: Frame = [0.0; FRAME_SAMPLES];
     let silence: Frame = [0.0; FRAME_SAMPLES];
@@ -711,9 +813,29 @@ fn capture_loop(
         }
 
         let gate = chain.process(&input, &mut output);
+        // A plugin returns the previous frame; its gate decision travels with it.
+        #[cfg(feature = "mumble-plugins")]
+        let gate = if plugins.process(&mut output, gate == Gate::Open) {
+            Gate::Open
+        } else {
+            Gate::Closed
+        };
         // Holding a whisper target transmits like push-to-talk, in either talk mode.
         let target = controls.voice_target();
         let open = (gate == Gate::Open || target != 0) && !shared.muted.load(Ordering::Relaxed);
+        // A replaced tap is only released here: the writer still holds the queue, so no memory
+        // is freed on this thread.
+        while let Ok(tap) = record_handoff.pop() {
+            record = tap;
+        }
+        // The own voice is recorded as the channel hears it: only while it is sent there, never
+        // a whisper or shout (FR-26.9, FR-26.10).
+        if open
+            && target == 0
+            && let Some(tap) = record.as_mut()
+        {
+            tap.push(MIC_RECORD_SESSION, Instant::now(), &output);
+        }
         if capture_frame_late(queued, open || sending) {
             shared.capture_late_frames.fetch_add(1, Ordering::Relaxed);
         }
@@ -752,6 +874,36 @@ fn capture_loop(
     }
     source
 }
+
+/// The Mumble plugins' view of every mixed frame (spec 19, FR-19.51a).
+#[cfg(feature = "mumble-plugins")]
+struct PluginMix(mumcord_mumble_plugins::audio::MixTap);
+
+#[cfg(feature = "mumble-plugins")]
+impl mumcord_audio::mixer::MixHook for PluginMix {
+    fn begin(&mut self) {
+        self.0.begin();
+    }
+
+    fn source(&mut self, slot: usize, session: u32, frame: &mut Frame) {
+        self.0.source(slot, session, frame);
+    }
+
+    fn end(&mut self) {
+        self.0.end();
+    }
+
+    fn output(&mut self, left: &mut Frame, right: &mut Frame) {
+        self.0.output(left, right);
+    }
+}
+
+// Every voice the mixer can hold fits into a batch of the sources lane.
+#[cfg(feature = "mumble-plugins")]
+const _: () = assert!(
+    mumcord_audio::mixer::MAX_SPEAKERS <= mumcord_mumble_plugins::audio::MAX_SOURCES
+        && FRAME_SAMPLES == mumcord_mumble_plugins::audio::FRAME_SAMPLES
+);
 
 /// The send encoders of both modes (issue #156): 20 ms VoIP packets normally, 10 ms
 /// restricted-low-delay packets in low-latency mode. Both exist from the start because libopus
@@ -851,7 +1003,10 @@ pub(crate) fn playback_packet(
         packet.via_listener,
         Instant::now(),
     )
-    .map(|p| p.with_position(packet.positional))
+    .map(|p| {
+        p.with_position(packet.positional)
+            .with_whisper(packet.whisper.is_some())
+    })
 }
 
 /// Starts a mic test on the devices of `audio` (they must not be lent to a pipeline).

@@ -158,6 +158,49 @@ describe("mock engine", () => {
     expect(await api.historyLoad(1, { kind: "channel", channelId: 1 }, null, 50)).toEqual([sent]);
   });
 
+  it("edits and deletes own stored messages, pending while not connected", async () => {
+    const api = await connected();
+    const lobby = { kind: "channel", channelId: 1 } as const;
+    const changes = record(api, "messageChanged");
+    const sent = await api.sendChannelMessage(1, 1, "helo");
+    const edited = await api.editMessage(1, sent.id, "hello", "helo");
+    expect(edited).toMatchObject({ messageId: sent.id, body: "hello", pending: null });
+    expect(edited.editedAt).not.toBeNull();
+    expect(edited.quoteKeys).toEqual(
+      await api.quoteKeys(1, lobby, [{ name: sent.senderName, snippet: "helo" }]),
+    );
+    expect(changes.at(-1)?.change).toEqual(edited);
+    // Unchanged text: nothing happens.
+    await api.editMessage(1, sent.id, "hello", null);
+    expect(changes).toHaveLength(1);
+    await expectCode(api.editMessage(1, sent.id, " ", null), "invalidInput");
+    await expectCode(api.editMessage(1, "nope", "x", null), "notFound");
+    await expectCode(api.messageChangeRetry(1, sent.id), "notFound");
+
+    const other = await api.sendChannelMessage(1, 1, "second");
+    await api.disconnect(1);
+    const waiting = await api.editMessage(1, sent.id, "hello!", null);
+    expect(waiting.body).toBe("hello!");
+    expect(waiting.pending).toEqual({ kind: "edit", state: "waiting", error: null });
+    await expectCode(api.messageChangeRetry(1, sent.id), "notConnected");
+    const discarded = await api.messageChangeDiscard(1, sent.id);
+    expect(discarded).toMatchObject({ body: "hello", pending: null });
+
+    const deleted = await api.deleteMessage(1, other.id, "second");
+    expect(deleted.body).toBe("");
+    expect(deleted.deletedAt).not.toBeNull();
+    expect(deleted.pending).toEqual({ kind: "delete", state: "waiting", error: null });
+    await expectCode(api.messageChangeDiscard(1, other.id), "invalidInput");
+    await expectCode(api.editMessage(1, other.id, "back", null), "invalidInput");
+    await api.connect(1, null, null);
+    expect((await api.messageChangeRetry(1, other.id)).pending).toBeNull();
+    const stored = await api.historyLoad(1, lobby, null, 50);
+    expect(stored.map((m) => [m.body, m.deletedAt !== null])).toEqual([
+      ["hello", false],
+      ["", true],
+    ]);
+  });
+
   it("follows channels up to the listener limit and counts unread messages", async () => {
     const api = createMockApi({ maxListeners: 1 });
     await api.connect(1, null, null);

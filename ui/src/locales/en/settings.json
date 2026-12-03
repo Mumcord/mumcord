@@ -18,7 +18,8 @@
     "hotkeys": "Hotkeys",
     "plugins": "Plugins",
     "screenSharing": "Screen sharing",
-    "camera": "Camera"
+    "camera": "Camera",
+    "recording": "Recording"
   },
   "sectionDescriptions": {
     "general": "Startup, language, updates and accessibility.",
@@ -33,7 +34,8 @@
     "about": "Version, support and the setup wizard.",
     "plugins": "Plugins run in a sandbox and only get what you allow. They never see your audio, files or certificate.",
     "screenSharing": "Quality, codec and hardware for sharing your screen. Viewers always see what you pick before you start.",
-    "camera": "Your camera, background effects and how you see other people's cameras. Camera sharing needs a server with a mumpeer relay."
+    "camera": "Your camera, background effects and how you see other people's cameras. Camera sharing needs a server with a mumpeer relay.",
+    "recording": "Defaults for recording calls on this computer."
   },
   "breadcrumb": "Settings / {{section}}",
   "moreInfo": "More information: {{topic}}",
@@ -53,7 +55,11 @@
     "fileSharing": "files send receive download save folder attachment zip",
     "screenSharing": "screen share quality resolution fps codec AV1 VP9 encoder graphics card",
     "camera": "webcam video background blur virtual background mirror self-view",
-    "localMutes": "mute local mute forget startup start"
+    "localMutes": "mute local mute forget startup start",
+    "echoReference": "echo music speakers other apps system sound loopback",
+    "recording": "record recording call podcast save audio file opus wav",
+    "readAloud": "read aloud speech text to speech TTS voice screen reader",
+    "remoteControl": "remote control command line rpc script Stream Deck"
   },
   "search": {
     "label": "Search settings",
@@ -183,6 +189,9 @@
     "duckingHint": "The watch-party video and screen-share sound get quieter while someone in your voice channel talks.",
     "duckingLevel": "Lowered volume",
     "duckingLevelValue": "{{percent}} %",
+    "listenedChannels": "Listened channels",
+    "listenLevel": "Level while my channel talks",
+    "listenLevelHint": "Channels you listen to with \"Lower while my channel talks\" switched on drop to this share of their own volume.",
     "lowLatency": "Low-latency mode",
     "lowLatencyHint": "For playing music together in real time",
     "lowLatencyWarningTitle": "Trades robustness for speed",
@@ -235,6 +244,20 @@
     "detectorHint": "Voice activation detects speech with the RNNoise model; it does not change your audio.",
     "echoCancellation": "Echo cancellation",
     "echoCancellationHint": "Stops others from hearing themselves when you use speakers.",
+    "echoReference": "Also remove other apps' sound",
+    "echoReferenceHint": "Keeps music, videos and games that play through your speakers out of your microphone. Mumcord listens to your computer's sound only to subtract it. It is never sent, recorded or stored. Not needed with headphones.",
+    "echoReferenceStatus": {
+      "active": "Active",
+      "startsOnConnect": "Starts when you connect",
+      "fallback": "Not working right now. Only Mumcord's own sound is removed. Mumcord keeps trying.",
+      "permissionNeeded": "macOS has not allowed this yet.",
+      "needsEchoCancellation": "Needs echo cancellation.",
+      "lowLatency": "Not available in low-latency mode.",
+      "noPipewire": "Needs PipeWire. With headphones you do not need this.",
+      "osTooOld": "Needs macOS 14.2 or newer. With headphones you do not need this.",
+      "freebsd": "Not available on FreeBSD. With headphones you do not need this.",
+      "unsupported": "Not available on this system yet. With headphones you do not need this."
+    },
     "autoGain": "Automatic volume",
     "connecting": "Connecting",
     "connectMuted": "Connect muted until I join a channel",
@@ -317,7 +340,8 @@
       "savedStatus": "Saved.",
       "nameMissing": "Give the target a name.",
       "receiversMissing": "Pick at least one person or a channel."
-    }
+    },
+    "useRemoteControl": "Your desktop does not offer global shortcuts to applications. You can bind a desktop shortcut to Mumcord's remote control instead."
   },
   "history": {
     "title": "Message history",
@@ -430,7 +454,9 @@
     "announcements": "Screen reader announcements",
     "announcementsHint": "Your screen reader reads out events such as people joining, leaving or starting to talk.",
     "skipLinks": "Skip links",
-    "skipLinksHint": "Links at the start of the window that jump straight to the chat or the channel list when you press Tab."
+    "skipLinksHint": "Links at the start of the window that jump straight to the chat or the channel list when you press Tab.",
+    "readAloud": "Read aloud — Mumcord can read messages and events with a system voice.",
+    "openReadAloud": "Open Read aloud settings"
   },
   "language": {
     "title": "Language",
@@ -677,23 +703,276 @@
     "sourceGame": "Positions from: {{source}} – {{game}}",
     "source": "Positions from: {{source}}",
     "none": "No game detected",
-    "betaHint": "Results depend on the game and its plugin support."
+    "betaHint": "Results depend on the game and its plugin support.",
+    "showViewer": "Show viewer",
+    "changeHotkey": "Change…",
+    "announceOn": "Positional audio on",
+    "announceOff": "Positional audio off",
+    "viewer": {
+      "title": "Positional audio",
+      "close": "Close viewer",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "Nearby · {{inRange}} of {{total}} in range",
+      "direction": {
+        "ahead": "ahead",
+        "aheadRight": "ahead right",
+        "right": "right",
+        "behindRight": "behind right",
+        "behind": "behind",
+        "behindLeft": "behind left",
+        "left": "left",
+        "aheadLeft": "ahead left"
+      },
+      "height": {
+        "above": "{{direction}}, above",
+        "below": "{{direction}}, below"
+      },
+      "talking": "Talking · {{direction}}",
+      "stale": "{{direction}} · Last heard {{seconds}} s ago",
+      "outOfRange": "Out of range",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "You",
+      "front": "Front",
+      "orientation": "Map orientation",
+      "facingUp": "Facing up",
+      "northUp": "North up",
+      "range": "Range: full volume to {{min}} m, silent beyond {{max}} m",
+      "legendCone": "Cone = your view",
+      "legendRing": "Ring = talking",
+      "off": "Positional audio is off",
+      "turnOn": "Turn on",
+      "waiting": "Waiting for a game with Mumble Link",
+      "waitingHint": "Start a game that supports Mumble Link or a Mumble game plugin. Positions show up here as soon as it shares them.",
+      "gamePlugins": "Game plugins…",
+      "learnGames": "Learn which games work",
+      "nobody": "Nobody nearby has a position yet. Positions of others arrive while they talk.",
+      "notConnected": "Not connected to a voice server.",
+      "mapSummary_one": "Map of {{count}} person around you. The list has the same information.",
+      "mapSummary_other": "Map of {{count}} people around you. The list has the same information.",
+      "details": {
+        "title": "Details",
+        "avatarPosition": "Your position",
+        "avatarDirection": "Your direction",
+        "cameraPosition": "Camera position",
+        "cameraDirection": "Camera direction",
+        "context": "Game context",
+        "identity": "Game identity"
+      },
+      "a11y": {
+        "talking": "talking",
+        "metres_one": "{{count}} metre",
+        "metres_other": "{{count}} metres",
+        "underOneMetre": "less than 1 metre",
+        "stale_one": "last heard {{count}} second ago",
+        "stale_other": "last heard {{count}} seconds ago",
+        "outOfRange": "{{name}}, out of range, more than {{max}} metres"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Game plugins",
-    "explanation": "Games tell Mumcord where you are through Mumble Link or through official Mumble game plugins. Mumcord finds the plugins in its own plugin folder and in an existing Mumble installation. Turn on only the plugins for games you play.",
+    "explanation": "Games tell Mumcord where you are through Mumble Link or through official Mumble game plugins. Mumcord finds the plugin files in its own plugin folder and in an existing Mumble installation without running them. Each file asks for your confirmation once before it first runs, and plugins run in their own helper process, only while positional audio is on.",
     "antiCheat": "Game plugins read the game's memory. Some anti-cheat systems may flag this; turn plugins off for games with strict anti-cheat.",
     "loading": "Looking for game plugins…",
     "none": "No game plugins found. Install Mumble or copy plugin files into Mumcord's plugin folder.",
     "loadFailed": "The game plugins could not be listed.",
     "switchFailed": "The game plugin could not be switched.",
     "version": "Version {{version}}",
-    "active": "Delivering positions",
-    "problem": {
-      "incompatible": "Not compatible with Mumcord.",
-      "initFailed": "Failed to start.",
-      "unsupported": "Not available on this system.",
-      "failed": "Stopped after an error. Turn it off and on again to retry."
+    "listLabel": "Game plugins found on this computer",
+    "folderKind": {
+      "mumcord": "Mumcord's game plugin folder",
+      "userMumble": "Your Mumble folder",
+      "mumbleInstallation": "Mumble installation",
+      "mumbleInstallationProtected": "Mumble installation, protected"
+    },
+    "state": {
+      "deliveringPositions": "Delivering positions",
+      "needsConfirmation": "Needs your confirmation",
+      "changed": "Changed since you approved it",
+      "incompatible": "Incompatible",
+      "cannotLoad": "Cannot be loaded",
+      "stoppedAfterCrash": "Stopped after a crash",
+      "notResponding": "Not responding",
+      "managedElsewhere": "Managed under Plugins → Mumble plugins"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} delivers positions for positional audio.",
+      "needsConfirmation": "{{name}} has not run yet. Turning it on asks you to confirm its file first.",
+      "changed": "The file of {{name}} changed since you approved it. Turning it on asks you to confirm the new file.",
+      "incompatible": "{{name}} was built for a plugin interface Mumcord does not support.",
+      "cannotLoad": "{{name}} cannot be loaded: a library it needs is missing, the file has the wrong format, or the plugin failed to start.",
+      "stoppedAfterCrash": "{{name}} stopped after a crash and was turned off. Mumcord and your call kept running.",
+      "notResponding": "{{name}} stopped answering and was ended. It was turned off.",
+      "managedElsewhere": "{{name}} is installed as a Mumble plugin and is managed under Plugins → Mumble plugins."
+    },
+    "updatedByInstallation": "Updated by your Mumble installation",
+    "row": {
+      "details": "Details",
+      "folder": "Folder: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "You confirmed this file.",
+      "carriedOver": "Carried over from before the update.",
+      "followedProtectedUpdate": "Updated by your Mumble installation."
+    },
+    "consent": {
+      "title": "Turn on the game plugin \"{{id}}\"?",
+      "file": "File",
+      "folder": "Folder",
+      "size": "Size",
+      "access": "Game plugins are programs written for the official Mumble client. They are not sandboxed: this one can do anything a program you install can do. Mumcord runs it in a separate helper process and only hands it the list of running programs, so it can find its game and read your position in it.",
+      "antiCheat": "Some anti-cheat systems flag plugins that read game memory.",
+      "trust": "I trust where this file came from",
+      "turnOn": "Turn on",
+      "failed": "The game plugin could not be turned on. Its file may have changed; close this dialog and try again."
+    },
+    "notice": {
+      "text": "Game plugins now run in their own helper process, so a faulty plugin can no longer close Mumcord. Plugins you had turned on keep working. New plugin files, and files that change, ask for your confirmation first.",
+      "gotIt": "Got it"
+    },
+    "disabledForRun": "Mumcord was started with --no-mumble-plugins. No game plugin runs in this run.",
+    "mumblePluginsHint": "Other Mumble plugins, which do more than positional audio, are under Plugins → Mumble plugins."
+  },
+  "mumblePlugins": {
+    "title": "Mumble plugins",
+    "description": "Programs written for the official Mumble client. They are not sandboxed and have full access to your computer.",
+    "allow": "Allow Mumble plugins",
+    "chip": "Native · full access",
+    "loading": "Loading Mumble plugins…",
+    "loadFailed": "The Mumble plugins could not be listed.",
+    "none": "No Mumble plugins installed.",
+    "turnedOff": "Mumble plugins are turned off.",
+    "disabledForRun": "Mumcord was started with --no-mumble-plugins. No Mumble plugin is started in this run, and none can be installed or turned on.",
+    "listLabel": "Installed Mumble plugins",
+    "install": "Install from file…",
+    "dropHint": "or drop a .mumble_plugin file here",
+    "dropActive": "Drop the file here to install it as a Mumble plugin.",
+    "pickTitle": "Install a Mumble plugin",
+    "pickFilter": "Mumble plugins",
+    "status": {
+      "off": "Off",
+      "starting": "Starting",
+      "running": "Running",
+      "incompatible": "Incompatible",
+      "cannotLoad": "Cannot be loaded",
+      "stoppedAfterCrash": "Stopped after a crash",
+      "notResponding": "Not responding",
+      "changed": "Changed since you approved it",
+      "runningPositions": "Running · delivering positions",
+      "audioTooSlow": "Running · audio access turned off"
+    },
+    "statusLong": {
+      "off": "The Mumble plugin {{name}} is off.",
+      "starting": "The Mumble plugin {{name}} is starting.",
+      "running": "The Mumble plugin {{name}} is running.",
+      "incompatible": "The Mumble plugin {{name}} is incompatible: it was built for a plugin interface that Mumcord does not offer.",
+      "cannotLoad": "The Mumble plugin {{name}} cannot be loaded.",
+      "stoppedAfterCrash": "The Mumble plugin {{name}} stopped after a crash. It stays off until you turn it on again.",
+      "notResponding": "The Mumble plugin {{name}} did not respond and was stopped. It stays off until you turn it on again.",
+      "changed": "The file of the Mumble plugin {{name}} changed since you approved it. It is not started until you review and approve it again.",
+      "runningPositions": "The Mumble plugin {{name}} is running and delivering positions.",
+      "audioTooSlow": "Audio access of the Mumble plugin {{name}} was turned off: the plugin was too slow. The plugin keeps running."
+    },
+    "announce": {
+      "installed": "The Mumble plugin {{name}} was installed. It is off.",
+      "removed": "The Mumble plugin {{name}} was removed."
+    },
+    "row": {
+      "details": "Details",
+      "turnOnAgain": "Turn on again",
+      "tryAgain": "Try again",
+      "review": "Review and approve",
+      "remove": "Remove",
+      "author": "by {{author}}",
+      "file": "File {{file}} · {{size}}",
+      "audioAgain": "Turn audio access on again"
+    },
+    "fingerprint": {
+      "label": "Fingerprint",
+      "showFull": "Show full",
+      "showShort": "Show short",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "The fingerprint could not be copied."
+    },
+    "warning": {
+      "title": "Mumble plugins are not sandboxed",
+      "intro": "Mumble plugins are programs written for the official Mumble client. Unlike Mumcord plugins, they are not restricted in any way: a Mumble plugin can read your files, use the internet and see what you type, just like any program you install.",
+      "advice": "Mumcord cannot check Mumble plugins and does not know who made them. Only install a Mumble plugin if you trust its author and got it from the author's own site.",
+      "confirm": "Allow Mumble plugins"
+    },
+    "consent": {
+      "title": "Install the Mumble plugin \"{{name}}\"?",
+      "file": "File",
+      "version": "Version",
+      "size": "Size",
+      "replaces": "Replaces version {{version}} (fingerprint {{fingerprint}})",
+      "replacesUnknownVersion": "Replaces the installed version (fingerprint {{fingerprint}})",
+      "access": "This plugin is a program with full access to your computer and your account on it. In Mumcord it can also see who is on your servers (names, channels, comments).",
+      "abilities": "It can additionally ask for: {{abilities}}. These stay off until you turn them on.",
+      "ability": {
+        "keyboard": "keyboard",
+        "audio": "audio",
+        "positional": "positional data",
+        "pluginMessages": "plugin messages",
+        "none": "none"
+      },
+      "trust": "I trust the author of this plugin",
+      "install": "Install",
+      "keepSettings": "Keep this plugin's switches (switches for abilities the old version did not have stay off)"
+    },
+    "error": {
+      "notAllowed": "Mumble plugins are turned off. Turn on \"Allow Mumble plugins\" first.",
+      "disabledForRun": "Mumcord was started with --no-mumble-plugins. Start Mumcord without it to use Mumble plugins.",
+      "unavailable": "Mumble plugins are not ready yet. Try again in a moment.",
+      "unknownPlugin": "This Mumble plugin is no longer installed.",
+      "unknownToken": "This file is no longer waiting for your decision. Choose the file again.",
+      "notDropped": "Mumcord can only read a file you just dropped. Drop the file again.",
+      "unsupportedFile": "This file is neither a .mumble_plugin bundle nor a Mumble plugin library for this computer.",
+      "fileTooLarge": "This file is too large for a Mumble plugin.",
+      "notAMumblePlugin": "This file is not a Mumble plugin.",
+      "noVersionForThisComputer": "This plugin has no version for this computer",
+      "invalidId": "The file name cannot be used for a Mumble plugin. Rename the file and try again.",
+      "bundleUnreadable": "The Mumble plugin bundle could not be read. It is not a valid .mumble_plugin file.",
+      "bundleTooLarge": "The Mumble plugin bundle is too large.",
+      "bundleTooManyEntries": "The Mumble plugin bundle contains too many files.",
+      "bundleUnsafePath": "The Mumble plugin bundle was refused: it contains a file with an unsafe path.",
+      "bundleLink": "The Mumble plugin bundle was refused: it contains a link instead of a file.",
+      "bundleUnpackedTooLarge": "The Mumble plugin bundle is too large when unpacked.",
+      "bundleManifest": "The Mumble plugin bundle was refused: its manifest is missing or not valid.",
+      "io": "A Mumble plugin file could not be read or written.",
+      "internal": "Something went wrong with the Mumble plugins. Try again."
+    },
+    "permissions": {
+      "title": "What this plugin may do through Mumcord",
+      "honest": "These switches control what the plugin does through Mumcord. They do not limit what it can do on your computer.",
+      "act": "Act for me",
+      "actHint": "Change how you transmit, move people, mute and deafen, set your comment and change settings.",
+      "messages": "Plugin messages",
+      "messagesHint": "Send data to other users and receive theirs.",
+      "keyboard": "Keyboard",
+      "keyboardHint": "Be told about every key you press while Mumcord runs.",
+      "keyboardUnavailable": "Not available on this system",
+      "positional": "Positional data",
+      "positionalHint": "Read a game's position for positional audio.",
+      "positionalNote": "Plugins that read game memory may be flagged by some anti-cheat systems; turn this off for games with strict anti-cheat.",
+      "audio": "Audio access",
+      "audioHint": "Hear your microphone and everyone you hear, and change both. Adds 10 ms of delay while it is on.",
+      "audioTooSlow": "Audio access was turned off: the plugin was too slow"
+    },
+    "update": {
+      "available": "The plugin says an update is available",
+      "copy": "Copy address",
+      "copied": "Copied",
+      "copyFailed": "The address could not be copied.",
+      "note": "Mumcord never downloads updates. Get the new file yourself and install it here."
+    },
+    "audioConfirm": {
+      "title": "Turn on audio access for {{name}}?",
+      "text": "This plugin will hear your microphone and everyone you hear, and can change both.",
+      "confirm": "Turn on audio access"
     }
   },
   "servers": {
@@ -861,6 +1140,53 @@
     "entries": "Entries: {{count}}",
     "englishNote": "The changelog is written in English."
   },
+  "readAloud": {
+    "title": "Read aloud",
+    "new": "New",
+    "intro": "Reads new messages and events out loud with your system's speech engine. Nothing leaves your computer.",
+    "switch": "Read aloud",
+    "checkAgain": "Check again",
+    "unavailable": {
+      "dispatcherMissing": "Read aloud needs the system's speech service (Speech Dispatcher), which was not found. Install the package speech-dispatcher and a voice (for example espeak-ng), then choose Check again.",
+      "dispatcherNoVoice": "The speech service is running but has no voice. Install a voice (for example espeak-ng), then choose Check again.",
+      "windowsNoVoice": "No voice is installed. Add one in Windows Settings → Time & language → Speech, then choose Check again.",
+      "macNoVoice": "No voice is available. Add one in System Settings → Accessibility → Spoken Content, then choose Check again.",
+      "notResponding": "The speech service stopped answering. Mumcord tries again with the next message."
+    },
+    "whatToRead": "What to read",
+    "channelChat": "Chat in my channel",
+    "privateMessages": "Private messages",
+    "mentionsOnly": "Only messages that mention me",
+    "mentionsOnlyHint": "Replaces the two options above while on",
+    "voice": "Voice",
+    "systemDefault": "System default",
+    "voiceHint": "Provided by your system. Add more in your system settings.",
+    "voiceMissing": "The chosen voice is not installed any more. Mumcord uses the system default until it is back.",
+    "voiceLanguage": "This voice speaks {{language}}. Messages in other languages may sound wrong.",
+    "speed": "Speed",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} times",
+    "volume": "Volume",
+    "volumeValue": "{{percent}}%",
+    "volumeValueSpoken": "{{percent}} percent",
+    "senderName": "Read the sender's name first",
+    "senderNameHint": "“Alex: see you in five”",
+    "shortenLong": "Shorten long messages",
+    "shortenLongHint": "Reads the first 300 characters, then says “and more”",
+    "tryIt": "Try it",
+    "tryItHint": "Reads a sample sentence with these settings.",
+    "test": "Test",
+    "footnote": "Do Not Disturb silences read aloud too. Messages from people you muted for yourself are never read. Plays on your system's default output device.",
+    "joins": "Someone joins or leaves my channel",
+    "shares": "Someone starts a screen share or watch party",
+    "systemMessages": "Server and system messages",
+    "notice": {
+      "global": "Read aloud is on. Stop it any time with {{key}}.",
+      "focused": "Read aloud is on. Stop it any time with {{key}} while Mumcord is in front. Set a key that works everywhere in Settings → Hotkeys.",
+      "noKey": "Read aloud is on. Set a key to stop it in Settings → Hotkeys."
+    },
+    "screenReader": "A screen reader is running. Mumcord reads each message only once, with the voice chosen here."
+  },
   "dnd": {
     "title": "Do Not Disturb",
     "label": "Do Not Disturb",
@@ -952,6 +1278,7 @@
     },
     "mode": "When an update is found",
     "modeHint": "Updates are always checked and verified before they are installed.",
+    "companionsHint": "On servers you administer, Mumcord also checks for new versions of Mumbot and Mumpeer.",
     "modeAuto": "Download automatically",
     "modeNotify": "Notify only",
     "modeOff": "Off",
@@ -1116,8 +1443,12 @@
       "switchChannel": "Switch to channel…",
       "previousChannel": "Back to previous channel",
       "toggleMemberColumn": "Show / hide member column",
+      "togglePositional": "Toggle positional audio",
+      "openPositionalViewer": "Open positional audio viewer",
       "openQuickSettings": "Open quick settings",
-      "openMumcord": "Open Mumcord"
+      "openMumcord": "Open Mumcord",
+      "toggleRecording": "Start / stop recording",
+      "stopReading": "Stop reading aloud"
     },
     "pushToTalkHint": "Send while the keys are held",
     "pushToTalkOff": "Used when the talk mode in Voice is push-to-talk",
@@ -1371,5 +1702,57 @@
     "linkPreviewsOnDiskHint": "Off keeps previews in memory for this session only.",
     "pluginRegistryCache": "Keep plugin registry copy on disk",
     "pluginRegistryCacheHint": "Off always fetches the registry fresh."
+  },
+  "recording": {
+    "defaults": "Defaults",
+    "mode": {
+      "label": "Mode",
+      "hint": "Used when you start a recording. One file per person gives separate tracks of the same length for editing.",
+      "mixed": "Mixed file",
+      "perPerson": "One file per person"
+    },
+    "format": {
+      "label": "Format",
+      "hint": "Opus is small; WAV is lossless and large.",
+      "opus": "Opus (small)",
+      "wav": "WAV (lossless, large)"
+    },
+    "folder": {
+      "label": "Folder",
+      "browse": "Browse…",
+      "choose": "Choose the recordings folder"
+    },
+    "ask": "Ask before each recording",
+    "askHint": "Show the start dialog every time",
+    "hotkey": "Hotkey",
+    "hotkeyAction": "Start / stop recording",
+    "hotkeyHint": "Set it under Hotkeys",
+    "noHotkey": "Not set",
+    "changeHotkey": "Change in Hotkeys",
+    "privacy": "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
+  },
+  "remoteControl": {
+    "title": "Remote control",
+    "allow": "Allow remote control",
+    "allowHint": "Lets other programs on this computer, running under your user account, send commands to Mumcord — for example a desktop shortcut, a button box or a script. Never over the network.",
+    "microphone": "Allow remote commands to open the microphone",
+    "microphoneHint": "Needed for \"unmute\", \"undeafen\" and push-to-talk from outside. Without it, remote commands can mute and deafen you but never make you audible.",
+    "talkLimit": "Stop remote push-to-talk after",
+    "talkLimitHint": "Protects you if the \"stop\" command never arrives.",
+    "notice": "Show a notice when a remote command opens the microphone",
+    "needsAllow": "Turn on 'Allow remote control' first",
+    "commandLineReady": "Command line: ready",
+    "commandLineUnavailable": "Command line: not available",
+    "dbusReady": "D-Bus: ready",
+    "dbusUnavailable": "D-Bus: not available",
+    "docs": "How to use it",
+    "docsLabel": "How to use remote control, opens in your browser",
+    "seconds_one": "{{value}} second",
+    "seconds_other": "{{value}} seconds",
+    "minutes_one": "{{value}} minute",
+    "minutes_other": "{{value}} minutes",
+    "noticeUnmuted": "Microphone unmuted by a remote command",
+    "noticeUndeafened": "Undeafened by a remote command",
+    "noticeTalkLimit": "Remote push-to-talk was stopped after {{duration}}"
   }
 }

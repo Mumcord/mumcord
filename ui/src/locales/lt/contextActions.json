@@ -1,0 +1,7 @@
+{
+  "heading": "Serverio veiksmai",
+  "groupLabel": "Serverio {{server}} veiksmai",
+  "sent": "Išsiųsta serveriui",
+  "tooFast": "Palauk akimirką, prieš siųsdamas kitą serverio veiksmą.",
+  "gone": "Šis serverio veiksmas nebepasiekiamas."
+}

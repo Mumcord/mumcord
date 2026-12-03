@@ -1,0 +1,54 @@
+{
+  "menu": {
+    "listen": "Écouter le salon",
+    "listenHint": "Entends les voix sans rejoindre",
+    "stop": "Arrêter l'écoute",
+    "stopHint": "Tu entends ce salon",
+    "denied": "Le serveur ne te permet pas d'écouter ce salon",
+    "tooOld": "Nécessite un serveur plus récent"
+  },
+  "header": {
+    "listen": "Écouter",
+    "listening": "Écoute"
+  },
+  "pill": {
+    "label": "Écoute de {{channel}}, volume {{percent}} pour cent, ouvrir le volume",
+    "labelMuted": "Écoute de {{channel}}, muet, ouvrir le volume",
+    "paused": "En pause – la voix n'est pas active sur ce serveur"
+  },
+  "volume": {
+    "title": "Volume",
+    "menuTitle": "Volume d'écoute",
+    "label": "Volume d'écoute de {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} pour cent",
+    "muted": "Muet"
+  },
+  "lower": {
+    "label": "Baisser quand mon salon parle",
+    "hint": "Descend à {{percent}} % quand quelqu'un parle dans {{own}}, puis remonte.",
+    "hintNoVoice": "Descend à {{percent}} % quand quelqu'un parle dans ton salon vocal, puis remonte."
+  },
+  "popover": {
+    "title": "Écoute de {{channel}}",
+    "body": "Tu entends ce salon. Ta voix reste dans {{own}}.",
+    "bodyNoVoice": "Tu entends ce salon. Ta voix ne lui est pas envoyée.",
+    "visible": "Les personnes présentes voient que tu écoutes.",
+    "stop": "Arrêter l'écoute"
+  },
+  "toast": {
+    "failedTitle": "Impossible d'écouter {{channel}}",
+    "denied": "Le serveur ne te permet pas d'écouter ce salon.",
+    "limitTitle": "Limite d'écoute atteinte",
+    "limit": "Tu ne peux pas écouter d'autres salons sur ce serveur. Arrête d'abord d'écouter un autre salon.",
+    "tooOld": "Ce serveur est trop ancien pour écouter des salons (version 1.4 ou plus récente requise).",
+    "notConnected": "Tu n'es pas connecté au serveur.",
+    "generic": "L'écoute de ce salon a échoué. Réessaie.",
+    "endedTitle": "Écoute de {{channel}} arrêtée",
+    "ended": "Le salon n'existe plus ou le serveur ne te permet plus de l'écouter.",
+    "restoreTitle": "Écoute non reprise",
+    "restore_one": "Impossible de reprendre l'écoute de {{count}} salon.",
+    "restore_many": "Impossible de reprendre l'écoute de {{count}} salons.",
+    "restore_other": "Impossible de reprendre l'écoute de {{count}} salons."
+  }
+}

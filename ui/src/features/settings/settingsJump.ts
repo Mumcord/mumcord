@@ -48,6 +48,12 @@ function controlTarget(scope: HTMLElement, label: string): JumpTarget | null {
       fieldset?.querySelector<HTMLElement>(FOCUSABLE);
     if (fieldset && radio) return { focus: radio, highlight: fieldset };
   }
+  // Rows whose name is not a label, e.g. an action in the hotkeys list.
+  for (const row of scope.querySelectorAll<HTMLElement>("[data-jump-label]")) {
+    if (row.dataset.jumpLabel?.trim() !== label.trim()) continue;
+    const control = row.querySelector<HTMLElement>(FOCUSABLE);
+    if (control) return { focus: control, highlight: row };
+  }
   return null;
 }
 

@@ -75,6 +75,13 @@ pub enum ErrorCode {
     /// `roomFull`, `relayFull`, `useNotAllowed`, `denied`, `relayDown`, `rateLimited`, `mode`
     /// or `noCertificate`.
     Camera,
+    /// A request about third-party Mumble plugins failed (spec 19); `message` is the reason
+    /// code, one of `MumblePluginFailure`: `notAllowed`, `disabledForRun`, `unavailable`,
+    /// `unknownPlugin`, `unknownToken`, `notDropped`, `unsupportedFile`, `fileTooLarge`,
+    /// `notAMumblePlugin`, `noVersionForThisComputer`, `invalidId`, `bundleUnreadable`,
+    /// `bundleTooLarge`, `bundleTooManyEntries`, `bundleUnsafePath`, `bundleLink`,
+    /// `bundleUnpackedTooLarge`, `bundleManifest`, `io` or `internal`.
+    MumblePlugin,
     /// Unexpected internal failure.
     Internal,
 }

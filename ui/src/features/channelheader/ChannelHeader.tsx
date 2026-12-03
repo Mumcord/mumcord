@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useServerState } from "../channels";
 import { profileKind, useChannelAudioProfile } from "../channelaudio";
 import { FollowToggle } from "../follow";
+import { ListenToggle } from "../listen";
 import { ServerMenu } from "../servers/ServerMenu";
 import { useChannelActions } from "./channelActions";
 import { channelPath, shortDescription } from "./channelModel";
@@ -93,6 +94,7 @@ export function ChannelHeader({ channelId }: { channelId: number }) {
           <ChevronIcon />
         </button>
       </h2>
+      <ListenToggle control={actions.listen} />
       {(path.length > 1 || description !== "") && (
         <p className="channel-header__subtitle">
           {path.length > 1 && <span>{path.join(" › ")}</span>}

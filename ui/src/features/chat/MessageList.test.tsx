@@ -33,6 +33,12 @@ function message(id: string, sender: string, minutesAgo: number, body: string): 
     body,
     dismissedPreviews: [],
     syncedFrom: null,
+    passedOn: false,
+    editedAt: null,
+    deletedAt: null,
+    quoteKeys: [],
+    pending: null,
+    reported: null,
     file: null,
   };
 }
@@ -402,18 +408,18 @@ describe("MessageList replies", () => {
   it("offers Reply on hover button, context menu and R", () => {
     const onReply = renderReplies(MESSAGES);
     fireEvent.click(screen.getByRole("button", { name: "Reply to Jonas" }));
-    expect(onReply).toHaveBeenLastCalledWith({ name: "Jonas", snippet: "third" });
+    expect(onReply).toHaveBeenLastCalledWith({ name: "Jonas", snippet: "third" }, MESSAGES[2]);
 
     const items = screen.getAllByRole("listitem");
     fireEvent.contextMenu(items[0] as HTMLElement, { clientX: 10, clientY: 10 });
     fireEvent.click(screen.getByRole("menuitem", { name: "Reply" }));
-    expect(onReply).toHaveBeenLastCalledWith({ name: "Maya", snippet: "first" });
+    expect(onReply).toHaveBeenLastCalledWith({ name: "Maya", snippet: "first" }, MESSAGES[0]);
 
     act(() => {
       (items[1] as HTMLElement).focus();
     });
     fireEvent.keyDown(items[1] as HTMLElement, { key: "r" });
-    expect(onReply).toHaveBeenLastCalledWith({ name: "Maya", snippet: "second" });
+    expect(onReply).toHaveBeenLastCalledWith({ name: "Maya", snippet: "second" }, MESSAGES[1]);
   });
 
   describe("link menu", () => {
@@ -786,5 +792,21 @@ describe("MessageList follows the bottom when content grows (F40)", () => {
       resized();
     });
     expect(list.scrollTop).toBe(50);
+  });
+});
+
+describe("MessageList server messages", () => {
+  it("shows a message without sender as from Server, sanitized (FR-24.23)", () => {
+    const fromServer: ChatMessage = {
+      ...message("9", "", 1, 'Stats: <b>3</b><img src="x" onerror="alert(1)">'),
+      senderCertHash: null,
+    };
+    const { container } = renderList("cozy", [...MESSAGES, fromServer]);
+    const sender = container.querySelector(".chat-message__sender--server");
+    expect(sender).toHaveTextContent("Server");
+    const items = screen.getAllByRole("listitem");
+    const last = items[items.length - 1];
+    expect(last).toHaveTextContent("Stats: 3");
+    expect(last?.querySelector("[onerror]")).toBeNull();
   });
 });

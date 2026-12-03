@@ -84,6 +84,8 @@
     "label": "Socruithe tapa",
     "positional": "Fuaim shuímh",
     "positionalHint": "Guthanna curtha timpeall ort i 3D",
+    "positionalViewer": "Radharc ar fhuaim shuímh",
+    "positionalViewerHint": "Féach cá bhfuil na daoine a chloiseann tú timpeall ort",
     "offerImages": "Tairg íomhánna ar a méid iomlán",
     "offerImagesHint": "Lig do dhaoine eile do bhuníomhánna a lódáil",
     "loadImages": "Lódáil íomhánna ar a méid iomlán",
@@ -91,6 +93,10 @@
     "dnd": "Ná Cuir Isteach",
     "dndHint": "Múchann sé fuaimeanna agus meirgí fógraí",
     "dndSystemHint": "Ar siúl trí Ná Cuir Isteach do dheisce",
+    "readAloud": "Léamh os ard",
+    "readAloudHint": "Léann sé teachtaireachtaí agus imeachtaí nua",
+    "readAloudDnd": "Ciúin cé go bhfuil Ná Cuir Isteach ar siúl",
+    "readAloudDeafened": "Ciúin cé go bhfuil tú bodhraithe",
     "privateMessages": "Teachtaireachtaí ó",
     "pm_everyone": "Gach duine",
     "pm_friendsOnly": "Cairde",
@@ -203,5 +209,9 @@
     "meterImages": "Méid le híomhánna",
     "meterTextTip": "Teorainn an fhreastalaí don téacs (message_length)",
     "meterImageTip": "Teorainn an fhreastalaí do theachtaireachtaí le híomhánna (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Cianda",
+    "spoken": "Tá Push-to-talk á choinneáil ag ordú cianda"
   }
 }

@@ -1,0 +1,55 @@
+{
+  "menu": {
+    "listen": "Poslouchat kanál",
+    "listenHint": "Slyš hlasy, aniž bys vstoupil",
+    "stop": "Přestat poslouchat",
+    "stopHint": "Posloucháš tento kanál",
+    "denied": "Server ti nedovoluje poslouchat tento kanál",
+    "tooOld": "Vyžaduje novější server"
+  },
+  "header": {
+    "listen": "Poslouchat",
+    "listening": "Posloucháš"
+  },
+  "pill": {
+    "label": "Posloucháš kanál {{channel}}, hlasitost {{percent}} procent, otevřít hlasitost",
+    "labelMuted": "Posloucháš kanál {{channel}}, ztlumeno, otevřít hlasitost",
+    "paused": "Pozastaveno – hlas na tomto serveru není aktivní"
+  },
+  "volume": {
+    "title": "Hlasitost",
+    "menuTitle": "Hlasitost poslechu",
+    "label": "Hlasitost poslechu kanálu {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} procent",
+    "muted": "Ztlumeno"
+  },
+  "lower": {
+    "label": "Ztišit, když se v mém kanálu mluví",
+    "hint": "Klesne na {{percent}} %, když někdo v kanálu {{own}} mluví, a pak se vrátí.",
+    "hintNoVoice": "Klesne na {{percent}} %, když někdo v tvém hlasovém kanálu mluví, a pak se vrátí."
+  },
+  "popover": {
+    "title": "Posloucháš kanál {{channel}}",
+    "body": "Slyšíš tento kanál. Tvůj hlas zůstává v kanálu {{own}}.",
+    "bodyNoVoice": "Slyšíš tento kanál. Tvůj hlas se do něj neodesílá.",
+    "visible": "Lidé tam vidí, že posloucháš.",
+    "stop": "Přestat poslouchat"
+  },
+  "toast": {
+    "failedTitle": "Kanál {{channel}} nelze poslouchat",
+    "denied": "Server ti nedovoluje poslouchat tento kanál.",
+    "limitTitle": "Dosažen limit poslechu",
+    "limit": "Na tomto serveru už nemůžeš poslouchat další kanály. Nejdřív přestaň poslouchat jiný kanál.",
+    "tooOld": "Tento server je příliš starý na poslech kanálů (je potřeba verze 1.4 nebo novější).",
+    "notConnected": "Nejsi připojen k serveru.",
+    "generic": "Poslech tohoto kanálu se nepodařil. Zkus to prosím znovu.",
+    "endedTitle": "Poslech kanálu {{channel}} skončil",
+    "ended": "Kanál zmizel, nebo ti server už jeho poslech nedovoluje.",
+    "restoreTitle": "Poslech nebyl obnoven",
+    "restore_one": "Poslech {{count}} kanálu se nepodařilo obnovit.",
+    "restore_few": "Poslech {{count}} kanálů se nepodařilo obnovit.",
+    "restore_many": "Poslech {{count}} kanálu se nepodařilo obnovit.",
+    "restore_other": "Poslech {{count}} kanálů se nepodařilo obnovit."
+  }
+}

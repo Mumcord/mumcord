@@ -9,8 +9,12 @@
  *   clearing its history), `subscribeIncoming(fn)` for every incoming message, `subscribeSent(fn)` for every
  *   confirmed own message.
  * - `sanitizeHtml(html)` for any other server-provided HTML.
+ * - `requestDeleteMessage(message)` is the `onDeleteMessage` of `<ChatView>`: it opens the
+ *   confirmation `<DeleteDialogHost />` renders (mount once, spec 21).
  */
 export { ChatView, type ChatViewProps } from "./ChatView";
+export { DeleteDialogHost } from "./DeleteDialog";
+export { requestDeleteMessage } from "./deleteDialogStore";
 export {
   clearConversation,
   conversationKey,

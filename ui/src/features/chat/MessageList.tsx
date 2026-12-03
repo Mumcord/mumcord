@@ -22,11 +22,15 @@ import {
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import { openSettingsSection } from "../settings/settingsOpener";
 import { useT } from "../../i18n/useT";
 import { getApi, type ChatDisplay, type ChatMessage } from "../../api";
 import { useServerSelector } from "../channels";
-import { shownServerId, useShownServerId } from "../channels/serverStore";
-import { useServers } from "../servers/store";
+import { useShownServerId } from "../channels/serverStore";
+import { readingKey, useReadingMark } from "../readAloud/readAloudStore";
+import { ReadingState } from "../readAloud/ReadingState";
+import { isFromServer } from "./serverSender";
 import { MumcordBadge } from "../channels/MumcordBadge";
 import {
   Avatar,
@@ -42,6 +46,7 @@ import {
 } from "../members";
 import { useMessageWindow } from "./messageWindow";
 import {
+  conversationKey,
   insertByTime,
   OUTGOING_PREFIX,
   renderKey,
@@ -57,6 +62,8 @@ import { fullImageSource } from "./fullImage";
 import { FullImageBars } from "./FullImageBars";
 import { HistoryImageHints } from "./HistoryImageHints";
 import { PLACEHOLDER_CLASS } from "./historyImages";
+import { PendingChangeLine } from "./PendingChangeLine";
+import { showReportedMessage } from "./reportedChange";
 import { SendFailure } from "./SendFailure";
 import { findThemeCode } from "../../theme/shareCodec";
 import { ThemeCard } from "./ThemeCard";
@@ -74,8 +81,19 @@ import { imageName, type ImageClickHandler } from "./links";
 import { openInBrowser, openLink } from "./openLink";
 import { canonicalVideoUrl } from "./videoLink";
 import { useIsMention } from "./ownMention";
-import { ContextMenu, type MenuPosition } from "../../components/ContextMenu";
-import { findOriginal, parseReply, quoteFor, replyOf, type ReplyQuote } from "./reply";
+import { ContextMenu, type MenuItem, type MenuPosition } from "../../components/ContextMenu";
+import {
+  findOriginal,
+  messageText,
+  parseReply,
+  quoteFor,
+  replyOf,
+  snippet,
+  type ReplyQuote,
+} from "./reply";
+import type { QuoteTarget } from "./quoteKeys";
+import { EditedMarker } from "./EditedMarker";
+import { NO_OWN_ACTIONS, type EditOffer, type OwnActions } from "./ownActions";
 import { SAFE_LINK, sanitizeHtml } from "./sanitize";
 import { ImageMenu, type ImageMenuState } from "./ImageMenu";
 import { isCopyShortcut, selectedText } from "./selectionText";
@@ -110,8 +128,32 @@ export interface MessageListProps {
   avatarFor?: (message: ChatMessage) => string | null;
   /** Show preview cards for links (FR-1.49); off means plain links and no requests. */
   linkPreviews?: boolean;
-  /** Starts a reply to a message (FR-2.60); without it, messages offer no reply action. */
-  onReply?: ((quote: ReplyQuote) => void) | undefined;
+  /**
+   * Starts a reply to a message (FR-2.60), which is handed over with its quote; without it,
+   * messages offer no reply action.
+   */
+  onReply?: ((quote: ReplyQuote, message: ChatMessage) => void) | undefined;
+  /**
+   * By the id of a reply: the edited or deleted message it quotes an earlier version of
+   * (FR-21.40). Its header then shows the current text, or that the message was deleted.
+   */
+  quoteTargets?: ReadonlyMap<string, QuoteTarget> | undefined;
+  /**
+   * Which of Edit and Delete a message offers (spec 21, FR-21.1); without it, no message offers
+   * either.
+   */
+  ownActions?: ((message: ChatMessage) => OwnActions) | undefined;
+  /** Starts editing an own message in the message field; without it, there is no Edit action. */
+  onEdit?: ((message: ChatMessage) => void) | undefined;
+  /**
+   * Asks to delete an own message; whoever handles it confirms with the user first. Without it,
+   * there is no Delete action.
+   */
+  onDelete?: ((message: ChatMessage) => void) | undefined;
+  /** The message being edited in the message field: it is highlighted. */
+  editingId?: string | null | undefined;
+  /** The message the Up arrow in the empty message field edits: its Edit tooltip shows the key. */
+  editShortcutId?: string | null | undefined;
   /** Identifies the conversation (and its server); a newly shown one draws its newest first. */
   listKey?: string;
   /**
@@ -145,6 +187,10 @@ interface BodyProps {
   clickablePeople: boolean;
   /** Scrolls to the original of a reply; `null` when it is not in the loaded history. */
   onJump: (() => void) | null;
+  /** The quoted message was deleted: the reply header says so instead of the quoted words. */
+  quoteGone: boolean;
+  /** The current text of the quoted message when it was edited since; `null` otherwise. */
+  quoteText: string | null;
   /** Copies a card link (issue #419); the same path the link menu uses, with its confirmation. */
   onCopy: (text: string) => void;
 }
@@ -181,10 +227,16 @@ function ReplyHeader({
   quote,
   onJump,
   tabIndex,
+  gone,
+  current,
 }: {
   quote: ReplyQuote;
   onJump: (() => void) | null;
   tabIndex: number;
+  /** The quoted message was deleted: its words are not displayed any more (FR-21.40). */
+  gone: boolean;
+  /** What the quoted message says now, when it was edited since the reply. */
+  current: string | null;
 }) {
   const { t } = useTranslation("chat");
   const content = (
@@ -192,7 +244,11 @@ function ReplyHeader({
       <ReplyIcon size={14} />
       <span className="visually-hidden">{t("reply.replyTo")}</span>{" "}
       <span className="chat-reply__name">{quote.name}</span>{" "}
-      <span className="chat-reply__text">{quote.snippet}</span>
+      {gone ? (
+        <span className="chat-reply__text chat-reply__text--gone">{t("delete.placeholder")}</span>
+      ) : (
+        <span className="chat-reply__text">{current ?? quote.snippet}</span>
+      )}
     </>
   );
   return onJump ? (
@@ -227,9 +283,81 @@ function ReplyIcon({ size }: { size: number }) {
 }
 
 /** A file offer shows its card instead of the plain line official clients see (FR-7.19). */
+/** Pencil and bin of the hover row, drawn like the reply arrow next to them. */
+const EDIT_ICON = "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z";
+const DELETE_ICON = "M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6";
+
+function ActionIcon({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width={16} height={16} aria-hidden="true" focusable="false">
+      <path
+        d={d}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function Body(props: BodyProps) {
-  const file = props.message.file;
-  return file === null ? <TextBody {...props} /> : <FileCardView card={file} />;
+  const { message } = props;
+  if (message.deletedAt !== null) {
+    return (
+      <DeletedBody
+        reportedBy={message.reported?.kind === "deletion" ? message.reported.by : null}
+        author={message.senderName}
+        tabIndex={props.tabIndex}
+      />
+    );
+  }
+  return message.file === null ? <TextBody {...props} /> : <FileCardView card={message.file} />;
+}
+
+/**
+ * What is left of a deleted message (FR-21.37): its row stays, the text is replaced. A message
+ * only reported as deleted by someone else's history (FR-21.19) looks the same; its tooltip
+ * names who reported it, and the context menu can show it again (FR-21.20).
+ */
+function DeletedBody({
+  reportedBy,
+  author,
+  tabIndex,
+}: {
+  reportedBy: string | null;
+  author: string;
+  tabIndex: number;
+}) {
+  const { t } = useTranslation("chat");
+  const reported =
+    reportedBy === null
+      ? {}
+      : {
+          tabIndex,
+          "data-tooltip": t("delete.reportedTooltip", { holder: reportedBy, author }),
+          "data-tooltip-placement": "right",
+        };
+  return (
+    <div className="chat-message__body">
+      <p>
+        <span className="chat-message__deleted" {...reported}>
+          <svg viewBox="0 0 24 24" width={14} height={14} aria-hidden="true" focusable="false">
+            <path
+              d={DELETE_ICON}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          {t("delete.placeholder")}
+        </span>
+      </p>
+    </div>
+  );
 }
 
 function TextBody({
@@ -239,6 +367,8 @@ function TextBody({
   onImageClick,
   clickablePeople,
   onJump,
+  quoteGone,
+  quoteText,
   onCopy,
 }: BodyProps) {
   const { t } = useTranslation("chat");
@@ -422,7 +552,15 @@ function TextBody({
           }}
         />
       )}
-      {reply ? <ReplyHeader quote={reply.quote} onJump={onJump} tabIndex={tabIndex} /> : null}
+      {reply ? (
+        <ReplyHeader
+          quote={reply.quote}
+          onJump={quoteGone ? null : onJump}
+          tabIndex={tabIndex}
+          gone={quoteGone}
+          current={quoteText}
+        />
+      ) : null}
       {body}
       {codeActions}
       <MessageCards
@@ -458,6 +596,12 @@ export function MessageList({
   avatarFor = noAvatar,
   linkPreviews = false,
   onReply,
+  ownActions,
+  onEdit,
+  onDelete,
+  editingId = null,
+  editShortcutId = null,
+  quoteTargets,
   listKey = "",
   collapsedIds,
   privateLines,
@@ -534,15 +678,11 @@ export function MessageList({
   const [highlighted, setHighlighted] = useState<string | null>(null);
   // Collapsed messages of blocked users the user chose to show.
   const [shownBlocked, setShownBlocked] = useState<ReadonlySet<string>>(() => new Set());
-  const serverLabel = useServers().servers.find((s) => s.id === shownServerId())?.label;
-  const serverName = serverLabel ?? t("list.server");
+  const serverName = t("list.server");
   const imageLabel = t("reply.image");
-  // Each message's sender as shown; server messages have no sender name.
+  // Each message's sender as shown; the server's own messages have no sender name (FR-24.23).
   const names = useMemo(
-    () =>
-      messages.map((m) =>
-        m.senderName === "" && m.senderSession === null && !m.own ? serverName : m.senderName,
-      ),
+    () => messages.map((m) => (isFromServer(m) ? serverName : m.senderName)),
     [messages, serverName],
   );
   // For each reply, where its original is in the loaded history.
@@ -553,6 +693,22 @@ export function MessageList({
       return quote ? findOriginal(messages, index, quote, nameAt, imageLabel) : null;
     });
   }, [messages, names, imageLabel]);
+  // Replies that quote an earlier version of an edited or deleted message (FR-21.40): where the
+  // message is now and what it says now.
+  const quoted = useMemo(() => {
+    if (quoteTargets === undefined || quoteTargets.size === 0) return null;
+    const indexOf = new Map(messages.map((message, index) => [message.id, index]));
+    return messages.map((message) => {
+      const target = quoteTargets.get(message.id);
+      if (target === undefined) return null;
+      if (target.deleted) return { gone: true, index: null, text: null };
+      const index = indexOf.get(target.messageId);
+      const original = index === undefined ? undefined : messages[index];
+      // Not drawn (yet): the reply keeps the words it carries.
+      if (index === undefined || original === undefined) return null;
+      return { gone: false, index, text: snippet(messageText(original)) || imageLabel };
+    });
+  }, [messages, quoteTargets, imageLabel]);
   const time = useMemo(
     () => new Intl.DateTimeFormat(i18n.language, { hour: "2-digit", minute: "2-digit" }),
     [i18n.language],
@@ -798,9 +954,27 @@ export function MessageList({
 
   function reply(index: number) {
     const message = messages[index];
-    if (!message || !onReply) return;
+    // A deleted message has nothing left to answer (FR-21.37).
+    if (!message || !onReply || message.deletedAt !== null) return;
     if (collapsedIds?.has(message.id) === true && !shownBlocked.has(message.id)) return;
-    onReply(quoteFor(message, names[index] ?? "", imageLabel));
+    onReply(quoteFor(message, names[index] ?? "", imageLabel), message);
+  }
+
+  /** Edit and Delete as this list offers them on a message: only what it was given a handler for. */
+  function offered(message: ChatMessage | undefined): OwnActions {
+    if (message === undefined || ownActions === undefined) return NO_OWN_ACTIONS;
+    const { edit, remove } = ownActions(message);
+    return { edit: onEdit ? edit : null, remove: onDelete !== undefined && remove };
+  }
+
+  function edit(index: number) {
+    const message = messages[index];
+    if (message && offered(message).edit === "editable") onEdit?.(message);
+  }
+
+  function remove(index: number) {
+    const message = messages[index];
+    if (message && offered(message).remove) onDelete?.(message);
   }
 
   function jumpTo(index: number) {
@@ -927,7 +1101,10 @@ export function MessageList({
       return;
     }
     // With a selection the menu leads with Copy (#114); the webview's own menu would drop it.
-    if (!onReply && selection === "") return;
+    const own = offered(messages[index]);
+    const canReply = onReply !== undefined && messages[index]?.deletedAt === null;
+    const canShow = messages[index]?.reported?.kind === "deletion";
+    if (!canReply && !canShow && selection === "" && own.edit === null && !own.remove) return;
     event.preventDefault();
     const rect = event.currentTarget.getBoundingClientRect();
     const keyboard = event.clientX === 0 && event.clientY === 0;
@@ -942,9 +1119,9 @@ export function MessageList({
 
   // The rows are memoised, so they get one stable set of actions that always calls the latest
   // handlers instead of closures that change on every render.
-  const latest = useRef({ reply, openMenu, jumpTo, openViewer, copyCardLink });
+  const latest = useRef({ reply, edit, remove, openMenu, jumpTo, openViewer, copyCardLink });
   useEffect(() => {
-    latest.current = { reply, openMenu, jumpTo, openViewer, copyCardLink };
+    latest.current = { reply, edit, remove, openMenu, jumpTo, openViewer, copyCardLink };
   });
 
   // Another feature asked to show a message (notification centre, #143): jump once it is here.
@@ -964,6 +1141,12 @@ export function MessageList({
       reply: (index) => {
         latest.current.reply(index);
       },
+      edit: (index) => {
+        latest.current.edit(index);
+      },
+      remove: (index) => {
+        latest.current.remove(index);
+      },
       openMenu: (index, event) => {
         latest.current.openMenu(index, event);
       },
@@ -982,6 +1165,31 @@ export function MessageList({
     }),
     [],
   );
+
+  /** "Edit message" and "Delete message" of the context menu, below "Reply". */
+  function ownMenuItems(index: number): MenuItem[] {
+    const own = offered(messages[index]);
+    const items: MenuItem[] = [];
+    if (own.edit !== null) {
+      items.push({
+        label: t("edit.action"),
+        ...(own.edit === "unsupported" ? { disabled: true, hint: t("edit.unsupported") } : {}),
+        onSelect: () => {
+          edit(index);
+        },
+      });
+    }
+    if (own.remove) {
+      items.push({
+        label: t("delete.action"),
+        danger: true,
+        onSelect: () => {
+          remove(index);
+        },
+      });
+    }
+    return items;
+  }
 
   function moveFocus(index: number) {
     const next = Math.max(0, Math.min(index, messages.length - 1));
@@ -1040,14 +1248,15 @@ export function MessageList({
             >
               {hidden === 0 && log.loading ? t("list.loading") : t("list.loadOlder")}
             </button>
-          ) : onSyncEarlier && log.loaded ? (
+          ) : onSyncEarlier && log.loaded && (log.syncing || log.syncEnd === undefined) ? (
             <button
               type="button"
               className="chat-list__older"
               disabled={log.syncing}
+              aria-busy={log.syncing}
               onClick={onSyncEarlier}
             >
-              {t("list.loadEarlier")}
+              {syncButtonLabel(log, t)}
             </button>
           ) : null}
           <SyncStatus log={log} />
@@ -1111,8 +1320,14 @@ export function MessageList({
                     linkPreviews={linkPreviews}
                     senderName={names[index] ?? message.senderName}
                     highlighted={highlighted === message.id}
-                    canReply={onReply !== undefined}
-                    original={originals[index] ?? null}
+                    canReply={onReply !== undefined && message.deletedAt === null}
+                    editOffer={offered(message).edit}
+                    canDelete={offered(message).remove}
+                    editing={editingId === message.id}
+                    editShortcut={editShortcutId === message.id}
+                    original={quoted?.[index]?.index ?? originals[index] ?? null}
+                    quoteGone={quoted?.[index]?.gone ?? false}
+                    quoteText={quoted?.[index]?.text ?? null}
                     collapsed={
                       collapsedIds?.has(message.id) === true && !shownBlocked.has(message.id)
                     }
@@ -1165,12 +1380,24 @@ export function MessageList({
           }}
           items={[
             ...(menu.selection === "" ? [] : [copySelectionItem(menu.selection)]),
-            ...(onReply
+            ...(onReply && messages[menu.index]?.deletedAt === null
               ? [
                   {
                     label: t("reply.action"),
                     onSelect: () => {
                       reply(menu.index);
+                    },
+                  },
+                ]
+              : []),
+            ...ownMenuItems(menu.index),
+            ...(messages[menu.index]?.reported?.kind === "deletion"
+              ? [
+                  {
+                    label: t("delete.show"),
+                    onSelect: () => {
+                      const message = messages[menu.index];
+                      if (message) showReportedMessage(message.id, t);
                     },
                   },
                 ]
@@ -1236,17 +1463,63 @@ export function MessageList({
   );
 }
 
-/** Progress and result of a history sync with other Mumcord users (FR-1.60). */
+/** The "Load earlier messages" button: busy with the holder's name, or "Try again" after a failure. */
+function syncButtonLabel(log: ConversationLog, t: TFunction<"chat">): string {
+  if (log.syncing && log.syncHolder !== undefined)
+    return t("list.syncingFrom", { name: log.syncHolder });
+  if (!log.syncing && log.syncFailed) return t("list.syncRetry");
+  return t("list.loadEarlier");
+}
+
+/**
+ * Progress and result of a history sync with other Mumcord users and history bots (FR-1.60;
+ * the states of spec 16, section 5.1). The end states stand in for the button.
+ */
 function SyncStatus({ log }: { log: ConversationLog }) {
-  const { t } = useTranslation("chat");
-  let text: string | null = null;
-  if (log.syncing) text = t("list.syncing");
-  else if (log.syncFailed) text = t("list.syncFailed");
-  else if (log.syncResult !== null)
-    text = log.syncResult > 0 ? t("list.syncAdded", { count: log.syncResult }) : t("list.syncNone");
+  const { t } = useTranslation(["chat", "settings"]);
+  const parts: string[] = [];
+  let ownLimit = false;
+  if (log.syncing) {
+    if (log.syncHolder === undefined) parts.push(t("list.syncing"));
+    else if (log.syncFast !== true) {
+      // Over a peer-to-peer link the busy button says it all (spec 16, section 5.1); only the
+      // way through the server needs the hint and the count.
+      parts.push(t("list.syncSlow", { name: log.syncHolder }));
+      if (log.syncCount !== undefined && log.syncCount > 0)
+        parts.push(t("list.syncSoFar", { count: log.syncCount }));
+    }
+  } else if (log.syncFailed) parts.push(t("list.syncFailed"));
+  else {
+    if (log.syncResult !== null && log.syncResult > 0)
+      parts.push(t("list.syncAdded", { count: log.syncResult }));
+    if (log.syncEnd === "ownLimit" && log.syncLimitDays !== undefined) {
+      ownLimit = true;
+      parts.push(
+        t("list.syncOwnLimit", {
+          age: t("settings:retention.days", { count: log.syncLimitDays }),
+        }),
+      );
+    } else if (log.syncEnd === "holderLimit" && log.syncLimitHolder !== undefined) {
+      parts.push(t("list.syncHolderLimit", { name: log.syncLimitHolder }));
+    } else if (log.syncEnd !== undefined) parts.push(t("list.syncNone"));
+  }
   return (
-    <p className="chat-list__notice chat-list__sync" role="status" hidden={text === null}>
-      {text}
+    <p className="chat-list__notice chat-list__sync" role="status" hidden={parts.length === 0}>
+      {parts.join(" ")}
+      {ownLimit ? (
+        <>
+          {" "}
+          <button
+            type="button"
+            className="chat-list__link"
+            onClick={() => {
+              openSettingsSection("chatNotifications");
+            }}
+          >
+            {t("list.syncOwnLimitSetting")}
+          </button>
+        </>
+      ) : null}
     </p>
   );
 }
@@ -1255,6 +1528,8 @@ function SyncStatus({ log }: { log: ConversationLog }) {
 interface MessageItemActions {
   setRef: (index: number, element: HTMLLIElement | null) => void;
   reply: (index: number) => void;
+  edit: (index: number) => void;
+  remove: (index: number) => void;
   openMenu: (index: number, event: ReactMouseEvent<HTMLLIElement>) => void;
   jumpTo: (index: number) => void;
   onImageClick: ImageClickHandler;
@@ -1281,8 +1556,19 @@ interface MessageItemProps {
   /** The original of a reply that was just jumped to. */
   highlighted: boolean;
   canReply: boolean;
+  /** Edit as it is offered on this message (spec 21): usable, disabled with a reason, or not. */
+  editOffer: EditOffer;
+  canDelete: boolean;
+  /** The message is being edited in the message field. */
+  editing: boolean;
+  /** The Up arrow in the empty message field edits this message. */
+  editShortcut: boolean;
   /** Position of the reply's original in the loaded messages, if it is loaded. */
   original: number | null;
+  /** The message this reply quotes was deleted (FR-21.40). */
+  quoteGone: boolean;
+  /** What the message this reply quotes says now, when it was edited since. */
+  quoteText: string | null;
   actions: MessageItemActions;
   /** Set while the own message is not confirmed: sending, or failed with a reason. */
   outgoing: OutgoingSend | null;
@@ -1357,7 +1643,13 @@ const MessageItem = memo(function MessageItem({
   senderName,
   highlighted,
   canReply,
+  editOffer,
+  canDelete,
+  editing,
+  editShortcut,
   original,
+  quoteGone,
+  quoteText,
   collapsed,
   actions,
 }: MessageItemProps) {
@@ -1387,9 +1679,19 @@ const MessageItem = memo(function MessageItem({
           actions.jumpTo(original);
         };
   const mentioned = useIsMention(message) && !collapsed;
+  const shownServer = useShownServerId();
+  const readingMark = useReadingMark(
+    readingKey(shownServer ?? -1, conversationKey(message.conversation), message.id),
+  );
+  const reading =
+    readingMark === null || collapsed ? null : (
+      <ReadingState mark={readingMark} tabIndex={tabIndex} />
+    );
+  // An own edit that others do not see yet shows greyed like an unsent message (FR-21.33).
+  const unsentEdit = message.pending?.kind === "edit" && message.pending.state !== "expired";
   const sentAt = new Date(message.sentAt);
   const session = message.senderSession;
-  const fromServer = message.senderName === "" && session === null && !message.own;
+  const fromServer = isFromServer(message);
   // Avatar and name of every sender open the preview and the context menu. Someone who left (or
   // history without a session) still gets them, limited to the stored name.
   const preview = (content: ReactNode) => (
@@ -1441,16 +1743,41 @@ const MessageItem = memo(function MessageItem({
     )
   );
   const origin =
-    message.syncedFrom !== null ? (
+    message.syncedFrom === null ? null : message.passedOn ? (
+      // The holder did not see it live (spec 16 FR-16.52): the tooltip says so, reachable like
+      // the "(edited)" marker.
+      <span className="chat-message__origin">
+        {/* Inline inside the block line, so the tooltip sits beside the words. */}
+        <span
+          tabIndex={tabIndex}
+          data-tooltip={t("list.passedOnTooltip", { name: message.syncedFrom })}
+          data-tooltip-placement="right"
+        >
+          {t("list.passedOn", { name: message.syncedFrom })}
+        </span>
+      </span>
+    ) : (
       <span className="chat-message__origin">
         {t("list.syncedFrom", { name: message.syncedFrom })}
       </span>
-    ) : null;
+    );
   const stamp = (className: string) => (
     <time className={className} dateTime={message.sentAt} data-tooltip={fullTime.format(sentAt)}>
       {time.format(sentAt)}
     </time>
   );
+  const reportedEdit = message.reported?.kind === "edit";
+  const edited =
+    (message.editedAt !== null || reportedEdit) && message.deletedAt === null ? (
+      <EditedMarker
+        editedAt={message.editedAt}
+        {...(reportedEdit ? { reportedAuthor: senderName } : {})}
+        own={message.own}
+        time={time}
+        fullTime={fullTime}
+        tabIndex={tabIndex}
+      />
+    ) : null;
 
   let row;
   if (collapsed) {
@@ -1475,7 +1802,7 @@ const MessageItem = memo(function MessageItem({
   } else if (display === "compact") {
     row = (
       <div className="chat-message__row">
-        {stamp("chat-message__time")} {sender}{" "}
+        {stamp("chat-message__time")} {edited} {sender}{" "}
         <Body
           message={message}
           tabIndex={tabIndex}
@@ -1483,9 +1810,12 @@ const MessageItem = memo(function MessageItem({
           onImageClick={onImageClick}
           clickablePeople={clickablePeople}
           onJump={onJump}
+          quoteGone={quoteGone}
+          quoteText={quoteText}
           onCopy={copyLink}
         />
         {origin}
+        {reading}
       </div>
     );
   } else if (start) {
@@ -1515,6 +1845,7 @@ const MessageItem = memo(function MessageItem({
           <div className="chat-message__header">
             {sender}
             {stamp("chat-message__time")}
+            {edited}
           </div>
           <Body
             message={message}
@@ -1523,9 +1854,12 @@ const MessageItem = memo(function MessageItem({
             onImageClick={onImageClick}
             clickablePeople={clickablePeople}
             onJump={onJump}
+            quoteGone={quoteGone}
+            quoteText={quoteText}
             onCopy={copyLink}
           />
           {origin}
+          {reading}
         </div>
       </div>
     );
@@ -1535,7 +1869,12 @@ const MessageItem = memo(function MessageItem({
       <div className="chat-message__row">
         <span className="chat-message__sender visually-hidden">{senderName} </span>
         <div className="chat-message__gutter">{stamp("chat-message__hover-time")}</div>
-        <div className="chat-message__content">
+        {/* Without a header line the marker follows the text (spec 21, section 5.3). */}
+        <div
+          className={
+            edited ? "chat-message__content chat-message__content--edited" : "chat-message__content"
+          }
+        >
           <Body
             message={message}
             tabIndex={tabIndex}
@@ -1543,9 +1882,13 @@ const MessageItem = memo(function MessageItem({
             onImageClick={onImageClick}
             clickablePeople={clickablePeople}
             onJump={onJump}
+            quoteGone={quoteGone}
+            quoteText={quoteText}
             onCopy={copyLink}
           />
+          {edited}
           {origin}
+          {reading}
         </div>
       </div>
     );
@@ -1561,7 +1904,9 @@ const MessageItem = memo(function MessageItem({
         (start ? "chat-message chat-message--start" : "chat-message") +
         (mentioned ? " chat-message--mention" : "") +
         (highlighted ? " chat-message--highlight" : "") +
-        (outgoing ? " chat-message--pending" : "")
+        (readingMark?.kind === "speaking" && !collapsed ? " chat-message--reading" : "") +
+        (editing ? " chat-message--editing" : "") +
+        (outgoing || unsentEdit ? " chat-message--pending" : "")
       }
       tabIndex={tabIndex}
       aria-keyshortcuts={onReply ? "R" : undefined}
@@ -1571,18 +1916,54 @@ const MessageItem = memo(function MessageItem({
       {day !== null ? <div className="chat-day">{day}</div> : null}
       {row}
       {outgoing?.error != null ? <SendFailure entry={outgoing} reason={outgoing.error} /> : null}
-      {onReply ? (
+      {message.pending !== null && !collapsed ? (
+        <PendingChangeLine messageId={message.id} pending={message.pending} />
+      ) : null}
+      {onReply || editOffer !== null || canDelete ? (
         <div className="chat-message__actions">
-          <button
-            type="button"
-            className="chat-message__action"
-            tabIndex={tabIndex}
-            aria-label={t("reply.actionFor", { name: senderName })}
-            data-tooltip={t("reply.action")}
-            onClick={onReply}
-          >
-            <ReplyIcon size={16} />
-          </button>
+          {onReply ? (
+            <button
+              type="button"
+              className="chat-message__action"
+              tabIndex={tabIndex}
+              aria-label={t("reply.actionFor", { name: senderName })}
+              data-tooltip={t("reply.action")}
+              onClick={onReply}
+            >
+              <ReplyIcon size={16} />
+            </button>
+          ) : null}
+          {editOffer !== null ? (
+            <button
+              type="button"
+              className="chat-message__action"
+              tabIndex={tabIndex}
+              aria-label={t("edit.action")}
+              // Stays focusable when the message cannot be edited, so the reason can be found.
+              aria-disabled={editOffer === "unsupported" ? true : undefined}
+              data-tooltip={editOffer === "unsupported" ? t("edit.unsupported") : t("edit.tooltip")}
+              data-tooltip-shortcut={editShortcut && editOffer === "editable" ? "↑" : undefined}
+              onClick={() => {
+                actions.edit(index);
+              }}
+            >
+              <ActionIcon d={EDIT_ICON} />
+            </button>
+          ) : null}
+          {canDelete ? (
+            <button
+              type="button"
+              className="chat-message__action chat-message__action--danger"
+              tabIndex={tabIndex}
+              aria-label={t("delete.action")}
+              data-tooltip={t("delete.tooltip")}
+              onClick={() => {
+                actions.remove(index);
+              }}
+            >
+              <ActionIcon d={DELETE_ICON} />
+            </button>
+          ) : null}
         </div>
       ) : null}
     </li>

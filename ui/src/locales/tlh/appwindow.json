@@ -30,9 +30,20 @@
   "updateCheck": {
     "title": "ghunmeH De' chu' DanuD'a'?",
     "description": "ghunmeH De' chu'qu' tu'lu''a' 'e' GitHub tlhobtaH Mumcord, 'ej ja'. Duyajbe'chugh, vay' HevlaHbe' pagh jomlaHbe'. tlhobghach neH, ghun pong, ghunmeH De' je ngeHlu'. tugh SeHlawDaq DachoHlaH.",
+    "companions": "jabwI'mey DaloHbogh, Mumbot 'ej Mumpeer mI' chu' Mumcord Dub je.",
     "no": "ghobe'",
     "yes": "HIja'",
     "failed": "Qapbe'. yInIDqa'."
+  },
+  "companionNotice": {
+    "titleOne": "chu'moHghach tu'lu' {{product}}vaD \"{{server}}\"Daq",
+    "titleMany": "chu'moHghach tu'lu' \"{{server}}\"vaD",
+    "titleSecurityOne": "Hung chu'moHghach tu'lu' {{product}}vaD \"{{server}}\"Daq",
+    "titleSecurityMany": "Hung chu'moHghach tu'lu' \"{{server}}\"vaD",
+    "line": "{{product}} {{running}} taghtaH. {{latest}} tu'lu'.",
+    "lineSecurity": "{{product}} {{running}} taghtaH. {{latest}} Hung Qapmey 'ayHa'.",
+    "reason": "jabwI'vam DaloHlaH vaj Dalegh.",
+    "dismiss": "yIlon"
   },
   "directConsent": {
     "title": "rarghach nIteb Dachaw''a'?",

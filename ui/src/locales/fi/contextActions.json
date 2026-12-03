@@ -1,0 +1,7 @@
+{
+  "heading": "Palvelimen toiminnot",
+  "groupLabel": "Palvelimen {{server}} toiminnot",
+  "sent": "Lähetetty palvelimelle",
+  "tooFast": "Odota hetki, ennen kuin lähetät uuden palvelintoiminnon.",
+  "gone": "Tämä palvelintoiminto ei ole enää saatavilla."
+}

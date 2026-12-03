@@ -18,7 +18,8 @@
     "hotkeys": "Sneltoetsen",
     "plugins": "Plug-ins",
     "screenSharing": "Scherm delen",
-    "camera": "Camera"
+    "camera": "Camera",
+    "recording": "Opnemen"
   },
   "sectionDescriptions": {
     "general": "Opstarten, taal, updates en toegankelijkheid.",
@@ -33,7 +34,8 @@
     "about": "Versie, ondersteuning en de installatiewizard.",
     "plugins": "Plug-ins draaien in een sandbox en krijgen alleen wat jij toestaat. Ze zien nooit je audio, bestanden of certificaat.",
     "screenSharing": "Kwaliteit, codec en hardware voor het delen van je scherm. Kijkers zien altijd wat je kiest voordat je begint.",
-    "camera": "Je camera, achtergrondeffecten en hoe je de camera's van anderen ziet. Camera delen heeft een server met een mumpeer-relay nodig."
+    "camera": "Je camera, achtergrondeffecten en hoe je de camera's van anderen ziet. Camera delen heeft een server met een mumpeer-relay nodig.",
+    "recording": "Standaardinstellingen voor het opnemen van gesprekken op deze computer."
   },
   "breadcrumb": "Instellingen / {{section}}",
   "moreInfo": "Meer informatie: {{topic}}",
@@ -53,7 +55,11 @@
     "externalContent": "insluitingen afbeeldingen voorbeelden",
     "fileSharing": "bestanden versturen ontvangen downloaden opslaan map bijlage zip",
     "screenSharing": "scherm delen kwaliteit resolutie fps videocodec AV1 VP9 encoder videokaart",
-    "camera": "camera webcam video achtergrond vervagen virtuele achtergrond spiegelen zelfbeeld"
+    "camera": "camera webcam video achtergrond vervagen virtuele achtergrond spiegelen zelfbeeld",
+    "echoReference": "echo muziek luidsprekers speakers andere apps systeemgeluid loopback",
+    "recording": "opnemen opname gesprek call podcast opslaan audio bestand opus wav",
+    "readAloud": "voorlezen spraak stem tekst-naar-spraak schermlezer TTS text to speech",
+    "remoteControl": "afstandsbediening op afstand opdrachtregel rpc script Stream Deck"
   },
   "search": {
     "label": "Instellingen zoeken",
@@ -183,6 +189,9 @@
     "duckingHint": "Het geluid van de watchparty-video en schermdeling wordt zachter terwijl iemand in je spraakkanaal praat.",
     "duckingLevel": "Verlaagd volume",
     "duckingLevelValue": "{{percent}} %",
+    "listenedChannels": "Beluisterde kanalen",
+    "listenLevel": "Niveau terwijl mijn kanaal praat",
+    "listenLevelHint": "Kanalen waarnaar je luistert met 'Zachter terwijl mijn kanaal praat' aan, zakken naar dit deel van hun eigen volume.",
     "lowLatency": "Modus voor lage latentie",
     "lowLatencyHint": "Om samen muziek te maken in realtime",
     "lowLatencyWarningTitle": "Ruilt robuustheid in voor snelheid",
@@ -235,6 +244,20 @@
     "detectorHint": "Spraakactivering herkent spraak met het RNNoise-model; het verandert je audio niet.",
     "echoCancellation": "Echo-onderdrukking",
     "echoCancellationHint": "Voorkomt dat anderen zichzelf horen als je luidsprekers gebruikt.",
+    "echoReference": "Ook geluid van andere apps verwijderen",
+    "echoReferenceHint": "Houdt muziek, video's en games die via je luidsprekers spelen uit je microfoon. Mumcord luistert alleen naar het geluid van je computer om het eraf te halen. Het wordt nooit verzonden, opgenomen of opgeslagen. Niet nodig met een koptelefoon.",
+    "echoReferenceStatus": {
+      "active": "Actief",
+      "startsOnConnect": "Start zodra je verbinding maakt",
+      "fallback": "Werkt nu niet. Alleen het geluid van Mumcord zelf wordt verwijderd. Mumcord blijft het proberen.",
+      "permissionNeeded": "macOS heeft dit nog niet toegestaan.",
+      "needsEchoCancellation": "Vereist echo-onderdrukking.",
+      "lowLatency": "Niet beschikbaar in de modus voor lage latentie.",
+      "noPipewire": "Vereist PipeWire. Met een koptelefoon heb je dit niet nodig.",
+      "osTooOld": "Vereist macOS 14.2 of nieuwer. Met een koptelefoon heb je dit niet nodig.",
+      "freebsd": "Niet beschikbaar op FreeBSD. Met een koptelefoon heb je dit niet nodig.",
+      "unsupported": "Nog niet beschikbaar op dit systeem. Met een koptelefoon heb je dit niet nodig."
+    },
     "autoGain": "Automatisch volume",
     "connecting": "Verbinden",
     "connectMuted": "Gedempt verbinden totdat ik aan een kanaal deelneem",
@@ -317,7 +340,8 @@
       "savedStatus": "Opgeslagen.",
       "nameMissing": "Geef het doel een naam.",
       "receiversMissing": "Kies minstens één persoon of een kanaal."
-    }
+    },
+    "useRemoteControl": "Je bureaublad biedt apps geen globale sneltoetsen. Je kunt in plaats daarvan een sneltoets van het bureaublad koppelen aan de afstandsbediening van Mumcord."
   },
   "history": {
     "title": "Berichtgeschiedenis",
@@ -430,7 +454,9 @@
     "announcements": "Meldingen voor schermlezers",
     "announcementsHint": "Je schermlezer leest gebeurtenissen voor, zoals mensen die binnenkomen, vertrekken of beginnen te praten.",
     "skipLinks": "Skiplinks",
-    "skipLinksHint": "Links aan het begin van het venster die met Tab direct naar de chat of de kanaallijst springen."
+    "skipLinksHint": "Links aan het begin van het venster die met Tab direct naar de chat of de kanaallijst springen.",
+    "readAloud": "Voorlezen — Mumcord kan berichten en gebeurtenissen voorlezen met een systeemstem.",
+    "openReadAloud": "Instellingen voor voorlezen openen"
   },
   "language": {
     "title": "Taal",
@@ -677,23 +703,276 @@
     "sourceGame": "Posities van: {{source}} – {{game}}",
     "source": "Posities van: {{source}}",
     "none": "Geen game gedetecteerd",
-    "betaHint": "De resultaten hangen af van de game en de ondersteuning voor plug-ins."
+    "betaHint": "De resultaten hangen af van de game en de ondersteuning voor plug-ins.",
+    "showViewer": "Weergave tonen",
+    "changeHotkey": "Wijzigen…",
+    "announceOn": "Positionele audio aan",
+    "announceOff": "Positionele audio uit",
+    "viewer": {
+      "title": "Positionele audio",
+      "close": "Weergave sluiten",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "In de buurt · {{inRange}} van {{total}} binnen bereik",
+      "direction": {
+        "ahead": "voor",
+        "aheadRight": "rechtsvoor",
+        "right": "rechts",
+        "behindRight": "rechtsachter",
+        "behind": "achter",
+        "behindLeft": "linksachter",
+        "left": "links",
+        "aheadLeft": "linksvoor"
+      },
+      "height": {
+        "above": "{{direction}}, boven",
+        "below": "{{direction}}, onder"
+      },
+      "talking": "Praat · {{direction}}",
+      "stale": "{{direction}} · Laatst gehoord {{seconds}} s geleden",
+      "outOfRange": "Buiten bereik",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Jij",
+      "front": "Voor",
+      "orientation": "Kaartoriëntatie",
+      "facingUp": "Kijkrichting omhoog",
+      "northUp": "Noord boven",
+      "range": "Bereik: volledig volume tot {{min}} m, stil na {{max}} m",
+      "legendCone": "Kegel = jouw zicht",
+      "legendRing": "Ring = praat",
+      "off": "Positionele audio staat uit",
+      "turnOn": "Aanzetten",
+      "waiting": "Wachten op een game met Mumble Link",
+      "waitingHint": "Start een game die Mumble Link of een Mumble-gameplug-in ondersteunt. De posities verschijnen hier zodra de game ze deelt.",
+      "gamePlugins": "Gameplug-ins…",
+      "learnGames": "Bekijk welke games werken",
+      "nobody": "Niemand in de buurt heeft al een positie. Posities van anderen komen binnen terwijl ze praten.",
+      "notConnected": "Niet verbonden met een spraakserver.",
+      "mapSummary_one": "Kaart met {{count}} persoon om je heen. De lijst bevat dezelfde informatie.",
+      "mapSummary_other": "Kaart met {{count}} mensen om je heen. De lijst bevat dezelfde informatie.",
+      "details": {
+        "title": "Details",
+        "avatarPosition": "Jouw positie",
+        "avatarDirection": "Jouw richting",
+        "cameraPosition": "Camerapositie",
+        "cameraDirection": "Camerarichting",
+        "context": "Gamecontext",
+        "identity": "Game-identiteit"
+      },
+      "a11y": {
+        "talking": "praat",
+        "metres_one": "{{count}} meter",
+        "metres_other": "{{count}} meter",
+        "underOneMetre": "minder dan 1 meter",
+        "stale_one": "laatst gehoord {{count}} seconde geleden",
+        "stale_other": "laatst gehoord {{count}} seconden geleden",
+        "outOfRange": "{{name}}, buiten bereik, meer dan {{max}} meter"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Gameplug-ins",
-    "explanation": "Games vertellen Mumcord waar je bent via Mumble Link of via officiële gameplug-ins van Mumble. Mumcord vindt de plug-ins in zijn eigen plug-inmap en in een bestaande Mumble-installatie. Schakel alleen de plug-ins in voor games die je speelt.",
+    "explanation": "Games vertellen Mumcord waar je bent via Mumble Link of via de officiële gameplug-ins van Mumble. Mumcord vindt de plug-inbestanden in zijn eigen plug-inmap en in een bestaande Mumble-installatie zonder ze uit te voeren. Elk bestand vraagt één keer om je bevestiging voordat het voor het eerst draait, en plug-ins draaien in een eigen hulpproces, alleen zolang positionele audio aan staat.",
     "antiCheat": "Gameplug-ins lezen het geheugen van de game. Sommige anticheatsystemen kunnen dit markeren; schakel plug-ins uit voor games met strenge anticheat.",
     "loading": "Zoeken naar gameplug-ins…",
     "none": "Geen gameplug-ins gevonden. Installeer Mumble of kopieer plug-inbestanden naar de plug-inmap van Mumcord.",
     "loadFailed": "De gameplug-ins konden niet worden weergegeven.",
     "switchFailed": "De gameplug-in kon niet worden in- of uitgeschakeld.",
     "version": "Versie {{version}}",
-    "active": "Levert posities",
-    "problem": {
-      "incompatible": "Niet compatibel met Mumcord.",
-      "initFailed": "Starten mislukt.",
-      "unsupported": "Niet beschikbaar op dit systeem.",
-      "failed": "Gestopt na een fout. Zet hem uit en weer aan om het opnieuw te proberen."
+    "listLabel": "Gameplug-ins gevonden op deze computer",
+    "folderKind": {
+      "mumcord": "Gameplug-inmap van Mumcord",
+      "userMumble": "Je Mumble-map",
+      "mumbleInstallation": "Mumble-installatie",
+      "mumbleInstallationProtected": "Mumble-installatie, beveiligd"
+    },
+    "state": {
+      "deliveringPositions": "Levert posities",
+      "needsConfirmation": "Heeft je bevestiging nodig",
+      "changed": "Gewijzigd sinds je goedkeuring",
+      "incompatible": "Incompatibel",
+      "cannotLoad": "Kan niet worden geladen",
+      "stoppedAfterCrash": "Gestopt na een crash",
+      "notResponding": "Reageert niet",
+      "managedElsewhere": "Beheer je onder Plug-ins → Mumble-plug-ins"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} levert posities voor positionele audio.",
+      "needsConfirmation": "{{name}} heeft nog nooit gedraaid. Als je het aanzet, bevestig je eerst het bestand.",
+      "changed": "Het bestand van {{name}} is gewijzigd sinds je het bevestigde. Als je het aanzet, bevestig je het nieuwe bestand.",
+      "incompatible": "{{name}} is gemaakt voor een plug-ininterface die Mumcord niet ondersteunt.",
+      "cannotLoad": "{{name}} kan niet worden geladen: een benodigde bibliotheek ontbreekt, het bestand heeft het verkeerde formaat of de plug-in kon niet starten.",
+      "stoppedAfterCrash": "{{name}} is na een crash gestopt en uitgezet. Mumcord en je gesprek liepen door.",
+      "notResponding": "{{name}} reageerde niet meer en is beëindigd. Het is uitgezet.",
+      "managedElsewhere": "{{name}} is geïnstalleerd als Mumble-plug-in en wordt beheerd onder Plug-ins → Mumble-plug-ins."
+    },
+    "updatedByInstallation": "Bijgewerkt door je Mumble-installatie",
+    "row": {
+      "details": "Details",
+      "folder": "Map: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Je hebt dit bestand bevestigd.",
+      "carriedOver": "Overgenomen van vóór de update.",
+      "followedProtectedUpdate": "Bijgewerkt door je Mumble-installatie."
+    },
+    "consent": {
+      "title": "Gameplug-in \"{{id}}\" aanzetten?",
+      "file": "Bestand",
+      "folder": "Map",
+      "size": "Grootte",
+      "access": "Gameplug-ins zijn programma's die voor de officiële Mumble-client zijn geschreven. Ze draaien niet in een sandbox: deze kan alles wat een programma dat je installeert kan. Mumcord voert hem uit in een apart hulpproces en geeft hem alleen de lijst met actieve programma's, zodat hij zijn game kan vinden en je positie daarin kan lezen.",
+      "antiCheat": "Sommige anti-cheatsystemen markeren plug-ins die het geheugen van games lezen.",
+      "trust": "Ik vertrouw de herkomst van dit bestand",
+      "turnOn": "Aanzetten",
+      "failed": "De gameplug-in kon niet worden aangezet. Misschien is het bestand gewijzigd; sluit dit venster en probeer het opnieuw."
+    },
+    "notice": {
+      "text": "Gameplug-ins draaien nu in een eigen hulpproces, zodat een defecte plug-in Mumcord niet meer kan afsluiten. Plug-ins die je had aangezet, blijven werken. Nieuwe plug-inbestanden en gewijzigde bestanden vragen eerst om je bevestiging.",
+      "gotIt": "Begrepen"
+    },
+    "disabledForRun": "Mumcord is gestart met --no-mumble-plugins. In deze sessie draait geen gameplug-in.",
+    "mumblePluginsHint": "Andere Mumble-plug-ins, die meer doen dan positionele audio, vind je onder Plug-ins → Mumble-plug-ins."
+  },
+  "mumblePlugins": {
+    "title": "Mumble-plug-ins",
+    "description": "Programma's die zijn geschreven voor de officiële Mumble-client. Ze draaien niet in een sandbox en hebben volledige toegang tot je computer.",
+    "allow": "Mumble-plug-ins toestaan",
+    "chip": "Native · volledige toegang",
+    "loading": "Mumble-plug-ins laden…",
+    "loadFailed": "De Mumble-plug-ins konden niet worden weergegeven.",
+    "none": "Geen Mumble-plug-ins geïnstalleerd.",
+    "turnedOff": "Mumble-plug-ins zijn uitgeschakeld.",
+    "disabledForRun": "Mumcord is gestart met --no-mumble-plugins. In deze sessie wordt geen enkele Mumble-plug-in gestart en kan er geen worden geïnstalleerd of ingeschakeld.",
+    "listLabel": "Geïnstalleerde Mumble-plug-ins",
+    "install": "Installeren vanuit bestand…",
+    "dropHint": "of sleep hier een .mumble_plugin-bestand naartoe",
+    "dropActive": "Zet het bestand hier neer om het als Mumble-plug-in te installeren.",
+    "pickTitle": "Een Mumble-plug-in installeren",
+    "pickFilter": "Mumble-plug-ins",
+    "status": {
+      "off": "Uit",
+      "starting": "Starten",
+      "running": "Actief",
+      "incompatible": "Incompatibel",
+      "cannotLoad": "Kan niet worden geladen",
+      "stoppedAfterCrash": "Gestopt na een crash",
+      "notResponding": "Reageert niet",
+      "changed": "Gewijzigd sinds je goedkeuring",
+      "runningPositions": "Actief · levert posities",
+      "audioTooSlow": "Actief · audiotoegang uitgeschakeld"
+    },
+    "statusLong": {
+      "off": "De Mumble-plug-in {{name}} staat uit.",
+      "starting": "De Mumble-plug-in {{name}} wordt gestart.",
+      "running": "De Mumble-plug-in {{name}} is actief.",
+      "incompatible": "De Mumble-plug-in {{name}} is incompatibel: hij is gebouwd voor een plug-in-interface die Mumcord niet biedt.",
+      "cannotLoad": "De Mumble-plug-in {{name}} kan niet worden geladen.",
+      "stoppedAfterCrash": "De Mumble-plug-in {{name}} is gestopt na een crash. Hij blijft uit totdat je hem weer inschakelt.",
+      "notResponding": "De Mumble-plug-in {{name}} reageerde niet en is gestopt. Hij blijft uit totdat je hem weer inschakelt.",
+      "changed": "Het bestand van de Mumble-plug-in {{name}} is gewijzigd sinds je het goedkeurde. De plug-in wordt pas gestart nadat je hem opnieuw hebt bekeken en goedgekeurd.",
+      "runningPositions": "De Mumble-plugin {{name}} is actief en levert posities.",
+      "audioTooSlow": "De audiotoegang van de Mumble-plug-in {{name}} is uitgeschakeld: de plug-in was te traag. De plug-in blijft actief."
+    },
+    "announce": {
+      "installed": "De Mumble-plug-in {{name}} is geïnstalleerd. Hij staat uit.",
+      "removed": "De Mumble-plug-in {{name}} is verwijderd."
+    },
+    "row": {
+      "details": "Details",
+      "turnOnAgain": "Weer inschakelen",
+      "tryAgain": "Opnieuw proberen",
+      "review": "Bekijken en goedkeuren",
+      "remove": "Verwijderen",
+      "author": "door {{author}}",
+      "file": "Bestand {{file}} · {{size}}",
+      "audioAgain": "Audiotoegang weer inschakelen"
+    },
+    "fingerprint": {
+      "label": "Vingerafdruk",
+      "showFull": "Volledig tonen",
+      "showShort": "Verkort tonen",
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd",
+      "copyFailed": "De vingerafdruk kon niet worden gekopieerd."
+    },
+    "warning": {
+      "title": "Mumble-plug-ins draaien niet in een sandbox",
+      "intro": "Mumble-plug-ins zijn programma's die zijn geschreven voor de officiële Mumble-client. Anders dan Mumcord-plug-ins worden ze op geen enkele manier beperkt: een Mumble-plug-in kan je bestanden lezen, internet gebruiken en zien wat je typt, net als elk programma dat je installeert.",
+      "advice": "Mumcord kan Mumble-plug-ins niet controleren en weet niet wie ze heeft gemaakt. Installeer een Mumble-plug-in alleen als je de maker vertrouwt en hem van de eigen website van de maker hebt.",
+      "confirm": "Mumble-plug-ins toestaan"
+    },
+    "consent": {
+      "title": "De Mumble-plug-in “{{name}}” installeren?",
+      "file": "Bestand",
+      "version": "Versie",
+      "size": "Grootte",
+      "replaces": "Vervangt versie {{version}} (vingerafdruk {{fingerprint}})",
+      "replacesUnknownVersion": "Vervangt de geïnstalleerde versie (vingerafdruk {{fingerprint}})",
+      "access": "Deze plug-in is een programma met volledige toegang tot je computer en je account daarop. In Mumcord kan hij ook zien wie er op je servers zit (namen, kanalen, opmerkingen).",
+      "abilities": "Daarnaast kan hij vragen om: {{abilities}}. Die blijven uit totdat je ze inschakelt.",
+      "ability": {
+        "keyboard": "toetsenbord",
+        "audio": "audio",
+        "positional": "positionele gegevens",
+        "pluginMessages": "plug-inberichten",
+        "none": "geen"
+      },
+      "trust": "Ik vertrouw de maker van deze plug-in",
+      "install": "Installeren",
+      "keepSettings": "Schakelaars van deze plugin behouden (schakelaars voor mogelijkheden die de oude versie niet had blijven uit)"
+    },
+    "error": {
+      "notAllowed": "Mumble-plug-ins staan uit. Schakel eerst “Mumble-plug-ins toestaan” in.",
+      "disabledForRun": "Mumcord is gestart met --no-mumble-plugins. Start Mumcord zonder deze optie om Mumble-plug-ins te gebruiken.",
+      "unavailable": "Mumble-plug-ins zijn nog niet klaar. Probeer het over een moment opnieuw.",
+      "unknownPlugin": "Deze Mumble-plug-in is niet meer geïnstalleerd.",
+      "unknownToken": "Dit bestand wacht niet meer op je beslissing. Kies het bestand opnieuw.",
+      "notDropped": "Mumcord kan alleen een bestand lezen dat je net hebt neergezet. Zet het bestand opnieuw neer.",
+      "unsupportedFile": "Dit bestand is geen .mumble_plugin-bundel en geen Mumble-plug-inbibliotheek voor deze computer.",
+      "fileTooLarge": "Dit bestand is te groot voor een Mumble-plug-in.",
+      "notAMumblePlugin": "Dit bestand is geen Mumble-plug-in.",
+      "noVersionForThisComputer": "Deze plug-in heeft geen versie voor deze computer",
+      "invalidId": "De bestandsnaam kan niet worden gebruikt voor een Mumble-plug-in. Hernoem het bestand en probeer het opnieuw.",
+      "bundleUnreadable": "De Mumble-plug-inbundel kon niet worden gelezen. Het is geen geldig .mumble_plugin-bestand.",
+      "bundleTooLarge": "De Mumble-plug-inbundel is te groot.",
+      "bundleTooManyEntries": "De Mumble-plug-inbundel bevat te veel bestanden.",
+      "bundleUnsafePath": "De Mumble-plug-inbundel is geweigerd: hij bevat een bestand met een onveilig pad.",
+      "bundleLink": "De Mumble-plug-inbundel is geweigerd: hij bevat een link in plaats van een bestand.",
+      "bundleUnpackedTooLarge": "De Mumble-plug-inbundel is te groot als hij wordt uitgepakt.",
+      "bundleManifest": "De Mumble-plug-inbundel is geweigerd: het manifest ontbreekt of is ongeldig.",
+      "io": "Een Mumble-plug-inbestand kon niet worden gelezen of geschreven.",
+      "internal": "Er is iets misgegaan met de Mumble-plug-ins. Probeer het opnieuw."
+    },
+    "permissions": {
+      "title": "Wat deze plugin via Mumcord mag doen",
+      "honest": "Deze schakelaars bepalen wat de plugin via Mumcord doet. Ze beperken niet wat hij op je computer kan doen.",
+      "act": "Namens mij handelen",
+      "actHint": "Je zendwijze wijzigen, mensen verplaatsen, dempen en doof zetten, je opmerking instellen en instellingen wijzigen.",
+      "messages": "Pluginberichten",
+      "messagesHint": "Gegevens naar andere gebruikers sturen en die van hen ontvangen.",
+      "keyboard": "Toetsenbord",
+      "keyboardHint": "Elke toets horen die je indrukt terwijl Mumcord draait.",
+      "keyboardUnavailable": "Niet beschikbaar op dit systeem",
+      "positional": "Positiegegevens",
+      "positionalHint": "De positie in een game lezen voor positionele audio.",
+      "positionalNote": "Plugins die het geheugen van een game lezen, kunnen door sommige anti-cheatsystemen worden gemarkeerd; zet dit uit voor games met strenge anti-cheat.",
+      "audio": "Audiotoegang",
+      "audioHint": "Hoort je microfoon en iedereen die jij hoort, en kan beide veranderen. Voegt 10 ms vertraging toe zolang het aan staat.",
+      "audioTooSlow": "Audiotoegang is uitgeschakeld: de plug-in was te traag"
+    },
+    "update": {
+      "available": "De plugin meldt dat er een update beschikbaar is",
+      "copy": "Adres kopiëren",
+      "copied": "Gekopieerd",
+      "copyFailed": "Het adres kon niet worden gekopieerd.",
+      "note": "Mumcord downloadt nooit updates. Haal het nieuwe bestand zelf op en installeer het hier."
+    },
+    "audioConfirm": {
+      "title": "Audiotoegang inschakelen voor {{name}}?",
+      "text": "Deze plug-in hoort je microfoon en iedereen die jij hoort, en kan beide veranderen.",
+      "confirm": "Audiotoegang inschakelen"
     }
   },
   "servers": {
@@ -861,6 +1140,53 @@
     "entries": "Items: {{count}}",
     "englishNote": "Het wijzigingslogboek is in het Engels."
   },
+  "readAloud": {
+    "title": "Voorlezen",
+    "new": "Nieuw",
+    "intro": "Leest nieuwe berichten en gebeurtenissen hardop voor met de spraakengine van je systeem. Er verlaat niets je computer.",
+    "switch": "Voorlezen",
+    "checkAgain": "Opnieuw controleren",
+    "unavailable": {
+      "dispatcherMissing": "Voorlezen heeft de spraakservice van het systeem nodig (Speech Dispatcher), die niet is gevonden. Installeer het pakket speech-dispatcher en een stem (bijvoorbeeld espeak-ng) en kies dan Opnieuw controleren.",
+      "dispatcherNoVoice": "De spraakservice draait, maar heeft geen stem. Installeer een stem (bijvoorbeeld espeak-ng) en kies dan Opnieuw controleren.",
+      "windowsNoVoice": "Er is geen stem geïnstalleerd. Voeg er een toe via Windows-instellingen → Tijd en taal → Spraak en kies dan Opnieuw controleren.",
+      "macNoVoice": "Er is geen stem beschikbaar. Voeg er een toe via Systeeminstellingen → Toegankelijkheid → Gesproken content en kies dan Opnieuw controleren.",
+      "notResponding": "De spraakservice reageert niet meer. Mumcord probeert het opnieuw bij het volgende bericht."
+    },
+    "whatToRead": "Wat wordt voorgelezen",
+    "channelChat": "Chat in mijn kanaal",
+    "privateMessages": "Privéberichten",
+    "mentionsOnly": "Alleen berichten waarin ik word genoemd",
+    "mentionsOnlyHint": "Vervangt de twee opties hierboven zolang het aan staat",
+    "voice": "Stem",
+    "systemDefault": "Systeemstandaard",
+    "voiceHint": "Geleverd door je systeem. Voeg er meer toe in de systeeminstellingen.",
+    "voiceMissing": "De gekozen stem is niet meer geïnstalleerd. Mumcord gebruikt de systeemstandaard totdat hij terug is.",
+    "voiceLanguage": "Deze stem spreekt {{language}}. Berichten in andere talen kunnen verkeerd klinken.",
+    "speed": "Snelheid",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} keer",
+    "volume": "Volume",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} procent",
+    "senderName": "Eerst de naam van de afzender voorlezen",
+    "senderNameHint": "“Alex: tot over vijf minuten”",
+    "shortenLong": "Lange berichten inkorten",
+    "shortenLongHint": "Leest de eerste 300 tekens voor en zegt dan “en meer”",
+    "tryIt": "Uitproberen",
+    "tryItHint": "Leest een voorbeeldzin voor met deze instellingen.",
+    "test": "Test",
+    "footnote": "Niet storen dempt ook het voorlezen. Berichten van mensen die je voor jezelf hebt gedempt worden nooit voorgelezen. Het afspelen gebeurt op het standaard-uitvoerapparaat van je systeem.",
+    "joins": "Iemand komt in of verlaat mijn kanaal",
+    "shares": "Iemand start een schermdeling of watchparty",
+    "systemMessages": "Server- en systeemberichten",
+    "notice": {
+      "global": "Voorlezen staat aan. Stop het op elk moment met {{key}}.",
+      "focused": "Voorlezen staat aan. Stop het op elk moment met {{key}} zolang Mumcord op de voorgrond staat. Stel een toets in die overal werkt via Instellingen → Sneltoetsen.",
+      "noKey": "Voorlezen staat aan. Stel via Instellingen → Sneltoetsen een toets in om het te stoppen."
+    },
+    "screenReader": "Er draait een schermlezer. Mumcord leest elk bericht maar één keer voor, met de hier gekozen stem."
+  },
   "dnd": {
     "title": "Niet storen",
     "label": "Niet storen",
@@ -952,6 +1278,7 @@
     },
     "mode": "Als er een update wordt gevonden",
     "modeHint": "Updates worden altijd gecontroleerd en geverifieerd voordat ze worden geïnstalleerd.",
+    "companionsHint": "Op servers die je beheert, controleert Mumcord ook op nieuwe versies van Mumbot en Mumpeer.",
     "modeAuto": "Automatisch downloaden",
     "modeNotify": "Alleen melden",
     "modeOff": "Uit",
@@ -1116,8 +1443,12 @@
       "switchChannel": "Naar kanaal gaan…",
       "previousChannel": "Terug naar vorig kanaal",
       "toggleMemberColumn": "Ledenkolom tonen / verbergen",
+      "togglePositional": "Positionele audio aan- of uitzetten",
+      "openPositionalViewer": "Weergave van positionele audio openen",
       "openQuickSettings": "Snelle instellingen openen",
-      "openMumcord": "Mumcord openen"
+      "openMumcord": "Mumcord openen",
+      "toggleRecording": "Opname starten / stoppen",
+      "stopReading": "Voorlezen stoppen"
     },
     "pushToTalkHint": "Verzendt zolang de toetsen ingedrukt zijn",
     "pushToTalkOff": "Wordt gebruikt als de praatmodus bij Spraak push-to-talk is",
@@ -1371,5 +1702,57 @@
     "linkPreviewsOnDiskHint": "Uit bewaart voorbeelden alleen in het geheugen voor deze sessie.",
     "pluginRegistryCache": "Kopie van het plug-inregister op schijf bewaren",
     "pluginRegistryCacheHint": "Uit haalt het register altijd opnieuw op."
+  },
+  "recording": {
+    "defaults": "Standaardwaarden",
+    "mode": {
+      "label": "Modus",
+      "hint": "Wordt gebruikt wanneer je een opname start. Eén bestand per persoon geeft aparte sporen van dezelfde lengte om te bewerken.",
+      "mixed": "Gemengd bestand",
+      "perPerson": "Eén bestand per persoon"
+    },
+    "format": {
+      "label": "Formaat",
+      "hint": "Opus is klein; WAV is verliesvrij en groot.",
+      "opus": "Opus (klein)",
+      "wav": "WAV (verliesvrij, groot)"
+    },
+    "folder": {
+      "label": "Map",
+      "browse": "Bladeren…",
+      "choose": "Kies de map voor opnames"
+    },
+    "ask": "Vraag vóór elke opname",
+    "askHint": "Toon elke keer het startvenster",
+    "hotkey": "Sneltoets",
+    "hotkeyAction": "Opname starten / stoppen",
+    "hotkeyHint": "Stel hem in bij Sneltoetsen",
+    "noHotkey": "Niet ingesteld",
+    "changeHotkey": "Wijzigen in Sneltoetsen",
+    "privacy": "Opnames blijven op deze computer. Iedereen op de server ziet een REC-markering naast je naam zolang je opneemt."
+  },
+  "remoteControl": {
+    "title": "Afstandsbediening",
+    "allow": "Afstandsbediening toestaan",
+    "allowHint": "Staat andere programma's op deze computer, die onder jouw gebruikersaccount draaien, toe om opdrachten naar Mumcord te sturen, bijvoorbeeld een sneltoets op het bureaublad, een knoppenbox of een script. Nooit via het netwerk.",
+    "microphone": "Toestaan dat opdrachten op afstand de microfoon openen",
+    "microphoneHint": "Nodig voor „dempen opheffen”, „doof zetten opheffen” en Push-to-talk van buitenaf. Zonder dit kunnen opdrachten op afstand je dempen en doof zetten, maar je nooit hoorbaar maken.",
+    "talkLimit": "Push-to-talk op afstand stoppen na",
+    "talkLimitHint": "Beschermt je als de opdracht „stop” nooit aankomt.",
+    "notice": "Melding tonen wanneer een opdracht op afstand de microfoon opent",
+    "needsAllow": "Zet eerst „Afstandsbediening toestaan” aan",
+    "commandLineReady": "Opdrachtregel: gereed",
+    "commandLineUnavailable": "Opdrachtregel: niet beschikbaar",
+    "dbusReady": "D-Bus: gereed",
+    "dbusUnavailable": "D-Bus: niet beschikbaar",
+    "docs": "Zo gebruik je het",
+    "docsLabel": "Zo gebruik je afstandsbediening, opent in je browser",
+    "seconds_one": "{{value}} seconde",
+    "seconds_other": "{{value}} seconden",
+    "minutes_one": "{{value}} minuut",
+    "minutes_other": "{{value}} minuten",
+    "noticeUnmuted": "Dempen van de microfoon opgeheven door een opdracht op afstand",
+    "noticeUndeafened": "Doof zetten opgeheven door een opdracht op afstand",
+    "noticeTalkLimit": "Push-to-talk op afstand is gestopt na {{duration}}"
   }
 }

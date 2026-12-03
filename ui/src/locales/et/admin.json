@@ -118,6 +118,10 @@
   "serverDefault": "Serveri vaikeväärtus",
   "quickFixed": "server määrab mõlemad",
   "noCertificate": "Sellel inimesel pole sertifikaati, seega saab keelustada ainult tema aadressi.",
+  "banScopeBoth": "Sertifikaat ja IP-aadress",
+  "banScopeIp": "Ainult IP-aadress",
+  "banScopeCert": "Ainult sertifikaat",
+  "certOnlyNotice": "Selle keelu kestuse määrab server ja eemaldab inimese kohe.",
   "certRegisteredHint": "server võrdleb sertifikaati ainult registreeritud kasutajal",
   "ipAlwaysOnHint": "server võrdleb aadressi, seega jätab Mumcord selle alati kirjesse",
   "denied": {

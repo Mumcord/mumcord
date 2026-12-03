@@ -84,6 +84,8 @@
     "label": "Setări rapide",
     "positional": "Audio pozițional",
     "positionalHint": "Voci plasate 3D în jurul tău",
+    "positionalViewer": "Vizualizare audio pozițional",
+    "positionalViewerHint": "Vezi unde se află în jurul tău persoanele pe care le auzi",
     "offerImages": "Oferă imagini la dimensiune completă",
     "offerImagesHint": "Lasă-i pe ceilalți să-ți încarce imaginile originale",
     "loadImages": "Încarcă imagini la dimensiune completă",
@@ -91,6 +93,10 @@
     "dnd": "Nu deranja",
     "dndHint": "Dezactivează sunetele și bannerele de notificare",
     "dndSystemHint": "Activat prin modul Nu deranja al desktopului",
+    "readAloud": "Citire cu voce tare",
+    "readAloudHint": "Citește mesajele și evenimentele noi",
+    "readAloudDnd": "Fără sunet cât timp Nu deranja este activ",
+    "readAloudDeafened": "Fără sunet cât timp ai sunetul oprit",
     "privateMessages": "Mesaje de la",
     "pm_everyone": "Oricine",
     "pm_friendsOnly": "Prieteni",
@@ -203,5 +209,9 @@
     "meterImages": "Dimensiune cu imagini",
     "meterTextTip": "Limita serverului pentru text (message_length)",
     "meterImageTip": "Limita serverului pentru mesaje cu imagini (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "La distanță",
+    "spoken": "Push-to-talk este ținut de o comandă de la distanță"
   }
 }

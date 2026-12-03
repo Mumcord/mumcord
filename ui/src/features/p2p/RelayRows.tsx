@@ -1,11 +1,14 @@
 /**
- * The "Mumbot", "Mumpeer relay" and "Mumpeer version" lines of the server info panel (FR-4.9,
- * FR-4.10, FR-4.20, #959) with the trust prompt after a relay change and "Forget relay" for a
- * pinned relay. Reading these values sends nothing to the server.
+ * The "Mumbot", "Mumbot version", "Mumpeer relay" and "Mumpeer version" lines of the server info
+ * panel (FR-4.9, FR-4.10, FR-4.20, #959) with the trust prompt after a relay change and "Forget
+ * relay" for a pinned relay. For admins the version lines carry the update hint of spec 18.
+ * Reading these values sends nothing to the server.
  */
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { getApi, type RelayInfo, type RelayUse } from "../../api";
+import { getApi, type CompanionUpdate, type RelayInfo, type RelayUse } from "../../api";
+import { useServerStateOf } from "../channels/serverStore";
+import { CompanionVersion, mumbotVersions, useCompanionUpdates } from "../updates/companion";
 import { relayReasonText } from "./relayReason";
 import { useRelayInfo } from "./useRelayInfo";
 import "./p2p.css";
@@ -26,6 +29,10 @@ type RowComponent = (props: { label: string; children: ReactNode }) => ReactNode
 export function RelayRows({ serverId, Row }: { serverId: number | null; Row: RowComponent }) {
   const info = useRelayInfo(serverId);
   const [failed, setFailed] = useState(false);
+  const { users } = useServerStateOf(serverId);
+  const mumbot = useMemo(() => mumbotVersions(users.values()), [users]);
+  const serverIds = useMemo(() => (serverId === null ? [] : [serverId]), [serverId]);
+  const companions = useCompanionUpdates(serverIds);
   if (serverId === null || info === null) return null;
 
   const run = (action: RelayAction) => {
@@ -42,16 +49,31 @@ export function RelayRows({ serverId, Row }: { serverId: number | null; Row: Row
       setFailed(true);
     });
   };
-  return <RelayRowsView info={info} failed={failed} onAction={run} Row={Row} />;
+  return (
+    <RelayRowsView
+      info={info}
+      mumbot={mumbot}
+      companions={companions.get(serverId) ?? []}
+      failed={failed}
+      onAction={run}
+      Row={Row}
+    />
+  );
 }
 
 export function RelayRowsView({
   info,
+  mumbot = null,
+  companions = [],
   failed,
   onAction,
   Row,
 }: {
   info: RelayInfo;
+  /** The running Mumbot version for everyone; `null` when no Mumbot is connected. */
+  mumbot?: { version: string | null } | null;
+  /** Update hints, only ever delivered to admins of the server (spec 18, FR-18.4). */
+  companions?: readonly CompanionUpdate[];
   failed: boolean;
   onAction: (action: RelayAction) => void;
   Row: RowComponent;
@@ -107,6 +129,14 @@ export function RelayRowsView({
   return (
     <>
       <Row label={t("relay.mumbot")}>{bots}</Row>
+      {mumbot !== null && (
+        <Row label={t("relay.mumbotVersion")}>
+          <CompanionVersion
+            version={mumbot.version}
+            update={companions.find((update) => update.companion === "mumbot")}
+          />
+        </Row>
+      )}
       <Row label={t("relay.relay")}>
         {state}
         {(status.kind === "untrusted" || canForget) && (
@@ -123,7 +153,12 @@ export function RelayRowsView({
         )}
       </Row>
       {info.host !== null && (
-        <Row label={t("relay.mumpeerVersion")}>{info.version ?? tServers("serverInfo.none")}</Row>
+        <Row label={t("relay.mumpeerVersion")}>
+          <CompanionVersion
+            version={info.version}
+            update={companions.find((update) => update.companion === "mumpeer")}
+          />
+        </Row>
       )}
       {status.kind === "available" && allowed !== "" && (
         <Row label={tServers("relayAllows.label")}>{allowed}</Row>

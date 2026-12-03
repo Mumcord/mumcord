@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Conversation, MockApi } from "../../api";
 import { resetChatStore, useConversationLog } from "../chat/chatStore";
 import { getFollowState, resetFollowStore } from "../follow/followStore";
@@ -80,6 +80,15 @@ describe("several connected servers", () => {
     expect(getServerState().serverId).toBe(2);
     expect(changes).toEqual(["shown"]);
     unsubscribe();
+  });
+
+  it("tells the Mumble plugins which server the window shows", async () => {
+    const api = await twoServers();
+    const selected = vi.spyOn(api, "mumblePluginsSelectServer");
+    act(() => {
+      showServer(2);
+    });
+    expect(selected).toHaveBeenCalledWith(2);
   });
 
   it("reports changes of the shown server only, and every server to all-listeners", async () => {

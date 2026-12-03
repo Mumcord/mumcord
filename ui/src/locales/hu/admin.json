@@ -118,6 +118,10 @@
   "serverDefault": "Szerver alapértéke",
   "quickFixed": "a szerver dönt mindkettőről",
   "noCertificate": "Ennek a személynek nincs tanúsítványa, ezért csak a címe tiltható ki.",
+  "banScopeBoth": "Tanúsítvány és IP-cím",
+  "banScopeIp": "Csak IP-cím",
+  "banScopeCert": "Csak tanúsítvány",
+  "certOnlyNotice": "A kitiltás hosszát a szerver határozza meg, és azonnal eltávolítja a személyt.",
   "certRegisteredHint": "a szerver a tanúsítványt csak regisztrált személlyel hasonlítja össze",
   "ipAlwaysOnHint": "a szerver a címet hasonlítja össze, ezért a Mumcord mindig megtartja a bejegyzésben",
   "denied": {

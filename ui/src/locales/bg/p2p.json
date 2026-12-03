@@ -12,6 +12,7 @@
     "mumbot": "Mumbot",
     "relay": "Реле на mumpeer",
     "mumpeerVersion": "Версия на mumpeer",
+    "mumbotVersion": "Версия на Mumbot",
     "yes": "Да",
     "yesNamed": "Да ({{names}})",
     "no": "Не",
@@ -34,6 +35,16 @@
     "modeOff": "Изкл.",
     "modeDirectOnly": "Само директно",
     "hideNoRelay": "Скрий тази подсказка за {{server}}"
+  },
+  "companion": {
+    "updateAvailable": "Налична е актуализация: {{latest}}",
+    "securityUpdateAvailable": "Налична е актуализация за сигурността: {{latest}}",
+    "upToDate": "Актуална",
+    "unknown": "Неизвестна",
+    "updateRecommended": "Препоръчва се актуализация",
+    "needsNewer": "За показване са нужни Mumpeer 0.3.2 и Mumbot 0.6.1 или по-нови",
+    "releaseNotes": "Бележки към изданието",
+    "releaseNotesLabel": "Бележки към изданието за {{product}} {{latest}}, отваря се в браузъра ти"
   },
   "reason": {
     "p2pOff": "P2P е изключено.",

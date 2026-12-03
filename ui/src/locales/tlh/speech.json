@@ -1,0 +1,21 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, QIn pegh: {{text}}",
+  "sentImage": "{{name}} nagh nob.",
+  "sentFile": "{{name}} teywI' nob.",
+  "image": "nagh",
+  "link": "rarwI'",
+  "andMore": "… 'ej latlh.",
+  "test": "QInmey jatlh Mumcord, naDev.",
+  "joined": "{{name}} ghoS.",
+  "left": "{{name}} mej.",
+  "burst": "ghoS pagh mej ghotpu' law'.",
+  "screenShare": "HaSta jech tagh {{name}}.",
+  "watchParty": "bej tagh {{name}}.",
+  "serverMessage": "QumwI' QIn: {{text}}",
+  "moved": "{{channel}}Daq Duvemlu'.",
+  "kicked": "{{server}}vo' Dughojmohlu'.",
+  "banned": "{{server}}Daq Dumajlu'.",
+  "connectionLost": "{{server}} rar chu' luj.",
+  "connectionBack": "{{server}} rar chu' ghap."
+}

@@ -1,0 +1,21 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, privat: {{text}}",
+  "sentImage": "{{name}} skickade en bild.",
+  "sentFile": "{{name}} skickade en fil.",
+  "image": "bild",
+  "link": "länk",
+  "andMore": "… och mer.",
+  "test": "Så här läser Mumcord upp meddelanden.",
+  "joined": "{{name}} kom in.",
+  "left": "{{name}} gick.",
+  "burst": "Flera personer kom in eller gick.",
+  "screenShare": "{{name}} startade en skärmdelning.",
+  "watchParty": "{{name}} startade en watch party.",
+  "serverMessage": "Servermeddelande: {{text}}",
+  "moved": "Du flyttades till {{channel}}.",
+  "kicked": "Du sparkades från {{server}}.",
+  "banned": "Du stängdes av från {{server}}.",
+  "connectionLost": "Anslutningen till {{server}} bröts.",
+  "connectionBack": "Ansluten till {{server}} igen."
+}

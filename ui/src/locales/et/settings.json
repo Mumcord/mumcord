@@ -18,7 +18,8 @@
     "hotkeys": "Kiirklahvid",
     "plugins": "Pluginad",
     "screenSharing": "Ekraani jagamine",
-    "camera": "Kaamera"
+    "camera": "Kaamera",
+    "recording": "Salvestamine"
   },
   "sectionDescriptions": {
     "general": "Käivitamine, keel, uuendused ja juurdepääsetavus.",
@@ -33,7 +34,8 @@
     "about": "Versioon, tugi ja seadistusviisard.",
     "plugins": "Pluginad töötavad liivakastis ja saavad ainult selle, mida lubad. Nad ei näe kunagi sinu heli, faile ega sertifikaati.",
     "screenSharing": "Ekraani jagamise kvaliteet, kodek ja riistvara. Vaatajad näevad alati seda, mille valid, enne kui alustad.",
-    "camera": "Sinu kaamera, taustaefektid ja see, kuidas näed teiste kaameraid. Kaamera jagamine vajab mumpeer-releeserveriga serverit."
+    "camera": "Sinu kaamera, taustaefektid ja see, kuidas näed teiste kaameraid. Kaamera jagamine vajab mumpeer-releeserveriga serverit.",
+    "recording": "Vaikeseaded kõnede salvestamiseks sellel arvutil."
   },
   "breadcrumb": "Seaded / {{section}}",
   "moreInfo": "Lisateave: {{topic}}",
@@ -53,7 +55,11 @@
     "fileSharing": "failid saada võta vastu laadi alla salvesta kaust manus zip",
     "screenSharing": "ekraani jagamine kvaliteet eraldusvõime fps kodek AV1 VP9 kodeerija graafikakaart",
     "camera": "kaamera veebikaamera video taust hägustamine virtuaalne taust peegeldamine enda vaade",
-    "localMutes": "vaigista vaigistatud kohalik unusta käivitus"
+    "localMutes": "vaigista vaigistatud kohalik unusta käivitus",
+    "echoReference": "kaja muusika kõlarid teised rakendused süsteemi heli loopback",
+    "recording": "salvestamine salvestus kõne podcast salvesta heli helifail fail opus wav",
+    "readAloud": "ettelugemine kõne hääl tekstist kõneks ekraaniluger TTS text to speech",
+    "remoteControl": "kaugjuhtimine käsurida rpc skript Stream Deck"
   },
   "search": {
     "label": "Otsi seadeid",
@@ -183,6 +189,9 @@
     "duckingHint": "Ühisvaatamise video ja ekraani jagamise heli muutub vaiksemaks, kui keegi sinu häälkanalis räägib.",
     "duckingLevel": "Vähendatud helitugevus",
     "duckingLevelValue": "{{percent}} %",
+    "listenedChannels": "Kuulatavad kanalid",
+    "listenLevel": "Tase, kui minu kanalis räägitakse",
+    "listenLevelHint": "Kuulatavad kanalid, millel „Vaiksemaks, kui minu kanalis räägitakse“ on sees, langevad sellele osale oma helitugevusest.",
     "lowLatency": "Väikese viivitusega režiim",
     "lowLatencyHint": "Reaalajas koos musitseerimiseks",
     "lowLatencyWarningTitle": "Kiirus töökindluse arvelt",
@@ -235,6 +244,20 @@
     "detectorHint": "Hääleaktiveerimine tuvastab kõnet RNNoise'i mudeliga; see ei muuda sinu heli.",
     "echoCancellation": "Kajasummutus",
     "echoCancellationHint": "Takistab teistel iseennast kuulmast, kui kasutad kõlareid.",
+    "echoReference": "Eemalda ka teiste rakenduste heli",
+    "echoReferenceHint": "Hoiab sinu kõlaritest kostva muusika, videod ja mängud mikrofonist eemal. Mumcord kuulab arvuti heli ainult selleks, et see maha lahutada. Seda ei saadeta, salvestata ega talletata kunagi. Kõrvaklappidega pole seda vaja.",
+    "echoReferenceStatus": {
+      "active": "Aktiivne",
+      "startsOnConnect": "Käivitub, kui ühenduse lood",
+      "fallback": "Praegu ei tööta. Eemaldatakse ainult Mumcordi enda heli. Mumcord proovib edasi.",
+      "permissionNeeded": "macOS pole seda veel lubanud.",
+      "needsEchoCancellation": "Vajab kajasummutust.",
+      "lowLatency": "Väikese viivitusega režiimis pole saadaval.",
+      "noPipewire": "Vajab PipeWire'i. Kõrvaklappidega pole sul seda vaja.",
+      "osTooOld": "Vajab macOS 14.2 või uuemat. Kõrvaklappidega pole sul seda vaja.",
+      "freebsd": "FreeBSD-s pole saadaval. Kõrvaklappidega pole sul seda vaja.",
+      "unsupported": "Selles süsteemis pole veel saadaval. Kõrvaklappidega pole sul seda vaja."
+    },
     "autoGain": "Automaatne helitugevus",
     "connecting": "Ühendumine",
     "connectMuted": "Ühendu vaigistatult, kuni liitun kanaliga",
@@ -317,7 +340,8 @@
       "savedStatus": "Salvestatud.",
       "nameMissing": "Anna sihtmärgile nimi.",
       "receiversMissing": "Vali vähemalt üks inimene või kanal."
-    }
+    },
+    "useRemoteControl": "Sinu töölaud ei paku rakendustele globaalseid kiirklahve. Selle asemel saad siduda töölaua kiirklahvi Mumcordi kaugjuhtimisega."
   },
   "history": {
     "title": "Sõnumite ajalugu",
@@ -430,7 +454,9 @@
     "announcements": "Ekraanilugeja teated",
     "announcementsHint": "Sinu ekraanilugeja loeb ette sündmused, nagu inimeste liitumine, lahkumine või rääkima hakkamine.",
     "skipLinks": "Vahelejätmislingid",
-    "skipLinksHint": "Akna alguses olevad lingid, mis viivad Tab-klahvi vajutades otse vestlusesse või kanalite loendisse."
+    "skipLinksHint": "Akna alguses olevad lingid, mis viivad Tab-klahvi vajutades otse vestlusesse või kanalite loendisse.",
+    "readAloud": "Ettelugemine — Mumcord saab sõnumeid ja sündmusi süsteemihäälega ette lugeda.",
+    "openReadAloud": "Ava ettelugemise seaded"
   },
   "language": {
     "title": "Keel",
@@ -677,23 +703,276 @@
     "sourceGame": "Positsioonid allikast: {{source}} – {{game}}",
     "source": "Positsioonid allikast: {{source}}",
     "none": "Mängu ei tuvastatud",
-    "betaHint": "Tulemused sõltuvad mängust ja selle pluginatoest."
+    "betaHint": "Tulemused sõltuvad mängust ja selle pluginatoest.",
+    "showViewer": "Näita vaadet",
+    "changeHotkey": "Muuda…",
+    "announceOn": "Positsiooniheli sees",
+    "announceOff": "Positsiooniheli väljas",
+    "viewer": {
+      "title": "Positsiooniheli",
+      "close": "Sulge vaade",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "Läheduses · {{inRange}} / {{total}} on ulatuses",
+      "direction": {
+        "ahead": "ees",
+        "aheadRight": "ees paremal",
+        "right": "paremal",
+        "behindRight": "taga paremal",
+        "behind": "taga",
+        "behindLeft": "taga vasakul",
+        "left": "vasakul",
+        "aheadLeft": "ees vasakul"
+      },
+      "height": {
+        "above": "{{direction}}, kõrgemal",
+        "below": "{{direction}}, madalamal"
+      },
+      "talking": "Räägib · {{direction}}",
+      "stale": "{{direction}} · Viimati kuuldud {{seconds}} s tagasi",
+      "outOfRange": "Ulatusest väljas",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Sina",
+      "front": "Ees",
+      "orientation": "Kaardi suund",
+      "facingUp": "Vaatesuund üles",
+      "northUp": "Põhi üleval",
+      "range": "Ulatus: täishelitugevus kuni {{min}} m, vaikus alates {{max}} m",
+      "legendCone": "Koonus = sinu vaade",
+      "legendRing": "Rõngas = räägib",
+      "off": "Positsiooniheli on välja lülitatud",
+      "turnOn": "Lülita sisse",
+      "waiting": "Ootan Mumble Linkiga mängu",
+      "waitingHint": "Käivita mäng, mis toetab Mumble Linki või Mumble'i mängupluginat. Positsioonid ilmuvad siia kohe, kui mäng neid jagab.",
+      "gamePlugins": "Mängupluginad…",
+      "learnGames": "Vaata, millised mängud töötavad",
+      "nobody": "Kellelgi läheduses pole veel positsiooni. Teiste positsioonid saabuvad nende rääkimise ajal.",
+      "notConnected": "Hääleserveriga pole ühendatud.",
+      "mapSummary_one": "Kaart {{count}} inimesega sinu ümber. Loend sisaldab sama teavet.",
+      "mapSummary_other": "Kaart {{count}} inimesega sinu ümber. Loend sisaldab sama teavet.",
+      "details": {
+        "title": "Üksikasjad",
+        "avatarPosition": "Sinu positsioon",
+        "avatarDirection": "Sinu suund",
+        "cameraPosition": "Kaamera positsioon",
+        "cameraDirection": "Kaamera suund",
+        "context": "Mängu kontekst",
+        "identity": "Mängu identiteet"
+      },
+      "a11y": {
+        "talking": "räägib",
+        "metres_one": "{{count}} meeter",
+        "metres_other": "{{count}} meetrit",
+        "underOneMetre": "vähem kui 1 meeter",
+        "stale_one": "viimati kuuldud {{count}} sekund tagasi",
+        "stale_other": "viimati kuuldud {{count}} sekundit tagasi",
+        "outOfRange": "{{name}}, ulatusest väljas, rohkem kui {{max}} meetrit"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Mängupluginad",
-    "explanation": "Mängud annavad Mumcordile teada, kus sa oled, Mumble Linki või ametlike Mumble'i mängupluginate kaudu. Mumcord leiab pluginad oma pluginakaustast ja olemasolevast Mumble'i paigaldusest. Lülita sisse ainult mängude pluginad, mida mängid.",
+    "explanation": "Mängud annavad Mumcordile teada, kus sa oled, Mumble Linki või ametlike Mumble'i mängupluginate kaudu. Mumcord leiab pluginafailid oma pluginakaustast ja olemasolevast Mumble'i paigaldusest neid käivitamata. Iga fail küsib enne esimest käivitamist korra sinu kinnitust ning pluginad töötavad omaette abiprotsessis ainult siis, kui ruumiline heli on sees.",
     "antiCheat": "Mängupluginad loevad mängu mälu. Mõned petmisvastased süsteemid võivad seda märgistada; lülita pluginad range petmisvastase kaitsega mängudel välja.",
     "loading": "Otsin mängupluginaid…",
     "none": "Mängupluginaid ei leitud. Paigalda Mumble või kopeeri pluginafailid Mumcordi pluginakausta.",
     "loadFailed": "Mängupluginaid ei õnnestunud loetleda.",
     "switchFailed": "Mängupluginat ei õnnestunud ümber lülitada.",
     "version": "Versioon {{version}}",
-    "active": "Annab positsioone",
-    "problem": {
-      "incompatible": "Mumcordiga ühildumatu.",
-      "initFailed": "Käivitamine ebaõnnestus.",
-      "unsupported": "Sellel süsteemil pole saadaval.",
-      "failed": "Peatus vea tõttu. Proovimiseks lülita välja ja uuesti sisse."
+    "listLabel": "Selles arvutis leitud mängupluginad",
+    "folderKind": {
+      "mumcord": "Mumcordi mängupluginate kaust",
+      "userMumble": "Sinu Mumble'i kaust",
+      "mumbleInstallation": "Mumble'i paigaldus",
+      "mumbleInstallationProtected": "Mumble'i paigaldus, kaitstud"
+    },
+    "state": {
+      "deliveringPositions": "Annab positsioone",
+      "needsConfirmation": "Vajab sinu kinnitust",
+      "changed": "Muutunud pärast sinu kinnitust",
+      "incompatible": "Ühildumatu",
+      "cannotLoad": "Ei saa laadida",
+      "stoppedAfterCrash": "Peatus pärast krahhi",
+      "notResponding": "Ei reageeri",
+      "managedElsewhere": "Haldus asub jaotises Pluginad → Mumble'i pluginad"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} edastab ruumilise heli jaoks asukohti.",
+      "needsConfirmation": "{{name}} pole veel kordagi töötanud. Sisse lülitades kinnitad kõigepealt selle faili.",
+      "changed": "Plugina {{name}} fail on pärast sinu kinnitust muutunud. Sisse lülitades kinnitad uue faili.",
+      "incompatible": "{{name}} on tehtud pluginaliidese jaoks, mida Mumcord ei toeta.",
+      "cannotLoad": "Pluginat {{name}} ei saa laadida: vajalik teek puudub, fail on vales vormingus või plugin ei käivitunud.",
+      "stoppedAfterCrash": "{{name}} peatus pärast krahhi ja lülitati välja. Mumcord ja sinu kõne jätkasid tööd.",
+      "notResponding": "{{name}} lakkas vastamast ja lõpetati. See lülitati välja.",
+      "managedElsewhere": "{{name}} on paigaldatud Mumble'i pluginana ja seda hallatakse jaotises Pluginad → Mumble'i pluginad."
+    },
+    "updatedByInstallation": "Uuendatud sinu Mumble'i paigalduse poolt",
+    "row": {
+      "details": "Üksikasjad",
+      "folder": "Kaust: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Sa kinnitasid selle faili.",
+      "carriedOver": "Üle võetud enne uuendust olnust.",
+      "followedProtectedUpdate": "Uuendatud sinu Mumble'i paigalduse poolt."
+    },
+    "consent": {
+      "title": "Kas lülitada mänguplugin „{{id}}“ sisse?",
+      "file": "Fail",
+      "folder": "Kaust",
+      "size": "Suurus",
+      "access": "Mängupluginad on ametliku Mumble'i kliendi jaoks kirjutatud programmid. Need ei tööta liivakastis: see suudab kõike, mida suudab sinu paigaldatud programm. Mumcord käivitab selle eraldi abiprotsessis ja annab sellele ainult töötavate programmide loendi, et see leiaks oma mängu ja loeks sealt sinu asukoha.",
+      "antiCheat": "Mõned petmisvastased süsteemid märgistavad pluginad, mis loevad mängude mälu.",
+      "trust": "Usaldan selle faili päritolu",
+      "turnOn": "Lülita sisse",
+      "failed": "Mänguplugina sisselülitamine ebaõnnestus. Võib-olla on selle fail muutunud; sulge see aken ja proovi uuesti."
+    },
+    "notice": {
+      "text": "Mängupluginad töötavad nüüd omaette abiprotsessis, nii et vigane plugin ei saa enam Mumcordi sulgeda. Sinu sisse lülitatud pluginad töötavad edasi. Uued ja muutunud pluginafailid küsivad kõigepealt sinu kinnitust.",
+      "gotIt": "Selge"
+    },
+    "disabledForRun": "Mumcord käivitati võtmega --no-mumble-plugins. Selles käivituses ei tööta ükski mänguplugin.",
+    "mumblePluginsHint": "Muud Mumble'i pluginad, mis teevad rohkem kui positsiooniheli, leiad jaotisest Pluginad → Mumble'i pluginad."
+  },
+  "mumblePlugins": {
+    "title": "Mumble'i pluginad",
+    "description": "Programmid, mis on kirjutatud ametlikule Mumble'i kliendile. Need ei tööta liivakastis ja neil on täielik juurdepääs sinu arvutile.",
+    "allow": "Luba Mumble'i pluginad",
+    "chip": "Natiivne · täielik juurdepääs",
+    "loading": "Mumble'i pluginate laadimine…",
+    "loadFailed": "Mumble'i pluginate loendit ei õnnestunud laadida.",
+    "none": "Mumble'i pluginaid pole paigaldatud.",
+    "turnedOff": "Mumble'i pluginad on välja lülitatud.",
+    "disabledForRun": "Mumcord käivitati valikuga --no-mumble-plugins. Selle seansi ajal ei käivitu ükski Mumble'i plugin ning neid ei saa paigaldada ega sisse lülitada.",
+    "listLabel": "Paigaldatud Mumble'i pluginad",
+    "install": "Paigalda failist…",
+    "dropHint": "või lohista siia .mumble_plugin fail",
+    "dropActive": "Lohista fail siia, et paigaldada see Mumble'i pluginana.",
+    "pickTitle": "Paigalda Mumble'i plugin",
+    "pickFilter": "Mumble'i pluginad",
+    "status": {
+      "off": "Väljas",
+      "starting": "Käivitub",
+      "running": "Töötab",
+      "incompatible": "Ühildumatu",
+      "cannotLoad": "Ei saa laadida",
+      "stoppedAfterCrash": "Peatus pärast krahhi",
+      "notResponding": "Ei reageeri",
+      "changed": "Muutunud pärast sinu kinnitust",
+      "runningPositions": "Töötab · edastab asukohti",
+      "audioTooSlow": "Töötab · helile juurdepääs välja lülitatud"
+    },
+    "statusLong": {
+      "off": "Mumble'i plugin {{name}} on väljas.",
+      "starting": "Mumble'i plugin {{name}} käivitub.",
+      "running": "Mumble'i plugin {{name}} töötab.",
+      "incompatible": "Mumble'i plugin {{name}} on ühildumatu: see on ehitatud pluginaliidese jaoks, mida Mumcord ei paku.",
+      "cannotLoad": "Mumble'i pluginat {{name}} ei saa laadida.",
+      "stoppedAfterCrash": "Mumble'i plugin {{name}} peatus pärast krahhi. See jääb välja lülitatuks, kuni lülitad selle uuesti sisse.",
+      "notResponding": "Mumble'i plugin {{name}} ei vastanud ja peatati. See jääb välja lülitatuks, kuni lülitad selle uuesti sisse.",
+      "changed": "Mumble'i plugina {{name}} fail on muutunud pärast sinu kinnitust. Seda ei käivitata enne, kui oled selle uuesti üle vaadanud ja kinnitanud.",
+      "runningPositions": "Mumble'i plugin {{name}} töötab ja edastab asukohti.",
+      "audioTooSlow": "Mumble'i plugina {{name}} helile juurdepääs lülitati välja: plugin oli liiga aeglane. Plugin töötab edasi."
+    },
+    "announce": {
+      "installed": "Mumble'i plugin {{name}} paigaldati. See on välja lülitatud.",
+      "removed": "Mumble'i plugin {{name}} eemaldati."
+    },
+    "row": {
+      "details": "Üksikasjad",
+      "turnOnAgain": "Lülita uuesti sisse",
+      "tryAgain": "Proovi uuesti",
+      "review": "Vaata üle ja kinnita",
+      "remove": "Eemalda",
+      "author": "autor: {{author}}",
+      "file": "Fail {{file}} · {{size}}",
+      "audioAgain": "Lülita helile juurdepääs uuesti sisse"
+    },
+    "fingerprint": {
+      "label": "Sõrmejälg",
+      "showFull": "Näita täielikku",
+      "showShort": "Näita lühikest",
+      "copy": "Kopeeri",
+      "copied": "Kopeeritud",
+      "copyFailed": "Sõrmejälge ei õnnestunud kopeerida."
+    },
+    "warning": {
+      "title": "Mumble'i pluginad ei tööta liivakastis",
+      "intro": "Mumble'i pluginad on programmid, mis on kirjutatud ametlikule Mumble'i kliendile. Erinevalt Mumcordi pluginatest ei piira neid mitte miski: Mumble'i plugin võib lugeda sinu faile, kasutada internetti ja näha, mida sa trükid, täpselt nagu iga teine paigaldatud programm.",
+      "advice": "Mumcord ei saa Mumble'i pluginaid kontrollida ega tea, kes need on teinud. Paigalda Mumble'i plugin ainult siis, kui usaldad selle autorit ja said selle autori enda saidilt.",
+      "confirm": "Luba Mumble'i pluginad"
+    },
+    "consent": {
+      "title": "Kas paigaldada Mumble'i plugin „{{name}}“?",
+      "file": "Fail",
+      "version": "Versioon",
+      "size": "Suurus",
+      "replaces": "Asendab versiooni {{version}} (sõrmejälg {{fingerprint}})",
+      "replacesUnknownVersion": "Asendab paigaldatud versiooni (sõrmejälg {{fingerprint}})",
+      "access": "See plugin on programm, millel on täielik juurdepääs sinu arvutile ja selle kasutajakontole. Mumcordis näeb see ka, kes on sinu serverites (nimed, kanalid, kommentaarid).",
+      "abilities": "Lisaks võib see küsida: {{abilities}}. Need jäävad välja lülitatuks, kuni lülitad need sisse.",
+      "ability": {
+        "keyboard": "klaviatuur",
+        "audio": "heli",
+        "positional": "positsiooniandmed",
+        "pluginMessages": "pluginasõnumid",
+        "none": "puudub"
+      },
+      "trust": "Usaldan selle plugina autorit",
+      "install": "Paigalda",
+      "keepSettings": "Säilita selle plugina lülitid (lülitid võimetele, mida vanal versioonil polnud, jäävad välja)"
+    },
+    "error": {
+      "notAllowed": "Mumble'i pluginad on välja lülitatud. Lülita kõigepealt sisse „Luba Mumble'i pluginad“.",
+      "disabledForRun": "Mumcord käivitati valikuga --no-mumble-plugins. Mumble'i pluginate kasutamiseks käivita Mumcord ilma selleta.",
+      "unavailable": "Mumble'i pluginad pole veel valmis. Proovi hetke pärast uuesti.",
+      "unknownPlugin": "Seda Mumble'i pluginat pole enam paigaldatud.",
+      "unknownToken": "See fail ei oota enam sinu otsust. Vali fail uuesti.",
+      "notDropped": "Mumcord saab lugeda ainult faili, mille just lohistasid. Lohista fail uuesti.",
+      "unsupportedFile": "See fail ei ole ei .mumble_plugin pakett ega selle arvuti jaoks mõeldud Mumble'i plugina teek.",
+      "fileTooLarge": "See fail on Mumble'i plugina jaoks liiga suur.",
+      "notAMumblePlugin": "See fail ei ole Mumble'i plugin.",
+      "noVersionForThisComputer": "Sellel pluginal pole versiooni selle arvuti jaoks",
+      "invalidId": "Failinime ei saa Mumble'i plugina jaoks kasutada. Nimeta fail ümber ja proovi uuesti.",
+      "bundleUnreadable": "Mumble'i plugina paketti ei õnnestunud lugeda. See ei ole kehtiv .mumble_plugin fail.",
+      "bundleTooLarge": "Mumble'i plugina pakett on liiga suur.",
+      "bundleTooManyEntries": "Mumble'i plugina pakett sisaldab liiga palju faile.",
+      "bundleUnsafePath": "Mumble'i plugina pakett lükati tagasi: see sisaldab faili ebaturvalise teega.",
+      "bundleLink": "Mumble'i plugina pakett lükati tagasi: see sisaldab faili asemel linki.",
+      "bundleUnpackedTooLarge": "Mumble'i plugina pakett on lahtipakituna liiga suur.",
+      "bundleManifest": "Mumble'i plugina pakett lükati tagasi: selle manifest puudub või ei ole kehtiv.",
+      "io": "Mumble'i plugina faili ei õnnestunud lugeda ega kirjutada.",
+      "internal": "Mumble'i pluginatega läks midagi valesti. Proovi uuesti."
+    },
+    "permissions": {
+      "title": "Mida see plugin tohib Mumcordi kaudu teha",
+      "honest": "Need lülitid määravad, mida plugin Mumcordi kaudu teeb. Need ei piira, mida see sinu arvutis teha saab.",
+      "act": "Tegutse minu eest",
+      "actHint": "Muuta saatmisviisi, liigutada inimesi, vaigistada ja kurdistada, määrata sinu kommentaari ja muuta seadeid.",
+      "messages": "Pluginate sõnumid",
+      "messagesHint": "Saata andmeid teistele kasutajatele ja võtta vastu nende omi.",
+      "keyboard": "Klaviatuur",
+      "keyboardHint": "Saada teada igast klahvivajutusest, kuni Mumcord töötab.",
+      "keyboardUnavailable": "Selles süsteemis pole saadaval",
+      "positional": "Asukohaandmed",
+      "positionalHint": "Lugeda mängu asukohta ruumilise heli jaoks.",
+      "positionalNote": "Mõned petmisvastased süsteemid võivad mängu mälu lugevad pluginad märgistada; lülita see range petmisvastase kaitsega mängudes välja.",
+      "audio": "Helile juurdepääs",
+      "audioHint": "Kuuleb sinu mikrofoni ja kõiki, keda sina kuuled, ning saab mõlemat muuta. Lisab sisselülitatuna 10 ms viivitust.",
+      "audioTooSlow": "Helile juurdepääs lülitati välja: plugin oli liiga aeglane"
+    },
+    "update": {
+      "available": "Plugin teatab, et uuendus on saadaval",
+      "copy": "Kopeeri aadress",
+      "copied": "Kopeeritud",
+      "copyFailed": "Aadressi ei õnnestunud kopeerida.",
+      "note": "Mumcord ei laadi kunagi uuendusi alla. Hangi uus fail ise ja paigalda see siin."
+    },
+    "audioConfirm": {
+      "title": "Kas lülitada {{name}} jaoks helile juurdepääs sisse?",
+      "text": "See plugin kuuleb sinu mikrofoni ja kõiki, keda sina kuuled, ning saab mõlemat muuta.",
+      "confirm": "Lülita helile juurdepääs sisse"
     }
   },
   "servers": {
@@ -861,6 +1140,53 @@
     "entries": "Kirjeid: {{count}}",
     "englishNote": "Muudatuste logi on inglise keeles."
   },
+  "readAloud": {
+    "title": "Ettelugemine",
+    "new": "Uus",
+    "intro": "Loeb uusi sõnumeid ja sündmusi valjusti ette sinu süsteemi kõnemootoriga. Midagi ei lahku sinu arvutist.",
+    "switch": "Ettelugemine",
+    "checkAgain": "Kontrolli uuesti",
+    "unavailable": {
+      "dispatcherMissing": "Ettelugemiseks on vaja süsteemi kõneteenust (Speech Dispatcher), mida ei leitud. Installi pakett speech-dispatcher ja hääl (näiteks espeak-ng) ning vali siis Kontrolli uuesti.",
+      "dispatcherNoVoice": "Kõneteenus töötab, kuid sellel pole häält. Installi hääl (näiteks espeak-ng) ning vali siis Kontrolli uuesti.",
+      "windowsNoVoice": "Ühtegi häält pole installitud. Lisa hääl Windowsi sätetes: Aeg ja keel → Kõne, ning vali siis Kontrolli uuesti.",
+      "macNoVoice": "Ühtegi häält pole saadaval. Lisa hääl süsteemisätetes: Juurdepääsetavus → Öeldud sisu, ning vali siis Kontrolli uuesti.",
+      "notResponding": "Kõneteenus lakkas vastamast. Mumcord proovib uuesti järgmise sõnumi puhul."
+    },
+    "whatToRead": "Mida ette lugeda",
+    "channelChat": "Vestlus minu kanalis",
+    "privateMessages": "Privaatsõnumid",
+    "mentionsOnly": "Ainult sõnumid, mis mind mainivad",
+    "mentionsOnlyHint": "Asendab kaks ülaltoodud valikut, kui sisse lülitatud",
+    "voice": "Hääl",
+    "systemDefault": "Süsteemi vaikimisi",
+    "voiceHint": "Pakub sinu süsteem. Lisa rohkem süsteemisätetes.",
+    "voiceMissing": "Valitud häält pole enam installitud. Mumcord kasutab süsteemi vaikehäält, kuni see tagasi tuleb.",
+    "voiceLanguage": "See hääl räägib keelt {{language}}. Muudes keeltes sõnumid võivad kõlada valesti.",
+    "speed": "Kiirus",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} korda",
+    "volume": "Helitugevus",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} protsenti",
+    "senderName": "Loe enne saatja nime",
+    "senderNameHint": "„Alex: näeme viie minuti pärast“",
+    "shortenLong": "Lühenda pikki sõnumeid",
+    "shortenLongHint": "Loeb esimesed 300 märki ja ütleb siis „ja veel“",
+    "tryIt": "Proovi",
+    "tryItHint": "Loeb nende sätetega ette näitelause.",
+    "test": "Test",
+    "footnote": "Režiim „Ära sega“ vaigistab ka ettelugemise. Inimeste sõnumeid, keda oled vaigistanud ainult enda jaoks, ei loeta kunagi ette. Heli esitatakse sinu süsteemi vaikimisi väljundseadmes.",
+    "joins": "Keegi tuleb minu kanalisse või lahkub sealt",
+    "shares": "Keegi alustab ekraani jagamist või ühisvaatamist",
+    "systemMessages": "Serveri- ja süsteemisõnumid",
+    "notice": {
+      "global": "Ettelugemine on sees. Peata see igal ajal klahviga {{key}}.",
+      "focused": "Ettelugemine on sees. Peata see igal ajal klahviga {{key}}, kui Mumcord on esiplaanil. Klahvi, mis töötab kõikjal, saad määrata jaotises Seaded → Kiirklahvid.",
+      "noKey": "Ettelugemine on sees. Määra peatamiseks klahv jaotises Seaded → Kiirklahvid."
+    },
+    "screenReader": "Ekraanilugeja töötab. Mumcord loeb iga sõnumi ette ainult üks kord, siin valitud häälega."
+  },
   "dnd": {
     "title": "Ära sega",
     "label": "Ära sega",
@@ -952,6 +1278,7 @@
     },
     "mode": "Kui uuendus leitakse",
     "modeHint": "Uuendusi kontrollitakse ja verifitseeritakse alati enne paigaldamist.",
+    "companionsHint": "Serverites, mida sa haldad, otsib Mumcord ka Mumboti ja Mumpeeri uusi versioone.",
     "modeAuto": "Laadi automaatselt alla",
     "modeNotify": "Anna ainult teada",
     "modeOff": "Väljas",
@@ -1116,8 +1443,12 @@
       "switchChannel": "Vaheta kanalit…",
       "previousChannel": "Tagasi eelmisele kanalile",
       "toggleMemberColumn": "Näita / peida liikmete veerg",
+      "togglePositional": "Lülita positsiooniheli sisse/välja",
+      "openPositionalViewer": "Ava positsioonihelivaade",
       "openQuickSettings": "Ava kiirseaded",
-      "openMumcord": "Ava Mumcord"
+      "openMumcord": "Ava Mumcord",
+      "toggleRecording": "Alusta / lõpeta salvestamine",
+      "stopReading": "Peata ettelugemine"
     },
     "pushToTalkHint": "Saadab, kuni klahve all hoiad",
     "pushToTalkOff": "Kasutatakse, kui jaotises Hääl on rääkimisrežiim Push-to-talk",
@@ -1371,5 +1702,57 @@
     "linkPreviewsOnDiskHint": "Väljas hoiab eelvaateid ainult mälus selle seansi jooksul.",
     "pluginRegistryCache": "Hoia pluginaregistri koopiat kettal",
     "pluginRegistryCacheHint": "Väljas laadib registri alati uuesti."
+  },
+  "recording": {
+    "defaults": "Vaikeseaded",
+    "mode": {
+      "label": "Režiim",
+      "hint": "Kasutatakse, kui alustad salvestamist. Üks fail inimese kohta annab monteerimiseks eraldi ühepikkused rajad.",
+      "mixed": "Segafail",
+      "perPerson": "Üks fail inimese kohta"
+    },
+    "format": {
+      "label": "Vorming",
+      "hint": "Opus on väike; WAV on kadudeta ja suur.",
+      "opus": "Opus (väike)",
+      "wav": "WAV (kadudeta, suur)"
+    },
+    "folder": {
+      "label": "Kaust",
+      "browse": "Sirvi…",
+      "choose": "Vali salvestuste kaust"
+    },
+    "ask": "Küsi enne iga salvestust",
+    "askHint": "Näita alustamisdialoogi iga kord",
+    "hotkey": "Kiirklahv",
+    "hotkeyAction": "Alusta / lõpeta salvestamine",
+    "hotkeyHint": "Määra see jaotises Kiirklahvid",
+    "noHotkey": "Määramata",
+    "changeHotkey": "Muuda jaotises Kiirklahvid",
+    "privacy": "Salvestused jäävad sellesse arvutisse. Kõik serveris näevad sinu nime kõrval REC-märki, kuni sa salvestad."
+  },
+  "remoteControl": {
+    "title": "Kaugjuhtimine",
+    "allow": "Luba kaugjuhtimine",
+    "allowHint": "Lubab teistel selles arvutis sinu kasutajakontoga töötavatel programmidel saata Mumcordile käske – näiteks töölaua kiirklahv, nuppudega kast või skript. Mitte kunagi üle võrgu.",
+    "microphone": "Luba kaugkäskudel mikrofon avada",
+    "microphoneHint": "Vajalik käskude „tühista vaigistus“, „tühista kurdistus“ ja väljastpoolt Push-to-talk jaoks. Ilma selleta saavad kaugkäsud sind vaigistada ja kurdistada, kuid mitte kunagi kuuldavaks teha.",
+    "talkLimit": "Lõpeta kaug-Push-to-talk pärast",
+    "talkLimitHint": "Kaitseb sind, kui käsk „stop“ ei jõua kohale.",
+    "notice": "Näita teadet, kui kaugkäsk avab mikrofoni",
+    "needsAllow": "Lülita kõigepealt sisse „Luba kaugjuhtimine“",
+    "commandLineReady": "Käsurida: valmis",
+    "commandLineUnavailable": "Käsurida: pole saadaval",
+    "dbusReady": "D-Bus: valmis",
+    "dbusUnavailable": "D-Bus: pole saadaval",
+    "docs": "Kuidas seda kasutada",
+    "docsLabel": "Kuidas kaugjuhtimist kasutada, avaneb brauseris",
+    "seconds_one": "{{value}} sekund",
+    "seconds_other": "{{value}} sekundit",
+    "minutes_one": "{{value}} minut",
+    "minutes_other": "{{value}} minutit",
+    "noticeUnmuted": "Kaugkäsk tühistas mikrofoni vaigistuse",
+    "noticeUndeafened": "Kaugkäsk tühistas kurdistuse",
+    "noticeTalkLimit": "Kaug-Push-to-talk lõpetati pärast {{duration}}"
   }
 }

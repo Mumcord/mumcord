@@ -34,8 +34,10 @@
     "suppressed": "unterdrückt (darf hier nicht sprechen)",
     "localMuted": "für dich stummgeschaltet",
     "unregistered": "nicht registriert",
-    "prioritySpeaker": "bevorzugter Sprecher"
+    "prioritySpeaker": "bevorzugter Sprecher",
+    "recording": "nimmt auf"
   },
+  "recMark": "REC",
   "mumcordBadge": "Nutzt Mumcord",
   "botBadge": "Bot",
   "bots": {
@@ -62,7 +64,8 @@
     "nowGaming": "Spielt {{game}}",
     "weakConnection": "Schwache Verbindung – hoher Ping oder Paketverlust",
     "positional": "Positionsabhängiger Ton aktiv",
-    "prioritySpeaker": "Bevorzugter Sprecher – wird über alle anderen gehört"
+    "prioritySpeaker": "Bevorzugter Sprecher – wird über alle anderen gehört",
+    "recording": "Aufnahme"
   },
   "announce": {
     "joined": "{{name}} ist deinem Kanal beigetreten",

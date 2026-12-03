@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Starta inspelning",
+    "startWithKey": "Starta inspelning ({{key}})"
+  },
+  "menu": {
+    "start": "Starta inspelning…",
+    "startHint": "Mixad fil eller en fil per person",
+    "stop": "Stoppa inspelning"
+  },
+  "notInVoice": "Gå med i en röstkanal för att spela in.",
+  "notAllowed": "Den här servern tillåter inte inspelning.",
+  "lowSpace": "Inte tillräckligt med ledigt utrymme i inspelningsmappen.",
+  "folderError": "Inspelningsmappen kan inte användas: {{reason}}",
+  "alreadyRecording": "En inspelning pågår redan.",
+  "strip": {
+    "label": "Inspelning",
+    "stop": "Stoppa",
+    "slowDisk": "En del av ljudet kunde inte sparas: enheten är för långsam.",
+    "reconnecting": "Ansluter igen…",
+    "tooManyPeople": "För många personer: bara de första 32 spelas in separat."
+  },
+  "dialog": {
+    "title": "Spela in det här samtalet",
+    "subtitle": "Inspelningen sparas bara på den här datorn. Inget laddas upp.",
+    "formatAndFolder": "Format och mapp",
+    "visibility": "Alla på den här servern ser en REC-markering bredvid ditt namn medan du spelar in. Berätta det för de andra och be om deras samtycke där lagen kräver det.",
+    "cancel": "Avbryt",
+    "start": "Starta inspelning"
+  },
+  "mode": {
+    "label": "Inspelningsläge",
+    "mixed": "Mixad fil",
+    "mixedHint": "Alla i en fil, som en vanlig samtalsinspelning",
+    "perPerson": "En fil per person",
+    "perPersonHint": "Separata spår, bra för att redigera poddar"
+  },
+  "format": {
+    "label": "Format",
+    "opus": "Opus (litet)",
+    "wav": "WAV (förlustfritt, stort)"
+  },
+  "size": {
+    "mixed": "Ungefär {{mb}} MB per timme.",
+    "perPerson": "Ungefär {{mb}} MB per timme för varje person."
+  },
+  "folder": {
+    "label": "Mapp",
+    "browse": "Bläddra…",
+    "choose": "Välj mappen för inspelningar",
+    "useDefault": "Använd standardmappen"
+  },
+  "notice": {
+    "title": "Innan din första inspelning",
+    "local": "Inspelningar sparas bara på den här datorn och laddas aldrig upp.",
+    "visible": "Medan du spelar in ser alla på den här servern en REC-markering bredvid ditt namn.",
+    "consent": "I många länder behöver du samtycke från de personer du spelar in, och att dela en inspelning kan ha egna regler. Mumcord kan inte säga vad som gäller för dig. Fråga alla innan du börjar om du är osäker.",
+    "confirm": "Jag förstår"
+  },
+  "saved": {
+    "title": "Inspelning sparad",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Sparad i {{count}} delar, eftersom WAV-filer delas vid 3,9 GB.",
+    "people": "Sparade filer: {{count}}, en per person.",
+    "lowSpace": "Inspelningen stoppades eftersom enheten nästan är full. Den sparades.",
+    "writeError": "Inspelningen stoppades: {{reason}}. Den hittills inspelade delen finns i mappen.",
+    "serverRefused": "Servern tillåter inte inspelning. Inspelningen hittills sparades.",
+    "openFolder": "Öppna mapp",
+    "dismiss": "Stäng"
+  },
+  "repaired": {
+    "title": "Inspelning reparerad",
+    "text": "En inspelning från {{date}} avbröts och har reparerats."
+  },
+  "failed": {
+    "title": "Inspelningen startade inte"
+  },
+  "announce": {
+    "started": "Inspelning startad",
+    "stopped": "Inspelning stoppad. Sparad i {{folder}}."
+  }
+}

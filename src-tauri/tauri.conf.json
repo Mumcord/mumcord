@@ -3,9 +3,9 @@
   "productName": "Mumcord",
   "identifier": "app.mumcord.client",
   "build": {
-    "beforeDevCommand": "npm run dev",
+    "beforeDevCommand": "npm run build:mumble-plugin-host && npm run build:rpc-helper && npm run dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "npm run build",
+    "beforeBuildCommand": "npm run build:mumble-plugin-host && npm run build:rpc-helper && npm run build",
     "frontendDist": "../dist"
   },
   "app": {

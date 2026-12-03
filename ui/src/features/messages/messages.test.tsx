@@ -77,6 +77,38 @@ describe("private messages overview", () => {
     expect(getSelectedConversation()).toEqual(ANNA);
   });
 
+  it("follows an edit and a deletion of the newest message in its preview (FR-21.38)", async () => {
+    render(<MessagesOverview />);
+    let message!: ReturnType<typeof api.mock.receiveMessage>;
+    act(() => {
+      message = api.mock.receiveMessage(ANNA, "the door code is 4711", 2);
+    });
+    await waitFor(() => {
+      expect(rows()).toHaveLength(1);
+    });
+    const change = {
+      messageId: message.id,
+      body: "the door code is 4712",
+      editedAt: new Date().toISOString(),
+      deletedAt: null,
+      quoteKeys: [],
+      pending: null,
+      reported: null,
+    };
+    act(() => {
+      api.mock.emit("messageChanged", { serverId: 1, change });
+    });
+    expect(row(0)).toHaveAccessibleName(/the door code is 4712/);
+    act(() => {
+      api.mock.emit("messageChanged", {
+        serverId: 1,
+        change: { ...change, body: "", deletedAt: new Date().toISOString() },
+      });
+    });
+    expect(row(0)).toHaveAccessibleName(/Message deleted/);
+    expect(row(0).textContent).not.toContain("4712");
+  });
+
   it("pins, mutes and marks as read from the conversation menu", async () => {
     render(
       <>

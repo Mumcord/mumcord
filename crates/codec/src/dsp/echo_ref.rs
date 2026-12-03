@@ -59,6 +59,11 @@ impl EchoRefProducer {
     pub fn dropped(&self) -> u64 {
         self.dropped.load(Ordering::Relaxed)
     }
+
+    /// The drop counter itself, for an owner that hands the producer to another thread.
+    pub fn dropped_counter(&self) -> Arc<AtomicU64> {
+        self.dropped.clone()
+    }
 }
 
 /// Capture-side end, owned by the [`DspChain`](super::DspChain).
@@ -78,6 +83,11 @@ impl EchoRefConsumer {
         frame[first.len()..].copy_from_slice(second);
         chunk.commit_all();
         true
+    }
+
+    /// Complete frames waiting to be popped.
+    pub(super) fn pending(&self) -> usize {
+        self.consumer.slots() / FRAME_SAMPLES
     }
 
     /// Frames dropped on the producer side, for diagnostics.

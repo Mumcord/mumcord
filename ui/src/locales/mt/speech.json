@@ -1,0 +1,21 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, privat: {{text}}",
+  "sentImage": "{{name}} bagħat stampa.",
+  "sentFile": "{{name}} bagħat fajl.",
+  "image": "stampa",
+  "link": "link",
+  "andMore": "… u aktar.",
+  "test": "Hekk Mumcord jaqra l-messaġġi b’leħen għoli.",
+  "joined": "{{name}} daħal.",
+  "left": "{{name}} ħareġ.",
+  "burst": "Diversi nies daħlu jew ħarġu.",
+  "screenShare": "{{name}} beda qsim tal-iskrin.",
+  "watchParty": "{{name}} beda watch party.",
+  "serverMessage": "Messaġġ mis-server: {{text}}",
+  "moved": "Ġejt imċaqlaq għal {{channel}}.",
+  "kicked": "Ġejt imkeċċi minn {{server}}.",
+  "banned": "Ġejt ipprojbit minn {{server}}.",
+  "connectionLost": "Il-konnessjoni ma’ {{server}} intilfet.",
+  "connectionBack": "Konness ma’ {{server}} mill-ġdid."
+}

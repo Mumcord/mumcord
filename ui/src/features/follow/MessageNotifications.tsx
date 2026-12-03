@@ -18,6 +18,7 @@ import { isConversationMuted } from "../messages/conversationsStore";
 import { useServers as useSavedServers } from "../servers";
 import { personName } from "./directEntries";
 import { getFollowState, rememberDirectChat } from "./followStore";
+import { senderLabel } from "../chat/serverSender";
 
 const SNIPPET_CHARS = 100;
 
@@ -69,10 +70,10 @@ export function MessageNotifications() {
         if (c.kind === "channel") {
           const channel = getServerStateOf(serverId).channels.get(c.channelId)?.name ?? "";
           const key = onShown ? "notify.channel" : "notify.channelOn";
-          announcer.push(t(key, { name: message.senderName, channel, text, server }));
+          announcer.push(t(key, { name: senderLabel(message), channel, text, server }));
         } else {
           const key = onShown ? "notify.private" : "notify.privateOn";
-          announcer.push(t(key, { name: message.senderName, text, server }));
+          announcer.push(t(key, { name: senderLabel(message), text, server }));
         }
       });
     });

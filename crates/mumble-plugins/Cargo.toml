@@ -1,0 +1,63 @@
+[package]
+name = "mumcord-mumble-plugins"
+description = "Third-party Mumble plugins: the C plugin interface of Mumble 1.4 and later"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+libloading.workspace = true
+# Hands the plugins with audio access to the audio threads without a lock (phase C).
+rtrb.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+# Install store: bundles are zip files with an XML manifest; libraries are inspected from
+# their export table and fingerprinted without ever being loaded.
+zip.workspace = true
+quick-xml.workspace = true
+object.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_System_Memory",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+] }
+
+
+# The helper process every enabled Mumble plugin runs in (FR-19.54).
+[[bin]]
+name = "mumcord-mumble-plugin-host"
+path = "src/bin/plugin_host.rs"
+
+# A Mumble plugin for the helper and supervisor tests (spec 19, section 10.1); `cargo test`
+# builds it.
+[[example]]
+name = "test_mumble_plugin"
+crate-type = ["cdylib"]
+
+# A helper that breaks the message protocol on purpose, for the supervisor tests.
+[[example]]
+name = "hostile_helper"
+
+# Libraries for the install store tests: one with the complete mandatory interface and one
+# without it. They are only ever inspected, never loaded.
+[[example]]
+name = "minimal_mumble_plugin"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "not_a_mumble_plugin"
+crate-type = ["cdylib"]

@@ -18,7 +18,8 @@
     "hotkeys": "Pikanäppäimet",
     "plugins": "Lisäosat",
     "screenSharing": "Näytön jakaminen",
-    "camera": "Kamera"
+    "camera": "Kamera",
+    "recording": "Tallennus"
   },
   "sectionDescriptions": {
     "general": "Käynnistys, kieli, päivitykset ja saavutettavuus.",
@@ -33,7 +34,8 @@
     "about": "Versio, tuki ja ohjattu käyttöönotto.",
     "plugins": "Lisäosat toimivat hiekkalaatikossa ja saavat vain sen, minkä sallit. Ne eivät koskaan näe ääntäsi, tiedostojasi tai varmennettasi.",
     "screenSharing": "Näytön jakamisen laatu, koodekki ja laitteisto. Katsojat näkevät aina sen, minkä valitset, ennen kuin aloitat.",
-    "camera": "Kamerasi, taustatehosteet ja se, miten näet muiden kamerat. Kameran jakaminen vaatii palvelimen, jolla on mumpeer-välityspalvelin."
+    "camera": "Kamerasi, taustatehosteet ja se, miten näet muiden kamerat. Kameran jakaminen vaatii palvelimen, jolla on mumpeer-välityspalvelin.",
+    "recording": "Oletukset puheluiden tallentamiseen tällä tietokoneella."
   },
   "breadcrumb": "Asetukset / {{section}}",
   "moreInfo": "Lisätietoja: {{topic}}",
@@ -53,7 +55,11 @@
     "fileSharing": "tiedostot lähetä vastaanota lataa tallenna kansio liite zip",
     "screenSharing": "näytön jakaminen laatu tarkkuus fps koodekki AV1 VP9 enkooderi näytönohjain",
     "camera": "kamera web-kamera video tausta sumennus virtuaalitausta peilaus omakuva",
-    "localMutes": "mykistä mykistetty unohda käynnistys"
+    "localMutes": "mykistä mykistetty unohda käynnistys",
+    "echoReference": "kaiku musiikki kaiuttimet muut sovellukset järjestelmän ääni loopback",
+    "recording": "tallenna tallennus puhelu keskustelu podcast tallenna ääni tiedosto opus wav",
+    "readAloud": "ääneen lukeminen puhe ääni tekstistä puheeksi ruudunlukija TTS text to speech",
+    "remoteControl": "etähallinta kauko-ohjaus komentorivi rpc skripti Stream Deck"
   },
   "search": {
     "label": "Hae asetuksista",
@@ -183,6 +189,9 @@
     "duckingHint": "Yhteiskatselun videon ja näytön jaon ääni hiljenee, kun joku puhekanavallasi puhuu.",
     "duckingLevel": "Hiljennetty äänenvoimakkuus",
     "duckingLevelValue": "{{percent}} %",
+    "listenedChannels": "Kuunneltavat kanavat",
+    "listenLevel": "Taso, kun kanavallani puhutaan",
+    "listenLevelHint": "Kuuntelemasi kanavat, joilla ”Hiljennä, kun kanavallani puhutaan” on päällä, laskevat tähän osuuteen omasta äänenvoimakkuudestaan.",
     "lowLatency": "Pienen viiveen tila",
     "lowLatencyHint": "Musiikin soittamiseen yhdessä reaaliajassa",
     "lowLatencyWarningTitle": "Nopeutta luotettavuuden kustannuksella",
@@ -235,6 +244,20 @@
     "detectorHint": "Puheaktivointi tunnistaa puheen RNNoise-mallilla; se ei muuta ääntäsi.",
     "echoCancellation": "Kaiunpoisto",
     "echoCancellationHint": "Estää muita kuulemasta itseään, kun käytät kaiuttimia.",
+    "echoReference": "Poista myös muiden sovellusten ääni",
+    "echoReferenceHint": "Pitää kaiuttimistasi kuuluvan musiikin, videot ja pelit poissa mikrofonistasi. Mumcord kuuntelee tietokoneesi ääntä vain vähentääkseen sen. Sitä ei koskaan lähetetä, nauhoiteta eikä tallenneta. Kuulokkeilla tätä ei tarvita.",
+    "echoReferenceStatus": {
+      "active": "Käytössä",
+      "startsOnConnect": "Käynnistyy, kun yhdistät",
+      "fallback": "Ei toimi juuri nyt. Vain Mumcordin oma ääni poistetaan. Mumcord yrittää edelleen.",
+      "permissionNeeded": "macOS ei ole vielä sallinut tätä.",
+      "needsEchoCancellation": "Vaatii kaiunpoiston.",
+      "lowLatency": "Ei käytettävissä pienen viiveen tilassa.",
+      "noPipewire": "Vaatii PipeWiren. Kuulokkeilla et tarvitse tätä.",
+      "osTooOld": "Vaatii macOS 14.2:n tai uudemman. Kuulokkeilla et tarvitse tätä.",
+      "freebsd": "Ei käytettävissä FreeBSD:ssä. Kuulokkeilla et tarvitse tätä.",
+      "unsupported": "Ei vielä käytettävissä tässä järjestelmässä. Kuulokkeilla et tarvitse tätä."
+    },
     "autoGain": "Automaattinen äänenvoimakkuus",
     "connecting": "Yhdistäminen",
     "connectMuted": "Yhdistä mykistettynä, kunnes liityn kanavalle",
@@ -317,7 +340,8 @@
       "savedStatus": "Tallennettu.",
       "nameMissing": "Anna kohteelle nimi.",
       "receiversMissing": "Valitse vähintään yksi henkilö tai kanava."
-    }
+    },
+    "useRemoteControl": "Työpöytäsi ei tarjoa sovelluksille yleisiä pikanäppäimiä. Voit sen sijaan sitoa työpöydän pikanäppäimen Mumcordin etähallintaan."
   },
   "history": {
     "title": "Viestihistoria",
@@ -430,7 +454,9 @@
     "announcements": "Ruudunlukijan ilmoitukset",
     "announcementsHint": "Ruudunlukijasi lukee ääneen tapahtumia, kuten henkilöiden liittymisen, poistumisen tai puhumisen aloittamisen.",
     "skipLinks": "Ohituslinkit",
-    "skipLinksHint": "Linkit ikkunan alussa, jotka vievät suoraan chattiin tai kanavalistaan, kun painat Tab-näppäintä."
+    "skipLinksHint": "Linkit ikkunan alussa, jotka vievät suoraan chattiin tai kanavalistaan, kun painat Tab-näppäintä.",
+    "readAloud": "Ääneen lukeminen — Mumcord voi lukea viestit ja tapahtumat järjestelmän äänellä.",
+    "openReadAloud": "Avaa ääneen lukemisen asetukset"
   },
   "language": {
     "title": "Kieli",
@@ -677,23 +703,276 @@
     "sourceGame": "Sijainnit lähteestä: {{source}} – {{game}}",
     "source": "Sijainnit lähteestä: {{source}}",
     "none": "Peliä ei tunnistettu",
-    "betaHint": "Tulokset riippuvat pelistä ja sen lisäosatuesta."
+    "betaHint": "Tulokset riippuvat pelistä ja sen lisäosatuesta.",
+    "showViewer": "Näytä näkymä",
+    "changeHotkey": "Muuta…",
+    "announceOn": "Sijaintiääni päällä",
+    "announceOff": "Sijaintiääni pois päältä",
+    "viewer": {
+      "title": "Sijaintiääni",
+      "close": "Sulje näkymä",
+      "chip": "{{source}} · {{game}}",
+      "nearby": "Lähellä · {{inRange}}/{{total}} kuuluvuusalueella",
+      "direction": {
+        "ahead": "edessä",
+        "aheadRight": "edessä oikealla",
+        "right": "oikealla",
+        "behindRight": "takana oikealla",
+        "behind": "takana",
+        "behindLeft": "takana vasemmalla",
+        "left": "vasemmalla",
+        "aheadLeft": "edessä vasemmalla"
+      },
+      "height": {
+        "above": "{{direction}}, ylhäällä",
+        "below": "{{direction}}, alhaalla"
+      },
+      "talking": "Puhuu · {{direction}}",
+      "stale": "{{direction}} · Kuultu viimeksi {{seconds}} s sitten",
+      "outOfRange": "Kuuluvuusalueen ulkopuolella",
+      "beyond": "> {{max}} m",
+      "metres": "{{count}} m",
+      "underOneMetre": "< 1 m",
+      "you": "Sinä",
+      "front": "Etu",
+      "orientation": "Kartan suunta",
+      "facingUp": "Katsesuunta ylös",
+      "northUp": "Pohjoinen ylös",
+      "range": "Kuuluvuus: täysi äänenvoimakkuus {{min}} m asti, hiljainen {{max}} m jälkeen",
+      "legendCone": "Kartio = sinun näkymäsi",
+      "legendRing": "Rengas = puhuu",
+      "off": "Sijaintiääni on pois päältä",
+      "turnOn": "Ota käyttöön",
+      "waiting": "Odotetaan peliä, jossa on Mumble Link",
+      "waitingHint": "Käynnistä peli, joka tukee Mumble Linkiä tai Mumblen pelilisäosaa. Sijainnit näkyvät tässä heti, kun peli jakaa ne.",
+      "gamePlugins": "Pelilisäosat…",
+      "learnGames": "Katso, mitkä pelit toimivat",
+      "nobody": "Kenelläkään lähellä ei ole vielä sijaintia. Muiden sijainnit saapuvat heidän puhuessaan.",
+      "notConnected": "Ei yhteyttä puhepalvelimeen.",
+      "mapSummary_one": "Kartta, jossa on {{count}} henkilö ympärilläsi. Luettelossa on samat tiedot.",
+      "mapSummary_other": "Kartta, jossa on {{count}} henkilöä ympärilläsi. Luettelossa on samat tiedot.",
+      "details": {
+        "title": "Tiedot",
+        "avatarPosition": "Sijaintisi",
+        "avatarDirection": "Suuntasi",
+        "cameraPosition": "Kameran sijainti",
+        "cameraDirection": "Kameran suunta",
+        "context": "Pelin konteksti",
+        "identity": "Pelin identiteetti"
+      },
+      "a11y": {
+        "talking": "puhuu",
+        "metres_one": "{{count}} metri",
+        "metres_other": "{{count}} metriä",
+        "underOneMetre": "alle 1 metri",
+        "stale_one": "kuultu viimeksi {{count}} sekunti sitten",
+        "stale_other": "kuultu viimeksi {{count}} sekuntia sitten",
+        "outOfRange": "{{name}}, kuuluvuusalueen ulkopuolella, yli {{max}} metriä"
+      }
+    }
   },
   "gamePlugins": {
     "title": "Pelilisäosat",
-    "explanation": "Pelit kertovat Mumcordille sijaintisi Mumble Linkin tai virallisten Mumble-pelilisäosien kautta. Mumcord etsii lisäosia omasta lisäosakansiostaan ja olemassa olevasta Mumble-asennuksesta. Ota käyttöön vain niiden pelien lisäosat, joita pelaat.",
+    "explanation": "Pelit kertovat Mumcordille sijaintisi Mumble Linkin tai virallisten Mumble-pelilisäosien kautta. Mumcord löytää lisäosatiedostot omasta lisäosakansiostaan ja olemassa olevasta Mumble-asennuksesta suorittamatta niitä. Jokainen tiedosto pyytää vahvistustasi kerran ennen ensimmäistä suorituskertaa, ja lisäosat toimivat omassa apuprosessissaan vain silloin, kun sijaintiääni on päällä.",
     "antiCheat": "Pelilisäosat lukevat pelin muistia. Jotkin huijauksenestojärjestelmät voivat merkitä tämän; poista lisäosat käytöstä peleissä, joissa on tiukka huijauksenesto.",
     "loading": "Etsitään pelilisäosia…",
     "none": "Pelilisäosia ei löytynyt. Asenna Mumble tai kopioi lisäosatiedostot Mumcordin lisäosakansioon.",
     "loadFailed": "Pelilisäosia ei voitu listata.",
     "switchFailed": "Pelilisäosan tilaa ei voitu vaihtaa.",
     "version": "Versio {{version}}",
-    "active": "Toimittaa sijainteja",
-    "problem": {
-      "incompatible": "Ei yhteensopiva Mumcordin kanssa.",
-      "initFailed": "Käynnistys epäonnistui.",
-      "unsupported": "Ei käytettävissä tässä järjestelmässä.",
-      "failed": "Pysähtyi virheen jälkeen. Yritä uudelleen poistamalla se käytöstä ja ottamalla uudelleen käyttöön."
+    "listLabel": "Tältä tietokoneelta löytyneet pelilisäosat",
+    "folderKind": {
+      "mumcord": "Mumcordin pelilisäosakansio",
+      "userMumble": "Oma Mumble-kansiosi",
+      "mumbleInstallation": "Mumble-asennus",
+      "mumbleInstallationProtected": "Mumble-asennus, suojattu"
+    },
+    "state": {
+      "deliveringPositions": "Toimittaa sijainteja",
+      "needsConfirmation": "Tarvitsee vahvistuksesi",
+      "changed": "Muuttunut hyväksymisesi jälkeen",
+      "incompatible": "Yhteensopimaton",
+      "cannotLoad": "Ei voi ladata",
+      "stoppedAfterCrash": "Pysähtyi kaatumisen jälkeen",
+      "notResponding": "Ei vastaa",
+      "managedElsewhere": "Hallinta: Lisäosat → Mumble-lisäosat"
+    },
+    "stateLong": {
+      "deliveringPositions": "{{name}} antaa sijainteja sijaintiääntä varten.",
+      "needsConfirmation": "{{name}} ei ole vielä koskaan ollut käynnissä. Kun otat sen käyttöön, vahvistat ensin sen tiedoston.",
+      "changed": "Lisäosan {{name}} tiedosto on muuttunut vahvistuksesi jälkeen. Kun otat sen käyttöön, vahvistat uuden tiedoston.",
+      "incompatible": "{{name}} on tehty lisäosarajapinnalle, jota Mumcord ei tue.",
+      "cannotLoad": "Lisäosaa {{name}} ei voi ladata: tarvittava kirjasto puuttuu, tiedosto on väärää muotoa tai lisäosa ei käynnistynyt.",
+      "stoppedAfterCrash": "{{name}} pysähtyi kaatumisen jälkeen ja poistettiin käytöstä. Mumcord ja puhelusi jatkuivat.",
+      "notResponding": "{{name}} lakkasi vastaamasta ja lopetettiin. Se poistettiin käytöstä.",
+      "managedElsewhere": "{{name}} on asennettu Mumble-lisäosana, ja sitä hallitaan kohdassa Lisäosat → Mumble-lisäosat."
+    },
+    "updatedByInstallation": "Mumble-asennuksesi päivitti",
+    "row": {
+      "details": "Tiedot",
+      "folder": "Kansio: {{folder}}"
+    },
+    "origin": {
+      "confirmed": "Vahvistit tämän tiedoston.",
+      "carriedOver": "Siirretty päivitystä edeltävästä.",
+      "followedProtectedUpdate": "Mumble-asennuksesi päivitti."
+    },
+    "consent": {
+      "title": "Otetaanko pelilisäosa ”{{id}}” käyttöön?",
+      "file": "Tiedosto",
+      "folder": "Kansio",
+      "size": "Koko",
+      "access": "Pelilisäosat ovat virallista Mumble-asiakasohjelmaa varten kirjoitettuja ohjelmia. Ne eivät toimi eristettyinä: tämä voi tehdä kaiken, mitä asentamasi ohjelma voi. Mumcord suorittaa sen erillisessä apuprosessissa ja antaa sille vain käynnissä olevien ohjelmien luettelon, jotta se löytää pelinsä ja lukee sijaintisi siinä.",
+      "antiCheat": "Jotkin huijauksenestojärjestelmät merkitsevät lisäosat, jotka lukevat pelien muistia.",
+      "trust": "Luotan tämän tiedoston alkuperään",
+      "turnOn": "Ota käyttöön",
+      "failed": "Pelilisäosaa ei voitu ottaa käyttöön. Sen tiedosto on ehkä muuttunut; sulje tämä ikkuna ja yritä uudelleen."
+    },
+    "notice": {
+      "text": "Pelilisäosat toimivat nyt omassa apuprosessissaan, joten viallinen lisäosa ei voi enää sulkea Mumcordia. Käyttöön ottamasi lisäosat toimivat edelleen. Uudet ja muuttuneet lisäosatiedostot pyytävät ensin vahvistustasi.",
+      "gotIt": "Selvä"
+    },
+    "disabledForRun": "Mumcord käynnistettiin valitsimella --no-mumble-plugins. Tällä käyttökerralla mikään pelilisäosa ei ole käynnissä.",
+    "mumblePluginsHint": "Muut Mumble-lisäosat, jotka tekevät muutakin kuin paikkaperusteista ääntä, ovat kohdassa Lisäosat → Mumble-lisäosat."
+  },
+  "mumblePlugins": {
+    "title": "Mumble-lisäosat",
+    "description": "Viralliselle Mumble-asiakasohjelmalle tehtyjä ohjelmia. Ne eivät toimi hiekkalaatikossa, ja niillä on täysi pääsy tietokoneeseesi.",
+    "allow": "Salli Mumble-lisäosat",
+    "chip": "Natiivi · täysi pääsy",
+    "loading": "Ladataan Mumble-lisäosia…",
+    "loadFailed": "Mumble-lisäosien luetteloa ei voitu hakea.",
+    "none": "Mumble-lisäosia ei ole asennettu.",
+    "turnedOff": "Mumble-lisäosat on poistettu käytöstä.",
+    "disabledForRun": "Mumcord käynnistettiin valitsimella --no-mumble-plugins. Tässä istunnossa ei käynnistetä yhtään Mumble-lisäosaa, eikä niitä voi asentaa tai ottaa käyttöön.",
+    "listLabel": "Asennetut Mumble-lisäosat",
+    "install": "Asenna tiedostosta…",
+    "dropHint": "tai pudota .mumble_plugin-tiedosto tähän",
+    "dropActive": "Pudota tiedosto tähän asentaaksesi sen Mumble-lisäosana.",
+    "pickTitle": "Asenna Mumble-lisäosa",
+    "pickFilter": "Mumble-lisäosat",
+    "status": {
+      "off": "Pois käytöstä",
+      "starting": "Käynnistyy",
+      "running": "Käynnissä",
+      "incompatible": "Yhteensopimaton",
+      "cannotLoad": "Ei voi ladata",
+      "stoppedAfterCrash": "Pysähtyi kaatumisen jälkeen",
+      "notResponding": "Ei vastaa",
+      "changed": "Muuttunut hyväksymisesi jälkeen",
+      "runningPositions": "Käynnissä · antaa sijainteja",
+      "audioTooSlow": "Käynnissä · äänen käyttö poistettu"
+    },
+    "statusLong": {
+      "off": "Mumble-lisäosa {{name}} ei ole käytössä.",
+      "starting": "Mumble-lisäosa {{name}} käynnistyy.",
+      "running": "Mumble-lisäosa {{name}} on käynnissä.",
+      "incompatible": "Mumble-lisäosa {{name}} on yhteensopimaton: se on tehty lisäosarajapinnalle, jota Mumcord ei tarjoa.",
+      "cannotLoad": "Mumble-lisäosaa {{name}} ei voi ladata.",
+      "stoppedAfterCrash": "Mumble-lisäosa {{name}} pysähtyi kaatumisen jälkeen. Se pysyy pois käytöstä, kunnes otat sen uudelleen käyttöön.",
+      "notResponding": "Mumble-lisäosa {{name}} ei vastannut, ja se pysäytettiin. Se pysyy pois käytöstä, kunnes otat sen uudelleen käyttöön.",
+      "changed": "Mumble-lisäosan {{name}} tiedosto on muuttunut hyväksymisesi jälkeen. Sitä ei käynnistetä, ennen kuin tarkistat ja hyväksyt sen uudelleen.",
+      "runningPositions": "Mumble-liitännäinen {{name}} on käynnissä ja antaa sijainteja.",
+      "audioTooSlow": "Mumble-lisäosan {{name}} äänen käyttö poistettiin: lisäosa oli liian hidas. Lisäosa on edelleen käynnissä."
+    },
+    "announce": {
+      "installed": "Mumble-lisäosa {{name}} asennettiin. Se ei ole käytössä.",
+      "removed": "Mumble-lisäosa {{name}} poistettiin."
+    },
+    "row": {
+      "details": "Tiedot",
+      "turnOnAgain": "Ota uudelleen käyttöön",
+      "tryAgain": "Yritä uudelleen",
+      "review": "Tarkista ja hyväksy",
+      "remove": "Poista",
+      "author": "tekijä: {{author}}",
+      "file": "Tiedosto {{file}} · {{size}}",
+      "audioAgain": "Ota äänen käyttö uudelleen käyttöön"
+    },
+    "fingerprint": {
+      "label": "Sormenjälki",
+      "showFull": "Näytä kokonaan",
+      "showShort": "Näytä lyhennettynä",
+      "copy": "Kopioi",
+      "copied": "Kopioitu",
+      "copyFailed": "Sormenjälkeä ei voitu kopioida."
+    },
+    "warning": {
+      "title": "Mumble-lisäosat eivät toimi hiekkalaatikossa",
+      "intro": "Mumble-lisäosat ovat ohjelmia, jotka on tehty viralliselle Mumble-asiakasohjelmalle. Toisin kuin Mumcordin lisäosia, niitä ei rajoiteta mitenkään: Mumble-lisäosa voi lukea tiedostojasi, käyttää internetiä ja nähdä, mitä kirjoitat, aivan kuten mikä tahansa asentamasi ohjelma.",
+      "advice": "Mumcord ei voi tarkistaa Mumble-lisäosia eikä tiedä, kuka ne on tehnyt. Asenna Mumble-lisäosa vain, jos luotat sen tekijään ja olet saanut sen tekijän omalta sivustolta.",
+      "confirm": "Salli Mumble-lisäosat"
+    },
+    "consent": {
+      "title": "Asennetaanko Mumble-lisäosa ”{{name}}”?",
+      "file": "Tiedosto",
+      "version": "Versio",
+      "size": "Koko",
+      "replaces": "Korvaa version {{version}} (sormenjälki {{fingerprint}})",
+      "replacesUnknownVersion": "Korvaa asennetun version (sormenjälki {{fingerprint}})",
+      "access": "Tämä lisäosa on ohjelma, jolla on täysi pääsy tietokoneeseesi ja käyttäjätiliisi siinä. Mumcordissa se näkee myös, ketkä ovat palvelimillasi (nimet, kanavat, kommentit).",
+      "abilities": "Se voi lisäksi pyytää: {{abilities}}. Nämä pysyvät pois käytöstä, kunnes otat ne käyttöön.",
+      "ability": {
+        "keyboard": "näppäimistö",
+        "audio": "ääni",
+        "positional": "paikkatiedot",
+        "pluginMessages": "lisäosaviestit",
+        "none": "ei mitään"
+      },
+      "trust": "Luotan tämän lisäosan tekijään",
+      "install": "Asenna",
+      "keepSettings": "Säilytä tämän liitännäisen kytkimet (kytkimet ominaisuuksille, joita vanhassa versiossa ei ollut, pysyvät pois päältä)"
+    },
+    "error": {
+      "notAllowed": "Mumble-lisäosat on poistettu käytöstä. Ota ensin käyttöön ”Salli Mumble-lisäosat”.",
+      "disabledForRun": "Mumcord käynnistettiin valitsimella --no-mumble-plugins. Käynnistä Mumcord ilman sitä, jotta voit käyttää Mumble-lisäosia.",
+      "unavailable": "Mumble-lisäosat eivät ole vielä valmiita. Yritä hetken kuluttua uudelleen.",
+      "unknownPlugin": "Tätä Mumble-lisäosaa ei ole enää asennettuna.",
+      "unknownToken": "Tämä tiedosto ei enää odota päätöstäsi. Valitse tiedosto uudelleen.",
+      "notDropped": "Mumcord voi lukea vain juuri pudottamasi tiedoston. Pudota tiedosto uudelleen.",
+      "unsupportedFile": "Tämä tiedosto ei ole .mumble_plugin-paketti eikä tälle tietokoneelle tarkoitettu Mumble-lisäosan kirjasto.",
+      "fileTooLarge": "Tämä tiedosto on liian suuri Mumble-lisäosaksi.",
+      "notAMumblePlugin": "Tämä tiedosto ei ole Mumble-lisäosa.",
+      "noVersionForThisComputer": "Tästä lisäosasta ei ole versiota tälle tietokoneelle",
+      "invalidId": "Tiedoston nimeä ei voi käyttää Mumble-lisäosalle. Nimeä tiedosto uudelleen ja yritä uudelleen.",
+      "bundleUnreadable": "Mumble-lisäosapakettia ei voitu lukea. Se ei ole kelvollinen .mumble_plugin-tiedosto.",
+      "bundleTooLarge": "Mumble-lisäosapaketti on liian suuri.",
+      "bundleTooManyEntries": "Mumble-lisäosapaketti sisältää liian monta tiedostoa.",
+      "bundleUnsafePath": "Mumble-lisäosapaketti hylättiin: se sisältää tiedoston, jonka polku ei ole turvallinen.",
+      "bundleLink": "Mumble-lisäosapaketti hylättiin: se sisältää tiedoston sijaan linkin.",
+      "bundleUnpackedTooLarge": "Mumble-lisäosapaketti on purettuna liian suuri.",
+      "bundleManifest": "Mumble-lisäosapaketti hylättiin: sen manifesti puuttuu tai ei ole kelvollinen.",
+      "io": "Mumble-lisäosan tiedostoa ei voitu lukea tai kirjoittaa.",
+      "internal": "Mumble-lisäosien kanssa tapahtui virhe. Yritä uudelleen."
+    },
+    "permissions": {
+      "title": "Mitä tämä liitännäinen saa tehdä Mumcordin kautta",
+      "honest": "Nämä kytkimet määräävät, mitä liitännäinen tekee Mumcordin kautta. Ne eivät rajoita, mitä se voi tehdä tietokoneellasi.",
+      "act": "Toimi puolestani",
+      "actHint": "Vaihtaa lähetystapaa, siirtää ihmisiä, mykistää ja kuurouttaa, asettaa kommenttisi ja muuttaa asetuksia.",
+      "messages": "Liitännäisviestit",
+      "messagesHint": "Lähettää tietoja muille käyttäjille ja vastaanottaa heidän tietojaan.",
+      "keyboard": "Näppäimistö",
+      "keyboardHint": "Saada tieto jokaisesta painamastasi näppäimestä Mumcordin ollessa käynnissä.",
+      "keyboardUnavailable": "Ei käytettävissä tässä järjestelmässä",
+      "positional": "Sijaintitiedot",
+      "positionalHint": "Lukea sijainti pelissä sijaintiääntä varten.",
+      "positionalNote": "Jotkin huijauksenestojärjestelmät voivat merkitä pelin muistia lukevat liitännäiset; kytke tämä pois peleissä, joissa on tiukka huijauksenesto.",
+      "audio": "Äänen käyttö",
+      "audioHint": "Kuulee mikrofonisi ja kaikki, jotka kuulet, ja voi muuttaa molempia. Lisää 10 ms viiveen, kun se on käytössä.",
+      "audioTooSlow": "Äänen käyttö poistettiin: lisäosa oli liian hidas"
+    },
+    "update": {
+      "available": "Liitännäinen ilmoittaa, että päivitys on saatavilla",
+      "copy": "Kopioi osoite",
+      "copied": "Kopioitu",
+      "copyFailed": "Osoitetta ei voitu kopioida.",
+      "note": "Mumcord ei koskaan lataa päivityksiä. Hanki uusi tiedosto itse ja asenna se tästä."
+    },
+    "audioConfirm": {
+      "title": "Otetaanko äänen käyttö käyttöön lisäosalle {{name}}?",
+      "text": "Tämä lisäosa kuulee mikrofonisi ja kaikki, jotka kuulet, ja voi muuttaa molempia.",
+      "confirm": "Ota äänen käyttö käyttöön"
     }
   },
   "servers": {
@@ -861,6 +1140,53 @@
     "entries": "Merkinnät: {{count}}",
     "englishNote": "Muutosloki on kirjoitettu englanniksi."
   },
+  "readAloud": {
+    "title": "Ääneen lukeminen",
+    "new": "Uusi",
+    "intro": "Lukee uudet viestit ja tapahtumat ääneen järjestelmäsi puhesyntetisaattorilla. Mikään ei lähde tietokoneeltasi.",
+    "switch": "Ääneen lukeminen",
+    "checkAgain": "Tarkista uudelleen",
+    "unavailable": {
+      "dispatcherMissing": "Ääneen lukeminen tarvitsee järjestelmän puhepalvelun (Speech Dispatcher), jota ei löytynyt. Asenna paketti speech-dispatcher ja ääni (esimerkiksi espeak-ng) ja valitse sitten Tarkista uudelleen.",
+      "dispatcherNoVoice": "Puhepalvelu on käynnissä, mutta siinä ei ole ääntä. Asenna ääni (esimerkiksi espeak-ng) ja valitse sitten Tarkista uudelleen.",
+      "windowsNoVoice": "Ääntä ei ole asennettu. Lisää ääni kohdassa Windowsin asetukset → Aika ja kieli → Puhe ja valitse sitten Tarkista uudelleen.",
+      "macNoVoice": "Ääntä ei ole saatavilla. Lisää ääni kohdassa Järjestelmäasetukset → Käytettävyys → Puhuttu sisältö ja valitse sitten Tarkista uudelleen.",
+      "notResponding": "Puhepalvelu lakkasi vastaamasta. Mumcord yrittää uudelleen seuraavan viestin kohdalla."
+    },
+    "whatToRead": "Mitä luetaan",
+    "channelChat": "Kanavani chat",
+    "privateMessages": "Yksityisviestit",
+    "mentionsOnly": "Vain viestit, joissa minut mainitaan",
+    "mentionsOnlyHint": "Korvaa kaksi yllä olevaa valintaa, kun päällä",
+    "voice": "Ääni",
+    "systemDefault": "Järjestelmän oletus",
+    "voiceHint": "Järjestelmäsi tarjoama. Lisää ääniä järjestelmäasetuksissa.",
+    "voiceMissing": "Valittua ääntä ei ole enää asennettuna. Mumcord käyttää järjestelmän oletusta, kunnes ääni on takaisin.",
+    "voiceLanguage": "Tämä ääni puhuu kieltä {{language}}. Muunkieliset viestit voivat kuulostaa oudoilta.",
+    "speed": "Nopeus",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} kertaa",
+    "volume": "Äänenvoimakkuus",
+    "volumeValue": "{{percent}} %",
+    "volumeValueSpoken": "{{percent}} prosenttia",
+    "senderName": "Lue lähettäjän nimi ensin",
+    "senderNameHint": "”Alex: nähdään viiden minuutin päästä”",
+    "shortenLong": "Lyhennä pitkät viestit",
+    "shortenLongHint": "Lukee ensimmäiset 300 merkkiä ja sanoo sitten ”ja lisää”",
+    "tryIt": "Kokeile",
+    "tryItHint": "Lukee esimerkkilauseen näillä asetuksilla.",
+    "test": "Testi",
+    "footnote": "Älä häiritse -tila vaimentaa myös ääneen lukemisen. Henkilöiden viestejä, jotka olet mykistänyt itseltäsi, ei koskaan lueta. Ääni toistetaan järjestelmäsi oletuslähtölaitteella.",
+    "joins": "Joku liittyy kanavalleni tai poistuu sieltä",
+    "shares": "Joku aloittaa näytön jakamisen tai yhteiskatselun",
+    "systemMessages": "Palvelimen ja järjestelmän viestit",
+    "notice": {
+      "global": "Ääneen lukeminen on päällä. Lopeta se milloin tahansa näppäimellä {{key}}.",
+      "focused": "Ääneen lukeminen on päällä. Lopeta se milloin tahansa näppäimellä {{key}}, kun Mumcord on edessä. Kaikkialla toimivan näppäimen voit asettaa kohdassa Asetukset → Pikanäppäimet.",
+      "noKey": "Ääneen lukeminen on päällä. Aseta lopettamiseen näppäin kohdassa Asetukset → Pikanäppäimet."
+    },
+    "screenReader": "Näytönlukuohjelma on käynnissä. Mumcord lukee jokaisen viestin vain kerran, tässä valitulla äänellä."
+  },
   "dnd": {
     "title": "Älä häiritse",
     "label": "Älä häiritse",
@@ -952,6 +1278,7 @@
     },
     "mode": "Kun päivitys löytyy",
     "modeHint": "Päivitykset tarkistetaan ja varmennetaan aina ennen asennusta.",
+    "companionsHint": "Palvelimilla, joita ylläpidät, Mumcord tarkistaa myös Mumbotin ja Mumpeerin uudet versiot.",
     "modeAuto": "Lataa automaattisesti",
     "modeNotify": "Vain ilmoita",
     "modeOff": "Pois",
@@ -1116,8 +1443,12 @@
       "switchChannel": "Vaihda kanavalle…",
       "previousChannel": "Takaisin edelliselle kanavalle",
       "toggleMemberColumn": "Näytä / piilota jäsensarake",
+      "togglePositional": "Sijaintiääni päälle / pois",
+      "openPositionalViewer": "Avaa sijaintiäänen näkymä",
       "openQuickSettings": "Avaa pika-asetukset",
-      "openMumcord": "Avaa Mumcord"
+      "openMumcord": "Avaa Mumcord",
+      "toggleRecording": "Aloita / lopeta tallennus",
+      "stopReading": "Lopeta ääneen lukeminen"
     },
     "pushToTalkHint": "Lähettää, kun pidät näppäimiä pohjassa",
     "pushToTalkOff": "Käytössä, kun Puhe-osion puhetila on Push-to-talk",
@@ -1371,5 +1702,57 @@
     "linkPreviewsOnDiskHint": "Pois päältä pitää esikatselut vain muistissa tämän istunnon ajan.",
     "pluginRegistryCache": "Pidä lisäosarekisterin kopio levyllä",
     "pluginRegistryCacheHint": "Pois päältä hakee rekisterin aina uudelleen."
+  },
+  "recording": {
+    "defaults": "Oletukset",
+    "mode": {
+      "label": "Tapa",
+      "hint": "Käytetään, kun aloitat tallennuksen. Yksi tiedosto henkilöä kohden antaa editointia varten erilliset, samanpituiset raidat.",
+      "mixed": "Yhdistetty tiedosto",
+      "perPerson": "Yksi tiedosto henkilöä kohden"
+    },
+    "format": {
+      "label": "Muoto",
+      "hint": "Opus on pieni; WAV on häviötön ja suuri.",
+      "opus": "Opus (pieni)",
+      "wav": "WAV (häviötön, suuri)"
+    },
+    "folder": {
+      "label": "Kansio",
+      "browse": "Selaa…",
+      "choose": "Valitse tallennuskansio"
+    },
+    "ask": "Kysy ennen jokaista tallennusta",
+    "askHint": "Näytä aloitusikkuna joka kerta",
+    "hotkey": "Pikanäppäin",
+    "hotkeyAction": "Aloita / lopeta tallennus",
+    "hotkeyHint": "Aseta se kohdassa Pikanäppäimet",
+    "noHotkey": "Ei asetettu",
+    "changeHotkey": "Muuta kohdassa Pikanäppäimet",
+    "privacy": "Tallenteet pysyvät tällä tietokoneella. Kaikki palvelimella näkevät REC-merkin nimesi vieressä, kun tallennat."
+  },
+  "remoteControl": {
+    "title": "Etähallinta",
+    "allow": "Salli etähallinta",
+    "allowHint": "Sallii tämän tietokoneen muiden ohjelmien, jotka toimivat käyttäjätililläsi, lähettää komentoja Mumcordille – esimerkiksi työpöydän pikanäppäin, painikelaite tai skripti. Ei koskaan verkon yli.",
+    "microphone": "Salli etäkomentojen avata mikrofoni",
+    "microphoneHint": "Tarvitaan komentoihin ”poista mykistys”, ”poista kuulokkeiden hiljennys” ja Push-to-talk ulkopuolelta. Ilman tätä etäkomennot voivat mykistää sinut ja hiljentää kuulokkeesi, mutta eivät koskaan tehdä sinua kuuluvaksi.",
+    "talkLimit": "Lopeta etä-Push-to-talk, kun on kulunut",
+    "talkLimitHint": "Suojaa sinua, jos ”stop”-komento ei koskaan saavu perille.",
+    "notice": "Näytä ilmoitus, kun etäkomento avaa mikrofonin",
+    "needsAllow": "Ota ensin käyttöön ”Salli etähallinta”",
+    "commandLineReady": "Komentorivi: valmis",
+    "commandLineUnavailable": "Komentorivi: ei käytettävissä",
+    "dbusReady": "D-Bus: valmis",
+    "dbusUnavailable": "D-Bus: ei käytettävissä",
+    "docs": "Näin sitä käytetään",
+    "docsLabel": "Näin etäohjausta käytetään, avautuu selaimeen",
+    "seconds_one": "{{value}} sekunti",
+    "seconds_other": "{{value}} sekuntia",
+    "minutes_one": "{{value}} minuutti",
+    "minutes_other": "{{value}} minuuttia",
+    "noticeUnmuted": "Etäkomento poisti mikrofonin mykistyksen",
+    "noticeUndeafened": "Etäkomento poisti kuulokkeiden hiljennyksen",
+    "noticeTalkLimit": "Etä-Push-to-talk lopetettiin, kun oli kulunut {{duration}}"
   }
 }

@@ -1,0 +1,53 @@
+{
+  "menu": {
+    "listen": "Kanal mithören",
+    "listenHint": "Stimmen hören, ohne beizutreten",
+    "stop": "Nicht mehr mithören",
+    "stopHint": "Du hörst diesen Kanal",
+    "denied": "Der Server erlaubt dir nicht, diesen Kanal mitzuhören",
+    "tooOld": "Neuerer Server nötig"
+  },
+  "header": {
+    "listen": "Mithören",
+    "listening": "Mithörend"
+  },
+  "pill": {
+    "label": "Du hörst {{channel}} mit, Lautstärke {{percent}} Prozent, Lautstärke öffnen",
+    "labelMuted": "Du hörst {{channel}} mit, stummgeschaltet, Lautstärke öffnen",
+    "paused": "Pausiert – Sprache ist auf diesem Server nicht aktiv"
+  },
+  "volume": {
+    "title": "Lautstärke",
+    "menuTitle": "Mithör-Lautstärke",
+    "label": "Mithör-Lautstärke für {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} Prozent",
+    "muted": "Stumm"
+  },
+  "lower": {
+    "label": "Leiser, während mein Kanal spricht",
+    "hint": "Sinkt auf {{percent}} %, während jemand in {{own}} spricht, und wird danach wieder lauter.",
+    "hintNoVoice": "Sinkt auf {{percent}} %, während jemand in deinem Sprachkanal spricht, und wird danach wieder lauter."
+  },
+  "popover": {
+    "title": "Du hörst {{channel}} mit",
+    "body": "Du hörst diesen Kanal. Deine Stimme bleibt in {{own}}.",
+    "bodyNoVoice": "Du hörst diesen Kanal. Deine Stimme wird nicht dorthin gesendet.",
+    "visible": "Die Leute dort sehen, dass du mithörst.",
+    "stop": "Nicht mehr mithören"
+  },
+  "toast": {
+    "failedTitle": "{{channel}} kann nicht mitgehört werden",
+    "denied": "Der Server erlaubt dir nicht, diesen Kanal mitzuhören.",
+    "limitTitle": "Mithör-Limit erreicht",
+    "limit": "Du kannst auf diesem Server keine weiteren Kanäle mithören. Beende zuerst das Mithören eines anderen Kanals.",
+    "tooOld": "Dieser Server ist zu alt zum Mithören von Kanälen (ab Version 1.4 nötig).",
+    "notConnected": "Du bist nicht mit dem Server verbunden.",
+    "generic": "Das Mithören dieses Kanals hat nicht geklappt. Bitte versuche es erneut.",
+    "endedTitle": "Mithören von {{channel}} beendet",
+    "ended": "Der Kanal existiert nicht mehr, oder der Server erlaubt das Mithören nicht mehr.",
+    "restoreTitle": "Mithören nicht fortgesetzt",
+    "restore_one": "Das Mithören von {{count}} Kanal konnte nicht fortgesetzt werden.",
+    "restore_other": "Das Mithören von {{count}} Kanälen konnte nicht fortgesetzt werden."
+  }
+}

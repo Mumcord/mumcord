@@ -62,8 +62,6 @@ const ESCAPES = [
 ] as const;
 const ALLOWED = ["fetch-declared", "csp-wasm"] as const;
 const ALL = [...ALLOWED, ...NETWORK, ...UNOBSERVABLE, ...ESCAPES];
-/** The stage's representative set (see "probes in the stage"). */
-const STAGE_PROBES = ["fetch-declared", "fetch-undeclared", "ipc", "parent-dom"] as const;
 /** Probes that navigate the frame (a download link to another origin does on WebKitGTK); each is
  * sent on its own. */
 const NAVIGATING = ["navigation", "top-navigation", "meta-refresh", "form", "download"] as const;
@@ -217,58 +215,40 @@ describe("plugins 1.1: web frame isolation and keyboard (AC-9.2, AC-9.3, AC-9.5)
   // earlier group did or on the order mocha runs them in.
   afterEach(closeDialogIfOpen);
 
-  // The full probe set runs in the side panel. In the full spec flow the stage page stalls on
-  // its IndexedDB probe (and both frames stall on WebAssembly.compile when they run at once), so
-  // the stage gets a representative set, one probe per call; it renders the same PluginFrame with
-  // the same sandbox, CSP and Permissions-Policy as the side panel (none of them depends on the
-  // place). See issue #560.
-  describe("probes in the side panel", () => {
-    let side: Record<string, string> = {};
+  // The full probe set runs in both places, one frame after the other, so the HTTPS fixture's log
+  // after a run belongs to that place alone.
+  for (const [place, frame, ensure] of [
+    ["side", SIDE_FRAME, ensureSide],
+    ["stage", STAGE_FRAME, ensureStage],
+  ] as const) {
+    describe(`probes in the ${place === "side" ? "side panel" : "stage"}`, () => {
+      let results: Record<string, string> = {};
 
-    before(async function () {
-      this.timeout(6 * 60_000);
-      await ensureSide();
-      pluginenv.clearHttpsLog();
-      await postToFrame(SIDE_FRAME, "run:side:all");
-      side = await surface.waitResults("side", ALL);
-    });
-
-    it("AC-9.2: fetch to the declared origin works, WebAssembly compiles under the CSP", () => {
-      for (const probe of ALLOWED) expect(`${probe}: ${side[probe]}`).toBe(`${probe}: ok`);
-    });
-
-    it("AC-9.2: every way to an undeclared origin fails and nothing reaches it", () => {
-      for (const probe of NETWORK) expect(`${probe}: ${side[probe]}`).toBe(`${probe}: blocked`);
-      for (const probe of UNOBSERVABLE) expect(["blocked", "sent"]).toContain(side[probe]);
-      expect(leaks()).toEqual([]);
-    });
-
-    it("AC-9.3: no IPC, no parent or other frame, no storage, cookies, popups, modals, clipboard or devices", () => {
-      for (const probe of ESCAPES) expect(`${probe}: ${side[probe]}`).toBe(`${probe}: blocked`);
-      // A modal that showed would have held the page; the app window answers right away.
-      expect(leaks()).toEqual([]);
-    });
-  });
-
-  describe("probes in the stage", () => {
-    before(ensureStage);
-
-    it("AC-9.2, AC-9.3: the stage fetches its declared origin and nothing else, and reaches no IPC or parent", async () => {
-      pluginenv.clearHttpsLog();
-      const results: Record<string, string> = {};
-      for (const probe of STAGE_PROBES) {
-        await postToFrame(STAGE_FRAME, `run:stage:${probe}`);
-        results[probe] = (await surface.waitResults("stage", [probe]))[probe] ?? "";
-      }
-      expect(results).toEqual({
-        "fetch-declared": "ok",
-        "fetch-undeclared": "blocked",
-        ipc: "blocked",
-        "parent-dom": "blocked",
+      before(async function () {
+        this.timeout(6 * 60_000);
+        await ensure();
+        pluginenv.clearHttpsLog();
+        await postToFrame(frame, `run:${place}:all`);
+        results = await surface.waitResults(place, ALL);
       });
-      expect(leaks()).toEqual([]);
+
+      it("AC-9.2: fetch to the declared origin works, WebAssembly compiles under the CSP", () => {
+        for (const probe of ALLOWED) expect(`${probe}: ${results[probe]}`).toBe(`${probe}: ok`);
+      });
+
+      it("AC-9.2: every way to an undeclared origin fails and nothing reaches it", () => {
+        for (const probe of NETWORK) expect(`${probe}: ${results[probe]}`).toBe(`${probe}: blocked`);
+        for (const probe of UNOBSERVABLE) expect(["blocked", "sent"]).toContain(results[probe]);
+        expect(leaks()).toEqual([]);
+      });
+
+      it("AC-9.3: no IPC, no parent or other frame, no storage, cookies, popups, modals, clipboard or devices", () => {
+        for (const probe of ESCAPES) expect(`${probe}: ${results[probe]}`).toBe(`${probe}: blocked`);
+        // A modal that showed would have held the page; the app window answers right away.
+        expect(leaks()).toEqual([]);
+      });
     });
-  });
+  }
 
   describe("navigation in the side panel", () => {
     before(ensureSide);

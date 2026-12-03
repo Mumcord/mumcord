@@ -11,8 +11,9 @@ import { conversationKey, subscribeIncoming } from "../chat";
 import { isConversationMuted } from "../messages/conversationsStore";
 import { useServers } from "../servers";
 import { markConversationRead } from "./centreStore";
-import { handleIncoming } from "./incoming";
+import { handleDeleted, handleIncoming } from "./incoming";
 import { handleActivity } from "../activity/activityNotify";
+import { bindReadAloudEvents } from "../readAloud/readEvents";
 import { subscribeActivityAdded } from "../activity/activityStore";
 import { bindRelayTrustNotices } from "../p2p/relayTrust";
 import { bindDeniedNotices } from "../admin/deniedNotice";
@@ -64,6 +65,7 @@ export function NotificationsHost({ overlayOpen, onOpenChat }: NotificationsHost
   const { t: tP2p } = useTranslation("p2p");
   const { t: tAdmin } = useTranslation("admin");
   const { t: tSettings } = useTranslation("settings");
+  const { t: tSpeech } = useTranslation("speech");
   const { conversation: selected } = useSelectedConversation();
   const shown = useShownServerId();
   const { servers } = useServers();
@@ -82,6 +84,7 @@ export function NotificationsHost({ overlayOpen, onOpenChat }: NotificationsHost
   );
   const live = useRef({
     t,
+    tSpeech,
     tActivity,
     tP2p,
     tAdmin,
@@ -96,6 +99,7 @@ export function NotificationsHost({ overlayOpen, onOpenChat }: NotificationsHost
   useEffect(() => {
     live.current = {
       t,
+      tSpeech,
       tActivity,
       tP2p,
       tAdmin,
@@ -130,6 +134,7 @@ export function NotificationsHost({ overlayOpen, onOpenChat }: NotificationsHost
       subscribeIncoming((message, serverId) => {
         void handleIncoming(message, serverId, {
           t: live.current.t,
+          tSpeech: live.current.tSpeech,
           overlayOpen: live.current.overlayOpen,
           serverName: (id) => live.current.serverName(id),
           muted: (id, conversation) => live.current.muted(id, conversation),
@@ -143,6 +148,8 @@ export function NotificationsHost({ overlayOpen, onOpenChat }: NotificationsHost
           serverName: (id) => live.current.serverName(id),
         });
       }),
+      // Joins, leaves, shares and system events read aloud (spec 22 section 4.4).
+      bindReadAloudEvents(getApi(), () => live.current.tSpeech),
       // The server's refusals in plain words, unless a dialog shows them (#248).
       bindDeniedNotices(getApi(), () => ({
         t: live.current.tAdmin,
@@ -158,6 +165,10 @@ export function NotificationsHost({ overlayOpen, onOpenChat }: NotificationsHost
         t: live.current.tP2p,
         serverName: (id) => live.current.serverName(id),
       })),
+      // A deleted message leaves no copy of its text in a notification (FR-21.38).
+      getApi().on("messageChanged", ({ serverId, change }) => {
+        if (change.deletedAt !== null) handleDeleted(serverId, change.messageId);
+      }),
       getApi().on("notificationActivated", ({ serverId, conversation }) => {
         open(serverId, conversation);
       }),

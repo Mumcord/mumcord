@@ -64,6 +64,10 @@ describe("camera direct path, no relay (AC-8.29)", function () {
   after(async () => {
     await apps.stopB();
     await apps.stopC();
+    // This spec registered Alice, Bob and Carol on the shared v15 server. Later spec
+    // files in the same shard connect there as Alice with a new certificate, which murmur
+    // refuses as a wrong password, so leave the server fresh.
+    await testenv.reset("v15");
   });
 
   it("AC-8.29: with no relay the two 0.9.0 clients watch each other over the direct path", async () => {

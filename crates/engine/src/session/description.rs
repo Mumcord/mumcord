@@ -6,6 +6,9 @@
 use std::collections::HashSet;
 
 use mumble_client_protocol::Channel;
+use mumcord_store::ServerId;
+
+use super::{Engine, EngineError, EngineResult, ErrorKind, convert, lock};
 
 /// Blob requests already sent on this connection, keyed by channel and description hash.
 #[derive(Debug, Default)]
@@ -29,6 +32,34 @@ pub fn has_description(channel: &Channel) -> bool {
     match &channel.description {
         Some(text) => !text.trim().is_empty(),
         None => channel.description_hash.is_some(),
+    }
+}
+
+impl Engine {
+    /// Asks the server for a channel description announced only by its hash (FR-1.48b). The
+    /// text arrives as a `ChannelUpserted` event; asking again for the same hash is a no-op.
+    pub fn channel_description_request(
+        &self,
+        server_id: ServerId,
+        channel_id: u32,
+    ) -> EngineResult<()> {
+        let mut core = lock(&self.inner.core);
+        let session = core
+            .slots
+            .get_mut(&server_id)
+            .and_then(|slot| slot.session.as_mut())
+            .ok_or_else(EngineError::not_connected)?;
+        let channel = session
+            .handle
+            .with_state(|s| s.channels.get(&channel_id).cloned())
+            .ok_or_else(|| EngineError::new(ErrorKind::NotFound, "unknown channel"))?;
+        if session.description_requests.should_request(&channel) {
+            session
+                .handle
+                .request_blobs(&[], &[], &[channel_id])
+                .map_err(convert::command_error)?;
+        }
+        Ok(())
     }
 }
 

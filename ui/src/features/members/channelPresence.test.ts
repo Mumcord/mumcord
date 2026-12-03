@@ -47,6 +47,7 @@ function user(session: number, name: string, change: Partial<User> = {}): User {
     serverDeaf: false,
     suppressed: false,
     prioritySpeaker: false,
+    recording: false,
     listeningChannelIds: [],
     hasAvatar: false,
     avatarHash: null,

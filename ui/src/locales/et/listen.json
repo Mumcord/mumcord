@@ -1,0 +1,53 @@
+{
+  "menu": {
+    "listen": "Kuula kanalit",
+    "listenHint": "Kuule hääli ilma liitumata",
+    "stop": "Lõpeta kuulamine",
+    "stopHint": "Kuuled seda kanalit",
+    "denied": "Server ei luba sul seda kanalit kuulata",
+    "tooOld": "Vajab uuemat serverit"
+  },
+  "header": {
+    "listen": "Kuula",
+    "listening": "Kuulab"
+  },
+  "pill": {
+    "label": "Kuulad kanalit {{channel}}, helitugevus {{percent}} protsenti, ava helitugevus",
+    "labelMuted": "Kuulad kanalit {{channel}}, vaigistatud, ava helitugevus",
+    "paused": "Peatatud – hääl pole sellel serveril aktiivne"
+  },
+  "volume": {
+    "title": "Helitugevus",
+    "menuTitle": "Kuulamise helitugevus",
+    "label": "Kanali {{channel}} kuulamise helitugevus",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} protsenti",
+    "muted": "Vaigistatud"
+  },
+  "lower": {
+    "label": "Vaiksemaks, kui minu kanalis räägitakse",
+    "hint": "Langeb tasemele {{percent}} %, kui keegi kanalis {{own}} räägib, ja taastub seejärel.",
+    "hintNoVoice": "Langeb tasemele {{percent}} %, kui keegi sinu häälkanalis räägib, ja taastub seejärel."
+  },
+  "popover": {
+    "title": "Kuulad kanalit {{channel}}",
+    "body": "Sa kuuled seda kanalit. Sinu hääl jääb kanalisse {{own}}.",
+    "bodyNoVoice": "Sa kuuled seda kanalit. Sinu häält sinna ei saadeta.",
+    "visible": "Seal olevad inimesed näevad, et sa kuulad.",
+    "stop": "Lõpeta kuulamine"
+  },
+  "toast": {
+    "failedTitle": "Kanalit {{channel}} ei saa kuulata",
+    "denied": "Server ei luba sul seda kanalit kuulata.",
+    "limitTitle": "Kuulamise piir on täis",
+    "limit": "Sa ei saa sellel serveril rohkem kanaleid kuulata. Lõpeta esmalt mõne teise kanali kuulamine.",
+    "tooOld": "See server on kanalite kuulamiseks liiga vana (vaja on versiooni 1.4 või uuemat).",
+    "notConnected": "Sa ei ole serveriga ühendatud.",
+    "generic": "Selle kanali kuulamine ei õnnestunud. Proovi uuesti.",
+    "endedTitle": "Kanali {{channel}} kuulamine lõppes",
+    "ended": "Kanal on kadunud või server ei luba sul seda enam kuulata.",
+    "restoreTitle": "Kuulamist ei jätkatud",
+    "restore_one": "{{count}} kanali kuulamist ei õnnestunud jätkata.",
+    "restore_other": "{{count}} kanali kuulamist ei õnnestunud jätkata."
+  }
+}

@@ -37,8 +37,10 @@
     "suppressed": "utišan (ovdje ne može govoriti)",
     "localMuted": "utišan za tebe",
     "unregistered": "nije registriran",
-    "prioritySpeaker": "prioritetni govornik"
+    "prioritySpeaker": "prioritetni govornik",
+    "recording": "snima"
   },
+  "recMark": "REC",
   "mumcordBadge": "Koristi Mumcord",
   "botBadge": "Bot",
   "bots": {
@@ -65,7 +67,8 @@
     "nowGaming": "Igra {{game}}",
     "weakConnection": "Slaba veza – visok ping ili gubitak paketa",
     "positional": "Pozicijski zvuk aktivan",
-    "prioritySpeaker": "Prioritetni govornik – čuje se iznad svih"
+    "prioritySpeaker": "Prioritetni govornik – čuje se iznad svih",
+    "recording": "Snimanje"
   },
   "announce": {
     "joined": "{{name}} se pridružio/la tvom kanalu",

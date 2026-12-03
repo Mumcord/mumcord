@@ -22,6 +22,7 @@ import {
 } from "./centreModel";
 import { addItem, getCentreState, hasItem, removeItems } from "./centreStore";
 import { MAX_PREVIEW, plainPreview } from "./preview";
+import { senderLabel } from "../chat/serverSender";
 
 function capped(text: string): string {
   const chars = Array.from(text.replace(/\s+/g, " ").trim());
@@ -54,7 +55,7 @@ export function recordIncoming(message: ChatMessage, serverId: number, onScreen:
     read: onScreen,
     conversation: message.conversation,
     messageId: message.id,
-    sender: message.senderName,
+    sender: senderLabel(message),
     senderCertHash: message.senderCertHash,
   };
   if (isReplyMention(message, serverId)) {

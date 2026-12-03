@@ -6,7 +6,10 @@ import { GlobalHotkeys } from "./GlobalHotkeys";
 import { onUiHotkey } from "./hotkeyBus";
 import { canonicalCombo } from "./hotkeyKeys";
 import { setHotkeySettings } from "./hotkeyStore";
-import { channelAt, channelPath } from "./runHotkey";
+import { channelAt, channelPath, runHotkey } from "./runHotkey";
+import { subscribeAnnouncements } from "../../a11y/announcer";
+import "../../i18n";
+import { closePositionalViewer, isPositionalViewerOpen } from "../positional/viewerStore";
 
 let api: MockApi;
 
@@ -18,6 +21,30 @@ beforeEach(() => {
 afterEach(() => {
   setHotkeySettings({ globalHotkeys: true, hotkeys: [], pttKey: null, cameraHotkey: null });
   setApi(undefined);
+});
+
+describe("positional audio hotkeys (spec 25, phase B)", () => {
+  it("toggles positional audio without a connection and announces the new state", async () => {
+    const heard: string[] = [];
+    const stop = subscribeAnnouncements(({ message, politeness }) => {
+      heard.push(`${politeness}: ${message}`);
+    });
+    expect((await api.settingsGet()).positional.enabled).toBe(false);
+    await runHotkey({ kind: "togglePositional" });
+    expect((await api.settingsGet()).positional.enabled).toBe(true);
+    await runHotkey({ kind: "togglePositional" });
+    expect((await api.settingsGet()).positional.enabled).toBe(false);
+    expect(heard).toEqual(["polite: Positional audio on", "polite: Positional audio off"]);
+    stop();
+  });
+
+  it("opens the viewer and closes it on the next press", async () => {
+    await runHotkey({ kind: "openPositionalViewer" });
+    expect(isPositionalViewerOpen()).toBe(true);
+    await runHotkey({ kind: "openPositionalViewer" });
+    expect(isPositionalViewerOpen()).toBe(false);
+    closePositionalViewer();
+  });
 });
 
 describe("global hotkeys (#64)", () => {

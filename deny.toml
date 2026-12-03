@@ -15,15 +15,11 @@ targets = [
 [advisories]
 version = 2
 yanked = "deny"
-# Report unsound crates in the whole tree, not only in our own crates (the default), so the glib
-# advisory below shows up as a visible, tracked exception.
+# Report unsound crates in the whole tree, not only in our own crates (the default).
 unsound = "all"
 # Accepted advisories, each with the reason and the issue that tracks it. All are transitive
 # dependencies without a fix we can apply; remove the entry when the dependency is gone.
 ignore = [
-    # Tauri's GTK 3 stack is pinned to gtk-rs 0.18; the fix needs glib 0.20 (#93).
-    { id = "RUSTSEC-2024-0429", reason = "glib 0.18 via Tauri's GTK 3 stack, no compatible fix yet (#93)" },
-    { id = "RUSTSEC-2024-0370", reason = "proc-macro-error via glib-macros 0.18, same GTK 3 stack (#131)" },
     { id = "RUSTSEC-2024-0436", reason = "paste (unmaintained) via specta and tauri-specta (#131)" },
     { id = "RUSTSEC-2026-0192", reason = "ttf-parser (unmaintained) via ab_glyph in the game overlay (#131)" },
     { id = "RUSTSEC-2026-0370", reason = "zvariant (unmaintained) via zbus 5, waiting for zbus 6 in ashpd, ksni and secret-service (#131)" },

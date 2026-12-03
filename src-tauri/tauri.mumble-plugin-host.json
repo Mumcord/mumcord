@@ -1,0 +1,6 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "externalBin": ["gen/mumble-plugin-host/mumcord-mumble-plugin-host"]
+  }
+}

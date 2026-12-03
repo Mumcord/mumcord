@@ -76,6 +76,11 @@
   overflow: hidden;
 }
 
+.toast[data-full] .toast__text {
+  display: block;
+  overflow: visible;
+}
+
 .toast__close {
   flex: none;
   min-width: 2.75rem;

@@ -100,8 +100,11 @@ pub(crate) fn open_arguments(app: &AppHandle, args: &[String]) {
         .filter(|url| matches!(url.scheme(), "mumble" | "mumcord"))
         .collect();
     if urls.is_empty() {
-        // A launch without a link: the user just wants the running window.
-        window::show(app);
+        // A launch without a link: the user just wants the running window — unless it is a
+        // login or hidden start, which must not pop it up (FR-23.33).
+        if !crate::autostart::launched_at_login(args) && !crate::autostart::launched_hidden(args) {
+            window::show(app);
+        }
         return;
     }
     open_urls(app, &urls);
@@ -174,6 +177,12 @@ fn open_urls(app: &AppHandle, urls: &[Url]) {
             Err(e) => tracing::warn!(code = ?e.code, "ignoring a malformed mumble:// link"),
         }
     }
+}
+
+/// Opens a link sent by remote control (`mumcord rpc open`, D-Bus `OpenUrl`, FR-23.24) exactly
+/// like a link from a later launch: saved servers connect and the window comes to the front.
+pub(crate) fn open_link(app: &AppHandle, link: Url) {
+    open_urls(app, &[link]);
 }
 
 /// What a link leads to, decided from the saved server it names and the running connections.

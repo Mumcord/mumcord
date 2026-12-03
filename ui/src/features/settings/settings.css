@@ -249,6 +249,13 @@
   gap: var(--space-4);
 }
 
+/* Cards that belong together share one cell and stay under each other in every layout. */
+.settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 .settings-group {
   container-type: inline-size;
   min-width: 0;
@@ -313,6 +320,11 @@
   margin: var(--space-1) 0;
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
+}
+
+/* "Command line: ready   D-Bus: ready" (spec 23, 5.1): the two parts wrap as a whole. */
+.remote-control-status-part {
+  margin-inline-start: 1.5em;
 }
 
 .settings-hint--muted {
@@ -477,6 +489,49 @@
   margin: 0;
 }
 
+/* An option that extends the switch above it: set in, with its hint and status always visible. */
+.settings-suboption {
+  margin-inline-start: var(--space-5);
+  padding-bottom: var(--space-1);
+}
+
+/* Positional audio: the toggle's key and "Change…" on one line (FR-25.24). */
+.settings-positional-hotkey {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* Positional audio: where positions come from and "Show viewer" on one line (FR-25.26). */
+.settings-positional-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.settings-suboption > .settings-hint {
+  margin: 0 0 var(--space-1);
+}
+
+/* Greyed while the switch above is off; the controls themselves are disabled. */
+.settings-suboption[data-off] label {
+  color: var(--color-text-muted);
+}
+
+/* Empty while there is nothing to report; it stays in the page as a live region. */
+.echo-reference-status:empty {
+  display: none;
+}
+
+.echo-reference-status[data-line="active"]::before {
+  content: "●";
+  margin-inline-end: var(--space-1);
+  color: var(--color-success);
+}
+
 /* A label with its "?" tip. */
 .settings-control-row__label,
 .settings-switch__text {
@@ -490,6 +545,11 @@
    "?" onto a line of its own (#585). */
 .settings-switch__text > label {
   max-width: calc(100% - 3 * var(--space-2) - 1.25rem);
+}
+
+/* Without a "?" there is nothing to make room for, so a short label stays on one line. */
+.settings-switch__text:not(:has(.info-tip)) > label {
+  max-width: none;
 }
 
 .settings-control-row > .select,

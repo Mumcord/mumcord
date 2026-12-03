@@ -1,0 +1,7 @@
+{
+  "heading": "Szerverműveletek",
+  "groupLabel": "A(z) {{server}} szerver műveletei",
+  "sent": "Elküldve a szervernek",
+  "tooFast": "Várj egy pillanatot, mielőtt újabb szerverműveletet küldesz.",
+  "gone": "Ez a szerverművelet már nem érhető el."
+}

@@ -92,6 +92,10 @@ locally and can be deleted once no run uses it.
   `MUMCORD_AUDIO_BACKEND` picks `null` (default: silence in, discard out) or
   `file:<in.wav>:<out.wav>` (mic plays `in.wav`, speakers record to `out.wav`, 48 kHz mono 16-bit);
   `file-stereo:<in.wav>:<out.wav>` records the speakers in stereo (positional audio checks).
+  `MUMCORD_ECHO_REFERENCE=file:<wav>` (48 kHz) stands in for the sound of the output device that
+  "Also remove other apps' sound" captures (specs/20): the file plays in step with the microphone
+  file, and a file `<wav>.fail` next to it breaks the capture until it is removed. Without the
+  variable and without PipeWire the switch is disabled with "Needs PipeWire".
 - **Window manager, Vulkan:** no window manager runs by default; specs that need one start
   `openbox` themselves (overlay on-top check). lavapipe (software Vulkan) lets
   `crates/overlay-layer/examples/headless_check` render through the in-game overlay layer.

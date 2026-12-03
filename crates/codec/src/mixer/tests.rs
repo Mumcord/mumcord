@@ -79,6 +79,29 @@ fn run_stereo(
     (out, out_right, events)
 }
 
+/// [`run`] for one stretch of time, so a test can change the mixer in between.
+fn run_from(mixer: &mut Mixer, speech: &[Speech<'_>], from_ms: u64, end_ms: u64) -> Vec<f32> {
+    let mut out = Vec::new();
+    let mut frame = [0.0; FRAME_SAMPLES];
+    let mut right = [0.0; FRAME_SAMPLES];
+    let mut now = from_ms;
+    while now < end_ms {
+        for s in speech {
+            let first_seq = s.packets[0].seq;
+            for p in s.packets {
+                let arrival = s.start_ms + (p.seq - first_seq) * FRAME_MS + 1;
+                if arrival + FRAME_MS > now && arrival <= now {
+                    mixer.push_packet(&packet(s.session, p, s.via_listener), arrival);
+                }
+            }
+        }
+        mixer.mix(&mut frame, &mut right, None, now, &mut |_| {});
+        out.extend_from_slice(&frame);
+        now += FRAME_MS;
+    }
+    out
+}
+
 fn rms(samples: &[f32]) -> f32 {
     (samples.iter().map(|s| s * s).sum::<f32>() / samples.len() as f32).sqrt()
 }
@@ -92,13 +115,16 @@ fn one_speaker(configure: impl FnOnce(&mut Mixer), via_listener: bool) -> Vec<f3
     speaker_at(0.4, configure, via_listener)
 }
 
+/// The session of [`speaker_at`]'s speaker.
+const SESSION: u32 = 7;
+
 /// One speaker playing a tone with peak `amplitude`.
 fn speaker_at(amplitude: f32, configure: impl FnOnce(&mut Mixer), via_listener: bool) -> Vec<f32> {
     let packets = tone_packets_at(amplitude, 50, 0);
     let mut mixer = Mixer::new().expect("mixer");
     configure(&mut mixer);
     let speech = [Speech {
-        session: 7,
+        session: SESSION,
         packets: &packets,
         start_ms: 0,
         via_listener,
@@ -150,10 +176,198 @@ fn volume_boosts_a_quiet_speaker_by_18_db_at_200_percent() {
 }
 
 #[test]
-fn listener_audio_is_discarded_unless_switched_off() {
+fn listener_audio_is_silent_until_the_speaker_gets_a_listen_gain() {
+    // Followed-only channels stay muted (FR-1.31, FR-17.3).
     assert_eq!(steady_rms(&one_speaker(|_| {}, true)), 0.0);
-    let heard = steady_rms(&one_speaker(|m| m.set_discard_listener_audio(false), true));
-    assert!(heard > 0.2);
+    let normal = steady_rms(&one_speaker(|_| {}, false));
+    let listened = |configure: fn(&mut Mixer)| steady_rms(&one_speaker(configure, true));
+    // A listened channel plays at the level of the own channel.
+    let heard = listened(|m| assert!(m.set_listen_gain(SESSION, 1.0, false)));
+    assert!((db(heard, normal)).abs() < 0.5, "{heard} vs {normal}");
+    // It multiplies with the person's volume, and a local mute wins.
+    let quieter = listened(|m| {
+        m.set_listen_gain(SESSION, 1.0, false);
+        m.set_volume(SESSION, 0.5);
+    });
+    assert!((db(quieter, normal) + 18.0).abs() < 1.0, "{quieter}");
+    let muted = listened(|m| {
+        m.set_listen_gain(SESSION, 1.0, false);
+        m.set_muted(SESSION, true);
+    });
+    assert_eq!(muted, 0.0);
+    // Switching it back off silences the speaker again.
+    let off = listened(|m| {
+        m.set_listen_gain(SESSION, 1.0, false);
+        m.set_listen_gain(SESSION, 0.0, false);
+    });
+    assert_eq!(off, 0.0);
+}
+
+#[test]
+fn the_listen_gain_never_touches_audio_from_the_own_channel() {
+    let normal = steady_rms(&one_speaker(|_| {}, false));
+    let with_gain = steady_rms(&one_speaker(
+        |m| assert!(m.set_listen_gain(SESSION, 0.0, false)),
+        false,
+    ));
+    assert_eq!(normal, with_gain);
+}
+
+#[test]
+fn a_listened_channels_volume_uses_the_slider_curve_and_multiplies_with_the_person() {
+    // FR-17.21: the channel volume is given to the mixer as the gain of `volume_gain`.
+    let quiet = |configure: fn(&mut Mixer)| steady_rms(&speaker_at(0.04, configure, true));
+    let normal = quiet(|m| assert!(m.set_listen_gain(SESSION, volume_gain(1.0), false)));
+    let half = quiet(|m| assert!(m.set_listen_gain(SESSION, volume_gain(0.5), false)));
+    let boosted = quiet(|m| assert!(m.set_listen_gain(SESSION, volume_gain(1.5), false)));
+    assert!((db(half, normal) + 18.0).abs() < 0.5, "50 %: {half}");
+    assert!((db(boosted, normal) - 10.6).abs() < 0.5, "150 %: {boosted}");
+    // FR-17.19: channel at 50 % and person at 50 % is quieter than either alone.
+    let both = quiet(|m| {
+        m.set_listen_gain(SESSION, volume_gain(0.5), false);
+        m.set_volume(SESSION, 0.5);
+    });
+    assert!((db(both, normal) + 36.0).abs() < 1.0, "both: {both}");
+    // FR-17.20: 0 % is silent.
+    assert_eq!(
+        quiet(|m| assert!(m.set_listen_gain(SESSION, 0.0, false))),
+        0.0
+    );
+}
+
+#[test]
+fn a_listen_volume_change_fades_without_a_click() {
+    let packets = tone_packets(50, 0);
+    let mut mixer = Mixer::new().expect("mixer");
+    mixer.set_listen_gain(SESSION, 1.0, false);
+    let speech = [Speech {
+        session: SESSION,
+        packets: &packets,
+        start_ms: 0,
+        via_listener: true,
+    }];
+    let (mut out, _) = run(&mut mixer, &speech, None, 500);
+    let steady_step = out[200 * 48..]
+        .windows(2)
+        .map(|w| (w[1] - w[0]).abs())
+        .fold(0.0, f32::max);
+    // Muting the channel in the middle of the tone.
+    mixer.set_listen_gain(SESSION, 0.0, false);
+    let mut frame = [0.0; FRAME_SAMPLES];
+    let mut right = [0.0; FRAME_SAMPLES];
+    for now in (500..600).step_by(FRAME_MS as usize) {
+        mixer.mix(&mut frame, &mut right, None, now, &mut |_| {});
+        out.extend_from_slice(&frame);
+    }
+    let fade_step = out[499 * 48..]
+        .windows(2)
+        .map(|w| (w[1] - w[0]).abs())
+        .fold(0.0, f32::max);
+    // A hard cut would jump by up to the tone's peak; the fade stays near the tone's own slope.
+    assert!(
+        fade_step < steady_step * 1.5,
+        "{fade_step} vs {steady_step}"
+    );
+    assert_eq!(rms(&out[520 * 48..]), 0.0, "silent after the fade");
+}
+
+/// A listened tone from 0 ms whose duck level is set to each `(at_ms, level)` in turn.
+fn ducked_tone(lower: bool, via_listener: bool, steps: &[(u64, f32)], end_ms: u64) -> Vec<f32> {
+    let packets = tone_packets(end_ms as usize / 20 + 5, 0);
+    let duck = Arc::new(share::ShareGain::default());
+    let mut mixer = Mixer::new().expect("mixer");
+    mixer.set_listen_duck(Arc::clone(&duck));
+    mixer.set_listen_gain(SESSION, 1.0, lower);
+    let speech = [Speech {
+        session: SESSION,
+        packets: &packets,
+        start_ms: 0,
+        via_listener,
+    }];
+    let mut out = Vec::new();
+    let mut from = 0;
+    for (at_ms, level) in steps.iter().copied().chain([(end_ms, 1.0)]) {
+        out.extend(run_from(&mut mixer, &speech, from, at_ms));
+        duck.set(level);
+        from = at_ms;
+    }
+    out
+}
+
+/// RMS of the 20 ms starting at `ms`.
+fn level_at(out: &[f32], ms: usize) -> f32 {
+    rms(&out[ms * 48..(ms + 20) * 48])
+}
+
+#[test]
+fn auto_lower_drops_only_listened_voices_that_ask_for_it() {
+    // FR-17.24, FR-17.26: the lowered level is a share of the channel's own volume.
+    let steps = [(300, 0.3)];
+    let lowered = ducked_tone(true, true, &steps, 1_000);
+    let normal = level_at(&lowered, 250);
+    assert!(normal > 0.2, "audible: {normal}");
+    let ratio = level_at(&lowered, 800) / normal;
+    assert!((ratio - 0.3).abs() < 0.02, "lowered to 30 %: {ratio}");
+    // A channel with the switch off keeps its level.
+    let kept = ducked_tone(false, true, &steps, 1_000);
+    assert!((level_at(&kept, 800) / normal - 1.0).abs() < 0.02);
+    // FR-17.27: the own channel is never lowered.
+    let own = ducked_tone(true, false, &steps, 1_000);
+    assert!((level_at(&own, 800) / normal - 1.0).abs() < 0.02);
+}
+
+#[test]
+fn auto_lower_fades_with_the_timing_of_the_video_ducking() {
+    // FR-17.25: a full swing takes 150 ms down and 300 ms up, so 1 → 0.3 takes 105 ms and
+    // the way back 210 ms.
+    let out = ducked_tone(true, true, &[(300, 0.3), (700, 1.0)], 1_200);
+    let normal = level_at(&out, 250);
+    let at = |ms| level_at(&out, ms) / normal;
+    assert!(
+        (0.5..0.9).contains(&at(340)),
+        "on the way down: {}",
+        at(340)
+    );
+    assert!(
+        (at(420) - 0.3).abs() < 0.02,
+        "down after 105 ms: {}",
+        at(420)
+    );
+    assert!((at(680) - 0.3).abs() < 0.02, "stays down");
+    assert!((0.5..0.8).contains(&at(790)), "on the way up: {}", at(790));
+    assert!(
+        (at(930) - 1.0).abs() < 0.02,
+        "back after 210 ms: {}",
+        at(930)
+    );
+    // No click: the fade never jumps more than the tone itself does.
+    let step = |range: std::ops::Range<usize>| {
+        out[range]
+            .windows(2)
+            .map(|w| (w[1] - w[0]).abs())
+            .fold(0.0, f32::max)
+    };
+    assert!(step(290 * 48..950 * 48) <= step(200 * 48..290 * 48) * 1.05);
+}
+
+#[test]
+fn listened_voices_play_flat_even_with_a_position() {
+    let packets = tone_packets(50, 0);
+    let listener = Arc::new(crate::spatial::Listener::default());
+    listener.set_pose([0.0; 3], [0.0, 0.0, 1.0], [0.0, 1.0, 0.0]);
+    let mut mixer = Mixer::new().expect("mixer");
+    mixer.set_listener(Arc::clone(&listener));
+    mixer.set_listen_gain(1, 1.0, false);
+    let speech = Speech {
+        session: 1,
+        packets: &packets,
+        start_ms: 0,
+        via_listener: true,
+    };
+    let (left, right, _) = run_stereo(&mut mixer, &[speech], &[(1, [-3.0, 0.0, 0.0])], None, 1_200);
+    let (l, r) = (steady_rms(&left), steady_rms(&right));
+    assert!(l > 0.1, "heard: {l}");
+    assert!((l - r).abs() < 1e-6, "flat: {l} {r}");
 }
 
 #[test]
@@ -813,4 +1027,282 @@ fn output_queue_covers_one_device_period() {
 
     assert_eq!(stats.frames_refused, 0, "{stats:?}");
     assert_eq!(*gaps.lock().expect("gaps"), 0, "{stats:?}");
+}
+
+/// Plays `speech` for one second with a recording tap and returns what the tap received.
+fn recorded(
+    configure: impl FnOnce(&mut Mixer),
+    speech: &[Speech<'_>],
+    paused: bool,
+) -> Vec<crate::recording::RecordFrame> {
+    let shared = Arc::new(crate::recording::TapShared::default());
+    shared.paused.store(paused, Ordering::Relaxed);
+    let (tap, mut frames) = RecordTap::people(shared);
+    let mut mixer = Mixer::new().expect("mixer");
+    configure(&mut mixer);
+    mixer.set_record_tap(Some(tap));
+    run_from(&mut mixer, speech, 0, 1000);
+    std::iter::from_fn(|| frames.pop().ok()).collect()
+}
+
+fn whisper_speech(packets: &[TestPacket], session: u32, mixer: &mut Mixer, whisper: bool) {
+    for (i, p) in packets.iter().enumerate() {
+        let packet = packet(session, p, false).with_whisper(whisper);
+        mixer.push_packet(&packet, i as u64 * FRAME_MS + 1);
+    }
+}
+
+#[test]
+fn the_record_tap_gets_channel_voices_at_their_original_level() {
+    let packets = tone_packets(50, 0);
+    let speech = [Speech {
+        session: SESSION,
+        packets: &packets,
+        start_ms: 0,
+        via_listener: false,
+    }];
+    // A low local volume does not change the recording (FR-26.11).
+    let frames = recorded(|m| assert!(m.set_volume(SESSION, 0.2)), &speech, false);
+    assert!(frames.len() >= 40, "got {} frames", frames.len());
+    assert!(frames.iter().all(|f| f.session == SESSION));
+    let peak = frames
+        .iter()
+        .flat_map(|f| f.samples)
+        .map(i16::unsigned_abs)
+        .max()
+        .unwrap_or(0);
+    assert!(peak > 8000, "peak {peak}");
+}
+
+#[test]
+fn the_record_tap_skips_listened_muted_and_deafened_audio() {
+    let packets = tone_packets(50, 0);
+    let listened = [Speech {
+        session: SESSION,
+        packets: &packets,
+        start_ms: 0,
+        via_listener: true,
+    }];
+    let channel = [Speech {
+        via_listener: false,
+        ..listened[0]
+    }];
+    assert!(
+        recorded(
+            |m| assert!(m.set_listen_gain(SESSION, 1.0, false)),
+            &listened,
+            false
+        )
+        .is_empty()
+    );
+    assert!(recorded(|m| assert!(m.set_muted(SESSION, true)), &channel, false).is_empty());
+    assert!(recorded(|_| {}, &channel, true).is_empty());
+}
+
+#[test]
+fn the_record_tap_skips_whispers() {
+    let packets = tone_packets(50, 0);
+    for whisper in [true, false] {
+        let shared = Arc::new(crate::recording::TapShared::default());
+        let (tap, mut frames) = RecordTap::people(shared);
+        let mut mixer = Mixer::new().expect("mixer");
+        mixer.set_record_tap(Some(tap));
+        whisper_speech(&packets, SESSION, &mut mixer, whisper);
+        let mut left = [0.0; FRAME_SAMPLES];
+        let mut right = [0.0; FRAME_SAMPLES];
+        for i in 0..100 {
+            mixer.mix(&mut left, &mut right, None, i * FRAME_MS, &mut |_| {});
+        }
+        assert_eq!(frames.pop().is_err(), whisper, "whisper {whisper}");
+    }
+}
+
+#[test]
+fn a_full_record_queue_drops_and_counts_without_blocking() {
+    let shared = Arc::new(crate::recording::TapShared::default());
+    let (mut tap, mut frames) = RecordTap::with_frames(3, shared.clone());
+    let frame = [0.1; FRAME_SAMPLES];
+    for _ in 0..10 {
+        tap.push(1, Instant::now(), &frame);
+    }
+    assert_eq!(shared.dropped.load(Ordering::Relaxed), 7);
+    assert_eq!(std::iter::from_fn(|| frames.pop().ok()).count(), 3);
+}
+
+/// Per-person files (FR-26.14): every person's frames arrive separately with their session,
+/// never summed with the others.
+#[test]
+fn the_record_tap_hands_each_person_over_separately() {
+    let loud = tone_packets_at(0.4, 50, 0);
+    let quiet = tone_packets_at(0.05, 50, 0);
+    let speech = [
+        Speech {
+            session: SESSION,
+            packets: &loud,
+            start_ms: 0,
+            via_listener: false,
+        },
+        Speech {
+            session: SESSION + 1,
+            packets: &quiet,
+            start_ms: 0,
+            via_listener: false,
+        },
+    ];
+    let frames = recorded(|_| {}, &speech, false);
+    let peak = |session: u32| {
+        frames
+            .iter()
+            .filter(|f| f.session == session)
+            .flat_map(|f| f.samples)
+            .map(i16::unsigned_abs)
+            .max()
+            .unwrap_or(0)
+    };
+    let count = |session: u32| frames.iter().filter(|f| f.session == session).count();
+    assert!(
+        count(SESSION) >= 40 && count(SESSION + 1) >= 40,
+        "{}",
+        frames.len()
+    );
+    assert!(peak(SESSION) > 8000, "loud peak {}", peak(SESSION));
+    assert!(peak(SESSION + 1) < 3000, "quiet peak {}", peak(SESSION + 1));
+}
+
+#[test]
+fn mixing_with_a_running_recording_does_not_allocate() {
+    let packets = tone_packets(100, 0);
+    let shared = Arc::new(crate::recording::TapShared::default());
+    let (tap, mut frames) = RecordTap::people(shared);
+    let mut mixer = Mixer::new().expect("mixer");
+    mixer.set_record_tap(Some(tap));
+    let mut left = [0.0; FRAME_SAMPLES];
+    let mut right = [0.0; FRAME_SAMPLES];
+    // Four people speak at once, as in per-person recordings (AC-26.5).
+    let people = [SESSION, SESSION + 1, SESSION + 2, SESSION + 3];
+    let before = crate::dsp::tests::allocations();
+    for (i, p) in packets.iter().enumerate() {
+        let now = i as u64 * FRAME_MS;
+        for &session in &people {
+            mixer.push_packet(&packet(session, p, false), now + 1);
+        }
+        mixer.mix(&mut left, &mut right, None, now, &mut |_| {});
+    }
+    assert_eq!(crate::dsp::tests::allocations(), before);
+    let sessions: std::collections::HashSet<u32> = std::iter::from_fn(|| frames.pop().ok())
+        .map(|f| f.session)
+        .collect();
+    assert_eq!(sessions.len(), people.len());
+}
+
+/// The voices (slot, session) a [`ScalingHook`] saw in its 20th frame.
+type Seen = Arc<Mutex<Vec<(usize, u32)>>>;
+
+/// Scales every voice and the mix and counts what it saw; allocates nothing.
+struct ScalingHook {
+    voice: f32,
+    mix: f32,
+    seen: Seen,
+    frames: Arc<AtomicUsize>,
+    open: bool,
+}
+
+impl MixHook for ScalingHook {
+    fn begin(&mut self) {
+        assert!(!self.open, "begin twice without end");
+        self.open = true;
+        self.frames.fetch_add(1, Ordering::Relaxed);
+    }
+
+    fn source(&mut self, slot: usize, session: u32, frame: &mut Frame) {
+        assert!(self.open, "a voice outside of begin and end");
+        // Only one frame is noted: a lock here is fine in a test, a list growing on the
+        // mixing thread is not.
+        if self.frames.load(Ordering::Relaxed) == 20
+            && let Ok(mut seen) = self.seen.try_lock()
+        {
+            seen.push((slot, session));
+        }
+        frame.iter_mut().for_each(|s| *s *= self.voice);
+    }
+
+    fn end(&mut self) {
+        self.open = false;
+    }
+
+    fn output(&mut self, left: &mut Frame, right: &mut Frame) {
+        assert!(!self.open, "the mix before end");
+        for s in left.iter_mut().chain(right.iter_mut()) {
+            *s *= self.mix;
+        }
+    }
+}
+
+fn scaling_hook(voice: f32, mix: f32) -> (ScalingHook, Seen) {
+    let seen = Arc::new(Mutex::new(Vec::with_capacity(8)));
+    let hook = ScalingHook {
+        voice,
+        mix,
+        seen: seen.clone(),
+        frames: Arc::default(),
+        open: false,
+    };
+    (hook, seen)
+}
+
+#[test]
+fn a_mix_hook_sees_each_voice_and_the_mix_and_may_change_them() {
+    let plain = steady_rms(&one_speaker(|_| {}, false));
+    let (hook, seen) = scaling_hook(0.5, 1.0);
+    let voices_halved = steady_rms(&one_speaker(|m| m.set_hook(Some(Box::new(hook))), false));
+    assert!(
+        (db(voices_halved, plain) + 6.0).abs() < 0.5,
+        "{}",
+        db(voices_halved, plain)
+    );
+    assert_eq!(seen.lock().expect("seen").as_slice(), &[(0, SESSION)]);
+
+    let (hook, _) = scaling_hook(1.0, 0.5);
+    let mix_halved = steady_rms(&one_speaker(|m| m.set_hook(Some(Box::new(hook))), false));
+    assert!(
+        (db(mix_halved, plain) + 6.0).abs() < 0.5,
+        "{}",
+        db(mix_halved, plain)
+    );
+}
+
+#[test]
+fn a_mix_hook_that_changes_nothing_leaves_the_mix_bit_for_bit() {
+    let plain = one_speaker(|_| {}, false);
+    let (hook, _) = scaling_hook(1.0, 1.0);
+    let hooked = one_speaker(|m| m.set_hook(Some(Box::new(hook))), false);
+    assert!(
+        plain
+            .iter()
+            .zip(&hooked)
+            .all(|(a, b)| a.to_bits() == b.to_bits())
+    );
+}
+
+#[test]
+fn mixing_with_a_hook_does_not_allocate() {
+    let packets = tone_packets(100, 0);
+    let mut mixer = Mixer::new().expect("mixer");
+    let (hook, seen) = scaling_hook(0.5, 0.5);
+    mixer.set_hook(Some(Box::new(hook)));
+    let mut left = [0.0; FRAME_SAMPLES];
+    let mut right = [0.0; FRAME_SAMPLES];
+    let people = [SESSION, SESSION + 1, SESSION + 2];
+    // The test hook records into a std `Mutex`, which on macOS allocates its pthread mutex on
+    // the first lock; that is the test's own bookkeeping, not the mixer, so it happens first.
+    drop(seen.lock().expect("seen"));
+    let before = crate::dsp::tests::allocations();
+    for (i, p) in packets.iter().enumerate() {
+        let now = i as u64 * FRAME_MS;
+        for &session in &people {
+            mixer.push_packet(&packet(session, p, false), now + 1);
+        }
+        mixer.mix(&mut left, &mut right, None, now, &mut |_| {});
+    }
+    assert_eq!(crate::dsp::tests::allocations(), before);
 }

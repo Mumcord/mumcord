@@ -12,6 +12,7 @@
     "mumbot": "Mumbot",
     "relay": "Athsheachadán Mumpeer",
     "mumpeerVersion": "Leagan Mumpeer",
+    "mumbotVersion": "Leagan Mumbot",
     "yes": "Tá",
     "yesNamed": "Tá ({{names}})",
     "no": "Níl",
@@ -34,6 +35,16 @@
     "modeOff": "As",
     "modeDirectOnly": "Díreach amháin",
     "hideNoRelay": "Folaigh an leid seo do {{server}}"
+  },
+  "companion": {
+    "updateAvailable": "Nuashonrú ar fáil: {{latest}}",
+    "securityUpdateAvailable": "Nuashonrú slándála ar fáil: {{latest}}",
+    "upToDate": "Cothrom le dáta",
+    "unknown": "Anaithnid",
+    "updateRecommended": "Nuashonrú molta",
+    "needsNewer": "Teastaíonn Mumpeer 0.3.2 agus Mumbot 0.6.1 nó níos nuaí le go dtaispeánfar é",
+    "releaseNotes": "Nótaí scaoilte",
+    "releaseNotesLabel": "Nótaí scaoilte do {{product}} {{latest}}, osclaítear i do bhrabhsálaí"
   },
   "reason": {
     "p2pOff": "Tá piar le piar as.",

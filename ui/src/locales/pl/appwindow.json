@@ -30,9 +30,20 @@
   "updateCheck": {
     "title": "Sprawdzać nowe wersje?",
     "description": "Mumcord może regularnie pytać GitHub, czy jest nowsza wersja, i dawać ci o tym znać. Nic nie jest pobierane ani instalowane bez twojej zgody i nic nie jest wysyłane poza samym zapytaniem oraz nazwą i wersją aplikacji. Możesz to później zmienić w Ustawieniach.",
+    "companions": "Na serwerach, którymi zarządzasz, Mumcord sprawdza też nowe wersje Mumbot i Mumpeer.",
     "no": "Nie",
     "yes": "Tak",
     "failed": "Nie udało się. Spróbuj ponownie."
+  },
+  "companionNotice": {
+    "titleOne": "Dostępna aktualizacja dla {{product}} na \"{{server}}\"",
+    "titleMany": "Dostępne aktualizacje dla \"{{server}}\"",
+    "titleSecurityOne": "Dostępna aktualizacja zabezpieczeń dla {{product}} na \"{{server}}\"",
+    "titleSecurityMany": "Dostępne aktualizacje zabezpieczeń dla \"{{server}}\"",
+    "line": "Działa {{product}} {{running}}. Dostępna jest wersja {{latest}}.",
+    "lineSecurity": "Działa {{product}} {{running}}. Wersja {{latest}} naprawia problem z zabezpieczeniami.",
+    "reason": "Widzisz to, bo możesz zarządzać tym serwerem.",
+    "dismiss": "Zamknij"
   },
   "directConsent": {
     "title": "Zezwolić na połączenia bezpośrednie?",

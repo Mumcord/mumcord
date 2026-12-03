@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { setActivityHistoryKept } from "../features/activity/activityStore";
+import { setReadAloudSettings } from "../features/readAloud/readAloudStore";
 import { applyHintPreferences, type HintPreference } from "../a11y";
 import type { ChatDisplay, Language, Settings, Theme } from "../api";
 import { applyLanguage, osLanguages, resolveLanguage } from "../i18n";
 import { applyShownTheme, resolveShownTheme } from "../theme/appTheme";
 import { osPrefersDark, resolveTheme, watchOsTheme } from "../theme/theme";
 import { setAppThemes, useThemeChoice } from "../theme/themeStore";
-import { ducker } from "../features/watchparty/ducking";
+import { ducker, listenDucker } from "../features/watchparty/ducking";
 import { setCameraLookSettings } from "../features/camera/room/useCameraLook";
 import { setHotkeySettings } from "../features/hotkeys";
 import { PreferencesContext, type Preferences } from "./preferences";
@@ -22,6 +23,7 @@ interface StoredPreferences {
   showWeakConnectionIcon: boolean;
   visualEffects: boolean;
   lowLatency: boolean;
+  listenDuckingPercent: number;
 }
 
 /** Keeps the document theme (app, shown server or editor preview), UI language, chat layout and link previews in sync with the settings record and the OS. */
@@ -37,6 +39,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     showWeakConnectionIcon: true,
     visualEffects: true,
     lowLatency: false,
+    listenDuckingPercent: 30,
   });
   const [prefersDark, setPrefersDark] = useState(osPrefersDark);
 
@@ -79,6 +82,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         | "customThemes"
         | "videoDucking"
         | "videoDuckingPercent"
+        | "listenDuckingPercent"
         | "globalHotkeys"
         | "hotkeys"
         | "pttKey"
@@ -86,6 +90,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         | "cameraMirrorSelf"
         | "cameraReduceMotion"
         | "keepActivityHistory"
+        | "readAloud"
         | HintPreference
       >,
     ) => {
@@ -93,8 +98,13 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setHotkeySettings(settings);
       setCameraLookSettings(settings);
       setActivityHistoryKept(settings.keepActivityHistory);
+      setReadAloudSettings(settings.readAloud);
       setAppThemes(settings.appThemeId, settings.customThemes);
-      ducker.setSettings(settings);
+      ducker.setSettings({
+        enabled: settings.videoDucking,
+        percent: settings.videoDuckingPercent,
+      });
+      listenDucker.setSettings({ enabled: true, percent: settings.listenDuckingPercent });
       rememberStartTheme(settings.theme);
       setStored({
         theme: settings.theme,
@@ -106,6 +116,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         showWeakConnectionIcon: settings.showWeakConnectionIcon,
         visualEffects: settings.visualEffects,
         lowLatency: settings.lowLatency,
+        listenDuckingPercent: settings.listenDuckingPercent,
       });
     },
     [],
@@ -122,6 +133,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       talkingFirst: stored.talkingFirst,
       showWeakConnectionIcon: stored.showWeakConnectionIcon,
       lowLatency: stored.lowLatency,
+      listenDuckingPercent: stored.listenDuckingPercent,
       applySettings,
     }),
     [
@@ -134,6 +146,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       stored.talkingFirst,
       stored.showWeakConnectionIcon,
       stored.lowLatency,
+      stored.listenDuckingPercent,
       applySettings,
     ],
   );

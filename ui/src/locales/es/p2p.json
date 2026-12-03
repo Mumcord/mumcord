@@ -12,6 +12,7 @@
     "mumbot": "Mumbot",
     "relay": "Relé Mumpeer",
     "mumpeerVersion": "Versión de Mumpeer",
+    "mumbotVersion": "Versión de Mumbot",
     "yes": "Sí",
     "yesNamed": "Sí ({{names}})",
     "no": "No",
@@ -34,6 +35,16 @@
     "modeOff": "Desactivado",
     "modeDirectOnly": "Solo directo",
     "hideNoRelay": "Ocultar este aviso para {{server}}"
+  },
+  "companion": {
+    "updateAvailable": "Actualización disponible: {{latest}}",
+    "securityUpdateAvailable": "Actualización de seguridad disponible: {{latest}}",
+    "upToDate": "Actualizado",
+    "unknown": "Desconocida",
+    "updateRecommended": "Actualización recomendada",
+    "needsNewer": "Se necesitan Mumpeer 0.3.2 y Mumbot 0.6.1 o posterior para mostrarlo",
+    "releaseNotes": "Notas de la versión",
+    "releaseNotesLabel": "Notas de la versión de {{product}} {{latest}}, se abre en tu navegador"
   },
   "reason": {
     "p2pOff": "Peer-to-peer está desactivado.",

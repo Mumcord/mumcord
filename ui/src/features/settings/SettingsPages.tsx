@@ -1,4 +1,5 @@
 import { SettingsImport } from "../mumbleImport/SettingsImport";
+import { MumblePluginsGroup } from "../mumblePlugins";
 import { WhisperTargetsGroup } from "../whisper/WhisperTargetsGroup";
 import {
   LicencesCard,
@@ -26,6 +27,7 @@ import { CrashReportsCard } from "./crash/CrashReportsCard";
 import { DiagnosticsCard } from "./sections/DiagnosticsSection";
 import { DndGroup } from "./sections/DndGroup";
 import { DuckingGroup } from "./sections/DuckingGroup";
+import { ListenDuckingGroup } from "./sections/ListenDuckingGroup";
 import { GamePluginsGroup } from "./sections/GamePluginsGroup";
 import { IdentitiesCard } from "./sections/IdentitySection";
 import { LanguageCard } from "./sections/LanguageSection";
@@ -41,13 +43,16 @@ import { ConnectionsCard } from "./sections/PrivacySection";
 import { PrivacySummaryCard } from "./sections/PrivacySummaryCard";
 import { PrivateMessagesGroup } from "./sections/PrivateMessagesGroup";
 import { CodecCard, HardwareCard, QualityDefaultsCard } from "./sections/ScreenSharingSection";
+import { RecordingCard } from "./sections/RecordingSection";
 import { BackgroundCard, CameraCard, CameraPrivacyCard, OthersCamerasCard } from "./camera";
 import { ServerConnectionsCard } from "./sections/ServersSection";
 import { NotificationsCard, SoundsCard } from "./sections/SoundsSection";
+import { ReadAloudCard } from "./sections/ReadAloudCard";
 import type { SettingsSectionProps } from "./sections/types";
 import { UpdatesCard } from "./sections/UpdatesSection";
 import { DeveloperModeCard, PluginsSection } from "../plugins";
 import { HotkeysCard } from "./sections/HotkeysSection";
+import { RemoteControlCard } from "./sections/RemoteControlCard";
 import { ConnectingCard, ProcessingCard, TalkModeCard } from "./sections/VoiceSection";
 import type { SectionId } from "./sectionIds";
 import type { PresetId } from "../wizard/presets";
@@ -98,10 +103,15 @@ export function SettingsPageCards({
           <MicTestCard />
           <TalkModeCard {...props} />
           <HotkeysCard {...props} />
+          <RemoteControlCard {...props} />
           <ProcessingCard {...props} />
           <WhisperTargetsGroup />
           <ConnectingCard {...props} />
-          <DuckingGroup {...props} />
+          {/* One cell of the card grid, so "Listened channels" stays directly below "Video sound". */}
+          <div className="settings-stack">
+            <DuckingGroup {...props} />
+            <ListenDuckingGroup {...props} />
+          </div>
           <SoundsCard {...props} />
         </>
       );
@@ -109,6 +119,7 @@ export function SettingsPageCards({
       return (
         <>
           <NotificationsCard {...props} />
+          <ReadAloudCard {...props} />
           <DndGroup />
           <PrivateMessagesGroup {...props} />
           <AcceptedConversationsGroup />
@@ -131,19 +142,27 @@ export function SettingsPageCards({
       );
     case "plugins":
       return (
-        <PluginsSection
-          developerMode={settings.developerMode}
-          mirror={{
-            url: settings.pluginsMirrorUrl,
-            onChange: (pluginsMirrorUrl) => {
-              update({ pluginsMirrorUrl });
-            },
-          }}
-          updateMode={settings.pluginsUpdates}
-          onUpdateModeChange={(pluginsUpdates) => {
-            update({ pluginsUpdates });
-          }}
-        />
+        <>
+          <PluginsSection
+            developerMode={settings.developerMode}
+            mirror={{
+              url: settings.pluginsMirrorUrl,
+              onChange: (pluginsMirrorUrl) => {
+                update({ pluginsMirrorUrl });
+              },
+            }}
+            updateMode={settings.pluginsUpdates}
+            onUpdateModeChange={(pluginsUpdates) => {
+              update({ pluginsUpdates });
+            }}
+          />
+          <MumblePluginsGroup
+            allowed={settings.mumblePluginsAllowed}
+            onAllowedChange={(mumblePluginsAllowed) => {
+              update({ mumblePluginsAllowed });
+            }}
+          />
+        </>
       );
     case "screenSharing":
       return (
@@ -153,6 +172,8 @@ export function SettingsPageCards({
           <HardwareCard {...props} />
         </>
       );
+    case "recording":
+      return <RecordingCard {...props} />;
     case "camera":
       return (
         <>

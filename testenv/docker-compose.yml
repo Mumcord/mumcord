@@ -13,11 +13,19 @@ x-mumble: &mumble
     MUMBLE_CONFIG_REGISTERNAME: Mumcord Test Server
     MUMBLE_CONFIG_BANDWIDTH: "72000"
     MUMBLE_CONFIG_AUTOBANATTEMPTS: "0"   # tests reconnect often; never ban them
+    # `ALLOW_RECORDING=false testenv/up.sh v15` forbids recording (spec 26, live_recording).
+    MUMBLE_CONFIG_ALLOWRECORDING: ${ALLOW_RECORDING:-true}
 
 services:
   v15:
     <<: *mumble
     image: mumblevoip/mumble-server:v1.5.735
+    environment:
+      <<: *mumble-env
+      # Ice for the context-action test script (spec 24, testenv/ctxactions). Only inside the
+      # Docker network: the port is not published. The secret comes from testenv/env.sh.
+      MUMBLE_CONFIG_ICE: "tcp -h 0.0.0.0 -p 6502"
+      MUMBLE_CONFIG_ICESECRETWRITE: ${ICE_SECRET:?source testenv/env.sh or set ICE_SECRET}
     ports: ["${PORT_V15:-64738}:64738/tcp", "${PORT_V15:-64738}:64738/udp"]
     volumes: ["./${DATA_ROOT:-data}/v15:/data", "./certs/${CERT_SET:-A}:/certs:ro"]
 
@@ -107,3 +115,20 @@ services:
       timeout: 5s
       start_period: 15s
       retries: 3
+
+  # Test-only script that adds context actions (server-defined menu entries) to v15 through Ice and
+  # records the clicks (spec 24). Only started by ctxactions/up.sh (profile "ctxactions").
+  ctxactions:
+    profiles: ["ctxactions"]
+    build: ./ctxactions
+    image: mumcord-testenv-ctxactions
+    restart: "no"
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      ICE_SECRET: ${ICE_SECRET:?source testenv/env.sh or set ICE_SECRET}
+    ports:
+      # Loopback only: the control endpoint has no authentication.
+      - "127.0.0.1:${PORT_CTXACTIONS:-64760}:64760"

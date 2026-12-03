@@ -34,8 +34,10 @@
     "suppressed": "vaimennettu (ei voi puhua täällä)",
     "localMuted": "mykistetty sinulle",
     "unregistered": "ei rekisteröitynyt",
-    "prioritySpeaker": "etusijapuhuja"
+    "prioritySpeaker": "etusijapuhuja",
+    "recording": "tallentaa"
   },
+  "recMark": "REC",
   "mumcordBadge": "Käyttää Mumcordia",
   "botBadge": "Botti",
   "bots": {
@@ -62,7 +64,8 @@
     "nowGaming": "Pelaa: {{game}}",
     "weakConnection": "Heikko yhteys – korkea ping tai pakettihävikki",
     "positional": "Sijaintiääni käytössä",
-    "prioritySpeaker": "Etusijapuhuja – kuuluu muiden yli"
+    "prioritySpeaker": "Etusijapuhuja – kuuluu muiden yli",
+    "recording": "Tallentaa"
   },
   "announce": {
     "joined": "{{name}} liittyi kanavallesi",

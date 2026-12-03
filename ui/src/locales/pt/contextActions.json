@@ -1,0 +1,7 @@
+{
+  "heading": "Ações do servidor",
+  "groupLabel": "Ações do servidor {{server}}",
+  "sent": "Enviado ao servidor",
+  "tooFast": "Espera um momento antes de enviares outra ação do servidor.",
+  "gone": "Esta ação do servidor já não está disponível."
+}

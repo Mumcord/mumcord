@@ -84,6 +84,8 @@
     "label": "Gyorsbeállítások",
     "positional": "Térhatású hang",
     "positionalHint": "A hangok 3D-ben körülötted helyezkednek el",
+    "positionalViewer": "Térhatású hang nézete",
+    "positionalViewerHint": "Nézd meg, hol vannak körülötted azok, akiket hallasz",
     "offerImages": "Teljes méretű képek felkínálása",
     "offerImagesHint": "Mások betölthetik az eredeti képeidet",
     "loadImages": "Teljes méretű képek betöltése",
@@ -91,6 +93,10 @@
     "dnd": "Ne zavarjanak",
     "dndHint": "Elnémítja az értesítési hangokat és szalagokat",
     "dndSystemHint": "Bekapcsolva az asztali környezet Ne zavarjanak módja miatt",
+    "readAloud": "Felolvasás",
+    "readAloudHint": "Felolvassa az új üzeneteket és eseményeket",
+    "readAloudDnd": "Néma, amíg a Ne zavarjanak be van kapcsolva",
+    "readAloudDeafened": "Néma, amíg süketítve vagy",
     "privateMessages": "Üzenetet küldhet",
     "pm_everyone": "Bárki",
     "pm_friendsOnly": "Barátok",
@@ -203,5 +209,9 @@
     "meterImages": "Méret képekkel",
     "meterTextTip": "A szerver korlátja szövegre (message_length)",
     "meterImageTip": "A szerver korlátja képes üzenetekre (image_message_length)"
+  },
+  "remoteMarker": {
+    "label": "Távoli",
+    "spoken": "A Push-to-talkot egy távparancs tartja lenyomva"
   }
 }

@@ -37,8 +37,10 @@
     "suppressed": "suprimat (nu poate vorbi aici)",
     "localMuted": "sunet dezactivat pentru tine",
     "unregistered": "neînregistrat",
-    "prioritySpeaker": "vorbitor prioritar"
+    "prioritySpeaker": "vorbitor prioritar",
+    "recording": "înregistrează"
   },
+  "recMark": "REC",
   "mumcordBadge": "Folosește Mumcord",
   "botBadge": "Bot",
   "bots": {
@@ -65,7 +67,8 @@
     "nowGaming": "Joacă {{game}}",
     "weakConnection": "Conexiune slabă – ping mare sau pierdere de pachete",
     "positional": "Audio pozițional activ",
-    "prioritySpeaker": "Vorbitor prioritar – se aude peste ceilalți"
+    "prioritySpeaker": "Vorbitor prioritar – se aude peste ceilalți",
+    "recording": "Înregistrare"
   },
   "announce": {
     "joined": "{{name}} a intrat în canalul tău",

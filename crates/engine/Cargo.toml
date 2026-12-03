@@ -8,10 +8,19 @@ license.workspace = true
 
 [dependencies]
 crossbeam-queue.workspace = true
+# Remote history search asks several bots at once (spec 16 phase D); also the PipeWire capture on Linux.
+futures-util = { workspace = true, features = ["alloc"] }
 mumble-client-protocol.workspace = true
 mumcord-audio.workspace = true
+# Call recordings (spec 26): the file writers and the audio threads' recording queues.
+mumcord-codec.workspace = true
+rtrb.workspace = true
+jiff.workspace = true
 mumcord-store.workspace = true
+mumcord-speech.workspace = true
 mumcord-positional = { workspace = true, optional = true }
+# Third-party Mumble plugins in helper processes (spec 19); not Mumcord's own Wasm plugins.
+mumcord-mumble-plugins = { workspace = true, optional = true }
 mumcord-camera.workspace = true
 mumcord-effects = { workspace = true, optional = true }
 mumcord-p2p.workspace = true
@@ -26,6 +35,7 @@ bytes.workspace = true
 ammonia.workspace = true
 html5ever.workspace = true
 regex.workspace = true
+unicode-segmentation.workspace = true
 reqwest.workspace = true
 # Crash reports: naming the native stack at the next start (#568).
 object.workspace = true
@@ -77,7 +87,6 @@ xattr.workspace = true
 # Wayland capture: the ScreenCast portal picks the window or screen, PipeWire delivers the frames.
 ashpd = { workspace = true, features = ["screencast"], optional = true }
 pipewire = { workspace = true, optional = true }
-futures-util.workspace = true
 # Screen-lock events from systemd-logind turn the camera off (spec 08, FR-8.21).
 zbus.workspace = true
 # Ready share-sound frames go from the PipeWire loop to the sound thread without locks.
@@ -127,6 +136,7 @@ default = ["desktop"]
 # only what they need (spec 05).
 desktop = [
     "positional",
+    "mumble-plugins",
     "camera-effects",
     "screen-capture",
     "mumble-import",
@@ -136,6 +146,8 @@ desktop = [
 ]
 # Positional audio for games (Mumble Link reads POSIX shared memory, which Android lacks).
 positional = ["dep:mumcord-positional"]
+# Third-party Mumble plugins (spec 19): each runs in a helper process, which phones cannot start.
+mumble-plugins = ["dep:mumcord-mumble-plugins", "positional"]
 # Camera background blur and images (pulls in the ONNX runtime).
 camera-effects = ["dep:mumcord-effects"]
 # Sending a screen share: capture backends and share sound. Watching is always available.

@@ -50,6 +50,8 @@ libc.workspace = true
 [target.'cfg(target_os = "linux")'.dependencies]
 pulseaudio.workspace = true
 futures.workspace = true
+# The system capture for the echo reference (specs/20); the libpipewire cpal already links.
+pipewire.workspace = true
 
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 libc.workspace = true

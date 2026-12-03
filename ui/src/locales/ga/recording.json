@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Tosaigh ag taifeadadh",
+    "startWithKey": "Tosaigh ag taifeadadh ({{key}})"
+  },
+  "menu": {
+    "start": "Tosaigh ag taifeadadh…",
+    "startHint": "Comhad measctha nó comhad amháin in aghaidh an duine",
+    "stop": "Stop an taifeadadh"
+  },
+  "notInVoice": "Téigh isteach i gcainéal gutha le taifeadadh.",
+  "notAllowed": "Ní cheadaíonn an freastalaí seo taifeadadh.",
+  "lowSpace": "Níl go leor spáis saor i bhfillteán na dtaifead.",
+  "folderError": "Ní féidir fillteán na dtaifead a úsáid: {{reason}}",
+  "alreadyRecording": "Tá taifeadadh ar siúl cheana.",
+  "strip": {
+    "label": "Taifeadadh",
+    "stop": "Stop",
+    "slowDisk": "Níorbh fhéidir cuid den fhuaim a shábháil: tá an tiomántán rómhall.",
+    "reconnecting": "Ag athcheangal…",
+    "tooManyPeople": "An iomarca daoine: ní thaifeadtar ach an chéad 32 ar leith."
+  },
+  "dialog": {
+    "title": "Taifead an glao seo",
+    "subtitle": "Sábháiltear an taifeadadh ar an ríomhaire seo amháin. Ní uaslódáiltear aon rud.",
+    "formatAndFolder": "Formáid agus fillteán",
+    "visibility": "Feiceann gach duine ar an bhfreastalaí seo marc REC cois d’ainm agus tú ag taifeadadh. Inis do na daoine eile, agus iarr a gcead nuair a éilíonn an dlí sin.",
+    "cancel": "Cealaigh",
+    "start": "Tosaigh ag taifeadadh"
+  },
+  "mode": {
+    "label": "Mód taifeadta",
+    "mixed": "Comhad measctha",
+    "mixedHint": "Gach duine in aon chomhad amháin, mar ghnáth-thaifeadadh glao",
+    "perPerson": "Comhad amháin in aghaidh an duine",
+    "perPersonHint": "Rianta ar leith, go maith chun podchraoltaí a chur in eagar"
+  },
+  "format": {
+    "label": "Formáid",
+    "opus": "Opus (beag)",
+    "wav": "WAV (gan chaillteanas, mór)"
+  },
+  "size": {
+    "mixed": "Thart ar {{mb}} MB san uair.",
+    "perPerson": "Thart ar {{mb}} MB san uair do gach duine."
+  },
+  "folder": {
+    "label": "Fillteán",
+    "browse": "Brabhsáil…",
+    "choose": "Roghnaigh fillteán na dtaifead",
+    "useDefault": "Úsáid an fillteán réamhshocraithe"
+  },
+  "notice": {
+    "title": "Roimh do chéad taifeadadh",
+    "local": "Sábháiltear taifid ar an ríomhaire seo amháin agus ní uaslódáiltear iad choíche.",
+    "visible": "Agus tú ag taifeadadh, feiceann gach duine ar an bhfreastalaí seo marc REC cois d’ainm.",
+    "consent": "In go leor tíortha, teastaíonn cead na ndaoine a thaifeadann tú, agus d’fhéadfadh rialacha dá chuid féin a bheith ann maidir le taifead a roinnt. Ní féidir le Mumcord a rá leat cad a bhaineann leatsa. Má bhíonn amhras ort, fiafraigh de gach duine sula dtosaíonn tú.",
+    "confirm": "Tuigim"
+  },
+  "saved": {
+    "title": "Taifeadadh sábháilte",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Sábháilte i gcodanna: {{count}}, mar roinntear comhaid WAV ag 3.9 GB.",
+    "people": "Comhaid sábháilte: {{count}}, ceann amháin in aghaidh an duine.",
+    "lowSpace": "Stop an taifeadadh toisc go bhfuil an tiomántán beagnach lán. Sábháladh é.",
+    "writeError": "Stop an taifeadadh: {{reason}}. Tá an chuid a taifeadadh go dtí seo san fhillteán.",
+    "serverRefused": "Ní cheadaíonn an freastalaí taifeadadh. Sábháladh an taifeadadh go dtí seo.",
+    "openFolder": "Oscail an fillteán",
+    "dismiss": "Ruaig"
+  },
+  "repaired": {
+    "title": "Taifeadadh deisithe",
+    "text": "Cuireadh isteach ar thaifeadadh ó {{date}} agus deisíodh é."
+  },
+  "failed": {
+    "title": "Níor tosaíodh an taifeadadh"
+  },
+  "announce": {
+    "started": "Tosaíodh an taifeadadh",
+    "stopped": "Stopadh an taifeadadh. Sábháilte i {{folder}}."
+  }
+}

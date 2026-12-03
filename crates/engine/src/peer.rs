@@ -1994,6 +1994,17 @@ mod tests {
             Err(RelayUnavailable::UseNotAllowed(RelayUse::PluginData))
         );
         assert_eq!(relays.plugin_data_kbps(1), None);
+        // A relay from before history sync v2 does not know `hist` (spec 16 FR-16.55).
+        assert_eq!(
+            relays.availability_for(1, RelayUse::History),
+            Err(RelayUnavailable::UseNotAllowed(RelayUse::History))
+        );
+        let with_history = relays_with_uses(Some(vec![RelayUse::History]), None);
+        assert_eq!(with_history.availability_for(1, RelayUse::History), Ok(()));
+        assert_eq!(
+            with_history.availability_for(1, RelayUse::Images),
+            Err(RelayUnavailable::UseNotAllowed(RelayUse::Images))
+        );
         let info = relays.info(1);
         assert_eq!(info.uses, old_uses);
         assert_eq!(info.broadcast_max, None);

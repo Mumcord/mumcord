@@ -34,8 +34,10 @@
     "suppressed": "undertrykt (kan ikke tale her)",
     "localMuted": "lyd slået fra for dig",
     "unregistered": "ikke registreret",
-    "prioritySpeaker": "prioriteret taler"
+    "prioritySpeaker": "prioriteret taler",
+    "recording": "optager"
   },
+  "recMark": "REC",
   "mumcordBadge": "Bruger Mumcord",
   "botBadge": "Bot",
   "bots": {
@@ -62,7 +64,8 @@
     "nowGaming": "Spiller {{game}}",
     "weakConnection": "Svag forbindelse – høj ping eller pakketab",
     "positional": "Positionslyd er aktiv",
-    "prioritySpeaker": "Prioriteret taler – høres over alle andre"
+    "prioritySpeaker": "Prioriteret taler – høres over alle andre",
+    "recording": "Optager"
   },
   "announce": {
     "joined": "{{name}} kom ind i din kanal",

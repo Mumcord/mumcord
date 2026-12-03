@@ -1,0 +1,21 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, privado: {{text}}",
+  "sentImage": "{{name}} envió una imagen.",
+  "sentFile": "{{name}} envió un archivo.",
+  "image": "imagen",
+  "link": "enlace",
+  "andMore": "… y más.",
+  "test": "Así lee Mumcord los mensajes en voz alta.",
+  "joined": "{{name}} entró.",
+  "left": "{{name}} salió.",
+  "burst": "Varias personas entraron o salieron.",
+  "screenShare": "{{name}} empezó a compartir pantalla.",
+  "watchParty": "{{name}} empezó una watch party.",
+  "serverMessage": "Mensaje del servidor: {{text}}",
+  "moved": "Te movieron a {{channel}}.",
+  "kicked": "Te expulsaron de {{server}}.",
+  "banned": "Te vetaron en {{server}}.",
+  "connectionLost": "Se perdió la conexión con {{server}}.",
+  "connectionBack": "Conectado de nuevo a {{server}}."
+}

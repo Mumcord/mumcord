@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Sākt ierakstīšanu",
+    "startWithKey": "Sākt ierakstīšanu ({{key}})"
+  },
+  "menu": {
+    "start": "Sākt ierakstīšanu…",
+    "startHint": "Kopīgs fails vai viens fails katrai personai",
+    "stop": "Apturēt ierakstīšanu"
+  },
+  "notInVoice": "Pievienojies balss kanālam, lai ierakstītu.",
+  "notAllowed": "Šis serveris neļauj ierakstīt.",
+  "lowSpace": "Ierakstu mapē nepietiek brīvas vietas.",
+  "folderError": "Ierakstu mapi nevar izmantot: {{reason}}",
+  "alreadyRecording": "Ierakstīšana jau notiek.",
+  "strip": {
+    "label": "Ierakstīšana",
+    "stop": "Apturēt",
+    "slowDisk": "Daļa audio netika saglabāta: disks ir pārāk lēns.",
+    "reconnecting": "Notiek atkārtota savienošana…",
+    "tooManyPeople": "Pārāk daudz cilvēku: atsevišķi tiek ierakstīti tikai pirmie 32."
+  },
+  "dialog": {
+    "title": "Ierakstīt šo zvanu",
+    "subtitle": "Ieraksts tiek saglabāts tikai šajā datorā. Nekas netiek augšupielādēts.",
+    "formatAndFolder": "Formāts un mape",
+    "visibility": "Visi šajā serverī redz REC atzīmi pie tava vārda, kamēr ieraksti. Pastāsti citiem un lūdz viņu piekrišanu, ja to prasa likums.",
+    "cancel": "Atcelt",
+    "start": "Sākt ierakstīšanu"
+  },
+  "mode": {
+    "label": "Ierakstīšanas režīms",
+    "mixed": "Kopīgs fails",
+    "mixedHint": "Visi vienā failā, kā parasts zvana ieraksts",
+    "perPerson": "Viens fails katrai personai",
+    "perPersonHint": "Atsevišķi celiņi, ērti podkāstu montāžai"
+  },
+  "format": {
+    "label": "Formāts",
+    "opus": "Opus (mazs)",
+    "wav": "WAV (bez zudumiem, liels)"
+  },
+  "size": {
+    "mixed": "Aptuveni {{mb}} MB stundā.",
+    "perPerson": "Aptuveni {{mb}} MB stundā katrai personai."
+  },
+  "folder": {
+    "label": "Mape",
+    "browse": "Pārlūkot…",
+    "choose": "Izvēlies ierakstu mapi",
+    "useDefault": "Izmantot noklusējuma mapi"
+  },
+  "notice": {
+    "title": "Pirms pirmā ieraksta",
+    "local": "Ieraksti tiek saglabāti tikai šajā datorā un nekad netiek augšupielādēti.",
+    "visible": "Kamēr ieraksti, visi šajā serverī redz REC atzīmi pie tava vārda.",
+    "consent": "Daudzās valstīs ir vajadzīga to cilvēku piekrišana, kurus ieraksti, un ieraksta kopīgošanai var būt savi noteikumi. Mumcord nevar pateikt, kas attiecas uz tevi. Šaubu gadījumā pirms sākšanas pajautā visiem.",
+    "confirm": "Saprotu"
+  },
+  "saved": {
+    "title": "Ieraksts saglabāts",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Saglabāts daļās: {{count}}, jo WAV faili tiek dalīti pie 3,9 GB.",
+    "people": "Saglabātie faili: {{count}}, pa vienam katrai personai.",
+    "lowSpace": "Ierakstīšana apstājās, jo disks ir gandrīz pilns. Ieraksts tika saglabāts.",
+    "writeError": "Ierakstīšana apstājās: {{reason}}. Līdz šim ierakstītā daļa ir mapē.",
+    "serverRefused": "Serveris neļauj ierakstīt. Līdz šim ierakstītais tika saglabāts.",
+    "openFolder": "Atvērt mapi",
+    "dismiss": "Aizvērt"
+  },
+  "repaired": {
+    "title": "Ieraksts salabots",
+    "text": "Ieraksts no {{date}} tika pārtraukts un salabots."
+  },
+  "failed": {
+    "title": "Ierakstīšana nav sākta"
+  },
+  "announce": {
+    "started": "Ierakstīšana sākta",
+    "stopped": "Ierakstīšana apturēta. Saglabāts: {{folder}}."
+  }
+}

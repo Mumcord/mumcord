@@ -64,7 +64,8 @@ describe("channel header", () => {
     expect(name).toHaveAttribute("aria-expanded", "true");
     const items = within(menu).getAllByRole("menuitem");
     expect(items.map((item) => item.textContent)).toEqual([
-      "Follow channel",
+      "Follow channelRead along in chat",
+      "Listen to channelHear voices without joining",
       "Audio for this channel",
       "Whisper to",
       "Copy channel linkmumble://",

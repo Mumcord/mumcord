@@ -12,6 +12,7 @@
     "mumbot": "Mumbot",
     "relay": "Releu Mumpeer",
     "mumpeerVersion": "Versiune Mumpeer",
+    "mumbotVersion": "Versiune Mumbot",
     "yes": "Da",
     "yesNamed": "Da ({{names}})",
     "no": "Nu",
@@ -34,6 +35,16 @@
     "modeOff": "Dezactivat",
     "modeDirectOnly": "Doar direct",
     "hideNoRelay": "Ascunde acest indiciu pentru {{server}}"
+  },
+  "companion": {
+    "updateAvailable": "Actualizare disponibilă: {{latest}}",
+    "securityUpdateAvailable": "Actualizare de securitate disponibilă: {{latest}}",
+    "upToDate": "La zi",
+    "unknown": "Necunoscută",
+    "updateRecommended": "Actualizare recomandată",
+    "needsNewer": "Necesită Mumpeer 0.3.2 și Mumbot 0.6.1 sau mai nou pentru a fi afișat",
+    "releaseNotes": "Note de versiune",
+    "releaseNotesLabel": "Note de versiune pentru {{product}} {{latest}}, se deschide în browser"
   },
   "reason": {
     "p2pOff": "Peer-to-peer este dezactivat.",

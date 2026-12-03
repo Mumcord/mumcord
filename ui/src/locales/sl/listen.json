@@ -1,0 +1,55 @@
+{
+  "menu": {
+    "listen": "Poslušaj kanal",
+    "listenHint": "Slišiš glasove brez pridružitve",
+    "stop": "Nehaj poslušati",
+    "stopHint": "Slišiš ta kanal",
+    "denied": "Strežnik ti ne dovoli poslušati tega kanala",
+    "tooOld": "Potrebuje novejši strežnik"
+  },
+  "header": {
+    "listen": "Poslušaj",
+    "listening": "Poslušaš"
+  },
+  "pill": {
+    "label": "Poslušaš {{channel}}, glasnost {{percent}} odstotkov, odpri glasnost",
+    "labelMuted": "Poslušaš {{channel}}, utišano, odpri glasnost",
+    "paused": "Začasno ustavljeno – glas na tem strežniku ni aktiven"
+  },
+  "volume": {
+    "title": "Glasnost",
+    "menuTitle": "Glasnost poslušanja",
+    "label": "Glasnost poslušanja za {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} odstotkov",
+    "muted": "Utišano"
+  },
+  "lower": {
+    "label": "Utišaj, ko v mojem kanalu govorijo",
+    "hint": "Pade na {{percent}} %, ko nekdo v {{own}} govori, nato se vrne.",
+    "hintNoVoice": "Pade na {{percent}} %, ko nekdo v tvojem glasovnem kanalu govori, nato se vrne."
+  },
+  "popover": {
+    "title": "Poslušaš {{channel}}",
+    "body": "Slišiš ta kanal. Tvoj glas ostane v {{own}}.",
+    "bodyNoVoice": "Slišiš ta kanal. Tvoj glas se ne pošilja vanj.",
+    "visible": "Ljudje tam vidijo, da poslušaš.",
+    "stop": "Nehaj poslušati"
+  },
+  "toast": {
+    "failedTitle": "Kanala {{channel}} ni mogoče poslušati",
+    "denied": "Strežnik ti ne dovoli poslušati tega kanala.",
+    "limitTitle": "Dosežena je omejitev poslušanja",
+    "limit": "Na tem strežniku ne moreš poslušati več kanalov. Najprej nehaj poslušati drug kanal.",
+    "tooOld": "Ta strežnik je prestar za poslušanje kanalov (potrebna je različica 1.4 ali novejša).",
+    "notConnected": "Nisi povezan s strežnikom.",
+    "generic": "Poslušanje tega kanala ni uspelo. Poskusi znova.",
+    "endedTitle": "Nehal si poslušati {{channel}}",
+    "ended": "Kanal ne obstaja več ali strežnik ti ga ne dovoli več poslušati.",
+    "restoreTitle": "Poslušanje ni nadaljevano",
+    "restore_one": "Poslušanja {{count}} kanala ni bilo mogoče nadaljevati.",
+    "restore_two": "Poslušanja {{count}} kanalov ni bilo mogoče nadaljevati.",
+    "restore_few": "Poslušanja {{count}} kanalov ni bilo mogoče nadaljevati.",
+    "restore_other": "Poslušanja {{count}} kanalov ni bilo mogoče nadaljevati."
+  }
+}
