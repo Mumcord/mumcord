@@ -590,6 +590,8 @@ mod tests {
                 ],
             ),
             ("uk-UA", &[(1, "one"), (3, "few"), (7, "many")]),
+            ("nb", &[(0, "other"), (1, "one"), (2, "other")]),
+            ("nb-NO", &[(1, "one"), (21, "other")]),
         ];
         let languages: Vec<&str> = cases.iter().map(|(tag, _)| *tag).collect();
         for tag in LANGUAGES.iter() {

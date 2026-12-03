@@ -1,0 +1,23 @@
+{
+  "title": "Tilleggsdata via reléet",
+  "switchLabel": "La tillegg bruke reléet til en server",
+  "switchText": "Tillegg du tillater, kan sende større data (spilltrekk, tegninger) raskere via reléet til serverfellesskapet. Ende-til-ende-kryptert: reléet kan ikke lese det. Uten relé bruker de den tregere Mumble-forbindelsen.",
+  "servers": "Serverne dine",
+  "serverAllows": "{{server}} · reléet tillater tilleggsdata",
+  "serverAllowsRate": "opptil {{rate}} kbit/s per tillegg",
+  "serverDenies": "{{server}} · reléet tillater ikke tilleggsdata",
+  "serverNone": "{{server}} · ingen relé",
+  "mumbleOnly": "Bare Mumble-forbindelse",
+  "plugins": "Tillegg som får bruke det",
+  "pluginUsed": "Uoffisielt · {{size}} denne økten",
+  "pluginUsedOfficial": "Offisielt · {{size}} denne økten",
+  "mayUse": "{{plugin}} får bruke reléet",
+  "officialNone": "Offisielt · ber ikke om relédata",
+  "noPlugins": "Ingen tillegg ber om relédata.",
+  "sounds": {
+    "title": "Lyder fra tillegg",
+    "volume": "Volum for lyder fra tillegg",
+    "mute": "Slå av lyder fra tillegg",
+    "text": "Korte lyder som følger med tillegg. Volum og lyd av gjelder for alle tillegg."
+  }
+}

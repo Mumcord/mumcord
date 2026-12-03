@@ -1,0 +1,83 @@
+{
+  "region": "Varsler",
+  "channel": "#{{name}}",
+  "unknownChannel": "En kanal",
+  "line": "{{sender}}: {{preview}}",
+  "groupedChannel_one": "{{count}} ny melding i {{name}}",
+  "groupedChannel_other": "{{count}} nye meldinger i {{name}}",
+  "groupedPrivate_one": "{{count}} ny melding fra {{name}}",
+  "groupedPrivate_other": "{{count}} nye meldinger fra {{name}}",
+  "image": "Sendte et bilde",
+  "open": "Åpne chatten",
+  "close": "Lukk varselet",
+  "mentionLine": "{{sender}} omtalte deg: {{preview}}",
+  "withServer": "{{server}} · {{what}}",
+  "centre": {
+    "title": "Varsler",
+    "bellUnread_one": "Varsler, {{count}} ulest",
+    "bellUnread_other": "Varsler, {{count}} uleste",
+    "shortcut": "Ctrl+Shift+N",
+    "markAllRead": "Merk alle som lest",
+    "filterLabel": "Vis varsler",
+    "filter": {
+      "all": "Alle",
+      "mentions": "Omtaler",
+      "requests": "Forespørsler",
+      "invites": "Invitasjoner",
+      "plugins": "Tillegg"
+    },
+    "empty": "Du er à jour.",
+    "unread": "Ulest",
+    "dndOn": "Ikke forstyrr er på",
+    "dndOff": "Ikke forstyrr er av",
+    "settings": "Varselinnstillinger",
+    "someone": "Noen",
+    "quoted": "«{{text}}»",
+    "mention": "{{name}} omtalte deg",
+    "mentionGroup": "{{name}} omtalte alle",
+    "reply": "{{name}} svarte på meldingen din",
+    "chatRequest": "{{name}} vil chatte med deg",
+    "messageRequest": "Meldingsforespørsel fra {{name}}",
+    "messageRequestBody_one": "{{count}} melding fra en vanlig Mumble-klient",
+    "messageRequestBody_other": "{{count}} meldinger fra en vanlig Mumble-klient",
+    "invite": {
+      "watchParty": "{{name}} inviterte deg til en felles visning",
+      "screenShare": "{{name}} deler skjermen sin",
+      "card": "{{name}} sendte deg et kort",
+      "theme": "{{name}} delte et tema med deg"
+    },
+    "connection": "{{server}} kan ikke nås",
+    "type": {
+      "chatRequest": "Chatforespørsel",
+      "messageRequest": "Meldingsforespørsel",
+      "invite": "Invitasjon",
+      "private": "Privat melding",
+      "connection": "Forbindelse",
+      "update": "Oppdatering"
+    },
+    "accept": "Godta",
+    "decline": "Avslå",
+    "join": "Bli med",
+    "watch": "Se",
+    "open": "Åpne",
+    "dismiss": "Lukk",
+    "dismissItem": "Lukk: {{title}}",
+    "failed": "Det virket ikke. Prøv igjen.",
+    "block": "Blokker",
+    "update": {
+      "title": "Mumcord {{version}} er klar",
+      "body": "Start på nytt for å oppdatere",
+      "restart": "Start på nytt for å oppdatere",
+      "whatsNew": "Nyheter"
+    },
+    "relay": {
+      "title": "Reléet på {{server}} er endret",
+      "body": "Skjerm- og fildeling er satt på pause til du stoler på det nye reléet.",
+      "decision": "Krever din avgjørelse"
+    }
+  },
+  "suppressionFallback": {
+    "title": "Støydempingen er for treg",
+    "text": "For treg på denne datamaskinen akkurat nå. Bruker «{{standard}}» til den holder følge."
+  }
+}

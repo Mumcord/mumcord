@@ -1,0 +1,53 @@
+{
+  "menu": {
+    "listen": "Lytt til kanalen",
+    "listenHint": "Hør stemmer uten å gå inn",
+    "stop": "Slutt å lytte",
+    "stopHint": "Hører denne kanalen",
+    "denied": "Serveren tillater ikke at du lytter til denne kanalen",
+    "tooOld": "Krever en nyere server"
+  },
+  "header": {
+    "listen": "Lytt",
+    "listening": "Lytter"
+  },
+  "pill": {
+    "label": "Lytter til {{channel}}, volum {{percent}} prosent, åpne volum",
+    "labelMuted": "Lytter til {{channel}}, dempet, åpne volum",
+    "paused": "Satt på pause – tale er ikke aktiv på denne serveren"
+  },
+  "volume": {
+    "title": "Volum",
+    "menuTitle": "Lyttevolum",
+    "label": "Lyttevolum for {{channel}}",
+    "value": "{{percent}} %",
+    "valueText": "{{percent}} prosent",
+    "muted": "Dempet"
+  },
+  "lower": {
+    "label": "Senk når kanalen min snakker",
+    "hint": "Senkes til {{percent}} % mens noen i {{own}} snakker, og tones deretter opp igjen.",
+    "hintNoVoice": "Senkes til {{percent}} % mens noen i talekanalen din snakker, og tones deretter opp igjen."
+  },
+  "popover": {
+    "title": "Lytter til {{channel}}",
+    "body": "Du hører denne kanalen. Stemmen din blir i {{own}}.",
+    "bodyNoVoice": "Du hører denne kanalen. Stemmen din sendes ikke dit.",
+    "visible": "De som er der, kan se at du lytter.",
+    "stop": "Slutt å lytte"
+  },
+  "toast": {
+    "failedTitle": "Kan ikke lytte til {{channel}}",
+    "denied": "Serveren tillater ikke at du lytter til denne kanalen.",
+    "limitTitle": "Grensen for lytting er nådd",
+    "limit": "Du kan ikke lytte til flere kanaler på denne serveren. Slutt å lytte til en annen kanal først.",
+    "tooOld": "Denne serveren er for gammel til å lytte til kanaler (versjon 1.4 eller nyere kreves).",
+    "notConnected": "Du er ikke koblet til serveren.",
+    "generic": "Lytting til denne kanalen virket ikke. Prøv igjen.",
+    "endedTitle": "Sluttet å lytte til {{channel}}",
+    "ended": "Kanalen er borte, eller serveren tillater ikke lenger at du lytter til den.",
+    "restoreTitle": "Lyttingen ble ikke gjenopptatt",
+    "restore_one": "Kunne ikke gjenoppta lytting til {{count}} kanal.",
+    "restore_other": "Kunne ikke gjenoppta lytting til {{count}} kanaler."
+  }
+}

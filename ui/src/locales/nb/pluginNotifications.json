@@ -1,0 +1,34 @@
+{
+  "type": "Tillegg",
+  "autoOff": {
+    "title": "{{name}} ble slått av",
+    "body": "Slått av etter gjentatte krasj",
+    "open": "Vis i Tillegg"
+  },
+  "pictureRefused": {
+    "title": "{{name}} kunne ikke bruke bildet",
+    "body": "Dette bildet kan ikke brukes. Bruk en PNG-, JPEG- eller WebP-fil på opptil 10 MB."
+  },
+  "update": {
+    "title": "Oppdatering for {{name}}",
+    "body": "Versjon {{version}} venter i fanen Oppdateringer",
+    "open": "Vis oppdateringer"
+  },
+  "suggestion": {
+    "title": "Denne serveren bruker {{name}}",
+    "noReason": "Foreslått av serveren",
+    "install": "Installer …",
+    "installLabel": "Installer {{name}}",
+    "addRepositoryLabel": "Legg til kilde for {{name}}",
+    "details": "Vis detaljer",
+    "detailsLabel": "Detaljer om {{name}}",
+    "notNow": "Ikke nå",
+    "notNowLabel": "Skjul {{name}} inntil videre",
+    "dontAsk": "Ikke spør igjen for denne serveren",
+    "recommended": "Anbefalt",
+    "official": "Offisielt",
+    "unofficial": "Uoffisielt · {{host}}",
+    "footer": "Forslag installerer aldri noe av seg selv. Serveren får ikke vite hva du installerer."
+  },
+  "failed": "Det virket ikke. Prøv igjen."
+}

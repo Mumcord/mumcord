@@ -1,0 +1,59 @@
+{
+  "follow": "Følg",
+  "unsupported": "Å følge kanaler krever en server med versjon 1.4 eller nyere.",
+  "unread_one": "{{count}} ulest melding",
+  "unread_other": "{{count}} uleste meldinger",
+  "errors": {
+    "denied": "Serveren tillater ikke at du følger denne kanalen.",
+    "limit": "Du kan ikke følge flere kanaler på denne serveren. Slutt å følge en annen kanal først.",
+    "tooOld": "Denne serveren er for gammel til å følge kanaler (versjon 1.4 eller nyere kreves).",
+    "notConnected": "Du er ikke koblet til serveren.",
+    "generic": "Å følge denne kanalen virket ikke. Prøv igjen."
+  },
+  "dm": {
+    "unknown": "Ukjent person"
+  },
+  "notify": {
+    "channel": "{{name}} i {{channel}}: {{text}}",
+    "private": "{{name}} (privat): {{text}}",
+    "more_one": "{{count}} ny melding til",
+    "more_other": "{{count}} nye meldinger til",
+    "channelOn": "{{name}} i {{channel}} på {{server}}: {{text}}",
+    "privateOn": "{{name}} (privat, {{server}}): {{text}}"
+  },
+  "history": {
+    "clear": "Tøm loggen",
+    "title": "Tømme loggen?",
+    "body": "Dette sletter de lagrede meldingene i denne samtalen fra denne datamaskinen for godt. Andre beholder sine kopier. Kopiene deres synkroniseres ikke tilbake til denne datamaskinen.",
+    "confirm": "Tøm loggen",
+    "cancel": "Avbryt",
+    "failed": "Loggen kunne ikke tømmes. Prøv igjen."
+  },
+  "star": {
+    "follow": "Følg {{channel}}",
+    "unfollow": "Slutt å følge {{channel}}"
+  },
+  "all": {
+    "menu": "Serveralternativer for {{server}}",
+    "menuLabel": "Serveralternativer",
+    "follow": "Følg alle kanaler",
+    "unfollow": "Slutt å følge alle kanaler",
+    "working": "Følger kanaler …",
+    "followed_one": "Følger {{count}} kanal.",
+    "followed_other": "Følger {{count}} kanaler.",
+    "skipped_one": "{{count}} hoppet over: {{reasons}}.",
+    "skipped_other": "{{count}} hoppet over: {{reasons}}.",
+    "limit": "grensen er nådd",
+    "notAllowed": "ikke tillatt",
+    "noAnswer": "ikke svar fra serveren",
+    "unfollowed": "Følger ikke lenger noen kanaler.",
+    "failed": "Å følge alle kanaler virket ikke. Prøv igjen.",
+    "dismiss": "Lukk",
+    "unfollowFailed": "Å slutte å følge alle kanaler virket ikke. Prøv igjen."
+  },
+  "mention": "inneholder en omtale av deg",
+  "header": {
+    "follow": "Følg kanalen",
+    "unfollow": "Følger, klikk for å slutte å følge"
+  }
+}

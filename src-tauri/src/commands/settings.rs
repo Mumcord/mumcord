@@ -178,6 +178,8 @@ pub enum Theme {
 }
 
 /// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Turkish and Klingon,
+/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Norwegian Bokmål and
+/// Klingon,
 /// serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`).
 /// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Ukrainian
 /// and Klingon, serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon
@@ -203,6 +205,7 @@ pub enum Language {
     Lt,
     Lv,
     Mt,
+    Nb,
     Nl,
     Pl,
     Pt,
@@ -236,6 +239,7 @@ impl Language {
         Language::Lt,
         Language::Lv,
         Language::Mt,
+        Language::Nb,
         Language::Nl,
         Language::Pl,
         Language::Pt,
@@ -270,6 +274,7 @@ impl Language {
             Language::Lt => "lt",
             Language::Lv => "lv",
             Language::Mt => "mt",
+            Language::Nb => "nb",
             Language::Nl => "nl",
             Language::Pl => "pl",
             Language::Pt => "pt",
@@ -1755,7 +1760,7 @@ mod tests {
     #[test]
     fn unknown_language_follows_os() {
         let s = store::Settings {
-            language: Some("nb".into()),
+            language: Some("ja".into()),
             ..store::Settings::default()
         };
         assert_eq!(Settings::from_store(&s).language, None);

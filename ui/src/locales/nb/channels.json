@@ -1,0 +1,141 @@
+{
+  "tree": {
+    "label": "Kanaler",
+    "hint": "Enter: vis chatten · Shift+Enter eller dobbeltklikk: gå inn · Piltaster: flytt, utvid, skjul · Menytast: kanalalternativer · Ctrl-klikk eller Ctrl+mellomrom: velg personer",
+    "join": "Gå inn",
+    "you": "(deg)",
+    "youAreHere": "du er her",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} personer",
+    "stack": {
+      "some": "{{shown}} av {{total}} personer: {{names}} og {{rest}} til",
+      "all_one": "{{count}} person: {{names}}",
+      "all_other": "{{count}} personer: {{names}}",
+      "person": "{{name}} ({{status}})"
+    },
+    "showAll": "Vis alle ({{total}})",
+    "showFewer": "Vis færre",
+    "jump": "Gå til kanalen min",
+    "locked": "låst",
+    "temporary": "midlertidig",
+    "linked": "sammenkoblet",
+    "full": "Kanalen er full",
+    "fullPlaces": "Kanalen er full, {{places}}",
+    "places_one": "{{taken}} av {{count}} plass tatt",
+    "places_other": "{{taken}} av {{count}} plasser tatt"
+  },
+  "status": {
+    "listening": "bare lytter",
+    "talking": "snakker",
+    "muted": "mikrofon av",
+    "deafened": "lyd av",
+    "serverMuted": "mikrofon slått av av serveren",
+    "serverDeafened": "lyd slått av av serveren",
+    "suppressed": "undertrykt (kan ikke snakke her)",
+    "localMuted": "dempet for deg",
+    "unregistered": "ikke registrert",
+    "prioritySpeaker": "prioritert taler",
+    "recording": "tar opp"
+  },
+  "recMark": "REC",
+  "mumcordBadge": "Bruker Mumcord",
+  "botBadge": "Bot",
+  "bots": {
+    "title": "Boter på denne serveren ({{total}})",
+    "inChannel": "i {{channel}}",
+    "modules": {
+      "peer": "Relé",
+      "music": "Spiller musikk",
+      "history": "Chatlogg",
+      "webhook": "Webhooks"
+    }
+  },
+  "statusTip": {
+    "registered": "Registrert på denne serveren",
+    "listening": "Bare lytter",
+    "muted": "Mikrofon av",
+    "deafened": "Lyd av",
+    "serverMuted": "Mikrofonen er slått av av serveren",
+    "serverDeafened": "Lyden er slått av av serveren",
+    "suppressed": "Undertrykt – kan ikke snakke i denne kanalen",
+    "localMuted": "Dempet for deg",
+    "unregistered": "Ikke registrert på denne serveren (gjest)",
+    "nowPlaying": "Lytter til {{track}}",
+    "nowGaming": "Spiller {{game}}",
+    "weakConnection": "Svak forbindelse – høy ping eller pakketap",
+    "positional": "Posisjonslyd er aktiv",
+    "prioritySpeaker": "Prioritert taler – høres over alle andre",
+    "recording": "Tar opp"
+  },
+  "announce": {
+    "joined": "{{name}} kom inn i kanalen din",
+    "left": "{{name}} forlot kanalen din",
+    "talking": "{{name}} snakker"
+  },
+  "errors": {
+    "joinDenied": "Du har ikke lov til å gå inn i denne kanalen.",
+    "joinFailed": "Kunne ikke gå inn i kanalen. Prøv igjen.",
+    "notConnected": "Ikke koblet til en server.",
+    "moveFailed": "Kunne ikke flytte denne personen."
+  },
+  "empty": {
+    "disconnected": "Ikke tilkoblet. Velg en server for å se kanalene.",
+    "loading": "Laster inn kanaler …",
+    "syncingBig": "Synkroniserer stor server …"
+  },
+  "search": {
+    "label": "Søk i kanaler og personer",
+    "clear": "Tøm søket",
+    "empty": "Ingen kanaler eller personer samsvarer med «{{query}}».",
+    "count": "{{channels}}, {{people}}",
+    "channels_one": "{{count}} kanal",
+    "channels_other": "{{count}} kanaler",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} personer",
+    "shortcut": "Ctrl K"
+  },
+  "section": {
+    "state": {
+      "connected": "Tilkoblet",
+      "connecting": "Kobler til",
+      "reconnecting": "Kobler til på nytt …",
+      "disconnected": "Frakoblet"
+    },
+    "online": "{{count}} pålogget",
+    "onlinePing": "{{count}} pålogget · {{ping}} ms"
+  },
+  "moveTo": {
+    "title": "Flytt personer",
+    "channel": "Kanal",
+    "search": "Søk i kanaler",
+    "noMatch": "Ingen kanal samsvarer.",
+    "hint": "Velg kanalen personene skal flyttes til.",
+    "from": "Fra {{channel}}",
+    "question": "Flytte {{people}} fra {{from}} til {{to}}?",
+    "questionNoSource": "Flytte {{people}} til {{to}}?",
+    "confirm": "Flytt",
+    "failed": "Noen personer kunne ikke flyttes.",
+    "resultTitle": "Flytter personer",
+    "resultAll": "Flyttet {{people}} til {{channel}}.",
+    "resultSome": "Flyttet {{moved}} av {{people}} til {{channel}}. Resten ble avvist.",
+    "busy": "Flytter allerede personer …"
+  },
+  "drag": {
+    "into": "Flytt inn i {{channel}}",
+    "above": "Plasser over {{channel}}",
+    "below": "Plasser under {{channel}}",
+    "self": "Kan ikke flyttes inn i seg selv",
+    "subChannel": "Kan ikke flyttes inn i sin egen underkanal",
+    "confirmTitle": "Flytte «{{channel}}»?",
+    "alongAll": "{{channel}}, {{subChannels}} og {{people}} flyttes med.",
+    "alongSubChannels": "{{channel}} og {{subChannels}} flyttes med.",
+    "alongPeople": "{{channel}} og {{people}} i den flyttes med.",
+    "alongNone": "Bare {{channel}} flyttes; den er tom.",
+    "subChannels_one": "{{count}} underkanal",
+    "subChannels_other": "{{count}} underkanaler",
+    "pathTo": "til",
+    "confirm": "Flytt",
+    "failedTitle": "Kunne ikke flytte {{channel}}",
+    "refusedParent": "Du har ikke tillatelse til å flytte kanaler inn i {{channel}}."
+  }
+}

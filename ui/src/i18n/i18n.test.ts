@@ -273,7 +273,7 @@ describe("translation files", () => {
 
 describe("language selection", () => {
   it("uses the first supported OS language", () => {
-    expect(detectOsLanguage(["nb-NO", "de-AT", "en-US"])).toBe("de");
+    expect(detectOsLanguage(["ja-JP", "de-AT", "en-US"])).toBe("de");
     expect(detectOsLanguage(["pt-BR"])).toBe("pt");
     expect(detectOsLanguage(["GA-ie"])).toBe("ga");
     expect(detectOsLanguage(["es"])).toBe("es");
@@ -307,6 +307,12 @@ describe("language selection", () => {
     expect(resolveLanguage(null, ["uk-UA", "en-US"])).toBe("uk");
     expect(detectOsLanguage(["ru-RU"])).toBe("en");
     expect(detectOsLanguage(["ru-UA", "de-DE"])).toBe("de");
+  it("picks Norwegian Bokmål from the OS, also for generic Norwegian and Nynorsk", () => {
+    expect(detectOsLanguage(["nb-NO"])).toBe("nb");
+    expect(detectOsLanguage(["nb"])).toBe("nb");
+    expect(detectOsLanguage(["no"])).toBe("nb");
+    expect(detectOsLanguage(["nn-NO"])).toBe("nb");
+    expect(resolveLanguage(null, ["no-NO", "en-US"])).toBe("nb");
   });
 
   it("never picks Klingon from the OS", () => {
@@ -316,7 +322,7 @@ describe("language selection", () => {
   });
 
   it("falls back to English for unsupported OS languages", () => {
-    expect(detectOsLanguage(["nb-NO", "ja"])).toBe("en");
+    expect(detectOsLanguage(["ko-KR", "ja"])).toBe("en");
     expect(detectOsLanguage([])).toBe("en");
   });
 

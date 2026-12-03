@@ -6,6 +6,7 @@ Rules for every language under `ui/src/locales/<language>/`. They keep the trans
 
 - Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", Turkish "sen", and the informal form in every other language. Use it in every file of the language, never mixed. Hindi is the exception: its apps address the user with the polite "आप" (see its section).
 - Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", Ukrainian "ти", and the informal form in every other language. Use it in every file of the language, never mixed. Hindi is the exception: its apps address the user with the polite "आप" (see its section).
+- Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", and the informal form in every other language. Use it in every file of the language, never mixed. Norwegian Bokmål uses "du" as well. Hindi is the exception: its apps address the user with the polite "आप" (see its section).
 - Short and plain, like the English text. Buttons, tabs, menu entries and badges use the shortest natural wording; a button is a verb ("Join", "Save"), not a sentence.
 - Use the words that the language's own large apps use for the same thing (the localisations of Windows, Android, Firefox, Discord). No words from a neighbouring language.
 - Keep capitalisation rules of the language (e.g. sentence case in French and Spanish titles, nouns capitalised in German).
@@ -1690,6 +1691,100 @@ Register: informal singular "int" (2nd person singular verbs: "tista'", "għande
 | relay                              | relay                                                   | loanword (unsure)                                            |
 | preview                            | preview (pl. previews)                                  | loanword (unsure)                                            |
 | Typography                         | ' (ASCII apostrophe), “…” quotes, …                     |                                                              |
+
+### Norsk bokmål (nb)
+
+Register: informal "du/deg/din" everywhere, as in Norwegian Windows, Android and Discord; never "De". Short and plain, sentence case (only the first word and names are capitalised). Buttons: plain imperative ("Lagre", "Flytt", "Koble til", "Bli med"). Feminine nouns take the common -en ending ("boken", "siden"), not the a-ending. Norwegian quotation marks «…». The system languages `no` (generic Norwegian) and `nn` (Nynorsk) fall back to this Bokmål translation.
+
+| English                       | Norwegian Bokmål                            | Note                                                                |
+| ----------------------------- | ------------------------------------------- | ------------------------------------------------------------------- |
+| channel                       | kanal                                       |                                                                     |
+| sub-channel                   | underkanal                                  |                                                                     |
+| server                        | server (pl. servere)                        |                                                                     |
+| server browser                | serveroversikt                              | (unsure)                                                            |
+| screen share                  | skjermdeling                                |                                                                     |
+| share your screen             | del skjermen din                            |                                                                     |
+| camera                        | kamera                                      |                                                                     |
+| watch party                   | felles visning                              | not "watch party"; (unsure)                                         |
+| player                        | avspiller                                   |                                                                     |
+| playlist                      | spilleliste                                 | as in Spotify nb                                                    |
+| plugin                        | tillegg (pl. tillegg)                       | as Firefox nb; compounds "tilleggsinnstillinger"; never "plugin"    |
+| stage                         | scene                                       | (unsure)                                                            |
+| whisper                       | hvisk (verb), hvisking (noun)               | button "Hvisk"; permission name "Hvisking"                          |
+| Push-to-talk                  | Push-to-talk                                | stays English; "Push-to-talk-tast"                                  |
+| voice activity                | stemmeaktivitet                             |                                                                     |
+| mute                          | slå av mikrofonen; state "mikrofon av"      | media/chat mute = "slå av lyden"; local = "demp"                    |
+| deafen                        | slå av lyden; state "lyd av"                | "lyd slått av av serveren"                                          |
+| friend                        | venn (pl. venner)                           |                                                                     |
+| friend request                | venneforespørsel                            |                                                                     |
+| direct message                | direktemelding                              |                                                                     |
+| private message               | privat melding                              |                                                                     |
+| message                       | melding                                     |                                                                     |
+| edited                        | redigert                                    | marker on an edited chat message                                    |
+| Message deleted               | Melding slettet                             |                                                                     |
+| notification                  | varsel (pl. varsler)                        | not "notifikasjon"                                                  |
+| settings                      | innstillinger                               |                                                                     |
+| profile                       | profil                                      |                                                                     |
+| avatar                        | profilbilde                                 | "avatar" only where it means the figure itself                      |
+| badge                         | merke                                       | "Beta" badge stays                                                  |
+| overlay                       | overlegg                                    | "overlegg i spillet"                                                |
+| join                          | bli med (button); "gå inn i" for channels   |                                                                     |
+| leave                         | forlat                                      |                                                                     |
+| connect                       | koble til; state "tilkoblet"                |                                                                     |
+| disconnect                    | koble fra; state "frakoblet"                |                                                                     |
+| certificate                   | sertifikat                                  |                                                                     |
+| ban                           | utesteng; noun "utestengelse"               |                                                                     |
+| kick                          | kast ut                                     | not "spark"                                                         |
+| move                          | flytt                                       |                                                                     |
+| comment                       | kommentar                                   |                                                                     |
+| nickname                      | kallenavn                                   |                                                                     |
+| username                      | brukernavn                                  |                                                                     |
+| register                      | registrer; state "registrert"               |                                                                     |
+| admin                         | administrator; short "admin" ok in badges   |                                                                     |
+| permission                    | tillatelse                                  | not "rettighet"                                                     |
+| invite                        | inviter (verb), invitasjon (noun)           |                                                                     |
+| tray                          | systemstatusfelt                            | "minimer til systemstatusfeltet"                                    |
+| pin                           | fest; state "festet"                        | unpin = "løsne"                                                     |
+| pin (version)                 | lås; state "låst"                           | unpin = "lås opp"                                                   |
+| reaction                      | reaksjon                                    |                                                                     |
+| emoji                         | emoji                                       |                                                                     |
+| file                          | fil                                         |                                                                     |
+| upload                        | last opp (verb), opplasting (noun)          | "opplastingsgrense"                                                 |
+| stream                        | strøm (noun), strømme (verb)                |                                                                     |
+| viewer                        | seer (pl. seere); image viewer "bildeviser" |                                                                     |
+| live                          | Direkte                                     | badge, as on NRK/TV 2                                               |
+| chat                          | chat                                        | loanword is normal                                                  |
+| mention                       | omtale                                      | "Omtaler deg"                                                       |
+| activity                      | aktivitet                                   |                                                                     |
+| follow                        | følg; "følger"                              |                                                                     |
+| repository                    | kilde (pl. kilder)                          | (unsure)                                                            |
+| install                       | installer; state "installert"               |                                                                     |
+| update                        | oppdater (verb), oppdatering (noun)         |                                                                     |
+| volume                        | volum                                       |                                                                     |
+| microphone                    | mikrofon                                    |                                                                     |
+| speaker                       | høyttaler (device); taler (person speaking) |                                                                     |
+| headphones                    | hodetelefoner                               |                                                                     |
+| noise suppression             | støydemping                                 |                                                                     |
+| echo cancellation             | ekkokansellering                            | (unsure)                                                            |
+| push to mute                  | Push-to-mute                                | like Push-to-talk; (unsure)                                         |
+| hotkey                        | hurtigtast                                  |                                                                     |
+| shortcut                      | snarvei                                     |                                                                     |
+| theme                         | tema                                        |                                                                     |
+| dark                          | mørkt                                       | theme                                                               |
+| light                         | lyst                                        | theme                                                               |
+| tip                           | tips (pl. tips)                             |                                                                     |
+| wizard                        | veiviser                                    |                                                                     |
+| import                        | importer                                    |                                                                     |
+| link                          | lenke                                       | channels linked = "koblet sammen"                                   |
+| favourite / favorite          | favoritt (pl. favoritter)                   |                                                                     |
+| unmute                        | slå på mikrofonen                           |                                                                     |
+| mute for me (local)           | demp for meg                                |                                                                     |
+| quotation marks               | «…»                                         | all quotes                                                          |
+| voice (mode, channel, server) | tale                                        | "taleserver", "Forlat tale"; a person's voice = "stemme"            |
+| author (plugin)               | utgiver                                     | "utgivernøkkel" for author key                                      |
+| relay                         | relé                                        |                                                                     |
+| codec                         | kodek (pl. kodeker)                         |                                                                     |
+| preset                        | mal (pl. maler)                             | settings presets; "forhåndsinnstilling" is too long for the sidebar |
 
 ### Nederlands (nl)
 

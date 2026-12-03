@@ -1,0 +1,60 @@
+{
+  "intro": "Kilder er ekstra tilleggslister som drives av andre. Mumcord gjennomgår ikke tilleggene deres. Legg bare til en kilde du stoler på.",
+  "add": {
+    "button": "Legg til kilde",
+    "title": "Legg til kilde",
+    "address": "Adressen til kilden",
+    "expectedKey": "Forventet nøkkel (valgfritt)",
+    "expectedKeyHint": "Hvis eieren har gitt deg en nøkkel, lim den inn her. Kilden må da bruke nøyaktig denne nøkkelen.",
+    "check": "Sjekk kilden",
+    "found": "Dette fant vi",
+    "confirm": "Legg til kilde",
+    "subtitle": "Legg bare til kilder fra personer du stoler på.",
+    "signatureValid": "gyldig signatur",
+    "contactLine": "kontakt: {{contact}}",
+    "pluginsLine": "Tillegg: {{number}}",
+    "signingKey": "Signeringsnøkkel",
+    "warningTitle": "Uoffisiell kilde",
+    "warningBody": "Mumcord gjennomgår ikke disse tilleggene. Denne nøkkelen huskes: hvis den noen gang endres, settes kilden på pause til du har sjekket den. Når du blar i den, ser verten IP-adressen din. Tillegg med offisielle navn hentes aldri herfra."
+  },
+  "limit": "Du kan legge til opptil {{max}} kilder.",
+  "limitReached": "Grensen på {{max}} kilder er nådd.",
+  "empty": "Ingen kilder er lagt til ennå.",
+  "listLabel": "Kilder som er lagt til",
+  "loadFailed": "Kildene kunne ikke lastes inn.",
+  "status": {
+    "keyChanged": "Nøkkelen er endret, satt på pause"
+  },
+  "fingerprintLine": "Nøkkelens fingeravtrykk: {{fingerprint}}",
+  "neverChecked": "Ikke sjekket ennå",
+  "lastChecked": "Sist sjekket: {{when}}",
+  "installedCount": "Installerte tillegg: {{number}}",
+  "toggle": "Bruk {{name}}",
+  "remove": {
+    "button": "Fjern",
+    "label": "Fjern {{name}}",
+    "title": "Fjerne {{name}}?",
+    "message": "Kilden fjernes, og tilleggene fra den slås av. De forblir installert med dataene sine, men får ingen flere oppdateringer.",
+    "confirm": "Fjern"
+  },
+  "keyChange": {
+    "title": "{{name}} har endret nøkkelen sin",
+    "message": "Denne kilden signerer nå tilleggslisten med en annen nøkkel. Den forblir på pause til du bestemmer deg. Stol bare på den nye nøkkelen hvis eieren har fortalt deg om endringen.",
+    "oldKey": "Nøkkel du stolte på før",
+    "newKey": "Ny nøkkel",
+    "keepPaused": "Behold på pause",
+    "trust": "Stol på den nye nøkkelen",
+    "review": "Se gjennom nøkkelendringen"
+  },
+  "mirror": {
+    "title": "Avansert",
+    "label": "Speil for den offisielle tilleggslisten (valgfritt)",
+    "hint": "Endre dette bare hvis du har fått en speiladresse. Speilet må levere de samme signerte filene; Mumcord sjekker fortsatt hver signatur.",
+    "save": "Lagre",
+    "reset": "Bruk standard"
+  },
+  "official": {
+    "name": "Offisielle Mumcord-tillegg",
+    "alwaysOn": "Alltid på"
+  }
+}
