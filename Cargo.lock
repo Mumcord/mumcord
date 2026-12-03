@@ -4461,9 +4461,11 @@ version = "0.10.1"
 dependencies = [
  "hound",
  "nnnoiseless",
+ "ogg",
  "opus",
  "rtrb",
  "sonora",
+ "tempfile",
  "thiserror 2.0.21",
  "tracing",
 ]

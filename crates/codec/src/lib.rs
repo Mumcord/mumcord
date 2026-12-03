@@ -17,6 +17,7 @@ pub mod codec;
 pub mod dsp;
 pub mod jitter;
 pub mod mixer;
+pub mod recording;
 pub mod spatial;
 
 /// Internal sample rate of all audio frames, in Hz.

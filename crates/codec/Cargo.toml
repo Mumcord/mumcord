@@ -15,6 +15,8 @@ license.workspace = true
 
 [dependencies]
 opus.workspace = true
+ogg.workspace = true
+hound.workspace = true
 nnnoiseless.workspace = true
 sonora.workspace = true
 rtrb.workspace = true
@@ -22,7 +24,7 @@ thiserror.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]
-hound.workspace = true
+tempfile.workspace = true
 
 [lints]
 workspace = true
