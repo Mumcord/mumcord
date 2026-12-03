@@ -10,6 +10,7 @@ import "../../i18n";
 import { axeViolations } from "../../test/axe";
 import { getShownServerId, resetServerStore, showServer } from "../channels/serverStore";
 import { resetNowGamingStore } from "../nowgaming";
+import { resetReadAloudStore } from "../readAloud/readAloudStore";
 import { refreshIdentities, setServerIdentity } from "../servers";
 import { resetNowPlayingStore } from "../nowplaying";
 import { addServer } from "../servers/store";
@@ -87,6 +88,7 @@ afterEach(() => {
   resetServerStore();
   resetNowPlayingStore();
   resetNowGamingStore();
+  resetReadAloudStore();
 });
 
 const mute = () => screen.getByRole("button", { name: "Mute microphone" });
@@ -917,6 +919,53 @@ describe("quick settings (FR-1.66)", () => {
     expect(
       screen.getByRole("menuitem", { name: "About Link previews and embeds" }),
     ).toHaveAttribute("data-tooltip", "Sites see your IP address");
+  });
+
+  it("offers Read aloud below Do Not Disturb and turns it on", async () => {
+    await setup();
+    fireEvent.contextMenu(gear());
+    const row = await screen.findByRole("menuitemcheckbox", { name: /^Read aloud/u });
+    const notifications = screen.getByRole("group", { name: "Notifications" });
+    expect(notifications).toContainElement(row);
+    const dnd = screen.getByRole("menuitemcheckbox", { name: /^Do Not Disturb/u });
+    expect(dnd.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(row).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByRole("menuitem", { name: "About Read aloud" })).toHaveAttribute(
+      "data-tooltip",
+      "Reads new messages and events",
+    );
+    fireEvent.click(row);
+    await waitFor(async () => {
+      expect((await api.settingsGet()).readAloud.enabled).toBe(true);
+    });
+  });
+
+  it("says why Read aloud is silent during Do Not Disturb", async () => {
+    await setup();
+    const settings = await api.settingsGet();
+    await act(() =>
+      api.settingsUpdate({ ...settings, readAloud: { ...settings.readAloud, enabled: true } }),
+    );
+    await act(() => api.dndSet(true));
+    fireEvent.contextMenu(gear());
+    const row = await screen.findByRole("menuitemcheckbox", { name: /^Read aloud/u });
+    expect(await within(row).findByText("Silent while Do Not Disturb is on")).toBeVisible();
+  });
+
+  it("disables Read aloud with the reason when the system cannot speak", async () => {
+    await setup();
+    const settings = await api.settingsGet();
+    await act(() =>
+      api.settingsUpdate({ ...settings, readAloud: { ...settings.readAloud, enabled: true } }),
+    );
+    vi.spyOn(api, "readAloudCheck").mockResolvedValue({
+      status: { availability: "notInstalled", silenced: null },
+      voices: [],
+    });
+    fireEvent.contextMenu(gear());
+    const row = await screen.findByRole("menuitemcheckbox", { name: /^Read aloud/u });
+    expect(await within(row).findByText(/Speech Dispatcher\), which was not found/u)).toBeVisible();
+    expect(row).toHaveAttribute("aria-disabled", "true");
   });
 
   it("reaches a row's ? with the arrow keys and closes the tip before the popover", async () => {

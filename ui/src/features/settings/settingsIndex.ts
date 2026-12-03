@@ -495,6 +495,20 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     }),
   ),
   {
+    section: "chatNotifications",
+    group: "readAloud.title",
+    control: "readAloud.switch",
+    terms: ["searchTerms.readAloud", "readAloud.intro"],
+  },
+  ...(["voice", "speed", "volume", "test", "senderName", "shortenLong"] as const).map(
+    (control) => ({
+      section: "chatNotifications" as const,
+      group: "readAloud.title",
+      control: `readAloud.${control}`,
+      terms: ["searchTerms.readAloud"],
+    }),
+  ),
+  {
     section: "gaming",
     group: "overlay.inGame.title",
     terms: ["overlay.inGame.explanation", "overlay.inGame.games"],

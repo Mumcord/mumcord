@@ -19,6 +19,7 @@ import { getApi, type PmRule, type TalkMode, type Theme } from "../../api";
 import { InfoTip } from "../../components/InfoTip";
 import { dndSource, useDnd } from "../dnd/useDnd";
 import { useSettings } from "../settings/useSettings";
+import { useReadAloudRow } from "../readAloud/useReadAloudRow";
 import "./quicksettings.css";
 
 /** Gap kept between the menu and the window edge. */
@@ -44,6 +45,7 @@ const ICON = {
   game: "M6 11h4M8 9v4M15 12h.01M18 10h.01M17.3 5H6.7a4 4 0 0 0-3.9 3.2l-1.5 7A2.5 2.5 0 0 0 5.9 17l1.4-2h9.4l1.4 2a2.5 2.5 0 0 0 4.6-1.8l-1.5-7A4 4 0 0 0 17.3 5z",
   system: "M3 5h18v11H3zM8 20h8M12 16v4",
   dark: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
+  speech: "M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14",
   light:
     "M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
   settings: "M5 12h14M13 6l6 6l-6 6",
@@ -133,6 +135,7 @@ export function QuickSettings({
   const { t: tc } = useTranslation("connection");
   const { settings, update } = useSettings();
   const dnd = useDnd();
+  const readAloud = useReadAloudRow(settings);
   const [supported, setSupported] = useState(true);
   const [gamingSupported, setGamingSupported] = useState(true);
   // The Beta group starts collapsed on every open; the state lives only while the menu is open.
@@ -279,6 +282,7 @@ export function QuickSettings({
     checked: boolean,
     onToggle: () => void,
     disabled = false,
+    status?: string,
   ): ReactNode => (
     <div className="quick-settings__row">
       <button
@@ -291,7 +295,14 @@ export function QuickSettings({
         onClick={disabled ? undefined : onToggle}
       >
         <Glyph d={icon} />
-        <span className="quick-settings__label">{label}</span>
+        {status === undefined ? (
+          <span className="quick-settings__label">{label}</span>
+        ) : (
+          <span className="quick-settings__text">
+            <span className="quick-settings__label">{label}</span>
+            <span className="quick-settings__hint">{status}</span>
+          </span>
+        )}
       </button>
       <InfoTip label={about(label)} text={tip} tabIndex={-1} role="menuitem" placement="bottom" />
       <span className="quick-settings__switch" aria-hidden="true" />
@@ -384,6 +395,19 @@ export function QuickSettings({
               () => {
                 dnd.setManual(!dnd.state?.manual);
               },
+            )}
+            {switchRow(
+              ICON.speech,
+              t("quickSettings.readAloud"),
+              readAloud.tip,
+              settings.readAloud.enabled,
+              () => {
+                update({
+                  readAloud: { ...settings.readAloud, enabled: !settings.readAloud.enabled },
+                });
+              },
+              readAloud.blocked,
+              readAloud.status,
             )}
             {choiceRow(
               t("quickSettings.privateMessages"),

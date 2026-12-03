@@ -54,7 +54,8 @@
     "screenSharing": "screen share quality resolution fps codec AV1 VP9 encoder graphics card",
     "camera": "webcam video background blur virtual background mirror self-view",
     "localMutes": "mute local mute forget startup start",
-    "echoReference": "echo music speakers other apps system sound loopback"
+    "echoReference": "echo music speakers other apps system sound loopback",
+    "readAloud": "read aloud speech text to speech TTS voice screen reader"
   },
   "search": {
     "label": "Search settings",
@@ -986,6 +987,44 @@
     "releasePage": "Release page",
     "entries": "Entries: {{count}}",
     "englishNote": "The changelog is written in English."
+  },
+  "readAloud": {
+    "title": "Read aloud",
+    "new": "New",
+    "intro": "Reads new messages and events out loud with your system's speech engine. Nothing leaves your computer.",
+    "switch": "Read aloud",
+    "checkAgain": "Check again",
+    "unavailable": {
+      "dispatcherMissing": "Read aloud needs the system's speech service (Speech Dispatcher), which was not found. Install the package speech-dispatcher and a voice (for example espeak-ng), then choose Check again.",
+      "dispatcherNoVoice": "The speech service is running but has no voice. Install a voice (for example espeak-ng), then choose Check again.",
+      "windowsNoVoice": "No voice is installed. Add one in Windows Settings → Time & language → Speech, then choose Check again.",
+      "macNoVoice": "No voice is available. Add one in System Settings → Accessibility → Spoken Content, then choose Check again.",
+      "notResponding": "The speech service stopped answering. Mumcord tries again with the next message."
+    },
+    "whatToRead": "What to read",
+    "channelChat": "Chat in my channel",
+    "privateMessages": "Private messages",
+    "mentionsOnly": "Only messages that mention me",
+    "mentionsOnlyHint": "Replaces the two options above while on",
+    "voice": "Voice",
+    "systemDefault": "System default",
+    "voiceHint": "Provided by your system. Add more in your system settings.",
+    "voiceMissing": "The chosen voice is not installed any more. Mumcord uses the system default until it is back.",
+    "voiceLanguage": "This voice speaks {{language}}. Messages in other languages may sound wrong.",
+    "speed": "Speed",
+    "speedValue": "{{speed}}×",
+    "speedValueSpoken": "{{speed}} times",
+    "volume": "Volume",
+    "volumeValue": "{{percent}}%",
+    "volumeValueSpoken": "{{percent}} percent",
+    "senderName": "Read the sender's name first",
+    "senderNameHint": "“Alex: see you in five”",
+    "shortenLong": "Shorten long messages",
+    "shortenLongHint": "Reads the first 300 characters, then says “and more”",
+    "tryIt": "Try it",
+    "tryItHint": "Reads a sample sentence with these settings.",
+    "test": "Test",
+    "footnote": "Do Not Disturb silences read aloud too. Messages from people you muted for yourself are never read. Plays on your system's default output device."
   },
   "dnd": {
     "title": "Do Not Disturb",

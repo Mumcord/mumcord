@@ -46,6 +46,7 @@ import { CodecCard, HardwareCard, QualityDefaultsCard } from "./sections/ScreenS
 import { BackgroundCard, CameraCard, CameraPrivacyCard, OthersCamerasCard } from "./camera";
 import { ServerConnectionsCard } from "./sections/ServersSection";
 import { NotificationsCard, SoundsCard } from "./sections/SoundsSection";
+import { ReadAloudCard } from "./sections/ReadAloudCard";
 import type { SettingsSectionProps } from "./sections/types";
 import { UpdatesCard } from "./sections/UpdatesSection";
 import { DeveloperModeCard, PluginsSection } from "../plugins";
@@ -115,6 +116,7 @@ export function SettingsPageCards({
       return (
         <>
           <NotificationsCard {...props} />
+          <ReadAloudCard {...props} />
           <DndGroup />
           <PrivateMessagesGroup {...props} />
           <AcceptedConversationsGroup />

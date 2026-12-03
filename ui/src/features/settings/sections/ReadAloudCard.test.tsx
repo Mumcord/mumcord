@@ -1,0 +1,139 @@
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createMockApi, setApi, type MockApi, type Settings } from "../../../api";
+import { chooseOption, optionLabels } from "../../../components/SelectTestUtils";
+import { applyLanguage } from "../../../i18n";
+import { resetReadAloudStore } from "../../readAloud/readAloudStore";
+import { ReadAloudCard } from "./ReadAloudCard";
+
+let api: MockApi;
+let settings: Settings;
+
+beforeEach(async () => {
+  await applyLanguage("en");
+  api = createMockApi();
+  setApi(api);
+  settings = await api.settingsGet();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  resetReadAloudStore();
+  setApi(undefined);
+});
+
+describe("ReadAloudCard", () => {
+  it("is off by default with the defaults of the mockup", async () => {
+    render(<ReadAloudCard settings={settings} update={vi.fn()} />);
+    const voice = screen.getByRole("combobox", { name: "Voice" });
+    await waitFor(() => {
+      expect(optionLabels(voice)).toContain("Anna (German (Germany))");
+    });
+    expect(screen.getByRole("switch", { name: "Read aloud" })).not.toBeChecked();
+    const what = screen.getByRole("group", { name: "What to read" });
+    expect(within(what).getByRole("checkbox", { name: "Chat in my channel" })).toBeChecked();
+    expect(within(what).getByRole("checkbox", { name: "Private messages" })).toBeChecked();
+    expect(
+      within(what).getByRole("checkbox", { name: "Only messages that mention me" }),
+    ).not.toBeChecked();
+    expect(voice).toHaveTextContent("System default");
+    expect(screen.getByRole("slider", { name: "Speed" })).toHaveAttribute(
+      "aria-valuetext",
+      "1.0 times",
+    );
+    expect(screen.getByRole("slider", { name: "Volume" })).toHaveAttribute(
+      "aria-valuetext",
+      "70 percent",
+    );
+    expect(screen.getByRole("checkbox", { name: "Read the sender's name first" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Shorten long messages" })).toBeChecked();
+    expect(screen.getByText(/Plays on your system's default output device/)).toBeVisible();
+  });
+
+  it("turns read aloud on and keeps the other options", () => {
+    const update = vi.fn();
+    render(<ReadAloudCard settings={settings} update={update} />);
+    fireEvent.click(screen.getByRole("switch", { name: "Read aloud" }));
+    expect(update).toHaveBeenCalledWith({ readAloud: { ...settings.readAloud, enabled: true } });
+  });
+
+  it("disables the two chat options while only mentions are read, keeping their values", () => {
+    const readAloud = { ...settings.readAloud, mentionsOnly: true, privateMessages: false };
+    render(<ReadAloudCard settings={{ ...settings, readAloud }} update={vi.fn()} />);
+    const channel = screen.getByRole("checkbox", { name: "Chat in my channel" });
+    const pm = screen.getByRole("checkbox", { name: "Private messages" });
+    expect(channel).toBeDisabled();
+    expect(channel).toBeChecked();
+    expect(pm).toBeDisabled();
+    expect(pm).not.toBeChecked();
+  });
+
+  it("saves voice, speed and volume", async () => {
+    const update = vi.fn();
+    render(<ReadAloudCard settings={settings} update={update} />);
+    const voice = screen.getByRole("combobox", { name: "Voice" });
+    await waitFor(() => {
+      expect(optionLabels(voice)).toContain("Samantha (American English)");
+    });
+    chooseOption(voice, "Samantha (American English)");
+    expect(update).toHaveBeenLastCalledWith({
+      readAloud: { ...settings.readAloud, voice: "mock-en-us" },
+    });
+    fireEvent.change(screen.getByRole("slider", { name: "Speed" }), { target: { value: "150" } });
+    expect(update).toHaveBeenLastCalledWith({
+      readAloud: { ...settings.readAloud, speedPercent: 150 },
+    });
+    fireEvent.change(screen.getByRole("slider", { name: "Volume" }), { target: { value: "40" } });
+    expect(update).toHaveBeenLastCalledWith({
+      readAloud: { ...settings.readAloud, volumePercent: 40 },
+    });
+  });
+
+  it("says when the voice speaks another language than the app", async () => {
+    const readAloud = { ...settings.readAloud, voice: "mock-de" };
+    render(<ReadAloudCard settings={{ ...settings, readAloud }} update={vi.fn()} />);
+    expect(
+      await screen.findByText(
+        "This voice speaks German (Germany). Messages in other languages may sound wrong.",
+      ),
+    ).toBeVisible();
+  });
+
+  it("says when the chosen voice is gone and the default speaks", async () => {
+    const readAloud = { ...settings.readAloud, voice: "uninstalled" };
+    render(<ReadAloudCard settings={{ ...settings, readAloud }} update={vi.fn()} />);
+    expect(await screen.findByText(/not installed any more/)).toBeVisible();
+    expect(screen.getByRole("combobox", { name: "Voice" })).toHaveTextContent("System default");
+  });
+
+  it("speaks the sample sentence on Test, also while off", () => {
+    const test = vi.spyOn(api, "readAloudTest");
+    render(<ReadAloudCard settings={settings} update={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Test" }));
+    expect(test).toHaveBeenCalledWith("This is how Mumcord reads messages aloud.");
+  });
+
+  it("disables the switch with the reason and checks again", async () => {
+    const check = vi
+      .spyOn(api, "readAloudCheck")
+      .mockResolvedValueOnce({
+        status: { availability: "notInstalled", silenced: null },
+        voices: [],
+      })
+      .mockResolvedValueOnce({
+        status: { availability: "noVoice", silenced: null },
+        voices: [],
+      })
+      .mockResolvedValue({ status: { availability: "available", silenced: null }, voices: [] });
+    render(<ReadAloudCard settings={settings} update={vi.fn()} />);
+    expect(await screen.findByText(/Speech Dispatcher\), which was not found/)).toBeVisible();
+    expect(screen.getByRole("switch", { name: "Read aloud" })).toBeDisabled();
+    expect(screen.queryByRole("group", { name: "What to read" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Check again" }));
+    expect(await screen.findByText(/running but has no voice/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Check again" }));
+    expect(await screen.findByRole("group", { name: "What to read" })).toBeVisible();
+    expect(screen.getByRole("switch", { name: "Read aloud" })).toBeEnabled();
+    expect(check).toHaveBeenCalledTimes(3);
+  });
+});
