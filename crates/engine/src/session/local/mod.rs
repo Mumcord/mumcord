@@ -99,6 +99,16 @@ impl Engine {
         self.inner.events.read_aloud().say(item)
     }
 
+    /// "Skip" in the chat (FR-22.36).
+    pub fn read_aloud_skip(&self) {
+        self.inner.events.read_aloud().skip();
+    }
+
+    /// "Stop all" in the chat and the hotkey (FR-22.36).
+    pub fn read_aloud_stop_all(&self) {
+        self.inner.events.read_aloud().stop_all();
+    }
+
     /// "Test" in the read-aloud card (FR-22.29).
     pub fn read_aloud_test(&self, line: &str) {
         self.inner.events.read_aloud().test(line);

@@ -62,10 +62,15 @@ pub struct ReadAloudStatus {
     pub availability: ReadAloudAvailability,
     /// Set while read aloud is on but silent for a reason.
     pub silenced: Option<ReadAloudSilenced>,
+    /// The key of the chat message being spoken; `None` for events and while quiet.
+    pub speaking: Option<String>,
+    /// The keys of the items waiting, in the order they will be spoken (section 5.3); `None`
+    /// for events, which the chat does not mark but counts.
+    pub waiting: Vec<Option<String>>,
 }
 
 /// One item the UI wants read: the finished, translated line.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ReadAloudItem {
     pub server: Option<ServerId>,
     /// Who sent it (a stable key such as the certificate hash), for the per-person rules.
@@ -73,6 +78,10 @@ pub struct ReadAloudItem {
     /// Names contained in `line` (sender, channel), limited to 32 characters again here.
     pub names: Vec<String>,
     pub line: String,
+    /// The UI's key of the chat message, reported back while it waits or is spoken.
+    pub id: Option<String>,
+    /// Joins and leaves carry the translated burst line that replaces them (FR-22.34).
+    pub burst: Option<String>,
 }
 
 /// Why [`ReadAloud::say`] did not queue an item.
@@ -95,6 +104,8 @@ struct State {
     availability: ReadAloudAvailability,
     voices: Vec<Voice>,
     failed_at: Option<Instant>,
+    /// The key of the chat message being spoken.
+    speaking: Option<String>,
 }
 
 impl State {
@@ -111,6 +122,8 @@ impl State {
         ReadAloudStatus {
             availability: self.availability,
             silenced,
+            speaking: self.speaking.clone(),
+            waiting: self.queue.waiting_ids(),
         }
     }
 
@@ -158,6 +171,7 @@ impl ReadAloud {
                 availability: ReadAloudAvailability::Unknown,
                 voices: Vec::new(),
                 failed_at: None,
+                speaking: None,
             }),
             wake: Arc::new(Notify::new()),
             publish: Box::new(publish),
@@ -268,13 +282,18 @@ impl ReadAloud {
 
     /// Stops speaking and empties the queue; read aloud stays on (FR-22.36).
     pub fn stop_all(&self) {
-        self.state().queue.clear();
+        self.update(|state| state.queue.clear());
+        self.speech.stop();
+    }
+
+    /// Stops the item being spoken; the next one follows (FR-22.36).
+    pub fn skip(&self) {
         self.speech.stop();
     }
 
     /// A server disconnected: its waiting items go (FR-22.37).
     pub fn forget_server(&self, server: ServerId) {
-        self.state().queue.forget_server(server);
+        self.update(|state| state.queue.forget_server(server));
     }
 
     /// Queues one line, or says why it is not read.
@@ -312,6 +331,8 @@ impl ReadAloud {
                     sender: item.sender,
                     line,
                     arrived: now,
+                    id: item.id,
+                    burst: item.burst.map(|burst| text::line(&burst, &[])),
                 })
                 .map_err(NotRead::Dropped)?;
             if dropped.is_some() {
@@ -321,6 +342,8 @@ impl ReadAloud {
         });
         match result {
             Ok(()) => self.wake.notify_one(),
+            // A merged join still wakes the reader up: nothing new to speak, nothing lost.
+            Err(NotRead::Dropped(Dropped::Burst)) => {}
             Err(NotRead::Dropped(reason)) => {
                 tracing::debug!(?reason, "read-aloud item dropped");
             }
@@ -341,20 +364,25 @@ impl ReadAloud {
         self.wake.notify_one();
     }
 
-    /// The next utterance, or `None` when there is nothing to speak now.
+    /// The next utterance, or `None` when there is nothing to speak now. It also tells the UI
+    /// which message is spoken now, so the mark moves without a gap between two items.
     fn next(&self) -> Option<Utterance> {
-        let mut state = self.state();
-        if let Some(test) = state.test.take() {
-            return Some(state.utterance(test));
-        }
-        if !state.settings.enabled || state.status().silenced.is_some() {
-            return None;
-        }
-        let (item, too_old) = state.queue.next(Instant::now());
-        if too_old > 0 {
-            tracing::debug!(count = too_old, reason = ?Dropped::TooOld, "read-aloud items dropped");
-        }
-        item.map(|item| state.utterance(item.line))
+        self.update(|state| {
+            state.speaking = None;
+            if let Some(test) = state.test.take() {
+                return Some(state.utterance(test));
+            }
+            if !state.settings.enabled || state.status().silenced.is_some() {
+                return None;
+            }
+            let (item, too_old) = state.queue.next(Instant::now());
+            if too_old > 0 {
+                tracing::debug!(count = too_old, reason = ?Dropped::TooOld, "read-aloud items dropped");
+            }
+            let item = item?;
+            state.speaking = item.id;
+            Some(state.utterance(item.line))
+        })
     }
 
     fn finished(&self, outcome: Outcome) {
