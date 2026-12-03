@@ -177,7 +177,6 @@ impl Framer {
     }
 
     /// Adds little-endian mono f32 `bytes`, as PipeWire delivers them.
-    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     fn push_mono_le(&mut self, bytes: &[u8]) {
         for &sample in bytes.as_chunks::<4>().0 {
             self.push(f32::from_le_bytes(sample));
@@ -192,6 +191,22 @@ impl Framer {
 
     fn into_producer(self) -> EchoRefProducer {
         self.producer
+    }
+}
+
+/// The hand-over the platform captures run in their callbacks, on its own: for the test that
+/// proves it never touches the heap (FR-20.10).
+#[doc(hidden)]
+pub struct HandOver(Framer);
+
+impl HandOver {
+    pub fn new(producer: EchoRefProducer) -> Self {
+        Self(Framer::new(producer, Arc::new(Shared::default())))
+    }
+
+    /// What a capture callback does with one buffer of little-endian mono f32 samples.
+    pub fn push_mono_le(&mut self, bytes: &[u8]) {
+        self.0.push_mono_le(bytes);
     }
 }
 
