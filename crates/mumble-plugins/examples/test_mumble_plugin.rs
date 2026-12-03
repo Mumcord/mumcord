@@ -690,6 +690,10 @@ fn act() {
             (api.request_set_local_user_comment)(id, c, std::ptr::null()),
         );
 
+        // Mumcord allows ten "Act for me" requests per second; the settings below are a fresh
+        // second so that each answer is the setting's own.
+        std::thread::sleep(std::time::Duration::from_millis(1100));
+
         // The seven keys of upstream: the voice hold is a number, the rest are decimals.
         for key in abi::SK_AUDIO_INPUT_VOICE_HOLD..=abi::SK_AUDIO_OUTPUT_PA_MINIMUM_VOLUME {
             plain(&format!("getMumbleSetting_int:{key}"), -7i64, |out| {
@@ -727,6 +731,10 @@ fn act() {
         code(
             "setMumbleSetting_string:0",
             (api.set_mumble_setting_string)(id, 0, c"x".as_ptr()),
+        );
+        code(
+            "setMumbleSetting_double:4",
+            (api.set_mumble_setting_double)(id, abi::SK_AUDIO_OUTPUT_PA_MAXIMUM_DISTANCE, 40.0),
         );
         code(
             "setMumbleSetting_int:99",

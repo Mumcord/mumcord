@@ -295,7 +295,10 @@ impl Run {
         let picked = dir.join(format!("lib{PLUGIN}.so"));
         std::fs::copy(&fixtures.plugin, &picked).expect("copy the test plugin");
         let candidate = manager.inspect(&picked).await.expect("inspect");
-        let id = manager.install(&candidate.token).await.expect("install");
+        let id = manager
+            .install(&candidate.token, false)
+            .await
+            .expect("install");
         assert_eq!(id, PLUGIN);
         let run = Self {
             engine,

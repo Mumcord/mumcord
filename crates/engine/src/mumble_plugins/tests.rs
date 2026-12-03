@@ -9,6 +9,7 @@ use std::process::Command;
 use std::sync::OnceLock;
 use std::time::Instant;
 
+use mumcord_mumble_plugins::abi;
 use tempfile::TempDir;
 
 use super::*;
@@ -29,7 +30,21 @@ const MODE_API_2: &str = "api2";
 struct Fixtures {
     helper: PathBuf,
     plugin: PathBuf,
+    /// A plugin with only the mandatory functions.
+    minimal: PathBuf,
 }
+
+/// The phase B scripts: (tag, mode). Each tag has a result file of its own.
+const PHASE_B: [(&str, &str); 8] = [
+    ("quiet", "messages"),
+    ("bare", ""),
+    ("actions", "actions"),
+    ("messages", "messages"),
+    ("update", "update"),
+    ("positional", "positional"),
+    ("receive", ""),
+    ("keys", ""),
+];
 
 /// The helper program and the test plugin, built on demand: they belong to another package,
 /// so `cargo test -p mumcord-engine` does not build them by itself.
@@ -47,6 +62,8 @@ fn fixtures() -> &'static Fixtures {
                 "mumcord-mumble-plugin-host",
                 "--example",
                 "test_mumble_plugin",
+                "--example",
+                "minimal_mumble_plugin",
                 "--message-format=json",
             ])
             .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -70,7 +87,19 @@ fn fixtures() -> &'static Fixtures {
         let fixtures = Fixtures {
             helper: artifact("/mumcord-mumble-plugin-host"),
             plugin: artifact("libtest_mumble_plugin.so"),
+            minimal: artifact("libminimal_mumble_plugin.so"),
         };
+        for (tag, mode) in PHASE_B {
+            write_script(
+                &phase_b_script(&fixtures.helper, tag),
+                &format!(
+                    "MUMCORD_TEST_MUMBLE_PLUGIN_MODE='{mode}' \
+                     MUMCORD_TEST_MUMBLE_PLUGIN_RESULT='{}'",
+                    result_file(&fixtures.helper, tag).display()
+                ),
+                &fixtures.helper,
+            );
+        }
         // Written here, before any test starts a helper: a script that is still open for
         // writing while another thread forks cannot be executed ("text file busy").
         for mode in [
@@ -97,16 +126,28 @@ fn helper_script(helper: &Path, mode: Option<&str>) -> PathBuf {
 
 fn write_helper_script(helper: &Path, mode: Option<&str>) {
     let path = helper_script(helper, mode);
-    let script = format!(
-        "#!/bin/sh\nMUMCORD_TEST_MUMBLE_PLUGIN_MODE='{}' exec '{}' \"$@\"\n",
-        mode.unwrap_or_default(),
-        helper.display()
+    let env = format!(
+        "MUMCORD_TEST_MUMBLE_PLUGIN_MODE='{}'",
+        mode.unwrap_or_default()
     );
-    if std::fs::read_to_string(&path).is_ok_and(|existing| existing == script) {
+    write_script(&path, &env, helper);
+}
+
+fn phase_b_script(helper: &Path, tag: &str) -> PathBuf {
+    helper.with_file_name(format!("mumble-plugin-host-for-engine-tests-b-{tag}.sh"))
+}
+
+fn result_file(helper: &Path, tag: &str) -> PathBuf {
+    helper.with_file_name(format!("mumble-plugin-engine-tests-b-{tag}.result"))
+}
+
+fn write_script(path: &Path, env: &str, helper: &Path) {
+    let script = format!("#!/bin/sh\n{env} exec '{}' \"$@\"\n", helper.display());
+    if std::fs::read_to_string(path).is_ok_and(|existing| existing == script) {
         return;
     }
-    std::fs::write(&path, script).expect("write the helper script");
-    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755))
+    std::fs::write(path, script).expect("write the helper script");
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755))
         .expect("make the helper script executable");
 }
 
@@ -195,7 +236,10 @@ impl Bench {
 async fn install(manager: &MumblePluginManager, bench: &Bench, id: &str) {
     let candidate = manager.inspect(&bench.picked(id)).await.expect("inspect");
     assert_eq!(
-        manager.install(&candidate.token).await.expect("install"),
+        manager
+            .install(&candidate.token, false)
+            .await
+            .expect("install"),
         id
     );
 }
@@ -351,7 +395,7 @@ async fn while_the_switch_is_off_nothing_is_inspected_installed_or_started() {
     let candidate = late.inspect(&picked).await.expect("inspect");
     late.set_allowed(false).await;
     assert!(matches!(
-        late.install(&candidate.token).await,
+        late.install(&candidate.token, false).await,
         Err(MumblePluginError::NotAllowed)
     ));
     assert!(!bench.installed_file("beta").exists());
@@ -380,10 +424,13 @@ async fn an_installed_plugin_is_off_until_the_user_turns_it_on() {
     assert!(manager.list().await.expect("list").is_empty());
     assert!(!changes.has_changed().expect("the manager lives"));
 
-    manager.install(&candidate.token).await.expect("install");
+    manager
+        .install(&candidate.token, false)
+        .await
+        .expect("install");
     assert!(changes.has_changed().expect("the manager lives"));
     assert!(matches!(
-        manager.install(&candidate.token).await,
+        manager.install(&candidate.token, false).await,
         Err(MumblePluginError::UnknownToken)
     ));
     let alpha = view(&manager, "alpha").await;
@@ -407,7 +454,7 @@ async fn an_installed_plugin_is_off_until_the_user_turns_it_on() {
     );
     manager.cancel(&again.token);
     assert!(matches!(
-        manager.install(&again.token).await,
+        manager.install(&again.token, false).await,
         Err(MumblePluginError::UnknownToken)
     ));
 
@@ -418,11 +465,11 @@ async fn an_installed_plugin_is_off_until_the_user_turns_it_on() {
     }
     assert_eq!(lock(&manager.inner.state).pending.len(), MAX_PENDING);
     assert!(matches!(
-        manager.install(&tokens[0]).await,
+        manager.install(&tokens[0], false).await,
         Err(MumblePluginError::UnknownToken)
     ));
     manager
-        .install(&tokens[1])
+        .install(&tokens[1], false)
         .await
         .expect("install the second");
 
@@ -469,7 +516,7 @@ async fn an_enabled_plugin_runs_and_reports_itself() {
             .as_ref()
             .is_some_and(|old| old.version.is_some())
     );
-    manager.install(&update.token).await.expect("update");
+    manager.install(&update.token, false).await.expect("update");
     wait_gone(pid, SOON).await;
     let alpha = view(&manager, "alpha").await;
     assert_eq!(alpha.state, MumblePluginState::Off);
@@ -576,7 +623,10 @@ async fn a_changed_file_is_not_started_until_it_is_approved_again() {
     // Asking is not approving.
     assert_eq!(bench.record("alpha").sha256, approved);
 
-    manager.install(&candidate.token).await.expect("approve");
+    manager
+        .install(&candidate.token, false)
+        .await
+        .expect("approve");
     assert_eq!(bench.record("alpha").sha256, candidate.sha256);
     let alpha = view(&manager, "alpha").await;
     assert_eq!(alpha.state, MumblePluginState::Off);
@@ -769,4 +819,398 @@ async fn a_crash_of_one_plugin_leaves_the_other_running() {
         view(&manager, "alpha").await.state,
         MumblePluginState::StoppedAfterCrash
     );
+}
+
+// Phase B (FR-19.40 … FR-19.57), through the real helper and the test plugin.
+
+/// Stands in for the connected servers: connection 1 with the users 1 (the local user) and 2,
+/// and records what the plugins asked Mumcord to do.
+#[derive(Default)]
+struct Recorder {
+    acted: Mutex<Vec<ApiRequest>>,
+}
+
+impl MumbleApiSource for Recorder {
+    fn answer(&self, _plugin_id: &str, request: ApiRequest) -> ApiResponse {
+        match request {
+            ApiRequest::GetActiveServerConnection => ApiResponse::Connection(1),
+            ApiRequest::GetAllUsers { .. } => ApiResponse::Users(vec![1, 2]),
+            ApiRequest::GetLocalUserId { .. } => ApiResponse::User(1),
+            _ => ApiResponse::Error(ApiError::Generic),
+        }
+    }
+
+    fn with_connections(&self, greet: &mut dyn FnMut(&[i32])) {
+        greet(&[1]);
+    }
+
+    fn act(&self, _plugin_id: &str, request: ApiRequest) -> ApiResponse {
+        let response = match &request {
+            ApiRequest::GetMumbleSetting { .. } => ApiResponse::Double(0.5),
+            _ => ApiResponse::Ok,
+        };
+        lock(&self.acted).push(request);
+        response
+    }
+
+    fn connection_of_server(&self, _server_id: mumcord_store::ServerId) -> Option<i32> {
+        Some(1)
+    }
+}
+
+impl Recorder {
+    fn acted(&self) -> Vec<ApiRequest> {
+        lock(&self.acted).clone()
+    }
+}
+
+impl Bench {
+    fn phase_b(&self, tag: &str, recorder: &Arc<Recorder>) -> MumblePluginManager {
+        let _ = std::fs::remove_file(result_file(&fixtures().helper, tag));
+        let config = MumblePluginsConfig {
+            helper: Some(phase_b_script(&fixtures().helper, tag)),
+            ..MumblePluginsConfig::new(self.dir.path(), false)
+        };
+        MumblePluginManager::new(
+            self.store.clone(),
+            Runtime::current(),
+            config,
+            recorder.clone(),
+        )
+        .expect("manager")
+    }
+}
+
+/// The lines of a phase B result file.
+fn results(tag: &str) -> Vec<String> {
+    std::fs::read_to_string(result_file(&fixtures().helper, tag))
+        .unwrap_or_default()
+        .lines()
+        .map(str::to_owned)
+        .collect()
+}
+
+/// Waits for a result line that starts with `start`.
+async fn wait_for_line(tag: &str, start: &str) -> String {
+    let started = Instant::now();
+    loop {
+        if let Some(line) = results(tag).into_iter().find(|l| l.starts_with(start)) {
+            return line;
+        }
+        assert!(
+            started.elapsed() < WAIT,
+            "no `{start}` in {:?}",
+            results(tag)
+        );
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+}
+
+/// The error code the test plugin recorded for an API call (`api <name> <code> …`).
+fn code_of(tag: &str, name: &str) -> i32 {
+    results(tag)
+        .iter()
+        .find_map(|line| {
+            let mut parts = line.split_whitespace();
+            (parts.next() == Some("api") && parts.next() == Some(name))
+                .then(|| parts.next().and_then(|code| code.parse().ok()))
+                .flatten()
+        })
+        .unwrap_or_else(|| panic!("no answer for {name} in {:?}", results(tag)))
+}
+
+fn is_action(request: &ApiRequest) -> bool {
+    !matches!(
+        request,
+        ApiRequest::GetMumbleSetting { .. } | ApiRequest::PlaySample { .. }
+    )
+}
+
+const ACTIONS: [&str; 7] = [
+    "requestLocalUserTransmissionMode",
+    "requestUserMove",
+    "requestMicrophoneActivationOverwrite",
+    "requestLocalMute",
+    "requestLocalUserMute",
+    "requestLocalUserDeaf",
+    "requestSetLocalUserComment",
+];
+
+#[tokio::test(flavor = "multi_thread")]
+async fn actions_need_act_for_me_and_reach_the_engine() {
+    let bench = Bench::new(true);
+    let recorder = Arc::new(Recorder::default());
+    let manager = bench.phase_b("actions", &recorder);
+    install_and_run(&manager, &bench, "actor").await;
+    assert_eq!(
+        view(&manager, "actor").await.permissions,
+        MumblePluginPermissions::default()
+    );
+    wait_for_line("actions", "api playSample:null").await;
+    for name in ACTIONS.iter().chain(&["setMumbleSetting_double:4"]) {
+        assert_eq!(code_of("actions", name), abi::EC_GENERIC_ERROR, "{name}");
+    }
+    // Reading settings and playing a sample need no switch.
+    assert!(recorder.acted().iter().all(|request| !is_action(request)));
+    assert_eq!(code_of("actions", "getMumbleSetting_double:2"), abi::EC_OK);
+
+    manager
+        .set_permission("actor", MumblePluginPermission::Act, true)
+        .await
+        .expect("switch on");
+    assert!(view(&manager, "actor").await.permissions.act);
+    manager.set_enabled("actor", false).await.expect("stop");
+    let _ = std::fs::remove_file(result_file(&fixtures().helper, "actions"));
+    manager.set_enabled("actor", true).await.expect("start");
+    wait_for_line("actions", "api playSample:null").await;
+    for name in ACTIONS {
+        assert_eq!(code_of("actions", name), abi::EC_OK, "{name}");
+    }
+    assert_eq!(code_of("actions", "setMumbleSetting_double:4"), abi::EC_OK);
+    let acted = recorder.acted();
+    assert!(acted.contains(&ApiRequest::RequestLocalUserMute { muted: true }));
+    assert!(acted.contains(&ApiRequest::RequestUserMove {
+        connection: 1,
+        user: 1,
+        channel: 5,
+        password: Some("secret".into()),
+    }));
+    assert!(acted.iter().any(|request| matches!(
+        request,
+        ApiRequest::SetMumbleSetting {
+            key: abi::SK_AUDIO_OUTPUT_PA_MAXIMUM_DISTANCE,
+            ..
+        }
+    )));
+    assert_eq!(manager.helper_crashes(), 0);
+}
+
+#[test]
+fn actions_beyond_ten_per_second_are_refused() {
+    let limit = RateLimit::new(gate::ACTIONS_PER_SECOND, gate::ACTIONS_PER_SECOND);
+    let now = Instant::now();
+    assert_eq!((0..11).filter(|_| limit.allow(now)).count(), 10);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn plugin_data_needs_its_switch_keeps_mumcord_ids_and_is_limited() {
+    let bench = Bench::new(true);
+    let recorder = Arc::new(Recorder::default());
+    let manager = bench.phase_b("messages", &recorder);
+    install(&manager, &bench, "sender").await;
+    manager
+        .set_permission("sender", MumblePluginPermission::Messages, true)
+        .await
+        .expect("switch on");
+    manager.set_enabled("sender", true).await.expect("start");
+    wait_for_line("messages", "api sendData:flood").await;
+
+    assert_eq!(code_of("messages", "sendData"), abi::EC_OK);
+    assert_eq!(
+        code_of("messages", "sendData:mumcord"),
+        abi::EC_GENERIC_ERROR
+    );
+    assert_eq!(
+        code_of("messages", "sendData:MUMCORD"),
+        abi::EC_GENERIC_ERROR
+    );
+    assert_eq!(
+        code_of("messages", "sendData:oversized"),
+        abi::EC_DATA_TOO_BIG
+    );
+    assert_eq!(
+        code_of("messages", "sendData:longID"),
+        abi::EC_DATA_ID_TOO_LONG
+    );
+    let sent: Vec<String> = recorder
+        .acted()
+        .into_iter()
+        .filter_map(|request| match request {
+            ApiRequest::SendData { data_id, .. } => Some(data_id),
+            _ => None,
+        })
+        .collect();
+    assert!(
+        sent.iter()
+            .all(|id| !id.to_ascii_lowercase().starts_with("mumcord."))
+    );
+    // A burst of five, the first of them the plain message: four of the flood got through.
+    assert_eq!(sent.len(), 5, "{sent:?}");
+    assert_eq!(sent.iter().filter(|id| *id == "test.flood").count(), 4);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn plugin_data_is_not_sent_without_its_switch() {
+    let bench = Bench::new(true);
+    let recorder = Arc::new(Recorder::default());
+    let manager = bench.phase_b("quiet", &recorder);
+    install_and_run(&manager, &bench, "quiet").await;
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    assert!(
+        recorder
+            .acted()
+            .iter()
+            .all(|request| !matches!(request, ApiRequest::SendData { .. }))
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn received_data_reaches_plugins_with_the_switch_but_never_mumcord_ids() {
+    let bench = Bench::new(true);
+    let recorder = Arc::new(Recorder::default());
+    let manager = bench.phase_b("receive", &recorder);
+    install_and_run(&manager, &bench, "listener").await;
+    let server: mumcord_store::ServerId = 1;
+    manager
+        .inner
+        .deliver_data(server, 2, "test.off".into(), b"x".to_vec());
+    manager
+        .set_permission("listener", MumblePluginPermission::Messages, true)
+        .await
+        .expect("switch on");
+    for id in [
+        "mumcord.hello",
+        "MUMCORD.p.dice",
+        " mumcord.screen",
+        "test.chat",
+    ] {
+        manager
+            .inner
+            .deliver_data(server, 2, id.into(), b"hi".to_vec());
+    }
+    let line = wait_for_line("receive", "event onReceiveData").await;
+    assert_eq!(line, "event onReceiveData 1 2 test.chat hi");
+    let received: Vec<String> = results("receive")
+        .into_iter()
+        .filter(|l| l.starts_with("event onReceiveData"))
+        .collect();
+    assert_eq!(received.len(), 1, "{received:?}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn key_events_need_the_switch_and_stop_at_password_fields() {
+    let bench = Bench::new(true);
+    let recorder = Arc::new(Recorder::default());
+    let manager = bench.phase_b("keys", &recorder);
+    install_and_run(&manager, &bench, "keys").await;
+    manager.key_event(65, true);
+    manager
+        .set_permission("keys", MumblePluginPermission::Keyboard, true)
+        .await
+        .expect("switch on");
+    manager.set_password_focus(true);
+    manager.key_event(66, true);
+    manager.set_password_focus(false);
+    manager.key_event(67, true);
+    manager.key_event(67, false);
+    wait_for_line("keys", "event onKeyEvent 67 false").await;
+    let keys: Vec<String> = results("keys")
+        .into_iter()
+        .filter(|l| l.starts_with("event onKeyEvent"))
+        .collect();
+    assert_eq!(
+        keys,
+        ["event onKeyEvent 67 true", "event onKeyEvent 67 false"]
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_reported_update_is_shown_as_an_address_only() {
+    let bench = Bench::new(true);
+    let recorder = Arc::new(Recorder::default());
+    let manager = bench.phase_b("update", &recorder);
+    install_and_run(&manager, &bench, "updater").await;
+    let started = Instant::now();
+    while view(&manager, "updater").await.update_url.is_none() {
+        assert!(started.elapsed() < WAIT, "no update reported");
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert_eq!(
+        view(&manager, "updater").await.update_url.as_deref(),
+        Some("https://example.invalid/plugin-update")
+    );
+    wait_for_line("update", "call getUpdateDownloadURL").await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn positions_come_only_with_the_switch_and_while_asked_for() {
+    let bench = Bench::new(true);
+    let recorder = Arc::new(Recorder::default());
+    let manager = bench.phase_b("positional", &recorder);
+    // The game the test plugin looks for: a copy of `sleep` under its name.
+    let game = bench.dir.path().join("mumcord-test-game");
+    std::fs::copy("/bin/sleep", &game).expect("copy sleep");
+    let mut running = Command::new(&game)
+        .arg("60")
+        .spawn()
+        .expect("start the game");
+    install_and_run(&manager, &bench, "gamer").await;
+    let mut source = manager.position_source();
+    let fetch_for = |source: &mut Box<dyn mumcord_positional::PositionSource>, limit| {
+        let started = Instant::now();
+        loop {
+            if let Some(fetch) = source.fetch(Instant::now()) {
+                return Some(fetch);
+            }
+            if started.elapsed() > limit {
+                return None;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    };
+    let mut off = manager.position_source();
+    assert!(tokio::task::block_in_place(|| fetch_for(&mut off, Duration::from_secs(1))).is_none());
+    manager
+        .set_permission("gamer", MumblePluginPermission::Positional, true)
+        .await
+        .expect("switch on");
+    let fetch = tokio::task::block_in_place(|| fetch_for(&mut source, WAIT)).expect("positions");
+    assert_eq!(fetch.data.context, b"mumcord-test:test-context");
+    assert!(view(&manager, "gamer").await.delivering_positions);
+    drop(source);
+    assert!(!view(&manager, "gamer").await.delivering_positions);
+    let _ = running.kill();
+    let _ = running.wait();
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_plugin_without_the_optional_functions_keeps_running() {
+    let bench = Bench::new(true);
+    let recorder = Arc::new(Recorder::default());
+    let manager = bench.phase_b("bare", &recorder);
+    let picked = bench.dir.path().join("libbare.so");
+    std::fs::copy(&fixtures().minimal, &picked).expect("copy");
+    let candidate = manager.inspect(&picked).await.expect("inspect");
+    manager
+        .install(&candidate.token, false)
+        .await
+        .expect("install");
+    for permission in [
+        MumblePluginPermission::Act,
+        MumblePluginPermission::Messages,
+        MumblePluginPermission::Keyboard,
+        MumblePluginPermission::Positional,
+    ] {
+        manager
+            .set_permission("bare", permission, true)
+            .await
+            .expect("switch on");
+    }
+    manager.set_enabled("bare", true).await.expect("start");
+    wait_for_state(&manager, "bare", MumblePluginState::Running).await;
+    manager.key_event(65, true);
+    manager
+        .inner
+        .deliver_data(1, 2, "test.chat".into(), b"hi".to_vec());
+    let mut source = manager.position_source();
+    for _ in 0..20 {
+        assert!(source.fetch(Instant::now()).is_none());
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    let bare = view(&manager, "bare").await;
+    assert_eq!(bare.state, MumblePluginState::Running);
+    assert_eq!(bare.update_url, None);
+    assert!(!bare.delivering_positions);
+    assert_eq!(manager.helper_crashes(), 0);
 }
