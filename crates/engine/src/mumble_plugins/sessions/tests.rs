@@ -116,6 +116,42 @@ impl Bench {
     }
 }
 
+/// What a plugin is told when `server()` finishes its sync as `connection`, in the order
+/// upstream's header documents: channels but the root, then everyone there, then the sync.
+fn announced(connection: i32) -> Vec<PluginEvent> {
+    let channel = |channel| {
+        [
+            PluginEvent::ChannelAdded {
+                connection,
+                channel,
+            },
+            PluginEvent::ChannelRenamed {
+                connection,
+                channel,
+            },
+        ]
+    };
+    let person = |user, new_channel| {
+        [
+            PluginEvent::UserAdded { connection, user },
+            PluginEvent::ChannelEntered {
+                connection,
+                user,
+                previous_channel: None,
+                new_channel,
+            },
+        ]
+    };
+    [PluginEvent::ServerConnected { connection }]
+        .into_iter()
+        .chain(channel(1))
+        .chain(channel(5))
+        .chain(person(1, 1))
+        .chain(person(2, 5))
+        .chain([PluginEvent::ServerSynchronized { connection }])
+        .collect()
+}
+
 fn error(error: ApiError) -> ApiResponse {
     ApiResponse::Error(error)
 }
@@ -123,13 +159,7 @@ fn error(error: ApiError) -> ApiResponse {
 #[test]
 fn a_synchronised_server_is_announced_and_its_end_too() {
     let bench = Bench::new();
-    assert_eq!(
-        bench.take(),
-        [
-            PluginEvent::ServerConnected { connection: 1 },
-            PluginEvent::ServerSynchronized { connection: 1 },
-        ]
-    );
+    assert_eq!(bench.take(), announced(1));
     // Still connected: nothing to tell.
     bench.observe(EngineEvent::StateChanged(ConnState::Connected {
         server_id: SERVER,
@@ -160,13 +190,7 @@ fn a_synchronised_server_is_announced_and_its_end_too() {
     );
     // The reconnect is a new connection with a new id.
     bench.connect(SERVER);
-    assert_eq!(
-        bench.take(),
-        [
-            PluginEvent::ServerConnected { connection: 2 },
-            PluginEvent::ServerSynchronized { connection: 2 },
-        ]
-    );
+    assert_eq!(bench.take(), announced(2));
 }
 
 #[test]
@@ -294,6 +318,11 @@ fn channels_are_added_renamed_and_removed() {
         bench.take(),
         [
             PluginEvent::ChannelAdded {
+                connection: 1,
+                channel: 9
+            },
+            // Its first name counts as a rename upstream.
+            PluginEvent::ChannelRenamed {
                 connection: 1,
                 channel: 9
             },

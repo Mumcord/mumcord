@@ -28,16 +28,27 @@
 //! # Order of events
 //!
 //! Lock order: `core` → registry → the manager's state. Events are queued for the plugins
-//! while the registry is locked, so every plugin sees them in the order the registry changed,
-//! and a plugin that starts while servers are connected is told `mumble_onServerConnected` and
-//! `mumble_onServerSynchronized` for each of them (as upstream does for a plugin loaded while
-//! connected) without missing or doubling a connection that comes or goes at that moment.
+//! while the registry is locked, so every plugin sees them in the order the registry changed.
 //!
-//! A server is announced with those two events once its sync is complete; the people and
-//! channels already there are not announced one by one, the plugin asks for them. After that:
-//! a person who joins is `mumble_onUserAdded` then `mumble_onChannelEntered` (no previous
-//! channel), a move is `mumble_onChannelExited` then `mumble_onChannelEntered`, a person who
-//! leaves is `mumble_onChannelExited` then `mumble_onUserRemoved`.
+//! The order follows what upstream's `MumblePlugin.h` documents. A server whose sync is
+//! complete is announced as upstream's client builds it up while it connects:
+//! `mumble_onServerConnected`, then `mumble_onChannelAdded` and `mumble_onChannelRenamed` for
+//! every channel but the root (giving a new channel its name counts as renaming), then
+//! `mumble_onUserAdded` and `mumble_onChannelEntered` (no previous channel) for every person
+//! already there, the local user included, and last `mumble_onServerSynchronized`. Upstream
+//! puts each person into the root channel first and moves them from there; that detour is an
+//! effect of how its user model is built, not something the header documents, and is left out.
+//!
+//! After that: a person who joins is `mumble_onUserAdded` then `mumble_onChannelEntered` (no
+//! previous channel), a move is `mumble_onChannelExited` then `mumble_onChannelEntered`, a
+//! person who leaves is `mumble_onChannelExited` then `mumble_onUserRemoved`, a new channel is
+//! `mumble_onChannelAdded` then `mumble_onChannelRenamed`.
+//!
+//! A plugin that starts while servers are connected is told only `mumble_onServerConnected`
+//! and `mumble_onServerSynchronized` for each of them, without missing or doubling a
+//! connection that comes or goes at that moment. Upstream tells a plugin loaded while
+//! connected nothing at all, so its plugins ask for the people and channels themselves in
+//! that case; the two events only save them from having to ask whether a server is there.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -53,6 +64,9 @@ use crate::voice::VoiceShared;
 
 #[cfg(test)]
 mod tests;
+
+/// The root channel, which every server has and which is therefore never announced as added.
+const ROOT_CHANNEL: u32 = 0;
 
 /// The engine's access to one synchronised server.
 pub(crate) trait ServerLink: Send + Sync + 'static {
@@ -198,13 +212,27 @@ impl Sessions {
     ) {
         // Read before the registry is locked: the two locks are never held together.
         let mut channel_names = HashMap::new();
+        let mut people = Vec::new();
         link.read(&mut |state| {
             channel_names = state
                 .channels
                 .values()
                 .map(|channel| (channel.id, channel.name.clone()))
                 .collect();
+            people = state
+                .users
+                .values()
+                .map(|user| (user.session, user.channel_id))
+                .collect();
         });
+        // By id, so that every plugin and every run sees the same order.
+        let mut channels: Vec<i32> = channel_names
+            .keys()
+            .filter(|id| **id != ROOT_CHANNEL)
+            .filter_map(|id| channel_id(*id))
+            .collect();
+        channels.sort_unstable();
+        people.sort_unstable();
         self.change(|state, events| {
             end(state, server_id, events);
             state.last_connection = state.last_connection.saturating_add(1);
@@ -223,6 +251,12 @@ impl Sessions {
             );
             tracing::debug!(connection, "server connection offered to Mumble plugins");
             events.push(PluginEvent::ServerConnected { connection });
+            for channel in channels {
+                events.extend(channel_added(connection, channel));
+            }
+            for (user, channel) in people {
+                events.extend(user_added(connection, user, channel));
+            }
             events.push(PluginEvent::ServerSynchronized { connection });
         });
     }
@@ -293,20 +327,23 @@ impl Sessions {
                 return;
             };
             match previous.map(channel_id) {
-                None => events.push(PluginEvent::UserAdded { connection, user }),
-                Some(Some(channel)) => events.push(PluginEvent::ChannelExited {
-                    connection,
-                    user,
-                    channel,
-                }),
-                Some(None) => {}
+                None => events.extend(user_added(connection, user, change.user.channel_id)),
+                Some(previous) => {
+                    if let Some(channel) = previous {
+                        events.push(PluginEvent::ChannelExited {
+                            connection,
+                            user,
+                            channel,
+                        });
+                    }
+                    events.push(PluginEvent::ChannelEntered {
+                        connection,
+                        user,
+                        previous_channel: previous,
+                        new_channel,
+                    });
+                }
             }
-            events.push(PluginEvent::ChannelEntered {
-                connection,
-                user,
-                previous_channel: previous.and_then(channel_id),
-                new_channel,
-            });
         });
     }
 
@@ -347,17 +384,14 @@ impl Sessions {
             let Some(channel) = channel_id(channel.id) else {
                 return;
             };
-            events.push(if added {
-                PluginEvent::ChannelAdded {
-                    connection,
-                    channel,
-                }
+            if added {
+                events.extend(channel_added(connection, channel));
             } else {
-                PluginEvent::ChannelRenamed {
+                events.push(PluginEvent::ChannelRenamed {
                     connection,
                     channel,
-                }
-            });
+                });
+            }
         });
     }
 
@@ -432,6 +466,33 @@ fn end(state: &mut State, server_id: ServerId, events: &mut Vec<PluginEvent>) {
         tracing::debug!(connection, "server connection of Mumble plugins ended");
         events.push(PluginEvent::ServerDisconnected { connection });
     }
+}
+
+/// A channel the plugins have not heard of. Upstream's header counts giving a new channel its
+/// name as renaming it, so both events are due.
+fn channel_added(connection: i32, channel: i32) -> [PluginEvent; 2] {
+    [
+        PluginEvent::ChannelAdded {
+            connection,
+            channel,
+        },
+        PluginEvent::ChannelRenamed {
+            connection,
+            channel,
+        },
+    ]
+}
+
+/// A person the plugins have not heard of, in `channel`: one who joins, or one who is there
+/// when the local user connects. A channel beyond the plugin interface's ids is not entered.
+fn user_added(connection: i32, user: u32, channel: u32) -> impl Iterator<Item = PluginEvent> {
+    let entered = channel_id(channel).map(|new_channel| PluginEvent::ChannelEntered {
+        connection,
+        user,
+        previous_channel: None,
+        new_channel,
+    });
+    std::iter::once(PluginEvent::UserAdded { connection, user }).chain(entered)
 }
 
 /// The plugin interface counts channels in `int`; a server id beyond that has no plugin id.

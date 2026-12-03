@@ -775,8 +775,9 @@ impl Inner {
             .count()
     }
 
-    /// Tells a plugin that just started which servers are connected, as upstream does for a
-    /// plugin loaded while connected. Runs once per start, as soon as the plugin is running
+    /// Tells a plugin that just started which servers are connected. Upstream tells a plugin
+    /// loaded while connected nothing, so the people and channels are not announced here
+    /// either (see `sessions`). Runs once per start, as soon as the plugin is running
     /// and its helper is at hand, whichever comes last.
     fn greet(&self, id: &str, generation: u64) {
         self.api.with_connections(&mut |connections| {

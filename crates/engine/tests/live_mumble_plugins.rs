@@ -753,8 +753,31 @@ async fn a_plugin_sees_the_events_and_the_state_of_the_server() {
     run.result.wait("event onServerDisconnected 1").await;
 
     // AC-19.6: the events in the order things happened.
-    let mut expected = vec![
-        "onServerConnected 1".to_owned(),
+    // Connecting announces what is already there as upstream's header documents it: every
+    // channel but the root (its first name counts as a rename), then everyone on the server.
+    let mut expected = vec!["onServerConnected 1".to_owned()];
+    let mut channels_at_sync: Vec<u32> = snapshot
+        .channels
+        .iter()
+        .map(|c| c.id)
+        .filter(|id| *id != root)
+        .collect();
+    channels_at_sync.sort_unstable();
+    for id in channels_at_sync {
+        expected.push(format!("onChannelAdded 1 {id}"));
+        expected.push(format!("onChannelRenamed 1 {id}"));
+    }
+    let mut users_at_sync: Vec<(u32, u32)> = snapshot
+        .users
+        .iter()
+        .map(|u| (u.session, u.channel_id))
+        .collect();
+    users_at_sync.sort_unstable();
+    for (session, channel) in users_at_sync {
+        expected.push(format!("onUserAdded 1 {session}"));
+        expected.push(format!("onChannelEntered 1 {session} -1 {channel}"));
+    }
+    expected.extend([
         "onServerSynchronized 1".to_owned(),
         format!("onChannelExited 1 {me} {root}"),
         format!("onChannelEntered 1 {me} {root} {raid}"),
@@ -764,7 +787,7 @@ async fn a_plugin_sees_the_events_and_the_state_of_the_server() {
         format!("onChannelEntered 1 {bob_session} {root} {raid}"),
         format!("onUserAdded 1 {admin_session}"),
         format!("onChannelEntered 1 {admin_session} -1 {root}"),
-    ];
+    ]);
     expected.extend(
         leftovers
             .iter()
@@ -772,7 +795,9 @@ async fn a_plugin_sees_the_events_and_the_state_of_the_server() {
     );
     expected.extend([
         format!("onChannelAdded 1 {temp}"),
+        format!("onChannelRenamed 1 {temp}"),
         format!("onChannelAdded 1 {nowhere}"),
+        format!("onChannelRenamed 1 {nowhere}"),
         format!("onChannelRenamed 1 {temp}"),
         format!("onChannelRemoved 1 {temp}"),
     ]);
