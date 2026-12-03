@@ -235,6 +235,16 @@ fn trigger(app: &AppHandle, action: &HotkeyAction) {
         HotkeyAction::OpenQuickSettings | HotkeyAction::OpenPositionalViewer => {
             crate::window::show(app);
         }
+        // The first recording shows the consent notice instead, which must be seen (FR-26.33).
+        HotkeyAction::ToggleRecording => {
+            let engine = app.state::<mumcord_engine::Engine>();
+            let notice_pending = engine
+                .settings()
+                .is_ok_and(|s| !s.recording_notice_confirmed);
+            if notice_pending && engine.recording_status().is_none() {
+                crate::window::show(app);
+            }
+        }
         _ => {}
     }
     let event = HotkeyPressed {

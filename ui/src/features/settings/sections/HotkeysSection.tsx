@@ -50,6 +50,7 @@ const AFTER_CHANNELS: readonly FixedKind[] = [
   "openPositionalViewer",
   "openQuickSettings",
   "openMumcord",
+  "toggleRecording",
 ];
 
 /** Takes the key from a whisper target (#67); the target itself stays. */

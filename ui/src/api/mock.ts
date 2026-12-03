@@ -536,6 +536,10 @@ const DEFAULT_SETTINGS: Settings = {
   remoteControlMicrophone: false,
   remoteTalkLimitSecs: 120,
   remoteControlNotice: true,
+  recordingFormat: "opus",
+  recordingFolder: null,
+  recordingAskBeforeStart: true,
+  recordingNoticeConfirmed: false,
 };
 
 /** Fictional titles and covers for the demo party's videos (issue #163). */
@@ -1828,6 +1832,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     emit("cameraRoomChanged", { view });
   }
 
+  let recordingTimer = 0;
   function emit<K extends EventName>(event: K, payload: EventPayloads[K]): void {
     dispatch(event, payload);
     if (
@@ -4811,6 +4816,43 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     filesCancel: () => Promise.resolve(undefined),
     filesSaveFolder: () => Promise.resolve("~/Downloads/Mumcord"),
     filesSaveFolderChoose: () => Promise.resolve(null),
+    recordingFolder: () => Promise.resolve("~/Music/Mumcord recordings"),
+    recordingFolderChoose: () => Promise.resolve(null),
+    recordingFolderReset: () => Promise.resolve("~/Music/Mumcord recordings"),
+    recordingStart: () => {
+      // The mock records nothing; it only runs the strip's clock (spec 26).
+      const started = Date.now();
+      const tick = () => {
+        emit("recordingChanged", {
+          status: {
+            elapsedMs: Date.now() - started,
+            bytes: 0,
+            slowDisk: false,
+            reconnecting: false,
+          },
+        });
+      };
+      recordingTimer = window.setInterval(tick, 1000);
+      tick();
+      return Promise.resolve({ Ok: null });
+    },
+    recordingStop: () => {
+      window.clearInterval(recordingTimer);
+      emit("recordingChanged", { status: null });
+      emit("recordingSaved", {
+        end: { kind: "stopped" },
+        folderName: "Mumcord Test",
+        channel: "Lobby",
+        durationMs: 2_530_000,
+        bytes: 39_845_888,
+        files: 1,
+        lostAudio: false,
+      });
+      return Promise.resolve(null);
+    },
+    recordingStatus: () => Promise.resolve(null),
+    recordingRepair: () => Promise.resolve([]),
+    recordingOpenFolder: () => Promise.resolve(null),
     filesOpen: () => Promise.resolve(null),
     filesOpenFolder: () => Promise.resolve(null),
     banListOpen: (serverId) => {

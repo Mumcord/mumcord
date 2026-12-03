@@ -3,6 +3,7 @@
  * The "now playing" note (FR-1.58) and "now gaming" controller (FR-1.59) carry their own labels.
  */
 import { useT } from "../../i18n/useT";
+import { useIsRecording } from "../recording/recordingStore";
 import type { User } from "../../api";
 import { trackLabel } from "../nowplaying/progress";
 import { useNowPlaying } from "../nowplaying/nowPlayingStore";
@@ -110,6 +111,7 @@ export function VoiceStateIcon({ state }: { state: VoiceState }) {
  */
 export function StatusIcons({ user, listener = false }: { user: User; listener?: boolean }) {
   const t = useT("channels");
+  const recording = useIsRecording(user);
   if (listener) {
     return (
       <span className="person-icons">
@@ -130,7 +132,7 @@ export function StatusIcons({ user, listener = false }: { user: User; listener?:
       {user.prioritySpeaker && (
         <Icon name="star" variant="priority" tip={t("statusTip.prioritySpeaker")} />
       )}
-      {user.recording && <RecMark tip={t("statusTip.recording")} text={t("recMark")} />}
+      {recording && <RecMark tip={t("statusTip.recording")} text={t("recMark")} />}
       {user.localMute && (
         <Icon name="volume-x" variant="local-muted" tip={t("statusTip.localMuted")} />
       )}

@@ -12,6 +12,7 @@ import { announce } from "../../a11y";
 import { i18n } from "../../i18n";
 import { togglePositionalViewer } from "../positional/viewerStore";
 import { triggerUiHotkey } from "./hotkeyBus";
+import { toggleRecording } from "../recording/recordingActions";
 
 /** A server and a channel on it. */
 interface VoicePlace {
@@ -131,6 +132,11 @@ export async function runHotkey(action: HotkeyAction): Promise<void> {
       return;
     case "openMumcord":
       // The engine brings the window to the front itself; in the window it is already there.
+      return;
+    case "toggleRecording":
+      // Starts with the saved defaults, never the dialog; the first start shows the consent
+      // notice instead, and the app brings the window to the front for it (FR-26.33).
+      await toggleRecording("hotkey");
       return;
   }
 }
