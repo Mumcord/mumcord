@@ -65,6 +65,7 @@ fn fitting(call: &PluginCall) -> Option<CallResult> {
             available: false,
             url: None,
         }),
+        PluginCall::StartAudio { .. } => Some(CallResult::Audio { lanes: 0 }),
         _ => None,
     }
 }

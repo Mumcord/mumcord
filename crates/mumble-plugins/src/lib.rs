@@ -9,10 +9,14 @@
 //! the interface for the engine: it starts ([`spawn`]), watches and ends the helper and
 //! speaks [`protocol`] with it.
 //!
+//! [`audio`] hands audio to a plugin's audio callbacks in its helper without ever making
+//! Mumcord's audio threads wait (phase C).
+//!
 //! [`install`] is the install store: it reads a plugin file ([`bundle`], [`inspect`]) without
 //! running anything of it and keeps the approved libraries in Mumcord's own folder.
 
 pub mod abi;
+pub mod audio;
 pub mod bundle;
 mod error;
 pub mod helper;

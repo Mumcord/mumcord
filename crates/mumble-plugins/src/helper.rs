@@ -1,10 +1,12 @@
 //! The helper program `mumcord-mumble-plugin-host`: loads exactly one Mumble plugin and
 //! translates between its C interface and the message protocol (spec 19, section 8.2).
 //!
-//! The helper holds no Mumcord state and no network code. It has two threads of its own:
+//! The helper holds no Mumcord state and no network code. It has these threads:
 //!
 //! - the **plugin main thread** (the thread [`run`] is called on) makes every call into the
 //!   plugin, one at a time, in the order Mumcord sent them (FR-19.30);
+//! - the **audio thread** runs only while the plugin has "Audio access" and calls its audio
+//!   callbacks, as upstream does from its audio threads ([`crate::audio`]);
 //! - the **reader** receives Mumcord's messages. It answers pings itself, so Mumcord can tell
 //!   a hung plugin from a dead helper, and it ends the process the moment the channel closes,
 //!   even while a plugin call hangs: a helper never outlives Mumcord.
@@ -29,6 +31,7 @@ use crate::abi::{
     self, ChannelId, ConnectionId, ErrorCode, MumbleApi, PluginId, SettingsKey, StringWrapper,
     UserId, symbols,
 };
+use crate::audio::serve::{AudioThread, Callbacks};
 use crate::protocol::{
     ApiRequest, ApiResponse, CallResult, HelperMessage, HostMessage, MAX_DATA_BYTES,
     MAX_DATA_ID_BYTES, MAX_DATA_USERS, MAX_HELPER_TEXT, MAX_HOST_FRAME, MAX_POSITIONAL_CONTEXT,
@@ -1097,8 +1100,13 @@ fn deliver(library: &Library, event: PluginEvent) {
     }
 }
 
-/// Makes one plugin call and returns its result, if the call has one.
-fn perform(library: &Library, call: PluginCall) -> Option<CallResult> {
+/// Makes one plugin call and returns its result, if the call has one. `audio` is the audio
+/// thread, if it runs.
+fn perform(
+    library: &Library,
+    call: PluginCall,
+    audio: &mut Option<AudioThread>,
+) -> Option<CallResult> {
     match call {
         PluginCall::Event(event) => deliver(library, event),
         PluginCall::DeactivateFeatures { features } => deactivate_features(library, features),
@@ -1136,8 +1144,37 @@ fn perform(library: &Library, call: PluginCall) -> Option<CallResult> {
             }
         }
         PluginCall::CheckUpdate => return Some(check_update(library)),
+        PluginCall::StartAudio { path } => return Some(start_audio(library, &path, audio)),
+        // Waits for the callback that runs right now, if any.
+        PluginCall::StopAudio => *audio = None,
     }
     None
+}
+
+/// Starts running the plugin's audio callbacks for the shared file at `path` (phase C).
+fn start_audio(library: &Library, path: &Path, audio: &mut Option<AudioThread>) -> CallResult {
+    *audio = None;
+    // SAFETY: names and types are those of Mumble's plugin interface.
+    let callbacks = unsafe {
+        Callbacks {
+            input: symbol(library, symbols::ON_AUDIO_INPUT),
+            source: symbol(library, symbols::ON_AUDIO_SOURCE_FETCHED),
+            output: symbol(library, symbols::ON_AUDIO_OUTPUT_ABOUT_TO_PLAY),
+        }
+    };
+    let lanes = callbacks.lanes();
+    if lanes == 0 {
+        return CallResult::Audio { lanes };
+    }
+    // SAFETY: the library stays loaded while the thread runs: `serve` ends the thread before
+    // it lets go of the library.
+    match unsafe { AudioThread::start(path, callbacks) } {
+        Ok(thread) => {
+            *audio = Some(thread);
+            CallResult::Audio { lanes }
+        }
+        Err(_) => CallResult::Audio { lanes: 0 },
+    }
 }
 
 /// A C string from Mumcord's text; a NUL inside would end it early, so none stays.
@@ -1324,6 +1361,8 @@ fn read_messages(mut reader: Stream, host: &Host, answers: &Sender<(u64, ApiResp
 /// The plugin main thread: makes every call into the plugin, in order.
 fn serve(host: &Host, tasks: &Receiver<Task>) -> i32 {
     let mut plugin: Option<Library> = None;
+    // Declared after `plugin`, so it ends before the library is unloaded on every way out.
+    let mut audio: Option<AudioThread> = None;
     for task in tasks {
         match task {
             Task::Host(HostMessage::Start {
@@ -1359,10 +1398,12 @@ fn serve(host: &Host, tasks: &Receiver<Task>) -> i32 {
             }
             Task::Host(HostMessage::Call { seq, call }) => {
                 let Some(library) = &plugin else { return 1 };
-                let result = perform(library, call);
+                let result = perform(library, call, &mut audio);
                 host.send(&HelperMessage::Done { seq, result });
             }
             Task::Host(HostMessage::Shutdown) => {
+                // No audio callback may run during or after `mumble_shutdown`.
+                drop(audio.take());
                 if let Some(library) = plugin.take() {
                     // SAFETY: name and type are those of Mumble's plugin interface.
                     unsafe {

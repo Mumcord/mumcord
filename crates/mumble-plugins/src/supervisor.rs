@@ -311,6 +311,9 @@ fn clean_result(result: CallResult) -> Result<CallResult, &'static str> {
                 .map(|url| plain_text(&url, MAX_UPDATE_URL_CHARS))
                 .filter(|url| !url.is_empty()),
         },
+        CallResult::Audio { lanes } => CallResult::Audio {
+            lanes: lanes & crate::audio::ALL_LANES,
+        },
     })
 }
 

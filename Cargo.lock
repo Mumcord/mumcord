@@ -4576,6 +4576,7 @@ dependencies = [
  "libloading 0.9.1",
  "object 0.41.0",
  "quick-xml 0.42.0",
+ "rtrb",
  "serde",
  "serde_json",
  "sha2 0.11.1",

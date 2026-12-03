@@ -11,6 +11,8 @@ workspace = true
 
 [dependencies]
 libloading.workspace = true
+# Hands the plugins with audio access to the audio threads without a lock (phase C).
+rtrb.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
@@ -28,6 +30,8 @@ libc.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_System_Memory",
     "Win32_System_Pipes",
     "Win32_System_Threading",
 ] }

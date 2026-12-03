@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 use crate::abi;
 
 /// Version of the message set; helper and Mumcord ship together and must agree.
-pub const PROTOCOL_VERSION: u32 = 2;
+pub const PROTOCOL_VERSION: u32 = 3;
 
 /// Largest frame Mumcord accepts from a helper. Helper messages carry at most a name to
 /// search for or a log line, so anything larger is hostile or broken.
@@ -260,6 +260,13 @@ pub enum PluginCall {
     /// `mumble_hasUpdate` and `mumble_getUpdateDownloadURL`; answered with
     /// [`CallResult::Update`].
     CheckUpdate,
+    /// Map the shared audio file at `path` and run the plugin's audio callbacks for it
+    /// (phase C, `crate::audio`); answered with [`CallResult::Audio`].
+    StartAudio {
+        path: PathBuf,
+    },
+    /// Stop running the audio callbacks; no result.
+    StopAudio,
 }
 
 impl PluginCall {
@@ -269,11 +276,13 @@ impl PluginCall {
             Self::Event(_)
             | Self::DeactivateFeatures { .. }
             | Self::KeyEvent { .. }
-            | Self::ShutdownPositional => None,
+            | Self::ShutdownPositional
+            | Self::StopAudio => None,
             Self::ReceiveData { .. } => Some(ResultKind::Handled),
             Self::InitPositional { .. } => Some(ResultKind::PositionalInit),
             Self::FetchPositional => Some(ResultKind::Positional),
             Self::CheckUpdate => Some(ResultKind::Update),
+            Self::StartAudio { .. } => Some(ResultKind::Audio),
         }
     }
 }
@@ -285,6 +294,7 @@ pub enum ResultKind {
     PositionalInit,
     Positional,
     Update,
+    Audio,
 }
 
 /// One reading of a plugin's positional data (`mumble_fetchPositionalData`): three floats per
@@ -339,6 +349,9 @@ pub enum CallResult {
         available: bool,
         url: Option<String>,
     },
+    /// The lanes (`audio::LANE_*`) the helper serves for the plugin's audio callbacks; none
+    /// if it could not map the file or the plugin has no audio callback.
+    Audio { lanes: u32 },
 }
 
 impl CallResult {
@@ -348,6 +361,7 @@ impl CallResult {
             Self::PositionalInit { .. } => ResultKind::PositionalInit,
             Self::Positional(_) => ResultKind::Positional,
             Self::Update { .. } => ResultKind::Update,
+            Self::Audio { .. } => ResultKind::Audio,
         }
     }
 }
