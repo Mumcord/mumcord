@@ -35,7 +35,7 @@ Everything not listed above is translated, including the product words that the 
 
 ## Plural forms
 
-Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0.
+Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh, zh-HK) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0.
 
 ## Term tables per language
 
@@ -2473,3 +2473,72 @@ Klingon is a constructed language; `tlh` is its ISO 639-2/639-3 code (there is n
 | media area                 | HaSta Daq                                                    | "display place"                                            |
 | key (signing key)          | ngaQHa'moHwI'                                                | "unlocker"                                                 |
 | mirror (repository)        | cha'DIch Daq                                                 | "second place"                                             |
+
+### 繁體中文（香港） (zh-HK)
+
+Traditional Chinese as written in Hong Kong software: written standard Chinese (書面語) in Traditional characters, with the vocabulary of Hong Kong user interfaces where it differs from Taiwan or the mainland. It is not colloquial Cantonese: no 嘅, 咗, 唔, 冇, 喺 in UI text. The folder is `zh-HK`, the stored setting is `zh-HK`, and Mumcord picks it for system languages zh-HK, zh-MO, zh-Hant-HK and zh-Hant-MO. It is translated from English, never converted from the Simplified `zh` files; `zh` may be consulted for the meaning only.
+
+- Register: address the user as 你, never 您, like the informal rule above. Buttons and menu entries are bare verbs or verb–object phrases ("加入", "儲存", "分享螢幕"); states use 已… ("已連接", "已靜音") or 正在…/…中 ("連接中…", "正在說話").
+- Hong Kong vocabulary, not Taiwan or mainland terms: 用戶 (not 使用者/用户), 軟件 and 硬件 (not 軟體/硬體), 網絡 (not 網路), 互聯網, 上載 (not 上傳), 數碼 (not 數位), 私隱 (not 隱私), 解像度 (not 解析度), 質素 for quality (畫質 for picture quality), 帳戶 (not 帳號), 身份 (not 身分), 地址 for IP and web addresses (not 位址), 數據 for data, 資料 for information and personal details, 證書 (not 憑證), 在線 (not 線上), 甚麼 (not 什麼), 這裏 (not 這裡).
+- Script: Traditional characters with the Hong Kong forms 裏 (not 裡) and 着 (not 著) for the verb particle. Latin script stays for the terms in "Words that stay in English", product and service names, file names, paths, commands, codec names and units (ms, kbit/s, MB, fps, Hz, dB). "Beta" stays "Beta". Push-to-talk stays in English.
+- Spacing: one half-width space between Chinese and Latin letters, digits or placeholders ("連接至 {{server}}", "10 ms 封包"), as in the `zh` files; no space next to full-width punctuation.
+- Punctuation: full-width ，。：；！？（） in Chinese text; corner brackets 「」 for quotes and for names of buttons, tabs and settings inside a sentence ("在「設定 → 插件」中管理"); 『』 for a quote inside a quote. Ellipsis in a running label ("載入中…") stays a single "…" like English; in a sentence it is "……". Half-width punctuation stays inside Latin text, keys and code (Ctrl+K, https://…). Menu paths of the operating system stay in English as the English text has them (System Settings → Privacy & Security).
+- Plurals: Chinese has only the `_other` form, so write `{{count}}` with a measure word that fits every number: 個 (servers, channels, files, plugins), 人 or 名 (people, viewers), 則 (messages, notifications), 項 (settings, permissions), 張 (pictures), 次 (times). Never a fixed "一".
+- Placeholders move to where Chinese grammar puts them; a sentence about a person usually starts with the name ("{{name}} 正在說話"). Avoid gendered pronouns (他/她) for a placeholder: use 對方 or repeat the name.
+
+| English                 | 繁體中文（香港）   | Note                                                  |
+| ----------------------- | ------------------ | ----------------------------------------------------- |
+| settings                | 設定               |                                                       |
+| server                  | 伺服器             |                                                       |
+| channel / sub-channel   | 頻道 / 子頻道      |                                                       |
+| user                    | 用戶               | not 使用者                                            |
+| member                  | 成員               |                                                       |
+| file / folder           | 檔案 / 資料夾      |                                                       |
+| plugin                  | 插件               | the usual Hong Kong word; not 外掛程式                |
+| repository              | 存放庫             |                                                       |
+| identity / certificate  | 身份 / 證書        |                                                       |
+| fingerprint             | 指紋               |                                                       |
+| mute / deafen           | 靜音 / 拒聽        | "server mute" 伺服器靜音                              |
+| whisper / shout         | 密語 / 呼喊        |                                                       |
+| listen (to a channel)   | 收聽               |                                                       |
+| follow (a channel)      | 關注               | unfollow 取消關注                                     |
+| screen share            | 螢幕分享           | verb 分享螢幕                                         |
+| camera                  | 鏡頭               | the webcam; camera room 鏡頭室                        |
+| watch party             | 同步觀看           | "watch together" 一齊觀看                             |
+| media area              | 媒體區             |                                                       |
+| in-game overlay         | 遊戲內覆蓋層       |                                                       |
+| relay                   | 中繼站             | relay bot 中繼機械人                                  |
+| peer-to-peer / direct   | 點對點 / 直接      |                                                       |
+| end-to-end encrypted    | 端對端加密         |                                                       |
+| upload / download       | 上載 / 下載        |                                                       |
+| resolution / frame rate | 解像度 / 幀率      |                                                       |
+| quality                 | 質素 / 畫質        | 畫質 for picture quality                              |
+| codec / encoder         | 編解碼器 / 編碼器  |                                                       |
+| graphics card           | 顯示卡             | hardware 硬件, software 軟件                          |
+| bitrate / bandwidth     | 位元率 / 頻寬      |                                                       |
+| noise suppression       | 降噪               | echo cancellation 回音消除                            |
+| microphone / speakers   | 麥克風 / 喇叭      |                                                       |
+| voice activation        | 聲音啟動           |                                                       |
+| hotkey / shortcut       | 快捷鍵             |                                                       |
+| Do Not Disturb          | 請勿打擾           | in 「」 inside a sentence; short badge 勿擾           |
+| notification            | 通知               |                                                       |
+| private message         | 私人訊息           | message request 訊息請求, chat request 聊天請求       |
+| friend                  | 好友               |                                                       |
+| block / ban / kick      | 封鎖 / 封禁 / 踢出 | block is the user's own; ban is the server's          |
+| register                | 註冊               |                                                       |
+| profile / avatar        | 個人資料 / 頭像    | comment (Mumble profile text) 簡介                    |
+| privacy                 | 私隱               |                                                       |
+| activity (feed)         | 動態               | plugin activity 插件活動                              |
+| live (badge)            | 直播               |                                                       |
+| recording / record      | 錄製               | recording file 錄製檔                                 |
+| read aloud              | 朗讀               |                                                       |
+| theme / dark / light    | 主題 / 深色 / 淺色 |                                                       |
+| system tray             | 系統匣             | minimize to tray 最小化至系統匣                       |
+| quit                    | 結束               | "結束 Mumcord"; not 退出 (that is "exit" full screen) |
+| try again / retry       | 再試一次 / 重試    |                                                       |
+| dismiss                 | 關閉               |                                                       |
+| discard                 | 捨棄               |                                                       |
+| undo                    | 復原               |                                                       |
+| crash                   | 當機               |                                                       |
+| security score          | 安全評分           | low / medium / high risk 低 / 中 / 高風險             |
+| beta                    | Beta               |                                                       |
