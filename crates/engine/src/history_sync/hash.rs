@@ -116,6 +116,18 @@ fn digest(parts: &[&[u8]]) -> Hash {
 /// The text of a message body: tags removed, common entities decoded, whitespace
 /// collapsed. Bodies without text (e.g. only an image) use the whole markup instead.
 pub fn normalize(body: &str) -> String {
+    let text = plain_text(body);
+    if text.is_empty() {
+        collapse(body)
+    } else {
+        text
+    }
+}
+
+/// The text of a message body as [`normalize`] sees it, but empty when the body has no text.
+/// It is what the local search index holds (spec 16 FR-16.32), which must never hold markup
+/// or the data of an inline picture.
+pub fn plain_text(body: &str) -> String {
     let mut text = String::with_capacity(body.len());
     let mut in_tag = false;
     for c in body.chars() {
@@ -136,12 +148,7 @@ pub fn normalize(body: &str) -> String {
         .replace("&quot;", "\"")
         .replace("&#39;", "'")
         .replace("&amp;", "&");
-    let collapsed = collapse(&text);
-    if collapsed.is_empty() {
-        collapse(body)
-    } else {
-        collapsed
-    }
+    collapse(&text)
 }
 
 fn collapse(text: &str) -> String {
@@ -215,6 +222,17 @@ mod tests {
             ..content(1_000, "hi")
         };
         assert_ne!(key, text_key(&other_channel));
+    }
+
+    #[test]
+    fn plain_text_is_the_normalized_text_and_empty_without_text() {
+        let body = "<p>Hello&nbsp;<b>World</b> &amp;   you</p>";
+        assert_eq!(plain_text(body), "Hello World & you");
+        assert_eq!(plain_text(body), normalize(body));
+        let image = "<img src=\"data:image/png;base64,AAAA\">";
+        assert_eq!(plain_text(image), "");
+        assert_eq!(plain_text("  <br>  "), "");
+        assert_eq!(plain_text(&format!("look {image}")), "look");
     }
 
     #[test]

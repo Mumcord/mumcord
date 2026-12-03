@@ -498,6 +498,8 @@ impl Engine {
         // Before anything writes a message: every channel message stored from here on gets
         // its reference key (spec 16 FR-16.24).
         store.set_ref_key_fn(crate::history_sync::v2::refkeys::store_ref_key);
+        // Likewise every message stored from here on is in the search index (FR-16.32).
+        store.set_search_text_fn(crate::history_sync::v2::searchindex::store_search_text);
         local::bootstrap_identities(&store, &secrets);
         crate::profile::backfill_server_avatars(&store, data_dir);
         let settings = store.settings().map_err(store_error)?;
@@ -628,6 +630,7 @@ impl Engine {
         engine.start_maintenance();
         engine.start_chat_flush();
         engine.start_ref_key_fill();
+        engine.start_search_index_fill();
         // Unit tests build many engines; none of them needs the encoder probe.
         if !cfg!(test) {
             engine
