@@ -176,6 +176,7 @@ fn socket_path() -> Option<PathBuf> {
         None,
         &format!("{}.sock", crate::private_dir::IDENTIFIER),
         true,
+        crate::remote_control::app_socket_folder(),
         |reason| eprintln!("single-instance {reason}"),
     )
 }

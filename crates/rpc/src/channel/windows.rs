@@ -5,6 +5,7 @@
 use std::ffi::c_void;
 use std::io;
 use std::os::windows::io::AsRawHandle;
+use std::path::Path;
 use std::sync::Arc;
 
 use tokio::net::windows::named_pipe::{ClientOptions, NamedPipeServer, PipeMode, ServerOptions};
@@ -27,7 +28,7 @@ use windows_sys::Win32::System::Threading::{
 };
 
 use super::{ClientError, Handler, MAX_CONNECTIONS, Refusal, exchange, serve};
-use crate::remote_control::protocol::Response;
+use crate::protocol::Response;
 
 /// A serving control pipe; [`Listener::stop`] closes it.
 pub struct Listener {
@@ -42,7 +43,12 @@ impl Listener {
 }
 
 /// Creates the pipe (this user only, no remote clients) and serves it on `runtime`.
-pub fn listen(runtime: &Handle, handler: Arc<dyn Handler>) -> io::Result<Listener> {
+/// `_app_folder` is for the Unix socket only; the pipe needs no folder.
+pub fn listen(
+    runtime: &Handle,
+    _app_folder: Option<&Path>,
+    handler: Arc<dyn Handler>,
+) -> io::Result<Listener> {
     let me = User::current()?;
     let name = pipe_name(&me)?;
     let descriptor = Descriptor::owner_only(&me)?;
@@ -112,7 +118,7 @@ async fn accept(
 }
 
 /// Sends one request to the running Mumcord and returns its answer.
-pub async fn request(line: &[u8]) -> Result<Response, ClientError> {
+pub async fn request(line: &[u8], _app_folder: Option<&Path>) -> Result<Response, ClientError> {
     let me = User::current().map_err(|_| ClientError::NotRunning)?;
     let name = pipe_name(&me).map_err(|_| ClientError::NotRunning)?;
     let client = loop {

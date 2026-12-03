@@ -1,7 +1,7 @@
 //! The app side of remote control: the engine, the main window and the UI events.
 
 use mumcord_engine::store::ServerId;
-use mumcord_engine::{Engine, OwnMuteState};
+use mumcord_engine::{ConnState, Engine, OwnMuteState};
 use tauri::{AppHandle, Manager, Url};
 use tauri_specta::Event;
 
@@ -19,6 +19,25 @@ impl Host for AppHost {
 
     fn voice_server(&self) -> Option<ServerId> {
         self.0.state::<Engine>().voice_server()
+    }
+
+    fn connected(&self) -> bool {
+        self.0
+            .state::<Engine>()
+            .connections()
+            .iter()
+            .any(|c| matches!(c, ConnState::Connected { .. }))
+    }
+
+    fn talking(&self) -> bool {
+        let engine = self.0.state::<Engine>();
+        let own = engine.own_mute_state();
+        // The same rule the engine uses for the own talking indicator: the send gate is open
+        // and the user is not muted, on a server that carries voice.
+        engine.voice_server().is_some()
+            && !own.muted
+            && !own.deafened
+            && engine.dsp_controls().transmitting()
     }
 
     fn change_voice(&self, change: VoiceChange) -> Result<(), String> {

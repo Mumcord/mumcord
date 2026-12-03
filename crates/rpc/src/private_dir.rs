@@ -5,7 +5,7 @@
 //! this user can enter. Without it — a terminal start, a minimal environment, macOS — a per-user
 //! 0700 folder in the temporary directory is used, but only if it really belongs to this user;
 //! another user could have created it first to read or inject messages. If it does not, the
-//! socket goes into a 0700 folder in the app's own data directory.
+//! socket goes into a 0700 folder in the app's own data directory, which the caller names.
 
 use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::path::{Path, PathBuf};
@@ -25,12 +25,14 @@ pub fn uid() -> u32 {
 
 /// Where a socket called `name` lives: in `$XDG_RUNTIME_DIR` (or its subfolder `runtime_sub`),
 /// else in one of the fallback folders. `create` makes missing folders (the side that listens);
-/// without it only existing private folders count (the side that connects). Every folder that
-/// is passed over is described through `skipped`. `None` when no private folder can be had.
+/// without it only existing private folders count (the side that connects). `app_folder` is the
+/// last fallback, a folder in the app's own data directory. Every folder that is passed over is
+/// described through `skipped`. `None` when no private folder can be had.
 pub fn socket_path(
     runtime_sub: Option<&str>,
     name: &str,
     create: bool,
+    app_folder: Option<PathBuf>,
     skipped: impl Fn(String),
 ) -> Option<PathBuf> {
     let uid = uid();
@@ -47,8 +49,7 @@ pub fn socket_path(
         }
     }
     let shared = std::env::temp_dir().join(format!("mumcord-{uid}"));
-    let own = crate::cache_dirs::before_start(IDENTIFIER).map(|dirs| dirs.local_data.join("ipc"));
-    for dir in std::iter::once(shared).chain(own) {
+    for dir in std::iter::once(shared).chain(app_folder) {
         let socket = dir.join(name);
         if socket.as_os_str().len() > MAX_SOCKET_PATH {
             skipped(format!("socket {socket:?} is too long for a Unix socket"));

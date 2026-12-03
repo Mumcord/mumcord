@@ -29,7 +29,7 @@ mod now_playing;
 mod plugins;
 mod portable;
 #[cfg(unix)]
-mod private_dir;
+use mumcord_rpc::private_dir;
 mod ptt;
 mod remote_control;
 mod screen_frames;
@@ -644,7 +644,11 @@ fn export_bindings(builder: &Builder<tauri::Wry>) -> Result<(), specta_typescrip
 /// Handles `mumcord rpc …`, `--help` and `--version` before anything of the app starts
 /// (FR-23.13). `Some(code)`: exit with it; `None`: go on with [`run`].
 pub fn run_command_line() -> Option<i32> {
-    remote_control::cli::run(std::env::args_os().skip(1).collect())
+    mumcord_rpc::cli::run(
+        std::env::args_os().skip(1).collect(),
+        version::DISPLAY,
+        remote_control::app_socket_folder().as_deref(),
+    )
 }
 
 /// Starts the desktop app.

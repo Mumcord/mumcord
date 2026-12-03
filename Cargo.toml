@@ -15,6 +15,7 @@ members = [
     "crates/plugins",
     "crates/plugin-sdk",
     "crates/speech",
+    "crates/rpc",
     "tools/netsim",
     "tools/mumcord-plugin",
     "src-tauri",
@@ -42,6 +43,7 @@ mumcord-positional = { path = "crates/positional" }
 mumcord-speech = { path = "crates/speech" }
 mumcord-mumble-plugins = { path = "crates/mumble-plugins" }
 mumcord-overlay-ipc = { path = "crates/overlay-ipc" }
+mumcord-rpc = { path = "crates/rpc" }
 mumcord-p2p = { path = "crates/p2p" }
 # No default features: the engine switches the codecs on (its features `vp9`, `av1-decode` and
 # `desktop-codecs`), so a phone build compiles none of the C libraries.

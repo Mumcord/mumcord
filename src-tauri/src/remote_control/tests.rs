@@ -16,6 +16,7 @@ struct Fake {
     windows: Mutex<Vec<WindowAction>>,
     links: Mutex<Vec<String>>,
     talking: AtomicBool,
+    connected: AtomicBool,
 }
 
 struct FakeHost(Arc<Fake>);
@@ -26,6 +27,13 @@ impl Host for FakeHost {
     }
     fn voice_server(&self) -> Option<ServerId> {
         *self.0.voice_server.lock().expect("lock")
+    }
+    fn connected(&self) -> bool {
+        self.0.connected.load(Ordering::SeqCst)
+    }
+    fn talking(&self) -> bool {
+        let voice = self.0.voice.lock().expect("lock");
+        self.0.talking.load(Ordering::SeqCst) && !voice.muted && !voice.deafened
     }
     fn change_voice(&self, change: VoiceChange) -> Result<(), String> {
         let mut voice = self.0.voice.lock().expect("lock");
@@ -424,6 +432,51 @@ async fn open_hands_a_mumble_link_to_the_link_handling() {
     assert_eq!(s.fake.links.lock().expect("lock").len(), 1);
 }
 
+#[tokio::test(flavor = "multi_thread")]
+async fn status_reports_only_the_own_state() {
+    let s = setup(&settings(true, false), None);
+    s.fake.connected.store(true, Ordering::SeqCst);
+    let status = async |s: &Setup| {
+        let response = s.send(&Call::new(Command::Status)).await.expect("answer");
+        assert!(response.ok);
+        response.status.expect("status")
+    };
+    let first = status(&s).await;
+    assert_eq!(
+        first,
+        protocol::Status {
+            connected: true,
+            voice: true,
+            muted: false,
+            deafened: false,
+            talking: false,
+            talk_mode: protocol::TalkMode::PushToTalk,
+            remote_talk: false,
+        },
+        "AC-23.26"
+    );
+    assert_eq!(s.exit(Command::Deaf).await, 0);
+    let deaf = status(&s).await;
+    assert!(deaf.muted && deaf.deafened);
+
+    s.remote.apply_settings(&settings(true, true));
+    s.set_voice(OwnMuteState::default());
+    assert_eq!(s.exit(Command::StartTalking).await, 0);
+    let talking = status(&s).await;
+    assert!(talking.remote_talk && talking.talking);
+
+    *s.fake.voice_server.lock().expect("lock") = None;
+    s.remote.engine_changed();
+    let left = status(&s).await;
+    assert!(!left.voice && !left.remote_talk);
+
+    s.remote.apply_settings(&Settings {
+        talk_mode: TalkMode::Continuous,
+        ..settings(true, true)
+    });
+    assert_eq!(status(&s).await.talk_mode, protocol::TalkMode::Continuous);
+}
+
 #[test]
 fn the_microphone_is_open_while_the_key_or_the_remote_hold_is_down() {
     let open = Arc::new(AtomicBool::new(false));
@@ -587,6 +640,20 @@ mod over_dbus {
             .introspect()
             .await
             .expect("introspectable");
+        for property in [
+            "Connected",
+            "Voice",
+            "Muted",
+            "Deafened",
+            "Talking",
+            "TalkMode",
+            "RemoteTalk",
+        ] {
+            assert!(
+                xml.contains(&format!("<property name=\"{property}\"")),
+                "{property} in {xml}"
+            );
+        }
         for method in [
             "Mute",
             "Unmute",
@@ -716,5 +783,56 @@ mod over_dbus {
             squatter.unique_name().expect("unique name").as_str(),
             "nothing was taken from the helper"
         );
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn properties_follow_the_status_and_signal_changes() {
+        use futures_util::StreamExt;
+
+        let Some(bus) = private_bus() else { return };
+        let client = bus.client().await;
+        let s = on_bus(&bus, &settings(true, true), None);
+        wait_ready(&s, true).await;
+        let proxy = zbus::Proxy::new(&client, dbus::NAME, dbus::PATH, dbus::INTERFACE)
+            .await
+            .expect("proxy");
+        let muted: bool = proxy.get_property("Muted").await.expect("Muted");
+        assert!(!muted);
+        let mode: String = proxy.get_property("TalkMode").await.expect("TalkMode");
+        assert_eq!(mode, "push_to_talk", "AC-23.28");
+        let voice: bool = proxy.get_property("Voice").await.expect("Voice");
+        assert!(voice);
+
+        let rule = zbus::MatchRule::builder()
+            .msg_type(zbus::message::Type::Signal)
+            .interface("org.freedesktop.DBus.Properties")
+            .member("PropertiesChanged")
+            .path(dbus::PATH)
+            .build()
+            .expect("match rule");
+        let mut signals = zbus::MessageStream::for_match_rule(rule, &client, None)
+            .await
+            .expect("subscribed");
+
+        // Muted in the window: the engine reports it.
+        s.set_voice(MUTED);
+        s.remote.engine_changed();
+        let signal = tokio::time::timeout(Duration::from_secs(5), signals.next())
+            .await
+            .expect("a PropertiesChanged signal")
+            .expect("message")
+            .expect("valid");
+        let (interface, changed, _): (
+            String,
+            std::collections::HashMap<String, zbus::OwnedVariant>,
+            Vec<String>,
+        ) = signal.body().deserialize().expect("PropertiesChanged body");
+        assert_eq!(interface, dbus::INTERFACE);
+        assert_eq!(
+            changed.get("Muted").map(|v| bool::try_from(v.clone())),
+            Some(Ok(true))
+        );
+        let muted: bool = proxy.get_property("Muted").await.expect("Muted");
+        assert!(muted);
     }
 }

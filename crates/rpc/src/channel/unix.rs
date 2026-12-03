@@ -12,7 +12,7 @@ use tokio::sync::Semaphore;
 use tokio::task::JoinHandle;
 
 use super::{ClientError, Handler, MAX_CONNECTIONS, Refusal, exchange, serve};
-use crate::remote_control::protocol::Response;
+use crate::protocol::Response;
 
 /// Subfolder of `$XDG_RUNTIME_DIR` that holds the socket.
 const RUNTIME_FOLDER: &str = "mumcord";
@@ -20,12 +20,18 @@ const RUNTIME_FOLDER: &str = "mumcord";
 const SOCKET_NAME: &str = "rpc.sock";
 
 /// The socket path; `create` makes the private folder (the listening side).
-fn socket_path(create: bool) -> Option<PathBuf> {
-    crate::private_dir::socket_path(Some(RUNTIME_FOLDER), SOCKET_NAME, create, |reason| {
-        if create {
-            tracing::warn!("remote control: {reason}");
-        }
-    })
+fn socket_path(create: bool, app_folder: Option<&Path>) -> Option<PathBuf> {
+    crate::private_dir::socket_path(
+        Some(RUNTIME_FOLDER),
+        SOCKET_NAME,
+        create,
+        app_folder.map(Path::to_path_buf),
+        |reason| {
+            if create {
+                tracing::warn!("remote control: {reason}");
+            }
+        },
+    )
 }
 
 /// A listening control socket; dropping it does not stop it, [`Listener::stop`] does.
@@ -50,19 +56,20 @@ fn remove(path: &Path) {
     }
 }
 
-/// Creates the socket (owner only) and serves it on `runtime`.
-pub fn listen(runtime: &Handle, handler: Arc<dyn Handler>) -> io::Result<Listener> {
-    let path = socket_path(true)
+/// Creates the socket (owner only) and serves it on `runtime`. `app_folder`: see
+/// [`crate::private_dir::socket_path`].
+pub fn listen(
+    runtime: &Handle,
+    app_folder: Option<&Path>,
+    handler: Arc<dyn Handler>,
+) -> io::Result<Listener> {
+    let path = socket_path(true, app_folder)
         .ok_or_else(|| io::Error::other("no private folder for the control socket"))?;
     bind(runtime, &path, handler)
 }
 
 /// Serves the socket at `path`, a file in a private folder.
-pub(in crate::remote_control) fn bind(
-    runtime: &Handle,
-    path: &Path,
-    handler: Arc<dyn Handler>,
-) -> io::Result<Listener> {
+pub fn bind(runtime: &Handle, path: &Path, handler: Arc<dyn Handler>) -> io::Result<Listener> {
     // Another Mumcord (a second profile) may already serve it; never take it away.
     if std::os::unix::net::UnixStream::connect(path).is_ok() {
         return Err(io::Error::new(
@@ -121,15 +128,12 @@ fn same_user(stream: &UnixStream) -> bool {
 }
 
 /// Sends one request to the running Mumcord and returns its answer.
-pub async fn request(line: &[u8]) -> Result<Response, ClientError> {
-    let path = socket_path(false).ok_or(ClientError::NotRunning)?;
+pub async fn request(line: &[u8], app_folder: Option<&Path>) -> Result<Response, ClientError> {
+    let path = socket_path(false, app_folder).ok_or(ClientError::NotRunning)?;
     request_at(&path, line).await
 }
 
-pub(in crate::remote_control) async fn request_at(
-    path: &Path,
-    line: &[u8],
-) -> Result<Response, ClientError> {
+pub async fn request_at(path: &Path, line: &[u8]) -> Result<Response, ClientError> {
     let stream = UnixStream::connect(path)
         .await
         .map_err(|_| ClientError::NotRunning)?;
@@ -149,7 +153,7 @@ mod tests {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
     use super::*;
-    use crate::remote_control::protocol::{self, Call, Command, Failure};
+    use crate::protocol::{self, Call, Command, Failure};
 
     #[derive(Default)]
     struct Recorder {

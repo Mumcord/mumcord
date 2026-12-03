@@ -29,10 +29,11 @@ pub enum Command {
     Hide,
     ToggleWindow,
     Open,
+    Status,
 }
 
 impl Command {
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 13] = [
         Self::Mute,
         Self::Unmute,
         Self::ToggleMute,
@@ -45,6 +46,7 @@ impl Command {
         Self::Hide,
         Self::ToggleWindow,
         Self::Open,
+        Self::Status,
     ];
 
     pub fn name(self) -> &'static str {
@@ -61,6 +63,7 @@ impl Command {
             Self::Hide => "hide",
             Self::ToggleWindow => "togglewindow",
             Self::Open => "open",
+            Self::Status => "status",
         }
     }
 
@@ -95,6 +98,7 @@ impl Command {
             Self::Hide => "Hide the main window",
             Self::ToggleWindow => "Show the window if hidden, hide it if shown",
             Self::Open => "Open a mumble:// link: connect or join, and show the window",
+            Self::Status => "Print your own state (status [field] [--json])",
         }
     }
 }
@@ -135,19 +139,116 @@ pub struct Response {
     pub ok: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<Failure>,
+    /// The answer of `status`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<Status>,
 }
 
 impl Response {
     pub const OK: Self = Self {
         ok: true,
         error: None,
+        status: None,
     };
 
     pub fn failed(failure: Failure) -> Self {
         Self {
             ok: false,
             error: Some(failure),
+            status: None,
         }
+    }
+}
+
+/// The active talk mode as `status` names it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TalkMode {
+    #[default]
+    VoiceActivation,
+    PushToTalk,
+    Continuous,
+}
+
+impl TalkMode {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::VoiceActivation => "voice_activation",
+            Self::PushToTalk => "push_to_talk",
+            Self::Continuous => "continuous",
+        }
+    }
+}
+
+/// The user's own state, and nothing about anyone else (FR-23.23, FR-23.5). A public promise:
+/// fields are only ever added at the end, never changed.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Status {
+    /// At least one server connection is up.
+    pub connected: bool,
+    /// One of them carries voice.
+    pub voice: bool,
+    /// The user's own mute choice, not a mute imposed by the server.
+    pub muted: bool,
+    pub deafened: bool,
+    /// Mumcord is transmitting the user's voice right now.
+    pub talking: bool,
+    pub talk_mode: TalkMode,
+    /// Push-to-talk is held by a remote command.
+    pub remote_talk: bool,
+}
+
+/// The format version of `status --json`.
+pub const STATUS_VERSION: u32 = 1;
+
+impl Status {
+    /// The field names, in the fixed order of the output.
+    pub const FIELDS: [&'static str; 7] = [
+        "connected",
+        "voice",
+        "muted",
+        "deafened",
+        "talking",
+        "talk_mode",
+        "remote_talk",
+    ];
+
+    /// The value of one field as printed: `true`, `false` or the mode.
+    pub fn field(&self, name: &str) -> Option<&'static str> {
+        let flag = |on: bool| if on { "true" } else { "false" };
+        Some(match name {
+            "connected" => flag(self.connected),
+            "voice" => flag(self.voice),
+            "muted" => flag(self.muted),
+            "deafened" => flag(self.deafened),
+            "talking" => flag(self.talking),
+            "talk_mode" => self.talk_mode.name(),
+            "remote_talk" => flag(self.remote_talk),
+            _ => return None,
+        })
+    }
+
+    /// `key=value` per line, in the fixed order.
+    pub fn lines(&self) -> String {
+        Self::FIELDS
+            .iter()
+            .filter_map(|name| Some(format!("{name}={}\n", self.field(name)?)))
+            .collect()
+    }
+
+    /// One JSON object with `"version": 1` and the fields in order.
+    pub fn json(&self) -> String {
+        #[derive(Serialize)]
+        struct Versioned<'a> {
+            version: u32,
+            #[serde(flatten)]
+            status: &'a Status,
+        }
+        serde_json::to_string(&Versioned {
+            version: STATUS_VERSION,
+            status: self,
+        })
+        .unwrap_or_default()
     }
 }
 
@@ -275,10 +376,11 @@ impl Exit {
     }
 }
 
-/// `mumcord rpc --help`.
-pub fn rpc_help() -> String {
-    let mut text = String::from(
-        "Usage: mumcord rpc <command> [argument]\n\n\
+/// `mumcord rpc --help`; `program` is how the commands are called (`mumcord rpc`, or the
+/// Windows console helper `mumcord-rpc`).
+pub fn rpc_help(program: &str) -> String {
+    let mut text = format!(
+        "Usage: {program} <command> [argument]\n\n\
          Sends a command to the running Mumcord of this user on this computer.\n\
          Turn it on first: Settings → Remote control.\n\nCommands:\n",
     );
@@ -331,7 +433,7 @@ mod tests {
             assert!(line.ends_with(b"\n"));
             assert_eq!(decode_request(line.trim_ascii_end()), Some(Ok(call)));
         }
-        for wrong in ["Mute", "toggle-mute", "status", "OPEN", "", " mute"] {
+        for wrong in ["Mute", "toggle-mute", "Status", "OPEN", "", " mute"] {
             assert_eq!(Command::parse(wrong), None, "{wrong:?}");
         }
     }
@@ -356,7 +458,7 @@ mod tests {
         assert_eq!(decode_request(b"[\"mute\"]"), None);
         // A newer command line talking to this version.
         assert_eq!(
-            decode_request(b"{\"v\":2,\"cmd\":\"status\"}"),
+            decode_request(b"{\"v\":2,\"cmd\":\"watch\"}"),
             Some(Err(Failure::UnknownCommand))
         );
         assert_eq!(
@@ -445,10 +547,43 @@ mod tests {
             Some("this command opens the microphone; allow it in Settings → Remote control")
         );
         assert_eq!(Exit::Done.message(), None);
-        let help = rpc_help();
+        let help = rpc_help("mumcord rpc");
         for command in Command::ALL {
             assert!(help.contains(command.name()), "{}", command.name());
         }
         assert!(help.contains("  8  "));
+    }
+
+    #[test]
+    fn status_prints_the_seven_fields_in_their_fixed_order() {
+        let status = Status {
+            connected: true,
+            voice: true,
+            muted: false,
+            deafened: false,
+            talking: false,
+            talk_mode: TalkMode::PushToTalk,
+            remote_talk: false,
+        };
+        assert_eq!(
+            status.lines(),
+            "connected=true\nvoice=true\nmuted=false\ndeafened=false\ntalking=false\n\
+             talk_mode=push_to_talk\nremote_talk=false\n"
+        );
+        assert_eq!(status.field("muted"), Some("false"));
+        assert_eq!(status.field("talk_mode"), Some("push_to_talk"));
+        assert_eq!(status.field("server"), None, "nothing about anyone else");
+        assert_eq!(
+            status.json(),
+            "{\"version\":1,\"connected\":true,\"voice\":true,\"muted\":false,\
+             \"deafened\":false,\"talking\":false,\"talk_mode\":\"push_to_talk\",\
+             \"remote_talk\":false}"
+        );
+        let answer = Response {
+            status: Some(status),
+            ..Response::OK
+        };
+        let decoded: Response = serde_json::from_slice(&encode_response(answer)).expect("decodes");
+        assert_eq!(decoded, answer);
     }
 }

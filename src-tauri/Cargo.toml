@@ -26,6 +26,7 @@ tauri-build.workspace = true
 [dependencies]
 mumcord-engine.workspace = true
 mumcord-overlay-ipc = { workspace = true, features = ["render"] }
+mumcord-rpc.workspace = true
 mumble-client-protocol.workspace = true
 mumcord-plugins.workspace = true
 semver.workspace = true
@@ -112,14 +113,10 @@ notify-rust.workspace = true
 [target.'cfg(target_os = "windows")'.dependencies]
 # Mouse-button push-to-talk: low-level mouse hook. Registry: the autostart `Run` entry.
 # Gdi, Accessibility (WinEvent hooks) and Shell (fullscreen state): the in-game overlay window.
-# Authorization, Pipes and RemoteDesktop: the remote-control pipe, open to this user only.
 windows-sys = { workspace = true, features = [
     "Win32_Graphics_Gdi",
-    "Win32_Security_Authorization",
     "Win32_System_LibraryLoader",
-    "Win32_System_Pipes",
     "Win32_System_Registry",
-    "Win32_System_RemoteDesktop",
     "Win32_System_Threading",
     "Win32_UI_Accessibility",
     "Win32_UI_Shell",

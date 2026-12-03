@@ -2,13 +2,15 @@
 //!
 //! While "Allow remote control" is on, Mumcord owns `app.mumcord.client.RemoteControl` on the
 //! user's session bus and serves one object with the interface `app.mumcord.client.RemoteControl1`.
-//! Its methods are the commands of the command line and go through the same rules. Only the
+//! Its methods are the commands of the command line and go through the same rules; its read-only
+//! properties are the own state of `status`, with the standard `PropertiesChanged` signal. Only the
 //! session bus, never the system bus, and only when that bus is reached through a local socket
 //! (FR-23.2). Every call is checked to come from this user (FR-23.4). Mumble's own name
 //! `net.sourceforge.mumble.mumble` is deliberately not answered (§8.4). No D-Bus activation file
 //! is installed: a call never starts Mumcord (FR-23.36).
 
 use std::sync::Weak;
+use std::time::Duration;
 
 use tokio::runtime::Handle;
 use tokio::sync::watch;
@@ -18,7 +20,7 @@ use zbus::names::ErrorName;
 use zbus::{Connection, connection};
 
 use super::channel::Refusal;
-use super::protocol::{Call, Command, Exit, Failure, Response};
+use super::protocol::{Call, Command, Exit, Failure, Response, Status};
 use super::{RemoteControl, Via};
 
 /// The well-known name, below the application identifier.
@@ -38,17 +40,36 @@ pub enum Bus {
     Address(String),
 }
 
+/// Property changes are signalled at most this often; faster ones collapse into the latest state
+/// (`Talking` at most 10 times per second, §8.4).
+const SIGNAL_SPACING: Duration = Duration::from_millis(100);
+
 /// The running door: a task that owns the name while the main switch is on.
 pub struct Service {
     switch: watch::Sender<bool>,
+    status: watch::Sender<Status>,
     task: JoinHandle<()>,
 }
 
 impl Service {
     pub fn start(runtime: &Handle, remote: Weak<RemoteControl>, bus: Bus) -> Self {
         let (switch, on) = watch::channel(false);
-        let task = runtime.spawn(run(remote, bus, on));
-        Self { switch, task }
+        let (status, changes) = watch::channel(Status::default());
+        let task = runtime.spawn(run(remote, bus, on, changes));
+        Self {
+            switch,
+            status,
+            task,
+        }
+    }
+
+    /// The own state now; the door signals the properties that changed.
+    pub fn publish(&self, status: Status) {
+        self.status.send_if_modified(|current| {
+            let changed = *current != status;
+            *current = status;
+            changed
+        });
     }
 
     /// Follows the main switch: on owns the name, off releases it at once (FR-23.6).
@@ -64,7 +85,12 @@ impl Service {
 
 /// Owns the name while the switch is on. Runs one step after the other, so switching off and
 /// on again quickly can never race two connections for the name.
-async fn run(remote: Weak<RemoteControl>, bus: Bus, mut on: watch::Receiver<bool>) {
+async fn run(
+    remote: Weak<RemoteControl>,
+    bus: Bus,
+    mut on: watch::Receiver<bool>,
+    mut changes: watch::Receiver<Status>,
+) {
     loop {
         if on.wait_for(|on| *on).await.is_err() {
             return;
@@ -77,7 +103,7 @@ async fn run(remote: Weak<RemoteControl>, bus: Bus, mut on: watch::Receiver<bool
                     "remote control: D-Bus on"
                 );
                 report(&remote, true);
-                let _ = on.wait_for(|on| !*on).await;
+                signal_changes(&connection, &remote, &mut on, &mut changes).await;
                 if let Err(e) = connection.release_name(NAME).await {
                     tracing::warn!(error = %e, "remote control: releasing the D-Bus name failed");
                 }
@@ -95,6 +121,72 @@ async fn run(remote: Weak<RemoteControl>, bus: Bus, mut on: watch::Receiver<bool
             }
         }
     }
+}
+
+/// Signals property changes until the switch goes off.
+async fn signal_changes(
+    connection: &Connection,
+    remote: &Weak<RemoteControl>,
+    on: &mut watch::Receiver<bool>,
+    changes: &mut watch::Receiver<Status>,
+) {
+    let Some(mut signalled) = remote.upgrade().map(|r| r.status()) else {
+        return;
+    };
+    changes.mark_unchanged();
+    loop {
+        tokio::select! {
+            () = switched_off(on) => return,
+            changed = changes.changed() => {
+                if changed.is_err() {
+                    return;
+                }
+                let status = *changes.borrow_and_update();
+                if let Err(e) = signal(connection, signalled, status).await {
+                    tracing::warn!(error = %e, "remote control: signalling a D-Bus change failed");
+                }
+                signalled = status;
+                tokio::time::sleep(SIGNAL_SPACING).await;
+            }
+        }
+    }
+}
+
+/// Returns once the main switch is off (or the service is gone).
+async fn switched_off(on: &mut watch::Receiver<bool>) {
+    let _ = on.wait_for(|on| !*on).await.map(drop);
+}
+
+/// Sends `PropertiesChanged` for every property that differs between `old` and `new`.
+async fn signal(connection: &Connection, old: Status, new: Status) -> zbus::Result<()> {
+    let iface = connection
+        .object_server()
+        .interface::<_, Interface>(PATH)
+        .await?;
+    let emitter = iface.signal_emitter();
+    let object = iface.get().await;
+    if old.connected != new.connected {
+        object.connected_changed(emitter).await?;
+    }
+    if old.voice != new.voice {
+        object.voice_changed(emitter).await?;
+    }
+    if old.muted != new.muted {
+        object.muted_changed(emitter).await?;
+    }
+    if old.deafened != new.deafened {
+        object.deafened_changed(emitter).await?;
+    }
+    if old.talking != new.talking {
+        object.talking_changed(emitter).await?;
+    }
+    if old.talk_mode != new.talk_mode {
+        object.talk_mode_changed(emitter).await?;
+    }
+    if old.remote_talk != new.remote_talk {
+        object.remote_talk_changed(emitter).await?;
+    }
+    Ok(())
 }
 
 fn report(remote: &Weak<RemoteControl>, ready: bool) {
@@ -187,6 +279,28 @@ impl Interface {
             Some(Response { error, .. }) => Err(Refused::from(error.unwrap_or(Failure::Internal))),
             None => Err(Refused::OFF),
         }
+    }
+
+    /// The own state for a property read. `header` is `None` only for Mumcord's own change
+    /// signal; a read from the bus is checked like a call (FR-23.4).
+    async fn read(
+        &self,
+        connection: &Connection,
+        header: Option<&Header<'_>>,
+    ) -> zbus::fdo::Result<Status> {
+        let remote = self
+            .remote
+            .upgrade()
+            .ok_or_else(|| zbus::fdo::Error::Failed(Refused::OFF.text.to_owned()))?;
+        if let Some(header) = header
+            && !same_user(connection, header).await
+        {
+            remote.refused(Refusal::OtherUser, Via::DBus);
+            return Err(zbus::fdo::Error::AccessDenied(
+                Refused::OTHER_USER.text.to_owned(),
+            ));
+        }
+        Ok(remote.status())
     }
 
     async fn command(
@@ -304,6 +418,75 @@ impl Interface {
             link: Some(url),
         };
         self.call(call, connection, &header).await
+    }
+
+    #[zbus(property)]
+    async fn connected(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Option<Header<'_>>,
+    ) -> zbus::fdo::Result<bool> {
+        Ok(self.read(connection, header.as_ref()).await?.connected)
+    }
+
+    #[zbus(property)]
+    async fn voice(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Option<Header<'_>>,
+    ) -> zbus::fdo::Result<bool> {
+        Ok(self.read(connection, header.as_ref()).await?.voice)
+    }
+
+    #[zbus(property)]
+    async fn muted(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Option<Header<'_>>,
+    ) -> zbus::fdo::Result<bool> {
+        Ok(self.read(connection, header.as_ref()).await?.muted)
+    }
+
+    #[zbus(property)]
+    async fn deafened(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Option<Header<'_>>,
+    ) -> zbus::fdo::Result<bool> {
+        Ok(self.read(connection, header.as_ref()).await?.deafened)
+    }
+
+    #[zbus(property)]
+    async fn talking(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Option<Header<'_>>,
+    ) -> zbus::fdo::Result<bool> {
+        Ok(self.read(connection, header.as_ref()).await?.talking)
+    }
+
+    /// `push_to_talk`, `voice_activation` or `continuous`.
+    #[zbus(property)]
+    async fn talk_mode(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Option<Header<'_>>,
+    ) -> zbus::fdo::Result<String> {
+        Ok(self
+            .read(connection, header.as_ref())
+            .await?
+            .talk_mode
+            .name()
+            .to_owned())
+    }
+
+    #[zbus(property)]
+    async fn remote_talk(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Option<Header<'_>>,
+    ) -> zbus::fdo::Result<bool> {
+        Ok(self.read(connection, header.as_ref()).await?.remote_talk)
     }
 }
 

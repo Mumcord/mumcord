@@ -8,13 +8,9 @@
 //! Nothing private ever leaves: answers carry only success or a fixed reason, and the log only
 //! the command name, the channel and the result (FR-23.5, FR-23.11).
 
-pub mod cli;
-
-mod channel;
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 mod dbus;
 mod host;
-mod protocol;
 mod rules;
 
 pub use rules::{DEFAULT_TALK_LIMIT_SECS, TALK_LIMITS_SECS};
@@ -26,12 +22,13 @@ use std::time::{Duration, Instant};
 
 use mumcord_engine::OwnMuteState;
 use mumcord_engine::store::{ServerId, Settings, TalkMode};
+use mumcord_rpc::{channel, protocol};
 use tauri::{AppHandle, Manager, Url};
 use tokio::runtime::Handle;
 
 use crate::commands::remote_control::{RemoteControlNotice, RemoteControlState, RemoteNoticeKind};
 use channel::{Handler, Refusal};
-use protocol::{Call, Command, Failure, Response};
+use protocol::{Call, Command, Failure, Response, Status};
 use rules::{Hold, Once, RateLimit, ServerPace, VoiceChange};
 
 /// Shortens the safety limit for tests; it can never extend the configured one (spec 23, §11).
@@ -106,6 +103,10 @@ impl PttSwitch {
 trait Host: Send + Sync + 'static {
     fn own_mute_state(&self) -> OwnMuteState;
     fn voice_server(&self) -> Option<ServerId>;
+    /// At least one server connection is up.
+    fn connected(&self) -> bool;
+    /// The user's voice is being transmitted right now.
+    fn talking(&self) -> bool;
     /// Mutes or deafens on the voice server, or only remembers the choice without voice; never
     /// starts voice (FR-23.20, FR-23.22).
     fn change_voice(&self, change: VoiceChange) -> Result<(), String>;
@@ -124,6 +125,19 @@ enum WindowAction {
     Toggle,
 }
 
+/// The last fallback folder for local sockets: `ipc` in the app's own data directory
+/// (see `mumcord_rpc::private_dir`). Windows needs none.
+#[cfg(unix)]
+pub fn app_socket_folder() -> Option<std::path::PathBuf> {
+    crate::cache_dirs::before_start(crate::private_dir::IDENTIFIER)
+        .map(|dirs| dirs.local_data.join("ipc"))
+}
+
+#[cfg(not(unix))]
+pub fn app_socket_folder() -> Option<std::path::PathBuf> {
+    None
+}
+
 type Listen = dyn Fn(&Handle, Arc<dyn Handler>) -> io::Result<channel::Listener> + Send + Sync;
 
 /// The settings remote control follows.
@@ -133,7 +147,7 @@ struct Gate {
     microphone: bool,
     limit_secs: u32,
     notice: bool,
-    push_to_talk: bool,
+    talk_mode: TalkMode,
 }
 
 impl Gate {
@@ -143,8 +157,12 @@ impl Gate {
             microphone: s.remote_control_microphone,
             limit_secs: s.remote_talk_limit_secs,
             notice: s.remote_control_notice,
-            push_to_talk: s.talk_mode == TalkMode::PushToTalk,
+            talk_mode: s.talk_mode,
         }
+    }
+
+    fn push_to_talk(self) -> bool {
+        self.talk_mode == TalkMode::PushToTalk
     }
 }
 
@@ -179,6 +197,8 @@ struct Effects {
     notice: Option<RemoteControlNotice>,
     window: Option<WindowAction>,
     link: Option<Url>,
+    /// The answer of `status`.
+    status: Option<Status>,
 }
 
 /// Remote control of this Mumcord; managed by the app as `Arc<RemoteControl>`.
@@ -221,7 +241,7 @@ impl RemoteControl {
         {
             let mut state = self.lock();
             state.gate = gate;
-            if !gate.enabled || !gate.microphone || !gate.push_to_talk {
+            if !gate.enabled || !gate.microphone || !gate.push_to_talk() {
                 self.end_hold(&mut state, &mut effects);
             }
             if !gate.enabled || (!gate.microphone && state.pending.is_some_and(VoiceChange::opens))
@@ -286,6 +306,26 @@ impl RemoteControl {
         self.host.state_changed(state);
     }
 
+    /// The current own state, for the D-Bus properties.
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    fn status(&self) -> Status {
+        self.status_of(&self.lock())
+    }
+
+    /// Hands the current own state to the D-Bus door, which signals what changed (FR-23.34).
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    fn publish_status(&self) {
+        let state = self.lock();
+        if let Some(service) = &state.dbus
+            && state.dbus_ready
+        {
+            service.publish(self.status_of(&state));
+        }
+    }
+
+    #[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
+    fn publish_status(&self) {}
+
     /// Runs one command from a door. `None`: remote control was switched off meanwhile, so
     /// nobody answers (FR-23.6).
     fn execute(self: &Arc<Self>, call: Call, via: Via) -> Option<Response> {
@@ -321,8 +361,30 @@ impl RemoteControl {
             }
             result
         };
+        let status = effects.status;
         self.run(effects);
-        Some(result.map_or_else(Response::failed, |()| Response::OK))
+        Some(result.map_or_else(Response::failed, |()| Response {
+            status,
+            ..Response::OK
+        }))
+    }
+
+    /// The user's own state (FR-23.23): only flags, nothing about anyone else.
+    fn status_of(&self, state: &State) -> Status {
+        let own = self.host.own_mute_state();
+        Status {
+            connected: self.host.connected(),
+            voice: self.host.voice_server().is_some(),
+            muted: own.muted,
+            deafened: own.deafened,
+            talking: self.host.talking(),
+            talk_mode: match state.gate.talk_mode {
+                TalkMode::VoiceActivation => protocol::TalkMode::VoiceActivation,
+                TalkMode::PushToTalk => protocol::TalkMode::PushToTalk,
+                TalkMode::Continuous => protocol::TalkMode::Continuous,
+            },
+            remote_talk: state.hold.held(),
+        }
     }
 
     fn decide(
@@ -383,6 +445,10 @@ impl RemoteControl {
                 effects.window = Some(WindowAction::Toggle);
                 Ok(())
             }
+            Command::Status => {
+                effects.status = Some(self.status_of(state));
+                Ok(())
+            }
             Command::Open => {
                 // The doors only pass mumble:// and mumcord:// links; it must also parse.
                 let link = call
@@ -412,7 +478,7 @@ impl RemoteControl {
         let Some(voice) = self.host.voice_server() else {
             return Err(Failure::NotInVoice);
         };
-        if !state.gate.push_to_talk {
+        if !state.gate.push_to_talk() {
             return Err(Failure::NotApplicable);
         }
         if current.muted || current.deafened {
@@ -503,6 +569,7 @@ impl RemoteControl {
     /// Ends a remote hold once the user is muted or deafened by any means, or voice ended or
     /// moved to another server (FR-23.30).
     fn engine_changed(&self) {
+        self.publish_status();
         if !self.ptt.remote_held() {
             return;
         }
@@ -553,6 +620,7 @@ impl RemoteControl {
         if effects.state_changed {
             self.host.state_changed(self.ui_state());
         }
+        self.publish_status();
         if let Some(notice) = effects.notice {
             self.host.notice(notice);
         }
@@ -593,7 +661,9 @@ pub fn init(app: &AppHandle, ptt: Arc<PttSwitch>, settings: &Settings) {
         host: Box::new(host::AppHost(app.clone())),
         ptt,
         runtime: tauri::async_runtime::handle().inner().clone(),
-        listen: Box::new(channel::listen),
+        listen: Box::new(|runtime, handler| {
+            channel::listen(runtime, app_socket_folder().as_deref(), handler)
+        }),
         #[cfg(any(target_os = "linux", target_os = "freebsd"))]
         bus: Some(dbus::Bus::Session),
         talk_limit_override_ms: std::env::var(TALK_LIMIT_OVERRIDE_ENV)

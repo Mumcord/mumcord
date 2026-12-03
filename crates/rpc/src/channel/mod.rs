@@ -14,8 +14,8 @@ use super::protocol::{self, Call, Failure, MAX_REQUEST, Response};
 mod unix;
 #[cfg(unix)]
 pub use unix::{Listener, listen, request};
-#[cfg(all(unix, test))]
-pub(in crate::remote_control) use unix::{bind, request_at};
+#[cfg(unix)]
+pub use unix::{bind, request_at};
 
 #[cfg(windows)]
 mod windows;
