@@ -31,6 +31,15 @@ export function isOverRect(point: PhysicalPoint, rect: DOMRectReadOnly, scale: n
   );
 }
 
+/**
+ * Whether an element may take a file drop at all. A native drop only reports a position, so a
+ * control hidden behind a modal layer (the shell behind the settings, the settings behind a
+ * dialog) would otherwise take a drop meant for what lies on top of it; such layers are inert.
+ */
+export function takesDrops(element: Element): boolean {
+  return element.closest("[inert]") === null;
+}
+
 /** True inside the desktop app, where file drops arrive as native drag-and-drop events. */
 export function hasNativeFileDrop(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;

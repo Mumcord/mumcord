@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMockApi, EngineError, setApi } from "../../api";
-import { isOverRect, readDroppedFiles } from "./fileDrop";
+import { isOverRect, readDroppedFiles, takesDrops } from "./fileDrop";
 
 afterEach(() => {
   setApi(undefined);
@@ -49,5 +49,16 @@ describe("readDroppedFiles", () => {
       { name: "big.png", reason: "sourceTooLarge" },
       { name: "notes.txt", reason: "notImage" },
     ]);
+  });
+});
+
+describe("takesDrops", () => {
+  it("refuses drops for anything inside an inert layer", () => {
+    const layer = document.createElement("div");
+    const target = document.createElement("form");
+    layer.append(target);
+    expect(takesDrops(target)).toBe(true);
+    layer.setAttribute("inert", "");
+    expect(takesDrops(target)).toBe(false);
   });
 });

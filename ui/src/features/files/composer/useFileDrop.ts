@@ -4,7 +4,7 @@
  * the drop zone. Without native drops (browser dev) there are no paths, so nothing happens.
  */
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { hasNativeFileDrop, isOverRect, onNativeFileDrop } from "../../chat/fileDrop";
+import { hasNativeFileDrop, isOverRect, onNativeFileDrop, takesDrops } from "../../chat/fileDrop";
 
 export interface FileDropOptions {
   /** The chat column that receives drops. */
@@ -37,6 +37,7 @@ export function useFileDrop(options: FileDropOptions): boolean {
       const { host, accept, rejectOutside, exclude, onPaths, onRejected } = latest.current;
       const inside =
         host !== null &&
+        takesDrops(host) &&
         isOverRect(event.position, host.getBoundingClientRect(), window.devicePixelRatio);
       const excluded = exclude?.current ?? null;
       const inExcluded =

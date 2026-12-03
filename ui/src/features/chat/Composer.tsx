@@ -36,7 +36,7 @@ import { useAvatars } from "../members/useAvatars";
 import type { SendTarget } from "./conversationInfo";
 import { ChatActionRow } from "./ChatActionRow";
 import { AttachmentTray } from "./AttachmentTray";
-import { hasNativeFileDrop, isOverRect, onNativeFileDrop } from "./fileDrop";
+import { hasNativeFileDrop, isOverRect, onNativeFileDrop, takesDrops } from "./fileDrop";
 import { FormatToolbar } from "./FormatToolbar";
 import { GifPicker } from "./GifPicker";
 import { applyFormat, formatForKey, type Edit, type Format } from "./formatting";
@@ -340,6 +340,7 @@ export function Composer({
       const over =
         form !== null &&
         !nativeDrop.current.disabled &&
+        takesDrops(form) &&
         isOverRect(event.position, form.getBoundingClientRect(), window.devicePixelRatio);
       if (event.type === "drop") {
         setNativeOver(false);
