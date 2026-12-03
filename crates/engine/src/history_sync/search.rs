@@ -268,7 +268,10 @@ impl Engine {
                             RemoteSearchOutcome::Refused
                         },
                     ),
-                    Asked::Answers { answers, slow } => (slow, hits_of(answers, slow)),
+                    Asked::Answers { answers, slow } => (
+                        slow,
+                        self.without_deleted(server_id, channel_id, hits_of(answers, slow)),
+                    ),
                 };
                 if let RemoteSearchOutcome::Hits { hits, .. } = &outcome {
                     tracing::debug!(count = hits.len(), slow, "remote message search answered");
@@ -385,6 +388,36 @@ impl Engine {
                 }
             })
             .collect())
+    }
+
+    /// Hits of messages deleted here are not shown (spec 21 FR-21.42).
+    fn without_deleted(
+        &self,
+        server_id: ServerId,
+        channel_id: u32,
+        outcome: RemoteSearchOutcome,
+    ) -> RemoteSearchOutcome {
+        let RemoteSearchOutcome::Hits { mut hits, more } = outcome else {
+            return outcome;
+        };
+        let Some(key) = self
+            .session_ctx_for(server_id)
+            .ok()
+            .and_then(|ctx| ctx.channel_path(channel_id))
+            .map(|p| crate::session::convert::join_path(&p))
+        else {
+            return RemoteSearchOutcome::Hits { hits, more };
+        };
+        let handle = self.store_handle();
+        let store = lock(&handle);
+        hits.retain(|hit| {
+            ref_key_of_hex(&hit.ref_key).is_none_or(|k| {
+                !store
+                    .is_tombstoned(server_id, &key, &k, hit.sent_at)
+                    .unwrap_or(false)
+            })
+        });
+        RemoteSearchOutcome::Hits { hits, more }
     }
 
     fn may_read_channel(&self, server_id: ServerId, channel_id: u32) -> EngineResult<()> {
