@@ -335,6 +335,52 @@ receiver), and every v2 request draws from the same per-person budget as v1 (one
 `search` 20, `list` 50, `get` 20, `changes` 100; a Mumcord client answers `list`, `get` and
 `blob` here with `deny` `use-v1`, because it never returns search hits and pages stay on v1.
 
+## Changes list (0.11.0, spec 16 phase E)
+
+Every v2 holder keeps a change log: what was edited or deleted, so a device that was away
+learns about it on its next sync. The format is fixed now; the records are written by the
+edit/delete feature (spec 21 FR-21.27, its phase B).
+
+- Request `changes` `{c, since?: {e, q}, limit}`; answer `changes`
+  `{e, next, more, reset, m: [records]}`, oldest record first. A record is
+  `{q, t: "edit" | "del", m: {k, ts}, at, by, rev, qk: [16-byte keys], b}`: `m` names the
+  message as originally sent, `by` is always the author's certificate hash, `rev` the revision,
+  `qk` up to 8 quote keys, `b` the newest body of an edit (`null` for a deletion, and for an
+  edit of a message older than the requester may read). Limits: 1000 records on the fast link,
+  100 on `mumcord.history2`, and the answer stays within one frame or 64 KiB (`more` then says
+  the rest follows).
+- `e` is the holder's epoch, one random number per database (`history_change_epoch`); `q` rises
+  by one per record and is never reused. `since` with an unknown epoch gets the log from the
+  start with `reset: true`; without `since` the log starts at its beginning.
+- Access is that of `list`: sharing on, the requester receives the channel live, locked channels
+  only from inside. Deletion records carry no text and are listed whatever the holder's 7-day
+  limit; edit records outside it go without `b`. A Mumcord holder serves `changes` for a locked
+  channel it holds passwords for only while the requester's password proof of a `list` moments
+  before is fresh; otherwise it answers `deny` `locked`.
+- The log keeps one edit record per message (the newest) and drops records after 90 days.
+
+### Requester
+
+After a sync round of a channel (also one that found nothing missing), every holder of the
+round that has a certificate and announced `hist2` is asked once, at most every 10 minutes per
+holder and channel, in the background (the direct-connection question is never shown). The
+cursor (`history_sync_cursor`: server, holder certificate, channel → epoch, next) is stored
+after each answer.
+
+Each record goes through one function. A record whose `by` is the holder's own certificate is
+**author-verified** (spec 21 FR-21.17) and carried out like a live change notice of the author,
+with all rules of spec 21; an author-verified deletion also leaves a deletion marker, whether or
+not the message is here. Every other record is **second-hand**: until spec 21 phase B builds
+how those hide or mark a message (FR-21.19), they are counted and dropped.
+
+### Deletion markers
+
+`history_tombstone` holds channel, reference, send and deletion time, quote keys and whether
+the deletion was author-verified; no text, no name. A synced message that matches a marker
+(same key, within 5 s) is dropped on both protocols and counts as dealt with, so paging moves
+on; remote search hits that match one are not shown. Markers go with the automatic deletion
+window, with "clear history" of their channel or server, and with the server.
+
 ## Change notices: edited and deleted messages (spec 21, phase A)
 
 A client that edits or deletes an own message tells the other Mumcord clients with a
@@ -456,3 +502,6 @@ mumbot answers history requests for the channels it records, so it follows the s
   text, only within the time range the requester may read, newest first; answer `list` and
   `get` on `mumcord.history2` for the context of a hit (50 references, 20 messages, 64 KiB);
   never log or store the query.
+- Changes (phase E, MB-7, MB-8): answer `changes` on both carriers from a change log with epoch
+  and sequence numbers as above, with the read-back limit applied to edit bodies only; never
+  serve or re-store (by backfill) a message that has a deletion marker.
