@@ -65,7 +65,7 @@ struct Labels {
     camera_on: String,
     turn_off_camera: String,
 }
-const LOCALES: [(&str, &str); 27] = [
+const LOCALES: [(&str, &str); 28] = [
     ("bg", include_str!("../../ui/src/locales/bg/tray.json")),
     ("cs", include_str!("../../ui/src/locales/cs/tray.json")),
     ("da", include_str!("../../ui/src/locales/da/tray.json")),
@@ -93,6 +93,10 @@ const LOCALES: [(&str, &str); 27] = [
     ("sv", include_str!("../../ui/src/locales/sv/tray.json")),
     ("tlh", include_str!("../../ui/src/locales/tlh/tray.json")),
     ("zh", include_str!("../../ui/src/locales/zh/tray.json")),
+    (
+        "zh-TW",
+        include_str!("../../ui/src/locales/zh-TW/tray.json"),
+    ),
 ];
 
 fn labels_for(code: &str) -> Labels {
@@ -105,31 +109,52 @@ fn labels_for(code: &str) -> Labels {
 
 /// Picks the tray language: the app setting, else the system locale, else English.
 fn labels(setting: Option<&str>, system: Option<&str>) -> Labels {
-    // Only Simplified Chinese is bundled; a Traditional Chinese system locale gets English.
     // Klingon is only ever an explicit choice in the settings, never taken from the system.
-    let system =
-        system.filter(|locale| !is_traditional_chinese(locale) && language_code(locale) != "tlh");
-    let lang = setting.or(system).unwrap_or("en");
-    labels_for(&language_code(lang))
+    let system = system
+        .and_then(system_language)
+        .filter(|code| code != "tlh");
+    let lang = setting.map(str::to_owned).or(system);
+    labels_for(lang.as_deref().unwrap_or("en"))
 }
 
-/// The language subtag in lower case: `de_AT.UTF-8` → `de`, `tlh` → `tlh`.
-fn language_code(locale: &str) -> String {
-    locale
-        .split(['_', '-', '.', '@'])
-        .next()
-        .unwrap_or_default()
-        .to_ascii_lowercase()
-}
+/// Traditional Chinese by region subtag. Each region names its own bundled variant.
+const TRADITIONAL_CHINESE_REGIONS: [(&str, &str); 1] = [("tw", "zh-TW")];
 
-/// `zh_TW`, `zh_HK`, `zh_MO` or a `Hant` script, as found in `LANG` (e.g. `zh_TW.UTF-8`).
-fn is_traditional_chinese(locale: &str) -> bool {
+/// Traditional Chinese regions without a bundled variant yet; they skip Simplified too.
+const OTHER_TRADITIONAL_REGIONS: [&str; 2] = ["hk", "mo"];
+
+/// The bundled language code for a system locale such as `de_AT.UTF-8` → `de`. Chinese picks
+/// Simplified for `Hans`, its region's Traditional variant (`zh_TW` → `zh-TW`), and Taiwanese
+/// Traditional for a bare `Hant` script. `None` for Traditional Chinese without a bundled
+/// variant, which reads better in English than in Simplified.
+fn system_language(locale: &str) -> Option<String> {
     let locale = locale.to_ascii_lowercase();
     let tag = locale.split(['.', '@']).next().unwrap_or_default();
     let mut subtags = tag.split(['_', '-']);
-    subtags.next() == Some("zh")
-        && !tag.contains("hans")
-        && subtags.any(|subtag| ["hant", "tw", "hk", "mo"].contains(&subtag))
+    let base = subtags.next().unwrap_or_default();
+    if base != "zh" {
+        return Some(base.to_owned());
+    }
+    let subtags: Vec<&str> = subtags.collect();
+    if subtags.contains(&"hans") {
+        return Some("zh".to_owned());
+    }
+    if let Some((_, code)) = TRADITIONAL_CHINESE_REGIONS
+        .iter()
+        .find(|(region, _)| subtags.contains(region))
+    {
+        return Some((*code).to_owned());
+    }
+    if subtags
+        .iter()
+        .any(|s| OTHER_TRADITIONAL_REGIONS.contains(s))
+    {
+        return None;
+    }
+    if subtags.contains(&"hant") {
+        return Some("zh-TW".to_owned());
+    }
+    Some("zh".to_owned())
 }
 
 impl Labels {
@@ -704,8 +729,20 @@ mod tests {
         assert_ne!(chinese, "Quit");
         assert_eq!(labels(None, Some("zh_CN.UTF-8")).quit, chinese);
         assert_eq!(labels(None, Some("zh_SG.UTF-8")).quit, chinese);
-        assert_eq!(labels(None, Some("zh_TW.UTF-8")).quit, "Quit");
+        assert_eq!(labels(None, Some("zh_Hans_TW.UTF-8")).quit, chinese);
         assert_eq!(labels(None, Some("zh_HK.UTF-8")).quit, "Quit");
+        assert_eq!(labels(None, Some("zh_MO.UTF-8")).quit, "Quit");
+    }
+
+    #[test]
+    fn tray_uses_traditional_chinese_for_taiwan_and_hant() {
+        let taiwan = labels(Some("zh-TW"), None).quit;
+        assert_ne!(taiwan, "Quit");
+        assert_ne!(taiwan, labels(Some("zh"), None).quit);
+        assert_eq!(labels(None, Some("zh_TW.UTF-8")).quit, taiwan);
+        assert_eq!(labels(None, Some("zh-Hant-TW")).quit, taiwan);
+        assert_eq!(labels(None, Some("zh-Hant")).quit, taiwan);
+        assert_eq!(labels(Some("zh-TW"), Some("de_DE.UTF-8")).quit, taiwan);
     }
 
     #[test]

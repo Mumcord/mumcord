@@ -57,7 +57,7 @@ beforeAll(async () => {
 describe("translation files", () => {
   it("lists every language once, each with its own name", () => {
     expect([...SUPPORTED_LANGUAGES].sort()).toEqual(Object.keys(ENDONYMS).sort());
-    expect(SUPPORTED_LANGUAGES).toHaveLength(27);
+    expect(SUPPORTED_LANGUAGES).toHaveLength(28);
   });
 
   it.each(SUPPORTED_LANGUAGES)("%s has the same namespaces as English", (language) => {
@@ -279,15 +279,15 @@ describe("language selection", () => {
     expect(detectOsLanguage(["es"])).toBe("es");
   });
 
-  it("maps Simplified Chinese tags to zh and skips Traditional ones", () => {
+  it("maps Simplified Chinese tags to zh and skips Hong Kong and Macau", () => {
     expect(detectOsLanguage(["zh-CN"])).toBe("zh");
     expect(detectOsLanguage(["zh-Hans"])).toBe("zh");
     expect(detectOsLanguage(["zh-SG"])).toBe("zh");
     expect(detectOsLanguage(["zh"])).toBe("zh");
     expect(detectOsLanguage(["zh-Hans-HK"])).toBe("zh");
-    expect(detectOsLanguage(["zh-TW", "de-DE"])).toBe("de");
-    expect(detectOsLanguage(["zh-Hant"])).toBe("en");
-    expect(detectOsLanguage(["zh-HK"])).toBe("en");
+    expect(detectOsLanguage(["zh-Hans-TW"])).toBe("zh");
+    expect(detectOsLanguage(["zh-HK", "de-DE"])).toBe("de");
+    expect(detectOsLanguage(["zh-MO"])).toBe("en");
   });
 
   it("picks Hindi from the OS", () => {
@@ -295,6 +295,15 @@ describe("language selection", () => {
     expect(detectOsLanguage(["hi"])).toBe("hi");
     expect(detectOsLanguage(["hi-Latn-IN", "en-IN"])).toBe("hi");
     expect(resolveLanguage(null, ["hi-IN", "en-US"])).toBe("hi");
+  });
+
+  it("picks Traditional Chinese (Taiwan) from the OS", () => {
+    expect(detectOsLanguage(["zh-TW"])).toBe("zh-TW");
+    expect(detectOsLanguage(["zh_TW"])).toBe("zh-TW");
+    expect(detectOsLanguage(["zh-Hant-TW"])).toBe("zh-TW");
+    expect(detectOsLanguage(["zh-Hant"])).toBe("zh-TW");
+    expect(detectOsLanguage(["zh-TW", "zh-CN", "en-US"])).toBe("zh-TW");
+    expect(resolveLanguage(null, ["zh-Hant-TW", "en-US"])).toBe("zh-TW");
   });
 
   it("never picks Klingon from the OS", () => {
@@ -347,6 +356,20 @@ describe("language selection", () => {
       "1 व्यक्ति",
       "2 लोग",
     ]);
+    await applyLanguage("en");
+  });
+
+  it("uses only the other form in Traditional Chinese, without Simplified filling in", async () => {
+    i18n.addResourceBundle("zh", "test", { people_other: "{{count}} 人", only_simplified: "简体" });
+    i18n.addResourceBundle("zh-TW", "test", { people_other: "{{count}} 位" });
+    await applyLanguage("zh-TW");
+    expect([0, 1, 2].map((count) => i18n.t("test:people", { count }))).toEqual([
+      "0 位",
+      "1 位",
+      "2 位",
+    ]);
+    expect(i18n.t("test:only_simplified")).toBe("only_simplified");
+    expect(document.documentElement.lang).toBe("zh-TW");
     await applyLanguage("en");
   });
 
