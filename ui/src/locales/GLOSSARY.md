@@ -1416,110 +1416,110 @@ Korean follows the UI Korean of the large apps (Windows, Android, Discord, Kakao
 - Units are attached without a space, as Korean software does: "20ms", "64kbit/s", "10MB", "30fps", "50%". Counted nouns use counters: "{{count}}개" (things), "{{count}}명" (people), "{{count}}대" (cameras), "{{count}}곳" (websites), "{{count}}분/초/시간/일" (time).
 - Plurals: Korean has no grammatical number; CLDR gives it only the `_other` form, like Chinese. Write `{{count}}` with the right counter.
 - Punctuation: full sentences end with "."; labels, buttons and titles have none. Brackets follow the word without a space ("오디오 처리(평균 / 최대)"), as Windows does. Quotes are “ ”, the ellipsis is "…". Names of buttons, tabs and settings inside a sentence are written exactly as their label and put in “ ” when the sentence would otherwise be unclear ("“모두 허용”", "설정 → 개인정보 보호").
-- Spacing (띄어쓰기) follows the standard rules; line breaking is left to the browser (no `word-break` override was needed in the screenshots).
+- Spacing (띄어쓰기) follows the standard rules. Lines break only at spaces, as in other Korean software: `ui/src/theme/global.css` sets `word-break: keep-all` for `:lang(ko)`, so keep the spaces of normal Korean spelling or long labels cannot wrap.
 
-| English               | Korean                 | Note                                                                                |
-| --------------------- | ---------------------- | ----------------------------------------------------------------------------------- |
-| channel               | 채널                    | "{{channel}} 채널" when a particle would follow                                       |
-| sub-channel           | 하위 채널               | parent channel "상위 채널"                                                             |
-| server                | 서버                    | "Mumble 서버"                                                                        |
-| server browser        | 서버 브라우저            | public servers "공개 서버"                                                            |
-| screen share          | 화면 공유               | share your screen "내 화면 공유"                                                       |
-| camera                | 카메라                  | counter "대"                                                                         |
-| watch party           | 같이 보기               | as Discord's "Watch Together"                                                       |
-| watch (verb)          | 보기 / 시청             | button "보기"; viewer "시청자"; watching "시청 중"                                        |
-| player                | 플레이어                |                                                                                     |
-| playlist              | 재생목록                |                                                                                     |
-| plugin                | 플러그인                |                                                                                     |
-| media area / stage    | 미디어 영역              |                                                                                     |
-| whisper / shout       | 귓속말 / 외치기          | whispering "귓속말하는 중"                                                             |
-| Push-to-talk          | Push-to-talk           | Latin, as in every language; "Push-to-talk 키"; PTT stays                            |
-| voice activity        | 음성 감지               | as Discord                                                                          |
-| mute / unmute         | 음소거 / 음소거 해제      | muted "음소거됨"; mute for me "나에게만 음소거"                                           |
-| deafen / undeafen     | 헤드셋 음소거 / 헤드셋 음소거 해제 | as Discord                                                                  |
-| friend                | 친구                    | friend request "친구 요청"                                                            |
-| private message       | 개인 메시지              | direct message "다이렉트 메시지"                                                        |
-| message               | 메시지                  |                                                                                     |
-| edited                | (수정됨)                | the marker on an edited chat message                                                |
-| Message deleted       | 삭제된 메시지입니다       | placeholder left by a deleted message                                               |
-| notification          | 알림                    | mute notifications "알림 끄기"                                                        |
-| settings              | 설정                    |                                                                                     |
-| profile / avatar      | 프로필 / 아바타          | profile picture "프로필 사진"                                                          |
-| badge                 | 배지                    |                                                                                     |
-| overlay               | 오버레이                 | in-game overlay "게임 내 오버레이"                                                      |
-| join / leave          | 참가 / 나가기            | joined (a channel) "들어왔습니다"                                                       |
-| connect / disconnect  | 연결 / 연결 끊기          | connected "연결됨"; reconnect "다시 연결"                                               |
-| certificate           | 인증서                  | fingerprint "지문"                                                                    |
-| identity              | 신원                    |                                                                                     |
-| kick                  | 추방                    |                                                                                     |
-| ban / unban           | 접속 금지 / 접속 금지 해제 | ban list "접속 금지 목록"; not "차단", which is block                                   |
-| block / unblock       | 차단 / 차단 해제          | blocking a person for yourself                                                      |
-| move                  | 이동                    |                                                                                     |
-| comment               | 코멘트                  | the Mumble profile comment; "About you" is "자기소개"                                   |
-| user / username       | 사용자 / 사용자 이름      | nickname "닉네임"                                                                      |
-| register              | 등록                    | registered "등록됨"; unregister "등록 해제"                                              |
-| admin                 | 관리자                  | the Admin menu "관리"                                                                 |
-| permission            | 권한                    |                                                                                     |
-| invite                | 초대                    |                                                                                     |
-| tray                  | 시스템 트레이            | minimise to tray "트레이로 최소화"                                                      |
-| pin / unpin           | 고정 / 고정 해제          |                                                                                     |
-| reaction / emoji      | 반응 / 이모지            |                                                                                     |
-| file / file sharing   | 파일 / 파일 공유          |                                                                                     |
-| upload / download     | 업로드 / 다운로드         |                                                                                     |
-| stream / live         | 스트림 / 라이브           | the live badge "라이브"                                                                |
-| chat                  | 채팅                    |                                                                                     |
-| voice                 | 음성                    | "음성 채널", "음성 설정"                                                                |
-| relay                 | 릴레이                  | relay bot "릴레이 봇"                                                                  |
-| online / offline      | 온라인 / 오프라인         |                                                                                     |
-| mention               | 멘션                    |                                                                                     |
-| activity              | 활동                    |                                                                                     |
-| follow / unfollow     | 팔로우 / 언팔로우         | following "팔로우 중"                                                                  |
-| repository            | 저장소                  |                                                                                     |
-| install / uninstall   | 설치 / 제거              |                                                                                     |
-| update                | 업데이트                |                                                                                     |
-| volume                | 볼륨                    |                                                                                     |
-| microphone            | 마이크                  |                                                                                     |
-| speaker / headphones  | 스피커 / 헤드폰           | the person speaking "발언자"; priority speaker "우선 발언자"                               |
-| noise suppression     | 소음 억제               |                                                                                     |
-| echo cancellation     | 에코 제거               |                                                                                     |
-| hotkey / shortcut     | 단축키                  |                                                                                     |
-| theme                 | 테마                    | dark / light "다크 / 라이트"                                                           |
-| appearance            | 모양                    |                                                                                     |
-| language              | 언어                    |                                                                                     |
-| tip                   | 팁                      |                                                                                     |
-| wizard                | 설정 마법사              |                                                                                     |
-| import / export       | 가져오기 / 내보내기       |                                                                                     |
-| link (channels)       | 연결                    | linked channels "연결된 채널"; a web link is "링크"                                       |
-| favourite             | 즐겨찾기                |                                                                                     |
-| password              | 비밀번호                |                                                                                     |
-| save / cancel         | 저장 / 취소              |                                                                                     |
-| delete / remove       | 삭제                    | uninstalling a program is "제거"                                                      |
-| close / dismiss       | 닫기                    | turn on / off "켜기 / 끄기"; on / off states "켜짐 / 꺼짐"                                |
-| discard               | 버리기                  | unsaved changes "변경 사항 버리기"                                                      |
-| search                | 검색                    |                                                                                     |
-| error                 | 오류                    |                                                                                     |
-| low-latency mode      | 저지연 모드              |                                                                                     |
-| end-to-end encrypted  | 종단 간 암호화           |                                                                                     |
-| privacy               | 개인정보 보호            |                                                                                     |
-| official / unofficial | 공식 / 비공식            |                                                                                     |
-| edit / change         | 편집 / 변경              |                                                                                     |
-| quit                  | 종료                    |                                                                                     |
-| try again / retry     | 다시 시도               |                                                                                     |
-| restart               | 다시 시작               | "다시 시작하여 업데이트"                                                                 |
-| encoder / decoder     | 인코더 / 디코더           |                                                                                     |
-| Do Not Disturb        | 방해 금지               |                                                                                     |
-| image / picture       | 이미지 / 사진            | a profile picture "사진"                                                               |
-| sound                 | 소리                    | test sound "테스트 사운드"                                                              |
-| details               | 세부 정보               |                                                                                     |
-| status                | 상태                    |                                                                                     |
-| group / member        | 그룹 / 멤버              |                                                                                     |
-| clear                 | 지우기                  | history "기록 지우기"                                                                  |
-| risk / trust          | 위험 / 신뢰              | high risk "높은 위험", "고위험"                                                         |
-| security score        | 보안 점수               | points "점"                                                                          |
-| got it                | 확인                    |                                                                                     |
-| what's new            | 새로운 기능              |                                                                                     |
-| pop out               | 새 창으로 열기           |                                                                                     |
-| not now / later       | 나중에                  |                                                                                     |
+| English               | Korean                             | Note                                                         |
+| --------------------- | ---------------------------------- | ------------------------------------------------------------ |
+| channel               | 채널                               | "{{channel}} 채널" when a particle would follow              |
+| sub-channel           | 하위 채널                          | parent channel "상위 채널"                                   |
+| server                | 서버                               | "Mumble 서버"                                                |
+| server browser        | 서버 브라우저                      | public servers "공개 서버"                                   |
+| screen share          | 화면 공유                          | share your screen "내 화면 공유"                             |
+| camera                | 카메라                             | counter "대"                                                 |
+| watch party           | 같이 보기                          | as Discord's "Watch Together"                                |
+| watch (verb)          | 보기 / 시청                        | button "보기"; viewer "시청자"; watching "시청 중"           |
+| player                | 플레이어                           |                                                              |
+| playlist              | 재생목록                           |                                                              |
+| plugin                | 플러그인                           |                                                              |
+| media area / stage    | 미디어 영역                        |                                                              |
+| whisper / shout       | 귓속말 / 외치기                    | whispering "귓속말하는 중"                                   |
+| Push-to-talk          | Push-to-talk                       | Latin, as in every language; "Push-to-talk 키"; PTT stays    |
+| voice activity        | 음성 감지                          | as Discord                                                   |
+| mute / unmute         | 음소거 / 음소거 해제               | muted "음소거됨"; mute for me "나에게만 음소거"              |
+| deafen / undeafen     | 헤드셋 음소거 / 헤드셋 음소거 해제 | as Discord                                                   |
+| friend                | 친구                               | friend request "친구 요청"                                   |
+| private message       | 개인 메시지                        | direct message "다이렉트 메시지"                             |
+| message               | 메시지                             |                                                              |
+| edited                | (수정됨)                           | the marker on an edited chat message                         |
+| Message deleted       | 삭제된 메시지입니다                | placeholder left by a deleted message                        |
+| notification          | 알림                               | mute notifications "알림 끄기"                               |
+| settings              | 설정                               |                                                              |
+| profile / avatar      | 프로필 / 아바타                    | profile picture "프로필 사진"                                |
+| badge                 | 배지                               |                                                              |
+| overlay               | 오버레이                           | in-game overlay "게임 내 오버레이"                           |
+| join / leave          | 참가 / 나가기                      | joined (a channel) "들어왔습니다"                            |
+| connect / disconnect  | 연결 / 연결 끊기                   | connected "연결됨"; reconnect "다시 연결"                    |
+| certificate           | 인증서                             | fingerprint "지문"                                           |
+| identity              | 신원                               |                                                              |
+| kick                  | 추방                               |                                                              |
+| ban / unban           | 접속 금지 / 접속 금지 해제         | ban list "접속 금지 목록"; not "차단", which is block        |
+| block / unblock       | 차단 / 차단 해제                   | blocking a person for yourself                               |
+| move                  | 이동                               |                                                              |
+| comment               | 코멘트                             | the Mumble profile comment; "About you" is "자기소개"        |
+| user / username       | 사용자 / 사용자 이름               | nickname "닉네임"                                            |
+| register              | 등록                               | registered "등록됨"; unregister "등록 해제"                  |
+| admin                 | 관리자                             | the Admin menu "관리"                                        |
+| permission            | 권한                               |                                                              |
+| invite                | 초대                               |                                                              |
+| tray                  | 시스템 트레이                      | minimise to tray "트레이로 최소화"                           |
+| pin / unpin           | 고정 / 고정 해제                   |                                                              |
+| reaction / emoji      | 반응 / 이모지                      |                                                              |
+| file / file sharing   | 파일 / 파일 공유                   |                                                              |
+| upload / download     | 업로드 / 다운로드                  |                                                              |
+| stream / live         | 스트림 / 라이브                    | the live badge "라이브"                                      |
+| chat                  | 채팅                               |                                                              |
+| voice                 | 음성                               | "음성 채널", "음성 설정"                                     |
+| relay                 | 릴레이                             | relay bot "릴레이 봇"                                        |
+| online / offline      | 온라인 / 오프라인                  |                                                              |
+| mention               | 멘션                               |                                                              |
+| activity              | 활동                               |                                                              |
+| follow / unfollow     | 팔로우 / 언팔로우                  | following "팔로우 중"                                        |
+| repository            | 저장소                             |                                                              |
+| install / uninstall   | 설치 / 제거                        |                                                              |
+| update                | 업데이트                           |                                                              |
+| volume                | 볼륨                               |                                                              |
+| microphone            | 마이크                             |                                                              |
+| speaker / headphones  | 스피커 / 헤드폰                    | the person speaking "발언자"; priority speaker "우선 발언자" |
+| noise suppression     | 소음 억제                          |                                                              |
+| echo cancellation     | 에코 제거                          |                                                              |
+| hotkey / shortcut     | 단축키                             |                                                              |
+| theme                 | 테마                               | dark / light "다크 / 라이트"                                 |
+| appearance            | 모양                               |                                                              |
+| language              | 언어                               |                                                              |
+| tip                   | 팁                                 |                                                              |
+| wizard                | 설정 마법사                        |                                                              |
+| import / export       | 가져오기 / 내보내기                |                                                              |
+| link (channels)       | 연결                               | linked channels "연결된 채널"; a web link is "링크"          |
+| favourite             | 즐겨찾기                           |                                                              |
+| password              | 비밀번호                           |                                                              |
+| save / cancel         | 저장 / 취소                        |                                                              |
+| delete / remove       | 삭제                               | uninstalling a program is "제거"                             |
+| close / dismiss       | 닫기                               | turn on / off "켜기 / 끄기"; on / off states "켜짐 / 꺼짐"   |
+| discard               | 버리기                             | unsaved changes "변경 사항 버리기"                           |
+| search                | 검색                               |                                                              |
+| error                 | 오류                               |                                                              |
+| low-latency mode      | 저지연 모드                        |                                                              |
+| end-to-end encrypted  | 종단 간 암호화                     |                                                              |
+| privacy               | 개인정보 보호                      |                                                              |
+| official / unofficial | 공식 / 비공식                      |                                                              |
+| edit / change         | 편집 / 변경                        |                                                              |
+| quit                  | 종료                               |                                                              |
+| try again / retry     | 다시 시도                          |                                                              |
+| restart               | 다시 시작                          | "다시 시작하여 업데이트"                                     |
+| encoder / decoder     | 인코더 / 디코더                    |                                                              |
+| Do Not Disturb        | 방해 금지                          |                                                              |
+| image / picture       | 이미지 / 사진                      | a profile picture "사진"                                     |
+| sound                 | 소리                               | test sound "테스트 사운드"                                   |
+| details               | 세부 정보                          |                                                              |
+| status                | 상태                               |                                                              |
+| group / member        | 그룹 / 멤버                        |                                                              |
+| clear                 | 지우기                             | history "기록 지우기"                                        |
+| risk / trust          | 위험 / 신뢰                        | high risk "높은 위험", "고위험"                              |
+| security score        | 보안 점수                          | points "점"                                                  |
+| got it                | 확인                               |                                                              |
+| what's new            | 새로운 기능                        |                                                              |
+| pop out               | 새 창으로 열기                     |                                                              |
+| not now / later       | 나중에                             |                                                              |
 
 ### Lietuvių (lt)
 
