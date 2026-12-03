@@ -90,12 +90,18 @@ Mumcord sends no information about your installed Mumble plugins anywhere. A cra
 
 ## What works today
 
-This first version (phase A) is read-only:
+- **Always works:** installing, removing, switching on and off; the plugin's name, version, author and description; the events for connecting, disconnecting and synchronising with a server, entering and leaving channels, users and channels being added, removed or renamed, and who is talking; reading users, channels, names, comments, channel descriptions, certificate hashes and your own mute, deafen and transmission state; reading the settings Mumcord shares with Mumble (voice-activation threshold, positional audio distances); playing a short sound file (at most 10 MiB, and within the limits of Mumcord's notification sounds) on your speakers, never into your microphone; writing lines to Mumcord's log.
+- **Only with its switch** (in the plugin's details, all off after install):
+  - **Act for me:** changing how you transmit, moving people, muting and deafening, setting your comment and changing the three shared settings. It behaves exactly as if you did it, including the server's permissions, and is limited to 10 requests per second.
+  - **Plugin messages:** sending data to other users and receiving theirs, at most one message per second (five at once), and always after Mumcord's own data. Data under Mumcord's own names (`mumcord.…`) can never be sent or received by a plugin, and data from people you blocked never reaches it.
+  - **Positional data:** the plugin delivers a game's position for positional audio, like a Game plugin, while positional audio is on. The row then says "Running · delivering positions". Some anti-cheat systems may flag plugins that read game memory.
+  - **Keyboard:** not available yet. Mumcord's global shortcuts only see the keys bound to them, so the switch says "Not available on this system".
+- **Updates:** if a running plugin says a newer version exists, its row shows the address as plain text with "Copy address". Mumcord never opens or downloads it. Installing the newer file asks for your consent again and whether to keep the plugin's switches; switches for abilities the old version did not have stay off.
+- **Not supported yet:** any access to audio. A plugin that asks for something it may not do gets an error answer; it does not crash and nothing happens.
 
-- **Works:** installing, removing, switching on and off; the plugin's name, version, author and description; the events for connecting, disconnecting and synchronising with a server, entering and leaving channels, users and channels being added, removed or renamed, and who is talking; reading users, channels, names, comments, channel descriptions, certificate hashes and your own mute, deafen and transmission state; writing lines to Mumcord's log.
-- **Not supported yet:** actions (moving, muting, changing comments and similar), plugin messages between users, keyboard events, positional data from installed Mumble plugins, plugin settings, playing sound samples, and any access to audio. A plugin that calls one of these gets an error answer; it does not crash and nothing happens.
+These switches control what a plugin does through Mumcord. They do not limit what it can do on your computer (see above).
 
-Positional audio for games still comes from the Game plugins (Settings → Gaming) and Mumble Link, unchanged.
+Positional audio for games still comes from the Game plugins (Settings → Gaming) and Mumble Link as well; only one source is active at a time.
 
 ## Starting without Mumble plugins
 
@@ -112,5 +118,5 @@ Stored settings are not changed, so the next normal start runs your enabled plug
 - **"Cannot be loaded" on macOS:** the library needs something that is missing on your Mac, is built for the other processor type, or macOS refuses it because it was downloaded with a browser. Mumcord shows the state instead of failing silently; ask the plugin's author for a build that loads on your Mac.
 - **"Cannot be loaded" on Windows or Linux:** the plugin needs a system library that is not installed (often a Visual C++ runtime on Windows). The plugin's author can say which.
 - **"This plugin has no version for this computer":** the bundle has no library for your operating system and processor. Ask the author for one, or install the single library file if you have it.
-- **A plugin does nothing:** it may wait for an ability that is not supported yet (see above).
+- **A plugin does nothing:** it may need one of its switches, or an ability that is not supported yet (see above).
 - **Every plugin shows "Cannot be loaded":** the helper program (`mumcord-mumble-plugin-host`) may be missing from your installation. It ships in every official package; reinstall Mumcord.
