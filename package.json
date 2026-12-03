@@ -8,6 +8,7 @@
     "dev": "vite",
     "build:overlay-layer": "node scripts/build-overlay-layer.js",
     "build:mumble-plugin-host": "node scripts/build-mumble-plugin-host.js",
+    "build:rpc-helper": "node scripts/build-rpc-helper.js",
     "stage:onnxruntime": "node scripts/stage-onnxruntime.js",
     "build": "tsc -b && vite build",
     "preview": "vite preview",

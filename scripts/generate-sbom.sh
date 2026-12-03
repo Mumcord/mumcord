@@ -82,6 +82,8 @@ for platform in $platforms; do
     boms+=("$(rust_bom "$target" src-tauri)")
     # Every package also ships the Mumble plugin helper program (crates/mumble-plugins, spec 19).
     boms+=("$(rust_bom "$target" mumble-plugins)")
+    # The Windows packages also ship the remote control console helper (crates/rpc, spec 23).
+    if [[ "$target" == *windows* ]]; then boms+=("$(rust_bom "$target" rpc)"); fi
     # The Linux packages also ship the in-game overlay layer (src-tauri/tauri.linux.conf.json).
     if [[ "$target" == *linux* ]]; then boms+=("$(rust_bom "$target" overlay-layer)"); fi
   done

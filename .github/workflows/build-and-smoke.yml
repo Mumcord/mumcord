@@ -87,7 +87,7 @@ jobs:
             bundle: "target/release/bundle/appimage/*.AppImage target/release/bundle/deb/*.deb target/release/bundle/rpm/*.rpm"
           - name: windows
             os: windows-latest
-            args: --bundles nsis --config src-tauri/tauri.onnxruntime.windows.json --config src-tauri/tauri.mumble-plugin-host.json
+            args: --bundles nsis --config src-tauri/tauri.onnxruntime.windows.json --config src-tauri/tauri.helpers.windows.json
             # This system's Tauri config overlay, also used by the sign job's `tauri bundle`.
             config: src-tauri/tauri.onnxruntime.windows.json
             # The installer and the portable zip (packaged below from the same Mumcord.exe).
@@ -355,13 +355,16 @@ jobs:
       # so a failed signature or notarization is re-run without compiling again. The Mumble plugin
       # helper (spec 19) goes along: the build's before-command staged it in
       # src-tauri/gen/mumble-plugin-host, where the sign job's `tauri bundle` takes it from
-      # (src-tauri/tauri.mumble-plugin-host.json).
+      # (src-tauri/tauri.mumble-plugin-host.json). On Windows the remote control console helper
+      # (spec 23) goes along the same way from src-tauri/gen/rpc-helper
+      # (src-tauri/tauri.helpers.windows.json).
       - name: Build app for the sign job
         if: inputs.release && runner.os != 'Linux'
         shell: bash
         env:
           CONFIG: ${{ matrix.config }}
-        run: npm run tauri build -- --no-bundle --config "$CONFIG" --config src-tauri/tauri.mumble-plugin-host.json -- --locked
+          HELPERS: ${{ runner.os == 'Windows' && 'src-tauri/tauri.helpers.windows.json' || 'src-tauri/tauri.mumble-plugin-host.json' }}
+        run: npm run tauri build -- --no-bundle --config "$CONFIG" --config "$HELPERS" -- --locked
 
       - name: Upload app for the sign job
         if: inputs.release && runner.os != 'Linux'
@@ -372,6 +375,7 @@ jobs:
           path: |
             target/release/mumcord${{ runner.os == 'Windows' && '.exe' || '' }}
             src-tauri/gen/mumble-plugin-host/
+            src-tauri/gen/rpc-helper/
           if-no-files-found: error
           retention-days: 7
 
@@ -598,8 +602,8 @@ jobs:
           Write-Host "::add-mask::$env:CERTUM_USER"
           ./scripts/ci/simplysign-login.ps1
 
-      # Tauri signs the app exe, the Mumble plugin helper (an external binary, signed where it is
-      # staged), the uninstaller and the installer through scripts/sign-windows.ps1
+      # Tauri signs the app exe, the Mumble plugin helper and the remote control console helper
+      # (external binaries, signed where they are staged), the uninstaller and the installer through scripts/sign-windows.ps1
       # (signtool with the Certum certificate from SimplySign Desktop; it retries a time stamp
       # that fails), so the installer contains the signed exe. The signCommand lives only in this
       # CI overlay, never in tauri.conf.json, so local builds stay unsigned.
@@ -621,7 +625,7 @@ jobs:
               }
             }
           } | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 $overlay
-          npm run tauri bundle -- --bundles nsis --config $overlay --config $env:CONFIG --config src-tauri/tauri.mumble-plugin-host.json
+          npm run tauri bundle -- --bundles nsis --config $overlay --config $env:CONFIG --config src-tauri/tauri.helpers.windows.json
           if ($LASTEXITCODE -ne 0) { throw "tauri bundle failed (exit code $LASTEXITCODE)." }
           "MUMCORD_WINDOWS_SIGNED=true" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
@@ -630,7 +634,7 @@ jobs:
         shell: bash
         env:
           CONFIG: ${{ matrix.config }}
-        run: npm run tauri bundle -- --bundles nsis --config "$CONFIG" --config src-tauri/tauri.mumble-plugin-host.json
+        run: npm run tauri bundle -- --bundles nsis --config "$CONFIG" --config src-tauri/tauri.helpers.windows.json
 
       - name: Package portable Windows zip
         if: runner.os == 'Windows'
@@ -1112,6 +1116,19 @@ jobs:
               || { echo "mumcord-mumble-plugin-host.exe is missing next to Mumcord.exe in $1" >&2; return 1; }
           }
           check_plugin_host "$(dirname "$app")"
+          # Remote control (spec 23): the console helper next to Mumcord.exe answers without a
+          # running Mumcord (help, and code 3 for "not running").
+          check_rpc_helper() {
+            test -f "$1/mumcord-rpc.exe" \
+              || { echo "mumcord-rpc.exe is missing next to Mumcord.exe in $1" >&2; return 1; }
+            "$1/mumcord-rpc.exe" --help | grep -q "mumcord-rpc <command>" \
+              || { echo "mumcord-rpc.exe --help did not print its usage" >&2; return 1; }
+            local code=0
+            "$1/mumcord-rpc.exe" status >/dev/null 2>&1 || code=$?
+            test "$code" -eq 3 \
+              || { echo "mumcord-rpc.exe status without a running Mumcord exited $code, not 3" >&2; return 1; }
+          }
+          check_rpc_helper "$(dirname "$app")"
           dir=$(cygpath -w "$RUNNER_TEMP")\\mumble-server
           dump() { powershell -NoProfile -File scripts/smoke/dump-win-server.ps1 "$dir" || true; }
           # Same step as the smoke run, so the server process stays alive for it.
