@@ -17,7 +17,8 @@ use std::time::Instant;
 use mumcord_engine::Engine;
 use mumcord_engine::mumble_plugins::{
     InstalledMumblePlugin, MumblePluginAbilities, MumblePluginCandidate, MumblePluginError,
-    MumblePluginFileError, MumblePluginManager, MumblePluginState, MumblePluginView,
+    MumblePluginFileError, MumblePluginManager, MumblePluginPermission, MumblePluginState,
+    MumblePluginView,
 };
 use mumcord_engine::positional_sources::PluginHost;
 use serde::{Deserialize, Serialize};
@@ -59,6 +60,13 @@ pub struct MumblePluginsRun {
 #[serde(rename_all = "camelCase")]
 #[tauri_specta(event_name = "mumble-plugins://changed")]
 pub struct MumblePluginsChanged {}
+
+/// A Mumble plugin with "Act for me" changed Mumcord's settings (FR-19.48); the settings page
+/// reads them again.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type, Event)]
+#[serde(rename_all = "camelCase")]
+#[tauri_specta(event_name = "mumble-plugins://settings-changed")]
+pub struct MumblePluginsSettingsChanged {}
 
 /// Why a request about Mumble plugins failed. It travels as the `message` of an error with
 /// the code `mumblePlugin`; the UI has a text for each.
@@ -277,6 +285,48 @@ pub struct MumblePlugin {
     pub status: MumblePluginStatus,
     /// The user's switch. It stays on while the global switch keeps the plugin stopped.
     pub enabled: bool,
+    /// The switches of phase B; all off after install.
+    pub permissions: MumblePluginPermissionSet,
+    /// It runs and delivers positions for positional audio (FR-19.49).
+    pub delivering_positions: bool,
+    /// The plugin says an update is available here (FR-19.57): an `https://` address of at
+    /// most 500 characters. Untrusted plain text; Mumcord never opens or fetches it.
+    pub update_url: Option<String>,
+}
+
+/// The per-plugin switches of phase B (spec 19, section 3).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct MumblePluginPermissionSet {
+    /// "Act for me": actions on the user's behalf and changed settings.
+    pub act: bool,
+    /// "Plugin messages": sending and receiving plugin data.
+    pub messages: bool,
+    /// "Keyboard": key presses and releases.
+    pub keyboard: bool,
+    /// "Positional data": a game's position for positional audio.
+    pub positional: bool,
+}
+
+/// One switch of [`MumblePluginPermissionSet`].
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum MumblePluginPermissionKind {
+    Act,
+    Messages,
+    Keyboard,
+    Positional,
+}
+
+impl From<MumblePluginPermissionKind> for MumblePluginPermission {
+    fn from(kind: MumblePluginPermissionKind) -> Self {
+        match kind {
+            MumblePluginPermissionKind::Act => Self::Act,
+            MumblePluginPermissionKind::Messages => Self::Messages,
+            MumblePluginPermissionKind::Keyboard => Self::Keyboard,
+            MumblePluginPermissionKind::Positional => Self::Positional,
+        }
+    }
 }
 
 impl From<MumblePluginView> for MumblePlugin {
@@ -296,6 +346,14 @@ impl From<MumblePluginView> for MumblePlugin {
             abilities: v.abilities.map(Into::into),
             status: v.state.into(),
             enabled: v.enabled,
+            permissions: MumblePluginPermissionSet {
+                act: v.permissions.act,
+                messages: v.permissions.messages,
+                keyboard: v.permissions.keyboard,
+                positional: v.permissions.positional,
+            },
+            delivering_positions: v.delivering_positions,
+            update_url: v.update_url,
         }
     }
 }
@@ -311,6 +369,10 @@ pub struct MumblePluginsOverview {
     pub disabled_for_run: bool,
     /// Ordered by id.
     pub plugins: Vec<MumblePlugin>,
+    /// Whether Mumcord can tell Mumble plugins about key presses on this system (FR-19.47).
+    /// Mumcord's global shortcuts only report the keys bound to them, so no system has a
+    /// source for every key yet and "Keyboard" shows "Not available on this system".
+    pub keyboard_available: bool,
 }
 
 /// The installed plugin an inspected file would replace.
@@ -384,7 +446,14 @@ pub fn start(app: &AppHandle, engine: &Engine) {
     let engine = engine.clone();
     tauri::async_runtime::spawn(async move {
         let mut changes = match engine.open_mumble_plugins(disabled_for_run).await {
-            Ok(manager) => manager.subscribe(),
+            Ok(manager) => {
+                follow_settings_changes(&app, &engine);
+                // The position sources were handed out before the manager was open.
+                if let Some(host) = app.try_state::<PluginHost>() {
+                    reapply_positions(&engine, &host);
+                }
+                manager.subscribe()
+            }
             Err(error) => {
                 tracing::error!(%error, "opening the Mumble plugins failed");
                 return;
@@ -402,6 +471,32 @@ pub fn start(app: &AppHandle, engine: &Engine) {
             }
         }
     });
+}
+
+/// Tells the UI whenever a Mumble plugin changed the settings.
+fn follow_settings_changes(app: &AppHandle, engine: &Engine) {
+    let mut changes = engine.mumble_plugins_settings_changes();
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        while changes.changed().await.is_ok() {
+            if let Err(e) = (MumblePluginsSettingsChanged {}).emit(&app) {
+                tracing::warn!(error = %e, "telling the UI about changed settings failed");
+            }
+        }
+    });
+}
+
+fn reapply_positions(engine: &Engine, host: &PluginHost) {
+    let enabled = match engine.settings() {
+        Ok(settings) => settings.enabled_plugins,
+        Err(error) => {
+            tracing::error!(%error, "reading the settings for the position sources failed");
+            return;
+        }
+    };
+    if let Err(error) = positional::apply_plugins(engine, host, &enabled) {
+        tracing::error!(%error, "handing out the position sources failed");
+    }
 }
 
 /// The identifiers of the installed Mumble plugins, as the store has them (lower case,
@@ -473,6 +568,7 @@ pub async fn mumble_plugins_list(
         allowed,
         disabled_for_run: run.disabled_for_run,
         plugins: plugins.into_iter().map(Into::into).collect(),
+        keyboard_available: false,
     })
 }
 
@@ -535,11 +631,31 @@ pub async fn mumble_plugins_approve_changed(
 }
 
 /// Installs the inspected file the user approved in the consent dialog and returns the
-/// plugin's id. The plugin is off afterwards (FR-19.15).
+/// plugin's id. The plugin is off afterwards (FR-19.15), unless it replaces an installed one
+/// and the user chose `keep_settings` (FR-19.56): then its switch and permission switches stay,
+/// except those for abilities the replaced file did not have.
 #[tauri::command]
 #[specta::specta]
-pub async fn mumble_plugins_install(engine: State<'_, Engine>, token: String) -> ApiResult<String> {
-    Ok(manager(&engine)?.install(&token).await?)
+pub async fn mumble_plugins_install(
+    engine: State<'_, Engine>,
+    token: String,
+    keep_settings: bool,
+) -> ApiResult<String> {
+    Ok(manager(&engine)?.install(&token, keep_settings).await?)
+}
+
+/// Turns one permission switch of a plugin on or off, also while it runs (spec 19, section 3).
+#[tauri::command]
+#[specta::specta]
+pub async fn mumble_plugins_set_permission(
+    engine: State<'_, Engine>,
+    id: String,
+    permission: MumblePluginPermissionKind,
+    on: bool,
+) -> ApiResult<()> {
+    Ok(manager(&engine)?
+        .set_permission(&id, permission.into(), on)
+        .await?)
 }
 
 /// Forgets an inspected file the user declined.
@@ -739,8 +855,21 @@ mod tests {
             abilities: Some(abilities()),
             state: MumblePluginState::StoppedAfterCrash,
             enabled: false,
+            permissions: mumcord_engine::mumble_plugins::MumblePluginPermissions {
+                act: true,
+                keyboard: true,
+                ..Default::default()
+            },
+            delivering_positions: false,
+            update_url: Some("https://example.org/<b>new</b>".into()),
         };
         let plugin = MumblePlugin::from(view);
+        assert!(plugin.permissions.act && plugin.permissions.keyboard);
+        assert!(!plugin.permissions.messages && !plugin.permissions.positional);
+        assert_eq!(
+            plugin.update_url.as_deref(),
+            Some("https://example.org/<b>new</b>")
+        );
         assert_eq!(plugin.id, "afkmover");
         assert_eq!(plugin.reported_name.as_deref(), Some("<b>AFK</b> mover"));
         assert_eq!(plugin.author.as_deref(), Some("<script>"));

@@ -1228,9 +1228,11 @@ export const commands = {
 	mumblePluginsApproveChanged: (id: string, options?: InvokeOptions) => typedError<MumblePluginInstallCandidate, ApiError>(__TAURI_INVOKE("mumble_plugins_approve_changed", { id }, options)),
 	/**
 	 *  Installs the inspected file the user approved in the consent dialog and returns the
-	 *  plugin's id. The plugin is off afterwards (FR-19.15).
+	 *  plugin's id. The plugin is off afterwards (FR-19.15), unless it replaces an installed one
+	 *  and the user chose `keep_settings` (FR-19.56): then its switch and permission switches stay,
+	 *  except those for abilities the replaced file did not have.
 	 */
-	mumblePluginsInstall: (token: string, options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("mumble_plugins_install", { token }, options)),
+	mumblePluginsInstall: (token: string, keepSettings: boolean, options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("mumble_plugins_install", { token, keepSettings }, options)),
 	/**  Forgets an inspected file the user declined. */
 	mumblePluginsCancel: (token: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_cancel", { token }, options)),
 	/**  Stops the plugin and deletes its file, approval and switches (FR-19.16). */
@@ -1240,6 +1242,8 @@ export const commands = {
 	 *  shows in the plugin's `status` (`mumble-plugins://changed`).
 	 */
 	mumblePluginsSetEnabled: (id: string, enabled: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_set_enabled", { id, enabled }, options)),
+	/**  Turns one permission switch of a plugin on or off, also while it runs (spec 19, section 3). */
+	mumblePluginsSetPermission: (id: string, permission: MumblePluginPermissionKind, on: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_set_permission", { id, permission, on }, options)),
 	/**
 	 *  Tells the Mumble plugins which server the window shows: it is their "active server
 	 *  connection" (FR-19.34). `null`, or a server that is not connected, lets the server
@@ -1636,6 +1640,7 @@ export const events = {
 	micLevel: makeEvent<MicLevel, MicLevel>("mic-level"),
 	micTestPhaseChanged: makeEvent<MicTestPhaseChanged, MicTestPhaseChanged>("mic-test-phase-changed"),
 	mumblePluginsChanged: makeEvent<MumblePluginsChanged, MumblePluginsChanged>("mumble-plugins://changed"),
+	mumblePluginsSettingsChanged: makeEvent<MumblePluginsSettingsChanged, MumblePluginsSettingsChanged>("mumble-plugins://settings-changed"),
 	noiseSuppressionFallback: makeEvent<NoiseSuppressionFallback, NoiseSuppressionFallback>("noise-suppression-fallback"),
 	notificationActivated: makeEvent<NotificationActivated, NotificationActivated>("notification-activated"),
 	nowGamingChanged: makeEvent<NowGamingChanged, NowGamingChanged>("now-gaming-changed"),
@@ -3879,6 +3884,15 @@ export type MumblePlugin = {
 	status: MumblePluginStatus,
 	/**  The user's switch. It stays on while the global switch keeps the plugin stopped. */
 	enabled: boolean,
+	/**  The switches of phase B; all off after install. */
+	permissions: MumblePluginPermissionSet,
+	/**  It runs and delivers positions for positional audio (FR-19.49). */
+	deliveringPositions: boolean,
+	/**
+	 *  The plugin says an update is available here (FR-19.57): an `https://` address of at
+	 *  most 500 characters. Untrusted plain text; Mumcord never opens or fetches it.
+	 */
+	updateUrl: string | null,
 };
 
 /**  What the approved library of a plugin can ask for (FR-19.11). */
@@ -3946,6 +3960,21 @@ export type MumblePluginInstallCandidate = {
 	replaces: MumblePluginReplaced | null,
 };
 
+/**  One switch of [`MumblePluginPermissionSet`]. */
+export type MumblePluginPermissionKind = "act" | "messages" | "keyboard" | "positional";
+
+/**  The per-plugin switches of phase B (spec 19, section 3). */
+export type MumblePluginPermissionSet = {
+	/**  "Act for me": actions on the user's behalf and changed settings. */
+	act: boolean,
+	/**  "Plugin messages": sending and receiving plugin data. */
+	messages: boolean,
+	/**  "Keyboard": key presses and releases. */
+	keyboard: boolean,
+	/**  "Positional data": a game's position for positional audio. */
+	positional: boolean,
+};
+
 /**  The installed plugin an inspected file would replace. */
 export type MumblePluginReplaced = {
 	/**  The version the installed plugin reported when it last ran, else its bundle's. */
@@ -3986,7 +4015,19 @@ export type MumblePluginsOverview = {
 	disabledForRun: boolean,
 	/**  Ordered by id. */
 	plugins: MumblePlugin[],
+	/**
+	 *  Whether Mumcord can tell Mumble plugins about key presses on this system (FR-19.47).
+	 *  Mumcord's global shortcuts only report the keys bound to them, so no system has a
+	 *  source for every key yet and "Keyboard" shows "Not available on this system".
+	 */
+	keyboardAvailable: boolean,
 };
+
+/**
+ *  A Mumble plugin with "Act for me" changed Mumcord's settings (FR-19.48); the settings page
+ *  reads them again.
+ */
+export type MumblePluginsSettingsChanged = Record<string, never>;
 
 /**  Why Mumble's push-to-talk shortcut cannot be used in Mumcord. */
 export type MumblePttIssue = "modifierOnly" | "tooManyKeys" | "unknown";
