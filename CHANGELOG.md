@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- History sync no longer shows messages twice when the person you sync from has a clock that runs wrong by more than a few seconds. Mumble has no server time, so every client stamps messages with its own clock; a copy stamped 20 seconds off did not count as the same message and appeared next to yours, marked "from … history". Mumcord now sends its clock along when it answers a sync, and the requester corrects that person's message times before comparing and storing them, so their messages also land in the right place in the feed. Older Mumcord versions send no clock and are synced as before. Thanks to @timothysu for the fix
 - Mumcord on Windows no longer crashes a few seconds after a screen share starts (issue #931). Opening the share's sound freed memory that Windows had never handed out, which corrupted the app's memory, and Windows ended Mumcord with a heap corruption error. Thanks to @Opllat for the report and @timothysu for the fix (#931)
 
 ## [0.10.1] - 2026-12-01
