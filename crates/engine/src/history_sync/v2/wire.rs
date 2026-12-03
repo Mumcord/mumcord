@@ -42,6 +42,10 @@ pub const MAX_HITS: usize = 50;
 pub const MAX_QUERY: usize = 128;
 /// Longest excerpt of a hit in bytes (FR-16.30).
 pub const MAX_EXCERPT: usize = 300;
+/// Most records of one `changes` answer (FR-16.43).
+pub const MAX_CHANGES: usize = 1000;
+/// Quote keys of one change record at most (spec 21 FR-21.40).
+pub const MAX_QUOTE_KEYS: usize = 8;
 
 /// Longest sender name, in bytes.
 const MAX_NAME: usize = 512;
@@ -113,6 +117,13 @@ pub enum Request {
         before: Option<i64>,
         limit: u32,
     },
+    /// What was edited or deleted since the cursor `since` (epoch, sequence number); `None`
+    /// reads the change log from its start (FR-16.31).
+    Changes {
+        channel: u32,
+        since: Option<(u64, u64)>,
+        limit: u32,
+    },
     /// A well-formed request of a kind this client does not serve (any unknown `t`):
     /// answered with deny `unsupported` (FR-16.5).
     Unsupported,
@@ -173,11 +184,37 @@ pub struct Message {
     pub edited: Option<Edited>,
 }
 
-/// When a message was edited, and the reference key of its original text.
+/// When a message was edited, the reference key of its original text and the revision.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Edited {
     pub at: i64,
     pub k: RefKey,
+    /// Entry `rev` (spec 21 amendment of FR-16.28); a holder that sends none means 1.
+    pub rev: u32,
+}
+
+/// What a change record does.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ChangeWhat {
+    /// `b` is absent for a message older than the holder shares (FR-16.42).
+    Edit {
+        body: Option<String>,
+    },
+    Delete,
+}
+
+/// One record of a `changes` answer (FR-16.31).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChangeRecord {
+    pub q: u64,
+    pub what: ChangeWhat,
+    /// The message as originally sent.
+    pub m: MessageRef,
+    pub at: i64,
+    /// The author's certificate hash.
+    pub by: String,
+    pub rev: u32,
+    pub qk: Vec<[u8; 16]>,
 }
 
 /// One hit of a `hits` answer (FR-16.30): not a whole message, only an excerpt.
@@ -204,6 +241,15 @@ pub enum Answer {
     },
     Blob {
         bytes: Vec<u8>,
+    },
+    /// Change records, oldest first. `epoch` and `next` are the cursor for the next request;
+    /// `reset`: the requester's epoch was unknown and the list starts from the beginning.
+    Changes {
+        epoch: u64,
+        next: u64,
+        more: bool,
+        reset: bool,
+        records: Vec<ChangeRecord>,
     },
     /// Search hits, newest first; `more`: further hits exist before the oldest one.
     Hits {
@@ -283,6 +329,21 @@ pub fn encode_request(request: &Request) -> Vec<u8> {
             }
             w.write_uint("limit", (*limit).into(), 32, Base::DECIMAL)
         }
+        Request::Changes {
+            channel,
+            since,
+            limit,
+        } => {
+            head(w, "changes", false)?;
+            w.write_uint("c", (*channel).into(), 32, Base::DECIMAL)?;
+            if let Some((epoch, seq)) = since {
+                w.begin_struct("since")?;
+                w.write_uint("e", *epoch, 64, Base::DECIMAL)?;
+                w.write_uint("q", *seq, 64, Base::DECIMAL)?;
+                w.end_struct()?;
+            }
+            w.write_uint("limit", (*limit).into(), 32, Base::DECIMAL)
+        }
         Request::Unsupported => head(w, "unsupported", false),
     });
     // Every entry of a request has a bounded size and holds no text Bovnar cannot carry, so
@@ -336,6 +397,17 @@ pub fn decode_request(document: &[u8]) -> Result<Request, WireError> {
             before: optional(doc.get("before")).map(time).transpose()?,
             limit: limit(&doc, MAX_HITS)?,
         },
+        "changes" => Request::Changes {
+            channel: channel(&doc)?,
+            since: match optional(doc.get("since")) {
+                Some(since) => Some((
+                    uint(required(since.get("e"))?, u64::MAX)?,
+                    uint(required(since.get("q"))?, u64::MAX)?,
+                )),
+                None => None,
+            },
+            limit: limit(&doc, MAX_CHANGES)?,
+        },
         _ => Request::Unsupported,
     };
     Ok(request)
@@ -365,6 +437,24 @@ pub fn encode_answer(answer: &Answer, last: bool) -> Vec<u8> {
         Answer::Blob { bytes } => {
             head(w, "blob", last)?;
             w.write_octets("d", bytes)
+        }
+        Answer::Changes {
+            epoch,
+            next,
+            more,
+            reset,
+            records,
+        } => {
+            head(w, "changes", last)?;
+            w.write_uint("e", *epoch, 64, Base::DECIMAL)?;
+            w.write_uint("next", *next, 64, Base::DECIMAL)?;
+            w.write_bool("more", *more)?;
+            w.write_bool("reset", *reset)?;
+            begin_list(w, "m")?;
+            for record in records {
+                write_change(w, record)?;
+            }
+            w.end_array_row()
         }
         Answer::Hits { more, hits } => {
             head(w, "hits", last)?;
@@ -428,6 +518,15 @@ pub fn decode_answer(document: &[u8]) -> Result<AnswerFrame, WireError> {
                 bytes: bytes.to_vec(),
             }
         }
+        "changes" => Answer::Changes {
+            epoch: uint(required(doc.get("e"))?, u64::MAX)?,
+            next: uint(required(doc.get("next"))?, u64::MAX)?,
+            more: flag(required(doc.get("more"))?)?,
+            reset: flag(required(doc.get("reset"))?)?,
+            records: list(required(doc.get("m"))?, MAX_CHANGES)?
+                .map(read_change)
+                .collect::<Result<_, _>>()?,
+        },
         "hits" => {
             let hits: Vec<Hit> = list(required(doc.get("m"))?, MAX_HITS)?
                 .map(read_hit)
@@ -595,6 +694,7 @@ fn write_message(w: &mut Writer, message: &Message) -> bovnar::Result<()> {
             w.begin_struct("e")?;
             write_time(w, "at", edited.at)?;
             w.write_octets("k", &edited.k)?;
+            w.write_uint("rev", edited.rev.into(), 32, Base::DECIMAL)?;
             w.end_struct()?;
         }
         None => w.write_null("e")?,
@@ -762,6 +862,73 @@ fn limit(doc: &DomDoc, max: usize) -> Result<u32, WireError> {
     }
 }
 
+/// One change record. Every record has the same entries in the same order, so `b` is `null`
+/// for a deletion and for an edit sent without its body, and `qk` is always a list.
+fn write_change(w: &mut Writer, record: &ChangeRecord) -> bovnar::Result<()> {
+    w.emit(Event::StructStart, EmitSpec::NONE)?;
+    w.write_uint("q", record.q, 64, Base::DECIMAL)?;
+    w.write_string(
+        "t",
+        match record.what {
+            ChangeWhat::Edit { .. } => "edit",
+            ChangeWhat::Delete => "del",
+        },
+    )?;
+    w.begin_struct("m")?;
+    w.write_octets("k", &record.m.k)?;
+    write_time(w, "ts", record.m.ts)?;
+    w.end_struct()?;
+    write_time(w, "at", record.at)?;
+    w.write_string("by", &record.by)?;
+    w.write_uint("rev", record.rev.into(), 32, Base::DECIMAL)?;
+    begin_list(w, "qk")?;
+    for key in record.qk.iter().take(MAX_QUOTE_KEYS) {
+        write_octets_item(w, key)?;
+    }
+    w.end_array_row()?;
+    match &record.what {
+        ChangeWhat::Edit { body: Some(body) } => w.write_string("b", &carryable(body))?,
+        _ => w.write_null("b")?,
+    }
+    w.emit(Event::StructEnd, EmitSpec::NONE)
+}
+
+fn read_change(node: DomNode<'_>) -> Result<ChangeRecord, WireError> {
+    let reference = required(node.get("m"))?;
+    let by = text(required(node.get("by"))?, MAX_CERT_HASH)?;
+    if by.is_empty() || !by.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(WireError::Malformed);
+    }
+    let body = optional(node.get("b"))
+        .map(|b| text(b, MAX_BODY).map(str::to_owned))
+        .transpose()?;
+    let what = match text(required(node.get("t"))?, MAX_KIND)? {
+        "edit" => ChangeWhat::Edit { body },
+        "del" if body.is_none() => ChangeWhat::Delete,
+        _ => return Err(WireError::Malformed),
+    };
+    Ok(ChangeRecord {
+        q: uint(required(node.get("q"))?, u64::MAX)?,
+        what,
+        m: MessageRef {
+            k: octets(required(reference.get("k"))?)?,
+            ts: time(required(reference.get("ts"))?)?,
+        },
+        at: time(required(node.get("at"))?)?,
+        by: by.to_owned(),
+        rev: match uint(required(node.get("rev"))?, u32::MAX.into())? {
+            0 => return Err(WireError::Malformed),
+            rev => rev as u32,
+        },
+        qk: match optional(node.get("qk")) {
+            Some(keys) => list(keys, MAX_QUOTE_KEYS)?
+                .map(octets)
+                .collect::<Result<_, _>>()?,
+            None => Vec::new(),
+        },
+    })
+}
+
 fn read_hit(node: DomNode<'_>) -> Result<Hit, WireError> {
     let reference = required(node.get("m"))?;
     let is_hex = |text: &str| !text.is_empty() && text.bytes().all(|b| b.is_ascii_hexdigit());
@@ -787,6 +954,10 @@ fn read_message(node: DomNode<'_>) -> Result<Message, WireError> {
         Some(edited) => Some(Edited {
             at: time(required(edited.get("at"))?)?,
             k: octets(required(edited.get("k"))?)?,
+            rev: match optional(edited.get("rev")) {
+                Some(rev) => uint(rev, u32::MAX.into())? as u32,
+                None => 1,
+            },
         }),
         None => None,
     };

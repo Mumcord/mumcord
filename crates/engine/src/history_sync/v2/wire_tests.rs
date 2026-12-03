@@ -32,7 +32,11 @@ fn full() -> Message {
         b: "<p>line one\nline\ttwo</p> \"quoted\" \\ ünï".into(),
         k: Some("0123456789abcdef".into()),
         second_hand: true,
-        edited: Some(Edited { at: TS + 5, k: KEY }),
+        edited: Some(Edited {
+            at: TS + 5,
+            k: KEY,
+            rev: 3,
+        }),
     }
 }
 
@@ -241,7 +245,11 @@ fn unknown_entries_are_ignored() {
                 messages: vec![Message {
                     ts: 5,
                     second_hand: true,
-                    edited: Some(Edited { at: 9, k: KEY }),
+                    edited: Some(Edited {
+                        at: 9,
+                        k: KEY,
+                        rev: 1
+                    }),
                     ..plain("hi")
                 }],
             },
@@ -253,11 +261,7 @@ fn unknown_entries_are_ignored() {
 
 #[test]
 fn requests_this_client_does_not_serve_are_unsupported() {
-    for document in [
-        r#".v = 1; .t = "changes"; .c = 1; .since = {.e = "ab"; .q = 4;}; .limit = 1000;"#,
-        r#".v = 1; .t = "later-addition";"#,
-        r#".v = 1; .t = "";"#,
-    ] {
+    for document in [r#".v = 1; .t = "later-addition";"#, r#".v = 1; .t = "";"#] {
         assert_eq!(
             decode_request(&text_doc(document)),
             Ok(Request::Unsupported),
@@ -661,7 +665,11 @@ fn many_messages_are_split_into_frames() {
     let messages: Vec<_> = (0..MAX_LIST)
         .map(|index| Message {
             ts: TS + index as i64,
-            edited: (index % 3 == 0).then_some(Edited { at: TS, k: KEY }),
+            edited: (index % 3 == 0).then_some(Edited {
+                at: TS,
+                k: KEY,
+                rev: 1,
+            }),
             h: index.is_multiple_of(2).then(|| "ab".repeat(20)),
             ..plain(&"b".repeat(MAX_BODY))
         })
@@ -714,6 +722,7 @@ fn a_record_never_outgrows_the_room_kept_for_it() {
             edited: Some(Edited {
                 at: i64::MAX,
                 k: KEY,
+                rev: u32::MAX,
             }),
             ts: i64::MAX,
         };
@@ -907,4 +916,125 @@ fn hits_over_their_limits_are_refused() {
         decode_answer(&encode_answer(&bad_cert, true)),
         Err(WireError::Malformed)
     );
+}
+
+fn record(q: u64, what: ChangeWhat) -> ChangeRecord {
+    ChangeRecord {
+        q,
+        what,
+        m: reference(q as usize),
+        at: TS + 100,
+        by: "ab".repeat(20),
+        rev: 2,
+        qk: vec![[4; 16], [5; 16]],
+    }
+}
+
+#[test]
+fn a_changes_request_and_its_records_survive_the_round_trip() {
+    request_roundtrip(Request::Changes {
+        channel: 3,
+        since: Some((u64::MAX >> 1, 17)),
+        limit: 100,
+    });
+    request_roundtrip(Request::Changes {
+        channel: 3,
+        since: None,
+        limit: MAX_CHANGES as u32,
+    });
+    answer_roundtrip(Answer::Changes {
+        epoch: 99,
+        next: 4,
+        more: true,
+        reset: false,
+        records: vec![
+            record(1, ChangeWhat::Delete),
+            record(
+                2,
+                ChangeWhat::Edit {
+                    body: Some("<b>new</b> text".into()),
+                },
+            ),
+            ChangeRecord {
+                qk: Vec::new(),
+                ..record(3, ChangeWhat::Edit { body: None })
+            },
+        ],
+    });
+    answer_roundtrip(Answer::Changes {
+        epoch: 1,
+        next: 1,
+        more: false,
+        reset: true,
+        records: Vec::new(),
+    });
+}
+
+#[test]
+fn change_records_are_validated() {
+    let bad = |record: ChangeRecord| {
+        let answer = Answer::Changes {
+            epoch: 1,
+            next: 2,
+            more: false,
+            reset: false,
+            records: vec![record],
+        };
+        decode_answer(&encode_answer(&answer, true))
+    };
+    assert_eq!(
+        bad(ChangeRecord {
+            by: "not hex".into(),
+            ..record(1, ChangeWhat::Delete)
+        }),
+        Err(WireError::Malformed)
+    );
+    assert_eq!(
+        bad(ChangeRecord {
+            rev: 0,
+            ..record(1, ChangeWhat::Delete)
+        }),
+        Err(WireError::Malformed)
+    );
+    let many = Answer::Changes {
+        epoch: 1,
+        next: 2,
+        more: false,
+        reset: false,
+        records: (0..=MAX_CHANGES as u64)
+            .map(|q| record(q, ChangeWhat::Delete))
+            .collect(),
+    };
+    assert!(decode_answer(&encode_answer(&many, true)).is_err());
+}
+
+#[test]
+fn an_edit_mark_without_a_revision_reads_as_the_first() {
+    let doc = doc(|w| {
+        w.write_uint("v", 1, 8, Base::DECIMAL)?;
+        w.write_string("t", "msgs")?;
+        w.write_bool("last", true)?;
+        begin_list(w, "m")?;
+        w.emit(Event::StructStart, EmitSpec::NONE)?;
+        w.write_uint("ts", 5, 64, Base::DECIMAL)?;
+        w.write_string("n", "A")?;
+        w.write_null("h")?;
+        w.write_string("b", "x")?;
+        w.write_null("k")?;
+        w.write_uint("src", 0, 8, Base::DECIMAL)?;
+        w.begin_struct("e")?;
+        w.write_uint("at", 6, 64, Base::DECIMAL)?;
+        w.write_octets("k", &KEY)?;
+        w.end_struct()?;
+        w.emit(Event::StructEnd, EmitSpec::NONE)?;
+        w.end_array_row()
+    });
+    let Ok(AnswerFrame {
+        answer: Answer::Msgs { messages },
+        ..
+    }) = decode_answer(&doc)
+    else {
+        panic!("one message expected");
+    };
+    assert_eq!(messages[0].edited.map(|e| e.rev), Some(1));
 }
