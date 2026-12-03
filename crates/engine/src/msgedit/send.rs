@@ -157,6 +157,13 @@ impl Engine {
             return;
         };
         connection.enqueue(outgoing);
+        let ready = connection.flushed;
+        drop(servers);
+        // Within the rate limit a change goes out at once (section 9: other clients show it
+        // within a second); the sender task only serves what had to wait.
+        if ready && let Ok(ctx) = self.session_ctx_for(server_id) {
+            self.send_due_changes(&ctx, Instant::now());
+        }
     }
 
     /// One round of the sender: once the connection is ready, the changes that waited for it
