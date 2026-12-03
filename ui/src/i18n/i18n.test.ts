@@ -57,7 +57,7 @@ beforeAll(async () => {
 describe("translation files", () => {
   it("lists every language once, each with its own name", () => {
     expect([...SUPPORTED_LANGUAGES].sort()).toEqual(Object.keys(ENDONYMS).sort());
-    expect(SUPPORTED_LANGUAGES).toHaveLength(27);
+    expect(SUPPORTED_LANGUAGES).toHaveLength(28);
   });
 
   it.each(SUPPORTED_LANGUAGES)("%s has the same namespaces as English", (language) => {
@@ -297,6 +297,14 @@ describe("language selection", () => {
     expect(resolveLanguage(null, ["hi-IN", "en-US"])).toBe("hi");
   });
 
+  it("picks Bosnian from the OS", () => {
+    expect(detectOsLanguage(["bs-BA"])).toBe("bs");
+    expect(detectOsLanguage(["bs"])).toBe("bs");
+    expect(detectOsLanguage(["bs-Latn", "hr-HR"])).toBe("bs");
+    expect(detectOsLanguage(["bs-Latn-BA"])).toBe("bs");
+    expect(resolveLanguage(null, ["bs-BA", "en-US"])).toBe("bs");
+  });
+
   it("never picks Klingon from the OS", () => {
     expect(detectOsLanguage(["tlh"])).toBe("en");
     expect(detectOsLanguage(["tlh-Latn", "fr-FR"])).toBe("fr");
@@ -347,6 +355,28 @@ describe("language selection", () => {
       "1 व्यक्ति",
       "2 लोग",
     ]);
+    await applyLanguage("en");
+  });
+
+  it("uses the one, few and other forms in Bosnian", async () => {
+    i18n.addResourceBundle("bs", "test", {
+      channels_one: "{{count}} kanal",
+      channels_few: "{{count}} kanala",
+      channels_other: "{{count}} kanala",
+      messages_one: "{{count}} poruka",
+      messages_few: "{{count}} poruke",
+      messages_other: "{{count}} poruka",
+    });
+    await applyLanguage("bs");
+    expect([1, 2, 5, 21, 22, 25].map((count) => i18n.t("test:messages", { count }))).toEqual([
+      "1 poruka",
+      "2 poruke",
+      "5 poruka",
+      "21 poruka",
+      "22 poruke",
+      "25 poruka",
+    ]);
+    expect(i18n.t("test:channels", { count: 11 })).toBe("11 kanala");
     await applyLanguage("en");
   });
 

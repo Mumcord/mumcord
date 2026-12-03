@@ -1,9 +1,10 @@
 import type { Language } from "../api";
 
-/** The 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi and Klingon, as stored in the
+/** The 24 official EU languages (FR-1.36) plus Bosnian, Simplified Chinese, Hindi and Klingon, as stored in the
  * settings: ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`). */
 export const SUPPORTED_LANGUAGES = [
   "bg",
+  "bs",
   "cs",
   "da",
   "de",
@@ -35,6 +36,7 @@ export const SUPPORTED_LANGUAGES = [
 /** Each language's name in that language, so everyone finds theirs in the picker. */
 export const ENDONYMS: Record<Language, string> = {
   bg: "Български",
+  bs: "Bosanski",
   cs: "Čeština",
   da: "Dansk",
   de: "Deutsch",
@@ -66,6 +68,7 @@ export const ENDONYMS: Record<Language, string> = {
 /** Each language's English name, so the picker also finds "German" for Deutsch. */
 export const ENGLISH_NAMES: Record<Language, string> = {
   bg: "Bulgarian",
+  bs: "Bosnian",
   cs: "Czech",
   da: "Danish",
   de: "German",
