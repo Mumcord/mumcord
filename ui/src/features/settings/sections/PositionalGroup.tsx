@@ -3,9 +3,14 @@ import { useTranslation } from "react-i18next";
 import { BetaBadge } from "../../../components/BetaBadge";
 import { usePositionalStatus } from "../../positional/usePositionalStatus";
 import { openPositionalViewer } from "../../positional/viewerStore";
+import { useIsMacos } from "../../../api/useIsMacos";
+import { useActionKey } from "../../hotkeys/defaultHotkeys";
+import { keyParts } from "../../hotkeys/hotkeyKeys";
+import { useSettingsNavigation } from "../settingsNavigation";
 import { Group } from "../components/Section";
 import { Switch } from "../components/Switch";
 import type { SettingsSectionProps } from "./types";
+import "./hotkeys.css";
 
 /** Largest distance the engine accepts, in metres. */
 const MAX_DISTANCE = 1000;
@@ -20,6 +25,55 @@ function parse(text: string): number | null {
 /** The engine's rule: 0 <= min, max >= min + 1, max <= 1000. */
 function validDistances(min: number | null, max: number | null): boolean {
   return min !== null && max !== null && min >= 0 && max >= min + 1 && max <= MAX_DISTANCE;
+}
+
+/**
+ * The key of "Toggle positional audio" (FR-25.24). Only shown here; "Change…" jumps to its row
+ * in Settings → Hotkeys, the one place to set it.
+ */
+function ToggleHotkeyLine() {
+  const { t } = useTranslation("settings");
+  const key = useActionKey("togglePositional");
+  const macos = useIsMacos();
+  const navigation = useSettingsNavigation();
+  const labelId = useId();
+  const action = t("hotkeys.action.togglePositional");
+  return (
+    <div className="settings-positional-hotkey">
+      <span id={labelId}>{action}</span>
+      {key === null ? (
+        <span className="settings-hint">{t("hotkeys.notSet")}</span>
+      ) : (
+        <span>
+          <span className="visually-hidden">{keyParts(key, macos).join(" + ")}</span>
+          <span aria-hidden="true" className="hotkey-row__chips">
+            {keyParts(key, macos).map((part, i) => (
+              <span key={i}>
+                {i > 0 && <span className="hotkey-row__plus">+</span>}
+                <kbd className="settings-kbd">{part}</kbd>
+              </span>
+            ))}
+          </span>
+        </span>
+      )}
+      {navigation !== null && (
+        <button
+          type="button"
+          className="button"
+          aria-describedby={labelId}
+          onClick={() => {
+            navigation.jumpTo({
+              section: "voiceAudio",
+              group: "sections.hotkeys",
+              control: "hotkeys.action.togglePositional",
+            });
+          }}
+        >
+          {t("positional.changeHotkey")}
+        </button>
+      )}
+    </div>
+  );
 }
 
 /** What the status line says (FR-1.43). */
@@ -117,6 +171,7 @@ export function PositionalGroup({ settings, update }: SettingsSectionProps) {
           {t("positional.invalid")}
         </p>
       )}
+      <ToggleHotkeyLine />
       <div className="settings-positional-status">
         {line !== null && (
           <p className="settings-hint" role="status">

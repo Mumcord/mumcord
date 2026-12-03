@@ -702,6 +702,9 @@
     "none": "Niciun joc detectat",
     "betaHint": "Rezultatele depind de joc și de suportul pentru pluginuri.",
     "showViewer": "Afișează vizualizarea",
+    "changeHotkey": "Schimbă…",
+    "announceOn": "Audio pozițional activat",
+    "announceOff": "Audio pozițional dezactivat",
     "viewer": {
       "title": "Audio pozițional",
       "close": "Închide vizualizarea",
@@ -1318,6 +1321,8 @@
       "switchChannel": "Treci la canalul…",
       "previousChannel": "Înapoi la canalul anterior",
       "toggleMemberColumn": "Arată / ascunde coloana de membri",
+      "togglePositional": "Comută audio pozițional",
+      "openPositionalViewer": "Deschide vizualizarea audio pozițional",
       "openQuickSettings": "Deschide setările rapide",
       "openMumcord": "Deschide Mumcord"
     },

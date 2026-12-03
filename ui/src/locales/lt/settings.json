@@ -707,6 +707,9 @@
     "none": "Žaidimo neaptikta",
     "betaHint": "Rezultatai priklauso nuo žaidimo ir jo papildinių palaikymo.",
     "showViewer": "Rodyti rodinį",
+    "changeHotkey": "Keisti…",
+    "announceOn": "Pozicinis garsas įjungtas",
+    "announceOff": "Pozicinis garsas išjungtas",
     "viewer": {
       "title": "Pozicinis garsas",
       "close": "Uždaryti rodinį",
@@ -1330,6 +1333,8 @@
       "switchChannel": "Pereiti į kanalą…",
       "previousChannel": "Atgal į ankstesnį kanalą",
       "toggleMemberColumn": "Rodyti / slėpti narių stulpelį",
+      "togglePositional": "Perjungti pozicinį garsą",
+      "openPositionalViewer": "Atidaryti pozicinio garso rodinį",
       "openQuickSettings": "Atidaryti sparčiuosius nustatymus",
       "openMumcord": "Atidaryti Mumcord"
     },

@@ -702,6 +702,9 @@
     "none": "Nije prepoznata nijedna igra",
     "betaHint": "Rezultati ovise o igri i njezinoj podršci za dodatke.",
     "showViewer": "Prikaži pregled",
+    "changeHotkey": "Promijeni…",
+    "announceOn": "Pozicijski zvuk uključen",
+    "announceOff": "Pozicijski zvuk isključen",
     "viewer": {
       "title": "Pozicijski zvuk",
       "close": "Zatvori pregled",
@@ -1318,6 +1321,8 @@
       "switchChannel": "Prebaci na kanal…",
       "previousChannel": "Natrag na prethodni kanal",
       "toggleMemberColumn": "Prikaži / sakrij stupac članova",
+      "togglePositional": "Uključi / isključi pozicijski zvuk",
+      "openPositionalViewer": "Otvori pregled pozicijskog zvuka",
       "openQuickSettings": "Otvori brze postavke",
       "openMumcord": "Otvori Mumcord"
     },

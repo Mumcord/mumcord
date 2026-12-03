@@ -697,6 +697,9 @@
     "none": "Mängu ei tuvastatud",
     "betaHint": "Tulemused sõltuvad mängust ja selle pluginatoest.",
     "showViewer": "Näita vaadet",
+    "changeHotkey": "Muuda…",
+    "announceOn": "Positsiooniheli sees",
+    "announceOff": "Positsiooniheli väljas",
     "viewer": {
       "title": "Positsiooniheli",
       "close": "Sulge vaade",
@@ -1306,6 +1309,8 @@
       "switchChannel": "Vaheta kanalit…",
       "previousChannel": "Tagasi eelmisele kanalile",
       "toggleMemberColumn": "Näita / peida liikmete veerg",
+      "togglePositional": "Lülita positsiooniheli sisse/välja",
+      "openPositionalViewer": "Ava positsioonihelivaade",
       "openQuickSettings": "Ava kiirseaded",
       "openMumcord": "Ava Mumcord"
     },

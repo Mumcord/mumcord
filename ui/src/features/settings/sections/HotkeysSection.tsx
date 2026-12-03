@@ -46,6 +46,8 @@ const BEFORE_CHANNELS: readonly FixedKind[] = [
 const AFTER_CHANNELS: readonly FixedKind[] = [
   "previousChannel",
   "toggleMemberColumn",
+  "togglePositional",
+  "openPositionalViewer",
   "openQuickSettings",
   "openMumcord",
 ];

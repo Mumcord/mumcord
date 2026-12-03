@@ -692,6 +692,9 @@
     "none": "未检测到游戏",
     "betaHint": "结果取决于游戏及其插件支持。",
     "showViewer": "显示查看器",
+    "changeHotkey": "更改…",
+    "announceOn": "定位音频已开启",
+    "announceOff": "定位音频已关闭",
     "viewer": {
       "title": "定位音频",
       "close": "关闭查看器",
@@ -1294,6 +1297,8 @@
       "switchChannel": "切换到频道…",
       "previousChannel": "返回上一个频道",
       "toggleMemberColumn": "显示 / 隐藏成员栏",
+      "togglePositional": "切换定位音频",
+      "openPositionalViewer": "打开定位音频查看器",
       "openQuickSettings": "打开快速设置",
       "openMumcord": "打开 Mumcord"
     },

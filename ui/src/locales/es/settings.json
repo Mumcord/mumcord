@@ -702,6 +702,9 @@
     "none": "No se detecta ningún juego",
     "betaHint": "El resultado depende del juego y de su compatibilidad con plugins.",
     "showViewer": "Mostrar visor",
+    "changeHotkey": "Cambiar…",
+    "announceOn": "Audio posicional activado",
+    "announceOff": "Audio posicional desactivado",
     "viewer": {
       "title": "Audio posicional",
       "close": "Cerrar visor",
@@ -1318,6 +1321,8 @@
       "switchChannel": "Cambiar al canal…",
       "previousChannel": "Volver al canal anterior",
       "toggleMemberColumn": "Mostrar / ocultar columna de miembros",
+      "togglePositional": "Alternar audio posicional",
+      "openPositionalViewer": "Abrir visor de audio posicional",
       "openQuickSettings": "Abrir ajustes rápidos",
       "openMumcord": "Abrir Mumcord"
     },

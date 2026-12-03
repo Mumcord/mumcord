@@ -51,6 +51,25 @@ export function useSettings(revision = 0): SettingsState {
     };
   }, [revision]);
 
+  // Positional audio can be switched elsewhere (its hotkey, the viewer, FR-25.20): follow it, so
+  // the switch shows it and a later save does not turn it back.
+  useEffect(
+    () =>
+      getApi().on("positionalStatusChanged", ({ status }) => {
+        const follow = (record: Settings | null): Settings | null =>
+          record === null || record.positional.enabled === status.enabled
+            ? record
+            : { ...record, positional: { ...record.positional, enabled: status.enabled } };
+        confirmed.current = follow(confirmed.current);
+        const next = follow(desired.current);
+        if (next !== desired.current) {
+          desired.current = next;
+          setSettings(next);
+        }
+      }),
+    [],
+  );
+
   const update = useCallback<UpdateSettings>(
     (patch) => {
       if (!desired.current) return;

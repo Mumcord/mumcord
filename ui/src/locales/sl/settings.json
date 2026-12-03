@@ -707,6 +707,9 @@
     "none": "Ni zaznane igre",
     "betaHint": "Rezultati so odvisni od igre in podpore za njen vtičnik.",
     "showViewer": "Prikaži pogled",
+    "changeHotkey": "Spremeni…",
+    "announceOn": "Prostorski zvok vklopljen",
+    "announceOff": "Prostorski zvok izklopljen",
     "viewer": {
       "title": "Prostorski zvok",
       "close": "Zapri pogled",
@@ -1330,6 +1333,8 @@
       "switchChannel": "Preklopi na kanal …",
       "previousChannel": "Nazaj na prejšnji kanal",
       "toggleMemberColumn": "Pokaži / skrij stolpec članov",
+      "togglePositional": "Preklopi prostorski zvok",
+      "openPositionalViewer": "Odpri pogled prostorskega zvoka",
       "openQuickSettings": "Odpri hitre nastavitve",
       "openMumcord": "Odpri Mumcord"
     },

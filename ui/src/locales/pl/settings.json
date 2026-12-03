@@ -707,6 +707,9 @@
     "none": "Nie wykryto gry",
     "betaHint": "Wyniki zależą od gry i od tego, jak obsługuje ją wtyczka.",
     "showViewer": "Pokaż podgląd",
+    "changeHotkey": "Zmień…",
+    "announceOn": "Dźwięk pozycyjny włączony",
+    "announceOff": "Dźwięk pozycyjny wyłączony",
     "viewer": {
       "title": "Dźwięk pozycyjny",
       "close": "Zamknij podgląd",
@@ -1330,6 +1333,8 @@
       "switchChannel": "Przejdź do kanału…",
       "previousChannel": "Wróć do poprzedniego kanału",
       "toggleMemberColumn": "Pokaż / ukryj kolumnę członków",
+      "togglePositional": "Przełącz dźwięk pozycyjny",
+      "openPositionalViewer": "Otwórz podgląd dźwięku pozycyjnego",
       "openQuickSettings": "Otwórz szybkie ustawienia",
       "openMumcord": "Otwórz Mumcord"
     },

@@ -707,6 +707,9 @@
     "none": "Nebyla rozpoznána žádná hra",
     "betaHint": "Výsledky závisí na hře a podpoře jejího pluginu.",
     "showViewer": "Zobrazit přehled",
+    "changeHotkey": "Změnit…",
+    "announceOn": "Poziční zvuk zapnut",
+    "announceOff": "Poziční zvuk vypnut",
     "viewer": {
       "title": "Poziční zvuk",
       "close": "Zavřít přehled",
@@ -1330,6 +1333,8 @@
       "switchChannel": "Přepnout do kanálu…",
       "previousChannel": "Zpět do předchozího kanálu",
       "toggleMemberColumn": "Zobrazit / skrýt sloupec členů",
+      "togglePositional": "Přepnout poziční zvuk",
+      "openPositionalViewer": "Otevřít přehled pozičního zvuku",
       "openQuickSettings": "Otevřít rychlé nastavení",
       "openMumcord": "Otevřít Mumcord"
     },

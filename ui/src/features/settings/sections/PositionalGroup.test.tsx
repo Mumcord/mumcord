@@ -5,6 +5,7 @@ import { createMockApi, setApi, type MockApi, type Settings } from "../../../api
 import { applyLanguage } from "../../../i18n";
 import { QuickSettings } from "../../userpanel/QuickSettings";
 import { useSettings } from "../useSettings";
+import { SettingsNavigationContext } from "../settingsNavigation";
 import { PositionalGroup } from "./PositionalGroup";
 import { closePositionalViewer, isPositionalViewerOpen } from "../../positional/viewerStore";
 
@@ -45,6 +46,50 @@ describe("PositionalGroup", () => {
     fireEvent.click(screen.getByRole("button", { name: "Show viewer" }));
     expect(isPositionalViewerOpen()).toBe(true);
     closePositionalViewer();
+  });
+
+  it("shows the toggle's key and jumps to its row in the hotkeys (FR-25.24)", () => {
+    const jumpTo = vi.fn();
+    render(
+      <SettingsNavigationContext
+        value={{
+          compatibilityFocusPending: false,
+          compatibilityFocused: vi.fn(),
+          jumpTo,
+          openCompatibilityMode: vi.fn(),
+        }}
+      >
+        <PositionalGroup settings={settings} update={vi.fn()} />
+      </SettingsNavigationContext>,
+    );
+    expect(screen.getByText("Toggle positional audio")).toBeVisible();
+    expect(screen.getByText("Not set")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Change…" }));
+    expect(jumpTo).toHaveBeenCalledWith({
+      section: "voiceAudio",
+      group: "sections.hotkeys",
+      control: "hotkeys.action.togglePositional",
+    });
+  });
+
+  it("follows a switch made elsewhere, so a later save keeps it (FR-25.20)", async () => {
+    render(
+      <PreferencesProvider>
+        <Screen />
+      </PreferencesProvider>,
+    );
+    const toggle = await screen.findByRole("switch", SWITCH);
+    expect(toggle).not.toBeChecked();
+    act(() => {
+      api.mock.emit("positionalStatusChanged", {
+        status: { enabled: true, source: null, game: null, senders: [] },
+      });
+    });
+    expect(toggle).toBeChecked();
+    fireEvent.change(screen.getByLabelText("Silent beyond (metres)"), { target: { value: "30" } });
+    await waitFor(() => {
+      expect(saves.mock.lastCall?.[0].positional).toMatchObject({ enabled: true, maxDistance: 30 });
+    });
   });
 
   it("is off by default and turns positional audio on", () => {

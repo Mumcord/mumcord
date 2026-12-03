@@ -712,6 +712,9 @@
     "none": "Níor braitheadh aon chluiche",
     "betaHint": "Braitheann na torthaí ar an gcluiche agus ar a thacaíocht do bhreiseáin.",
     "showViewer": "Taispeáin an radharc",
+    "changeHotkey": "Athraigh…",
+    "announceOn": "Fuaim shuímh air",
+    "announceOff": "Fuaim shuímh múchta",
     "viewer": {
       "title": "Fuaim shuímh",
       "close": "Dún an radharc",
@@ -1342,6 +1345,8 @@
       "switchChannel": "Athraigh go cainéal…",
       "previousChannel": "Ar ais go dtí an cainéal roimhe seo",
       "toggleMemberColumn": "Taispeáin / folaigh colún na mball",
+      "togglePositional": "Scoránaigh fuaim shuímh",
+      "openPositionalViewer": "Oscail radharc na fuaime suímh",
       "openQuickSettings": "Oscail na socruithe tapa",
       "openMumcord": "Oscail Mumcord"
     },

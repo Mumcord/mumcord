@@ -697,6 +697,9 @@
     "none": "Geen game gedetecteerd",
     "betaHint": "De resultaten hangen af van de game en de ondersteuning voor plug-ins.",
     "showViewer": "Weergave tonen",
+    "changeHotkey": "Wijzigen…",
+    "announceOn": "Positionele audio aan",
+    "announceOff": "Positionele audio uit",
     "viewer": {
       "title": "Positionele audio",
       "close": "Weergave sluiten",
@@ -1306,6 +1309,8 @@
       "switchChannel": "Naar kanaal gaan…",
       "previousChannel": "Terug naar vorig kanaal",
       "toggleMemberColumn": "Ledenkolom tonen / verbergen",
+      "togglePositional": "Positionele audio aan- of uitzetten",
+      "openPositionalViewer": "Weergave van positionele audio openen",
       "openQuickSettings": "Snelle instellingen openen",
       "openMumcord": "Mumcord openen"
     },

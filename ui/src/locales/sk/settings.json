@@ -707,6 +707,9 @@
     "none": "Nebola rozpoznaná žiadna hra",
     "betaHint": "Výsledky závisia od hry a podpory jej doplnku.",
     "showViewer": "Zobraziť prehľad",
+    "changeHotkey": "Zmeniť…",
+    "announceOn": "Priestorový zvuk zapnutý",
+    "announceOff": "Priestorový zvuk vypnutý",
     "viewer": {
       "title": "Priestorový zvuk",
       "close": "Zavrieť prehľad",
@@ -1330,6 +1333,8 @@
       "switchChannel": "Prepnúť do kanála…",
       "previousChannel": "Späť do predchádzajúceho kanála",
       "toggleMemberColumn": "Zobraziť / skryť stĺpec členov",
+      "togglePositional": "Prepnúť priestorový zvuk",
+      "openPositionalViewer": "Otvoriť prehľad priestorového zvuku",
       "openQuickSettings": "Otvoriť rýchle nastavenia",
       "openMumcord": "Otvoriť Mumcord"
     },

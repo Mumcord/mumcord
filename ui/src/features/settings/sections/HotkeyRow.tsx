@@ -142,7 +142,7 @@ export function HotkeyRow({
   const clearable = own && shown !== null && !canUseDefault;
 
   return (
-    <div className="hotkey-row">
+    <div className="hotkey-row" data-jump-label={label}>
       <div className="hotkey-row__main">
         <div className="hotkey-row__label">
           <span id={`${id}-label`}>{label}</span>

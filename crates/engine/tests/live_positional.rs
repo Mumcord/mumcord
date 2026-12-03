@@ -633,6 +633,17 @@ async fn viewer_shows_people_heard_around_the_listener() {
     active.store(true, Ordering::Relaxed);
     viewer_until(&engine, "game back", |s| s.source.is_some()).await;
 
+    // The "Toggle positional audio" hotkey switches the setting (AC-25.16): an open viewer
+    // follows, off and on again, without reopening.
+    let mut settings = engine.settings().expect("settings");
+    settings.positional.enabled = false;
+    engine.update_settings(settings.clone()).await.expect("off");
+    let off = viewer_until(&engine, "switched off", |s| !s.enabled).await;
+    assert!(off.source.is_none() && off.people.is_empty());
+    settings.positional.enabled = true;
+    engine.update_settings(settings).await.expect("on");
+    viewer_until(&engine, "switched on", |s| s.enabled && s.source.is_some()).await;
+
     // Closed again: no more events.
     engine.positional_viewer_close();
     tokio::time::sleep(Duration::from_millis(300)).await;

@@ -490,6 +490,14 @@
   padding-bottom: var(--space-1);
 }
 
+/* Positional audio: the toggle's key and "Change…" on one line (FR-25.24). */
+.settings-positional-hotkey {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
 /* Positional audio: where positions come from and "Show viewer" on one line (FR-25.26). */
 .settings-positional-status {
   display: flex;

@@ -697,6 +697,9 @@
     "none": "Nem észlelhető játék",
     "betaHint": "Az eredmény a játéktól és annak bővítménytámogatásától függ.",
     "showViewer": "Nézet megjelenítése",
+    "changeHotkey": "Módosítás…",
+    "announceOn": "Térhatású hang bekapcsolva",
+    "announceOff": "Térhatású hang kikapcsolva",
     "viewer": {
       "title": "Térhatású hang",
       "close": "Nézet bezárása",
@@ -1306,6 +1309,8 @@
       "switchChannel": "Váltás csatornára…",
       "previousChannel": "Vissza az előző csatornára",
       "toggleMemberColumn": "Tagoszlop megjelenítése / elrejtése",
+      "togglePositional": "Térhatású hang váltása",
+      "openPositionalViewer": "Térhatású hang nézetének megnyitása",
       "openQuickSettings": "Gyorsbeállítások megnyitása",
       "openMumcord": "Mumcord megnyitása"
     },

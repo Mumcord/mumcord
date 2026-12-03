@@ -226,6 +226,8 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
       "hotkeys.action.switchChannel",
       "hotkeys.action.previousChannel",
       "hotkeys.action.toggleMemberColumn",
+      "hotkeys.action.togglePositional",
+      "hotkeys.action.openPositionalViewer",
       "hotkeys.action.openQuickSettings",
       "hotkeys.action.openMumcord",
       "hotkeys.camera",

@@ -697,6 +697,9 @@
     "none": "Intet spil registreret",
     "betaHint": "Resultatet afhænger af spillet og dets pluginunderstøttelse.",
     "showViewer": "Vis oversigt",
+    "changeHotkey": "Skift…",
+    "announceOn": "Positionslyd til",
+    "announceOff": "Positionslyd fra",
     "viewer": {
       "title": "Positionslyd",
       "close": "Luk oversigten",
@@ -1306,6 +1309,8 @@
       "switchChannel": "Skift til kanal…",
       "previousChannel": "Tilbage til forrige kanal",
       "toggleMemberColumn": "Vis / skjul medlemskolonne",
+      "togglePositional": "Skift positionslyd",
+      "openPositionalViewer": "Åbn oversigt over positionslyd",
       "openQuickSettings": "Åbn hurtige indstillinger",
       "openMumcord": "Åbn Mumcord"
     },

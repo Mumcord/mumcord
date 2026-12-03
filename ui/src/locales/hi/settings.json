@@ -697,6 +697,9 @@
     "none": "कोई गेम नहीं मिला",
     "betaHint": "नतीजे गेम और उसके प्लगइन सपोर्ट पर निर्भर करते हैं।",
     "showViewer": "व्यूअर दिखाएँ",
+    "changeHotkey": "बदलें…",
+    "announceOn": "पोज़िशनल ऑडियो चालू",
+    "announceOff": "पोज़िशनल ऑडियो बंद",
     "viewer": {
       "title": "पोज़िशनल ऑडियो",
       "close": "व्यूअर बंद करें",
@@ -1306,6 +1309,8 @@
       "switchChannel": "चैनल में जाएं…",
       "previousChannel": "पिछले चैनल में वापस जाएं",
       "toggleMemberColumn": "सदस्य कॉलम दिखाएं / छिपाएं",
+      "togglePositional": "पोज़िशनल ऑडियो चालू / बंद करें",
+      "openPositionalViewer": "पोज़िशनल ऑडियो व्यूअर खोलें",
       "openQuickSettings": "क्विक सेटिंग्स खोलें",
       "openMumcord": "Mumcord खोलें"
     },

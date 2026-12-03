@@ -712,6 +712,9 @@
     "none": "L-ebda logħba skoperta",
     "betaHint": "Ir-riżultati jiddependu mil-logħba u mill-appoġġ tal-plugin tagħha.",
     "showViewer": "Uri l-veduta",
+    "changeHotkey": "Biddel…",
+    "announceOn": "Awdjo pożizzjonali mixgħul",
+    "announceOff": "Awdjo pożizzjonali mitfi",
     "viewer": {
       "title": "Awdjo pożizzjonali",
       "close": "Agħlaq il-veduta",
@@ -1342,6 +1345,8 @@
       "switchChannel": "Mur fil-kanal…",
       "previousChannel": "Lura għall-kanal ta' qabel",
       "toggleMemberColumn": "Uri / aħbi l-kolonna tal-membri",
+      "togglePositional": "Biddel l-awdjo pożizzjonali",
+      "openPositionalViewer": "Iftaħ il-veduta tal-awdjo pożizzjonali",
       "openQuickSettings": "Iftaħ l-issettjar rapidu",
       "openMumcord": "Iftaħ Mumcord"
     },

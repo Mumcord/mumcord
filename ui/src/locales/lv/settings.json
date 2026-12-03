@@ -702,6 +702,9 @@
     "none": "Spēle netiek atpazīta",
     "betaHint": "Rezultāti ir atkarīgi no spēles un tās spraudņu atbalsta.",
     "showViewer": "Rādīt skatu",
+    "changeHotkey": "Mainīt…",
+    "announceOn": "Pozicionālā skaņa ieslēgta",
+    "announceOff": "Pozicionālā skaņa izslēgta",
     "viewer": {
       "title": "Pozicionālā skaņa",
       "close": "Aizvērt skatu",
@@ -1318,6 +1321,8 @@
       "switchChannel": "Pāriet uz kanālu…",
       "previousChannel": "Atpakaļ uz iepriekšējo kanālu",
       "toggleMemberColumn": "Rādīt / slēpt dalībnieku kolonnu",
+      "togglePositional": "Pārslēgt pozicionālo skaņu",
+      "openPositionalViewer": "Atvērt pozicionālās skaņas skatu",
       "openQuickSettings": "Atvērt ātros iestatījumus",
       "openMumcord": "Atvērt Mumcord"
     },

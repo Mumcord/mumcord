@@ -697,6 +697,9 @@
     "none": "Inget spel upptäckt",
     "betaHint": "Resultatet beror på spelet och dess stöd för speltillägg.",
     "showViewer": "Visa vyn",
+    "changeHotkey": "Ändra…",
+    "announceOn": "Positionsljud på",
+    "announceOff": "Positionsljud av",
     "viewer": {
       "title": "Positionsljud",
       "close": "Stäng vyn",
@@ -1306,6 +1309,8 @@
       "switchChannel": "Byt till kanal…",
       "previousChannel": "Tillbaka till föregående kanal",
       "toggleMemberColumn": "Visa / dölj medlemskolumnen",
+      "togglePositional": "Växla positionsljud",
+      "openPositionalViewer": "Öppna vyn för positionsljud",
       "openQuickSettings": "Öppna snabbinställningar",
       "openMumcord": "Öppna Mumcord"
     },

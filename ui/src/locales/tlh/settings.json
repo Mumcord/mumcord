@@ -692,6 +692,9 @@
     "none": "Quj tu'lu'be'",
     "betaHint": "Quj, chelwI' QaHghach je wIv ghotvam.",
     "showViewer": "bejwI' yI'ang",
+    "changeHotkey": "yIchoH…",
+    "announceOn": "Daq wab chu'ta'",
+    "announceOff": "Daq wab chu'be'",
     "viewer": {
       "title": "Daq wab",
       "close": "bejwI' yIvoq",
@@ -1294,6 +1297,8 @@
       "switchChannel": "Qum HeDaq yIjaH…",
       "previousChannel": "Qum He ngo'Daq yIchegh",
       "toggleMemberColumn": "ghom ghot tlhegh yI'ang / yISo'",
+      "togglePositional": "Daq wab yIchoH",
+      "openPositionalViewer": "Daq wab bejwI' yIpoSmoH",
       "openQuickSettings": "SeHlaw nom yIpoSmoH",
       "openMumcord": "Mumcord yIpoSmoH"
     },

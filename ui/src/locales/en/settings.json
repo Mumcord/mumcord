@@ -697,6 +697,9 @@
     "none": "No game detected",
     "betaHint": "Results depend on the game and its plugin support.",
     "showViewer": "Show viewer",
+    "changeHotkey": "Change…",
+    "announceOn": "Positional audio on",
+    "announceOff": "Positional audio off",
     "viewer": {
       "title": "Positional audio",
       "close": "Close viewer",
@@ -1306,6 +1309,8 @@
       "switchChannel": "Switch to channel…",
       "previousChannel": "Back to previous channel",
       "toggleMemberColumn": "Show / hide member column",
+      "togglePositional": "Toggle positional audio",
+      "openPositionalViewer": "Open positional audio viewer",
       "openQuickSettings": "Open quick settings",
       "openMumcord": "Open Mumcord"
     },

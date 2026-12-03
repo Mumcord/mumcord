@@ -697,6 +697,9 @@
     "none": "Peliä ei tunnistettu",
     "betaHint": "Tulokset riippuvat pelistä ja sen lisäosatuesta.",
     "showViewer": "Näytä näkymä",
+    "changeHotkey": "Muuta…",
+    "announceOn": "Sijaintiääni päällä",
+    "announceOff": "Sijaintiääni pois päältä",
     "viewer": {
       "title": "Sijaintiääni",
       "close": "Sulje näkymä",
@@ -1306,6 +1309,8 @@
       "switchChannel": "Vaihda kanavalle…",
       "previousChannel": "Takaisin edelliselle kanavalle",
       "toggleMemberColumn": "Näytä / piilota jäsensarake",
+      "togglePositional": "Sijaintiääni päälle / pois",
+      "openPositionalViewer": "Avaa sijaintiäänen näkymä",
       "openQuickSettings": "Avaa pika-asetukset",
       "openMumcord": "Avaa Mumcord"
     },

@@ -697,6 +697,9 @@
     "none": "Kein Spiel erkannt",
     "betaHint": "Das Ergebnis hängt vom Spiel und seiner Plugin-Unterstützung ab.",
     "showViewer": "Ansicht anzeigen",
+    "changeHotkey": "Ändern…",
+    "announceOn": "Positionsabhängiger Ton an",
+    "announceOff": "Positionsabhängiger Ton aus",
     "viewer": {
       "title": "Positionsabhängiger Ton",
       "close": "Ansicht schließen",
@@ -1306,6 +1309,8 @@
       "switchChannel": "Zu Kanal wechseln…",
       "previousChannel": "Zurück zum vorherigen Kanal",
       "toggleMemberColumn": "Mitgliederspalte ein- / ausblenden",
+      "togglePositional": "Positionsabhängigen Ton umschalten",
+      "openPositionalViewer": "Ansicht für positionsabhängigen Ton öffnen",
       "openQuickSettings": "Schnelleinstellungen öffnen",
       "openMumcord": "Mumcord öffnen"
     },
