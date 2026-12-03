@@ -707,6 +707,114 @@
       "initFailed": "Nepavyko paleisti.",
       "unsupported": "Šioje sistemoje nepasiekiama.",
       "failed": "Sustojo dėl klaidos. Išjunk ir vėl įjunk, kad bandytum iš naujo."
+    },
+    "managedElsewhere": "Tvarkoma skiltyje Papildiniai → Mumble papildiniai",
+    "mumblePluginsHint": "Kiti Mumble papildiniai, kurie daro daugiau nei pozicinis garsas, yra skiltyje Papildiniai → Mumble papildiniai."
+  },
+  "mumblePlugins": {
+    "title": "Mumble papildiniai",
+    "description": "Programos, parašytos oficialiam Mumble klientui. Jos nėra izoliuotos ir turi visišką prieigą prie tavo kompiuterio.",
+    "allow": "Leisti Mumble papildinius",
+    "chip": "Vietinis · visa prieiga",
+    "loading": "Įkeliami Mumble papildiniai…",
+    "loadFailed": "Nepavyko parodyti Mumble papildinių sąrašo.",
+    "none": "Mumble papildinių neįdiegta.",
+    "turnedOff": "Mumble papildiniai išjungti.",
+    "disabledForRun": "Mumcord paleista su --no-mumble-plugins. Šį kartą nė vienas Mumble papildinys nepaleidžiamas ir nė vieno negalima įdiegti ar įjungti.",
+    "listLabel": "Įdiegti Mumble papildiniai",
+    "install": "Įdiegti iš failo…",
+    "dropHint": "arba nuvilk čia .mumble_plugin failą",
+    "dropActive": "Nuvilk failą čia, kad įdiegtum jį kaip Mumble papildinį.",
+    "pickTitle": "Įdiegti Mumble papildinį",
+    "pickFilter": "Mumble papildiniai",
+    "status": {
+      "off": "Išjungtas",
+      "starting": "Paleidžiamas",
+      "running": "Veikia",
+      "incompatible": "Nesuderinamas",
+      "cannotLoad": "Neįmanoma įkelti",
+      "stoppedAfterCrash": "Sustojo po strigimo",
+      "notResponding": "Neatsako",
+      "changed": "Pakeistas, kai jį patvirtinai"
+    },
+    "statusLong": {
+      "off": "Mumble papildinys {{name}} išjungtas.",
+      "starting": "Mumble papildinys {{name}} paleidžiamas.",
+      "running": "Mumble papildinys {{name}} veikia.",
+      "incompatible": "Mumble papildinys {{name}} nesuderinamas: jis sukurtas papildinių sąsajai, kurios Mumcord nepalaiko.",
+      "cannotLoad": "Mumble papildinio {{name}} neįmanoma įkelti.",
+      "stoppedAfterCrash": "Mumble papildinys {{name}} sustojo po strigimo. Jis lieka išjungtas, kol vėl jį įjungsi.",
+      "notResponding": "Mumble papildinys {{name}} neatsakė ir buvo sustabdytas. Jis lieka išjungtas, kol vėl jį įjungsi.",
+      "changed": "Mumble papildinio {{name}} failas pasikeitė, kai jį patvirtinai. Jis nepaleidžiamas, kol jo vėl neperžiūrėsi ir nepatvirtinsi."
+    },
+    "announce": {
+      "installed": "Mumble papildinys {{name}} įdiegtas. Jis išjungtas.",
+      "removed": "Mumble papildinys {{name}} pašalintas."
+    },
+    "row": {
+      "details": "Išsami informacija",
+      "turnOnAgain": "Vėl įjungti",
+      "tryAgain": "Bandyti dar kartą",
+      "review": "Peržiūrėti ir patvirtinti",
+      "remove": "Pašalinti",
+      "author": "Autorius: {{author}}",
+      "file": "Failas {{file}} · {{size}}",
+      "audioNote": "Šio papildinio garso funkcijos kol kas nepalaikomos"
+    },
+    "fingerprint": {
+      "label": "Atspaudas",
+      "showFull": "Rodyti visą",
+      "showShort": "Rodyti trumpą",
+      "copy": "Kopijuoti",
+      "copied": "Nukopijuota",
+      "copyFailed": "Nepavyko nukopijuoti atspaudo."
+    },
+    "warning": {
+      "title": "Mumble papildiniai nėra izoliuoti",
+      "intro": "Mumble papildiniai yra programos, parašytos oficialiam Mumble klientui. Skirtingai nei Mumcord papildiniai, jie niekaip neribojami: Mumble papildinys gali skaityti tavo failus, naudotis internetu ir matyti, ką rašai, kaip ir bet kuri įdiegta programa.",
+      "advice": "Mumcord negali patikrinti Mumble papildinių ir nežino, kas juos sukūrė. Įdiek Mumble papildinį tik jei pasitiki jo autoriumi ir gavai jį autoriaus svetainėje.",
+      "confirm": "Leisti Mumble papildinius"
+    },
+    "consent": {
+      "title": "Įdiegti Mumble papildinį „{{name}}“?",
+      "file": "Failas",
+      "version": "Versija",
+      "size": "Dydis",
+      "replaces": "Pakeičia versiją {{version}} (atspaudas {{fingerprint}})",
+      "replacesUnknownVersion": "Pakeičia įdiegtą versiją (atspaudas {{fingerprint}})",
+      "access": "Šis papildinys yra programa, turinti visišką prieigą prie tavo kompiuterio ir jame esančios tavo paskyros. Programoje Mumcord jis taip pat mato, kas yra tavo serveriuose (vardus, kanalus, komentarus).",
+      "abilities": "Papildomai jis gali prašyti šių galimybių: {{abilities}}. Jos lieka išjungtos, kol jų neįjungsi.",
+      "ability": {
+        "keyboard": "klaviatūra",
+        "audio": "garsas",
+        "positional": "pozicijos duomenys",
+        "pluginMessages": "papildinių pranešimai",
+        "none": "nėra"
+      },
+      "trust": "Pasitikiu šio papildinio autoriumi",
+      "install": "Įdiegti"
+    },
+    "error": {
+      "notAllowed": "Mumble papildiniai išjungti. Pirmiausia įjunk „Leisti Mumble papildinius“.",
+      "disabledForRun": "Mumcord paleista su --no-mumble-plugins. Kad naudotum Mumble papildinius, paleisk Mumcord be jo.",
+      "unavailable": "Mumble papildiniai dar nepasirengę. Pabandyk dar kartą po akimirkos.",
+      "unknownPlugin": "Šis Mumble papildinys nebeįdiegtas.",
+      "unknownToken": "Šis failas nebelaukia tavo sprendimo. Pasirink failą dar kartą.",
+      "notDropped": "Mumcord gali nuskaityti tik ką nuvilktą failą. Nuvilk failą dar kartą.",
+      "unsupportedFile": "Šis failas nėra nei .mumble_plugin paketas, nei Mumble papildinio biblioteka šiam kompiuteriui.",
+      "fileTooLarge": "Šis failas per didelis Mumble papildiniui.",
+      "notAMumblePlugin": "Šis failas nėra Mumble papildinys.",
+      "noVersionForThisComputer": "Šis papildinys neturi versijos šiam kompiuteriui",
+      "invalidId": "Failo pavadinimo negalima naudoti Mumble papildiniui. Pervardyk failą ir bandyk dar kartą.",
+      "bundleUnreadable": "Nepavyko nuskaityti Mumble papildinio paketo. Tai nėra tinkamas .mumble_plugin failas.",
+      "bundleTooLarge": "Mumble papildinio paketas per didelis.",
+      "bundleTooManyEntries": "Mumble papildinio pakete per daug failų.",
+      "bundleUnsafePath": "Mumble papildinio paketas atmestas: jame yra failas su nesaugiu keliu.",
+      "bundleLink": "Mumble papildinio paketas atmestas: jame yra nuoroda, o ne failas.",
+      "bundleUnpackedTooLarge": "Išpakuotas Mumble papildinio paketas per didelis.",
+      "bundleManifest": "Mumble papildinio paketas atmestas: jo manifesto nėra arba jis netinkamas.",
+      "io": "Nepavyko nuskaityti arba įrašyti Mumble papildinio failo.",
+      "internal": "Kažkas nepavyko su Mumble papildiniais. Pabandyk dar kartą."
     }
   },
   "servers": {

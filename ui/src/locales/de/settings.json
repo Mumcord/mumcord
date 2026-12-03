@@ -697,6 +697,114 @@
       "initFailed": "Start fehlgeschlagen.",
       "unsupported": "Auf diesem System nicht verfügbar.",
       "failed": "Nach einem Fehler angehalten. Aus- und wieder einschalten, um es erneut zu versuchen."
+    },
+    "managedElsewhere": "Verwaltet unter Plugins → Mumble-Plugins",
+    "mumblePluginsHint": "Weitere Mumble-Plugins, die mehr können als Positionsaudio, findest du unter Plugins → Mumble-Plugins."
+  },
+  "mumblePlugins": {
+    "title": "Mumble-Plugins",
+    "description": "Programme, die für den offiziellen Mumble-Client geschrieben wurden. Sie laufen nicht in einer Sandbox und haben vollen Zugriff auf deinen Computer.",
+    "allow": "Mumble-Plugins erlauben",
+    "chip": "Nativ · voller Zugriff",
+    "loading": "Mumble-Plugins werden geladen…",
+    "loadFailed": "Die Mumble-Plugins konnten nicht aufgelistet werden.",
+    "none": "Keine Mumble-Plugins installiert.",
+    "turnedOff": "Mumble-Plugins sind ausgeschaltet.",
+    "disabledForRun": "Mumcord wurde mit --no-mumble-plugins gestartet. In diesem Lauf wird kein Mumble-Plugin gestartet, und es kann auch keines installiert oder eingeschaltet werden.",
+    "listLabel": "Installierte Mumble-Plugins",
+    "install": "Aus Datei installieren…",
+    "dropHint": "oder eine .mumble_plugin-Datei hierher ziehen",
+    "dropActive": "Zieh die Datei hierher, um sie als Mumble-Plugin zu installieren.",
+    "pickTitle": "Mumble-Plugin installieren",
+    "pickFilter": "Mumble-Plugins",
+    "status": {
+      "off": "Aus",
+      "starting": "Startet",
+      "running": "Läuft",
+      "incompatible": "Inkompatibel",
+      "cannotLoad": "Kann nicht geladen werden",
+      "stoppedAfterCrash": "Nach einem Absturz gestoppt",
+      "notResponding": "Reagiert nicht",
+      "changed": "Seit deiner Freigabe geändert"
+    },
+    "statusLong": {
+      "off": "Das Mumble-Plugin {{name}} ist ausgeschaltet.",
+      "starting": "Das Mumble-Plugin {{name}} startet.",
+      "running": "Das Mumble-Plugin {{name}} läuft.",
+      "incompatible": "Das Mumble-Plugin {{name}} ist inkompatibel: Es wurde für eine Plugin-Schnittstelle gebaut, die Mumcord nicht anbietet.",
+      "cannotLoad": "Das Mumble-Plugin {{name}} kann nicht geladen werden.",
+      "stoppedAfterCrash": "Das Mumble-Plugin {{name}} wurde nach einem Absturz gestoppt. Es bleibt ausgeschaltet, bis du es wieder einschaltest.",
+      "notResponding": "Das Mumble-Plugin {{name}} hat nicht reagiert und wurde gestoppt. Es bleibt ausgeschaltet, bis du es wieder einschaltest.",
+      "changed": "Die Datei des Mumble-Plugins {{name}} hat sich seit deiner Freigabe geändert. Es wird erst gestartet, wenn du es erneut prüfst und freigibst."
+    },
+    "announce": {
+      "installed": "Das Mumble-Plugin {{name}} wurde installiert. Es ist ausgeschaltet.",
+      "removed": "Das Mumble-Plugin {{name}} wurde entfernt."
+    },
+    "row": {
+      "details": "Details",
+      "turnOnAgain": "Wieder einschalten",
+      "tryAgain": "Erneut versuchen",
+      "review": "Prüfen und freigeben",
+      "remove": "Entfernen",
+      "author": "von {{author}}",
+      "file": "Datei {{file}} · {{size}}",
+      "audioNote": "Audiofunktionen dieses Plugins werden noch nicht unterstützt"
+    },
+    "fingerprint": {
+      "label": "Fingerabdruck",
+      "showFull": "Vollständig anzeigen",
+      "showShort": "Kurz anzeigen",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Der Fingerabdruck konnte nicht kopiert werden."
+    },
+    "warning": {
+      "title": "Mumble-Plugins laufen nicht in einer Sandbox",
+      "intro": "Mumble-Plugins sind Programme, die für den offiziellen Mumble-Client geschrieben wurden. Anders als Mumcord-Plugins sind sie in keiner Weise eingeschränkt: Ein Mumble-Plugin kann deine Dateien lesen, das Internet nutzen und sehen, was du tippst, genau wie jedes Programm, das du installierst.",
+      "advice": "Mumcord kann Mumble-Plugins nicht prüfen und weiß nicht, wer sie gemacht hat. Installiere ein Mumble-Plugin nur, wenn du seinem Autor vertraust und es von der eigenen Website des Autors hast.",
+      "confirm": "Mumble-Plugins erlauben"
+    },
+    "consent": {
+      "title": "Das Mumble-Plugin „{{name}}“ installieren?",
+      "file": "Datei",
+      "version": "Version",
+      "size": "Größe",
+      "replaces": "Ersetzt Version {{version}} (Fingerabdruck {{fingerprint}})",
+      "replacesUnknownVersion": "Ersetzt die installierte Version (Fingerabdruck {{fingerprint}})",
+      "access": "Dieses Plugin ist ein Programm mit vollem Zugriff auf deinen Computer und dein Konto darauf. In Mumcord kann es außerdem sehen, wer auf deinen Servern ist (Namen, Kanäle, Kommentare).",
+      "abilities": "Es kann zusätzlich Zugriff anfordern auf: {{abilities}}. Diese bleiben ausgeschaltet, bis du sie einschaltest.",
+      "ability": {
+        "keyboard": "Tastatur",
+        "audio": "Audio",
+        "positional": "Positionsdaten",
+        "pluginMessages": "Plugin-Nachrichten",
+        "none": "nichts"
+      },
+      "trust": "Ich vertraue dem Autor dieses Plugins",
+      "install": "Installieren"
+    },
+    "error": {
+      "notAllowed": "Mumble-Plugins sind ausgeschaltet. Schalte zuerst „Mumble-Plugins erlauben“ ein.",
+      "disabledForRun": "Mumcord wurde mit --no-mumble-plugins gestartet. Starte Mumcord ohne diese Option, um Mumble-Plugins zu nutzen.",
+      "unavailable": "Mumble-Plugins sind noch nicht bereit. Versuche es gleich noch einmal.",
+      "unknownPlugin": "Dieses Mumble-Plugin ist nicht mehr installiert.",
+      "unknownToken": "Diese Datei wartet nicht mehr auf deine Entscheidung. Wähle die Datei erneut aus.",
+      "notDropped": "Mumcord kann nur eine Datei lesen, die du gerade hierher gezogen hast. Zieh die Datei noch einmal hierher.",
+      "unsupportedFile": "Diese Datei ist weder ein .mumble_plugin-Paket noch eine Mumble-Plugin-Bibliothek für diesen Computer.",
+      "fileTooLarge": "Diese Datei ist zu groß für ein Mumble-Plugin.",
+      "notAMumblePlugin": "Diese Datei ist kein Mumble-Plugin.",
+      "noVersionForThisComputer": "Dieses Plugin hat keine Version für diesen Computer",
+      "invalidId": "Der Dateiname kann für ein Mumble-Plugin nicht verwendet werden. Benenne die Datei um und versuche es erneut.",
+      "bundleUnreadable": "Das Mumble-Plugin-Paket konnte nicht gelesen werden. Es ist keine gültige .mumble_plugin-Datei.",
+      "bundleTooLarge": "Das Mumble-Plugin-Paket ist zu groß.",
+      "bundleTooManyEntries": "Das Mumble-Plugin-Paket enthält zu viele Dateien.",
+      "bundleUnsafePath": "Das Mumble-Plugin-Paket wurde abgelehnt: Es enthält eine Datei mit unsicherem Pfad.",
+      "bundleLink": "Das Mumble-Plugin-Paket wurde abgelehnt: Es enthält einen Link statt einer Datei.",
+      "bundleUnpackedTooLarge": "Das Mumble-Plugin-Paket ist entpackt zu groß.",
+      "bundleManifest": "Das Mumble-Plugin-Paket wurde abgelehnt: Sein Manifest fehlt oder ist ungültig.",
+      "io": "Eine Mumble-Plugin-Datei konnte nicht gelesen oder geschrieben werden.",
+      "internal": "Bei den Mumble-Plugins ist etwas schiefgelaufen. Versuche es erneut."
     }
   },
   "servers": {

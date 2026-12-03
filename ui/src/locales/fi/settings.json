@@ -697,6 +697,114 @@
       "initFailed": "Käynnistys epäonnistui.",
       "unsupported": "Ei käytettävissä tässä järjestelmässä.",
       "failed": "Pysähtyi virheen jälkeen. Yritä uudelleen poistamalla se käytöstä ja ottamalla uudelleen käyttöön."
+    },
+    "managedElsewhere": "Hallinta: Lisäosat → Mumble-lisäosat",
+    "mumblePluginsHint": "Muut Mumble-lisäosat, jotka tekevät muutakin kuin paikkaperusteista ääntä, ovat kohdassa Lisäosat → Mumble-lisäosat."
+  },
+  "mumblePlugins": {
+    "title": "Mumble-lisäosat",
+    "description": "Viralliselle Mumble-asiakasohjelmalle tehtyjä ohjelmia. Ne eivät toimi hiekkalaatikossa, ja niillä on täysi pääsy tietokoneeseesi.",
+    "allow": "Salli Mumble-lisäosat",
+    "chip": "Natiivi · täysi pääsy",
+    "loading": "Ladataan Mumble-lisäosia…",
+    "loadFailed": "Mumble-lisäosien luetteloa ei voitu hakea.",
+    "none": "Mumble-lisäosia ei ole asennettu.",
+    "turnedOff": "Mumble-lisäosat on poistettu käytöstä.",
+    "disabledForRun": "Mumcord käynnistettiin valitsimella --no-mumble-plugins. Tässä istunnossa ei käynnistetä yhtään Mumble-lisäosaa, eikä niitä voi asentaa tai ottaa käyttöön.",
+    "listLabel": "Asennetut Mumble-lisäosat",
+    "install": "Asenna tiedostosta…",
+    "dropHint": "tai pudota .mumble_plugin-tiedosto tähän",
+    "dropActive": "Pudota tiedosto tähän asentaaksesi sen Mumble-lisäosana.",
+    "pickTitle": "Asenna Mumble-lisäosa",
+    "pickFilter": "Mumble-lisäosat",
+    "status": {
+      "off": "Pois käytöstä",
+      "starting": "Käynnistyy",
+      "running": "Käynnissä",
+      "incompatible": "Yhteensopimaton",
+      "cannotLoad": "Ei voi ladata",
+      "stoppedAfterCrash": "Pysähtyi kaatumisen jälkeen",
+      "notResponding": "Ei vastaa",
+      "changed": "Muuttunut hyväksymisesi jälkeen"
+    },
+    "statusLong": {
+      "off": "Mumble-lisäosa {{name}} ei ole käytössä.",
+      "starting": "Mumble-lisäosa {{name}} käynnistyy.",
+      "running": "Mumble-lisäosa {{name}} on käynnissä.",
+      "incompatible": "Mumble-lisäosa {{name}} on yhteensopimaton: se on tehty lisäosarajapinnalle, jota Mumcord ei tarjoa.",
+      "cannotLoad": "Mumble-lisäosaa {{name}} ei voi ladata.",
+      "stoppedAfterCrash": "Mumble-lisäosa {{name}} pysähtyi kaatumisen jälkeen. Se pysyy pois käytöstä, kunnes otat sen uudelleen käyttöön.",
+      "notResponding": "Mumble-lisäosa {{name}} ei vastannut, ja se pysäytettiin. Se pysyy pois käytöstä, kunnes otat sen uudelleen käyttöön.",
+      "changed": "Mumble-lisäosan {{name}} tiedosto on muuttunut hyväksymisesi jälkeen. Sitä ei käynnistetä, ennen kuin tarkistat ja hyväksyt sen uudelleen."
+    },
+    "announce": {
+      "installed": "Mumble-lisäosa {{name}} asennettiin. Se ei ole käytössä.",
+      "removed": "Mumble-lisäosa {{name}} poistettiin."
+    },
+    "row": {
+      "details": "Tiedot",
+      "turnOnAgain": "Ota uudelleen käyttöön",
+      "tryAgain": "Yritä uudelleen",
+      "review": "Tarkista ja hyväksy",
+      "remove": "Poista",
+      "author": "tekijä: {{author}}",
+      "file": "Tiedosto {{file}} · {{size}}",
+      "audioNote": "Tämän lisäosan äänitoimintoja ei vielä tueta"
+    },
+    "fingerprint": {
+      "label": "Sormenjälki",
+      "showFull": "Näytä kokonaan",
+      "showShort": "Näytä lyhennettynä",
+      "copy": "Kopioi",
+      "copied": "Kopioitu",
+      "copyFailed": "Sormenjälkeä ei voitu kopioida."
+    },
+    "warning": {
+      "title": "Mumble-lisäosat eivät toimi hiekkalaatikossa",
+      "intro": "Mumble-lisäosat ovat ohjelmia, jotka on tehty viralliselle Mumble-asiakasohjelmalle. Toisin kuin Mumcordin lisäosia, niitä ei rajoiteta mitenkään: Mumble-lisäosa voi lukea tiedostojasi, käyttää internetiä ja nähdä, mitä kirjoitat, aivan kuten mikä tahansa asentamasi ohjelma.",
+      "advice": "Mumcord ei voi tarkistaa Mumble-lisäosia eikä tiedä, kuka ne on tehnyt. Asenna Mumble-lisäosa vain, jos luotat sen tekijään ja olet saanut sen tekijän omalta sivustolta.",
+      "confirm": "Salli Mumble-lisäosat"
+    },
+    "consent": {
+      "title": "Asennetaanko Mumble-lisäosa ”{{name}}”?",
+      "file": "Tiedosto",
+      "version": "Versio",
+      "size": "Koko",
+      "replaces": "Korvaa version {{version}} (sormenjälki {{fingerprint}})",
+      "replacesUnknownVersion": "Korvaa asennetun version (sormenjälki {{fingerprint}})",
+      "access": "Tämä lisäosa on ohjelma, jolla on täysi pääsy tietokoneeseesi ja käyttäjätiliisi siinä. Mumcordissa se näkee myös, ketkä ovat palvelimillasi (nimet, kanavat, kommentit).",
+      "abilities": "Se voi lisäksi pyytää: {{abilities}}. Nämä pysyvät pois käytöstä, kunnes otat ne käyttöön.",
+      "ability": {
+        "keyboard": "näppäimistö",
+        "audio": "ääni",
+        "positional": "paikkatiedot",
+        "pluginMessages": "lisäosaviestit",
+        "none": "ei mitään"
+      },
+      "trust": "Luotan tämän lisäosan tekijään",
+      "install": "Asenna"
+    },
+    "error": {
+      "notAllowed": "Mumble-lisäosat on poistettu käytöstä. Ota ensin käyttöön ”Salli Mumble-lisäosat”.",
+      "disabledForRun": "Mumcord käynnistettiin valitsimella --no-mumble-plugins. Käynnistä Mumcord ilman sitä, jotta voit käyttää Mumble-lisäosia.",
+      "unavailable": "Mumble-lisäosat eivät ole vielä valmiita. Yritä hetken kuluttua uudelleen.",
+      "unknownPlugin": "Tätä Mumble-lisäosaa ei ole enää asennettuna.",
+      "unknownToken": "Tämä tiedosto ei enää odota päätöstäsi. Valitse tiedosto uudelleen.",
+      "notDropped": "Mumcord voi lukea vain juuri pudottamasi tiedoston. Pudota tiedosto uudelleen.",
+      "unsupportedFile": "Tämä tiedosto ei ole .mumble_plugin-paketti eikä tälle tietokoneelle tarkoitettu Mumble-lisäosan kirjasto.",
+      "fileTooLarge": "Tämä tiedosto on liian suuri Mumble-lisäosaksi.",
+      "notAMumblePlugin": "Tämä tiedosto ei ole Mumble-lisäosa.",
+      "noVersionForThisComputer": "Tästä lisäosasta ei ole versiota tälle tietokoneelle",
+      "invalidId": "Tiedoston nimeä ei voi käyttää Mumble-lisäosalle. Nimeä tiedosto uudelleen ja yritä uudelleen.",
+      "bundleUnreadable": "Mumble-lisäosapakettia ei voitu lukea. Se ei ole kelvollinen .mumble_plugin-tiedosto.",
+      "bundleTooLarge": "Mumble-lisäosapaketti on liian suuri.",
+      "bundleTooManyEntries": "Mumble-lisäosapaketti sisältää liian monta tiedostoa.",
+      "bundleUnsafePath": "Mumble-lisäosapaketti hylättiin: se sisältää tiedoston, jonka polku ei ole turvallinen.",
+      "bundleLink": "Mumble-lisäosapaketti hylättiin: se sisältää tiedoston sijaan linkin.",
+      "bundleUnpackedTooLarge": "Mumble-lisäosapaketti on purettuna liian suuri.",
+      "bundleManifest": "Mumble-lisäosapaketti hylättiin: sen manifesti puuttuu tai ei ole kelvollinen.",
+      "io": "Mumble-lisäosan tiedostoa ei voitu lukea tai kirjoittaa.",
+      "internal": "Mumble-lisäosien kanssa tapahtui virhe. Yritä uudelleen."
     }
   },
   "servers": {

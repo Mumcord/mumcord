@@ -707,6 +707,114 @@
       "initFailed": "Zagon ni uspel.",
       "unsupported": "Ni na voljo v tem sistemu.",
       "failed": "Ustavljen po napaki. Izklopi ga in znova vklopi, da poskusiš znova."
+    },
+    "managedElsewhere": "Upravlja se v Vtičniki → Vtičniki Mumble",
+    "mumblePluginsHint": "Drugi vtičniki Mumble, ki zmorejo več kot pozicijski zvok, so v Vtičniki → Vtičniki Mumble."
+  },
+  "mumblePlugins": {
+    "title": "Vtičniki Mumble",
+    "description": "Programi, napisani za uradni odjemalec Mumble. Ne tečejo v peskovniku in imajo poln dostop do tvojega računalnika.",
+    "allow": "Dovoli vtičnike Mumble",
+    "chip": "Izvorni · poln dostop",
+    "loading": "Nalaganje vtičnikov Mumble …",
+    "loadFailed": "Vtičnikov Mumble ni bilo mogoče našteti.",
+    "none": "Ni nameščenih vtičnikov Mumble.",
+    "turnedOff": "Vtičniki Mumble so izklopljeni.",
+    "disabledForRun": "Mumcord je bil zagnan z --no-mumble-plugins. V tem zagonu se noben vtičnik Mumble ne zažene in nobenega ni mogoče namestiti ali vklopiti.",
+    "listLabel": "Nameščeni vtičniki Mumble",
+    "install": "Namesti iz datoteke …",
+    "dropHint": "ali spusti datoteko .mumble_plugin sem",
+    "dropActive": "Spusti datoteko sem, da jo namestiš kot vtičnik Mumble.",
+    "pickTitle": "Namesti vtičnik Mumble",
+    "pickFilter": "Vtičniki Mumble",
+    "status": {
+      "off": "Izklopljen",
+      "starting": "Zaganja se",
+      "running": "Teče",
+      "incompatible": "Nezdružljiv",
+      "cannotLoad": "Ni ga mogoče naložiti",
+      "stoppedAfterCrash": "Ustavljen po zrušitvi",
+      "notResponding": "Se ne odziva",
+      "changed": "Spremenjen od potrditve"
+    },
+    "statusLong": {
+      "off": "Vtičnik Mumble {{name}} je izklopljen.",
+      "starting": "Vtičnik Mumble {{name}} se zaganja.",
+      "running": "Vtičnik Mumble {{name}} teče.",
+      "incompatible": "Vtičnik Mumble {{name}} je nezdružljiv: izdelan je bil za vmesnik vtičnikov, ki ga Mumcord ne ponuja.",
+      "cannotLoad": "Vtičnika Mumble {{name}} ni mogoče naložiti.",
+      "stoppedAfterCrash": "Vtičnik Mumble {{name}} se je ustavil po zrušitvi. Ostane izklopljen, dokler ga ponovno ne vklopiš.",
+      "notResponding": "Vtičnik Mumble {{name}} se ni odzval in je bil ustavljen. Ostane izklopljen, dokler ga ponovno ne vklopiš.",
+      "changed": "Datoteka vtičnika Mumble {{name}} se je spremenila, odkar si ga potrdil. Ne zažene se, dokler je ponovno ne pregledaš in potrdiš."
+    },
+    "announce": {
+      "installed": "Vtičnik Mumble {{name}} je nameščen. Izklopljen je.",
+      "removed": "Vtičnik Mumble {{name}} je odstranjen."
+    },
+    "row": {
+      "details": "Podrobnosti",
+      "turnOnAgain": "Ponovno vklopi",
+      "tryAgain": "Poskusi znova",
+      "review": "Preglej in potrdi",
+      "remove": "Odstrani",
+      "author": "avtor: {{author}}",
+      "file": "Datoteka {{file}} · {{size}}",
+      "audioNote": "Zvočne funkcije tega vtičnika še niso podprte"
+    },
+    "fingerprint": {
+      "label": "Prstni odtis",
+      "showFull": "Pokaži celoten",
+      "showShort": "Pokaži skrajšan",
+      "copy": "Kopiraj",
+      "copied": "Kopirano",
+      "copyFailed": "Prstnega odtisa ni bilo mogoče kopirati."
+    },
+    "warning": {
+      "title": "Vtičniki Mumble ne tečejo v peskovniku",
+      "intro": "Vtičniki Mumble so programi, napisani za uradni odjemalec Mumble. Za razliko od vtičnikov Mumcord niso nikakor omejeni: vtičnik Mumble lahko bere tvoje datoteke, uporablja internet in vidi, kaj tipkaš, tako kot vsak program, ki ga namestiš.",
+      "advice": "Mumcord vtičnikov Mumble ne more preveriti in ne ve, kdo jih je naredil. Vtičnik Mumble namesti le, če zaupaš njegovemu avtorju in si ga dobil z avtorjeve spletne strani.",
+      "confirm": "Dovoli vtičnike Mumble"
+    },
+    "consent": {
+      "title": "Namestim vtičnik Mumble »{{name}}«?",
+      "file": "Datoteka",
+      "version": "Različica",
+      "size": "Velikost",
+      "replaces": "Zamenja različico {{version}} (prstni odtis {{fingerprint}})",
+      "replacesUnknownVersion": "Zamenja nameščeno različico (prstni odtis {{fingerprint}})",
+      "access": "Ta vtičnik je program s polnim dostopom do tvojega računalnika in tvojega uporabniškega računa na njem. V Mumcordu lahko poleg tega vidi, kdo je na tvojih strežnikih (imena, kanali, komentarji).",
+      "abilities": "Dodatno lahko zahteva: {{abilities}}. Ostanejo izklopljene, dokler jih ne vklopiš.",
+      "ability": {
+        "keyboard": "tipkovnica",
+        "audio": "zvok",
+        "positional": "pozicijski podatki",
+        "pluginMessages": "sporočila vtičnikov",
+        "none": "nič"
+      },
+      "trust": "Zaupam avtorju tega vtičnika",
+      "install": "Namesti"
+    },
+    "error": {
+      "notAllowed": "Vtičniki Mumble so izklopljeni. Najprej vklopi »Dovoli vtičnike Mumble«.",
+      "disabledForRun": "Mumcord je bil zagnan z --no-mumble-plugins. Za uporabo vtičnikov Mumble zaženi Mumcord brez tega.",
+      "unavailable": "Vtičniki Mumble še niso pripravljeni. Poskusi znova čez trenutek.",
+      "unknownPlugin": "Ta vtičnik Mumble ni več nameščen.",
+      "unknownToken": "Ta datoteka ne čaka več na tvojo odločitev. Datoteko izberi znova.",
+      "notDropped": "Mumcord lahko prebere samo datoteko, ki si jo pravkar spustil. Datoteko spusti znova.",
+      "unsupportedFile": "Ta datoteka ni niti paket .mumble_plugin niti knjižnica vtičnika Mumble za ta računalnik.",
+      "fileTooLarge": "Ta datoteka je prevelika za vtičnik Mumble.",
+      "notAMumblePlugin": "Ta datoteka ni vtičnik Mumble.",
+      "noVersionForThisComputer": "Ta vtičnik nima različice za ta računalnik",
+      "invalidId": "Imena datoteke ni mogoče uporabiti za vtičnik Mumble. Preimenuj datoteko in poskusi znova.",
+      "bundleUnreadable": "Paketa vtičnika Mumble ni bilo mogoče prebrati. Ni veljavna datoteka .mumble_plugin.",
+      "bundleTooLarge": "Paket vtičnika Mumble je prevelik.",
+      "bundleTooManyEntries": "Paket vtičnika Mumble vsebuje preveč datotek.",
+      "bundleUnsafePath": "Paket vtičnika Mumble je bil zavrnjen: vsebuje datoteko z nevarno potjo.",
+      "bundleLink": "Paket vtičnika Mumble je bil zavrnjen: vsebuje povezavo namesto datoteke.",
+      "bundleUnpackedTooLarge": "Paket vtičnika Mumble je po razpakiranju prevelik.",
+      "bundleManifest": "Paket vtičnika Mumble je bil zavrnjen: manifest manjka ali ni veljaven.",
+      "io": "Datoteke vtičnika Mumble ni bilo mogoče prebrati ali zapisati.",
+      "internal": "Pri vtičnikih Mumble je šlo nekaj narobe. Poskusi znova."
     }
   },
   "servers": {

@@ -1,5 +1,6 @@
 {
   "title": "Plugins",
+  "heading": "Mumcord-Plugins",
   "tabsLabel": "Plugin-Bereiche",
   "tabs": {
     "installed": "Installiert",

@@ -697,6 +697,114 @@
       "initFailed": "Käivitamine ebaõnnestus.",
       "unsupported": "Sellel süsteemil pole saadaval.",
       "failed": "Peatus vea tõttu. Proovimiseks lülita välja ja uuesti sisse."
+    },
+    "managedElsewhere": "Haldus asub jaotises Pluginad → Mumble'i pluginad",
+    "mumblePluginsHint": "Muud Mumble'i pluginad, mis teevad rohkem kui positsiooniheli, leiad jaotisest Pluginad → Mumble'i pluginad."
+  },
+  "mumblePlugins": {
+    "title": "Mumble'i pluginad",
+    "description": "Programmid, mis on kirjutatud ametlikule Mumble'i kliendile. Need ei tööta liivakastis ja neil on täielik juurdepääs sinu arvutile.",
+    "allow": "Luba Mumble'i pluginad",
+    "chip": "Natiivne · täielik juurdepääs",
+    "loading": "Mumble'i pluginate laadimine…",
+    "loadFailed": "Mumble'i pluginate loendit ei õnnestunud laadida.",
+    "none": "Mumble'i pluginaid pole paigaldatud.",
+    "turnedOff": "Mumble'i pluginad on välja lülitatud.",
+    "disabledForRun": "Mumcord käivitati valikuga --no-mumble-plugins. Selle seansi ajal ei käivitu ükski Mumble'i plugin ning neid ei saa paigaldada ega sisse lülitada.",
+    "listLabel": "Paigaldatud Mumble'i pluginad",
+    "install": "Paigalda failist…",
+    "dropHint": "või lohista siia .mumble_plugin fail",
+    "dropActive": "Lohista fail siia, et paigaldada see Mumble'i pluginana.",
+    "pickTitle": "Paigalda Mumble'i plugin",
+    "pickFilter": "Mumble'i pluginad",
+    "status": {
+      "off": "Väljas",
+      "starting": "Käivitub",
+      "running": "Töötab",
+      "incompatible": "Ühildumatu",
+      "cannotLoad": "Ei saa laadida",
+      "stoppedAfterCrash": "Peatus pärast krahhi",
+      "notResponding": "Ei reageeri",
+      "changed": "Muutunud pärast sinu kinnitust"
+    },
+    "statusLong": {
+      "off": "Mumble'i plugin {{name}} on väljas.",
+      "starting": "Mumble'i plugin {{name}} käivitub.",
+      "running": "Mumble'i plugin {{name}} töötab.",
+      "incompatible": "Mumble'i plugin {{name}} on ühildumatu: see on ehitatud pluginaliidese jaoks, mida Mumcord ei paku.",
+      "cannotLoad": "Mumble'i pluginat {{name}} ei saa laadida.",
+      "stoppedAfterCrash": "Mumble'i plugin {{name}} peatus pärast krahhi. See jääb välja lülitatuks, kuni lülitad selle uuesti sisse.",
+      "notResponding": "Mumble'i plugin {{name}} ei vastanud ja peatati. See jääb välja lülitatuks, kuni lülitad selle uuesti sisse.",
+      "changed": "Mumble'i plugina {{name}} fail on muutunud pärast sinu kinnitust. Seda ei käivitata enne, kui oled selle uuesti üle vaadanud ja kinnitanud."
+    },
+    "announce": {
+      "installed": "Mumble'i plugin {{name}} paigaldati. See on välja lülitatud.",
+      "removed": "Mumble'i plugin {{name}} eemaldati."
+    },
+    "row": {
+      "details": "Üksikasjad",
+      "turnOnAgain": "Lülita uuesti sisse",
+      "tryAgain": "Proovi uuesti",
+      "review": "Vaata üle ja kinnita",
+      "remove": "Eemalda",
+      "author": "autor: {{author}}",
+      "file": "Fail {{file}} · {{size}}",
+      "audioNote": "Selle plugina helifunktsioone ei toetata veel"
+    },
+    "fingerprint": {
+      "label": "Sõrmejälg",
+      "showFull": "Näita täielikku",
+      "showShort": "Näita lühikest",
+      "copy": "Kopeeri",
+      "copied": "Kopeeritud",
+      "copyFailed": "Sõrmejälge ei õnnestunud kopeerida."
+    },
+    "warning": {
+      "title": "Mumble'i pluginad ei tööta liivakastis",
+      "intro": "Mumble'i pluginad on programmid, mis on kirjutatud ametlikule Mumble'i kliendile. Erinevalt Mumcordi pluginatest ei piira neid mitte miski: Mumble'i plugin võib lugeda sinu faile, kasutada internetti ja näha, mida sa trükid, täpselt nagu iga teine paigaldatud programm.",
+      "advice": "Mumcord ei saa Mumble'i pluginaid kontrollida ega tea, kes need on teinud. Paigalda Mumble'i plugin ainult siis, kui usaldad selle autorit ja said selle autori enda saidilt.",
+      "confirm": "Luba Mumble'i pluginad"
+    },
+    "consent": {
+      "title": "Kas paigaldada Mumble'i plugin „{{name}}“?",
+      "file": "Fail",
+      "version": "Versioon",
+      "size": "Suurus",
+      "replaces": "Asendab versiooni {{version}} (sõrmejälg {{fingerprint}})",
+      "replacesUnknownVersion": "Asendab paigaldatud versiooni (sõrmejälg {{fingerprint}})",
+      "access": "See plugin on programm, millel on täielik juurdepääs sinu arvutile ja selle kasutajakontole. Mumcordis näeb see ka, kes on sinu serverites (nimed, kanalid, kommentaarid).",
+      "abilities": "Lisaks võib see küsida: {{abilities}}. Need jäävad välja lülitatuks, kuni lülitad need sisse.",
+      "ability": {
+        "keyboard": "klaviatuur",
+        "audio": "heli",
+        "positional": "positsiooniandmed",
+        "pluginMessages": "pluginasõnumid",
+        "none": "puudub"
+      },
+      "trust": "Usaldan selle plugina autorit",
+      "install": "Paigalda"
+    },
+    "error": {
+      "notAllowed": "Mumble'i pluginad on välja lülitatud. Lülita kõigepealt sisse „Luba Mumble'i pluginad“.",
+      "disabledForRun": "Mumcord käivitati valikuga --no-mumble-plugins. Mumble'i pluginate kasutamiseks käivita Mumcord ilma selleta.",
+      "unavailable": "Mumble'i pluginad pole veel valmis. Proovi hetke pärast uuesti.",
+      "unknownPlugin": "Seda Mumble'i pluginat pole enam paigaldatud.",
+      "unknownToken": "See fail ei oota enam sinu otsust. Vali fail uuesti.",
+      "notDropped": "Mumcord saab lugeda ainult faili, mille just lohistasid. Lohista fail uuesti.",
+      "unsupportedFile": "See fail ei ole ei .mumble_plugin pakett ega selle arvuti jaoks mõeldud Mumble'i plugina teek.",
+      "fileTooLarge": "See fail on Mumble'i plugina jaoks liiga suur.",
+      "notAMumblePlugin": "See fail ei ole Mumble'i plugin.",
+      "noVersionForThisComputer": "Sellel pluginal pole versiooni selle arvuti jaoks",
+      "invalidId": "Failinime ei saa Mumble'i plugina jaoks kasutada. Nimeta fail ümber ja proovi uuesti.",
+      "bundleUnreadable": "Mumble'i plugina paketti ei õnnestunud lugeda. See ei ole kehtiv .mumble_plugin fail.",
+      "bundleTooLarge": "Mumble'i plugina pakett on liiga suur.",
+      "bundleTooManyEntries": "Mumble'i plugina pakett sisaldab liiga palju faile.",
+      "bundleUnsafePath": "Mumble'i plugina pakett lükati tagasi: see sisaldab faili ebaturvalise teega.",
+      "bundleLink": "Mumble'i plugina pakett lükati tagasi: see sisaldab faili asemel linki.",
+      "bundleUnpackedTooLarge": "Mumble'i plugina pakett on lahtipakituna liiga suur.",
+      "bundleManifest": "Mumble'i plugina pakett lükati tagasi: selle manifest puudub või ei ole kehtiv.",
+      "io": "Mumble'i plugina faili ei õnnestunud lugeda ega kirjutada.",
+      "internal": "Mumble'i pluginatega läks midagi valesti. Proovi uuesti."
     }
   },
   "servers": {

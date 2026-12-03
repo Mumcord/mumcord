@@ -697,6 +697,114 @@
       "initFailed": "Kunde inte starta.",
       "unsupported": "Inte tillgängligt på det här systemet.",
       "failed": "Stoppades efter ett fel. Stäng av och slå på det igen för att försöka på nytt."
+    },
+    "managedElsewhere": "Hanteras under Tillägg → Mumble-tillägg",
+    "mumblePluginsHint": "Andra Mumble-tillägg, som gör mer än positionellt ljud, finns under Tillägg → Mumble-tillägg."
+  },
+  "mumblePlugins": {
+    "title": "Mumble-tillägg",
+    "description": "Program skrivna för den officiella Mumble-klienten. De körs inte i en sandlåda och har full tillgång till din dator.",
+    "allow": "Tillåt Mumble-tillägg",
+    "chip": "Inbyggd · full åtkomst",
+    "loading": "Läser in Mumble-tillägg…",
+    "loadFailed": "Mumble-tilläggen kunde inte listas.",
+    "none": "Inga Mumble-tillägg är installerade.",
+    "turnedOff": "Mumble-tillägg är avstängda.",
+    "disabledForRun": "Mumcord startades med --no-mumble-plugins. I den här körningen startas inget Mumble-tillägg, och inget kan installeras eller slås på.",
+    "listLabel": "Installerade Mumble-tillägg",
+    "install": "Installera från fil…",
+    "dropHint": "eller släpp en .mumble_plugin-fil här",
+    "dropActive": "Släpp filen här för att installera den som ett Mumble-tillägg.",
+    "pickTitle": "Installera ett Mumble-tillägg",
+    "pickFilter": "Mumble-tillägg",
+    "status": {
+      "off": "Av",
+      "starting": "Startar",
+      "running": "Körs",
+      "incompatible": "Inkompatibelt",
+      "cannotLoad": "Kan inte läsas in",
+      "stoppedAfterCrash": "Stoppades efter en krasch",
+      "notResponding": "Svarar inte",
+      "changed": "Ändrat sedan du godkände det"
+    },
+    "statusLong": {
+      "off": "Mumble-tillägget {{name}} är avstängt.",
+      "starting": "Mumble-tillägget {{name}} startar.",
+      "running": "Mumble-tillägget {{name}} körs.",
+      "incompatible": "Mumble-tillägget {{name}} är inkompatibelt: det byggdes för ett tilläggsgränssnitt som Mumcord inte erbjuder.",
+      "cannotLoad": "Mumble-tillägget {{name}} kan inte läsas in.",
+      "stoppedAfterCrash": "Mumble-tillägget {{name}} stoppades efter en krasch. Det förblir avstängt tills du slår på det igen.",
+      "notResponding": "Mumble-tillägget {{name}} svarade inte och stoppades. Det förblir avstängt tills du slår på det igen.",
+      "changed": "Filen för Mumble-tillägget {{name}} har ändrats sedan du godkände det. Det startas inte förrän du granskar och godkänner det igen."
+    },
+    "announce": {
+      "installed": "Mumble-tillägget {{name}} installerades. Det är avstängt.",
+      "removed": "Mumble-tillägget {{name}} togs bort."
+    },
+    "row": {
+      "details": "Detaljer",
+      "turnOnAgain": "Slå på igen",
+      "tryAgain": "Försök igen",
+      "review": "Granska och godkänn",
+      "remove": "Ta bort",
+      "author": "av {{author}}",
+      "file": "Fil {{file}} · {{size}}",
+      "audioNote": "Ljudfunktioner i det här tillägget stöds inte ännu"
+    },
+    "fingerprint": {
+      "label": "Fingeravtryck",
+      "showFull": "Visa hela",
+      "showShort": "Visa kort",
+      "copy": "Kopiera",
+      "copied": "Kopierat",
+      "copyFailed": "Fingeravtrycket kunde inte kopieras."
+    },
+    "warning": {
+      "title": "Mumble-tillägg körs inte i en sandlåda",
+      "intro": "Mumble-tillägg är program skrivna för den officiella Mumble-klienten. Till skillnad från Mumcord-tillägg är de inte begränsade på något sätt: ett Mumble-tillägg kan läsa dina filer, använda internet och se vad du skriver, precis som alla andra program du installerar.",
+      "advice": "Mumcord kan inte kontrollera Mumble-tillägg och vet inte vem som har gjort dem. Installera ett Mumble-tillägg bara om du litar på dess upphovsperson och har fått det från upphovspersonens egen webbplats.",
+      "confirm": "Tillåt Mumble-tillägg"
+    },
+    "consent": {
+      "title": "Installera Mumble-tillägget ”{{name}}”?",
+      "file": "Fil",
+      "version": "Version",
+      "size": "Storlek",
+      "replaces": "Ersätter version {{version}} (fingeravtryck {{fingerprint}})",
+      "replacesUnknownVersion": "Ersätter den installerade versionen (fingeravtryck {{fingerprint}})",
+      "access": "Det här tillägget är ett program med full åtkomst till din dator och ditt konto på den. I Mumcord kan det dessutom se vem som finns på dina servrar (namn, kanaler, kommentarer).",
+      "abilities": "Det kan dessutom be om: {{abilities}}. Dessa förblir avstängda tills du slår på dem.",
+      "ability": {
+        "keyboard": "tangentbord",
+        "audio": "ljud",
+        "positional": "positionsdata",
+        "pluginMessages": "tilläggsmeddelanden",
+        "none": "inget"
+      },
+      "trust": "Jag litar på upphovspersonen till det här tillägget",
+      "install": "Installera"
+    },
+    "error": {
+      "notAllowed": "Mumble-tillägg är avstängda. Slå först på ”Tillåt Mumble-tillägg”.",
+      "disabledForRun": "Mumcord startades med --no-mumble-plugins. Starta Mumcord utan det för att använda Mumble-tillägg.",
+      "unavailable": "Mumble-tilläggen är inte redo ännu. Försök igen om en stund.",
+      "unknownPlugin": "Det här Mumble-tillägget är inte längre installerat.",
+      "unknownToken": "Den här filen väntar inte längre på ditt beslut. Välj filen igen.",
+      "notDropped": "Mumcord kan bara läsa en fil som du nyss släppte. Släpp filen igen.",
+      "unsupportedFile": "Den här filen är varken ett .mumble_plugin-paket eller ett Mumble-tilläggsbibliotek för den här datorn.",
+      "fileTooLarge": "Den här filen är för stor för ett Mumble-tillägg.",
+      "notAMumblePlugin": "Den här filen är inte ett Mumble-tillägg.",
+      "noVersionForThisComputer": "Det här tillägget har ingen version för den här datorn",
+      "invalidId": "Filnamnet kan inte användas för ett Mumble-tillägg. Byt namn på filen och försök igen.",
+      "bundleUnreadable": "Paketet för Mumble-tillägget kunde inte läsas. Det är ingen giltig .mumble_plugin-fil.",
+      "bundleTooLarge": "Paketet för Mumble-tillägget är för stort.",
+      "bundleTooManyEntries": "Paketet för Mumble-tillägget innehåller för många filer.",
+      "bundleUnsafePath": "Paketet för Mumble-tillägget avvisades: det innehåller en fil med en osäker sökväg.",
+      "bundleLink": "Paketet för Mumble-tillägget avvisades: det innehåller en länk i stället för en fil.",
+      "bundleUnpackedTooLarge": "Paketet för Mumble-tillägget är för stort när det packas upp.",
+      "bundleManifest": "Paketet för Mumble-tillägget avvisades: dess manifest saknas eller är ogiltigt.",
+      "io": "En fil för ett Mumble-tillägg kunde inte läsas eller skrivas.",
+      "internal": "Något gick fel med Mumble-tilläggen. Försök igen."
     }
   },
   "servers": {

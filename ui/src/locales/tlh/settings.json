@@ -692,6 +692,114 @@
       "initFailed": "taghlaHbe'.",
       "unsupported": "patvamDaq lo'laHbe'lu'.",
       "failed": "Qagh ret mev. DanIDqa'meH yIchu'Ha' 'ej yIchu'qa'."
+    },
+    "managedElsewhere": "chelwI'mey → Mumble chelwI'meyDaq SeHlu'",
+    "mumblePluginsHint": "latlh Mumble chelwI'mey, wab neH lo'be'bogh, chelwI'mey → Mumble chelwI'meyDaq tu'lu'."
+  },
+  "mumblePlugins": {
+    "title": "Mumble chelwI'mey",
+    "description": "Mumble ghun nugh vaD ghunmey. ngaQmoHlu'be'; De'wI'lIj Hoch 'el.",
+    "allow": "Mumble chelwI'mey yIchaw'",
+    "chip": "Hoch 'el · jatlh",
+    "loading": "Mumble chelwI'mey laDlI'…",
+    "loadFailed": "Mumble chelwI'mey tetlh laDlaHbe'.",
+    "none": "Mumble chelwI' jomlu'pu'be'.",
+    "turnedOff": "Mumble chelwI'mey chu'be'.",
+    "disabledForRun": "--no-mumble-plugins Daq tagh Mumcord. DaH Mumble chelwI' tagh pagh, 'ej jomlu'laHbe' chu'lu'laHbe' je pagh.",
+    "listLabel": "jomlu'pu'bogh Mumble chelwI'mey",
+    "install": "ta vo' yIjom…",
+    "dropHint": "pagh .mumble_plugin ta naDev yIlan",
+    "dropActive": "ta naDev yIlan, vaj Mumble chelwI' jomlu'.",
+    "pickTitle": "Mumble chelwI' yIjom",
+    "pickFilter": "Mumble chelwI'mey",
+    "status": {
+      "off": "chu'be'",
+      "starting": "taghlI'",
+      "running": "Qap",
+      "incompatible": "rarbe'",
+      "cannotLoad": "laDlaHbe'",
+      "stoppedAfterCrash": "Qagh 'ej mev",
+      "notResponding": "jangbe'",
+      "changed": "choHpu' chaw'DI'"
+    },
+    "statusLong": {
+      "off": "Mumble chelwI' {{name}} chu'be'.",
+      "starting": "Mumble chelwI' {{name}} taghlI'.",
+      "running": "Mumble chelwI' {{name}} Qap.",
+      "incompatible": "Mumble chelwI' {{name}} rarbe': chelwI' jabbI'IDvam Mumcord nobbe'bogh vaD chenmoHlu'pu'.",
+      "cannotLoad": "Mumble chelwI' {{name}} laDlaHbe'.",
+      "stoppedAfterCrash": "Mumble chelwI' {{name}} Qagh 'ej mev. chu'be' taH, chu' DaghItlhDI' neH.",
+      "notResponding": "Mumble chelwI' {{name}} jangbe' 'ej mevmoHlu'. chu'be' taH, chu' DaghItlhDI' neH.",
+      "changed": "Mumble chelwI' {{name}} ta choHpu' chaw'DI'. tagh pagh, yIleghqa' 'ej yIchaw'qa' mIw."
+    },
+    "announce": {
+      "installed": "Mumble chelwI' {{name}} jomlu'pu'. chu'be'.",
+      "removed": "Mumble chelwI' {{name}} tequ'pu'."
+    },
+    "row": {
+      "details": "De'wI'",
+      "turnOnAgain": "chu'qa'",
+      "tryAgain": "yIqa'",
+      "review": "yIlegh 'ej yIchaw'",
+      "remove": "yIteq",
+      "author": "ghItlhwI': {{author}}",
+      "file": "ta {{file}} · {{size}}",
+      "audioNote": "chelwI'vam wab Qapmey wIlajbe' DaH"
+    },
+    "fingerprint": {
+      "label": "ghoSmeH patlh",
+      "showFull": "yIlegh Hoch",
+      "showShort": "yIlegh mach",
+      "copy": "yIlIng",
+      "copied": "lIngta'",
+      "copyFailed": "ghoSmeH patlh lIngta'be'."
+    },
+    "warning": {
+      "title": "Mumble chelwI'mey ngaQmoHlu'be'",
+      "intro": "Mumble chelwI'mey, Mumble ghun nugh vaD ghunmey 'oH. Mumcord chelwI'mey 'e' mevmoHlu'be'; Mumble chelwI' taHmo' tamey laDlaH, Hoch De' Daqmey lo'laH, DachenmoHbogh Hoch legh. ghunmey Hoch DajomtaHvIS, 'oH.",
+      "advice": "Mumcord Mumble chelwI'mey 'e' nejlaHbe', 'ej ghot chenmoHbogh Sovbe'. Mumble chelwI' yIjom ghaH ghotvam yIvoq neH, 'ej De' Daq vo' ghaHDaq tu'lu'chugh.",
+      "confirm": "Mumble chelwI'mey yIchaw'"
+    },
+    "consent": {
+      "title": "Mumble chelwI' “{{name}}” yIjom'a'?",
+      "file": "ta",
+      "version": "ghunmeH De'",
+      "size": "teb",
+      "replaces": "ghunmeH De' {{version}} choHlu' (ghoSmeH patlh {{fingerprint}})",
+      "replacesUnknownVersion": "ghunmeH De' jomlu'pu'bogh choHlu' (ghoSmeH patlh {{fingerprint}})",
+      "access": "chelwI'vam, De'wI'lIj lo'wI' Hoch 'el ghunmey 'oH. Mumcordvo' jabwI'lIjDaq ghot (pongmey, Qum Hemey, QInHommey) legh je.",
+      "abilities": "latlh je tlhob: {{abilities}}. chu'be' taH, chu' Dachu'DI' neH.",
+      "ability": {
+        "keyboard": "leQmey",
+        "audio": "wab",
+        "positional": "Daq De'",
+        "pluginMessages": "chelwI' QInmey",
+        "none": "pagh"
+      },
+      "trust": "chelwI'vam ghunwI' vIvoq",
+      "install": "yIjom"
+    },
+    "error": {
+      "notAllowed": "Mumble chelwI'mey chu'be'. “Mumble chelwI'mey yIchaw'” yIchu' wa'DIch.",
+      "disabledForRun": "--no-mumble-plugins Daq tagh Mumcord. Mumble chelwI'mey lo'meH, Mumcord yItagh, 'ach pa' yIlo'Qo'.",
+      "unavailable": "Mumble chelwI'mey SIbI' Daqbe'. rep tlhIngan yInID.",
+      "unknownPlugin": "Mumble chelwI'vam jomlu'be' DaH.",
+      "unknownToken": "ta jIHvaD Dajang je'lu'be' DaH. ta yIwIvqa'.",
+      "notDropped": "Mumcord ta lanlu'pu'bogh neH laDlaH. ta yIlanqa'.",
+      "unsupportedFile": "ta 'oH .mumble_plugin chu'be', Mumble chelwI' De'wI'vam vaD ta'be' je.",
+      "fileTooLarge": "ta wa'vam Mumble chelwI'vaD tIn law'.",
+      "notAMumblePlugin": "ta wa'vam Mumble chelwI' 'oHbe'.",
+      "noVersionForThisComputer": "chelwI'vam De'wI'vam vaD ghunmeH De' ghajbe'",
+      "invalidId": "ta pong Mumble chelwI'vaD lo'lu'laHbe'. ta pong yIchoH 'ej yInID.",
+      "bundleUnreadable": "Mumble chelwI' tamey laDlaHbe'. .mumble_plugin ta lu'be'.",
+      "bundleTooLarge": "Mumble chelwI' tamey tIn law'.",
+      "bundleTooManyEntries": "Mumble chelwI' tamey law' ta ghaj.",
+      "bundleUnsafePath": "Mumble chelwI' tamey lajlu'pu'be': ta ghaj Daq ngaQbe'.",
+      "bundleLink": "Mumble chelwI' tamey lajlu'pu'be': ta mojaQbe', lIngmeH ghaj.",
+      "bundleUnpackedTooLarge": "Mumble chelwI' tamey poSmoHlu'DI' tIn law'.",
+      "bundleManifest": "Mumble chelwI' tamey lajlu'pu'be': ghItlh pagh pagh 'ej lu'be'.",
+      "io": "Mumble chelwI' ta laDlaHbe' ghItlhlaHbe' je.",
+      "internal": "Mumble chelwI'mey Qagh ghaj. yInID."
     }
   },
   "servers": {

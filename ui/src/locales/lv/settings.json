@@ -702,6 +702,114 @@
       "initFailed": "Neizdevās startēt.",
       "unsupported": "Nav pieejams šajā sistēmā.",
       "failed": "Apturēts kļūdas dēļ. Izslēdz un ieslēdz to atkal, lai mēģinātu vēlreiz."
+    },
+    "managedElsewhere": "Pārvaldāms sadaļā Spraudņi → Mumble spraudņi",
+    "mumblePluginsHint": "Citi Mumble spraudņi, kas dara vairāk nekā pozicionālā skaņa, ir sadaļā Spraudņi → Mumble spraudņi."
+  },
+  "mumblePlugins": {
+    "title": "Mumble spraudņi",
+    "description": "Programmas, kas rakstītas oficiālajam Mumble klientam. Tās nav izolētas, un tām ir pilna piekļuve tavam datoram.",
+    "allow": "Atļaut Mumble spraudņus",
+    "chip": "Vietējs · pilna piekļuve",
+    "loading": "Ielādē Mumble spraudņus…",
+    "loadFailed": "Neizdevās parādīt Mumble spraudņu sarakstu.",
+    "none": "Nav instalēts neviens Mumble spraudnis.",
+    "turnedOff": "Mumble spraudņi ir izslēgti.",
+    "disabledForRun": "Mumcord tika palaists ar --no-mumble-plugins. Šajā palaišanas reizē netiek startēts neviens Mumble spraudnis, un nevienu nevar instalēt vai ieslēgt.",
+    "listLabel": "Instalētie Mumble spraudņi",
+    "install": "Instalēt no faila…",
+    "dropHint": "vai velc šeit .mumble_plugin failu",
+    "dropActive": "Nomet failu šeit, lai instalētu to kā Mumble spraudni.",
+    "pickTitle": "Instalēt Mumble spraudni",
+    "pickFilter": "Mumble spraudņi",
+    "status": {
+      "off": "Izslēgts",
+      "starting": "Startē",
+      "running": "Darbojas",
+      "incompatible": "Nesaderīgs",
+      "cannotLoad": "Nevar ielādēt",
+      "stoppedAfterCrash": "Apturēts pēc avārijas",
+      "notResponding": "Neatbild",
+      "changed": "Mainīts pēc tavas apstiprināšanas"
+    },
+    "statusLong": {
+      "off": "Mumble spraudnis {{name}} ir izslēgts.",
+      "starting": "Mumble spraudnis {{name}} startē.",
+      "running": "Mumble spraudnis {{name}} darbojas.",
+      "incompatible": "Mumble spraudnis {{name}} ir nesaderīgs: tas veidots spraudņu saskarnei, ko Mumcord nepiedāvā.",
+      "cannotLoad": "Mumble spraudni {{name}} nevar ielādēt.",
+      "stoppedAfterCrash": "Mumble spraudnis {{name}} apstājās pēc avārijas. Tas paliek izslēgts, līdz to atkal ieslēgsi.",
+      "notResponding": "Mumble spraudnis {{name}} nereaģēja un tika apturēts. Tas paliek izslēgts, līdz to atkal ieslēgsi.",
+      "changed": "Mumble spraudņa {{name}} fails ir mainījies pēc tam, kad to apstiprināji. Tas netiek startēts, līdz to atkal pārskatīsi un apstiprināsi."
+    },
+    "announce": {
+      "installed": "Mumble spraudnis {{name}} tika instalēts. Tas ir izslēgts.",
+      "removed": "Mumble spraudnis {{name}} tika noņemts."
+    },
+    "row": {
+      "details": "Detaļas",
+      "turnOnAgain": "Ieslēgt atkal",
+      "tryAgain": "Mēģināt vēlreiz",
+      "review": "Pārskatīt un apstiprināt",
+      "remove": "Noņemt",
+      "author": "Autors: {{author}}",
+      "file": "Fails {{file}} · {{size}}",
+      "audioNote": "Šī spraudņa audio funkcijas vēl netiek atbalstītas"
+    },
+    "fingerprint": {
+      "label": "Pirkstu nospiedums",
+      "showFull": "Rādīt pilnu",
+      "showShort": "Rādīt īsu",
+      "copy": "Kopēt",
+      "copied": "Nokopēts",
+      "copyFailed": "Neizdevās nokopēt pirkstu nospiedumu."
+    },
+    "warning": {
+      "title": "Mumble spraudņi nav izolēti",
+      "intro": "Mumble spraudņi ir programmas, kas rakstītas oficiālajam Mumble klientam. Atšķirībā no Mumcord spraudņiem tie nav nekādi ierobežoti: Mumble spraudnis var lasīt tavus failus, izmantot internetu un redzēt, ko tu raksti, tāpat kā jebkura programma, ko instalē.",
+      "advice": "Mumcord nevar pārbaudīt Mumble spraudņus un nezina, kas tos radījis. Instalē Mumble spraudni tikai tad, ja uzticies tā autoram un ieguvi to autora paša vietnē.",
+      "confirm": "Atļaut Mumble spraudņus"
+    },
+    "consent": {
+      "title": "Instalēt Mumble spraudni „{{name}}”?",
+      "file": "Fails",
+      "version": "Versija",
+      "size": "Izmērs",
+      "replaces": "Aizstāj versiju {{version}} (pirkstu nospiedums {{fingerprint}})",
+      "replacesUnknownVersion": "Aizstāj instalēto versiju (pirkstu nospiedums {{fingerprint}})",
+      "access": "Šis spraudnis ir programma ar pilnu piekļuvi tavam datoram un tavam kontam tajā. Programmā Mumcord tas var redzēt arī to, kas ir tavos serveros (vārdus, kanālus, komentārus).",
+      "abilities": "Papildus tas var pieprasīt: {{abilities}}. Tās paliek izslēgtas, līdz tās ieslēgsi.",
+      "ability": {
+        "keyboard": "tastatūra",
+        "audio": "audio",
+        "positional": "pozicionālie dati",
+        "pluginMessages": "spraudņu ziņojumi",
+        "none": "nav"
+      },
+      "trust": "Es uzticos šī spraudņa autoram",
+      "install": "Instalēt"
+    },
+    "error": {
+      "notAllowed": "Mumble spraudņi ir izslēgti. Vispirms ieslēdz „Atļaut Mumble spraudņus”.",
+      "disabledForRun": "Mumcord tika palaists ar --no-mumble-plugins. Palaid Mumcord bez tā, lai izmantotu Mumble spraudņus.",
+      "unavailable": "Mumble spraudņi vēl nav gatavi. Pēc brīža mēģini vēlreiz.",
+      "unknownPlugin": "Šis Mumble spraudnis vairs nav instalēts.",
+      "unknownToken": "Šis fails vairs negaida tavu lēmumu. Izvēlies failu vēlreiz.",
+      "notDropped": "Mumcord var nolasīt tikai tikko nomestu failu. Nomet failu vēlreiz.",
+      "unsupportedFile": "Šis fails nav ne .mumble_plugin pakotne, ne Mumble spraudņa bibliotēka šim datoram.",
+      "fileTooLarge": "Šis fails ir pārāk liels Mumble spraudnim.",
+      "notAMumblePlugin": "Šis fails nav Mumble spraudnis.",
+      "noVersionForThisComputer": "Šim spraudnim nav versijas šim datoram",
+      "invalidId": "Faila nosaukumu nevar izmantot Mumble spraudnim. Pārsauc failu un mēģini vēlreiz.",
+      "bundleUnreadable": "Mumble spraudņa pakotni nevarēja nolasīt. Tas nav derīgs .mumble_plugin fails.",
+      "bundleTooLarge": "Mumble spraudņa pakotne ir pārāk liela.",
+      "bundleTooManyEntries": "Mumble spraudņa pakotnē ir pārāk daudz failu.",
+      "bundleUnsafePath": "Mumble spraudņa pakotne tika noraidīta: tajā ir fails ar nedrošu ceļu.",
+      "bundleLink": "Mumble spraudņa pakotne tika noraidīta: tajā ir saite faila vietā.",
+      "bundleUnpackedTooLarge": "Atpakota Mumble spraudņa pakotne ir pārāk liela.",
+      "bundleManifest": "Mumble spraudņa pakotne tika noraidīta: tās manifesta nav vai tas nav derīgs.",
+      "io": "Neizdevās nolasīt vai ierakstīt Mumble spraudņa failu.",
+      "internal": "Kaut kas nogāja greizi ar Mumble spraudņiem. Mēģini vēlreiz."
     }
   },
   "servers": {

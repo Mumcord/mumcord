@@ -702,6 +702,114 @@
       "initFailed": "Pokretanje nije uspjelo.",
       "unsupported": "Nije dostupno na ovom sustavu.",
       "failed": "Zaustavljeno nakon pogreške. Isključi i ponovno uključi za novi pokušaj."
+    },
+    "managedElsewhere": "Upravlja se u Dodaci → Mumble dodaci",
+    "mumblePluginsHint": "Ostali Mumble dodaci, koji mogu više od pozicijskog zvuka, nalaze se u Dodaci → Mumble dodaci."
+  },
+  "mumblePlugins": {
+    "title": "Mumble dodaci",
+    "description": "Programi napisani za službenog Mumble klijenta. Ne rade u izoliranom okruženju i imaju potpun pristup tvom računalu.",
+    "allow": "Dopusti Mumble dodatke",
+    "chip": "Nativno · potpun pristup",
+    "loading": "Učitavanje Mumble dodataka…",
+    "loadFailed": "Mumble dodatke nije bilo moguće izlistati.",
+    "none": "Nema instaliranih Mumble dodataka.",
+    "turnedOff": "Mumble dodaci su isključeni.",
+    "disabledForRun": "Mumcord je pokrenut s --no-mumble-plugins. U ovom pokretanju ne pokreće se nijedan Mumble dodatak i nijedan se ne može instalirati ni uključiti.",
+    "listLabel": "Instalirani Mumble dodaci",
+    "install": "Instaliraj iz datoteke…",
+    "dropHint": "ili ovdje ispusti datoteku .mumble_plugin",
+    "dropActive": "Ispusti datoteku ovdje da je instaliraš kao Mumble dodatak.",
+    "pickTitle": "Instaliraj Mumble dodatak",
+    "pickFilter": "Mumble dodaci",
+    "status": {
+      "off": "Isključeno",
+      "starting": "Pokreće se",
+      "running": "Radi",
+      "incompatible": "Nekompatibilno",
+      "cannotLoad": "Nije moguće učitati",
+      "stoppedAfterCrash": "Zaustavljeno nakon rušenja",
+      "notResponding": "Ne odgovara",
+      "changed": "Promijenjeno nakon tvog odobrenja"
+    },
+    "statusLong": {
+      "off": "Mumble dodatak {{name}} je isključen.",
+      "starting": "Mumble dodatak {{name}} se pokreće.",
+      "running": "Mumble dodatak {{name}} radi.",
+      "incompatible": "Mumble dodatak {{name}} nije kompatibilan: izrađen je za sučelje dodataka koje Mumcord ne nudi.",
+      "cannotLoad": "Mumble dodatak {{name}} nije moguće učitati.",
+      "stoppedAfterCrash": "Mumble dodatak {{name}} zaustavio se nakon rušenja. Ostaje isključen dok ga ponovno ne uključiš.",
+      "notResponding": "Mumble dodatak {{name}} nije odgovorio i zaustavljen je. Ostaje isključen dok ga ponovno ne uključiš.",
+      "changed": "Datoteka Mumble dodatka {{name}} promijenila se nakon tvog odobrenja. Neće se pokrenuti dok ga ponovno ne pregledaš i odobriš."
+    },
+    "announce": {
+      "installed": "Mumble dodatak {{name}} je instaliran. Isključen je.",
+      "removed": "Mumble dodatak {{name}} je uklonjen."
+    },
+    "row": {
+      "details": "Detalji",
+      "turnOnAgain": "Ponovno uključi",
+      "tryAgain": "Pokušaj ponovno",
+      "review": "Pregledaj i odobri",
+      "remove": "Ukloni",
+      "author": "autor: {{author}}",
+      "file": "Datoteka {{file}} · {{size}}",
+      "audioNote": "Audio značajke ovog dodatka još nisu podržane"
+    },
+    "fingerprint": {
+      "label": "Otisak",
+      "showFull": "Prikaži cijeli",
+      "showShort": "Prikaži kratki",
+      "copy": "Kopiraj",
+      "copied": "Kopirano",
+      "copyFailed": "Otisak nije bilo moguće kopirati."
+    },
+    "warning": {
+      "title": "Mumble dodaci ne rade u izoliranom okruženju",
+      "intro": "Mumble dodaci su programi napisani za službenog Mumble klijenta. Za razliku od Mumcord dodataka, nisu ni na koji način ograničeni: Mumble dodatak može čitati tvoje datoteke, koristiti internet i vidjeti što tipkaš, baš kao i svaki program koji instaliraš.",
+      "advice": "Mumcord ne može provjeriti Mumble dodatke i ne zna tko ih je napravio. Instaliraj Mumble dodatak samo ako vjeruješ njegovu autoru i dolazi s autorove vlastite stranice.",
+      "confirm": "Dopusti Mumble dodatke"
+    },
+    "consent": {
+      "title": "Instalirati Mumble dodatak „{{name}}“?",
+      "file": "Datoteka",
+      "version": "Verzija",
+      "size": "Veličina",
+      "replaces": "Zamjenjuje verziju {{version}} (otisak {{fingerprint}})",
+      "replacesUnknownVersion": "Zamjenjuje instaliranu verziju (otisak {{fingerprint}})",
+      "access": "Ovaj dodatak je program s potpunim pristupom tvom računalu i tvom računu na njemu. U Mumcordu može vidjeti i tko je na tvojim poslužiteljima (imena, kanali, komentari).",
+      "abilities": "Dodatno može zatražiti: {{abilities}}. Ostaju isključeni dok ih ne uključiš.",
+      "ability": {
+        "keyboard": "tipkovnica",
+        "audio": "zvuk",
+        "positional": "pozicijski podaci",
+        "pluginMessages": "poruke dodataka",
+        "none": "ništa"
+      },
+      "trust": "Vjerujem autoru ovog dodatka",
+      "install": "Instaliraj"
+    },
+    "error": {
+      "notAllowed": "Mumble dodaci su isključeni. Prvo uključi „Dopusti Mumble dodatke“.",
+      "disabledForRun": "Mumcord je pokrenut s --no-mumble-plugins. Pokreni Mumcord bez toga da bi koristio Mumble dodatke.",
+      "unavailable": "Mumble dodaci još nisu spremni. Pokušaj ponovno za trenutak.",
+      "unknownPlugin": "Ovaj Mumble dodatak više nije instaliran.",
+      "unknownToken": "Ova datoteka više ne čeka tvoju odluku. Ponovno odaberi datoteku.",
+      "notDropped": "Mumcord može čitati samo datoteku koju si upravo ispustio. Ponovno ispusti datoteku.",
+      "unsupportedFile": "Ova datoteka nije ni paket .mumble_plugin ni biblioteka Mumble dodatka za ovo računalo.",
+      "fileTooLarge": "Ova datoteka je prevelika za Mumble dodatak.",
+      "notAMumblePlugin": "Ova datoteka nije Mumble dodatak.",
+      "noVersionForThisComputer": "Ovaj dodatak nema verziju za ovo računalo",
+      "invalidId": "Naziv datoteke ne može se koristiti za Mumble dodatak. Preimenuj datoteku i pokušaj ponovno.",
+      "bundleUnreadable": "Paket Mumble dodatka nije bilo moguće pročitati. Nije valjana datoteka .mumble_plugin.",
+      "bundleTooLarge": "Paket Mumble dodatka je prevelik.",
+      "bundleTooManyEntries": "Paket Mumble dodatka sadrži previše datoteka.",
+      "bundleUnsafePath": "Paket Mumble dodatka je odbijen: sadrži datoteku s nesigurnom putanjom.",
+      "bundleLink": "Paket Mumble dodatka je odbijen: sadrži poveznicu umjesto datoteke.",
+      "bundleUnpackedTooLarge": "Paket Mumble dodatka je prevelik nakon raspakiravanja.",
+      "bundleManifest": "Paket Mumble dodatka je odbijen: njegov manifest nedostaje ili nije valjan.",
+      "io": "Datoteku Mumble dodatka nije bilo moguće pročitati ni zapisati.",
+      "internal": "Nešto je pošlo po zlu s Mumble dodacima. Pokušaj ponovno."
     }
   },
   "servers": {

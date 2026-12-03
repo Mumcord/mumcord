@@ -707,6 +707,114 @@
       "initFailed": "Nepodarilo sa spustiť.",
       "unsupported": "Na tomto systéme nie je dostupný.",
       "failed": "Zastavený po chybe. Vypni ho a znova zapni, ak to chceš skúsiť znova."
+    },
+    "managedElsewhere": "Spravuje sa v časti Doplnky → Doplnky Mumble",
+    "mumblePluginsHint": "Ďalšie doplnky Mumble, ktoré robia viac než pozičný zvuk, nájdeš v časti Doplnky → Doplnky Mumble."
+  },
+  "mumblePlugins": {
+    "title": "Doplnky Mumble",
+    "description": "Programy napísané pre oficiálneho klienta Mumble. Nebežia v izolovanom prostredí (sandbox) a majú úplný prístup k tvojmu počítaču.",
+    "allow": "Povoliť doplnky Mumble",
+    "chip": "Natívny · úplný prístup",
+    "loading": "Načítavajú sa doplnky Mumble…",
+    "loadFailed": "Doplnky Mumble sa nepodarilo vypísať.",
+    "none": "Nie sú nainštalované žiadne doplnky Mumble.",
+    "turnedOff": "Doplnky Mumble sú vypnuté.",
+    "disabledForRun": "Mumcord bol spustený s --no-mumble-plugins. V tomto behu sa nespustí žiadny doplnok Mumble a žiadny sa nedá nainštalovať ani zapnúť.",
+    "listLabel": "Nainštalované doplnky Mumble",
+    "install": "Nainštalovať zo súboru…",
+    "dropHint": "alebo sem presuň súbor .mumble_plugin",
+    "dropActive": "Pusti súbor sem a nainštaluje sa ako doplnok Mumble.",
+    "pickTitle": "Nainštalovať doplnok Mumble",
+    "pickFilter": "Doplnky Mumble",
+    "status": {
+      "off": "Vypnutý",
+      "starting": "Spúšťa sa",
+      "running": "Beží",
+      "incompatible": "Nekompatibilný",
+      "cannotLoad": "Nedá sa načítať",
+      "stoppedAfterCrash": "Zastavený po páde",
+      "notResponding": "Neodpovedá",
+      "changed": "Zmenený od schválenia"
+    },
+    "statusLong": {
+      "off": "Doplnok Mumble {{name}} je vypnutý.",
+      "starting": "Doplnok Mumble {{name}} sa spúšťa.",
+      "running": "Doplnok Mumble {{name}} beží.",
+      "incompatible": "Doplnok Mumble {{name}} je nekompatibilný: bol vytvorený pre rozhranie doplnkov, ktoré Mumcord neponúka.",
+      "cannotLoad": "Doplnok Mumble {{name}} sa nedá načítať.",
+      "stoppedAfterCrash": "Doplnok Mumble {{name}} sa zastavil po páde. Zostane vypnutý, kým ho znova nezapneš.",
+      "notResponding": "Doplnok Mumble {{name}} neodpovedal a bol zastavený. Zostane vypnutý, kým ho znova nezapneš.",
+      "changed": "Súbor doplnku Mumble {{name}} sa zmenil od chvíle, keď si ho schválil(a). Nespustí sa, kým ho znova neskontroluješ a neschváliš."
+    },
+    "announce": {
+      "installed": "Doplnok Mumble {{name}} bol nainštalovaný. Je vypnutý.",
+      "removed": "Doplnok Mumble {{name}} bol odstránený."
+    },
+    "row": {
+      "details": "Podrobnosti",
+      "turnOnAgain": "Znova zapnúť",
+      "tryAgain": "Skúsiť znova",
+      "review": "Skontrolovať a schváliť",
+      "remove": "Odstrániť",
+      "author": "od {{author}}",
+      "file": "Súbor {{file}} · {{size}}",
+      "audioNote": "Zvukové funkcie tohto doplnku zatiaľ nie sú podporované"
+    },
+    "fingerprint": {
+      "label": "Odtlačok",
+      "showFull": "Zobraziť celý",
+      "showShort": "Zobraziť skrátený",
+      "copy": "Kopírovať",
+      "copied": "Skopírované",
+      "copyFailed": "Odtlačok sa nepodarilo skopírovať."
+    },
+    "warning": {
+      "title": "Doplnky Mumble nebežia v izolovanom prostredí (sandbox)",
+      "intro": "Doplnky Mumble sú programy napísané pre oficiálneho klienta Mumble. Na rozdiel od doplnkov Mumcord nie sú nijako obmedzené: doplnok Mumble môže čítať tvoje súbory, používať internet a vidieť, čo píšeš, rovnako ako každý program, ktorý nainštaluješ.",
+      "advice": "Mumcord nevie doplnky Mumble skontrolovať ani zistiť, kto ich vytvoril. Doplnok Mumble inštaluj, len ak dôveruješ jeho autorovi a získal(a) si ho z autorovej vlastnej stránky.",
+      "confirm": "Povoliť doplnky Mumble"
+    },
+    "consent": {
+      "title": "Nainštalovať doplnok Mumble „{{name}}“?",
+      "file": "Súbor",
+      "version": "Verzia",
+      "size": "Veľkosť",
+      "replaces": "Nahradí verziu {{version}} (odtlačok {{fingerprint}})",
+      "replacesUnknownVersion": "Nahradí nainštalovanú verziu (odtlačok {{fingerprint}})",
+      "access": "Tento doplnok je program s úplným prístupom k tvojmu počítaču a tvojmu účtu na ňom. V Mumcorde môže navyše vidieť, kto je na tvojich serveroch (mená, kanály, komentáre).",
+      "abilities": "Môže si navyše vyžiadať: {{abilities}}. Zostanú vypnuté, kým ich nezapneš.",
+      "ability": {
+        "keyboard": "klávesnica",
+        "audio": "zvuk",
+        "positional": "polohové údaje",
+        "pluginMessages": "správy doplnkov",
+        "none": "nič"
+      },
+      "trust": "Dôverujem autorovi tohto doplnku",
+      "install": "Nainštalovať"
+    },
+    "error": {
+      "notAllowed": "Doplnky Mumble sú vypnuté. Najprv zapni „Povoliť doplnky Mumble“.",
+      "disabledForRun": "Mumcord bol spustený s --no-mumble-plugins. Ak chceš používať doplnky Mumble, spusti Mumcord bez neho.",
+      "unavailable": "Doplnky Mumble ešte nie sú pripravené. Skús to znova o chvíľu.",
+      "unknownPlugin": "Tento doplnok Mumble už nie je nainštalovaný.",
+      "unknownToken": "Tento súbor už nečaká na tvoje rozhodnutie. Vyber súbor znova.",
+      "notDropped": "Mumcord vie čítať iba súbor, ktorý si práve presunul(a) do okna. Presuň súbor znova.",
+      "unsupportedFile": "Tento súbor nie je ani balík .mumble_plugin, ani knižnica doplnku Mumble pre tento počítač.",
+      "fileTooLarge": "Tento súbor je pre doplnok Mumble príliš veľký.",
+      "notAMumblePlugin": "Tento súbor nie je doplnok Mumble.",
+      "noVersionForThisComputer": "Tento doplnok nemá verziu pre tento počítač",
+      "invalidId": "Názov súboru sa nedá použiť pre doplnok Mumble. Premenuj súbor a skús to znova.",
+      "bundleUnreadable": "Balík doplnku Mumble sa nepodarilo prečítať. Nie je to platný súbor .mumble_plugin.",
+      "bundleTooLarge": "Balík doplnku Mumble je príliš veľký.",
+      "bundleTooManyEntries": "Balík doplnku Mumble obsahuje príliš veľa súborov.",
+      "bundleUnsafePath": "Balík doplnku Mumble bol odmietnutý: obsahuje súbor s nebezpečnou cestou.",
+      "bundleLink": "Balík doplnku Mumble bol odmietnutý: obsahuje odkaz namiesto súboru.",
+      "bundleUnpackedTooLarge": "Balík doplnku Mumble je po rozbalení príliš veľký.",
+      "bundleManifest": "Balík doplnku Mumble bol odmietnutý: jeho manifest chýba alebo je neplatný.",
+      "io": "Súbor doplnku Mumble sa nepodarilo prečítať ani zapísať.",
+      "internal": "S doplnkami Mumble sa niečo pokazilo. Skús to znova."
     }
   },
   "servers": {

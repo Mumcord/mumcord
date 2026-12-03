@@ -1,5 +1,6 @@
 {
   "title": "Plugins",
+  "heading": "Plugins Mumcord",
   "tabsLabel": "Sections des plugins",
   "tabs": {
     "installed": "Installés",

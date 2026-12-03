@@ -697,6 +697,114 @@
       "initFailed": "Kunne ikke starte.",
       "unsupported": "Ikke tilgængeligt på dette system.",
       "failed": "Stoppede efter en fejl. Slå det fra og til igen for at prøve igen."
+    },
+    "managedElsewhere": "Administreres under Plugins → Mumble-plugins",
+    "mumblePluginsHint": "Andre Mumble-plugins, der kan mere end positionslyd, findes under Plugins → Mumble-plugins."
+  },
+  "mumblePlugins": {
+    "title": "Mumble-plugins",
+    "description": "Programmer skrevet til den officielle Mumble-klient. De kører ikke i en sandbox og har fuld adgang til din computer.",
+    "allow": "Tillad Mumble-plugins",
+    "chip": "Native · fuld adgang",
+    "loading": "Indlæser Mumble-plugins…",
+    "loadFailed": "Mumble-pluginsene kunne ikke vises.",
+    "none": "Ingen Mumble-plugins installeret.",
+    "turnedOff": "Mumble-plugins er slået fra.",
+    "disabledForRun": "Mumcord blev startet med --no-mumble-plugins. Ingen Mumble-plugins startes i denne kørsel, og der kan ikke installeres eller slås nogen til.",
+    "listLabel": "Installerede Mumble-plugins",
+    "install": "Installér fra fil…",
+    "dropHint": "eller slip en .mumble_plugin-fil her",
+    "dropActive": "Slip filen her for at installere den som et Mumble-plugin.",
+    "pickTitle": "Installér et Mumble-plugin",
+    "pickFilter": "Mumble-plugins",
+    "status": {
+      "off": "Fra",
+      "starting": "Starter",
+      "running": "Kører",
+      "incompatible": "Inkompatibelt",
+      "cannotLoad": "Kan ikke indlæses",
+      "stoppedAfterCrash": "Stoppet efter et nedbrud",
+      "notResponding": "Svarer ikke",
+      "changed": "Ændret siden du godkendte det"
+    },
+    "statusLong": {
+      "off": "Mumble-pluginet {{name}} er slået fra.",
+      "starting": "Mumble-pluginet {{name}} starter.",
+      "running": "Mumble-pluginet {{name}} kører.",
+      "incompatible": "Mumble-pluginet {{name}} er inkompatibelt: det er bygget til en plugin-grænseflade, som Mumcord ikke tilbyder.",
+      "cannotLoad": "Mumble-pluginet {{name}} kan ikke indlæses.",
+      "stoppedAfterCrash": "Mumble-pluginet {{name}} stoppede efter et nedbrud. Det forbliver slået fra, indtil du slår det til igen.",
+      "notResponding": "Mumble-pluginet {{name}} svarede ikke og blev stoppet. Det forbliver slået fra, indtil du slår det til igen.",
+      "changed": "Filen til Mumble-pluginet {{name}} er ændret, siden du godkendte det. Det startes ikke, før du har gennemgået og godkendt det igen."
+    },
+    "announce": {
+      "installed": "Mumble-pluginet {{name}} blev installeret. Det er slået fra.",
+      "removed": "Mumble-pluginet {{name}} blev fjernet."
+    },
+    "row": {
+      "details": "Detaljer",
+      "turnOnAgain": "Slå til igen",
+      "tryAgain": "Prøv igen",
+      "review": "Gennemgå og godkend",
+      "remove": "Fjern",
+      "author": "af {{author}}",
+      "file": "Fil {{file}} · {{size}}",
+      "audioNote": "Lydfunktioner i dette plugin understøttes endnu ikke"
+    },
+    "fingerprint": {
+      "label": "Fingeraftryk",
+      "showFull": "Vis hele",
+      "showShort": "Vis kort",
+      "copy": "Kopiér",
+      "copied": "Kopieret",
+      "copyFailed": "Fingeraftrykket kunne ikke kopieres."
+    },
+    "warning": {
+      "title": "Mumble-plugins kører ikke i en sandbox",
+      "intro": "Mumble-plugins er programmer skrevet til den officielle Mumble-klient. I modsætning til Mumcord-plugins er de ikke begrænset på nogen måde: et Mumble-plugin kan læse dine filer, bruge internettet og se, hvad du skriver, ligesom ethvert program, du installerer.",
+      "advice": "Mumcord kan ikke kontrollere Mumble-plugins og ved ikke, hvem der har lavet dem. Installér kun et Mumble-plugin, hvis du stoler på dets forfatter og har hentet det fra forfatterens egen side.",
+      "confirm": "Tillad Mumble-plugins"
+    },
+    "consent": {
+      "title": "Installér Mumble-pluginet »{{name}}«?",
+      "file": "Fil",
+      "version": "Version",
+      "size": "Størrelse",
+      "replaces": "Erstatter version {{version}} (fingeraftryk {{fingerprint}})",
+      "replacesUnknownVersion": "Erstatter den installerede version (fingeraftryk {{fingerprint}})",
+      "access": "Dette plugin er et program med fuld adgang til din computer og din konto på den. I Mumcord kan det også se, hvem der er på dine servere (navne, kanaler, kommentarer).",
+      "abilities": "Det kan desuden bede om: {{abilities}}. Disse forbliver slået fra, indtil du slår dem til.",
+      "ability": {
+        "keyboard": "tastatur",
+        "audio": "lyd",
+        "positional": "positionsdata",
+        "pluginMessages": "pluginbeskeder",
+        "none": "ingen"
+      },
+      "trust": "Jeg stoler på dette plugins forfatter",
+      "install": "Installér"
+    },
+    "error": {
+      "notAllowed": "Mumble-plugins er slået fra. Slå først »Tillad Mumble-plugins« til.",
+      "disabledForRun": "Mumcord blev startet med --no-mumble-plugins. Start Mumcord uden den for at bruge Mumble-plugins.",
+      "unavailable": "Mumble-plugins er ikke klar endnu. Prøv igen om et øjeblik.",
+      "unknownPlugin": "Dette Mumble-plugin er ikke længere installeret.",
+      "unknownToken": "Denne fil venter ikke længere på din beslutning. Vælg filen igen.",
+      "notDropped": "Mumcord kan kun læse en fil, du lige har sluppet. Slip filen igen.",
+      "unsupportedFile": "Denne fil er hverken en .mumble_plugin-pakke eller et Mumble-pluginbibliotek til denne computer.",
+      "fileTooLarge": "Denne fil er for stor til et Mumble-plugin.",
+      "notAMumblePlugin": "Denne fil er ikke et Mumble-plugin.",
+      "noVersionForThisComputer": "Dette plugin har ingen version til denne computer",
+      "invalidId": "Filnavnet kan ikke bruges til et Mumble-plugin. Omdøb filen, og prøv igen.",
+      "bundleUnreadable": "Mumble-pluginpakken kunne ikke læses. Det er ikke en gyldig .mumble_plugin-fil.",
+      "bundleTooLarge": "Mumble-pluginpakken er for stor.",
+      "bundleTooManyEntries": "Mumble-pluginpakken indeholder for mange filer.",
+      "bundleUnsafePath": "Mumble-pluginpakken blev afvist: den indeholder en fil med en usikker sti.",
+      "bundleLink": "Mumble-pluginpakken blev afvist: den indeholder et link i stedet for en fil.",
+      "bundleUnpackedTooLarge": "Mumble-pluginpakken er for stor, når den er pakket ud.",
+      "bundleManifest": "Mumble-pluginpakken blev afvist: dens manifest mangler eller er ugyldigt.",
+      "io": "En Mumble-pluginfil kunne ikke læses eller skrives.",
+      "internal": "Noget gik galt med Mumble-pluginsene. Prøv igen."
     }
   },
   "servers": {

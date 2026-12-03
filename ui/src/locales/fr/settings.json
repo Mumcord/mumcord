@@ -702,6 +702,114 @@
       "initFailed": "Échec du démarrage.",
       "unsupported": "Non disponible sur ce système.",
       "failed": "Arrêté après une erreur. Désactive-le puis réactive-le pour réessayer."
+    },
+    "managedElsewhere": "Géré dans Plugins → Plugins Mumble",
+    "mumblePluginsHint": "Les autres plugins Mumble, qui font plus que l’audio positionnel, se trouvent dans Plugins → Plugins Mumble."
+  },
+  "mumblePlugins": {
+    "title": "Plugins Mumble",
+    "description": "Programmes écrits pour le client Mumble officiel. Ils ne sont pas isolés dans un bac à sable et ont un accès complet à ton ordinateur.",
+    "allow": "Autoriser les plugins Mumble",
+    "chip": "Natif · accès complet",
+    "loading": "Chargement des plugins Mumble…",
+    "loadFailed": "Impossible de lister les plugins Mumble.",
+    "none": "Aucun plugin Mumble installé.",
+    "turnedOff": "Les plugins Mumble sont désactivés.",
+    "disabledForRun": "Mumcord a été lancé avec --no-mumble-plugins. Aucun plugin Mumble n’est démarré pendant cette session, et aucun ne peut être installé ou activé.",
+    "listLabel": "Plugins Mumble installés",
+    "install": "Installer depuis un fichier…",
+    "dropHint": "ou dépose un fichier .mumble_plugin ici",
+    "dropActive": "Dépose le fichier ici pour l’installer comme plugin Mumble.",
+    "pickTitle": "Installer un plugin Mumble",
+    "pickFilter": "Plugins Mumble",
+    "status": {
+      "off": "Désactivé",
+      "starting": "Démarrage",
+      "running": "En cours d’exécution",
+      "incompatible": "Incompatible",
+      "cannotLoad": "Chargement impossible",
+      "stoppedAfterCrash": "Arrêté après un plantage",
+      "notResponding": "Ne répond pas",
+      "changed": "Modifié depuis ton approbation"
+    },
+    "statusLong": {
+      "off": "Le plugin Mumble {{name}} est désactivé.",
+      "starting": "Le plugin Mumble {{name}} démarre.",
+      "running": "Le plugin Mumble {{name}} est en cours d’exécution.",
+      "incompatible": "Le plugin Mumble {{name}} est incompatible : il a été conçu pour une interface de plugin que Mumcord ne propose pas.",
+      "cannotLoad": "Le plugin Mumble {{name}} ne peut pas être chargé.",
+      "stoppedAfterCrash": "Le plugin Mumble {{name}} s’est arrêté après un plantage. Il reste désactivé jusqu’à ce que tu le réactives.",
+      "notResponding": "Le plugin Mumble {{name}} n’a pas répondu et a été arrêté. Il reste désactivé jusqu’à ce que tu le réactives.",
+      "changed": "Le fichier du plugin Mumble {{name}} a changé depuis ton approbation. Il ne démarre pas tant que tu ne l’as pas examiné et approuvé à nouveau."
+    },
+    "announce": {
+      "installed": "Le plugin Mumble {{name}} a été installé. Il est désactivé.",
+      "removed": "Le plugin Mumble {{name}} a été supprimé."
+    },
+    "row": {
+      "details": "Détails",
+      "turnOnAgain": "Réactiver",
+      "tryAgain": "Réessayer",
+      "review": "Examiner et approuver",
+      "remove": "Supprimer",
+      "author": "par {{author}}",
+      "file": "Fichier {{file}} · {{size}}",
+      "audioNote": "Les fonctions audio de ce plugin ne sont pas encore prises en charge"
+    },
+    "fingerprint": {
+      "label": "Empreinte",
+      "showFull": "Afficher en entier",
+      "showShort": "Afficher en court",
+      "copy": "Copier",
+      "copied": "Copié",
+      "copyFailed": "Impossible de copier l’empreinte."
+    },
+    "warning": {
+      "title": "Les plugins Mumble ne sont pas isolés dans un bac à sable",
+      "intro": "Les plugins Mumble sont des programmes écrits pour le client Mumble officiel. Contrairement aux plugins Mumcord, ils ne sont limités en rien : un plugin Mumble peut lire tes fichiers, utiliser internet et voir ce que tu tapes, comme n’importe quel programme que tu installes.",
+      "advice": "Mumcord ne peut pas vérifier les plugins Mumble et ne sait pas qui les a créés. N’installe un plugin Mumble que si tu fais confiance à son auteur et que tu l’as obtenu sur le site de l’auteur.",
+      "confirm": "Autoriser les plugins Mumble"
+    },
+    "consent": {
+      "title": "Installer le plugin Mumble « {{name}} » ?",
+      "file": "Fichier",
+      "version": "Version",
+      "size": "Taille",
+      "replaces": "Remplace la version {{version}} (empreinte {{fingerprint}})",
+      "replacesUnknownVersion": "Remplace la version installée (empreinte {{fingerprint}})",
+      "access": "Ce plugin est un programme avec un accès complet à ton ordinateur et à ton compte dessus. Dans Mumcord, il peut aussi voir qui est sur tes serveurs (noms, salons, commentaires).",
+      "abilities": "Il peut en plus demander : {{abilities}}. Ces fonctions restent désactivées jusqu’à ce que tu les actives.",
+      "ability": {
+        "keyboard": "clavier",
+        "audio": "audio",
+        "positional": "données de position",
+        "pluginMessages": "messages de plugin",
+        "none": "aucune"
+      },
+      "trust": "Je fais confiance à l’auteur de ce plugin",
+      "install": "Installer"
+    },
+    "error": {
+      "notAllowed": "Les plugins Mumble sont désactivés. Active d’abord « Autoriser les plugins Mumble ».",
+      "disabledForRun": "Mumcord a été lancé avec --no-mumble-plugins. Lance Mumcord sans cette option pour utiliser les plugins Mumble.",
+      "unavailable": "Les plugins Mumble ne sont pas encore prêts. Réessaie dans un instant.",
+      "unknownPlugin": "Ce plugin Mumble n’est plus installé.",
+      "unknownToken": "Ce fichier n’attend plus ta décision. Choisis à nouveau le fichier.",
+      "notDropped": "Mumcord ne peut lire qu’un fichier que tu viens de déposer. Dépose à nouveau le fichier.",
+      "unsupportedFile": "Ce fichier n’est ni un paquet .mumble_plugin ni une bibliothèque de plugin Mumble pour cet ordinateur.",
+      "fileTooLarge": "Ce fichier est trop volumineux pour un plugin Mumble.",
+      "notAMumblePlugin": "Ce fichier n’est pas un plugin Mumble.",
+      "noVersionForThisComputer": "Ce plugin n’a pas de version pour cet ordinateur",
+      "invalidId": "Le nom du fichier ne peut pas être utilisé pour un plugin Mumble. Renomme le fichier et réessaie.",
+      "bundleUnreadable": "Impossible de lire le paquet du plugin Mumble. Ce n’est pas un fichier .mumble_plugin valide.",
+      "bundleTooLarge": "Le paquet du plugin Mumble est trop volumineux.",
+      "bundleTooManyEntries": "Le paquet du plugin Mumble contient trop de fichiers.",
+      "bundleUnsafePath": "Le paquet du plugin Mumble a été refusé : il contient un fichier avec un chemin non sûr.",
+      "bundleLink": "Le paquet du plugin Mumble a été refusé : il contient un lien au lieu d’un fichier.",
+      "bundleUnpackedTooLarge": "Le paquet du plugin Mumble est trop volumineux une fois décompressé.",
+      "bundleManifest": "Le paquet du plugin Mumble a été refusé : son manifeste est absent ou non valide.",
+      "io": "Impossible de lire ou d’écrire un fichier de plugin Mumble.",
+      "internal": "Un problème est survenu avec les plugins Mumble. Réessaie."
     }
   },
   "servers": {

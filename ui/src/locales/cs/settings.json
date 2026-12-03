@@ -707,6 +707,114 @@
       "initFailed": "Nepodařilo se spustit.",
       "unsupported": "Na tomto systému není dostupné.",
       "failed": "Zastaveno po chybě. Pro nový pokus ho vypni a znovu zapni."
+    },
+    "managedElsewhere": "Spravuje se v Pluginy → Pluginy Mumble",
+    "mumblePluginsHint": "Další pluginy Mumble, které umí víc než polohový zvuk, najdeš v Pluginy → Pluginy Mumble."
+  },
+  "mumblePlugins": {
+    "title": "Pluginy Mumble",
+    "description": "Programy napsané pro oficiální klient Mumble. Nejsou v izolovaném prostředí a mají plný přístup k tvému počítači.",
+    "allow": "Povolit pluginy Mumble",
+    "chip": "Nativní · plný přístup",
+    "loading": "Načítám pluginy Mumble…",
+    "loadFailed": "Pluginy Mumble se nepodařilo vypsat.",
+    "none": "Nejsou nainstalované žádné pluginy Mumble.",
+    "turnedOff": "Pluginy Mumble jsou vypnuté.",
+    "disabledForRun": "Mumcord byl spuštěn s parametrem --no-mumble-plugins. V tomto spuštění se nespustí žádný plugin Mumble a žádný nelze nainstalovat ani zapnout.",
+    "listLabel": "Nainstalované pluginy Mumble",
+    "install": "Nainstalovat ze souboru…",
+    "dropHint": "nebo sem přetáhni soubor .mumble_plugin",
+    "dropActive": "Pusť soubor sem a nainstaluje se jako plugin Mumble.",
+    "pickTitle": "Nainstalovat plugin Mumble",
+    "pickFilter": "Pluginy Mumble",
+    "status": {
+      "off": "Vypnuto",
+      "starting": "Spouští se",
+      "running": "Běží",
+      "incompatible": "Nekompatibilní",
+      "cannotLoad": "Nelze načíst",
+      "stoppedAfterCrash": "Zastaveno po pádu",
+      "notResponding": "Neodpovídá",
+      "changed": "Změněno od schválení"
+    },
+    "statusLong": {
+      "off": "Plugin Mumble {{name}} je vypnutý.",
+      "starting": "Plugin Mumble {{name}} se spouští.",
+      "running": "Plugin Mumble {{name}} běží.",
+      "incompatible": "Plugin Mumble {{name}} je nekompatibilní: byl vytvořen pro rozhraní pluginů, které Mumcord nenabízí.",
+      "cannotLoad": "Plugin Mumble {{name}} nelze načíst.",
+      "stoppedAfterCrash": "Plugin Mumble {{name}} se zastavil po pádu. Zůstane vypnutý, dokud ho znovu nezapneš.",
+      "notResponding": "Plugin Mumble {{name}} neodpověděl a byl zastaven. Zůstane vypnutý, dokud ho znovu nezapneš.",
+      "changed": "Soubor pluginu Mumble {{name}} se od schválení změnil. Nespustí se, dokud ho znovu nezkontroluješ a neschválíš."
+    },
+    "announce": {
+      "installed": "Plugin Mumble {{name}} byl nainstalován. Je vypnutý.",
+      "removed": "Plugin Mumble {{name}} byl odebrán."
+    },
+    "row": {
+      "details": "Podrobnosti",
+      "turnOnAgain": "Znovu zapnout",
+      "tryAgain": "Zkusit znovu",
+      "review": "Zkontrolovat a schválit",
+      "remove": "Odebrat",
+      "author": "od {{author}}",
+      "file": "Soubor {{file}} · {{size}}",
+      "audioNote": "Zvukové funkce tohoto pluginu zatím nejsou podporovány"
+    },
+    "fingerprint": {
+      "label": "Otisk",
+      "showFull": "Zobrazit celý",
+      "showShort": "Zobrazit zkrácený",
+      "copy": "Kopírovat",
+      "copied": "Zkopírováno",
+      "copyFailed": "Otisk se nepodařilo zkopírovat."
+    },
+    "warning": {
+      "title": "Pluginy Mumble nejsou v izolovaném prostředí",
+      "intro": "Pluginy Mumble jsou programy napsané pro oficiální klient Mumble. Na rozdíl od pluginů Mumcordu nejsou nijak omezené: plugin Mumble může číst tvé soubory, používat internet a vidět, co píšeš, stejně jako každý program, který si nainstaluješ.",
+      "advice": "Mumcord pluginy Mumble nemůže zkontrolovat a neví, kdo je vytvořil. Plugin Mumble instaluj jen tehdy, když věříš jeho autorovi a plugin pochází z autorových vlastních stránek.",
+      "confirm": "Povolit pluginy Mumble"
+    },
+    "consent": {
+      "title": "Nainstalovat plugin Mumble „{{name}}“?",
+      "file": "Soubor",
+      "version": "Verze",
+      "size": "Velikost",
+      "replaces": "Nahrazuje verzi {{version}} (otisk {{fingerprint}})",
+      "replacesUnknownVersion": "Nahrazuje nainstalovanou verzi (otisk {{fingerprint}})",
+      "access": "Tento plugin je program s plným přístupem k tvému počítači a tvému účtu na něm. V Mumcordu navíc vidí, kdo je na tvých serverech (jména, kanály, komentáře).",
+      "abilities": "Může si navíc říct o: {{abilities}}. Zůstanou vypnuté, dokud je nezapneš.",
+      "ability": {
+        "keyboard": "klávesnice",
+        "audio": "zvuk",
+        "positional": "polohová data",
+        "pluginMessages": "zprávy pluginů",
+        "none": "nic"
+      },
+      "trust": "Věřím autorovi tohoto pluginu",
+      "install": "Nainstalovat"
+    },
+    "error": {
+      "notAllowed": "Pluginy Mumble jsou vypnuté. Nejdřív zapni „Povolit pluginy Mumble“.",
+      "disabledForRun": "Mumcord byl spuštěn s parametrem --no-mumble-plugins. Spusť Mumcord bez něj, pokud chceš používat pluginy Mumble.",
+      "unavailable": "Pluginy Mumble ještě nejsou připravené. Zkus to za chvíli znovu.",
+      "unknownPlugin": "Tento plugin Mumble už není nainstalován.",
+      "unknownToken": "Tento soubor už nečeká na tvé rozhodnutí. Vyber soubor znovu.",
+      "notDropped": "Mumcord umí číst jen soubor, který byl právě přetažen. Přetáhni soubor znovu.",
+      "unsupportedFile": "Tento soubor není ani balíček .mumble_plugin, ani knihovna pluginu Mumble pro tento počítač.",
+      "fileTooLarge": "Tento soubor je na plugin Mumble příliš velký.",
+      "notAMumblePlugin": "Tento soubor není plugin Mumble.",
+      "noVersionForThisComputer": "Tento plugin nemá verzi pro tento počítač",
+      "invalidId": "Název souboru nelze pro plugin Mumble použít. Přejmenuj soubor a zkus to znovu.",
+      "bundleUnreadable": "Balíček pluginu Mumble se nepodařilo přečíst. Není platným souborem .mumble_plugin.",
+      "bundleTooLarge": "Balíček pluginu Mumble je příliš velký.",
+      "bundleTooManyEntries": "Balíček pluginu Mumble obsahuje příliš mnoho souborů.",
+      "bundleUnsafePath": "Balíček pluginu Mumble byl odmítnut: obsahuje soubor s nebezpečnou cestou.",
+      "bundleLink": "Balíček pluginu Mumble byl odmítnut: obsahuje odkaz místo souboru.",
+      "bundleUnpackedTooLarge": "Balíček pluginu Mumble je po rozbalení příliš velký.",
+      "bundleManifest": "Balíček pluginu Mumble byl odmítnut: jeho manifest chybí nebo není platný.",
+      "io": "Soubor pluginu Mumble se nepodařilo přečíst nebo zapsat.",
+      "internal": "S pluginy Mumble se něco pokazilo. Zkus to znovu."
     }
   },
   "servers": {

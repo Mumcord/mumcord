@@ -712,6 +712,114 @@
       "initFailed": "Ma setax jibda.",
       "unsupported": "Mhux disponibbli fuq din is-sistema.",
       "failed": "Waqaf wara żball. Itfih u ixgħelu mill-ġdid biex terġa' tipprova."
+    },
+    "managedElsewhere": "Jiġi ġestit taħt Plugins → Mumble plugins",
+    "mumblePluginsHint": "Mumble plugins oħra, li jagħmlu aktar mill-awdjo pożizzjonali, jinsabu taħt Plugins → Mumble plugins."
+  },
+  "mumblePlugins": {
+    "title": "Mumble plugins",
+    "description": "Programmi miktubin għall-klijent uffiċjali ta' Mumble. Mhumiex f'sandbox u għandhom aċċess sħiħ għall-kompjuter tiegħek.",
+    "allow": "Ippermetti Mumble plugins",
+    "chip": "Nattiv · aċċess sħiħ",
+    "loading": "Qed jitgħabbew il-Mumble plugins…",
+    "loadFailed": "Il-lista tal-Mumble plugins ma setgħetx tintwera.",
+    "none": "L-ebda Mumble plugin installat.",
+    "turnedOff": "Il-Mumble plugins mitfija.",
+    "disabledForRun": "Mumcord inbeda bi --no-mumble-plugins. F'din it-tħaddim l-ebda Mumble plugin ma jinbeda, u l-ebda wieħed ma jista' jiġi installat jew mixgħul.",
+    "listLabel": "Mumble plugins installati",
+    "install": "Installa minn fajl…",
+    "dropHint": "jew ixxolja fajl .mumble_plugin hawn",
+    "dropActive": "Ixxolja l-fajl hawn biex tinstallah bħala Mumble plugin.",
+    "pickTitle": "Installa Mumble plugin",
+    "pickFilter": "Mumble plugins",
+    "status": {
+      "off": "Mitfi",
+      "starting": "Qed jibda",
+      "running": "Jaħdem",
+      "incompatible": "Mhux kompatibbli",
+      "cannotLoad": "Ma jistax jitgħabba",
+      "stoppedAfterCrash": "Twaqqaf wara kraxx",
+      "notResponding": "Ma jwieġibx",
+      "changed": "Inbidel minn mindu approvajtu"
+    },
+    "statusLong": {
+      "off": "Il-Mumble plugin {{name}} mitfi.",
+      "starting": "Il-Mumble plugin {{name}} qed jibda.",
+      "running": "Il-Mumble plugin {{name}} qed jaħdem.",
+      "incompatible": "Il-Mumble plugin {{name}} mhux kompatibbli: inbena għal interface tal-plugins li Mumcord ma joffrix.",
+      "cannotLoad": "Il-Mumble plugin {{name}} ma jistax jitgħabba.",
+      "stoppedAfterCrash": "Il-Mumble plugin {{name}} twaqqaf wara kraxx. Jibqa' mitfi sakemm terġa' tixgħelu.",
+      "notResponding": "Il-Mumble plugin {{name}} ma weġibx u twaqqaf. Jibqa' mitfi sakemm terġa' tixgħelu.",
+      "changed": "Il-fajl tal-Mumble plugin {{name}} inbidel minn mindu approvajtu. Ma jinbediex sakemm terġa' tirrevedih u tapprovah."
+    },
+    "announce": {
+      "installed": "Il-Mumble plugin {{name}} ġie installat. Mitfi.",
+      "removed": "Il-Mumble plugin {{name}} tneħħa."
+    },
+    "row": {
+      "details": "Dettalji",
+      "turnOnAgain": "Erġa' ixgħel",
+      "tryAgain": "Erġa' pprova",
+      "review": "Irrevedi u approva",
+      "remove": "Neħħi",
+      "author": "minn {{author}}",
+      "file": "Fajl {{file}} · {{size}}",
+      "audioNote": "Il-karatteristiċi tal-awdjo ta' dan il-plugin għadhom mhux appoġġjati"
+    },
+    "fingerprint": {
+      "label": "Marka tas-swaba'",
+      "showFull": "Uri kollha",
+      "showShort": "Uri qasira",
+      "copy": "Ikkopja",
+      "copied": "Ikkopjat",
+      "copyFailed": "Il-marka tas-swaba' ma setgħetx tiġi kkopjata."
+    },
+    "warning": {
+      "title": "Il-Mumble plugins mhumiex f'sandbox",
+      "intro": "Il-Mumble plugins huma programmi miktubin għall-klijent uffiċjali ta' Mumble. B'differenza mill-plugins ta' Mumcord, ma humiex ristretti bl-ebda mod: Mumble plugin jista' jaqra l-fajls tiegħek, juża l-internet u jara dak li tikteb, bħal kull programm li tinstalla.",
+      "advice": "Mumcord ma jistax jivverifika l-Mumble plugins u ma jafx min għamilhom. Installa Mumble plugin biss jekk temmen fl-awtur tiegħu u kisbitu mill-websajt tal-awtur stess.",
+      "confirm": "Ippermetti Mumble plugins"
+    },
+    "consent": {
+      "title": "Tinstalla l-Mumble plugin “{{name}}”?",
+      "file": "Fajl",
+      "version": "Verżjoni",
+      "size": "Daqs",
+      "replaces": "Jieħu post il-verżjoni {{version}} (marka tas-swaba' {{fingerprint}})",
+      "replacesUnknownVersion": "Jieħu post il-verżjoni installata (marka tas-swaba' {{fingerprint}})",
+      "access": "Dan il-plugin huwa programm b'aċċess sħiħ għall-kompjuter tiegħek u għall-kont tiegħek fuqu. F'Mumcord jista' jara wkoll min hu fuq is-servers tiegħek (ismijiet, kanali, kummenti).",
+      "abilities": "Barra minn hekk jista' jitlob: {{abilities}}. Dawn jibqgħu mitfija sakemm tixgħelhom int.",
+      "ability": {
+        "keyboard": "tastiera",
+        "audio": "awdjo",
+        "positional": "dejta pożizzjonali",
+        "pluginMessages": "messaġġi tal-plugin",
+        "none": "xejn"
+      },
+      "trust": "Nafda fl-awtur ta' dan il-plugin",
+      "install": "Installa"
+    },
+    "error": {
+      "notAllowed": "Il-Mumble plugins mitfija. Ixgħel “Ippermetti Mumble plugins” l-ewwel.",
+      "disabledForRun": "Mumcord inbeda bi --no-mumble-plugins. Ibda Mumcord mingħajru biex tuża l-Mumble plugins.",
+      "unavailable": "Il-Mumble plugins għadhom mhux lesti. Erġa' pprova wara ftit.",
+      "unknownPlugin": "Dan il-Mumble plugin m'għadux installat.",
+      "unknownToken": "Dan il-fajl m'għadux qed jistenna d-deċiżjoni tiegħek. Agħżel il-fajl mill-ġdid.",
+      "notDropped": "Mumcord jista' jaqra biss fajl li għadek kemm ixxoljajt. Ixxolja l-fajl mill-ġdid.",
+      "unsupportedFile": "Dan il-fajl la huwa bundle .mumble_plugin u lanqas librerija ta' Mumble plugin għal dan il-kompjuter.",
+      "fileTooLarge": "Dan il-fajl huwa kbir wisq għal Mumble plugin.",
+      "notAMumblePlugin": "Dan il-fajl mhuwiex Mumble plugin.",
+      "noVersionForThisComputer": "Dan il-plugin m'għandux verżjoni għal dan il-kompjuter",
+      "invalidId": "L-isem tal-fajl ma jistax jintuża għal Mumble plugin. Semmi l-fajl mill-ġdid u erġa' pprova.",
+      "bundleUnreadable": "Il-bundle tal-Mumble plugin ma setax jinqara. Mhuwiex fajl .mumble_plugin validu.",
+      "bundleTooLarge": "Il-bundle tal-Mumble plugin huwa kbir wisq.",
+      "bundleTooManyEntries": "Il-bundle tal-Mumble plugin fih wisq fajls.",
+      "bundleUnsafePath": "Il-bundle tal-Mumble plugin ġie miċħud: fih fajl b'passaġġ mhux sikur.",
+      "bundleLink": "Il-bundle tal-Mumble plugin ġie miċħud: fih link minflok fajl.",
+      "bundleUnpackedTooLarge": "Il-bundle tal-Mumble plugin huwa kbir wisq meta jinfetaħ.",
+      "bundleManifest": "Il-bundle tal-Mumble plugin ġie miċħud: il-manifest tiegħu nieqes jew mhuwiex validu.",
+      "io": "Fajl ta' Mumble plugin ma setax jinqara jew jinkiteb.",
+      "internal": "Xi ħaġa marret ħażin bil-Mumble plugins. Erġa' pprova."
     }
   },
   "servers": {

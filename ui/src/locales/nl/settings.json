@@ -697,6 +697,114 @@
       "initFailed": "Starten mislukt.",
       "unsupported": "Niet beschikbaar op dit systeem.",
       "failed": "Gestopt na een fout. Zet hem uit en weer aan om het opnieuw te proberen."
+    },
+    "managedElsewhere": "Beheer je onder Plug-ins → Mumble-plug-ins",
+    "mumblePluginsHint": "Andere Mumble-plug-ins, die meer doen dan positionele audio, vind je onder Plug-ins → Mumble-plug-ins."
+  },
+  "mumblePlugins": {
+    "title": "Mumble-plug-ins",
+    "description": "Programma's die zijn geschreven voor de officiële Mumble-client. Ze draaien niet in een sandbox en hebben volledige toegang tot je computer.",
+    "allow": "Mumble-plug-ins toestaan",
+    "chip": "Native · volledige toegang",
+    "loading": "Mumble-plug-ins laden…",
+    "loadFailed": "De Mumble-plug-ins konden niet worden weergegeven.",
+    "none": "Geen Mumble-plug-ins geïnstalleerd.",
+    "turnedOff": "Mumble-plug-ins zijn uitgeschakeld.",
+    "disabledForRun": "Mumcord is gestart met --no-mumble-plugins. In deze sessie wordt geen enkele Mumble-plug-in gestart en kan er geen worden geïnstalleerd of ingeschakeld.",
+    "listLabel": "Geïnstalleerde Mumble-plug-ins",
+    "install": "Installeren vanuit bestand…",
+    "dropHint": "of sleep hier een .mumble_plugin-bestand naartoe",
+    "dropActive": "Zet het bestand hier neer om het als Mumble-plug-in te installeren.",
+    "pickTitle": "Een Mumble-plug-in installeren",
+    "pickFilter": "Mumble-plug-ins",
+    "status": {
+      "off": "Uit",
+      "starting": "Starten",
+      "running": "Actief",
+      "incompatible": "Incompatibel",
+      "cannotLoad": "Kan niet worden geladen",
+      "stoppedAfterCrash": "Gestopt na een crash",
+      "notResponding": "Reageert niet",
+      "changed": "Gewijzigd sinds je goedkeuring"
+    },
+    "statusLong": {
+      "off": "De Mumble-plug-in {{name}} staat uit.",
+      "starting": "De Mumble-plug-in {{name}} wordt gestart.",
+      "running": "De Mumble-plug-in {{name}} is actief.",
+      "incompatible": "De Mumble-plug-in {{name}} is incompatibel: hij is gebouwd voor een plug-in-interface die Mumcord niet biedt.",
+      "cannotLoad": "De Mumble-plug-in {{name}} kan niet worden geladen.",
+      "stoppedAfterCrash": "De Mumble-plug-in {{name}} is gestopt na een crash. Hij blijft uit totdat je hem weer inschakelt.",
+      "notResponding": "De Mumble-plug-in {{name}} reageerde niet en is gestopt. Hij blijft uit totdat je hem weer inschakelt.",
+      "changed": "Het bestand van de Mumble-plug-in {{name}} is gewijzigd sinds je het goedkeurde. De plug-in wordt pas gestart nadat je hem opnieuw hebt bekeken en goedgekeurd."
+    },
+    "announce": {
+      "installed": "De Mumble-plug-in {{name}} is geïnstalleerd. Hij staat uit.",
+      "removed": "De Mumble-plug-in {{name}} is verwijderd."
+    },
+    "row": {
+      "details": "Details",
+      "turnOnAgain": "Weer inschakelen",
+      "tryAgain": "Opnieuw proberen",
+      "review": "Bekijken en goedkeuren",
+      "remove": "Verwijderen",
+      "author": "door {{author}}",
+      "file": "Bestand {{file}} · {{size}}",
+      "audioNote": "Audiofuncties van deze plug-in worden nog niet ondersteund"
+    },
+    "fingerprint": {
+      "label": "Vingerafdruk",
+      "showFull": "Volledig tonen",
+      "showShort": "Verkort tonen",
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd",
+      "copyFailed": "De vingerafdruk kon niet worden gekopieerd."
+    },
+    "warning": {
+      "title": "Mumble-plug-ins draaien niet in een sandbox",
+      "intro": "Mumble-plug-ins zijn programma's die zijn geschreven voor de officiële Mumble-client. Anders dan Mumcord-plug-ins worden ze op geen enkele manier beperkt: een Mumble-plug-in kan je bestanden lezen, internet gebruiken en zien wat je typt, net als elk programma dat je installeert.",
+      "advice": "Mumcord kan Mumble-plug-ins niet controleren en weet niet wie ze heeft gemaakt. Installeer een Mumble-plug-in alleen als je de maker vertrouwt en hem van de eigen website van de maker hebt.",
+      "confirm": "Mumble-plug-ins toestaan"
+    },
+    "consent": {
+      "title": "De Mumble-plug-in “{{name}}” installeren?",
+      "file": "Bestand",
+      "version": "Versie",
+      "size": "Grootte",
+      "replaces": "Vervangt versie {{version}} (vingerafdruk {{fingerprint}})",
+      "replacesUnknownVersion": "Vervangt de geïnstalleerde versie (vingerafdruk {{fingerprint}})",
+      "access": "Deze plug-in is een programma met volledige toegang tot je computer en je account daarop. In Mumcord kan hij ook zien wie er op je servers zit (namen, kanalen, opmerkingen).",
+      "abilities": "Daarnaast kan hij vragen om: {{abilities}}. Die blijven uit totdat je ze inschakelt.",
+      "ability": {
+        "keyboard": "toetsenbord",
+        "audio": "audio",
+        "positional": "positionele gegevens",
+        "pluginMessages": "plug-inberichten",
+        "none": "geen"
+      },
+      "trust": "Ik vertrouw de maker van deze plug-in",
+      "install": "Installeren"
+    },
+    "error": {
+      "notAllowed": "Mumble-plug-ins staan uit. Schakel eerst “Mumble-plug-ins toestaan” in.",
+      "disabledForRun": "Mumcord is gestart met --no-mumble-plugins. Start Mumcord zonder deze optie om Mumble-plug-ins te gebruiken.",
+      "unavailable": "Mumble-plug-ins zijn nog niet klaar. Probeer het over een moment opnieuw.",
+      "unknownPlugin": "Deze Mumble-plug-in is niet meer geïnstalleerd.",
+      "unknownToken": "Dit bestand wacht niet meer op je beslissing. Kies het bestand opnieuw.",
+      "notDropped": "Mumcord kan alleen een bestand lezen dat je net hebt neergezet. Zet het bestand opnieuw neer.",
+      "unsupportedFile": "Dit bestand is geen .mumble_plugin-bundel en geen Mumble-plug-inbibliotheek voor deze computer.",
+      "fileTooLarge": "Dit bestand is te groot voor een Mumble-plug-in.",
+      "notAMumblePlugin": "Dit bestand is geen Mumble-plug-in.",
+      "noVersionForThisComputer": "Deze plug-in heeft geen versie voor deze computer",
+      "invalidId": "De bestandsnaam kan niet worden gebruikt voor een Mumble-plug-in. Hernoem het bestand en probeer het opnieuw.",
+      "bundleUnreadable": "De Mumble-plug-inbundel kon niet worden gelezen. Het is geen geldig .mumble_plugin-bestand.",
+      "bundleTooLarge": "De Mumble-plug-inbundel is te groot.",
+      "bundleTooManyEntries": "De Mumble-plug-inbundel bevat te veel bestanden.",
+      "bundleUnsafePath": "De Mumble-plug-inbundel is geweigerd: hij bevat een bestand met een onveilig pad.",
+      "bundleLink": "De Mumble-plug-inbundel is geweigerd: hij bevat een link in plaats van een bestand.",
+      "bundleUnpackedTooLarge": "De Mumble-plug-inbundel is te groot als hij wordt uitgepakt.",
+      "bundleManifest": "De Mumble-plug-inbundel is geweigerd: het manifest ontbreekt of is ongeldig.",
+      "io": "Een Mumble-plug-inbestand kon niet worden gelezen of geschreven.",
+      "internal": "Er is iets misgegaan met de Mumble-plug-ins. Probeer het opnieuw."
     }
   },
   "servers": {

@@ -1,5 +1,6 @@
 {
   "title": "插件",
+  "heading": "Mumcord 插件",
   "tabsLabel": "插件区域",
   "tabs": {
     "installed": "已安装",

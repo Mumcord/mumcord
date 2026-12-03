@@ -697,6 +697,114 @@
       "initFailed": "Nem sikerült elindítani.",
       "unsupported": "Ezen a rendszeren nem érhető el.",
       "failed": "Hiba után leállt. Kapcsold ki, majd be az újrapróbáláshoz."
+    },
+    "managedElsewhere": "A Bővítmények → Mumble-bővítmények alatt kezelhető",
+    "mumblePluginsHint": "A többi Mumble-bővítmény, amely a helyfüggő hangnál többet tud, a Bővítmények → Mumble-bővítmények alatt található."
+  },
+  "mumblePlugins": {
+    "title": "Mumble-bővítmények",
+    "description": "A hivatalos Mumble-klienshez írt programok. Nem futnak homokozóban, és teljes hozzáférésük van a számítógépedhez.",
+    "allow": "Mumble-bővítmények engedélyezése",
+    "chip": "Natív · teljes hozzáférés",
+    "loading": "Mumble-bővítmények betöltése…",
+    "loadFailed": "A Mumble-bővítmények listája nem tölthető be.",
+    "none": "Nincs telepített Mumble-bővítmény.",
+    "turnedOff": "A Mumble-bővítmények ki vannak kapcsolva.",
+    "disabledForRun": "A Mumcord a --no-mumble-plugins kapcsolóval indult. Ebben a futásban egyetlen Mumble-bővítmény sem indul el, és egyet sem lehet telepíteni vagy bekapcsolni.",
+    "listLabel": "Telepített Mumble-bővítmények",
+    "install": "Telepítés fájlból…",
+    "dropHint": "vagy húzz ide egy .mumble_plugin fájlt",
+    "dropActive": "Húzd ide a fájlt, hogy Mumble-bővítményként telepítsd.",
+    "pickTitle": "Mumble-bővítmény telepítése",
+    "pickFilter": "Mumble-bővítmények",
+    "status": {
+      "off": "Ki",
+      "starting": "Indul",
+      "running": "Fut",
+      "incompatible": "Nem kompatibilis",
+      "cannotLoad": "Nem tölthető be",
+      "stoppedAfterCrash": "Összeomlás után leállt",
+      "notResponding": "Nem válaszol",
+      "changed": "A jóváhagyásod óta megváltozott"
+    },
+    "statusLong": {
+      "off": "A(z) {{name}} Mumble-bővítmény ki van kapcsolva.",
+      "starting": "A(z) {{name}} Mumble-bővítmény indul.",
+      "running": "A(z) {{name}} Mumble-bővítmény fut.",
+      "incompatible": "A(z) {{name}} Mumble-bővítmény nem kompatibilis: olyan bővítményfelületre készült, amelyet a Mumcord nem kínál.",
+      "cannotLoad": "A(z) {{name}} Mumble-bővítmény nem tölthető be.",
+      "stoppedAfterCrash": "A(z) {{name}} Mumble-bővítmény összeomlás után leállt. Kikapcsolva marad, amíg újra be nem kapcsolod.",
+      "notResponding": "A(z) {{name}} Mumble-bővítmény nem válaszolt, ezért leállítottuk. Kikapcsolva marad, amíg újra be nem kapcsolod.",
+      "changed": "A(z) {{name}} Mumble-bővítmény fájlja megváltozott a jóváhagyásod óta. Addig nem indul el, amíg újra át nem nézed és jóvá nem hagyod."
+    },
+    "announce": {
+      "installed": "A(z) {{name}} Mumble-bővítmény telepítve lett. Ki van kapcsolva.",
+      "removed": "A(z) {{name}} Mumble-bővítmény el lett távolítva."
+    },
+    "row": {
+      "details": "Részletek",
+      "turnOnAgain": "Újra bekapcsolás",
+      "tryAgain": "Próbáld újra",
+      "review": "Átnézés és jóváhagyás",
+      "remove": "Eltávolítás",
+      "author": "készítette: {{author}}",
+      "file": "Fájl: {{file}} · {{size}}",
+      "audioNote": "A bővítmény hangfunkciói még nem támogatottak"
+    },
+    "fingerprint": {
+      "label": "Ujjlenyomat",
+      "showFull": "Teljes megjelenítése",
+      "showShort": "Rövid megjelenítése",
+      "copy": "Másolás",
+      "copied": "Másolva",
+      "copyFailed": "Az ujjlenyomatot nem sikerült másolni."
+    },
+    "warning": {
+      "title": "A Mumble-bővítmények nem futnak homokozóban",
+      "intro": "A Mumble-bővítmények a hivatalos Mumble-klienshez írt programok. A Mumcord-bővítményekkel ellentétben semmilyen korlátozás nem vonatkozik rájuk: egy Mumble-bővítmény olvashatja a fájljaidat, használhatja az internetet, és láthatja, amit gépelsz, akárcsak bármely más telepített program.",
+      "advice": "A Mumcord nem tudja ellenőrizni a Mumble-bővítményeket, és nem tudja, ki készítette őket. Csak akkor telepíts Mumble-bővítményt, ha megbízol a szerzőjében, és a szerző saját oldaláról szerezted.",
+      "confirm": "Mumble-bővítmények engedélyezése"
+    },
+    "consent": {
+      "title": "Telepíted a(z) „{{name}}” Mumble-bővítményt?",
+      "file": "Fájl",
+      "version": "Verzió",
+      "size": "Méret",
+      "replaces": "Lecseréli a(z) {{version}} verziót (ujjlenyomat: {{fingerprint}})",
+      "replacesUnknownVersion": "Lecseréli a telepített verziót (ujjlenyomat: {{fingerprint}})",
+      "access": "Ez a bővítmény egy program, amely teljes hozzáféréssel rendelkezik a számítógépedhez és a rajta lévő fiókodhoz. A Mumcordban azt is láthatja, hogy kik vannak a szervereiden (nevek, csatornák, megjegyzések).",
+      "abilities": "Ezenkívül kérhet még: {{abilities}}. Ezek kikapcsolva maradnak, amíg be nem kapcsolod őket.",
+      "ability": {
+        "keyboard": "billentyűzet",
+        "audio": "hang",
+        "positional": "helyadatok",
+        "pluginMessages": "bővítményüzenetek",
+        "none": "nincs"
+      },
+      "trust": "Megbízom a bővítmény szerzőjében",
+      "install": "Telepítés"
+    },
+    "error": {
+      "notAllowed": "A Mumble-bővítmények ki vannak kapcsolva. Először kapcsold be a „Mumble-bővítmények engedélyezése” beállítást.",
+      "disabledForRun": "A Mumcord a --no-mumble-plugins kapcsolóval indult. A Mumble-bővítmények használatához indítsd a Mumcordot enélkül.",
+      "unavailable": "A Mumble-bővítmények még nem állnak készen. Próbáld újra egy pillanat múlva.",
+      "unknownPlugin": "Ez a Mumble-bővítmény már nincs telepítve.",
+      "unknownToken": "Ez a fájl már nem vár a döntésedre. Válaszd ki újra a fájlt.",
+      "notDropped": "A Mumcord csak az imént ide húzott fájlt tudja olvasni. Húzd ide újra a fájlt.",
+      "unsupportedFile": "Ez a fájl nem .mumble_plugin csomag, és nem is ehhez a számítógéphez való Mumble-bővítménykönyvtár.",
+      "fileTooLarge": "Ez a fájl túl nagy egy Mumble-bővítményhez.",
+      "notAMumblePlugin": "Ez a fájl nem Mumble-bővítmény.",
+      "noVersionForThisComputer": "Ehhez a bővítményhez nincs verzió ehhez a számítógéphez",
+      "invalidId": "A fájlnév nem használható Mumble-bővítményhez. Nevezd át a fájlt, és próbáld újra.",
+      "bundleUnreadable": "A Mumble-bővítménycsomag nem olvasható. Nem érvényes .mumble_plugin fájl.",
+      "bundleTooLarge": "A Mumble-bővítménycsomag túl nagy.",
+      "bundleTooManyEntries": "A Mumble-bővítménycsomag túl sok fájlt tartalmaz.",
+      "bundleUnsafePath": "A Mumble-bővítménycsomagot elutasítottuk: nem biztonságos elérési útú fájlt tartalmaz.",
+      "bundleLink": "A Mumble-bővítménycsomagot elutasítottuk: fájl helyett hivatkozást tartalmaz.",
+      "bundleUnpackedTooLarge": "A Mumble-bővítménycsomag kicsomagolva túl nagy.",
+      "bundleManifest": "A Mumble-bővítménycsomagot elutasítottuk: a jegyzékfájlja hiányzik vagy érvénytelen.",
+      "io": "Egy Mumble-bővítményfájlt nem sikerült beolvasni vagy kiírni.",
+      "internal": "Hiba történt a Mumble-bővítményekkel. Próbáld újra."
     }
   },
   "servers": {

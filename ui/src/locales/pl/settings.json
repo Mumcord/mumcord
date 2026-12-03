@@ -707,6 +707,114 @@
       "initFailed": "Nie udało się uruchomić.",
       "unsupported": "Niedostępna w tym systemie.",
       "failed": "Zatrzymana po błędzie. Wyłącz i włącz ją ponownie, aby spróbować jeszcze raz."
+    },
+    "managedElsewhere": "Zarządzane w: Wtyczki → Wtyczki Mumble",
+    "mumblePluginsHint": "Pozostałe wtyczki Mumble, które robią więcej niż dźwięk pozycyjny, są w Wtyczki → Wtyczki Mumble."
+  },
+  "mumblePlugins": {
+    "title": "Wtyczki Mumble",
+    "description": "Programy napisane dla oficjalnego klienta Mumble. Nie działają w piaskownicy i mają pełny dostęp do twojego komputera.",
+    "allow": "Zezwalaj na wtyczki Mumble",
+    "chip": "Natywna · pełny dostęp",
+    "loading": "Wczytywanie wtyczek Mumble…",
+    "loadFailed": "Nie udało się wyświetlić listy wtyczek Mumble.",
+    "none": "Brak zainstalowanych wtyczek Mumble.",
+    "turnedOff": "Wtyczki Mumble są wyłączone.",
+    "disabledForRun": "Mumcord uruchomiono z opcją --no-mumble-plugins. W tym uruchomieniu żadna wtyczka Mumble nie jest startowana i żadnej nie można zainstalować ani włączyć.",
+    "listLabel": "Zainstalowane wtyczki Mumble",
+    "install": "Zainstaluj z pliku…",
+    "dropHint": "lub upuść tutaj plik .mumble_plugin",
+    "dropActive": "Upuść plik tutaj, aby zainstalować go jako wtyczkę Mumble.",
+    "pickTitle": "Zainstaluj wtyczkę Mumble",
+    "pickFilter": "Wtyczki Mumble",
+    "status": {
+      "off": "Wyłączona",
+      "starting": "Uruchamianie",
+      "running": "Działa",
+      "incompatible": "Niezgodna",
+      "cannotLoad": "Nie można wczytać",
+      "stoppedAfterCrash": "Zatrzymana po awarii",
+      "notResponding": "Nie odpowiada",
+      "changed": "Zmieniona od zatwierdzenia"
+    },
+    "statusLong": {
+      "off": "Wtyczka Mumble {{name}} jest wyłączona.",
+      "starting": "Wtyczka Mumble {{name}} jest uruchamiana.",
+      "running": "Wtyczka Mumble {{name}} działa.",
+      "incompatible": "Wtyczka Mumble {{name}} jest niezgodna: została zbudowana dla interfejsu wtyczek, którego Mumcord nie oferuje.",
+      "cannotLoad": "Nie można wczytać wtyczki Mumble {{name}}.",
+      "stoppedAfterCrash": "Wtyczka Mumble {{name}} zatrzymała się po awarii. Pozostaje wyłączona, dopóki jej ponownie nie włączysz.",
+      "notResponding": "Wtyczka Mumble {{name}} nie odpowiedziała i została zatrzymana. Pozostaje wyłączona, dopóki jej ponownie nie włączysz.",
+      "changed": "Plik wtyczki Mumble {{name}} zmienił się od chwili jej zatwierdzenia. Nie zostanie uruchomiona, dopóki jej ponownie nie przejrzysz i nie zatwierdzisz."
+    },
+    "announce": {
+      "installed": "Zainstalowano wtyczkę Mumble {{name}}. Jest wyłączona.",
+      "removed": "Usunięto wtyczkę Mumble {{name}}."
+    },
+    "row": {
+      "details": "Szczegóły",
+      "turnOnAgain": "Włącz ponownie",
+      "tryAgain": "Spróbuj ponownie",
+      "review": "Przejrzyj i zatwierdź",
+      "remove": "Usuń",
+      "author": "autor: {{author}}",
+      "file": "Plik {{file}} · {{size}}",
+      "audioNote": "Funkcje audio tej wtyczki nie są jeszcze obsługiwane"
+    },
+    "fingerprint": {
+      "label": "Odcisk palca",
+      "showFull": "Pokaż pełny",
+      "showShort": "Pokaż skrócony",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano",
+      "copyFailed": "Nie udało się skopiować odcisku palca."
+    },
+    "warning": {
+      "title": "Wtyczki Mumble nie działają w piaskownicy",
+      "intro": "Wtyczki Mumble to programy napisane dla oficjalnego klienta Mumble. W przeciwieństwie do wtyczek Mumcord nie mają żadnych ograniczeń: wtyczka Mumble może czytać twoje pliki, korzystać z internetu i widzieć, co wpisujesz, tak jak każdy zainstalowany program.",
+      "advice": "Mumcord nie może sprawdzić wtyczek Mumble i nie wie, kto je stworzył. Instaluj wtyczkę Mumble tylko wtedy, gdy ufasz jej autorowi i pochodzi ona ze strony samego autora.",
+      "confirm": "Zezwalaj na wtyczki Mumble"
+    },
+    "consent": {
+      "title": "Zainstalować wtyczkę Mumble „{{name}}”?",
+      "file": "Plik",
+      "version": "Wersja",
+      "size": "Rozmiar",
+      "replaces": "Zastępuje wersję {{version}} (odcisk palca {{fingerprint}})",
+      "replacesUnknownVersion": "Zastępuje zainstalowaną wersję (odcisk palca {{fingerprint}})",
+      "access": "Ta wtyczka to program z pełnym dostępem do twojego komputera i twojego konta na nim. W aplikacji Mumcord może też widzieć, kto jest na twoich serwerach (nazwy, kanały, komentarze).",
+      "abilities": "Dodatkowo może prosić o: {{abilities}}. Pozostają wyłączone, dopóki ich nie włączysz.",
+      "ability": {
+        "keyboard": "klawiatura",
+        "audio": "dźwięk",
+        "positional": "dane pozycyjne",
+        "pluginMessages": "wiadomości wtyczek",
+        "none": "brak"
+      },
+      "trust": "Ufam autorowi tej wtyczki",
+      "install": "Zainstaluj"
+    },
+    "error": {
+      "notAllowed": "Wtyczki Mumble są wyłączone. Najpierw włącz „Zezwalaj na wtyczki Mumble”.",
+      "disabledForRun": "Mumcord uruchomiono z opcją --no-mumble-plugins. Uruchom Mumcord bez niej, aby używać wtyczek Mumble.",
+      "unavailable": "Wtyczki Mumble nie są jeszcze gotowe. Spróbuj ponownie za chwilę.",
+      "unknownPlugin": "Ta wtyczka Mumble nie jest już zainstalowana.",
+      "unknownToken": "Ten plik nie czeka już na twoją decyzję. Wybierz plik ponownie.",
+      "notDropped": "Mumcord może odczytać tylko plik, który właśnie upuszczono. Upuść plik ponownie.",
+      "unsupportedFile": "Ten plik nie jest ani pakietem .mumble_plugin, ani biblioteką wtyczki Mumble dla tego komputera.",
+      "fileTooLarge": "Ten plik jest za duży jak na wtyczkę Mumble.",
+      "notAMumblePlugin": "Ten plik nie jest wtyczką Mumble.",
+      "noVersionForThisComputer": "Ta wtyczka nie ma wersji dla tego komputera",
+      "invalidId": "Nazwy pliku nie można użyć dla wtyczki Mumble. Zmień nazwę pliku i spróbuj ponownie.",
+      "bundleUnreadable": "Nie udało się odczytać pakietu wtyczki Mumble. To nie jest prawidłowy plik .mumble_plugin.",
+      "bundleTooLarge": "Pakiet wtyczki Mumble jest za duży.",
+      "bundleTooManyEntries": "Pakiet wtyczki Mumble zawiera za dużo plików.",
+      "bundleUnsafePath": "Pakiet wtyczki Mumble został odrzucony: zawiera plik z niebezpieczną ścieżką.",
+      "bundleLink": "Pakiet wtyczki Mumble został odrzucony: zawiera dowiązanie zamiast pliku.",
+      "bundleUnpackedTooLarge": "Pakiet wtyczki Mumble jest za duży po rozpakowaniu.",
+      "bundleManifest": "Pakiet wtyczki Mumble został odrzucony: brakuje jego manifestu lub jest nieprawidłowy.",
+      "io": "Nie udało się odczytać lub zapisać pliku wtyczki Mumble.",
+      "internal": "Coś poszło nie tak z wtyczkami Mumble. Spróbuj ponownie."
     }
   },
   "servers": {

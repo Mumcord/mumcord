@@ -702,6 +702,114 @@
       "initFailed": "Nu a pornit.",
       "unsupported": "Nu e disponibil pe acest sistem.",
       "failed": "Oprit după o eroare. Oprește-l și pornește-l din nou ca să reîncerci."
+    },
+    "managedElsewhere": "Gestionat în Pluginuri → Pluginuri Mumble",
+    "mumblePluginsHint": "Alte pluginuri Mumble, care fac mai mult decât audio pozițional, se află în Pluginuri → Pluginuri Mumble."
+  },
+  "mumblePlugins": {
+    "title": "Pluginuri Mumble",
+    "description": "Programe scrise pentru clientul Mumble oficial. Nu rulează izolat (sandbox) și au acces complet la computerul tău.",
+    "allow": "Permite pluginurile Mumble",
+    "chip": "Native · acces complet",
+    "loading": "Se încarcă pluginurile Mumble…",
+    "loadFailed": "Pluginurile Mumble nu au putut fi listate.",
+    "none": "Niciun plugin Mumble instalat.",
+    "turnedOff": "Pluginurile Mumble sunt oprite.",
+    "disabledForRun": "Mumcord a fost pornit cu --no-mumble-plugins. În această rulare nu pornește niciun plugin Mumble și niciunul nu poate fi instalat sau pornit.",
+    "listLabel": "Pluginuri Mumble instalate",
+    "install": "Instalează din fișier…",
+    "dropHint": "sau trage aici un fișier .mumble_plugin",
+    "dropActive": "Trage fișierul aici ca să îl instalezi ca plugin Mumble.",
+    "pickTitle": "Instalează un plugin Mumble",
+    "pickFilter": "Pluginuri Mumble",
+    "status": {
+      "off": "Oprit",
+      "starting": "Pornește",
+      "running": "Rulează",
+      "incompatible": "Incompatibil",
+      "cannotLoad": "Nu poate fi încărcat",
+      "stoppedAfterCrash": "Oprit după un crash",
+      "notResponding": "Nu răspunde",
+      "changed": "Modificat după aprobare"
+    },
+    "statusLong": {
+      "off": "Pluginul Mumble {{name}} este oprit.",
+      "starting": "Pluginul Mumble {{name}} pornește.",
+      "running": "Pluginul Mumble {{name}} rulează.",
+      "incompatible": "Pluginul Mumble {{name}} este incompatibil: a fost creat pentru o interfață de plugin pe care Mumcord nu o oferă.",
+      "cannotLoad": "Pluginul Mumble {{name}} nu poate fi încărcat.",
+      "stoppedAfterCrash": "Pluginul Mumble {{name}} s-a oprit după un crash. Rămâne oprit până îl pornești din nou.",
+      "notResponding": "Pluginul Mumble {{name}} nu a răspuns și a fost oprit. Rămâne oprit până îl pornești din nou.",
+      "changed": "Fișierul pluginului Mumble {{name}} s-a modificat după ce l-ai aprobat. Nu pornește până nu îl verifici și îl aprobi din nou."
+    },
+    "announce": {
+      "installed": "Pluginul Mumble {{name}} a fost instalat. Este oprit.",
+      "removed": "Pluginul Mumble {{name}} a fost eliminat."
+    },
+    "row": {
+      "details": "Detalii",
+      "turnOnAgain": "Pornește din nou",
+      "tryAgain": "Încearcă din nou",
+      "review": "Verifică și aprobă",
+      "remove": "Elimină",
+      "author": "de {{author}}",
+      "file": "Fișier {{file}} · {{size}}",
+      "audioNote": "Funcțiile audio ale acestui plugin nu sunt încă acceptate"
+    },
+    "fingerprint": {
+      "label": "Amprentă",
+      "showFull": "Arată complet",
+      "showShort": "Arată scurt",
+      "copy": "Copiază",
+      "copied": "Copiat",
+      "copyFailed": "Amprenta nu a putut fi copiată."
+    },
+    "warning": {
+      "title": "Pluginurile Mumble nu sunt izolate (sandbox)",
+      "intro": "Pluginurile Mumble sunt programe scrise pentru clientul Mumble oficial. Spre deosebire de pluginurile Mumcord, nu sunt limitate în niciun fel: un plugin Mumble îți poate citi fișierele, poate folosi internetul și poate vedea ce tastezi, exact ca orice program pe care îl instalezi.",
+      "advice": "Mumcord nu poate verifica pluginurile Mumble și nu știe cine le-a creat. Instalează un plugin Mumble doar dacă ai încredere în autorul lui și l-ai luat de pe site-ul autorului.",
+      "confirm": "Permite pluginurile Mumble"
+    },
+    "consent": {
+      "title": "Instalezi pluginul Mumble „{{name}}”?",
+      "file": "Fișier",
+      "version": "Versiune",
+      "size": "Dimensiune",
+      "replaces": "Înlocuiește versiunea {{version}} (amprentă {{fingerprint}})",
+      "replacesUnknownVersion": "Înlocuiește versiunea instalată (amprentă {{fingerprint}})",
+      "access": "Acest plugin este un program cu acces complet la computerul tău și la contul tău de pe el. În Mumcord poate vedea și cine se află pe serverele tale (nume, canale, comentarii).",
+      "abilities": "Poate cere suplimentar: {{abilities}}. Acestea rămân oprite până le pornești.",
+      "ability": {
+        "keyboard": "tastatură",
+        "audio": "audio",
+        "positional": "date poziționale",
+        "pluginMessages": "mesaje de plugin",
+        "none": "niciuna"
+      },
+      "trust": "Am încredere în autorul acestui plugin",
+      "install": "Instalează"
+    },
+    "error": {
+      "notAllowed": "Pluginurile Mumble sunt oprite. Pornește mai întâi „Permite pluginurile Mumble”.",
+      "disabledForRun": "Mumcord a fost pornit cu --no-mumble-plugins. Pornește Mumcord fără el ca să folosești pluginuri Mumble.",
+      "unavailable": "Pluginurile Mumble nu sunt încă gata. Încearcă din nou peste puțin timp.",
+      "unknownPlugin": "Acest plugin Mumble nu mai este instalat.",
+      "unknownToken": "Acest fișier nu mai așteaptă decizia ta. Alege din nou fișierul.",
+      "notDropped": "Mumcord poate citi doar un fișier pe care tocmai l-ai tras aici. Trage din nou fișierul.",
+      "unsupportedFile": "Acest fișier nu este nici un pachet .mumble_plugin, nici o bibliotecă de plugin Mumble pentru acest computer.",
+      "fileTooLarge": "Acest fișier este prea mare pentru un plugin Mumble.",
+      "notAMumblePlugin": "Acest fișier nu este un plugin Mumble.",
+      "noVersionForThisComputer": "Acest plugin nu are o versiune pentru acest computer",
+      "invalidId": "Numele fișierului nu poate fi folosit pentru un plugin Mumble. Redenumește fișierul și încearcă din nou.",
+      "bundleUnreadable": "Pachetul pluginului Mumble nu a putut fi citit. Nu este un fișier .mumble_plugin valid.",
+      "bundleTooLarge": "Pachetul pluginului Mumble este prea mare.",
+      "bundleTooManyEntries": "Pachetul pluginului Mumble conține prea multe fișiere.",
+      "bundleUnsafePath": "Pachetul pluginului Mumble a fost refuzat: conține un fișier cu o cale nesigură.",
+      "bundleLink": "Pachetul pluginului Mumble a fost refuzat: conține o legătură în loc de un fișier.",
+      "bundleUnpackedTooLarge": "Pachetul pluginului Mumble este prea mare după dezarhivare.",
+      "bundleManifest": "Pachetul pluginului Mumble a fost refuzat: manifestul lipsește sau nu este valid.",
+      "io": "Un fișier de plugin Mumble nu a putut fi citit sau scris.",
+      "internal": "Ceva nu a mers bine cu pluginurile Mumble. Încearcă din nou."
     }
   },
   "servers": {
