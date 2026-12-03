@@ -365,6 +365,7 @@ impl Inner {
                 drop(blocks);
                 drop(store);
                 core.pipeline = Some(pipeline);
+                self.attach_recording(core);
                 self.meter.voice.store(true, Ordering::Relaxed);
             }
             Err(e) => tracing::error!(error = %e, "starting voice failed"),

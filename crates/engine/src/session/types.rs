@@ -639,6 +639,11 @@ pub enum EngineEvent {
     /// The highest bitrate the bitrate slider can reach changed (FR-2.64); `None` without a
     /// voice server.
     BitrateMaxChanged(Option<u32>),
+    /// The call recording started, changed or ended (`None`); sent once per second while it
+    /// runs (spec 26).
+    RecordingChanged(Option<crate::recording::RecordingStatus>),
+    /// A recording ended and was saved (FR-26.35).
+    RecordingSaved(Box<crate::recording::RecordingSaved>),
     /// The channel audio profile in effect changed (issue #171); `None` runs on the global
     /// settings.
     ActiveAudioProfileChanged(Option<super::ActiveAudioProfile>),

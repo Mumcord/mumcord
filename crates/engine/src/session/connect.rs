@@ -179,6 +179,8 @@ impl Engine {
     /// in a voice channel it also waits for the quit sound (#325), at most
     /// [`QUIT_WAIT_MAX`](crate::sounds::QUIT_WAIT_MAX), in parallel with the drain.
     pub fn shutdown(&self) -> impl Future<Output = ()> + Send + use<> {
+        // Quitting saves a running recording (FR-26.23).
+        self.stop_recording();
         self.files_quit();
         self.camera_quit();
         // Quitting never waits for speech (FR-22.37).

@@ -48,6 +48,7 @@ pub mod positional;
 pub mod profile;
 pub mod public_servers;
 pub mod read_aloud;
+pub mod recording;
 pub mod registered;
 pub mod screen_share;
 pub mod server_query;

@@ -175,13 +175,13 @@ fn hex(bytes: &[u8]) -> String {
 }
 
 #[cfg(unix)]
-fn available_space(folder: &Path) -> io::Result<u64> {
+pub(crate) fn available_space(folder: &Path) -> io::Result<u64> {
     let stat = rustix::fs::statvfs(folder)?;
     Ok(stat.f_bavail.saturating_mul(stat.f_frsize))
 }
 
 #[cfg(windows)]
-fn available_space(folder: &Path) -> io::Result<u64> {
+pub(crate) fn available_space(folder: &Path) -> io::Result<u64> {
     use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
     use windows::core::HSTRING;
     let mut available = 0u64;
@@ -193,7 +193,7 @@ fn available_space(folder: &Path) -> io::Result<u64> {
 }
 
 #[cfg(not(any(unix, windows)))]
-fn available_space(_folder: &Path) -> io::Result<u64> {
+pub(crate) fn available_space(_folder: &Path) -> io::Result<u64> {
     Ok(u64::MAX)
 }
 
