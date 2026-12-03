@@ -41,6 +41,8 @@ pub(crate) struct ActiveRecording {
     started: Instant,
     /// The own session the flag was last set for and when; a reconnect brings a new session.
     flag_sent: Option<(u32, Instant)>,
+    /// A new own session seen at the last check, before the flag was set for it.
+    session_seen: Option<u32>,
     reconnecting: bool,
     slow_disk: bool,
     too_many_people: bool,
@@ -152,6 +154,7 @@ impl Engine {
             channel,
             started,
             flag_sent: Some((own, Instant::now())),
+            session_seen: Some(own),
             reconnecting: false,
             slow_disk: false,
             too_many_people: false,
@@ -356,13 +359,26 @@ fn watch_once(weak: &Weak<Inner>) -> Option<Option<RecordingEnd>> {
         None => recording.reconnecting = true,
         Some(handle) => {
             recording.reconnecting = false;
-            let (own, flag) = handle.with_state(|s| (s.session, s.own_user().map(|u| u.recording)));
+            let (own, flag, recording_allowed) = handle.with_state(|s| {
+                (
+                    s.session,
+                    s.own_user().map(|u| u.recording),
+                    s.server.recording_allowed,
+                )
+            });
             if let Some(own) = own {
-                match flag_step(recording.flag_sent, own, flag) {
+                match flag_step(
+                    recording.flag_sent,
+                    recording.session_seen,
+                    own,
+                    flag,
+                    recording_allowed,
+                ) {
                     FlagStep::Send => {
                         set_flag(&handle, own, true);
                         recording.flag_sent = Some((own, Instant::now()));
                     }
+                    FlagStep::Wait => recording.session_seen = Some(own),
                     FlagStep::Refused => return Some(Some(RecordingEnd::ServerRefused)),
                     FlagStep::Keep => {}
                 }
@@ -380,13 +396,30 @@ fn watch_once(weak: &Weak<Inner>) -> Option<Option<RecordingEnd>> {
 #[derive(Debug, PartialEq, Eq)]
 enum FlagStep {
     Send,
+    /// A new session: set the flag at the next check.
+    Wait,
     Refused,
     Keep,
 }
 
 /// What to do about the own recording flag: set it for a new session (a reconnect, FR-26.7),
 /// treat it as refused when the server still shows it unset well after it was sent (FR-26.5).
-fn flag_step(sent: Option<(u32, Instant)>, own: u32, flag: Option<bool>) -> FlagStep {
+///
+/// A server that forbids recording refuses it at once, also right after a reconnect: such a
+/// server kicks a client that sets the flag, and setting it again after every automatic
+/// reconnect would get the user kicked over and over (a server restarted with recording
+/// forbidden). A new session waits one check before the flag is set, because the server's
+/// `ServerConfig` with that setting arrives just after the sync.
+fn flag_step(
+    sent: Option<(u32, Instant)>,
+    seen: Option<u32>,
+    own: u32,
+    flag: Option<bool>,
+    recording_allowed: Option<bool>,
+) -> FlagStep {
+    if !allowed(recording_allowed) {
+        return FlagStep::Refused;
+    }
     match sent {
         Some((sent_for, at)) if sent_for == own => {
             if flag == Some(false) && at.elapsed() >= FLAG_GRACE {
@@ -395,7 +428,8 @@ fn flag_step(sent: Option<(u32, Instant)>, own: u32, flag: Option<bool>) -> Flag
                 FlagStep::Keep
             }
         }
-        _ => FlagStep::Send,
+        _ if seen == Some(own) => FlagStep::Send,
+        _ => FlagStep::Wait,
     }
 }
 
@@ -437,23 +471,60 @@ mod tests {
     #[test]
     fn the_flag_is_set_again_for_a_new_session_after_a_reconnect() {
         let now = Instant::now();
-        assert_eq!(flag_step(None, 5, Some(false)), FlagStep::Send);
-        assert_eq!(flag_step(Some((4, now)), 5, Some(false)), FlagStep::Send);
+        assert_eq!(
+            flag_step(None, Some(5), 5, Some(false), None),
+            FlagStep::Send
+        );
+        assert_eq!(
+            flag_step(Some((4, now)), Some(5), 5, Some(false), Some(true)),
+            FlagStep::Send
+        );
+    }
+
+    #[test]
+    fn a_new_session_waits_one_check_for_the_server_config() {
+        let now = Instant::now();
+        assert_eq!(
+            flag_step(Some((4, now)), None, 5, Some(false), None),
+            FlagStep::Wait
+        );
+        assert_eq!(
+            flag_step(Some((4, now)), Some(4), 5, Some(false), None),
+            FlagStep::Wait
+        );
+    }
+
+    /// A server restarted with recording forbidden kicks a client that sets the flag; setting it
+    /// again after every automatic reconnect would get the user kicked over and over. The
+    /// recording stops instead and the flag is never set for the new session.
+    #[test]
+    fn a_server_that_forbids_recording_after_a_reconnect_stops_it_without_setting_the_flag() {
+        let now = Instant::now();
+        for seen in [None, Some(5)] {
+            assert_eq!(
+                flag_step(Some((4, now)), seen, 5, Some(false), Some(false)),
+                FlagStep::Refused
+            );
+        }
+    }
+
+    #[test]
+    fn a_server_that_forbids_recording_during_one_stops_it() {
+        let now = Instant::now();
+        assert_eq!(
+            flag_step(Some((5, now)), Some(5), 5, Some(true), Some(false)),
+            FlagStep::Refused
+        );
     }
 
     #[test]
     fn an_unset_flag_counts_as_refused_only_after_the_grace_time() {
         let now = Instant::now();
-        assert_eq!(flag_step(Some((5, now)), 5, Some(false)), FlagStep::Keep);
-        assert_eq!(flag_step(Some((5, now)), 5, Some(true)), FlagStep::Keep);
+        let step = |at, flag| flag_step(Some((5, at)), Some(5), 5, flag, None);
+        assert_eq!(step(now, Some(false)), FlagStep::Keep);
+        assert_eq!(step(now, Some(true)), FlagStep::Keep);
         let long_ago = now - FLAG_GRACE - Duration::from_millis(1);
-        assert_eq!(
-            flag_step(Some((5, long_ago)), 5, Some(true)),
-            FlagStep::Keep
-        );
-        assert_eq!(
-            flag_step(Some((5, long_ago)), 5, Some(false)),
-            FlagStep::Refused
-        );
+        assert_eq!(step(long_ago, Some(true)), FlagStep::Keep);
+        assert_eq!(step(long_ago, Some(false)), FlagStep::Refused);
     }
 }
