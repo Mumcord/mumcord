@@ -2,6 +2,7 @@ import {
   Fragment,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -53,6 +54,8 @@ interface OpenSubmenu {
   opener: HTMLElement;
 }
 
+/** Gap kept between the menu and the window edge. */
+const EDGE = 8;
 const ITEM_ROLES = '[role="menuitem"], [role="menuitemcheckbox"]';
 /** This menu's own items, without those of an open sub-menu inside it. */
 const OWN_ITEMS =
@@ -69,6 +72,17 @@ export function ServerMenu({ label, items, position, onClose, nested = false }: 
     const rect = opener.getBoundingClientRect();
     setSubmenu({ id: item.id, position: { x: rect.right + 4, y: rect.top }, opener });
   };
+
+  // A menu opened near the window's edge moves back inside it. After every render: its height
+  // changes with its items and their controls.
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const left = Math.min(position.x, window.innerWidth - element.offsetWidth - EDGE);
+    const top = Math.min(position.y, window.innerHeight - element.offsetHeight - EDGE);
+    element.style.left = `${String(Math.max(EDGE, left))}px`;
+    element.style.top = `${String(Math.max(EDGE, top))}px`;
+  });
 
   // Only when the menu opens: a later render (a slider inside moved) must not take the focus.
   useEffect(() => {
@@ -136,7 +150,6 @@ export function ServerMenu({ label, items, position, onClose, nested = false }: 
       role="menu"
       aria-label={label}
       tabIndex={-1}
-      style={{ left: position.x, top: position.y }}
       onKeyDown={onKeyDown}
     >
       {items.map((item) => (
