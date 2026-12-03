@@ -208,3 +208,234 @@ pub fn history_sync_request(
 ) -> ApiResult<()> {
     Ok(engine.history_sync_request(to_engine_server_id(server_id), channel_id, None)?)
 }
+
+/// A stored message that matches a search (spec 16 section 5.2).
+#[derive(Serialize, Clone, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct LocalSearchHit {
+    /// The id the chat list uses, for scrolling to the message.
+    pub message_id: String,
+    pub sender_name: String,
+    pub sender_cert_hash: Option<String>,
+    /// RFC 3339.
+    pub sent_at: String,
+    /// Plain text around the first match; render as text, never as HTML.
+    pub excerpt: String,
+    /// Reference key (hex) for removing remote duplicates.
+    pub ref_key: String,
+}
+
+/// Where the next page of local hits starts.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchCursor {
+    /// Unix ms; f64 so it fits a JavaScript number exactly.
+    pub sent_at: f64,
+    pub id: f64,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct LocalSearchPage {
+    pub hits: Vec<LocalSearchHit>,
+    pub next: Option<SearchCursor>,
+    /// `false` while the search index of older messages is still being built.
+    pub index_complete: bool,
+}
+
+/// A history bot a remote search asks.
+#[derive(Serialize, Clone, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchHolder {
+    pub session: u32,
+    pub name: String,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct RemoteSearchHit {
+    pub ref_key: String,
+    /// RFC 3339.
+    pub sent_at: String,
+    /// Unix ms, to load the context and to page.
+    pub sent_at_ms: f64,
+    pub sender_name: String,
+    pub sender_cert_hash: Option<String>,
+    /// Plain text; render as text.
+    pub excerpt: String,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq, Type)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum RemoteSearchOutcome {
+    Hits {
+        hits: Vec<RemoteSearchHit>,
+        more: bool,
+    },
+    Refused,
+    Timeout,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct RemoteSearchResult {
+    pub holder: SearchHolder,
+    /// Answered over plugin data (slower).
+    pub slow: bool,
+    pub outcome: RemoteSearchOutcome,
+}
+
+/// A message around a remote hit: sanitized HTML, shown read-only, never stored.
+#[derive(Serialize, Clone, Debug, PartialEq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchContextMessage {
+    pub sender_name: String,
+    pub sender_cert_hash: Option<String>,
+    /// RFC 3339.
+    pub sent_at: String,
+    pub body: String,
+    pub hit: bool,
+}
+
+impl From<mumcord_engine::history_sync::search::SearchHolder> for SearchHolder {
+    fn from(h: mumcord_engine::history_sync::search::SearchHolder) -> Self {
+        Self {
+            session: h.session,
+            name: h.name,
+        }
+    }
+}
+
+/// Searches a conversation on this device, newest first (spec 16 FR-16.32). Words shorter
+/// than 3 characters are left out; `invalid` when none is left or the query is longer than 8
+/// words or 128 bytes. `before` is the `next` of the page before.
+#[tauri::command]
+#[specta::specta]
+pub fn history_search_local(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    conversation: Conversation,
+    query: String,
+    before: Option<SearchCursor>,
+) -> ApiResult<LocalSearchPage> {
+    let page = engine.history_search_local(
+        to_engine_server_id(server_id),
+        conversation.into(),
+        &query,
+        before.map(|c| (c.sent_at as i64, c.id as i64)),
+    )?;
+    Ok(LocalSearchPage {
+        hits: page
+            .hits
+            .into_iter()
+            .map(|h| LocalSearchHit {
+                message_id: h.message_id,
+                sender_name: h.sender_name,
+                sender_cert_hash: h.sender_cert_hash,
+                sent_at: rfc3339(h.sent_at),
+                excerpt: h.excerpt,
+                ref_key: h.ref_key,
+            })
+            .collect(),
+        next: page.next.map(|(sent_at, id)| SearchCursor {
+            sent_at: sent_at as f64,
+            id: id as f64,
+        }),
+        index_complete: page.index_complete,
+    })
+}
+
+/// The history bots a remote search of the channel would ask (at most 2); empty when there is
+/// none or the channel's history cannot be read from others.
+#[tauri::command]
+#[specta::specta]
+pub fn history_search_holders(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    channel_id: ChannelId,
+) -> ApiResult<Vec<SearchHolder>> {
+    Ok(engine
+        .history_search_holders(to_engine_server_id(server_id), channel_id)?
+        .into_iter()
+        .map(Into::into)
+        .collect())
+}
+
+/// Searches the channel on the history bots (spec 16 FR-16.33 … 16.35); one result per bot.
+/// The query never goes to other people's clients. Hits are never stored.
+#[tauri::command]
+#[specta::specta]
+pub async fn history_search_remote(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    channel_id: ChannelId,
+    query: String,
+    before_ms: Option<f64>,
+) -> ApiResult<Vec<RemoteSearchResult>> {
+    use mumcord_engine::history_sync::search::RemoteSearchOutcome as Outcome;
+    let results = engine
+        .history_search_remote(
+            to_engine_server_id(server_id),
+            channel_id,
+            &query,
+            before_ms.map(|ms| ms as i64),
+        )
+        .await?;
+    Ok(results
+        .into_iter()
+        .map(|r| RemoteSearchResult {
+            holder: r.holder.into(),
+            slow: r.slow,
+            outcome: match r.outcome {
+                Outcome::Hits { hits, more } => RemoteSearchOutcome::Hits {
+                    hits: hits
+                        .into_iter()
+                        .map(|h| RemoteSearchHit {
+                            ref_key: h.ref_key,
+                            sent_at: rfc3339(h.sent_at),
+                            sent_at_ms: h.sent_at as f64,
+                            sender_name: h.sender_name,
+                            sender_cert_hash: h.sender_cert_hash,
+                            excerpt: h.excerpt,
+                        })
+                        .collect(),
+                    more,
+                },
+                Outcome::Refused => RemoteSearchOutcome::Refused,
+                Outcome::Timeout => RemoteSearchOutcome::Timeout,
+            },
+        })
+        .collect())
+}
+
+/// Up to 20 messages before and after a remote hit, from the bot that returned it (spec 16
+/// FR-16.30); shown read-only in the search panel and never stored.
+#[tauri::command]
+#[specta::specta]
+pub async fn history_search_context(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    channel_id: ChannelId,
+    holder: u32,
+    ref_key: String,
+    sent_at_ms: f64,
+) -> ApiResult<Vec<SearchContextMessage>> {
+    Ok(engine
+        .history_search_context(
+            to_engine_server_id(server_id),
+            channel_id,
+            holder,
+            &ref_key,
+            sent_at_ms as i64,
+        )
+        .await?
+        .into_iter()
+        .map(|m| SearchContextMessage {
+            sender_name: m.sender_name,
+            sender_cert_hash: m.sender_cert_hash,
+            sent_at: rfc3339(m.sent_at),
+            body: m.body,
+            hit: m.hit,
+        })
+        .collect())
+}
