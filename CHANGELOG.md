@@ -41,6 +41,7 @@
 - Ukrainian (Українська) as a UI language, in the language picker and the tray menu. Mumcord picks it automatically when the system language is Ukrainian; a Russian system language never selects it
 - Icelandic (Íslenska) as a UI language, in the language picker and the tray menu. Mumcord picks it automatically when the system language is Icelandic
 - Bosnian (Bosanski) as a UI language, in the language picker and the tray menu. Mumcord picks it automatically when the system language is Bosnian
+- Korean (한국어) as a UI language, in the language picker and the tray menu. Mumcord picks it automatically when the system language is Korean
 
 ### Changed
 

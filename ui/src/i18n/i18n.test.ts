@@ -333,6 +333,10 @@ describe("language selection", () => {
     expect(detectOsLanguage(["ja-JP"])).toBe("ja");
     expect(detectOsLanguage(["ja"])).toBe("ja");
     expect(resolveLanguage(null, ["ja-JP", "en-US"])).toBe("ja");
+  it("picks Korean from the OS", () => {
+    expect(detectOsLanguage(["ko-KR"])).toBe("ko");
+    expect(detectOsLanguage(["ko"])).toBe("ko");
+    expect(resolveLanguage(null, ["ko-KR", "en-US"])).toBe("ko");
   });
 
   it("never picks Klingon from the OS", () => {
@@ -469,6 +473,17 @@ describe("language selection", () => {
       "0 Duj",
       "1 Duj",
       "2 Duj",
+    ]);
+    await applyLanguage("en");
+  });
+
+  it("uses only the other form in Korean", async () => {
+    i18n.addResourceBundle("ko", "test", { people_other: "{{count}}명" });
+    await applyLanguage("ko");
+    expect([0, 1, 2].map((count) => i18n.t("test:people", { count }))).toEqual([
+      "0명",
+      "1명",
+      "2명",
     ]);
     await applyLanguage("en");
   });

@@ -1,0 +1,139 @@
+{
+  "inChannel_other": "{{channel}}에 있음({{count}})",
+  "noChannel": "채널을 선택하면 누가 있는지 볼 수 있습니다.",
+  "nobody": "여기에 아무도 없습니다.",
+  "nobodyElse": "서버에 다른 사람이 없습니다.",
+  "inOtherChannels": "다른 채널",
+  "you": "(나)",
+  "registered": "등록됨",
+  "unregistered": "등록되지 않음",
+  "talking": "말하는 중",
+  "quality": {
+    "label": "연결",
+    "summary": "연결: {{level}}",
+    "level": {
+      "good": "좋음",
+      "fair": "보통",
+      "weak": "약함",
+      "unknown": "알 수 없음"
+    },
+    "ping": "핑",
+    "loss": "패킷 손실",
+    "late": "늦은 패킷",
+    "lossRollingMinutes": "패킷 손실(최근 {{minutes}}분)",
+    "lossRollingSeconds": "패킷 손실(최근 {{seconds}}초)",
+    "lateRollingMinutes": "늦은 패킷(최근 {{minutes}}분)",
+    "lateRollingSeconds": "늦은 패킷(최근 {{seconds}}초)",
+    "bandwidth": "대역폭",
+    "transport": "음성 전송 방식",
+    "client": "클라이언트",
+    "os": "운영 체제",
+    "ms": "{{value}}ms",
+    "percent": "{{value}}%",
+    "kbps": "{{value}}kbit/s"
+  },
+  "card": {
+    "close": "닫기",
+    "loadFailed": "프로필을 불러올 수 없습니다.",
+    "volume": "볼륨",
+    "volumeValue": "{{value}}%",
+    "localMute": "나에게만 음소거",
+    "sessionOnly": "이 사람은 인증서가 없어 이 설정은 이번 세션에만 유지됩니다.",
+    "sendPrivateMessage": "개인 메시지 보내기",
+    "privateMessage": "개인 메시지",
+    "localSettingsHint": "나만 볼 수 있습니다. 변경 사항은 바로 저장됩니다.",
+    "settingsFor": "{{name}} 설정",
+    "hintMuted": "음소거됨",
+    "hintVolume": "볼륨 {{value}}%",
+    "localMuteHint": "이 사람의 소리가 들리지 않습니다.",
+    "privateNote": "개인 메모",
+    "privateNoteHint": "이 메모는 나만 볼 수 있습니다.",
+    "saved": "저장됨"
+  },
+  "errors": {
+    "notConnected": "서버에 연결되어 있지 않습니다.",
+    "generic": "작업에 실패했습니다. 다시 시도하세요."
+  },
+  "menu": {
+    "label": "{{name}}에 대한 작업",
+    "viewProfile": "프로필 보기",
+    "sendMessage": "메시지 보내기",
+    "join": "{{channel}} 참가",
+    "joinFull": "이 채널은 꽉 찼습니다.",
+    "joinLocked": "이 채널에 들어갈 수 없거나 비밀번호가 필요합니다.",
+    "mute": "나에게만 음소거",
+    "connectionInfo": "연결 정보",
+    "chatRequestPending": "채팅 요청 대기 중",
+    "revokeConsent": "채팅 동의 철회",
+    "moveToMe": "내 채널로 이동",
+    "moveTo": "이동할 채널"
+  },
+  "nowPlaying": {
+    "label": "지금 재생 중",
+    "listening": "듣는 중",
+    "paused": "일시 중지됨",
+    "progress": "재생 진행률",
+    "position": "{{position}} / {{duration}}"
+  },
+  "nowGaming": {
+    "label": "지금 게임 중",
+    "playing": "플레이 중",
+    "playedFor": "{{time}} 동안",
+    "hoursMinutes": "{{hours}}시간 {{minutes}}분",
+    "minutes_other": "{{count}}분",
+    "join": "게임 참가",
+    "joinTitle": "게임에 참가할까요?",
+    "joinMessage": "Steam이 열리고 이 사람이 {{game}}을(를) 플레이 중인 서버에 연결합니다. 신뢰하는 서버에만 참가하세요.",
+    "joinConfirm": "Steam 열기",
+    "joinFailed": "Steam을 열 수 없습니다."
+  },
+  "preview": {
+    "privateMessage": "개인 메시지",
+    "fullProfile": "전체 프로필"
+  },
+  "chatRequest": {
+    "title": "{{name}}님에게 채팅 요청",
+    "note": "메모(선택 사항)",
+    "counter": "{{count}} / {{max}}",
+    "counterLabel": "{{max}}자 중 {{count}}자 사용",
+    "send": "보내기",
+    "failed": "채팅 요청을 보낼 수 없습니다. 다시 시도하세요."
+  },
+  "toggle": {
+    "show": "멤버 보기",
+    "hide": "멤버 숨기기",
+    "showCount_other": "멤버 보기({{count}})",
+    "talkingOne": "{{name}}님이 말하는 중",
+    "talkingTwo": "{{first}}님과 {{second}}님이 말하는 중",
+    "talkingMore_other": "{{name}}님 외 {{count}}명이 말하는 중"
+  },
+  "revokeConsent": {
+    "title": "{{name}}님의 채팅 동의를 철회할까요?",
+    "message": "{{name}}님이 다시 메시지를 보내려면 새 메시지 요청을 보내야 합니다. 채팅 기록은 유지됩니다.",
+    "confirm": "철회",
+    "failed": "채팅 동의를 철회하지 못했습니다. 다시 시도하세요."
+  },
+  "block": {
+    "menu": "차단",
+    "unblock": "차단 해제",
+    "title": "{{name}}님을 차단할까요?",
+    "onServer": "{{server}}에서",
+    "whatHappens": "차단하면 일어나는 일",
+    "private": "{{name}}님의 개인 메시지가 표시되지 않으며 알림도 오지 않습니다.",
+    "channelCollapsed": "{{name}}님의 채널 메시지가 접혀 표시됩니다. 여전히 펼쳐 볼 수 있습니다.",
+    "channelHidden": "{{name}}님의 채널 메시지가 숨겨집니다.",
+    "voice": "음성에서 {{name}}님이 나에게만 음소거됩니다. 귓속말도 포함됩니다.",
+    "data": "{{name}}님의 기록 동기화, 초대 또는 기타 Mumcord 데이터를 받지 않습니다.",
+    "followsCert": "차단은 {{name}}님의 인증서를 따르므로 이름을 바꿔도 피할 수 없습니다.",
+    "nameOnly": "{{name}}님은 인증서가 없어 {{server}}의 이 이름에만 차단이 적용됩니다.",
+    "warning": "{{name}}님은 여전히 나를 보고 내 메시지를 읽을 수 있습니다. Mumble에서는 내 쪽에서만 이를 막을 방법이 없습니다. {{name}}님에게 차단 사실은 알려지지 않습니다.",
+    "cancel": "취소",
+    "confirm": "{{name}}님 차단",
+    "done": "{{name}}님을 차단했습니다.",
+    "failed": "{{name}}님을 차단하지 못했습니다. 다시 시도하세요.",
+    "badge": "차단됨",
+    "collapsed": "차단한 사용자의 메시지",
+    "show": "보기",
+    "showLabel": "차단한 사용자의 메시지 보기"
+  }
+}

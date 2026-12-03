@@ -182,6 +182,7 @@ pub enum Theme {
 /// Klingon,
 /// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Icelandic and Klingon,
 /// UI languages: the 24 official EU languages (FR-1.36) plus Bosnian, Simplified Chinese, Hindi and Klingon,
+/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Korean and Klingon,
 /// serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`).
 /// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Ukrainian
 /// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Serbian
@@ -209,6 +210,7 @@ pub enum Language {
     Is,
     It,
     Ja,
+    Ko,
     Lt,
     Lv,
     Mt,
@@ -247,6 +249,7 @@ impl Language {
         Language::Is,
         Language::It,
         Language::Ja,
+        Language::Ko,
         Language::Lt,
         Language::Lv,
         Language::Mt,
@@ -286,6 +289,7 @@ impl Language {
             Language::Is => "is",
             Language::It => "it",
             Language::Ja => "ja",
+            Language::Ko => "ko",
             Language::Lt => "lt",
             Language::Lv => "lv",
             Language::Mt => "mt",

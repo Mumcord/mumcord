@@ -3655,6 +3655,10 @@ export type Language = "bg" | "bs" | "cs" | "da" | "de" | "el" | "en" | "es" | "
  *  `tlh`).
  */
 export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hi" | "hr" | "hu" | "it" | "ja" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "tlh" | "zh";
+ *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Korean and Klingon,
+ *  serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`).
+ */
+export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hi" | "hr" | "hu" | "it" | "ko" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "tlh" | "zh";
 
 /**
  *  Estimated mouth-to-ear latency and its parts (issue #156), in microseconds (integers, as

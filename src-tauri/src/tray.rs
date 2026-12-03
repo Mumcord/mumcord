@@ -84,6 +84,7 @@ const LOCALES: [(&str, &str); 28] = [
     ("is", include_str!("../../ui/src/locales/is/tray.json")),
     ("it", include_str!("../../ui/src/locales/it/tray.json")),
     ("ja", include_str!("../../ui/src/locales/ja/tray.json")),
+    ("ko", include_str!("../../ui/src/locales/ko/tray.json")),
     ("lt", include_str!("../../ui/src/locales/lt/tray.json")),
     ("lv", include_str!("../../ui/src/locales/lv/tray.json")),
     ("mt", include_str!("../../ui/src/locales/mt/tray.json")),
@@ -760,6 +761,12 @@ mod tests {
         assert_eq!(labels(None, Some("ja_JP.UTF-8")).quit, japanese);
         assert_eq!(labels(None, Some("ja")).quit, japanese);
         assert_eq!(labels(Some("ja"), Some("de_DE.UTF-8")).quit, japanese);
+    fn tray_uses_korean_from_the_setting_or_the_system() {
+        let korean = labels(Some("ko"), None).quit;
+        assert_ne!(korean, "Quit");
+        assert_eq!(labels(None, Some("ko_KR.UTF-8")).quit, korean);
+        assert_eq!(labels(None, Some("ko")).quit, korean);
+        assert_eq!(labels(Some("ko"), Some("de_DE.UTF-8")).quit, korean);
     }
 
     #[test]

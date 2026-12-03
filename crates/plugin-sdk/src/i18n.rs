@@ -307,6 +307,9 @@ pub fn plural_category(tag: &str, count: u64) -> &'static str {
         // Chinese and Japanese have no grammatical number, and a Klingon noun takes no plural
         // suffix after a number: every count is "other".
         "zh" | "ja" | "tlh" => "other",
+        // Chinese and Korean have no grammatical number, and a Klingon noun takes no plural suffix
+        // after a number: every count is "other".
+        "zh" | "ko" | "tlh" => "other",
         // bg da de el en et fi hu nl sv: one for exactly 1.
         _ => {
             if n == 1 {
@@ -628,6 +631,8 @@ mod tests {
             ("bs-BA", &[(1, "one"), (3, "few"), (7, "other")]),
             ("ja", &[(0, "other"), (1, "other"), (2, "other")]),
             ("ja-JP", &[(1, "other")]),
+            ("ko", &[(0, "other"), (1, "other"), (2, "other")]),
+            ("ko-KR", &[(1, "other")]),
         ];
         let languages: Vec<&str> = cases.iter().map(|(tag, _)| *tag).collect();
         for tag in LANGUAGES.iter() {

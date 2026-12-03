@@ -1,0 +1,86 @@
+{
+  "title": "Mumble 설정 가져오기",
+  "intro": "이 컴퓨터에서 공식 Mumble 클라이언트를 찾았습니다. 복사할 항목을 고르세요. Mumble에서는 아무것도 바뀌지 않으며, 어떤 데이터도 컴퓨터 밖으로 나가지 않습니다.",
+  "optional": "{{progress}} · 선택 사항",
+  "listLabel": "Mumble에서 복사할 항목",
+  "favourites": {
+    "title": "서버 즐겨찾기",
+    "found_other": "{{count}}개 찾음",
+    "duplicates_other": "{{count}}개는 이미 Mumcord에 있음(건너뜀)",
+    "failed": "Mumble의 서버 목록을 읽을 수 없습니다.",
+    "review": "목록 검토",
+    "hide": "목록 숨기기",
+    "listLabel": "복사할 서버",
+    "duplicate": "이미 Mumcord에 있음"
+  },
+  "passwords": {
+    "title": "저장된 비밀번호",
+    "count_other": "즐겨찾기 중 {{count}}개에 저장된 비밀번호가 있음",
+    "keychain": "시스템 키체인에 저장됨"
+  },
+  "identity": {
+    "title": "신원(클라이언트 인증서)",
+    "keeps": "등록된 이름과 권한을 유지합니다",
+    "locked": "Mumble에서 비밀번호로 보호됨",
+    "named": "“{{name}}”의 인증서",
+    "validUntil": "{{date}}까지 유효",
+    "passwordNeeded": "비밀번호 필요",
+    "already": "이미 Mumcord에 있음",
+    "password": "Mumble의 인증서 비밀번호",
+    "passwordRequired": "인증서 비밀번호를 입력하세요.",
+    "wrongPassword": "이 비밀번호로는 인증서를 열 수 없습니다. 다시 시도하세요."
+  },
+  "devices": {
+    "title": "오디오 장치",
+    "input": "마이크: {{name}}",
+    "output": "출력: {{name}}",
+    "missing": "Mumble의 장치가 이 컴퓨터에 연결되어 있지 않습니다."
+  },
+  "ptt": {
+    "title": "Push-to-talk 키",
+    "modifierOnly": "Mumble의 키는 보조 키 하나뿐이라 Mumcord에서 사용할 수 없습니다. 나중에 키를 선택할 수 있습니다.",
+    "tooManyKeys": "Mumble의 단축키는 키가 두 개 이상이라 Mumcord에서 사용할 수 없습니다. 나중에 키를 선택할 수 있습니다.",
+    "unknown": "Mumble의 단축키에 Mumcord가 모르는 키나 장치가 사용됩니다. 나중에 키를 선택할 수 있습니다."
+  },
+  "volume": {
+    "title": "볼륨 및 음성 설정",
+    "hint": "Mumble과 Mumcord는 사용하는 척도가 달라 값이 맞지 않습니다",
+    "notRecommended": "권장하지 않음"
+  },
+  "selected_other": "{{count}}개 항목 선택됨",
+  "import": "가져오기",
+  "importing": "가져오는 중…",
+  "skip": "지금은 건너뛰기",
+  "cancel": "취소",
+  "failed": "가져오기를 완료할 수 없습니다. 다시 시도하세요.",
+  "secureStorage": "Mumcord가 시스템 보안 저장소에 접근할 수 없습니다. 키링이나 비밀번호 관리자의 잠금을 해제하고 다시 시도하세요.",
+  "settingsFailed": "서버는 복사되었지만 설정을 저장할 수 없습니다.",
+  "summary": {
+    "title": "가져오기 완료",
+    "intro": "Mumble 데이터를 복사했습니다. 결과를 확인하세요.",
+    "added_other": "서버 {{count}}개를 즐겨찾기에 추가함",
+    "skipped_other": "서버 {{count}}개 건너뜀",
+    "skippedDetail_other": "{{names}}: 이미 목록에 있음",
+    "duplicate": "중복",
+    "passwords_other": "비밀번호 {{count}}개 저장됨",
+    "passwordsDetail": "파일이 아닌 시스템 키체인에 저장됨",
+    "identity": "신원 가져옴",
+    "identityDefault": "이제 Mumcord에서 사용합니다",
+    "identityServers": "복사한 서버에 사용됨",
+    "identitySkipped": "신원이 이미 Mumcord에 있음",
+    "identitySkippedDetail": "이 인증서는 이미 내 신원 중 하나입니다",
+    "devicesAndPtt": "오디오 장치 및 Push-to-talk 키",
+    "done": "완료",
+    "undo": "가져오기 실행 취소",
+    "undone": "가져오기를 실행 취소했습니다.",
+    "undoFailed": "가져오기를 완전히 실행 취소할 수 없습니다. 서버와 신원을 확인하세요."
+  },
+  "settings": {
+    "title": "Mumble에서 가져오기",
+    "hint": "공식 Mumble 클라이언트에서 서버 즐겨찾기, 저장된 비밀번호, 인증서, 오디오 설정을 복사합니다.",
+    "button": "Mumble에서 가져오기…",
+    "searching": "Mumble 찾는 중…",
+    "notFound": "이 컴퓨터에서 공식 Mumble 클라이언트를 찾을 수 없습니다.",
+    "breadcrumb": "설정 · 서버 · Mumble에서 가져오기"
+  }
+}
