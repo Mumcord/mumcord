@@ -756,15 +756,15 @@ async fn whisper_shout_and_link_flow(label: &str, port: u16) {
     };
     let shouted = reach(&mut listener, &speaker, Some(to)).await;
     eprintln!("{label}: shout into the listened channel from outside: {shouted:?}");
-    // The server marks it as plain listener audio, without a shout mark. The speaker's own
-    // channel is neither listened to nor linked to a listened one, so it stays silent
-    // (FR-17.34); the talking ring still shows, as for any listener audio.
+    // The server marks it as plain listener audio, without a shout mark. The speaker sits in
+    // no channel the user is a listener of, so it is played like the listened channel's own
+    // voices (FR-17.34).
     assert_eq!(
         shouted,
         Reached {
             arrived: true,
             whisper: None,
-            heard: false
+            heard: true
         },
         "{label}: shout from outside"
     );

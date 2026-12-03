@@ -355,7 +355,8 @@ fn end_listening(listened: &Listened, ctx: &SessionCtx, channels: Vec<(u32, Stri
 /// Gain for voice of `session` that arrives only because the user is a channel listener:
 /// the volume of the speaker's channel if it is listened to (FR-17.18), 0 if it is merely
 /// followed (FR-17.3). A speaker heard through a channel link uses the listened channel
-/// linked to theirs, the loudest of several (FR-17.34).
+/// linked to theirs, the loudest of several; a shout into a listened channel from outside
+/// plays like that channel's own voices (FR-17.34).
 pub(crate) fn listen_gain(
     listened: &Listened,
     server_id: ServerId,
@@ -366,26 +367,45 @@ pub(crate) fn listen_gain(
     let Some(channels) = all.get(&server_id).filter(|l| !l.is_empty()) else {
         return 0.0;
     };
-    let percent = volume_of(state, session, |id| {
-        channels.get(&id).map(|entry| entry.volume_percent)
-    });
+    let percent = volume_of(
+        state,
+        session,
+        |id| channels.get(&id).map(|entry| entry.volume_percent),
+        |id| listening(state, id),
+    );
     // The curve of the per-person slider (FR-17.21).
     volume_gain(f32::from(percent) / 100.0)
 }
 
-/// Listening volume in percent for `session`: of the loudest listened channel their voice
-/// passes through, 0 if there is none. `listened` gives a listened channel's volume.
-fn volume_of(state: &ServerState, session: u32, listened: impl Fn(u32) -> Option<u8>) -> u8 {
+/// Listening volume in percent for listener audio of `session`. `listened` gives a listened
+/// channel's volume, `registered` tells whether the user is a listener of a channel at all
+/// (followed or listened).
+///
+/// - The speaker's channel, or one linked to it, is listened to: that channel's volume, the
+///   loudest of several.
+/// - Otherwise, if one of them is followed: 0, the voice came through Follow (FR-17.3).
+/// - Otherwise the speaker shouted into a channel the user is a listener of. The server
+///   marks that like talk and does not say which channel, so it plays at the loudest
+///   listened channel's volume.
+fn volume_of(
+    state: &ServerState,
+    session: u32,
+    listened: impl Fn(u32) -> Option<u8>,
+    registered: impl Fn(u32) -> bool,
+) -> u8 {
     let Some(own) = state.users.get(&session).map(|u| u.channel_id) else {
         return 0;
     };
     // Links pass voice on transitively, so walk everything reachable from the speaker.
     let mut reached = vec![own];
     let mut next = 0;
-    let mut loudest = 0;
+    let mut loudest: Option<u8> = None;
+    let mut followed = false;
     while let Some(&channel) = reached.get(next) {
         if let Some(percent) = listened(channel) {
-            loudest = loudest.max(percent);
+            loudest = loudest.max(Some(percent));
+        } else if registered(channel) {
+            followed = true;
         }
         for linked in state
             .channels
@@ -399,7 +419,16 @@ fn volume_of(state: &ServerState, session: u32, listened: impl Fn(u32) -> Option
         }
         next += 1;
     }
-    loudest
+    match loudest {
+        Some(percent) => percent,
+        None if followed => 0,
+        None => state
+            .channels
+            .keys()
+            .filter_map(|id| listened(*id))
+            .max()
+            .unwrap_or(0),
+    }
 }
 
 /// After a connect: tells the UI once how many listened channels the server did not take
@@ -900,7 +929,8 @@ mod tests {
         ] {
             s.channels.insert(id, channel(id, links));
         }
-        for (session, channel_id) in [(10, 1), (12, 2), (14, 4), (15, 5)] {
+        // 16 sits in the root, outside every channel the user is a listener of.
+        for (session, channel_id) in [(10, 1), (12, 2), (14, 4), (15, 5), (16, 0)] {
             s.users.insert(
                 session,
                 User {
@@ -915,20 +945,33 @@ mod tests {
             4 => Some(60),
             _ => None,
         };
-        assert_eq!(volume_of(&s, 10, listened), 100, "in a listened channel");
-        assert_eq!(volume_of(&s, 14, listened), 60);
-        assert_eq!(volume_of(&s, 12, listened), 60, "linked through 3 to 4");
-        assert_eq!(volume_of(&s, 15, listened), 0, "followed only");
-        assert_eq!(volume_of(&s, 99, listened), 0, "unknown speaker");
-        assert_eq!(volume_of(&s, 12, |_| None), 0, "nothing listened");
+        // The user is a listener of 1 and 4 (listened) and of 5 (followed only).
+        let registered = |id| matches!(id, 1 | 4 | 5);
+        let volume = |session| volume_of(&s, session, listened, registered);
+        assert_eq!(volume(10), 100, "in a listened channel");
+        assert_eq!(volume(14), 60);
+        assert_eq!(volume(12), 60, "linked through 3 to 4");
+        assert_eq!(volume(15), 0, "followed only");
+        assert_eq!(volume(99), 0, "unknown speaker");
+        assert_eq!(
+            volume_of(&s, 15, |_| None, registered),
+            0,
+            "nothing listened"
+        );
+        // FR-17.34: a shout into a listened channel by someone outside every channel the
+        // user is a listener of plays at the loudest listened channel's volume.
+        assert_eq!(volume(16), 100, "shout from outside");
+        let muted = |id| (id == 4).then_some(0);
+        assert_eq!(volume_of(&s, 14, muted, registered), 0, "muted channel");
+        assert_eq!(volume_of(&s, 16, |_| None, registered), 0, "follow only");
         // FR-17.34: several listened channels on the way, the loudest counts.
         let both = |id| match id {
             2 => Some(40),
             4 => Some(120),
             _ => None,
         };
-        assert_eq!(volume_of(&s, 12, both), 120);
-        assert_eq!(volume_of(&s, 14, both), 120);
+        assert_eq!(volume_of(&s, 12, both, registered), 120);
+        assert_eq!(volume_of(&s, 14, both, registered), 120);
     }
 
     #[test]
