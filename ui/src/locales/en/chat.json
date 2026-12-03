@@ -211,6 +211,49 @@
     "replyingTo": "Replying to",
     "cancel": "Cancel reply"
   },
+  "edit": {
+    "tooltip": "Edit",
+    "action": "Edit message",
+    "unsupported": "This message cannot be edited.",
+    "editing": "Editing message",
+    "cancel": "Cancel editing",
+    "cancelShort": "Cancel",
+    "save": "Save changes",
+    "saveShort": "Save",
+    "keys": "<esc>Esc</esc> to cancel · <enter>Enter</enter> to save",
+    "hint": "Press Enter to save, Shift+Enter for a new line and Escape to cancel.",
+    "announce": "Message edited",
+    "marker": "(edited)",
+    "editedToday": "Edited today at {{time}}",
+    "editedYesterday": "Edited yesterday at {{time}}",
+    "editedOn": "Edited {{date}}",
+    "mumbleNote": "People on the original Mumble client still see the first version."
+  },
+  "delete": {
+    "tooltip": "Delete",
+    "action": "Delete message",
+    "title": "Delete this message?",
+    "lead": "It will be removed for everyone who uses Mumcord.",
+    "warning": "This cannot take the message back everywhere. People on the original Mumble client keep it, and so does anyone who has already seen it.",
+    "cancel": "Cancel",
+    "confirm": "Delete",
+    "announce": "Message deleted",
+    "placeholder": "Message deleted",
+    "failed": "The message couldn’t be deleted. Try again."
+  },
+  "pending": {
+    "editNotSent": "Edit not sent.",
+    "editNotSentLabel": "Edit not sent",
+    "notDeleted": "Not deleted for others yet.",
+    "notDeletedLabel": "Not deleted for others yet",
+    "notConnected": "You are not connected.",
+    "othersSeeOriginal": "Others still see the original text.",
+    "refused": "The server didn’t allow this change.",
+    "expired": "This edit was not sent in time. Others see the original text.",
+    "discard": "Discard edit",
+    "dismiss": "Dismiss",
+    "failed": "That didn’t work. Try again."
+  },
   "actions": {
     "label": "Start together",
     "notConnected": "Not connected to the server.",
@@ -361,7 +404,8 @@
       "block": "Block {{name}}",
       "deleteHistory": "Delete history",
       "deleteHint": "This device only · {{name}} keeps their copy"
-    }
+    },
+    "deleted": "Message deleted"
   },
   "audio": {
     "card": "Audio file: {{name}}",

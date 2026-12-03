@@ -11,6 +11,7 @@
 mod accepted;
 mod blocked;
 mod camera_backgrounds;
+mod changes;
 mod channel_audio;
 mod channel_tokens;
 mod companion;
@@ -42,6 +43,7 @@ pub use blocked::BlockedUser;
 pub use camera_backgrounds::{
     CameraBackgrounds, MAX_BACKGROUND_FILE_BYTES, MAX_BACKGROUND_PX, OwnBackground,
 };
+pub use changes::{ChangeState, MAX_QUOTE_KEYS, PendingChange, PendingKind, StoredMessage};
 pub use channel_audio::{ChannelAudioProfile, SavedChannelAudio, resolve_channel_audio};
 pub use channel_tokens::{ChannelToken, TokenChannel};
 pub use companion::{Companion, CompanionCache, CompanionRelease};
@@ -61,7 +63,7 @@ pub use plugins::{
     PluginRecord, PluginRepository, PluginSuggestion, PluginVisibility, REMOVED_DATA_RETENTION_MS,
 };
 pub use pm_overview::{MUTED_FOREVER, PmConversationPrefs, PrivateConversationSummary};
-pub use ref_keys::RefKeyFn;
+pub use ref_keys::{PRIVATE_REF_PART, RefKeyFn};
 pub use relay_pin::RelayPin;
 pub use secrets::{KEYRING_SERVICE, SecretBackend, SecretStore};
 pub use servers::{DEFAULT_PORT, NewServer, SavedServer, ServerId};

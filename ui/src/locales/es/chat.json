@@ -215,6 +215,49 @@
     "replyingTo": "Respondiendo a",
     "cancel": "Cancelar respuesta"
   },
+  "edit": {
+    "tooltip": "Editar",
+    "action": "Editar mensaje",
+    "unsupported": "Este mensaje no se puede editar.",
+    "editing": "Editando mensaje",
+    "cancel": "Cancelar edición",
+    "cancelShort": "Cancelar",
+    "save": "Guardar cambios",
+    "saveShort": "Guardar",
+    "keys": "<esc>Esc</esc> para cancelar · <enter>Intro</enter> para guardar",
+    "hint": "Pulsa Intro para guardar, Mayús+Intro para una nueva línea y Esc para cancelar.",
+    "announce": "Mensaje editado",
+    "marker": "(editado)",
+    "editedToday": "Editado hoy a las {{time}}",
+    "editedYesterday": "Editado ayer a las {{time}}",
+    "editedOn": "Editado: {{date}}",
+    "mumbleNote": "Quienes usan el cliente original de Mumble siguen viendo la primera versión."
+  },
+  "delete": {
+    "tooltip": "Eliminar",
+    "action": "Eliminar mensaje",
+    "title": "¿Eliminar este mensaje?",
+    "lead": "Se quitará para todos los que usan Mumcord.",
+    "warning": "Esto no puede retirar el mensaje en todas partes. Quienes usan el cliente original de Mumble lo conservan, igual que cualquiera que ya lo haya visto.",
+    "cancel": "Cancelar",
+    "confirm": "Eliminar",
+    "announce": "Mensaje eliminado",
+    "placeholder": "Mensaje eliminado",
+    "failed": "No se pudo eliminar el mensaje. Inténtalo de nuevo."
+  },
+  "pending": {
+    "editNotSent": "Edición no enviada.",
+    "editNotSentLabel": "Edición no enviada",
+    "notDeleted": "Aún no se ha eliminado para los demás.",
+    "notDeletedLabel": "Aún no se ha eliminado para los demás",
+    "notConnected": "No estás conectado.",
+    "othersSeeOriginal": "Los demás siguen viendo el texto original.",
+    "refused": "El servidor no permitió este cambio.",
+    "expired": "Esta edición no se envió a tiempo. Los demás ven el texto original.",
+    "discard": "Descartar edición",
+    "dismiss": "Ocultar",
+    "failed": "No ha funcionado. Inténtalo de nuevo."
+  },
   "actions": {
     "label": "Empezar juntos",
     "notConnected": "No conectado al servidor.",
@@ -369,7 +412,8 @@
       "block": "Bloquear a {{name}}",
       "deleteHistory": "Eliminar historial",
       "deleteHint": "Solo este dispositivo · {{name}} conserva su copia"
-    }
+    },
+    "deleted": "Mensaje eliminado"
   },
   "audio": {
     "card": "Archivo de audio: {{name}}",

@@ -211,6 +211,49 @@
     "replyingTo": "Svarer",
     "cancel": "Annullér svar"
   },
+  "edit": {
+    "tooltip": "Redigér",
+    "action": "Redigér besked",
+    "unsupported": "Denne besked kan ikke redigeres.",
+    "editing": "Redigerer besked",
+    "cancel": "Annullér redigering",
+    "cancelShort": "Annullér",
+    "save": "Gem ændringer",
+    "saveShort": "Gem",
+    "keys": "<esc>Esc</esc> for at annullere · <enter>Enter</enter> for at gemme",
+    "hint": "Tryk på Enter for at gemme, Shift+Enter for en ny linje og Escape for at annullere.",
+    "announce": "Besked redigeret",
+    "marker": "(redigeret)",
+    "editedToday": "Redigeret i dag kl. {{time}}",
+    "editedYesterday": "Redigeret i går kl. {{time}}",
+    "editedOn": "Redigeret {{date}}",
+    "mumbleNote": "Personer med den oprindelige Mumble-klient ser stadig den første version."
+  },
+  "delete": {
+    "tooltip": "Slet",
+    "action": "Slet besked",
+    "title": "Vil du slette denne besked?",
+    "lead": "Den fjernes for alle, der bruger Mumcord.",
+    "warning": "Det kan ikke trække beskeden tilbage overalt. Personer med den oprindelige Mumble-klient beholder den, og det gør alle, der allerede har set den, også.",
+    "cancel": "Annullér",
+    "confirm": "Slet",
+    "announce": "Besked slettet",
+    "placeholder": "Besked slettet",
+    "failed": "Beskeden kunne ikke slettes. Prøv igen."
+  },
+  "pending": {
+    "editNotSent": "Redigeringen er ikke sendt.",
+    "editNotSentLabel": "Redigeringen er ikke sendt",
+    "notDeleted": "Endnu ikke slettet for andre.",
+    "notDeletedLabel": "Endnu ikke slettet for andre",
+    "notConnected": "Du er ikke forbundet.",
+    "othersSeeOriginal": "Andre ser stadig den oprindelige tekst.",
+    "refused": "Serveren tillod ikke denne ændring.",
+    "expired": "Denne redigering blev ikke sendt i tide. Andre ser den oprindelige tekst.",
+    "discard": "Kassér redigering",
+    "dismiss": "Luk",
+    "failed": "Det virkede ikke. Prøv igen."
+  },
   "actions": {
     "label": "Start sammen",
     "notConnected": "Ikke forbundet til serveren.",
@@ -361,7 +404,8 @@
       "block": "Blokér {{name}}",
       "deleteHistory": "Slet historik",
       "deleteHint": "Kun denne enhed · {{name}} beholder sin kopi"
-    }
+    },
+    "deleted": "Besked slettet"
   },
   "audio": {
     "card": "Lydfil: {{name}}",

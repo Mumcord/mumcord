@@ -754,6 +754,41 @@ const MIGRATIONS: &[Migration] = &[
     ",
         Down::Sql("DROP TABLE mumble_plugin;"),
     ),
+    // v35: editing and deleting own chat messages (spec 21, section 7). `orig_ref_key` and `edited_at` are the columns spec 16 section 7 defines: the
+    // reference key of the text as originally sent, which changes are matched against, and
+    // when the stored text was last edited. `deleted_at` marks the placeholder of a deleted
+    // message (its body is emptied in the same write), `edit_rev` is the highest applied
+    // revision and `quote_keys` holds up to 8 fingerprints of 16 bytes each of earlier
+    // versions, so replies still find their message (FR-21.40). `chat_pending_change` keeps an
+    // own change that could not be sent yet (FR-21.33); it goes away with its message.
+    additive(
+        r"
+    ALTER TABLE chat_message ADD COLUMN orig_ref_key BLOB;
+    ALTER TABLE chat_message ADD COLUMN edited_at INTEGER;
+    ALTER TABLE chat_message ADD COLUMN deleted_at INTEGER;
+    ALTER TABLE chat_message ADD COLUMN edit_rev INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE chat_message ADD COLUMN quote_keys BLOB;
+    CREATE TABLE chat_pending_change (
+        message_id INTEGER PRIMARY KEY REFERENCES chat_message (id) ON DELETE CASCADE,
+        kind       TEXT    NOT NULL CHECK (kind IN ('edit', 'delete')),
+        new_body   TEXT,
+        rev        INTEGER NOT NULL,
+        created_at INTEGER NOT NULL,
+        quote_key  BLOB,
+        last_error TEXT
+    );
+    ",
+        Down::Sql(
+            r"
+            DROP TABLE chat_pending_change;
+            ALTER TABLE chat_message DROP COLUMN quote_keys;
+            ALTER TABLE chat_message DROP COLUMN edit_rev;
+            ALTER TABLE chat_message DROP COLUMN deleted_at;
+            ALTER TABLE chat_message DROP COLUMN edited_at;
+            ALTER TABLE chat_message DROP COLUMN orig_ref_key;
+            ",
+        ),
+    ),
 ];
 
 /// The migration that creates `migration_down`. From here on every migration stores its down
@@ -1174,7 +1209,7 @@ pub(crate) mod tests {
 
     #[test]
     fn mumble_plugin_is_v34_after_listened_channel() {
-        assert_eq!(MIGRATIONS.len(), 34);
+        assert!(MIGRATIONS.len() >= 34);
         assert!(MIGRATIONS[32].sql.contains("CREATE TABLE listened_channel"));
         assert!(MIGRATIONS[33].sql.contains("CREATE TABLE mumble_plugin"));
     }
@@ -1190,7 +1225,10 @@ pub(crate) mod tests {
             }
         }
         let store = Store::open(dir.path()).expect("upgrade");
-        assert_eq!(store.schema_version().expect("version"), 34);
+        assert_eq!(
+            store.schema_version().expect("version"),
+            MIGRATIONS.len() as i64
+        );
         assert_eq!(store.mumble_plugins().expect("plugins"), []);
         let down_steps: i64 = store
             .conn
@@ -1446,6 +1484,111 @@ pub(crate) mod tests {
             .collect::<rusqlite::Result<_>>()
             .expect("bodies");
         assert_eq!(bodies, ["hi"]);
+    }
+
+    #[test]
+    fn message_change_migration_upgrades_existing_rows_and_rolls_back() {
+        let index = MIGRATIONS
+            .iter()
+            .position(|m| m.sql.contains("CREATE TABLE chat_pending_change"))
+            .expect("the message change migration");
+        assert_eq!(index, MIGRATIONS.len() - 1, "appended at the end");
+        assert_eq!(MIGRATIONS[index].change, Change::Additive);
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join(DB_FILE_NAME);
+        {
+            let mut conn = Connection::open(&path).expect("open");
+            conn.pragma_update(None, "foreign_keys", true).expect("fk");
+            for earlier in 0..index {
+                apply(&mut conn, earlier).expect("migration");
+            }
+            conn.execute_batch(
+                "INSERT INTO saved_server (label, address, username, sort_order)
+                     VALUES ('Old', 'localhost', 'Tester', 0);
+                 INSERT INTO chat_message
+                     (server_id, conversation_kind, conversation_key, sender_name, sent_at, body)
+                     VALUES (1, 'channel', 'Lobby', 'Alice', 5, 'hi');",
+            )
+            .expect("rows");
+        }
+        let added = |conn: &Connection| -> (i64, i64) {
+            conn.query_row(
+                "SELECT (SELECT count(*) FROM pragma_table_info('chat_message')
+                             WHERE name IN ('orig_ref_key', 'edited_at', 'deleted_at',
+                                            'edit_rev', 'quote_keys')),
+                        (SELECT count(*) FROM sqlite_master
+                             WHERE type = 'table' AND name = 'chat_pending_change')",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .expect("schema")
+        };
+        {
+            let store = Store::open(dir.path()).expect("upgrade");
+            assert_eq!(added(&store.conn), (5, 1));
+            type Defaults = (
+                Option<Vec<u8>>,
+                Option<i64>,
+                Option<i64>,
+                i64,
+                Option<Vec<u8>>,
+            );
+            let defaults: Defaults = store
+                .conn
+                .query_row(
+                    "SELECT orig_ref_key, edited_at, deleted_at, edit_rev, quote_keys
+                     FROM chat_message",
+                    [],
+                    |row| {
+                        Ok((
+                            row.get(0)?,
+                            row.get(1)?,
+                            row.get(2)?,
+                            row.get(3)?,
+                            row.get(4)?,
+                        ))
+                    },
+                )
+                .expect("row");
+            assert_eq!(defaults, (None, None, None, 0, None));
+            store
+                .conn
+                .execute(
+                    "INSERT INTO chat_pending_change (message_id, kind, new_body, rev, created_at)
+                     VALUES (1, 'edit', 'hello', 1, 9)",
+                    [],
+                )
+                .expect("pending");
+            store
+                .conn
+                .execute("DELETE FROM chat_message", [])
+                .expect("delete");
+            let left: i64 = store
+                .conn
+                .query_row("SELECT count(*) FROM chat_pending_change", [], |r| r.get(0))
+                .expect("count");
+            assert_eq!(left, 0, "a pending change goes away with its message");
+            store
+                .conn
+                .execute(
+                    "INSERT INTO chat_message
+                         (server_id, conversation_kind, conversation_key, sender_name, sent_at,
+                          body, edited_at, edit_rev)
+                     VALUES (1, 'channel', 'Lobby', 'Alice', 6, 'kept', 7, 2)",
+                    [],
+                )
+                .expect("edited row");
+        }
+        let mut conn = Connection::open(&path).expect("reopen");
+        down(&mut conn, index);
+        assert_eq!(added(&conn), (0, 0));
+        let body: String = conn
+            .query_row("SELECT body FROM chat_message", [], |row| row.get(0))
+            .expect("body");
+        assert_eq!(body, "kept");
+        // And up again, as after an update that follows a rollback.
+        apply(&mut conn, index).expect("up again");
+        assert_eq!(added(&conn), (5, 1));
     }
 
     #[test]

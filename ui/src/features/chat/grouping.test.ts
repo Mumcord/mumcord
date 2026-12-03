@@ -14,6 +14,10 @@ function message(sender: string, sentAt: Date, patch: Partial<ChatMessage> = {})
     body: "hi",
     dismissedPreviews: [],
     syncedFrom: null,
+    editedAt: null,
+    deletedAt: null,
+    quoteKeys: [],
+    pending: null,
     file: null,
     ...patch,
   };
@@ -33,6 +37,15 @@ describe("messageLayout", () => {
     ]);
     expect(layout.map((l) => l.start)).toEqual([true, false, false]);
     expect(layout.map((l) => l.newDay)).toEqual([true, false, false]);
+  });
+
+  it("gives a deleted message its own name, avatar and time (FR-21.37)", () => {
+    const layout = messageLayout([
+      message("Maya", at(10, 0)),
+      message("Maya", at(10, 1), { body: "", deletedAt: at(10, 2).toISOString() }),
+      message("Maya", at(10, 3)),
+    ]);
+    expect(layout.map((l) => l.start)).toEqual([true, true, false]);
   });
 
   it("starts a new group after a gap longer than the window", () => {

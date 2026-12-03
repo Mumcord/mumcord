@@ -14,6 +14,7 @@ import { PreferencesContext } from "../../app/preferences";
 import { useSelectedConversation, useServerState } from "../channels";
 import { PrivatePresence, useFriend } from "../friends";
 import { useAvatars } from "../members/useAvatars";
+import { useTick } from "../media/useTick";
 import { IdentityBadge } from "../servers/IdentityBadge";
 import { ActivityBanners } from "./ActivityBanners";
 import {
@@ -35,12 +36,18 @@ import { cardAnnouncement, createLineAnnouncer } from "../plugins/chat";
 import { PinnedInfoBox, type PinnedBlock } from "./PinnedInfo";
 import { pinnedInfo } from "./pinnedInfoModel";
 import { descriptionKey, hideInfo, useHiddenHash, welcomeKey } from "./hiddenInfo";
+import { lastEditable, ownActionsOf } from "./ownActions";
+import { useQuoteTargets } from "./quoteKeys";
 import type { ReplyQuote } from "./reply";
+import { editSource } from "./typedText";
 import { hasImage, htmlToText } from "./sanitize";
 import "./chat.css";
 
 /** Longest message text read out by the screen reader. */
 const ANNOUNCE_CHARS = 200;
+
+/** How often the age of own messages is looked at again. */
+const EDIT_CLOCK_MS = 60_000;
 
 export interface ChatViewProps {
   /** Extra header controls for the conversation, e.g. the Follow toggle (B22). */
@@ -49,9 +56,20 @@ export interface ChatViewProps {
   renderChannelTitle?: (channelId: number) => ReactNode;
   /** A media view between the header and the messages (the cinema views of issue #163). */
   belowHeader?: ReactNode;
+  /**
+   * Asks to delete an own message (spec 21): from the Delete action of a message, and from saving
+   * an edit with empty text. The handler confirms with the user before anything is deleted.
+   * Without it, no message offers Delete.
+   */
+  onDeleteMessage?: ((message: ChatMessage) => void) | undefined;
 }
 
-export function ChatView({ renderHeaderActions, renderChannelTitle, belowHeader }: ChatViewProps) {
+export function ChatView({
+  renderHeaderActions,
+  renderChannelTitle,
+  belowHeader,
+  onDeleteMessage,
+}: ChatViewProps) {
   const { t } = useTranslation("chat");
   const { conversation } = useSelectedConversation();
   if (conversation === null) {
@@ -68,6 +86,7 @@ export function ChatView({ renderHeaderActions, renderChannelTitle, belowHeader 
       renderHeaderActions={renderHeaderActions}
       renderChannelTitle={renderChannelTitle}
       belowHeader={belowHeader}
+      onDeleteMessage={onDeleteMessage}
     />
   );
 }
@@ -77,6 +96,7 @@ interface ConversationChatProps {
   renderHeaderActions: ChatViewProps["renderHeaderActions"];
   renderChannelTitle: ChatViewProps["renderChannelTitle"];
   belowHeader: ChatViewProps["belowHeader"];
+  onDeleteMessage: ChatViewProps["onDeleteMessage"];
 }
 
 function ConversationChat({
@@ -84,6 +104,7 @@ function ConversationChat({
   renderHeaderActions,
   renderChannelTitle,
   belowHeader,
+  onDeleteMessage,
 }: ConversationChatProps) {
   const { t } = useTranslation("chat");
   const server = useServerState();
@@ -129,7 +150,56 @@ function ConversationChat({
   const linkPreviews = preferences?.linkPreviews ?? false;
   const { users, selfSession } = server;
   // The message being replied to (FR-2.60); a new conversation starts without one.
-  const [replyTo, setReplyTo] = useState<ReplyQuote | null>(null);
+  const [replyTo, setReplyTo] = useState<{ quote: ReplyQuote; messageId: string } | null>(null);
+  // Its quote holds the message's words: they go when the message is deleted (FR-21.38).
+  if (
+    replyTo !== null &&
+    log.messages.some((entry) => entry.id === replyTo.messageId && entry.deletedAt !== null)
+  ) {
+    setReplyTo(null);
+  }
+  const quoteTargets = useQuoteTargets(serverId, conversation, log.messages);
+  // The own message being edited in the message field (spec 21). Replying and editing exclude
+  // each other: starting one ends the other.
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const allowHtml = limits.allowHtml;
+  // Edit is offered for 24 hours (FR-21.3); a clock by the minute takes it away in time.
+  const now = useTick(EDIT_CLOCK_MS);
+  const ownActions = useCallback(
+    (message: ChatMessage) => ownActionsOf(message, { selfSession, allowHtml, now }),
+    [selfSession, allowHtml, now],
+  );
+  const editing = useMemo(() => {
+    const message =
+      editingId === null ? undefined : log.messages.find((entry) => entry.id === editingId);
+    // Deleted meanwhile, e.g. from another device: there is nothing left to edit.
+    if (message === undefined || message.deletedAt !== null) return null;
+    const source = editSource(message, allowHtml);
+    return source.kind === "editable" ? { message, parts: source } : null;
+  }, [editingId, log.messages, allowHtml]);
+  if (editingId !== null && editing === null) setEditingId(null);
+  const endEdit = useCallback(() => {
+    setEditingId(null);
+  }, []);
+  const startEdit = useCallback((message: ChatMessage) => {
+    setReplyTo(null);
+    setEditingId(message.id);
+  }, []);
+  const startReply = useCallback((quote: ReplyQuote, message: ChatMessage) => {
+    setEditingId(null);
+    setReplyTo({ quote, messageId: message.id });
+  }, []);
+  // The message the Up arrow edits; its Edit tooltip shows the key.
+  const lastOwn = useMemo(
+    () => lastEditable(log.messages, { selfSession, allowHtml, now }),
+    [log.messages, selfSession, allowHtml, now],
+  );
+  const editLast = (): boolean => {
+    const message = lastEditable(log.messages, { selfSession, allowHtml, now: Date.now() });
+    if (message === null) return false;
+    startEdit(message);
+    return true;
+  };
 
   // The person behind a message while they are connected. Sessions change on every reconnect and
   // history entries have none, so the certificate decides first; a message without one falls back
@@ -282,7 +352,13 @@ function ConversationChat({
         display={display}
         avatarFor={avatarFor}
         linkPreviews={linkPreviews}
-        onReply={blockedReason === null ? setReplyTo : undefined}
+        onReply={blockedReason === null ? startReply : undefined}
+        ownActions={ownActions}
+        onEdit={blockedReason === null ? startEdit : undefined}
+        onDelete={onDeleteMessage}
+        editingId={editing?.message.id ?? null}
+        editShortcutId={blockedReason === null ? (lastOwn?.id ?? null) : null}
+        quoteTargets={quoteTargets}
         listKey={`${String(serverId)}:${JSON.stringify(conversation)}`}
         collapsedIds={blocked.collapsedIds}
         privateLines={privateLines}
@@ -294,10 +370,14 @@ function ConversationChat({
         label={t("composer.label", { name: title })}
         blockedReason={blockedReason}
         linkPreviews={linkPreviews}
-        reply={blockedReason === null ? replyTo : null}
+        reply={blockedReason === null ? (replyTo?.quote ?? null) : null}
         onCancelReply={() => {
           setReplyTo(null);
         }}
+        editing={blockedReason === null ? editing : null}
+        onEndEdit={endEdit}
+        onEditLast={editLast}
+        onDeleteMessage={onDeleteMessage}
       />
     </div>
   );

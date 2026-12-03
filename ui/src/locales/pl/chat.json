@@ -219,6 +219,49 @@
     "replyingTo": "Odpowiadasz",
     "cancel": "Anuluj odpowiedź"
   },
+  "edit": {
+    "tooltip": "Edytuj",
+    "action": "Edytuj wiadomość",
+    "unsupported": "Tej wiadomości nie można edytować.",
+    "editing": "Edytowanie wiadomości",
+    "cancel": "Anuluj edycję",
+    "cancelShort": "Anuluj",
+    "save": "Zapisz zmiany",
+    "saveShort": "Zapisz",
+    "keys": "<esc>Esc</esc>, aby anulować · <enter>Enter</enter>, aby zapisać",
+    "hint": "Naciśnij Enter, aby zapisać, Shift+Enter, aby przejść do nowej linii, a Escape, aby anulować.",
+    "announce": "Wiadomość edytowana",
+    "marker": "(edytowano)",
+    "editedToday": "Edytowano dziś o {{time}}",
+    "editedYesterday": "Edytowano wczoraj o {{time}}",
+    "editedOn": "Edytowano: {{date}}",
+    "mumbleNote": "Osoby korzystające z oryginalnego klienta Mumble nadal widzą pierwszą wersję."
+  },
+  "delete": {
+    "tooltip": "Usuń",
+    "action": "Usuń wiadomość",
+    "title": "Usunąć tę wiadomość?",
+    "lead": "Zniknie u wszystkich, którzy używają Mumcord.",
+    "warning": "To nie pozwala cofnąć wiadomości wszędzie. Osoby korzystające z oryginalnego klienta Mumble ją zachowują, tak samo jak każdy, kto już ją widział.",
+    "cancel": "Anuluj",
+    "confirm": "Usuń",
+    "announce": "Wiadomość usunięta",
+    "placeholder": "Wiadomość usunięta",
+    "failed": "Nie udało się usunąć wiadomości. Spróbuj ponownie."
+  },
+  "pending": {
+    "editNotSent": "Zmiana nie została wysłana.",
+    "editNotSentLabel": "Zmiana nie została wysłana",
+    "notDeleted": "Jeszcze nie usunięto u innych.",
+    "notDeletedLabel": "Jeszcze nie usunięto u innych",
+    "notConnected": "Nie masz połączenia.",
+    "othersSeeOriginal": "Inni nadal widzą pierwotny tekst.",
+    "refused": "Serwer nie zezwolił na tę zmianę.",
+    "expired": "Ta zmiana nie została wysłana na czas. Inni widzą pierwotny tekst.",
+    "discard": "Odrzuć zmianę",
+    "dismiss": "Ukryj",
+    "failed": "Nie udało się. Spróbuj ponownie."
+  },
   "actions": {
     "label": "Zacznij razem",
     "notConnected": "Brak połączenia z serwerem.",
@@ -377,7 +420,8 @@
       "block": "Zablokuj użytkownika {{name}}",
       "deleteHistory": "Usuń historię",
       "deleteHint": "Tylko to urządzenie · {{name}} zachowa swoją kopię"
-    }
+    },
+    "deleted": "Wiadomość usunięta"
   },
   "audio": {
     "card": "Plik audio: {{name}}",

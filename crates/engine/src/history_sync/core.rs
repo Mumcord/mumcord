@@ -1484,6 +1484,10 @@ impl Core {
                         dismissed_previews: Vec::new(),
                         synced_from: Some(holder_name.clone()),
                         file: None,
+                        edited_at: None,
+                        deleted_at: None,
+                        quote_keys: Vec::new(),
+                        pending: None,
                     }
                 })
                 .collect()

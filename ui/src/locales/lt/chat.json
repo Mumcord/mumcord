@@ -219,6 +219,49 @@
     "replyingTo": "Atsakoma",
     "cancel": "Atšaukti atsakymą"
   },
+  "edit": {
+    "tooltip": "Redaguoti",
+    "action": "Redaguoti žinutę",
+    "unsupported": "Šios žinutės redaguoti negalima.",
+    "editing": "Redaguojama žinutė",
+    "cancel": "Atšaukti redagavimą",
+    "cancelShort": "Atšaukti",
+    "save": "Išsaugoti pakeitimus",
+    "saveShort": "Išsaugoti",
+    "keys": "<esc>Esc</esc> – atšaukti · <enter>Enter</enter> – išsaugoti",
+    "hint": "Spausk Enter, kad išsaugotum, Shift+Enter, kad pereitum į naują eilutę, ir Escape, kad atšauktum.",
+    "announce": "Žinutė paredaguota",
+    "marker": "(redaguota)",
+    "editedToday": "Redaguota šiandien {{time}}",
+    "editedYesterday": "Redaguota vakar {{time}}",
+    "editedOn": "Redaguota: {{date}}",
+    "mumbleNote": "Žmonės, naudojantys originalų Mumble klientą, vis dar mato pirmąją versiją."
+  },
+  "delete": {
+    "tooltip": "Ištrinti",
+    "action": "Ištrinti žinutę",
+    "title": "Ištrinti šią žinutę?",
+    "lead": "Ji bus pašalinta visiems, kurie naudoja Mumcord.",
+    "warning": "Taip žinutės visur atsiimti nepavyks. Žmonėms, naudojantiems originalų Mumble klientą, ji lieka, kaip ir visiems, kurie ją jau matė.",
+    "cancel": "Atšaukti",
+    "confirm": "Ištrinti",
+    "announce": "Žinutė ištrinta",
+    "placeholder": "Žinutė ištrinta",
+    "failed": "Nepavyko ištrinti žinutės. Bandyk dar kartą."
+  },
+  "pending": {
+    "editNotSent": "Pakeitimas neišsiųstas.",
+    "editNotSentLabel": "Pakeitimas neišsiųstas",
+    "notDeleted": "Kitiems dar neištrinta.",
+    "notDeletedLabel": "Kitiems dar neištrinta",
+    "notConnected": "Neprisijungta.",
+    "othersSeeOriginal": "Kiti vis dar mato pradinį tekstą.",
+    "refused": "Serveris šio pakeitimo nepriėmė.",
+    "expired": "Šis pakeitimas nebuvo išsiųstas laiku. Kiti mato pradinį tekstą.",
+    "discard": "Atmesti pakeitimą",
+    "dismiss": "Slėpti",
+    "failed": "Nepavyko. Bandyk dar kartą."
+  },
   "actions": {
     "label": "Pradėti kartu",
     "notConnected": "Neprisijungta prie serverio.",
@@ -377,7 +420,8 @@
       "block": "Blokuoti {{name}}",
       "deleteHistory": "Ištrinti istoriją",
       "deleteHint": "Tik šis įrenginys · {{name}} pasilieka savo kopiją"
-    }
+    },
+    "deleted": "Žinutė ištrinta"
   },
   "audio": {
     "card": "Garso failas: {{name}}",

@@ -455,7 +455,7 @@ pub fn frame_len(header: [u8; 4]) -> Result<usize, WireError> {
 
 /// Writes one document of at most [`MAX_FRAME`] bytes; `None` if it does not fit or holds
 /// something Bovnar cannot carry.
-fn document(write: impl FnOnce(&mut Writer) -> bovnar::Result<()>) -> Option<Vec<u8>> {
+pub(crate) fn document(write: impl FnOnce(&mut Writer) -> bovnar::Result<()>) -> Option<Vec<u8>> {
     let mut w = Writer::to_mem(MAX_FRAME, false).ok()?;
     write(&mut w).and_then(|()| w.finish()).ok()?;
     Some(w.get_output().to_vec())
@@ -477,17 +477,17 @@ fn write_deny(w: &mut Writer, why: DenyReason, last: bool) -> bovnar::Result<()>
 
 /// A time in Unix milliseconds. The format has no times before 1970, so a negative one (a
 /// broken clock) is written as 0.
-fn write_time(w: &mut Writer, key: &str, ms: i64) -> bovnar::Result<()> {
+pub(crate) fn write_time(w: &mut Writer, key: &str, ms: i64) -> bovnar::Result<()> {
     w.write_uint(key, u64::try_from(ms).unwrap_or(0), 64, Base::DECIMAL)
 }
 
-fn begin_list(w: &mut Writer, key: &str) -> bovnar::Result<()> {
+pub(crate) fn begin_list(w: &mut Writer, key: &str) -> bovnar::Result<()> {
     w.emit(Event::AssignmentStart, EmitSpec::key(key))?;
     w.begin_array_row()
 }
 
 /// A byte value as a list item; [`Writer::write_octets`] only writes entries.
-fn write_octets_item(w: &mut Writer, value: &[u8]) -> bovnar::Result<()> {
+pub(crate) fn write_octets_item(w: &mut Writer, value: &[u8]) -> bovnar::Result<()> {
     let none = ValueTypeSpec::default();
     w.event(Event::OctetStreamStart, TokenType::Identifier, none, &[])?;
     w.event(Event::Data, TokenType::OctetStream, none, value)?;
@@ -537,7 +537,7 @@ fn write_optional_string(w: &mut Writer, key: &str, value: Option<&str>) -> bovn
 /// `text` as a Bovnar string can hold it: the format has no ASCII control characters other
 /// than tab to carriage return, so the others become `_` (as in a file offer). One byte stays
 /// one byte, so the length limits hold.
-fn carryable(text: &str) -> Cow<'_, str> {
+pub(crate) fn carryable(text: &str) -> Cow<'_, str> {
     let forbidden = |c: char| matches!(c, '\0'..='\u{8}' | '\u{e}'..='\u{1f}' | '\u{7f}');
     if text.contains(forbidden) {
         Cow::Owned(text.replace(forbidden, "_"))
@@ -548,7 +548,17 @@ fn carryable(text: &str) -> Cow<'_, str> {
 
 /// Parses a document after checking its size and nesting, and refuses a higher layout version.
 fn parse(document: &[u8]) -> Result<DomDoc, WireError> {
-    if document.len() > MAX_FRAME {
+    parse_document(document, MAX_FRAME, VERSION)
+}
+
+/// Parses a document of at most `max` bytes whose layout version `v` is at most `version`;
+/// shared with the other features that send Bovnar documents (spec 21 FR-21.25).
+pub(crate) fn parse_document(
+    document: &[u8],
+    max: usize,
+    version: u64,
+) -> Result<DomDoc, WireError> {
+    if document.len() > max {
         return Err(WireError::TooLarge);
     }
     // The document parser reads up to the format's own limit of 255 levels; the reader takes a
@@ -564,9 +574,9 @@ fn parse(document: &[u8]) -> Result<DomDoc, WireError> {
     let doc = DomDoc::parse(document).map_err(|_| WireError::Malformed)?;
     match uint(required(doc.get("v"))?, u64::MAX)? {
         0 => Err(WireError::Malformed),
-        version if version > VERSION => Err(WireError::Version(
-            u32::try_from(version).unwrap_or(u32::MAX),
-        )),
+        found if found > version => {
+            Err(WireError::Version(u32::try_from(found).unwrap_or(u32::MAX)))
+        }
         _ => Ok(doc),
     }
 }
@@ -587,22 +597,22 @@ fn channel(doc: &DomDoc) -> Result<u32, WireError> {
     Ok(uint(required(doc.get("c"))?, u32::MAX.into())? as u32)
 }
 
-fn required(node: Option<DomNode<'_>>) -> Result<DomNode<'_>, WireError> {
+pub(crate) fn required(node: Option<DomNode<'_>>) -> Result<DomNode<'_>, WireError> {
     node.ok_or(WireError::Malformed)
 }
 
 /// An optional entry: `null` is absent, like a missing one.
-fn optional(node: Option<DomNode<'_>>) -> Option<DomNode<'_>> {
+pub(crate) fn optional(node: Option<DomNode<'_>>) -> Option<DomNode<'_>> {
     node.filter(|node| !node.is_null())
 }
 
-fn uint(node: DomNode<'_>, max: u64) -> Result<u64, WireError> {
+pub(crate) fn uint(node: DomNode<'_>, max: u64) -> Result<u64, WireError> {
     node.as_u64()
         .filter(|value| *value <= max)
         .ok_or(WireError::Malformed)
 }
 
-fn time(node: DomNode<'_>) -> Result<i64, WireError> {
+pub(crate) fn time(node: DomNode<'_>) -> Result<i64, WireError> {
     Ok(uint(node, i64::MAX as u64)? as i64)
 }
 
@@ -611,7 +621,7 @@ fn flag(node: DomNode<'_>) -> Result<bool, WireError> {
 }
 
 /// A string of at most `max` bytes; symbols and references are not text here.
-fn text(node: DomNode<'_>, max: usize) -> Result<&str, WireError> {
+pub(crate) fn text(node: DomNode<'_>, max: usize) -> Result<&str, WireError> {
     if node.dom_type() != Some(DomType::String) {
         return Err(WireError::Malformed);
     }
@@ -628,14 +638,17 @@ fn octet_slice(node: DomNode<'_>) -> Result<&[u8], WireError> {
 }
 
 /// A byte value of exactly `N` bytes.
-fn octets<const N: usize>(node: DomNode<'_>) -> Result<[u8; N], WireError> {
+pub(crate) fn octets<const N: usize>(node: DomNode<'_>) -> Result<[u8; N], WireError> {
     octet_slice(node)?
         .try_into()
         .map_err(|_| WireError::Malformed)
 }
 
 /// The items of a list of at most `max` items; a longer one is too large.
-fn list(node: DomNode<'_>, max: usize) -> Result<impl Iterator<Item = DomNode<'_>>, WireError> {
+pub(crate) fn list(
+    node: DomNode<'_>,
+    max: usize,
+) -> Result<impl Iterator<Item = DomNode<'_>>, WireError> {
     // `[..] / [..]` is a table with several rows, not a list.
     if node.dom_type() != Some(DomType::Array) || node.array_dims() > 1 {
         return Err(WireError::Malformed);

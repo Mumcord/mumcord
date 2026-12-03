@@ -320,6 +320,45 @@ export const commands = {
 	sendChannelMessage: (serverId: number, channelId: number, html: string, options?: InvokeOptions) => typedError<ChatMessage, ApiError>(__TAURI_INVOKE("send_channel_message", { serverId, channelId, html }, options)),
 	sendPrivateMessage: (serverId: number, session: number, html: string, options?: InvokeOptions) => typedError<ChatMessage, ApiError>(__TAURI_INVOKE("send_private_message", { serverId, session, html }, options)),
 	/**
+	 *  Replaces the text of an own message (spec 21). `html` is the complete new body: the kept
+	 *  quote block and pictures plus the newly typed text, converted like a new message.
+	 *  `quote_snippet` is the quote text a reply to the version being replaced carries (as
+	 *  `reply.ts` builds it), or `null` if that version has no quotable text. Works on stored
+	 *  messages also while the server is not connected. Text that says the same as before changes
+	 *  nothing and returns the message as it is. Fails with `permissionDenied` for a message that
+	 *  is not the user's own, `invalidInput` for empty text, a deleted message or one sent more
+	 *  than 24 hours ago, `messageTooLarge` above the limits of a new message and `notFound` for
+	 *  an unknown message or one that was not stored (`tmp-` id).
+	 */
+	editMessage: (serverId: number, messageId: string, html: string, quoteSnippet: string | null, options?: InvokeOptions) => typedError<MessageChange, ApiError>(__TAURI_INVOKE("edit_message", { serverId, messageId, html, quoteSnippet }, options)),
+	/**
+	 *  Deletes an own message (spec 21), at any time: its text, pictures and file card are erased
+	 *  here at once and the placeholder stays. `quote_snippet` is the quote text a reply to the
+	 *  message carries, or `null`. Works on stored messages also while the server is not
+	 *  connected. Fails like `edit_message`; a second deletion gives `invalidInput`.
+	 */
+	deleteMessage: (serverId: number, messageId: string, quoteSnippet: string | null, options?: InvokeOptions) => typedError<MessageChange, ApiError>(__TAURI_INVOKE("delete_message", { serverId, messageId, quoteSnippet }, options)),
+	/**
+	 *  "Retry": sends the pending change of a message again (FR-21.34). Fails with `notConnected`
+	 *  while the server is not connected (the change keeps waiting), `notFound` without a pending
+	 *  change and `invalidInput` for an edit that was not sent in time.
+	 */
+	messageChangeRetry: (serverId: number, messageId: string, options?: InvokeOptions) => typedError<MessageChange, ApiError>(__TAURI_INVOKE("message_change_retry", { serverId, messageId }, options)),
+	/**
+	 *  "Discard edit": drops the pending edit of a message, which then shows the text other people
+	 *  still see (FR-21.34); also dismisses an edit that was not sent in time (FR-21.35). Fails
+	 *  with `notFound` without a pending change and `invalidInput` for a pending deletion, which
+	 *  cannot be taken back.
+	 */
+	messageChangeDiscard: (serverId: number, messageId: string, options?: InvokeOptions) => typedError<MessageChange, ApiError>(__TAURI_INVOKE("message_change_discard", { serverId, messageId }, options)),
+	/**
+	 *  The quote key of each quote in `conversation` (lower-case hex), in the order given
+	 *  (FR-21.40). Compare them with the `quoteKeys` of messages: a match is the message a reply
+	 *  quotes, also once its text was edited or deleted. Fails with `notConnected` for a channel
+	 *  while the server is not connected.
+	 */
+	quoteKeys: (serverId: number, conversation: Conversation, quotes: QuoteRef[], options?: InvokeOptions) => typedError<string[], ApiError>(__TAURI_INVOKE("quote_keys", { serverId, conversation, quotes }, options)),
+	/**
 	 *  Asks where to save the image of a `data:` URL and writes it there (the viewer's "Save image",
 	 *  FR-1.56). The data is already in the UI, so nothing is fetched again. Returns false when the
 	 *  user cancelled the save dialog.
@@ -1540,6 +1579,7 @@ export const events = {
 	listenRestoreFailed: makeEvent<ListenRestoreFailed, ListenRestoreFailed>("listen-restore-failed"),
 	listenedChannelsChanged: makeEvent<ListenedChannelsChanged, ListenedChannelsChanged>("listened-channels-changed"),
 	mediaPopoutChanged: makeEvent<MediaPopoutChanged, MediaPopoutChanged>("media-popout-changed"),
+	messageChanged: makeEvent<MessageChanged, MessageChanged>("message-changed"),
 	messageReceived: makeEvent<MessageReceived, MessageReceived>("message-received"),
 	micLevel: makeEvent<MicLevel, MicLevel>("mic-level"),
 	micTestPhaseChanged: makeEvent<MicTestPhaseChanged, MicTestPhaseChanged>("mic-test-phase-changed"),
@@ -2404,6 +2444,26 @@ export type ChatMessage = {
 	syncedFrom: string | null,
 	/**  The file card of a file offer (spec 07); show it instead of the plain `body` line. */
 	file: FileCard | null,
+	/**
+	 *  When the text was last edited (spec 21), RFC 3339; `null` for a message that never was.
+	 *  Show the "(edited)" marker.
+	 */
+	editedAt: string | null,
+	/**
+	 *  When the message was deleted, RFC 3339. The message is then the placeholder "Message
+	 *  deleted": `body` is empty and `file` is `null`.
+	 */
+	deletedAt: string | null,
+	/**
+	 *  Quote keys of earlier versions of the message (lower-case hex, at most 8). A reply whose
+	 *  quote has one of these keys (`quote_keys`) quotes this message (FR-21.40).
+	 */
+	quoteKeys: string[],
+	/**
+	 *  An own change that was not sent yet (FR-21.33). While an edit waits, `body` is the new
+	 *  text.
+	 */
+	pending: PendingChange | null,
 };
 
 /**  Why a chip could not be shared. */
@@ -3524,6 +3584,30 @@ export type MediaPopoutTarget = {
 	plugin: string | null,
 };
 
+/**
+ *  What a change did to a message. Patch the message with this id in place, in every list
+ *  that shows it; a message that is not loaded needs nothing.
+ */
+export type MessageChange = {
+	messageId: string,
+	/**  The text to show: the new text while an edit waits to be sent, empty once deleted. */
+	body: string,
+	editedAt: string | null,
+	deletedAt: string | null,
+	quoteKeys: string[],
+	pending: PendingChange | null,
+};
+
+/**
+ *  A stored message was edited or deleted, or its pending change moved on (spec 21): by the
+ *  user, or by its author on another device. Never notify for it and never count it as unread
+ *  (FR-21.41).
+ */
+export type MessageChanged = {
+	serverId: number,
+	change: MessageChange,
+};
+
 /**  One new message as the UI would announce it. Texts are translated and plain (no HTML). */
 export type MessageNotice = {
 	serverId: number,
@@ -4065,6 +4149,30 @@ export type PasswordUpdate =
 export type PasswordView = { kind: "none" } | { kind: "set"; password: string } | 
 /**  The Join rules are more than a password; they are edited under Permissions. */
 { kind: "custom" };
+
+/**  An own edit or deletion that was not sent yet (spec 21, section 4.6). */
+export type PendingChange = {
+	kind: PendingChangeKind,
+	state: PendingChangeState,
+	/**  Why the server refused the change; `null` unless `state` is `refused`. */
+	error: ErrorCode | null,
+};
+
+/**  What an own change that was not sent yet does. */
+export type PendingChangeKind = "edit" | "delete";
+
+/**  Where an own change that was not sent yet stands. */
+export type PendingChangeState = 
+/**  It waits for the connection to the server and is sent without a click. */
+"waiting" | 
+/**  The server refused it; `error` says why. "Retry" sends it again. */
+"refused" | 
+/**
+ *  An edit that was not sent within 24 hours (FR-21.35): `body` is the original text again.
+ *  Show "This edit was not sent in time. Others see the original text." until the user
+ *  dismisses it with `message_change_discard`.
+ */
+"expired";
 
 /**  What an action on a person produced: the server's answer, or nothing within 5 s (FR-10.59). */
 export type PersonAction = "confirmed" | "unconfirmed";
@@ -5064,6 +5172,15 @@ export type QualityChoice = {
 	fps: ScreenFps,
 	optimize: ScreenOptimize,
 	uploadLimit: ScreenUploadLimit,
+};
+
+/**
+ *  A quote as a reply carries it: the quoted person's name and the quote text exactly as
+ *  `reply.ts` builds it.
+ */
+export type QuoteRef = {
+	name: string,
+	snippet: string,
 };
 
 /**

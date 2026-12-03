@@ -190,7 +190,7 @@ impl Engine {
     }
 
     /// Certificate hash of the identity `server_id` connects with.
-    fn server_identity_hash(&self, server_id: ServerId) -> EngineResult<String> {
+    pub(crate) fn server_identity_hash(&self, server_id: ServerId) -> EngineResult<String> {
         let handle = self.store_handle();
         let store = lock(&handle);
         let server = store

@@ -64,7 +64,7 @@ function BlockDialog({ target }: { target: BlockTarget }) {
         <li>{t("block.data", { name })}</li>
         <li>{t(hasCert ? "block.followsCert" : "block.nameOnly", { name, server })}</li>
       </ul>
-      <p id={warningId} className="block-dialog__warning">
+      <p id={warningId} className="servers-dialog__warning">
         {t("block.warning", { name })}
       </p>
       <div className="servers-dialog__actions">
@@ -73,7 +73,7 @@ function BlockDialog({ target }: { target: BlockTarget }) {
         </button>
         <button
           type="button"
-          className="button block-dialog__confirm"
+          className="button servers-dialog__danger"
           data-testid="block-confirm"
           onClick={confirm}
         >

@@ -215,6 +215,49 @@
     "replyingTo": "In risposta a",
     "cancel": "Annulla risposta"
   },
+  "edit": {
+    "tooltip": "Modifica",
+    "action": "Modifica messaggio",
+    "unsupported": "Questo messaggio non può essere modificato.",
+    "editing": "Modifica del messaggio",
+    "cancel": "Annulla modifica",
+    "cancelShort": "Annulla",
+    "save": "Salva modifiche",
+    "saveShort": "Salva",
+    "keys": "<esc>Esc</esc> per annullare · <enter>Invio</enter> per salvare",
+    "hint": "Premi Invio per salvare, Maiusc+Invio per andare a capo ed Esc per annullare.",
+    "announce": "Messaggio modificato",
+    "marker": "(modificato)",
+    "editedToday": "Modificato oggi alle {{time}}",
+    "editedYesterday": "Modificato ieri alle {{time}}",
+    "editedOn": "Modificato: {{date}}",
+    "mumbleNote": "Chi usa il client Mumble originale vede ancora la prima versione."
+  },
+  "delete": {
+    "tooltip": "Elimina",
+    "action": "Elimina messaggio",
+    "title": "Eliminare questo messaggio?",
+    "lead": "Verrà rimosso per tutti quelli che usano Mumcord.",
+    "warning": "Questo non può ritirare il messaggio ovunque. Chi usa il client Mumble originale lo conserva, così come chiunque lo abbia già visto.",
+    "cancel": "Annulla",
+    "confirm": "Elimina",
+    "announce": "Messaggio eliminato",
+    "placeholder": "Messaggio eliminato",
+    "failed": "Non è stato possibile eliminare il messaggio. Riprova."
+  },
+  "pending": {
+    "editNotSent": "Modifica non inviata.",
+    "editNotSentLabel": "Modifica non inviata",
+    "notDeleted": "Non ancora eliminato per gli altri.",
+    "notDeletedLabel": "Non ancora eliminato per gli altri",
+    "notConnected": "Non sei connesso.",
+    "othersSeeOriginal": "Gli altri vedono ancora il testo originale.",
+    "refused": "Il server non ha consentito questa modifica.",
+    "expired": "Questa modifica non è stata inviata in tempo. Gli altri vedono il testo originale.",
+    "discard": "Scarta modifica",
+    "dismiss": "Nascondi",
+    "failed": "Non ha funzionato. Riprova."
+  },
   "actions": {
     "label": "Avvia insieme",
     "notConnected": "Non connesso al server.",
@@ -369,7 +412,8 @@
       "block": "Blocca {{name}}",
       "deleteHistory": "Elimina cronologia",
       "deleteHint": "Solo questo dispositivo · {{name}} conserva la sua copia"
-    }
+    },
+    "deleted": "Messaggio eliminato"
   },
   "audio": {
     "card": "File audio: {{name}}",

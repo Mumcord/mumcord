@@ -215,6 +215,49 @@
     "replyingTo": "Atbilde",
     "cancel": "Atcelt atbildi"
   },
+  "edit": {
+    "tooltip": "Rediģēt",
+    "action": "Rediģēt ziņu",
+    "unsupported": "Šo ziņu nevar rediģēt.",
+    "editing": "Ziņas rediģēšana",
+    "cancel": "Atcelt rediģēšanu",
+    "cancelShort": "Atcelt",
+    "save": "Saglabāt izmaiņas",
+    "saveShort": "Saglabāt",
+    "keys": "<esc>Esc</esc> – atcelt · <enter>Enter</enter> – saglabāt",
+    "hint": "Nospied Enter, lai saglabātu, Shift+Enter jaunai rindai un Escape, lai atceltu.",
+    "announce": "Ziņa rediģēta",
+    "marker": "(rediģēts)",
+    "editedToday": "Rediģēts šodien {{time}}",
+    "editedYesterday": "Rediģēts vakar {{time}}",
+    "editedOn": "Rediģēts: {{date}}",
+    "mumbleNote": "Cilvēki, kas lieto sākotnējo Mumble klientu, joprojām redz pirmo versiju."
+  },
+  "delete": {
+    "tooltip": "Dzēst",
+    "action": "Dzēst ziņu",
+    "title": "Vai dzēst šo ziņu?",
+    "lead": "Tā tiks noņemta visiem, kas lieto Mumcord.",
+    "warning": "Tas nevar atsaukt ziņu visur. Cilvēkiem, kas lieto sākotnējo Mumble klientu, tā paliek, un paliek arī ikvienam, kas to jau ir redzējis.",
+    "cancel": "Atcelt",
+    "confirm": "Dzēst",
+    "announce": "Ziņa izdzēsta",
+    "placeholder": "Ziņa izdzēsta",
+    "failed": "Ziņu neizdevās izdzēst. Mēģini vēlreiz."
+  },
+  "pending": {
+    "editNotSent": "Labojums nav nosūtīts.",
+    "editNotSentLabel": "Labojums nav nosūtīts",
+    "notDeleted": "Citiem vēl nav izdzēsta.",
+    "notDeletedLabel": "Citiem vēl nav izdzēsta",
+    "notConnected": "Nav savienojuma.",
+    "othersSeeOriginal": "Citi joprojām redz sākotnējo tekstu.",
+    "refused": "Serveris neatļāva šo izmaiņu.",
+    "expired": "Šis labojums netika nosūtīts laikus. Citi redz sākotnējo tekstu.",
+    "discard": "Atmest labojumu",
+    "dismiss": "Paslēpt",
+    "failed": "Tas neizdevās. Mēģini vēlreiz."
+  },
   "actions": {
     "label": "Sākt kopā",
     "notConnected": "Nav savienojuma ar serveri.",
@@ -369,7 +412,8 @@
       "block": "Bloķēt {{name}}",
       "deleteHistory": "Dzēst vēsturi",
       "deleteHint": "Tikai šī ierīce · {{name}} paturēs savu kopiju"
-    }
+    },
+    "deleted": "Ziņa izdzēsta"
   },
   "audio": {
     "card": "Audio fails: {{name}}",

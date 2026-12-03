@@ -211,6 +211,49 @@
     "replyingTo": "Vastad kasutajale",
     "cancel": "Tühista vastus"
   },
+  "edit": {
+    "tooltip": "Muuda",
+    "action": "Muuda sõnumit",
+    "unsupported": "Seda sõnumit ei saa muuta.",
+    "editing": "Sõnumi muutmine",
+    "cancel": "Loobu muutmisest",
+    "cancelShort": "Loobu",
+    "save": "Salvesta muudatused",
+    "saveShort": "Salvesta",
+    "keys": "<esc>Esc</esc> – loobu · <enter>Enter</enter> – salvesta",
+    "hint": "Salvestamiseks vajuta Enter, uue rea jaoks Shift+Enter ja loobumiseks Escape.",
+    "announce": "Sõnum muudetud",
+    "marker": "(muudetud)",
+    "editedToday": "Muudetud täna kell {{time}}",
+    "editedYesterday": "Muudetud eile kell {{time}}",
+    "editedOn": "Muudetud {{date}}",
+    "mumbleNote": "Algse Mumble'i kliendi kasutajad näevad endiselt esimest versiooni."
+  },
+  "delete": {
+    "tooltip": "Kustuta",
+    "action": "Kustuta sõnum",
+    "title": "Kas kustutada see sõnum?",
+    "lead": "See eemaldatakse kõigil, kes kasutavad Mumcordi.",
+    "warning": "See ei saa sõnumit igalt poolt tagasi võtta. Algse Mumble'i kliendi kasutajatele jääb see alles, samuti kõigile, kes on seda juba näinud.",
+    "cancel": "Loobu",
+    "confirm": "Kustuta",
+    "announce": "Sõnum kustutatud",
+    "placeholder": "Sõnum kustutatud",
+    "failed": "Sõnumit ei õnnestunud kustutada. Proovi uuesti."
+  },
+  "pending": {
+    "editNotSent": "Muudatus on saatmata.",
+    "editNotSentLabel": "Muudatus on saatmata",
+    "notDeleted": "Teiste jaoks veel kustutamata.",
+    "notDeletedLabel": "Teiste jaoks veel kustutamata",
+    "notConnected": "Ühendus puudub.",
+    "othersSeeOriginal": "Teised näevad endiselt algset teksti.",
+    "refused": "Server ei lubanud seda muudatust.",
+    "expired": "Seda muudatust ei saadetud õigeks ajaks. Teised näevad algset teksti.",
+    "discard": "Loobu muudatusest",
+    "dismiss": "Peida",
+    "failed": "See ei õnnestunud. Proovi uuesti."
+  },
   "actions": {
     "label": "Alusta koos",
     "notConnected": "Serveriga pole ühendust.",
@@ -361,7 +404,8 @@
       "block": "Blokeeri {{name}}",
       "deleteHistory": "Kustuta vestluslugu",
       "deleteHint": "Ainult see seade · {{name}} säilitab oma koopia"
-    }
+    },
+    "deleted": "Sõnum kustutatud"
   },
   "audio": {
     "card": "Helifail: {{name}}",

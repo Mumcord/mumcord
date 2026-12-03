@@ -211,6 +211,49 @@
     "replyingTo": "Antwort an",
     "cancel": "Antwort abbrechen"
   },
+  "edit": {
+    "tooltip": "Bearbeiten",
+    "action": "Nachricht bearbeiten",
+    "unsupported": "Diese Nachricht kann nicht bearbeitet werden.",
+    "editing": "Nachricht wird bearbeitet",
+    "cancel": "Bearbeiten abbrechen",
+    "cancelShort": "Abbrechen",
+    "save": "Änderungen speichern",
+    "saveShort": "Speichern",
+    "keys": "<esc>Esc</esc> zum Abbrechen · <enter>Enter</enter> zum Speichern",
+    "hint": "Enter speichert, Umschalt+Enter fügt eine neue Zeile ein, Esc bricht ab.",
+    "announce": "Nachricht bearbeitet",
+    "marker": "(bearbeitet)",
+    "editedToday": "Heute um {{time}} bearbeitet",
+    "editedYesterday": "Gestern um {{time}} bearbeitet",
+    "editedOn": "Bearbeitet: {{date}}",
+    "mumbleNote": "Wer den ursprünglichen Mumble-Client nutzt, sieht weiterhin die erste Fassung."
+  },
+  "delete": {
+    "tooltip": "Löschen",
+    "action": "Nachricht löschen",
+    "title": "Diese Nachricht löschen?",
+    "lead": "Sie wird für alle entfernt, die Mumcord nutzen.",
+    "warning": "Damit lässt sich die Nachricht nicht überall zurückholen. Wer den ursprünglichen Mumble-Client nutzt, behält sie, ebenso alle, die sie schon gesehen haben.",
+    "cancel": "Abbrechen",
+    "confirm": "Löschen",
+    "announce": "Nachricht gelöscht",
+    "placeholder": "Nachricht gelöscht",
+    "failed": "Die Nachricht konnte nicht gelöscht werden. Versuche es erneut."
+  },
+  "pending": {
+    "editNotSent": "Bearbeitung nicht gesendet.",
+    "editNotSentLabel": "Bearbeitung nicht gesendet",
+    "notDeleted": "Für andere noch nicht gelöscht.",
+    "notDeletedLabel": "Für andere noch nicht gelöscht",
+    "notConnected": "Du bist nicht verbunden.",
+    "othersSeeOriginal": "Andere sehen weiterhin den ursprünglichen Text.",
+    "refused": "Der Server hat diese Änderung nicht erlaubt.",
+    "expired": "Diese Bearbeitung wurde nicht rechtzeitig gesendet. Andere sehen den ursprünglichen Text.",
+    "discard": "Bearbeitung verwerfen",
+    "dismiss": "Ausblenden",
+    "failed": "Das hat nicht geklappt. Versuche es erneut."
+  },
   "actions": {
     "label": "Gemeinsam starten",
     "notConnected": "Nicht mit dem Server verbunden.",
@@ -361,7 +404,8 @@
       "block": "{{name}} blockieren",
       "deleteHistory": "Verlauf löschen",
       "deleteHint": "Nur dieses Gerät · {{name}} behält die eigene Kopie"
-    }
+    },
+    "deleted": "Nachricht gelöscht"
   },
   "audio": {
     "card": "Audiodatei: {{name}}",

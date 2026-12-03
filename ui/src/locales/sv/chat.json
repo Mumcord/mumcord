@@ -211,6 +211,49 @@
     "replyingTo": "Svarar",
     "cancel": "Avbryt svar"
   },
+  "edit": {
+    "tooltip": "Redigera",
+    "action": "Redigera meddelande",
+    "unsupported": "Det här meddelandet kan inte redigeras.",
+    "editing": "Redigerar meddelande",
+    "cancel": "Avbryt redigering",
+    "cancelShort": "Avbryt",
+    "save": "Spara ändringar",
+    "saveShort": "Spara",
+    "keys": "<esc>Esc</esc> för att avbryta · <enter>Enter</enter> för att spara",
+    "hint": "Tryck på Enter för att spara, Skift+Enter för ny rad och Escape för att avbryta.",
+    "announce": "Meddelandet redigerat",
+    "marker": "(redigerat)",
+    "editedToday": "Redigerat idag kl. {{time}}",
+    "editedYesterday": "Redigerat igår kl. {{time}}",
+    "editedOn": "Redigerat {{date}}",
+    "mumbleNote": "Personer med den ursprungliga Mumble-klienten ser fortfarande den första versionen."
+  },
+  "delete": {
+    "tooltip": "Ta bort",
+    "action": "Ta bort meddelande",
+    "title": "Ta bort det här meddelandet?",
+    "lead": "Det tas bort för alla som använder Mumcord.",
+    "warning": "Det här kan inte ta tillbaka meddelandet överallt. Personer med den ursprungliga Mumble-klienten har kvar det, och det har även alla som redan har sett det.",
+    "cancel": "Avbryt",
+    "confirm": "Ta bort",
+    "announce": "Meddelandet borttaget",
+    "placeholder": "Meddelandet borttaget",
+    "failed": "Meddelandet kunde inte tas bort. Försök igen."
+  },
+  "pending": {
+    "editNotSent": "Redigeringen har inte skickats.",
+    "editNotSentLabel": "Redigeringen har inte skickats",
+    "notDeleted": "Inte borttaget för andra än.",
+    "notDeletedLabel": "Inte borttaget för andra än",
+    "notConnected": "Du är inte ansluten.",
+    "othersSeeOriginal": "Andra ser fortfarande den ursprungliga texten.",
+    "refused": "Servern tillät inte den här ändringen.",
+    "expired": "Den här redigeringen skickades inte i tid. Andra ser den ursprungliga texten.",
+    "discard": "Släng redigeringen",
+    "dismiss": "Dölj",
+    "failed": "Det fungerade inte. Försök igen."
+  },
   "actions": {
     "label": "Starta tillsammans",
     "notConnected": "Inte ansluten till servern.",
@@ -361,7 +404,8 @@
       "block": "Blockera {{name}}",
       "deleteHistory": "Ta bort historik",
       "deleteHint": "Bara den här enheten · {{name}} behåller sin kopia"
-    }
+    },
+    "deleted": "Meddelandet borttaget"
   },
   "audio": {
     "card": "Ljudfil: {{name}}",

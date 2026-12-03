@@ -1,7 +1,9 @@
 //! Reference keys in the local history (spec 16 FR-16.24, section 7): the store keeps the key
-//! of every channel message so a reference finds its message through an index. The key is
-//! defined here in the engine, so the store gets the function from here, and the rows from
-//! before the key existed are filled in the background after start-up.
+//! of every message so a reference finds its message through an index. The key is defined
+//! here in the engine, so the store gets the function from here, and the rows from before the
+//! key existed are filled in the background after start-up. Private messages have a key too,
+//! with a fixed conversation part, so they can be edited and deleted (spec 21 FR-21.11);
+//! history sync itself only ever asks for the messages of a channel.
 
 use std::sync::Mutex;
 use std::time::Duration;
@@ -18,16 +20,17 @@ const FILL_BATCH: u32 = 200;
 /// many small writes instead of one long burst (spec 12 write rules).
 const FILL_PAUSE: Duration = Duration::from_millis(250);
 
-/// The key function the store calls for every channel message it writes. The key does not
-/// cover the send time (FR-16.24), so the time stays empty.
+/// The key function the store calls for every message it writes, with the channel key or the
+/// fixed part of private chats. The key does not cover the send time (FR-16.24), so the time
+/// stays empty.
 pub(crate) fn store_ref_key(
-    channel_key: &str,
+    conversation_part: &str,
     sender_name: &str,
     sender_cert_hash: Option<&str>,
     body: &str,
 ) -> [u8; 16] {
     hash::ref_key(&Content {
-        channel: channel_key,
+        channel: conversation_part,
         sender_name,
         sender_cert_hash,
         sent_at: 0,
@@ -41,7 +44,7 @@ fn fill_batch(store: &Mutex<Store>) -> mumcord_store::Result<usize> {
 }
 
 impl Engine {
-    /// Gives the channel messages stored before the update their reference key, in small
+    /// Gives the messages stored before the update their reference key, in small
     /// batches with pauses. Runs once after start-up and ends when no row is left; an error
     /// ends it too, and the next start picks up where it stopped.
     pub(crate) fn start_ref_key_fill(&self) {

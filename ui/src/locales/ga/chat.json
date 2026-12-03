@@ -223,6 +223,49 @@
     "replyingTo": "Ag freagairt",
     "cancel": "Cealaigh an freagra"
   },
+  "edit": {
+    "tooltip": "Cuir in eagar",
+    "action": "Cuir an teachtaireacht in eagar",
+    "unsupported": "Ní féidir an teachtaireacht seo a chur in eagar.",
+    "editing": "Teachtaireacht á cur in eagar",
+    "cancel": "Cealaigh an eagarthóireacht",
+    "cancelShort": "Cealaigh",
+    "save": "Sábháil na hathruithe",
+    "saveShort": "Sábháil",
+    "keys": "<esc>Esc</esc> chun cealú · <enter>Enter</enter> chun sábháil",
+    "hint": "Brúigh Enter chun sábháil, Shift+Enter le haghaidh líne nua agus Escape chun cealú.",
+    "announce": "Cuireadh an teachtaireacht in eagar",
+    "marker": "(curtha in eagar)",
+    "editedToday": "Curtha in eagar inniu ag {{time}}",
+    "editedYesterday": "Curtha in eagar inné ag {{time}}",
+    "editedOn": "Curtha in eagar: {{date}}",
+    "mumbleNote": "Feiceann daoine ar an gcliant Mumble bunaidh an chéad leagan fós."
+  },
+  "delete": {
+    "tooltip": "Scrios",
+    "action": "Scrios an teachtaireacht",
+    "title": "An bhfuil fonn ort an teachtaireacht seo a scriosadh?",
+    "lead": "Bainfear í do gach duine a úsáideann Mumcord.",
+    "warning": "Ní féidir an teachtaireacht a tharraingt siar i ngach áit leis seo. Coinníonn daoine ar an gcliant Mumble bunaidh í, agus coinníonn aon duine a chonaic cheana í freisin.",
+    "cancel": "Cealaigh",
+    "confirm": "Scrios",
+    "announce": "Scriosadh an teachtaireacht",
+    "placeholder": "Scriosadh an teachtaireacht",
+    "failed": "Níorbh fhéidir an teachtaireacht a scriosadh. Bain triail eile as."
+  },
+  "pending": {
+    "editNotSent": "Níor seoladh an t-eagar.",
+    "editNotSentLabel": "Níor seoladh an t-eagar",
+    "notDeleted": "Níor scriosadh do dhaoine eile fós í.",
+    "notDeletedLabel": "Níor scriosadh do dhaoine eile fós í",
+    "notConnected": "Níl tú ceangailte.",
+    "othersSeeOriginal": "Feiceann daoine eile an buntéacs fós.",
+    "refused": "Níor cheadaigh an freastalaí an t-athrú seo.",
+    "expired": "Níor seoladh an t-eagar seo in am. Feiceann daoine eile an buntéacs.",
+    "discard": "Caith an t-eagar i leataobh",
+    "dismiss": "Ruaig",
+    "failed": "Níor oibrigh sé sin. Bain triail eile as."
+  },
   "actions": {
     "label": "Tosaigh le chéile",
     "notConnected": "Níl ceangal leis an bhfreastalaí.",
@@ -385,7 +428,8 @@
       "block": "Bac {{name}}",
       "deleteHistory": "Scrios an stair",
       "deleteHint": "An gléas seo amháin · coinníonn {{name}} a chóip féin"
-    }
+    },
+    "deleted": "Scriosadh an teachtaireacht"
   },
   "audio": {
     "card": "Comhad fuaime: {{name}}",

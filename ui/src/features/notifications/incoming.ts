@@ -14,7 +14,15 @@ import {
 import { conversationKey, isMention } from "../chat";
 import { isBlocked } from "../blocking/blockedStore";
 import { recordIncoming } from "./centreSources";
-import { bumpCount, markMention, markSeen, noticeKey, showToast } from "./notificationStore";
+import { removeItems } from "./centreStore";
+import {
+  bumpCount,
+  forgetMessage,
+  markMention,
+  markSeen,
+  noticeKey,
+  showToast,
+} from "./notificationStore";
 import { hasImage, plainPreview } from "./preview";
 
 export interface IncomingContext {
@@ -93,13 +101,34 @@ export async function handleIncoming(
   // Disturb (Q1.5).
   recordIncoming(message, serverId, onScreen);
   const key = noticeKey(serverId, conversationKey(conversation));
-  const count = bumpCount(key);
+  const count = bumpCount(key, message.id);
+  chats.set(key, { serverId, conversation });
+  const deciding = decidingKey(serverId, message.id);
+  deletedMeanwhile.set(deciding, false);
+  try {
+    await decide(message, serverId, context, { key, count, onScreen });
+  } finally {
+    deletedMeanwhile.delete(deciding);
+  }
+}
+
+/** Asks the engine how to notify and shows the toast, unless the message is deleted meanwhile. */
+async function decide(
+  message: ChatMessage,
+  serverId: number,
+  context: IncomingContext,
+  { key, count, onScreen }: { key: string; count: number; onScreen: boolean },
+): Promise<void> {
+  const { conversation } = message;
+  // Deleted while the settings or the engine were asked: its text is not shown any more
+  // (FR-21.38).
+  const gone = () => deletedMeanwhile.get(decidingKey(serverId, message.id)) === true;
   // A mention notifies like a private message: the setting decides how, the chat does not matter.
   // The ping (engine, in `notifyMessage`) follows the mention itself; only the highlighting of
   // the notification follows the "Notify when mentioned" switch.
   const mention = isMention(message, serverId);
   const mentioned = mention && (await mentionNotifications());
-  if (mentioned && !onScreen) markMention(key);
+  if (mentioned && !onScreen && !gone()) markMention(key, message.id);
   const texts = noticeTexts(
     message,
     count,
@@ -123,9 +152,51 @@ export async function handleIncoming(
     console.error("Deciding about a message notification failed", error);
     outcome = onScreen ? "none" : "toast";
   }
+  if (gone()) {
+    if (outcome === "desktop") withdrawSystemNotification(serverId, conversation);
+    return;
+  }
   if (outcome === "toast") {
-    showToast({ key, serverId, conversation, title: texts.summary, text: texts.body });
+    showToast({
+      key,
+      serverId,
+      conversation,
+      title: texts.summary,
+      text: texts.body,
+      messageId: message.id,
+    });
   } else if (outcome === "none" && onScreen) {
     markSeen(key);
   }
+}
+
+/** Messages whose notification is being decided, and whether they were deleted meanwhile. */
+const deletedMeanwhile = new Map<string, boolean>();
+
+function decidingKey(serverId: number, messageId: string): string {
+  return `${String(serverId)}/${messageId}`;
+}
+/** The chat behind each notice key, to withdraw its system notification. */
+const chats = new Map<string, { serverId: number; conversation: Conversation }>();
+
+function withdrawSystemNotification(serverId: number, conversation: Conversation): void {
+  getApi()
+    .notificationDismiss(serverId, conversation)
+    .catch((error: unknown) => {
+      console.error("Withdrawing a desktop notification failed", error);
+    });
+}
+
+/**
+ * A message was deleted (FR-21.38, FR-21.41): every copy of its text in the notifications goes.
+ * Its toast and its notification centre entry are removed, it no longer counts for its chat, and
+ * the system notification of its chat is withdrawn when it is the one showing this message.
+ */
+export function handleDeleted(serverId: number, messageId: string): void {
+  const deciding = decidingKey(serverId, messageId);
+  if (deletedMeanwhile.has(deciding)) deletedMeanwhile.set(deciding, true);
+  removeItems((item) => "messageId" in item && item.messageId === messageId);
+  const key = forgetMessage(messageId);
+  const chat = key === null ? undefined : chats.get(key);
+  if (chat !== undefined) withdrawSystemNotification(chat.serverId, chat.conversation);
 }

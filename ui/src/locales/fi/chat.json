@@ -211,6 +211,49 @@
     "replyingTo": "Vastaat käyttäjälle",
     "cancel": "Peruuta vastaus"
   },
+  "edit": {
+    "tooltip": "Muokkaa",
+    "action": "Muokkaa viestiä",
+    "unsupported": "Tätä viestiä ei voi muokata.",
+    "editing": "Muokataan viestiä",
+    "cancel": "Peruuta muokkaus",
+    "cancelShort": "Peruuta",
+    "save": "Tallenna muutokset",
+    "saveShort": "Tallenna",
+    "keys": "<esc>Esc</esc> peruuttaa · <enter>Enter</enter> tallentaa",
+    "hint": "Tallenna painamalla Enter, uusi rivi Shift+Enterillä ja peruuta Escillä.",
+    "announce": "Viestiä muokattu",
+    "marker": "(muokattu)",
+    "editedToday": "Muokattu tänään klo {{time}}",
+    "editedYesterday": "Muokattu eilen klo {{time}}",
+    "editedOn": "Muokattu {{date}}",
+    "mumbleNote": "Alkuperäistä Mumble-asiakasohjelmaa käyttävät näkevät yhä ensimmäisen version."
+  },
+  "delete": {
+    "tooltip": "Poista",
+    "action": "Poista viesti",
+    "title": "Poistetaanko tämä viesti?",
+    "lead": "Se poistetaan kaikilta, jotka käyttävät Mumcordia.",
+    "warning": "Tämä ei voi vetää viestiä takaisin kaikkialta. Alkuperäistä Mumble-asiakasohjelmaa käyttäville se jää, samoin kaikille, jotka ovat jo nähneet sen.",
+    "cancel": "Peruuta",
+    "confirm": "Poista",
+    "announce": "Viesti poistettu",
+    "placeholder": "Viesti poistettu",
+    "failed": "Viestiä ei voitu poistaa. Yritä uudelleen."
+  },
+  "pending": {
+    "editNotSent": "Muokkausta ei lähetetty.",
+    "editNotSentLabel": "Muokkausta ei lähetetty",
+    "notDeleted": "Ei vielä poistettu muilta.",
+    "notDeletedLabel": "Ei vielä poistettu muilta",
+    "notConnected": "Et ole yhteydessä.",
+    "othersSeeOriginal": "Muut näkevät yhä alkuperäisen tekstin.",
+    "refused": "Palvelin ei sallinut tätä muutosta.",
+    "expired": "Tätä muokkausta ei lähetetty ajoissa. Muut näkevät alkuperäisen tekstin.",
+    "discard": "Hylkää muokkaus",
+    "dismiss": "Piilota",
+    "failed": "Se ei onnistunut. Yritä uudelleen."
+  },
   "actions": {
     "label": "Aloita yhdessä",
     "notConnected": "Ei yhteyttä palvelimeen.",
@@ -361,7 +404,8 @@
       "block": "Estä {{name}}",
       "deleteHistory": "Poista historia",
       "deleteHint": "Vain tämä laite · {{name}} säilyttää oman kopionsa"
-    }
+    },
+    "deleted": "Viesti poistettu"
   },
   "audio": {
     "card": "Äänitiedosto: {{name}}",

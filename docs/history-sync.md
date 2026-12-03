@@ -273,6 +273,92 @@ gives more than plugin data does:
 rows from before 0.11.0 are filled in the background in small batches, and on demand for the
 range a `get` asks about.
 
+## Change notices: edited and deleted messages (spec 21, phase A)
+
+A client that edits or deletes an own message tells the other Mumcord clients with a
+**change notice**. Code: `crates/engine/src/msgedit/` (`wire.rs` the format, `send.rs` whom it
+goes to, `receive.rs` the checks). This section is the contract for other implementations
+(mumbot, MB-21.1 and MB-21.2).
+
+### Transport
+
+- Mumble plugin data with the data id `mumcord.msgedit`.
+- Sent **only** to sessions whose hello announced the feature `msgedit`, never broadcast and
+  never as a chat text. Receivers of a channel notice: the sessions that are in that channel
+  or listen to it. Receivers of a private notice: every session with the partner's
+  certificate (a partner without a certificate: that one session). In both cases also the
+  author's other sessions with the same certificate.
+- There is no acknowledgement. A notice handed to the server counts as sent, also when
+  nobody was there to read it.
+- A sender sends at most one notice per 2 seconds with a burst of 10 and queues the rest.
+  Receivers enforce the same limit per sender (per certificate, or per session for a sender
+  without one) and count a notice with its first packet.
+
+### Packet
+
+Every packet is one line of JSON, a line feed (`0x0A`) and a slice of the notice document:
+
+    {"v":1,"r":<document id>,"i":<slice index>,"last":<bool>}\n<slice bytes>
+
+- `v`: packet version, `1`. A higher `v` is dropped; `0` is malformed. Unknown entries in the
+  line are ignored.
+- `r`: any number that tells the sender's documents apart. `i`: 0, 1, 2 … in order. `last`:
+  true on the final slice. A document that fits is one packet with `i` 0 and `last` true.
+- A packet is at most 1000 bytes (the server's plugin-data limit); a slice is at most 900
+  bytes. A document is at most 11264 bytes (8 KiB body + 2048 bytes channel key + 1024), so
+  at most 13 slices.
+- A sender has one document on its way per receiver at a time. A slice with `i` 0 starts a
+  new document and drops an unfinished one; a slice that does not continue the sender's
+  document (wrong `r`, skipped `i`, too many bytes) is refused together with the document.
+
+### Document
+
+The reassembled bytes are one Bovnar document. Its size is checked before it is parsed.
+
+| Entry | Type                              | Meaning                                                                                                                                                                                                  |
+| ----- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v`   | unsigned integer                  | Layout version, `1`. A higher one is dropped                                                                                                                                                             |
+| `t`   | string                            | `"edit"` or `"del"`. Any other kind is dropped                                                                                                                                                           |
+| `c`   | string, at most 2048 bytes        | Channel key as in FR-16.24 (the channel path below the root, joined with `/`). Absent for a private chat                                                                                                 |
+| `m`   | set `{k, ts}`                     | The message as **originally sent**: `k` 16 bytes, the reference key of FR-16.24; `ts` the author's send time in Unix ms. For a private chat the conversation part of the key is the fixed text `private` |
+| `now` | unsigned integer                  | The author's clock in Unix ms when the notice is sent                                                                                                                                                    |
+| `at`  | unsigned integer                  | When the change was made, Unix ms                                                                                                                                                                        |
+| `rev` | unsigned integer                  | Revision, starting at 1 and rising by one with every edit; at most 100 for an edit. A deletion carries the last revision plus one                                                                        |
+| `b`   | string, at most 8192 bytes        | Edit only: the complete new body as Mumble HTML, with every inline picture written as its reference `data-mumcord-image="…"` (the form of "Images as hash references"), never as data                    |
+| `qk`  | list of 16-byte values, at most 8 | Quote keys of the earlier versions (FR-21.40). May be absent                                                                                                                                             |
+
+Entries a receiver does not know are ignored. A document that fails any check is dropped as
+a whole.
+
+### What a receiver does
+
+1. Plugin data from a blocked person never reaches this code.
+2. **Sender check.** Look the message up by the conversation, `m.k` (compared with the key
+   of the text as originally sent, also on a message that was edited since) and the time
+   `own clock − (now − m.ts)`, within 5 seconds; of several the nearest, on a tie the older.
+   The notice is carried out only when the certificate hash the **server** reports for the
+   sending session equals the certificate hash stored for the author of that message. For a
+   message written without a certificate it must come from the very session that sent the
+   message on the current connection; once that session left, nobody can change it. A
+   private notice is looked up in the chat with the sender (from the user's own other
+   device: among the user's own private messages).
+3. An edit is refused when the message is older than 24 hours plus 5 minutes, when `rev` is
+   0 or above 100, when the change is not newer than the applied one (higher `rev` wins, on a
+   tie the later `at`, on a further tie the larger reference key of the new text), when the
+   message is deleted, when the sanitized body is empty or above 8 KiB, or when it would add
+   or remove a picture, a full-size picture marker or a file card (an edit changes the text
+   only). The body is sanitized like an incoming chat message; the pictures are restored
+   from the receiver's own copy of the message.
+4. A deletion has no time limit and is final: the text, pictures, file card and dismissed
+   previews are erased at once and the row stays as the placeholder.
+5. A notice for a message the receiver does not hold is not an error. In phase A it has no
+   effect; phase B adds the deletion marker and the change log.
+6. Everything refused is counted (`Engine::message_change_refusals`) and nothing else: never
+   shown, never logged with text, names, certificate hashes or references.
+
+A change never notifies, never raises an unread count and never re-triggers a mention. The
+deletion of a message that still counted as unread lowers the count.
+
 ## Compatibility
 
 - Older Mumcord requesters never answer `chal`: they get no history from answerers with

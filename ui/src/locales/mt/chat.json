@@ -223,6 +223,49 @@
     "replyingTo": "Qed twieġeb lil",
     "cancel": "Ikkanċella t-tweġiba"
   },
+  "edit": {
+    "tooltip": "Editja",
+    "action": "Editja l-messaġġ",
+    "unsupported": "Dan il-messaġġ ma jistax jiġi editjat.",
+    "editing": "Qed teditja l-messaġġ",
+    "cancel": "Ikkanċella l-editjar",
+    "cancelShort": "Ikkanċella",
+    "save": "Issejvja l-bidliet",
+    "saveShort": "Issejvja",
+    "keys": "<esc>Esc</esc> biex tikkanċella · <enter>Enter</enter> biex tissejvja",
+    "hint": "Agħfas Enter biex tissejvja, Shift+Enter għal linja ġdida u Escape biex tikkanċella.",
+    "announce": "Il-messaġġ ġie editjat",
+    "marker": "(editjat)",
+    "editedToday": "Editjat illum fil-{{time}}",
+    "editedYesterday": "Editjat ilbieraħ fil-{{time}}",
+    "editedOn": "Editjat: {{date}}",
+    "mumbleNote": "Min juża l-klijent oriġinali ta' Mumble għadu jara l-ewwel verżjoni."
+  },
+  "delete": {
+    "tooltip": "Ħassar",
+    "action": "Ħassar il-messaġġ",
+    "title": "Tħassar dan il-messaġġ?",
+    "lead": "Se jitneħħa għal kull min juża Mumcord.",
+    "warning": "Dan ma jistax jieħu l-messaġġ lura kullimkien. Min juża l-klijent oriġinali ta' Mumble iżommu, u hekk ukoll kull min diġà rah.",
+    "cancel": "Ikkanċella",
+    "confirm": "Ħassar",
+    "announce": "Il-messaġġ tħassar",
+    "placeholder": "Il-messaġġ tħassar",
+    "failed": "Il-messaġġ ma setax jitħassar. Erġa' pprova."
+  },
+  "pending": {
+    "editNotSent": "Il-bidla ma ntbagħtitx.",
+    "editNotSentLabel": "Il-bidla ma ntbagħtitx",
+    "notDeleted": "Għadu ma tħassarx għall-oħrajn.",
+    "notDeletedLabel": "Għadu ma tħassarx għall-oħrajn",
+    "notConnected": "M'intix konness.",
+    "othersSeeOriginal": "L-oħrajn għadhom jaraw it-test oriġinali.",
+    "refused": "Is-server ma ppermettiex din il-bidla.",
+    "expired": "Din il-bidla ma ntbagħtitx fil-ħin. L-oħrajn jaraw it-test oriġinali.",
+    "discard": "Armi l-bidla",
+    "dismiss": "Aħbi",
+    "failed": "Dan ma ħadimx. Erġa' pprova."
+  },
   "actions": {
     "label": "Ibda flimkien",
     "notConnected": "Mhux konness mas-server.",
@@ -385,7 +428,8 @@
       "block": "Imblokka {{name}}",
       "deleteHistory": "Ħassar l-istorja",
       "deleteHint": "Dan l-apparat biss · {{name}} iżomm il-kopja tiegħu"
-    }
+    },
+    "deleted": "Il-messaġġ tħassar"
   },
   "audio": {
     "card": "Fajl tal-awdjo: {{name}}",

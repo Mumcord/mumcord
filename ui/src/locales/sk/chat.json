@@ -219,6 +219,49 @@
     "replyingTo": "Odpoveď pre",
     "cancel": "Zrušiť odpoveď"
   },
+  "edit": {
+    "tooltip": "Upraviť",
+    "action": "Upraviť správu",
+    "unsupported": "Túto správu nemožno upraviť.",
+    "editing": "Úprava správy",
+    "cancel": "Zrušiť úpravu",
+    "cancelShort": "Zrušiť",
+    "save": "Uložiť zmeny",
+    "saveShort": "Uložiť",
+    "keys": "<esc>Esc</esc> zruší · <enter>Enter</enter> uloží",
+    "hint": "Enter uloží, Shift+Enter vloží nový riadok a Escape úpravu zruší.",
+    "announce": "Správa upravená",
+    "marker": "(upravené)",
+    "editedToday": "Upravené dnes o {{time}}",
+    "editedYesterday": "Upravené včera o {{time}}",
+    "editedOn": "Upravené {{date}}",
+    "mumbleNote": "Ľudia s pôvodným klientom Mumble stále vidia prvú verziu."
+  },
+  "delete": {
+    "tooltip": "Odstrániť",
+    "action": "Odstrániť správu",
+    "title": "Odstrániť túto správu?",
+    "lead": "Odstráni sa všetkým, ktorí používajú Mumcord.",
+    "warning": "Správu tým nemožno vziať späť všade. Ľuďom s pôvodným klientom Mumble zostane a zostane aj každému, kto ju už videl.",
+    "cancel": "Zrušiť",
+    "confirm": "Odstrániť",
+    "announce": "Správa odstránená",
+    "placeholder": "Správa odstránená",
+    "failed": "Správu sa nepodarilo odstrániť. Skús to znova."
+  },
+  "pending": {
+    "editNotSent": "Úprava nebola odoslaná.",
+    "editNotSentLabel": "Úprava nebola odoslaná",
+    "notDeleted": "U ostatných zatiaľ nie je odstránená.",
+    "notDeletedLabel": "U ostatných zatiaľ nie je odstránená",
+    "notConnected": "Nemáš pripojenie.",
+    "othersSeeOriginal": "Ostatní stále vidia pôvodný text.",
+    "refused": "Server túto zmenu nepovolil.",
+    "expired": "Túto úpravu sa nepodarilo odoslať včas. Ostatní vidia pôvodný text.",
+    "discard": "Zahodiť úpravu",
+    "dismiss": "Zavrieť",
+    "failed": "Nepodarilo sa. Skús to znova."
+  },
   "actions": {
     "label": "Začať spolu",
     "notConnected": "Nemáš pripojenie k serveru.",
@@ -377,7 +420,8 @@
       "block": "Zablokovať používateľa {{name}}",
       "deleteHistory": "Odstrániť históriu",
       "deleteHint": "Iba toto zariadenie · {{name}} si ponechá svoju kópiu"
-    }
+    },
+    "deleted": "Správa odstránená"
   },
   "audio": {
     "card": "Zvukový súbor: {{name}}",

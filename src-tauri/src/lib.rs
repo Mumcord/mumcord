@@ -183,6 +183,11 @@ fn specta_builder() -> Builder<tauri::Wry> {
             pm_overview::pm_conversation_unmute,
             chat::send_channel_message,
             chat::send_private_message,
+            chat::edit_message,
+            chat::delete_message,
+            chat::message_change_retry,
+            chat::message_change_discard,
+            chat::quote_keys,
             chat::save_image,
             chat::copy_image,
             chat::save_text,
@@ -523,6 +528,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             blocking::BlockedUsersChanged,
             pm_overview::PmConversationPrefsChanged,
             chat::MessageReceived,
+            chat::MessageChanged,
             history::HistorySynced,
             history::HistorySyncStatus,
             history::HistoryImageStatus,
@@ -1195,6 +1201,11 @@ fn emit_engine_event(
         EngineEvent::MessageReceived(message) => chat::MessageReceived {
             server_id,
             message: (*message).into(),
+        }
+        .emit(app),
+        EngineEvent::MessageChanged { server_id, change } => chat::MessageChanged {
+            server_id: commands::types::to_api_server_id(server_id),
+            change: change.into(),
         }
         .emit(app),
         EngineEvent::UnreadChanged(unread) => follow::UnreadChanged {

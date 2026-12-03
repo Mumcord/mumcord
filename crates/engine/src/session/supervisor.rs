@@ -121,6 +121,7 @@ impl Inner {
             crate::mumcord::on_disconnect(&self.mumcord, server_id);
             crate::plugins::on_disconnect(self.events.plugins(), server_id);
             crate::pm_rules::on_disconnect(&self.pm_requests, server_id);
+            self.message_changes.on_disconnect(server_id);
             crate::history_sync::on_disconnect(&self.history_sync, server_id);
             self.history_images.reset(server_id);
             crate::banlist::on_disconnect(&self.ban_lists, server_id);

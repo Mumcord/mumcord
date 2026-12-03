@@ -207,6 +207,49 @@
     "replyingTo": "jangtaH:",
     "cancel": "jang yIqIl"
   },
+  "edit": {
+    "tooltip": "yIchoH",
+    "action": "QIn yIchoH",
+    "unsupported": "QInvam choHlaHbe'lu'.",
+    "editing": "QIn choHlu'taH",
+    "cancel": "choHghach yIqIl",
+    "cancelShort": "yIqIl",
+    "save": "choHmey yIpol",
+    "saveShort": "yIpol",
+    "keys": "bIqIlmeH <esc>Esc</esc> · bIpolmeH <enter>Enter</enter>",
+    "hint": "bIpolmeH Enter yI'uy; mu'tlhegh chu'vaD Shift+Enter yI'uy; bIqIlmeH Escape yI'uy.",
+    "announce": "QIn choHlu'pu'",
+    "marker": "(choHlu'pu')",
+    "editedToday": "DaHjaj {{time}} choHlu'pu'",
+    "editedYesterday": "wa'Hu' {{time}} choHlu'pu'",
+    "editedOn": "{{date}} choHlu'pu'",
+    "mumbleNote": "Mumble ghun wa'DIch lo'bogh ghotpu'vaD QIn wa'DIch 'anglu'taH."
+  },
+  "delete": {
+    "tooltip": "yIteq",
+    "action": "QIn yIteq",
+    "title": "QInvam Dateq'a'?",
+    "lead": "Mumcord lo'bogh Hoch ghotvaD teqlu'.",
+    "warning": "Hoch DaqDaq QIn nge'laHbe'lu'. QIn lupol Mumble ghun wa'DIch lo'bogh ghotpu'; QIn pol je QIn leghpu'bogh Hoch ghot.",
+    "cancel": "yIqIl",
+    "confirm": "yIteq",
+    "announce": "QIn teqlu'pu'",
+    "placeholder": "QIn teqlu'pu'",
+    "failed": "QIn teqlaHbe'lu'. yInIDqa'."
+  },
+  "pending": {
+    "editNotSent": "choHghach ngeHlu'be'.",
+    "editNotSentLabel": "choHghach ngeHlu'be'",
+    "notDeleted": "latlhpu'vaD wej teqlu'.",
+    "notDeletedLabel": "latlhpu'vaD wej teqlu'",
+    "notConnected": "bIrarbe'.",
+    "othersSeeOriginal": "ghItlh wa'DIch luleghtaH latlhpu'.",
+    "refused": "choHvam chaw'be' jabwI'.",
+    "expired": "paSmo' choHghachvam ngeHlu'be'. ghItlh wa'DIch lulegh latlhpu'.",
+    "discard": "choHghach yIlon",
+    "dismiss": "yISo'",
+    "failed": "Qapbe'. yInIDqa'."
+  },
   "actions": {
     "label": "tay' yItagh",
     "notConnected": "jabwI'Daq rarlu'be'.",
@@ -353,7 +396,8 @@
       "block": "{{name}} yIbot",
       "deleteHistory": "qun yIteq",
       "deleteHint": "De'wI'vam neH · QInmeyDaj pol {{name}}"
-    }
+    },
+    "deleted": "QIn teqlu'pu'"
   },
   "audio": {
     "card": "wab ta: {{name}}",

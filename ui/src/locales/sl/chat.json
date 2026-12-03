@@ -219,6 +219,49 @@
     "replyingTo": "Odgovor za",
     "cancel": "Prekliči odgovor"
   },
+  "edit": {
+    "tooltip": "Uredi",
+    "action": "Uredi sporočilo",
+    "unsupported": "Tega sporočila ni mogoče urediti.",
+    "editing": "Urejanje sporočila",
+    "cancel": "Prekliči urejanje",
+    "cancelShort": "Prekliči",
+    "save": "Shrani spremembe",
+    "saveShort": "Shrani",
+    "keys": "<esc>Esc</esc> za preklic · <enter>Enter</enter> za shranjevanje",
+    "hint": "Pritisni Enter za shranjevanje, Shift+Enter za novo vrstico in Escape za preklic.",
+    "announce": "Sporočilo je urejeno",
+    "marker": "(urejeno)",
+    "editedToday": "Urejeno danes ob {{time}}",
+    "editedYesterday": "Urejeno včeraj ob {{time}}",
+    "editedOn": "Urejeno: {{date}}",
+    "mumbleNote": "Ljudje z izvirnim odjemalcem Mumble še vedno vidijo prvo različico."
+  },
+  "delete": {
+    "tooltip": "Izbriši",
+    "action": "Izbriši sporočilo",
+    "title": "Želiš izbrisati to sporočilo?",
+    "lead": "Odstranjeno bo za vse, ki uporabljajo Mumcord.",
+    "warning": "S tem sporočila ni mogoče vzeti nazaj povsod. Ljudem z izvirnim odjemalcem Mumble ostane, prav tako vsakomur, ki ga je že videl.",
+    "cancel": "Prekliči",
+    "confirm": "Izbriši",
+    "announce": "Sporočilo je izbrisano",
+    "placeholder": "Sporočilo je izbrisano",
+    "failed": "Sporočila ni bilo mogoče izbrisati. Poskusi znova."
+  },
+  "pending": {
+    "editNotSent": "Sprememba ni poslana.",
+    "editNotSentLabel": "Sprememba ni poslana",
+    "notDeleted": "Za druge še ni izbrisano.",
+    "notDeletedLabel": "Za druge še ni izbrisano",
+    "notConnected": "Nisi povezan.",
+    "othersSeeOriginal": "Drugi še vedno vidijo izvirno besedilo.",
+    "refused": "Strežnik ni dovolil te spremembe.",
+    "expired": "Ta sprememba ni bila poslana pravočasno. Drugi vidijo izvirno besedilo.",
+    "discard": "Zavrzi spremembo",
+    "dismiss": "Skrij",
+    "failed": "To ni uspelo. Poskusi znova."
+  },
   "actions": {
     "label": "Začni skupaj",
     "notConnected": "Ni povezave s strežnikom.",
@@ -377,7 +420,8 @@
       "block": "Blokiraj uporabnika {{name}}",
       "deleteHistory": "Izbriši zgodovino",
       "deleteHint": "Samo ta naprava · {{name}} obdrži svojo kopijo"
-    }
+    },
+    "deleted": "Sporočilo je izbrisano"
   },
   "audio": {
     "card": "Zvočna datoteka: {{name}}",

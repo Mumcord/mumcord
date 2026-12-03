@@ -211,6 +211,49 @@
     "replyingTo": "Antwoord aan",
     "cancel": "Antwoord annuleren"
   },
+  "edit": {
+    "tooltip": "Bewerken",
+    "action": "Bericht bewerken",
+    "unsupported": "Dit bericht kan niet worden bewerkt.",
+    "editing": "Bericht bewerken",
+    "cancel": "Bewerken annuleren",
+    "cancelShort": "Annuleren",
+    "save": "Wijzigingen opslaan",
+    "saveShort": "Opslaan",
+    "keys": "<esc>Esc</esc> om te annuleren · <enter>Enter</enter> om op te slaan",
+    "hint": "Druk op Enter om op te slaan, op Shift+Enter voor een nieuwe regel en op Escape om te annuleren.",
+    "announce": "Bericht bewerkt",
+    "marker": "(bewerkt)",
+    "editedToday": "Vandaag om {{time}} bewerkt",
+    "editedYesterday": "Gisteren om {{time}} bewerkt",
+    "editedOn": "Bewerkt: {{date}}",
+    "mumbleNote": "Mensen met de oorspronkelijke Mumble-client zien nog steeds de eerste versie."
+  },
+  "delete": {
+    "tooltip": "Verwijderen",
+    "action": "Bericht verwijderen",
+    "title": "Dit bericht verwijderen?",
+    "lead": "Het wordt verwijderd voor iedereen die Mumcord gebruikt.",
+    "warning": "Hiermee kun je het bericht niet overal terughalen. Mensen met de oorspronkelijke Mumble-client houden het, net als iedereen die het al heeft gezien.",
+    "cancel": "Annuleren",
+    "confirm": "Verwijderen",
+    "announce": "Bericht verwijderd",
+    "placeholder": "Bericht verwijderd",
+    "failed": "Het bericht kon niet worden verwijderd. Probeer het opnieuw."
+  },
+  "pending": {
+    "editNotSent": "Bewerking niet verzonden.",
+    "editNotSentLabel": "Bewerking niet verzonden",
+    "notDeleted": "Nog niet verwijderd voor anderen.",
+    "notDeletedLabel": "Nog niet verwijderd voor anderen",
+    "notConnected": "Je bent niet verbonden.",
+    "othersSeeOriginal": "Anderen zien nog steeds de oorspronkelijke tekst.",
+    "refused": "De server heeft deze wijziging niet toegestaan.",
+    "expired": "Deze bewerking is niet op tijd verzonden. Anderen zien de oorspronkelijke tekst.",
+    "discard": "Bewerking weggooien",
+    "dismiss": "Verbergen",
+    "failed": "Dat is niet gelukt. Probeer het opnieuw."
+  },
   "actions": {
     "label": "Samen starten",
     "notConnected": "Niet verbonden met de server.",
@@ -361,7 +404,8 @@
       "block": "{{name}} blokkeren",
       "deleteHistory": "Geschiedenis verwijderen",
       "deleteHint": "Alleen dit apparaat · {{name}} houdt een eigen kopie"
-    }
+    },
+    "deleted": "Bericht verwijderd"
   },
   "audio": {
     "card": "Audiobestand: {{name}}",

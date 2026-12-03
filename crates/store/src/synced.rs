@@ -98,6 +98,8 @@ impl Store {
     }
 
     /// The newest `limit` messages of a conversation sent in `[from, to)`, oldest first.
+    /// History sync reads what it holds and shares through this and the two queries below; a
+    /// deleted message's placeholder is left out of all three, so it is never offered to others.
     pub fn messages_between(
         &self,
         server: ServerId,
@@ -114,7 +116,7 @@ impl Store {
                         sent_at, body
                  FROM chat_message
                  WHERE server_id = ?1 AND conversation_kind = ?2 AND conversation_key = ?3
-                   AND sent_at >= ?4 AND sent_at < ?5
+                   AND sent_at >= ?4 AND sent_at < ?5 AND deleted_at IS NULL
                  ORDER BY sent_at DESC, id DESC
                  LIMIT ?6)
              ORDER BY sent_at, id",
@@ -143,7 +145,7 @@ impl Store {
                     sent_at, body
              FROM chat_message
              WHERE server_id = ?1 AND conversation_kind = ?2 AND conversation_key = ?3
-               AND sent_at >= ?4 AND sent_at < ?5
+               AND sent_at >= ?4 AND sent_at < ?5 AND deleted_at IS NULL
              ORDER BY sent_at, id
              LIMIT ?6",
         )?;
@@ -230,7 +232,7 @@ impl Store {
         let (count, oldest, newest): (i64, Option<i64>, Option<i64>) = self.conn.query_row(
             "SELECT COUNT(*), MIN(sent_at), MAX(sent_at) FROM chat_message
              WHERE server_id = ?1 AND conversation_kind = ?2 AND conversation_key = ?3
-               AND sent_at >= ?4 AND sent_at < ?5",
+               AND sent_at >= ?4 AND sent_at < ?5 AND deleted_at IS NULL",
             params![server, kind, key, from, to],
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )?;

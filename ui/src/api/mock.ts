@@ -50,6 +50,7 @@ import type {
   DenialKind,
   Right,
   ChatMessage,
+  MessageChange,
   ConnectionState,
   ConnectionStats,
   LatencyEstimate,
@@ -1040,6 +1041,10 @@ function demoHistory(): ChatMessage[] {
     body,
     dismissedPreviews: [],
     syncedFrom: null,
+    editedAt: null,
+    deletedAt: null,
+    quoteKeys: [],
+    pending: null,
     file: null,
   }));
 }
@@ -1572,9 +1577,14 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   const messageSounds: ("message" | "mention")[] = [];
   const rejoinOffers = new Map<number, string[]>();
   // History per server id, keyed by conversation.
+  // `?mockEdits`: the Lobby of the first server ends with an edited message, a deleted one with a
+  // reply to it, an edit and a deletion that were not sent yet, for trying and photographing
+  // spec 21.
+  const mockEdits = new URLSearchParams(window.location.search).has("mockEdits");
+  const seededLobby = [...(demo ? demoHistory() : []), ...(mockEdits ? demoChanges() : [])];
   const history = new Map<number, Map<string, ChatMessage[]>>(
-    demo
-      ? [[1, new Map([[conversationKey({ kind: "channel", channelId: 1 }), demoHistory()]])]]
+    seededLobby.length > 0
+      ? [[1, new Map([[conversationKey({ kind: "channel", channelId: 1 }), seededLobby]])]]
       : [],
   );
   // When "Clear history" last ran (issue #119): per server and channel, per server, or for all.
@@ -2400,10 +2410,256 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       body: html,
       dismissedPreviews: [],
       syncedFrom: null,
+      editedAt: null,
+      deletedAt: null,
+      quoteKeys: [],
+      pending: null,
       file: null,
     };
     store(message);
     return message;
+  }
+
+  // Edited and deleted messages (spec 21), in memory: a change of a stored own message is
+  // carried out at once while the server is connected and waits as a pending change otherwise.
+  const EDIT_LIMIT_MS = 24 * 60 * 60 * 1000;
+  /** The text other people still see, per message with a pending edit. */
+  const pendingOriginals = new Map<string, string>();
+  // What "Discard edit" brings back for the unsent edit of `demoChanges`.
+  if (mockEdits) {
+    pendingOriginals.set("demo-edit-waiting", "Evening! Did anyone look into the crahs yet?");
+  }
+
+  /** The states of spec 21 after the demo history: see `mockEdits`. */
+  function demoChanges(): ChatMessage[] {
+    const lobby: Conversation = { kind: "channel", channelId: 1 };
+    const secret = "Test login for the build box is zoe / correct-horse-7";
+    const line = (
+      id: string,
+      session: number,
+      name: string,
+      body: string,
+      secondsAgo: number,
+      change: Partial<ChatMessage> = {},
+    ): ChatMessage => ({
+      id: `demo-edit-${id}`,
+      conversation: lobby,
+      senderName: name,
+      senderCertHash: `${name.toLowerCase()}hash`,
+      senderSession: session,
+      own: session === SELF_SESSION,
+      sentAt: new Date(Date.now() - secondsAgo * 1000).toISOString(),
+      body,
+      dismissedPreviews: [],
+      syncedFrom: null,
+      editedAt: null,
+      deletedAt: null,
+      quoteKeys: [],
+      pending: null,
+      file: null,
+      ...change,
+    });
+    const soon = (secondsAgo: number) => new Date(Date.now() - secondsAgo * 1000).toISOString();
+    return [
+      line(
+        "edited",
+        2,
+        demo ? "Maya" : "Anna",
+        "Raid moves to Thursday 8 PM, not Wednesday.",
+        100,
+        {
+          editedAt: soon(80),
+        },
+      ),
+      line("deleted", SELF_SESSION, "Zoe", "", 70, {
+        deletedAt: soon(40),
+        quoteKeys: [mockQuoteKey(lobby, "Zoe", secret)],
+      }),
+      line(
+        "reply",
+        demo ? 5 : 4,
+        demo ? "Jonas" : "Carla",
+        `<blockquote><b>Zoe</b>: ${secret}</blockquote>Got it, thanks. I'll change it after the test.`,
+        60,
+      ),
+      line("own", SELF_SESSION, "Zoe", "I'll bring the snacks.", 50),
+      line(
+        "waiting",
+        SELF_SESSION,
+        "Zoe",
+        "Evening! Did anyone look into the crash from last night yet?",
+        30,
+        { pending: { kind: "edit", state: "waiting", error: null } },
+      ),
+      line("removing", SELF_SESSION, "Zoe", "", 20, {
+        deletedAt: soon(10),
+        pending: { kind: "delete", state: "waiting", error: null },
+      }),
+    ];
+  }
+
+  /** A stand-in for the engine's quote key: 32 hex characters, the same for the same input. */
+  function mockQuoteKey(conversation: Conversation, name: string, snippet: string): string {
+    const part =
+      conversation.kind === "channel" ? `channel:${String(conversation.channelId)}` : "private";
+    const input = `${part}\0${name}\0${snippet}`;
+    let key = "";
+    for (let round = 0; key.length < 32; round += 1) {
+      let hash = 0x811c9dc5 ^ round;
+      for (let index = 0; index < input.length; index += 1) {
+        hash = Math.imul(hash ^ input.charCodeAt(index), 0x01000193);
+      }
+      key += (hash >>> 0).toString(16).padStart(8, "0");
+    }
+    return key;
+  }
+
+  function findStoredMessage(messageId: string): ChatMessage {
+    for (const conversations of history.values()) {
+      for (const messages of conversations.values()) {
+        const message = messages.find((m) => m.id === messageId);
+        if (message) return message;
+      }
+    }
+    return fail("notFound", "unknown message");
+  }
+
+  function requireOwnMessage(messageId: string): ChatMessage {
+    const message = findStoredMessage(messageId);
+    if (!message.own || message.senderCertHash === null) {
+      fail("permissionDenied", "only own messages can be changed");
+    }
+    return message;
+  }
+
+  /** Replaces a stored message (never changed in place: the UI may hold the old object). */
+  function changeMessage(serverId: number, next: ChatMessage, announce = true): MessageChange {
+    for (const conversations of history.values()) {
+      for (const [key, messages] of conversations) {
+        if (messages.some((m) => m.id === next.id)) {
+          conversations.set(
+            key,
+            messages.map((m) => (m.id === next.id ? next : m)),
+          );
+        }
+      }
+    }
+    const change: MessageChange = {
+      messageId: next.id,
+      body: next.body,
+      editedAt: next.editedAt,
+      deletedAt: next.deletedAt,
+      quoteKeys: next.quoteKeys,
+      pending: next.pending,
+    };
+    if (announce) emit("messageChanged", { serverId, change });
+    return change;
+  }
+
+  function withQuoteKey(message: ChatMessage, quoteSnippet: string | null): string[] {
+    if (quoteSnippet === null) return message.quoteKeys;
+    const key = mockQuoteKey(message.conversation, message.senderName, quoteSnippet);
+    return message.quoteKeys.includes(key)
+      ? message.quoteKeys
+      : [...message.quoteKeys, key].slice(-8);
+  }
+
+  function editMessage(
+    serverId: number,
+    messageId: string,
+    html: string,
+    quoteSnippet: string | null,
+  ): MessageChange {
+    const message = requireOwnMessage(messageId);
+    if (html.trim() === "") fail("invalidInput", "empty message");
+    if (message.deletedAt !== null) fail("invalidInput", "the message is deleted");
+    if (Date.now() - Date.parse(message.sentAt) >= EDIT_LIMIT_MS) {
+      fail("invalidInput", "the message is too old to edit");
+    }
+    if (html === message.body) return changeMessage(serverId, message, false);
+    if (changesGoOut(serverId)) {
+      currentServerId = serverId;
+      checkSize(html);
+      return changeMessage(serverId, {
+        ...message,
+        body: html,
+        editedAt: new Date().toISOString(),
+        quoteKeys: withQuoteKey(message, quoteSnippet),
+      });
+    }
+    const original = pendingOriginals.get(messageId) ?? message.body;
+    if (html === original) {
+      pendingOriginals.delete(messageId);
+      return changeMessage(serverId, { ...message, body: original, pending: null });
+    }
+    pendingOriginals.set(messageId, original);
+    return changeMessage(serverId, {
+      ...message,
+      body: html,
+      pending: { kind: "edit", state: "waiting", error: null },
+    });
+  }
+
+  function deleteMessage(
+    serverId: number,
+    messageId: string,
+    quoteSnippet: string | null,
+  ): MessageChange {
+    const message = requireOwnMessage(messageId);
+    if (message.deletedAt !== null) fail("invalidInput", "the message is deleted");
+    pendingOriginals.delete(messageId);
+    return changeMessage(serverId, {
+      ...message,
+      body: "",
+      file: null,
+      dismissedPreviews: [],
+      deletedAt: new Date().toISOString(),
+      quoteKeys: withQuoteKey(message, quoteSnippet),
+      pending: changesGoOut(serverId) ? null : { kind: "delete", state: "waiting", error: null },
+    });
+  }
+
+  function retryMessageChange(serverId: number, messageId: string): MessageChange {
+    const message = requireOwnMessage(messageId);
+    if (message.pending === null) fail("notFound", "no pending change");
+    if (message.pending.state === "expired") {
+      fail("invalidInput", "the message is too old to edit");
+    }
+    if (!changesGoOut(serverId)) fail("notConnected", "not connected");
+    return sendPendingChange(serverId, message);
+  }
+
+  /** Whether a change reaches the others now; otherwise it is kept as pending. */
+  function changesGoOut(serverId: number): boolean {
+    return sessions.get(serverId)?.state.state === "connected";
+  }
+
+  function sendPendingChange(serverId: number, message: ChatMessage): MessageChange {
+    pendingOriginals.delete(message.id);
+    return changeMessage(serverId, {
+      ...message,
+      editedAt: message.pending?.kind === "edit" ? new Date().toISOString() : message.editedAt,
+      pending: null,
+    });
+  }
+
+  /** Like the engine once the connection is back: waiting changes go out without a click. */
+  function sendWaitingChanges(serverId: number): void {
+    const waiting = [...(history.get(serverId)?.values() ?? [])]
+      .flat()
+      .filter((message) => message.pending?.state === "waiting");
+    for (const message of waiting) sendPendingChange(serverId, message);
+  }
+
+  function discardMessageChange(serverId: number, messageId: string): MessageChange {
+    const message = requireOwnMessage(messageId);
+    if (message.pending === null) fail("notFound", "no pending change");
+    if (message.pending.kind === "delete") {
+      fail("invalidInput", "a pending deletion cannot be discarded");
+    }
+    const original = pendingOriginals.get(messageId) ?? message.body;
+    pendingOriginals.delete(messageId);
+    return changeMessage(serverId, { ...message, body: original, pending: null });
   }
 
   // Import from the official Mumble client (issue #66).
@@ -3497,6 +3753,16 @@ export function createMockApi(options: MockOptions = {}): MockApi {
           : { kind: "private", certHash: user.certHash };
       return Promise.resolve(sendMessage(conversation, html));
     },
+    editMessage: (serverId, messageId, html, quoteSnippet) =>
+      Promise.resolve(editMessage(serverId, messageId, html, quoteSnippet)),
+    deleteMessage: (serverId, messageId, quoteSnippet) =>
+      Promise.resolve(deleteMessage(serverId, messageId, quoteSnippet)),
+    messageChangeRetry: (serverId, messageId) =>
+      Promise.resolve(retryMessageChange(serverId, messageId)),
+    messageChangeDiscard: (serverId, messageId) =>
+      Promise.resolve(discardMessageChange(serverId, messageId)),
+    quoteKeys: (_serverId, conversation, quotes) =>
+      Promise.resolve(quotes.map((q) => mockQuoteKey(conversation, q.name, q.snippet))),
 
     // follow
     channelFollow: (serverId, channelId) => {
@@ -3785,6 +4051,10 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         body: line.body,
         dismissedPreviews: [],
         syncedFrom: offer?.holderName ?? null,
+        editedAt: null,
+        deletedAt: null,
+        quoteKeys: [],
+        pending: null,
         file: null,
       }));
       messages.sort((a, b) => Date.parse(a.sentAt) - Date.parse(b.sentAt));
@@ -5156,6 +5426,10 @@ export function createMockApi(options: MockOptions = {}): MockApi {
           body,
           dismissedPreviews: [],
           syncedFrom: null,
+          editedAt: null,
+          deletedAt: null,
+          quoteKeys: [],
+          pending: null,
           file: null,
         })),
         receivedAt: new Date().toISOString(),
@@ -5181,6 +5455,10 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         body,
         dismissedPreviews: [],
         syncedFrom: null,
+        editedAt: null,
+        deletedAt: null,
+        quoteKeys: [],
+        pending: null,
         file: file ?? null,
       };
       if (blocked && conversation.kind !== "channel") return message;
@@ -5216,6 +5494,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       const snap = requireSnapshot();
       setState({ state: "connected", serverId: snap.serverId });
       emit("serverSynced", { snapshot: snap });
+      sendWaitingChanges(snap.serverId);
     },
     setWhisperKeysUnavailable: (unavailable) => {
       whisperKeysUnavailable = unavailable;
