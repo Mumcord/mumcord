@@ -1,0 +1,267 @@
+{
+  "progress": "Adım {{current}} / {{total}}",
+  "loadFailed": "Kurulum yüklenemedi.",
+  "recommended": "Önerilen",
+  "tipLabel": "Hakkında: {{name}}",
+  "errors": {
+    "generic": "Bir şeyler ters gitti. Lütfen tekrar dene.",
+    "secureStorageUnavailable": "Mumcord sisteminin güvenli depolamasına ulaşamıyor. Anahtarlığının veya parola yöneticinin kilidini aç ve tekrar dene.",
+    "saveFailed": "Ayarların kaydedilemedi. Lütfen tekrar dene."
+  },
+  "nav": {
+    "getStarted": "Haydi başlayalım",
+    "finishSetup": "Kurulumu bitir",
+    "startMumcord": "Mumcord'u başlat",
+    "finish": "Bitir",
+    "skip": "Şimdilik atla",
+    "enterKey": "Enter",
+    "enterHint": "devam etmek için"
+  },
+  "rail": {
+    "label": "Kurulum adımları",
+    "appName": "Mumcord",
+    "setup": "Kurulum",
+    "custom": "Özel",
+    "done": "(tamamlandı)",
+    "progress": "Kurulum ilerlemesi",
+    "later": "Buradaki her şey daha sonra Ayarlar'dan değiştirilebilir."
+  },
+  "steps": {
+    "welcome": "Hoş geldin",
+    "import": "Mumble'dan içe aktar",
+    "identity": "Kimlik",
+    "voice": "Ses",
+    "setupStyle": "Kurulum tarzı",
+    "privateMessages": "Özel mesajlar",
+    "notifications": "Bildirimler",
+    "connections": "Bağlantılar",
+    "features": "Özellikler",
+    "appearance": "Görünüm",
+    "startup": "Başlangıç ve güncellemeler",
+    "summary": "Her şey hazır"
+  },
+  "welcome": {
+    "title": "Kendi yerin gibi hissettiren",
+    "titleAccent": "sesli sohbet.",
+    "subtitle": "Mumcord, Mumble dilini konuşur; bu yüzden her Mumble sunucusuyla çalışır ve üstüne modern bir sohbet ekler. Haydi onu istediğin gibi ayarlayalım. Yaklaşık iki dakika sürer.",
+    "voice": {
+      "title": "Kristal netliğinde ses",
+      "text": "Gürültü bastırması yerleşik, düşük gecikmeli ses."
+    },
+    "servers": {
+      "title": "Her Mumble sunucusuyla çalışır",
+      "text": "Hesap yok, kayıt yok. Zaten kullandığın sunuculara katıl."
+    },
+    "private": {
+      "title": "Tasarımı gereği gizli",
+      "text": "Telemetri yok. Mumcord'un sakladıkları bilgisayarında kalır."
+    }
+  },
+  "identity": {
+    "title": "Mumble'da kimsin?",
+    "intro": "Kimliğin, sunucuların seni tanımasını sağlar. Yeni bir tane oluştur ya da zaten kullandığını getir.",
+    "legend": "Kimliğin",
+    "create": "Yeni kimlik oluştur",
+    "createText": "Kimliğin, Mumble sunucularında kim olduğunu kanıtlayan bir sertifikadır. Kayıtlı adını ve yetkilerini korur; böylece her katıldığında aynı kişi olursun.",
+    "import": "Mevcut bir kimliği içe aktar",
+    "name": "Varsayılan görünen ad",
+    "nameHint": "Seni henüz tanımayan sunucularda kullanılır. Sunucu başına değiştirebilirsin.",
+    "chooseFile": "Dosya seç…",
+    "noFile": "Dosya seçilmedi",
+    "chosenFile": "Seçilen dosya: {{file}}",
+    "password": "Dosya parolası",
+    "passwordHint": "Parola bu bilgisayarda kalır ve hiçbir yere gönderilmez.",
+    "existing": "Kullanılan kimlik: {{name}}.",
+    "backup": "Daha sonra Ayarlar'dan yedekle. Yedek, kimliğini yeni bir bilgisayarda geri yüklemeni sağlar.",
+    "nameRequired": "Lütfen bir ad gir.",
+    "fileRequired": "Lütfen bir kimlik dosyası seç (.p12 veya .pfx).",
+    "fileType": "Kimlik dosyası",
+    "importInvalid": "Dosya açılamadı. Parolayı ve dosyanın bir .p12 veya .pfx kimlik dosyası olduğunu kontrol et.",
+    "importNotFound": "Dosya bulunamadı. Lütfen yeniden seç.",
+    "importIo": "Dosya okunamadı. Lütfen yeniden seç.",
+    "pickFailed": "Dosya seçici açılamadı.",
+    "importWrongPassword": "Parola doğru değil. Kontrol et ve tekrar dene."
+  },
+  "mic": {
+    "input": "Mikrofon",
+    "output": "Hoparlör veya kulaklık",
+    "systemDefault": "Sistem varsayılanı",
+    "defaultVia": "Sistem varsayılanı ({{backend}})",
+    "level": "Mikrofon düzeyi",
+    "idle": "Test'e bas, bir şey söyle ve kendi sesini geri duy.",
+    "recording": "Şimdi konuş…",
+    "playing": "Sesin geri çalınıyor…",
+    "devicesFailed": "Ses cihazların listelenemedi. Devam edip onları daha sonra Ayarlar'dan seçebilirsin.",
+    "testFailed": "Test başlatılamadı. Mikrofonun bağlı olduğunu kontrol et.",
+    "test": "Kendini dinle",
+    "stop": "Durdur"
+  },
+  "voice": {
+    "title": "Ses iyi mi?",
+    "subtitle": "Cihazlarını seç ve bir şey söyle. Konuşurken çubuk hareket etmeli.",
+    "talkLegend": "Nasıl konuşmak istersin?",
+    "voiceActivationDesc": "Konuştuğunda mikrofonun açılır. Basılı tutacak veya basacak bir şey yok.",
+    "pushToTalkDesc": "Gürültülü odalar için en iyisi. Tuşu sen seçersin.",
+    "sensitivity": "Hassasiyet",
+    "changeLater": "Bunların hepsini daha sonra Ayarlar → Ses bölümünden değiştirebilirsin."
+  },
+  "style": {
+    "title": "Ne kadarını paylaşmak istersin?",
+    "subtitle": "Bir başlangıç noktası seç. Her seçimi son ekranda yeniden görür ve orada değiştirebilirsin.",
+    "legend": "Kurulum tarzı",
+    "everythingOn": {
+      "title": "Her şey açık",
+      "subtitle": "Tüm özellikler",
+      "p1": "Başkaları ne oynadığını ve dinlediğini görür",
+      "p2": "IP adresin doğrudan bağlandığın kişilere görünür",
+      "p3": "Herkes sana mesaj gönderebilir; bağlantılar ve resimler web'den yüklenir",
+      "p4": "Katman, geçmiş eşitleme ve tam boyutlu resimler açık"
+    },
+    "balanced": {
+      "title": "Dengeli",
+      "subtitle": "Gizlilik ile rahatlık arasında",
+      "p1": "Yalnızca arkadaşların ve kanalındaki kişiler sana mesaj gönderebilir",
+      "p2": "Doğrudan bağlantı, yedek olarak aktarıcı",
+      "p3": "Bağlantı önizlemeleri ve tam boyutlu resimler açık",
+      "p4": "Ne oynadığın ve dinlediğin gizli kalır"
+    },
+    "maximumPrivacy": {
+      "title": "En yüksek gizlilik",
+      "subtitle": "Mümkün olduğunca az paylaş",
+      "p1": "İstisnasız yalnızca arkadaşların sana mesaj gönderebilir",
+      "p2": "IP adresin gizli; her şey aktarıcı üzerinden gider",
+      "p3": "Dış içerik yok, geçmiş eşitleme yok, paylaşım yok",
+      "p4": "Güncellemeler yalnızca bildirir; ne yaptığın hakkında hiçbir şey paylaşılmaz"
+    },
+    "custom": {
+      "title": "Özel",
+      "subtitle": "Her seçimi tek tek geç",
+      "p1": "Her adımı kendin geç",
+      "p2": "Her ayarın ne yaptığını ve kimin gördüğünü gör",
+      "p3": "Ne istediğini biliyorsan en iyisi"
+    },
+    "presetSelected": "{{preset}} seçildi: ayrıntılı gizlilik adımlarını atlıyorsun. Her birini geçmek için Özel'i seç.",
+    "customSelected": "Özel seçildi: sonraki adımlar her seçimi tek tek geçer."
+  },
+  "pm": {
+    "title": "Sana kimler mesaj gönderebilir?",
+    "subtitle": "Özel mesajlar bire bir sohbetlerdir. Kanal sohbeti bu seçimden etkilenmez.",
+    "local": "Filtreleme bilgisayarında yapılır. Gönderenlere bildirilmez. Daha sonra sunucu başına farklı bir kural ayarlayabilirsin."
+  },
+  "notifications": {
+    "title": "Mumcord sana nasıl haber versin?",
+    "subtitle": "Her tür haberin sana nasıl ulaşacağını seç. Daha sonra Ayarlar → Bildirimler bölümünden değiştirebilirsin."
+  },
+  "connections": {
+    "title": "Bağlantılar ve içerik",
+    "subtitle": "Bazı özellikler seni doğrudan diğer Mumcord kullanıcılarına bağlar, bazı sohbet içerikleri de başka web sitelerinden yüklenir. Senin için uygun olanı seç.",
+    "chatContent": "Sohbet içeriği",
+    "sharing": "Mumcord kullanıcılarıyla paylaşım"
+  },
+  "features": {
+    "title": "Kendine göre ayarla",
+    "subtitle": "İstediğin ek özellikleri aç. Her biri kimin neyi görebileceğini söyler.",
+    "seenByMumcordUsers": "Aynı sunucudaki Mumcord kullanıcılarına görünür.",
+    "onlyYou": "Yalnızca sen görürsün.",
+    "ingameOverlayAlt": "Kimin konuştuğunu gösteren oyun içi katman örneği"
+  },
+  "appearance": {
+    "title": "Görünümünü seç",
+    "subtitle": "Pencere sen seçtikçe güncellenir. Ayarlar'da daha fazla tema ve kendi temaların var."
+  },
+  "startup": {
+    "title": "Başlangıç ve güncellemeler",
+    "subtitle": "Mumcord'un nasıl başladığı ve yeni sürümlerle ilgili ne yaptığı.",
+    "linkHandler": "mumble:// bağlantılarını Mumcord ile aç",
+    "linkHandlerHint": "Bir web sitesindeki sunucu bağlantısına tıklamak onu burada açar.",
+    "linkHandlerActive": "Mumcord zaten mumble:// bağlantılarını açıyor.",
+    "linkHandlerFailed": "Mumcord mumble:// bağlantılarını açacak şekilde ayarlanamadı. Ayarlar'dan tekrar deneyebilirsin.",
+    "autostartFailed": "Mumcord oturum açtığında başlayacak şekilde ayarlanamadı. Ayarlar'dan tekrar deneyebilirsin."
+  },
+  "summary": {
+    "title": "Her şey hazır",
+    "titleNamed": "Her şey hazır, {{name}}",
+    "subtitle": "Seçtiklerin burada. Başlamadan önce değiştirmek için herhangi bir karttaki Düzenle'yi kullan.",
+    "on": "açık",
+    "off": "kapalı",
+    "unavailable": "burada kullanılamıyor",
+    "editShort": "Düzenle",
+    "edit": "Düzenle: {{card}}",
+    "cards": {
+      "identity": "Kimlik",
+      "voice": "Ses",
+      "privateMessages": "Özel mesajlar",
+      "notifications": "Bildirimler",
+      "connections": "Bağlantılar",
+      "chatContent": "Sohbet içeriği",
+      "features": "Özellikler",
+      "appearance": "Görünüm",
+      "startup": "Başlangıç",
+      "updates": "Güncellemeler"
+    },
+    "identityDetail": "Sistem anahtarlığına kaydedildi",
+    "voiceDetail": "Gürültü bastırma: {{noise}}",
+    "pmDetail": "Kanalım: {{channel}} · kabul edilen sohbetler: {{accepted}} · istekler: {{requests}}",
+    "notificationsTitle": "Yeni mesajlar: {{mode}}",
+    "notificationsDetail": "Etkinlik bildirimleri: {{total}} bildirimden {{on}} tanesi açık",
+    "contentTitle": "Bağlantı önizlemeleri: {{previews}}",
+    "contentDetail": "Tam boyutlu resimler: {{images}} · geçmiş eşitleme: {{sync}}",
+    "featuresTitle": "Oyun içi katman: {{overlay}}",
+    "featuresDetail": "Sistemin Rahatsız etme ayarını izle: {{dnd}} · şimdi çalıyor: {{playing}} · şimdi oynuyor: {{gaming}} · etkinlik geçmişi: {{history}}",
+    "effectsDetail": "Görsel efektler: {{effects}}",
+    "startupTitle": "Oturum açılışında başlat: {{login}}",
+    "startupDetail": "Küçültülmüş başlat: {{minimized}} · mumble:// bağlantıları: {{links}}",
+    "updates": {
+      "auto": "Otomatik indir",
+      "notify": "Yalnızca bildir",
+      "off": "Kapalı"
+    },
+    "updatesDetail": "Güncellemeler yüklenmeden önce her zaman denetlenir ve doğrulanır.",
+    "backup": "{{name}} kimliğin sistem anahtarlığına kaydedildi. Kayıtlı adını asla kaybetmemek için onu Ayarlar → Kimlik bölümünden yedekle.",
+    "nextServer": "Sıradaki: ilk sunucunu ekle",
+    "rerunNote": "Yalnızca değiştirdiğin değerler kaydedilir."
+  },
+  "rerun": {
+    "title": "Kurulum sihirbazı",
+    "note": "Kurulumu yeniden çalıştırıyorsun. Kimliğin değişmez.",
+    "manageIdentities": "Kimlikleri yönet",
+    "discardTitle": "Değişiklikler atılsın mı?",
+    "discardBody": "Bitirmeden önce değiştirdiğin hiçbir şey kaydedilmez. Şimdi iptal edersen her şey olduğu gibi kalır.",
+    "discardKeep": "Düzenlemeye devam et",
+    "discardConfirm": "Değişiklikleri at"
+  },
+  "guide": {
+    "label": "Aaron'dan ipucu",
+    "from": "Aaron'dan ipucu",
+    "hide": "Aaron'u gizle",
+    "show": "Aaron'u göster",
+    "titles": {
+      "welcome": "Hoş geldin",
+      "import": "Mumble eşyalarını getir",
+      "identity": "Sunuculardaki adın",
+      "voice": "Mikrofonunu seç",
+      "setupStyle": "Bir tarz seç",
+      "privateMessages": "Sana kimler mesaj gönderebilir",
+      "notifications": "Bildirimlerin",
+      "connections": "Doğrudan bağlantılar",
+      "features": "Eklerini seç",
+      "appearance": "Görünümünü seç",
+      "startup": "Mumcord'u başlatma",
+      "summary": "Seçimlerini kontrol et"
+    },
+    "hints": {
+      "welcome": "Merhaba, ben Aaron! Kurulumda sana eşlik edeceğim. Yalnızca bir dakika sürer.",
+      "import": "Bunlar Mumble'da bulunan sunucular ve ayarlar. Saklamak istediklerini seç.",
+      "identity": "Kimliğin, sunuculardaki adındır. Yeni bir tane oluştur ya da mevcut birini içe aktar.",
+      "voice": "Konuşacağın mikrofonu burada seç, sonra merhaba de: yeşil çubuk dans etmeli.",
+      "setupStyle": "Bir tarz seç. Her bir ayarı daha sonra değiştirebilirsin.",
+      "privateMessages": "Sana kimlerin özel mesaj gönderebileceğini seç. Gönderenlere asla bildirilmez.",
+      "notifications": "Her tür haberin sana nasıl ulaşacağını seç ya da kapat.",
+      "connections": "Mumcord'un seni doğrudan diğer Mumcord kullanıcılarına bağlayıp bağlayamayacağını seç.",
+      "features": "Yalnızca sevdiğin ek özellikleri aç. Her kart onu kimin görebileceğini söyler.",
+      "appearance": "Açık, koyu ya da sistemin gibi: görünümünü burada seç.",
+      "startup": "Bilgisayarında oturum açtığında Mumcord'un nasıl başlayacağını seç.",
+      "summary": "Her şey hazır! Seçimlerini burada kontrol et; Düzenle seni herhangi bir adıma geri götürür."
+    }
+  }
+}

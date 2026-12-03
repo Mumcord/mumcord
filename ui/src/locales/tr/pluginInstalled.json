@@ -1,0 +1,135 @@
+{
+  "listLabel": "Yüklü eklentiler",
+  "empty": "Henüz eklenti yok.",
+  "browse": "Eklentilere göz at",
+  "enable": "{{name}} açık",
+  "labels": {
+    "official": "Resmî",
+    "unofficial": "Resmî değil · {{repository}}",
+    "unofficialUnknown": "Resmî değil",
+    "developer": "Geliştirici eklentisi",
+    "autoOff": "Tekrarlanan çökmelerden sonra kapatıldı",
+    "backingOff": "Bir çökmeden sonra yeniden başlatılıyor",
+    "notLoaded": "Yüklenemedi",
+    "revoked": "Mumcord tarafından kapatıldı: {{reason}}",
+    "revocationWarning": "Mumcord'dan uyarı: {{reason}}",
+    "tampered": "Bu eklentinin dosyaları değiştirildi",
+    "permission": "Zorunlu bir izin kapalı olduğu için kapatıldı"
+  },
+  "details": {
+    "open": "Ayrıntılar: {{name}}",
+    "permissions": "İzinler",
+    "visibility": "Bu eklentinin etkinliğini kimler görebilir",
+    "visibilityOptions": {
+      "everyone": "Herkes",
+      "friends": "Yalnızca arkadaşlar",
+      "nobody": "Kimse"
+    },
+    "notifications": "Bildirimler",
+    "pin": "{{version}} sürümünü sabitle (otomatik güncelleme yok)",
+    "settings": "Eklenti ayarları",
+    "diagnostics": "Tanılama",
+    "export": "Verileri dışa aktar",
+    "reset": "Verileri sıfırla",
+    "remove": "Kaldır",
+    "commandTaken": "/{{command}}: Komut {{plugin}} tarafından kullanılıyor"
+  },
+  "badge": {
+    "label": "Adların yanında gösterilen rozet",
+    "none": "Yok"
+  },
+  "diagnostics": {
+    "loading": "Tanılama yükleniyor…",
+    "failed": "Tanılama yüklenemedi.",
+    "unknown": "Kullanılamıyor",
+    "ms": "{{value}} ms",
+    "cpuTime": "CPU süresi",
+    "memory": "Bellek",
+    "peakMemory": "En yüksek bellek",
+    "droppedEvents": "Düşürülen olaylar",
+    "droppedMessages": "Düşürülen mesajlar",
+    "restarts": "Yeniden başlatmalar",
+    "messagesSent": "Gönderilen mesajlar",
+    "messagesReceived": "Alınan mesajlar",
+    "messagesRateLimited": "Hız sınırı nedeniyle bekletilen mesajlar",
+    "messagesExpired": "Süresi dolan mesajlar",
+    "incomingRateDropped": "Hız sınırı nedeniyle düşürülen gelen mesajlar",
+    "incomingInvalid": "Geçersiz gelen mesajlar",
+    "uiFreezes": "Web içeriği açıkken Mumcord'un donma sayısı",
+    "refusedAppMenuLabel": "Bu eklenti reddedildi: bir Uygulamalar menüsü etiketi Mumcord'un kendi etiketlerinden biriyle aynı ya da \"Mumcord\" ile başlıyor.",
+    "fieldWithoutPermission": "Bu eklenti reddedildi: \"{{permission}}\" izni olmadan \"{{field}}\" alanını kullanıyor.",
+    "webDisabled": "Web içeriği açıkken Mumcord yanıt vermeyi bıraktığı için web içeriği kapatıldı.",
+    "reenableWeb": "Web içeriğini aç",
+    "reenableFailed": "Web içeriği açılamadı.",
+    "log": "Günlük",
+    "logEmpty": "Günlük boş.",
+    "level": {
+      "debug": "Hata ayıklama",
+      "info": "Bilgi",
+      "warn": "Uyarı",
+      "error": "Hata"
+    }
+  },
+  "export": {
+    "title": "Verileri dışa aktar: {{name}}",
+    "filter": "JSON dosyası",
+    "done": "Veriler dışa aktarıldı."
+  },
+  "reset": {
+    "title": "{{name}} verileri sıfırlansın mı?",
+    "message": "Bu eklentinin sakladığı her şey silinir. Bu işlem geri alınamaz.",
+    "confirm": "Verileri sıfırla",
+    "done": "Veriler sıfırlandı."
+  },
+  "remove": {
+    "title": "{{name}} kaldırılsın mı?",
+    "deleteData": "Verilerini de sil",
+    "hint": "Saklanan veriler 30 gün sonra silinir. Geri almak için bundan önce yeniden yükle.",
+    "confirm": "Kaldır"
+  },
+  "errors": {
+    "enable": "Eklenti açılıp kapatılamadı.",
+    "permissions": "İzin değiştirilemedi.",
+    "visibility": "Görünürlük değiştirilemedi.",
+    "notifications": "Bildirimler değiştirilemedi.",
+    "pin": "Sürüm sabitlenemedi.",
+    "export": "Veriler dışa aktarılamadı.",
+    "reset": "Veriler sıfırlanamadı.",
+    "remove": "Eklenti kaldırılamadı.",
+    "badge": "Rozet değiştirilemedi.",
+    "update": "Eklenti güncellenemedi."
+  },
+  "update": {
+    "hint": "Güncelleme {{version}}",
+    "button": "Güncelle"
+  },
+  "visibilityChip": "Diğer Mumcord kullanıcılarıyla iletişim kurar · {{visibility}}",
+  "chips": {
+    "label": "Kullandığı izinler",
+    "uiPanel": "Panel",
+    "uiMemberBadge": "Üye rozeti",
+    "uiProfileCard": "Profil kartı",
+    "uiChatCard": "Sohbet kartları",
+    "uiUserMenu": "Kullanıcı menüsü",
+    "uiDialog": "Kendi penceresi",
+    "uiWebview": "Web içeriği",
+    "eventsSelf": "Durumun",
+    "eventsVoice": "Ses etkinliği",
+    "eventsPresence": "Katılmalar ve ayrılmalar",
+    "eventsChatActivity": "Sohbet etkinliği",
+    "notify": "Bildirimler",
+    "randomBytes": "Rastgele sayılar",
+    "commands": "Komutlar",
+    "chatSend": "Sohbete yazar",
+    "chatSupersedes": "Metnini değiştirir",
+    "chatTriggers": "Tetikleyici kelimeler",
+    "chatPatterns": "Sohbet kalıpları",
+    "netHttp": "İnternet erişimi",
+    "secrets": "Anahtarlık"
+  },
+  "offerBadge": "Yeni izinler",
+  "refused": {
+    "title": "Reddedilen eklentiler",
+    "when": "Reddedilme zamanı: {{time}}"
+  }
+}

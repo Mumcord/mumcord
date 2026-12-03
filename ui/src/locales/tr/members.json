@@ -1,0 +1,143 @@
+{
+  "inChannel_one": "Kanal: {{channel}} ({{count}})",
+  "inChannel_other": "Kanal: {{channel}} ({{count}})",
+  "noChannel": "İçinde kimlerin olduğunu görmek için bir kanal seç.",
+  "nobody": "Burada kimse yok.",
+  "nobodyElse": "Sunucuda başka kimse yok.",
+  "inOtherChannels": "Diğer kanallarda",
+  "you": "(sen)",
+  "registered": "Kayıtlı",
+  "unregistered": "Kayıtlı değil",
+  "talking": "Konuşuyor",
+  "quality": {
+    "label": "Bağlantı",
+    "summary": "Bağlantı: {{level}}",
+    "level": {
+      "good": "İyi",
+      "fair": "Orta",
+      "weak": "Zayıf",
+      "unknown": "Bilinmiyor"
+    },
+    "ping": "Ping",
+    "loss": "Paket kaybı",
+    "late": "Geç paketler",
+    "lossRollingMinutes": "Paket kaybı (son {{minutes}} dk)",
+    "lossRollingSeconds": "Paket kaybı (son {{seconds}} sn)",
+    "lateRollingMinutes": "Geç paketler (son {{minutes}} dk)",
+    "lateRollingSeconds": "Geç paketler (son {{seconds}} sn)",
+    "bandwidth": "Bant genişliği",
+    "transport": "Ses aktarımı",
+    "client": "İstemci",
+    "os": "İşletim sistemi",
+    "ms": "{{value}} ms",
+    "percent": "%{{value}}",
+    "kbps": "{{value}} kbit/s"
+  },
+  "card": {
+    "close": "Kapat",
+    "loadFailed": "Profil yüklenemedi.",
+    "volume": "Ses düzeyi",
+    "volumeValue": "%{{value}}",
+    "localMute": "Benim için sustur",
+    "sessionOnly": "Bu kişinin sertifikası yok, bu yüzden bu ayarlar yalnızca bu oturum boyunca geçerli.",
+    "sendPrivateMessage": "Özel mesaj gönder",
+    "privateMessage": "Özel mesaj",
+    "localSettingsHint": "Bunları yalnızca sen görürsün. Değişiklikler hemen kaydedilir.",
+    "settingsFor": "Ayarlar: {{name}}",
+    "hintMuted": "Susturuldu",
+    "hintVolume": "Ses düzeyi %{{value}}",
+    "localMuteHint": "Bu kişiyi duymazsın.",
+    "privateNote": "Özel not",
+    "privateNoteHint": "Bu notu yalnızca sen görebilirsin.",
+    "saved": "Kaydedildi"
+  },
+  "errors": {
+    "notConnected": "Bir sunucuya bağlı değil.",
+    "generic": "Bu işe yaramadı. Lütfen tekrar dene."
+  },
+  "menu": {
+    "label": "İşlemler: {{name}}",
+    "viewProfile": "Profili görüntüle",
+    "sendMessage": "Mesaj gönder",
+    "join": "Katıl: {{channel}}",
+    "joinFull": "Bu kanal dolu.",
+    "joinLocked": "Bu kanala giremezsin ya da kanal parola istiyor.",
+    "mute": "Benim için sustur",
+    "connectionInfo": "Bağlantı bilgisi",
+    "chatRequestPending": "Sohbet isteği bekliyor",
+    "revokeConsent": "Sohbet onayını geri al",
+    "moveToMe": "Kanalıma taşı",
+    "moveTo": "Şuraya taşı"
+  },
+  "nowPlaying": {
+    "label": "Şimdi çalıyor",
+    "listening": "Dinliyor",
+    "paused": "Duraklatıldı",
+    "progress": "Oynatma ilerlemesi",
+    "position": "{{position}} / {{duration}}"
+  },
+  "nowGaming": {
+    "label": "Şimdi oynuyor",
+    "playing": "Oynuyor",
+    "playedFor": "{{time}} süredir",
+    "hoursMinutes": "{{hours}} sa {{minutes}} dk",
+    "minutes_one": "{{count}} dk",
+    "minutes_other": "{{count}} dk",
+    "join": "Oyuna katıl",
+    "joinTitle": "Oyuna katılınsın mı?",
+    "joinMessage": "Steam açılacak ve bu kişinin {{game}} oynadığı sunucuya bağlanacak. Yalnızca güvendiğin sunuculara katıl.",
+    "joinConfirm": "Steam'i aç",
+    "joinFailed": "Steam açılamadı."
+  },
+  "preview": {
+    "privateMessage": "Özel mesaj",
+    "fullProfile": "Tam profil"
+  },
+  "chatRequest": {
+    "title": "Sohbet isteği: {{name}}",
+    "note": "Not (isteğe bağlı)",
+    "counter": "{{count}} / {{max}}",
+    "counterLabel": "{{max}} karakterden {{count}} tanesi kullanıldı",
+    "send": "Gönder",
+    "failed": "Sohbet isteği gönderilemedi. Lütfen tekrar dene."
+  },
+  "toggle": {
+    "show": "Üyeleri göster",
+    "hide": "Üyeleri gizle",
+    "showCount_one": "Üyeleri göster ({{count}})",
+    "showCount_other": "Üyeleri göster ({{count}})",
+    "talkingOne": "{{name}} konuşuyor",
+    "talkingTwo": "{{first}} ve {{second}} konuşuyor",
+    "talkingMore_one": "{{name}} ve {{count}} kişi daha konuşuyor",
+    "talkingMore_other": "{{name}} ve {{count}} kişi daha konuşuyor"
+  },
+  "revokeConsent": {
+    "title": "{{name}} için sohbet onayı geri alınsın mı?",
+    "message": "Mesajları sana yeniden ulaşmadan önce {{name}} yeni bir mesaj isteği göndermek zorunda kalacak. Sohbet geçmişin kalır.",
+    "confirm": "Geri al",
+    "failed": "Sohbet onayı geri alınamadı. Lütfen tekrar dene."
+  },
+  "block": {
+    "menu": "Engelle",
+    "unblock": "Engeli kaldır",
+    "title": "{{name}} engellensin mi?",
+    "onServer": "sunucu: {{server}}",
+    "whatHappens": "Ne olur",
+    "private": "{{name}} adlı kişiden gelen özel mesajlar gösterilmez ve sana bildirim göndermez.",
+    "channelCollapsed": "{{name}} adlı kişinin kanal mesajları daraltılır. Yine de açabilirsin.",
+    "channelHidden": "{{name}} adlı kişinin kanal mesajları gizlenir.",
+    "voice": "{{name}}, fısıltılar dahil seste senin için susturulur.",
+    "data": "{{name}} adlı kişiden geçmiş eşitlemesi, davet veya başka Mumcord verisi gelmez.",
+    "followsCert": "Engel {{name}} adlı kişinin sertifikasını izler, bu yüzden yeni bir ad onu aşamaz.",
+    "nameOnly": "{{name}} adlı kişinin sertifikası yok, bu yüzden engel yalnızca {{server}} sunucusundaki bu ada uygulanır.",
+    "warning": "{{name}} seni yine de görebilir ve mesajlarını okuyabilir. Mumble'da bunu yalnızca kendi tarafında durdurmanın bir yolu yok. {{name}} engelden haberdar edilmez.",
+    "cancel": "İptal",
+    "confirm": "Engelle: {{name}}",
+    "done": "{{name}} engellendi.",
+    "failed": "Engellenemedi: {{name}}. Lütfen tekrar dene.",
+    "badge": "Engellendi",
+    "collapsed": "Engellenen bir kullanıcının mesajı",
+    "show": "Göster",
+    "showLabel": "Engellenen bir kullanıcının mesajını göster"
+  }
+}

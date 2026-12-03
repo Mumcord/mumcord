@@ -1,0 +1,29 @@
+{
+  "regions": {
+    "servers": "Sunucular",
+    "channels": "Kanallar",
+    "chat": "Sohbet",
+    "members": "Üyeler",
+    "userPanel": "Durumun"
+  },
+  "skipLinks": {
+    "label": "Atlama bağlantıları",
+    "chat": "Sohbete atla",
+    "channels": "Kanallara atla"
+  },
+  "resize": {
+    "channels": "Kanal listesini yeniden boyutlandır",
+    "members": "Üye listesini yeniden boyutlandır"
+  },
+  "settings": {
+    "title": "Ayarlar"
+  },
+  "wizard": {
+    "title": "Mumcord'a hoş geldin"
+  },
+  "placeholder": "Çok yakında",
+  "startupError": {
+    "title": "Mumcord başlatılamadı",
+    "description": "Uygulama ayarlarını yükleyemedi. Tekrar dene; sorun sürerse Mumcord'u yeniden başlat."
+  }
+}

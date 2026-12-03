@@ -1,0 +1,45 @@
+{
+  "menu": {
+    "whisper": "Fısılda",
+    "noPermission": "Sunucu burada fısıldamaya izin vermiyor"
+  },
+  "banner": {
+    "whisper": "Fısıldanıyor: {{target}}",
+    "shout": "Bağırılıyor: {{target}}",
+    "releaseKey": "Seni yalnızca oradakiler duyabilir. {{channel}} kanalıyla yeniden konuşmak için <key>{{key}}</key> tuşunu bırak.",
+    "stopToReturn": "Seni yalnızca oradakiler duyabilir. {{channel}} kanalıyla yeniden konuşmak için durdur.",
+    "onlyThere": "Seni yalnızca oradakiler duyabilir.",
+    "stop": "Durdur"
+  },
+  "denied": {
+    "title": "Fısıldanamadı: {{target}}",
+    "noVoiceServer": "Önce bir kanala katıl: fısıltılar konuştuğun sunucu üzerinden gider.",
+    "muted": "Fısıldamak için mikrofonunun sesini aç.",
+    "serverMuted": "Sunucu seni susturdu, bu yüzden sesini iletmiyor.",
+    "nobodyHere": "Bu kişilerin hiçbiri şu anda bu sunucuda değil.",
+    "ambiguousName": "Burada bu ada sahip birden fazla kişi var, bu yüzden fısıltı gönderilmedi.",
+    "channelNotFound": "Bu kanal bu sunucuda yok.",
+    "noPermission": "Sunucu {{channel}} kanalına fısıldamana izin vermiyor.",
+    "unknownTarget": "Bu hedef artık yok.",
+    "dismiss": "Kapat"
+  },
+  "badge": {
+    "whisper": "fısıldıyor",
+    "shout": "bağırıyor",
+    "whisperLabel": "Sana fısıldıyor",
+    "shoutLabel": "Kanalına bağırıyor",
+    "ownWhisper": "fısıldıyorsun",
+    "ownShout": "bağırıyorsun",
+    "ownWhisperLabel": "Fısıldıyorsun",
+    "ownShoutLabel": "Bağırıyorsun"
+  },
+  "panel": {
+    "open": "Fısılda veya bağır",
+    "menu": "Fısıltı ve bağırma hedefleri",
+    "manage": "Hedefleri yönet…",
+    "none": "Henüz hedef yok",
+    "indicatorWhisper": "Fısıldanıyor: {{target}}",
+    "indicatorShout": "Bağırılıyor: {{target}}",
+    "stop": "Durdur"
+  }
+}
