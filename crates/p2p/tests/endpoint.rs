@@ -177,7 +177,8 @@ enum Holder {
 }
 
 /// A port another program holds is skipped, whatever kind of socket holds it. Windows lets a
-/// dual-stack socket share a port with an IPv4 or IPv6-only one unless it binds exclusively.
+/// dual-stack socket share a port with an IPv4 or IPv6-only one unless it binds exclusively;
+/// macOS and the other BSDs let it share a port with an IPv4 socket bound to 0.0.0.0.
 #[tokio::test]
 async fn a_port_held_by_another_socket_is_skipped() {
     let (bot, _) = identity();

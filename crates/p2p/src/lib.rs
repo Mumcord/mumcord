@@ -706,6 +706,7 @@ async fn await_nomination(established: &mut mpsc::Receiver<Connection>) -> Optio
 /// A dual-stack UDP socket on `port` (0: a random one), or IPv4 only where IPv6 is switched
 /// off. Returns whether IPv6 works.
 fn bind(port: u16) -> std::io::Result<(UdpSocket, bool)> {
+    let probe = ipv4_probe(port)?;
     let socket =
         socket2::Socket::new(socket2::Domain::IPV6, socket2::Type::DGRAM, None).and_then(|s| {
             // Not the default on Windows: one socket for both families keeps one mapped port.
@@ -714,6 +715,8 @@ fn bind(port: u16) -> std::io::Result<(UdpSocket, bool)> {
             s.bind(&SocketAddr::from((Ipv6Addr::UNSPECIFIED, port)).into())?;
             Ok(s)
         });
+    // Released before the IPv4-only fallback below, which needs the port itself.
+    drop(probe);
     match socket {
         Ok(socket) => Ok((socket.into(), true)),
         // A taken port is taken for IPv4 too; the caller tries the next one.
@@ -760,10 +763,45 @@ fn exclusive(socket: &socket2::Socket) -> std::io::Result<()> {
     }
 }
 
-/// Elsewhere a socket that would share a busy port already fails to bind.
+/// Elsewhere a socket that would share a busy port already fails to bind, or [`ipv4_probe`]
+/// finds the port busy.
 #[cfg(not(windows))]
 fn exclusive(_socket: &socket2::Socket) -> std::io::Result<()> {
     Ok(())
+}
+
+/// BSD sockets (macOS, iOS, FreeBSD) let a dual-stack socket share its port with an IPv4 socket
+/// bound to 0.0.0.0, so [`bind_in`] would take a port another program uses for IPv4. An IPv4
+/// socket bound to the port first finds out: its bind fails while the port is busy for IPv4. It
+/// is held until the dual-stack socket is bound, so nobody takes the port in between, and then
+/// dropped, because it would take the IPv4 traffic meant for the dual-stack socket. Probing
+/// before the dual-stack bind, not after it, keeps our own socket from looking like a holder.
+#[cfg(not(any(windows, target_os = "linux", target_os = "android")))]
+fn ipv4_probe(port: u16) -> std::io::Result<Option<socket2::Socket>> {
+    if port == 0 {
+        return Ok(None);
+    }
+    let probe =
+        socket2::Socket::new(socket2::Domain::IPV4, socket2::Type::DGRAM, None).and_then(|s| {
+            s.bind(&SocketAddr::from((Ipv4Addr::UNSPECIFIED, port)).into())?;
+            Ok(s)
+        });
+    match probe {
+        Ok(probe) => Ok(Some(probe)),
+        Err(e) if e.kind() == std::io::ErrorKind::AddrInUse => Err(e),
+        // Without IPv4 no IPv4 socket can hold the port either.
+        Err(e) => {
+            tracing::debug!("no IPv4 probe for port {port} ({e})");
+            Ok(None)
+        }
+    }
+}
+
+/// Linux refuses a dual-stack bind on a port busy for IPv4 by itself; Windows binds
+/// [`exclusive`]ly.
+#[cfg(any(windows, target_os = "linux", target_os = "android"))]
+fn ipv4_probe(_port: u16) -> std::io::Result<Option<socket2::Socket>> {
+    Ok(None)
 }
 
 /// [`bind`] on the first free port of `range` ([`P2pConfig::port_range`]).
