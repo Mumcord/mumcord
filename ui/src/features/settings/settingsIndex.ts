@@ -594,6 +594,20 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     terms: ["pluginSounds.hint"],
   },
   { section: "plugins", group: "pluginSounds.title", control: "pluginSounds.mute" },
+  {
+    section: "plugins",
+    group: "mumblePlugins.title",
+    terms: ["mumblePlugins.description", "mumblePlugins.chip", "mumblePlugins.dropHint"],
+    // The file types a Mumble plugin comes in read the same in every language.
+    literals: ["mumble_plugin", "dll", "so", "dylib"],
+  },
+  {
+    section: "plugins",
+    group: "mumblePlugins.title",
+    control: "mumblePlugins.allow",
+    terms: ["mumblePlugins.warning.title"],
+  },
+  { section: "plugins", group: "mumblePlugins.title", control: "mumblePlugins.install" },
   { section: "advanced", group: "diagnostics.title", control: "diagnostics.logLevel" },
   { section: "advanced", group: "diagnostics.title", control: "diagnostics.writeToDisk" },
   {

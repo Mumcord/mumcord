@@ -1,4 +1,5 @@
 import { SettingsImport } from "../mumbleImport/SettingsImport";
+import { MumblePluginsGroup } from "../mumblePlugins";
 import { WhisperTargetsGroup } from "../whisper/WhisperTargetsGroup";
 import {
   LicencesCard,
@@ -136,19 +137,27 @@ export function SettingsPageCards({
       );
     case "plugins":
       return (
-        <PluginsSection
-          developerMode={settings.developerMode}
-          mirror={{
-            url: settings.pluginsMirrorUrl,
-            onChange: (pluginsMirrorUrl) => {
-              update({ pluginsMirrorUrl });
-            },
-          }}
-          updateMode={settings.pluginsUpdates}
-          onUpdateModeChange={(pluginsUpdates) => {
-            update({ pluginsUpdates });
-          }}
-        />
+        <>
+          <PluginsSection
+            developerMode={settings.developerMode}
+            mirror={{
+              url: settings.pluginsMirrorUrl,
+              onChange: (pluginsMirrorUrl) => {
+                update({ pluginsMirrorUrl });
+              },
+            }}
+            updateMode={settings.pluginsUpdates}
+            onUpdateModeChange={(pluginsUpdates) => {
+              update({ pluginsUpdates });
+            }}
+          />
+          <MumblePluginsGroup
+            allowed={settings.mumblePluginsAllowed}
+            onAllowedChange={(mumblePluginsAllowed) => {
+              update({ mumblePluginsAllowed });
+            }}
+          />
+        </>
       );
     case "screenSharing":
       return (

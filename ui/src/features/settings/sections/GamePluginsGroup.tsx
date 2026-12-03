@@ -94,6 +94,7 @@ export function GamePluginsGroup() {
           }}
         />
       ))}
+      <p className="settings-hint">{t("gamePlugins.mumblePluginsHint")}</p>
       {error !== null && (
         <p role="alert" className="settings-error">
           {t(error === "load" ? "gamePlugins.loadFailed" : "gamePlugins.switchFailed")}

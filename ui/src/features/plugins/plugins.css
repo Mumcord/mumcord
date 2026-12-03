@@ -77,6 +77,11 @@
   width: 100%;
 }
 
+.plugins-section__heading {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-md);
+}
+
 /* The cards below the tabs keep the gap of every other Settings page (#587). */
 .plugins-section > .settings-group {
   margin-top: var(--space-4);
