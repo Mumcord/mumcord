@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-03
+
 ### Added
 
 - Ten new UI languages, in the language picker and the tray menu: Bosnian (Bosanski), Icelandic (Íslenska), Japanese (日本語), Korean (한국어), Norwegian Bokmål (Norsk bokmål), Serbian (Српски, in the Cyrillic script), Traditional Chinese for Hong Kong (繁體中文（香港）), Traditional Chinese for Taiwan (繁體中文（台灣）), Turkish (Türkçe) and Ukrainian (Українська); Mumcord now speaks 37 languages. When the language setting follows the system, Mumcord picks each of them automatically from the system language. Generic Norwegian (`no`) and Nynorsk (`nn`) get Norwegian Bokmål. Chinese for Taiwan (`zh-TW`, `zh-Hant-TW`) and plain Traditional Chinese (`zh-Hant`) get the Taiwan variant, Chinese for Hong Kong and Macau (`zh-HK`, `zh-MO`, `zh-Hant-HK`, `zh-Hant-MO`) the Hong Kong variant; before, Traditional Chinese systems fell back to their next preferred language. Simplified Chinese (`zh-CN`, `zh-Hans-HK`) stays Simplified, and a missing text in Traditional Chinese falls back to English, never to Simplified Chinese. Serbian is written in Cyrillic and is also chosen for a system set to Serbian in the Latin script. A Russian system language never selects Ukrainian. All ten are machine translations that still await a review by native speakers
@@ -909,6 +911,7 @@ _**License change:** Mumcord is licensed under the GNU AGPL-3.0 only from this v
 
 _First release._
 
+[0.11.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.11.0
 [0.10.1]: https://github.com/Mumcord/mumcord/releases/tag/v0.10.1
 [0.10.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.10.0
 [0.9.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.9.0
