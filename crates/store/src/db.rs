@@ -822,6 +822,67 @@ const MIGRATIONS: &[Migration] = &[
             ",
         ),
     ),
+    // v37: the changes list of history sync v2 (spec 16 section 7, FR-16.48 … FR-16.51, with the
+    // amendments of spec 21). `history_tombstone` marks a deleted channel message so history
+    // sync never brings it back: reference, times, quote keys (up to 8 × 16 bytes), whether
+    // the deletion was author-verified; no text, no name. `history_change` is the own change
+    // log served to others, one edit record per message, numbered by `seq` within the epoch of
+    // `history_change_epoch` (one random value per database), which also holds the next
+    // sequence number, so a number is never given twice even after records were dropped. `history_sync_cursor` remembers
+    // per holder certificate and channel how far its changes list was read.
+    additive(
+        r"
+    CREATE TABLE history_tombstone (
+        server_id   INTEGER NOT NULL REFERENCES saved_server (id) ON DELETE CASCADE,
+        channel_key TEXT    NOT NULL,
+        ref_key     BLOB    NOT NULL,
+        sent_at     INTEGER NOT NULL,
+        deleted_at  INTEGER NOT NULL,
+        quote_keys  BLOB,
+        verified    INTEGER NOT NULL DEFAULT 0 CHECK (verified IN (0, 1)),
+        PRIMARY KEY (server_id, channel_key, ref_key, sent_at)
+    );
+    CREATE INDEX history_tombstone_by_time ON history_tombstone (sent_at);
+    CREATE TABLE history_change (
+        seq         INTEGER PRIMARY KEY,
+        server_id   INTEGER NOT NULL REFERENCES saved_server (id) ON DELETE CASCADE,
+        channel_key TEXT    NOT NULL,
+        kind        TEXT    NOT NULL CHECK (kind IN ('edit', 'del')),
+        ref_key     BLOB    NOT NULL,
+        sent_at     INTEGER NOT NULL,
+        at          INTEGER NOT NULL,
+        by_cert     TEXT    NOT NULL,
+        body        TEXT,
+        rev         INTEGER NOT NULL,
+        quote_keys  BLOB
+    );
+    CREATE INDEX history_change_by_channel ON history_change (server_id, channel_key, seq);
+    CREATE TABLE history_change_epoch (
+        id       INTEGER PRIMARY KEY CHECK (id = 1),
+        epoch    INTEGER NOT NULL,
+        next_seq INTEGER NOT NULL
+    );
+    CREATE TABLE history_sync_cursor (
+        server_id        INTEGER NOT NULL REFERENCES saved_server (id) ON DELETE CASCADE,
+        holder_cert_hash TEXT    NOT NULL,
+        channel_key      TEXT    NOT NULL,
+        epoch            INTEGER NOT NULL,
+        seq              INTEGER NOT NULL,
+        updated_at       INTEGER NOT NULL,
+        PRIMARY KEY (server_id, holder_cert_hash, channel_key)
+    );
+    ",
+        Down::Sql(
+            r"
+            DROP TABLE history_sync_cursor;
+            DROP TABLE history_change_epoch;
+            DROP INDEX history_change_by_channel;
+            DROP TABLE history_change;
+            DROP INDEX history_tombstone_by_time;
+            DROP TABLE history_tombstone;
+            ",
+        ),
+    ),
 ];
 
 /// The migration that creates `migration_down`. From here on every migration stores its down

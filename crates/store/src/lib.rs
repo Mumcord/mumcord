@@ -36,6 +36,7 @@ mod servers;
 mod settings;
 mod settings_compat;
 mod social;
+mod sync_changes;
 mod synced;
 pub mod transfer;
 
@@ -85,4 +86,5 @@ pub use settings::{
     UpdateChannel, ViewerOrientation, VoiceActivation, WhisperReceivers, WhisperTarget,
 };
 pub use social::{FollowedChannel, ListenedChannel, MAX_LISTEN_VOLUME_PERCENT, PersonSetting};
+pub use sync_changes::{CHANGE_LOG_KEEP_MS, ChangeKind, LoggedChange, SyncCursor, Tombstone};
 pub use synced::RangeSummary;
