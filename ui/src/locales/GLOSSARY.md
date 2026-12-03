@@ -35,7 +35,7 @@ Everything not listed above is translated, including the product words that the 
 
 ## Plural forms
 
-Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0.
+Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0; in Icelandic (is) it covers 1, 21, 31 … but not 11.
 
 ## Term tables per language
 
@@ -1308,6 +1308,103 @@ Register: informal "te" everywhere (tegező imperative: "Válaszd", "Használj")
 | data saver              | Adatkímélő          | camera quality option                                                                 |
 | fps                     | fps                 | not "kép/s"                                                                           |
 | positional audio        | térhatású hang      | (unsure)                                                                              |
+
+### Íslenska (is)
+
+Icelandic follows the wording of the Icelandic localisations of Windows, Android and Firefox: native words over loanwords ("netþjónn", not "server"; "viðbót", not "plugin"), as Icelandic language policy expects.
+
+- Register: informal **þú/þig/þér/þín** everywhere, as in every Icelandic app; never "þér" as a polite plural. Buttons and menu entries are infinitives without "að" ("Vista", "Ganga í", "Hætta við"), as Windows and Android do; instructions in sentences are imperatives ("Sláðu inn", "Veldu", "Reyndu aftur").
+- Gender: Icelandic adjectives and participles agree with "þú". Where a word describes the user, write both forms, the feminine first with the masculine ending in brackets ("tengd(ur)", "búin(n)", "Velkomin(n)"); where brackets do not work, use a slash ("bönnuð/bannaður", "sjálfa(n) þig"). For other people use the neutral "viðkomandi" or "manneskja" (f.) instead of "hann"/"hún".
+- Declension: product and service names are not declined (Mumcord, Mumble, YouTube); build the case with a word before them or a hyphenated compound ("Mumcord-notandi", "YouTube-tengill", "í Mumcord"). Placeholders stay undeclined; avoid wording that needs the genitive of `{{name}}` where possible, or put the noun first ("skjádeiling {{name}}", "myndavél {{name}}").
+- Keep the letters þ, ð, æ, ö, á, é, í, ó, ú, ý exactly; never replace them with th, d, ae or o.
+- Plurals: `_one` and `_other`, like English, but `_one` covers every number ending in 1 except 11 (1, 21, 31, 101 …) and `_other` everything else, including 0 and 11. Write `{{count}}` in both forms, never a fixed "1" or "einn". Where the `_one` key has no `{{count}}` (a list of names), use wording that fits one or many ("{{names}}: kveikt á myndavél").
+- Numbers: decimal comma ("3,9 GB") and a full stop as thousands separator ("2.000"). Units stay as in English (ms, kbit/s, MB); "fps" is "rammar/s".
+- Punctuation: quotes are „…“ (low-high), never straight "…". Ellipsis is "…". Time is written "kl. {{time}}".
+- Latin technical names stay as listed in "Words that stay in English"; "Beta" stays "Beta". Permission names of the Mumble ACL inside sentences stay in English where the server uses them as names ("Ban-réttinn", "Register-réttinn").
+
+| English              | Icelandic                                      | Note                                             |
+| -------------------- | ---------------------------------------------- | ------------------------------------------------ |
+| channel              | rás (f., pl. rásir)                            |                                                  |
+| sub-channel          | undirrás                                       | parent channel: "yfirrás"                        |
+| root channel         | rótarrás; "Root-rásin" where the name is meant |                                                  |
+| server               | netþjónn (pl. netþjónar)                       | not "þjónn", not "server"                        |
+| server browser       | listi yfir opinbera netþjóna                   |                                                  |
+| screen share         | skjádeiling                                    |                                                  |
+| share your screen    | deila skjánum þínum                            |                                                  |
+| camera               | myndavél                                       |                                                  |
+| watch party          | sameiginlegt áhorf                             | (unsure)                                         |
+| player               | spilari                                        |                                                  |
+| playlist             | spilunarlisti                                  |                                                  |
+| plugin               | viðbót (f., pl. viðbætur)                      | referred to as "hún"                             |
+| stage                | svið                                           |                                                  |
+| whisper / shout      | hvísla, hvísl / kalla, kall                    |                                                  |
+| Push-to-talk         | Push-to-talk                                   | stays English; "Push-to-talk-lykill"             |
+| voice activation     | raddvirkjun                                    | voice activity: "raddvirkni"                     |
+| mute (self)          | þagga / afþagga                                | state "þaggaður"; microphone off: "hljóðnemi af" |
+| deafen               | hljóð af / hljóð á; "loka á hljóð" for others  | (unsure)                                         |
+| friend               | vinur (pl. vinir)                              |                                                  |
+| private message      | einkaskilaboð                                  | "skilaboð" is plural-only (n.)                   |
+| message              | skilaboð                                       |                                                  |
+| message request      | skilaboðabeiðni                                | chat request: "spjallbeiðni"                     |
+| edited               | (breytt)                                       | marker on an edited message                      |
+| Message deleted      | Skilaboðum eytt                                |                                                  |
+| notification         | tilkynning                                     |                                                  |
+| Do Not Disturb       | Ekki trufla                                    | as Windows and Android is                        |
+| settings             | stillingar                                     |                                                  |
+| profile              | notandasnið                                    | profile card: "notandaspjald"                    |
+| avatar               | notandamynd                                    |                                                  |
+| badge                | merki                                          |                                                  |
+| overlay              | yfirlag                                        | in-game overlay: "yfirlag í leikjum" (unsure)    |
+| join                 | ganga í                                        | "Ganga í rás"                                    |
+| leave                | fara úr / yfirgefa                             |                                                  |
+| connect / disconnect | tengjast / aftengjast; tengt / aftengt         |                                                  |
+| certificate          | skilríki (n., same in sg. and pl.)             | client certificate: "biðlaraskilríki"            |
+| identity             | auðkenni                                       |                                                  |
+| client               | biðlari                                        |                                                  |
+| ban / unban          | banna, bann / aflétta banni                    |                                                  |
+| kick                 | sparka út                                      |                                                  |
+| block                | útiloka / útilokun                             |                                                  |
+| move                 | færa                                           |                                                  |
+| comment              | athugasemd                                     |                                                  |
+| username             | notandanafn                                    |                                                  |
+| register             | skrá / skráning                                | unregister: "afskrá"                             |
+| admin                | stjórnandi                                     |                                                  |
+| permission           | heimild                                        | a Mumble right in sentences: "réttur"            |
+| invite               | boð                                            |                                                  |
+| tray                 | kerfisbakki                                    |                                                  |
+| pin                  | festa / losa                                   | pin a version: "festa útgáfu"                    |
+| reaction             | viðbragð                                       |                                                  |
+| file                 | skrá                                           |                                                  |
+| upload / download    | upphleðsla, senda upp / niðurhal, sækja        |                                                  |
+| stream               | streymi                                        |                                                  |
+| viewer               | áhorfandi (pl. áhorfendur)                     | image viewer: "myndskoðari"                      |
+| live                 | í beinni                                       | the badge: "Í beinni"                            |
+| chat                 | spjall                                         |                                                  |
+| mention              | minnast á / tilvísun                           |                                                  |
+| activity             | virkni                                         |                                                  |
+| follow               | fylgja                                         |                                                  |
+| repository           | safn                                           |                                                  |
+| install              | setja upp / uppsetning                         |                                                  |
+| update               | uppfæra / uppfærsla                            |                                                  |
+| volume               | hljóðstyrkur                                   |                                                  |
+| microphone           | hljóðnemi                                      |                                                  |
+| speaker              | hátalari (device); ræðumaður (person)          | priority speaker: "forgangsræðumaður"            |
+| headphones           | heyrnartól                                     |                                                  |
+| noise suppression    | suðdeyfing                                     |                                                  |
+| echo cancellation    | bergmálsdeyfing                                |                                                  |
+| hotkey / shortcut    | flýtilykill                                    | global: "altækur flýtilykill"                    |
+| relay                | endurvarpi (m.)                                | relay bot: "endurvarpsþjarkur" (unsure)          |
+| direct (connection)  | beint / bein tenging                           |                                                  |
+| peer-to-peer         | jafningi til jafningja; jafningjatenging       |                                                  |
+| bot                  | þjarkur                                        |                                                  |
+| encoder / codec      | kóðari                                         |                                                  |
+| low-latency mode     | lítil töf                                      |                                                  |
+| setup (wizard)       | uppsetning / uppsetningarleiðsögn              |                                                  |
+| Auto (option)        | Sjálfvirkt                                     |                                                  |
+| log                  | atvikaskrá                                     |                                                  |
+| crash report         | hrunskýrsla                                    |                                                  |
+| security score       | öryggiseinkunn                                 | high risk: "mikil áhætta", "áhættusöm"           |
+| quotes               | „…“                                            |                                                  |
 
 ### Italiano (it)
 
