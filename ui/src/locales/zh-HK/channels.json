@@ -1,0 +1,135 @@
+{
+  "tree": {
+    "label": "頻道",
+    "hint": "Enter：顯示聊天 · Shift+Enter 或按兩下：加入 · 方向鍵：移動、展開、收合 · 選單鍵：頻道選項 · Ctrl+按一下或 Ctrl+Space：選取用戶",
+    "join": "加入",
+    "you": "（你）",
+    "youAreHere": "你在這裏",
+    "people_other": "{{count}} 人",
+    "stack": {
+      "some": "{{shown}} / {{total}} 人：{{names}} 及另外 {{rest}} 人",
+      "all_other": "{{count}} 人：{{names}}",
+      "person": "{{name}}（{{status}}）"
+    },
+    "showAll": "顯示全部（{{total}}）",
+    "showFewer": "顯示較少",
+    "jump": "跳至我的頻道",
+    "locked": "已上鎖",
+    "temporary": "臨時",
+    "linked": "已連結",
+    "full": "頻道已滿",
+    "fullPlaces": "頻道已滿，{{places}}",
+    "places_other": "已佔用 {{taken}} / {{count}} 個位置"
+  },
+  "status": {
+    "listening": "只收聽",
+    "talking": "正在說話",
+    "muted": "已靜音",
+    "deafened": "已拒聽",
+    "serverMuted": "已被伺服器靜音",
+    "serverDeafened": "已被伺服器拒聽",
+    "suppressed": "已被壓制（無法在此說話）",
+    "localMuted": "已為你靜音",
+    "unregistered": "未註冊",
+    "prioritySpeaker": "優先發言者",
+    "recording": "錄製中"
+  },
+  "recMark": "REC",
+  "mumcordBadge": "使用 Mumcord",
+  "botBadge": "機械人",
+  "bots": {
+    "title": "此伺服器上的機械人（{{total}}）",
+    "inChannel": "在 {{channel}}",
+    "modules": {
+      "peer": "中繼站",
+      "music": "播放音樂",
+      "history": "聊天記錄",
+      "webhook": "Webhook"
+    }
+  },
+  "statusTip": {
+    "registered": "已在此伺服器註冊",
+    "listening": "只收聽",
+    "muted": "已靜音",
+    "deafened": "已拒聽",
+    "serverMuted": "已被伺服器靜音",
+    "serverDeafened": "已被伺服器拒聽",
+    "suppressed": "已被壓制 – 無法在此頻道說話",
+    "localMuted": "已為你靜音",
+    "unregistered": "未在此伺服器註冊（訪客）",
+    "nowPlaying": "正在收聽 {{track}}",
+    "nowGaming": "正在玩 {{game}}",
+    "weakConnection": "連線較弱 – Ping 過高或封包遺失",
+    "positional": "位置音訊已啟用",
+    "prioritySpeaker": "優先發言者 – 聲音會蓋過所有人",
+    "recording": "錄製中"
+  },
+  "announce": {
+    "joined": "{{name}} 加入了你的頻道",
+    "left": "{{name}} 離開了你的頻道",
+    "talking": "{{name}} 正在說話"
+  },
+  "errors": {
+    "joinDenied": "你不獲允許進入此頻道。",
+    "joinFailed": "無法加入頻道。請再試一次。",
+    "notConnected": "未連接至伺服器。",
+    "moveFailed": "無法移動此用戶。"
+  },
+  "empty": {
+    "disconnected": "未連接。請選擇伺服器以查看其頻道。",
+    "loading": "正在載入頻道…",
+    "syncingBig": "正在同步大型伺服器…"
+  },
+  "search": {
+    "label": "搜尋頻道和用戶",
+    "clear": "清除搜尋",
+    "empty": "沒有頻道或用戶符合「{{query}}」。",
+    "count": "{{channels}}，{{people}}",
+    "channels_other": "{{count}} 個頻道",
+    "people_other": "{{count}} 人",
+    "shortcut": "Ctrl K"
+  },
+  "section": {
+    "state": {
+      "connected": "已連接",
+      "connecting": "連接中",
+      "reconnecting": "重新連接中…",
+      "disconnected": "已中斷連接"
+    },
+    "online": "{{count}} 人在線",
+    "onlinePing": "{{count}} 人在線 · {{ping}} ms"
+  },
+  "moveTo": {
+    "title": "移動用戶",
+    "channel": "頻道",
+    "search": "搜尋頻道",
+    "noMatch": "沒有相符的頻道。",
+    "hint": "請選擇要將用戶移至的頻道。",
+    "from": "來自 {{channel}}",
+    "question": "將 {{people}} 由 {{from}} 移至 {{to}}？",
+    "questionNoSource": "將 {{people}} 移至 {{to}}？",
+    "confirm": "移動",
+    "failed": "部分用戶無法移動。",
+    "resultTitle": "正在移動用戶",
+    "resultAll": "已將 {{people}} 移至 {{channel}}。",
+    "resultSome": "已將 {{people}} 中的 {{moved}} 移至 {{channel}}。其餘的被拒絕。",
+    "busy": "已在移動用戶…"
+  },
+  "drag": {
+    "into": "移入 {{channel}}",
+    "above": "放在 {{channel}} 上方",
+    "below": "放在 {{channel}} 下方",
+    "self": "無法移入自身",
+    "subChannel": "無法移入自己的子頻道",
+    "confirmTitle": "移動「{{channel}}」？",
+    "alongAll": "{{channel}}、其 {{subChannels}} 及 {{people}} 會一同移動。",
+    "alongSubChannels": "{{channel}} 及其 {{subChannels}} 會一同移動。",
+    "alongPeople": "{{channel}} 及其中的 {{people}} 會一同移動。",
+    "alongNone": "只會移動 {{channel}}；此頻道是空的。",
+    "subChannels_other": "{{count}} 個子頻道",
+    "pathTo": "至",
+    "confirm": "移動",
+    "failedTitle": "無法移動 {{channel}}",
+    "refusedParent": "你沒有將頻道移入 {{channel}} 的權限。"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "regions": {
+    "servers": "伺服器",
+    "channels": "頻道",
+    "chat": "聊天",
+    "members": "成員",
+    "userPanel": "你的狀態"
+  },
+  "skipLinks": {
+    "label": "跳過連結",
+    "chat": "跳至聊天",
+    "channels": "跳至頻道"
+  },
+  "resize": {
+    "channels": "調整頻道清單大小",
+    "members": "調整成員清單大小"
+  },
+  "settings": {
+    "title": "設定"
+  },
+  "wizard": {
+    "title": "歡迎使用 Mumcord"
+  },
+  "placeholder": "即將推出",
+  "startupError": {
+    "title": "Mumcord 無法啟動",
+    "description": "應用程式無法載入你的設定。請再試一次；如果仍然失敗，請重新啟動 Mumcord。"
+  }
+}

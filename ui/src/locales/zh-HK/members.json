@@ -1,0 +1,139 @@
+{
+  "inChannel_other": "在 {{channel}}（{{count}}）",
+  "noChannel": "選擇頻道以查看其中有誰。",
+  "nobody": "這裏沒有人。",
+  "nobodyElse": "伺服器上沒有其他人。",
+  "inOtherChannels": "在其他頻道",
+  "you": "（你）",
+  "registered": "已註冊",
+  "unregistered": "未註冊",
+  "talking": "正在說話",
+  "quality": {
+    "label": "連線",
+    "summary": "連線：{{level}}",
+    "level": {
+      "good": "良好",
+      "fair": "一般",
+      "weak": "弱",
+      "unknown": "不明"
+    },
+    "ping": "Ping",
+    "loss": "封包遺失",
+    "late": "延遲的封包",
+    "lossRollingMinutes": "封包遺失（過去 {{minutes}} 分鐘）",
+    "lossRollingSeconds": "封包遺失（過去 {{seconds}} 秒）",
+    "lateRollingMinutes": "延遲的封包（過去 {{minutes}} 分鐘）",
+    "lateRollingSeconds": "延遲的封包（過去 {{seconds}} 秒）",
+    "bandwidth": "頻寬",
+    "transport": "語音傳輸方式",
+    "client": "用戶端",
+    "os": "作業系統",
+    "ms": "{{value}} ms",
+    "percent": "{{value}} %",
+    "kbps": "{{value}} kbit/s"
+  },
+  "card": {
+    "close": "關閉",
+    "loadFailed": "無法載入個人資料。",
+    "volume": "音量",
+    "volumeValue": "{{value}} %",
+    "localMute": "為我靜音",
+    "sessionOnly": "此用戶沒有證書，因此這些設定只在此工作階段有效。",
+    "sendPrivateMessage": "傳送私人訊息",
+    "privateMessage": "私人訊息",
+    "localSettingsHint": "只有你看到這些設定。變更會立即儲存。",
+    "settingsFor": "{{name}} 的設定",
+    "hintMuted": "已靜音",
+    "hintVolume": "音量 {{value}} %",
+    "localMuteHint": "你將不會聽到此用戶的聲音。",
+    "privateNote": "私人備註",
+    "privateNoteHint": "只有你可以看到此備註。",
+    "saved": "已儲存"
+  },
+  "errors": {
+    "notConnected": "未連接至伺服器。",
+    "generic": "操作未能完成。請再試一次。"
+  },
+  "menu": {
+    "label": "{{name}} 的動作",
+    "viewProfile": "查看個人資料",
+    "sendMessage": "傳送訊息",
+    "join": "加入 {{channel}}",
+    "joinFull": "此頻道已滿。",
+    "joinLocked": "你不可進入此頻道，或此頻道需要密碼。",
+    "mute": "為我靜音",
+    "connectionInfo": "連線資訊",
+    "chatRequestPending": "聊天請求待處理",
+    "revokeConsent": "撤銷聊天同意",
+    "moveToMe": "移至我的頻道",
+    "moveTo": "移至"
+  },
+  "nowPlaying": {
+    "label": "正在播放",
+    "listening": "正在收聽",
+    "paused": "已暫停",
+    "progress": "播放進度",
+    "position": "{{position}} / {{duration}}"
+  },
+  "nowGaming": {
+    "label": "正在玩",
+    "playing": "正在玩",
+    "playedFor": "已玩 {{time}}",
+    "hoursMinutes": "{{hours}} 小時 {{minutes}} 分鐘",
+    "minutes_other": "{{count}} 分鐘",
+    "join": "加入遊戲",
+    "joinTitle": "加入遊戲？",
+    "joinMessage": "Steam 會開啟並連接至此用戶玩 {{game}} 的伺服器。請只加入你信任的伺服器。",
+    "joinConfirm": "開啟 Steam",
+    "joinFailed": "無法開啟 Steam。"
+  },
+  "preview": {
+    "privateMessage": "私人訊息",
+    "fullProfile": "完整個人資料"
+  },
+  "chatRequest": {
+    "title": "向 {{name}} 發出聊天請求",
+    "note": "備註（選用）",
+    "counter": "{{count}} / {{max}}",
+    "counterLabel": "已使用 {{count}} / {{max}} 個字元",
+    "send": "傳送",
+    "failed": "無法傳送聊天請求。請再試一次。"
+  },
+  "toggle": {
+    "show": "顯示成員",
+    "hide": "隱藏成員",
+    "showCount_other": "顯示成員（{{count}}）",
+    "talkingOne": "{{name}} 正在說話",
+    "talkingTwo": "{{first}} 和 {{second}} 正在說話",
+    "talkingMore_other": "{{name}} 及另外 {{count}} 人正在說話"
+  },
+  "revokeConsent": {
+    "title": "撤銷 {{name}} 的聊天同意？",
+    "message": "{{name}} 需要再次傳送訊息請求，其訊息才會再傳送給你。你的聊天記錄會保留。",
+    "confirm": "撤銷",
+    "failed": "無法撤銷聊天同意。請再試一次。"
+  },
+  "block": {
+    "menu": "封鎖",
+    "unblock": "解除封鎖",
+    "title": "封鎖 {{name}}？",
+    "onServer": "在 {{server}}",
+    "whatHappens": "會發生甚麼事",
+    "private": "不會顯示來自 {{name}} 的私人訊息，亦不會通知你。",
+    "channelCollapsed": "{{name}} 的頻道訊息會被收合。你仍然可以開啟。",
+    "channelHidden": "{{name}} 的頻道訊息會被隱藏。",
+    "voice": "在語音中為你將 {{name}} 靜音，包括密語。",
+    "data": "不會接收來自 {{name}} 的記錄同步、邀請或其他 Mumcord 數據。",
+    "followsCert": "封鎖會跟隨 {{name}} 的證書，因此即使更改名稱亦無法避開。",
+    "nameOnly": "{{name}} 沒有證書，因此封鎖只適用於 {{server}} 上的此名稱。",
+    "warning": "{{name}} 仍然可以看到你並閱讀你的訊息。Mumble 無法只在你這一方阻止此情況。{{name}} 不會得知被封鎖。",
+    "cancel": "取消",
+    "confirm": "封鎖 {{name}}",
+    "done": "已封鎖 {{name}}。",
+    "failed": "無法封鎖 {{name}}。請再試一次。",
+    "badge": "已封鎖",
+    "collapsed": "來自已封鎖用戶的訊息",
+    "show": "顯示",
+    "showLabel": "顯示來自已封鎖用戶的訊息"
+  }
+}
