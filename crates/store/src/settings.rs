@@ -779,7 +779,7 @@ pub struct Settings {
     pub wizard_completed: bool,
     pub theme: ThemePreference,
     /// UI language as ISO 639-1 code, or ISO 639-2/3 where a language has none (Klingon `tlh`),
-    /// with a region where the language needs one (`zh-HK`);
+    /// with a region where one language has several written standards (`zh-HK`, `zh-TW`);
     /// `None` follows the OS language. Kept as a plain string so unknown codes never break loading the settings file.
     pub language: Option<String>,
     pub talk_mode: TalkMode,

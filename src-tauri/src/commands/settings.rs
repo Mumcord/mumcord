@@ -177,25 +177,11 @@ pub enum Theme {
     Light,
 }
 
-/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Turkish and Klingon,
-/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Norwegian Bokmål and
-/// Klingon,
-/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Icelandic and Klingon,
-/// UI languages: the 24 official EU languages (FR-1.36) plus Bosnian, Simplified Chinese, Hindi and Klingon,
-/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Korean and Klingon,
-/// serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`).
-/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Ukrainian
-/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Serbian
-/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Japanese
-/// and Klingon, serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon
-/// `tlh`).
-/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Traditional
-/// Chinese (Taiwan), Hindi and Klingon, serialised as ISO 639-1 codes, or ISO 639-2/3 where a
-/// language has none (Klingon `tlh`), with a region where one language has several written
-/// standards (`zh-TW`).
-/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Traditional
-/// Chinese (Hong Kong), Hindi and Klingon, serialised as ISO 639-1 codes, or ISO 639-2/3 where a
-/// language has none (Klingon `tlh`), with a region where the language needs one (`zh-HK`).
+/// UI languages: the 24 official EU languages (FR-1.36) plus Bosnian, Simplified Chinese,
+/// Traditional Chinese (Hong Kong and Taiwan), Hindi, Icelandic, Japanese, Korean, Norwegian
+/// Bokmål, Serbian, Turkish, Ukrainian and Klingon, serialised as ISO 639-1 codes, or ISO 639-2/3
+/// where a language has none (Klingon `tlh`), with a region where one language has several
+/// written standards (`zh-HK`, `zh-TW`).
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum Language {
@@ -234,14 +220,14 @@ pub enum Language {
     Tr,
     Uk,
     Zh,
-    #[serde(rename = "zh-TW")]
-    ZhTw,
     #[serde(rename = "zh-HK")]
     ZhHk,
+    #[serde(rename = "zh-TW")]
+    ZhTw,
 }
 
 impl Language {
-    const ALL: [Language; 28] = [
+    const ALL: [Language; 37] = [
         Language::Bg,
         Language::Bs,
         Language::Cs,
@@ -277,8 +263,8 @@ impl Language {
         Language::Tr,
         Language::Uk,
         Language::Zh,
-        Language::ZhTw,
         Language::ZhHk,
+        Language::ZhTw,
     ];
 
     /// Language code as stored in the settings file.
@@ -319,8 +305,8 @@ impl Language {
             Language::Tr => "tr",
             Language::Uk => "uk",
             Language::Zh => "zh",
-            Language::ZhTw => "zh-TW",
             Language::ZhHk => "zh-HK",
+            Language::ZhTw => "zh-TW",
         }
     }
 
@@ -1795,7 +1781,7 @@ mod tests {
     #[test]
     fn unknown_language_follows_os() {
         let s = store::Settings {
-            language: Some("ja".into()),
+            language: Some("th".into()),
             ..store::Settings::default()
         };
         assert_eq!(Settings::from_store(&s).language, None);

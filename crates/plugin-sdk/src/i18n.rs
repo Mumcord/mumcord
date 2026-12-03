@@ -103,7 +103,7 @@ impl Strings {
     }
 
     /// Switches the language. `de-AT` tries `de-at`, then `de`, then `en`. Traditional Chinese
-    /// (`zh-TW`) skips Simplified `zh`, which a Traditional Chinese reader is not served by.
+    /// (`zh-HK`, `zh-TW`) skips Simplified `zh`, which a Traditional Chinese reader is not served by.
     pub fn set_language(&mut self, tag: &str) {
         let mut chain = Vec::new();
         let mut current = normalise(tag);
@@ -228,9 +228,8 @@ pub fn plural_category(tag: &str, count: u64) -> &'static str {
             7..=10 => "many",
             _ => "other",
         },
-        "hr" | "sr" => {
-        // Bosnian shares the Croatian rule.
-        "bs" | "hr" => {
+        // Bosnian and Serbian share the Croatian rule.
+        "bs" | "hr" | "sr" => {
             if m10 == 1 && m100 != 11 {
                 "one"
             } else if (2..=4).contains(&m10) && !(12..=14).contains(&m100) {
@@ -303,17 +302,10 @@ pub fn plural_category(tag: &str, count: u64) -> &'static str {
             3 | 4 => "few",
             _ => "other",
         },
-        // Chinese has no grammatical number, and a Klingon noun takes no plural suffix after a
-        // number: every count is "other".
-        "zh" | "tlh" => "other",
-        // bg da de el en et fi hu nl sv tr: one for exactly 1.
-        // Chinese and Japanese have no grammatical number, and a Klingon noun takes no plural
-        // suffix after a number: every count is "other".
-        "zh" | "ja" | "tlh" => "other",
-        // Chinese and Korean have no grammatical number, and a Klingon noun takes no plural suffix
-        // after a number: every count is "other".
-        "zh" | "ko" | "tlh" => "other",
-        // bg da de el en et fi hu nl sv: one for exactly 1.
+        // Chinese, Japanese and Korean have no grammatical number, and a Klingon noun takes no
+        // plural suffix after a number: every count is "other".
+        "zh" | "ja" | "ko" | "tlh" => "other",
+        // bg da de el en et fi hu nb nl sv tr: one for exactly 1.
         _ => {
             if n == 1 {
                 "one"
@@ -324,7 +316,6 @@ pub fn plural_category(tag: &str, count: u64) -> &'static str {
     }
 }
 
-/// `de_AT` and `DE-at` both become `de-at`.
 /// A normalised Chinese tag with a Traditional script or region: `zh-hant`, `zh-tw`, `zh-hk`, `zh-mo`.
 fn is_traditional_chinese(tag: &str) -> bool {
     let mut subtags = tag.split('-');
@@ -333,6 +324,7 @@ fn is_traditional_chinese(tag: &str) -> bool {
         && subtags.any(|s| ["hant", "tw", "hk", "mo"].contains(&s))
 }
 
+/// `de_AT` and `DE-at` both become `de-at`.
 fn normalise(tag: &str) -> String {
     tag.trim().replace('_', "-").to_ascii_lowercase()
 }
@@ -608,8 +600,8 @@ mod tests {
             ),
             ("zh", &[(0, "other"), (1, "other"), (2, "other")]),
             ("zh-CN", &[(1, "other")]),
-            ("zh-TW", &[(0, "other"), (1, "other"), (2, "other")]),
             ("zh-HK", &[(0, "other"), (1, "other"), (2, "other")]),
+            ("zh-TW", &[(0, "other"), (1, "other"), (2, "other")]),
             ("tlh", &[(0, "other"), (1, "other"), (2, "other")]),
             ("hi", &[(0, "one"), (1, "one"), (2, "other"), (21, "other")]),
             ("hi-IN", &[(0, "one"), (5, "other")]),
@@ -618,6 +610,7 @@ mod tests {
                 &[(0, "other"), (1, "one"), (2, "other"), (21, "other")],
             ),
             ("tr-TR", &[(1, "one"), (5, "other")]),
+            (
                 "uk",
                 &[
                     (1, "one"),
@@ -634,6 +627,7 @@ mod tests {
             ("uk-UA", &[(1, "one"), (3, "few"), (7, "many")]),
             ("nb", &[(0, "other"), (1, "one"), (2, "other")]),
             ("nb-NO", &[(1, "one"), (21, "other")]),
+            (
                 "is",
                 &[
                     (0, "other"),
@@ -645,8 +639,8 @@ mod tests {
                 ],
             ),
             ("is-IS", &[(31, "one"), (111, "other")]),
+            (
                 "sr",
-                "bs",
                 &[
                     (1, "one"),
                     (21, "one"),
@@ -659,6 +653,19 @@ mod tests {
                 ],
             ),
             ("sr-Latn", &[(1, "one"), (3, "few"), (5, "other")]),
+            (
+                "bs",
+                &[
+                    (1, "one"),
+                    (21, "one"),
+                    (11, "other"),
+                    (2, "few"),
+                    (24, "few"),
+                    (12, "other"),
+                    (5, "other"),
+                    (0, "other"),
+                ],
+            ),
             ("bs-BA", &[(1, "one"), (3, "few"), (7, "other")]),
             ("ja", &[(0, "other"), (1, "other"), (2, "other")]),
             ("ja-JP", &[(1, "other")]),

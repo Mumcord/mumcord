@@ -9,19 +9,10 @@ export { ENDONYMS, SUPPORTED_LANGUAGES } from "./resources";
 
 // Plurals: i18next picks the suffix with Intl.PluralRules for the active language, so translators
 // add one key per CLDR plural category of their language: `_one` and `_other` everywhere (in
-// Hindi `_one` also covers 0), plus
-// `_few` (cs, ga, hr, lt, mt, pl, ro, sk, sl, uk), `_two` (ga, mt, sl), `_many` (cs, es, fr, ga,
-// it, lt, mt, pl, pt, sk, uk) and `_zero` (lv); Chinese (zh) and Klingon (tlh) have only `_other`.
-// Hindi `_one` also covers 0; in Icelandic it covers 1, 21, 31 … but not 11), plus
-// `_few` (cs, ga, hr, lt, mt, pl, ro, sk, sl), `_two` (ga, mt, sl), `_many` (cs, es, fr, ga,
-// `_few` (cs, ga, hr, lt, mt, pl, ro, sk, sl, sr), `_two` (ga, mt, sl), `_many` (cs, es, fr, ga,
-// `_few` (bs, cs, ga, hr, lt, mt, pl, ro, sk, sl), `_two` (ga, mt, sl), `_many` (cs, es, fr, ga,
-// it, lt, mt, pl, pt, sk) and `_zero` (lv); Chinese (zh) and Klingon (tlh) have only `_other`.
-// it, lt, mt, pl, pt, sk) and `_zero` (lv); Chinese (zh), Japanese (ja) and Klingon (tlh) have only `_other`.
-// it, lt, mt, pl, pt, sk) and `_zero` (lv); Chinese (zh), Korean (ko) and Klingon (tlh)
-// have only `_other`.
-// it, lt, mt, pl, pt, sk) and `_zero` (lv); Chinese (zh, zh-TW) and Klingon (tlh) have only `_other`.
-// it, lt, mt, pl, pt, sk) and `_zero` (lv); Chinese (zh, zh-HK) and Klingon (tlh) have only `_other`.
+// Hindi `_one` also covers 0; in Icelandic it covers 1, 21, 31 … but not 11), plus `_few` (bs,
+// cs, ga, hr, lt, mt, pl, ro, sk, sl, sr, uk), `_two` (ga, mt, sl), `_many` (cs, es, fr, ga, it,
+// lt, mt, pl, pt, sk, uk) and `_zero` (lv); Chinese (zh, zh-HK, zh-TW), Japanese (ja), Korean (ko)
+// and Klingon (tlh) have only `_other`.
 // i18n.test.ts names exactly which forms are missing.
 //
 // Starts in English synchronously so the module is usable at import time; the entry points wait
@@ -33,7 +24,7 @@ void i18n.use(initReactI18next).init({
   lng: "en",
   fallbackLng: "en",
   // Every bundled language has its own complete folder, so a missing key falls back straight to
-  // English: Traditional Chinese (`zh-TW`) must never show Simplified (`zh`) text in between.
+  // English: Traditional Chinese (`zh-HK`, `zh-TW`) must never show Simplified (`zh`) text in between.
   load: "currentOnly",
   interpolation: { escapeValue: false },
   initAsync: false,

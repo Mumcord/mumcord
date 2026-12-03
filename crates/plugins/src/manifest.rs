@@ -1553,7 +1553,7 @@ pub(crate) mod tests {
 
     #[test]
     fn language_tags() {
-        for tag in ["en", "de", "pt-BR", "zh-TW", "fil"] {
+        for tag in ["en", "de", "pt-BR", "zh-HK", "zh-TW", "fil"] {
             assert!(is_language_tag(tag), "{tag}");
         }
         for tag in ["", "EN", "en-us", "en_US", "../x", "en-BR-x"] {
@@ -1855,7 +1855,7 @@ pub(crate) mod tests {
                 expected.insert(normalize_label(value));
             }
         }
-        assert_eq!(locales, 28);
+        assert_eq!(locales, 37);
         let committed: BTreeSet<String> = builtin_labels().iter().cloned().collect();
         assert_eq!(
             committed, expected,

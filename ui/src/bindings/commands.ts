@@ -3623,53 +3623,10 @@ export type KnownGame = {
 };
 
 /**
- *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Turkish and Klingon,
+ *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi and Klingon,
  *  serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`).
  */
-export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hi" | "hr" | "hu" | "it" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "tlh" | "tr" | "zh";
- *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Ukrainian
- *  and Klingon, serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon
- *  `tlh`).
- */
-export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hi" | "hr" | "hu" | "it" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "tlh" | "uk" | "zh";
- *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Norwegian Bokmål and
- *  Klingon,
- *  serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`).
- */
-export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hi" | "hr" | "hu" | "it" | "lt" | "lv" | "mt" | "nb" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "tlh" | "zh";
- *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Icelandic and Klingon,
- *  serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`).
- */
-export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hi" | "hr" | "hu" | "is" | "it" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "tlh" | "zh";
- *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Serbian
- *  and Klingon, serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon
- *  `tlh`).
- */
-export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hi" | "hr" | "hu" | "it" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sr" | "sv" | "tlh" | "zh";
- *  UI languages: the 24 official EU languages (FR-1.36) plus Bosnian, Simplified Chinese, Hindi and Klingon,
- *  serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`).
- */
-export type Language = "bg" | "bs" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hi" | "hr" | "hu" | "it" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "tlh" | "zh";
- *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Japanese
- *  and Klingon, serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon
- *  `tlh`).
- */
-export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hi" | "hr" | "hu" | "it" | "ja" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "tlh" | "zh";
- *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Korean and Klingon,
- *  serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`).
- */
-export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hi" | "hr" | "hu" | "it" | "ko" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "tlh" | "zh";
- *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Traditional
- *  Chinese (Taiwan), Hindi and Klingon, serialised as ISO 639-1 codes, or ISO 639-2/3 where a
- *  language has none (Klingon `tlh`), with a region where one language has several written
- *  standards (`zh-TW`).
- */
-export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hi" | "hr" | "hu" | "it" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "tlh" | "zh" | "zh-TW";
- *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Traditional
- *  Chinese (Hong Kong), Hindi and Klingon, serialised as ISO 639-1 codes, or ISO 639-2/3 where a
- *  language has none (Klingon `tlh`), with a region where the language needs one (`zh-HK`).
- */
-export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hi" | "hr" | "hu" | "it" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "tlh" | "zh" | "zh-HK";
+export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hi" | "hr" | "hu" | "it" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "tlh" | "zh";
 
 /**
  *  Estimated mouth-to-ear latency and its parts (issue #156), in microseconds (integers, as

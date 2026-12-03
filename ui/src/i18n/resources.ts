@@ -1,23 +1,10 @@
 import type { Language } from "../api";
 
-/** The 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Turkish and Klingon, as stored in the
-/** The 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Norwegian Bokmål and
- * Klingon, as stored in the
-/** The 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Icelandic and Klingon, as stored in the
-/** The 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Serbian and Klingon, as stored in the
-/** The 24 official EU languages (FR-1.36) plus Bosnian, Simplified Chinese, Hindi and Klingon, as stored in the
-/** The 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Japanese and Klingon, as stored in the
-/** The 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Korean and Klingon, as stored in the
- * settings: ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`). */
-/** The 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi, Ukrainian and Klingon,
- * as stored in the settings: ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`). */
-/** The 24 official EU languages (FR-1.36) plus Simplified Chinese, Traditional Chinese (Taiwan),
- * Hindi and Klingon, as stored in the settings: ISO 639-1 codes, or ISO 639-2/3 where a language
+/** The 24 official EU languages (FR-1.36) plus Bosnian, Simplified Chinese, Traditional Chinese
+ * (Hong Kong and Taiwan), Hindi, Icelandic, Japanese, Korean, Norwegian Bokmål, Serbian, Turkish,
+ * Ukrainian and Klingon, as stored in the settings: ISO 639-1 codes, or ISO 639-2/3 where a language
  * has none (Klingon `tlh`), with a region where one language has several written standards
- * (`zh-TW`). The code is also the name of the language's folder under `locales/`. */
-/** The 24 official EU languages (FR-1.36) plus Simplified Chinese, Traditional Chinese (Hong Kong),
- * Hindi and Klingon, as stored in the settings: ISO 639-1 codes, or ISO 639-2/3 where a language
- * has none (Klingon `tlh`), with a region where the language needs one (`zh-HK`). */
+ * (`zh-HK`, `zh-TW`). The code is also the name of the language's folder under `locales/`. */
 export const SUPPORTED_LANGUAGES = [
   "bg",
   "bs",
@@ -54,8 +41,8 @@ export const SUPPORTED_LANGUAGES = [
   "tr",
   "uk",
   "zh",
-  "zh-TW",
   "zh-HK",
+  "zh-TW",
 ] as const satisfies readonly Language[];
 
 /** Each language's name in that language, so everyone finds theirs in the picker. */
@@ -95,8 +82,8 @@ export const ENDONYMS: Record<Language, string> = {
   tr: "Türkçe",
   uk: "Українська",
   zh: "简体中文",
-  "zh-TW": "繁體中文（台灣）",
   "zh-HK": "繁體中文（香港）",
+  "zh-TW": "繁體中文（台灣）",
 };
 
 /** Each language's English name, so the picker also finds "German" for Deutsch. */
@@ -136,8 +123,8 @@ export const ENGLISH_NAMES: Record<Language, string> = {
   tr: "Turkish",
   uk: "Ukrainian",
   zh: "Chinese (Simplified)",
-  "zh-TW": "Chinese (Traditional, Taiwan)",
   "zh-HK": "Chinese (Traditional, Hong Kong)",
+  "zh-TW": "Chinese (Traditional, Taiwan)",
 };
 
 /**
