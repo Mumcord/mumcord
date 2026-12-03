@@ -148,3 +148,54 @@
   margin: 0;
   accent-color: var(--color-accent);
 }
+
+/* The permission switches of phase B (spec 19, section 3). */
+.mumble-plugin__permissions {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  min-width: 0;
+}
+
+.mumble-plugin__permissions legend {
+  padding: 0;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.mumble-plugin__permission {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-2);
+  align-items: center;
+}
+
+.mumble-plugin__permission .settings-hint {
+  grid-column: 2;
+  margin: 0;
+}
+
+/* "The plugin says an update is available": the address is plain text, never a link. */
+.mumble-plugin__update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 0 var(--space-3);
+}
+
+.mumble-plugin__update p {
+  margin: 0;
+}
+
+.mumble-plugin__update-url {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.mumble-plugin__update .settings-hint:last-child {
+  flex-basis: 100%;
+}

@@ -90,6 +90,9 @@ function installed(status: MumblePluginStatus, more: Partial<MumblePlugin> = {})
     },
     status,
     enabled: status === "running" || status === "starting",
+    permissions: { act: false, messages: false, keyboard: false, positional: false },
+    deliveringPositions: false,
+    updateUrl: null,
     ...more,
   };
 }
@@ -409,8 +412,10 @@ describe("MumblePluginsGroup", () => {
     expect(sample.getByText("3F9A 12C4 … 8B01")).toBeVisible();
     expect(sample.getByText("File libsample.so · 2.0 KB")).toBeVisible();
     expect(sample.getByText("Audio features of this plugin are not supported yet")).toBeVisible();
-    // The permission switches of the later phases are not there yet.
-    expect(sample.getAllByRole("switch")).toHaveLength(1);
+    // The plugin's own switch, the four permission switches and "Audio access", which is
+    // not supported yet.
+    expect(sample.getAllByRole("switch")).toHaveLength(6);
+    expect(sample.getByRole("switch", { name: "Audio access (not supported yet)" })).toBeDisabled();
     expect(sample.queryByRole("checkbox")).not.toBeInTheDocument();
 
     fireEvent.click(sample.getByRole("button", { name: "Copy Fingerprint" }));
@@ -536,7 +541,7 @@ describe("MumblePluginsGroup", () => {
     });
     expect(dialog).toHaveTextContent("Replaces version 1.0.0 (fingerprint 3F9A 12C4 … 8B01)");
     expect(within(dialog).getByRole("button", { name: "Install" })).toBeDisabled();
-    fireEvent.click(within(dialog).getByRole("checkbox"));
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: en.mumblePlugins.consent.trust }));
     fireEvent.click(within(dialog).getByRole("button", { name: "Install" }));
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -559,6 +564,107 @@ describe("MumblePluginsGroup", () => {
       "The Mumble plugin Sample stopped after a crash. It stays off until you turn it on again.",
     );
     expect(announcement).toHaveClass("visually-hidden");
+  });
+
+  it("turns the permission switches on and off, all off after install (section 3)", async () => {
+    api.mock.setMumblePlugins([installed("running")]);
+    const setPermission = vi.spyOn(api, "mumblePluginsSetPermission");
+    await renderGroup();
+    const sample = await row("Sample");
+    fireEvent.click(sample.getByRole("button", { name: "Details Sample" }));
+    const act = sample.getByRole("switch", { name: "Act for me" });
+    const messages = sample.getByRole("switch", { name: "Plugin messages" });
+    const positional = sample.getByRole("switch", { name: "Positional data" });
+    for (const toggle of [act, messages, positional]) expect(toggle).not.toBeChecked();
+    expect(sample.getByText(en.mumblePlugins.permissions.honest)).toBeVisible();
+    fireEvent.click(act);
+    expect(setPermission).toHaveBeenCalledWith("sample", "act", true);
+    await waitFor(() => {
+      expect(sample.getByRole("switch", { name: "Act for me" })).toBeChecked();
+    });
+    fireEvent.click(sample.getByRole("switch", { name: "Act for me" }));
+    expect(setPermission).toHaveBeenLastCalledWith("sample", "act", false);
+    expect(
+      sample.getByText(new RegExp(en.mumblePlugins.permissions.positionalNote.slice(0, 30))),
+    ).toBeVisible();
+  });
+
+  it("shows the keyboard switch as not available where no key source exists", async () => {
+    api.mock.setMumblePlugins([
+      installed("running", {
+        permissions: { act: false, messages: false, keyboard: true, positional: false },
+      }),
+    ]);
+    await renderGroup();
+    const sample = await row("Sample");
+    fireEvent.click(sample.getByRole("button", { name: "Details Sample" }));
+    const keyboard = sample.getByRole("switch", { name: "Keyboard" });
+    expect(keyboard).toBeDisabled();
+    expect(keyboard).not.toBeChecked();
+    expect(keyboard).toHaveAccessibleDescription("Not available on this system");
+  });
+
+  it("shows a plugin that delivers positions (FR-19.49)", async () => {
+    api.mock.setMumblePlugins([installed("running", { deliveringPositions: true })]);
+    await renderGroup();
+    const sample = await row("Sample");
+    expect(sample.getByText("Running · delivering positions")).toBeInTheDocument();
+  });
+
+  it("shows a reported update address as plain text with Copy (AC-19.29)", async () => {
+    const copy = vi.spyOn(api, "copyText").mockResolvedValue(null);
+    const url = "https://example.org/<b>update</b>";
+    api.mock.setMumblePlugins([installed("running", { updateUrl: url })]);
+    const { container } = await renderGroup();
+    const sample = await row("Sample");
+    expect(sample.getByText("The plugin says an update is available")).toBeInTheDocument();
+    expect(sample.getByText(url)).toBeInTheDocument();
+    expect(container.querySelector("a")).toBeNull();
+    fireEvent.click(sample.getByRole("button", { name: "Copy address" }));
+    expect(copy).toHaveBeenCalledWith(url);
+    expect(await sample.findByText("Copied")).toBeInTheDocument();
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("keeps the switches of an updated plugin only when asked to (AC-19.30)", async () => {
+    api.mock.setMumblePlugins([
+      installed("changed", {
+        abilities: null,
+        bundleName: "Sample",
+        bundleVersion: "1.0.0",
+      }),
+    ]);
+    const install = vi.spyOn(api, "mumblePluginsInstall");
+    await renderGroup();
+    fireEvent.click(
+      (await row("Sample")).getByRole("button", { name: "Review and approve Sample" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    const keep = within(dialog).getByRole("checkbox", {
+      name: en.mumblePlugins.consent.keepSettings,
+    });
+    expect(keep).not.toBeChecked();
+    fireEvent.click(keep);
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: en.mumblePlugins.consent.trust }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Install" }));
+    await waitFor(() => {
+      expect(install).toHaveBeenCalledWith(expect.any(String), true);
+    });
+  });
+
+  it("asks a fresh install nothing about keeping switches", async () => {
+    const install = vi.spyOn(api, "mumblePluginsInstall");
+    await renderGroup();
+    fireEvent.click(await screen.findByRole("button", { name: "Install from file…" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).queryByRole("checkbox", { name: en.mumblePlugins.consent.keepSettings }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("checkbox"));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Install" }));
+    await waitFor(() => {
+      expect(install).toHaveBeenCalledWith(expect.any(String), false);
+    });
   });
 
   it("explains a run started with --no-mumble-plugins", async () => {

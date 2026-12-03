@@ -34,10 +34,13 @@ export function MumblePluginConsentDialog({
   const id = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
   const [trusted, setTrusted] = useState(false);
+  // An update keeps the plugin's switches only if the user says so (FR-19.56).
+  const [keep, setKeep] = useState(false);
   const [installing, setInstalling] = useState(false);
   const [error, setError] = useState<ReturnType<typeof failureKey> | null>(null);
   const fingerprintLabelId = `${id}-fingerprint`;
   const trustId = `${id}-trust`;
+  const keepId = `${id}-keep`;
 
   // Runs after the dialog's own start focus (the first control), which it replaces.
   useLayoutEffect(() => {
@@ -53,7 +56,7 @@ export function MumblePluginConsentDialog({
     setError(null);
     setInstalling(true);
     getApi()
-      .mumblePluginsInstall(candidate.token)
+      .mumblePluginsInstall(candidate.token, replaces !== null && keep)
       .then(onInstalled, (e: unknown) => {
         console.error("Installing a Mumble plugin failed", e);
         setError(failureKey(e));
@@ -102,6 +105,20 @@ export function MumblePluginConsentDialog({
             abilities.length > 0 ? abilities.join(" · ") : t("mumblePlugins.consent.ability.none"),
         })}
       </p>
+      {replaces !== null && (
+        <div className="mumble-consent__trust">
+          <input
+            id={keepId}
+            type="checkbox"
+            className="mumble-consent__check"
+            checked={keep}
+            onChange={(event) => {
+              setKeep(event.target.checked);
+            }}
+          />
+          <label htmlFor={keepId}>{t("mumblePlugins.consent.keepSettings")}</label>
+        </div>
+      )}
       <div className="mumble-consent__trust">
         <input
           id={trustId}

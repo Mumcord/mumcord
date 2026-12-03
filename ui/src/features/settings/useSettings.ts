@@ -27,6 +27,15 @@ export function useSettings(revision = 0): SettingsState {
   const desired = useRef<Settings | null>(null);
   const pending = useRef(0);
   const queue = useRef<Promise<void>>(Promise.resolve());
+  // A Mumble plugin with "Act for me" changed the settings (FR-19.48): read them again.
+  const [external, setExternal] = useState(0);
+  useEffect(
+    () =>
+      getApi().on("mumblePluginsSettingsChanged", () => {
+        setExternal((n) => n + 1);
+      }),
+    [],
+  );
 
   useEffect(() => {
     let active = true;
@@ -49,7 +58,7 @@ export function useSettings(revision = 0): SettingsState {
     return () => {
       active = false;
     };
-  }, [revision]);
+  }, [revision, external]);
 
   // Positional audio can be switched elsewhere (its hotkey, the viewer, FR-25.20): follow it, so
   // the switch shows it and a later save does not turn it back.
