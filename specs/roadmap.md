@@ -91,6 +91,10 @@ of the specs and what has shipped.
   whom a client believes, catching up through the changes list of spec 16, and the honest limit
   that the original Mumble client keeps the original. Built in phases A to C; needs matching work
   in mumbot (mumbot#91).
+- `26-call-recording-specification.md` — recording the call you are in, on your own computer
+  (issue #860, milestone 0.11.0, built in phases A to C): one mixed file (default) or one file
+  per person, Opus or WAV, never uploaded. Sets Mumble's `recording` flag so everyone sees a REC
+  marker, shows that marker for others too, and shows a one-time consent notice.
 
 ## Current state
 
