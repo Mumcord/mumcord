@@ -227,10 +227,15 @@ meant, the older one on a tie.
 - `refs.more` says that the holder has more messages in the asked range beyond the listed ones
   (older for `back`, newer for `fwd`). `floor` is the oldest send time the holder gives this
   requester: a Mumcord client reports `now − 7 days`. The next page asks with `before` = the
-  oldest listed time + 1 ms.
+  oldest listed time + 1 ms. When a history bot's `floor` lies inside the range and nobody else
+  has more, "Load earlier messages" ends with "This is as far back as ‹bot› shares history on
+  this server." A person's client reports its floor too, but its 7 days are never named that way,
+  so the line does not promise more than a bot can give.
 - `msgs`: `ts`, `n`, `h`, `b`, `k` as in v1 (`k` is the v1 content hash of the holder's inline
   body, sent with a body whose pictures became references). `src` is `1` when the holder got
-  the message from someone else's history, else `0`. `e` (`{at, k}`) marks an edited message;
+  the message from someone else's history, else `0`. The requester stores it with the message
+  (`chat_message.second_hand`) and labels such a message "passed on by ‹holder›" instead of
+  "from ‹holder›'s history", with a tooltip saying the holder did not see it live. `e` (`{at, k}`) marks an edited message;
   nothing sets it yet. A long answer is split into frames of at most 1 MiB, 8 MiB in all.
 - `search` and `changes`, and every unknown `t`, are answered with `deny` `unsupported` by a
   Mumcord client.
