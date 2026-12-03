@@ -1719,6 +1719,8 @@
     "commandLineUnavailable": "Příkazový řádek: není k dispozici",
     "dbusReady": "D-Bus: připraven",
     "dbusUnavailable": "D-Bus: není k dispozici",
+    "docs": "Jak to používat",
+    "docsLabel": "Jak používat dálkové ovládání, otevře se v prohlížeči",
     "seconds_one": "{{value}} sekunda",
     "seconds_few": "{{value}} sekundy",
     "seconds_many": "{{value}} sekundy",

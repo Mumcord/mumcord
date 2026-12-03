@@ -119,6 +119,17 @@ describe("RemoteControlCard", () => {
     expect(screen.getByTestId("remote-control-status")).toHaveTextContent("D-Bus: not available");
   });
 
+  it("opens the page for scripters in the browser", () => {
+    const open = vi.spyOn(api, "openLink");
+    render(<RemoteControlCard settings={settings} update={vi.fn()} />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "How to use remote control, opens in your browser" }),
+    );
+    expect(open).toHaveBeenCalledWith(
+      "https://github.com/Mumcord/mumcord/blob/main/docs/remote-control.md",
+    );
+  });
+
   it("leaves D-Bus out where the system has none", () => {
     render(<RemoteControlCard settings={settings} update={vi.fn()} />);
     act(() => {

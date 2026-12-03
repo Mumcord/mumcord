@@ -1691,6 +1691,8 @@
     "commandLineUnavailable": "Opdrachtregel: niet beschikbaar",
     "dbusReady": "D-Bus: gereed",
     "dbusUnavailable": "D-Bus: niet beschikbaar",
+    "docs": "Zo gebruik je het",
+    "docsLabel": "Zo gebruik je afstandsbediening, opent in je browser",
     "seconds_one": "{{value}} seconde",
     "seconds_other": "{{value}} seconden",
     "minutes_one": "{{value}} minuut",

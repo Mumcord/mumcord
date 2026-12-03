@@ -1691,6 +1691,8 @@
     "commandLineUnavailable": "Kommandorad: inte tillgänglig",
     "dbusReady": "D-Bus: redo",
     "dbusUnavailable": "D-Bus: inte tillgänglig",
+    "docs": "Så använder du det",
+    "docsLabel": "Så använder du fjärrstyrning, öppnas i webbläsaren",
     "seconds_one": "{{value}} sekund",
     "seconds_other": "{{value}} sekunder",
     "minutes_one": "{{value}} minut",

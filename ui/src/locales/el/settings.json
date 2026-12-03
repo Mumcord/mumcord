@@ -1691,6 +1691,8 @@
     "commandLineUnavailable": "Γραμμή εντολών: μη διαθέσιμη",
     "dbusReady": "D-Bus: έτοιμο",
     "dbusUnavailable": "D-Bus: μη διαθέσιμο",
+    "docs": "Πώς χρησιμοποιείται",
+    "docsLabel": "Πώς χρησιμοποιείται ο απομακρυσμένος έλεγχος, ανοίγει στο πρόγραμμα περιήγησης",
     "seconds_one": "{{value}} δευτερόλεπτο",
     "seconds_other": "{{value}} δευτερόλεπτα",
     "minutes_one": "{{value}} λεπτό",

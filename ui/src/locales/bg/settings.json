@@ -1691,6 +1691,8 @@
     "commandLineUnavailable": "Команден ред: недостъпен",
     "dbusReady": "D-Bus: готов",
     "dbusUnavailable": "D-Bus: недостъпен",
+    "docs": "Как се използва",
+    "docsLabel": "Как се използва дистанционното управление, отваря се в браузъра",
     "seconds_one": "{{value}} секунда",
     "seconds_other": "{{value}} секунди",
     "minutes_one": "{{value}} минута",

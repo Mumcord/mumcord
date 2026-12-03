@@ -1719,6 +1719,8 @@
     "commandLineUnavailable": "Príkazový riadok: nie je k dispozícii",
     "dbusReady": "D-Bus: pripravený",
     "dbusUnavailable": "D-Bus: nie je k dispozícii",
+    "docs": "Ako to používať",
+    "docsLabel": "Ako používať diaľkové ovládanie, otvorí sa v prehliadači",
     "seconds_one": "{{value}} sekunda",
     "seconds_few": "{{value}} sekundy",
     "seconds_many": "{{value}} sekundy",

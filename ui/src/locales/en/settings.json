@@ -1691,6 +1691,8 @@
     "commandLineUnavailable": "Command line: not available",
     "dbusReady": "D-Bus: ready",
     "dbusUnavailable": "D-Bus: not available",
+    "docs": "How to use it",
+    "docsLabel": "How to use remote control, opens in your browser",
     "seconds_one": "{{value}} second",
     "seconds_other": "{{value}} seconds",
     "minutes_one": "{{value}} minute",

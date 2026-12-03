@@ -1719,6 +1719,8 @@
     "commandLineUnavailable": "Wiersz poleceń: niedostępny",
     "dbusReady": "D-Bus: gotowy",
     "dbusUnavailable": "D-Bus: niedostępny",
+    "docs": "Jak tego używać",
+    "docsLabel": "Jak używać zdalnego sterowania, otwiera się w przeglądarce",
     "seconds_one": "{{value}} sekunda",
     "seconds_few": "{{value}} sekundy",
     "seconds_many": "{{value}} sekund",

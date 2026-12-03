@@ -1719,6 +1719,8 @@
     "commandLineUnavailable": "Ukazna vrstica: ni na voljo",
     "dbusReady": "D-Bus: pripravljen",
     "dbusUnavailable": "D-Bus: ni na voljo",
+    "docs": "Kako ga uporabljati",
+    "docsLabel": "Kako uporabljati daljinsko upravljanje, odpre se v brskalniku",
     "seconds_one": "{{value}} sekunda",
     "seconds_two": "{{value}} sekundi",
     "seconds_few": "{{value}} sekunde",

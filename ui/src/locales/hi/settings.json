@@ -1691,6 +1691,8 @@
     "commandLineUnavailable": "कमांड लाइन: उपलब्ध नहीं",
     "dbusReady": "D-Bus: तैयार",
     "dbusUnavailable": "D-Bus: उपलब्ध नहीं",
+    "docs": "इसका उपयोग कैसे करें",
+    "docsLabel": "रिमोट कंट्रोल का उपयोग कैसे करें, आपके ब्राउज़र में खुलता है",
     "seconds_one": "{{value}} सेकंड",
     "seconds_other": "{{value}} सेकंड",
     "minutes_one": "{{value}} मिनट",

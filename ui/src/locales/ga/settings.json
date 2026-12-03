@@ -1733,6 +1733,8 @@
     "commandLineUnavailable": "Líne ordaithe: níl sí ar fáil",
     "dbusReady": "D-Bus: réidh",
     "dbusUnavailable": "D-Bus: níl sé ar fáil",
+    "docs": "Conas é a úsáid",
+    "docsLabel": "Conas cianrialú a úsáid, osclaítear i do bhrabhsálaí é",
     "seconds_one": "{{value}} soicind",
     "seconds_two": "{{value}} shoicind",
     "seconds_few": "{{value}} shoicind",

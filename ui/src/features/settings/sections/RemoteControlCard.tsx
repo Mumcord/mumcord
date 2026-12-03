@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { getApi } from "../../../api";
 import { formatRemoteDuration, useRemoteControlState } from "../../remoteControl";
 import { Group } from "../components/Section";
 import { Switch } from "../components/Switch";
@@ -8,6 +9,10 @@ import type { SettingsSectionProps } from "./types";
 
 /** "Stop remote push-to-talk after": the seconds the engine accepts (spec 23, 5.3). */
 const TALK_LIMITS = ["30", "60", "120", "300", "600"] as const;
+
+/** The page for people who write scripts (spec 23, section 10). */
+const REMOTE_CONTROL_DOCS_URL =
+  "https://github.com/Mumcord/mumcord/blob/main/docs/remote-control.md";
 
 /**
  * "Remote control" (spec 23, 5.1): the main switch and, set in below it, the microphone switch,
@@ -100,6 +105,22 @@ export function RemoteControlCard({ settings, update }: SettingsSectionProps) {
               {t(dbusReady ? "remoteControl.dbusReady" : "remoteControl.dbusUnavailable")}
             </span>
           )}
+        </p>
+        <p className="settings-hint">
+          <button
+            type="button"
+            className="settings-link"
+            aria-label={t("remoteControl.docsLabel")}
+            onClick={() => {
+              getApi()
+                .openLink(REMOTE_CONTROL_DOCS_URL)
+                .catch((error: unknown) => {
+                  console.error("Opening the remote control page failed", error);
+                });
+            }}
+          >
+            {t("remoteControl.docs")} <span aria-hidden="true">↗</span>
+          </button>
         </p>
       </div>
     </Group>

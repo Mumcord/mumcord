@@ -1691,6 +1691,8 @@
     "commandLineUnavailable": "Käsurida: pole saadaval",
     "dbusReady": "D-Bus: valmis",
     "dbusUnavailable": "D-Bus: pole saadaval",
+    "docs": "Kuidas seda kasutada",
+    "docsLabel": "Kuidas kaugjuhtimist kasutada, avaneb brauseris",
     "seconds_one": "{{value}} sekund",
     "seconds_other": "{{value}} sekundit",
     "minutes_one": "{{value}} minut",

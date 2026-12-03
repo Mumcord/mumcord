@@ -1733,6 +1733,8 @@
     "commandLineUnavailable": "Linja tal-kmandi: mhix disponibbli",
     "dbusReady": "D-Bus: lest",
     "dbusUnavailable": "D-Bus: mhux disponibbli",
+    "docs": "Kif tużah",
+    "docsLabel": "Kif tuża l-kontroll mill-bogħod, jinfetaħ fil-browser tiegħek",
     "seconds_one": "{{value}} sekonda",
     "seconds_two": "{{value}} sekondi",
     "seconds_few": "{{value}} sekondi",

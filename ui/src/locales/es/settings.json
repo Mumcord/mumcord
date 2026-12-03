@@ -1705,6 +1705,8 @@
     "commandLineUnavailable": "Línea de comandos: no disponible",
     "dbusReady": "D-Bus: listo",
     "dbusUnavailable": "D-Bus: no disponible",
+    "docs": "Cómo usarlo",
+    "docsLabel": "Cómo usar el control remoto, se abre en el navegador",
     "seconds_one": "{{value}} segundo",
     "seconds_many": "{{value}} de segundos",
     "seconds_other": "{{value}} segundos",

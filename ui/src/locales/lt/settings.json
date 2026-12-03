@@ -1719,6 +1719,8 @@
     "commandLineUnavailable": "Komandų eilutė: nepasiekiama",
     "dbusReady": "D-Bus: paruošta",
     "dbusUnavailable": "D-Bus: nepasiekiama",
+    "docs": "Kaip naudoti",
+    "docsLabel": "Kaip naudoti nuotolinį valdymą, atsidaro naršyklėje",
     "seconds_one": "{{value}} sekundė",
     "seconds_few": "{{value}} sekundės",
     "seconds_many": "{{value}} sekundės",

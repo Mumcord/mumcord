@@ -1691,6 +1691,8 @@
     "commandLineUnavailable": "Parancssor: nem érhető el",
     "dbusReady": "D-Bus: kész",
     "dbusUnavailable": "D-Bus: nem érhető el",
+    "docs": "Hogyan használható",
+    "docsLabel": "A távvezérlés használata, a böngészőben nyílik meg",
     "seconds_one": "{{value}} másodperc",
     "seconds_other": "{{value}} másodperc",
     "minutes_one": "{{value}} perc",

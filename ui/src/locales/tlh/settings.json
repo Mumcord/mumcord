@@ -1677,6 +1677,8 @@
     "commandLineUnavailable": "ra' mu'tlhegh: tu'lu'be'",
     "dbusReady": "D-Bus: Qap",
     "dbusUnavailable": "D-Bus: tu'lu'be'",
+    "docs": "chay' lo'lu'",
+    "docsLabel": "chay' Hop SeHlaw lo'lu', Qul De'wI' poHmey poSmoH",
     "seconds_other": "{{value}} lup",
     "minutes_other": "{{value}} tup",
     "noticeUnmuted": "Hop ra' ghogh qonwI' tamHa'moHpu'",

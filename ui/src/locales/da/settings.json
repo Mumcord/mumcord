@@ -1691,6 +1691,8 @@
     "commandLineUnavailable": "Kommandolinje: ikke tilgængelig",
     "dbusReady": "D-Bus: klar",
     "dbusUnavailable": "D-Bus: ikke tilgængelig",
+    "docs": "Sådan bruges det",
+    "docsLabel": "Sådan bruges fjernbetjening, åbner i din browser",
     "seconds_one": "{{value}} sekund",
     "seconds_other": "{{value}} sekunder",
     "minutes_one": "{{value}} minut",

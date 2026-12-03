@@ -1705,6 +1705,8 @@
     "commandLineUnavailable": "Komandrinda: nav pieejama",
     "dbusReady": "D-Bus: gatavs",
     "dbusUnavailable": "D-Bus: nav pieejams",
+    "docs": "Kā to lietot",
+    "docsLabel": "Kā lietot tālvadību, atveras pārlūkā",
     "seconds_zero": "{{value}} sekunžu",
     "seconds_one": "{{value}} sekunde",
     "seconds_other": "{{value}} sekundes",

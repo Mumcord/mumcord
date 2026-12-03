@@ -1705,6 +1705,8 @@
     "commandLineUnavailable": "Ligne de commande : indisponible",
     "dbusReady": "D-Bus : prêt",
     "dbusUnavailable": "D-Bus : indisponible",
+    "docs": "Comment l’utiliser",
+    "docsLabel": "Comment utiliser le contrôle à distance, s’ouvre dans votre navigateur",
     "seconds_one": "{{value}} seconde",
     "seconds_many": "{{value}} de secondes",
     "seconds_other": "{{value}} secondes",

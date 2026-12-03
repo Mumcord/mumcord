@@ -1691,6 +1691,8 @@
     "commandLineUnavailable": "Kommandozeile: nicht verfügbar",
     "dbusReady": "D-Bus: bereit",
     "dbusUnavailable": "D-Bus: nicht verfügbar",
+    "docs": "So wird es benutzt",
+    "docsLabel": "So wird die Fernsteuerung benutzt, öffnet sich im Browser",
     "seconds_one": "{{value}} Sekunde",
     "seconds_other": "{{value}} Sekunden",
     "minutes_one": "{{value}} Minute",

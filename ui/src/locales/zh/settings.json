@@ -1677,6 +1677,8 @@
     "commandLineUnavailable": "命令行：不可用",
     "dbusReady": "D-Bus：就绪",
     "dbusUnavailable": "D-Bus：不可用",
+    "docs": "使用方法",
+    "docsLabel": "远程控制的使用方法，在浏览器中打开",
     "seconds_other": "{{value}} 秒",
     "minutes_other": "{{value}} 分钟",
     "noticeUnmuted": "远程命令已取消麦克风静音",
