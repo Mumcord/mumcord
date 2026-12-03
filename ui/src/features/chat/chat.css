@@ -2669,3 +2669,36 @@ a.message-card__title:hover {
 .chat-composer__tools--editing .chat-composer__send {
   margin-inline-start: 0;
 }
+
+/* The message list with the search panel beside it (spec 16 section 5.2). */
+.chat__body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.chat__body > .chat-list {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-header__search {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.chat-header__search:hover,
+.chat-header__search[aria-pressed="true"] {
+  background: var(--color-bg-hover);
+  color: var(--color-accent-text);
+}

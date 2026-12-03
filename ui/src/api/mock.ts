@@ -194,6 +194,17 @@ export interface MockControls {
     lines: readonly { senderName: string; body: string; sentAt: string }[],
   ): void;
   /**
+   * A history bot named `botName` that answers message searches of `channelId` from `lines`
+   * (spec 16 section 5.2); `delayMs` holds each answer back, `slow` marks it as sent over
+   * plugin data, `silent` never answers (the "did not answer" state).
+   */
+  offerSearchBot(
+    channelId: number,
+    botName: string,
+    lines: readonly { senderName: string; body: string; sentAt: string }[],
+    options?: { delayMs?: number; slow?: boolean; silent?: boolean },
+  ): void;
+  /**
    * The server (default: the current one) announces these menu entries for its connection
    * (spec 24); the mock hands them to the UI at once, as one `contextActionsChanged`.
    */
@@ -2268,6 +2279,35 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   let nextChipId = 1;
   /** Originals kept by `fullImageKeep`, by reference. */
   const fullImages = new Map<string, string>();
+  const searchBots = new Map<
+    number,
+    {
+      botName: string;
+      lines: readonly { senderName: string; body: string; sentAt: string }[];
+      delayMs: number;
+      slow: boolean;
+      silent: boolean;
+    }
+  >();
+  const BOT_SESSION = 9000;
+  const searchTerms = (query: string): string[] =>
+    query
+      .split(/\s+/u)
+      .filter((w) => w.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/gu, "_").length >= 3);
+  const plainOf = (body: string): string =>
+    body
+      .replace(/<[^>]*>/gu, " ")
+      .replace(/\s+/gu, " ")
+      .trim();
+  const refOf = (line: { senderName: string; body: string }): string => {
+    let hash = 7;
+    for (const c of `${line.senderName}\u0000${plainOf(line.body)}`) {
+      hash = (hash * 31 + (c.codePointAt(0) ?? 0)) >>> 0;
+    }
+    return hash.toString(16).padStart(32, "0");
+  };
+  const matchesAll = (text: string, terms: readonly string[]): boolean =>
+    terms.every((term) => text.toLowerCase().includes(term.toLowerCase()));
   const offeredHistory = new Map<
     number,
     { holderName: string; lines: readonly { senderName: string; body: string; sentAt: string }[] }
@@ -4171,6 +4211,75 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       fullImages.set(reference, dataUrl);
       return Promise.resolve(reference);
     },
+    historySearchLocal: (serverId, conversation, query, before) => {
+      requireSession(serverId);
+      const terms = searchTerms(query);
+      if (terms.length === 0) fail("invalidInput", "type at least 3 characters");
+      const all = serverHistory(serverId).get(conversationKey(conversation)) ?? [];
+      const hits = all
+        .filter((m) => matchesAll(plainOf(m.body), terms))
+        .filter((m) => before === null || Date.parse(m.sentAt) < (before.sentAt ?? Infinity))
+        .reverse()
+        .map((m) => ({
+          messageId: m.id,
+          senderName: m.senderName,
+          senderCertHash: m.senderCertHash,
+          sentAt: m.sentAt,
+          excerpt: plainOf(m.body).slice(0, 300),
+          refKey: refOf(m),
+        }));
+      return Promise.resolve({ hits, next: null, indexComplete: true });
+    },
+    historySearchHolders: (serverId, channelId) => {
+      requireSession(serverId);
+      const bot = searchBots.get(channelId);
+      return Promise.resolve(bot ? [{ session: BOT_SESSION, name: bot.botName }] : []);
+    },
+    historySearchRemote: (serverId, channelId, query) => {
+      requireSession(serverId);
+      const bot = searchBots.get(channelId);
+      if (!bot) return Promise.resolve([]);
+      const terms = searchTerms(query);
+      const holder = { session: BOT_SESSION, name: bot.botName };
+      const hits = bot.lines
+        .filter((line) => matchesAll(plainOf(line.body), terms))
+        .map((line) => ({
+          refKey: refOf(line),
+          sentAt: line.sentAt,
+          sentAtMs: Date.parse(line.sentAt),
+          senderName: line.senderName,
+          senderCertHash: null,
+          excerpt: plainOf(line.body).slice(0, 300),
+        }))
+        .sort((a, b) => b.sentAtMs - a.sentAtMs);
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          resolve([
+            bot.silent
+              ? { holder, slow: bot.slow, outcome: { kind: "timeout" } }
+              : { holder, slow: bot.slow, outcome: { kind: "hits", hits, more: false } },
+          ]);
+        }, bot.delayMs);
+      });
+    },
+    historySearchContext: (serverId, channelId, _holder, refKey, sentAtMs) => {
+      requireSession(serverId);
+      const bot = searchBots.get(channelId);
+      if (!bot) fail("notFound", "no such history bot");
+      const sorted = [...bot.lines].sort((a, b) => Date.parse(a.sentAt) - Date.parse(b.sentAt));
+      const at = sorted.findIndex(
+        (line) => refOf(line) === refKey && Date.parse(line.sentAt) === sentAtMs,
+      );
+      return Promise.resolve(
+        sorted.slice(Math.max(0, at - 20), at + 21).map((line) => ({
+          senderName: line.senderName,
+          senderCertHash: null,
+          sentAt: line.sentAt,
+          body: line.body,
+          hit: refOf(line) === refKey,
+        })),
+      );
+    },
     historySyncRequest: (serverId, channelId) => {
       requireSession(serverId);
       const snap = requireSnapshot();
@@ -5602,6 +5711,15 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     },
     offerHistory: (channelId, holderName, lines) => {
       offeredHistory.set(channelId, { holderName, lines });
+    },
+    offerSearchBot: (channelId, botName, lines, options = {}) => {
+      searchBots.set(channelId, {
+        botName,
+        lines,
+        delayMs: options.delayMs ?? 300,
+        slow: options.slow ?? false,
+        silent: options.silent ?? false,
+      });
     },
     receivePmRequest: (senderSession, { chatRequest, note, messages = [] }) => {
       focused();
