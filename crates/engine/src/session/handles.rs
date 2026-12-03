@@ -195,10 +195,15 @@ impl Engine {
         if let Some(manager) = self.inner.mumble_plugins.get() {
             return Ok(manager.clone());
         }
+        let config = MumblePluginsConfig {
+            // The audio threads of every connection look for plugins with audio access here.
+            audio: self.inner.voice.plugin_audio.clone(),
+            ..MumblePluginsConfig::new(&self.inner.data_dir, no_mumble_plugins)
+        };
         let manager = MumblePluginManager::new(
             self.inner.store.clone(),
             self.inner.rt.clone(),
-            MumblePluginsConfig::new(&self.inner.data_dir, no_mumble_plugins),
+            config,
             Arc::new(SessionApi {
                 sessions: self.inner.events.mumble().clone(),
                 controls: self.inner.controls.clone(),

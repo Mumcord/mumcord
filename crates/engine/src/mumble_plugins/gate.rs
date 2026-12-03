@@ -19,13 +19,14 @@ pub(crate) const ACTIONS_PER_SECOND: f64 = 10.0;
 pub(crate) const MESSAGES_PER_SECOND: f64 = 1.0;
 pub(crate) const MESSAGE_BURST: f64 = 5.0;
 
-/// The per-plugin switches of phase B (section 3). Off unless the user turned them on.
+/// The per-plugin switches of phases B and C (section 3). Off unless the user turned them on.
 #[derive(Debug, Default)]
 pub(crate) struct Permissions {
     pub act: AtomicBool,
     pub messages: AtomicBool,
     pub keyboard: AtomicBool,
     pub positional: AtomicBool,
+    pub audio: AtomicBool,
 }
 
 /// One switch of [`Permissions`].
@@ -35,15 +36,18 @@ pub enum MumblePluginPermission {
     Messages,
     Keyboard,
     Positional,
+    /// "Audio access" (phase C).
+    Audio,
 }
 
 impl Permissions {
-    pub(crate) fn new(act: bool, messages: bool, keyboard: bool, positional: bool) -> Self {
+    pub(crate) fn new(switches: &mumcord_store::MumblePluginPermissions) -> Self {
         Self {
-            act: AtomicBool::new(act),
-            messages: AtomicBool::new(messages),
-            keyboard: AtomicBool::new(keyboard),
-            positional: AtomicBool::new(positional),
+            act: AtomicBool::new(switches.act),
+            messages: AtomicBool::new(switches.messages),
+            keyboard: AtomicBool::new(switches.keyboard),
+            positional: AtomicBool::new(switches.positional),
+            audio: AtomicBool::new(switches.audio),
         }
     }
 
@@ -53,6 +57,7 @@ impl Permissions {
             MumblePluginPermission::Messages => &self.messages,
             MumblePluginPermission::Keyboard => &self.keyboard,
             MumblePluginPermission::Positional => &self.positional,
+            MumblePluginPermission::Audio => &self.audio,
         }
     }
 

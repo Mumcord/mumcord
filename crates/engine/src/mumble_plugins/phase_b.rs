@@ -9,7 +9,7 @@ use mumcord_mumble_plugins::abi;
 use mumcord_mumble_plugins::inspect::Abilities;
 use mumcord_mumble_plugins::protocol::{CallResult, PluginCall};
 use mumcord_mumble_plugins::supervisor::PluginProcess;
-use mumcord_store::{MumblePluginPermissions, MumblePluginRecord, ServerId};
+use mumcord_store::{MumblePluginPermissions, MumblePluginProblem, MumblePluginRecord, ServerId};
 
 use super::gate::{self, MumblePluginPermission, Need};
 use super::{
@@ -107,6 +107,7 @@ pub(super) fn kept_switches(
             messages: before.messages && had(|a| a.plugin_messages),
             keyboard: before.keyboard && had(|a| a.keyboard),
             positional: before.positional && had(|a| a.positional),
+            audio: before.audio && had(|a| a.audio),
         },
         enabled: previous.enabled,
     }
@@ -128,6 +129,7 @@ impl MumblePluginManager {
             MumblePluginPermission::Messages => permissions.messages = on,
             MumblePluginPermission::Keyboard => permissions.keyboard = on,
             MumblePluginPermission::Positional => permissions.positional = on,
+            MumblePluginPermission::Audio => permissions.audio = on,
         }
         if !self
             .inner
@@ -138,6 +140,26 @@ impl MumblePluginManager {
         }
         if let Some(slot) = lock(&self.inner.state).slots.get(id) {
             slot.permissions.set(permission, on);
+        }
+        if permission == MumblePluginPermission::Audio {
+            if on {
+                // Turned on again after Mumcord turned it off: the note goes (FR-19.51b).
+                if record.last_problem == Some(MumblePluginProblem::AudioTooSlow) {
+                    self.inner
+                        .store()
+                        .set_mumble_plugin_last_problem(id, None)?;
+                }
+                let generation = lock(&self.inner.state)
+                    .slots
+                    .get(id)
+                    .filter(|slot| slot.phase == Phase::Running)
+                    .map(|slot| slot.generation);
+                if let Some(generation) = generation {
+                    self.inner.watch_audio(id, generation);
+                }
+            } else {
+                self.inner.end_audio(id, true);
+            }
         }
         tracing::info!(plugin = %id, ?permission, on, "Mumble plugin switch changed");
         self.inner.notify();
@@ -342,7 +364,7 @@ mod tests {
             allow_messages: permissions.messages,
             allow_keyboard: permissions.keyboard,
             allow_positional: permissions.positional,
-            allow_audio: false,
+            allow_audio: permissions.audio,
             audio_confirmed: false,
             last_problem: None,
         }
@@ -353,6 +375,7 @@ mod tests {
         messages: true,
         keyboard: true,
         positional: true,
+        audio: true,
     };
 
     #[test]
@@ -377,6 +400,7 @@ mod tests {
             keyboard: true,
             positional: true,
             plugin_messages: true,
+            audio: true,
             ..Abilities::default()
         };
         let kept = kept_switches(&record(ALL_ON), Some(old), &new, true);
@@ -387,10 +411,19 @@ mod tests {
                 messages: false,
                 keyboard: true,
                 positional: false,
+                audio: false,
             }
         );
         assert!(kept.enabled);
         let unknown = kept_switches(&record(ALL_ON), None, &new, true);
         assert!(!unknown.permissions.keyboard && unknown.permissions.act);
+        assert!(!unknown.permissions.audio);
+
+        let audio = Abilities {
+            audio: true,
+            ..Abilities::default()
+        };
+        let kept = kept_switches(&record(ALL_ON), Some(audio), &new, true);
+        assert!(kept.permissions.audio);
     }
 }

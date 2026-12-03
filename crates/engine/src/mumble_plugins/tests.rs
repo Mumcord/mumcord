@@ -10,6 +10,7 @@ use std::sync::OnceLock;
 use std::time::Instant;
 
 use mumcord_mumble_plugins::abi;
+use mumcord_mumble_plugins::audio::AudioBridge;
 use tempfile::TempDir;
 
 use super::*;
@@ -35,7 +36,7 @@ struct Fixtures {
 }
 
 /// The phase B scripts: (tag, mode). Each tag has a result file of its own.
-const PHASE_B: [(&str, &str); 8] = [
+const PHASE_B: [(&str, &str); 10] = [
     ("quiet", "messages"),
     ("bare", ""),
     ("actions", "actions"),
@@ -44,6 +45,8 @@ const PHASE_B: [(&str, &str); 8] = [
     ("positional", "positional"),
     ("receive", ""),
     ("keys", ""),
+    ("gain", "audio_gain"),
+    ("slow", "audio_slow"),
 ];
 
 /// The helper program and the test plugin, built on demand: they belong to another package,
@@ -1213,4 +1216,120 @@ async fn a_plugin_without_the_optional_functions_keeps_running() {
     assert_eq!(bare.update_url, None);
     assert!(!bare.delivering_positions);
     assert_eq!(manager.helper_crashes(), 0);
+}
+
+/// The bridge the manager put into use for `id`, if its audio runs.
+fn audio_bridge(manager: &MumblePluginManager, id: &str) -> Option<Arc<AudioBridge>> {
+    lock(&manager.inner.state)
+        .slots
+        .get(id)
+        .and_then(|slot| slot.audio.clone())
+        .filter(|bridge| bridge.lanes() != 0)
+}
+
+async fn wait_for_audio(manager: &MumblePluginManager, id: &str) -> Arc<AudioBridge> {
+    let started = Instant::now();
+    loop {
+        if let Some(bridge) = audio_bridge(manager, id) {
+            return bridge;
+        }
+        assert!(started.elapsed() < WAIT, "the audio of {id} never started");
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+}
+
+/// AC-19.40 in the engine: the switch starts and ends the plugin's audio; while it is on the
+/// audio threads find the plugin in the hub and get the microphone back halved.
+#[tokio::test(flavor = "multi_thread")]
+async fn audio_access_starts_and_ends_the_plugins_audio() {
+    let bench = Bench::new(true);
+    let recorder = Arc::new(Recorder::default());
+    let manager = bench.phase_b("gain", &recorder);
+    let hub = manager.inner.audio.clone();
+    install_and_run(&manager, &bench, "gain").await;
+    // Off: told at the start, and no audio callback ever runs.
+    wait_for_line("gain", "call deactivateFeatures 3").await;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert!(hub.is_empty());
+    assert!(audio_bridge(&manager, "gain").is_none());
+
+    manager
+        .set_permission("gain", MumblePluginPermission::Audio, true)
+        .await
+        .expect("switch on");
+    let plugin = view(&manager, "gain").await;
+    assert!(plugin.permissions.audio && plugin.audio_confirmed);
+    wait_for_audio(&manager, "gain").await;
+    assert!(!hub.is_empty());
+    let mut tap = hub.input_tap();
+    let mut halved = 0;
+    for n in 1..30_i16 {
+        let mut frame = [f32::from(n * 64) / 32768.0; mumcord_audio::FRAME_SAMPLES];
+        tap.process(&mut frame, true);
+        if frame == [f32::from((n - 1) * 32) / 32768.0; mumcord_audio::FRAME_SAMPLES] {
+            halved += 1;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    assert!(halved >= 20, "only {halved} of 29 frames were halved");
+    wait_for_line("gain", "audio onAudioInput 480 1 48000 true").await;
+
+    manager
+        .set_permission("gain", MumblePluginPermission::Audio, false)
+        .await
+        .expect("switch off");
+    assert!(hub.is_empty());
+    assert!(audio_bridge(&manager, "gain").is_none());
+    wait_for_line("gain", "call deactivateFeatures 2").await;
+    let mut frame = [0.25; mumcord_audio::FRAME_SAMPLES];
+    tap.process(&mut frame, true);
+    assert_eq!(frame, [0.25; mumcord_audio::FRAME_SAMPLES]);
+    assert_eq!(
+        view(&manager, "gain").await.state,
+        MumblePluginState::Running
+    );
+}
+
+/// AC-19.41 in the engine: a plugin that takes 20 ms per frame gets "Audio access" turned off
+/// within seconds, keeps running and shows why; turning it on again clears that.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_slow_audio_plugin_loses_audio_access_and_keeps_running() {
+    let bench = Bench::new(true);
+    let recorder = Arc::new(Recorder::default());
+    let manager = bench.phase_b("slow", &recorder);
+    let hub = manager.inner.audio.clone();
+    install_and_run(&manager, &bench, "slow").await;
+    manager
+        .set_permission("slow", MumblePluginPermission::Audio, true)
+        .await
+        .expect("switch on");
+    wait_for_audio(&manager, "slow").await;
+    let mut tap = hub.input_tap();
+    let started = Instant::now();
+    let mut previous = [0.0; mumcord_audio::FRAME_SAMPLES];
+    while !view(&manager, "slow").await.audio_too_slow {
+        assert!(
+            started.elapsed() < Duration::from_secs(15),
+            "the slow plugin kept its audio access"
+        );
+        // Every frame passes unchanged, a frame late while the plugin has the lane.
+        let original = [started.elapsed().as_secs_f32() / 100.0; mumcord_audio::FRAME_SAMPLES];
+        let mut frame = original;
+        tap.process(&mut frame, true);
+        assert!(frame == previous || frame == original);
+        previous = original;
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    let plugin = view(&manager, "slow").await;
+    assert!(!plugin.permissions.audio);
+    assert_eq!(plugin.state, MumblePluginState::Running);
+    assert!(!bench.record("slow").allow_audio);
+    assert!(hub.is_empty());
+    wait_for_line("slow", "call deactivateFeatures 2").await;
+
+    manager
+        .set_permission("slow", MumblePluginPermission::Audio, true)
+        .await
+        .expect("switch on again");
+    assert!(!view(&manager, "slow").await.audio_too_slow);
 }

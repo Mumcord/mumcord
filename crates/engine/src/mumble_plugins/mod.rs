@@ -34,6 +34,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, Weak};
 use std::time::Duration;
 
+use mumcord_mumble_plugins::abi;
+use mumcord_mumble_plugins::audio::{AudioBridge, AudioHub};
 use mumcord_mumble_plugins::install::{Candidate, InstallStore, PluginId, Verification};
 use mumcord_mumble_plugins::spawn::helper_path;
 use mumcord_mumble_plugins::supervisor::{
@@ -54,6 +56,7 @@ pub use mumcord_mumble_plugins::protocol::{ApiError, ApiRequest, ApiResponse, Pl
 pub use mumcord_mumble_plugins::supervisor::Timings;
 
 mod actions;
+mod audio;
 mod gate;
 mod phase_b;
 mod positional;
@@ -124,8 +127,13 @@ pub enum MumblePluginState {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MumblePluginView {
     pub id: String,
-    /// The switches of phase B (section 3).
+    /// The permission switches (section 3).
     pub permissions: MumblePluginPermissions,
+    /// The one-time confirmation of "Audio access" was shown (FR-19.51e).
+    pub audio_confirmed: bool,
+    /// Mumcord turned "Audio access" off because the plugin was too slow (FR-19.51b); stays
+    /// until the user turns it on again.
+    pub audio_too_slow: bool,
     /// The plugin runs and delivers positions for positional audio (FR-19.49).
     pub delivering_positions: bool,
     /// The plugin says an update is available here (FR-19.57): an `https://` address of at
@@ -145,8 +153,7 @@ pub struct MumblePluginView {
     pub size: u64,
     /// The approved fingerprint: SHA-256 as 64 lower-case hex digits.
     pub sha256: String,
-    /// What the approved library can ask for, e.g. audio, which is not supported yet
-    /// (FR-19.51). Read from the approved library only: `None` if the installed file is
+    /// What the approved library can ask for (FR-19.11). Read from the approved library only: `None` if the installed file is
     /// missing or another one and the manager has not read the approved one before.
     pub abilities: Option<MumblePluginAbilities>,
     pub state: MumblePluginState,
@@ -233,6 +240,8 @@ pub struct MumblePluginsConfig {
     /// switches stay as they are.
     pub no_mumble_plugins: bool,
     pub timings: Timings,
+    /// Where the audio threads pick up the plugins with "Audio access" (phase C).
+    pub audio: Arc<AudioHub>,
 }
 
 impl MumblePluginsConfig {
@@ -244,6 +253,7 @@ impl MumblePluginsConfig {
             helper: helper_path(),
             no_mumble_plugins,
             timings: Timings::default(),
+            audio: Arc::default(),
         }
     }
 }
@@ -271,6 +281,8 @@ struct Slot {
     update_url: Option<String>,
     /// It delivers positions right now.
     delivering_positions: bool,
+    /// Its shared audio file while its audio callbacks run (phase C).
+    audio: Option<Arc<AudioBridge>>,
 }
 
 /// An inspected file waiting for the user's decision.
@@ -307,6 +319,7 @@ struct Inner {
     no_mumble_plugins: bool,
     timings: Timings,
     api: Arc<dyn MumbleApiSource>,
+    audio: Arc<AudioHub>,
     state: Mutex<State>,
     /// One request that installs, removes, starts or stops at a time, so e.g. a plugin cannot
     /// be started while its file is being replaced. Never taken by the helpers' threads.
@@ -342,6 +355,7 @@ impl MumblePluginManager {
                 no_mumble_plugins: config.no_mumble_plugins,
                 timings: config.timings,
                 api,
+                audio: config.audio,
                 state: Mutex::new(State {
                     allowed,
                     next_number: 1,
@@ -447,12 +461,9 @@ impl MumblePluginManager {
                     .map(|(_, abilities)| *abilities);
                 let slot = state.slots.get(&record.id);
                 MumblePluginView {
-                    permissions: MumblePluginPermissions {
-                        act: record.allow_act,
-                        messages: record.allow_messages,
-                        keyboard: record.allow_keyboard,
-                        positional: record.allow_positional,
-                    },
+                    permissions: record.permissions(),
+                    audio_confirmed: record.audio_confirmed,
+                    audio_too_slow: record.last_problem == Some(MumblePluginProblem::AudioTooSlow),
                     delivering_positions: slot.is_some_and(|slot| {
                         slot.phase == Phase::Running && slot.delivering_positions
                     }),
@@ -747,14 +758,10 @@ impl MumblePluginManager {
                     phase: Phase::Starting,
                     process: None,
                     greeted: false,
-                    permissions: Arc::new(Permissions::new(
-                        record.allow_act,
-                        record.allow_messages,
-                        record.allow_keyboard,
-                        record.allow_positional,
-                    )),
+                    permissions: Arc::new(Permissions::new(&record.permissions())),
                     update_url: None,
                     delivering_positions: false,
+                    audio: None,
                 },
             );
             (generation, number)
@@ -962,6 +969,17 @@ impl Inner {
         }
         let mut config = HelperConfig::new(helper, library, number);
         config.timings = self.timings;
+        // A switch that is off is told to the plugin right after its start (FR-19.28).
+        let switches = record.permissions();
+        config.deactivate_features = [
+            (switches.positional, abi::FEATURE_POSITIONAL),
+            (switches.audio, abi::FEATURE_AUDIO),
+        ]
+        .iter()
+        .filter(|(on, _)| !on)
+        .fold(abi::FEATURE_NONE, |features, (_, feature)| {
+            features | feature
+        });
         let Some(permissions) = lock(&self.state)
             .slots
             .get(plugin)
@@ -1068,6 +1086,10 @@ impl Inner {
                 .get(&plugin.id)
                 .is_some_and(|slot| slot.generation == plugin.generation);
             let slot = current.then(|| state.slots.remove(&plugin.id)).flatten();
+            if let Some(bridge) = slot.as_ref().and_then(|slot| slot.audio.as_ref()) {
+                // The helper is gone: nothing to tell, only the audio threads let go.
+                self.stop_bridge(bridge, None, false);
+            }
             (slot.and_then(|slot| slot.process), state.helper_crashes)
         };
         if let Some(problem) = problem {
@@ -1135,6 +1157,7 @@ impl PluginHandler for Handler {
         if let Some(inner) = self.inner.upgrade() {
             inner.on_started(self, info);
             inner.watch_updates(&self.id, self.generation);
+            inner.watch_audio(&self.id, self.generation);
         }
     }
 
@@ -1170,7 +1193,7 @@ fn view_state(slot: Option<&Slot>, problem: Option<MumblePluginProblem>) -> Mumb
             Some(P::Changed) => S::Changed,
             Some(P::CannotLoad) => S::CannotLoad,
             Some(P::Incompatible) => S::Incompatible,
-            // Audio callbacks come with phase C; until then nothing sets this.
+            // The plugin kept running when its audio was switched off; see `audio_too_slow`.
             Some(P::AudioTooSlow) | None => S::Off,
         },
     }

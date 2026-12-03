@@ -365,6 +365,9 @@ pub(crate) struct VoiceShared {
     pub listen_duck: Arc<ShareGain>,
     /// How the capture of the system echo reference is doing (specs/20).
     pub echo_reference: Arc<EchoReferenceShared>,
+    /// The Mumble plugins with "Audio access" (spec 19, phase C), for the voice threads.
+    #[cfg(feature = "mumble-plugins")]
+    pub plugin_audio: Arc<mumcord_mumble_plugins::audio::AudioHub>,
 }
 
 impl VoiceShared {
@@ -399,6 +402,8 @@ impl Default for VoiceShared {
             share_gain: Arc::default(),
             listen_duck: Arc::default(),
             echo_reference: Arc::default(),
+            #[cfg(feature = "mumble-plugins")]
+            plugin_audio: Arc::default(),
         }
     }
 }
@@ -502,6 +507,8 @@ impl VoicePipeline {
                 let shared = shared.clone();
                 Box::new(move || Box::new(realtime("playback", &shared)))
             }),
+            #[cfg(feature = "mumble-plugins")]
+            mix_hook: Some(Box::new(PluginMix(shared.plugin_audio.mix_tap()))),
             ..PlaybackConfig::default()
         };
         let (mut playback, ports) = match Playback::start(audio.sink.clone(), config) {
@@ -747,6 +754,10 @@ fn capture_loop(
         }
     };
     let mut music = false;
+    // Mumble plugins with "Audio access" get the microphone after Mumcord's own processing
+    // (spec 19, FR-19.51a); without one the frame passes untouched.
+    #[cfg(feature = "mumble-plugins")]
+    let mut plugins = shared.plugin_audio.input_tap();
     let mut chain = DspChain::new(controls.clone(), echo).with_system_reference(system_echo);
     let mut input: Frame = [0.0; FRAME_SAMPLES];
     let mut output: Frame = [0.0; FRAME_SAMPLES];
@@ -802,6 +813,13 @@ fn capture_loop(
         }
 
         let gate = chain.process(&input, &mut output);
+        // A plugin returns the previous frame; its gate decision travels with it.
+        #[cfg(feature = "mumble-plugins")]
+        let gate = if plugins.process(&mut output, gate == Gate::Open) {
+            Gate::Open
+        } else {
+            Gate::Closed
+        };
         // Holding a whisper target transmits like push-to-talk, in either talk mode.
         let target = controls.voice_target();
         let open = (gate == Gate::Open || target != 0) && !shared.muted.load(Ordering::Relaxed);
@@ -856,6 +874,36 @@ fn capture_loop(
     }
     source
 }
+
+/// The Mumble plugins' view of every mixed frame (spec 19, FR-19.51a).
+#[cfg(feature = "mumble-plugins")]
+struct PluginMix(mumcord_mumble_plugins::audio::MixTap);
+
+#[cfg(feature = "mumble-plugins")]
+impl mumcord_audio::mixer::MixHook for PluginMix {
+    fn begin(&mut self) {
+        self.0.begin();
+    }
+
+    fn source(&mut self, slot: usize, session: u32, frame: &mut Frame) {
+        self.0.source(slot, session, frame);
+    }
+
+    fn end(&mut self) {
+        self.0.end();
+    }
+
+    fn output(&mut self, left: &mut Frame, right: &mut Frame) {
+        self.0.output(left, right);
+    }
+}
+
+// Every voice the mixer can hold fits into a batch of the sources lane.
+#[cfg(feature = "mumble-plugins")]
+const _: () = assert!(
+    mumcord_audio::mixer::MAX_SPEAKERS <= mumcord_mumble_plugins::audio::MAX_SOURCES
+        && FRAME_SAMPLES == mumcord_mumble_plugins::audio::FRAME_SAMPLES
+);
 
 /// The send encoders of both modes (issue #156): 20 ms VoIP packets normally, 10 ms
 /// restricted-low-delay packets in low-latency mode. Both exist from the start because libopus
