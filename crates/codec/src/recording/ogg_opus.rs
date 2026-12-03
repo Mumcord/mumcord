@@ -83,6 +83,37 @@ impl OggOpusWriter {
         Ok(())
     }
 
+    /// Appends `frames` 10 ms frames of silence, e.g. the start of a per-person file for
+    /// someone who joined late (FR-26.14). Encodes one silent packet and repeats it, and syncs
+    /// once at the end instead of once per page, so even hours of padding take little time.
+    pub fn write_silence(&mut self, frames: u64) -> io::Result<()> {
+        let silence = [0i16; RECORDING_FRAME];
+        let mut left = frames;
+        // Complete a half-filled packet first, so the repeated packets line up.
+        while left > 0 && !self.pending.is_empty() {
+            self.write_frame(&silence)?;
+            left -= 1;
+        }
+        let packets = left / 2;
+        if packets > 0 {
+            let len = self
+                .encoder
+                .encode(&[0i16; PACKET_SAMPLES], &mut self.packet)
+                .map_err(io::Error::other)?;
+            for _ in 0..packets {
+                self.samples += PACKET_SAMPLES as u64;
+                self.emit(len, PacketWriteEndInfo::NormalPacket, false)?;
+            }
+            let inner = self.writer.inner_mut();
+            inner.flush()?;
+            inner.get_ref().sync_data()?;
+        }
+        if left % 2 == 1 {
+            self.write_frame(&silence)?;
+        }
+        Ok(())
+    }
+
     /// Bytes written so far (approximate: Ogg page headers are not counted).
     pub fn bytes(&self) -> u64 {
         self.bytes
@@ -111,6 +142,12 @@ impl OggOpusWriter {
             .encode(&self.pending[..PACKET_SAMPLES], &mut self.packet)
             .map_err(io::Error::other)?;
         self.pending.drain(..PACKET_SAMPLES);
+        self.emit(len, end, true)
+    }
+
+    /// Writes the packet in `self.packet[..len]`; a page ends every second. `sync` makes each
+    /// finished page durable right away (crash safety, FR-26.29).
+    fn emit(&mut self, len: usize, end: PacketWriteEndInfo, sync: bool) -> io::Result<()> {
         self.encoded += PACKET_SAMPLES as u64;
         self.packets_in_page += 1;
         let end = if end == PacketWriteEndInfo::NormalPacket
@@ -130,6 +167,9 @@ impl OggOpusWriter {
             .write_packet(self.packet[..len].into(), SERIAL, end, granule)?;
         if end != PacketWriteEndInfo::NormalPacket {
             self.packets_in_page = 0;
+            if !sync {
+                return Ok(());
+            }
             let inner = self.writer.inner_mut();
             inner.flush()?;
             inner.get_ref().sync_data()?;
@@ -151,11 +191,14 @@ fn opus_head(pre_skip: u16) -> Vec<u8> {
 }
 
 fn opus_tags(meta: &RecordingMetadata) -> Vec<u8> {
-    let comments = [
+    let mut comments = vec![
         format!("TITLE={}", meta.title),
         format!("DATE={}", meta.date),
         format!("ENCODER={}", meta.encoder),
     ];
+    if let Some(person) = &meta.person {
+        comments.push(format!("ARTIST={person}"));
+    }
     let mut tags = Vec::new();
     tags.extend_from_slice(b"OpusTags");
     push_str(&mut tags, &meta.encoder);

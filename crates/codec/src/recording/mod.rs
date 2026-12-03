@@ -30,6 +30,8 @@ pub struct RecordingMetadata {
     pub date: String,
     /// `Mumcord <version>`.
     pub encoder: String,
+    /// The person whose voice a per-person file holds; `None` for the mixed file.
+    pub person: Option<String>,
 }
 
 /// Creates a new recording file that only the user can read (FR-26.30). Fails if it exists,

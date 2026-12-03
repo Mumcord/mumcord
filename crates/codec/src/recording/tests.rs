@@ -17,7 +17,31 @@ fn meta() -> RecordingMetadata {
         title: "Lobby – 2026-12-03 14:05".into(),
         date: "2026-12-03 14:05".into(),
         encoder: "Mumcord test".into(),
+        person: None,
     }
+}
+
+/// Decodes an Ogg Opus file to the samples a player outputs (pre-skip removed, cut at the last
+/// granule position).
+fn decoded(path: &Path) -> Vec<i16> {
+    let mut reader = ogg::PacketReader::new(File::open(path).expect("open"));
+    let head = reader.read_packet_expected().expect("head");
+    let pre_skip = usize::from(u16::from_le_bytes([head.data[10], head.data[11]]));
+    reader.read_packet_expected().expect("tags");
+    let mut decoder = opus::Decoder::new(48_000, opus::Channels::Mono).expect("decoder");
+    let mut out = vec![0i16; 5760];
+    let mut samples = Vec::new();
+    let mut last_granule = 0u64;
+    while let Ok(Some(packet)) = reader.read_packet() {
+        let n = decoder
+            .decode(&packet.data, &mut out, false)
+            .expect("decode");
+        samples.extend_from_slice(&out[..n]);
+        last_granule = packet.absgp_page();
+    }
+    samples.truncate(usize::try_from(last_granule).expect("granule"));
+    samples.drain(..pre_skip.min(samples.len()));
+    samples
 }
 
 /// Decodes an Ogg Opus file and returns the number of samples a player outputs: decoded
@@ -84,6 +108,92 @@ fn opus_tags_carry_only_the_minimal_metadata() {
     assert!(text.contains("TITLE=Lobby"));
     assert!(text.contains("DATE=2026-12-03 14:05"));
     assert!(text.contains("ENCODER=Mumcord test"));
+}
+
+/// Per-person files of people who join late start with silence back to the recording's start
+/// (FR-26.14); a long stretch must not take long to write.
+#[test]
+fn opus_silence_padding_has_the_exact_length_and_is_silent() {
+    let dir = tempfile::tempdir().expect("dir");
+    let path = dir.path().join("late.opus");
+    let mut writer = OggOpusWriter::create(&path, &meta()).expect("create");
+    let started = std::time::Instant::now();
+    // An hour of silence, then 1 s of tone.
+    writer.write_silence(360_001).expect("silence");
+    assert!(
+        started.elapsed() < std::time::Duration::from_secs(5),
+        "padding took {:?}",
+        started.elapsed()
+    );
+    for i in 0..100 {
+        writer.write_frame(&tone_frame(i)).expect("write");
+    }
+    assert_eq!(writer.samples(), (360_001 + 100) * 480);
+    writer.finish().expect("finish");
+    let samples = decoded(&path);
+    assert!(
+        samples.len().abs_diff(360_101 * 480) <= 480,
+        "decoded {}",
+        samples.len()
+    );
+    let padding = 360_001 * 480;
+    let loudest_padding = samples[..padding - 960]
+        .iter()
+        .map(|s| s.unsigned_abs())
+        .max()
+        .unwrap_or(0);
+    assert!(loudest_padding <= 8, "padding peak {loudest_padding}");
+    let tone_peak = samples[padding + 960..]
+        .iter()
+        .map(|s| s.unsigned_abs())
+        .max()
+        .unwrap_or(0);
+    assert!(tone_peak > 4000, "tone peak {tone_peak}");
+}
+
+#[test]
+fn opus_tags_name_the_person_of_a_per_person_file() {
+    let dir = tempfile::tempdir().expect("dir");
+    let path = dir.path().join("alex.opus");
+    let meta = RecordingMetadata {
+        person: Some("Alex".into()),
+        ..meta()
+    };
+    OggOpusWriter::create(&path, &meta)
+        .expect("create")
+        .finish()
+        .expect("finish");
+    let mut reader = ogg::PacketReader::new(File::open(&path).expect("open"));
+    reader.read_packet_expected().expect("head");
+    let tags = reader.read_packet_expected().expect("tags").data;
+    assert!(String::from_utf8_lossy(&tags).contains("ARTIST=Alex"));
+}
+
+#[test]
+fn wav_silence_padding_continues_across_parts() {
+    let dir = tempfile::tempdir().expect("dir");
+    let path = dir.path().join("late.wav");
+    let mut writer = WavWriter::with_split(&path, 44 + 10 * 960).expect("create");
+    writer.write_silence(15).expect("silence");
+    let tone = tone_frame(0);
+    writer.write_frame(&tone).expect("write");
+    let paths = writer.paths().to_vec();
+    assert_eq!(writer.samples(), 16 * 480);
+    writer.finish().expect("finish");
+    assert_eq!(paths.len(), 2);
+    let joined: Vec<i16> = paths
+        .iter()
+        .flat_map(|p| {
+            hound::WavReader::open(p)
+                .expect("read")
+                .into_samples::<i16>()
+                .map(|s| s.expect("sample"))
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    assert_eq!(joined.len(), 16 * 480);
+    assert!(joined[..15 * 480].iter().all(|&s| s == 0));
+    assert_eq!(&joined[15 * 480..], &tone[..]);
 }
 
 #[test]

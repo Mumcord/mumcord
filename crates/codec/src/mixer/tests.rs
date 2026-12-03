@@ -1129,6 +1129,42 @@ fn a_full_record_queue_drops_and_counts_without_blocking() {
     assert_eq!(std::iter::from_fn(|| frames.pop().ok()).count(), 3);
 }
 
+/// Per-person files (FR-26.14): every person's frames arrive separately with their session,
+/// never summed with the others.
+#[test]
+fn the_record_tap_hands_each_person_over_separately() {
+    let loud = tone_packets_at(0.4, 50, 0);
+    let quiet = tone_packets_at(0.05, 50, 0);
+    let speech = [
+        Speech {
+            session: SESSION,
+            packets: &loud,
+            start_ms: 0,
+            via_listener: false,
+        },
+        Speech {
+            session: SESSION + 1,
+            packets: &quiet,
+            start_ms: 0,
+            via_listener: false,
+        },
+    ];
+    let frames = recorded(|_| {}, &speech, false);
+    let peak = |session: u32| {
+        frames
+            .iter()
+            .filter(|f| f.session == session)
+            .flat_map(|f| f.samples)
+            .map(i16::unsigned_abs)
+            .max()
+            .unwrap_or(0)
+    };
+    let count = |session: u32| frames.iter().filter(|f| f.session == session).count();
+    assert!(count(SESSION) >= 40 && count(SESSION + 1) >= 40, "{}", frames.len());
+    assert!(peak(SESSION) > 8000, "loud peak {}", peak(SESSION));
+    assert!(peak(SESSION + 1) < 3000, "quiet peak {}", peak(SESSION + 1));
+}
+
 #[test]
 fn mixing_with_a_running_recording_does_not_allocate() {
     let packets = tone_packets(100, 0);
@@ -1138,12 +1174,18 @@ fn mixing_with_a_running_recording_does_not_allocate() {
     mixer.set_record_tap(Some(tap));
     let mut left = [0.0; FRAME_SAMPLES];
     let mut right = [0.0; FRAME_SAMPLES];
+    // Four people speak at once, as in per-person recordings (AC-26.5).
+    let people = [SESSION, SESSION + 1, SESSION + 2, SESSION + 3];
     let before = crate::dsp::tests::allocations();
     for (i, p) in packets.iter().enumerate() {
         let now = i as u64 * FRAME_MS;
-        mixer.push_packet(&packet(SESSION, p, false), now + 1);
+        for &session in &people {
+            mixer.push_packet(&packet(session, p, false), now + 1);
+        }
         mixer.mix(&mut left, &mut right, None, now, &mut |_| {});
     }
     assert_eq!(crate::dsp::tests::allocations(), before);
-    assert!(frames.pop().is_ok());
+    let sessions: std::collections::HashSet<u32> =
+        std::iter::from_fn(|| frames.pop().ok()).map(|f| f.session).collect();
+    assert_eq!(sessions.len(), people.len());
 }

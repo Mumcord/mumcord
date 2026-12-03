@@ -2,7 +2,7 @@ use std::fs::{File, OpenOptions};
 use std::io::{self, BufWriter, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
-use super::{RECORDING_SAMPLE_RATE, create_private_file};
+use super::{RECORDING_FRAME, RECORDING_SAMPLE_RATE, create_private_file};
 
 /// A WAV file is closed at 3.9 GB and continues in ` (part N)` because WAV cannot exceed
 /// 4 GB (FR-26.18).
@@ -54,6 +54,16 @@ impl WavWriter {
         self.part_bytes += frame_bytes;
         self.bytes += frame_bytes;
         self.samples += frame.len() as u64;
+        Ok(())
+    }
+
+    /// Appends `frames` 10 ms frames of silence (the start of a late joiner's per-person file,
+    /// FR-26.14), splitting into parts as usual.
+    pub fn write_silence(&mut self, frames: u64) -> io::Result<()> {
+        let silence = [0i16; RECORDING_FRAME];
+        for _ in 0..frames {
+            self.write_frame(&silence)?;
+        }
         Ok(())
     }
 
