@@ -24,7 +24,7 @@ import {
 import { ListenNotices, ListenPill } from "../features/listen";
 import { ChannelAudioHost } from "../features/channelaudio";
 import { ChannelHeader, ChannelTreeMenu } from "../features/channelheader";
-import { ChatView } from "../features/chat";
+import { ChatView, requestDeleteMessage } from "../features/chat";
 import { Updater } from "../features/updates";
 import { CompanionNotices } from "../features/updates/companion";
 import { PluginActivityLines, PluginMiniBars, PluginsHost } from "../features/plugins";
@@ -237,6 +237,7 @@ export function ChatMount() {
     );
   return (
     <ChatView
+      onDeleteMessage={requestDeleteMessage}
       renderChannelTitle={(channelId) =>
         serverId === null ? (
           <ChannelHeader channelId={channelId} />

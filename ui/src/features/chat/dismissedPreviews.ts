@@ -43,3 +43,11 @@ export function useDismissedPreviews(
 export function clearDismissedPreviews(): void {
   hidden = new Map();
 }
+
+/** Forgets the hidden links of a message that was deleted: they are part of its text (FR-21.38). */
+export function forgetDismissedPreviews(messageId: string): void {
+  if (!hidden.has(messageId)) return;
+  hidden = new Map(hidden);
+  hidden.delete(messageId);
+  for (const listener of listeners) listener();
+}

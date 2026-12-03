@@ -340,7 +340,7 @@ export function useComposer(
         (change) => {
           applyMessageChange(serverId, change);
           // An edit that waits for the connection is not done yet; its own line says so.
-          if (change.pending === null) announce(t("edit.announce"));
+          announce(change.pending === null ? t("edit.announce") : t("pending.editNotSentLabel"));
           edit.onEnd();
         },
         (error: unknown) => {

@@ -1999,6 +1999,62 @@
   white-space: nowrap;
 }
 
+/* The quoted message was deleted (FR-21.40): said in place of its words. */
+.chat-reply__text--gone {
+  padding-inline-end: 0.25rem;
+  font-style: italic;
+}
+
+/* Delete is the one destructive action in the row: danger colour on hover and focus only. */
+.chat-message__action--danger:hover,
+.chat-message__action--danger:focus-visible {
+  color: var(--color-danger);
+}
+
+/* Deleted placeholder (FR-21.37): the row stays, the text is replaced. */
+.chat-message__deleted {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+/* "Delete this message?" (spec 21, section 5.4): the message as a quote. */
+.delete-dialog__quote {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-elevated);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.delete-dialog__quote b {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+
+/* A long message is cut short: the dialog is about one message, not a place to read it. */
+.delete-dialog__text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.delete-dialog__lead {
+  margin: var(--space-3) 0 0;
+}
+
+.delete-dialog__error {
+  margin: var(--space-3) 0 0;
+  color: var(--color-danger);
+}
+
 .chat-message--highlight {
   background: color-mix(in srgb, var(--color-accent) 20%, transparent);
   transition: background-color 0.3s;

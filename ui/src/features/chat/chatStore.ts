@@ -7,6 +7,7 @@
  * the engine. Functions without a `serverId` act on the shown server.
  */
 import { useCallback, useSyncExternalStore } from "react";
+import { forgetDismissedPreviews } from "./dismissedPreviews";
 import { bindHistoryImages } from "./historyImages";
 import {
   getApi,
@@ -386,6 +387,8 @@ function sameChange(message: ChatMessage, change: MessageChange): boolean {
  */
 export function applyMessageChange(serverId: number, change: MessageChange): void {
   ensureBound();
+  // Links the user hid under the message are part of its text (FR-21.38).
+  if (change.deletedAt !== null) forgetDismissedPreviews(change.messageId);
   const prefix = serverPrefix(serverId);
   let next: Map<string, ConversationLog> | undefined;
   for (const [key, log] of logs) {

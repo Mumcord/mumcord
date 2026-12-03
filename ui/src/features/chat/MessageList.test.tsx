@@ -406,18 +406,18 @@ describe("MessageList replies", () => {
   it("offers Reply on hover button, context menu and R", () => {
     const onReply = renderReplies(MESSAGES);
     fireEvent.click(screen.getByRole("button", { name: "Reply to Jonas" }));
-    expect(onReply).toHaveBeenLastCalledWith({ name: "Jonas", snippet: "third" });
+    expect(onReply).toHaveBeenLastCalledWith({ name: "Jonas", snippet: "third" }, MESSAGES[2]);
 
     const items = screen.getAllByRole("listitem");
     fireEvent.contextMenu(items[0] as HTMLElement, { clientX: 10, clientY: 10 });
     fireEvent.click(screen.getByRole("menuitem", { name: "Reply" }));
-    expect(onReply).toHaveBeenLastCalledWith({ name: "Maya", snippet: "first" });
+    expect(onReply).toHaveBeenLastCalledWith({ name: "Maya", snippet: "first" }, MESSAGES[0]);
 
     act(() => {
       (items[1] as HTMLElement).focus();
     });
     fireEvent.keyDown(items[1] as HTMLElement, { key: "r" });
-    expect(onReply).toHaveBeenLastCalledWith({ name: "Maya", snippet: "second" });
+    expect(onReply).toHaveBeenLastCalledWith({ name: "Maya", snippet: "second" }, MESSAGES[1]);
   });
 
   describe("link menu", () => {

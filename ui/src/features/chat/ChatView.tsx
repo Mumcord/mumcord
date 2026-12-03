@@ -37,6 +37,7 @@ import { PinnedInfoBox, type PinnedBlock } from "./PinnedInfo";
 import { pinnedInfo } from "./pinnedInfoModel";
 import { descriptionKey, hideInfo, useHiddenHash, welcomeKey } from "./hiddenInfo";
 import { lastEditable, ownActionsOf } from "./ownActions";
+import { useQuoteTargets } from "./quoteKeys";
 import type { ReplyQuote } from "./reply";
 import { editSource } from "./typedText";
 import { hasImage, htmlToText } from "./sanitize";
@@ -149,7 +150,15 @@ function ConversationChat({
   const linkPreviews = preferences?.linkPreviews ?? false;
   const { users, selfSession } = server;
   // The message being replied to (FR-2.60); a new conversation starts without one.
-  const [replyTo, setReplyTo] = useState<ReplyQuote | null>(null);
+  const [replyTo, setReplyTo] = useState<{ quote: ReplyQuote; messageId: string } | null>(null);
+  // Its quote holds the message's words: they go when the message is deleted (FR-21.38).
+  if (
+    replyTo !== null &&
+    log.messages.some((entry) => entry.id === replyTo.messageId && entry.deletedAt !== null)
+  ) {
+    setReplyTo(null);
+  }
+  const quoteTargets = useQuoteTargets(serverId, conversation, log.messages);
   // The own message being edited in the message field (spec 21). Replying and editing exclude
   // each other: starting one ends the other.
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -176,9 +185,9 @@ function ConversationChat({
     setReplyTo(null);
     setEditingId(message.id);
   }, []);
-  const startReply = useCallback((quote: ReplyQuote) => {
+  const startReply = useCallback((quote: ReplyQuote, message: ChatMessage) => {
     setEditingId(null);
-    setReplyTo(quote);
+    setReplyTo({ quote, messageId: message.id });
   }, []);
   // The message the Up arrow edits; its Edit tooltip shows the key.
   const lastOwn = useMemo(
@@ -349,6 +358,7 @@ function ConversationChat({
         onDelete={onDeleteMessage}
         editingId={editing?.message.id ?? null}
         editShortcutId={blockedReason === null ? (lastOwn?.id ?? null) : null}
+        quoteTargets={quoteTargets}
         listKey={`${String(serverId)}:${JSON.stringify(conversation)}`}
         collapsedIds={blocked.collapsedIds}
         privateLines={privateLines}
@@ -360,7 +370,7 @@ function ConversationChat({
         label={t("composer.label", { name: title })}
         blockedReason={blockedReason}
         linkPreviews={linkPreviews}
-        reply={blockedReason === null ? replyTo : null}
+        reply={blockedReason === null ? (replyTo?.quote ?? null) : null}
         onCancelReply={() => {
           setReplyTo(null);
         }}
