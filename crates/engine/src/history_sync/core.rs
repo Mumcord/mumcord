@@ -1462,6 +1462,10 @@ impl Core {
             }
             // The holder's list uses its own clock: paging must find the message there too.
             known.hashes.insert(hash, m.ts);
+            if offset != 0 {
+                // Another holder's reference to it carries a correct clock.
+                known.add_ref(reference.k, sent_at);
+            }
             fetch.extend(refs);
             texts.push((text_key(&content), sent_at));
             let Some(name) = crate::web::meta::clean(&m.n, MAX_NAME) else {

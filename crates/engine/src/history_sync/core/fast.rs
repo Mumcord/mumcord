@@ -199,7 +199,24 @@ impl Core {
         // A holder that ignores the range is not followed out of it.
         refs.retain(|r| r.ts >= from && r.ts < to);
         refs.sort_by_key(|r| r.ts);
-        let wanted: Vec<MessageRef> = refs.iter().filter(|r| !known.has_ref(r)).copied().collect();
+        // References carry the holder's clock, what is here the own one (see `clock_offset`).
+        let offset = holder.offset;
+        let mut wanted = Vec::new();
+        for reference in &refs {
+            if known.has_ref(reference) {
+                continue;
+            }
+            let own = MessageRef {
+                ts: reference.ts - offset,
+                ..*reference
+            };
+            if offset != 0 && known.has_ref(&own) {
+                // Under the holder's time too, so paging counts it as here.
+                known.add_ref(reference.k, reference.ts);
+                continue;
+            }
+            wanted.push(*reference);
+        }
         holder.deadline = now + IDLE_MS;
         holder.fast = Some(super::FastList { refs, more });
         holder.state = HolderState::Fast {
