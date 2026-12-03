@@ -142,6 +142,8 @@ pub struct ReadAloudCheck {
     pub status: ReadAloudStatus,
     /// Sorted by language and name; empty while unavailable.
     pub voices: Vec<SpeechVoice>,
+    /// A screen reader is running, as far as the system says (FR-22.45).
+    pub screen_reader: bool,
 }
 
 /// One line to read, built by the UI.
@@ -210,7 +212,9 @@ pub fn read_aloud_test(engine: State<'_, Engine>, line: String) {
 #[specta::specta]
 pub async fn read_aloud_check(engine: State<'_, Engine>) -> ApiResult<ReadAloudCheck> {
     let (status, voices) = engine.read_aloud_check().await;
+    let screen_reader = engine.read_aloud_screen_reader().await;
     Ok(ReadAloudCheck {
+        screen_reader,
         status: status.into(),
         voices: voices
             .into_iter()

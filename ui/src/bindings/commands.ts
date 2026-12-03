@@ -5391,6 +5391,8 @@ export type ReadAloudCheck = {
 	status: ReadAloudStatus,
 	/**  Sorted by language and name; empty while unavailable. */
 	voices: SpeechVoice[],
+	/**  A screen reader is running, as far as the system says (FR-22.45). */
+	screenReader: boolean,
 };
 
 /**  One line to read, built by the UI. */

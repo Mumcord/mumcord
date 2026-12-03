@@ -4809,6 +4809,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
           { id: "mock-en-gb", name: "Daniel", language: "en-GB" },
           { id: "mock-en-us", name: "Samantha", language: "en-US" },
         ],
+        screenReader: false,
       }),
     readAloudStatus: () => Promise.resolve(readAloudStatus()),
     dndSetFollowSystem: (on) => setDnd({ ...dnd, followSystem: on }),
