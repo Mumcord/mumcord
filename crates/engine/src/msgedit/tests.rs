@@ -886,3 +886,65 @@ async fn refused_notices_are_counted_per_server() {
     assert_eq!(f.engine.message_change_refusals(f.server), 2);
     assert_eq!(f.engine.message_change_refusals(f.server + 1), 0);
 }
+
+#[tokio::test]
+async fn witnessed_changes_are_logged_for_history_sync_and_hearsay_is_not() {
+    let f = fixture();
+    let sent = now_millis() - 60_000;
+    // A deletion and an edit of messages this client never held, seen live from their author.
+    let deleted = notice(&lobby(), "Alex", Some(ALEX), "gone", sent, None, 1);
+    let edited = notice(&lobby(), "Alex", Some(ALEX), "old", sent, Some("new"), 1);
+    assert_eq!(f.receive(&who(4, Some(ALEX)), &deleted), Verdict::NotHeld);
+    assert_eq!(f.receive(&who(4, Some(ALEX)), &edited), Verdict::NotHeld);
+    // A message this client holds, changed by its author.
+    let (id, held_at) = f.alex_wrote("typo", 10_000);
+    let fix = notice(
+        &lobby(),
+        "Alex",
+        Some(ALEX),
+        "typo",
+        held_at,
+        Some("fixed"),
+        1,
+    );
+    assert_eq!(f.receive(&who(4, Some(ALEX)), &fix), Verdict::Applied);
+    assert_eq!(f.stored(id).message.body, "fixed");
+    // A guest's change and a private change stay out of the log (FR-21.22, FR-21.27).
+    let guest = notice(&lobby(), "Guest", None, "hi", sent, None, 1);
+    f.receive(&who(9, None), &guest);
+    let private = notice(
+        &Conversation::Private(ALEX.into()),
+        "Alex",
+        Some(ALEX),
+        "psst",
+        sent,
+        None,
+        1,
+    );
+    f.receive(&who(4, Some(ALEX)), &private);
+    let handle = f.engine.store_handle();
+    let store = lock(&handle);
+    let (logged, _) = store.changes_from(f.server, "Lobby", 0, 10).expect("log");
+    assert_eq!(logged.len(), 3);
+    assert!(logged.iter().all(|c| c.by_cert == ALEX));
+    assert!(
+        logged
+            .iter()
+            .any(|c| c.kind == mumcord_store::ChangeKind::Delete && c.ref_key == deleted.message.k)
+    );
+    assert!(
+        logged
+            .iter()
+            .any(|c| c.kind == mumcord_store::ChangeKind::Edit { body: "new".into() })
+    );
+    assert!(logged.iter().any(|c| c.kind
+        == mumcord_store::ChangeKind::Edit {
+            body: "fixed".into()
+        }));
+    // The deletion of a message not held keeps it from arriving later (FR-21.16).
+    assert!(
+        store
+            .is_tombstoned(f.server, "Lobby", &deleted.message.k, sent)
+            .expect("marker")
+    );
+}

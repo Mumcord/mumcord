@@ -13,6 +13,7 @@ use super::wire::{self, Assembled, Change, Notice, WireError};
 use super::{Changes, DATA_ID, SenderKey};
 use crate::chat::changes::{self, EDIT_TOLERANCE_MS, Edit, MessageChange, Refusal};
 use crate::chat::{now_millis, sanitize_message_html};
+use crate::history_sync::changes::Verified;
 use crate::history_sync::{SKEW_MS, images};
 use crate::session::{ConversationRef, Engine, SessionCtx, lock};
 
@@ -305,6 +306,7 @@ impl Engine {
                         crate::chat::lower_unread_at(self, server_id, &conversation, position);
                     }
                     self.emit_message_change(server_id, &carried.change);
+                    self.log_unstored(server_id, who, notice, expected, now);
                 }
                 return verdict;
             }
@@ -316,8 +318,56 @@ impl Engine {
         };
         match stored {
             Ok(stored) => self.change_stored(server_id, &stored, notice, now),
+            Err(Verdict::NotHeld) => {
+                // Remembered all the same, so the message cannot come back unchanged through
+                // history sync and others learn of the change from here (FR-21.16, FR-21.27).
+                self.log_unstored(server_id, who, notice, expected, now);
+                Verdict::NotHeld
+            }
             Err(verdict) => verdict,
         }
+    }
+
+    /// Logs the change of a channel message that is not stored here, which its author sent
+    /// (the caller made sure of that). `expected` is when the message was sent by the own
+    /// clock. Guests' changes are never logged (FR-21.22), and neither is an edit the rules
+    /// refuse.
+    fn log_unstored(
+        &self,
+        server_id: ServerId,
+        who: &Who,
+        notice: &Notice,
+        expected: UnixMillis,
+        now: UnixMillis,
+    ) {
+        let (Some(key), Some(cert)) = (&notice.channel, who.cert.as_deref()) else {
+            return;
+        };
+        let body = match &notice.change {
+            Change::Delete => None,
+            Change::Edit { body } => {
+                let body = sanitize_message_html(body);
+                if changes::check_body(&body).is_err()
+                    || changes::edit_limit_passed(expected, now, EDIT_TOLERANCE_MS)
+                {
+                    return;
+                }
+                Some(body)
+            }
+        };
+        self.log_verified_change(
+            server_id,
+            &Verified {
+                channel_key: key,
+                author_cert: cert,
+                original: notice.message.k,
+                sent_at: expected,
+                at: changes::expected_time(now, notice.now, notice.at.min(notice.now)),
+                rev: notice.rev,
+                quote_keys: &notice.quote_keys,
+                body: body.as_deref(),
+            },
+        );
     }
 
     /// The stored message a notice of `who` means, after the sender check.

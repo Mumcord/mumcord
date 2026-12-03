@@ -257,9 +257,20 @@ async fn fetch(
         // Sanitizing and storing a page takes a moment: not on the async workers.
         tokio::task::spawn_blocking(move || {
             let now = now_millis();
-            core(&worker, server_id, |core, env| {
+            let edits = core(&worker, server_id, |core, env| {
                 core.fast_messages(env, holder, req, messages, now);
+                core.take_held_edits()
             });
+            // Edited copies of messages held here go through the one function for changes,
+            // outside the sync state (FR-16.28, spec 21 FR-21.19).
+            let mut reported = false;
+            for (ask, record) in edits.unwrap_or_default() {
+                reported |= worker.history_apply_change(server_id, &ask, &record)
+                    == super::changes::Applied::Reported;
+            }
+            if reported {
+                worker.history_ask_authors(server_id, None);
+            }
         })
         .await
         .map_err(|_| Failure::Refused)?;

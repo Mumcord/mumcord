@@ -144,6 +144,12 @@ fn changes(since: Option<(u64, u64)>) -> Request {
 }
 
 fn log(net: &mut Net, holder: u32, kind: mumcord_store::ChangeKind, sent_at: UnixMillis) -> u64 {
+    // One message per kind: the log keeps nothing of a deleted message but its deletion.
+    let ref_key = if kind == mumcord_store::ChangeKind::Delete {
+        [8; 16]
+    } else {
+        [7; 16]
+    };
     let node = net.node(holder);
     node.env
         .store()
@@ -153,7 +159,7 @@ fn log(net: &mut Net, holder: u32, kind: mumcord_store::ChangeKind, sent_at: Uni
                 seq: 0,
                 channel_key: "Lobby".into(),
                 kind,
-                ref_key: [8; 16],
+                ref_key,
                 sent_at,
                 at: sent_at + 10,
                 by_cert: cert(3),

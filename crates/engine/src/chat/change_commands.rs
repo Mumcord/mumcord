@@ -4,13 +4,17 @@
 //! is connected the other Mumcord clients are told with a change notice (`crate::msgedit`);
 //! otherwise the change waits as a pending change until the connection is back.
 
-use mumcord_store::{PendingChange, PendingKind, ServerId, Store, StoredMessage, UnixMillis};
+use mumcord_store::{
+    Conversation, MAX_QUOTE_KEYS, PendingChange, PendingKind, ServerId, Store, StoredMessage,
+    UnixMillis,
+};
 
 use super::changes::{self, Edit, MessageChange, QuoteRef, Refusal};
 use super::{
     TRANSIENT_PREFIX, check_text_size, counts_as_unread, lower_unread, now_millis,
     sanitize_message_html, stored_conversation, unread_count,
 };
+use crate::history_sync::changes::Verified;
 use crate::history_sync::v2::refkeys::store_ref_key;
 use crate::msgedit::Outgoing;
 use crate::session::{
@@ -162,7 +166,54 @@ fn deletion_keys(stored: &StoredMessage, quote_snippet: Option<&str>) -> Vec<[u8
         .collect()
 }
 
+/// The quote keys a change leaves on `stored`: those it has, then `added`, the newest
+/// [`MAX_QUOTE_KEYS`] of them (FR-21.40).
+fn merged_keys(stored: &StoredMessage, added: &[[u8; 16]]) -> Vec<[u8; 16]> {
+    let mut keys = stored.change.quote_keys.clone();
+    for key in added {
+        if !keys.contains(key) {
+            keys.push(*key);
+        }
+    }
+    let skip = keys.len().saturating_sub(MAX_QUOTE_KEYS);
+    keys.split_off(skip)
+}
+
 impl Engine {
+    /// Logs a change of the channel message `stored` that its author made, for history sync
+    /// (FR-21.27). Changes of private messages and of messages without a certificate stay out
+    /// of the log (FR-21.22).
+    fn log_stored_change(
+        &self,
+        server_id: ServerId,
+        stored: &StoredMessage,
+        body: Option<&str>,
+        at: UnixMillis,
+        rev: u32,
+        quote_keys: &[[u8; 16]],
+    ) {
+        let (Conversation::Channel(key), Some(cert), Some(original)) = (
+            &stored.message.conversation,
+            stored.message.sender_cert_hash.as_deref(),
+            stored.original_ref_key(),
+        ) else {
+            return;
+        };
+        self.log_verified_change(
+            server_id,
+            &Verified {
+                channel_key: key,
+                author_cert: cert,
+                original,
+                sent_at: stored.message.sent_at,
+                at,
+                rev,
+                quote_keys: &merged_keys(stored, quote_keys),
+                body,
+            },
+        );
+    }
+
     /// The certificate hash the user writes with on `server_id`: of the connected session, or
     /// of the identity saved for the server while it is not connected.
     fn own_cert_hash_on(&self, server_id: ServerId) -> Option<String> {
@@ -184,9 +235,10 @@ impl Engine {
     }
 
     /// Carries out an edit of a stored message and tells the UI: the one place both an own
-    /// edit and a verified edit of its author on another device go through. `tolerance` is 0
-    /// for an own edit and [`changes::EDIT_TOLERANCE_MS`] for a received one. An edit never
-    /// touches unread counts and never notifies (FR-21.41).
+    /// edit and a verified edit of its author go through, which therefore enters the change
+    /// log (FR-21.27). `tolerance` is 0 for an own edit and [`changes::EDIT_TOLERANCE_MS`] for
+    /// a received one. An edit never touches unread counts and never notifies (FR-21.41). An
+    /// edit of a hidden message shows it again: its author did not delete it.
     pub(crate) fn edit_stored(
         &self,
         server_id: ServerId,
@@ -200,13 +252,44 @@ impl Engine {
             let store = lock(&handle);
             changes::apply_edit(&store, stored, edit, store_ref_key, now, tolerance)?
         };
+        if stored.change.is_hidden() {
+            self.forget_report_marker(server_id, stored);
+        }
+        self.log_stored_change(
+            server_id,
+            stored,
+            Some(edit.body),
+            edit.at,
+            edit.rev,
+            edit.quote_keys,
+        );
         self.emit_message_change(server_id, &change);
         Ok(change)
     }
 
+    /// Drops the deletion marker a second-hand report left on `stored`, which turned out not
+    /// to be deleted.
+    pub(crate) fn forget_report_marker(&self, server_id: ServerId, stored: &StoredMessage) {
+        let (Conversation::Channel(key), Some(original)) =
+            (&stored.message.conversation, stored.original_ref_key())
+        else {
+            return;
+        };
+        let removed = lock(&self.store_handle()).remove_unverified_tombstone(
+            server_id,
+            key,
+            &original,
+            stored.message.sent_at,
+        );
+        if let Err(e) = removed {
+            tracing::warn!(error = %e, "forgetting a deletion marker failed");
+        }
+    }
+
     /// Carries out the deletion of a stored message with everything that follows from it
     /// locally (FR-21.38, FR-21.41), and tells the UI: the one place both an own deletion and
-    /// a verified deletion by its author on another device go through. An own file offer in
+    /// a verified deletion by its author go through, which therefore enters the change log and
+    /// leaves an author-verified deletion marker (FR-21.27, FR-21.30). An own file offer in
     /// the message is withdrawn, and the unread count drops if the message still counted.
     pub(crate) fn delete_stored(
         &self,
@@ -215,11 +298,26 @@ impl Engine {
         quote_keys: &[[u8; 16]],
         now: UnixMillis,
     ) -> Result<MessageChange, Refusal> {
-        self.delete_stored_and(server_id, stored, quote_keys, now, false)
+        self.delete_stored_and(server_id, stored, quote_keys, now, false, true)
+    }
+
+    /// Erases a copy from someone's history on a deletion another holder passed on
+    /// (FR-21.19): like [`Self::delete_stored`], but nothing enters the change log. Returns
+    /// whether the copy was erased.
+    pub(crate) fn delete_unlogged(
+        &self,
+        server_id: ServerId,
+        stored: &StoredMessage,
+        quote_keys: &[[u8; 16]],
+        now: UnixMillis,
+    ) -> bool {
+        self.delete_stored_and(server_id, stored, quote_keys, now, false, false)
+            .is_ok()
     }
 
     /// [`Self::delete_stored`]; with `later` the deletion is also kept as a pending change,
     /// because the server is not connected and the others are told once it is (FR-21.34).
+    /// `log` is false for a deletion its author did not make.
     fn delete_stored_and(
         &self,
         server_id: ServerId,
@@ -227,6 +325,7 @@ impl Engine {
         quote_keys: &[[u8; 16]],
         now: UnixMillis,
         later: bool,
+        log: bool,
     ) -> Result<MessageChange, Refusal> {
         let own_cert_hash = self.own_cert_hash_on(server_id);
         let message = &stored.message;
@@ -275,6 +374,10 @@ impl Engine {
         }
         if was_unread {
             lower_unread(self, stored.server_id, &message.conversation);
+        }
+        if log {
+            let rev = stored.change.edit_rev.saturating_add(1);
+            self.log_stored_change(server_id, stored, None, now, rev, quote_keys);
         }
         self.emit_message_change(server_id, &change);
         Ok(change)
@@ -412,7 +515,14 @@ impl Engine {
         // The text is erased at once either way (FR-21.34); without a connection telling the
         // others waits for it.
         let change = self
-            .delete_stored_and(server_id, &stored, &quote_keys, now_millis(), !connected)
+            .delete_stored_and(
+                server_id,
+                &stored,
+                &quote_keys,
+                now_millis(),
+                !connected,
+                true,
+            )
             .map_err(refusal_error)?;
         if connected {
             self.enqueue_change(server_id, Outgoing::Stored(id));
@@ -477,6 +587,34 @@ impl Engine {
             store.remove_pending_change(id).map_err(store_error)?;
             reloaded(&store, &stored, now_millis())?
         };
+        self.emit_message_change(server_id, &change);
+        Ok(change)
+    }
+
+    /// "Show message" (FR-21.20): brings back a message that was hidden because a holder
+    /// other than its author reported it deleted. The viewer received it first-hand, so
+    /// nothing new is disclosed; it is shown, searched and shared again like before. Fails
+    /// with `invalidInput` for a message that is not hidden.
+    pub fn message_show_reported(
+        &self,
+        server_id: ServerId,
+        message_id: &str,
+    ) -> EngineResult<MessageChange> {
+        let id = stored_id(message_id)?;
+        let stored = {
+            let handle = self.store_handle();
+            let store = lock(&handle);
+            let stored = store
+                .message_for_change(server_id, id)
+                .map_err(store_error)?
+                .ok_or_else(|| EngineError::new(ErrorKind::NotFound, "unknown message"))?;
+            if !stored.change.is_hidden() || !store.show_hidden_message(id).map_err(store_error)? {
+                return Err(EngineError::invalid("the message is not hidden"));
+            }
+            stored
+        };
+        self.forget_report_marker(server_id, &stored);
+        let change = reloaded(&lock(&self.store_handle()), &stored, now_millis())?;
         self.emit_message_change(server_id, &change);
         Ok(change)
     }
@@ -825,6 +963,37 @@ mod tests {
                 .dismissed_previews(&[rows[0].id])
                 .expect("dismissals")
                 .is_empty()
+        );
+    }
+
+    #[tokio::test]
+    async fn own_changes_of_channel_messages_are_logged_for_history_sync() {
+        let f = fixture();
+        let id = f.own("take this back");
+        let original = f.stored(&id).original_ref_key().expect("key");
+        let private = f.insert(
+            Conversation::Private("bb22".into()),
+            Some(OWN),
+            now_millis() - 1000,
+            "private words",
+        );
+        f.engine
+            .delete_message(f.server, &id, None)
+            .expect("delete");
+        f.engine
+            .delete_message(f.server, &private, None)
+            .expect("delete private");
+        let handle = f.engine.store_handle();
+        let store = lock(&handle);
+        let (logged, _) = store.changes_from(f.server, "Lobby", 0, 10).expect("log");
+        assert_eq!(logged.len(), 1, "private chats are never logged");
+        assert_eq!(logged[0].kind, mumcord_store::ChangeKind::Delete);
+        assert_eq!(logged[0].by_cert, OWN);
+        assert_eq!(logged[0].ref_key, original);
+        assert!(
+            store
+                .is_tombstoned(f.server, "Lobby", &original, logged[0].sent_at)
+                .expect("marker")
         );
     }
 

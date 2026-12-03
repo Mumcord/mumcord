@@ -635,6 +635,7 @@ fn unsolicited_and_tampered_data_is_ignored() {
         h: None,
         b: "spam".into(),
         k: None,
+        edited: None,
     }]);
     for packet in wire::chunk_stream(1, &stream)
         .into_iter()
@@ -678,6 +679,7 @@ fn unsolicited_and_tampered_data_is_ignored() {
         h: Some(cert(3)),
         b: "forged".into(),
         k: None,
+        edited: None,
     }]);
     for packet in wire::chunk_stream(fetch_req, &forged) {
         net.deliver(1, &[2], &wire::encode(&packet));

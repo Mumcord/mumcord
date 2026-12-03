@@ -46,7 +46,8 @@ pub use camera_backgrounds::{
     CameraBackgrounds, MAX_BACKGROUND_FILE_BYTES, MAX_BACKGROUND_PX, OwnBackground,
 };
 pub use changes::{
-    ChangeState, MAX_QUOTE_KEYS, PendingChange, PendingKind, Reported, ReportedKind, StoredMessage,
+    ChangeState, EditOrigin, MAX_QUOTE_KEYS, PendingChange, PendingKind, Reported, ReportedKind,
+    StoredMessage,
 };
 pub use channel_audio::{ChannelAudioProfile, SavedChannelAudio, resolve_channel_audio};
 pub use channel_tokens::{ChannelToken, TokenChannel};

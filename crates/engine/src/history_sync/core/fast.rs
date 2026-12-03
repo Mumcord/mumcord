@@ -27,7 +27,7 @@ use super::{
 use crate::history_sync::hash::ref_key;
 use crate::history_sync::proof::{self, Mac, NONCE_TTL_MS, Nonce};
 use crate::history_sync::v2::wire::{
-    Answer, DenyReason, Dir, MAX_LIST, Message, MessageRef, Request,
+    Answer, DenyReason, Dir, Edited, MAX_LIST, Message, MessageRef, Request,
 };
 use crate::history_sync::wire::{MAX_MESSAGES, WireMessage};
 
@@ -241,6 +241,7 @@ impl Core {
                 h: m.h,
                 b: m.b,
                 k: m.k,
+                edited: m.edited,
             })
             .collect();
         let left = self.deliver(env, session, Wanted::Refs(wanted), messages);
@@ -633,11 +634,17 @@ impl Core {
                 }
             }
             let ids: Vec<i64> = found.iter().map(|m| m.id).collect();
-            store.synced_origins(&ids).unwrap_or_else(|e| {
+            let edits = store.edit_origins(&ids).unwrap_or_else(|e| {
+                tracing::warn!(error = %e, "history sync: reading message edits failed");
+                HashMap::new()
+            });
+            let origins = store.synced_origins(&ids).unwrap_or_else(|e| {
                 tracing::warn!(error = %e, "history sync: reading message origins failed");
                 HashMap::new()
-            })
+            });
+            (origins, edits)
         };
+        let (second_hand, edits) = second_hand;
         let mut messages = Vec::new();
         for message in found {
             let id = message.id;
@@ -667,7 +674,13 @@ impl Core {
                 b: body,
                 k: hash,
                 second_hand: second_hand.contains_key(&id),
-                edited: None,
+                // An edited copy names its original, so a requester that holds the original
+                // does not store it twice (FR-16.28, spec 21 FR-21.19).
+                edited: edits.get(&id).map(|e| Edited {
+                    at: e.edited_at,
+                    k: e.original,
+                    rev: e.rev,
+                }),
             });
         }
         tracing::debug!(count = messages.len(), "history sync: sending messages");

@@ -72,6 +72,9 @@ pub struct ChatMessageView {
     /// An own change that was not sent yet (FR-21.33). While an edit waits, `body` is the new
     /// text.
     pub pending: Option<PendingChangeView>,
+    /// A change another holder passed on that the author has not confirmed yet (FR-21.19). A
+    /// hidden message has `deleted_at` set and an empty `body`.
+    pub reported: Option<mumcord_store::Reported>,
 }
 
 impl ChatMessageView {
@@ -219,6 +222,7 @@ fn on_server_message(
         deleted_at: None,
         quote_keys: Vec::new(),
         pending: None,
+        reported: None,
     };
     deliver(ctx, changes, message, counts_unread)
 }
@@ -420,6 +424,7 @@ pub(crate) fn on_text(
         deleted_at: None,
         quote_keys: Vec::new(),
         pending: None,
+        reported: None,
     };
     let blocked = sender.is_some_and(|u| crate::blocking::is_blocked_user(ctx, block_list, u));
     let private = matches!(route, Route::Private { .. });
@@ -649,6 +654,7 @@ pub(crate) fn history_view(
         deleted_at: None,
         quote_keys: Vec::new(),
         pending: None,
+        reported: None,
     }
 }
 
@@ -672,6 +678,7 @@ pub(crate) fn with_changes(store: &Store, views: &mut [ChatMessageView], now: Un
         view.edited_at = state.edited_at;
         view.deleted_at = state.deleted_at;
         view.quote_keys = state.quote_keys.iter().map(changes::key_hex).collect();
+        view.reported = state.reported;
     }
 }
 
@@ -1248,6 +1255,7 @@ fn own_message(
         deleted_at: None,
         quote_keys: Vec::new(),
         pending: None,
+        reported: None,
     };
     let stored = match &message.conversation {
         ConversationRef::Channel { channel_id } => ctx

@@ -11,7 +11,7 @@
 //! The session task feeds user changes and plugin data in; a small driver task per
 //! connection runs timeouts and sends the paced outgoing packets.
 
-mod changes;
+pub(crate) mod changes;
 mod core;
 mod fetch;
 pub mod hash;
@@ -252,6 +252,20 @@ pub(crate) fn on_permissions(state: &Mutex<HistorySync>, ctx: &SessionCtx, chann
     let now = now_millis();
     with_core(state, ctx, |core| {
         core.own_permissions(channel_id, bits & permissions::ENTER != 0, now);
+    });
+}
+
+/// Holders whose changes list is to be read on the next tick, within the usual limit of once
+/// per 10 minutes per holder and channel.
+pub(crate) fn ask_changes(
+    state: &Mutex<HistorySync>,
+    ctx: &SessionCtx,
+    asks: Vec<core::ChangesAsk>,
+) {
+    with_core(state, ctx, |core| {
+        for ask in asks {
+            core.ask_changes(ask);
+        }
     });
 }
 

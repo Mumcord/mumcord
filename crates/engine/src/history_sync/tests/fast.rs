@@ -787,3 +787,145 @@ fn a_fast_holder_with_a_slow_clock_brings_no_duplicates_and_its_times_are_correc
     // Both listed messages count as dealt with: nothing is asked for again.
     assert_eq!(net.load_earlier(2), (0, HistorySyncEnd::Exhausted));
 }
+
+/// The id of the lobby message of `session` with `body`.
+fn id_of(net: &mut Net, session: u32, body: &str) -> i64 {
+    let node = net.node(session);
+    node.env
+        .store()
+        .messages(
+            node.env.server,
+            &Conversation::Channel(key(LOBBY).into()),
+            5000,
+        )
+        .expect("messages")
+        .into_iter()
+        .find(|m| m.body == body)
+        .expect("held")
+        .id
+}
+
+/// Lets 1 edit the only lobby message "first words" of user 3 to "second words", as an edit
+/// verified from its author leaves it.
+fn edited_on_1() -> Net {
+    let mut net = fast_lobby(&["first words"]);
+    let id = id_of(&mut net, 1, "first words");
+    assert!(
+        net.node(1)
+            .env
+            .store()
+            .apply_message_edit(id, "second words", START - 5_000, 1, &[])
+            .expect("edit")
+    );
+    net
+}
+
+fn stored_bodies(net: &mut Net, session: u32) -> Vec<String> {
+    net.stored(session, LOBBY)
+        .into_iter()
+        .map(|(_, body)| body)
+        .collect()
+}
+
+#[test]
+fn an_edited_copy_arrives_in_its_edited_form_and_names_its_original() {
+    let mut net = edited_on_1();
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    assert_eq!(stored_bodies(&mut net, 2), ["second words"]);
+    let id = id_of(&mut net, 2, "second words");
+    let node = net.node(2);
+    let stored = node
+        .env
+        .store()
+        .message_for_change(node.env.server, id)
+        .expect("read")
+        .expect("row");
+    assert_eq!(
+        stored.original_ref_key(),
+        Some(Net::reference(START - 10_000, "first words").k)
+    );
+    assert_eq!(stored.change.edited_at, Some(START - 5_000));
+    assert_eq!(stored.change.edit_rev, 1);
+    assert!(stored.synced);
+    assert!(net.node(2).core.take_held_edits().is_empty());
+}
+
+#[test]
+fn an_edited_copy_of_a_message_received_first_hand_never_replaces_its_text() {
+    let mut net = edited_on_1();
+    net.hold(2, LOBBY, 3, START - 10_000, "first words");
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    // Not stored a second time, and the text received first-hand stays.
+    assert_eq!(stored_bodies(&mut net, 2), ["first words"]);
+    // The copy goes to the one function for changes, as a change user 1 passed on.
+    let edits = net.node(2).core.take_held_edits();
+    assert_eq!(edits.len(), 1);
+    let (ask, record) = &edits[0];
+    assert_eq!((ask.holder, ask.cert.as_str()), (1, cert(1).as_str()));
+    assert_eq!(record.by, cert(3));
+    assert_eq!(record.m, Net::reference(START - 10_000, "first words"));
+    assert_eq!(record.rev, 1);
+    assert!(matches!(
+        &record.what,
+        v2::ChangeWhat::Edit { body: Some(body) } if body == "second words"
+    ));
+}
+
+#[test]
+fn a_message_deleted_here_never_comes_back_through_sync() {
+    let mut net = fast_lobby(&["take back"]);
+    net.hold(2, LOBBY, 3, START - 10_000, "take back");
+    let id = id_of(&mut net, 2, "take back");
+    // Deleted before deletion markers existed: the placeholder alone keeps it out.
+    assert!(
+        net.node(2)
+            .env
+            .store()
+            .apply_message_deletion(id, START - 1_000, &[])
+            .expect("delete")
+    );
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    assert_eq!(stored_bodies(&mut net, 2), [""]);
+}
+
+#[test]
+fn a_copy_of_an_original_whose_edit_is_logged_arrives_edited() {
+    let mut net = fast_lobby(&["first words"]);
+    let original = Net::reference(START - 10_000, "first words");
+    let node = net.node(2);
+    node.env
+        .store()
+        .log_change(
+            node.env.server,
+            &mumcord_store::LoggedChange {
+                seq: 0,
+                channel_key: key(LOBBY).into(),
+                kind: mumcord_store::ChangeKind::Edit {
+                    body: "second words".into(),
+                },
+                ref_key: original.k,
+                sent_at: original.ts,
+                at: START - 5_000,
+                by_cert: cert(3),
+                rev: 1,
+                quote_keys: Vec::new(),
+            },
+        )
+        .expect("log")
+        .expect("logged");
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    assert_eq!(stored_bodies(&mut net, 2), ["second words"]);
+    let id = id_of(&mut net, 2, "second words");
+    let node = net.node(2);
+    let stored = node
+        .env
+        .store()
+        .message_for_change(node.env.server, id)
+        .expect("read")
+        .expect("row");
+    assert_eq!(stored.original_ref_key(), Some(original.k));
+}

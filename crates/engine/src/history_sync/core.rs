@@ -54,16 +54,19 @@ pub(crate) mod slow;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::{Arc, MutexGuard};
 
-use mumcord_store::{ChatMessage, Conversation, NewChatMessage, ServerId, Store, UnixMillis};
+use mumcord_store::{
+    ChangeKind, ChatMessage, Conversation, EditOrigin, NewChatMessage, ServerId, Store, UnixMillis,
+};
 
 pub(crate) use self::fast::{FastAsk, FastReply};
 use super::hash::{Content, content_hash, ref_key, text_key, variants};
 use super::images::{self, ImageRef};
 use super::proof::{self, NONCE_TTL_MS, Nonce};
-use super::v2::wire::{MessageRef, RefKey};
+use super::v2::wire::{ChangeRecord, ChangeWhat, MessageRef, RefKey};
 use super::wire::{self, HASH_LEN, Hash, MAX_MESSAGES, Packet, WireMessage};
 use crate::chat::{ChatMessageView, sanitize_message_html, transient_id};
 use crate::maintenance::history_cutoff;
+use crate::msgedit::receive::edited_body;
 use crate::session::{ConversationRef, EngineEvent, HistorySyncEnd};
 
 /// How far back this client answers (FR-1.60, spec 16 FR-16.15). Requests are not limited by
@@ -116,6 +119,8 @@ const CHANGES_EVERY_MS: i64 = 10 * 60 * 1000;
 pub(crate) struct ChangesAsk {
     pub holder: u32,
     pub cert: String,
+    /// The holder's display name, which a change it passes on second-hand is shown with.
+    pub name: String,
     pub channel: u32,
     pub key: String,
 }
@@ -603,6 +608,9 @@ pub(crate) struct Core {
     fast: fast::Serving,
     /// Holders whose changes list is due after a sync round.
     changes_due: Vec<ChangesAsk>,
+    /// Edited copies a holder sent of messages held here, for the one function that applies
+    /// changes (FR-16.28, spec 21 FR-21.19).
+    held_edits: Vec<(ChangesAsk, ChangeRecord)>,
     /// When the changes of a holder (certificate) and channel were last asked.
     changes_asked: HashMap<(String, u32), UnixMillis>,
     /// Requests and answers on the slow carrier of v2.
@@ -632,6 +640,7 @@ impl Core {
             fast_asks: Vec::new(),
             fast: fast::Serving::default(),
             changes_due: Vec::new(),
+            held_edits: Vec::new(),
             changes_asked: HashMap::new(),
             slow: slow::Slow::default(),
         }
@@ -880,6 +889,20 @@ impl Core {
         out
     }
 
+    /// Edited copies of held messages that arrived since the last call; the caller applies
+    /// them outside the sync state.
+    pub(crate) fn take_held_edits(&mut self) -> Vec<(ChangesAsk, ChangeRecord)> {
+        std::mem::take(&mut self.held_edits)
+    }
+
+    /// Asks the author of messages whose change a holder passed on second-hand for its own
+    /// changes list, so its client confirms or settles them (spec 21 FR-21.29).
+    pub(crate) fn ask_changes(&mut self, ask: ChangesAsk) {
+        if !self.changes_due.contains(&ask) {
+            self.changes_due.push(ask);
+        }
+    }
+
     /// Holders to ask for their changes list now: each holder and channel at most once per
     /// 10 minutes (FR-16.49).
     pub(crate) fn take_changes_asks(&mut self, now: UnixMillis) -> Vec<ChangesAsk> {
@@ -1027,10 +1050,13 @@ impl Core {
         asked.sort_unstable();
         asked.dedup();
         for holder in asked {
-            if let Some(cert) = self.peers.get(&holder).and_then(|p| p.cert.clone()) {
+            if let Some(peer) = self.peers.get(&holder)
+                && let Some(cert) = peer.cert.clone()
+            {
                 self.changes_due.push(ChangesAsk {
                     holder,
                     cert,
+                    name: peer.name.clone(),
                     channel: job.channel,
                     key: job.key.clone(),
                 });
@@ -1461,7 +1487,9 @@ impl Core {
             .get(&sender)
             .map(|p| p.name.clone())
             .unwrap_or_default();
+        let holder_cert = self.peers.get(&sender).and_then(|p| p.cert.clone());
         let own_cert = env.own_cert();
+        let mut held_edits = Vec::new();
         let Some(job) = self.job.as_mut() else {
             return wanted;
         };
@@ -1483,7 +1511,7 @@ impl Core {
                 tracing::warn!(error = %e, "history sync: reading deletion markers failed");
                 Vec::new()
             });
-        let mut accepted: Vec<(Hash, NewChatMessage)> = Vec::new();
+        let mut accepted: Vec<(Hash, NewChatMessage, Option<EditOrigin>)> = Vec::new();
         let mut fetch: Vec<ImageRef> = Vec::new();
         // Text keys of this batch join `known` only afterwards: one holder's repeated
         // message ("ok", "ok") is two messages, while another source's copy is a duplicate.
@@ -1539,6 +1567,53 @@ impl Core {
                 continue;
             }
             let content = Content { sent_at, ..content };
+            // An edited copy names the original it was edited from (FR-16.28): a deleted
+            // original stays deleted, and one held here is changed instead of stored twice.
+            let original = m.edited.map_or(reference.k, |e| e.k);
+            if m.edited.is_some()
+                && tombstones
+                    .iter()
+                    .any(|(k, at)| *k == original && (at - sent_at).abs() <= SKEW_MS)
+            {
+                known.hashes.insert(hash, m.ts.clamp(job.from, job.to - 1));
+                continue;
+            }
+            match held_original(env, &job.key, &original, &reference.k, sent_at) {
+                Held::Nothing => {}
+                Held::Same => {
+                    known.hashes.entry(hash).or_insert(m.ts);
+                    continue;
+                }
+                Held::Other => {
+                    known.hashes.entry(hash).or_insert(m.ts);
+                    if let (Some(edited), Some(by)) = (m.edited, m.h.clone()) {
+                        held_edits.push((
+                            ChangesAsk {
+                                holder: sender,
+                                cert: holder_cert.clone().unwrap_or_default(),
+                                name: holder_name.clone(),
+                                channel: job.channel,
+                                key: job.key.clone(),
+                            },
+                            ChangeRecord {
+                                q: 0,
+                                what: ChangeWhat::Edit {
+                                    body: Some(m.b.clone()),
+                                },
+                                m: MessageRef {
+                                    k: edited.k,
+                                    ts: sent_at,
+                                },
+                                at: edited.at - offset,
+                                by,
+                                rev: edited.rev,
+                                qk: Vec::new(),
+                            },
+                        ));
+                    }
+                    continue;
+                }
+            }
             let own_hash = if refs.is_empty() {
                 content_hash(&content)
             } else {
@@ -1566,6 +1641,28 @@ impl Core {
             let Some(name) = crate::web::meta::clean(&m.n, MAX_NAME) else {
                 continue;
             };
+            let mut body = sanitize_message_html(&m.b);
+            // What this client knows of the message's edits: the copy's own, or one in the own
+            // change log, which a copy of the original arrives in (FR-21.30).
+            let mut edit = m.edited.map(|e| EditOrigin {
+                original: e.k,
+                edited_at: e.at - offset,
+                rev: e.rev,
+            });
+            if edit.is_none()
+                && let Ok(Some(logged)) =
+                    env.store()
+                        .logged_edit(env.server_id(), &job.key, &reference.k, sent_at)
+                && let ChangeKind::Edit { body: new } = &logged.kind
+                && let Ok(edited) = edited_body(new, &body, sent_at)
+            {
+                body = edited;
+                edit = Some(EditOrigin {
+                    original: reference.k,
+                    edited_at: logged.at,
+                    rev: logged.rev,
+                });
+            }
             accepted.push((
                 hash,
                 NewChatMessage {
@@ -1573,10 +1670,12 @@ impl Core {
                     sender_name: name,
                     sender_cert_hash: m.h,
                     sent_at,
-                    body: sanitize_message_html(&m.b),
+                    body,
                 },
+                edit,
             ));
         }
+        self.held_edits.extend(held_edits);
         for (key, sent_at) in texts {
             known.add_text(key, sent_at);
         }
@@ -1593,14 +1692,20 @@ impl Core {
         if accepted.is_empty() {
             return wanted;
         }
-        accepted.sort_by_key(|(hash, m)| (m.sent_at, *hash));
+        accepted.sort_by_key(|(hash, m, _)| (m.sent_at, *hash));
         let messages: Vec<ChatMessageView> = {
             let store = env.store();
             accepted
                 .into_iter()
-                .map(|(_, new)| {
+                .map(|(_, new, edit)| {
                     let id = store
                         .insert_synced_message(env.server_id(), &new, &holder_name)
+                        .and_then(|id| {
+                            if let (Some(id), Some(e)) = (id, edit) {
+                                store.set_synced_edit(id, &e.original, e.edited_at, e.rev)?;
+                            }
+                            Ok(id)
+                        })
                         .unwrap_or_else(|e| {
                             tracing::warn!(error = %e, "storing a synced message failed");
                             None
@@ -1620,10 +1725,11 @@ impl Core {
                         dismissed_previews: Vec::new(),
                         synced_from: Some(holder_name.clone()),
                         file: None,
-                        edited_at: None,
+                        edited_at: edit.map(|e| e.edited_at),
                         deleted_at: None,
                         quote_keys: Vec::new(),
                         pending: None,
+                        reported: None,
                     }
                 })
                 .collect()
@@ -1966,6 +2072,7 @@ impl Core {
                 h: m.sender_cert_hash.clone(),
                 b: body,
                 k: hash,
+                edited: None,
             };
             size += wire::encode_messages(std::slice::from_ref(&message)).len();
             if size > MAX_STREAM {
@@ -2097,6 +2204,52 @@ fn cleared_floor(env: &impl Env, key: &str) -> Option<UnixMillis> {
             tracing::warn!(error = %e, "history sync: reading when history was cleared failed");
             None
         }
+    }
+}
+
+/// What is held here of a message a holder sent, found by the reference key of its original
+/// text.
+enum Held {
+    Nothing,
+    /// The same version: nothing to do.
+    Same,
+    /// Another version of it: an edited one here or there, or its deletion placeholder.
+    Other,
+}
+
+/// Looks up what is held of a message a holder sent: by the reference key `original` of its
+/// original text near `sent_at`; `current` is the key of the text the holder sent, which
+/// differs from `original` for an edited copy. A copy of an unchanged original is left to the
+/// usual text checks, which also tell repeated messages apart; this only catches what those
+/// miss: a message that was edited or deleted here, or edited in the copy (spec 21 FR-21.30).
+fn held_original(
+    env: &impl Env,
+    key: &str,
+    original: &RefKey,
+    current: &RefKey,
+    sent_at: UnixMillis,
+) -> Held {
+    let rows = env.store().messages_by_original_ref(
+        env.server_id(),
+        &Conversation::Channel(key.to_owned()),
+        original,
+        sent_at.saturating_sub(SKEW_MS),
+        sent_at.saturating_add(SKEW_MS + 1),
+    );
+    let rows = match rows {
+        Ok(rows) => rows,
+        Err(e) => {
+            tracing::warn!(error = %e, "history sync: looking up an original failed");
+            return Held::Nothing;
+        }
+    };
+    let copy_edited = original != current;
+    if rows.is_empty() || (!copy_edited && rows.iter().all(|r| r.orig_ref_key.is_none())) {
+        Held::Nothing
+    } else if rows.iter().any(|r| r.ref_key.as_ref() == Some(current)) {
+        Held::Same
+    } else {
+        Held::Other
     }
 }
 

@@ -7,8 +7,8 @@
 //! the caller with [`is_author`]; this module never looks at a connection.
 
 use mumcord_store::{
-    ChangeState, Conversation, PRIVATE_REF_PART, PendingChange, PendingKind, Store, StoredMessage,
-    UnixMillis,
+    ChangeState, Conversation, PRIVATE_REF_PART, PendingChange, PendingKind, Reported, Store,
+    StoredMessage, UnixMillis,
 };
 use sha2::{Digest, Sha256};
 
@@ -73,6 +73,9 @@ pub struct MessageChange {
     /// Quote keys of earlier versions as lower-case hex, at most 8 (FR-21.40).
     pub quote_keys: Vec<String>,
     pub pending: Option<PendingChangeView>,
+    /// A change another holder passed on that the author has not confirmed yet (FR-21.19).
+    /// A hidden message has `deleted_at` set and an empty `body` until the user shows it.
+    pub reported: Option<Reported>,
 }
 
 /// A quote as a reply carries it: the quoted person's name and the quoted words.
@@ -249,14 +252,15 @@ pub fn check_body(body: &str) -> Result<(), Refusal> {
 }
 
 /// Whether the edit `new` of `stored` is carried out at `now` (FR-21.18): the message is not
-/// deleted, not older than the limit, and the revision is newer than the applied one.
+/// deleted, not older than the limit, and the revision is newer than the applied one. A
+/// message only hidden on a passed-on deletion takes its author's edit, which shows it again.
 pub fn check_edit(
     stored: &StoredMessage,
     new: &Revision,
     now: UnixMillis,
     tolerance: UnixMillis,
 ) -> Result<(), Refusal> {
-    if stored.change.deleted_at.is_some() {
+    if stored.change.is_erased() {
         return Err(Refusal::Deleted);
     }
     if edit_limit_passed(stored.message.sent_at, now, tolerance) {
@@ -268,9 +272,10 @@ pub fn check_edit(
     Ok(())
 }
 
-/// Whether a deletion of `stored` is carried out: any time (FR-21.3), but only once.
+/// Whether a deletion of `stored` is carried out: any time (FR-21.3), but only once. A message
+/// only hidden on a passed-on deletion is not deleted yet (FR-21.19).
 pub fn check_deletion(stored: &StoredMessage) -> Result<(), Refusal> {
-    if stored.change.deleted_at.is_some() {
+    if stored.change.is_erased() {
         return Err(Refusal::Deleted);
     }
     Ok(())
@@ -389,13 +394,17 @@ pub fn pending_view(
 
 /// What the UI shows of a message with the change state `state`: its pending change, and the
 /// text. While an edit waits to be sent the new text is shown; the original stays stored
-/// until then, so discarding the edit brings it back.
+/// until then, so discarding the edit brings it back. A hidden message shows no text: it is
+/// not shown, quoted or shared until the user brings it back (FR-21.19).
 pub fn shown(
     body: String,
     sent_at: UnixMillis,
     state: &ChangeState,
     now: UnixMillis,
 ) -> (String, Option<PendingChangeView>) {
+    if state.is_hidden() {
+        return (String::new(), None);
+    }
     let pending = state
         .pending
         .as_ref()
@@ -427,6 +436,7 @@ pub fn message_change(stored: &StoredMessage, now: UnixMillis) -> MessageChange 
         deleted_at: stored.change.deleted_at,
         quote_keys: stored.change.quote_keys.iter().map(key_hex).collect(),
         pending,
+        reported: stored.change.reported.clone(),
     }
 }
 
@@ -840,6 +850,7 @@ mod tests {
                 deleted_at: Some(2000),
                 quote_keys: vec![key_hex(&quote)],
                 pending: None,
+                reported: None,
             }
         );
         let deleted = reload(&store, server, stored.message.id);

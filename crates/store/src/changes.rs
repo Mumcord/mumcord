@@ -87,6 +87,15 @@ fn reported_from(state: i64, by: Option<String>) -> Option<Reported> {
     })
 }
 
+/// Of an edited message: the reference key of its original text, when it was last edited and
+/// the revision.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EditOrigin {
+    pub original: [u8; KEY_LEN],
+    pub edited_at: UnixMillis,
+    pub rev: u32,
+}
+
 /// What changes left on a message.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ChangeState {
@@ -686,12 +695,9 @@ impl Store {
         Ok(())
     }
 
-    /// For the given messages that were edited: the reference key of the original text, when
-    /// they were last edited and the revision; what a history holder sends along (FR-16.28).
-    pub fn edit_origins(
-        &self,
-        message_ids: &[i64],
-    ) -> Result<HashMap<i64, ([u8; KEY_LEN], UnixMillis, u32)>> {
+    /// For the given messages that were edited: what a history holder sends along with them
+    /// (FR-16.28).
+    pub fn edit_origins(&self, message_ids: &[i64]) -> Result<HashMap<i64, EditOrigin>> {
         self.flush_pending()?;
         let mut stmt = self.conn.prepare_cached(
             "SELECT orig_ref_key, edited_at, edit_rev FROM chat_message
@@ -708,8 +714,15 @@ impl Store {
                     ))
                 })
                 .optional()?;
-            if let Some((Some(key), at, rev)) = row {
-                found.insert(id, (key, at, rev.max(1)));
+            if let Some((Some(original), edited_at, rev)) = row {
+                found.insert(
+                    id,
+                    EditOrigin {
+                        original,
+                        edited_at,
+                        rev: rev.max(1),
+                    },
+                );
             }
         }
         Ok(found)
@@ -1516,7 +1529,14 @@ mod tests {
             .expect("id");
         assert!(store.edit_origins(&[id]).expect("none").is_empty());
         store.set_synced_edit(id, &[7; 16], 20, 2).expect("set");
-        assert_eq!(store.edit_origins(&[id]).expect("q")[&id], ([7; 16], 20, 2));
+        assert_eq!(
+            store.edit_origins(&[id]).expect("q")[&id],
+            EditOrigin {
+                original: [7; 16],
+                edited_at: 20,
+                rev: 2
+            }
+        );
         let stored = store
             .message_for_change(server, id)
             .expect("read")

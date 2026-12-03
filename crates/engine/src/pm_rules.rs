@@ -891,6 +891,7 @@ mod tests {
             deleted_at: None,
             quote_keys: Vec::new(),
             pending: None,
+            reported: None,
         };
         let alex = Person::of(4, Some("aa"));
         let mut server = Requests::default();
