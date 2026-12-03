@@ -12,6 +12,7 @@ import {
   joinChannel,
   ScriptBot,
   sendText,
+  sleep,
   USER,
   waitMessage,
 } from "../../helpers/chat-ui.ts";
@@ -66,6 +67,11 @@ async function setSlider(name: string, value: number): Promise<void> {
     name,
     value,
   );
+}
+
+/** Read aloud takes at most three messages per person in ten seconds (FR-22.33). */
+async function afterFloodWindow(): Promise<void> {
+  await sleep(10_500);
 }
 
 describe("read aloud: chat messages (spec 22, AC-22.1 to AC-22.24)", () => {
@@ -152,6 +158,7 @@ describe("read aloud: chat messages (spec 22, AC-22.1 to AC-22.24)", () => {
     await openQuickSettings();
     await quickSettingsRow("Do Not Disturb").click();
     await browser.keys("Escape");
+    await afterFloodWindow();
     await alex.run('say "after the quiet time"');
     await speech.waitFor("after the quiet time");
     expect(speech.texts().join(" ")).not.toContain("during the quiet time");
@@ -159,15 +166,19 @@ describe("read aloud: chat messages (spec 22, AC-22.1 to AC-22.24)", () => {
 
   it("is silent while deafened, and self-mute changes nothing (AC-22.16)", async () => {
     const deafen = $("button[aria-label='Deafen']");
+    const mute = $("button[aria-label='Mute microphone']");
     await deafen.click();
+    await expect(deafen).toHaveAttribute("aria-pressed", "true");
+    await afterFloodWindow();
     await alex.run('say "while you are deaf"');
     await waitMessage("while you are deaf");
     await speech.expectSilence(2_000);
-    await $("button[aria-label='Undeafen']").click();
-    await $("button[aria-label='Mute microphone']").click();
+    await deafen.click();
+    await expect(deafen).toHaveAttribute("aria-pressed", "false");
+    if ((await mute.getAttribute("aria-pressed")) !== "true") await mute.click();
     await alex.run('say "after you hear again"');
     await speech.waitFor("after you hear again");
-    await $("button[aria-label='Unmute microphone']").click();
+    await mute.click();
     expect(speech.texts().join(" ")).not.toContain("while you are deaf");
   });
 
@@ -182,6 +193,7 @@ describe("read aloud: chat messages (spec 22, AC-22.1 to AC-22.24)", () => {
     const sample = await speech.waitFor("This is how Mumcord reads messages aloud.");
     expect(sample).toMatchObject({ voice: "fake-en", speed: 150, volume: 40 });
     await browser.keys("Escape");
+    await afterFloodWindow();
     await alex.run('say "tuned voice"');
     expect(await speech.waitFor("tuned voice")).toMatchObject({
       voice: "fake-en",
@@ -206,9 +218,8 @@ describe("read aloud: chat messages (spec 22, AC-22.1 to AC-22.24)", () => {
     // Turning it off and on keeps every option (AC-22.27).
     await setReadAloud(false);
     await setReadAloud(true);
-    await expect(
-      card.$(".//*[@role='combobox'][@id=//label[normalize-space(.)='Voice']/@for]"),
-    ).toHaveText(expect.stringContaining("Fake English"));
+    await expect(card.$(".//input[@type='range'][@aria-valuetext='1.5 times']")).toBeExisting();
+    await expect(card.$(".//input[@type='range'][@aria-valuetext='40 percent']")).toBeExisting();
     await browser.keys("Escape");
   });
 
