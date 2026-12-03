@@ -19,6 +19,12 @@ describe("default hotkeys (#584)", () => {
     expect(defaultKey("openQuickSettings", false)).toBe("Ctrl+Comma");
   });
 
+  it("stops reading aloud with Ctrl+Shift+S, Cmd+Shift+S on macOS (spec 22 section 5.6)", () => {
+    expect(defaultKey("stopReading", false)).toBe("Ctrl+Shift+S");
+    expect(defaultKey("stopReading", true)).toBe("Super+Shift+S");
+    expect(resolveDefaults(NOTHING).active.get("stopReading")).toBe("Ctrl+Shift+S");
+  });
+
   it("leaves push-to-talk, the voice actions and the extra rows without one", () => {
     for (const action of [
       "pushToTalk",

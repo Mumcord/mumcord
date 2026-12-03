@@ -34,6 +34,8 @@ export interface Toast {
   actions?: readonly ToastAction[] | undefined;
   /** "error" marks something that did not work, e.g. a refused channel move (#676). */
   tone?: "error" | undefined;
+  /** Shows the whole text: an app notice the user must read to the end, not a chat preview. */
+  full?: boolean | undefined;
 }
 
 export interface ToastAction {

@@ -13,6 +13,8 @@ tracing.workspace = true
 
 [target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies]
 ssip-client-async = { version = "0.19", default-features = false, features = ["tokio"] }
+# The desktop's accessibility bus says whether a screen reader runs (spec 22 section 8.5).
+zbus.workspace = true
 
 [lints]
 workspace = true
@@ -30,9 +32,11 @@ windows = { version = "0.62", features = [
     "Media_SpeechSynthesis",
     "Storage_Streams",
     "Win32_System_WinRT",
+    "Win32_UI_WindowsAndMessaging",
 ] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2.workspace = true
 objc2-foundation = { workspace = true, features = ["NSString", "NSArray", "NSEnumerator"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAccessibility", "NSWorkspace"] }
 objc2-avf-audio = { version = "0.3", default-features = false, features = ["std", "AVSpeechSynthesis"] }

@@ -6,5 +6,16 @@
   "image": "paveikslėlis",
   "link": "nuoroda",
   "andMore": "… ir daugiau.",
-  "test": "Taip Mumcord skaito žinutes balsu."
+  "test": "Taip Mumcord skaito žinutes balsu.",
+  "joined": "{{name}} prisijungė.",
+  "left": "{{name}} išėjo.",
+  "burst": "Keli žmonės prisijungė arba išėjo.",
+  "screenShare": "{{name}} pradėjo bendrinti ekraną.",
+  "watchParty": "{{name}} pradėjo bendrą žiūrėjimą.",
+  "serverMessage": "Serverio žinutė: {{text}}",
+  "moved": "Tave perkėlė į {{channel}}.",
+  "kicked": "Tave išmetė iš {{server}}.",
+  "banned": "Tau uždraudė prieigą prie {{server}}.",
+  "connectionLost": "Ryšys su {{server}} nutrūko.",
+  "connectionBack": "Vėl prisijungta prie {{server}}."
 }

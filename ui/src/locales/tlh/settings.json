@@ -450,7 +450,9 @@
     "announcements": "jIH laDwI' maqghachmey",
     "announcementsHint": "wanI'mey laD jIH laDwI'lIj, mu'mey: nuvpu' muv, mej, jatlh je.",
     "skipLinks": "Supmey",
-    "skipLinksHint": "Qorwagh taghDaq rarwI'mey; Tab Da'uyDI' ja'chuq pagh Qum He tetlhDaq SupHa'."
+    "skipLinksHint": "Qorwagh taghDaq rarwI'mey; Tab Da'uyDI' ja'chuq pagh Qum He tetlhDaq SupHa'.",
+    "readAloud": "QInmey jatlh — QInmey wanI'mey je laD Mumcord pat ghogh lo'taHvIS.",
+    "openReadAloud": "QInmey jatlh SeHlaw yIpoSmoH"
   },
   "language": {
     "title": "Hol",
@@ -1111,7 +1113,16 @@
     "tryIt": "yInID",
     "tryItHint": "DaH SeHlawmey lo' wa' ghItlh jatlh.",
     "test": "nID",
-    "footnote": "HInuQQo' QInmey jatlh je Qap. jIH neH tamlu'bogh nuvpu' QInmey laD jatlhlu'be' neH. patlIj Qapla' ngoq lo'lu'."
+    "footnote": "HInuQQo' QInmey jatlh je Qap. jIH neH tamlu'bogh nuvpu' QInmey laD jatlhlu'be' neH. patlIj Qapla' ngoq lo'lu'.",
+    "joins": "wa' ghoS pagh mej SoQwIj",
+    "shares": "wa' HaSta jech pagh bej tagh",
+    "systemMessages": "QumwI' QIn 'ej pat QIn",
+    "notice": {
+      "global": "QInmey jatlh chu'lu'. {{key}} yIlo'taH 'ej yImev.",
+      "focused": "QInmey jatlh chu'lu'. Mumcord tlhopDaq Dachbogh, {{key}} yIlo' 'ej yImev. Hoch Daqvo' leQ yIwIv: SeHlaw → leQmey.",
+      "noKey": "QInmey jatlh chu'lu'. mevmeH leQ yIwIv: SeHlaw → leQmey."
+    },
+    "screenReader": "HaSta laDwI' Qap. QIn Hoch wa'logh neH laD Mumcord, naDev ghogh wIvlu'bogh lo'taHvIS."
   },
   "dnd": {
     "title": "HInuQQo'",
@@ -1370,7 +1381,8 @@
       "openPositionalViewer": "Daq wab bejwI' yIpoSmoH",
       "openQuickSettings": "SeHlaw nom yIpoSmoH",
       "openMumcord": "Mumcord yIpoSmoH",
-      "toggleRecording": "qonghach yItagh / yImev"
+      "toggleRecording": "qonghach yItagh / yImev",
+      "stopReading": "QInmey jatlh yImev"
     },
     "pushToTalkHint": "leQmey DaHoltaHvIS yIngeH",
     "pushToTalkOff": "ghoghDaq jatlhmeH mIw'e' Push-to-talk 'oHchugh lo'lu'",

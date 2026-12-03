@@ -6,5 +6,16 @@
   "image": "pilt",
   "link": "link",
   "andMore": "… ja veel.",
-  "test": "Nii loeb Mumcord sõnumeid ette."
+  "test": "Nii loeb Mumcord sõnumeid ette.",
+  "joined": "{{name}} tuli.",
+  "left": "{{name}} lahkus.",
+  "burst": "Mitu inimest tuli või lahkus.",
+  "screenShare": "{{name}} alustas ekraani jagamist.",
+  "watchParty": "{{name}} alustas ühisvaatamist.",
+  "serverMessage": "Serveri sõnum: {{text}}",
+  "moved": "Sind viidi kanalisse {{channel}}.",
+  "kicked": "Sind visati serverist {{server}} välja.",
+  "banned": "Sulle pandi serveris {{server}} keeld.",
+  "connectionLost": "Ühendus serveriga {{server}} katkes.",
+  "connectionBack": "Taas ühendatud serveriga {{server}}."
 }

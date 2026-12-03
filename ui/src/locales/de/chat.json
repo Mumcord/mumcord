@@ -496,5 +496,16 @@
     "back": "Zurück zu den Ergebnissen",
     "loading": "Nachrichten werden geladen…",
     "contextLabel": "Nachrichten rund um das Ergebnis"
+  },
+  "reading": {
+    "label": "Wird vorgelesen",
+    "skip": "Überspringen",
+    "skipLabel": "Diese Nachricht überspringen",
+    "stopAll": "Alle stoppen",
+    "stopAllLabel": "Vorlesen beenden und Warteschlange leeren",
+    "waiting": "Wartet aufs Vorlesen",
+    "waitingMore": "Wartet aufs Vorlesen · noch {{number}} in der Warteschlange",
+    "skipped": "Übersprungen",
+    "stopped": "Vorlesen beendet"
   }
 }

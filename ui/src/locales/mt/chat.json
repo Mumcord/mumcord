@@ -523,5 +523,16 @@
     "back": "Lura għar-riżultati",
     "loading": "Qed jitgħabbew il-messaġġi…",
     "contextLabel": "Messaġġi madwar ir-riżultat"
+  },
+  "reading": {
+    "label": "Qed jaqra b’leħen għoli",
+    "skip": "Aqbeż",
+    "skipLabel": "Aqbeż dan il-messaġġ",
+    "stopAll": "Waqqaf kollox",
+    "stopAllLabel": "Waqqaf il-qari u battal il-kju",
+    "waiting": "Qed jistenna biex jinqara",
+    "waitingMore": "Qed jistenna biex jinqara · {{number}} oħra fil-kju",
+    "skipped": "Maqbuż",
+    "stopped": "Il-qari twaqqaf"
   }
 }

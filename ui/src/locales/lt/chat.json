@@ -514,5 +514,16 @@
     "back": "Atgal į rezultatus",
     "loading": "Įkeliamos žinutės…",
     "contextLabel": "Žinutės aplink rezultatą"
+  },
+  "reading": {
+    "label": "Skaitoma balsu",
+    "skip": "Praleisti",
+    "skipLabel": "Praleisti šią žinutę",
+    "stopAll": "Sustabdyti viską",
+    "stopAllLabel": "Sustabdyti skaitymą balsu ir išvalyti eilę",
+    "waiting": "Laukia skaitymo",
+    "waitingMore": "Laukia skaitymo · eilėje dar {{number}}",
+    "skipped": "Praleista",
+    "stopped": "Skaitymas sustabdytas"
   }
 }

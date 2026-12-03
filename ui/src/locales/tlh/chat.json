@@ -487,5 +487,16 @@
     "back": "ghotlhDaq yIchegh",
     "loading": "QInmey lI'lu'taH…",
     "contextLabel": "ghotlh retlhDaq QInmey"
+  },
+  "reading": {
+    "label": "QInmey jatlhtaH",
+    "skip": "yIpoD",
+    "skipLabel": "QIn yIpoD",
+    "stopAll": "Hoch yImev",
+    "stopAllLabel": "QInmey jatlh yImev 'ej tlheghmey yIchIm",
+    "waiting": "laDlu'meH loS",
+    "waitingMore": "laDlu'meH loS · tlheghDaq {{number}} latlh",
+    "skipped": "poDlu'",
+    "stopped": "jatlh mev"
   }
 }

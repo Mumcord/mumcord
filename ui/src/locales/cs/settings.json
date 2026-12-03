@@ -462,7 +462,9 @@
     "announcements": "Hlášení pro čtečku obrazovky",
     "announcementsHint": "Tvoje čtečka obrazovky přečte události, jako když se lidé připojí, odejdou nebo začnou mluvit.",
     "skipLinks": "Rychlé odkazy",
-    "skipLinksHint": "Odkazy na začátku okna, které po stisku Tab skočí rovnou na chat nebo seznam kanálů."
+    "skipLinksHint": "Odkazy na začátku okna, které po stisku Tab skočí rovnou na chat nebo seznam kanálů.",
+    "readAloud": "Čtení nahlas — Mumcord umí číst zprávy a události systémovým hlasem.",
+    "openReadAloud": "Otevřít nastavení čtení nahlas"
   },
   "language": {
     "title": "Jazyk",
@@ -1138,7 +1140,16 @@
     "tryIt": "Vyzkoušet",
     "tryItHint": "Přečte ukázkovou větu s tímto nastavením.",
     "test": "Test",
-    "footnote": "Režim Nerušit ztlumí i čtení nahlas. Zprávy od lidí, které máš ztlumené jen pro sebe, se nikdy nečtou. Přehrává se na výchozí výstupní zařízení tvého systému."
+    "footnote": "Režim Nerušit ztlumí i čtení nahlas. Zprávy od lidí, které máš ztlumené jen pro sebe, se nikdy nečtou. Přehrává se na výchozí výstupní zařízení tvého systému.",
+    "joins": "Někdo přijde do mého kanálu nebo z něj odejde",
+    "shares": "Někdo začne sdílet obrazovku nebo spustí společné sledování",
+    "systemMessages": "Zprávy serveru a systému",
+    "notice": {
+      "global": "Čtení nahlas je zapnuté. Kdykoli ho zastavíš klávesou {{key}}.",
+      "focused": "Čtení nahlas je zapnuté. Kdykoli ho zastavíš klávesou {{key}}, když je Mumcord v popředí. Klávesu, která funguje všude, nastavíš v Nastavení → Klávesové zkratky.",
+      "noKey": "Čtení nahlas je zapnuté. Klávesu pro zastavení nastavíš v Nastavení → Klávesové zkratky."
+    },
+    "screenReader": "Běží čtečka obrazovky. Mumcord přečte každou zprávu jen jednou, hlasem zvoleným zde."
   },
   "dnd": {
     "title": "Nerušit",
@@ -1406,7 +1417,8 @@
       "openPositionalViewer": "Otevřít přehled pozičního zvuku",
       "openQuickSettings": "Otevřít rychlé nastavení",
       "openMumcord": "Otevřít Mumcord",
-      "toggleRecording": "Spustit / zastavit nahrávání"
+      "toggleRecording": "Spustit / zastavit nahrávání",
+      "stopReading": "Zastavit čtení nahlas"
     },
     "pushToTalkHint": "Vysílá, dokud jsou klávesy stisknuté",
     "pushToTalkOff": "Používá se, když je režim mluvení v části Hlas nastaven na Push-to-talk",

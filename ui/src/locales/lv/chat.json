@@ -505,5 +505,16 @@
     "back": "Atpakaļ pie rezultātiem",
     "loading": "Ielādē ziņas…",
     "contextLabel": "Ziņas ap rezultātu"
+  },
+  "reading": {
+    "label": "Lasa skaļi",
+    "skip": "Izlaist",
+    "skipLabel": "Izlaist šo ziņu",
+    "stopAll": "Apturēt visu",
+    "stopAllLabel": "Apturēt lasīšanu skaļi un iztukšot rindu",
+    "waiting": "Gaida nolasīšanu",
+    "waitingMore": "Gaida nolasīšanu · rindā vēl {{number}}",
+    "skipped": "Izlaists",
+    "stopped": "Lasīšana apturēta"
   }
 }

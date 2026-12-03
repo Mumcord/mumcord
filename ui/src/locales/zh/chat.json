@@ -487,5 +487,16 @@
     "back": "返回结果",
     "loading": "正在加载消息…",
     "contextLabel": "结果附近的消息"
+  },
+  "reading": {
+    "label": "正在朗读",
+    "skip": "跳过",
+    "skipLabel": "跳过这条消息",
+    "stopAll": "全部停止",
+    "stopAllLabel": "停止朗读并清空队列",
+    "waiting": "等待朗读",
+    "waitingMore": "等待朗读 · 队列中还有 {{number}} 条",
+    "skipped": "已跳过",
+    "stopped": "朗读已停止"
   }
 }

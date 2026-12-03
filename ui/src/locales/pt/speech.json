@@ -6,5 +6,16 @@
   "image": "imagem",
   "link": "ligação",
   "andMore": "… e mais.",
-  "test": "É assim que o Mumcord lê as mensagens em voz alta."
+  "test": "É assim que o Mumcord lê as mensagens em voz alta.",
+  "joined": "{{name}} entrou.",
+  "left": "{{name}} saiu.",
+  "burst": "Várias pessoas entraram ou saíram.",
+  "screenShare": "{{name}} começou a partilhar o ecrã.",
+  "watchParty": "{{name}} começou uma watch party.",
+  "serverMessage": "Mensagem do servidor: {{text}}",
+  "moved": "Foste movido para {{channel}}.",
+  "kicked": "Foste expulso de {{server}}.",
+  "banned": "Foste banido de {{server}}.",
+  "connectionLost": "Ligação a {{server}} perdida.",
+  "connectionBack": "Ligado de novo a {{server}}."
 }

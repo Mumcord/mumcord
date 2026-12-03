@@ -35,6 +35,7 @@ const DEFAULT_KEYS: Partial<Record<DefaultableAction, string>> = {
   camera: "Ctrl+Shift+C",
   toggleMemberColumn: "Ctrl+Shift+U",
   openQuickSettings: "Ctrl+Comma",
+  stopReading: "Ctrl+Shift+S",
 };
 
 /**

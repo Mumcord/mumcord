@@ -13,6 +13,7 @@ import { useServers } from "../servers";
 import { markConversationRead } from "./centreStore";
 import { handleDeleted, handleIncoming } from "./incoming";
 import { handleActivity } from "../activity/activityNotify";
+import { bindReadAloudEvents } from "../readAloud/readEvents";
 import { subscribeActivityAdded } from "../activity/activityStore";
 import { bindRelayTrustNotices } from "../p2p/relayTrust";
 import { bindDeniedNotices } from "../admin/deniedNotice";
@@ -147,6 +148,8 @@ export function NotificationsHost({ overlayOpen, onOpenChat }: NotificationsHost
           serverName: (id) => live.current.serverName(id),
         });
       }),
+      // Joins, leaves, shares and system events read aloud (spec 22 section 4.4).
+      bindReadAloudEvents(getApi(), () => live.current.tSpeech),
       // The server's refusals in plain words, unless a dialog shows them (#248).
       bindDeniedNotices(getApi(), () => ({
         t: live.current.tAdmin,

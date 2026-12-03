@@ -412,6 +412,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::dnd::dnd_set,
             commands::read_aloud::read_aloud_say,
             commands::read_aloud::read_aloud_test,
+            commands::read_aloud::read_aloud_skip,
+            commands::read_aloud::read_aloud_stop_all,
             commands::read_aloud::read_aloud_check,
             commands::read_aloud::read_aloud_status,
             commands::dnd::dnd_set_follow_system,
@@ -546,6 +548,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             channels::ChannelRemoved,
             people::UserUpserted,
             people::UserRemoved,
+            people::MovedByOther,
             people::TalkStateChanged,
             friends::FriendsChanged,
             pm_rules::PmRequestsChanged,
@@ -1180,6 +1183,12 @@ fn emit_engine_event(
             actor,
             reason,
             ban,
+        }
+        .emit(app),
+        EngineEvent::MovedByOther { actor, channel_id } => people::MovedByOther {
+            server_id,
+            actor,
+            channel_id,
         }
         .emit(app),
         EngineEvent::TalkStateChanged { session, talking } => people::TalkStateChanged {

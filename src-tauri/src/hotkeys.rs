@@ -332,6 +332,7 @@ fn action_id(action: &HotkeyAction) -> String {
         HotkeyAction::OpenQuickSettings => "quick-settings",
         HotkeyAction::OpenMumcord => "open",
         HotkeyAction::ToggleRecording => "recording",
+        HotkeyAction::StopReading => "stop-reading",
     };
     name.to_owned()
 }
@@ -354,6 +355,7 @@ fn action_description(action: &HotkeyAction) -> String {
         HotkeyAction::OpenQuickSettings => "Open quick settings".to_owned(),
         HotkeyAction::OpenMumcord => "Open Mumcord".to_owned(),
         HotkeyAction::ToggleRecording => "Start / stop recording".to_owned(),
+        HotkeyAction::StopReading => "Stop reading aloud".to_owned(),
     }
 }
 

@@ -961,8 +961,9 @@ describe("quick settings (FR-1.66)", () => {
       api.settingsUpdate({ ...settings, readAloud: { ...settings.readAloud, enabled: true } }),
     );
     vi.spyOn(api, "readAloudCheck").mockResolvedValue({
-      status: { availability: "notInstalled", silenced: null },
+      status: { availability: "notInstalled", silenced: null, speaking: null, waiting: [] },
       voices: [],
+      screenReader: false,
     });
     fireEvent.contextMenu(gear());
     const row = await screen.findByRole("menuitemcheckbox", { name: /^Read aloud/u });

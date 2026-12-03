@@ -16,8 +16,11 @@ mod linux;
 mod macos;
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 mod native;
+mod screen_reader;
 #[cfg(target_os = "windows")]
 mod windows;
+
+pub use screen_reader::screen_reader_running;
 
 use tokio::runtime::Handle;
 use tokio::sync::{mpsc, oneshot, watch};

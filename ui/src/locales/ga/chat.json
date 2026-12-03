@@ -523,5 +523,16 @@
     "back": "Ar ais chuig na torthaí",
     "loading": "Teachtaireachtaí á lódáil…",
     "contextLabel": "Teachtaireachtaí timpeall an toraidh"
+  },
+  "reading": {
+    "label": "Á léamh os ard",
+    "skip": "Scipeáil",
+    "skipLabel": "Scipeáil an teachtaireacht seo",
+    "stopAll": "Stop gach rud",
+    "stopAllLabel": "Stop léamh os ard agus folmhaigh an scuaine",
+    "waiting": "Ag fanacht le léamh",
+    "waitingMore": "Ag fanacht le léamh · {{number}} eile sa scuaine",
+    "skipped": "Scipeáilte",
+    "stopped": "Stopadh an léamh"
   }
 }

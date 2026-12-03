@@ -8,9 +8,11 @@ import { getServerStateOf, getVoiceServerId } from "../channels";
 import { isBlocked } from "../blocking/blockedStore";
 import { CARD_ATTRIBUTE } from "../chat/cards";
 import { isMention } from "../chat";
+import { conversationKey } from "../chat/chatStore";
+import { isFromServer } from "../chat/serverSender";
 import { isConversationMuted } from "../messages/conversationsStore";
 import { getServersState } from "../servers/store";
-import { getReadAloudSettings, readAloudActive } from "./readAloudStore";
+import { getReadAloudSettings, readAloudActive, readingKey } from "./readAloudStore";
 import { spokenLine, spokenName } from "./spokenLine";
 
 /** Whether the user's own voice is in `channelId` on `serverId`. */
@@ -42,6 +44,8 @@ export function readsAloud(message: ChatMessage, serverId: number): boolean {
   if (server?.notificationsMuted === true || isConversationMuted(serverId, message.conversation)) {
     return false;
   }
+  // The server's own messages are an event of the voice server, not chat (FR-22.13, FR-22.43).
+  if (isFromServer(message)) return settings.systemMessages && serverId === getVoiceServerId();
   const mention = isMention(message, serverId);
   if (settings.mentionsOnly) return mention;
   if (message.conversation.kind !== "channel") return settings.privateMessages;
@@ -58,6 +62,7 @@ export function readMessageAloud(
 ): void {
   const settings = getReadAloudSettings();
   if (settings === null || !readsAloud(message, serverId)) return;
+  const fromServer = isFromServer(message);
   const line = spokenLine(
     {
       body: message.body,
@@ -65,16 +70,22 @@ export function readMessageAloud(
       private: message.conversation.kind !== "channel",
       file: message.file !== null,
     },
-    { senderName: settings.senderName, shortenLong: settings.shortenLong },
+    {
+      senderName: settings.senderName && !fromServer,
+      shortenLong: settings.shortenLong,
+    },
     t,
   );
   if (line === "") return;
+  const id = readingKey(serverId, conversationKey(message.conversation), message.id);
   getApi()
     .readAloudSay({
       serverId,
-      sender: message.senderCertHash ?? message.senderName,
-      names: [spokenName(message.senderName)],
-      line,
+      sender: fromServer ? null : (message.senderCertHash ?? message.senderName),
+      names: fromServer ? [] : [spokenName(message.senderName)],
+      line: fromServer ? t("serverMessage", { text: line }) : line,
+      id,
+      burst: null,
     })
     .catch((error: unknown) => {
       console.error("Handing a message to read aloud failed", error);

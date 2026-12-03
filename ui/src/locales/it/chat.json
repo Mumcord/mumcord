@@ -505,5 +505,16 @@
     "back": "Torna ai risultati",
     "loading": "Caricamento dei messaggi…",
     "contextLabel": "Messaggi attorno al risultato"
+  },
+  "reading": {
+    "label": "Lettura ad alta voce",
+    "skip": "Salta",
+    "skipLabel": "Salta questo messaggio",
+    "stopAll": "Ferma tutto",
+    "stopAllLabel": "Ferma la lettura e svuota la coda",
+    "waiting": "In attesa di lettura",
+    "waitingMore": "In attesa di lettura · ancora {{number}} in coda",
+    "skipped": "Saltato",
+    "stopped": "Lettura fermata"
   }
 }

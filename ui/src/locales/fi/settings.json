@@ -454,7 +454,9 @@
     "announcements": "Ruudunlukijan ilmoitukset",
     "announcementsHint": "Ruudunlukijasi lukee ääneen tapahtumia, kuten henkilöiden liittymisen, poistumisen tai puhumisen aloittamisen.",
     "skipLinks": "Ohituslinkit",
-    "skipLinksHint": "Linkit ikkunan alussa, jotka vievät suoraan chattiin tai kanavalistaan, kun painat Tab-näppäintä."
+    "skipLinksHint": "Linkit ikkunan alussa, jotka vievät suoraan chattiin tai kanavalistaan, kun painat Tab-näppäintä.",
+    "readAloud": "Ääneen lukeminen — Mumcord voi lukea viestit ja tapahtumat järjestelmän äänellä.",
+    "openReadAloud": "Avaa ääneen lukemisen asetukset"
   },
   "language": {
     "title": "Kieli",
@@ -1120,7 +1122,16 @@
     "tryIt": "Kokeile",
     "tryItHint": "Lukee esimerkkilauseen näillä asetuksilla.",
     "test": "Testi",
-    "footnote": "Älä häiritse -tila vaimentaa myös ääneen lukemisen. Henkilöiden viestejä, jotka olet mykistänyt itseltäsi, ei koskaan lueta. Ääni toistetaan järjestelmäsi oletuslähtölaitteella."
+    "footnote": "Älä häiritse -tila vaimentaa myös ääneen lukemisen. Henkilöiden viestejä, jotka olet mykistänyt itseltäsi, ei koskaan lueta. Ääni toistetaan järjestelmäsi oletuslähtölaitteella.",
+    "joins": "Joku liittyy kanavalleni tai poistuu sieltä",
+    "shares": "Joku aloittaa näytön jakamisen tai yhteiskatselun",
+    "systemMessages": "Palvelimen ja järjestelmän viestit",
+    "notice": {
+      "global": "Ääneen lukeminen on päällä. Lopeta se milloin tahansa näppäimellä {{key}}.",
+      "focused": "Ääneen lukeminen on päällä. Lopeta se milloin tahansa näppäimellä {{key}}, kun Mumcord on edessä. Kaikkialla toimivan näppäimen voit asettaa kohdassa Asetukset → Pikanäppäimet.",
+      "noKey": "Ääneen lukeminen on päällä. Aseta lopettamiseen näppäin kohdassa Asetukset → Pikanäppäimet."
+    },
+    "screenReader": "Näytönlukuohjelma on käynnissä. Mumcord lukee jokaisen viestin vain kerran, tässä valitulla äänellä."
   },
   "dnd": {
     "title": "Älä häiritse",
@@ -1382,7 +1393,8 @@
       "openPositionalViewer": "Avaa sijaintiäänen näkymä",
       "openQuickSettings": "Avaa pika-asetukset",
       "openMumcord": "Avaa Mumcord",
-      "toggleRecording": "Aloita / lopeta tallennus"
+      "toggleRecording": "Aloita / lopeta tallennus",
+      "stopReading": "Lopeta ääneen lukeminen"
     },
     "pushToTalkHint": "Lähettää, kun pidät näppäimiä pohjassa",
     "pushToTalkOff": "Käytössä, kun Puhe-osion puhetila on Push-to-talk",

@@ -454,7 +454,9 @@
     "announcements": "Képernyőolvasó-bejelentések",
     "announcementsHint": "A képernyőolvasód felolvassa az eseményeket, például ha valaki belép, kilép vagy beszélni kezd.",
     "skipLinks": "Ugróhivatkozások",
-    "skipLinksHint": "Hivatkozások az ablak elején, amelyek Tab lenyomására egyenesen a csevegéshez vagy a csatornalistához ugranak."
+    "skipLinksHint": "Hivatkozások az ablak elején, amelyek Tab lenyomására egyenesen a csevegéshez vagy a csatornalistához ugranak.",
+    "readAloud": "Felolvasás — a Mumcord rendszerhanggal fel tudja olvasni az üzeneteket és eseményeket.",
+    "openReadAloud": "Felolvasási beállítások megnyitása"
   },
   "language": {
     "title": "Nyelv",
@@ -1120,7 +1122,16 @@
     "tryIt": "Kipróbálás",
     "tryItHint": "Felolvas egy példamondatot ezekkel a beállításokkal.",
     "test": "Teszt",
-    "footnote": "A Ne zavarjanak mód a felolvasást is elnémítja. Azoknak az üzenetei, akiket csak magadnak némítottál el, soha nem kerülnek felolvasásra. A hang a rendszer alapértelmezett kimeneti eszközén szólal meg."
+    "footnote": "A Ne zavarjanak mód a felolvasást is elnémítja. Azoknak az üzenetei, akiket csak magadnak némítottál el, soha nem kerülnek felolvasásra. A hang a rendszer alapértelmezett kimeneti eszközén szólal meg.",
+    "joins": "Valaki belép a csatornámba vagy kilép onnan",
+    "shares": "Valaki képernyőmegosztást vagy közös nézést indít",
+    "systemMessages": "Szerver- és rendszerüzenetek",
+    "notice": {
+      "global": "A felolvasás be van kapcsolva. Bármikor leállíthatod ezzel: {{key}}.",
+      "focused": "A felolvasás be van kapcsolva. Bármikor leállíthatod ezzel: {{key}}, amíg a Mumcord van előtérben. Mindenhol működő billentyűt a Beállítások → Gyorsbillentyűk alatt adhatsz meg.",
+      "noKey": "A felolvasás be van kapcsolva. A leállításhoz adj meg egy billentyűt a Beállítások → Gyorsbillentyűk alatt."
+    },
+    "screenReader": "Fut egy képernyőolvasó. A Mumcord minden üzenetet csak egyszer olvas fel, az itt választott hanggal."
   },
   "dnd": {
     "title": "Ne zavarjanak",
@@ -1382,7 +1393,8 @@
       "openPositionalViewer": "Térhatású hang nézetének megnyitása",
       "openQuickSettings": "Gyorsbeállítások megnyitása",
       "openMumcord": "Mumcord megnyitása",
-      "toggleRecording": "Felvétel indítása / leállítása"
+      "toggleRecording": "Felvétel indítása / leállítása",
+      "stopReading": "Felolvasás leállítása"
     },
     "pushToTalkHint": "Küld, amíg a billentyűk lenyomva vannak",
     "pushToTalkOff": "Akkor használatos, ha a beszédmód push-to-talk",

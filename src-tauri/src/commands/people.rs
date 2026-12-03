@@ -97,6 +97,17 @@ pub struct UserRemoved {
     pub ban: bool,
 }
 
+/// Someone else moved the own user to another channel (spec 22, FR-22.13).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type, Event)]
+#[serde(rename_all = "camelCase")]
+pub struct MovedByOther {
+    pub server_id: ServerId,
+    /// Who moved the user.
+    pub actor: SessionId,
+    /// The channel the user is in now.
+    pub channel_id: ChannelId,
+}
+
 /// Someone (including the own user) started or stopped talking.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type, Event)]
 #[serde(rename_all = "camelCase")]

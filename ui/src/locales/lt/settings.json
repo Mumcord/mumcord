@@ -462,7 +462,9 @@
     "announcements": "Ekrano skaitytuvo pranešimai",
     "announcementsHint": "Tavo ekrano skaitytuvas perskaito tokius įvykius kaip žmonių prisijungimas, išėjimas ar kalbėjimo pradžia.",
     "skipLinks": "Praleidimo nuorodos",
-    "skipLinksHint": "Nuorodos lango pradžioje, kurios paspaudus Tab iškart nukelia į pokalbį ar kanalų sąrašą."
+    "skipLinksHint": "Nuorodos lango pradžioje, kurios paspaudus Tab iškart nukelia į pokalbį ar kanalų sąrašą.",
+    "readAloud": "Skaitymas balsu — Mumcord gali skaityti žinutes ir įvykius sistemos balsu.",
+    "openReadAloud": "Atidaryti skaitymo balsu nustatymus"
   },
   "language": {
     "title": "Kalba",
@@ -1138,7 +1140,16 @@
     "tryIt": "Išbandyti",
     "tryItHint": "Perskaito pavyzdinį sakinį su šiais nustatymais.",
     "test": "Bandymas",
-    "footnote": "Režimas „Netrukdyti“ nutildo ir skaitymą balsu. Žinutės iš žmonių, kuriuos nutildei tik sau, niekada neskaitomos. Garsas leidžiamas sistemos numatytuoju išvesties įrenginiu."
+    "footnote": "Režimas „Netrukdyti“ nutildo ir skaitymą balsu. Žinutės iš žmonių, kuriuos nutildei tik sau, niekada neskaitomos. Garsas leidžiamas sistemos numatytuoju išvesties įrenginiu.",
+    "joins": "Kas nors ateina į mano kanalą arba iš jo išeina",
+    "shares": "Kas nors pradeda bendrinti ekraną arba bendrą žiūrėjimą",
+    "systemMessages": "Serverio ir sistemos žinutės",
+    "notice": {
+      "global": "Skaitymas balsu įjungtas. Sustabdyk jį bet kada klavišu {{key}}.",
+      "focused": "Skaitymas balsu įjungtas. Sustabdyk jį bet kada klavišu {{key}}, kol Mumcord yra priekyje. Visur veikiantį klavišą nustatyk skiltyje Nustatymai → Spartieji klavišai.",
+      "noKey": "Skaitymas balsu įjungtas. Sustabdymo klavišą nustatyk skiltyje Nustatymai → Spartieji klavišai."
+    },
+    "screenReader": "Veikia ekrano skaitytuvas. Mumcord kiekvieną žinutę perskaito tik kartą, čia pasirinktu balsu."
   },
   "dnd": {
     "title": "Netrukdyti",
@@ -1406,7 +1417,8 @@
       "openPositionalViewer": "Atidaryti pozicinio garso rodinį",
       "openQuickSettings": "Atidaryti sparčiuosius nustatymus",
       "openMumcord": "Atidaryti Mumcord",
-      "toggleRecording": "Pradėti / sustabdyti įrašymą"
+      "toggleRecording": "Pradėti / sustabdyti įrašymą",
+      "stopReading": "Sustabdyti skaitymą balsu"
     },
     "pushToTalkHint": "Siunčia, kol laikai klavišus",
     "pushToTalkOff": "Naudojama, kai skiltyje Balsas pasirinktas Push-to-talk režimas",

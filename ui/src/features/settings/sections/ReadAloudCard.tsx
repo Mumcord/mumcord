@@ -5,6 +5,7 @@ import { Select } from "../../../components/Select";
 import { blocksSwitch, unavailableKey } from "../../readAloud/availability";
 import { useReadAloudStatus } from "../../readAloud/readAloudStore";
 import { useReadAloudCheck } from "../../readAloud/useReadAloudCheck";
+import { useReadAloudOnNotice } from "../../readAloud/useOnNotice";
 import "../../readAloud/readAloud.css";
 import { Group } from "../components/Section";
 import { Switch } from "../components/Switch";
@@ -32,10 +33,11 @@ function primary(tag: string): string {
 export function ReadAloudCard({ settings, update }: SettingsSectionProps) {
   const { t, i18n } = useTranslation("settings");
   const { t: tSpeech } = useTranslation("speech");
-  const { voices, checking, checkAgain } = useReadAloudCheck();
+  const { voices, screenReader, checking, checkAgain } = useReadAloudCheck();
   const { availability } = useReadAloudStatus();
   const info = useAppInfo();
   const id = useId();
+  const showOnNotice = useReadAloudOnNotice();
   const read = settings.readAloud;
   const set = (patch: Partial<ReadAloudSettings>) => {
     update({ readAloud: { ...read, ...patch } });
@@ -54,6 +56,9 @@ export function ReadAloudCard({ settings, update }: SettingsSectionProps) {
       }
     >
       <p className="settings-hint">{t("readAloud.intro")}</p>
+      {screenReader && (
+        <p className="settings-hint read-aloud__screen-reader">{t("readAloud.screenReader")}</p>
+      )}
       <div className="read-aloud__main">
         <Switch
           label={t("readAloud.switch")}
@@ -62,6 +67,7 @@ export function ReadAloudCard({ settings, update }: SettingsSectionProps) {
           {...(reason === null ? {} : { status: t(reason) })}
           onChange={(enabled) => {
             set({ enabled });
+            if (enabled) showOnNotice();
           }}
         />
       </div>
@@ -145,6 +151,30 @@ function ReadAloudOptions({ id, read, set, voices, checked, uiLanguage, onTest }
           checked={read.mentionsOnly}
           onChange={(mentionsOnly) => {
             set({ mentionsOnly });
+          }}
+        />
+        <Check
+          id={`${id}-joins`}
+          label={t("readAloud.joins")}
+          checked={read.joins}
+          onChange={(joins) => {
+            set({ joins });
+          }}
+        />
+        <Check
+          id={`${id}-shares`}
+          label={t("readAloud.shares")}
+          checked={read.shares}
+          onChange={(shares) => {
+            set({ shares });
+          }}
+        />
+        <Check
+          id={`${id}-system`}
+          label={t("readAloud.systemMessages")}
+          checked={read.systemMessages}
+          onChange={(systemMessages) => {
+            set({ systemMessages });
           }}
         />
       </fieldset>

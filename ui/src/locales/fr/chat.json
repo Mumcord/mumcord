@@ -505,5 +505,16 @@
     "back": "Retour aux résultats",
     "loading": "Chargement des messages…",
     "contextLabel": "Messages autour du résultat"
+  },
+  "reading": {
+    "label": "Lecture à voix haute",
+    "skip": "Passer",
+    "skipLabel": "Passer ce message",
+    "stopAll": "Tout arrêter",
+    "stopAllLabel": "Arrêter la lecture et vider la file",
+    "waiting": "En attente de lecture",
+    "waitingMore": "En attente de lecture · encore {{number}} dans la file",
+    "skipped": "Passé",
+    "stopped": "Lecture arrêtée"
   }
 }

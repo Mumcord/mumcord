@@ -19,6 +19,7 @@ import { getApi, type PmRule, type TalkMode, type Theme } from "../../api";
 import { InfoTip } from "../../components/InfoTip";
 import { dndSource, useDnd } from "../dnd/useDnd";
 import { useSettings } from "../settings/useSettings";
+import { useReadAloudOnNotice } from "../readAloud/useOnNotice";
 import { useReadAloudRow } from "../readAloud/useReadAloudRow";
 import { openPositionalViewer } from "../positional/viewerStore";
 import "./quicksettings.css";
@@ -138,6 +139,7 @@ export function QuickSettings({
   const { settings, update } = useSettings();
   const dnd = useDnd();
   const readAloud = useReadAloudRow(settings);
+  const showReadAloudOnNotice = useReadAloudOnNotice();
   const [supported, setSupported] = useState(true);
   const [gamingSupported, setGamingSupported] = useState(true);
   // The Beta group starts collapsed on every open; the state lives only while the menu is open.
@@ -404,9 +406,9 @@ export function QuickSettings({
               readAloud.tip,
               settings.readAloud.enabled,
               () => {
-                update({
-                  readAloud: { ...settings.readAloud, enabled: !settings.readAloud.enabled },
-                });
+                const enabled = !settings.readAloud.enabled;
+                update({ readAloud: { ...settings.readAloud, enabled } });
+                if (enabled) showReadAloudOnNotice();
               },
               readAloud.blocked,
               readAloud.status,

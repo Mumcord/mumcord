@@ -57,7 +57,27 @@ fn item(sender: &str, line: &str) -> ReadAloudItem {
         sender: Some(sender.into()),
         names: vec![sender.into()],
         line: line.into(),
+        id: Some(format!("msg-{line}")),
+        burst: None,
     }
+}
+
+fn presence(line: &str) -> ReadAloudItem {
+    ReadAloudItem {
+        server: Some(1),
+        line: line.into(),
+        burst: Some("Several people joined or left.".into()),
+        ..ReadAloudItem::default()
+    }
+}
+
+fn last_status(rig: &Rig) -> ReadAloudStatus {
+    rig.published
+        .lock()
+        .expect("lock")
+        .last()
+        .cloned()
+        .unwrap_or_default()
 }
 
 /// The recorded utterances as (outcome, voice, speed, volume, text).
@@ -283,4 +303,76 @@ async fn a_disconnected_server_loses_its_waiting_items() {
     rig.reader.forget_server(1);
     settle().await;
     assert_eq!(texts(&rig.record), ["one", "other server"]);
+}
+
+#[tokio::test(start_paused = true)]
+async fn skip_stops_the_current_item_and_the_next_one_follows() {
+    let rig = rig(on(), 1_000).await;
+    rig.reader.say(item("a", "one")).expect("queued");
+    tokio::task::yield_now().await;
+    rig.reader.say(item("b", "two")).expect("queued");
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    rig.reader.skip();
+    settle().await;
+    let outcomes: Vec<(String, String)> = recorded(&rig.record)
+        .into_iter()
+        .map(|r| (r[0].clone(), r[4].clone()))
+        .collect();
+    assert_eq!(
+        outcomes,
+        [
+            ("stopped".to_owned(), "one".to_owned()),
+            ("finished".to_owned(), "two".to_owned())
+        ]
+    );
+}
+
+#[tokio::test(start_paused = true)]
+async fn stop_all_empties_the_queue_and_the_next_new_item_is_read_again() {
+    let rig = rig(on(), 1_000).await;
+    rig.reader.say(item("a", "one")).expect("queued");
+    tokio::task::yield_now().await;
+    rig.reader.say(item("b", "two")).expect("queued");
+    rig.reader.say(item("c", "three")).expect("queued");
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    rig.reader.stop_all();
+    settle().await;
+    rig.reader.say(item("d", "four")).expect("queued");
+    settle().await;
+    assert_eq!(texts(&rig.record), ["one", "four"]);
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_status_names_the_message_spoken_and_those_waiting() {
+    let rig = rig(on(), 1_000).await;
+    rig.reader.say(item("a", "one")).expect("queued");
+    tokio::task::yield_now().await;
+    rig.reader.say(presence("Mara joined.")).expect("queued");
+    rig.reader.say(item("b", "two")).expect("queued");
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    let status = last_status(&rig);
+    assert_eq!(status.speaking.as_deref(), Some("msg-one"));
+    assert_eq!(status.waiting, [None, Some("msg-two".to_owned())]);
+    settle().await;
+    let status = last_status(&rig);
+    assert_eq!((status.speaking, status.waiting.len()), (None, 0));
+}
+
+#[tokio::test(start_paused = true)]
+async fn joins_while_one_waits_are_read_as_one_burst() {
+    let rig = rig(on(), 1_000).await;
+    rig.reader.say(presence("Ada joined.")).expect("queued");
+    tokio::task::yield_now().await;
+    rig.reader.say(presence("Mara joined.")).expect("queued");
+    for name in ["Jonas", "Tess", "Alex", "Ben"] {
+        assert_eq!(
+            rig.reader.say(presence(&format!("{name} joined."))),
+            Err(NotRead::Dropped(Dropped::Burst))
+        );
+    }
+    settle().await;
+    assert_eq!(
+        texts(&rig.record),
+        ["Ada joined.", "Several people joined or left."]
+    );
 }

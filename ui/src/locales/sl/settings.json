@@ -462,7 +462,9 @@
     "announcements": "Obvestila bralnika zaslona",
     "announcementsHint": "Tvoj bralnik zaslona prebere dogodke, na primer ko se kdo pridruži, odide ali začne govoriti.",
     "skipLinks": "Povezave za preskok",
-    "skipLinksHint": "Povezave na začetku okna, ki ob pritisku tipke Tab skočijo naravnost na klepet ali seznam kanalov."
+    "skipLinksHint": "Povezave na začetku okna, ki ob pritisku tipke Tab skočijo naravnost na klepet ali seznam kanalov.",
+    "readAloud": "Glasno branje — Mumcord lahko bere sporočila in dogodke s sistemskim glasom.",
+    "openReadAloud": "Odpri nastavitve glasnega branja"
   },
   "language": {
     "title": "Jezik",
@@ -1138,7 +1140,16 @@
     "tryIt": "Preizkusi",
     "tryItHint": "Prebere vzorčni stavek s temi nastavitvami.",
     "test": "Preizkus",
-    "footnote": "Ne moti utiša tudi glasno branje. Sporočila oseb, ki si jih utišal samo zase, se nikoli ne preberejo. Zvok se predvaja na privzeti izhodni napravi tvojega sistema."
+    "footnote": "Ne moti utiša tudi glasno branje. Sporočila oseb, ki si jih utišal samo zase, se nikoli ne preberejo. Zvok se predvaja na privzeti izhodni napravi tvojega sistema.",
+    "joins": "Nekdo pride v moj kanal ali ga zapusti",
+    "shares": "Nekdo začne deliti zaslon ali skupno gledanje",
+    "systemMessages": "Sporočila strežnika in sistema",
+    "notice": {
+      "global": "Glasno branje je vklopljeno. Kadar koli ga ustaviš s tipko {{key}}.",
+      "focused": "Glasno branje je vklopljeno. Kadar koli ga ustaviš s tipko {{key}}, ko je Mumcord v ospredju. Tipko, ki deluje povsod, nastaviš v Nastavitve → Bližnjice.",
+      "noKey": "Glasno branje je vklopljeno. Tipko za ustavitev nastaviš v Nastavitve → Bližnjice."
+    },
+    "screenReader": "Bralnik zaslona je zagnan. Mumcord vsako sporočilo prebere samo enkrat, z glasom, izbranim tukaj."
   },
   "dnd": {
     "title": "Ne moti",
@@ -1406,7 +1417,8 @@
       "openPositionalViewer": "Odpri pogled prostorskega zvoka",
       "openQuickSettings": "Odpri hitre nastavitve",
       "openMumcord": "Odpri Mumcord",
-      "toggleRecording": "Začni / ustavi snemanje"
+      "toggleRecording": "Začni / ustavi snemanje",
+      "stopReading": "Ustavi glasno branje"
     },
     "pushToTalkHint": "Pošilja, medtem ko držiš tipke",
     "pushToTalkOff": "Uporablja se, kadar je način govora v razdelku Glas nastavljen na Push-to-talk",

@@ -6,5 +6,16 @@
   "image": "slika",
   "link": "poveznica",
   "andMore": "… i više.",
-  "test": "Ovako Mumcord čita poruke naglas."
+  "test": "Ovako Mumcord čita poruke naglas.",
+  "joined": "{{name}} je došao.",
+  "left": "{{name}} je otišao.",
+  "burst": "Nekoliko ljudi je došlo ili otišlo.",
+  "screenShare": "{{name}} je pokrenuo dijeljenje zaslona.",
+  "watchParty": "{{name}} je pokrenuo zajedničko gledanje.",
+  "serverMessage": "Poruka poslužitelja: {{text}}",
+  "moved": "Premješten si u {{channel}}.",
+  "kicked": "Izbačen si s poslužitelja {{server}}.",
+  "banned": "Zabranjen ti je pristup poslužitelju {{server}}.",
+  "connectionLost": "Veza s poslužiteljem {{server}} je prekinuta.",
+  "connectionBack": "Ponovno povezan s poslužiteljem {{server}}."
 }

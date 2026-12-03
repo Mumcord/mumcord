@@ -514,5 +514,16 @@
     "back": "Nazaj na rezultate",
     "loading": "Nalaganje sporočil…",
     "contextLabel": "Sporočila okoli rezultata"
+  },
+  "reading": {
+    "label": "Glasno branje",
+    "skip": "Preskoči",
+    "skipLabel": "Preskoči to sporočilo",
+    "stopAll": "Ustavi vse",
+    "stopAllLabel": "Ustavi glasno branje in izprazni vrsto",
+    "waiting": "Čaka na branje",
+    "waitingMore": "Čaka na branje · v vrsti še {{number}}",
+    "skipped": "Preskočeno",
+    "stopped": "Branje ustavljeno"
   }
 }

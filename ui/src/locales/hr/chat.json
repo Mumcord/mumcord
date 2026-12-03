@@ -505,5 +505,16 @@
     "back": "Natrag na rezultate",
     "loading": "Učitavanje poruka…",
     "contextLabel": "Poruke oko rezultata"
+  },
+  "reading": {
+    "label": "Čita se naglas",
+    "skip": "Preskoči",
+    "skipLabel": "Preskoči ovu poruku",
+    "stopAll": "Zaustavi sve",
+    "stopAllLabel": "Zaustavi čitanje naglas i isprazni red",
+    "waiting": "Čeka čitanje",
+    "waitingMore": "Čeka čitanje · još {{number}} u redu",
+    "skipped": "Preskočeno",
+    "stopped": "Čitanje zaustavljeno"
   }
 }

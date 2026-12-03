@@ -505,5 +505,16 @@
     "back": "Voltar aos resultados",
     "loading": "A carregar mensagens…",
     "contextLabel": "Mensagens à volta do resultado"
+  },
+  "reading": {
+    "label": "A ler em voz alta",
+    "skip": "Saltar",
+    "skipLabel": "Saltar esta mensagem",
+    "stopAll": "Parar tudo",
+    "stopAllLabel": "Parar de ler em voz alta e limpar a fila",
+    "waiting": "À espera de ser lida",
+    "waitingMore": "À espera de ser lida · mais {{number}} na fila",
+    "skipped": "Saltada",
+    "stopped": "Leitura parada"
   }
 }

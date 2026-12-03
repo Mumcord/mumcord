@@ -496,5 +496,16 @@
     "back": "Back to results",
     "loading": "Loading messages…",
     "contextLabel": "Messages around the result"
+  },
+  "reading": {
+    "label": "Reading aloud",
+    "skip": "Skip",
+    "skipLabel": "Skip this message",
+    "stopAll": "Stop all",
+    "stopAllLabel": "Stop reading aloud and clear the queue",
+    "waiting": "Waiting to be read",
+    "waitingMore": "Waiting to be read · {{number}} more in queue",
+    "skipped": "Skipped",
+    "stopped": "Reading stopped"
   }
 }

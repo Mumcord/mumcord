@@ -120,6 +120,10 @@ Your camera is used only when you turn it on yourself, and always after a previe
 - **No recording:** Mumcord never records cameras, and other people's Mumcord clients never write your camera picture to disk. Mumcord cannot stop someone from taking a screenshot or screen recording with their operating system or another program.
 - **Logs** never contain camera frames, device names, background image names or paths; only counts, the chosen codec, resolution and effect level.
 
+### Read aloud
+
+Read aloud (off by default, _Settings → Chat & Notifications_) hands the text of new messages and events only to your operating system's own speech service on the same computer (Speech Dispatcher on Linux and FreeBSD, the Windows and macOS speech engines); nothing leaves your computer for it. The text is kept in memory only while it waits to be read, and logs never contain the spoken text or names.
+
 ### Crash reports
 
 When Mumcord closes unexpectedly, it saves a short report on your computer (in the `crash-reports` folder next to `logs`) and tells you at the next start. Mumcord keeps the last 10 reports; you can delete one or all of them in _Settings → Advanced & Developer → Crash reports_.

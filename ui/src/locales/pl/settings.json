@@ -462,7 +462,9 @@
     "announcements": "Komunikaty dla czytnika ekranu",
     "announcementsHint": "Czytnik ekranu odczytuje zdarzenia, np. gdy ktoś dołącza, wychodzi lub zaczyna mówić.",
     "skipLinks": "Linki pomijające",
-    "skipLinksHint": "Linki na początku okna, które po naciśnięciu Tab przenoszą od razu do czatu lub listy kanałów."
+    "skipLinksHint": "Linki na początku okna, które po naciśnięciu Tab przenoszą od razu do czatu lub listy kanałów.",
+    "readAloud": "Czytanie na głos — Mumcord może czytać wiadomości i zdarzenia głosem systemowym.",
+    "openReadAloud": "Otwórz ustawienia czytania na głos"
   },
   "language": {
     "title": "Język",
@@ -1138,7 +1140,16 @@
     "tryIt": "Wypróbuj",
     "tryItHint": "Czyta przykładowe zdanie z tymi ustawieniami.",
     "test": "Test",
-    "footnote": "Tryb „Nie przeszkadzać” wycisza też czytanie na głos. Wiadomości od osób wyciszonych tylko dla ciebie nie są nigdy czytane. Dźwięk jest odtwarzany na domyślnym urządzeniu wyjściowym twojego systemu."
+    "footnote": "Tryb „Nie przeszkadzać” wycisza też czytanie na głos. Wiadomości od osób wyciszonych tylko dla ciebie nie są nigdy czytane. Dźwięk jest odtwarzany na domyślnym urządzeniu wyjściowym twojego systemu.",
+    "joins": "Ktoś wchodzi na mój kanał lub z niego wychodzi",
+    "shares": "Ktoś rozpoczyna udostępnianie ekranu lub wspólne oglądanie",
+    "systemMessages": "Wiadomości serwera i systemu",
+    "notice": {
+      "global": "Czytanie na głos jest włączone. Zatrzymasz je w każdej chwili klawiszem {{key}}.",
+      "focused": "Czytanie na głos jest włączone. Zatrzymasz je w każdej chwili klawiszem {{key}}, gdy Mumcord jest na wierzchu. Klawisz działający wszędzie ustawisz w Ustawienia → Skróty klawiszowe.",
+      "noKey": "Czytanie na głos jest włączone. Klawisz do zatrzymania ustawisz w Ustawienia → Skróty klawiszowe."
+    },
+    "screenReader": "Działa czytnik ekranu. Mumcord czyta każdą wiadomość tylko raz, głosem wybranym tutaj."
   },
   "dnd": {
     "title": "Nie przeszkadzać",
@@ -1406,7 +1417,8 @@
       "openPositionalViewer": "Otwórz podgląd dźwięku pozycyjnego",
       "openQuickSettings": "Otwórz szybkie ustawienia",
       "openMumcord": "Otwórz Mumcord",
-      "toggleRecording": "Rozpocznij / zatrzymaj nagrywanie"
+      "toggleRecording": "Rozpocznij / zatrzymaj nagrywanie",
+      "stopReading": "Zatrzymaj czytanie na głos"
     },
     "pushToTalkHint": "Nadaje, gdy klawisze są wciśnięte",
     "pushToTalkOff": "Używane, gdy tryb mówienia w sekcji Głos to Push-to-talk",

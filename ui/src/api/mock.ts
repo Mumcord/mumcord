@@ -1633,11 +1633,38 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     system: { desktop: "KDE Plasma", on: false },
   };
   const dndActive = () => dnd.manual || (dnd.followSystem && dnd.system.on === true);
-  // Read aloud (spec 22): the mock always has a speech service with three voices.
+  // Read aloud (spec 22): the mock always has a speech service with three voices. Each line
+  // "speaks" for a while, so the chat shows the pill and the waiting lines (section 5.3).
+  const MOCK_SPEAK_MS = 20_000;
+  let reading: { speaking: boolean; id: string | null; waiting: (string | null)[] } = {
+    speaking: false,
+    id: null,
+    waiting: [],
+  };
+  let readingTimer: ReturnType<typeof setTimeout> | undefined;
   const readAloudStatus = (): ReadAloudStatus => ({
     availability: "available",
     silenced: settings.readAloud.enabled && dndActive() ? "doNotDisturb" : null,
+    speaking: reading.id,
+    waiting: reading.waiting,
   });
+  const nextReading = (): void => {
+    clearTimeout(readingTimer);
+    const [next, ...rest] = reading.waiting;
+    reading =
+      next === undefined
+        ? { speaking: false, id: null, waiting: [] }
+        : { speaking: true, id: next, waiting: rest };
+    if (reading.speaking) readingTimer = setTimeout(nextReading, MOCK_SPEAK_MS);
+    emit("readAloudChanged", { status: readAloudStatus() });
+  };
+  const sayMock = (id: string | null): boolean => {
+    if (!settings.readAloud.enabled || dndActive()) return false;
+    reading = { ...reading, waiting: [...reading.waiting, id].slice(-5) };
+    if (reading.speaking) emit("readAloudChanged", { status: readAloudStatus() });
+    else nextReading();
+    return true;
+  };
   const setDnd = (next: DndState) => {
     dnd = next;
     emit("dndChanged", { state: dnd });
@@ -4879,8 +4906,17 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     pluginDetailsOpen: () => Promise.resolve(null),
     dndState: () => Promise.resolve(dnd),
     dndSet: (on) => setDnd({ ...dnd, manual: on }),
-    readAloudSay: () => Promise.resolve(settings.readAloud.enabled && !dndActive()),
+    readAloudSay: (line) => Promise.resolve(sayMock(line.id)),
     readAloudTest: () => Promise.resolve(),
+    readAloudSkip: () => {
+      nextReading();
+      return Promise.resolve();
+    },
+    readAloudStopAll: () => {
+      reading = { ...reading, waiting: [] };
+      nextReading();
+      return Promise.resolve();
+    },
     readAloudCheck: () =>
       Promise.resolve({
         status: readAloudStatus(),
@@ -4889,6 +4925,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
           { id: "mock-en-gb", name: "Daniel", language: "en-GB" },
           { id: "mock-en-us", name: "Samantha", language: "en-US" },
         ],
+        screenReader: false,
       }),
     readAloudStatus: () => Promise.resolve(readAloudStatus()),
     dndSetFollowSystem: (on) => setDnd({ ...dnd, followSystem: on }),

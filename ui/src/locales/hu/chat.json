@@ -496,5 +496,16 @@
     "back": "Vissza a találatokhoz",
     "loading": "Üzenetek betöltése…",
     "contextLabel": "Üzenetek a találat körül"
+  },
+  "reading": {
+    "label": "Felolvasás folyamatban",
+    "skip": "Kihagyás",
+    "skipLabel": "Üzenet kihagyása",
+    "stopAll": "Összes leállítása",
+    "stopAllLabel": "Felolvasás leállítása és a sor ürítése",
+    "waiting": "Felolvasásra vár",
+    "waitingMore": "Felolvasásra vár · még {{number}} a sorban",
+    "skipped": "Kihagyva",
+    "stopped": "Felolvasás leállítva"
   }
 }

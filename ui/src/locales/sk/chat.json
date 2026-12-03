@@ -514,5 +514,16 @@
     "back": "Späť na výsledky",
     "loading": "Načítavajú sa správy…",
     "contextLabel": "Správy okolo výsledku"
+  },
+  "reading": {
+    "label": "Číta sa nahlas",
+    "skip": "Preskočiť",
+    "skipLabel": "Preskočiť túto správu",
+    "stopAll": "Zastaviť všetko",
+    "stopAllLabel": "Zastaviť čítanie nahlas a vyprázdniť front",
+    "waiting": "Čaká na prečítanie",
+    "waitingMore": "Čaká na prečítanie · vo fronte ešte {{number}}",
+    "skipped": "Preskočené",
+    "stopped": "Čítanie zastavené"
   }
 }

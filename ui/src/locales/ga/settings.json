@@ -466,7 +466,9 @@
     "announcements": "Fógraí léitheora scáileáin",
     "announcementsHint": "Léann do léitheoir scáileáin amach imeachtaí ar nós daoine ag dul isteach, ag imeacht nó ag tosú ag caint.",
     "skipLinks": "Naisc scipeála",
-    "skipLinksHint": "Naisc ag tús na fuinneoige a léimeann díreach go dtí an comhrá nó liosta na gcainéal nuair a bhrúnn tú Tab."
+    "skipLinksHint": "Naisc ag tús na fuinneoige a léimeann díreach go dtí an comhrá nó liosta na gcainéal nuair a bhrúnn tú Tab.",
+    "readAloud": "Léamh os ard — Is féidir le Mumcord teachtaireachtaí agus imeachtaí a léamh le guth córais.",
+    "openReadAloud": "Oscail socruithe léamh os ard"
   },
   "language": {
     "title": "Teanga",
@@ -1147,7 +1149,16 @@
     "tryIt": "Bain triail as",
     "tryItHint": "Léann sé abairt shamplach leis na socruithe seo.",
     "test": "Tástáil",
-    "footnote": "Múchann Ná Cuir Isteach an léamh os ard freisin. Ní léitear teachtaireachtaí ó dhaoine a bhalbhaigh tú duit féin riamh. Seinntear an fuaim ar réamhghléas aschuir do chórais."
+    "footnote": "Múchann Ná Cuir Isteach an léamh os ard freisin. Ní léitear teachtaireachtaí ó dhaoine a bhalbhaigh tú duit féin riamh. Seinntear an fuaim ar réamhghléas aschuir do chórais.",
+    "joins": "Tagann duine isteach i mo chainéal nó fágann sé é",
+    "shares": "Tosaíonn duine comhroinnt scáileáin nó cóisir féachana",
+    "systemMessages": "Teachtaireachtaí freastalaí agus córais",
+    "notice": {
+      "global": "Tá léamh os ard ar siúl. Stop é am ar bith le {{key}}.",
+      "focused": "Tá léamh os ard ar siúl. Stop é am ar bith le {{key}} fad is atá Mumcord chun tosaigh. Socraigh eochair a oibríonn i ngach áit i Socruithe → Aicearraí.",
+      "noKey": "Tá léamh os ard ar siúl. Socraigh eochair chun é a stopadh i Socruithe → Aicearraí."
+    },
+    "screenReader": "Tá léitheoir scáileáin ar siúl. Léann Mumcord gach teachtaireacht uair amháin, leis an nguth a roghnaítear anseo."
   },
   "dnd": {
     "title": "Ná Cuir Isteach",
@@ -1418,7 +1429,8 @@
       "openPositionalViewer": "Oscail radharc na fuaime suímh",
       "openQuickSettings": "Oscail na socruithe tapa",
       "openMumcord": "Oscail Mumcord",
-      "toggleRecording": "Tosaigh / stop an taifeadadh"
+      "toggleRecording": "Tosaigh / stop an taifeadadh",
+      "stopReading": "Stop léamh os ard"
     },
     "pushToTalkHint": "Seolann sé fad a choinnítear na heochracha",
     "pushToTalkOff": "Úsáidtear é nuair is Push-to-talk an mód cainte faoi Guth",

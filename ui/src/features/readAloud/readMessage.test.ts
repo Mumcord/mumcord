@@ -98,7 +98,7 @@ beforeEach(() => {
     serverMuted: false,
   });
   setReadAloudSettings(SETTINGS);
-  setReadAloudStatus({ availability: "available", silenced: null });
+  setReadAloudStatus({ availability: "available", silenced: null, speaking: null, waiting: [] });
 });
 
 afterEach(() => {
@@ -161,9 +161,19 @@ describe("readsAloud", () => {
   });
 
   it("leaves the announcement to the screen reader while silenced or unavailable", () => {
-    setReadAloudStatus({ availability: "available", silenced: "doNotDisturb" });
+    setReadAloudStatus({
+      availability: "available",
+      silenced: "doNotDisturb",
+      speaking: null,
+      waiting: [],
+    });
     expect(readsAloud(message(), 1)).toBe(false);
-    setReadAloudStatus({ availability: "notInstalled", silenced: null });
+    setReadAloudStatus({
+      availability: "notInstalled",
+      silenced: null,
+      speaking: null,
+      waiting: [],
+    });
     expect(readsAloud(message(), 1)).toBe(false);
   });
 });
@@ -173,9 +183,36 @@ describe("readMessageAloud", () => {
     const say = vi.spyOn(api, "readAloudSay");
     readMessageAloud(message(), 1, t);
     readMessageAloud(message({ conversation: PRIVATE, body: "hi" }), 1, t);
+    const line = { serverId: 1, sender: "alex-cert", names: ["Alex"], burst: null };
     expect(say.mock.calls).toEqual([
-      [{ serverId: 1, sender: "alex-cert", names: ["Alex"], line: "Alex: see you in five" }],
-      [{ serverId: 1, sender: "alex-cert", names: ["Alex"], line: "Alex, private: hi" }],
+      [{ ...line, line: "Alex: see you in five", id: "1|channel:10|m1" }],
+      [{ ...line, line: "Alex, private: hi", id: "1|private:alex-cert|m1" }],
+    ]);
+  });
+
+  it("reads a server message as such, only with its switch and on the voice server", () => {
+    const say = vi.spyOn(api, "readAloudSay");
+    const fromServer = message({
+      senderName: "",
+      senderCertHash: null,
+      senderSession: null,
+      body: "Restart in <b>5</b> minutes",
+    });
+    expect(readsAloud(fromServer, 1)).toBe(false);
+    setReadAloudSettings({ ...SETTINGS, systemMessages: true, channelChat: false });
+    expect(readsAloud(fromServer, 2)).toBe(false);
+    readMessageAloud(fromServer, 1, t);
+    expect(say.mock.calls).toEqual([
+      [
+        {
+          serverId: 1,
+          sender: null,
+          names: [],
+          line: "Server message: Restart in 5 minutes",
+          id: "1|channel:10|m1",
+          burst: null,
+        },
+      ],
     ]);
   });
 

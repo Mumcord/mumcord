@@ -4742,6 +4742,7 @@ name = "mumcord-speech"
 version = "0.10.1"
 dependencies = [
  "objc2",
+ "objc2-app-kit",
  "objc2-avf-audio",
  "objc2-foundation",
  "ssip-client-async",
@@ -4749,6 +4750,7 @@ dependencies = [
  "tokio",
  "tracing",
  "windows",
+ "zbus 6.5.0",
 ]
 
 [[package]]

@@ -26,6 +26,12 @@ pub struct Item {
     /// The finished, cleaned line.
     pub line: String,
     pub arrived: Instant,
+    /// The UI's key of the chat message, so the chat can mark it while it waits or is spoken
+    /// (section 5.3); `None` for events.
+    pub id: Option<String>,
+    /// Set on joins and leaves: the line that replaces them when they come in a burst
+    /// (FR-22.34).
+    pub burst: Option<String>,
 }
 
 /// Why an item was not queued or left the queue unspoken. Logged without any text.
@@ -39,6 +45,8 @@ pub enum Dropped {
     QueueFull,
     /// It waited longer than [`MAX_AGE`].
     TooOld,
+    /// A join or leave merged into the burst line of one already waiting.
+    Burst,
 }
 
 #[derive(Debug)]
@@ -66,6 +74,13 @@ impl Queue {
             .retain(|_, s| now.saturating_duration_since(s.last_seen) < FLOOD_WINDOW);
         if let Some(sender) = item.sender.clone() {
             self.admit(sender, &item.line, now)?;
+        }
+        // A join or leave while another one waits: both become the one burst line (FR-22.34).
+        if let Some(burst) = &item.burst
+            && let Some(waiting) = self.waiting.iter_mut().find(|w| w.burst.is_some())
+        {
+            burst.clone_into(&mut waiting.line);
+            return Err(Dropped::Burst);
         }
         let dropped = if self.waiting.len() >= MAX_WAITING {
             self.waiting.pop_front()
@@ -119,6 +134,11 @@ impl Queue {
         (self.waiting.pop_front(), too_old)
     }
 
+    /// The keys of the waiting items in the order they will be spoken; `None` for events.
+    pub fn waiting_ids(&self) -> Vec<Option<String>> {
+        self.waiting.iter().map(|i| i.id.clone()).collect()
+    }
+
     /// Empties the queue (Stop all, turning off, Do Not Disturb, deafen).
     pub fn clear(&mut self) {
         self.waiting.clear();
@@ -145,7 +165,50 @@ mod tests {
             sender: Some(sender.into()),
             line: line.into(),
             arrived: at,
+            id: Some(line.into()),
+            burst: None,
         }
+    }
+
+    fn presence(line: &str, at: Instant) -> Item {
+        Item {
+            server: Some(1),
+            sender: None,
+            line: line.into(),
+            arrived: at,
+            id: None,
+            burst: Some("burst".into()),
+        }
+    }
+
+    #[test]
+    fn joins_and_leaves_while_one_waits_become_one_burst_line() {
+        let t = Instant::now();
+        let mut q = Queue::default();
+        q.push(presence("Mara joined.", t)).expect("queued");
+        q.push(item("a", "hi", t)).expect("queued");
+        for name in ["Jonas", "Tess", "Alex", "Ben"] {
+            let joined = format!("{name} joined.");
+            assert_eq!(q.push(presence(&joined, t)), Err(Dropped::Burst));
+        }
+        assert_eq!(q.next(t).0.map(|i| i.line), Some("burst".into()));
+        assert_eq!(q.next(t).0.map(|i| i.line), Some("hi".into()));
+        // Nothing waits any more: the next join is read as itself.
+        q.push(presence("Ben left.", t)).expect("queued");
+        assert_eq!(q.next(t).0.map(|i| i.line), Some("Ben left.".into()));
+    }
+
+    #[test]
+    fn waiting_ids_name_the_waiting_messages_in_order() {
+        let t = Instant::now();
+        let mut q = Queue::default();
+        q.push(item("a", "one", t)).expect("queued");
+        q.push(presence("Mara joined.", t)).expect("queued");
+        q.push(item("b", "two", t)).expect("queued");
+        assert_eq!(
+            q.waiting_ids(),
+            vec![Some("one".to_owned()), None, Some("two".to_owned())]
+        );
     }
 
     #[test]

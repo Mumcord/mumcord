@@ -100,6 +100,15 @@ impl Inner {
                 if own {
                     crate::follow::on_listeners_changed(&self.listened, ctx);
                 }
+                if own
+                    && change.moved_from.is_some()
+                    && let Some(actor) = change.actor.filter(|a| *a != user.session)
+                {
+                    ctx.events.emit(EngineEvent::MovedByOther {
+                        actor,
+                        channel_id: user.channel_id,
+                    });
+                }
                 if own && change.moved_from.is_some() {
                     self.remember_channel(ctx, user.channel_id);
                     self.on_own_channel(ctx, user.channel_id);

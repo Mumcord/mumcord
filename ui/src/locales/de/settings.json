@@ -454,7 +454,9 @@
     "announcements": "Screenreader-Ansagen",
     "announcementsHint": "Dein Screenreader sagt Ereignisse an, zum Beispiel wenn jemand beitritt, geht oder zu sprechen beginnt.",
     "skipLinks": "Sprunglinks",
-    "skipLinksHint": "Links am Anfang des Fensters, die mit der Tab-Taste direkt zum Chat oder zur Kanalliste springen."
+    "skipLinksHint": "Links am Anfang des Fensters, die mit der Tab-Taste direkt zum Chat oder zur Kanalliste springen.",
+    "readAloud": "Vorlesen — Mumcord kann Nachrichten und Ereignisse mit einer Systemstimme vorlesen.",
+    "openReadAloud": "Vorlese-Einstellungen öffnen"
   },
   "language": {
     "title": "Sprache",
@@ -1120,7 +1122,16 @@
     "tryIt": "Ausprobieren",
     "tryItHint": "Liest einen Beispielsatz mit diesen Einstellungen vor.",
     "test": "Test",
-    "footnote": "„Nicht stören“ schaltet auch das Vorlesen stumm. Nachrichten von Personen, die du für dich stummgeschaltet hast, werden nie vorgelesen. Die Wiedergabe erfolgt über das Standard-Ausgabegerät deines Systems."
+    "footnote": "„Nicht stören“ schaltet auch das Vorlesen stumm. Nachrichten von Personen, die du für dich stummgeschaltet hast, werden nie vorgelesen. Die Wiedergabe erfolgt über das Standard-Ausgabegerät deines Systems.",
+    "joins": "Jemand betritt oder verlässt meinen Kanal",
+    "shares": "Jemand startet eine Bildschirmfreigabe oder Watch-Party",
+    "systemMessages": "Server- und Systemnachrichten",
+    "notice": {
+      "global": "Vorlesen ist an. Beende es jederzeit mit {{key}}.",
+      "focused": "Vorlesen ist an. Beende es jederzeit mit {{key}}, solange Mumcord im Vordergrund ist. Eine Taste, die überall funktioniert, legst du unter Einstellungen → Tastenkürzel fest.",
+      "noKey": "Vorlesen ist an. Lege unter Einstellungen → Tastenkürzel eine Taste fest, um es zu beenden."
+    },
+    "screenReader": "Ein Screenreader läuft. Mumcord liest jede Nachricht nur einmal vor, mit der hier gewählten Stimme."
   },
   "dnd": {
     "title": "Nicht stören",
@@ -1382,7 +1393,8 @@
       "openPositionalViewer": "Ansicht für positionsabhängigen Ton öffnen",
       "openQuickSettings": "Schnelleinstellungen öffnen",
       "openMumcord": "Mumcord öffnen",
-      "toggleRecording": "Aufnahme starten / beenden"
+      "toggleRecording": "Aufnahme starten / beenden",
+      "stopReading": "Vorlesen beenden"
     },
     "pushToTalkHint": "Sendet, solange die Tasten gehalten werden",
     "pushToTalkOff": "Wird verwendet, wenn der Sprechmodus unter Sprache & Audio auf Push-to-Talk steht",

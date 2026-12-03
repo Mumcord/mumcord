@@ -6,5 +6,16 @@
   "image": "billede",
   "link": "link",
   "andMore": "… og mere.",
-  "test": "Sådan læser Mumcord beskeder højt."
+  "test": "Sådan læser Mumcord beskeder højt.",
+  "joined": "{{name}} kom ind.",
+  "left": "{{name}} gik.",
+  "burst": "Flere personer kom ind eller gik.",
+  "screenShare": "{{name}} startede en skærmdeling.",
+  "watchParty": "{{name}} startede en watch party.",
+  "serverMessage": "Serverbesked: {{text}}",
+  "moved": "Du blev flyttet til {{channel}}.",
+  "kicked": "Du blev smidt ud af {{server}}.",
+  "banned": "Du blev udelukket fra {{server}}.",
+  "connectionLost": "Forbindelsen til {{server}} blev afbrudt.",
+  "connectionBack": "Forbundet til {{server}} igen."
 }

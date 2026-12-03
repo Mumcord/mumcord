@@ -514,5 +514,16 @@
     "back": "Wróć do wyników",
     "loading": "Wczytywanie wiadomości…",
     "contextLabel": "Wiadomości wokół wyniku"
+  },
+  "reading": {
+    "label": "Czytanie na głos",
+    "skip": "Pomiń",
+    "skipLabel": "Pomiń tę wiadomość",
+    "stopAll": "Zatrzymaj wszystko",
+    "stopAllLabel": "Zatrzymaj czytanie na głos i wyczyść kolejkę",
+    "waiting": "Czeka na przeczytanie",
+    "waitingMore": "Czeka na przeczytanie · w kolejce jeszcze {{number}}",
+    "skipped": "Pominięto",
+    "stopped": "Czytanie zatrzymane"
   }
 }

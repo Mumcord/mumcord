@@ -458,7 +458,9 @@
     "announcements": "Annunci per lo screen reader",
     "announcementsHint": "Il tuo screen reader legge eventi come persone che entrano, escono o iniziano a parlare.",
     "skipLinks": "Link di salto",
-    "skipLinksHint": "Link all'inizio della finestra che portano direttamente alla chat o all'elenco dei canali quando premi Tab."
+    "skipLinksHint": "Link all'inizio della finestra che portano direttamente alla chat o all'elenco dei canali quando premi Tab.",
+    "readAloud": "Lettura ad alta voce — Mumcord può leggere messaggi ed eventi con una voce di sistema.",
+    "openReadAloud": "Apri le impostazioni di lettura ad alta voce"
   },
   "language": {
     "title": "Lingua",
@@ -1129,7 +1131,16 @@
     "tryIt": "Prova",
     "tryItHint": "Legge una frase di esempio con queste impostazioni.",
     "test": "Test",
-    "footnote": "Non disturbare silenzia anche la lettura ad alta voce. I messaggi delle persone che hai silenziato per te non vengono mai letti. La riproduzione avviene sul dispositivo di uscita predefinito del tuo sistema."
+    "footnote": "Non disturbare silenzia anche la lettura ad alta voce. I messaggi delle persone che hai silenziato per te non vengono mai letti. La riproduzione avviene sul dispositivo di uscita predefinito del tuo sistema.",
+    "joins": "Qualcuno entra o esce dal mio canale",
+    "shares": "Qualcuno avvia una condivisione schermo o una visione di gruppo",
+    "systemMessages": "Messaggi del server e di sistema",
+    "notice": {
+      "global": "La lettura ad alta voce è attiva. Fermala quando vuoi con {{key}}.",
+      "focused": "La lettura ad alta voce è attiva. Fermala quando vuoi con {{key}} mentre Mumcord è in primo piano. Imposta un tasto che funzioni ovunque in Impostazioni → Scorciatoie.",
+      "noKey": "La lettura ad alta voce è attiva. Imposta un tasto per fermarla in Impostazioni → Scorciatoie."
+    },
+    "screenReader": "È attivo uno screen reader. Mumcord legge ogni messaggio una sola volta, con la voce scelta qui."
   },
   "dnd": {
     "title": "Non disturbare",
@@ -1394,7 +1405,8 @@
       "openPositionalViewer": "Apri la visualizzazione dell’audio posizionale",
       "openQuickSettings": "Apri le impostazioni rapide",
       "openMumcord": "Apri Mumcord",
-      "toggleRecording": "Avvia / ferma registrazione"
+      "toggleRecording": "Avvia / ferma registrazione",
+      "stopReading": "Ferma la lettura ad alta voce"
     },
     "pushToTalkHint": "Trasmette mentre tieni premuti i tasti",
     "pushToTalkOff": "Usato quando la modalità di conversazione in Voce è Push-to-talk",
