@@ -11,7 +11,7 @@ import { conversationKey, subscribeIncoming } from "../chat";
 import { isConversationMuted } from "../messages/conversationsStore";
 import { useServers } from "../servers";
 import { markConversationRead } from "./centreStore";
-import { handleIncoming } from "./incoming";
+import { handleDeleted, handleIncoming } from "./incoming";
 import { handleActivity } from "../activity/activityNotify";
 import { subscribeActivityAdded } from "../activity/activityStore";
 import { bindRelayTrustNotices } from "../p2p/relayTrust";
@@ -158,6 +158,10 @@ export function NotificationsHost({ overlayOpen, onOpenChat }: NotificationsHost
         t: live.current.tP2p,
         serverName: (id) => live.current.serverName(id),
       })),
+      // A deleted message leaves no copy of its text in a notification (FR-21.38).
+      getApi().on("messageChanged", ({ serverId, change }) => {
+        if (change.deletedAt !== null) handleDeleted(serverId, change.messageId);
+      }),
       getApi().on("notificationActivated", ({ serverId, conversation }) => {
         open(serverId, conversation);
       }),
