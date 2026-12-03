@@ -687,14 +687,10 @@ mod tests {
             }
         }
         let mut frame: Frame = [0.0; FRAME_SAMPLES];
-        // Capture ran while the output opened: drop that backlog first, so the timing below
-        // measures the real-time pace and not how fast queued frames can be read (on Windows
-        // the output opens slowly enough to queue more than 100 ms).
-        for _ in 0..1000 {
-            if !source.wait_frame(&mut frame, Duration::ZERO) {
-                break;
-            }
-        }
+        // Capture ran while the output opened, so some frames are already queued and read at
+        // once (on Windows the output opens slowly enough to queue more than 100 ms). Only the
+        // frames still to come arrive in real time.
+        let backlog = (source.queued_samples() / FRAME_SAMPLES).min(50);
         let started = Instant::now();
         let mut frames = 0;
         while frames < 50 {
@@ -725,8 +721,13 @@ mod tests {
             }
             frames += 1;
         }
-        // Frames arrive in real time: 50 frames take about 500 ms.
-        assert!(started.elapsed() >= Duration::from_millis(400));
+        // The frames after the backlog arrive in real time, 10 ms each (80 % as a margin).
+        let paced = u64::try_from(50 - backlog).expect("frame count");
+        assert!(
+            started.elapsed() >= Duration::from_millis(paced * 8),
+            "{} ms for {paced} paced frames",
+            started.elapsed().as_millis()
+        );
         // Let the queued tail play out before the backend is closed.
         let deadline = Instant::now() + Duration::from_secs(5);
         while sink.queued_samples() > 0 {
