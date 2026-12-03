@@ -45,9 +45,15 @@ export function RecordingCard({ settings, update }: SettingsSectionProps) {
         <div className="settings-control-row">
           <span>{t("recording.folder.label")}</span>
           <span className="recording-settings__folder">
-            <input aria-label={t("recording.folder.label")} value={folder} readOnly />
+            <input
+              className="settings-input"
+              aria-label={t("recording.folder.label")}
+              value={folder}
+              readOnly
+            />
             <button
               type="button"
+              className="settings-button"
               onClick={() => {
                 void getApi()
                   .recordingFolderChoose(t("recording.folder.choose"))
@@ -73,9 +79,10 @@ export function RecordingCard({ settings, update }: SettingsSectionProps) {
         <div className="settings-control-row">
           <span>{t("recording.hotkeyAction")}</span>
           <span className="recording-settings__folder">
-            <kbd>{hotkey ?? t("recording.noHotkey")}</kbd>
+            <kbd className="settings-kbd">{hotkey ?? t("recording.noHotkey")}</kbd>
             <button
               type="button"
+              className="settings-button"
               onClick={() => {
                 navigation?.jumpTo({
                   section: "voiceAudio",
