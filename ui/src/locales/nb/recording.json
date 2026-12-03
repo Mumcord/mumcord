@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Start opptak",
+    "startWithKey": "Start opptak ({{key}})"
+  },
+  "menu": {
+    "start": "Start opptak …",
+    "startHint": "Samlet fil eller én fil per person",
+    "stop": "Stopp opptaket"
+  },
+  "notInVoice": "Gå inn i en talekanal for å ta opp.",
+  "notAllowed": "Denne serveren tillater ikke opptak.",
+  "lowSpace": "Ikke nok ledig plass i opptaksmappen.",
+  "folderError": "Opptaksmappen kan ikke brukes: {{reason}}",
+  "alreadyRecording": "Et opptak pågår allerede.",
+  "strip": {
+    "label": "Opptak",
+    "stop": "Stopp",
+    "slowDisk": "Noe lyd kunne ikke lagres: stasjonen er for treg.",
+    "reconnecting": "Kobler til på nytt …",
+    "tooManyPeople": "For mange personer: bare de første 32 tas opp hver for seg."
+  },
+  "dialog": {
+    "title": "Ta opp denne samtalen",
+    "subtitle": "Opptaket lagres bare på denne datamaskinen. Ingenting lastes opp.",
+    "formatAndFolder": "Format og mappe",
+    "visibility": "Alle på denne serveren ser et REC-merke ved navnet ditt mens du tar opp. Si fra til de andre, og be om samtykke der loven krever det.",
+    "cancel": "Avbryt",
+    "start": "Start opptak"
+  },
+  "mode": {
+    "label": "Opptaksmodus",
+    "mixed": "Samlet fil",
+    "mixedHint": "Alle i én fil, som et vanlig samtaleopptak",
+    "perPerson": "Én fil per person",
+    "perPersonHint": "Separate spor, fint for redigering av podkaster"
+  },
+  "format": {
+    "label": "Format",
+    "opus": "Opus (liten)",
+    "wav": "WAV (tapsfri, stor)"
+  },
+  "size": {
+    "mixed": "Omtrent {{mb}} MB per time.",
+    "perPerson": "Omtrent {{mb}} MB per time for hver person."
+  },
+  "folder": {
+    "label": "Mappe",
+    "browse": "Bla gjennom …",
+    "choose": "Velg opptaksmappen",
+    "useDefault": "Bruk standardmappen"
+  },
+  "notice": {
+    "title": "Før ditt første opptak",
+    "local": "Opptak lagres bare på denne datamaskinen og lastes aldri opp.",
+    "visible": "Mens du tar opp, ser alle på denne serveren et REC-merke ved navnet ditt.",
+    "consent": "I mange land trenger du samtykke fra de du tar opp, og deling av et opptak kan ha egne regler. Mumcord kan ikke si hva som gjelder for deg. Er du i tvil, spør alle før du begynner.",
+    "confirm": "Jeg forstår"
+  },
+  "saved": {
+    "title": "Opptaket er lagret",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Lagret i {{count}} deler, fordi WAV-filer deles ved 3,9 GB.",
+    "people": "Filer lagret: {{count}}, én per person.",
+    "lowSpace": "Opptaket stoppet fordi stasjonen er nesten full. Det ble lagret.",
+    "writeError": "Opptaket stoppet: {{reason}}. Delen som er tatt opp så langt, ligger i mappen.",
+    "serverRefused": "Serveren tillater ikke opptak. Opptaket så langt ble lagret.",
+    "openFolder": "Åpne mappen",
+    "dismiss": "Lukk"
+  },
+  "repaired": {
+    "title": "Opptaket er reparert",
+    "text": "Et opptak fra {{date}} ble avbrutt og er nå reparert."
+  },
+  "failed": {
+    "title": "Opptaket ble ikke startet"
+  },
+  "announce": {
+    "started": "Opptaket har startet",
+    "stopped": "Opptaket er stoppet. Lagret i {{folder}}."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "card": {
+    "label": "Kort fra {{plugin}}",
+    "showMore": "Vis mer",
+    "showLess": "Vis mindre"
+  },
+  "via": "via {{plugin}}",
+  "supersede": {
+    "showText": "Vis originalteksten",
+    "hideText": "Skjul originalteksten",
+    "hiddenBy": "Skjult av {{plugin}}"
+  },
+  "command": {
+    "group": "Tilleggskommandoer",
+    "keys": "↑↓ velg · Tab fullfør · Enter kjør · Esc lukk",
+    "unavailable": "Denne kommandoen er ikke tilgjengelig akkurat nå.",
+    "failed": "Kommandoen kunne ikke kjøres. Prøv igjen."
+  }
+}

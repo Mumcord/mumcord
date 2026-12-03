@@ -1,0 +1,34 @@
+{
+  "tree": {
+    "empty": "Dette tillegget viser ingenting her ennå.",
+    "actionFailed": "Tillegget kunne ikke håndtere det. Prøv igjen."
+  },
+  "progress": {
+    "working": "Pågår"
+  },
+  "countdown": {
+    "done": "Tiden er ute"
+  },
+  "select": {
+    "refresh": "Oppdater {{label}}"
+  },
+  "input": {
+    "chars": "{{used}} / {{max}} tegn"
+  },
+  "password": {
+    "save": "Lagre",
+    "saved": "Lagret sikkert"
+  },
+  "file": {
+    "choose": "Velg fil …",
+    "none": "Ingen fil valgt"
+  },
+  "list": {
+    "handle": "Flytt rad {{position}} av {{total}} (pil opp eller ned)",
+    "moved": "Flyttet rad {{from}} til posisjon {{to}} av {{total}}"
+  },
+  "copyButton": {
+    "copied": "Kopiert",
+    "failed": "Kunne ikke kopiere"
+  }
+}

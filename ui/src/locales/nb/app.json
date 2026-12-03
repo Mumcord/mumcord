@@ -1,0 +1,29 @@
+{
+  "regions": {
+    "servers": "Servere",
+    "channels": "Kanaler",
+    "chat": "Chat",
+    "members": "Medlemmer",
+    "userPanel": "Din status"
+  },
+  "skipLinks": {
+    "label": "Hopp til",
+    "chat": "Hopp til chatten",
+    "channels": "Hopp til kanalene"
+  },
+  "resize": {
+    "channels": "Endre størrelse på kanallisten",
+    "members": "Endre størrelse på medlemslisten"
+  },
+  "settings": {
+    "title": "Innstillinger"
+  },
+  "wizard": {
+    "title": "Velkommen til Mumcord"
+  },
+  "placeholder": "Kommer snart",
+  "startupError": {
+    "title": "Mumcord kunne ikke starte",
+    "description": "Appen kunne ikke laste inn innstillingene dine. Prøv igjen; hvis det fortsatt ikke virker, start Mumcord på nytt."
+  }
+}

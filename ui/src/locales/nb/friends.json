@@ -1,0 +1,18 @@
+{
+  "title": "Venner",
+  "item": "{{name}}, {{status}}",
+  "online": "Pålogget",
+  "onlineIn": "Pålogget i {{channel}}",
+  "onlineOnServer": "Pålogget på {{server}}",
+  "inChannelOnServer": "I {{channel}} · {{server}}",
+  "offline": "Frakoblet",
+  "lastSeen": "Frakoblet, sist sett {{when}}",
+  "friend": "Venn",
+  "friendHint": "Viser når vedkommende er pålogget, og tar vare på den private chatten deres.",
+  "noCertificate": "Personer uten sertifikat kan ikke være venner, fordi Mumcord ikke kan kjenne dem igjen.",
+  "add": "Legg til venn",
+  "remove": "Fjern venn",
+  "failed": "Endringen av vennen virket ikke. Prøv igjen.",
+  "join": "Bli med",
+  "joinFriend": "Bli med i kanalen til {{name}}"
+}

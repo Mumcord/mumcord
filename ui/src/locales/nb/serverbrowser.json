@@ -1,0 +1,48 @@
+{
+  "title": "Offentlige servere",
+  "loading": "Laster inn listen …",
+  "subtitle": "Lastet inn fordi du åpnet denne siden · {{shown}} av {{total}} vises",
+  "search": "Søk etter navn, adresse eller land",
+  "refresh": "Oppdater",
+  "retry": "Prøv igjen",
+  "loadFailed": "Listen over offentlige servere kunne ikke lastes inn. Sjekk internettforbindelsen og prøv igjen.",
+  "noMatch": "Ingen server samsvarer med søket og filtrene.",
+  "saveFailed": "Serveren kunne ikke legges til. Prøv igjen.",
+  "filters": {
+    "label": "Filtre",
+    "country": "Land",
+    "anyCountry": "Alle land",
+    "ping": "Ping",
+    "anyPing": "All ping",
+    "pingBelow": "Under {{ms}} ms",
+    "hideEmpty": "Skjul tomme",
+    "hideFull": "Skjul fulle"
+  },
+  "sortedBy": "Sortering: {{column}}",
+  "columns": {
+    "name": "Navn",
+    "country": "Land",
+    "ping": "Ping",
+    "users": "Brukere",
+    "actions": "Handlinger"
+  },
+  "badge": {
+    "empty": "Tom",
+    "full": "Full"
+  },
+  "users": "{{users}} / {{max}}",
+  "unknown": "Ikke kjent ennå",
+  "measuring": "Måler",
+  "noAnswer": "Ikke svar",
+  "ms": "{{ms}} ms",
+  "connect": "Koble til",
+  "connectTo": "Koble til {{server}}",
+  "favourite": "Favoritt",
+  "favouriteServer": "Legg til {{server}} i serverne dine",
+  "saved": "Lagret",
+  "savedAs": "{{server}} er i serverne dine",
+  "announce": {
+    "saved": "{{server}} lagt til i serverne dine"
+  },
+  "note": "Bare radene du ser, blir pinget, noen få om gangen. Ingenting annet sendes til en server før du kobler til."
+}
