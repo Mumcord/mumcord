@@ -278,6 +278,15 @@ gives more than plugin data does:
 rows from before 0.11.0 are filled in the background in small batches, and on demand for the
 range a `get` asks about.
 
+Once every row has its key, the app removes the duplicates that syncs before 0.11.1 stored, one
+time only (migration v41 marks it pending in `history_duplicate_cleanup`). A channel message
+from someone's history goes when another copy with the same key lies within 30 seconds of it;
+kept is the copy received live, else one its holder received live, else the oldest stored.
+Copies received live are never removed, and two copies from the same holder that it received
+the same way (both live or both passed on) stay, because the message may have been sent twice.
+30 seconds covers the copies of holders whose clock ran wrong, which were stored up to tens of
+seconds off before the sync corrected their times.
+
 ## Message search (0.11.0, spec 16 phase D)
 
 The search panel of a chat searches this device at once and, for a channel, history bots on

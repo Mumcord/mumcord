@@ -289,6 +289,55 @@ impl Store {
         }
         Ok(found)
     }
+
+    /// Removes, once, the channel messages that history sync stored twice before 0.11.1
+    /// (migration v41) and returns how many; 0 once done. Needs the reference keys, so it runs
+    /// after [`Store::fill_ref_keys`] has filled all of them.
+    ///
+    /// A copy from someone's history goes when another copy of the same message (same
+    /// reference key) lies within `within` of it. Kept is the copy received live, else one the
+    /// holder received live, else the oldest stored. Copies received live are never removed,
+    /// and two copies from the same holder, both live or both passed on, stay: that holder had
+    /// the message twice, so it may have been sent twice.
+    pub fn remove_synced_duplicates_once(&self, within: UnixMillis) -> Result<usize> {
+        self.flush_pending()?;
+        let tx = self.conn.unchecked_transaction()?;
+        let pending: bool = tx.query_row(
+            "SELECT EXISTS (SELECT 1 FROM history_duplicate_cleanup)",
+            [],
+            |row| row.get(0),
+        )?;
+        if !pending {
+            return Ok(0);
+        }
+        let removed = tx.execute(
+            "DELETE FROM chat_message WHERE id IN (
+                SELECT copy.id FROM chat_message AS copy
+                WHERE copy.conversation_kind = 'channel'
+                  AND copy.synced_from IS NOT NULL
+                  AND copy.ref_key IS NOT NULL
+                  AND copy.deleted_at IS NULL
+                  AND EXISTS (
+                    SELECT 1 FROM chat_message AS kept
+                    WHERE kept.server_id = copy.server_id
+                      AND kept.conversation_kind = 'channel'
+                      AND kept.conversation_key = copy.conversation_key
+                      AND kept.ref_key = copy.ref_key
+                      AND kept.id <> copy.id
+                      AND kept.deleted_at IS NULL
+                      AND abs(kept.sent_at - copy.sent_at) <= ?1
+                      AND NOT (kept.synced_from IS copy.synced_from
+                               AND kept.second_hand = copy.second_hand)
+                      AND (kept.synced_from IS NOT NULL, kept.second_hand, kept.id)
+                        < (copy.synced_from IS NOT NULL, copy.second_hand, copy.id)
+                  )
+            )",
+            [within],
+        )?;
+        tx.execute("DELETE FROM history_duplicate_cleanup", [])?;
+        tx.commit()?;
+        Ok(removed)
+    }
 }
 
 #[cfg(test)]
@@ -296,6 +345,7 @@ mod tests {
     use super::*;
     use crate::NewServer;
     use crate::db::tests::temp_store;
+    use crate::ref_keys::tests::test_key;
 
     fn msg(sent_at: UnixMillis, body: &str) -> NewChatMessage {
         NewChatMessage {
@@ -319,6 +369,92 @@ mod tests {
             })
             .expect("server")
             .id
+    }
+
+    fn from(sender: &str, sent_at: UnixMillis, body: &str) -> NewChatMessage {
+        NewChatMessage {
+            sender_name: sender.into(),
+            sender_cert_hash: Some(sender.to_lowercase()),
+            ..msg(sent_at, body)
+        }
+    }
+
+    /// Send time, body and holder of what is left in the Lobby, oldest first.
+    fn lobby(store: &Store, id: ServerId) -> Vec<(UnixMillis, String, Option<String>)> {
+        let lobby = Conversation::Channel("Lobby".into());
+        let rows = store
+            .messages_between(id, &lobby, 0, i64::MAX, 100)
+            .expect("between");
+        let ids: Vec<i64> = rows.iter().map(|m| m.id).collect();
+        let origins = store.synced_origins(&ids).expect("origins");
+        rows.into_iter()
+            .map(|m| {
+                (
+                    m.sent_at,
+                    m.body,
+                    origins.get(&m.id).map(|o| o.holder.clone()),
+                )
+            })
+            .collect()
+    }
+
+    /// The duplicates of one real history: two clients whose sync stored a holder's copies of
+    /// messages 19.6 s off, and an image-only message three times.
+    #[test]
+    fn duplicates_from_sync_are_removed_once_and_real_repeats_stay() {
+        let (_dir, store) = temp_store();
+        store.set_ref_key_fn(test_key);
+        let id = server(&store);
+        let synced = |m: &NewChatMessage, holder: &str, second_hand: bool| {
+            store
+                .insert_synced_message(id, m, holder, second_hand)
+                .expect("insert")
+                .expect("stored");
+        };
+        // Seen live, and the holder's copy stamped by a clock running 19.6 s behind.
+        store
+            .append_message(id, &from("Sam", 100_000, "yo"))
+            .expect("live");
+        synced(&from("Sam", 80_400, "yo"), "Robin", false);
+        // Missed live: Mumbot's copy, and Robin's copies, one seen live and one passed on.
+        synced(&from("Jo", 200_000, "<img>"), "Mumbot", false);
+        synced(&from("Jo", 202_070, "<img>"), "Robin", false);
+        synced(&from("Jo", 200_150, "<img>"), "Robin", true);
+        // Real repeats: twice live, twice from the same holder, and a copy too far apart.
+        for t in [300_000, 302_000] {
+            store
+                .append_message(id, &from("Al", t, "ok"))
+                .expect("live");
+        }
+        for t in [400_000, 402_000] {
+            synced(&from("Al", t, "brb"), "Robin", false);
+        }
+        synced(&from("Al", 460_000, "brb"), "Mumbot", false);
+
+        assert_eq!(
+            store.remove_synced_duplicates_once(30_000).expect("clean"),
+            3
+        );
+        let s = |t: UnixMillis, b: &str, h: Option<&str>| (t, b.to_owned(), h.map(str::to_owned));
+        assert_eq!(
+            lobby(&store, id),
+            [
+                s(100_000, "yo", None),
+                s(200_000, "<img>", Some("Mumbot")),
+                s(300_000, "ok", None),
+                s(302_000, "ok", None),
+                s(400_000, "brb", Some("Robin")),
+                s(402_000, "brb", Some("Robin")),
+                s(460_000, "brb", Some("Mumbot")),
+            ]
+        );
+        // Only once: later copies are the sync's own business.
+        synced(&from("Sam", 80_400, "yo"), "Robin", false);
+        assert_eq!(
+            store.remove_synced_duplicates_once(30_000).expect("again"),
+            0
+        );
+        assert_eq!(lobby(&store, id).len(), 8);
     }
 
     #[test]
