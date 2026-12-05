@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- "Also remove other apps' sound" now works on Windows and macOS too (issue #978, Beta). On Windows 10 and 11 Mumcord reads back what the output device plays, without a prompt. On macOS 14.2 and newer it uses a system audio tap: the first time you switch the option on, Mumcord explains that macOS will ask to "record system audio", and macOS asks once. If macOS has not allowed it, the line below the switch says so and offers "Open System Settings"; meanwhile only Mumcord's own sound is removed, as before. On older macOS versions the switch says "Needs macOS 14.2 or newer". As on Linux, it follows the output device Mumcord plays to, the captured sound is only used to subtract it from your microphone and is never sent, recorded, stored or logged, and if the capture stops working Mumcord quietly goes back to removing only its own sound.
+
 ### Security
 
 - Mumcord plugins run on wasmtime 51.0.1, which fixes 13 security problems in the plugin sandbox (RUSTSEC-2026-0633 to RUSTSEC-2026-0648). Among them a malicious plugin could crash Mumcord, read or corrupt memory outside its sandbox, or stall it despite the time limits. Only plugins you installed run in the sandbox, so this matters most for plugins from third-party repositories.

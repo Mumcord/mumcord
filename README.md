@@ -189,10 +189,12 @@ With speakers, your microphone also hears the music, videos and games your compu
 | -------------------------- | ------------------------------------------------------------------------------------------------------- |
 | **Linux with PipeWire**    | Available. Sound mixers show a recording stream named "Mumcord echo reference" while it runs; no prompt |
 | **Linux without PipeWire** | Not available (PulseAudio only, plain ALSA); the switch says "Needs PipeWire"                           |
-| **Windows**, **macOS**     | Not available yet; planned                                                                              |
+| **Windows 10 and 11**      | Available. Windows reads back what the output device plays; no prompt, no indicator                     |
+| **macOS 14.2 and newer**   | Available. macOS asks once to "record system audio" ("System Audio Recording Only")                     |
+| **macOS 13 to 14.1**       | Not available; the switch says "Needs macOS 14.2 or newer"                                              |
 | **FreeBSD**                | Not available                                                                                           |
 
-Limits: it needs echo cancellation and does not work in low-latency mode. Only sound on the output device Mumcord plays to is removed, so music on your speakers while Mumcord plays to a headset stays in the microphone. Expect "clearly quieter", not "always gone": loud music through small speakers distorts, and distortion cannot be subtracted completely. If the capture stops working, Mumcord goes back to removing only its own sound and keeps trying; the line below the switch shows the state.
+Limits: it needs echo cancellation and does not work in low-latency mode. Only sound on the output device Mumcord plays to is removed, so music on your speakers while Mumcord plays to a headset stays in the microphone. Expect "clearly quieter", not "always gone": loud music through small speakers distorts, and distortion cannot be subtracted completely. If the capture stops working, Mumcord goes back to removing only its own sound and keeps trying; the line below the switch shows the state. On macOS, Mumcord first explains the system prompt; if the permission is missing, the line says "macOS has not allowed this yet." with a button that opens System Settings, and until then only Mumcord's own sound is removed. On macOS an output device that is also a microphone (some USB headsets) cannot be used for this, and the line then says it is not working.
 
 </details>
 
