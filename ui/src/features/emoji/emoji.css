@@ -200,9 +200,11 @@
   display: flex;
 }
 
+/* Opens to the right of the button like the GIF picker: the icon row sits at the left of the
+ * message field, so a right-anchored picker ran under the channel list. */
 .emoji-button__popover {
   position: absolute;
-  right: 0;
+  left: 0;
   bottom: calc(100% + var(--space-2));
   z-index: 10;
 }

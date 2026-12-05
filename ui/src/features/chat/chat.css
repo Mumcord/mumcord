@@ -673,7 +673,8 @@
 
 /* While a picker or the Apps menu opens over the bar, the pill makes way for it: the menu would
    otherwise cut across it, and neither is about typing at that moment. */
-.chat-composer__bar:has(.gif-picker__popover, .chat-apps__menu) .chat-format {
+.chat-composer__bar:has(.gif-picker__popover, .emoji-button__popover, .chat-apps__menu)
+  .chat-format {
   display: none;
 }
 
