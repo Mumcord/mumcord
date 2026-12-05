@@ -744,6 +744,24 @@ mod tests {
         assert!(matches!(decode_file(&big), Err(DecodeError::TooLarge)));
     }
 
+    /// The peak of the newest output chunk once it is within 0.01 of `expected`, or the last
+    /// one seen after 3 s. A slow runner can deliver several chunks at once (the ramp among
+    /// them), so only the newest chunk says where the level settled.
+    fn settled_output_level(out: &Mutex<Vec<f32>>, expected: f32) -> f32 {
+        let deadline = std::time::Instant::now() + Duration::from_secs(3);
+        loop {
+            let level = {
+                let samples = out.lock().unwrap();
+                (samples.len() >= CHUNK).then(|| peak(&samples[samples.len() - CHUNK..]))
+            };
+            match level {
+                Some(level) if (level - expected).abs() < 0.01 => return level,
+                Some(level) if std::time::Instant::now() >= deadline => return level,
+                _ => std::thread::sleep(Duration::from_millis(10)),
+            }
+        }
+    }
+
     /// A played test tone reaches the output at volume × gain, ducked while someone talks,
     /// and is decoded on the worker thread.
     #[test]
@@ -758,19 +776,16 @@ mod tests {
         }));
         sounds.set_volume(80);
         sounds.play("p", file.clone(), 0.5);
-        std::thread::sleep(Duration::from_millis(300));
+        let level = settled_output_level(&out, 0.5 * 0.8 * 0.5);
+        assert!((level - 0.5 * 0.8 * 0.5).abs() < 0.01, "level {level}");
         assert!(sounds.mixing());
         assert!(sounds.meter() > 0.0);
-        let level = peak(&out.lock().unwrap()[CHUNK * 2..]);
-        assert!((level - 0.5 * 0.8 * 0.5).abs() < 0.01, "level {level}");
 
-        out.lock().unwrap().clear();
         sounds.observe(&EngineEvent::TalkStateChanged {
             session: 1,
             talking: true,
         });
-        std::thread::sleep(Duration::from_millis(200));
-        let level = peak(&out.lock().unwrap()[CHUNK * 2..]);
+        let level = settled_output_level(&out, 0.2 * DUCK_GAIN);
         assert!(
             (level - 0.2 * DUCK_GAIN).abs() < 0.01,
             "ducked level {level}"
