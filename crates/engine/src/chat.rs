@@ -80,6 +80,9 @@ pub struct ChatMessageView {
     /// A change another holder passed on that the author has not confirmed yet (FR-21.19). A
     /// hidden message has `deleted_at` set and an empty `body`.
     pub reported: Option<mumcord_store::Reported>,
+    /// The reaction chips (spec 27), in the order they first appeared; empty for a message
+    /// that cannot carry reactions.
+    pub reactions: Vec<crate::react::ReactionView>,
 }
 
 impl ChatMessageView {
@@ -229,6 +232,7 @@ fn on_server_message(
         quote_keys: Vec::new(),
         pending: None,
         reported: None,
+        reactions: Vec::new(),
     };
     deliver(ctx, changes, message, counts_unread)
 }
@@ -432,6 +436,7 @@ pub(crate) fn on_text(
         quote_keys: Vec::new(),
         pending: None,
         reported: None,
+        reactions: Vec::new(),
     };
     let blocked = sender.is_some_and(|u| crate::blocking::is_blocked_user(ctx, block_list, u));
     let private = matches!(route, Route::Private { .. });
@@ -663,6 +668,7 @@ pub(crate) fn history_view(
         quote_keys: Vec::new(),
         pending: None,
         reported: None,
+        reactions: Vec::new(),
     }
 }
 
@@ -1014,6 +1020,7 @@ impl Engine {
             })
             .collect();
         with_changes(&ctx.store(), &mut views, now_millis());
+        crate::react::with_reactions(self, ctx, &mut views);
         if matches!(conversation, ConversationRef::Channel { .. }) {
             self.attach_file_cards(ctx, &ids, &mut views);
         }
@@ -1086,6 +1093,24 @@ impl Engine {
             .map_err(|_| EngineError::invalid("unknown message id"))?;
         lock(&self.store_handle())
             .dismiss_preview(id, url)
+            .map_err(store_error)
+    }
+
+    /// The emoji the person used, most recently used first (spec 27 FR-27.10).
+    pub fn emoji_usage(&self) -> EngineResult<Vec<mumcord_store::EmojiUsage>> {
+        lock(&self.store_handle())
+            .emoji_usage()
+            .map_err(store_error)
+    }
+
+    /// Counts one use of an emoji in the message field or as a reaction. `emoji` is the base
+    /// form without skin tone; anything longer than one emoji can be is refused.
+    pub fn emoji_use(&self, emoji: &str, kind: mumcord_store::EmojiUse) -> EngineResult<()> {
+        if emoji.is_empty() || emoji.len() > 64 || emoji.chars().any(char::is_alphabetic) {
+            return Err(EngineError::invalid("not an emoji"));
+        }
+        lock(&self.store_handle())
+            .record_emoji_use(emoji, kind, now_millis())
             .map_err(store_error)
     }
 
@@ -1265,6 +1290,7 @@ fn own_message(
         quote_keys: Vec::new(),
         pending: None,
         reported: None,
+        reactions: Vec::new(),
     };
     let stored = match &message.conversation {
         ConversationRef::Channel { channel_id } => ctx

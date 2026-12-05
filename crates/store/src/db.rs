@@ -970,6 +970,88 @@ const MIGRATIONS: &[Migration] = &[
     ",
         Down::Sql("DROP TABLE history_duplicate_cleanup;"),
     ),
+    // v42: how often the person used each emoji (spec 27 FR-27.10, FR-27.24), for "Recently
+    // used" in the picker and the quick row of reactions. Local only, at most 200 rows.
+    additive(
+        r"
+    CREATE TABLE emoji_usage (
+        emoji         TEXT    PRIMARY KEY,
+        text_uses     INTEGER NOT NULL DEFAULT 0,
+        reaction_uses INTEGER NOT NULL DEFAULT 0,
+        last_used_at  INTEGER NOT NULL
+    );
+    ",
+        Down::Sql("DROP TABLE emoji_usage;"),
+    ),
+    // v43: reactions on chat messages (spec 27 section 7). One row per message, reactor and
+    // emoji; the message is named by the reference of the original (FR-27.30) and the time it
+    // was sent, so a reaction can wait for its message and survives edits. `reactor` is
+    // `cert:<hash>` or `name:<name>` for a guest. `added` is the spec's `on` (a keyword in
+    // SQL); removed states are kept so an older "added" cannot return. `source`: 0 own,
+    // 1 first-hand, 2 second-hand. `pending` marks an own private reaction that waits for an
+    // offline partner (FR-27.52). The conversation columns use the same form as
+    // `chat_message`, so the two join directly.
+    additive(
+        r"
+    CREATE TABLE chat_reaction (
+        server_id         INTEGER NOT NULL REFERENCES saved_server (id) ON DELETE CASCADE,
+        conversation_kind TEXT    NOT NULL CHECK (conversation_kind IN ('channel', 'private')),
+        conversation_key  TEXT    NOT NULL,
+        ref_key           BLOB    NOT NULL,
+        sent_at           INTEGER NOT NULL,
+        reactor           TEXT    NOT NULL,
+        reactor_name      TEXT    NOT NULL,
+        emoji             TEXT    NOT NULL,
+        added             INTEGER NOT NULL CHECK (added IN (0, 1)),
+        at                INTEGER NOT NULL,
+        source            INTEGER NOT NULL CHECK (source IN (0, 1, 2)),
+        reporter          TEXT,
+        first_seen        INTEGER NOT NULL,
+        pending           INTEGER NOT NULL DEFAULT 0 CHECK (pending IN (0, 1)),
+        PRIMARY KEY (server_id, conversation_kind, conversation_key, ref_key, sent_at, reactor,
+                     emoji)
+    );
+    CREATE INDEX chat_reaction_pending ON chat_reaction (server_id, conversation_key)
+        WHERE pending = 1;
+    ",
+        Down::Sql(
+            r"
+            DROP INDEX chat_reaction_pending;
+            DROP TABLE chat_reaction;
+            ",
+        ),
+    ),
+    // v44: the own change log for reactions (spec 27 FR-27.53, section 7): first-hand
+    // reactions in channels, one row per message, reactor and emoji. `seq` is drawn from the
+    // counter in `history_change_epoch`, so edits, deletions and reactions share one sequence.
+    // A table of its own because the `CHECK` on `history_change.kind` cannot be widened
+    // without rebuilding that table. `added` is the record's `on`.
+    additive(
+        r"
+    CREATE TABLE history_reaction_change (
+        seq         INTEGER PRIMARY KEY,
+        server_id   INTEGER NOT NULL REFERENCES saved_server (id) ON DELETE CASCADE,
+        channel_key TEXT    NOT NULL,
+        ref_key     BLOB    NOT NULL,
+        sent_at     INTEGER NOT NULL,
+        by_cert     TEXT    NOT NULL,
+        emoji       TEXT    NOT NULL,
+        added       INTEGER NOT NULL CHECK (added IN (0, 1)),
+        at          INTEGER NOT NULL
+    );
+    CREATE INDEX history_reaction_change_by_channel
+        ON history_reaction_change (server_id, channel_key, seq);
+    CREATE INDEX history_reaction_change_by_message
+        ON history_reaction_change (server_id, channel_key, ref_key, sent_at);
+    ",
+        Down::Sql(
+            r"
+            DROP INDEX history_reaction_change_by_message;
+            DROP INDEX history_reaction_change_by_channel;
+            DROP TABLE history_reaction_change;
+            ",
+        ),
+    ),
 ];
 
 /// The migration that creates `migration_down`. From here on every migration stores its down

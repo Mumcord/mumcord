@@ -58,6 +58,11 @@ import {
   rankChannelCandidates,
 } from "./channelMentions";
 import { MentionPicker, type MentionOption } from "./MentionPicker";
+import { EmojiButton } from "../emoji/EmojiButton";
+import { EmojiSuggestMenu } from "../emoji/EmojiSuggestMenu";
+import { searchEmoji, useEmojiNames, withTone, type SearchHit } from "../emoji/data";
+import { completeShortcode, findEmojiQuery, insertEmoji, type EmojiQuery } from "../emoji/suggest";
+import { recordEmojiUse, usageCount, useSkinTone } from "../emoji/usage";
 import { SlashPicker } from "./SlashPicker";
 import { commandOptionId, useSlashCommands } from "./slashCommands";
 import { useAdminSlash } from "../admin/commands/useAdminSlash";
@@ -230,7 +235,7 @@ export function Composer({
   const formRef = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   // Selection to restore once a formatting edit has been rendered into the textarea.
-  const pendingSelection = useRef<Edit | null>(null);
+  const pendingSelection = useRef<(Edit & { keepFocus?: boolean }) | null>(null);
   const hintId = useId();
   const errorId = useId();
   const pickerId = useId();
@@ -319,6 +324,83 @@ export function Composer({
     mention.query.startsWith(dismissed.query);
   const pickerOpen = mention !== null && !isDismissed && options.length > 0;
   const activeIndex = Math.min(active, Math.max(options.length - 1, 0));
+
+  // `:` emoji suggestions (spec 27 FR-27.16 … FR-27.19); Esc keeps them closed until the next `:`.
+  const emojiListId = useId();
+  const language = useTranslation().i18n.language;
+  useEmojiNames(language);
+  const tone = useSkinTone();
+  const [emojiDismissed, setEmojiDismissed] = useState<number | null>(null);
+  const emojiQuery = useMemo<EmojiQuery | null>(
+    () => (disabled || slashLine ? null : findEmojiQuery(composer.text, caret)),
+    [composer.text, caret, disabled, slashLine],
+  );
+  const emojiHits = useMemo<SearchHit[]>(
+    () =>
+      emojiQuery === null
+        ? []
+        : searchEmoji(emojiQuery.query, language, 5, (e) => usageCount(e.seq)),
+    [emojiQuery, language],
+  );
+  // Once that `:` is gone, a new one typed at the same place opens the list again.
+  if (emojiQuery === null && emojiDismissed !== null) setEmojiDismissed(null);
+  const emojiOpen =
+    !pickerOpen &&
+    emojiQuery !== null &&
+    emojiQuery.start !== emojiDismissed &&
+    emojiHits.length > 0;
+  const emojiActive = Math.min(active, Math.max(emojiHits.length - 1, 0));
+
+  /** Puts an emoji in place of `from`…`to` and moves the caret after it. */
+  function placeEmoji(emoji: string, from: number, to: number, keepFocus = false) {
+    const element = input.current;
+    if (element === null) return;
+    const edit = insertEmoji(element.value, from, to, emoji);
+    pendingSelection.current = {
+      text: edit.text,
+      selectionStart: edit.caret,
+      selectionEnd: edit.caret,
+      keepFocus,
+    };
+    setCaret(edit.caret);
+    composer.setText(edit.text);
+    recordEmojiUse(emoji, false);
+  }
+
+  function pickEmoji(hit: SearchHit) {
+    const element = input.current;
+    if (emojiQuery === null || element === null) return;
+    placeEmoji(withTone(hit.emoji, tone), emojiQuery.start, element.selectionStart);
+  }
+
+  /** Handles the keys of the open `:` list; true when the key was used. */
+  function onEmojiKey(event: KeyboardEvent<HTMLTextAreaElement>): boolean {
+    if (!emojiOpen || event.nativeEvent.isComposing) return false;
+    const count = emojiHits.length;
+    switch (event.key) {
+      case "ArrowDown":
+        setActive((emojiActive + 1) % count);
+        break;
+      case "ArrowUp":
+        setActive((emojiActive + count - 1) % count);
+        break;
+      case "Enter":
+      case "Tab": {
+        const hit = emojiHits[emojiActive];
+        if (hit === undefined || event.shiftKey || event.ctrlKey || event.altKey) return false;
+        pickEmoji(hit);
+        break;
+      }
+      case "Escape":
+        setEmojiDismissed(emojiQuery.start);
+        break;
+      default:
+        return false;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    return true;
+  }
   const avatarOf = useAvatars(pickerOpen ? candidates : []);
 
   // Counts nested dragenter/dragleave pairs so the highlight does not flicker over child elements.
@@ -391,7 +473,8 @@ export function Composer({
     const element = input.current;
     if (pending === null || element === null || element.value !== pending.text) return;
     pendingSelection.current = null;
-    element.focus();
+    // Shift+Enter in the emoji picker inserts and keeps the focus there (spec 27 FR-27.13).
+    if (pending.keepFocus !== true) element.focus();
     element.setSelectionRange(pending.selectionStart, pending.selectionEnd);
   }, [composer.text]);
 
@@ -516,6 +599,7 @@ export function Composer({
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (slash.onKey(event)) return;
     if (onPickerKey(event)) return;
+    if (onEmojiKey(event)) return;
     if (event.key === "Escape" && edit !== null) {
       event.preventDefault();
       edit.onEnd();
@@ -786,13 +870,25 @@ export function Composer({
             onPick={pick}
           />
         ) : null}
+        {emojiOpen ? (
+          <EmojiSuggestMenu
+            id={emojiListId}
+            query={emojiQuery.query}
+            hits={emojiHits}
+            active={emojiActive}
+            tone={tone}
+            onPick={pickEmoji}
+          />
+        ) : null}
         <SlashPicker id={commandListId} slash={slash} />
         <p className="visually-hidden" role="status">
           {pickerOpen
             ? t("mention.found", { count: options.length })
-            : slash.open
-              ? t("mention.found", { count: slash.options.length })
-              : ""}
+            : emojiOpen
+              ? t("emoji.found", { count: emojiHits.length })
+              : slash.open
+                ? t("mention.found", { count: slash.options.length })
+                : ""}
         </p>
         {blockedReason === null ? (
           // The handlers only watch where the focus is, so the field can be measured again once
@@ -813,15 +909,25 @@ export function Composer({
               ref={input}
               // A textarea cannot be a combobox (axe, issue #627): it stays a textbox that names
               // the open list and its highlighted row, and the status line above counts the rows.
-              aria-controls={pickerOpen ? pickerId : slash.open ? commandListId : undefined}
+              aria-controls={
+                pickerOpen
+                  ? pickerId
+                  : emojiOpen
+                    ? emojiListId
+                    : slash.open
+                      ? commandListId
+                      : undefined
+              }
               aria-activedescendant={
                 pickerOpen
                   ? optionId(pickerId, activeIndex)
-                  : slash.open
-                    ? commandOptionId(commandListId, slash.active)
-                    : undefined
+                  : emojiOpen
+                    ? optionId(emojiListId, emojiActive)
+                    : slash.open
+                      ? commandOptionId(commandListId, slash.active)
+                      : undefined
               }
-              aria-autocomplete={pickerOpen || slash.open ? "list" : undefined}
+              aria-autocomplete={pickerOpen || emojiOpen || slash.open ? "list" : undefined}
               className="chat-composer__input"
               rows={1}
               aria-label={label}
@@ -829,9 +935,29 @@ export function Composer({
               placeholder={placeholder}
               value={composer.text}
               onChange={(event) => {
+                setActive(0);
+                // A complete `:shortcode:` becomes its emoji at once (spec 27 FR-27.18).
+                const done = completeShortcode(
+                  event.target.value,
+                  event.target.selectionStart,
+                  tone,
+                );
+                if (done !== null) {
+                  pendingSelection.current = {
+                    text: done.text,
+                    selectionStart: done.caret,
+                    selectionEnd: done.caret,
+                  };
+                  setCaret(done.caret);
+                  composer.setText(done.text);
+                  const emoji = [
+                    ...new Intl.Segmenter().segment(done.text.slice(0, done.caret)),
+                  ].at(-1)?.segment;
+                  if (emoji) recordEmojiUse(emoji, false);
+                  return;
+                }
                 composer.setText(event.target.value);
                 setCaret(event.target.selectionStart);
-                setActive(0);
               }}
               onSelect={(event) => {
                 setCaret(event.currentTarget.selectionStart);
@@ -897,6 +1023,15 @@ export function Composer({
                   onSend={composer.sendLink}
                   disabled={disabled}
                   linkPreviews={linkPreviews}
+                />
+                <EmojiButton
+                  disabled={disabled}
+                  onInsert={(emoji, keepOpen) => {
+                    const element = input.current;
+                    if (element === null) return;
+                    placeEmoji(emoji, element.selectionStart, element.selectionEnd, keepOpen);
+                  }}
+                  onClosed={() => input.current?.focus()}
                 />
                 <input
                   ref={fileInput}

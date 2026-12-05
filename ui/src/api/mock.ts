@@ -32,6 +32,8 @@ import type {
 import { parseMumbleLink } from "../features/chat/mumbleLink";
 import type {
   AcceptedConversation,
+  EmojiUsage,
+  Reaction,
   ContextAction,
   ContextActionResult,
   ContextActionTarget,
@@ -569,6 +571,7 @@ const DEFAULT_SETTINGS: Settings = {
   recordingFolder: null,
   recordingAskBeforeStart: true,
   recordingNoticeConfirmed: false,
+  emojiSkinTone: 0,
 };
 
 /** Fictional titles and covers for the demo party's videos (issue #163). */
@@ -1130,6 +1133,7 @@ function demoHistory(): ChatMessage[] {
     quoteKeys: [],
     pending: null,
     reported: null,
+    reactions: [],
     file: null,
   }));
 }
@@ -1892,6 +1896,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       quoteKeys: [],
       pending: null,
       reported: null,
+      reactions: [],
       file: null,
     };
     store(message);
@@ -2333,6 +2338,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   let cachedTempKib = 352;
   // GIF favorites, most recently used first.
   let gifFavorites: string[] = [];
+  let emojiUsage: EmojiUsage[] = [];
   let nextChipId = 1;
   /** Originals kept by `fullImageKeep`, by reference. */
   const fullImages = new Map<string, string>();
@@ -2654,6 +2660,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       quoteKeys: [],
       pending: null,
       reported: null,
+      reactions: [],
       file: null,
     };
     store(message);
@@ -2702,6 +2709,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       quoteKeys: [],
       pending: null,
       reported: null,
+      reactions: [],
       file: null,
       ...change,
     });
@@ -2830,6 +2838,47 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     return message.quoteKeys.includes(key)
       ? message.quoteKeys
       : [...message.quoteKeys, key].slice(-8);
+  }
+
+  /** The own reaction (spec 27): one emoji, up to 20 per message and 10 per person. */
+  function messageReact(
+    serverId: number,
+    messageId: string,
+    emoji: string,
+    add: boolean,
+  ): Reaction[] {
+    const message = findStoredMessage(messageId);
+    if (message.deletedAt !== null) fail("invalidInput", "the message is deleted");
+    if (emoji.trim() === "" || [...new Intl.Segmenter().segment(emoji)].length !== 1) {
+      fail("invalidInput", "a reaction is exactly one emoji");
+    }
+    const others = message.reactions.filter((r) => r.emoji !== emoji);
+    const chip = message.reactions.find((r) => r.emoji === emoji);
+    if (add && !chip?.own) {
+      if (chip === undefined && message.reactions.length >= 20) {
+        fail("invalidInput", "this message already has 20 different reactions");
+      }
+      if (message.reactions.filter((r) => r.own).length >= 10) {
+        fail("invalidInput", "up to 10 different reactions on one message");
+      }
+    }
+    const reactors = (chip?.reactors ?? []).filter((r) => !r.own);
+    const next: Reaction = {
+      emoji,
+      count: reactors.length + (add ? 1 : 0),
+      own: add,
+      reactors: add ? [{ name: selfUser().name, own: true }, ...reactors] : reactors,
+      reporters: chip?.reporters ?? [],
+    };
+    const reactions =
+      next.count === 0
+        ? others
+        : chip === undefined
+          ? [...message.reactions, next]
+          : message.reactions.map((r) => (r.emoji === emoji ? next : r));
+    changeMessage(serverId, { ...message, reactions }, false);
+    emit("reactionsChanged", { serverId, messageId, reactions });
+    return reactions;
   }
 
   function editMessage(
@@ -4021,6 +4070,8 @@ export function createMockApi(options: MockOptions = {}): MockApi {
           : { kind: "private", certHash: user.certHash };
       return Promise.resolve(sendMessage(conversation, html));
     },
+    messageReact: (serverId, messageId, emoji, add) =>
+      Promise.resolve(messageReact(serverId, messageId, emoji, add)),
     editMessage: (serverId, messageId, html, quoteSnippet) =>
       Promise.resolve(editMessage(serverId, messageId, html, quoteSnippet)),
     deleteMessage: (serverId, messageId, quoteSnippet) =>
@@ -4262,6 +4313,18 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       }
       return Promise.resolve(null);
     },
+    emojiUsage: () => Promise.resolve([...emojiUsage]),
+    emojiUse: (emoji, reaction) => {
+      const old = emojiUsage.find((u) => u.emoji === emoji);
+      const next: EmojiUsage = {
+        emoji,
+        textUses: (old?.textUses ?? 0) + (reaction ? 0 : 1),
+        reactionUses: (old?.reactionUses ?? 0) + (reaction ? 1 : 0),
+        lastUsedAt: Date.now(),
+      };
+      emojiUsage = [next, ...emojiUsage.filter((u) => u.emoji !== emoji)].slice(0, 200);
+      return Promise.resolve(null);
+    },
     gifFavorites: () => Promise.resolve([...gifFavorites]),
     gifFavoriteAdd: (url) => {
       if (!/^https?:\/\//i.test(url)) fail("invalidInput", "favorites need an http(s) link");
@@ -4405,6 +4468,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         quoteKeys: [],
         pending: null,
         reported: null,
+        reactions: [],
         file: null,
       }));
       messages.sort((a, b) => Date.parse(a.sentAt) - Date.parse(b.sentAt));
@@ -5897,6 +5961,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
           quoteKeys: [],
           pending: null,
           reported: null,
+          reactions: [],
           file: null,
         })),
         receivedAt: new Date().toISOString(),
@@ -5928,6 +5993,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
         quoteKeys: [],
         pending: null,
         reported: null,
+        reactions: [],
         file: file ?? null,
       };
       if (blocked && conversation.kind !== "channel") return message;

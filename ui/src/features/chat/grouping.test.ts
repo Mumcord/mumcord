@@ -20,6 +20,7 @@ function message(sender: string, sentAt: Date, patch: Partial<ChatMessage> = {})
     quoteKeys: [],
     pending: null,
     reported: null,
+    reactions: [],
     file: null,
     ...patch,
   };

@@ -187,6 +187,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             chat::send_channel_message,
             chat::send_private_message,
             chat::edit_message,
+            chat::message_react,
             chat::delete_message,
             chat::message_change_retry,
             chat::message_change_discard,
@@ -236,6 +237,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             links::preview_dismiss,
             links::embed_player_open,
             links::embed_player_close,
+            links::emoji_usage,
+            links::emoji_use,
             links::gif_favorites,
             links::gif_favorite_add,
             links::gif_favorite_remove,
@@ -568,6 +571,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             pm_overview::PmConversationPrefsChanged,
             chat::MessageReceived,
             chat::MessageChanged,
+            chat::ReactionsChanged,
             history::HistorySynced,
             history::HistorySyncStatus,
             history::HistoryImageStatus,
@@ -1267,6 +1271,16 @@ fn emit_engine_event(
         EngineEvent::MessageChanged { server_id, change } => chat::MessageChanged {
             server_id: commands::types::to_api_server_id(server_id),
             change: change.into(),
+        }
+        .emit(app),
+        EngineEvent::ReactionsChanged {
+            server_id,
+            message_id,
+            reactions,
+        } => chat::ReactionsChanged {
+            server_id: commands::types::to_api_server_id(server_id),
+            message_id,
+            reactions: reactions.into_iter().map(Into::into).collect(),
         }
         .emit(app),
         EngineEvent::UnreadChanged(unread) => follow::UnreadChanged {

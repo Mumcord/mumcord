@@ -47,6 +47,7 @@ function message(id: string, overrides: Partial<ChatMessage> = {}): ChatMessage 
     quoteKeys: [],
     pending: null,
     reported: null,
+    reactions: [],
     file: null,
     ...overrides,
   };

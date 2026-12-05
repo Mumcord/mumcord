@@ -106,6 +106,13 @@ impl Engine {
                 tracing::warn!(error = %e, "pruning the history sync changes failed");
             }
         }
+        // Removed reactions and those whose message never arrived go after 90 days
+        // (spec 27 section 7).
+        let pruned =
+            lock(&self.store_handle()).prune_reactions(now_millis(), crate::react::PARTNER_WAIT_MS);
+        if let Err(e) = pruned {
+            tracing::warn!(error = %e, "pruning reactions failed");
+        }
     }
 
     /// "Clear now": deletes all cached link previews, thumbnails and images; returns the

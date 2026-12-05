@@ -109,6 +109,10 @@ impl Engine {
         &self.inner.message_changes
     }
 
+    pub(crate) fn reactions(&self) -> &crate::react::Reactions {
+        &self.inner.reactions
+    }
+
     pub(crate) fn blocked_state(&self) -> &crate::blocking::BlockList {
         &self.inner.blocked
     }

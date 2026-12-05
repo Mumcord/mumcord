@@ -53,6 +53,84 @@ pub struct ChatMessage {
     /// A change another person's history passed on that the author's Mumcord has not
     /// confirmed yet (spec 21 FR-21.19); `null` otherwise.
     pub reported: Option<ReportedChange>,
+    /// The reaction chips under the message (spec 27), in the order to show them; empty for a
+    /// deleted or hidden message.
+    pub reactions: Vec<Reaction>,
+}
+
+/// One reaction chip: an emoji and who reacted with it (spec 27 section 5.3, 5.4).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct Reaction {
+    /// The fully-qualified emoji.
+    pub emoji: String,
+    pub count: u32,
+    /// Whether the user's own reaction is among them: tint the chip.
+    pub own: bool,
+    /// Who reacted: the user first (show "You"), then the others in the order they reacted.
+    /// Names are plain text from the server.
+    pub reactors: Vec<Reactor>,
+    /// Holders whose history some of these reactions came from; show "Some reactions are
+    /// from ‹first›'s history." when not empty.
+    pub reporters: Vec<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct Reactor {
+    pub name: String,
+    pub own: bool,
+}
+
+impl From<mumcord_engine::react::ReactionView> for Reaction {
+    fn from(v: mumcord_engine::react::ReactionView) -> Self {
+        Self {
+            emoji: v.emoji,
+            count: v.count,
+            own: v.own,
+            reactors: v
+                .reactors
+                .into_iter()
+                .map(|r| Reactor {
+                    name: r.name,
+                    own: r.own,
+                })
+                .collect(),
+            reporters: v.reporters,
+        }
+    }
+}
+
+/// The reactions on a stored message changed (spec 27): replace its chips in every list that
+/// shows it. Never notify, sound, count as unread or announce it (FR-27.59).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type, Event)]
+#[serde(rename_all = "camelCase")]
+pub struct ReactionsChanged {
+    pub server_id: ServerId,
+    pub message_id: String,
+    pub reactions: Vec<Reaction>,
+}
+
+/// Adds (`add` true) or removes the user's reaction `emoji` on a stored message (spec 27).
+/// It shows at once; other Mumcord clients get the final state a second after the last click.
+/// Returns the message's chips. Fails with `notConnected` while the server is not connected,
+/// `notFound` for an unknown message or one that was not stored (`tmp-` id), and
+/// `invalidInput` for a deleted message, anything that is not one emoji, and a reaction over
+/// the limits (20 different emoji per message, 10 per person).
+#[tauri::command]
+#[specta::specta]
+pub async fn message_react(
+    engine: State<'_, Engine>,
+    server_id: ServerId,
+    message_id: String,
+    emoji: String,
+    add: bool,
+) -> ApiResult<Vec<Reaction>> {
+    Ok(engine
+        .message_react(to_engine_server_id(server_id), &message_id, &emoji, add)?
+        .into_iter()
+        .map(Into::into)
+        .collect())
 }
 
 /// What a change passed on by someone else's history did (spec 21 FR-21.19).
@@ -368,6 +446,7 @@ impl From<ChatMessageView> for ChatMessage {
             quote_keys: v.quote_keys,
             pending: v.pending.map(Into::into),
             reported: v.reported.map(Into::into),
+            reactions: v.reactions.into_iter().map(Into::into).collect(),
         }
     }
 }

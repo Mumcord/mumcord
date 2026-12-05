@@ -332,6 +332,15 @@ export const commands = {
 	 */
 	editMessage: (serverId: number, messageId: string, html: string, quoteSnippet: string | null, options?: InvokeOptions) => typedError<MessageChange, ApiError>(__TAURI_INVOKE("edit_message", { serverId, messageId, html, quoteSnippet }, options)),
 	/**
+	 *  Adds (`add` true) or removes the user's reaction `emoji` on a stored message (spec 27).
+	 *  It shows at once; other Mumcord clients get the final state a second after the last click.
+	 *  Returns the message's chips. Fails with `notConnected` while the server is not connected,
+	 *  `notFound` for an unknown message or one that was not stored (`tmp-` id), and
+	 *  `invalidInput` for a deleted message, anything that is not one emoji, and a reaction over
+	 *  the limits (20 different emoji per message, 10 per person).
+	 */
+	messageReact: (serverId: number, messageId: string, emoji: string, add: boolean, options?: InvokeOptions) => typedError<Reaction[], ApiError>(__TAURI_INVOKE("message_react", { serverId, messageId, emoji, add }, options)),
+	/**
 	 *  Deletes an own message (spec 21), at any time: its text, pictures and file card are erased
 	 *  here at once and the placeholder stays. `quote_snippet` is the quote text a reply to the
 	 *  message carries, or `null`. Works on stored messages also while the server is not
@@ -571,6 +580,10 @@ export const commands = {
 	embedPlayerOpen: (options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("embed_player_open", undefined, options)),
 	/**  The inline player of a chat card closed; the server stops once nothing plays. */
 	embedPlayerClose: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("embed_player_close", undefined, options)),
+	/**  The emoji the person used, most recently used first. Local only, never synced. */
+	emojiUsage: (options?: InvokeOptions) => typedError<EmojiUsage[], ApiError>(__TAURI_INVOKE("emoji_usage", undefined, options)),
+	/**  Counts one use of an emoji (base form without skin tone) in text or as a reaction. */
+	emojiUse: (emoji: string, reaction: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("emoji_use", { emoji, reaction }, options)),
 	/**  Links of the saved GIF favorites, most recently used first. */
 	gifFavorites: (options?: InvokeOptions) => typedError<string[], ApiError>(__TAURI_INVOKE("gif_favorites", undefined, options)),
 	/**  Saves an http(s) image link as a favorite (at most 200; the least recently used go first). */
@@ -1744,6 +1757,7 @@ export const events = {
 	positionalSendingChanged: makeEvent<PositionalSendingChanged, PositionalSendingChanged>("positional-sending-changed"),
 	positionalStatusChanged: makeEvent<PositionalStatusChanged, PositionalStatusChanged>("positional-status-changed"),
 	positionalViewerUpdated: makeEvent<PositionalViewerUpdated, PositionalViewerUpdated>("positional-viewer-updated"),
+	reactionsChanged: makeEvent<ReactionsChanged, ReactionsChanged>("reactions-changed"),
 	readAloudChanged: makeEvent<ReadAloudChanged, ReadAloudChanged>("read-aloud-changed"),
 	recordingChanged: makeEvent<RecordingChanged, RecordingChanged>("recording-changed"),
 	recordingSaved: makeEvent<RecordingSaved, RecordingSaved>("recording-saved"),
@@ -2615,6 +2629,11 @@ export type ChatMessage = {
 	 *  confirmed yet (spec 21 FR-21.19); `null` otherwise.
 	 */
 	reported: ReportedChange | null,
+	/**
+	 *  The reaction chips under the message (spec 27), in the order to show them; empty for a
+	 *  deleted or hidden message.
+	 */
+	reactions: Reaction[],
 };
 
 /**  Why a chip could not be shared. */
@@ -2865,6 +2884,14 @@ export type Effect =
 "gameOff" | 
 /**  On the blocklist and not confirmed. */
 "blocked";
+
+/**  One remembered emoji (spec 27 FR-27.10, FR-27.24). */
+export type EmojiUsage = {
+	emoji: string,
+	textUses: number,
+	reactionUses: number,
+	lastUsedAt: number | null,
+};
 
 /**  What Settings → Screen sharing shows about the encoders (FR-7.60). */
 export type EncoderStatus = {
@@ -5605,6 +5632,40 @@ export type QuoteRef = {
 	snippet: string,
 };
 
+/**  One reaction chip: an emoji and who reacted with it (spec 27 section 5.3, 5.4). */
+export type Reaction = {
+	/**  The fully-qualified emoji. */
+	emoji: string,
+	count: number,
+	/**  Whether the user's own reaction is among them: tint the chip. */
+	own: boolean,
+	/**
+	 *  Who reacted: the user first (show "You"), then the others in the order they reacted.
+	 *  Names are plain text from the server.
+	 */
+	reactors: Reactor[],
+	/**
+	 *  Holders whose history some of these reactions came from; show "Some reactions are
+	 *  from ‹first›'s history." when not empty.
+	 */
+	reporters: string[],
+};
+
+/**
+ *  The reactions on a stored message changed (spec 27): replace its chips in every list that
+ *  shows it. Never notify, sound, count as unread or announce it (FR-27.59).
+ */
+export type ReactionsChanged = {
+	serverId: number,
+	messageId: string,
+	reactions: Reaction[],
+};
+
+export type Reactor = {
+	name: string,
+	own: boolean,
+};
+
 /**  Whether the system can speak (section 5.4). */
 export type ReadAloudAvailability = 
 /**  Not checked yet. */
@@ -6561,6 +6622,8 @@ export type Settings = {
 	recordingAskBeforeStart: boolean,
 	/**  The one-time consent notice was confirmed (FR-26.33). */
 	recordingNoticeConfirmed: boolean,
+	/**  Emoji skin tone, 0 none or 1 … 5 (spec 27 FR-27.11). */
+	emojiSkinTone: number,
 };
 
 /**  The setup style chosen in the setup wizard (issue #159): one of the three presets or Custom. */

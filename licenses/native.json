@@ -261,6 +261,44 @@
         "the Ubuntu 24.04 build host."
       ],
       "texts": ["licenses/webkit.txt", "licenses/lgpl-2.1.txt"]
+    },
+    {
+      "name": "Noto Emoji pictures",
+      "version": "@noto-emoji",
+      "license": "Apache-2.0 AND OFL-1.1",
+      "repository": "https://github.com/googlefonts/noto-emoji",
+      "description": [
+        "The colour emoji pictures shown in the chat (picker, suggestions, reactions and message",
+        "text), converted from the project's 72-pixel PNG files to lossless WebP by",
+        "scripts/build-emoji-data.mjs and committed under assets/emoji/img. The project names",
+        "Apache-2.0 for its image resources; its top-level licence file carries the OFL-1.1 text,",
+        "so both texts follow."
+      ],
+      "texts": ["licenses/apache-2.0.txt", "licenses/noto-emoji-ofl.txt"]
+    },
+    {
+      "name": "Noto Emoji waved region flags",
+      "version": "@noto-emoji",
+      "license": "LicenseRef-public-domain",
+      "repository": "https://github.com/googlefonts/noto-emoji/tree/main/third_party/region-flags",
+      "description": [
+        "The country and region flag drawings of the Noto Emoji project, rendered to 72-pixel",
+        "pictures by scripts/build-emoji-data.mjs and committed under assets/emoji/img."
+      ],
+      "texts": ["licenses/noto-region-flags.txt"]
+    },
+    {
+      "name": "Unicode CLDR emoji annotations and Unicode emoji data",
+      "version": "@unicode-emoji",
+      "license": "Unicode-3.0",
+      "repository": "https://github.com/unicode-org/cldr-json",
+      "description": [
+        "The emoji names and search keywords in every language (CLDR annotations and derived",
+        "annotations) and the emoji list with its order and categories (emoji-test.txt of the",
+        "Unicode emoji data), reduced by scripts/build-emoji-data.mjs and committed under",
+        "assets/emoji."
+      ],
+      "texts": ["licenses/unicode-3.0.txt"]
     }
   ]
 }

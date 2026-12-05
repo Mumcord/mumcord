@@ -17,6 +17,7 @@ import {
   type HistorySyncStatus,
   type MessageChange,
   type MumcordApi,
+  type Reaction,
   type Unsubscribe,
 } from "../../api";
 import { shownServerId, useShownServerId } from "../channels/serverStore";
@@ -305,6 +306,11 @@ function bind(api: MumcordApi): void {
     api.on("messageChanged", ({ serverId, change }) => {
       applyMessageChange(serverId, change);
     }),
+    // Like a change, a reaction is never a new message: no notification, no unread count, no
+    // read-aloud, no announcement (spec 27 FR-27.59).
+    api.on("reactionsChanged", ({ serverId, messageId, reactions }) => {
+      applyReactions(serverId, messageId, reactions);
+    }),
     api.on("historySynced", ({ serverId, channelId, messages }) => {
       insertSynced(serverId, channelId, messages);
     }),
@@ -413,6 +419,33 @@ export function applyMessageChange(serverId: number, change: MessageChange): voi
       reported: change.reported,
       file: change.deletedAt === null ? message.file : null,
     };
+    next ??= new Map(logs);
+    next.set(key, { ...log, messages });
+  }
+  if (next === undefined) return;
+  logs = next;
+  notify();
+}
+
+/**
+ * Replaces the reaction chips of the message with `messageId` in every loaded conversation of
+ * `serverId` (spec 27): from the `reactionsChanged` event and from the own reaction command.
+ */
+export function applyReactions(
+  serverId: number,
+  messageId: string,
+  reactions: readonly Reaction[],
+): void {
+  ensureBound();
+  const prefix = serverPrefix(serverId);
+  let next: Map<string, ConversationLog> | undefined;
+  for (const [key, log] of logs) {
+    if (!key.startsWith(prefix)) continue;
+    const index = log.messages.findIndex((m) => m.id === messageId);
+    const message = log.messages[index];
+    if (message === undefined) continue;
+    const messages = [...log.messages];
+    messages[index] = { ...message, reactions: [...reactions] };
     next ??= new Map(logs);
     next.set(key, { ...log, messages });
   }
@@ -549,6 +582,7 @@ export function addOutgoing(
       quoteKeys: [],
       pending: null,
       reported: null,
+      reactions: [],
       file: null,
     },
     error: null,

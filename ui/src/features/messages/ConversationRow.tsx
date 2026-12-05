@@ -4,6 +4,7 @@ import { Avatar } from "../members/Avatar";
 import { initials } from "../servers/format";
 import { BELL_OFF_ICON, PIN_ICON, Icon } from "./icons";
 import type { Row } from "./overviewModel";
+import { EmojiText } from "../emoji/EmojiText";
 
 export interface ConversationRowProps {
   row: Row;
@@ -97,7 +98,9 @@ export function ConversationRow({
           <span className="pm-row__time">{time}</span>
         </span>
         <span className="pm-row__bottom">
-          <span className="pm-row__preview">{preview}</span>
+          <span className="pm-row__preview">
+            <EmojiText text={preview} />
+          </span>
           {row.unread > 0 && <span className="pm-row__count">{unread}</span>}
         </span>
       </span>

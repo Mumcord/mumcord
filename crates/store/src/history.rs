@@ -315,13 +315,26 @@ impl Store {
     pub fn delete_messages_before(&self, cutoff: UnixMillis) -> Result<usize> {
         self.flush_pending()?;
         // Foreign keys cascade to `dismissed_preview`; `sent_at` is indexed.
-        Ok(self.conn.execute(
-            "DELETE FROM chat_message
+        Ok(self
+            .conn
+            .execute(
+                "DELETE FROM chat_message
              WHERE sent_at < ?1
                AND NOT (conversation_kind = 'private'
                         AND conversation_key IN (SELECT cert_hash FROM friend))",
-            [cutoff],
-        )?)
+                [cutoff],
+            )
+            .and_then(|deleted| {
+                // Their reactions go with them (FR-27.62).
+                self.conn.execute(
+                    "DELETE FROM chat_reaction
+                 WHERE sent_at < ?1
+                   AND NOT (conversation_kind = 'private'
+                            AND conversation_key IN (SELECT cert_hash FROM friend))",
+                    [cutoff],
+                )?;
+                Ok(deleted)
+            })?)
     }
 
     /// "Clear history" for one channel or private chat (a friend's chat on all servers, as it
@@ -335,12 +348,16 @@ impl Store {
         self.flush_pending()?;
         let (kind, key) = conversation.parts();
         let scope = self.history_scope(server, conversation)?;
-        self.conn.execute(
-            "DELETE FROM chat_message
-             WHERE (?1 IS NULL OR server_id = ?1) AND conversation_kind = ?2
-               AND conversation_key = ?3",
-            params![scope, kind, key],
-        )?;
+        for table in ["chat_message", "chat_reaction"] {
+            self.conn.execute(
+                &format!(
+                    "DELETE FROM {table}
+                     WHERE (?1 IS NULL OR server_id = ?1) AND conversation_kind = ?2
+                       AND conversation_key = ?3"
+                ),
+                params![scope, kind, key],
+            )?;
+        }
         if let Conversation::Channel(path) = conversation {
             self.mark_cleared(Some(server), Some(path), at)?;
             self.clear_tombstones(Some(server), Some(path))?;
@@ -353,6 +370,8 @@ impl Store {
         self.flush_pending()?;
         self.conn
             .execute("DELETE FROM chat_message WHERE server_id = ?1", [server])?;
+        self.conn
+            .execute("DELETE FROM chat_reaction WHERE server_id = ?1", [server])?;
         self.clear_tombstones(Some(server), None)?;
         self.mark_cleared(Some(server), None, at)
     }
@@ -361,6 +380,7 @@ impl Store {
     pub fn clear_all_history(&self, at: UnixMillis) -> Result<()> {
         self.flush_pending()?;
         self.conn.execute("DELETE FROM chat_message", [])?;
+        self.conn.execute("DELETE FROM chat_reaction", [])?;
         self.clear_tombstones(None, None)?;
         self.mark_cleared(None, None, at)?;
         // Deleted chat contents must not linger in free pages of the file.

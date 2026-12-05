@@ -89,6 +89,7 @@ function message(body: string, dismissedPreviews: string[] = []): ChatMessage {
     quoteKeys: [],
     pending: null,
     reported: null,
+    reactions: [],
     file: null,
   };
 }

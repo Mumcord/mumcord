@@ -524,5 +524,51 @@
     "waitingMore": "À espera de ser lida · mais {{number}} na fila",
     "skipped": "Saltada",
     "stopped": "Leitura parada"
+  },
+  "emoji": {
+    "button": "Emoji",
+    "search": "Pesquisar emoji",
+    "categoriesLabel": "Categorias de emoji",
+    "categories": {
+      "recent": "Usados recentemente",
+      "smileys": "Smileys e emoções",
+      "people": "Pessoas e corpo",
+      "animals": "Animais e natureza",
+      "food": "Comida e bebida",
+      "activities": "Atividades",
+      "travel": "Viagens e lugares",
+      "objects": "Objetos",
+      "symbols": "Símbolos",
+      "flags": "Bandeiras"
+    },
+    "searchResults": "Resultados da pesquisa",
+    "noResults": "Nenhum emoji encontrado",
+    "found": "Emoji encontrados: {{count}}",
+    "skinTone": "Tom de pele",
+    "noSkinTone": "Sem tom de pele",
+    "suggestHeading": "Emoji correspondentes a {{query}}",
+    "suggestKeys": "↑↓ escolher · Tab ou Enter inserir · Esc fechar"
+  },
+  "reactions": {
+    "react": "Adicionar reação",
+    "quickRow": "Reações rápidas",
+    "more": "Mais reações",
+    "view": "Ver reações",
+    "dialogTitle": "Reações",
+    "you": "Você",
+    "andMore": "e mais {{count}}",
+    "fromHistory": "Algumas reações vêm do histórico de {{name}}.",
+    "fromHistoryMany": "Algumas reações vêm do histórico de {{name}} e de outros.",
+    "notConnected": "Você não está conectado.",
+    "messageFull": "Esta mensagem já tem 20 reações diferentes.",
+    "personFull": "Você pode usar até 10 reações diferentes numa mensagem.",
+    "chipAdd": "{{name}}: {{count}}. Ative para adicionar sua reação.",
+    "chipRemove": "{{name}}: {{count}}, incluindo você. Ative para remover sua reação.",
+    "group": "Reações: {{list}}",
+    "showMore": "Mostrar mais reações ({{count}})",
+    "showFewer": "Mostrar menos",
+    "added": "Reação adicionada",
+    "removed": "Reação removida",
+    "failed": "Não foi possível salvar a reação."
   }
 }

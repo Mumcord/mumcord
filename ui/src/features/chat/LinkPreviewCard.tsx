@@ -41,6 +41,7 @@ import { appPageIsWebPage } from "./embedWindow";
 import "../media/mediaOverlay.css";
 import { PagePlayer } from "./PagePlayer";
 import { WatchTogetherButton } from "../watchparty";
+import { EmojiText } from "../emoji/EmojiText";
 
 interface LinkPreviewsProps {
   /** The message the cards belong to; dismissals are remembered per message. */
@@ -218,7 +219,9 @@ function PageCard({ preview, tabIndex, onDismiss }: PageCardProps) {
     <article className="link-card" aria-label={t("preview.card", { title })}>
       <div className="link-card__text">
         {preview.siteName !== null && <p className="link-card__site">{preview.siteName}</p>}
-        <p className="link-card__title">{title}</p>
+        <p className="link-card__title">
+          <EmojiText text={title} />
+        </p>
         {preview.description !== null && (
           <p className="link-card__description">{preview.description}</p>
         )}
@@ -327,7 +330,9 @@ function VideoCard({ preview, video, tabIndex, onDismiss, onCopy }: VideoCardPro
     >
       <div className="link-card__text">
         <p className="link-card__site">{site}</p>
-        <p className="link-card__title">{title}</p>
+        <p className="link-card__title">
+          <EmojiText text={title} />
+        </p>
         {video.channel !== null && <p className="link-card__description">{video.channel}</p>}
       </div>
       <div

@@ -893,6 +893,7 @@ mod tests {
             quote_keys: Vec::new(),
             pending: None,
             reported: None,
+            reactions: Vec::new(),
         };
         let alex = Person::of(4, Some("aa"));
         let mut server = Requests::default();

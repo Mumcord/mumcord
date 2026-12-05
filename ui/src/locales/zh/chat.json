@@ -506,5 +506,51 @@
     "waitingMore": "等待朗读 · 队列中还有 {{number}} 条",
     "skipped": "已跳过",
     "stopped": "朗读已停止"
+  },
+  "emoji": {
+    "button": "表情符号",
+    "search": "搜索表情符号",
+    "categoriesLabel": "表情符号类别",
+    "categories": {
+      "recent": "最近使用",
+      "smileys": "笑脸和情感",
+      "people": "人物和身体",
+      "animals": "动物和自然",
+      "food": "食物和饮料",
+      "activities": "活动",
+      "travel": "旅行和地点",
+      "objects": "物品",
+      "symbols": "符号",
+      "flags": "旗帜"
+    },
+    "searchResults": "搜索结果",
+    "noResults": "未找到表情符号",
+    "found": "找到的表情符号：{{count}}",
+    "skinTone": "肤色",
+    "noSkinTone": "无肤色",
+    "suggestHeading": "匹配 {{query}} 的表情符号",
+    "suggestKeys": "↑↓ 选择 · Tab 或 Enter 插入 · Esc 关闭"
+  },
+  "reactions": {
+    "react": "添加回应",
+    "quickRow": "快速回应",
+    "more": "更多回应",
+    "view": "查看回应",
+    "dialogTitle": "回应",
+    "you": "你",
+    "andMore": "以及另外 {{count}} 人",
+    "fromHistory": "部分回应来自 {{name}} 的历史记录。",
+    "fromHistoryMany": "部分回应来自 {{name}} 和其他人的历史记录。",
+    "notConnected": "你未连接。",
+    "messageFull": "此消息已有 20 种不同的回应。",
+    "personFull": "每条消息最多可以使用 10 种不同的回应。",
+    "chipAdd": "{{name}}：{{count}}。激活以添加你的回应。",
+    "chipRemove": "{{name}}：{{count}}，包括你。激活以移除你的回应。",
+    "group": "回应：{{list}}",
+    "showMore": "显示更多回应（{{count}}）",
+    "showFewer": "收起",
+    "added": "已添加回应",
+    "removed": "已移除回应",
+    "failed": "无法保存回应。"
   }
 }

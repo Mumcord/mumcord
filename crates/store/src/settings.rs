@@ -1091,6 +1091,9 @@ pub struct Settings {
     pub recording_ask_before_start: bool,
     /// The one-time consent notice was confirmed with "I understand" (FR-26.33).
     pub recording_notice_confirmed: bool,
+    /// Skin tone applied to emoji that support one: 0 none, 1 … 5 the Fitzpatrick tones
+    /// (spec 27 FR-27.11). Never sent anywhere.
+    pub emoji_skin_tone: u8,
 }
 
 /// What a call recording writes (spec 26).
@@ -1418,6 +1421,7 @@ impl Default for Settings {
             recording_folder: None,
             recording_ask_before_start: true,
             recording_notice_confirmed: false,
+            emoji_skin_tone: 0,
         }
     }
 }

@@ -985,7 +985,9 @@ mod tests {
             .expect("delete private");
         let handle = f.engine.store_handle();
         let store = lock(&handle);
-        let (logged, _) = store.changes_from(f.server, "Lobby", 0, 10).expect("log");
+        let (logged, _) = store
+            .changes_from(f.server, "Lobby", 0, 10, false)
+            .expect("log");
         assert_eq!(logged.len(), 1, "private chats are never logged");
         assert_eq!(logged[0].kind, mumcord_store::ChangeKind::Delete);
         assert_eq!(logged[0].by_cert, OWN);

@@ -542,5 +542,51 @@
     "waitingMore": "Qed jistenna biex jinqara · {{number}} oħra fil-kju",
     "skipped": "Maqbuż",
     "stopped": "Il-qari twaqqaf"
+  },
+  "emoji": {
+    "button": "Emoji",
+    "search": "Fittex emoji",
+    "categoriesLabel": "Kategoriji tal-emoji",
+    "categories": {
+      "recent": "Użati riċentement",
+      "smileys": "Smileys u emozzjonijiet",
+      "people": "Nies u ġisem",
+      "animals": "Annimali u natura",
+      "food": "Ikel u xorb",
+      "activities": "Attivitajiet",
+      "travel": "Vjaġġar u postijiet",
+      "objects": "Oġġetti",
+      "symbols": "Simboli",
+      "flags": "Bnadar"
+    },
+    "searchResults": "Riżultati tat-tfittxija",
+    "noResults": "Ma nstab l-ebda emoji",
+    "found": "Emoji misjuba: {{count}}",
+    "skinTone": "Kulur tal-ġilda",
+    "noSkinTone": "L-ebda kulur tal-ġilda",
+    "suggestHeading": "Emoji li jaqblu ma’ {{query}}",
+    "suggestKeys": "↑↓ agħżel · Tab jew Enter daħħal · Esc agħlaq"
+  },
+  "reactions": {
+    "react": "Żid reazzjoni",
+    "quickRow": "Reazzjonijiet malajr",
+    "more": "Aktar reazzjonijiet",
+    "view": "Ara r-reazzjonijiet",
+    "dialogTitle": "Reazzjonijiet",
+    "you": "Int",
+    "andMore": "u {{count}} oħra",
+    "fromHistory": "Xi reazzjonijiet ġejjin mill-istorja ta' {{name}}.",
+    "fromHistoryMany": "Xi reazzjonijiet ġejjin mill-istorja ta' {{name}} u oħrajn.",
+    "notConnected": "M'intix konness.",
+    "messageFull": "Dan il-messaġġ diġà għandu 20 reazzjoni differenti.",
+    "personFull": "Tista' tuża sa 10 reazzjonijiet differenti fuq messaġġ wieħed.",
+    "chipAdd": "{{name}}: {{count}}. Attiva biex iżżid ir-reazzjoni tiegħek.",
+    "chipRemove": "{{name}}: {{count}}, inkluż int. Attiva biex tneħħi r-reazzjoni tiegħek.",
+    "group": "Reazzjonijiet: {{list}}",
+    "showMore": "Uri aktar reazzjonijiet ({{count}})",
+    "showFewer": "Uri inqas",
+    "added": "Reazzjoni miżjuda",
+    "removed": "Reazzjoni mneħħija",
+    "failed": "Ir-reazzjoni ma setgħetx tiġi salvata."
   }
 }

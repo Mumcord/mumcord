@@ -233,6 +233,52 @@ fn a_holder_lists_its_changes_from_the_cursor_and_starts_over_for_an_unknown_epo
 }
 
 #[test]
+fn reaction_records_go_only_to_reacting_clients_and_only_for_readable_messages() {
+    let mut net = lobby();
+    let recent = START - 60_000;
+    let old = START - MAX_AGE_MS - 60_000;
+    let react = |emoji: &str| mumcord_store::ChangeKind::React {
+        emoji: emoji.into(),
+        added: true,
+    };
+    let deleted = log(&mut net, 1, mumcord_store::ChangeKind::Delete, recent);
+    log(&mut net, 1, react("🎉"), old);
+    let fresh = log(&mut net, 1, react("👍"), recent);
+    let Ok(Answer::Changes { next, records, .. }) = ask(&mut net, 2, 1, &changes(None)) else {
+        panic!("changes expected");
+    };
+    // The reaction to a message older than the requester may read is left out, and the
+    // cursor still moves past it.
+    assert_eq!(
+        records
+            .iter()
+            .map(|r| (r.q, r.what.clone(), r.rev))
+            .collect::<Vec<_>>(),
+        [
+            (deleted, v2::ChangeWhat::Delete, 2),
+            (
+                fresh,
+                v2::ChangeWhat::React {
+                    emoji: "👍".into(),
+                    on: true
+                },
+                0
+            ),
+        ]
+    );
+    assert_eq!(records[1].by, cert(3));
+    assert!(records[1].qk.is_empty());
+    assert_eq!(next, fresh + 1);
+
+    // A client that did not announce `react` gets no reaction records and no error.
+    net.node(1).env.no_react.insert(2);
+    let Ok(Answer::Changes { records, .. }) = ask(&mut net, 2, 1, &changes(None)) else {
+        panic!("changes expected");
+    };
+    assert_eq!(records.iter().map(|r| r.q).collect::<Vec<_>>(), [deleted]);
+}
+
+#[test]
 fn changes_follow_the_access_rules_of_a_list() {
     let mut net = Net::new(&[1, 2]);
     net.place(1, &[LOBBY]);
