@@ -574,7 +574,7 @@ jobs:
         shell: bash
         run: |
           status=0
-          for feature in positional camera-effects screen-capture mumble-import vp9 av1-decode desktop-codecs; do
+          for feature in positional camera-effects screen-capture mumble-import vp9 av1-decode desktop-codecs system-dns; do
             echo "::group::feature $feature"
             cargo clippy -p mumcord-engine --no-default-features --features "$feature" --all-targets --locked -- -D warnings || {
               echo "::error::mumcord-engine does not build cleanly with only the feature $feature"
