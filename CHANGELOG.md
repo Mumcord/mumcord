@@ -5,6 +5,7 @@
 ### Fixed
 
 - A screen share now fills the viewer in Fit mode when it is smaller than the viewer, for example a 720p share in full screen on a bigger monitor. It used to stay at its own size in the middle with black bars on all four sides; now it grows until it touches two opposite edges, so black bars only remain on one axis when the shapes differ. Fill and 1:1 are unchanged. Thanks to @timothysu for the fix
+- "Stop watching" in the screen share viewer is readable again in light themes. It showed dark text on the dark bar over the picture, so it was nearly invisible, most of all in full screen; it now has light text in every theme like the other controls on the picture. Thanks to @timothysu for the fix
 
 ## [0.11.0] - 2026-12-03
 
