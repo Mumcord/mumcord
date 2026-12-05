@@ -264,6 +264,9 @@
       "freebsd": "Na FreeBSD není k dispozici. Se sluchátky to nepotřebuješ.",
       "unsupported": "Na tomto systému zatím není k dispozici. Se sluchátky to nepotřebuješ."
     },
+    "echoReferencePermissionExplain": "macOS se teď zeptá, zda smí Mumcord nahrávat systémový zvuk. Mumcord ho používá jen k odstranění tohoto zvuku z vašeho mikrofonu.",
+    "echoReferencePermissionContinue": "Pokračovat",
+    "echoReferenceOpenSystemSettings": "Otevřít Nastavení systému",
     "autoGain": "Automatická hlasitost",
     "connecting": "Připojování",
     "connectMuted": "Ztlumit mikrofon, dokud se nepřipojím ke kanálu",

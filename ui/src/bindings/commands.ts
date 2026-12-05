@@ -730,6 +730,18 @@ export const commands = {
 	 *  itself.
 	 */
 	systemEchoReferenceStatus: (options?: InvokeOptions) => typedError<SystemEchoReferenceStatus, ApiError>(__TAURI_INVOKE("system_echo_reference_status", undefined, options)),
+	/**
+	 *  Asks macOS for the "System Audio Recording Only" permission that "Also remove other apps'
+	 *  sound" needs, so the system prompt appears now, right after the user turned the option on and
+	 *  confirmed Mumcord's explanation, and never later on connect (FR-20.16). Does nothing on other
+	 *  systems.
+	 */
+	systemEchoReferenceRequestPermission: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("system_echo_reference_request_permission", undefined, options)),
+	/**
+	 *  Opens the macOS System Settings page where the permission for "Also remove other apps'
+	 *  sound" is granted ("macOS has not allowed this yet."). Does nothing on other systems.
+	 */
+	systemEchoReferenceOpenPermissionSettings: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("system_echo_reference_open_permission_settings", undefined, options)),
 	/**  The channels of a connected server that have an audio profile. */
 	channelAudioProfiles: (serverId: number, options?: InvokeOptions) => typedError<ChannelAudioEntry[], ApiError>(__TAURI_INVOKE("channel_audio_profiles", { serverId }, options)),
 	/**

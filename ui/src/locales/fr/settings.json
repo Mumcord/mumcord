@@ -261,6 +261,9 @@
       "freebsd": "Indisponible sous FreeBSD. Avec un casque, tu n’en as pas besoin.",
       "unsupported": "Pas encore disponible sur ce système. Avec un casque, tu n’en as pas besoin."
     },
+    "echoReferencePermissionExplain": "macOS va maintenant demander si Mumcord peut enregistrer le son du système. Mumcord l'utilise uniquement pour retirer ce son de votre micro.",
+    "echoReferencePermissionContinue": "Continuer",
+    "echoReferenceOpenSystemSettings": "Ouvrir Réglages Système",
     "autoGain": "Volume automatique",
     "connecting": "Connexion",
     "connectMuted": "Se connecter micro coupé jusqu’à ce que je rejoigne un salon",

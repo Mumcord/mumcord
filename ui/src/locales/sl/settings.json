@@ -264,6 +264,9 @@
       "freebsd": "Ni na voljo v sistemu FreeBSD. S slušalkami tega ne potrebuješ.",
       "unsupported": "V tem sistemu še ni na voljo. S slušalkami tega ne potrebuješ."
     },
+    "echoReferencePermissionExplain": "macOS bo zdaj vprašal, ali sme Mumcord snemati sistemski zvok. Mumcord ga uporablja samo za odstranjevanje tega zvoka iz vašega mikrofona.",
+    "echoReferencePermissionContinue": "Nadaljuj",
+    "echoReferenceOpenSystemSettings": "Odpri Sistemske nastavitve",
     "autoGain": "Samodejna glasnost",
     "connecting": "Povezovanje",
     "connectMuted": "Poveži z utišanim mikrofonom, dokler se ne pridružim kanalu",

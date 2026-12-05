@@ -261,6 +261,9 @@
       "freebsd": "Indisponibil pe FreeBSD. Cu căști nu ai nevoie de asta.",
       "unsupported": "Încă indisponibil pe acest sistem. Cu căști nu ai nevoie de asta."
     },
+    "echoReferencePermissionExplain": "macOS va întreba acum dacă Mumcord poate înregistra sunetul sistemului. Mumcord îl folosește doar pentru a elimina acel sunet din microfonul tău.",
+    "echoReferencePermissionContinue": "Continuă",
+    "echoReferenceOpenSystemSettings": "Deschide Configurări sistem",
     "autoGain": "Volum automat",
     "connecting": "Conectare",
     "connectMuted": "Conectează-mă cu microfonul oprit până intru într-un canal",

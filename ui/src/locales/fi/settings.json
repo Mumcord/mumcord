@@ -258,6 +258,9 @@
       "freebsd": "Ei käytettävissä FreeBSD:ssä. Kuulokkeilla et tarvitse tätä.",
       "unsupported": "Ei vielä käytettävissä tässä järjestelmässä. Kuulokkeilla et tarvitse tätä."
     },
+    "echoReferencePermissionExplain": "macOS kysyy nyt, saako Mumcord tallentaa järjestelmän ääntä. Mumcord käyttää sitä vain poistaakseen sen äänen mikrofonistasi.",
+    "echoReferencePermissionContinue": "Jatka",
+    "echoReferenceOpenSystemSettings": "Avaa Järjestelmäasetukset",
     "autoGain": "Automaattinen äänenvoimakkuus",
     "connecting": "Yhdistäminen",
     "connectMuted": "Yhdistä mykistettynä, kunnes liityn kanavalle",

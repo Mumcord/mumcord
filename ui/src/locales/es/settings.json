@@ -261,6 +261,9 @@
       "freebsd": "No disponible en FreeBSD. Con auriculares no lo necesitas.",
       "unsupported": "Todavía no disponible en este sistema. Con auriculares no lo necesitas."
     },
+    "echoReferencePermissionExplain": "macOS preguntará ahora si Mumcord puede grabar el audio del sistema. Mumcord lo usa solo para quitar ese sonido de tu micrófono.",
+    "echoReferencePermissionContinue": "Continuar",
+    "echoReferenceOpenSystemSettings": "Abrir Ajustes del Sistema",
     "autoGain": "Volumen automático",
     "connecting": "Conexión",
     "connectMuted": "Conectar en silencio hasta unirme a un canal",

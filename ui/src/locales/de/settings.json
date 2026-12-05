@@ -258,6 +258,9 @@
       "freebsd": "Unter FreeBSD nicht verfügbar. Mit Kopfhörern brauchst du das nicht.",
       "unsupported": "Auf diesem System noch nicht verfügbar. Mit Kopfhörern brauchst du das nicht."
     },
+    "echoReferencePermissionExplain": "macOS fragt jetzt, ob Mumcord den Systemton aufnehmen darf. Mumcord nutzt ihn nur, um diesen Ton aus deinem Mikrofon zu entfernen.",
+    "echoReferencePermissionContinue": "Weiter",
+    "echoReferenceOpenSystemSettings": "Systemeinstellungen öffnen",
     "autoGain": "Automatische Lautstärke",
     "connecting": "Verbinden",
     "connectMuted": "Stumm verbinden, bis ich einem Kanal beitrete",

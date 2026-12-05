@@ -258,6 +258,9 @@
       "freebsd": "FreeBSD-s pole saadaval. Kõrvaklappidega pole sul seda vaja.",
       "unsupported": "Selles süsteemis pole veel saadaval. Kõrvaklappidega pole sul seda vaja."
     },
+    "echoReferencePermissionExplain": "macOS küsib nüüd, kas Mumcord tohib süsteemiheli salvestada. Mumcord kasutab seda ainult selleks, et see heli sinu mikrofonist eemaldada.",
+    "echoReferencePermissionContinue": "Jätka",
+    "echoReferenceOpenSystemSettings": "Ava Süsteemiseaded",
     "autoGain": "Automaatne helitugevus",
     "connecting": "Ühendumine",
     "connectMuted": "Ühendu vaigistatult, kuni liitun kanaliga",

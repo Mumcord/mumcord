@@ -258,6 +258,9 @@
       "freebsd": "Niet beschikbaar op FreeBSD. Met een koptelefoon heb je dit niet nodig.",
       "unsupported": "Nog niet beschikbaar op dit systeem. Met een koptelefoon heb je dit niet nodig."
     },
+    "echoReferencePermissionExplain": "macOS vraagt nu of Mumcord systeemaudio mag opnemen. Mumcord gebruikt dit alleen om dat geluid uit je microfoon te halen.",
+    "echoReferencePermissionContinue": "Doorgaan",
+    "echoReferenceOpenSystemSettings": "Systeeminstellingen openen",
     "autoGain": "Automatisch volume",
     "connecting": "Verbinden",
     "connectMuted": "Gedempt verbinden totdat ik aan een kanaal deelneem",

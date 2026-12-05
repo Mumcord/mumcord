@@ -255,6 +255,9 @@
       "freebsd": "FreeBSDDaq lo'laHbe'lu'. teS jachwI' Dalo'chugh, DapoQbe'.",
       "unsupported": "wej patvamDaq lo'laHbe'lu'. teS jachwI' Dalo'chugh, DapoQbe'."
     },
+    "echoReferencePermissionExplain": "DaH yu' macOS: pat wab qonlaH'a' Mumcord? wab vetlh teqmeH neH 'oH lo' Mumcord; HablI'lIjvo' teq.",
+    "echoReferencePermissionContinue": "yIruch",
+    "echoReferenceOpenSystemSettings": "pat SeHlaw yIpoSmoH",
     "autoGain": "wab HoS SeH'egh",
     "connecting": "rarghach",
     "connectMuted": "Qum He Damuvpa' tam rar",

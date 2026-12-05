@@ -26,7 +26,7 @@ use pw::properties::PropertiesBox;
 use pw::spa;
 use pw::stream::{StreamFlags, StreamRc, StreamState};
 
-use super::{CaptureError, CaptureUnavailable, Framer, Running, Shared};
+use super::{CaptureError, CaptureUnavailable, Framer, Lost, Running, Shared};
 use crate::io::sound_server::ID_PREFIX;
 
 /// How long connecting and opening the stream may take.
@@ -115,15 +115,6 @@ pub(super) fn open(
                 None => Ok(Box::new(Lost)),
             }
         }
-    }
-}
-
-/// Stand-in for a capture whose thread died with the ring end.
-struct Lost;
-
-impl Running for Lost {
-    fn close(self: Box<Self>) -> Option<EchoRefProducer> {
-        None
     }
 }
 

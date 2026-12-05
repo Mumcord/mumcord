@@ -258,6 +258,9 @@
       "freebsd": "Ikke tilgængelig på FreeBSD. Med hovedtelefoner har du ikke brug for dette.",
       "unsupported": "Ikke tilgængelig på dette system endnu. Med hovedtelefoner har du ikke brug for dette."
     },
+    "echoReferencePermissionExplain": "macOS spørger nu, om Mumcord må optage systemlyd. Mumcord bruger den kun til at fjerne den lyd fra din mikrofon.",
+    "echoReferencePermissionContinue": "Fortsæt",
+    "echoReferenceOpenSystemSettings": "Åbn Systemindstillinger",
     "autoGain": "Automatisk lydstyrke",
     "connecting": "Forbinder",
     "connectMuted": "Forbind med mikrofonen slået fra, indtil jeg går ind i en kanal",

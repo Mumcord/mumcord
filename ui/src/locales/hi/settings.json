@@ -258,6 +258,9 @@
       "freebsd": "FreeBSD पर उपलब्ध नहीं है। हेडफ़ोन के साथ आपको इसकी ज़रूरत नहीं है।",
       "unsupported": "इस सिस्टम पर अभी उपलब्ध नहीं है। हेडफ़ोन के साथ आपको इसकी ज़रूरत नहीं है।"
     },
+    "echoReferencePermissionExplain": "macOS अब पूछेगा कि क्या Mumcord सिस्टम ऑडियो रिकॉर्ड कर सकता है। Mumcord इसका उपयोग केवल उस आवाज़ को आपके माइक्रोफ़ोन से हटाने के लिए करता है।",
+    "echoReferencePermissionContinue": "जारी रखें",
+    "echoReferenceOpenSystemSettings": "सिस्टम सेटिंग्स खोलें",
     "autoGain": "ऑटोमैटिक वॉल्यूम",
     "connecting": "कनेक्ट करते समय",
     "connectMuted": "चैनल से जुड़ने तक म्यूट रहकर कनेक्ट करें",

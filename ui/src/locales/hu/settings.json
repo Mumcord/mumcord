@@ -258,6 +258,9 @@
       "freebsd": "FreeBSD-n nem érhető el. Fejhallgatóval nincs rá szükséged.",
       "unsupported": "Ezen a rendszeren még nem érhető el. Fejhallgatóval nincs rá szükséged."
     },
+    "echoReferencePermissionExplain": "A macOS most megkérdezi, hogy a Mumcord rögzítheti-e a rendszerhangot. A Mumcord csak arra használja, hogy ezt a hangot eltávolítsa a mikrofonodból.",
+    "echoReferencePermissionContinue": "Tovább",
+    "echoReferenceOpenSystemSettings": "Rendszerbeállítások megnyitása",
     "autoGain": "Automatikus hangerő",
     "connecting": "Csatlakozás",
     "connectMuted": "Némítva csatlakozás, amíg be nem lépek egy csatornába",

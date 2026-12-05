@@ -50,6 +50,57 @@ async function show(status: SystemEchoReferenceStatus | null, on = true) {
   return { update, toggle: screen.getByRole("switch", { name: NAME }) };
 }
 
+describe("SystemEchoReferenceSwitch on macOS", () => {
+  const EXPLANATION = /macOS will now ask whether Mumcord may record system audio/u;
+
+  beforeEach(async () => {
+    localStorage.clear();
+    const info = await api.appInfo();
+    vi.spyOn(api, "appInfo").mockResolvedValue({ ...info, os: "macos 15.1" });
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  async function showOnMac() {
+    const shown = await show({ state: "off", reason: null }, false);
+    await waitFor(() => {
+      expect(api.appInfo).toHaveBeenCalled();
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    return shown;
+  }
+
+  it("explains the system prompt first; Cancel leaves the switch off and asks nothing", async () => {
+    const ask = vi.spyOn(api, "systemEchoReferenceRequestPermission");
+    const { toggle, update } = await showOnMac();
+    fireEvent.click(toggle);
+    expect(screen.getByText(EXPLANATION)).toBeInTheDocument();
+    expect(update).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByText(EXPLANATION)).toBeNull();
+    expect(update).not.toHaveBeenCalled();
+    expect(ask).not.toHaveBeenCalled();
+  });
+
+  it("switches on and lets macOS ask after Continue, and explains only once", async () => {
+    const ask = vi.spyOn(api, "systemEchoReferenceRequestPermission");
+    const { toggle, update } = await showOnMac();
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(update).toHaveBeenCalledWith({ systemEchoReference: true });
+    expect(ask).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(toggle);
+    expect(screen.queryByText(EXPLANATION)).toBeNull();
+    expect(update).toHaveBeenCalledTimes(2);
+    expect(ask).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("SystemEchoReferenceSwitch", () => {
   it("is off by default with the Beta badge, the hint and no status line", async () => {
     expect(settings.systemEchoReference).toBe(false);
@@ -200,6 +251,17 @@ describe("SystemEchoReferenceSwitch", () => {
       });
       expect(line()).toHaveTextContent("macOS has not allowed this yet.");
       expect(toggle).toBeEnabled();
+    });
+
+    it("offers System Settings while macOS has not allowed it", async () => {
+      const open = vi.spyOn(api, "systemEchoReferenceOpenPermissionSettings");
+      await show({ state: "fallback", reason: null });
+      expect(screen.queryByRole("button", { name: "Open System Settings" })).toBeNull();
+      act(() => {
+        api.mock.setSystemEchoReferenceStatus({ state: "permission_needed", reason: null });
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Open System Settings" }));
+      expect(open).toHaveBeenCalledTimes(1);
     });
 
     it("follows the engine's event", async () => {

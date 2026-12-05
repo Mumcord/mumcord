@@ -29,6 +29,10 @@ const POLL: Duration = Duration::from_millis(100);
 const START_GRACE: Duration = Duration::from_secs(2);
 /// Pause between two attempts while the capture does not work (FR-20.14).
 const RETRY: Duration = Duration::from_secs(30);
+/// Own playback, in 10 ms frames with sound, that a capture holding back silence must have
+/// missed before it counts as not allowed (macOS, section 6.3): three seconds of Mumcord playing
+/// sound the tap of the same device never heard.
+const PERMISSION_EVIDENCE_FRAMES: u64 = 300;
 
 /// How the system echo reference is doing, for the settings row (FR-20.13).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -64,9 +68,21 @@ impl From<CaptureUnavailable> for SystemEchoReferenceUnavailable {
     fn from(reason: CaptureUnavailable) -> Self {
         match reason {
             CaptureUnavailable::NoPipeWire => Self::NoPipewire,
+            CaptureUnavailable::OsTooOld => Self::OsTooOld,
             CaptureUnavailable::UnsupportedPlatform => Self::UnsupportedPlatform,
         }
     }
+}
+
+/// The System Settings page where macOS grants the capture ("Screen & System Audio Recording",
+/// which lists "System Audio Recording Only").
+pub const PERMISSION_SETTINGS_URL: &str =
+    "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture";
+
+/// Asks the system for the capture's permission now (macOS); see
+/// [`system_capture::request_permission`].
+pub fn request_permission() {
+    system_capture::request_permission();
 }
 
 /// What the control thread last saw.
@@ -81,6 +97,8 @@ pub(crate) enum CaptureState {
     Starting,
     Active,
     Fallback,
+    /// The capture runs but only hears silence while Mumcord plays: not allowed (macOS).
+    PermissionNeeded,
 }
 
 /// The control thread's state, readable from anywhere. Kept across voice pipelines.
@@ -100,6 +118,7 @@ impl EchoReferenceShared {
             2 => CaptureState::Starting,
             3 => CaptureState::Active,
             4 => CaptureState::Fallback,
+            5 => CaptureState::PermissionNeeded,
             _ => CaptureState::Stopped,
         }
     }
@@ -134,6 +153,7 @@ pub(crate) fn status(
     match capture {
         CaptureState::Active => Status::Active,
         CaptureState::Fallback => Status::Fallback,
+        CaptureState::PermissionNeeded => Status::PermissionNeeded,
         CaptureState::Stopped | CaptureState::Idle | CaptureState::Starting => Status::Off,
     }
 }
@@ -205,12 +225,19 @@ impl OutputRoute {
 /// A running capture, as far as the control thread uses it.
 trait Capture {
     fn failure(&self) -> Option<CaptureError>;
+    /// Runs, but has heard nothing but silence and holds it back (see
+    /// [`SystemCapture::holding_silence`]).
+    fn holding_silence(&self) -> bool;
     fn close(self: Box<Self>) -> Option<EchoRefProducer>;
 }
 
 impl Capture for SystemCapture {
     fn failure(&self) -> Option<CaptureError> {
         SystemCapture::failure(self)
+    }
+
+    fn holding_silence(&self) -> bool {
+        SystemCapture::holding_silence(self)
     }
 
     fn close(self: Box<Self>) -> Option<EchoRefProducer> {
@@ -239,6 +266,10 @@ struct Worker {
     retry_at: Option<Instant>,
     /// The failure that was logged and has not recovered; one log line per failure (FR-20.14).
     failed: bool,
+    /// The own playback's sound frames when the running capture was opened.
+    own_signal_at_open: u64,
+    /// The system did not allow the capture; logged once and shown until it delivers.
+    permission_missing: bool,
 }
 
 impl Worker {
@@ -260,6 +291,8 @@ impl Worker {
             delivered: false,
             retry_at: None,
             failed: false,
+            own_signal_at_open: 0,
+            permission_missing: false,
         }
     }
 
@@ -300,6 +333,7 @@ impl Worker {
             self.close();
             self.retry_at = None;
             self.failed = false;
+            self.permission_missing = false;
             return CaptureState::Idle;
         }
         // A new output device is a reason to try at once, whatever happened before.
@@ -327,6 +361,7 @@ impl Worker {
                     self.capture = Some(capture);
                     self.opened_at = now;
                     self.delivered = false;
+                    self.own_signal_at_open = self.controls.own_reference_signal_frames();
                 }
                 Err((producer, error)) => {
                     self.producer = Some(producer);
@@ -338,13 +373,17 @@ impl Worker {
             return CaptureState::Fallback;
         }
         if self.controls.system_reference_active() {
-            if self.failed {
+            if self.failed || self.permission_missing {
                 tracing::info!("system echo reference working again");
                 self.failed = false;
+                self.permission_missing = false;
             }
             self.delivered = true;
             self.retry_at = None;
             return CaptureState::Active;
+        }
+        if self.capture.as_ref().is_some_and(|c| c.holding_silence()) {
+            return self.check_permission(now);
         }
         if !self.delivered && !self.failed && now.duration_since(self.opened_at) < START_GRACE {
             return CaptureState::Starting;
@@ -353,6 +392,33 @@ impl Worker {
         // may simply resume, and reopened at the next retry.
         self.fail("no_frames", now);
         CaptureState::Fallback
+    }
+}
+
+impl Worker {
+    /// A capture that runs but has heard only silence: nothing plays, or the system does not
+    /// let it hear anything. Mumcord's own sound tells the two apart. The chain keeps its own
+    /// reference meanwhile, so behaviour is as without the option (FR-20.16). The capture stays
+    /// open and is reopened at the retry pace, in case the permission is granted later.
+    fn check_permission(&mut self, now: Instant) -> CaptureState {
+        let played = self
+            .controls
+            .own_reference_signal_frames()
+            .saturating_sub(self.own_signal_at_open);
+        if !self.permission_missing && played < PERMISSION_EVIDENCE_FRAMES {
+            return CaptureState::Starting;
+        }
+        if !self.permission_missing {
+            tracing::warn!(
+                reason = "permission_needed",
+                "system echo reference not allowed; only Mumcord's own sound is removed"
+            );
+            self.permission_missing = true;
+        }
+        if self.retry_at.is_none() {
+            self.retry_at = Some(now + RETRY);
+        }
+        CaptureState::PermissionNeeded
     }
 }
 
@@ -436,6 +502,8 @@ mod tests {
         opens: Mutex<Vec<Option<String>>>,
         /// The ring end, while a capture is open.
         producer: Mutex<Option<EchoRefProducer>>,
+        /// The running capture hears only silence and holds it back.
+        holding: AtomicBool,
     }
 
     impl Fake {
@@ -471,6 +539,10 @@ mod tests {
                 .unwrap_or_else(PoisonError::into_inner)
         }
 
+        fn holding_silence(&self) -> bool {
+            self.0.holding.load(Ordering::Relaxed)
+        }
+
         fn close(self: Box<Self>) -> Option<EchoRefProducer> {
             *self
                 .0
@@ -491,6 +563,10 @@ mod tests {
         route: Arc<OutputRoute>,
         worker: Worker,
         chain: DspChain,
+        /// Mumcord's own playback reference.
+        own: EchoRefProducer,
+        /// Whether Mumcord plays sound while the chain runs.
+        playing: bool,
         now: Instant,
     }
 
@@ -501,7 +577,7 @@ mod tests {
             controls.set_system_echo_reference(true);
             let route = Arc::new(OutputRoute::new(None));
             let (producer, consumer): (EchoRefProducer, EchoRefConsumer) = echo_reference();
-            let (_own, own_consumer) = echo_reference();
+            let (own, own_consumer) = echo_reference();
             let chain =
                 DspChain::new(controls.clone(), own_consumer).with_system_reference(consumer);
             let open: Opener = Box::new({
@@ -527,6 +603,8 @@ mod tests {
                 route,
                 worker,
                 chain,
+                own,
+                playing: false,
                 now,
             }
         }
@@ -539,11 +617,68 @@ mod tests {
                 if delivering {
                     self.fake.deliver();
                 }
+                if self.playing {
+                    self.own.push(&[0.1; FRAME_SAMPLES]);
+                }
                 self.chain.process(&input, &mut output);
             }
             self.now += Duration::from_millis(ms);
             self.worker.step(self.now)
         }
+    }
+
+    /// A capture that hears only silence while Mumcord itself plays is not allowed (macOS):
+    /// the status says so, the capture is retried at the slow pace, and the first sound it
+    /// hears makes it active.
+    #[test]
+    fn silence_while_mumcord_plays_means_no_permission() {
+        let mut rig = Rig::new();
+        assert_eq!(rig.step_after(100, false), CaptureState::Starting);
+        rig.fake.holding.store(true, Ordering::Relaxed);
+
+        // Nothing plays anywhere: nothing to tell, however long it takes.
+        assert_eq!(rig.step_after(5_000, false), CaptureState::Starting);
+
+        rig.playing = true;
+        assert_eq!(rig.step_after(2_000, false), CaptureState::Starting);
+        assert_eq!(rig.step_after(1_000, false), CaptureState::PermissionNeeded);
+        assert_eq!(rig.fake.opens().len(), 1);
+
+        // Retried at the slow pace; the reopened capture is still not allowed.
+        assert_eq!(
+            rig.step_after(RETRY.as_millis() as u64, false),
+            CaptureState::PermissionNeeded
+        );
+        assert_eq!(rig.fake.opens().len(), 2);
+
+        rig.fake.holding.store(false, Ordering::Relaxed);
+        assert_eq!(rig.step_after(100, true), CaptureState::Active);
+    }
+
+    #[test]
+    fn a_missing_permission_is_shown_as_such() {
+        let controls = DspControls::default();
+        controls.set_echo_cancellation(true);
+        assert_eq!(
+            status(
+                EchoCancellationMode::Engine,
+                Ok(()),
+                &controls,
+                true,
+                CaptureState::PermissionNeeded
+            ),
+            SystemEchoReferenceStatus::PermissionNeeded
+        );
+        assert_eq!(
+            status(
+                EchoCancellationMode::Engine,
+                Err(CaptureUnavailable::OsTooOld),
+                &controls,
+                true,
+                CaptureState::Idle
+            ),
+            SystemEchoReferenceStatus::Unavailable(SystemEchoReferenceUnavailable::OsTooOld)
+        );
     }
 
     /// FR-20.2 and FR-20.4: without the wish no capture is opened; with it, one is, and it is
