@@ -20,11 +20,11 @@ unsound = "all"
 # Accepted advisories, each with the reason and the issue that tracks it. All are transitive
 # dependencies without a fix we can apply; remove the entry when the dependency is gone.
 ignore = [
-    { id = "RUSTSEC-2024-0436", reason = "paste (unmaintained) via specta and tauri-specta (#131)" },
-    { id = "RUSTSEC-2026-0192", reason = "ttf-parser (unmaintained) via ab_glyph in the game overlay (#131)" },
-    { id = "RUSTSEC-2026-0370", reason = "zvariant (unmaintained) via zbus 5, waiting for zbus 6 in ashpd, ksni and secret-service (#131)" },
-    { id = "RUSTSEC-2026-0371", reason = "zbus_names (unmaintained) via zbus 5 (#131)" },
-    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive (unmaintained) via zbus 5 (#131)" },
+    { id = "RUSTSEC-2024-0436", reason = "paste (unmaintained) via specta and tauri-specta; specta rc.28 and tauri-specta rc.29 are the latest releases, checked 2026-12-05 (#131)" },
+    { id = "RUSTSEC-2026-0192", reason = "ttf-parser (unmaintained) via ab_glyph in the game overlay; ab_glyph 0.2.32 and ttf-parser 0.25.1 are the latest releases, replacing the font renderer is out of scope, checked 2026-12-05 (#131)" },
+    { id = "RUSTSEC-2026-0370", reason = "zvariant (unmaintained) via zbus 5, ashpd is on zbus 6, but ksni 0.3.8 and secret-service 5.2 (pinned by keyring store zbus-secret-service-keyring-store 1.0.1) and tauri-plugin-opener/single-instance 2.x still need zbus 5; newer releases are only 3.0 alphas or secret-service 6 not yet adopted by the keyring store, checked 2026-12-05 (#131)" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names (unmaintained) via zbus 5, see RUSTSEC-2026-0370 (#131)" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive (unmaintained) via zbus 5, see RUSTSEC-2026-0370 (#131)" },
 ]
 # Keep this list in sync with osv-scanner.toml (repository root and scripts/smoke/seed), which
 # OpenSSF Scorecard reads for the same advisories.
