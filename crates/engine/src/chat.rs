@@ -1089,6 +1089,24 @@ impl Engine {
             .map_err(store_error)
     }
 
+    /// The emoji the person used, most recently used first (spec 27 FR-27.10).
+    pub fn emoji_usage(&self) -> EngineResult<Vec<mumcord_store::EmojiUsage>> {
+        lock(&self.store_handle())
+            .emoji_usage()
+            .map_err(store_error)
+    }
+
+    /// Counts one use of an emoji in the message field or as a reaction. `emoji` is the base
+    /// form without skin tone; anything longer than one emoji can be is refused.
+    pub fn emoji_use(&self, emoji: &str, kind: mumcord_store::EmojiUse) -> EngineResult<()> {
+        if emoji.is_empty() || emoji.len() > 64 || emoji.chars().any(char::is_alphabetic) {
+            return Err(EngineError::invalid("not an emoji"));
+        }
+        lock(&self.store_handle())
+            .record_emoji_use(emoji, kind, now_millis())
+            .map_err(store_error)
+    }
+
     /// The saved GIF favorites, most recently used first (FR-1.52).
     pub fn gif_favorites(&self) -> EngineResult<Vec<mumcord_store::GifFavorite>> {
         lock(&self.store_handle())

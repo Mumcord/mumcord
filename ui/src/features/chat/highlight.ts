@@ -11,9 +11,6 @@
  * message that contains code (issue #323); until then that code is shown plain.
  */
 import { useMemo, useSyncExternalStore } from "react";
-import { useTranslation } from "react-i18next";
-import { useEmojiNames } from "../emoji/data";
-import { emojify } from "../emoji/emojiText";
 import { LANGUAGES, resolveLanguage } from "./codeLanguages";
 import { CODE_LANGUAGE_ATTRIBUTE } from "./sanitize";
 
@@ -120,13 +117,6 @@ export function highlightCode(sanitizedHtml: string): string {
 export function useHighlightedCode(sanitizedHtml: string): string {
   const loaded = useSyncExternalStore(subscribe, () => version);
   // `loaded` is not read: it only tells when the same HTML highlights differently now.
-  const language = useTranslation().i18n.language;
-  const names = useEmojiNames(language);
-  // The emoji pass follows highlighting, so code stays untouched (spec 27 FR-27.21); `names`
-  // re-runs it when the localized emoji names arrive.
-  return useMemo(
-    () => emojify(highlightCode(sanitizedHtml), language),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sanitizedHtml, loaded, language, names],
-  );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => highlightCode(sanitizedHtml), [sanitizedHtml, loaded]);
 }

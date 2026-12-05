@@ -970,6 +970,19 @@ const MIGRATIONS: &[Migration] = &[
     ",
         Down::Sql("DROP TABLE history_duplicate_cleanup;"),
     ),
+    // v42: how often the person used each emoji (spec 27 FR-27.10, FR-27.24), for "Recently
+    // used" in the picker and the quick row of reactions. Local only, at most 200 rows.
+    additive(
+        r"
+    CREATE TABLE emoji_usage (
+        emoji         TEXT    PRIMARY KEY,
+        text_uses     INTEGER NOT NULL DEFAULT 0,
+        reaction_uses INTEGER NOT NULL DEFAULT 0,
+        last_used_at  INTEGER NOT NULL
+    );
+    ",
+        Down::Sql("DROP TABLE emoji_usage;"),
+    ),
 ];
 
 /// The migration that creates `migration_down`. From here on every migration stores its down

@@ -16,6 +16,7 @@ mod channel_audio;
 mod channel_tokens;
 mod companion;
 mod db;
+mod emoji_usage;
 mod encoder_cache;
 mod error;
 mod favorites;
@@ -54,6 +55,7 @@ pub use channel_audio::{ChannelAudioProfile, SavedChannelAudio, resolve_channel_
 pub use channel_tokens::{ChannelToken, TokenChannel};
 pub use companion::{Companion, CompanionCache, CompanionRelease};
 pub use db::{DB_FILE_NAME, Rollback, Store, UnixMillis, check_schema, roll_back, rollback_plan};
+pub use emoji_usage::{EmojiUsage, EmojiUse, MAX_EMOJI_USAGE};
 pub use encoder_cache::{EncoderCache, EncoderEntry, SvtSelftest};
 pub use error::{Error, Result, SecretBackendError};
 pub use favorites::{GifFavorite, MAX_GIF_FAVORITES};

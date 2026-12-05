@@ -236,6 +236,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             links::preview_dismiss,
             links::embed_player_open,
             links::embed_player_close,
+            links::emoji_usage,
+            links::emoji_use,
             links::gif_favorites,
             links::gif_favorite_add,
             links::gif_favorite_remove,

@@ -32,6 +32,7 @@ import type {
 import { parseMumbleLink } from "../features/chat/mumbleLink";
 import type {
   AcceptedConversation,
+  EmojiUsage,
   ContextAction,
   ContextActionResult,
   ContextActionTarget,
@@ -569,6 +570,7 @@ const DEFAULT_SETTINGS: Settings = {
   recordingFolder: null,
   recordingAskBeforeStart: true,
   recordingNoticeConfirmed: false,
+  emojiSkinTone: 0,
 };
 
 /** Fictional titles and covers for the demo party's videos (issue #163). */
@@ -2333,6 +2335,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   let cachedTempKib = 352;
   // GIF favorites, most recently used first.
   let gifFavorites: string[] = [];
+  let emojiUsage: EmojiUsage[] = [];
   let nextChipId = 1;
   /** Originals kept by `fullImageKeep`, by reference. */
   const fullImages = new Map<string, string>();
@@ -4260,6 +4263,18 @@ export function createMockApi(options: MockOptions = {}): MockApi {
             message.dismissedPreviews.push(url);
         }
       }
+      return Promise.resolve(null);
+    },
+    emojiUsage: () => Promise.resolve([...emojiUsage]),
+    emojiUse: (emoji, reaction) => {
+      const old = emojiUsage.find((u) => u.emoji === emoji);
+      const next: EmojiUsage = {
+        emoji,
+        textUses: (old?.textUses ?? 0) + (reaction ? 0 : 1),
+        reactionUses: (old?.reactionUses ?? 0) + (reaction ? 1 : 0),
+        lastUsedAt: Date.now(),
+      };
+      emojiUsage = [next, ...emojiUsage.filter((u) => u.emoji !== emoji)].slice(0, 200);
       return Promise.resolve(null);
     },
     gifFavorites: () => Promise.resolve([...gifFavorites]),

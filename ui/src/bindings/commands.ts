@@ -571,6 +571,10 @@ export const commands = {
 	embedPlayerOpen: (options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("embed_player_open", undefined, options)),
 	/**  The inline player of a chat card closed; the server stops once nothing plays. */
 	embedPlayerClose: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("embed_player_close", undefined, options)),
+	/**  The emoji the person used, most recently used first. Local only, never synced. */
+	emojiUsage: (options?: InvokeOptions) => typedError<EmojiUsage[], ApiError>(__TAURI_INVOKE("emoji_usage", undefined, options)),
+	/**  Counts one use of an emoji (base form without skin tone) in text or as a reaction. */
+	emojiUse: (emoji: string, reaction: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("emoji_use", { emoji, reaction }, options)),
 	/**  Links of the saved GIF favorites, most recently used first. */
 	gifFavorites: (options?: InvokeOptions) => typedError<string[], ApiError>(__TAURI_INVOKE("gif_favorites", undefined, options)),
 	/**  Saves an http(s) image link as a favorite (at most 200; the least recently used go first). */
@@ -2865,6 +2869,14 @@ export type Effect =
 "gameOff" | 
 /**  On the blocklist and not confirmed. */
 "blocked";
+
+/**  One remembered emoji (spec 27 FR-27.10, FR-27.24). */
+export type EmojiUsage = {
+	emoji: string,
+	textUses: number,
+	reactionUses: number,
+	lastUsedAt: number | null,
+};
 
 /**  What Settings → Screen sharing shows about the encoders (FR-7.60). */
 export type EncoderStatus = {
@@ -6561,6 +6573,8 @@ export type Settings = {
 	recordingAskBeforeStart: boolean,
 	/**  The one-time consent notice was confirmed (FR-26.33). */
 	recordingNoticeConfirmed: boolean,
+	/**  Emoji skin tone, 0 none or 1 … 5 (spec 27 FR-27.11). */
+	emojiSkinTone: number,
 };
 
 /**  The setup style chosen in the setup wizard (issue #159): one of the three presets or Custom. */
