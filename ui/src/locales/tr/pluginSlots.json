@@ -1,0 +1,34 @@
+{
+  "tree": {
+    "empty": "Bu eklenti burada henüz bir şey göstermiyor.",
+    "actionFailed": "Eklenti bunu işleyemedi. Lütfen tekrar dene."
+  },
+  "progress": {
+    "working": "Sürüyor"
+  },
+  "countdown": {
+    "done": "Süre doldu"
+  },
+  "select": {
+    "refresh": "Yenile: {{label}}"
+  },
+  "input": {
+    "chars": "{{used}} / {{max}} karakter"
+  },
+  "password": {
+    "save": "Kaydet",
+    "saved": "Güvenle kaydedildi"
+  },
+  "file": {
+    "choose": "Dosya seç…",
+    "none": "Dosya seçilmedi"
+  },
+  "list": {
+    "handle": "Satırı taşı: {{position}} / {{total}} (Yukarı veya Aşağı ok)",
+    "moved": "Satır {{from}}, {{to}}. konuma taşındı ({{total}} satır)"
+  },
+  "copyButton": {
+    "copied": "Kopyalandı",
+    "failed": "Kopyalanamadı"
+  }
+}

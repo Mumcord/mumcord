@@ -1,0 +1,60 @@
+{
+  "intro": "Repozitoriji su dodatne liste dodataka koje vode druge osobe. Mumcord ne pregleda njihove dodatke. Dodaj samo repozitorij kojem vjeruješ.",
+  "add": {
+    "button": "Dodaj repozitorij",
+    "title": "Dodaj repozitorij",
+    "address": "Adresa repozitorija",
+    "expectedKey": "Očekivani ključ (opcionalno)",
+    "expectedKeyHint": "Ako ti je vlasnik dao ključ, zalijepi ga ovdje. Repozitorij tada mora koristiti tačno ovaj ključ.",
+    "check": "Provjeri repozitorij",
+    "found": "Šta smo pronašli",
+    "confirm": "Dodaj repozitorij",
+    "subtitle": "Dodaj samo repozitorije osoba kojima vjeruješ.",
+    "signatureValid": "potpis je valjan",
+    "contactLine": "kontakt: {{contact}}",
+    "pluginsLine": "Dodaci: {{number}}",
+    "signingKey": "Ključ za potpisivanje",
+    "warningTitle": "Nezvanični repozitorij",
+    "warningBody": "Mumcord ne pregleda ove dodatke. Ovaj ključ se pamti: ako se ikada promijeni, repozitorij se pauzira dok ga ne provjeriš. Pregledanje otkriva tvoju IP adresu njegovom hostu. Dodaci sa zvaničnim nazivima nikada se ne preuzimaju iz njega."
+  },
+  "limit": "Možeš dodati najviše {{max}} repozitorija.",
+  "limitReached": "Dostignuto je ograničenje od {{max}} repozitorija.",
+  "empty": "Još nema dodanih repozitorija.",
+  "listLabel": "Dodani repozitoriji",
+  "loadFailed": "Repozitoriji se nisu mogli učitati.",
+  "status": {
+    "keyChanged": "Ključ promijenjen, pauzirano"
+  },
+  "fingerprintLine": "Otisak ključa: {{fingerprint}}",
+  "neverChecked": "Još nije provjereno",
+  "lastChecked": "Posljednja provjera: {{when}}",
+  "installedCount": "Instalirani dodaci: {{number}}",
+  "toggle": "Koristi {{name}}",
+  "remove": {
+    "button": "Ukloni",
+    "label": "Ukloni {{name}}",
+    "title": "Ukloniti {{name}}?",
+    "message": "Repozitorij se uklanja, a njegovi dodaci se isključuju. Ostaju instalirani sa svojim podacima, ali više ne dobijaju ažuriranja.",
+    "confirm": "Ukloni"
+  },
+  "keyChange": {
+    "title": "{{name}} je promijenio ključ",
+    "message": "Ovaj repozitorij sada potpisuje svoju listu dodataka drugim ključem. Ostaje pauziran dok ne odlučiš. Vjeruj novom ključu samo ako ti je vlasnik rekao za promjenu.",
+    "oldKey": "Ključ kojem si ranije vjerovao/la",
+    "newKey": "Novi ključ",
+    "keepPaused": "Ostavi pauzirano",
+    "trust": "Vjeruj novom ključu",
+    "review": "Pregledaj promjenu ključa"
+  },
+  "mirror": {
+    "title": "Napredno",
+    "label": "Zrcalni server za zvaničnu listu dodataka (opcionalno)",
+    "hint": "Promijeni ovo samo ako si dobio/la adresu zrcalnog servera. Zrcalni server mora posluživati iste potpisane datoteke; Mumcord i dalje provjerava svaki potpis.",
+    "save": "Sačuvaj",
+    "reset": "Koristi zadano"
+  },
+  "official": {
+    "name": "Zvanični Mumcord dodaci",
+    "alwaysOn": "Uvijek uključeno"
+  }
+}

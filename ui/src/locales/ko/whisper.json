@@ -1,0 +1,45 @@
+{
+  "menu": {
+    "whisper": "귓속말 대상",
+    "noPermission": "서버에서 여기서 귓속말을 허용하지 않습니다"
+  },
+  "banner": {
+    "whisper": "{{target}}에게 귓속말하는 중",
+    "shout": "{{target}}에 외치는 중",
+    "releaseKey": "그곳에 있는 사람만 들을 수 있습니다. <key>{{key}}</key> 키를 놓으면 다시 {{channel}} 채널에 말합니다.",
+    "stopToReturn": "그곳에 있는 사람만 들을 수 있습니다. 중지하면 다시 {{channel}} 채널에 말합니다.",
+    "onlyThere": "그곳에 있는 사람만 들을 수 있습니다.",
+    "stop": "중지"
+  },
+  "denied": {
+    "title": "{{target}}에게 귓속말할 수 없음",
+    "noVoiceServer": "먼저 채널에 참가하세요. 귓속말은 말하는 서버를 통해 전달됩니다.",
+    "muted": "귓속말하려면 마이크 음소거를 해제하세요.",
+    "serverMuted": "서버에서 음소거되어 음성이 전달되지 않습니다.",
+    "nobodyHere": "지금 이 서버에 해당하는 사람이 없습니다.",
+    "ambiguousName": "여기에 같은 이름을 가진 사람이 여러 명 있어 귓속말을 보내지 않았습니다.",
+    "channelNotFound": "이 서버에 해당 채널이 없습니다.",
+    "noPermission": "서버에서 {{channel}} 채널에 귓속말하는 것을 허용하지 않습니다.",
+    "unknownTarget": "이 대상은 더 이상 존재하지 않습니다.",
+    "dismiss": "닫기"
+  },
+  "badge": {
+    "whisper": "귓속말",
+    "shout": "외침",
+    "whisperLabel": "나에게 귓속말",
+    "shoutLabel": "내 채널에 외침",
+    "ownWhisper": "귓속말 중",
+    "ownShout": "외치는 중",
+    "ownWhisperLabel": "귓속말하는 중",
+    "ownShoutLabel": "외치는 중"
+  },
+  "panel": {
+    "open": "귓속말 또는 외치기",
+    "menu": "귓속말 및 외치기 대상",
+    "manage": "대상 관리…",
+    "none": "아직 대상 없음",
+    "indicatorWhisper": "{{target}}에게 귓속말하는 중",
+    "indicatorShout": "{{target}}에 외치는 중",
+    "stop": "중지"
+  }
+}

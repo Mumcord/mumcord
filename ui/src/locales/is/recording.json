@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Hefja upptöku",
+    "startWithKey": "Hefja upptöku ({{key}})"
+  },
+  "menu": {
+    "start": "Hefja upptöku…",
+    "startHint": "Blönduð skrá eða ein skrá á hverja manneskju",
+    "stop": "Stöðva upptöku"
+  },
+  "notInVoice": "Farðu í talrás til að taka upp.",
+  "notAllowed": "Þessi netþjónn leyfir ekki upptöku.",
+  "lowSpace": "Ekki nóg laust pláss í upptökumöppunni.",
+  "folderError": "Ekki er hægt að nota upptökumöppuna: {{reason}}",
+  "alreadyRecording": "Upptaka er þegar í gangi.",
+  "strip": {
+    "label": "Tekur upp",
+    "stop": "Stöðva",
+    "slowDisk": "Ekki tókst að vista hluta hljóðsins: drifið er of hægt.",
+    "reconnecting": "Tengist aftur…",
+    "tooManyPeople": "Of margir: aðeins fyrstu 32 eru teknir upp sérstaklega."
+  },
+  "dialog": {
+    "title": "Taka upp þetta símtal",
+    "subtitle": "Upptakan er aðeins vistuð á þessari tölvu. Ekkert er sent upp.",
+    "formatAndFolder": "Snið og mappa",
+    "visibility": "Allir á þessum netþjóni sjá REC-merki við nafnið þitt á meðan þú tekur upp. Láttu hina vita og biddu um samþykki þeirra þar sem lög krefjast þess.",
+    "cancel": "Hætta við",
+    "start": "Hefja upptöku"
+  },
+  "mode": {
+    "label": "Upptökuhamur",
+    "mixed": "Blönduð skrá",
+    "mixedHint": "Allir í einni skrá, eins og venjuleg upptaka símtals",
+    "perPerson": "Ein skrá á hverja manneskju",
+    "perPersonHint": "Aðskildar rásir, góðar til að klippa hlaðvörp"
+  },
+  "format": {
+    "label": "Snið",
+    "opus": "Opus (lítið)",
+    "wav": "WAV (taplaust, stórt)"
+  },
+  "size": {
+    "mixed": "Um {{mb}} MB á klukkustund.",
+    "perPerson": "Um {{mb}} MB á klukkustund fyrir hverja manneskju."
+  },
+  "folder": {
+    "label": "Mappa",
+    "browse": "Skoða…",
+    "choose": "Veldu upptökumöppuna",
+    "useDefault": "Nota sjálfgefnu möppuna"
+  },
+  "notice": {
+    "title": "Fyrir fyrstu upptökuna þína",
+    "local": "Upptökur eru aðeins vistaðar á þessari tölvu og aldrei sendar upp.",
+    "visible": "Á meðan þú tekur upp sjá allir á þessum netþjóni REC-merki við nafnið þitt.",
+    "consent": "Í mörgum löndum þarftu samþykki fólksins sem þú tekur upp, og um deilingu upptöku geta gilt sérstakar reglur. Mumcord getur ekki sagt þér hvað gildir um þig. Ef þú ert í vafa skaltu spyrja alla áður en þú byrjar.",
+    "confirm": "Ég skil"
+  },
+  "saved": {
+    "title": "Upptaka vistuð",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Vistað í {{count}} hlutum, vegna þess að WAV-skrám er skipt við 3,9 GB.",
+    "people": "Skrár vistaðar: {{count}}, ein á hverja manneskju.",
+    "lowSpace": "Upptakan stöðvaðist vegna þess að drifið er næstum fullt. Hún var vistuð.",
+    "writeError": "Upptakan stöðvaðist: {{reason}}. Hlutinn sem tekinn var upp hingað til er í möppunni.",
+    "serverRefused": "Netþjónninn leyfir ekki upptöku. Upptakan hingað til var vistuð.",
+    "openFolder": "Opna möppu",
+    "dismiss": "Loka"
+  },
+  "repaired": {
+    "title": "Upptaka lagfærð",
+    "text": "Upptaka frá {{date}} var rofin og hefur verið lagfærð."
+  },
+  "failed": {
+    "title": "Upptaka ekki hafin"
+  },
+  "announce": {
+    "started": "Upptaka hafin",
+    "stopped": "Upptaka stöðvuð. Vistuð í {{folder}}."
+  }
+}

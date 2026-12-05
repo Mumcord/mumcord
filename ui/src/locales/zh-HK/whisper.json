@@ -1,0 +1,45 @@
+{
+  "menu": {
+    "whisper": "密語對象",
+    "noPermission": "伺服器不允許在此處密語"
+  },
+  "banner": {
+    "whisper": "正在密語 {{target}}",
+    "shout": "正在向 {{target}} 呼喊",
+    "releaseKey": "只有該處的人能聽到你。放開 <key>{{key}}</key> 即可再次與 {{channel}} 對話。",
+    "stopToReturn": "只有該處的人能聽到你。停止後即可再次與 {{channel}} 對話。",
+    "onlyThere": "只有該處的人能聽到你。",
+    "stop": "停止"
+  },
+  "denied": {
+    "title": "無法密語 {{target}}",
+    "noVoiceServer": "請先加入頻道：密語會經由你說話所用的伺服器傳送。",
+    "muted": "請取消麥克風靜音才可密語。",
+    "serverMuted": "伺服器已將你靜音，因此不會轉送你的聲音。",
+    "nobodyHere": "這些人目前都不在此伺服器上。",
+    "ambiguousName": "這裏有多於一人使用此名稱，因此密語未有傳送。",
+    "channelNotFound": "此伺服器上沒有這個頻道。",
+    "noPermission": "伺服器不允許你密語 {{channel}}。",
+    "unknownTarget": "此對象已不存在。",
+    "dismiss": "關閉"
+  },
+  "badge": {
+    "whisper": "密語",
+    "shout": "呼喊",
+    "whisperLabel": "向你密語",
+    "shoutLabel": "向你的頻道呼喊",
+    "ownWhisper": "密語中",
+    "ownShout": "呼喊中",
+    "ownWhisperLabel": "你正在密語",
+    "ownShoutLabel": "你正在呼喊"
+  },
+  "panel": {
+    "open": "密語或呼喊",
+    "menu": "密語和呼喊對象",
+    "manage": "管理對象…",
+    "none": "暫時沒有對象",
+    "indicatorWhisper": "正在密語 {{target}}",
+    "indicatorShout": "正在向 {{target}} 呼喊",
+    "stop": "停止"
+  }
+}

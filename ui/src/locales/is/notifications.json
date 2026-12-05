@@ -1,0 +1,83 @@
+{
+  "region": "Tilkynningar",
+  "channel": "#{{name}}",
+  "unknownChannel": "Rás",
+  "line": "{{sender}}: {{preview}}",
+  "groupedChannel_one": "{{count}} ný skilaboð í {{name}}",
+  "groupedChannel_other": "{{count}} ný skilaboð í {{name}}",
+  "groupedPrivate_one": "{{count}} ný skilaboð frá {{name}}",
+  "groupedPrivate_other": "{{count}} ný skilaboð frá {{name}}",
+  "image": "Sendi mynd",
+  "open": "Opna spjall",
+  "close": "Loka tilkynningu",
+  "mentionLine": "{{sender}} minntist á þig: {{preview}}",
+  "withServer": "{{server}} · {{what}}",
+  "centre": {
+    "title": "Tilkynningar",
+    "bellUnread_one": "Tilkynningar, {{count}} ólesnar",
+    "bellUnread_other": "Tilkynningar, {{count}} ólesnar",
+    "shortcut": "Ctrl+Shift+N",
+    "markAllRead": "Merkja allt sem lesið",
+    "filterLabel": "Sýna tilkynningar",
+    "filter": {
+      "all": "Allt",
+      "mentions": "Tilvísanir",
+      "requests": "Beiðnir",
+      "invites": "Boð",
+      "plugins": "Viðbætur"
+    },
+    "empty": "Þú ert búin(n) að sjá allt.",
+    "unread": "Ólesið",
+    "dndOn": "Ekki trufla er á",
+    "dndOff": "Ekki trufla er af",
+    "settings": "Tilkynningastillingar",
+    "someone": "Einhver",
+    "quoted": "„{{text}}“",
+    "mention": "{{name}} minntist á þig",
+    "mentionGroup": "{{name}} minntist á alla",
+    "reply": "{{name}} svaraði skilaboðunum þínum",
+    "chatRequest": "{{name}} vill spjalla við þig",
+    "messageRequest": "Skilaboðabeiðni frá {{name}}",
+    "messageRequestBody_one": "{{count}} skilaboð frá venjulegum Mumble-biðlara",
+    "messageRequestBody_other": "{{count}} skilaboð frá venjulegum Mumble-biðlara",
+    "invite": {
+      "watchParty": "{{name}} bauð þér í sameiginlegt áhorf",
+      "screenShare": "{{name}} er að deila skjánum sínum",
+      "card": "{{name}} sendi þér spjald",
+      "theme": "{{name}} deildi þema með þér"
+    },
+    "connection": "Ekki næst í {{server}}",
+    "type": {
+      "chatRequest": "Spjallbeiðni",
+      "messageRequest": "Skilaboðabeiðni",
+      "invite": "Bjóða",
+      "private": "Einkaskilaboð",
+      "connection": "Tenging",
+      "update": "Uppfæra"
+    },
+    "accept": "Samþykkja",
+    "decline": "Hafna",
+    "join": "Ganga í",
+    "watch": "Horfa",
+    "open": "Opin",
+    "dismiss": "Loka",
+    "dismissItem": "Loka: {{title}}",
+    "failed": "Þetta virkaði ekki. Reyndu aftur.",
+    "block": "Útiloka",
+    "update": {
+      "title": "Mumcord {{version}} er tilbúin",
+      "body": "Endurræsa til að uppfæra",
+      "restart": "Endurræsa til að uppfæra",
+      "whatsNew": "Hvað er nýtt"
+    },
+    "relay": {
+      "title": "Endurvarpa breytt á {{server}}",
+      "body": "Skjá- og skráadeiling er í bið þar til þú treystir nýja endurvarpanum.",
+      "decision": "Þarfnast ákvörðunar þinnar"
+    }
+  },
+  "suppressionFallback": {
+    "title": "Suðdeyfing of hæg",
+    "text": "Of hæg á þessari tölvu núna. Notar „{{standard}}“ þar til hún heldur í við."
+  }
+}

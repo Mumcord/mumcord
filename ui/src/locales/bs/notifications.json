@@ -1,0 +1,87 @@
+{
+  "region": "Obavještenja",
+  "channel": "#{{name}}",
+  "unknownChannel": "Kanal",
+  "line": "{{sender}}: {{preview}}",
+  "groupedChannel_one": "{{count}} nova poruka u kanalu {{name}}",
+  "groupedChannel_few": "{{count}} nove poruke u kanalu {{name}}",
+  "groupedChannel_other": "{{count}} novih poruka u kanalu {{name}}",
+  "groupedPrivate_one": "{{count}} nova poruka od korisnika {{name}}",
+  "groupedPrivate_few": "{{count}} nove poruke od korisnika {{name}}",
+  "groupedPrivate_other": "{{count}} novih poruka od korisnika {{name}}",
+  "image": "Poslao/la je sliku",
+  "open": "Otvori chat",
+  "close": "Odbaci obavještenje",
+  "mentionLine": "{{sender}} te je spomenuo/la: {{preview}}",
+  "withServer": "{{server}} · {{what}}",
+  "centre": {
+    "title": "Obavještenja",
+    "bellUnread_one": "Obavještenja, nepročitano: {{count}}",
+    "bellUnread_few": "Obavještenja, nepročitano: {{count}}",
+    "bellUnread_other": "Obavještenja, nepročitano: {{count}}",
+    "shortcut": "Ctrl+Shift+N",
+    "markAllRead": "Označi sve kao pročitano",
+    "filterLabel": "Prikaži obavještenja",
+    "filter": {
+      "all": "Sve",
+      "mentions": "Spominjanja",
+      "requests": "Zahtjevi",
+      "invites": "Pozivnice",
+      "plugins": "Dodaci"
+    },
+    "empty": "Sve si pročitao/la.",
+    "unread": "Nepročitano",
+    "dndOn": "Ne uznemiravaj je uključeno",
+    "dndOff": "Ne uznemiravaj je isključeno",
+    "settings": "Postavke obavještenja",
+    "someone": "Neko",
+    "quoted": "„{{text}}“",
+    "mention": "{{name}} te je spomenuo/la",
+    "mentionGroup": "{{name}} je spomenuo/la sve",
+    "reply": "{{name}} je odgovorio/la na tvoju poruku",
+    "chatRequest": "{{name}} želi razgovarati s tobom",
+    "messageRequest": "Zahtjev za poruku od korisnika {{name}}",
+    "messageRequestBody_one": "{{count}} poruka iz standardnog Mumble klijenta",
+    "messageRequestBody_few": "{{count}} poruke iz standardnog Mumble klijenta",
+    "messageRequestBody_other": "{{count}} poruka iz standardnog Mumble klijenta",
+    "invite": {
+      "watchParty": "{{name}} te je pozvao/la na zajedničko gledanje",
+      "screenShare": "{{name}} dijeli svoj ekran",
+      "card": "{{name}} ti je poslao/la karticu",
+      "theme": "{{name}} je podijelio/la temu s tobom"
+    },
+    "connection": "{{server}} nije dostupan",
+    "type": {
+      "chatRequest": "Zahtjev za chat",
+      "messageRequest": "Zahtjev za poruku",
+      "invite": "Pozivnica",
+      "private": "Privatna poruka",
+      "connection": "Veza",
+      "update": "Ažuriranje"
+    },
+    "accept": "Prihvati",
+    "decline": "Odbij",
+    "join": "Pridruži se",
+    "watch": "Gledaj",
+    "open": "Otvori",
+    "dismiss": "Odbaci",
+    "dismissItem": "Odbaci: {{title}}",
+    "failed": "To nije uspjelo. Pokušaj ponovo.",
+    "block": "Blokiraj",
+    "update": {
+      "title": "Mumcord {{version}} je spreman",
+      "body": "Ponovo pokreni za ažuriranje",
+      "restart": "Ponovo pokreni za ažuriranje",
+      "whatsNew": "Šta je novo"
+    },
+    "relay": {
+      "title": "Relej promijenjen na serveru {{server}}",
+      "body": "Dijeljenje ekrana i datoteka je pauzirano dok ne povjeruješ novom releju.",
+      "decision": "Potrebna je tvoja odluka"
+    }
+  },
+  "suppressionFallback": {
+    "title": "Potiskivanje šuma je presporo",
+    "text": "Trenutno presporo na ovom računaru. Koristi se „{{standard}}“ dok ne bude stizalo."
+  }
+}

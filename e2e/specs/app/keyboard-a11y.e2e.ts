@@ -45,7 +45,7 @@ async function languagePickerByKeyboard(theme: string): Promise<void> {
     });
   const before = await state();
   await browser.keys(["ArrowDown"]);
-  expect((await state()).options).toHaveLength(28);
+  expect((await state()).options).toHaveLength(38);
   await typeText("germ");
   await browser.waitUntil(async () => (await state()).options.join() === "Deutsch", {
     timeoutMsg: "typing 'germ' did not filter the language list to Deutsch",

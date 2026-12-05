@@ -1,0 +1,48 @@
+{
+  "title": "Javni serveri",
+  "loading": "Učitavanje liste…",
+  "subtitle": "Učitano jer si otvorio/la ovu stranicu · prikazano {{shown}} od {{total}}",
+  "search": "Traži po nazivu, adresi ili državi",
+  "refresh": "Osvježi",
+  "retry": "Pokušaj ponovo",
+  "loadFailed": "Lista javnih servera se nije mogla učitati. Provjeri internetsku vezu i pokušaj ponovo.",
+  "noMatch": "Nijedan server ne odgovara tvojoj pretrazi i filterima.",
+  "saveFailed": "Server se nije mogao dodati. Pokušaj ponovo.",
+  "filters": {
+    "label": "Filteri",
+    "country": "Država",
+    "anyCountry": "Bilo koja država",
+    "ping": "Ping",
+    "anyPing": "Bilo koji ping",
+    "pingBelow": "Ispod {{ms}} ms",
+    "hideEmpty": "Sakrij prazne",
+    "hideFull": "Sakrij pune"
+  },
+  "sortedBy": "Sortiranje: {{column}}",
+  "columns": {
+    "name": "Naziv",
+    "country": "Država",
+    "ping": "Ping",
+    "users": "Korisnici",
+    "actions": "Radnje"
+  },
+  "badge": {
+    "empty": "Prazan",
+    "full": "Pun"
+  },
+  "users": "{{users}} / {{max}}",
+  "unknown": "Još nepoznato",
+  "measuring": "Mjerenje",
+  "noAnswer": "Nema odgovora",
+  "ms": "{{ms}} ms",
+  "connect": "Poveži se",
+  "connectTo": "Poveži se na {{server}}",
+  "favourite": "Omiljeni",
+  "favouriteServer": "Dodaj {{server}} u svoje servere",
+  "saved": "Sačuvano",
+  "savedAs": "{{server}} je u tvojim serverima",
+  "announce": {
+    "saved": "{{server}} je dodan u tvoje servere"
+  },
+  "note": "Pinguju se samo redovi koje vidiš, nekoliko odjednom. Ništa drugo se ne šalje serveru dok se ne povežeš."
+}

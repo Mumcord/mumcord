@@ -1,0 +1,23 @@
+{
+  "title": "插件",
+  "heading": "Mumcord 插件",
+  "tabsLabel": "插件分區",
+  "tabs": {
+    "installed": "已安裝",
+    "browse": "瀏覽",
+    "updates": "更新",
+    "repositories": "存放庫",
+    "developer": "開發者"
+  },
+  "turnOffAll": "關閉所有插件",
+  "allOff": "所有插件已關閉。即使重新啟動，它們仍會保持關閉，直至你再次開啟。",
+  "noPlugins": "插件在此工作階段中已關閉（以 --no-plugins 啟動）。",
+  "loadFailed": "無法載入插件。",
+  "palette": {
+    "label": "指令面板",
+    "placeholder": "輸入指令",
+    "empty": "沒有相符的指令",
+    "openPlugins": "插件",
+    "turnOffAll": "關閉所有插件"
+  }
+}

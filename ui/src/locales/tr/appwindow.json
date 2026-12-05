@@ -1,0 +1,135 @@
+{
+  "close": {
+    "title": "Tepsiye küçültülsün mü, çıkılsın mı?",
+    "description": "Hâlâ bağlısın. Küçültülünce Mumcord seni seste tutar ve sistem tepsisinde kalır.",
+    "remember": "Seçimimi hatırla",
+    "minimize": "Tepsiye küçült",
+    "quit": "Çık",
+    "failed": "Bu işe yaramadı. Lütfen tekrar dene.",
+    "descriptionServers": "Hâlâ {{count}} sunucuya bağlısın. Küçültülünce Mumcord seni seste tutar ve sistem tepsisinde kalır."
+  },
+  "windowOverlay": {
+    "title": "Pencere katmanı kaldırıldı",
+    "description": "Yüzen katman penceresi artık yok. Bunun yerine oyun içi katman, oyunlarının içinde kimin konuştuğunu gösterir. Onu katman ayarlarından açabilirsin.",
+    "dismiss": "Anladım",
+    "openSettings": "Katman ayarlarını aç"
+  },
+  "audioDevice": {
+    "title": "Ses cihazlarını yeniden seç",
+    "description": "Mumcord artık ses cihazlarının her girişini ve çıkışını ayrı ayrı listeliyor. Kayıtlı cihazın bunlardan biriyle eşleştirilemedi, bu yüzden şimdilik sistem varsayılanı kullanılıyor. Ses ayarlarından bir cihaz seçebilirsin.",
+    "dismiss": "Anladım",
+    "openSettings": "Ses ayarlarını aç"
+  },
+  "appImageMenu": {
+    "title": "Mumcord uygulama menüsüne eklensin mi?",
+    "description": "Bu, Mumcord'u uygulama menüne ekler. Böylece simge ve Push-to-talk Wayland'de düzgün çalışır ve mumble:// bağlantıları Mumcord'u açar. Bunu daha sonra Ayarlar'dan değiştirebilirsin.",
+    "no": "Hayır",
+    "yes": "Evet",
+    "failed": "Bu işe yaramadı. Lütfen tekrar dene."
+  },
+  "updateCheck": {
+    "title": "Yeni sürümler denetlensin mi?",
+    "description": "Mumcord düzenli olarak GitHub'a daha yeni bir sürüm olup olmadığını sorabilir ve sana bildirebilir. Sana sormadan hiçbir şey indirilmez veya yüklenmez; isteğin kendisi, uygulama adı ve sürümü dışında hiçbir şey gönderilmez. Bunu daha sonra Ayarlar'dan değiştirebilirsin.",
+    "companions": "Yönettiğin sunucularda Mumcord, Mumbot ve Mumpeer'in yeni sürümlerini de denetler.",
+    "no": "Hayır",
+    "yes": "Evet",
+    "failed": "Bu işe yaramadı. Lütfen tekrar dene."
+  },
+  "companionNotice": {
+    "titleOne": "{{product}} için güncelleme var (\"{{server}}\")",
+    "titleMany": "\"{{server}}\" için güncellemeler var",
+    "titleSecurityOne": "{{product}} için güvenlik güncellemesi var (\"{{server}}\")",
+    "titleSecurityMany": "\"{{server}}\" için güvenlik güncellemeleri var",
+    "line": "{{product}} {{running}} çalışıyor. {{latest}} kullanılabilir.",
+    "lineSecurity": "{{product}} {{running}} çalışıyor. {{latest}} bir güvenlik sorununu düzeltiyor.",
+    "reason": "Bunu, bu sunucuyu yönetebildiğin için görüyorsun.",
+    "dismiss": "Kapat"
+  },
+  "directConsent": {
+    "title": "Doğrudan bağlantılara izin verilsin mi?",
+    "description": "Doğrudan bağlantılar daha hızlıdır ama diğer kişi IP adresini görebilir. Mumcord bunları diğer Mumcord kullanıcılarıyla tam boyutlu resimler ve ekran paylaşımı için kullanır ve bunun için yönlendiricinde bir bağlantı noktası açabilir. Hayır dersen resimler yine sunucu üzerinden gelir ve ekran paylaşımı kullanılamaz. Bunu daha sonra Ayarlar → Gizlilik bölümünden değiştirebilirsin. Bu sunucu bir aktarıcı sunuyorsa Mumcord onun yerine aktarıcıyı kullanabilir; o zaman diğer kişi IP adresini görmez.",
+    "no": "Hayır",
+    "yes": "Evet",
+    "failed": "Bu işe yaramadı. Lütfen tekrar dene."
+  },
+  "updater": {
+    "stable": "Kararlı",
+    "releaseCandidate": "Sürüm adayı",
+    "prereleaseNote": "Bu bir ön sürüm derlemesi ve hatalar içerebilir. Yalnızca son sürümleri almak için Ayarlar'dan Kararlı kanala geç.",
+    "available": {
+      "title": "Güncelleme var",
+      "subtitle": "Mumcord {{version}} indirilmeye hazır. Sende {{current}} var.",
+      "subtitleManual": "Mumcord {{version}} çıktı. Sende {{current}} var.",
+      "whatsNew": "{{current}} sürümünden bu yana yenilikler",
+      "trust": "Yalnızca github.com'dan HTTPS üzerinden indirilir ve yüklenmeden önce imzası ve sağlama toplamıyla denetlenir.",
+      "skip": "Bu sürümü atla",
+      "later": "Daha sonra hatırlat",
+      "download": "İndir ve yükle",
+      "openReleasePage": "Sürüm sayfasını aç",
+      "manual": "Yeni sürümü sürüm sayfasından indir.",
+      "manualPackage": "Paketi sürüm sayfasından indir, sonra şununla yükle:",
+      "manualAur": "AUR yardımcınla güncelle:",
+      "manualRepo": "Mumcord kendi paket deposundan geliyor. Paket yöneticinle güncelle:"
+    },
+    "tags": {
+      "added": "Eklendi",
+      "changed": "Değişti",
+      "fixed": "Düzeltildi",
+      "removed": "Kaldırıldı"
+    },
+    "noNotes": "Bu sürüm için not yok.",
+    "steps": {
+      "download": "İndir",
+      "verify": "İmzayı ve sağlama toplamını doğrula",
+      "install": "Yükle",
+      "done": "tamamlandı",
+      "current": "sürüyor",
+      "pending": "henüz başlamadı"
+    },
+    "progress": {
+      "title": "Mumcord {{version}} indiriliyor",
+      "subtitle": "Bu sürerken Mumcord'u kullanmaya devam et.",
+      "label": "Güncelleme ilerlemesi",
+      "unknown": "Boyut henüz bilinmiyor",
+      "size": "{{received}} / {{total}} MB",
+      "received": "{{received}} MB",
+      "secondsLeft_one": "yaklaşık {{count}} saniye kaldı",
+      "secondsLeft_other": "yaklaşık {{count}} saniye kaldı",
+      "minutesLeft_one": "yaklaşık {{count}} dakika kaldı",
+      "minutesLeft_other": "yaklaşık {{count}} dakika kaldı",
+      "cancel": "İptal"
+    },
+    "ready": {
+      "title": "Mumcord {{version}} hazır",
+      "subtitle": "Güncellemeyi tamamlamak için yeniden başlat.",
+      "verified": "Doğrulandı",
+      "downloaded": "İndirildi",
+      "checked": "İmza ve sağlama toplamı doğrulandı",
+      "installed": "Yüklendi",
+      "installsOnRestart": "Mumcord yeniden başladığında yüklenir",
+      "connected_one": "{{count}} sunucuya bağlısın. Mumcord yeniden başladıktan sonra yeniden bağlanır ve kanallarına yeniden katılır.",
+      "connected_other": "{{count}} sunucuya bağlısın. Mumcord yeniden başladıktan sonra yeniden bağlanır ve kanallarına yeniden katılır.",
+      "later": "Daha sonra",
+      "restart": "Güncellemek için yeniden başlat",
+      "announce": "Mumcord {{version}} hazır. Güncellemek için yeniden başlat."
+    },
+    "failed": {
+      "title": "Güncelleme işe yaramadı",
+      "subtitle": "Mumcord {{version}} yüklenmedi. Mevcut sürümün çalışmaya devam ediyor.",
+      "network": "Mumcord GitHub'a ulaşamadı. İnternet bağlantını kontrol et ve tekrar dene.",
+      "manifest": "GitHub'daki güncelleme bilgisi eksik veya bozuk, bu yüzden hiçbir şey yüklenmedi.",
+      "signature": "İndirilen dosyanın imzası eşleşmedi, bu yüzden indirilen dosya silindi.",
+      "checksum": "İndirilen dosya sağlama toplamıyla eşleşmedi, bu yüzden silindi.",
+      "install": "Güncelleme yüklenemedi. Yüklü sürümün değişmedi.",
+      "retry": "Tekrar dene",
+      "close": "Kapat"
+    },
+    "actionFailed": "Bu işe yaramadı. Lütfen tekrar dene.",
+    "toast": {
+      "title": "Mumcord {{version}} hazır",
+      "body": "Güncellemek için yeniden başlat.",
+      "restart": "Yeniden başlat",
+      "later": "Daha sonra"
+    }
+  }
+}

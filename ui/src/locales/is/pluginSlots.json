@@ -1,0 +1,34 @@
+{
+  "tree": {
+    "empty": "Þessi viðbót sýnir ekkert hér enn.",
+    "actionFailed": "Viðbótin réð ekki við þetta. Reyndu aftur."
+  },
+  "progress": {
+    "working": "Í gangi"
+  },
+  "countdown": {
+    "done": "Tíminn er búinn"
+  },
+  "select": {
+    "refresh": "Endurnýja {{label}}"
+  },
+  "input": {
+    "chars": "{{used}} / {{max}} stafir"
+  },
+  "password": {
+    "save": "Vista",
+    "saved": "Vistað á öruggan hátt"
+  },
+  "file": {
+    "choose": "Velja skrá…",
+    "none": "Engin skrá valin"
+  },
+  "list": {
+    "handle": "Færa línu {{position}} af {{total}} (ör upp eða niður)",
+    "moved": "Færði línu {{from}} í sæti {{to}} af {{total}}"
+  },
+  "copyButton": {
+    "copied": "Afritað",
+    "failed": "Ekki tókst að afrita"
+  }
+}

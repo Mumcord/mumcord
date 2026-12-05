@@ -1,0 +1,21 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, 개인 메시지: {{text}}",
+  "sentImage": "{{name}}님이 이미지를 보냈습니다.",
+  "sentFile": "{{name}}님이 파일을 보냈습니다.",
+  "image": "이미지",
+  "link": "링크",
+  "andMore": "… 외 더 있음.",
+  "test": "Mumcord는 이렇게 메시지를 소리 내어 읽습니다.",
+  "joined": "{{name}}님이 들어왔습니다.",
+  "left": "{{name}}님이 나갔습니다.",
+  "burst": "여러 사람이 들어오거나 나갔습니다.",
+  "screenShare": "{{name}}님이 화면 공유를 시작했습니다.",
+  "watchParty": "{{name}}님이 같이 보기를 시작했습니다.",
+  "serverMessage": "서버 메시지: {{text}}",
+  "moved": "{{channel}} 채널로 이동되었습니다.",
+  "kicked": "{{server}}에서 추방되었습니다.",
+  "banned": "{{server}}에서 접속 금지되었습니다.",
+  "connectionLost": "{{server}}와(과)의 연결이 끊어졌습니다.",
+  "connectionBack": "{{server}}에 다시 연결되었습니다."
+}

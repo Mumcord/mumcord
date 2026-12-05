@@ -1,0 +1,7 @@
+{
+  "heading": "Dodaci",
+  "list": "Paneli dodataka",
+  "expand": "Proširi {{name}}",
+  "close": "Zatvori",
+  "unsupported": "Ovaj server ne podržava zajedničke funkcije dodataka"
+}

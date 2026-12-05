@@ -1,0 +1,34 @@
+{
+  "tree": {
+    "empty": "Ovaj dodatak ovdje još ništa ne prikazuje.",
+    "actionFailed": "Dodatak to nije mogao obraditi. Pokušaj ponovo."
+  },
+  "progress": {
+    "working": "U toku"
+  },
+  "countdown": {
+    "done": "Vrijeme je isteklo"
+  },
+  "select": {
+    "refresh": "Osvježi {{label}}"
+  },
+  "input": {
+    "chars": "{{used}} / {{max}} znakova"
+  },
+  "password": {
+    "save": "Sačuvaj",
+    "saved": "Sigurno sačuvano"
+  },
+  "file": {
+    "choose": "Izaberi datoteku…",
+    "none": "Nije izabrana datoteka"
+  },
+  "list": {
+    "handle": "Premjesti red {{position}} od {{total}} (strelica gore ili dolje)",
+    "moved": "Red {{from}} premješten na poziciju {{to}} od {{total}}"
+  },
+  "copyButton": {
+    "copied": "Kopirano",
+    "failed": "Kopiranje nije uspjelo"
+  }
+}

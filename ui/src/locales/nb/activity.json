@@ -1,0 +1,48 @@
+{
+  "tab": {
+    "tabsLabel": "Medlemskolonne",
+    "members": "Medlemmer",
+    "activity": "Aktivitet"
+  },
+  "you": "Du",
+  "selfName": "din",
+  "someone": "noen",
+  "verb": {
+    "connected": "koblet til",
+    "disconnected": "koblet fra",
+    "moved": "byttet kanal",
+    "screenShareStarted": "startet en skjermdeling",
+    "screenShareStopped": "stoppet en skjermdeling",
+    "watchPartyStarted": "startet en felles visning",
+    "watchPartyStopped": "stoppet en felles visning",
+    "pluginActivityStarted": "startet {{plugin}}",
+    "pluginActivityStopped": "stoppet {{plugin}}",
+    "pluginEvent": "«{{text}}»",
+    "kicked": "ble kastet ut",
+    "banned": "ble utestengt",
+    "kickedBy": "ble kastet ut av {{name}}",
+    "bannedBy": "ble utestengt av {{name}}"
+  },
+  "channel": "# {{channel}}",
+  "plugin": "tillegg",
+  "live": "direkte",
+  "watch": "Se",
+  "join": "Bli med",
+  "today": "I dag",
+  "yesterday": "I går",
+  "empty": "Ingen aktivitet ennå.",
+  "rowLabel": {
+    "screenShare": "{{action}}: skjermdelingen til {{name}}",
+    "watchParty": "{{action}}: den felles visningen til {{name}}",
+    "pluginActivity": "{{action}}: {{plugin}} hos {{name}}",
+    "pluginEvent": "{{action}}: {{plugin}}"
+  },
+  "joinPartyFailed": "Kunne ikke bli med i den felles visningen.",
+  "joinActivityFailed": "Kunne ikke bli med i tilleggsaktiviteten.",
+  "earlier": "Tidligere",
+  "earlierLabel": "Tidligere, fra før denne økten",
+  "notice": {
+    "body": "{{name}} {{action}}",
+    "bodyInChannel": "{{name}} {{action}} i #{{channel}}"
+  }
+}

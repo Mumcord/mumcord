@@ -1,0 +1,9 @@
+{
+  "region": "{{plugin}} yan paneli",
+  "close": "{{plugin}} yan panelini kapat",
+  "resize": "{{plugin}} yan panelini yeniden boyutlandır",
+  "failed": "{{plugin}} yan paneli kapatılamadı. Lütfen tekrar dene.",
+  "options": "{{plugin}} seçenekleri",
+  "details": "Eklenti ayrıntıları",
+  "closePanel": "Paneli kapat"
+}

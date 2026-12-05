@@ -1,9 +1,13 @@
 import type { Language } from "../api";
 
-/** The 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi and Klingon, as stored in the
- * settings: ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`). */
+/** The 24 official EU languages (FR-1.36) plus Bosnian, Simplified Chinese, Traditional Chinese
+ * (Hong Kong and Taiwan), Hindi, Icelandic, Japanese, Korean, Norwegian Bokmål, Serbian, Turkish,
+ * Ukrainian and Klingon, as stored in the settings: ISO 639-1 codes, or ISO 639-2/3 where a language
+ * has none (Klingon `tlh`), with a region where one language has several written standards
+ * (`zh-HK`, `zh-TW`). The code is also the name of the language's folder under `locales/`. */
 export const SUPPORTED_LANGUAGES = [
   "bg",
+  "bs",
   "cs",
   "da",
   "de",
@@ -17,24 +21,34 @@ export const SUPPORTED_LANGUAGES = [
   "hi",
   "hr",
   "hu",
+  "is",
   "it",
+  "ja",
+  "ko",
   "lt",
   "lv",
   "mt",
+  "nb",
   "nl",
   "pl",
   "pt",
   "ro",
   "sk",
   "sl",
+  "sr",
   "sv",
   "tlh",
+  "tr",
+  "uk",
   "zh",
+  "zh-HK",
+  "zh-TW",
 ] as const satisfies readonly Language[];
 
 /** Each language's name in that language, so everyone finds theirs in the picker. */
 export const ENDONYMS: Record<Language, string> = {
   bg: "Български",
+  bs: "Bosanski",
   cs: "Čeština",
   da: "Dansk",
   de: "Deutsch",
@@ -48,24 +62,34 @@ export const ENDONYMS: Record<Language, string> = {
   hi: "हिन्दी",
   hr: "Hrvatski",
   hu: "Magyar",
+  is: "Íslenska",
   it: "Italiano",
+  ja: "日本語",
+  ko: "한국어",
   lt: "Lietuvių",
   lv: "Latviešu",
   mt: "Malti",
+  nb: "Norsk bokmål",
   nl: "Nederlands",
   pl: "Polski",
   pt: "Português",
   ro: "Română",
   sk: "Slovenčina",
   sl: "Slovenščina",
+  sr: "Српски",
   sv: "Svenska",
   tlh: "tlhIngan Hol",
+  tr: "Türkçe",
+  uk: "Українська",
   zh: "简体中文",
+  "zh-HK": "繁體中文（香港）",
+  "zh-TW": "繁體中文（台灣）",
 };
 
 /** Each language's English name, so the picker also finds "German" for Deutsch. */
 export const ENGLISH_NAMES: Record<Language, string> = {
   bg: "Bulgarian",
+  bs: "Bosnian",
   cs: "Czech",
   da: "Danish",
   de: "German",
@@ -79,19 +103,28 @@ export const ENGLISH_NAMES: Record<Language, string> = {
   hi: "Hindi",
   hr: "Croatian",
   hu: "Hungarian",
+  is: "Icelandic",
   it: "Italian",
+  ja: "Japanese",
+  ko: "Korean",
   lt: "Lithuanian",
   lv: "Latvian",
   mt: "Maltese",
+  nb: "Norwegian Bokmål",
   nl: "Dutch",
   pl: "Polish",
   pt: "Portuguese",
   ro: "Romanian",
   sk: "Slovak",
   sl: "Slovenian",
+  sr: "Serbian",
   sv: "Swedish",
   tlh: "Klingon",
+  tr: "Turkish",
+  uk: "Ukrainian",
   zh: "Chinese (Simplified)",
+  "zh-HK": "Chinese (Traditional, Hong Kong)",
+  "zh-TW": "Chinese (Traditional, Taiwan)",
 };
 
 /**
@@ -120,7 +153,8 @@ const otherFiles = import.meta.glob<TranslationTree>(
 );
 
 function parsePath(path: string): { language: Language; namespace: string } {
-  const match = /\/locales\/(\w+)\/([\w-]+)\.json$/.exec(path);
+  // Folders are the stored codes, region included (`locales/zh-HK/`).
+  const match = /\/locales\/([\w-]+)\/([\w-]+)\.json$/.exec(path);
   const language = SUPPORTED_LANGUAGES.find((lang) => lang === match?.[1]);
   const namespace = match?.[2];
   if (!language || !namespace) throw new Error(`Unexpected translation file ${path}`);

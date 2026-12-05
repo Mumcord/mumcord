@@ -1,0 +1,9 @@
+{
+  "region": "Bočni panel dodatka {{plugin}}",
+  "close": "Zatvori bočni panel dodatka {{plugin}}",
+  "resize": "Promijeni veličinu bočnog panela dodatka {{plugin}}",
+  "failed": "Bočni panel dodatka {{plugin}} nije se mogao zatvoriti. Pokušaj ponovo.",
+  "options": "Opcije dodatka {{plugin}}",
+  "details": "Detalji dodatka",
+  "closePanel": "Zatvori panel"
+}

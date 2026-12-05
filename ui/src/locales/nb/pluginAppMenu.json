@@ -1,0 +1,9 @@
+{
+  "pluginsGroup": "Tillegg",
+  "moreItems": "Flere tillegg",
+  "subline": "{{plugin}} · Uoffisielt",
+  "sublineOfficial": "{{plugin}}",
+  "footer": "Elementer fra tillegg viser alltid navnet på tillegget. Administrer dem under Innstillinger → Tillegg.",
+  "paletteItem": "{{plugin}}: {{label}}",
+  "disabledRestarting": "Starter på nytt etter et problem, prøv igjen om et øyeblikk"
+}

@@ -1,0 +1,267 @@
+{
+  "progress": "Skref {{current}} af {{total}}",
+  "loadFailed": "Ekki tókst að hlaða uppsetningunni.",
+  "recommended": "Mælt með",
+  "tipLabel": "Um {{name}}",
+  "errors": {
+    "generic": "Eitthvað fór úrskeiðis. Reyndu aftur.",
+    "secureStorageUnavailable": "Mumcord nær ekki í örugga geymslu kerfisins. Opnaðu lyklakippuna eða lykilorðastjórann og reyndu aftur.",
+    "saveFailed": "Ekki tókst að vista stillingarnar þínar. Reyndu aftur."
+  },
+  "nav": {
+    "getStarted": "Byrjum",
+    "finishSetup": "Ljúka uppsetningu",
+    "startMumcord": "Ræsa Mumcord",
+    "finish": "Ljúka",
+    "skip": "Sleppa í bili",
+    "enterKey": "Fara inn",
+    "enterHint": "til að halda áfram"
+  },
+  "rail": {
+    "label": "Uppsetningarskref",
+    "appName": "Mumcord",
+    "setup": "Uppsetning",
+    "custom": "Sérsniðið",
+    "done": "(lokið)",
+    "progress": "Framvinda uppsetningar",
+    "later": "Öllu hér er hægt að breyta síðar í Stillingum."
+  },
+  "steps": {
+    "welcome": "Velkomin(n)",
+    "import": "Flytja inn úr Mumble",
+    "identity": "Auðkenni",
+    "voice": "Rödd",
+    "setupStyle": "Uppsetningarstíll",
+    "privateMessages": "Einkaskilaboð",
+    "notifications": "Tilkynningar",
+    "connections": "Tengingar",
+    "features": "Eiginleikar",
+    "appearance": "Útlit",
+    "startup": "Ræsing og uppfærslur",
+    "summary": "Allt klárt"
+  },
+  "welcome": {
+    "title": "Raddspjall sem er eins og",
+    "titleAccent": "þinn eigin staður.",
+    "subtitle": "Mumcord talar Mumble, svo það virkar með öllum Mumble-netþjónum, og bætir nútímalegu spjalli ofan á. Setjum það upp eins og þú vilt. Það tekur um tvær mínútur.",
+    "voice": {
+      "title": "Kristaltær rödd",
+      "text": "Hljóð með lítilli töf og innbyggðri suðdeyfingu."
+    },
+    "servers": {
+      "title": "Virkar með hvaða Mumble-netþjóni sem er",
+      "text": "Enginn aðgangur, engin nýskráning. Gakktu á netþjónana sem þú notar nú þegar."
+    },
+    "private": {
+      "title": "Persónuvernd frá grunni",
+      "text": "Engin fjarmæling. Það sem Mumcord geymir helst á tölvunni þinni."
+    }
+  },
+  "identity": {
+    "title": "Hver ertu á Mumble?",
+    "intro": "Auðkennið þitt er hvernig netþjónar þekkja þig. Búðu til nýtt eða taktu með það sem þú notar nú þegar.",
+    "legend": "Auðkennið þitt",
+    "create": "Búa til nýtt auðkenni",
+    "createText": "Auðkennið þitt er skilríki sem sannar hver þú ert á Mumble-netþjónum. Það heldur skráða nafninu þínu og heimildum, svo þú ert sama manneskjan í hvert sinn sem þú gengur í.",
+    "import": "Flytja inn núverandi auðkenni",
+    "name": "Sjálfgefið birtingarnafn",
+    "nameHint": "Notað á netþjónum sem þekkja þig ekki enn. Þú getur breytt því fyrir hvern netþjón.",
+    "chooseFile": "Velja skrá…",
+    "noFile": "Engin skrá valin",
+    "chosenFile": "Valin skrá: {{file}}",
+    "password": "Lykilorð skráar",
+    "passwordHint": "Lykilorðið helst á þessari tölvu og er aldrei sent neitt.",
+    "existing": "Notar auðkennið {{name}}.",
+    "backup": "Taktu öryggisafrit síðar í Stillingum. Öryggisafrit gerir þér kleift að endurheimta auðkennið á nýrri tölvu.",
+    "nameRequired": "Sláðu inn nafn.",
+    "fileRequired": "Veldu auðkennisskrá (.p12 eða .pfx).",
+    "fileType": "Auðkennisskrá",
+    "importInvalid": "Ekki tókst að opna skrána. Athugaðu lykilorðið og að þetta sé .p12- eða .pfx-auðkennisskrá.",
+    "importNotFound": "Skráin fannst ekki. Veldu hana aftur.",
+    "importIo": "Ekki tókst að lesa skrána. Veldu hana aftur.",
+    "pickFailed": "Ekki tókst að opna skráavalið.",
+    "importWrongPassword": "Lykilorðið er ekki rétt. Athugaðu það og reyndu aftur."
+  },
+  "mic": {
+    "input": "Hljóðnemi",
+    "output": "Hátalarar eða heyrnartól",
+    "systemDefault": "Sjálfgefið kerfis",
+    "defaultVia": "Sjálfgefið kerfis ({{backend}})",
+    "level": "Styrkur hljóðnema",
+    "idle": "Ýttu á Prófa, segðu eitthvað og þú heyrir sjálfa(n) þig aftur.",
+    "recording": "Talaðu núna…",
+    "playing": "Spila röddina þína…",
+    "devicesFailed": "Ekki tókst að lista hljóðtækin þín. Þú getur haldið áfram og valið þau síðar í Stillingum.",
+    "testFailed": "Prófunin gat ekki hafist. Athugaðu að hljóðneminn sé tengdur.",
+    "test": "Heyrðu í sjálfri/sjálfum þér",
+    "stop": "Stöðva"
+  },
+  "voice": {
+    "title": "Hljómar vel?",
+    "subtitle": "Veldu tækin þín og segðu eitthvað. Stikan ætti að hreyfast á meðan þú talar.",
+    "talkLegend": "Hvernig viltu tala?",
+    "voiceActivationDesc": "Hljóðneminn opnast þegar þú talar. Ekkert að halda inni eða ýta á.",
+    "pushToTalkDesc": "Best fyrir hávær herbergi. Þú velur lykilinn.",
+    "sensitivity": "Næmi",
+    "changeLater": "Þú getur breytt öllu þessu síðar í Stillingar → Rödd og hljóð."
+  },
+  "style": {
+    "title": "Hversu miklu viltu deila?",
+    "subtitle": "Veldu upphafspunkt. Þú sérð öll val aftur á síðasta skjánum og getur breytt þeim þar.",
+    "legend": "Uppsetningarstíll",
+    "everythingOn": {
+      "title": "Allt á",
+      "subtitle": "Allir eiginleikar",
+      "p1": "Aðrir sjá hvað þú spilar og hlustar á",
+      "p2": "IP-talan þín er sýnileg fólki sem þú tengist beint",
+      "p3": "Hver sem er getur sent þér skilaboð; tenglar og myndir hlaðast af vefnum",
+      "p4": "Kveikt er á yfirlagi, samstillingu ferils og myndum í fullri stærð"
+    },
+    "balanced": {
+      "title": "Jafnvægi",
+      "subtitle": "Á milli persónuverndar og þæginda",
+      "p1": "Aðeins vinir og fólk í rásinni þinni geta sent þér skilaboð",
+      "p2": "Bein tenging, með endurvarpa til vara",
+      "p3": "Kveikt er á forskoðun tengla og myndum í fullri stærð",
+      "p4": "Það sem þú spilar og hlustar á helst einkamál"
+    },
+    "maximumPrivacy": {
+      "title": "Hámarks persónuvernd",
+      "subtitle": "Deila eins litlu og hægt er",
+      "p1": "Aðeins vinir geta sent þér skilaboð, engar undantekningar",
+      "p2": "IP-talan þín er falin; allt fer í gegnum endurvarpann",
+      "p3": "Ekkert ytra efni, engin samstilling ferils, engin deiling",
+      "p4": "Uppfærslur láta þig bara vita; engu er deilt um það sem þú gerir"
+    },
+    "custom": {
+      "title": "Sérsniðið",
+      "subtitle": "Fara í gegnum öll val",
+      "p1": "Farðu sjálf(ur) í gegnum hvert skref",
+      "p2": "Sjáðu hvað hver stilling gerir og hverjir sjá hana",
+      "p3": "Best ef þú veist hvað þú vilt"
+    },
+    "presetSelected": "{{preset}} valið: þú sleppir ítarlegu persónuverndarskrefunum. Veldu Sérsniðið til að fara í gegnum hvert þeirra.",
+    "customSelected": "Sérsniðið valið: næstu skref fara í gegnum öll val."
+  },
+  "pm": {
+    "title": "Hverjir geta sent þér skilaboð?",
+    "subtitle": "Einkaskilaboð eru spjall á milli tveggja. Þetta val hefur ekki áhrif á rásarspjall.",
+    "local": "Síun fer fram á tölvunni þinni. Sendendum er ekki sagt frá því. Þú getur sett aðra reglu fyrir hvern netþjón síðar."
+  },
+  "notifications": {
+    "title": "Hvernig á Mumcord að láta þig vita?",
+    "subtitle": "Veldu hvernig hver tegund frétta berst þér. Þú getur breytt því síðar í Stillingar → Tilkynningar."
+  },
+  "connections": {
+    "title": "Tengingar og efni",
+    "subtitle": "Sumir eiginleikar tengja þig beint við aðra Mumcord-notendur og sumt spjallefni hleðst af öðrum vefsíðum. Veldu hvað er í lagi fyrir þig.",
+    "chatContent": "Spjallefni",
+    "sharing": "Deiling með Mumcord-notendum"
+  },
+  "features": {
+    "title": "Gerðu það að þínu",
+    "subtitle": "Kveiktu á aukahlutunum sem þú vilt. Hver þeirra segir hverjir geta séð hvað.",
+    "seenByMumcordUsers": "Sýnilegt Mumcord-notendum á sama netþjóni.",
+    "onlyYou": "Aðeins þú sérð það.",
+    "ingameOverlayAlt": "Dæmi um yfirlagið í leikjum sem sýnir hver er að tala"
+  },
+  "appearance": {
+    "title": "Veldu útlitið",
+    "subtitle": "Glugginn uppfærist um leið og þú velur. Fleiri þemu, og þín eigin, eru í Stillingum."
+  },
+  "startup": {
+    "title": "Ræsing og uppfærslur",
+    "subtitle": "Hvernig Mumcord ræsist og hvað það gerir við nýjar útgáfur.",
+    "linkHandler": "Opna mumble://-tengla með Mumcord",
+    "linkHandlerHint": "Smellur á tengil á netþjón á vefsíðu opnar hann þá hér.",
+    "linkHandlerActive": "Mumcord opnar þegar mumble://-tengla.",
+    "linkHandlerFailed": "Ekki tókst að stilla Mumcord til að opna mumble://-tengla. Þú getur reynt aftur í Stillingum.",
+    "autostartFailed": "Ekki tókst að stilla Mumcord til að ræsast við innskráningu. Þú getur reynt aftur í Stillingum."
+  },
+  "summary": {
+    "title": "Allt klárt hjá þér",
+    "titleNamed": "Allt klárt hjá þér, {{name}}",
+    "subtitle": "Hér er það sem þú valdir. Notaðu Breyta á hvaða spjaldi sem er til að breyta því áður en þú byrjar.",
+    "on": "á",
+    "off": "af",
+    "unavailable": "ekki í boði hér",
+    "editShort": "Breyta",
+    "edit": "Breyta {{card}}",
+    "cards": {
+      "identity": "Auðkenni",
+      "voice": "Rödd",
+      "privateMessages": "Einkaskilaboð",
+      "notifications": "Tilkynningar",
+      "connections": "Tengingar",
+      "chatContent": "Spjallefni",
+      "features": "Eiginleikar",
+      "appearance": "Útlit",
+      "startup": "Ræsing",
+      "updates": "Uppfærslur"
+    },
+    "identityDetail": "Vistað í lyklakippu kerfisins",
+    "voiceDetail": "Suðdeyfing: {{noise}}",
+    "pmDetail": "Rásin mín {{channel}} · samþykkt spjöll {{accepted}} · beiðnir {{requests}}",
+    "notificationsTitle": "Ný skilaboð: {{mode}}",
+    "notificationsDetail": "Tilkynningar um virkni: {{on}} af {{total}} á",
+    "contentTitle": "Forskoðun tengla {{previews}}",
+    "contentDetail": "Myndir í fullri stærð {{images}} · samstilling ferils {{sync}}",
+    "featuresTitle": "Yfirlag í leikjum {{overlay}}",
+    "featuresDetail": "Fylgja Ekki trufla í kerfinu {{dnd}} · í spilun {{playing}} · í leik {{gaming}} · virkniferill {{history}}",
+    "effectsDetail": "Sjónræn áhrif {{effects}}",
+    "startupTitle": "Ræsa við innskráningu {{login}}",
+    "startupDetail": "Ræsa lágmarkað {{minimized}} · mumble://-tenglar {{links}}",
+    "updates": {
+      "auto": "Sækja sjálfkrafa",
+      "notify": "Aðeins láta vita",
+      "off": "Af"
+    },
+    "updatesDetail": "Uppfærslur eru alltaf athugaðar og staðfestar áður en þær eru settar upp.",
+    "backup": "Auðkennið þitt {{name}} er vistað í lyklakippu kerfisins. Taktu öryggisafrit af því í Stillingar → Auðkenni, svo þú glatir aldrei skráða nafninu þínu.",
+    "nextServer": "Næst: bættu við fyrsta netþjóninum þínum",
+    "rerunNote": "Aðeins gildin sem þú breyttir eru vistuð."
+  },
+  "rerun": {
+    "title": "Uppsetningarleiðsögn",
+    "note": "Þú ert að keyra uppsetninguna aftur. Auðkenninu þínu er ekki breytt.",
+    "manageIdentities": "Sýsla með auðkenni",
+    "discardTitle": "Henda breytingunum þínum?",
+    "discardBody": "Ekkert sem þú breyttir er vistað fyrr en þú lýkur. Hættu við núna og allt helst eins.",
+    "discardKeep": "Halda áfram að breyta",
+    "discardConfirm": "Henda breytingum"
+  },
+  "guide": {
+    "label": "Ábending frá Aaron",
+    "from": "Ábending frá Aaron",
+    "hide": "Fela Aaron",
+    "show": "Sýna Aaron",
+    "titles": {
+      "welcome": "Velkomin(n) um borð",
+      "import": "Taktu Mumble-dótið þitt með",
+      "identity": "Nafnið þitt á netþjónum",
+      "voice": "Veldu hljóðnemann",
+      "setupStyle": "Veldu stíl",
+      "privateMessages": "Hverjir mega senda þér skilaboð",
+      "notifications": "Tilkynningarnar þínar",
+      "connections": "Beinar tengingar",
+      "features": "Veldu aukahluti",
+      "appearance": "Veldu útlitið",
+      "startup": "Ræsing Mumcord",
+      "summary": "Athugaðu valið þitt"
+    },
+    "hints": {
+      "welcome": "Hæ, ég er Aaron! Ég leiði þig í gegnum uppsetninguna. Hún tekur bara mínútu.",
+      "import": "Þetta eru netþjónarnir og stillingarnar sem fundust í Mumble. Veldu hvað þú vilt halda.",
+      "identity": "Auðkennið þitt er nafnið þitt á netþjónum. Búðu til nýtt eða flyttu inn núverandi.",
+      "voice": "Veldu hljóðnemann sem þú talar í hér, segðu svo hæ: græna stikan ætti að dansa.",
+      "setupStyle": "Veldu stíl. Þú getur breytt hverri einustu stillingu síðar.",
+      "privateMessages": "Veldu hverjir mega senda þér einkaskilaboð. Sendendum er aldrei sagt frá því.",
+      "notifications": "Veldu hvernig hver tegund frétta berst þér, eða slökktu á henni.",
+      "connections": "Veldu hvort Mumcord má tengja þig beint við aðra Mumcord-notendur.",
+      "features": "Kveiktu aðeins á aukahlutunum sem þú vilt. Hvert spjald segir hverjir geta séð það.",
+      "appearance": "Ljóst, dökkt eða eins og kerfið: veldu útlitið hér.",
+      "startup": "Veldu hvernig Mumcord ræsist þegar þú skráir þig inn í tölvuna.",
+      "summary": "Allt klárt! Athugaðu valið þitt hér; Breyta fer með þig aftur í hvaða skref sem er."
+    }
+  }
+}

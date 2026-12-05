@@ -1,0 +1,9 @@
+{
+  "pluginsGroup": "Додаци",
+  "moreItems": "Још додатака",
+  "subline": "{{plugin}} · Незванични",
+  "sublineOfficial": "{{plugin}}",
+  "footer": "Ставке додатака увек приказују име додатка. Управљај њима у Подешавања → Додаци.",
+  "paletteItem": "{{plugin}}: {{label}}",
+  "disabledRestarting": "Поново се покреће после проблема, покушај поново за тренутак"
+}

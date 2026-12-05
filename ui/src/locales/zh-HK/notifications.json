@@ -1,0 +1,79 @@
+{
+  "region": "通知",
+  "channel": "#{{name}}",
+  "unknownChannel": "某個頻道",
+  "line": "{{sender}}：{{preview}}",
+  "groupedChannel_other": "{{name}} 中有 {{count}} 則新訊息",
+  "groupedPrivate_other": "來自 {{name}} 的 {{count}} 則新訊息",
+  "image": "傳送了一張圖片",
+  "open": "開啟聊天",
+  "close": "關閉通知",
+  "mentionLine": "{{sender}} 提及了你：{{preview}}",
+  "withServer": "{{server}} · {{what}}",
+  "centre": {
+    "title": "通知",
+    "bellUnread_other": "通知，{{count}} 則未讀",
+    "shortcut": "Ctrl+Shift+N",
+    "markAllRead": "全部標示為已讀",
+    "filterLabel": "顯示通知",
+    "filter": {
+      "all": "全部",
+      "mentions": "提及",
+      "requests": "請求",
+      "invites": "邀請",
+      "plugins": "插件"
+    },
+    "empty": "你已看完所有通知。",
+    "unread": "未讀",
+    "dndOn": "「請勿打擾」已開啟",
+    "dndOff": "「請勿打擾」已關閉",
+    "settings": "通知設定",
+    "someone": "某人",
+    "quoted": "「{{text}}」",
+    "mention": "{{name}} 提及了你",
+    "mentionGroup": "{{name}} 提及了所有人",
+    "reply": "{{name}} 回覆了你的訊息",
+    "chatRequest": "{{name}} 想與你聊天",
+    "messageRequest": "來自 {{name}} 的訊息請求",
+    "messageRequestBody_other": "來自標準 Mumble 用戶端的 {{count}} 則訊息",
+    "invite": {
+      "watchParty": "{{name}} 邀請你參加同步觀看",
+      "screenShare": "{{name}} 正在分享螢幕",
+      "card": "{{name}} 向你傳送了一張卡片",
+      "theme": "{{name}} 與你分享了一個主題"
+    },
+    "connection": "無法連接 {{server}}",
+    "type": {
+      "chatRequest": "聊天請求",
+      "messageRequest": "訊息請求",
+      "invite": "邀請",
+      "private": "私人訊息",
+      "connection": "連線",
+      "update": "更新"
+    },
+    "accept": "接受",
+    "decline": "拒絕",
+    "join": "加入",
+    "watch": "觀看",
+    "open": "開啟",
+    "dismiss": "關閉",
+    "dismissItem": "關閉：{{title}}",
+    "failed": "操作未能完成。請再試一次。",
+    "block": "封鎖",
+    "update": {
+      "title": "Mumcord {{version}} 已準備就緒",
+      "body": "重新啟動以更新",
+      "restart": "重新啟動以更新",
+      "whatsNew": "新功能"
+    },
+    "relay": {
+      "title": "{{server}} 的中繼站已變更",
+      "body": "螢幕和檔案分享已暫停，直至你信任新的中繼站。",
+      "decision": "需要你作出決定"
+    }
+  },
+  "suppressionFallback": {
+    "title": "降噪速度太慢",
+    "text": "此電腦目前速度太慢。在跟得上之前會使用「{{standard}}」。"
+  }
+}

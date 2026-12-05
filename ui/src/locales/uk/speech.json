@@ -1,0 +1,21 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, особисто: {{text}}",
+  "sentImage": "{{name}} надсилає зображення.",
+  "sentFile": "{{name}} надсилає файл.",
+  "image": "зображення",
+  "link": "посилання",
+  "andMore": "… і ще більше.",
+  "test": "Ось так Mumcord читає повідомлення вголос.",
+  "joined": "{{name}} приєднується.",
+  "left": "{{name}} виходить.",
+  "burst": "Кілька людей приєдналися або вийшли.",
+  "screenShare": "{{name}} починає демонстрацію екрана.",
+  "watchParty": "{{name}} починає спільний перегляд.",
+  "serverMessage": "Повідомлення сервера: {{text}}",
+  "moved": "Тебе переміщено в {{channel}}.",
+  "kicked": "Тебе вигнано з {{server}}.",
+  "banned": "Тебе заблоковано на {{server}}.",
+  "connectionLost": "З’єднання з {{server}} втрачено.",
+  "connectionBack": "Знову підключено до {{server}}."
+}

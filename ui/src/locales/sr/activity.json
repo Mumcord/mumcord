@@ -1,0 +1,48 @@
+{
+  "tab": {
+    "tabsLabel": "Колона чланова",
+    "members": "Чланови",
+    "activity": "Активност"
+  },
+  "you": "Ти",
+  "selfName": "ти",
+  "someone": "неко",
+  "verb": {
+    "connected": "се повезао/ла",
+    "disconnected": "је прекинуо/ла везу",
+    "moved": "је променио/ла канал",
+    "screenShareStarted": "је покренуо/ла дељење екрана",
+    "screenShareStopped": "је зауставио/ла дељење екрана",
+    "watchPartyStarted": "је покренуо/ла заједничко гледање",
+    "watchPartyStopped": "је зауставио/ла заједничко гледање",
+    "pluginActivityStarted": "је покренуо/ла {{plugin}}",
+    "pluginActivityStopped": "је зауставио/ла {{plugin}}",
+    "pluginEvent": "„{{text}}“",
+    "kicked": "је избачен/а",
+    "banned": "је забрањен/а",
+    "kickedBy": "је избачен/а (избацио/ла: {{name}})",
+    "bannedBy": "је забрањен/а (забранио/ла: {{name}})"
+  },
+  "channel": "# {{channel}}",
+  "plugin": "додатак",
+  "live": "уживо",
+  "watch": "Гледај",
+  "join": "Придружи се",
+  "today": "Данас",
+  "yesterday": "Јуче",
+  "empty": "Још нема активности.",
+  "rowLabel": {
+    "screenShare": "{{action}} дељење екрана: {{name}}",
+    "watchParty": "{{action}} заједничко гледање: {{name}}",
+    "pluginActivity": "{{action}} {{plugin}}: {{name}}",
+    "pluginEvent": "{{action}} {{plugin}}"
+  },
+  "joinPartyFailed": "Придруживање заједничком гледању није успело.",
+  "joinActivityFailed": "Придруживање активности додатка није успело.",
+  "earlier": "Раније",
+  "earlierLabel": "Раније, пре ове сесије",
+  "notice": {
+    "body": "{{name}} {{action}}",
+    "bodyInChannel": "{{name}} {{action}} у #{{channel}}"
+  }
+}

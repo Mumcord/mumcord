@@ -1,0 +1,135 @@
+{
+  "close": {
+    "title": "Lágmarka í kerfisbakka eða hætta?",
+    "description": "Þú ert enn tengd(ur). Lágmarkað heldur Mumcord þér í tali og situr í kerfisbakkanum.",
+    "remember": "Muna val mitt",
+    "minimize": "Lágmarka í kerfisbakka",
+    "quit": "Hætta",
+    "failed": "Þetta virkaði ekki. Reyndu aftur.",
+    "descriptionServers": "Þú ert enn tengd(ur) við {{count}} netþjóna. Lágmarkað heldur Mumcord þér í tali og situr í kerfisbakkanum."
+  },
+  "windowOverlay": {
+    "title": "Yfirlagsglugginn var fjarlægður",
+    "description": "Fljótandi yfirlagsglugginn er horfinn. Yfirlagið í leikjum sýnir í staðinn hver er að tala inni í leikjunum þínum. Þú getur kveikt á því í stillingum yfirlags.",
+    "dismiss": "Skilið",
+    "openSettings": "Opna stillingar yfirlags"
+  },
+  "audioDevice": {
+    "title": "Veldu hljóðtækin þín aftur",
+    "description": "Mumcord sýnir nú hvert inntak og úttak hljóðtækjanna þinna sérstaklega. Ekki tókst að para vistaða tækið þitt við neitt þeirra, svo sjálfgefið tæki kerfisins er notað í bili. Þú getur valið tæki í hljóðstillingum.",
+    "dismiss": "Skilið",
+    "openSettings": "Opna hljóðstillingar"
+  },
+  "appImageMenu": {
+    "title": "Bæta Mumcord í forritavalmyndina?",
+    "description": "Þetta setur Mumcord í forritavalmyndina þína. Þá virka táknmyndin og Push-to-talk rétt á Wayland og mumble://-tenglar opnast í Mumcord. Þú getur breytt þessu síðar í Stillingum.",
+    "no": "Nei",
+    "yes": "Já",
+    "failed": "Þetta virkaði ekki. Reyndu aftur."
+  },
+  "updateCheck": {
+    "title": "Leita að nýjum útgáfum?",
+    "description": "Mumcord getur spurt GitHub reglulega hvort nýrri útgáfa sé til og látið þig vita. Ekkert er sótt eða sett upp án þess að spyrja þig, og ekkert er sent nema fyrirspurnin sjálf ásamt heiti og útgáfu forritsins. Þú getur breytt þessu síðar í Stillingum.",
+    "companions": "Á netþjónum sem þú stjórnar leitar Mumcord líka að nýjum útgáfum af Mumbot og Mumpeer.",
+    "no": "Nei",
+    "yes": "Já",
+    "failed": "Þetta virkaði ekki. Reyndu aftur."
+  },
+  "companionNotice": {
+    "titleOne": "Uppfærsla í boði fyrir {{product}} á „{{server}}“",
+    "titleMany": "Uppfærslur í boði fyrir „{{server}}“",
+    "titleSecurityOne": "Öryggisuppfærsla í boði fyrir {{product}} á „{{server}}“",
+    "titleSecurityMany": "Öryggisuppfærslur í boði fyrir „{{server}}“",
+    "line": "{{product}} {{running}} er í keyrslu. {{latest}} er í boði.",
+    "lineSecurity": "{{product}} {{running}} er í keyrslu. {{latest}} lagar öryggisvandamál.",
+    "reason": "Þú sérð þetta vegna þess að þú getur stjórnað þessum netþjóni.",
+    "dismiss": "Loka"
+  },
+  "directConsent": {
+    "title": "Leyfa beinar tengingar?",
+    "description": "Beinar tengingar eru hraðari, en hin manneskjan getur séð IP-töluna þína. Mumcord notar þær fyrir myndir í fullri stærð og skjádeilingu með öðrum Mumcord-notendum og getur opnað gátt á beininum þínum fyrir þær. Ef þú segir nei berast myndir samt í gegnum netþjóninn en skjádeiling er ekki í boði. Þú getur breytt þessu síðar í Stillingar → Persónuvernd. Ef þessi netþjónn býður upp á endurvarpa getur Mumcord notað hann í staðinn; þá sér hin manneskjan ekki IP-töluna þína.",
+    "no": "Nei",
+    "yes": "Já",
+    "failed": "Þetta virkaði ekki. Reyndu aftur."
+  },
+  "updater": {
+    "stable": "Stöðug",
+    "releaseCandidate": "Útgáfukandídat",
+    "prereleaseNote": "Þetta er forútgáfa og getur innihaldið villur. Skiptu yfir í stöðugu rásina í Stillingum til að fá aðeins lokaútgáfur.",
+    "available": {
+      "title": "Uppfærsla í boði",
+      "subtitle": "Mumcord {{version}} er tilbúin til niðurhals. Þú ert með {{current}}.",
+      "subtitleManual": "Mumcord {{version}} er komin út. Þú ert með {{current}}.",
+      "whatsNew": "Nýtt síðan {{current}}",
+      "trust": "Aðeins sótt frá github.com yfir HTTPS og borið saman við undirskrift og gátsummu áður en það er sett upp.",
+      "skip": "Sleppa þessari útgáfu",
+      "later": "Minna mig á síðar",
+      "download": "Sækja og setja upp",
+      "openReleasePage": "Opna útgáfusíðu",
+      "manual": "Sæktu nýju útgáfuna af útgáfusíðunni.",
+      "manualPackage": "Sæktu pakkann af útgáfusíðunni og settu hann svo upp með:",
+      "manualAur": "Uppfærðu með AUR-hjálparanum þínum:",
+      "manualRepo": "Mumcord kemur úr pakkasafni sínu. Uppfærðu með pakkastjóranum þínum:"
+    },
+    "tags": {
+      "added": "Bætt við",
+      "changed": "Breytt",
+      "fixed": "Lagað",
+      "removed": "Fjarlægt"
+    },
+    "noNotes": "Engar athugasemdir fyrir þessa útgáfu.",
+    "steps": {
+      "download": "Sækja",
+      "verify": "Staðfesta undirskrift og gátsummu",
+      "install": "Setja upp",
+      "done": "lokið",
+      "current": "í gangi",
+      "pending": "ekki hafið enn"
+    },
+    "progress": {
+      "title": "Sæki Mumcord {{version}}",
+      "subtitle": "Haltu áfram að nota Mumcord á meðan.",
+      "label": "Framvinda uppfærslu",
+      "unknown": "Stærð ekki þekkt enn",
+      "size": "{{received}} af {{total}} MB",
+      "received": "{{received}} MB",
+      "secondsLeft_one": "um {{count}} sekúnda eftir",
+      "secondsLeft_other": "um {{count}} sekúndur eftir",
+      "minutesLeft_one": "um {{count}} mínúta eftir",
+      "minutesLeft_other": "um {{count}} mínútur eftir",
+      "cancel": "Hætta við"
+    },
+    "ready": {
+      "title": "Mumcord {{version}} er tilbúin",
+      "subtitle": "Endurræstu til að ljúka uppfærslunni.",
+      "verified": "Staðfest",
+      "downloaded": "Sótt",
+      "checked": "Undirskrift og gátsumma staðfest",
+      "installed": "Uppsett",
+      "installsOnRestart": "Sett upp þegar Mumcord endurræsist",
+      "connected_one": "Þú ert tengd(ur) við {{count}} netþjón. Mumcord tengist aftur og fer aftur í rásirnar þínar eftir endurræsingu.",
+      "connected_other": "Þú ert tengd(ur) við {{count}} netþjóna. Mumcord tengist aftur og fer aftur í rásirnar þínar eftir endurræsingu.",
+      "later": "Síðar",
+      "restart": "Endurræsa til að uppfæra",
+      "announce": "Mumcord {{version}} er tilbúin. Endurræstu til að uppfæra."
+    },
+    "failed": {
+      "title": "Uppfærslan virkaði ekki",
+      "subtitle": "Mumcord {{version}} var ekki sett upp. Núverandi útgáfa virkar áfram.",
+      "network": "Mumcord náði ekki sambandi við GitHub. Athugaðu nettenginguna og reyndu aftur.",
+      "manifest": "Uppfærsluupplýsingarnar á GitHub eru ófullgerðar eða gallaðar, svo ekkert var sett upp.",
+      "signature": "Undirskrift niðurhalsins passaði ekki, svo niðurhalinu var hent.",
+      "checksum": "Niðurhalið passaði ekki við gátsummuna, svo því var hent.",
+      "install": "Uppsetning uppfærslunnar mistókst. Uppsetta útgáfan er óbreytt.",
+      "retry": "Reyna aftur",
+      "close": "Loka"
+    },
+    "actionFailed": "Þetta virkaði ekki. Reyndu aftur.",
+    "toast": {
+      "title": "Mumcord {{version}} er tilbúin",
+      "body": "Endurræstu til að uppfæra.",
+      "restart": "Endurræsa",
+      "later": "Síðar"
+    }
+  }
+}

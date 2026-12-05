@@ -1,0 +1,267 @@
+{
+  "progress": "Trinn {{current}} av {{total}}",
+  "loadFailed": "Oppsettet kunne ikke lastes inn.",
+  "recommended": "Anbefalt",
+  "tipLabel": "Om {{name}}",
+  "errors": {
+    "generic": "Noe gikk galt. Prøv igjen.",
+    "secureStorageUnavailable": "Mumcord får ikke tilgang til systemets sikre lagring. Lås opp nøkkelringen eller passordbehandleren og prøv igjen.",
+    "saveFailed": "Innstillingene dine kunne ikke lagres. Prøv igjen."
+  },
+  "nav": {
+    "getStarted": "La oss komme i gang",
+    "finishSetup": "Fullfør oppsettet",
+    "startMumcord": "Start Mumcord",
+    "finish": "Fullfør",
+    "skip": "Hopp over nå",
+    "enterKey": "Enter",
+    "enterHint": "for å fortsette"
+  },
+  "rail": {
+    "label": "Oppsettstrinn",
+    "appName": "Mumcord",
+    "setup": "Oppsett",
+    "custom": "Egendefinert",
+    "done": "(ferdig)",
+    "progress": "Fremdrift i oppsettet",
+    "later": "Alt her kan endres senere i Innstillinger."
+  },
+  "steps": {
+    "welcome": "Velkommen",
+    "import": "Importer fra Mumble",
+    "identity": "Identitet",
+    "voice": "Tale",
+    "setupStyle": "Oppsettstil",
+    "privateMessages": "Private meldinger",
+    "notifications": "Varsler",
+    "connections": "Forbindelser",
+    "features": "Funksjoner",
+    "appearance": "Utseende",
+    "startup": "Oppstart og oppdateringer",
+    "summary": "Alt klart"
+  },
+  "welcome": {
+    "title": "Talechat som føles som",
+    "titleAccent": "ditt eget sted.",
+    "subtitle": "Mumcord snakker Mumble, så den virker med alle Mumble-servere, og legger til en moderne chat på toppen. La oss sette den opp slik du vil ha den. Det tar omtrent to minutter.",
+    "voice": {
+      "title": "Krystallklar tale",
+      "text": "Lyd med lav forsinkelse og innebygd støydemping."
+    },
+    "servers": {
+      "title": "Virker med alle Mumble-servere",
+      "text": "Ingen konto, ingen registrering. Bli med på serverne du allerede bruker."
+    },
+    "private": {
+      "title": "Privat fra grunnen av",
+      "text": "Ingen telemetri. Det Mumcord lagrer, blir på datamaskinen din."
+    }
+  },
+  "identity": {
+    "title": "Hvem er du på Mumble?",
+    "intro": "Identiteten din er hvordan servere kjenner deg igjen. Opprett en ny, eller ta med den du allerede bruker.",
+    "legend": "Identiteten din",
+    "create": "Opprett en ny identitet",
+    "createText": "Identiteten din er et sertifikat som beviser hvem du er på Mumble-servere. Den beholder det registrerte navnet og tillatelsene dine, så du er den samme personen hver gang du blir med.",
+    "import": "Importer en eksisterende identitet",
+    "name": "Standard visningsnavn",
+    "nameHint": "Brukes på servere som ikke kjenner deg ennå. Du kan endre det per server.",
+    "chooseFile": "Velg fil …",
+    "noFile": "Ingen fil valgt",
+    "chosenFile": "Valgt fil: {{file}}",
+    "password": "Filpassord",
+    "passwordHint": "Passordet blir på denne datamaskinen og sendes aldri noe sted.",
+    "existing": "Bruker identiteten {{name}}.",
+    "backup": "Ta sikkerhetskopi senere i Innstillinger. Med en sikkerhetskopi kan du gjenopprette identiteten din på en ny datamaskin.",
+    "nameRequired": "Skriv inn et navn.",
+    "fileRequired": "Velg en identitetsfil (.p12 eller .pfx).",
+    "fileType": "Identitetsfil",
+    "importInvalid": "Filen kunne ikke åpnes. Sjekk passordet og at det er en identitetsfil av typen .p12 eller .pfx.",
+    "importNotFound": "Filen ble ikke funnet. Velg den på nytt.",
+    "importIo": "Filen kunne ikke leses. Velg den på nytt.",
+    "pickFailed": "Filvelgeren kunne ikke åpnes.",
+    "importWrongPassword": "Passordet er feil. Sjekk det og prøv igjen."
+  },
+  "mic": {
+    "input": "Mikrofon",
+    "output": "Høyttalere eller hodetelefoner",
+    "systemDefault": "Systemstandard",
+    "defaultVia": "Systemstandard ({{backend}})",
+    "level": "Mikrofonnivå",
+    "idle": "Trykk på Test, si noe, så hører du deg selv igjen.",
+    "recording": "Snakk nå …",
+    "playing": "Spiller av stemmen din …",
+    "devicesFailed": "Lydenhetene dine kunne ikke vises. Du kan fortsette og velge dem senere i Innstillinger.",
+    "testFailed": "Testen kunne ikke starte. Sjekk at mikrofonen er koblet til.",
+    "test": "Hør deg selv",
+    "stop": "Stopp"
+  },
+  "voice": {
+    "title": "Høres det bra ut?",
+    "subtitle": "Velg enhetene dine og si noe. Linjen skal bevege seg mens du snakker.",
+    "talkLegend": "Hvordan vil du snakke?",
+    "voiceActivationDesc": "Mikrofonen åpnes når du snakker. Ingenting å holde inne eller trykke på.",
+    "pushToTalkDesc": "Best i støyende rom. Du velger tasten.",
+    "sensitivity": "Følsomhet",
+    "changeLater": "Du kan endre alt dette senere under Innstillinger → Tale og lyd."
+  },
+  "style": {
+    "title": "Hvor mye vil du dele?",
+    "subtitle": "Velg et utgangspunkt. Du ser alle valgene igjen på det siste skjermbildet og kan endre dem der.",
+    "legend": "Oppsettstil",
+    "everythingOn": {
+      "title": "Alt på",
+      "subtitle": "Alle funksjoner",
+      "p1": "Andre ser hva du spiller og lytter til",
+      "p2": "IP-adressen din er synlig for personer du kobler direkte til",
+      "p3": "Alle kan sende deg meldinger; lenker og bilder lastes fra nettet",
+      "p4": "Overlegg, synkronisering av logg og bilder i full størrelse er på"
+    },
+    "balanced": {
+      "title": "Balansert",
+      "subtitle": "Mellom personvern og komfort",
+      "p1": "Bare venner og personer i kanalen din kan sende deg meldinger",
+      "p2": "Direkte forbindelse, med et relé som reserve",
+      "p3": "Forhåndsvisning av lenker og bilder i full størrelse er på",
+      "p4": "Hva du spiller og lytter til, forblir privat"
+    },
+    "maximumPrivacy": {
+      "title": "Maksimalt personvern",
+      "subtitle": "Del så lite som mulig",
+      "p1": "Bare venner kan sende deg meldinger, ingen unntak",
+      "p2": "IP-adressen din er skjult; alt går via reléet",
+      "p3": "Ikke noe eksternt innhold, ingen synkronisering av logg, ingen deling",
+      "p4": "Oppdateringer gir bare varsel; ingenting deles om hva du gjør"
+    },
+    "custom": {
+      "title": "Egendefinert",
+      "subtitle": "Gå gjennom hvert valg",
+      "p1": "Gå gjennom hvert trinn selv",
+      "p2": "Se hva hver innstilling gjør og hvem som ser den",
+      "p3": "Best hvis du vet hva du vil"
+    },
+    "presetSelected": "{{preset}} valgt: du hopper over de detaljerte personverntrinnene. Velg Egendefinert for å gå gjennom hvert av dem.",
+    "customSelected": "Egendefinert valgt: de neste trinnene går gjennom hvert valg."
+  },
+  "pm": {
+    "title": "Hvem kan sende deg meldinger?",
+    "subtitle": "Private meldinger er chatter mellom to personer. Kanalchat påvirkes ikke av dette valget.",
+    "local": "Filtreringen skjer på datamaskinen din. Avsendere får ikke vite det. Du kan sette en annen regel per server senere."
+  },
+  "notifications": {
+    "title": "Hvordan skal Mumcord si fra?",
+    "subtitle": "Velg hvordan hver type nyhet når deg. Du kan endre det senere under Innstillinger → Varsler."
+  },
+  "connections": {
+    "title": "Forbindelser og innhold",
+    "subtitle": "Noen funksjoner kobler deg rett til andre Mumcord-brukere, og noe chatinnhold lastes fra andre nettsteder. Velg hva som er greit for deg.",
+    "chatContent": "Chatinnhold",
+    "sharing": "Deling med Mumcord-brukere"
+  },
+  "features": {
+    "title": "Gjør den til din egen",
+    "subtitle": "Slå på ekstrafunksjonene du vil ha. Hver av dem sier hvem som kan se hva.",
+    "seenByMumcordUsers": "Synlig for Mumcord-brukere på samme server.",
+    "onlyYou": "Bare du ser det.",
+    "ingameOverlayAlt": "Eksempel på overlegget i spillet som viser hvem som snakker"
+  },
+  "appearance": {
+    "title": "Velg utseende",
+    "subtitle": "Vinduet oppdateres mens du velger. Det finnes flere temaer, også dine egne, i Innstillinger."
+  },
+  "startup": {
+    "title": "Oppstart og oppdateringer",
+    "subtitle": "Hvordan Mumcord starter og hva den gjør med nye versjoner.",
+    "linkHandler": "Åpne mumble://-lenker med Mumcord",
+    "linkHandlerHint": "Når du klikker på en serverlenke på et nettsted, åpnes den da her.",
+    "linkHandlerActive": "Mumcord åpner allerede mumble://-lenker.",
+    "linkHandlerFailed": "Mumcord kunne ikke settes opp til å åpne mumble://-lenker. Du kan prøve igjen i Innstillinger.",
+    "autostartFailed": "Mumcord kunne ikke settes til å starte når du logger på. Du kan prøve igjen i Innstillinger."
+  },
+  "summary": {
+    "title": "Alt er klart",
+    "titleNamed": "Alt er klart, {{name}}",
+    "subtitle": "Her er det du valgte. Bruk Rediger på et kort for å endre det før du starter.",
+    "on": "på",
+    "off": "av",
+    "unavailable": "ikke tilgjengelig her",
+    "editShort": "Rediger",
+    "edit": "Rediger {{card}}",
+    "cards": {
+      "identity": "Identitet",
+      "voice": "Tale",
+      "privateMessages": "Private meldinger",
+      "notifications": "Varsler",
+      "connections": "Forbindelser",
+      "chatContent": "Chatinnhold",
+      "features": "Funksjoner",
+      "appearance": "Utseende",
+      "startup": "Oppstart",
+      "updates": "Oppdateringer"
+    },
+    "identityDetail": "Lagret i systemets nøkkelring",
+    "voiceDetail": "Støydemping: {{noise}}",
+    "pmDetail": "Min kanal {{channel}} · godtatte chatter {{accepted}} · forespørsler {{requests}}",
+    "notificationsTitle": "Nye meldinger: {{mode}}",
+    "notificationsDetail": "Aktivitetsvarsler: {{on}} av {{total}} på",
+    "contentTitle": "Forhåndsvisning av lenker {{previews}}",
+    "contentDetail": "Bilder i full størrelse {{images}} · synkronisering av logg {{sync}}",
+    "featuresTitle": "Overlegg i spillet {{overlay}}",
+    "featuresDetail": "Følg systemets Ikke forstyrr {{dnd}} · spilles nå {{playing}} · spiller nå {{gaming}} · aktivitetslogg {{history}}",
+    "effectsDetail": "Visuelle effekter {{effects}}",
+    "startupTitle": "Start ved pålogging {{login}}",
+    "startupDetail": "Start minimert {{minimized}} · mumble://-lenker {{links}}",
+    "updates": {
+      "auto": "Last ned automatisk",
+      "notify": "Bare varsle",
+      "off": "Av"
+    },
+    "updatesDetail": "Oppdateringer sjekkes og kontrolleres alltid før de installeres.",
+    "backup": "Identiteten din {{name}} er lagret i systemets nøkkelring. Ta sikkerhetskopi av den under Innstillinger → Identitet, så du aldri mister det registrerte navnet ditt.",
+    "nextServer": "Neste: legg til din første server",
+    "rerunNote": "Bare verdiene du endret, lagres."
+  },
+  "rerun": {
+    "title": "Oppsettsveiviser",
+    "note": "Du kjører oppsettet på nytt. Identiteten din endres ikke.",
+    "manageIdentities": "Administrer identiteter",
+    "discardTitle": "Forkaste endringene?",
+    "discardBody": "Ingenting du har endret, lagres før du fullfører. Avbryt nå, så forblir alt som det er.",
+    "discardKeep": "Fortsett å redigere",
+    "discardConfirm": "Forkast endringene"
+  },
+  "guide": {
+    "label": "Tips fra Aaron",
+    "from": "Tips fra Aaron",
+    "hide": "Skjul Aaron",
+    "show": "Vis Aaron",
+    "titles": {
+      "welcome": "Velkommen om bord",
+      "import": "Ta med Mumble-tingene dine",
+      "identity": "Navnet ditt på servere",
+      "voice": "Velg mikrofon",
+      "setupStyle": "Velg en stil",
+      "privateMessages": "Hvem som kan sende deg meldinger",
+      "notifications": "Varslene dine",
+      "connections": "Direkte forbindelser",
+      "features": "Velg ekstrafunksjoner",
+      "appearance": "Velg utseende",
+      "startup": "Oppstart av Mumcord",
+      "summary": "Sjekk valgene dine"
+    },
+    "hints": {
+      "welcome": "Hei, jeg er Aaron! Jeg tar deg gjennom oppsettet. Det tar bare et minutt.",
+      "import": "Dette er serverne og innstillingene som ble funnet i Mumble. Velg hva du vil beholde.",
+      "identity": "Identiteten din er navnet ditt på servere. Opprett en ny eller importer en eksisterende.",
+      "voice": "Velg mikrofonen du snakker i her, og si hei: den grønne linjen skal danse.",
+      "setupStyle": "Velg en stil. Du kan endre hver eneste innstilling senere.",
+      "privateMessages": "Velg hvem som kan sende deg private meldinger. Avsendere får aldri vite det.",
+      "notifications": "Velg hvordan hver type nyhet når deg, eller slå den av.",
+      "connections": "Velg om Mumcord kan koble deg rett til andre Mumcord-brukere.",
+      "features": "Slå bare på ekstrafunksjonene du liker. Hvert kort sier hvem som kan se det.",
+      "appearance": "Lyst, mørkt eller som systemet ditt: velg utseende her.",
+      "startup": "Velg hvordan Mumcord starter når du logger på datamaskinen.",
+      "summary": "Alt klart! Sjekk valgene dine her; Rediger tar deg tilbake til et hvilket som helst trinn."
+    }
+  }
+}

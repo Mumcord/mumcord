@@ -1,0 +1,18 @@
+{
+  "title": "好友",
+  "item": "{{name}}，{{status}}",
+  "online": "線上",
+  "onlineIn": "在 {{channel}} 線上",
+  "onlineOnServer": "在 {{server}} 線上",
+  "inChannelOnServer": "在 {{channel}} · {{server}}",
+  "offline": "離線",
+  "lastSeen": "離線，上次上線：{{when}}",
+  "friend": "好友",
+  "friendHint": "顯示對方何時上線，並保留你與對方的私人聊天。",
+  "noCertificate": "沒有憑證的人無法成為好友，因為 Mumcord 無法再次辨識他們。",
+  "add": "加為好友",
+  "remove": "移除好友",
+  "failed": "無法變更好友。請再試一次。",
+  "join": "加入",
+  "joinFriend": "加入 {{name}} 的頻道"
+}

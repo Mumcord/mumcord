@@ -1,0 +1,41 @@
+{
+  "installTitle": "{{plugin}}을(를) 설치할까요?",
+  "updateTitle": "{{plugin}}을(를) {{version}}(으)로 업데이트할까요?",
+  "asks": "{{plugin}}에서 다음 권한을 요청합니다. 선택 권한은 지금 또는 나중에 끌 수 있습니다.",
+  "asksShort": "이 플러그인이 요청하는 권한:",
+  "scoreCountsOptional": "점수에는 선택 권한을 포함해 플러그인이 요청할 수 있는 모든 권한이 반영됩니다.",
+  "required": "필수",
+  "optional": "선택",
+  "runsCode": "{{author}}이(가) 만든 코드를 실행합니다. Mumcord에서 검토하지 않았습니다.",
+  "sealedFrame": "Mumcord, 내 파일, 마이크, 카메라, 클립보드를 볼 수 없습니다. 표시 위치: {{places}}.",
+  "ownCodeAndWebsites": "이 플러그인은 자체 코드를 포함하며 웹사이트와 통신합니다.",
+  "trustRepository": "{{repository}}은(는) 직접 추가한 저장소입니다. 신뢰하는 경우에만 설치하세요.",
+  "understand": "이해했습니다",
+  "trustAuthor": "위험을 이해했으며 {{plugin}} 제작자를 신뢰합니다",
+  "understandUpdate": "위험이 커진 것을 이해했으며 여전히 제작자를 신뢰합니다",
+  "changeLater": "나중에 설정 → 플러그인에서 변경할 수 있습니다.",
+  "cancel": "취소",
+  "notNow": "나중에",
+  "install": "설치",
+  "installAnyway": "그래도 설치",
+  "updateAnyway": "그래도 업데이트",
+  "highRiskTitle": "위험도가 높은 플러그인입니다",
+  "highRiskText": "자체 웹 페이지를 열고, 확인할 수 없는 웹사이트 {{count}}곳과 통신할 수 있습니다. Mumcord는 이 웹사이트들이 플러그인에 보내는 내용이나 플러그인이 웹사이트에 보내는 내용을 볼 수 없습니다. 이 컴퓨터에서 처음 보는 사람이 게시했습니다. 제작자를 알고 신뢰하는 경우에만 설치하세요.",
+  "highRiskWouldBecome": "이 업데이트를 설치하면 위험도가 높은 플러그인이 됩니다",
+  "highRiskNotAutomatic": "자동으로 설치되지 않습니다. {{version}} 버전을 유지하면 현재 점수가 유지되며, 설치됨 탭에서 버전을 고정할 수 있습니다.",
+  "sameAuthorKey": "같은 제작자 키",
+  "places": {
+    "stage": "미디어 영역",
+    "side-panel": "사이드 패널",
+    "dialog": "대화 상자",
+    "panel": "플러그인 스트립"
+  },
+  "highRiskParts": {
+    "webPagesAndWebsites_other": "자체 웹 페이지를 열고, 확인할 수 없는 웹사이트 {{count}}곳과 통신할 수 있습니다.",
+    "websites_other": "확인할 수 없는 웹사이트 {{count}}곳과 통신할 수 있습니다.",
+    "webPages": "자체 웹 페이지를 열 수 있습니다.",
+    "cantSee": "Mumcord는 이 웹사이트들이 플러그인에 보내는 내용이나 플러그인이 웹사이트에 보내는 내용을 볼 수 없습니다.",
+    "newAuthor": "이 컴퓨터에서 처음 보는 사람이 게시했습니다.",
+    "trust": "제작자를 알고 신뢰하는 경우에만 설치하세요."
+  }
+}

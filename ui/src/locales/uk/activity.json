@@ -1,0 +1,48 @@
+{
+  "tab": {
+    "tabsLabel": "Стовпець учасників",
+    "members": "Учасники",
+    "activity": "Активність"
+  },
+  "you": "Ти",
+  "selfName": "твоя",
+  "someone": "хтось",
+  "verb": {
+    "connected": "підключення",
+    "disconnected": "відключення",
+    "moved": "зміна каналу",
+    "screenShareStarted": "початок демонстрації екрана",
+    "screenShareStopped": "кінець демонстрації екрана",
+    "watchPartyStarted": "початок спільного перегляду",
+    "watchPartyStopped": "кінець спільного перегляду",
+    "pluginActivityStarted": "запуск {{plugin}}",
+    "pluginActivityStopped": "зупинка {{plugin}}",
+    "pluginEvent": "«{{text}}»",
+    "kicked": "вигнання",
+    "banned": "блокування",
+    "kickedBy": "вигнання, автор: {{name}}",
+    "bannedBy": "блокування, автор: {{name}}"
+  },
+  "channel": "# {{channel}}",
+  "plugin": "плагін",
+  "live": "наживо",
+  "watch": "Дивитися",
+  "join": "Приєднатися",
+  "today": "Сьогодні",
+  "yesterday": "Учора",
+  "empty": "Активності ще немає.",
+  "rowLabel": {
+    "screenShare": "{{action}}: демонстрація екрана — {{name}}",
+    "watchParty": "{{action}}: спільний перегляд — {{name}}",
+    "pluginActivity": "{{action}}: {{plugin}} — {{name}}",
+    "pluginEvent": "{{action}}: {{plugin}}"
+  },
+  "joinPartyFailed": "Не вдалося приєднатися до спільного перегляду.",
+  "joinActivityFailed": "Не вдалося приєднатися до активності плагіна.",
+  "earlier": "Раніше",
+  "earlierLabel": "Раніше, до цього сеансу",
+  "notice": {
+    "body": "{{name}}: {{action}}",
+    "bodyInChannel": "{{name}}: {{action}} у #{{channel}}"
+  }
+}

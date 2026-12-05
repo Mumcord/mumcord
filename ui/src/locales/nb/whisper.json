@@ -1,0 +1,45 @@
+{
+  "menu": {
+    "whisper": "Hvisk til",
+    "noPermission": "Serveren tillater ikke hvisking her"
+  },
+  "banner": {
+    "whisper": "Hvisker til {{target}}",
+    "shout": "Roper til {{target}}",
+    "releaseKey": "Bare de som er der, kan høre deg. Slipp <key>{{key}}</key> for å snakke til {{channel}} igjen.",
+    "stopToReturn": "Bare de som er der, kan høre deg. Stopp for å snakke til {{channel}} igjen.",
+    "onlyThere": "Bare de som er der, kan høre deg.",
+    "stop": "Stopp"
+  },
+  "denied": {
+    "title": "Kunne ikke hviske til {{target}}",
+    "noVoiceServer": "Gå inn i en kanal først: hvisking går via serveren du snakker på.",
+    "muted": "Slå på mikrofonen for å hviske.",
+    "serverMuted": "Serveren har slått av mikrofonen din, så den videresender ikke stemmen din.",
+    "nobodyHere": "Ingen av disse personene er på denne serveren akkurat nå.",
+    "ambiguousName": "Flere personer her har dette navnet, så hviskingen ble ikke sendt.",
+    "channelNotFound": "Denne kanalen finnes ikke på denne serveren.",
+    "noPermission": "Serveren tillater ikke at du hvisker til {{channel}}.",
+    "unknownTarget": "Dette målet finnes ikke lenger.",
+    "dismiss": "Lukk"
+  },
+  "badge": {
+    "whisper": "hvisker",
+    "shout": "roper",
+    "whisperLabel": "Hvisker til deg",
+    "shoutLabel": "Roper til kanalen din",
+    "ownWhisper": "hvisker",
+    "ownShout": "roper",
+    "ownWhisperLabel": "Du hvisker",
+    "ownShoutLabel": "Du roper"
+  },
+  "panel": {
+    "open": "Hvisk eller rop",
+    "menu": "Mål for hvisking og roping",
+    "manage": "Administrer mål …",
+    "none": "Ingen mål ennå",
+    "indicatorWhisper": "Hvisker til {{target}}",
+    "indicatorShout": "Roper til {{target}}",
+    "stop": "Stopp"
+  }
+}

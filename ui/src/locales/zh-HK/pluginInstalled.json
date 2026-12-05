@@ -1,0 +1,135 @@
+{
+  "listLabel": "已安裝的插件",
+  "empty": "暫時沒有插件。",
+  "browse": "瀏覽插件",
+  "enable": "{{name}} 已開啟",
+  "labels": {
+    "official": "官方",
+    "unofficial": "非官方 · {{repository}}",
+    "unofficialUnknown": "非官方",
+    "developer": "開發者插件",
+    "autoOff": "多次當機後已關閉",
+    "backingOff": "當機後正在重新啟動",
+    "notLoaded": "無法載入",
+    "revoked": "已被 Mumcord 關閉：{{reason}}",
+    "revocationWarning": "來自 Mumcord 的警告：{{reason}}",
+    "tampered": "此插件的檔案已被更改",
+    "permission": "由於必要的權限已關閉，因此已關閉"
+  },
+  "details": {
+    "open": "{{name}} 的詳情",
+    "permissions": "權限",
+    "visibility": "誰可以看到此插件的活動",
+    "visibilityOptions": {
+      "everyone": "所有人",
+      "friends": "只限好友",
+      "nobody": "沒有人"
+    },
+    "notifications": "通知",
+    "pin": "固定版本 {{version}}（不會自動更新）",
+    "settings": "插件設定",
+    "diagnostics": "診斷",
+    "export": "匯出數據",
+    "reset": "重設數據",
+    "remove": "移除",
+    "commandTaken": "/{{command}}：指令已被 {{plugin}} 佔用"
+  },
+  "badge": {
+    "label": "在名稱旁顯示的徽章",
+    "none": "無"
+  },
+  "diagnostics": {
+    "loading": "正在載入診斷資料…",
+    "failed": "無法載入診斷資料。",
+    "unknown": "無法提供",
+    "ms": "{{value}} ms",
+    "cpuTime": "CPU 時間",
+    "memory": "記憶體",
+    "peakMemory": "記憶體峰值",
+    "droppedEvents": "已捨棄的事件",
+    "droppedMessages": "已捨棄的訊息",
+    "restarts": "重新啟動次數",
+    "messagesSent": "已傳送的訊息",
+    "messagesReceived": "已接收的訊息",
+    "messagesRateLimited": "受速率限制而暫緩的訊息",
+    "messagesExpired": "已過期的訊息",
+    "incomingRateDropped": "受速率限制而捨棄的傳入訊息",
+    "incomingInvalid": "無效的傳入訊息",
+    "uiFreezes": "開啟其網頁內容時 Mumcord 凍結的次數",
+    "refusedAppMenuLabel": "此插件已被拒絕：其中一個應用程式選單標籤與 Mumcord 本身的標籤相同，或以「Mumcord」開頭。",
+    "fieldWithoutPermission": "此插件已被拒絕：它在沒有「{{permission}}」權限的情況下使用「{{field}}」。",
+    "webDisabled": "由於開啟其網頁內容時 Mumcord 停止回應，其網頁內容已關閉。",
+    "reenableWeb": "開啟網頁內容",
+    "reenableFailed": "無法開啟網頁內容。",
+    "log": "記錄",
+    "logEmpty": "記錄是空的。",
+    "level": {
+      "debug": "除錯",
+      "info": "資訊",
+      "warn": "警告",
+      "error": "錯誤"
+    }
+  },
+  "export": {
+    "title": "匯出 {{name}} 的數據",
+    "filter": "JSON 檔案",
+    "done": "數據已匯出。"
+  },
+  "reset": {
+    "title": "重設 {{name}} 的數據？",
+    "message": "此插件儲存的所有內容都會被刪除。此操作無法復原。",
+    "confirm": "重設數據",
+    "done": "數據已重設。"
+  },
+  "remove": {
+    "title": "移除 {{name}}？",
+    "deleteData": "同時刪除其數據",
+    "hint": "保留的數據會在 30 日後刪除。在此之前重新安裝即可取回。",
+    "confirm": "移除"
+  },
+  "errors": {
+    "enable": "無法切換插件。",
+    "permissions": "無法更改權限。",
+    "visibility": "無法更改可見度。",
+    "notifications": "無法更改通知。",
+    "pin": "無法固定版本。",
+    "export": "無法匯出數據。",
+    "reset": "無法重設數據。",
+    "remove": "無法移除插件。",
+    "badge": "無法更改徽章。",
+    "update": "無法更新插件。"
+  },
+  "update": {
+    "hint": "更新 {{version}}",
+    "button": "更新"
+  },
+  "visibilityChip": "與其他 Mumcord 用戶通訊 · {{visibility}}",
+  "chips": {
+    "label": "使用的權限",
+    "uiPanel": "面板",
+    "uiMemberBadge": "成員徽章",
+    "uiProfileCard": "個人資料卡",
+    "uiChatCard": "聊天卡片",
+    "uiUserMenu": "用戶選單",
+    "uiDialog": "獨立視窗",
+    "uiWebview": "網頁內容",
+    "eventsSelf": "你的狀態",
+    "eventsVoice": "語音活動",
+    "eventsPresence": "加入和離開",
+    "eventsChatActivity": "聊天活動",
+    "notify": "通知",
+    "randomBytes": "隨機數字",
+    "commands": "指令",
+    "chatSend": "在聊天中發佈",
+    "chatSupersedes": "取代其文字",
+    "chatTriggers": "觸發字詞",
+    "chatPatterns": "聊天模式",
+    "netHttp": "互聯網存取",
+    "secrets": "鑰匙圈"
+  },
+  "offerBadge": "新權限",
+  "refused": {
+    "title": "已拒絕的插件",
+    "when": "於 {{time}} 拒絕"
+  }
+}

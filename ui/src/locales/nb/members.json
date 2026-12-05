@@ -1,0 +1,143 @@
+{
+  "inChannel_one": "I {{channel}} ({{count}})",
+  "inChannel_other": "I {{channel}} ({{count}})",
+  "noChannel": "Velg en kanal for å se hvem som er i den.",
+  "nobody": "Ingen er her.",
+  "nobodyElse": "Ingen andre er på serveren.",
+  "inOtherChannels": "I andre kanaler",
+  "you": "(deg)",
+  "registered": "Registrert",
+  "unregistered": "Ikke registrert",
+  "talking": "Snakker",
+  "quality": {
+    "label": "Forbindelse",
+    "summary": "Forbindelse: {{level}}",
+    "level": {
+      "good": "God",
+      "fair": "Middels",
+      "weak": "Svak",
+      "unknown": "Ukjent"
+    },
+    "ping": "Ping",
+    "loss": "Pakketap",
+    "late": "Sene pakker",
+    "lossRollingMinutes": "Pakketap (siste {{minutes}} min)",
+    "lossRollingSeconds": "Pakketap (siste {{seconds}} s)",
+    "lateRollingMinutes": "Sene pakker (siste {{minutes}} min)",
+    "lateRollingSeconds": "Sene pakker (siste {{seconds}} s)",
+    "bandwidth": "Båndbredde",
+    "transport": "Taletransport",
+    "client": "Klient",
+    "os": "Operativsystem",
+    "ms": "{{value}} ms",
+    "percent": "{{value}} %",
+    "kbps": "{{value}} kbit/s"
+  },
+  "card": {
+    "close": "Lukk",
+    "loadFailed": "Kunne ikke laste inn profilen.",
+    "volume": "Volum",
+    "volumeValue": "{{value}} %",
+    "localMute": "Demp for meg",
+    "sessionOnly": "Denne personen har ikke noe sertifikat, så disse innstillingene varer bare for denne økten.",
+    "sendPrivateMessage": "Send privat melding",
+    "privateMessage": "Privat melding",
+    "localSettingsHint": "Bare du ser disse. Endringer lagres med en gang.",
+    "settingsFor": "Innstillinger for {{name}}",
+    "hintMuted": "Dempet",
+    "hintVolume": "Volum {{value}} %",
+    "localMuteHint": "Du vil ikke høre denne personen.",
+    "privateNote": "Privat notat",
+    "privateNoteHint": "Bare du kan se dette notatet.",
+    "saved": "Lagret"
+  },
+  "errors": {
+    "notConnected": "Ikke koblet til en server.",
+    "generic": "Det virket ikke. Prøv igjen."
+  },
+  "menu": {
+    "label": "Handlinger for {{name}}",
+    "viewProfile": "Vis profil",
+    "sendMessage": "Send melding",
+    "join": "Gå inn i {{channel}}",
+    "joinFull": "Denne kanalen er full.",
+    "joinLocked": "Du har ikke lov til å gå inn i denne kanalen, eller den krever et passord.",
+    "mute": "Demp for meg",
+    "connectionInfo": "Tilkoblingsinfo",
+    "chatRequestPending": "Chatforespørsel venter",
+    "revokeConsent": "Trekk tilbake chatsamtykket",
+    "moveToMe": "Flytt til kanalen min",
+    "moveTo": "Flytt til"
+  },
+  "nowPlaying": {
+    "label": "Spilles nå",
+    "listening": "Lytter til",
+    "paused": "På pause",
+    "progress": "Avspillingsfremdrift",
+    "position": "{{position}} av {{duration}}"
+  },
+  "nowGaming": {
+    "label": "Spiller nå",
+    "playing": "Spiller",
+    "playedFor": "i {{time}}",
+    "hoursMinutes": "{{hours}} t {{minutes}} min",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "join": "Bli med i spillet",
+    "joinTitle": "Bli med i spillet?",
+    "joinMessage": "Steam åpnes og kobler til serveren der denne personen spiller {{game}}. Bli bare med på servere du stoler på.",
+    "joinConfirm": "Åpne Steam",
+    "joinFailed": "Steam kunne ikke åpnes."
+  },
+  "preview": {
+    "privateMessage": "Privat melding",
+    "fullProfile": "Full profil"
+  },
+  "chatRequest": {
+    "title": "Chatforespørsel til {{name}}",
+    "note": "Notat (valgfritt)",
+    "counter": "{{count}} / {{max}}",
+    "counterLabel": "{{count}} av {{max}} tegn brukt",
+    "send": "Send",
+    "failed": "Chatforespørselen kunne ikke sendes. Prøv igjen."
+  },
+  "toggle": {
+    "show": "Vis medlemmer",
+    "hide": "Skjul medlemmer",
+    "showCount_one": "Vis medlemmer ({{count}})",
+    "showCount_other": "Vis medlemmer ({{count}})",
+    "talkingOne": "{{name}} snakker",
+    "talkingTwo": "{{first}} og {{second}} snakker",
+    "talkingMore_one": "{{name}} og {{count}} annen snakker",
+    "talkingMore_other": "{{name}} og {{count}} andre snakker"
+  },
+  "revokeConsent": {
+    "title": "Trekke tilbake chatsamtykket for {{name}}?",
+    "message": "{{name}} må sende en ny meldingsforespørsel før meldingene når deg igjen. Chatloggen din blir værende.",
+    "confirm": "Trekk tilbake",
+    "failed": "Kunne ikke trekke tilbake chatsamtykket. Prøv igjen."
+  },
+  "block": {
+    "menu": "Blokker",
+    "unblock": "Opphev blokkering",
+    "title": "Blokkere {{name}}?",
+    "onServer": "på {{server}}",
+    "whatHappens": "Hva som skjer",
+    "private": "Private meldinger fra {{name}} vises ikke og gir ingen varsler.",
+    "channelCollapsed": "Kanalmeldinger fra {{name}} skjules. Du kan fortsatt åpne dem.",
+    "channelHidden": "Kanalmeldinger fra {{name}} er skjult.",
+    "voice": "{{name}} er dempet for deg i tale, også hvisking.",
+    "data": "Ingen synkronisering av logg, invitasjoner eller andre Mumcord-data fra {{name}}.",
+    "followsCert": "Blokkeringen følger sertifikatet til {{name}}, så et nytt navn kommer ikke rundt den.",
+    "nameOnly": "{{name}} har ikke noe sertifikat, så blokkeringen gjelder bare dette navnet på {{server}}.",
+    "warning": "{{name}} kan fortsatt se deg og lese meldingene dine. Mumble har ingen måte å stoppe det på bare fra din side. {{name}} får ikke vite om blokkeringen.",
+    "cancel": "Avbryt",
+    "confirm": "Blokker {{name}}",
+    "done": "{{name}} er blokkert.",
+    "failed": "Kunne ikke blokkere {{name}}. Prøv igjen.",
+    "badge": "Blokkert",
+    "collapsed": "Melding fra en blokkert bruker",
+    "show": "Vis",
+    "showLabel": "Vis melding fra en blokkert bruker"
+  }
+}
