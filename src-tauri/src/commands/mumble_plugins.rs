@@ -381,10 +381,6 @@ pub struct MumblePluginsOverview {
     pub disabled_for_run: bool,
     /// Ordered by id.
     pub plugins: Vec<MumblePlugin>,
-    /// Whether Mumcord can tell Mumble plugins about key presses on this system (FR-19.47).
-    /// Mumcord's global shortcuts only report the keys bound to them, so no system has a
-    /// source for every key yet and "Keyboard" shows "Not available on this system".
-    pub keyboard_available: bool,
 }
 
 /// The installed plugin an inspected file would replace.
@@ -561,7 +557,6 @@ pub async fn mumble_plugins_list(
         allowed,
         disabled_for_run: run.disabled_for_run,
         plugins: plugins.into_iter().map(Into::into).collect(),
-        keyboard_available: false,
     })
 }
 
@@ -649,6 +644,23 @@ pub async fn mumble_plugins_set_permission(
     Ok(manager(&engine)?
         .set_permission(&id, permission.into(), on)
         .await?)
+}
+
+/// A key of the main window was pressed or released outside its text fields (FR-19.104 …
+/// FR-19.106); `key` is the web's key name. Goes to the running plugins with "Keyboard" on and
+/// never waits for a plugin. The key is never logged (FR-19.110).
+#[tauri::command]
+#[specta::specta]
+pub async fn mumble_plugins_key_event(
+    engine: State<'_, Engine>,
+    key: String,
+    pressed: bool,
+) -> ApiResult<()> {
+    // Async so the main thread never waits for the manager's lock.
+    if let Some(manager) = engine.mumble_plugins() {
+        manager.window_key_event(&key, pressed);
+    }
+    Ok(())
 }
 
 /// Forgets an inspected file the user declined.

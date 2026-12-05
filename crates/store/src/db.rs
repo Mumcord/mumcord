@@ -957,6 +957,19 @@ const MIGRATIONS: &[Migration] = &[
             ",
         ),
     ),
+    // v41: history sync before 0.11.1 stored some channel messages twice: a copy from a holder
+    // whose clock ran wrong, or an image-only message from a history bot that keeps messages
+    // as they arrived. The row marks their one-time removal as pending; the app removes the
+    // copies and then the row (`Store::remove_synced_duplicates_once`).
+    additive(
+        r"
+    CREATE TABLE history_duplicate_cleanup (
+        pending INTEGER PRIMARY KEY CHECK (pending = 1)
+    );
+    INSERT INTO history_duplicate_cleanup (pending) VALUES (1);
+    ",
+        Down::Sql("DROP TABLE history_duplicate_cleanup;"),
+    ),
 ];
 
 /// The migration that creates `migration_down`. From here on every migration stores its down

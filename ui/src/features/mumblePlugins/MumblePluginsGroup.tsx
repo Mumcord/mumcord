@@ -156,7 +156,6 @@ export function MumblePluginsGroup({ allowed, onAllowedChange }: MumblePluginsGr
                 key={plugin.id}
                 plugin={plugin}
                 stopped={stopped}
-                keyboardAvailable={overview.keyboardAvailable}
                 onSetEnabled={(enabled) => {
                   setEnabled(plugin.id, enabled);
                 }}

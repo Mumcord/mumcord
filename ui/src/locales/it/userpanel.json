@@ -154,6 +154,7 @@
     "short": "Non disturbare"
   },
   "dismissError": "Chiudi",
+  "mumblePluginKeys": "I plugin Mumble ricevono i tuoi tasti premuti: {{names}}",
   "editor": {
     "toolbar": "Formattazione",
     "bold": "Grassetto",

@@ -18,12 +18,10 @@ const KINDS = [
  */
 export function MumblePluginPermissions({
   plugin,
-  keyboardAvailable,
   disabled,
   onChange,
 }: {
   plugin: MumblePlugin;
-  keyboardAvailable: boolean;
   disabled: boolean;
   onChange: (permission: MumblePluginPermissionKind, on: boolean) => void;
 }) {
@@ -35,7 +33,6 @@ export function MumblePluginPermissions({
       <legend id={titleId}>{t("mumblePlugins.permissions.title")}</legend>
       <p className="settings-hint">{t("mumblePlugins.permissions.honest")}</p>
       {KINDS.map((kind) => {
-        const unavailable = kind === "keyboard" && !keyboardAvailable;
         const inputId = `${id}-${kind}`;
         const hintId = `${inputId}-hint`;
         const problemId = `${inputId}-problem`;
@@ -48,17 +45,15 @@ export function MumblePluginPermissions({
               role="switch"
               className="settings-switch__input"
               aria-describedby={tooSlow ? `${hintId} ${problemId}` : hintId}
-              checked={plugin.permissions[kind] && !unavailable}
-              disabled={disabled || unavailable}
+              checked={plugin.permissions[kind]}
+              disabled={disabled}
               onChange={(event) => {
                 onChange(kind, event.target.checked);
               }}
             />
             <label htmlFor={inputId}>{t(`mumblePlugins.permissions.${kind}`)}</label>
             <p id={hintId} className="settings-hint">
-              {unavailable
-                ? t("mumblePlugins.permissions.keyboardUnavailable")
-                : t(`mumblePlugins.permissions.${kind}Hint`)}
+              {t(`mumblePlugins.permissions.${kind}Hint`)}
               {kind === "positional" && ` ${t("mumblePlugins.permissions.positionalNote")}`}
             </p>
             {tooSlow && (

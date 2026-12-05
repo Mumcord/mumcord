@@ -154,6 +154,7 @@
     "short": "Ne zavarj"
   },
   "dismissError": "Bezárás",
+  "mumblePluginKeys": "A Mumble-bővítmények megkapják a billentyűleütéseidet: {{names}}",
   "editor": {
     "toolbar": "Formázás",
     "bold": "Félkövér",
