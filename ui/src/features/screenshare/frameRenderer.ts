@@ -5,10 +5,21 @@
  * sharer may switch codecs mid-share. The decoder only starts on a keyframe: delta frames before
  * it cannot be decoded, so they are dropped and a keyframe is asked for. A decoder error closes
  * the decoder; the next keyframe starts a fresh one. A codec that fails before its first picture
- * is reported as unsupported, so the engine can take it over.
+ * is reported as unsupported, so the engine can take it over. A decoder that falls more than
+ * [`MAX_PENDING_DECODES`] frames behind is closed with its backlog and restarted at the next
+ * keyframe, so a slow decoder or a busy page drops frames instead of piling them up (#995).
  */
 import type { VideoCodec } from "../../api";
 import { WEBCODECS_CODEC, type ScreenFrame } from "../../api/screenFrames";
+
+/**
+ * Frames handed to the decoder whose picture has not been drawn yet. A few are normal (the
+ * decoder's own pipeline); more mean the decoder or the page cannot keep up. WebCodecs queues
+ * without limit, and in WebKitGTK the queued frames and pictures grew to gigabytes and starved
+ * the page (#995), so past this the backlog is thrown away. Kept well above any decoder's
+ * pipeline depth (frame-threaded software decoders hold one frame per thread).
+ */
+export const MAX_PENDING_DECODES = 24;
 
 export interface FrameRenderer {
   /** Takes one frame from the channel. */
@@ -93,6 +104,8 @@ export function createFrameRenderer(
   /** Codec and size the decoder is configured for, e.g. "av1 1920x1080". */
   let config = "";
   let waitingForKeyframe = false;
+  /** Frames given to the current decoder minus the pictures it has delivered. */
+  let pending = 0;
   /** Codecs WebCodecs has shown a picture of in this watch. */
   const decoded = new Set<VideoCodec>();
 
@@ -117,6 +130,7 @@ export function createFrameRenderer(
   function startDecoder(codec: VideoCodec, width: number, height: number): VideoDecoder {
     const next = new VideoDecoder({
       output: (picture) => {
+        if (decoder === next) pending = Math.max(0, pending - 1);
         decoded.add(codec);
         if (hidden && !closed) {
           hold(picture);
@@ -151,8 +165,15 @@ export function createFrameRenderer(
         dropDecoder();
         config = frameConfig;
         decoder = startDecoder(frame.codec, frame.width, frame.height);
+        pending = 0;
+      } else if (pending >= MAX_PENDING_DECODES) {
+        // Closing discards the queued work; the next keyframe starts a fresh decoder.
+        dropDecoder();
+        waitForKeyframe();
+        return;
       }
       waitingForKeyframe = false;
+      pending++;
       decoder.decode(
         new EncodedVideoChunk({
           type: frame.keyframe ? "key" : "delta",
