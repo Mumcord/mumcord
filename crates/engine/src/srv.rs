@@ -65,7 +65,12 @@ fn direct(host: &str, port: u16) -> Vec<Target> {
 fn resolver() -> Option<TokioResolver> {
     let built = match crate::test_hooks::dns_server() {
         Some(server) => resolver_at(server),
+        #[cfg(feature = "system-dns")]
         None => TokioResolver::builder_tokio().and_then(|builder| builder.build()),
+        // Builds without the system resolver (the phones) do no SRV lookup: the address is used
+        // as entered.
+        #[cfg(not(feature = "system-dns"))]
+        None => return None,
     };
     match built {
         Ok(resolver) => Some(resolver),
@@ -350,6 +355,18 @@ mod tests {
         );
         assert_eq!(
             targets_via(None, "srv.test", DEFAULT_PORT).await,
+            vec![target("srv.test", DEFAULT_PORT)]
+        );
+    }
+
+    /// The phone builds: no system resolver exists, so a host name on the default port is not
+    /// looked up at all. The DNS test hook is not set in unit tests.
+    #[cfg(not(feature = "system-dns"))]
+    #[tokio::test]
+    async fn without_a_system_resolver_the_entered_address_is_used() {
+        assert!(resolver().is_none());
+        assert_eq!(
+            targets("srv.test", DEFAULT_PORT).await,
             vec![target("srv.test", DEFAULT_PORT)]
         );
     }

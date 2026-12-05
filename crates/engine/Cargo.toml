@@ -64,7 +64,8 @@ anyhow.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 tracing-appender.workspace = true
-# DNS SRV lookup of `_mumble._tcp.<host>` (issue #859), with the system resolver configuration.
+# DNS SRV lookup of `_mumble._tcp.<host>` (issue #859); the system resolver configuration comes
+# with the `system-dns` feature.
 hickory-resolver.workspace = true
 
 [target.'cfg(unix)'.dependencies]
@@ -152,7 +153,13 @@ desktop = [
     "desktop-codecs",
     "vp9",
     "av1-decode",
+    "system-dns",
 ]
+# The system's DNS servers for the SRV lookup of server addresses (issue #859). Not for phones:
+# hickory's reader needs an Android context the phone app never sets up (it panics without one)
+# and, on iOS, the SystemConfiguration API that does not exist there (the app fails to link).
+# Without it there is no SRV lookup and the address is used as entered.
+system-dns = ["hickory-resolver/system-config"]
 # Positional audio for games (Mumble Link reads POSIX shared memory, which Android lacks).
 positional = ["dep:mumcord-positional"]
 # Third-party Mumble plugins (spec 19): each runs in a helper process, which phones cannot start.
