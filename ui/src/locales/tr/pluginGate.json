@@ -1,0 +1,43 @@
+{
+  "installTitle": "{{plugin}} yüklensin mi?",
+  "updateTitle": "{{plugin}}, {{version}} sürümüne güncellensin mi?",
+  "asks": "{{plugin}} bunları istiyor. İsteğe bağlı olanları şimdi veya daha sonra kapatabilirsin.",
+  "asksShort": "Bu eklenti şunları istiyor:",
+  "scoreCountsOptional": "Puan, isteğe bağlı olanlar dahil eklentinin isteyebileceği her izni sayar.",
+  "required": "Zorunlu",
+  "optional": "İsteğe bağlı",
+  "runsCode": "{{author}} tarafından yazılmış kod çalıştırır. Mumcord bunu incelemedi.",
+  "sealedFrame": "Mumcord'u, dosyalarını, mikrofonunu, kameranı veya panonu göremez. Yalnızca burada gösterilir: {{places}}.",
+  "ownCodeAndWebsites": "Bu eklenti kendi kodunu getirir ve web siteleriyle iletişim kurar.",
+  "trustRepository": "{{repository}} senin eklediğin bir depo. Yalnızca sahiplerine güveniyorsan yükle.",
+  "understand": "Anlıyorum",
+  "trustAuthor": "Riski anlıyorum ve {{plugin}} eklentisinin yazarına güveniyorum",
+  "understandUpdate": "Riskin arttığını anlıyorum ve yazara yine de güveniyorum",
+  "changeLater": "Daha sonra Ayarlar → Eklentiler bölümünden değiştir.",
+  "cancel": "İptal",
+  "notNow": "Şimdi değil",
+  "install": "Yükle",
+  "installAnyway": "Yine de yükle",
+  "updateAnyway": "Yine de güncelle",
+  "highRiskTitle": "Bu yüksek riskli bir eklenti",
+  "highRiskText": "Kendi web sayfalarını açabilir ve denetleyemeyeceğin {{count}} web sitesiyle iletişim kurabilir. Mumcord bu sitelerin eklentiye ne gönderdiğini ya da eklentinin onlara ne gönderdiğini göremez. Bu bilgisayar için yeni olan biri tarafından yayımlandı. Yalnızca yazarını tanıyor ve ona güveniyorsan yükle.",
+  "highRiskWouldBecome": "Bu güncelleme eklentiyi yüksek riskli yapar",
+  "highRiskNotAutomatic": "Otomatik olarak yüklenmeyecek. {{version}} sürümünde kalırsan mevcut puan korunur; sürümü Yüklü sekmesinde sabitleyebilirsin.",
+  "sameAuthorKey": "aynı yazar anahtarı",
+  "places": {
+    "stage": "medya alanı",
+    "side-panel": "yan panel",
+    "dialog": "iletişim kutusu",
+    "panel": "Eklenti şeridi"
+  },
+  "highRiskParts": {
+    "webPagesAndWebsites_one": "Kendi web sayfalarını açabilir ve denetleyemeyeceğin {{count}} web sitesiyle iletişim kurabilir.",
+    "webPagesAndWebsites_other": "Kendi web sayfalarını açabilir ve denetleyemeyeceğin {{count}} web sitesiyle iletişim kurabilir.",
+    "websites_one": "Denetleyemeyeceğin {{count}} web sitesiyle iletişim kurabilir.",
+    "websites_other": "Denetleyemeyeceğin {{count}} web sitesiyle iletişim kurabilir.",
+    "webPages": "Kendi web sayfalarını açabilir.",
+    "cantSee": "Mumcord bu sitelerin eklentiye ne gönderdiğini ya da eklentinin onlara ne gönderdiğini göremez.",
+    "newAuthor": "Bu bilgisayar için yeni olan biri tarafından yayımlandı.",
+    "trust": "Yalnızca yazarını tanıyor ve ona güveniyorsan yükle."
+  }
+}

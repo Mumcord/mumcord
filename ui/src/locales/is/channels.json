@@ -1,0 +1,141 @@
+{
+  "tree": {
+    "label": "Rásir",
+    "hint": "Enter: sýna spjall · Shift+Enter eða tvísmella: ganga í · Örvalyklar: færa, opna, loka · Valmyndarlykill: valkostir rásar · Ctrl-smella eða Ctrl+Bil: velja fólk",
+    "join": "Ganga í",
+    "you": "(þú)",
+    "youAreHere": "þú ert hér",
+    "people_one": "{{count}} manneskja",
+    "people_other": "{{count}} manneskjur",
+    "stack": {
+      "some": "{{shown}} af {{total}} manneskjum: {{names}} og {{rest}} til viðbótar",
+      "all_one": "{{count}} manneskja: {{names}}",
+      "all_other": "{{count}} manneskjur: {{names}}",
+      "person": "{{name}} ({{status}})"
+    },
+    "showAll": "Sýna allt ({{total}})",
+    "showFewer": "Sýna færri",
+    "jump": "Fara í mína rás",
+    "locked": "læst",
+    "temporary": "tímabundin",
+    "linked": "tengd",
+    "full": "Rásin er full",
+    "fullPlaces": "Rásin er full, {{places}}",
+    "places_one": "{{taken}} af {{count}} plássi tekið",
+    "places_other": "{{taken}} af {{count}} plássum tekin"
+  },
+  "status": {
+    "listening": "hlustar aðeins",
+    "talking": "talar",
+    "muted": "þaggaður",
+    "deafened": "hljóð af",
+    "serverMuted": "þaggaður af netþjóni",
+    "serverDeafened": "hljóð af hjá netþjóni",
+    "suppressed": "bældur (getur ekki talað hér)",
+    "localMuted": "þaggaður fyrir þig",
+    "unregistered": "ekki skráður",
+    "prioritySpeaker": "forgangsræðumaður",
+    "recording": "tekur upp"
+  },
+  "recMark": "REC",
+  "mumcordBadge": "Notar Mumcord",
+  "botBadge": "Þjarkur",
+  "bots": {
+    "title": "Þjarkar á þessum netþjóni ({{total}})",
+    "inChannel": "í {{channel}}",
+    "modules": {
+      "peer": "Endurvarpi",
+      "music": "Spilar tónlist",
+      "history": "Spjallferill",
+      "webhook": "Vefkrókar"
+    }
+  },
+  "statusTip": {
+    "registered": "Skráður á þessum netþjóni",
+    "listening": "Hlustar aðeins",
+    "muted": "Þaggaður",
+    "deafened": "Hljóð af",
+    "serverMuted": "Þaggaður af netþjóninum",
+    "serverDeafened": "Hljóð tekið af af netþjóninum",
+    "suppressed": "Bældur – getur ekki talað í þessari rás",
+    "localMuted": "Þaggaður fyrir þig",
+    "unregistered": "Ekki skráður á þessum netþjóni (gestur)",
+    "nowPlaying": "Hlustar á {{track}}",
+    "nowGaming": "Spilar {{game}}",
+    "weakConnection": "Veik tenging – hátt ping eða pakkatap",
+    "positional": "Staðsetningarhljóð virkt",
+    "prioritySpeaker": "Forgangsræðumaður – heyrist yfir alla aðra",
+    "recording": "Tekur upp"
+  },
+  "announce": {
+    "joined": "{{name}} kom í rásina þína",
+    "left": "{{name}} fór úr rásinni þinni",
+    "talking": "{{name}} er að tala"
+  },
+  "errors": {
+    "joinDenied": "Þú mátt ekki fara inn í þessa rás.",
+    "joinFailed": "Ekki tókst að ganga í rásina. Reyndu aftur.",
+    "notConnected": "Ekki tengt við netþjón.",
+    "moveFailed": "Ekki tókst að færa þessa manneskju."
+  },
+  "empty": {
+    "disconnected": "Ekki tengt. Veldu netþjón til að sjá rásir hans.",
+    "loading": "Hleð rásum…",
+    "syncingBig": "Samstilli stóran netþjón…"
+  },
+  "search": {
+    "label": "Leita að rásum og fólki",
+    "clear": "Hreinsa leit",
+    "empty": "Engar rásir eða fólk passa við „{{query}}“.",
+    "count": "{{channels}}, {{people}}",
+    "channels_one": "{{count}} rás",
+    "channels_other": "{{count}} rásir",
+    "people_one": "{{count}} manneskja",
+    "people_other": "{{count}} manneskjur",
+    "shortcut": "Ctrl K"
+  },
+  "section": {
+    "state": {
+      "connected": "Tengt",
+      "connecting": "Tengist",
+      "reconnecting": "Tengist aftur…",
+      "disconnected": "Aftengt"
+    },
+    "online": "{{count}} á netinu",
+    "onlinePing": "{{count}} á netinu · {{ping}} ms"
+  },
+  "moveTo": {
+    "title": "Færa fólk",
+    "channel": "Rás",
+    "search": "Leita að rásum",
+    "noMatch": "Engin rás passar.",
+    "hint": "Veldu rásina sem fólkið á að færast í.",
+    "from": "Úr {{channel}}",
+    "question": "Færa {{people}} úr {{from}} í {{to}}?",
+    "questionNoSource": "Færa {{people}} í {{to}}?",
+    "confirm": "Færa",
+    "failed": "Ekki tókst að færa sumt fólk.",
+    "resultTitle": "Færi fólk",
+    "resultAll": "Færði {{people}} í {{channel}}.",
+    "resultSome": "Færði {{moved}} af {{people}} í {{channel}}. Hinum var hafnað.",
+    "busy": "Er þegar að færa fólk…"
+  },
+  "drag": {
+    "into": "Færa inn í {{channel}}",
+    "above": "Setja fyrir ofan {{channel}}",
+    "below": "Setja fyrir neðan {{channel}}",
+    "self": "Getur ekki farið inn í sjálfa sig",
+    "subChannel": "Getur ekki farið inn í eigin undirrás",
+    "confirmTitle": "Færa „{{channel}}“?",
+    "alongAll": "{{channel}}, {{subChannels}} hennar og {{people}} færast með.",
+    "alongSubChannels": "{{channel}} og {{subChannels}} hennar færast með.",
+    "alongPeople": "{{channel}} og {{people}} í henni færast með.",
+    "alongNone": "Aðeins {{channel}} færist; hún er tóm.",
+    "subChannels_one": "{{count}} undirrás",
+    "subChannels_other": "{{count}} undirrásir",
+    "pathTo": "í",
+    "confirm": "Færa",
+    "failedTitle": "Ekki tókst að færa {{channel}}",
+    "refusedParent": "Þú hefur ekki heimild til að færa rásir inn í {{channel}}."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "region": "Sidepanel for {{plugin}}",
+  "close": "Lukk sidepanelet for {{plugin}}",
+  "resize": "Endre størrelse på sidepanelet for {{plugin}}",
+  "failed": "Sidepanelet for {{plugin}} kunne ikke lukkes. Prøv igjen.",
+  "options": "Alternativer for {{plugin}}",
+  "details": "Detaljer om tillegget",
+  "closePanel": "Lukk panelet"
+}

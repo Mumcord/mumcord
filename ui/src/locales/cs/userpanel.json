@@ -154,6 +154,7 @@
     "short": "Nerušit"
   },
   "dismissError": "Zavřít",
+  "mumblePluginKeys": "Pluginy Mumble dostávají vaše stisky kláves: {{names}}",
   "editor": {
     "toolbar": "Formátování",
     "bold": "Tučné",

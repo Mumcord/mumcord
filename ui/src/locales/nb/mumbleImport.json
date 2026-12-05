@@ -1,0 +1,94 @@
+{
+  "title": "Ta med deg Mumble-oppsettet ditt",
+  "intro": "Vi fant den offisielle Mumble-klienten på denne datamaskinen. Velg hva som skal kopieres. Ingenting endres i Mumble, og ingenting forlater datamaskinen din.",
+  "optional": "{{progress}} · valgfritt",
+  "listLabel": "Hva som skal kopieres fra Mumble",
+  "favourites": {
+    "title": "Favorittservere",
+    "found_one": "{{count}} funnet",
+    "found_other": "{{count}} funnet",
+    "duplicates_one": "{{count}} finnes allerede i Mumcord (hoppet over)",
+    "duplicates_other": "{{count}} finnes allerede i Mumcord (hoppet over)",
+    "failed": "Serverlisten til Mumble kunne ikke leses.",
+    "review": "Se gjennom listen",
+    "hide": "Skjul listen",
+    "listLabel": "Servere som skal kopieres",
+    "duplicate": "Finnes allerede i Mumcord"
+  },
+  "passwords": {
+    "title": "Lagrede passord",
+    "count_one": "{{count}} av favorittene har et lagret passord",
+    "count_other": "{{count}} av favorittene har et lagret passord",
+    "keychain": "Lagret i systemets nøkkelring"
+  },
+  "identity": {
+    "title": "Identitet (klientsertifikat)",
+    "keeps": "Beholder det registrerte navnet og tillatelsene dine",
+    "locked": "beskyttet med et passord i Mumble",
+    "named": "Sertifikat for «{{name}}»",
+    "validUntil": "gyldig til {{date}}",
+    "passwordNeeded": "Passord kreves",
+    "already": "Finnes allerede i Mumcord",
+    "password": "Sertifikatpassord fra Mumble",
+    "passwordRequired": "Skriv inn sertifikatpassordet.",
+    "wrongPassword": "Dette passordet åpner ikke sertifikatet. Prøv igjen."
+  },
+  "devices": {
+    "title": "Lydenheter",
+    "input": "Mikrofon: {{name}}",
+    "output": "Utgang: {{name}}",
+    "missing": "Enhetene fra Mumble er ikke koblet til denne datamaskinen."
+  },
+  "ptt": {
+    "title": "Push-to-talk-tast",
+    "modifierOnly": "Tasten i Mumble er en modifikatortast alene, som Mumcord ikke kan bruke. Du kan velge en tast senere.",
+    "tooManyKeys": "Hurtigtasten i Mumble har mer enn én tast, som Mumcord ikke kan bruke. Du kan velge en tast senere.",
+    "unknown": "Hurtigtasten i Mumble bruker en tast eller enhet som Mumcord ikke kjenner. Du kan velge en tast senere."
+  },
+  "volume": {
+    "title": "Volum- og taleinnstillinger",
+    "hint": "Mumble og Mumcord bruker forskjellige skalaer, så de ville ikke stemt overens",
+    "notRecommended": "Anbefales ikke"
+  },
+  "selected_one": "{{count}} element valgt",
+  "selected_other": "{{count}} elementer valgt",
+  "import": "Importer",
+  "importing": "Importerer …",
+  "skip": "Hopp over nå",
+  "cancel": "Avbryt",
+  "failed": "Importen kunne ikke fullføres. Prøv igjen.",
+  "secureStorage": "Mumcord får ikke tilgang til systemets sikre lagring. Lås opp nøkkelringen eller passordbehandleren og prøv igjen.",
+  "settingsFailed": "Serverne dine ble kopiert, men innstillingene kunne ikke lagres.",
+  "summary": {
+    "title": "Importen er fullført",
+    "intro": "Mumble-dataene dine ble kopiert. Se gjennom hva som skjedde.",
+    "added_one": "{{count}} server lagt til i favorittene",
+    "added_other": "{{count}} servere lagt til i favorittene",
+    "skipped_one": "{{count}} server hoppet over",
+    "skipped_other": "{{count}} servere hoppet over",
+    "skippedDetail_one": "{{names}} finnes allerede i listen din",
+    "skippedDetail_other": "{{names}} finnes allerede i listen din",
+    "duplicate": "Duplikat",
+    "passwords_one": "{{count}} passord lagret",
+    "passwords_other": "{{count}} passord lagret",
+    "passwordsDetail": "Lagret i systemets nøkkelring, ikke i en fil",
+    "identity": "Identiteten er importert",
+    "identityDefault": "Mumcord bruker den nå",
+    "identityServers": "Brukes for de kopierte serverne",
+    "identitySkipped": "Identiteten finnes allerede i Mumcord",
+    "identitySkippedDetail": "Dette sertifikatet er allerede en av identitetene dine",
+    "devicesAndPtt": "Lydenheter og Push-to-talk-tast",
+    "done": "Ferdig",
+    "undo": "Angre importen",
+    "undone": "Importen ble angret.",
+    "undoFailed": "Importen kunne ikke angres helt. Sjekk serverne og identitetene dine."
+  },
+  "settings": {
+    "title": "Importer fra Mumble",
+    "hint": "Kopier favorittservere, lagrede passord, sertifikatet ditt og lydinnstillinger fra den offisielle Mumble-klienten.",
+    "button": "Importer fra Mumble …",
+    "searching": "Ser etter Mumble …",
+    "notFound": "Den offisielle Mumble-klienten ble ikke funnet på denne datamaskinen.",
+    "breadcrumb": "Innstillinger · Servere · Importer fra Mumble"
+  }
+}

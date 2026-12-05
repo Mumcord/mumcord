@@ -181,6 +181,29 @@ pub async fn system_echo_reference_status(
     Ok(engine.system_echo_reference_status().into())
 }
 
+/// Asks macOS for the "System Audio Recording Only" permission that "Also remove other apps'
+/// sound" needs, so the system prompt appears now, right after the user turned the option on and
+/// confirmed Mumcord's explanation, and never later on connect (FR-20.16). Does nothing on other
+/// systems.
+#[tauri::command]
+#[specta::specta]
+pub fn system_echo_reference_request_permission() -> ApiResult<()> {
+    mumcord_engine::echo_reference::request_permission();
+    Ok(())
+}
+
+/// Opens the macOS System Settings page where the permission for "Also remove other apps'
+/// sound" is granted ("macOS has not allowed this yet."). Does nothing on other systems.
+#[tauri::command]
+#[specta::specta]
+pub fn system_echo_reference_open_permission_settings() -> ApiResult<()> {
+    #[cfg(target_os = "macos")]
+    crate::browser::open_url(mumcord_engine::echo_reference::PERMISSION_SETTINGS_URL).map_err(
+        |e| super::types::ApiError::new(super::types::ErrorCode::Internal, e.to_string()),
+    )?;
+    Ok(())
+}
+
 /// Devices a microphone test runs on instead of the stored ones (wizard rerun, #149).
 /// They are not saved.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]

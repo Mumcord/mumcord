@@ -154,6 +154,7 @@
     "short": "Ne moti"
   },
   "dismissError": "Zapri",
+  "mumblePluginKeys": "Vtičniki Mumble prejemajo vaše pritiske tipk: {{names}}",
   "editor": {
     "toolbar": "Oblikovanje",
     "bold": "Krepko",

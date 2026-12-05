@@ -1,0 +1,19 @@
+{
+  "card": {
+    "label": "{{plugin}}의 카드",
+    "showMore": "더 보기",
+    "showLess": "간단히 보기"
+  },
+  "via": "{{plugin}} 경유",
+  "supersede": {
+    "showText": "원본 텍스트 보기",
+    "hideText": "원본 텍스트 숨기기",
+    "hiddenBy": "{{plugin}}에서 숨김"
+  },
+  "command": {
+    "group": "플러그인 명령",
+    "keys": "↑↓ 선택 · Tab 자동 완성 · Enter 실행 · Esc 닫기",
+    "unavailable": "지금은 이 명령을 사용할 수 없습니다.",
+    "failed": "명령을 실행할 수 없습니다. 다시 시도하세요."
+  }
+}

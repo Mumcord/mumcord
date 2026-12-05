@@ -629,6 +629,15 @@ export const commands = {
 	 *  ducking logic as `screen_share_set_sound_level`; the mixer does the fades.
 	 */
 	listenSetLoweredLevel: (level: number | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("listen_set_lowered_level", { level }, options)),
+	otherAppsAvailability: (options?: InvokeOptions) => typedError<OtherAppsAvailability, ApiError>(__TAURI_INVOKE("other_apps_availability", undefined, options)),
+	/**  The applications that have sound right now, playing ones first. */
+	otherAppsRunning: (options?: InvokeOptions) => typedError<RunningApp[], ApiError>(__TAURI_INVOKE("other_apps_running", undefined, options)),
+	/**
+	 *  Who talks in the own voice channel (FR-28.3 – FR-28.6): other people, and the user. Both
+	 *  false without voice or while deafened. Sent by the same logic as the video ducking; the
+	 *  engine adds the release delay and the fades.
+	 */
+	otherAppsSetTalking: (others: boolean, me: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("other_apps_set_talking", { others, me }, options)),
 	/**  Resets the unread count of a conversation. */
 	conversationMarkRead: (serverId: number, conversation: Conversation, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("conversation_mark_read", { serverId, conversation }, options)),
 	/**
@@ -730,6 +739,18 @@ export const commands = {
 	 *  itself.
 	 */
 	systemEchoReferenceStatus: (options?: InvokeOptions) => typedError<SystemEchoReferenceStatus, ApiError>(__TAURI_INVOKE("system_echo_reference_status", undefined, options)),
+	/**
+	 *  Asks macOS for the "System Audio Recording Only" permission that "Also remove other apps'
+	 *  sound" needs, so the system prompt appears now, right after the user turned the option on and
+	 *  confirmed Mumcord's explanation, and never later on connect (FR-20.16). Does nothing on other
+	 *  systems.
+	 */
+	systemEchoReferenceRequestPermission: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("system_echo_reference_request_permission", undefined, options)),
+	/**
+	 *  Opens the macOS System Settings page where the permission for "Also remove other apps'
+	 *  sound" is granted ("macOS has not allowed this yet."). Does nothing on other systems.
+	 */
+	systemEchoReferenceOpenPermissionSettings: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("system_echo_reference_open_permission_settings", undefined, options)),
 	/**  The channels of a connected server that have an audio profile. */
 	channelAudioProfiles: (serverId: number, options?: InvokeOptions) => typedError<ChannelAudioEntry[], ApiError>(__TAURI_INVOKE("channel_audio_profiles", { serverId }, options)),
 	/**
@@ -1294,6 +1315,12 @@ export const commands = {
 	/**  Turns one permission switch of a plugin on or off, also while it runs (spec 19, section 3). */
 	mumblePluginsSetPermission: (id: string, permission: MumblePluginPermissionKind, on: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_set_permission", { id, permission, on }, options)),
 	/**
+	 *  A key of the main window was pressed or released outside its text fields (FR-19.104 …
+	 *  FR-19.106); `key` is the web's key name. Goes to the running plugins with "Keyboard" on and
+	 *  never waits for a plugin. The key is never logged (FR-19.110).
+	 */
+	mumblePluginsKeyEvent: (key: string, pressed: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_key_event", { key, pressed }, options)),
+	/**
 	 *  Tells the Mumble plugins which server the window shows: it is their "active server
 	 *  connection" (FR-19.34). `null`, or a server that is not connected, lets the server
 	 *  connected for the longest time stand in.
@@ -1565,7 +1592,7 @@ export const commands = {
 	screenShareBlock: (serverId: number, options?: InvokeOptions) => typedError<ShareStartBlock | null, ApiError>(__TAURI_INVOKE("screen_share_block", { serverId }, options)),
 	/**  How the own share is sent right now, for the sharer's bar and the viewers popover (issue #163). */
 	screenShareQuality: (serverId: number, options?: InvokeOptions) => typedError<ShareQuality | null, ApiError>(__TAURI_INVOKE("screen_share_quality", { serverId }, options)),
-	/**  Releases a FreeBSD raw-frame credit after the webview has consumed the picture. */
+	/**  Releases a raw-frame credit after the webview has consumed the picture. */
 	screenFrameAck: (token: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("screen_frame_ack", { token }, options)),
 	/**  What a share started now with these picks would get (FR-7.36). Starts no self-test. */
 	screenSharePreview: (serverId: number, choice: QualityChoice, codec: ScreenCodec, options?: InvokeOptions) => __TAURI_INVOKE<SharePreview>("screen_share_preview", { serverId, choice, codec }, options),
@@ -3623,10 +3650,13 @@ export type KnownGame = {
 };
 
 /**
- *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi and Klingon,
- *  serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`).
+ *  UI languages: the 24 official EU languages (FR-1.36) plus Bosnian, Simplified Chinese,
+ *  Traditional Chinese (Hong Kong and Taiwan), Hindi, Icelandic, Japanese, Korean, Norwegian
+ *  Bokmål, Serbian, Turkish, Ukrainian and Klingon, serialised as ISO 639-1 codes, or ISO 639-2/3
+ *  where a language has none (Klingon `tlh`), with a region where one language has several
+ *  written standards (`zh-HK`, `zh-TW`).
  */
-export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hi" | "hr" | "hu" | "it" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "tlh" | "zh";
+export type Language = "bg" | "bs" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hi" | "hr" | "hu" | "is" | "it" | "ja" | "ko" | "lt" | "lv" | "mt" | "nb" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sr" | "sv" | "tlh" | "tr" | "uk" | "zh" | "zh-HK" | "zh-TW";
 
 /**
  *  Estimated mouth-to-ear latency and its parts (issue #156), in microseconds (integers, as
@@ -4187,12 +4217,6 @@ export type MumblePluginsOverview = {
 	disabledForRun: boolean,
 	/**  Ordered by id. */
 	plugins: MumblePlugin[],
-	/**
-	 *  Whether Mumcord can tell Mumble plugins about key presses on this system (FR-19.47).
-	 *  Mumcord's global shortcuts only report the keys bound to them, so no system has a
-	 *  source for every key yet and "Keyboard" shows "Not available on this system".
-	 */
-	keyboardAvailable: boolean,
 };
 
 /**
@@ -4346,6 +4370,13 @@ export type NowPlayingStatus = {
 	/**  `null` while the setting is off or nothing plays. */
 	track: NowPlaying | null,
 };
+
+/**  Whether other applications can be lowered on this system (FR-28.20). */
+export type OtherAppsAvailability = "available" | 
+/**  macOS, FreeBSD: the system offers no way to change another app's volume. */
+"notOnThisSystem" | 
+/**  Linux without a PipeWire or PulseAudio server. */
+"noSoundServer";
 
 /**  The sender's view of an own share (FR-7.16). */
 export type OwnShare = {
@@ -5956,6 +5987,16 @@ export type RollingUserStats = {
 	latePercent: number | null,
 };
 
+/**  An application with sound right now (the exclusions list, spec 28 section 5.2). */
+export type RunningApp = {
+	/**  The name the system shows; what "Add" puts on the list. */
+	name: string,
+	/**  The program's file name, or empty. */
+	program: string,
+	/**  Playing right now, not paused. */
+	playing: boolean,
+};
+
 /**  Texts of a save dialog, translated by the UI. */
 export type SaveDialog = {
 	/**  Window title of the dialog. */
@@ -6305,6 +6346,14 @@ export type Settings = {
 	 *  volume (default 30, spec 17).
 	 */
 	listenDuckingPercent: number,
+	/**  "Lower other apps while people talk" (default off, spec 28). */
+	otherAppsDucking: boolean,
+	/**  The level other apps drop to, 10–80 % of their own volume (default 30). */
+	otherAppsDuckingPercent: number,
+	/**  "Also lower them while I talk" (default off). */
+	otherAppsDuckingSelf: boolean,
+	/**  "Never lower these apps": shown or program names. */
+	otherAppsDuckingExclusions: string[],
 	/**  "Sound theme: Classic / Rich" (default classic, #339). */
 	soundTheme: SoundTheme,
 	sounds: SoundSettings,

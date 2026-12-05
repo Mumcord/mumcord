@@ -1001,7 +1001,9 @@ describe("Audio section video ducking (FR-2.76)", () => {
     await openSection("Voice & Audio");
     const toggle = screen.getByRole("switch", { name: "Lower video sound while people talk" });
     expect(toggle).toBeChecked();
-    const slider = screen.getByRole("slider", { name: "Lowered volume" });
+    // "Other applications" has a "Lowered volume" slider of its own (spec 28).
+    const video = screen.getByRole("region", { name: "Video sound" });
+    const slider = within(video).getByRole("slider", { name: "Lowered volume" });
     expect(slider).toHaveValue("30");
     fireEvent.change(slider, { target: { value: "60" } });
     await waitFor(() => {

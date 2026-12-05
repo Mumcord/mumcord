@@ -1,0 +1,132 @@
+{
+  "close": {
+    "title": "トレイに最小化しますか？終了しますか？",
+    "description": "まだ接続中です。最小化すると、Mumcordはボイスに参加したままシステムトレイに常駐します。",
+    "remember": "選択を記憶する",
+    "minimize": "トレイに最小化",
+    "quit": "終了",
+    "failed": "うまくいきませんでした。もう一度お試しください。",
+    "descriptionServers": "まだ{{count}}個のサーバーに接続中です。最小化すると、Mumcordはボイスに参加したままシステムトレイに常駐します。"
+  },
+  "windowOverlay": {
+    "title": "ウィンドウオーバーレイは廃止されました",
+    "description": "フローティングのオーバーレイウィンドウはなくなりました。代わりに、ゲーム内オーバーレイがゲームの中で話している人を表示します。オーバーレイの設定でオンにできます。",
+    "dismiss": "了解",
+    "openSettings": "オーバーレイの設定を開く"
+  },
+  "audioDevice": {
+    "title": "オーディオデバイスを選び直してください",
+    "description": "Mumcordは、オーディオデバイスの入力と出力をすべて個別に表示するようになりました。保存済みのデバイスがどれにも一致しなかったため、当面はシステムのデフォルトを使用します。オーディオ設定でデバイスを選べます。",
+    "dismiss": "了解",
+    "openSettings": "オーディオ設定を開く"
+  },
+  "appImageMenu": {
+    "title": "Mumcordをアプリメニューに追加しますか？",
+    "description": "Mumcordをアプリメニューに追加します。これにより、WaylandでアイコンとPush-to-talkが正しく動作し、mumble://リンクでMumcordが開くようになります。後で設定から変更できます。",
+    "no": "いいえ",
+    "yes": "はい",
+    "failed": "うまくいきませんでした。もう一度お試しください。"
+  },
+  "updateCheck": {
+    "title": "新しいバージョンを確認しますか？",
+    "description": "Mumcordは定期的にGitHubに新しいバージョンがあるかを問い合わせ、お知らせできます。確認なしに何かがダウンロードやインストールされることはなく、送信されるのはリクエスト自体とアプリ名、バージョンだけです。後で設定から変更できます。",
+    "companions": "あなたが管理しているサーバーでは、MumbotとMumpeerの新しいバージョンも確認します。",
+    "no": "いいえ",
+    "yes": "はい",
+    "failed": "うまくいきませんでした。もう一度お試しください。"
+  },
+  "companionNotice": {
+    "titleOne": "「{{server}}」の{{product}}にアップデートがあります",
+    "titleMany": "「{{server}}」にアップデートがあります",
+    "titleSecurityOne": "「{{server}}」の{{product}}にセキュリティアップデートがあります",
+    "titleSecurityMany": "「{{server}}」にセキュリティアップデートがあります",
+    "line": "{{product}} {{running}}が実行中です。{{latest}}が利用可能です。",
+    "lineSecurity": "{{product}} {{running}}が実行中です。{{latest}}でセキュリティの問題が修正されています。",
+    "reason": "あなたはこのサーバーを管理できるため、この通知が表示されています。",
+    "dismiss": "閉じる"
+  },
+  "directConsent": {
+    "title": "直接接続を許可しますか？",
+    "description": "直接接続はより高速ですが、相手にあなたのIPアドレスが見えます。Mumcordは、ほかのMumcordユーザーとのフルサイズ画像や画面共有に直接接続を使い、そのためにルーターのポートを開くことがあります。「いいえ」を選んでも画像はサーバー経由で届きますが、画面共有は利用できません。後で「設定 → プライバシー」から変更できます。このサーバーがリレーを提供している場合は、代わりにリレーを使用でき、相手にあなたのIPアドレスは見えません。",
+    "no": "いいえ",
+    "yes": "はい",
+    "failed": "うまくいきませんでした。もう一度お試しください。"
+  },
+  "updater": {
+    "stable": "安定版",
+    "releaseCandidate": "リリース候補版",
+    "prereleaseNote": "これはプレリリース版で、バグが含まれている可能性があります。正式リリースだけを受け取るには、設定で安定版チャンネルに切り替えてください。",
+    "available": {
+      "title": "アップデートがあります",
+      "subtitle": "Mumcord {{version}}をダウンロードできます。現在のバージョンは{{current}}です。",
+      "subtitleManual": "Mumcord {{version}}がリリースされました。現在のバージョンは{{current}}です。",
+      "whatsNew": "{{current}}以降の新機能",
+      "trust": "github.comからHTTPSでのみダウンロードし、インストール前に署名とチェックサムを確認します。",
+      "skip": "このバージョンをスキップ",
+      "later": "後で通知",
+      "download": "ダウンロードしてインストール",
+      "openReleasePage": "リリースページを開く",
+      "manual": "リリースページから新しいバージョンをダウンロードしてください。",
+      "manualPackage": "リリースページからパッケージをダウンロードし、次のコマンドでインストールしてください：",
+      "manualAur": "AURヘルパーでアップデートしてください：",
+      "manualRepo": "Mumcordはパッケージリポジトリから提供されています。パッケージマネージャーでアップデートしてください："
+    },
+    "tags": {
+      "added": "追加",
+      "changed": "変更",
+      "fixed": "修正",
+      "removed": "削除"
+    },
+    "noNotes": "このバージョンのリリースノートはありません。",
+    "steps": {
+      "download": "ダウンロード",
+      "verify": "署名とチェックサムを検証",
+      "install": "インストール",
+      "done": "完了",
+      "current": "進行中",
+      "pending": "未開始"
+    },
+    "progress": {
+      "title": "Mumcord {{version}}をダウンロード中",
+      "subtitle": "処理中もMumcordを引き続き使用できます。",
+      "label": "アップデートの進行状況",
+      "unknown": "サイズはまだ不明です",
+      "size": "{{total}} MB中{{received}} MB",
+      "received": "{{received}} MB",
+      "secondsLeft_other": "残り約{{count}}秒",
+      "minutesLeft_other": "残り約{{count}}分",
+      "cancel": "キャンセル"
+    },
+    "ready": {
+      "title": "Mumcord {{version}}の準備ができました",
+      "subtitle": "再起動してアップデートを完了してください。",
+      "verified": "検証済み",
+      "downloaded": "ダウンロード済み",
+      "checked": "署名とチェックサムを検証済み",
+      "installed": "インストール済み",
+      "installsOnRestart": "Mumcordの再起動時にインストールされます",
+      "connected_other": "{{count}}個のサーバーに接続中です。再起動後、Mumcordは再接続してチャンネルに戻ります。",
+      "later": "後で",
+      "restart": "再起動してアップデート",
+      "announce": "Mumcord {{version}}の準備ができました。再起動してアップデートしてください。"
+    },
+    "failed": {
+      "title": "アップデートに失敗しました",
+      "subtitle": "Mumcord {{version}}はインストールされませんでした。現在のバージョンは引き続き使用できます。",
+      "network": "MumcordがGitHubに接続できませんでした。インターネット接続を確認して、もう一度お試しください。",
+      "manifest": "GitHub上のアップデート情報が不完全または破損しているため、何もインストールされませんでした。",
+      "signature": "ダウンロードの署名が一致しなかったため、ダウンロードを破棄しました。",
+      "checksum": "ダウンロードがチェックサムと一致しなかったため、ダウンロードを破棄しました。",
+      "install": "アップデートのインストールに失敗しました。インストール済みのバージョンは変更されていません。",
+      "retry": "再試行",
+      "close": "閉じる"
+    },
+    "actionFailed": "うまくいきませんでした。もう一度お試しください。",
+    "toast": {
+      "title": "Mumcord {{version}}の準備ができました",
+      "body": "再起動してアップデートしてください。",
+      "restart": "再起動",
+      "later": "後で"
+    }
+  }
+}

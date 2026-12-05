@@ -1,0 +1,53 @@
+{
+  "label": "Aaron, tipshjelperen",
+  "greeting": {
+    "title": "Hei, jeg er Aaron!",
+    "body": "Jeg er en axolotl, og jeg kjenner Mumcord godt. Vil du ha en rask omvisning? Den tar omtrent ett minutt. Hvis ikke nå, finner du meg under Innstillinger → Om → Tips.",
+    "start": "Vis meg",
+    "later": "Ikke nå"
+  },
+  "progress": "Tips {{current}} av {{total}}",
+  "back": "Tilbake",
+  "next": "Neste",
+  "done": "Ferdig",
+  "skip": "Hopp over omvisningen",
+  "close": "Lukk tips",
+  "tips": {
+    "servers": {
+      "title": "Serverne dine",
+      "body": "Linjen helt til venstre inneholder serverne dine. Legg til en med +, eller finn offentlige servere med forstørrelsesglasset. Du kan være koblet til flere servere samtidig."
+    },
+    "channels": {
+      "title": "Kanaler",
+      "body": "Dobbeltklikk på en kanal for å gå inn i den med tale. Ett klikk viser chatten uten å gå inn, og Følg holder deg oppdatert om den."
+    },
+    "talk": {
+      "title": "Slik snakker du",
+      "body": "Push-to-talk eller stemmeaktivering? Velg under Innstillinger → Tale og lyd, eller åpne Taleinnstillinger … med den lille pilen ved siden av mikrofonen. Push-to-talk virker også med museknapper."
+    },
+    "panel": {
+      "title": "Brukerpanelet ditt",
+      "body": "Nede til venstre slår du av mikrofonen eller lyden, slår på kameraet eller legger på. De små pilene ved siden av åpner flere valg."
+    },
+    "search": {
+      "title": "Finn hva som helst",
+      "body": "Trykk {{key}} for å finne personer og kanaler, selv på store servere."
+    },
+    "chat": {
+      "title": "Chat",
+      "body": "Svar på en melding, siter den, @omtal personer og del bilder og filer. Formateringsknappene vises mens du skriver."
+    },
+    "apps": {
+      "title": "Apper",
+      "body": "Apper-knappen i meldingsfeltet starter en skjermdeling, en felles visning eller kameraet ditt. Tillegg legger til flere."
+    },
+    "themes": {
+      "title": "Ditt utseende",
+      "body": "Tannhjulet nede til venstre bytter mellom mørkt og lyst. Innstillinger → Utseende har flere temaer, og en server kan få sitt eget: høyreklikk på den og velg Tema."
+    },
+    "end": {
+      "title": "Det var alt!",
+      "body": "Ha det gøy på Mumcord. Du kan kalle meg tilbake når som helst under Innstillinger → Om → Tips."
+    }
+  }
+}

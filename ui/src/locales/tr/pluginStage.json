@@ -1,0 +1,61 @@
+{
+  "mediaLabel": "Medya alanı: {{plugin}}",
+  "tabsLabel": "Medya alanının gösterdiği",
+  "tab": "{{plugin}} · Eklenti",
+  "tabLabel": "{{plugin}}, eklenti etkinliği, sekme {{index}} / {{count}}",
+  "tabsHint": "Geçiş yapmak hiçbir şeyi durdurmaz · Alt+1 / Alt+2",
+  "tabsHintMany": "Geçiş yapmak hiçbir şeyi durdurmaz · Alt+1 … Alt+{{count}}",
+  "chipPlugin": "Eklenti",
+  "unofficial": "Resmî değil",
+  "unofficialRepository": "Resmî değil · {{repository}}",
+  "official": "Resmî",
+  "startedBy": "Başlatan: {{name}} · oyunda {{count}} kişi",
+  "startedByYou": "Sen başlattın · oyunda {{count}} kişi",
+  "pluginBy": "eklentinin yazarı: {{author}}",
+  "connection": {
+    "relay": "Aktarıcı · uçtan uca şifreli",
+    "mumble": "Mumble bağlantısı · daha yavaş"
+  },
+  "controlsLabel": "{{plugin}} denetimleri",
+  "popOut": "Ayrı pencerede aç",
+  "fullScreen": "Tam ekran",
+  "leave": "Ayrıl: {{plugin}}",
+  "join": "Katıl",
+  "joinLabel": "Katıl: {{plugin}}",
+  "open": "Aç",
+  "openLabel": "Aç: {{plugin}}",
+  "getPlugin": "Eklentiyi edin",
+  "getPluginLabel": "Edin: {{plugin}}",
+  "activityStarted": "{{name}} şunu başlattı: {{plugin}}",
+  "activityPlaying": "{{name}} şunu oynuyor: {{plugin}}",
+  "activitiesLabel": "Eklenti etkinlikleri",
+  "noRelayTitle": "Bu sunucuda eklenti verisi için aktarıcı yok.",
+  "noRelayText": "{{server}} sunucusunun aktarıcısı eklenti verisine izin vermiyor, bu yüzden {{plugin}} daha yavaş Mumble bağlantısını kullanıyor: hamleler biraz sürebilir ve büyük tahtalar kapalı.",
+  "noRelayDetails": "Ayrıntılar",
+  "tooMany": "Bu kanalda çok fazla etkinlik var",
+  "full": "Bu etkinlik dolu",
+  "joinGone": "Bu etkinlik sona erdi",
+  "joinNotPermitted": "Şu anda katılamazsın: {{plugin}}",
+  "joinFailed": "Katılınamadı: {{plugin}}",
+  "leaveFailed": "Ayrılınamadı: {{plugin}}",
+  "fullScreenBanner": "{{plugin}} tam ekranda · çıkmak için Esc",
+  "frame": {
+    "tag": "Eklenti içeriği · {{plugin}}",
+    "tagUnofficial": "Eklenti içeriği · {{plugin}} · Resmî değil",
+    "label": "{{plugin}}, eklenti içeriği",
+    "stopped": "{{plugin}} yanıt vermeyi bıraktı",
+    "reload": "Yeniden yükle",
+    "mute": "{{plugin}} seslerini sustur",
+    "unmute": "{{plugin}} seslerini aç"
+  },
+  "sidePanel": {
+    "label": "{{plugin}} yan paneli",
+    "options": "{{plugin}} seçenekleri",
+    "close": "{{plugin}} yan panelini kapat",
+    "resize": "{{plugin}} yan panelini yeniden boyutlandır"
+  },
+  "dialog": {
+    "close": "Kapat: {{plugin}}",
+    "footer": "Çerçevenin içindeki içerik eklentiden gelir. Mumcord orada asla parola istemez. Esc ile kapanır."
+  }
+}

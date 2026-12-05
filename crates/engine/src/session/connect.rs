@@ -181,6 +181,8 @@ impl Engine {
     pub fn shutdown(&self) -> impl Future<Output = ()> + Send + use<> {
         // Quitting saves a running recording (FR-26.23).
         self.stop_recording();
+        // Never leave other apps quiet (FR-28.16).
+        self.other_apps_quit();
         self.files_quit();
         self.camera_quit();
         // Quitting never waits for speech (FR-22.37).

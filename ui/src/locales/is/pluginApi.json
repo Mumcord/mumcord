@@ -1,0 +1,7 @@
+{
+  "tooNew": "Krefst Mumcord {{version}} eða nýrri",
+  "heldForApi": "Uppfærsla í boði eftir að Mumcord er uppfært",
+  "updateMumcord": "Uppfæra Mumcord",
+  "oldMajor": "Gert fyrir eldri Mumcord – virkar hugsanlega ekki",
+  "deprecated": "{{plugin}} notar eldra viðbótaviðmót sem Mumcord styður enn."
+}

@@ -278,6 +278,26 @@ gives more than plugin data does:
 rows from before 0.11.0 are filled in the background in small batches, and on demand for the
 range a `get` asks about.
 
+Once every row has its key, the app removes the duplicates that syncs before 0.11.1 stored, one
+time only (migration v41 marks it pending in `history_duplicate_cleanup`), in one transaction
+(`Store::remove_synced_duplicates_once`). Copies of a channel message share the reference key.
+They are paired one to one: going from the best copy (received live, else one its holder
+received live, else the oldest stored), each kept copy takes at most one copy from each other
+source, the nearest in time within `SKEW_MS`. A source is "received live here" or one holder's
+first-hand or passed-on copies; two copies from the same source never pair, because that source
+had the message twice. So a message sent twice keeps two copies even when one holder had both.
+
+A holder whose clock ran wrong had its copies stored tens of seconds off. Its offset is used
+only when it shows alike (within 1 s of the median) on at least five messages that have exactly
+one live copy and one first-hand copy from that holder, on four in five of all such messages,
+and is at most 30 seconds; its first-hand copies are then compared at the corrected time, still
+within `SKEW_MS`. A holder with a right clock leaves no such copies (the sync did not store
+them), only real repeats at scattered distances, so it never gets an offset.
+
+Copies received live are never removed, nor copies with an edit, a deletion or a change report
+of their own. Dismissed link previews and the download state of a removed copy move to the copy
+it paired with; nothing else refers to a message row.
+
 ## Message search (0.11.0, spec 16 phase D)
 
 The search panel of a chat searches this device at once and, for a channel, history bots on

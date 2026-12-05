@@ -1,0 +1,9 @@
+{
+  "region": "{{plugin}} 사이드 패널",
+  "close": "{{plugin}} 사이드 패널 닫기",
+  "resize": "{{plugin}} 사이드 패널 크기 조정",
+  "failed": "{{plugin}} 사이드 패널을 닫을 수 없습니다. 다시 시도하세요.",
+  "options": "{{plugin}} 옵션",
+  "details": "플러그인 세부 정보",
+  "closePanel": "패널 닫기"
+}

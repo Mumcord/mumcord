@@ -1,0 +1,19 @@
+{
+  "card": {
+    "label": "{{plugin}}のカード",
+    "showMore": "さらに表示",
+    "showLess": "表示を減らす"
+  },
+  "via": "{{plugin}}経由",
+  "supersede": {
+    "showText": "元のテキストを表示",
+    "hideText": "元のテキストを非表示",
+    "hiddenBy": "{{plugin}}により非表示"
+  },
+  "command": {
+    "group": "プラグインコマンド",
+    "keys": "↑↓ 選択 · Tab 補完 · Enter 実行 · Esc 閉じる",
+    "unavailable": "このコマンドは現在利用できません。",
+    "failed": "コマンドを実行できませんでした。もう一度お試しください。"
+  }
+}

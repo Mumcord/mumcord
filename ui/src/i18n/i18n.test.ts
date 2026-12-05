@@ -57,7 +57,7 @@ beforeAll(async () => {
 describe("translation files", () => {
   it("lists every language once, each with its own name", () => {
     expect([...SUPPORTED_LANGUAGES].sort()).toEqual(Object.keys(ENDONYMS).sort());
-    expect(SUPPORTED_LANGUAGES).toHaveLength(27);
+    expect(SUPPORTED_LANGUAGES).toHaveLength(37);
   });
 
   it.each(SUPPORTED_LANGUAGES)("%s has the same namespaces as English", (language) => {
@@ -273,21 +273,19 @@ describe("translation files", () => {
 
 describe("language selection", () => {
   it("uses the first supported OS language", () => {
-    expect(detectOsLanguage(["nb-NO", "de-AT", "en-US"])).toBe("de");
+    expect(detectOsLanguage(["th-TH", "de-AT", "en-US"])).toBe("de");
     expect(detectOsLanguage(["pt-BR"])).toBe("pt");
     expect(detectOsLanguage(["GA-ie"])).toBe("ga");
     expect(detectOsLanguage(["es"])).toBe("es");
   });
 
-  it("maps Simplified Chinese tags to zh and skips Traditional ones", () => {
+  it("maps Simplified Chinese tags to zh", () => {
     expect(detectOsLanguage(["zh-CN"])).toBe("zh");
     expect(detectOsLanguage(["zh-Hans"])).toBe("zh");
     expect(detectOsLanguage(["zh-SG"])).toBe("zh");
     expect(detectOsLanguage(["zh"])).toBe("zh");
     expect(detectOsLanguage(["zh-Hans-HK"])).toBe("zh");
-    expect(detectOsLanguage(["zh-TW", "de-DE"])).toBe("de");
-    expect(detectOsLanguage(["zh-Hant"])).toBe("en");
-    expect(detectOsLanguage(["zh-HK"])).toBe("en");
+    expect(detectOsLanguage(["zh-Hans-TW"])).toBe("zh");
   });
 
   it("picks Hindi from the OS", () => {
@@ -297,6 +295,78 @@ describe("language selection", () => {
     expect(resolveLanguage(null, ["hi-IN", "en-US"])).toBe("hi");
   });
 
+  it("picks Turkish from the OS", () => {
+    expect(detectOsLanguage(["tr-TR"])).toBe("tr");
+    expect(detectOsLanguage(["tr"])).toBe("tr");
+    expect(resolveLanguage(null, ["tr-TR", "en-US"])).toBe("tr");
+  });
+
+  it("picks Ukrainian from the OS, but never for Russian", () => {
+    expect(detectOsLanguage(["uk-UA"])).toBe("uk");
+    expect(detectOsLanguage(["uk"])).toBe("uk");
+    expect(resolveLanguage(null, ["uk-UA", "en-US"])).toBe("uk");
+    expect(detectOsLanguage(["ru-RU"])).toBe("en");
+    expect(detectOsLanguage(["ru-UA", "de-DE"])).toBe("de");
+  });
+
+  it("picks Norwegian Bokmål from the OS, also for generic Norwegian and Nynorsk", () => {
+    expect(detectOsLanguage(["nb-NO"])).toBe("nb");
+    expect(detectOsLanguage(["nb"])).toBe("nb");
+    expect(detectOsLanguage(["no"])).toBe("nb");
+    expect(detectOsLanguage(["nn-NO"])).toBe("nb");
+    expect(resolveLanguage(null, ["no-NO", "en-US"])).toBe("nb");
+  });
+
+  it("picks Icelandic from the OS", () => {
+    expect(detectOsLanguage(["is-IS"])).toBe("is");
+    expect(detectOsLanguage(["is"])).toBe("is");
+    expect(resolveLanguage(null, ["is-IS", "en-US"])).toBe("is");
+  });
+
+  it("picks Serbian from the OS, also for the Latin script", () => {
+    expect(detectOsLanguage(["sr"])).toBe("sr");
+    expect(detectOsLanguage(["sr-RS"])).toBe("sr");
+    expect(detectOsLanguage(["sr-Cyrl"])).toBe("sr");
+    expect(detectOsLanguage(["sr-Latn-RS", "en-US"])).toBe("sr");
+    expect(resolveLanguage(null, ["sr-RS", "en-US"])).toBe("sr");
+  });
+
+  it("picks Bosnian from the OS", () => {
+    expect(detectOsLanguage(["bs-BA"])).toBe("bs");
+    expect(detectOsLanguage(["bs"])).toBe("bs");
+    expect(detectOsLanguage(["bs-Latn", "hr-HR"])).toBe("bs");
+    expect(detectOsLanguage(["bs-Latn-BA"])).toBe("bs");
+    expect(resolveLanguage(null, ["bs-BA", "en-US"])).toBe("bs");
+  });
+
+  it("picks Japanese from the OS", () => {
+    expect(detectOsLanguage(["ja-JP"])).toBe("ja");
+    expect(detectOsLanguage(["ja"])).toBe("ja");
+    expect(resolveLanguage(null, ["ja-JP", "en-US"])).toBe("ja");
+  });
+
+  it("picks Korean from the OS", () => {
+    expect(detectOsLanguage(["ko-KR"])).toBe("ko");
+    expect(detectOsLanguage(["ko"])).toBe("ko");
+    expect(resolveLanguage(null, ["ko-KR", "en-US"])).toBe("ko");
+  });
+
+  it("picks Traditional Chinese (Taiwan) from the OS", () => {
+    expect(detectOsLanguage(["zh-TW"])).toBe("zh-TW");
+    expect(detectOsLanguage(["zh_TW"])).toBe("zh-TW");
+    expect(detectOsLanguage(["zh-Hant-TW"])).toBe("zh-TW");
+    expect(detectOsLanguage(["zh-Hant"])).toBe("zh-TW");
+    expect(detectOsLanguage(["zh-TW", "zh-CN", "en-US"])).toBe("zh-TW");
+    expect(resolveLanguage(null, ["zh-Hant-TW", "en-US"])).toBe("zh-TW");
+  });
+
+  it("never maps one Traditional Chinese region to the other", () => {
+    expect(detectOsLanguage(["zh-Hant-HK"])).toBe("zh-HK");
+    expect(detectOsLanguage(["zh-Hant-TW"])).toBe("zh-TW");
+    expect(detectOsLanguage(["zh-HK", "zh-TW"])).toBe("zh-HK");
+    expect(detectOsLanguage(["zh-TW", "zh-HK"])).toBe("zh-TW");
+  });
+
   it("never picks Klingon from the OS", () => {
     expect(detectOsLanguage(["tlh"])).toBe("en");
     expect(detectOsLanguage(["tlh-Latn", "fr-FR"])).toBe("fr");
@@ -304,7 +374,7 @@ describe("language selection", () => {
   });
 
   it("falls back to English for unsupported OS languages", () => {
-    expect(detectOsLanguage(["nb-NO", "ja"])).toBe("en");
+    expect(detectOsLanguage(["th-TH", "vi"])).toBe("en");
     expect(detectOsLanguage([])).toBe("en");
   });
 
@@ -350,6 +420,107 @@ describe("language selection", () => {
     await applyLanguage("en");
   });
 
+  it("uses the one, few and many forms in Ukrainian", async () => {
+    i18n.addResourceBundle("uk", "test", {
+      channels_one: "{{count}} канал",
+      channels_few: "{{count}} канали",
+      channels_many: "{{count}} каналів",
+      channels_other: "{{count}} каналу",
+    });
+    await applyLanguage("uk");
+    expect([1, 2, 5, 11, 21, 22, 0].map((count) => i18n.t("test:channels", { count }))).toEqual([
+      "1 канал",
+      "2 канали",
+      "5 каналів",
+      "11 каналів",
+      "21 канал",
+      "22 канали",
+      "0 каналів",
+    ]);
+    await applyLanguage("en");
+  });
+
+  it("uses the one form for 1, 21 and 31 but not 11 in Icelandic", async () => {
+    i18n.addResourceBundle("is", "test", {
+      people_one: "{{count}} manneskja",
+      people_other: "{{count}} manneskjur",
+    });
+    await applyLanguage("is");
+    expect([1, 2, 11, 21, 31].map((count) => i18n.t("test:people", { count }))).toEqual([
+      "1 manneskja",
+      "2 manneskjur",
+      "11 manneskjur",
+      "21 manneskja",
+      "31 manneskja",
+    ]);
+    await applyLanguage("en");
+  });
+
+  it("uses the one, few and other forms in Serbian", async () => {
+    i18n.addResourceBundle("sr", "test", {
+      messages_one: "{{count}} порука",
+      messages_few: "{{count}} поруке",
+      messages_other: "{{count}} порука",
+    });
+    await applyLanguage("sr");
+    expect([1, 2, 5, 21, 22, 12].map((count) => i18n.t("test:messages", { count }))).toEqual([
+      "1 порука",
+      "2 поруке",
+      "5 порука",
+      "21 порука",
+      "22 поруке",
+      "12 порука",
+    ]);
+    await applyLanguage("en");
+  });
+
+  it("uses the one, few and other forms in Bosnian", async () => {
+    i18n.addResourceBundle("bs", "test", {
+      channels_one: "{{count}} kanal",
+      channels_few: "{{count}} kanala",
+      channels_other: "{{count}} kanala",
+      messages_one: "{{count}} poruka",
+      messages_few: "{{count}} poruke",
+      messages_other: "{{count}} poruka",
+    });
+    await applyLanguage("bs");
+    expect([1, 2, 5, 21, 22, 25].map((count) => i18n.t("test:messages", { count }))).toEqual([
+      "1 poruka",
+      "2 poruke",
+      "5 poruka",
+      "21 poruka",
+      "22 poruke",
+      "25 poruka",
+    ]);
+    expect(i18n.t("test:channels", { count: 11 })).toBe("11 kanala");
+    await applyLanguage("en");
+  });
+
+  it("uses only the other form in Japanese", async () => {
+    i18n.addResourceBundle("ja", "test", { people_other: "{{count}}人" });
+    await applyLanguage("ja");
+    expect([0, 1, 2].map((count) => i18n.t("test:people", { count }))).toEqual([
+      "0人",
+      "1人",
+      "2人",
+    ]);
+    await applyLanguage("en");
+  });
+
+  it("uses only the other form in Traditional Chinese, without Simplified filling in", async () => {
+    i18n.addResourceBundle("zh", "test", { people_other: "{{count}} 人", only_simplified: "简体" });
+    i18n.addResourceBundle("zh-TW", "test", { people_other: "{{count}} 位" });
+    await applyLanguage("zh-TW");
+    expect([0, 1, 2].map((count) => i18n.t("test:people", { count }))).toEqual([
+      "0 位",
+      "1 位",
+      "2 位",
+    ]);
+    expect(i18n.t("test:only_simplified")).toBe("only_simplified");
+    expect(document.documentElement.lang).toBe("zh-TW");
+    await applyLanguage("en");
+  });
+
   it("uses only the other form in Klingon, whatever the runtime locale", async () => {
     i18n.addResourceBundle("tlh", "test", { ships_other: "{{count}} Duj" });
     await applyLanguage("tlh");
@@ -357,6 +528,17 @@ describe("language selection", () => {
       "0 Duj",
       "1 Duj",
       "2 Duj",
+    ]);
+    await applyLanguage("en");
+  });
+
+  it("uses only the other form in Korean", async () => {
+    i18n.addResourceBundle("ko", "test", { people_other: "{{count}}명" });
+    await applyLanguage("ko");
+    expect([0, 1, 2].map((count) => i18n.t("test:people", { count }))).toEqual([
+      "0명",
+      "1명",
+      "2명",
     ]);
     await applyLanguage("en");
   });

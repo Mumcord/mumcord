@@ -1,0 +1,23 @@
+{
+  "title": "外掛程式",
+  "heading": "Mumcord 外掛程式",
+  "tabsLabel": "外掛程式區段",
+  "tabs": {
+    "installed": "已安裝",
+    "browse": "瀏覽",
+    "updates": "更新",
+    "repositories": "套件庫",
+    "developer": "開發人員"
+  },
+  "turnOffAll": "關閉所有外掛程式",
+  "allOff": "所有外掛程式都已關閉。在你重新開啟之前，即使重新啟動也會保持關閉。",
+  "noPlugins": "本次工作階段已關閉外掛程式（以 --no-plugins 啟動）。",
+  "loadFailed": "無法載入外掛程式。",
+  "palette": {
+    "label": "命令面板",
+    "placeholder": "輸入指令",
+    "empty": "沒有符合的指令",
+    "openPlugins": "外掛程式",
+    "turnOffAll": "關閉所有外掛程式"
+  }
+}

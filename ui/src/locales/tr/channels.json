@@ -1,0 +1,141 @@
+{
+  "tree": {
+    "label": "Kanallar",
+    "hint": "Enter: sohbeti göster · Shift+Enter veya çift tıklama: katıl · Ok tuşları: taşı, genişlet, daralt · Menü tuşu: kanal seçenekleri · Ctrl+tıklama veya Ctrl+Boşluk: kişi seç",
+    "join": "Katıl",
+    "you": "(sen)",
+    "youAreHere": "buradasın",
+    "people_one": "{{count}} kişi",
+    "people_other": "{{count}} kişi",
+    "stack": {
+      "some": "{{total}} kişiden {{shown}} tanesi: {{names}} ve {{rest}} kişi daha",
+      "all_one": "{{count}} kişi: {{names}}",
+      "all_other": "{{count}} kişi: {{names}}",
+      "person": "{{name}} ({{status}})"
+    },
+    "showAll": "Tümünü göster ({{total}})",
+    "showFewer": "Daha az göster",
+    "jump": "Kanalıma git",
+    "locked": "kilitli",
+    "temporary": "geçici",
+    "linked": "bağlı",
+    "full": "Kanal dolu",
+    "fullPlaces": "Kanal dolu, {{places}}",
+    "places_one": "{{count}} yerden {{taken}} tanesi dolu",
+    "places_other": "{{count}} yerden {{taken}} tanesi dolu"
+  },
+  "status": {
+    "listening": "yalnızca dinliyor",
+    "talking": "konuşuyor",
+    "muted": "susturuldu",
+    "deafened": "sağırlaştırıldı",
+    "serverMuted": "sunucu tarafından susturuldu",
+    "serverDeafened": "sunucu tarafından sağırlaştırıldı",
+    "suppressed": "bastırıldı (burada konuşamaz)",
+    "localMuted": "senin için susturuldu",
+    "unregistered": "kayıtlı değil",
+    "prioritySpeaker": "öncelikli konuşmacı",
+    "recording": "kaydediyor"
+  },
+  "recMark": "REC",
+  "mumcordBadge": "Mumcord kullanıyor",
+  "botBadge": "Bot",
+  "bots": {
+    "title": "Bu sunucudaki botlar ({{total}})",
+    "inChannel": "Kanal: {{channel}}",
+    "modules": {
+      "peer": "Aktarıcı",
+      "music": "Müzik çalar",
+      "history": "Sohbet geçmişi",
+      "webhook": "Web kancaları"
+    }
+  },
+  "statusTip": {
+    "registered": "Bu sunucuda kayıtlı",
+    "listening": "Yalnızca dinliyor",
+    "muted": "Susturuldu",
+    "deafened": "Sağırlaştırıldı",
+    "serverMuted": "Sunucu tarafından susturuldu",
+    "serverDeafened": "Sunucu tarafından sağırlaştırıldı",
+    "suppressed": "Bastırıldı – bu kanalda konuşamaz",
+    "localMuted": "Senin için susturuldu",
+    "unregistered": "Bu sunucuda kayıtlı değil (misafir)",
+    "nowPlaying": "Dinliyor: {{track}}",
+    "nowGaming": "Oynuyor: {{game}}",
+    "weakConnection": "Zayıf bağlantı – yüksek ping veya paket kaybı",
+    "positional": "Konumsal ses etkin",
+    "prioritySpeaker": "Öncelikli konuşmacı – herkesin üstünde duyulur",
+    "recording": "Kaydediyor"
+  },
+  "announce": {
+    "joined": "{{name}} kanalına katıldı",
+    "left": "{{name}} kanalından ayrıldı",
+    "talking": "{{name}} konuşuyor"
+  },
+  "errors": {
+    "joinDenied": "Bu kanala girmene izin verilmiyor.",
+    "joinFailed": "Kanala katılınamadı. Lütfen tekrar dene.",
+    "notConnected": "Bir sunucuya bağlı değil.",
+    "moveFailed": "Bu kişi taşınamadı."
+  },
+  "empty": {
+    "disconnected": "Bağlı değil. Kanallarını görmek için bir sunucu seç.",
+    "loading": "Kanallar yükleniyor…",
+    "syncingBig": "Büyük sunucu eşitleniyor…"
+  },
+  "search": {
+    "label": "Kanallarda ve kişilerde ara",
+    "clear": "Aramayı temizle",
+    "empty": "“{{query}}” ile eşleşen kanal veya kişi yok.",
+    "count": "{{channels}}, {{people}}",
+    "channels_one": "{{count}} kanal",
+    "channels_other": "{{count}} kanal",
+    "people_one": "{{count}} kişi",
+    "people_other": "{{count}} kişi",
+    "shortcut": "Ctrl K"
+  },
+  "section": {
+    "state": {
+      "connected": "Bağlı",
+      "connecting": "Bağlanıyor",
+      "reconnecting": "Yeniden bağlanıyor…",
+      "disconnected": "Bağlantı kesildi"
+    },
+    "online": "{{count}} çevrimiçi",
+    "onlinePing": "{{count}} çevrimiçi · {{ping}} ms"
+  },
+  "moveTo": {
+    "title": "Kişileri taşı",
+    "channel": "Kanal",
+    "search": "Kanallarda ara",
+    "noMatch": "Eşleşen kanal yok.",
+    "hint": "Kişilerin taşınacağı kanalı seç.",
+    "from": "Kaynak: {{channel}}",
+    "question": "{{people}} taşınsın mı? {{from}} → {{to}}",
+    "questionNoSource": "{{people}} taşınsın mı? Hedef: {{to}}",
+    "confirm": "Taşı",
+    "failed": "Bazı kişiler taşınamadı.",
+    "resultTitle": "Kişiler taşınıyor",
+    "resultAll": "{{people}} taşındı. Hedef: {{channel}}.",
+    "resultSome": "{{people}} içinden {{moved}} tanesi taşındı. Hedef: {{channel}}. Geri kalanlar reddedildi.",
+    "busy": "Kişiler zaten taşınıyor…"
+  },
+  "drag": {
+    "into": "İçine taşı: {{channel}}",
+    "above": "Üstüne yerleştir: {{channel}}",
+    "below": "Altına yerleştir: {{channel}}",
+    "self": "Kendi içine taşınamaz",
+    "subChannel": "Kendi alt kanalına taşınamaz",
+    "confirmTitle": "“{{channel}}” taşınsın mı?",
+    "alongAll": "{{channel}}, {{subChannels}} ve {{people}} birlikte taşınır.",
+    "alongSubChannels": "{{channel}} ve {{subChannels}} birlikte taşınır.",
+    "alongPeople": "{{channel}} ve içindeki {{people}} birlikte taşınır.",
+    "alongNone": "Yalnızca {{channel}} taşınır; kanal boş.",
+    "subChannels_one": "{{count}} alt kanal",
+    "subChannels_other": "{{count}} alt kanal",
+    "pathTo": "→",
+    "confirm": "Taşı",
+    "failedTitle": "Taşınamadı: {{channel}}",
+    "refusedParent": "{{channel}} kanalının içine kanal taşıma yetkin yok."
+  }
+}

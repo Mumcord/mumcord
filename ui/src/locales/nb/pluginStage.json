@@ -1,0 +1,61 @@
+{
+  "mediaLabel": "Medieområde: {{plugin}}",
+  "tabsLabel": "Hva medieområdet viser",
+  "tab": "{{plugin}} · Tillegg",
+  "tabLabel": "{{plugin}}, tilleggsaktivitet, fane {{index}} av {{count}}",
+  "tabsHint": "Bytte stopper aldri noe · Alt+1 / Alt+2",
+  "tabsHintMany": "Bytte stopper aldri noe · Alt+1 … Alt+{{count}}",
+  "chipPlugin": "Tillegg",
+  "unofficial": "Uoffisielt",
+  "unofficialRepository": "Uoffisielt · {{repository}}",
+  "official": "Offisielt",
+  "startedBy": "Startet av {{name}} · {{count}} i spillet",
+  "startedByYou": "Startet av deg · {{count}} i spillet",
+  "pluginBy": "tillegg fra {{author}}",
+  "connection": {
+    "relay": "Relé · ende-til-ende-kryptert",
+    "mumble": "Mumble-forbindelse · tregere"
+  },
+  "controlsLabel": "Kontroller for {{plugin}}",
+  "popOut": "Åpne i eget vindu",
+  "fullScreen": "Fullskjerm",
+  "leave": "Forlat {{plugin}}",
+  "join": "Bli med",
+  "joinLabel": "Bli med i {{plugin}}",
+  "open": "Åpne",
+  "openLabel": "Åpne {{plugin}}",
+  "getPlugin": "Hent tillegget",
+  "getPluginLabel": "Hent {{plugin}}",
+  "activityStarted": "{{name}} startet {{plugin}}",
+  "activityPlaying": "{{name}} spiller {{plugin}}",
+  "activitiesLabel": "Tilleggsaktiviteter",
+  "noRelayTitle": "Ingen relé for tilleggsdata på denne serveren.",
+  "noRelayText": "Reléet til {{server}} tillater ikke tilleggsdata, så {{plugin}} bruker den tregere Mumble-forbindelsen: trekk kan ta et øyeblikk, og store brett er slått av.",
+  "noRelayDetails": "Detaljer",
+  "tooMany": "For mange aktiviteter i denne kanalen",
+  "full": "Denne aktiviteten er full",
+  "joinGone": "Denne aktiviteten er avsluttet",
+  "joinNotPermitted": "Du kan ikke bli med i {{plugin}} akkurat nå",
+  "joinFailed": "Kunne ikke bli med i {{plugin}}",
+  "leaveFailed": "Kunne ikke forlate {{plugin}}",
+  "fullScreenBanner": "{{plugin}} er i fullskjerm · Esc for å avslutte",
+  "frame": {
+    "tag": "Tilleggsinnhold · {{plugin}}",
+    "tagUnofficial": "Tilleggsinnhold · {{plugin}} · Uoffisielt",
+    "label": "{{plugin}}, tilleggsinnhold",
+    "stopped": "{{plugin}} sluttet å svare",
+    "reload": "Last inn på nytt",
+    "mute": "Slå av lyder fra {{plugin}}",
+    "unmute": "Slå på lyder fra {{plugin}}"
+  },
+  "sidePanel": {
+    "label": "Sidepanel for {{plugin}}",
+    "options": "Alternativer for {{plugin}}",
+    "close": "Lukk sidepanelet for {{plugin}}",
+    "resize": "Endre størrelse på sidepanelet for {{plugin}}"
+  },
+  "dialog": {
+    "close": "Lukk {{plugin}}",
+    "footer": "Innholdet i rammen kommer fra tillegget. Mumcord ber aldri om passord der. Esc lukker."
+  }
+}

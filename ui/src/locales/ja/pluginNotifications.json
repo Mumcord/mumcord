@@ -1,0 +1,34 @@
+{
+  "type": "プラグイン",
+  "autoOff": {
+    "title": "{{name}}がオフになりました",
+    "body": "クラッシュが繰り返されたためオフになりました",
+    "open": "プラグインで表示"
+  },
+  "pictureRefused": {
+    "title": "{{name}}は画像を使用できませんでした",
+    "body": "この画像は使用できません。10 MBまでのPNG、JPEG、WebPファイルを使用してください。"
+  },
+  "update": {
+    "title": "{{name}}のアップデート",
+    "body": "バージョン{{version}}が「アップデート」タブで待機しています",
+    "open": "アップデートを表示"
+  },
+  "suggestion": {
+    "title": "このサーバーは{{name}}を使用しています",
+    "noReason": "サーバーのおすすめ",
+    "install": "インストール…",
+    "installLabel": "{{name}}をインストール",
+    "addRepositoryLabel": "{{name}}のリポジトリを追加",
+    "details": "詳細を表示",
+    "detailsLabel": "{{name}}の詳細",
+    "notNow": "後で",
+    "notNowLabel": "{{name}}をいったん非表示にする",
+    "dontAsk": "このサーバーでは今後表示しない",
+    "recommended": "おすすめ",
+    "official": "公式",
+    "unofficial": "非公式 · {{host}}",
+    "footer": "おすすめが自動で何かをインストールすることはありません。何をインストールしたかがサーバーに伝わることもありません。"
+  },
+  "failed": "うまくいきませんでした。もう一度お試しください。"
+}

@@ -1,0 +1,48 @@
+{
+  "tab": {
+    "tabsLabel": "멤버 열",
+    "members": "멤버",
+    "activity": "활동"
+  },
+  "you": "나",
+  "selfName": "나",
+  "someone": "누군가",
+  "verb": {
+    "connected": "접속함",
+    "disconnected": "접속 종료함",
+    "moved": "채널 이동함",
+    "screenShareStarted": "화면 공유 시작함",
+    "screenShareStopped": "화면 공유 중지함",
+    "watchPartyStarted": "같이 보기 시작함",
+    "watchPartyStopped": "같이 보기 중지함",
+    "pluginActivityStarted": "{{plugin}} 시작함",
+    "pluginActivityStopped": "{{plugin}} 중지함",
+    "pluginEvent": "“{{text}}”",
+    "kicked": "추방됨",
+    "banned": "접속 금지됨",
+    "kickedBy": "{{name}}님이 추방함",
+    "bannedBy": "{{name}}님이 접속 금지함"
+  },
+  "channel": "# {{channel}}",
+  "plugin": "플러그인",
+  "live": "라이브",
+  "watch": "보기",
+  "join": "참가",
+  "today": "오늘",
+  "yesterday": "어제",
+  "empty": "아직 활동이 없습니다.",
+  "rowLabel": {
+    "screenShare": "{{name}}의 화면 공유 {{action}}",
+    "watchParty": "{{name}}의 같이 보기 {{action}}",
+    "pluginActivity": "{{name}}의 {{plugin}} {{action}}",
+    "pluginEvent": "{{plugin}} {{action}}"
+  },
+  "joinPartyFailed": "같이 보기에 참가할 수 없습니다.",
+  "joinActivityFailed": "플러그인 활동에 참가할 수 없습니다.",
+  "earlier": "이전",
+  "earlierLabel": "이전, 이번 세션 전의 활동",
+  "notice": {
+    "body": "{{name}} {{action}}",
+    "bodyInChannel": "#{{channel}}에서 {{name}} {{action}}"
+  }
+}

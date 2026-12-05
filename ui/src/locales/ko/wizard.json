@@ -1,0 +1,267 @@
+{
+  "progress": "{{total}}단계 중 {{current}}단계",
+  "loadFailed": "설정을 불러올 수 없습니다.",
+  "recommended": "권장",
+  "tipLabel": "{{name}} 정보",
+  "errors": {
+    "generic": "문제가 발생했습니다. 다시 시도하세요.",
+    "secureStorageUnavailable": "Mumcord가 시스템 보안 저장소에 접근할 수 없습니다. 키링이나 비밀번호 관리자의 잠금을 해제하고 다시 시도하세요.",
+    "saveFailed": "설정을 저장할 수 없습니다. 다시 시도하세요."
+  },
+  "nav": {
+    "getStarted": "시작하기",
+    "finishSetup": "설정 완료",
+    "startMumcord": "Mumcord 시작",
+    "finish": "완료",
+    "skip": "지금은 건너뛰기",
+    "enterKey": "Enter",
+    "enterHint": "키를 눌러 계속"
+  },
+  "rail": {
+    "label": "설정 단계",
+    "appName": "Mumcord",
+    "setup": "설정",
+    "custom": "사용자 지정",
+    "done": "(완료)",
+    "progress": "설정 진행률",
+    "later": "여기 있는 모든 항목은 나중에 설정에서 변경할 수 있습니다."
+  },
+  "steps": {
+    "welcome": "환영합니다",
+    "import": "Mumble에서 가져오기",
+    "identity": "신원",
+    "voice": "음성",
+    "setupStyle": "설정 방식",
+    "privateMessages": "개인 메시지",
+    "notifications": "알림",
+    "connections": "연결",
+    "features": "기능",
+    "appearance": "모양",
+    "startup": "시작 및 업데이트",
+    "summary": "준비 완료"
+  },
+  "welcome": {
+    "title": "내 공간처럼 편안한",
+    "titleAccent": "음성 채팅.",
+    "subtitle": "Mumcord는 Mumble 프로토콜을 사용하므로 모든 Mumble 서버에서 작동하며, 그 위에 최신 채팅을 더합니다. 원하는 대로 설정해 보세요. 2분 정도 걸립니다.",
+    "voice": {
+      "title": "선명한 음성",
+      "text": "소음 억제 기능이 내장된 저지연 오디오."
+    },
+    "servers": {
+      "title": "모든 Mumble 서버에서 작동",
+      "text": "계정도, 가입도 필요 없습니다. 이미 사용하는 서버에 참가하세요."
+    },
+    "private": {
+      "title": "처음부터 개인정보 보호",
+      "text": "원격 분석 없음. Mumcord가 저장하는 데이터는 내 컴퓨터에만 남습니다."
+    }
+  },
+  "identity": {
+    "title": "Mumble에서 나는 누구인가요?",
+    "intro": "신원은 서버가 나를 알아보는 방법입니다. 새로 만들거나 이미 사용 중인 신원을 가져오세요.",
+    "legend": "내 신원",
+    "create": "새 신원 만들기",
+    "createText": "신원은 Mumble 서버에서 내가 누구인지 증명하는 인증서입니다. 등록된 이름과 권한이 유지되므로 참가할 때마다 같은 사람으로 인식됩니다.",
+    "import": "기존 신원 가져오기",
+    "name": "기본 표시 이름",
+    "nameHint": "나를 아직 모르는 서버에서 사용됩니다. 서버마다 바꿀 수 있습니다.",
+    "chooseFile": "파일 선택…",
+    "noFile": "선택한 파일 없음",
+    "chosenFile": "선택한 파일: {{file}}",
+    "password": "파일 비밀번호",
+    "passwordHint": "비밀번호는 이 컴퓨터에만 남으며 어디에도 전송되지 않습니다.",
+    "existing": "신원 {{name}} 사용 중.",
+    "backup": "나중에 설정에서 백업하세요. 백업이 있으면 새 컴퓨터에서 신원을 복원할 수 있습니다.",
+    "nameRequired": "이름을 입력하세요.",
+    "fileRequired": "신원 파일(.p12 또는 .pfx)을 선택하세요.",
+    "fileType": "신원 파일",
+    "importInvalid": "파일을 열 수 없습니다. 비밀번호와 .p12 또는 .pfx 신원 파일인지 확인하세요.",
+    "importNotFound": "파일을 찾을 수 없습니다. 다시 선택하세요.",
+    "importIo": "파일을 읽을 수 없습니다. 다시 선택하세요.",
+    "pickFailed": "파일 선택기를 열 수 없습니다.",
+    "importWrongPassword": "비밀번호가 올바르지 않습니다. 확인하고 다시 시도하세요."
+  },
+  "mic": {
+    "input": "마이크",
+    "output": "스피커 또는 헤드폰",
+    "systemDefault": "시스템 기본값",
+    "defaultVia": "시스템 기본값({{backend}})",
+    "level": "마이크 레벨",
+    "idle": "테스트를 누르고 말해 보세요. 내 목소리를 다시 들을 수 있습니다.",
+    "recording": "지금 말하세요…",
+    "playing": "내 목소리를 재생하는 중…",
+    "devicesFailed": "오디오 장치 목록을 가져올 수 없습니다. 계속 진행하고 나중에 설정에서 선택할 수 있습니다.",
+    "testFailed": "테스트를 시작할 수 없습니다. 마이크가 연결되어 있는지 확인하세요.",
+    "test": "내 목소리 듣기",
+    "stop": "중지"
+  },
+  "voice": {
+    "title": "소리가 잘 들리나요?",
+    "subtitle": "장치를 고르고 말해 보세요. 말하는 동안 막대가 움직여야 합니다.",
+    "talkLegend": "어떻게 말할까요?",
+    "voiceActivationDesc": "말하면 마이크가 켜집니다. 누르거나 잡고 있을 필요가 없습니다.",
+    "pushToTalkDesc": "시끄러운 곳에 가장 좋습니다. 키는 직접 정합니다.",
+    "sensitivity": "감도",
+    "changeLater": "이 모든 설정은 나중에 설정 → 음성 및 오디오에서 변경할 수 있습니다."
+  },
+  "style": {
+    "title": "얼마나 공유할까요?",
+    "subtitle": "시작점을 고르세요. 마지막 화면에서 모든 선택을 다시 보고 변경할 수 있습니다.",
+    "legend": "설정 방식",
+    "everythingOn": {
+      "title": "모두 켜기",
+      "subtitle": "모든 기능",
+      "p1": "다른 사람이 내가 플레이하고 듣는 것을 볼 수 있음",
+      "p2": "직접 연결하는 사람에게 내 IP가 보임",
+      "p3": "누구나 메시지를 보낼 수 있으며, 링크와 이미지를 웹에서 불러옴",
+      "p4": "오버레이, 기록 동기화, 원본 크기 이미지 켜짐"
+    },
+    "balanced": {
+      "title": "균형",
+      "subtitle": "개인정보 보호와 편의성 사이",
+      "p1": "친구와 내 채널에 있는 사람만 메시지를 보낼 수 있음",
+      "p2": "직접 연결, 대체 수단으로 릴레이 사용",
+      "p3": "링크 미리 보기와 원본 크기 이미지 켜짐",
+      "p4": "내가 플레이하고 듣는 것은 비공개"
+    },
+    "maximumPrivacy": {
+      "title": "최대 개인정보 보호",
+      "subtitle": "최소한만 공유",
+      "p1": "예외 없이 친구만 메시지를 보낼 수 있음",
+      "p2": "IP가 숨겨지며 모든 데이터가 릴레이를 거침",
+      "p3": "외부 콘텐츠, 기록 동기화, 공유 없음",
+      "p4": "업데이트는 알림만 하며, 내 활동은 공유하지 않음"
+    },
+    "custom": {
+      "title": "사용자 지정",
+      "subtitle": "모든 항목 직접 선택",
+      "p1": "각 단계를 직접 진행",
+      "p2": "각 설정이 하는 일과 볼 수 있는 사람 확인",
+      "p3": "원하는 것이 분명할 때 가장 좋음"
+    },
+    "presetSelected": "{{preset}} 선택됨: 세부 개인정보 단계를 건너뜁니다. 하나씩 진행하려면 사용자 지정을 선택하세요.",
+    "customSelected": "사용자 지정 선택됨: 다음 단계에서 모든 항목을 선택합니다."
+  },
+  "pm": {
+    "title": "누가 메시지를 보낼 수 있나요?",
+    "subtitle": "개인 메시지는 일대일 채팅입니다. 채널 채팅에는 영향을 주지 않습니다.",
+    "local": "필터링은 내 컴퓨터에서 이루어지며, 보낸 사람에게 알리지 않습니다. 나중에 서버마다 다른 규칙을 정할 수 있습니다."
+  },
+  "notifications": {
+    "title": "Mumcord가 어떻게 알려 드릴까요?",
+    "subtitle": "소식 종류마다 알림 방법을 고르세요. 나중에 설정 → 알림에서 변경할 수 있습니다."
+  },
+  "connections": {
+    "title": "연결 및 콘텐츠",
+    "subtitle": "일부 기능은 다른 Mumcord 사용자와 직접 연결하며, 일부 채팅 콘텐츠는 다른 웹사이트에서 불러옵니다. 허용할 항목을 고르세요.",
+    "chatContent": "채팅 콘텐츠",
+    "sharing": "Mumcord 사용자와 공유"
+  },
+  "features": {
+    "title": "나만의 설정",
+    "subtitle": "원하는 추가 기능을 켜세요. 각 기능마다 누가 무엇을 볼 수 있는지 나와 있습니다.",
+    "seenByMumcordUsers": "같은 서버의 Mumcord 사용자에게 보입니다.",
+    "onlyYou": "나만 볼 수 있습니다.",
+    "ingameOverlayAlt": "누가 말하는지 보여 주는 게임 내 오버레이 예시"
+  },
+  "appearance": {
+    "title": "모양 선택",
+    "subtitle": "선택하는 대로 창이 바뀝니다. 설정에 더 많은 테마와 내 테마가 있습니다."
+  },
+  "startup": {
+    "title": "시작 및 업데이트",
+    "subtitle": "Mumcord가 시작되는 방식과 새 버전을 처리하는 방식입니다.",
+    "linkHandler": "mumble:// 링크를 Mumcord로 열기",
+    "linkHandlerHint": "웹사이트에서 서버 링크를 클릭하면 여기서 열립니다.",
+    "linkHandlerActive": "이미 Mumcord가 mumble:// 링크를 엽니다.",
+    "linkHandlerFailed": "mumble:// 링크를 Mumcord로 열도록 설정할 수 없습니다. 설정에서 다시 시도할 수 있습니다.",
+    "autostartFailed": "로그인할 때 Mumcord가 시작되도록 설정할 수 없습니다. 설정에서 다시 시도할 수 있습니다."
+  },
+  "summary": {
+    "title": "준비가 끝났습니다",
+    "titleNamed": "{{name}}님, 준비가 끝났습니다",
+    "subtitle": "선택한 내용입니다. 시작하기 전에 카드의 편집을 눌러 변경할 수 있습니다.",
+    "on": "켜짐",
+    "off": "꺼짐",
+    "unavailable": "여기서는 사용할 수 없음",
+    "editShort": "편집",
+    "edit": "{{card}} 편집",
+    "cards": {
+      "identity": "신원",
+      "voice": "음성",
+      "privateMessages": "개인 메시지",
+      "notifications": "알림",
+      "connections": "연결",
+      "chatContent": "채팅 콘텐츠",
+      "features": "기능",
+      "appearance": "모양",
+      "startup": "시작",
+      "updates": "업데이트"
+    },
+    "identityDetail": "시스템 키체인에 저장됨",
+    "voiceDetail": "소음 억제: {{noise}}",
+    "pmDetail": "내 채널 {{channel}} · 수락한 채팅 {{accepted}} · 요청 {{requests}}",
+    "notificationsTitle": "새 메시지: {{mode}}",
+    "notificationsDetail": "활동 알림: {{total}}개 중 {{on}}개 켜짐",
+    "contentTitle": "링크 미리 보기 {{previews}}",
+    "contentDetail": "원본 크기 이미지 {{images}} · 기록 동기화 {{sync}}",
+    "featuresTitle": "게임 내 오버레이 {{overlay}}",
+    "featuresDetail": "시스템 방해 금지 따르기 {{dnd}} · 지금 재생 중 {{playing}} · 지금 게임 중 {{gaming}} · 활동 기록 {{history}}",
+    "effectsDetail": "시각 효과 {{effects}}",
+    "startupTitle": "로그인 시 시작 {{login}}",
+    "startupDetail": "최소화 상태로 시작 {{minimized}} · mumble:// 링크 {{links}}",
+    "updates": {
+      "auto": "자동으로 다운로드",
+      "notify": "알림만",
+      "off": "끄기"
+    },
+    "updatesDetail": "업데이트는 설치 전에 항상 확인하고 검증합니다.",
+    "backup": "신원 {{name}}이(가) 시스템 키체인에 저장되었습니다. 등록된 이름을 잃지 않도록 설정 → 신원에서 백업하세요.",
+    "nextServer": "다음: 첫 서버 추가",
+    "rerunNote": "변경한 값만 저장됩니다."
+  },
+  "rerun": {
+    "title": "설정 마법사",
+    "note": "설정을 다시 진행하고 있습니다. 신원은 변경되지 않습니다.",
+    "manageIdentities": "신원 관리",
+    "discardTitle": "변경 사항을 버릴까요?",
+    "discardBody": "완료하기 전에는 변경한 내용이 저장되지 않습니다. 지금 취소하면 모든 것이 그대로 유지됩니다.",
+    "discardKeep": "계속 편집",
+    "discardConfirm": "변경 사항 버리기"
+  },
+  "guide": {
+    "label": "Aaron의 팁",
+    "from": "Aaron의 팁",
+    "hide": "Aaron 숨기기",
+    "show": "Aaron 보기",
+    "titles": {
+      "welcome": "환영해요",
+      "import": "Mumble 설정 가져오기",
+      "identity": "서버에서 쓸 이름",
+      "voice": "마이크 고르기",
+      "setupStyle": "방식 고르기",
+      "privateMessages": "메시지를 보낼 수 있는 사람",
+      "notifications": "알림",
+      "connections": "직접 연결",
+      "features": "추가 기능 고르기",
+      "appearance": "모양 고르기",
+      "startup": "Mumcord 시작",
+      "summary": "선택 내용 확인"
+    },
+    "hints": {
+      "welcome": "안녕하세요, 저는 Aaron이에요! 설정을 안내해 드릴게요. 1분이면 끝나요.",
+      "import": "Mumble에서 찾은 서버와 설정이에요. 유지할 항목을 고르세요.",
+      "identity": "신원은 서버에서 쓰는 이름이에요. 새로 만들거나 기존 신원을 가져오세요.",
+      "voice": "여기서 사용할 마이크를 고르고 인사해 보세요. 초록색 막대가 움직여야 해요.",
+      "setupStyle": "방식을 고르세요. 모든 설정은 나중에 하나하나 바꿀 수 있어요.",
+      "privateMessages": "누가 개인 메시지를 보낼 수 있는지 고르세요. 보낸 사람에게는 절대 알리지 않아요.",
+      "notifications": "소식 종류마다 알림 방법을 고르거나 끄세요.",
+      "connections": "Mumcord가 다른 Mumcord 사용자와 직접 연결해도 되는지 고르세요.",
+      "features": "마음에 드는 추가 기능만 켜세요. 카드마다 누가 볼 수 있는지 나와 있어요.",
+      "appearance": "라이트, 다크 또는 시스템 설정: 여기서 모양을 고르세요.",
+      "startup": "컴퓨터에 로그인할 때 Mumcord가 어떻게 시작할지 고르세요.",
+      "summary": "준비 완료! 여기서 선택 내용을 확인하세요. 편집을 누르면 원하는 단계로 돌아가요."
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "intro": "Söfn eru viðbótarlistar sem aðrir reka. Mumcord yfirfer ekki viðbætur þeirra. Bættu aðeins við safni sem þú treystir.",
+  "add": {
+    "button": "Bæta við safni",
+    "title": "Bæta við safni",
+    "address": "Slóð safns",
+    "expectedKey": "Væntanlegur lykill (valfrjálst)",
+    "expectedKeyHint": "Ef eigandinn gaf þér lykil skaltu líma hann hér. Safnið verður þá að nota nákvæmlega þennan lykil.",
+    "check": "Athuga safn",
+    "found": "Það sem fannst",
+    "confirm": "Bæta við safni",
+    "subtitle": "Bættu aðeins við söfnum frá fólki sem þú treystir.",
+    "signatureValid": "undirskrift gild",
+    "contactLine": "tengiliður: {{contact}}",
+    "pluginsLine": "Viðbætur: {{number}}",
+    "signingKey": "Undirritunarlykill",
+    "warningTitle": "Óopinbert safn",
+    "warningBody": "Mumcord yfirfer ekki þessar viðbætur. Þessi lykill er munaður: ef hann breytist einhvern tímann er safnið sett í bið þar til þú athugar það. Þegar þú skoðar það sér hýsingaraðilinn IP-töluna þína. Viðbætur með opinber nöfn eru aldrei teknar úr því."
+  },
+  "limit": "Þú getur bætt við allt að {{max}} söfnum.",
+  "limitReached": "Takmarkinu, {{max}} söfn, er náð.",
+  "empty": "Engum söfnum bætt við enn.",
+  "listLabel": "Söfn sem bætt var við",
+  "loadFailed": "Ekki tókst að hlaða söfnunum.",
+  "status": {
+    "keyChanged": "Lykli breytt, í bið"
+  },
+  "fingerprintLine": "Fingrafar lykils: {{fingerprint}}",
+  "neverChecked": "Ekki athugað enn",
+  "lastChecked": "Síðast athugað: {{when}}",
+  "installedCount": "Uppsettar viðbætur: {{number}}",
+  "toggle": "Nota {{name}}",
+  "remove": {
+    "button": "Fjarlægja",
+    "label": "Fjarlægja {{name}}",
+    "title": "Fjarlægja {{name}}?",
+    "message": "Safnið er fjarlægt og slökkt á viðbótum þess. Þær haldast uppsettar með gögnum sínum en fá ekki fleiri uppfærslur.",
+    "confirm": "Fjarlægja"
+  },
+  "keyChange": {
+    "title": "{{name}} breytti um lykil",
+    "message": "Þetta safn undirritar nú viðbótalista sinn með öðrum lykli. Það helst í bið þar til þú ákveður. Treystu nýja lyklinum aðeins ef eigandinn sagði þér frá breytingunni.",
+    "oldKey": "Lykill sem þú treystir áður",
+    "newKey": "Nýr lykill",
+    "keepPaused": "Halda í bið",
+    "trust": "Treysta nýjum lykli",
+    "review": "Skoða lyklabreytingu"
+  },
+  "mirror": {
+    "title": "Ítarlegt",
+    "label": "Spegill fyrir opinbera viðbótalistann (valfrjálst)",
+    "hint": "Breyttu þessu aðeins ef þér var gefin slóð spegils. Spegillinn verður að bjóða sömu undirrituðu skrár; Mumcord athugar samt hverja undirskrift.",
+    "save": "Vista",
+    "reset": "Nota sjálfgefið"
+  },
+  "official": {
+    "name": "Opinberar Mumcord-viðbætur",
+    "alwaysOn": "Alltaf á"
+  }
+}

@@ -154,6 +154,7 @@
     "short": "Stör ej"
   },
   "dismissError": "Stäng",
+  "mumblePluginKeys": "Mumble-tillägg tar emot dina tangenttryckningar: {{names}}",
   "editor": {
     "toolbar": "Formatering",
     "bold": "Fet",

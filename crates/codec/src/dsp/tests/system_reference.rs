@@ -488,6 +488,22 @@ fn own_reference_is_ignored_while_the_system_reference_delivers() {
     );
 }
 
+/// Only own reference frames that carry sound count as Mumcord playing, whichever reference
+/// feeds the canceller.
+#[test]
+fn own_playback_with_sound_is_counted() {
+    let mut rig = Rig::new(true);
+    let mut out = [0.0; FRAME_SAMPLES];
+    assert!(rig.own.push(&[0.0; FRAME_SAMPLES]));
+    assert!(rig.own.push(&[0.25; FRAME_SAMPLES]));
+    assert!(rig.system.push(&[0.25; FRAME_SAMPLES]));
+    rig.chain.process(&[0.0; FRAME_SAMPLES], &mut out);
+    assert_eq!(rig.controls().own_reference_signal_frames(), 1);
+    assert!(rig.own.push(&[-0.25; FRAME_SAMPLES]));
+    rig.chain.process(&[0.0; FRAME_SAMPLES], &mut out);
+    assert_eq!(rig.controls().own_reference_signal_frames(), 2);
+}
+
 /// Steady-state allocations per frame with the rings of `feed` delivering.
 fn allocations_with(option: bool, echo_cancellation: bool, feed: Feed) -> usize {
     let played = music((400 + TAIL_FRAMES) * FRAME_SAMPLES);

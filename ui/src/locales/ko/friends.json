@@ -1,0 +1,18 @@
+{
+  "title": "친구",
+  "item": "{{name}}, {{status}}",
+  "online": "온라인",
+  "onlineIn": "온라인 · {{channel}}",
+  "onlineOnServer": "온라인 · {{server}}",
+  "inChannelOnServer": "{{channel}} · {{server}}",
+  "offline": "오프라인",
+  "lastSeen": "오프라인, 마지막 접속 {{when}}",
+  "friend": "친구",
+  "friendHint": "온라인 상태가 표시되고 이 사람과의 개인 채팅이 유지됩니다.",
+  "noCertificate": "인증서가 없는 사람은 Mumcord가 다시 알아볼 수 없으므로 친구로 추가할 수 없습니다.",
+  "add": "친구 추가",
+  "remove": "친구 삭제",
+  "failed": "친구를 변경하지 못했습니다. 다시 시도하세요.",
+  "join": "참가",
+  "joinFriend": "{{name}}님의 채널에 참가"
+}

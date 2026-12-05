@@ -1,0 +1,138 @@
+{
+  "close": {
+    "title": "Smanjiti u sistemsku traku ili izaći?",
+    "description": "I dalje si povezan/a. Kada je smanjen, Mumcord te drži u glasovnom kanalu i ostaje u sistemskoj traci.",
+    "remember": "Zapamti moj izbor",
+    "minimize": "Smanji u sistemsku traku",
+    "quit": "Izađi",
+    "failed": "To nije uspjelo. Pokušaj ponovo.",
+    "descriptionServers": "I dalje si povezan/a sa serverima ({{count}}). Kada je smanjen, Mumcord te drži u glasovnom kanalu i ostaje u sistemskoj traci."
+  },
+  "windowOverlay": {
+    "title": "Prozorski overlay je uklonjen",
+    "description": "Plutajući overlay prozor više ne postoji. Umjesto njega overlay u igri prikazuje ko govori unutar tvojih igara. Možeš ga uključiti u postavkama overlaya.",
+    "dismiss": "Razumijem",
+    "openSettings": "Otvori postavke overlaya"
+  },
+  "audioDevice": {
+    "title": "Ponovo izaberi audio uređaje",
+    "description": "Mumcord sada zasebno navodi svaki ulaz i izlaz tvojih audio uređaja. Tvoj sačuvani uređaj nije se mogao povezati ni s jednim od njih, pa se za sada koristi sistemski zadani. Uređaj možeš izabrati u postavkama zvuka.",
+    "dismiss": "Razumijem",
+    "openSettings": "Otvori postavke zvuka"
+  },
+  "appImageMenu": {
+    "title": "Dodati Mumcord u meni aplikacija?",
+    "description": "Ovo stavlja Mumcord u tvoj meni aplikacija. Tako ikona i Push-to-talk pravilno rade na Waylandu, a mumble:// linkovi otvaraju Mumcord. Ovo možeš kasnije promijeniti u Postavkama.",
+    "no": "Ne",
+    "yes": "Da",
+    "failed": "To nije uspjelo. Pokušaj ponovo."
+  },
+  "updateCheck": {
+    "title": "Provjeravati nove verzije?",
+    "description": "Mumcord može redovno pitati GitHub da li postoji novija verzija i obavijestiti te o njoj. Ništa se ne preuzima ni instalira bez pitanja, a ne šalje se ništa osim samog zahtjeva te naziva i verzije aplikacije. Ovo možeš kasnije promijeniti u Postavkama.",
+    "companions": "Na serverima koje administriraš Mumcord provjerava i nove verzije Mumbota i Mumpeera.",
+    "no": "Ne",
+    "yes": "Da",
+    "failed": "To nije uspjelo. Pokušaj ponovo."
+  },
+  "companionNotice": {
+    "titleOne": "Dostupno ažuriranje za {{product}} na serveru „{{server}}“",
+    "titleMany": "Dostupna ažuriranja za „{{server}}“",
+    "titleSecurityOne": "Dostupno sigurnosno ažuriranje za {{product}} na serveru „{{server}}“",
+    "titleSecurityMany": "Dostupna sigurnosna ažuriranja za „{{server}}“",
+    "line": "Radi {{product}} {{running}}. Dostupna je verzija {{latest}}.",
+    "lineSecurity": "Radi {{product}} {{running}}. Verzija {{latest}} ispravlja sigurnosni problem.",
+    "reason": "Ovo vidiš jer možeš administrirati ovaj server.",
+    "dismiss": "Odbaci"
+  },
+  "directConsent": {
+    "title": "Dozvoliti direktne veze?",
+    "description": "Direktne veze su brže, ali druga osoba može vidjeti tvoju IP adresu. Mumcord ih koristi za slike pune veličine i dijeljenje ekrana s drugim Mumcord korisnicima i za njih može otvoriti port na tvom ruteru. Ako kažeš ne, slike i dalje stižu preko servera, a dijeljenje ekrana nije dostupno. Ovo možeš kasnije promijeniti u Postavke → Privatnost. Ako ovaj server nudi relej, Mumcord ga može koristiti umjesto toga; tada druga osoba ne vidi tvoju IP adresu.",
+    "no": "Ne",
+    "yes": "Da",
+    "failed": "To nije uspjelo. Pokušaj ponovo."
+  },
+  "updater": {
+    "stable": "Stabilno",
+    "releaseCandidate": "Kandidat za izdanje",
+    "prereleaseNote": "Ovo je predizdanje i može sadržavati greške. Prebaci se na kanal Stabilno u Postavkama da dobijaš samo konačna izdanja.",
+    "available": {
+      "title": "Dostupno ažuriranje",
+      "subtitle": "Mumcord {{version}} je spreman za preuzimanje. Imaš {{current}}.",
+      "subtitleManual": "Izašao je Mumcord {{version}}. Imaš {{current}}.",
+      "whatsNew": "Šta je novo od verzije {{current}}",
+      "trust": "Preuzima se samo s github.com preko HTTPS-a i provjerava prema potpisu i kontrolnom zbiru prije instalacije.",
+      "skip": "Preskoči ovu verziju",
+      "later": "Podsjeti me kasnije",
+      "download": "Preuzmi i instaliraj",
+      "openReleasePage": "Otvori stranicu izdanja",
+      "manual": "Preuzmi novu verziju sa stranice izdanja.",
+      "manualPackage": "Preuzmi paket sa stranice izdanja, a zatim ga instaliraj pomoću:",
+      "manualAur": "Ažuriraj ga pomoću svog AUR pomoćnika:",
+      "manualRepo": "Mumcord dolazi iz svog repozitorija paketa. Ažuriraj ga pomoću upravitelja paketa:"
+    },
+    "tags": {
+      "added": "Dodano",
+      "changed": "Promijenjeno",
+      "fixed": "Ispravljeno",
+      "removed": "Uklonjeno"
+    },
+    "noNotes": "Nema napomena za ovu verziju.",
+    "steps": {
+      "download": "Preuzimanje",
+      "verify": "Provjera potpisa i kontrolnog zbira",
+      "install": "Instalacija",
+      "done": "gotovo",
+      "current": "u toku",
+      "pending": "još nije počelo"
+    },
+    "progress": {
+      "title": "Preuzimanje Mumcorda {{version}}",
+      "subtitle": "Nastavi koristiti Mumcord dok ovo traje.",
+      "label": "Napredak ažuriranja",
+      "unknown": "Veličina još nije poznata",
+      "size": "{{received}} od {{total}} MB",
+      "received": "{{received}} MB",
+      "secondsLeft_one": "još otprilike {{count}} sekunda",
+      "secondsLeft_few": "još otprilike {{count}} sekunde",
+      "secondsLeft_other": "još otprilike {{count}} sekundi",
+      "minutesLeft_one": "još otprilike {{count}} minuta",
+      "minutesLeft_few": "još otprilike {{count}} minute",
+      "minutesLeft_other": "još otprilike {{count}} minuta",
+      "cancel": "Otkaži"
+    },
+    "ready": {
+      "title": "Mumcord {{version}} je spreman",
+      "subtitle": "Ponovo pokreni da završiš ažuriranje.",
+      "verified": "Provjereno",
+      "downloaded": "Preuzeto",
+      "checked": "Potpis i kontrolni zbir su provjereni",
+      "installed": "Instalirano",
+      "installsOnRestart": "Instalira se pri ponovnom pokretanju Mumcorda",
+      "connected_one": "Povezan/a si s {{count}} serverom. Mumcord će se nakon ponovnog pokretanja ponovo povezati i vratiti te u tvoje kanale.",
+      "connected_few": "Povezan/a si s {{count}} servera. Mumcord će se nakon ponovnog pokretanja ponovo povezati i vratiti te u tvoje kanale.",
+      "connected_other": "Povezan/a si s {{count}} servera. Mumcord će se nakon ponovnog pokretanja ponovo povezati i vratiti te u tvoje kanale.",
+      "later": "Kasnije",
+      "restart": "Ponovo pokreni za ažuriranje",
+      "announce": "Mumcord {{version}} je spreman. Ponovo pokreni za ažuriranje."
+    },
+    "failed": {
+      "title": "Ažuriranje nije uspjelo",
+      "subtitle": "Mumcord {{version}} nije instaliran. Tvoja trenutna verzija nastavlja raditi.",
+      "network": "Mumcord nije mogao pristupiti GitHubu. Provjeri internetsku vezu i pokušaj ponovo.",
+      "manifest": "Informacije o ažuriranju na GitHubu su nepotpune ili oštećene, pa ništa nije instalirano.",
+      "signature": "Potpis preuzete datoteke se ne poklapa, pa je preuzimanje odbačeno.",
+      "checksum": "Preuzeta datoteka ne odgovara kontrolnom zbiru, pa je preuzimanje odbačeno.",
+      "install": "Instaliranje ažuriranja nije uspjelo. Tvoja instalirana verzija je nepromijenjena.",
+      "retry": "Pokušaj ponovo",
+      "close": "Zatvori"
+    },
+    "actionFailed": "To nije uspjelo. Pokušaj ponovo.",
+    "toast": {
+      "title": "Mumcord {{version}} je spreman",
+      "body": "Ponovo pokreni za ažuriranje.",
+      "restart": "Ponovo pokreni",
+      "later": "Kasnije"
+    }
+  }
+}

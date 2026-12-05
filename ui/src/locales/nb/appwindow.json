@@ -1,0 +1,135 @@
+{
+  "close": {
+    "title": "Minimere til systemstatusfeltet eller avslutte?",
+    "description": "Du er fortsatt tilkoblet. Minimert holder Mumcord deg i tale og blir værende i systemstatusfeltet.",
+    "remember": "Husk valget mitt",
+    "minimize": "Minimer til systemstatusfeltet",
+    "quit": "Avslutt",
+    "failed": "Det virket ikke. Prøv igjen.",
+    "descriptionServers": "Du er fortsatt koblet til {{count}} servere. Minimert holder Mumcord deg i tale og blir værende i systemstatusfeltet."
+  },
+  "windowOverlay": {
+    "title": "Vindusoverlegget er fjernet",
+    "description": "Det flytende overleggsvinduet er borte. Overlegget i spillet viser i stedet hvem som snakker, inne i spillene dine. Du kan slå det på i overleggsinnstillingene.",
+    "dismiss": "Skjønner",
+    "openSettings": "Åpne overleggsinnstillingene"
+  },
+  "audioDevice": {
+    "title": "Velg lydenhetene dine på nytt",
+    "description": "Mumcord viser nå hver inngang og utgang på lydenhetene dine hver for seg. Den lagrede enheten din kunne ikke kobles til en av dem, så systemstandarden brukes inntil videre. Du kan velge en enhet i lydinnstillingene.",
+    "dismiss": "Skjønner",
+    "openSettings": "Åpne lydinnstillingene"
+  },
+  "appImageMenu": {
+    "title": "Legge til Mumcord i appmenyen?",
+    "description": "Dette legger Mumcord i appmenyen din. Da virker ikonet og Push-to-talk som de skal på Wayland, og mumble://-lenker åpner Mumcord. Du kan endre dette senere i Innstillinger.",
+    "no": "Nei",
+    "yes": "Ja",
+    "failed": "Det virket ikke. Prøv igjen."
+  },
+  "updateCheck": {
+    "title": "Se etter nye versjoner?",
+    "description": "Mumcord kan jevnlig spørre GitHub om det finnes en nyere versjon, og si fra til deg. Ingenting lastes ned eller installeres uten at du blir spurt, og ingenting sendes utenom selve forespørselen og navnet og versjonen til appen. Du kan endre dette senere i Innstillinger.",
+    "companions": "På servere du administrerer, ser Mumcord også etter nye versjoner av Mumbot og Mumpeer.",
+    "no": "Nei",
+    "yes": "Ja",
+    "failed": "Det virket ikke. Prøv igjen."
+  },
+  "companionNotice": {
+    "titleOne": "Oppdatering tilgjengelig for {{product}} på «{{server}}»",
+    "titleMany": "Oppdateringer tilgjengelig for «{{server}}»",
+    "titleSecurityOne": "Sikkerhetsoppdatering tilgjengelig for {{product}} på «{{server}}»",
+    "titleSecurityMany": "Sikkerhetsoppdateringer tilgjengelig for «{{server}}»",
+    "line": "{{product}} {{running}} kjører. {{latest}} er tilgjengelig.",
+    "lineSecurity": "{{product}} {{running}} kjører. {{latest}} retter et sikkerhetsproblem.",
+    "reason": "Du ser dette fordi du kan administrere denne serveren.",
+    "dismiss": "Lukk"
+  },
+  "directConsent": {
+    "title": "Tillate direkte forbindelser?",
+    "description": "Direkte forbindelser er raskere, men den andre personen kan se IP-adressen din. Mumcord bruker dem til bilder i full størrelse og skjermdeling med andre Mumcord-brukere og kan åpne en port på ruteren din for dem. Hvis du sier nei, kommer bilder fortsatt via serveren, og skjermdeling er ikke tilgjengelig. Du kan endre dette senere under Innstillinger → Personvern. Hvis denne serveren tilbyr et relé, kan Mumcord bruke det i stedet; da ser ikke den andre personen IP-adressen din.",
+    "no": "Nei",
+    "yes": "Ja",
+    "failed": "Det virket ikke. Prøv igjen."
+  },
+  "updater": {
+    "stable": "Stabil",
+    "releaseCandidate": "Utgivelseskandidat",
+    "prereleaseNote": "Dette er en forhåndsversjon og kan inneholde feil. Bytt til kanalen Stabil i Innstillinger for bare å få endelige utgivelser.",
+    "available": {
+      "title": "Oppdatering tilgjengelig",
+      "subtitle": "Mumcord {{version}} er klar til nedlasting. Du har {{current}}.",
+      "subtitleManual": "Mumcord {{version}} er ute. Du har {{current}}.",
+      "whatsNew": "Nytt siden {{current}}",
+      "trust": "Lastes bare ned fra github.com over HTTPS og kontrolleres mot signaturen og kontrollsummen før installering.",
+      "skip": "Hopp over denne versjonen",
+      "later": "Minn meg på det senere",
+      "download": "Last ned og installer",
+      "openReleasePage": "Åpne utgivelsessiden",
+      "manual": "Last ned den nye versjonen fra utgivelsessiden.",
+      "manualPackage": "Last ned pakken fra utgivelsessiden, og installer den deretter med:",
+      "manualAur": "Oppdater den med AUR-hjelperen din:",
+      "manualRepo": "Mumcord kommer fra pakkekilden sin. Oppdater den med pakkebehandleren din:"
+    },
+    "tags": {
+      "added": "Lagt til",
+      "changed": "Endret",
+      "fixed": "Rettet",
+      "removed": "Fjernet"
+    },
+    "noNotes": "Ingen merknader for denne versjonen.",
+    "steps": {
+      "download": "Last ned",
+      "verify": "Kontroller signatur og kontrollsum",
+      "install": "Installer",
+      "done": "ferdig",
+      "current": "pågår",
+      "pending": "ikke startet ennå"
+    },
+    "progress": {
+      "title": "Laster ned Mumcord {{version}}",
+      "subtitle": "Fortsett å bruke Mumcord mens dette pågår.",
+      "label": "Oppdateringsfremdrift",
+      "unknown": "Størrelsen er ikke kjent ennå",
+      "size": "{{received}} av {{total}} MB",
+      "received": "{{received}} MB",
+      "secondsLeft_one": "omtrent {{count}} sekund igjen",
+      "secondsLeft_other": "omtrent {{count}} sekunder igjen",
+      "minutesLeft_one": "omtrent {{count}} minutt igjen",
+      "minutesLeft_other": "omtrent {{count}} minutter igjen",
+      "cancel": "Avbryt"
+    },
+    "ready": {
+      "title": "Mumcord {{version}} er klar",
+      "subtitle": "Start på nytt for å fullføre oppdateringen.",
+      "verified": "Kontrollert",
+      "downloaded": "Lastet ned",
+      "checked": "Signatur og kontrollsum er kontrollert",
+      "installed": "Installert",
+      "installsOnRestart": "Installeres når Mumcord starter på nytt",
+      "connected_one": "Du er koblet til {{count}} server. Mumcord kobler til igjen og går inn i kanalene dine etter omstarten.",
+      "connected_other": "Du er koblet til {{count}} servere. Mumcord kobler til igjen og går inn i kanalene dine etter omstarten.",
+      "later": "Senere",
+      "restart": "Start på nytt for å oppdatere",
+      "announce": "Mumcord {{version}} er klar. Start på nytt for å oppdatere."
+    },
+    "failed": {
+      "title": "Oppdateringen virket ikke",
+      "subtitle": "Mumcord {{version}} ble ikke installert. Den nåværende versjonen din fortsetter å virke.",
+      "network": "Mumcord kunne ikke nå GitHub. Sjekk internettforbindelsen og prøv igjen.",
+      "manifest": "Oppdateringsinformasjonen på GitHub er ufullstendig eller ødelagt, så ingenting ble installert.",
+      "signature": "Signaturen til nedlastingen samsvarte ikke, så nedlastingen ble forkastet.",
+      "checksum": "Nedlastingen samsvarte ikke med kontrollsummen, så nedlastingen ble forkastet.",
+      "install": "Installeringen av oppdateringen mislyktes. Den installerte versjonen din er uendret.",
+      "retry": "Prøv igjen",
+      "close": "Lukk"
+    },
+    "actionFailed": "Det virket ikke. Prøv igjen.",
+    "toast": {
+      "title": "Mumcord {{version}} er klar",
+      "body": "Start på nytt for å oppdatere.",
+      "restart": "Start på nytt",
+      "later": "Senere"
+    }
+  }
+}

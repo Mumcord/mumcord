@@ -1,0 +1,23 @@
+{
+  "title": "經由中繼站傳送插件數據",
+  "switchLabel": "允許插件使用伺服器的中繼站",
+  "switchText": "你允許的插件可以經由伺服器社群的中繼站更快地傳送較大的數據（遊戲步驟、繪圖）。採用端對端加密：中繼站無法讀取內容。沒有中繼站時，插件會改用較慢的 Mumble 連線。",
+  "servers": "你的伺服器",
+  "serverAllows": "{{server}} · 中繼站允許插件數據",
+  "serverAllowsRate": "每個插件最高 {{rate}} kbit/s",
+  "serverDenies": "{{server}} · 中繼站不允許插件數據",
+  "serverNone": "{{server}} · 沒有中繼站",
+  "mumbleOnly": "只使用 Mumble 連線",
+  "plugins": "獲准使用的插件",
+  "pluginUsed": "非官方 · 此工作階段 {{size}}",
+  "pluginUsedOfficial": "官方 · 此工作階段 {{size}}",
+  "mayUse": "{{plugin}} 可使用中繼站",
+  "officialNone": "官方 · 不需要中繼站數據",
+  "noPlugins": "沒有插件需要中繼站數據。",
+  "sounds": {
+    "title": "插件音效",
+    "volume": "插件音效音量",
+    "mute": "將插件音效靜音",
+    "text": "插件附帶的短音效。音量和靜音設定適用於所有插件。"
+  }
+}

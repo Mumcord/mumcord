@@ -41,6 +41,7 @@ pub mod mumble_plugins;
 pub mod notifications;
 pub mod now_gaming;
 pub mod now_playing;
+pub mod other_apps;
 pub mod p2p;
 pub mod people;
 pub mod phone_transfer;

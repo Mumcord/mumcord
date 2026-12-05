@@ -1,0 +1,61 @@
+{
+  "mediaLabel": "미디어 영역: {{plugin}}",
+  "tabsLabel": "미디어 영역에 표시할 항목",
+  "tab": "{{plugin}} · 플러그인",
+  "tabLabel": "{{plugin}}, 플러그인 활동, 탭 {{index}}/{{count}}",
+  "tabsHint": "전환해도 아무것도 중지되지 않음 · Alt+1 / Alt+2",
+  "tabsHintMany": "전환해도 아무것도 중지되지 않음 · Alt+1 … Alt+{{count}}",
+  "chipPlugin": "플러그인",
+  "unofficial": "비공식",
+  "unofficialRepository": "비공식 · {{repository}}",
+  "official": "공식",
+  "startedBy": "{{name}}님이 시작함 · 게임 참가자 {{count}}명",
+  "startedByYou": "내가 시작함 · 게임 참가자 {{count}}명",
+  "pluginBy": "제작자: {{author}}",
+  "connection": {
+    "relay": "릴레이 · 종단 간 암호화",
+    "mumble": "Mumble 연결 · 느림"
+  },
+  "controlsLabel": "{{plugin}} 컨트롤",
+  "popOut": "새 창으로 열기",
+  "fullScreen": "전체 화면",
+  "leave": "{{plugin}} 나가기",
+  "join": "참가",
+  "joinLabel": "{{plugin}} 참가",
+  "open": "열기",
+  "openLabel": "{{plugin}} 열기",
+  "getPlugin": "플러그인 받기",
+  "getPluginLabel": "{{plugin}} 받기",
+  "activityStarted": "{{name}}님이 {{plugin}} 시작함",
+  "activityPlaying": "{{name}}님이 {{plugin}} 플레이 중",
+  "activitiesLabel": "플러그인 활동",
+  "noRelayTitle": "이 서버에는 플러그인 데이터용 릴레이가 없습니다.",
+  "noRelayText": "{{server}}의 릴레이가 플러그인 데이터를 허용하지 않아 {{plugin}}에서 더 느린 Mumble 연결을 사용합니다. 동작이 늦게 반영될 수 있고 큰 보드는 사용할 수 없습니다.",
+  "noRelayDetails": "세부 정보",
+  "tooMany": "이 채널에 활동이 너무 많습니다",
+  "full": "이 활동은 인원이 꽉 찼습니다",
+  "joinGone": "이 활동은 종료되었습니다",
+  "joinNotPermitted": "지금은 {{plugin}}에 참가할 수 없습니다",
+  "joinFailed": "{{plugin}}에 참가할 수 없음",
+  "leaveFailed": "{{plugin}}에서 나갈 수 없음",
+  "fullScreenBanner": "{{plugin}} 전체 화면 · 끝내려면 Esc",
+  "frame": {
+    "tag": "플러그인 콘텐츠 · {{plugin}}",
+    "tagUnofficial": "플러그인 콘텐츠 · {{plugin}} · 비공식",
+    "label": "{{plugin}}, 플러그인 콘텐츠",
+    "stopped": "{{plugin}} 응답 없음",
+    "reload": "다시 불러오기",
+    "mute": "{{plugin}} 소리 음소거",
+    "unmute": "{{plugin}} 소리 음소거 해제"
+  },
+  "sidePanel": {
+    "label": "{{plugin}} 사이드 패널",
+    "options": "{{plugin}} 옵션",
+    "close": "{{plugin}} 사이드 패널 닫기",
+    "resize": "{{plugin}} 사이드 패널 크기 조정"
+  },
+  "dialog": {
+    "close": "{{plugin}} 닫기",
+    "footer": "프레임 안의 콘텐츠는 플러그인에서 제공합니다. Mumcord는 그곳에서 비밀번호를 묻지 않습니다. Esc를 누르면 닫힙니다."
+  }
+}

@@ -27,6 +27,7 @@ import { CrashReportsCard } from "./crash/CrashReportsCard";
 import { DiagnosticsCard } from "./sections/DiagnosticsSection";
 import { DndGroup } from "./sections/DndGroup";
 import { DuckingGroup } from "./sections/DuckingGroup";
+import { OtherAppsGroup } from "./sections/OtherAppsGroup";
 import { ListenDuckingGroup } from "./sections/ListenDuckingGroup";
 import { GamePluginsGroup } from "./sections/GamePluginsGroup";
 import { IdentitiesCard } from "./sections/IdentitySection";
@@ -107,8 +108,10 @@ export function SettingsPageCards({
           <ProcessingCard {...props} />
           <WhisperTargetsGroup />
           <ConnectingCard {...props} />
-          {/* One cell of the card grid, so "Listened channels" stays directly below "Video sound". */}
+          {/* One cell of the card grid, so "Other applications", "Video sound" and "Listened
+              channels" stay together. */}
           <div className="settings-stack">
+            <OtherAppsGroup {...props} />
             <DuckingGroup {...props} />
             <ListenDuckingGroup {...props} />
           </div>

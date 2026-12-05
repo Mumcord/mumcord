@@ -252,6 +252,9 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::listen::channel_set_listen_volume,
             commands::listen::channel_set_listen_lowering,
             commands::listen::listen_set_lowered_level,
+            commands::other_apps::other_apps_availability,
+            commands::other_apps::other_apps_running,
+            commands::other_apps::other_apps_set_talking,
             follow::conversation_mark_read,
             follow::conversation_shown,
             history::history_load,
@@ -279,6 +282,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             audio::audio_devices,
             audio::bitrate_max,
             audio::system_echo_reference_status,
+            audio::system_echo_reference_request_permission,
+            audio::system_echo_reference_open_permission_settings,
             channel_audio::channel_audio_profiles,
             channel_audio::channel_audio_profile_set,
             channel_audio::active_audio_profile,
@@ -444,6 +449,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::mumble_plugins::mumble_plugins_remove,
             commands::mumble_plugins::mumble_plugins_set_enabled,
             commands::mumble_plugins::mumble_plugins_set_permission,
+            commands::mumble_plugins::mumble_plugins_key_event,
             commands::mumble_plugins::mumble_plugins_select_server,
             commands::ingame_overlay::ingame_overlay_state,
             commands::ingame_overlay::ingame_overlay_set_mode,
@@ -816,6 +822,9 @@ pub fn run() {
                 mumcord_engine::diag::flush_log();
                 if let Some(engine) = app.try_state::<Engine>() {
                     engine.flush_chat_pending();
+                    // Exits that skipped the engine's shutdown never leave other apps quiet
+                    // (FR-28.16); after a normal quit this returns at once.
+                    engine.other_apps_quit();
                 }
             }
             plugins::watchdog::on_run_event(app, event);

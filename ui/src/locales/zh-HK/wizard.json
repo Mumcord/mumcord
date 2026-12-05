@@ -1,0 +1,267 @@
+{
+  "progress": "第 {{current}} 步，共 {{total}} 步",
+  "loadFailed": "無法載入設定精靈。",
+  "recommended": "建議",
+  "tipLabel": "關於{{name}}",
+  "errors": {
+    "generic": "發生錯誤。請再試一次。",
+    "secureStorageUnavailable": "Mumcord 無法存取系統的安全儲存空間。請解鎖你的鑰匙圈或密碼管理工具，然後再試一次。",
+    "saveFailed": "無法儲存你的設定。請再試一次。"
+  },
+  "nav": {
+    "getStarted": "立即開始",
+    "finishSetup": "完成設定",
+    "startMumcord": "啟動 Mumcord",
+    "finish": "完成",
+    "skip": "暫時略過",
+    "enterKey": "Enter",
+    "enterHint": "繼續"
+  },
+  "rail": {
+    "label": "設定步驟",
+    "appName": "Mumcord",
+    "setup": "設定",
+    "custom": "自訂",
+    "done": "（已完成）",
+    "progress": "設定進度",
+    "later": "這裏的所有內容都可以稍後在「設定」中更改。"
+  },
+  "steps": {
+    "welcome": "歡迎",
+    "import": "從 Mumble 匯入",
+    "identity": "身份",
+    "voice": "語音",
+    "setupStyle": "設定風格",
+    "privateMessages": "私人訊息",
+    "notifications": "通知",
+    "connections": "連線",
+    "features": "功能",
+    "appearance": "外觀",
+    "startup": "啟動和更新",
+    "summary": "一切就緒"
+  },
+  "welcome": {
+    "title": "語音聊天，",
+    "titleAccent": "就像你自己的地方。",
+    "subtitle": "Mumcord 使用 Mumble 協定，因此可與所有 Mumble 伺服器配合使用，並在此基礎上加入現代化的聊天功能。讓我們按你的喜好進行設定，大約只需兩分鐘。",
+    "voice": {
+      "title": "清晰通透的語音",
+      "text": "低延遲音訊，內置降噪功能。"
+    },
+    "servers": {
+      "title": "支援任何 Mumble 伺服器",
+      "text": "無需帳戶，無需註冊。加入你已在使用的伺服器即可。"
+    },
+    "private": {
+      "title": "從設計上保障私隱",
+      "text": "不收集遙測數據。Mumcord 儲存的內容只會留在你的電腦上。"
+    }
+  },
+  "identity": {
+    "title": "你在 Mumble 上是誰？",
+    "intro": "伺服器透過你的身份認出你。建立新身份，或帶同你已在使用的身份。",
+    "legend": "你的身份",
+    "create": "建立新身份",
+    "createText": "你的身份是一張證書，用來在 Mumble 伺服器上證明你是誰。它會保留你已註冊的名稱和權限，讓你每次加入時都是同一個人。",
+    "import": "匯入現有身份",
+    "name": "預設顯示名稱",
+    "nameHint": "用於暫時未認識你的伺服器。你可以為每個伺服器分別更改。",
+    "chooseFile": "選擇檔案…",
+    "noFile": "未選擇檔案",
+    "chosenFile": "已選擇的檔案：{{file}}",
+    "password": "檔案密碼",
+    "passwordHint": "密碼只會留在此電腦上，永遠不會傳送到任何地方。",
+    "existing": "正在使用身份 {{name}}。",
+    "backup": "稍後可在「設定」中備份。備份可讓你在新電腦上還原身份。",
+    "nameRequired": "請輸入名稱。",
+    "fileRequired": "請選擇身份檔案（.p12 或 .pfx）。",
+    "fileType": "身份檔案",
+    "importInvalid": "無法開啟檔案。請檢查密碼，並確認這是 .p12 或 .pfx 身份檔案。",
+    "importNotFound": "找不到檔案。請重新選擇。",
+    "importIo": "無法讀取檔案。請重新選擇。",
+    "pickFailed": "無法開啟檔案選擇器。",
+    "importWrongPassword": "密碼不正確。請檢查後再試一次。"
+  },
+  "mic": {
+    "input": "麥克風",
+    "output": "喇叭或耳機",
+    "systemDefault": "系統預設",
+    "defaultVia": "系統預設（{{backend}}）",
+    "level": "麥克風音量水平",
+    "idle": "按「測試」，然後說話，你便會聽到自己的聲音。",
+    "recording": "請說話…",
+    "playing": "正在播放你的聲音…",
+    "devicesFailed": "無法列出你的音訊裝置。你可以繼續，稍後再在「設定」中選擇。",
+    "testFailed": "無法開始測試。請檢查麥克風是否已連接。",
+    "test": "聽聽自己的聲音",
+    "stop": "停止"
+  },
+  "voice": {
+    "title": "聲音清楚嗎？",
+    "subtitle": "選擇你的裝置並說幾句話。你說話時指示列應該會移動。",
+    "talkLegend": "你想如何說話？",
+    "voiceActivationDesc": "你說話時麥克風便會開啟。無需按住或按下任何按鍵。",
+    "pushToTalkDesc": "最適合嘈雜的環境。按鍵由你選擇。",
+    "sensitivity": "靈敏度",
+    "changeLater": "你可以稍後在「設定 → 語音與音訊」中更改所有設定。"
+  },
+  "style": {
+    "title": "你想分享多少？",
+    "subtitle": "選擇一個起點。你會在最後一頁再次看到每個選擇，並可在該處更改。",
+    "legend": "設定風格",
+    "everythingOn": {
+      "title": "全部開啟",
+      "subtitle": "完整功能",
+      "p1": "其他人會看到你正在玩和收聽的內容",
+      "p2": "與你直接連線的人可以看到你的 IP",
+      "p3": "任何人都可以向你傳送訊息；連結和圖片會從網上載入",
+      "p4": "覆蓋層、記錄同步和原尺寸圖片已開啟"
+    },
+    "balanced": {
+      "title": "平衡",
+      "subtitle": "在私隱與方便之間取得平衡",
+      "p1": "只有好友和你頻道中的人可以向你傳送訊息",
+      "p2": "直接連線，並以中繼站作後備",
+      "p3": "連結預覽和原尺寸圖片已開啟",
+      "p4": "你正在玩和收聽的內容保持私人"
+    },
+    "maximumPrivacy": {
+      "title": "最高私隱",
+      "subtitle": "盡可能少分享",
+      "p1": "只有好友可以向你傳送訊息，沒有例外",
+      "p2": "你的 IP 已隱藏；所有內容都經由中繼站傳送",
+      "p3": "沒有外部內容，沒有記錄同步，沒有分享",
+      "p4": "更新只會通知你；不會分享任何關於你活動的資料"
+    },
+    "custom": {
+      "title": "自訂",
+      "subtitle": "逐一檢視每個選擇",
+      "p1": "自行完成每個步驟",
+      "p2": "了解每個設定的作用以及誰會看到",
+      "p3": "最適合清楚知道自己需要甚麼的人"
+    },
+    "presetSelected": "已選擇「{{preset}}」：你會略過詳細的私隱步驟。選擇「自訂」可逐一檢視。",
+    "customSelected": "已選擇「自訂」：接下來的步驟會逐一檢視每個選擇。"
+  },
+  "pm": {
+    "title": "誰可以向你傳送訊息？",
+    "subtitle": "私人訊息是一對一的聊天。頻道聊天不受此選擇影響。",
+    "local": "篩選在你的電腦上進行，傳送者不會得知。你稍後可以為每個伺服器設定不同的規則。"
+  },
+  "notifications": {
+    "title": "Mumcord 應如何通知你？",
+    "subtitle": "選擇各類消息如何通知你。你可以稍後在「設定 → 通知」中更改。"
+  },
+  "connections": {
+    "title": "連線和內容",
+    "subtitle": "部分功能會將你直接連接至其他 Mumcord 用戶，而部分聊天內容會從其他網站載入。請選擇你接受的設定。",
+    "chatContent": "聊天內容",
+    "sharing": "與 Mumcord 用戶分享"
+  },
+  "features": {
+    "title": "打造屬於你的 Mumcord",
+    "subtitle": "開啟你想要的額外功能。每項功能都會說明誰可以看到甚麼。",
+    "seenByMumcordUsers": "同一伺服器上的 Mumcord 用戶可以看到。",
+    "onlyYou": "只有你可以看到。",
+    "ingameOverlayAlt": "遊戲內覆蓋層顯示誰正在說話的示例"
+  },
+  "appearance": {
+    "title": "選擇你的外觀",
+    "subtitle": "視窗會隨你的選擇即時更新。「設定」中有更多主題，以及你自己的主題。"
+  },
+  "startup": {
+    "title": "啟動和更新",
+    "subtitle": "Mumcord 如何啟動，以及如何處理新版本。",
+    "linkHandler": "以 Mumcord 開啟 mumble:// 連結",
+    "linkHandlerHint": "之後在網站上按伺服器連結便會在這裏開啟。",
+    "linkHandlerActive": "Mumcord 已會開啟 mumble:// 連結。",
+    "linkHandlerFailed": "無法將 Mumcord 設定為開啟 mumble:// 連結。你可以在「設定」中再試一次。",
+    "autostartFailed": "無法將 Mumcord 設定為在你登入時啟動。你可以在「設定」中再試一次。"
+  },
+  "summary": {
+    "title": "一切準備就緒",
+    "titleNamed": "一切準備就緒，{{name}}",
+    "subtitle": "以下是你的選擇。開始前可在任何卡片上按「編輯」作出更改。",
+    "on": "開",
+    "off": "關",
+    "unavailable": "此處不適用",
+    "editShort": "編輯",
+    "edit": "編輯{{card}}",
+    "cards": {
+      "identity": "身份",
+      "voice": "語音",
+      "privateMessages": "私人訊息",
+      "notifications": "通知",
+      "connections": "連線",
+      "chatContent": "聊天內容",
+      "features": "功能",
+      "appearance": "外觀",
+      "startup": "啟動",
+      "updates": "更新"
+    },
+    "identityDetail": "已儲存在你的系統鑰匙圈中",
+    "voiceDetail": "降噪：{{noise}}",
+    "pmDetail": "我的頻道 {{channel}} · 已接受的聊天 {{accepted}} · 請求 {{requests}}",
+    "notificationsTitle": "新訊息：{{mode}}",
+    "notificationsDetail": "活動通知：已開啟 {{on}} / {{total}} 項",
+    "contentTitle": "連結預覽 {{previews}}",
+    "contentDetail": "原尺寸圖片 {{images}} · 記錄同步 {{sync}}",
+    "featuresTitle": "遊戲內覆蓋層 {{overlay}}",
+    "featuresDetail": "跟隨系統「請勿打擾」{{dnd}} · 正在播放 {{playing}} · 正在玩 {{gaming}} · 動態記錄 {{history}}",
+    "effectsDetail": "視覺效果 {{effects}}",
+    "startupTitle": "登入時啟動 {{login}}",
+    "startupDetail": "啟動時最小化 {{minimized}} · mumble:// 連結 {{links}}",
+    "updates": {
+      "auto": "自動下載",
+      "notify": "只作通知",
+      "off": "關閉"
+    },
+    "updatesDetail": "更新在安裝前一律會經過檢查和核實。",
+    "backup": "你的身份 {{name}} 已儲存在系統鑰匙圈中。請在「設定 → 身份」中備份，以免遺失你已註冊的名稱。",
+    "nextServer": "下一步：加入你的第一個伺服器",
+    "rerunNote": "只會儲存你更改過的數值。"
+  },
+  "rerun": {
+    "title": "設定精靈",
+    "note": "你正在重新進行設定。你的身份不會被更改。",
+    "manageIdentities": "管理身份",
+    "discardTitle": "捨棄你的變更？",
+    "discardBody": "完成之前，你所作的變更都不會儲存。現在取消，一切都會保持原狀。",
+    "discardKeep": "繼續編輯",
+    "discardConfirm": "捨棄變更"
+  },
+  "guide": {
+    "label": "Aaron 的提示",
+    "from": "Aaron 的提示",
+    "hide": "隱藏 Aaron",
+    "show": "顯示 Aaron",
+    "titles": {
+      "welcome": "歡迎加入",
+      "import": "帶同你的 Mumble 資料",
+      "identity": "你在伺服器上的名稱",
+      "voice": "選擇你的麥克風",
+      "setupStyle": "選擇風格",
+      "privateMessages": "誰可以向你傳送訊息",
+      "notifications": "你的通知",
+      "connections": "直接連線",
+      "features": "選擇額外功能",
+      "appearance": "選擇你的外觀",
+      "startup": "啟動 Mumcord",
+      "summary": "檢查你的選擇"
+    },
+    "hints": {
+      "welcome": "你好，我是 Aaron！我會帶你完成設定，只需一分鐘。",
+      "import": "這些是在 Mumble 中找到的伺服器和設定。請選擇你想保留的內容。",
+      "identity": "你的身份就是你在伺服器上的名稱。建立新身份或匯入現有身份。",
+      "voice": "選擇你在這裏說話用的麥克風，然後打個招呼：綠色指示列應該會跳動。",
+      "setupStyle": "選擇一個風格。你稍後可以更改每一項設定。",
+      "privateMessages": "選擇誰可以向你傳送私人訊息。傳送者永遠不會得知。",
+      "notifications": "選擇各類消息如何通知你，或將其關閉。",
+      "connections": "選擇 Mumcord 是否可以將你直接連接至其他 Mumcord 用戶。",
+      "features": "只開啟你喜歡的額外功能。每張卡片都會說明誰可以看到。",
+      "appearance": "淺色、深色或跟隨系統：在這裏選擇你的外觀。",
+      "startup": "選擇你登入電腦時 Mumcord 如何啟動。",
+      "summary": "一切就緒！在這裏檢查你的選擇；按「編輯」可返回任何步驟。"
+    }
+  }
+}

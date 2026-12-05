@@ -1,0 +1,267 @@
+{
+  "progress": "Korak {{current}} od {{total}}",
+  "loadFailed": "Podešavanje se nije moglo učitati.",
+  "recommended": "Preporučeno",
+  "tipLabel": "O stavci {{name}}",
+  "errors": {
+    "generic": "Nešto nije u redu. Pokušaj ponovo.",
+    "secureStorageUnavailable": "Mumcord ne može pristupiti sigurnoj pohrani tvog sistema. Otključaj privjesak ključeva ili upravitelj lozinki i pokušaj ponovo.",
+    "saveFailed": "Tvoje postavke se nisu mogle sačuvati. Pokušaj ponovo."
+  },
+  "nav": {
+    "getStarted": "Počnimo",
+    "finishSetup": "Završi podešavanje",
+    "startMumcord": "Pokreni Mumcord",
+    "finish": "Završi",
+    "skip": "Preskoči za sada",
+    "enterKey": "Enter",
+    "enterHint": "za nastavak"
+  },
+  "rail": {
+    "label": "Koraci podešavanja",
+    "appName": "Mumcord",
+    "setup": "Podešavanje",
+    "custom": "Prilagođeno",
+    "done": "(gotovo)",
+    "progress": "Napredak podešavanja",
+    "later": "Sve ovdje možeš kasnije promijeniti u Postavkama."
+  },
+  "steps": {
+    "welcome": "Dobro došao/la",
+    "import": "Uvoz iz Mumblea",
+    "identity": "Identitet",
+    "voice": "Glas",
+    "setupStyle": "Stil podešavanja",
+    "privateMessages": "Privatne poruke",
+    "notifications": "Obavještenja",
+    "connections": "Veze",
+    "features": "Funkcije",
+    "appearance": "Izgled",
+    "startup": "Pokretanje i ažuriranja",
+    "summary": "Sve je spremno"
+  },
+  "welcome": {
+    "title": "Glasovni chat koji djeluje kao",
+    "titleAccent": "tvoje vlastito mjesto.",
+    "subtitle": "Mumcord govori Mumble, pa radi sa svakim Mumble serverom, a povrh toga dodaje moderan chat. Podesimo ga po tvom ukusu. Traje otprilike dvije minute.",
+    "voice": {
+      "title": "Kristalno čist glas",
+      "text": "Zvuk s niskim kašnjenjem i ugrađenim potiskivanjem šuma."
+    },
+    "servers": {
+      "title": "Radi s bilo kojim Mumble serverom",
+      "text": "Bez računa, bez registracije. Pridruži se serverima koje već koristiš."
+    },
+    "private": {
+      "title": "Privatno od samog početka",
+      "text": "Bez telemetrije. Ono što Mumcord čuva ostaje na tvom računaru."
+    }
+  },
+  "identity": {
+    "title": "Ko si ti na Mumbleu?",
+    "intro": "Tvoj identitet je ono po čemu te serveri prepoznaju. Napravi novi ili ponesi onaj koji već koristiš.",
+    "legend": "Tvoj identitet",
+    "create": "Napravi novi identitet",
+    "createText": "Tvoj identitet je certifikat koji dokazuje ko si na Mumble serverima. Čuva tvoje registrovano ime i dozvole, pa si ista osoba svaki put kada se pridružiš.",
+    "import": "Uvezi postojeći identitet",
+    "name": "Zadano ime za prikaz",
+    "nameHint": "Koristi se na serverima koji te još ne poznaju. Možeš ga promijeniti za svaki server.",
+    "chooseFile": "Izaberi datoteku…",
+    "noFile": "Nije izabrana datoteka",
+    "chosenFile": "Izabrana datoteka: {{file}}",
+    "password": "Lozinka datoteke",
+    "passwordHint": "Lozinka ostaje na ovom računaru i nikada se nikamo ne šalje.",
+    "existing": "Koristi se identitet {{name}}.",
+    "backup": "Napravi rezervnu kopiju kasnije u Postavkama. Rezervna kopija ti omogućava da vratiš identitet na novom računaru.",
+    "nameRequired": "Unesi ime.",
+    "fileRequired": "Izaberi datoteku identiteta (.p12 ili .pfx).",
+    "fileType": "Datoteka identiteta",
+    "importInvalid": "Datoteka se nije mogla otvoriti. Provjeri lozinku i da li je to datoteka identiteta .p12 ili .pfx.",
+    "importNotFound": "Datoteka nije pronađena. Izaberi je ponovo.",
+    "importIo": "Datoteka se nije mogla pročitati. Izaberi je ponovo.",
+    "pickFailed": "Birač datoteka se nije mogao otvoriti.",
+    "importWrongPassword": "Lozinka nije tačna. Provjeri je i pokušaj ponovo."
+  },
+  "mic": {
+    "input": "Mikrofon",
+    "output": "Zvučnici ili slušalice",
+    "systemDefault": "Sistemski zadano",
+    "defaultVia": "Sistemski zadano ({{backend}})",
+    "level": "Nivo mikrofona",
+    "idle": "Pritisni Čuj sebe, reci nešto i čut ćeš svoj glas.",
+    "recording": "Govori sada…",
+    "playing": "Reprodukcija tvog glasa…",
+    "devicesFailed": "Tvoji audio uređaji se nisu mogli prikazati. Možeš nastaviti i izabrati ih kasnije u Postavkama.",
+    "testFailed": "Test se nije mogao pokrenuti. Provjeri da li je mikrofon povezan.",
+    "test": "Čuj sebe",
+    "stop": "Zaustavi"
+  },
+  "voice": {
+    "title": "Zvuči li dobro?",
+    "subtitle": "Izaberi svoje uređaje i reci nešto. Traka bi se trebala pomjerati dok govoriš.",
+    "talkLegend": "Kako želiš govoriti?",
+    "voiceActivationDesc": "Tvoj mikrofon se otvara kada govoriš. Ništa ne treba držati ni pritiskati.",
+    "pushToTalkDesc": "Najbolje za bučne prostorije. Ti biraš tipku.",
+    "sensitivity": "Osjetljivost",
+    "changeLater": "Sve ovo možeš kasnije promijeniti u Postavke → Glas i zvuk."
+  },
+  "style": {
+    "title": "Koliko želiš dijeliti?",
+    "subtitle": "Izaberi polaznu tačku. Svaki izbor ponovo vidiš na posljednjem ekranu i tamo ga možeš promijeniti.",
+    "legend": "Stil podešavanja",
+    "everythingOn": {
+      "title": "Sve uključeno",
+      "subtitle": "Sve funkcije",
+      "p1": "Drugi vide šta igraš i slušaš",
+      "p2": "Tvoj IP je vidljiv osobama s kojima se direktno povežeš",
+      "p3": "Svako ti može pisati; linkovi i slike se učitavaju s weba",
+      "p4": "Overlay, sinhronizacija historije i slike pune veličine su uključeni"
+    },
+    "balanced": {
+      "title": "Uravnoteženo",
+      "subtitle": "Između privatnosti i udobnosti",
+      "p1": "Samo prijatelji i osobe u tvom kanalu ti mogu pisati",
+      "p2": "Direktna veza, s relejem kao rezervom",
+      "p3": "Pregledi linkova i slike pune veličine su uključeni",
+      "p4": "Ono što igraš i slušaš ostaje privatno"
+    },
+    "maximumPrivacy": {
+      "title": "Maksimalna privatnost",
+      "subtitle": "Dijeli što je manje moguće",
+      "p1": "Samo prijatelji ti mogu pisati, bez izuzetaka",
+      "p2": "Tvoj IP je skriven; sve ide preko releja",
+      "p3": "Bez vanjskog sadržaja, bez sinhronizacije historije, bez dijeljenja",
+      "p4": "Ažuriranja te samo obavještavaju; ništa se ne dijeli o tome šta radiš"
+    },
+    "custom": {
+      "title": "Prilagođeno",
+      "subtitle": "Prođi kroz svaki izbor",
+      "p1": "Prođi sam/a kroz svaki korak",
+      "p2": "Vidi šta svaka postavka radi i ko to vidi",
+      "p3": "Najbolje ako znaš šta želiš"
+    },
+    "presetSelected": "Izabrano: {{preset}}. Preskačeš detaljne korake privatnosti. Izaberi Prilagođeno da prođeš kroz svaki.",
+    "customSelected": "Izabrano Prilagođeno: sljedeći koraci prolaze kroz svaki izbor."
+  },
+  "pm": {
+    "title": "Ko ti može pisati?",
+    "subtitle": "Privatne poruke su razgovori jedan na jedan. Ovaj izbor ne utiče na chat u kanalu.",
+    "local": "Filtriranje se dešava na tvom računaru. Pošiljaoci to ne saznaju. Kasnije možeš postaviti drugo pravilo za svaki server."
+  },
+  "notifications": {
+    "title": "Kako da te Mumcord obavještava?",
+    "subtitle": "Izaberi kako do tebe stiže svaka vrsta novosti. Možeš to kasnije promijeniti u Postavke → Obavještenja."
+  },
+  "connections": {
+    "title": "Veze i sadržaj",
+    "subtitle": "Neke funkcije te povezuju direktno s drugim Mumcord korisnicima, a dio sadržaja u chatu se učitava s drugih web stranica. Izaberi šta ti odgovara.",
+    "chatContent": "Sadržaj u chatu",
+    "sharing": "Dijeljenje s Mumcord korisnicima"
+  },
+  "features": {
+    "title": "Prilagodi ga sebi",
+    "subtitle": "Uključi dodatne funkcije koje želiš. Uz svaki piše ko šta može vidjeti.",
+    "seenByMumcordUsers": "Vidljivo Mumcord korisnicima na istom serveru.",
+    "onlyYou": "Samo ti to vidiš.",
+    "ingameOverlayAlt": "Primjer overlaya u igri koji prikazuje ko govori"
+  },
+  "appearance": {
+    "title": "Izaberi svoj izgled",
+    "subtitle": "Prozor se mijenja dok biraš. U Postavkama ima još tema, uključujući tvoje vlastite."
+  },
+  "startup": {
+    "title": "Pokretanje i ažuriranja",
+    "subtitle": "Kako se Mumcord pokreće i šta radi s novim verzijama.",
+    "linkHandler": "Otvaraj mumble:// linkove u Mumcordu",
+    "linkHandlerHint": "Klik na link servera na web stranici tada ga otvara ovdje.",
+    "linkHandlerActive": "Mumcord već otvara mumble:// linkove.",
+    "linkHandlerFailed": "Mumcord se nije mogao podesiti da otvara mumble:// linkove. Možeš pokušati ponovo u Postavkama.",
+    "autostartFailed": "Mumcord se nije mogao podesiti da se pokreće pri prijavi. Možeš pokušati ponovo u Postavkama."
+  },
+  "summary": {
+    "title": "Sve je spremno",
+    "titleNamed": "Sve je spremno, {{name}}",
+    "subtitle": "Evo šta si izabrao/la. Koristi Uredi na bilo kojoj kartici da to promijeniš prije početka.",
+    "on": "uključeno",
+    "off": "isključeno",
+    "unavailable": "ovdje nije dostupno",
+    "editShort": "Uredi",
+    "edit": "Uredi: {{card}}",
+    "cards": {
+      "identity": "Identitet",
+      "voice": "Glas",
+      "privateMessages": "Privatne poruke",
+      "notifications": "Obavještenja",
+      "connections": "Veze",
+      "chatContent": "Sadržaj u chatu",
+      "features": "Funkcije",
+      "appearance": "Izgled",
+      "startup": "Pokretanje",
+      "updates": "Ažuriranja"
+    },
+    "identityDetail": "Sačuvano u sistemskom privjesku ključeva",
+    "voiceDetail": "Potiskivanje šuma: {{noise}}",
+    "pmDetail": "Moj kanal {{channel}} · prihvaćeni chatovi {{accepted}} · zahtjevi {{requests}}",
+    "notificationsTitle": "Nove poruke: {{mode}}",
+    "notificationsDetail": "Obavještenja o aktivnosti: uključeno {{on}} od {{total}}",
+    "contentTitle": "Pregledi linkova {{previews}}",
+    "contentDetail": "Slike pune veličine {{images}} · sinhronizacija historije {{sync}}",
+    "featuresTitle": "Overlay u igri {{overlay}}",
+    "featuresDetail": "Prati sistemsko Ne uznemiravaj {{dnd}} · trenutno slušam {{playing}} · trenutno igram {{gaming}} · historija aktivnosti {{history}}",
+    "effectsDetail": "Vizuelni efekti {{effects}}",
+    "startupTitle": "Pokreni pri prijavi {{login}}",
+    "startupDetail": "Pokreni smanjeno {{minimized}} · mumble:// linkovi {{links}}",
+    "updates": {
+      "auto": "Preuzimaj automatski",
+      "notify": "Samo obavijesti",
+      "off": "Isključeno"
+    },
+    "updatesDetail": "Ažuriranja se uvijek provjeravaju i verificiraju prije instalacije.",
+    "backup": "Tvoj identitet {{name}} je sačuvan u sistemskom privjesku ključeva. Napravi rezervnu kopiju u Postavke → Identitet, da nikada ne izgubiš svoje registrovano ime.",
+    "nextServer": "Sljedeće: dodaj svoj prvi server",
+    "rerunNote": "Čuvaju se samo vrijednosti koje si promijenio/la."
+  },
+  "rerun": {
+    "title": "Čarobnjak za podešavanje",
+    "note": "Ponovo pokrećeš podešavanje. Tvoj identitet se ne mijenja.",
+    "manageIdentities": "Upravljaj identitetima",
+    "discardTitle": "Odbaciti promjene?",
+    "discardBody": "Ništa što si promijenio/la ne čuva se prije nego što završiš. Otkaži sada i sve ostaje kako jeste.",
+    "discardKeep": "Nastavi uređivati",
+    "discardConfirm": "Odbaci promjene"
+  },
+  "guide": {
+    "label": "Savjet od Aarona",
+    "from": "Savjet od Aarona",
+    "hide": "Sakrij Aarona",
+    "show": "Prikaži Aarona",
+    "titles": {
+      "welcome": "Dobro došao/la na brod",
+      "import": "Ponesi svoje stvari iz Mumblea",
+      "identity": "Tvoje ime na serverima",
+      "voice": "Izaberi mikrofon",
+      "setupStyle": "Izaberi stil",
+      "privateMessages": "Ko ti smije pisati",
+      "notifications": "Tvoja obavještenja",
+      "connections": "Direktne veze",
+      "features": "Izaberi dodatne funkcije",
+      "appearance": "Izaberi svoj izgled",
+      "startup": "Pokretanje Mumcorda",
+      "summary": "Provjeri svoje izbore"
+    },
+    "hints": {
+      "welcome": "Zdravo, ja sam Aaron! Provest ću te kroz podešavanje. Traje samo minutu.",
+      "import": "Ovo su serveri i postavke pronađeni u Mumbleu. Izaberi šta želiš zadržati.",
+      "identity": "Tvoj identitet je tvoje ime na serverima. Napravi novi ili uvezi postojeći.",
+      "voice": "Ovdje izaberi mikrofon u koji govoriš, pa reci zdravo: zelena traka bi trebala zaigrati.",
+      "setupStyle": "Izaberi stil. Svaku pojedinačnu postavku možeš kasnije promijeniti.",
+      "privateMessages": "Izaberi ko ti smije slati privatne poruke. Pošiljaoci to nikada ne saznaju.",
+      "notifications": "Izaberi kako do tebe stiže svaka vrsta novosti, ili je isključi.",
+      "connections": "Izaberi smije li te Mumcord direktno povezivati s drugim Mumcord korisnicima.",
+      "features": "Uključi samo dodatne funkcije koje ti se sviđaju. Na svakoj kartici piše ko ih može vidjeti.",
+      "appearance": "Svijetlo, tamno ili kao tvoj sistem: ovdje izaberi izgled.",
+      "startup": "Izaberi kako se Mumcord pokreće kada se prijaviš na računar.",
+      "summary": "Sve je spremno! Ovdje provjeri svoje izbore; Uredi te vraća na bilo koji korak."
+    }
+  }
+}

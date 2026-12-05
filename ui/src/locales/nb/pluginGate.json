@@ -1,0 +1,43 @@
+{
+  "installTitle": "Installere {{plugin}}?",
+  "updateTitle": "Oppdatere {{plugin}} til {{version}}?",
+  "asks": "{{plugin}} ber om disse. Valgfrie kan slås av nå eller senere.",
+  "asksShort": "Dette tillegget ber om:",
+  "scoreCountsOptional": "Poengsummen teller hver tillatelse tillegget kan be om, også valgfrie.",
+  "required": "Påkrevd",
+  "optional": "Valgfri",
+  "runsCode": "Kjører kode laget av {{author}}. Mumcord har ikke gjennomgått den.",
+  "sealedFrame": "Den kan ikke se Mumcord, filene dine, mikrofonen, kameraet eller utklippstavlen. Vises bare i: {{places}}.",
+  "ownCodeAndWebsites": "Dette tillegget har med egen kode og kommuniserer med nettsteder.",
+  "trustRepository": "{{repository}} er en kilde du har lagt til. Installer bare hvis du stoler på dem.",
+  "understand": "Jeg forstår",
+  "trustAuthor": "Jeg forstår risikoen og stoler på utgiveren av {{plugin}}",
+  "understandUpdate": "Jeg forstår at risikoen har økt, og stoler fortsatt på utgiveren",
+  "changeLater": "Endre senere under Innstillinger → Tillegg.",
+  "cancel": "Avbryt",
+  "notNow": "Ikke nå",
+  "install": "Installer",
+  "installAnyway": "Installer likevel",
+  "updateAnyway": "Oppdater likevel",
+  "highRiskTitle": "Dette er et høyrisikotillegg",
+  "highRiskText": "Det kan åpne egne nettsider og kommunisere med {{count}} nettsteder du ikke kan kontrollere. Mumcord kan ikke se hva disse nettstedene sender til tillegget, eller hva tillegget sender til dem. Det ble publisert av noen som er ny på denne datamaskinen. Installer det bare hvis du kjenner og stoler på utgiveren.",
+  "highRiskWouldBecome": "Denne oppdateringen ville gjøre tillegget til høyrisiko",
+  "highRiskNotAutomatic": "Den installeres ikke automatisk. Hvis du blir på {{version}}, beholdes den nåværende poengsummen; du kan låse versjonen under Installert.",
+  "sameAuthorKey": "samme utgivernøkkel",
+  "places": {
+    "stage": "medieområdet",
+    "side-panel": "sidepanelet",
+    "dialog": "dialogboksen",
+    "panel": "tilleggslinjen"
+  },
+  "highRiskParts": {
+    "webPagesAndWebsites_one": "Det kan åpne egne nettsider og kommunisere med {{count}} nettsted du ikke kan kontrollere.",
+    "webPagesAndWebsites_other": "Det kan åpne egne nettsider og kommunisere med {{count}} nettsteder du ikke kan kontrollere.",
+    "websites_one": "Det kan kommunisere med {{count}} nettsted du ikke kan kontrollere.",
+    "websites_other": "Det kan kommunisere med {{count}} nettsteder du ikke kan kontrollere.",
+    "webPages": "Det kan åpne egne nettsider.",
+    "cantSee": "Mumcord kan ikke se hva disse nettstedene sender til tillegget, eller hva tillegget sender til dem.",
+    "newAuthor": "Det ble publisert av noen som er ny på denne datamaskinen.",
+    "trust": "Installer det bare hvis du kjenner og stoler på utgiveren."
+  }
+}

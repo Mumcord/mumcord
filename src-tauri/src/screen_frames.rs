@@ -15,16 +15,13 @@
 //! | 16–   | encoded frame for WebCodecs, or `width * height * 4` RGBA    |
 //!
 //! The UI parses it in `ui/src/api/screenFrames.ts`; keep both in step.
+//!
+//! Encoded frames are small and go out as they come. RGBA pictures are large (8 MB for 1080p), and
+//! a Tauri channel keeps every message the webview has not taken yet, so they go on credit: see
+//! [`credit`].
 
-#[cfg(not(target_os = "freebsd"))]
-use std::collections::HashMap;
-#[cfg(not(target_os = "freebsd"))]
-use std::sync::{Mutex, MutexGuard};
-
-#[cfg(target_os = "freebsd")]
-mod freebsd;
-#[cfg(target_os = "freebsd")]
-pub use freebsd::ScreenFrames;
+mod credit;
+pub use credit::ScreenFrames;
 
 use mumcord_engine::ServerId;
 use mumcord_engine::screen_share::wire::{Codec, Frame, FrameKind};
@@ -58,75 +55,6 @@ impl specta::Type for FrameMessage {
 }
 
 pub type FrameChannel = Channel<FrameMessage>;
-
-/// The channel of every watched share, by server and sharer.
-#[cfg(not(target_os = "freebsd"))]
-#[derive(Default)]
-pub struct ScreenFrames {
-    channels: Mutex<HashMap<(ServerId, u32), FrameChannel>>,
-}
-
-#[cfg(not(target_os = "freebsd"))]
-impl ScreenFrames {
-    /// Frames of `sharer` go to `channel` from now on, replacing an earlier one.
-    pub fn attach(&self, server_id: ServerId, sharer: u32, channel: FrameChannel) {
-        self.lock().insert((server_id, sharer), channel);
-    }
-
-    pub fn detach(&self, server_id: ServerId, sharer: u32) {
-        self.lock().remove(&(server_id, sharer));
-    }
-
-    /// Detaches `sharer` only while `channel_id` is still attached: a failed watch must not take
-    /// the channel of a newer watch of the same share.
-    pub fn detach_channel(&self, server_id: ServerId, sharer: u32, channel_id: u32) {
-        let mut channels = self.lock();
-        if channels
-            .get(&(server_id, sharer))
-            .is_some_and(|c| c.id() == channel_id)
-        {
-            channels.remove(&(server_id, sharer));
-        }
-    }
-
-    /// Drops the channels of shares on `server_id` that are no longer in `sharers`.
-    pub fn retain(&self, server_id: ServerId, sharers: &[u32]) {
-        self.lock()
-            .retain(|(server, sharer), _| *server != server_id || sharers.contains(sharer));
-    }
-
-    fn lock(&self) -> MutexGuard<'_, HashMap<(ServerId, u32), FrameChannel>> {
-        self.channels
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-    }
-
-    fn send(&self, server_id: ServerId, sharer: u32, message: impl FnOnce() -> Option<Vec<u8>>) {
-        // Cloned out so the webview hand-over runs without the lock.
-        let Some(channel) = self.lock().get(&(server_id, sharer)).cloned() else {
-            return;
-        };
-        let Some(message) = message() else {
-            return;
-        };
-        if let Err(e) = channel.send(FrameMessage(message)) {
-            tracing::debug!(error = %e, "screen share frame not handed to the webview");
-            // By channel: a closed pop-out must not take the main window's newer channel.
-            self.detach_channel(server_id, sharer, channel.id());
-        }
-    }
-}
-
-#[cfg(not(target_os = "freebsd"))]
-impl ScreenFrameSink for ScreenFrames {
-    fn on_encoded(&self, server_id: ServerId, sharer: u32, frame: &Frame) {
-        self.send(server_id, sharer, || encoded_message(frame));
-    }
-
-    fn on_decoded(&self, server_id: ServerId, sharer: u32, codec: Codec, frame: &I420Frame) {
-        self.send(server_id, sharer, || picture_message(codec, frame));
-    }
-}
 
 fn codec_byte(codec: Codec) -> u8 {
     match codec {
@@ -273,6 +201,19 @@ mod tests {
         assert_eq!(message[..4], [KIND_RGBA, 0, 0, CODEC_AV1]);
         assert_eq!(message[12..16], [4, 0, 2, 0]);
         assert_eq!(message.len(), HEADER_LEN + 4 * 2 * 4);
+    }
+
+    #[test]
+    fn decoded_pictures_wait_for_the_webview_instead_of_piling_up() {
+        // A webview that never takes its pictures must not make the app hold every one (#995).
+        let frames = ScreenFrames::default();
+        let (channel, got) = recording();
+        frames.attach(1, 7, channel);
+        let frame = I420Frame::new(4, 2, vec![16; I420Frame::buffer_len(4, 2)]).unwrap();
+        for _ in 0..100 {
+            frames.on_decoded(1, 7, Codec::Av1, &frame);
+        }
+        assert!(got.lock().unwrap().len() <= 2);
     }
 
     #[test]

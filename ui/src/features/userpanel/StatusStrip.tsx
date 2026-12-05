@@ -4,6 +4,7 @@ import { useLowLatencySetting } from "../../app/preferences";
 import { useActiveAudioProfile } from "../channelaudio";
 import { ConnectionInfo } from "../connection";
 import { DndIndicator } from "../dnd/DndIndicator";
+import { MumblePluginKeysIndicator } from "../mumblePlugins";
 import type { StripMessage } from "./stripMessage";
 import { WhisperButton } from "../whisper/WhisperPanel";
 
@@ -73,6 +74,7 @@ export function StatusStrip(props: StatusStripProps) {
         {/* Its own live region, so turning Do Not Disturb on is announced like before. */}
         <span role="status" className="userpanel-strip__persistent">
           <DndIndicator className="userpanel-chip" />
+          <MumblePluginKeysIndicator className="userpanel-chip userpanel-chip--icon userpanel-chip--keys" />
           {lowLatency ? (
             <button
               type="button"

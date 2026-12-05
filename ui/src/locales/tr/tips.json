@@ -1,0 +1,53 @@
+{
+  "label": "Aaron, ipucu yardımcısı",
+  "greeting": {
+    "title": "Merhaba, ben Aaron!",
+    "body": "Ben bir aksolotlum ve Mumcord'u iyi bilirim. Kısa bir tur ister misin? Yaklaşık bir dakika sürer. Şimdi olmazsa beni Ayarlar → Hakkında → İpuçları bölümünde bulabilirsin.",
+    "start": "Göster",
+    "later": "Şimdi değil"
+  },
+  "progress": "İpucu {{current}} / {{total}}",
+  "back": "Geri",
+  "next": "İleri",
+  "done": "Bitti",
+  "skip": "Turu atla",
+  "close": "İpuçlarını kapat",
+  "tips": {
+    "servers": {
+      "title": "Sunucuların",
+      "body": "En soldaki çubukta sunucuların durur. + ile bir sunucu ekle ya da büyüteçle herkese açık sunucuları bul. Aynı anda birden fazla sunucuya bağlı kalabilirsin."
+    },
+    "channels": {
+      "title": "Kanallar",
+      "body": "Sesli katılmak için bir kanala çift tıkla. Tek tıklama, katılmadan sohbetini gösterir; Takip et ise seni kanal hakkında haberdar eder."
+    },
+    "talk": {
+      "title": "Nasıl konuşursun",
+      "body": "Push-to-talk mı, ses etkinliği mi? Ayarlar → Ses bölümünden seç ya da mikrofonun yanındaki küçük okla Ses ayarları… menüsünü aç. Push-to-talk fare tuşlarıyla da çalışır."
+    },
+    "panel": {
+      "title": "Kullanıcı panelin",
+      "body": "Sol altta mikrofonunu susturur, kendini sağırlaştırır, kameranı açar veya görüşmeyi kapatırsın. Yanlarındaki küçük oklar daha fazla seçenek açar."
+    },
+    "search": {
+      "title": "Her şeyi bul",
+      "body": "Kişileri ve kanalları bulmak için {{key}} tuşuna bas, büyük sunucularda bile."
+    },
+    "chat": {
+      "title": "Sohbet",
+      "body": "Bir mesaja yanıt ver, alıntıla, kişilerden @bahset, resim ve dosya paylaş. Biçimlendirme düğmeleri sen yazarken görünür."
+    },
+    "apps": {
+      "title": "Uygulamalar",
+      "body": "Mesaj çubuğundaki Uygulamalar düğmesi ekran paylaşımı, birlikte izleme ya da kameranı başlatır. Eklentiler daha fazlasını ekler."
+    },
+    "themes": {
+      "title": "Görünümün",
+      "body": "Sol alttaki dişli koyu ve açık arasında geçiş yapar. Ayarlar → Görünüm bölümünde daha fazla tema var; bir sunucu kendi temasını da alabilir: üzerine sağ tıkla ve Tema'yı seç."
+    },
+    "end": {
+      "title": "Hepsi bu kadar!",
+      "body": "Mumcord'da iyi eğlenceler. Beni istediğin zaman Ayarlar → Hakkında → İpuçları bölümünden yeniden çağırabilirsin."
+    }
+  }
+}

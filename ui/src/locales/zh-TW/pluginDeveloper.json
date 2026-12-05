@@ -1,0 +1,30 @@
+{
+  "hint": "載入未封裝的外掛程式資料夾來測試。開發人員外掛程式沒有簽章，永遠不是官方外掛程式，也無法取得 net.http、secrets 或 ui.webview。關閉開發人員模式時會將它們卸載。",
+  "load": "載入外掛程式資料夾…",
+  "pickFolder": "選擇外掛程式資料夾",
+  "empty": "未載入任何開發人員外掛程式。",
+  "listLabel": "開發人員外掛程式",
+  "label": "開發人員外掛程式",
+  "status": {
+    "running": "執行中",
+    "off": "已關閉",
+    "backingOff": "當機後正在重新啟動",
+    "autoOff": "多次當機後已關閉",
+    "allOff": "所有外掛程式都已關閉",
+    "noPlugins": "本次工作階段已關閉外掛程式",
+    "notLoaded": "無法載入"
+  },
+  "showLog": "顯示 {{name}} 的記錄",
+  "reload": "重新載入 {{name}}",
+  "unload": "卸載 {{name}}",
+  "logLabel": "{{name}} 的記錄",
+  "logTitle": "{{name}} 的記錄",
+  "logEmpty": "尚無記錄。",
+  "level": { "debug": "偵錯", "info": "資訊", "warn": "警告", "error": "錯誤" },
+  "errors": {
+    "load": "無法載入外掛程式資料夾。",
+    "reload": "無法重新載入外掛程式。",
+    "unload": "無法卸載外掛程式。",
+    "log": "無法讀取記錄。"
+  }
+}

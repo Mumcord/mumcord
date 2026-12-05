@@ -1,0 +1,59 @@
+{
+  "follow": "Takip et",
+  "unsupported": "Kanalları takip etmek için 1.4 veya daha yeni sürümde çalışan bir sunucu gerekiyor.",
+  "unread_one": "{{count}} okunmamış mesaj",
+  "unread_other": "{{count}} okunmamış mesaj",
+  "errors": {
+    "denied": "Sunucu bu kanalı takip etmene izin vermiyor.",
+    "limit": "Bu sunucuda daha fazla kanal takip edemezsin. Önce başka bir kanalı takipten çık.",
+    "tooOld": "Bu sunucu kanal takibi için çok eski (1.4 veya daha yeni bir sürüm gerekiyor).",
+    "notConnected": "Sunucuya bağlı değilsin.",
+    "generic": "Bu kanalı takip etme işe yaramadı. Lütfen tekrar dene."
+  },
+  "dm": {
+    "unknown": "Bilinmeyen kişi"
+  },
+  "notify": {
+    "channel": "{{name}} · {{channel}}: {{text}}",
+    "private": "{{name}} (özel): {{text}}",
+    "more_one": "{{count}} yeni mesaj daha",
+    "more_other": "{{count}} yeni mesaj daha",
+    "channelOn": "{{name}} · {{channel}} · {{server}}: {{text}}",
+    "privateOn": "{{name}} (özel, {{server}}): {{text}}"
+  },
+  "history": {
+    "clear": "Geçmişi temizle",
+    "title": "Geçmiş temizlensin mi?",
+    "body": "Bu, bu konuşmanın kayıtlı mesajlarını bu bilgisayardan kalıcı olarak siler. Diğer kişiler kendi kopyalarını saklar. Onların kopyaları bu bilgisayara geri eşitlenmez.",
+    "confirm": "Geçmişi temizle",
+    "cancel": "İptal",
+    "failed": "Geçmiş temizlenemedi. Lütfen tekrar dene."
+  },
+  "star": {
+    "follow": "Takip et: {{channel}}",
+    "unfollow": "Takipten çık: {{channel}}"
+  },
+  "all": {
+    "menu": "Sunucu seçenekleri: {{server}}",
+    "menuLabel": "Sunucu seçenekleri",
+    "follow": "Tüm kanalları takip et",
+    "unfollow": "Tüm kanalları takipten çık",
+    "working": "Kanallar takip ediliyor…",
+    "followed_one": "{{count}} kanal takip edildi.",
+    "followed_other": "{{count}} kanal takip edildi.",
+    "skipped_one": "{{count}} atlandı: {{reasons}}.",
+    "skipped_other": "{{count}} atlandı: {{reasons}}.",
+    "limit": "sınıra ulaşıldı",
+    "notAllowed": "izin verilmiyor",
+    "noAnswer": "sunucudan yanıt yok",
+    "unfollowed": "Tüm kanallar takipten çıkarıldı.",
+    "failed": "Tüm kanalları takip etme işe yaramadı. Lütfen tekrar dene.",
+    "dismiss": "Kapat",
+    "unfollowFailed": "Tüm kanalları takipten çıkma işe yaramadı. Lütfen tekrar dene."
+  },
+  "mention": "senden bahsediyor",
+  "header": {
+    "follow": "Kanalı takip et",
+    "unfollow": "Takip ediliyor, takipten çıkmak için tıkla"
+  }
+}

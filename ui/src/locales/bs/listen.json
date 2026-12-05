@@ -1,0 +1,54 @@
+{
+  "menu": {
+    "listen": "Slušaj kanal",
+    "listenHint": "Slušaj glasove bez pridruživanja",
+    "stop": "Prestani slušati",
+    "stopHint": "Slušaš ovaj kanal",
+    "denied": "Server ti ne dozvoljava da slušaš ovaj kanal",
+    "tooOld": "Potreban je noviji server"
+  },
+  "header": {
+    "listen": "Slušaj",
+    "listening": "Slušaš"
+  },
+  "pill": {
+    "label": "Slušaš kanal {{channel}}, jačina {{percent}} posto, otvori jačinu zvuka",
+    "labelMuted": "Slušaš kanal {{channel}}, utišano, otvori jačinu zvuka",
+    "paused": "Pauzirano – glas nije aktivan na ovom serveru"
+  },
+  "volume": {
+    "title": "Jačina zvuka",
+    "menuTitle": "Jačina slušanja",
+    "label": "Jačina slušanja za kanal {{channel}}",
+    "value": "{{percent}}%",
+    "valueText": "{{percent}} posto",
+    "muted": "Utišano"
+  },
+  "lower": {
+    "label": "Utišaj dok moj kanal govori",
+    "hint": "Spušta se na {{percent}}% dok neko u kanalu {{own}} govori, zatim se postepeno vraća.",
+    "hintNoVoice": "Spušta se na {{percent}}% dok neko u tvom glasovnom kanalu govori, zatim se postepeno vraća."
+  },
+  "popover": {
+    "title": "Slušaš kanal {{channel}}",
+    "body": "Čuješ ovaj kanal. Tvoj glas ostaje u kanalu {{own}}.",
+    "bodyNoVoice": "Čuješ ovaj kanal. Tvoj glas se ne šalje u njega.",
+    "visible": "Osobe tamo mogu vidjeti da slušaš.",
+    "stop": "Prestani slušati"
+  },
+  "toast": {
+    "failedTitle": "Slušanje kanala {{channel}} nije moguće",
+    "denied": "Server ti ne dozvoljava da slušaš ovaj kanal.",
+    "limitTitle": "Dostignuto ograničenje slušanja",
+    "limit": "Ne možeš slušati više kanala na ovom serveru. Prvo prestani slušati neki drugi kanal.",
+    "tooOld": "Ovaj server je prestar za slušanje kanala (potrebna je verzija 1.4 ili novija).",
+    "notConnected": "Nisi povezan/a sa serverom.",
+    "generic": "Slušanje ovog kanala nije uspjelo. Pokušaj ponovo.",
+    "endedTitle": "Slušanje kanala {{channel}} je zaustavljeno",
+    "ended": "Kanal više ne postoji ili ti server više ne dozvoljava da ga slušaš.",
+    "restoreTitle": "Slušanje nije nastavljeno",
+    "restore_one": "Slušanje {{count}} kanala nije se moglo nastaviti.",
+    "restore_few": "Slušanje {{count}} kanala nije se moglo nastaviti.",
+    "restore_other": "Slušanje {{count}} kanala nije se moglo nastaviti."
+  }
+}

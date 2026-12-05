@@ -430,6 +430,10 @@ const DEFAULT_SETTINGS: Settings = {
   videoDucking: true,
   videoDuckingPercent: 30,
   listenDuckingPercent: 30,
+  otherAppsDucking: false,
+  otherAppsDuckingPercent: 30,
+  otherAppsDuckingSelf: false,
+  otherAppsDuckingExclusions: [],
   bitrateKbps: 96,
   sounds: {
     joinLeave: true,
@@ -1231,6 +1235,14 @@ function parseLink(url: string): MumbleLink {
  * What an admin is told about outdated companions (spec 18), for `?mockCompanions`: Mumbot with
  * a security update and an older relay.
  */
+/** Applications with sound in the mock, for the "Never lower these apps" list (spec 28). */
+const MOCK_RUNNING_APPS = [
+  { name: "Dungeon Quest", program: "dungeonquest", playing: true },
+  { name: "Spotify", program: "spotify", playing: true },
+  { name: "Firefox", program: "firefox", playing: true },
+  { name: "VLC media player", program: "vlc", playing: false },
+];
+
 const MOCK_COMPANION_UPDATES: CompanionUpdate[] = [
   {
     companion: "mumbot",
@@ -1452,6 +1464,11 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   // `?mockRemoteTalk`: a remote command holds push-to-talk, for photographing the "Remote"
   // marker (spec 23).
   const mockRemoteTalk = new URLSearchParams(window.location.search).has("mockRemoteTalk");
+  // `?mockOtherAppsUnavailable`: a system that cannot lower other apps, for photographing the
+  // "Not available" card (spec 28).
+  const mockOtherAppsUnavailable = new URLSearchParams(window.location.search).has(
+    "mockOtherAppsUnavailable",
+  );
   // `?window=media-popout&kind=stage&plugin=<id>`: the stage pop-out page of that plugin.
   const popoutQuery = new URLSearchParams(
     typeof window === "undefined" ? "" : window.location.search,
@@ -4505,6 +4522,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       mumblePlugins.setPermission(id, permission, on);
       return Promise.resolve(null);
     },
+    mumblePluginsKeyEvent: () => Promise.resolve(null),
     mumblePluginsCancel: (token) => {
       mumblePlugins.cancel(token);
       return Promise.resolve(null);
@@ -4560,6 +4578,8 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     audioDevices: () => Promise.resolve(DEVICES),
     bitrateMax: () => Promise.resolve<number | null>(null),
     systemEchoReferenceStatus: () => Promise.resolve(echoReferenceStatus()),
+    systemEchoReferenceRequestPermission: () => Promise.resolve(null),
+    systemEchoReferenceOpenPermissionSettings: () => Promise.resolve(null),
     latencyEstimate: () =>
       Promise.resolve(mockLatencyEstimate(activeAudio?.profile.lowLatency ?? settings.lowLatency)),
     channelAudioProfiles: (serverId) => {
@@ -5631,6 +5651,11 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       return Promise.resolve(null);
     },
     screenShareSetSoundLevel: () => Promise.resolve(null),
+    otherAppsAvailability: () =>
+      Promise.resolve(mockOtherAppsUnavailable ? "notOnThisSystem" : "available"),
+    otherAppsRunning: () => Promise.resolve(mockOtherAppsUnavailable ? [] : MOCK_RUNNING_APPS),
+    // The mock plays no sound and changes no other app.
+    otherAppsSetTalking: () => Promise.resolve(null),
     screenShareSoundSupport: () => Promise.resolve(null),
     screenShareSoundApps: () => Promise.resolve(MOCK_SOUND_APPS.map((a) => ({ ...a }))),
     screenShareChooseSound: (serverId, app) => {

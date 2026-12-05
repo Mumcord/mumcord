@@ -154,6 +154,7 @@
     "short": "Niet storen"
   },
   "dismissError": "Sluiten",
+  "mumblePluginKeys": "Mumble-plug-ins ontvangen je toetsaanslagen: {{names}}",
   "editor": {
     "toolbar": "Opmaak",
     "bold": "Vet",

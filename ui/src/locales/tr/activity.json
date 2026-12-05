@@ -1,0 +1,48 @@
+{
+  "tab": {
+    "tabsLabel": "Üyeler sütunu",
+    "members": "Üyeler",
+    "activity": "Etkinlik"
+  },
+  "you": "Sen",
+  "selfName": "sen",
+  "someone": "birisi",
+  "verb": {
+    "connected": "bağlandı",
+    "disconnected": "bağlantıyı kesti",
+    "moved": "kanal değiştirdi",
+    "screenShareStarted": "bir ekran paylaşımı başlattı",
+    "screenShareStopped": "bir ekran paylaşımını durdurdu",
+    "watchPartyStarted": "birlikte izleme başlattı",
+    "watchPartyStopped": "birlikte izlemeyi durdurdu",
+    "pluginActivityStarted": "başlattı: {{plugin}}",
+    "pluginActivityStopped": "durdurdu: {{plugin}}",
+    "pluginEvent": "“{{text}}”",
+    "kicked": "atıldı",
+    "banned": "yasaklandı",
+    "kickedBy": "atıldı (atan: {{name}})",
+    "bannedBy": "yasaklandı (yasaklayan: {{name}})"
+  },
+  "channel": "# {{channel}}",
+  "plugin": "eklenti",
+  "live": "canlı",
+  "watch": "İzle",
+  "join": "Katıl",
+  "today": "Bugün",
+  "yesterday": "Dün",
+  "empty": "Henüz etkinlik yok.",
+  "rowLabel": {
+    "screenShare": "{{action}}: ekran paylaşımı ({{name}})",
+    "watchParty": "{{action}}: birlikte izleme ({{name}})",
+    "pluginActivity": "{{action}}: {{plugin}} ({{name}})",
+    "pluginEvent": "{{action}}: {{plugin}}"
+  },
+  "joinPartyFailed": "Birlikte izlemeye katılınamadı.",
+  "joinActivityFailed": "Eklenti etkinliğine katılınamadı.",
+  "earlier": "Daha önce",
+  "earlierLabel": "Daha önce, bu oturumdan öncesi",
+  "notice": {
+    "body": "{{name}} {{action}}",
+    "bodyInChannel": "{{name}} {{action}} · #{{channel}}"
+  }
+}

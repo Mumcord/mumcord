@@ -177,12 +177,16 @@ pub enum Theme {
     Light,
 }
 
-/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi and Klingon,
-/// serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`).
+/// UI languages: the 24 official EU languages (FR-1.36) plus Bosnian, Simplified Chinese,
+/// Traditional Chinese (Hong Kong and Taiwan), Hindi, Icelandic, Japanese, Korean, Norwegian
+/// Bokmål, Serbian, Turkish, Ukrainian and Klingon, serialised as ISO 639-1 codes, or ISO 639-2/3
+/// where a language has none (Klingon `tlh`), with a region where one language has several
+/// written standards (`zh-HK`, `zh-TW`).
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum Language {
     Bg,
+    Bs,
     Cs,
     Da,
     De,
@@ -196,24 +200,36 @@ pub enum Language {
     Hi,
     Hr,
     Hu,
+    Is,
     It,
+    Ja,
+    Ko,
     Lt,
     Lv,
     Mt,
+    Nb,
     Nl,
     Pl,
     Pt,
     Ro,
     Sk,
     Sl,
+    Sr,
     Sv,
     Tlh,
+    Tr,
+    Uk,
     Zh,
+    #[serde(rename = "zh-HK")]
+    ZhHk,
+    #[serde(rename = "zh-TW")]
+    ZhTw,
 }
 
 impl Language {
-    const ALL: [Language; 27] = [
+    const ALL: [Language; 37] = [
         Language::Bg,
+        Language::Bs,
         Language::Cs,
         Language::Da,
         Language::De,
@@ -227,25 +243,35 @@ impl Language {
         Language::Hi,
         Language::Hr,
         Language::Hu,
+        Language::Is,
         Language::It,
+        Language::Ja,
+        Language::Ko,
         Language::Lt,
         Language::Lv,
         Language::Mt,
+        Language::Nb,
         Language::Nl,
         Language::Pl,
         Language::Pt,
         Language::Ro,
         Language::Sk,
         Language::Sl,
+        Language::Sr,
         Language::Sv,
         Language::Tlh,
+        Language::Tr,
+        Language::Uk,
         Language::Zh,
+        Language::ZhHk,
+        Language::ZhTw,
     ];
 
     /// Language code as stored in the settings file.
     fn code(self) -> &'static str {
         match self {
             Language::Bg => "bg",
+            Language::Bs => "bs",
             Language::Cs => "cs",
             Language::Da => "da",
             Language::De => "de",
@@ -259,19 +285,28 @@ impl Language {
             Language::Hi => "hi",
             Language::Hr => "hr",
             Language::Hu => "hu",
+            Language::Is => "is",
             Language::It => "it",
+            Language::Ja => "ja",
+            Language::Ko => "ko",
             Language::Lt => "lt",
             Language::Lv => "lv",
             Language::Mt => "mt",
+            Language::Nb => "nb",
             Language::Nl => "nl",
             Language::Pl => "pl",
             Language::Pt => "pt",
             Language::Ro => "ro",
             Language::Sk => "sk",
             Language::Sl => "sl",
+            Language::Sr => "sr",
             Language::Sv => "sv",
             Language::Tlh => "tlh",
+            Language::Tr => "tr",
+            Language::Uk => "uk",
             Language::Zh => "zh",
+            Language::ZhHk => "zh-HK",
+            Language::ZhTw => "zh-TW",
         }
     }
 
@@ -804,6 +839,14 @@ pub struct Settings {
     /// Level listened channels drop to while the own channel talks, 10–80 % of their own
     /// volume (default 30, spec 17).
     pub listen_ducking_percent: u8,
+    /// "Lower other apps while people talk" (default off, spec 28).
+    pub other_apps_ducking: bool,
+    /// The level other apps drop to, 10–80 % of their own volume (default 30).
+    pub other_apps_ducking_percent: u8,
+    /// "Also lower them while I talk" (default off).
+    pub other_apps_ducking_self: bool,
+    /// "Never lower these apps": shown or program names.
+    pub other_apps_ducking_exclusions: Vec<String>,
     /// "Sound theme: Classic / Rich" (default classic, #339).
     pub sound_theme: SoundTheme,
     pub sounds: SoundSettings,
@@ -1026,6 +1069,10 @@ impl Settings {
             video_ducking: s.video_ducking,
             video_ducking_percent: s.video_ducking_percent,
             listen_ducking_percent: s.listen_ducking_percent,
+            other_apps_ducking: s.other_apps_ducking,
+            other_apps_ducking_percent: s.other_apps_ducking_percent,
+            other_apps_ducking_self: s.other_apps_ducking_self,
+            other_apps_ducking_exclusions: s.other_apps_ducking_exclusions.clone(),
             read_aloud: (&s.read_aloud).into(),
             sounds: SoundSettings {
                 join_leave: s.sounds.user_joined || s.sounds.user_left,
@@ -1217,6 +1264,14 @@ impl Settings {
             store::MIN_VIDEO_DUCKING_PERCENT,
             store::MAX_VIDEO_DUCKING_PERCENT,
         );
+        s.other_apps_ducking = self.other_apps_ducking;
+        s.other_apps_ducking_percent = self.other_apps_ducking_percent.clamp(
+            store::MIN_VIDEO_DUCKING_PERCENT,
+            store::MAX_VIDEO_DUCKING_PERCENT,
+        );
+        s.other_apps_ducking_self = self.other_apps_ducking_self;
+        s.other_apps_ducking_exclusions =
+            store::normalize_app_exclusions(self.other_apps_ducking_exclusions.clone());
         s.read_aloud = self.read_aloud.to_store();
         s.sounds.user_joined = self.sounds.join_leave;
         s.sounds.user_left = self.sounds.join_leave;
@@ -1746,7 +1801,7 @@ mod tests {
     #[test]
     fn unknown_language_follows_os() {
         let s = store::Settings {
-            language: Some("nb".into()),
+            language: Some("th".into()),
             ..store::Settings::default()
         };
         assert_eq!(Settings::from_store(&s).language, None);
@@ -1968,6 +2023,22 @@ mod tests {
         assert_eq!(ui.to_store(&base).listen_ducking_percent, 10);
         ui.listen_ducking_percent = 90;
         assert_eq!(ui.to_store(&base).listen_ducking_percent, 80);
+    }
+
+    #[test]
+    fn other_apps_ducking_round_trips_clamped_and_normalised() {
+        let base = store::Settings::default();
+        let mut ui = Settings::from_store(&base);
+        assert!(!ui.other_apps_ducking && !ui.other_apps_ducking_self);
+        assert_eq!(ui.other_apps_ducking_percent, 30);
+        ui.other_apps_ducking = true;
+        ui.other_apps_ducking_self = true;
+        ui.other_apps_ducking_percent = 95;
+        ui.other_apps_ducking_exclusions = vec![" Spotify".into(), "spotify".into(), "OBS".into()];
+        let stored = ui.to_store(&base);
+        assert!(stored.other_apps_ducking && stored.other_apps_ducking_self);
+        assert_eq!(stored.other_apps_ducking_percent, 80);
+        assert_eq!(stored.other_apps_ducking_exclusions, ["Spotify", "OBS"]);
     }
 
     #[test]

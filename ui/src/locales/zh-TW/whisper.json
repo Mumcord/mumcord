@@ -1,0 +1,42 @@
+{
+  "menu": { "whisper": "悄悄話給", "noPermission": "伺服器不允許在這裡說悄悄話" },
+  "banner": {
+    "whisper": "正在對 {{target}} 說悄悄話",
+    "shout": "正在對 {{target}} 喊話",
+    "releaseKey": "只有那裡的人聽得到你。放開 <key>{{key}}</key> 即可再次對 {{channel}} 說話。",
+    "stopToReturn": "只有那裡的人聽得到你。停止即可再次對 {{channel}} 說話。",
+    "onlyThere": "只有那裡的人聽得到你。",
+    "stop": "停止"
+  },
+  "denied": {
+    "title": "無法對 {{target}} 說悄悄話",
+    "noVoiceServer": "請先加入頻道：悄悄話會經由你說話的伺服器傳送。",
+    "muted": "請取消麥克風靜音才能說悄悄話。",
+    "serverMuted": "伺服器已將你靜音，所以不會傳送你的聲音。",
+    "nobodyHere": "這些人目前都不在此伺服器上。",
+    "ambiguousName": "這裡有不只一個人使用這個名稱，因此未傳送悄悄話。",
+    "channelNotFound": "此伺服器上沒有這個頻道。",
+    "noPermission": "伺服器不允許你對 {{channel}} 說悄悄話。",
+    "unknownTarget": "此目標已不存在。",
+    "dismiss": "關閉"
+  },
+  "badge": {
+    "whisper": "悄悄話",
+    "shout": "喊話",
+    "whisperLabel": "對你說悄悄話",
+    "shoutLabel": "對你的頻道喊話",
+    "ownWhisper": "說悄悄話中",
+    "ownShout": "喊話中",
+    "ownWhisperLabel": "你正在說悄悄話",
+    "ownShoutLabel": "你正在喊話"
+  },
+  "panel": {
+    "open": "悄悄話或喊話",
+    "menu": "悄悄話和喊話目標",
+    "manage": "管理目標…",
+    "none": "尚無目標",
+    "indicatorWhisper": "正在對 {{target}} 說悄悄話",
+    "indicatorShout": "正在對 {{target}} 喊話",
+    "stop": "停止"
+  }
+}

@@ -154,6 +154,7 @@
     "short": "Ná cuir isteach"
   },
   "dismissError": "Ruaig",
+  "mumblePluginKeys": "Faigheann breiseáin Mumble do bhrúnna eochrach: {{names}}",
   "editor": {
     "toolbar": "Formáidiú",
     "bold": "Trom",
