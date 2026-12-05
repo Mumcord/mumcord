@@ -1,0 +1,79 @@
+{
+  "region": "通知",
+  "channel": "#{{name}}",
+  "unknownChannel": "チャンネル",
+  "line": "{{sender}}：{{preview}}",
+  "groupedChannel_other": "{{name}}に新着メッセージ{{count}}件",
+  "groupedPrivate_other": "{{name}}から新着メッセージ{{count}}件",
+  "image": "画像を送信しました",
+  "open": "チャットを開く",
+  "close": "通知を閉じる",
+  "mentionLine": "{{sender}}があなたをメンションしました：{{preview}}",
+  "withServer": "{{server}} · {{what}}",
+  "centre": {
+    "title": "通知",
+    "bellUnread_other": "通知、未読{{count}}件",
+    "shortcut": "Ctrl+Shift+N",
+    "markAllRead": "すべて既読にする",
+    "filterLabel": "表示する通知",
+    "filter": {
+      "all": "すべて",
+      "mentions": "メンション",
+      "requests": "リクエスト",
+      "invites": "招待",
+      "plugins": "プラグイン"
+    },
+    "empty": "新しい通知はありません。",
+    "unread": "未読",
+    "dndOn": "応答不可がオンです",
+    "dndOff": "応答不可がオフです",
+    "settings": "通知設定",
+    "someone": "誰か",
+    "quoted": "「{{text}}」",
+    "mention": "{{name}}があなたをメンションしました",
+    "mentionGroup": "{{name}}が全員をメンションしました",
+    "reply": "{{name}}があなたのメッセージに返信しました",
+    "chatRequest": "{{name}}があなたとチャットしたがっています",
+    "messageRequest": "{{name}}からのメッセージリクエスト",
+    "messageRequestBody_other": "標準のMumbleクライアントからのメッセージ{{count}}件",
+    "invite": {
+      "watchParty": "{{name}}があなたをウォッチパーティーに招待しました",
+      "screenShare": "{{name}}が画面を共有しています",
+      "card": "{{name}}がカードを送信しました",
+      "theme": "{{name}}がテーマを共有しました"
+    },
+    "connection": "{{server}}に接続できません",
+    "type": {
+      "chatRequest": "チャットリクエスト",
+      "messageRequest": "メッセージリクエスト",
+      "invite": "招待",
+      "private": "プライベートメッセージ",
+      "connection": "接続",
+      "update": "アップデート"
+    },
+    "accept": "承諾",
+    "decline": "拒否",
+    "join": "参加",
+    "watch": "視聴",
+    "open": "開く",
+    "dismiss": "閉じる",
+    "dismissItem": "閉じる：{{title}}",
+    "failed": "うまくいきませんでした。もう一度お試しください。",
+    "block": "ブロック",
+    "update": {
+      "title": "Mumcord {{version}}の準備ができました",
+      "body": "再起動してアップデート",
+      "restart": "再起動してアップデート",
+      "whatsNew": "新機能"
+    },
+    "relay": {
+      "title": "{{server}}のリレーが変更されました",
+      "body": "新しいリレーを信頼するまで、画面共有とファイル共有は一時停止されます。",
+      "decision": "判断が必要です"
+    }
+  },
+  "suppressionFallback": {
+    "title": "ノイズ抑制が遅すぎます",
+    "text": "現在このコンピューターでは処理が追いつきません。追いつくまで「{{standard}}」を使用します。"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "title": "플러그인",
+  "heading": "Mumcord 플러그인",
+  "tabsLabel": "플러그인 섹션",
+  "tabs": {
+    "installed": "설치됨",
+    "browse": "찾아보기",
+    "updates": "업데이트",
+    "repositories": "저장소",
+    "developer": "개발자"
+  },
+  "turnOffAll": "모든 플러그인 끄기",
+  "allOff": "모든 플러그인이 꺼져 있습니다. 다시 켤 때까지 다시 시작한 후에도 꺼진 상태로 유지됩니다.",
+  "noPlugins": "이번 세션에서는 플러그인이 꺼져 있습니다(--no-plugins로 시작됨).",
+  "loadFailed": "플러그인을 불러올 수 없습니다.",
+  "palette": {
+    "label": "명령 팔레트",
+    "placeholder": "명령 입력",
+    "empty": "일치하는 명령 없음",
+    "openPlugins": "플러그인",
+    "turnOffAll": "모든 플러그인 끄기"
+  }
+}

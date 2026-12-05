@@ -1,0 +1,19 @@
+{
+  "card": {
+    "label": "Spjald frá {{plugin}}",
+    "showMore": "Sýna meira",
+    "showLess": "Sýna minna"
+  },
+  "via": "í gegnum {{plugin}}",
+  "supersede": {
+    "showText": "Sýna upprunalegan texta",
+    "hideText": "Fela upprunalegan texta",
+    "hiddenBy": "Falið af {{plugin}}"
+  },
+  "command": {
+    "group": "Skipanir viðbóta",
+    "keys": "↑↓ velja · Tab klára · Enter keyra · Esc loka",
+    "unavailable": "Þessi skipun er ekki í boði núna.",
+    "failed": "Ekki tókst að keyra skipunina. Reyndu aftur."
+  }
+}

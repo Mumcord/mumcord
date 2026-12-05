@@ -1,0 +1,7 @@
+{
+  "heading": "Sunucu eylemleri",
+  "groupLabel": "Sunucu eylemleri – {{server}}",
+  "sent": "Sunucuya gönderildi",
+  "tooFast": "Başka bir sunucu eylemi göndermeden önce biraz bekle.",
+  "gone": "Bu sunucu eylemi artık kullanılamıyor."
+}

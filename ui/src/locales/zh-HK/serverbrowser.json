@@ -1,0 +1,48 @@
+{
+  "title": "公開伺服器",
+  "loading": "正在載入清單…",
+  "subtitle": "因你開啟了此頁面而載入 · 顯示 {{shown}} 個，共 {{total}} 個",
+  "search": "按名稱、地址或國家搜尋",
+  "refresh": "重新整理",
+  "retry": "再試一次",
+  "loadFailed": "無法載入公開伺服器清單。請檢查你的互聯網連線，然後再試一次。",
+  "noMatch": "沒有伺服器符合你的搜尋和篩選條件。",
+  "saveFailed": "無法加入伺服器。請再試一次。",
+  "filters": {
+    "label": "篩選",
+    "country": "國家",
+    "anyCountry": "任何國家",
+    "ping": "Ping",
+    "anyPing": "任何 Ping",
+    "pingBelow": "低於 {{ms}} ms",
+    "hideEmpty": "隱藏空伺服器",
+    "hideFull": "隱藏已滿伺服器"
+  },
+  "sortedBy": "排序：{{column}}",
+  "columns": {
+    "name": "名稱",
+    "country": "國家",
+    "ping": "Ping",
+    "users": "用戶",
+    "actions": "動作"
+  },
+  "badge": {
+    "empty": "空",
+    "full": "已滿"
+  },
+  "users": "{{users}} / {{max}}",
+  "unknown": "暫時未知",
+  "measuring": "測量中",
+  "noAnswer": "沒有回應",
+  "ms": "{{ms}} ms",
+  "connect": "連接",
+  "connectTo": "連接至 {{server}}",
+  "favourite": "我的最愛",
+  "favouriteServer": "將 {{server}} 加入你的伺服器",
+  "saved": "已儲存",
+  "savedAs": "{{server}} 已在你的伺服器中",
+  "announce": {
+    "saved": "已將 {{server}} 加入你的伺服器"
+  },
+  "note": "只會對你看得見的列進行 Ping，每次數個。在你連接之前，不會向伺服器傳送任何其他內容。"
+}

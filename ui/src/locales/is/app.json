@@ -1,0 +1,29 @@
+{
+  "regions": {
+    "servers": "Netþjónar",
+    "channels": "Rásir",
+    "chat": "Spjall",
+    "members": "Meðlimir",
+    "userPanel": "Staðan þín"
+  },
+  "skipLinks": {
+    "label": "Flýtitenglar",
+    "chat": "Fara í spjall",
+    "channels": "Fara í rásir"
+  },
+  "resize": {
+    "channels": "Breyta stærð rásalista",
+    "members": "Breyta stærð meðlimalista"
+  },
+  "settings": {
+    "title": "Stillingar"
+  },
+  "wizard": {
+    "title": "Velkomin(n) í Mumcord"
+  },
+  "placeholder": "Væntanlegt",
+  "startupError": {
+    "title": "Mumcord gat ekki ræst",
+    "description": "Forritið gat ekki hlaðið stillingunum þínum. Reyndu aftur; ef það heldur áfram að mistakast skaltu endurræsa Mumcord."
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "title": "Bu web siteleriyle iletişim",
+  "intro": "{{plugin}} ve sayfası yalnızca şunlarla veri alışverişi yapabilir:",
+  "introUpdate": "{{plugin}} ve sayfası bundan sonra şunlara erişebilir:",
+  "privacy": "Bu web siteleri IP adresini ve {{plugin}} eklentisinin onlara gönderdiği her şeyi görebilir.",
+  "includesNames": "Buna kanalındaki kişilerin adları da dahil olabilir.",
+  "listLabel": "Web siteleri",
+  "changesLabel": "Değişiklikler",
+  "new": "Yeni",
+  "changed": "Değişti",
+  "notOwnDomain": "Bunlardan biri eklentinin kendi alan adında değil.",
+  "details": {
+    "title": "İletişim kurduğu web siteleri",
+    "text": "{{plugin}} ve sayfası yalnızca bunlara erişebilir. Onayladığın tarih: {{date}}. Yeni bir site ekleyen güncelleme senin onayını bekler.",
+    "lastRequest": "Son istek",
+    "requestsToday": "Bugünkü istekler",
+    "requestsTodayValue": "{{count}} (engellenen: {{blocked}})",
+    "none": "Henüz yok",
+    "wherePlace": "Nerede görünür",
+    "places": {
+      "stage": "Medya alanı",
+      "side-panel": "Yan panel",
+      "dialog": "İletişim kutusu",
+      "panel": "Eklenti şeridi",
+      "appMenu": "Uygulamalar menüsü · {{count}} öğe",
+      "chat": "Sohbet kartları"
+    },
+    "ownCode": "Kendi kodu",
+    "sealedPage": "Mühürlü sayfa",
+    "sealedPageText": "{{entry}} · {{size}} · Mumcord'a, dosyalara, mikrofona, kameraya veya panoya erişimi yok",
+    "sealedPageTextNoSize": "{{entry}} · Mumcord'a, dosyalara, mikrofona, kameraya veya panoya erişimi yok",
+    "relayAsks": "Kullanmak istiyor · yüklerken sen karar verirsin",
+    "securityTitle": "Güvenlik",
+    "relayData": "Aktarıcı verisi",
+    "relayOff": "Kapalı ·",
+    "relayOn": "Açık",
+    "turnOnInPermissions": "İzinlerden aç",
+    "tags": {
+      "webview": "Kendi web içeriği",
+      "origins": "{{count}} web sitesi",
+      "stage": "Medya alanı",
+      "sidePanel": "Yan panel",
+      "relay": "Aktarıcı verisi",
+      "appMenu": "Uygulamalar menüsü"
+    }
+  },
+  "update": {
+    "wantsNew_one": "Bu güncelleme {{count}} yeni web sitesiyle iletişim kurmak istiyor.",
+    "wantsNew_other": "Bu güncelleme {{count}} yeni web sitesiyle iletişim kurmak istiyor.",
+    "staysOn": "Sen karar verene kadar {{plugin}} {{version}} sürümünde kalır.",
+    "banner_one": "{{count}} güncelleme seni bekliyor. İzin veya web sitesi ekleyen güncellemeler asla otomatik yüklenmez.",
+    "banner_other": "{{count}} güncelleme seni bekliyor. İzin veya web sitesi ekleyen güncellemeler asla otomatik yüklenmez.",
+    "noOther": "Başka hiçbir izin değişmiyor.",
+    "whatsNew": "{{version}} sürümündeki yenilikler",
+    "skipKeeps": "Atlarsan {{version}} çalışmaya devam eder.",
+    "skip": "Bu sürümü atla",
+    "allow": "İzin ver ve güncelle"
+  }
+}

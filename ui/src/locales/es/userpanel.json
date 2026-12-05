@@ -154,6 +154,7 @@
     "short": "No molestar"
   },
   "dismissError": "Descartar",
+  "mumblePluginKeys": "Los plugins de Mumble reciben tus pulsaciones de teclas: {{names}}",
   "editor": {
     "toolbar": "Formato",
     "bold": "Negrita",

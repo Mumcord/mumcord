@@ -1,0 +1,19 @@
+{
+  "card": {
+    "label": "來自 {{plugin}} 的卡片",
+    "showMore": "顯示更多",
+    "showLess": "顯示較少"
+  },
+  "via": "經由 {{plugin}}",
+  "supersede": {
+    "showText": "顯示原文",
+    "hideText": "隱藏原文",
+    "hiddenBy": "已由 {{plugin}} 隱藏"
+  },
+  "command": {
+    "group": "插件指令",
+    "keys": "↑↓ 選擇 · Tab 自動完成 · Enter 執行 · Esc 關閉",
+    "unavailable": "此指令目前無法使用。",
+    "failed": "無法執行指令。請再試一次。"
+  }
+}

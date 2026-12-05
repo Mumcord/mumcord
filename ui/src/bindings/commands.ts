@@ -1306,6 +1306,12 @@ export const commands = {
 	/**  Turns one permission switch of a plugin on or off, also while it runs (spec 19, section 3). */
 	mumblePluginsSetPermission: (id: string, permission: MumblePluginPermissionKind, on: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_set_permission", { id, permission, on }, options)),
 	/**
+	 *  A key of the main window was pressed or released outside its text fields (FR-19.104 …
+	 *  FR-19.106); `key` is the web's key name. Goes to the running plugins with "Keyboard" on and
+	 *  never waits for a plugin. The key is never logged (FR-19.110).
+	 */
+	mumblePluginsKeyEvent: (key: string, pressed: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_key_event", { key, pressed }, options)),
+	/**
 	 *  Tells the Mumble plugins which server the window shows: it is their "active server
 	 *  connection" (FR-19.34). `null`, or a server that is not connected, lets the server
 	 *  connected for the longest time stand in.
@@ -1577,7 +1583,7 @@ export const commands = {
 	screenShareBlock: (serverId: number, options?: InvokeOptions) => typedError<ShareStartBlock | null, ApiError>(__TAURI_INVOKE("screen_share_block", { serverId }, options)),
 	/**  How the own share is sent right now, for the sharer's bar and the viewers popover (issue #163). */
 	screenShareQuality: (serverId: number, options?: InvokeOptions) => typedError<ShareQuality | null, ApiError>(__TAURI_INVOKE("screen_share_quality", { serverId }, options)),
-	/**  Releases a FreeBSD raw-frame credit after the webview has consumed the picture. */
+	/**  Releases a raw-frame credit after the webview has consumed the picture. */
 	screenFrameAck: (token: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("screen_frame_ack", { token }, options)),
 	/**  What a share started now with these picks would get (FR-7.36). Starts no self-test. */
 	screenSharePreview: (serverId: number, choice: QualityChoice, codec: ScreenCodec, options?: InvokeOptions) => __TAURI_INVOKE<SharePreview>("screen_share_preview", { serverId, choice, codec }, options),
@@ -3635,10 +3641,13 @@ export type KnownGame = {
 };
 
 /**
- *  UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi and Klingon,
- *  serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`).
+ *  UI languages: the 24 official EU languages (FR-1.36) plus Bosnian, Simplified Chinese,
+ *  Traditional Chinese (Hong Kong and Taiwan), Hindi, Icelandic, Japanese, Korean, Norwegian
+ *  Bokmål, Serbian, Turkish, Ukrainian and Klingon, serialised as ISO 639-1 codes, or ISO 639-2/3
+ *  where a language has none (Klingon `tlh`), with a region where one language has several
+ *  written standards (`zh-HK`, `zh-TW`).
  */
-export type Language = "bg" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hi" | "hr" | "hu" | "it" | "lt" | "lv" | "mt" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sv" | "tlh" | "zh";
+export type Language = "bg" | "bs" | "cs" | "da" | "de" | "el" | "en" | "es" | "et" | "fi" | "fr" | "ga" | "hi" | "hr" | "hu" | "is" | "it" | "ja" | "ko" | "lt" | "lv" | "mt" | "nb" | "nl" | "pl" | "pt" | "ro" | "sk" | "sl" | "sr" | "sv" | "tlh" | "tr" | "uk" | "zh" | "zh-HK" | "zh-TW";
 
 /**
  *  Estimated mouth-to-ear latency and its parts (issue #156), in microseconds (integers, as
@@ -4199,12 +4208,6 @@ export type MumblePluginsOverview = {
 	disabledForRun: boolean,
 	/**  Ordered by id. */
 	plugins: MumblePlugin[],
-	/**
-	 *  Whether Mumcord can tell Mumble plugins about key presses on this system (FR-19.47).
-	 *  Mumcord's global shortcuts only report the keys bound to them, so no system has a
-	 *  source for every key yet and "Keyboard" shows "Not available on this system".
-	 */
-	keyboardAvailable: boolean,
 };
 
 /**

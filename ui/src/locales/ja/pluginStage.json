@@ -1,0 +1,61 @@
+{
+  "mediaLabel": "メディアエリア：{{plugin}}",
+  "tabsLabel": "メディアエリアの表示内容",
+  "tab": "{{plugin}} · プラグイン",
+  "tabLabel": "{{plugin}}、プラグインのアクティビティ、タブ {{index}} / {{count}}",
+  "tabsHint": "切り替えても何も停止しません · Alt+1 / Alt+2",
+  "tabsHintMany": "切り替えても何も停止しません · Alt+1 … Alt+{{count}}",
+  "chipPlugin": "プラグイン",
+  "unofficial": "非公式",
+  "unofficialRepository": "非公式 · {{repository}}",
+  "official": "公式",
+  "startedBy": "{{name}}が開始 · ゲーム参加中 {{count}}人",
+  "startedByYou": "あなたが開始 · ゲーム参加中 {{count}}人",
+  "pluginBy": "作成者：{{author}}",
+  "connection": {
+    "relay": "リレー · エンドツーエンド暗号化",
+    "mumble": "Mumble接続 · 低速"
+  },
+  "controlsLabel": "{{plugin}}のコントロール",
+  "popOut": "別ウィンドウで開く",
+  "fullScreen": "全画面表示",
+  "leave": "{{plugin}}から退出",
+  "join": "参加",
+  "joinLabel": "{{plugin}}に参加",
+  "open": "開く",
+  "openLabel": "{{plugin}}を開く",
+  "getPlugin": "プラグインを入手",
+  "getPluginLabel": "{{plugin}}を入手",
+  "activityStarted": "{{name}}が{{plugin}}を開始しました",
+  "activityPlaying": "{{name}}が{{plugin}}をプレイ中",
+  "activitiesLabel": "プラグインのアクティビティ",
+  "noRelayTitle": "このサーバーにはプラグインデータ用のリレーがありません。",
+  "noRelayText": "{{server}}のリレーはプラグインデータを許可していないため、{{plugin}}はより遅いMumble接続を使用します。操作の反映に時間がかかることがあり、大きなボードは使えません。",
+  "noRelayDetails": "詳細",
+  "tooMany": "このチャンネルのアクティビティが多すぎます",
+  "full": "このアクティビティは満員です",
+  "joinGone": "このアクティビティは終了しました",
+  "joinNotPermitted": "現在{{plugin}}に参加できません",
+  "joinFailed": "{{plugin}}に参加できませんでした",
+  "leaveFailed": "{{plugin}}から退出できませんでした",
+  "fullScreenBanner": "{{plugin}}を全画面表示中 · Escで終了",
+  "frame": {
+    "tag": "プラグインのコンテンツ · {{plugin}}",
+    "tagUnofficial": "プラグインのコンテンツ · {{plugin}} · 非公式",
+    "label": "{{plugin}}、プラグインのコンテンツ",
+    "stopped": "{{plugin}}が応答しなくなりました",
+    "reload": "再読み込み",
+    "mute": "{{plugin}}のサウンドをミュート",
+    "unmute": "{{plugin}}のサウンドのミュートを解除"
+  },
+  "sidePanel": {
+    "label": "{{plugin}}のサイドパネル",
+    "options": "{{plugin}}のオプション",
+    "close": "{{plugin}}のサイドパネルを閉じる",
+    "resize": "{{plugin}}のサイドパネルのサイズを変更"
+  },
+  "dialog": {
+    "close": "{{plugin}}を閉じる",
+    "footer": "枠内のコンテンツはプラグインによるものです。Mumcordがそこでパスワードを求めることはありません。Escで閉じます。"
+  }
+}

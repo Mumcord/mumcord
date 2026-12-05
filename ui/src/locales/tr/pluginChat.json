@@ -1,0 +1,19 @@
+{
+  "card": {
+    "label": "Kart – {{plugin}}",
+    "showMore": "Daha fazla göster",
+    "showLess": "Daha az göster"
+  },
+  "via": "{{plugin}} aracılığıyla",
+  "supersede": {
+    "showText": "Özgün metni göster",
+    "hideText": "Özgün metni gizle",
+    "hiddenBy": "Gizleyen: {{plugin}}"
+  },
+  "command": {
+    "group": "Eklenti komutları",
+    "keys": "↑↓ seç · Tab tamamla · Enter çalıştır · Esc kapat",
+    "unavailable": "Bu komut şu anda kullanılamıyor.",
+    "failed": "Komut çalıştırılamadı. Lütfen tekrar dene."
+  }
+}

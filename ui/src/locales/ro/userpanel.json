@@ -154,6 +154,7 @@
     "short": "Nu deranja"
   },
   "dismissError": "Închide",
+  "mumblePluginKeys": "Pluginurile Mumble primesc apăsările tale de taste: {{names}}",
   "editor": {
     "toolbar": "Formatare",
     "bold": "Aldin",

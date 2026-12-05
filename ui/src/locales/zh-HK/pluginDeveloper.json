@@ -1,0 +1,35 @@
+{
+  "hint": "載入未封裝的插件資料夾以進行測試。開發者插件未經簽署，永遠不會是官方插件，亦無法取得 net.http、secrets 或 ui.webview。關閉開發者模式時會被卸載。",
+  "load": "載入插件資料夾…",
+  "pickFolder": "選擇插件資料夾",
+  "empty": "未載入任何開發者插件。",
+  "listLabel": "開發者插件",
+  "label": "開發者插件",
+  "status": {
+    "running": "執行中",
+    "off": "已關閉",
+    "backingOff": "當機後正在重新啟動",
+    "autoOff": "多次當機後已關閉",
+    "allOff": "所有插件已關閉",
+    "noPlugins": "插件在此工作階段中已關閉",
+    "notLoaded": "無法載入"
+  },
+  "showLog": "顯示 {{name}} 的記錄",
+  "reload": "重新載入 {{name}}",
+  "unload": "卸載 {{name}}",
+  "logLabel": "{{name}} 的記錄",
+  "logTitle": "{{name}} 的記錄",
+  "logEmpty": "暫時沒有記錄。",
+  "level": {
+    "debug": "除錯",
+    "info": "資訊",
+    "warn": "警告",
+    "error": "錯誤"
+  },
+  "errors": {
+    "load": "無法載入插件資料夾。",
+    "reload": "無法重新載入插件。",
+    "unload": "無法卸載插件。",
+    "log": "無法讀取記錄。"
+  }
+}

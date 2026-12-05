@@ -1,0 +1,135 @@
+{
+  "listLabel": "설치된 플러그인",
+  "empty": "아직 플러그인이 없습니다.",
+  "browse": "플러그인 찾아보기",
+  "enable": "{{name}} 켜기",
+  "labels": {
+    "official": "공식",
+    "unofficial": "비공식 · {{repository}}",
+    "unofficialUnknown": "비공식",
+    "developer": "개발자 플러그인",
+    "autoOff": "반복된 충돌로 꺼짐",
+    "backingOff": "충돌 후 다시 시작하는 중",
+    "notLoaded": "불러올 수 없음",
+    "revoked": "Mumcord에서 끔: {{reason}}",
+    "revocationWarning": "Mumcord 경고: {{reason}}",
+    "tampered": "이 플러그인의 파일이 변경되었습니다",
+    "permission": "필수 권한이 꺼져 있어 꺼짐"
+  },
+  "details": {
+    "open": "{{name}} 세부 정보",
+    "permissions": "권한",
+    "visibility": "이 플러그인 활동을 볼 수 있는 사람",
+    "visibilityOptions": {
+      "everyone": "모든 사람",
+      "friends": "친구만",
+      "nobody": "아무도 없음"
+    },
+    "notifications": "알림",
+    "pin": "버전 {{version}} 고정(자동 업데이트 안 함)",
+    "settings": "플러그인 설정",
+    "diagnostics": "진단",
+    "export": "데이터 내보내기",
+    "reset": "데이터 초기화",
+    "remove": "삭제",
+    "commandTaken": "/{{command}}: {{plugin}}에서 이미 사용 중인 명령"
+  },
+  "badge": {
+    "label": "이름 옆에 표시되는 배지",
+    "none": "없음"
+  },
+  "diagnostics": {
+    "loading": "진단 정보를 불러오는 중…",
+    "failed": "진단 정보를 불러올 수 없습니다.",
+    "unknown": "사용할 수 없음",
+    "ms": "{{value}}ms",
+    "cpuTime": "CPU 시간",
+    "memory": "메모리",
+    "peakMemory": "최대 메모리",
+    "droppedEvents": "버려진 이벤트",
+    "droppedMessages": "버려진 메시지",
+    "restarts": "다시 시작 횟수",
+    "messagesSent": "보낸 메시지",
+    "messagesReceived": "받은 메시지",
+    "messagesRateLimited": "전송 속도 제한으로 보류된 메시지",
+    "messagesExpired": "만료된 메시지",
+    "incomingRateDropped": "속도 제한으로 버려진 수신 메시지",
+    "incomingInvalid": "잘못된 수신 메시지",
+    "uiFreezes": "웹 콘텐츠가 열려 있는 동안 Mumcord가 멈춘 횟수",
+    "refusedAppMenuLabel": "이 플러그인은 거부되었습니다. 앱 메뉴 레이블이 Mumcord 자체 레이블과 같거나 \"Mumcord\"로 시작합니다.",
+    "fieldWithoutPermission": "이 플러그인은 거부되었습니다. \"{{permission}}\" 권한 없이 \"{{field}}\"을(를) 사용합니다.",
+    "webDisabled": "웹 콘텐츠가 열려 있는 동안 Mumcord가 응답하지 않아 웹 콘텐츠가 꺼졌습니다.",
+    "reenableWeb": "웹 콘텐츠 켜기",
+    "reenableFailed": "웹 콘텐츠를 켤 수 없습니다.",
+    "log": "로그",
+    "logEmpty": "로그가 비어 있습니다.",
+    "level": {
+      "debug": "디버그",
+      "info": "정보",
+      "warn": "경고",
+      "error": "오류"
+    }
+  },
+  "export": {
+    "title": "{{name}}의 데이터 내보내기",
+    "filter": "JSON 파일",
+    "done": "데이터를 내보냈습니다."
+  },
+  "reset": {
+    "title": "{{name}}의 데이터를 초기화할까요?",
+    "message": "이 플러그인이 저장한 모든 데이터가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+    "confirm": "데이터 초기화",
+    "done": "데이터를 초기화했습니다."
+  },
+  "remove": {
+    "title": "{{name}}을(를) 삭제할까요?",
+    "deleteData": "데이터도 삭제",
+    "hint": "보관된 데이터는 30일 후에 삭제됩니다. 그 전에 다시 설치하면 되돌릴 수 있습니다.",
+    "confirm": "삭제"
+  },
+  "errors": {
+    "enable": "플러그인을 전환할 수 없습니다.",
+    "permissions": "권한을 변경할 수 없습니다.",
+    "visibility": "공개 범위를 변경할 수 없습니다.",
+    "notifications": "알림을 변경할 수 없습니다.",
+    "pin": "버전을 고정할 수 없습니다.",
+    "export": "데이터를 내보낼 수 없습니다.",
+    "reset": "데이터를 초기화할 수 없습니다.",
+    "remove": "플러그인을 삭제할 수 없습니다.",
+    "badge": "배지를 변경할 수 없습니다.",
+    "update": "플러그인을 업데이트할 수 없습니다."
+  },
+  "update": {
+    "hint": "{{version}} 업데이트",
+    "button": "업데이트"
+  },
+  "visibilityChip": "다른 Mumcord 사용자와 통신 · {{visibility}}",
+  "chips": {
+    "label": "사용하는 권한",
+    "uiPanel": "패널",
+    "uiMemberBadge": "멤버 배지",
+    "uiProfileCard": "프로필 카드",
+    "uiChatCard": "채팅 카드",
+    "uiUserMenu": "사용자 메뉴",
+    "uiDialog": "자체 창",
+    "uiWebview": "웹 콘텐츠",
+    "eventsSelf": "내 상태",
+    "eventsVoice": "음성 활동",
+    "eventsPresence": "입장 및 퇴장",
+    "eventsChatActivity": "채팅 활동",
+    "notify": "알림",
+    "randomBytes": "난수",
+    "commands": "명령",
+    "chatSend": "채팅에 게시",
+    "chatSupersedes": "텍스트 대체",
+    "chatTriggers": "트리거 단어",
+    "chatPatterns": "채팅 패턴",
+    "netHttp": "인터넷 접근",
+    "secrets": "키체인"
+  },
+  "offerBadge": "새 권한",
+  "refused": {
+    "title": "거부된 플러그인",
+    "when": "{{time}}에 거부됨"
+  }
+}

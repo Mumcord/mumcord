@@ -1,0 +1,59 @@
+{
+  "follow": "Fylgja",
+  "unsupported": "Til að fylgja rásum þarf netþjón með útgáfu 1.4 eða nýrri.",
+  "unread_one": "{{count}} ólesin skilaboð",
+  "unread_other": "{{count}} ólesin skilaboð",
+  "errors": {
+    "denied": "Netþjónninn leyfir þér ekki að fylgja þessari rás.",
+    "limit": "Þú getur ekki fylgt fleiri rásum á þessum netþjóni. Hættu fyrst að fylgja annarri rás.",
+    "tooOld": "Þessi netþjónn er of gamall til að fylgja rásum (útgáfa 1.4 eða nýrri þarf).",
+    "notConnected": "Þú ert ekki tengd(ur) við netþjóninn.",
+    "generic": "Ekki tókst að fylgja þessari rás. Reyndu aftur."
+  },
+  "dm": {
+    "unknown": "Óþekkt manneskja"
+  },
+  "notify": {
+    "channel": "{{name}} í {{channel}}: {{text}}",
+    "private": "{{name}} (einka): {{text}}",
+    "more_one": "{{count}} ný skilaboð í viðbót",
+    "more_other": "{{count}} ný skilaboð í viðbót",
+    "channelOn": "{{name}} í {{channel}} á {{server}}: {{text}}",
+    "privateOn": "{{name}} (einka, {{server}}): {{text}}"
+  },
+  "history": {
+    "clear": "Hreinsa feril",
+    "title": "Hreinsa feril?",
+    "body": "Þetta eyðir vistuðum skilaboðum þessa samtals varanlega af þessari tölvu. Aðrir halda sínum afritum. Afrit þeirra verða ekki samstillt aftur á þessa tölvu.",
+    "confirm": "Hreinsa feril",
+    "cancel": "Hætta við",
+    "failed": "Ekki tókst að hreinsa ferilinn. Reyndu aftur."
+  },
+  "star": {
+    "follow": "Fylgja {{channel}}",
+    "unfollow": "Hætta að fylgja {{channel}}"
+  },
+  "all": {
+    "menu": "Valkostir netþjóns fyrir {{server}}",
+    "menuLabel": "Valkostir netþjóns",
+    "follow": "Fylgja öllum rásum",
+    "unfollow": "Hætta að fylgja öllum rásum",
+    "working": "Fylgi rásum…",
+    "followed_one": "Fylgir nú {{count}} rás.",
+    "followed_other": "Fylgir nú {{count}} rásum.",
+    "skipped_one": "{{count}} sleppt: {{reasons}}.",
+    "skipped_other": "{{count}} sleppt: {{reasons}}.",
+    "limit": "takmarki náð",
+    "notAllowed": "ekki leyft",
+    "noAnswer": "ekkert svar frá netþjóninum",
+    "unfollowed": "Hættir að fylgja öllum rásum.",
+    "failed": "Ekki tókst að fylgja öllum rásum. Reyndu aftur.",
+    "dismiss": "Loka",
+    "unfollowFailed": "Ekki tókst að hætta að fylgja öllum rásum. Reyndu aftur."
+  },
+  "mention": "minnist á þig",
+  "header": {
+    "follow": "Fylgja rás",
+    "unfollow": "Fylgir, smelltu til að hætta að fylgja"
+  }
+}

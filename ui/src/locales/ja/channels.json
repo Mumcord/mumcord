@@ -1,0 +1,135 @@
+{
+  "tree": {
+    "label": "チャンネル",
+    "hint": "Enter：チャットを表示 · Shift+Enterまたはダブルクリック：参加 · 矢印キー：移動、展開、折りたたみ · メニューキー：チャンネルオプション · Ctrl+クリックまたはCtrl+Space：人を選択",
+    "join": "参加",
+    "you": "（あなた）",
+    "youAreHere": "現在地",
+    "people_other": "{{count}}人",
+    "stack": {
+      "some": "{{total}}人中{{shown}}人：{{names}}、ほか{{rest}}人",
+      "all_other": "{{count}}人：{{names}}",
+      "person": "{{name}}（{{status}}）"
+    },
+    "showAll": "すべて表示（{{total}}）",
+    "showFewer": "表示を減らす",
+    "jump": "自分のチャンネルへ移動",
+    "locked": "ロック中",
+    "temporary": "一時",
+    "linked": "リンク済み",
+    "full": "チャンネルが満員です",
+    "fullPlaces": "チャンネルが満員です、{{places}}",
+    "places_other": "{{count}}席中{{taken}}席が埋まっています"
+  },
+  "status": {
+    "listening": "聞くのみ",
+    "talking": "発言中",
+    "muted": "ミュート中",
+    "deafened": "スピーカーミュート中",
+    "serverMuted": "サーバーによりミュート",
+    "serverDeafened": "サーバーによりスピーカーミュート",
+    "suppressed": "抑制中（ここでは話せません）",
+    "localMuted": "自分だけミュート",
+    "unregistered": "未登録",
+    "prioritySpeaker": "優先スピーカー",
+    "recording": "録音中"
+  },
+  "recMark": "REC",
+  "mumcordBadge": "Mumcordを使用中",
+  "botBadge": "ボット",
+  "bots": {
+    "title": "このサーバーのボット（{{total}}）",
+    "inChannel": "{{channel}}内",
+    "modules": {
+      "peer": "リレー",
+      "music": "音楽を再生",
+      "history": "チャット履歴",
+      "webhook": "Webhook"
+    }
+  },
+  "statusTip": {
+    "registered": "このサーバーに登録済み",
+    "listening": "聞くのみ",
+    "muted": "ミュート中",
+    "deafened": "スピーカーミュート中",
+    "serverMuted": "サーバーによりミュート",
+    "serverDeafened": "サーバーによりスピーカーミュート",
+    "suppressed": "抑制中 – このチャンネルでは話せません",
+    "localMuted": "自分だけミュート",
+    "unregistered": "このサーバーに未登録（ゲスト）",
+    "nowPlaying": "{{track}}を聴いています",
+    "nowGaming": "{{game}}をプレイ中",
+    "weakConnection": "接続が不安定 – Pingが高いかパケットロスがあります",
+    "positional": "位置オーディオが有効",
+    "prioritySpeaker": "優先スピーカー – ほかの全員より優先して聞こえます",
+    "recording": "録音中"
+  },
+  "announce": {
+    "joined": "{{name}}があなたのチャンネルに参加しました",
+    "left": "{{name}}があなたのチャンネルから退出しました",
+    "talking": "{{name}}が話しています"
+  },
+  "errors": {
+    "joinDenied": "このチャンネルに入る権限がありません。",
+    "joinFailed": "チャンネルに参加できませんでした。もう一度お試しください。",
+    "notConnected": "サーバーに接続していません。",
+    "moveFailed": "この人を移動できませんでした。"
+  },
+  "empty": {
+    "disconnected": "未接続です。サーバーを選ぶとチャンネルが表示されます。",
+    "loading": "チャンネルを読み込み中…",
+    "syncingBig": "大規模サーバーを同期中…"
+  },
+  "search": {
+    "label": "チャンネルと人を検索",
+    "clear": "検索をクリア",
+    "empty": "「{{query}}」に一致するチャンネルや人はいません。",
+    "count": "{{channels}}、{{people}}",
+    "channels_other": "{{count}}個のチャンネル",
+    "people_other": "{{count}}人",
+    "shortcut": "Ctrl K"
+  },
+  "section": {
+    "state": {
+      "connected": "接続済み",
+      "connecting": "接続中",
+      "reconnecting": "再接続中…",
+      "disconnected": "切断済み"
+    },
+    "online": "{{count}}人オンライン",
+    "onlinePing": "{{count}}人オンライン · {{ping}} ms"
+  },
+  "moveTo": {
+    "title": "人を移動",
+    "channel": "チャンネル",
+    "search": "チャンネルを検索",
+    "noMatch": "一致するチャンネルはありません。",
+    "hint": "移動先のチャンネルを選んでください。",
+    "from": "{{channel}}から",
+    "question": "{{people}}を{{from}}から{{to}}に移動しますか？",
+    "questionNoSource": "{{people}}を{{to}}に移動しますか？",
+    "confirm": "移動",
+    "failed": "一部の人を移動できませんでした。",
+    "resultTitle": "人を移動中",
+    "resultAll": "{{people}}を{{channel}}に移動しました。",
+    "resultSome": "{{people}}のうち{{moved}}を{{channel}}に移動しました。残りは拒否されました。",
+    "busy": "すでに人を移動中です…"
+  },
+  "drag": {
+    "into": "{{channel}}の中に移動",
+    "above": "{{channel}}の上に配置",
+    "below": "{{channel}}の下に配置",
+    "self": "自分自身の中には移動できません",
+    "subChannel": "自分のサブチャンネルの中には移動できません",
+    "confirmTitle": "「{{channel}}」を移動しますか？",
+    "alongAll": "{{channel}}とその{{subChannels}}、{{people}}が一緒に移動します。",
+    "alongSubChannels": "{{channel}}とその{{subChannels}}が一緒に移動します。",
+    "alongPeople": "{{channel}}と中にいる{{people}}が一緒に移動します。",
+    "alongNone": "{{channel}}だけが移動します。チャンネルは空です。",
+    "subChannels_other": "{{count}}個のサブチャンネル",
+    "pathTo": "→",
+    "confirm": "移動",
+    "failedTitle": "{{channel}}を移動できませんでした",
+    "refusedParent": "{{channel}}にチャンネルを移動する権限がありません。"
+  }
+}

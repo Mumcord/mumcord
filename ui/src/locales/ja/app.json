@@ -1,0 +1,29 @@
+{
+  "regions": {
+    "servers": "サーバー",
+    "channels": "チャンネル",
+    "chat": "チャット",
+    "members": "メンバー",
+    "userPanel": "自分のステータス"
+  },
+  "skipLinks": {
+    "label": "スキップリンク",
+    "chat": "チャットへ移動",
+    "channels": "チャンネルへ移動"
+  },
+  "resize": {
+    "channels": "チャンネルリストのサイズを変更",
+    "members": "メンバーリストのサイズを変更"
+  },
+  "settings": {
+    "title": "設定"
+  },
+  "wizard": {
+    "title": "Mumcordへようこそ"
+  },
+  "placeholder": "近日公開",
+  "startupError": {
+    "title": "Mumcordを起動できませんでした",
+    "description": "設定を読み込めませんでした。もう一度お試しください。それでも失敗する場合は、Mumcordを再起動してください。"
+  }
+}

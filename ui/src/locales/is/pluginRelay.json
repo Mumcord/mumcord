@@ -1,0 +1,23 @@
+{
+  "title": "Gögn viðbóta í gegnum endurvarpa",
+  "switchLabel": "Leyfa viðbótum að nota endurvarpa netþjóns",
+  "switchText": "Viðbætur sem þú leyfir geta sent stærri gögn (leiki, teikningar) hraðar í gegnum endurvarpa samfélags netþjónsins. Dulkóðað enda á milli: endurvarpinn getur ekki lesið þau. Án endurvarpa nota þær hægari Mumble-tenginguna.",
+  "servers": "Netþjónarnir þínir",
+  "serverAllows": "{{server}} · endurvarpi leyfir gögn viðbóta",
+  "serverAllowsRate": "allt að {{rate}} kbit/s fyrir hverja viðbót",
+  "serverDenies": "{{server}} · endurvarpi leyfir ekki gögn viðbóta",
+  "serverNone": "{{server}} · enginn endurvarpi",
+  "mumbleOnly": "Aðeins Mumble-tenging",
+  "plugins": "Viðbætur sem mega nota hann",
+  "pluginUsed": "Óopinber · {{size}} í þessari lotu",
+  "pluginUsedOfficial": "Opinber · {{size}} í þessari lotu",
+  "mayUse": "{{plugin}} má nota endurvarpann",
+  "officialNone": "Opinber · biður ekki um endurvarpsgögn",
+  "noPlugins": "Engin viðbót biður um endurvarpsgögn.",
+  "sounds": {
+    "title": "Hljóð viðbóta",
+    "volume": "Hljóðstyrkur viðbóta",
+    "mute": "Þagga hljóð viðbóta",
+    "text": "Stutt hljóð sem fylgja viðbótum. Hljóðstyrkur og þöggun gilda um allar viðbætur."
+  }
+}

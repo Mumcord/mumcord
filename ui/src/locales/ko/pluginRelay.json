@@ -1,0 +1,23 @@
+{
+  "title": "릴레이를 통한 플러그인 데이터",
+  "switchLabel": "플러그인이 서버의 릴레이를 사용하도록 허용",
+  "switchText": "허용한 플러그인은 서버 커뮤니티의 릴레이를 통해 더 큰 데이터(게임 동작, 그림)를 더 빠르게 보낼 수 있습니다. 종단 간 암호화되므로 릴레이는 내용을 읽을 수 없습니다. 릴레이가 없으면 더 느린 Mumble 연결을 사용합니다.",
+  "servers": "내 서버",
+  "serverAllows": "{{server}} · 릴레이에서 플러그인 데이터 허용",
+  "serverAllowsRate": "플러그인당 최대 {{rate}} kbit/s",
+  "serverDenies": "{{server}} · 릴레이에서 플러그인 데이터 허용 안 함",
+  "serverNone": "{{server}} · 릴레이 없음",
+  "mumbleOnly": "Mumble 연결만 사용",
+  "plugins": "사용이 허용된 플러그인",
+  "pluginUsed": "비공식 · 이번 세션 {{size}}",
+  "pluginUsedOfficial": "공식 · 이번 세션 {{size}}",
+  "mayUse": "{{plugin}}에서 릴레이 사용 가능",
+  "officialNone": "공식 · 릴레이 데이터를 요청하지 않음",
+  "noPlugins": "릴레이 데이터를 요청하는 플러그인이 없습니다.",
+  "sounds": {
+    "title": "플러그인 소리",
+    "volume": "플러그인 소리 볼륨",
+    "mute": "플러그인 소리 음소거",
+    "text": "플러그인에 포함된 짧은 소리입니다. 볼륨과 음소거는 모든 플러그인에 적용됩니다."
+  }
+}

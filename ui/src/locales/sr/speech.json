@@ -1,0 +1,21 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, приватно: {{text}}",
+  "sentImage": "{{name}} је послао/ла слику.",
+  "sentFile": "{{name}} је послао/ла датотеку.",
+  "image": "слика",
+  "link": "линк",
+  "andMore": "… и још.",
+  "test": "Овако Mumcord чита поруке наглас.",
+  "joined": "{{name}} је ушао/ла.",
+  "left": "{{name}} је изашао/ла.",
+  "burst": "Неколико људи је ушло или изашло.",
+  "screenShare": "{{name}} је покренуо/ла дељење екрана.",
+  "watchParty": "{{name}} је покренуо/ла заједничко гледање.",
+  "serverMessage": "Порука сервера: {{text}}",
+  "moved": "Премештен/а си у {{channel}}.",
+  "kicked": "Избачен/а си са сервера {{server}}.",
+  "banned": "Забрањен/а си на серверу {{server}}.",
+  "connectionLost": "Веза са {{server}} је изгубљена.",
+  "connectionBack": "Поново си повезан/а са {{server}}."
+}

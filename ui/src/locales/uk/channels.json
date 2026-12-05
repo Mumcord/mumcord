@@ -1,0 +1,153 @@
+{
+  "tree": {
+    "label": "Канали",
+    "hint": "Enter: показати чат · Shift+Enter або подвійне клацання: приєднатися · Стрілки: переміщення, розгортання, згортання · Клавіша меню: параметри каналу · Ctrl+клацання або Ctrl+Пробіл: вибрати людей",
+    "join": "Приєднатися",
+    "you": "(ти)",
+    "youAreHere": "ти тут",
+    "people_one": "{{count}} людина",
+    "people_few": "{{count}} людини",
+    "people_many": "{{count}} людей",
+    "people_other": "{{count}} людини",
+    "stack": {
+      "some": "{{shown}} з {{total}} людей: {{names}} і ще {{rest}}",
+      "all_one": "{{count}} людина: {{names}}",
+      "all_few": "{{count}} людини: {{names}}",
+      "all_many": "{{count}} людей: {{names}}",
+      "all_other": "{{count}} людини: {{names}}",
+      "person": "{{name}} ({{status}})"
+    },
+    "showAll": "Показати всіх ({{total}})",
+    "showFewer": "Показати менше",
+    "jump": "Перейти до мого каналу",
+    "locked": "заблоковано",
+    "temporary": "тимчасовий",
+    "linked": "зв’язаний",
+    "full": "Канал заповнений",
+    "fullPlaces": "Канал заповнений, {{places}}",
+    "places_one": "зайнято {{taken}} з {{count}} місця",
+    "places_few": "зайнято {{taken}} з {{count}} місць",
+    "places_many": "зайнято {{taken}} з {{count}} місць",
+    "places_other": "зайнято {{taken}} з {{count}} місця"
+  },
+  "status": {
+    "listening": "лише слухає",
+    "talking": "говорить",
+    "muted": "мікрофон вимкнено",
+    "deafened": "звук вимкнено",
+    "serverMuted": "мікрофон вимкнено сервером",
+    "serverDeafened": "звук вимкнено сервером",
+    "suppressed": "приглушено (не може говорити тут)",
+    "localMuted": "заглушено для тебе",
+    "unregistered": "не зареєстровано",
+    "prioritySpeaker": "пріоритетний мовець",
+    "recording": "записує"
+  },
+  "recMark": "ЗАП",
+  "mumcordBadge": "Використовує Mumcord",
+  "botBadge": "Бот",
+  "bots": {
+    "title": "Боти на цьому сервері ({{total}})",
+    "inChannel": "у {{channel}}",
+    "modules": {
+      "peer": "Ретранслятор",
+      "music": "Відтворює музику",
+      "history": "Історія чату",
+      "webhook": "Вебхуки"
+    }
+  },
+  "statusTip": {
+    "registered": "Зареєстровано на цьому сервері",
+    "listening": "Лише слухає",
+    "muted": "Мікрофон вимкнено",
+    "deafened": "Звук вимкнено",
+    "serverMuted": "Мікрофон вимкнено сервером",
+    "serverDeafened": "Звук вимкнено сервером",
+    "suppressed": "Приглушено — не може говорити в цьому каналі",
+    "localMuted": "Заглушено для тебе",
+    "unregistered": "Не зареєстровано на цьому сервері (гість)",
+    "nowPlaying": "Слухає {{track}}",
+    "nowGaming": "Грає в {{game}}",
+    "weakConnection": "Слабке з’єднання — високий пінг або втрата пакетів",
+    "positional": "Позиційне аудіо активне",
+    "prioritySpeaker": "Пріоритетний мовець — його чути понад усіма",
+    "recording": "Записує"
+  },
+  "announce": {
+    "joined": "{{name}} приєднується до твого каналу",
+    "left": "{{name}} виходить із твого каналу",
+    "talking": "{{name}} говорить"
+  },
+  "errors": {
+    "joinDenied": "Тобі не дозволено входити в цей канал.",
+    "joinFailed": "Не вдалося приєднатися до каналу. Спробуй ще раз.",
+    "notConnected": "Немає підключення до сервера.",
+    "moveFailed": "Не вдалося перемістити цю людину."
+  },
+  "empty": {
+    "disconnected": "Не підключено. Вибери сервер, щоб побачити його канали.",
+    "loading": "Завантаження каналів…",
+    "syncingBig": "Синхронізація великого сервера…"
+  },
+  "search": {
+    "label": "Пошук каналів і людей",
+    "clear": "Очистити пошук",
+    "empty": "Жоден канал чи людина не відповідає «{{query}}».",
+    "count": "{{channels}}, {{people}}",
+    "channels_one": "{{count}} канал",
+    "channels_few": "{{count}} канали",
+    "channels_many": "{{count}} каналів",
+    "channels_other": "{{count}} каналу",
+    "people_one": "{{count}} людина",
+    "people_few": "{{count}} людини",
+    "people_many": "{{count}} людей",
+    "people_other": "{{count}} людини",
+    "shortcut": "Ctrl K"
+  },
+  "section": {
+    "state": {
+      "connected": "Підключено",
+      "connecting": "Підключення",
+      "reconnecting": "Повторне підключення…",
+      "disconnected": "Відключено"
+    },
+    "online": "У мережі: {{count}}",
+    "onlinePing": "У мережі: {{count}} · {{ping}} мс"
+  },
+  "moveTo": {
+    "title": "Перемістити людей",
+    "channel": "Канал",
+    "search": "Пошук каналів",
+    "noMatch": "Жоден канал не відповідає.",
+    "hint": "Вибери канал, куди перемістити людей.",
+    "from": "З {{channel}}",
+    "question": "Перемістити {{people}} з {{from}} до {{to}}?",
+    "questionNoSource": "Перемістити {{people}} до {{to}}?",
+    "confirm": "Перемістити",
+    "failed": "Деяких людей не вдалося перемістити.",
+    "resultTitle": "Переміщення людей",
+    "resultAll": "Переміщено {{people}} до {{channel}}.",
+    "resultSome": "Переміщено {{moved}} з {{people}} до {{channel}}. Решту відхилено.",
+    "busy": "Люди вже переміщуються…"
+  },
+  "drag": {
+    "into": "Перемістити в {{channel}}",
+    "above": "Розмістити над {{channel}}",
+    "below": "Розмістити під {{channel}}",
+    "self": "Не можна перемістити в самого себе",
+    "subChannel": "Не можна перемістити у власний підканал",
+    "confirmTitle": "Перемістити «{{channel}}»?",
+    "alongAll": "Разом із {{channel}} переміщуються: {{subChannels}} і {{people}}.",
+    "alongSubChannels": "Разом із {{channel}} переміщуються: {{subChannels}}.",
+    "alongPeople": "Разом із {{channel}} переміщуються: {{people}}.",
+    "alongNone": "Переміщується лише {{channel}}; він порожній.",
+    "subChannels_one": "{{count}} підканал",
+    "subChannels_few": "{{count}} підканали",
+    "subChannels_many": "{{count}} підканалів",
+    "subChannels_other": "{{count}} підканалу",
+    "pathTo": "до",
+    "confirm": "Перемістити",
+    "failedTitle": "Не вдалося перемістити {{channel}}",
+    "refusedParent": "У тебе немає дозволу переміщувати канали в {{channel}}."
+  }
+}

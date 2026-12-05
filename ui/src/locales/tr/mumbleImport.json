@@ -1,0 +1,94 @@
+{
+  "title": "Mumble ayarlarını yanında getir",
+  "intro": "Bu bilgisayarda resmî Mumble istemcisini bulduk. Neyin kopyalanacağını seç. Mumble'da hiçbir şey değişmez ve hiçbir şey bilgisayarından çıkmaz.",
+  "optional": "{{progress}} · isteğe bağlı",
+  "listLabel": "Mumble'dan kopyalanacaklar",
+  "favourites": {
+    "title": "Favori sunucular",
+    "found_one": "{{count}} bulundu",
+    "found_other": "{{count}} bulundu",
+    "duplicates_one": "{{count}} zaten Mumcord'da (atlandı)",
+    "duplicates_other": "{{count}} zaten Mumcord'da (atlandı)",
+    "failed": "Mumble'ın sunucu listesi okunamadı.",
+    "review": "Listeyi incele",
+    "hide": "Listeyi gizle",
+    "listLabel": "Kopyalanacak sunucular",
+    "duplicate": "Zaten Mumcord'da"
+  },
+  "passwords": {
+    "title": "Kayıtlı parolalar",
+    "count_one": "Favorilerden {{count}} tanesinin kayıtlı parolası var",
+    "count_other": "Favorilerden {{count}} tanesinin kayıtlı parolası var",
+    "keychain": "Sistem anahtarlığında saklanır"
+  },
+  "identity": {
+    "title": "Kimlik (istemci sertifikası)",
+    "keeps": "Kayıtlı adını ve yetkilerini korur",
+    "locked": "Mumble'da bir parolayla korunuyor",
+    "named": "Sertifika: “{{name}}”",
+    "validUntil": "geçerlilik: {{date}} tarihine kadar",
+    "passwordNeeded": "Parola gerekiyor",
+    "already": "Zaten Mumcord'da",
+    "password": "Mumble'daki sertifika parolası",
+    "passwordRequired": "Lütfen sertifika parolasını gir.",
+    "wrongPassword": "Bu parola sertifikayı açmıyor. Lütfen tekrar dene."
+  },
+  "devices": {
+    "title": "Ses cihazları",
+    "input": "Mikrofon: {{name}}",
+    "output": "Çıkış: {{name}}",
+    "missing": "Mumble'ın cihazları bu bilgisayara bağlı değil."
+  },
+  "ptt": {
+    "title": "Push-to-talk tuşu",
+    "modifierOnly": "Mumble'ın tuşu tek başına bir değiştirici tuş ve Mumcord bunu kullanamaz. Daha sonra bir tuş seçebilirsin.",
+    "tooManyKeys": "Mumble'ın kısayolunda birden fazla tuş var ve Mumcord bunu kullanamaz. Daha sonra bir tuş seçebilirsin.",
+    "unknown": "Mumble'ın kısayolu Mumcord'un tanımadığı bir tuş veya cihaz kullanıyor. Daha sonra bir tuş seçebilirsin."
+  },
+  "volume": {
+    "title": "Ses düzeyi ve konuşma ayarları",
+    "hint": "Mumble ve Mumcord farklı ölçekler kullanır, bu yüzden değerler eşleşmez",
+    "notRecommended": "Önerilmez"
+  },
+  "selected_one": "{{count}} öğe seçildi",
+  "selected_other": "{{count}} öğe seçildi",
+  "import": "İçe aktar",
+  "importing": "İçe aktarılıyor…",
+  "skip": "Şimdilik atla",
+  "cancel": "İptal",
+  "failed": "İçe aktarma tamamlanamadı. Lütfen tekrar dene.",
+  "secureStorage": "Mumcord sisteminin güvenli depolamasına ulaşamıyor. Anahtarlığının veya parola yöneticinin kilidini aç ve tekrar dene.",
+  "settingsFailed": "Sunucuların kopyalandı ama ayarlar kaydedilemedi.",
+  "summary": {
+    "title": "İçe aktarma tamamlandı",
+    "intro": "Mumble verilerin kopyalandı. Neler olduğunu gözden geçir.",
+    "added_one": "{{count}} sunucu favorilere eklendi",
+    "added_other": "{{count}} sunucu favorilere eklendi",
+    "skipped_one": "{{count}} sunucu atlandı",
+    "skipped_other": "{{count}} sunucu atlandı",
+    "skippedDetail_one": "Zaten listende: {{names}}",
+    "skippedDetail_other": "Zaten listende: {{names}}",
+    "duplicate": "Yinelenen",
+    "passwords_one": "{{count}} parola kaydedildi",
+    "passwords_other": "{{count}} parola kaydedildi",
+    "passwordsDetail": "Bir dosyada değil, sistem anahtarlığında saklanır",
+    "identity": "Kimlik içe aktarıldı",
+    "identityDefault": "Mumcord artık bunu kullanıyor",
+    "identityServers": "Kopyalanan sunucular için kullanılır",
+    "identitySkipped": "Kimlik zaten Mumcord'da",
+    "identitySkippedDetail": "Bu sertifika zaten kimliklerinden biri",
+    "devicesAndPtt": "Ses cihazları ve Push-to-talk tuşu",
+    "done": "Bitti",
+    "undo": "İçe aktarmayı geri al",
+    "undone": "İçe aktarma geri alındı.",
+    "undoFailed": "İçe aktarma tamamen geri alınamadı. Lütfen sunucularını ve kimliklerini kontrol et."
+  },
+  "settings": {
+    "title": "Mumble'dan içe aktar",
+    "hint": "Resmî Mumble istemcisinden favori sunucuları, kayıtlı parolaları, sertifikanı ve ses ayarlarını kopyala.",
+    "button": "Mumble'dan içe aktar…",
+    "searching": "Mumble aranıyor…",
+    "notFound": "Resmî Mumble istemcisi bu bilgisayarda bulunamadı.",
+    "breadcrumb": "Ayarlar · Sunucular · Mumble'dan içe aktar"
+  }
+}

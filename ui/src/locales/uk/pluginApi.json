@@ -1,0 +1,7 @@
+{
+  "tooNew": "Потрібен Mumcord {{version}} або новіший",
+  "heldForApi": "Оновлення стане доступним після оновлення Mumcord",
+  "updateMumcord": "Оновити Mumcord",
+  "oldMajor": "Створено для старішої версії Mumcord — може не працювати",
+  "deprecated": "{{plugin}} використовує старіший інтерфейс плагінів, який Mumcord досі підтримує."
+}

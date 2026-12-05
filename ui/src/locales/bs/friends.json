@@ -1,0 +1,18 @@
+{
+  "title": "Prijatelji",
+  "item": "{{name}}, {{status}}",
+  "online": "Na mreži",
+  "onlineIn": "Na mreži u kanalu {{channel}}",
+  "onlineOnServer": "Na mreži na serveru {{server}}",
+  "inChannelOnServer": "U kanalu {{channel}} · {{server}}",
+  "offline": "Van mreže",
+  "lastSeen": "Van mreže, posljednji put viđen/a {{when}}",
+  "friend": "Prijatelj",
+  "friendHint": "Pokazuje kada je osoba na mreži i čuva tvoj privatni chat s njom.",
+  "noCertificate": "Osobe bez certifikata ne mogu biti prijatelji jer ih Mumcord ne bi mogao ponovo prepoznati.",
+  "add": "Dodaj prijatelja",
+  "remove": "Ukloni prijatelja",
+  "failed": "Promjena prijatelja nije uspjela. Pokušaj ponovo.",
+  "join": "Pridruži se",
+  "joinFriend": "Pridruži se kanalu korisnika {{name}}"
+}

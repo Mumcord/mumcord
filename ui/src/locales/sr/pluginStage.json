@@ -1,0 +1,61 @@
+{
+  "mediaLabel": "Медијска област: {{plugin}}",
+  "tabsLabel": "Шта медијска област приказује",
+  "tab": "{{plugin}} · Додатак",
+  "tabLabel": "{{plugin}}, активност додатка, картица {{index}} од {{count}}",
+  "tabsHint": "Пребацивање никад ништа не зауставља · Alt+1 / Alt+2",
+  "tabsHintMany": "Пребацивање никад ништа не зауставља · Alt+1 … Alt+{{count}}",
+  "chipPlugin": "Додатак",
+  "unofficial": "Незванични",
+  "unofficialRepository": "Незванични · {{repository}}",
+  "official": "Званични",
+  "startedBy": "Покренуо/ла {{name}} · у игри: {{count}}",
+  "startedByYou": "Покренуо/ла си ти · у игри: {{count}}",
+  "pluginBy": "додатак аутора {{author}}",
+  "connection": {
+    "relay": "Релеј · шифровано с краја на крај",
+    "mumble": "Mumble веза · спорије"
+  },
+  "controlsLabel": "Контроле додатка {{plugin}}",
+  "popOut": "Издвоји",
+  "fullScreen": "Цео екран",
+  "leave": "Напусти {{plugin}}",
+  "join": "Придружи се",
+  "joinLabel": "Придружи се: {{plugin}}",
+  "open": "Отворен",
+  "openLabel": "Отвори {{plugin}}",
+  "getPlugin": "Набави додатак",
+  "getPluginLabel": "Набави {{plugin}}",
+  "activityStarted": "{{name}} је покренуо/ла {{plugin}}",
+  "activityPlaying": "{{name}} игра {{plugin}}",
+  "activitiesLabel": "Активности додатака",
+  "noRelayTitle": "На овом серверу нема релеја за податке додатака.",
+  "noRelayText": "Релеј сервера {{server}} не дозвољава податке додатака, па {{plugin}} користи спорију Mumble везу: потези могу мало да потрају, а велике табле су искључене.",
+  "noRelayDetails": "Детаљи",
+  "tooMany": "Превише активности у овом каналу",
+  "full": "Ова активност је пуна",
+  "joinGone": "Ова активност је завршена",
+  "joinNotPermitted": "Тренутно не можеш да се придружиш: {{plugin}}",
+  "joinFailed": "Придруживање није успело: {{plugin}}",
+  "leaveFailed": "Напуштање није успело: {{plugin}}",
+  "fullScreenBanner": "{{plugin}} је на целом екрану · Esc за излаз",
+  "frame": {
+    "tag": "Садржај додатка · {{plugin}}",
+    "tagUnofficial": "Садржај додатка · {{plugin}} · Незванични",
+    "label": "{{plugin}}, садржај додатка",
+    "stopped": "{{plugin}} је престао да одговара",
+    "reload": "Поново учитај",
+    "mute": "Искључи звуке додатка {{plugin}}",
+    "unmute": "Укључи звуке додатка {{plugin}}"
+  },
+  "sidePanel": {
+    "label": "Бочни панел додатка {{plugin}}",
+    "options": "Опције додатка {{plugin}}",
+    "close": "Затвори бочни панел додатка {{plugin}}",
+    "resize": "Промени величину бочног панела додатка {{plugin}}"
+  },
+  "dialog": {
+    "close": "Затвори {{plugin}}",
+    "footer": "Садржај унутар оквира долази од додатка. Mumcord тамо никад не тражи лозинке. Esc затвара."
+  }
+}

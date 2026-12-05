@@ -1,0 +1,53 @@
+{
+  "menu": {
+    "listen": "Hlusta á rás",
+    "listenHint": "Heyra raddir án þess að ganga í",
+    "stop": "Hætta að hlusta",
+    "stopHint": "Heyri þessa rás",
+    "denied": "Netþjónninn leyfir þér ekki að hlusta á þessa rás",
+    "tooOld": "Krefst nýrri netþjóns"
+  },
+  "header": {
+    "listen": "Hlusta",
+    "listening": "Hlustar"
+  },
+  "pill": {
+    "label": "Hlustar á {{channel}}, hljóðstyrkur {{percent}} prósent, opna hljóðstyrk",
+    "labelMuted": "Hlustar á {{channel}}, þaggað, opna hljóðstyrk",
+    "paused": "Í bið – rödd er ekki virk á þessum netþjóni"
+  },
+  "volume": {
+    "title": "Hljóðstyrkur",
+    "menuTitle": "Hlustunarstyrkur",
+    "label": "Hlustunarstyrkur fyrir {{channel}}",
+    "value": "{{percent}}%",
+    "valueText": "{{percent}} prósent",
+    "muted": "Þaggaður"
+  },
+  "lower": {
+    "label": "Lækka á meðan talað er í rásinni minni",
+    "hint": "Lækkar í {{percent}}% á meðan einhver í {{own}} talar, hækkar svo aftur.",
+    "hintNoVoice": "Lækkar í {{percent}}% á meðan einhver í talrásinni þinni talar, hækkar svo aftur."
+  },
+  "popover": {
+    "title": "Hlustar á {{channel}}",
+    "body": "Þú heyrir þessa rás. Röddin þín helst í {{own}}.",
+    "bodyNoVoice": "Þú heyrir þessa rás. Röddin þín er ekki send þangað.",
+    "visible": "Fólk þar getur séð að þú ert að hlusta.",
+    "stop": "Hætta að hlusta"
+  },
+  "toast": {
+    "failedTitle": "Ekki hægt að hlusta á {{channel}}",
+    "denied": "Netþjónninn leyfir þér ekki að hlusta á þessa rás.",
+    "limitTitle": "Hlustunartakmarki náð",
+    "limit": "Þú getur ekki hlustað á fleiri rásir á þessum netþjóni. Hættu fyrst að hlusta á aðra rás.",
+    "tooOld": "Þessi netþjónn er of gamall til að hlusta á rásir (útgáfa 1.4 eða nýrri þarf).",
+    "notConnected": "Þú ert ekki tengd(ur) við netþjóninn.",
+    "generic": "Ekki tókst að hlusta á þessa rás. Reyndu aftur.",
+    "endedTitle": "Hætt að hlusta á {{channel}}",
+    "ended": "Rásin er horfin eða netþjónninn leyfir þér ekki lengur að hlusta á hana.",
+    "restoreTitle": "Hlustun ekki hafin aftur",
+    "restore_one": "Ekki tókst að hefja aftur hlustun á {{count}} rás.",
+    "restore_other": "Ekki tókst að hefja aftur hlustun á {{count}} rásir."
+  }
+}

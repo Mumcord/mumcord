@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "녹음 시작",
+    "startWithKey": "녹음 시작({{key}})"
+  },
+  "menu": {
+    "start": "녹음 시작…",
+    "startHint": "혼합 파일 또는 사람별 파일",
+    "stop": "녹음 중지"
+  },
+  "notInVoice": "녹음하려면 음성 채널에 참가하세요.",
+  "notAllowed": "이 서버에서는 녹음을 허용하지 않습니다.",
+  "lowSpace": "녹음 폴더에 여유 공간이 부족합니다.",
+  "folderError": "녹음 폴더를 사용할 수 없습니다: {{reason}}",
+  "alreadyRecording": "이미 녹음 중입니다.",
+  "strip": {
+    "label": "녹음 중",
+    "stop": "중지",
+    "slowDisk": "드라이브가 너무 느려 일부 오디오를 저장하지 못했습니다.",
+    "reconnecting": "다시 연결 중…",
+    "tooManyPeople": "사람이 너무 많습니다. 처음 32명만 따로 녹음됩니다."
+  },
+  "dialog": {
+    "title": "이 통화 녹음",
+    "subtitle": "녹음은 이 컴퓨터에만 저장됩니다. 아무것도 업로드되지 않습니다.",
+    "formatAndFolder": "형식 및 폴더",
+    "visibility": "녹음하는 동안 이 서버의 모든 사람에게 내 이름 옆에 REC 표시가 보입니다. 다른 사람들에게 알리고, 법에서 요구하는 경우 동의를 받으세요.",
+    "cancel": "취소",
+    "start": "녹음 시작"
+  },
+  "mode": {
+    "label": "녹음 모드",
+    "mixed": "혼합 파일",
+    "mixedHint": "일반 통화 녹음처럼 모두를 하나의 파일에",
+    "perPerson": "사람별 파일",
+    "perPersonHint": "트랙이 분리되어 팟캐스트 편집에 적합"
+  },
+  "format": {
+    "label": "형식",
+    "opus": "Opus(작은 크기)",
+    "wav": "WAV(무손실, 큰 크기)"
+  },
+  "size": {
+    "mixed": "시간당 약 {{mb}}MB.",
+    "perPerson": "1인당 시간당 약 {{mb}}MB."
+  },
+  "folder": {
+    "label": "폴더",
+    "browse": "찾아보기…",
+    "choose": "녹음 폴더 선택",
+    "useDefault": "기본 폴더 사용"
+  },
+  "notice": {
+    "title": "첫 녹음 전에",
+    "local": "녹음은 이 컴퓨터에만 저장되며 업로드되지 않습니다.",
+    "visible": "녹음하는 동안 이 서버의 모든 사람에게 내 이름 옆에 REC 표시가 보입니다.",
+    "consent": "많은 국가에서는 녹음 대상자의 동의가 필요하며, 녹음 파일 공유에도 별도의 규칙이 있을 수 있습니다. Mumcord는 어떤 규칙이 적용되는지 알려 드릴 수 없습니다. 확실하지 않으면 시작하기 전에 모두에게 물어보세요.",
+    "confirm": "이해했습니다"
+  },
+  "saved": {
+    "title": "녹음 저장됨",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "WAV 파일은 3.9GB 단위로 나뉘므로 {{count}}개 부분으로 저장되었습니다.",
+    "people": "저장된 파일: {{count}}개, 사람별 1개.",
+    "lowSpace": "드라이브가 거의 가득 차서 녹음이 중지되었습니다. 녹음은 저장되었습니다.",
+    "writeError": "녹음이 중지되었습니다: {{reason}}. 지금까지 녹음된 부분은 폴더에 있습니다.",
+    "serverRefused": "서버에서 녹음을 허용하지 않습니다. 지금까지의 녹음은 저장되었습니다.",
+    "openFolder": "폴더 열기",
+    "dismiss": "닫기"
+  },
+  "repaired": {
+    "title": "녹음 복구됨",
+    "text": "{{date}}의 녹음이 중단되었으며 복구되었습니다."
+  },
+  "failed": {
+    "title": "녹음이 시작되지 않음"
+  },
+  "announce": {
+    "started": "녹음 시작됨",
+    "stopped": "녹음 중지됨. {{folder}}에 저장되었습니다."
+  }
+}

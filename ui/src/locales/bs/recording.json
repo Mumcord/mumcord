@@ -1,0 +1,83 @@
+{
+  "rec": "SNIMA",
+  "button": {
+    "start": "Pokreni snimanje",
+    "startWithKey": "Pokreni snimanje ({{key}})"
+  },
+  "menu": {
+    "start": "Pokreni snimanje…",
+    "startHint": "Miješana datoteka ili jedna datoteka po osobi",
+    "stop": "Zaustavi snimanje"
+  },
+  "notInVoice": "Pridruži se glasovnom kanalu da bi snimao/la.",
+  "notAllowed": "Ovaj server ne dozvoljava snimanje.",
+  "lowSpace": "Nema dovoljno slobodnog prostora u mapi za snimke.",
+  "folderError": "Mapa za snimke se ne može koristiti: {{reason}}",
+  "alreadyRecording": "Snimanje je već u toku.",
+  "strip": {
+    "label": "Snimanje",
+    "stop": "Zaustavi",
+    "slowDisk": "Dio zvuka se nije mogao sačuvati: disk je prespor.",
+    "reconnecting": "Ponovno povezivanje…",
+    "tooManyPeople": "Previše osoba: samo prve 32 se snimaju zasebno."
+  },
+  "dialog": {
+    "title": "Snimi ovaj poziv",
+    "subtitle": "Snimak se čuva samo na ovom računaru. Ništa se ne otprema.",
+    "formatAndFolder": "Format i mapa",
+    "visibility": "Svi na ovom serveru vide oznaku SNIMA pored tvog imena dok snimaš. Reci to ostalima i zatraži njihov pristanak tamo gdje to zakon zahtijeva.",
+    "cancel": "Otkaži",
+    "start": "Pokreni snimanje"
+  },
+  "mode": {
+    "label": "Način snimanja",
+    "mixed": "Miješana datoteka",
+    "mixedHint": "Svi u jednoj datoteci, kao običan snimak poziva",
+    "perPerson": "Jedna datoteka po osobi",
+    "perPersonHint": "Zasebni zapisi, dobro za uređivanje podcasta"
+  },
+  "format": {
+    "label": "Format",
+    "opus": "Opus (mala)",
+    "wav": "WAV (bez gubitaka, velika)"
+  },
+  "size": {
+    "mixed": "Otprilike {{mb}} MB na sat.",
+    "perPerson": "Otprilike {{mb}} MB na sat po osobi."
+  },
+  "folder": {
+    "label": "Mapa",
+    "browse": "Pregledaj…",
+    "choose": "Izaberi mapu za snimke",
+    "useDefault": "Koristi zadanu mapu"
+  },
+  "notice": {
+    "title": "Prije prvog snimanja",
+    "local": "Snimci se čuvaju samo na ovom računaru i nikada se ne otpremaju.",
+    "visible": "Dok snimaš, svi na ovom serveru vide oznaku SNIMA pored tvog imena.",
+    "consent": "U mnogim državama potreban ti je pristanak osoba koje snimaš, a dijeljenje snimka može imati vlastita pravila. Mumcord ti ne može reći šta važi za tebe. Ako nisi siguran/na, pitaj sve prije nego što počneš.",
+    "confirm": "Razumijem"
+  },
+  "saved": {
+    "title": "Snimak je sačuvan",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "Sačuvano u dijelovima ({{count}}), jer se WAV datoteke dijele na 3,9 GB.",
+    "people": "Sačuvane datoteke: {{count}}, jedna po osobi.",
+    "lowSpace": "Snimanje je zaustavljeno jer je disk skoro pun. Snimak je sačuvan.",
+    "writeError": "Snimanje je zaustavljeno: {{reason}}. Dosad snimljeni dio je u mapi.",
+    "serverRefused": "Server ne dozvoljava snimanje. Dosadašnji snimak je sačuvan.",
+    "openFolder": "Otvori mapu",
+    "dismiss": "Odbaci"
+  },
+  "repaired": {
+    "title": "Snimak je popravljen",
+    "text": "Snimak od {{date}} je prekinut i popravljen je."
+  },
+  "failed": {
+    "title": "Snimanje nije pokrenuto"
+  },
+  "announce": {
+    "started": "Snimanje je pokrenuto",
+    "stopped": "Snimanje je zaustavljeno. Sačuvano u {{folder}}."
+  }
+}

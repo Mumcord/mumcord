@@ -1,0 +1,135 @@
+{
+  "listLabel": "インストール済みのプラグイン",
+  "empty": "プラグインはまだありません。",
+  "browse": "プラグインを探す",
+  "enable": "{{name}}をオン",
+  "labels": {
+    "official": "公式",
+    "unofficial": "非公式 · {{repository}}",
+    "unofficialUnknown": "非公式",
+    "developer": "開発者プラグイン",
+    "autoOff": "クラッシュが繰り返されたためオフ",
+    "backingOff": "クラッシュ後に再起動中",
+    "notLoaded": "読み込めませんでした",
+    "revoked": "Mumcordによりオフ：{{reason}}",
+    "revocationWarning": "Mumcordからの警告：{{reason}}",
+    "tampered": "このプラグインのファイルが変更されています",
+    "permission": "必須の権限がオフのためオフ"
+  },
+  "details": {
+    "open": "{{name}}の詳細",
+    "permissions": "権限",
+    "visibility": "このプラグインのアクティビティを見られる人",
+    "visibilityOptions": {
+      "everyone": "全員",
+      "friends": "フレンドのみ",
+      "nobody": "誰にも表示しない"
+    },
+    "notifications": "通知",
+    "pin": "バージョン{{version}}に固定（自動アップデートなし）",
+    "settings": "プラグインの設定",
+    "diagnostics": "診断",
+    "export": "データをエクスポート",
+    "reset": "データをリセット",
+    "remove": "削除",
+    "commandTaken": "/{{command}}：コマンドは{{plugin}}が使用中"
+  },
+  "badge": {
+    "label": "名前の横に表示するバッジ",
+    "none": "なし"
+  },
+  "diagnostics": {
+    "loading": "診断情報を読み込み中…",
+    "failed": "診断情報を読み込めませんでした。",
+    "unknown": "利用不可",
+    "ms": "{{value}} ms",
+    "cpuTime": "CPU時間",
+    "memory": "メモリ",
+    "peakMemory": "ピーク時のメモリ",
+    "droppedEvents": "破棄されたイベント",
+    "droppedMessages": "破棄されたメッセージ",
+    "restarts": "再起動",
+    "messagesSent": "送信したメッセージ",
+    "messagesReceived": "受信したメッセージ",
+    "messagesRateLimited": "レート制限で保留されたメッセージ",
+    "messagesExpired": "期限切れになったメッセージ",
+    "incomingRateDropped": "レート制限で破棄された受信メッセージ",
+    "incomingInvalid": "無効な受信メッセージ",
+    "uiFreezes": "Webコンテンツを開いている間にMumcordがフリーズした回数",
+    "refusedAppMenuLabel": "このプラグインは拒否されました：アプリメニューのラベルがMumcord自身のラベルと同じか、「Mumcord」で始まっています。",
+    "fieldWithoutPermission": "このプラグインは拒否されました：権限「{{permission}}」なしで「{{field}}」を使用しています。",
+    "webDisabled": "開いている間にMumcordが応答しなくなったため、Webコンテンツはオフになっています。",
+    "reenableWeb": "Webコンテンツをオンにする",
+    "reenableFailed": "Webコンテンツをオンにできませんでした。",
+    "log": "ログ",
+    "logEmpty": "ログは空です。",
+    "level": {
+      "debug": "デバッグ",
+      "info": "情報",
+      "warn": "警告",
+      "error": "エラー"
+    }
+  },
+  "export": {
+    "title": "{{name}}のデータをエクスポート",
+    "filter": "JSONファイル",
+    "done": "データをエクスポートしました。"
+  },
+  "reset": {
+    "title": "{{name}}のデータをリセットしますか？",
+    "message": "このプラグインが保存したものはすべて削除されます。元に戻すことはできません。",
+    "confirm": "データをリセット",
+    "done": "データをリセットしました。"
+  },
+  "remove": {
+    "title": "{{name}}を削除しますか？",
+    "deleteData": "データも削除する",
+    "hint": "残したデータは30日後に削除されます。それまでに再インストールすれば元に戻せます。",
+    "confirm": "削除"
+  },
+  "errors": {
+    "enable": "プラグインを切り替えられませんでした。",
+    "permissions": "権限を変更できませんでした。",
+    "visibility": "公開範囲を変更できませんでした。",
+    "notifications": "通知を変更できませんでした。",
+    "pin": "バージョンを固定できませんでした。",
+    "export": "データをエクスポートできませんでした。",
+    "reset": "データをリセットできませんでした。",
+    "remove": "プラグインを削除できませんでした。",
+    "badge": "バッジを変更できませんでした。",
+    "update": "プラグインをアップデートできませんでした。"
+  },
+  "update": {
+    "hint": "アップデート {{version}}",
+    "button": "アップデート"
+  },
+  "visibilityChip": "ほかのMumcordユーザーと通信 · {{visibility}}",
+  "chips": {
+    "label": "使用している権限",
+    "uiPanel": "パネル",
+    "uiMemberBadge": "メンバーバッジ",
+    "uiProfileCard": "プロフィールカード",
+    "uiChatCard": "チャットカード",
+    "uiUserMenu": "ユーザーメニュー",
+    "uiDialog": "独自のウィンドウ",
+    "uiWebview": "Webコンテンツ",
+    "eventsSelf": "自分のステータス",
+    "eventsVoice": "ボイスのアクティビティ",
+    "eventsPresence": "参加と退出",
+    "eventsChatActivity": "チャットのアクティビティ",
+    "notify": "通知",
+    "randomBytes": "乱数",
+    "commands": "コマンド",
+    "chatSend": "チャットへの投稿",
+    "chatSupersedes": "テキストの置き換え",
+    "chatTriggers": "トリガーワード",
+    "chatPatterns": "チャットのパターン",
+    "netHttp": "インターネットアクセス",
+    "secrets": "キーチェーン"
+  },
+  "offerBadge": "新しい権限",
+  "refused": {
+    "title": "拒否されたプラグイン",
+    "when": "{{time}}に拒否"
+  }
+}

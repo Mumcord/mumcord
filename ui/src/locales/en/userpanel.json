@@ -154,6 +154,7 @@
     "short": "DND"
   },
   "dismissError": "Dismiss",
+  "mumblePluginKeys": "Mumble plugins receive your key presses: {{names}}",
   "editor": {
     "toolbar": "Formatting",
     "bold": "Bold",

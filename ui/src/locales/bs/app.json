@@ -1,0 +1,29 @@
+{
+  "regions": {
+    "servers": "Serveri",
+    "channels": "Kanali",
+    "chat": "Chat",
+    "members": "Članovi",
+    "userPanel": "Tvoj status"
+  },
+  "skipLinks": {
+    "label": "Linkovi za preskakanje",
+    "chat": "Preskoči na chat",
+    "channels": "Preskoči na kanale"
+  },
+  "resize": {
+    "channels": "Promijeni veličinu liste kanala",
+    "members": "Promijeni veličinu liste članova"
+  },
+  "settings": {
+    "title": "Postavke"
+  },
+  "wizard": {
+    "title": "Dobro došao/la u Mumcord"
+  },
+  "placeholder": "Uskoro",
+  "startupError": {
+    "title": "Mumcord se nije mogao pokrenuti",
+    "description": "Aplikacija nije mogla učitati tvoje postavke. Pokušaj ponovo; ako i dalje ne uspijeva, ponovo pokreni Mumcord."
+  }
+}

@@ -177,12 +177,16 @@ pub enum Theme {
     Light,
 }
 
-/// UI languages: the 24 official EU languages (FR-1.36) plus Simplified Chinese, Hindi and Klingon,
-/// serialised as ISO 639-1 codes, or ISO 639-2/3 where a language has none (Klingon `tlh`).
+/// UI languages: the 24 official EU languages (FR-1.36) plus Bosnian, Simplified Chinese,
+/// Traditional Chinese (Hong Kong and Taiwan), Hindi, Icelandic, Japanese, Korean, Norwegian
+/// Bokmål, Serbian, Turkish, Ukrainian and Klingon, serialised as ISO 639-1 codes, or ISO 639-2/3
+/// where a language has none (Klingon `tlh`), with a region where one language has several
+/// written standards (`zh-HK`, `zh-TW`).
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum Language {
     Bg,
+    Bs,
     Cs,
     Da,
     De,
@@ -196,24 +200,36 @@ pub enum Language {
     Hi,
     Hr,
     Hu,
+    Is,
     It,
+    Ja,
+    Ko,
     Lt,
     Lv,
     Mt,
+    Nb,
     Nl,
     Pl,
     Pt,
     Ro,
     Sk,
     Sl,
+    Sr,
     Sv,
     Tlh,
+    Tr,
+    Uk,
     Zh,
+    #[serde(rename = "zh-HK")]
+    ZhHk,
+    #[serde(rename = "zh-TW")]
+    ZhTw,
 }
 
 impl Language {
-    const ALL: [Language; 27] = [
+    const ALL: [Language; 37] = [
         Language::Bg,
+        Language::Bs,
         Language::Cs,
         Language::Da,
         Language::De,
@@ -227,25 +243,35 @@ impl Language {
         Language::Hi,
         Language::Hr,
         Language::Hu,
+        Language::Is,
         Language::It,
+        Language::Ja,
+        Language::Ko,
         Language::Lt,
         Language::Lv,
         Language::Mt,
+        Language::Nb,
         Language::Nl,
         Language::Pl,
         Language::Pt,
         Language::Ro,
         Language::Sk,
         Language::Sl,
+        Language::Sr,
         Language::Sv,
         Language::Tlh,
+        Language::Tr,
+        Language::Uk,
         Language::Zh,
+        Language::ZhHk,
+        Language::ZhTw,
     ];
 
     /// Language code as stored in the settings file.
     fn code(self) -> &'static str {
         match self {
             Language::Bg => "bg",
+            Language::Bs => "bs",
             Language::Cs => "cs",
             Language::Da => "da",
             Language::De => "de",
@@ -259,19 +285,28 @@ impl Language {
             Language::Hi => "hi",
             Language::Hr => "hr",
             Language::Hu => "hu",
+            Language::Is => "is",
             Language::It => "it",
+            Language::Ja => "ja",
+            Language::Ko => "ko",
             Language::Lt => "lt",
             Language::Lv => "lv",
             Language::Mt => "mt",
+            Language::Nb => "nb",
             Language::Nl => "nl",
             Language::Pl => "pl",
             Language::Pt => "pt",
             Language::Ro => "ro",
             Language::Sk => "sk",
             Language::Sl => "sl",
+            Language::Sr => "sr",
             Language::Sv => "sv",
             Language::Tlh => "tlh",
+            Language::Tr => "tr",
+            Language::Uk => "uk",
             Language::Zh => "zh",
+            Language::ZhHk => "zh-HK",
+            Language::ZhTw => "zh-TW",
         }
     }
 
@@ -1746,7 +1781,7 @@ mod tests {
     #[test]
     fn unknown_language_follows_os() {
         let s = store::Settings {
-            language: Some("nb".into()),
+            language: Some("th".into()),
             ..store::Settings::default()
         };
         assert_eq!(Settings::from_store(&s).language, None);

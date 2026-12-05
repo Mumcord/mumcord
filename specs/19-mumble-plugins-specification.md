@@ -1,6 +1,6 @@
 # Mumcord · Feature 19 – Third-party Mumble plugins (Mumble plugin API) · Specification
 
-> Status: Final for building on the defaults in section 13 (written directly from issue #869 and the product-owner decision given with the task, no brainstorming file) · As of: 2026-12-02 · Amended 2026-12-03 by section 16 (phase D: Game plugins in helper processes, issue #869)
+> Status: Final for building on the defaults in section 13 (written directly from issue #869 and the product-owner decision given with the task, no brainstorming file) · As of: 2026-12-02 · Amended 2026-12-03 by section 16 (phase D: Game plugins in helper processes, issue #869) · Amended 2026-12-05 by section 17 (key presses for Mumble plugins, issue #980)
 > Sources: issue #869 ("Support third-party Mumble plugins (Mumble plugin API)", label `enhancement`, milestone 0.11.0); product-owner decision of 2026-12-02: the feature is built, including the fact that these plugins are native code without a sandbox.
 > Upstream reference: `mumble-voip/mumble`, commit `0d30a6d` (2026-11-28): `plugins/MumblePlugin.h` and `docs/dev/plugins/` (`README.md`, `PluginAPI.md`, `MumbleAPI.md`, `PluginLifecycle.md`, `Bundling.md`, `Versioning.md`, `LanguageBindings.md`). Line numbers of upstream files in this spec refer to that commit.
 > Builds on: `specs/01-foundation-specification.md` (FR-1.42 (b) and FR-1.43 game plugins, AC-1.32, locales, accessibility), `specs/06-plugin-system-specification.md`, `specs/09-plugin-platform-1-1-specification.md` and `specs/13-plugin-platform-1-2-specification.md` (Mumcord's own sandboxed plugin platform, which this feature must never be confused with). All decisions there stay valid.
@@ -752,3 +752,64 @@ Each step is a fresh task, verifiable in the running client on Linux. **D1, D2 a
 - **QD6 – Carry over plugins that were enabled before the update without a prompt?** Default: **yes**; plugins that were off are not carried over (FR-19.100, FR-19.101).
 - **QD7 – Restart a crashed Game plugin by itself, for example when the game starts again?** Default: **no**, as Q5.
 - **QD8 – Do Game plugins leave Beta with phase D?** Default: **no**; separate decision under spec 25 after phase D has shipped (FR-19.99).
+
+## 17. Key presses for Mumble plugins (issue #980)
+
+### 17.1 Why, and what changes for the user
+
+Phase B built the "Keyboard" switch, the rule that nothing is delivered while a password field has the focus, and the path to `mumble_onKeyEvent` (FR-19.47, AC-19.25). It had no source of key presses, so the switch shows "Not available on this system" on every system. Issue #980 asks how plugins that need key presses get them.
+
+A source that sees every key press on the whole system is a keylogger. The issue lists four options: keys only while the Mumcord window has the focus (1), only keys a plugin registers (2), all keys system-wide (3), or leaving it out (4).
+
+**What the official Mumble client does** (upstream `src/mumble/PluginManager.cpp`, `PluginManager::eventFilter` and `on_keyEvent`; `src/mumble/API_v_1_x_x.cpp`, `qtKeyCodeToAPIKeyCode`): it installs an event filter on its own Qt application and hands the key presses and releases that reach **its own windows** to the plugins, without auto-repeats, converted to upstream's key codes. Mumble has never sent system-wide key presses to plugins. A plugin written for Mumble therefore expects key events only while Mumble is the window in front.
+
+**Decision (product-owner default for this task, 2026-12-05): option 1, which is upstream's behaviour.** It is the safest option that still delivers what Mumble plugins were written for: Mumcord never watches keys outside its own window, needs no system permission on any platform, and works the same on Linux (X11 and Wayland), Windows and macOS. Option 3 would make Mumcord a system-wide keylogger to give plugins more than Mumble ever gave them; option 2 is not part of the Mumble API, so no existing plugin would use it; option 4 would leave a working, safe path unused.
+
+For the user: with "Keyboard" on and the plugin running, the plugin is told about keys pressed while the Mumcord main window is in front and no Mumcord text field has the focus. A chip in the user panel shows this the whole time.
+
+### 17.2 Requirements
+
+- **FR-19.104** **Key source.** Key presses and releases come from Mumcord's own main window only: the keyboard events its web view receives. Mumcord adds no system-wide key listener, keyboard hook, event tap, input-device access or OS permission request for this feature. Keys pressed while another program, another Mumcord window (pop-outs, plugin windows) or no window of Mumcord is in front are never delivered.
+- **FR-19.105** **When keys are delivered.** A key event reaches a plugin only while all of these hold:
+  - the plugin runs and its "Keyboard" switch is on (FR-19.47; the switch is off after install and stays revocable at any time, section 3);
+  - the global switch "Allow Mumble plugins" is on and Mumcord was not started with `--no-mumble-plugins` (FR-19.1, FR-19.4), which already follows from "the plugin runs";
+  - the event is not an auto-repeat (upstream skips them too) and not part of a text composition (input method);
+  - **no Mumcord text field has the focus**: no text-like `input` (every type except checkbox, radio, button, submit, reset, range, colour, file and image), no `textarea`, no `select`, no editable content. This covers the chat composer, search fields, server and password fields and every dialog. It is stricter than upstream, which also delivers keys typed into its chat box. The existing password-field rule of FR-19.47 stays as a second guard in the engine.
+- **FR-19.106** **Key codes.** Mumcord converts the key the way upstream does (`qtKeyCodeToAPIKeyCode`, upstream `plugins/MumblePlugin.h:276 ff.`): the key's meaning in the active keyboard layout, not its position. Letters are sent as the upper-case letter's code; the printable ASCII characters upstream lists, the space and the degree sign as their character code; Escape, Tab, Backspace, Enter, Delete, Print, Home, End, the four arrows, Page Up and Page Down, Shift, Control, Alt, AltGr, Caps Lock, Num Lock, Scroll Lock as upstream's named codes; the Windows/Super/Command key as `MUMBLE_KC_SUPER`; F1 to F19 as `MUMBLE_KC_F1` … `MUMBLE_KC_F19`. Keys upstream does not map (for example F20 and above, media keys, the grave accent) are not sent at all, instead of upstream's `MUMBLE_KC_INVALID`, so a plugin learns nothing it cannot use.
+- **FR-19.107** **Indicator.** While at least one running plugin has "Keyboard" on, the user panel's status strip shows a keyboard chip, whether or not a server is connected. Its accessible name and tooltip read "Mumble plugins receive your key presses: <names>" with the plugins' names (untrusted text, rendered as plain text, FR-19.22). Activating it opens Settings → Plugins at the Mumble plugins group, where each switch can be turned off. The chip is shown exactly while keys are being forwarded; it disappears within 1 second after the last such plugin is turned off, stopped or crashed. Turning the chip on is announced through the strip's existing polite live region.
+- **FR-19.108** **Switch texts.** "Keyboard" is no longer shown as "Not available on this system". Its hint reads: "Be told about keys you press while the Mumcord window is in front. Never while you type in a Mumcord text field." The consent dialog's ability list keeps the word "keyboard".
+- **FR-19.109** **Cost and threads.** Forwarding a key is one call from the main window to the backend; the backend hands it to the plugin helpers without waiting (as FR-19.47's `key_event` does today). No key handling runs on the audio thread. While no running plugin has "Keyboard" on, the main window has no key listener for this feature at all.
+- **FR-19.110** **Privacy.** FR-19.70 applies: no log line, crash report or diagnostic contains key codes or key names. The chip and the settings never show which keys were sent.
+
+### 17.3 What works per platform
+
+| Platform | Keys delivered | OS permission |
+|---|---|---|
+| Linux X11 | While the Mumcord main window is in front | None |
+| Linux Wayland | Same; the compositor delivers keys to the focused window as usual | None |
+| Windows | While the Mumcord main window is in front | None |
+| macOS | While the Mumcord main window is in front | None (no Input Monitoring or Accessibility request) |
+
+Game plugins that need key presses while the game is in front are not served by this, exactly as in the official Mumble client. If a concrete, widely used plugin needs system-wide keys, that is a new decision (option 3 of the issue) with its own spec section.
+
+### 17.4 Acceptance criteria
+
+- **AC-19.60** With the in-repo test plugin running and "Keyboard" on: keys pressed in the main window with no text field focused arrive as `onKeyEvent` with upstream's codes for a letter (press and release), a digit, Escape and F5; an auto-repeat arrives once.
+- **AC-19.61** Keys typed into the chat composer, the channel search and a password field arrive at no plugin.
+- **AC-19.62** With "Keyboard" off, or the plugin stopped, no key arrives, and the main window has no key listener for this feature.
+- **AC-19.63** The keyboard chip is shown in the user panel exactly while a running plugin has "Keyboard" on, names the plugin in its accessible name, and opens the Mumble plugins settings when activated; dark and light screenshots of the chip and of the switch with its new hint are committed.
+- **AC-19.64** Unit tests cover the key-code conversion (every mapped key, letters in both cases, unmapped keys dropped) and the text-field rule (every input type, `textarea`, `select`, editable content).
+- **AC-19.65** The log of a run that sent key events contains no key codes or key names.
+
+### 17.5 Amended requirements
+
+- **FR-19.47**: the sentence "from the same key source Mumcord already uses for global hotkeys and push-to-talk" is replaced by FR-19.104; "Not available on this system" is no longer shown (FR-19.108).
+- **AC-19.25** is covered by AC-19.60 to AC-19.62.
+- **Section 3, table row "Keyboard"**: "Being told about every key press and release while Mumcord runs" now means the key presses and releases in Mumcord's main window outside text fields (FR-19.105).
+- **Section 11.2, manual checklist item 8**: keyboard events arrive on Windows and macOS while the Mumcord window is in front, with no system permission asked for.
+
+### 17.6 Open questions (defaults are what building starts on)
+
+- **QK1 – System-wide keys (option 3)?** Default: **no**; only if a concrete, widely used plugin needs it.
+- **QK2 – Deliver keys typed into Mumcord's chat, as upstream does?** Default: **no**; no keys while any Mumcord text field has the focus (FR-19.105).
+- **QK3 – Keys from other Mumcord windows (pop-outs)?** Default: **no**; main window only (FR-19.104).

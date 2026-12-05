@@ -1,0 +1,43 @@
+{
+  "installTitle": "Setja upp {{plugin}}?",
+  "updateTitle": "Uppfæra {{plugin}} í {{version}}?",
+  "asks": "{{plugin}} biður um þetta. Valfrjálsu atriðin er hægt að slökkva á núna eða síðar.",
+  "asksShort": "Þessi viðbót biður um:",
+  "scoreCountsOptional": "Einkunnin telur allar heimildir sem viðbótin getur beðið um, líka valfrjálsar.",
+  "required": "Nauðsynlegt",
+  "optional": "Valfrjálst",
+  "runsCode": "Keyrir kóða eftir {{author}}. Mumcord hefur ekki yfirfarið hann.",
+  "sealedFrame": "Hún getur ekki séð Mumcord, skrárnar þínar, hljóðnema, myndavél eða klippispjald. Sýnd aðeins í: {{places}}.",
+  "ownCodeAndWebsites": "Þessi viðbót kemur með eigin kóða og á samskipti við vefsíður.",
+  "trustRepository": "{{repository}} er safn sem þú bættir við. Settu hana aðeins upp ef þú treystir því.",
+  "understand": "Ég skil",
+  "trustAuthor": "Ég skil áhættuna og treysti höfundi {{plugin}}",
+  "understandUpdate": "Ég skil að áhættan jókst og treysti samt höfundinum",
+  "changeLater": "Breyttu síðar í Stillingar → Viðbætur.",
+  "cancel": "Hætta við",
+  "notNow": "Ekki núna",
+  "install": "Setja upp",
+  "installAnyway": "Setja upp samt",
+  "updateAnyway": "Uppfæra samt",
+  "highRiskTitle": "Þetta er áhættusöm viðbót",
+  "highRiskText": "Hún getur opnað eigin vefsíður og átt samskipti við {{count}} vefsíður sem þú getur ekki athugað. Mumcord sér ekki hvað þessar vefsíður senda viðbótinni eða hvað viðbótin sendir þeim. Hún var gefin út af einhverjum sem er nýr á þessari tölvu. Settu hana aðeins upp ef þú þekkir og treystir höfundinum.",
+  "highRiskWouldBecome": "Þessi uppfærsla myndi gera viðbótina áhættusama",
+  "highRiskNotAutomatic": "Hún verður ekki sett upp sjálfkrafa. Ef þú heldur þig við {{version}} helst núverandi einkunn; þú getur fest útgáfuna í Uppsett.",
+  "sameAuthorKey": "sami höfundarlykill",
+  "places": {
+    "stage": "miðlasvæði",
+    "side-panel": "hliðarspjald",
+    "dialog": "gluggi",
+    "panel": "Viðbótastika"
+  },
+  "highRiskParts": {
+    "webPagesAndWebsites_one": "Hún getur opnað eigin vefsíður og átt samskipti við {{count}} vefsíðu sem þú getur ekki athugað.",
+    "webPagesAndWebsites_other": "Hún getur opnað eigin vefsíður og átt samskipti við {{count}} vefsíður sem þú getur ekki athugað.",
+    "websites_one": "Hún getur átt samskipti við {{count}} vefsíðu sem þú getur ekki athugað.",
+    "websites_other": "Hún getur átt samskipti við {{count}} vefsíður sem þú getur ekki athugað.",
+    "webPages": "Hún getur opnað eigin vefsíður.",
+    "cantSee": "Mumcord sér ekki hvað þessar vefsíður senda viðbótinni eða hvað viðbótin sendir þeim.",
+    "newAuthor": "Hún var gefin út af einhverjum sem er nýr á þessari tölvu.",
+    "trust": "Settu hana aðeins upp ef þú þekkir og treystir höfundinum."
+  }
+}

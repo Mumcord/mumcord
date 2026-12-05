@@ -223,7 +223,6 @@ export function createMockMumblePlugins(options: {
     list: () => ({
       allowed: options.allowed(),
       disabledForRun,
-      keyboardAvailable: false,
       // While Mumble plugins are stopped nothing runs; the switches keep their positions.
       plugins: plugins.map((p) =>
         stopped() && (p.status === "running" || p.status === "starting")

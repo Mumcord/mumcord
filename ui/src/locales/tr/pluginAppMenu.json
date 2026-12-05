@@ -1,0 +1,9 @@
+{
+  "pluginsGroup": "Eklentiler",
+  "moreItems": "Diğer eklentiler",
+  "subline": "{{plugin}} · Resmî değil",
+  "sublineOfficial": "{{plugin}}",
+  "footer": "Eklenti öğeleri her zaman eklentinin adını gösterir. Bunları Ayarlar → Eklentiler bölümünden yönet.",
+  "paletteItem": "{{plugin}}: {{label}}",
+  "disabledRestarting": "Bir sorundan sonra yeniden başlatılıyor, birazdan tekrar dene"
+}

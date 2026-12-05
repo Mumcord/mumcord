@@ -1,0 +1,23 @@
+{
+  "title": "Podaci dodataka preko releja",
+  "switchLabel": "Dozvoli dodacima da koriste relej servera",
+  "switchText": "Dodaci kojima to dozvoliš mogu brže slati veće podatke (poteze u igri, crteže) preko releja zajednice servera. Šifrovano s kraja na kraj: relej ih ne može pročitati. Bez releja koriste sporiju Mumble vezu.",
+  "servers": "Tvoji serveri",
+  "serverAllows": "{{server}} · relej dozvoljava podatke dodataka",
+  "serverAllowsRate": "do {{rate}} kbit/s po dodatku",
+  "serverDenies": "{{server}} · relej ne dozvoljava podatke dodataka",
+  "serverNone": "{{server}} · nema releja",
+  "mumbleOnly": "Samo Mumble veza",
+  "plugins": "Dodaci kojima je to dozvoljeno",
+  "pluginUsed": "Nezvanično · {{size}} u ovoj sesiji",
+  "pluginUsedOfficial": "Zvanično · {{size}} u ovoj sesiji",
+  "mayUse": "{{plugin}} smije koristiti relej",
+  "officialNone": "Zvanično · ne traži podatke preko releja",
+  "noPlugins": "Nijedan dodatak ne traži podatke preko releja.",
+  "sounds": {
+    "title": "Zvukovi dodataka",
+    "volume": "Jačina zvukova dodataka",
+    "mute": "Utišaj zvukove dodataka",
+    "text": "Kratki zvukovi koji dolaze s dodacima. Jačina i utišavanje važe za sve dodatke."
+  }
+}

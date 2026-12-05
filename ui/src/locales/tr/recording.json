@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "Kaydı başlat",
+    "startWithKey": "Kaydı başlat ({{key}})"
+  },
+  "menu": {
+    "start": "Kaydı başlat…",
+    "startHint": "Karışık dosya veya kişi başına bir dosya",
+    "stop": "Kaydı durdur"
+  },
+  "notInVoice": "Kayıt yapmak için bir ses kanalına katıl.",
+  "notAllowed": "Bu sunucu kayda izin vermiyor.",
+  "lowSpace": "Kayıt klasöründe yeterli boş alan yok.",
+  "folderError": "Kayıt klasörü kullanılamıyor: {{reason}}",
+  "alreadyRecording": "Zaten bir kayıt sürüyor.",
+  "strip": {
+    "label": "Kaydediliyor",
+    "stop": "Durdur",
+    "slowDisk": "Bazı sesler kaydedilemedi: sürücü çok yavaş.",
+    "reconnecting": "Yeniden bağlanıyor…",
+    "tooManyPeople": "Çok fazla kişi var: yalnızca ilk 32 kişi ayrı kaydedilir."
+  },
+  "dialog": {
+    "title": "Bu görüşmeyi kaydet",
+    "subtitle": "Kayıt yalnızca bu bilgisayara kaydedilir. Hiçbir şey karşıya yüklenmez.",
+    "formatAndFolder": "Biçim ve klasör",
+    "visibility": "Sen kayıt yaparken bu sunucudaki herkes adının yanında bir REC işareti görür. Diğerlerine haber ver ve yasanın gerektirdiği yerlerde onaylarını iste.",
+    "cancel": "İptal",
+    "start": "Kaydı başlat"
+  },
+  "mode": {
+    "label": "Kayıt modu",
+    "mixed": "Karışık dosya",
+    "mixedHint": "Herkes tek dosyada, normal bir görüşme kaydı gibi",
+    "perPerson": "Kişi başına bir dosya",
+    "perPersonHint": "Ayrı kanallar, podcast düzenlemek için iyi"
+  },
+  "format": {
+    "label": "Biçim",
+    "opus": "Opus (küçük)",
+    "wav": "WAV (kayıpsız, büyük)"
+  },
+  "size": {
+    "mixed": "Saatte yaklaşık {{mb}} MB.",
+    "perPerson": "Her kişi için saatte yaklaşık {{mb}} MB."
+  },
+  "folder": {
+    "label": "Klasör",
+    "browse": "Göz at…",
+    "choose": "Kayıt klasörünü seç",
+    "useDefault": "Varsayılan klasörü kullan"
+  },
+  "notice": {
+    "title": "İlk kaydından önce",
+    "local": "Kayıtlar yalnızca bu bilgisayara kaydedilir ve asla karşıya yüklenmez.",
+    "visible": "Sen kayıt yaparken bu sunucudaki herkes adının yanında bir REC işareti görür.",
+    "consent": "Birçok ülkede kaydettiğin kişilerin onayı gerekir ve bir kaydı paylaşmanın da kendi kuralları olabilir. Mumcord senin için neyin geçerli olduğunu söyleyemez. Emin değilsen başlamadan önce herkese sor.",
+    "confirm": "Anlıyorum"
+  },
+  "saved": {
+    "title": "Kayıt kaydedildi",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "WAV dosyaları 3,9 GB'ta bölündüğü için {{count}} parça halinde kaydedildi.",
+    "people": "Kaydedilen dosyalar: {{count}}, kişi başına bir tane.",
+    "lowSpace": "Sürücü neredeyse dolu olduğu için kayıt durdu. Kayıt kaydedildi.",
+    "writeError": "Kayıt durdu: {{reason}}. Şimdiye kadar kaydedilen kısım klasörde.",
+    "serverRefused": "Sunucu kayda izin vermiyor. Şimdiye kadarki kayıt kaydedildi.",
+    "openFolder": "Klasörü aç",
+    "dismiss": "Kapat"
+  },
+  "repaired": {
+    "title": "Kayıt onarıldı",
+    "text": "{{date}} tarihli bir kayıt yarıda kesilmişti ve onarıldı."
+  },
+  "failed": {
+    "title": "Kayıt başlatılmadı"
+  },
+  "announce": {
+    "started": "Kayıt başladı",
+    "stopped": "Kayıt durdu. Şuraya kaydedildi: {{folder}}."
+  }
+}

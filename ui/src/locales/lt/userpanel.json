@@ -154,6 +154,7 @@
     "short": "Netrukdyti"
   },
   "dismissError": "Paslėpti",
+  "mumblePluginKeys": "Mumble papildiniai gauna jūsų klavišų paspaudimus: {{names}}",
   "editor": {
     "toolbar": "Formatavimas",
     "bold": "Paryškintas",

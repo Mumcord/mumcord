@@ -1,0 +1,9 @@
+{
+  "pluginsGroup": "插件",
+  "moreItems": "更多插件",
+  "subline": "{{plugin}} · 非官方",
+  "sublineOfficial": "{{plugin}}",
+  "footer": "插件項目一律顯示插件名稱。可在「設定 → 插件」中管理。",
+  "paletteItem": "{{plugin}}：{{label}}",
+  "disabledRestarting": "發生問題後正在重新啟動，請稍後再試"
+}

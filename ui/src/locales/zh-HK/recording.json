@@ -1,0 +1,83 @@
+{
+  "rec": "REC",
+  "button": {
+    "start": "開始錄製",
+    "startWithKey": "開始錄製（{{key}}）"
+  },
+  "menu": {
+    "start": "開始錄製…",
+    "startHint": "混合檔案或每人一個檔案",
+    "stop": "停止錄製"
+  },
+  "notInVoice": "請加入語音頻道以進行錄製。",
+  "notAllowed": "此伺服器不允許錄製。",
+  "lowSpace": "錄製資料夾的可用空間不足。",
+  "folderError": "無法使用錄製資料夾：{{reason}}",
+  "alreadyRecording": "錄製已在進行中。",
+  "strip": {
+    "label": "錄製中",
+    "stop": "停止",
+    "slowDisk": "部分音訊無法儲存：磁碟速度太慢。",
+    "reconnecting": "重新連接中…",
+    "tooManyPeople": "人數太多：只會分開錄製首 32 人。"
+  },
+  "dialog": {
+    "title": "錄製此通話",
+    "subtitle": "錄製檔只會儲存在此電腦上，不會上載任何內容。",
+    "formatAndFolder": "格式和資料夾",
+    "visibility": "你錄製期間，此伺服器上的所有人都會在你的名稱旁看到 REC 標記。請告知其他人，並在法律要求時徵求他們的同意。",
+    "cancel": "取消",
+    "start": "開始錄製"
+  },
+  "mode": {
+    "label": "錄製模式",
+    "mixed": "混合檔案",
+    "mixedHint": "所有人在同一個檔案中，就像一般的通話錄音",
+    "perPerson": "每人一個檔案",
+    "perPersonHint": "獨立音軌，適合剪輯 Podcast"
+  },
+  "format": {
+    "label": "格式",
+    "opus": "Opus（細小）",
+    "wav": "WAV（無損，龐大）"
+  },
+  "size": {
+    "mixed": "每小時約 {{mb}} MB。",
+    "perPerson": "每人每小時約 {{mb}} MB。"
+  },
+  "folder": {
+    "label": "資料夾",
+    "browse": "瀏覽…",
+    "choose": "選擇錄製資料夾",
+    "useDefault": "使用預設資料夾"
+  },
+  "notice": {
+    "title": "首次錄製之前",
+    "local": "錄製檔只會儲存在此電腦上，永遠不會上載。",
+    "visible": "你錄製期間，此伺服器上的所有人都會在你的名稱旁看到 REC 標記。",
+    "consent": "在許多國家及地區，你需要取得被錄製者的同意，而分享錄製檔亦可能受相關規則約束。Mumcord 無法告訴你哪些規則適用於你。如有疑問，請在開始前先詢問所有人。",
+    "confirm": "我明白"
+  },
+  "saved": {
+    "title": "錄製檔已儲存",
+    "summary": "{{channel}} · {{duration}} · {{size}}",
+    "parts": "已分成 {{count}} 個部分儲存，因為 WAV 檔案會在 3.9 GB 時分割。",
+    "people": "已儲存的檔案：{{count}} 個，每人一個。",
+    "lowSpace": "由於磁碟快將用盡，錄製已停止。錄製檔已儲存。",
+    "writeError": "錄製已停止：{{reason}}。目前已錄製的部分已存放在資料夾中。",
+    "serverRefused": "伺服器不允許錄製。目前已錄製的內容已儲存。",
+    "openFolder": "開啟資料夾",
+    "dismiss": "關閉"
+  },
+  "repaired": {
+    "title": "錄製檔已修復",
+    "text": "{{date}} 的一個錄製檔曾經中斷，現已修復。"
+  },
+  "failed": {
+    "title": "未開始錄製"
+  },
+  "announce": {
+    "started": "已開始錄製",
+    "stopped": "已停止錄製。已儲存至 {{folder}}。"
+  }
+}

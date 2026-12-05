@@ -1,0 +1,48 @@
+{
+  "tab": {
+    "tabsLabel": "Dálkur meðlima",
+    "members": "Meðlimir",
+    "activity": "Virkni"
+  },
+  "you": "Þú",
+  "selfName": "þitt",
+  "someone": "einhver",
+  "verb": {
+    "connected": "tengdist",
+    "disconnected": "aftengdist",
+    "moved": "skipti um rás",
+    "screenShareStarted": "hóf skjádeilingu",
+    "screenShareStopped": "hætti skjádeilingu",
+    "watchPartyStarted": "hóf sameiginlegt áhorf",
+    "watchPartyStopped": "hætti sameiginlegu áhorfi",
+    "pluginActivityStarted": "ræsti {{plugin}}",
+    "pluginActivityStopped": "stöðvaði {{plugin}}",
+    "pluginEvent": "„{{text}}“",
+    "kicked": "var sparkað út",
+    "banned": "var bannaður",
+    "kickedBy": "var sparkað út af {{name}}",
+    "bannedBy": "var bannaður af {{name}}"
+  },
+  "channel": "# {{channel}}",
+  "plugin": "viðbót",
+  "live": "í beinni",
+  "watch": "Horfa",
+  "join": "Ganga í",
+  "today": "Í dag",
+  "yesterday": "Í gær",
+  "empty": "Engin virkni enn.",
+  "rowLabel": {
+    "screenShare": "{{action}} skjádeilingu {{name}}",
+    "watchParty": "{{action}} sameiginlegu áhorfi {{name}}",
+    "pluginActivity": "{{action}} {{plugin}} hjá {{name}}",
+    "pluginEvent": "{{action}} {{plugin}}"
+  },
+  "joinPartyFailed": "Ekki tókst að ganga í sameiginlega áhorfið.",
+  "joinActivityFailed": "Ekki tókst að ganga í virkni viðbótarinnar.",
+  "earlier": "Áður",
+  "earlierLabel": "Áður, frá því fyrir þessa lotu",
+  "notice": {
+    "body": "{{name}} {{action}}",
+    "bodyInChannel": "{{name}} {{action}} í #{{channel}}"
+  }
+}

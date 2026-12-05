@@ -1,0 +1,132 @@
+{
+  "close": {
+    "title": "最小化至系統匣還是結束？",
+    "description": "你仍然已連接。最小化後，Mumcord 會讓你留在語音中，並保持在系統匣內。",
+    "remember": "記住我的選擇",
+    "minimize": "最小化至系統匣",
+    "quit": "結束",
+    "failed": "操作未能完成。請再試一次。",
+    "descriptionServers": "你仍然連接至 {{count}} 個伺服器。最小化後，Mumcord 會讓你留在語音中，並保持在系統匣內。"
+  },
+  "windowOverlay": {
+    "title": "視窗覆蓋層已移除",
+    "description": "浮動覆蓋層視窗已移除。遊戲內覆蓋層會改為在你的遊戲中顯示誰正在說話。你可以在覆蓋層設定中開啟。",
+    "dismiss": "知道了",
+    "openSettings": "開啟覆蓋層設定"
+  },
+  "audioDevice": {
+    "title": "請重新選擇你的音訊裝置",
+    "description": "Mumcord 現在會分別列出你音訊裝置的每個輸入和輸出。你已儲存的裝置無法與其中任何一個配對，因此暫時使用系統預設裝置。你可以在音訊設定中選擇裝置。",
+    "dismiss": "知道了",
+    "openSettings": "開啟音訊設定"
+  },
+  "appImageMenu": {
+    "title": "將 Mumcord 加至應用程式選單？",
+    "description": "這會將 Mumcord 放入你的應用程式選單。這可讓圖示和 Push-to-talk 在 Wayland 上正常運作，並讓 mumble:// 連結開啟 Mumcord。你可以稍後在「設定」中更改。",
+    "no": "否",
+    "yes": "是",
+    "failed": "操作未能完成。請再試一次。"
+  },
+  "updateCheck": {
+    "title": "檢查新版本？",
+    "description": "Mumcord 可以定期詢問 GitHub 是否有較新版本，並通知你。未經你同意，不會下載或安裝任何內容，而除了請求本身以及應用程式名稱和版本外，不會傳送任何資料。你可以稍後在「設定」中更改。",
+    "companions": "在你管理的伺服器上，Mumcord 亦會檢查 Mumbot 和 Mumpeer 的新版本。",
+    "no": "否",
+    "yes": "是",
+    "failed": "操作未能完成。請再試一次。"
+  },
+  "companionNotice": {
+    "titleOne": "「{{server}}」上的 {{product}} 有可用的更新",
+    "titleMany": "「{{server}}」有可用的更新",
+    "titleSecurityOne": "「{{server}}」上的 {{product}} 有可用的安全更新",
+    "titleSecurityMany": "「{{server}}」有可用的安全更新",
+    "line": "正在運行 {{product}} {{running}}。{{latest}} 已推出。",
+    "lineSecurity": "正在運行 {{product}} {{running}}。{{latest}} 修正了一個安全問題。",
+    "reason": "你會看到此訊息，是因為你可以管理此伺服器。",
+    "dismiss": "關閉"
+  },
+  "directConsent": {
+    "title": "允許直接連線？",
+    "description": "直接連線速度較快，但對方可以看到你的 IP 地址。Mumcord 會使用直接連線與其他 Mumcord 用戶傳送原尺寸圖片和分享螢幕，並可能為此在你的路由器上開啟連接埠。如果你選擇否，圖片仍會經由伺服器傳送，但螢幕分享將無法使用。你可以稍後在「設定 → 私隱」中更改。如果此伺服器提供中繼站，Mumcord 可以改用中繼站；這樣對方便不會看到你的 IP 地址。",
+    "no": "否",
+    "yes": "是",
+    "failed": "操作未能完成。請再試一次。"
+  },
+  "updater": {
+    "stable": "穩定版",
+    "releaseCandidate": "候選版本",
+    "prereleaseNote": "這是預先發佈版本，可能包含錯誤。在「設定」中切換至「穩定版」頻道，即可只取得正式版本。",
+    "available": {
+      "title": "有可用的更新",
+      "subtitle": "Mumcord {{version}} 已可下載。你目前使用 {{current}}。",
+      "subtitleManual": "Mumcord {{version}} 已推出。你目前使用 {{current}}。",
+      "whatsNew": "自 {{current}} 以來的新功能",
+      "trust": "只會經 HTTPS 從 github.com 下載，並會在安裝前核對其簽署和校驗碼。",
+      "skip": "略過此版本",
+      "later": "稍後提醒我",
+      "download": "下載並安裝",
+      "openReleasePage": "開啟發佈頁面",
+      "manual": "請從發佈頁面下載新版本。",
+      "manualPackage": "請從發佈頁面下載套件，然後使用以下指令安裝：",
+      "manualAur": "請使用你的 AUR 輔助工具更新：",
+      "manualRepo": "Mumcord 來自其套件存放庫。請使用你的套件管理員更新："
+    },
+    "tags": {
+      "added": "新增",
+      "changed": "變更",
+      "fixed": "修正",
+      "removed": "移除"
+    },
+    "noNotes": "此版本沒有說明。",
+    "steps": {
+      "download": "下載",
+      "verify": "核對簽署和校驗碼",
+      "install": "安裝",
+      "done": "已完成",
+      "current": "進行中",
+      "pending": "尚未開始"
+    },
+    "progress": {
+      "title": "正在下載 Mumcord {{version}}",
+      "subtitle": "在此期間你可以繼續使用 Mumcord。",
+      "label": "更新進度",
+      "unknown": "暫時未知大小",
+      "size": "{{received}} / {{total}} MB",
+      "received": "{{received}} MB",
+      "secondsLeft_other": "約剩 {{count}} 秒",
+      "minutesLeft_other": "約剩 {{count}} 分鐘",
+      "cancel": "取消"
+    },
+    "ready": {
+      "title": "Mumcord {{version}} 已準備就緒",
+      "subtitle": "重新啟動以完成更新。",
+      "verified": "已核實",
+      "downloaded": "已下載",
+      "checked": "簽署和校驗碼已核實",
+      "installed": "已安裝",
+      "installsOnRestart": "會在 Mumcord 重新啟動時安裝",
+      "connected_other": "你已連接至 {{count}} 個伺服器。重新啟動後，Mumcord 會重新連接並重新加入你的頻道。",
+      "later": "稍後",
+      "restart": "重新啟動以更新",
+      "announce": "Mumcord {{version}} 已準備就緒。重新啟動以更新。"
+    },
+    "failed": {
+      "title": "更新未能完成",
+      "subtitle": "未有安裝 Mumcord {{version}}。你目前的版本仍可繼續使用。",
+      "network": "Mumcord 無法連接 GitHub。請檢查你的互聯網連線，然後再試一次。",
+      "manifest": "GitHub 上的更新資料不完整或已損壞，因此沒有安裝任何內容。",
+      "signature": "下載內容的簽署不符，因此已捨棄下載內容。",
+      "checksum": "下載內容與其校驗碼不符，因此已捨棄下載內容。",
+      "install": "安裝更新失敗。你已安裝的版本沒有變更。",
+      "retry": "重試",
+      "close": "關閉"
+    },
+    "actionFailed": "操作未能完成。請再試一次。",
+    "toast": {
+      "title": "Mumcord {{version}} 已準備就緒",
+      "body": "重新啟動以更新。",
+      "restart": "重新啟動",
+      "later": "稍後"
+    }
+  }
+}

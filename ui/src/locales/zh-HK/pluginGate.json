@@ -1,0 +1,41 @@
+{
+  "installTitle": "安裝 {{plugin}}？",
+  "updateTitle": "將 {{plugin}} 更新至 {{version}}？",
+  "asks": "{{plugin}} 要求以下權限。選用權限可以現在或稍後關閉。",
+  "asksShort": "此插件要求：",
+  "scoreCountsOptional": "評分會計算插件可能要求的所有權限，包括選用權限。",
+  "required": "必要",
+  "optional": "選用",
+  "runsCode": "執行由 {{author}} 編寫的程式碼。Mumcord 未有審查。",
+  "sealedFrame": "它無法看到 Mumcord、你的檔案、麥克風、鏡頭或剪貼簿。只會在以下位置顯示：{{places}}。",
+  "ownCodeAndWebsites": "此插件帶有自己的程式碼，並會與網站通訊。",
+  "trustRepository": "{{repository}} 是你加入的存放庫。請只在你信任對方時才安裝。",
+  "understand": "我明白",
+  "trustAuthor": "我明白當中的風險，並信任 {{plugin}} 的作者",
+  "understandUpdate": "我明白風險已增加，但仍然信任作者",
+  "changeLater": "稍後可在「設定 → 插件」中更改。",
+  "cancel": "取消",
+  "notNow": "暫時不要",
+  "install": "安裝",
+  "installAnyway": "仍然安裝",
+  "updateAnyway": "仍然更新",
+  "highRiskTitle": "這是高風險插件",
+  "highRiskText": "它可以開啟自己的網頁，並與 {{count}} 個你無法檢查的網站通訊。Mumcord 無法看到這些網站向插件傳送甚麼，亦無法看到插件向它們傳送甚麼。發佈者對此電腦而言是新來源。請只在你認識並信任其作者時才安裝。",
+  "highRiskWouldBecome": "此更新會令插件成為高風險插件",
+  "highRiskNotAutomatic": "它不會自動安裝。保持在 {{version}} 可維持目前的評分；你可以在「已安裝」中固定版本。",
+  "sameAuthorKey": "相同的作者金鑰",
+  "places": {
+    "stage": "媒體區",
+    "side-panel": "側邊面板",
+    "dialog": "對話框",
+    "panel": "插件列"
+  },
+  "highRiskParts": {
+    "webPagesAndWebsites_other": "它可以開啟自己的網頁，並與 {{count}} 個你無法檢查的網站通訊。",
+    "websites_other": "它可以與 {{count}} 個你無法檢查的網站通訊。",
+    "webPages": "它可以開啟自己的網頁。",
+    "cantSee": "Mumcord 無法看到這些網站向插件傳送甚麼，亦無法看到插件向它們傳送甚麼。",
+    "newAuthor": "發佈者對此電腦而言是新來源。",
+    "trust": "請只在你認識並信任其作者時才安裝。"
+  }
+}

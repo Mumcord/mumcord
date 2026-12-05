@@ -1,0 +1,47 @@
+{
+  "follow": "追蹤",
+  "unsupported": "追蹤頻道需要伺服器執行 1.4 或更新版本。",
+  "unread_other": "{{count}} 則未讀訊息",
+  "errors": {
+    "denied": "伺服器不允許你追蹤此頻道。",
+    "limit": "你無法在此伺服器上追蹤更多頻道。請先取消追蹤另一個頻道。",
+    "tooOld": "此伺服器版本太舊，無法追蹤頻道（需要 1.4 或更新版本）。",
+    "notConnected": "你尚未連線到伺服器。",
+    "generic": "無法追蹤此頻道。請再試一次。"
+  },
+  "dm": { "unknown": "不明人士" },
+  "notify": {
+    "channel": "{{name}} 在 {{channel}}：{{text}}",
+    "private": "{{name}}（私人）：{{text}}",
+    "more_other": "還有 {{count}} 則新訊息",
+    "channelOn": "{{name}} 在 {{server}} 的 {{channel}}：{{text}}",
+    "privateOn": "{{name}}（私人，{{server}}）：{{text}}"
+  },
+  "history": {
+    "clear": "清除記錄",
+    "title": "要清除記錄嗎？",
+    "body": "這會從這台電腦永久刪除此對話已儲存的訊息。其他人會保留他們的副本。他們的副本不會同步回這台電腦。",
+    "confirm": "清除記錄",
+    "cancel": "取消",
+    "failed": "無法清除記錄。請再試一次。"
+  },
+  "star": { "follow": "追蹤 {{channel}}", "unfollow": "取消追蹤 {{channel}}" },
+  "all": {
+    "menu": "{{server}} 的伺服器選項",
+    "menuLabel": "伺服器選項",
+    "follow": "追蹤所有頻道",
+    "unfollow": "取消追蹤所有頻道",
+    "working": "正在追蹤頻道…",
+    "followed_other": "已追蹤 {{count}} 個頻道。",
+    "skipped_other": "已略過 {{count}} 個：{{reasons}}。",
+    "limit": "已達上限",
+    "notAllowed": "不允許",
+    "noAnswer": "伺服器沒有回應",
+    "unfollowed": "已取消追蹤所有頻道。",
+    "failed": "無法追蹤所有頻道。請再試一次。",
+    "dismiss": "關閉",
+    "unfollowFailed": "無法取消追蹤所有頻道。請再試一次。"
+  },
+  "mention": "包含提及你的內容",
+  "header": { "follow": "追蹤頻道", "unfollow": "追蹤中，按一下即可取消追蹤" }
+}
