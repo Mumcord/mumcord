@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Security
+
+- Mumcord plugins run on wasmtime 51.0.1, which fixes 13 security problems in the plugin sandbox (RUSTSEC-2026-0633 to RUSTSEC-2026-0648). Among them a malicious plugin could crash Mumcord, read or corrupt memory outside its sandbox, or stall it despite the time limits. Only plugins you installed run in the sandbox, so this matters most for plugins from third-party repositories.
+
 ### Fixed
 
 - A screen share now fills the viewer in Fit mode when it is smaller than the viewer, for example a 720p share in full screen on a bigger monitor. It used to stay at its own size in the middle with black bars on all four sides; now it grows until it touches two opposite edges, so black bars only remain on one axis when the shapes differ. Fill and 1:1 are unchanged. Thanks to @timothysu for the fix
