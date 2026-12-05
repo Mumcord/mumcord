@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Security
+
+- Mumcord plugins run on wasmtime 51.0.1, which fixes 13 security problems in the plugin sandbox (RUSTSEC-2026-0633 to RUSTSEC-2026-0648). Among them a malicious plugin could crash Mumcord, read or corrupt memory outside its sandbox, or stall it despite the time limits. Only plugins you installed run in the sandbox, so this matters most for plugins from third-party repositories.
+
 ### Fixed
 
 - Messages that history sync showed twice in earlier versions are cleaned up once after the update. A copy from someone's history is removed only when it matches another copy of the same message from the same person within a few seconds, and each copy you keep stands in for at most one copy from each other person's history, so a message that was really sent twice keeps both copies. A copy that is tens of seconds off is removed only when that person's clock was wrong by the same amount on many messages. Messages you received yourself are never removed; link previews you hid and finished downloads move to the copy that stays. Thanks to @timothysu for the fix
