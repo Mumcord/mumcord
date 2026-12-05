@@ -5,6 +5,7 @@
 ### Fixed
 
 - Messages that history sync showed twice in earlier versions are cleaned up once after the update. Mumcord removes a copy from someone's history when the same message from the same person is already there within 30 seconds, and keeps the one you received yourself, or else the one the other person received live. Messages you received yourself are never removed, and a message someone really sent twice stays twice when it came that way. Thanks to @timothysu for the fix
+- "Stop watching" in the screen share viewer is readable again in light themes. It showed dark text on the dark bar over the picture, so it was nearly invisible, most of all in full screen; it now has light text in every theme like the other controls on the picture. Thanks to @timothysu for the fix
 
 ## [0.11.0] - 2026-12-03
 
