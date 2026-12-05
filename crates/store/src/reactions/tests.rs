@@ -262,6 +262,25 @@ fn deleting_a_message_erases_its_reactions_and_later_ones_see_the_deletion() {
     store
         .apply_reaction(server, &target, &s, 1, false)
         .expect("test step");
+    store
+        .log_change(
+            server,
+            &crate::LoggedChange {
+                seq: 0,
+                channel_key: "Lobby".into(),
+                kind: crate::ChangeKind::React {
+                    emoji: "👍".into(),
+                    added: true,
+                },
+                ref_key: target.ref_key,
+                sent_at: target.sent_at + 2_000,
+                at: 1,
+                by_cert: "bb".into(),
+                rev: 0,
+                quote_keys: Vec::new(),
+            },
+        )
+        .expect("test step");
     assert!(
         !store
             .reaction_target_deleted(server, &target)
@@ -272,11 +291,13 @@ fn deleting_a_message_erases_its_reactions_and_later_ones_see_the_deletion() {
             .apply_message_deletion(id, 50, &[])
             .expect("test step")
     );
-    let left: i64 = store
-        .conn
-        .query_row("SELECT COUNT(*) FROM chat_reaction", [], |r| r.get(0))
-        .expect("test step");
-    assert_eq!(left, 0);
+    for table in ["chat_reaction", "history_reaction_change"] {
+        let left: i64 = store
+            .conn
+            .query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| r.get(0))
+            .expect("test step");
+        assert_eq!(left, 0, "{table}");
+    }
     assert!(
         store
             .reaction_target_deleted(server, &target)
@@ -352,4 +373,44 @@ fn clearing_history_and_pruning_remove_reactions() {
         .clear_conversation_history(server, &lobby(), 5)
         .expect("test step");
     assert_eq!(count(&store), 0);
+}
+
+#[test]
+fn second_hand_reactors_and_last_names_are_found() {
+    let (_dir, store, server) = setup();
+    let (_, target) = message(&store, server, "hello", 10_000);
+    let mut passed_on = state("cert:bb", "👍", true, 1, ReactionSource::SecondHand);
+    passed_on.reactor_name = "Hearsay".into();
+    store
+        .apply_reaction(server, &target, &passed_on, 1, false)
+        .expect("test step");
+    let guest = state("name:G", "👍", true, 1, ReactionSource::FirstHand);
+    store
+        .apply_reaction(server, &target, &guest, 1, false)
+        .expect("test step");
+    assert_eq!(
+        store.second_hand_reactors(server).expect("test step"),
+        [("bb".to_owned(), "Lobby".to_owned())]
+    );
+    // A name only a holder reported is not taken; the author of a message is known.
+    assert_eq!(store.last_name_of(server, "bb").expect("test step"), None);
+    assert_eq!(
+        store
+            .last_name_of(server, "aa")
+            .expect("test step")
+            .as_deref(),
+        Some("Alice")
+    );
+    let mut own = state("cert:aa", "🎉", true, 2, ReactionSource::FirstHand);
+    own.reactor_name = "Alice now".into();
+    store
+        .apply_reaction(server, &target, &own, 2, false)
+        .expect("test step");
+    assert_eq!(
+        store
+            .last_name_of(server, "aa")
+            .expect("test step")
+            .as_deref(),
+        Some("Alice now")
+    );
 }

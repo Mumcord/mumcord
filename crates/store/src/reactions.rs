@@ -399,6 +399,38 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
+    /// The people with a second-hand reaction state in a channel, as `(certificate hash,
+    /// channel key)`: their own client is asked for its change log (FR-27.56).
+    pub fn second_hand_reactors(&self, server: ServerId) -> Result<Vec<(String, String)>> {
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT DISTINCT substr(reactor, 6), conversation_key FROM chat_reaction
+             WHERE server_id = ?1 AND source = 2 AND conversation_kind = 'channel'
+               AND reactor LIKE 'cert:%'",
+        )?;
+        let rows = stmt.query_map([server], |row| Ok((row.get(0)?, row.get(1)?)))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// The last name seen for the person with the certificate hash `cert`: on a reaction of
+    /// theirs, else on a message they wrote (FR-27.61).
+    pub fn last_name_of(&self, server: ServerId, cert: &str) -> Result<Option<String>> {
+        self.flush_pending()?;
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT name FROM (
+                     SELECT reactor_name AS name, at AS seen, 1 AS rank FROM chat_reaction
+                     WHERE server_id = ?1 AND reactor = 'cert:' || ?2 AND source <> 2
+                     UNION ALL
+                     SELECT sender_name, sent_at, 0 FROM chat_message
+                     WHERE server_id = ?1 AND sender_cert_hash = ?2)
+                 ORDER BY rank DESC, seen DESC LIMIT 1",
+                params![server, cert],
+                |row| row.get(0),
+            )
+            .optional()?)
+    }
+
     /// The own private reactions that wait for the partner `partner` (FR-27.52), changed
     /// since `since`.
     pub fn pending_partner_reactions(
@@ -491,8 +523,18 @@ impl Store {
     }
 }
 
-/// Erases the reactions of the message `id` inside the transaction that deletes it (FR-27.49).
+/// Erases the reactions of the message `id`, and their records in the own change log, inside
+/// the transaction that deletes it (FR-27.49).
 pub(crate) fn erase_message_reactions(tx: &Transaction<'_>, id: i64) -> Result<()> {
+    tx.execute(
+        "DELETE FROM history_reaction_change AS r WHERE EXISTS (
+             SELECT 1 FROM chat_message m
+             WHERE m.id = ?1 AND m.conversation_kind = 'channel' AND r.server_id = m.server_id
+               AND r.channel_key = m.conversation_key
+               AND r.ref_key = COALESCE(m.orig_ref_key, m.ref_key)
+               AND r.sent_at BETWEEN m.sent_at - ?2 AND m.sent_at + ?2)",
+        params![id, SKEW_MS],
+    )?;
     tx.execute(
         "DELETE FROM chat_reaction AS r WHERE EXISTS (
              SELECT 1 FROM chat_message m

@@ -1021,6 +1021,37 @@ const MIGRATIONS: &[Migration] = &[
             ",
         ),
     ),
+    // v44: the own change log for reactions (spec 27 FR-27.53, section 7): first-hand
+    // reactions in channels, one row per message, reactor and emoji. `seq` is drawn from the
+    // counter in `history_change_epoch`, so edits, deletions and reactions share one sequence.
+    // A table of its own because the `CHECK` on `history_change.kind` cannot be widened
+    // without rebuilding that table. `added` is the record's `on`.
+    additive(
+        r"
+    CREATE TABLE history_reaction_change (
+        seq         INTEGER PRIMARY KEY,
+        server_id   INTEGER NOT NULL REFERENCES saved_server (id) ON DELETE CASCADE,
+        channel_key TEXT    NOT NULL,
+        ref_key     BLOB    NOT NULL,
+        sent_at     INTEGER NOT NULL,
+        by_cert     TEXT    NOT NULL,
+        emoji       TEXT    NOT NULL,
+        added       INTEGER NOT NULL CHECK (added IN (0, 1)),
+        at          INTEGER NOT NULL
+    );
+    CREATE INDEX history_reaction_change_by_channel
+        ON history_reaction_change (server_id, channel_key, seq);
+    CREATE INDEX history_reaction_change_by_message
+        ON history_reaction_change (server_id, channel_key, ref_key, sent_at);
+    ",
+        Down::Sql(
+            r"
+            DROP INDEX history_reaction_change_by_message;
+            DROP INDEX history_reaction_change_by_channel;
+            DROP TABLE history_reaction_change;
+            ",
+        ),
+    ),
 ];
 
 /// The migration that creates `migration_down`. From here on every migration stores its down
