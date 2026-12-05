@@ -444,6 +444,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::mumble_plugins::mumble_plugins_remove,
             commands::mumble_plugins::mumble_plugins_set_enabled,
             commands::mumble_plugins::mumble_plugins_set_permission,
+            commands::mumble_plugins::mumble_plugins_key_event,
             commands::mumble_plugins::mumble_plugins_select_server,
             commands::ingame_overlay::ingame_overlay_state,
             commands::ingame_overlay::ingame_overlay_set_mode,

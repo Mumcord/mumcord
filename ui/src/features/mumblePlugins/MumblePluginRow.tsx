@@ -11,8 +11,6 @@ interface MumblePluginRowProps {
   plugin: MumblePlugin;
   /** Nothing can be started: the global switch is off or this run has Mumble plugins stopped. */
   stopped: boolean;
-  /** Mumcord can tell plugins about key presses on this system (FR-19.47). */
-  keyboardAvailable: boolean;
   onSetEnabled: (enabled: boolean) => void;
   onSetPermission: (permission: MumblePluginPermissionKind, on: boolean) => void;
   onReview: () => void;
@@ -27,7 +25,6 @@ interface MumblePluginRowProps {
 export function MumblePluginRow({
   plugin,
   stopped,
-  keyboardAvailable,
   onSetEnabled,
   onSetPermission,
   onReview,
@@ -185,7 +182,6 @@ export function MumblePluginRow({
             </p>
             <MumblePluginPermissions
               plugin={plugin}
-              keyboardAvailable={keyboardAvailable}
               disabled={stopped}
               onChange={onSetPermission}
             />

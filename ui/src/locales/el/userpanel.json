@@ -154,6 +154,7 @@
     "short": "Μην ενοχλείτε"
   },
   "dismissError": "Παράβλεψη",
+  "mumblePluginKeys": "Τα πρόσθετα Mumble λαμβάνουν τα πατήματα πλήκτρων σας: {{names}}",
   "editor": {
     "toolbar": "Μορφοποίηση",
     "bold": "Έντονα",

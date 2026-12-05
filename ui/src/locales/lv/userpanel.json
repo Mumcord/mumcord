@@ -154,6 +154,7 @@
     "short": "Netraucēt"
   },
   "dismissError": "Aizvērt",
+  "mumblePluginKeys": "Mumble spraudņi saņem jūsu taustiņu nospiedienus: {{names}}",
   "editor": {
     "toolbar": "Formatēšana",
     "bold": "Treknraksts",
