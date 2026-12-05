@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Lower other applications while people talk (issue #866), like the official Mumble client's "attenuate other applications": music, games and browsers get quieter while someone in your voice channel talks and come back smoothly afterwards. The new card "Other applications" in Settings → Voice & Audio holds the switch (off by default), the lowered volume (30 % by default, the same slider as "Video sound"), "Also lower them while I talk" (off by default) and "Never lower these apps", a list you fill from the apps that make sound right now or by typing a name. People you muted and other channels do not count, and nothing is lowered while you are deafened. Mumcord only changes the per-app volume your system's volume mixer shows, never its own sound, your microphone or the master volume. If you change an app's volume yourself while it is lowered, Mumcord leaves it alone. Volumes come back when you leave the channel or quit, and if Mumcord crashes they are restored at the next start, also for an app that was closed while lowered. It works on Linux with PipeWire or PulseAudio and on Windows; macOS does not let one app change another app's volume, so the card says "Not available" there (and on FreeBSD).
+
 ### Security
 
 - Mumcord plugins run on wasmtime 51.0.1, which fixes 13 security problems in the plugin sandbox (RUSTSEC-2026-0633 to RUSTSEC-2026-0648). Among them a malicious plugin could crash Mumcord, read or corrupt memory outside its sandbox, or stall it despite the time limits. Only plugins you installed run in the sandbox, so this matters most for plugins from third-party repositories.
