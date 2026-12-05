@@ -2,7 +2,7 @@
 name = "mumcord-plugins"
 description = "Plugin host for Mumcord: sandboxed WebAssembly runtime, manifest and package handling"
 repository.workspace = true
-homepage = "https://github.com/Mumcord/mumcord"
+homepage.workspace = true
 documentation = "https://docs.rs/mumcord-plugins"
 readme = "README.md"
 keywords = ["mumcord", "mumble", "plugin", "wasmtime", "sandbox"]

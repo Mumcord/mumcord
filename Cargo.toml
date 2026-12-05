@@ -27,6 +27,7 @@ edition = "2024"
 rust-version = "1.97"
 license = "AGPL-3.0-only"
 repository = "https://github.com/Mumcord/mumcord"
+homepage = "https://mumcord.app"
 
 [workspace.dependencies]
 # The Mumble protocol (control channel, state, voice transport); it started as crates/protocol and

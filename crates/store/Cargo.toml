@@ -2,7 +2,7 @@
 name = "mumcord-store"
 description = "Local persistence for Mumble clients: SQLite database, identity certificates and OS secure storage for secrets"
 repository = "https://github.com/Mumcord/mumcord"
-homepage = "https://github.com/Mumcord/mumcord"
+homepage.workspace = true
 documentation = "https://docs.rs/mumcord-store"
 readme = "README.md"
 keywords = ["mumble", "sqlite", "keyring", "client-certificate", "voip"]

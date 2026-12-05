@@ -2,7 +2,7 @@
 name = "mumcord-codec"
 description = "Voice codec for Mumble clients and bots: Opus encoder and decoder, jitter buffer, mixer, bitrate control and processing chain, without audio devices"
 repository = "https://github.com/Mumcord/mumcord"
-homepage = "https://github.com/Mumcord/mumcord"
+homepage.workspace = true
 documentation = "https://docs.rs/mumcord-codec"
 readme = "README.md"
 keywords = ["mumble", "opus", "voip", "audio", "jitter-buffer"]
