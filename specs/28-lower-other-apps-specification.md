@@ -96,7 +96,7 @@ Settings → Voice & Audio gets a new card "Other applications" (speaker icon) i
 
 ### 5.2 Exclusions (mockup state 2; design question 2: inline)
 
-"Manage…" turns the card into "Never lower these apps" with a "Done" button that turns it back; focus moves to the heading and back to "Manage…" on Done. Sections:
+"Manage…" turns the card into "Never lower these apps" with a "Done" button that turns it back; focus moves to "Done" and back to "Manage…" on Done. Sections:
 
 - "Never lowered (N)": each entry with a letter avatar, the name, "playing sound" when it plays right now, and "Remove".
 - "Running now, making sound": the applications that have an audio stream right now and are not excluded, with "playing sound" when they are not paused, and "Add". Refreshed when the view opens and every 3 seconds while it is open.
@@ -109,6 +109,8 @@ Card title with a "Not available" badge, all controls disabled and the note in t
 ### 5.4 Differences from the mockup
 
 - The mockup's letter avatars are in brand colours per app; Mumcord picks the colour from the name (stable, no app icons are read from the system: icon lookup differs per platform and desktop and is not worth its risk here).
+- The switch descriptions sit behind the "?" next to each switch, as on every other settings card, instead of a line under the label.
+- The "Lowered volume" slider has its own label key, so the settings search and the change markers can tell it from the one of "Video sound".
 
 ### 5.5 Accessibility, theming and languages
 
