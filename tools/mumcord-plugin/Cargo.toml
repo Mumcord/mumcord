@@ -1,7 +1,7 @@
 [package]
 name = "mumcord-plugin"
 description = "Command-line tool for Mumcord plugin authors and repository maintainers"
-homepage = "https://github.com/Mumcord/mumcord"
+homepage.workspace = true
 documentation = "https://docs.rs/mumcord-plugin"
 readme = "README.md"
 keywords = ["mumcord", "mumble", "plugin", "wasm", "cli"]

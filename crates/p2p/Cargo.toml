@@ -2,7 +2,7 @@
 name = "mumcord-p2p"
 description = "Encrypted direct connections between Mumble clients: QUIC with certificate pinning, port mapping and signalling"
 repository = "https://github.com/Mumcord/mumcord"
-homepage = "https://github.com/Mumcord/mumcord"
+homepage.workspace = true
 documentation = "https://docs.rs/mumcord-p2p"
 readme = "README.md"
 keywords = ["mumble", "quic", "p2p", "nat", "voip"]
