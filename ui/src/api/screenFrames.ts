@@ -85,7 +85,7 @@ export function screenFrameChannel(onFrame: (frame: ScreenFrame) => void): Chann
   let lastPictureToken: bigint | null = null;
   channel.onmessage = (message) => {
     let credit: bigint | null = null;
-    // Only FreeBSD RGBA messages request credit. Other platforms retain their channel path.
+    // RGBA pictures request credit: the engine sends the next one only after this one is taken.
     if (message.byteLength >= HEADER_LEN) {
       const header = new DataView(message);
       if (header.getUint8(0) === KIND_RGBA && (header.getUint8(1) & FLAG_ACK_REQUIRED) !== 0) {
