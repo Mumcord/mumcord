@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- A picture sent on its own no longer shows up twice through history sync when one copy comes from the server's history bot. The bot keeps a message exactly as it arrived, while Mumcord keeps a cleaned-up copy; for a message with text only the words are compared, but a picture without text has no words, so the two copies looked different. Mumcord now compares the cleaned-up form of every copy it receives. Someone who already picked up such an extra copy holds the message once as seen live and once as passed on from someone else's history; their passed-on copy is now left out when it sits within a few seconds of the one they saw live, so it no longer spreads further. Thanks to @timothysu for the fix
 - "Stop watching" in the screen share viewer is readable again in light themes. It showed dark text on the dark bar over the picture, so it was nearly invisible, most of all in full screen; it now has light text in every theme like the other controls on the picture. Thanks to @timothysu for the fix
 
 ## [0.11.0] - 2026-12-03

@@ -14,7 +14,7 @@ use super::core::{Core, Env, ImageFetch, MAX_AGE_MS, RequestError};
 use super::hash::{Content, content_hash};
 use super::images::{self, ImageRef};
 use super::wire::{self, Packet, WireMessage};
-use crate::chat::ChatMessageView;
+use crate::chat::{ChatMessageView, sanitize_message_html};
 use crate::session::{EngineEvent, HistorySyncEnd};
 
 const START: UnixMillis = 1_700_000_000_000;
@@ -1915,6 +1915,46 @@ fn an_inline_copy_matches_a_copy_still_waiting_for_its_image() {
     net.node(2).events.clear();
     net.rejoin_lobby(2, 2000);
     assert!(net.synced(2).is_empty());
+    assert_eq!(net.stored(2, LOBBY).len(), 1);
+}
+
+/// Mumbot keeps a message's HTML as it arrived (`<img ... />` from Mumcord), while this client
+/// and its peers store it sanitized (`<img ...>`). An image-only message has no text to compare,
+/// so both copies must be compared sanitized.
+fn image_message_held_raw_and_sanitized(requester_has_it: bool) -> Net {
+    let mut net = Net::new(&[1, 2, 4]);
+    let png = noisy_png(6);
+    let sanitized = inline(&png);
+    let raw = format!(
+        "<img src=\"data:image/png;base64,{}\" />",
+        crate::people::base64(&png)
+    );
+    assert_eq!(sanitize_message_html(&raw), sanitized);
+    net.place(1, &[LOBBY]);
+    net.hold(1, LOBBY, 3, START - 60_000, &sanitized);
+    // Like Mumbot: offers no image references, so the body travels as held.
+    net.place(4, &[LOBBY]);
+    net.node(4).env.offer = false;
+    net.hold(4, LOBBY, 3, START - 59_850, &raw);
+    if requester_has_it {
+        net.node(1).env.sharing = false;
+        net.hold(2, LOBBY, 3, START - 59_900, &sanitized);
+    }
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    net
+}
+
+#[test]
+fn an_image_message_held_raw_matches_the_stored_sanitized_copy() {
+    let mut net = image_message_held_raw_and_sanitized(true);
+    assert!(net.synced(2).is_empty(), "no duplicate");
+    assert_eq!(net.stored(2, LOBBY).len(), 1);
+}
+
+#[test]
+fn an_image_message_held_raw_and_sanitized_by_two_holders_arrives_once() {
+    let mut net = image_message_held_raw_and_sanitized(false);
     assert_eq!(net.stored(2, LOBBY).len(), 1);
 }
 
