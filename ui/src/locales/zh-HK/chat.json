@@ -506,5 +506,51 @@
     "waitingMore": "等候朗讀 · 隊列中還有 {{number}} 則",
     "skipped": "已略過",
     "stopped": "已停止朗讀"
+  },
+  "emoji": {
+    "button": "表情符號",
+    "search": "搜尋表情符號",
+    "categoriesLabel": "表情符號類別",
+    "categories": {
+      "recent": "最近使用",
+      "smileys": "笑臉與情緒",
+      "people": "人物與身體",
+      "animals": "動物與大自然",
+      "food": "食物與飲品",
+      "activities": "活動",
+      "travel": "旅遊與地點",
+      "objects": "物件",
+      "symbols": "符號",
+      "flags": "旗幟"
+    },
+    "searchResults": "搜尋結果",
+    "noResults": "找不到表情符號",
+    "found": "找到的表情符號：{{count}}",
+    "skinTone": "膚色",
+    "noSkinTone": "無膚色",
+    "suggestHeading": "符合 {{query}} 的表情符號",
+    "suggestKeys": "↑↓ 選擇 · Tab 或 Enter 插入 · Esc 關閉"
+  },
+  "reactions": {
+    "react": "加入回應",
+    "quickRow": "快速回應",
+    "more": "更多回應",
+    "view": "查看回應",
+    "dialogTitle": "回應",
+    "you": "你",
+    "andMore": "以及另外 {{count}} 人",
+    "fromHistory": "部分回應來自 {{name}} 的歷史記錄。",
+    "fromHistoryMany": "部分回應來自 {{name}} 和其他人的歷史記錄。",
+    "notConnected": "你未連線。",
+    "messageFull": "此訊息已有 20 種不同的回應。",
+    "personFull": "每則訊息最多可以使用 10 種不同的回應。",
+    "chipAdd": "{{name}}：{{count}}。啟用以加入你的回應。",
+    "chipRemove": "{{name}}：{{count}}，包括你。啟用以移除你的回應。",
+    "group": "回應：{{list}}",
+    "showMore": "顯示更多回應（{{count}}）",
+    "showFewer": "收合",
+    "added": "已加入回應",
+    "removed": "已移除回應",
+    "failed": "無法儲存回應。"
   }
 }

@@ -16,6 +16,7 @@ mod channel_audio;
 mod channel_tokens;
 mod companion;
 mod db;
+mod emoji_usage;
 mod encoder_cache;
 mod error;
 mod favorites;
@@ -29,6 +30,7 @@ mod mumble_plugins;
 mod plugin_trust;
 mod plugins;
 mod pm_overview;
+mod reactions;
 mod ref_keys;
 mod relay_pin;
 mod search;
@@ -54,6 +56,7 @@ pub use channel_audio::{ChannelAudioProfile, SavedChannelAudio, resolve_channel_
 pub use channel_tokens::{ChannelToken, TokenChannel};
 pub use companion::{Companion, CompanionCache, CompanionRelease};
 pub use db::{DB_FILE_NAME, Rollback, Store, UnixMillis, check_schema, roll_back, rollback_plan};
+pub use emoji_usage::{EmojiUsage, EmojiUse, MAX_EMOJI_USAGE};
 pub use encoder_cache::{EncoderCache, EncoderEntry, SvtSelftest};
 pub use error::{Error, Result, SecretBackendError};
 pub use favorites::{GifFavorite, MAX_GIF_FAVORITES};
@@ -72,6 +75,10 @@ pub use plugins::{
     PluginRecord, PluginRepository, PluginSuggestion, PluginVisibility, REMOVED_DATA_RETENTION_MS,
 };
 pub use pm_overview::{MUTED_FOREVER, PmConversationPrefs, PrivateConversationSummary};
+pub use reactions::{
+    MAX_REACTION_EMOJI, MAX_REACTIONS_PER_PERSON, PendingReaction, REACTION_KEEP_MS,
+    ReactionOutcome, ReactionSource, ReactionState, ReactionTarget, StoredReaction,
+};
 pub use ref_keys::{PRIVATE_REF_PART, RefKeyFn};
 pub use relay_pin::RelayPin;
 pub use search::{SearchHit, SearchPage, SearchTextFn};

@@ -343,7 +343,7 @@
   color: var(--color-accent-text);
 }
 
-.chat-message__body img {
+.chat-message__body img:not(.emoji) {
   display: block;
   max-width: min(100%, 25rem);
   max-height: 20rem;
@@ -673,7 +673,8 @@
 
 /* While a picker or the Apps menu opens over the bar, the pill makes way for it: the menu would
    otherwise cut across it, and neither is about typing at that moment. */
-.chat-composer__bar:has(.gif-picker__popover, .chat-apps__menu) .chat-format {
+.chat-composer__bar:has(.gif-picker__popover, .emoji-button__popover, .chat-apps__menu)
+  .chat-format {
   display: none;
 }
 
@@ -1245,7 +1246,7 @@
 }
 
 /* Image viewer (FR-1.56) */
-.chat-message__body img {
+.chat-message__body img:not(.emoji) {
   cursor: zoom-in;
 }
 
@@ -2701,4 +2702,15 @@ a.message-card__title:hover {
 .chat-header__search[aria-pressed="true"] {
   background: var(--color-bg-hover);
   color: var(--color-accent-text);
+}
+
+/* Bundled emoji pictures in message text (spec 27 FR-27.21): the size of the surrounding text,
+ * aligned to it, and never a block image. */
+img.emoji {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  margin: 0 0.05em;
+  vertical-align: -0.3em;
+  cursor: text;
 }

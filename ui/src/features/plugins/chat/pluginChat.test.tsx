@@ -69,6 +69,7 @@ function message(id: string, body: string, own = false): ChatMessage {
     quoteKeys: [],
     pending: null,
     reported: null,
+    reactions: [],
     file: null,
   };
 }

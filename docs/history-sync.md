@@ -440,6 +440,10 @@ the deletion was author-verified; no text, no name. A synced message that matche
 on; remote search hits that match one are not shown. Markers go with the automatic deletion
 window, with "clear history" of their channel or server, and with the server.
 
+Since spec 27 the log also holds **reaction records** (`t: "react"`), see "Reactions in the
+changes list" below. They share the sequence `q` with edits and deletions, so one cursor covers
+all kinds.
+
 ## Change notices: edited and deleted messages (spec 21, phase A)
 
 A client that edits or deletes an own message tells the other Mumcord clients with a
@@ -534,6 +538,132 @@ when a session with that certificate says hello with `msgedit`, for up to 30 day
 change. It is sent once: a second device of the partner that is offline then keeps the
 original.
 
+## Reaction notices (spec 27, phase B)
+
+A client that reacts to a message, or takes its reaction back, tells the other Mumcord clients
+with a **reaction notice**. Code: `crates/engine/src/react/` (`wire.rs` the format, `send.rs`
+whom it goes to, `receive.rs` the checks). The transport, packet and slicing are exactly those of
+"Change notices" above, with these differences. This section is the contract for other
+implementations (mumbot, MB-27.5 and MB-27.6).
+
+- Data id `mumcord.react`; sent only to sessions whose hello announced the feature `react`
+  (the 17th name of the hello list). Receivers of a channel notice: the sessions that are in the
+  channel or listen to it. Receivers of a private notice: every session with the partner's
+  certificate. In both cases also the reactor's other sessions with the same certificate.
+  Never broadcast, never a chat text: the original Mumble client and older Mumcord versions see
+  nothing.
+- A sender sends at most 2 notices per second with a burst of 20 and queues the rest;
+  receivers enforce the same limit per sender (per certificate, or per session for a sender
+  without one) and drop and count the excess. A sender merges quick clicks on one reaction:
+  it sends the final state 1 s after the last click, and nothing if that is what it sent last.
+- The document (layout version `v` 1; same size checks and envelope as a change notice, at most
+  3072 bytes):
+
+| Entry | Type                       | Meaning                                                                                                                                |
+| ----- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `v`   | unsigned integer           | Layout version, `1`. A higher one is dropped                                                                                           |
+| `t`   | string                     | `"add"` or `"rm"`. Any other kind is dropped                                                                                           |
+| `c`   | string, at most 2048 bytes | Channel key as in FR-16.24. Absent for a private chat                                                                                  |
+| `m`   | set `{k, ts}`              | The message as **originally sent** (also after edits); for a private chat the conversation part of the key is the fixed text `private` |
+| `now` | unsigned integer           | The reactor's clock in Unix ms when the notice is sent                                                                                 |
+| `at`  | unsigned integer           | When the reaction was added or removed, Unix ms (reactor's clock)                                                                      |
+| `e`   | string, at most 64 bytes   | One emoji, UTF-8, in its fully-qualified form (`U+2764` alone becomes `U+2764 U+FE0F`)                                                 |
+
+Entries a receiver does not know are ignored. A document that fails any check is dropped as a
+whole.
+
+### What a receiver does
+
+1. **The reactor is the sender, never the document.** A notice names nobody; the reactor is the
+   session that sent it, identified by the certificate hash the server reports for it
+   (`cert:<hash>`), or for a guest without a certificate by its session. So a notice can only add
+   or remove the sender's own reaction. Notices from blocked senders are dropped before this.
+2. **Which message:** among the stored messages of that conversation with the key `m.k`, the one
+   whose send time is nearest to `m.ts` wins and must lie within 5 s (the same matching as for
+   change notices). A reaction for a message the receiver does not hold is stored and shown when
+   the message arrives, for example through history sync.
+3. **Limits:** an emoji that would be the 21st different one on a message, or the 11th of the
+   same person on a message, is ignored. A string that is not exactly one emoji is refused.
+4. **Deleted messages:** a notice for a message that is deleted, or that matches a deletion
+   marker, is dropped and never stored or passed on.
+5. **Same person on two devices:** the same certificate is the same person; reactions from either
+   device count as theirs. If both change the same reaction at once, the later `at` wins, and on a
+   tie "removed" wins.
+6. **Guests:** a guest's reactions are accepted only as live notices from the session itself,
+   stored with the guest's name, never written to the change log and never accepted second-hand.
+   A guest can only remove reactions made in the current connection. A guest has no private
+   reactions.
+7. Everything refused is counted (`Engine::reaction_refusals`) and nothing else: never shown, never
+   logged with emoji, references, names or certificate hashes.
+
+A reaction never notifies: no sound, no unread count, no badge, no activity-log entry, no read-aloud.
+
+**Private reactions for a partner who was away** (FR-27.52). Private chats are never synced. An own
+private reaction that reached nobody is remembered and sent once, as its final state, when a
+session with the partner's certificate that announced `react` says hello, for up to 30 days.
+
+## Reactions in the changes list (spec 27, phase C)
+
+Reactions of **channel** messages reach people who were offline through the same `changes` request
+as edits and deletions (FR-16.49). Private chats and guests never take part.
+
+### The change log
+
+- Every client writes **first-hand** reactions into its change log: its own, and those it received
+  as live notices from the reactor in channels it receives, whether or not it holds the message.
+  One record per message, reactor and emoji: a newer state replaces the older record and gets a
+  new sequence number `q`. The bot does the same (MB-27.5).
+- **Second-hand** reactions (learned from another holder's list) are never written to the log, so
+  a reaction is passed on by at most one holder after the reactor's own client. A bot never serves
+  them (MB-27.6) and uses them for nothing else.
+- Retention: a record "added" stays as long as the holder could keep the message; a record
+  "removed" stays 90 days. A deletion of the message erases its reaction records together with its
+  edit record, and a later reaction for it is dropped (deletion marker).
+
+### Record format
+
+In the `changes` answer a reaction is one more kind of record, with these entries:
+
+    {q: <sequence>, t: "react", m: {k, ts}, at: <ms>, by: <certificate hash of the reactor>,
+     e: <emoji>, on: <1 added, 0 removed>}
+
+`by` is the **reactor's** certificate hash (not an author's), `e` the fully-qualified emoji (at
+most 64 bytes), `on` `1` while the reaction is in place and `0` when it was taken back. `rev` and
+`b` are `null` and `qk` is empty.
+
+Holders list reaction records **only to requesters that announced the hello feature `react`**.
+When a list holds any, every record in it (of all kinds) also carries `e` and `on`, `null` where
+they do not apply; a list without reaction records keeps the layout older clients read, so older
+requesters never see the new kind. Access is that of `list` (sharing on, the requester may read
+the channel, channel messages only) and the records are limited to messages inside the time range
+the requester may read from that holder, because a reaction says something about a person and
+follows its message's visibility.
+
+### What a requester does
+
+- Records are taken with the `changes` requests a client already makes. A new device that never
+  synced reads the log from the start (`reset: true`) and so receives the reactions still in place.
+- A client also asks the reactor's own client for the reactions it holds second-hand, when that
+  person is present.
+- **Trust.** A record whose holder's certificate equals `by` comes from the reactor's own client
+  (any device): it is **first-hand** and applied in full. A record from any other holder, the bot
+  included, is **second-hand**. Hearsay may replace hearsay, never what the receiver got itself:
+
+  | The receiver holds, for this reactor, message and emoji ... | Second-hand "added"                                   | Second-hand "removed"                                                        |
+  | ----------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------- |
+  | a first-hand state                                          | Ignored                                               | Ignored                                                                      |
+  | a second-hand state                                         | Applied if its `at` is newer                          | Applied if its `at` is newer                                                 |
+  | nothing                                                     | Applied, stored as second-hand with the holder's name | Stored as "removed", so an older "added" from elsewhere cannot bring it back |
+
+  A first-hand record that arrives later for the same reactor, message and emoji replaces the
+  second-hand state. Second-hand reactions count in the chips and their names show in the tooltip
+  like others; the tooltip adds one line naming the holder (`reporters` in `engine-api.md`).
+  The worst a dishonest holder can do is show a reaction under someone's name to people who were
+  not there, and the tooltip names who said so.
+
+- The same limits apply as to live notices (20 emoji per message, 10 per person, one emoji,
+  nothing for deleted messages); records over them are ignored and counted.
+
 ## Compatibility
 
 - Older Mumcord requesters never answer `chal`: they get no history from answerers with
@@ -577,3 +707,9 @@ mumbot answers history requests for the channels it records, so it follows the s
   treat `changes` answers of other holders as second-hand as in the table above (a second-hand
   deletion stops serving the message at once; the text goes when the author confirms or after
   an operator-set time), and never store or serve a deleted message or an earlier version.
+- Reactions (spec 27, MB-27.1 … MB-27.10): announce `react`; take `mumcord.react` notices of the
+  channels it records and store them with the message, keyed by the original reference; write
+  first-hand reactions to its change log and serve them as `react` records on both carriers, only to
+  requesters that announced `react`; never serve or re-store second-hand ones; erase a message's
+  reactions with the message; never record private chats; log no emoji, reference, name or
+  certificate hash.

@@ -36,6 +36,7 @@ function synced(id: string, body: string): ChatMessage {
     quoteKeys: [],
     pending: null,
     reported: null,
+    reactions: [],
     file: null,
   };
 }

@@ -78,6 +78,7 @@ function message(patch: Partial<ChatMessage> = {}): ChatMessage {
     quoteKeys: [],
     pending: null,
     reported: null,
+    reactions: [],
     ...patch,
   };
 }

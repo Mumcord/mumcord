@@ -57,6 +57,7 @@ import { daysAgo, messageLayout } from "./grouping";
 import { firstVisibleIndex, pinnedIndex } from "./pinnedAuthor";
 import { useCodeBlockActions } from "./useCodeBlockActions";
 import { useHighlightedCode } from "./highlight";
+import { emojify, useEmojiHtml } from "../emoji/emojify";
 import { hideShownLinks, useInlineShown } from "./inlineLinks";
 import { fullImageSource } from "./fullImage";
 import { FullImageBars } from "./FullImageBars";
@@ -101,6 +102,16 @@ import { revealDone, usePendingReveal } from "./reveal";
 import { CollapsedMessage } from "../blocking/CollapsedMessage";
 import { LeadingPluginCards, PluginLine } from "../plugins/chat";
 import type { PrivateLine } from "./privateLines";
+import { EmojiText } from "../emoji/EmojiText";
+import { QuickReactions } from "./reactions/QuickReactions";
+import { AddReactionIcon, ReactionChips } from "./reactions/ReactionChips";
+import { ReactionsDialog } from "./reactions/ReactionsDialog";
+import {
+  canReact,
+  openQuickRow,
+  openReactionsDialog,
+  useReactionsOpen,
+} from "./reactions/reactionActions";
 
 /** Within this distance of the top, older history is loaded; of the bottom, new messages scroll. */
 const EDGE_PX = 48;
@@ -243,11 +254,15 @@ function ReplyHeader({
     <>
       <ReplyIcon size={14} />
       <span className="visually-hidden">{t("reply.replyTo")}</span>{" "}
-      <span className="chat-reply__name">{quote.name}</span>{" "}
+      <span className="chat-reply__name">
+        <EmojiText text={quote.name} />
+      </span>{" "}
       {gone ? (
         <span className="chat-reply__text chat-reply__text--gone">{t("delete.placeholder")}</span>
       ) : (
-        <span className="chat-reply__text">{current ?? quote.snippet}</span>
+        <span className="chat-reply__text">
+          <EmojiText text={current ?? quote.snippet} />
+        </span>
       )}
     </>
   );
@@ -441,13 +456,15 @@ function TextBody({
     }
   }, [sanitized, tabIndex, t, message.senderName, message.senderSession, message.senderCertHash]);
   const codeActions = useCodeBlockActions(ref, sanitized, tabIndex);
+  // Emoji pictures last, after every step that reads the text (spec 27 FR-27.21).
+  const emojiHtml = useEmojiHtml(sanitized);
   const body = isBlank(sanitized) ? null : (
     // Delegated handlers for the mention chips inside the sanitized HTML; keyboard use is below.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div
       ref={ref}
       className="chat-message__body"
-      dangerouslySetInnerHTML={{ __html: sanitized }}
+      dangerouslySetInnerHTML={{ __html: emojiHtml }}
       onPointerOver={(event) => {
         const hit = chipOf(event.target);
         if (hit && event.pointerType !== "touch") {
@@ -607,6 +624,8 @@ export function MessageList({
   privateLines,
 }: MessageListProps) {
   const { t, i18n } = useTranslation("chat");
+  const connected = useServerSelector((state) => state.connected);
+  const reactionsDialog = useReactionsOpen().dialog;
   // Own messages not confirmed yet show greyed (FR-2.74) at their send time, where they stay once
   // confirmed, even when others write meanwhile (issue #379).
   const outgoing = log.outgoing;
@@ -816,7 +835,7 @@ export function MessageList({
     const images: ViewerImage[] = [];
     let index = 0;
     for (const img of root.querySelectorAll<HTMLImageElement>(
-      ".chat-message__body img, .inline-image__img, .message-card__image img",
+      ".chat-message__body img:not(.emoji), .inline-image__img, .message-card__image img",
     )) {
       if (img === clickedImage) index = images.length;
       images.push({
@@ -897,6 +916,8 @@ export function MessageList({
 
   function messageImage(target: EventTarget): HTMLImageElement | null {
     const image = target instanceof Element ? target.closest("img") : null;
+    // Emoji pictures are text (spec 27 FR-27.21), never images to open.
+    if (image?.classList.contains("emoji")) return null;
     return image?.closest(".chat-message__body") ? image : null;
   }
 
@@ -1166,6 +1187,29 @@ export function MessageList({
     [],
   );
 
+  /** "Add reaction" and "View reactions" of the context menu (spec 27 section 5.2). */
+  function reactionMenuItems(message: ChatMessage | undefined): MenuItem[] {
+    if (message === undefined) return [];
+    const items: MenuItem[] = [];
+    if (canReact(message, connected)) {
+      items.push({
+        label: t("reactions.react"),
+        onSelect: () => {
+          openQuickRow(message.id);
+        },
+      });
+    }
+    if (message.deletedAt === null && message.reactions.length > 0) {
+      items.push({
+        label: t("reactions.view"),
+        onSelect: () => {
+          openReactionsDialog(message.id);
+        },
+      });
+    }
+    return items;
+  }
+
   /** "Edit message" and "Delete message" of the context menu, below "Reply". */
   function ownMenuItems(index: number): MenuItem[] {
     const own = offered(messages[index]);
@@ -1219,6 +1263,13 @@ export function MessageList({
         if (!onReply || event.ctrlKey || event.altKey || event.metaKey) return;
         reply(active);
         break;
+      case "+": {
+        // Opens the quick row of reactions (spec 27 section 5.2).
+        const message = messages[active];
+        if (message === undefined || !canReact(message, connected)) return;
+        openQuickRow(message.id);
+        break;
+      }
       default:
         return;
     }
@@ -1380,6 +1431,7 @@ export function MessageList({
           }}
           items={[
             ...(menu.selection === "" ? [] : [copySelectionItem(menu.selection)]),
+            ...reactionMenuItems(messages[menu.index]),
             ...(onReply && messages[menu.index]?.deletedAt === null
               ? [
                   {
@@ -1405,6 +1457,19 @@ export function MessageList({
           ]}
         />
       ) : null}
+      {reactionsDialog !== null
+        ? (() => {
+            const message = messages.find((m) => m.id === reactionsDialog);
+            return message && message.reactions.length > 0 ? (
+              <ReactionsDialog
+                message={message}
+                onClose={() => {
+                  openReactionsDialog(null);
+                }}
+              />
+            ) : null;
+          })()
+        : null}
       {linkMenu ? (
         <ContextMenu
           menu={linkMenu}
@@ -1600,6 +1665,7 @@ const PrivateMessage = memo(function PrivateMessage({
   tabIndex: number;
   actions: MessageItemActions;
 }) {
+  const { i18n } = useTranslation();
   const itemRef = useCallback(
     (element: HTMLLIElement | null) => {
       actions.setRef(index, element);
@@ -1618,7 +1684,7 @@ const PrivateMessage = memo(function PrivateMessage({
         <span className="chat-private__time">{time.format(when)}</span>{" "}
         <span
           className="chat-private__text"
-          dangerouslySetInnerHTML={{ __html: sanitizeHtml(message.body) }}
+          dangerouslySetInnerHTML={{ __html: emojify(sanitizeHtml(message.body), i18n.language) }}
         />{" "}
         <span className="chat-private__note">{note}</span>
       </p>
@@ -1655,12 +1721,17 @@ const MessageItem = memo(function MessageItem({
 }: MessageItemProps) {
   const t = useT("chat");
   const { onImageClick, copyLink } = actions;
+  const element = useRef<HTMLLIElement | null>(null);
   const itemRef = useCallback(
-    (element: HTMLLIElement | null) => {
-      actions.setRef(index, element);
+    (li: HTMLLIElement | null) => {
+      element.current = li;
+      actions.setRef(index, li);
     },
     [actions, index],
   );
+  const connected = useServerSelector((state) => state.connected);
+  const reactable = canReact(message, connected) && !collapsed && outgoing === null;
+  const quickOpen = useReactionsOpen().quickRow === message.id;
   const onReply =
     canReply && !collapsed
       ? () => {
@@ -1909,7 +1980,7 @@ const MessageItem = memo(function MessageItem({
         (outgoing || unsentEdit ? " chat-message--pending" : "")
       }
       tabIndex={tabIndex}
-      aria-keyshortcuts={onReply ? "R" : undefined}
+      aria-keyshortcuts={[onReply ? "R" : "", reactable ? "+" : ""].join(" ").trim() || undefined}
       onContextMenu={onContextMenu}
     >
       {mentioned ? <span className="visually-hidden">{t("mention.mentionsYou")}. </span> : null}
@@ -1919,8 +1990,43 @@ const MessageItem = memo(function MessageItem({
       {message.pending !== null && !collapsed ? (
         <PendingChangeLine messageId={message.id} pending={message.pending} />
       ) : null}
-      {onReply || editOffer !== null || canDelete ? (
+      {!collapsed && message.deletedAt === null && shownServer !== null ? (
+        <ReactionChips
+          message={message}
+          serverId={shownServer}
+          connected={connected}
+          canAdd={reactable}
+          tabIndex={tabIndex}
+        />
+      ) : null}
+      {quickOpen && reactable && shownServer !== null ? (
+        <QuickReactions
+          message={message}
+          serverId={shownServer}
+          onClose={() => {
+            openQuickRow(null);
+            element.current?.focus();
+          }}
+        />
+      ) : null}
+      {onReply || editOffer !== null || canDelete || reactable ? (
         <div className="chat-message__actions">
+          {reactable ? (
+            <button
+              type="button"
+              className="chat-message__action"
+              tabIndex={tabIndex}
+              aria-label={t("reactions.react")}
+              aria-expanded={quickOpen}
+              data-tooltip={t("reactions.react")}
+              data-tooltip-shortcut="+"
+              onClick={() => {
+                openQuickRow(quickOpen ? null : message.id);
+              }}
+            >
+              <AddReactionIcon />
+            </button>
+          ) : null}
           {onReply ? (
             <button
               type="button"

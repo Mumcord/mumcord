@@ -506,5 +506,51 @@
     "waitingMore": "읽기 대기 중 · 대기열에 {{number}}개 더 있음",
     "skipped": "건너뜀",
     "stopped": "읽기 중지됨"
+  },
+  "emoji": {
+    "button": "이모지",
+    "search": "이모지 검색",
+    "categoriesLabel": "이모지 카테고리",
+    "categories": {
+      "recent": "최근 사용",
+      "smileys": "스마일리 및 감정",
+      "people": "사람 및 신체",
+      "animals": "동물 및 자연",
+      "food": "음식 및 음료",
+      "activities": "활동",
+      "travel": "여행 및 장소",
+      "objects": "사물",
+      "symbols": "기호",
+      "flags": "깃발"
+    },
+    "searchResults": "검색 결과",
+    "noResults": "이모지를 찾을 수 없습니다",
+    "found": "찾은 이모지: {{count}}",
+    "skinTone": "피부색",
+    "noSkinTone": "피부색 없음",
+    "suggestHeading": "{{query}}와(과) 일치하는 이모지",
+    "suggestKeys": "↑↓ 선택 · Tab 또는 Enter 삽입 · Esc 닫기"
+  },
+  "reactions": {
+    "react": "반응 추가",
+    "quickRow": "빠른 반응",
+    "more": "반응 더 보기",
+    "view": "반응 보기",
+    "dialogTitle": "반응",
+    "you": "나",
+    "andMore": "외 {{count}}명",
+    "fromHistory": "일부 반응은 {{name}} 님의 기록에서 가져왔습니다.",
+    "fromHistoryMany": "일부 반응은 {{name}} 님과 다른 사람들의 기록에서 가져왔습니다.",
+    "notConnected": "연결되어 있지 않습니다.",
+    "messageFull": "이 메시지에는 이미 20가지 반응이 있습니다.",
+    "personFull": "메시지 하나에 최대 10가지 반응을 사용할 수 있습니다.",
+    "chipAdd": "{{name}}: {{count}}. 활성화하면 반응을 추가합니다.",
+    "chipRemove": "{{name}}: {{count}}, 나 포함. 활성화하면 반응을 취소합니다.",
+    "group": "반응: {{list}}",
+    "showMore": "반응 더 표시 ({{count}})",
+    "showFewer": "간단히 보기",
+    "added": "반응을 추가했습니다",
+    "removed": "반응을 취소했습니다",
+    "failed": "반응을 저장하지 못했습니다."
   }
 }

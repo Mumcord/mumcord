@@ -12,6 +12,7 @@ import { displayUrl, type CardColor, type CardIcon, type MessageCard as Card } f
 import { useCodeBlockActions } from "./useCodeBlockActions";
 import { useDisplaySrc } from "./displaySrc";
 import { useHighlightedCode } from "./highlight";
+import { useEmojiHtml } from "../emoji/emojify";
 import { imageName, loadInlineImage, type ImageClickHandler } from "./links";
 import { openInBrowser } from "./openLink";
 
@@ -164,6 +165,8 @@ interface MessageCardProps {
 export function MessageCard({ card, tabIndex, previews, onImageClick }: MessageCardProps) {
   const { t } = useTranslation("chat");
   const body = useHighlightedCode(card.body);
+  // Emoji pictures last, after every step that reads the text (spec 27 FR-27.21).
+  const emojiBody = useEmojiHtml(body);
   const bodyRef = useRef<HTMLDivElement>(null);
   const codeActions = useCodeBlockActions(bodyRef, body, tabIndex);
   const status = card.color === null ? null : t(`card.status.${card.color}`);
@@ -193,7 +196,7 @@ export function MessageCard({ card, tabIndex, previews, onImageClick }: MessageC
         <div
           ref={bodyRef}
           className="message-card__body chat-message__body"
-          dangerouslySetInnerHTML={{ __html: body }}
+          dangerouslySetInnerHTML={{ __html: emojiBody }}
         />
       )}
       {codeActions}

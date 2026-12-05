@@ -39,6 +39,7 @@ function message(id: string, sender: string, minutesAgo: number, body: string): 
     quoteKeys: [],
     pending: null,
     reported: null,
+    reactions: [],
     file: null,
   };
 }

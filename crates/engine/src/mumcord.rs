@@ -55,6 +55,7 @@ pub const FEATURES: &[&str] = &[
     crate::plugins::SERVER_FEATURE,
     crate::history_sync::FEATURE_V2,
     crate::msgedit::FEATURE,
+    crate::react::FEATURE,
 ];
 /// Feature names read from one hello. Clients before spec 21 kept only the first 16 names they
 /// were sent, so [`FEATURES`] only ever grows at its end: every name such a client knows stays
@@ -646,6 +647,7 @@ mod tests {
                 "now-playing",
                 "p2p",
                 "plugins",
+                "react",
                 "screen-broadcast",
                 "screen-share",
                 "server-plugins",
@@ -675,9 +677,9 @@ mod tests {
     ];
 
     #[test]
-    fn the_own_hello_fits_one_packet_and_names_message_changes_last() {
-        assert_eq!(FEATURES.len(), 16);
-        assert_eq!(FEATURES.last(), Some(&crate::msgedit::FEATURE));
+    fn the_own_hello_fits_one_packet_and_names_reactions_last() {
+        assert_eq!(FEATURES.len(), 17);
+        assert_eq!(FEATURES.last(), Some(&crate::react::FEATURE));
         assert!(FEATURES.len() <= MAX_FEATURES);
         assert!(encode(true).len() <= PLUGIN_DATA_MAX);
         assert!(encode(false).len() <= PLUGIN_DATA_MAX);

@@ -542,5 +542,51 @@
     "waitingMore": "Ag fanacht le léamh · {{number}} eile sa scuaine",
     "skipped": "Scipeáilte",
     "stopped": "Stopadh an léamh"
+  },
+  "emoji": {
+    "button": "Emoji",
+    "search": "Cuardaigh emoji",
+    "categoriesLabel": "Catagóirí emoji",
+    "categories": {
+      "recent": "Úsáidte le déanaí",
+      "smileys": "Straoiseoga agus mothúcháin",
+      "people": "Daoine agus corp",
+      "animals": "Ainmhithe agus nádúr",
+      "food": "Bia agus deoch",
+      "activities": "Gníomhaíochtaí",
+      "travel": "Taisteal agus áiteanna",
+      "objects": "Rudaí",
+      "symbols": "Siombailí",
+      "flags": "Bratacha"
+    },
+    "searchResults": "Torthaí cuardaigh",
+    "noResults": "Níor aimsíodh emoji",
+    "found": "Emoji aimsithe: {{count}}",
+    "skinTone": "Ton craicinn",
+    "noSkinTone": "Gan ton craicinn",
+    "suggestHeading": "Emoji a mheaitseálann {{query}}",
+    "suggestKeys": "↑↓ roghnaigh · Tab nó Enter cuir isteach · Esc dún"
+  },
+  "reactions": {
+    "react": "Cuir imoibriú leis",
+    "quickRow": "Imoibrithe tapa",
+    "more": "Tuilleadh imoibrithe",
+    "view": "Féach ar imoibrithe",
+    "dialogTitle": "Imoibrithe",
+    "you": "Tusa",
+    "andMore": "agus {{count}} eile",
+    "fromHistory": "Tá roinnt imoibrithe ó stair {{name}}.",
+    "fromHistoryMany": "Tá roinnt imoibrithe ó stair {{name}} agus daoine eile.",
+    "notConnected": "Níl tú ceangailte.",
+    "messageFull": "Tá 20 imoibriú éagsúil ar an teachtaireacht seo cheana.",
+    "personFull": "Is féidir leat suas le 10 n-imoibriú éagsúla a úsáid ar theachtaireacht amháin.",
+    "chipAdd": "{{name}}: {{count}}. Gníomhachtaigh chun d'imoibriú a chur leis.",
+    "chipRemove": "{{name}}: {{count}}, tusa san áireamh. Gníomhachtaigh chun d'imoibriú a bhaint.",
+    "group": "Imoibrithe: {{list}}",
+    "showMore": "Taispeáin tuilleadh imoibrithe ({{count}})",
+    "showFewer": "Taispeáin níos lú",
+    "added": "Cuireadh an t-imoibriú leis",
+    "removed": "Baineadh an t-imoibriú",
+    "failed": "Níorbh fhéidir an t-imoibriú a shábháil."
   }
 }

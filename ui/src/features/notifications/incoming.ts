@@ -149,6 +149,7 @@ async function decide(
     outcome = await getApi().notifyMessage({
       serverId,
       conversation,
+      messageId: message.id,
       onScreen,
       summary: texts.summary,
       body: texts.body,

@@ -524,5 +524,51 @@
     "waitingMore": "Čeka na čitanje · još {{number}} u redu čekanja",
     "skipped": "Preskočeno",
     "stopped": "Čitanje je zaustavljeno"
+  },
+  "emoji": {
+    "button": "Emoji",
+    "search": "Pretraži emoji",
+    "categoriesLabel": "Kategorije emojija",
+    "categories": {
+      "recent": "Nedavno korišteno",
+      "smileys": "Smajlići i emocije",
+      "people": "Ljudi i tijelo",
+      "animals": "Životinje i priroda",
+      "food": "Hrana i piće",
+      "activities": "Aktivnosti",
+      "travel": "Putovanja i mjesta",
+      "objects": "Predmeti",
+      "symbols": "Simboli",
+      "flags": "Zastave"
+    },
+    "searchResults": "Rezultati pretrage",
+    "noResults": "Nije pronađen nijedan emoji",
+    "found": "Pronađeni emoji: {{count}}",
+    "skinTone": "Boja kože",
+    "noSkinTone": "Bez boje kože",
+    "suggestHeading": "Emoji koji odgovaraju {{query}}",
+    "suggestKeys": "↑↓ odaberi · Tab ili Enter umetni · Esc zatvori"
+  },
+  "reactions": {
+    "react": "Dodaj reakciju",
+    "quickRow": "Brze reakcije",
+    "more": "Više reakcija",
+    "view": "Prikaži reakcije",
+    "dialogTitle": "Reakcije",
+    "you": "Ti",
+    "andMore": "i još {{count}}",
+    "fromHistory": "Neke reakcije dolaze iz historije korisnika {{name}}.",
+    "fromHistoryMany": "Neke reakcije dolaze iz historije korisnika {{name}} i drugih.",
+    "notConnected": "Nisi povezan.",
+    "messageFull": "Ova poruka već ima 20 različitih reakcija.",
+    "personFull": "Na jednu poruku možeš staviti do 10 različitih reakcija.",
+    "chipAdd": "{{name}}: {{count}}. Aktiviraj da dodaš svoju reakciju.",
+    "chipRemove": "{{name}}: {{count}}, uključujući tebe. Aktiviraj da ukloniš svoju reakciju.",
+    "group": "Reakcije: {{list}}",
+    "showMore": "Prikaži više reakcija ({{count}})",
+    "showFewer": "Prikaži manje",
+    "added": "Reakcija dodana",
+    "removed": "Reakcija uklonjena",
+    "failed": "Reakciju nije bilo moguće sačuvati."
   }
 }

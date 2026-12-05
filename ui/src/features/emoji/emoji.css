@@ -1,0 +1,237 @@
+/* Emoji picker (spec 27 mockup 1). */
+.emoji-picker {
+  display: flex;
+  flex-direction: column;
+  width: min(22.5rem, calc(100vw - 2 * var(--space-4)));
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
+}
+
+.emoji-picker__search {
+  margin: var(--space-2) var(--space-2) 0;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.emoji-picker__tabs {
+  display: flex;
+  gap: 2px;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.emoji-picker__tab,
+.emoji-picker__cell,
+.emoji-picker__tone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+.emoji-picker__tab {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  opacity: 0.7;
+}
+
+.emoji-picker__tab[aria-selected="true"] {
+  border-bottom-color: var(--color-accent);
+  opacity: 1;
+}
+
+.emoji-picker__tab img.emoji {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.emoji-picker__scroll {
+  position: relative;
+  height: 18rem;
+  overflow-y: auto;
+  padding: 0 var(--space-2);
+}
+
+.emoji-picker__grid {
+  position: relative;
+}
+
+.emoji-picker__heading,
+.emoji-picker__row {
+  position: absolute;
+  right: 0;
+  left: 0;
+}
+
+.emoji-picker__heading {
+  display: flex;
+  align-items: flex-end;
+  height: 28px;
+  padding-bottom: 4px;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.emoji-picker__row {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  height: 36px;
+}
+
+.emoji-picker__cell {
+  width: 36px;
+  height: 36px;
+}
+
+.emoji-picker__cell img.emoji {
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0;
+  vertical-align: middle;
+}
+
+.emoji-picker__cell:hover,
+.emoji-picker__cell:focus-visible,
+.emoji-picker__tab:hover,
+.emoji-picker__tone:hover {
+  background: var(--color-bg-hover);
+}
+
+.emoji-picker__cell:focus-visible,
+.emoji-picker__tab:focus-visible,
+.emoji-picker__tone:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.emoji-picker__cell[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+.emoji-picker__empty {
+  margin: var(--space-4) 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.emoji-picker__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 3.25rem;
+  padding: var(--space-1) var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.emoji-picker__preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.emoji-picker__preview img.emoji {
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+}
+
+.emoji-picker__preview-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.emoji-picker__preview-name,
+.emoji-picker__preview-code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.emoji-picker__preview-name {
+  font-weight: 600;
+}
+
+.emoji-picker__preview-code {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.emoji-picker__tones {
+  display: flex;
+  flex: none;
+}
+
+.emoji-picker__tone {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.emoji-picker__tone[aria-checked="true"] {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.emoji-picker__tone img.emoji {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+}
+
+/* The emoji button of the message field and its popover. */
+.emoji-button {
+  position: relative;
+  display: flex;
+}
+
+/* Opens to the right of the button like the GIF picker: the icon row sits at the left of the
+ * message field, so a right-anchored picker ran under the channel list. */
+.emoji-button__popover {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + var(--space-2));
+  z-index: 10;
+}
+
+/* `:` suggestions (mockup 2): rows of the mention menu with the emoji and its shortcode. */
+.emoji-suggest__emoji img.emoji {
+  width: 1.3rem;
+  height: 1.3rem;
+  margin: 0;
+}
+
+.emoji-suggest__name mark {
+  background: none;
+  color: inherit;
+  font-weight: 700;
+}
+
+.emoji-suggest__code {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.emoji-suggest__hint {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}

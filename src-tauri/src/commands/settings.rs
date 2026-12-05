@@ -1022,6 +1022,8 @@ pub struct Settings {
     pub recording_ask_before_start: bool,
     /// The one-time consent notice was confirmed (FR-26.33).
     pub recording_notice_confirmed: bool,
+    /// Emoji skin tone, 0 none or 1 … 5 (spec 27 FR-27.11).
+    pub emoji_skin_tone: u8,
 }
 
 impl Settings {
@@ -1211,6 +1213,7 @@ impl Settings {
             recording_folder: s.recording_folder.clone(),
             recording_ask_before_start: s.recording_ask_before_start,
             recording_notice_confirmed: s.recording_notice_confirmed,
+            emoji_skin_tone: s.emoji_skin_tone,
         }
     }
 
@@ -1418,6 +1421,7 @@ impl Settings {
         s.recording_format = self.recording_format.into();
         s.recording_ask_before_start = self.recording_ask_before_start;
         s.recording_notice_confirmed = self.recording_notice_confirmed;
+        s.emoji_skin_tone = self.emoji_skin_tone.min(5);
         s
     }
 }

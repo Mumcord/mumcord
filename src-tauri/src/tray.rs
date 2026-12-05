@@ -400,6 +400,7 @@ fn perform(app: &AppHandle, action: Action) {
             if let Err(e) = (NotificationActivated {
                 server_id,
                 conversation,
+                message_id: None,
             })
             .emit(app)
             {

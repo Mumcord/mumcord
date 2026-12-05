@@ -162,6 +162,15 @@ impl Env for CtxEnv<'_> {
                 .is_some_and(|b| b.modules.iter().any(|m| m == search::HISTORY_MODULE))
         })
     }
+
+    fn reacts(&self, session: u32) -> bool {
+        self.1.is_some_and(|peers| {
+            lock(peers)
+                .get(&self.0.server_id)
+                .and_then(|p| p.features(session))
+                .is_some_and(|f| f.iter().any(|x| x == crate::react::FEATURE))
+        })
+    }
 }
 
 /// Whether `channel` or one of its parents restricts entering (issue #382). The server flags

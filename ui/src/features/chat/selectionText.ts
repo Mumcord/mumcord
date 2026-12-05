@@ -49,6 +49,11 @@ function collect(node: Node, inPre: boolean, out: string[]): void {
   if (!(node instanceof Element) && !(node instanceof DocumentFragment)) return;
   if (node instanceof Element) {
     if (node.matches(HIDDEN)) return;
+    // A bundled emoji picture copies as its character, not a picture name (spec 27 FR-27.22).
+    if (node.tagName === "IMG" && node.hasAttribute("data-emoji")) {
+      out.push(node.getAttribute("data-emoji") ?? "");
+      return;
+    }
     if (node.tagName === "BR") {
       out.push("\n");
       return;

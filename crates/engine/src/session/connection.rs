@@ -57,6 +57,7 @@ impl Inner {
         crate::plugins::on_synced(ctx.events.plugins(), ctx, &self.blocked);
         crate::history_sync::on_synced(&self.history_sync, &self.history_images, ctx, &self.rt);
         self.message_changes.on_synced(ctx, &self.rt);
+        self.reactions.on_synced(ctx, &self.rt);
         self.files.on_connection_reset(ctx.server_id);
         self.full_images.reset(ctx.server_id);
         self.direct.reset(ctx.server_id);

@@ -35,6 +35,11 @@ pub enum ChangeKind {
         body: String,
     },
     Delete,
+    /// A first-hand reaction (spec 27 FR-27.54); `by_cert` is the reactor's certificate.
+    React {
+        emoji: String,
+        added: bool,
+    },
 }
 
 /// One record of the own change log (spec 16 FR-16.31).
@@ -48,8 +53,9 @@ pub struct LoggedChange {
     pub ref_key: [u8; 16],
     pub sent_at: UnixMillis,
     pub at: UnixMillis,
-    /// The author's certificate hash.
+    /// The author's certificate hash; of a reaction, the reactor's.
     pub by_cert: String,
+    /// Revision of an edit or deletion; 0 for a reaction, which has none.
     pub rev: u32,
     pub quote_keys: Vec<[u8; 16]>,
 }
@@ -204,6 +210,9 @@ impl Store {
     /// so the log never serves the text of a deleted message, and is written once.
     pub fn log_change(&self, server: ServerId, change: &LoggedChange) -> Result<Option<u64>> {
         self.change_log_epoch()?;
+        if let ChangeKind::React { emoji, added } = &change.kind {
+            return self.write_reaction_change(server, change, emoji, *added);
+        }
         if change.kind != ChangeKind::Delete {
             return self.write_change(server, change);
         }
@@ -237,7 +246,7 @@ impl Store {
             .collect::<rusqlite::Result<_>>()?;
         // Of two edits the higher revision wins, on a tie the later one (FR-21.23).
         let superseded = logged.iter().any(|(kind, rev, at)| match &change.kind {
-            ChangeKind::Delete => kind == "del",
+            ChangeKind::Delete | ChangeKind::React { .. } => kind == "del",
             ChangeKind::Edit { .. } => kind == "del" || (*rev, *at) >= (change.rev, change.at),
         });
         if superseded {
@@ -253,7 +262,7 @@ impl Store {
         tx.execute("UPDATE history_change_epoch SET next_seq = ?1", [seq + 1])?;
         let body = match &change.kind {
             ChangeKind::Edit { body } => Some(body.as_str()),
-            ChangeKind::Delete => None,
+            ChangeKind::Delete | ChangeKind::React { .. } => None,
         };
         tx.execute(
             "INSERT INTO history_change
@@ -276,6 +285,96 @@ impl Store {
         )?;
         tx.commit()?;
         Ok(Some(seq as u64))
+    }
+
+    /// A reaction record (FR-27.53): one per message, reactor and emoji. A newer state
+    /// replaces the older record under a new sequence number; an older one, or the same state
+    /// again, is dropped. On equal times "removed" wins (FR-27.36).
+    fn write_reaction_change(
+        &self,
+        server: ServerId,
+        change: &LoggedChange,
+        emoji: &str,
+        added: bool,
+    ) -> Result<Option<u64>> {
+        let tx = self.conn.unchecked_transaction()?;
+        let same = "server_id = ?1 AND channel_key = ?2 AND ref_key = ?3
+                    AND sent_at BETWEEN ?4 - ?5 AND ?4 + ?5 AND by_cert = ?6 AND emoji = ?7";
+        let reaction = params![
+            server,
+            change.channel_key,
+            change.ref_key.as_slice(),
+            change.sent_at,
+            SKEW_MS,
+            change.by_cert,
+            emoji
+        ];
+        let logged: Vec<(bool, UnixMillis)> = tx
+            .prepare(&format!(
+                "SELECT added, at FROM history_reaction_change WHERE {same}"
+            ))?
+            .query_map(reaction, |row| Ok((row.get(0)?, row.get(1)?)))?
+            .collect::<rusqlite::Result<_>>()?;
+        let superseded = logged
+            .iter()
+            .any(|&(held, at)| held == added || at > change.at || (at == change.at && !held));
+        if superseded {
+            return Ok(None);
+        }
+        tx.execute(
+            &format!("DELETE FROM history_reaction_change WHERE {same}"),
+            reaction,
+        )?;
+        let seq: i64 = tx.query_row("SELECT next_seq FROM history_change_epoch", [], |row| {
+            row.get(0)
+        })?;
+        tx.execute("UPDATE history_change_epoch SET next_seq = ?1", [seq + 1])?;
+        tx.execute(
+            "INSERT INTO history_reaction_change
+                 (seq, server_id, channel_key, ref_key, sent_at, by_cert, emoji, added, at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+            params![
+                seq,
+                server,
+                change.channel_key,
+                change.ref_key.as_slice(),
+                change.sent_at,
+                change.by_cert,
+                emoji,
+                added,
+                change.at
+            ],
+        )?;
+        tx.commit()?;
+        Ok(Some(seq as u64))
+    }
+
+    /// Erases every reaction of the channel message with the original reference `ref_key`
+    /// sent at `sent_at` (within 5 s), and their records in the own change log: the message
+    /// was deleted by its author, also where it is not held here (FR-27.49, FR-27.50).
+    pub fn erase_channel_reactions(
+        &self,
+        server: ServerId,
+        channel_key: &str,
+        ref_key: &[u8; 16],
+        sent_at: UnixMillis,
+    ) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        let message = params![server, channel_key, ref_key.as_slice(), sent_at, SKEW_MS];
+        tx.execute(
+            "DELETE FROM history_reaction_change
+             WHERE server_id = ?1 AND channel_key = ?2 AND ref_key = ?3
+               AND sent_at BETWEEN ?4 - ?5 AND ?4 + ?5",
+            message,
+        )?;
+        tx.execute(
+            "DELETE FROM chat_reaction
+             WHERE server_id = ?1 AND conversation_kind = 'channel' AND conversation_key = ?2
+               AND ref_key = ?3 AND sent_at BETWEEN ?4 - ?5 AND ?4 + ?5",
+            message,
+        )?;
+        tx.commit()?;
+        Ok(())
     }
 
     /// The edit record of the own change log for the channel message with the original
@@ -333,18 +432,24 @@ impl Store {
     }
 
     /// Up to `limit` records of the own change log of a channel from sequence number `from`
-    /// on, oldest first, and whether more follow.
+    /// on, oldest first, and whether more follow. Reaction records are listed only with
+    /// `reactions` (FR-27.55).
     pub fn changes_from(
         &self,
         server: ServerId,
         channel_key: &str,
         from: u64,
         limit: u32,
+        reactions: bool,
     ) -> Result<(Vec<LoggedChange>, bool)> {
         let mut stmt = self.conn.prepare_cached(
-            "SELECT seq, kind, ref_key, sent_at, at, by_cert, body, rev, quote_keys
+            "SELECT seq, kind, ref_key, sent_at, at, by_cert, body, rev, quote_keys, NULL, NULL
              FROM history_change
              WHERE server_id = ?1 AND channel_key = ?2 AND seq >= ?3
+             UNION ALL
+             SELECT seq, 'react', ref_key, sent_at, at, by_cert, NULL, 0, NULL, emoji, added
+             FROM history_reaction_change
+             WHERE ?5 AND server_id = ?1 AND channel_key = ?2 AND seq >= ?3
              ORDER BY seq LIMIT ?4",
         )?;
         let mut rows = stmt
@@ -353,19 +458,23 @@ impl Store {
                     server,
                     channel_key,
                     i64::try_from(from).unwrap_or(i64::MAX),
-                    i64::from(limit) + 1
+                    i64::from(limit) + 1,
+                    reactions
                 ],
                 |row| {
                     let kind: String = row.get(1)?;
                     Ok(LoggedChange {
                         seq: row.get::<_, i64>(0)? as u64,
                         channel_key: channel_key.to_owned(),
-                        kind: if kind == "edit" {
-                            ChangeKind::Edit {
+                        kind: match kind.as_str() {
+                            "edit" => ChangeKind::Edit {
                                 body: row.get::<_, Option<String>>(6)?.unwrap_or_default(),
-                            }
-                        } else {
-                            ChangeKind::Delete
+                            },
+                            "react" => ChangeKind::React {
+                                emoji: row.get(9)?,
+                                added: row.get(10)?,
+                            },
+                            _ => ChangeKind::Delete,
                         },
                         ref_key: key16(row.get(2)?)?,
                         sent_at: row.get(3)?,
@@ -433,11 +542,17 @@ impl Store {
 
     /// Drops change records and cursors older than 90 days, and deletion markers of messages
     /// the automatic deletion window has passed (`cutoff`; `None` keeps history without
-    /// limit).
+    /// limit). A reaction record "added" stays as long as its message may be kept, a
+    /// "removed" one 90 days (FR-27.53).
     pub fn prune_sync_changes(&self, now: UnixMillis, cutoff: Option<UnixMillis>) -> Result<()> {
         let old = now.saturating_sub(CHANGE_LOG_KEEP_MS);
         self.conn
             .execute("DELETE FROM history_change WHERE at < ?1", [old])?;
+        self.conn.execute(
+            "DELETE FROM history_reaction_change
+             WHERE (added = 0 AND at < ?1) OR sent_at < ?2",
+            params![old, cutoff],
+        )?;
         self.conn.execute(
             "DELETE FROM history_sync_cursor WHERE updated_at < ?1",
             [old],
@@ -450,17 +565,22 @@ impl Store {
     }
 
     /// "Clear history" of a channel (`Some`), a server or everything also forgets the
-    /// deletion markers there (spec 16 section 7).
+    /// deletion markers there (spec 16 section 7) and the reaction records of the own change
+    /// log, whose messages are gone (FR-27.62).
     pub(crate) fn clear_tombstones(
         &self,
         server: Option<ServerId>,
         channel_key: Option<&str>,
     ) -> Result<()> {
-        self.conn.execute(
-            "DELETE FROM history_tombstone
-             WHERE (?1 IS NULL OR server_id = ?1) AND (?2 IS NULL OR channel_key = ?2)",
-            params![server, channel_key],
-        )?;
+        for table in ["history_tombstone", "history_reaction_change"] {
+            self.conn.execute(
+                &format!(
+                    "DELETE FROM {table}
+                     WHERE (?1 IS NULL OR server_id = ?1) AND (?2 IS NULL OR channel_key = ?2)"
+                ),
+                params![server, channel_key],
+            )?;
+        }
         Ok(())
     }
 }
@@ -604,7 +724,9 @@ mod tests {
             )
             .expect("log");
         assert!(first < second);
-        let (all, more) = store.changes_from(server, "Lobby", 0, 10).expect("list");
+        let (all, more) = store
+            .changes_from(server, "Lobby", 0, 10, false)
+            .expect("list");
         assert!(!more);
         assert_eq!(
             all.iter().map(|c| c.kind.clone()).collect::<Vec<_>>(),
@@ -627,17 +749,17 @@ mod tests {
         };
         store.log_change(server, &other).expect("log");
         let (rest, more) = store
-            .changes_from(server, "Lobby", second.expect("seq") + 1, 10)
+            .changes_from(server, "Lobby", second.expect("seq") + 1, 10, false)
             .expect("q");
         assert_eq!((rest.len(), more), (1, false));
-        let (one, more) = store.changes_from(server, "Lobby", 0, 1).expect("q");
+        let (one, more) = store.changes_from(server, "Lobby", 0, 1, false).expect("q");
         assert_eq!((one.len(), more), (1, true));
         store
             .prune_sync_changes(3_000 + CHANGE_LOG_KEEP_MS, None)
             .expect("prune");
         assert_eq!(
             store
-                .changes_from(server, "Lobby", 0, 10)
+                .changes_from(server, "Lobby", 0, 10, false)
                 .expect("q")
                 .0
                 .len(),
@@ -683,7 +805,9 @@ mod tests {
                 .expect("edit after deletion"),
             None
         );
-        let (all, _) = store.changes_from(server, "Lobby", 0, 10).expect("list");
+        let (all, _) = store
+            .changes_from(server, "Lobby", 0, 10, false)
+            .expect("list");
         assert_eq!(
             all.iter().map(|c| c.kind.clone()).collect::<Vec<_>>(),
             [ChangeKind::Delete]
@@ -765,5 +889,147 @@ mod tests {
             Some(cursor)
         );
         assert_eq!(store.sync_cursor(server, "bb", "Lobby").expect("q"), None);
+    }
+
+    fn react(emoji: &str, added: bool, at: UnixMillis) -> LoggedChange {
+        LoggedChange {
+            rev: 0,
+            quote_keys: Vec::new(),
+            ..change(
+                ChangeKind::React {
+                    emoji: emoji.into(),
+                    added,
+                },
+                at,
+            )
+        }
+    }
+
+    fn kinds(store: &Store, server: ServerId, reactions: bool) -> Vec<(u64, ChangeKind)> {
+        store
+            .changes_from(server, "Lobby", 0, 10, reactions)
+            .expect("list")
+            .0
+            .into_iter()
+            .map(|c| (c.seq, c.kind))
+            .collect()
+    }
+
+    #[test]
+    fn reaction_records_share_the_sequence_and_are_listed_only_on_request() {
+        let (_dir, store, server) = store();
+        let edit = store
+            .log_change(
+                server,
+                &change(ChangeKind::Edit { body: "v2".into() }, 2_000),
+            )
+            .expect("edit")
+            .expect("seq");
+        let added = store
+            .log_change(server, &react("👍", true, 3_000))
+            .expect("react")
+            .expect("seq");
+        assert_eq!(added, edit + 1);
+        let listed = kinds(&store, server, true);
+        assert_eq!(listed.len(), 2);
+        assert_eq!(
+            listed[1],
+            (
+                added,
+                ChangeKind::React {
+                    emoji: "👍".into(),
+                    added: true
+                }
+            )
+        );
+        let (records, _) = store
+            .changes_from(server, "Lobby", added, 10, true)
+            .expect("list");
+        assert_eq!((records[0].rev, records[0].quote_keys.len()), (0, 0));
+        assert_eq!(kinds(&store, server, false).len(), 1);
+    }
+
+    #[test]
+    fn a_newer_reaction_state_replaces_the_record_under_a_new_number() {
+        let (_dir, store, server) = store();
+        store
+            .log_change(server, &react("👍", true, 3_000))
+            .expect("react");
+        assert_eq!(
+            store
+                .log_change(server, &react("👍", true, 4_000))
+                .expect("same state"),
+            None
+        );
+        assert_eq!(
+            store
+                .log_change(server, &react("👍", false, 2_000))
+                .expect("older"),
+            None
+        );
+        let removed = store
+            .log_change(server, &react("👍", false, 3_000))
+            .expect("removed on a tie")
+            .expect("seq");
+        assert_eq!(
+            kinds(&store, server, true),
+            [(
+                removed,
+                ChangeKind::React {
+                    emoji: "👍".into(),
+                    added: false
+                }
+            )]
+        );
+        assert_eq!(
+            store
+                .log_change(server, &react("👍", true, 3_000))
+                .expect("added on a tie"),
+            None
+        );
+        store
+            .log_change(server, &react("🎉", true, 3_000))
+            .expect("other emoji");
+        assert_eq!(kinds(&store, server, true).len(), 2);
+    }
+
+    #[test]
+    fn reaction_records_go_with_their_message_and_removed_ones_after_90_days() {
+        let (_dir, store, server) = store();
+        store
+            .log_change(server, &react("👍", true, 3_000))
+            .expect("react");
+        store
+            .log_change(server, &react("🎉", false, 3_000))
+            .expect("react");
+        store
+            .prune_sync_changes(3_001 + CHANGE_LOG_KEEP_MS, None)
+            .expect("prune");
+        assert_eq!(
+            kinds(&store, server, true)
+                .into_iter()
+                .map(|(_, k)| k)
+                .collect::<Vec<_>>(),
+            [ChangeKind::React {
+                emoji: "👍".into(),
+                added: true
+            }]
+        );
+        store.prune_sync_changes(4_000, Some(1_001)).expect("prune");
+        assert!(kinds(&store, server, true).is_empty());
+        store
+            .log_change(server, &react("👍", true, 3_000))
+            .expect("react");
+        store
+            .erase_channel_reactions(server, "Lobby", &[5; 16], 4_000)
+            .expect("erase");
+        assert!(kinds(&store, server, true).is_empty());
+        store
+            .log_change(server, &react("👍", true, 3_000))
+            .expect("react");
+        store
+            .clear_conversation_history(server, &crate::Conversation::Channel("Lobby".into()), 5)
+            .expect("clear");
+        assert!(kinds(&store, server, true).is_empty());
     }
 }

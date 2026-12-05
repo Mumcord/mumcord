@@ -372,6 +372,44 @@ impl From<EngineAudioFormat> for AudioFormat {
     }
 }
 
+/// One remembered emoji (spec 27 FR-27.10, FR-27.24).
+#[derive(Debug, Clone, Serialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct EmojiUsage {
+    pub emoji: String,
+    pub text_uses: u32,
+    pub reaction_uses: u32,
+    pub last_used_at: f64,
+}
+
+/// The emoji the person used, most recently used first. Local only, never synced.
+#[tauri::command]
+#[specta::specta]
+pub fn emoji_usage(engine: State<'_, Engine>) -> ApiResult<Vec<EmojiUsage>> {
+    Ok(engine
+        .emoji_usage()?
+        .into_iter()
+        .map(|u| EmojiUsage {
+            emoji: u.emoji,
+            text_uses: u.text_uses,
+            reaction_uses: u.reaction_uses,
+            last_used_at: u.last_used_at as f64,
+        })
+        .collect())
+}
+
+/// Counts one use of an emoji (base form without skin tone) in text or as a reaction.
+#[tauri::command]
+#[specta::specta]
+pub fn emoji_use(engine: State<'_, Engine>, emoji: String, reaction: bool) -> ApiResult<()> {
+    let kind = if reaction {
+        mumcord_engine::store::EmojiUse::Reaction
+    } else {
+        mumcord_engine::store::EmojiUse::Text
+    };
+    Ok(engine.emoji_use(&emoji, kind)?)
+}
+
 /// Links of the saved GIF favorites, most recently used first.
 #[tauri::command]
 #[specta::specta]

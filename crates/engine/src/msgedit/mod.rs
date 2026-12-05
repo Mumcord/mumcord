@@ -27,7 +27,7 @@ use tokio::task::JoinHandle;
 pub(crate) use self::index::Entry;
 use self::index::Index;
 pub(crate) use self::receive::Who;
-pub(crate) use self::send::Outgoing;
+pub(crate) use self::send::{Outgoing, Target, receivers};
 pub use self::wire::{DATA_ID, FEATURE};
 use crate::session::{Engine, SessionCtx, WeakEngine, lock};
 

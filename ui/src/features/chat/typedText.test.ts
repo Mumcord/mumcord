@@ -26,6 +26,7 @@ function message(body: string, file: ChatMessage["file"] = null): ChatMessage {
     quoteKeys: [],
     pending: null,
     reported: null,
+    reactions: [],
   };
 }
 

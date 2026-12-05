@@ -4390,6 +4390,7 @@ dependencies = [
  "tauri-plugin-single-instance",
  "tauri-plugin-updater",
  "tauri-specta",
+ "tauri-winrt-notification",
  "tempfile",
  "tokio",
  "tracing",

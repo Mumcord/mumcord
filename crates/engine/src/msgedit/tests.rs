@@ -924,7 +924,9 @@ async fn witnessed_changes_are_logged_for_history_sync_and_hearsay_is_not() {
     f.receive(&who(4, Some(ALEX)), &private);
     let handle = f.engine.store_handle();
     let store = lock(&handle);
-    let (logged, _) = store.changes_from(f.server, "Lobby", 0, 10).expect("log");
+    let (logged, _) = store
+        .changes_from(f.server, "Lobby", 0, 10, false)
+        .expect("log");
     assert_eq!(logged.len(), 3);
     assert!(logged.iter().all(|c| c.by_cert == ALEX));
     assert!(

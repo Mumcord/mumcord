@@ -17,8 +17,8 @@
 //! messages enter, and asking authors to confirm what a holder passed on (FR-21.29).
 
 use mumcord_store::{
-    ChangeKind, Conversation, LoggedChange, ServerId, StoredMessage, SyncCursor, Tombstone,
-    UnixMillis,
+    ChangeKind, Conversation, LoggedChange, ReactionSource, ServerId, StoredMessage, SyncCursor,
+    Tombstone, UnixMillis,
 };
 
 use super::core::ChangesAsk;
@@ -31,6 +31,7 @@ use crate::history_sync::v2::refkeys::store_ref_key;
 use crate::msgedit::receive::{Verdict, Who, edited_body};
 use crate::msgedit::wire::{Change, Notice};
 use crate::p2p::ConsentPrompt;
+use crate::react::{Holder, ReactionRecord};
 use crate::session::{Engine, lock};
 
 /// Requests for one holder and channel in a row; the rest waits for the next round.
@@ -159,11 +160,49 @@ impl Engine {
     ) -> Applied {
         // The rules are measured at the time of the change: an edit made within 24 hours
         // counts, however late it arrives. A change cannot be newer than the moment it is read.
-        let at = record.at.min(now_millis());
+        let now = now_millis();
+        let at = record.at.min(now);
+        if let ChangeWhat::React { emoji, on } = &record.what {
+            return self.apply_reaction_record(server_id, ask, record, emoji, *on, at, now);
+        }
         if record.by.eq_ignore_ascii_case(&ask.cert) {
             self.apply_authors_record(server_id, ask, record, at)
         } else {
             self.apply_second_hand(server_id, ask, record, at)
+        }
+    }
+
+    /// A `react` record (spec 27 FR-27.33, FR-27.34): from the reactor's own client it is
+    /// first-hand; from anyone else it is second-hand, shown with the holder's name, and the
+    /// reactor's own client is asked about it (FR-27.56).
+    #[allow(clippy::too_many_arguments)]
+    fn apply_reaction_record(
+        &self,
+        server_id: ServerId,
+        ask: &ChangesAsk,
+        record: &ChangeRecord,
+        emoji: &str,
+        on: bool,
+        at: UnixMillis,
+        now: UnixMillis,
+    ) -> Applied {
+        let holder = Holder {
+            cert: &ask.cert,
+            name: &ask.name,
+        };
+        let reaction = ReactionRecord {
+            channel_key: &ask.key,
+            ref_key: record.m.k,
+            sent_at: record.m.ts,
+            at,
+            by: &record.by,
+            emoji,
+            on,
+        };
+        match self.carry_out_reaction_record(server_id, &holder, &reaction, now) {
+            Ok(Some(ReactionSource::SecondHand)) => Applied::Reported,
+            Ok(Some(_)) => Applied::Done,
+            Ok(None) | Err(_) => Applied::Refused,
         }
     }
 
@@ -180,6 +219,7 @@ impl Engine {
             // Without its text an edit cannot be carried out.
             ChangeWhat::Edit { body: None } => return Applied::Refused,
             ChangeWhat::Delete => Change::Delete,
+            ChangeWhat::React { .. } => return Applied::Refused,
         };
         let notice = Notice {
             change,
@@ -254,7 +294,8 @@ impl Engine {
                 self.add_marker(server_id, ask, record, at, false);
                 self.after_report(server_id, &held, hidden)
             }
-            (ChangeWhat::Edit { .. }, None) => Applied::Refused,
+            (ChangeWhat::Edit { .. } | ChangeWhat::React { .. }, None) => Applied::Refused,
+            (ChangeWhat::React { .. }, Some(_)) => Applied::Refused,
             (ChangeWhat::Edit { body }, Some(held)) => {
                 if held.change.deleted_at.is_some()
                     || changes::edit_limit_passed(held.message.sent_at, at, EDIT_TOLERANCE_MS)
@@ -396,6 +437,15 @@ impl Engine {
             if let Err(e) = store.add_tombstone(server_id, &tombstone) {
                 tracing::warn!(error = %e, "storing a deletion marker failed");
             }
+            // Its reactions go too, also where the message is not here (FR-27.49, FR-27.50).
+            if let Err(e) = store.erase_channel_reactions(
+                server_id,
+                change.channel_key,
+                &change.original,
+                change.sent_at,
+            ) {
+                tracing::warn!(error = %e, "erasing the reactions of a deleted message failed");
+            }
         }
         let logged = store.log_change(
             server_id,
@@ -417,28 +467,44 @@ impl Engine {
     }
 
     /// Asks the authors of messages whose change a holder passed on and that their client has
-    /// not confirmed yet for their own changes list (FR-21.29): every present author, or only
-    /// the session `only` that just said hello. Only authors that speak history sync v2 have
-    /// such a list.
+    /// not confirmed yet for their own changes list (FR-21.29), and likewise the people whose
+    /// reactions only a holder reported (spec 27 FR-27.56): every present one, or only the
+    /// session `only` that just said hello. Only clients that speak history sync v2 have such
+    /// a list, and only those that announced `react` list reactions.
     pub(crate) fn history_ask_authors(&self, server_id: ServerId, only: Option<u32>) {
-        let unconfirmed = match lock(&self.store_handle()).unconfirmed_changes(server_id) {
-            Ok(unconfirmed) => unconfirmed,
+        let wanted = {
+            let handle = self.store_handle();
+            let store = lock(&handle);
+            store.unconfirmed_changes(server_id).and_then(|edits| {
+                let reactions = store.second_hand_reactors(server_id)?;
+                Ok(edits
+                    .into_iter()
+                    .map(|(cert, key)| (cert, key, false))
+                    .chain(reactions.into_iter().map(|(cert, key)| (cert, key, true)))
+                    .collect::<Vec<_>>())
+            })
+        };
+        let wanted = match wanted {
+            Ok(wanted) => wanted,
             Err(e) => {
                 tracing::warn!(error = %e, "reading unconfirmed message changes failed");
                 return;
             }
         };
-        if unconfirmed.is_empty() {
+        if wanted.is_empty() {
             return;
         }
         let Ok(ctx) = self.session_ctx_for(server_id) else {
             return;
         };
-        let speaks_v2 = |session: u32| {
+        let speaks = |session: u32, reactions: bool| {
             lock(self.mumcord_state())
                 .get(&server_id)
                 .and_then(|p| p.features(session))
-                .is_some_and(|f| f.iter().any(|x| x == super::FEATURE_V2))
+                .is_some_and(|f| {
+                    let has = |name: &str| f.iter().any(|x| x == name);
+                    has(super::FEATURE_V2) && (!reactions || has(crate::react::FEATURE))
+                })
         };
         let authors: Vec<(u32, String, String)> = ctx.handle.with_state(|s| {
             s.users
@@ -447,18 +513,19 @@ impl Engine {
                 .filter_map(|u| Some((u.session, u.cert_hash.clone()?, u.name.clone())))
                 .collect()
         });
-        let mut asks = Vec::new();
-        for (cert, key) in unconfirmed {
+        let mut asks: Vec<ChangesAsk> = Vec::new();
+        for (cert, key, reactions) in wanted {
             let Some(channel) =
                 ctx.resolve_channel_path(&crate::session::convert::split_path(&key))
             else {
                 continue;
             };
             for (session, author, name) in &authors {
-                if *author == cert && speaks_v2(*session) {
+                let asked = asks.iter().any(|a| a.holder == *session && a.key == key);
+                if author.eq_ignore_ascii_case(&cert) && !asked && speaks(*session, reactions) {
                     asks.push(ChangesAsk {
                         holder: *session,
-                        cert: cert.clone(),
+                        cert: author.clone(),
                         name: name.clone(),
                         channel,
                         key: key.clone(),
@@ -571,7 +638,7 @@ mod tests {
 
         fn logged(&self) -> Vec<LoggedChange> {
             lock(&self.engine.store_handle())
-                .changes_from(self.server, "Lobby", 0, 100)
+                .changes_from(self.server, "Lobby", 0, 100, false)
                 .expect("log")
                 .0
         }
@@ -812,6 +879,162 @@ mod tests {
             f.engine
                 .message_show_reported(f.server, &id.to_string())
                 .is_err()
+        );
+    }
+
+    fn react(emoji: &str, on: bool, m: MessageRef, at: UnixMillis, by: &str) -> ChangeRecord {
+        ChangeRecord {
+            q: 1,
+            what: ChangeWhat::React {
+                emoji: emoji.into(),
+                on,
+            },
+            m,
+            at,
+            by: by.into(),
+            rev: 0,
+            qk: Vec::new(),
+        }
+    }
+
+    impl Fixture {
+        /// The reactions in place on the message `id`, as (reactor, emoji, holder named).
+        fn reactions(&self, id: i64) -> Vec<(String, String, Option<String>)> {
+            lock(&self.engine.store_handle())
+                .message_reactions(&[id])
+                .expect("reactions")
+                .remove(&id)
+                .unwrap_or_default()
+                .into_iter()
+                .map(|r| (r.state.reactor, r.state.emoji, r.state.reporter))
+                .collect()
+        }
+
+        fn logged_reactions(&self) -> Vec<(String, ChangeKind)> {
+            lock(&self.engine.store_handle())
+                .changes_from(self.server, "Lobby", 0, 100, true)
+                .expect("log")
+                .0
+                .into_iter()
+                .filter(|c| matches!(c.kind, ChangeKind::React { .. }))
+                .map(|c| (c.by_cert, c.kind))
+                .collect()
+        }
+    }
+
+    const REACTOR: &str = "c3c3";
+
+    #[tokio::test]
+    async fn a_reaction_from_the_reactors_own_client_is_first_hand_and_logged() {
+        let f = fixture();
+        let sent = now_millis() - HOUR;
+        let (id, m) = f.hold(sent, "hello", None);
+        let applied = f.apply(REACTOR, &react("👍", true, m, sent + 1000, REACTOR));
+        assert_eq!(applied, Applied::Done);
+        assert_eq!(
+            f.reactions(id),
+            [(format!("cert:{REACTOR}"), "👍".into(), None)]
+        );
+        assert_eq!(
+            f.logged_reactions(),
+            [(
+                REACTOR.into(),
+                ChangeKind::React {
+                    emoji: "👍".into(),
+                    added: true
+                }
+            )]
+        );
+        // Not one emoji of the list: refused, and nothing is normalised.
+        let refused = f.apply(REACTOR, &react("👍👍", true, m, sent + 2000, REACTOR));
+        assert_eq!(refused, Applied::Refused);
+    }
+
+    #[tokio::test]
+    async fn a_passed_on_reaction_is_shown_with_the_holder_and_never_passed_on() {
+        let f = fixture();
+        let sent = now_millis() - HOUR;
+        let (id, m) = f.hold(sent, "hello", None);
+        let applied = f.apply(HOLDER, &react("👎", true, m, sent + 1000, REACTOR));
+        assert_eq!(applied, Applied::Reported);
+        assert_eq!(
+            f.reactions(id),
+            [(format!("cert:{REACTOR}"), "👎".into(), Some("Casey".into()))]
+        );
+        assert!(f.logged_reactions().is_empty());
+        // The reactor's own client says otherwise: its state replaces the hearsay.
+        let applied = f.apply(REACTOR, &react("👎", false, m, sent + 500, REACTOR));
+        assert_eq!(applied, Applied::Done);
+        assert!(f.reactions(id).is_empty());
+        assert_eq!(f.logged_reactions().len(), 1);
+        // Later hearsay cannot change what came first-hand.
+        let applied = f.apply(HOLDER, &react("👎", true, m, sent + 9000, REACTOR));
+        assert_eq!(applied, Applied::Refused);
+        assert!(f.reactions(id).is_empty());
+    }
+
+    #[tokio::test]
+    async fn hearsay_never_removes_a_reaction_seen_first_hand_and_first_hand_takes_over() {
+        let f = fixture();
+        let sent = now_millis() - HOUR;
+        let (id, m) = f.hold(sent, "hello", None);
+        f.apply(REACTOR, &react("👍", true, m, sent + 1000, REACTOR));
+        let applied = f.apply(HOLDER, &react("👍", false, m, sent + 5000, REACTOR));
+        assert_eq!(applied, Applied::Refused);
+        assert_eq!(f.reactions(id).len(), 1);
+        // A second-hand state becomes first-hand when the reactor's client confirms it.
+        f.apply(HOLDER, &react("🎉", true, m, sent + 1000, REACTOR));
+        assert_eq!(
+            f.reactions(id)[1],
+            (format!("cert:{REACTOR}"), "🎉".into(), Some("Casey".into()))
+        );
+        assert_eq!(
+            f.apply(REACTOR, &react("🎉", true, m, sent + 1000, REACTOR)),
+            Applied::Done
+        );
+        assert_eq!(
+            f.reactions(id)[1],
+            (format!("cert:{REACTOR}"), "🎉".into(), None)
+        );
+    }
+
+    #[tokio::test]
+    async fn a_passed_on_removal_keeps_an_older_passed_on_reaction_away() {
+        let f = fixture();
+        let sent = now_millis() - HOUR;
+        let (id, m) = f.hold(sent, "hello", None);
+        f.apply(HOLDER, &react("👍", false, m, sent + 5000, REACTOR));
+        let applied = f.apply("d4d4", &react("👍", true, m, sent + 1000, REACTOR));
+        assert_eq!(applied, Applied::Refused);
+        assert!(f.reactions(id).is_empty());
+        // A newer passed-on state replaces the older one.
+        f.apply("d4d4", &react("👍", true, m, sent + 6000, REACTOR));
+        assert_eq!(f.reactions(id).len(), 1);
+    }
+
+    #[tokio::test]
+    async fn reactions_of_a_deleted_message_are_dropped_and_erased_from_the_log() {
+        let f = fixture();
+        let sent = now_millis() - HOUR;
+        let (_, m) = f.hold(sent, "hello", None);
+        f.apply(REACTOR, &react("👍", true, m, sent + 1000, REACTOR));
+        assert_eq!(f.logged_reactions().len(), 1);
+        let applied = f.apply(AUTHOR, &record(ChangeWhat::Delete, m, sent + 2000, 1));
+        assert_eq!(applied, Applied::Done);
+        assert!(f.logged_reactions().is_empty());
+        let applied = f.apply(REACTOR, &react("🎉", true, m, sent + 3000, REACTOR));
+        assert_eq!(applied, Applied::Refused);
+        // Also for a message never held here: the author's deletion marker drops them.
+        let gone = MessageRef {
+            k: [9; 16],
+            ts: sent,
+        };
+        f.apply(REACTOR, &react("👍", true, gone, sent + 1000, REACTOR));
+        f.apply(AUTHOR, &record(ChangeWhat::Delete, gone, sent + 2000, 1));
+        assert!(f.logged_reactions().is_empty());
+        assert_eq!(
+            f.apply(REACTOR, &react("👍", true, gone, sent + 3000, REACTOR)),
+            Applied::Refused
         );
     }
 }

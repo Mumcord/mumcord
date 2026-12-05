@@ -515,5 +515,51 @@
     "waitingMore": "Felolvasásra vár · még {{number}} a sorban",
     "skipped": "Kihagyva",
     "stopped": "Felolvasás leállítva"
+  },
+  "emoji": {
+    "button": "Emodzsi",
+    "search": "Emodzsi keresése",
+    "categoriesLabel": "Emodzsikategóriák",
+    "categories": {
+      "recent": "Legutóbb használt",
+      "smileys": "Hangulatjelek és érzelmek",
+      "people": "Emberek és test",
+      "animals": "Állatok és természet",
+      "food": "Étel és ital",
+      "activities": "Tevékenységek",
+      "travel": "Utazás és helyek",
+      "objects": "Tárgyak",
+      "symbols": "Szimbólumok",
+      "flags": "Zászlók"
+    },
+    "searchResults": "Keresési eredmények",
+    "noResults": "Nincs találat",
+    "found": "Talált emodzsik: {{count}}",
+    "skinTone": "Bőrszín",
+    "noSkinTone": "Nincs bőrszín",
+    "suggestHeading": "Erre illő emodzsik: {{query}}",
+    "suggestKeys": "↑↓ választás · Tab vagy Enter beszúrás · Esc bezárás"
+  },
+  "reactions": {
+    "react": "Reakció hozzáadása",
+    "quickRow": "Gyors reakciók",
+    "more": "További reakciók",
+    "view": "Reakciók megtekintése",
+    "dialogTitle": "Reakciók",
+    "you": "Te",
+    "andMore": "és még {{count}}",
+    "fromHistory": "Néhány reakció {{name}} előzményeiből származik.",
+    "fromHistoryMany": "Néhány reakció {{name}} és mások előzményeiből származik.",
+    "notConnected": "Nem csatlakoztál.",
+    "messageFull": "Ennek az üzenetnek már 20 különböző reakciója van.",
+    "personFull": "Egy üzenetre legfeljebb 10 különböző reakciót használhatsz.",
+    "chipAdd": "{{name}}: {{count}}. Aktiváld a reakciód hozzáadásához.",
+    "chipRemove": "{{name}}: {{count}}, veled együtt. Aktiváld a reakciód eltávolításához.",
+    "group": "Reakciók: {{list}}",
+    "showMore": "További reakciók megjelenítése ({{count}})",
+    "showFewer": "Kevesebb megjelenítése",
+    "added": "Reakció hozzáadva",
+    "removed": "Reakció eltávolítva",
+    "failed": "Nem sikerült menteni a reakciót."
   }
 }

@@ -266,8 +266,11 @@ gtk = "0.19"
 # The WebKitGTK web view, for the signals a page's full-screen request needs (issue #419).
 # The same version Tauri's wry runtime already links.
 webkit2gtk = "3"
-# Desktop notifications on Windows and macOS (show only; no click callback there).
-notify-rust = { version = "4.18", default-features = false }
+# Desktop notifications on macOS (NSUserNotificationCenter; waits for the click, issue #1006).
+notify-rust = { version = "4.19", default-features = false }
+# Toasts on Windows with their in-process click event (issue #1006; already in the tree via
+# notify-rust).
+tauri-winrt-notification = "0.8"
 
 # Mouse-button push-to-talk: X11 XInput2 raw events, macOS event tap (already in the tree)
 x11rb = { version = "0.14", default-features = false }

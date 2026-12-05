@@ -524,5 +524,51 @@
     "waitingMore": "Gaida nolasīšanu · rindā vēl {{number}}",
     "skipped": "Izlaists",
     "stopped": "Lasīšana apturēta"
+  },
+  "emoji": {
+    "button": "Emocijzīmes",
+    "search": "Meklēt emocijzīmes",
+    "categoriesLabel": "Emocijzīmju kategorijas",
+    "categories": {
+      "recent": "Nesen izmantotās",
+      "smileys": "Smaidiņi un emocijas",
+      "people": "Cilvēki un ķermenis",
+      "animals": "Dzīvnieki un daba",
+      "food": "Ēdieni un dzērieni",
+      "activities": "Aktivitātes",
+      "travel": "Ceļojumi un vietas",
+      "objects": "Objekti",
+      "symbols": "Simboli",
+      "flags": "Karogi"
+    },
+    "searchResults": "Meklēšanas rezultāti",
+    "noResults": "Nav atrasta neviena emocijzīme",
+    "found": "Atrastās emocijzīmes: {{count}}",
+    "skinTone": "Ādas tonis",
+    "noSkinTone": "Bez ādas toņa",
+    "suggestHeading": "Emocijzīmes, kas atbilst {{query}}",
+    "suggestKeys": "↑↓ izvēlēties · Tab vai Enter ievietot · Esc aizvērt"
+  },
+  "reactions": {
+    "react": "Pievienot reakciju",
+    "quickRow": "Ātrās reakcijas",
+    "more": "Vairāk reakciju",
+    "view": "Skatīt reakcijas",
+    "dialogTitle": "Reakcijas",
+    "you": "Tu",
+    "andMore": "un vēl {{count}}",
+    "fromHistory": "Dažas reakcijas ir no {{name}} vēstures.",
+    "fromHistoryMany": "Dažas reakcijas ir no {{name}} un citu vēstures.",
+    "notConnected": "Tu neesi savienots.",
+    "messageFull": "Šim ziņojumam jau ir 20 dažādas reakcijas.",
+    "personFull": "Vienam ziņojumam vari izmantot līdz 10 dažādām reakcijām.",
+    "chipAdd": "{{name}}: {{count}}. Aktivizē, lai pievienotu savu reakciju.",
+    "chipRemove": "{{name}}: {{count}}, ieskaitot tevi. Aktivizē, lai noņemtu savu reakciju.",
+    "group": "Reakcijas: {{list}}",
+    "showMore": "Rādīt vairāk reakciju ({{count}})",
+    "showFewer": "Rādīt mazāk",
+    "added": "Reakcija pievienota",
+    "removed": "Reakcija noņemta",
+    "failed": "Reakciju neizdevās saglabāt."
   }
 }

@@ -4,19 +4,21 @@
 //! The UI builds the (already translated and sanitized) texts and keeps the per-chat message
 //! count; this module decides by focus and setting, shows one system notification per chat
 //! (replaced on every new message instead of stacking) and turns a click on it into
-//! `NotificationActivated`. Message texts are never logged.
+//! `NotificationActivated` (server, chat and message to open, issue #1006) after bringing the
+//! window to the front. Message texts are never logged.
 //!
 //! Platforms: Linux talks to the freedesktop notification service directly (click = "default"
-//! action, `desktop-entry` hint for the app icon). Windows and macOS show the notification
-//! without replacement or click handling, as the available APIs give neither for an
-//! unpackaged desktop app.
+//! action, `desktop-entry` hint for the app icon, XDG activation token for Wayland). Windows
+//! shows a toast whose in-process `Activated` event reports the click while Mumcord runs.
+//! macOS shows the notification through `NSUserNotificationCenter` and waits for its click on a
+//! thread of its own. Neither replaces a chat's earlier notification.
 
 use std::collections::HashMap;
 
 use mumcord_engine::{ConnState, Engine, EngineEvent, store::NotificationMode};
 use tauri::{AppHandle, Manager};
 
-use crate::commands::notifications::{MessageNotice, NotifyOutcome};
+use crate::commands::notifications::{MessageNotice, NotificationActivated, NotifyOutcome};
 use crate::commands::types::{Conversation, ServerId, to_api_server_id};
 
 /// Whether a new message gets a toast, a system notification or nothing.
@@ -43,10 +45,11 @@ fn key(server_id: ServerId, conversation: &Conversation) -> String {
     }
 }
 
-/// The system notification currently shown per chat of a server, so a new message replaces it.
+/// The system notification currently shown per chat of a server, so a new message replaces it,
+/// with what a click on it opens (the newest message it announces).
 #[derive(Debug, Default)]
 pub struct Groups {
-    by_key: HashMap<String, (ServerId, Conversation, u32)>,
+    by_key: HashMap<String, (NotificationActivated, u32)>,
 }
 
 impl Groups {
@@ -55,28 +58,26 @@ impl Groups {
     pub fn replaces(&self, server_id: ServerId, conversation: &Conversation) -> u32 {
         self.by_key
             .get(&key(server_id, conversation))
-            .map_or(0, |(_, _, id)| *id)
+            .map_or(0, |(_, id)| *id)
     }
 
-    pub fn shown(&mut self, server_id: ServerId, conversation: Conversation, id: u32) {
+    pub fn shown(&mut self, target: NotificationActivated, id: u32) {
         self.by_key
-            .insert(key(server_id, &conversation), (server_id, conversation, id));
+            .insert(key(target.server_id, &target.conversation), (target, id));
     }
 
     #[cfg(any(target_os = "linux", target_os = "freebsd", test))]
-    fn take_id(&mut self, id: u32) -> Option<(ServerId, Conversation)> {
+    fn take_id(&mut self, id: u32) -> Option<NotificationActivated> {
         let key = self
             .by_key
             .iter()
-            .find_map(|(key, (_, _, shown))| (*shown == id).then(|| key.clone()))?;
-        self.by_key
-            .remove(&key)
-            .map(|(server_id, conversation, _)| (server_id, conversation))
+            .find_map(|(key, (_, shown))| (*shown == id).then(|| key.clone()))?;
+        self.by_key.remove(&key).map(|(target, _)| target)
     }
 
-    /// A notification action: the server and chat to open for a click ("default"), else `None`.
+    /// A notification action: what to open for a click ("default"), else `None`.
     #[cfg(any(target_os = "linux", target_os = "freebsd", test))]
-    pub fn action(&mut self, id: u32, action_key: &str) -> Option<(ServerId, Conversation)> {
+    pub fn action(&mut self, id: u32, action_key: &str) -> Option<NotificationActivated> {
         if action_key == "default" {
             self.take_id(id)
         } else {
@@ -94,14 +95,14 @@ impl Groups {
     pub fn dismiss(&mut self, server_id: ServerId, conversation: &Conversation) -> Option<u32> {
         self.by_key
             .remove(&key(server_id, conversation))
-            .map(|(_, _, id)| id)
+            .map(|(_, id)| id)
     }
 
     /// Resync or disconnect of a server: its channel ids and sessions no longer apply.
     pub fn clear_server(&mut self, server_id: ServerId) -> Vec<u32> {
         let mut ids = Vec::new();
-        self.by_key.retain(|_, (server, _, id)| {
-            let stale = *server == server_id;
+        self.by_key.retain(|_, (target, id)| {
+            let stale = target.server_id == server_id;
             if stale {
                 ids.push(*id);
             }
@@ -193,7 +194,7 @@ pub async fn notify(
     let mut groups = notifier.groups.lock().await;
     match show(app, &notifier, &groups, &notice).await {
         Ok(Some(id)) => {
-            groups.shown(notice.server_id, notice.conversation, id);
+            groups.shown(NotificationActivated::from(&notice), id);
             NotifyOutcome::Desktop
         }
         Ok(None) => NotifyOutcome::Desktop,
@@ -262,38 +263,82 @@ async fn close(notifier: &Notifier, ids: Vec<u32>) {
     notifier.linux.close(ids).await;
 }
 
-#[cfg(any(target_os = "windows", target_os = "macos"))]
+/// Shows the toast; a click on it while Mumcord runs opens the message. Windows has no id to
+/// replace or withdraw a toast by.
+#[cfg(target_os = "windows")]
 async fn show(
     app: &AppHandle,
     _notifier: &Notifier,
     _groups: &Groups,
     notice: &MessageNotice,
 ) -> Result<Option<u32>, String> {
+    use tauri_winrt_notification::Toast;
+
     let identifier = app.config().identifier.clone();
     let summary = notice.summary.clone();
     let body = notice.body.clone();
+    let target = NotificationActivated::from(notice);
+    let app = app.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        #[cfg(target_os = "macos")]
-        {
-            // Without it macOS attributes the notification to another app. Settable only once.
-            static APPLICATION: std::sync::Once = std::sync::Once::new();
-            APPLICATION.call_once(|| {
-                if let Err(e) = notify_rust::set_application(&identifier) {
-                    tracing::warn!(error = %e, "setting the notification app failed");
-                }
-            });
-        }
-        let mut notification = notify_rust::Notification::new();
-        notification
-            .summary(&summary)
-            .body(&body)
-            .appname("Mumcord");
-        #[cfg(target_os = "windows")]
-        notification.app_id(&identifier);
-        notification.show().map(|_| ()).map_err(|e| e.to_string())
+        Toast::new(&identifier)
+            .title(&summary)
+            .text1(&body)
+            // A click on the toast body has no arguments; there are no buttons.
+            .on_activated(move |_arguments| {
+                activate(&app, target.clone());
+                Ok(())
+            })
+            .show()
+            .map_err(|e| format!("{e:?}"))
     })
     .await
     .map_err(|e| e.to_string())??;
+    Ok(None)
+}
+
+/// Shows the notification; a click on it opens the message.
+///
+/// `NSUserNotificationCenter` reports the click only to a caller that waits for it, so each
+/// notification gets a thread that waits until it is clicked or leaves the Notification Centre.
+/// The notification is sent from that thread, so a failure is logged there instead of falling
+/// back to the toast.
+#[cfg(target_os = "macos")]
+async fn show(
+    app: &AppHandle,
+    _notifier: &Notifier,
+    _groups: &Groups,
+    notice: &MessageNotice,
+) -> Result<Option<u32>, String> {
+    // Without it macOS attributes the notification to another app. Settable only once.
+    static APPLICATION: std::sync::Once = std::sync::Once::new();
+    let identifier = app.config().identifier.clone();
+    APPLICATION.call_once(|| {
+        if let Err(e) = notify_rust::set_application(&identifier) {
+            tracing::warn!(error = %e, "setting the notification app failed");
+        }
+    });
+    let mut notification = notify_rust::Notification::new();
+    notification
+        .summary(&notice.summary)
+        .body(&notice.body)
+        .appname("Mumcord");
+    let target = NotificationActivated::from(notice);
+    let app = app.clone();
+    std::thread::Builder::new()
+        .name("notification-click".into())
+        .spawn(move || {
+            let waited = notification.show().and_then(|handle| {
+                handle.wait_for_response(|response: &notify_rust::NotificationResponse| {
+                    if matches!(response, notify_rust::NotificationResponse::Default) {
+                        activate(&app, target);
+                    }
+                })
+            });
+            if let Err(e) = waited {
+                tracing::warn!(error = %e, "showing a desktop notification failed");
+            }
+        })
+        .map_err(|e| e.to_string())?;
     Ok(None)
 }
 
@@ -323,24 +368,32 @@ async fn show(
 )))]
 async fn close(_notifier: &Notifier, _ids: Vec<u32>) {}
 
-/// A click on a notification: brings the window to the front and tells the UI which server and
-/// chat to open.
+/// A click on a notification: brings the window to the front and tells the UI which server,
+/// chat and message to open.
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
-fn activate(
-    app: &AppHandle,
-    server_id: ServerId,
-    conversation: Conversation,
-    activation_token: Option<String>,
-) {
+fn activate(app: &AppHandle, target: NotificationActivated, activation_token: Option<String>) {
+    present(app, activation_token);
+    announce(app, target);
+}
+
+/// A click on a notification: brings the window to the front (also out of the tray or from
+/// behind other windows) and tells the UI which server, chat and message to open.
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+fn activate(app: &AppHandle, target: NotificationActivated) {
+    crate::window::show(app);
+    announce(app, target);
+}
+
+#[cfg(any(
+    target_os = "linux",
+    target_os = "freebsd",
+    target_os = "windows",
+    target_os = "macos"
+))]
+fn announce(app: &AppHandle, target: NotificationActivated) {
     use tauri_specta::Event;
 
-    present(app, activation_token);
-    if let Err(e) = (crate::commands::notifications::NotificationActivated {
-        server_id,
-        conversation,
-    })
-    .emit(app)
-    {
+    if let Err(e) = target.emit(app) {
         tracing::warn!(error = %e, "telling the UI about a notification click failed");
     }
 }
@@ -489,8 +542,8 @@ mod linux {
                             .lock()
                             .await
                             .action(args.id, &args.action_key);
-                        if let Some((server_id, conversation)) = clicked {
-                            activate(&app, server_id, conversation, token);
+                        if let Some(target) = clicked {
+                            activate(&app, target, token);
                         }
                     }
                     Some(signal) = closed.next() => {
@@ -512,6 +565,59 @@ mod tests {
 
     fn channel(id: u32) -> Conversation {
         Conversation::Channel { channel_id: id }
+    }
+
+    fn target(server_id: ServerId, conversation: Conversation) -> NotificationActivated {
+        NotificationActivated {
+            server_id,
+            conversation,
+            message_id: None,
+        }
+    }
+
+    fn notice(conversation: Conversation, message_id: &str) -> MessageNotice {
+        MessageNotice {
+            server_id: 1,
+            conversation,
+            message_id: Some(message_id.into()),
+            on_screen: false,
+            summary: "#Raid".into(),
+            body: "Anna: pull at eight".into(),
+            action_label: "Open chat".into(),
+            mention: false,
+        }
+    }
+
+    /// Issue #1006: the click opens the message the notification announced, the newest one when
+    /// a later message replaced the notification, in a channel or a private chat.
+    #[test]
+    fn click_opens_the_announced_message() {
+        let mut groups = Groups::default();
+        groups.shown(NotificationActivated::from(&notice(channel(2), "m1")), 7);
+        groups.shown(NotificationActivated::from(&notice(channel(2), "m2")), 7);
+        let private = Conversation::Private {
+            cert_hash: "abc".into(),
+        };
+        groups.shown(
+            NotificationActivated::from(&notice(private.clone(), "p1")),
+            8,
+        );
+        assert_eq!(
+            groups.action(7, "default"),
+            Some(NotificationActivated {
+                server_id: 1,
+                conversation: channel(2),
+                message_id: Some("m2".into()),
+            })
+        );
+        assert_eq!(
+            groups.action(8, "default"),
+            Some(NotificationActivated {
+                server_id: 1,
+                conversation: private,
+                message_id: Some("p1".into()),
+            })
+        );
     }
 
     #[test]
@@ -561,8 +667,8 @@ mod tests {
     fn one_notification_per_chat_is_replaced() {
         let mut groups = Groups::default();
         assert_eq!(groups.replaces(1, &channel(1)), 0);
-        groups.shown(1, channel(1), 7);
-        groups.shown(1, channel(2), 8);
+        groups.shown(target(1, channel(1)), 7);
+        groups.shown(target(1, channel(2)), 8);
         assert_eq!(groups.replaces(1, &channel(1)), 7);
         assert_eq!(groups.replaces(1, &channel(2)), 8);
         let private = Conversation::Private {
@@ -578,9 +684,9 @@ mod tests {
     #[test]
     fn click_opens_the_chat_once() {
         let mut groups = Groups::default();
-        groups.shown(1, channel(1), 7);
+        groups.shown(target(1, channel(1)), 7);
         assert_eq!(groups.action(7, "other"), None);
-        assert_eq!(groups.action(7, "default"), Some((1, channel(1))));
+        assert_eq!(groups.action(7, "default"), Some(target(1, channel(1))));
         assert_eq!(groups.action(7, "default"), None);
         assert_eq!(
             groups.replaces(1, &channel(1)),
@@ -593,9 +699,9 @@ mod tests {
     #[test]
     fn close_dismiss_and_clear_forget_notifications() {
         let mut groups = Groups::default();
-        groups.shown(1, channel(1), 7);
-        groups.shown(1, channel(2), 8);
-        groups.shown(1, channel(3), 9);
+        groups.shown(target(1, channel(1)), 7);
+        groups.shown(target(1, channel(2)), 8);
+        groups.shown(target(1, channel(3)), 9);
         groups.closed(7);
         assert_eq!(groups.replaces(1, &channel(1)), 0);
         assert_eq!(groups.dismiss(1, &channel(2)), Some(8));
@@ -615,18 +721,18 @@ mod tests {
     #[test]
     fn same_chat_of_two_servers_keeps_two_notifications() {
         let mut groups = Groups::default();
-        groups.shown(1, channel(1), 7);
-        groups.shown(2, channel(1), 8);
+        groups.shown(target(1, channel(1)), 7);
+        groups.shown(target(2, channel(1)), 8);
         assert_eq!(groups.replaces(1, &channel(1)), 7);
         assert_eq!(groups.replaces(2, &channel(1)), 8);
-        assert_eq!(groups.action(8, "default"), Some((2, channel(1))));
+        assert_eq!(groups.action(8, "default"), Some(target(2, channel(1))));
     }
 
     #[test]
     fn clearing_a_server_keeps_the_others() {
         let mut groups = Groups::default();
-        groups.shown(1, channel(1), 7);
-        groups.shown(2, channel(1), 8);
+        groups.shown(target(1, channel(1)), 7);
+        groups.shown(target(2, channel(1)), 8);
         assert_eq!(groups.clear_server(1), vec![7]);
         assert_eq!(groups.replaces(2, &channel(1)), 8);
     }

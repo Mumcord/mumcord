@@ -47,6 +47,8 @@ struct TestEnv {
     fast_peers: HashSet<u32>,
     /// Peers that are history bots (none unless a test says otherwise).
     bots: HashSet<u32>,
+    /// Peers that did not announce `react` (none unless a test says otherwise).
+    no_react: HashSet<u32>,
 }
 
 fn parent(channel: u32) -> Option<u32> {
@@ -100,6 +102,9 @@ impl Env for TestEnv {
     }
     fn history_bot(&self, session: u32) -> bool {
         self.bots.contains(&session)
+    }
+    fn reacts(&self, session: u32) -> bool {
+        !self.no_react.contains(&session)
     }
 }
 
@@ -184,6 +189,7 @@ impl Net {
                         offer: true,
                         fast_peers: HashSet::new(),
                         bots: HashSet::new(),
+                        no_react: HashSet::new(),
                     },
                     events: Vec::new(),
                     fetches: Vec::new(),
