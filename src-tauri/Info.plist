@@ -8,12 +8,12 @@
        without the key macOS ends the app as soon as it asks for the camera. -->
   <key>NSCameraUsageDescription</key>
   <string>Mumcord uses your camera only when you turn it on, to show you to people in your voice channel.</string>
-  <!-- Since macOS 15, connections to local network addresses fail with "No route to host"
-       unless this permission is granted; without the key the prompt never appears. -->
   <!-- "Also remove other apps' sound" (specs/20, section 10): shown in the "record system
        audio" prompt the Core Audio tap triggers on macOS 14.2 and newer. -->
   <key>NSAudioCaptureUsageDescription</key>
   <string>Mumcord uses your computer's sound output only to remove it from your microphone signal. It is never sent or recorded.</string>
+  <!-- Since macOS 15, connections to local network addresses fail with "No route to host"
+       unless this permission is granted; without the key the prompt never appears. -->
   <key>NSLocalNetworkUsageDescription</key>
   <string>Mumcord connects to Mumble servers and other Mumcord users on your local network.</string>
 </dict>
