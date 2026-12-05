@@ -2,15 +2,18 @@ import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { getApi, type Conversation } from "../../api";
 import {
+  getServerStateOf,
   selectConversation,
   showServer,
   useSelectedConversation,
   useShownServerId,
 } from "../channels";
 import { conversationKey, subscribeIncoming } from "../chat";
+import { revealMessage } from "../chat/reveal";
 import { isConversationMuted } from "../messages/conversationsStore";
 import { useServers } from "../servers";
 import { markConversationRead } from "./centreStore";
+import { activationTarget } from "./activation";
 import { handleDeleted, handleIncoming } from "./incoming";
 import { handleActivity } from "../activity/activityNotify";
 import { bindReadAloudEvents } from "../readAloud/readEvents";
@@ -45,9 +48,13 @@ function seen(serverId: number, conversation: Conversation): void {
   markConversationRead(serverId, conversation);
 }
 
-/** Moves keyboard focus to the chat once it has rendered: the composer, else the chat region. */
+/**
+ * Moves keyboard focus to the chat once it has rendered: the composer, else the chat region. Not
+ * when the chat already holds it: the message list focuses a message it jumped to.
+ */
 function focusChat(): void {
   requestAnimationFrame(() => {
+    if (document.querySelector("#chat")?.contains(document.activeElement)) return;
     const target =
       document.querySelector<HTMLElement>("#chat textarea") ??
       document.querySelector<HTMLElement>("#chat");
@@ -113,15 +120,20 @@ export function NotificationsHost({ overlayOpen, onOpenChat }: NotificationsHost
     };
   });
 
-  // Shows the chat's server first (FR-2.10); the selection is remembered per server.
-  const open = useCallback((serverId: number, conversation: Conversation) => {
-    live.current.onOpenChat();
-    showServer(serverId);
-    selectConversation(conversation);
-    seen(serverId, conversation);
-    dismissSystemNotification(serverId, conversation);
-    focusChat();
-  }, []);
+  // Shows the chat's server first (FR-2.10); the selection is remembered per server. With a
+  // message, the message list scrolls to it and highlights it once it has it (issue #1006).
+  const open = useCallback(
+    (serverId: number, conversation: Conversation, messageId: string | null = null) => {
+      live.current.onOpenChat();
+      showServer(serverId);
+      selectConversation(conversation);
+      if (messageId !== null) revealMessage(messageId);
+      seen(serverId, conversation);
+      dismissSystemNotification(serverId, conversation);
+      focusChat();
+    },
+    [],
+  );
 
   useEffect(() => {
     function seeSelected(): void {
@@ -169,8 +181,10 @@ export function NotificationsHost({ overlayOpen, onOpenChat }: NotificationsHost
       getApi().on("messageChanged", ({ serverId, change }) => {
         if (change.deletedAt !== null) handleDeleted(serverId, change.messageId);
       }),
-      getApi().on("notificationActivated", ({ serverId, conversation }) => {
-        open(serverId, conversation);
+      // The engine already brought the window to the front (issue #1006).
+      getApi().on("notificationActivated", (event) => {
+        const target = activationTarget(getServerStateOf(event.serverId), event);
+        if (target.kind === "open") open(target.serverId, target.conversation, target.messageId);
       }),
       getApi().on("serverSynced", ({ snapshot }) => {
         clearServerNotifications(snapshot.serverId);

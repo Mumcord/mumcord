@@ -3928,6 +3928,11 @@ export type MessageChanged = {
 export type MessageNotice = {
 	serverId: number,
 	conversation: Conversation,
+	/**
+	 *  The message announced; a click on the system notification scrolls to it. `null` for
+	 *  notices that are not about one message (activity events).
+	 */
+	messageId: string | null,
 	/**  The UI currently shows this chat (selected, not covered by settings). */
 	onScreen: boolean,
 	/**  Notification title, e.g. "#Raid" or "5 new messages in #Raid". */
@@ -4305,12 +4310,15 @@ export type NoiseSuppressionFallback = null;
 
 /**
  *  The user clicked a system notification; the window is already in front. Show the server
- *  and open this chat.
+ *  and open this chat at this message. A chat or message that is gone by now opens the closest
+ *  place that is still there (the UI's part).
  */
 export type NotificationActivated = {
 	/**  The server the chat belongs to; the UI brings it into view first. */
 	serverId: number,
 	conversation: Conversation,
+	/**  The message to scroll to and highlight, if the notification announced one. */
+	messageId: string | null,
 };
 
 /**  Which message notifications are shown (FR-1.48c, QA.16). */

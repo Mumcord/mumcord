@@ -135,6 +135,7 @@ describe("message notifications during Do Not Disturb", () => {
     const outcome = await api.notifyMessage({
       serverId: 1,
       conversation: { kind: "channel", channelId: 1 },
+      messageId: null,
       onScreen: false,
       summary: "#Raid",
       body: "Alice: @me look",

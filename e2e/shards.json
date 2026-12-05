@@ -54,6 +54,7 @@
       "specs/app/theme-language.e2e.ts",
       "specs/chat/follow-limit.e2e.ts",
       "specs/chat/follow-v13.e2e.ts",
+      "specs/chat/notification-click.e2e.ts",
       "specs/chat/notifications.e2e.ts",
       "specs/chat/pm-overview.e2e.ts",
       "specs/media/media-resize.e2e.ts",

@@ -15,6 +15,9 @@ use crate::notifications;
 pub struct MessageNotice {
     pub server_id: ServerId,
     pub conversation: Conversation,
+    /// The message announced; a click on the system notification scrolls to it. `null` for
+    /// notices that are not about one message (activity events).
+    pub message_id: Option<String>,
     /// The UI currently shows this chat (selected, not covered by settings).
     pub on_screen: bool,
     /// Notification title, e.g. "#Raid" or "5 new messages in #Raid".
@@ -40,13 +43,26 @@ pub enum NotifyOutcome {
 }
 
 /// The user clicked a system notification; the window is already in front. Show the server
-/// and open this chat.
+/// and open this chat at this message. A chat or message that is gone by now opens the closest
+/// place that is still there (the UI's part).
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type, Event)]
 #[serde(rename_all = "camelCase")]
 pub struct NotificationActivated {
     /// The server the chat belongs to; the UI brings it into view first.
     pub server_id: ServerId,
     pub conversation: Conversation,
+    /// The message to scroll to and highlight, if the notification announced one.
+    pub message_id: Option<String>,
+}
+
+impl From<&MessageNotice> for NotificationActivated {
+    fn from(notice: &MessageNotice) -> Self {
+        Self {
+            server_id: notice.server_id,
+            conversation: notice.conversation.clone(),
+            message_id: notice.message_id.clone(),
+        }
+    }
 }
 
 /// Decides by window focus and the notification setting; shows the system notification itself.
@@ -130,6 +146,7 @@ pub async fn notify_activity(
         conversation: Conversation::Channel {
             channel_id: notice.channel_id,
         },
+        message_id: None,
         on_screen: false,
         summary: notice.summary,
         body: notice.body,
