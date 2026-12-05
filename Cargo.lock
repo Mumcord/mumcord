@@ -4294,9 +4294,9 @@ dependencies = [
 
 [[package]]
 name = "mumble-client-protocol"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d0095973d756474cc3fce4ff94bce73bb86b080242fe748f65301d2c48daa354"
+checksum = "c34b5f47ed19c83ee83ac1a201c1cd34c8af89576df49c07a4d91df32a2e8b0d"
 dependencies = [
  "aes",
  "base64 0.23.1",
@@ -4363,7 +4363,7 @@ dependencies = [
  "libc",
  "minisign",
  "minisign-verify",
- "mumble-client-protocol 0.4.0",
+ "mumble-client-protocol 0.4.1",
  "mumcord-engine",
  "mumcord-overlay-ipc",
  "mumcord-plugins",
@@ -4513,7 +4513,7 @@ dependencies = [
  "jiff 1.0.3",
  "lewton",
  "libc",
- "mumble-client-protocol 0.4.0",
+ "mumble-client-protocol 0.4.1",
  "mumbot",
  "mumcord-audio",
  "mumcord-camera",
@@ -4642,7 +4642,7 @@ dependencies = [
  "bytes",
  "crab_nat",
  "igd-next",
- "mumble-client-protocol 0.4.0",
+ "mumble-client-protocol 0.4.1",
  "mumcord-store",
  "netdev",
  "quinn",
