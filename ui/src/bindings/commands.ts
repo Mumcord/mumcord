@@ -629,6 +629,15 @@ export const commands = {
 	 *  ducking logic as `screen_share_set_sound_level`; the mixer does the fades.
 	 */
 	listenSetLoweredLevel: (level: number | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("listen_set_lowered_level", { level }, options)),
+	otherAppsAvailability: (options?: InvokeOptions) => typedError<OtherAppsAvailability, ApiError>(__TAURI_INVOKE("other_apps_availability", undefined, options)),
+	/**  The applications that have sound right now, playing ones first. */
+	otherAppsRunning: (options?: InvokeOptions) => typedError<RunningApp[], ApiError>(__TAURI_INVOKE("other_apps_running", undefined, options)),
+	/**
+	 *  Who talks in the own voice channel (FR-28.3 – FR-28.6): other people, and the user. Both
+	 *  false without voice or while deafened. Sent by the same logic as the video ducking; the
+	 *  engine adds the release delay and the fades.
+	 */
+	otherAppsSetTalking: (others: boolean, me: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("other_apps_set_talking", { others, me }, options)),
 	/**  Resets the unread count of a conversation. */
 	conversationMarkRead: (serverId: number, conversation: Conversation, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("conversation_mark_read", { serverId, conversation }, options)),
 	/**
@@ -4347,6 +4356,13 @@ export type NowPlayingStatus = {
 	track: NowPlaying | null,
 };
 
+/**  Whether other applications can be lowered on this system (FR-28.20). */
+export type OtherAppsAvailability = "available" | 
+/**  macOS, FreeBSD: the system offers no way to change another app's volume. */
+"notOnThisSystem" | 
+/**  Linux without a PipeWire or PulseAudio server. */
+"noSoundServer";
+
 /**  The sender's view of an own share (FR-7.16). */
 export type OwnShare = {
 	/**  True once sharing ended; `endReason` is `null` when it ended before this run of Mumcord. */
@@ -5956,6 +5972,16 @@ export type RollingUserStats = {
 	latePercent: number | null,
 };
 
+/**  An application with sound right now (the exclusions list, spec 28 section 5.2). */
+export type RunningApp = {
+	/**  The name the system shows; what "Add" puts on the list. */
+	name: string,
+	/**  The program's file name, or empty. */
+	program: string,
+	/**  Playing right now, not paused. */
+	playing: boolean,
+};
+
 /**  Texts of a save dialog, translated by the UI. */
 export type SaveDialog = {
 	/**  Window title of the dialog. */
@@ -6305,6 +6331,14 @@ export type Settings = {
 	 *  volume (default 30, spec 17).
 	 */
 	listenDuckingPercent: number,
+	/**  "Lower other apps while people talk" (default off, spec 28). */
+	otherAppsDucking: boolean,
+	/**  The level other apps drop to, 10–80 % of their own volume (default 30). */
+	otherAppsDuckingPercent: number,
+	/**  "Also lower them while I talk" (default off). */
+	otherAppsDuckingSelf: boolean,
+	/**  "Never lower these apps": shown or program names. */
+	otherAppsDuckingExclusions: string[],
 	/**  "Sound theme: Classic / Rich" (default classic, #339). */
 	soundTheme: SoundTheme,
 	sounds: SoundSettings,

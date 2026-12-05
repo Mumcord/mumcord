@@ -804,6 +804,14 @@ pub struct Settings {
     /// Level listened channels drop to while the own channel talks, 10–80 % of their own
     /// volume (default 30, spec 17).
     pub listen_ducking_percent: u8,
+    /// "Lower other apps while people talk" (default off, spec 28).
+    pub other_apps_ducking: bool,
+    /// The level other apps drop to, 10–80 % of their own volume (default 30).
+    pub other_apps_ducking_percent: u8,
+    /// "Also lower them while I talk" (default off).
+    pub other_apps_ducking_self: bool,
+    /// "Never lower these apps": shown or program names.
+    pub other_apps_ducking_exclusions: Vec<String>,
     /// "Sound theme: Classic / Rich" (default classic, #339).
     pub sound_theme: SoundTheme,
     pub sounds: SoundSettings,
@@ -1026,6 +1034,10 @@ impl Settings {
             video_ducking: s.video_ducking,
             video_ducking_percent: s.video_ducking_percent,
             listen_ducking_percent: s.listen_ducking_percent,
+            other_apps_ducking: s.other_apps_ducking,
+            other_apps_ducking_percent: s.other_apps_ducking_percent,
+            other_apps_ducking_self: s.other_apps_ducking_self,
+            other_apps_ducking_exclusions: s.other_apps_ducking_exclusions.clone(),
             read_aloud: (&s.read_aloud).into(),
             sounds: SoundSettings {
                 join_leave: s.sounds.user_joined || s.sounds.user_left,
@@ -1217,6 +1229,14 @@ impl Settings {
             store::MIN_VIDEO_DUCKING_PERCENT,
             store::MAX_VIDEO_DUCKING_PERCENT,
         );
+        s.other_apps_ducking = self.other_apps_ducking;
+        s.other_apps_ducking_percent = self.other_apps_ducking_percent.clamp(
+            store::MIN_VIDEO_DUCKING_PERCENT,
+            store::MAX_VIDEO_DUCKING_PERCENT,
+        );
+        s.other_apps_ducking_self = self.other_apps_ducking_self;
+        s.other_apps_ducking_exclusions =
+            store::normalize_app_exclusions(self.other_apps_ducking_exclusions.clone());
         s.read_aloud = self.read_aloud.to_store();
         s.sounds.user_joined = self.sounds.join_leave;
         s.sounds.user_left = self.sounds.join_leave;
@@ -1968,6 +1988,22 @@ mod tests {
         assert_eq!(ui.to_store(&base).listen_ducking_percent, 10);
         ui.listen_ducking_percent = 90;
         assert_eq!(ui.to_store(&base).listen_ducking_percent, 80);
+    }
+
+    #[test]
+    fn other_apps_ducking_round_trips_clamped_and_normalised() {
+        let base = store::Settings::default();
+        let mut ui = Settings::from_store(&base);
+        assert!(!ui.other_apps_ducking && !ui.other_apps_ducking_self);
+        assert_eq!(ui.other_apps_ducking_percent, 30);
+        ui.other_apps_ducking = true;
+        ui.other_apps_ducking_self = true;
+        ui.other_apps_ducking_percent = 95;
+        ui.other_apps_ducking_exclusions = vec![" Spotify".into(), "spotify".into(), "OBS".into()];
+        let stored = ui.to_store(&base);
+        assert!(stored.other_apps_ducking && stored.other_apps_ducking_self);
+        assert_eq!(stored.other_apps_ducking_percent, 80);
+        assert_eq!(stored.other_apps_ducking_exclusions, ["Spotify", "OBS"]);
     }
 
     #[test]
