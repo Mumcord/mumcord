@@ -64,10 +64,22 @@ export function emojify(html: string, language: string): string {
   return template.innerHTML;
 }
 
-/** Plain text in which emoji are drawn as pictures by React (names, previews). */
-export function emojifyText(text: string, language: string): string {
-  const escaped = text.replace(/[&<>"]/g, (c) => `&#${String(c.charCodeAt(0))};`);
-  return emojify(escaped, language);
+/** Plain text split into runs of text and bundled emoji, for drawing names and previews. */
+export function emojiParts(text: string): (string | { emoji: string })[] {
+  if (!MAYBE_EMOJI.test(text)) return [text];
+  const parts: (string | { emoji: string })[] = [];
+  let plain = "";
+  for (const { segment } of graphemes.segment(text)) {
+    if (MAYBE_EMOJI.test(segment) && lookup(segment)) {
+      if (plain) parts.push(plain);
+      plain = "";
+      parts.push({ emoji: segment });
+    } else {
+      plain += segment;
+    }
+  }
+  if (plain) parts.push(plain);
+  return parts;
 }
 
 /** `emojify` for rendering: re-runs when the language or its emoji names change. */

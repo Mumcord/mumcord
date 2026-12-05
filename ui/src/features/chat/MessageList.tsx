@@ -102,6 +102,7 @@ import { revealDone, usePendingReveal } from "./reveal";
 import { CollapsedMessage } from "../blocking/CollapsedMessage";
 import { LeadingPluginCards, PluginLine } from "../plugins/chat";
 import type { PrivateLine } from "./privateLines";
+import { EmojiText } from "../emoji/EmojiText";
 
 /** Within this distance of the top, older history is loaded; of the bottom, new messages scroll. */
 const EDGE_PX = 48;
@@ -244,11 +245,15 @@ function ReplyHeader({
     <>
       <ReplyIcon size={14} />
       <span className="visually-hidden">{t("reply.replyTo")}</span>{" "}
-      <span className="chat-reply__name">{quote.name}</span>{" "}
+      <span className="chat-reply__name">
+        <EmojiText text={quote.name} />
+      </span>{" "}
       {gone ? (
         <span className="chat-reply__text chat-reply__text--gone">{t("delete.placeholder")}</span>
       ) : (
-        <span className="chat-reply__text">{current ?? quote.snippet}</span>
+        <span className="chat-reply__text">
+          <EmojiText text={current ?? quote.snippet} />
+        </span>
       )}
     </>
   );
