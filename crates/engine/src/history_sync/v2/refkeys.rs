@@ -10,6 +10,7 @@ use std::time::Duration;
 
 use mumcord_store::Store;
 
+use crate::history_sync::SKEW_MS;
 use crate::history_sync::hash::{self, Content};
 use crate::session::{Engine, lock};
 
@@ -19,10 +20,11 @@ const FILL_BATCH: u32 = 200;
 /// Pause between two batches, with the store lock released. A large history is spread over
 /// many small writes instead of one long burst (spec 12 write rules).
 const FILL_PAUSE: Duration = Duration::from_millis(250);
-/// How far apart two copies of a message may lie for the one-time removal of duplicates that
-/// syncs before 0.11.1 stored: past the few seconds a sync compares, because a holder whose
-/// clock ran wrong had its copies stored tens of seconds off before the sync corrected that.
-const DUPLICATE_WINDOW_MS: i64 = 30_000;
+/// The largest clock error of a holder that the one-time removal of duplicates from syncs before
+/// 0.11.1 corrects: such a holder had its copies stored tens of seconds off before the sync
+/// corrected that. Only an offset shown alike on many copies counts; otherwise copies pair
+/// within the sync's own `SKEW_MS`.
+const MAX_CLOCK_OFFSET_MS: i64 = 30_000;
 
 /// The key function the store calls for every message it writes, with the channel key or the
 /// fixed part of private chats. The key does not cover the send time (FR-16.24), so the time
@@ -50,7 +52,7 @@ fn fill_batch(store: &Mutex<Store>) -> mumcord_store::Result<usize> {
 /// The one-time removal of duplicates from earlier syncs; it finds them by reference key, so
 /// it runs once every row has one.
 fn remove_duplicates(store: &Mutex<Store>) -> mumcord_store::Result<usize> {
-    lock(store).remove_synced_duplicates_once(DUPLICATE_WINDOW_MS)
+    lock(store).remove_synced_duplicates_once(SKEW_MS, MAX_CLOCK_OFFSET_MS)
 }
 
 impl Engine {
@@ -199,7 +201,7 @@ mod tests {
             .append_message(server, &message(100_000))
             .expect("live");
         store
-            .insert_synced_message(server, &message(80_400), "Bob", false)
+            .insert_synced_message(server, &message(98_400), "Bob", false)
             .expect("synced");
         store.flush_pending().expect("flush");
         store.set_ref_key_fn(store_ref_key);

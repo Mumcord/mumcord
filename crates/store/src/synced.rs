@@ -294,12 +294,25 @@ impl Store {
     /// (migration v41) and returns how many; 0 once done. Needs the reference keys, so it runs
     /// after [`Store::fill_ref_keys`] has filled all of them.
     ///
-    /// A copy from someone's history goes when another copy of the same message (same
-    /// reference key) lies within `within` of it. Kept is the copy received live, else one the
-    /// holder received live, else the oldest stored. Copies received live are never removed,
-    /// and two copies from the same holder, both live or both passed on, stay: that holder had
-    /// the message twice, so it may have been sent twice.
-    pub fn remove_synced_duplicates_once(&self, within: UnixMillis) -> Result<usize> {
+    /// Copies of one message share the reference key (channel, sender and text). They are paired
+    /// one to one: going from the best copy (received live, else one its holder received live,
+    /// else the oldest stored), each kept copy takes at most one copy from each other source,
+    /// the nearest in time within `tolerance` (the sync's own `SKEW_MS`). A source is "received
+    /// live here" or one holder's first-hand or passed-on copies; two copies from the same
+    /// source never pair, because that source had the message twice, so it was sent twice.
+    ///
+    /// Copies received live are never removed, and neither are copies with an edit, a deletion
+    /// or a change report of their own. The dismissed link previews and the download state of a
+    /// removed copy move to the copy it paired with; nothing else refers to a message.
+    ///
+    /// A holder whose clock ran wrong had its copies stored that far off. Its offset counts only
+    /// when it shows on many copies alike: see [`holder_clock_offsets`]; then its first-hand
+    /// copies are compared at their corrected time, still within `tolerance`.
+    pub fn remove_synced_duplicates_once(
+        &self,
+        tolerance: UnixMillis,
+        max_clock_offset: UnixMillis,
+    ) -> Result<usize> {
         self.flush_pending()?;
         let tx = self.conn.unchecked_transaction()?;
         let pending: bool = tx.query_row(
@@ -310,34 +323,195 @@ impl Store {
         if !pending {
             return Ok(0);
         }
-        let removed = tx.execute(
-            "DELETE FROM chat_message WHERE id IN (
-                SELECT copy.id FROM chat_message AS copy
-                WHERE copy.conversation_kind = 'channel'
-                  AND copy.synced_from IS NOT NULL
-                  AND copy.ref_key IS NOT NULL
-                  AND copy.deleted_at IS NULL
-                  AND EXISTS (
-                    SELECT 1 FROM chat_message AS kept
-                    WHERE kept.server_id = copy.server_id
-                      AND kept.conversation_kind = 'channel'
-                      AND kept.conversation_key = copy.conversation_key
-                      AND kept.ref_key = copy.ref_key
-                      AND kept.id <> copy.id
-                      AND kept.deleted_at IS NULL
-                      AND abs(kept.sent_at - copy.sent_at) <= ?1
-                      AND NOT (kept.synced_from IS copy.synced_from
-                               AND kept.second_hand = copy.second_hand)
-                      AND (kept.synced_from IS NOT NULL, kept.second_hand, kept.id)
-                        < (copy.synced_from IS NOT NULL, copy.second_hand, copy.id)
-                  )
-            )",
-            [within],
-        )?;
+        let groups = {
+            let mut stmt = tx.prepare(
+                "SELECT m.id, m.server_id, m.sent_at, m.synced_from, m.second_hand,
+                        m.synced_from IS NOT NULL
+                          AND m.edited_at IS NULL AND m.edit_rev = 0 AND m.change_state = 0
+                          AND NOT EXISTS (SELECT 1 FROM chat_pending_change p
+                                          WHERE p.message_id = m.id)
+                          AND NOT EXISTS (SELECT 1 FROM chat_partner_change c
+                                          WHERE c.message_id = m.id),
+                        m.conversation_key, m.ref_key
+                 FROM chat_message AS m
+                 JOIN (SELECT server_id, conversation_key, ref_key FROM chat_message
+                       WHERE conversation_kind = 'channel' AND ref_key IS NOT NULL
+                         AND deleted_at IS NULL
+                       GROUP BY server_id, conversation_key, ref_key
+                       HAVING count(*) > 1) AS g
+                   ON g.server_id = m.server_id AND g.conversation_key = m.conversation_key
+                  AND g.ref_key = m.ref_key
+                 WHERE m.conversation_kind = 'channel' AND m.deleted_at IS NULL
+                 ORDER BY m.server_id, m.conversation_key, m.ref_key,
+                          m.synced_from IS NOT NULL, m.second_hand, m.id",
+            )?;
+            let mut groups: Vec<Vec<StoredCopy>> = Vec::new();
+            let mut last: Option<(ServerId, String, Vec<u8>)> = None;
+            let mut rows = stmt.query([])?;
+            while let Some(row) = rows.next()? {
+                let copy = StoredCopy {
+                    id: row.get(0)?,
+                    server: row.get(1)?,
+                    sent_at: row.get(2)?,
+                    source: match row.get::<_, Option<String>>(3)? {
+                        None => Source::Live,
+                        Some(holder) => Source::Holder {
+                            holder,
+                            second_hand: row.get(4)?,
+                        },
+                    },
+                    removable: row.get(5)?,
+                };
+                let key = (copy.server, row.get(6)?, row.get(7)?);
+                if last.as_ref() != Some(&key) {
+                    groups.push(Vec::new());
+                    last = Some(key);
+                }
+                if let Some(group) = groups.last_mut() {
+                    group.push(copy);
+                }
+            }
+            groups
+        };
+
+        let offsets = holder_clock_offsets(&groups, tolerance, max_clock_offset);
+        let mut removed = 0;
+        for group in &groups {
+            for (copy, kept) in pair_copies(group, tolerance, &offsets) {
+                tx.execute(
+                    "INSERT OR IGNORE INTO dismissed_preview (message_id, url)
+                     SELECT ?2, url FROM dismissed_preview WHERE message_id = ?1",
+                    [copy, kept],
+                )?;
+                tx.execute(
+                    "INSERT OR IGNORE INTO file_card (message_id, state, path)
+                     SELECT ?2, state, path FROM file_card WHERE message_id = ?1",
+                    [copy, kept],
+                )?;
+                removed += tx.execute("DELETE FROM chat_message WHERE id = ?1", [copy])?;
+            }
+        }
         tx.execute("DELETE FROM history_duplicate_cleanup", [])?;
         tx.commit()?;
         Ok(removed)
     }
+}
+
+/// How many copies a holder's clock offset must show on before it counts.
+const MIN_OFFSET_PAIRS: usize = 5;
+/// How close to their median the offsets of those copies must lie: a wrong clock is off by
+/// the same amount every time, give or take the way through the server.
+const OFFSET_SPREAD_MS: UnixMillis = 1_000;
+
+/// Where a stored copy came from; copies from the same source never pair.
+#[derive(Debug, PartialEq, Eq, Hash)]
+enum Source {
+    Live,
+    Holder { holder: String, second_hand: bool },
+}
+
+/// One stored copy of a message that has more than one, for the one-time cleanup.
+#[derive(Debug)]
+struct StoredCopy {
+    id: i64,
+    server: ServerId,
+    sent_at: UnixMillis,
+    source: Source,
+    /// From someone's history and without changes of its own.
+    removable: bool,
+}
+
+/// The clock offset of every holder whose clock was shown to run wrong, per server and
+/// holder. Evidence are the messages with exactly one copy received live here and exactly one
+/// first-hand copy from the holder, at most `max_offset` apart. The offset counts when at least
+/// [`MIN_OFFSET_PAIRS`] of them and four in five of all of them lie within
+/// [`OFFSET_SPREAD_MS`] of their median, and that median is beyond `tolerance`. A holder with
+/// a right clock leaves no such copies, as the sync did not store them; what it leaves are real
+/// repeats, which lie at scattered distances.
+fn holder_clock_offsets(
+    groups: &[Vec<StoredCopy>],
+    tolerance: UnixMillis,
+    max_offset: UnixMillis,
+) -> HashMap<(ServerId, &str), UnixMillis> {
+    let mut seen: HashMap<(ServerId, &str), Vec<UnixMillis>> = HashMap::new();
+    for group in groups {
+        let mut live = group.iter().filter(|c| c.source == Source::Live);
+        let (Some(live), None) = (live.next(), live.next()) else {
+            continue;
+        };
+        let mut per_holder: HashMap<&str, Vec<&StoredCopy>> = HashMap::new();
+        for copy in group {
+            if let Source::Holder {
+                holder,
+                second_hand: false,
+            } = &copy.source
+            {
+                per_holder.entry(holder).or_default().push(copy);
+            }
+        }
+        for (holder, copies) in per_holder {
+            if let [copy] = copies[..] {
+                let offset = copy.sent_at - live.sent_at;
+                if offset.abs() <= max_offset {
+                    seen.entry((copy.server, holder)).or_default().push(offset);
+                }
+            }
+        }
+    }
+    seen.into_iter()
+        .filter_map(|(holder, mut offsets)| {
+            offsets.sort_unstable();
+            let median = offsets[offsets.len() / 2];
+            let agree = offsets
+                .iter()
+                .filter(|o| (*o - median).abs() <= OFFSET_SPREAD_MS)
+                .count();
+            (agree >= MIN_OFFSET_PAIRS
+                && agree * 5 >= offsets.len() * 4
+                && median.abs() > tolerance)
+                .then_some((holder, median))
+        })
+        .collect()
+}
+
+/// Pairs the copies of one message (best first) and returns `(removed copy, kept copy)`.
+fn pair_copies(
+    group: &[StoredCopy],
+    tolerance: UnixMillis,
+    offsets: &HashMap<(ServerId, &str), UnixMillis>,
+) -> Vec<(i64, i64)> {
+    let at = |copy: &StoredCopy| match &copy.source {
+        Source::Holder {
+            holder,
+            second_hand: false,
+        } => copy.sent_at - offsets.get(&(copy.server, holder.as_str())).unwrap_or(&0),
+        _ => copy.sent_at,
+    };
+    let mut removed = vec![false; group.len()];
+    let mut pairs = Vec::new();
+    for (i, kept) in group.iter().enumerate() {
+        if removed[i] {
+            continue;
+        }
+        let mut near: Vec<(UnixMillis, usize)> = group
+            .iter()
+            .enumerate()
+            .skip(i + 1)
+            .filter(|(j, copy)| copy.removable && !removed[*j] && copy.source != kept.source)
+            .map(|(j, copy)| ((at(copy) - at(kept)).abs(), j))
+            .filter(|(distance, _)| *distance <= tolerance)
+            .collect();
+        near.sort_unstable();
+        let mut absorbed: Vec<&Source> = Vec::new();
+        for (_, j) in near {
+            if !absorbed.contains(&&group[j].source) {
+                absorbed.push(&group[j].source);
+                removed[j] = true;
+                pairs.push((group[j].id, kept.id));
+            }
+        }
+    }
+    pairs
 }
 
 #[cfg(test)]
@@ -398,8 +572,8 @@ mod tests {
             .collect()
     }
 
-    /// The duplicates of one real history: two clients whose sync stored a holder's copies of
-    /// messages 19.6 s off, and an image-only message three times.
+    /// The duplicates of one real history: a holder's copy of a message received live, 3 s off,
+    /// and an image-only message three times.
     #[test]
     fn duplicates_from_sync_are_removed_once_and_real_repeats_stay() {
         let (_dir, store) = temp_store();
@@ -411,11 +585,11 @@ mod tests {
                 .expect("insert")
                 .expect("stored");
         };
-        // Seen live, and the holder's copy stamped by a clock running 19.6 s behind.
+        // Seen live, and the holder's copy stamped 3 s earlier.
         store
             .append_message(id, &from("Sam", 100_000, "yo"))
             .expect("live");
-        synced(&from("Sam", 80_400, "yo"), "Robin", false);
+        synced(&from("Sam", 97_000, "yo"), "Robin", false);
         // Missed live: Mumbot's copy, and Robin's copies, one seen live and one passed on.
         synced(&from("Jo", 200_000, "<img>"), "Mumbot", false);
         synced(&from("Jo", 202_070, "<img>"), "Robin", false);
@@ -432,7 +606,9 @@ mod tests {
         synced(&from("Al", 460_000, "brb"), "Mumbot", false);
 
         assert_eq!(
-            store.remove_synced_duplicates_once(30_000).expect("clean"),
+            store
+                .remove_synced_duplicates_once(5_000, 30_000)
+                .expect("clean"),
             3
         );
         let s = |t: UnixMillis, b: &str, h: Option<&str>| (t, b.to_owned(), h.map(str::to_owned));
@@ -449,12 +625,249 @@ mod tests {
             ]
         );
         // Only once: later copies are the sync's own business.
-        synced(&from("Sam", 80_400, "yo"), "Robin", false);
+        synced(&from("Sam", 97_000, "yo"), "Robin", false);
         assert_eq!(
-            store.remove_synced_duplicates_once(30_000).expect("again"),
+            store
+                .remove_synced_duplicates_once(5_000, 30_000)
+                .expect("again"),
             0
         );
         assert_eq!(lobby(&store, id).len(), 8);
+    }
+
+    /// Runs the one-time cleanup with the sync's own tolerance and the widest clock offset the
+    /// engine allows.
+    fn clean(store: &Store) -> usize {
+        store
+            .remove_synced_duplicates_once(5_000, 30_000)
+            .expect("clean")
+    }
+
+    fn synced_copy(store: &Store, id: ServerId, m: &NewChatMessage, holder: &str) -> i64 {
+        store
+            .insert_synced_message(id, m, holder, false)
+            .expect("insert")
+            .expect("stored")
+    }
+
+    fn holders(store: &Store, id: ServerId) -> Vec<(UnixMillis, Option<String>)> {
+        lobby(store, id)
+            .into_iter()
+            .map(|(t, _, h)| (t, h))
+            .collect()
+    }
+
+    /// Alice says "brb" at 0 s (received live), the user drops off, she says it again at 20 s
+    /// and an earlier sync stored Robin's copy of that second one. Both are real messages.
+    #[test]
+    fn a_repeat_received_live_and_from_a_holder_stays() {
+        let (_dir, store) = temp_store();
+        store.set_ref_key_fn(test_key);
+        let id = server(&store);
+        store
+            .append_message(id, &from("Alice", 0, "brb"))
+            .expect("live");
+        synced_copy(&store, id, &from("Alice", 20_000, "brb"), "Robin");
+
+        assert_eq!(clean(&store), 0);
+        assert_eq!(
+            holders(&store, id),
+            [(0, None), (20_000, Some("Robin".into()))]
+        );
+    }
+
+    /// Robin holds only the first "brb", Mumbot holds both: only Mumbot's copy of the first goes.
+    #[test]
+    fn a_repeat_held_by_a_bot_stays_when_another_holder_had_only_the_first() {
+        let (_dir, store) = temp_store();
+        store.set_ref_key_fn(test_key);
+        let id = server(&store);
+        synced_copy(&store, id, &from("Alice", 0, "brb"), "Robin");
+        synced_copy(&store, id, &from("Alice", 300, "brb"), "Mumbot");
+        synced_copy(&store, id, &from("Alice", 20_000, "brb"), "Mumbot");
+
+        assert_eq!(clean(&store), 1);
+        assert_eq!(
+            holders(&store, id),
+            [(0, Some("Robin".into())), (20_000, Some("Mumbot".into()))]
+        );
+    }
+
+    /// "ok" sent twice three seconds apart and received live both times; Robin's copies of
+    /// both go, one for each, and both live copies stay.
+    #[test]
+    fn a_message_sent_twice_stays_twice() {
+        let (_dir, store) = temp_store();
+        store.set_ref_key_fn(test_key);
+        let id = server(&store);
+        for t in [0, 3_000] {
+            store
+                .append_message(id, &from("Al", t, "ok"))
+                .expect("live");
+        }
+        synced_copy(&store, id, &from("Al", 2_900, "ok"), "Robin");
+        synced_copy(&store, id, &from("Al", 200, "ok"), "Robin");
+        // Mumbot holds only one of them: it pairs with one live copy, never with both.
+        synced_copy(&store, id, &from("Al", 1_400, "ok"), "Mumbot");
+
+        assert_eq!(clean(&store), 3);
+        assert_eq!(holders(&store, id), [(0, None), (3_000, None)]);
+    }
+
+    /// A holder whose clock ran 19.6 s behind: its copies of five messages received live all
+    /// lie the same 19.6 s off, so they go; its copy of a message the user missed stays, and so
+    /// does a real repeat that lies a different distance off.
+    #[test]
+    fn copies_of_a_holder_with_a_consistently_wrong_clock_are_removed() {
+        let (_dir, store) = temp_store();
+        store.set_ref_key_fn(test_key);
+        let id = server(&store);
+        const SLOW: UnixMillis = -19_600;
+        for (i, body) in ["a", "b", "c", "d", "e"].iter().enumerate() {
+            let t = 100_000 * (i as UnixMillis + 1);
+            store
+                .append_message(id, &from("Sam", t, body))
+                .expect("live");
+            synced_copy(
+                &store,
+                id,
+                &from("Sam", t + SLOW + 150 * i as UnixMillis, body),
+                "Robin",
+            );
+        }
+        synced_copy(&store, id, &from("Sam", 700_000, "missed"), "Robin");
+        store
+            .append_message(id, &from("Sam", 800_000, "brb"))
+            .expect("live");
+        synced_copy(&store, id, &from("Sam", 812_000, "brb"), "Robin");
+
+        assert_eq!(clean(&store), 5);
+        let left = lobby(&store, id);
+        let from_robin: Vec<&str> = left
+            .iter()
+            .filter(|(_, _, h)| h.is_some())
+            .map(|(_, b, _)| b.as_str())
+            .collect();
+        assert_eq!(from_robin, ["missed", "brb"]);
+        assert_eq!(left.len(), 8);
+    }
+
+    /// Two or three copies off by the same amount prove nothing: they may be real repeats.
+    #[test]
+    fn a_few_copies_the_same_distance_off_stay() {
+        let (_dir, store) = temp_store();
+        store.set_ref_key_fn(test_key);
+        let id = server(&store);
+        for (i, body) in ["ok", "lol", "+1"].iter().enumerate() {
+            let t = 100_000 * (i as UnixMillis + 1);
+            store
+                .append_message(id, &from("Sam", t, body))
+                .expect("live");
+            synced_copy(&store, id, &from("Sam", t + 20_000, body), "Robin");
+        }
+
+        assert_eq!(clean(&store), 0);
+        assert_eq!(lobby(&store, id).len(), 6);
+    }
+
+    /// Live copies are never removed, even two of them with nothing else around.
+    #[test]
+    fn live_copies_are_never_removed() {
+        let (_dir, store) = temp_store();
+        store.set_ref_key_fn(test_key);
+        let id = server(&store);
+        for t in [0, 0, 1_000] {
+            store
+                .append_message(id, &from("Al", t, "hi"))
+                .expect("live");
+        }
+        synced_copy(&store, id, &from("Al", 500, "hi"), "Robin");
+
+        assert_eq!(clean(&store), 1);
+        assert_eq!(holders(&store, id), [(0, None), (0, None), (1_000, None)]);
+    }
+
+    /// What the user set on a removed copy moves to the kept one; an edited copy stays.
+    #[test]
+    fn data_of_a_removed_copy_moves_to_the_kept_one() {
+        let (_dir, store) = temp_store();
+        store.set_ref_key_fn(test_key);
+        let id = server(&store);
+        store
+            .append_message(id, &from("Al", 0, "see https://a.example"))
+            .expect("live");
+        let copy = synced_copy(
+            &store,
+            id,
+            &from("Al", 400, "see https://a.example"),
+            "Robin",
+        );
+        store
+            .dismiss_preview(copy, "https://a.example")
+            .expect("dismiss");
+        store
+            .save_file_card(
+                copy,
+                &crate::FileCardRecord::Done {
+                    path: "/tmp/a".into(),
+                },
+            )
+            .expect("card");
+        store
+            .append_message(id, &from("Al", 10_000, "news"))
+            .expect("live");
+        let edited = synced_copy(&store, id, &from("Al", 10_300, "news"), "Robin");
+        store
+            .conn
+            .execute(
+                "UPDATE chat_message SET edited_at = 11, edit_rev = 1 WHERE id = ?1",
+                [edited],
+            )
+            .expect("edit");
+
+        assert_eq!(clean(&store), 1);
+        let kept = lobby(&store, id);
+        assert_eq!(kept.len(), 3);
+        let rows = store
+            .messages_between(id, &Conversation::Channel("Lobby".into()), 0, 1, 10)
+            .expect("between");
+        let flags = store.dismissed_previews(&[rows[0].id]).expect("flags");
+        assert_eq!(flags[&rows[0].id], ["https://a.example"]);
+        let cards: i64 = store
+            .conn
+            .query_row(
+                "SELECT count(*) FROM file_card WHERE message_id = ?1",
+                [rows[0].id],
+                |row| row.get(0),
+            )
+            .expect("cards");
+        assert_eq!(cards, 1);
+    }
+
+    /// Running the cleanup again over its own result removes nothing more.
+    #[test]
+    fn the_cleanup_changes_nothing_when_run_again() {
+        let (_dir, store) = temp_store();
+        store.set_ref_key_fn(test_key);
+        let id = server(&store);
+        store
+            .append_message(id, &from("Al", 0, "ok"))
+            .expect("live");
+        synced_copy(&store, id, &from("Al", 300, "ok"), "Robin");
+        synced_copy(&store, id, &from("Al", 600, "ok"), "Mumbot");
+        synced_copy(&store, id, &from("Al", 20_000, "ok"), "Mumbot");
+        assert_eq!(clean(&store), 2);
+        let after_first = lobby(&store, id);
+
+        store
+            .conn
+            .execute(
+                "INSERT INTO history_duplicate_cleanup (pending) VALUES (1)",
+                [],
+            )
+            .expect("pending again");
+        assert_eq!(clean(&store), 0);
+        assert_eq!(lobby(&store, id), after_first);
     }
 
     #[test]
