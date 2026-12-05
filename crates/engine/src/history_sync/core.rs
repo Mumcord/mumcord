@@ -1562,6 +1562,28 @@ impl Core {
         // Text keys of this batch join `known` only afterwards: one holder's repeated
         // message ("ok", "ok") is two messages, while another source's copy is a duplicate.
         let mut texts = Vec::new();
+        // What the holder saw live, by text key and its own clock. A copy it had from someone
+        // else next to one of these is its own message synced back to it (as a sync that
+        // missed a duplicate could do), not a repeat.
+        let live: Vec<(Hash, UnixMillis)> = if messages.iter().any(|m| m.second_hand) {
+            messages
+                .iter()
+                .filter(|m| !m.second_hand)
+                .map(|m| {
+                    let body = sanitize_message_html(&m.b);
+                    let content = Content {
+                        channel: &job.key,
+                        sender_name: &m.n,
+                        sender_cert_hash: m.h.as_deref(),
+                        sent_at: m.ts,
+                        body: &body,
+                    };
+                    (text_key(&content), m.ts)
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
         for m in messages.into_iter().take(wanted.len()) {
             let content = Content {
                 channel: &job.key,
@@ -1660,6 +1682,23 @@ impl Core {
                     continue;
                 }
             }
+            // Compared as it would be stored: a holder may keep the HTML as it arrived (Mumbot
+            // does), and an image-only message has no text that would make both forms agree.
+            let clean = sanitize_message_html(&m.b);
+            let content = Content {
+                body: &clean,
+                ..content
+            };
+            if m.second_hand {
+                let key = text_key(&content);
+                if live
+                    .iter()
+                    .any(|(k, at)| *k == key && (at - m.ts).abs() <= SKEW_MS)
+                {
+                    known.hashes.entry(hash).or_insert(m.ts);
+                    continue;
+                }
+            }
             let own_hash = if refs.is_empty() {
                 content_hash(&content)
             } else {
@@ -1687,7 +1726,7 @@ impl Core {
             let Some(name) = crate::web::meta::clean(&m.n, MAX_NAME) else {
                 continue;
             };
-            let mut body = sanitize_message_html(&m.b);
+            let mut body = clean;
             // What this client knows of the message's edits: the copy's own, or one in the own
             // change log, which a copy of the original arrives in (FR-21.30).
             let mut edit = m.edited.map(|e| EditOrigin {
