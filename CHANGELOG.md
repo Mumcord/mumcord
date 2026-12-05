@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Security
+
+- Mumcord plugins run on wasmtime 51.0.1, which fixes 13 security problems in the plugin sandbox (RUSTSEC-2026-0633 to RUSTSEC-2026-0648). Among them a malicious plugin could crash Mumcord, read or corrupt memory outside its sandbox, or stall it despite the time limits. Only plugins you installed run in the sandbox, so this matters most for plugins from third-party repositories.
+
 ### Fixed
 
 - A picture sent on its own no longer shows up twice through history sync when one copy comes from the server's history bot. The bot keeps a message exactly as it arrived, while Mumcord keeps a cleaned-up copy; for a message with text only the words are compared, but a picture without text has no words, so the two copies looked different. Mumcord now compares the cleaned-up form of every copy it receives. Someone who already picked up such an extra copy holds the message once as seen live and once as passed on from someone else's history; their passed-on copy is now left out when it sits within a few seconds of the one they saw live, so it no longer spreads further. Thanks to @timothysu for the fix
