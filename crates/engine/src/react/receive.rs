@@ -199,6 +199,7 @@ impl Engine {
                     self.reactions()
                         .with(server_id, |c| c.guest_reactions.insert(guest_key));
                 }
+                self.log_reaction(server_id, &target, &state);
                 self.emit_reactions(server_id, &target);
                 Ok(())
             }

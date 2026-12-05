@@ -81,6 +81,7 @@ impl Engine {
         let (reactor, name) = own_reactor(&ctx)
             .ok_or_else(|| EngineError::new(ErrorKind::NotConnected, "not connected"))?;
         let now = now_millis();
+        let mut applied = None;
         let target = {
             let handle = self.store_handle();
             let store = lock(&handle);
@@ -121,6 +122,9 @@ impl Engine {
                 if let Some(error) = limit_error(outcome) {
                     return Err(error);
                 }
+                if outcome == ReactionOutcome::Applied {
+                    applied = Some(state);
+                }
                 let outgoing = Outgoing {
                     target: target.clone(),
                     emoji,
@@ -132,6 +136,9 @@ impl Engine {
             }
             target
         };
+        if let Some(state) = applied {
+            self.log_reaction(server_id, &target, &state);
+        }
         self.emit_reactions(server_id, &target);
         Ok(self
             .reaction_chips(&ctx, &[id])

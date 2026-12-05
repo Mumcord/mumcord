@@ -240,6 +240,55 @@ async fn a_reaction_for_a_deleted_message_is_dropped_and_deleting_erases_them() 
     );
 }
 
+/// The reaction records of the own change log of the Lobby, as (reactor, emoji, added).
+fn logged(f: &Fixture) -> Vec<(String, String, bool)> {
+    lock(&f.engine.store_handle())
+        .changes_from(f.server, "Lobby", 0, 100, true)
+        .expect("log")
+        .0
+        .into_iter()
+        .filter_map(|c| match c.kind {
+            mumcord_store::ChangeKind::React { emoji, added } => Some((c.by_cert, emoji, added)),
+            _ => None,
+        })
+        .collect()
+}
+
+#[tokio::test]
+async fn first_hand_channel_reactions_enter_the_change_log_and_guests_never() {
+    let f = fixture();
+    let sent_at = now_millis() - 60_000;
+    let (_, key) = alex_says(&f, "hello", sent_at);
+    let carl = sender(7, "Carl", Some(CARL));
+    f.engine
+        .carry_out_reaction(
+            f.server,
+            &carl,
+            &notice(key, sent_at, "👍", Action::Add),
+            now_millis(),
+        )
+        .expect("test step");
+    f.engine
+        .carry_out_reaction(
+            f.server,
+            &carl,
+            &notice(key, sent_at, "👍", Action::Remove),
+            now_millis() + 1,
+        )
+        .expect("test step");
+    let guest = sender(9, "Gus", None);
+    f.engine
+        .carry_out_reaction(
+            f.server,
+            &guest,
+            &notice(key, sent_at, "🎉", Action::Add),
+            now_millis(),
+        )
+        .expect("test step");
+    // One record per reactor and emoji, holding the newest state.
+    assert_eq!(logged(&f), [(CARL.into(), "👍".into(), false)]);
+}
+
 #[test]
 fn quick_clicks_become_one_notice_with_the_final_state_or_none() {
     let start = Instant::now();

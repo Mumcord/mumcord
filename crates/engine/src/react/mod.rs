@@ -10,6 +10,7 @@
 //! activity log.
 
 pub(crate) mod emoji;
+mod history;
 mod receive;
 mod send;
 mod view;
@@ -22,6 +23,7 @@ use std::time::{Duration, Instant};
 use mumcord_store::{ReactionTarget, ServerId};
 use tokio::task::JoinHandle;
 
+pub(crate) use self::history::{Holder, ReactionRecord};
 pub(crate) use self::send::PARTNER_WAIT_MS;
 pub(crate) use self::view::with_reactions;
 pub use self::view::{ReactionView, ReactorView};
