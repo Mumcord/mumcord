@@ -104,6 +104,10 @@ of the specs and what has shipped.
   (issue #860, milestone 0.11.0, built in phases A to C): one mixed file (default) or one file
   per person, Opus or WAV, never uploaded. Sets Mumble's `recording` flag so everyone sees a REC
   marker, shows that marker for others too, and shows a one-time consent notice.
+- `28-lower-other-apps-specification.md` — lowering other applications (music, games, browsers)
+  while someone in the own voice channel talks, like Mumble's "attenuate other applications"
+  (issue #866, milestone 0.12.0). Off by default; Linux (PipeWire/PulseAudio) and Windows,
+  not available on macOS. Restores the volumes on talk end, quit and after a crash.
 
 ## Current state
 
