@@ -184,6 +184,15 @@ impl MumblePluginManager {
         }
     }
 
+    /// A key of Mumcord's main window was pressed or released (FR-19.104 … FR-19.106): `key` is
+    /// the web's key name, converted to upstream's code; keys upstream has no code for are
+    /// dropped. The window sends only keys outside its text fields.
+    pub fn window_key_event(&self, key: &str, pressed: bool) {
+        if let Some(code) = super::keys::mumble_key_code(key) {
+            self.key_event(code, pressed);
+        }
+    }
+
     /// Whether a password field of Mumcord has the focus (FR-19.47).
     pub fn set_password_focus(&self, focused: bool) {
         lock(&self.inner.state).password_focus = focused;

@@ -1294,6 +1294,12 @@ export const commands = {
 	/**  Turns one permission switch of a plugin on or off, also while it runs (spec 19, section 3). */
 	mumblePluginsSetPermission: (id: string, permission: MumblePluginPermissionKind, on: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_set_permission", { id, permission, on }, options)),
 	/**
+	 *  A key of the main window was pressed or released outside its text fields (FR-19.104 …
+	 *  FR-19.106); `key` is the web's key name. Goes to the running plugins with "Keyboard" on and
+	 *  never waits for a plugin. The key is never logged (FR-19.110).
+	 */
+	mumblePluginsKeyEvent: (key: string, pressed: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_key_event", { key, pressed }, options)),
+	/**
 	 *  Tells the Mumble plugins which server the window shows: it is their "active server
 	 *  connection" (FR-19.34). `null`, or a server that is not connected, lets the server
 	 *  connected for the longest time stand in.
@@ -4187,12 +4193,6 @@ export type MumblePluginsOverview = {
 	disabledForRun: boolean,
 	/**  Ordered by id. */
 	plugins: MumblePlugin[],
-	/**
-	 *  Whether Mumcord can tell Mumble plugins about key presses on this system (FR-19.47).
-	 *  Mumcord's global shortcuts only report the keys bound to them, so no system has a
-	 *  source for every key yet and "Keyboard" shows "Not available on this system".
-	 */
-	keyboardAvailable: boolean,
 };
 
 /**
