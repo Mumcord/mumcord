@@ -934,23 +934,7 @@ fn a_copy_of_an_original_whose_edit_is_logged_arrives_edited() {
 fn a_message_the_holder_had_from_someone_else_arrives_as_passed_on() {
     let mut net = fast_lobby(&["seen live"]);
     // 1 itself has this one only from Casey's history.
-    let node = net.node(1);
-    node.env
-        .store()
-        .insert_synced_message(
-            node.env.server,
-            &NewChatMessage {
-                conversation: Conversation::Channel(key(LOBBY).into()),
-                sender_name: "user3".into(),
-                sender_cert_hash: Some(cert(3)),
-                sent_at: START - 5_000,
-                body: "passed along".into(),
-            },
-            "Casey",
-            false,
-        )
-        .expect("insert")
-        .expect("stored");
+    hold_passed_on(&mut net, START - 5_000, "passed along");
     net.place(2, &[LOBBY]);
     net.run(10_000);
     let synced = net.synced(2);
@@ -978,6 +962,54 @@ fn a_message_the_holder_had_from_someone_else_arrives_as_passed_on() {
         .expect("origins");
     assert!(!origins[&ids[0]].second_hand);
     assert!(origins[&ids[1]].second_hand);
+}
+
+/// 1 holds a message from user 3 that it had from Casey's history.
+fn hold_passed_on(net: &mut Net, sent_at: UnixMillis, body: &str) {
+    let node = net.node(1);
+    node.env
+        .store()
+        .insert_synced_message(
+            node.env.server,
+            &NewChatMessage {
+                conversation: Conversation::Channel(key(LOBBY).into()),
+                sender_name: "user3".into(),
+                sender_cert_hash: Some(cert(3)),
+                sent_at,
+                body: body.into(),
+            },
+            "Casey",
+            false,
+        )
+        .expect("insert")
+        .expect("stored");
+}
+
+/// A sync that missed a duplicate left 1 with a message it saw live and the same message from
+/// someone else's history, two seconds apart: only the live copy is passed on.
+#[test]
+fn a_passed_on_copy_next_to_the_holders_live_one_arrives_once() {
+    let mut net = fast_lobby(&["seen live"]);
+    hold_passed_on(&mut net, START - 12_070, "seen live");
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    let synced = net.synced(2);
+    let shown: Vec<_> = synced
+        .iter()
+        .map(|m| (m.body.as_str(), m.sent_at, m.passed_on))
+        .collect();
+    assert_eq!(shown, [("seen live", START - 10_000, false)]);
+}
+
+/// Without a live copy, two passed-on copies may be a message sent twice: both stay.
+#[test]
+fn passed_on_copies_without_a_live_one_are_kept() {
+    let mut net = fast_lobby(&[]);
+    hold_passed_on(&mut net, START - 12_000, "twice");
+    hold_passed_on(&mut net, START - 10_000, "twice");
+    net.place(2, &[LOBBY]);
+    net.run(10_000);
+    assert_eq!(bodies(&net.synced(2)), ["twice", "twice"]);
 }
 
 /// 1 answers like a history bot that shares 14 days and holds messages 3, 10 and 20 days old.
