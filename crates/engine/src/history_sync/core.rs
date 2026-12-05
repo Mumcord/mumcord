@@ -162,6 +162,9 @@ pub(crate) trait Env {
     /// Whether `session` is a history bot (its hello lists the `history` module): only a
     /// bot's read-back limit ends "load earlier" with its name (spec 16 section 5.1).
     fn history_bot(&self, session: u32) -> bool;
+    /// Whether `session` announced the hello feature `react` (spec 27 FR-27.41): only those
+    /// get reaction records (FR-27.55).
+    fn reacts(&self, session: u32) -> bool;
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
