@@ -154,6 +154,7 @@
     "short": "Forstyr ikke"
   },
   "dismissError": "Luk",
+  "mumblePluginKeys": "Mumble-plugins modtager dine tastetryk: {{names}}",
   "editor": {
     "toolbar": "Formatering",
     "bold": "Fed",
