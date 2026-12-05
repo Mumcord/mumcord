@@ -20,7 +20,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 
 use hwcodec::I420Frame;
@@ -308,6 +308,21 @@ impl Tile {
             TileState::Failed => self.try_join(now),
             TileState::Playing => None,
         }
+    }
+
+    /// A new link is ready to play on this tile: `true` if the tile takes it and plays. A link
+    /// that `ended` before the tile took it is refused and the tile joins again: its end
+    /// callback found the tile not playing yet and changed nothing, so taking it would leave the
+    /// tile "playing" a dead link that never joins again.
+    fn take_link(&mut self, ended: bool) -> bool {
+        self.joining_since = None;
+        if ended {
+            return false;
+        }
+        self.state = TileState::Playing;
+        self.fps = FpsMeter::default();
+        self.badge = None;
+        true
     }
 
     fn try_join(&mut self, now: Instant) -> Option<Act> {
@@ -883,7 +898,11 @@ impl Engine {
             }
         };
         let weak = self.downgrade();
+        let ended = Arc::new(AtomicBool::new(false));
+        let link_ended = ended.clone();
         let on_end: OnEnd = Box::new(move |end| {
+            // Set before the tile lock is taken, so the tile sees it when it takes the link.
+            link_ended.store(true, Ordering::SeqCst);
             if let Some(engine) = weak.upgrade() {
                 engine.camera_watch_ended(server_id, sharer, attempt, end);
             }
@@ -933,17 +952,16 @@ impl Engine {
                         )
                 }) {
                 Some(tile) => {
-                    tile.state = TileState::Playing;
-                    tile.joining_since = None;
-                    tile.fps = FpsMeter::default();
-                    tile.badge = None;
-                    tile.watch = Some(watch);
-                    None
+                    if tile.take_link(ended.load(Ordering::SeqCst)) {
+                        tile.watch.replace(watch)
+                    } else {
+                        Some(watch)
+                    }
                 }
                 None => Some(watch),
             }
         };
-        // Hidden or gone meanwhile: the unbind already told the sender.
+        // Hidden or gone meanwhile (the unbind already told the sender), or already ended.
         drop(stale);
         self.camera_sync(ctx, false);
     }
@@ -1034,6 +1052,8 @@ pub(crate) async fn serve_direct(
         (cameras.recv.sink.clone(), cameras.recv.decode_here.clone())
     };
     let weak = engine.downgrade();
+    let ended = Arc::new(AtomicBool::new(false));
+    let link_ended = ended.clone();
     let link = WatchLink::start_prepared(
         engine.runtime(),
         server_id,
@@ -1047,6 +1067,8 @@ pub(crate) async fn serve_direct(
         FrameSource::Stream(Box::new(reader)),
         RequestSink::Shared(messages.clone()),
         Some(Box::new(move || {
+            // Set before the tile lock is taken, so the tile sees it when it takes the link.
+            link_ended.store(true, Ordering::SeqCst);
             if let Some(engine) = weak.upgrade() {
                 tracing::info!("camera direct stream ended");
                 engine.camera_link_ended(server_id, sharer, attempt);
@@ -1071,18 +1093,18 @@ pub(crate) async fn serve_direct(
             .and_then(|r| r.tiles.get_mut(&sharer))
             .filter(|t| t.id == expected && t.attempt == attempt)
         {
+            // Replaces a relay watch: the sender serves this viewer directly (FR-8.92).
             Some(tile) => {
-                tile.state = TileState::Playing;
-                tile.joining_since = None;
-                tile.fps = FpsMeter::default();
-                tile.badge = None;
-                // Replaces a relay watch: the sender serves this viewer directly (FR-8.92).
-                tile.watch.replace(watch)
+                if tile.take_link(ended.load(Ordering::SeqCst)) {
+                    tile.watch.replace(watch)
+                } else {
+                    Some(watch)
+                }
             }
             None => Some(watch),
         }
     };
-    // Hidden, gone or another camera meanwhile: the stream closes.
+    // Hidden, gone, another camera or already ended meanwhile: the stream closes.
     drop(stale);
     engine.camera_sync(&ctx, false);
 }
@@ -1239,6 +1261,29 @@ mod tests {
         tile.hidden = false;
         tile.blocked = true;
         assert!(!tile.wants(true));
+    }
+
+    #[test]
+    fn a_link_that_ended_before_the_tile_took_it_joins_again_instead_of_playing() {
+        let now = Instant::now();
+        let mut tile = Tile::new(ID.into(), true);
+        assert_eq!(tile.step(true, now), Some(Act::Join));
+        tile.joining_since = Some(now);
+        // A stale direct stream that closed at once: its end callback found nothing to end.
+        assert!(!tile.take_link(true));
+        assert_eq!(
+            tile.state,
+            TileState::Joining,
+            "not stuck playing a dead link"
+        );
+        assert_eq!(
+            tile.step(true, later(now, JOIN_EVERY.as_secs())),
+            Some(Act::Join)
+        );
+        // A live link plays.
+        assert!(tile.take_link(false));
+        assert_eq!(tile.state, TileState::Playing);
+        assert_eq!(tile.joining_since, None);
     }
 
     #[test]
