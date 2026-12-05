@@ -123,6 +123,7 @@ describe("a long conversation", { timeout: 30_000 }, () => {
       quoteKeys: [],
       pending: null,
       reported: null,
+      reactions: [],
       file: null,
     };
   }

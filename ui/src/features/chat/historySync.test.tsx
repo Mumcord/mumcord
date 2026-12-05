@@ -54,6 +54,7 @@ function message(
     quoteKeys: [],
     pending: null,
     reported: null,
+    reactions: [],
     file: null,
   };
 }

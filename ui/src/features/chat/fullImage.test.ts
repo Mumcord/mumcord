@@ -150,6 +150,7 @@ describe("sending", () => {
           quoteKeys: [],
           pending: null,
           reported: null,
+          reactions: [],
           file: null,
         }),
       );

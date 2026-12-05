@@ -1,0 +1,228 @@
+/* Reactions under a message (spec 27 section 5.3, mockups 3 to 6). */
+
+.reaction-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  /* Under the text column: past the avatar column of the cozy layout. */
+  padding: var(--space-1) var(--space-4) var(--space-1)
+    calc(var(--space-4) + var(--chat-avatar-size) + var(--space-3));
+}
+
+.chat-list__items[data-display="compact"] .reaction-chips {
+  padding-left: var(--space-4);
+}
+
+.reaction-chip-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.reaction-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 1.75rem;
+  padding: 0.125rem var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.reaction-chip .emoji {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.reaction-chip:hover {
+  border-color: var(--color-border-strong);
+}
+
+/* The own reaction: accent tint and border, so it does not rely on colour alone. */
+.reaction-chip--own,
+.reaction-chip[aria-selected="true"] {
+  border: 2px solid var(--color-accent);
+  padding: 0 calc(var(--space-2) - 1px);
+  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-elevated));
+}
+
+.reaction-chip--own .reaction-chip__count {
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.reaction-chip[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.reaction-chip--more {
+  color: var(--color-text-secondary);
+}
+
+/* The "+" chip shows on hover or keyboard focus of the message (section 5.3). */
+.reaction-chip--add {
+  color: var(--color-text-secondary);
+  opacity: 0;
+}
+
+.chat-message:hover .reaction-chip--add,
+.chat-message:focus-within .reaction-chip--add,
+.reaction-chip--add[aria-expanded="true"] {
+  opacity: 1;
+}
+
+/* Below the chip, never over the message it belongs to (section 5.4). */
+.reaction-tooltip {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: 20rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
+  font-size: 0.875rem;
+}
+
+.reaction-tooltip__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.reaction-tooltip__emoji .emoji {
+  width: 2rem;
+  height: 2rem;
+}
+
+.reaction-tooltip__name {
+  display: block;
+  font-weight: 600;
+}
+
+.reaction-tooltip__code {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+}
+
+.reaction-tooltip__names,
+.reaction-tooltip__note {
+  margin: var(--space-1) 0 0;
+}
+
+.reaction-tooltip__note {
+  color: var(--color-text-secondary);
+}
+
+.reaction-tooltip__more {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+
+/* The quick row opens next to the hover row (mockup 3). */
+.reaction-quick {
+  position: absolute;
+  top: calc(var(--space-3) + 2rem);
+  right: var(--space-4);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
+}
+
+.reaction-quick__emoji {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.reaction-quick__emoji .emoji {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.reaction-quick__emoji:hover,
+.reaction-quick__emoji:focus-visible {
+  background: var(--color-bg-hover);
+}
+
+.reaction-quick__emoji--own {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+.reaction-quick__emoji[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.reaction-quick__divider {
+  width: 1px;
+  height: 1.5rem;
+  margin: 0 var(--space-1);
+  background: var(--color-border);
+}
+
+.reaction-picker {
+  position: absolute;
+  z-index: 6;
+  right: var(--space-4);
+  bottom: calc(100% + var(--space-1));
+}
+
+.reaction-chip-wrap > .reaction-picker {
+  right: auto;
+  left: 0;
+}
+
+.chat-message > .reaction-picker {
+  top: calc(var(--space-3) + 2rem);
+  bottom: auto;
+}
+
+.reactions-dialog__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.reactions-dialog__names {
+  max-height: 16rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.reactions-dialog__names li {
+  padding: var(--space-1) 0;
+}
