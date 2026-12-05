@@ -5,7 +5,7 @@
  */
 import { useTranslation } from "react-i18next";
 import { emojiName, pictureUrl, useEmojiNames } from "./data";
-import { emojiParts } from "./emojiText";
+import { emojiParts } from "./emojify";
 
 export function EmojiText({ text }: { text: string }) {
   const language = useTranslation().i18n.language;

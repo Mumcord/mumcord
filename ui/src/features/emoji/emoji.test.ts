@@ -8,7 +8,7 @@ import {
   searchEmoji,
   withTone,
 } from "./data";
-import { emojify } from "./emojiText";
+import { emojify } from "./emojify";
 import { selectedText } from "../chat/selectionText";
 
 describe("emoji data", () => {

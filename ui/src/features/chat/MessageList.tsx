@@ -57,7 +57,7 @@ import { daysAgo, messageLayout } from "./grouping";
 import { firstVisibleIndex, pinnedIndex } from "./pinnedAuthor";
 import { useCodeBlockActions } from "./useCodeBlockActions";
 import { useHighlightedCode } from "./highlight";
-import { emojify, useEmojiHtml } from "../emoji/emojiText";
+import { emojify, useEmojiHtml } from "../emoji/emojify";
 import { hideShownLinks, useInlineShown } from "./inlineLinks";
 import { fullImageSource } from "./fullImage";
 import { FullImageBars } from "./FullImageBars";

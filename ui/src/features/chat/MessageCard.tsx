@@ -12,7 +12,7 @@ import { displayUrl, type CardColor, type CardIcon, type MessageCard as Card } f
 import { useCodeBlockActions } from "./useCodeBlockActions";
 import { useDisplaySrc } from "./displaySrc";
 import { useHighlightedCode } from "./highlight";
-import { useEmojiHtml } from "../emoji/emojiText";
+import { useEmojiHtml } from "../emoji/emojify";
 import { imageName, loadInlineImage, type ImageClickHandler } from "./links";
 import { openInBrowser } from "./openLink";
 

@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { EmojiText } from "./EmojiText";
-import { emojiParts } from "./emojiText";
+import { emojiParts } from "./emojify";
 
 describe("emojiParts", () => {
   it("splits text into runs of text and bundled emoji", () => {
