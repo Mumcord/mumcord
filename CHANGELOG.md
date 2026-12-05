@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- "Stop watching" in the screen share viewer is readable again in light themes. It showed dark text on the dark bar over the picture, so it was nearly invisible, most of all in full screen; it now has light text in every theme like the other controls on the picture. Thanks to @timothysu for the fix
+
 ## [0.11.0] - 2026-12-03
 
 ### Added
