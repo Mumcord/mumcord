@@ -345,6 +345,31 @@ impl Store {
         }
     }
 
+    /// The private chat holding the message with the original reference `ref_key` sent near
+    /// `sent_at`, whoever wrote it: where a reaction from the user's other device belongs,
+    /// since a private notice does not name the partner (FR-27.36).
+    pub fn private_chat_of(
+        &self,
+        server: ServerId,
+        ref_key: &[u8; 16],
+        sent_at: UnixMillis,
+    ) -> Result<Option<Conversation>> {
+        self.flush_pending()?;
+        let key: Option<String> = self
+            .conn
+            .query_row(
+                "SELECT conversation_key FROM chat_message
+                 WHERE server_id = ?1 AND conversation_kind = 'private'
+                   AND COALESCE(orig_ref_key, ref_key) = ?2
+                   AND sent_at BETWEEN ?3 - ?4 AND ?3 + ?4
+                 ORDER BY abs(sent_at - ?3) LIMIT 1",
+                params![server, ref_key.as_slice(), sent_at, SKEW_MS],
+                |row| row.get(0),
+            )
+            .optional()?;
+        Ok(key.map(Conversation::Private))
+    }
+
     /// Every state, removed ones included, the user's reactor `reactor` holds for `target`,
     /// by emoji.
     pub fn own_reaction_states(

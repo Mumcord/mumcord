@@ -161,6 +161,7 @@ impl Inner {
                 crate::pm_rules::on_user_removed(ctx, &self.pm_requests, user.session);
                 self.message_changes
                     .on_user_removed(server_id, user.session);
+                self.reactions.on_user_removed(server_id, user.session);
                 crate::history_sync::on_user_removed(&self.history_sync, server_id, user.session);
                 crate::watch_party::on_user_removed(&self.watch_parties, ctx, user.session);
                 crate::screen_share::on_user_removed(
@@ -287,6 +288,7 @@ impl Inner {
                 if let Some(session) = crate::mumcord::on_plugin_data(&self.mumcord, ctx, data) {
                     self.republish_user(ctx, session);
                     self.message_changes.on_peer_known(ctx, session);
+                    self.reactions.on_peer_known(ctx, session);
                     crate::plugins::on_peer_known(
                         ctx.events.plugins(),
                         &self.mumcord,
@@ -334,6 +336,7 @@ impl Inner {
                     .plugin_data(server_id, data.sender, &data.data_id, &data.data);
                 self.message_changes
                     .on_plugin_data(ctx, &self.pm_requests, data);
+                self.reactions.on_plugin_data(ctx, data);
                 crate::full_image::on_plugin_data(
                     &self.full_images,
                     &self.previews,

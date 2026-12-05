@@ -89,7 +89,11 @@ fn a_reaction_shows_on_its_message_and_the_later_state_wins() {
     let (_dir, store, server) = setup();
     let (id, target) = message(&store, server, "hello", 10_000);
     let first = ReactionSource::FirstHand;
-    let apply = |s: &ReactionState| store.apply_reaction(server, &target, s, 1, false).unwrap();
+    let apply = |s: &ReactionState| {
+        store
+            .apply_reaction(server, &target, s, 1, false)
+            .expect("test step")
+    };
     assert_eq!(
         apply(&state("cert:bb", "👍", true, 100, first)),
         ReactionOutcome::Applied
@@ -136,10 +140,20 @@ fn a_reaction_that_came_first_waits_for_its_message_and_matches_within_five_seco
         sent_at: 23_000,
     };
     let s = state("cert:bb", "🎉", true, 1, ReactionSource::FirstHand);
-    store.apply_reaction(server, &target, &s, 1, false).unwrap();
-    let id = store.insert_message(server, &new).unwrap().unwrap();
+    store
+        .apply_reaction(server, &target, &s, 1, false)
+        .expect("test step");
+    let id = store
+        .insert_message(server, &new)
+        .expect("test step")
+        .expect("test step");
     assert_eq!(shown(&store, id), [("cert:bb".into(), "🎉".into())]);
-    assert_eq!(store.messages_for_reaction(server, &target).unwrap(), [id]);
+    assert_eq!(
+        store
+            .messages_for_reaction(server, &target)
+            .expect("test step"),
+        [id]
+    );
     let far = ReactionTarget {
         sent_at: 26_000,
         ..target
@@ -147,7 +161,7 @@ fn a_reaction_that_came_first_waits_for_its_message_and_matches_within_five_seco
     assert!(
         store
             .messages_for_reaction(server, &far)
-            .unwrap()
+            .expect("test step")
             .is_empty()
     );
 }
@@ -156,7 +170,11 @@ fn a_reaction_that_came_first_waits_for_its_message_and_matches_within_five_seco
 fn second_hand_never_overrides_first_hand_and_first_hand_replaces_second_hand() {
     let (_dir, store, server) = setup();
     let (id, target) = message(&store, server, "hello", 10_000);
-    let apply = |s: &ReactionState| store.apply_reaction(server, &target, s, 1, false).unwrap();
+    let apply = |s: &ReactionState| {
+        store
+            .apply_reaction(server, &target, s, 1, false)
+            .expect("test step")
+    };
     apply(&state(
         "cert:bb",
         "👍",
@@ -200,9 +218,13 @@ fn a_message_takes_twenty_emoji_and_a_person_ten() {
     let (_dir, store, server) = setup();
     let (id, target) = message(&store, server, "hello", 10_000);
     let emoji: Vec<String> = (0..25)
-        .map(|i| char::from_u32(0x1F600 + i).unwrap().to_string())
+        .map(|i| char::from_u32(0x1F600 + i).expect("test step").to_string())
         .collect();
-    let apply = |s: &ReactionState| store.apply_reaction(server, &target, s, 1, false).unwrap();
+    let apply = |s: &ReactionState| {
+        store
+            .apply_reaction(server, &target, s, 1, false)
+            .expect("test step")
+    };
     let first = ReactionSource::FirstHand;
     for e in &emoji[..10] {
         assert_eq!(
@@ -237,15 +259,29 @@ fn deleting_a_message_erases_its_reactions_and_later_ones_see_the_deletion() {
     let (_dir, store, server) = setup();
     let (id, target) = message(&store, server, "hello", 10_000);
     let s = state("cert:bb", "👍", true, 1, ReactionSource::FirstHand);
-    store.apply_reaction(server, &target, &s, 1, false).unwrap();
-    assert!(!store.reaction_target_deleted(server, &target).unwrap());
-    assert!(store.apply_message_deletion(id, 50, &[]).unwrap());
+    store
+        .apply_reaction(server, &target, &s, 1, false)
+        .expect("test step");
+    assert!(
+        !store
+            .reaction_target_deleted(server, &target)
+            .expect("test step")
+    );
+    assert!(
+        store
+            .apply_message_deletion(id, 50, &[])
+            .expect("test step")
+    );
     let left: i64 = store
         .conn
         .query_row("SELECT COUNT(*) FROM chat_reaction", [], |r| r.get(0))
-        .unwrap();
+        .expect("test step");
     assert_eq!(left, 0);
-    assert!(store.reaction_target_deleted(server, &target).unwrap());
+    assert!(
+        store
+            .reaction_target_deleted(server, &target)
+            .expect("test step")
+    );
 }
 
 #[test]
@@ -259,27 +295,29 @@ fn private_reactions_wait_for_the_partner_and_stop_after_the_wait() {
     let s = state("cert:me", "👍", true, 5_000, ReactionSource::Own);
     store
         .apply_reaction(server, &target, &s, 5_000, true)
-        .unwrap();
-    let waiting = store.pending_partner_reactions(server, "bb", 0).unwrap();
+        .expect("test step");
+    let waiting = store
+        .pending_partner_reactions(server, "bb", 0)
+        .expect("test step");
     assert_eq!(waiting.len(), 1);
     assert!(waiting[0].added);
     store
         .set_reaction_pending(server, &target, "cert:me", "👍", false)
-        .unwrap();
+        .expect("test step");
     assert!(
         store
             .pending_partner_reactions(server, "bb", 0)
-            .unwrap()
+            .expect("test step")
             .is_empty()
     );
     store
         .set_reaction_pending(server, &target, "cert:me", "👍", true)
-        .unwrap();
-    store.prune_reactions(10_000, 1_000).unwrap();
+        .expect("test step");
+    store.prune_reactions(10_000, 1_000).expect("test step");
     assert!(
         store
             .pending_partner_reactions(server, "bb", 0)
-            .unwrap()
+            .expect("test step")
             .is_empty()
     );
 }
@@ -293,19 +331,25 @@ fn clearing_history_and_pruning_remove_reactions() {
         ..target.clone()
     };
     let s = state("cert:bb", "👍", true, 1, ReactionSource::FirstHand);
-    store.apply_reaction(server, &target, &s, 1, false).unwrap();
-    store.apply_reaction(server, &orphan, &s, 1, false).unwrap();
+    store
+        .apply_reaction(server, &target, &s, 1, false)
+        .expect("test step");
+    store
+        .apply_reaction(server, &orphan, &s, 1, false)
+        .expect("test step");
     let count = |store: &Store| -> i64 {
         store
             .conn
             .query_row("SELECT COUNT(*) FROM chat_reaction", [], |r| r.get(0))
-            .unwrap()
+            .expect("test step")
     };
     // The reaction whose message never arrived goes after 90 days; the other stays.
-    store.prune_reactions(REACTION_KEEP_MS + 2, 1).unwrap();
+    store
+        .prune_reactions(REACTION_KEEP_MS + 2, 1)
+        .expect("test step");
     assert_eq!(count(&store), 1);
     store
         .clear_conversation_history(server, &lobby(), 5)
-        .unwrap();
+        .expect("test step");
     assert_eq!(count(&store), 0);
 }

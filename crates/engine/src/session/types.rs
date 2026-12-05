@@ -669,6 +669,13 @@ pub enum EngineEvent {
         server_id: ServerId,
         change: crate::chat::MessageChange,
     },
+    /// The reactions on a stored message changed (spec 27): replace its chips. Never notify
+    /// for it (FR-27.59).
+    ReactionsChanged {
+        server_id: ServerId,
+        message_id: String,
+        reactions: Vec<crate::react::ReactionView>,
+    },
     UnreadChanged(UnreadView),
     /// The default avatar could not be sent to this server because it cannot fit the
     /// server's image limit (FR-1.47).

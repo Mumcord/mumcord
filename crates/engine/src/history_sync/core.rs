@@ -1817,6 +1817,7 @@ impl Core {
                         quote_keys: Vec::new(),
                         pending: None,
                         reported: None,
+                        reactions: Vec::new(),
                     }
                 })
                 .collect()

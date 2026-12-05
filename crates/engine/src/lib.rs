@@ -50,6 +50,7 @@ pub mod pm_rules;
 pub mod positional;
 pub mod profile;
 pub mod public_servers;
+pub mod react;
 pub mod read_aloud;
 pub mod recording;
 pub mod registered;

@@ -80,6 +80,9 @@ pub struct ChatMessageView {
     /// A change another holder passed on that the author has not confirmed yet (FR-21.19). A
     /// hidden message has `deleted_at` set and an empty `body`.
     pub reported: Option<mumcord_store::Reported>,
+    /// The reaction chips (spec 27), in the order they first appeared; empty for a message
+    /// that cannot carry reactions.
+    pub reactions: Vec<crate::react::ReactionView>,
 }
 
 impl ChatMessageView {
@@ -229,6 +232,7 @@ fn on_server_message(
         quote_keys: Vec::new(),
         pending: None,
         reported: None,
+        reactions: Vec::new(),
     };
     deliver(ctx, changes, message, counts_unread)
 }
@@ -432,6 +436,7 @@ pub(crate) fn on_text(
         quote_keys: Vec::new(),
         pending: None,
         reported: None,
+        reactions: Vec::new(),
     };
     let blocked = sender.is_some_and(|u| crate::blocking::is_blocked_user(ctx, block_list, u));
     let private = matches!(route, Route::Private { .. });
@@ -663,6 +668,7 @@ pub(crate) fn history_view(
         quote_keys: Vec::new(),
         pending: None,
         reported: None,
+        reactions: Vec::new(),
     }
 }
 
@@ -1014,6 +1020,7 @@ impl Engine {
             })
             .collect();
         with_changes(&ctx.store(), &mut views, now_millis());
+        crate::react::with_reactions(self, ctx, &mut views);
         if matches!(conversation, ConversationRef::Channel { .. }) {
             self.attach_file_cards(ctx, &ids, &mut views);
         }
@@ -1283,6 +1290,7 @@ fn own_message(
         quote_keys: Vec::new(),
         pending: None,
         reported: None,
+        reactions: Vec::new(),
     };
     let stored = match &message.conversation {
         ConversationRef::Channel { channel_id } => ctx

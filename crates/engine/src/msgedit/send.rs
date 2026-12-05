@@ -93,10 +93,15 @@ fn notice_of(stored: &StoredMessage, now: UnixMillis) -> Option<(Target, Notice)
 }
 
 /// The sessions a notice for `target` is addressed to (FR-21.25a): those that announced
-/// [`FEATURE`] and receive the channel (are in it or listen to it) or belong to the partner of
+/// `feature` ([`FEATURE`] for change notices) and receive the channel (are in it or listen to it) or belong to the partner of
 /// the private chat, and the author's other sessions with the same certificate. Never anyone
 /// else, so programs that do not know the notice see nothing (FR-21.45).
-fn receivers(ctx: &SessionCtx, peers: &ServerPeers, target: &Target) -> Vec<u32> {
+pub(crate) fn receivers(
+    ctx: &SessionCtx,
+    peers: &ServerPeers,
+    target: &Target,
+    feature: &str,
+) -> Vec<u32> {
     let channel = match target {
         Target::Channel(key) => {
             match ctx.resolve_channel_path(&crate::session::convert::split_path(key)) {
@@ -129,7 +134,7 @@ fn receivers(ctx: &SessionCtx, peers: &ServerPeers, target: &Target) -> Vec<u32>
             .filter(|u| {
                 known
                     .features(u.session)
-                    .is_some_and(|f| f.iter().any(|f| f == FEATURE))
+                    .is_some_and(|f| f.iter().any(|f| f == feature))
             })
             .map(|u| u.session)
             .collect()
@@ -234,7 +239,7 @@ impl Engine {
                 },
             ),
         };
-        let to = receivers(ctx, self.mumcord_state(), &target);
+        let to = receivers(ctx, self.mumcord_state(), &target, FEATURE);
         if let (Outgoing::Stored(id), Target::Private(partner)) = (outgoing, &target) {
             self.track_partner(ctx, *id, partner, &to, notice.at);
         }
