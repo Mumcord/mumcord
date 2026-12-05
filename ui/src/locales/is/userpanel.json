@@ -154,6 +154,7 @@
     "short": "ET"
   },
   "dismissError": "Loka",
+  "mumblePluginKeys": "Mumble-viðbætur fá að vita hvaða lykla þú ýtir á: {{names}}",
   "editor": {
     "toolbar": "Snið",
     "bold": "Feitletrað",

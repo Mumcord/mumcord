@@ -154,6 +154,7 @@
     "short": "НУ"
   },
   "dismissError": "Одбаци",
+  "mumblePluginKeys": "Mumble додаци примају притиске твојих тастера: {{names}}",
   "editor": {
     "toolbar": "Форматирање",
     "bold": "Подебљано",

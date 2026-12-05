@@ -151,6 +151,7 @@
     "short": "勿擾"
   },
   "dismissError": "關閉",
+  "mumblePluginKeys": "Mumble 外掛程式正在接收你的按鍵：{{names}}",
   "editor": {
     "toolbar": "格式",
     "bold": "粗體",

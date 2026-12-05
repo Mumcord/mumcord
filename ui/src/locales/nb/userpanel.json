@@ -154,6 +154,7 @@
     "short": "IF"
   },
   "dismissError": "Lukk",
+  "mumblePluginKeys": "Mumble-tillegg mottar tastetrykkene dine: {{names}}",
   "editor": {
     "toolbar": "Formatering",
     "bold": "Fet",
