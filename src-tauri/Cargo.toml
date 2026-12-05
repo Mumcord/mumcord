@@ -107,8 +107,6 @@ ksni = { version = "0.3.7", default-features = false, features = ["async-io"] }
 [target.'cfg(any(target_os = "windows", target_os = "macos"))'.dependencies]
 # Opens links in the default browser (see browser.rs; Linux uses the launchers directly).
 tauri-plugin-opener.workspace = true
-# Message notifications (FR-1.48c).
-notify-rust.workspace = true
 
 [target.'cfg(target_os = "windows")'.dependencies]
 # Mouse-button push-to-talk: low-level mouse hook. Registry: the autostart `Run` entry.
@@ -124,8 +122,12 @@ windows-sys = { workspace = true, features = [
 ] }
 # "Now playing" (FR-1.58): the system media session. Same version as Tauri's own `windows`.
 windows = { version = "0.62", features = ["Foundation", "Media_Control"] }
+# Message notifications (FR-1.48c) with their click (issue #1006).
+tauri-winrt-notification.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
+# Message notifications (FR-1.48c) with their click (issue #1006).
+notify-rust.workspace = true
 # `unstable`: plugin frames as child web views of the main window (plugins/child_webview.rs).
 tauri = { version = "2.13", features = ["macos-private-api", "unstable"] }
 # WKWebView runtime features (plugin frame measures, see plugins/webview.rs).

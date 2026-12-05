@@ -5,6 +5,7 @@ import { axeViolations } from "../../test/axe";
 import { getSelectedConversation, selectConversation, shownServerId } from "../channels";
 import { connectedMock, resetAll } from "../channels/testUtils";
 import { resetChatStore } from "../chat/chatStore";
+import { usePendingReveal } from "../chat/reveal";
 import { toggleGroupMentionsMuted } from "../servers/store";
 import { messageItemId } from "./centreModel";
 import { getCentreState } from "./centreStore";
@@ -140,9 +141,46 @@ describe("message toasts", () => {
   it("opens the chat when a desktop notification is clicked", async () => {
     await setup();
     act(() => {
-      api.mock.emit("notificationActivated", { serverId: shownServerId(), conversation: RAID });
+      api.mock.emit("notificationActivated", {
+        serverId: shownServerId(),
+        conversation: RAID,
+        messageId: null,
+      });
     });
     expect(getSelectedConversation()).toEqual(RAID);
+  });
+
+  // Issue #1006: the click scrolls to and highlights the announced message (the message list
+  // answers the reveal request), in the chat it was written in.
+  it("opens the clicked notification's message in its chat", async () => {
+    await setup();
+    let pending: string | null = null;
+    function RevealProbe() {
+      pending = usePendingReveal();
+      return null;
+    }
+    render(<RevealProbe />);
+    act(() => {
+      api.mock.emit("notificationActivated", {
+        serverId: shownServerId(),
+        conversation: RAID,
+        messageId: "m-raid-1",
+      });
+    });
+    expect(getSelectedConversation()).toEqual(RAID);
+    expect(pending).toBe("m-raid-1");
+  });
+
+  it("leaves the chat as it is when the clicked notification's channel is gone", async () => {
+    await setup();
+    act(() => {
+      api.mock.emit("notificationActivated", {
+        serverId: shownServerId(),
+        conversation: { kind: "channel", channelId: 999 },
+        messageId: "m-gone",
+      });
+    });
+    expect(getSelectedConversation()).toEqual(LOBBY);
   });
 
   it("closes with the button and disappears after a while unless hovered", async () => {
@@ -291,7 +329,10 @@ describe("notification setting", () => {
   it("desktop sends a system notification instead of a toast", async () => {
     await setup({ mode: "desktop" });
     receive(RAID, "one");
-    receive(RAID, "<i>two</i>");
+    let newest: ChatMessage | undefined;
+    act(() => {
+      newest = api.mock.receiveMessage(RAID, "<i>two</i>", ANNA);
+    });
     await waitFor(() => {
       expect(api.mock.desktopNotices()).toHaveLength(2);
     });
@@ -301,6 +342,8 @@ describe("notification setting", () => {
       summary: expect.stringMatching(/^.+ · 2 new messages in #Raid$/) as string,
       body: "Anna: two",
     });
+    // The click opens the newest message (issue #1006).
+    expect(api.mock.desktopNotices()[1]?.messageId).toBe(newest?.id);
     expect(within(toastRegion()).queryByRole("button")).toBeNull();
   });
 
