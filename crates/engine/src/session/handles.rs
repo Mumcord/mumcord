@@ -49,6 +49,11 @@ impl Engine {
         &self.inner.data_dir
     }
 
+    /// Lowering other applications while people talk (spec 28).
+    pub(crate) fn other_apps(&self) -> &crate::other_apps::OtherApps {
+        &self.inner.other_apps
+    }
+
     /// Background task runtime.
     pub(crate) fn runtime(&self) -> &Runtime {
         &self.inner.rt
