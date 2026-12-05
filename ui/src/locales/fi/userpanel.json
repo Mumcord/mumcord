@@ -154,6 +154,7 @@
     "short": "Älä häiritse"
   },
   "dismissError": "Sulje",
+  "mumblePluginKeys": "Mumble-lisäosat saavat näppäinpainalluksesi: {{names}}",
   "editor": {
     "toolbar": "Muotoilu",
     "bold": "Lihavointi",

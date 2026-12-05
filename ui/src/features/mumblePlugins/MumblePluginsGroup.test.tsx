@@ -651,7 +651,7 @@ describe("MumblePluginsGroup", () => {
     });
   });
 
-  it("shows the keyboard switch as not available where no key source exists", async () => {
+  it("offers the keyboard switch with the text field rule in its hint (FR-19.108)", async () => {
     api.mock.setMumblePlugins([
       installed("running", {
         permissions: {
@@ -667,9 +667,11 @@ describe("MumblePluginsGroup", () => {
     const sample = await row("Sample");
     fireEvent.click(sample.getByRole("button", { name: "Details Sample" }));
     const keyboard = sample.getByRole("switch", { name: "Keyboard" });
-    expect(keyboard).toBeDisabled();
-    expect(keyboard).not.toBeChecked();
-    expect(keyboard).toHaveAccessibleDescription("Not available on this system");
+    expect(keyboard).toBeEnabled();
+    expect(keyboard).toBeChecked();
+    expect(keyboard).toHaveAccessibleDescription(
+      "Be told about keys you press while the Mumcord window is in front. Never while you type in a Mumcord text field.",
+    );
   });
 
   it("shows a plugin that delivers positions (FR-19.49)", async () => {

@@ -322,6 +322,11 @@
   color: var(--color-accent);
 }
 
+/* Mumble plugins receive key presses (spec 19, FR-19.107): warning colour, as it is a privacy state. */
+.userpanel-chip--keys {
+  color: var(--color-warning);
+}
+
 .userpanel-chip__icon {
   width: 1rem;
   height: 1rem;

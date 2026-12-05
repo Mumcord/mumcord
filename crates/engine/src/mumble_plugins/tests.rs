@@ -36,7 +36,7 @@ struct Fixtures {
 }
 
 /// The phase B scripts: (tag, mode). Each tag has a result file of its own.
-const PHASE_B: [(&str, &str); 10] = [
+const PHASE_B: [(&str, &str); 11] = [
     ("quiet", "messages"),
     ("bare", ""),
     ("actions", "actions"),
@@ -45,6 +45,7 @@ const PHASE_B: [(&str, &str); 10] = [
     ("positional", "positional"),
     ("receive", ""),
     ("keys", ""),
+    ("winkeys", ""),
     ("gain", "audio_gain"),
     ("slow", "audio_slow"),
 ];
@@ -1114,6 +1115,37 @@ async fn key_events_need_the_switch_and_stop_at_password_fields() {
     assert_eq!(
         keys,
         ["event onKeyEvent 67 true", "event onKeyEvent 67 false"]
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn window_keys_arrive_with_upstream_codes() {
+    let bench = Bench::new(true);
+    let recorder = Arc::new(Recorder::default());
+    let manager = bench.phase_b("winkeys", &recorder);
+    install_and_run(&manager, &bench, "winkeys").await;
+    manager
+        .set_permission("winkeys", MumblePluginPermission::Keyboard, true)
+        .await
+        .expect("switch on");
+    manager.window_key_event("a", true);
+    manager.window_key_event("MediaPlayPause", true);
+    manager.window_key_event("a", false);
+    manager.window_key_event("Escape", true);
+    manager.window_key_event("F5", false);
+    wait_for_line("winkeys", "event onKeyEvent 260 false").await;
+    let keys: Vec<String> = results("winkeys")
+        .into_iter()
+        .filter(|l| l.starts_with("event onKeyEvent"))
+        .collect();
+    assert_eq!(
+        keys,
+        [
+            "event onKeyEvent 65 true",
+            "event onKeyEvent 65 false",
+            "event onKeyEvent 27 true",
+            "event onKeyEvent 260 false"
+        ]
     );
 }
 

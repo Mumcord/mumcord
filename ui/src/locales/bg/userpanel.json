@@ -154,6 +154,7 @@
     "short": "Не безпокойте"
   },
   "dismissError": "Затвори",
+  "mumblePluginKeys": "Добавките за Mumble получават натисканията на клавиши: {{names}}",
   "editor": {
     "toolbar": "Форматиране",
     "bold": "Удебелен",

@@ -58,6 +58,7 @@ pub use mumcord_mumble_plugins::supervisor::Timings;
 mod actions;
 mod audio;
 mod gate;
+mod keys;
 mod phase_b;
 pub(crate) mod positional;
 mod sessions;

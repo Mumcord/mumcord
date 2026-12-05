@@ -154,6 +154,7 @@
     "short": "Ära sega"
   },
   "dismissError": "Sulge",
+  "mumblePluginKeys": "Mumble'i pluginad saavad sinu klahvivajutusi: {{names}}",
   "editor": {
     "toolbar": "Vormindus",
     "bold": "Paks",

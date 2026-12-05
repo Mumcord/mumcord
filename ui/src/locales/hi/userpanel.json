@@ -154,6 +154,7 @@
     "short": "DND"
   },
   "dismissError": "खारिज करें",
+  "mumblePluginKeys": "Mumble प्लगइन आपके बटन दबाने की जानकारी पाते हैं: {{names}}",
   "editor": {
     "toolbar": "फ़ॉर्मैटिंग",
     "bold": "बोल्ड",

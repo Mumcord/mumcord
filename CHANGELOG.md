@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Mumble plugins with the "Keyboard" switch on now receive your key presses, as in the official Mumble client: only keys pressed while the Mumcord window is in front, never while you type in a Mumcord text field such as the chat or a password field. Mumcord does not watch keys in other programs and asks for no system permission. A keyboard chip in the user panel shows which plugins receive keys and opens their settings (#980).
+
 ### Security
 
 - Mumcord plugins run on wasmtime 51.0.1, which fixes 13 security problems in the plugin sandbox (RUSTSEC-2026-0633 to RUSTSEC-2026-0648). Among them a malicious plugin could crash Mumcord, read or corrupt memory outside its sandbox, or stall it despite the time limits. Only plugins you installed run in the sandbox, so this matters most for plugins from third-party repositories.

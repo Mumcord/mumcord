@@ -154,6 +154,7 @@
     "short": "NPD"
   },
   "dismissError": "Fermer",
+  "mumblePluginKeys": "Les plugins Mumble reçoivent vos frappes de touches : {{names}}",
   "editor": {
     "toolbar": "Mise en forme",
     "bold": "Gras",
