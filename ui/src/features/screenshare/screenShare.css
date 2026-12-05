@@ -338,9 +338,10 @@
   font-weight: var(--font-weight-bold);
 }
 
-/* Scoped to the frame so it wins over the frame's rule for ordinary buttons, whatever the
-   stylesheet order. */
-.media-frame .button.share-stop {
+/* Light text on the dark glass in every theme. Doubled class: the overlay's rule for ordinary
+   buttons (`.media-overlay .button:not(.media-overlay__icon)`, theme text colour) has the same
+   weight otherwise, and loading after this file it gave the light themes dark text here. */
+.media-frame .button.share-stop.share-stop {
   padding: var(--space-1) var(--space-4);
   border-color: var(--media-glass-border);
   background: var(--media-glass);

@@ -6,6 +6,14 @@
 
 - Ten new UI languages, in the language picker and the tray menu: Bosnian (Bosanski), Icelandic (Íslenska), Japanese (日本語), Korean (한국어), Norwegian Bokmål (Norsk bokmål), Serbian (Српски, in the Cyrillic script), Traditional Chinese for Hong Kong (繁體中文（香港）), Traditional Chinese for Taiwan (繁體中文（台灣）), Turkish (Türkçe) and Ukrainian (Українська); Mumcord now speaks 37 languages. When the language setting follows the system, Mumcord picks each of them automatically from the system language. Generic Norwegian (`no`) and Nynorsk (`nn`) get Norwegian Bokmål. Chinese for Taiwan (`zh-TW`, `zh-Hant-TW`) and plain Traditional Chinese (`zh-Hant`) get the Taiwan variant, Chinese for Hong Kong and Macau (`zh-HK`, `zh-MO`, `zh-Hant-HK`, `zh-Hant-MO`) the Hong Kong variant; before, Traditional Chinese systems fell back to their next preferred language. Simplified Chinese (`zh-CN`, `zh-Hans-HK`) stays Simplified, and a missing text in Traditional Chinese falls back to English, never to Simplified Chinese. Serbian is written in Cyrillic and is also chosen for a system set to Serbian in the Latin script. A Russian system language never selects Ukrainian. All ten are machine translations that still await a review by native speakers
 
+### Security
+
+- Mumcord plugins run on wasmtime 51.0.1, which fixes 13 security problems in the plugin sandbox (RUSTSEC-2026-0633 to RUSTSEC-2026-0648). Among them a malicious plugin could crash Mumcord, read or corrupt memory outside its sandbox, or stall it despite the time limits. Only plugins you installed run in the sandbox, so this matters most for plugins from third-party repositories.
+
+### Fixed
+
+- "Stop watching" in the screen share viewer is readable again in light themes. It showed dark text on the dark bar over the picture, so it was nearly invisible, most of all in full screen; it now has light text in every theme like the other controls on the picture. Thanks to @timothysu for the fix
+
 ## [0.11.0] - 2026-12-03
 
 ### Added
