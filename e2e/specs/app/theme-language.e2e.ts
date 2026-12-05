@@ -120,6 +120,8 @@ const neutral = (t: string) =>
   /^· # /.test(t) ||
   // "Beta" is the same word in English, German and Spanish; "Details" is the German one.
   /^(Beta|Details)$/.test(t) ||
+  // "Emoji" is also the German and Spanish word (the emoji picker button).
+  /^Emoji$/.test(t) ||
   // "Apps" and "Plugin(s)" are also the German and Spanish words, "Bitrate", "Format", "Status" and "Updates" the
   // German ones;
   // "Push-to-talk" stays English in every language (ui/src/locales/GLOSSARY.md);
