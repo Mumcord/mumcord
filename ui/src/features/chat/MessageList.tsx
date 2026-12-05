@@ -57,6 +57,7 @@ import { daysAgo, messageLayout } from "./grouping";
 import { firstVisibleIndex, pinnedIndex } from "./pinnedAuthor";
 import { useCodeBlockActions } from "./useCodeBlockActions";
 import { useHighlightedCode } from "./highlight";
+import { emojify } from "../emoji/emojiText";
 import { hideShownLinks, useInlineShown } from "./inlineLinks";
 import { fullImageSource } from "./fullImage";
 import { FullImageBars } from "./FullImageBars";
@@ -816,7 +817,7 @@ export function MessageList({
     const images: ViewerImage[] = [];
     let index = 0;
     for (const img of root.querySelectorAll<HTMLImageElement>(
-      ".chat-message__body img, .inline-image__img, .message-card__image img",
+      ".chat-message__body img:not(.emoji), .inline-image__img, .message-card__image img",
     )) {
       if (img === clickedImage) index = images.length;
       images.push({
@@ -897,6 +898,8 @@ export function MessageList({
 
   function messageImage(target: EventTarget): HTMLImageElement | null {
     const image = target instanceof Element ? target.closest("img") : null;
+    // Emoji pictures are text (spec 27 FR-27.21), never images to open.
+    if (image?.classList.contains("emoji")) return null;
     return image?.closest(".chat-message__body") ? image : null;
   }
 
@@ -1600,6 +1603,7 @@ const PrivateMessage = memo(function PrivateMessage({
   tabIndex: number;
   actions: MessageItemActions;
 }) {
+  const { i18n } = useTranslation();
   const itemRef = useCallback(
     (element: HTMLLIElement | null) => {
       actions.setRef(index, element);
@@ -1618,7 +1622,7 @@ const PrivateMessage = memo(function PrivateMessage({
         <span className="chat-private__time">{time.format(when)}</span>{" "}
         <span
           className="chat-private__text"
-          dangerouslySetInnerHTML={{ __html: sanitizeHtml(message.body) }}
+          dangerouslySetInnerHTML={{ __html: emojify(sanitizeHtml(message.body), i18n.language) }}
         />{" "}
         <span className="chat-private__note">{note}</span>
       </p>
