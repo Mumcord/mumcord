@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Security
+
+- Mumcord plugins run on wasmtime 51.0.1, which fixes 13 security problems in the plugin sandbox (RUSTSEC-2026-0633 to RUSTSEC-2026-0648). Among them a malicious plugin could crash Mumcord, read or corrupt memory outside its sandbox, or stall it despite the time limits. Only plugins you installed run in the sandbox, so this matters most for plugins from third-party repositories.
+
 ### Fixed
 
 - "Stop watching" in the screen share viewer is readable again in light themes. It showed dark text on the dark bar over the picture, so it was nearly invisible, most of all in full screen; it now has light text in every theme like the other controls on the picture. Thanks to @timothysu for the fix
