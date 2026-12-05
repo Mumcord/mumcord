@@ -515,5 +515,29 @@
     "waitingMore": "Bíður upplestrar · {{number}} í viðbót í biðröð",
     "skipped": "Sleppt",
     "stopped": "Upplestur stöðvaður"
+  },
+  "emoji": {
+    "button": "Tjákn",
+    "search": "Leita að tjákni",
+    "categoriesLabel": "Tjáknaflokkar",
+    "categories": {
+      "recent": "Nýlega notað",
+      "smileys": "Broskallar og tilfinningar",
+      "people": "Fólk og líkami",
+      "animals": "Dýr og náttúra",
+      "food": "Matur og drykkur",
+      "activities": "Afþreying",
+      "travel": "Ferðalög og staðir",
+      "objects": "Hlutir",
+      "symbols": "Tákn",
+      "flags": "Fánar"
+    },
+    "searchResults": "Leitarniðurstöður",
+    "noResults": "Ekkert tjákn fannst",
+    "found": "Tjákn fundust: {{count}}",
+    "skinTone": "Húðlitur",
+    "noSkinTone": "Enginn húðlitur",
+    "suggestHeading": "Tjákn sem passa við {{query}}",
+    "suggestKeys": "↑↓ velja · Tab eða Enter setja inn · Esc loka"
   }
 }

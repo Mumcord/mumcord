@@ -515,5 +515,29 @@
     "waitingMore": "Okunmayı bekliyor · kuyrukta {{number}} tane daha",
     "skipped": "Atlandı",
     "stopped": "Okuma durduruldu"
+  },
+  "emoji": {
+    "button": "Emoji",
+    "search": "Emoji ara",
+    "categoriesLabel": "Emoji kategorileri",
+    "categories": {
+      "recent": "Son kullanılanlar",
+      "smileys": "İfadeler ve duygular",
+      "people": "İnsanlar ve vücut",
+      "animals": "Hayvanlar ve doğa",
+      "food": "Yiyecek ve içecek",
+      "activities": "Etkinlikler",
+      "travel": "Seyahat ve yerler",
+      "objects": "Nesneler",
+      "symbols": "Semboller",
+      "flags": "Bayraklar"
+    },
+    "searchResults": "Arama sonuçları",
+    "noResults": "Emoji bulunamadı",
+    "found": "Bulunan emoji: {{count}}",
+    "skinTone": "Ten rengi",
+    "noSkinTone": "Ten rengi yok",
+    "suggestHeading": "{{query}} ile eşleşen emojiler",
+    "suggestKeys": "↑↓ seç · Tab veya Enter ekle · Esc kapat"
   }
 }

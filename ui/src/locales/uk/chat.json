@@ -528,5 +528,29 @@
     "waitingMore": "Чекає на читання · ще {{number}} у черзі",
     "skipped": "Пропущено",
     "stopped": "Читання зупинено"
+  },
+  "emoji": {
+    "button": "Емодзі",
+    "search": "Пошук емодзі",
+    "categoriesLabel": "Категорії емодзі",
+    "categories": {
+      "recent": "Нещодавно використані",
+      "smileys": "Смайлики та емоції",
+      "people": "Люди та тіло",
+      "animals": "Тварини та природа",
+      "food": "Їжа та напої",
+      "activities": "Активності",
+      "travel": "Подорожі та місця",
+      "objects": "Предмети",
+      "symbols": "Символи",
+      "flags": "Прапори"
+    },
+    "searchResults": "Результати пошуку",
+    "noResults": "Емодзі не знайдено",
+    "found": "Знайдено емодзі: {{count}}",
+    "skinTone": "Колір шкіри",
+    "noSkinTone": "Без кольору шкіри",
+    "suggestHeading": "Емодзі, що відповідають {{query}}",
+    "suggestKeys": "↑↓ вибрати · Tab або Enter вставити · Esc закрити"
   }
 }

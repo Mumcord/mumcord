@@ -515,5 +515,29 @@
     "waitingMore": "Venter på å bli lest opp · {{number}} til i køen",
     "skipped": "Hoppet over",
     "stopped": "Opplesingen er stoppet"
+  },
+  "emoji": {
+    "button": "Emoji",
+    "search": "Søk etter emoji",
+    "categoriesLabel": "Emoji-kategorier",
+    "categories": {
+      "recent": "Nylig brukt",
+      "smileys": "Smilefjes og følelser",
+      "people": "Mennesker og kropp",
+      "animals": "Dyr og natur",
+      "food": "Mat og drikke",
+      "activities": "Aktiviteter",
+      "travel": "Reise og steder",
+      "objects": "Objekter",
+      "symbols": "Symboler",
+      "flags": "Flagg"
+    },
+    "searchResults": "Søkeresultater",
+    "noResults": "Fant ingen emoji",
+    "found": "Emoji funnet: {{count}}",
+    "skinTone": "Hudfarge",
+    "noSkinTone": "Ingen hudfarge",
+    "suggestHeading": "Emoji som passer til {{query}}",
+    "suggestKeys": "↑↓ velg · Tab eller Enter sett inn · Esc lukk"
   }
 }
