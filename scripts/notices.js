@@ -159,6 +159,8 @@ const match = (file, re, what) => {
   if (!m) throw new Error(`${what} not found in ${file}`);
   return m[1];
 };
+// The pinned versions of the bundled emoji set (spec 27 FR-27.5).
+const emojiVersions = () => readJson(join(opt.root, "assets/emoji/emoji.json")).versions;
 const versions = {
   "@libvpx": () =>
     match(join(opt.root, "scripts/build-libvpx.sh"), /^LIBVPX_VERSION=(\S+)$/mu, "LIBVPX_VERSION"),
@@ -207,6 +209,8 @@ const versions = {
       /^#define BVNR_VERSION_STRING\s+"(.*)"$/mu,
       "the Bovnar version",
     ),
+  "@noto-emoji": () => emojiVersions().noto,
+  "@unicode-emoji": () => `Emoji ${emojiVersions().emoji}, CLDR ${emojiVersions().cldr}`,
   "@sqlite": () =>
     match(
       join(crateDir("libsqlite3-sys"), "sqlite3/sqlite3.h"),
