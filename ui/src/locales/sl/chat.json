@@ -557,5 +557,27 @@
     "noSkinTone": "Brez barve kože",
     "suggestHeading": "Čustvenčki, ki se ujemajo z {{query}}",
     "suggestKeys": "↑↓ izberi · Tab ali Enter vstavi · Esc zapri"
+  },
+  "reactions": {
+    "react": "Dodaj odziv",
+    "quickRow": "Hitri odzivi",
+    "more": "Več odzivov",
+    "view": "Prikaži odzive",
+    "dialogTitle": "Odzivi",
+    "you": "Ti",
+    "andMore": "in še {{count}}",
+    "fromHistory": "Nekateri odzivi so iz zgodovine uporabnika {{name}}.",
+    "fromHistoryMany": "Nekateri odzivi so iz zgodovine uporabnika {{name}} in drugih.",
+    "notConnected": "Nisi povezan.",
+    "messageFull": "To sporočilo ima že 20 različnih odzivov.",
+    "personFull": "Na eno sporočilo lahko uporabiš do 10 različnih odzivov.",
+    "chipAdd": "{{name}}: {{count}}. Aktiviraj, da dodaš svoj odziv.",
+    "chipRemove": "{{name}}: {{count}}, vključno s tabo. Aktiviraj, da odstraniš svoj odziv.",
+    "group": "Odzivi: {{list}}",
+    "showMore": "Prikaži več odzivov ({{count}})",
+    "showFewer": "Prikaži manj",
+    "added": "Odziv dodan",
+    "removed": "Odziv odstranjen",
+    "failed": "Odziva ni bilo mogoče shraniti."
   }
 }

@@ -530,5 +530,27 @@
     "noSkinTone": "肌の色なし",
     "suggestHeading": "{{query}} に一致する絵文字",
     "suggestKeys": "↑↓ 選択 · Tab または Enter 挿入 · Esc 閉じる"
+  },
+  "reactions": {
+    "react": "リアクションを追加",
+    "quickRow": "クイックリアクション",
+    "more": "その他のリアクション",
+    "view": "リアクションを表示",
+    "dialogTitle": "リアクション",
+    "you": "あなた",
+    "andMore": "ほか {{count}} 人",
+    "fromHistory": "一部のリアクションは {{name}} の履歴からのものです。",
+    "fromHistoryMany": "一部のリアクションは {{name}} とほかの人の履歴からのものです。",
+    "notConnected": "接続されていません。",
+    "messageFull": "このメッセージにはすでに 20 種類のリアクションがあります。",
+    "personFull": "1 つのメッセージに使えるリアクションは 10 種類までです。",
+    "chipAdd": "{{name}}: {{count}}。有効にするとリアクションを追加します。",
+    "chipRemove": "{{name}}: {{count}}、あなたを含みます。有効にするとリアクションを取り消します。",
+    "group": "リアクション: {{list}}",
+    "showMore": "リアクションをさらに表示 ({{count}})",
+    "showFewer": "表示を減らす",
+    "added": "リアクションを追加しました",
+    "removed": "リアクションを取り消しました",
+    "failed": "リアクションを保存できませんでした。"
   }
 }

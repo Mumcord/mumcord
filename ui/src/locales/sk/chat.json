@@ -557,5 +557,27 @@
     "noSkinTone": "Bez farby pleti",
     "suggestHeading": "Emoji zodpovedajúce {{query}}",
     "suggestKeys": "↑↓ vybrať · Tab alebo Enter vložiť · Esc zavrieť"
+  },
+  "reactions": {
+    "react": "Pridať reakciu",
+    "quickRow": "Rýchle reakcie",
+    "more": "Ďalšie reakcie",
+    "view": "Zobraziť reakcie",
+    "dialogTitle": "Reakcie",
+    "you": "Ty",
+    "andMore": "a ďalší ({{count}})",
+    "fromHistory": "Niektoré reakcie pochádzajú z histórie používateľa {{name}}.",
+    "fromHistoryMany": "Niektoré reakcie pochádzajú z histórie používateľa {{name}} a ďalších.",
+    "notConnected": "Nie si pripojený.",
+    "messageFull": "Táto správa už má 20 rôznych reakcií.",
+    "personFull": "Na jednu správu môžeš použiť až 10 rôznych reakcií.",
+    "chipAdd": "{{name}}: {{count}}. Aktiváciou pridáš svoju reakciu.",
+    "chipRemove": "{{name}}: {{count}}, vrátane teba. Aktiváciou odstrániš svoju reakciu.",
+    "group": "Reakcie: {{list}}",
+    "showMore": "Zobraziť ďalšie reakcie ({{count}})",
+    "showFewer": "Zobraziť menej",
+    "added": "Reakcia pridaná",
+    "removed": "Reakcia odstránená",
+    "failed": "Reakciu sa nepodarilo uložiť."
   }
 }

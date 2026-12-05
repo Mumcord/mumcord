@@ -557,5 +557,27 @@
     "noSkinTone": "Be odos spalvos",
     "suggestHeading": "Jaustukai, atitinkantys {{query}}",
     "suggestKeys": "↑↓ pasirinkti · Tab arba Enter įterpti · Esc uždaryti"
+  },
+  "reactions": {
+    "react": "Pridėti reakciją",
+    "quickRow": "Greitosios reakcijos",
+    "more": "Daugiau reakcijų",
+    "view": "Žiūrėti reakcijas",
+    "dialogTitle": "Reakcijos",
+    "you": "Tu",
+    "andMore": "ir dar {{count}}",
+    "fromHistory": "Kai kurios reakcijos yra iš {{name}} istorijos.",
+    "fromHistoryMany": "Kai kurios reakcijos yra iš {{name}} ir kitų istorijos.",
+    "notConnected": "Tu neprisijungęs.",
+    "messageFull": "Ši žinutė jau turi 20 skirtingų reakcijų.",
+    "personFull": "Vienai žinutei gali naudoti iki 10 skirtingų reakcijų.",
+    "chipAdd": "{{name}}: {{count}}. Suaktyvink, kad pridėtum savo reakciją.",
+    "chipRemove": "{{name}}: {{count}}, įskaitant tave. Suaktyvink, kad pašalintum savo reakciją.",
+    "group": "Reakcijos: {{list}}",
+    "showMore": "Rodyti daugiau reakcijų ({{count}})",
+    "showFewer": "Rodyti mažiau",
+    "added": "Reakcija pridėta",
+    "removed": "Reakcija pašalinta",
+    "failed": "Reakcijos išsaugoti nepavyko."
   }
 }

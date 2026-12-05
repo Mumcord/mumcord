@@ -539,5 +539,27 @@
     "noSkinTone": "Geen huidskleur",
     "suggestHeading": "Emoji die overeenkomen met {{query}}",
     "suggestKeys": "↑↓ kiezen · Tab of Enter invoegen · Esc sluiten"
+  },
+  "reactions": {
+    "react": "Reactie toevoegen",
+    "quickRow": "Snelle reacties",
+    "more": "Meer reacties",
+    "view": "Reacties bekijken",
+    "dialogTitle": "Reacties",
+    "you": "Jij",
+    "andMore": "en nog {{count}}",
+    "fromHistory": "Sommige reacties komen uit de geschiedenis van {{name}}.",
+    "fromHistoryMany": "Sommige reacties komen uit de geschiedenis van {{name}} en anderen.",
+    "notConnected": "Je bent niet verbonden.",
+    "messageFull": "Dit bericht heeft al 20 verschillende reacties.",
+    "personFull": "Je kunt tot 10 verschillende reacties op één bericht gebruiken.",
+    "chipAdd": "{{name}}: {{count}}. Activeer om je reactie toe te voegen.",
+    "chipRemove": "{{name}}: {{count}}, inclusief jij. Activeer om je reactie te verwijderen.",
+    "group": "Reacties: {{list}}",
+    "showMore": "Meer reacties tonen ({{count}})",
+    "showFewer": "Minder tonen",
+    "added": "Reactie toegevoegd",
+    "removed": "Reactie verwijderd",
+    "failed": "De reactie kon niet worden opgeslagen."
   }
 }

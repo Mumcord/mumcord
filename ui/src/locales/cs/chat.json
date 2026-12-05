@@ -557,5 +557,27 @@
     "noSkinTone": "Bez barvy pleti",
     "suggestHeading": "Emoji odpovídající {{query}}",
     "suggestKeys": "↑↓ vybrat · Tab nebo Enter vložit · Esc zavřít"
+  },
+  "reactions": {
+    "react": "Přidat reakci",
+    "quickRow": "Rychlé reakce",
+    "more": "Další reakce",
+    "view": "Zobrazit reakce",
+    "dialogTitle": "Reakce",
+    "you": "Ty",
+    "andMore": "a další ({{count}})",
+    "fromHistory": "Některé reakce pocházejí z historie uživatele {{name}}.",
+    "fromHistoryMany": "Některé reakce pocházejí z historie uživatele {{name}} a dalších.",
+    "notConnected": "Nejsi připojen.",
+    "messageFull": "Tato zpráva už má 20 různých reakcí.",
+    "personFull": "Na jednu zprávu můžeš použít až 10 různých reakcí.",
+    "chipAdd": "{{name}}: {{count}}. Aktivací přidáš svou reakci.",
+    "chipRemove": "{{name}}: {{count}}, včetně tebe. Aktivací odebereš svou reakci.",
+    "group": "Reakce: {{list}}",
+    "showMore": "Zobrazit další reakce ({{count}})",
+    "showFewer": "Zobrazit méně",
+    "added": "Reakce přidána",
+    "removed": "Reakce odebrána",
+    "failed": "Reakci se nepodařilo uložit."
   }
 }

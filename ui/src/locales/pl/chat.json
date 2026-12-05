@@ -557,5 +557,27 @@
     "noSkinTone": "Bez odcienia skóry",
     "suggestHeading": "Emoji pasujące do {{query}}",
     "suggestKeys": "↑↓ wybierz · Tab lub Enter wstaw · Esc zamknij"
+  },
+  "reactions": {
+    "react": "Dodaj reakcję",
+    "quickRow": "Szybkie reakcje",
+    "more": "Więcej reakcji",
+    "view": "Pokaż reakcje",
+    "dialogTitle": "Reakcje",
+    "you": "Ty",
+    "andMore": "i jeszcze {{count}}",
+    "fromHistory": "Niektóre reakcje pochodzą z historii użytkownika {{name}}.",
+    "fromHistoryMany": "Niektóre reakcje pochodzą z historii użytkownika {{name}} i innych.",
+    "notConnected": "Nie masz połączenia.",
+    "messageFull": "Ta wiadomość ma już 20 różnych reakcji.",
+    "personFull": "Możesz użyć do 10 różnych reakcji na jednej wiadomości.",
+    "chipAdd": "{{name}}: {{count}}. Aktywuj, aby dodać swoją reakcję.",
+    "chipRemove": "{{name}}: {{count}}, w tym ty. Aktywuj, aby usunąć swoją reakcję.",
+    "group": "Reakcje: {{list}}",
+    "showMore": "Pokaż więcej reakcji ({{count}})",
+    "showFewer": "Pokaż mniej",
+    "added": "Dodano reakcję",
+    "removed": "Usunięto reakcję",
+    "failed": "Nie udało się zapisać reakcji."
   }
 }

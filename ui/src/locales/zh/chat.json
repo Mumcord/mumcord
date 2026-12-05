@@ -530,5 +530,27 @@
     "noSkinTone": "无肤色",
     "suggestHeading": "匹配 {{query}} 的表情符号",
     "suggestKeys": "↑↓ 选择 · Tab 或 Enter 插入 · Esc 关闭"
+  },
+  "reactions": {
+    "react": "添加回应",
+    "quickRow": "快速回应",
+    "more": "更多回应",
+    "view": "查看回应",
+    "dialogTitle": "回应",
+    "you": "你",
+    "andMore": "以及另外 {{count}} 人",
+    "fromHistory": "部分回应来自 {{name}} 的历史记录。",
+    "fromHistoryMany": "部分回应来自 {{name}} 和其他人的历史记录。",
+    "notConnected": "你未连接。",
+    "messageFull": "此消息已有 20 种不同的回应。",
+    "personFull": "每条消息最多可以使用 10 种不同的回应。",
+    "chipAdd": "{{name}}：{{count}}。激活以添加你的回应。",
+    "chipRemove": "{{name}}：{{count}}，包括你。激活以移除你的回应。",
+    "group": "回应：{{list}}",
+    "showMore": "显示更多回应（{{count}}）",
+    "showFewer": "收起",
+    "added": "已添加回应",
+    "removed": "已移除回应",
+    "failed": "无法保存回应。"
   }
 }

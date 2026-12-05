@@ -539,5 +539,27 @@
     "noSkinTone": "Ingen hudton",
     "suggestHeading": "Emoji som matchar {{query}}",
     "suggestKeys": "↑↓ välj · Tab eller Enter infoga · Esc stäng"
+  },
+  "reactions": {
+    "react": "Lägg till reaktion",
+    "quickRow": "Snabbreaktioner",
+    "more": "Fler reaktioner",
+    "view": "Visa reaktioner",
+    "dialogTitle": "Reaktioner",
+    "you": "Du",
+    "andMore": "och {{count}} till",
+    "fromHistory": "Vissa reaktioner kommer från {{name}}s historik.",
+    "fromHistoryMany": "Vissa reaktioner kommer från {{name}}s och andras historik.",
+    "notConnected": "Du är inte ansluten.",
+    "messageFull": "Det här meddelandet har redan 20 olika reaktioner.",
+    "personFull": "Du kan använda upp till 10 olika reaktioner på ett meddelande.",
+    "chipAdd": "{{name}}: {{count}}. Aktivera för att lägga till din reaktion.",
+    "chipRemove": "{{name}}: {{count}}, inklusive du. Aktivera för att ta bort din reaktion.",
+    "group": "Reaktioner: {{list}}",
+    "showMore": "Visa fler reaktioner ({{count}})",
+    "showFewer": "Visa färre",
+    "added": "Reaktion tillagd",
+    "removed": "Reaktion borttagen",
+    "failed": "Reaktionen kunde inte sparas."
   }
 }

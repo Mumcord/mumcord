@@ -539,5 +539,27 @@
     "noSkinTone": "Ingen hudfarve",
     "suggestHeading": "Emoji, der matcher {{query}}",
     "suggestKeys": "↑↓ vælg · Tab eller Enter indsæt · Esc luk"
+  },
+  "reactions": {
+    "react": "Tilføj reaktion",
+    "quickRow": "Hurtige reaktioner",
+    "more": "Flere reaktioner",
+    "view": "Se reaktioner",
+    "dialogTitle": "Reaktioner",
+    "you": "Dig",
+    "andMore": "og {{count}} mere",
+    "fromHistory": "Nogle reaktioner kommer fra {{name}}s historik.",
+    "fromHistoryMany": "Nogle reaktioner kommer fra {{name}}s og andres historik.",
+    "notConnected": "Du er ikke forbundet.",
+    "messageFull": "Denne besked har allerede 20 forskellige reaktioner.",
+    "personFull": "Du kan bruge op til 10 forskellige reaktioner på én besked.",
+    "chipAdd": "{{name}}: {{count}}. Aktivér for at tilføje din reaktion.",
+    "chipRemove": "{{name}}: {{count}}, inklusive dig. Aktivér for at fjerne din reaktion.",
+    "group": "Reaktioner: {{list}}",
+    "showMore": "Vis flere reaktioner ({{count}})",
+    "showFewer": "Vis færre",
+    "added": "Reaktion tilføjet",
+    "removed": "Reaktion fjernet",
+    "failed": "Reaktionen kunne ikke gemmes."
   }
 }

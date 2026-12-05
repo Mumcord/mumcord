@@ -539,5 +539,27 @@
     "noSkinTone": "Ei ihonväriä",
     "suggestHeading": "Emojit, jotka vastaavat hakua {{query}}",
     "suggestKeys": "↑↓ valitse · Tab tai Enter lisää · Esc sulje"
+  },
+  "reactions": {
+    "react": "Lisää reaktio",
+    "quickRow": "Pikareaktiot",
+    "more": "Lisää reaktioita",
+    "view": "Näytä reaktiot",
+    "dialogTitle": "Reaktiot",
+    "you": "Sinä",
+    "andMore": "ja {{count}} muuta",
+    "fromHistory": "Osa reaktioista on käyttäjän {{name}} historiasta.",
+    "fromHistoryMany": "Osa reaktioista on käyttäjän {{name}} ja muiden historiasta.",
+    "notConnected": "Et ole yhteydessä.",
+    "messageFull": "Tällä viestillä on jo 20 eri reaktiota.",
+    "personFull": "Voit käyttää enintään 10 eri reaktiota yhdessä viestissä.",
+    "chipAdd": "{{name}}: {{count}}. Aktivoi lisätäksesi reaktiosi.",
+    "chipRemove": "{{name}}: {{count}}, myös sinä. Aktivoi poistaaksesi reaktiosi.",
+    "group": "Reaktiot: {{list}}",
+    "showMore": "Näytä lisää reaktioita ({{count}})",
+    "showFewer": "Näytä vähemmän",
+    "added": "Reaktio lisätty",
+    "removed": "Reaktio poistettu",
+    "failed": "Reaktiota ei voitu tallentaa."
   }
 }

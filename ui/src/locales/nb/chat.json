@@ -539,5 +539,27 @@
     "noSkinTone": "Ingen hudfarge",
     "suggestHeading": "Emoji som passer til {{query}}",
     "suggestKeys": "↑↓ velg · Tab eller Enter sett inn · Esc lukk"
+  },
+  "reactions": {
+    "react": "Legg til reaksjon",
+    "quickRow": "Hurtigreaksjoner",
+    "more": "Flere reaksjoner",
+    "view": "Se reaksjoner",
+    "dialogTitle": "Reaksjoner",
+    "you": "Du",
+    "andMore": "og {{count}} til",
+    "fromHistory": "Noen reaksjoner kommer fra historikken til {{name}}.",
+    "fromHistoryMany": "Noen reaksjoner kommer fra historikken til {{name}} og andre.",
+    "notConnected": "Du er ikke tilkoblet.",
+    "messageFull": "Denne meldingen har allerede 20 ulike reaksjoner.",
+    "personFull": "Du kan bruke opptil 10 ulike reaksjoner på én melding.",
+    "chipAdd": "{{name}}: {{count}}. Aktiver for å legge til reaksjonen din.",
+    "chipRemove": "{{name}}: {{count}}, inkludert deg. Aktiver for å fjerne reaksjonen din.",
+    "group": "Reaksjoner: {{list}}",
+    "showMore": "Vis flere reaksjoner ({{count}})",
+    "showFewer": "Vis færre",
+    "added": "Reaksjon lagt til",
+    "removed": "Reaksjon fjernet",
+    "failed": "Reaksjonen kunne ikke lagres."
   }
 }

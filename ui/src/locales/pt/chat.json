@@ -548,5 +548,27 @@
     "noSkinTone": "Sem tom de pele",
     "suggestHeading": "Emoji correspondentes a {{query}}",
     "suggestKeys": "↑↓ escolher · Tab ou Enter inserir · Esc fechar"
+  },
+  "reactions": {
+    "react": "Adicionar reação",
+    "quickRow": "Reações rápidas",
+    "more": "Mais reações",
+    "view": "Ver reações",
+    "dialogTitle": "Reações",
+    "you": "Você",
+    "andMore": "e mais {{count}}",
+    "fromHistory": "Algumas reações vêm do histórico de {{name}}.",
+    "fromHistoryMany": "Algumas reações vêm do histórico de {{name}} e de outros.",
+    "notConnected": "Você não está conectado.",
+    "messageFull": "Esta mensagem já tem 20 reações diferentes.",
+    "personFull": "Você pode usar até 10 reações diferentes numa mensagem.",
+    "chipAdd": "{{name}}: {{count}}. Ative para adicionar sua reação.",
+    "chipRemove": "{{name}}: {{count}}, incluindo você. Ative para remover sua reação.",
+    "group": "Reações: {{list}}",
+    "showMore": "Mostrar mais reações ({{count}})",
+    "showFewer": "Mostrar menos",
+    "added": "Reação adicionada",
+    "removed": "Reação removida",
+    "failed": "Não foi possível salvar a reação."
   }
 }

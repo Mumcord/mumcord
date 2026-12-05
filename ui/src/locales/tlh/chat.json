@@ -530,5 +530,27 @@
     "noSkinTone": "DIr nguv tu'lu'be'",
     "suggestHeading": "{{query}} rurbogh mI'Qum",
     "suggestKeys": "↑↓ yIwIv · Tab pagh Enter yIlan · Esc yISoQmoH"
+  },
+  "reactions": {
+    "react": "jang yIchel",
+    "quickRow": "jang Do'",
+    "more": "latlh jang",
+    "view": "jang tIlegh",
+    "dialogTitle": "jang",
+    "you": "SoH",
+    "andMore": "{{count}} latlh je",
+    "fromHistory": "{{name}} qun vo' jang 'op.",
+    "fromHistoryMany": "{{name}} latlhpu' je qun vo' jang 'op.",
+    "notConnected": "SoHvaD rarlu'be'.",
+    "messageFull": "jang 20 Sar ghaj QInvam.",
+    "personFull": "QIn wa'Daq jang 10 Sar DaghItlh 'e' DalaH.",
+    "chipAdd": "{{name}}: {{count}}. jang Dachelmeh yIchu'.",
+    "chipRemove": "{{name}}: {{count}}, SoH je. jang Dateqmeh yIchu'.",
+    "group": "jang: {{list}}",
+    "showMore": "latlh jang tIcha' ({{count}})",
+    "showFewer": "puS yIcha'",
+    "added": "jang chellu'ta'",
+    "removed": "jang teqlu'ta'",
+    "failed": "jang choqlaHlu'be'."
   }
 }

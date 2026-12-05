@@ -539,5 +539,27 @@
     "noSkinTone": "Ten rengi yok",
     "suggestHeading": "{{query}} ile eşleşen emojiler",
     "suggestKeys": "↑↓ seç · Tab veya Enter ekle · Esc kapat"
+  },
+  "reactions": {
+    "react": "Tepki ekle",
+    "quickRow": "Hızlı tepkiler",
+    "more": "Daha fazla tepki",
+    "view": "Tepkileri gör",
+    "dialogTitle": "Tepkiler",
+    "you": "Sen",
+    "andMore": "ve {{count}} kişi daha",
+    "fromHistory": "Bazı tepkiler {{name}} geçmişinden geliyor.",
+    "fromHistoryMany": "Bazı tepkiler {{name}} ve diğerlerinin geçmişinden geliyor.",
+    "notConnected": "Bağlı değilsin.",
+    "messageFull": "Bu mesajda zaten 20 farklı tepki var.",
+    "personFull": "Bir mesajda en fazla 10 farklı tepki kullanabilirsin.",
+    "chipAdd": "{{name}}: {{count}}. Tepkini eklemek için etkinleştir.",
+    "chipRemove": "{{name}}: {{count}}, sen de dahil. Tepkini kaldırmak için etkinleştir.",
+    "group": "Tepkiler: {{list}}",
+    "showMore": "Daha fazla tepki göster ({{count}})",
+    "showFewer": "Daha az göster",
+    "added": "Tepki eklendi",
+    "removed": "Tepki kaldırıldı",
+    "failed": "Tepki kaydedilemedi."
   }
 }

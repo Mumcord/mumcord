@@ -548,5 +548,27 @@
     "noSkinTone": "Fără nuanță a pielii",
     "suggestHeading": "Emoji care se potrivesc cu {{query}}",
     "suggestKeys": "↑↓ alege · Tab sau Enter inserează · Esc închide"
+  },
+  "reactions": {
+    "react": "Adaugă reacție",
+    "quickRow": "Reacții rapide",
+    "more": "Mai multe reacții",
+    "view": "Vezi reacțiile",
+    "dialogTitle": "Reacții",
+    "you": "Tu",
+    "andMore": "și încă {{count}}",
+    "fromHistory": "Unele reacții provin din istoricul lui {{name}}.",
+    "fromHistoryMany": "Unele reacții provin din istoricul lui {{name}} și al altora.",
+    "notConnected": "Nu ești conectat.",
+    "messageFull": "Acest mesaj are deja 20 de reacții diferite.",
+    "personFull": "Poți folosi până la 10 reacții diferite pe un mesaj.",
+    "chipAdd": "{{name}}: {{count}}. Activează pentru a adăuga reacția ta.",
+    "chipRemove": "{{name}}: {{count}}, inclusiv tu. Activează pentru a elimina reacția ta.",
+    "group": "Reacții: {{list}}",
+    "showMore": "Arată mai multe reacții ({{count}})",
+    "showFewer": "Arată mai puține",
+    "added": "Reacție adăugată",
+    "removed": "Reacție eliminată",
+    "failed": "Reacția nu a putut fi salvată."
   }
 }

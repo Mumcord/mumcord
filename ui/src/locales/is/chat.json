@@ -539,5 +539,27 @@
     "noSkinTone": "Enginn húðlitur",
     "suggestHeading": "Tjákn sem passa við {{query}}",
     "suggestKeys": "↑↓ velja · Tab eða Enter setja inn · Esc loka"
+  },
+  "reactions": {
+    "react": "Bæta við viðbragði",
+    "quickRow": "Flýtiviðbrögð",
+    "more": "Fleiri viðbrögð",
+    "view": "Skoða viðbrögð",
+    "dialogTitle": "Viðbrögð",
+    "you": "Þú",
+    "andMore": "og {{count}} til viðbótar",
+    "fromHistory": "Sum viðbrögð koma úr ferli {{name}}.",
+    "fromHistoryMany": "Sum viðbrögð koma úr ferli {{name}} og annarra.",
+    "notConnected": "Þú ert ekki tengd/ur.",
+    "messageFull": "Þessi skilaboð eru þegar með 20 mismunandi viðbrögð.",
+    "personFull": "Þú getur notað allt að 10 mismunandi viðbrögð á ein skilaboð.",
+    "chipAdd": "{{name}}: {{count}}. Virkjaðu til að bæta við viðbragðinu þínu.",
+    "chipRemove": "{{name}}: {{count}}, þar á meðal þú. Virkjaðu til að fjarlægja viðbragðið þitt.",
+    "group": "Viðbrögð: {{list}}",
+    "showMore": "Sýna fleiri viðbrögð ({{count}})",
+    "showFewer": "Sýna færri",
+    "added": "Viðbragði bætt við",
+    "removed": "Viðbragð fjarlægt",
+    "failed": "Ekki tókst að vista viðbragðið."
   }
 }

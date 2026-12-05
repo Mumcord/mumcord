@@ -539,5 +539,27 @@
     "noSkinTone": "Nahatoonita",
     "suggestHeading": "Emojid, mis vastavad: {{query}}",
     "suggestKeys": "↑↓ vali · Tab või Enter lisa · Esc sulge"
+  },
+  "reactions": {
+    "react": "Lisa reaktsioon",
+    "quickRow": "Kiirreaktsioonid",
+    "more": "Rohkem reaktsioone",
+    "view": "Vaata reaktsioone",
+    "dialogTitle": "Reaktsioonid",
+    "you": "Sina",
+    "andMore": "ja veel {{count}}",
+    "fromHistory": "Mõned reaktsioonid on pärit kasutaja {{name}} ajaloost.",
+    "fromHistoryMany": "Mõned reaktsioonid on pärit kasutaja {{name}} ja teiste ajaloost.",
+    "notConnected": "Sa ei ole ühendatud.",
+    "messageFull": "Sellel sõnumil on juba 20 erinevat reaktsiooni.",
+    "personFull": "Ühele sõnumile saad lisada kuni 10 erinevat reaktsiooni.",
+    "chipAdd": "{{name}}: {{count}}. Aktiveeri, et lisada oma reaktsioon.",
+    "chipRemove": "{{name}}: {{count}}, sealhulgas sina. Aktiveeri, et eemaldada oma reaktsioon.",
+    "group": "Reaktsioonid: {{list}}",
+    "showMore": "Näita rohkem reaktsioone ({{count}})",
+    "showFewer": "Näita vähem",
+    "added": "Reaktsioon lisatud",
+    "removed": "Reaktsioon eemaldatud",
+    "failed": "Reaktsiooni ei saanud salvestada."
   }
 }
