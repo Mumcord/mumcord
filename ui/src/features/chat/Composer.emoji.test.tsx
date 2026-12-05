@@ -81,6 +81,20 @@ describe("Composer emoji (spec 27)", () => {
     expect(input.value).toBe("👍");
   });
 
+  it("keeps the list closed after Esc until the next colon", async () => {
+    const input = await renderComposer();
+    typeAtEnd(input, ":thu");
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(input.value).toBe(":thu");
+    typeAtEnd(input, ":thum");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    // The field is emptied and a new `:` typed at the same place: the list opens again.
+    typeAtEnd(input, "");
+    typeAtEnd(input, ":thu");
+    expect(screen.getByRole("listbox", { name: "Emoji matching :thu" })).toBeTruthy();
+  });
+
   it("turns a complete shortcode into its emoji", async () => {
     const input = await renderComposer();
     typeAtEnd(input, "ok :+1:");

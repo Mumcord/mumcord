@@ -342,6 +342,8 @@ export function Composer({
         : searchEmoji(emojiQuery.query, language, 5, (e) => usageCount(e.seq)),
     [emojiQuery, language],
   );
+  // Once that `:` is gone, a new one typed at the same place opens the list again.
+  if (emojiQuery === null && emojiDismissed !== null) setEmojiDismissed(null);
   const emojiOpen =
     !pickerOpen &&
     emojiQuery !== null &&
