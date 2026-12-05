@@ -515,5 +515,29 @@
     "waitingMore": "Väntar på uppläsning · {{number}} till i kön",
     "skipped": "Överhoppat",
     "stopped": "Uppläsning stoppad"
+  },
+  "emoji": {
+    "button": "Emoji",
+    "search": "Sök emoji",
+    "categoriesLabel": "Emojikategorier",
+    "categories": {
+      "recent": "Senast använda",
+      "smileys": "Smileys och känslor",
+      "people": "Människor och kropp",
+      "animals": "Djur och natur",
+      "food": "Mat och dryck",
+      "activities": "Aktiviteter",
+      "travel": "Resor och platser",
+      "objects": "Föremål",
+      "symbols": "Symboler",
+      "flags": "Flaggor"
+    },
+    "searchResults": "Sökresultat",
+    "noResults": "Inga emoji hittades",
+    "found": "Hittade emoji: {{count}}",
+    "skinTone": "Hudton",
+    "noSkinTone": "Ingen hudton",
+    "suggestHeading": "Emoji som matchar {{query}}",
+    "suggestKeys": "↑↓ välj · Tab eller Enter infoga · Esc stäng"
   }
 }

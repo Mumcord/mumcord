@@ -533,5 +533,29 @@
     "waitingMore": "Čaká na prečítanie · vo fronte ešte {{number}}",
     "skipped": "Preskočené",
     "stopped": "Čítanie zastavené"
+  },
+  "emoji": {
+    "button": "Emoji",
+    "search": "Hľadať emoji",
+    "categoriesLabel": "Kategórie emoji",
+    "categories": {
+      "recent": "Naposledy použité",
+      "smileys": "Smajlíky a emócie",
+      "people": "Ľudia a telo",
+      "animals": "Zvieratá a príroda",
+      "food": "Jedlo a pitie",
+      "activities": "Aktivity",
+      "travel": "Cestovanie a miesta",
+      "objects": "Predmety",
+      "symbols": "Symboly",
+      "flags": "Vlajky"
+    },
+    "searchResults": "Výsledky hľadania",
+    "noResults": "Nenašlo sa žiadne emoji",
+    "found": "Nájdené emoji: {{count}}",
+    "skinTone": "Farba pleti",
+    "noSkinTone": "Bez farby pleti",
+    "suggestHeading": "Emoji zodpovedajúce {{query}}",
+    "suggestKeys": "↑↓ vybrať · Tab alebo Enter vložiť · Esc zavrieť"
   }
 }

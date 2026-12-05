@@ -515,5 +515,29 @@
     "waitingMore": "Waiting to be read · {{number}} more in queue",
     "skipped": "Skipped",
     "stopped": "Reading stopped"
+  },
+  "emoji": {
+    "button": "Emoji",
+    "search": "Search emoji",
+    "categoriesLabel": "Emoji categories",
+    "categories": {
+      "recent": "Recently used",
+      "smileys": "Smileys & emotion",
+      "people": "People & body",
+      "animals": "Animals & nature",
+      "food": "Food & drink",
+      "activities": "Activities",
+      "travel": "Travel & places",
+      "objects": "Objects",
+      "symbols": "Symbols",
+      "flags": "Flags"
+    },
+    "searchResults": "Search results",
+    "noResults": "No emoji found",
+    "found": "Emoji found: {{count}}",
+    "skinTone": "Skin tone",
+    "noSkinTone": "No skin tone",
+    "suggestHeading": "Emoji matching {{query}}",
+    "suggestKeys": "↑↓ choose · Tab or Enter insert · Esc close"
   }
 }

@@ -524,5 +524,29 @@
     "waitingMore": "Gaida nolasīšanu · rindā vēl {{number}}",
     "skipped": "Izlaists",
     "stopped": "Lasīšana apturēta"
+  },
+  "emoji": {
+    "button": "Emocijzīmes",
+    "search": "Meklēt emocijzīmes",
+    "categoriesLabel": "Emocijzīmju kategorijas",
+    "categories": {
+      "recent": "Nesen izmantotās",
+      "smileys": "Smaidiņi un emocijas",
+      "people": "Cilvēki un ķermenis",
+      "animals": "Dzīvnieki un daba",
+      "food": "Ēdieni un dzērieni",
+      "activities": "Aktivitātes",
+      "travel": "Ceļojumi un vietas",
+      "objects": "Objekti",
+      "symbols": "Simboli",
+      "flags": "Karogi"
+    },
+    "searchResults": "Meklēšanas rezultāti",
+    "noResults": "Nav atrasta neviena emocijzīme",
+    "found": "Atrastās emocijzīmes: {{count}}",
+    "skinTone": "Ādas tonis",
+    "noSkinTone": "Bez ādas toņa",
+    "suggestHeading": "Emocijzīmes, kas atbilst {{query}}",
+    "suggestKeys": "↑↓ izvēlēties · Tab vai Enter ievietot · Esc aizvērt"
   }
 }

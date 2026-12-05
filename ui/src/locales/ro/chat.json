@@ -524,5 +524,29 @@
     "waitingMore": "Așteaptă să fie citit · încă {{number}} în coadă",
     "skipped": "Sărit",
     "stopped": "Citire oprită"
+  },
+  "emoji": {
+    "button": "Emoji",
+    "search": "Caută emoji",
+    "categoriesLabel": "Categorii de emoji",
+    "categories": {
+      "recent": "Folosite recent",
+      "smileys": "Emoticoane și emoții",
+      "people": "Oameni și corp",
+      "animals": "Animale și natură",
+      "food": "Mâncare și băutură",
+      "activities": "Activități",
+      "travel": "Călătorii și locuri",
+      "objects": "Obiecte",
+      "symbols": "Simboluri",
+      "flags": "Steaguri"
+    },
+    "searchResults": "Rezultatele căutării",
+    "noResults": "Nu s-a găsit niciun emoji",
+    "found": "Emoji găsite: {{count}}",
+    "skinTone": "Nuanța pielii",
+    "noSkinTone": "Fără nuanță a pielii",
+    "suggestHeading": "Emoji care se potrivesc cu {{query}}",
+    "suggestKeys": "↑↓ alege · Tab sau Enter inserează · Esc închide"
   }
 }

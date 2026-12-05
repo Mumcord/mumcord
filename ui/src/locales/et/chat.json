@@ -515,5 +515,29 @@
     "waitingMore": "Ootab ettelugemist · järjekorras veel {{number}}",
     "skipped": "Vahele jäetud",
     "stopped": "Ettelugemine peatatud"
+  },
+  "emoji": {
+    "button": "Emoji",
+    "search": "Otsi emojit",
+    "categoriesLabel": "Emoji kategooriad",
+    "categories": {
+      "recent": "Viimati kasutatud",
+      "smileys": "Näod ja emotsioonid",
+      "people": "Inimesed ja keha",
+      "animals": "Loomad ja loodus",
+      "food": "Toit ja jook",
+      "activities": "Tegevused",
+      "travel": "Reisid ja kohad",
+      "objects": "Objektid",
+      "symbols": "Sümbolid",
+      "flags": "Lipud"
+    },
+    "searchResults": "Otsingutulemused",
+    "noResults": "Emojisid ei leitud",
+    "found": "Leitud emojisid: {{count}}",
+    "skinTone": "Nahatoon",
+    "noSkinTone": "Nahatoonita",
+    "suggestHeading": "Emojid, mis vastavad: {{query}}",
+    "suggestKeys": "↑↓ vali · Tab või Enter lisa · Esc sulge"
   }
 }

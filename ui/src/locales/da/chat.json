@@ -515,5 +515,29 @@
     "waitingMore": "Venter på at blive læst · {{number}} mere i køen",
     "skipped": "Sprunget over",
     "stopped": "Højtlæsning stoppet"
+  },
+  "emoji": {
+    "button": "Emoji",
+    "search": "Søg efter emoji",
+    "categoriesLabel": "Emoji-kategorier",
+    "categories": {
+      "recent": "Senest brugt",
+      "smileys": "Smileys og følelser",
+      "people": "Mennesker og krop",
+      "animals": "Dyr og natur",
+      "food": "Mad og drikke",
+      "activities": "Aktiviteter",
+      "travel": "Rejser og steder",
+      "objects": "Objekter",
+      "symbols": "Symboler",
+      "flags": "Flag"
+    },
+    "searchResults": "Søgeresultater",
+    "noResults": "Ingen emoji fundet",
+    "found": "Fundne emoji: {{count}}",
+    "skinTone": "Hudfarve",
+    "noSkinTone": "Ingen hudfarve",
+    "suggestHeading": "Emoji, der matcher {{query}}",
+    "suggestKeys": "↑↓ vælg · Tab eller Enter indsæt · Esc luk"
   }
 }

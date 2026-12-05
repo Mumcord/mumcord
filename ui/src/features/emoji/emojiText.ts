@@ -3,7 +3,9 @@
  * Runs after sanitizing; only text nodes change, never inside code, and the only pictures it adds
  * are the app's own assets.
  */
-import { emojiName, lookup, pictureUrl } from "./data";
+import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { emojiName, lookup, pictureUrl, useEmojiNames } from "./data";
 
 const MAYBE_EMOJI = /[\p{Extended_Pictographic}\p{Regional_Indicator}⃣]/u;
 const SKIP = new Set(["CODE", "PRE", "SCRIPT", "STYLE", "TEXTAREA"]);
@@ -64,6 +66,15 @@ export function emojify(html: string, language: string): string {
 
 /** Plain text in which emoji are drawn as pictures by React (names, previews). */
 export function emojifyText(text: string, language: string): string {
-  const escaped = text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const escaped = text.replace(/[&<>"]/g, (c) => `&#${String(c.charCodeAt(0))};`);
   return emojify(escaped, language);
+}
+
+/** `emojify` for rendering: re-runs when the language or its emoji names change. */
+export function useEmojiHtml(html: string): string {
+  const language = useTranslation().i18n.language;
+  const names = useEmojiNames(language);
+  // `names` is not read: it only tells when the same HTML gets other picture names now.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => emojify(html, language), [html, language, names]);
 }

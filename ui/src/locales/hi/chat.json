@@ -515,5 +515,29 @@
     "waitingMore": "पढ़े जाने का इंतज़ार · कतार में {{number}} और",
     "skipped": "छोड़ दिया",
     "stopped": "पढ़ना रुक गया"
+  },
+  "emoji": {
+    "button": "इमोजी",
+    "search": "इमोजी खोजें",
+    "categoriesLabel": "इमोजी श्रेणियाँ",
+    "categories": {
+      "recent": "हाल ही में उपयोग किए गए",
+      "smileys": "स्माइली और भावनाएँ",
+      "people": "लोग और शरीर",
+      "animals": "जानवर और प्रकृति",
+      "food": "खाना-पीना",
+      "activities": "गतिविधियाँ",
+      "travel": "यात्रा और स्थान",
+      "objects": "वस्तुएँ",
+      "symbols": "प्रतीक",
+      "flags": "झंडे"
+    },
+    "searchResults": "खोज परिणाम",
+    "noResults": "कोई इमोजी नहीं मिला",
+    "found": "मिले इमोजी: {{count}}",
+    "skinTone": "त्वचा का रंग",
+    "noSkinTone": "कोई त्वचा रंग नहीं",
+    "suggestHeading": "{{query}} से मिलते इमोजी",
+    "suggestKeys": "↑↓ चुनें · Tab या Enter डालें · Esc बंद करें"
   }
 }

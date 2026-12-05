@@ -533,5 +533,29 @@
     "waitingMore": "Čaka na branje · v vrsti še {{number}}",
     "skipped": "Preskočeno",
     "stopped": "Branje ustavljeno"
+  },
+  "emoji": {
+    "button": "Čustvenčki",
+    "search": "Iskanje čustvenčkov",
+    "categoriesLabel": "Kategorije čustvenčkov",
+    "categories": {
+      "recent": "Nedavno uporabljeni",
+      "smileys": "Smeški in čustva",
+      "people": "Ljudje in telo",
+      "animals": "Živali in narava",
+      "food": "Hrana in pijača",
+      "activities": "Dejavnosti",
+      "travel": "Potovanja in kraji",
+      "objects": "Predmeti",
+      "symbols": "Simboli",
+      "flags": "Zastave"
+    },
+    "searchResults": "Rezultati iskanja",
+    "noResults": "Ni najdenih čustvenčkov",
+    "found": "Najdeni čustvenčki: {{count}}",
+    "skinTone": "Barva kože",
+    "noSkinTone": "Brez barve kože",
+    "suggestHeading": "Čustvenčki, ki se ujemajo z {{query}}",
+    "suggestKeys": "↑↓ izberi · Tab ali Enter vstavi · Esc zapri"
   }
 }

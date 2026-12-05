@@ -47,7 +47,10 @@ function emojiPictures(): Plugin {
       server.middlewares.use("/emoji/", (req, res, next) => {
         const name = (req.url ?? "").split("?")[0].replace(/^\//, "");
         const file = join(EMOJI_IMG, name);
-        if (!/^[0-9a-f_]+\.webp$/.test(name) || !existsSync(file)) return next();
+        if (!/^[0-9a-f_]+\.webp$/.test(name) || !existsSync(file)) {
+          next();
+          return;
+        }
         res.setHeader("Content-Type", "image/webp");
         res.setHeader("Cache-Control", "max-age=31536000, immutable");
         createReadStream(file).pipe(res);

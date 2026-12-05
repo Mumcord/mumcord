@@ -515,5 +515,29 @@
     "waitingMore": "Wacht op voorlezen · nog {{number}} in de wachtrij",
     "skipped": "Overgeslagen",
     "stopped": "Voorlezen gestopt"
+  },
+  "emoji": {
+    "button": "Emoji",
+    "search": "Emoji zoeken",
+    "categoriesLabel": "Emojicategorieën",
+    "categories": {
+      "recent": "Recent gebruikt",
+      "smileys": "Smileys en emoties",
+      "people": "Mensen en lichaam",
+      "animals": "Dieren en natuur",
+      "food": "Eten en drinken",
+      "activities": "Activiteiten",
+      "travel": "Reizen en plaatsen",
+      "objects": "Objecten",
+      "symbols": "Symbolen",
+      "flags": "Vlaggen"
+    },
+    "searchResults": "Zoekresultaten",
+    "noResults": "Geen emoji gevonden",
+    "found": "Gevonden emoji: {{count}}",
+    "skinTone": "Huidskleur",
+    "noSkinTone": "Geen huidskleur",
+    "suggestHeading": "Emoji die overeenkomen met {{query}}",
+    "suggestKeys": "↑↓ kiezen · Tab of Enter invoegen · Esc sluiten"
   }
 }

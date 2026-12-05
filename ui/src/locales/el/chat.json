@@ -515,5 +515,29 @@
     "waitingMore": "Περιμένει να διαβαστεί · ακόμη {{number}} στην ουρά",
     "skipped": "Παραλείφθηκε",
     "stopped": "Η ανάγνωση σταμάτησε"
+  },
+  "emoji": {
+    "button": "Emoji",
+    "search": "Αναζήτηση emoji",
+    "categoriesLabel": "Κατηγορίες emoji",
+    "categories": {
+      "recent": "Πρόσφατα",
+      "smileys": "Φατσούλες και συναισθήματα",
+      "people": "Άνθρωποι και σώμα",
+      "animals": "Ζώα και φύση",
+      "food": "Φαγητό και ποτό",
+      "activities": "Δραστηριότητες",
+      "travel": "Ταξίδια και μέρη",
+      "objects": "Αντικείμενα",
+      "symbols": "Σύμβολα",
+      "flags": "Σημαίες"
+    },
+    "searchResults": "Αποτελέσματα αναζήτησης",
+    "noResults": "Δεν βρέθηκαν emoji",
+    "found": "Emoji που βρέθηκαν: {{count}}",
+    "skinTone": "Τόνος δέρματος",
+    "noSkinTone": "Χωρίς τόνο δέρματος",
+    "suggestHeading": "Emoji που ταιριάζουν με {{query}}",
+    "suggestKeys": "↑↓ επιλογή · Tab ή Enter εισαγωγή · Esc κλείσιμο"
   }
 }

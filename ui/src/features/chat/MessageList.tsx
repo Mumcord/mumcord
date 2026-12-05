@@ -57,7 +57,7 @@ import { daysAgo, messageLayout } from "./grouping";
 import { firstVisibleIndex, pinnedIndex } from "./pinnedAuthor";
 import { useCodeBlockActions } from "./useCodeBlockActions";
 import { useHighlightedCode } from "./highlight";
-import { emojify } from "../emoji/emojiText";
+import { emojify, useEmojiHtml } from "../emoji/emojiText";
 import { hideShownLinks, useInlineShown } from "./inlineLinks";
 import { fullImageSource } from "./fullImage";
 import { FullImageBars } from "./FullImageBars";
@@ -442,13 +442,15 @@ function TextBody({
     }
   }, [sanitized, tabIndex, t, message.senderName, message.senderSession, message.senderCertHash]);
   const codeActions = useCodeBlockActions(ref, sanitized, tabIndex);
+  // Emoji pictures last, after every step that reads the text (spec 27 FR-27.21).
+  const emojiHtml = useEmojiHtml(sanitized);
   const body = isBlank(sanitized) ? null : (
     // Delegated handlers for the mention chips inside the sanitized HTML; keyboard use is below.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div
       ref={ref}
       className="chat-message__body"
-      dangerouslySetInnerHTML={{ __html: sanitized }}
+      dangerouslySetInnerHTML={{ __html: emojiHtml }}
       onPointerOver={(event) => {
         const hit = chipOf(event.target);
         if (hit && event.pointerType !== "touch") {

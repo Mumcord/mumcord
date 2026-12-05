@@ -542,5 +542,29 @@
     "waitingMore": "Qed jistenna biex jinqara · {{number}} oħra fil-kju",
     "skipped": "Maqbuż",
     "stopped": "Il-qari twaqqaf"
+  },
+  "emoji": {
+    "button": "Emoji",
+    "search": "Fittex emoji",
+    "categoriesLabel": "Kategoriji tal-emoji",
+    "categories": {
+      "recent": "Użati riċentement",
+      "smileys": "Smileys u emozzjonijiet",
+      "people": "Nies u ġisem",
+      "animals": "Annimali u natura",
+      "food": "Ikel u xorb",
+      "activities": "Attivitajiet",
+      "travel": "Vjaġġar u postijiet",
+      "objects": "Oġġetti",
+      "symbols": "Simboli",
+      "flags": "Bnadar"
+    },
+    "searchResults": "Riżultati tat-tfittxija",
+    "noResults": "Ma nstab l-ebda emoji",
+    "found": "Emoji misjuba: {{count}}",
+    "skinTone": "Kulur tal-ġilda",
+    "noSkinTone": "L-ebda kulur tal-ġilda",
+    "suggestHeading": "Emoji li jaqblu ma’ {{query}}",
+    "suggestKeys": "↑↓ agħżel · Tab jew Enter daħħal · Esc agħlaq"
   }
 }

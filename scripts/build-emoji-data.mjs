@@ -15,6 +15,7 @@ import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import process from "node:process";
 import { promisify } from "node:util";
 
 const run = promisify(execFile);
@@ -26,7 +27,11 @@ const SIZE = 72;
 const args = Object.fromEntries(
   process.argv
     .slice(2)
-    .reduce((pairs, arg, i, all) => (arg.startsWith("--") ? [...pairs, [arg.slice(2), all[i + 1]]] : pairs), []),
+    .reduce(
+      (pairs, arg, i, all) =>
+        arg.startsWith("--") ? [...pairs, [arg.slice(2), all[i + 1]]] : pairs,
+      [],
+    ),
 );
 for (const key of ["emoji-test", "cldr", "noto", "noto-version"]) {
   if (!args[key]) throw new Error(`missing --${key}`);
@@ -76,7 +81,9 @@ const source = (seq) => {
 };
 
 // --- CLDR names ----------------------------------------------------------------------------
-const cldrVersion = JSON.parse(readFileSync(join(args.cldr, "cldr-core/package.json"), "utf8")).version;
+const cldrVersion = JSON.parse(
+  readFileSync(join(args.cldr, "cldr-core/package.json"), "utf8"),
+).version;
 function cldr(locale) {
   const out = new Map();
   for (const [dir, key] of [
@@ -161,14 +168,23 @@ for (const locale of locales) {
   const data = cldr(locale);
   if (data.size === 0) continue; // no CLDR data (Klingon): the UI uses English throughout
   const names = {};
-  for (const key of [...list.map((e) => e.seq), ...TONES.map((t) => String.fromCodePoint(parseInt(t, 16)))]) {
+  for (const key of [
+    ...list.map((e) => e.seq),
+    ...TONES.map((t) => String.fromCodePoint(parseInt(t, 16))),
+  ]) {
     const value = data.get(strip(key));
     const name = value?.tts?.[0];
     if (!name) continue; // falls back to English for this emoji
     // "name|keyword|keyword": one string per emoji keeps the file small (budget 250 KB).
     // Keywords made only of words of the name add nothing to the search (FR-27.12).
     const words = new Set(name.toLowerCase().split(/\s+/));
-    const keywords = (value.default ?? []).filter((k) => !k.toLowerCase().split(/\s+/).every((w) => words.has(w)));
+    const keywords = (value.default ?? []).filter(
+      (k) =>
+        !k
+          .toLowerCase()
+          .split(/\s+/)
+          .every((w) => words.has(w)),
+    );
     names[key] = [name, ...keywords].join("|");
   }
   writeFileSync(join(OUT, "names", `${locale}.json`), `${JSON.stringify(names)}\n`);

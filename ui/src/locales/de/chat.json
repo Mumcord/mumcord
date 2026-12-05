@@ -515,5 +515,29 @@
     "waitingMore": "Wartet aufs Vorlesen · noch {{number}} in der Warteschlange",
     "skipped": "Übersprungen",
     "stopped": "Vorlesen beendet"
+  },
+  "emoji": {
+    "button": "Emoji",
+    "search": "Emoji suchen",
+    "categoriesLabel": "Emoji-Kategorien",
+    "categories": {
+      "recent": "Zuletzt verwendet",
+      "smileys": "Smileys & Emotionen",
+      "people": "Menschen & Körper",
+      "animals": "Tiere & Natur",
+      "food": "Essen & Trinken",
+      "activities": "Aktivitäten",
+      "travel": "Reisen & Orte",
+      "objects": "Objekte",
+      "symbols": "Symbole",
+      "flags": "Flaggen"
+    },
+    "searchResults": "Suchergebnisse",
+    "noResults": "Kein Emoji gefunden",
+    "found": "Gefundene Emoji: {{count}}",
+    "skinTone": "Hautfarbe",
+    "noSkinTone": "Keine Hautfarbe",
+    "suggestHeading": "Emoji passend zu {{query}}",
+    "suggestKeys": "↑↓ wählen · Tab oder Enter einfügen · Esc schließen"
   }
 }

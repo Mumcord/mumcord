@@ -33,7 +33,11 @@ export type SkinTone = 0 | 1 | 2 | 3 | 4 | 5;
 
 type Row = [string, number, string, string[]?];
 // The shape scripts/build-emoji-data.mjs writes; JSON imports type arrays too loosely.
-const data = list as unknown as { versions: Record<string, string>; categories: CategoryId[]; emoji: Row[] };
+const data = list as unknown as {
+  versions: Record<string, string>;
+  categories: CategoryId[];
+  emoji: Row[];
+};
 
 export const EMOJI_VERSIONS = data.versions;
 export const CATEGORIES: readonly CategoryId[] = data.categories;
@@ -78,15 +82,17 @@ export function normalizeEmoji(text: string): string | null {
 
 /** Path of the app's own picture of a bundled emoji: never a remote source (FR-27.21). */
 export function pictureUrl(seq: string): string {
-  const hex = [...strip(seq)].map((c) => (c.codePointAt(0) ?? 0).toString(16).padStart(4, "0"));
+  const hex = Array.from(strip(seq), (c) => (c.codePointAt(0) ?? 0).toString(16).padStart(4, "0"));
   return `/emoji/${hex.join("_")}.webp`;
 }
 
 // --- names ---------------------------------------------------------------------------------
 
 type Names = Record<string, string>;
-const LOADERS = import.meta.glob<Names>("../../../../assets/emoji/names/*.json", { import: "default" });
-const loaded = new Map<string, Names>([["en", english as Names]]);
+const LOADERS = import.meta.glob<Names>("../../../../assets/emoji/names/*.json", {
+  import: "default",
+});
+const loaded = new Map<string, Names>([["en", english]]);
 const pending = new Set<string>();
 let version = 0;
 const listeners = new Set<() => void>();
@@ -108,7 +114,9 @@ export function loadNames(language: string): void {
       version += 1;
       for (const l of listeners) l();
     })
-    .catch((error: unknown) => console.error("emoji names failed to load", error))
+    .catch((error: unknown) => {
+      console.error("emoji names failed to load", error);
+    })
     .finally(() => pending.delete(language));
 }
 
@@ -134,13 +142,15 @@ export function emojiName(seq: string, language: string): string {
   return tone ? `${base}: ${entry(tone, language)[0] ?? ""}` : base;
 }
 
+/** Localized name of skin tone 1 … 5 ("medium skin tone"). */
+export function toneName(tone: SkinTone, language: string): string {
+  const char = TONE_CHARS[tone - 1];
+  return char ? (entry(char, language)[0] ?? "") : "";
+}
+
 // --- search (FR-27.12) ----------------------------------------------------------------------
 
-const fold = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase();
+const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 export interface SearchHit {
   readonly emoji: Emoji;
@@ -167,7 +177,13 @@ export function searchEmoji(
     for (const lang of language === "en" ? ["en"] : [language, "en"]) {
       if (tier === 0) break;
       const [name = "", ...keywords] = entry(emoji.seq, lang);
-      if ((tier < 0 || tier > 1) && fold(name).split(/[\s:,-]+/).some((w) => w.startsWith(q))) tier = 1;
+      if (
+        (tier < 0 || tier > 1) &&
+        fold(name)
+          .split(/[\s:,-]+/)
+          .some((w) => w.startsWith(q))
+      )
+        tier = 1;
       if (tier < 0 && fold(name).startsWith(q)) tier = 1;
       if (tier < 0) {
         const kw = keywords.find((k) => fold(k).startsWith(q));
@@ -179,6 +195,11 @@ export function searchEmoji(
     }
     if (tier >= 0) hits.push({ hit: { emoji, keyword }, tier });
   }
-  hits.sort((a, b) => a.tier - b.tier || rank(b.hit.emoji) - rank(a.hit.emoji) || a.hit.emoji.order - b.hit.emoji.order);
+  hits.sort(
+    (a, b) =>
+      a.tier - b.tier ||
+      rank(b.hit.emoji) - rank(a.hit.emoji) ||
+      a.hit.emoji.order - b.hit.emoji.order,
+  );
   return hits.slice(0, limit).map((h) => h.hit);
 }

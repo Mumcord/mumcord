@@ -506,5 +506,29 @@
     "waitingMore": "laDlu'meH loS · tlheghDaq {{number}} latlh",
     "skipped": "poDlu'",
     "stopped": "jatlh mev"
+  },
+  "emoji": {
+    "button": "mI'Qum",
+    "search": "mI'Qum yInej",
+    "categoriesLabel": "mI'Qum Segh",
+    "categories": {
+      "recent": "qen lo'lu'pu'bogh",
+      "smileys": "Hagh qab 'ej SeyHom",
+      "people": "ghot 'ej porgh",
+      "animals": "Ha'DIbaH 'ej Qo'noS Sep",
+      "food": "Soj 'ej HIq",
+      "activities": "QuQmey",
+      "travel": "leng 'ej Daqmey",
+      "objects": "Doch",
+      "symbols": "Degh",
+      "flags": "joqmey"
+    },
+    "searchResults": "nejmeH ghotvam",
+    "noResults": "mI'Qum tu'lu'be'",
+    "found": "mI'Qum tu'lu'pu'bogh: {{count}}",
+    "skinTone": "DIr nguv",
+    "noSkinTone": "DIr nguv tu'lu'be'",
+    "suggestHeading": "{{query}} rurbogh mI'Qum",
+    "suggestKeys": "↑↓ yIwIv · Tab pagh Enter yIlan · Esc yISoQmoH"
   }
 }

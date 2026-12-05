@@ -533,5 +533,29 @@
     "waitingMore": "Laukia skaitymo · eilėje dar {{number}}",
     "skipped": "Praleista",
     "stopped": "Skaitymas sustabdytas"
+  },
+  "emoji": {
+    "button": "Jaustukai",
+    "search": "Ieškoti jaustukų",
+    "categoriesLabel": "Jaustukų kategorijos",
+    "categories": {
+      "recent": "Neseniai naudoti",
+      "smileys": "Šypsenėlės ir emocijos",
+      "people": "Žmonės ir kūnas",
+      "animals": "Gyvūnai ir gamta",
+      "food": "Maistas ir gėrimai",
+      "activities": "Veikla",
+      "travel": "Kelionės ir vietos",
+      "objects": "Daiktai",
+      "symbols": "Simboliai",
+      "flags": "Vėliavos"
+    },
+    "searchResults": "Paieškos rezultatai",
+    "noResults": "Jaustukų nerasta",
+    "found": "Rasta jaustukų: {{count}}",
+    "skinTone": "Odos spalva",
+    "noSkinTone": "Be odos spalvos",
+    "suggestHeading": "Jaustukai, atitinkantys {{query}}",
+    "suggestKeys": "↑↓ pasirinkti · Tab arba Enter įterpti · Esc uždaryti"
   }
 }

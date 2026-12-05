@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { byShortcode, emojiName, lookup, normalizeEmoji, pictureUrl, searchEmoji, withTone } from "./data";
+import {
+  byShortcode,
+  emojiName,
+  lookup,
+  normalizeEmoji,
+  pictureUrl,
+  searchEmoji,
+  withTone,
+} from "./data";
 import { emojify } from "./emojiText";
 import { selectedText } from "../chat/selectionText";
 

@@ -261,7 +261,7 @@
         "the Ubuntu 24.04 build host."
       ],
       "texts": ["licenses/webkit.txt", "licenses/lgpl-2.1.txt"]
-        },
+    },
     {
       "name": "Noto Emoji pictures",
       "version": "@noto-emoji",

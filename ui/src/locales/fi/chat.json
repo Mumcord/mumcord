@@ -515,5 +515,29 @@
     "waitingMore": "Odottaa lukemista · jonossa vielä {{number}}",
     "skipped": "Ohitettu",
     "stopped": "Lukeminen lopetettu"
+  },
+  "emoji": {
+    "button": "Emoji",
+    "search": "Hae emojia",
+    "categoriesLabel": "Emojiluokat",
+    "categories": {
+      "recent": "Viimeksi käytetyt",
+      "smileys": "Hymiöt ja tunteet",
+      "people": "Ihmiset ja keho",
+      "animals": "Eläimet ja luonto",
+      "food": "Ruoka ja juoma",
+      "activities": "Toiminta",
+      "travel": "Matkailu ja paikat",
+      "objects": "Esineet",
+      "symbols": "Symbolit",
+      "flags": "Liput"
+    },
+    "searchResults": "Hakutulokset",
+    "noResults": "Emojeja ei löytynyt",
+    "found": "Löydetyt emojit: {{count}}",
+    "skinTone": "Ihonväri",
+    "noSkinTone": "Ei ihonväriä",
+    "suggestHeading": "Emojit, jotka vastaavat hakua {{query}}",
+    "suggestKeys": "↑↓ valitse · Tab tai Enter lisää · Esc sulje"
   }
 }

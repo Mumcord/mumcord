@@ -524,5 +524,29 @@
     "waitingMore": "Čeka čitanje · još {{number}} u redu",
     "skipped": "Preskočeno",
     "stopped": "Čitanje zaustavljeno"
+  },
+  "emoji": {
+    "button": "Emoji",
+    "search": "Pretraži emoji",
+    "categoriesLabel": "Kategorije emojija",
+    "categories": {
+      "recent": "Nedavno korišteno",
+      "smileys": "Smajlići i emocije",
+      "people": "Ljudi i tijelo",
+      "animals": "Životinje i priroda",
+      "food": "Hrana i piće",
+      "activities": "Aktivnosti",
+      "travel": "Putovanja i mjesta",
+      "objects": "Predmeti",
+      "symbols": "Simboli",
+      "flags": "Zastave"
+    },
+    "searchResults": "Rezultati pretraživanja",
+    "noResults": "Nije pronađen nijedan emoji",
+    "found": "Pronađeni emojiji: {{count}}",
+    "skinTone": "Boja kože",
+    "noSkinTone": "Bez boje kože",
+    "suggestHeading": "Emojiji koji odgovaraju {{query}}",
+    "suggestKeys": "↑↓ odaberi · Tab ili Enter umetni · Esc zatvori"
   }
 }
