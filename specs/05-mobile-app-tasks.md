@@ -1,6 +1,6 @@
 # Epic 5 – Android and iOS app · Task list
 
-> Spec: `specs/05-mobile-app-specification.md` · As of: 2026-11-23 · Only the team lead edits this file.
+> Spec: `specs/05-mobile-app-specification.md` · As of: 2026-12-06 · Only the team lead edits this file.
 > Status values: `open` / `in progress` / `done` / `blocked` / `paused` / `deferred`. `paused`: iOS work stopped on 2026-11-15 until Android is finished (spec decision D-2); what is left is listed in the mobile repository's `docs/ios-backlog.md`. `deferred`: taken out of Epic 5 for now (spec decision D-5).
 > Implementation report: `specs/05-mobile-app-implementation.md`. Complexity follows the rule in `.claude/skills/dev/SKILL.md`.
 
@@ -236,6 +236,32 @@ Can start in parallel right now: **1.1, 1.2, 1.3, 1.4** (four different crates, 
 | V10 | Verification: upgrade install keeps data, update notice, tagged test release produces APK with checksum and a TestFlight build, no secret in the repository | open (needs the release signing key, see `RELEASING.md` of the mobile repository) | | 10.2, 10.3, 10.4 | complex | AC-5.34, AC-5.35 | mumcord-mobile · report only |
 | D1 | Implementation report `specs/05-mobile-app-implementation.md` (report template of `/dev`), result per AC-5.1 … AC-5.38, open manual checks | done | | all V tasks | simple | all AC | Mumcord · `specs/05-mobile-app-implementation.md` |
 
+## Phase 11 – Scope decisions of 2026-12-06
+
+Added by the product manager's scope decisions D-9 … D-12 for the first version (specification section 12.2). One task per new item; each task covers Android and iOS, and its iOS half waits with the rest of the iOS work (decision D-2). The tasks need an engine pin of desktop 0.12.0 or newer. Tasks whose presentation depends on an open point of specification section 13 name it in their status.
+
+| ID | Title | Status | Owner | Depends on | Complexity | Covers | Repo · owned files/areas |
+|---|---|---|---|---|---|---|---|
+| 11.1 | iOS: daily update check with the notice "Version X is available", its switch, and the action that opens the TestFlight page from the build configuration | open (waits with the iOS work; link target to confirm at TestFlight setup) | | 10.3 | simple | FR-5.102, AC-5.39, m#30 | mumcord-mobile · `ios/**`, iOS build configuration |
+| 11.2 | iOS: opt-in crash reports as on Android | open (waits with the iOS work) | | 10.2 | simple | FR-5.103, AC-5.40, m#30 | mumcord-mobile · `bridge/**`, `ios/**` |
+| 11.3 | File sharing, receiving: bridge for the engine's file sharing; file card with its states, download confirmation, progress, "Open" and "Save" | open (default place and keeping of downloads, and the hint on mobile data, are open points) | | | complex | FR-5.110 … FR-5.113, AC-5.41, m#31 | mumcord-mobile · `bridge/**`, `android/app` (chat), `ios/**` |
+| 11.4 | File sharing, sending: "File" in the attach action with file picker and photo library picker, the app's own copy of a shared file, own card with "Stop sharing" | open | | 11.3 | complex | FR-5.114, AC-5.42, m#31 | mumcord-mobile · `bridge/**`, `android/app` (chat), `ios/**` |
+| 11.5 | Own camera picture while sharing, with the "Live" mark and the paused state | open (place and size of the picture are an open point) | | 7.4 | simple | FR-5.77, AC-5.43, m#32 | mumcord-mobile · `android/app` (camera, voice view), `ios/**` |
+| 11.6 | "Always on" talk mode in the voice view and the voice settings | open (the first-start screen is an open point) | | | simple | FR-5.20, FR-5.120, AC-5.44 | mumcord-mobile · `bridge/**`, `android/app` (voice), `ios/**` |
+| 11.7 | Editing and deleting own messages | open | | | complex | FR-5.121, AC-5.45 | mumcord-mobile · `bridge/**`, `android/app` (chat), `ios/**` |
+| 11.8 | Reactions: quick row, chips, "View reactions", emoji picker sheet and skin tone setting | open (emoji beyond reactions is an open point) | | 11.7 | complex | FR-5.122, FR-5.123, AC-5.46 | mumcord-mobile · `bridge/**`, `android/app` (chat, settings), `ios/**` |
+| 11.9 | Chat search and "Load earlier messages" | open | | | complex | FR-5.124, FR-5.125, AC-5.47 | mumcord-mobile · `bridge/**`, `android/app` (chat), `ios/**` |
+| 11.10 | Listening to a channel without joining it, with the volume sheet per listened channel and the lowered level in the voice settings | open | | | complex | FR-5.126, FR-5.127, AC-5.48 | mumcord-mobile · `bridge/**`, `android/app` (channels, voice), `ios/**` |
+| 11.11 | Server actions in the person sheet, channel actions and server menu; messages from the server shown as "Server" | open | | | complex | FR-5.128, FR-5.129, AC-5.49 | mumcord-mobile · `bridge/**`, `android/app` (channels, chat), `ios/**` |
+| 11.12 | Notice when someone else moves the user | open (a system notification in the background is an open point) | | | simple | FR-5.130, AC-5.50 | mumcord-mobile · `bridge/**`, `android/app`, `ios/**` |
+| 11.13 | Plain connection error when a Mumble 1.6 server takes no new connections | open | | | simple | FR-5.7, FR-5.131, AC-5.51 | mumcord-mobile · `bridge/**`, `android/app` (connect), `ios/**` |
+| 11.14 | Ban scope (certificate and IP address / IP address only / certificate only) in the ban sheet on Mumble 1.6 servers | open | | | simple | FR-5.93, FR-5.132, AC-5.52 | mumcord-mobile · `bridge/**`, `android/app` (moderation), `ios/**` |
+| 11.15 | "REC" marker for people who are recording, in the channel tree and the voice view | open | | | simple | FR-5.133, AC-5.53 | mumcord-mobile · `bridge/**`, `android/app` (channels, voice), `ios/**` |
+| 11.16 | Server info additions: recent-window packet loss of Mumble 1.6 servers in a person's connection details, "Mumpeer version" in the server info | open (the place of both screens on the phone is an open point) | | | complex | FR-5.134, AC-5.54 | mumcord-mobile · `bridge/**`, `android/app`, `ios/**` |
+| 11.17 | Access tokens per server in the edit-server form | open | | | simple | FR-5.135, AC-5.55 | mumcord-mobile · `bridge/**`, `android/app` (servers), `ios/**` |
+| 11.18 | SRV-record addresses on the phone: take over the engine work of E14 with the pin and check it against a local DNS fixture | open (needs E14) | | E14 | simple | FR-5.136, AC-5.56 | mumcord-mobile · `bridge/**`, `e2e/**` |
+| V11 | Verification of the scope decisions on the local test server with the local relay and a Mumble 1.6 test server | open | | 11.1 … 11.18 | complex | AC-5.39 … AC-5.56 | mumcord-mobile · `e2e/**` |
+
 ## Follow-up: engine gaps found by the bridge work
 
 The engine and desktop part of this epic was merged into `milestone/0.9.0` with pull request #824 on 2026-11-14. The desktop "Send to your phone" dialog was first behind the build feature `phone-transfer`; since milestone 0.10.0 it is in every build. The bridge work found these gaps in the engine, to be done in the Mumcord repository:
@@ -255,6 +281,7 @@ The engine and desktop part of this epic was merged into `milestone/0.9.0` with 
 | E11 | SuperUser rights in subchannels | deferred (decision D-5) | | | simple | FR-5.90 … FR-5.93 | Mumcord · `crates/engine` |
 | E12 | Keep a whisper target across a reconnect | deferred (decision D-5) | | | simple | FR-5.24 | Mumcord · `crates/engine` |
 | E13 | Deep Ocean theme: contrast 4.40, the rule asks for 4.5 | open | | | simple | section 5 design | Mumcord · desktop theme tokens |
+| E14 | SRV-record lookup in phone builds: the engine fix in progress leaves the system's DNS lookup out of phone builds, so the engine needs a way to resolve `_mumble._tcp` records on Android and iOS (decision D-12) | open | | | complex | FR-5.136, AC-5.56 | Mumcord · `crates/engine` connect and address lookup code |
 
 ## Acceptance criteria coverage
 
@@ -271,6 +298,7 @@ The engine and desktop part of this epic was merged into `milestone/0.9.0` with 
 | V8 | AC-5.25, AC-5.26, AC-5.27, AC-5.28 |
 | V9 | AC-5.31, AC-5.33 |
 | V10 | AC-5.34, AC-5.35 |
+| V11 | AC-5.39 … AC-5.56 |
 
 Criteria that need a real phone (AC-5.8 for 30 minutes, AC-5.10 with a real call, AC-5.11 and AC-5.12 with real headsets, the iOS half of every criterion beyond the simulator) are checked as far as an emulator allows and are then listed on the manual device checklist (10.5).
 
@@ -297,3 +325,7 @@ Criteria that need a real phone (AC-5.8 for 30 minutes, AC-5.10 with a real call
 ## Decisions after review (2026-11-15 … 2026-11-23)
 
 The product manager's decisions D-1 … D-8 of this period are recorded in section 12.1 of the specification. In short: no server-offered theme; iOS paused since 2026-11-15 with TestFlight; direct connections accepted with the desktop's setting and hint; engine follow-ups in #913 (E1, E2, E5); the engine items E3 and E6 … E12 deferred; APK of about 41 MB with uncompressed engine libraries (final call pending); 48 dp channel rows; mobile-only texts in English and German until the desktop translation pass.
+
+## Scope decisions for the first version (2026-12-06)
+
+The product manager's decisions D-9 … D-12 of 2026-12-06 are recorded in section 12.2 of the specification. In short: iOS gets the update notice (opening the TestFlight page) and the opt-in crash reports like Android; file sharing is in the first version in both directions; the own camera picture is visible while sharing; the desktop features of 0.10.0 … 0.12.0 listed in specification section 4.13 are part of the first version, while overlay, plugins, positional audio, remote control, tray, read aloud, call recording and lowering other apps stay desktop only. The work is phase 11 above plus the engine task E14. The open product questions that came with these decisions, each with a recommended default, are in section 13 of the specification: the TestFlight link target, where downloads are kept, file sharing on mobile data, the place of the own camera picture, "Always on" on the first-start screen, emoji beyond reactions, a notification for moves in the background, and the place of server info and connection details.
