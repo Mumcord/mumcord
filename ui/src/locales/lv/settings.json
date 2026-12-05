@@ -261,6 +261,9 @@
       "freebsd": "Nav pieejams sistēmā FreeBSD. Ar austiņām tev tas nav vajadzīgs.",
       "unsupported": "Šajā sistēmā vēl nav pieejams. Ar austiņām tev tas nav vajadzīgs."
     },
+    "echoReferencePermissionExplain": "macOS tagad jautās, vai Mumcord drīkst ierakstīt sistēmas skaņu. Mumcord to izmanto tikai, lai noņemtu šo skaņu no jūsu mikrofona.",
+    "echoReferencePermissionContinue": "Turpināt",
+    "echoReferenceOpenSystemSettings": "Atvērt sistēmas iestatījumus",
     "autoGain": "Automātiskais skaļums",
     "connecting": "Savienošanās",
     "connectMuted": "Savienoties ar apklusinātu mikrofonu, līdz pievienojos kanālam",

@@ -279,6 +279,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             audio::audio_devices,
             audio::bitrate_max,
             audio::system_echo_reference_status,
+            audio::system_echo_reference_request_permission,
+            audio::system_echo_reference_open_permission_settings,
             channel_audio::channel_audio_profiles,
             channel_audio::channel_audio_profile_set,
             channel_audio::active_audio_profile,

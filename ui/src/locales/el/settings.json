@@ -258,6 +258,9 @@
       "freebsd": "Μη διαθέσιμο στο FreeBSD. Με ακουστικά δεν το χρειάζεσαι.",
       "unsupported": "Δεν είναι ακόμα διαθέσιμο σε αυτό το σύστημα. Με ακουστικά δεν το χρειάζεσαι."
     },
+    "echoReferencePermissionExplain": "Το macOS θα ρωτήσει τώρα αν το Mumcord μπορεί να ηχογραφεί τον ήχο του συστήματος. Το Mumcord τον χρησιμοποιεί μόνο για να αφαιρεί αυτόν τον ήχο από το μικρόφωνό σας.",
+    "echoReferencePermissionContinue": "Συνέχεια",
+    "echoReferenceOpenSystemSettings": "Άνοιγμα Ρυθμίσεων συστήματος",
     "autoGain": "Αυτόματη ένταση",
     "connecting": "Σύνδεση",
     "connectMuted": "Σύνδεση σε σίγαση μέχρι να μπω σε κανάλι",

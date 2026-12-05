@@ -258,6 +258,9 @@
       "freebsd": "Not available on FreeBSD. With headphones you do not need this.",
       "unsupported": "Not available on this system yet. With headphones you do not need this."
     },
+    "echoReferencePermissionExplain": "macOS will now ask whether Mumcord may record system audio. Mumcord uses it only to remove that sound from your microphone.",
+    "echoReferencePermissionContinue": "Continue",
+    "echoReferenceOpenSystemSettings": "Open System Settings",
     "autoGain": "Automatic volume",
     "connecting": "Connecting",
     "connectMuted": "Connect muted until I join a channel",

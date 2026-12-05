@@ -258,6 +258,9 @@
       "freebsd": "Inte tillgängligt på FreeBSD. Med hörlurar behöver du inte detta.",
       "unsupported": "Inte tillgängligt på det här systemet än. Med hörlurar behöver du inte detta."
     },
+    "echoReferencePermissionExplain": "macOS frågar nu om Mumcord får spela in systemljud. Mumcord använder det bara för att ta bort det ljudet från din mikrofon.",
+    "echoReferencePermissionContinue": "Fortsätt",
+    "echoReferenceOpenSystemSettings": "Öppna Systeminställningar",
     "autoGain": "Automatisk volym",
     "connecting": "Anslutning",
     "connectMuted": "Anslut med avstängd mikrofon tills jag går med i en kanal",

@@ -264,6 +264,9 @@
       "freebsd": "Neprieinama FreeBSD sistemoje. Su ausinėmis tau to nereikia.",
       "unsupported": "Šioje sistemoje dar neprieinama. Su ausinėmis tau to nereikia."
     },
+    "echoReferencePermissionExplain": "„macOS“ dabar paklaus, ar Mumcord gali įrašyti sistemos garsą. Mumcord jį naudoja tik tam, kad pašalintų tą garsą iš jūsų mikrofono.",
+    "echoReferencePermissionContinue": "Tęsti",
+    "echoReferenceOpenSystemSettings": "Atidaryti sistemos nustatymus",
     "autoGain": "Automatinis garsumas",
     "connecting": "Prisijungimas",
     "connectMuted": "Jungtis nutildytu mikrofonu, kol prisijungsiu prie kanalo",

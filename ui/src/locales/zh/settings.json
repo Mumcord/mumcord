@@ -255,6 +255,9 @@
       "freebsd": "FreeBSD 上不可用。使用耳机时不需要此功能。",
       "unsupported": "此系统暂不支持。使用耳机时不需要此功能。"
     },
+    "echoReferencePermissionExplain": "macOS 现在会询问是否允许 Mumcord 录制系统音频。Mumcord 只用它来从你的麦克风中消除这些声音。",
+    "echoReferencePermissionContinue": "继续",
+    "echoReferenceOpenSystemSettings": "打开系统设置",
     "autoGain": "自动音量",
     "connecting": "连接中",
     "connectMuted": "加入频道前保持静音连接",

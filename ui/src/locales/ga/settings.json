@@ -267,6 +267,9 @@
       "freebsd": "Níl sé ar fáil ar FreeBSD. Le cluasáin, ní theastaíonn sé seo uait.",
       "unsupported": "Níl sé ar fáil ar an gcóras seo go fóill. Le cluasáin, ní theastaíonn sé seo uait."
     },
+    "echoReferencePermissionExplain": "Fiafróidh macOS anois an féidir le Mumcord fuaim an chórais a thaifeadadh. Ní úsáideann Mumcord í ach chun an fhuaim sin a bhaint as do mhicreafón.",
+    "echoReferencePermissionContinue": "Lean ar aghaidh",
+    "echoReferenceOpenSystemSettings": "Oscail Socruithe an Chórais",
     "autoGain": "Airde fuaime uathoibríoch",
     "connecting": "Ag ceangal",
     "connectMuted": "Ceangail balbhaithe go dtí go rachaidh mé isteach i gcainéal",

@@ -4560,6 +4560,8 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     audioDevices: () => Promise.resolve(DEVICES),
     bitrateMax: () => Promise.resolve<number | null>(null),
     systemEchoReferenceStatus: () => Promise.resolve(echoReferenceStatus()),
+    systemEchoReferenceRequestPermission: () => Promise.resolve(null),
+    systemEchoReferenceOpenPermissionSettings: () => Promise.resolve(null),
     latencyEstimate: () =>
       Promise.resolve(mockLatencyEstimate(activeAudio?.profile.lowLatency ?? settings.lowLatency)),
     channelAudioProfiles: (serverId) => {

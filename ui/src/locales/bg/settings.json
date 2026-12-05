@@ -258,6 +258,9 @@
       "freebsd": "Не е налично във FreeBSD. Със слушалки това не ти трябва.",
       "unsupported": "Все още не е налично на тази система. Със слушалки това не ти трябва."
     },
+    "echoReferencePermissionExplain": "macOS сега ще попита дали Mumcord може да записва системния звук. Mumcord го използва само за да премахне този звук от микрофона ви.",
+    "echoReferencePermissionContinue": "Продължи",
+    "echoReferenceOpenSystemSettings": "Отвори системните настройки",
     "autoGain": "Автоматична сила на звука",
     "connecting": "Свързване",
     "connectMuted": "Свързвай се заглушен, докато не вляза в канал",
