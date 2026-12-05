@@ -277,6 +277,8 @@ struct Inner {
     now_playing: Mutex<crate::now_playing::NowPlaying>,
     /// Shared "now gaming" status (FR-1.59).
     now_gaming: Mutex<crate::now_gaming::NowGaming>,
+    /// Lowering other applications while people talk (spec 28).
+    other_apps: crate::other_apps::OtherApps,
     user_stats: Mutex<crate::stats::UserStatsHub>,
     /// Ban lists held in memory while the Server administration window is open (issue #254).
     ban_lists: Mutex<crate::banlist::BanLists>,
@@ -586,6 +588,7 @@ impl Engine {
             relays: crate::peer::Relays::default(),
             core: Mutex::new(Core::default()),
             now_playing: Mutex::new(crate::now_playing::NowPlaying::new(settings.now_playing)),
+            other_apps: crate::other_apps::OtherApps::start(data_dir, &settings),
             now_gaming: Mutex::new(crate::now_gaming::NowGaming::new(settings.now_gaming)),
             user_stats: Mutex::default(),
             ban_lists: Mutex::default(),

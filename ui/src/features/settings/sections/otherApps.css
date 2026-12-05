@@ -1,0 +1,106 @@
+/* "Other applications" (spec 28): the platform note and the "Never lower these apps" list. */
+
+.other-apps__badge {
+  margin-left: var(--space-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.other-apps__note {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.other-apps__note strong {
+  color: var(--color-text);
+}
+
+.other-apps__note .settings-icon {
+  flex: none;
+  margin-top: 0.1rem;
+}
+
+.other-apps__note--warning {
+  border-color: var(--color-warning);
+}
+
+.other-apps__heading {
+  margin: var(--space-3) 0 var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.other-apps__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.other-apps__row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) 0;
+}
+
+.other-apps__row + .other-apps__row {
+  border-top: 1px solid var(--color-border);
+}
+
+.other-apps__avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
+.other-apps__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.other-apps__playing {
+  flex: 1 1 auto;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.other-apps__name + .settings-button {
+  margin-left: auto;
+}
+
+.other-apps__remove {
+  color: var(--color-danger);
+}
+
+.other-apps__add {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.other-apps__add .settings-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.other-apps__manage {
+  flex: none;
+  white-space: nowrap;
+}

@@ -692,6 +692,29 @@ pub const DEFAULT_VIDEO_DUCKING_PERCENT: u8 = 30;
 /// volume (spec 17, FR-17.26). The range is the one of the video ducking.
 pub const DEFAULT_LISTEN_DUCKING_PERCENT: u8 = 30;
 
+/// Most applications on the "Never lower these apps" list (FR-28.1).
+pub const MAX_APP_EXCLUSIONS: usize = 100;
+/// Longest application name on that list, in characters.
+pub const MAX_APP_EXCLUSION_CHARS: usize = 100;
+
+/// The "Never lower these apps" list as stored (FR-28.1): names trimmed, empty ones and
+/// duplicates (ignoring case) dropped, each cut to [`MAX_APP_EXCLUSION_CHARS`] and the list to
+/// [`MAX_APP_EXCLUSIONS`] entries. The first spelling of a name wins.
+pub fn normalize_app_exclusions(names: Vec<String>) -> Vec<String> {
+    let mut seen = std::collections::HashSet::new();
+    names
+        .into_iter()
+        .map(|name| {
+            name.trim()
+                .chars()
+                .take(MAX_APP_EXCLUSION_CHARS)
+                .collect::<String>()
+        })
+        .filter(|name| !name.is_empty() && seen.insert(name.to_lowercase()))
+        .take(MAX_APP_EXCLUSIONS)
+        .collect()
+}
+
 /// A saved whisper or shout target (issue #67). Targets and their hotkeys are global: they
 /// name people and channels, which are looked up on the server the user talks on.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -837,6 +860,18 @@ pub struct Settings {
     /// Level of auto-lowered listened channels in percent of their own volume, 10–80
     /// (default 30, FR-17.26). Clamped on load.
     pub listen_ducking_percent: u8,
+    /// "Lower other apps while people talk" (Settings → Voice & Audio, spec 28): other
+    /// applications' volume drops to `other_apps_ducking_percent` while someone in the own voice
+    /// channel talks. Off by default (FR-28.1).
+    pub other_apps_ducking: bool,
+    /// The level other applications drop to, in percent of their own volume, 10–80 (default
+    /// 30). Clamped on load.
+    pub other_apps_ducking_percent: u8,
+    /// "Also lower them while I talk" (FR-28.4). Off by default.
+    pub other_apps_ducking_self: bool,
+    /// Applications that are never lowered, by shown or program name (FR-28.10). Normalised on
+    /// load by [`normalize_app_exclusions`].
+    pub other_apps_ducking_exclusions: Vec<String>,
     pub sounds: SoundSettings,
     /// Read aloud (spec 22).
     pub read_aloud: ReadAloudSettings,
@@ -1278,6 +1313,10 @@ impl Default for Settings {
             video_ducking: true,
             video_ducking_percent: DEFAULT_VIDEO_DUCKING_PERCENT,
             listen_ducking_percent: DEFAULT_LISTEN_DUCKING_PERCENT,
+            other_apps_ducking: false,
+            other_apps_ducking_percent: DEFAULT_VIDEO_DUCKING_PERCENT,
+            other_apps_ducking_self: false,
+            other_apps_ducking_exclusions: Vec::new(),
             sounds: SoundSettings::default(),
             read_aloud: ReadAloudSettings::default(),
             notifications: NotificationMode::default(),
@@ -1500,6 +1539,12 @@ impl Store {
                 settings.listen_ducking_percent = settings
                     .listen_ducking_percent
                     .clamp(MIN_VIDEO_DUCKING_PERCENT, MAX_VIDEO_DUCKING_PERCENT);
+                settings.other_apps_ducking_percent = settings
+                    .other_apps_ducking_percent
+                    .clamp(MIN_VIDEO_DUCKING_PERCENT, MAX_VIDEO_DUCKING_PERCENT);
+                settings.other_apps_ducking_exclusions = normalize_app_exclusions(std::mem::take(
+                    &mut settings.other_apps_ducking_exclusions,
+                ));
                 settings.update_interval_hours = settings
                     .update_interval_hours
                     .clamp(MIN_UPDATE_INTERVAL_HOURS, MAX_UPDATE_INTERVAL_HOURS);
@@ -2152,6 +2197,37 @@ mod tests {
                 expected
             );
         }
+    }
+
+    #[test]
+    fn other_apps_ducking_is_off_at_30_percent_and_normalised_on_load() {
+        let (_dir, store) = temp_store();
+        let defaults = store.settings().expect("load");
+        assert!(!defaults.other_apps_ducking && !defaults.other_apps_ducking_self);
+        assert_eq!(defaults.other_apps_ducking_percent, 30);
+        assert!(defaults.other_apps_ducking_exclusions.is_empty());
+        store
+            .conn
+            .execute(
+                "INSERT INTO settings (id, data) VALUES (1, ?1)
+                 ON CONFLICT (id) DO UPDATE SET data = excluded.data",
+                params![
+                    r#"{"other_apps_ducking":true,"other_apps_ducking_percent":95,"other_apps_ducking_exclusions":[" Spotify ","spotify","","OBS"]}"#
+                ],
+            )
+            .expect("insert");
+        let loaded = store.settings().expect("load");
+        assert!(loaded.other_apps_ducking);
+        assert_eq!(loaded.other_apps_ducking_percent, 80);
+        assert_eq!(loaded.other_apps_ducking_exclusions, ["Spotify", "OBS"]);
+    }
+
+    #[test]
+    fn app_exclusions_are_limited_in_count_and_length() {
+        let names = (0..150).map(|i| format!("app{i}")).collect();
+        assert_eq!(normalize_app_exclusions(names).len(), MAX_APP_EXCLUSIONS);
+        let long = normalize_app_exclusions(vec!["x".repeat(300)]);
+        assert_eq!(long[0].chars().count(), MAX_APP_EXCLUSION_CHARS);
     }
 
     #[test]

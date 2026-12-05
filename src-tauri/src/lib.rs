@@ -252,6 +252,9 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::listen::channel_set_listen_volume,
             commands::listen::channel_set_listen_lowering,
             commands::listen::listen_set_lowered_level,
+            commands::other_apps::other_apps_availability,
+            commands::other_apps::other_apps_running,
+            commands::other_apps::other_apps_set_talking,
             follow::conversation_mark_read,
             follow::conversation_shown,
             history::history_load,
@@ -819,6 +822,9 @@ pub fn run() {
                 mumcord_engine::diag::flush_log();
                 if let Some(engine) = app.try_state::<Engine>() {
                     engine.flush_chat_pending();
+                    // Exits that skipped the engine's shutdown never leave other apps quiet
+                    // (FR-28.16); after a normal quit this returns at once.
+                    engine.other_apps_quit();
                 }
             }
             plugins::watchdog::on_run_event(app, event);
