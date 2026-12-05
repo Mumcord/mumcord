@@ -323,18 +323,35 @@ async fn start_talking_needs_voice_push_to_talk_and_no_mute() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn the_safety_limit_ends_a_forgotten_hold() {
-    let s = setup(&settings(true, true), Some(300));
+    // The checks are placed from measured instants, not from sleeps added up: on a busy runner
+    // each request round trip and each wake-up can be late by tens of milliseconds, and with a
+    // 50 ms margin that once made the "still held" check land after the restarted limit.
+    const LIMIT: Duration = Duration::from_millis(1000);
+    let s = setup(&settings(true, true), Some(1000));
     assert_eq!(s.exit(Command::StartTalking).await, 0);
-    tokio::time::sleep(Duration::from_millis(150)).await;
+    // The answer came after the start, so the first limit is up by then at the latest.
+    let first_ends = Instant::now() + LIMIT;
+    tokio::time::sleep(LIMIT / 2).await;
     assert!(s.talking());
-    // A second start restarts the limit (AC-23.7).
+    // A second start restarts the limit (AC-23.7); it was sent after this instant, so the
+    // restarted limit is up by then at the earliest.
+    let second_ends = Instant::now() + LIMIT;
     assert_eq!(s.exit(Command::StartTalking).await, 0);
-    tokio::time::sleep(Duration::from_millis(250)).await;
+    // Midway between both ends, about 250 ms from each.
+    tokio::time::sleep_until((first_ends + (second_ends - first_ends) / 2).into()).await;
     assert!(s.talking(), "still held past the first limit");
-    tokio::time::sleep(Duration::from_millis(200)).await;
+    // The notice comes last, after the hold ended.
+    let give_up = second_ends + Duration::from_secs(10);
+    while s.notices().is_empty() && Instant::now() < give_up {
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    assert!(
+        Instant::now() >= second_ends,
+        "ended before the restarted limit"
+    );
     assert!(!s.talking() && !s.held(), "ended by itself");
     assert_eq!(s.notices(), [RemoteNoticeKind::TalkLimit]);
-    assert_eq!(s.fake.notices.lock().expect("lock")[0].limit_ms, Some(300));
+    assert_eq!(s.fake.notices.lock().expect("lock")[0].limit_ms, Some(1000));
 }
 
 #[tokio::test(flavor = "multi_thread")]

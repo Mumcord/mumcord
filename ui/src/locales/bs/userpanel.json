@@ -154,6 +154,7 @@
     "short": "NU"
   },
   "dismissError": "Odbaci",
+  "mumblePluginKeys": "Mumble dodaci primaju pritiske tvojih tipki: {{names}}",
   "editor": {
     "toolbar": "Formatiranje",
     "bold": "Podebljano",
