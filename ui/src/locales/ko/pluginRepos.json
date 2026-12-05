@@ -1,0 +1,60 @@
+{
+  "intro": "저장소는 다른 사람이 운영하는 추가 플러그인 목록입니다. Mumcord는 그 플러그인을 검토하지 않습니다. 신뢰하는 저장소만 추가하세요.",
+  "add": {
+    "button": "저장소 추가",
+    "title": "저장소 추가",
+    "address": "저장소 주소",
+    "expectedKey": "예상 키(선택 사항)",
+    "expectedKeyHint": "소유자에게 키를 받았다면 여기에 붙여 넣으세요. 그러면 저장소는 정확히 이 키를 사용해야 합니다.",
+    "check": "저장소 확인",
+    "found": "확인 결과",
+    "confirm": "저장소 추가",
+    "subtitle": "신뢰하는 사람의 저장소만 추가하세요.",
+    "signatureValid": "서명 유효",
+    "contactLine": "연락처: {{contact}}",
+    "pluginsLine": "플러그인: {{number}}",
+    "signingKey": "서명 키",
+    "warningTitle": "비공식 저장소",
+    "warningBody": "Mumcord는 이 플러그인들을 검토하지 않습니다. 이 키는 기억되며, 키가 바뀌면 확인할 때까지 저장소가 일시 중지됩니다. 저장소를 둘러보면 호스트에 내 IP 주소가 표시됩니다. 공식 이름을 가진 플러그인은 이 저장소에서 가져오지 않습니다."
+  },
+  "limit": "저장소는 최대 {{max}}개까지 추가할 수 있습니다.",
+  "limitReached": "저장소 한도({{max}}개)에 도달했습니다.",
+  "empty": "아직 추가한 저장소가 없습니다.",
+  "listLabel": "추가한 저장소",
+  "loadFailed": "저장소를 불러올 수 없습니다.",
+  "status": {
+    "keyChanged": "키 변경됨, 일시 중지됨"
+  },
+  "fingerprintLine": "키 지문: {{fingerprint}}",
+  "neverChecked": "아직 확인하지 않음",
+  "lastChecked": "마지막 확인: {{when}}",
+  "installedCount": "설치된 플러그인: {{number}}",
+  "toggle": "{{name}} 사용",
+  "remove": {
+    "button": "삭제",
+    "label": "{{name}} 삭제",
+    "title": "{{name}}을(를) 삭제할까요?",
+    "message": "저장소가 삭제되고 해당 플러그인이 꺼집니다. 플러그인은 데이터와 함께 설치된 상태로 남지만 더 이상 업데이트되지 않습니다.",
+    "confirm": "삭제"
+  },
+  "keyChange": {
+    "title": "{{name}}의 키가 변경됨",
+    "message": "이 저장소는 이제 다른 키로 플러그인 목록에 서명합니다. 결정할 때까지 일시 중지된 상태로 유지됩니다. 소유자가 변경 사실을 알려 준 경우에만 새 키를 신뢰하세요.",
+    "oldKey": "이전에 신뢰한 키",
+    "newKey": "새 키",
+    "keepPaused": "일시 중지 유지",
+    "trust": "새 키 신뢰",
+    "review": "키 변경 검토"
+  },
+  "mirror": {
+    "title": "고급",
+    "label": "공식 플러그인 목록 미러(선택 사항)",
+    "hint": "미러 주소를 받은 경우에만 변경하세요. 미러는 서명된 동일한 파일을 제공해야 하며, Mumcord는 모든 서명을 계속 확인합니다.",
+    "save": "저장",
+    "reset": "기본값 사용"
+  },
+  "official": {
+    "name": "공식 Mumcord 플러그인",
+    "alwaysOn": "항상 켜짐"
+  }
+}

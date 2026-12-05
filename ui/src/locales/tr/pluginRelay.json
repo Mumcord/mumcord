@@ -1,0 +1,23 @@
+{
+  "title": "Aktarıcı üzerinden eklenti verisi",
+  "switchLabel": "Eklentilerin bir sunucunun aktarıcısını kullanmasına izin ver",
+  "switchText": "İzin verdiğin eklentiler daha büyük verileri (oyun hamleleri, çizimler) sunucu topluluğunun aktarıcısı üzerinden daha hızlı gönderebilir. Uçtan uca şifrelidir: aktarıcı bunları okuyamaz. Aktarıcı yoksa daha yavaş Mumble bağlantısına geri dönerler.",
+  "servers": "Sunucuların",
+  "serverAllows": "{{server}} · aktarıcı eklenti verisine izin veriyor",
+  "serverAllowsRate": "eklenti başına en fazla {{rate}} kbit/s",
+  "serverDenies": "{{server}} · aktarıcı eklenti verisine izin vermiyor",
+  "serverNone": "{{server}} · aktarıcı yok",
+  "mumbleOnly": "Yalnızca Mumble bağlantısı",
+  "plugins": "Kullanmasına izin verilen eklentiler",
+  "pluginUsed": "Resmî değil · bu oturumda {{size}}",
+  "pluginUsedOfficial": "Resmî · bu oturumda {{size}}",
+  "mayUse": "{{plugin}} aktarıcıyı kullanabilir",
+  "officialNone": "Resmî · aktarıcı verisi istemiyor",
+  "noPlugins": "Hiçbir eklenti aktarıcı verisi istemiyor.",
+  "sounds": {
+    "title": "Eklenti sesleri",
+    "volume": "Eklenti seslerinin düzeyi",
+    "mute": "Eklenti seslerini sustur",
+    "text": "Eklentilerle gelen kısa sesler. Ses düzeyi ve susturma tüm eklentiler için geçerlidir."
+  }
+}

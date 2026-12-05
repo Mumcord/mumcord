@@ -92,14 +92,14 @@ impl CpalBackend {
         Ok((device, info))
     }
 
-    fn default_device(&self, direction: Direction) -> Option<Device> {
+    pub(crate) fn default_device(&self, direction: Direction) -> Option<Device> {
         match direction {
             Direction::Input => self.host.default_input_device(),
             Direction::Output => self.host.default_output_device(),
         }
     }
 
-    fn device(&self, direction: Direction, id: Option<&str>) -> Result<Device, IoError> {
+    pub(crate) fn device(&self, direction: Direction, id: Option<&str>) -> Result<Device, IoError> {
         match id {
             // Match the ids exactly as the device list reports them first: cpal's ALSA
             // `device_by_id` rewrites `sysdefault:CARD=X` to `sysdefault:CARD=X,DEV=0`, which
@@ -439,7 +439,7 @@ macro_rules! dispatch_format {
     };
 }
 
-fn build_input(
+pub(crate) fn build_input(
     device: &Device,
     supported: &SupportedStreamConfig,
     config: StreamConfig,

@@ -1,0 +1,34 @@
+{
+  "type": "플러그인",
+  "autoOff": {
+    "title": "{{name}} 꺼짐",
+    "body": "반복된 충돌로 꺼짐",
+    "open": "플러그인에서 보기"
+  },
+  "pictureRefused": {
+    "title": "{{name}}에서 이미지를 사용할 수 없음",
+    "body": "이 이미지는 사용할 수 없습니다. 10MB 이하의 PNG, JPEG 또는 WebP 파일을 사용하세요."
+  },
+  "update": {
+    "title": "{{name}} 업데이트",
+    "body": "버전 {{version}}이(가) 업데이트 탭에서 대기 중",
+    "open": "업데이트 보기"
+  },
+  "suggestion": {
+    "title": "이 서버는 {{name}} 사용",
+    "noReason": "서버에서 추천함",
+    "install": "설치…",
+    "installLabel": "{{name}} 설치",
+    "addRepositoryLabel": "{{name}}의 저장소 추가",
+    "details": "세부 정보 보기",
+    "detailsLabel": "{{name}} 세부 정보",
+    "notNow": "나중에",
+    "notNowLabel": "지금은 {{name}} 숨기기",
+    "dontAsk": "이 서버에서 다시 묻지 않기",
+    "recommended": "추천",
+    "official": "공식",
+    "unofficial": "비공식 · {{host}}",
+    "footer": "추천 기능은 아무것도 자동으로 설치하지 않습니다. 무엇을 설치하는지 서버에 알리지 않습니다."
+  },
+  "failed": "작업에 실패했습니다. 다시 시도하세요."
+}

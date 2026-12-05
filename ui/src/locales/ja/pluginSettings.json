@@ -1,0 +1,23 @@
+{
+  "title": "プラグイン",
+  "heading": "Mumcordプラグイン",
+  "tabsLabel": "プラグインのセクション",
+  "tabs": {
+    "installed": "インストール済み",
+    "browse": "探す",
+    "updates": "アップデート",
+    "repositories": "リポジトリ",
+    "developer": "開発者"
+  },
+  "turnOffAll": "すべてのプラグインをオフにする",
+  "allOff": "すべてのプラグインがオフになっています。再びオンにするまで、再起動後もオフのままです。",
+  "noPlugins": "このセッションではプラグインがオフです（--no-pluginsで起動）。",
+  "loadFailed": "プラグインを読み込めませんでした。",
+  "palette": {
+    "label": "コマンドパレット",
+    "placeholder": "コマンドを入力",
+    "empty": "一致するコマンドはありません",
+    "openPlugins": "プラグイン",
+    "turnOffAll": "すべてのプラグインをオフにする"
+  }
+}

@@ -53,6 +53,10 @@ futures.workspace = true
 # The system capture for the echo reference (specs/20); the libpipewire cpal already links.
 pipewire.workspace = true
 
+# The macOS version, to tell whether Core Audio taps exist (14.2+) for the system echo reference.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-foundation = { workspace = true, features = ["NSProcessInfo"] }
+
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 libc.workspace = true
 

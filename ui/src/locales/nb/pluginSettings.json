@@ -1,0 +1,23 @@
+{
+  "title": "Tillegg",
+  "heading": "Mumcord-tillegg",
+  "tabsLabel": "Tilleggsseksjoner",
+  "tabs": {
+    "installed": "Installert",
+    "browse": "Bla gjennom",
+    "updates": "Oppdateringer",
+    "repositories": "Kilder",
+    "developer": "Utvikler"
+  },
+  "turnOffAll": "Slå av alle tillegg",
+  "allOff": "Alle tillegg er slått av. De forblir av, også etter en omstart, til du slår dem på igjen.",
+  "noPlugins": "Tillegg er slått av for denne økten (startet med --no-plugins).",
+  "loadFailed": "Tilleggene kunne ikke lastes inn.",
+  "palette": {
+    "label": "Kommandopalett",
+    "placeholder": "Skriv en kommando",
+    "empty": "Ingen samsvarende kommando",
+    "openPlugins": "Tillegg",
+    "turnOffAll": "Slå av alle tillegg"
+  }
+}

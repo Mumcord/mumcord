@@ -1,0 +1,18 @@
+{
+  "title": "フレンド",
+  "item": "{{name}}、{{status}}",
+  "online": "オンライン",
+  "onlineIn": "{{channel}}でオンライン",
+  "onlineOnServer": "{{server}}でオンライン",
+  "inChannelOnServer": "{{channel}} · {{server}}",
+  "offline": "オフライン",
+  "lastSeen": "オフライン（最終オンライン：{{when}}）",
+  "friend": "フレンド",
+  "friendHint": "相手がオンラインになったときに表示され、相手とのプライベートチャットが保持されます。",
+  "noCertificate": "証明書を持たない人はMumcordが再度識別できないため、フレンドにできません。",
+  "add": "フレンドに追加",
+  "remove": "フレンドから削除",
+  "failed": "フレンドを変更できませんでした。もう一度お試しください。",
+  "join": "参加",
+  "joinFriend": "{{name}}のチャンネルに参加"
+}

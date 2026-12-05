@@ -1,0 +1,79 @@
+{
+  "region": "알림",
+  "channel": "#{{name}}",
+  "unknownChannel": "채널",
+  "line": "{{sender}}: {{preview}}",
+  "groupedChannel_other": "{{name}}에 새 메시지 {{count}}개",
+  "groupedPrivate_other": "{{name}}님의 새 메시지 {{count}}개",
+  "image": "이미지를 보냄",
+  "open": "채팅 열기",
+  "close": "알림 닫기",
+  "mentionLine": "{{sender}}님이 나를 멘션함: {{preview}}",
+  "withServer": "{{server}} · {{what}}",
+  "centre": {
+    "title": "알림",
+    "bellUnread_other": "알림, 읽지 않음 {{count}}개",
+    "shortcut": "Ctrl+Shift+N",
+    "markAllRead": "모두 읽음으로 표시",
+    "filterLabel": "알림 표시",
+    "filter": {
+      "all": "전체",
+      "mentions": "멘션",
+      "requests": "요청",
+      "invites": "초대",
+      "plugins": "플러그인"
+    },
+    "empty": "새 알림이 없습니다.",
+    "unread": "읽지 않음",
+    "dndOn": "방해 금지 켜짐",
+    "dndOff": "방해 금지 꺼짐",
+    "settings": "알림 설정",
+    "someone": "누군가",
+    "quoted": "“{{text}}”",
+    "mention": "{{name}}님이 나를 멘션했습니다",
+    "mentionGroup": "{{name}}님이 모두를 멘션했습니다",
+    "reply": "{{name}}님이 내 메시지에 답장했습니다",
+    "chatRequest": "{{name}}님이 채팅을 요청했습니다",
+    "messageRequest": "{{name}}님의 메시지 요청",
+    "messageRequestBody_other": "표준 Mumble 클라이언트에서 보낸 메시지 {{count}}개",
+    "invite": {
+      "watchParty": "{{name}}님이 같이 보기에 초대했습니다",
+      "screenShare": "{{name}}님이 화면을 공유하고 있습니다",
+      "card": "{{name}}님이 카드를 보냈습니다",
+      "theme": "{{name}}님이 테마를 공유했습니다"
+    },
+    "connection": "{{server}}에 연결할 수 없음",
+    "type": {
+      "chatRequest": "채팅 요청",
+      "messageRequest": "메시지 요청",
+      "invite": "초대",
+      "private": "개인 메시지",
+      "connection": "연결",
+      "update": "업데이트"
+    },
+    "accept": "수락",
+    "decline": "거절",
+    "join": "참가",
+    "watch": "보기",
+    "open": "열기",
+    "dismiss": "닫기",
+    "dismissItem": "닫기: {{title}}",
+    "failed": "작업에 실패했습니다. 다시 시도하세요.",
+    "block": "차단",
+    "update": {
+      "title": "Mumcord {{version}} 준비됨",
+      "body": "다시 시작하여 업데이트",
+      "restart": "다시 시작하여 업데이트",
+      "whatsNew": "새로운 기능"
+    },
+    "relay": {
+      "title": "{{server}}의 릴레이가 변경됨",
+      "body": "새 릴레이를 신뢰할 때까지 화면 공유와 파일 공유가 일시 중지됩니다.",
+      "decision": "결정 필요"
+    }
+  },
+  "suppressionFallback": {
+    "title": "소음 억제가 너무 느림",
+    "text": "지금 이 컴퓨터에서는 너무 느립니다. 따라잡을 때까지 “{{standard}}”을(를) 사용합니다."
+  }
+}

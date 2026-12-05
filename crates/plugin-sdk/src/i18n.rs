@@ -102,12 +102,15 @@ impl Strings {
         strings
     }
 
-    /// Switches the language. `de-AT` tries `de-at`, then `de`, then `en`.
+    /// Switches the language. `de-AT` tries `de-at`, then `de`, then `en`. Traditional Chinese
+    /// (`zh-HK`, `zh-TW`) skips Simplified `zh`, which a Traditional Chinese reader is not served by.
     pub fn set_language(&mut self, tag: &str) {
         let mut chain = Vec::new();
         let mut current = normalise(tag);
+        let traditional = is_traditional_chinese(&current);
         loop {
-            if !current.is_empty() && !chain.contains(&current) {
+            if !current.is_empty() && !chain.contains(&current) && !(traditional && current == "zh")
+            {
                 chain.push(current.clone());
             }
             match current.rfind('-') {
@@ -203,6 +206,8 @@ pub fn plural_category(tag: &str, count: u64) -> &'static str {
         "fr" | "pt" if n <= 1 => "one",
         // Hindi counts 0 like 1.
         "hi" if n <= 1 => "one",
+        // Icelandic: 1, 21, 31 … take the singular, 11 does not.
+        "is" if m10 == 1 && m100 != 11 => "one",
         "es" | "it" if n == 1 => "one",
         "fr" | "pt" | "es" | "it" => {
             if millions {
@@ -223,7 +228,8 @@ pub fn plural_category(tag: &str, count: u64) -> &'static str {
             7..=10 => "many",
             _ => "other",
         },
-        "hr" => {
+        // Bosnian and Serbian share the Croatian rule.
+        "bs" | "hr" | "sr" => {
             if m10 == 1 && m100 != 11 {
                 "one"
             } else if (2..=4).contains(&m10) && !(12..=14).contains(&m100) {
@@ -263,6 +269,15 @@ pub fn plural_category(tag: &str, count: u64) -> &'static str {
                 "other"
             }
         }
+        "uk" => {
+            if m10 == 1 && m100 != 11 {
+                "one"
+            } else if (2..=4).contains(&m10) && !(12..=14).contains(&m100) {
+                "few"
+            } else {
+                "many"
+            }
+        }
         "pl" => {
             if n == 1 {
                 "one"
@@ -287,10 +302,10 @@ pub fn plural_category(tag: &str, count: u64) -> &'static str {
             3 | 4 => "few",
             _ => "other",
         },
-        // Chinese has no grammatical number, and a Klingon noun takes no plural suffix after a
-        // number: every count is "other".
-        "zh" | "tlh" => "other",
-        // bg da de el en et fi hu nl sv: one for exactly 1.
+        // Chinese, Japanese and Korean have no grammatical number, and a Klingon noun takes no
+        // plural suffix after a number: every count is "other".
+        "zh" | "ja" | "ko" | "tlh" => "other",
+        // bg da de el en et fi hu nb nl sv tr: one for exactly 1.
         _ => {
             if n == 1 {
                 "one"
@@ -299,6 +314,14 @@ pub fn plural_category(tag: &str, count: u64) -> &'static str {
             }
         }
     }
+}
+
+/// A normalised Chinese tag with a Traditional script or region: `zh-hant`, `zh-tw`, `zh-hk`, `zh-mo`.
+fn is_traditional_chinese(tag: &str) -> bool {
+    let mut subtags = tag.split('-');
+    subtags.next() == Some("zh")
+        && !tag.split('-').any(|s| s == "hans")
+        && subtags.any(|s| ["hant", "tw", "hk", "mo"].contains(&s))
 }
 
 /// `de_AT` and `DE-at` both become `de-at`.
@@ -371,6 +394,24 @@ mod tests {
         assert_eq!(s.t_with("hi", &[("name", "Ada")]), "Hallo Ada!");
         s.set_language("fr");
         assert_eq!(s.t_with("hi", &[("name", "Ada")]), "Hello Ada!");
+    }
+
+    #[test]
+    fn traditional_chinese_skips_simplified() {
+        let mut s = Strings::new(&[
+            ("en", EN),
+            ("zh", r#"{"hi":"你好 {{name}}!","only_zh":"简体"}"#),
+            ("zh-TW", r#"{"hi":"您好 {{name}}！"}"#),
+        ]);
+        s.set_language("zh-TW");
+        assert_eq!(s.t_with("hi", &[("name", "Ada")]), "您好 Ada！");
+        assert_eq!(s.t("only_zh"), "only_zh");
+        s.set_language("zh-Hant");
+        assert_eq!(s.t_with("hi", &[("name", "Ada")]), "Hello Ada!");
+        s.set_language("zh-Hans-TW");
+        assert_eq!(s.t("only_zh"), "简体");
+        s.set_language("zh-CN");
+        assert_eq!(s.t("only_zh"), "简体");
     }
 
     #[test]
@@ -559,9 +600,77 @@ mod tests {
             ),
             ("zh", &[(0, "other"), (1, "other"), (2, "other")]),
             ("zh-CN", &[(1, "other")]),
+            ("zh-HK", &[(0, "other"), (1, "other"), (2, "other")]),
+            ("zh-TW", &[(0, "other"), (1, "other"), (2, "other")]),
             ("tlh", &[(0, "other"), (1, "other"), (2, "other")]),
             ("hi", &[(0, "one"), (1, "one"), (2, "other"), (21, "other")]),
             ("hi-IN", &[(0, "one"), (5, "other")]),
+            (
+                "tr",
+                &[(0, "other"), (1, "one"), (2, "other"), (21, "other")],
+            ),
+            ("tr-TR", &[(1, "one"), (5, "other")]),
+            (
+                "uk",
+                &[
+                    (1, "one"),
+                    (21, "one"),
+                    (11, "many"),
+                    (2, "few"),
+                    (24, "few"),
+                    (12, "many"),
+                    (0, "many"),
+                    (5, "many"),
+                    (111, "many"),
+                ],
+            ),
+            ("uk-UA", &[(1, "one"), (3, "few"), (7, "many")]),
+            ("nb", &[(0, "other"), (1, "one"), (2, "other")]),
+            ("nb-NO", &[(1, "one"), (21, "other")]),
+            (
+                "is",
+                &[
+                    (0, "other"),
+                    (1, "one"),
+                    (2, "other"),
+                    (11, "other"),
+                    (21, "one"),
+                    (101, "one"),
+                ],
+            ),
+            ("is-IS", &[(31, "one"), (111, "other")]),
+            (
+                "sr",
+                &[
+                    (1, "one"),
+                    (21, "one"),
+                    (11, "other"),
+                    (2, "few"),
+                    (24, "few"),
+                    (12, "other"),
+                    (5, "other"),
+                    (0, "other"),
+                ],
+            ),
+            ("sr-Latn", &[(1, "one"), (3, "few"), (5, "other")]),
+            (
+                "bs",
+                &[
+                    (1, "one"),
+                    (21, "one"),
+                    (11, "other"),
+                    (2, "few"),
+                    (24, "few"),
+                    (12, "other"),
+                    (5, "other"),
+                    (0, "other"),
+                ],
+            ),
+            ("bs-BA", &[(1, "one"), (3, "few"), (7, "other")]),
+            ("ja", &[(0, "other"), (1, "other"), (2, "other")]),
+            ("ja-JP", &[(1, "other")]),
+            ("ko", &[(0, "other"), (1, "other"), (2, "other")]),
+            ("ko-KR", &[(1, "other")]),
         ];
         let languages: Vec<&str> = cases.iter().map(|(tag, _)| *tag).collect();
         for tag in LANGUAGES.iter() {

@@ -1,0 +1,45 @@
+{
+  "menu": {
+    "whisper": "ささやき先",
+    "noPermission": "このサーバーではここでのささやきが許可されていません"
+  },
+  "banner": {
+    "whisper": "{{target}}にささやき中",
+    "shout": "{{target}}にシャウト中",
+    "releaseKey": "聞こえるのはそこにいる人だけです。<key>{{key}}</key>を離すと、再び{{channel}}で話せます。",
+    "stopToReturn": "聞こえるのはそこにいる人だけです。停止すると、再び{{channel}}で話せます。",
+    "onlyThere": "聞こえるのはそこにいる人だけです。",
+    "stop": "停止"
+  },
+  "denied": {
+    "title": "{{target}}にささやけませんでした",
+    "noVoiceServer": "まずチャンネルに参加してください。ささやきは、話しているサーバーを経由して届きます。",
+    "muted": "ささやくには、マイクのミュートを解除してください。",
+    "serverMuted": "サーバーによってミュートされているため、声が転送されません。",
+    "nobodyHere": "これらの人は現在このサーバーにいません。",
+    "ambiguousName": "この名前の人がここに複数いるため、ささやきを送信しませんでした。",
+    "channelNotFound": "このチャンネルはこのサーバーに存在しません。",
+    "noPermission": "このサーバーでは{{channel}}へのささやきが許可されていません。",
+    "unknownTarget": "この宛先はもう存在しません。",
+    "dismiss": "閉じる"
+  },
+  "badge": {
+    "whisper": "ささやき",
+    "shout": "シャウト",
+    "whisperLabel": "あなたにささやいています",
+    "shoutLabel": "あなたのチャンネルにシャウトしています",
+    "ownWhisper": "ささやき中",
+    "ownShout": "シャウト中",
+    "ownWhisperLabel": "ささやいています",
+    "ownShoutLabel": "シャウトしています"
+  },
+  "panel": {
+    "open": "ささやき・シャウト",
+    "menu": "ささやき・シャウトの宛先",
+    "manage": "宛先を管理…",
+    "none": "宛先はまだありません",
+    "indicatorWhisper": "{{target}}にささやき中",
+    "indicatorShout": "{{target}}にシャウト中",
+    "stop": "停止"
+  }
+}

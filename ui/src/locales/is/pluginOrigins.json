@@ -1,0 +1,59 @@
+{
+  "title": "Eiga samskipti við þessar vefsíður",
+  "intro": "{{plugin}} og síða hennar geta aðeins sent og tekið á móti gögnum með:",
+  "introUpdate": "{{plugin}} og síða hennar gætu þá náð í:",
+  "privacy": "Þessar vefsíður geta séð IP-töluna þína og allt sem {{plugin}} sendir þeim.",
+  "includesNames": "Þetta getur falið í sér nöfn fólks í rásinni þinni.",
+  "listLabel": "Vefsíður",
+  "changesLabel": "Breytingar",
+  "new": "Nýtt",
+  "changed": "Breytt",
+  "notOwnDomain": "Ein þeirra er ekki á eigin léni viðbótarinnar.",
+  "details": {
+    "title": "Vefsíður sem hún á samskipti við",
+    "text": "{{plugin}} og síða hennar geta aðeins náð í þessar. Þú samþykktir þær {{date}}; uppfærsla sem bætir einni við bíður samþykkis þíns.",
+    "lastRequest": "Síðasta beiðni",
+    "requestsToday": "Beiðnir í dag",
+    "requestsTodayValue": "{{count}} (lokað á: {{blocked}})",
+    "none": "Engar enn",
+    "wherePlace": "Hvar hún birtist",
+    "places": {
+      "stage": "Miðlasvæði",
+      "side-panel": "Hliðarspjald",
+      "dialog": "Gluggi",
+      "panel": "Viðbótastika",
+      "appMenu": "Forritavalmynd · {{count}} atriði",
+      "chat": "Spjöld í spjalli"
+    },
+    "ownCode": "Eigin kóði",
+    "sealedPage": "Lokuð síða",
+    "sealedPageText": "{{entry}} · {{size}} · enginn aðgangur að Mumcord, skrám, hljóðnema, myndavél eða klippispjaldi",
+    "sealedPageTextNoSize": "{{entry}} · enginn aðgangur að Mumcord, skrám, hljóðnema, myndavél eða klippispjaldi",
+    "relayAsks": "Biður um að nota það · þú ákveður við uppsetningu",
+    "securityTitle": "Öryggi",
+    "relayData": "Endurvarpsgögn",
+    "relayOff": "Af ·",
+    "relayOn": "Á",
+    "turnOnInPermissions": "Kveiktu á í heimildum",
+    "tags": {
+      "webview": "Eigið vefefni",
+      "origins": "{{count}} vefsíður",
+      "stage": "Miðlasvæði",
+      "sidePanel": "Hliðarspjald",
+      "relay": "Endurvarpsgögn",
+      "appMenu": "Forritavalmynd"
+    }
+  },
+  "update": {
+    "wantsNew_one": "Þessi uppfærsla vill eiga samskipti við {{count}} nýja vefsíðu.",
+    "wantsNew_other": "Þessi uppfærsla vill eiga samskipti við {{count}} nýjar vefsíður.",
+    "staysOn": "{{plugin}} helst á {{version}} þar til þú ákveður.",
+    "banner_one": "{{count}} uppfærsla bíður þín. Uppfærslur sem bæta við heimildum eða vefsíðum eru aldrei settar upp sjálfkrafa.",
+    "banner_other": "{{count}} uppfærslur bíða þín. Uppfærslur sem bæta við heimildum eða vefsíðum eru aldrei settar upp sjálfkrafa.",
+    "noOther": "Engar aðrar heimildir breytast.",
+    "whatsNew": "Hvað er nýtt í {{version}}",
+    "skipKeeps": "Ef þú sleppir heldur {{version}} áfram að virka.",
+    "skip": "Sleppa þessari útgáfu",
+    "allow": "Leyfa og uppfæra"
+  }
+}

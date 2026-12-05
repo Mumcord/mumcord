@@ -1,0 +1,45 @@
+{
+  "menu": {
+    "whisper": "Hvísla að",
+    "noPermission": "Netþjónninn leyfir ekki hvísl hér"
+  },
+  "banner": {
+    "whisper": "Hvíslar að {{target}}",
+    "shout": "Kallar til {{target}}",
+    "releaseKey": "Aðeins fólk þar heyrir í þér. Slepptu <key>{{key}}</key> til að tala aftur við {{channel}}.",
+    "stopToReturn": "Aðeins fólk þar heyrir í þér. Hættu til að tala aftur við {{channel}}.",
+    "onlyThere": "Aðeins fólk þar heyrir í þér.",
+    "stop": "Stöðva"
+  },
+  "denied": {
+    "title": "Ekki tókst að hvísla að {{target}}",
+    "noVoiceServer": "Gakktu fyrst í rás: hvísl fara í gegnum netþjóninn sem þú talar á.",
+    "muted": "Afþaggaðu hljóðnemann til að hvísla.",
+    "serverMuted": "Netþjónninn hefur þaggað þig, svo hann sendir röddina þína ekki áfram.",
+    "nobodyHere": "Ekkert af þessu fólki er á þessum netþjóni núna.",
+    "ambiguousName": "Fleiri en ein manneskja hér bera þetta nafn, svo hvíslið var ekki sent.",
+    "channelNotFound": "Þessi rás er ekki til á þessum netþjóni.",
+    "noPermission": "Netþjónninn leyfir þér ekki að hvísla að {{channel}}.",
+    "unknownTarget": "Þetta markmið er ekki lengur til.",
+    "dismiss": "Loka"
+  },
+  "badge": {
+    "whisper": "hvíslar",
+    "shout": "kallar",
+    "whisperLabel": "Hvíslar að þér",
+    "shoutLabel": "Kallar til rásarinnar þinnar",
+    "ownWhisper": "hvíslar",
+    "ownShout": "kallar",
+    "ownWhisperLabel": "Þú ert að hvísla",
+    "ownShoutLabel": "Þú ert að kalla"
+  },
+  "panel": {
+    "open": "Hvísla eða kalla",
+    "menu": "Hvísl- og kallmarkmið",
+    "manage": "Sýsla með markmið…",
+    "none": "Engin markmið enn",
+    "indicatorWhisper": "Hvíslar að {{target}}",
+    "indicatorShout": "Kallar til {{target}}",
+    "stop": "Stöðva"
+  }
+}

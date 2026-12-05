@@ -1,0 +1,53 @@
+{
+  "label": "Aaron, pomoćnik za savjete",
+  "greeting": {
+    "title": "Zdravo, ja sam Aaron!",
+    "body": "Ja sam aksolotl i dobro poznajem Mumcord. Želiš li kratak obilazak? Traje otprilike minutu. Ako ne sada, naći ćeš me u Postavke → O aplikaciji → Savjeti.",
+    "start": "Pokaži mi",
+    "later": "Ne sada"
+  },
+  "progress": "Savjet {{current}} od {{total}}",
+  "back": "Nazad",
+  "next": "Dalje",
+  "done": "Gotovo",
+  "skip": "Preskoči obilazak",
+  "close": "Zatvori savjete",
+  "tips": {
+    "servers": {
+      "title": "Tvoji serveri",
+      "body": "Traka skroz lijevo sadrži tvoje servere. Dodaj server pomoću +, ili pronađi javne servere pomoću lupe. Možeš biti povezan/a s više servera istovremeno."
+    },
+    "channels": {
+      "title": "Kanali",
+      "body": "Dvaput klikni na kanal da mu se pridružiš glasom. Jedan klik prikazuje njegov chat bez pridruživanja, a Prati te obavještava o njemu."
+    },
+    "talk": {
+      "title": "Kako govoriš",
+      "body": "Push-to-talk ili glasovna aktivacija? Izaberi u Postavke → Glas i zvuk ili otvori Postavke glasa… pomoću male strelice pored mikrofona. Push-to-talk radi i s dugmadi miša."
+    },
+    "panel": {
+      "title": "Tvoj korisnički panel",
+      "body": "Dolje lijevo isključuješ mikrofon ili zvuk, uključuješ kameru ili prekidaš poziv. Male strelice pored njih otvaraju više opcija."
+    },
+    "search": {
+      "title": "Pronađi bilo šta",
+      "body": "Pritisni {{key}} da pronađeš osobe i kanale, čak i na velikim serverima."
+    },
+    "chat": {
+      "title": "Chat",
+      "body": "Odgovori na poruku, citiraj je, @spomeni osobe i dijeli slike i datoteke. Dugmad za formatiranje pojavljuju se dok kucaš."
+    },
+    "apps": {
+      "title": "Aplikacije",
+      "body": "Dugme Aplikacije u traci za poruke pokreće dijeljenje ekrana, zajedničko gledanje ili tvoju kameru. Dodaci dodaju još."
+    },
+    "themes": {
+      "title": "Tvoj izgled",
+      "body": "Zupčanik dolje lijevo prebacuje između tamne i svijetle teme. Postavke → Izgled ima više tema, a server može dobiti svoju: klikni desnom tipkom na njega i izaberi Tema."
+    },
+    "end": {
+      "title": "To je to!",
+      "body": "Zabavi se u Mumcordu. Možeš me pozvati nazad bilo kada u Postavke → O aplikaciji → Savjeti."
+    }
+  }
+}

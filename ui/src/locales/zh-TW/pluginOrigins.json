@@ -1,0 +1,57 @@
+{
+  "title": "與這些網站通訊",
+  "intro": "{{plugin}} 及其頁面只能與以下網站傳送和接收資料：",
+  "introUpdate": "{{plugin}} 及其頁面之後將可以連到：",
+  "privacy": "這些網站可以看到你的 IP 位址，以及 {{plugin}} 傳送給它們的任何內容。",
+  "includesNames": "這可能包括你頻道中其他人的名稱。",
+  "listLabel": "網站",
+  "changesLabel": "變更",
+  "new": "新增",
+  "changed": "已變更",
+  "notOwnDomain": "其中一個網站不在外掛程式自己的網域上。",
+  "details": {
+    "title": "它通訊的網站",
+    "text": "{{plugin}} 及其頁面只能連到這些網站。你已在 {{date}} 核准；新增網站的更新會等待你核准。",
+    "lastRequest": "上次請求",
+    "requestsToday": "今天的請求",
+    "requestsTodayValue": "{{count}}（已封鎖：{{blocked}}）",
+    "none": "尚無",
+    "wherePlace": "顯示位置",
+    "places": {
+      "stage": "媒體區域",
+      "side-panel": "側邊面板",
+      "dialog": "對話方塊",
+      "panel": "外掛程式列",
+      "appMenu": "應用程式選單 · {{count}} 個項目",
+      "chat": "聊天卡片"
+    },
+    "ownCode": "自有程式碼",
+    "sealedPage": "封閉頁面",
+    "sealedPageText": "{{entry}} · {{size}} · 無法存取 Mumcord、檔案、麥克風、攝影機或剪貼簿",
+    "sealedPageTextNoSize": "{{entry}} · 無法存取 Mumcord、檔案、麥克風、攝影機或剪貼簿",
+    "relayAsks": "要求使用 · 由你在安裝時決定",
+    "securityTitle": "安全性",
+    "relayData": "中繼資料",
+    "relayOff": "關閉 ·",
+    "relayOn": "開啟",
+    "turnOnInPermissions": "在權限中開啟",
+    "tags": {
+      "webview": "自有網頁內容",
+      "origins": "{{count}} 個網站",
+      "stage": "媒體區域",
+      "sidePanel": "側邊面板",
+      "relay": "中繼資料",
+      "appMenu": "應用程式選單"
+    }
+  },
+  "update": {
+    "wantsNew_other": "此更新想要與 {{count}} 個新網站通訊。",
+    "staysOn": "在你決定之前，{{plugin}} 會維持在 {{version}}。",
+    "banner_other": "有 {{count}} 個更新等待你處理。新增權限或網站的更新絕不會自動安裝。",
+    "noOther": "其他權限沒有變更。",
+    "whatsNew": "{{version}} 的新功能",
+    "skipKeeps": "略過此版本會讓 {{version}} 繼續運作。",
+    "skip": "略過此版本",
+    "allow": "允許並更新"
+  }
+}

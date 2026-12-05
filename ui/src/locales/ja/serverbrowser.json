@@ -1,0 +1,48 @@
+{
+  "title": "公開サーバー",
+  "loading": "リストを読み込み中…",
+  "subtitle": "このページを開いたため読み込みました · {{total}}件中{{shown}}件を表示",
+  "search": "名前、アドレス、国で検索",
+  "refresh": "更新",
+  "retry": "再試行",
+  "loadFailed": "公開サーバーリストを読み込めませんでした。インターネット接続を確認して、もう一度お試しください。",
+  "noMatch": "検索条件とフィルターに一致するサーバーはありません。",
+  "saveFailed": "サーバーを追加できませんでした。もう一度お試しください。",
+  "filters": {
+    "label": "フィルター",
+    "country": "国",
+    "anyCountry": "すべての国",
+    "ping": "Ping",
+    "anyPing": "すべてのPing",
+    "pingBelow": "{{ms}} ms未満",
+    "hideEmpty": "空のサーバーを非表示",
+    "hideFull": "満員のサーバーを非表示"
+  },
+  "sortedBy": "並べ替え：{{column}}",
+  "columns": {
+    "name": "名前",
+    "country": "国",
+    "ping": "Ping",
+    "users": "ユーザー",
+    "actions": "操作"
+  },
+  "badge": {
+    "empty": "空き",
+    "full": "満員"
+  },
+  "users": "{{users}} / {{max}}",
+  "unknown": "まだ不明",
+  "measuring": "測定中",
+  "noAnswer": "応答なし",
+  "ms": "{{ms}} ms",
+  "connect": "接続",
+  "connectTo": "{{server}}に接続",
+  "favourite": "お気に入り",
+  "favouriteServer": "{{server}}を自分のサーバーに追加",
+  "saved": "保存済み",
+  "savedAs": "{{server}}は自分のサーバーにあります",
+  "announce": {
+    "saved": "{{server}}を自分のサーバーに追加しました"
+  },
+  "note": "Pingを送るのは表示中の行だけで、数件ずつ行います。接続するまで、サーバーにそれ以外の情報は送信されません。"
+}

@@ -4522,6 +4522,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       mumblePlugins.setPermission(id, permission, on);
       return Promise.resolve(null);
     },
+    mumblePluginsKeyEvent: () => Promise.resolve(null),
     mumblePluginsCancel: (token) => {
       mumblePlugins.cancel(token);
       return Promise.resolve(null);
@@ -4577,6 +4578,8 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     audioDevices: () => Promise.resolve(DEVICES),
     bitrateMax: () => Promise.resolve<number | null>(null),
     systemEchoReferenceStatus: () => Promise.resolve(echoReferenceStatus()),
+    systemEchoReferenceRequestPermission: () => Promise.resolve(null),
+    systemEchoReferenceOpenPermissionSettings: () => Promise.resolve(null),
     latencyEstimate: () =>
       Promise.resolve(mockLatencyEstimate(activeAudio?.profile.lowLatency ?? settings.lowLatency)),
     channelAudioProfiles: (serverId) => {

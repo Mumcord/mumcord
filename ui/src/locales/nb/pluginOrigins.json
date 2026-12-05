@@ -1,0 +1,59 @@
+{
+  "title": "Kommuniser med disse nettstedene",
+  "intro": "{{plugin}} og siden til tillegget kan bare sende og motta data med:",
+  "introUpdate": "{{plugin}} og siden til tillegget kan da nå:",
+  "privacy": "Disse nettstedene kan se IP-adressen din og alt {{plugin}} sender dem.",
+  "includesNames": "Dette kan inkludere navn på personer i kanalen din.",
+  "listLabel": "Nettsteder",
+  "changesLabel": "Endringer",
+  "new": "Ny",
+  "changed": "Endret",
+  "notOwnDomain": "Ett av dem er ikke på tilleggets eget domene.",
+  "details": {
+    "title": "Nettsteder det kommuniserer med",
+    "text": "{{plugin}} og siden til tillegget kan bare nå disse. Du godkjente dem {{date}}; en oppdatering som legger til et nettsted, venter på godkjenningen din.",
+    "lastRequest": "Siste forespørsel",
+    "requestsToday": "Forespørsler i dag",
+    "requestsTodayValue": "{{count}} (blokkert: {{blocked}})",
+    "none": "Ingen ennå",
+    "wherePlace": "Hvor det vises",
+    "places": {
+      "stage": "Medieområde",
+      "side-panel": "Sidepanel",
+      "dialog": "Dialogboks",
+      "panel": "Tilleggslinje",
+      "appMenu": "Apper-meny · {{count}} elementer",
+      "chat": "Chatkort"
+    },
+    "ownCode": "Egen kode",
+    "sealedPage": "Forseglet side",
+    "sealedPageText": "{{entry}} · {{size}} · ingen tilgang til Mumcord, filer, mikrofon, kamera eller utklippstavle",
+    "sealedPageTextNoSize": "{{entry}} · ingen tilgang til Mumcord, filer, mikrofon, kamera eller utklippstavle",
+    "relayAsks": "Ber om å bruke det · du bestemmer når du installerer",
+    "securityTitle": "Sikkerhet",
+    "relayData": "Relédata",
+    "relayOff": "Av ·",
+    "relayOn": "På",
+    "turnOnInPermissions": "Slå på under tillatelser",
+    "tags": {
+      "webview": "Eget webinnhold",
+      "origins": "{{count}} nettsteder",
+      "stage": "Medieområde",
+      "sidePanel": "Sidepanel",
+      "relay": "Relédata",
+      "appMenu": "Apper-meny"
+    }
+  },
+  "update": {
+    "wantsNew_one": "Denne oppdateringen vil kommunisere med {{count}} nytt nettsted.",
+    "wantsNew_other": "Denne oppdateringen vil kommunisere med {{count}} nye nettsteder.",
+    "staysOn": "{{plugin}} blir værende på {{version}} til du bestemmer deg.",
+    "banner_one": "{{count}} oppdatering venter på deg. Oppdateringer som legger til tillatelser eller nettsteder, installeres aldri automatisk.",
+    "banner_other": "{{count}} oppdateringer venter på deg. Oppdateringer som legger til tillatelser eller nettsteder, installeres aldri automatisk.",
+    "noOther": "Ingen andre tillatelser endres.",
+    "whatsNew": "Nytt i {{version}}",
+    "skipKeeps": "Hvis du hopper over, fortsetter {{version}} å virke.",
+    "skip": "Hopp over denne versjonen",
+    "allow": "Tillat og oppdater"
+  }
+}

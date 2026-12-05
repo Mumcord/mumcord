@@ -1,0 +1,35 @@
+{
+  "hint": "Hlaðið inn óþjappaðri viðbótarmöppu til að prófa hana. Þróunarviðbætur eru ekki undirritaðar, eru aldrei opinberar og geta ekki fengið net.http, secrets eða ui.webview. Þær eru fjarlægðar þegar slökkt er á þróunarham.",
+  "load": "Hlaða inn viðbótarmöppu…",
+  "pickFolder": "Veldu viðbótarmöppuna",
+  "empty": "Engin þróunarviðbót er hlaðin.",
+  "listLabel": "Þróunarviðbætur",
+  "label": "Þróunarviðbót",
+  "status": {
+    "running": "Í keyrslu",
+    "off": "Af",
+    "backingOff": "Endurræsist eftir hrun",
+    "autoOff": "Slökkt eftir endurtekin hrun",
+    "allOff": "Slökkt er á öllum viðbótum",
+    "noPlugins": "Slökkt er á viðbótum í þessari lotu",
+    "notLoaded": "Ekki tókst að hlaða"
+  },
+  "showLog": "Sýna atvikaskrá {{name}}",
+  "reload": "Endurhlaða {{name}}",
+  "unload": "Fjarlægja {{name}} úr minni",
+  "logLabel": "Atvikaskrá {{name}}",
+  "logTitle": "Atvikaskrá {{name}}",
+  "logEmpty": "Engar línur í atvikaskrá enn.",
+  "level": {
+    "debug": "Villuleit",
+    "info": "Upplýsingar",
+    "warn": "Viðvörun",
+    "error": "Villa"
+  },
+  "errors": {
+    "load": "Ekki tókst að hlaða viðbótarmöppunni.",
+    "reload": "Ekki tókst að endurhlaða viðbótinni.",
+    "unload": "Ekki tókst að fjarlægja viðbótina úr minni.",
+    "log": "Ekki tókst að lesa atvikaskrána."
+  }
+}

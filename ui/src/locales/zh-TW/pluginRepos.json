@@ -1,0 +1,55 @@
+{
+  "intro": "套件庫是由其他人經營的額外外掛程式清單。Mumcord 不會審查其中的外掛程式。只新增你信任的套件庫。",
+  "add": {
+    "button": "新增套件庫",
+    "title": "新增套件庫",
+    "address": "套件庫位址",
+    "expectedKey": "預期的金鑰（選用）",
+    "expectedKeyHint": "如果擁有者給了你金鑰，請貼在這裡。套件庫就必須使用完全相同的金鑰。",
+    "check": "檢查套件庫",
+    "found": "檢查結果",
+    "confirm": "新增套件庫",
+    "subtitle": "只新增你信任的人提供的套件庫。",
+    "signatureValid": "簽章有效",
+    "contactLine": "聯絡方式：{{contact}}",
+    "pluginsLine": "外掛程式：{{number}}",
+    "signingKey": "簽署金鑰",
+    "warningTitle": "非官方套件庫",
+    "warningBody": "Mumcord 不會審查這些外掛程式。系統會記住這個金鑰：如果金鑰變更，套件庫會暫停，直到你檢查為止。瀏覽套件庫會讓其主機看到你的 IP 位址。絕不會從中取得使用官方名稱的外掛程式。"
+  },
+  "limit": "你最多可以新增 {{max}} 個套件庫。",
+  "limitReached": "已達 {{max}} 個套件庫的上限。",
+  "empty": "尚未新增套件庫。",
+  "listLabel": "已新增的套件庫",
+  "loadFailed": "無法載入套件庫。",
+  "status": { "keyChanged": "金鑰已變更，已暫停" },
+  "fingerprintLine": "金鑰指紋：{{fingerprint}}",
+  "neverChecked": "尚未檢查",
+  "lastChecked": "上次檢查：{{when}}",
+  "installedCount": "已安裝的外掛程式：{{number}}",
+  "toggle": "使用 {{name}}",
+  "remove": {
+    "button": "移除",
+    "label": "移除 {{name}}",
+    "title": "要移除 {{name}} 嗎？",
+    "message": "套件庫會被移除，其外掛程式也會關閉。它們會連同資料保留安裝，但不會再收到更新。",
+    "confirm": "移除"
+  },
+  "keyChange": {
+    "title": "{{name}} 變更了金鑰",
+    "message": "此套件庫現在使用不同的金鑰簽署其外掛程式清單。在你決定之前會保持暫停。只有在擁有者告訴你這項變更時，才信任新金鑰。",
+    "oldKey": "你之前信任的金鑰",
+    "newKey": "新金鑰",
+    "keepPaused": "保持暫停",
+    "trust": "信任新金鑰",
+    "review": "檢查金鑰變更"
+  },
+  "mirror": {
+    "title": "進階",
+    "label": "官方外掛程式清單的鏡像站（選用）",
+    "hint": "只有在你取得鏡像站位址時才變更此設定。鏡像站必須提供相同的已簽署檔案；Mumcord 仍會檢查每個簽章。",
+    "save": "儲存",
+    "reset": "使用預設值"
+  },
+  "official": { "name": "Mumcord 官方外掛程式", "alwaysOn": "永遠開啟" }
+}

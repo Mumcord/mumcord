@@ -10,8 +10,8 @@ const codes = (query: string) => filterOptions(LANGUAGE_OPTIONS, query).map((o) 
 
 describe("language filter", () => {
   it("shows every language under its own name for an empty search", () => {
-    expect(codes("")).toHaveLength(27);
-    expect(codes("  ")).toHaveLength(27);
+    expect(codes("")).toHaveLength(37);
+    expect(codes("  ")).toHaveLength(37);
     expect(LANGUAGE_OPTIONS.find((o) => o.value === "el")?.label).toBe("Ελληνικά");
   });
 
@@ -23,6 +23,26 @@ describe("language filter", () => {
     expect(codes("greek")).toEqual(["el"]);
     expect(codes("हिन्दी")).toEqual(["hi"]);
     expect(codes("hindi")).toEqual(["hi"]);
+    expect(codes("türkçe")).toEqual(["tr"]);
+    expect(codes("turkish")).toEqual(["tr"]);
+    expect(codes("укра")).toEqual(["uk"]);
+    expect(codes("ukrainian")).toEqual(["uk"]);
+    expect(codes("norsk")).toEqual(["nb"]);
+    expect(codes("norwegian")).toEqual(["nb"]);
+    expect(codes("íslenska")).toEqual(["is"]);
+    expect(codes("icelandic")).toEqual(["is"]);
+    expect(codes("српски")).toEqual(["sr"]);
+    expect(codes("serbian")).toEqual(["sr"]);
+    expect(codes("bosanski")).toEqual(["bs"]);
+    expect(codes("bosnian")).toEqual(["bs"]);
+    expect(codes("日本語")).toEqual(["ja"]);
+    expect(codes("japanese")).toEqual(["ja"]);
+    expect(codes("한국어")).toEqual(["ko"]);
+    expect(codes("korean")).toEqual(["ko"]);
+    expect(codes("台灣")).toEqual(["zh-TW"]);
+    expect(codes("taiwan")).toEqual(["zh-TW"]);
+    expect(codes("香港")).toEqual(["zh-HK"]);
+    expect(codes("hong kong")).toEqual(["zh-HK"]);
     // Gaeilge starts with "ga"; Hungarian, Klingon (tlhIngan) and Bulgarian only contain it.
     expect(codes("ga")).toEqual(["ga", "hu", "tlh", "bg"]);
   });
@@ -61,7 +81,7 @@ describe("LanguagePicker", () => {
     fireEvent.keyDown(field, { key: "ArrowDown" });
     expect(field).toHaveAttribute("aria-expanded", "true");
     const options = screen.getAllByRole("option");
-    expect(options).toHaveLength(28);
+    expect(options).toHaveLength(38);
     expect(options[0]).toHaveTextContent("Follow system");
     expect(screen.getByRole("option", { name: "Français" })).toHaveAttribute(
       "aria-selected",
@@ -86,7 +106,7 @@ describe("LanguagePicker", () => {
     const { field, onChange } = renderPicker("bg");
     fireEvent.keyDown(field, { key: "ArrowDown" });
     fireEvent.keyDown(field, { key: "ArrowUp" });
-    expect(field).toHaveAttribute("aria-activedescendant", screen.getAllByRole("option")[24]?.id);
+    expect(field).toHaveAttribute("aria-activedescendant", screen.getAllByRole("option")[28]?.id);
     fireEvent.keyDown(field, { key: "Home" });
     fireEvent.keyDown(field, { key: "Enter" });
     expect(onChange).toHaveBeenCalledWith(null);

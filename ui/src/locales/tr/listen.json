@@ -1,0 +1,53 @@
+{
+  "menu": {
+    "listen": "Kanalı dinle",
+    "listenHint": "Katılmadan sesleri duy",
+    "stop": "Dinlemeyi durdur",
+    "stopHint": "Bu kanalı duyuyorsun",
+    "denied": "Sunucu bu kanalı dinlemene izin vermiyor",
+    "tooOld": "Daha yeni bir sunucu gerekiyor"
+  },
+  "header": {
+    "listen": "Dinle",
+    "listening": "Dinleniyor"
+  },
+  "pill": {
+    "label": "Dinleniyor: {{channel}}, ses düzeyi yüzde {{percent}}, ses düzeyini aç",
+    "labelMuted": "Dinleniyor: {{channel}}, susturuldu, ses düzeyini aç",
+    "paused": "Duraklatıldı – bu sunucuda ses etkin değil"
+  },
+  "volume": {
+    "title": "Ses düzeyi",
+    "menuTitle": "Dinleme ses düzeyi",
+    "label": "Dinleme ses düzeyi: {{channel}}",
+    "value": "%{{percent}}",
+    "valueText": "yüzde {{percent}}",
+    "muted": "Susturuldu"
+  },
+  "lower": {
+    "label": "Kanalımda konuşulurken kıs",
+    "hint": "{{own}} kanalında biri konuşurken %{{percent}} düzeyine iner, sonra yavaşça geri gelir.",
+    "hintNoVoice": "Ses kanalında biri konuşurken %{{percent}} düzeyine iner, sonra yavaşça geri gelir."
+  },
+  "popover": {
+    "title": "Dinleniyor: {{channel}}",
+    "body": "Bu kanalı duyuyorsun. Sesin {{own}} kanalında kalır.",
+    "bodyNoVoice": "Bu kanalı duyuyorsun. Sesin bu kanala gönderilmez.",
+    "visible": "Oradakiler dinlediğini görebilir.",
+    "stop": "Dinlemeyi durdur"
+  },
+  "toast": {
+    "failedTitle": "Dinlenemiyor: {{channel}}",
+    "denied": "Sunucu bu kanalı dinlemene izin vermiyor.",
+    "limitTitle": "Dinleme sınırına ulaşıldı",
+    "limit": "Bu sunucuda daha fazla kanal dinleyemezsin. Önce başka bir kanalı dinlemeyi durdur.",
+    "tooOld": "Bu sunucu kanal dinlemek için çok eski (1.4 veya daha yeni bir sürüm gerekiyor).",
+    "notConnected": "Sunucuya bağlı değilsin.",
+    "generic": "Bu kanalı dinleme işe yaramadı. Lütfen tekrar dene.",
+    "endedTitle": "Dinleme durduruldu: {{channel}}",
+    "ended": "Kanal kaldırıldı ya da sunucu artık onu dinlemene izin vermiyor.",
+    "restoreTitle": "Dinleme sürdürülmedi",
+    "restore_one": "{{count}} kanalı dinlemeye devam edilemedi.",
+    "restore_other": "{{count}} kanalı dinlemeye devam edilemedi."
+  }
+}

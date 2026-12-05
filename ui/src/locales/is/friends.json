@@ -1,0 +1,18 @@
+{
+  "title": "Vinir",
+  "item": "{{name}}, {{status}}",
+  "online": "Á netinu",
+  "onlineIn": "Á netinu í {{channel}}",
+  "onlineOnServer": "Á netinu á {{server}}",
+  "inChannelOnServer": "Í {{channel}} · {{server}}",
+  "offline": "Ekki á netinu",
+  "lastSeen": "Ekki á netinu, síðast séð {{when}}",
+  "friend": "Vinur",
+  "friendHint": "Sýnir hvenær viðkomandi er á netinu og geymir einkaspjallið ykkar.",
+  "noCertificate": "Fólk án skilríkis getur ekki verið vinir, því Mumcord gæti ekki þekkt það aftur.",
+  "add": "Bæta við vini",
+  "remove": "Fjarlægja vin",
+  "failed": "Ekki tókst að breyta vininum. Reyndu aftur.",
+  "join": "Ganga í",
+  "joinFriend": "Ganga í rás {{name}}"
+}

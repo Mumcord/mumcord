@@ -1,0 +1,21 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, özel: {{text}}",
+  "sentImage": "{{name}} bir resim gönderdi.",
+  "sentFile": "{{name}} bir dosya gönderdi.",
+  "image": "resim",
+  "link": "bağlantı",
+  "andMore": "… ve dahası.",
+  "test": "Mumcord mesajları böyle sesli okur.",
+  "joined": "{{name}} katıldı.",
+  "left": "{{name}} ayrıldı.",
+  "burst": "Birkaç kişi katıldı veya ayrıldı.",
+  "screenShare": "{{name}} bir ekran paylaşımı başlattı.",
+  "watchParty": "{{name}} birlikte izleme başlattı.",
+  "serverMessage": "Sunucu mesajı: {{text}}",
+  "moved": "Şu kanala taşındın: {{channel}}.",
+  "kicked": "Şu sunucudan atıldın: {{server}}.",
+  "banned": "Şu sunucudan yasaklandın: {{server}}.",
+  "connectionLost": "Sunucu bağlantısı koptu: {{server}}.",
+  "connectionBack": "Sunucuya yeniden bağlanıldı: {{server}}."
+}

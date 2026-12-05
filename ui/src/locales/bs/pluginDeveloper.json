@@ -1,0 +1,35 @@
+{
+  "hint": "Učitaj neraspakovanu mapu dodatka da ga testiraš. Programerski dodaci nisu potpisani, nikada nisu zvanični i ne mogu dobiti net.http, secrets ni ui.webview. Uklanjaju se kada se isključi programerski način rada.",
+  "load": "Učitaj mapu dodatka…",
+  "pickFolder": "Izaberi mapu dodatka",
+  "empty": "Nijedan programerski dodatak nije učitan.",
+  "listLabel": "Programerski dodaci",
+  "label": "Programerski dodatak",
+  "status": {
+    "running": "Radi",
+    "off": "Isključen",
+    "backingOff": "Ponovno pokretanje nakon rušenja",
+    "autoOff": "Isključen nakon ponovljenih rušenja",
+    "allOff": "Svi dodaci su isključeni",
+    "noPlugins": "Dodaci su isključeni za ovu sesiju",
+    "notLoaded": "Nije se mogao učitati"
+  },
+  "showLog": "Prikaži zapisnik za {{name}}",
+  "reload": "Ponovo učitaj {{name}}",
+  "unload": "Ukloni {{name}}",
+  "logLabel": "Zapisnik za {{name}}",
+  "logTitle": "Zapisnik za {{name}}",
+  "logEmpty": "Još nema redova u zapisniku.",
+  "level": {
+    "debug": "Otklanjanje grešaka",
+    "info": "Informacije",
+    "warn": "Upozorenje",
+    "error": "Greška"
+  },
+  "errors": {
+    "load": "Mapa dodatka se nije mogla učitati.",
+    "reload": "Dodatak se nije mogao ponovo učitati.",
+    "unload": "Dodatak se nije mogao ukloniti.",
+    "log": "Zapisnik se nije mogao pročitati."
+  }
+}

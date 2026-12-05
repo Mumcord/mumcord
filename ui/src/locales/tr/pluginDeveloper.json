@@ -1,0 +1,35 @@
+{
+  "hint": "Test etmek için paketlenmemiş bir eklenti klasörü yükle. Geliştirici eklentileri imzalı değildir, asla resmî değildir ve net.http, secrets veya ui.webview alamaz. Geliştirici modu kapatıldığında kaldırılırlar.",
+  "load": "Eklenti klasörü yükle…",
+  "pickFolder": "Eklenti klasörünü seç",
+  "empty": "Yüklü geliştirici eklentisi yok.",
+  "listLabel": "Geliştirici eklentileri",
+  "label": "Geliştirici eklentisi",
+  "status": {
+    "running": "Çalışıyor",
+    "off": "Kapalı",
+    "backingOff": "Bir çökmeden sonra yeniden başlatılıyor",
+    "autoOff": "Tekrarlanan çökmelerden sonra kapatıldı",
+    "allOff": "Tüm eklentiler kapalı",
+    "noPlugins": "Eklentiler bu oturum için kapalı",
+    "notLoaded": "Yüklenemedi"
+  },
+  "showLog": "Günlüğü göster: {{name}}",
+  "reload": "Yeniden yükle: {{name}}",
+  "unload": "Kaldır: {{name}}",
+  "logLabel": "Günlük: {{name}}",
+  "logTitle": "Günlük: {{name}}",
+  "logEmpty": "Henüz günlük satırı yok.",
+  "level": {
+    "debug": "Hata ayıklama",
+    "info": "Bilgi",
+    "warn": "Uyarı",
+    "error": "Hata"
+  },
+  "errors": {
+    "load": "Eklenti klasörü yüklenemedi.",
+    "reload": "Eklenti yeniden yüklenemedi.",
+    "unload": "Eklenti kaldırılamadı.",
+    "log": "Günlük okunamadı."
+  }
+}

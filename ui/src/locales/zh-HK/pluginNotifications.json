@@ -1,0 +1,34 @@
+{
+  "type": "插件",
+  "autoOff": {
+    "title": "已關閉 {{name}}",
+    "body": "多次當機後已關閉",
+    "open": "在「插件」中顯示"
+  },
+  "pictureRefused": {
+    "title": "{{name}} 無法使用此圖片",
+    "body": "無法使用此圖片。請使用不超過 10 MB 的 PNG、JPEG 或 WebP 檔案。"
+  },
+  "update": {
+    "title": "{{name}} 有更新",
+    "body": "版本 {{version}} 已在「更新」分頁中等候",
+    "open": "顯示更新"
+  },
+  "suggestion": {
+    "title": "此伺服器使用 {{name}}",
+    "noReason": "由伺服器建議",
+    "install": "安裝…",
+    "installLabel": "安裝 {{name}}",
+    "addRepositoryLabel": "為 {{name}} 加入存放庫",
+    "details": "查看詳情",
+    "detailsLabel": "{{name}} 的詳情",
+    "notNow": "暫時不要",
+    "notNowLabel": "暫時隱藏 {{name}}",
+    "dontAsk": "不要再為此伺服器詢問",
+    "recommended": "推薦",
+    "official": "官方",
+    "unofficial": "非官方 · {{host}}",
+    "footer": "建議永遠不會自行安裝任何東西。伺服器不會得知你安裝了甚麼。"
+  },
+  "failed": "操作未能完成。請再試一次。"
+}

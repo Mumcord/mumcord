@@ -1,0 +1,23 @@
+{
+  "title": "Eklentiler",
+  "heading": "Mumcord eklentileri",
+  "tabsLabel": "Eklenti bölümleri",
+  "tabs": {
+    "installed": "Yüklü",
+    "browse": "Göz at",
+    "updates": "Güncellemeler",
+    "repositories": "Depolar",
+    "developer": "Geliştirici"
+  },
+  "turnOffAll": "Tüm eklentileri kapat",
+  "allOff": "Tüm eklentiler kapalı. Sen yeniden açana kadar, yeniden başlatmadan sonra da kapalı kalırlar.",
+  "noPlugins": "Eklentiler bu oturum için kapalı (--no-plugins ile başlatıldı).",
+  "loadFailed": "Eklentiler yüklenemedi.",
+  "palette": {
+    "label": "Komut paleti",
+    "placeholder": "Bir komut yaz",
+    "empty": "Eşleşen komut yok",
+    "openPlugins": "Eklentiler",
+    "turnOffAll": "Tüm eklentileri kapat"
+  }
+}

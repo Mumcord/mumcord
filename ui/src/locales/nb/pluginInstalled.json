@@ -1,0 +1,135 @@
+{
+  "listLabel": "Installerte tillegg",
+  "empty": "Ingen tillegg ennå.",
+  "browse": "Bla gjennom tillegg",
+  "enable": "{{name}} på",
+  "labels": {
+    "official": "Offisielt",
+    "unofficial": "Uoffisielt · {{repository}}",
+    "unofficialUnknown": "Uoffisielt",
+    "developer": "Utviklertillegg",
+    "autoOff": "Slått av etter gjentatte krasj",
+    "backingOff": "Starter på nytt etter et krasj",
+    "notLoaded": "Kunne ikke lastes inn",
+    "revoked": "Slått av av Mumcord: {{reason}}",
+    "revocationWarning": "Advarsel fra Mumcord: {{reason}}",
+    "tampered": "Filer i dette tillegget er endret",
+    "permission": "Slått av fordi en påkrevd tillatelse er av"
+  },
+  "details": {
+    "open": "Detaljer om {{name}}",
+    "permissions": "Tillatelser",
+    "visibility": "Hvem kan se aktiviteten til dette tillegget",
+    "visibilityOptions": {
+      "everyone": "Alle",
+      "friends": "Bare venner",
+      "nobody": "Ingen"
+    },
+    "notifications": "Varsler",
+    "pin": "Lås versjon {{version}} (ingen automatiske oppdateringer)",
+    "settings": "Tilleggsinnstillinger",
+    "diagnostics": "Diagnostikk",
+    "export": "Eksporter data",
+    "reset": "Tilbakestill data",
+    "remove": "Fjern",
+    "commandTaken": "/{{command}}: Kommandoen brukes allerede av {{plugin}}"
+  },
+  "badge": {
+    "label": "Merke som vises ved navn",
+    "none": "Ingen"
+  },
+  "diagnostics": {
+    "loading": "Laster inn diagnostikk …",
+    "failed": "Diagnostikken kunne ikke lastes inn.",
+    "unknown": "Ikke tilgjengelig",
+    "ms": "{{value}} ms",
+    "cpuTime": "CPU-tid",
+    "memory": "Minne",
+    "peakMemory": "Høyeste minnebruk",
+    "droppedEvents": "Forkastede hendelser",
+    "droppedMessages": "Forkastede meldinger",
+    "restarts": "Omstarter",
+    "messagesSent": "Sendte meldinger",
+    "messagesReceived": "Mottatte meldinger",
+    "messagesRateLimited": "Meldinger holdt tilbake av hastighetsgrensen",
+    "messagesExpired": "Meldinger som utløp",
+    "incomingRateDropped": "Innkommende meldinger forkastet av hastighetsgrensen",
+    "incomingInvalid": "Ugyldige innkommende meldinger",
+    "uiFreezes": "Ganger Mumcord frøs mens webinnholdet var åpent",
+    "refusedAppMenuLabel": "Dette tillegget ble avvist: en etikett i Apper-menyen er lik en av Mumcords egne eller begynner med «Mumcord».",
+    "fieldWithoutPermission": "Dette tillegget ble avvist: det bruker «{{field}}» uten tillatelsen «{{permission}}».",
+    "webDisabled": "Webinnholdet er slått av fordi Mumcord sluttet å svare mens det var åpent.",
+    "reenableWeb": "Slå på webinnhold",
+    "reenableFailed": "Webinnholdet kunne ikke slås på.",
+    "log": "Logg",
+    "logEmpty": "Loggen er tom.",
+    "level": {
+      "debug": "Feilsøking",
+      "info": "Info",
+      "warn": "Advarsel",
+      "error": "Feil"
+    }
+  },
+  "export": {
+    "title": "Eksporter dataene til {{name}}",
+    "filter": "JSON-fil",
+    "done": "Dataene er eksportert."
+  },
+  "reset": {
+    "title": "Tilbakestille dataene til {{name}}?",
+    "message": "Alt dette tillegget har lagret, slettes. Dette kan ikke angres.",
+    "confirm": "Tilbakestill data",
+    "done": "Dataene er tilbakestilt."
+  },
+  "remove": {
+    "title": "Fjerne {{name}}?",
+    "deleteData": "Slett også dataene",
+    "hint": "Beholdte data slettes etter 30 dager. Installer på nytt før det for å få dem tilbake.",
+    "confirm": "Fjern"
+  },
+  "errors": {
+    "enable": "Tillegget kunne ikke slås av eller på.",
+    "permissions": "Tillatelsen kunne ikke endres.",
+    "visibility": "Synligheten kunne ikke endres.",
+    "notifications": "Varslene kunne ikke endres.",
+    "pin": "Versjonen kunne ikke låses.",
+    "export": "Dataene kunne ikke eksporteres.",
+    "reset": "Dataene kunne ikke tilbakestilles.",
+    "remove": "Tillegget kunne ikke fjernes.",
+    "badge": "Merket kunne ikke endres.",
+    "update": "Tillegget kunne ikke oppdateres."
+  },
+  "update": {
+    "hint": "Oppdatering {{version}}",
+    "button": "Oppdater"
+  },
+  "visibilityChip": "Kommuniserer med andre Mumcord-brukere · {{visibility}}",
+  "chips": {
+    "label": "Tillatelser det bruker",
+    "uiPanel": "Panel",
+    "uiMemberBadge": "Medlemsmerke",
+    "uiProfileCard": "Profilkort",
+    "uiChatCard": "Chatkort",
+    "uiUserMenu": "Brukermeny",
+    "uiDialog": "Eget vindu",
+    "uiWebview": "Webinnhold",
+    "eventsSelf": "Din status",
+    "eventsVoice": "Taleaktivitet",
+    "eventsPresence": "Inn og ut",
+    "eventsChatActivity": "Chataktivitet",
+    "notify": "Varsler",
+    "randomBytes": "Tilfeldige tall",
+    "commands": "Kommandoer",
+    "chatSend": "Skriver i chatten",
+    "chatSupersedes": "Erstatter teksten sin",
+    "chatTriggers": "Utløserord",
+    "chatPatterns": "Chatmønstre",
+    "netHttp": "Internettilgang",
+    "secrets": "Nøkkelring"
+  },
+  "offerBadge": "Nye tillatelser",
+  "refused": {
+    "title": "Avviste tillegg",
+    "when": "Avvist {{time}}"
+  }
+}

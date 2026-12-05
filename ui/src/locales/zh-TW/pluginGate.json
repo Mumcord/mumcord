@@ -1,0 +1,41 @@
+{
+  "installTitle": "要安裝 {{plugin}} 嗎？",
+  "updateTitle": "要將 {{plugin}} 更新至 {{version}} 嗎？",
+  "asks": "{{plugin}} 要求以下權限。選用權限可以現在或之後關閉。",
+  "asksShort": "此外掛程式要求：",
+  "scoreCountsOptional": "評分會計入外掛程式可能要求的所有權限，包括選用權限。",
+  "required": "必要",
+  "optional": "選用",
+  "runsCode": "執行由 {{author}} 撰寫的程式碼。Mumcord 未審查過它。",
+  "sealedFrame": "它看不到 Mumcord、你的檔案、麥克風、攝影機或剪貼簿。只會顯示在：{{places}}。",
+  "ownCodeAndWebsites": "此外掛程式附帶自己的程式碼，並會與網站通訊。",
+  "trustRepository": "{{repository}} 是你新增的套件庫。只有在你信任他們時才安裝。",
+  "understand": "我了解",
+  "trustAuthor": "我了解風險，並信任 {{plugin}} 的作者",
+  "understandUpdate": "我了解風險提高了，但仍然信任作者",
+  "changeLater": "之後可在「設定 → 外掛程式」中變更。",
+  "cancel": "取消",
+  "notNow": "現在不要",
+  "install": "安裝",
+  "installAnyway": "仍要安裝",
+  "updateAnyway": "仍要更新",
+  "highRiskTitle": "這是高風險外掛程式",
+  "highRiskText": "它可以開啟自己的網頁，並與 {{count}} 個你無法檢查的網站通訊。Mumcord 看不到那些網站傳送給外掛程式的內容，也看不到外掛程式傳送給它們的內容。它的發布者對這台電腦來說是新的。只有在你認識並信任作者時才安裝。",
+  "highRiskWouldBecome": "此更新會讓外掛程式變成高風險",
+  "highRiskNotAutomatic": "它不會自動安裝。維持在 {{version}} 可保留目前的評分；你可以在「已安裝」中固定版本。",
+  "sameAuthorKey": "相同的作者金鑰",
+  "places": {
+    "stage": "媒體區域",
+    "side-panel": "側邊面板",
+    "dialog": "對話方塊",
+    "panel": "外掛程式列"
+  },
+  "highRiskParts": {
+    "webPagesAndWebsites_other": "它可以開啟自己的網頁，並與 {{count}} 個你無法檢查的網站通訊。",
+    "websites_other": "它可以與 {{count}} 個你無法檢查的網站通訊。",
+    "webPages": "它可以開啟自己的網頁。",
+    "cantSee": "Mumcord 看不到那些網站傳送給外掛程式的內容，也看不到外掛程式傳送給它們的內容。",
+    "newAuthor": "它的發布者對這台電腦來說是新的。",
+    "trust": "只有在你認識並信任作者時才安裝。"
+  }
+}

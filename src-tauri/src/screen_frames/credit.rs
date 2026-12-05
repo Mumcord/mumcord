@@ -1,6 +1,7 @@
-//! FreeBSD's raw pictures need explicit webview credit: Tauri's channel cache itself
-//! is unbounded. Allow two messages to overlap IPC latency, retaining only the newest
-//! waiting decoded picture. The webview discards a late older conversion by its token.
+//! Raw pictures need explicit webview credit: Tauri's channel cache itself is unbounded, and a
+//! webview that took pictures slower than the decoder made them let it grow to gigabytes (#995).
+//! Allow two messages to overlap IPC latency, retaining only the newest waiting decoded picture.
+//! The webview discards a late older conversion by its token.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};

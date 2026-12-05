@@ -65,8 +65,9 @@ struct Labels {
     camera_on: String,
     turn_off_camera: String,
 }
-const LOCALES: [(&str, &str); 27] = [
+const LOCALES: [(&str, &str); 37] = [
     ("bg", include_str!("../../ui/src/locales/bg/tray.json")),
+    ("bs", include_str!("../../ui/src/locales/bs/tray.json")),
     ("cs", include_str!("../../ui/src/locales/cs/tray.json")),
     ("da", include_str!("../../ui/src/locales/da/tray.json")),
     ("de", include_str!("../../ui/src/locales/de/tray.json")),
@@ -80,19 +81,34 @@ const LOCALES: [(&str, &str); 27] = [
     ("hi", include_str!("../../ui/src/locales/hi/tray.json")),
     ("hr", include_str!("../../ui/src/locales/hr/tray.json")),
     ("hu", include_str!("../../ui/src/locales/hu/tray.json")),
+    ("is", include_str!("../../ui/src/locales/is/tray.json")),
     ("it", include_str!("../../ui/src/locales/it/tray.json")),
+    ("ja", include_str!("../../ui/src/locales/ja/tray.json")),
+    ("ko", include_str!("../../ui/src/locales/ko/tray.json")),
     ("lt", include_str!("../../ui/src/locales/lt/tray.json")),
     ("lv", include_str!("../../ui/src/locales/lv/tray.json")),
     ("mt", include_str!("../../ui/src/locales/mt/tray.json")),
+    ("nb", include_str!("../../ui/src/locales/nb/tray.json")),
     ("nl", include_str!("../../ui/src/locales/nl/tray.json")),
     ("pl", include_str!("../../ui/src/locales/pl/tray.json")),
     ("pt", include_str!("../../ui/src/locales/pt/tray.json")),
     ("ro", include_str!("../../ui/src/locales/ro/tray.json")),
     ("sk", include_str!("../../ui/src/locales/sk/tray.json")),
     ("sl", include_str!("../../ui/src/locales/sl/tray.json")),
+    ("sr", include_str!("../../ui/src/locales/sr/tray.json")),
     ("sv", include_str!("../../ui/src/locales/sv/tray.json")),
     ("tlh", include_str!("../../ui/src/locales/tlh/tray.json")),
+    ("tr", include_str!("../../ui/src/locales/tr/tray.json")),
+    ("uk", include_str!("../../ui/src/locales/uk/tray.json")),
     ("zh", include_str!("../../ui/src/locales/zh/tray.json")),
+    (
+        "zh-HK",
+        include_str!("../../ui/src/locales/zh-HK/tray.json"),
+    ),
+    (
+        "zh-TW",
+        include_str!("../../ui/src/locales/zh-TW/tray.json"),
+    ),
 ];
 
 fn labels_for(code: &str) -> Labels {
@@ -105,31 +121,47 @@ fn labels_for(code: &str) -> Labels {
 
 /// Picks the tray language: the app setting, else the system locale, else English.
 fn labels(setting: Option<&str>, system: Option<&str>) -> Labels {
-    // Only Simplified Chinese is bundled; a Traditional Chinese system locale gets English.
     // Klingon is only ever an explicit choice in the settings, never taken from the system.
-    let system =
-        system.filter(|locale| !is_traditional_chinese(locale) && language_code(locale) != "tlh");
-    let lang = setting.or(system).unwrap_or("en");
-    labels_for(&language_code(lang))
+    let system = system.map(system_language).filter(|code| code != "tlh");
+    let lang = setting.map(str::to_owned).or(system);
+    labels_for(lang.as_deref().unwrap_or("en"))
 }
 
-/// The language subtag in lower case: `de_AT.UTF-8` → `de`, `tlh` → `tlh`.
-fn language_code(locale: &str) -> String {
-    locale
-        .split(['_', '-', '.', '@'])
-        .next()
-        .unwrap_or_default()
-        .to_ascii_lowercase()
-}
+/// Traditional Chinese by region subtag: Hong Kong and Macau read the Hong Kong variant.
+const TRADITIONAL_CHINESE_REGIONS: [(&str, &str); 3] =
+    [("hk", "zh-HK"), ("mo", "zh-HK"), ("tw", "zh-TW")];
 
-/// `zh_TW`, `zh_HK`, `zh_MO` or a `Hant` script, as found in `LANG` (e.g. `zh_TW.UTF-8`).
-fn is_traditional_chinese(locale: &str) -> bool {
+/// System languages served by a bundled sibling: generic Norwegian (`no`) and Nynorsk (`nn`)
+/// readers get the Norwegian Bokmål translation rather than English.
+const ALIASES: [(&str, &str); 2] = [("nn", "nb"), ("no", "nb")];
+
+/// The bundled language code for a system locale such as `de_AT.UTF-8` → `de` or
+/// `sr_RS@latin` → `sr`. Chinese picks Simplified for `Hans` (also `zh_Hans_HK`), its region's
+/// Traditional variant (`zh_TW` → `zh-TW`, `zh_HK` and `zh_MO` → `zh-HK`), and Taiwanese
+/// Traditional for a bare `Hant` script.
+fn system_language(locale: &str) -> String {
     let locale = locale.to_ascii_lowercase();
     let tag = locale.split(['.', '@']).next().unwrap_or_default();
     let mut subtags = tag.split(['_', '-']);
-    subtags.next() == Some("zh")
-        && !tag.contains("hans")
-        && subtags.any(|subtag| ["hant", "tw", "hk", "mo"].contains(&subtag))
+    let base = subtags.next().unwrap_or_default();
+    if base != "zh" {
+        let alias = ALIASES.iter().find(|(from, _)| *from == base);
+        return alias.map_or(base, |(_, to)| to).to_owned();
+    }
+    let subtags: Vec<&str> = subtags.collect();
+    if subtags.contains(&"hans") {
+        return "zh".to_owned();
+    }
+    if let Some((_, code)) = TRADITIONAL_CHINESE_REGIONS
+        .iter()
+        .find(|(region, _)| subtags.contains(region))
+    {
+        return (*code).to_owned();
+    }
+    if subtags.contains(&"hant") {
+        return "zh-TW".to_owned();
+    }
+    "zh".to_owned()
 }
 
 impl Labels {
@@ -690,6 +722,24 @@ mod tests {
     }
 
     #[test]
+    fn tray_uses_turkish_from_the_setting_or_the_system() {
+        let turkish = labels(Some("tr"), None).quit;
+        assert_ne!(turkish, "Quit");
+        assert_eq!(labels(None, Some("tr_TR.UTF-8")).quit, turkish);
+        assert_eq!(labels(None, Some("tr")).quit, turkish);
+        assert_eq!(labels(Some("tr"), Some("de_DE.UTF-8")).quit, turkish);
+    }
+
+    #[test]
+    fn tray_uses_bosnian_from_the_setting_or_the_system() {
+        let bosnian = labels(Some("bs"), None).quit;
+        assert_ne!(bosnian, "Quit");
+        assert_eq!(labels(None, Some("bs_BA.UTF-8")).quit, bosnian);
+        assert_eq!(labels(None, Some("bs")).quit, bosnian);
+        assert_eq!(labels(Some("bs"), Some("de_DE.UTF-8")).quit, bosnian);
+    }
+
+    #[test]
     fn tray_uses_hindi_from_the_setting_or_the_system() {
         let hindi = labels(Some("hi"), None).quit;
         assert_ne!(hindi, "Quit");
@@ -699,13 +749,116 @@ mod tests {
     }
 
     #[test]
+    fn tray_uses_ukrainian_from_the_setting_or_the_system() {
+        let ukrainian = labels(Some("uk"), None).quit;
+        assert_ne!(ukrainian, "Quit");
+        assert_eq!(labels(None, Some("uk_UA.UTF-8")).quit, ukrainian);
+        assert_eq!(labels(None, Some("uk")).quit, ukrainian);
+        assert_eq!(labels(Some("uk"), Some("de_DE.UTF-8")).quit, ukrainian);
+        assert_eq!(labels(None, Some("ru_RU.UTF-8")).quit, "Quit");
+    }
+
+    #[test]
+    fn tray_uses_norwegian_bokmal_from_the_setting_or_the_system() {
+        let bokmal = labels(Some("nb"), None).quit;
+        assert_ne!(bokmal, "Quit");
+        assert_eq!(labels(None, Some("nb_NO.UTF-8")).quit, bokmal);
+        assert_eq!(labels(None, Some("no_NO.UTF-8")).quit, bokmal);
+        assert_eq!(labels(None, Some("nn_NO.UTF-8")).quit, bokmal);
+        assert_eq!(labels(Some("nb"), Some("de_DE.UTF-8")).quit, bokmal);
+    }
+
+    #[test]
+    fn tray_uses_icelandic_from_the_setting_or_the_system() {
+        let icelandic = labels(Some("is"), None).quit;
+        assert_ne!(icelandic, "Quit");
+        assert_eq!(labels(None, Some("is_IS.UTF-8")).quit, icelandic);
+        assert_eq!(labels(None, Some("is")).quit, icelandic);
+        assert_eq!(labels(Some("is"), Some("de_DE.UTF-8")).quit, icelandic);
+    }
+
+    #[test]
+    fn tray_uses_serbian_for_every_serbian_system_locale() {
+        let serbian = labels(Some("sr"), None).quit;
+        assert_ne!(serbian, "Quit");
+        assert_eq!(labels(None, Some("sr_RS.UTF-8")).quit, serbian);
+        assert_eq!(labels(None, Some("sr_RS@latin")).quit, serbian);
+        assert_eq!(labels(None, Some("sr-Cyrl-RS")).quit, serbian);
+        assert_eq!(labels(Some("sr"), Some("de_DE.UTF-8")).quit, serbian);
+    }
+
+    #[test]
+    fn tray_uses_japanese_from_the_setting_or_the_system() {
+        let japanese = labels(Some("ja"), None).quit;
+        assert_ne!(japanese, "Quit");
+        assert_eq!(labels(None, Some("ja_JP.UTF-8")).quit, japanese);
+        assert_eq!(labels(None, Some("ja")).quit, japanese);
+        assert_eq!(labels(Some("ja"), Some("de_DE.UTF-8")).quit, japanese);
+    }
+
+    #[test]
+    fn tray_uses_korean_from_the_setting_or_the_system() {
+        let korean = labels(Some("ko"), None).quit;
+        assert_ne!(korean, "Quit");
+        assert_eq!(labels(None, Some("ko_KR.UTF-8")).quit, korean);
+        assert_eq!(labels(None, Some("ko")).quit, korean);
+        assert_eq!(labels(Some("ko"), Some("de_DE.UTF-8")).quit, korean);
+    }
+
+    #[test]
     fn tray_uses_simplified_chinese_only_for_simplified_locales() {
         let chinese = labels(Some("zh"), None).quit;
         assert_ne!(chinese, "Quit");
         assert_eq!(labels(None, Some("zh_CN.UTF-8")).quit, chinese);
         assert_eq!(labels(None, Some("zh_SG.UTF-8")).quit, chinese);
-        assert_eq!(labels(None, Some("zh_TW.UTF-8")).quit, "Quit");
-        assert_eq!(labels(None, Some("zh_HK.UTF-8")).quit, "Quit");
+        assert_eq!(labels(None, Some("zh_Hans_TW.UTF-8")).quit, chinese);
+        assert_eq!(labels(None, Some("zh_Hans_HK.UTF-8")).quit, chinese);
+        assert_ne!(labels(None, Some("zh_HK.UTF-8")).quit, chinese);
+        assert_ne!(labels(None, Some("zh_TW.UTF-8")).quit, chinese);
+    }
+
+    #[test]
+    fn tray_uses_traditional_chinese_for_taiwan_and_hant() {
+        let taiwan = labels(Some("zh-TW"), None).quit;
+        assert_ne!(taiwan, "Quit");
+        assert_ne!(taiwan, labels(Some("zh"), None).quit);
+        assert_eq!(labels(None, Some("zh_TW.UTF-8")).quit, taiwan);
+        assert_eq!(labels(None, Some("zh-Hant-TW")).quit, taiwan);
+        assert_eq!(labels(None, Some("zh-Hant")).quit, taiwan);
+        assert_eq!(labels(Some("zh-TW"), Some("de_DE.UTF-8")).quit, taiwan);
+    }
+
+    #[test]
+    fn system_locales_map_to_bundled_codes() {
+        for (locale, code) in [
+            ("zh_TW.UTF-8", "zh-TW"),
+            ("zh-Hant", "zh-TW"),
+            ("zh_HK.UTF-8", "zh-HK"),
+            ("zh_MO.UTF-8", "zh-HK"),
+            ("zh-Hant-MO", "zh-HK"),
+            ("zh_Hans_HK.UTF-8", "zh"),
+            ("zh_CN.UTF-8", "zh"),
+            ("no_NO.UTF-8", "nb"),
+            ("nn_NO.UTF-8", "nb"),
+            ("sr_RS@latin", "sr"),
+            ("bs_BA.UTF-8", "bs"),
+            ("ru_RU.UTF-8", "ru"),
+        ] {
+            assert_eq!(system_language(locale), code, "{locale}");
+        }
+    }
+
+    #[test]
+    fn tray_uses_hong_kong_chinese_for_hong_kong_and_macau() {
+        let hong_kong = labels(Some("zh-HK"), None).quit;
+        assert_ne!(hong_kong, "Quit");
+        assert_ne!(hong_kong, labels(Some("zh"), None).quit);
+        assert_eq!(labels(None, Some("zh_HK.UTF-8")).quit, hong_kong);
+        assert_eq!(labels(None, Some("zh_MO.UTF-8")).quit, hong_kong);
+        assert_eq!(labels(None, Some("zh-Hant-HK")).quit, hong_kong);
+        assert_eq!(labels(None, Some("zh-Hant-MO")).quit, hong_kong);
+        assert_eq!(labels(Some("zh-HK"), Some("de_DE.UTF-8")).quit, hong_kong);
+        assert_ne!(labels(None, Some("zh_CN.UTF-8")).quit, hong_kong);
     }
 
     #[test]

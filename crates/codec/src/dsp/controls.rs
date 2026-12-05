@@ -52,6 +52,7 @@ pub struct DspControls {
     system_reference_active: AtomicBool,
     system_reference_frames: AtomicU64,
     system_reference_fallbacks: AtomicU32,
+    own_reference_signal_frames: AtomicU64,
     noise_suppression: AtomicBool,
     noise_backend: AtomicU32,
     suppression_level: AtomicU32,
@@ -91,6 +92,7 @@ impl Default for DspControls {
             system_reference_active: AtomicBool::new(false),
             system_reference_frames: AtomicU64::new(0),
             system_reference_fallbacks: AtomicU32::new(0),
+            own_reference_signal_frames: AtomicU64::new(0),
             noise_suppression: AtomicBool::new(true),
             noise_backend: AtomicU32::new(Backend::default().code()),
             suppression_level: AtomicU32::new(SuppressionLevel::default().code()),
@@ -152,6 +154,17 @@ impl DspControls {
     /// playback. Counted instead of logged because the processing path must not log.
     pub fn system_reference_fallbacks(&self) -> u32 {
         self.system_reference_fallbacks.load(Ordering::Relaxed)
+    }
+
+    /// Frames of Mumcord's own playback reference that carried sound: how much Mumcord itself
+    /// played. Tells a system capture that hears nothing apart from one that is not allowed to.
+    pub fn own_reference_signal_frames(&self) -> u64 {
+        self.own_reference_signal_frames.load(Ordering::Relaxed)
+    }
+
+    pub(super) fn count_own_reference_signal_frame(&self) {
+        self.own_reference_signal_frames
+            .fetch_add(1, Ordering::Relaxed);
     }
 
     pub(super) fn publish_system_reference_active(&self, active: bool) {

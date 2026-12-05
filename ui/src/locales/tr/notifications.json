@@ -1,0 +1,83 @@
+{
+  "region": "Bildirimler",
+  "channel": "#{{name}}",
+  "unknownChannel": "Bir kanal",
+  "line": "{{sender}}: {{preview}}",
+  "groupedChannel_one": "{{name}} kanalında {{count}} yeni mesaj",
+  "groupedChannel_other": "{{name}} kanalında {{count}} yeni mesaj",
+  "groupedPrivate_one": "{{name}} adlı kişiden {{count}} yeni mesaj",
+  "groupedPrivate_other": "{{name}} adlı kişiden {{count}} yeni mesaj",
+  "image": "Bir resim gönderdi",
+  "open": "Sohbeti aç",
+  "close": "Bildirimi kapat",
+  "mentionLine": "{{sender}} senden bahsetti: {{preview}}",
+  "withServer": "{{server}} · {{what}}",
+  "centre": {
+    "title": "Bildirimler",
+    "bellUnread_one": "Bildirimler, {{count}} okunmamış",
+    "bellUnread_other": "Bildirimler, {{count}} okunmamış",
+    "shortcut": "Ctrl+Shift+N",
+    "markAllRead": "Tümünü okundu işaretle",
+    "filterLabel": "Bildirimleri göster",
+    "filter": {
+      "all": "Tümü",
+      "mentions": "Bahsetmeler",
+      "requests": "İstekler",
+      "invites": "Davetler",
+      "plugins": "Eklentiler"
+    },
+    "empty": "Her şeye yetiştin.",
+    "unread": "Okunmamış",
+    "dndOn": "Rahatsız etme açık",
+    "dndOff": "Rahatsız etme kapalı",
+    "settings": "Bildirim ayarları",
+    "someone": "Birisi",
+    "quoted": "“{{text}}”",
+    "mention": "{{name}} senden bahsetti",
+    "mentionGroup": "{{name}} herkesten bahsetti",
+    "reply": "{{name}} mesajına yanıt verdi",
+    "chatRequest": "{{name}} seninle sohbet etmek istiyor",
+    "messageRequest": "Mesaj isteği: {{name}}",
+    "messageRequestBody_one": "Standart bir Mumble istemcisinden {{count}} mesaj",
+    "messageRequestBody_other": "Standart bir Mumble istemcisinden {{count}} mesaj",
+    "invite": {
+      "watchParty": "{{name}} seni birlikte izlemeye davet etti",
+      "screenShare": "{{name}} ekranını paylaşıyor",
+      "card": "{{name}} sana bir kart gönderdi",
+      "theme": "{{name}} seninle bir tema paylaştı"
+    },
+    "connection": "Ulaşılamıyor: {{server}}",
+    "type": {
+      "chatRequest": "Sohbet isteği",
+      "messageRequest": "Mesaj isteği",
+      "invite": "Davet",
+      "private": "Özel mesaj",
+      "connection": "Bağlantı",
+      "update": "Güncelleme"
+    },
+    "accept": "Kabul et",
+    "decline": "Reddet",
+    "join": "Katıl",
+    "watch": "İzle",
+    "open": "Aç",
+    "dismiss": "Kapat",
+    "dismissItem": "Kapat: {{title}}",
+    "failed": "Bu işe yaramadı. Lütfen tekrar dene.",
+    "block": "Engelle",
+    "update": {
+      "title": "Mumcord {{version}} hazır",
+      "body": "Güncellemek için yeniden başlat",
+      "restart": "Güncellemek için yeniden başlat",
+      "whatsNew": "Yenilikler"
+    },
+    "relay": {
+      "title": "Aktarıcı değişti: {{server}}",
+      "body": "Yeni aktarıcıya güvenene kadar ekran ve dosya paylaşımı duraklatıldı.",
+      "decision": "Kararını bekliyor"
+    }
+  },
+  "suppressionFallback": {
+    "title": "Gürültü bastırma çok yavaş",
+    "text": "Bu bilgisayarda şu anda çok yavaş. Yetişene kadar “{{standard}}” kullanılıyor."
+  }
+}

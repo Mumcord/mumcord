@@ -1,0 +1,41 @@
+{
+  "installTitle": "{{plugin}}をインストールしますか？",
+  "updateTitle": "{{plugin}}を{{version}}にアップデートしますか？",
+  "asks": "{{plugin}}は次の権限を要求しています。任意の権限は、今すぐまたは後でオフにできます。",
+  "asksShort": "このプラグインが要求している権限：",
+  "scoreCountsOptional": "スコアには、任意の権限を含め、プラグインが要求する可能性のあるすべての権限が含まれます。",
+  "required": "必須",
+  "optional": "任意",
+  "runsCode": "{{author}}が作成したコードを実行します。Mumcordはこのコードを審査していません。",
+  "sealedFrame": "Mumcord、ファイル、マイク、カメラ、クリップボードは見えません。表示場所：{{places}}。",
+  "ownCodeAndWebsites": "このプラグインは独自のコードを含み、Webサイトと通信します。",
+  "trustRepository": "{{repository}}はあなたが追加したリポジトリです。提供元を信頼できる場合のみインストールしてください。",
+  "understand": "理解しました",
+  "trustAuthor": "リスクを理解したうえで、{{plugin}}の作成者を信頼します",
+  "understandUpdate": "リスクが上がったことを理解したうえで、引き続き作成者を信頼します",
+  "changeLater": "後で「設定 → プラグイン」から変更できます。",
+  "cancel": "キャンセル",
+  "notNow": "後で",
+  "install": "インストール",
+  "installAnyway": "このままインストール",
+  "updateAnyway": "このままアップデート",
+  "highRiskTitle": "高リスクのプラグインです",
+  "highRiskText": "独自のWebページを開き、あなたが確認できない{{count}}件のWebサイトと通信できます。それらのWebサイトがプラグインに何を送り、プラグインがそれらに何を送るかを、Mumcordは確認できません。このコンピューターでは初めての作成者によって公開されています。作成者を知っていて信頼できる場合のみインストールしてください。",
+  "highRiskWouldBecome": "このアップデートにより、プラグインは高リスクになります",
+  "highRiskNotAutomatic": "自動ではインストールされません。{{version}}のままにすると現在のスコアが維持されます。「インストール済み」でバージョンを固定できます。",
+  "sameAuthorKey": "同じ作成者の鍵",
+  "places": {
+    "stage": "メディアエリア",
+    "side-panel": "サイドパネル",
+    "dialog": "ダイアログ",
+    "panel": "プラグインバー"
+  },
+  "highRiskParts": {
+    "webPagesAndWebsites_other": "独自のWebページを開き、あなたが確認できない{{count}}件のWebサイトと通信できます。",
+    "websites_other": "あなたが確認できない{{count}}件のWebサイトと通信できます。",
+    "webPages": "独自のWebページを開くことができます。",
+    "cantSee": "それらのWebサイトがプラグインに何を送り、プラグインがそれらに何を送るかを、Mumcordは確認できません。",
+    "newAuthor": "このコンピューターでは初めての作成者によって公開されています。",
+    "trust": "作成者を知っていて信頼できる場合のみインストールしてください。"
+  }
+}

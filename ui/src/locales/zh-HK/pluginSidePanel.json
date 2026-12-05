@@ -1,0 +1,9 @@
+{
+  "region": "{{plugin}} 側邊面板",
+  "close": "關閉 {{plugin}} 側邊面板",
+  "resize": "調整 {{plugin}} 側邊面板大小",
+  "failed": "無法關閉 {{plugin}} 側邊面板。請再試一次。",
+  "options": "{{plugin}} 選項",
+  "details": "插件詳情",
+  "closePanel": "關閉面板"
+}

@@ -1,0 +1,135 @@
+{
+  "listLabel": "Uppsettar viðbætur",
+  "empty": "Engar viðbætur enn.",
+  "browse": "Skoða viðbætur",
+  "enable": "{{name}} á",
+  "labels": {
+    "official": "Opinber",
+    "unofficial": "Óopinber · {{repository}}",
+    "unofficialUnknown": "Óopinber",
+    "developer": "Þróunarviðbót",
+    "autoOff": "Slökkt eftir endurtekin hrun",
+    "backingOff": "Endurræsist eftir hrun",
+    "notLoaded": "Ekki tókst að hlaða",
+    "revoked": "Slökkt af Mumcord: {{reason}}",
+    "revocationWarning": "Viðvörun frá Mumcord: {{reason}}",
+    "tampered": "Skrám þessarar viðbótar var breytt",
+    "permission": "Slökkt vegna þess að slökkt er á nauðsynlegri heimild"
+  },
+  "details": {
+    "open": "Upplýsingar um {{name}}",
+    "permissions": "Heimildir",
+    "visibility": "Hverjir geta séð virkni þessarar viðbótar",
+    "visibilityOptions": {
+      "everyone": "Allir",
+      "friends": "Aðeins vinir",
+      "nobody": "Enginn"
+    },
+    "notifications": "Tilkynningar",
+    "pin": "Festa útgáfu {{version}} (engar sjálfvirkar uppfærslur)",
+    "settings": "Stillingar viðbótar",
+    "diagnostics": "Greining",
+    "export": "Flytja út gögn",
+    "reset": "Endurstilla gögn",
+    "remove": "Fjarlægja",
+    "commandTaken": "/{{command}}: Skipun tekin af {{plugin}}"
+  },
+  "badge": {
+    "label": "Merki sýnt við nöfn",
+    "none": "Ekkert"
+  },
+  "diagnostics": {
+    "loading": "Hleð greiningu…",
+    "failed": "Ekki tókst að hlaða greiningu.",
+    "unknown": "Ekki tiltækt",
+    "ms": "{{value}} ms",
+    "cpuTime": "Örgjörvatími",
+    "memory": "Minni",
+    "peakMemory": "Hámarksminni",
+    "droppedEvents": "Atburðir sem féllu niður",
+    "droppedMessages": "Skilaboð sem féllu niður",
+    "restarts": "Endurræsingar",
+    "messagesSent": "Skilaboð send",
+    "messagesReceived": "Skilaboð móttekin",
+    "messagesRateLimited": "Skilaboð haldin aftur af hraðatakmörkun",
+    "messagesExpired": "Skilaboð sem runnu út",
+    "incomingRateDropped": "Mótteknum skilaboðum hent vegna hraðatakmörkunar",
+    "incomingInvalid": "Ógild móttekin skilaboð",
+    "uiFreezes": "Skipti sem Mumcord fraus á meðan vefefni hennar var opið",
+    "refusedAppMenuLabel": "Þessari viðbót var hafnað: merki í Forritavalmyndinni er eins og eitt af merkjum Mumcord eða byrjar á „Mumcord“.",
+    "fieldWithoutPermission": "Þessari viðbót var hafnað: hún notar „{{field}}“ án heimildarinnar „{{permission}}“.",
+    "webDisabled": "Slökkt er á vefefni hennar vegna þess að Mumcord hætti að svara á meðan það var opið.",
+    "reenableWeb": "Kveikja á vefefni",
+    "reenableFailed": "Ekki tókst að kveikja á vefefni.",
+    "log": "Atvikaskrá",
+    "logEmpty": "Atvikaskráin er tóm.",
+    "level": {
+      "debug": "Villuleit",
+      "info": "Upplýsingar",
+      "warn": "Viðvörun",
+      "error": "Villa"
+    }
+  },
+  "export": {
+    "title": "Flytja út gögn {{name}}",
+    "filter": "JSON-skrá",
+    "done": "Gögn flutt út."
+  },
+  "reset": {
+    "title": "Endurstilla gögn {{name}}?",
+    "message": "Öllu sem þessi viðbót hefur vistað er eytt. Ekki er hægt að afturkalla þetta.",
+    "confirm": "Endurstilla gögn",
+    "done": "Gögn endurstillt."
+  },
+  "remove": {
+    "title": "Fjarlægja {{name}}?",
+    "deleteData": "Eyða líka gögnum hennar",
+    "hint": "Geymdum gögnum er eytt eftir 30 daga. Settu upp aftur fyrir þann tíma til að fá þau aftur.",
+    "confirm": "Fjarlægja"
+  },
+  "errors": {
+    "enable": "Ekki tókst að skipta um stöðu viðbótarinnar.",
+    "permissions": "Ekki tókst að breyta heimildinni.",
+    "visibility": "Ekki tókst að breyta sýnileikanum.",
+    "notifications": "Ekki tókst að breyta tilkynningum.",
+    "pin": "Ekki tókst að festa útgáfuna.",
+    "export": "Ekki tókst að flytja gögnin út.",
+    "reset": "Ekki tókst að endurstilla gögnin.",
+    "remove": "Ekki tókst að fjarlægja viðbótina.",
+    "badge": "Ekki tókst að breyta merkinu.",
+    "update": "Ekki tókst að uppfæra viðbótina."
+  },
+  "update": {
+    "hint": "Uppfæra {{version}}",
+    "button": "Uppfæra"
+  },
+  "visibilityChip": "Á samskipti við aðra Mumcord-notendur · {{visibility}}",
+  "chips": {
+    "label": "Heimildir sem hún notar",
+    "uiPanel": "Spjald",
+    "uiMemberBadge": "Merki meðlims",
+    "uiProfileCard": "Notandaspjald",
+    "uiChatCard": "Spjöld í spjalli",
+    "uiUserMenu": "Notandavalmynd",
+    "uiDialog": "Eigin gluggi",
+    "uiWebview": "Vefefni",
+    "eventsSelf": "Staðan þín",
+    "eventsVoice": "Raddvirkni",
+    "eventsPresence": "Koma og brottför",
+    "eventsChatActivity": "Spjallvirkni",
+    "notify": "Tilkynningar",
+    "randomBytes": "Slembitölur",
+    "commands": "Skipanir",
+    "chatSend": "Skrifar í spjall",
+    "chatSupersedes": "Kemur í stað eigin texta",
+    "chatTriggers": "Kveikjuorð",
+    "chatPatterns": "Spjallmynstur",
+    "netHttp": "Netaðgangur",
+    "secrets": "Lyklakippa"
+  },
+  "offerBadge": "Nýjar heimildir",
+  "refused": {
+    "title": "Hafnaðar viðbætur",
+    "when": "Hafnað kl. {{time}}"
+  }
+}

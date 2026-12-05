@@ -1,0 +1,135 @@
+{
+  "tree": {
+    "label": "채널",
+    "hint": "Enter: 채팅 보기 · Shift+Enter 또는 두 번 클릭: 참가 · 화살표 키: 이동, 펼치기, 접기 · 메뉴 키: 채널 옵션 · Ctrl+클릭 또는 Ctrl+Space: 사람 선택",
+    "join": "참가",
+    "you": "(나)",
+    "youAreHere": "현재 위치",
+    "people_other": "{{count}}명",
+    "stack": {
+      "some": "{{total}}명 중 {{shown}}명: {{names}} 외 {{rest}}명",
+      "all_other": "{{count}}명: {{names}}",
+      "person": "{{name}}({{status}})"
+    },
+    "showAll": "모두 보기({{total}})",
+    "showFewer": "간단히 보기",
+    "jump": "내 채널로 이동",
+    "locked": "잠김",
+    "temporary": "임시",
+    "linked": "연결됨",
+    "full": "채널 꽉 참",
+    "fullPlaces": "채널 꽉 참, {{places}}",
+    "places_other": "{{count}}자리 중 {{taken}}자리 사용 중"
+  },
+  "status": {
+    "listening": "듣기만 함",
+    "talking": "말하는 중",
+    "muted": "음소거됨",
+    "deafened": "헤드셋 음소거됨",
+    "serverMuted": "서버에서 음소거됨",
+    "serverDeafened": "서버에서 헤드셋 음소거됨",
+    "suppressed": "발언 제한됨(여기서 말할 수 없음)",
+    "localMuted": "나에게만 음소거됨",
+    "unregistered": "등록되지 않음",
+    "prioritySpeaker": "우선 발언자",
+    "recording": "녹음 중"
+  },
+  "recMark": "REC",
+  "mumcordBadge": "Mumcord 사용 중",
+  "botBadge": "봇",
+  "bots": {
+    "title": "이 서버의 봇({{total}})",
+    "inChannel": "{{channel}}에 있음",
+    "modules": {
+      "peer": "릴레이",
+      "music": "음악 재생",
+      "history": "채팅 기록",
+      "webhook": "웹훅"
+    }
+  },
+  "statusTip": {
+    "registered": "이 서버에 등록됨",
+    "listening": "듣기만 함",
+    "muted": "음소거됨",
+    "deafened": "헤드셋 음소거됨",
+    "serverMuted": "서버에서 음소거됨",
+    "serverDeafened": "서버에서 헤드셋 음소거됨",
+    "suppressed": "발언 제한됨 – 이 채널에서 말할 수 없음",
+    "localMuted": "나에게만 음소거됨",
+    "unregistered": "이 서버에 등록되지 않음(게스트)",
+    "nowPlaying": "듣는 중: {{track}}",
+    "nowGaming": "플레이 중: {{game}}",
+    "weakConnection": "연결 약함 – 높은 핑 또는 패킷 손실",
+    "positional": "위치 오디오 사용 중",
+    "prioritySpeaker": "우선 발언자 – 다른 모든 사람보다 잘 들림",
+    "recording": "녹음 중"
+  },
+  "announce": {
+    "joined": "{{name}}님이 내 채널에 들어왔습니다",
+    "left": "{{name}}님이 내 채널에서 나갔습니다",
+    "talking": "{{name}}님이 말하는 중"
+  },
+  "errors": {
+    "joinDenied": "이 채널에 들어갈 수 있는 권한이 없습니다.",
+    "joinFailed": "채널에 참가할 수 없습니다. 다시 시도하세요.",
+    "notConnected": "서버에 연결되어 있지 않습니다.",
+    "moveFailed": "이 사람을 이동할 수 없습니다."
+  },
+  "empty": {
+    "disconnected": "연결되지 않았습니다. 채널을 보려면 서버를 선택하세요.",
+    "loading": "채널을 불러오는 중…",
+    "syncingBig": "큰 서버를 동기화하는 중…"
+  },
+  "search": {
+    "label": "채널 및 사람 검색",
+    "clear": "검색어 지우기",
+    "empty": "“{{query}}”와(과) 일치하는 채널이나 사람이 없습니다.",
+    "count": "{{channels}}, {{people}}",
+    "channels_other": "채널 {{count}}개",
+    "people_other": "{{count}}명",
+    "shortcut": "Ctrl K"
+  },
+  "section": {
+    "state": {
+      "connected": "연결됨",
+      "connecting": "연결 중",
+      "reconnecting": "다시 연결 중…",
+      "disconnected": "연결 끊김"
+    },
+    "online": "{{count}}명 온라인",
+    "onlinePing": "{{count}}명 온라인 · {{ping}}ms"
+  },
+  "moveTo": {
+    "title": "사람 이동",
+    "channel": "채널",
+    "search": "채널 검색",
+    "noMatch": "일치하는 채널이 없습니다.",
+    "hint": "사람들을 이동할 채널을 선택하세요.",
+    "from": "출발: {{channel}}",
+    "question": "{{people}}을(를) {{from}}에서 {{to}}(으)로 이동할까요?",
+    "questionNoSource": "{{people}}을(를) {{to}}(으)로 이동할까요?",
+    "confirm": "이동",
+    "failed": "일부 사람을 이동할 수 없습니다.",
+    "resultTitle": "사람 이동 중",
+    "resultAll": "{{people}}을(를) {{channel}}(으)로 이동했습니다.",
+    "resultSome": "{{people}} 중 {{moved}}명을 {{channel}}(으)로 이동했습니다. 나머지는 거부되었습니다.",
+    "busy": "이미 사람을 이동하는 중…"
+  },
+  "drag": {
+    "into": "{{channel}} 안으로 이동",
+    "above": "{{channel}} 위에 놓기",
+    "below": "{{channel}} 아래에 놓기",
+    "self": "자기 자신 안으로 이동할 수 없음",
+    "subChannel": "자신의 하위 채널 안으로 이동할 수 없음",
+    "confirmTitle": "“{{channel}}”을(를) 이동할까요?",
+    "alongAll": "{{channel}}, 하위 채널 {{subChannels}}, {{people}}이(가) 함께 이동합니다.",
+    "alongSubChannels": "{{channel}}과(와) 하위 채널 {{subChannels}}이(가) 함께 이동합니다.",
+    "alongPeople": "{{channel}}과(와) 그 안의 {{people}}이(가) 함께 이동합니다.",
+    "alongNone": "{{channel}}만 이동합니다. 비어 있는 채널입니다.",
+    "subChannels_other": "{{count}}개",
+    "pathTo": "→",
+    "confirm": "이동",
+    "failedTitle": "{{channel}}을(를) 이동할 수 없음",
+    "refusedParent": "{{channel}} 안으로 채널을 이동할 권한이 없습니다."
+  }
+}

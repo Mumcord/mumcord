@@ -4409,6 +4409,7 @@ dependencies = [
  "hound",
  "libc",
  "mumcord-codec 0.11.0",
+ "objc2-foundation",
  "pipewire",
  "pulseaudio",
  "rtrb",

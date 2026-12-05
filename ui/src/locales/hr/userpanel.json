@@ -154,6 +154,7 @@
     "short": "Ne ometaj"
   },
   "dismissError": "Odbaci",
+  "mumblePluginKeys": "Mumble dodaci primaju vaše pritiske tipki: {{names}}",
   "editor": {
     "toolbar": "Oblikovanje",
     "bold": "Podebljano",

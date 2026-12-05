@@ -1,0 +1,94 @@
+{
+  "title": "Taktu Mumble-uppsetninguna þína með",
+  "intro": "Við fundum opinbera Mumble-biðlarann á þessari tölvu. Veldu hvað á að afrita. Engu er breytt í Mumble og ekkert fer af tölvunni þinni.",
+  "optional": "{{progress}} · valfrjálst",
+  "listLabel": "Hvað á að afrita úr Mumble",
+  "favourites": {
+    "title": "Uppáhaldsnetþjónar",
+    "found_one": "{{count}} fundust",
+    "found_other": "{{count}} fundust",
+    "duplicates_one": "{{count}} þegar í Mumcord (sleppt)",
+    "duplicates_other": "{{count}} þegar í Mumcord (sleppt)",
+    "failed": "Ekki tókst að lesa netþjónalista Mumble.",
+    "review": "Skoða lista",
+    "hide": "Fela lista",
+    "listLabel": "Netþjónar til að afrita",
+    "duplicate": "Þegar í Mumcord"
+  },
+  "passwords": {
+    "title": "Vistuð lykilorð",
+    "count_one": "{{count}} af uppáhöldunum hefur vistað lykilorð",
+    "count_other": "{{count}} af uppáhöldunum hafa vistað lykilorð",
+    "keychain": "Geymt í lyklakippu kerfisins"
+  },
+  "identity": {
+    "title": "Auðkenni (biðlaraskilríki)",
+    "keeps": "Heldur skráða nafninu þínu og heimildum",
+    "locked": "varið með lykilorði í Mumble",
+    "named": "Skilríki fyrir „{{name}}“",
+    "validUntil": "gilt til {{date}}",
+    "passwordNeeded": "Lykilorðs þörf",
+    "already": "Þegar í Mumcord",
+    "password": "Lykilorð skilríkis úr Mumble",
+    "passwordRequired": "Sláðu inn lykilorð skilríkisins.",
+    "wrongPassword": "Þetta lykilorð opnar ekki skilríkið. Reyndu aftur."
+  },
+  "devices": {
+    "title": "Hljóðtæki",
+    "input": "Hljóðnemi: {{name}}",
+    "output": "Úttak: {{name}}",
+    "missing": "Tæki Mumble eru ekki tengd við þessa tölvu."
+  },
+  "ptt": {
+    "title": "Push-to-talk-lykill",
+    "modifierOnly": "Lykill Mumble er breytilykill einn og sér, sem Mumcord getur ekki notað. Þú getur valið lykil síðar.",
+    "tooManyKeys": "Flýtilykill Mumble hefur fleiri en einn lykil, sem Mumcord getur ekki notað. Þú getur valið lykil síðar.",
+    "unknown": "Flýtilykill Mumble notar lykil eða tæki sem Mumcord þekkir ekki. Þú getur valið lykil síðar."
+  },
+  "volume": {
+    "title": "Hljóðstyrkur og raddstillingar",
+    "hint": "Mumble og Mumcord nota mismunandi kvarða, svo þeir myndu ekki passa",
+    "notRecommended": "Ekki mælt með"
+  },
+  "selected_one": "{{count}} atriði valið",
+  "selected_other": "{{count}} atriði valin",
+  "import": "Flytja inn",
+  "importing": "Flyt inn…",
+  "skip": "Sleppa í bili",
+  "cancel": "Hætta við",
+  "failed": "Ekki tókst að ljúka innflutningnum. Reyndu aftur.",
+  "secureStorage": "Mumcord nær ekki í örugga geymslu kerfisins. Opnaðu lyklakippuna eða lykilorðastjórann og reyndu aftur.",
+  "settingsFailed": "Netþjónarnir þínir voru afritaðir, en ekki tókst að vista stillingarnar.",
+  "summary": {
+    "title": "Innflutningi lokið",
+    "intro": "Mumble-gögnin þín voru afrituð. Skoðaðu hvað gerðist.",
+    "added_one": "{{count}} netþjóni bætt í uppáhald",
+    "added_other": "{{count}} netþjónum bætt í uppáhald",
+    "skipped_one": "{{count}} netþjóni sleppt",
+    "skipped_other": "{{count}} netþjónum sleppt",
+    "skippedDetail_one": "{{names}}: þegar á listanum þínum",
+    "skippedDetail_other": "{{names}}: þegar á listanum þínum",
+    "duplicate": "Tvítekning",
+    "passwords_one": "{{count}} lykilorð vistað",
+    "passwords_other": "{{count}} lykilorð vistuð",
+    "passwordsDetail": "Geymt í lyklakippu kerfisins, ekki í skrá",
+    "identity": "Auðkenni flutt inn",
+    "identityDefault": "Mumcord notar það núna",
+    "identityServers": "Notað fyrir afrituðu netþjónana",
+    "identitySkipped": "Auðkenni þegar í Mumcord",
+    "identitySkippedDetail": "Þessi skilríki eru þegar eitt af auðkennum þínum",
+    "devicesAndPtt": "Hljóðtæki og Push-to-talk-lykill",
+    "done": "Lokið",
+    "undo": "Afturkalla innflutning",
+    "undone": "Innflutningurinn var afturkallaður.",
+    "undoFailed": "Ekki tókst að afturkalla innflutninginn að fullu. Athugaðu netþjóna og auðkenni."
+  },
+  "settings": {
+    "title": "Flytja inn úr Mumble",
+    "hint": "Afrita uppáhaldsnetþjóna, vistuð lykilorð, skilríkið þitt og hljóðstillingar úr opinbera Mumble-biðlaranum.",
+    "button": "Flytja inn úr Mumble…",
+    "searching": "Leita að Mumble…",
+    "notFound": "Opinberi Mumble-biðlarinn fannst ekki á þessari tölvu.",
+    "breadcrumb": "Stillingar · Netþjónar · Flytja inn úr Mumble"
+  }
+}

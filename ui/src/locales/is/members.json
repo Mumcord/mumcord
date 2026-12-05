@@ -1,0 +1,143 @@
+{
+  "inChannel_one": "Í {{channel}} ({{count}})",
+  "inChannel_other": "Í {{channel}} ({{count}})",
+  "noChannel": "Veldu rás til að sjá hverjir eru í henni.",
+  "nobody": "Enginn er hér.",
+  "nobodyElse": "Enginn annar er á netþjóninum.",
+  "inOtherChannels": "Í öðrum rásum",
+  "you": "(þú)",
+  "registered": "Skráður",
+  "unregistered": "Ekki skráður",
+  "talking": "Talar",
+  "quality": {
+    "label": "Tenging",
+    "summary": "Tenging: {{level}}",
+    "level": {
+      "good": "Gott",
+      "fair": "Sæmilegt",
+      "weak": "Veik",
+      "unknown": "Óþekkt"
+    },
+    "ping": "Ping",
+    "loss": "Pakkatap",
+    "late": "Seinir pakkar",
+    "lossRollingMinutes": "Pakkatap (síðustu {{minutes}} mín.)",
+    "lossRollingSeconds": "Pakkatap (síðustu {{seconds}} s)",
+    "lateRollingMinutes": "Seinir pakkar (síðustu {{minutes}} mín.)",
+    "lateRollingSeconds": "Seinir pakkar (síðustu {{seconds}} s)",
+    "bandwidth": "Bandvídd",
+    "transport": "Raddflutningur",
+    "client": "Biðlari",
+    "os": "Stýrikerfi",
+    "ms": "{{value}} ms",
+    "percent": "{{value}} %",
+    "kbps": "{{value}} kbit/s"
+  },
+  "card": {
+    "close": "Loka",
+    "loadFailed": "Ekki tókst að hlaða notandasniðinu.",
+    "volume": "Hljóðstyrkur",
+    "volumeValue": "{{value}} %",
+    "localMute": "Þagga fyrir mig",
+    "sessionOnly": "Þessi manneskja hefur engin skilríki, svo þessar stillingar gilda aðeins í þessari lotu.",
+    "sendPrivateMessage": "Senda einkaskilaboð",
+    "privateMessage": "Einkaskilaboð",
+    "localSettingsHint": "Aðeins þú sérð þetta. Breytingar eru vistaðar strax.",
+    "settingsFor": "Stillingar fyrir {{name}}",
+    "hintMuted": "Þaggaður",
+    "hintVolume": "Hljóðstyrkur {{value}} %",
+    "localMuteHint": "Þú munt ekki heyra í þessari manneskju.",
+    "privateNote": "Einkaathugasemd",
+    "privateNoteHint": "Aðeins þú getur séð þessa athugasemd.",
+    "saved": "Vistað"
+  },
+  "errors": {
+    "notConnected": "Ekki tengt við netþjón.",
+    "generic": "Þetta virkaði ekki. Reyndu aftur."
+  },
+  "menu": {
+    "label": "Aðgerðir fyrir {{name}}",
+    "viewProfile": "Skoða notandasnið",
+    "sendMessage": "Senda skilaboð",
+    "join": "Ganga í {{channel}}",
+    "joinFull": "Þessi rás er full.",
+    "joinLocked": "Þú mátt ekki fara inn í þessa rás, eða hún krefst lykilorðs.",
+    "mute": "Þagga fyrir mig",
+    "connectionInfo": "Tengingarupplýsingar",
+    "chatRequestPending": "Spjallbeiðni í bið",
+    "revokeConsent": "Afturkalla spjallsamþykki",
+    "moveToMe": "Færa í mína rás",
+    "moveTo": "Færa í"
+  },
+  "nowPlaying": {
+    "label": "Í spilun",
+    "listening": "Hlustar á",
+    "paused": "Í bið",
+    "progress": "Framvinda spilunar",
+    "position": "{{position}} af {{duration}}"
+  },
+  "nowGaming": {
+    "label": "Í leik núna",
+    "playing": "Spilar",
+    "playedFor": "í {{time}}",
+    "hoursMinutes": "{{hours}} klst. {{minutes}} mín.",
+    "minutes_one": "{{count}} mín.",
+    "minutes_other": "{{count}} mín.",
+    "join": "Fara í leik",
+    "joinTitle": "Fara í leik?",
+    "joinMessage": "Steam opnast og tengist netþjóninum sem þessi manneskja spilar {{game}} á. Farðu aðeins á netþjóna sem þú treystir.",
+    "joinConfirm": "Opna Steam",
+    "joinFailed": "Ekki tókst að opna Steam."
+  },
+  "preview": {
+    "privateMessage": "Einkaskilaboð",
+    "fullProfile": "Fullt notandasnið"
+  },
+  "chatRequest": {
+    "title": "Spjallbeiðni til {{name}}",
+    "note": "Athugasemd (valfrjálst)",
+    "counter": "{{count}} / {{max}}",
+    "counterLabel": "{{count}} af {{max}} stöfum notaðir",
+    "send": "Senda",
+    "failed": "Ekki tókst að senda spjallbeiðnina. Reyndu aftur."
+  },
+  "toggle": {
+    "show": "Sýna meðlimi",
+    "hide": "Fela meðlimi",
+    "showCount_one": "Sýna meðlimi ({{count}})",
+    "showCount_other": "Sýna meðlimi ({{count}})",
+    "talkingOne": "{{name}} er að tala",
+    "talkingTwo": "{{first}} og {{second}} eru að tala",
+    "talkingMore_one": "{{name}} og {{count}} annar eru að tala",
+    "talkingMore_other": "{{name}} og {{count}} aðrir eru að tala"
+  },
+  "revokeConsent": {
+    "title": "Afturkalla spjallsamþykki fyrir {{name}}?",
+    "message": "{{name}} þarf að senda nýja skilaboðabeiðni áður en skilaboð berast þér aftur. Spjallferillinn helst.",
+    "confirm": "Afturkalla",
+    "failed": "Ekki tókst að afturkalla spjallsamþykkið. Reyndu aftur."
+  },
+  "block": {
+    "menu": "Útiloka",
+    "unblock": "Hætta útilokun",
+    "title": "Útiloka {{name}}?",
+    "onServer": "á {{server}}",
+    "whatHappens": "Hvað gerist",
+    "private": "Einkaskilaboð frá {{name}} eru ekki sýnd og láta þig ekki vita.",
+    "channelCollapsed": "Rásarskilaboð {{name}} eru felld saman. Þú getur samt opnað þau.",
+    "channelHidden": "Rásarskilaboð {{name}} eru falin.",
+    "voice": "{{name}} er þaggað fyrir þig í tali, þar á meðal hvísl.",
+    "data": "Engin samstilling ferils, boð eða önnur Mumcord-gögn frá {{name}}.",
+    "followsCert": "Útilokunin fylgir skilríki {{name}}, svo nýtt nafn kemst ekki fram hjá henni.",
+    "nameOnly": "{{name}} hefur engin skilríki, svo útilokunin gildir aðeins um þetta nafn á {{server}}.",
+    "warning": "{{name}} getur enn séð þig og lesið skilaboðin þín. Mumble hefur enga leið til að stöðva það aðeins þín megin. {{name}} er ekki látið vita af útilokuninni.",
+    "cancel": "Hætta við",
+    "confirm": "Útiloka {{name}}",
+    "done": "{{name}} er útilokað.",
+    "failed": "Ekki tókst að útiloka {{name}}. Reyndu aftur.",
+    "badge": "Útilokað",
+    "collapsed": "Skilaboð frá útilokuðum notanda",
+    "show": "Sýna",
+    "showLabel": "Sýna skilaboð frá útilokuðum notanda"
+  }
+}

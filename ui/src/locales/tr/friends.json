@@ -1,0 +1,18 @@
+{
+  "title": "Arkadaşlar",
+  "item": "{{name}}, {{status}}",
+  "online": "Çevrimiçi",
+  "onlineIn": "Çevrimiçi · {{channel}}",
+  "onlineOnServer": "Çevrimiçi · {{server}}",
+  "inChannelOnServer": "{{channel}} · {{server}}",
+  "offline": "Çevrimdışı",
+  "lastSeen": "Çevrimdışı, son görülme: {{when}}",
+  "friend": "Arkadaş",
+  "friendHint": "Çevrimiçi olduğunda gösterir ve onunla özel sohbetini saklar.",
+  "noCertificate": "Sertifikası olmayan kişiler arkadaş olamaz, çünkü Mumcord onları tekrar tanıyamaz.",
+  "add": "Arkadaş ekle",
+  "remove": "Arkadaşı kaldır",
+  "failed": "Arkadaş değiştirilemedi. Lütfen tekrar dene.",
+  "join": "Katıl",
+  "joinFriend": "{{name}} adlı kişinin kanalına katıl"
+}

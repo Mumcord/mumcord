@@ -154,6 +154,7 @@
     "short": "勿扰"
   },
   "dismissError": "关闭",
+  "mumblePluginKeys": "Mumble 插件正在接收你的按键：{{names}}",
   "editor": {
     "toolbar": "格式",
     "bold": "粗体",

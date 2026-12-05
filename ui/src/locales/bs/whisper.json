@@ -1,0 +1,45 @@
+{
+  "menu": {
+    "whisper": "Šapni",
+    "noPermission": "Server ovdje ne dozvoljava šaptanje"
+  },
+  "banner": {
+    "whisper": "Šapućeš: {{target}}",
+    "shout": "Vičeš: {{target}}",
+    "releaseKey": "Čuju te samo osobe tamo. Pusti <key>{{key}}</key> da ponovo govoriš u kanalu {{channel}}.",
+    "stopToReturn": "Čuju te samo osobe tamo. Zaustavi da ponovo govoriš u kanalu {{channel}}.",
+    "onlyThere": "Čuju te samo osobe tamo.",
+    "stop": "Zaustavi"
+  },
+  "denied": {
+    "title": "Šaptanje za {{target}} nije uspjelo",
+    "noVoiceServer": "Prvo se pridruži kanalu: šapat ide preko servera na kojem govoriš.",
+    "muted": "Uključi mikrofon da bi šaputao/la.",
+    "serverMuted": "Server ti je isključio mikrofon, pa ne prenosi tvoj glas.",
+    "nobodyHere": "Nijedna od ovih osoba trenutno nije na ovom serveru.",
+    "ambiguousName": "Više osoba ovdje ima ovo ime, pa šapat nije poslan.",
+    "channelNotFound": "Ovaj kanal ne postoji na ovom serveru.",
+    "noPermission": "Server ti ne dozvoljava šaptanje u kanal {{channel}}.",
+    "unknownTarget": "Ovaj cilj više ne postoji.",
+    "dismiss": "Odbaci"
+  },
+  "badge": {
+    "whisper": "šapuće",
+    "shout": "viče",
+    "whisperLabel": "Šapuće ti",
+    "shoutLabel": "Viče u tvoj kanal",
+    "ownWhisper": "šapućeš",
+    "ownShout": "vičeš",
+    "ownWhisperLabel": "Šapućeš",
+    "ownShoutLabel": "Vičeš"
+  },
+  "panel": {
+    "open": "Šapni ili vikni",
+    "menu": "Ciljevi šapata i vikanja",
+    "manage": "Upravljaj ciljevima…",
+    "none": "Još nema ciljeva",
+    "indicatorWhisper": "Šapućeš: {{target}}",
+    "indicatorShout": "Vičeš: {{target}}",
+    "stop": "Zaustavi"
+  }
+}

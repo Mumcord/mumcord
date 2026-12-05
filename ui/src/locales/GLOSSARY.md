@@ -4,7 +4,7 @@ Rules for every language under `ui/src/locales/<language>/`. They keep the trans
 
 ## Register and tone
 
-- Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", and the informal form in every other language. Use it in every file of the language, never mixed. Hindi is the exception: its apps address the user with the polite "आप" (see its section).
+- Speak to the user informally, as English does ("you", not "one" or a formal pronoun): German "du", French "tu", Spanish "tú", Italian "tu", Dutch "je", Polish "ty", Hungarian "te", Turkish "sen", Ukrainian "ти", Norwegian Bokmål "du", and the informal form in every other language. Use it in every file of the language, never mixed. Hindi, Japanese and Korean are the exceptions: their apps address the user politely (Hindi "आप", Japanese です/ます sentences, Korean 합니다/하세요; see their sections).
 - Short and plain, like the English text. Buttons, tabs, menu entries and badges use the shortest natural wording; a button is a verb ("Join", "Save"), not a sentence.
 - Use the words that the language's own large apps use for the same thing (the localisations of Windows, Android, Firefox, Discord). No words from a neighbouring language.
 - Keep capitalisation rules of the language (e.g. sentence case in French and Spanish titles, nouns capitalised in German).
@@ -35,7 +35,7 @@ Everything not listed above is translated, including the product words that the 
 
 ## Plural forms
 
-Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0.
+Plural keys end in `_one`, `_two`, `_few`, `_many`, `_other` (and `_zero` where the language has it), as the language's CLDR plural rules require. Each form must be grammatical for the numbers it covers: write `{{count}}` in every form, never a fixed "1", because `_one` also covers 21, 31 … in several languages. Chinese (zh, zh-HK, zh-TW), Japanese (ja), Korean (ko) and Klingon (tlh) have only the `_other` form. In Hindi (hi) `_one` also covers 0; in Icelandic (is) it covers 1, 21, 31 … but not 11. Turkish (tr) has `_one` and `_other` like English, although a Turkish noun stays singular after a number. Ukrainian (uk) has `_one`, `_few`, `_many` and `_other`; whole numbers never use `_other`, but it must still be there.
 
 ## Term tables per language
 
@@ -132,6 +132,108 @@ Register: informal "ти" everywhere (ти/те/твой, "Използвай", 
 | jitter buffer                    | Джитър буфер                                                     | (unsure) alt. "Буфер за джитър"                                           |
 | Do Not Disturb                   | Не безпокойте                                                    | (unsure) fixed feature name, only formal form allowed                     |
 | keychain                         | ключодържател                                                    | Apple term                                                                |
+
+### Bosanski (bs)
+
+Latin script only. Register: informal "ti" everywhere (tvoj, možeš, izaberi, koristi); never formal "Vi" (vaš, možete, izaberite). Buttons: 2nd person singular imperative ("Sačuvaj", "Pridruži se", "Poveži se"); permission names and status labels use verbal nouns ("Šaptanje", "Izbacivanje").
+
+Bosnian shares most terms with Croatian (hr) but is its own standard. Do not copy Croatian wording where Bosnian differs:
+
+- Ijekavian spelling like Croatian ("vrijeme", "obavještenje", "provjeri"), but "ponovo" (not "ponovno"), "ko" (not "tko"), "šta" for the question word (not "što"), "tačno", "tačka" (not "točno", "točka"), "hiljada" (not "tisuća"), "sedmica" (not "tjedan"), "historija" (not "povijest"), "muzika" (not "glazba"), "procenat" (not "postotak"), "kvalitet" (not "kvaliteta"), "greška" (not "pogreška"), "porodica" (not "obitelj"), "uslov" (not "uvjet").
+- International words as in Bosnian Windows and Android: "server" (not "poslužitelj"), "ekran" (not "zaslon"), "računar" (not "računalo"), "sistem" (not "sustav"), "meni" (not "izbornik"), "dugme" (not "gumb"), "interfejs" (not "sučelje"), "opcije" (not "mogućnosti").
+- Verbs on -ovati / -isati where Bosnian uses them: "registrovati", "konfigurisati", "definisati", "šifrovati", "kopirati" (not "registrirati", "konfigurirati", "definirati", "šifrirati"). "Instalirati", "ažurirati" and "aktivirati" are the same as in Croatian.
+- "Sačuvaj" for save (not "Spremi"), "Otkaži" for cancel (not "Odustani"), "Izaberi" for choose (not "Odaberi").
+
+| English                               | Bosnian                                                | Note                                                                                       |
+| ------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| channel                               | kanal                                                  |                                                                                            |
+| sub-channel                           | podkanal                                               |                                                                                            |
+| server                                | server                                                 | hr "poslužitelj"                                                                           |
+| server browser                        | preglednik servera                                     |                                                                                            |
+| screen share                          | dijeljenje ekrana                                      | always "ekran", never "zaslon" (hr)                                                        |
+| share your screen                     | Podijeli ekran                                         |                                                                                            |
+| camera                                | kamera                                                 |                                                                                            |
+| watch party                           | zajedničko gledanje                                    |                                                                                            |
+| player                                | plejer                                                 | "mini plejer"; hr "reproduktor" (unsure)                                                   |
+| playlist                              | lista za reprodukciju                                  | short tab label "Lista" allowed; hr "popis"                                                |
+| plugin                                | dodatak                                                |                                                                                            |
+| stage                                 | medijska scena                                         | (unsure)                                                                                   |
+| whisper                               | šapat (noun), šaptanje (permission), šapni (button)    |                                                                                            |
+| Push-to-talk                          | Push-to-talk                                           | stays English per glossary; "tipka Push-to-talk"                                           |
+| voice activity                        | glasovna aktivnost                                     |                                                                                            |
+| mute                                  | Isključi mikrofon (self) / Utišaj (others)             | state: "mikrofon isključen" / "utišan"                                                     |
+| deafen                                | Isključi zvuk                                          | state: "zvuk isključen"; server: "Isključi zvuk na serveru"                                |
+| friend                                | prijatelj                                              |                                                                                            |
+| friend request                        | zahtjev za prijateljstvo                               |                                                                                            |
+| direct message                        | direktna poruka                                        | hr "izravna"                                                                               |
+| private message                       | privatna poruka                                        |                                                                                            |
+| message                               | poruka                                                 |                                                                                            |
+| edited                                | uređeno                                                | the marker on an edited chat message, in brackets                                          |
+| Message deleted                       | Poruka je izbrisana                                    | placeholder left by a deleted chat message                                                 |
+| notification                          | obavještenje                                           | hr "obavijest"                                                                             |
+| settings                              | postavke                                               |                                                                                            |
+| profile                               | profil                                                 |                                                                                            |
+| avatar                                | avatar                                                 |                                                                                            |
+| badge                                 | značka                                                 |                                                                                            |
+| overlay                               | overlay (u igri)                                       | loanword common in gaming (unsure)                                                         |
+| join                                  | Pridruži se                                            | permission name "Ulazak"                                                                   |
+| leave                                 | Napusti                                                | "Izađi iz" only for views (full screen, large view)                                        |
+| connect                               | Poveži se                                              | state "povezan"                                                                            |
+| disconnect                            | Prekini vezu                                           | state "nije povezan"                                                                       |
+| certificate                           | certifikat                                             |                                                                                            |
+| ban                                   | Zabrani (verb), zabrana (noun)                         | not "Banuj"                                                                                |
+| kick                                  | Izbaci                                                 |                                                                                            |
+| move                                  | Premjesti                                              |                                                                                            |
+| comment                               | komentar                                               |                                                                                            |
+| nickname                              | nadimak                                                |                                                                                            |
+| username                              | korisničko ime                                         |                                                                                            |
+| register                              | Registruj se                                           | state "registrovan"; hr "Registriraj se"                                                   |
+| admin                                 | administrator / Administracija (menu)                  | not bare "Admin"                                                                           |
+| permission                            | dozvola                                                | Bosnian Windows term; hr "dopuštenje"                                                      |
+| invite                                | pozivnica (noun), Pozovi (verb)                        |                                                                                            |
+| tray                                  | sistemska traka                                        | hr "područje obavijesti" (unsure)                                                          |
+| pin                                   | Zakači                                                 | hr "Prikvači"; "Ping" stays "ping"                                                         |
+| reaction                              | reakcija                                               |                                                                                            |
+| emoji                                 | emoji                                                  |                                                                                            |
+| file                                  | datoteka                                               | colloquial "fajl" is not used                                                              |
+| upload                                | slanje                                                 | "Ograničenje slanja"                                                                       |
+| download                              | preuzimanje                                            |                                                                                            |
+| stream                                | prijenos                                               |                                                                                            |
+| viewer                                | gledalac                                               | hr "gledatelj"; image viewer: "preglednik slika"                                           |
+| live                                  | uživo                                                  |                                                                                            |
+| chat                                  | chat                                                   | established loanword                                                                       |
+| mention                               | spominjanje                                            |                                                                                            |
+| activity                              | aktivnost                                              |                                                                                            |
+| follow                                | Prati                                                  |                                                                                            |
+| repository                            | repozitorij                                            |                                                                                            |
+| install                               | Instaliraj                                             | noun "instalacija"                                                                         |
+| update                                | Ažuriraj                                               | noun "ažuriranje"                                                                          |
+| volume                                | jačina zvuka                                           | short "jačina"; hr "glasnoća"                                                              |
+| microphone                            | mikrofon                                               |                                                                                            |
+| speaker                               | zvučnik (device), govornik (person)                    |                                                                                            |
+| headphones                            | slušalice                                              |                                                                                            |
+| noise suppression                     | potiskivanje šuma                                      |                                                                                            |
+| echo cancellation                     | poništavanje eha                                       | hr "jeke"                                                                                  |
+| hotkey / shortcut                     | prečica                                                | "prečica na tastaturi" when needed; hr "prečac"                                            |
+| keyboard                              | tastatura                                              | hr "tipkovnica"                                                                            |
+| favourite / favorite                  | omiljeno; Dodaj u omiljene                             |                                                                                            |
+| options                               | opcije                                                 | hr "mogućnosti"                                                                            |
+| reset                                 | Vrati na zadano (settings) / Poništi (avatar, comment) |                                                                                            |
+| full screen                           | cijeli ekran                                           |                                                                                            |
+| save / cancel                         | Sačuvaj / Otkaži                                       | hr "Spremi" / "Odustani"                                                                   |
+| error                                 | greška                                                 | hr "pogreška"                                                                              |
+| computer                              | računar                                                | hr "računalo"                                                                              |
+| system                                | sistem                                                 | hr "sustav"                                                                                |
+| menu                                  | meni                                                   | hr "izbornik"                                                                              |
+| button                                | dugme                                                  | hr "gumb"                                                                                  |
+| past-tense actor (started, invited …) | pokrenuo/la, pozvao/la                                 | "/la" everywhere, also 2nd person (unsure)                                                 |
+| you are connected / not connected     | Povezan/a si, Nisi povezan/a                           | short status labels about others ("utišan", "Registrovan") stay masculine generic (unsure) |
+| relay                                 | relej                                                  | "bot releja", "Relej servera {{server}}"                                                   |
+| online / offline                      | na mreži / van mreže                                   | hr "izvan mreže"                                                                           |
+| end-to-end encrypted                  | šifrovano s kraja na kraj                              | (unsure)                                                                                   |
+| transport (UDP/TCP)                   | protokol                                               | "prijenos" is reserved for stream                                                          |
+| quotation marks                       | „…“                                                    | low-high quotes everywhere                                                                 |
+| menu path after "u"                   | u odjeljku Postavke → …                                | keeps the menu name in the nominative                                                      |
 
 ### Čeština (cs)
 
@@ -1309,6 +1411,103 @@ Register: informal "te" everywhere (tegező imperative: "Válaszd", "Használj")
 | fps                     | fps                 | not "kép/s"                                                                           |
 | positional audio        | térhatású hang      | (unsure)                                                                              |
 
+### Íslenska (is)
+
+Icelandic follows the wording of the Icelandic localisations of Windows, Android and Firefox: native words over loanwords ("netþjónn", not "server"; "viðbót", not "plugin"), as Icelandic language policy expects.
+
+- Register: informal **þú/þig/þér/þín** everywhere, as in every Icelandic app; never "þér" as a polite plural. Buttons and menu entries are infinitives without "að" ("Vista", "Ganga í", "Hætta við"), as Windows and Android do; instructions in sentences are imperatives ("Sláðu inn", "Veldu", "Reyndu aftur").
+- Gender: Icelandic adjectives and participles agree with "þú". Where a word describes the user, write both forms, the feminine first with the masculine ending in brackets ("tengd(ur)", "búin(n)", "Velkomin(n)"); where brackets do not work, use a slash ("bönnuð/bannaður", "sjálfa(n) þig"). For other people use the neutral "viðkomandi" or "manneskja" (f.) instead of "hann"/"hún".
+- Declension: product and service names are not declined (Mumcord, Mumble, YouTube); build the case with a word before them or a hyphenated compound ("Mumcord-notandi", "YouTube-tengill", "í Mumcord"). Placeholders stay undeclined; avoid wording that needs the genitive of `{{name}}` where possible, or put the noun first ("skjádeiling {{name}}", "myndavél {{name}}").
+- Keep the letters þ, ð, æ, ö, á, é, í, ó, ú, ý exactly; never replace them with th, d, ae or o.
+- Plurals: `_one` and `_other`, like English, but `_one` covers every number ending in 1 except 11 (1, 21, 31, 101 …) and `_other` everything else, including 0 and 11. Write `{{count}}` in both forms, never a fixed "1" or "einn". Where the `_one` key has no `{{count}}` (a list of names), use wording that fits one or many ("{{names}}: kveikt á myndavél").
+- Numbers: decimal comma ("3,9 GB") and a full stop as thousands separator ("2.000"). Units stay as in English (ms, kbit/s, MB); "fps" is "rammar/s".
+- Punctuation: quotes are „…“ (low-high), never straight "…". Ellipsis is "…". Time is written "kl. {{time}}".
+- Latin technical names stay as listed in "Words that stay in English"; "Beta" stays "Beta". Permission names of the Mumble ACL inside sentences stay in English where the server uses them as names ("Ban-réttinn", "Register-réttinn").
+
+| English              | Icelandic                                      | Note                                             |
+| -------------------- | ---------------------------------------------- | ------------------------------------------------ |
+| channel              | rás (f., pl. rásir)                            |                                                  |
+| sub-channel          | undirrás                                       | parent channel: "yfirrás"                        |
+| root channel         | rótarrás; "Root-rásin" where the name is meant |                                                  |
+| server               | netþjónn (pl. netþjónar)                       | not "þjónn", not "server"                        |
+| server browser       | listi yfir opinbera netþjóna                   |                                                  |
+| screen share         | skjádeiling                                    |                                                  |
+| share your screen    | deila skjánum þínum                            |                                                  |
+| camera               | myndavél                                       |                                                  |
+| watch party          | sameiginlegt áhorf                             | (unsure)                                         |
+| player               | spilari                                        |                                                  |
+| playlist             | spilunarlisti                                  |                                                  |
+| plugin               | viðbót (f., pl. viðbætur)                      | referred to as "hún"                             |
+| stage                | svið                                           |                                                  |
+| whisper / shout      | hvísla, hvísl / kalla, kall                    |                                                  |
+| Push-to-talk         | Push-to-talk                                   | stays English; "Push-to-talk-lykill"             |
+| voice activation     | raddvirkjun                                    | voice activity: "raddvirkni"                     |
+| mute (self)          | þagga / afþagga                                | state "þaggaður"; microphone off: "hljóðnemi af" |
+| deafen               | hljóð af / hljóð á; "loka á hljóð" for others  | (unsure)                                         |
+| friend               | vinur (pl. vinir)                              |                                                  |
+| private message      | einkaskilaboð                                  | "skilaboð" is plural-only (n.)                   |
+| message              | skilaboð                                       |                                                  |
+| message request      | skilaboðabeiðni                                | chat request: "spjallbeiðni"                     |
+| edited               | (breytt)                                       | marker on an edited message                      |
+| Message deleted      | Skilaboðum eytt                                |                                                  |
+| notification         | tilkynning                                     |                                                  |
+| Do Not Disturb       | Ekki trufla                                    | as Windows and Android is                        |
+| settings             | stillingar                                     |                                                  |
+| profile              | notandasnið                                    | profile card: "notandaspjald"                    |
+| avatar               | notandamynd                                    |                                                  |
+| badge                | merki                                          |                                                  |
+| overlay              | yfirlag                                        | in-game overlay: "yfirlag í leikjum" (unsure)    |
+| join                 | ganga í                                        | "Ganga í rás"                                    |
+| leave                | fara úr / yfirgefa                             |                                                  |
+| connect / disconnect | tengjast / aftengjast; tengt / aftengt         |                                                  |
+| certificate          | skilríki (n., same in sg. and pl.)             | client certificate: "biðlaraskilríki"            |
+| identity             | auðkenni                                       |                                                  |
+| client               | biðlari                                        |                                                  |
+| ban / unban          | banna, bann / aflétta banni                    |                                                  |
+| kick                 | sparka út                                      |                                                  |
+| block                | útiloka / útilokun                             |                                                  |
+| move                 | færa                                           |                                                  |
+| comment              | athugasemd                                     |                                                  |
+| username             | notandanafn                                    |                                                  |
+| register             | skrá / skráning                                | unregister: "afskrá"                             |
+| admin                | stjórnandi                                     |                                                  |
+| permission           | heimild                                        | a Mumble right in sentences: "réttur"            |
+| invite               | boð                                            |                                                  |
+| tray                 | kerfisbakki                                    |                                                  |
+| pin                  | festa / losa                                   | pin a version: "festa útgáfu"                    |
+| reaction             | viðbragð                                       |                                                  |
+| file                 | skrá                                           |                                                  |
+| upload / download    | upphleðsla, senda upp / niðurhal, sækja        |                                                  |
+| stream               | streymi                                        |                                                  |
+| viewer               | áhorfandi (pl. áhorfendur)                     | image viewer: "myndskoðari"                      |
+| live                 | í beinni                                       | the badge: "Í beinni"                            |
+| chat                 | spjall                                         |                                                  |
+| mention              | minnast á / tilvísun                           |                                                  |
+| activity             | virkni                                         |                                                  |
+| follow               | fylgja                                         |                                                  |
+| repository           | safn                                           |                                                  |
+| install              | setja upp / uppsetning                         |                                                  |
+| update               | uppfæra / uppfærsla                            |                                                  |
+| volume               | hljóðstyrkur                                   |                                                  |
+| microphone           | hljóðnemi                                      |                                                  |
+| speaker              | hátalari (device); ræðumaður (person)          | priority speaker: "forgangsræðumaður"            |
+| headphones           | heyrnartól                                     |                                                  |
+| noise suppression    | suðdeyfing                                     |                                                  |
+| echo cancellation    | bergmálsdeyfing                                |                                                  |
+| hotkey / shortcut    | flýtilykill                                    | global: "altækur flýtilykill"                    |
+| relay                | endurvarpi (m.)                                | relay bot: "endurvarpsþjarkur" (unsure)          |
+| direct (connection)  | beint / bein tenging                           |                                                  |
+| peer-to-peer         | jafningi til jafningja; jafningjatenging       |                                                  |
+| bot                  | þjarkur                                        |                                                  |
+| encoder / codec      | kóðari                                         |                                                  |
+| low-latency mode     | lítil töf                                      |                                                  |
+| setup (wizard)       | uppsetning / uppsetningarleiðsögn              |                                                  |
+| Auto (option)        | Sjálfvirkt                                     |                                                  |
+| log                  | atvikaskrá                                     |                                                  |
+| crash report         | hrunskýrsla                                    |                                                  |
+| security score       | öryggiseinkunn                                 | high risk: "mikil áhætta", "áhættusöm"           |
+| quotes               | „…“                                            |                                                  |
+
 ### Italiano (it)
 
 Register: informal "tu" everywhere (Sei, Puoi, Il tuo …); no "Lei", and no impersonal "si" where English says "you" (e.g. "si possono disattivare" → "puoi disattivare"). Typography: quotes « », straight apostrophe ', "…" without a space before it. Buttons: imperative 2nd person singular ("Entra", "Salva", "Connetti"); infinitive only for permission names and in confirm-dialog questions ("Reimpostare l'avatar?").
@@ -1404,6 +1603,206 @@ Register: informal "tu" everywhere (Sei, Puoi, Il tuo …); no "Lei", and no imp
 | activity row label        | "{{action}}: <thing> ({{name}})"                        | selfName "tu"                                                                   |
 
 Plural forms: Italian has `_one`, `_many` and `_other`. `_many` covers numbers like 1 000 000, which need "di" before a noun ("{{count}} di persone"), but not before an adjective or verb ("{{count}} saltati", "{{count}} stanno guardando").
+
+### 日本語 (ja)
+
+Japanese follows the UI Japanese of the large apps (Windows, macOS, Android, Discord, Firefox): katakana for the established loanwords ("サーバー", "チャンネル", "プラグイン"), kanji words where they are the normal software term ("設定", "接続", "削除"), and no invented or literary words.
+
+- Register: polite です/ます in every full sentence (hints, explanations, errors, confirmations), never plain だ/である. This is the second exception to the informal rule above, because Japanese software addresses the user politely. Avoid over-honorific forms (いただけます, ございます); "もう一度お試しください" is the one fixed polite phrase for "please try again".
+- Buttons, menu entries, tabs and labels are short noun phrases or the plain verb stem, as in Japanese software: "保存", "キャンセル", "参加", "削除", "プロフィールを編集", "カメラをオンにする". Never です/ます on a button. Titles that ask something end in "？" ("削除しますか？").
+- "You" (あなた) is used only where the sentence needs it to be clear ("あなたのIPアドレス", "あなたへのメンション"); otherwise it is left out, as Japanese does. The user's own things are "自分の…" in labels ("自分のチャンネル", "自分のステータス").
+- No honorific after other people's names: "{{name}}が参加しました", not "{{name}}さん". Only the wizard's greeting to the user themself uses "さん".
+- Script and spacing: no space between Japanese and Latin words or placeholders ("Mumcordを開く", "{{name}}が参加しました"). Numbers with units keep the space the English has before Latin units ("10 ms", "2 GB", "30 fps"); Japanese counters follow the number directly ("3人", "5件", "10秒").
+- Long vowel mark: write the final "ー" as Microsoft does: サーバー, フォルダー, ユーザー, プレーヤー, ブラウザー, コンピューター, エンコーダー, マネージャー.
+- Punctuation: full-width "、" and "。" in sentences; full-width "（ ）", "：" and "？" / "！" next to Japanese text; quotes and names of buttons, tabs and settings in 「 」 ("「設定 → プライバシー」で変更できます"). Keep "·", "/", "→", "–" and ASCII symbols that are part of a pattern ("{{used}} / {{max}}"). Ellipsis is "…".
+- Latin script stays for: product and service names, Push-to-talk and PTT, the technical names and abbreviations in "Words that stay in English", file names, paths, commands, codec names, units and key names (Ctrl+K, Shift, Enter, Esc, Tab). "Beta" is written "ベータ", "Ping" stays "Ping".
+- `{{placeholders}}` and tags are copied exactly; Japanese usually moves them before the verb ("{{server}}に接続", "{{channel}}を移動しますか？"). Pick particles that fit any value of the placeholder.
+- Operating-system menu paths use the names of the Japanese OS ("システム設定 → プライバシーとセキュリティ → アクセシビリティ"), because the user's system shows them in Japanese.
+- Plurals: Japanese has only the `_other` form (CLDR: no grammatical number). Write `{{count}}` with the fitting counter: 人 for people, 件 for messages, notifications, results and items in a list, 個 for channels, servers and other things, 台 for cameras, 枚 for pictures, 日 / 時間 / 分 / 秒 for durations.
+- The chat input already handles IME composition: Enter that confirms a kana–kanji conversion does not send the message. The hint "Enterで送信" refers to Enter outside composition.
+
+| English                        | Japanese                                      | Note                                                                                               |
+| ------------------------------ | --------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| channel / sub-channel          | チャンネル / サブチャンネル                   |                                                                                                    |
+| server                         | サーバー                                      | "Mumbleサーバー"                                                                                   |
+| member                         | メンバー                                      |                                                                                                    |
+| friend                         | フレンド                                      | not "友達"                                                                                         |
+| join / leave (channel, party)  | 参加 / 退出                                   |                                                                                                    |
+| connect / disconnect           | 接続 / 切断                                   | reconnect "再接続"                                                                                 |
+| mute / unmute                  | ミュート / ミュート解除                       | "mute for me" (local) is "自分だけミュート"                                                        |
+| deafen                         | スピーカーミュート                            | as Discord; undeafen "スピーカーミュート解除"                                                      |
+| server mute / server deafen    | サーバーミュート / サーバースピーカーミュート |                                                                                                    |
+| talking                        | 発言中                                        | talk mode "発言モード"                                                                             |
+| whisper / shout                | ささやき / シャウト                           | as the Japanese Mumble client                                                                      |
+| listen (to a channel)          | 聞く                                          | "チャンネルを聞く", "聞いています"                                                                 |
+| follow / unfollow              | フォロー / フォローを解除                     |                                                                                                    |
+| voice activation               | 音声アクティベーション                        |                                                                                                    |
+| noise suppression              | ノイズ抑制                                    |                                                                                                    |
+| echo cancellation              | エコーキャンセル                              |                                                                                                    |
+| low-latency mode               | 低遅延モード                                  |                                                                                                    |
+| positional audio               | 位置オーディオ                                |                                                                                                    |
+| screen share                   | 画面共有                                      | "画面を共有" as button                                                                             |
+| camera / camera room           | カメラ / カメラルーム                         |                                                                                                    |
+| watch party                    | ウォッチパーティー                            | "一緒に見る" for "Watch together"                                                                  |
+| media area                     | メディアエリア                                |                                                                                                    |
+| relay                          | リレー                                        |                                                                                                    |
+| direct (connection)            | 直接                                          | "直接接続"                                                                                         |
+| peer-to-peer                   | ピアツーピア                                  | "P2P" where English writes P2P                                                                     |
+| end-to-end encrypted           | エンドツーエンド暗号化                        |                                                                                                    |
+| identity                       | アイデンティティ                              | the client certificate; not "ID" (used for user ID, session ID)                                    |
+| certificate / fingerprint      | 証明書 / フィンガープリント                   |                                                                                                    |
+| register / registered          | 登録 / 登録済み                               | unregistered "未登録"                                                                              |
+| kick / ban / unban             | キック / BAN / BANを解除                      | as Japanese gaming communities write it                                                            |
+| permission                     | 権限                                          |                                                                                                    |
+| plugin                         | プラグイン                                    | official / unofficial "公式 / 非公式"                                                              |
+| repository                     | リポジトリ                                    |                                                                                                    |
+| security score / risk          | セキュリティスコア / リスク                   | low/medium/high risk "低リスク / 中リスク / 高リスク"                                              |
+| settings                       | 設定                                          | quick settings "クイック設定"                                                                      |
+| appearance / theme             | 外観 / テーマ                                 | dark / light "ダーク / ライト"                                                                     |
+| notification                   | 通知                                          |                                                                                                    |
+| Do Not Disturb                 | 応答不可                                      | as Windows; in 「 」 inside a sentence when it names the setting                                   |
+| private message                | プライベートメッセージ                        | message request "メッセージリクエスト", chat request "チャットリクエスト"                          |
+| mention                        | メンション                                    |                                                                                                    |
+| read aloud                     | 読み上げ                                      |                                                                                                    |
+| overlay / in-game overlay      | オーバーレイ / ゲーム内オーバーレイ           |                                                                                                    |
+| hotkey / shortcut              | ホットキー / ショートカット                   |                                                                                                    |
+| recording                      | 録音                                          | the call audio; "録画" only for video                                                              |
+| update                         | アップデート                                  | "更新" for refresh and for updating Mumcord itself in short labels ("Mumcordを更新")               |
+| save / cancel / close / delete | 保存 / キャンセル / 閉じる / 削除             |                                                                                                    |
+| dismiss                        | 閉じる                                        | a notice or toast                                                                                  |
+| discard                        | 破棄                                          | unsaved changes                                                                                    |
+| quit                           | 終了                                          | "Mumcordを終了"                                                                                    |
+| try again / retry              | 再試行                                        | as a button; in a sentence "もう一度お試しください"                                                |
+| Not now / later                | 後で                                          |                                                                                                    |
+| Got it                         | 了解                                          |                                                                                                    |
+| What's new                     | 新機能                                        | changelog "変更履歴"                                                                               |
+| pop out                        | 別ウィンドウで開く                            |                                                                                                    |
+| full screen                    | 全画面表示                                    |                                                                                                    |
+| Auto (option)                  | 自動                                          |                                                                                                    |
+| image / picture                | 画像                                          | the video picture of a share or camera is "映像"                                                   |
+| sound / audio                  | サウンド / オーディオ / 音声                  | sound effects "サウンド", devices and settings "オーディオ", a person's voice or audio data "音声" |
+| volume                         | 音量                                          |                                                                                                    |
+| bitrate / frame rate           | ビットレート / フレームレート                 |                                                                                                    |
+| graphics card / processor      | グラフィックカード / プロセッサー             |                                                                                                    |
+| secure storage / keychain      | セキュアストレージ / キーチェーン             |                                                                                                    |
+| Beta / New (badges)            | ベータ / 新機能                               |                                                                                                    |
+| live (badge)                   | ライブ                                        |                                                                                                    |
+
+### 한국어 (ko)
+
+Korean follows the UI Korean of the large apps (Windows, Android, Discord, KakaoTalk): everyday words, with the English loanword in Hangul where that is what people really say ("서버", "채널", "플러그인"), and the native word where apps use one ("설정", "알림", "음소거").
+
+- Register: the polite **합니다/하세요** style (하십시오체 for statements, 해요체 only for Aaron, the tips helper, who speaks in a friendly "-요" voice). Korean apps never address the user in 반말; this is the second exception to the informal rule above. Sentences end in "-습니다/-ㅂ니다"; instructions use "-하세요" ("다시 시도하세요"). Do not write "당신"; leave "you" out, or use "내" ("내 서버", "내 채널") where English says "your".
+- Buttons, menu entries, tabs and badges are short noun phrases or verb stems, never sentences: "저장", "취소", "참가", "음소거 해제", "다시 시도". States and short labels end in a noun or "-됨/-음" ("연결됨", "꺼짐", "저장 안 됨"). Titles that ask something end in "-할까요?" ("서버를 삭제할까요?").
+- Particles after `{{placeholders}}` and Latin names: Korean particles change with the last sound of the word before them (을/를, 이/가, 은/는, 와/과, (으)로), which a placeholder cannot know. Prefer wording that needs no such particle: put the placeholder before a noun ("{{server}} 서버 옵션"), use particles that never change (에, 에서, 의, 에게, 도, 만, 까지, 부터), or end the label with a colon ("듣는 중: {{track}}"). For a person, add "님" ("{{name}}님이", "{{name}}님에게"), which also reads politely. Where none of that works, use the combined form that Windows and Android use: "을(를)", "이(가)", "은(는)", "와(과)", "(으)로".
+- Latin script stays for: product and service names (Mumcord, Mumble, mumpeer, mumbot, YouTube, Spotify, Twitch, GitHub, Discord, TeamSpeak, Steam), Push-to-talk and PTT, the technical names and abbreviations in "Words that stay in English" (Opus, TLS, QUIC, P2P, SHA-256, RNNoise, VAD, Mumble Link, GIF, URL, ID, IP, CPU, GPU, HTML), codec and file names, paths, commands, key names (Ctrl+K, Shift, Enter, Esc, Tab) and operating-system menu paths that the English text quotes. "OK" is "확인", "Beta" is "베타". "Peer-to-peer" is written "P2P".
+- Units are attached without a space, as Korean software does: "20ms", "64kbit/s", "10MB", "30fps", "50%". Counted nouns use counters: "{{count}}개" (things), "{{count}}명" (people), "{{count}}대" (cameras), "{{count}}곳" (websites), "{{count}}분/초/시간/일" (time).
+- Plurals: Korean has no grammatical number; CLDR gives it only the `_other` form, like Chinese. Write `{{count}}` with the right counter.
+- Punctuation: full sentences end with "."; labels, buttons and titles have none. Brackets follow the word without a space ("오디오 처리(평균 / 최대)"), as Windows does. Quotes are “ ”, the ellipsis is "…". Names of buttons, tabs and settings inside a sentence are written exactly as their label and put in “ ” when the sentence would otherwise be unclear ("“모두 허용”", "설정 → 개인정보 보호").
+- Spacing (띄어쓰기) follows the standard rules. Lines break only at spaces, as in other Korean software: `ui/src/theme/global.css` sets `word-break: keep-all` for `:lang(ko)`, so keep the spaces of normal Korean spelling or long labels cannot wrap.
+
+| English               | Korean                             | Note                                                         |
+| --------------------- | ---------------------------------- | ------------------------------------------------------------ |
+| channel               | 채널                               | "{{channel}} 채널" when a particle would follow              |
+| sub-channel           | 하위 채널                          | parent channel "상위 채널"                                   |
+| server                | 서버                               | "Mumble 서버"                                                |
+| server browser        | 서버 브라우저                      | public servers "공개 서버"                                   |
+| screen share          | 화면 공유                          | share your screen "내 화면 공유"                             |
+| camera                | 카메라                             | counter "대"                                                 |
+| watch party           | 같이 보기                          | as Discord's "Watch Together"                                |
+| watch (verb)          | 보기 / 시청                        | button "보기"; viewer "시청자"; watching "시청 중"           |
+| player                | 플레이어                           |                                                              |
+| playlist              | 재생목록                           |                                                              |
+| plugin                | 플러그인                           |                                                              |
+| media area / stage    | 미디어 영역                        |                                                              |
+| whisper / shout       | 귓속말 / 외치기                    | whispering "귓속말하는 중"                                   |
+| Push-to-talk          | Push-to-talk                       | Latin, as in every language; "Push-to-talk 키"; PTT stays    |
+| voice activity        | 음성 감지                          | as Discord                                                   |
+| mute / unmute         | 음소거 / 음소거 해제               | muted "음소거됨"; mute for me "나에게만 음소거"              |
+| deafen / undeafen     | 헤드셋 음소거 / 헤드셋 음소거 해제 | as Discord                                                   |
+| friend                | 친구                               | friend request "친구 요청"                                   |
+| private message       | 개인 메시지                        | direct message "다이렉트 메시지"                             |
+| message               | 메시지                             |                                                              |
+| edited                | (수정됨)                           | the marker on an edited chat message                         |
+| Message deleted       | 삭제된 메시지입니다                | placeholder left by a deleted message                        |
+| notification          | 알림                               | mute notifications "알림 끄기"                               |
+| settings              | 설정                               |                                                              |
+| profile / avatar      | 프로필 / 아바타                    | profile picture "프로필 사진"                                |
+| badge                 | 배지                               |                                                              |
+| overlay               | 오버레이                           | in-game overlay "게임 내 오버레이"                           |
+| join / leave          | 참가 / 나가기                      | joined (a channel) "들어왔습니다"                            |
+| connect / disconnect  | 연결 / 연결 끊기                   | connected "연결됨"; reconnect "다시 연결"                    |
+| certificate           | 인증서                             | fingerprint "지문"                                           |
+| identity              | 신원                               |                                                              |
+| kick                  | 추방                               |                                                              |
+| ban / unban           | 접속 금지 / 접속 금지 해제         | ban list "접속 금지 목록"; not "차단", which is block        |
+| block / unblock       | 차단 / 차단 해제                   | blocking a person for yourself                               |
+| move                  | 이동                               |                                                              |
+| comment               | 코멘트                             | the Mumble profile comment; "About you" is "자기소개"        |
+| user / username       | 사용자 / 사용자 이름               | nickname "닉네임"                                            |
+| register              | 등록                               | registered "등록됨"; unregister "등록 해제"                  |
+| admin                 | 관리자                             | the Admin menu "관리"                                        |
+| permission            | 권한                               |                                                              |
+| invite                | 초대                               |                                                              |
+| tray                  | 시스템 트레이                      | minimise to tray "트레이로 최소화"                           |
+| pin / unpin           | 고정 / 고정 해제                   |                                                              |
+| reaction / emoji      | 반응 / 이모지                      |                                                              |
+| file / file sharing   | 파일 / 파일 공유                   |                                                              |
+| upload / download     | 업로드 / 다운로드                  |                                                              |
+| stream / live         | 스트림 / 라이브                    | the live badge "라이브"                                      |
+| chat                  | 채팅                               |                                                              |
+| voice                 | 음성                               | "음성 채널", "음성 설정"                                     |
+| relay                 | 릴레이                             | relay bot "릴레이 봇"                                        |
+| online / offline      | 온라인 / 오프라인                  |                                                              |
+| mention               | 멘션                               |                                                              |
+| activity              | 활동                               |                                                              |
+| follow / unfollow     | 팔로우 / 언팔로우                  | following "팔로우 중"                                        |
+| repository            | 저장소                             |                                                              |
+| install / uninstall   | 설치 / 제거                        |                                                              |
+| update                | 업데이트                           |                                                              |
+| volume                | 볼륨                               |                                                              |
+| microphone            | 마이크                             |                                                              |
+| speaker / headphones  | 스피커 / 헤드폰                    | the person speaking "발언자"; priority speaker "우선 발언자" |
+| noise suppression     | 소음 억제                          |                                                              |
+| echo cancellation     | 에코 제거                          |                                                              |
+| hotkey / shortcut     | 단축키                             |                                                              |
+| theme                 | 테마                               | dark / light "다크 / 라이트"                                 |
+| appearance            | 모양                               |                                                              |
+| language              | 언어                               |                                                              |
+| tip                   | 팁                                 |                                                              |
+| wizard                | 설정 마법사                        |                                                              |
+| import / export       | 가져오기 / 내보내기                |                                                              |
+| link (channels)       | 연결                               | linked channels "연결된 채널"; a web link is "링크"          |
+| favourite             | 즐겨찾기                           |                                                              |
+| password              | 비밀번호                           |                                                              |
+| save / cancel         | 저장 / 취소                        |                                                              |
+| delete / remove       | 삭제                               | uninstalling a program is "제거"                             |
+| close / dismiss       | 닫기                               | turn on / off "켜기 / 끄기"; on / off states "켜짐 / 꺼짐"   |
+| discard               | 버리기                             | unsaved changes "변경 사항 버리기"                           |
+| search                | 검색                               |                                                              |
+| error                 | 오류                               |                                                              |
+| low-latency mode      | 저지연 모드                        |                                                              |
+| end-to-end encrypted  | 종단 간 암호화                     |                                                              |
+| privacy               | 개인정보 보호                      |                                                              |
+| official / unofficial | 공식 / 비공식                      |                                                              |
+| edit / change         | 편집 / 변경                        |                                                              |
+| quit                  | 종료                               |                                                              |
+| try again / retry     | 다시 시도                          |                                                              |
+| restart               | 다시 시작                          | "다시 시작하여 업데이트"                                     |
+| encoder / decoder     | 인코더 / 디코더                    |                                                              |
+| Do Not Disturb        | 방해 금지                          |                                                              |
+| image / picture       | 이미지 / 사진                      | a profile picture "사진"                                     |
+| sound                 | 소리                               | test sound "테스트 사운드"                                   |
+| details               | 세부 정보                          |                                                              |
+| status                | 상태                               |                                                              |
+| group / member        | 그룹 / 멤버                        |                                                              |
+| clear                 | 지우기                             | history "기록 지우기"                                        |
+| risk / trust          | 위험 / 신뢰                        | high risk "높은 위험", "고위험"                              |
+| security score        | 보안 점수                          | points "점"                                                  |
+| got it                | 확인                               |                                                              |
+| what's new            | 새로운 기능                        |                                                              |
+| pop out               | 새 창으로 열기                     |                                                              |
+| not now / later       | 나중에                             |                                                              |
 
 ### Lietuvių (lt)
 
@@ -1688,6 +2087,100 @@ Register: informal singular "int" (2nd person singular verbs: "tista'", "għande
 | relay                              | relay                                                   | loanword (unsure)                                            |
 | preview                            | preview (pl. previews)                                  | loanword (unsure)                                            |
 | Typography                         | ' (ASCII apostrophe), “…” quotes, …                     |                                                              |
+
+### Norsk bokmål (nb)
+
+Register: informal "du/deg/din" everywhere, as in Norwegian Windows, Android and Discord; never "De". Short and plain, sentence case (only the first word and names are capitalised). Buttons: plain imperative ("Lagre", "Flytt", "Koble til", "Bli med"). Feminine nouns take the common -en ending ("boken", "siden"), not the a-ending. Norwegian quotation marks «…». The system languages `no` (generic Norwegian) and `nn` (Nynorsk) fall back to this Bokmål translation.
+
+| English                       | Norwegian Bokmål                            | Note                                                                |
+| ----------------------------- | ------------------------------------------- | ------------------------------------------------------------------- |
+| channel                       | kanal                                       |                                                                     |
+| sub-channel                   | underkanal                                  |                                                                     |
+| server                        | server (pl. servere)                        |                                                                     |
+| server browser                | serveroversikt                              | (unsure)                                                            |
+| screen share                  | skjermdeling                                |                                                                     |
+| share your screen             | del skjermen din                            |                                                                     |
+| camera                        | kamera                                      |                                                                     |
+| watch party                   | felles visning                              | not "watch party"; (unsure)                                         |
+| player                        | avspiller                                   |                                                                     |
+| playlist                      | spilleliste                                 | as in Spotify nb                                                    |
+| plugin                        | tillegg (pl. tillegg)                       | as Firefox nb; compounds "tilleggsinnstillinger"; never "plugin"    |
+| stage                         | scene                                       | (unsure)                                                            |
+| whisper                       | hvisk (verb), hvisking (noun)               | button "Hvisk"; permission name "Hvisking"                          |
+| Push-to-talk                  | Push-to-talk                                | stays English; "Push-to-talk-tast"                                  |
+| voice activity                | stemmeaktivitet                             |                                                                     |
+| mute                          | slå av mikrofonen; state "mikrofon av"      | media/chat mute = "slå av lyden"; local = "demp"                    |
+| deafen                        | slå av lyden; state "lyd av"                | "lyd slått av av serveren"                                          |
+| friend                        | venn (pl. venner)                           |                                                                     |
+| friend request                | venneforespørsel                            |                                                                     |
+| direct message                | direktemelding                              |                                                                     |
+| private message               | privat melding                              |                                                                     |
+| message                       | melding                                     |                                                                     |
+| edited                        | redigert                                    | marker on an edited chat message                                    |
+| Message deleted               | Melding slettet                             |                                                                     |
+| notification                  | varsel (pl. varsler)                        | not "notifikasjon"                                                  |
+| settings                      | innstillinger                               |                                                                     |
+| profile                       | profil                                      |                                                                     |
+| avatar                        | profilbilde                                 | "avatar" only where it means the figure itself                      |
+| badge                         | merke                                       | "Beta" badge stays                                                  |
+| overlay                       | overlegg                                    | "overlegg i spillet"                                                |
+| join                          | bli med (button); "gå inn i" for channels   |                                                                     |
+| leave                         | forlat                                      |                                                                     |
+| connect                       | koble til; state "tilkoblet"                |                                                                     |
+| disconnect                    | koble fra; state "frakoblet"                |                                                                     |
+| certificate                   | sertifikat                                  |                                                                     |
+| ban                           | utesteng; noun "utestengelse"               |                                                                     |
+| kick                          | kast ut                                     | not "spark"                                                         |
+| move                          | flytt                                       |                                                                     |
+| comment                       | kommentar                                   |                                                                     |
+| nickname                      | kallenavn                                   |                                                                     |
+| username                      | brukernavn                                  |                                                                     |
+| register                      | registrer; state "registrert"               |                                                                     |
+| admin                         | administrator; short "admin" ok in badges   |                                                                     |
+| permission                    | tillatelse                                  | not "rettighet"                                                     |
+| invite                        | inviter (verb), invitasjon (noun)           |                                                                     |
+| tray                          | systemstatusfelt                            | "minimer til systemstatusfeltet"                                    |
+| pin                           | fest; state "festet"                        | unpin = "løsne"                                                     |
+| pin (version)                 | lås; state "låst"                           | unpin = "lås opp"                                                   |
+| reaction                      | reaksjon                                    |                                                                     |
+| emoji                         | emoji                                       |                                                                     |
+| file                          | fil                                         |                                                                     |
+| upload                        | last opp (verb), opplasting (noun)          | "opplastingsgrense"                                                 |
+| stream                        | strøm (noun), strømme (verb)                |                                                                     |
+| viewer                        | seer (pl. seere); image viewer "bildeviser" |                                                                     |
+| live                          | Direkte                                     | badge, as on NRK/TV 2                                               |
+| chat                          | chat                                        | loanword is normal                                                  |
+| mention                       | omtale                                      | "Omtaler deg"                                                       |
+| activity                      | aktivitet                                   |                                                                     |
+| follow                        | følg; "følger"                              |                                                                     |
+| repository                    | kilde (pl. kilder)                          | (unsure)                                                            |
+| install                       | installer; state "installert"               |                                                                     |
+| update                        | oppdater (verb), oppdatering (noun)         |                                                                     |
+| volume                        | volum                                       |                                                                     |
+| microphone                    | mikrofon                                    |                                                                     |
+| speaker                       | høyttaler (device); taler (person speaking) |                                                                     |
+| headphones                    | hodetelefoner                               |                                                                     |
+| noise suppression             | støydemping                                 |                                                                     |
+| echo cancellation             | ekkokansellering                            | (unsure)                                                            |
+| push to mute                  | Push-to-mute                                | like Push-to-talk; (unsure)                                         |
+| hotkey                        | hurtigtast                                  |                                                                     |
+| shortcut                      | snarvei                                     |                                                                     |
+| theme                         | tema                                        |                                                                     |
+| dark                          | mørkt                                       | theme                                                               |
+| light                         | lyst                                        | theme                                                               |
+| tip                           | tips (pl. tips)                             |                                                                     |
+| wizard                        | veiviser                                    |                                                                     |
+| import                        | importer                                    |                                                                     |
+| link                          | lenke                                       | channels linked = "koblet sammen"                                   |
+| favourite / favorite          | favoritt (pl. favoritter)                   |                                                                     |
+| unmute                        | slå på mikrofonen                           |                                                                     |
+| mute for me (local)           | demp for meg                                |                                                                     |
+| quotation marks               | «…»                                         | all quotes                                                          |
+| voice (mode, channel, server) | tale                                        | "taleserver", "Forlat tale"; a person's voice = "stemme"            |
+| author (plugin)               | utgiver                                     | "utgivernøkkel" for author key                                      |
+| relay                         | relé                                        |                                                                     |
+| codec                         | kodek (pl. kodeker)                         |                                                                     |
+| preset                        | mal (pl. maler)                             | settings presets; "forhåndsinnstilling" is too long for the sidebar |
 
 ### Nederlands (nl)
 
@@ -2251,6 +2744,95 @@ Register: informal "ti" everywhere (tvoj, te, izberi, uporabi); never formal "Vi
 | menu path            | v razdelku Nastavitve → …                 | arrow, not ">"                                                                                                                |
 | quit                 | zapri                                     |                                                                                                                               |
 
+### Српски (sr)
+
+Serbian is written in **Cyrillic** (the official script; a Latin variant is not offered yet) and in the **ekavian** standard of Serbia (млеко, време, делити, обавештење), never the ijekavian forms of Croatian or Bosnian (вријеме, дијелити, обавијест). Use the vocabulary of Serbian Windows, Android and Google products, not Croatian words: сервер not послужитељ, екран not заслон, подешавања not поставке, сачувај not спреми, тастер and тастатура not типка and типковница, пречица not пречац, налог not рачун, историја not повијест, сертификат not цертификат.
+
+- Register: informal ти everywhere (твој, можеш, изабери, користи); never formal Ви (ваш, можете, изаберите). Buttons: 2nd person singular imperative (Сачувај, Придружи се, Повежи се); permission names and status labels use verbal nouns (Шаптање, Избацивање).
+- Past tense about the user or a `{{name}}` takes both genders with "/ла": покренуо/ла, Повезан/а си, Да ли си мислио/ла. Prefer wording that avoids gender where it reads naturally (Покренуо/ла: {{наме}} or a noun phrase).
+- Latin script stays for product and service names, the terms under "Words that stay in English", key names (Ctrl, Shift, Enter, Esc, Tab), unit symbols (ms, fps, kbit/s, MB), file and command names (`.mumble_plugin`, `/roll`, `net.http`) and the English menu paths of macOS, which has no Serbian UI. A Serbian case ending on a Latin name is attached with a hyphen in Cyrillic: Mumcord-а, Mumble-у, GitHub-у, FreeBSD-у.
+- The feature badge "Beta" is written "Бета", in Cyrillic like Bulgarian.
+- Plurals: `_one` (1, 21, 31 …), `_few` (2–4, 22–24 …) and `_other` (0, 5–20, 25 …), the same rule as Croatian; write `{{count}}` in every form: {{цоунт}} порука / {{цоунт}} поруке / {{цоунт}} порука, {{цоунт}} канал / {{цоунт}} канала / {{цоунт}} канала.
+- Quotation marks „…“; a menu path keeps the names in the nominative: у Подешавања → Приватност.
+
+| English                       | Serbian                                                       | Note                                                 |
+| ----------------------------- | ------------------------------------------------------------- | ---------------------------------------------------- |
+| channel                       | канал                                                         |                                                      |
+| sub-channel                   | потканал                                                      |                                                      |
+| server                        | сервер                                                        | never послужитељ                                     |
+| server browser                | прегледач сервера                                             |                                                      |
+| screen share                  | дељење екрана                                                 | екран, never заслон                                  |
+| share your screen             | Подели екран                                                  |                                                      |
+| camera                        | камера                                                        |                                                      |
+| watch party                   | заједничко гледање                                            |                                                      |
+| player                        | плејер                                                        |                                                      |
+| playlist                      | листа за репродукцију                                         |                                                      |
+| plugin                        | додатак                                                       |                                                      |
+| media area (stage)            | медијска област                                               |                                                      |
+| whisper                       | шапат (noun), шаптање (permission), Шапни (button)            | shout: викање, Викни                                 |
+| Push-to-talk                  | Push-to-talk                                                  | stays English; тастер за Пусх-то-талк                |
+| voice activity                | гласовна активност                                            |                                                      |
+| mute                          | Искључи микрофон (self) / Утишај (others)                     | state микрофон искључен / утишан/а                   |
+| deafen                        | Искључи звук                                                  | state звук искључен; server: Искључи звук на серверу |
+| friend                        | пријатељ                                                      |                                                      |
+| friend request / chat request | захтев за ћаскање                                             |                                                      |
+| direct / private message      | приватна порука                                               |                                                      |
+| message                       | порука                                                        |                                                      |
+| edited                        | измењено                                                      | the marker on an edited message, in brackets         |
+| notification                  | обавештење                                                    | not обавијест                                        |
+| settings                      | подешавања                                                    | not поставке                                         |
+| profile                       | профил                                                        |                                                      |
+| avatar                        | аватар                                                        |                                                      |
+| badge                         | значка                                                        |                                                      |
+| overlay                       | оверлеј                                                       | оверлеј у игри                                       |
+| join                          | Придружи се                                                   | entering a channel: уђи у канал; permission Улазак   |
+| leave                         | Напусти                                                       | Изађи из for views (full screen) and voice           |
+| connect                       | Повежи се                                                     | state повезан/а                                      |
+| disconnect                    | Прекини везу                                                  | state веза прекинута                                 |
+| certificate                   | сертификат                                                    | not цертификат                                       |
+| fingerprint                   | отисак                                                        |                                                      |
+| ban                           | Забрани (verb), забрана (noun)                                |                                                      |
+| kick                          | Избаци                                                        |                                                      |
+| move                          | Премести                                                      |                                                      |
+| nickname / username           | надимак / корисничко име                                      |                                                      |
+| register                      | Региструј се                                                  | state регистрован/а                                  |
+| admin                         | администратор / Администрација (menu)                         |                                                      |
+| permission                    | дозвола                                                       |                                                      |
+| invite                        | позивница (noun), Позови (verb)                               |                                                      |
+| tray                          | системска трака                                               |                                                      |
+| pin                           | Закачи / Откачи                                               |                                                      |
+| emoji                         | емоџи                                                         |                                                      |
+| file / folder                 | датотека / фасцикла                                           |                                                      |
+| upload / download             | отпремање / преузимање                                        |                                                      |
+| stream                        | пренос                                                        |                                                      |
+| viewer                        | гледалац                                                      | image viewer: прегледач слика                        |
+| live                          | уживо                                                         |                                                      |
+| chat                          | ћаскање                                                       | verb ћаскати                                         |
+| mention                       | помињање                                                      |                                                      |
+| follow                        | Прати                                                         | state Пратиш                                         |
+| repository                    | репозиторијум                                                 |                                                      |
+| install / update              | Инсталирај / Ажурирај                                         | nouns инсталација, ажурирање                         |
+| volume                        | јачина звука                                                  |                                                      |
+| noise suppression             | потискивање шума                                              |                                                      |
+| echo cancellation             | поништавање еха                                               |                                                      |
+| hotkey / shortcut             | пречица                                                       | not пречац                                           |
+| key (keyboard)                | тастер                                                        | not типка                                            |
+| options                       | опције                                                        |                                                      |
+| reset                         | Врати на подразумевано (settings) / Поништи (avatar, comment) |                                                      |
+| default                       | подразумевано                                                 |                                                      |
+| full screen                   | цео екран                                                     |                                                      |
+| online / offline              | на мрежи / ван мреже                                          |                                                      |
+| relay                         | релеј                                                         | бот релеја                                           |
+| peer-to-peer                  | равноправна веза                                              | the short form P2P stays                             |
+| end-to-end encrypted          | шифровано с краја на крај                                     |                                                      |
+| account                       | налог                                                         | not рачун                                            |
+| history                       | историја                                                      | not повијест                                         |
+| save / cancel / delete        | Сачувај / Откажи / Избриши                                    | clear history or cache: Обриши                       |
+| Do Not Disturb                | Не узнемиравај                                                |                                                      |
+| read aloud                    | читање наглас                                                 |                                                      |
+| identity                      | идентитет                                                     |                                                      |
+| anti-cheat                    | заштита од варања                                             |                                                      |
+
 ### Svenska (sv)
 
 Register: informal "du/dig/din" everywhere (no "ni"), gender-neutral "personen"/"hen" instead of "han". Buttons: imperative verb ("Gå med", "Spara", "Bannlys"), never infinitive ("Bannlysa") or present tense ("Bannlyser").
@@ -2473,3 +3055,354 @@ Klingon is a constructed language; `tlh` is its ISO 639-2/639-3 code (there is n
 | media area                 | HaSta Daq                                                    | "display place"                                            |
 | key (signing key)          | ngaQHa'moHwI'                                                | "unlocker"                                                 |
 | mirror (repository)        | cha'DIch Daq                                                 | "second place"                                             |
+
+### Türkçe (tr)
+
+Turkish follows the everyday wording of the large Turkish apps (Windows, Android, Discord): Turkish words where they are in normal use ("sunucu", "ayarlar", "eklenti"), loanwords only where Turkish users really say them ("kamera", "profil", "avatar").
+
+- Register: informal **sen** everywhere, never "siz" or "-iniz" endings. Buttons and menu actions are the bare imperative ("Katıl", "Kaydet", "Yükle", "Ekranını paylaş"); tabs and labels are nouns ("Ayarlar", "Arkadaşlar"); states use the past participle ("Susturuldu", "Bağlı").
+- Questions before an action use the passive "-sın mı?" form, which needs no person ending ("Bu sunucu silinsin mi?").
+- Placeholders: Turkish attaches case endings to nouns, and an ending after `{{placeholder}}` depends on the vowels of the value. Build the sentence so that no ending follows a placeholder: put the placeholder after a label ("Kanal: {{channel}}"), in front of a Turkish noun that takes the ending ("{{name}} adlı kullanıcı", "{{channel}} kanalına"), or at the end. `{{count}}` before a noun is fine, because the noun stays singular after a number ("{{count}} kişi", never "kişiler").
+- Product and service names take endings with an apostrophe, as Turkish does for proper names: "Mumcord'u", "Mumble'a", "Mumcord'da", "YouTube'dan".
+- Letters: the dotted İ/i and dotless I/ı are different letters. `<html lang="tr">` is set while Turkish is active, so CSS `text-transform: uppercase` writes "i" as "İ" correctly; text written in capitals in the files uses İ and I by Turkish rules ("CANLI").
+- Typography: quotes “…”, ellipsis "…", spaced en dash " – ". Sentence case in titles and buttons ("Sunucu ekle", not "Sunucu Ekle").
+- Plurals: `_one` and `_other`. Both forms have the same noun ("{{count}} mesaj"), because Turkish does not pluralise after a number; write `{{count}}` in both.
+
+| English                 | Turkish           | Note                                              |
+| ----------------------- | ----------------- | ------------------------------------------------- |
+| channel                 | kanal             |                                                   |
+| sub-channel             | alt kanal         |                                                   |
+| server                  | sunucu            |                                                   |
+| server browser          | sunucu tarayıcısı |                                                   |
+| screen share            | ekran paylaşımı   |                                                   |
+| share your screen       | Ekranını paylaş   | button/title                                      |
+| camera                  | kamera            |                                                   |
+| watch party             | birlikte izleme   |                                                   |
+| player                  | oynatıcı          |                                                   |
+| playlist                | çalma listesi     |                                                   |
+| plugin                  | eklenti           |                                                   |
+| stage                   | sahne             | (unsure)                                          |
+| whisper                 | fısıltı           | verb "fısılda"                                    |
+| Push-to-talk            | Push-to-talk      | stays English; "bas-konuş" is not used            |
+| voice activity          | ses etkinliği     | VAD mode                                          |
+| mute                    | sustur            | state "susturuldu"; unmute "sesini aç"            |
+| deafen                  | sağırlaştır       | state "sağırlaştırıldı", as Discord TR            |
+| friend                  | arkadaş           |                                                   |
+| friend request          | arkadaşlık isteği |                                                   |
+| direct message          | doğrudan mesaj    |                                                   |
+| private message         | özel mesaj        |                                                   |
+| message                 | mesaj             |                                                   |
+| edited                  | düzenlendi        | the marker on an edited chat message, in brackets |
+| Message deleted         | Mesaj silindi     | placeholder left by a deleted chat message        |
+| notification            | bildirim          |                                                   |
+| settings                | ayarlar           |                                                   |
+| profile                 | profil            |                                                   |
+| avatar                  | avatar            | not "profil resmi"                                |
+| badge                   | rozet             |                                                   |
+| overlay                 | oyun içi katman   | short form "katman" (unsure)                      |
+| join                    | katıl             |                                                   |
+| leave                   | ayrıl             |                                                   |
+| connect                 | bağlan            | state "bağlı"                                     |
+| disconnect              | bağlantıyı kes    | state "bağlantı kesildi"                          |
+| certificate             | sertifika         |                                                   |
+| ban                     | yasakla           | noun "yasak"                                      |
+| kick                    | at                | "sunucudan at"; noun "atma"                       |
+| move                    | taşı              |                                                   |
+| comment                 | yorum             | the Mumble profile comment                        |
+| nickname                | takma ad          |                                                   |
+| username                | kullanıcı adı     |                                                   |
+| register                | kaydol            | register someone: "kaydet"; state "kayıtlı"       |
+| admin                   | yönetici          | the section: "yönetim"                            |
+| permission (plugin)     | izin              | as Android app permissions                        |
+| permission (server ACL) | yetki             | Mumble channel rights                             |
+| invite                  | davet et          | the thing sent: "davet"                           |
+| tray                    | sistem tepsisi    |                                                   |
+| pin                     | sabitle           | state "sabitlendi"                                |
+| reaction                | tepki             |                                                   |
+| emoji                   | emoji             |                                                   |
+| file                    | dosya             |                                                   |
+| upload                  | karşıya yükle     | noun "yükleme"; keeps it apart from install       |
+| stream                  | yayın             |                                                   |
+| viewer                  | izleyici          | image viewer: "görüntüleyici"                     |
+| live                    | canlı             | badge "CANLI"                                     |
+| chat                    | sohbet            | not "chat"                                        |
+| mention                 | bahsetme          | verb "bahset"                                     |
+| activity                | etkinlik          | not "aktivite"                                    |
+| follow                  | takip et          | noun "takip"                                      |
+| repository              | depo              |                                                   |
+| install                 | yükle             | noun "yükleme"; uninstall "kaldır"                |
+| update                  | güncelle          | noun "güncelleme"                                 |
+| volume                  | ses düzeyi        |                                                   |
+| microphone              | mikrofon          |                                                   |
+| speaker                 | hoparlör          | person talking: "konuşan"                         |
+| headphones              | kulaklık          |                                                   |
+| noise suppression       | gürültü bastırma  |                                                   |
+| echo cancellation       | yankı giderme     |                                                   |
+| push to mute            | Push-to-mute      | kept like Push-to-talk (unsure)                   |
+| hotkey                  | kısayol tuşu      |                                                   |
+| shortcut                | kısayol           |                                                   |
+| theme                   | tema              |                                                   |
+| dark                    | koyu              |                                                   |
+| light                   | açık              | theme                                             |
+| tip                     | ipucu             |                                                   |
+| wizard                  | sihirbaz          |                                                   |
+| import                  | içe aktar         | noun "içe aktarma"                                |
+| audio                   | ses               |                                                   |
+| relay                   | aktarıcı          | mumpeer relay; path label "Aktarıcı" (unsure)     |
+| direct (path)           | doğrudan          |                                                   |
+| identity                | kimlik            | client certificate identity                       |
+| link                    | bağlantı          | link preview: "bağlantı önizlemesi"               |
+| Beta                    | Beta              |                                                   |
+| data saver              | Veri tasarrufu    | camera quality option                             |
+| fps                     | fps               |                                                   |
+| positional audio        | konumsal ses      |                                                   |
+
+### Українська (uk)
+
+Ukrainian is written in Ukrainian Cyrillic with its own letters і, ї, є, ґ and the apostrophe ʼ written as the typographic apostrophe ’ ("об’єкт", "пам’ять"). It is never Russian: no ы, э, ё, ъ, and no Russian words or forms ("настройки", "пользователь", "сервер подключён" are wrong; "налаштування", "користувач", "підключено" are right). Follow the wording of Windows, Android, Firefox and Discord in Ukrainian.
+
+- Register: informal **ти** everywhere ("твій", "можеш", "обери"), as Discord in Ukrainian does; never formal "Ви/ваш" or "-іть" imperatives ("Оберіть", "Натисніть"). Pronouns lower case mid-sentence.
+- Buttons and menu actions: 2nd person singular imperative, shortest form ("Збережи", "Приєднайся", "Встанови", "Перемісти"); tabs, headings, permission names and status labels use nouns or verbal nouns ("Налаштування", "Встановлення", "Шепіт").
+- Gender: past-tense verbs about people use the masculine form with "(-ла)" only where a person is the subject and it reads naturally; prefer neutral wording ("{{name}} приєднується", "{{name}}: запрошення надіслано").
+- Typography: quotes «…», dash "—" with spaces, ellipsis "…", menu paths with "→".
+- Plurals: `_one` (1, 21, 31 …), `_few` (2–4, 22–24 …), `_many` (0, 5–20, 25–30 …) and `_other` (fractions); every pluralised key has all four forms, each with `{{count}}`.
+- System language: only `uk` picks Ukrainian; `ru` never does.
+
+| English              | Ukrainian                                     | Note                                                         |
+| -------------------- | --------------------------------------------- | ------------------------------------------------------------ |
+| channel              | канал                                         |                                                              |
+| sub-channel          | підканал                                      |                                                              |
+| server               | сервер                                        |                                                              |
+| server browser       | каталог серверів                              |                                                              |
+| screen share         | демонстрація екрана                           | button "Показати екран"                                      |
+| camera               | камера                                        |                                                              |
+| watch party          | спільний перегляд                             |                                                              |
+| player               | програвач                                     |                                                              |
+| playlist             | список відтворення                            |                                                              |
+| plugin               | плагін                                        |                                                              |
+| stage                | сцена                                         |                                                              |
+| whisper              | шепіт (noun), шепотіти (verb), Шепни (button) |                                                              |
+| Push-to-talk         | Push-to-talk                                  | stays English; "клавіша Push-to-talk"                        |
+| voice activity       | голосова активація                            | talk mode; "голосова активність" only for the event          |
+| mute                 | вимкни мікрофон / мікрофон вимкнено           | "Заглуш" when muting another person                          |
+| deafen               | вимкни звук / звук вимкнено                   |                                                              |
+| friend               | друг / друзі                                  |                                                              |
+| friend request       | запит у друзі                                 |                                                              |
+| direct message       | особисте повідомлення                         | same as private message                                      |
+| private message      | особисте повідомлення                         |                                                              |
+| message              | повідомлення                                  |                                                              |
+| edited               | змінено                                       | the marker on an edited chat message                         |
+| Message deleted      | Повідомлення видалено                         |                                                              |
+| notification         | сповіщення                                    | never "повідомлення" for notifications                       |
+| settings             | налаштування                                  | never "настройки"                                            |
+| profile              | профіль                                       |                                                              |
+| avatar               | аватар                                        |                                                              |
+| badge                | значок                                        |                                                              |
+| overlay              | оверлей                                       | as in Ukrainian gaming apps                                  |
+| join                 | приєднайся / приєднатися                      |                                                              |
+| leave                | вийди / залишити                              | "Leave voice" → "Вийти з голосового каналу"                  |
+| connect              | підключися / підключено                       |                                                              |
+| disconnect           | відключися / відключено                       |                                                              |
+| certificate          | сертифікат                                    |                                                              |
+| ban                  | заблокуй / бан / блокування                   |                                                              |
+| kick                 | вижени / вигнання                             |                                                              |
+| move                 | перемісти                                     |                                                              |
+| comment              | коментар                                      |                                                              |
+| nickname             | псевдонім                                     |                                                              |
+| username             | ім’я користувача                              |                                                              |
+| register             | зареєструй / зареєстровано                    |                                                              |
+| admin                | адміністратор                                 | "Адмін" only as short menu label                             |
+| permission           | дозвіл                                        |                                                              |
+| invite               | запрошення / запроси                          |                                                              |
+| tray                 | системний трей                                |                                                              |
+| pin                  | закріпи / закріплено                          |                                                              |
+| ping                 | пінг                                          |                                                              |
+| reaction             | реакція                                       |                                                              |
+| emoji                | емодзі                                        |                                                              |
+| file                 | файл                                          |                                                              |
+| upload               | завантаження / вивантаж                       | upload = "надіслати" in chat context                         |
+| download             | завантаж / завантаження                       |                                                              |
+| stream               | трансляція                                    |                                                              |
+| viewer               | глядач / глядачі                              |                                                              |
+| live                 | наживо                                        | the badge on a share or camera                               |
+| chat                 | чат                                           |                                                              |
+| mention              | згадка                                        |                                                              |
+| activity             | активність                                    |                                                              |
+| follow               | стеж / стеження                               | following another user between channels                      |
+| repository           | репозиторій                                   |                                                              |
+| install              | встанови / встановлення                       |                                                              |
+| update               | оновлення / онови                             |                                                              |
+| volume               | гучність                                      |                                                              |
+| microphone           | мікрофон                                      |                                                              |
+| speaker (device)     | динаміки                                      |                                                              |
+| speaker (person)     | доповідач                                     |                                                              |
+| headphones           | навушники                                     |                                                              |
+| noise suppression    | шумозаглушення                                |                                                              |
+| echo cancellation    | придушення луни                               |                                                              |
+| push to mute         | Push-to-mute                                  | stays English like Push-to-talk                              |
+| hotkey / shortcut    | гаряча клавіша / сполучення клавіш            | short form "клавіша"                                         |
+| theme                | тема                                          |                                                              |
+| dark / light (theme) | темна / світла                                |                                                              |
+| tip                  | порада                                        |                                                              |
+| wizard               | майстер                                       |                                                              |
+| import               | імпорт / імпортуй                             |                                                              |
+| link                 | посилання                                     | "links" between channels = "зв’язки"                         |
+| favourite / favorite | вибране                                       | "Додати до вибраного"                                        |
+| Mumcord              | Mumcord                                       | not declined; "у Mumcord", "застосунок Mumcord" where needed |
+| app                  | застосунок                                    | never "приложение"/"додаток"                                 |
+| preset               | пресет                                        |                                                              |
+| system keychain      | системне сховище ключів                       | chip "Сховище ключів"                                        |
+| secure storage       | захищене сховище системи                      |                                                              |
+| online / offline     | у мережі / не в мережі                        |                                                              |
+| relay                | ретранслятор                                  |                                                              |
+
+### 繁體中文（台灣）(zh-TW)
+
+Traditional Chinese as written in Taiwan, following the Taiwanese localisations of Windows, macOS, Android, Firefox and Discord. It is translated from English, not converted from the Simplified Chinese (zh) files: many software words differ between Taiwan and mainland China, and the Taiwanese word is always the one to use (檔案 not 文件, 伺服器 not 服务器, 設定 not 设置, 影片 not 视频, 軟體 not 软件, 網路 not 网络, 程式 not 程序, 資訊 not 信息, 預設 not 默认, 連線 not 连接).
+
+- Register: address the user as **你**, never 您, as Taiwanese chat and gaming apps (Discord, LINE) do. Buttons and menu entries are short verbs or verb phrases ("加入", "儲存", "移除", "重新命名"); tabs and titles are bare nouns ("設定", "好友"). No "請" on buttons; use it sparingly in instructions ("請選擇一個檔案").
+- Characters: Traditional characters with the Taiwanese standard forms (台 is fine in 台灣; use 裡 not 裏, 為 not 爲, 線 not 綫, 啟 not 啓, 群組, 麥克風). Never mix in Simplified characters.
+- Punctuation: full-width ，。：；！？（）、「」『』 in Chinese text; quotes are 「」, nested 『』. Ellipsis is "…" (or "……" in running sentences). No end mark on buttons, labels and titles. Brackets around Latin-only content may stay half-width when the whole content is Latin (e.g. "(Opus)").
+- Spacing: one half-width space between Chinese text and a Latin word, a number or a `{{placeholder}}` ("連線到 {{server}}", "{{count}} 個頻道", "Mumcord 無法…"), as the Simplified files do; no space next to full-width punctuation ("{{name}}：").
+- Latin script stays for: product and service names (Mumcord, Mumble, mumpeer, mumbot, YouTube, Spotify, Twitch, GitHub, Discord, TeamSpeak), Push-to-talk and PTT, the technical names and abbreviations in "Words that stay in English" (Opus, TLS, QUIC, P2P, SHA-256, RNNoise, VAD, Mumble Link, GIF, URL, ID, IP, OK, CPU, GPU), file names, paths, commands, codec names, units (ms, kbit/s, MB, px, Hz, dB, fps), keyboard shortcuts and key names (Ctrl+K, Shift, Enter, Esc). "Beta" is written "Beta".
+- Plurals: only the `_other` form. Add `key_other` for every English plural set, no `_one`. Use a measure word where Chinese needs one ("{{count}} 個頻道", "{{count}} 位使用者", "{{count}} 則訊息", "{{count}} 個檔案").
+- Names of tabs, buttons and menu entries inside a sentence are written exactly as their own label reads, in 「」 where the sentence would otherwise be unclear ("設定 → 隱私", "按下「儲存」"). Menu paths of the operating system stay in English as the English text has them.
+
+| English               | 繁體中文（台灣） | Note                                      |
+| --------------------- | ---------------- | ----------------------------------------- |
+| channel               | 頻道             | measure word 個                           |
+| sub-channel           | 子頻道           |                                           |
+| server                | 伺服器           | never 服務器                              |
+| server browser        | 伺服器瀏覽器     |                                           |
+| connect / connection  | 連線             | verb and noun                             |
+| disconnect            | 中斷連線         |                                           |
+| settings              | 設定             | never 設置                                |
+| file                  | 檔案             | never 文件                                |
+| folder                | 資料夾           |                                           |
+| video                 | 影片 / 視訊      | 影片 for a clip or stream; 視訊 for calls |
+| software              | 軟體             |                                           |
+| network               | 網路             |                                           |
+| program / app         | 程式 / 應用程式  |                                           |
+| information           | 資訊             |                                           |
+| default               | 預設             |                                           |
+| user                  | 使用者           | measure word 位                           |
+| friend                | 好友             |                                           |
+| message               | 訊息             | measure word 則                           |
+| chat                  | 聊天             |                                           |
+| private message       | 私人訊息         |                                           |
+| microphone            | 麥克風           |                                           |
+| speaker / output      | 喇叭 / 輸出      |                                           |
+| headphones            | 耳機             |                                           |
+| audio                 | 音訊             |                                           |
+| volume                | 音量             |                                           |
+| mute / unmute         | 靜音 / 取消靜音  |                                           |
+| deafen / undeafen     | 拒聽 / 取消拒聽  | Mumble's "deaf"; turns off all sound      |
+| screen share          | 螢幕分享         |                                           |
+| camera                | 攝影機           |                                           |
+| watch party           | 一起看           |                                           |
+| stage                 | 舞台             |                                           |
+| whisper               | 悄悄話           |                                           |
+| overlay               | 遊戲內覆蓋層     |                                           |
+| plugin                | 外掛程式         | short form 外掛 in tight labels           |
+| codec                 | 編解碼器         |                                           |
+| ping                  | 延遲 (Ping)      | "Ping" alone in tight labels              |
+| live (badge)          | 直播             |                                           |
+| avatar                | 頭像             |                                           |
+| badge                 | 徽章             |                                           |
+| profile               | 個人檔案         |                                           |
+| certificate           | 憑證             | never 證書                                |
+| identity              | 身分             | Taiwanese spelling 身分, not 身份         |
+| password              | 密碼             |                                           |
+| account               | 帳號             |                                           |
+| notification          | 通知             |                                           |
+| Do Not Disturb        | 勿擾             |                                           |
+| recording             | 錄製 / 錄音      |                                           |
+| upload / download     | 上傳 / 下載      |                                           |
+| install / uninstall   | 安裝 / 解除安裝  |                                           |
+| update                | 更新             |                                           |
+| repository (plugins)  | 套件庫           |                                           |
+| signature             | 簽章             |                                           |
+| security score        | 安全評分         |                                           |
+| permission            | 權限             |                                           |
+| clipboard             | 剪貼簿           |                                           |
+| theme                 | 主題             |                                           |
+| tab                   | 分頁             |                                           |
+| online / offline      | 線上 / 離線      |                                           |
+| shortcut              | 快速鍵           |                                           |
+| search                | 搜尋             |                                           |
+| link                  | 連結             |                                           |
+| quality               | 畫質 / 音質      | by medium                                 |
+| bitrate               | 位元速率         |                                           |
+| latency               | 延遲             |                                           |
+| apps (menu)           | 應用程式         |                                           |
+| official / unofficial | 官方 / 非官方    |                                           |
+| version               | 版本             |                                           |
+
+### 繁體中文（香港） (zh-HK)
+
+Traditional Chinese as written in Hong Kong software: written standard Chinese (書面語) in Traditional characters, with the vocabulary of Hong Kong user interfaces where it differs from Taiwan or the mainland. It is not colloquial Cantonese: no 嘅, 咗, 唔, 冇, 喺 in UI text. The folder is `zh-HK`, the stored setting is `zh-HK`, and Mumcord picks it for system languages zh-HK, zh-MO, zh-Hant-HK and zh-Hant-MO. It is translated from English, never converted from the Simplified `zh` files; `zh` may be consulted for the meaning only.
+
+- Register: address the user as 你, never 您, like the informal rule above. Buttons and menu entries are bare verbs or verb–object phrases ("加入", "儲存", "分享螢幕"); states use 已… ("已連接", "已靜音") or 正在…/…中 ("連接中…", "正在說話").
+- Hong Kong vocabulary, not Taiwan or mainland terms: 用戶 (not 使用者/用户), 軟件 and 硬件 (not 軟體/硬體), 網絡 (not 網路), 互聯網, 上載 (not 上傳), 數碼 (not 數位), 私隱 (not 隱私), 解像度 (not 解析度), 質素 for quality (畫質 for picture quality), 帳戶 (not 帳號), 身份 (not 身分), 地址 for IP and web addresses (not 位址), 數據 for data, 資料 for information and personal details, 證書 (not 憑證), 在線 (not 線上), 甚麼 (not 什麼), 這裏 (not 這裡).
+- Script: Traditional characters with the Hong Kong forms 裏 (not 裡) and 着 (not 著) for the verb particle. Latin script stays for the terms in "Words that stay in English", product and service names, file names, paths, commands, codec names and units (ms, kbit/s, MB, fps, Hz, dB). "Beta" stays "Beta". Push-to-talk stays in English.
+- Spacing: one half-width space between Chinese and Latin letters, digits or placeholders ("連接至 {{server}}", "10 ms 封包"), as in the `zh` files; no space next to full-width punctuation.
+- Punctuation: full-width ，。：；！？（） in Chinese text; corner brackets 「」 for quotes and for names of buttons, tabs and settings inside a sentence ("在「設定 → 插件」中管理"); 『』 for a quote inside a quote. Ellipsis in a running label ("載入中…") stays a single "…" like English; in a sentence it is "……". Half-width punctuation stays inside Latin text, keys and code (Ctrl+K, https://…). Menu paths of the operating system stay in English as the English text has them (System Settings → Privacy & Security).
+- Plurals: Chinese has only the `_other` form, so write `{{count}}` with a measure word that fits every number: 個 (servers, channels, files, plugins), 人 or 名 (people, viewers), 則 (messages, notifications), 項 (settings, permissions), 張 (pictures), 次 (times). Never a fixed "一".
+- Placeholders move to where Chinese grammar puts them; a sentence about a person usually starts with the name ("{{name}} 正在說話"). Avoid gendered pronouns (他/她) for a placeholder: use 對方 or repeat the name.
+
+| English                 | 繁體中文（香港）   | Note                                                  |
+| ----------------------- | ------------------ | ----------------------------------------------------- |
+| settings                | 設定               |                                                       |
+| server                  | 伺服器             |                                                       |
+| channel / sub-channel   | 頻道 / 子頻道      |                                                       |
+| user                    | 用戶               | not 使用者                                            |
+| member                  | 成員               |                                                       |
+| file / folder           | 檔案 / 資料夾      |                                                       |
+| plugin                  | 插件               | the usual Hong Kong word; not 外掛程式                |
+| repository              | 存放庫             |                                                       |
+| identity / certificate  | 身份 / 證書        |                                                       |
+| fingerprint             | 指紋               |                                                       |
+| mute / deafen           | 靜音 / 拒聽        | "server mute" 伺服器靜音                              |
+| whisper / shout         | 密語 / 呼喊        |                                                       |
+| listen (to a channel)   | 收聽               |                                                       |
+| follow (a channel)      | 關注               | unfollow 取消關注                                     |
+| screen share            | 螢幕分享           | verb 分享螢幕                                         |
+| camera                  | 鏡頭               | the webcam; camera room 鏡頭室                        |
+| watch party             | 同步觀看           | "watch together" 一齊觀看                             |
+| media area              | 媒體區             |                                                       |
+| in-game overlay         | 遊戲內覆蓋層       |                                                       |
+| relay                   | 中繼站             | relay bot 中繼機械人                                  |
+| peer-to-peer / direct   | 點對點 / 直接      |                                                       |
+| end-to-end encrypted    | 端對端加密         |                                                       |
+| upload / download       | 上載 / 下載        |                                                       |
+| resolution / frame rate | 解像度 / 幀率      |                                                       |
+| quality                 | 質素 / 畫質        | 畫質 for picture quality                              |
+| codec / encoder         | 編解碼器 / 編碼器  |                                                       |
+| graphics card           | 顯示卡             | hardware 硬件, software 軟件                          |
+| bitrate / bandwidth     | 位元率 / 頻寬      |                                                       |
+| noise suppression       | 降噪               | echo cancellation 回音消除                            |
+| microphone / speakers   | 麥克風 / 喇叭      |                                                       |
+| voice activation        | 聲音啟動           |                                                       |
+| hotkey / shortcut       | 快捷鍵             |                                                       |
+| Do Not Disturb          | 請勿打擾           | in 「」 inside a sentence; short badge 勿擾           |
+| notification            | 通知               |                                                       |
+| private message         | 私人訊息           | message request 訊息請求, chat request 聊天請求       |
+| friend                  | 好友               |                                                       |
+| block / ban / kick      | 封鎖 / 封禁 / 踢出 | block is the user's own; ban is the server's          |
+| register                | 註冊               |                                                       |
+| profile / avatar        | 個人資料 / 頭像    | comment (Mumble profile text) 簡介                    |
+| privacy                 | 私隱               |                                                       |
+| activity (feed)         | 動態               | plugin activity 插件活動                              |
+| live (badge)            | 直播               |                                                       |
+| recording / record      | 錄製               | recording file 錄製檔                                 |
+| read aloud              | 朗讀               |                                                       |
+| theme / dark / light    | 主題 / 深色 / 淺色 |                                                       |
+| system tray             | 系統匣             | minimize to tray 最小化至系統匣                       |
+| quit                    | 結束               | "結束 Mumcord"; not 退出 (that is "exit" full screen) |
+| try again / retry       | 再試一次 / 重試    |                                                       |
+| dismiss                 | 關閉               |                                                       |
+| discard                 | 捨棄               |                                                       |
+| undo                    | 復原               |                                                       |
+| crash                   | 當機               |                                                       |
+| security score          | 安全評分           | low / medium / high risk 低 / 中 / 高風險             |
+| beta                    | Beta               |                                                       |

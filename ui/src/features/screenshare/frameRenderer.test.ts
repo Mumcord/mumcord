@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { VideoCodec } from "../../api";
 import type { ScreenFrame } from "../../api/screenFrames";
-import { createFrameRenderer } from "./frameRenderer";
+import { MAX_PENDING_DECODES, createFrameRenderer } from "./frameRenderer";
 
 /** A WebCodecs decoder stand-in that records its configuration and chunks. */
 class FakeDecoder {
@@ -97,6 +97,39 @@ describe("frame renderer", () => {
     expect(FakeDecoder.all).toHaveLength(2);
     expect(FakeDecoder.all[0]?.state).toBe("closed");
     expect(FakeDecoder.all[1]?.codec).toBe("vp09.00.10.08");
+  });
+
+  it("drops the backlog and waits for a keyframe when the decoder falls behind (#995)", () => {
+    const requestKeyframe = vi.fn();
+    const onDrop = vi.fn();
+    const renderer = createFrameRenderer(canvas().element, { requestKeyframe, onDrop });
+    // A decoder that never catches up: no picture comes out while frames keep arriving.
+    renderer.push(encoded("av1", true));
+    for (let i = 0; i < 500; i++) renderer.push(encoded("av1", false));
+    const slow = FakeDecoder.all[0];
+    expect(slow?.chunks.length).toBeLessThanOrEqual(MAX_PENDING_DECODES);
+    expect(slow?.state).toBe("closed");
+    expect(requestKeyframe).toHaveBeenCalledTimes(1);
+    expect(onDrop).toHaveBeenCalled();
+
+    // The next keyframe starts a fresh decoder that plays again.
+    renderer.push(encoded("av1", true));
+    renderer.push(encoded("av1", false));
+    expect(FakeDecoder.all).toHaveLength(2);
+    expect(FakeDecoder.all[1]?.chunks).toEqual(["key", "delta"]);
+  });
+
+  it("keeps a decoder that keeps up", () => {
+    const requestKeyframe = vi.fn();
+    const renderer = createFrameRenderer(canvas().element, { requestKeyframe });
+    renderer.push(encoded("av1", true));
+    for (let i = 0; i < 500; i++) {
+      renderer.push(encoded("av1", false));
+      FakeDecoder.all[0]?.picture();
+    }
+    expect(FakeDecoder.all).toHaveLength(1);
+    expect(FakeDecoder.all[0]?.chunks).toHaveLength(501);
+    expect(requestKeyframe).not.toHaveBeenCalled();
   });
 
   it("draws engine pictures and encoded frames in one watch", () => {

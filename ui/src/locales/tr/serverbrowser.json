@@ -1,0 +1,48 @@
+{
+  "title": "Herkese açık sunucular",
+  "loading": "Liste yükleniyor…",
+  "subtitle": "Bu sayfayı açtığın için yüklendi · {{total}} sunucudan {{shown}} tanesi gösteriliyor",
+  "search": "Ada, adrese veya ülkeye göre ara",
+  "refresh": "Yenile",
+  "retry": "Tekrar dene",
+  "loadFailed": "Herkese açık sunucu listesi yüklenemedi. İnternet bağlantını kontrol et ve tekrar dene.",
+  "noMatch": "Aramana ve filtrelerine uyan sunucu yok.",
+  "saveFailed": "Sunucu eklenemedi. Lütfen tekrar dene.",
+  "filters": {
+    "label": "Filtreler",
+    "country": "Ülke",
+    "anyCountry": "Tüm ülkeler",
+    "ping": "Ping",
+    "anyPing": "Tüm ping değerleri",
+    "pingBelow": "{{ms}} ms altı",
+    "hideEmpty": "Boşları gizle",
+    "hideFull": "Dolu olanları gizle"
+  },
+  "sortedBy": "Sıralama: {{column}}",
+  "columns": {
+    "name": "Ad",
+    "country": "Ülke",
+    "ping": "Ping",
+    "users": "Kullanıcılar",
+    "actions": "İşlemler"
+  },
+  "badge": {
+    "empty": "Boş",
+    "full": "Dolu"
+  },
+  "users": "{{users}} / {{max}}",
+  "unknown": "Henüz bilinmiyor",
+  "measuring": "Ölçülüyor",
+  "noAnswer": "Yanıt yok",
+  "ms": "{{ms}} ms",
+  "connect": "Bağlan",
+  "connectTo": "Bağlan: {{server}}",
+  "favourite": "Favori",
+  "favouriteServer": "{{server}} sunucusunu sunucularına ekle",
+  "saved": "Kaydedildi",
+  "savedAs": "{{server}} artık sunucularında",
+  "announce": {
+    "saved": "Sunucularına eklendi: {{server}}"
+  },
+  "note": "Yalnızca görebildiğin satırlara, birkaç tane aynı anda olmak üzere ping atılır. Bağlanana kadar bir sunucuya başka hiçbir şey gönderilmez."
+}

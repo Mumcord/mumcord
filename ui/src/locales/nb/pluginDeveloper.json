@@ -1,0 +1,35 @@
+{
+  "hint": "Last inn en upakket tilleggsmappe for å teste den. Utviklertillegg er ikke signert, er aldri offisielle og kan ikke få net.http, secrets eller ui.webview. De lastes ut når utviklermodus slås av.",
+  "load": "Last inn tilleggsmappe …",
+  "pickFolder": "Velg tilleggsmappen",
+  "empty": "Ingen utviklertillegg er lastet inn.",
+  "listLabel": "Utviklertillegg",
+  "label": "Utviklertillegg",
+  "status": {
+    "running": "Kjører",
+    "off": "Av",
+    "backingOff": "Starter på nytt etter et krasj",
+    "autoOff": "Slått av etter gjentatte krasj",
+    "allOff": "Alle tillegg er av",
+    "noPlugins": "Tillegg er av for denne økten",
+    "notLoaded": "Kunne ikke lastes inn"
+  },
+  "showLog": "Vis loggen for {{name}}",
+  "reload": "Last inn {{name}} på nytt",
+  "unload": "Last ut {{name}}",
+  "logLabel": "Logg for {{name}}",
+  "logTitle": "Logg for {{name}}",
+  "logEmpty": "Ingen logglinjer ennå.",
+  "level": {
+    "debug": "Feilsøking",
+    "info": "Info",
+    "warn": "Advarsel",
+    "error": "Feil"
+  },
+  "errors": {
+    "load": "Tilleggsmappen kunne ikke lastes inn.",
+    "reload": "Tillegget kunne ikke lastes inn på nytt.",
+    "unload": "Tillegget kunne ikke lastes ut.",
+    "log": "Loggen kunne ikke leses."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "pluginsGroup": "プラグイン",
+  "moreItems": "その他のプラグイン",
+  "subline": "{{plugin}} · 非公式",
+  "sublineOfficial": "{{plugin}}",
+  "footer": "プラグインの項目には必ずプラグイン名が表示されます。管理は「設定 → プラグイン」で行えます。",
+  "paletteItem": "{{plugin}}：{{label}}",
+  "disabledRestarting": "問題が発生したため再起動中です。少し待ってからもう一度お試しください"
+}

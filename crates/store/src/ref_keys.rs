@@ -205,13 +205,13 @@ fn unkeyed_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Unkeyed> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::NewServer;
     use crate::db::tests::temp_store;
 
     /// A stand-in for the engine's key: different for every channel, sender and body.
-    fn test_key(channel: &str, name: &str, cert: Option<&str>, body: &str) -> [u8; 16] {
+    pub(crate) fn test_key(channel: &str, name: &str, cert: Option<&str>, body: &str) -> [u8; 16] {
         let mut key = [0u8; 16];
         let parts = [channel, cert.unwrap_or(name), body];
         let bytes = parts.iter().flat_map(|part| part.bytes().chain([0]));

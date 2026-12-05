@@ -1,0 +1,23 @@
+{
+  "title": "Viðbætur",
+  "heading": "Mumcord-viðbætur",
+  "tabsLabel": "Hlutar viðbóta",
+  "tabs": {
+    "installed": "Uppsett",
+    "browse": "Skoða",
+    "updates": "Uppfærslur",
+    "repositories": "Söfn",
+    "developer": "Þróun"
+  },
+  "turnOffAll": "Slökkva á öllum viðbótum",
+  "allOff": "Slökkt er á öllum viðbótum. Þær haldast slökktar, líka eftir endurræsingu, þar til þú kveikir á þeim aftur.",
+  "noPlugins": "Slökkt er á viðbótum í þessari lotu (ræst með --no-plugins).",
+  "loadFailed": "Ekki tókst að hlaða viðbótum.",
+  "palette": {
+    "label": "Skipanaspjald",
+    "placeholder": "Skrifaðu skipun",
+    "empty": "Engin skipun passar",
+    "openPlugins": "Viðbætur",
+    "turnOffAll": "Slökkva á öllum viðbótum"
+  }
+}

@@ -154,6 +154,7 @@
     "short": "Tiddisturbax"
   },
   "dismissError": "Neħħi",
+  "mumblePluginKeys": "Il-plugins ta' Mumble jirċievu t-tagħfisiet tal-buttuni tiegħek: {{names}}",
   "editor": {
     "toolbar": "Formattjar",
     "bold": "Grassett",

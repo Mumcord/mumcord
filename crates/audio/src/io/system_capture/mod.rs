@@ -13,6 +13,10 @@
 //! # Platforms
 //!
 //! - Linux: a PipeWire capture stream on the sink ([`linux`]). PipeWire converts to 48 kHz mono.
+//! - Windows: WASAPI loopback of the output device, through cpal ([`device_loopback`]). Every
+//!   Windows version Mumcord supports has it, and no permission is needed.
+//! - macOS 14.2 and newer: a Core Audio tap on the output device, through cpal's loopback
+//!   ([`device_loopback`]). It needs the "System Audio Recording Only" permission.
 //! - Everything else: not available ([`CaptureUnavailable`]).
 //!
 //! # Threading
@@ -26,10 +30,14 @@
 //! With the `test-backend` cargo feature, `MUMCORD_ECHO_REFERENCE=file:<wav>` replaces the
 //! platform capture on every platform with a 48 kHz WAV file played in real time (see [`file`]).
 
+#[cfg(any(windows, target_os = "macos"))]
+mod device_loopback;
 #[cfg(any(test, feature = "test-backend"))]
 mod file;
 #[cfg(target_os = "linux")]
 mod linux;
+#[cfg(any(windows, target_os = "macos", test))]
+mod reopen;
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -48,6 +56,8 @@ const SIGNAL_FLOOR: f32 = 1e-4;
 pub enum CaptureUnavailable {
     /// Linux without a running PipeWire daemon (PulseAudio only, plain ALSA, no sound server).
     NoPipeWire,
+    /// macOS older than 14.2, which has no audio taps.
+    OsTooOld,
     /// The platform has no capture of its output that Mumcord uses.
     UnsupportedPlatform,
 }
@@ -62,6 +72,9 @@ pub enum CaptureError {
     StreamError,
     /// The connection to the sound server ended.
     ServerLost,
+    /// The output device also records (macOS): opening it for capture would record its
+    /// microphone instead of what it plays, so it is never opened.
+    DeviceRecords,
 }
 
 impl CaptureError {
@@ -69,10 +82,12 @@ impl CaptureError {
     pub fn code(self) -> &'static str {
         match self {
             Self::Unavailable(CaptureUnavailable::NoPipeWire) => "no_pipewire",
+            Self::Unavailable(CaptureUnavailable::OsTooOld) => "os_too_old",
             Self::Unavailable(CaptureUnavailable::UnsupportedPlatform) => "unsupported_platform",
             Self::OpenFailed => "open_failed",
             Self::StreamError => "stream_error",
             Self::ServerLost => "server_lost",
+            Self::DeviceRecords => "device_records",
         }
     }
 }
@@ -96,9 +111,39 @@ fn platform_availability() -> Result<(), CaptureUnavailable> {
     }
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(windows)]
+fn platform_availability() -> Result<(), CaptureUnavailable> {
+    Ok(())
+}
+
+#[cfg(target_os = "macos")]
+fn platform_availability() -> Result<(), CaptureUnavailable> {
+    if has_taps(device_loopback::os_version()) {
+        Ok(())
+    } else {
+        Err(CaptureUnavailable::OsTooOld)
+    }
+}
+
+#[cfg(not(any(target_os = "linux", windows, target_os = "macos")))]
 fn platform_availability() -> Result<(), CaptureUnavailable> {
     Err(CaptureUnavailable::UnsupportedPlatform)
+}
+
+/// Whether macOS `(major, minor)` has Core Audio taps (14.2 and newer).
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn has_taps((major, minor): (i64, i64)) -> bool {
+    (major, minor) >= (14, 2)
+}
+
+/// Asks the system for the permission the capture needs, so its prompt appears now, as the
+/// direct result of the user turning the option on, and not later on connect (FR-20.16). Only
+/// macOS asks; elsewhere this does nothing. Returns at once; the prompt is the system's.
+pub fn request_permission() {
+    #[cfg(target_os = "macos")]
+    if platform_availability().is_ok() {
+        device_loopback::request_permission();
+    }
 }
 
 /// Counters of a capture, for diagnostics and tests.
@@ -119,12 +164,21 @@ struct Shared {
     frames_with_signal: AtomicU64,
     failed: AtomicBool,
     server_lost: AtomicBool,
+    /// The capture holds frames back until the first one that carries sound (see
+    /// [`Framer::hold_until_signal`]) and has not seen one yet.
+    holding: AtomicBool,
 }
 
 impl Shared {
     // Only a platform capture or the test hook can fail; some targets have neither.
     #[cfg_attr(
-        not(any(target_os = "linux", test, feature = "test-backend")),
+        not(any(
+            target_os = "linux",
+            windows,
+            target_os = "macos",
+            test,
+            feature = "test-backend"
+        )),
         allow(dead_code)
     )]
     fn fail(&self, error: CaptureError) {
@@ -151,6 +205,8 @@ struct Framer {
     shared: Arc<Shared>,
     frame: Frame,
     fill: usize,
+    /// Frames are counted but not handed over until one carries sound.
+    holding: bool,
 }
 
 impl Framer {
@@ -160,7 +216,18 @@ impl Framer {
             shared,
             frame: [0.0; FRAME_SAMPLES],
             fill: 0,
+            holding: false,
         }
+    }
+
+    /// Holds every frame back until the first one that carries sound. On macOS a tap that is
+    /// not allowed runs and delivers pure silence; handed over, that silence would replace
+    /// Mumcord's own reference and stop the cancelling of the other people's voices. Held back,
+    /// the chain keeps using its own reference, and the owner can tell the permission is missing.
+    #[cfg_attr(not(any(target_os = "macos", test)), allow(dead_code))]
+    fn hold_until_signal(&mut self) {
+        self.holding = true;
+        self.shared.holding.store(true, Ordering::Relaxed);
     }
 
     fn push(&mut self, sample: f32) {
@@ -175,9 +242,24 @@ impl Framer {
                 self.shared
                     .frames_with_signal
                     .fetch_add(1, Ordering::Relaxed);
+                if self.holding {
+                    self.holding = false;
+                    self.shared.holding.store(false, Ordering::Relaxed);
+                }
+            }
+            if self.holding {
+                return;
             }
             // A full ring drops the frame and counts it; that only weakens cancelling briefly.
             let _ = self.producer.push(&self.frame);
+        }
+    }
+
+    /// Adds a whole 48 kHz mono frame.
+    #[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
+    fn push_frame(&mut self, frame: &Frame) {
+        for &sample in frame {
+            self.push(sample);
         }
     }
 
@@ -189,7 +271,10 @@ impl Framer {
     }
 
     /// Drops a started frame, so sound from before a gap is not glued to sound after it.
-    #[cfg_attr(not(any(test, feature = "test-backend")), allow(dead_code))]
+    #[cfg_attr(
+        not(any(windows, target_os = "macos", test, feature = "test-backend")),
+        allow(dead_code)
+    )]
     fn reset(&mut self) {
         self.fill = 0;
     }
@@ -219,6 +304,17 @@ impl HandOver {
 trait Running: Send {
     /// Stops the capture. `None` when its thread died and took the ring end with it.
     fn close(self: Box<Self>) -> Option<EchoRefProducer>;
+}
+
+/// Stand-in for a capture whose thread died with the ring end.
+#[cfg(any(target_os = "linux", windows, target_os = "macos"))]
+struct Lost;
+
+#[cfg(any(target_os = "linux", windows, target_os = "macos"))]
+impl Running for Lost {
+    fn close(self: Box<Self>) -> Option<EchoRefProducer> {
+        None
+    }
 }
 
 /// A running capture of the output device. Closing it gives the ring end back for the next one.
@@ -254,6 +350,14 @@ impl SystemCapture {
         self.shared.failure()
     }
 
+    /// The capture runs but has delivered nothing but silence, which it holds back (macOS). On
+    /// a tap that is not allowed this never changes; on one that is, it changes as soon as
+    /// anything plays.
+    pub fn holding_silence(&self) -> bool {
+        self.shared.holding.load(Ordering::Relaxed)
+            && self.shared.frames.load(Ordering::Relaxed) > 0
+    }
+
     pub fn stats(&self) -> CaptureStats {
         CaptureStats {
             frames: self.shared.frames.load(Ordering::Relaxed),
@@ -281,7 +385,11 @@ fn open_platform(
     {
         linux::open(framer, output)
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(any(windows, target_os = "macos"))]
+    {
+        device_loopback::open(framer, output)
+    }
+    #[cfg(not(any(target_os = "linux", windows, target_os = "macos")))]
     {
         let _ = output;
         Err((
@@ -371,6 +479,40 @@ mod tests {
         assert_eq!(shared.frames.load(Ordering::Relaxed), 0);
     }
 
+    /// A capture that may deliver silence for lack of permission hands nothing over until
+    /// something plays, so the chain keeps its own reference meanwhile.
+    #[test]
+    fn held_silence_is_not_handed_over() {
+        let (producer, consumer) = echo_reference();
+        let shared = Arc::new(Shared::default());
+        let mut framer = Framer::new(producer, shared.clone());
+        framer.hold_until_signal();
+        let mut chain = chain(consumer);
+
+        framer.push_frame(&[0.0; FRAME_SAMPLES]);
+        framer.push_frame(&[0.0; FRAME_SAMPLES]);
+        assert_eq!(shared.frames.load(Ordering::Relaxed), 2);
+        assert!(shared.holding.load(Ordering::Relaxed));
+        process(&mut chain);
+        assert_eq!(chain.controls().system_reference_frames(), 0);
+
+        // The first sound ends the hold; silence after it is handed over as usual.
+        framer.push_frame(&[0.25; FRAME_SAMPLES]);
+        framer.push_frame(&[0.0; FRAME_SAMPLES]);
+        assert!(!shared.holding.load(Ordering::Relaxed));
+        process(&mut chain);
+        assert_eq!(chain.controls().system_reference_frames(), 2);
+    }
+
+    #[test]
+    fn taps_need_macos_14_2() {
+        assert!(!has_taps((13, 6)));
+        assert!(!has_taps((14, 1)));
+        assert!(has_taps((14, 2)));
+        assert!(has_taps((15, 0)));
+        assert!(has_taps((26, 1)));
+    }
+
     #[test]
     fn failures_keep_their_reason() {
         let shared = Shared::default();
@@ -386,10 +528,12 @@ mod tests {
     fn reason_codes_are_plain_words() {
         for error in [
             CaptureError::Unavailable(CaptureUnavailable::NoPipeWire),
+            CaptureError::Unavailable(CaptureUnavailable::OsTooOld),
             CaptureError::Unavailable(CaptureUnavailable::UnsupportedPlatform),
             CaptureError::OpenFailed,
             CaptureError::StreamError,
             CaptureError::ServerLost,
+            CaptureError::DeviceRecords,
         ] {
             assert!(
                 error

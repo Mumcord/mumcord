@@ -1,0 +1,21 @@
+{
+  "line": "{{name}}: {{text}}",
+  "privateLine": "{{name}}, einka: {{text}}",
+  "sentImage": "{{name}} sendi mynd.",
+  "sentFile": "{{name}} sendi skrá.",
+  "image": "mynd",
+  "link": "tengill",
+  "andMore": "… og meira.",
+  "test": "Svona les Mumcord skilaboð upphátt.",
+  "joined": "{{name}} kom.",
+  "left": "{{name}} fór.",
+  "burst": "Nokkrir komu eða fóru.",
+  "screenShare": "{{name}} hóf skjádeilingu.",
+  "watchParty": "{{name}} hóf sameiginlegt áhorf.",
+  "serverMessage": "Skilaboð netþjóns: {{text}}",
+  "moved": "Þú varst færð(ur) í {{channel}}.",
+  "kicked": "Þér var sparkað út af {{server}}.",
+  "banned": "Þú varst bönnuð/bannaður á {{server}}.",
+  "connectionLost": "Tenging við {{server}} rofnaði.",
+  "connectionBack": "Tengt aftur við {{server}}."
+}
