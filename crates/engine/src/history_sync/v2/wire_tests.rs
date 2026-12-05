@@ -1008,6 +1008,100 @@ fn change_records_are_validated() {
     assert!(decode_answer(&encode_answer(&many, true)).is_err());
 }
 
+fn reaction(q: u64, emoji: &str, on: bool) -> ChangeRecord {
+    ChangeRecord {
+        rev: 0,
+        qk: Vec::new(),
+        ..record(
+            q,
+            ChangeWhat::React {
+                emoji: emoji.into(),
+                on,
+            },
+        )
+    }
+}
+
+#[test]
+fn reaction_records_share_a_list_with_edits_and_deletions() {
+    answer_roundtrip(Answer::Changes {
+        epoch: 7,
+        next: 5,
+        more: false,
+        reset: false,
+        records: vec![
+            record(1, ChangeWhat::Delete),
+            reaction(2, "👍", true),
+            record(
+                3,
+                ChangeWhat::Edit {
+                    body: Some("new".into()),
+                },
+            ),
+            reaction(4, "🏳️‍🌈", false),
+        ],
+    });
+    // A reaction carries no revision or quote keys, whatever the record held.
+    let answer = Answer::Changes {
+        epoch: 7,
+        next: 2,
+        more: false,
+        reset: false,
+        records: vec![ChangeRecord {
+            rev: 3,
+            qk: vec![[1; 16]],
+            ..reaction(1, "👍", true)
+        }],
+    };
+    let Ok(AnswerFrame {
+        answer: Answer::Changes { records, .. },
+        ..
+    }) = decode_answer(&encode_answer(&answer, true))
+    else {
+        panic!("a changes answer expected");
+    };
+    assert_eq!(records, [reaction(1, "👍", true)]);
+}
+
+#[test]
+fn reaction_records_are_validated() {
+    let one = |e: &str, on: u64| {
+        doc(|w| {
+            w.write_uint("v", 1, 8, Base::DECIMAL)?;
+            w.write_string("t", "changes")?;
+            w.write_bool("last", true)?;
+            w.write_uint("e", 1, 64, Base::DECIMAL)?;
+            w.write_uint("next", 2, 64, Base::DECIMAL)?;
+            w.write_bool("more", false)?;
+            w.write_bool("reset", false)?;
+            begin_list(w, "m")?;
+            w.emit(Event::StructStart, EmitSpec::NONE)?;
+            w.write_uint("q", 1, 64, Base::DECIMAL)?;
+            w.write_string("t", "react")?;
+            w.begin_struct("m")?;
+            w.write_octets("k", &KEY)?;
+            w.write_uint("ts", 5, 64, Base::DECIMAL)?;
+            w.end_struct()?;
+            w.write_uint("at", 6, 64, Base::DECIMAL)?;
+            w.write_string("by", "ab")?;
+            w.write_null("rev")?;
+            begin_list(w, "qk")?;
+            w.end_array_row()?;
+            w.write_null("b")?;
+            w.write_string("e", e)?;
+            w.write_uint("on", on, 8, Base::DECIMAL)?;
+            w.emit(Event::StructEnd, EmitSpec::NONE)?;
+            w.end_array_row()
+        })
+    };
+    assert!(decode_answer(&one("👍", 1)).is_ok());
+    assert_eq!(decode_answer(&one("👍", 2)), Err(WireError::Malformed));
+    assert_eq!(
+        decode_answer(&one(&"x".repeat(65), 0)),
+        Err(WireError::Malformed)
+    );
+}
+
 #[test]
 fn an_edit_mark_without_a_revision_reads_as_the_first() {
     let doc = doc(|w| {
