@@ -84,16 +84,24 @@ const source = (seq) => {
 const cldrVersion = JSON.parse(
   readFileSync(join(args.cldr, "cldr-core/package.json"), "utf8"),
 ).version;
+// Locales whose CLDR data sits under another name: Norwegian Bokmål is CLDR's "no", and the
+// Traditional Chinese locales build on "zh-Hant" (Hong Kong adds its own names on top).
+const CLDR_LOCALES = { nb: ["no"], "zh-HK": ["zh-Hant", "zh-Hant-HK"], "zh-TW": ["zh-Hant"] };
+
 function cldr(locale) {
   const out = new Map();
-  for (const [dir, key] of [
-    ["cldr-annotations-full/annotations", "annotations"],
-    ["cldr-annotations-derived-full/annotationsDerived", "annotationsDerived"],
-  ]) {
-    const file = join(args.cldr, dir, locale, "annotations.json");
-    if (!existsSync(file)) continue;
-    const data = JSON.parse(readFileSync(file, "utf8"))[key].annotations;
-    for (const [seq, value] of Object.entries(data)) out.set(strip(seq), value);
+  for (const name of CLDR_LOCALES[locale] ?? [locale]) {
+    for (const [dir, key] of [
+      ["cldr-annotations-full/annotations", "annotations"],
+      ["cldr-annotations-derived-full/annotationsDerived", "annotationsDerived"],
+    ]) {
+      const file = join(args.cldr, dir, name, "annotations.json");
+      if (!existsSync(file)) continue;
+      const data = JSON.parse(readFileSync(file, "utf8"))[key].annotations;
+      for (const [seq, value] of Object.entries(data)) {
+        out.set(strip(seq), { ...out.get(strip(seq)), ...value });
+      }
+    }
   }
   return out;
 }
