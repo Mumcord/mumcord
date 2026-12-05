@@ -983,6 +983,44 @@ const MIGRATIONS: &[Migration] = &[
     ",
         Down::Sql("DROP TABLE emoji_usage;"),
     ),
+    // v43: reactions on chat messages (spec 27 section 7). One row per message, reactor and
+    // emoji; the message is named by the reference of the original (FR-27.30) and the time it
+    // was sent, so a reaction can wait for its message and survives edits. `reactor` is
+    // `cert:<hash>` or `name:<name>` for a guest. `added` is the spec's `on` (a keyword in
+    // SQL); removed states are kept so an older "added" cannot return. `source`: 0 own,
+    // 1 first-hand, 2 second-hand. `pending` marks an own private reaction that waits for an
+    // offline partner (FR-27.52). The conversation columns use the same form as
+    // `chat_message`, so the two join directly.
+    additive(
+        r"
+    CREATE TABLE chat_reaction (
+        server_id         INTEGER NOT NULL REFERENCES saved_server (id) ON DELETE CASCADE,
+        conversation_kind TEXT    NOT NULL CHECK (conversation_kind IN ('channel', 'private')),
+        conversation_key  TEXT    NOT NULL,
+        ref_key           BLOB    NOT NULL,
+        sent_at           INTEGER NOT NULL,
+        reactor           TEXT    NOT NULL,
+        reactor_name      TEXT    NOT NULL,
+        emoji             TEXT    NOT NULL,
+        added             INTEGER NOT NULL CHECK (added IN (0, 1)),
+        at                INTEGER NOT NULL,
+        source            INTEGER NOT NULL CHECK (source IN (0, 1, 2)),
+        reporter          TEXT,
+        first_seen        INTEGER NOT NULL,
+        pending           INTEGER NOT NULL DEFAULT 0 CHECK (pending IN (0, 1)),
+        PRIMARY KEY (server_id, conversation_kind, conversation_key, ref_key, sent_at, reactor,
+                     emoji)
+    );
+    CREATE INDEX chat_reaction_pending ON chat_reaction (server_id, conversation_key)
+        WHERE pending = 1;
+    ",
+        Down::Sql(
+            r"
+            DROP INDEX chat_reaction_pending;
+            DROP TABLE chat_reaction;
+            ",
+        ),
+    ),
 ];
 
 /// The migration that creates `migration_down`. From here on every migration stores its down

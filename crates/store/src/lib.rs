@@ -30,6 +30,7 @@ mod mumble_plugins;
 mod plugin_trust;
 mod plugins;
 mod pm_overview;
+mod reactions;
 mod ref_keys;
 mod relay_pin;
 mod search;
@@ -74,6 +75,10 @@ pub use plugins::{
     PluginRecord, PluginRepository, PluginSuggestion, PluginVisibility, REMOVED_DATA_RETENTION_MS,
 };
 pub use pm_overview::{MUTED_FOREVER, PmConversationPrefs, PrivateConversationSummary};
+pub use reactions::{
+    MAX_REACTION_EMOJI, MAX_REACTIONS_PER_PERSON, PendingReaction, REACTION_KEEP_MS,
+    ReactionOutcome, ReactionSource, ReactionState, ReactionTarget, StoredReaction,
+};
 pub use ref_keys::{PRIVATE_REF_PART, RefKeyFn};
 pub use relay_pin::RelayPin;
 pub use search::{SearchHit, SearchPage, SearchTextFn};

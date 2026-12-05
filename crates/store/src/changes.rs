@@ -520,6 +520,7 @@ impl Store {
         quote_keys: Option<Vec<u8>>,
     ) -> Result<()> {
         let tx = self.conn.unchecked_transaction()?;
+        crate::reactions::erase_message_reactions(&tx, id)?;
         tx.execute(
             "UPDATE chat_message
              SET body = '', ref_key = NULL, orig_ref_key = ?2, deleted_at = ?3, quote_keys = ?4,
