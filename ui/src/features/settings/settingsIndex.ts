@@ -102,6 +102,27 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   },
   {
     section: "voiceAudio",
+    group: "otherApps.title",
+    control: "otherApps.lower",
+    terms: ["otherApps.lowerHint"],
+    // Mumble's name for it, which no visible text uses.
+    literals: ["ducking", "attenuate"],
+  },
+  { section: "voiceAudio", group: "otherApps.title", control: "otherApps.level" },
+  {
+    section: "voiceAudio",
+    group: "otherApps.title",
+    control: "otherApps.alsoSelf",
+    terms: ["otherApps.alsoSelfHint"],
+  },
+  {
+    section: "voiceAudio",
+    group: "otherApps.title",
+    control: "otherApps.never",
+    terms: ["otherApps.neverHint"],
+  },
+  {
+    section: "voiceAudio",
     group: "audio.videoSound",
     control: "audio.ducking",
     terms: ["audio.duckingHint"],

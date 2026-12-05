@@ -39,6 +39,7 @@ import {
   useChannelPresence,
 } from "../features/members";
 import { ShareMiniBar, SharerBar } from "../features/screenshare";
+import { OtherAppsDucking } from "../features/otherApps/OtherAppsDucking";
 import { CameraMiniBar, CameraRoomSync } from "../features/camera/room";
 import {
   VideoDucking,
@@ -296,6 +297,7 @@ export function MediaWidgetsMount() {
   return (
     <>
       <VideoDucking />
+      <OtherAppsDucking />
       <MediaPopoutHost />
     </>
   );
