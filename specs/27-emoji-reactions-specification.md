@@ -3,7 +3,7 @@
 > Status: Draft for product-owner review (open questions in section 13, each with a default so building can start) · As of: 2026-12-03
 > Sources: issue #991 ("Emoji picker and message reactions") with the approved mockups (six screens, dark and light, interactive HTML in the gist linked there), the decisions listed under them, and the product decisions comment (reactions never notify; the original Mumble client sees nothing; a bundled emoji set; reactions in private chats too).
 > Builds on: `specs/16-history-sync-v2-specification.md` (message reference FR-16.24 … FR-16.26, changes list FR-16.31, access rules FR-16.42, change log FR-16.48 … FR-16.51), `specs/21-edit-delete-messages-specification.md` (hidden notices `mumcord.msgedit`, trust rule section 4.3, live matching FR-21.13, private changes for offline partners FR-21.32), `specs/01-foundation-specification.md` (chat, locales, accessibility), `specs/12-ssd-write-reduction-specification.md` (write rules). All decisions there stay valid unless section 14 lists an amendment.
-> Numbering: file number 27 → requirement IDs `FR-27.x`, acceptance criteria `AC-27.x`, decisions `QA-27.x`, open questions `OQ-27.x`, requirements on mumbot `MB-27.x`. Base branch: `milestone/0.12.0`.
+> Numbering: file number 27 → requirement IDs `FR-27.x`, acceptance criteria `AC-27.x`, decisions `QA-27.x`, open questions `OQ-27.x`, requirements on mumbot `MB-27.x`. Base branch: `main`.
 
 ## 1. Goal & context
 
