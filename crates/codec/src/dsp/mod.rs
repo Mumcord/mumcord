@@ -65,6 +65,8 @@ use system_ref::{Source, SystemReference};
 const SLOW_FRAME: Duration = Duration::from_millis(5);
 /// Frames over which slow frames are counted (one second of audio).
 const OVERLOAD_WINDOW_FRAMES: u32 = 100;
+/// Own playback samples above this count as sound (-80 dBFS), as in the system capture.
+const OWN_SIGNAL_FLOOR: f32 = 1e-4;
 /// Slow frames within one window that mean the backend cannot keep up with the microphone. A
 /// single stall (a page fault, a late wake-up) stays far below it.
 const OVERLOAD_SLOW_FRAMES: u32 = 20;
@@ -254,6 +256,9 @@ impl DspChain {
             }
         }
         while self.echo_ref.pop(&mut self.render) {
+            if self.render.iter().any(|s| s.abs() > OWN_SIGNAL_FLOOR) {
+                controls.count_own_reference_signal_frame();
+            }
             if aec_on && source == Source::Own {
                 feed_reference(&mut self.aec, &self.render, &mut self.render_out, controls);
             }
