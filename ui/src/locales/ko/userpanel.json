@@ -154,6 +154,7 @@
     "short": "방해 금지"
   },
   "dismissError": "닫기",
+  "mumblePluginKeys": "Mumble 플러그인이 키 입력을 받는 중: {{names}}",
   "editor": {
     "toolbar": "서식",
     "bold": "굵게",

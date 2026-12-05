@@ -154,6 +154,7 @@
     "short": "RE"
   },
   "dismissError": "Kapat",
+  "mumblePluginKeys": "Mumble eklentileri tuş basışlarını alıyor: {{names}}",
   "editor": {
     "toolbar": "Biçimlendirme",
     "bold": "Kalın",

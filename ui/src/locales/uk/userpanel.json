@@ -154,6 +154,7 @@
     "short": "НТ"
   },
   "dismissError": "Закрити",
+  "mumblePluginKeys": "Плагіни Mumble отримують натискання твоїх клавіш: {{names}}",
   "editor": {
     "toolbar": "Форматування",
     "bold": "Жирний",

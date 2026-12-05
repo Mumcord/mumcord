@@ -154,6 +154,7 @@
     "short": "応答不可"
   },
   "dismissError": "閉じる",
+  "mumblePluginKeys": "Mumbleプラグインがキー入力を受け取っています：{{names}}",
   "editor": {
     "toolbar": "書式",
     "bold": "太字",
