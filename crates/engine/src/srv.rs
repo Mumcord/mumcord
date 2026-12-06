@@ -6,16 +6,24 @@
 //!
 //! Only where the client opens its sockets changes: the saved server, its certificate trust and
 //! its identity stay tied to the address the user entered.
+//!
+//! The records come from the application the engine runs in when it has set its own lookup with
+//! [`set_lookup`] (the phones, where only the app can ask the system's DNS servers), otherwise
+//! from the system resolver where the `system-dns` feature is on. Without either, the address is
+//! used as entered.
 
+use std::future::Future;
 use std::net::{IpAddr, SocketAddr};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
+use futures_util::future::BoxFuture;
 use hickory_resolver::TokioResolver;
 use hickory_resolver::config::{ConnectionConfig, NameServerConfig, ResolverConfig};
 use hickory_resolver::net::NetError;
 use hickory_resolver::net::runtime::TokioRuntimeProvider;
-use hickory_resolver::proto::rr::RData;
-use hickory_resolver::proto::rr::rdata::SRV;
+pub use hickory_resolver::proto::rr::rdata::SRV;
+use hickory_resolver::proto::rr::{RData, Record};
 use mumble_client_protocol::ConnectError;
 use mumcord_store::DEFAULT_PORT;
 use ring::rand::{SecureRandom, SystemRandom};
@@ -24,26 +32,77 @@ use ring::rand::{SecureRandom, SystemRandom};
 /// for long, the plain address is tried afterwards.
 const LOOKUP_TIMEOUT: Duration = Duration::from_secs(3);
 
+/// The application's own lookup, see [`set_lookup`].
+type HostLookup = Arc<dyn Fn(String) -> BoxFuture<'static, anyhow::Result<Vec<SRV>>> + Send + Sync>;
+
+/// One lookup for the whole process: the DNS servers it stands for belong to the device, not to
+/// one engine, and the server list's queries look records up without an engine at hand.
+static HOST_LOOKUP: Mutex<Option<HostLookup>> = Mutex::new(None);
+
+/// Lets the application the engine runs in answer the SRV lookup, for platforms whose DNS
+/// servers only the app itself can ask (Android and iOS).
+///
+/// `lookup` gets the fully qualified name to ask for (`_mumble._tcp.example.org.`) and resolves
+/// to the SRV records the system's resolver has for it, in any order and empty when there are
+/// none. It must not block the thread it is called on.
+///
+/// The engine still decides which addresses are looked up, orders the records and waits no
+/// longer than its own timeout, after which the lookup is dropped. A lookup that fails, takes
+/// too long or finds nothing means the address is used as entered.
+///
+/// A lookup set earlier is replaced; the new one is used from the next connect on.
+pub fn set_lookup<F, Fut>(lookup: F)
+where
+    F: Fn(String) -> Fut + Send + Sync + 'static,
+    Fut: Future<Output = anyhow::Result<Vec<SRV>>> + Send + 'static,
+{
+    *host_lookup() = Some(boxed(lookup));
+}
+
+/// Removes the lookup set with [`set_lookup`]: the engine asks its own resolver again, where it
+/// has one.
+pub fn clear_lookup() {
+    *host_lookup() = None;
+}
+
+fn host_lookup() -> std::sync::MutexGuard<'static, Option<HostLookup>> {
+    HOST_LOOKUP.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn boxed<F, Fut>(lookup: F) -> HostLookup
+where
+    F: Fn(String) -> Fut + Send + Sync + 'static,
+    Fut: Future<Output = anyhow::Result<Vec<SRV>>> + Send + 'static,
+{
+    Arc::new(move |name| Box::pin(lookup(name)))
+}
+
+/// Who answers the lookup.
+enum Source {
+    Host(HostLookup),
+    Resolver(Box<TokioResolver>),
+}
+
 /// Where a connection is actually opened.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Target {
+pub(crate) struct Target {
     pub host: String,
     pub port: u16,
 }
 
 /// The hosts to try for `host:port`, best first: the targets of its `_mumble._tcp` SRV records
 /// when the port is the default one and records exist, otherwise just `host:port`. Never empty.
-pub async fn targets(host: &str, port: u16) -> Vec<Target> {
+pub(crate) async fn targets(host: &str, port: u16) -> Vec<Target> {
     if !wants_lookup(host, port) {
         return direct(host, port);
     }
-    targets_via(resolver().as_ref(), host, port).await
+    targets_via(source().as_ref(), host, port).await
 }
 
-/// [`targets`] with a given resolver; `None` when there is no DNS configuration to use.
-async fn targets_via(resolver: Option<&TokioResolver>, host: &str, port: u16) -> Vec<Target> {
-    let found = match resolver {
-        Some(resolver) if wants_lookup(host, port) => lookup(resolver, host).await,
+/// [`targets`] with a given source; `None` when there is nobody to ask.
+async fn targets_via(source: Option<&Source>, host: &str, port: u16) -> Vec<Target> {
+    let found = match source {
+        Some(source) if wants_lookup(host, port) => lookup(source, host).await,
         _ => Vec::new(),
     };
     if found.is_empty() {
@@ -60,20 +119,23 @@ fn direct(host: &str, port: u16) -> Vec<Target> {
     }]
 }
 
-/// The system resolver, built per lookup so a changed network (other DNS servers) is picked up
-/// on reconnect. Debug builds can point it at a local DNS fixture for the live tests.
-fn resolver() -> Option<TokioResolver> {
-    let built = match crate::test_hooks::dns_server() {
-        Some(server) => resolver_at(server),
+/// Who to ask: the application's lookup when it set one, otherwise the system resolver, built
+/// per lookup so a changed network (other DNS servers) is picked up on reconnect. Debug builds
+/// can point it at a local DNS fixture for the live tests, which then answers instead of both.
+fn source() -> Option<Source> {
+    let host = host_lookup().clone();
+    let built = match (crate::test_hooks::dns_server(), host) {
+        (Some(server), _) => resolver_at(server),
+        (None, Some(lookup)) => return Some(Source::Host(lookup)),
         #[cfg(feature = "system-dns")]
-        None => TokioResolver::builder_tokio().and_then(|builder| builder.build()),
-        // Builds without the system resolver (the phones) do no SRV lookup: the address is used
-        // as entered.
+        (None, None) => TokioResolver::builder_tokio().and_then(|builder| builder.build()),
+        // Builds without the system resolver (the phones) do no SRV lookup unless the
+        // application answers it: the address is used as entered.
         #[cfg(not(feature = "system-dns"))]
-        None => return None,
+        (None, None) => return None,
     };
     match built {
-        Ok(resolver) => Some(resolver),
+        Ok(resolver) => Some(Source::Resolver(Box::new(resolver))),
         Err(e) => {
             tracing::debug!(error = %e, "no DNS configuration; skipping the SRV lookup");
             None
@@ -95,7 +157,7 @@ fn resolver_at(server: SocketAddr) -> Result<TokioResolver, NetError> {
 
 /// Whether a connect failed before it reached a Mumble server at the target, so the next SRV
 /// target is worth a try. Any other failure (certificate, password, refusal) is final.
-pub fn unreachable(err: &ConnectError) -> bool {
+pub(crate) fn unreachable(err: &ConnectError) -> bool {
     matches!(
         err,
         ConnectError::Resolve(_) | ConnectError::Io(_) | ConnectError::Timeout
@@ -113,29 +175,41 @@ fn wants_lookup(host: &str, port: u16) -> bool {
 }
 
 /// The ordered targets of `_mumble._tcp.<host>`; empty when there are none or the lookup failed.
-async fn lookup(resolver: &TokioResolver, host: &str) -> Vec<Target> {
+async fn lookup(source: &Source, host: &str) -> Vec<Target> {
     let name = format!("_mumble._tcp.{}.", host.trim_end_matches('.'));
-    let records = match tokio::time::timeout(LOOKUP_TIMEOUT, resolver.srv_lookup(name)).await {
-        Ok(Ok(lookup)) => lookup
-            .answers()
-            .iter()
-            .filter_map(|record| match &record.data {
-                RData::SRV(srv) => Some(srv.clone()),
-                _ => None,
-            })
-            .collect(),
-        Ok(Err(e)) => {
-            if !e.is_no_records_found() {
-                tracing::debug!(error = %e, "the SRV lookup failed; using the address as entered");
-            }
-            return Vec::new();
-        }
+    match tokio::time::timeout(LOOKUP_TIMEOUT, records(source, name)).await {
+        Ok(records) => order(records, &mut random_below),
         Err(_) => {
             tracing::debug!("the SRV lookup timed out; using the address as entered");
-            return Vec::new();
+            Vec::new()
         }
+    }
+}
+
+/// The SRV records `source` has for `name`; empty when there are none or it could not tell.
+async fn records(source: &Source, name: String) -> Vec<SRV> {
+    let answer = match source {
+        Source::Host(lookup) => lookup(name).await,
+        Source::Resolver(resolver) => match resolver.srv_lookup(name).await {
+            Ok(lookup) => Ok(srv_records(lookup.answers())),
+            Err(e) if e.is_no_records_found() => Ok(Vec::new()),
+            Err(e) => Err(e.into()),
+        },
     };
-    order(records, &mut random_below)
+    answer.unwrap_or_else(|e| {
+        tracing::debug!(error = %e, "the SRV lookup failed; using the address as entered");
+        Vec::new()
+    })
+}
+
+fn srv_records(records: &[Record]) -> Vec<SRV> {
+    records
+        .iter()
+        .filter_map(|record| match &record.data {
+            RData::SRV(srv) => Some(srv.clone()),
+            _ => None,
+        })
+        .collect()
 }
 
 /// RFC 2782 order: lowest priority first; within one priority a weighted random order, where a
@@ -192,7 +266,7 @@ mod tests {
     use std::net::Ipv4Addr;
 
     use hickory_resolver::proto::op::{Message, ResponseCode};
-    use hickory_resolver::proto::rr::{Name, Record};
+    use hickory_resolver::proto::rr::Name;
     use hickory_resolver::proto::serialize::binary::{BinDecodable, BinEncodable};
     use tokio::net::UdpSocket;
 
@@ -257,9 +331,27 @@ mod tests {
         addr
     }
 
-    fn resolver_for(dns: SocketAddr) -> TokioResolver {
-        resolver_at(dns).expect("resolver")
+    fn resolver_for(dns: SocketAddr) -> Source {
+        Source::Resolver(Box::new(resolver_at(dns).expect("resolver")))
     }
+
+    /// The names an application's lookup was asked for.
+    type Asked = Arc<Mutex<Vec<String>>>;
+
+    /// A source that answers like an application's lookup: it notes the name it was asked for and
+    /// gives `answer`.
+    fn host_source(answer: fn() -> anyhow::Result<Vec<SRV>>) -> (Source, Asked) {
+        let asked = Asked::default();
+        let noted = asked.clone();
+        let lookup = boxed(move |name| {
+            noted.lock().expect("lock").push(name);
+            async move { answer() }
+        });
+        (Source::Host(lookup), asked)
+    }
+
+    /// The tests that set or read the process-wide lookup run one after the other.
+    static HOST_LOOKUP_TESTS: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
     #[test]
     fn only_host_names_on_the_default_port_are_looked_up() {
@@ -364,7 +456,8 @@ mod tests {
     #[cfg(not(feature = "system-dns"))]
     #[tokio::test]
     async fn without_a_system_resolver_the_entered_address_is_used() {
-        assert!(resolver().is_none());
+        let _alone = HOST_LOOKUP_TESTS.lock().await;
+        assert!(source().is_none());
         assert_eq!(
             targets("srv.test", DEFAULT_PORT).await,
             vec![target("srv.test", DEFAULT_PORT)]
@@ -395,6 +488,107 @@ mod tests {
         assert_eq!(
             targets_via(Some(&resolver), "srv.test", DEFAULT_PORT).await,
             vec![target("srv.test", DEFAULT_PORT)]
+        );
+    }
+
+    #[tokio::test]
+    async fn the_applications_lookup_gets_the_srv_name_and_its_records_are_ordered() {
+        let (source, asked) = host_source(|| {
+            Ok(vec![
+                srv(20, 0, 3, "backup.srv.test."),
+                srv(10, 0, 1, "zero.srv.test."),
+                srv(10, 5, 2, "weighted.srv.test."),
+            ])
+        });
+        assert_eq!(
+            targets_via(Some(&source), "srv.test", DEFAULT_PORT).await,
+            vec![
+                target("weighted.srv.test", 2),
+                target("zero.srv.test", 1),
+                target("backup.srv.test", 3)
+            ]
+        );
+        assert_eq!(*asked.lock().expect("lock"), ["_mumble._tcp.srv.test."]);
+    }
+
+    #[tokio::test]
+    async fn the_applications_lookup_is_not_asked_for_addresses_without_records() {
+        let (source, asked) = host_source(|| Ok(vec![srv(0, 0, 12345, "voice.srv.test.")]));
+        for (host, port) in [
+            ("192.0.2.1", DEFAULT_PORT),
+            ("[2001:db8::1]", DEFAULT_PORT),
+            ("localhost", DEFAULT_PORT),
+            ("srv.test", 4000),
+        ] {
+            assert_eq!(
+                targets_via(Some(&source), host, port).await,
+                vec![target(host, port)]
+            );
+        }
+        assert!(asked.lock().expect("lock").is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_failed_or_empty_lookup_of_the_application_falls_back_to_the_entered_address() {
+        let (failing, asked) = host_source(|| Err(anyhow::anyhow!("no network")));
+        assert_eq!(
+            targets_via(Some(&failing), "srv.test", DEFAULT_PORT).await,
+            vec![target("srv.test", DEFAULT_PORT)]
+        );
+        assert_eq!(asked.lock().expect("lock").len(), 1);
+
+        let (empty, asked) = host_source(|| Ok(Vec::new()));
+        assert_eq!(
+            targets_via(Some(&empty), "srv.test", DEFAULT_PORT).await,
+            vec![target("srv.test", DEFAULT_PORT)]
+        );
+        assert_eq!(asked.lock().expect("lock").len(), 1);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_lookup_of_the_application_that_never_answers_is_given_up_after_the_timeout() {
+        let source = Source::Host(boxed(|_| std::future::pending()));
+        let started = tokio::time::Instant::now();
+        assert_eq!(
+            targets_via(Some(&source), "srv.test", DEFAULT_PORT).await,
+            vec![target("srv.test", DEFAULT_PORT)]
+        );
+        assert_eq!(started.elapsed(), LOOKUP_TIMEOUT);
+    }
+
+    #[tokio::test]
+    async fn the_applications_lookup_is_used_until_it_is_cleared() {
+        let _alone = HOST_LOOKUP_TESTS.lock().await;
+        // Only this test's name gets an answer: other tests may connect while the lookup is set.
+        async fn answer(name: String, port: u16) -> anyhow::Result<Vec<SRV>> {
+            Ok(match name.as_str() {
+                "_mumble._tcp.hook.test." => vec![srv(0, 0, port, "voice.hook.test.")],
+                _ => Vec::new(),
+            })
+        }
+        set_lookup(|name| answer(name, 12345));
+        assert_eq!(
+            targets("hook.test", DEFAULT_PORT).await,
+            vec![target("voice.hook.test", 12345)]
+        );
+        assert_eq!(
+            targets("hook.test", 4000).await,
+            vec![target("hook.test", 4000)]
+        );
+
+        set_lookup(|name| answer(name, 23456));
+        assert_eq!(
+            targets("hook.test", DEFAULT_PORT).await,
+            vec![target("voice.hook.test", 23456)]
+        );
+
+        clear_lookup();
+        assert!(!matches!(source(), Some(Source::Host(_))));
+        // With the system resolver the name would go to the network's DNS servers from here on.
+        #[cfg(not(feature = "system-dns"))]
+        assert_eq!(
+            targets("hook.test", DEFAULT_PORT).await,
+            vec![target("hook.test", DEFAULT_PORT)]
         );
     }
 }
