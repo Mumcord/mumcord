@@ -238,7 +238,7 @@ Can start in parallel right now: **1.1, 1.2, 1.3, 1.4** (four different crates, 
 
 ## Phase 11 – Scope decisions of 2026-12-06
 
-Added by the product manager's scope decisions D-9 … D-12 for the first version (specification section 12.2). One task per new item; each task covers Android and iOS, and its iOS half waits with the rest of the iOS work (decision D-2). The tasks need an engine pin of desktop 0.12.0 or newer. Tasks whose presentation depends on an open point of specification section 13 name it in their status.
+Added by the product manager's scope decisions D-9 … D-13 for the first version (specification section 12.2). One task per new item; each task covers Android and iOS, and its iOS half waits with the rest of the iOS work (decision D-2). The tasks need an engine pin of desktop 0.12.0 or newer. Tasks whose presentation depends on an open point of specification section 13 name it in their status.
 
 | ID | Title | Status | Owner | Depends on | Complexity | Covers | Repo · owned files/areas |
 |---|---|---|---|---|---|---|---|
@@ -260,7 +260,9 @@ Added by the product manager's scope decisions D-9 … D-12 for the first versio
 | 11.16 | Server info additions: recent-window packet loss of Mumble 1.6 servers in a person's connection details, "Mumpeer version" in the server info | open (the place of both screens on the phone is an open point) | | | complex | FR-5.134, AC-5.54 | mumcord-mobile · `bridge/**`, `android/app`, `ios/**` |
 | 11.17 | Access tokens per server in the edit-server form | open | | | simple | FR-5.135, AC-5.55 | mumcord-mobile · `bridge/**`, `android/app` (servers), `ios/**` |
 | 11.18 | SRV-record addresses on the phone: take over the engine work of E14 with the pin and check it against a local DNS fixture | open (needs E14) | | E14 | simple | FR-5.136, AC-5.56 | mumcord-mobile · `bridge/**`, `e2e/**` |
-| V11 | Verification of the scope decisions on the local test server with the local relay and a Mumble 1.6 test server | open | | 11.1 … 11.18 | complex | AC-5.39 … AC-5.56 | mumcord-mobile · `e2e/**` |
+| 11.19 | Languages: offer the 37 UI languages of desktop v0.12.0 by adding `bs`, `hi`, `is`, `ja`, `ko`, `nb`, `sr`, `tlh`, `tr`, `uk`, `zh`, `zh-HK`, `zh-TW` from the desktop translation files, with the desktop's rules for following the phone language and English as fallback for mobile-only texts | open | | | simple | FR-5.82, AC-5.57 | mumcord-mobile · `i18n/**`, `android/app` (resources, settings), `ios/**` |
+| 11.20 | Translate the mobile-only texts (`i18n/mobile/en.json`) into all 37 languages; runs at the end of the first version, when the texts of the other tasks are final | open (last task of the first version) | | 11.1 … 11.19 | complex | FR-5.82 | mumcord-mobile · `i18n/**`; Mumcord · desktop translation files where mobile-only texts are kept |
+| V11 | Verification of the scope decisions on the local test server with the local relay and a Mumble 1.6 test server | open | | 11.1 … 11.19 | complex | AC-5.39 … AC-5.57 | mumcord-mobile · `e2e/**` |
 
 ## Follow-up: engine gaps found by the bridge work
 
@@ -298,7 +300,7 @@ The engine and desktop part of this epic was merged into `milestone/0.9.0` with 
 | V8 | AC-5.25, AC-5.26, AC-5.27, AC-5.28 |
 | V9 | AC-5.31, AC-5.33 |
 | V10 | AC-5.34, AC-5.35 |
-| V11 | AC-5.39 … AC-5.56 |
+| V11 | AC-5.39 … AC-5.57 |
 
 Criteria that need a real phone (AC-5.8 for 30 minutes, AC-5.10 with a real call, AC-5.11 and AC-5.12 with real headsets, the iOS half of every criterion beyond the simulator) are checked as far as an emulator allows and are then listed on the manual device checklist (10.5).
 
@@ -328,4 +330,4 @@ The product manager's decisions D-1 … D-8 of this period are recorded in secti
 
 ## Scope decisions for the first version (2026-12-06)
 
-The product manager's decisions D-9 … D-12 of 2026-12-06 are recorded in section 12.2 of the specification. In short: iOS gets the update notice (opening the TestFlight page) and the opt-in crash reports like Android; file sharing is in the first version in both directions; the own camera picture is visible while sharing; the desktop features of 0.10.0 … 0.12.0 listed in specification section 4.13 are part of the first version, while overlay, plugins, positional audio, remote control, tray, read aloud, call recording and lowering other apps stay desktop only. The work is phase 11 above plus the engine task E14. The open product questions that came with these decisions, each with a recommended default, are in section 13 of the specification: the TestFlight link target, where downloads are kept, file sharing on mobile data, the place of the own camera picture, "Always on" on the first-start screen, emoji beyond reactions, a notification for moves in the background, and the place of server info and connection details.
+The product manager's decisions D-9 … D-13 of 2026-12-06 are recorded in section 12.2 of the specification. In short: iOS gets the update notice (opening the TestFlight page) and the opt-in crash reports like Android; file sharing is in the first version in both directions; the own camera picture is visible while sharing; the desktop features of 0.10.0 … 0.12.0 listed in specification section 4.13 are part of the first version, while overlay, plugins, positional audio, remote control, tray, read aloud, call recording and lowering other apps stay desktop only; the apps offer all 37 UI languages of desktop v0.12.0, with mobile-only texts in English until task 11.20 translates them at the end of the first version. The work is phase 11 above plus the engine task E14. The open product questions that came with these decisions, each with a recommended default, are in section 13 of the specification: the TestFlight link target, where downloads are kept, file sharing on mobile data, the place of the own camera picture, "Always on" on the first-start screen, emoji beyond reactions, a notification for moves in the background, and the place of server info and connection details.
