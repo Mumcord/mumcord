@@ -9,14 +9,14 @@ use std::net::{Ipv4Addr, SocketAddr};
 use std::path::Path;
 use std::time::Duration;
 
-use hickory_resolver::proto::op::{Message, ResponseCode};
+use hickory_resolver::proto::op::{Message, OpCode, ResponseCode};
 use hickory_resolver::proto::rr::rdata::SRV;
 use hickory_resolver::proto::rr::{Name, RData, Record};
 use hickory_resolver::proto::serialize::binary::{BinDecodable, BinEncodable};
 use mumbot::env;
 use mumcord_engine::{
     ConnState, Engine, EngineEvent, EventReceiver, PasswordChange, SecretStore, ServerFields,
-    ServerTestInput, ServerView,
+    ServerTestInput, ServerView, srv,
 };
 use tokio::net::UdpSocket;
 
@@ -26,13 +26,27 @@ const WAIT: Duration = Duration::from_secs(30);
 const ZONE: &str = "srv.mumcord.test";
 const DEFAULT_PORT: u16 = 64738;
 
+/// The zone's records: the first points at a closed port (an unreachable target), the second at
+/// v15.
+fn records() -> Vec<SRV> {
+    let localhost = || Name::from_ascii("localhost.").expect("name");
+    vec![
+        SRV::new(0, 0, 1, localhost()),
+        SRV::new(10, 0, common::v15(), localhost()),
+    ]
+}
+
+fn srv_name() -> Name {
+    Name::from_ascii(format!("_mumble._tcp.{ZONE}.")).expect("name")
+}
+
 /// Answers `_mumble._tcp.<ZONE>.` with `records`, everything else with NXDOMAIN.
 async fn dns_fixture(records: Vec<SRV>) -> SocketAddr {
     let socket = UdpSocket::bind((Ipv4Addr::LOCALHOST, 0))
         .await
         .expect("bind");
     let addr = socket.local_addr().expect("addr");
-    let wanted = Name::from_ascii(format!("_mumble._tcp.{ZONE}.")).expect("name");
+    let wanted = srv_name();
     tokio::spawn(async move {
         let mut buffer = [0u8; 1500];
         loop {
@@ -130,23 +144,50 @@ async fn a_server_behind_an_srv_record_can_be_joined() {
         eprintln!("skipped: set MUMCORD_LIVE=1 and start the test server");
         return;
     }
-    // The first record points at a closed port (an unreachable target), the second at v15.
-    let dns = dns_fixture(vec![
-        SRV::new(0, 0, 1, Name::from_ascii("localhost.").expect("name")),
-        SRV::new(
-            10,
-            0,
-            common::v15(),
-            Name::from_ascii("localhost.").expect("name"),
-        ),
-    ])
-    .await;
+    let dns = dns_fixture(records()).await;
     // SAFETY: set before any other thread reads the environment; tests run with --test-threads=1.
     unsafe {
         std::env::set_var("MUMCORD_AUDIO_BACKEND", "null");
         std::env::set_var("MUMCORD_TEST_DNS", dns.to_string());
     }
-    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("live_srv");
+    join_through_the_record("live_srv").await;
+}
+
+/// The phone apps (spec 05) have no resolver in the engine: the application asks the system's
+/// DNS itself and hands the engine the raw answer. No DNS server is involved here at all.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs testenv v15 (MUMCORD_LIVE=1)"]
+async fn a_server_behind_an_srv_record_can_be_joined_through_the_applications_lookup() {
+    if !std::env::var("MUMCORD_LIVE").is_ok_and(|v| v == "1") {
+        eprintln!("skipped: set MUMCORD_LIVE=1 and start the test server");
+        return;
+    }
+    // SAFETY: set before any other thread reads the environment; tests run with --test-threads=1.
+    unsafe {
+        std::env::set_var("MUMCORD_AUDIO_BACKEND", "null");
+        // The DNS fixture of the other test would answer instead of the application.
+        std::env::remove_var("MUMCORD_TEST_DNS");
+    }
+    srv::set_lookup(|name| async move {
+        let asked = Name::from_ascii(&name)?;
+        let mut reply = Message::response(1, OpCode::Query);
+        if asked == srv_name() {
+            for record in records() {
+                reply.add_answer(Record::from_rdata(asked.clone(), 60, RData::SRV(record)));
+            }
+        } else {
+            reply.metadata.response_code = ResponseCode::NXDomain;
+        }
+        srv::records_in_answer(&reply.to_bytes()?)
+    });
+    join_through_the_record("live_srv_app").await;
+    srv::clear_lookup();
+}
+
+/// Tests the connection to the zone and joins it as a saved server, with the engine's data in
+/// `work_dir`.
+async fn join_through_the_record(work_dir: &str) {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(work_dir);
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("work dir");
     let (engine, mut rx) = Engine::new(
