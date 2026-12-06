@@ -7,7 +7,7 @@
 
 ## 1. Goal & context
 
-Mumcord comes to phones and tablets: an Android app and an iOS app that speak the Mumble protocol and work against unmodified standard Mumble servers, like the desktop client. People can join their server on the go, talk with the phone in the pocket, chat, watch what friends share and share their own camera. The apps have native interfaces in one shared Mumcord design and use the same Rust engine as the desktop client, so protocol behaviour, voice quality and security are identical. For now the apps are distributed as a signed APK on GitHub releases and through TestFlight; app stores are Epic 6.
+Mumcord comes to phones and tablets: an Android app and an iOS app that speak the Mumble protocol and work against unmodified standard Mumble servers, like the desktop client. People can join their server on the go, talk with the phone in the pocket, chat, watch what friends share and share their own camera. The apps have native interfaces in one shared Mumcord design and use the same Rust engine as the desktop client, so protocol behaviour, voice quality and security are identical. For now the apps are distributed as a signed APK on GitHub releases and through TestFlight; app stores are Epic 6, except the Google Play preparation for internal testing, which was pulled forward (decision D-14).
 
 ## 2. Scope
 
@@ -37,7 +37,7 @@ Mumcord comes to phones and tablets: an Android app and an iOS app that speak th
 - Desktop only: full admin tools (permissions editor, ban list, registered users, channel management), plugins, packet inspector.
 - Desktop only, also from the desktop releases 0.10.0 … 0.12.0 (decision D-12): the in-game overlay, plugins (Mumcord plugins and Mumble plugins), positional audio, remote control from scripts, the tray, read aloud, call recording (the phone only shows who is recording, FR-5.133) and lowering other apps while people talk.
 - Never on mobile: in-game overlay, positional audio for games, global hotkeys, tray icon, pop-out windows.
-- App store releases (Google Play, App Store, F-Droid): Epic 6.
+- App store releases (Google Play, App Store, F-Droid): Epic 6. Pulled forward by decision D-14: the Google Play app record and a signed app bundle for manual upload to Play's internal testing; the public store release and automated upload stay in Epic 6.
 - Any server-side component, any push service, any online account or ongoing sync.
 - Notifications while the app is not connected.
 
@@ -518,6 +518,7 @@ Taken by the product manager on 2026-12-06 for the first version of the phone ap
 | D-11 | While the phone shares its camera, the user sees their own picture, which is what the others see, and not only the "Camera on · N watching" bar (mobile issue Mumcord/mumcord-mobile#32). | Section 2.1; new FR-5.77; new AC-5.43 |
 | D-12 | The desktop features released in desktop 0.10.0 … 0.12.0 are part of the first phone version, each by the desktop's rules: "Always on" talk mode, editing and deleting own messages, reactions with the emoji picker's skin tone, chat search and "Load earlier messages", listening to a channel with a volume per channel, server actions and messages from the server, the notice when someone else moves the user, the plain error when a server takes no new connections, the ban scope, showing who is recording, the server info additions, access tokens per server, and SRV-record addresses (open engine work). Desktop only stay: overlay, plugins, positional audio, remote control, tray, read aloud, call recording and lowering other apps. | FR-5.7, FR-5.20, FR-5.93, FR-5.100, section 2.1, section 2.2, section 7 (`talk_mode`, data table); new section 4.13 with FR-5.120 … FR-5.136; new AC-5.44 … AC-5.56 |
 | D-13 | The phone apps offer every UI language the desktop has at v0.12.0, 37 in all, not only the 24 they have today. Added: `bs`, `hi`, `is`, `ja`, `ko`, `nb`, `sr`, `tlh` (Klingon), `tr`, `uk`, `zh`, `zh-HK`, `zh-TW` (desktop list: `ui/src/locales/` at tag `v0.12.0`). Mobile-only texts that have no desktop translation fall back to English until they are translated; translating them for all languages is a task for the end of the first version. This extends decision D-8. | FR-5.82 (rewritten), section 2.1; new AC-5.57 |
+| D-14 | The Google Play preparation is pulled forward from Epic 6 (product manager, 2026-12-06): the Play Console app record exists, and the release workflow also builds an Android App Bundle (AAB), signed with the release key, for manual upload to Play's internal testing. Play App Signing uses the same release key, so the APKs from Google Play and from the GitHub release are signed by the same key. The public store release and automated upload stay in Epic 6. | Section 1, section 2.2 |
 
 ## 13. Open points & risks
 
