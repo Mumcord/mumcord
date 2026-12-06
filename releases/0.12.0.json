@@ -1,0 +1,180 @@
+{
+  "assets": [
+    {
+      "name": "Mumcord-0.12.0-1.aarch64.rpm",
+      "sha256": "79d41fb4cbb5409e1cc405fc26a42a24b0064b8c58788bb43b57c6a53bcce9f7",
+      "size": 88080126
+    },
+    {
+      "name": "Mumcord-0.12.0-1.x86_64.rpm",
+      "sha256": "bf6455048a8079697234a2add5188361f436e67f8e95ca9f470cd2407da11368",
+      "size": 89224744
+    },
+    {
+      "name": "Mumcord_0.12.0_aarch64.AppImage",
+      "sha256": "a1c49ce690fed426a86ce3062df224c19b312d4415228b492e6351119101ae71",
+      "size": 166992392
+    },
+    {
+      "name": "Mumcord_0.12.0_aarch64.AppImage.sig",
+      "sha256": "39e81620bed62fa84ae2980a50c6625fe2b22da8cb9c056a59e2ffe8a2bfe7e4",
+      "size": 444
+    },
+    {
+      "name": "Mumcord_0.12.0_aarch64.app.tar.gz",
+      "sha256": "b421ab20142062b97cc79cc4362a6cd656b431250f4988e7f5adf7a3cd4f674c",
+      "size": 71734351
+    },
+    {
+      "name": "Mumcord_0.12.0_aarch64.app.tar.gz.sig",
+      "sha256": "a7d08646ac1da5facdbc6f9876365bf6eead390b4ca4f0a9a4c49918f080c578",
+      "size": 444
+    },
+    {
+      "name": "Mumcord_0.12.0_aarch64.dmg",
+      "sha256": "e9f196f6145fbd7f89e5034ce0a832672386527ce8824e3ea830b670b8429268",
+      "size": 72114813
+    },
+    {
+      "name": "Mumcord_0.12.0_amd64.AppImage",
+      "sha256": "4de23746bfa8ad12aba561832e9b493513de122139fb9d501af15d6a53ca2f35",
+      "size": 170584568
+    },
+    {
+      "name": "Mumcord_0.12.0_amd64.AppImage.sig",
+      "sha256": "4149b502cfc5b67aa21bef30c744b66aff3f490c66d384dfe9df4954a4293db4",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.12.0_amd64.deb",
+      "sha256": "28783640e7c41008fc1a973595098c6d210ca2b4809d4bc48ef95438cf1dae9a",
+      "size": 89215550
+    },
+    {
+      "name": "Mumcord_0.12.0_arm64.deb",
+      "sha256": "6356c6cc6bced7aec6a2b600793b5e618bddff9dd60868920739aa1ad22c6a22",
+      "size": 88075268
+    },
+    {
+      "name": "Mumcord_0.12.0_x64-portable.zip",
+      "sha256": "37646d24180d81703721ce7c86e62489a60199484901c49f7ea643b46af227d8",
+      "size": 68702525
+    },
+    {
+      "name": "Mumcord_0.12.0_x64-setup.exe",
+      "sha256": "e33af9ebb9459c40414224224a99dd0d747e7b2652f5df9085d43bc613b26208",
+      "size": 56111128
+    },
+    {
+      "name": "Mumcord_0.12.0_x64-setup.exe.sig",
+      "sha256": "32ab2678e52b55bf7923946c6af6ce22dae6e3eb2e2e022c971962080dec43b1",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.12.0_x64.app.tar.gz",
+      "sha256": "eb5af56daa2b64931864a4128be6f0d1b8585e171c77ba092429ebc33d797939",
+      "size": 78553541
+    },
+    {
+      "name": "Mumcord_0.12.0_x64.app.tar.gz.sig",
+      "sha256": "1ae2b1ddff9facca086e46d1cdf2299ab059c0109bfe1419ca8570f4db58ba0d",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.12.0_x64.dmg",
+      "sha256": "11a724bae0cbb7f5a602550bb96ca09b36c5c848aa66b6efdb8d946979c61786",
+      "size": 78851872
+    },
+    {
+      "name": "SHA256SUMS",
+      "sha256": "efdf5337627b97e02e96eb787ecfc55f8e557f67acd14fb134a8c17088168950",
+      "size": 2726
+    },
+    {
+      "name": "install.sh",
+      "sha256": "4eb4f64581ed8ab43b48a7b1a68436d387b1119b87cf83880d6ac75e0547c052",
+      "size": 35597
+    },
+    {
+      "name": "latest.json",
+      "sha256": "f34529fad4dde69959f84fdbdc677feedc6632a1173265c4b7feee33c4d51d8d",
+      "size": 3140
+    },
+    {
+      "name": "mumcord-0.12.0-appimage-aarch64.cdx.json",
+      "sha256": "1867590ca6da22d746b70bdef096c4511713de7c32630f484d6dd8db8ade10c2",
+      "size": 962935
+    },
+    {
+      "name": "mumcord-0.12.0-appimage-x86_64.cdx.json",
+      "sha256": "b8abdf44a15d29f1596b04655793430cc2888c33f7e6c4b5183e31ea7f93b7a7",
+      "size": 964082
+    },
+    {
+      "name": "mumcord-0.12.0-deb-rpm-aarch64.cdx.json",
+      "sha256": "d80f11c50f70fca78c0d8bf4583a53b9e641691ff881db6af2ec1a2d25e6b115",
+      "size": 912046
+    },
+    {
+      "name": "mumcord-0.12.0-deb-rpm-x86_64.cdx.json",
+      "sha256": "800e87d418441db5b2710e89a92a4a4dd245770f65b089af5e67cfbfd2825edc",
+      "size": 913193
+    },
+    {
+      "name": "mumcord-0.12.0-freebsd-pkg-x86_64.cdx.json",
+      "sha256": "52d7bb48e58f55cbefd477e88574f01c5ff910dc5bc551c2edd12e42a47b0be6",
+      "size": 875558
+    },
+    {
+      "name": "mumcord-0.12.0-macos-aarch64.cdx.json",
+      "sha256": "b0e6ad9c06e0fe2609c84588a914552f0989a3a9f5441953c0415fce1c842692",
+      "size": 793368
+    },
+    {
+      "name": "mumcord-0.12.0-macos-x86_64.cdx.json",
+      "sha256": "f86cceb0e3347ef37e56cbf34b7a5b3470619a228b0c0c91798121e7f7c97759",
+      "size": 794516
+    },
+    {
+      "name": "mumcord-0.12.0-windows-x86_64.cdx.json",
+      "sha256": "e691f4322d0aa81d8aca77e2088980db690de03f8489fd10734cb98e8fc27a3f",
+      "size": 766336
+    },
+    {
+      "name": "mumcord-0.12.0.intoto.jsonl",
+      "sha256": "87c86980ae3a982bdd40c9635024e9330ed647515c589c5d5828be5e1ec37fb6",
+      "size": 15281
+    },
+    {
+      "name": "mumcord-0.12.0.pkg",
+      "sha256": "5a9623324f310a33d3492ba97a1f4ea3e3996fe06263f11d3a22645fdd45a62f",
+      "size": 51883580
+    }
+  ],
+  "changelog": {
+    "sha256": "be436ac9821a2fe7dcb1e1ae74c4d32bfaaa96d967e6eac64498365189c93381",
+    "text": "## [0.12.0] - 2026-12-05\n\n### Added\n\n- Lower other applications while people talk (issue #866), like the official Mumble client's \"attenuate other applications\": music, games and browsers get quieter while someone in your voice channel talks and come back smoothly afterwards. The new card \"Other applications\" in Settings → Voice & Audio holds the switch (off by default), the lowered volume (30 % by default, the same slider as \"Video sound\"), \"Also lower them while I talk\" (off by default) and \"Never lower these apps\", a list you fill from the apps that make sound right now or by typing a name. People you muted and other channels do not count, and nothing is lowered while you are deafened. Mumcord only changes the per-app volume your system's volume mixer shows, never its own sound, your microphone or the master volume. If you change an app's volume yourself while it is lowered, Mumcord leaves it alone. Volumes come back when you leave the channel or quit, and if Mumcord crashes they are restored at the next start, also for an app that was closed while lowered. It works on Linux with PipeWire or PulseAudio and on Windows; macOS does not let one app change another app's volume, so the card says \"Not available\" there (and on FreeBSD).\n- \"Also remove other apps' sound\" now works on Windows and macOS too (issue #978, Beta). On Windows 10 and 11 Mumcord reads back what the output device plays, without a prompt. On macOS 14.2 and newer it uses a system audio tap: the first time you switch the option on, Mumcord explains that macOS will ask to \"record system audio\", and macOS asks once. If macOS has not allowed it, the line below the switch says so and offers \"Open System Settings\"; meanwhile only Mumcord's own sound is removed, as before. On older macOS versions the switch says \"Needs macOS 14.2 or newer\". As on Linux, it follows the output device Mumcord plays to, the captured sound is only used to subtract it from your microphone and is never sent, recorded, stored or logged, and if the capture stops working Mumcord quietly goes back to removing only its own sound.\n- Ten new UI languages, in the language picker and the tray menu: Bosnian (Bosanski), Icelandic (Íslenska), Japanese (日本語), Korean (한국어), Norwegian Bokmål (Norsk bokmål), Serbian (Српски, in the Cyrillic script), Traditional Chinese for Hong Kong (繁體中文（香港）), Traditional Chinese for Taiwan (繁體中文（台灣）), Turkish (Türkçe) and Ukrainian (Українська); Mumcord now speaks 37 languages. When the language setting follows the system, Mumcord picks each of them automatically from the system language. Generic Norwegian (`no`) and Nynorsk (`nn`) get Norwegian Bokmål. Chinese for Taiwan (`zh-TW`, `zh-Hant-TW`) and plain Traditional Chinese (`zh-Hant`) get the Taiwan variant, Chinese for Hong Kong and Macau (`zh-HK`, `zh-MO`, `zh-Hant-HK`, `zh-Hant-MO`) the Hong Kong variant; before, Traditional Chinese systems fell back to their next preferred language. Simplified Chinese (`zh-CN`, `zh-Hans-HK`) stays Simplified, and a missing text in Traditional Chinese falls back to English, never to Simplified Chinese. Serbian is written in Cyrillic and is also chosen for a system set to Serbian in the Latin script. A Russian system language never selects Ukrainian. All ten are machine translations that still await a review by native speakers\n- Mumble plugins with the \"Keyboard\" switch on now receive your key presses, as in the official Mumble client: only keys pressed while the Mumcord window is in front, never while you type in a Mumcord text field such as the chat or a password field. Mumcord does not watch keys in other programs and asks for no system permission. A keyboard chip in the user panel shows which plugins receive keys and opens their settings (#980).\n- Emoji picker in the message field: search in your language (English names always work too), categories, recently used emoji and a skin tone that applies everywhere. Typing `:` and two letters suggests emoji (`:thu` → 👍), and a full code such as `:thumbs_up:` or `:+1:` turns into its emoji at once. Emoji in chat messages, reply headers, link-preview titles and the private chat list are drawn with the bundled Noto emoji set, so they look the same on Windows, macOS and Linux, also on Linux systems without a colour emoji font; copying a message still gives the emoji characters. Mumble users see the emoji as ordinary characters. Reactions on chat messages, in channels and private chats: React (or `+` on a focused message) opens a quick row of your six most-used emoji, \"More\" the full picker. Reactions show as chips under the message; click a chip to add or remove yours, and hover or focus it to see who reacted (\"View reactions\" in the context menu lists everyone). Other Mumcord users see them within a second; reactions to a private chat partner who is offline reach them when they are back within 30 days. Reactions never notify anyone, stay on edited messages and go with deleted ones. Nobody can react in someone else's name, and a message takes at most 20 different emoji, 10 per person. Mumble users and older Mumcord versions see nothing of them. People who were offline get the reactions of channel messages through history sync, from the reactor's own client, from anyone who saw them, or from the history bot; a reaction someone else passed on is shown with that person named in the tooltip until the reactor's own client confirms it, it never replaces what you saw yourself, and Mumcord never passes it on (#991).\n\n### Security\n\n- Mumcord plugins run on wasmtime 51.0.1, which fixes 13 security problems in the plugin sandbox (RUSTSEC-2026-0633 to RUSTSEC-2026-0648). Among them a malicious plugin could crash Mumcord, read or corrupt memory outside its sandbox, or stall it despite the time limits. Only plugins you installed run in the sandbox, so this matters most for plugins from third-party repositories.\n\n### Fixed\n\n- Someone's camera no longer stays black forever after they turn it off and on again quickly. When a connection meant for their previous camera arrived late and closed at once, the camera tile could still switch to playing and then wait for a picture that never came, without asking for the new camera; the person sending the camera did not see you among their viewers either. The tile now asks to join the new camera again.\n- Messages that history sync showed twice in earlier versions are cleaned up once after the update. A copy from someone's history is removed only when it matches another copy of the same message from the same person within a few seconds, and each copy you keep stands in for at most one copy from each other person's history, so a message that was really sent twice keeps both copies. A copy that is tens of seconds off is removed only when that person's clock was wrong by the same amount on many messages. Messages you received yourself are never removed; link previews you hid and finished downloads move to the copy that stays. Thanks to @timothysu for the fix\n- Voice no longer turns laggy as easily while Steam or another app uses the whole connection (issue #1000). Mumcord now marks its voice as real-time traffic, like the original Mumble client, so your own computer, Wi-Fi and router can send it ahead of large downloads. This works on Linux, macOS and Windows; on Windows it uses the system's built-in quality-of-service service. It cannot speed up an internet line that is already full at your provider; limiting the download speed in Steam or turning on QoS (often called SQM or \"gaming priority\") in your router helps there.\n- A screen share now fills the viewer in Fit mode when it is smaller than the viewer, for example a 720p share in full screen on a bigger monitor. It used to stay at its own size in the middle with black bars on all four sides; now it grows until it touches two opposite edges, so black bars only remain on one axis when the shapes differ. Fill and 1:1 are unchanged. Thanks to @timothysu for the fix\n- A picture sent on its own no longer shows up twice through history sync when one copy comes from the server's history bot. The bot keeps a message exactly as it arrived, while Mumcord keeps a cleaned-up copy; for a message with text only the words are compared, but a picture without text has no words, so the two copies looked different. Mumcord now compares the cleaned-up form of every copy it receives. Someone who already picked up such an extra copy holds the message once as seen live and once as passed on from someone else's history; their passed-on copy is now left out when it sits within a few seconds of the one they saw live, so it no longer spreads further. Thanks to @timothysu for the fix\n- \"Stop watching\" in the screen share viewer is readable again in light themes. It showed dark text on the dark bar over the picture, so it was nearly invisible, most of all in full screen; it now has light text in every theme like the other controls on the picture. Thanks to @timothysu for the fix\n- Watching a screen share no longer fills up memory and freezes Mumcord when your computer cannot keep up with the picture (#995). Frames that came in faster than they could be shown piled up, up to several gigabytes, and the app ignored clicks until long after the share ended. Mumcord now skips the late frames and picks up again at the next full picture.\n- Clicking a system notification for a new message now opens that message (#1006): Mumcord comes to the front, also when it is minimised, in the tray or behind other windows, and shows the channel chat the message was written in, or the private chat with that person, scrolled to the message and highlighted. If the message was deleted meanwhile the chat opens without the jump; if the channel is gone Mumcord only comes to the front. This now works on Windows and macOS too, where a click used to do nothing."
+  },
+  "commit": "e53141d8264934a41c05c96472023f8f9e96f335",
+  "crates.io": {
+    "mumcord-audio": {
+      "cksum": "e809274e27d4af26d2bcc898c247cd3a991730997f72bf75fd8daab6b75616cd",
+      "yanked": false
+    },
+    "mumcord-codec": {
+      "cksum": "1e8274baf746358d5bb1a528fc5b18f316b7a8e1d5c5f2eef9bcab9fc72e4284",
+      "yanked": false
+    },
+    "mumcord-p2p": {
+      "cksum": "8faeb97a81990e325c438056d57b18119b4837f0c05d329d07ff1810d565beb0",
+      "yanked": false
+    },
+    "mumcord-protocol": null,
+    "mumcord-store": {
+      "cksum": "ce91a831beea2a6634c806fa795a3827d8160b61cba43cdbc4f332a0d2280fe7",
+      "yanked": false
+    }
+  },
+  "sha256sums": "efdf5337627b97e02e96eb787ecfc55f8e557f67acd14fb134a8c17088168950",
+  "tag": "v0.12.0"
+}
