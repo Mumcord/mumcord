@@ -1,31 +1,93 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Mumcord share image – X post 1600×900</title>
-<link rel="stylesheet" href="social.css">
-<style>
-  :root { --w: 1600px; --h: 900px; }
-  .brand { left: 96px; top: 0; bottom: 0; width: 700px; justify-content: center; gap: 34px; }
-  .lockup { gap: 30px; }
-  .logo { width: 150px; height: 150px; }
-  .name { font-size: 128px; }
-  .bar { width: 200px; height: 10px; }
-  .tagline { font-size: 54px; }
-  .chips { font-size: 32px; }
-  .shot { left: 900px; top: 130px; width: 1000px; height: 640px; border-radius: 30px; }
-</style>
-</head>
-<body>
-  <div class="brand">
-    <div class="lockup">
-      <img class="logo" src="../mumcord-icon.svg" alt="">
-      <h1 class="name">Mumcord</h1>
+  <head>
+    <meta charset="utf-8" />
+    <title>Mumcord share image – website – x-post 1600×900</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      :root {
+        --w: 1600px;
+        --h: 900px;
+      }
+      /* Shown in full at 16:9; 60 px margin. Text on the left, the picture on the right. */
+      .stage {
+        inset: 0;
+      }
+
+      :root {
+        --lock: 48px;
+        --h1: 96px;
+        --lead: 32px;
+        --meta: 28px;
+        --chip: 23px;
+        --phone-w: 196px;
+        --bezel: 14px;
+        --glow-a: 1600px 930px;
+        --glow-b: 1200px 800px;
+      }
+      .copy {
+        left: 84px;
+        top: 96px;
+        width: 700px;
+      }
+      .slab {
+        left: 840px;
+        top: 100px;
+        width: 860px;
+        height: 660px;
+      }
+      .monitor {
+        left: 890px;
+        top: 170px;
+        width: 880px;
+      }
+      .ph {
+        left: 1370px;
+        top: 340px;
+      }
+      .os {
+        left: 1110px;
+        top: 640px;
+        --r: -4deg;
+      }
+      .soon {
+        left: 1160px;
+        top: 710px;
+        --r: 3deg;
+      }
+      .chip-opus {
+        left: 836px;
+        top: 120px;
+      }
+    </style>
+  </head>
+  <body>
+    <span class="spark" style="left: 744px; top: 72px; --s: 32px"></span>
+    <span class="spark" style="left: 760px; top: 790px; --s: 26px; --c: var(--pink)"></span>
+    <span class="spark" style="left: 1520px; top: 48px; --s: 22px; --c: var(--mint)"></span>
+    <span class="spark" style="left: 60px; top: 820px; --s: 16px; --c: var(--lilac)"></span>
+    <div class="stage">
+      <div class="slab"></div>
+      <div class="monitor"><img src="../../../docs/images/screenshots/main-dark.png" alt="" /></div>
+      <div class="ph">
+        <div class="ph-body">
+          <div class="ph-screen">
+            <img src="screenshots/mobile-android-voice-view-ptt-dark.png" alt="" />
+          </div>
+        </div>
+      </div>
+      <span class="sticker lilac os">Android and iOS</span>
+      <span class="sticker sun soon">Available soon</span>
+      <span class="sticker mint chip-opus"
+        ><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4" /></svg>Opus, 48
+        kHz</span
+      >
     </div>
-    <div class="bar"></div>
-    <p class="tagline">Modern voice chat for any Mumble server</p>
-    <ul class="chips"><li>Text chat</li><li>Screen sharing</li><li>Cameras</li><li>Plugins</li></ul>
-  </div>
-  <div class="shot"><img src="../../../docs/images/screenshots/main-dark.png" alt=""></div>
-</body>
+    <div class="copy">
+      <div class="lockup"><img src="../mumcord-icon.svg" alt="" />Mumcord</div>
+      <h1>Mumble got a <em>glow-up</em></h1>
+      <p class="lead">Free and open source, no account, no subscription.</p>
+      <p class="meta">Windows · macOS · Linux · FreeBSD</p>
+    </div>
+  </body>
 </html>
