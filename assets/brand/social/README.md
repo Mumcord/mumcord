@@ -17,17 +17,19 @@ exported PNG with the same name. The app screenshot comes from
 
 All text is sized to stay readable when the image is shown at phone width.
 
-## Style sets: neon, light and glass
+## Style sets: neon, light, glass and website
 
-Three more sets that lead with what Mumcord is for (voice chat for friends, gaming groups and
-communities) and mention Mumble only in a small line. Each folder holds an HTML source and a PNG
-for all seven formats above, with the same file names, sizes and safe zones.
+Four more sets. Neon, light and glass lead with what Mumcord is for (voice chat for friends,
+gaming groups and communities) and mention Mumble only in a small line; website uses the
+headline of mumcord.app. Each folder holds an HTML source and a PNG for all seven formats above,
+with the same file names, sizes and safe zones.
 
 | Folder | Look | Headline | Small line |
 | --- | --- | --- | --- |
 | `neon/` | Dark synthwave: neon glow, perspective grid, tilted dark-theme screenshot | "Talk. Share. Play together." | Works with any Mumble server |
 | `light/` | Clean editorial: off-white, lots of space, light-theme screenshot | "Voice chat for your crew. Crystal clear." | Works with any Mumble server |
 | `glass/` | 3D glass: gradient, glossy orbs, floating cards (screen share, chat, cameras) | "Crystal-clear voice for your community." | Built on the open Mumble protocol |
+| `website/` | The look of mumcord.app: deep indigo with a violet glow, uppercase Archivo with one word on a tilted peach sticker, a tilted gradient slab with grain, sparkles and stickers, the desktop app on a monitor and the phone app in front of it | "Mumble got a glow-up" | Free and open source, no account, no subscription. · Windows · macOS · Linux · FreeBSD |
 
 Which file goes where (same in every set):
 
@@ -46,6 +48,17 @@ Which file goes where (same in every set):
   `screen-share-viewer.png`). Each set's look lives in its own `style.css`.
 - The full screenshots come from `docs/images/screenshots/main-dark.png` (neon) and
   `main-light.png` (light).
+- `website/` takes its look from the website (repository Mumcord/mumcord-www): colours from
+  `src/styles/global.css`, the hero, monitor and sticker word from `src/components/Home.astro`,
+  the slab from `src/styles/pages/mobile.css`, sparkles and stickers from `src/styles/play.css`,
+  the phone frame from `src/components/Phone.astro` and `grain.svg` from `public/`. All words on
+  the images are the website's own (home page headline and lead, the facts around the monitor,
+  "Android and iOS", "Available soon"). The desktop screenshot is
+  `docs/images/screenshots/main-dark.png`; the phone screenshot in `website/screenshots/` is the
+  mobile app's own (Mumcord/mumcord-mobile). Archivo is bundled in `website/fonts/archivo/`
+  under the SIL Open Font License (`OFL.txt`), so this set renders without network access. Once
+  the phone app is released, remove the "Available soon" sticker from the HTML files and render
+  again.
 - The webcam pictures in `glass/cameras/` show fictional people, not real persons. They are
   licensed for commercial use without attribution.
 

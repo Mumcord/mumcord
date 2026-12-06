@@ -1,10 +1,10 @@
-// Exports every *.html share image in this folder and in its set folders (neon/, light/, glass/)
+// Exports every *.html share image in this folder and in its set folders (neon/, light/, glass/, website/)
 // to a PNG of the same name, at the size in the file name (e.g. og-1200x630.html → og-1200x630.png).
 //
 // Usage: node render.mjs [folder ...]   (no folder: this folder and every subfolder with HTML files)
 // Needs playwright-core and a Chromium build; point to them with PLAYWRIGHT_CORE (module path) and
 // CHROMIUM (executable path) if they are not resolvable / installed by Playwright. Fonts load from
-// Google Fonts, so the machine needs network access. Optimise the PNGs afterwards, e.g. with
+// Google Fonts (website/ bundles its own), so the machine needs network access. Optimise the PNGs afterwards, e.g. with
 // `pngquant --force --ext .png 256 *.png` (or lossless: `oxipng -o max --strip safe *.png`).
 import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
