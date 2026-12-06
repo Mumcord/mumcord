@@ -843,7 +843,15 @@ mod over_dbus {
         let client = bus.client().await;
         let s = on_bus(&bus, &settings(true, true), None);
         wait_ready(&s, true).await;
-        let proxy = zbus::Proxy::new(&client, dbus::NAME, dbus::PATH, dbus::INTERFACE)
+        // No property cache: every read asks the service. A caching proxy answers from a copy
+        // that its own background task updates from `PropertiesChanged`, so a read right after
+        // this test saw the signal on its own stream could still return the old value.
+        let proxy: zbus::Proxy<'_> = zbus::proxy::Builder::new(&client)
+            .destination(dbus::NAME)
+            .path(dbus::PATH)
+            .interface(dbus::INTERFACE)
+            .cache_properties(zbus::proxy::CacheProperties::No)
+            .build()
             .await
             .expect("proxy");
         let muted: bool = proxy.get_property("Muted").await.expect("Muted");
