@@ -22,8 +22,10 @@ use hickory_resolver::TokioResolver;
 use hickory_resolver::config::{ConnectionConfig, NameServerConfig, ResolverConfig};
 use hickory_resolver::net::NetError;
 use hickory_resolver::net::runtime::TokioRuntimeProvider;
+use hickory_resolver::proto::op::Message;
 pub use hickory_resolver::proto::rr::rdata::SRV;
 use hickory_resolver::proto::rr::{RData, Record};
+use hickory_resolver::proto::serialize::binary::{BinDecodable, BinDecoder};
 use mumble_client_protocol::ConnectError;
 use mumcord_store::DEFAULT_PORT;
 use ring::rand::{SecureRandom, SystemRandom};
@@ -44,7 +46,8 @@ static HOST_LOOKUP: Mutex<Option<HostLookup>> = Mutex::new(None);
 ///
 /// `lookup` gets the fully qualified name to ask for (`_mumble._tcp.example.org.`) and resolves
 /// to the SRV records the system's resolver has for it, in any order and empty when there are
-/// none. It must not block the thread it is called on.
+/// none. [`records_in_answer`] and [`record_from_rdata`] read them out of what the system
+/// returns. It must not block the thread it is called on.
 ///
 /// The engine still decides which addresses are looked up, orders the records and waits no
 /// longer than its own timeout, after which the lookup is dropped. A lookup that fails, takes
@@ -212,6 +215,27 @@ fn srv_records(records: &[Record]) -> Vec<SRV> {
         .collect()
 }
 
+/// The SRV records in the answer section of a raw DNS response message, which is what Android's
+/// `DnsResolver.rawQuery` hands back. The bytes are untrusted: anything that is not a complete,
+/// well-formed message is an error.
+pub fn records_in_answer(message: &[u8]) -> anyhow::Result<Vec<SRV>> {
+    Ok(srv_records(&Message::from_bytes(message)?.answers))
+}
+
+/// One SRV record from its record data (priority, weight, port and target in wire format), which
+/// is what iOS's `DNSServiceQueryRecord` hands back for each record. The bytes are untrusted:
+/// too few, too many or malformed ones are an error.
+pub fn record_from_rdata(rdata: &[u8]) -> anyhow::Result<SRV> {
+    let mut decoder = BinDecoder::new(rdata);
+    let record = SRV::read(&mut decoder)?;
+    anyhow::ensure!(
+        decoder.is_empty(),
+        "{} bytes left over after the SRV record",
+        decoder.len()
+    );
+    Ok(record)
+}
+
 /// RFC 2782 order: lowest priority first; within one priority a weighted random order, where a
 /// record of weight 0 only comes after the weighted ones. `random(n)` returns a value below `n`.
 fn order(mut records: Vec<SRV>, random: &mut impl FnMut(u32) -> u32) -> Vec<Target> {
@@ -265,9 +289,10 @@ fn random_below(bound: u32) -> u32 {
 mod tests {
     use std::net::Ipv4Addr;
 
-    use hickory_resolver::proto::op::{Message, ResponseCode};
+    use hickory_resolver::proto::op::{OpCode, ResponseCode};
     use hickory_resolver::proto::rr::Name;
-    use hickory_resolver::proto::serialize::binary::{BinDecodable, BinEncodable};
+    use hickory_resolver::proto::rr::rdata::A;
+    use hickory_resolver::proto::serialize::binary::BinEncodable;
     use tokio::net::UdpSocket;
 
     use super::*;
@@ -352,6 +377,20 @@ mod tests {
 
     /// The tests that set or read the process-wide lookup run one after the other.
     static HOST_LOOKUP_TESTS: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+    /// A response message with `records` as its answers, the way a resolver would send it.
+    fn answer_message(records: &[SRV]) -> Message {
+        let name = Name::from_ascii("_mumble._tcp.srv.test.").expect("name");
+        let mut reply = Message::response(7, OpCode::Query);
+        for record in records {
+            reply.add_answer(Record::from_rdata(
+                name.clone(),
+                60,
+                RData::SRV(record.clone()),
+            ));
+        }
+        reply
+    }
 
     #[test]
     fn only_host_names_on_the_default_port_are_looked_up() {
@@ -590,5 +629,85 @@ mod tests {
             targets("hook.test", DEFAULT_PORT).await,
             vec![target("hook.test", DEFAULT_PORT)]
         );
+    }
+
+    #[test]
+    fn a_raw_answer_gives_its_srv_records() {
+        let records = [
+            srv(10, 5, 12345, "voice.srv.test."),
+            srv(20, 0, 64738, "backup.srv.test."),
+        ];
+        let mut message = answer_message(&records);
+        // A record of another type in the answer (an alias would look the same) is left out.
+        message.add_answer(Record::from_rdata(
+            Name::from_ascii("voice.srv.test.").expect("name"),
+            60,
+            RData::A(A::new(192, 0, 2, 1)),
+        ));
+        let bytes = message.to_bytes().expect("encode");
+        assert_eq!(records_in_answer(&bytes).expect("answer"), records);
+    }
+
+    #[test]
+    fn a_raw_answer_without_records_gives_nothing() {
+        let mut message = answer_message(&[]);
+        message.metadata.response_code = ResponseCode::NXDomain;
+        let bytes = message.to_bytes().expect("encode");
+        assert!(records_in_answer(&bytes).expect("answer").is_empty());
+    }
+
+    #[test]
+    fn a_malformed_raw_answer_is_an_error() {
+        let bytes = answer_message(&[srv(10, 5, 12345, "voice.srv.test.")])
+            .to_bytes()
+            .expect("encode");
+        // Cut off anywhere, the message is incomplete.
+        for len in 0..bytes.len() {
+            assert!(records_in_answer(&bytes[..len]).is_err(), "{len} bytes");
+        }
+        assert!(records_in_answer(&[0xff; 64]).is_err());
+        // A header that promises one answer more than the message carries.
+        let mut short = bytes.clone();
+        short[7] = 2;
+        assert!(records_in_answer(&short).is_err());
+        // Whatever one wrong byte turns the message into, reading it must not panic.
+        for at in 0..bytes.len() {
+            for wrong in [0x00, 0x3f, 0xc0, 0xff] {
+                let mut corrupt = bytes.clone();
+                corrupt[at] = wrong;
+                let _ = records_in_answer(&corrupt);
+            }
+        }
+    }
+
+    /// Priority 10, weight 5, port 12345, target `voice.srv.test.` as record data on the wire.
+    const RDATA: &[u8] = b"\x00\x0a\x00\x05\x30\x39\x05voice\x03srv\x04test\x00";
+
+    #[test]
+    fn record_data_gives_its_srv_record() {
+        assert_eq!(
+            record_from_rdata(RDATA).expect("record"),
+            srv(10, 5, 12345, "voice.srv.test.")
+        );
+    }
+
+    #[test]
+    fn malformed_record_data_is_an_error() {
+        for len in 0..RDATA.len() {
+            assert!(record_from_rdata(&RDATA[..len]).is_err(), "{len} bytes");
+        }
+        let mut too_long = RDATA.to_vec();
+        too_long.push(0);
+        assert!(record_from_rdata(&too_long).is_err());
+        // A target that points at itself instead of ending.
+        assert!(record_from_rdata(b"\x00\x0a\x00\x05\x30\x39\xc0\x06").is_err());
+        // Whatever one wrong byte turns the data into, reading it must not panic.
+        for at in 0..RDATA.len() {
+            for wrong in [0x00, 0x3f, 0xc0, 0xff] {
+                let mut corrupt = RDATA.to_vec();
+                corrupt[at] = wrong;
+                let _ = record_from_rdata(&corrupt);
+            }
+        }
     }
 }
