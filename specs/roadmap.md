@@ -20,8 +20,8 @@ of the specs and what has shipped.
 | Activity log | `11-activity-log-*` | Released (0.7.2) |
 | History sync v2 — fast link, paging beyond 7 days, search, changes list | `16-history-sync-v2-*` | Specified, open questions with the product owner (0.11.0) |
 | Edit and delete your own chat messages | `21-edit-delete-messages-*` | Specified, open questions with the product owner; builds on history sync v2 |
-| Epic 5 — Android and iOS | `05-mobile-app-*` | Released (Mumcord Mobile 0.1.0 for Android and iOS); the next mobile version continues in Mumcord/mumcord-mobile |
-| Epic 6 — Release and distribution (store listings) | — | In progress: signed installers, in-app updater, opt-in crash reports, package repository, Homebrew and Google Play done; App Store waiting for review; Flathub, public AUR, winget, Mac App Store and F-Droid open |
+| Epic 5 — Android and iOS | `05-mobile-app-*` | Released (Mumcord Mobile 0.1.0 for Android and iOS); the next mobile version continues in Mumcord/mumcord-mobile with files, own camera picture, bots, Mumcord badge, link previews and server info |
+| Epic 6 — Release and distribution (store listings) | — | In progress: signed installers, in-app updater, opt-in crash reports and Google Play done; open: App Store (in review), F-Droid, Flathub, Homebrew cask for macOS, Mac App Store, winget, public AUR |
 
 ## Spec index
 
@@ -124,11 +124,13 @@ under "Branches and releases".
 Epic 5 (mobile apps), as of 2026-12-08: Mumcord Mobile 0.1.0 is released for Android and iOS
 (Mumcord/mumcord-mobile release v0.1.0 with the signed APK). The Android app is in Google Play;
 the iOS app is a public TestFlight beta, and its App Store version 0.1.0 is about to go into
-Apple's review. The next mobile version continues in the mobile repository (pull request
+Apple's review. The next mobile version continues in the mobile repository with files, your
+own camera picture, bots, the Mumcord badge, link previews and server info (pull request
 Mumcord/mumcord-mobile#47). Details: `05-mobile-app-implementation.md`.
 
 Epic 6 (release and distribution), as of 2026-12-08: signed installers (macOS since 0.4.1,
 Windows since 0.6.1), the in-app updater (0.5.0, moved into Epic 3), opt-in crash reports
-(0.7.1), the package repository for Linux and FreeBSD (0.10.0), Homebrew (0.8.0) and Google
-Play for the phone app are done. Open: the App Store release of the phone app, Flathub (#178),
-the public AUR, winget, the Mac App Store and F-Droid (#245).
+(0.7.1) and Google Play for the phone app are done. Open: the App Store release of the phone
+app (in Apple's review), F-Droid (#245), Flathub (#178), a Homebrew cask for macOS, the Mac
+App Store, winget and the public AUR. The SmartScreen warning on Windows is no longer a goal,
+as Mumcord has no influence on it.
