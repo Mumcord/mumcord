@@ -556,6 +556,7 @@ Taken by the product manager on 2026-12-07. D-15 … D-17 add the desktop featur
 | D-21 | File sharing gets no mobile data switch of its own; on mobile data the download confirmation and the attach step say "You are on mobile data" next to the size. Recommended default of section 13, adopted. | FR-5.112, FR-5.114, AC-5.41; section 13 point removed |
 | D-22 | The iOS app shipped with Mumcord Mobile v0.1.0 through TestFlight. The pause of decision D-2 has ended. | Section 10, section 11, section 13, section 14 |
 | D-23 | The iOS update notice (FR-5.102, decision D-9) opens the app's public TestFlight link, https://testflight.apple.com/join/nXS15tyr, set in the build configuration. | FR-5.102, section 10, AC-5.39, D-9; section 13 point removed |
+| D-24 | Distribution of the iOS app through Apple (App Store and TestFlight) is agreed by the copyright holder of Mumcord Mobile, the product manager. The licences of all dependencies are listed in the third-party notices and SBOM that every release builds and attaches. | Section 13 point "Licence on iOS" removed |
 
 ## 13. Open points & risks
 
@@ -566,7 +567,6 @@ Taken by the product manager on 2026-12-07. D-15 … D-17 add the desktop featur
 - **Engine audio on phones.** The audio library used by the engine supports both platforms, but routing, Bluetooth and interruptions are controlled by the system session. If this proves unreliable, capture and playback move into the platform code behind the same engine interface.
 - **QR transfer security.** With everything inside the codes, protection rests on nobody else seeing the screen during the two minutes; an 8-digit code is short: someone who photographs all codes but not the number can try every number in roughly three to four weeks on one desktop PC, or within a day on rented machines. The slow key derivation, the short lifetime and the warning text reduce the risk but do not remove it.
 - **Server passwords in a transfer.** Left out by default (FR-5.66). Owner: product manager, if a different rule is wanted.
-- **Licence on iOS.** AGPL-3.0 and Apple's distribution terms can conflict. Before the public TestFlight link: confirm that the copyright holders agree to distribution through Apple and check the licences of all dependencies. Owner: product manager.
 - **CI cost.** macOS runners cost about ten times Linux minutes; iOS jobs run on pull requests that touch iOS or the bridge and on releases.
 - **Local network ranges.** The exact address ranges that trigger the Android local network rule for networks behind a router are not verified yet; to check on a real phone and router before relying on the address test in FR-5.8.
 - **Mockup row "Scan an invite code" (open, product manager).** The server list mockup `01-server-list` shows a second "Find more" row "Scan an invite code". No requirement in this specification matches it (FR-5.6 covers `mumble://` links only). Not built; the product manager decides whether it becomes a feature and what an invite code is.
