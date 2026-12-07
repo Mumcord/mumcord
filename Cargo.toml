@@ -197,7 +197,7 @@ semver = "1"
 # Test fixtures only: turn core-module text into plugin components.
 wat = "1"
 wit-component = "0.263"
-wit-parser = "0.263"
+wit-parser = "0.264"
 # Plugin SDK (FR-6.72): guest bindings for the WIT package, built into each plugin.
 wit-bindgen = "0.63"
 # Repository and package signatures (FR-6.53): verify only in the client, sign in the CLI.
