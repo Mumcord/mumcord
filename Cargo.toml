@@ -137,7 +137,7 @@ audio_thread_priority = { version = "0.35", default-features = false }
 # opusic-sys builds libopus statically from bundled sources.
 opus = "0.4"
 # Ogg container for Opus call recordings; already in the tree through lewton.
-ogg = "0.8"
+ogg = "0.9"
 nnnoiseless = { version = "0.5", default-features = false }
 # rnnoise-rs is not published on crates.io, so Mumcord pins its own fork (BSD-3-Clause, no
 # dependencies). The library name is `rnnoise`, and the build needs network for it. It is used by
