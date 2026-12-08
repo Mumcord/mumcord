@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Security
+
+- Mumcord now uses serde_json 1.0.157, which fixes three problems in reading JSON (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659). The worst of them let deeply nested JSON from an untrusted source, such as a server comment or a plugin, crash Mumcord by overflowing its stack. serde is also updated from a yanked release.
+
 ## [0.12.0] - 2026-12-05
 
 ### Added
