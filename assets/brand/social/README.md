@@ -24,13 +24,11 @@ All text is sized to stay readable when the image is shown at phone width.
   the slab from `src/styles/pages/mobile.css`, sparkles and stickers from `src/styles/play.css`,
   the phone frame from `src/components/Phone.astro` and `grain.svg` from `public/`.
 - All words on the images are the website's own: the home page headline "Mumble got a glow-up"
-  and lead, the facts around the monitor, "Android and iOS" and "Available soon".
+  and lead, the facts around the monitor and "Android and iOS".
 - The desktop screenshot is `docs/images/screenshots/main-dark.png`; the phone screenshot in
   `screenshots/` is the mobile app's own (Mumcord/mumcord-mobile).
 - Archivo is bundled in `fonts/archivo/` under the SIL Open Font License (`OFL.txt`), so the images
   render without network access.
-- Once the phone app is released, remove the "Available soon" sticker from the HTML files and
-  render again.
 
 ## Editing and exporting
 

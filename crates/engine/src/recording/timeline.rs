@@ -10,6 +10,11 @@ use mumcord_codec::recording::{RECORDING_FRAME, RecordFrame};
 const SLOT: Duration = Duration::from_millis(10);
 /// Frames further ahead than this are bogus (a clock jump) and dropped.
 const MAX_AHEAD_SLOTS: u64 = 1000;
+/// How far (in slots) a source's frames may sit from their time while they still follow each
+/// other back to back. Covers the largest burst a device callback hands over (a few tens of
+/// milliseconds); a source further behind starts again at its time (after a pause, or a slow
+/// clock), a source further ahead loses a frame (a fast clock).
+const TOLERANCE_SLOTS: u64 = 5;
 
 pub(crate) struct Timeline {
     start: Instant,
@@ -38,20 +43,22 @@ impl Timeline {
     }
 
     /// Adds a frame to its slot. Returns the slot, or `None` if the frame came too late (its
-    /// slot was written already) or would land more than one slot after its time.
+    /// slot was written already) or its source ran more than [`TOLERANCE_SLOTS`] ahead.
     pub(crate) fn push(&mut self, frame: &RecordFrame) -> Option<u64> {
         let natural = self.slot_at(frame.at)?;
         let mut slot = natural;
-        if let Some(&last) = self.last.get(&frame.session)
-            && slot <= last
-        {
-            // A frame on an already filled slot of the same source moves to the next one,
-            // but never more than one slot away from its time: a source with a fast clock
-            // loses a frame now and then instead of drifting.
-            if last > natural {
+        if let Some(&last) = self.last.get(&frame.session) {
+            // A source's frames follow each other without a gap as long as they stay near their
+            // time: devices hand over several frames per callback, all stamped at about the same
+            // moment, so placing each by its own time would drop and spread them (#1041).
+            let next = last + 1;
+            if next > natural + TOLERANCE_SLOTS {
+                // A fast clock: lose a frame now and then instead of drifting.
                 return None;
             }
-            slot = last + 1;
+            if next + TOLERANCE_SLOTS >= natural {
+                slot = next;
+            }
         }
         if slot < self.written || slot >= self.written + MAX_AHEAD_SLOTS {
             return None;
@@ -157,6 +164,38 @@ mod tests {
         assert_eq!(timeline.push(&frame(start + SLOT * 5, 1, 1)), Some(5));
     }
 
+    /// #1041: audio devices hand over several 10 ms frames per callback, all stamped at about
+    /// the same time. Every frame must still land on its own slot, back to back, or the
+    /// recording clicks (dropped frames) and stutters (silent slots in between).
+    fn bursts_play_back_to_back(frames_per_callback: u32) {
+        let start = Instant::now();
+        let mut timeline = Timeline::new(start);
+        let mut slots = Vec::new();
+        for callback in 0..50u32 {
+            let at = start + SLOT * (callback * frames_per_callback);
+            for _ in 0..frames_per_callback {
+                slots.extend(timeline.push(&frame(at, 1, 1)));
+            }
+        }
+        let expected: Vec<u64> = (0..u64::from(50 * frames_per_callback)).collect();
+        assert_eq!(slots, expected);
+    }
+
+    #[test]
+    fn frames_handed_over_in_bursts_are_neither_dropped_nor_spread_out() {
+        for frames in [2, 3, 4, 5] {
+            bursts_play_back_to_back(frames);
+        }
+    }
+
+    #[test]
+    fn a_source_that_starts_again_after_a_pause_lands_at_its_time() {
+        let start = Instant::now();
+        let mut timeline = Timeline::new(start);
+        assert_eq!(timeline.push(&frame(start, 1, 1)), Some(0));
+        assert_eq!(timeline.push(&frame(start + SLOT * 50, 1, 1)), Some(50));
+    }
+
     #[test]
     fn loud_sums_are_limited_instead_of_wrapping() {
         assert_eq!(soft_limit(1000), 1000);
@@ -166,7 +205,7 @@ mod tests {
     }
 
     /// AC-26.3: sources whose clocks drift by up to 0.1 % against the timeline stay within
-    /// 10 ms of their time over an hour. `periods_us` are the sources' frame periods.
+    /// [`TOLERANCE_SLOTS`] of their time over an hour. `periods_us` are the sources' frame periods.
     fn drift_stays_bounded(periods_us: &[u64]) {
         let start = Instant::now();
         let mut timeline = Timeline::new(start);
@@ -199,23 +238,26 @@ mod tests {
                 timeline.drain(at - Duration::from_millis(200), |_| {});
             }
         }
-        assert!(worst <= 1.0, "offset {worst} slots");
+        assert!(
+            worst <= TOLERANCE_SLOTS as f64 + 1.0,
+            "offset {worst} slots"
+        );
     }
 
     #[test]
-    fn a_slow_clock_stays_within_one_slot_over_an_hour() {
+    fn a_slow_clock_stays_near_its_time_over_an_hour() {
         drift_stays_bounded(&[10_000, 10_010]);
     }
 
     #[test]
-    fn a_fast_clock_stays_within_one_slot_over_an_hour() {
+    fn a_fast_clock_stays_near_its_time_over_an_hour() {
         drift_stays_bounded(&[10_000, 9_990]);
     }
 
     /// Phase B: many people at once, each with its own clock (per-person files line up by the
     /// same rule).
     #[test]
-    fn many_drifting_clocks_stay_within_one_slot_over_an_hour() {
+    fn many_drifting_clocks_stay_near_their_time_over_an_hour() {
         drift_stays_bounded(&[10_000, 10_010, 9_990, 10_005, 9_995, 10_002, 9_998, 10_007]);
     }
 }

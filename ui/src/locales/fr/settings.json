@@ -1811,5 +1811,10 @@
     "noticeUnmuted": "Micro réactivé par une commande à distance",
     "noticeUndeafened": "Son réactivé par une commande à distance",
     "noticeTalkLimit": "Le Push-to-talk à distance a été arrêté après {{duration}}"
+  },
+  "phoneApp": {
+    "missing": "Tu n'as pas encore l'appli ? Installe Mumcord sur ton téléphone :",
+    "getIt": "Installe Mumcord sur ton téléphone :",
+    "storeLink": "{{store}}, s'ouvre dans ton navigateur"
   }
 }

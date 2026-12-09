@@ -1811,5 +1811,10 @@
     "noticeUnmuted": "Microfone reativado por um comando remoto",
     "noticeUndeafened": "Áudio reativado por um comando remoto",
     "noticeTalkLimit": "O push-to-talk remoto foi parado após {{duration}}"
+  },
+  "phoneApp": {
+    "missing": "Ainda não tens a app? Instala o Mumcord no teu telemóvel:",
+    "getIt": "Instala o Mumcord no teu telemóvel:",
+    "storeLink": "{{store}}, abre no teu navegador"
   }
 }

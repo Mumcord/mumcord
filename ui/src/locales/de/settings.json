@@ -1794,5 +1794,10 @@
     "noticeUnmuted": "Stummschaltung des Mikrofons durch einen Fernbefehl aufgehoben",
     "noticeUndeafened": "Taubschaltung durch einen Fernbefehl aufgehoben",
     "noticeTalkLimit": "Fern-Push-to-Talk wurde nach {{duration}} beendet"
+  },
+  "phoneApp": {
+    "missing": "Du hast die App noch nicht? Hol dir Mumcord aufs Handy:",
+    "getIt": "Hol dir Mumcord aufs Handy:",
+    "storeLink": "{{store}}, öffnet sich in deinem Browser"
   }
 }

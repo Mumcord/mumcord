@@ -1794,5 +1794,10 @@
     "noticeUnmuted": "Mikrofonen blev slået til af en fjernkommando",
     "noticeUndeafened": "Lyden blev slået til af en fjernkommando",
     "noticeTalkLimit": "Fjern-Push-to-talk blev stoppet efter {{duration}}"
+  },
+  "phoneApp": {
+    "missing": "Har du ikke appen endnu? Hent Mumcord til din telefon:",
+    "getIt": "Hent Mumcord til din telefon:",
+    "storeLink": "{{store}}, åbner i din browser"
   }
 }

@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockApi, setApi, type Identity, type MumcordApi } from "../../../api";
 import { applyLanguage } from "../../../i18n";
+import { APP_STORE_URL, GOOGLE_PLAY_URL } from "./PhoneAppLinks";
 import { SendToPhoneDialog } from "./SendToPhoneDialog";
 import { DWELL_MS, formatLeft, groupCode, modulePx, qrPath, spokenCode } from "./sendToPhone";
 
@@ -247,5 +248,24 @@ describe("SendToPhoneDialog", () => {
     await showCodes();
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("store links (FR-5.68)", () => {
+  it("shows where to get the app under the codes and opens the store in the browser", async () => {
+    const openLink = vi.spyOn(api, "openLink").mockResolvedValue(null);
+    open();
+    await showCodes();
+    const group = screen.getByRole("group", { name: /Don't have the app yet\?/ });
+    const qr = screen.getByTestId("phone-transfer-qr");
+    expect(qr.compareDocumentPosition(group) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const play = screen.getByRole("link", { name: "Google Play, opens in your browser" });
+    expect(play.getAttribute("href")).toBe(GOOGLE_PLAY_URL);
+    expect(
+      screen.getByRole("link", { name: "App Store, opens in your browser" }).getAttribute("href"),
+    ).toBe(APP_STORE_URL);
+    fireEvent.click(play);
+    await settle();
+    expect(openLink).toHaveBeenCalledWith(GOOGLE_PLAY_URL);
   });
 });

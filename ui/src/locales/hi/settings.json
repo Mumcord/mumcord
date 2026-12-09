@@ -1794,5 +1794,10 @@
     "noticeUnmuted": "रिमोट कमांड ने माइक्रोफ़ोन अनम्यूट किया",
     "noticeUndeafened": "रिमोट कमांड ने अनडेफ़न किया",
     "noticeTalkLimit": "रिमोट Push-to-talk {{duration}} बाद रोका गया"
+  },
+  "phoneApp": {
+    "missing": "अभी तक ऐप नहीं है? अपने फ़ोन पर Mumcord पाएँ:",
+    "getIt": "अपने फ़ोन पर Mumcord पाएँ:",
+    "storeLink": "{{store}}, आपके ब्राउज़र में खुलता है"
   }
 }

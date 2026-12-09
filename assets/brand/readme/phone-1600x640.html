@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mumcord README – on your phone 1600×640</title>
+    <link rel="stylesheet" href="readme.css" />
+    <style>
+      /* Mumcord Mobile: the desktop's "Send to your phone" codes on the monitor and the phone app in
+         front of it, as on the website's mobile page (slab mob-t1, Phone.astro). */
+      :root {
+        --w: 1600px;
+        --h: 640px;
+        --h2: 76px;
+        --chip: 24px;
+        --phone-w: 210px;
+        --bezel: 12px;
+        --phone-turn: 6deg;
+      }
+      .copy {
+        left: 88px;
+        top: 96px;
+        width: 600px;
+      }
+      .copy p {
+        margin-top: 34px;
+        font-size: 29px;
+        line-height: 1.34;
+        font-weight: 500;
+        color: var(--muted);
+      }
+      .kicker {
+        position: static;
+        display: inline-flex;
+        margin-bottom: 30px;
+      }
+      .slab {
+        left: 760px;
+        top: 70px;
+        width: 780px;
+        height: 500px;
+      }
+      .monitor {
+        left: 800px;
+        top: 110px;
+        width: 640px;
+      }
+      .ph {
+        left: 1290px;
+        top: 150px;
+      }
+      .s-play {
+        left: 780px;
+        top: 500px;
+        --r: -4deg;
+      }
+      .s-ios {
+        left: 1050px;
+        top: 540px;
+        --r: 3deg;
+      }
+    </style>
+  </head>
+  <body>
+    <span class="spark" style="left: 700px; top: 50px; --s: 26px"></span>
+    <span class="spark" style="left: 1540px; top: 560px; --s: 20px; --c: var(--mint)"></span>
+    <div class="slab"></div>
+    <div class="monitor"><img data-shot="settings-send-to-phone-codes" alt="" /></div>
+    <div class="ph">
+      <div class="ph-body">
+        <div class="ph-screen">
+          <img src="../social/screenshots/mobile-android-voice-view-ptt-dark.png" alt="" />
+        </div>
+      </div>
+    </div>
+    <span class="sticker mint s-play">Google Play</span>
+    <span class="sticker sun s-ios">iPhone and iPad</span>
+    <div class="copy">
+      <span class="sticker lilac kicker">Mumcord Mobile</span>
+      <h2>On your <em>phone</em></h2>
+      <p>The same engine and the same Mumble servers. Bring your identity over with a QR code.</p>
+    </div>
+    <script src="theme.js"></script>
+  </body>
+</html>

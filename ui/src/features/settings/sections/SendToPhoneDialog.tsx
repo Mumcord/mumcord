@@ -4,6 +4,7 @@ import { toEngineError, type Identity, type PhoneTransferQr } from "../../../api
 import { errorText } from "../errors";
 import { ModalDialog } from "../components/ModalDialog";
 import { WarningIcon } from "../components/WarningIcon";
+import { PhoneAppLinks } from "./PhoneAppLinks";
 import {
   QUIET_ZONE,
   formatLeft,
@@ -200,6 +201,8 @@ export function SendToPhoneDialog({ identities, serverCount, onClose }: SendToPh
         </div>
       )}
 
+      {/* Under the codes, and already before them: who has no app yet needs it first (FR-5.68). */}
+      <PhoneAppLinks lead={t("phoneApp.missing")} centered />
       <p className="identity-warning identity-warning--caution">
         <WarningIcon className="identity-warning__icon" />
         {t("identity.phoneWarning")}

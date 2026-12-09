@@ -1777,5 +1777,10 @@
     "noticeUnmuted": "麥克風已由遠端指令取消靜音",
     "noticeUndeafened": "已由遠端指令取消拒聽",
     "noticeTalkLimit": "遠端 Push-to-talk 已在 {{duration}} 後停止"
+  },
+  "phoneApp": {
+    "missing": "還沒有應用程式嗎？在手機上取得 Mumcord：",
+    "getIt": "在手機上取得 Mumcord：",
+    "storeLink": "{{store}}，會在瀏覽器中開啟"
   }
 }

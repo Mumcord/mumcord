@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- Links to the phone app (issue #1037): "Send to your phone" now says where to get Mumcord for Android and iOS, with "Google Play" and "App Store" right under the codes, and Settings → About has the same links under "What's new". They open in your browser; until the App Store release is approved, "App Store" opens the TestFlight invitation.
+
+### Fixed
+
+- Call recordings no longer click or stutter (#1041). Audio devices hand Mumcord several 10 ms pieces of sound at once; the recording placed each piece by the moment it arrived, so it dropped some and left short silent gaps between others. Now the pieces of each voice follow each other without gaps, and the recording still keeps everyone in step over long calls.
+
+### Security
+
+- Mumcord now uses serde_json 1.0.157, which fixes three problems in reading JSON (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659). The worst of them let deeply nested JSON from an untrusted source, such as a server comment or a plugin, crash Mumcord by overflowing its stack. serde is also updated from a yanked release.
+
 ## [0.12.0] - 2026-12-05
 
 ### Added

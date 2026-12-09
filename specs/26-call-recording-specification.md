@@ -219,7 +219,7 @@ flowchart LR
 
 ### 6.2 Lining the two sources up
 
-The playback thread and the capture thread run on two different devices with slightly different clocks. Each frame carries the monotonic time at which it was produced. The writer places every frame on one timeline that starts at the moment recording started, by that time, rounded to the 10 ms grid: gaps are filled with silence, a frame that lands on an already filled slot of the same source moves to the next slot. The own voice therefore sits within about one frame of where others hear it, and the two clocks cannot drift apart over a long recording. The same rule lines up per-person files.
+The playback thread and the capture thread run on two different devices with slightly different clocks. Each frame carries the monotonic time at which it was produced. The writer places every frame on one timeline that starts at the moment recording started, by that time, rounded to the 10 ms grid: gaps are filled with silence. Devices hand over several frames per callback, all stamped at about the same moment, so a source's frames follow each other back to back as long as they stay within 50 ms of their time (#1041); a source that falls further behind (after a pause, or a slow clock) starts again at its time, and one that runs further ahead (a fast clock) loses a frame. The own voice therefore sits within a few frames of where others hear it, and the two clocks cannot drift apart over a long recording. The same rule lines up per-person files.
 
 ### 6.3 Real-time rules
 
@@ -287,7 +287,7 @@ No database tables; settings keys only.
 
 - **AC-26.1** The Ogg Opus writer produces a file that the `ogg` and `opus` crates decode back to the same length (±10 ms) as the frames written; a file whose writer was dropped without closing decodes up to the last flushed second.
 - **AC-26.2** The WAV writer's file, cut off after 3.5 seconds without closing, is repaired by the repair routine and then reads as exactly the written samples.
-- **AC-26.3** The timeline places frames from two sources with clocks drifting by 0.1 % correctly: after a simulated hour the offset between them stays within 10 ms.
+- **AC-26.3** The timeline places frames from two sources with clocks drifting by 0.1 % correctly: after a simulated hour the offset between them stays within 60 ms, and frames handed over in bursts of up to 50 ms play back to back without drops or gaps.
 - **AC-26.4** The person tap skips frames from listened channels, whispers, locally muted people and while deafened; the mic tap skips frames that are not sent or sent with a whisper target.
 - **AC-26.5** With the taps active, the playback and capture paths do not allocate (the existing allocation test extended to a running recording).
 - **AC-26.6** A full queue drops frames, counts them and never blocks the producer.

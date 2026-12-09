@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mumcord README – feature pillar 1600×760</title>
+    <link rel="stylesheet" href="readme.css" />
+    <style>
+      /* One of the home page's three pillars (sound, talk, hear): title and points on one side,
+         the screenshot in a tone well on the other. Copy from src/lib/home.ts of the website. */
+      :root {
+        --w: 1600px;
+        --h: 760px;
+        --h2: 64px;
+        --points: 27px;
+        --chip: 22px;
+      }
+      .copy {
+        top: 80px;
+        width: 640px;
+      }
+      .well {
+        top: 60px;
+        width: 800px;
+        height: 640px;
+      }
+      .well img {
+        left: 44px;
+        top: 90px;
+        width: 712px;
+        rotate: -1.5deg;
+      }
+      .kicker {
+        position: static;
+        display: inline-flex;
+        margin-bottom: 34px;
+      }
+      ul.points {
+        margin-top: 40px;
+      }
+      body:not(.flip) .copy {
+        left: 88px;
+      }
+      body:not(.flip) .well {
+        right: 60px;
+      }
+      body.flip .copy {
+        right: 80px;
+      }
+      body.flip .well {
+        left: 60px;
+      }
+    </style>
+    <script>
+      const pillars = {
+        sound: {
+          kicker: "Voice",
+          title: "Sounds like <em>next door</em>",
+          points: [
+            "Noise suppression in three levels, the strongest with RNNoise",
+            "Echo cancellation, even without headphones",
+            "Music and game sound from your speakers stays out of your mic",
+          ],
+          shot: "noise-suppression",
+          tone: "t1",
+          chip: "",
+        },
+        talk: {
+          kicker: "Push-to-talk",
+          title: "Talk the way <em>you like</em>",
+          points: [
+            "Push-to-talk on any key or mouse button, on Wayland too",
+            "Voice activation or “Always on”, set live during the mic test",
+            "Hotkeys work while you are in the middle of a game",
+          ],
+          shot: "settings-03-voice",
+          tone: "t2",
+          chip: "sun",
+          flip: true,
+        },
+        hear: {
+          kicker: "Volume",
+          title: "Hear who <em>you want</em>",
+          points: [
+            "Volume per person from 0 to 200 %, remembered for each",
+            "Listen in on a second channel without leaving yours",
+            "Record if you want to, only on your computer",
+          ],
+          shot: "listen-popover",
+          tone: "t3",
+          chip: "mint",
+        },
+      };
+      // Called by theme.js once the page is there, with the key from the URL hash.
+      window.render = (key) => {
+        const p = pillars[key];
+        if (!p) throw new Error(`unknown pillar ${key}`);
+        document.body.classList.toggle("flip", Boolean(p.flip));
+        const kicker = document.querySelector(".kicker");
+        kicker.textContent = p.kicker;
+        if (p.chip) kicker.classList.add(p.chip);
+        document.querySelector("h2").innerHTML = p.title;
+        document.querySelector(".points").innerHTML = p.points.map((t) => `<li>${t}</li>`).join("");
+        document.querySelector(".well").classList.add(p.tone);
+        document.querySelector(".well img").dataset.shot = p.shot;
+      };
+    </script>
+  </head>
+  <body>
+    <span class="spark" style="left: 46px; top: 40px; --s: 24px"></span>
+    <span class="spark" style="right: 40px; bottom: 30px; --s: 20px; --c: var(--mint)"></span>
+    <div class="copy">
+      <span class="sticker kicker"></span>
+      <h2></h2>
+      <ul class="points"></ul>
+    </div>
+    <div class="well"><img alt="" /></div>
+    <script src="theme.js"></script>
+  </body>
+</html>

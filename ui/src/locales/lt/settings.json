@@ -1828,5 +1828,10 @@
     "noticeUnmuted": "Mikrofono nutildymą panaikino nuotolinė komanda",
     "noticeUndeafened": "Garsą įjungė nuotolinė komanda",
     "noticeTalkLimit": "Nuotolinis Push-to-talk nutrauktas po {{duration}}"
+  },
+  "phoneApp": {
+    "missing": "Dar neturi programėlės? Gauk Mumcord savo telefonui:",
+    "getIt": "Gauk Mumcord savo telefonui:",
+    "storeLink": "{{store}}, atsidaro tavo naršyklėje"
   }
 }

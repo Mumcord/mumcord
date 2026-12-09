@@ -52,6 +52,17 @@ const shard = process.env.MUMCORD_E2E_SHARD;
 const workerStarted = new Map<string, number>();
 const durations: Record<string, number> = {};
 
+// In CI a failed spec file runs once more at the end of the shard (#1043), so one flaky spec does
+// not turn the shard red. Local runs keep failing at once, which is what you want while debugging.
+const specFileRetries = process.env.CI ? 1 : 0;
+// Spec files that failed and are queued for a retry; passing on the retry marks them flaky.
+const retried = new Set<string>();
+
+function specName(spec: string): string {
+  const path = spec.startsWith("file:") ? fileURLToPath(spec) : spec;
+  return relative(e2eDir, path).split(sep).join("/");
+}
+
 // Each spec file = one worker = one fresh install (new profile, empty keyring, and no app or
 // driver process left over from the previous spec – see killStrays). Specs run one at a
 // time because they share the test servers, the keyring and the netsim ports.
@@ -61,6 +72,8 @@ export const config: WebdriverIO.Config = {
   port: driverPort,
   specs: shard ? shardSpecs(shard) : [`./${allSpecs}`],
   maxInstances: 1,
+  specFileRetries,
+  specFileRetriesDeferred: true,
   capabilities: [capabilities()],
   logLevel: "warn",
   waitforTimeout: 15_000,
@@ -74,13 +87,18 @@ export const config: WebdriverIO.Config = {
     workerStarted.set(cid, Date.now());
   },
 
-  onWorkerEnd: (cid, exitCode, specs) => {
+  // `retries` is the number of retries left for these specs.
+  onWorkerEnd: (cid, exitCode, specs, retries) => {
     const started = workerStarted.get(cid);
-    if (exitCode !== 0 || started === undefined) return;
     for (const spec of specs) {
-      const path = spec.startsWith("file:") ? fileURLToPath(spec) : spec;
-      const file = relative(e2eDir, path).split(sep).join("/");
-      durations[file] = Math.round((Date.now() - started) / 100) / 10;
+      const file = specName(spec);
+      if (exitCode !== 0) {
+        if (retries > 0) retried.add(file);
+        continue;
+      }
+      // A GitHub annotation keeps the flaky spec visible on the green run.
+      if (retried.has(file)) console.log(`::warning file=e2e/${file}::Flaky: passed only on retry`);
+      if (started !== undefined) durations[file] = Math.round((Date.now() - started) / 100) / 10;
     }
   },
 

@@ -1794,5 +1794,10 @@
     "noticeUnmuted": "Hljóðnemi afþaggaður með fjarskipun",
     "noticeUndeafened": "Hljóð sett á með fjarskipun",
     "noticeTalkLimit": "Push-to-talk úr fjarska var stöðvað eftir {{duration}}"
+  },
+  "phoneApp": {
+    "missing": "Ertu ekki enn með appið? Sæktu Mumcord í símann:",
+    "getIt": "Sæktu Mumcord í símann:",
+    "storeLink": "{{store}}, opnast í vafranum þínum"
   }
 }

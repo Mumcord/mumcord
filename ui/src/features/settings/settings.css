@@ -1144,6 +1144,33 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Store links for the phone app (FR-5.68): a hint and two small pills on one line. */
+.phone-apps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.phone-apps--centered {
+  flex-direction: column;
+  text-align: center;
+}
+
+.phone-apps__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.phone-apps__link {
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+}
+
 .phone-transfer__renewed {
   margin: 0;
   color: var(--color-warning);
