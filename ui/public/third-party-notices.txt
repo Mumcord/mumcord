@@ -8574,9 +8574,9 @@ RUST DEPENDENCIES
 Mumcord links the following Rust crates. Each crate is listed with the
 license(s) it is distributed under, followed by the license text(s).
 
-* MIT License (694 crates)
+* MIT License (706 crates)
 * Apache License 2.0 (45 crates)
-* BSD 3-Clause "New" or "Revised" License (32 crates)
+* BSD 3-Clause "New" or "Revised" License (33 crates)
 * ISC License (19 crates)
 * Unicode License v3 (19 crates)
 * Mozilla Public License 2.0 (6 crates)
@@ -11682,6 +11682,7 @@ BSD 3-Clause "New" or "Revised" License
 
 Used by:
   - ogg 0.8.0 (https://github.com/RustAudio/ogg)
+  - ogg 0.9.2 (https://github.com/RustAudio/ogg)
 
 NOTE:
 The full list of contributors can be obtained by looking
@@ -14912,7 +14913,7 @@ MIT License
 
 Used by:
   - sha1 0.11.0 (https://github.com/RustCrypto/hashes)
-  - sha2 0.11.1 (https://github.com/RustCrypto/hashes)
+  - sha2 0.11.3 (https://github.com/RustCrypto/hashes)
 
 Copyright (c) 2016-2026 The RustCrypto Project Developers
 Copyright (c) 2016 Artyom Pavlov
@@ -17667,11 +17668,11 @@ MIT License
 
 Used by:
   - zbus 5.19.0 (https://github.com/z-galaxy/zbus/)
-  - zbus 6.5.0 (https://github.com/z-galaxy/zbus/)
+  - zbus 6.6.0 (https://github.com/z-galaxy/zbus/)
   - zbus_macros 5.19.0 (https://github.com/z-galaxy/zbus/)
   - zbus_macros 6.6.0 (https://github.com/z-galaxy/zbus/)
   - zbus_names 4.3.5 (https://github.com/z-galaxy/zbus/)
-  - zbus_utils 6.1.0 (https://github.com/z-galaxy/zbus/)
+  - zbus_utils 6.2.0 (https://github.com/z-galaxy/zbus/)
   - zvariant 5.15.1 (https://github.com/z-galaxy/zbus/)
   - zvariant_derive 5.15.1 (https://github.com/z-galaxy/zbus/)
 
@@ -18569,7 +18570,7 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - psl 2.1.266 (https://github.com/addr-rs/psl)
+  - psl 2.1.275 (https://github.com/addr-rs/psl)
 
 MIT License
 
@@ -20168,29 +20169,36 @@ Used by:
   - webview2-com-sys 0.39.1 (https://github.com/wravery/webview2-rs)
   - webview2-com 0.39.1 (https://github.com/wravery/webview2-rs)
   - windows-collections 0.3.2 (https://github.com/microsoft/windows-rs)
-  - windows-core 0.100.0 (https://github.com/microsoft/windows-rs)
+  - windows-core 0.101.0 (https://github.com/microsoft/windows-rs)
   - windows-core 0.62.2 (https://github.com/microsoft/windows-rs)
-  - windows-future 0.100.0 (https://github.com/microsoft/windows-rs)
+  - windows-future 0.101.0 (https://github.com/microsoft/windows-rs)
   - windows-future 0.3.2 (https://github.com/microsoft/windows-rs)
   - windows-implement 0.60.2 (https://github.com/microsoft/windows-rs)
   - windows-interface 0.59.3 (https://github.com/microsoft/windows-rs)
   - windows-link 0.100.0 (https://github.com/microsoft/windows-rs)
+  - windows-link 0.101.0 (https://github.com/microsoft/windows-rs)
   - windows-link 0.2.1 (https://github.com/microsoft/windows-rs)
   - windows-numerics 0.3.1 (https://github.com/microsoft/windows-rs)
   - windows-registry 0.100.0 (https://github.com/microsoft/windows-rs)
   - windows-registry 0.6.1 (https://github.com/microsoft/windows-rs)
   - windows-result 0.100.0 (https://github.com/microsoft/windows-rs)
+  - windows-result 0.101.0 (https://github.com/microsoft/windows-rs)
   - windows-result 0.4.1 (https://github.com/microsoft/windows-rs)
   - windows-strings 0.100.0 (https://github.com/microsoft/windows-rs)
+  - windows-strings 0.101.0 (https://github.com/microsoft/windows-rs)
   - windows-strings 0.5.1 (https://github.com/microsoft/windows-rs)
+  - windows-sys 0.101.0 (https://github.com/microsoft/windows-rs)
+  - windows-sys 0.45.0 (https://github.com/microsoft/windows-rs)
   - windows-sys 0.59.0 (https://github.com/microsoft/windows-rs)
   - windows-sys 0.61.2 (https://github.com/microsoft/windows-rs)
+  - windows-targets 0.42.2 (https://github.com/microsoft/windows-rs)
   - windows-targets 0.52.6 (https://github.com/microsoft/windows-rs)
-  - windows-threading 0.100.0 (https://github.com/microsoft/windows-rs)
+  - windows-threading 0.101.0 (https://github.com/microsoft/windows-rs)
   - windows-threading 0.2.1 (https://github.com/microsoft/windows-rs)
   - windows-version 0.1.7 (https://github.com/microsoft/windows-rs)
   - windows 0.62.2 (https://github.com/microsoft/windows-rs)
   - windows_x86_64_gnu 0.52.6 (https://github.com/microsoft/windows-rs)
+  - windows_x86_64_msvc 0.42.2 (https://github.com/microsoft/windows-rs)
   - windows_x86_64_msvc 0.52.6 (https://github.com/microsoft/windows-rs)
 
 MIT License
@@ -20279,7 +20287,7 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - zune-core 0.5.3 (https://github.com/etemesi254/zune-image)
+  - zune-core 0.5.4 (https://github.com/etemesi254/zune-image)
   - zune-jpeg 0.5.15 (https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg)
 
 MIT License
@@ -20573,12 +20581,12 @@ Used by:
   - semver 1.0.28 (https://github.com/dtolnay/semver)
   - serde-saphyr 2.2.0 (https://github.com/bourumir-wyngs/serde-saphyr)
   - serde-untagged 0.1.9 (https://github.com/dtolnay/serde-untagged)
-  - serde 1.0.229 (https://github.com/serde-rs/serde)
-  - serde_core 1.0.229 (https://github.com/serde-rs/serde)
-  - serde_derive 1.0.229 (https://github.com/serde-rs/serde)
+  - serde 1.0.230 (https://github.com/serde-rs/serde)
+  - serde_core 1.0.230 (https://github.com/serde-rs/serde)
+  - serde_derive 1.0.230 (https://github.com/serde-rs/serde)
   - serde_derive_internals 0.29.1 (https://github.com/serde-rs/serde)
   - serde_ignored 0.1.14 (https://github.com/dtolnay/serde-ignored)
-  - serde_json 1.0.154 (https://github.com/serde-rs/json)
+  - serde_json 1.0.157 (https://github.com/serde-rs/json)
   - serde_path_to_error 0.1.20 (https://github.com/dtolnay/path-to-error)
   - serde_repr 0.1.21 (https://github.com/dtolnay/serde-repr)
   - servo_arc 0.5.0 (https://github.com/servo/stylo)
@@ -20593,10 +20601,13 @@ Used by:
   - unicode-ident 1.0.27 (https://github.com/dtolnay/unicode-ident)
   - wasm-encoder 0.262.0 (https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasm-encoder)
   - wasm-encoder 0.263.0 (https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasm-encoder)
+  - wasm-encoder 0.264.0 (https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasm-encoder)
   - wasm-metadata 0.262.0 (https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasm-metadata)
   - wasm-metadata 0.263.0 (https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasm-metadata)
+  - wasm-metadata 0.264.0 (https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasm-metadata)
   - wasmparser 0.262.0 (https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasmparser)
   - wasmparser 0.263.0 (https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasmparser)
+  - wasmparser 0.264.0 (https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasmparser)
   - wasmprinter 0.263.0 (https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasmprinter)
   - wit-bindgen-core 0.63.0 (https://github.com/bytecodealliance/wit-bindgen)
   - wit-bindgen-rust-macro 0.63.0 (https://github.com/bytecodealliance/wit-bindgen)
@@ -20604,8 +20615,10 @@ Used by:
   - wit-bindgen 0.63.0 (https://github.com/bytecodealliance/wit-bindgen)
   - wit-component 0.262.0 (https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wit-component)
   - wit-component 0.263.0 (https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wit-component)
+  - wit-component 0.264.0 (https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wit-component)
   - wit-parser 0.262.0 (https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wit-parser)
   - wit-parser 0.263.0 (https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wit-parser)
+  - wit-parser 0.264.0 (https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wit-parser)
   - x11-dl 2.21.0 (https://github.com/AltF02/x11-rs.git)
   - x11 2.21.0 (https://github.com/AltF02/x11-rs.git)
   - zmij 1.0.23 (https://github.com/dtolnay/zmij)
@@ -21098,10 +21111,10 @@ Used by:
   - byteorder-lite 0.1.0 (https://github.com/image-rs/byteorder-lite)
   - byteorder 1.5.0 (https://github.com/BurntSushi/byteorder)
   - encoding_rs_io 0.1.8 (https://github.com/BurntSushi/encoding_rs_io)
-  - jiff-core 1.0.2 (https://github.com/BurntSushi/jiff)
+  - jiff-core 1.1.0 (https://github.com/BurntSushi/jiff)
   - jiff-tzdb-platform 1.0.0 (https://github.com/BurntSushi/jiff)
   - jiff-tzdb 1.0.0 (https://github.com/BurntSushi/jiff)
-  - jiff 1.0.3 (https://github.com/BurntSushi/jiff)
+  - jiff 1.1.0 (https://github.com/BurntSushi/jiff)
   - memchr 2.8.3 (https://github.com/BurntSushi/memchr)
   - termcolor 1.4.1 (https://github.com/BurntSushi/termcolor)
   - walkdir 2.5.0 (https://github.com/BurntSushi/walkdir)
@@ -23861,7 +23874,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 --------------------------------------------------------------------------------
-@tanstack/react-virtual@3.14.31
+@tanstack/react-virtual@3.14.32
 --------------------------------------------------------------------------------
 
 License: MIT
@@ -23891,7 +23904,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-@tanstack/virtual-core@3.19.16
+@tanstack/virtual-core@3.19.17
 --------------------------------------------------------------------------------
 
 License: MIT
@@ -24120,7 +24133,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-dompurify@3.5.0
+dompurify@3.5.1
 --------------------------------------------------------------------------------
 
 License: (MPL-2.0 OR Apache-2.0)
@@ -24399,7 +24412,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-i18next@27.2.10
+i18next@27.2.11
 --------------------------------------------------------------------------------
 
 License: MIT
