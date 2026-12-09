@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-09
+
 ### Added
 
 - Links to the phone app (issue #1037): "Send to your phone" now says where to get Mumcord for Android and iOS, with "Google Play" and "App Store" right under the codes, and Settings → About has the same links under "What's new". They open in your browser; until the App Store release is approved, "App Store" opens the TestFlight invitation.
@@ -947,6 +949,7 @@ _**License change:** Mumcord is licensed under the GNU AGPL-3.0 only from this v
 
 _First release._
 
+[0.12.1]: https://github.com/Mumcord/mumcord/releases/tag/v0.12.1
 [0.12.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.12.0
 [0.11.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.11.0
 [0.10.1]: https://github.com/Mumcord/mumcord/releases/tag/v0.10.1

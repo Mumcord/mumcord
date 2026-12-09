@@ -1,0 +1,180 @@
+{
+  "assets": [
+    {
+      "name": "Mumcord-0.12.1-1.aarch64.rpm",
+      "sha256": "cfe5c0d136fde0922020ea418c74b236909e5b774ddef551c6befe5b47d7bbc9",
+      "size": 88128478
+    },
+    {
+      "name": "Mumcord-0.12.1-1.x86_64.rpm",
+      "sha256": "8e86599773fc9a42318d2d972990be9498ab0e7d983377d993a932317aac108c",
+      "size": 89222651
+    },
+    {
+      "name": "Mumcord_0.12.1_aarch64.AppImage",
+      "sha256": "d4f62f19b10baf48119f460f099eb6ec7ec17bf791e32c4f8fc4f8ae4b6ed257",
+      "size": 167074312
+    },
+    {
+      "name": "Mumcord_0.12.1_aarch64.AppImage.sig",
+      "sha256": "b2abafc46fede38c3a8618eef0790204eb672ecad1b4ac4964ce3d70a1f15397",
+      "size": 444
+    },
+    {
+      "name": "Mumcord_0.12.1_aarch64.app.tar.gz",
+      "sha256": "24a65038a0670925b6d7a22462eb68abe6532a821e95052d1b6fe4ba87f65620",
+      "size": 71723603
+    },
+    {
+      "name": "Mumcord_0.12.1_aarch64.app.tar.gz.sig",
+      "sha256": "db15400b4e9fa4874d41ca84540350d3fff9b35d81659c1477c2750c2210d0e1",
+      "size": 444
+    },
+    {
+      "name": "Mumcord_0.12.1_aarch64.dmg",
+      "sha256": "5166d99e0de0d70d68088a3e8ca04cb84f9d6abf00301c394ae17c9a44cb7a19",
+      "size": 72108305
+    },
+    {
+      "name": "Mumcord_0.12.1_amd64.AppImage",
+      "sha256": "c8cadd6962aed8acfdc5447fad53f9e0396906dc277a0c2b901ee3106608ad0f",
+      "size": 170576376
+    },
+    {
+      "name": "Mumcord_0.12.1_amd64.AppImage.sig",
+      "sha256": "7ad7365867833c53e1532c195af80ae9c65fa46bc123e1946cfc7901a929aee6",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.12.1_amd64.deb",
+      "sha256": "13eb30fba0ce40b9940ca173f944409b3d09d1654ec834d2897c0e7a9fdae78f",
+      "size": 89224482
+    },
+    {
+      "name": "Mumcord_0.12.1_arm64.deb",
+      "sha256": "d4f790d100cf6d08c4ea8e50651152cf5665c14ac78ebe90b7a2aa301a0d079d",
+      "size": 88120362
+    },
+    {
+      "name": "Mumcord_0.12.1_x64-portable.zip",
+      "sha256": "bbd90711f35c5618894ead7ea3308805edcf242a7a488de8477d48b97a118c2e",
+      "size": 68702239
+    },
+    {
+      "name": "Mumcord_0.12.1_x64-setup.exe",
+      "sha256": "1418fb1ad48bb0d2195d744fd11277888c2808df3de080b64016c5bb90ff8074",
+      "size": 56140144
+    },
+    {
+      "name": "Mumcord_0.12.1_x64-setup.exe.sig",
+      "sha256": "0a5c1ff557f6d6ca568a599c01510214fdade26bafb5230571978f43acffde38",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.12.1_x64.app.tar.gz",
+      "sha256": "2dfddd0bf69d3a52abfd8bc3561df961f985eb384511bcdbd02d2e3718017ac7",
+      "size": 78604915
+    },
+    {
+      "name": "Mumcord_0.12.1_x64.app.tar.gz.sig",
+      "sha256": "54045ce26651cef00df2c6669fda6d41c7d7ed5ed93b071fb6a14e7e9150cb10",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.12.1_x64.dmg",
+      "sha256": "f9d610279c993c69646161a90ff4f452558091bd76ebc3137732f8ff4f8fc53f",
+      "size": 78920507
+    },
+    {
+      "name": "SHA256SUMS",
+      "sha256": "ddcd52266f2c7b70a9af09d5c2ff3366b6e62510e0a80188f78581ba4a029501",
+      "size": 2726
+    },
+    {
+      "name": "install.sh",
+      "sha256": "4eb4f64581ed8ab43b48a7b1a68436d387b1119b87cf83880d6ac75e0547c052",
+      "size": 35597
+    },
+    {
+      "name": "latest.json",
+      "sha256": "d34f70450febf1b3a328bc69240c71878f83a31d2a3d17df7a51cfa9f9df7e6c",
+      "size": 3140
+    },
+    {
+      "name": "mumcord-0.12.1-appimage-aarch64.cdx.json",
+      "sha256": "5ff0c741e518f9fe2acb7b2712e9498bcfd211565b60a8ad2352e8c178ef9e83",
+      "size": 963983
+    },
+    {
+      "name": "mumcord-0.12.1-appimage-x86_64.cdx.json",
+      "sha256": "5e6930726ea0a7c1e4a46a229ddfeee71fb78e32b00e010a93c41903d20fa6fe",
+      "size": 965130
+    },
+    {
+      "name": "mumcord-0.12.1-deb-rpm-aarch64.cdx.json",
+      "sha256": "2662ad86dfed23458b39d3990ea6eb807ba393a4fe0983e904f2872a904a1d49",
+      "size": 913094
+    },
+    {
+      "name": "mumcord-0.12.1-deb-rpm-x86_64.cdx.json",
+      "sha256": "fa49dbdb1a959dcf9a0363f834e549cb8395bc76bce77ac002acb4f90cdb3576",
+      "size": 914241
+    },
+    {
+      "name": "mumcord-0.12.1-freebsd-pkg-x86_64.cdx.json",
+      "sha256": "c693360133740676146dbf2deeae831ba78f854ed43d6a00b4364e77419a3d66",
+      "size": 876606
+    },
+    {
+      "name": "mumcord-0.12.1-macos-aarch64.cdx.json",
+      "sha256": "f6082b1712ac137904c9d4c3a4ef4ea38c2ac5e3ac27742d913a81a424480c69",
+      "size": 794416
+    },
+    {
+      "name": "mumcord-0.12.1-macos-x86_64.cdx.json",
+      "sha256": "ec7c1c7a3d5857bebfeb9e88590a8d6b1005ec077368c68c45ac3577a1058fd0",
+      "size": 795564
+    },
+    {
+      "name": "mumcord-0.12.1-windows-x86_64.cdx.json",
+      "sha256": "f00c331ce626b3b562c378771870496987c8450f893267d5040277373d5331c6",
+      "size": 771019
+    },
+    {
+      "name": "mumcord-0.12.1.intoto.jsonl",
+      "sha256": "77d0d30f59bcf09373824118eca684247bdb11962d1fe409dbd0e51260fc29d0",
+      "size": 15140
+    },
+    {
+      "name": "mumcord-0.12.1.pkg",
+      "sha256": "e157a9a305f57b5432e24c57a52acba730db1416bab804c50aba96c2acec5e79",
+      "size": 51994778
+    }
+  ],
+  "changelog": {
+    "sha256": "b406cf87acb742bd0df43ca5bb4c62f1f653d423dca40507baf94b2191a6610b",
+    "text": "## [0.12.1] - 2026-12-09\n\n### Added\n\n- Links to the phone app (issue #1037): \"Send to your phone\" now says where to get Mumcord for Android and iOS, with \"Google Play\" and \"App Store\" right under the codes, and Settings → About has the same links under \"What's new\". They open in your browser; until the App Store release is approved, \"App Store\" opens the TestFlight invitation.\n\n### Fixed\n\n- Call recordings no longer click or stutter (#1041). Audio devices hand Mumcord several 10 ms pieces of sound at once; the recording placed each piece by the moment it arrived, so it dropped some and left short silent gaps between others. Now the pieces of each voice follow each other without gaps, and the recording still keeps everyone in step over long calls.\n\n### Security\n\n- Mumcord now uses serde_json 1.0.157, which fixes three problems in reading JSON (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659). The worst of them let deeply nested JSON from an untrusted source, such as a server comment or a plugin, crash Mumcord by overflowing its stack. serde is also updated from a yanked release."
+  },
+  "commit": "62c511bb203f09b7b81a9ae89b136339a602bd8e",
+  "crates.io": {
+    "mumcord-audio": {
+      "cksum": "cae39a743ff6aa7ce3a5ea2f32730797e40fc218c9c6077c55ff74f55d2e1b0b",
+      "yanked": false
+    },
+    "mumcord-codec": {
+      "cksum": "133da842c0f1854b849c1eec62bb698ca61300d3683bf5759fe2c2639af6cffa",
+      "yanked": false
+    },
+    "mumcord-p2p": {
+      "cksum": "5ffd297bd096ae17bde9c5b77720dfe7bceffc5686b18b11d86a610bcef966e8",
+      "yanked": false
+    },
+    "mumcord-protocol": null,
+    "mumcord-store": {
+      "cksum": "493d108b3753286be41ad9be2ff7fd0c71c4c97a6ff0e6348c0787f8c44839eb",
+      "yanked": false
+    }
+  },
+  "sha256sums": "ddcd52266f2c7b70a9af09d5c2ff3366b6e62510e0a80188f78581ba4a029501",
+  "tag": "v0.12.1"
+}
