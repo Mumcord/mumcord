@@ -18,7 +18,7 @@ const SERIAL: u32 = 0x4d43_5243;
 
 /// Writes an Ogg Opus file (RFC 7845) from 10 ms mono frames.
 pub struct OggOpusWriter {
-    writer: PacketWriter<BufWriter<File>>,
+    writer: PacketWriter<'static, BufWriter<File>>,
     encoder: Encoder,
     pre_skip: u64,
     pending: Vec<i16>,
@@ -48,13 +48,13 @@ impl OggOpusWriter {
         let tags = opus_tags(meta);
         let bytes = (head.len() + tags.len()) as u64;
         writer.write_packet(
-            head.into_boxed_slice(),
+            head,
             SERIAL,
             PacketWriteEndInfo::EndPage,
             0,
         )?;
         writer.write_packet(
-            tags.into_boxed_slice(),
+            tags,
             SERIAL,
             PacketWriteEndInfo::EndPage,
             0,
@@ -164,7 +164,7 @@ impl OggOpusWriter {
         };
         self.bytes += len as u64;
         self.writer
-            .write_packet(self.packet[..len].into(), SERIAL, end, granule)?;
+            .write_packet(self.packet[..len].to_vec(), SERIAL, end, granule)?;
         if end != PacketWriteEndInfo::NormalPacket {
             self.packets_in_page = 0;
             if !sync {
