@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mumcord README – languages 1600×640</title>
+    <link rel="stylesheet" href="readme.css" />
+    <style>
+      /* The home page's "Speaks your language" section: three translated main windows fanned out on
+         the slab, each with its language on a sticker. */
+      :root {
+        --w: 1600px;
+        --h: 640px;
+        --h2: 64px;
+        --chip: 24px;
+        --slab-turn: 3deg;
+      }
+      .copy {
+        left: 88px;
+        top: 96px;
+        width: 560px;
+      }
+      .copy p {
+        margin-top: 34px;
+        font-size: 29px;
+        line-height: 1.34;
+        font-weight: 500;
+        color: var(--muted);
+      }
+      .kicker {
+        position: static;
+        display: inline-flex;
+        margin-bottom: 30px;
+      }
+      .slab {
+        left: 720px;
+        top: 70px;
+        width: 820px;
+        height: 500px;
+      }
+      .shot {
+        position: absolute;
+        width: 520px;
+        border-radius: 12px;
+        box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.7);
+      }
+      .ja {
+        left: 700px;
+        top: 120px;
+        rotate: -6deg;
+      }
+      .uk {
+        left: 1040px;
+        top: 90px;
+        rotate: 5deg;
+      }
+      .ko {
+        left: 880px;
+        top: 300px;
+        rotate: -1deg;
+        z-index: 3;
+      }
+      .sticker {
+        font-family: "Archivo", "Noto Sans CJK JP", "Noto Sans CJK KR", sans-serif;
+      }
+      .s-ja {
+        left: 690px;
+        top: 96px;
+        --r: -7deg;
+      }
+      .s-uk {
+        left: 1370px;
+        top: 70px;
+        --r: 5deg;
+      }
+      .s-ko {
+        left: 1310px;
+        top: 540px;
+        --r: -3deg;
+      }
+    </style>
+  </head>
+  <body>
+    <span class="spark" style="left: 640px; top: 560px; --s: 26px; --c: var(--pink)"></span>
+    <span class="spark" style="left: 1530px; top: 30px; --s: 20px; --c: var(--mint)"></span>
+    <div class="slab"></div>
+    <img class="shot ja" data-shot="ja-main" alt="" />
+    <img class="shot uk" data-shot="uk-main" alt="" />
+    <img class="shot ko" data-shot="ko-main" alt="" />
+    <span class="sticker sun s-ja">日本語</span>
+    <span class="sticker mint s-uk">Українська</span>
+    <span class="sticker lilac s-ko">한국어</span>
+    <div class="copy">
+      <span class="sticker kicker">New in 0.12.0</span>
+      <h2>Speaks <em>37</em> languages</h2>
+      <p>
+        All 24 official EU languages, plus Japanese, Korean, Chinese, Hindi, Ukrainian, Turkish and
+        more. Even Klingon.
+      </p>
+    </div>
+    <script src="theme.js"></script>
+  </body>
+</html>

@@ -1828,5 +1828,10 @@
     "noticeUnmuted": "Wyciszenie mikrofonu zostało wyłączone poleceniem zdalnym",
     "noticeUndeafened": "Ogłuszenie zostało wyłączone poleceniem zdalnym",
     "noticeTalkLimit": "Zdalny Push-to-talk zatrzymano po {{duration}}"
+  },
+  "phoneApp": {
+    "missing": "Nie masz jeszcze aplikacji? Pobierz Mumcord na swój telefon:",
+    "getIt": "Pobierz Mumcord na swój telefon:",
+    "storeLink": "{{store}}, otwiera się w przeglądarce"
   }
 }

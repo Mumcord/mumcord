@@ -137,7 +137,7 @@ audio_thread_priority = { version = "0.35", default-features = false }
 # opusic-sys builds libopus statically from bundled sources.
 opus = "0.4"
 # Ogg container for Opus call recordings; already in the tree through lewton.
-ogg = "0.8"
+ogg = "0.9"
 nnnoiseless = { version = "0.5", default-features = false }
 # rnnoise-rs is not published on crates.io, so Mumcord pins its own fork (BSD-3-Clause, no
 # dependencies). The library name is `rnnoise`, and the build needs network for it. It is used by
@@ -196,8 +196,8 @@ xattr = "1"
 semver = "1"
 # Test fixtures only: turn core-module text into plugin components.
 wat = "1"
-wit-component = "0.263"
-wit-parser = "0.263"
+wit-component = "0.264"
+wit-parser = "0.264"
 # Plugin SDK (FR-6.72): guest bindings for the WIT package, built into each plugin.
 wit-bindgen = "0.63"
 # Repository and package signatures (FR-6.53): verify only in the client, sign in the CLI.
@@ -248,7 +248,7 @@ libc = "0.2"
 backtrace = "0.3"
 object = { version = "0.41", default-features = false, features = ["read", "std"] }
 rustc-demangle = "0.1"
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Memory", "Win32_System_Diagnostics_ToolHelp"] }
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Memory", "Win32_System_Diagnostics_ToolHelp"] }
 
 # Linux desktop portals (Wayland global shortcuts)
 ashpd = "0.14"

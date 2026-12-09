@@ -1777,5 +1777,10 @@
     "noticeUnmuted": "远程命令已取消麦克风静音",
     "noticeUndeafened": "远程命令已取消闭音",
     "noticeTalkLimit": "远程按键说话已在 {{duration}} 后停止"
+  },
+  "phoneApp": {
+    "missing": "还没有应用？在手机上获取 Mumcord：",
+    "getIt": "在手机上获取 Mumcord：",
+    "storeLink": "{{store}}，在浏览器中打开"
   }
 }

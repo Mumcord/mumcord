@@ -1811,5 +1811,10 @@
     "noticeUnmuted": "Daljinska naredba ukinula je utišavanje mikrofona",
     "noticeUndeafened": "Daljinska naredba vratila je zvuk",
     "noticeTalkLimit": "Daljinski Push-to-talk zaustavljen je nakon {{duration}}"
+  },
+  "phoneApp": {
+    "missing": "Još nemaš aplikaciju? Nabavi Mumcord za svoj telefon:",
+    "getIt": "Nabavi Mumcord za svoj telefon:",
+    "storeLink": "{{store}}, otvara se u tvom pregledniku"
   }
 }

@@ -1,0 +1,112 @@
+/*
+ * The README graphics: the look of the mumcord.app home page on top of the share images' shared
+ * style (../social/style.css: colours, Archivo, sticker word, slab, monitor, phone, stickers).
+ * Additions here come from src/components/Home.astro of Mumcord/mumcord-www: the screenshot wells
+ * in the tones t1 to t4 with grain, the bold uppercase section titles and the peach list dots.
+ * Every image comes in a dark and a light variant (#dark or #light in the URL), so the README can
+ * follow GitHub's colour mode; the light one uses the app's light screenshots on a cream ground.
+ */
+@import url("../social/style.css");
+
+html {
+  background: transparent;
+}
+body {
+  /* rounded corners, transparent outside, so the image sits well on GitHub's light and dark page */
+  border-radius: var(--corner, 36px);
+}
+:root[data-theme="light"] {
+  --bg: #fbf6ee;
+  --text: #1a0f3d;
+  --muted: #554b75;
+}
+:root[data-theme="light"] body {
+  background:
+    radial-gradient(var(--glow-a, 1200px 700px) at 80% 15%, #ffd9c4 0%, transparent 60%),
+    radial-gradient(var(--glow-b, 900px 600px) at 0% 70%, #e9dcff 0%, transparent 60%), var(--bg);
+  box-shadow: inset 0 0 0 2px rgb(26 15 61 / 0.08);
+}
+
+/* the home page's section titles: heavy, wide, uppercase, one word on the peach sticker */
+h2 {
+  font-size: var(--h2);
+  font-weight: 900;
+  font-stretch: 125%;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 1.04;
+}
+h2 em {
+  display: inline-block;
+  margin-top: 0.1em;
+  font-style: normal;
+  padding: 0.02em 0.16em 0.07em;
+  border-radius: 0.14em;
+  background: var(--peach);
+  color: #1a0f3d;
+  rotate: -2.5deg;
+  box-shadow: 0.07em 0.07em 0 var(--pink);
+}
+
+/* a screenshot well (Home.astro .hp-shot / .hp-card-img): a tone gradient with grain */
+.well {
+  position: absolute;
+  overflow: hidden;
+  border-radius: var(--well-r, 28px);
+  box-shadow: 0 40px 80px -36px rgb(0 0 0 / 0.55);
+}
+.well::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: url("../social/grain.svg");
+  mix-blend-mode: overlay;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.well img {
+  position: absolute;
+  display: block;
+  border-radius: 14px;
+  box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.65);
+}
+.t1 {
+  background: linear-gradient(140deg, #ff6fae, #7a3cff);
+}
+.t2 {
+  background: linear-gradient(140deg, #ffb08a, #ff5f6d);
+}
+.t3 {
+  background: linear-gradient(140deg, #4ad6b0, #2f6bff);
+}
+.t4 {
+  background: linear-gradient(140deg, #ffe27a, #ff8a5c);
+}
+
+/* the home page's lists: a peach dot before every point */
+ul.points {
+  list-style: none;
+  display: grid;
+  gap: 0.55em;
+  font-size: var(--points);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--muted);
+}
+ul.points li {
+  display: flex;
+  gap: 0.6em;
+}
+ul.points li::before {
+  content: "";
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  margin-top: 0.4em;
+  border-radius: 50%;
+  background: var(--peach);
+}
+:root[data-theme="light"] ul.points li::before {
+  background: #ff8a5c;
+}

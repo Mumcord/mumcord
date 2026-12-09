@@ -1811,5 +1811,10 @@
     "noticeUnmuted": "Mikrofona apklusināšanu atcēla tālvadības komanda",
     "noticeUndeafened": "Skaņu ieslēdza tālvadības komanda",
     "noticeTalkLimit": "Tālvadības Push-to-talk apturēts pēc {{duration}}"
+  },
+  "phoneApp": {
+    "missing": "Tev vēl nav lietotnes? Iegūsti Mumcord savam tālrunim:",
+    "getIt": "Iegūsti Mumcord savam tālrunim:",
+    "storeLink": "{{store}}, atveras tavā pārlūkā"
   }
 }

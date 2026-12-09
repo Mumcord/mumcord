@@ -1828,5 +1828,10 @@
     "noticeUnmuted": "Daljinski ukaz je odtišal mikrofon",
     "noticeUndeafened": "Daljinski ukaz je vklopil zvok",
     "noticeTalkLimit": "Daljinski Push-to-talk je bil ustavljen po {{duration}}"
+  },
+  "phoneApp": {
+    "missing": "Še nimaš aplikacije? Prenesi Mumcord na svoj telefon:",
+    "getIt": "Prenesi Mumcord na svoj telefon:",
+    "storeLink": "{{store}}, odpre se v tvojem brskalniku"
   }
 }

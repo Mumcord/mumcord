@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mumcord README – "More than Mumble" card 800×640</title>
+    <link rel="stylesheet" href="readme.css" />
+    <style>
+      /* A card of the home page's "More than Mumble" section: the screenshot rising out of a tone
+         well, title and one line below. Copy from src/lib/home.ts of the website. */
+      :root {
+        --w: 800px;
+        --h: 640px;
+        --h2: 50px;
+        --chip: 19px;
+        --corner: 30px;
+        --well-r: 22px;
+      }
+      .well {
+        left: 28px;
+        top: 28px;
+        width: 744px;
+        height: 380px;
+      }
+      .well img {
+        left: 52px;
+        top: 44px;
+        width: 640px;
+        border-radius: 12px 12px 0 0;
+      }
+      .copy {
+        left: 44px;
+        right: 44px;
+        top: 440px;
+      }
+      .copy p {
+        margin-top: 20px;
+        font-size: 24px;
+        line-height: 1.32;
+        font-weight: 500;
+        color: var(--muted);
+      }
+      .tag {
+        right: 40px;
+        top: 14px;
+        --r: 4deg;
+      }
+    </style>
+    <script>
+      const cards = {
+        screen: {
+          title: "Screen <em>sharing</em>",
+          body: "A window or the whole screen, with sound. Up to 8 viewers direct, 25 through the relay.",
+          shot: "screen-share-viewer",
+          tone: "t2",
+        },
+        camera: {
+          title: "<em>Cameras</em>",
+          body: "End-to-end encrypted, with your background blurred right on your computer.",
+          shot: "camera-room",
+          tone: "t1",
+        },
+        files: {
+          title: "Files up to <em>2 GB</em>",
+          body: "Dropped into the chat, encrypted through the relay, never through the Mumble server.",
+          shot: "file-share-downloading",
+          tone: "t3",
+        },
+        reactions: {
+          title: "Emoji <em>reactions</em>",
+          body: "React to any message with an emoji, in channels and in private chats.",
+          shot: "reactions-chips",
+          tone: "t4",
+        },
+      };
+      // Called by theme.js once the page is there, with the key from the URL hash.
+      window.render = (key) => {
+        const c = cards[key];
+        if (!c) throw new Error(`unknown card ${key}`);
+        document.querySelector("h2").innerHTML = c.title;
+        document.querySelector(".copy p").textContent = c.body;
+        document.querySelector(".well").classList.add(c.tone);
+        document.querySelector(".well img").dataset.shot = c.shot;
+      };
+    </script>
+  </head>
+  <body>
+    <div class="well"><img alt="" /></div>
+    <span class="sticker lilac tag">Mumble can't</span>
+    <div class="copy">
+      <h2></h2>
+      <p></p>
+    </div>
+    <script src="theme.js"></script>
+  </body>
+</html>

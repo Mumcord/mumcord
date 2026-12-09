@@ -1777,5 +1777,10 @@
     "noticeUnmuted": "원격 명령으로 마이크 음소거가 해제됨",
     "noticeUndeafened": "원격 명령으로 헤드셋 음소거가 해제됨",
     "noticeTalkLimit": "원격 Push-to-talk 기능이 {{duration}} 후 중지됨"
+  },
+  "phoneApp": {
+    "missing": "아직 앱이 없나요? 휴대폰에서 Mumcord를 받으세요:",
+    "getIt": "휴대폰에서 Mumcord 받기:",
+    "storeLink": "{{store}}, 브라우저에서 열림"
   }
 }

@@ -1828,5 +1828,10 @@
     "noticeUnmuted": "Mikrofón bol zapnutý diaľkovým príkazom",
     "noticeUndeafened": "Zvuk bol zapnutý diaľkovým príkazom",
     "noticeTalkLimit": "Diaľkový Push-to-talk bol ukončený po {{duration}}"
+  },
+  "phoneApp": {
+    "missing": "Ešte nemáš aplikáciu? Stiahni si Mumcord do telefónu:",
+    "getIt": "Stiahni si Mumcord do telefónu:",
+    "storeLink": "{{store}}, otvorí sa v tvojom prehliadači"
   }
 }
