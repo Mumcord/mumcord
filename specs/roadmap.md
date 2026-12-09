@@ -16,10 +16,10 @@ of the specs and what has shipped.
 | Epic 3 — Comfort and polish | `03-*` | Released (0.5.0) |
 | Epic 3.1 — Plugin system | `06-plugin-system-*` | Released (0.6.0) |
 | Epic 4.1 — File sharing, camera, screen-share upgrade, plugin platform 1.1 | `07-file-sharing-screenshare-*`, `08-camera-sharing-*`, `09-plugin-platform-1-1-*` | Released (0.7.0) |
-| Epic 4 — Admin features | `10-admin-moderation-*` | In progress (0.7.x → 0.8.0) |
+| Epic 4 — Admin features | `10-admin-moderation-*` | Done (0.7.x → 0.8.0) |
 | Activity log | `11-activity-log-*` | Released (0.7.2) |
-| History sync v2 — fast link, paging beyond 7 days, search, changes list | `16-history-sync-v2-*` | Specified, open questions with the product owner (0.11.0) |
-| Edit and delete your own chat messages | `21-edit-delete-messages-*` | Specified, open questions with the product owner; builds on history sync v2 |
+| History sync v2 — fast link, paging beyond 7 days, search, changes list | `16-history-sync-v2-*` | Done (0.11.0) |
+| Edit and delete your own chat messages | `21-edit-delete-messages-*` | Done (0.11.0) |
 | Epic 5 — Android and iOS | `05-mobile-app-*` | Released (Mumcord Mobile 0.1.0 for Android and iOS); the next mobile version continues in Mumcord/mumcord-mobile with files, own camera picture, bots, Mumcord badge, link previews and server info |
 | Epic 6 — Release and distribution (store listings) | — | In progress: signed installers, in-app updater, opt-in crash reports and Google Play done; open: App Store (in review), F-Droid, Flathub, Homebrew cask for macOS, Mac App Store, winget, public AUR |
 
