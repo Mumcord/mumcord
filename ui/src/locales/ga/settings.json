@@ -1845,5 +1845,10 @@
     "noticeUnmuted": "Díbhalbhaíodh an micreafón le hordú cianda",
     "noticeUndeafened": "Díbhodhraíodh tú le hordú cianda",
     "noticeTalkLimit": "Stopadh an Push-to-talk cianda tar éis {{duration}}"
+  },
+  "phoneApp": {
+    "missing": "Níl an aip agat fós? Faigh Mumcord ar do ghuthán:",
+    "getIt": "Faigh Mumcord ar do ghuthán:",
+    "storeLink": "{{store}}, osclaítear i do bhrabhsálaí é"
   }
 }

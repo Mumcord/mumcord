@@ -1794,5 +1794,10 @@
     "noticeUnmuted": "A mikrofon némítását egy távparancs feloldotta",
     "noticeUndeafened": "A süketítést egy távparancs feloldotta",
     "noticeTalkLimit": "A távoli Push-to-talk leállt {{duration}} után"
+  },
+  "phoneApp": {
+    "missing": "Még nincs meg az alkalmazás? Töltsd le a Mumcordot a telefonodra:",
+    "getIt": "Töltsd le a Mumcordot a telefonodra:",
+    "storeLink": "{{store}}, a böngésződben nyílik meg"
   }
 }

@@ -1777,5 +1777,10 @@
     "noticeUnmuted": "Hop ra' ghogh qonwI' tamHa'moHpu'",
     "noticeUndeafened": "Hop ra' QoyHa'moHpu'",
     "noticeTalkLimit": "Hop Push-to-talk mevlu'pu': {{duration}}"
+  },
+  "phoneApp": {
+    "missing": "ghun Daghajbe'chugh? QumwI'lIjvaD Mumcord yISuq:",
+    "getIt": "QumwI'lIjvaD Mumcord yISuq:",
+    "storeLink": "{{store}}, Senal De'wI'lIjDaq poSmoH"
   }
 }

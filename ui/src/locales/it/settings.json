@@ -1811,5 +1811,10 @@
     "noticeUnmuted": "Microfono riattivato da un comando remoto",
     "noticeUndeafened": "Audio riattivato da un comando remoto",
     "noticeTalkLimit": "Il Push-to-talk remoto è stato fermato dopo {{duration}}"
+  },
+  "phoneApp": {
+    "missing": "Non hai ancora l'app? Scarica Mumcord sul tuo telefono:",
+    "getIt": "Scarica Mumcord sul tuo telefono:",
+    "storeLink": "{{store}}, si apre nel tuo browser"
   }
 }

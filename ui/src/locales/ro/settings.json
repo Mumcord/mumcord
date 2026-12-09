@@ -1811,5 +1811,10 @@
     "noticeUnmuted": "Microfon repornit de o comandă de la distanță",
     "noticeUndeafened": "Sunet repornit de o comandă de la distanță",
     "noticeTalkLimit": "Push-to-talk de la distanță a fost oprit după {{duration}}"
+  },
+  "phoneApp": {
+    "missing": "Nu ai încă aplicația? Ia Mumcord pe telefonul tău:",
+    "getIt": "Ia Mumcord pe telefonul tău:",
+    "storeLink": "{{store}}, se deschide în browserul tău"
   }
 }

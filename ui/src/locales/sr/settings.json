@@ -1811,5 +1811,10 @@
     "noticeUnmuted": "Даљинска команда је укључила микрофон",
     "noticeUndeafened": "Даљинска команда је укључила звук",
     "noticeTalkLimit": "Даљински Push-to-talk је заустављен после {{duration}}"
+  },
+  "phoneApp": {
+    "missing": "Још немаш апликацију? Набави Mumcord за свој телефон:",
+    "getIt": "Набави Mumcord за свој телефон:",
+    "storeLink": "{{store}}, отвара се у твом прегледачу"
   }
 }

@@ -1794,5 +1794,10 @@
     "noticeUnmuted": "Kaugkäsk tühistas mikrofoni vaigistuse",
     "noticeUndeafened": "Kaugkäsk tühistas kurdistuse",
     "noticeTalkLimit": "Kaug-Push-to-talk lõpetati pärast {{duration}}"
+  },
+  "phoneApp": {
+    "missing": "Sul pole veel rakendust? Laadi Mumcord oma telefoni:",
+    "getIt": "Laadi Mumcord oma telefoni:",
+    "storeLink": "{{store}}, avaneb sinu brauseris"
   }
 }

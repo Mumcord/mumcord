@@ -1845,5 +1845,10 @@
     "noticeUnmuted": "Is-sikkit tal-mikrofonu tneħħa b'kmand mill-bogħod",
     "noticeUndeafened": "Is-smigħ infetaħ b'kmand mill-bogħod",
     "noticeTalkLimit": "Il-push-to-talk mill-bogħod twaqqaf wara {{duration}}"
+  },
+  "phoneApp": {
+    "missing": "M'għandekx l-app għadek? Ikseb Mumcord fuq it-telefon tiegħek:",
+    "getIt": "Ikseb Mumcord fuq it-telefon tiegħek:",
+    "storeLink": "{{store}}, jiftaħ fil-browser tiegħek"
   }
 }

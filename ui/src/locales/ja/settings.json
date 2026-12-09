@@ -1777,5 +1777,10 @@
     "noticeUnmuted": "リモートコマンドによりマイクのミュートが解除されました",
     "noticeUndeafened": "リモートコマンドによりスピーカーミュートが解除されました",
     "noticeTalkLimit": "{{duration}}後にリモートのPush-to-talkを停止しました"
+  },
+  "phoneApp": {
+    "missing": "まだアプリをお持ちでないですか？スマートフォン版 Mumcord はこちら：",
+    "getIt": "スマートフォン版 Mumcord：",
+    "storeLink": "{{store}}（ブラウザーで開きます）"
   }
 }
