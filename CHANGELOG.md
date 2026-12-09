@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Call recordings no longer click or stutter (#1041). Audio devices hand Mumcord several 10 ms pieces of sound at once; the recording placed each piece by the moment it arrived, so it dropped some and left short silent gaps between others. Now the pieces of each voice follow each other without gaps, and the recording still keeps everyone in step over long calls.
+
 ### Security
 
 - Mumcord now uses serde_json 1.0.157, which fixes three problems in reading JSON (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659). The worst of them let deeply nested JSON from an untrusted source, such as a server comment or a plugin, crash Mumcord by overflowing its stack. serde is also updated from a yanked release.
