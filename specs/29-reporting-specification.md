@@ -42,16 +42,17 @@ What exists: crash.mumcord.app already takes crash reports with validation (`src
 ### 4.1 Client (iOS and desktop)
 
 - **FR-29.1** Entry points. "Report" is an entry of
-  - the person's menu and person sheet: long-press on a person in the channel list, the voice view and the member list, and the person sheet itself (on the desktop: the person's context menu and profile card);
+  - the person's menu and person sheet: long-press on a person wherever people are listed (on the phones: the channel list and the voice view), and the person sheet itself (on the desktop: the person's context menu and profile card);
   - the message menu: long-press or "more" on a chat message in a channel chat or a private chat (on the desktop: the message's context menu).
-  It is not offered for the user's own entry or own messages.
+  It is not offered for the user's own entry or own messages. In addition, About has a "Report abuse" row that opens the legal notice on mumcord.app, until a dedicated abuse address exists.
 - **FR-29.2** What is reported. A **person report** covers the person: name, certificate hash if known, registered or not, and their comment as plain text. A **message report** covers one message: its text as plain text, its time and whether it was in a channel or a private chat, plus its author as in a person report.
-- **FR-29.3** Report sheet. Fields: reason (required, one of: Spam, Harassment, Hate, Sexual content, Violence or threats, Other), comment (optional, at most 500 characters, with a counter), email "if you want an answer" (optional, checked for the form `x@y.z`, at most 254 characters). Below the fields the note: "This server has no report contact. Your report goes to the Mumcord team, not to the server's operator. We can't delete anything on this server, but we'll check it within 24 hours and contact the operator where possible." Button "Review report".
+- **FR-29.3** Report sheet. Fields: reason (required, one of: Spam, Harassment, Hate, Sexual content, Violence or threats, Other), comment (optional, at most 500 characters, with a counter), email "if you want an answer" (optional, checked for the form `x@y.z`, at most 254 characters). Below the fields the note: "Mumble servers have no built-in report function. Your report goes to the Mumcord team, not to the server's operator. We can't delete anything on this server, but we'll check it within 24 hours and contact the operator where possible." Button "Review report".
 - **FR-29.4** Preview. "Review report" shows exactly what will be sent, one readable row per payload field (section 5), in the same pattern as the opt-in crash report sheet; long text is shown in full, scrollable. Buttons "Send report" and "Back". Nothing leaves the device before "Send report".
 - **FR-29.5** Sending. The client posts the payload to `https://crash.mumcord.app/api/v1/abuse-reports` (the address comes from the build configuration, as for crash reports). On `201` it shows "Report sent · number ‹id›". On `429` it says "Too many reports, try again later"; on other errors or without network it says the report was not sent and offers "Try again". Nothing is queued for later.
-- **FR-29.6** Blocking. After a report was sent, the reported person is blocked for the reporter with the existing block; the success screen says "‹name› is blocked for you" with "Undo block".
+- **FR-29.6** Blocking. After a report was sent, the reported person is blocked for the reporter with the existing block; the success screen says "‹name› is blocked for you" with "Undo block". When the person is no longer on the server (a message report about an earlier message), the report is still sent, but nobody can be blocked; the success screen says the person was not blocked.
 - **FR-29.7** Privacy. The payload never contains the reporter's name, certificate or certificate hash, server login, or anything from other chats. The client keeps no list of sent reports.
 - **FR-29.8** Untrusted input. Names, comments and message texts are converted to plain text (HTML removed, entities decoded, control characters except line breaks removed) before they enter the payload and the preview. Longer texts are cut to the limits of section 5 at a character boundary with "…", and `truncated` is set.
+- **FR-29.8a** Client limit. A client sends at most 5 reports in 10 minutes, on top of the service's limits (FR-29.10); a sixth report in that time shows "Too many reports, try again later" without contacting the service.
 
 ### 4.2 Report service on crash.mumcord.app
 
@@ -87,6 +88,8 @@ Request: `Content-Type: application/json`, UTF-8, at most 16 KiB. Strings are pl
   "client": { "app": "mumcord-mobile", "version": "0.2.0", "platform": "ios", "os_version": "18.2" }
 }
 ```
+
+All lengths in this table are counted in Unicode code points (a `String`'s `unicodeScalars` on iOS, `[...text].length` in JavaScript), the same way on the clients and the service, so that a text cut by the client is never refused for its length.
 
 | Field | Rule |
 |---|---|
@@ -130,7 +133,8 @@ Responses:
 - **AC-29.1** (client) A message report from the message menu, with reason and comment, shows the preview with every payload field; after "Send report" the service fixture receives exactly that payload, the app shows the returned number, and the person is blocked for the reporter.
 - **AC-29.2** (client) A person report from the person sheet (and from a long-press in the channel list) sends `message: null` and the person's fields.
 - **AC-29.3** (client) A message text over 2,000 characters is cut with "…" and `truncated` is `true`; HTML in names, comments and texts arrives as plain text.
-- **AC-29.4** (client) A `429` shows "Too many reports, try again later"; no network shows "not sent" with "Try again"; nothing is sent later on its own.
+- **AC-29.4** (client) A `429` shows "Too many reports, try again later"; no network shows "not sent" with "Try again"; nothing is sent later on its own. A sixth report within 10 minutes shows the same message without a request to the service.
+- **AC-29.4a** (client) A message report about an author who has left the server is sent, the success screen says the person was not blocked, and nothing is blocked. A comment of 500 code points made of emoji is accepted by the service. About → "Report abuse" opens the legal notice on mumcord.app.
 - **AC-29.5** (service) Valid payloads are stored and answered with `201` and an id; unknown fields, wrong types and over-long fields give `400`; bodies over 16 KiB give `413`; the fourth report of one address within a minute gives `429`.
 - **AC-29.6** (service) The admin list shows new reports as open; status and note can be changed and are recorded with who and when; the webhook card carries no comment, text, name or email; reports older than 90 days are deleted.
 

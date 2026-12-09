@@ -113,6 +113,12 @@ of the specs and what has shipped.
   while someone in the own voice channel talks, like Mumble's "attenuate other applications"
   (issue #866, milestone 0.12.0). Off by default; Linux (PipeWire/PulseAudio) and Windows,
   not available on macOS. Restores the volumes on talk end, quit and after a crash.
+- `29-reporting-specification.md` — reporting a person or message to the Mumcord team (mobile
+  issue Mumcord/mumcord-mobile#56 for iOS in Mumcord Mobile 0.2.0, desktop issue #1039 for
+  milestone 0.13.0): the shared client rules, the wire contract of `POST /api/v1/abuse-reports`
+  and the report service on crash.mumcord.app. Reports go only to the Mumcord team, never to the
+  server's operator; the reporter's IP address is never stored and reports are deleted after 90
+  days.
 
 ## Current state
 
