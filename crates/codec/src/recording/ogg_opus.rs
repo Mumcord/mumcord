@@ -47,18 +47,8 @@ impl OggOpusWriter {
         let head = opus_head(pre_skip as u16);
         let tags = opus_tags(meta);
         let bytes = (head.len() + tags.len()) as u64;
-        writer.write_packet(
-            head,
-            SERIAL,
-            PacketWriteEndInfo::EndPage,
-            0,
-        )?;
-        writer.write_packet(
-            tags,
-            SERIAL,
-            PacketWriteEndInfo::EndPage,
-            0,
-        )?;
+        writer.write_packet(head, SERIAL, PacketWriteEndInfo::EndPage, 0)?;
+        writer.write_packet(tags, SERIAL, PacketWriteEndInfo::EndPage, 0)?;
         writer.inner_mut().flush()?;
         Ok(Self {
             writer,
