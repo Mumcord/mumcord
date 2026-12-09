@@ -10,6 +10,7 @@ import { useView } from "../../../app/view";
 import { openSettingsSection } from "../settingsOpener";
 import { Group } from "../components/Section";
 import { Switch } from "../components/Switch";
+import { PhoneAppLinks } from "./PhoneAppLinks";
 import { useAppInfo } from "../useAppInfo";
 import type { PlatformLimit } from "../../../bindings/commands";
 import type { SettingsSectionProps } from "./types";
@@ -99,6 +100,7 @@ export function VersionCard({ settings, update }: SettingsSectionProps) {
           {t("about.changelogFailed")}
         </p>
       )}
+      <PhoneAppLinks lead={t("phoneApp.getIt")} />
       <Switch
         label={t("about.whatsNewAuto")}
         checked={settings.whatsNewAuto}
