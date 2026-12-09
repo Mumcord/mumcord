@@ -248,7 +248,7 @@ libc = "0.2"
 backtrace = "0.3"
 object = { version = "0.41", default-features = false, features = ["read", "std"] }
 rustc-demangle = "0.1"
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Memory", "Win32_System_Diagnostics_ToolHelp"] }
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Memory", "Win32_System_Diagnostics_ToolHelp"] }
 
 # Linux desktop portals (Wayland global shortcuts)
 ashpd = "0.14"
