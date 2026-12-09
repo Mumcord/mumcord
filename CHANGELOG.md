@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Links to the phone app (issue #1037): "Send to your phone" now says where to get Mumcord for Android and iOS, with "Google Play" and "App Store" right under the codes, and Settings → About has the same links under "What's new". They open in your browser; until the App Store release is approved, "App Store" opens the TestFlight invitation.
+
 ### Fixed
 
 - Call recordings no longer click or stutter (#1041). Audio devices hand Mumcord several 10 ms pieces of sound at once; the recording placed each piece by the moment it arrived, so it dropped some and left short silent gaps between others. Now the pieces of each voice follow each other without gaps, and the recording still keeps everyone in step over long calls.
