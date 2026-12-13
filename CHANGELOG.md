@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The cursor no longer jumps out of the text field to "Choose picture" while you write in the Edit profile window (#1051). The window moved the cursor back to its first button whenever the user panel behind it refreshed, for example when you started or stopped talking; now it does so only once, when it opens. The same is fixed for the other windows built the same way, such as registering on a server. Thanks to @darthzapp for the report (#1051).
+
 ## [0.12.1] - 2026-12-09
 
 ### Added
