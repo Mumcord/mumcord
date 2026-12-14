@@ -17,7 +17,7 @@ the Linux AppImage carries GStreamer and WebKitGTK from its Ubuntu 24.04 build h
 The camera background effects embed the MediaPipe Selfie Segmenter models (bundled
 in the bgmatte crate) and load the ONNX Runtime library at run time; the built-in
 camera background images are Mumcord's own work.
-BoringSSL-derived code compiled in by the ring crate is covered by ring's license
+BoringSSL-derived code compiled in by the ring and aws-lc-sys crates is covered by their license
 texts in the Rust section below.
 
 --------------------------------------------------------------------------------
@@ -551,7 +551,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
 --------------------------------------------------------------------------------
-Bovnar C library 2.2.0
+Bovnar C library 2.2.1
 --------------------------------------------------------------------------------
 
 License: MIT
@@ -561,7 +561,7 @@ Reference implementation of the Bovnar data format, compiled from the C sources 
 the published bovnar crate (crates.io; the version and checksum are pinned in Cargo.lock).
 File offers and the diagnostic file are Bovnar documents. The library compiles in the unit
 identifiers of the vocabularies listed in its third-party notices below.
-Upstream revision: https://github.com/sothis/bovnar v2.2.0, commit 610809df0c5ccf7e1d113c8580d27d8544a57a4c; all 115 files of the crate match its PROVENANCE.json.
+Upstream revision: https://github.com/sothis/bovnar v2.2.1, commit be55e24ce3b3cfce05ac9046a8a18da7a74782ba; all 115 files of the crate match its PROVENANCE.json.
 
 MIT License
 
@@ -8574,10 +8574,10 @@ RUST DEPENDENCIES
 Mumcord links the following Rust crates. Each crate is listed with the
 license(s) it is distributed under, followed by the license text(s).
 
-* MIT License (706 crates)
-* Apache License 2.0 (45 crates)
-* BSD 3-Clause "New" or "Revised" License (33 crates)
-* ISC License (19 crates)
+* MIT License (704 crates)
+* Apache License 2.0 (46 crates)
+* BSD 3-Clause "New" or "Revised" License (34 crates)
+* ISC License (21 crates)
 * Unicode License v3 (19 crates)
 * Mozilla Public License 2.0 (6 crates)
 * zlib License (3 crates)
@@ -10382,6 +10382,7 @@ Used by:
   - ab_glyph 0.2.33 (https://github.com/alexheretic/ab-glyph)
   - ab_glyph_rasterizer 0.1.10 (https://github.com/alexheretic/ab-glyph)
   - audio-codec-algorithms 0.8.1 (https://github.com/karip/audio-codec-algorithms)
+  - aws-lc-sys 0.48.0 (https://github.com/aws/aws-lc-rs)
   - constant_time_eq 0.6.1 (https://codeberg.org/cesarb/constant_time_eq)
   - cranelift-assembler-x64 0.138.1
   - cranelift-bitset 0.138.1 (https://github.com/bytecodealliance/wasmtime)
@@ -11572,6 +11573,7 @@ BSD 3-Clause "New" or "Revised" License
 
 Used by:
   - alloc-stdlib 0.3.0 (https://github.com/dropbox/rust-alloc-no-stdlib)
+  - aws-lc-sys 0.48.0 (https://github.com/aws/aws-lc-rs)
   - sonora-aec3 0.3.0 (https://github.com/dignifiedquire/sonora)
 
 Copyright (c) <year> <owner>. 
@@ -12508,6 +12510,24 @@ third-party/chromium/LICENSE.
 
 
 --------------------------------------------------------------------------------
+ISC License
+--------------------------------------------------------------------------------
+
+Used by:
+  - aws-lc-rs 1.20.0 (https://github.com/aws/aws-lc-rs)
+  - aws-lc-sys 0.48.0 (https://github.com/aws/aws-lc-rs)
+
+ISC License:
+
+Copyright (c) 2004-2010 by Internet Systems Consortium, Inc. ("ISC")
+Copyright (c) 1995-2003 by Internet Software Consortium
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND ISC DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL ISC BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+
+--------------------------------------------------------------------------------
 MIT License
 --------------------------------------------------------------------------------
 
@@ -12700,7 +12720,7 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - bovnar 2.2.0 (https://github.com/sothis/bovnar)
+  - bovnar 2.2.1 (https://github.com/sothis/bovnar)
 
 /*
  * SPDX-License-Identifier: MIT
@@ -13045,7 +13065,7 @@ Used by:
   - id-arena 2.3.0 (https://github.com/fitzgen/id-arena)
   - openssl-probe 0.2.2 (https://github.com/rustls/openssl-probe)
   - rustc-demangle 0.1.28 (https://github.com/rust-lang/rustc-demangle)
-  - socket2 0.6.5 (https://github.com/rust-lang/socket2)
+  - socket2 0.6.7 (https://github.com/rust-lang/socket2)
 
 Copyright (c) 2014 Alex Crichton
 
@@ -13779,7 +13799,7 @@ MIT License
 
 Used by:
   - object 0.40.0 (https://github.com/gimli-rs/object)
-  - object 0.41.0 (https://github.com/gimli-rs/object)
+  - object 0.41.1 (https://github.com/gimli-rs/object)
 
 Copyright (c) 2015 The Gimli Developers
 
@@ -13847,7 +13867,7 @@ Used by:
   - gimli 0.33.0 (https://github.com/gimli-rs/gimli)
   - gimli 0.34.0 (https://github.com/gimli-rs/gimli)
   - heck 0.5.0 (https://github.com/withoutboats/heck)
-  - unicode-segmentation 1.13.3 (https://github.com/unicode-rs/unicode-segmentation)
+  - unicode-segmentation 1.14.0 (https://github.com/unicode-rs/unicode-segmentation)
   - unicode-width 0.2.3 (https://github.com/unicode-rs/unicode-width)
   - unicode-xid 0.2.6 (https://github.com/unicode-rs/unicode-xid)
 
@@ -14200,7 +14220,7 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - ammonia 4.2.5 (https://github.com/rust-ammonia/ammonia)
+  - ammonia 4.2.6 (https://github.com/rust-ammonia/ammonia)
 
 Copyright (c) 2015-2022 The ammonia Developers
 
@@ -14465,7 +14485,7 @@ MIT License
 Used by:
   - hyper-rustls 0.27.10 (https://github.com/rustls/hyper-rustls)
   - rustls-native-certs 0.8.5 (https://github.com/rustls/rustls-native-certs)
-  - rustls 0.23.46 (https://github.com/rustls/rustls)
+  - rustls 0.23.49 (https://github.com/rustls/rustls)
 
 Copyright (c) 2016 Joseph Birr-Pixton <jpixton@gmail.com>
 
@@ -16889,7 +16909,7 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - rubato 5.1.0 (https://github.com/HEnquist/rubato)
+  - rubato 5.1.1 (https://github.com/HEnquist/rubato)
 
 Copyright (c) 2020 Henrik Enquist
 
@@ -18146,7 +18166,7 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - rand 0.10.4 (https://github.com/rust-random/rand)
+  - rand 0.10.5 (https://github.com/rust-random/rand)
 
 Copyright 2018 Developers of the Rand project
 Copyright (c) 2014 The Rust Project Developers
@@ -18570,7 +18590,7 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - psl 2.1.275 (https://github.com/addr-rs/psl)
+  - psl 2.1.279 (https://github.com/addr-rs/psl)
 
 MIT License
 
@@ -20074,7 +20094,7 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - mumble-client-protocol 0.4.1 (https://github.com/Mumcord/mumble-client-protocol)
+  - mumble-client-protocol 0.5.0 (https://github.com/Mumcord/mumble-client-protocol)
 
 MIT License
 
@@ -20120,7 +20140,7 @@ Used by:
   - libappindicator-sys 0.10.0
   - libm 0.2.16 (https://github.com/rust-lang/compiler-builtins)
   - mac-notification-sys 0.6.15 (https://github.com/h4llow3En/mac-notification-sys)
-  - minisign-verify 0.3.0 (https://github.com/jedisct1/rust-minisign-verify)
+  - minisign-verify 0.3.2 (https://github.com/jedisct1/rust-minisign-verify)
   - minisign 0.10.0 (https://github.com/jedisct1/rust-minisign)
   - netlink-packet-core 0.9.0 (https://github.com/rust-netlink/netlink-packet-core)
   - netlink-sys 0.9.0 (https://github.com/rust-netlink/netlink-sys)
@@ -20144,9 +20164,9 @@ Used by:
   - objc2-uniform-type-identifiers 0.3.2 (https://github.com/madsmtm/objc2)
   - objc2-web-kit 0.3.2 (https://github.com/madsmtm/objc2)
   - objc2 0.6.5 (https://github.com/madsmtm/objc2)
-  - p12-keystore 0.4.1 (https://github.com/ancwrd1/p12-keystore)
+  - p12-keystore 0.4.3 (https://github.com/ancwrd1/p12-keystore)
   - qrcodegen 1.8.0 (https://github.com/nayuki/QR-Code-generator)
-  - rcgen 0.14.10 (https://github.com/rustls/rcgen)
+  - rcgen 0.14.12 (https://github.com/rustls/rcgen)
   - specta-macros 2.0.0-rc.28 (https://github.com/specta-rs/specta)
   - specta-serde 0.0.15 (https://github.com/specta-rs/specta)
   - specta-typescript 0.0.15 (https://github.com/specta-rs/specta)
@@ -20188,17 +20208,14 @@ Used by:
   - windows-strings 0.101.0 (https://github.com/microsoft/windows-rs)
   - windows-strings 0.5.1 (https://github.com/microsoft/windows-rs)
   - windows-sys 0.101.0 (https://github.com/microsoft/windows-rs)
-  - windows-sys 0.45.0 (https://github.com/microsoft/windows-rs)
   - windows-sys 0.59.0 (https://github.com/microsoft/windows-rs)
   - windows-sys 0.61.2 (https://github.com/microsoft/windows-rs)
-  - windows-targets 0.42.2 (https://github.com/microsoft/windows-rs)
   - windows-targets 0.52.6 (https://github.com/microsoft/windows-rs)
   - windows-threading 0.101.0 (https://github.com/microsoft/windows-rs)
   - windows-threading 0.2.1 (https://github.com/microsoft/windows-rs)
   - windows-version 0.1.7 (https://github.com/microsoft/windows-rs)
   - windows 0.62.2 (https://github.com/microsoft/windows-rs)
   - windows_x86_64_gnu 0.52.6 (https://github.com/microsoft/windows-rs)
-  - windows_x86_64_msvc 0.42.2 (https://github.com/microsoft/windows-rs)
   - windows_x86_64_msvc 0.52.6 (https://github.com/microsoft/windows-rs)
 
 MIT License
@@ -21111,10 +21128,10 @@ Used by:
   - byteorder-lite 0.1.0 (https://github.com/image-rs/byteorder-lite)
   - byteorder 1.5.0 (https://github.com/BurntSushi/byteorder)
   - encoding_rs_io 0.1.8 (https://github.com/BurntSushi/encoding_rs_io)
-  - jiff-core 1.1.0 (https://github.com/BurntSushi/jiff)
+  - jiff-core 1.1.1 (https://github.com/BurntSushi/jiff)
   - jiff-tzdb-platform 1.0.0 (https://github.com/BurntSushi/jiff)
   - jiff-tzdb 1.0.0 (https://github.com/BurntSushi/jiff)
-  - jiff 1.1.0 (https://github.com/BurntSushi/jiff)
+  - jiff 1.1.1 (https://github.com/BurntSushi/jiff)
   - memchr 2.8.3 (https://github.com/BurntSushi/memchr)
   - termcolor 1.4.1 (https://github.com/BurntSushi/termcolor)
   - walkdir 2.5.0 (https://github.com/BurntSushi/walkdir)
@@ -21306,6 +21323,37 @@ The MIT License (MIT)
 
 Copyright (c) 2015-2020 Julien Cretin
 Copyright (c) 2017-2020 Google Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+--------------------------------------------------------------------------------
+MIT License
+--------------------------------------------------------------------------------
+
+Used by:
+  - aws-lc-sys 0.48.0 (https://github.com/aws/aws-lc-rs)
+
+The MIT License (MIT)
+
+Copyright (c) 2015-2020 the fiat-crypto authors (see
+https://github.com/mit-plv/fiat-crypto/blob/master/AUTHORS).
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -23580,7 +23628,7 @@ The Unlicense
 --------------------------------------------------------------------------------
 
 Used by:
-  - ksni 0.3.8 (https://github.com/iovxw/ksni)
+  - ksni 0.3.9 (https://github.com/iovxw/ksni)
 
 This is free and unencumbered software released into the public domain.
 
@@ -23670,7 +23718,7 @@ NPM DEPENDENCIES (production)
 =============================
 
 --------------------------------------------------------------------------------
-@fontsource-variable/bricolage-grotesque@5.3.0
+@fontsource-variable/bricolage-grotesque@5.3.1
 --------------------------------------------------------------------------------
 
 License: OFL-1.1
@@ -23772,7 +23820,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 --------------------------------------------------------------------------------
-@fontsource-variable/instrument-sans@5.3.0
+@fontsource-variable/instrument-sans@5.3.1
 --------------------------------------------------------------------------------
 
 License: OFL-1.1
@@ -23874,7 +23922,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 --------------------------------------------------------------------------------
-@tanstack/react-virtual@3.14.32
+@tanstack/react-virtual@3.14.34
 --------------------------------------------------------------------------------
 
 License: MIT
@@ -23904,7 +23952,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-@tanstack/virtual-core@3.19.17
+@tanstack/virtual-core@3.20.0
 --------------------------------------------------------------------------------
 
 License: MIT
@@ -24412,7 +24460,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-i18next@27.2.11
+i18next@27.2.12
 --------------------------------------------------------------------------------
 
 License: MIT
@@ -24442,7 +24490,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-marked@18.4.0
+marked@18.4.1
 --------------------------------------------------------------------------------
 
 License: MIT
