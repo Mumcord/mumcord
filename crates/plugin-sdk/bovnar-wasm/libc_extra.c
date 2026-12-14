@@ -5,6 +5,8 @@
  * Only the conversions Bovnar uses are supported: %d %i %u with the l/ll
  * modifiers, %s, %c and %%, plus the '0' and '-' flags, a width and an
  * integer precision. */
+#include <errno.h>
+#include <fcntl.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -112,4 +114,13 @@ int printf(const char *fmt, ...)
 {
 	(void)fmt;
 	return 0;
+}
+
+/* Bovnar asks whether a descriptor is non-blocking; a plugin has no descriptors. */
+int fcntl(int fd, int cmd, ...)
+{
+	(void)fd;
+	(void)cmd;
+	errno = EBADF;
+	return -1;
 }
