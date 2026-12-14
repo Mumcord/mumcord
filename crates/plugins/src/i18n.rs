@@ -2,12 +2,13 @@
 //! `manifest.name` and `manifest.description` override the manifest's English text. The app
 //! language wins, then its base language, then English, then the manifest itself. The languages a
 //! plugin offers are simply the files present. `chat_patterns.<n>.description` translates the
-//! description of the manifest's chat pattern `n` the same way.
+//! description of the manifest's chat pattern `n` the same way, `app_menu.<id>.label` the label of
+//! its Apps-menu item `<id>`.
 
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use crate::manifest::{Manifest, is_language_tag};
+use crate::manifest::{AppMenuItem, MAX_LABEL_CHARS, Manifest, is_language_tag, is_reserved_label};
 use crate::package::Package;
 use crate::patterns::MAX_PATTERN_DESCRIPTION_CHARS;
 
@@ -84,6 +85,34 @@ pub fn display_text(manifest: &Manifest, plugin_dir: &Path, language: &str) -> D
 /// is installed (the install prompt shows them with `chat.patterns`).
 pub fn chat_pattern_descriptions(package: &Package, language: &str) -> Vec<String> {
     pattern_descriptions(&package.manifest, &package_tables(package, language))
+}
+
+/// The manifest's Apps-menu items with their labels in `language` (FR-9.53). The manifest's rules
+/// hold for translations too: one that is too long or that Mumcord uses itself is skipped, so a
+/// plugin cannot pass off its item as a built-in one in another language (FR-9.54).
+pub fn app_menu_items(manifest: &Manifest, plugin_dir: &Path, language: &str) -> Vec<AppMenuItem> {
+    if manifest.app_menu.is_empty() {
+        return Vec::new();
+    }
+    let tables = tables(language, |tag| {
+        read_table(&plugin_dir.join("i18n").join(format!("{tag}.json")))
+    });
+    manifest
+        .app_menu
+        .iter()
+        .map(|item| {
+            let key = format!("app_menu.{}.label", item.id);
+            let label = tables.iter().find_map(|t| {
+                let label = t.get(&key)?.trim();
+                let usable = label.chars().count() <= MAX_LABEL_CHARS && !is_reserved_label(label);
+                usable.then(|| clean(label, MAX_LABEL_CHARS)).flatten()
+            });
+            AppMenuItem {
+                label: label.unwrap_or_else(|| item.label.clone()),
+                ..item.clone()
+            }
+        })
+        .collect()
 }
 
 fn package_tables(package: &Package, language: &str) -> Vec<BTreeMap<String, String>> {
@@ -175,6 +204,40 @@ mod tests {
         let json = r#"{"manifest":1,"id":"pets","name":"Pets","version":"1.0.0","api":"^1.0",
             "authors":["A"],"description":"English text","categories":["fun"],"license":"MIT"}"#;
         Manifest::parse(json.as_bytes()).expect("valid")
+    }
+
+    #[test]
+    fn apps_menu_labels_follow_the_language_and_keep_the_manifest_rules() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        std::fs::create_dir(dir.path().join("i18n")).expect("mkdir");
+        let write = |tag: &str, label: &str| {
+            let json = serde_json::json!({ "app_menu.start.label": label }).to_string();
+            std::fs::write(dir.path().join(format!("i18n/{tag}.json")), json).expect("write");
+        };
+        let mut m = manifest();
+        m.app_menu = vec![AppMenuItem {
+            id: "start".into(),
+            label: "Start pets".into(),
+            icon: None,
+        }];
+        let label = |language: &str| app_menu_items(&m, dir.path(), language)[0].label.clone();
+
+        assert_eq!(label("de"), "Start pets", "no translation");
+        write("de", "Haustiere starten");
+        assert_eq!(label("de-AT"), "Haustiere starten");
+        assert_eq!(label("fr"), "Start pets");
+
+        // Reserved, "Mumcord …" and too long labels are refused in the manifest, so here too.
+        for refused in [
+            "Settings",
+            "Mumcord Pets",
+            &"x".repeat(MAX_LABEL_CHARS + 1),
+            "a\nb",
+            " ",
+        ] {
+            write("de", refused);
+            assert_eq!(label("de"), "Start pets", "{refused:?}");
+        }
     }
 
     #[test]

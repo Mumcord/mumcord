@@ -675,14 +675,18 @@ impl PluginService {
         self.ctx.storage.set_identity(identity);
     }
 
-    /// The app language changed: running plugins get `language-changed`.
     /// The app language plugins see (e.g. `de`), for texts the host reads from a package.
     pub fn language(&self) -> &str {
         &self.language
     }
 
+    /// The app language changed: running plugins get `language-changed`, and the texts the host
+    /// shows for them (names, Apps-menu items) follow.
     pub fn set_language(&mut self, language: &str) {
-        language.clone_into(&mut self.language);
+        if self.language != language {
+            language.clone_into(&mut self.language);
+            self.changed();
+        }
         self.host
             .broadcast(&Event::LanguageChanged(self.language.clone()));
     }
