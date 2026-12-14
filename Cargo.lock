@@ -4533,6 +4533,7 @@ dependencies = [
  "ammonia",
  "anyhow",
  "ashpd",
+ "aws-lc-rs",
  "backtrace",
  "base64 0.23.1",
  "block2",
@@ -4606,6 +4607,7 @@ dependencies = [
  "x509-parser",
  "xattr",
  "zbus 6.6.0",
+ "zeroize",
  "zip",
 ]
 

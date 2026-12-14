@@ -26,7 +26,9 @@ use tokio::sync::{mpsc, watch};
 use tokio::task::JoinHandle;
 
 use super::crypto::{FrameOpener, FrameSealer, ShareKey, TrackOpener, TrackSealer};
-use super::keyx::{self, CertKey, PendingRequest, Reassembler, SharerChannel, ViewerChannel};
+use super::keyx::{
+    self, CertKey, Exchange, PendingRequest, Reassembler, SharerChannel, ViewerChannel,
+};
 use crate::inspector::{MediaFormat, MediaTap, MediaTapSink, TapDirection};
 use crate::screen_share::media::Subscription;
 use crate::screen_share::wire::{self, Codec, Frame, FrameHeader, FrameKind};
@@ -948,14 +950,15 @@ pub(crate) struct Subscriber {
 }
 
 impl Subscriber {
-    /// Joins broadcast `id` of the sharer with certificate `sharer_hash` over `link`.
+    /// Joins broadcast `id` of the sharer with certificate `sharer_hash` over `link`, asking for
+    /// the keys with `exchange`.
     /// Decrypted frames go to the returned receiver; the viewer's requests to the sharer go out
     /// through the returned [`Requests`].
     pub fn start(
         rt: &tokio::runtime::Handle,
         id: BroadcastId,
         me: CertKey,
-        sharer_hash: String,
+        (sharer_hash, exchange): (String, Exchange),
         link: BroadcastLink,
         on_end: OnEnd,
     ) -> (Self, mpsc::Receiver<Frame>, Requests) {
@@ -970,6 +973,7 @@ impl Subscriber {
                 id,
                 me,
                 sharer_hash,
+                exchange,
                 media,
                 pending: None,
                 channel: None,
@@ -1032,6 +1036,7 @@ struct SubscriberState {
     id: BroadcastId,
     me: CertKey,
     sharer_hash: String,
+    exchange: Exchange,
     media: bool,
     pending: Option<PendingRequest>,
     channel: Option<SharerChannel>,
@@ -1108,7 +1113,7 @@ impl SubscriberState {
     }
 
     async fn request_keys(&mut self, units: &mpsc::Sender<Vec<u8>>) -> bool {
-        let (pending, request) = match keyx::request(self.id, &self.me) {
+        let (pending, request) = match keyx::request(self.id, &self.me, self.exchange) {
             Ok(request) => request,
             Err(e) => {
                 tracing::warn!(error = %e, "broadcast key request not made");

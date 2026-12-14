@@ -60,7 +60,7 @@ use crate::screen_share::broadcast::crypto::{
     TrackSealer,
 };
 use crate::screen_share::broadcast::keyx::{
-    self, CertKey, PendingRequest, Reassembler, SharerChannel, ViewerChannel,
+    self, CertKey, Exchange, PendingRequest, Reassembler, SharerChannel, ViewerChannel,
 };
 use crate::screen_share::broadcast::link::send_chunks;
 use crate::session::{Engine, EngineEvent, SessionCtx, WeakEngine, lock};
@@ -679,7 +679,9 @@ impl Engine {
             if !in_own_channel(&ctx, sharer) {
                 return;
             }
-            let subscriber = Subscriber::start(&engine, key, id, me, hash, link, on_end);
+            let exchange = Exchange::for_sharer(engine.mumcord_state(), server_id, sharer);
+            let subscriber =
+                Subscriber::start(&engine, key, id, me, (hash, exchange), link, on_end);
             lock(&relay.broadcasts).receiving.insert(key, subscriber);
         });
     }
@@ -1213,7 +1215,7 @@ impl Subscriber {
         key: Key,
         id: BroadcastId,
         me: CertKey,
-        sharer_hash: String,
+        (sharer_hash, exchange): (String, Exchange),
         link: BroadcastLink,
         on_end: OnEnd,
     ) -> Self {
@@ -1225,6 +1227,7 @@ impl Subscriber {
                 id,
                 me,
                 sharer_hash,
+                exchange,
                 media,
                 pending: None,
                 channel: None,
@@ -1251,6 +1254,7 @@ struct SubscriberTask {
     id: BroadcastId,
     me: CertKey,
     sharer_hash: String,
+    exchange: Exchange,
     media: bool,
     pending: Option<PendingRequest>,
     channel: Option<SharerChannel>,
@@ -1305,7 +1309,7 @@ impl SubscriberTask {
     }
 
     async fn request_keys(&mut self, units: &mpsc::Sender<Vec<u8>>) -> bool {
-        let (pending, request) = match keyx::request(self.id, &self.me) {
+        let (pending, request) = match keyx::request(self.id, &self.me, self.exchange) {
             Ok(request) => request,
             Err(e) => {
                 tracing::warn!(error = %e, "plugin broadcast key request not made");

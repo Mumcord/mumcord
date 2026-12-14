@@ -516,7 +516,8 @@ fn fuzz_keyx_chunk_reassembler_survives_hostile_chunks() {
 fn fuzz_keyx_update_survives_hostile_updates() {
     let viewer = identity(&rcgen::PKCS_ED25519);
     let sharer = identity(&rcgen::PKCS_ED25519);
-    let (pending, request) = keyx::request(BROADCAST, &cert_key(&viewer)).expect("request");
+    let (pending, request) =
+        keyx::request(BROADCAST, &cert_key(&viewer), keyx::Exchange::Hybrid).expect("request");
     let keys = vec![ShareKey::generate(4).expect("share key")];
     let (mut viewer_channel, answer) =
         keyx::answer_request(BROADCAST, &cert_key(&sharer), &request, |_| true, &keys)

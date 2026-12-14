@@ -1186,11 +1186,16 @@ impl Engine {
             .broadcast(&ann, &token, BindRole::Subscriber, media)
             .await
             .map_err(|e| failed(&e.to_string()))?;
+        let exchange = crate::screen_share::broadcast::keyx::Exchange::for_sharer(
+            self.mumcord_state(),
+            server_id,
+            sharer,
+        );
         let (subscriber, frames, _units) = crate::screen_share::broadcast::link::Subscriber::start(
             self.runtime(),
             bid,
             me,
-            hash,
+            (hash, exchange),
             link,
             Box::new(|_| {}),
         );

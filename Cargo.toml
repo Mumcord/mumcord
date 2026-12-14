@@ -103,6 +103,9 @@ rand = "0.10"
 # Direct use for file sharing and screen sharing (spec 07): AES-GCM, X25519, signatures. TLS
 # uses aws-lc-rs; ring stays for these, so stored and exchanged data keeps its exact format.
 ring = "0.17"
+# ML-KEM-768 for the key exchange of shares through the relay (spec 07, FR-7.102); the same library
+# and build options as rustls, so nothing new is linked.
+aws-lc-rs = { version = "1.20", default-features = false, features = ["aws-lc-sys", "prebuilt-nasm"] }
 sha1 = "0.11"
 # Content hash of full-size images shared between Mumcord clients (FR-1.60c).
 sha2 = "0.11"
