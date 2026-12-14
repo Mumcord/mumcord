@@ -36,7 +36,7 @@ impl PinnedPeer {
     pub(crate) fn new(hash: String) -> Arc<Self> {
         Arc::new(Self {
             hash,
-            provider: Arc::new(rustls::crypto::ring::default_provider()),
+            provider: Arc::new(rustls::crypto::aws_lc_rs::default_provider()),
             mismatch: AtomicBool::new(false),
             mismatch_seen: Notify::new(),
         })
@@ -185,7 +185,7 @@ impl RelayPin {
     pub(crate) fn new(fingerprint: [u8; 32]) -> Arc<Self> {
         Arc::new(Self {
             fingerprint,
-            provider: Arc::new(rustls::crypto::ring::default_provider()),
+            provider: Arc::new(rustls::crypto::aws_lc_rs::default_provider()),
             mismatch: AtomicBool::new(false),
         })
     }
@@ -259,7 +259,7 @@ pub(crate) fn relay_client_config(
     pin: &Arc<RelayPin>,
 ) -> Result<Arc<rustls::ClientConfig>, rustls::Error> {
     let mut config = rustls::ClientConfig::builder_with_provider(Arc::new(
-        rustls::crypto::ring::default_provider(),
+        rustls::crypto::aws_lc_rs::default_provider(),
     ))
     .with_protocol_versions(&[&rustls::version::TLS13])?
     .dangerous()
@@ -275,7 +275,16 @@ pub(crate) fn quic_configs(
     key: &PrivateKeyDer<'static>,
     peer: &Arc<PinnedPeer>,
 ) -> Result<(quinn::ClientConfig, quinn::ServerConfig), rustls::Error> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+    quic_configs_with(provider, chain, key, peer)
+}
+
+fn quic_configs_with(
+    provider: Arc<CryptoProvider>,
+    chain: &[CertificateDer<'static>],
+    key: &PrivateKeyDer<'static>,
+    peer: &Arc<PinnedPeer>,
+) -> Result<(quinn::ClientConfig, quinn::ServerConfig), rustls::Error> {
     // QUIC requires TLS 1.3.
     let versions = &[&rustls::version::TLS13];
 
@@ -300,4 +309,94 @@ pub(crate) fn quic_configs(
         quinn::ClientConfig::new(Arc::new(client)),
         quinn::ServerConfig::with_crypto(Arc::new(server)),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::net::{Ipv4Addr, SocketAddr};
+
+    use super::*;
+
+    struct Side {
+        chain: Vec<CertificateDer<'static>>,
+        key: PrivateKeyDer<'static>,
+        hash: String,
+        provider: Arc<CryptoProvider>,
+    }
+
+    fn side(name: &str, provider: CryptoProvider) -> Side {
+        // RSA, like the certificates Mumcord and most Mumble clients create.
+        let identity = mumcord_store::Identity::generate(name).expect("identity");
+        Side {
+            chain: vec![CertificateDer::from(identity.cert_der().to_vec())],
+            key: PrivateKeyDer::Pkcs8(identity.key_pkcs8_der().to_vec().into()),
+            hash: identity.cert_hash(),
+            provider: Arc::new(provider),
+        }
+    }
+
+    fn current() -> CryptoProvider {
+        rustls::crypto::aws_lc_rs::default_provider()
+    }
+
+    /// Mumcord up to 0.12.1.
+    #[expect(deprecated, reason = "older clients use it")]
+    fn old() -> CryptoProvider {
+        rustls::crypto::ring::default_provider()
+    }
+
+    /// Connects `client` to `server` over QUIC, each pinned to the other, and sends a message.
+    async fn connect(client: &Side, server: &Side) {
+        let configs = |own: &Side, other: &Side| {
+            let peer = PinnedPeer::new(other.hash.clone());
+            quic_configs_with(own.provider.clone(), &own.chain, &own.key, &peer).expect("configs")
+        };
+        let local = SocketAddr::from((Ipv4Addr::LOCALHOST, 0));
+        let listener =
+            quinn::Endpoint::server(configs(server, client).1, local).expect("server endpoint");
+        let dialer = quinn::Endpoint::client(local).expect("client endpoint");
+        let connecting = dialer
+            .connect_with(
+                configs(client, server).0,
+                listener.local_addr().expect("address"),
+                "mumcord",
+            )
+            .expect("dial");
+        let accepting = async { listener.accept().await.expect("incoming").await };
+        let (dialed, accepted) = tokio::join!(connecting, accepting);
+        let (dialed, accepted) = (dialed.expect("client side"), accepted.expect("server side"));
+
+        let mut send = dialed.open_uni().await.expect("open");
+        send.write_all(b"ping").await.expect("write");
+        send.finish().expect("finish");
+        let mut recv = accepted.accept_uni().await.expect("accept");
+        assert_eq!(recv.read_to_end(16).await.expect("read"), b"ping");
+    }
+
+    #[tokio::test]
+    async fn old_and_new_clients_connect_in_both_directions() {
+        let (new_a, new_b) = (side("new-a", current()), side("new-b", current()));
+        let old = side("old", old());
+        connect(&new_a, &old).await;
+        connect(&old, &new_a).await;
+        connect(&new_a, &new_b).await;
+    }
+
+    #[test]
+    fn offers_post_quantum_first_and_the_classical_groups_of_older_clients() {
+        use rustls::NamedGroup;
+        let groups: Vec<_> = current()
+            .kx_groups
+            .iter()
+            .map(|group| group.name())
+            .collect();
+        assert_eq!(groups.first(), Some(&NamedGroup::X25519MLKEM768));
+        for group in old().kx_groups {
+            assert!(
+                groups.contains(&group.name()),
+                "{:?} is missing",
+                group.name()
+            );
+        }
+    }
 }

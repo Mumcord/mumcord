@@ -62,6 +62,8 @@ tauri-plugin-single-instance.workspace = true
 tauri-plugin-global-shortcut.workspace = true
 # In-app updater (#168): download, minisign signature check, install and relaunch.
 tauri-plugin-updater.workspace = true
+# Sets the TLS library the updater uses; without it the updater picks ring.
+rustls.workspace = true
 minisign-verify = "0.3"
 sha2.workspace = true
 

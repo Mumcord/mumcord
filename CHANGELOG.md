@@ -6,6 +6,12 @@
 
 - The cursor no longer jumps out of the text field to "Choose picture" while you write in the Edit profile window (#1051). The window moved the cursor back to its first button whenever the user panel behind it refreshed, for example when you started or stopped talking; now it does so only once, when it opens. The same is fixed for the other windows built the same way, such as registering on a server. Thanks to @darthzapp for the report (#1051).
 
+### Security
+
+- Encrypted connections now also use a key exchange that is meant to withstand future quantum computers (X25519MLKEM768), whenever the other side supports it (#1044): direct connections between Mumcord users, the relay, link previews, downloads, plugins and the updater. Older Mumcord versions and servers without it keep working, because both sides fall back to the methods used so far. Underneath, these connections moved from the crypto library ring to aws-lc-rs, which rustls now recommends, and rustls is updated to 0.23.49. The connection to the Mumble server itself still uses ring for now.
+- The in-game overlay no longer uses `owned_ttf_parser` 0.25.1, which its authors withdrew from the package registry; it now uses 0.25.3 with `ab_glyph` 0.2.33. No security problem is known in the withdrawn version.
+- `css-what` 8.1.0 fixes three problems with manipulated CSS selectors (GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff). Only Mumcord's automated tests use this package; it is not part of the app, so users were never affected.
+
 ## [0.12.1] - 2026-12-09
 
 ### Added

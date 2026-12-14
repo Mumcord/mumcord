@@ -673,6 +673,10 @@ pub fn run() {
     if !webview2::ensure_available() {
         std::process::exit(1);
     }
+    // The updater takes the process-wide TLS library and would otherwise install ring. An error
+    // only means that one is installed already.
+    #[cfg(not(target_os = "freebsd"))]
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let context = tauri::generate_context!();
     // Before anything opens the database: a profile from a newer Mumcord must stay untouched.
     newer_profile::stop_if_newer(&context.config().identifier);

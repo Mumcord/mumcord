@@ -70,7 +70,7 @@ the Linux AppImage carries GStreamer and WebKitGTK from its Ubuntu 24.04 build h
 The camera background effects embed the MediaPipe Selfie Segmenter models (bundled
 in the bgmatte crate) and load the ONNX Runtime library at run time; the built-in
 camera background images are Mumcord's own work.
-BoringSSL-derived code compiled in by the ring crate is covered by ring's license
+BoringSSL-derived code compiled in by the ring and aws-lc-sys crates is covered by their license
 texts in the Rust section below.
 
 NATIVE

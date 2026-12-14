@@ -585,7 +585,7 @@ jobs:
           exit "$status"
 
   # The engine for the two Android ABIs (arm64-v8a for phones, x86_64 for the emulator). Its
-  # dependency tree still compiles C code (ring, SQLite, Opus, Bovnar), hence the NDK.
+  # dependency tree still compiles C code (aws-lc, ring, SQLite, Opus, Bovnar), hence the NDK.
   engine-android:
     name: Engine for Android
     needs: mobile-changes

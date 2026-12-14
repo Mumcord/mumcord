@@ -76,7 +76,7 @@ pub struct Client {
 impl Client {
     pub fn new(policy: UrlPolicy) -> Result<Self, RegistryError> {
         use rustls_platform_verifier::BuilderVerifierExt;
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let tls = rustls::ClientConfig::builder_with_provider(provider)
             .with_safe_default_protocol_versions()
             .and_then(|builder| builder.with_platform_verifier())

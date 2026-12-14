@@ -61,20 +61,22 @@ mumcord-plugin-sdk = { path = "crates/plugin-sdk", version = "0.12" }
 
 # Async, networking, TLS
 tokio = { version = "1.54", features = ["full"] }
-# ring instead of the default aws-lc-rs: no cmake/NASM needed on Windows and macOS.
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
-tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
+# aws-lc-rs, rustls' maintained provider: it offers the post-quantum key exchange X25519MLKEM768
+# next to the classical ones, so older servers and clients keep working. prebuilt-nasm (on through
+# quinn) saves Windows builds from needing NASM.
+rustls = { version = "0.23.48", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12", "logging"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12", "logging"] }
 bytes = "1"
-# Link previews (FR-1.49): HTTP/1.1 client on the same rustls/ring stack as the Mumble
+# Link previews (FR-1.49): HTTP/1.1 client on the same rustls stack as the Mumble
 # connection, with the OS certificate store for web sites. gzip because the public server list
 # (#68) refuses requests that do not accept it; responses are decompressed before the size cap.
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "gzip"] }
 rustls-platform-verifier = "0.7"
 
-# Direct Mumcord-to-Mumcord connections (FR-2.35): QUIC on the same rustls/ring stack, router
+# Direct Mumcord-to-Mumcord connections (FR-2.35): QUIC on the same rustls stack, router
 # port mapping over UPnP (igd-next) and NAT-PMP/PCP (crab_nat), default gateway and interface
 # addresses (netdev).
-quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
 igd-next = { version = "0.18", default-features = false, features = ["aio_tokio"] }
 crab_nat = "0.8"
 netdev = { version = "0.47", default-features = false, features = ["gateway"] }
@@ -98,8 +100,8 @@ base64 = "0.23"
 plist = "1.10"
 windows-registry = "0.100"
 rand = "0.10"
-# Direct use for file sharing and screen sharing (spec 07): AES-GCM, X25519, signatures. The same
-# ring that rustls already uses, so nothing new is linked.
+# Direct use for file sharing and screen sharing (spec 07): AES-GCM, X25519, signatures. TLS
+# uses aws-lc-rs; ring stays for these, so stored and exchanged data keeps its exact format.
 ring = "0.17"
 sha1 = "0.11"
 # Content hash of full-size images shared between Mumcord clients (FR-1.60c).
