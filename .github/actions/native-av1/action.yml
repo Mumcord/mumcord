@@ -56,7 +56,9 @@ runs:
             nasm=2.16.03
             curl -fsSL -o "$RUNNER_TEMP/nasm.zip" \
               "https://www.nasm.us/pub/nasm/releasebuilds/$nasm/win64/nasm-$nasm-win64.zip"
-            unzip -q "$RUNNER_TEMP/nasm.zip" -d "$RUNNER_TEMP"
+            # The Windows runner images no longer ship unzip (actions/runner-images#15504).
+            powershell -NoProfile -Command "Expand-Archive -Path '$(cygpath -w "$RUNNER_TEMP/nasm.zip")' -DestinationPath '$(cygpath -w "$RUNNER_TEMP")' -Force"
+            test -f "$RUNNER_TEMP/nasm-$nasm/nasm.exe" || { echo "nasm.exe is missing after unpacking" >&2; exit 1; }
             cygpath -w "$RUNNER_TEMP/nasm-$nasm" >> "$GITHUB_PATH"
             ;;
         esac

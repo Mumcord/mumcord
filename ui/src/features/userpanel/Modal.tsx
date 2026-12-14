@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useId, useRef, type ReactNode } from "react";
 
 const FOCUSABLE = 'button, input, textarea, [href], [tabindex]:not([tabindex="-1"])';
 
@@ -28,6 +28,11 @@ export function Modal({
 }: ModalProps) {
   const titleId = useId();
   const ref = useRef<HTMLDivElement>(null);
+  // Callers may pass a new function on every render. The effect below must not run again for that:
+  // it would move the focus back to the first control while someone is typing (issue #1051).
+  const close = useEffectEvent(() => {
+    onClose();
+  });
 
   useEffect(() => {
     const dialog = ref.current;
@@ -40,7 +45,7 @@ export function Modal({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.stopPropagation();
-        onClose();
+        close();
         return;
       }
       if (event.key !== "Tab") return;
@@ -71,7 +76,7 @@ export function Modal({
       dialog.removeEventListener("keydown", onKeyDown);
       keepFocus.disconnect();
     };
-  }, [onClose]);
+  }, []);
 
   return (
     <div className="userpanel-modal">

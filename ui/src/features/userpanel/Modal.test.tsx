@@ -39,4 +39,23 @@ describe("Modal", () => {
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it("leaves the focus in the text field when the parent re-renders with a new onClose (issue #1051)", () => {
+    const firstClose = vi.fn();
+    const latestClose = vi.fn();
+    const dialog = (onClose: () => void) => (
+      <Modal title="Edit profile" onClose={onClose}>
+        <button type="button">Choose picture</button>
+        <textarea aria-label="Comment" />
+      </Modal>
+    );
+    const { rerender } = render(dialog(firstClose));
+    const comment = screen.getByRole("textbox", { name: "Comment" });
+    comment.focus();
+    rerender(dialog(latestClose));
+    expect(comment).toHaveFocus();
+    fireEvent.keyDown(comment, { key: "Escape" });
+    expect(firstClose).not.toHaveBeenCalled();
+    expect(latestClose).toHaveBeenCalledTimes(1);
+  });
 });

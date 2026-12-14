@@ -43,7 +43,15 @@ fi
 unpacked=$(mktemp -d)
 trap 'rm -rf "$unpacked"' EXIT
 case $ext in
-  zip) unzip -q "$archive" -d "$unpacked" && cp "$unpacked/mumbot.exe" "$dest/" ;;
+  zip)
+    if command -v unzip >/dev/null; then
+      unzip -q "$archive" -d "$unpacked"
+    else
+      # The Windows runner images no longer ship unzip (actions/runner-images#15504).
+      powershell -NoProfile -Command "Expand-Archive -Path '$(cygpath -w "$archive")' -DestinationPath '$(cygpath -w "$unpacked")' -Force"
+    fi
+    cp "$unpacked/mumbot.exe" "$dest/"
+    ;;
   *) tar -xzf "$archive" -C "$unpacked" && cp "$unpacked/mumbot" "$dest/" ;;
 esac
 echo "mumbot $MUMBOT_VERSION ($target) in $dest"
