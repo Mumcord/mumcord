@@ -8,7 +8,7 @@
 
 ### Security
 
-- Encrypted connections now also use a key exchange that is meant to withstand future quantum computers (X25519MLKEM768), whenever the other side supports it (#1044): direct connections between Mumcord users, the relay, link previews, downloads, plugins and the updater. Older Mumcord versions and servers without it keep working, because both sides fall back to the methods used so far. Underneath, these connections moved from the crypto library ring to aws-lc-rs, which rustls now recommends, and rustls is updated to 0.23.49. The connection to the Mumble server itself still uses ring for now.
+- Encrypted connections now also use a key exchange that is meant to withstand future quantum computers (X25519MLKEM768), whenever the other side supports it (#1044): the connection to the Mumble server, direct connections between Mumcord users, the relay, link previews, downloads, plugins and the updater. The official Mumble 1.6 server image supports it already, without any setting. Older servers and older Mumcord versions keep working, because both sides fall back to the methods used so far. Underneath, these connections moved from the crypto library ring to aws-lc-rs, which rustls now recommends, and rustls is updated to 0.23.49.
 - The in-game overlay no longer uses `owned_ttf_parser` 0.25.1, which its authors withdrew from the package registry; it now uses 0.25.3 with `ab_glyph` 0.2.33. No security problem is known in the withdrawn version.
 - `css-what` 8.1.0 fixes three problems with manipulated CSS selectors (GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff). Only Mumcord's automated tests use this package; it is not part of the app, so users were never affected.
 
