@@ -10379,14 +10379,14 @@ Apache License 2.0
 --------------------------------------------------------------------------------
 
 Used by:
-  - ab_glyph 0.2.32 (https://github.com/alexheretic/ab-glyph)
+  - ab_glyph 0.2.33 (https://github.com/alexheretic/ab-glyph)
   - ab_glyph_rasterizer 0.1.10 (https://github.com/alexheretic/ab-glyph)
   - audio-codec-algorithms 0.8.1 (https://github.com/karip/audio-codec-algorithms)
   - constant_time_eq 0.6.1 (https://codeberg.org/cesarb/constant_time_eq)
   - cranelift-assembler-x64 0.138.1
   - cranelift-bitset 0.138.1 (https://github.com/bytecodealliance/wasmtime)
   - dunce 1.0.5 (https://gitlab.com/kornelski/dunce)
-  - owned_ttf_parser 0.25.1 (https://github.com/alexheretic/owned-ttf-parser)
+  - owned_ttf_parser 0.25.3 (https://github.com/alexheretic/owned-ttf-parser)
   - pulley-interpreter 51.0.1 (https://github.com/bytecodealliance/wasmtime/tree/main/pulley)
   - pulley-macros 51.0.1 (https://github.com/bytecodealliance/wasmtime/tree/main/pulley/macros)
   - rpassword 7.5.5 (https://github.com/conradkleinespel/rpassword)
