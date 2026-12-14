@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-14
+
 ### Fixed
 
 - The cursor no longer jumps out of the text field to "Choose picture" while you write in the Edit profile window (#1051). The window moved the cursor back to its first button whenever the user panel behind it refreshed, for example when you started or stopped talking; now it does so only once, when it opens. The same is fixed for the other windows built the same way, such as registering on a server. Thanks to @darthzapp for the report (#1051).
@@ -961,6 +963,7 @@ _**License change:** Mumcord is licensed under the GNU AGPL-3.0 only from this v
 
 _First release._
 
+[0.13.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.13.0
 [0.12.1]: https://github.com/Mumcord/mumcord/releases/tag/v0.12.1
 [0.12.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.12.0
 [0.11.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.11.0

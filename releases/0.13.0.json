@@ -1,0 +1,180 @@
+{
+  "assets": [
+    {
+      "name": "Mumcord-0.13.0-1.aarch64.rpm",
+      "sha256": "bb94f2abc4cd22090468a9b7387de60d70b13c759f3fd4a1e11783dfdb7e34f2",
+      "size": 89157530
+    },
+    {
+      "name": "Mumcord-0.13.0-1.x86_64.rpm",
+      "sha256": "cc8cc5779af6bd682d4263043848058a1b5d31e227004966cac0dee450241a25",
+      "size": 90296378
+    },
+    {
+      "name": "Mumcord_0.13.0_aarch64.AppImage",
+      "sha256": "ae06d4a2e1cb7c6ff0f8a377b60d43fe1ab32d343413966e063e26c154192238",
+      "size": 167946760
+    },
+    {
+      "name": "Mumcord_0.13.0_aarch64.AppImage.sig",
+      "sha256": "1c207f3eb1d992a25debf256c4e38f3e82cc8d5ad64a1a8669f23955f6bf2297",
+      "size": 444
+    },
+    {
+      "name": "Mumcord_0.13.0_aarch64.app.tar.gz",
+      "sha256": "ebcf97352dd3257669671b5215006d09515597a274e987099024b4f08155dfcc",
+      "size": 72765680
+    },
+    {
+      "name": "Mumcord_0.13.0_aarch64.app.tar.gz.sig",
+      "sha256": "25205a5f697aff8820a4a311e80d3bdad260e298c6e1be01e78e9b8ecbb16860",
+      "size": 444
+    },
+    {
+      "name": "Mumcord_0.13.0_aarch64.dmg",
+      "sha256": "d4b43da5c79937b9d6c6bae6b2ee6c882cb5220cd4e37d4eb5d316b9b6be7d22",
+      "size": 73152209
+    },
+    {
+      "name": "Mumcord_0.13.0_amd64.AppImage",
+      "sha256": "9ecd691b737d1e7fc5afcd2eae12f328ba435dc807f52b722c9ac1758cd7989b",
+      "size": 171436536
+    },
+    {
+      "name": "Mumcord_0.13.0_amd64.AppImage.sig",
+      "sha256": "46f96f9b311eb043b102a38e2eb0f570cfb88e85b95f2571ef14b7bffdaaf6ae",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.13.0_amd64.deb",
+      "sha256": "0a1b2bcf65f559aaa1edc090cb9a1ea1a392741f1d26ef989141a755be6a7fb4",
+      "size": 90294036
+    },
+    {
+      "name": "Mumcord_0.13.0_arm64.deb",
+      "sha256": "9d56eed2956e508272ea4c0ddfe3eac4ee69b9673ec834515e4aeb76902f82e9",
+      "size": 89154022
+    },
+    {
+      "name": "Mumcord_0.13.0_x64-portable.zip",
+      "sha256": "9d389432ae0c7ff6694086edcf1b193fead82bf8865e51f43b60fcc2381c4d7f",
+      "size": 69527496
+    },
+    {
+      "name": "Mumcord_0.13.0_x64-setup.exe",
+      "sha256": "b753d3fadf5aeebf61aca93e88d62e7b3cec6b3c6d73b05792f76e3a2c568093",
+      "size": 56706808
+    },
+    {
+      "name": "Mumcord_0.13.0_x64-setup.exe.sig",
+      "sha256": "fdb0d59c879850d732f9ac5677acd1438271b721b1429bdf7e3fa9d818f95ec4",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.13.0_x64.app.tar.gz",
+      "sha256": "7311bacab839fcce386076b5fb7c4aa0299ca45952894474c6376507518a6c3d",
+      "size": 79772818
+    },
+    {
+      "name": "Mumcord_0.13.0_x64.app.tar.gz.sig",
+      "sha256": "0e586702f2c0fa99bba96217773706990eca31fef1f3557abda1a51421581ef0",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.13.0_x64.dmg",
+      "sha256": "75149adb6f5ebaeed9f4e1feb3fa0fadf75350321d414c7c0a76f5ab5756bf12",
+      "size": 80065036
+    },
+    {
+      "name": "SHA256SUMS",
+      "sha256": "e43691f52bf5668c205b01498b4f83eadf6ffaf69fe9fd52294e143945e5bc3b",
+      "size": 2726
+    },
+    {
+      "name": "install.sh",
+      "sha256": "4eb4f64581ed8ab43b48a7b1a68436d387b1119b87cf83880d6ac75e0547c052",
+      "size": 35597
+    },
+    {
+      "name": "latest.json",
+      "sha256": "bb94ba561a23f0ffe3cca532a7f393f1d009f8c105391a4bbf8620b395fff4e1",
+      "size": 3140
+    },
+    {
+      "name": "mumcord-0.13.0-appimage-aarch64.cdx.json",
+      "sha256": "c86ab5f1a7b580e0d1fee3061f279db3b8da089b54f84c3ba33bdced9d967682",
+      "size": 967132
+    },
+    {
+      "name": "mumcord-0.13.0-appimage-x86_64.cdx.json",
+      "sha256": "85fd137b2d5270822ed8b29951ec60f30b035d3f66ab873ec597fcf8df66e2ec",
+      "size": 968279
+    },
+    {
+      "name": "mumcord-0.13.0-deb-rpm-aarch64.cdx.json",
+      "sha256": "b3ccdc4636d53b4ceb11246d07242328e0da7da0512b7bce70a5d4dd0c6689a0",
+      "size": 916243
+    },
+    {
+      "name": "mumcord-0.13.0-deb-rpm-x86_64.cdx.json",
+      "sha256": "744422d3a4db885ed879a307794dde430b2237a18a2ff0945800e32247bb73d2",
+      "size": 917390
+    },
+    {
+      "name": "mumcord-0.13.0-freebsd-pkg-x86_64.cdx.json",
+      "sha256": "ef9e53077ef3af2ae240f5e1d27d2f8ee75feeab65b185d0e9546bd9a0f67c5d",
+      "size": 879675
+    },
+    {
+      "name": "mumcord-0.13.0-macos-aarch64.cdx.json",
+      "sha256": "549f06fceaa4a2bbedae99909fb4f36d99d2b852f6803cfc581bff0ac09a50e2",
+      "size": 797565
+    },
+    {
+      "name": "mumcord-0.13.0-macos-x86_64.cdx.json",
+      "sha256": "9e1ae76c4962d50c2902133afd596695422d08cac8f67eec2378f0f07f4e12b4",
+      "size": 798713
+    },
+    {
+      "name": "mumcord-0.13.0-windows-x86_64.cdx.json",
+      "sha256": "bfa88a16abc6dab3dc533b34900b479986c3461c11a104002694adaf81696c15",
+      "size": 774169
+    },
+    {
+      "name": "mumcord-0.13.0.intoto.jsonl",
+      "sha256": "0515c5930596ea5a85dbeb1a2ce9303a86a06600fdeb1e9ebc6408c2b61fd302",
+      "size": 15291
+    },
+    {
+      "name": "mumcord-0.13.0.pkg",
+      "sha256": "f297b67eaf37054c54ba441fe22f4dbe1a7175f1bf7118273425349c1a6e31ff",
+      "size": 52555754
+    }
+  ],
+  "changelog": {
+    "sha256": "03417b6683d38dd54c9ca9ebb38b8073774403fd867016aa5df1c14aac507dda",
+    "text": "## [0.13.0] - 2026-12-14\n\n### Fixed\n\n- The cursor no longer jumps out of the text field to \"Choose picture\" while you write in the Edit profile window (#1051). The window moved the cursor back to its first button whenever the user panel behind it refreshed, for example when you started or stopped talking; now it does so only once, when it opens. The same is fixed for the other windows built the same way, such as registering on a server. Thanks to @darthzapp for the report (#1051).\n\n### Security\n\n- Encrypted connections now also use a key exchange that is meant to withstand future quantum computers (X25519MLKEM768), whenever the other side supports it (#1044): the connection to the Mumble server, direct connections between Mumcord users, the relay, link previews, downloads, plugins and the updater. The official Mumble 1.6 server image supports it already, without any setting. Older servers and older Mumcord versions keep working, because both sides fall back to the methods used so far. Underneath, these connections moved from the crypto library ring to aws-lc-rs, which rustls now recommends, and rustls is updated to 0.23.49.\n- Screen shares, cameras and plugin data that run through the server's relay now protect their keys against future quantum computers too (#1060). The viewer and the person sharing agree on the key with X25519 and ML-KEM-768 together, so whoever runs the relay cannot record a share today and decrypt it years later. Both sides need Mumcord 0.13.0; with an older version on one side, everything works as before. All viewers of a share use the same key, so one viewer with an older version makes that share only as safe as it was until now.\n- Bovnar 2.2.1, the library that reads the data of shares, cameras and plugin messages, fixes three problems with crafted input. The worst (GHSA-4j76-9w83-hf89, high) lets a small document with very wide numbers keep the processor busy for many seconds. GHSA-pfrf-mfhm-36pj (medium) is a similar problem when converting units, and GHSA-r7c3-97mv-9vgw (medium) can make a read from a network socket wait forever. Mumcord reads such data from other people, so someone could have tried to slow it down this way. Plugin authors: the library is part of every plugin file, so rebuild plugins that read messages from other people with the new SDK.\n- The in-game overlay no longer uses `owned_ttf_parser` 0.25.1, which its authors withdrew from the package registry; it now uses 0.25.3 with `ab_glyph` 0.2.33. No security problem is known in the withdrawn version.\n- `css-what` 8.1.0 fixes three problems with manipulated CSS selectors (GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff). Only Mumcord's automated tests use this package; it is not part of the app, so users were never affected."
+  },
+  "commit": "2db1bb9205318ff6265ce13ecd5614f9e59094fa",
+  "crates.io": {
+    "mumcord-audio": {
+      "cksum": "9ad95be25bf8e7d106c8f78707ec7ef644ad43e7e3e7084cc822034a56a60fcc",
+      "yanked": false
+    },
+    "mumcord-codec": {
+      "cksum": "1338a848e431e9ece907b63ece6f9bb8377de1cca10090b8af51904ef0846949",
+      "yanked": false
+    },
+    "mumcord-p2p": {
+      "cksum": "cd21460325f216cc4de345bb41594106382c98e357c919c90fabd7192b41c322",
+      "yanked": false
+    },
+    "mumcord-protocol": null,
+    "mumcord-store": {
+      "cksum": "3e283b9725fa8d38d9c8d07e66298cf309d9686e6a2a0f3f49ee2b7be7b93406",
+      "yanked": false
+    }
+  },
+  "sha256sums": "e43691f52bf5668c205b01498b4f83eadf6ffaf69fe9fd52294e143945e5bc3b",
+  "tag": "v0.13.0"
+}
