@@ -45,6 +45,14 @@ function setPlugins(plugins: MumblePlugin[]) {
 
 const LABEL = "Mumble plugins receive your key presses: AFK helper";
 
+/** Waits for the chip and for the key listener, which React attaches after the chip is drawn. */
+async function untilListening(add: { mock: { calls: unknown[][] } }) {
+  expect(await screen.findByRole("button", { name: LABEL })).toBeInTheDocument();
+  await vi.waitFor(() => {
+    expect(add.mock.calls.some(([type]) => type === "keyup")).toBe(true);
+  });
+}
+
 beforeEach(async () => {
   await applyLanguage("en");
   api = createMockApi();
@@ -77,7 +85,7 @@ describe("MumblePluginKeysIndicator (spec 19, section 17)", () => {
     expect(add.mock.calls.some(([type]) => type === "keydown")).toBe(false);
 
     setPlugins([plugin(true)]);
-    expect(await screen.findByRole("button", { name: LABEL })).toBeInTheDocument();
+    await untilListening(add);
     fireEvent.keyDown(document.body, { key: "a" });
     fireEvent.keyUp(document.body, { key: "a" });
     expect(send.mock.calls).toEqual([
@@ -96,6 +104,7 @@ describe("MumblePluginKeysIndicator (spec 19, section 17)", () => {
   it("never forwards keys typed into text fields or auto-repeats (AC-19.61)", async () => {
     api.mock.setMumblePlugins([plugin(true)]);
     const send = vi.spyOn(api, "mumblePluginsKeyEvent");
+    const add = vi.spyOn(window, "addEventListener");
     render(
       <div>
         <MumblePluginKeysIndicator className="chip" />
@@ -105,7 +114,7 @@ describe("MumblePluginKeysIndicator (spec 19, section 17)", () => {
         <button type="button">Join</button>
       </div>,
     );
-    await screen.findByRole("button", { name: LABEL });
+    await untilListening(add);
     for (const field of [
       screen.getByLabelText("Message"),
       screen.getByLabelText("Password"),
