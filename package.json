@@ -66,6 +66,7 @@
     "webdriverio": "^10.1.0"
   },
   "overrides": {
+    "css-what": "^8.1.0",
     "glob": "^14.0.6",
     "mocha": {
       "minimatch": "^11.0.1"
