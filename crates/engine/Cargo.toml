@@ -46,6 +46,8 @@ rustls-platform-verifier.workspace = true
 sha1.workspace = true
 sha2.workspace = true
 ring.workspace = true
+aws-lc-rs.workspace = true
+zeroize.workspace = true
 zip.workspace = true
 image.workspace = true
 # rnnoise-rs is a git source (Mumcord's fork); see the workspace Cargo.toml. A published

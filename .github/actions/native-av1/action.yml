@@ -44,12 +44,19 @@ runs:
         steps.svt-av1.outputs.cache-hit != 'true' || steps.dav1d.outputs.cache-hit != 'true' ||
         (runner.os != 'macOS' && steps.hwenc.outputs.cache-hit != 'true')
       shell: bash
-      # Adds NASM to PATH for the Windows build below. The entry is the runner's temp directory and
-      # a fixed version, never input from a pull request.
+      # Adds NASM (Windows) and meson (macOS) to PATH for the builds below. The entries are the
+      # runner's temp directory and fixed names, never input from a pull request.
       run: | # zizmor: ignore[github-env]
         case "$RUNNER_OS" in
           Linux) scripts/ci/apt-install.sh nasm meson ninja-build ;;
-          macOS) brew install nasm meson ninja ;;
+          macOS)
+            brew install nasm ninja
+            # Not Homebrew's meson: it brings its own Python, which cannot be linked next to the one
+            # on the runner image, and on Intel Homebrew compiles all of that from source.
+            python3 -m venv "$RUNNER_TEMP/build-tools"
+            "$RUNNER_TEMP/build-tools/bin/pip" install --disable-pip-version-check meson
+            echo "$RUNNER_TEMP/build-tools/bin" >> "$GITHUB_PATH"
+            ;;
           Windows)
             pip install --disable-pip-version-check meson ninja
             # The official NASM build: cmake and meson run it as a native Windows program.

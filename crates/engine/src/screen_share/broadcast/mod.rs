@@ -495,6 +495,7 @@ impl Engine {
         let server_id = ctx.server_id;
         let opened = self.open_subscriber(ctx, sharer, &token, media).await;
         let volume = self.person_share_volume(server_id, sharer);
+        let exchange = keyx::Exchange::for_sharer(self.mumcord_state(), server_id, sharer);
         let result = {
             let mut all = lock(self.screen_share_state());
             let sink = all.sink.clone();
@@ -509,8 +510,14 @@ impl Engine {
                                 engine.broadcast_watch_ended(server_id, sharer, id, end);
                             }
                         });
-                        let (subscriber, frames, requests) =
-                            Subscriber::start(self.runtime(), id, me, hash, link, on_end);
+                        let (subscriber, frames, requests) = Subscriber::start(
+                            self.runtime(),
+                            id,
+                            me,
+                            (hash, exchange),
+                            link,
+                            on_end,
+                        );
                         if let Some(watching) = shares.watching.get_mut(&sharer) {
                             *watching = Watching::Open(super::watch::WatchLink::start_broadcast(
                                 self.runtime(),

@@ -1175,10 +1175,21 @@ async fn positions_come_only_with_the_switch_and_while_asked_for() {
     // The game the test plugin looks for: a copy of `sleep` under its name.
     let game = bench.dir.path().join("mumcord-test-game");
     std::fs::copy("/bin/sleep", &game).expect("copy sleep");
-    let mut running = Command::new(&game)
-        .arg("60")
-        .spawn()
-        .expect("start the game");
+    // Another test may start a process while the copy is still open for writing; that process
+    // holds it open for a moment, and until then the copy cannot be started ("Text file busy").
+    let started = Instant::now();
+    let mut running = loop {
+        match Command::new(&game).arg("60").spawn() {
+            Ok(child) => break child,
+            Err(e)
+                if e.kind() == std::io::ErrorKind::ExecutableFileBusy
+                    && started.elapsed() < WAIT =>
+            {
+                tokio::time::sleep(Duration::from_millis(20)).await;
+            }
+            Err(e) => panic!("start the game: {e}"),
+        }
+    };
     install_and_run(&manager, &bench, "gamer").await;
     let mut source = manager.position_source();
     let fetch_for = |source: &mut Box<dyn mumcord_positional::PositionSource>, limit| {

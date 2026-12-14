@@ -22,6 +22,13 @@
 //!    viewer opens it with [`SharerChannel::open_update`]. A viewer who left gets no update,
 //!    so it can't decrypt anything after the switch.
 //!
+//! # Post-quantum exchange
+//!
+//! [`Exchange::Hybrid`] (FR-7.102) adds ML-KEM-768 to X25519: the viewer's request also carries an
+//! ML-KEM public key, the sharer's answer the matching ciphertext, and the wrap key comes from both
+//! secrets. Recording the exchange is worthless unless both are broken. A viewer uses it when the
+//! sharer's hello names the feature [`FEATURE`]; the sharer answers in the form of the request.
+//!
 //! # Messages
 //!
 //! All numbers big-endian. Signatures use the certificate's key: RSA PKCS#1 v1.5 with SHA-256
@@ -34,13 +41,18 @@
 //!   sealed length u16 | sealed keys | signature`, signed over
 //!   `"mumcord broadcast key answer v1" | broadcast id | viewer public key | sharer public key |
 //!   sealed keys`. The sealed keys use wrap counter 0.
+//! - Hybrid request: `0x04`, then as the request, with `X25519 public key (32) | ML-KEM-768
+//!   encapsulation key (1184)` as the viewer public key and `v2` in the label.
+//! - Hybrid answer: `0x05`, then as the answer, with `X25519 public key (32) | ML-KEM-768
+//!   ciphertext (1088)` as the sharer public key and `v2` in the label.
 //! - Update: `0x03 | wrap counter u32 | sealed keys`; the counter must grow with every update.
 //!
 //! Sealed keys are AES-128-GCM under the wrap key with the nonce `0…0 | wrap counter u32`, AAD
-//! `"mumcord broadcast key answer v1"` or `"… update v1"` + broadcast id + wrap counter, and
+//! the answer's label or `"mumcord broadcast key update v1"` + broadcast id + wrap counter, and
 //! the plaintext `count u8 (1–4) | count × (key id u8 | base key 16)`. The wrap key is
 //! HKDF-SHA256 with salt `"mumcord broadcast key wrap v1" | broadcast id`, the X25519 shared
-//! secret as input and `viewer public key | sharer public key` as info.
+//! secret as input and `viewer public key | sharer public key` as info. The hybrid exchange has
+//! `v2` in the salt and `ML-KEM shared secret | X25519 shared secret` as input.
 //!
 //! # Chunks
 //!
@@ -55,6 +67,7 @@ use std::collections::HashMap;
 use std::hash::Hash;
 use std::time::{Duration, Instant};
 
+use aws_lc_rs::kem::{Ciphertext, DecapsulationKey, EncapsulationKey, ML_KEM_768};
 use mumcord_p2p::BroadcastId;
 use mumcord_p2p::broadcast::MAX_KEY_BODY;
 use ring::aead::{AES_128_GCM, Aad, LessSafeKey, NONCE_LEN, Nonce, UnboundKey};
@@ -67,7 +80,14 @@ use x509_parser::oid_registry::{
     OID_SIG_ED25519,
 };
 
+use zeroize::Zeroizing;
+
 use super::crypto::{KEY_LEN, ShareKey, TAG_LEN};
+use crate::ServerId;
+use crate::mumcord::ServerPeers;
+
+/// Hello feature of clients that answer the hybrid key request (FR-7.102).
+pub const FEATURE: &str = "share-keys-v2";
 
 /// Bytes in front of every chunk: set id, index, count.
 pub const CHUNK_HEADER_LEN: usize = 3;
@@ -82,14 +102,88 @@ const MAX_KEYS: usize = 4;
 const CHUNK_DATA_LEN: usize = MAX_KEY_BODY as usize - CHUNK_HEADER_LEN;
 const MAX_MESSAGE_LEN: usize = MAX_CHUNKS * CHUNK_DATA_LEN;
 const X25519_LEN: usize = 32;
+const ML_KEM_KEY_LEN: usize = 1184;
+const ML_KEM_CIPHERTEXT_LEN: usize = 1088;
 
-const TYPE_REQUEST: u8 = 1;
-const TYPE_ANSWER: u8 = 2;
 const TYPE_UPDATE: u8 = 3;
-const LABEL_REQUEST: &[u8] = b"mumcord broadcast key request v1";
-const LABEL_ANSWER: &[u8] = b"mumcord broadcast key answer v1";
 const LABEL_UPDATE: &[u8] = b"mumcord broadcast key update v1";
-const LABEL_WRAP: &[u8] = b"mumcord broadcast key wrap v1";
+
+/// How viewer and sharer agree on the wrap key.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Exchange {
+    /// X25519 only, for sharers up to 0.12.1.
+    Classic,
+    /// X25519 and ML-KEM-768 together, safe against quantum computers (FR-7.102).
+    Hybrid,
+}
+
+impl Exchange {
+    /// The exchange to ask `sharer` for, by the features in its hello. The hello comes through the
+    /// Mumble server, the trust anchor, so the relay cannot downgrade the exchange.
+    pub(crate) fn for_sharer(peers: &ServerPeers, server_id: ServerId, sharer: u32) -> Self {
+        if crate::mumcord::has_feature(peers, server_id, sharer, FEATURE) {
+            Self::Hybrid
+        } else {
+            Self::Classic
+        }
+    }
+
+    fn request_type(self) -> u8 {
+        match self {
+            Self::Classic => 1,
+            Self::Hybrid => 4,
+        }
+    }
+
+    fn answer_type(self) -> u8 {
+        match self {
+            Self::Classic => 2,
+            Self::Hybrid => 5,
+        }
+    }
+
+    fn of_request(request: &[u8]) -> Result<Self, KeyxError> {
+        [Self::Classic, Self::Hybrid]
+            .into_iter()
+            .find(|exchange| request.first() == Some(&exchange.request_type()))
+            .ok_or(KeyxError::Malformed)
+    }
+
+    fn viewer_public_len(self) -> usize {
+        match self {
+            Self::Classic => X25519_LEN,
+            Self::Hybrid => X25519_LEN + ML_KEM_KEY_LEN,
+        }
+    }
+
+    fn sharer_public_len(self) -> usize {
+        match self {
+            Self::Classic => X25519_LEN,
+            Self::Hybrid => X25519_LEN + ML_KEM_CIPHERTEXT_LEN,
+        }
+    }
+
+    fn label_request(self) -> &'static [u8] {
+        match self {
+            Self::Classic => b"mumcord broadcast key request v1",
+            Self::Hybrid => b"mumcord broadcast key request v2",
+        }
+    }
+
+    fn label_answer(self) -> &'static [u8] {
+        match self {
+            Self::Classic => b"mumcord broadcast key answer v1",
+            Self::Hybrid => b"mumcord broadcast key answer v2",
+        }
+    }
+
+    fn label_wrap(self) -> &'static [u8] {
+        match self {
+            Self::Classic => b"mumcord broadcast key wrap v1",
+            Self::Hybrid => b"mumcord broadcast key wrap v2",
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum KeyxError {
@@ -232,8 +326,23 @@ fn matches_hash(cert_der: &[u8], expected: &str) -> bool {
 /// A viewer's key request waiting for the sharer's answer.
 pub struct PendingRequest {
     broadcast: BroadcastId,
+    exchange: Exchange,
     private: EphemeralPrivateKey,
-    public: [u8; X25519_LEN],
+    /// The ML-KEM private key of a hybrid request.
+    decapsulation: Option<DecapsulationKey>,
+    /// What the request carries: the X25519 public key, then the ML-KEM one.
+    public: Vec<u8>,
+}
+
+fn x25519_key() -> Result<(EphemeralPrivateKey, Vec<u8>), KeyxError> {
+    let private = EphemeralPrivateKey::generate(&X25519, &SystemRandom::new())
+        .map_err(|_| KeyxError::Random)?;
+    let public = private
+        .compute_public_key()
+        .map_err(|_| KeyxError::Random)?
+        .as_ref()
+        .to_vec();
+    Ok((private, public))
 }
 
 /// Starts the key exchange as a viewer of `broadcast`. Returns the state to keep and the
@@ -241,18 +350,24 @@ pub struct PendingRequest {
 pub fn request(
     broadcast: BroadcastId,
     me: &CertKey,
+    exchange: Exchange,
 ) -> Result<(PendingRequest, Vec<u8>), KeyxError> {
-    let private = EphemeralPrivateKey::generate(&X25519, &SystemRandom::new())
-        .map_err(|_| KeyxError::Random)?;
-    let public: [u8; X25519_LEN] = private
-        .compute_public_key()
-        .map_err(|_| KeyxError::Random)?
-        .as_ref()
-        .try_into()
-        .map_err(|_| KeyxError::KeyAgreement)?;
+    let (private, mut public) = x25519_key()?;
+    let decapsulation = match exchange {
+        Exchange::Classic => None,
+        Exchange::Hybrid => {
+            let key = DecapsulationKey::generate(&ML_KEM_768).map_err(|_| KeyxError::Random)?;
+            let encapsulation = key
+                .encapsulation_key()
+                .and_then(|key| key.key_bytes())
+                .map_err(|_| KeyxError::KeyAgreement)?;
+            public.extend_from_slice(encapsulation.as_ref());
+            Some(key)
+        }
+    };
     let bid = broadcast.0.to_be_bytes();
-    let sig = me.sign(&[LABEL_REQUEST, &bid, &public].concat())?;
-    let mut message = Writer::new(TYPE_REQUEST);
+    let sig = me.sign(&[exchange.label_request(), &bid, &public].concat())?;
+    let mut message = Writer::new(exchange.request_type());
     message.bytes(&bid);
     message.bytes(&public);
     message.with_len(&me.cert_der)?;
@@ -260,7 +375,9 @@ pub fn request(
     Ok((
         PendingRequest {
             broadcast,
+            exchange,
             private,
+            decapsulation,
             public,
         },
         message.0,
@@ -278,38 +395,51 @@ pub fn answer_request(
     keys: &[ShareKey],
 ) -> Result<(ViewerChannel, Vec<u8>), KeyxError> {
     let bid = broadcast.0.to_be_bytes();
-    let mut reader = Reader::new(request, TYPE_REQUEST)?;
+    let exchange = Exchange::of_request(request)?;
+    let mut reader = Reader::new(request, exchange.request_type())?;
     if reader.array::<8>()? != bid {
         return Err(KeyxError::WrongBroadcast);
     }
-    let viewer_public = reader.array::<X25519_LEN>()?;
+    let viewer_public = reader.take(exchange.viewer_public_len())?;
     let cert = reader.with_len()?;
     let sig = reader.rest();
-    verify(cert, &[LABEL_REQUEST, &bid, &viewer_public].concat(), sig)?;
+    verify(
+        cert,
+        &[exchange.label_request(), &bid, viewer_public].concat(),
+        sig,
+    )?;
     let cert_hash = mumcord_store::cert_hash(cert);
     if !is_admitted(&cert_hash) {
         return Err(KeyxError::NotAdmitted);
     }
 
-    let private = EphemeralPrivateKey::generate(&X25519, &SystemRandom::new())
-        .map_err(|_| KeyxError::Random)?;
-    let sharer_public: [u8; X25519_LEN] = private
-        .compute_public_key()
-        .map_err(|_| KeyxError::Random)?
-        .as_ref()
-        .try_into()
-        .map_err(|_| KeyxError::KeyAgreement)?;
+    let (private, mut sharer_public) = x25519_key()?;
+    let (viewer_x25519, viewer_ml_kem) = viewer_public.split_at(X25519_LEN);
+    let ml_kem_secret = match exchange {
+        Exchange::Classic => None,
+        Exchange::Hybrid => {
+            let (ciphertext, secret) = EncapsulationKey::new(&ML_KEM_768, viewer_ml_kem)
+                .map_err(|_| KeyxError::KeyAgreement)?
+                .encapsulate()
+                .map_err(|_| KeyxError::KeyAgreement)?;
+            sharer_public.extend_from_slice(ciphertext.as_ref());
+            Some(secret)
+        }
+    };
     let wrap = wrap_key(
+        exchange,
         private,
-        &viewer_public,
-        &viewer_public,
+        viewer_x25519,
+        ml_kem_secret.as_ref().map_or(&[], AsRef::as_ref),
+        viewer_public,
         &sharer_public,
         &bid,
     )?;
-    let sealed = seal_keys(&wrap, LABEL_ANSWER, &bid, 0, keys)?;
-    let sig = me.sign(&[LABEL_ANSWER, &bid, &viewer_public, &sharer_public, &sealed].concat())?;
+    let label = exchange.label_answer();
+    let sealed = seal_keys(&wrap, label, &bid, 0, keys)?;
+    let sig = me.sign(&[label, &bid, viewer_public, &sharer_public, &sealed].concat())?;
 
-    let mut message = Writer::new(TYPE_ANSWER);
+    let mut message = Writer::new(exchange.answer_type());
     message.bytes(&sharer_public);
     message.with_len(&me.cert_der)?;
     message.with_len(&sealed)?;
@@ -334,27 +464,36 @@ impl PendingRequest {
         sharer_hash: &str,
     ) -> Result<(SharerChannel, Vec<ShareKey>), KeyxError> {
         let bid = self.broadcast.0.to_be_bytes();
-        let mut reader = Reader::new(answer, TYPE_ANSWER)?;
-        let sharer_public = reader.array::<X25519_LEN>()?;
+        let label = self.exchange.label_answer();
+        let mut reader = Reader::new(answer, self.exchange.answer_type())?;
+        let sharer_public = reader.take(self.exchange.sharer_public_len())?;
         let cert = reader.with_len()?;
         let sealed = reader.with_len()?;
         let sig = reader.rest();
         verify(
             cert,
-            &[LABEL_ANSWER, &bid, &self.public, &sharer_public, sealed].concat(),
+            &[label, &bid, &self.public, sharer_public, sealed].concat(),
             sig,
         )?;
         if !matches_hash(cert, sharer_hash) {
             return Err(KeyxError::WrongIdentity);
         }
+        let (sharer_x25519, ciphertext) = sharer_public.split_at(X25519_LEN);
+        let ml_kem_secret = self
+            .decapsulation
+            .map(|key| key.decapsulate(Ciphertext::from(ciphertext)))
+            .transpose()
+            .map_err(|_| KeyxError::KeyAgreement)?;
         let wrap = wrap_key(
+            self.exchange,
             self.private,
-            &sharer_public,
+            sharer_x25519,
+            ml_kem_secret.as_ref().map_or(&[], AsRef::as_ref),
             &self.public,
-            &sharer_public,
+            sharer_public,
             &bid,
         )?;
-        let keys = open_keys(&wrap, LABEL_ANSWER, &bid, 0, sealed)?;
+        let keys = open_keys(&wrap, label, &bid, 0, sealed)?;
         Ok((
             SharerChannel {
                 broadcast: self.broadcast,
@@ -415,20 +554,24 @@ impl SharerChannel {
     }
 }
 
+/// `ml_kem_secret` is empty in the classic exchange.
 fn wrap_key(
+    exchange: Exchange,
     private: EphemeralPrivateKey,
-    peer_public: &[u8; X25519_LEN],
-    viewer_public: &[u8; X25519_LEN],
-    sharer_public: &[u8; X25519_LEN],
+    peer_x25519: &[u8],
+    ml_kem_secret: &[u8],
+    viewer_public: &[u8],
+    sharer_public: &[u8],
     bid: &[u8; 8],
 ) -> Result<LessSafeKey, KeyxError> {
     let mut key = [0u8; KEY_LEN];
     agreement::agree_ephemeral(
         private,
-        &UnparsedPublicKey::new(&X25519, peer_public),
-        |secret| {
-            Salt::new(HKDF_SHA256, &[LABEL_WRAP, bid].concat())
-                .extract(secret)
+        &UnparsedPublicKey::new(&X25519, peer_x25519),
+        |x25519_secret| {
+            let secret = Zeroizing::new([ml_kem_secret, x25519_secret].concat());
+            Salt::new(HKDF_SHA256, &[exchange.label_wrap(), bid].concat())
+                .extract(&secret)
                 .expand(&[viewer_public, sharer_public], &AES_128_GCM)
                 .and_then(|okm| okm.fill(&mut key))
         },
@@ -685,11 +828,12 @@ mod tests {
         vec![ShareKey::generate(4).expect("key")]
     }
 
-    fn exchange(
+    fn run(
+        exchange: Exchange,
         viewer: &(Vec<u8>, Vec<u8>),
         sharer: &(Vec<u8>, Vec<u8>),
     ) -> (ViewerChannel, SharerChannel, Vec<ShareKey>, Vec<ShareKey>) {
-        let (pending, req) = request(BID, &cert_key(viewer)).expect("request");
+        let (pending, req) = request(BID, &cert_key(viewer), exchange).expect("request");
         let sent = keys();
         let viewer_hash = hash(viewer);
         let (to_viewer, ans) =
@@ -705,9 +849,11 @@ mod tests {
         let ecdsa256 = rcgen_cert(&rcgen::PKCS_ECDSA_P256_SHA256);
         let ecdsa384 = rcgen_cert(&rcgen::PKCS_ECDSA_P384_SHA384);
         let ed25519 = rcgen_cert(&rcgen::PKCS_ED25519);
-        for (viewer, sharer) in [(&*RSA, &ecdsa256), (&ecdsa384, &ed25519), (&ed25519, &*RSA)] {
-            let (_, _, sent, got) = exchange(viewer, sharer);
-            assert_eq!(got, sent);
+        for exchange in [Exchange::Classic, Exchange::Hybrid] {
+            for (viewer, sharer) in [(&*RSA, &ecdsa256), (&ecdsa384, &ed25519), (&ed25519, &*RSA)] {
+                let (_, _, sent, got) = run(exchange, viewer, sharer);
+                assert_eq!(got, sent);
+            }
         }
     }
 
@@ -730,7 +876,7 @@ mod tests {
         let viewer = rcgen_cert(&rcgen::PKCS_ECDSA_P256_SHA256);
         let impostor = rcgen_cert(&rcgen::PKCS_ECDSA_P256_SHA256);
         let sharer = cert_key(&rcgen_cert(&rcgen::PKCS_ED25519));
-        let (_, req) = request(BID, &cert_key(&viewer)).expect("request");
+        let (_, req) = request(BID, &cert_key(&viewer), Exchange::Hybrid).expect("request");
         let answer = |req: &[u8], bid| {
             answer_request(bid, &sharer, req, |h| h == hash(&viewer), &keys()).map(|_| ())
         };
@@ -738,7 +884,7 @@ mod tests {
         assert_eq!(answer(&req, BroadcastId(1)), Err(KeyxError::WrongBroadcast));
 
         // Signed by someone else, e.g. the bot or relay posing as an admitted viewer.
-        let (_, other) = request(BID, &cert_key(&impostor)).expect("request");
+        let (_, other) = request(BID, &cert_key(&impostor), Exchange::Hybrid).expect("request");
         assert_eq!(answer(&other, BID), Err(KeyxError::NotAdmitted));
 
         // The relay swaps in its own X25519 key.
@@ -746,11 +892,23 @@ mod tests {
         swapped[9] ^= 1;
         assert_eq!(answer(&swapped, BID), Err(KeyxError::BadSignature));
 
+        // The relay swaps in its own ML-KEM key.
+        let mut swapped = req.clone();
+        swapped[9 + X25519_LEN] ^= 1;
+        assert_eq!(answer(&swapped, BID), Err(KeyxError::BadSignature));
+
+        // The relay cuts a hybrid request down to a classic one.
+        let mut cut = req.clone();
+        cut[0] = Exchange::Classic.request_type();
+        cut.drain(9 + X25519_LEN..9 + X25519_LEN + ML_KEM_KEY_LEN);
+        assert_eq!(answer(&cut, BID), Err(KeyxError::BadSignature));
+
         // The relay swaps in the viewer's certificate on the impostor's request.
-        let mut forged = other[..41].to_vec();
+        let keys_end = 9 + Exchange::Hybrid.viewer_public_len();
+        let mut forged = other[..keys_end].to_vec();
         forged.extend_from_slice(&(viewer.0.len() as u16).to_be_bytes());
         forged.extend_from_slice(&viewer.0);
-        forged.extend_from_slice(&other[43 + impostor.0.len()..]);
+        forged.extend_from_slice(&other[keys_end + 2 + impostor.0.len()..]);
         assert_eq!(answer(&forged, BID), Err(KeyxError::BadSignature));
 
         assert_eq!(answer(&req[..30], BID), Err(KeyxError::Malformed));
@@ -762,7 +920,7 @@ mod tests {
         let viewer = cert_key(&rcgen_cert(&rcgen::PKCS_ED25519));
         let sharer = rcgen_cert(&rcgen::PKCS_ECDSA_P256_SHA256);
         let make = || {
-            let (pending, req) = request(BID, &viewer).expect("request");
+            let (pending, req) = request(BID, &viewer, Exchange::Hybrid).expect("request");
             let (_, ans) =
                 answer_request(BID, &cert_key(&sharer), &req, |_| true, &keys()).expect("answer");
             (pending, ans)
@@ -780,6 +938,22 @@ mod tests {
         assert_eq!(
             pending.accept(&ans, &hash(&sharer)).err(),
             Some(KeyxError::BadSignature)
+        );
+
+        // The relay swaps the ML-KEM ciphertext.
+        let (pending, mut ans) = make();
+        ans[1 + X25519_LEN] ^= 1;
+        assert_eq!(
+            pending.accept(&ans, &hash(&sharer)).err(),
+            Some(KeyxError::BadSignature)
+        );
+
+        // An answer in the other form doesn't count.
+        let (classic, _) = request(BID, &viewer, Exchange::Classic).expect("request");
+        let (_, hybrid_ans) = make();
+        assert_eq!(
+            classic.accept(&hybrid_ans, &hash(&sharer)).err(),
+            Some(KeyxError::Malformed)
         );
 
         // An answer meant for another request (another ephemeral key) doesn't verify.
@@ -803,7 +977,7 @@ mod tests {
         let sharer_key = cert_key(&sharer);
 
         let join = |cert: &(Vec<u8>, Vec<u8>)| {
-            let (pending, req) = request(BID, &cert_key(cert)).expect("request");
+            let (pending, req) = request(BID, &cert_key(cert), Exchange::Hybrid).expect("request");
             let (to_viewer, ans) =
                 answer_request(BID, &sharer_key, &req, |_| true, &sealer.keys()).expect("answer");
             let (to_sharer, got) = pending.accept(&ans, &hash(&sharer)).expect("accept");
@@ -847,15 +1021,15 @@ mod tests {
     fn an_update_for_one_viewer_does_not_open_for_another() {
         let sharer = rcgen_cert(&rcgen::PKCS_ED25519);
         let viewer = rcgen_cert(&rcgen::PKCS_ED25519);
-        let (mut to_a, _, _, _) = exchange(&viewer, &sharer);
-        let (_, mut b, _, _) = exchange(&viewer, &sharer);
+        let (mut to_a, _, _, _) = run(Exchange::Hybrid, &viewer, &sharer);
+        let (_, mut b, _, _) = run(Exchange::Hybrid, &viewer, &sharer);
         let update = to_a.update(&keys()).expect("update");
         assert_eq!(b.open_update(&update).err(), Some(KeyxError::Decrypt));
     }
 
     #[test]
     fn rsa_messages_need_several_chunks_and_reassemble() {
-        let (_, req) = request(BID, &cert_key(&RSA)).expect("request");
+        let (_, req) = request(BID, &cert_key(&RSA), Exchange::Hybrid).expect("request");
         let chunks = split(&req, 9).expect("split");
         assert!(chunks.len() > 1, "an RSA request exceeds one key body");
         assert!(chunks.iter().all(|c| c.len() <= MAX_KEY_BODY as usize));
@@ -867,6 +1041,22 @@ mod tests {
         }
         let whole = reassembler.push(3u16, &chunks[0], now).expect("push");
         assert_eq!(whole.as_deref(), Some(&req[..]));
+    }
+
+    /// Sharers up to 0.12.1 read only this form, so its layout must never change.
+    #[test]
+    fn the_classic_request_keeps_its_layout() {
+        let viewer = rcgen_cert(&rcgen::PKCS_ED25519);
+        let (_, req) = request(BID, &cert_key(&viewer), Exchange::Classic).expect("request");
+        assert_eq!(req[0], 1);
+        assert_eq!(req[1..9], BID.0.to_be_bytes());
+        assert_eq!(req[41..43], (viewer.0.len() as u16).to_be_bytes());
+        assert_eq!(req[43..43 + viewer.0.len()], viewer.0);
+        let signed = [b"mumcord broadcast key request v1", &req[1..41]].concat();
+        assert_eq!(
+            verify(&viewer.0, &signed, &req[43 + viewer.0.len()..]),
+            Ok(())
+        );
     }
 
     #[test]

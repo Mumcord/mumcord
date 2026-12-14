@@ -6,6 +6,10 @@ afterEach(() => {
   cleanup();
 });
 
+// Since 31.2 jsdom has matchMedia and always reports a light system. Tests expect a system without a
+// preference (Mumcord is then dark); a test that needs one stubs matchMedia itself.
+if (typeof window !== "undefined") Reflect.deleteProperty(window, "matchMedia");
+
 // jsdom has no layout, so it has no scrollIntoView either.
 if (typeof Element !== "undefined") Element.prototype.scrollIntoView = () => undefined;
 

@@ -56,6 +56,7 @@ pub const FEATURES: &[&str] = &[
     crate::history_sync::FEATURE_V2,
     crate::msgedit::FEATURE,
     crate::react::FEATURE,
+    crate::screen_share::broadcast::keyx::FEATURE,
 ];
 /// Feature names read from one hello. Clients before spec 21 kept only the first 16 names they
 /// were sent, so [`FEATURES`] only ever grows at its end: every name such a client knows stays
@@ -257,6 +258,19 @@ pub fn decode(data: &[u8]) -> Result<Hello, HelloError> {
         bot: wire.bot.and_then(bot_of),
         ask: wire.ask,
     })
+}
+
+/// Whether `session`'s hello named `feature`.
+pub(crate) fn has_feature(
+    peers: &ServerPeers,
+    server_id: ServerId,
+    session: u32,
+    feature: &str,
+) -> bool {
+    lock(peers)
+        .get(&server_id)
+        .and_then(|known| known.features(session))
+        .is_some_and(|features| features.iter().any(|f| f == feature))
 }
 
 /// Who is known as a Mumcord user, per connected server.
@@ -651,6 +665,7 @@ mod tests {
                 "screen-broadcast",
                 "screen-share",
                 "server-plugins",
+                "share-keys-v2",
                 "watch-party"
             ]
         );
@@ -677,9 +692,12 @@ mod tests {
     ];
 
     #[test]
-    fn the_own_hello_fits_one_packet_and_names_reactions_last() {
-        assert_eq!(FEATURES.len(), 17);
-        assert_eq!(FEATURES.last(), Some(&crate::react::FEATURE));
+    fn the_own_hello_fits_one_packet_and_names_share_keys_last() {
+        assert_eq!(FEATURES.len(), 18);
+        assert_eq!(
+            FEATURES.last(),
+            Some(&crate::screen_share::broadcast::keyx::FEATURE)
+        );
         assert!(FEATURES.len() <= MAX_FEATURES);
         assert!(encode(true).len() <= PLUGIN_DATA_MAX);
         assert!(encode(false).len() <= PLUGIN_DATA_MAX);

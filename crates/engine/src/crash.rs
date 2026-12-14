@@ -849,7 +849,7 @@ fn test_upload_url(value: Option<&str>) -> Option<String> {
 
 async fn upload_to(dir: &Path, id: &str, comment: &str, url: &str) -> Result<(), String> {
     let body = upload_body(dir, id, comment).map_err(|e| e.to_string())?;
-    let provider = std::sync::Arc::new(rustls::crypto::ring::default_provider());
+    let provider = std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let tls = {
         use rustls_platform_verifier::BuilderVerifierExt;
         rustls::ClientConfig::builder_with_provider(provider)

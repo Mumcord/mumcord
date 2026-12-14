@@ -39,6 +39,8 @@ windows-sys = { workspace = true, features = ["Win32_Networking_WinSock"] }
 
 [dev-dependencies]
 rcgen.workspace = true
+# The TLS library of Mumcord up to 0.12.1, to test that old and new clients still connect.
+rustls = { workspace = true, features = ["ring"] }
 # Path only, so the published package does not depend on mumcord-store.
 mumcord-store = { path = "../store" }
 

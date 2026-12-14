@@ -6,6 +6,14 @@
 
 - The cursor no longer jumps out of the text field to "Choose picture" while you write in the Edit profile window (#1051). The window moved the cursor back to its first button whenever the user panel behind it refreshed, for example when you started or stopped talking; now it does so only once, when it opens. The same is fixed for the other windows built the same way, such as registering on a server. Thanks to @darthzapp for the report (#1051).
 
+### Security
+
+- Encrypted connections now also use a key exchange that is meant to withstand future quantum computers (X25519MLKEM768), whenever the other side supports it (#1044): the connection to the Mumble server, direct connections between Mumcord users, the relay, link previews, downloads, plugins and the updater. The official Mumble 1.6 server image supports it already, without any setting. Older servers and older Mumcord versions keep working, because both sides fall back to the methods used so far. Underneath, these connections moved from the crypto library ring to aws-lc-rs, which rustls now recommends, and rustls is updated to 0.23.49.
+- Screen shares, cameras and plugin data that run through the server's relay now protect their keys against future quantum computers too (#1060). The viewer and the person sharing agree on the key with X25519 and ML-KEM-768 together, so whoever runs the relay cannot record a share today and decrypt it years later. Both sides need Mumcord 0.13.0; with an older version on one side, everything works as before. All viewers of a share use the same key, so one viewer with an older version makes that share only as safe as it was until now.
+- Bovnar 2.2.1, the library that reads the data of shares, cameras and plugin messages, fixes three problems with crafted input. The worst (GHSA-4j76-9w83-hf89, high) lets a small document with very wide numbers keep the processor busy for many seconds. GHSA-pfrf-mfhm-36pj (medium) is a similar problem when converting units, and GHSA-r7c3-97mv-9vgw (medium) can make a read from a network socket wait forever. Mumcord reads such data from other people, so someone could have tried to slow it down this way. Plugin authors: the library is part of every plugin file, so rebuild plugins that read messages from other people with the new SDK.
+- The in-game overlay no longer uses `owned_ttf_parser` 0.25.1, which its authors withdrew from the package registry; it now uses 0.25.3 with `ab_glyph` 0.2.33. No security problem is known in the withdrawn version.
+- `css-what` 8.1.0 fixes three problems with manipulated CSS selectors (GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff). Only Mumcord's automated tests use this package; it is not part of the app, so users were never affected.
+
 ## [0.12.1] - 2026-12-09
 
 ### Added

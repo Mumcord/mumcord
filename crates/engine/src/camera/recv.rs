@@ -36,6 +36,7 @@ use super::signal::{CameraMessage, Codec};
 use crate::ServerId;
 use crate::peer::RelayUse;
 use crate::screen_share::broadcast::cert_key;
+use crate::screen_share::broadcast::keyx::Exchange;
 use crate::screen_share::broadcast::link::{OnEnd, Requests, Subscriber};
 use crate::screen_share::sound::ShareSound;
 use crate::screen_share::watch::{FrameSource, RequestSink, WatchLink};
@@ -907,8 +908,9 @@ impl Engine {
                 engine.camera_watch_ended(server_id, sharer, attempt, end);
             }
         });
+        let exchange = Exchange::for_sharer(self.mumcord_state(), server_id, sharer);
         let (subscriber, frames, requests) =
-            Subscriber::start(self.runtime(), id, me, hash, link, on_end);
+            Subscriber::start(self.runtime(), id, me, (hash, exchange), link, on_end);
         let counter = Arc::new(AtomicU32::new(0));
         let (sink, decode_here) = {
             let cameras = lock(self.camera_state());

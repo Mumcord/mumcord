@@ -180,7 +180,7 @@ pub struct Fetcher {
 
 impl Fetcher {
     pub fn new(policy: AddressPolicy, timeouts: Timeouts) -> Result<Self, FetchError> {
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let mut tls = {
             use rustls_platform_verifier::BuilderVerifierExt;
             rustls::ClientConfig::builder_with_provider(provider)

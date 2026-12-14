@@ -32,7 +32,7 @@ homepage = "https://mumcord.app"
 [workspace.dependencies]
 # The Mumble protocol (control channel, state, voice transport); it started as crates/protocol and
 # now lives in its own repository (https://github.com/Mumcord/mumble-client-protocol).
-mumble-client-protocol = "0.4.1"
+mumble-client-protocol = "0.5.0"
 
 # Internal crates
 # The version is the minor series: crates.io needs it for the publish of the crates that depend on it (mumcord-audio, mumcord-p2p, mumcord-plugins, mumcord-plugin), and it only changes with a minor/major bump.
@@ -61,20 +61,22 @@ mumcord-plugin-sdk = { path = "crates/plugin-sdk", version = "0.12" }
 
 # Async, networking, TLS
 tokio = { version = "1.54", features = ["full"] }
-# ring instead of the default aws-lc-rs: no cmake/NASM needed on Windows and macOS.
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
-tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
+# aws-lc-rs, rustls' maintained provider: it offers the post-quantum key exchange X25519MLKEM768
+# next to the classical ones, so older servers and clients keep working. prebuilt-nasm (on through
+# quinn) saves Windows builds from needing NASM.
+rustls = { version = "0.23.48", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12", "logging"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12", "logging"] }
 bytes = "1"
-# Link previews (FR-1.49): HTTP/1.1 client on the same rustls/ring stack as the Mumble
+# Link previews (FR-1.49): HTTP/1.1 client on the same rustls stack as the Mumble
 # connection, with the OS certificate store for web sites. gzip because the public server list
 # (#68) refuses requests that do not accept it; responses are decompressed before the size cap.
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "gzip"] }
 rustls-platform-verifier = "0.7"
 
-# Direct Mumcord-to-Mumcord connections (FR-2.35): QUIC on the same rustls/ring stack, router
+# Direct Mumcord-to-Mumcord connections (FR-2.35): QUIC on the same rustls stack, router
 # port mapping over UPnP (igd-next) and NAT-PMP/PCP (crab_nat), default gateway and interface
 # addresses (netdev).
-quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
 igd-next = { version = "0.18", default-features = false, features = ["aio_tokio"] }
 crab_nat = "0.8"
 netdev = { version = "0.47", default-features = false, features = ["gateway"] }
@@ -98,9 +100,12 @@ base64 = "0.23"
 plist = "1.10"
 windows-registry = "0.100"
 rand = "0.10"
-# Direct use for file sharing and screen sharing (spec 07): AES-GCM, X25519, signatures. The same
-# ring that rustls already uses, so nothing new is linked.
+# Direct use for file sharing and screen sharing (spec 07): AES-GCM, X25519, signatures. TLS
+# uses aws-lc-rs; ring stays for these, so stored and exchanged data keeps its exact format.
 ring = "0.17"
+# ML-KEM-768 for the key exchange of shares through the relay (spec 07, FR-7.102); the same library
+# and build options as rustls, so nothing new is linked.
+aws-lc-rs = { version = "1.20", default-features = false, features = ["aws-lc-sys", "prebuilt-nasm"] }
 sha1 = "0.11"
 # Content hash of full-size images shared between Mumcord clients (FR-1.60c).
 sha2 = "0.11"
@@ -146,13 +151,14 @@ rnnoise-rs = { git = "https://github.com/Mumcord/rnnoise-rs", rev = "d85520adcdd
 # Bovnar (MIT), published on crates.io (issue #400). All unit-profile features stay on (the
 # default). The crate carries PROVENANCE.json, which scripts/notices.js checks. 2.2.0 keeps the
 # format (spec 1.2) and the C ABI of 2.1.0; only its writer prints subnormal 16- and 32-bit floats
-# with fewer digits. From 2.2.0 the crate would link its own prebuilt C library on Windows (MSVC)
+# with fewer digits. 2.2.1 fixes three ways to block a reader with crafted input.
+# From 2.2.0 the crate would link its own prebuilt C library on Windows (MSVC)
 # and macOS; .cargo/config.toml sets BOVNAR_BUILD_FROM_SOURCE so that every target compiles the
 # bundled C sources instead (a C compiler, no Python), because Mumcord ships only code it
 # compiled itself. Where that compiler is GCC or Clang, the crate builds for x86_64 with
 # -march=x86-64-v2, so Mumcord needs SSE4.2 and POPCNT there. The plugin SDK pins this same
 # version: raise it only together with crates/plugin-sdk (bundled wasm32 library, docs).
-bovnar = "2.2.0"
+bovnar = "2.2.1"
 sonora = "0.3"
 rtrb = "0.4"
 # Lock-free bounded queue: the camera frame pool hands buffers between capture and consumer

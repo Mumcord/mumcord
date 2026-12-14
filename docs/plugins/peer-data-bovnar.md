@@ -239,13 +239,20 @@ else: it never parses, rewrites or logs a payload, and it does not know whether 
 
 ## What the SDK bundles
 
-Each SDK version pins exactly one Bovnar version (2.2.0 since SDK 0.11.0; SDK 0.10.x pinned
-2.1.0); a new Bovnar version only arrives with an SDK upgrade, so the format your plugin speaks
+Each SDK version pins exactly one Bovnar version (2.2.1 since SDK 0.13.0, 2.2.0 since SDK
+0.11.0; SDK 0.10.x pinned 2.1.0); a new Bovnar version only arrives with an SDK upgrade, so the format your plugin speaks
 does not change underneath you. For the plugin target `wasm32-unknown-unknown` the SDK ships a
 prebuilt Bovnar library, so building a plugin needs no C compiler, no Python and no wasi-sdk. The
 `bovnar` crate itself is not part of a plugin build: it is a dependency of the SDK only for
 non-wasm targets. (Building the SDK for the host, as its own tests do, compiles Bovnar from the
 crates.io crate and does need a C compiler.)
+
+## Upgrading to SDK 0.13.0
+
+SDK 0.13.0 moves from Bovnar 2.2.0 to 2.2.1, which fixes three ways to keep a reader busy or
+blocked with crafted input. The format and the SDK's API are unchanged: raise the SDK version,
+run `cargo update` and rebuild. Rebuild plugins that read documents from other people, because the
+Bovnar library is part of the plugin file.
 
 ## Upgrading to SDK 0.11
 
