@@ -49,22 +49,30 @@ fn write_argv(key: &str, value: Option<&str>) -> Vec<String> {
 impl Kconfig for Kde {
     fn read(&self, key: &str) -> io::Result<Option<String>> {
         let out = Command::new("kreadconfig6").args(read_argv(key)).output()?;
-        if !out.status.success() {
-            return Err(io::Error::other("kreadconfig6 failed"));
-        }
-        let text = String::from_utf8_lossy(&out.stdout).trim().to_owned();
-        Ok((!text.is_empty()).then_some(text))
+        read_value(out.status.success(), &out.stdout)
     }
 
     fn write(&self, key: &str, value: Option<&str>) -> io::Result<()> {
         let status = Command::new("kwriteconfig6")
             .args(write_argv(key, value))
             .status()?;
-        status
-            .success()
-            .then_some(())
-            .ok_or_else(|| io::Error::other("kwriteconfig6 failed"))
+        written(status.success())
     }
+}
+
+/// The value `kreadconfig6` printed; it prints nothing for a key that is not set.
+fn read_value(success: bool, stdout: &[u8]) -> io::Result<Option<String>> {
+    if !success {
+        return Err(io::Error::other("kreadconfig6 failed"));
+    }
+    let text = String::from_utf8_lossy(stdout).trim().to_owned();
+    Ok((!text.is_empty()).then_some(text))
+}
+
+fn written(success: bool) -> io::Result<()> {
+    success
+        .then_some(())
+        .ok_or_else(|| io::Error::other("kwriteconfig6 failed"))
 }
 
 /// Whether X11 apps may see mouse buttons now, and whether Mumcord can undo its change.
@@ -149,16 +157,17 @@ pub async fn reconfigure() -> zbus::Result<()> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use std::cell::RefCell;
     use std::collections::HashMap;
 
+    /// An in-memory `kwinrc` `[Xwayland]` group.
     #[derive(Default)]
-    struct Fake(RefCell<HashMap<String, String>>);
+    pub(crate) struct Fake(RefCell<HashMap<String, String>>);
 
     impl Fake {
-        fn with(pairs: &[(&str, &str)]) -> Self {
+        pub(crate) fn with(pairs: &[(&str, &str)]) -> Self {
             Self(RefCell::new(
                 pairs
                     .iter()
@@ -270,5 +279,29 @@ mod tests {
         let (_dir, file) = undo_file();
         let err = undo(&Fake::default(), &file).expect_err("must fail");
         assert_eq!(err.kind(), io::ErrorKind::NotFound);
+    }
+
+    #[test]
+    fn tool_output_becomes_values_or_errors() {
+        assert_eq!(
+            read_value(true, b"Combinations\n")
+                .ok()
+                .flatten()
+                .as_deref(),
+            Some("Combinations")
+        );
+        assert_eq!(read_value(true, b"  \n").ok(), Some(None), "key not set");
+        assert_eq!(
+            read_value(false, b"All")
+                .err()
+                .map(|e| e.to_string())
+                .as_deref(),
+            Some("kreadconfig6 failed")
+        );
+        assert!(written(true).is_ok());
+        assert_eq!(
+            written(false).err().map(|e| e.to_string()).as_deref(),
+            Some("kwriteconfig6 failed")
+        );
     }
 }
