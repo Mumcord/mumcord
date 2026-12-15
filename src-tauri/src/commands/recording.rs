@@ -295,17 +295,39 @@ pub fn recording_open_folder() -> ApiResult<()> {
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
         .clone();
+    reveal_file(&reveal_target(last)?)
+}
+
+/// What "Show in folder" opens for the last recording: the file, or its folder once the file
+/// was moved or deleted.
+fn reveal_target(last: Option<PathBuf>) -> ApiResult<PathBuf> {
     let file = last.ok_or_else(|| ApiError::new(ErrorCode::NotFound, "no recording"))?;
     if file.exists() {
-        reveal_file(&file)
+        Ok(file)
     } else {
-        reveal_file(file.parent().unwrap_or(&file))
+        Ok(file
+            .parent()
+            .map_or_else(|| file.clone(), Path::to_path_buf))
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn show_in_folder_opens_the_file_or_else_its_folder() {
+        assert_eq!(
+            reveal_target(None).expect_err("nothing recorded").code,
+            ErrorCode::NotFound
+        );
+        let dir = tempfile::tempdir().expect("dir");
+        let file = dir.path().join("call.ogg");
+        std::fs::write(&file, b"ogg").expect("write");
+        assert_eq!(reveal_target(Some(file.clone())).expect("file"), file);
+        std::fs::remove_file(&file).expect("delete");
+        assert_eq!(reveal_target(Some(file)).expect("folder"), dir.path());
+    }
 
     #[test]
     fn the_saved_message_names_only_the_folder() {
