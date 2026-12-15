@@ -16,6 +16,8 @@ mod channel_password;
 #[cfg(test)]
 mod channel_password_tests;
 mod connect;
+#[cfg(test)]
+mod connect_tests;
 mod connection;
 #[cfg(test)]
 mod connection_tests;
@@ -46,6 +48,8 @@ mod supervisor;
 #[cfg(test)]
 mod supervisor_tests;
 mod telemetry;
+#[cfg(test)]
+mod telemetry_tests;
 #[cfg(test)]
 mod test_support;
 mod types;
