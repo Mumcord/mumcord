@@ -809,6 +809,7 @@ mod tests {
             tokio::runtime::Handle::current(),
         )
         .expect("engine");
+        #[cfg(target_os = "linux")]
         assert_eq!(
             engine.other_apps_availability() == OtherAppsAvailability::Available,
             pulse::server_present()

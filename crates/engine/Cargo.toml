@@ -240,6 +240,10 @@ name = "live_positional"
 required-features = ["positional"]
 
 [[test]]
+name = "camera_local"
+required-features = ["camera-effects"]
+
+[[test]]
 name = "screen_capture_x11"
 required-features = ["screen-capture"]
 

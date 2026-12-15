@@ -303,6 +303,7 @@ async fn followed_channels_are_not_restored_on_a_server_without_listening() {
     assert!(ctx.followed_channel_ids().is_empty());
 }
 
+#[cfg(feature = "positional")]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_speaker_sending_positions_is_shown_until_the_positions_stop() {
     let old_server = Welcome {

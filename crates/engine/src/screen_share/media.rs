@@ -1786,6 +1786,7 @@ mod tests {
     }
 
     /// The kinds of the next `count` frames of `subscription`, in order.
+    #[cfg(feature = "vp9")]
     async fn kinds(subscription: &Subscription, count: usize) -> Vec<FrameKind> {
         let mut kinds = Vec::with_capacity(count);
         for _ in 0..count {
@@ -1924,6 +1925,7 @@ mod tests {
     }
 
     /// Both ends of a direct connection over loopback.
+    #[cfg(feature = "vp9")]
     async fn direct_pair() -> (mumcord_p2p::PeerConnection, mumcord_p2p::PeerConnection) {
         use mumble_client_protocol::pki_types::{
             CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer,
@@ -1967,6 +1969,7 @@ mod tests {
 
     /// Watches `media` as `session` with `caps` over a loopback connection: the viewer's reader
     /// and the stream it sends requests on, and the sharer's link.
+    #[cfg(feature = "vp9")]
     async fn watch(
         media: &Media,
         session: u32,
@@ -2000,6 +2003,7 @@ mod tests {
         )
     }
 
+    #[cfg(feature = "vp9")]
     async fn next_frame(reader: &mut wire::FrameReader<mumcord_p2p::quinn::RecvStream>) -> Frame {
         tokio::time::timeout(Duration::from_secs(10), reader.read_frame())
             .await

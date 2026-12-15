@@ -2754,9 +2754,17 @@ pub(crate) mod tests {
     #[test]
     fn a_clean_exit_leaves_nothing_for_the_next_start_to_report() {
         let (_root, dir) = data_dir();
-        let mut left = vec![MARKER, CONTEXT, MAPS];
         #[cfg(target_os = "linux")]
-        left.extend([exit_reason::RUN, "overrun", "overrun-maps"]);
+        let left = [
+            MARKER,
+            CONTEXT,
+            MAPS,
+            exit_reason::RUN,
+            "overrun",
+            "overrun-maps",
+        ];
+        #[cfg(not(target_os = "linux"))]
+        let left = [MARKER, CONTEXT, MAPS];
         for name in &left {
             fs::write(dir.join(name), "x").unwrap();
         }
