@@ -8,7 +8,7 @@ use specta::Type;
 use tauri::{AppHandle, State};
 use tauri_specta::Event;
 
-use crate::ingame_overlay::Runtime;
+use crate::ingame_overlay::{Runtime, Shared};
 
 use super::types::{ApiError, ApiResult, ErrorCode};
 
@@ -205,11 +205,19 @@ fn to_ui_entry(
     }
 }
 
-fn state_of(engine: &Engine, runtime: &Runtime) -> ApiResult<InGameOverlayState> {
+fn state_of(engine: &Engine, shared: &Shared) -> ApiResult<InGameOverlayState> {
     Ok(state_from(
         &engine.settings()?.ingame_overlay,
-        runtime.shared.seen_games(),
+        shared.seen_games(),
     ))
+}
+
+/// A program entry without a program name matches nothing, so it is not stored.
+fn drop_unnamed_games(settings: &mut store::InGameOverlaySettings) {
+    settings.games.retain(|e| match &e.key {
+        StoreKey::Exe(exe) => !exe.is_empty(),
+        StoreKey::Steam(_) => true,
+    });
 }
 
 /// The settings page's view of `settings`, offering the games `seen` this session.
@@ -296,13 +304,10 @@ async fn save_and_announce(
     runtime: &Runtime,
     mut stored: store::Settings,
 ) -> ApiResult<InGameOverlayState> {
-    stored.ingame_overlay.games.retain(|e| match &e.key {
-        StoreKey::Exe(exe) => !exe.is_empty(),
-        StoreKey::Steam(_) => true,
-    });
+    drop_unnamed_games(&mut stored.ingame_overlay);
     let stored = engine.update_settings(stored).await?;
     crate::ingame_overlay::apply(runtime, &stored);
-    let state = state_of(engine, runtime)?;
+    let state = state_of(engine, &runtime.shared)?;
     if let Err(e) = (InGameOverlayChanged {
         state: state.clone(),
     })
@@ -319,7 +324,7 @@ pub fn ingame_overlay_state(
     engine: State<'_, Engine>,
     runtime: State<'_, Runtime>,
 ) -> ApiResult<InGameOverlayState> {
-    state_of(&engine, &runtime)
+    state_of(&engine, &runtime.shared)
 }
 
 /// Sets the global mode (off/on).
@@ -428,6 +433,35 @@ mod tests {
             blocklist: None,
             effective: Effect::Show,
         }
+    }
+
+    #[test]
+    fn programs_without_a_name_are_not_kept() {
+        let mut settings = store::InGameOverlaySettings::default();
+        set_game(&mut settings, &entry(GameKey::Exe("Game.exe".into()))).expect("add");
+        set_game(&mut settings, &entry(GameKey::Steam(42))).expect("add");
+        let mut unnamed = settings.games[0].clone();
+        unnamed.key = StoreKey::Exe(String::new());
+        settings.games.push(unnamed);
+        drop_unnamed_games(&mut settings);
+        let keys: Vec<GameKey> = settings
+            .games
+            .iter()
+            .map(|e| from_store_key(&e.key))
+            .collect();
+        assert_eq!(keys, [GameKey::Exe("Game.exe".into()), GameKey::Steam(42)]);
+    }
+
+    #[test]
+    fn the_state_shows_the_stored_games() {
+        let t = crate::test_support::TestApp::new();
+        let mut stored = t.engine().settings().expect("settings");
+        set_game(&mut stored.ingame_overlay, &entry(GameKey::Steam(42))).expect("add");
+        t.block_on(t.engine().update_settings(stored))
+            .expect("store");
+        let state = state_of(&t.engine(), &Shared::default()).expect("state");
+        let keys: Vec<&GameKey> = state.games.iter().map(|g| &g.key).collect();
+        assert_eq!(keys, [&GameKey::Steam(42)]);
     }
 
     #[test]
