@@ -74,3 +74,31 @@ pub async fn connected_with_audio(welcome: Welcome, username: &str) -> (Connecte
         },
     )
 }
+
+/// A frame body sent as it is, for frames that are no protobuf message (`UDPTunnel`).
+#[derive(Debug, Default)]
+pub struct Raw(pub Vec<u8>);
+
+impl prost::Message for Raw {
+    fn encode_raw(&self, buf: &mut impl bytes::BufMut) {
+        buf.put_slice(&self.0);
+    }
+
+    fn merge_field(
+        &mut self,
+        tag: u32,
+        wire_type: prost::encoding::WireType,
+        buf: &mut impl bytes::Buf,
+        ctx: prost::encoding::DecodeContext,
+    ) -> Result<(), prost::DecodeError> {
+        prost::encoding::skip_field(wire_type, tag, buf, ctx)
+    }
+
+    fn encoded_len(&self) -> usize {
+        self.0.len()
+    }
+
+    fn clear(&mut self) {
+        self.0.clear();
+    }
+}

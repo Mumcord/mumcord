@@ -15,9 +15,13 @@ mod channel_audio;
 mod channel_password;
 mod connect;
 mod connection;
+#[cfg(test)]
+mod connection_tests;
 pub mod convert;
 mod description;
 mod diagnostics;
+#[cfg(test)]
+mod diagnostics_tests;
 mod dispatch;
 #[cfg(test)]
 mod dispatch_tests;
