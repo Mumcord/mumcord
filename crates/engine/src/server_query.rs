@@ -328,4 +328,68 @@ mod tests {
         queries.put("example.test:64738", QueryOutcome::NotAllowed);
         assert_eq!(queries.hit("example.test:64738"), None);
     }
+
+    #[tokio::test]
+    async fn an_answer_to_a_different_query_is_not_trusted() {
+        // Answers every query, but with an echo value the client never sent.
+        let socket = UdpSocket::bind("127.0.0.1:0").await.expect("bind");
+        let addr = socket.local_addr().expect("addr");
+        tokio::spawn(async move {
+            let mut buffer = [0u8; 64];
+            while let Ok((_, from)) = socket.recv_from(&mut buffer).await {
+                let mut reply = Vec::new();
+                reply.extend_from_slice(&MumbleVersion::new(1, 4, 0).to_v1().to_be_bytes());
+                reply.extend_from_slice(&7u64.to_be_bytes());
+                for value in [1u32, 10, 72_000] {
+                    reply.extend_from_slice(&value.to_be_bytes());
+                }
+                let _ = socket.send_to(&reply, from).await;
+            }
+        });
+        assert_eq!(
+            ask(&addr.ip().to_string(), addr.port(), false).await,
+            QueryOutcome::Unreachable
+        );
+    }
+
+    #[test]
+    fn an_unreachable_server_is_remembered() {
+        let queries = ServerQueries::default();
+        queries.put("127.0.0.1:2", QueryOutcome::Unreachable);
+        assert_eq!(queries.hit("127.0.0.1:2"), Some(QueryOutcome::Unreachable));
+    }
+
+    #[test]
+    fn a_full_cache_drops_its_oldest_entry() {
+        let queries = ServerQueries::default();
+        let now = Instant::now();
+        {
+            let mut memory = lock(&queries.memory);
+            for i in 0..CACHE_LIMIT {
+                memory.insert(
+                    format!("host{i}:1"),
+                    Entry {
+                        // host0 is the newest, the last one the oldest.
+                        at: now - Duration::from_millis(i as u64),
+                        outcome: QueryOutcome::Unreachable,
+                    },
+                );
+            }
+        }
+        let oldest = format!("host{}:1", CACHE_LIMIT - 1);
+        queries.put("new:1", QueryOutcome::Unreachable);
+        let memory = lock(&queries.memory);
+        assert_eq!(memory.len(), CACHE_LIMIT);
+        assert!(memory.contains_key("new:1"));
+        assert!(!memory.contains_key(&oldest));
+        assert!(memory.contains_key("host0:1"));
+    }
+
+    #[test]
+    fn the_query_socket_matches_the_server_address_family() {
+        let v4: SocketAddr = "192.0.2.1:64738".parse().expect("v4");
+        let v6: SocketAddr = "[2001:db8::1]:64738".parse().expect("v6");
+        assert_eq!(socket_for(v4), "0.0.0.0:0".parse().expect("any v4"));
+        assert_eq!(socket_for(v6), "[::]:0".parse().expect("any v6"));
+    }
 }
