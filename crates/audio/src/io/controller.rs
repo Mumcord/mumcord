@@ -168,7 +168,7 @@ impl AudioIo {
                 counters: counters.clone(),
                 thread: Some(thread),
             },
-            source: FrameSource::new(capture_rx),
+            source: FrameSource::new(capture_rx, counters.clone()),
             sink: FrameSink::new(playback_rx, counters),
             events,
         })

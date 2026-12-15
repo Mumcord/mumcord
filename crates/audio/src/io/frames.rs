@@ -67,14 +67,16 @@ pub struct FrameSource {
     updates: Receiver<CaptureEndpoint>,
     endpoint: Option<CaptureEndpoint>,
     scratch: Vec<f32>,
+    counters: Arc<Counters>,
 }
 
 impl FrameSource {
-    pub(crate) fn new(updates: Receiver<CaptureEndpoint>) -> Self {
+    pub(crate) fn new(updates: Receiver<CaptureEndpoint>, counters: Arc<Counters>) -> Self {
         Self {
             updates,
             endpoint: None,
             scratch: Vec::with_capacity(SAMPLE_RATE as usize / 10),
+            counters,
         }
     }
 
@@ -133,6 +135,18 @@ impl FrameSource {
             let ring = e.consumer.slots() * SAMPLE_RATE as usize / e.device_rate as usize;
             ring + e.resampler.as_ref().map_or(0, Resampler::pending)
         })
+    }
+
+    /// Samples the device delivers per callback, in 48 kHz samples; 0 until a stream has run. On a
+    /// sound server this is the graph quantum (often 1024 or 2048 samples), so right after each
+    /// delivery that much audio is queued even when the reader is perfectly on time.
+    pub fn device_period_samples(&mut self) -> usize {
+        self.apply_updates();
+        let Some(endpoint) = &self.endpoint else {
+            return 0;
+        };
+        let frames = self.counters.delivered_period(Direction::Input) as usize;
+        frames * SAMPLE_RATE as usize / endpoint.device_rate as usize
     }
 
     fn apply_updates(&mut self) {
@@ -248,8 +262,26 @@ impl FrameSink {
 mod tests {
     use std::sync::atomic::{AtomicU64, Ordering};
 
-    use super::super::ring::{playback, stereo_ring};
+    use super::super::ring::{capture, playback, ring, stereo_ring};
     use super::*;
+
+    #[test]
+    fn the_capture_reader_sees_the_period_the_device_delivers() {
+        let counters = Arc::new(Counters::default());
+        let (mut producer, consumer) = ring(44_100);
+        let (tx, rx) = std::sync::mpsc::channel();
+        tx.send(CaptureEndpoint::new(consumer, 44_100).expect("endpoint"))
+            .expect("send");
+        let mut source = FrameSource::new(rx, counters.clone());
+        assert_eq!(source.device_period_samples(), 0, "no stream has run yet");
+
+        capture(&[0.0f32; 2 * 1024], 2, &mut producer, &counters);
+        assert_eq!(
+            source.device_period_samples(),
+            1024 * SAMPLE_RATE as usize / 44_100,
+            "reported in 48 kHz samples, as the reader counts its queue"
+        );
+    }
 
     #[test]
     fn the_mixer_sees_the_period_the_device_delivers() {
