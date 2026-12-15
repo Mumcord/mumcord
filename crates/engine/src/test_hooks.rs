@@ -128,6 +128,13 @@ pub fn screen_lock() -> bool {
     flag("MUMCORD_TEST_SCREEN_LOCK")
 }
 
+/// Shares the test pattern instead of the screen without the `test-backend` feature, so the
+/// engine's integration tests can share on a machine without a display:
+/// `MUMCORD_TEST_SHARE_PATTERN=1`.
+pub fn share_test_pattern() -> bool {
+    flag("MUMCORD_TEST_SHARE_PATTERN")
+}
+
 /// The pick the test backend pretends the user made: `MUMCORD_TEST_SHARE_PICK=screen`,
 /// `window` or `window:<app hint>`. `None` keeps the plain test share without sound capture.
 pub fn share_pick() -> Option<SharePick> {
@@ -262,8 +269,10 @@ mod tests {
             std::env::set_var("MUMCORD_TEST_NO_WEBCODECS_AV1", "1");
             std::env::set_var("MUMCORD_TEST_KEEP_OLD_KEY", "1");
             std::env::set_var("MUMCORD_TEST_SHARE_PICK", "screen");
+            std::env::set_var("MUMCORD_TEST_SHARE_PATTERN", "1");
         }
         assert!(share_pick().is_none());
+        assert!(!share_test_pattern());
         assert!(file_expiry().is_none());
         assert!(!file_corrupt());
         assert!(file_stall_after_bytes().is_none());

@@ -1246,8 +1246,9 @@ impl Engine {
     }
 
     /// Replaces how direct connections are made (loopback, timeouts) for tests with several
-    /// engines on one machine.
-    #[cfg(feature = "test-backend")]
+    /// engines on one machine. Also in debug builds, so the integration tests against the fake
+    /// server reach it without the `test-backend` feature.
+    #[cfg(any(feature = "test-backend", debug_assertions))]
     pub fn p2p_set_config(&self, config: P2pConfig) {
         *lock(&self.direct().config) = config;
     }
