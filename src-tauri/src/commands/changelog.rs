@@ -36,3 +36,18 @@ pub async fn whats_new_mark_seen(engine: State<'_, Engine>) -> ApiResult<()> {
     engine.update_settings(settings).await?;
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::TestApp;
+
+    #[test]
+    fn whats_new_is_marked_seen_for_this_version() {
+        let t = TestApp::new();
+        t.block_on(whats_new_mark_seen(t.engine()))
+            .expect("mark seen");
+        let seen = t.engine().settings().expect("settings").whats_new_seen;
+        assert_eq!(seen.as_deref(), Some(crate::version::DISPLAY));
+    }
+}
