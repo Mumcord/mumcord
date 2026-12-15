@@ -31,10 +31,7 @@ describe("chat: the reply and edit strip do not move the messages (#1111)", () =
     });
   }
 
-  /**
-   * Focuses the message field first: the field grows a little while it has the focus, which is
-   * not the strip's doing, so positions are compared with the field already focused.
-   */
+  /** Focuses the message field first, as a person typing a reply has it focused. */
   async function focusedField(): Promise<void> {
     await composer().click();
     await settled();
@@ -92,6 +89,22 @@ describe("chat: the reply and edit strip do not move the messages (#1111)", () =
       { timeout: 15_000, timeoutMsg: "messages still waiting for the server" },
     );
     await settled();
+  });
+
+  it("focusing the message field keeps its height and the messages in place (#1123)", async () => {
+    const barHeight = () =>
+      browser.execute(() =>
+        Math.round(document.querySelector(".chat-composer__bar")?.getBoundingClientRect().height ?? Number.NaN),
+      );
+    await browser.execute(() => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    });
+    await settled();
+    const before = await position();
+    const height = await barHeight();
+    await focusedField();
+    expect(await barHeight()).toBe(height);
+    expect(await position()).toEqual(before);
   });
 
   it("opens and closes the reply strip without moving the messages", async () => {

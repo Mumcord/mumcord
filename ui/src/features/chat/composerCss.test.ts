@@ -33,3 +33,16 @@ describe("chat.css reply and edit strip", () => {
     );
   });
 });
+
+describe("chat.css composer height", () => {
+  it("keeps the message box the same height focused and unfocused (#1123)", () => {
+    const css = readFileSync(resolve(process.cwd(), "ui/src/features/chat/chat.css"), "utf8");
+    // The room for the formatting pill over the first line is always there: grown only on focus,
+    // it made the box taller and moved the messages above it.
+    expect(rule(css, ".chat-composer__input")).toContain("--composer-pad-top: 1.125rem");
+    const focusRules = css.match(/[^}]*:focus[^{]*\{[^}]*\}/g) ?? [];
+    for (const focusRule of focusRules) {
+      expect(focusRule).not.toMatch(/padding|--composer-pad-top|min-height|height:|border-width/);
+    }
+  });
+});

@@ -537,8 +537,9 @@
 .chat-composer__input {
   display: block;
   width: 100%;
-  /* Top padding grows while the formatting pill is over the bar, so the first line stays clear. */
-  --composer-pad-top: var(--space-1);
+  /* Room for the formatting pill over the first line, also while it is hidden: growing it only
+     on focus made the box taller and moved the messages above it (#1123). */
+  --composer-pad-top: 1.125rem;
   min-height: calc(var(--line-height) * 1em);
   max-height: calc(6 * var(--line-height) * 1em + var(--composer-pad-top) + var(--space-1));
   padding: var(--composer-pad-top) 0 var(--space-1);
@@ -552,10 +553,6 @@
   /* The ring is on the bar, so the field keeps the plain caret instead of a second frame. */
   outline: none;
   resize: none;
-}
-
-.chat-composer__bar:focus-within .chat-composer__input {
-  --composer-pad-top: 1.125rem;
 }
 
 /* The placeholder starts at the left edge of the bar, like the typed text (#596). */
