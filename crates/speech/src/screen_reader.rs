@@ -11,11 +11,16 @@
 /// `Some(true)` while a screen reader runs, `None` when the system does not say.
 pub async fn screen_reader_running() -> Option<bool> {
     if cfg!(debug_assertions)
-        && let Ok(value) = std::env::var("MUMCORD_TEST_SCREEN_READER")
+        && let Some(forced) = forced(std::env::var("MUMCORD_TEST_SCREEN_READER").ok().as_deref())
     {
-        return Some(value == "1");
+        return Some(forced);
     }
     system().await
+}
+
+/// The answer a test forces through the environment; only "1" means a screen reader runs.
+fn forced(value: Option<&str>) -> Option<bool> {
+    value.map(|value| value == "1")
 }
 
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
@@ -76,4 +81,29 @@ async fn system() -> Option<bool> {
 )))]
 async fn system() -> Option<bool> {
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::forced;
+
+    #[test]
+    fn the_test_hook_forces_the_answer_only_when_set() {
+        assert_eq!(forced(None), None);
+        assert_eq!(forced(Some("1")), Some(true));
+        assert_eq!(forced(Some("0")), Some(false));
+        assert_eq!(forced(Some("yes")), Some(false));
+    }
+
+    #[tokio::test]
+    async fn the_environment_forces_the_answer_in_debug_builds() {
+        // SAFETY: only this test reads or writes this variable.
+        unsafe { std::env::set_var("MUMCORD_TEST_SCREEN_READER", "1") };
+        assert_eq!(super::screen_reader_running().await, Some(true));
+        // SAFETY: as above.
+        unsafe { std::env::set_var("MUMCORD_TEST_SCREEN_READER", "0") };
+        assert_eq!(super::screen_reader_running().await, Some(false));
+        // SAFETY: as above.
+        unsafe { std::env::remove_var("MUMCORD_TEST_SCREEN_READER") };
+    }
 }
