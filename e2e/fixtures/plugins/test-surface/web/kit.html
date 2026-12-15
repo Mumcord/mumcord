@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Export (UI kit)</title>
+    <!-- Mumcord's UI kit, served by the app itself; plain HTML below, no page CSS. -->
+    <link rel="stylesheet" href="/.mumcord/ui-kit-1.css" />
+  </head>
+  <body>
+    <form class="mc-dialog" aria-labelledby="title">
+      <div class="mc-dialog__header">
+        <h2 id="title" class="mc-dialog__title">Export board</h2>
+      </div>
+
+      <fieldset class="mc-options">
+        <legend class="mc-section-label">Format</legend>
+        <label class="mc-option"
+          ><input type="radio" name="format" value="png" checked /> PNG</label
+        >
+        <label class="mc-option"><input type="radio" name="format" value="svg" /> SVG</label>
+        <label class="mc-option">
+          <input type="radio" name="format" value="pdf" disabled /> PDF (soon)
+        </label>
+      </fieldset>
+
+      <fieldset class="mc-options">
+        <legend class="mc-section-label">Options</legend>
+        <label class="mc-option"
+          ><input type="checkbox" id="grid" checked /> Include the grid</label
+        >
+        <label class="mc-option">
+          <input type="checkbox" role="switch" id="background" checked />
+          Transparent background
+        </label>
+      </fieldset>
+
+      <p>
+        <label for="scale">Scale</label><br />
+        <select id="scale">
+          <option>1×</option>
+          <option selected>2×</option>
+          <option>4×</option>
+        </select>
+      </p>
+      <p>
+        <label for="name">File name</label><br />
+        <input type="text" id="name" value="board" />
+      </p>
+
+      <div class="mc-dialog__actions">
+        <button type="button" class="mc-button mc-button--danger" id="clear">Clear board</button>
+        <button type="button" class="mc-button" id="cancel">Cancel</button>
+        <button type="button" class="mc-button mc-button--primary" id="export">Export</button>
+      </div>
+    </form>
+  </body>
+</html>
