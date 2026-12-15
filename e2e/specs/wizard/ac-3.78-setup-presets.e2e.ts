@@ -85,7 +85,7 @@ describe("AC-3.78 setup wizard with presets", () => {
     // The count covers the in-game overlay and Do Not Disturb as well.
     await expect($(".active-preset__count")).toHaveText("No changes since setup");
     await expect($("fieldset.p2p-modes input[value='relayFirst']")).toBeSelected();
-    await openSettingsGroup("Chat & Notifications");
+    await openSettingsGroup("Chat");
     await expect($("input[type='radio'][value='friendsOnly']")).toBeSelected();
     await browser.keys(["Escape"]);
   });

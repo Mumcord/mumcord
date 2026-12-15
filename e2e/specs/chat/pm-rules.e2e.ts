@@ -33,7 +33,7 @@ function requestsEntry() {
 }
 
 async function openPrivacySettings(): Promise<void> {
-  await openSettingsGroup("Chat & Notifications");
+  await openSettingsGroup("Chat");
 }
 
 // Issue #141: "Private messages from: Friends only" holds private messages from a standard client

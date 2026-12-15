@@ -94,7 +94,7 @@ describe("chat: Do Not Disturb (AC-3.76)", () => {
   });
 
   it("says the system state can't be read here", async () => {
-    await openSettingsGroup("Chat & Notifications");
+    await openSettingsGroup("Notifications");
     await $("//p[contains(@class,'dnd-status')][contains(., 'Unavailable')]").waitForDisplayed();
     await browser.keys("Escape");
   });

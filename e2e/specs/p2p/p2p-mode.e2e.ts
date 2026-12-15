@@ -321,7 +321,7 @@ describe("spec 04 peer-to-peer mode without a relay (AC-4.1, 4.8–4.10, 4.23, 4
     await $("//button[@role='tab'][normalize-space()='General']").click();
     await chooseLanguage("de", "German");
     // The German labels are longer and wrap, which moves the tabs: clicking before they render
-    // lands on whatever tab moved under the English position (seen: Chat & Notifications).
+    // lands on whatever tab moved under the English position (seen: Chat).
     const privacy = $('[role="tab"][id$="-tab-privacy"]');
     await browser.waitUntil(async () => (await privacy.getText()).trim() === de.sections.privacy, {
       timeoutMsg: "the settings tabs never switched to German",

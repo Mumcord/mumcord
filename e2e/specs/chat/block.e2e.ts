@@ -53,7 +53,7 @@ async function voicePeak(out: OutputWav, bot: ScriptBot): Promise<number> {
 }
 
 async function openPrivacySettings(): Promise<void> {
-  await openSettingsGroup("Chat & Notifications");
+  await openSettingsGroup("Chat");
 }
 
 // AC-3.71 (issue #140): block the second client → their private messages neither show nor
