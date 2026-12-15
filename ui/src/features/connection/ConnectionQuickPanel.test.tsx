@@ -212,7 +212,7 @@ describe("ConnectionQuickPanel", () => {
     const panel = await openQuick();
     const name = await within(panel).findByText(long);
     expect(name).toHaveClass("connection-quick__server");
-    expect(name).toHaveAttribute("title", long);
+    expect(name).toHaveAttribute("data-tooltip", long);
   });
 
   it("keeps the key hint for screen readers only (#1106)", async () => {

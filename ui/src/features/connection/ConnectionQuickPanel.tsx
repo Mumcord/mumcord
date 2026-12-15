@@ -109,7 +109,11 @@ export function ConnectionQuickPanel({ onOpenVoiceSettings }: { onOpenVoiceSetti
         {serverName || stats ? (
           <p className="connection-quick__details">
             {serverName ? (
-              <span className="connection-quick__server" title={serverName}>
+              <span
+                className="connection-quick__server"
+                data-tooltip={serverName}
+                data-tooltip-overflow
+              >
                 {serverName}
               </span>
             ) : null}
