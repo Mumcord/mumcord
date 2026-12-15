@@ -226,6 +226,16 @@ mod tests {
         assert_eq!(current_backend(), Backend::Unsupported);
     }
 
+    #[cfg(not(feature = "test-backend"))]
+    #[tokio::test]
+    async fn an_unsupported_system_opens_no_capture() {
+        let opened = open_backend(Backend::Unsupported).await;
+        assert!(
+            matches!(&opened, Err(OpenError::Failed(e)) if e.kind == ErrorKind::Internal),
+            "no capture on an unsupported system"
+        );
+    }
+
     struct Fake;
     impl CaptureSource for Fake {
         fn frame(&mut self, _: u32, _: u32) -> Option<hwcodec::I420Frame> {

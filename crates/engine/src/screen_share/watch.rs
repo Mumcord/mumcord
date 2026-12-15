@@ -773,4 +773,148 @@ mod tests {
         assert_eq!(pictures.len(), 10, "decoded {} of 10", pictures.len());
         assert!(pictures.iter().all(|&p| p == (Codec::Av1, width, height)));
     }
+
+    /// What a test sink got, in order.
+    #[derive(Debug, PartialEq)]
+    enum Got {
+        Encoded(u32, bool),
+        Decoded(u32, Codec),
+    }
+
+    struct Collect(mpsc_async::UnboundedSender<Got>);
+
+    impl ScreenFrameSink for Collect {
+        fn on_encoded(&self, _: ServerId, sharer: u32, frame: &Frame) {
+            let _ = self.0.send(Got::Encoded(sharer, frame.header.keyframe));
+        }
+
+        fn on_decoded(&self, _: ServerId, sharer: u32, codec: Codec, _: &I420Frame) {
+            let _ = self.0.send(Got::Decoded(sharer, codec));
+        }
+    }
+
+    fn video(codec: Codec, keyframe: bool, payload: Vec<u8>) -> Frame {
+        Frame {
+            header: FrameHeader {
+                kind: FrameKind::Video(codec),
+                keyframe,
+                temporal_layer: 0,
+                timestamp_us: 0,
+                width: 64,
+                height: 64,
+                payload_len: u32::try_from(payload.len()).unwrap_or(u32::MAX),
+            },
+            payload,
+        }
+    }
+
+    async fn next<T>(rx: &mut mpsc_async::UnboundedReceiver<T>) -> T {
+        tokio::time::timeout(Duration::from_secs(10), rx.recv())
+            .await
+            .expect("in time")
+            .expect("open")
+    }
+
+    struct Prepared {
+        link: WatchLink,
+        frames: mpsc_async::Sender<Frame>,
+        requests: mpsc_async::Receiver<Vec<u8>>,
+        got: mpsc_async::UnboundedReceiver<Got>,
+        ended: mpsc_async::UnboundedReceiver<()>,
+    }
+
+    fn prepared(with_sink: bool) -> Prepared {
+        let (frames, frame_rx) = mpsc_async::channel(8);
+        let (request_tx, requests) = mpsc_async::channel(8);
+        let (got_tx, got) = mpsc_async::unbounded_channel();
+        let (ended_tx, ended) = mpsc_async::unbounded_channel();
+        let sink: Option<Arc<dyn ScreenFrameSink>> =
+            with_sink.then(|| Arc::new(Collect(got_tx)) as Arc<dyn ScreenFrameSink>);
+        let link = WatchLink::start_prepared(
+            &tokio::runtime::Handle::current(),
+            1,
+            7,
+            sink,
+            ShareSound::new(Arc::new(crate::voice::VoiceShared::default()), 100),
+            FrameSource::Broadcast(frame_rx),
+            RequestSink::Shared(request_tx),
+            Some(Box::new(move || {
+                let _ = ended_tx.send(());
+            })),
+        );
+        Prepared {
+            link,
+            frames,
+            requests,
+            got,
+            ended,
+        }
+    }
+
+    async fn request(requests: &mut mpsc_async::Receiver<Vec<u8>>) -> Vec<u8> {
+        tokio::time::timeout(Duration::from_secs(10), requests.recv())
+            .await
+            .expect("in time")
+            .expect("open")
+    }
+
+    #[tokio::test]
+    async fn a_prepared_stream_plays_frames_and_sends_keyframe_requests() {
+        let mut p = prepared(true);
+        assert!(p.link.broadcast().is_none());
+        p.link.request_keyframe();
+        assert_eq!(request(&mut p.requests).await, [wire::KEYFRAME_REQUEST]);
+
+        p.link.set_max_fps(Some(10));
+        assert_eq!(p.link.max_fps(), Some(10));
+        p.link.set_max_fps(None);
+        assert_eq!(p.link.max_fps(), None);
+        p.link.set_volume(50);
+        assert_eq!(p.link.sound_stats().packets, 0);
+
+        // Sound frames go to the share sound, video to the sink.
+        let mut sound = video(Codec::Vp9, false, vec![0; 4]);
+        sound.header.kind = FrameKind::Audio;
+        p.frames.send(sound).await.expect("sent");
+        p.frames
+            .send(video(Codec::Vp9, true, vec![1, 2, 3]))
+            .await
+            .expect("sent");
+        assert_eq!(next(&mut p.got).await, Got::Encoded(7, true));
+
+        // Switching to decoding here asks for a keyframe for the new decoder; one that cannot
+        // be decoded asks again.
+        p.link.set_decode_codecs(&[Codec::Vp9]);
+        assert_eq!(p.link.decode_codecs(), [Codec::Vp9]);
+        assert_eq!(request(&mut p.requests).await, [wire::KEYFRAME_REQUEST]);
+        p.link.set_decode_codecs(&[Codec::Vp9]);
+        // Frames before the first keyframe are skipped, the broken keyframe fails to decode.
+        p.frames
+            .send(video(Codec::Vp9, false, vec![0; 16]))
+            .await
+            .expect("sent");
+        p.frames
+            .send(video(Codec::Vp9, true, vec![0xff; 64]))
+            .await
+            .expect("sent");
+        assert_eq!(request(&mut p.requests).await, [wire::KEYFRAME_REQUEST]);
+
+        drop(p.frames);
+        next(&mut p.ended).await;
+        assert!(p.got.try_recv().is_err(), "nothing decoded from garbage");
+    }
+
+    #[tokio::test]
+    async fn without_a_sink_frames_are_read_and_dropped() {
+        let mut p = prepared(false);
+        p.frames
+            .send(video(Codec::Vp9, true, vec![1]))
+            .await
+            .expect("sent");
+        drop(p.frames);
+        next(&mut p.ended).await;
+        drop(p.link);
+        // The sink-less stream never asked for anything.
+        assert!(p.requests.try_recv().is_err());
+    }
 }
