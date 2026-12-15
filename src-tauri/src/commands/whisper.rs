@@ -705,6 +705,7 @@ mod tests {
         rx: &std::sync::mpsc::Receiver<WhisperState>,
         port: u16,
         username: &str,
+        confirm_join: impl FnOnce(u32),
     ) {
         let _turn = WHISPERING.lock().unwrap_or_else(PoisonError::into_inner);
         let server = t.connect(port, username);
@@ -716,9 +717,26 @@ mod tests {
             .expect("the Raid channel")
             .id;
         t.engine().join_channel(server, raid).expect("join");
+        confirm_join(raid);
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
-        while t.engine().voice_server() != Some(server) {
-            assert!(std::time::Instant::now() < deadline, "no voice server");
+        // The server confirms the move and the unmute that comes with voice a moment later; until
+        // then the user may still be muted from before, and a muted user cannot whisper.
+        let can_talk = || {
+            t.engine().voice_server() == Some(server)
+                && t.engine().snapshot_of(server).is_some_and(|s| {
+                    s.users.iter().any(|u| {
+                        u.session == s.self_session
+                            && u.channel_id == raid
+                            && !u.self_mute
+                            && !u.self_deaf
+                    })
+                })
+        };
+        while !can_talk() {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "no unmuted voice server"
+            );
             std::thread::sleep(std::time::Duration::from_millis(20));
         }
         t.block_on(save_targets(&t.engine(), &[target("raid", None)]))
@@ -746,7 +764,19 @@ mod tests {
         use mumcord_engine::test_server::{FakeServer, Welcome};
         let server = FakeServer::start(Welcome::default().channel(7, 0, "Raid"));
         let (mut t, rx) = app_with_events();
-        shout_on_a_connected_server(&mut t, &rx, server.port, "Shouter");
+        // The fake server does not answer the move; it confirms it the way a real server does.
+        shout_on_a_connected_server(&mut t, &rx, server.port, "Shouter", |raid| {
+            server.send(
+                MessageType::UserState,
+                &proto::UserState {
+                    session: Some(mumcord_engine::test_server::OWN_SESSION),
+                    channel_id: Some(raid),
+                    self_mute: Some(false),
+                    self_deaf: Some(false),
+                    ..Default::default()
+                },
+            );
+        });
         let target: proto::VoiceTarget = server.expect(MessageType::VoiceTarget);
         assert_eq!(target.targets.len(), 1);
         assert_eq!(target.targets[0].channel_id, Some(7));
@@ -760,6 +790,6 @@ mod tests {
         };
         let (mut t, rx) = app_with_events();
         let name = crate::test_support::unique_name("shouter");
-        shout_on_a_connected_server(&mut t, &rx, port, &name);
+        shout_on_a_connected_server(&mut t, &rx, port, &name, |_| {});
     }
 }
