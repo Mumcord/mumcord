@@ -405,6 +405,73 @@ fn percent_decode(s: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_support::TestApp;
+
+    fn input(label: &str, password: PasswordUpdate) -> ServerInput {
+        ServerInput {
+            label: label.into(),
+            address: "voice.example.org".into(),
+            port: DEFAULT_PORT,
+            username: "Anna".into(),
+            password,
+        }
+    }
+
+    #[test]
+    fn saved_servers_round_trip_through_the_commands() {
+        let t = TestApp::new();
+        let a = t
+            .block_on(server_add(t.engine(), input("A", PasswordUpdate::Keep)))
+            .expect("add a");
+        let b = t
+            .block_on(server_add(
+                t.engine(),
+                input("B", PasswordUpdate::Set { value: "pw".into() }),
+            ))
+            .expect("add b");
+        assert!(!a.has_password);
+        assert!(b.has_password);
+
+        let renamed = t
+            .block_on(server_update(
+                t.engine(),
+                a.id,
+                input("A2", PasswordUpdate::Keep),
+            ))
+            .expect("update");
+        assert_eq!(renamed.label, "A2");
+
+        servers_reorder(t.engine(), vec![b.id, a.id]).expect("reorder");
+        let labels: Vec<String> = t
+            .block_on(servers_list(t.engine()))
+            .expect("list")
+            .into_iter()
+            .map(|s| s.label)
+            .collect();
+        assert_eq!(labels, ["B", "A2"]);
+
+        let muted = t
+            .block_on(server_set_notifications_muted(t.engine(), b.id, true))
+            .expect("mute");
+        assert!(muted.notifications_muted);
+        let group = t
+            .block_on(server_set_group_mentions_muted(t.engine(), b.id, true))
+            .expect("group mute");
+        assert!(group.group_mentions_muted);
+        let always = t
+            .block_on(server_set_always_connect(t.engine(), b.id, true))
+            .expect("always connect");
+        assert!(always.always_connect_at_start);
+        let themed = t
+            .block_on(server_set_theme(t.engine(), b.id, Some("dark".into())))
+            .expect("theme");
+        assert_eq!(themed.theme_id.as_deref(), Some("dark"));
+
+        t.block_on(server_remove(t.engine(), a.id)).expect("remove");
+        let left = t.block_on(servers_list(t.engine())).expect("list");
+        assert_eq!(left.len(), 1);
+        assert_eq!(left[0].id, b.id);
+    }
 
     #[test]
     fn parses_full_link() {
