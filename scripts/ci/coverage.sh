@@ -14,10 +14,19 @@ cd "$(dirname "$0")/../.."
 rm -rf coverage
 mkdir -p coverage
 
+# Files that only talk to hardware or the OS, from the one documented list; vitest.config.ts reads
+# the same list for the UI.
+ignore_args=()
+mapfile -t excluded < <(grep -v -e '^#' -e '^[[:space:]]*$' scripts/ci/coverage-exclude.txt || true)
+if (( ${#excluded[@]} > 0 )); then
+  regex=$(printf '%s\n' "${excluded[@]}" | sed 's/[][\\.^$*+?(){}|]/\\&/g; s/^/(^|\/)/; s/$/$/' | paste -sd '|')
+  ignore_args=(--ignore-filename-regex "$regex")
+fi
+
 # The same tests as "Rust tests" in ci.yml. Generated code is not in the workspace: the protocol's
 # prost output lives in the mumble-client-protocol crate, and the tauri-specta bindings are
 # TypeScript (excluded in vitest.config.ts).
-cargo llvm-cov --workspace --locked --lcov --output-path coverage/rust.lcov
+cargo llvm-cov --workspace --locked --lcov --output-path coverage/rust.lcov "${ignore_args[@]}"
 
 # Instrumented code runs slower; a few tests that scan the source tree need more than the default
 # five seconds then.
