@@ -48,6 +48,14 @@ impl Engine {
         }
     }
 
+    /// Where an own screen share or camera send on `server_id` leaves its usage report entry.
+    pub(crate) fn telemetry_share_sink(
+        &self,
+        server_id: ServerId,
+    ) -> Option<crate::telemetry::ShareSink> {
+        self.inner.telemetry.share_sink(server_id)
+    }
+
     /// The reports as they would be sent now, built by the same code that sends them (the
     /// "Show what is sent" view). Blocking: reads the hardware once; call it off the UI thread.
     pub fn telemetry_preview(&self) -> TelemetryPreview {
@@ -190,7 +198,14 @@ impl Inner {
         self.telemetry_sample(&mut core, server_id);
         let track = core.slots.get(&server_id)?.telemetry.clone();
         drop(core);
-        Some(telemetry::metrics_report(system, &track, Instant::now()))
+        let mut report = telemetry::metrics_report(system, &track, Instant::now());
+        // Shares still running show as they would be reported if they ended now.
+        let live = [
+            crate::screen_share::live_share_facts(&self.screen_shares, server_id),
+            crate::camera::session::live_share_facts(&self.cameras, server_id),
+        ];
+        telemetry::add_shares(&mut report.shares, live.iter().flatten());
+        Some(report)
     }
 }
 

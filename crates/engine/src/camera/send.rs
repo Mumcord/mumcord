@@ -12,7 +12,9 @@
 //! (as for screen sharing); everything else reuses its buffers.
 
 use std::collections::BTreeMap;
-use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU16, AtomicU32, AtomicUsize, Ordering};
+use std::sync::atomic::{
+    AtomicBool, AtomicU8, AtomicU16, AtomicU32, AtomicU64, AtomicUsize, Ordering,
+};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::thread::{self, JoinHandle, Thread};
 use std::time::{Duration, Instant};
@@ -30,11 +32,11 @@ use tokio::runtime::Handle;
 use tokio::sync::mpsc;
 
 use super::preview::PreviewTap;
-use crate::screen_share::EncoderFactory;
 use crate::screen_share::ViewerQueue;
 use crate::screen_share::broadcast::link::FrameSource;
 use crate::screen_share::encoder::monitor::{FrameLoad, LoadMonitor};
 use crate::screen_share::wire::{Codec, Frame, FrameHeader, FrameKind};
+use crate::screen_share::{ActiveEncoder, EncoderFactory};
 use crate::session::lock;
 
 /// Tile heights a viewer reports and the sender encodes (FR-8.45).
@@ -228,6 +230,20 @@ pub(crate) struct Control {
     ended: AtomicU8,
     /// The encode thread, woken for each captured frame.
     thread: OnceLock<Thread>,
+    /// Frames handed to the upload and frames dropped because it lagged (usage report, #908).
+    sent: AtomicU64,
+    dropped: AtomicU64,
+    /// The encoder that opened last; set only when one opens.
+    opened: Mutex<Option<Opened>>,
+}
+
+/// The camera's encoder as the usage report describes it.
+#[derive(Debug, Clone, Copy)]
+struct Opened {
+    active: ActiveEncoder,
+    size: (u32, u32),
+    /// When the first encoder of this camera opened: the camera sent from then on.
+    first: Instant,
 }
 
 impl Control {
@@ -243,6 +259,9 @@ impl Control {
             fps: AtomicU32::new(0),
             ended: AtomicU8::new(0),
             thread: OnceLock::new(),
+            sent: AtomicU64::new(0),
+            dropped: AtomicU64::new(0),
+            opened: Mutex::new(None),
         }
     }
 
@@ -399,6 +418,23 @@ impl CameraSend {
     #[cfg(feature = "camera-effects")]
     pub fn effects(&self) -> Option<&Effects> {
         self.effects.as_ref()
+    }
+
+    /// What the usage report says about this camera when it ends (issue #908).
+    pub fn share_facts(&self) -> crate::telemetry::ShareFacts {
+        let control = &self.control;
+        let opened = *lock(&control.opened);
+        crate::telemetry::ShareFacts {
+            kind: Some(crate::telemetry::ShareReportKind::Camera),
+            codec: opened.map(|o| o.active.codec),
+            hardware: opened.is_some_and(|o| o.active.gpu.is_some()),
+            width: opened.map_or(0, |o| o.size.0),
+            height: opened.map_or(0, |o| o.size.1),
+            fps: control.fps.load(Ordering::Relaxed),
+            frames: control.sent.load(Ordering::Relaxed),
+            dropped: control.dropped.load(Ordering::Relaxed),
+            duration: opened.map(|o| o.first.elapsed()),
+        }
     }
 
     /// Why the pipeline stopped on its own, if it did.
@@ -741,6 +777,9 @@ impl EncodeLoop {
                 if self.out.try_send(Arc::new(frame)).is_err() {
                     // The upload lags; viewers would miss a reference, so start over cleanly.
                     control.keyframe.store(true, Ordering::Relaxed);
+                    control.dropped.fetch_add(1, Ordering::Relaxed);
+                } else {
+                    control.sent.fetch_add(1, Ordering::Relaxed);
                 }
             }
             encode_avg = encode_avg * 0.9 + took.as_secs_f64() * 0.1;
@@ -776,6 +815,14 @@ impl EncodeLoop {
                     }
                 }
                 tracing::info!(?active, width, height, "camera encoder opened");
+                let mut opened = lock(&self.control.opened);
+                let first = opened.map_or_else(Instant::now, |o| o.first);
+                *opened = Some(Opened {
+                    active,
+                    size: (width, height),
+                    first,
+                });
+                drop(opened);
                 Some(Running {
                     software_av1: active.codec == Codec::Av1 && active.gpu.is_none(),
                     encoder,

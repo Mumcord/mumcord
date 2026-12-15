@@ -7,15 +7,16 @@
 //! Reports carry no names, server addresses, certificate hashes, chat or anything about plugins;
 //! hardware only as families and cleaned model names, memory rounded to common sizes.
 
-use std::sync::{Mutex, OnceLock};
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use mumcord_store::{Settings, TelemetryInstallEvent, TelemetryInstallKind};
+use mumcord_store::{ServerId, Settings, TelemetryInstallEvent, TelemetryInstallKind};
 use serde::Serialize;
 use specta::Type;
 
 use crate::audio_rating::{AudioIssue, AudioRating};
-use crate::session::{ConnectionStatsView, ErrorKind, VoiceTransportKind};
+use crate::session::{ConnectionStatsView, ErrorKind, VoiceTransportKind, lock};
 use crate::sysinfo::Hardware;
 
 /// Version of the report format.
@@ -220,6 +221,78 @@ pub(crate) struct ConnectionTrack {
     stats: Option<ConnectionStatsView>,
     mumpeer_version: Option<String>,
     mumbot_version: Option<String>,
+    /// Filled by the own screen shares and camera sends as they end; shared with them through
+    /// [`TelemetryState::share_sink`].
+    shares: ShareSink,
+}
+
+/// Where the own screen shares and camera sends of one connection leave their entry when they
+/// end. A leaf lock: nothing else is locked while it is held.
+pub(crate) type ShareSink = Arc<Mutex<Vec<ShareReport>>>;
+
+/// What an own screen share or camera send knows about itself when it ends.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct ShareFacts {
+    pub kind: Option<ShareReportKind>,
+    /// `None` when no encoder ever opened: nothing was sent and there is no entry.
+    pub codec: Option<hwcodec::Codec>,
+    pub hardware: bool,
+    /// 0 when unknown, for all three.
+    pub width: u32,
+    pub height: u32,
+    pub fps: u32,
+    /// Frames sent and frames dropped before sending.
+    pub frames: u64,
+    pub dropped: u64,
+    pub duration: Option<Duration>,
+}
+
+/// The report entry of an ended share or camera send; `None` when it never sent anything.
+pub(crate) fn share_report(facts: &ShareFacts) -> Option<ShareReport> {
+    let codec = match facts.codec? {
+        hwcodec::Codec::Av1 => "av1",
+        hwcodec::Codec::Vp9 => "vp9",
+        _ => return None,
+    };
+    let known = |v: u32| (v > 0).then_some(v);
+    let total = facts.frames.saturating_add(facts.dropped);
+    #[allow(clippy::cast_precision_loss)]
+    let dropped_frames_pct = (total > 0)
+        .then(|| round1((facts.dropped as f64 * 100.0 / total as f64).clamp(0.0, 100.0)));
+    Some(ShareReport {
+        kind: facts.kind?,
+        codec: codec.to_owned(),
+        width: known(facts.width),
+        height: known(facts.height),
+        fps: known(facts.fps),
+        encoder: if facts.hardware {
+            ShareReportEncoder::Hardware
+        } else {
+            ShareReportEncoder::Software
+        },
+        dropped_frames_pct,
+        duration_s: facts
+            .duration
+            .map(|d| u32::try_from(d.as_secs()).unwrap_or(u32::MAX)),
+    })
+}
+
+/// Adds the entries of `facts` that sent anything, up to [`MAX_SHARES`] in all.
+pub(crate) fn add_shares<'a>(
+    shares: &mut Vec<ShareReport>,
+    facts: impl IntoIterator<Item = &'a ShareFacts>,
+) {
+    for report in facts.into_iter().filter_map(share_report) {
+        if shares.len() >= MAX_SHARES {
+            return;
+        }
+        shares.push(report);
+    }
+}
+
+/// Adds the entry of an ended share to its connection's report.
+pub(crate) fn push_share(sink: &ShareSink, facts: &ShareFacts) {
+    add_shares(&mut lock(sink), [facts]);
 }
 
 impl ConnectionTrack {
@@ -277,9 +350,27 @@ pub(crate) struct TelemetryState {
     pub base_url: OnceLock<String>,
     /// The report of the last ended connection, for the preview.
     pub last_metrics: Mutex<Option<MetricsReport>>,
+    /// The share sinks of the open connections, reachable from the screen share and camera
+    /// code without the core lock. A leaf lock.
+    share_sinks: Mutex<HashMap<ServerId, ShareSink>>,
 }
 
 impl TelemetryState {
+    /// A connection slot opened with `track`: its shares can leave their entries from now on.
+    pub(crate) fn connection_opened(&self, server_id: ServerId, track: &ConnectionTrack) {
+        lock(&self.share_sinks).insert(server_id, track.shares.clone());
+    }
+
+    /// The connection slot is gone; shares that end later belong to no report.
+    pub(crate) fn connection_closed(&self, server_id: ServerId) {
+        lock(&self.share_sinks).remove(&server_id);
+    }
+
+    /// Where an own share or camera send on `server_id` leaves its entry when it ends.
+    pub(crate) fn share_sink(&self, server_id: ServerId) -> Option<ShareSink> {
+        lock(&self.share_sinks).get(&server_id).cloned()
+    }
+
     /// Where the reports go.
     pub fn base_url(&self) -> String {
         #[cfg(test)]
@@ -719,7 +810,7 @@ pub(crate) fn metrics_report(
         system,
         voice: track.stats.as_ref().and_then(voice_report),
         connection: connection_report(track, now),
-        shares: Vec::new(),
+        shares: lock(&track.shares).clone(),
     }
 }
 
@@ -1332,5 +1423,126 @@ mod tests {
         assert!(request.ends_with(
             r#"{"v":1,"app_version":"0.14.0","os":"linux","arch":"x86_64","kind":"install"}"#
         ));
+    }
+
+    fn screen_facts() -> ShareFacts {
+        ShareFacts {
+            kind: Some(ShareReportKind::Screen),
+            codec: Some(hwcodec::Codec::Av1),
+            hardware: true,
+            width: 1920,
+            height: 1080,
+            fps: 30,
+            frames: 2997,
+            dropped: 3,
+            duration: Some(Duration::from_millis(100_900)),
+        }
+    }
+
+    #[test]
+    fn a_share_entry_has_exactly_the_allowed_keys() {
+        let entry = share_report(&screen_facts()).unwrap();
+        let json = serde_json::to_value(&entry).unwrap();
+        assert_eq!(
+            keys(&json),
+            set(&[
+                "kind",
+                "codec",
+                "width",
+                "height",
+                "fps",
+                "encoder",
+                "dropped_frames_pct",
+                "duration_s",
+            ])
+        );
+        assert_eq!(
+            json,
+            serde_json::json!({
+                "kind": "screen",
+                "codec": "av1",
+                "width": 1920,
+                "height": 1080,
+                "fps": 30,
+                "encoder": "hardware",
+                "dropped_frames_pct": 0.1,
+                "duration_s": 100,
+            })
+        );
+    }
+
+    #[test]
+    fn unknown_share_values_are_left_out() {
+        let facts = ShareFacts {
+            kind: Some(ShareReportKind::Camera),
+            codec: Some(hwcodec::Codec::Vp9),
+            ..ShareFacts::default()
+        };
+        let json = serde_json::to_value(share_report(&facts).unwrap()).unwrap();
+        assert_eq!(
+            json,
+            serde_json::json!({"kind": "camera", "codec": "vp9", "encoder": "software"})
+        );
+    }
+
+    #[test]
+    fn a_share_that_never_encoded_has_no_entry() {
+        let facts = ShareFacts {
+            codec: None,
+            ..screen_facts()
+        };
+        assert_eq!(share_report(&facts), None);
+    }
+
+    #[test]
+    fn dropped_frames_are_rounded_to_one_decimal() {
+        let pct = |frames, dropped| {
+            share_report(&ShareFacts {
+                frames,
+                dropped,
+                ..screen_facts()
+            })
+            .unwrap()
+            .dropped_frames_pct
+        };
+        assert_eq!(pct(2, 1), Some(33.3));
+        assert_eq!(pct(0, 5), Some(100.0));
+        assert_eq!(pct(10, 0), Some(0.0));
+        assert_eq!(pct(0, 0), None);
+    }
+
+    #[test]
+    fn shares_are_capped_and_reach_the_report() {
+        let mut track = ConnectionTrack::default();
+        let now = Instant::now();
+        track.connected(now);
+        let camera = ShareFacts {
+            kind: Some(ShareReportKind::Camera),
+            ..screen_facts()
+        };
+        for _ in 0..MAX_SHARES + 3 {
+            push_share(&track.shares, &camera);
+        }
+        let system = system_report("0.14.0", Some("linux"), Some("x86_64"), &hardware()).unwrap();
+        let report = metrics_report(system.clone(), &track, now);
+        assert_eq!(report.shares.len(), MAX_SHARES);
+        assert_eq!(report.shares[0].kind, ShareReportKind::Camera);
+        let json = serde_json::to_value(&report).unwrap();
+        assert_eq!(json["shares"].as_array().unwrap().len(), MAX_SHARES);
+        // Without shares the key is left out.
+        let json = serde_json::to_value(system_only(system)).unwrap();
+        assert!(!keys(&json).contains("shares"));
+    }
+
+    #[test]
+    fn only_open_connections_have_a_share_sink() {
+        let state = TelemetryState::default();
+        let server: ServerId = 1;
+        let track = ConnectionTrack::default();
+        state.connection_opened(server, &track);
+        push_share(&state.share_sink(server).unwrap(), &screen_facts());
+        assert_eq!(lock(&track.shares).len(), 1);
+        state.connection_closed(server);
+        assert!(state.share_sink(server).is_none());
     }
 }

@@ -85,6 +85,10 @@ pub struct ScreenMediaStats {
     /// Average encode time per frame in milliseconds.
     pub encode_ms: f64,
     pub keyframes: u32,
+    /// Frames sent and frames dropped because encoding fell behind, since the share started;
+    /// updated with the per-second figures (usage report, issue #908).
+    pub frames_total: u64,
+    pub dropped_total: u64,
     pub viewers: Vec<ViewerMediaStats>,
     /// The share left its encoder for VP9 (FR-7.57, FR-7.58); the bar shows it as a notice.
     pub switched: Option<EncoderSwitch>,
@@ -736,6 +740,8 @@ fn encode_loop(
     let mut keyframes = KeyframeGate::default();
     let mut encode_avg = 0.0_f64;
     let mut late = 0_u32;
+    let mut frames_total = 0_u64;
+    let mut dropped_total = 0_u64;
     let mut next = start;
     while !hub.stop.load(Ordering::Relaxed) {
         if capture.ended() {
@@ -856,11 +862,13 @@ fn encode_loop(
             fan_out(hub, to_frame(out, size, codec), top_layer, now);
         }
         let busy = encode_avg > frame_time.as_secs_f64() * ENCODE_BUDGET;
+        let dropped = std::mem::take(&mut late);
+        dropped_total += u64::from(dropped);
         let frame_load = FrameLoad {
             encode: took,
             budget: frame_time,
             busy,
-            dropped: std::mem::take(&mut late),
+            dropped,
         };
         if codecs.load(frame_load, now) {
             encoder = None;
@@ -878,6 +886,7 @@ fn encode_loop(
             // The window closes on the first frame after a full second, so at 15 fps it spans 16
             // frames (1.07 s); per second, not per window, or the rates read about 7% high.
             let seconds = window.as_secs_f64();
+            frames_total += u64::from(meter.frames);
             let mut stats = lock(&hub.stats);
             stats.step = steps.step();
             stats.quality = steps.quality().label();
@@ -886,6 +895,8 @@ fn encode_loop(
             stats.fps = (f64::from(meter.frames) / seconds).round() as u32;
             stats.kbps = (meter.bytes as f64 * 8.0 / 1000.0 / seconds).round() as u32;
             stats.encode_ms = meter.encode.as_secs_f64() * 1000.0 / f64::from(meter.encoded.max(1));
+            stats.frames_total = frames_total;
+            stats.dropped_total = dropped_total;
             drop(stats);
             meter = Meter::new(now);
         }

@@ -59,6 +59,7 @@ impl Inner {
             people: People::default(),
             telemetry: crate::telemetry::ConnectionTrack::default(),
         };
+        self.telemetry.connection_opened(server_id, &slot.telemetry);
         if let Some(task) = core
             .slots
             .insert(server_id, slot)
@@ -113,7 +114,8 @@ impl Inner {
         let Some(mut slot) = core.slots.remove(&server_id) else {
             return;
         };
-        self.telemetry_connection_ended(std::mem::take(&mut slot.telemetry));
+        self.telemetry.connection_closed(server_id);
+        let track = std::mem::take(&mut slot.telemetry);
         if let Some(task) = slot.supervisor.take() {
             task.abort();
         }
@@ -179,6 +181,8 @@ impl Inner {
             }
             session.handle.disconnect();
         }
+        // After the resets above, so the shares and camera they ended are in the report.
+        self.telemetry_connection_ended(track);
         self.rebind_audio(core);
         self.emit_state(core, server_id, error);
     }
