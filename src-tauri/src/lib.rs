@@ -388,6 +388,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             plugins::suggestions::plugin_suggestions_dismiss_server,
             diagnostics::diagnostics_save,
             commands::crash::crash_list,
+            commands::telemetry::telemetry_preview,
             commands::crash::crash_take_unseen,
             commands::crash::crash_read,
             commands::crash::crash_delete,
@@ -1001,6 +1002,8 @@ fn start_engine(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     gst_plugins::log_h264_status(&app.config().identifier);
     set_crash_context(app);
     mumble_client_protocol::set_client_release(version::client_release());
+    // The data donation (issue #908) needs the numeric version: the API takes no `dev~…`.
+    engine.telemetry_start(version::PACKAGE);
 
     let info_engine = engine.clone();
     let diag_version = if portable::is_active() {
