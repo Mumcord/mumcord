@@ -14,7 +14,7 @@ export interface Adder {
 
 export interface LiveParty {
   party: WatchParty;
-  /** `Date.now()` when `party.positionMs` was current. */
+  /** {@link partyClock} when `party.positionMs` was current. */
   atMs: number;
   /**
    * Who added the playing video, where known (issue #163). The engine only lists what plays next,
@@ -41,7 +41,7 @@ function set(serverId: number, party: WatchParty | null): void {
   const previous = parties.get(serverId);
   parties = new Map(parties);
   if (party === null) parties.delete(serverId);
-  else parties.set(serverId, { party, atMs: Date.now(), currentAdder: adderOf(party, previous) });
+  else parties.set(serverId, { party, atMs: partyClock(), currentAdder: adderOf(party, previous) });
   for (const listener of listeners) listener();
 }
 
@@ -96,7 +96,15 @@ export function useWatchParty(serverId: number | null): LiveParty | null {
   return useSyncExternalStore(subscribeWatchParty, () => watchPartyOf(serverId));
 }
 
-/** Where a party is at `nowMs`, in milliseconds into the video. */
+/**
+ * The clock the party position runs on, in milliseconds. Monotonic, so a change of the computer's
+ * wall clock never moves the party (issue #1105).
+ */
+export function partyClock(): number {
+  return performance.now();
+}
+
+/** Where a party is at `nowMs` ({@link partyClock}), in milliseconds into the video. */
 export function positionAt(live: LiveParty, nowMs: number): number {
   const { party, atMs } = live;
   return party.playing ? party.positionMs + Math.max(0, nowMs - atMs) : party.positionMs;
