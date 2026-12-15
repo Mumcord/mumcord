@@ -454,6 +454,8 @@ const NUMPAD: [&str; 8] = [
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeSet;
+
     use super::*;
 
     fn uints(codes: &[u64]) -> Vec<Variant> {
@@ -565,5 +567,218 @@ mod tests {
             Ok("Numpad3".into())
         );
         assert_eq!(ptt_key(Platform::Macos, &uints(&[0x69])), Ok("F13".into()));
+    }
+
+    /// Every key name `buttons` produce on their own, ignoring modifiers and unknown codes.
+    fn names(platform: Platform, buttons: impl IntoIterator<Item = Variant>) -> BTreeSet<String> {
+        buttons
+            .into_iter()
+            .filter_map(|b| ptt_key(platform, &[b]).ok())
+            .collect()
+    }
+
+    fn set(names: &[&str]) -> BTreeSet<String> {
+        names.iter().map(|n| (*n).to_owned()).collect()
+    }
+
+    /// The keys every platform's import knows.
+    fn common() -> BTreeSet<String> {
+        let mut keys = set(&[
+            "Escape",
+            "Tab",
+            "Space",
+            "Enter",
+            "Backspace",
+            "Minus",
+            "Equal",
+            "BracketLeft",
+            "BracketRight",
+            "Semicolon",
+            "Quote",
+            "Backquote",
+            "Backslash",
+            "Comma",
+            "Period",
+            "Slash",
+            "NumpadAdd",
+            "NumpadSubtract",
+            "NumpadMultiply",
+            "NumpadDivide",
+            "NumpadDecimal",
+            "NumpadEnter",
+            "Home",
+            "End",
+            "PageUp",
+            "PageDown",
+            "Insert",
+            "Delete",
+            "ArrowUp",
+            "ArrowDown",
+            "ArrowLeft",
+            "ArrowRight",
+            "AudioVolumeMute",
+            "AudioVolumeDown",
+            "AudioVolumeUp",
+            "MouseMiddle",
+            "Mouse4",
+            "Mouse5",
+        ]);
+        keys.extend(LETTERS.iter().chain(&DIGITS).map(|k| (*k).to_owned()));
+        keys.extend(F_KEYS[..16].iter().map(|k| (*k).to_owned()));
+        keys.extend((0..10).map(|n| format!("Numpad{n}")));
+        keys
+    }
+
+    /// Keys of PC keyboards that Mac keyboards do not have.
+    fn pc_only() -> BTreeSet<String> {
+        let mut keys = set(&[
+            "CapsLock",
+            "NumLock",
+            "ScrollLock",
+            "Pause",
+            "PrintScreen",
+            "MediaPlayPause",
+        ]);
+        keys.extend(F_KEYS[16..].iter().map(|k| (*k).to_owned()));
+        keys
+    }
+
+    #[test]
+    fn every_linux_key_maps_to_a_mumcord_key() {
+        let found = names(Platform::Linux, (0..0x200).map(Variant::UInt));
+        let mut expected = common();
+        expected.extend(pc_only());
+        expected.insert("NumpadEqual".into());
+        assert_eq!(found, expected);
+        // The letter rows of the keyboard, with X11's offset of 8.
+        for (code, key) in [
+            (24, "Q"),
+            (33, "P"),
+            (38, "A"),
+            (46, "L"),
+            (52, "Z"),
+            (58, "M"),
+        ] {
+            assert_eq!(ptt_key(Platform::Linux, &uints(&[code])), Ok(key.into()));
+        }
+        // Codes below the X11 offset, negative numbers and other types are unknown.
+        for unknown in [Variant::UInt(3), Variant::Int(-1), Variant::Bool(true)] {
+            assert_eq!(ptt_key(Platform::Linux, &[unknown]), Err(KeyIssue::Unknown));
+        }
+        assert_eq!(
+            ptt_key(Platform::Linux, &[Variant::Int(38)]),
+            Ok("A".into())
+        );
+        // Both Alt keys, both Super keys and Shift on the right count as modifiers.
+        assert_eq!(
+            ptt_key(Platform::Linux, &uints(&[108, 134, 62, 65])),
+            Ok("Alt+Shift+Super+Space".into())
+        );
+    }
+
+    #[test]
+    fn every_windows_key_maps_to_a_mumcord_key() {
+        let keyboard = (0..0x100u16)
+            .flat_map(|code| [false, true].map(|e0| Variant::WinKeyboard { e0, code }));
+        let mouse = (0..8).map(Variant::WinMouse);
+        let found = names(Platform::Windows, keyboard.chain(mouse));
+        let mut expected = common();
+        expected.extend(pc_only());
+        assert_eq!(found, expected);
+        for (code, key) in [
+            (0x10, "Q"),
+            (0x19, "P"),
+            (0x1E, "A"),
+            (0x2C, "Z"),
+            (0x32, "M"),
+        ] {
+            let button = Variant::WinKeyboard { e0: false, code };
+            assert_eq!(ptt_key(Platform::Windows, &[button]), Ok(key.into()));
+        }
+        // Left Super, right Alt and right Shift with a key.
+        let buttons = [
+            Variant::WinKeyboard {
+                e0: true,
+                code: 0x5B,
+            },
+            Variant::WinKeyboard {
+                e0: true,
+                code: 0x38,
+            },
+            Variant::WinKeyboard {
+                e0: false,
+                code: 0x36,
+            },
+            Variant::WinKeyboard {
+                e0: false,
+                code: 0x2D,
+            },
+        ];
+        assert_eq!(
+            ptt_key(Platform::Windows, &buttons),
+            Ok("Alt+Shift+Super+X".into())
+        );
+    }
+
+    #[test]
+    fn old_windows_direct_input_pairs_are_migrated_like_mumble_does() {
+        let legacy = |value: Variant, uuid| Variant::List(vec![value, Variant::Uuid(uuid)]);
+        // DirectInput and raw input disagree on the extended bit of 0x45.
+        assert_eq!(
+            ptt_key(
+                Platform::Windows,
+                &[legacy(Variant::UInt(0x4500), KEYBOARD_UUID)]
+            ),
+            Ok("NumLock".into())
+        );
+        assert_eq!(
+            ptt_key(
+                Platform::Windows,
+                &[legacy(Variant::UInt(0xC500), KEYBOARD_UUID)]
+            ),
+            Ok("Pause".into())
+        );
+        assert_eq!(
+            ptt_key(
+                Platform::Windows,
+                &[legacy(Variant::String("1280".into()), MOUSE_UUID)]
+            ),
+            Ok("MouseMiddle".into())
+        );
+        for unknown in [
+            // Left mouse button, a code too large, another device, a broken pair.
+            legacy(Variant::UInt(0x0200), MOUSE_UUID),
+            legacy(Variant::UInt(u64::MAX), KEYBOARD_UUID),
+            legacy(Variant::UInt(0x1E00), [0; 16]),
+            legacy(Variant::Invalid, KEYBOARD_UUID),
+            Variant::List(vec![Variant::UInt(0x1E00)]),
+            Variant::WinMouse(1),
+        ] {
+            assert_eq!(
+                ptt_key(Platform::Windows, &[unknown]),
+                Err(KeyIssue::Unknown)
+            );
+        }
+    }
+
+    #[test]
+    fn every_mac_key_maps_to_a_mumcord_key() {
+        let codes = (0..0x100)
+            .chain(MAC_MOD_OFFSET..MAC_MOD_OFFSET + 8)
+            .chain(MAC_MOUSE_OFFSET..MAC_MOUSE_OFFSET + 8);
+        let found = names(Platform::Macos, codes.map(|c| Variant::UInt(u64::from(c))));
+        let mut expected = common();
+        expected.extend(set(&["NumpadEqual", "F18", "F19", "F20"]));
+        assert_eq!(found, expected);
+        assert_eq!(
+            ptt_key(Platform::Macos, &uints(&[0x10003, 0x10002, 0x7E])),
+            Ok("Ctrl+Alt+ArrowUp".into())
+        );
+        for unknown in [0x10005, 0x20001, 0x34, u64::from(u32::MAX) + 1] {
+            assert_eq!(
+                ptt_key(Platform::Macos, &uints(&[unknown])),
+                Err(KeyIssue::Unknown)
+            );
+        }
     }
 }
