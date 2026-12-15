@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChatDisplay, ChatMessage } from "../../api";
@@ -471,6 +472,31 @@ describe("MessageList replies", () => {
       fireEvent.contextMenu(card, { clientX: 10, clientY: 10 });
       fireEvent.click(screen.getByRole("menuitem", { name: "Copy link" }));
       expect(writeText).toHaveBeenCalledWith("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+    });
+
+    // Issue #1103: the confirmation sat at the bottom of the window, hidden behind the composer.
+    it("shows the card's copy confirmation over the message list, as a live region", async () => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+      renderLinks('<a href="https://youtu.be/dQw4w9WgXcQ">video</a>', true);
+      const card = await screen.findByRole("article");
+      fireEvent.click(within(card).getByRole("button", { name: "Copy link" }));
+      const note = await screen.findByText("Link copied");
+      expect(note.getAttribute("role")).toBe("status");
+      const float = note.closest(".chat-list-float");
+      expect(float?.parentElement?.classList.contains("chat-list-frame")).toBe(true);
+    });
+
+    // Issue #1103: jsdom has no layout, so the rules that keep both notes inside the list are checked.
+    it("keeps the copy note and the jump button inside the list's width", () => {
+      const css = readFileSync("ui/src/features/chat/chat.css", "utf8");
+      const rule = (selector: string) =>
+        new RegExp(`\\n${selector.replace(".", "\\.")} \\{[^}]*\\}`).exec(css)?.[0] ?? "";
+      expect(rule(".chat-list-frame")).toContain("min-width: 0;");
+      expect(rule(".chat-list-float")).toMatch(/position: absolute;[^}]*left: var\(--space-4\);/);
+      expect(rule(".chat-link-copied")).not.toContain("position: fixed");
+      expect(rule(".chat-link-copied")).toContain("max-width: 100%;");
+      expect(rule(".chat-jump")).toContain("max-width: 100%;");
     });
 
     it("opens the link through the safe path", () => {

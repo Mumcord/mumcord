@@ -63,13 +63,31 @@
   overflow-anchor: none;
 }
 
-/* Holds the scrolling list and the "Jump to newest" button floating over its bottom right. */
+/* Holds the scrolling list and the notes floating over its bottom edge. */
 .chat-list-frame {
   position: relative;
   display: flex;
   flex-direction: column;
   flex: 1;
+  /* A wide embed must not stretch the frame past the chat, which would push the floating
+     "Jump to newest" out of view (issue #1103). */
+  min-width: 0;
   min-height: 0;
+}
+
+/* The copy note and "Jump to newest" over the bottom of the list, never wider than it (issue #1103).
+   Only the controls take the pointer, so the messages under the empty space stay clickable. */
+.chat-list-float {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-3);
+  left: var(--space-4);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
 }
 
 /* FR-2.62: slim full-width banner over the top of the list; purely visual, so it ignores the pointer. */
@@ -104,10 +122,9 @@
 }
 
 .chat-jump {
-  position: absolute;
-  right: var(--space-4);
-  bottom: var(--space-3);
   display: inline-flex;
+  align-self: flex-end;
+  max-width: 100%;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-3);
@@ -117,7 +134,9 @@
   color: var(--color-text);
   font-size: var(--font-size-sm);
   box-shadow: var(--shadow-raised);
+  text-align: start;
   cursor: pointer;
+  pointer-events: auto;
 }
 
 .chat-jump:hover {
@@ -125,6 +144,7 @@
 }
 
 .chat-jump__count {
+  flex: none;
   min-width: 1.5em;
   padding: 0 var(--space-1);
   border-radius: var(--radius-full);
@@ -2125,10 +2145,7 @@
 }
 
 .chat-link-copied {
-  position: fixed;
-  left: 50%;
-  bottom: var(--space-3);
-  transform: translateX(-50%);
+  max-width: 100%;
   margin: 0;
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--color-border-strong);
@@ -2136,6 +2153,7 @@
   background: var(--color-bg-elevated);
   color: var(--color-text);
   font-size: var(--font-size-sm);
+  box-shadow: var(--shadow-raised);
   pointer-events: none;
 }
 
