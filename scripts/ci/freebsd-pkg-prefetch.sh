@@ -57,6 +57,7 @@ while read -r size path name; do
 done < "$work/wanted"
 
 echo "$needed packages needed, $missing to download ($((bytes / 1048576)) MiB)"
+# The mirrors answer more than two parallel downloads from one address with 429 Too Many Requests.
 if ((missing > 0)); then
-  curl -fsS --parallel --parallel-max 8 --retry 3 --config "$work/curl.conf"
+  curl -fsS --parallel --parallel-max 2 --retry 5 --config "$work/curl.conf"
 fi

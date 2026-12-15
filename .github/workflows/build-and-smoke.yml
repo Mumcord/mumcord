@@ -62,10 +62,11 @@ env:
   # Official Mumble server for the Windows smoke server (Linux uses testenv, macOS
   # scripts/smoke/mac-server.env).
   MUMBLE_SERVER_VERSION: 1.5.939
-  # The FreeBSD VMs' release, and the package repository its pkg uses (a release follows the
-  # quarterly branch), from which the runner prefetches their packages.
+  # The FreeBSD VMs' release, and the package repository its pkg uses (FreeBSD 15 follows the
+  # latest branch), from which the runner prefetches their packages. Another branch only makes the
+  # prefetched files useless, not the build wrong: pkg then downloads them itself.
   FREEBSD_RELEASE: "15.1"
-  FREEBSD_PKG_REPO: https://pkg.FreeBSD.org/FreeBSD:15:amd64/quarterly
+  FREEBSD_PKG_REPO: https://pkg.FreeBSD.org/FreeBSD:15:amd64/latest
 
 # Callers grant at most this; the jobs only read the repository and upload run artifacts.
 permissions:
