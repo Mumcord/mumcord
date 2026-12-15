@@ -35,6 +35,15 @@ pub struct WindowLookChanged {
 #[derive(Default)]
 pub struct SharedLook(Mutex<Option<WindowLook>>);
 
+impl SharedLook {
+    fn set(&self, look: WindowLook) {
+        *self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(look);
+    }
+}
+
 /// Opens the third-party licences window, or brings it to the front if it is already open.
 #[tauri::command]
 pub async fn licences_open(app: AppHandle) -> ApiResult<()> {
@@ -62,10 +71,7 @@ pub fn window_look_share(
     shared: State<'_, SharedLook>,
     look: WindowLook,
 ) -> ApiResult<()> {
-    *shared
-        .0
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(look.clone());
+    shared.set(look.clone());
     for spec in FOLLOW_LOOK {
         if let Err(e) = (WindowLookChanged { look: look.clone() }).emit_to(&app, spec.label) {
             tracing::warn!(error = %e, window = spec.label, "updating a window's look failed");
@@ -82,4 +88,28 @@ pub fn window_look(shared: State<'_, SharedLook>) -> ApiResult<Option<WindowLook
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
         .clone())
+}
+
+// Opening, closing and updating the licences window need the real app; the tests cover the
+// shared look the window reads when it opens.
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tauri::Manager;
+    use tauri::test::mock_app;
+
+    #[test]
+    fn the_licences_window_reads_the_look_the_main_window_shared() {
+        let app = mock_app();
+        app.manage(SharedLook::default());
+        let shared = || app.state::<SharedLook>();
+        assert_eq!(window_look(shared()).expect("look"), None);
+        let look = WindowLook {
+            attributes: BTreeMap::from([("data-theme".into(), "light".into())]),
+            properties: BTreeMap::from([("--accent".into(), "#5865f2".into())]),
+            language: "en".into(),
+        };
+        shared().set(look.clone());
+        assert_eq!(window_look(shared()).expect("look"), Some(look));
+    }
 }
