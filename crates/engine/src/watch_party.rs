@@ -29,6 +29,8 @@
 //! whether it is buffering, so the party can show each person as in sync, buffering or behind.
 //! Version 1 clients drop messages they cannot read and ignore unknown fields.
 
+#[cfg(test)]
+mod engine_tests;
 mod playlist;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
