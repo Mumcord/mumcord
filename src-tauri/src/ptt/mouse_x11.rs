@@ -56,6 +56,15 @@ fn failed(err: impl std::fmt::Display) -> StartError {
     StartError::Failed(format!("X11: {err}"))
 }
 
+/// The push-to-talk change in `event` for core button `wanted`, if it is one.
+fn button_change(event: &Event, wanted: u32) -> Option<bool> {
+    match event {
+        Event::XinputRawButtonPress(e) if e.detail == wanted => Some(true),
+        Event::XinputRawButtonRelease(e) if e.detail == wanted => Some(false),
+        _ => None,
+    }
+}
+
 pub fn start(button: MouseButton, on_change: OnChange) -> Result<Listener, StartError> {
     let (conn, screen) = RustConnection::connect(None).map_err(failed)?;
     let root = conn
@@ -118,10 +127,8 @@ pub fn start(button: MouseButton, on_change: OnChange) -> Result<Listener, Start
                 if thread_stopped.load(Ordering::SeqCst) {
                     break;
                 }
-                match event {
-                    Event::XinputRawButtonPress(e) if e.detail == wanted => on_change(true),
-                    Event::XinputRawButtonRelease(e) if e.detail == wanted => on_change(false),
-                    _ => {}
+                if let Some(pressed) = button_change(&event, wanted) {
+                    on_change(pressed);
                 }
             }
         })
@@ -145,6 +152,41 @@ mod tests {
         assert_eq!(x11_button(MouseButton::Middle), 2);
         assert_eq!(x11_button(MouseButton::Back), 8);
         assert_eq!(x11_button(MouseButton::Forward), 9);
+    }
+
+    fn raw_button(detail: u32) -> xinput::RawButtonPressEvent {
+        xinput::RawButtonPressEvent {
+            response_type: 35,
+            extension: 0,
+            sequence: 0,
+            length: 0,
+            event_type: 0,
+            deviceid: ALL_MASTER_DEVICES,
+            time: 0,
+            detail,
+            sourceid: 0,
+            flags: 0u32.into(),
+            valuator_mask: Vec::new(),
+            axisvalues: Vec::new(),
+            axisvalues_raw: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn only_the_wanted_button_changes_the_state() {
+        let back = x11_button(MouseButton::Back);
+        let press = |detail| Event::XinputRawButtonPress(raw_button(detail));
+        let release = |detail| Event::XinputRawButtonRelease(raw_button(detail));
+        assert_eq!(button_change(&press(back), back), Some(true));
+        assert_eq!(button_change(&release(back), back), Some(false));
+        assert_eq!(button_change(&press(9), back), None);
+        assert_eq!(button_change(&release(1), back), None);
+        assert_eq!(button_change(&Event::Unknown(Vec::new()), back), None);
+    }
+
+    #[test]
+    fn start_errors_name_x11() {
+        assert_eq!(failed("no screen").to_string(), "X11: no screen");
     }
 
     /// X11 end-to-end with `xdotool`; use a private server (see `ptt::tests::x11_press_and_release`):
