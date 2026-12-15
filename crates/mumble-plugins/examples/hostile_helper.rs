@@ -43,6 +43,7 @@ fn ready() -> HelperMessage {
             description: None,
             features: abi::FEATURE_NONE,
         },
+        sandbox: None,
     }
 }
 

@@ -547,6 +547,51 @@ async fn an_enabled_plugin_runs_and_reports_itself() {
     ));
 }
 
+/// #981: the sandbox is off after install; switching it starts the running plugin again, in
+/// the sandbox, and the view says what it blocks. With the sandbox on, "Positional data"
+/// restarts the plugin too, because reading game memory is decided at the start.
+#[tokio::test(flavor = "multi_thread")]
+async fn the_sandbox_switch_restarts_the_plugin_in_its_sandbox() {
+    use mumcord_mumble_plugins::sandbox::{SandboxRequest, planned};
+
+    let bench = Bench::new(true);
+    let manager = bench.manager(None);
+    install_and_run(&manager, &bench, "alpha").await;
+    let alpha = view(&manager, "alpha").await;
+    assert!(!alpha.sandbox);
+    let first = helper_pid(&manager, "alpha").expect("a helper runs");
+
+    manager.set_sandbox("alpha", true).await.expect("sandbox on");
+    wait_gone(first, SOON).await;
+    wait_for_state(&manager, "alpha", MumblePluginState::Running).await;
+    let alpha = view(&manager, "alpha").await;
+    assert!(alpha.sandbox && alpha.enabled);
+    let strict = planned(SandboxRequest { game_memory: false });
+    assert_eq!(alpha.sandbox_limits, strict);
+    assert!(lock(&manager.inner.state).slots["alpha"].sandbox == Some(strict));
+
+    let second = helper_pid(&manager, "alpha").expect("a helper runs");
+    manager
+        .set_permission("alpha", MumblePluginPermission::Positional, true)
+        .await
+        .expect("positional on");
+    wait_gone(second, SOON).await;
+    wait_for_state(&manager, "alpha", MumblePluginState::Running).await;
+    let positional = planned(SandboxRequest { game_memory: true });
+    assert_eq!(view(&manager, "alpha").await.sandbox_limits, positional);
+
+    let third = helper_pid(&manager, "alpha").expect("a helper runs");
+    manager.set_sandbox("alpha", false).await.expect("sandbox off");
+    wait_gone(third, SOON).await;
+    wait_for_state(&manager, "alpha", MumblePluginState::Running).await;
+    assert!(!view(&manager, "alpha").await.sandbox);
+    assert!(lock(&manager.inner.state).slots["alpha"].sandbox.is_none());
+    assert!(matches!(
+        manager.set_sandbox("nobody", true).await,
+        Err(MumblePluginError::UnknownPlugin)
+    ));
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn a_crashed_plugin_stays_off() {
     let bench = Bench::new(true);

@@ -13,7 +13,7 @@ use crate::error::Result;
 const MUMBLE_PLUGIN_COLUMNS: &str = "id, file_name, size, sha256, approved_at, bundle_name, \
      bundle_version, reported_name, reported_version, author, description, api_version, \
      enabled, allow_act, allow_messages, allow_keyboard, allow_positional, allow_audio, \
-     audio_confirmed, last_problem";
+     audio_confirmed, last_problem, sandbox";
 
 /// Why Mumcord stopped a Mumble plugin or refuses to start it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -90,6 +90,9 @@ pub struct MumblePluginRecord {
     /// Whether the one-time audio confirmation (FR-19.51e) was shown.
     pub audio_confirmed: bool,
     pub last_problem: Option<MumblePluginProblem>,
+    /// The plugin runs in the OS sandbox (#981). Off after install; a new file of the plugin
+    /// keeps the choice.
+    pub sandbox: bool,
 }
 
 impl MumblePluginRecord {
@@ -118,6 +121,7 @@ impl MumblePluginRecord {
             last_problem: last_problem
                 .as_deref()
                 .and_then(MumblePluginProblem::from_db),
+            sandbox: row.get(20)?,
         })
     }
 }
@@ -270,6 +274,16 @@ impl Store {
         Ok(changed > 0)
     }
 
+    /// Switches the OS sandbox of a plugin on or off (#981). Returns whether the plugin is
+    /// installed.
+    pub fn set_mumble_plugin_sandbox(&self, id: &str, on: bool) -> Result<bool> {
+        let changed = self.conn.execute(
+            "UPDATE mumble_plugin SET sandbox = ?2 WHERE id = ?1",
+            params![id, on],
+        )?;
+        Ok(changed > 0)
+    }
+
     /// Forgets a plugin: its approval, switches and crash state (FR-19.16).
     pub fn delete_mumble_plugin(&self, id: &str) -> Result<()> {
         self.conn
@@ -364,6 +378,7 @@ mod tests {
                 allow_audio: false,
                 audio_confirmed: false,
                 last_problem: None,
+                sandbox: false,
             }
         );
     }
@@ -556,6 +571,24 @@ mod tests {
             .upsert_mumble_plugin_approval(&approval("demo", "aa"))
             .expect("reinstall");
         assert_eq!(installed(&store, "demo").last_problem, None);
+    }
+
+    #[test]
+    fn the_sandbox_is_off_after_install_and_survives_a_new_file() {
+        let (_dir, store) = temp_store();
+        store
+            .upsert_mumble_plugin_approval(&approval("demo", "aa"))
+            .expect("install");
+        assert!(!installed(&store, "demo").sandbox);
+        assert!(store.set_mumble_plugin_sandbox("demo", true).expect("set"));
+        assert!(installed(&store, "demo").sandbox);
+        store
+            .upsert_mumble_plugin_approval(&approval("demo", "bb"))
+            .expect("approve a new file");
+        assert!(installed(&store, "demo").sandbox);
+        assert!(store.set_mumble_plugin_sandbox("demo", false).expect("set"));
+        assert!(!installed(&store, "demo").sandbox);
+        assert!(!store.set_mumble_plugin_sandbox("gone", true).expect("set"));
     }
 
     #[test]

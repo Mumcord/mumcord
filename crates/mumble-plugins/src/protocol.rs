@@ -16,9 +16,10 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
 use crate::abi;
+use crate::sandbox::{SandboxLimits, SandboxRequest};
 
 /// Version of the message set; helper and Mumcord ship together and must agree.
-pub const PROTOCOL_VERSION: u32 = 3;
+pub const PROTOCOL_VERSION: u32 = 4;
 
 /// Largest frame Mumcord accepts from a helper. Helper messages carry at most a name to
 /// search for or a log line, so anything larger is hostile or broken.
@@ -586,6 +587,10 @@ pub enum HostMessage {
         /// `abi::FEATURE_*` bits to turn off right after `mumble_init`, as far as the plugin
         /// has them (FR-19.28).
         deactivate_features: u32,
+        /// Set: the helper restricts itself with the OS sandbox before it loads the library
+        /// (#981) and refuses to load it if it cannot.
+        #[serde(default)]
+        sandbox: Option<SandboxRequest>,
     },
     /// Call a plugin function on the plugin's main thread; answered with `Done { seq, .. }`.
     Call { seq: u64, call: PluginCall },
@@ -644,6 +649,8 @@ pub enum StartFailure {
     CannotLoad { detail: String },
     /// `mumble_init` returned this error code.
     InitFailed { code: i32 },
+    /// The sandbox the user switched on could not be set up; the library was not loaded.
+    Sandbox { detail: String },
 }
 
 /// Helper → Mumcord. Untrusted on the Mumcord side.
@@ -654,6 +661,9 @@ pub enum HelperMessage {
     Ready {
         protocol: u32,
         info: ReportedInfo,
+        /// What the sandbox blocks, if the plugin runs in one.
+        #[serde(default)]
+        sandbox: Option<SandboxLimits>,
     },
     /// The plugin did not start; the helper exits after this.
     Failed(StartFailure),
@@ -696,6 +706,7 @@ mod tests {
                 library: PathBuf::from("/plugins/a/libplugin.so"),
                 plugin_id: 7,
                 deactivate_features: abi::FEATURE_AUDIO,
+                sandbox: Some(SandboxRequest { game_memory: true }),
             },
             HostMessage::Call {
                 seq: 1,
@@ -746,6 +757,9 @@ mod tests {
                     description: None,
                     features: 0,
                 },
+                sandbox: Some(crate::sandbox::planned(SandboxRequest {
+                    game_memory: false,
+                })),
             },
             HelperMessage::Failed(StartFailure::Incompatible {
                 api_version: WireVersion {

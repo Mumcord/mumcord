@@ -12,6 +12,8 @@
 //! [`audio`] hands audio to a plugin's audio callbacks in its helper without ever making
 //! Mumcord's audio threads wait (phase C).
 //!
+//! [`sandbox`] is the opt-in OS sandbox the helper can restrict itself with.
+//!
 //! [`install`] is the install store: it reads a plugin file ([`bundle`], [`inspect`]) without
 //! running anything of it and keeps the approved libraries in Mumcord's own folder.
 
@@ -23,6 +25,7 @@ pub mod helper;
 pub mod inspect;
 pub mod install;
 pub mod protocol;
+pub mod sandbox;
 pub mod spawn;
 pub mod supervisor;
 

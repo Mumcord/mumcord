@@ -57,6 +57,14 @@ const MODE_AUDIO_GAIN: &str = "audio_gain";
 const MODE_AUDIO_SLOW: &str = "audio_slow";
 /// Aborts the process in the first audio callback.
 const MODE_AUDIO_CRASH: &str = "audio_crash";
+/// In `mumble_init`: tries what the opt-in sandbox (#981) blocks and logs one line per try,
+/// `probe <what> ok` or `probe <what> blocked`, through the Mumble API (a sandboxed plugin
+/// cannot write the result file). Reads the file `MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_READ`,
+/// creates a file in the folder `MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_DIR`, opens a local network
+/// socket, starts `/bin/sh` and reads `MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_LEN` bytes at
+/// `MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_ADDR` in the process `MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_PID`
+/// (a stand-in for a game) and logs them as `probe memory ok <text>`.
+const MODE_SANDBOX_PROBE: &str = "sandbox_probe";
 
 const FLOOD_LINES: u32 = 1000;
 const SLOW_AUDIO: Duration = Duration::from_millis(20);
@@ -168,6 +176,9 @@ pub unsafe extern "C" fn mumble_registerAPIFunctions(api: *mut c_void) {
 pub extern "C" fn mumble_init(id: PluginId) -> ErrorCode {
     record(format_args!("call init {id}"));
     ID.store(id, Ordering::Relaxed);
+    if mode_is(MODE_SANDBOX_PROBE) {
+        sandbox_probe(id);
+    }
     if mode_is(MODE_INIT_FAILS) {
         abi::EC_GENERIC_ERROR
     } else {
@@ -909,4 +920,71 @@ pub unsafe extern "C" fn mumble_onAudioOutputAboutToPlay(
         pcm,
         |s| s / 2.0,
     )
+}
+
+fn probe_var(name: &str) -> String {
+    std::env::var(format!("MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_{name}")).unwrap_or_default()
+}
+
+fn probe_log(id: PluginId, what: &str, ok: bool, detail: &str) {
+    let state = if ok { "ok" } else { "blocked" };
+    let line = CString::new(
+        format!("probe {what} {state}{detail}")
+            .trim_end()
+            .to_owned(),
+    )
+    .expect("no NUL in a probe line");
+    // SAFETY: a NUL-terminated line for the host's log function.
+    unsafe { (api().log)(id, line.as_ptr()) };
+}
+
+/// See [`MODE_SANDBOX_PROBE`].
+fn sandbox_probe(id: PluginId) {
+    let read = std::fs::read(probe_var("READ")).is_ok();
+    probe_log(id, "read", read, "");
+    let target = std::path::Path::new(&probe_var("DIR")).join("written-by-plugin");
+    let write = std::fs::write(&target, b"x").is_ok();
+    probe_log(id, "write", write, "");
+    let network = std::net::UdpSocket::bind("127.0.0.1:0").is_ok();
+    probe_log(id, "network", network, "");
+    let exec = std::process::Command::new("/bin/sh")
+        .args(["-c", "exit 0"])
+        .status()
+        .is_ok_and(|status| status.success());
+    probe_log(id, "exec", exec, "");
+    let memory = read_memory(
+        probe_var("PID").parse().unwrap_or(0),
+        probe_var("ADDR").parse().unwrap_or(0),
+        probe_var("LEN").parse().unwrap_or(0),
+    );
+    let detail = memory
+        .as_deref()
+        .map(|bytes| format!(" {}", String::from_utf8_lossy(bytes)))
+        .unwrap_or_default();
+    probe_log(id, "memory", memory.is_some(), &detail);
+}
+
+/// Reads another process's memory the way upstream's positional plugins do on Linux.
+#[cfg(target_os = "linux")]
+fn read_memory(pid: libc::pid_t, address: usize, len: usize) -> Option<Vec<u8>> {
+    if pid <= 0 || len == 0 {
+        return None;
+    }
+    let mut buffer = vec![0u8; len];
+    let local = libc::iovec {
+        iov_base: buffer.as_mut_ptr().cast(),
+        iov_len: len,
+    };
+    let remote = libc::iovec {
+        iov_base: address as *mut c_void,
+        iov_len: len,
+    };
+    // SAFETY: one local buffer of `len` bytes; the kernel checks the remote range.
+    let read = unsafe { libc::process_vm_readv(pid, &raw const local, 1, &raw const remote, 1, 0) };
+    (usize::try_from(read).ok() == Some(len)).then_some(buffer)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn read_memory(_pid: i32, _address: usize, _len: usize) -> Option<Vec<u8>> {
+    None
 }

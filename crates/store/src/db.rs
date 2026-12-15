@@ -1052,6 +1052,13 @@ const MIGRATIONS: &[Migration] = &[
             ",
         ),
     ),
+    // v45: the opt-in OS sandbox of a Mumble plugin's helper process (#981): off until the user
+    // switches it on for that plugin.
+    additive(
+        "ALTER TABLE mumble_plugin ADD COLUMN sandbox INTEGER NOT NULL DEFAULT 0 \
+         CHECK (sandbox IN (0, 1));",
+        Down::Sql("ALTER TABLE mumble_plugin DROP COLUMN sandbox;"),
+    ),
 ];
 
 /// The migration that creates `migration_down`. From here on every migration stores its down
