@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockApi, setApi, type Settings } from "../../api";
-import { DEMO_MUMBLE } from "../../api/mock";
+import { DEMO_MUMBLE, DEMO_MUMBLE_CERT_PASSWORD } from "../../api/mock";
 import { applyLanguage } from "../../i18n";
 import { SettingsImport } from "./SettingsImport";
 
@@ -51,5 +51,80 @@ describe("Settings → Servers → Import from Mumble (issue #66)", () => {
     expect((await api.serversList()).map((s) => s.label)).toContain("Nordic Gamers");
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  async function openPreview() {
+    const view = await setup(DEMO_MUMBLE);
+    fireEvent.click(screen.getByRole("button", { name: "Import from Mumble…" }));
+    await screen.findByRole("dialog", { name: "Import from Mumble" });
+    return view;
+  }
+
+  it("asks for the certificate password before importing a locked identity", async () => {
+    const { api } = await openPreview();
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+    expect(await screen.findByText("Please enter the certificate password.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Certificate password from Mumble")).toHaveFocus();
+    expect(await api.serversList()).not.toContainEqual(
+      expect.objectContaining({ label: "Nordic Gamers" }),
+    );
+  });
+
+  it("says when the certificate password is wrong and accepts the right one", async () => {
+    await openPreview();
+    const field = screen.getByLabelText("Certificate password from Mumble");
+    fireEvent.change(field, { target: { value: "nope" } });
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+    expect(
+      await screen.findByText("This password does not open the certificate. Please try again."),
+    ).toBeInTheDocument();
+    fireEvent.change(field, { target: { value: DEMO_MUMBLE_CERT_PASSWORD } });
+    expect(
+      screen.queryByText("This password does not open the certificate. Please try again."),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+    expect(await screen.findByRole("dialog", { name: "Import finished" })).toBeInTheDocument();
+    expect(screen.getByText("Identity imported")).toBeInTheDocument();
+  });
+
+  it("does nothing while no part is selected", async () => {
+    const { api } = await openPreview();
+    for (const box of screen.getAllByRole("checkbox")) {
+      if ((box as HTMLInputElement).checked) fireEvent.click(box);
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+    expect(screen.getByRole("dialog", { name: "Import from Mumble" })).toBeInTheDocument();
+    expect(await api.serversList()).not.toContainEqual(
+      expect.objectContaining({ label: "Nordic Gamers" }),
+    );
+  });
+
+  it("shows a plain error when the import fails and when secure storage is locked", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const { api } = await openPreview();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Identity (client certificate)" }));
+    api.mock.failNext("mumbleImportApply", "internal");
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+    expect(
+      await screen.findByText("The import could not be finished. Please try again."),
+    ).toHaveAttribute("role", "alert");
+    api.mock.failNext("mumbleImportApply", "secureStorageUnavailable");
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+    expect(await screen.findByText(/can't reach your system's secure storage/)).toBeInTheDocument();
+    log.mockRestore();
+  });
+
+  it("undoes the import, restores the settings and returns to the preview", async () => {
+    const { api, update } = await openPreview();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Identity (client certificate)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+    await screen.findByRole("dialog", { name: "Import finished" });
+    expect((await api.serversList()).map((s) => s.label)).toContain("Nordic Gamers");
+    update.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Undo import" }));
+    await waitFor(() => {
+      expect(screen.getByRole("dialog", { name: "Import from Mumble" })).toBeInTheDocument();
+    });
+    expect((await api.serversList()).map((s) => s.label)).not.toContain("Nordic Gamers");
   });
 });
