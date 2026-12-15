@@ -69,6 +69,11 @@ tracing-appender.workspace = true
 # DNS SRV lookup of `_mumble._tcp.<host>` (issue #859); the system resolver configuration comes
 # with the `system-dns` feature.
 hickory-resolver.workspace = true
+# The in-process fake Mumble server (`test_server`) for tests in other crates; only with
+# `test-util`, never in release builds.
+prost = { workspace = true, optional = true }
+rcgen = { workspace = true, optional = true }
+tempfile = { workspace = true, optional = true }
 
 [target.'cfg(unix)'.dependencies]
 # Crash reports: the native signal handler and its stack (#568).
@@ -217,8 +222,9 @@ desktop-codecs = [
 ]
 # Env-selected file/null audio backend for headless tests and E2E; never in release builds.
 test-backend = ["mumcord-audio/test-backend"]
-# `Engine::without_encoder_probe` for tests in other crates; never in release builds.
-test-util = []
+# `Engine::without_encoder_probe` and the fake Mumble server (`test_server`) for tests in other
+# crates; never in release builds.
+test-util = ["dep:prost", "dep:rcgen", "dep:tempfile", "mumcord-store/test-util"]
 
 # The live tests drive scripted bots through the mumbot library. Not on FreeBSD: the release's
 # build script wants a vendored protoc binary, which only exists for the platforms
