@@ -1,0 +1,59 @@
+name: Chaos tests
+
+# The chaos scenarios (issue #910) break the network under an active voice call: the server
+# drops and comes back, 30 % packet loss, latency spikes of 100-500 ms. Each one checks that the
+# client recovers within a set time. They run against the local testenv v15 behind netsim and take
+# a few minutes, so they run nightly and on manual dispatch, not on every pull request
+# (CONTRIBUTING.md, "Chaos tests").
+on:
+  schedule:
+    - cron: "37 2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: chaos-${{ github.ref }}
+  cancel-in-progress: true
+
+# The job only builds and tests the checked-out code; it never writes to the repository.
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # Debug info only slows the link down; the job needs pass/fail.
+  CARGO_PROFILE_DEV_DEBUG: 0
+
+jobs:
+  chaos:
+    name: Chaos scenarios
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Linux system libraries
+        timeout-minutes: 20
+        run: |
+          scripts/ci/apt-install.sh --cache-dir "$RUNNER_TEMP/apt-archives" \
+            libasound2-dev libvpx-dev libpipewire-0.3-dev libclang-dev \
+            libdbus-1-dev pkg-config cmake sqlite3
+
+      - uses: ./.github/actions/native-av1
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          key: chaos
+
+      - name: Start the test server (testenv v15)
+        run: |
+          # Throwaway SuperUser password for this runner only (same as e2e/run.sh).
+          printf 'SUPERUSER_PASSWORD=%s\nSERVER_PASSWORD=\n' "$(openssl rand -hex 16)" > testenv/.env
+          testenv/up.sh v15
+
+      - name: Chaos scenarios
+        run: scripts/chaos.sh
+
+      - name: Stop the test server
+        if: always()
+        run: testenv/down.sh
