@@ -166,3 +166,100 @@ pub fn accepted_conversation_revoke(
 ) -> ApiResult<()> {
     Ok(engine.accepted_conversation_revoke(&own_cert_hash, &cert_hash)?)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::super::types::ErrorCode;
+    use super::*;
+
+    #[test]
+    fn requests_keep_who_asked_and_when() {
+        let requests = PmRequests::from(PmRequestsView {
+            incoming: vec![MessageRequestView {
+                id: u64::MAX,
+                session: 5,
+                name: "Anna".into(),
+                cert_hash: Some("aa".into()),
+                chat_request: true,
+                note: Some("hi".into()),
+                messages: Vec::new(),
+                received_at: 0,
+            }],
+            sent: vec![SentChatRequestView {
+                session: 6,
+                name: "Ben".into(),
+                cert_hash: None,
+                accepted: true,
+            }],
+        });
+        assert_eq!(
+            requests,
+            PmRequests {
+                incoming: vec![MessageRequest {
+                    id: u32::MAX,
+                    session: 5,
+                    name: "Anna".into(),
+                    cert_hash: Some("aa".into()),
+                    chat_request: true,
+                    note: Some("hi".into()),
+                    messages: Vec::new(),
+                    received_at: rfc3339(0),
+                }],
+                sent: vec![SentChatRequest {
+                    session: 6,
+                    name: "Ben".into(),
+                    cert_hash: None,
+                    accepted: true,
+                }],
+            }
+        );
+    }
+
+    #[test]
+    fn accepted_conversations_carry_a_timestamp() {
+        let list = to_api_accepted(vec![StoredAcceptedConversation {
+            own_cert_hash: "me".into(),
+            cert_hash: "you".into(),
+            name: "Anna".into(),
+            accepted_at: 1_000,
+        }]);
+        assert_eq!(
+            list,
+            [AcceptedConversation {
+                own_cert_hash: "me".into(),
+                cert_hash: "you".into(),
+                name: "Anna".into(),
+                accepted_at: rfc3339(1_000),
+            }]
+        );
+    }
+
+    #[test]
+    fn request_commands_on_a_fresh_profile() {
+        let t = crate::test_support::TestApp::new();
+        assert_eq!(
+            pm_requests(t.engine(), 1).expect("requests"),
+            PmRequests::default()
+        );
+        assert!(
+            accepted_conversations(t.engine())
+                .expect("accepted")
+                .is_empty()
+        );
+        accepted_conversation_revoke(t.engine(), "me".into(), "you".into())
+            .expect("revoking nothing is fine");
+        let code = |r: ApiResult<()>| r.expect_err("no connection").code;
+        assert_eq!(
+            [
+                code(pm_request_accept(t.engine(), 1, 1)),
+                code(pm_request_decline(t.engine(), 1, 1)),
+            ],
+            [ErrorCode::NotConnected; 2]
+        );
+        assert_eq!(
+            code(chat_request_send(t.engine(), 1, 5, None)),
+            ErrorCode::InvalidInput,
+            "nobody there can take a chat request"
+        );
+    }
+}
