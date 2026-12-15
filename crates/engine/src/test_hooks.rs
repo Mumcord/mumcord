@@ -254,6 +254,34 @@ mod tests {
         assert!(!keep_old_key());
     }
 
+    #[cfg(debug_assertions)]
+    #[test]
+    fn hooks_with_values_that_do_not_parse_stay_off() {
+        // Other tests run the code that reads these hooks; a value that does not parse behaves
+        // like an unset variable for them, so setting it here cannot change what they see.
+        // SAFETY: no other test sets these variables.
+        unsafe {
+            std::env::set_var("MUMCORD_TEST_TRANSFER_VALIDITY_S", "soon");
+            std::env::set_var("MUMCORD_TEST_ENCODER_PROBE", "av1_hw:maybe");
+            std::env::set_var("MUMCORD_TEST_SCREEN_LOCK", "yes");
+            std::env::set_var("MUMCORD_TEST_SHARE_PICK", "monitor");
+        }
+        assert_eq!(transfer_validity(), None);
+        assert_eq!(encoder_probe(), None);
+        assert!(!screen_lock());
+        assert_eq!(share_pick(), None);
+        unsafe {
+            for name in [
+                "MUMCORD_TEST_TRANSFER_VALIDITY_S",
+                "MUMCORD_TEST_ENCODER_PROBE",
+                "MUMCORD_TEST_SCREEN_LOCK",
+                "MUMCORD_TEST_SHARE_PICK",
+            ] {
+                std::env::remove_var(name);
+            }
+        }
+    }
+
     #[cfg(not(debug_assertions))]
     #[test]
     fn hooks_are_inert_in_release() {
