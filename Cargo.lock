@@ -4490,6 +4490,7 @@ dependencies = [
  "objc2-core-video",
  "objc2-foundation",
  "pipewire",
+ "tempfile",
  "thiserror 2.0.21",
  "tokio",
  "tracing",

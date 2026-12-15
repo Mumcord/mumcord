@@ -110,11 +110,17 @@ fn access() -> Result<OwnedFd, CameraError> {
         ACCESS_TIMEOUT,
     )
     .ok_or_else(|| CameraError::Backend("no answer from the camera portal".to_owned()))?;
-    result.map_err(|err| match err {
+    result.map_err(access_error)
+}
+
+/// A declined access request (dialog answered with no, or access blocked by policy) is a
+/// permission problem the user can fix; everything else is a failure of the portal.
+fn access_error(err: ashpd::Error) -> CameraError {
+    match err {
         ashpd::Error::Response(ResponseError::Cancelled)
         | ashpd::Error::Portal(ashpd::PortalError::NotAllowed(_)) => CameraError::PermissionDenied,
         other => CameraError::Backend(format!("camera portal: {other}")),
-    })
+    }
 }
 
 /// A camera node as the device list shows it.
@@ -355,7 +361,7 @@ fn run(
                     return;
                 }
                 let Some(props) = global.props else { return };
-                if props.get("media.role") != Some("Camera") {
+                if !is_camera(props.get("media.role")) {
                     return;
                 }
                 let proxy: pw::node::Node = match registry.bind(global) {
@@ -382,15 +388,7 @@ fn run(
                 proxy.enum_params(0, Some(ParamType::EnumFormat), 0, u32::MAX);
                 // `node.name` comes from the device path or libcamera id, so it is the same for
                 // the same camera across restarts; the object serial is not.
-                let key = props
-                    .get("node.name")
-                    .or_else(|| props.get("object.path"))
-                    .unwrap_or_default();
-                let name = props
-                    .get("node.description")
-                    .or_else(|| props.get("node.nick"))
-                    .unwrap_or("Camera")
-                    .to_owned();
+                let (key, name) = identity(|property| props.get(property));
                 let mut state = state.borrow_mut();
                 state.nodes.push(Node {
                     id: global.id,
@@ -535,6 +533,23 @@ fn run(
     Ok(())
 }
 
+/// Whether a PipeWire node announces itself as a camera (`media.role`).
+fn is_camera(role: Option<&str>) -> bool {
+    role == Some("Camera")
+}
+
+/// The stable key and the display name of a camera node, from its properties.
+fn identity<'a>(property: impl Fn(&str) -> Option<&'a str>) -> (&'a str, String) {
+    let key = property("node.name")
+        .or_else(|| property("object.path"))
+        .unwrap_or_default();
+    let name = property("node.description")
+        .or_else(|| property("node.nick"))
+        .unwrap_or("Camera")
+        .to_owned();
+    (key, name)
+}
+
 fn publish(shared: &Shared, listed: &[Listed]) {
     *shared
         .cameras
@@ -558,22 +573,12 @@ fn start(core: &pw::core::CoreRc, state: &Rc<RefCell<LoopState>>, open: OpenRequ
         };
         found.modes.borrow().clone()
     };
-    let Some(mode) = mode::choose(&modes, &request) else {
-        let _ = reply.send(Err(CameraError::Backend(
-            "the camera offers no usable picture format".to_owned(),
-        )));
-        return;
-    };
-    let Some(geometry) = Geometry::new(
-        mode.width,
-        mode.height,
-        request.max_width,
-        request.max_height,
-    ) else {
-        let _ = reply.send(Err(CameraError::Backend(
-            "the camera picture is too small".to_owned(),
-        )));
-        return;
+    let (mode, geometry) = match plan(&modes, &request) {
+        Ok(plan) => plan,
+        Err(err) => {
+            let _ = reply.send(Err(err));
+            return;
+        }
     };
     tracing::debug!(?mode, "portal camera mode");
     let pump = Rc::new(RefCell::new(Pump::new(mode, geometry, sink)));
@@ -592,6 +597,31 @@ fn start(core: &pw::core::CoreRc, state: &Rc<RefCell<LoopState>>, open: OpenRequ
             pump.borrow_mut().stop();
             let _ = reply.send(Err(CameraError::Backend(format!("camera stream: {err}"))));
         }
+    }
+}
+
+/// The mode to stream and the crop for it, or why the camera cannot be used.
+fn plan(modes: &[Mode], request: &CaptureRequest) -> Result<(Mode, Geometry), CameraError> {
+    let mode = mode::choose(modes, request).ok_or_else(|| {
+        CameraError::Backend("the camera offers no usable picture format".to_owned())
+    })?;
+    let geometry = Geometry::new(
+        mode.width,
+        mode.height,
+        request.max_width,
+        request.max_height,
+    )
+    .ok_or_else(|| CameraError::Backend("the camera picture is too small".to_owned()))?;
+    Ok((mode, geometry))
+}
+
+/// How the end of a stream is reported to the sink; `None` for the states on the way there.
+fn stream_end(state: &StreamState) -> Option<CameraError> {
+    match state {
+        StreamState::Error(_) => Some(CameraError::Backend("the camera stream failed".to_owned())),
+        // The node went away under the stream (unplugged, access revoked).
+        StreamState::Unconnected => Some(CameraError::DeviceGone),
+        _ => None,
     }
 }
 
@@ -617,13 +647,10 @@ fn stream(
         .add_local_listener_with_user_data(())
         .state_changed({
             let pump = Rc::clone(pump);
-            move |_, _, _, new| match new {
-                StreamState::Error(_) => pump
-                    .borrow_mut()
-                    .end(CameraError::Backend("the camera stream failed".to_owned())),
-                // The node went away under the stream (unplugged, access revoked).
-                StreamState::Unconnected => pump.borrow_mut().end(CameraError::DeviceGone),
-                _ => {}
+            move |_, _, _, new| {
+                if let Some(reason) = stream_end(&new) {
+                    pump.borrow_mut().end(reason);
+                }
             }
         })
         .param_changed({
@@ -682,14 +709,10 @@ fn stream(
                         raw
                     }
                     PixelFormat::Yuy2 | PixelFormat::Mjpeg => {
-                        if first.size == 0 {
+                        let Some(raw) = packed_raw(&first, mode.width as usize) else {
                             return;
-                        }
-                        let row = mode.width as usize * 2;
-                        Raw::Packed {
-                            data: first.filled(),
-                            stride: first.stride_or(row),
-                        }
+                        };
+                        raw
                     }
                 };
                 pump.borrow_mut().push(raw);
@@ -798,6 +821,17 @@ fn plane(data: &mut spa::buffer::Data) -> Option<PlaneView<'_>> {
         offset,
         size,
         stride,
+    })
+}
+
+/// A packed picture (YUYV or MJPEG) from its plane; `None` when the producer filled nothing.
+fn packed_raw<'a>(plane: &PlaneView<'a>, width: usize) -> Option<Raw<'a>> {
+    if plane.size == 0 {
+        return None;
+    }
+    Some(Raw::Packed {
+        data: plane.filled(),
+        stride: plane.stride_or(width * 2),
     })
 }
 
@@ -1652,5 +1686,441 @@ mod tests {
             ColorEncoding::default(),
             "not an object"
         );
+    }
+
+    fn mode(format: PixelFormat, width: u32, height: u32) -> Mode {
+        Mode {
+            format,
+            width,
+            height,
+            rate: Rate::fps(30),
+        }
+    }
+
+    struct Ends(mpsc::Sender<CameraError>);
+
+    impl FrameSink for Ends {
+        fn frame(&mut self, _: crate::CameraFrame) {}
+        fn ended(&mut self, reason: CameraError) {
+            let _ = self.0.send(reason);
+        }
+    }
+
+    fn pump_for(requested: Mode) -> (Pump, mpsc::Receiver<CameraError>) {
+        let (tx, rx) = mpsc::channel();
+        let geometry = Geometry::new(requested.width, requested.height, 1280, 720).unwrap();
+        (Pump::new(requested, geometry, Box::new(Ends(tx))), rx)
+    }
+
+    fn negotiated(format: VideoFormat, width: u32, height: u32) -> Vec<u8> {
+        enum_format(
+            MediaSubtype::Raw,
+            vec![
+                property(
+                    FormatProperties::VideoFormat,
+                    Value::Id(Id(format.as_raw())),
+                ),
+                property(
+                    FormatProperties::VideoSize,
+                    Value::Rectangle(Rectangle { width, height }),
+                ),
+                property(
+                    FormatProperties::VideoFramerate,
+                    Value::Fraction(Fraction { num: 30, denom: 1 }),
+                ),
+            ],
+        )
+    }
+
+    #[test]
+    fn a_different_negotiated_mode_is_adopted_by_the_pump() {
+        let requested = mode(PixelFormat::Nv12, 1280, 720);
+        let (mut pump, rx) = pump_for(requested);
+        let bytes = negotiated(VideoFormat::YUY2, 640, 480);
+        assert!(adopt(
+            &mut pump,
+            Pod::from_bytes(&bytes).unwrap(),
+            requested,
+            (1280, 720)
+        ));
+        assert_eq!(pump.mode(), mode(PixelFormat::Yuy2, 640, 480));
+        assert!(rx.try_recv().is_err(), "the session goes on");
+    }
+
+    #[test]
+    fn the_requested_mode_stays_when_the_camera_delivers_it() {
+        let requested = mode(PixelFormat::Nv12, 1280, 720);
+        let (mut pump, rx) = pump_for(requested);
+        let bytes = negotiated(VideoFormat::NV12, 1280, 720);
+        assert!(adopt(
+            &mut pump,
+            Pod::from_bytes(&bytes).unwrap(),
+            requested,
+            (1280, 720)
+        ));
+        assert_eq!(pump.mode(), requested);
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn an_unreadable_negotiated_format_ends_the_session() {
+        let requested = mode(PixelFormat::Nv12, 1280, 720);
+        let (mut pump, rx) = pump_for(requested);
+        let bytes = negotiated(VideoFormat::RGB, 1280, 720);
+        assert!(!adopt(
+            &mut pump,
+            Pod::from_bytes(&bytes).unwrap(),
+            requested,
+            (1280, 720)
+        ));
+        assert_eq!(
+            rx.try_recv().unwrap(),
+            CameraError::Backend("the camera offers no usable picture format".to_owned())
+        );
+        assert!(pump.ended());
+    }
+
+    #[test]
+    fn a_negotiated_picture_too_small_for_a_frame_ends_the_session() {
+        let requested = mode(PixelFormat::Nv12, 1280, 720);
+        let (mut pump, rx) = pump_for(requested);
+        let bytes = negotiated(VideoFormat::NV12, 2, 2);
+        assert!(!adopt(
+            &mut pump,
+            Pod::from_bytes(&bytes).unwrap(),
+            requested,
+            (1280, 720)
+        ));
+        assert_eq!(
+            rx.try_recv().unwrap(),
+            CameraError::Backend("the camera picture is too small".to_owned())
+        );
+    }
+
+    #[test]
+    fn the_stream_only_takes_plain_shared_memory_buffers() {
+        let bytes = buffers().unwrap();
+        let (_, Value::Object(object)) =
+            PodDeserializer::deserialize_any_from(Pod::from_bytes(&bytes).unwrap().as_bytes())
+                .unwrap()
+        else {
+            panic!("buffers is an object");
+        };
+        assert_eq!(object.id, ParamType::Buffers.as_raw());
+        let [property] = object.properties.as_slice() else {
+            panic!("one property");
+        };
+        assert_eq!(property.key, spa::sys::SPA_PARAM_BUFFERS_dataType);
+        let wanted = (1 << spa::buffer::DataType::MemPtr.as_raw())
+            | (1 << spa::buffer::DataType::MemFd.as_raw());
+        let Value::Choice(ChoiceValue::Int(Choice(_, ChoiceEnum::Flags { default, .. }))) =
+            &property.value
+        else {
+            panic!("a flags choice");
+        };
+        assert_eq!(*default, wanted);
+    }
+
+    fn range<T: CanonicalFixedSizedPod>(
+        make: impl Fn(ChoiceEnum<T>) -> ChoiceValue,
+        choice: ChoiceEnum<T>,
+    ) -> Value {
+        Value::Choice(make(choice))
+    }
+
+    fn rect(width: u32, height: u32) -> Rectangle {
+        Rectangle { width, height }
+    }
+
+    fn frac(num: u32, denom: u32) -> Fraction {
+        Fraction { num, denom }
+    }
+
+    #[test]
+    fn size_ranges_and_steps_list_the_common_sizes_inside_them() {
+        let make = |c| ChoiceValue::Rectangle(Choice(spa::utils::ChoiceFlags::empty(), c));
+        let continuous = range(
+            make,
+            ChoiceEnum::Range {
+                default: rect(640, 480),
+                min: rect(320, 240),
+                max: rect(1280, 720),
+            },
+        );
+        let sizes_found = sizes(Some(&continuous));
+        assert!(sizes_found.contains(&(1280, 720)) && sizes_found.contains(&(640, 480)));
+        let stepped = range(
+            make,
+            ChoiceEnum::Step {
+                default: rect(640, 480),
+                min: rect(320, 240),
+                max: rect(1280, 720),
+                step: rect(320, 240),
+            },
+        );
+        let sizes_found = sizes(Some(&stepped));
+        assert!(sizes_found.contains(&(640, 480)));
+        assert!(!sizes_found.contains(&(960, 540)), "off the 320x240 grid");
+    }
+
+    #[test]
+    fn size_choices_and_single_values_list_exactly_what_is_offered() {
+        let make = |c| ChoiceValue::Rectangle(Choice(spa::utils::ChoiceFlags::empty(), c));
+        let list = range(
+            make,
+            ChoiceEnum::Enum {
+                default: rect(640, 480),
+                alternatives: vec![rect(640, 480), rect(1280, 720)],
+            },
+        );
+        assert_eq!(sizes(Some(&list)), vec![(640, 480), (1280, 720)]);
+        assert_eq!(
+            sizes(Some(&Value::Rectangle(rect(800, 600)))),
+            vec![(800, 600)]
+        );
+        assert!(sizes(Some(&Value::Int(3))).is_empty(), "not a size");
+        assert!(sizes(None).is_empty());
+        // An id choice where a size choice belongs is no size list.
+        let wrong = Value::Choice(ChoiceValue::Id(Choice(
+            spa::utils::ChoiceFlags::empty(),
+            ChoiceEnum::Range {
+                default: Id(1),
+                min: Id(0),
+                max: Id(2),
+            },
+        )));
+        assert!(sizes(Some(&wrong)).is_empty());
+    }
+
+    #[test]
+    fn rate_ranges_pick_one_rate_and_choices_list_all() {
+        let make = |c| ChoiceValue::Fraction(Choice(spa::utils::ChoiceFlags::empty(), c));
+        let continuous = range(
+            make,
+            ChoiceEnum::Range {
+                default: frac(30, 1),
+                min: frac(1, 1),
+                max: frac(60, 1),
+            },
+        );
+        assert_eq!(
+            rates(Some(&continuous)),
+            vec![Rate::fps(crate::MAX_FPS.min(60))]
+        );
+        let stepped = range(
+            make,
+            ChoiceEnum::Step {
+                default: frac(10, 1),
+                min: frac(1, 1),
+                max: frac(15, 1),
+                step: frac(1, 1),
+            },
+        );
+        assert_eq!(rates(Some(&stepped)), vec![Rate::fps(15)]);
+        let list = range(
+            make,
+            ChoiceEnum::Enum {
+                default: frac(30, 1),
+                alternatives: vec![frac(15, 1), frac(30, 1)],
+            },
+        );
+        assert_eq!(rates(Some(&list)), vec![Rate::fps(15), Rate::fps(30)]);
+        let only_default = range(
+            make,
+            ChoiceEnum::Enum {
+                default: frac(24, 1),
+                alternatives: vec![],
+            },
+        );
+        assert_eq!(rates(Some(&only_default)), vec![Rate::fps(24)]);
+        let fixed = range(make, ChoiceEnum::None(frac(25, 1)));
+        assert_eq!(rates(Some(&fixed)), vec![Rate::fps(25)]);
+        assert_eq!(
+            rates(Some(&Value::Fraction(frac(20, 1)))),
+            vec![Rate::fps(20)]
+        );
+        assert!(rates(Some(&Value::Int(1))).is_empty());
+        assert!(rates(None).is_empty());
+    }
+
+    #[test]
+    fn a_plane_with_nothing_filled_is_no_picture_for_packed_formats() {
+        let mapped = [0u8; 16];
+        assert!(packed_raw(&view(&mapped, 0, 0, 0), 4).is_none());
+        match packed_raw(&view(&mapped, 2, 8, 0), 4).unwrap() {
+            Raw::Packed { data, stride } => {
+                assert_eq!(data.len(), 8);
+                assert_eq!(
+                    stride, 8,
+                    "a missing stride falls back to two bytes a pixel"
+                );
+            }
+            Raw::Nv12 { .. } => panic!("packed"),
+        }
+        match packed_raw(&view(&mapped, 0, 16, 12), 4).unwrap() {
+            Raw::Packed { stride, .. } => assert_eq!(stride, 12),
+            Raw::Nv12 { .. } => panic!("packed"),
+        }
+    }
+
+    #[test]
+    fn camera_nodes_are_recognised_by_their_role_and_named_from_their_properties() {
+        assert!(is_camera(Some("Camera")));
+        assert!(!is_camera(Some("Screen")));
+        assert!(!is_camera(None));
+        let props = |pairs: &'static [(&'static str, &'static str)]| {
+            move |key: &str| pairs.iter().find(|(k, _)| *k == key).map(|(_, v)| *v)
+        };
+        assert_eq!(
+            identity(props(&[
+                ("node.name", "v4l2_input.pci-1"),
+                ("object.path", "v4l2:/dev/video0"),
+                ("node.description", "Webcam"),
+                ("node.nick", "cam"),
+            ])),
+            ("v4l2_input.pci-1", "Webcam".to_owned())
+        );
+        assert_eq!(
+            identity(props(&[
+                ("object.path", "v4l2:/dev/video0"),
+                ("node.nick", "cam")
+            ])),
+            ("v4l2:/dev/video0", "cam".to_owned())
+        );
+        assert_eq!(identity(props(&[])), ("", "Camera".to_owned()));
+    }
+
+    #[test]
+    fn a_mode_and_crop_are_planned_or_the_camera_is_refused() {
+        let request = CaptureRequest::default();
+        let modes = [mode(PixelFormat::Nv12, 1280, 720)];
+        let (chosen, geometry) = plan(&modes, &request).unwrap();
+        assert_eq!(chosen, modes[0]);
+        assert_eq!((geometry.width, geometry.height), (1280, 720));
+        assert_eq!(
+            plan(&[], &request).unwrap_err(),
+            CameraError::Backend("the camera offers no usable picture format".to_owned())
+        );
+    }
+
+    #[test]
+    fn a_failed_or_disconnected_stream_ends_the_session() {
+        assert_eq!(
+            stream_end(&StreamState::Error("x".to_owned())),
+            Some(CameraError::Backend("the camera stream failed".to_owned()))
+        );
+        assert_eq!(
+            stream_end(&StreamState::Unconnected),
+            Some(CameraError::DeviceGone)
+        );
+        assert_eq!(stream_end(&StreamState::Paused), None);
+        assert_eq!(stream_end(&StreamState::Streaming), None);
+    }
+
+    #[test]
+    fn a_declined_access_request_is_a_permission_problem() {
+        assert_eq!(
+            access_error(ashpd::Error::Response(ResponseError::Cancelled)),
+            CameraError::PermissionDenied
+        );
+        assert_eq!(
+            access_error(ashpd::Error::Portal(ashpd::PortalError::NotAllowed(
+                "no".to_owned()
+            ))),
+            CameraError::PermissionDenied
+        );
+        assert!(matches!(
+            access_error(ashpd::Error::NoResponse),
+            CameraError::Backend(m) if m.starts_with("camera portal: ")
+        ));
+    }
+
+    #[test]
+    fn portal_calls_return_their_result_or_nothing_when_unanswered() {
+        assert_eq!(portal_call(async { 7 }, Duration::from_secs(5)), Some(7));
+        assert_eq!(
+            portal_call(std::future::pending::<u8>(), Duration::from_millis(20)),
+            None
+        );
+    }
+
+    fn listed(node: u32, key: &str, name: &str) -> Listed {
+        Listed {
+            node,
+            id: DeviceId::from_os_key(BACKEND, key),
+            name: name.to_owned(),
+        }
+    }
+
+    fn connection(
+        cameras: Vec<Listed>,
+        hotplug: HotplugSlot,
+    ) -> (Connection, pw::channel::Receiver<Command>) {
+        let (commands, receiver) = pw::channel::channel();
+        let shared = Arc::new(Shared {
+            cameras: Mutex::new(cameras),
+            hotplug,
+            alive: AtomicBool::new(true),
+        });
+        (
+            Connection {
+                shared,
+                commands,
+                thread: None,
+            },
+            receiver,
+        )
+    }
+
+    #[test]
+    fn the_connection_lists_its_cameras_and_knows_when_the_loop_ended() {
+        let slot: HotplugSlot = Arc::new(Mutex::new(None));
+        let (connection, _commands) = connection(
+            vec![listed(3, "a", "First"), listed(4, "b", "Second")],
+            slot,
+        );
+        let devices = connection.devices();
+        assert_eq!(devices.len(), 2);
+        assert_eq!(
+            (devices[0].name.as_str(), devices[0].is_default),
+            ("First", true)
+        );
+        assert!(!devices[1].is_default);
+        assert!(connection.alive());
+        connection.shared.alive.store(false, Ordering::Release);
+        assert!(!connection.alive());
+    }
+
+    #[test]
+    fn opening_an_unknown_camera_fails() {
+        let slot: HotplugSlot = Arc::new(Mutex::new(None));
+        let (connection, _commands) = connection(vec![listed(3, "a", "First")], slot);
+        let (tx, _rx) = mpsc::channel();
+        let unknown = DeviceId::from_os_key(BACKEND, "missing");
+        assert_eq!(
+            connection
+                .capture(
+                    &unknown,
+                    CaptureRequest::default(),
+                    Box::new(Ends(tx.clone()))
+                )
+                .err(),
+            Some(CameraError::NoCamera)
+        );
+    }
+
+    #[test]
+    fn a_watcher_hears_about_changes_only_while_one_is_registered() {
+        let slot: HotplugSlot = Arc::new(Mutex::new(None));
+        let (connection, _commands) = connection(Vec::new(), Arc::clone(&slot));
+        connection.shared.notify();
+        let count = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let seen = Arc::clone(&count);
+        *slot.lock().unwrap() = Some(Arc::new(move || {
+            seen.fetch_add(1, Ordering::SeqCst);
+        }));
+        connection.shared.notify();
+        connection.shared.notify();
+        assert_eq!(count.load(Ordering::SeqCst), 2);
     }
 }

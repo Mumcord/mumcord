@@ -119,4 +119,14 @@ mod tests {
         }
         assert!(run.record(false));
     }
+
+    #[test]
+    fn a_frame_of_another_size_than_the_mode_is_refused() {
+        assert!(MjpegDecoder::new(32, 24).decode(WEBCAM_FRAME).is_none());
+        assert!(
+            MjpegDecoder::new(64, 48)
+                .decode(&WEBCAM_FRAME[..40])
+                .is_none()
+        );
+    }
 }
