@@ -75,3 +75,23 @@ pub async fn public_server_ping(
             max_users: answer.max_users,
         }))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_listed_server_on_a_private_address_is_never_pinged() {
+        let t = crate::test_support::TestApp::new();
+        // Something answers there, but the list must not reach into the user's own network.
+        let socket = std::net::UdpSocket::bind("127.0.0.1:0").expect("socket");
+        let port = socket.local_addr().expect("address").port();
+        let answer = t
+            .block_on(public_server_ping(t.engine(), "127.0.0.1".into(), port))
+            .expect("ping");
+        assert_eq!(answer, None);
+        socket.set_nonblocking(true).expect("non-blocking");
+        let mut buffer = [0; 64];
+        assert!(socket.recv(&mut buffer).is_err(), "nothing was sent");
+    }
+}

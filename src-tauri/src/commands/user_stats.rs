@@ -96,3 +96,53 @@ pub fn user_stats_watch(
 ) -> ApiResult<()> {
     Ok(engine.user_stats_watch(to_engine_server_id(server_id), sessions)?)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::super::types::ErrorCode;
+    use super::*;
+    use mumcord_engine::VoiceTransportKind;
+
+    #[test]
+    fn stats_keep_the_rolling_window_and_the_client() {
+        let stats = UserStats::from(UserStatsView {
+            session: 3,
+            ping_ms: Some(23.5),
+            transport: Some(VoiceTransportKind::Udp),
+            loss_percent: Some(1.5),
+            late_percent: None,
+            bandwidth_kbps: Some(40),
+            rolling: Some(RollingStatsView {
+                window_secs: 300,
+                loss_percent: Some(0.5),
+                late_percent: Some(0.25),
+            }),
+            client_release: Some("Mumble 1.5.735".into()),
+            client_version: Some("1.5.735".into()),
+            os: Some("Linux".into()),
+            os_version: Some("6.1".into()),
+        });
+        assert_eq!(stats.transport, Some(Transport::Udp));
+        assert_eq!(
+            stats.rolling,
+            Some(RollingUserStats {
+                window_secs: 300,
+                loss_percent: Some(0.5),
+                late_percent: Some(0.25),
+            })
+        );
+        assert_eq!(stats.client_release.as_deref(), Some("Mumble 1.5.735"));
+        assert_eq!(stats.os_version.as_deref(), Some("6.1"));
+    }
+
+    #[test]
+    fn watching_needs_a_connection() {
+        let t = crate::test_support::TestApp::new();
+        assert_eq!(
+            user_stats_watch(t.engine(), 1, vec![2])
+                .expect_err("no connection")
+                .code,
+            ErrorCode::NotConnected
+        );
+    }
+}
