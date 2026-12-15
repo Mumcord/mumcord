@@ -484,4 +484,34 @@ mod tests {
         assert_eq!(schedule.due(late), 0);
         assert_eq!(schedule.next_at(), start + Duration::from_millis(1_010));
     }
+
+    #[test]
+    fn the_null_backend_does_not_poll_and_keeps_saved_ids() {
+        let backend = TestBackend::Null {
+            period_frames: DEFAULT_PERIOD_FRAMES,
+        };
+        assert!(!backend.polls_devices());
+        assert_eq!(
+            backend
+                .migrate(Direction::Input, "alsa:x")
+                .expect("migrate"),
+            super::super::DeviceMigration::Keep
+        );
+    }
+
+    #[test]
+    fn wav_errors_name_the_format_problem() {
+        let err = wav_err(hound::Error::Unsupported);
+        assert!(
+            matches!(&err, IoError::Backend(m) if m.starts_with("wav: ")),
+            "{err}"
+        );
+    }
+
+    #[test]
+    fn samples_convert_to_clamped_16_bit() {
+        assert_eq!(to_i16(2.0), i16::MAX);
+        assert_eq!(to_i16(-2.0), -i16::MAX);
+        assert_eq!(to_i16(0.0), 0);
+    }
 }

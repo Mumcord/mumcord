@@ -569,4 +569,35 @@ mod tests {
         assert_eq!(low_latency_frames(48_000, 256, 8192), 256);
         assert_eq!(low_latency_frames(48_000, 16, 64), 64);
     }
+
+    fn supported(buffer: SupportedBufferSize) -> SupportedStreamConfig {
+        SupportedStreamConfig::new(2, SAMPLE_RATE, buffer, cpal::SampleFormat::F32)
+    }
+
+    #[test]
+    fn the_low_latency_buffer_follows_the_reported_range() {
+        let Some(frames) = low_latency_buffer(&supported(SupportedBufferSize::Range {
+            min: 1,
+            max: 100_000,
+        })) else {
+            panic!("a range gives a buffer");
+        };
+        assert_eq!(frames, LOW_LATENCY_BUFFER_FRAMES);
+        // A device that cannot go as small as wanted gets its minimum.
+        let at_min = low_latency_buffer(&supported(SupportedBufferSize::Range {
+            min: 100_000,
+            max: 200_000,
+        }));
+        assert_eq!(at_min, Some(100_000));
+    }
+
+    #[test]
+    fn no_low_latency_buffer_without_a_usable_range() {
+        assert_eq!(
+            low_latency_buffer(&supported(SupportedBufferSize::Unknown)),
+            None
+        );
+        let inverted = SupportedBufferSize::Range { min: 10, max: 5 };
+        assert_eq!(low_latency_buffer(&supported(inverted)), None);
+    }
 }

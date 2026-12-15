@@ -1073,6 +1073,12 @@ mod tests {
     }
 
     #[test]
+    fn saved_ids_of_other_hosts_are_kept_without_asking_the_sound_server() {
+        let migrated = AudioIo::migrate_device(Direction::Input, "wasapi:{0.0.1}.abc");
+        assert_eq!(migrated.expect("migrate"), DeviceMigration::Keep);
+    }
+
+    #[test]
     fn lists_devices_without_starting() {
         let devices = AudioIo::list_devices_with(
             BackendKind::Null {
