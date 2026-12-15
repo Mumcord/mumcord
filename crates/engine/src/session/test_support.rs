@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use mumcord_audio::io::{ExternalCapture, ExternalFormat, ExternalPlayback, external};
 
@@ -36,11 +36,20 @@ impl Devices {
         let (stopped, sound) = (stop.clone(), heard.clone());
         let thread = std::thread::spawn(move || {
             let (input, mut output) = ([0.0f32; 480], [0.0f32; 480]);
+            // Blocks are counted against the time since the start rather than one per sleep:
+            // a sleep often overshoots on a busy runner (macOS especially), and the devices would
+            // fall ever further behind real time, stretching every timed phase.
+            let start = Instant::now();
+            let mut blocks: u128 = 0;
             while !stopped.load(Ordering::Relaxed) {
-                capture.push_f32(&input);
-                playback.pull_f32(&mut output);
-                if output.iter().any(|s| s.abs() > 1e-4) {
-                    sound.store(true, Ordering::Relaxed);
+                let due = start.elapsed().as_millis() / 10 + 1;
+                while blocks < due {
+                    capture.push_f32(&input);
+                    playback.pull_f32(&mut output);
+                    if output.iter().any(|s| s.abs() > 1e-4) {
+                        sound.store(true, Ordering::Relaxed);
+                    }
+                    blocks += 1;
                 }
                 std::thread::sleep(Duration::from_millis(10));
             }
