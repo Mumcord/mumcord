@@ -276,18 +276,21 @@ pub struct CameraEffects {
     pub too_busy: bool,
 }
 
+impl From<engine_camera::CameraDevice> for CameraDevice {
+    fn from(d: engine_camera::CameraDevice) -> Self {
+        Self {
+            id: d.id.as_str().to_owned(),
+            name: d.name,
+            is_default: d.is_default,
+        }
+    }
+}
+
 /// The cameras of this computer, in OS order (FR-8.11 picker, Settings → Camera).
 #[tauri::command]
 pub fn camera_devices(engine: State<'_, Engine>) -> ApiResult<Vec<CameraDevice>> {
     let devices = engine.camera_devices().map_err(|e| api_error(&e))?;
-    Ok(devices
-        .into_iter()
-        .map(|d| CameraDevice {
-            id: d.id.as_str().to_owned(),
-            name: d.name,
-            is_default: d.is_default,
-        })
-        .collect())
+    Ok(devices.into_iter().map(Into::into).collect())
 }
 
 /// The own camera now; `null` while it is off.
@@ -700,6 +703,24 @@ mod tests {
     use crate::test_support::TestApp;
     use tauri::Manager;
     use tauri::ipc::{Channel, InvokeResponseBody};
+
+    #[test]
+    fn a_camera_keeps_its_stored_id_name_and_default_mark() {
+        let device: CameraDevice = engine_camera::CameraDevice {
+            id: engine_camera::DeviceId::from_stored("v4l2-00ff"),
+            name: "Front camera".into(),
+            is_default: true,
+        }
+        .into();
+        assert_eq!(
+            device,
+            CameraDevice {
+                id: "v4l2-00ff".into(),
+                name: "Front camera".into(),
+                is_default: true,
+            }
+        );
+    }
 
     #[test]
     fn camera_failures_go_to_the_ui_as_camel_case_reasons() {
