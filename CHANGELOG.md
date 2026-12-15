@@ -34,6 +34,7 @@
 - An image in the image viewer that fits the window is fitted again when the window is resized, maximised or moved to a screen with a different scale (#1122). Before, it kept its old size, so a smaller window cut it off and a larger one left it smaller than it could be. A zoom you set yourself stays as it is, centred on the same spot.
 - When you reply to a message, the formatting toolbar above the message box no longer covers the "Replying to" strip (#1102). The strip also shows a card as its title and text instead of the raw card markup, and so do the quote sent with your reply, the delete dialog and reply notifications.
 - Starting a reply or editing a message no longer pushes the chat messages up, and closing the strip above the message box no longer pulls them down: the strip now lies over the bottom edge of the message list, and the list leaves room under the newest message so it can still be scrolled above the strip (#1111).
+- Opening an emoji picker at the bottom of the chat no longer pushes the messages up (#1110). The picker of the message box and the reaction picker now open over the chat: near the bottom of the window they open upwards, they always stay fully inside the window, and closing them leaves the chat exactly where it was.
 
 ### Security
 

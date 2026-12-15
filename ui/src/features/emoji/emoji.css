@@ -200,13 +200,11 @@
   display: flex;
 }
 
-/* Opens to the right of the button like the GIF picker: the icon row sits at the left of the
- * message field, so a right-anchored picker ran under the channel list. */
-.emoji-button__popover {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + var(--space-2));
-  z-index: 10;
+/* Emoji pickers float over the window (#1110): in the layout they grew or scrolled the message
+ * list. Above menus' content, below tooltips (75). EmojiPopover sets left and top. */
+.emoji-popover {
+  position: fixed;
+  z-index: 70;
 }
 
 /* `:` suggestions (mockup 2): rows of the mention menu with the emoji and its shortcode. */
