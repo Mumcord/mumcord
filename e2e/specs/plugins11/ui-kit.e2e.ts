@@ -60,8 +60,13 @@ const style = (selector: string, property: string) =>
     property,
   );
 
+/**
+ * Waits for the page in the current frame. Read `document.title` in the frame: WebDriver's
+ * getTitle always returns the top-level window's title, never the iframe's.
+ */
 async function waitForPage(title: string): Promise<void> {
-  await browser.waitUntil(async () => (await browser.getTitle()) === title, {
+  const frameTitle = () => browser.execute(() => document.title);
+  await browser.waitUntil(async () => (await frameTitle()) === title, {
     timeout: 15_000,
     timeoutMsg: `the page "${title}" never loaded`,
   });
@@ -82,13 +87,17 @@ describe("plugins 1.1: UI kit and theme tokens for plugin pages (#691)", functio
 
   it("a page that does not opt in gets the tokens but not the kit", async () => {
     await panelButton("Open side panel");
+    // The app's mode follows the system by default, so compare with what the app shows.
+    const appTheme = await browser.execute(() =>
+      document.documentElement.dataset.theme === "light" ? "light" : "dark",
+    );
     await inFrame(async () => {
       await waitForPage("Test Surface (side)");
       await browser.waitUntil(async () => (await rootVar("--mumcord-accent")) !== "", {
         timeout: 10_000,
         timeoutMsg: "--mumcord-accent was never set on the page",
       });
-      expect(await rootTheme()).toBe("dark");
+      expect(await rootTheme()).toBe(appTheme);
       const kitSheets = await browser.execute(
         () =>
           [...document.styleSheets].filter((s) => (s.href ?? "").includes("/.mumcord/")).length,
@@ -149,6 +158,14 @@ describe("plugins 1.1: UI kit and theme tokens for plugin pages (#691)", functio
           (window as unknown as { __kitMarker: number }).__kitMarker = 1;
         });
       });
+      // Start from Dark, so switching to Light is a real change on a light system too.
+      await pickThemeMode("Dark");
+      await inFrame(() =>
+        browser.waitUntil(async () => (await rootTheme()) === "dark", {
+          timeout: 10_000,
+          timeoutMsg: "data-mumcord-theme never became dark",
+        }),
+      );
       await pickThemeMode("Light");
       const appLight = await appPrimaryBg();
       await inFrame(async () => {
@@ -168,7 +185,7 @@ describe("plugins 1.1: UI kit and theme tokens for plugin pages (#691)", functio
       });
     } finally {
       await browser.switchFrame(null);
-      await pickThemeMode("Dark");
+      await pickThemeMode("Follow system");
     }
   });
 });
