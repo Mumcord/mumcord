@@ -41,6 +41,7 @@ export function EmojiSuggestMenu({ id, query, hits, active, tone, onPick }: Emoj
         id={id}
         className="mention-picker__list"
         role="listbox"
+        aria-describedby={`${id}-keys`}
         aria-label={t("emoji.suggestHeading", { query: `:${query}` })}
       >
         <div className="mention-picker__section" role="presentation">
@@ -82,7 +83,8 @@ export function EmojiSuggestMenu({ id, query, hits, active, tone, onPick }: Emoj
           );
         })}
       </div>
-      <p className="mention-picker__keys" aria-hidden="true">
+      {/* Keyboard and screen-reader users hear the keys with the list (issue #1106). */}
+      <p id={`${id}-keys`} className="visually-hidden">
         {t("emoji.suggestKeys")}
       </p>
     </div>
