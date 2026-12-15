@@ -31,17 +31,55 @@ pub fn is_replay() -> bool {
 /// `Ok(false)` when there is no such message (another event, or the message was not stored).
 /// Needs `ui.chat-card`.
 pub fn replace_message(card_id: &str) -> Result<bool, Error> {
-    match chat::current_message() {
-        Some(message) => chat::replace(message, card_id).map(|()| true),
-        None => Ok(false),
-    }
+    with_current_message(chat::current_message, |message| {
+        chat::replace(message, card_id)
+    })
 }
 
 /// Hides the message behind the current event behind a small "Hidden by <Plugin>" line.
 /// Returns `Ok(false)` when there is no such message.
 pub fn hide_message() -> Result<bool, Error> {
-    match chat::current_message() {
-        Some(message) => chat::hide(message).map(|()| true),
+    with_current_message(chat::current_message, chat::hide)
+}
+
+/// Runs `act` on the message behind the current event; `Ok(false)` when there is none.
+fn with_current_message(
+    current: impl FnOnce() -> Option<u64>,
+    act: impl FnOnce(u64) -> Result<(), Error>,
+) -> Result<bool, Error> {
+    match current() {
+        Some(message) => act(message).map(|()| true),
         None => Ok(false),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn no_current_message_does_nothing() {
+        let result = with_current_message(|| None, |_| panic!("must not be called"));
+        assert!(matches!(result, Ok(false)));
+    }
+
+    #[test]
+    fn acts_on_the_current_message_token() {
+        let mut seen = None;
+        let result = with_current_message(
+            || Some(7),
+            |m| {
+                seen = Some(m);
+                Ok(())
+            },
+        );
+        assert!(matches!(result, Ok(true)));
+        assert_eq!(seen, Some(7));
+    }
+
+    #[test]
+    fn host_refusal_is_passed_on() {
+        let result = with_current_message(|| Some(1), |_| Err(Error::NotPermitted));
+        assert!(matches!(result, Err(Error::NotPermitted)));
     }
 }

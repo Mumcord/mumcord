@@ -163,3 +163,21 @@ impl From<serde_json::Error> for JsonError {
         Self::Json(e)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::error::Error as _;
+
+    use super::*;
+
+    #[test]
+    fn json_error_wraps_host_and_json_failures() {
+        let host = JsonError::from(types::Error::NotPermitted);
+        assert!(host.to_string().starts_with("host error: "));
+        assert!(host.source().is_none());
+
+        let json = JsonError::from(serde_json::from_str::<u8>("x").expect_err("not JSON"));
+        assert!(json.to_string().starts_with("JSON error: "));
+        assert!(json.source().is_some());
+    }
+}
