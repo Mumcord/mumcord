@@ -1228,7 +1228,15 @@ pub async fn plugin_score(
     version: Option<String>,
     from: PluginScoreSource,
 ) -> ApiResult<PluginScored> {
-    let plugins = plugins_of(&app)?;
+    score(&plugins_of(&app)?, id, version, from).await
+}
+
+async fn score(
+    plugins: &Arc<Plugins>,
+    id: String,
+    version: Option<String>,
+    from: PluginScoreSource,
+) -> ApiResult<PluginScored> {
     let from_listing = match from {
         PluginScoreSource::Developer => {
             let scored = plugins.call(move |service| service.dev_score(&id)).await?;
@@ -1327,7 +1335,14 @@ pub async fn plugin_websites(
     engine: State<'_, Engine>,
     id: String,
 ) -> ApiResult<PluginWebsites> {
-    let plugins = plugins_of(&app)?;
+    websites_of(&plugins_of(&app)?, &engine, id).await
+}
+
+async fn websites_of(
+    plugins: &Arc<Plugins>,
+    engine: &Engine,
+    id: String,
+) -> ApiResult<PluginWebsites> {
     let target = id.clone();
     let (dir, language) = plugins
         .call(move |service| {
@@ -2116,8 +2131,12 @@ pub enum PluginCommandOutcome {
 /// The slash commands of all running plugins that hold `commands`, in install order.
 #[tauri::command]
 pub async fn plugin_commands(app: AppHandle) -> ApiResult<Vec<PluginCommand>> {
-    let commands = plugins_of(&app)?.call(|service| service.commands()).await?;
-    Ok(commands
+    plugins_of(&app)?.call(slash_commands).await
+}
+
+fn slash_commands(service: &mut PluginService) -> Result<Vec<PluginCommand>, ServiceError> {
+    Ok(service
+        .commands()?
         .into_iter()
         .map(|c| PluginCommand {
             plugin_id: c.plugin,
@@ -2140,10 +2159,17 @@ pub async fn plugin_run_command(
     server_id: Option<ServerId>,
 ) -> ApiResult<PluginCommandOutcome> {
     let server = server_id.map(to_engine_server_id);
-    let outcome = plugins_of(&app)?
-        .call(move |service| service.run_command(&line, server))
-        .await?;
-    Ok(match outcome {
+    plugins_of(&app)?
+        .call(move |service| run_command(service, &line, server))
+        .await
+}
+
+fn run_command(
+    service: &mut PluginService,
+    line: &str,
+    server: Option<mumcord_engine::ServerId>,
+) -> Result<PluginCommandOutcome, ServiceError> {
+    Ok(match service.run_command(line, server)? {
         CommandOutcome::Plugin => PluginCommandOutcome::Plugin,
         CommandOutcome::Unknown => PluginCommandOutcome::Unknown,
     })
@@ -2405,7 +2431,7 @@ mod tests {
     }
 
     use crate::plugins::testing::TestPlugins;
-    use crate::plugins::ui::{PluginComponent, PluginNode};
+    use crate::plugins::ui::{PluginComponent, PluginInputPurpose, PluginNode};
     use crate::test_support::TestApp;
 
     fn listing(id: &str, versions: serde_json::Value) -> Index {
@@ -2778,5 +2804,288 @@ mod tests {
         assert_eq!(asset_("assets/a.txt"), Some(ErrorCode::InvalidInput));
         assert_eq!(asset_("../a.png"), Some(ErrorCode::InvalidInput));
         assert_eq!(asset_("assets/icon.png"), Some(ErrorCode::NotFound));
+    }
+
+    /// A running developer plugin that shows a panel and a dialog and owns `/roll`.
+    const RUNNING: &str = r#","permissions":{"required":["ui.panel","ui.dialog","commands"]},
+        "commands":[{"name":"roll","description":"Roll dice","usage":"/roll 2d6"}]"#;
+
+    #[test]
+    fn a_running_plugin_gets_the_ui_actions_on_its_screen() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let id = fx.load_dev(&t.engine(), "poll", RUNNING);
+        let plugins = &fx.plugins;
+        plugins.trees().apply(
+            &id,
+            &PluginUiChange::SetTree {
+                slot: PluginSlot::Settings,
+                nodes: vec![
+                    node(PluginComponent::TextInput {
+                        label: "Bot".into(),
+                        value: String::new(),
+                        placeholder: String::new(),
+                        max_bytes: 64,
+                        purpose: PluginInputPurpose::ServerAddress,
+                        action: "address".into(),
+                        disabled: false,
+                        help: None,
+                        help_tone: None,
+                        error: None,
+                    }),
+                    node(PluginComponent::FilePicker {
+                        label: "File".into(),
+                        accept: Vec::new(),
+                        action: "pick".into(),
+                        disabled: false,
+                    }),
+                    node(PluginComponent::Toggle {
+                        label: "On".into(),
+                        value: false,
+                        action: "on".into(),
+                        disabled: false,
+                    }),
+                ],
+                server_id: None,
+            },
+        );
+        let act = |slot: Option<PluginSlot>, action: &str, value: PluginActionValue| {
+            t.block_on(ui_action(
+                plugins,
+                id.clone(),
+                slot,
+                action.into(),
+                value,
+                Some(1),
+            ))
+            .map_err(|e| e.message)
+        };
+        let text = |value: &str| PluginActionValue::Text {
+            value: value.into(),
+        };
+        let settings = Some(PluginSlot::Settings);
+        assert_eq!(act(None, "roll", text("2d6")), Ok(()));
+        assert_eq!(
+            act(
+                settings.clone(),
+                "on",
+                PluginActionValue::Boolean { value: true }
+            ),
+            Ok(())
+        );
+        assert_eq!(
+            act(settings.clone(), "address", text("bot.example.org:8080")),
+            Ok(())
+        );
+        assert!(act(settings.clone(), "address", text("ftp://bot.example.org")).is_err());
+
+        // Files go only to plugins that may send them somewhere (official ones).
+        let picked = tempfile::NamedTempFile::new().expect("temp file");
+        let path = picked.path().to_string_lossy().into_owned();
+        assert_eq!(
+            act(settings.clone(), "pick", PluginActionValue::File { path }),
+            Err("not permitted".into())
+        );
+        assert_eq!(
+            act(settings, "pick", text("x")),
+            Err("wrong value for this action".into())
+        );
+        // A 1.0 plugin has no stage, so a stage action finds no one to take it.
+        let stage_tree = PluginUiChange::StageTree {
+            nodes: vec![node(PluginComponent::Toggle {
+                label: "Go".into(),
+                value: false,
+                action: "go".into(),
+                disabled: false,
+            })],
+        };
+        plugins.trees().apply(&id, &stage_tree);
+        assert_eq!(
+            act(Some(PluginSlot::Stage), "go", PluginActionValue::None),
+            Err("the plugin is not running or may not get this".into())
+        );
+        let game = fx.load_dev_with(
+            &t.engine(),
+            "game",
+            "1.1",
+            r#","permissions":{"required":["ui.stage"]},"stage":{"title":"Game"}"#,
+            crate::plugins::testing::OK_START,
+            &[],
+        );
+        plugins.trees().apply(&game, &stage_tree);
+        let played = t.block_on(ui_action(
+            plugins,
+            game,
+            Some(PluginSlot::Stage),
+            "go".into(),
+            PluginActionValue::Boolean { value: true },
+            None,
+        ));
+        assert_eq!(played, Ok(()));
+    }
+
+    #[test]
+    fn a_running_plugin_gets_its_ui_events_and_the_dialog_closes_first() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let id = fx.load_dev(&t.engine(), "poll", RUNNING);
+        let plugins = &fx.plugins;
+        let send = |input| t.block_on(ui_event(plugins, id.clone(), input));
+        plugins.trees().apply(
+            &id,
+            &PluginUiChange::OpenDialog {
+                title: "Poll".into(),
+                subtitle: None,
+            },
+        );
+        assert_eq!(send(PluginUiInput::DialogClosed), Ok(()));
+        assert!(plugins.trees().snapshot().is_empty());
+        assert_eq!(
+            send(PluginUiInput::PanelVisibility {
+                visibility: PluginPanelVisibility::Expanded,
+            }),
+            Ok(())
+        );
+        // Session 1 is nobody the plugin may see (no server is focused).
+        assert!(send(PluginUiInput::ProfileCardOpened { session: 1 }).is_err());
+    }
+
+    #[test]
+    fn slash_commands_reach_the_plugin_that_owns_them() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let id = fx.load_dev(&t.engine(), "dice", RUNNING);
+        let mut service = fx.plugins.service().lock().expect("service");
+        assert_eq!(
+            slash_commands(&mut service).expect("commands"),
+            vec![PluginCommand {
+                plugin_id: id,
+                plugin_name: "Test dice".into(),
+                name: "roll".into(),
+                description: "Roll dice".into(),
+                usage: Some("/roll 2d6".into()),
+                taken_by: None,
+            }]
+        );
+        assert_eq!(
+            run_command(&mut service, "/roll 2d6", Some(1)).expect("ran"),
+            PluginCommandOutcome::Plugin
+        );
+        assert_eq!(
+            run_command(&mut service, "/shrug", None).expect("ran"),
+            PluginCommandOutcome::Unknown
+        );
+    }
+
+    #[test]
+    fn diagnostics_show_what_a_running_plugin_logged() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        // Logs "nope" (the fixture's text at offset 32) at level info, then starts.
+        let start = format!(
+            "(call $log (i32.const 1) (i32.const 32) (i32.const 4)) {}",
+            crate::plugins::testing::OK_START
+        );
+        let id = fx.load_dev_with(&t.engine(), "talker", "1.0", "", &start, &[]);
+        let service = fx.plugins.service().lock().expect("service");
+        let d = diagnostics(&service, &id);
+        assert_eq!(
+            d.log,
+            vec![PluginLogLine {
+                level: PluginLogLevel::Info,
+                text: "nope".into(),
+            }]
+        );
+        assert_eq!(d.restarts, 0.0);
+        assert!(!d.web_disabled);
+    }
+
+    #[test]
+    fn developer_plugins_are_scored_and_store_scores_need_a_listing() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let id = fx.load_dev(&t.engine(), "poll", RUNNING);
+        let score_ = |from| t.block_on(score(&fx.plugins, id.clone(), None, from));
+        assert!(matches!(
+            score_(PluginScoreSource::Developer),
+            Ok(PluginScored::Scored { .. })
+        ));
+        for from in [PluginScoreSource::Listing, PluginScoreSource::Package] {
+            let error = score_(from).expect_err("not listed");
+            assert_eq!(
+                (error.code, error.message.as_str()),
+                (ErrorCode::NotFound, "plugin not in the list")
+            );
+        }
+    }
+
+    #[test]
+    fn websites_come_from_the_manifest_with_their_translated_purpose() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let extra = r#","permissions":{"required":["net.origins"]},
+            "net":{"origins":[{"origin":"https://api.example.org","purpose":"origins.api"}]}"#;
+        let i18n = br#"{"origins.api":"Weather data"}"#;
+        let id = fx.load_dev_with(
+            &t.engine(),
+            "weather",
+            "1.1",
+            extra,
+            crate::plugins::testing::OK_START,
+            &[("i18n/en.json", i18n)],
+        );
+        let sites = t
+            .block_on(websites_of(&fx.plugins, &t.engine(), id))
+            .expect("websites");
+        assert_eq!(
+            sites.origins,
+            vec![PluginWebsite {
+                origin: "https://api.example.org".into(),
+                purpose: "Weather data".into(),
+            }]
+        );
+        assert!(sites.days.is_empty());
+        let missing = t
+            .block_on(websites_of(&fx.plugins, &t.engine(), "ghost".into()))
+            .expect_err("not installed");
+        assert_eq!(missing.code, ErrorCode::NotFound);
+    }
+
+    #[test]
+    fn assets_of_a_plugin_are_served_and_links_out_of_assets_are_not() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let id = fx.load_dev_with(
+            &t.engine(),
+            "pics",
+            "1.0",
+            "",
+            crate::plugins::testing::OK_START,
+            &[("assets/icon.png", &[1, 2, 3]), ("secret.png", b"no")],
+        );
+        let get = |path: &str| t.block_on(asset(t.app.handle(), id.clone(), path.into()));
+        assert_eq!(
+            get("assets/icon.png").expect("served"),
+            PluginAsset {
+                mime_type: "image/png".into(),
+                base64: "AQID".into(),
+            }
+        );
+        #[cfg(unix)]
+        {
+            let dir = fx
+                .plugins
+                .service()
+                .lock()
+                .expect("service")
+                .files_dir(&id)
+                .expect("folder");
+            std::os::unix::fs::symlink(dir.join("secret.png"), dir.join("assets/link.png"))
+                .expect("link");
+            assert_eq!(
+                get("assets/link.png").map_err(|e| e.code),
+                Err(ErrorCode::InvalidInput)
+            );
+        }
     }
 }

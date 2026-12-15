@@ -917,10 +917,11 @@ pub fn developer_mode_changed(app: &AppHandle, on: bool) {
     });
 }
 
-/// Plugin state on a throwaway folder for the command and glue tests. The service runs no
-/// plugin: building plugin components needs tools this crate does not depend on.
+/// Plugin state on a throwaway folder for the command and glue tests, and tiny developer plugins
+/// built from the plugins crate's test fixture.
 #[cfg(test)]
 pub(crate) mod testing {
+    use std::path::{Path, PathBuf};
     use std::sync::{Arc, Mutex};
 
     use mumcord_engine::Engine;
@@ -935,9 +936,9 @@ pub(crate) mod testing {
 
     pub struct TestPlugins {
         pub plugins: Arc<Plugins>,
-        /// Keeps the service's event channel open.
-        _events: UnboundedReceiver<ServiceEvent>,
-        _dir: tempfile::TempDir,
+        /// What the service would hand to the app (kept open, so it can also be read).
+        pub events: UnboundedReceiver<ServiceEvent>,
+        dir: tempfile::TempDir,
     }
 
     impl TestPlugins {
@@ -957,10 +958,115 @@ pub(crate) mod testing {
             app.manage(Arc::clone(&plugins));
             Self {
                 plugins,
-                _events: events,
-                _dir: dir,
+                events,
+                dir,
             }
         }
+
+        /// Turns Developer mode on and loads the API 1.0 developer plugin `id` (see
+        /// [`dev_folder`]). It runs: `start` succeeds.
+        pub fn load_dev(&self, engine: &Engine, id: &str, manifest_extra: &str) -> String {
+            self.load_dev_with(engine, id, "1.0", manifest_extra, OK_START, &[])
+        }
+
+        /// Like [`Self::load_dev`] with the API version, the WAT body of `start` and extra
+        /// package files.
+        pub fn load_dev_with(
+            &self,
+            engine: &Engine,
+            id: &str,
+            api: &str,
+            manifest_extra: &str,
+            start: &str,
+            files: &[(&str, &[u8])],
+        ) -> String {
+            {
+                let store = engine.store_handle();
+                let store = store.lock().expect("store");
+                let mut settings = store.settings().expect("settings");
+                settings.developer_mode = true;
+                store.save_settings(&settings).expect("settings saved");
+            }
+            let folder = dev_folder(self.dir.path(), id, api, manifest_extra, start, files);
+            let mut service = self.plugins.service().lock().expect("service");
+            service.load_dev(&folder).expect("the plugin loads")
+        }
+    }
+
+    /// `start` returns `ok`.
+    pub const OK_START: &str = "(i32.store8 (i32.const 64) (i32.const 0)) (i32.const 64)";
+
+    /// The plugin component of the plugins crate's test fixture for API `api` ("1.0" or "1.1")
+    /// with `start` as the body of its `start`; events and `stop` do nothing.
+    pub fn component(api: &str, start: &str) -> Vec<u8> {
+        let core = include_str!("../../../crates/plugins/tests/fixtures/plugin.wat")
+            .replace("@1.0.0", &format!("@{api}.0"))
+            .replace("{{START}}", start)
+            .replace("{{EVENT}}", "")
+            .replace("{{STOP}}", "");
+        let mut module = wat::parse_str(core).expect("fixture is valid WAT");
+        // wit-component does not re-export the WIT parser's `Resolve`; decoding an empty
+        // component hands one out, and the plugin world is added to it.
+        let empty = wat::parse_str("(component)").expect("empty component");
+        let wit_component::DecodedWasm::Component(mut resolve, _) =
+            wit_component::decode(&empty).expect("decodes")
+        else {
+            panic!("an empty component decodes as a component");
+        };
+        let wit = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../crates/plugins/wit")
+            .join(format!("{api}.0"));
+        let (package, _) = resolve.push_dir(wit).expect("WIT parses");
+        let world = resolve
+            .select_world(&[package], Some("plugin"))
+            .expect("world exists");
+        wit_component::embed_component_metadata(
+            &mut module,
+            &resolve,
+            world,
+            wit_component::StringEncoding::UTF8,
+            false,
+        )
+        .expect("metadata embeds");
+        wit_component::ComponentEncoder::default()
+            .validate(true)
+            .module(&module)
+            .expect("module is accepted")
+            .encode()
+            .expect("component encodes")
+    }
+
+    /// An unpacked plugin `id` in `root/id`. `manifest_extra` is appended to the manifest's
+    /// fields (start it with a comma); without its own `permissions` the plugin asks for none.
+    pub fn dev_folder(
+        root: &Path,
+        id: &str,
+        api: &str,
+        manifest_extra: &str,
+        start: &str,
+        files: &[(&str, &[u8])],
+    ) -> PathBuf {
+        let dir = root.join(id);
+        std::fs::create_dir_all(dir.join("i18n")).expect("mkdir");
+        let permissions = if manifest_extra.contains(r#""permissions""#) {
+            ""
+        } else {
+            r#","permissions":{"required":[]}"#
+        };
+        let manifest = format!(
+            r#"{{"manifest":1,"id":"{id}","name":"Test {id}","version":"1.0.0","api":"^{api}",
+               "authors":["Tests"],"description":"A test plugin","categories":["tools"],
+               "license":"MIT"{permissions}{manifest_extra}}}"#
+        );
+        std::fs::write(dir.join("manifest.json"), manifest).expect("manifest");
+        std::fs::write(dir.join("plugin.wasm"), component(api, start)).expect("wasm");
+        std::fs::write(dir.join("i18n/en.json"), "{}").expect("i18n");
+        for (name, data) in files {
+            let path = dir.join(name);
+            std::fs::create_dir_all(path.parent().expect("parent")).expect("mkdir");
+            std::fs::write(path, data).expect("file");
+        }
+        dir
     }
 
     /// Collects every `E` the app emits from now on.
@@ -1178,6 +1284,41 @@ mod tests {
                 .any(|u| u.plugin == "poll" && u.change == change),
             "the dialog is kept for a reloaded UI"
         );
+    }
+
+    #[test]
+    fn a_running_plugin_keeps_its_ui_when_the_service_reports_a_change() {
+        let t = TestApp::new();
+        let mut fx = TestPlugins::new(&t.app, &t.engine());
+        let changed = capture::<PluginsChanged>(&t.app);
+        let id = fx.load_dev(&t.engine(), "poll", "");
+        let dialog = ui::PluginUiChange::OpenDialog {
+            title: "Poll".into(),
+            subtitle: None,
+        };
+        fx.plugins.trees().apply(&id, &dialog);
+        fx.plugins.trees().apply("gone", &dialog);
+        let mut forwarded = 0;
+        while let Ok(event) = fx.events.try_recv() {
+            t.block_on(on_service_event(
+                t.app.handle(),
+                &fx.plugins,
+                &t.engine(),
+                event,
+            ))
+            .expect("forwarded");
+            forwarded += 1;
+        }
+        assert!(forwarded > 0, "loading the plugin is a change");
+        assert_eq!(taken(&changed).len(), forwarded);
+        let kept: Vec<_> = fx
+            .plugins
+            .trees()
+            .snapshot()
+            .into_iter()
+            .map(|ui| ui.plugin)
+            .collect();
+        assert_eq!(kept, vec![id]);
     }
 
     #[test]
