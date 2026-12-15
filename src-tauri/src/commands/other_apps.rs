@@ -84,8 +84,6 @@ pub fn other_apps_set_talking(engine: State<'_, Engine>, others: bool, me: bool)
     Ok(())
 }
 
-// The commands themselves talk to the system's sound server (they would lower the apps of the
-// machine running the tests), so only the conversions are tested here.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -121,5 +119,22 @@ mod tests {
                 playing: true,
             }
         );
+    }
+
+    #[test]
+    fn the_commands_ask_the_sound_server_without_lowering_anything() {
+        let t = crate::test_support::TestApp::new();
+        let availability = other_apps_availability(t.engine()).expect("availability");
+        #[cfg(target_os = "linux")]
+        assert_ne!(availability, OtherAppsAvailability::NotOnThisSystem);
+        #[cfg(not(target_os = "linux"))]
+        let _ = availability;
+        // Nobody talks: the apps keep their volume.
+        other_apps_set_talking(t.engine(), false, false).expect("talking");
+        let running = t.block_on(other_apps_running(t.engine())).expect("running");
+        let mut names: Vec<&str> = running.iter().map(|a| a.name.as_str()).collect();
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(names.len(), running.len(), "one entry per name");
     }
 }
