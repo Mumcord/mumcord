@@ -256,16 +256,21 @@ static FAILED_KEYS: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
 /// Registers the whisper keys of `settings`; at start-up and after every change.
 pub fn configure_keys(app: &AppHandle, settings: &store::Settings) {
-    let keys: Vec<(String, String)> = settings
-        .whisper_targets
-        .iter()
-        .filter_map(|t| Some((t.id.clone(), t.hotkey.clone()?)))
-        .collect();
+    let keys = target_keys(settings);
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         let failed = ptt::whisper::configure(&app, &keys).await;
         *FAILED_KEYS.lock().unwrap_or_else(PoisonError::into_inner) = failed;
     });
+}
+
+/// `(target id, key)` of every target that has a key.
+fn target_keys(settings: &store::Settings) -> Vec<(String, String)> {
+    settings
+        .whisper_targets
+        .iter()
+        .filter_map(|t| Some((t.id.clone(), t.hotkey.clone()?)))
+        .collect()
 }
 
 /// Connects the whisper keys to [`start`] and [`stop`]; called once at start-up.
@@ -623,6 +628,18 @@ mod tests {
         stop(t.app.handle(), &t.engine(), None);
         on_engine_ended(t.app.handle()).expect("nothing to end");
         assert!(rx.try_recv().is_err());
+
+        // A held key ends only its own whisper; ending one tells the UI it is over.
+        *active() = Some("team".into());
+        stop(t.app.handle(), &t.engine(), Some("raid"));
+        assert!(rx.try_recv().is_err(), "another key's release ends nothing");
+        stop(t.app.handle(), &t.engine(), Some("team"));
+        assert_eq!(next(&rx), WhisperState::Idle);
+        assert_eq!(*active(), None);
+        *active() = Some("team".into());
+        on_engine_ended(t.app.handle()).expect("ended");
+        assert_eq!(next(&rx), WhisperState::Idle);
+        assert_eq!(*active(), None);
     }
 
     #[test]
@@ -638,6 +655,11 @@ mod tests {
             .block_on(save_targets(&t.engine(), &[people, target("raid", None)]))
             .expect("save");
         assert_eq!(stored.whisper_targets.len(), 2);
+        assert_eq!(
+            target_keys(&stored),
+            [("team".to_owned(), "F9".to_owned())],
+            "only targets with a key get one registered"
+        );
         let setup = whisper_setup(t.engine()).expect("setup");
         let ids: Vec<&str> = setup.targets.iter().map(|t| t.id.as_str()).collect();
         assert_eq!(ids, ["team", "raid"]);
