@@ -63,6 +63,14 @@ fn store_errors_map_to_the_ui_codes() {
         (StoreError::LastIdentity, ErrorKind::InvalidInput),
         (StoreError::DuplicateIdentity, ErrorKind::DuplicateIdentity),
         (StoreError::UnknownIdentity(1), ErrorKind::NotFound),
+        (StoreError::InvalidVolume(300), ErrorKind::InvalidInput),
+        (StoreError::InvalidPort, ErrorKind::InvalidInput),
+        (StoreError::InvalidBackgroundImage, ErrorKind::InvalidInput),
+        (StoreError::UnknownServer(1), ErrorKind::NotFound),
+        (
+            StoreError::UnknownBackgroundImage("x".into()),
+            ErrorKind::NotFound,
+        ),
         (StoreError::RollbackUnavailable, ErrorKind::Internal),
     ] {
         assert_eq!(store_error(err).kind, kind);

@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use mumcord_audio::io::{ExternalCapture, ExternalFormat, ExternalPlayback, external};
 
-use crate::test_server::{Connected, FakeServer, Welcome, wait_event};
+use crate::test_server::{Connected, FakeServer, WAIT, Welcome, wait_event};
 use crate::{Engine, EngineEvent, PasswordChange, SecretStore, ServerFields};
 
 /// The host's ends of the external audio backend; voice runs without real devices while they
@@ -19,6 +19,8 @@ pub struct Devices {
 /// The devices' clock: silence in and playback out every 10 ms, until dropped.
 pub struct Running {
     stop: Arc<AtomicBool>,
+    /// Set once anything but silence was played.
+    heard: Arc<AtomicBool>,
     thread: Option<std::thread::JoinHandle<()>>,
 }
 
@@ -30,19 +32,40 @@ impl Devices {
             mut playback,
         } = self;
         let stop = Arc::new(AtomicBool::new(false));
-        let stopped = stop.clone();
+        let heard = Arc::new(AtomicBool::new(false));
+        let (stopped, sound) = (stop.clone(), heard.clone());
         let thread = std::thread::spawn(move || {
             let (input, mut output) = ([0.0f32; 480], [0.0f32; 480]);
             while !stopped.load(Ordering::Relaxed) {
                 capture.push_f32(&input);
                 playback.pull_f32(&mut output);
+                if output.iter().any(|s| s.abs() > 1e-4) {
+                    sound.store(true, Ordering::Relaxed);
+                }
                 std::thread::sleep(Duration::from_millis(10));
             }
         });
         Running {
             stop,
+            heard,
             thread: Some(thread),
         }
+    }
+}
+
+impl Running {
+    /// Waits until the speaker played something, failing the test after [`WAIT`].
+    pub async fn sound_played(&self) {
+        let deadline = tokio::time::Instant::now() + WAIT;
+        while !self.heard.load(Ordering::Relaxed) {
+            assert!(tokio::time::Instant::now() < deadline, "nothing was played");
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    }
+
+    /// Forgets what was played so far.
+    pub fn reset(&self) {
+        self.heard.store(false, Ordering::Relaxed);
     }
 }
 

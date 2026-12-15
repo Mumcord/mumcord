@@ -212,3 +212,47 @@ async fn the_next_start_offers_to_rejoin_the_last_voice_channel() {
     // A fresh start lands read-only; the offer is the way back.
     assert!(engine.voice_server().is_none());
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn joining_on_a_second_server_moves_voice_and_leaves_the_first_read_only() {
+    let mut c = connect(welcome(), "Me").await;
+    c.engine.join_channel(c.server_id, 1).expect("join");
+    let first = c.server_id;
+    c.event(|e| matches!(e, EngineEvent::VoiceServerChanged(Some(s)) if s == first).then_some(()))
+        .await;
+    let second = FakeServer::start(Welcome::default().channel(5, 0, "Hall"));
+    let id = c
+        .engine
+        .server_add(fields(second.port))
+        .await
+        .expect("add")
+        .id;
+    c.engine.connect(id, None).expect("connect");
+    synced(&mut c, id).await;
+    assert_eq!(
+        c.engine.voice_server(),
+        Some(first),
+        "a second server lands read-only"
+    );
+
+    c.engine.join_channel(id, 5).expect("join there");
+    c.event(|e| matches!(e, EngineEvent::VoiceServerChanged(Some(s)) if s == id).then_some(()))
+        .await;
+    // The first server is deafened (and so muted) again.
+    loop {
+        let s: proto::UserState = c.server.expect(MessageType::UserState);
+        if s.self_deaf == Some(true) {
+            break;
+        }
+    }
+    // Leaving voice makes the second one read-only too.
+    c.engine.leave_voice();
+    c.event(|e| matches!(e, EngineEvent::VoiceServerChanged(None)).then_some(()))
+        .await;
+    loop {
+        let s: proto::UserState = second.expect(MessageType::UserState);
+        if s.self_deaf == Some(true) {
+            break;
+        }
+    }
+}

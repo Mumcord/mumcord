@@ -282,3 +282,21 @@ async fn the_bitrate_limit_lowers_the_cap_and_voice_publishes_its_maximum() {
     assert!(max > 0);
     assert!(c.engine.bitrate_max().is_some());
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_test_sound_and_the_theme_preview_are_played() {
+    let (c, devices) = in_channel(1).await;
+    let running = devices.run();
+    c.engine.inner.ensure_audio().await.expect("audio");
+    running.reset();
+    c.engine.audio_test_sound();
+    running.sound_played().await;
+    running.reset();
+    c.engine
+        .preview_sound_theme(crate::store::SoundTheme::default());
+    running.sound_played().await;
+    assert!(std::sync::Arc::ptr_eq(
+        &c.engine.sound_hub(),
+        c.engine.inner.events.sounds()
+    ));
+}
