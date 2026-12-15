@@ -31,7 +31,7 @@ use mumcord_plugins::wit::theme::Mode;
 use mumcord_plugins::{Level, Manifest, Source};
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Manager, Runtime, State};
 
 use super::plugin_safety::{
     PluginInstallCheck, PluginNetworkDay, PluginScoreSource, PluginScored, PluginUpdateHold,
@@ -538,7 +538,7 @@ pub struct PluginDiagnostics {
     pub log: Vec<PluginLogLine>,
 }
 
-pub(super) fn plugins_of(app: &AppHandle) -> ApiResult<Arc<Plugins>> {
+pub(super) fn plugins_of<R: Runtime>(app: &AppHandle<R>) -> ApiResult<Arc<Plugins>> {
     plugins::state(app)
 }
 
@@ -920,8 +920,16 @@ pub async fn plugin_index_image(
     id: String,
     image: PluginIndexImage,
 ) -> ApiResult<String> {
-    let plugins = plugins_of(&app)?;
-    let (_, plugin) = find_indexed(&plugins, &id)?;
+    index_image(&plugins_of(&app)?, &engine, id, image).await
+}
+
+async fn index_image(
+    plugins: &Arc<Plugins>,
+    engine: &Engine,
+    id: String,
+    image: PluginIndexImage,
+) -> ApiResult<String> {
+    let (_, plugin) = find_indexed(plugins, &id)?;
     let (url, max) = image_url(&plugin, image)
         .ok_or_else(|| ApiError::new(ErrorCode::NotFound, "the plugin has no such image"))?;
     if let Some(cached) = plugins.cached_image(&url) {
@@ -967,8 +975,23 @@ pub async fn plugin_install(
     confirmed: bool,
 ) -> ApiResult<()> {
     let plugins = plugins_of(&app)?;
+    install(
+        &plugins, &engine, id, version, optional, visibility, confirmed,
+    )
+    .await
+}
+
+async fn install(
+    plugins: &Arc<Plugins>,
+    engine: &Engine,
+    id: String,
+    version: Option<String>,
+    optional: Vec<String>,
+    visibility: PluginVisibilityChoice,
+    confirmed: bool,
+) -> ApiResult<()> {
     let (source, entry, url, size) = {
-        let (source, plugin) = find_indexed(&plugins, &id)?;
+        let (source, plugin) = find_indexed(plugins, &id)?;
         let chosen = match &version {
             Some(v) => plugin
                 .version(v)
@@ -1101,48 +1124,48 @@ pub struct PluginUpdate {
 /// The updates waiting for the user.
 #[tauri::command]
 pub async fn plugin_updates(app: AppHandle) -> ApiResult<Vec<PluginUpdate>> {
-    plugins_of(&app)?
-        .call(|service| {
-            let repositories = service.repository_names()?;
-            let language = service.language().to_owned();
-            Ok(service
-                .updates()
-                .into_iter()
-                .map(|u| {
-                    // A new website has no purpose yet: its package is not downloaded
-                    // (`plugin_update_review_prepare` fills it in).
-                    let mut review = PluginUpdateReview::from(u.review);
-                    if let Some(dir) = service.dir(&u.id) {
-                        review.resolve_purposes(&PurposeTexts::from_dir(dir, &language), None);
+    plugins_of(&app)?.call(updates).await
+}
+
+fn updates(service: &mut PluginService) -> Result<Vec<PluginUpdate>, ServiceError> {
+    let repositories = service.repository_names()?;
+    let language = service.language().to_owned();
+    Ok(service
+        .updates()
+        .into_iter()
+        .map(|u| {
+            // A new website has no purpose yet: its package is not downloaded
+            // (`plugin_update_review_prepare` fills it in).
+            let mut review = PluginUpdateReview::from(u.review);
+            if let Some(dir) = service.dir(&u.id) {
+                review.resolve_purposes(&PurposeTexts::from_dir(dir, &language), None);
+            }
+            PluginUpdate {
+                id: u.id,
+                name: u.name,
+                from: u.from,
+                to: u.to,
+                source: match u.source {
+                    Source::Repo { repository_id } => PluginSourceInfo::Repo {
+                        repository_id: u32::try_from(repository_id).unwrap_or(u32::MAX),
+                        name: repository_name(&repositories, repository_id),
+                    },
+                    _ => PluginSourceInfo::Official,
+                },
+                size: u32::try_from(u.size).unwrap_or(u32::MAX),
+                approval: u.approval.map(|a| match a {
+                    Approval::NewPermissions(permissions) => {
+                        PluginUpdateApproval::NewPermissions { permissions }
                     }
-                    PluginUpdate {
-                        id: u.id,
-                        name: u.name,
-                        from: u.from,
-                        to: u.to,
-                        source: match u.source {
-                            Source::Repo { repository_id } => PluginSourceInfo::Repo {
-                                repository_id: u32::try_from(repository_id).unwrap_or(u32::MAX),
-                                name: repository_name(&repositories, repository_id),
-                            },
-                            _ => PluginSourceInfo::Official,
-                        },
-                        size: u32::try_from(u.size).unwrap_or(u32::MAX),
-                        approval: u.approval.map(|a| match a {
-                            Approval::NewPermissions(permissions) => {
-                                PluginUpdateApproval::NewPermissions { permissions }
-                            }
-                            Approval::NewAuthorKey => PluginUpdateApproval::NewAuthorKey,
-                        }),
-                        failed: u.failed,
-                        needs_mumcord: u.needs_mumcord.map(|r| r.to_string()),
-                        hold: u.hold.map(Into::into),
-                        review,
-                    }
-                })
-                .collect())
+                    Approval::NewAuthorKey => PluginUpdateApproval::NewAuthorKey,
+                }),
+                failed: u.failed,
+                needs_mumcord: u.needs_mumcord.map(|r| r.to_string()),
+                hold: u.hold.map(Into::into),
+                review,
+            }
         })
-        .await
+        .collect())
 }
 
 /// The review of the waiting update of `id` to `version` with every website's purpose, new
@@ -1386,6 +1409,14 @@ pub async fn plugin_set_platform_settings(
     engine: State<'_, Engine>,
     settings: PluginPlatformSettings,
 ) -> ApiResult<()> {
+    set_platform_settings(&app, &engine, settings).await
+}
+
+async fn set_platform_settings<R: Runtime>(
+    app: &AppHandle<R>,
+    engine: &Engine,
+    settings: PluginPlatformSettings,
+) -> ApiResult<()> {
     let mut stored = engine.settings()?;
     let relay_was = stored.plugins.relay_data_enabled;
     stored.plugins.block_high_risk = settings.block_high_risk;
@@ -1402,7 +1433,7 @@ pub async fn plugin_set_platform_settings(
         // FR-9.63: off ends the relay streams at once and plugins hear the new status.
         let enabled = settings.relay_data_enabled;
         engine.plugin_relay_set_enabled(enabled);
-        plugins_of(&app)?
+        plugins_of(app)?
             .call(move |service| {
                 service.set_relay_data_enabled(enabled);
                 Ok(())
@@ -1616,42 +1647,45 @@ pub async fn plugin_set_badge(app: AppHandle, id: Option<String>) -> ApiResult<(
 #[tauri::command]
 pub async fn plugin_diagnostics(app: AppHandle, id: String) -> ApiResult<PluginDiagnostics> {
     plugins_of(&app)?
-        .call(move |service| {
-            let d = service.diagnostics(&id).unwrap_or_default();
-            let m = service.messaging_counters(&id);
-            let log = service
-                .log_lines(&id)
-                .into_iter()
-                .map(|(level, text)| PluginLogLine {
-                    level: match level {
-                        Level::Debug => PluginLogLevel::Debug,
-                        Level::Info => PluginLogLevel::Info,
-                        Level::Warn => PluginLogLevel::Warn,
-                        Level::Error => PluginLogLevel::Error,
-                    },
-                    text,
-                })
-                .collect();
-            Ok(PluginDiagnostics {
-                cpu_time_ms: d.cpu_time_ms as f64,
-                memory_bytes: d.memory_bytes as f64,
-                peak_memory_bytes: d.peak_memory_bytes as f64,
-                dropped_events: d.dropped_events as f64,
-                dropped_messages: d.dropped_messages as f64,
-                restarts: d.restarts as f64,
-                messages_sent: m.sent as f64,
-                messages_rate_limited: m.rate_limited as f64,
-                messages_expired: m.expired as f64,
-                messages_received: m.received as f64,
-                incoming_rate_dropped: m.incoming_rate_dropped as f64,
-                incoming_invalid: m.incoming_invalid as f64,
-                ui_freezes: d.ui_freezes as f64,
-                web_disabled: service.web_disabled(&id),
-                load_issue: service.load_issue(&id).map(PluginLoadIssue::from),
-                log,
-            })
-        })
+        .call(move |service| Ok(diagnostics(service, &id)))
         .await
+}
+
+/// What Settings → Plugins → Diagnostics shows for `id`; zeros for an unknown plugin.
+fn diagnostics(service: &PluginService, id: &str) -> PluginDiagnostics {
+    let d = service.diagnostics(id).unwrap_or_default();
+    let m = service.messaging_counters(id);
+    let log = service
+        .log_lines(id)
+        .into_iter()
+        .map(|(level, text)| PluginLogLine {
+            level: match level {
+                Level::Debug => PluginLogLevel::Debug,
+                Level::Info => PluginLogLevel::Info,
+                Level::Warn => PluginLogLevel::Warn,
+                Level::Error => PluginLogLevel::Error,
+            },
+            text,
+        })
+        .collect();
+    PluginDiagnostics {
+        cpu_time_ms: d.cpu_time_ms as f64,
+        memory_bytes: d.memory_bytes as f64,
+        peak_memory_bytes: d.peak_memory_bytes as f64,
+        dropped_events: d.dropped_events as f64,
+        dropped_messages: d.dropped_messages as f64,
+        restarts: d.restarts as f64,
+        messages_sent: m.sent as f64,
+        messages_rate_limited: m.rate_limited as f64,
+        messages_expired: m.expired as f64,
+        messages_received: m.received as f64,
+        incoming_rate_dropped: m.incoming_rate_dropped as f64,
+        incoming_invalid: m.incoming_invalid as f64,
+        ui_freezes: d.ui_freezes as f64,
+        web_disabled: service.web_disabled(id),
+        load_issue: service.load_issue(id).map(PluginLoadIssue::from),
+        log,
+    }
 }
 
 /// The user turned a plugin's web content on again in Settings → Plugins (FR-9.42); it was off
@@ -1777,11 +1811,15 @@ fn asset_mime(path: &str) -> Option<&'static str> {
 
 #[tauri::command]
 pub async fn plugin_asset(app: AppHandle, id: String, path: String) -> ApiResult<PluginAsset> {
+    asset(&app, id, path).await
+}
+
+async fn asset<R: Runtime>(app: &AppHandle<R>, id: String, path: String) -> ApiResult<PluginAsset> {
     use base64::Engine as _;
     let mime = asset_mime(&path)
         .filter(|_| mumcord_plugins::api::ui::is_asset_path(&path))
         .ok_or_else(|| invalid("not an image inside assets/"))?;
-    let dir = plugins_of(&app)?
+    let dir = plugins_of(app)?
         .call(move |service| Ok(service.files_dir(&id)))
         .await?
         .ok_or_else(|| ApiError::new(ErrorCode::NotFound, "plugin is not installed"))?;
@@ -1857,7 +1895,17 @@ pub async fn plugin_ui_action(
     value: PluginActionValue,
     server_id: Option<ServerId>,
 ) -> ApiResult<()> {
-    let plugins = plugins_of(&app)?;
+    ui_action(&plugins_of(&app)?, id, slot, action, value, server_id).await
+}
+
+async fn ui_action(
+    plugins: &Arc<Plugins>,
+    id: String,
+    slot: Option<PluginSlot>,
+    action: String,
+    value: PluginActionValue,
+    server_id: Option<ServerId>,
+) -> ApiResult<()> {
     let kind = match &slot {
         Some(slot) => plugins
             .trees()
@@ -1872,7 +1920,7 @@ pub async fn plugin_ui_action(
         Some(None) | None => ActionSource::Command,
     };
     if let (ActionKind::Password { secret }, PluginActionValue::Text { value }) = (&kind, &value) {
-        save_secret(&plugins, &id, secret, value).await?;
+        save_secret(plugins, &id, secret, value).await?;
     }
     let delivered = plugins
         .call_api(move |service| {
@@ -1941,7 +1989,10 @@ async fn save_secret(plugins: &Arc<Plugins>, id: &str, secret: &str, value: &str
 /// Other user inputs for a plugin's UI.
 #[tauri::command]
 pub async fn plugin_ui_event(app: AppHandle, id: String, input: PluginUiInput) -> ApiResult<()> {
-    let plugins = plugins_of(&app)?;
+    ui_event(&plugins_of(&app)?, id, input).await
+}
+
+async fn ui_event(plugins: &Arc<Plugins>, id: String, input: PluginUiInput) -> ApiResult<()> {
     // The user is always in control: Esc or Close ends the dialog on the host side at once (state
     // and web view), whatever the plugin does with the event. A later `close-dialog` is a no-op.
     if matches!(input, PluginUiInput::DialogClosed) {
@@ -2351,5 +2402,381 @@ mod tests {
             .map(|(r, p)| (r.repository_id, p.id.as_str()))
             .collect();
         assert_eq!(listed, vec![(1, "radio"), (2, "quiz")]);
+    }
+
+    use crate::plugins::testing::TestPlugins;
+    use crate::plugins::ui::{PluginComponent, PluginNode};
+    use crate::test_support::TestApp;
+
+    fn listing(id: &str, versions: serde_json::Value) -> Index {
+        let bytes = serde_json::to_vec(&serde_json::json!({"format": 1, "sequence": 1,
+        "plugins": [{
+            "id": id,
+            "name": {"en": "Dice", "de": "Würfel"},
+            "summary": {"en": "Roll dice"},
+            "screenshots": [{"url": "https://example.org/a.png",
+                             "alt": {"en": "A roll", "de": "Ein Wurf"}}],
+            "author_keys": ["RWStYW7iMZi0HAbHe+TL+GQ4NH70MYE6hJMKZDGGvpbqucV6UpbYwVXz"],
+            "updated": "2026-10-01",
+            "versions": versions,
+        }]}))
+        .expect("index json");
+        Index::parse(&bytes, &mumcord_plugins::registry::IndexKind::Official).expect("index")
+    }
+
+    fn version(version: &str, extra: serde_json::Value) -> serde_json::Value {
+        let mut v = serde_json::json!({"version": version, "api": 1,
+            "url": format!("https://example.org/{version}.mcplugin"),
+            "size": 10, "sha256": "ab".repeat(32), "permissions": ["notify"]});
+        v.as_object_mut()
+            .expect("object")
+            .extend(extra.as_object().expect("object").clone());
+        v
+    }
+
+    #[test]
+    fn store_cards_show_the_newest_runnable_version_in_the_asked_language() {
+        let index = listing(
+            "dice",
+            serde_json::json!([
+                version("1.0.0", serde_json::json!({})),
+                version("2.0.0", serde_json::json!({"min_mumcord": "99.0"})),
+            ]),
+        );
+        let plugin = &index.plugins[0];
+        let card = IndexedPlugin::new(plugin, IndexSource::Official, "de").expect("listed");
+        assert_eq!(card.name, "Würfel");
+        assert_eq!(card.summary, "Roll dice", "English fallback");
+        assert_eq!(card.screenshots[0].alt, "Ein Wurf");
+        assert_eq!(card.version, "1.0.0");
+        assert_eq!(card.needs_mumcord, None);
+        assert_eq!(card.permissions, ["notify"]);
+        assert_eq!(refusal_of(plugin, &plugin.versions[0]), None);
+        assert!(refusal_of(plugin, &plugin.versions[1]).is_some_and(|t| t.contains("99")));
+
+        let newer = listing(
+            "dice",
+            serde_json::json!([version("2.0.0", serde_json::json!({"min_mumcord": "99.0"}))]),
+        );
+        let card = IndexedPlugin::new(&newer.plugins[0], IndexSource::Official, "fr")
+            .expect("listed with its newest version");
+        assert_eq!(card.version, "2.0.0");
+        assert!(card.needs_mumcord.is_some_and(|r| r.starts_with("99")));
+        assert_eq!(card.screenshots[0].alt, "A roll");
+
+        let unknown_api = listing(
+            "dice",
+            serde_json::json!([version("1.0.0", serde_json::json!({"api": 99}))]),
+        );
+        assert_eq!(
+            IndexedPlugin::new(&unknown_api.plugins[0], IndexSource::Official, "en"),
+            None
+        );
+    }
+
+    #[test]
+    fn installs_come_only_from_the_loaded_lists_and_runnable_versions() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let plugins = &fx.plugins;
+        let code = |r: ApiResult<()>| r.err().map(|e| e.code);
+        let install_ = |id: &str, version: Option<&str>| {
+            t.block_on(install(
+                plugins,
+                &t.engine(),
+                id.into(),
+                version.map(Into::into),
+                Vec::new(),
+                PluginVisibilityChoice::Everyone,
+                false,
+            ))
+        };
+        assert_eq!(code(install_("dice", None)), Some(ErrorCode::NotFound));
+        assert_eq!(
+            indexed_latest(plugins, "dice").err().map(|e| e.code),
+            Some(ErrorCode::NotFound)
+        );
+
+        *plugins.index() = Some(listing(
+            "dice",
+            serde_json::json!([
+                version("1.0.0", serde_json::json!({})),
+                version("2.0.0", serde_json::json!({"min_mumcord": "99.0"})),
+            ]),
+        ));
+        assert_eq!(
+            code(install_("dice", Some("3.0.0"))),
+            Some(ErrorCode::NotFound)
+        );
+        assert_eq!(
+            code(install_("dice", Some("2.0.0"))),
+            Some(ErrorCode::InvalidInput),
+            "needs a newer Mumcord"
+        );
+        let (source, entry, url, size) = indexed_latest(plugins, "dice").expect("listed");
+        assert_eq!(source, Source::Official);
+        assert_eq!(entry.version, "1.0.0");
+        assert_eq!(
+            (url.as_str(), size),
+            ("https://example.org/1.0.0.mcplugin", 10)
+        );
+
+        // The package the prompt verified is used without downloading again; a broken one is
+        // refused by the service and nothing is installed.
+        *plugins.prepared() = Some(PreparedInstall {
+            id: "dice".into(),
+            version: "1.0.0".into(),
+            download: Download {
+                bytes: b"not a package".to_vec(),
+                signature: "nope".into(),
+            },
+        });
+        assert!(install_("dice", None).is_err());
+        assert!(
+            plugins.prepared().is_none(),
+            "the prepared package was used"
+        );
+        let listed = t.block_on(plugins.call(overview)).expect("overview");
+        assert!(listed.plugins.is_empty());
+        assert!(!listed.no_plugins);
+
+        *plugins.index() = Some(listing(
+            "dice",
+            serde_json::json!([version("2.0.0", serde_json::json!({"min_mumcord": "99.0"}))]),
+        ));
+        assert_eq!(code(install_("dice", None)), Some(ErrorCode::InvalidInput));
+        assert_eq!(
+            indexed_latest(plugins, "dice").err().map(|e| e.code),
+            Some(ErrorCode::InvalidInput)
+        );
+        *plugins.index() = Some(listing(
+            "dice",
+            serde_json::json!([version("1.0.0", serde_json::json!({"api": 99}))]),
+        ));
+        assert_eq!(code(install_("dice", None)), Some(ErrorCode::InvalidInput));
+        assert_eq!(
+            indexed_latest(plugins, "dice").err().map(|e| e.code),
+            Some(ErrorCode::InvalidInput)
+        );
+    }
+
+    #[test]
+    fn store_images_are_served_from_the_cache_and_only_for_listed_plugins() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let plugins = &fx.plugins;
+        let image = |image| t.block_on(index_image(plugins, &t.engine(), "dice".into(), image));
+        assert_eq!(
+            image(PluginIndexImage::Icon).err().map(|e| e.code),
+            Some(ErrorCode::NotFound)
+        );
+        *plugins.index() = Some(listing(
+            "dice",
+            serde_json::json!([version("1.0.0", serde_json::json!({}))]),
+        ));
+        assert_eq!(
+            image(PluginIndexImage::Icon).err().map(|e| e.code),
+            Some(ErrorCode::NotFound),
+            "no icon"
+        );
+        plugins.cache_image("https://example.org/a.png", "data:image/png;base64,AA==");
+        assert_eq!(
+            image(PluginIndexImage::Screenshot { index: 0 }).expect("cached"),
+            "data:image/png;base64,AA=="
+        );
+    }
+
+    #[test]
+    fn plugin_settings_round_trip_through_the_commands() {
+        let t = TestApp::new();
+        let _fx = TestPlugins::new(&t.app, &t.engine());
+        let defaults = plugin_platform_settings(t.engine()).expect("settings");
+        assert!(!defaults.block_high_risk);
+        assert!(defaults.relay_data_enabled);
+        let wanted = PluginPlatformSettings {
+            block_high_risk: true,
+            relay_data_enabled: false,
+            sound_volume: 150,
+            sound_muted: true,
+        };
+        t.block_on(set_platform_settings(t.app.handle(), &t.engine(), wanted))
+            .expect("saved");
+        assert_eq!(
+            plugin_platform_settings(t.engine()).expect("settings"),
+            PluginPlatformSettings {
+                sound_volume: 100,
+                ..wanted
+            }
+        );
+        assert_eq!(plugin_sound_meter(t.engine()), 0.0);
+
+        assert_eq!(
+            plugin_side_panel_width(t.engine(), "poll".into()).expect("width"),
+            None
+        );
+        t.block_on(plugin_set_side_panel_width(t.engine(), "poll".into(), 24.0))
+            .expect("saved");
+        assert_eq!(
+            plugin_side_panel_width(t.engine(), "poll".into()).expect("width"),
+            Some(24.0)
+        );
+        assert!(!plugins_shared_supported(t.engine(), 1));
+    }
+
+    #[test]
+    fn unknown_plugins_have_empty_diagnostics_and_no_updates() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let service = Arc::clone(fx.plugins.service());
+        let mut service = service.lock().expect("service");
+        let d = diagnostics(&service, "ghost");
+        assert_eq!(
+            (d.restarts, d.messages_sent, d.cpu_time_ms),
+            (0.0, 0.0, 0.0)
+        );
+        assert!(d.log.is_empty());
+        assert!(!d.web_disabled);
+        assert_eq!(d.load_issue, None);
+        assert!(updates(&mut service).expect("updates").is_empty());
+    }
+
+    fn node(component: PluginComponent) -> PluginNode {
+        PluginNode {
+            component,
+            animation: None,
+            children: vec![],
+        }
+    }
+
+    #[test]
+    fn ui_actions_are_checked_before_they_reach_the_plugin() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let plugins = &fx.plugins;
+        plugins.trees().apply(
+            "poll",
+            &PluginUiChange::SetTree {
+                slot: PluginSlot::Settings,
+                nodes: vec![
+                    node(PluginComponent::Password {
+                        label: "Key".into(),
+                        secret: "api-key".into(),
+                        action: "save-key".into(),
+                        disabled: false,
+                        help: None,
+                        help_tone: None,
+                        error: None,
+                    }),
+                    node(PluginComponent::FilePicker {
+                        label: "File".into(),
+                        accept: Vec::new(),
+                        action: "pick".into(),
+                        disabled: false,
+                    }),
+                ],
+                server_id: None,
+            },
+        );
+        let act = |slot: Option<PluginSlot>, action: &str, value: PluginActionValue| {
+            t.block_on(ui_action(
+                plugins,
+                "poll".into(),
+                slot,
+                action.into(),
+                value,
+                Some(1),
+            ))
+            .expect_err("refused")
+            .message
+        };
+        let text = || PluginActionValue::Text {
+            value: "secret".into(),
+        };
+        assert_eq!(
+            act(Some(PluginSlot::Settings), "other", PluginActionValue::None),
+            "no such action on screen"
+        );
+        assert_eq!(
+            act(Some(PluginSlot::Settings), "save-key", text()),
+            "secrets are not available"
+        );
+        assert_eq!(
+            act(
+                Some(PluginSlot::Settings),
+                "save-key",
+                PluginActionValue::None
+            ),
+            "wrong value for this action"
+        );
+        assert_eq!(
+            act(
+                Some(PluginSlot::Settings),
+                "pick",
+                PluginActionValue::File { path: "/x".into() }
+            ),
+            "not permitted"
+        );
+        let not_running = "the plugin is not running or may not get this";
+        assert_eq!(act(None, "roll", PluginActionValue::None), not_running);
+        assert_eq!(
+            act(Some(PluginSlot::Stage), "roll", PluginActionValue::None),
+            "no such action on screen"
+        );
+    }
+
+    #[test]
+    fn closing_the_dialog_ends_it_on_the_host_even_if_the_plugin_is_gone() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let plugins = &fx.plugins;
+        let open = PluginUiChange::OpenDialog {
+            title: "Poll".into(),
+            subtitle: None,
+        };
+        plugins.trees().apply("poll", &open);
+        let send = |input| t.block_on(ui_event(plugins, "poll".into(), input));
+        assert!(send(PluginUiInput::DialogClosed).is_err(), "not running");
+        assert!(plugins.trees().snapshot().is_empty());
+
+        plugins.trees().apply("poll", &open);
+        assert!(
+            send(PluginUiInput::SurfaceClosed {
+                place: PluginWebviewPlace::Dialog
+            })
+            .is_err()
+        );
+        for input in [
+            PluginUiInput::ProfileCardOpened { session: 1 },
+            PluginUiInput::PanelVisibility {
+                visibility: PluginPanelVisibility::Inline,
+            },
+            PluginUiInput::UserMenuRequested { session: 1 },
+            PluginUiInput::WebviewMessage {
+                place: PluginWebviewPlace::SidePanel,
+                text: "hi".into(),
+            },
+            PluginUiInput::WebviewGesture {
+                place: PluginWebviewPlace::SidePanel,
+            },
+        ] {
+            assert_eq!(
+                send(input).err().map(|e| e.code),
+                Some(ErrorCode::InvalidInput)
+            );
+        }
+    }
+
+    #[test]
+    fn assets_are_only_images_inside_an_installed_plugins_assets() {
+        let t = TestApp::new();
+        let _fx = TestPlugins::new(&t.app, &t.engine());
+        let asset_ = |path: &str| {
+            t.block_on(asset(t.app.handle(), "poll".into(), path.into()))
+                .err()
+                .map(|e| e.code)
+        };
+        assert_eq!(asset_("assets/a.txt"), Some(ErrorCode::InvalidInput));
+        assert_eq!(asset_("../a.png"), Some(ErrorCode::InvalidInput));
+        assert_eq!(asset_("assets/icon.png"), Some(ErrorCode::NotFound));
     }
 }
