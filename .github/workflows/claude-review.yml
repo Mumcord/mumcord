@@ -1,7 +1,9 @@
 # Automatic code review of every pull request by Claude Sonnet 5.5.
-# Drafts and milestone merges are skipped; a maintainer starts a review there by adding the
-# label `claude-review` to the pull request (the label is removed again after the run, so it
-# works like a button and can be pressed again).
+# Drafts and syncs of main into a milestone branch are skipped; a maintainer starts a review
+# there by adding the label `claude-review` to the pull request (the label is removed again
+# after the run, so it works like a button and can be pressed again).
+# A release pull request (milestone/<version> into main) gets a release review: only what its
+# own pull requests did not cover (see scripts/ci/release-review-scope.sh), plus the CHANGELOG.
 # Posts inline comments on concrete problems and one summary comment; when it finds nothing to
 # fix it approves the pull request instead. It never pushes code and never merges.
 # Runs on the maintainer's Claude subscription, not on pay-per-use API credit: needs the
@@ -28,10 +30,11 @@ permissions:
 jobs:
   review:
     # Drafts are not ready for review. PRs from forks and from bots get no secrets, so the
-    # review could not run there anyway. Milestone merges (main synced into a milestone branch,
-    # or a milestone branch released into main) only move code that was already reviewed in its
-    # own pull request, so reviewing the whole merge again would cost a lot and find nothing new.
-    # The `claude-review` label overrides the draft and milestone rules: only people with triage
+    # review could not run there anyway. A sync of main into a milestone branch only moves code
+    # that was already reviewed on main. A release pull request is reviewed, but in release
+    # mode (see the scope step below), because reading its whole diff again would cost a lot
+    # and find nothing new.
+    # The `claude-review` label overrides the draft and sync rules: only people with triage
     # rights or more can add labels, so it is a maintainer-only switch.
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository
@@ -41,7 +44,6 @@ jobs:
         || (
           github.event.action != 'labeled'
           && !github.event.pull_request.draft
-          && !startsWith(github.head_ref, 'milestone/')
           && !startsWith(github.head_ref, 'chore/sync-main-into-milestone')
         )
       )
@@ -58,6 +60,22 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
+
+      # A release pull request merges dozens of pull requests that were reviewed one by one.
+      # List what none of those reviews covered, so the review reads only that.
+      - name: Work out what the release review has to read
+        id: scope
+        if: startsWith(github.head_ref, 'milestone/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: origin/${{ github.event.pull_request.base.ref }}
+          # The checkout is GitHub's merge of the pull request into its base; its first parent is
+          # the base, so the milestone's own history starts at the pull request's head.
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          file="$RUNNER_TEMP/release-review-scope.md"
+          scripts/ci/release-review-scope.sh "$BASE" "$HEAD_SHA" "${{ github.repository }}" > "$file"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
 
       # An approval only speaks for the commit it was given on. Take back Claude's earlier
       # approval before every run, so that a pull request never shows an approval for code
@@ -86,6 +104,8 @@ jobs:
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
             BASE BRANCH: ${{ github.event.pull_request.base.ref }}
+
+            ${{ steps.scope.outputs.file && format('RELEASE REVIEW: this pull request releases a milestone branch. Every pull request merged into it was reviewed on its own, so do NOT read the whole diff. Read {0} first: it lists what those reviews did not cover. Review exactly that, as described below for a normal review: the diffs it names, every commit pushed without a pull request, every merge''s conflict resolution, and every finding it lists as left open (check in the merged code whether it was fixed; if not, report it with an inline comment on the line in this pull request). Then check that CHANGELOG.md has an entry for every user-visible change of the merged pull requests (`git log --first-parent --format=%s origin/{1}..{2}` lists them; read a pull request''s title and description with `gh pr view`). Ignore the size of the diff; reading the listed parts is a complete review. Approve when the listed parts and the CHANGELOG leave nothing to fix.', steps.scope.outputs.file, github.event.pull_request.base.ref, github.event.pull_request.head.sha) || '' }}
 
             Review this pull request. The PR branch is checked out in the working directory.
             Read CLAUDE.md first: its coding rules (real-time audio thread, protocol/audio/UI
