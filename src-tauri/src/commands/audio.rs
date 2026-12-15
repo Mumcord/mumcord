@@ -292,3 +292,111 @@ impl From<EnginePhase> for MicTestPhase {
 pub struct MicTestPhaseChanged {
     pub phase: MicTestPhase,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::TestApp;
+
+    fn device(id: &str, is_default: bool) -> AudioDeviceView {
+        AudioDeviceView {
+            id: id.into(),
+            name: format!("{id} name"),
+            is_default,
+        }
+    }
+
+    #[test]
+    fn device_lists_keep_inputs_and_outputs_apart() {
+        let devices = AudioDevices::from(AudioDeviceList {
+            inputs: vec![device("mic", true)],
+            outputs: vec![device("speakers", false), device("headset", true)],
+        });
+        assert_eq!(
+            devices.inputs,
+            [AudioDevice {
+                id: "mic".into(),
+                name: "mic name".into(),
+                is_default: true,
+            }]
+        );
+        let outputs: Vec<(&str, bool)> = devices
+            .outputs
+            .iter()
+            .map(|d| (d.id.as_str(), d.is_default))
+            .collect();
+        assert_eq!(outputs, [("speakers", false), ("headset", true)]);
+    }
+
+    #[test]
+    fn echo_reference_states_carry_their_reason() {
+        use SystemEchoReferenceReason as R;
+        use SystemEchoReferenceState as S;
+        for (engine, state) in [
+            (EngineEchoStatus::Off, S::Off),
+            (EngineEchoStatus::Active, S::Active),
+            (EngineEchoStatus::Fallback, S::Fallback),
+            (EngineEchoStatus::PermissionNeeded, S::PermissionNeeded),
+        ] {
+            assert_eq!(
+                SystemEchoReferenceStatus::from(engine),
+                SystemEchoReferenceStatus {
+                    state,
+                    reason: None
+                }
+            );
+        }
+        for (engine, reason) in [
+            (EngineEchoUnavailable::NoPipewire, R::NoPipewire),
+            (EngineEchoUnavailable::OsTooOld, R::OsTooOld),
+            (
+                EngineEchoUnavailable::UnsupportedPlatform,
+                R::UnsupportedPlatform,
+            ),
+            (EngineEchoUnavailable::LowLatency, R::LowLatency),
+            (
+                EngineEchoUnavailable::EchoCancellationOff,
+                R::EchoCancellationOff,
+            ),
+        ] {
+            assert_eq!(
+                SystemEchoReferenceStatus::from(EngineEchoStatus::Unavailable(engine)),
+                SystemEchoReferenceStatus {
+                    state: S::Unavailable,
+                    reason: Some(reason)
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn mic_test_choices_and_phases_map_one_to_one() {
+        let devices = EngineMicTestDevices::from(MicTestDevices {
+            input_device: Some("mic".into()),
+            output_device: None,
+        });
+        assert_eq!(devices.input.as_deref(), Some("mic"));
+        assert_eq!(devices.output, None);
+        for (engine, phase) in [
+            (EnginePhase::Recording, MicTestPhase::Recording),
+            (EnginePhase::Playing, MicTestPhase::Playing),
+            (EnginePhase::Done, MicTestPhase::Done),
+            (EnginePhase::Failed, MicTestPhase::Failed),
+        ] {
+            assert_eq!(MicTestPhase::from(engine), phase);
+        }
+    }
+
+    #[test]
+    fn without_a_connection_there_is_no_bitrate_limit_and_no_echo_reference() {
+        let t = TestApp::new();
+        assert_eq!(bitrate_max(t.engine()), Ok(None));
+        let status = t
+            .block_on(system_echo_reference_status(t.engine()))
+            .expect("status");
+        assert_ne!(status.state, SystemEchoReferenceState::Active);
+        // Stopping a test that never ran is harmless.
+        assert_eq!(mic_test_stop(t.engine()), Ok(()));
+        assert_eq!(system_echo_reference_open_permission_settings(), Ok(()));
+    }
+}
