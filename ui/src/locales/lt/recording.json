@@ -5,7 +5,7 @@
     "startWithKey": "Pradėti įrašymą ({{key}})"
   },
   "menu": {
-    "start": "Pradėti įrašymą…",
+    "start": "Pradėti įrašymą",
     "startHint": "Bendras failas arba po failą kiekvienam asmeniui",
     "stop": "Sustabdyti įrašymą"
   },
@@ -47,7 +47,7 @@
   },
   "folder": {
     "label": "Aplankas",
-    "browse": "Naršyti…",
+    "browse": "Naršyti",
     "choose": "Pasirink įrašų aplanką",
     "useDefault": "Naudoti numatytąjį aplanką"
   },

@@ -136,7 +136,7 @@ describe("MumblePluginsGroup", () => {
     expect(screen.getByRole("switch", { name: /^Allow Mumble plugins/ })).not.toBeChecked();
     expect(screen.getByText("Mumble plugins are turned off.")).toBeInTheDocument();
     expect(await screen.findByText("No Mumble plugins installed.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Install from file…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Install from file" })).toBeDisabled();
     expect(screen.getByText("or drop a .mumble_plugin file here")).toBeInTheDocument();
   });
 
@@ -183,7 +183,7 @@ describe("MumblePluginsGroup", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("switch", { name: /^Allow Mumble plugins/ })).toBeChecked();
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Install from file…" })).toBeEnabled();
+      expect(screen.getByRole("button", { name: "Install from file" })).toBeEnabled();
     });
     expect(screen.queryByText("Mumble plugins are turned off.")).not.toBeInTheDocument();
     expect(await pluginSwitch("AFK mover")).toBeEnabled();
@@ -204,7 +204,7 @@ describe("MumblePluginsGroup", () => {
     const install = vi.spyOn(api, "mumblePluginsInstall");
     await renderGroup();
     await screen.findByText("No Mumble plugins installed.");
-    const opener = screen.getByRole("button", { name: "Install from file…" });
+    const opener = screen.getByRole("button", { name: "Install from file" });
     opener.focus();
     fireEvent.click(opener);
     const dialog = await screen.findByRole("dialog", {
@@ -260,7 +260,7 @@ describe("MumblePluginsGroup", () => {
       replaces: null,
     });
     await renderGroup();
-    fireEvent.click(await screen.findByRole("button", { name: "Install from file…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Install from file" }));
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toHaveTextContent("It can additionally ask for: none.");
     expect(within(dialog).queryByText("Version")).not.toBeInTheDocument();
@@ -270,14 +270,14 @@ describe("MumblePluginsGroup", () => {
     const cancel = vi.spyOn(api, "mumblePluginsCancel");
     const install = vi.spyOn(api, "mumblePluginsInstall");
     await renderGroup();
-    fireEvent.click(await screen.findByRole("button", { name: "Install from file…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Install from file" }));
     fireEvent.click(
       within(await screen.findByRole("dialog")).getByRole("button", { name: "Cancel" }),
     );
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(cancel).toHaveBeenCalledWith("mock-candidate-1");
 
-    fireEvent.click(screen.getByRole("button", { name: "Install from file…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Install from file" }));
     fireEvent.keyDown(await screen.findByRole("dialog"), { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(cancel).toHaveBeenLastCalledWith("mock-candidate-2");
@@ -287,7 +287,7 @@ describe("MumblePluginsGroup", () => {
 
   it("shows a failed install inside the open dialog", async () => {
     await renderGroup();
-    fireEvent.click(await screen.findByRole("button", { name: "Install from file…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Install from file" }));
     const dialog = await screen.findByRole("dialog");
     api.mock.failNext("mumblePluginsInstall", "mumblePlugin", "io");
     fireEvent.click(within(dialog).getByRole("checkbox"));
@@ -301,7 +301,7 @@ describe("MumblePluginsGroup", () => {
   it("does nothing when the file picker is closed without a file", async () => {
     vi.spyOn(api, "mumblePluginsPick").mockResolvedValue(null);
     await renderGroup();
-    fireEvent.click(await screen.findByRole("button", { name: "Install from file…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Install from file" }));
     await act(async () => {
       await Promise.resolve();
     });
@@ -468,7 +468,7 @@ describe("MumblePluginsGroup", () => {
       replaces: null,
     });
     await renderGroup();
-    fireEvent.click(await screen.findByRole("button", { name: "Install from file…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Install from file" }));
     const dialog = await screen.findByRole("dialog", {
       name: `Install the Mumble plugin "${name}"?`,
     });
@@ -513,7 +513,7 @@ describe("MumblePluginsGroup", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "The Mumble plugins could not be listed.",
     );
-    expect(screen.getByRole("button", { name: "Install from file…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Install from file" })).toBeDisabled();
   });
 
   it("removes a plugin", async () => {
@@ -809,7 +809,7 @@ describe("MumblePluginsGroup", () => {
   it("asks a fresh install nothing about keeping switches", async () => {
     const install = vi.spyOn(api, "mumblePluginsInstall");
     await renderGroup();
-    fireEvent.click(await screen.findByRole("button", { name: "Install from file…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Install from file" }));
     const dialog = await screen.findByRole("dialog");
     expect(
       within(dialog).queryByRole("checkbox", { name: en.mumblePlugins.consent.keepSettings }),
@@ -832,7 +832,7 @@ describe("MumblePluginsGroup", () => {
         "Mumcord was started with --no-mumble-plugins. No Mumble plugin is started in this run, and none can be installed or turned on.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Install from file…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Install from file" })).toBeDisabled();
     expect(await pluginSwitch("AFK mover")).toBeDisabled();
     expect((await row("AFK mover")).getByText("Off")).toBeInTheDocument();
     expect(screen.queryByText("Mumble plugins are turned off.")).not.toBeInTheDocument();

@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Deze server gebruikt {{name}}",
     "noReason": "Voorgesteld door de server",
-    "install": "Installeren…",
+    "install": "Installeren",
     "installLabel": "{{name}} installeren",
     "addRepositoryLabel": "Repository voor {{name}} toevoegen",
     "details": "Details bekijken",

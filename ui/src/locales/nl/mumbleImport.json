@@ -86,7 +86,7 @@
   "settings": {
     "title": "Importeren uit Mumble",
     "hint": "Kopieer serverfavorieten, opgeslagen wachtwoorden, je certificaat en audio-instellingen uit de officiële Mumble-client.",
-    "button": "Importeren uit Mumble…",
+    "button": "Importeren uit Mumble",
     "searching": "Zoeken naar Mumble…",
     "notFound": "De officiële Mumble-client is niet gevonden op deze computer.",
     "breadcrumb": "Instellingen · Servers · Importeren uit Mumble"

@@ -58,8 +58,8 @@
       "jam": "⚡ ジャム（低遅延）",
       "custom": "カスタム"
     },
-    "audioEdit": "編集…",
-    "audioSet": "設定…",
+    "audioEdit": "編集",
+    "audioSet": "設定",
     "cleared": "最後に履歴を消去した日時",
     "never": "なし",
     "copyLink": "リンクをコピー",

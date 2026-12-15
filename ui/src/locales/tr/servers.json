@@ -212,7 +212,7 @@
     "addressHint": "Örneğin mumble.example.org veya mumble.example.org:64738.",
     "connect": "Ekle ve bağlan",
     "pasteLink": "mumble:// bağlantısı yapıştır",
-    "moreOptions": "Diğer seçenekler…",
+    "moreOptions": "Diğer seçenekler",
     "noLinkInClipboard": "Panoda mumble:// bağlantısı yok. Adresi yukarıya yapıştır veya yaz.",
     "pasteManually": "Mumcord panoyu okuyamadı. Yukarıdaki alana tıkla ve Ctrl+V'ye bas.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Varsayılanı kullan ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Kimliği değiştirmek bu sunucuya yeniden bağlanır. Buradaki kayıtlı ad ve yetkiler seçtiğin kimliğe aittir.",
-    "manage": "Kimlikleri yönet…",
+    "manage": "Kimlikleri yönet",
     "title": "Kimlik: {{server}}",
     "intro": "Mumcord'un buraya bağlanırken kullanacağı kimliği seç. \"Varsayılanı kullan\" varsayılan kimliği izler.",
     "save": "Kaydet",

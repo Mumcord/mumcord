@@ -212,7 +212,7 @@
     "addressHint": "Til dæmis mumble.example.org eða mumble.example.org:64738.",
     "connect": "Bæta við og tengjast",
     "pasteLink": "Líma mumble://-tengil",
-    "moreOptions": "Fleiri valkostir…",
+    "moreOptions": "Fleiri valkostir",
     "noLinkInClipboard": "Klippispjaldið inniheldur ekki mumble://-tengil. Límdu eða sláðu inn vistfangið hér að ofan.",
     "pasteManually": "Mumcord gat ekki lesið klippispjaldið. Smelltu á reitinn hér að ofan og ýttu á Ctrl+V.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Nota sjálfgefið ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Þegar skipt er um auðkenni tengist þessi netþjónn aftur. Skráða nafnið og heimildirnar hér tilheyra auðkenninu sem þú velur.",
-    "manage": "Sýsla með auðkenni…",
+    "manage": "Sýsla með auðkenni",
     "title": "Auðkenni fyrir {{server}}",
     "intro": "Veldu auðkennið sem Mumcord notar til að tengjast hér. „Nota sjálfgefið“ fylgir sjálfgefna auðkenninu.",
     "save": "Vista",

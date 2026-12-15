@@ -67,7 +67,7 @@
     "status": "Ping {{latency}}, loss {{loss}}",
     "lowLatency": "Low-latency mode",
     "lowLatencyHint": "For playing music together in real time. Push-to-talk works best.",
-    "voiceSettings": "Voice settings…",
+    "voiceSettings": "Voice settings",
     "applies": "Applies at once, saved like Settings → Audio",
     "keys": "Esc closes · ↑↓ moves · ← → adjusts",
     "bandwidthLabel": "Estimated bandwidth",

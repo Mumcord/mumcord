@@ -59,7 +59,7 @@ function SuggestionActions({ item, notice }: { item: PluginItem; notice: Suggest
         </>
       ) : (
         // A third-party plugin cannot be installed before its repository is known (FR-6.78), so
-        // "Install…" leads to the Add repository dialog.
+        // "Install" leads to the Add repository dialog.
         <button
           type="button"
           className="button button--primary centre-entry__action"

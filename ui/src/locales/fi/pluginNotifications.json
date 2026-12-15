@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Tämä palvelin käyttää: {{name}}",
     "noReason": "Palvelimen ehdottama",
-    "install": "Asenna…",
+    "install": "Asenna",
     "installLabel": "Asenna {{name}}",
     "addRepositoryLabel": "Lisää arkisto: {{name}}",
     "details": "Näytä tiedot",

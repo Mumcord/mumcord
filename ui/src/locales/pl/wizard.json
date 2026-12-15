@@ -67,7 +67,7 @@
     "import": "Zaimportuj istniejącą tożsamość",
     "name": "Domyślna nazwa wyświetlana",
     "nameHint": "Używana na serwerach, które jeszcze cię nie znają. Możesz ją zmienić dla każdego serwera.",
-    "chooseFile": "Wybierz plik…",
+    "chooseFile": "Wybierz plik",
     "noFile": "Nie wybrano pliku",
     "chosenFile": "Wybrany plik: {{file}}",
     "password": "Hasło do pliku",

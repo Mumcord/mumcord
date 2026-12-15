@@ -212,7 +212,7 @@
     "addressHint": "Näiteks mumble.example.org või mumble.example.org:64738.",
     "connect": "Lisa ja ühendu",
     "pasteLink": "Kleebi mumble:// link",
-    "moreOptions": "Veel valikuid…",
+    "moreOptions": "Veel valikuid",
     "noLinkInClipboard": "Lõikelaual pole mumble:// linki. Kleebi või kirjuta aadress ülalolevale väljale.",
     "pasteManually": "Mumcord ei saanud lõikelauda lugeda. Klõpsa ülalolevat välja ja vajuta Ctrl+V.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Kasuta vaikimisi ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Identiteedi muutmine ühendab selle serveri uuesti. Registreeritud nimi ja õigused siin kuuluvad valitud identiteedile.",
-    "manage": "Halda identiteete…",
+    "manage": "Halda identiteete",
     "title": "Serveri {{server}} identiteet",
     "intro": "Vali, millist identiteeti Mumcord siin ühenduse loomiseks kasutab. „Kasuta vaikimisi“ järgib vaikimisi identiteeti.",
     "save": "Salvesta",

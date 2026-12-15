@@ -212,7 +212,7 @@
     "addressHint": "Pereżempju mumble.example.org jew mumble.example.org:64738.",
     "connect": "Żid u kkonnettja",
     "pasteLink": "Waħħal link mumble://",
-    "moreOptions": "Aktar għażliet…",
+    "moreOptions": "Aktar għażliet",
     "noLinkInClipboard": "Il-clipboard m'għandux link mumble://. Waħħal jew ikteb l-indirizz hawn fuq.",
     "pasteManually": "Mumcord ma setax jaqra l-clipboard. Ikklikkja l-qasam hawn fuq u agħfas Ctrl+V.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Uża d-default ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Il-bidla tal-identità tikkonnettja mill-ġdid lil dan is-server. L-isem irreġistrat u l-permessi hawn jappartjenu lill-identità li tagħżel.",
-    "manage": "Immaniġġja l-identitajiet…",
+    "manage": "Immaniġġja l-identitajiet",
     "title": "Identità għal {{server}}",
     "intro": "Agħżel liema identità juża Mumcord biex jikkonnettja hawn. “Uża d-default” isegwi l-identità default.",
     "save": "Issejvja",

@@ -1,6 +1,6 @@
 {
   "hint": "Charge un dossier de plugin non empaqueté pour le tester. Les plugins de développeur ne sont pas signés, jamais officiels, et ne peuvent obtenir ni net.http, ni secrets, ni ui.webview. Ils sont déchargés quand le mode développeur est désactivé.",
-  "load": "Charger un dossier de plugin…",
+  "load": "Charger un dossier de plugin",
   "pickFolder": "Choisir le dossier du plugin",
   "empty": "Aucun plugin de développeur n’est chargé.",
   "listLabel": "Plugins de développeur",

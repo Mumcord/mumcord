@@ -5,7 +5,7 @@
     "startWithKey": "Avvia registrazione ({{key}})"
   },
   "menu": {
-    "start": "Avvia registrazione…",
+    "start": "Avvia registrazione",
     "startHint": "File mixato o un file per persona",
     "stop": "Ferma registrazione"
   },
@@ -47,7 +47,7 @@
   },
   "folder": {
     "label": "Cartella",
-    "browse": "Sfoglia…",
+    "browse": "Sfoglia",
     "choose": "Scegli la cartella delle registrazioni",
     "useDefault": "Usa la cartella predefinita"
   },

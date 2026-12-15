@@ -212,7 +212,7 @@
     "addressHint": "Par exemple mumble.example.org ou mumble.example.org:64738.",
     "connect": "Ajouter et se connecter",
     "pasteLink": "Coller un lien mumble://",
-    "moreOptions": "Plus d’options…",
+    "moreOptions": "Plus d’options",
     "noLinkInClipboard": "Le presse-papiers ne contient pas de lien mumble://. Colle ou saisis l’adresse ci-dessus.",
     "pasteManually": "Mumcord n’a pas pu lire le presse-papiers. Clique dans le champ ci-dessus et appuie sur Ctrl+V.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Utiliser celle par défaut ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Changer d’identité reconnecte ce serveur. Le nom enregistré et les permissions ici appartiennent à l’identité choisie.",
-    "manage": "Gérer les identités…",
+    "manage": "Gérer les identités",
     "title": "Identité pour {{server}}",
     "intro": "Choisis l’identité que Mumcord utilise pour se connecter ici. « Utiliser celle par défaut » suit l’identité par défaut.",
     "save": "Enregistrer",

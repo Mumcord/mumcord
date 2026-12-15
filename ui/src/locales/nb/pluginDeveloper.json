@@ -1,6 +1,6 @@
 {
   "hint": "Last inn en upakket tilleggsmappe for å teste den. Utviklertillegg er ikke signert, er aldri offisielle og kan ikke få net.http, secrets eller ui.webview. De lastes ut når utviklermodus slås av.",
-  "load": "Last inn tilleggsmappe …",
+  "load": "Last inn tilleggsmappe",
   "pickFolder": "Velg tilleggsmappen",
   "empty": "Ingen utviklertillegg er lastet inn.",
   "listLabel": "Utviklertillegg",

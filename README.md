@@ -202,7 +202,7 @@ Limits: it needs echo cancellation and does not work in low-latency mode. Only s
   <img src="assets/brand/readme/phone-dark.webp" alt="Mumcord Mobile on your phone: the same engine and the same Mumble servers, bring your identity over with a QR code. Shows the desktop's Send to your phone codes on a monitor and the phone app in a voice channel." width="100%" />
 </picture>
 
-[Mumcord Mobile](https://github.com/Mumcord/mumcord-mobile) is the app for Android and iOS, on the same engine and with the same standard Mumble servers. Bring your identity and servers over from the desktop with _Account & Identity → Send to your phone…_ (Mumcord 0.10.0 or newer).
+[Mumcord Mobile](https://github.com/Mumcord/mumcord-mobile) is the app for Android and iOS, on the same engine and with the same standard Mumble servers. Bring your identity and servers over from the desktop with _Account & Identity → Send to your phone_ (Mumcord 0.10.0 or newer).
 
 | Phone                                 | Get it                                                                                                                                                         |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |

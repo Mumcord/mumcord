@@ -36,7 +36,7 @@
   "panel": {
     "open": "密語或呼喊",
     "menu": "密語和呼喊對象",
-    "manage": "管理對象…",
+    "manage": "管理對象",
     "none": "暫時沒有對象",
     "indicatorWhisper": "正在密語 {{target}}",
     "indicatorShout": "正在向 {{target}} 呼喊",

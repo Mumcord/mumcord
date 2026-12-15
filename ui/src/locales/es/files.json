@@ -151,7 +151,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Guardar archivos en",
-    "change": "Cambiar…",
+    "change": "Cambiar",
     "relayNote": "Los archivos siempre pasan por el relé del servidor, así que nadie ve tu dirección IP. Los servidores sin relé no pueden compartir archivos. Nada se descarga sin tu clic y tu confirmación.",
     "encryptionNote": "Los archivos están cifrados de extremo a extremo y se comprueban tras la descarga."
   }

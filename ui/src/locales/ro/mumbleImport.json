@@ -94,7 +94,7 @@
   "settings": {
     "title": "Importă din Mumble",
     "hint": "Copiază serverele favorite, parolele salvate, certificatul și setările audio din clientul oficial Mumble.",
-    "button": "Importă din Mumble…",
+    "button": "Importă din Mumble",
     "searching": "Se caută Mumble…",
     "notFound": "Clientul oficial Mumble nu a fost găsit pe acest computer.",
     "breadcrumb": "Setări · Servere · Importă din Mumble"

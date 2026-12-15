@@ -67,7 +67,7 @@
     "import": "Mevcut bir kimliği içe aktar",
     "name": "Varsayılan görünen ad",
     "nameHint": "Seni henüz tanımayan sunucularda kullanılır. Sunucu başına değiştirebilirsin.",
-    "chooseFile": "Dosya seç…",
+    "chooseFile": "Dosya seç",
     "noFile": "Dosya seçilmedi",
     "chosenFile": "Seçilen dosya: {{file}}",
     "password": "Dosya parolası",

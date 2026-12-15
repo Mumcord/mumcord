@@ -67,7 +67,7 @@
     "import": "Tuo olemassa oleva identiteetti",
     "name": "Oletusnäyttönimi",
     "nameHint": "Käytetään palvelimilla, jotka eivät vielä tunne sinua. Voit muuttaa sitä palvelinkohtaisesti.",
-    "chooseFile": "Valitse tiedosto…",
+    "chooseFile": "Valitse tiedosto",
     "noFile": "Tiedostoa ei ole valittu",
     "chosenFile": "Valittu tiedosto: {{file}}",
     "password": "Tiedoston salasana",

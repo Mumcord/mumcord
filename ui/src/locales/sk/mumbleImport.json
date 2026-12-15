@@ -102,7 +102,7 @@
   "settings": {
     "title": "Import z Mumble",
     "hint": "Skopíruj obľúbené servery, uložené heslá, svoj certifikát a nastavenia zvuku z oficiálneho klienta Mumble.",
-    "button": "Importovať z Mumble…",
+    "button": "Importovať z Mumble",
     "searching": "Hľadá sa Mumble…",
     "notFound": "Oficiálny klient Mumble sa na tomto počítači nenašiel.",
     "breadcrumb": "Nastavenia · Servery · Import z Mumble"

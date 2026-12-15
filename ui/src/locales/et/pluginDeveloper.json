@@ -1,6 +1,6 @@
 {
   "hint": "Testimiseks laadi lahtipakitud plugina kaust. Arendaja pluginad pole allkirjastatud, ei ole kunagi ametlikud ega saa õigusi net.http, secrets ega ui.webview. Need eemaldatakse, kui arendajarežiim välja lülitatakse.",
-  "load": "Laadi plugina kaust…",
+  "load": "Laadi plugina kaust",
   "pickFolder": "Vali plugina kaust",
   "empty": "Ühtegi arendaja pluginat pole laaditud.",
   "listLabel": "Arendaja pluginad",

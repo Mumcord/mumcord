@@ -102,7 +102,7 @@
   "settings": {
     "title": "Importuoti iš Mumble",
     "hint": "Nukopijuok mėgstamiausius serverius, išsaugotus slaptažodžius, savo sertifikatą ir garso nustatymus iš oficialios programos Mumble.",
-    "button": "Importuoti iš Mumble…",
+    "button": "Importuoti iš Mumble",
     "searching": "Ieškoma Mumble…",
     "notFound": "Oficiali programa Mumble šiame kompiuteryje nerasta.",
     "breadcrumb": "Nustatymai · Serveriai · Importuoti iš Mumble"

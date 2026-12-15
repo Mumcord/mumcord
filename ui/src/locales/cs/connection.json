@@ -69,7 +69,7 @@
     "status": "Ping {{latency}}, ztráty {{loss}}",
     "lowLatency": "Režim nízké latence",
     "lowLatencyHint": "Pro společné hraní hudby v reálném čase. Nejlépe funguje s Push-to-talk.",
-    "voiceSettings": "Nastavení hlasu…",
+    "voiceSettings": "Nastavení hlasu",
     "applies": "Platí ihned, ukládá se jako v Nastavení → Zvuk",
     "keys": "Esc zavře · ↑↓ přesouvá · ← → upravuje",
     "bandwidthLabel": "Odhadovaná šířka pásma",

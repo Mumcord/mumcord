@@ -36,7 +36,7 @@
   "panel": {
     "open": "Hvisk eller rop",
     "menu": "Mål for hvisking og roping",
-    "manage": "Administrer mål …",
+    "manage": "Administrer mål",
     "none": "Ingen mål ennå",
     "indicatorWhisper": "Hvisker til {{target}}",
     "indicatorShout": "Roper til {{target}}",

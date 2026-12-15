@@ -621,7 +621,7 @@ pub async fn mumble_plugins_list(
     })
 }
 
-/// Opens the system file picker for "Install from file…" (FR-19.6) and inspects the chosen
+/// Opens the system file picker for "Install from file" (FR-19.6) and inspects the chosen
 /// `.mumble_plugin` bundle or library without running it; `null` when the user cancelled.
 /// `title` and `filter_name` are the dialog's translated texts. Fails with `notAllowed` or
 /// `disabledForRun` before any dialog opens, else as `mumble_plugins_inspect`.

@@ -448,7 +448,7 @@ describe("SettingsScreen", () => {
     const groups = [...document.querySelectorAll(".settings-group")];
     expect(groups.at(-1)).toBe(mumble.closest(".settings-group"));
     expect(screen.getByRole("switch", { name: /^Allow Mumble plugins/ })).not.toBeChecked();
-    expect(screen.getByRole("button", { name: "Install from file…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Install from file" })).toBeDisabled();
   });
 
   it("saves the Mumble plugins switch only after the warning is confirmed (AC-19.2)", async () => {
@@ -460,7 +460,7 @@ describe("SettingsScreen", () => {
       expect((await api.settingsGet()).mumblePluginsAllowed).toBe(true);
     });
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Install from file…" })).toBeEnabled();
+      expect(screen.getByRole("button", { name: "Install from file" })).toBeEnabled();
     });
   });
 
@@ -1228,7 +1228,7 @@ describe("Chat & history section", () => {
     const clear = vi.spyOn(api, "historyClear");
     await openSection("Servers");
     const opener = await screen.findByRole("button", {
-      name: "Clear history of Local test server…",
+      name: "Clear history of Local test server",
     });
     opener.focus();
     fireEvent.click(opener);
@@ -1250,7 +1250,7 @@ describe("Chat & history section", () => {
     document.addEventListener("keydown", onDocumentKey);
     const clear = vi.spyOn(api, "historyClear");
     await openSection("Chat & Notifications");
-    fireEvent.click(screen.getByRole("button", { name: "Clear all history…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear all history" }));
     const dialog = screen.getByRole("dialog", { name: "Clear history?" });
     expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
     fireEvent.keyDown(dialog, { key: "Escape" });
@@ -1259,7 +1259,7 @@ describe("Chat & history section", () => {
     expect(clear).not.toHaveBeenCalled();
     document.removeEventListener("keydown", onDocumentKey);
 
-    fireEvent.click(screen.getByRole("button", { name: "Clear all history…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear all history" }));
     fireEvent.click(screen.getByRole("button", { name: "Clear history" }));
     await waitFor(() => {
       expect(clear).toHaveBeenCalledWith({ kind: "all" });
@@ -1276,7 +1276,7 @@ describe("Identity section", () => {
     const clear = screen.getByRole("button", { name: "Clear" });
     expect(clear).toBeDisabled();
 
-    fireEvent.click(screen.getByRole("button", { name: "Choose…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Choose" }));
     expect(await screen.findByRole("img", { name: "Default avatar preview" })).toBeInTheDocument();
     expect(setDefault).toHaveBeenCalledWith("/home/me/me.png");
 
@@ -1296,7 +1296,7 @@ describe("Identity section", () => {
     openPath.mockResolvedValue("/home/me/notes.txt");
     api.mock.failNext("defaultAvatarSet", "invalidInput", "not an image");
     await openSection("Account & Identity");
-    fireEvent.click(await screen.findByRole("button", { name: "Choose…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Choose" }));
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(screen.queryByRole("img", { name: "Default avatar preview" })).not.toBeInTheDocument();
   });
@@ -1393,12 +1393,12 @@ describe("Identity section", () => {
     openPath.mockResolvedValue("/home/me/Old.p12");
     const importIdentity = vi.spyOn(api, "identityImport");
     await openSection("Account & Identity");
-    fireEvent.click(await screen.findByRole("button", { name: "Import…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Import" }));
     const dialog = await screen.findByRole("dialog", { name: "Import identity" });
     // AC-3.3: the label field suggests the file name, and an untouched label keeps the
     // certificate's common name, which is what the list shows.
     expect(within(dialog).getByLabelText("Label")).toHaveValue("Old");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Import…" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Import" }));
     await waitFor(() => {
       expect(importIdentity).toHaveBeenCalledWith("/home/me/Old.p12", null, null);
     });
@@ -1413,9 +1413,9 @@ describe("Identity section", () => {
     openPath.mockResolvedValue("/home/me/Old.p12");
     await openSection("Account & Identity");
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      fireEvent.click(await screen.findByRole("button", { name: "Import…" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Import" }));
       const dialog = await screen.findByRole("dialog", { name: "Import identity" });
-      fireEvent.click(within(dialog).getByRole("button", { name: "Import…" }));
+      fireEvent.click(within(dialog).getByRole("button", { name: "Import" }));
       if (attempt === 0) {
         await waitFor(() => {
           expect(within(dialog).queryByText(/already in your list/)).not.toBeInTheDocument();
@@ -1434,12 +1434,12 @@ describe("Identity section", () => {
     openPath.mockResolvedValue("/home/me/Old.p12");
     api.mock.failNext("identityImport", "invalidInput");
     await openSection("Account & Identity");
-    fireEvent.click(await screen.findByRole("button", { name: "Import…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Import" }));
     const dialog = await screen.findByRole("dialog", { name: "Import identity" });
     fireEvent.change(within(dialog).getByLabelText(/File password/), {
       target: { value: "wrong" },
     });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Import…" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Import" }));
     expect(await within(dialog).findByText(/password is not valid/)).toBeInTheDocument();
   });
 
@@ -1508,7 +1508,7 @@ describe("Diagnostics section", () => {
     await waitFor(() => {
       expect(update).toHaveBeenCalledWith(expect.objectContaining({ logLevel: "debug" }));
     });
-    fireEvent.click(screen.getByRole("button", { name: "Save diagnostic file…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save diagnostic file" }));
     await waitFor(() => {
       expect(save).toHaveBeenCalledWith(
         expect.objectContaining({ defaultName: "mumcord-diagnostics.txt", extensions: ["txt"] }),
@@ -1724,7 +1724,7 @@ describe("Send to your phone", () => {
   it("is offered in Account & Identity", async () => {
     renderScreen();
     await switchSection("Account & Identity");
-    expect(await screen.findByRole("button", { name: "Send to your phone…" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Send to your phone" })).toBeInTheDocument();
   });
 });
 

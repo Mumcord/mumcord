@@ -212,7 +212,7 @@
     "addressHint": "For eksempel mumble.example.org eller mumble.example.org:64738.",
     "connect": "Legg til og koble til",
     "pasteLink": "Lim inn en mumble://-lenke",
-    "moreOptions": "Flere alternativer …",
+    "moreOptions": "Flere alternativer",
     "noLinkInClipboard": "Utklippstavlen inneholder ingen mumble://-lenke. Lim inn eller skriv adressen ovenfor.",
     "pasteManually": "Mumcord kunne ikke lese utklippstavlen. Klikk i feltet ovenfor og trykk Ctrl+V.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Bruk standard ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Når du endrer identiteten, kobles denne serveren til på nytt. Det registrerte navnet og tillatelsene her hører til identiteten du velger.",
-    "manage": "Administrer identiteter …",
+    "manage": "Administrer identiteter",
     "title": "Identitet for {{server}}",
     "intro": "Velg identiteten Mumcord bruker for å koble til her. «Bruk standard» følger standardidentiteten.",
     "save": "Lagre",

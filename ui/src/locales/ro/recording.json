@@ -5,7 +5,7 @@
     "startWithKey": "Pornește înregistrarea ({{key}})"
   },
   "menu": {
-    "start": "Pornește înregistrarea…",
+    "start": "Pornește înregistrarea",
     "startHint": "Fișier mixat sau un fișier pentru fiecare persoană",
     "stop": "Oprește înregistrarea"
   },
@@ -47,7 +47,7 @@
   },
   "folder": {
     "label": "Folder",
-    "browse": "Răsfoiește…",
+    "browse": "Răsfoiește",
     "choose": "Alege folderul înregistrărilor",
     "useDefault": "Folosește folderul implicit"
   },

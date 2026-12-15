@@ -67,7 +67,7 @@
     "import": "Importēt esošu identitāti",
     "name": "Noklusējuma attēlotais vārds",
     "nameHint": "Tiek izmantots serveros, kas tevi vēl nepazīst. To var mainīt katram serverim.",
-    "chooseFile": "Izvēlēties failu…",
+    "chooseFile": "Izvēlēties failu",
     "noFile": "Fails nav izvēlēts",
     "chosenFile": "Izvēlētais fails: {{file}}",
     "password": "Faila parole",

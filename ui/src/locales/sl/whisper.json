@@ -36,7 +36,7 @@
   "panel": {
     "open": "Šepetaj ali kriči",
     "menu": "Cilji šepeta in krika",
-    "manage": "Upravljaj cilje…",
+    "manage": "Upravljaj cilje",
     "none": "Še ni ciljev",
     "indicatorWhisper": "Šepetaš: {{target}}",
     "indicatorShout": "Kričiš: {{target}}",

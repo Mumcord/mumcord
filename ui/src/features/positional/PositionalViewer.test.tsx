@@ -218,7 +218,7 @@ describe("PositionalViewer", () => {
     expect(within(dialog).getByText("Waiting for a game with Mumble Link")).toBeVisible();
     fireEvent.click(within(dialog).getByRole("button", { name: "Learn which games work" }));
     expect(openLink).toHaveBeenCalledWith(GAMES_WIKI_URL);
-    fireEvent.click(within(dialog).getByRole("button", { name: "Game plugins…" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Game plugins" }));
     expect(opened).toEqual(["gaming"]);
     expect(isPositionalViewerOpen()).toBe(false);
     vi.useRealTimers();

@@ -149,7 +149,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Vista skrár í",
-    "change": "Breyta…",
+    "change": "Breyta",
     "relayNote": "Skrár fara alltaf í gegnum endurvarpa netþjónsins, svo enginn sér IP-töluna þína. Netþjónar án endurvarpa geta ekki deilt skrám. Ekkert er sótt nema þú smellir og staðfestir.",
     "encryptionNote": "Skrár eru dulkóðaðar enda á milli og athugaðar eftir niðurhal."
   }

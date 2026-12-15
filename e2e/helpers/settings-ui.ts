@@ -28,7 +28,7 @@ export function settingsTab(group: SettingsGroup) {
   );
 }
 
-/** Opens Settings through Quick settings → "All settings…" (no-op when it is already open). */
+/** Opens Settings through Quick settings → "All settings" (no-op when it is already open). */
 export async function openAllSettings(): Promise<void> {
   if (await $(".settings__nav").isExisting()) return;
   const quick = $("button[aria-label='Quick settings']");

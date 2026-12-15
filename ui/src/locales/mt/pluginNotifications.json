@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Dan is-server juża {{name}}",
     "noReason": "Issuġġerit mis-server",
-    "install": "Installa…",
+    "install": "Installa",
     "installLabel": "Installa {{name}}",
     "addRepositoryLabel": "Żid ir-repożitorju għal {{name}}",
     "details": "Ara d-dettalji",

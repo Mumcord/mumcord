@@ -66,7 +66,7 @@
     "status": "Ping {{latency}}, ngabghach {{loss}}",
     "lowLatency": "mIm mach mIw",
     "lowLatencyHint": "DaH QoQ tay' chu'meH. Push-to-talk QaQqu'.",
-    "voiceSettings": "ghogh SeHlaw…",
+    "voiceSettings": "ghogh SeHlaw",
     "applies": "SIbI' lo'lu', SeHlaw → wab rur pollu'",
     "keys": "Esc SoQmoH · ↑↓ vIHmoH · ← → choH",
     "bandwidthLabel": "HeH luHoHlu'bogh",

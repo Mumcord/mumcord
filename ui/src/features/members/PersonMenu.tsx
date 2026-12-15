@@ -340,7 +340,7 @@ function PersonMenu({
         ]
       : [];
 
-  // "Register on server…" only for a guest, only while they are online, and only with the
+  // "Register on server" only for a guest, only while they are online, and only with the
   // Register right (FR-10.20, AC-10.15, issue #256). It acts at once, without a confirmation.
   // A person without a certificate is left out too: a standard server has nothing to bind the
   // account to, so the item could only ever be refused (FR-10.2).

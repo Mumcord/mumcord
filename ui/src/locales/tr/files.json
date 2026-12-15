@@ -149,7 +149,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Dosyaların kaydedileceği yer",
-    "change": "Değiştir…",
+    "change": "Değiştir",
     "relayNote": "Dosyalar her zaman sunucunun aktarıcısı üzerinden gider, bu yüzden kimse IP adresini görmez. Aktarıcısı olmayan sunucular dosya paylaşamaz. Sen tıklayıp onaylamadan hiçbir şey indirilmez.",
     "encryptionNote": "Dosyalar uçtan uca şifrelenir ve indirildikten sonra denetlenir."
   }

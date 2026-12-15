@@ -1,6 +1,6 @@
 {
   "hint": "Läs in en uppackad tilläggsmapp för att testa den. Utvecklartillägg är inte signerade, aldrig officiella och kan inte få net.http, secrets eller ui.webview. De tas bort när utvecklarläget stängs av.",
-  "load": "Läs in tilläggsmapp…",
+  "load": "Läs in tilläggsmapp",
   "pickFolder": "Välj tilläggsmappen",
   "empty": "Inget utvecklartillägg är inläst.",
   "listLabel": "Utvecklartillägg",

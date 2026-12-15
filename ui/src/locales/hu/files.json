@@ -149,7 +149,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Fájlok mentése ide",
-    "change": "Módosítás…",
+    "change": "Módosítás",
     "relayNote": "A fájlok mindig a szerver átjátszóján keresztül mennek, így senki sem látja az IP-címedet. Átjátszó nélküli szerverek nem tudnak fájlokat megosztani. Semmi sem töltődik le a te kattintásod és megerősítésed nélkül.",
     "encryptionNote": "A fájlok végpontok közti titkosítással mennek, és letöltés után ellenőrizzük őket."
   }

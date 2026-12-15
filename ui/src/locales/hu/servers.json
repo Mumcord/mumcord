@@ -212,7 +212,7 @@
     "addressHint": "Például mumble.example.org vagy mumble.example.org:64738.",
     "connect": "Hozzáadás és csatlakozás",
     "pasteLink": "mumble:// link beillesztése",
-    "moreOptions": "További lehetőségek…",
+    "moreOptions": "További lehetőségek",
     "noLinkInClipboard": "A vágólapon nincs mumble:// link. Illeszd be vagy írd be a címet fent.",
     "pasteManually": "A Mumcord nem tudta beolvasni a vágólapot. Kattints a fenti mezőbe, és nyomd meg a Ctrl+V-t.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Alapértelmezett használata ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Az identitás módosítása újracsatlakoztatja ezt a szervert. Az itt regisztrált név és jogosultságok a választott identitáshoz tartoznak.",
-    "manage": "Identitások kezelése…",
+    "manage": "Identitások kezelése",
     "title": "Identitás a(z) {{server}} szerverhez",
     "intro": "Válaszd ki, melyik identitást használja a Mumcord itt. Az „Alapértelmezett használata” az alapértelmezett identitást követi.",
     "save": "Mentés",

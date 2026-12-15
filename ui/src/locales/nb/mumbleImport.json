@@ -86,7 +86,7 @@
   "settings": {
     "title": "Importer fra Mumble",
     "hint": "Kopier favorittservere, lagrede passord, sertifikatet ditt og lydinnstillinger fra den offisielle Mumble-klienten.",
-    "button": "Importer fra Mumble …",
+    "button": "Importer fra Mumble",
     "searching": "Ser etter Mumble …",
     "notFound": "Den offisielle Mumble-klienten ble ikke funnet på denne datamaskinen.",
     "breadcrumb": "Innstillinger · Servere · Importer fra Mumble"

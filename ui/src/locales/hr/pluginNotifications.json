@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Ovaj poslužitelj koristi {{name}}",
     "noReason": "Predložio poslužitelj",
-    "install": "Instaliraj…",
+    "install": "Instaliraj",
     "installLabel": "Instaliraj {{name}}",
     "addRepositoryLabel": "Dodaj repozitorij za {{name}}",
     "details": "Prikaži pojedinosti",

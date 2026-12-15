@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Acest server folosește {{name}}",
     "noReason": "Sugerat de server",
-    "install": "Instalează…",
+    "install": "Instalează",
     "installLabel": "Instalează {{name}}",
     "addRepositoryLabel": "Adaugă depozit pentru {{name}}",
     "details": "Vezi detaliile",

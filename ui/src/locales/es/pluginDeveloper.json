@@ -1,6 +1,6 @@
 {
   "hint": "Carga una carpeta de plugin sin empaquetar para probarla. Los plugins de desarrollo no están firmados, nunca son oficiales y no pueden obtener net.http, secrets ni ui.webview. Se quitan al desactivar el modo de desarrollador.",
-  "load": "Cargar carpeta de plugin…",
+  "load": "Cargar carpeta de plugin",
   "pickFolder": "Elige la carpeta del plugin",
   "empty": "No hay ningún plugin de desarrollo cargado.",
   "listLabel": "Plugins de desarrollo",

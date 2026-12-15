@@ -212,7 +212,7 @@
     "addressHint": "Por exemplo mumble.example.org ou mumble.example.org:64738.",
     "connect": "Adicionar e ligar",
     "pasteLink": "Colar uma ligação mumble://",
-    "moreOptions": "Mais opções…",
+    "moreOptions": "Mais opções",
     "noLinkInClipboard": "A área de transferência não contém uma ligação mumble://. Cola ou escreve o endereço acima.",
     "pasteManually": "O Mumcord não conseguiu ler a área de transferência. Clica no campo acima e prime Ctrl+V.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Usar a predefinida ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Mudar a identidade volta a ligar este servidor. O nome registado e as permissões aqui pertencem à identidade que escolheres.",
-    "manage": "Gerir identidades…",
+    "manage": "Gerir identidades",
     "title": "Identidade para {{server}}",
     "intro": "Escolhe a identidade que o Mumcord usa para ligar aqui. «Usar a predefinida» segue a identidade predefinida.",
     "save": "Guardar",

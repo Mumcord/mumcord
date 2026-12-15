@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Dieser Server nutzt {{name}}",
     "noReason": "Vom Server vorgeschlagen",
-    "install": "Installieren…",
+    "install": "Installieren",
     "installLabel": "{{name}} installieren",
     "addRepositoryLabel": "Quelle für {{name}} hinzufügen",
     "details": "Details ansehen",

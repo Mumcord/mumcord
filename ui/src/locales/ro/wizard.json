@@ -67,7 +67,7 @@
     "import": "Importă o identitate existentă",
     "name": "Nume afișat implicit",
     "nameHint": "Folosit pe serverele care nu te cunosc încă. Îl poți schimba pentru fiecare server.",
-    "chooseFile": "Alege fișierul…",
+    "chooseFile": "Alege fișierul",
     "noFile": "Niciun fișier ales",
     "chosenFile": "Fișier ales: {{file}}",
     "password": "Parola fișierului",

@@ -457,7 +457,7 @@ describe("UserPanel", () => {
     const comment = vi.spyOn(api, "setOwnComment");
     files.pickImagePath.mockResolvedValue("/home/me/face.png");
     await openMenuItem("Edit profile");
-    fireEvent.click(await screen.findByRole("button", { name: "Choose picture…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Choose picture" }));
     await screen.findByText("Selected: face.png");
     const text = await editable();
     typeHtml(text, "a &lt; b<br>line");

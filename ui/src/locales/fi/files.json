@@ -149,7 +149,7 @@
     "size1gb": "1 Gt",
     "size2gb": "2 Gt",
     "saveTo": "Tallenna tiedostot kansioon",
-    "change": "Muuta…",
+    "change": "Muuta",
     "relayNote": "Tiedostot kulkevat aina palvelimen välityspalvelimen kautta, joten kukaan ei näe IP-osoitettasi. Palvelimilla, joilla ei ole välityspalvelinta, tiedostoja ei voi jakaa. Mitään ei ladata ilman napsautustasi ja vahvistustasi.",
     "encryptionNote": "Tiedostot on salattu päästä päähän ja ne tarkistetaan latauksen jälkeen."
   }

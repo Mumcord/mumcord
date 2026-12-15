@@ -5,7 +5,7 @@
     "startWithKey": "Ibda r-reġistrazzjoni ({{key}})"
   },
   "menu": {
-    "start": "Ibda r-reġistrazzjoni…",
+    "start": "Ibda r-reġistrazzjoni",
     "startHint": "Fajl imħallat jew fajl wieħed għal kull persuna",
     "stop": "Waqqaf ir-reġistrazzjoni"
   },
@@ -47,7 +47,7 @@
   },
   "folder": {
     "label": "Folder",
-    "browse": "Ibbrawża…",
+    "browse": "Ibbrawża",
     "choose": "Agħżel il-folder tar-reġistrazzjonijiet",
     "useDefault": "Uża l-folder default"
   },

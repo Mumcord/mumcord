@@ -36,7 +36,7 @@
   "panel": {
     "open": "Šeptat nebo volat",
     "menu": "Cíle šeptání a volání",
-    "manage": "Spravovat cíle…",
+    "manage": "Spravovat cíle",
     "none": "Zatím žádné cíle",
     "indicatorWhisper": "Šeptáš: {{target}}",
     "indicatorShout": "Voláš na: {{target}}",

@@ -5,7 +5,7 @@
     "startWithKey": "Felvétel indítása ({{key}})"
   },
   "menu": {
-    "start": "Felvétel indítása…",
+    "start": "Felvétel indítása",
     "startHint": "Kevert fájl vagy személyenként egy fájl",
     "stop": "Felvétel leállítása"
   },
@@ -47,7 +47,7 @@
   },
   "folder": {
     "label": "Mappa",
-    "browse": "Tallózás…",
+    "browse": "Tallózás",
     "choose": "Válaszd ki a felvételek mappáját",
     "useDefault": "Az alapértelmezett mappa használata"
   },

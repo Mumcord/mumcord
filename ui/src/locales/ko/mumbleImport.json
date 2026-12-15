@@ -78,7 +78,7 @@
   "settings": {
     "title": "Mumble에서 가져오기",
     "hint": "공식 Mumble 클라이언트에서 서버 즐겨찾기, 저장된 비밀번호, 인증서, 오디오 설정을 복사합니다.",
-    "button": "Mumble에서 가져오기…",
+    "button": "Mumble에서 가져오기",
     "searching": "Mumble 찾는 중…",
     "notFound": "이 컴퓨터에서 공식 Mumble 클라이언트를 찾을 수 없습니다.",
     "breadcrumb": "설정 · 서버 · Mumble에서 가져오기"

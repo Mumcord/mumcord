@@ -212,7 +212,7 @@
     "addressHint": "Na przykład mumble.example.org lub mumble.example.org:64738.",
     "connect": "Dodaj i połącz",
     "pasteLink": "Wklej link mumble://",
-    "moreOptions": "Więcej opcji…",
+    "moreOptions": "Więcej opcji",
     "noLinkInClipboard": "Schowek nie zawiera linku mumble://. Wklej lub wpisz adres powyżej.",
     "pasteManually": "Mumcord nie mógł odczytać schowka. Kliknij pole powyżej i naciśnij Ctrl+V.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Użyj domyślnej ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Zmiana tożsamości spowoduje ponowne połączenie z tym serwerem. Zarejestrowana nazwa i uprawnienia tutaj należą do wybranej tożsamości.",
-    "manage": "Zarządzaj tożsamościami…",
+    "manage": "Zarządzaj tożsamościami",
     "title": "Tożsamość dla {{server}}",
     "intro": "Wybierz tożsamość, której Mumcord używa do połączenia tutaj. „Użyj domyślnej” podąża za tożsamością domyślną.",
     "save": "Zapisz",

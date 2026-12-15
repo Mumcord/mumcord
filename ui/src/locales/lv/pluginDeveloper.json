@@ -1,6 +1,6 @@
 {
   "hint": "Ielādē izpakotu spraudņa mapi, lai to pārbaudītu. Izstrādātāja spraudņi nav parakstīti, nekad nav oficiāli un nevar saņemt net.http, secrets vai ui.webview. Tie tiek noņemti, kad izslēdz izstrādātāja režīmu.",
-  "load": "Ielādēt spraudņa mapi…",
+  "load": "Ielādēt spraudņa mapi",
   "pickFolder": "Izvēlies spraudņa mapi",
   "empty": "Nav ielādēts neviens izstrādātāja spraudnis.",
   "listLabel": "Izstrādātāja spraudņi",

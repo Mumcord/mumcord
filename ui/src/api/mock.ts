@@ -2614,7 +2614,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       withAvatar({ ...person(2, "Maya", 1, "mayahash"), hasComment: true, isMumcord: true }),
       withAvatar({ ...person(5, "Jonas", 1, "jonashash"), isMumcord: true, recording: true }),
       withAvatar(person(7, "Priya", 1, "priyahash")),
-      // A guest: "Register on server…" has someone to offer it to, and the friend and profile
+      // A guest: "Register on server" has someone to offer it to, and the friend and profile
       // tests keep showing what a person without a certificate cannot do (issue #256).
       { ...person(3, "Ben", 1, null), registered: false, selfMute: true },
       { ...person(4, "Carla", 7, "carlahash"), listeningChannelIds: [1] },

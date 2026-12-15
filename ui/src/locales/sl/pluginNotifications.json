@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Ta strežnik uporablja {{name}}",
     "noReason": "Predlagal strežnik",
-    "install": "Namesti …",
+    "install": "Namesti",
     "installLabel": "Namesti {{name}}",
     "addRepositoryLabel": "Dodaj skladišče za {{name}}",
     "details": "Prikaži podrobnosti",
