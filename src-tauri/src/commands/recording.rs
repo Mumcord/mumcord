@@ -347,4 +347,112 @@ mod tests {
         assert_eq!(saved.files, 3);
         assert!(saved.per_person);
     }
+
+    #[test]
+    fn every_end_and_start_failure_has_its_kind() {
+        for (end, expected) in [
+            (EngineEnd::LowSpace, RecordingEnd::LowSpace),
+            (EngineEnd::ServerRefused, RecordingEnd::ServerRefused),
+        ] {
+            let saved = RecordingSaved::from(EngineSaved {
+                end,
+                file: PathBuf::from("Home/a.opus"),
+                mode: RecordingModeEngine::Mixed,
+                files: 1,
+                channel: "Lobby".into(),
+                duration_ms: 1_500,
+                bytes: 2_048,
+                lost_audio: false,
+            });
+            assert_eq!(saved.end, expected);
+            assert_eq!((saved.duration_ms, saved.bytes), (1_500.0, 2_048.0));
+        }
+        for (error, expected) in [
+            (
+                RecordingStartError::NotInVoice,
+                RecordingStartFailure::NotInVoice,
+            ),
+            (
+                RecordingStartError::NotAllowed,
+                RecordingStartFailure::NotAllowed,
+            ),
+            (
+                RecordingStartError::AlreadyRecording,
+                RecordingStartFailure::AlreadyRecording,
+            ),
+            (
+                RecordingStartError::LowSpace,
+                RecordingStartFailure::LowSpace,
+            ),
+            (
+                RecordingStartError::Folder("read-only".into()),
+                RecordingStartFailure::Folder {
+                    reason: "read-only".into(),
+                },
+            ),
+        ] {
+            assert_eq!(RecordingStartFailure::from(error), expected);
+        }
+        let status = RecordingStatus::from(EngineStatus {
+            elapsed_ms: 61_000,
+            bytes: 1 << 40,
+            slow_disk: true,
+            reconnecting: false,
+            too_many_people: true,
+        });
+        assert_eq!(status.elapsed_ms, 61_000.0);
+        assert_eq!(status.bytes, (1u64 << 40) as f64);
+        assert!(status.slow_disk && status.too_many_people && !status.reconnecting);
+    }
+
+    #[test]
+    fn the_chosen_folder_wins_until_it_is_reset() {
+        let t = crate::test_support::TestApp::new();
+        let app = t.app.handle();
+        let default = folder(app, &t.engine()).expect("default folder");
+        if crate::portable::dirs().is_none() {
+            assert!(default.ends_with(DEFAULT_FOLDER), "{default:?}");
+        }
+
+        let chosen = tempfile::tempdir().expect("folder");
+        let mut settings = t.engine().settings().expect("settings");
+        settings.recording_folder = Some(path_text(chosen.path()));
+        t.block_on(t.engine().update_settings(settings))
+            .expect("store");
+        assert_eq!(folder(app, &t.engine()).expect("folder"), chosen.path());
+
+        let reset = t.block_on(reset_folder(app, &t.engine())).expect("reset");
+        assert_eq!(reset, path_text(&default));
+        assert_eq!(
+            t.engine().settings().expect("settings").recording_folder,
+            None
+        );
+    }
+
+    #[test]
+    fn nothing_records_outside_a_voice_channel() {
+        let t = crate::test_support::TestApp::new();
+        let chosen = tempfile::tempdir().expect("folder");
+        let mut settings = t.engine().settings().expect("settings");
+        settings.recording_folder = Some(path_text(chosen.path()));
+        t.block_on(t.engine().update_settings(settings))
+            .expect("store");
+        let started = start(
+            t.app.handle(),
+            &t.engine(),
+            RecordingMode::Mixed,
+            RecordingFormat::Opus,
+        )
+        .expect("folder known");
+        assert_eq!(started, Err(RecordingStartFailure::NotInVoice));
+        assert_eq!(recording_status(t.engine()), None);
+        t.block_on(recording_stop(t.engine()))
+            .expect("stopping nothing is fine");
+        assert!(
+            t.block_on(recording_repair(t.engine()))
+                .expect("repair")
+                .is_empty(),
+            "a fresh profile has nothing to repair"
+        );
+    }
 }
