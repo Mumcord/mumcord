@@ -280,6 +280,8 @@ impl Engine {
 }
 
 #[cfg(test)]
+pub(crate) mod engine_tests;
+#[cfg(test)]
 mod tests;
 
 #[cfg(test)]
