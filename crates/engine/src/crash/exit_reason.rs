@@ -101,10 +101,15 @@ fn boot_id(text: &str) -> Option<String> {
 /// What ended `run`, as the value of the report's `ended by:` line. Never fails: whatever
 /// stands in the way becomes `unknown (…)`.
 pub(super) fn ended_by(run: Option<&Run>) -> String {
+    ended_by_from("journalctl", run)
+}
+
+/// [`ended_by`] with the journal read by `journalctl`, the program of that name.
+fn ended_by_from(journalctl: &str, run: Option<&Run>) -> String {
     let Some(run) = run else {
         return unknown("previous run not recorded");
     };
-    let journal = match query(run) {
+    let journal = match query(journalctl, run) {
         Ok(journal) => journal,
         Err(why) => return unknown(why),
     };
@@ -126,9 +131,9 @@ fn unknown(why: &str) -> String {
 /// Asks the journal for the entries that can be about `run`: those of its unit, the kernel's
 /// and systemd-oomd's, of that boot and since the run began. [`reason`] picks out the ones
 /// that really are about it.
-fn query(run: &Run) -> Result<String, &'static str> {
+fn query(journalctl: &str, run: &Run) -> Result<String, &'static str> {
     let boot = format!("_BOOT_ID={}", run.boot);
-    let mut command = Command::new("journalctl");
+    let mut command = Command::new(journalctl);
     command
         .args(["--no-pager", "--quiet", "--output=json"])
         .arg("--output-fields=MESSAGE,_TRANSPORT,SYSLOG_IDENTIFIER,USER_UNIT")

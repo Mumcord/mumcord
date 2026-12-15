@@ -181,6 +181,110 @@ fn system_lines() -> &'static [String] {
     SYSTEM.get().map(Vec::as_slice).unwrap_or_default()
 }
 
+/// What the previous run left in the crash folder, read at start before this run writes its own
+/// files there.
+struct Previous {
+    /// How the previous run ended when it did not shut down, with the end of its log.
+    unclean: Option<(CrashKind, Vec<String>)>,
+    thread: String,
+    /// The named stack of a native crash.
+    stack: String,
+    context: String,
+    /// An overrun the previous run recorded but could not report any more (it was ended
+    /// first).
+    #[cfg(target_os = "linux")]
+    overrun: Option<((NativeCrash, String), Vec<String>)>,
+    #[cfg(target_os = "linux")]
+    run: Option<exit_reason::Run>,
+}
+
+impl Previous {
+    /// Reads what the previous run left and removes its context file.
+    fn read(dir: &Path) -> Self {
+        let left = fs::read_to_string(dir.join(MARKER)).ok();
+        let native = left.as_deref().and_then(parse_marker);
+        let unclean = left.map(|_| match &native {
+            Some(crash) => CrashKind::Signal(crash.signal.clone()),
+            None => CrashKind::Unexpected,
+        });
+        let unclean = unclean.map(|kind| (kind, previous_log_tail(dir)));
+        let thread = native
+            .as_ref()
+            .and_then(|crash| crash.thread.clone())
+            .unwrap_or_else(|| "-".to_owned());
+        #[cfg(target_os = "linux")]
+        let overrun = overrun::take_record(dir).map(|record| (record, previous_log_tail(dir)));
+        let context = fs::read_to_string(dir.join(CONTEXT)).unwrap_or_default();
+        let _ = fs::remove_file(dir.join(CONTEXT));
+        // Read before this run notes its own details in the same file.
+        #[cfg(target_os = "linux")]
+        let run = exit_reason::Run::load(dir);
+        // The libraries still sit where the crashed run had them on disk, so the stack can be
+        // named now; the mapping file is reused for this run's handler.
+        let stack = native
+            .as_ref()
+            .map(|crash| {
+                let maps = fs::read_to_string(dir.join(MAPS)).unwrap_or_default();
+                let mut lines = Vec::new();
+                if let Some(fault) = crash.fault {
+                    lines.push(format!("faulting address: 0x{fault:x}"));
+                }
+                lines.extend(symbolize(&crash.ips, &maps));
+                lines.join("\n")
+            })
+            .unwrap_or_default();
+        Self {
+            unclean,
+            thread,
+            stack,
+            context,
+            #[cfg(target_os = "linux")]
+            overrun,
+            #[cfg(target_os = "linux")]
+            run,
+        }
+    }
+
+    /// Writes the reports of what the previous run left: an unclean end, and an overrun it
+    /// could not report itself.
+    fn report(self, dir: &Path, version: &str) {
+        if let Some((kind, previous)) = self.unclean {
+            let cause = match &kind {
+                CrashKind::Signal(name) => format!("Mumcord was stopped by {name}"),
+                _ => unexpected_cause(cfg!(windows)).to_owned(),
+            };
+            // A run that left no record was ended in a way the app could not see; on Linux the
+            // system journal often knows how.
+            #[cfg(target_os = "linux")]
+            let ended_by =
+                (kind == CrashKind::Unexpected).then(|| exit_reason::ended_by(self.run.as_ref()));
+            #[cfg(not(target_os = "linux"))]
+            let ended_by: Option<String> = None;
+            if PHONE && kind == CrashKind::Unexpected {
+                drop_unexpected_reports(dir);
+            }
+            let report = Report {
+                kind,
+                thread: &self.thread,
+                cause: &cause,
+                backtrace: &self.stack,
+                log: &previous,
+                context: &self.context,
+                uptime_secs: None,
+                ended_by: ended_by.as_deref(),
+            };
+            let _ = write_report(dir, version, &report);
+            let _ = prune(dir);
+        }
+        #[cfg(target_os = "linux")]
+        if let Some((record, log)) = self.overrun {
+            let cause = "A real-time thread ran past its time budget in the previous run, which \
+                         ended before this report was written";
+            let _ = overrun::write(dir, version, &record, cause, &log, &self.context, None);
+        }
+    }
+}
+
 /// Sets up crash reporting for this run: records a report for an unclean previous run, installs
 /// the panic hook and the native signal handler, and leaves a marker until [`clean_exit`].
 /// `private_roots` are folders of the app that name the user or the device (an Android app's data
@@ -190,39 +294,7 @@ pub fn install(dir: &Path, version: &str, private_roots: &[PathBuf]) -> io::Resu
     let _ = PRIVATE_ROOTS.set(roots_to_shorten(private_roots));
     fs::create_dir_all(dir)?;
     let marker = dir.join(MARKER);
-    let left = fs::read_to_string(&marker).ok();
-    let native = left.as_deref().and_then(parse_marker);
-    let unclean = left.map(|_| match &native {
-        Some(crash) => CrashKind::Signal(crash.signal.clone()),
-        None => CrashKind::Unexpected,
-    });
-    let previous = unclean.as_ref().map(|_| previous_log_tail(dir));
-    let thread = native
-        .as_ref()
-        .and_then(|crash| crash.thread.clone())
-        .unwrap_or_else(|| "-".to_owned());
-    // An overrun the previous run recorded but could not report any more (it was ended first).
-    #[cfg(target_os = "linux")]
-    let previous_overrun = overrun::take_record(dir).map(|record| (record, previous_log_tail(dir)));
-    let previous_context = fs::read_to_string(dir.join(CONTEXT)).unwrap_or_default();
-    let _ = fs::remove_file(dir.join(CONTEXT));
-    // Read before this run notes its own details in the same file.
-    #[cfg(target_os = "linux")]
-    let previous_run = exit_reason::Run::load(dir);
-    // The libraries still sit where the crashed run had them on disk, so the stack can be
-    // named now; the mapping file is reused for this run's handler.
-    let stack = native
-        .as_ref()
-        .map(|crash| {
-            let maps = fs::read_to_string(dir.join(MAPS)).unwrap_or_default();
-            let mut lines = Vec::new();
-            if let Some(fault) = crash.fault {
-                lines.push(format!("faulting address: 0x{fault:x}"));
-            }
-            lines.extend(symbolize(&crash.ips, &maps));
-            lines.join("\n")
-        })
-        .unwrap_or_default();
+    let previous = Previous::read(dir);
     {
         // The system details take a few tool calls; the report of an unclean previous run waits
         // for them, the start does not.
@@ -231,48 +303,7 @@ pub fn install(dir: &Path, version: &str, private_roots: &[PathBuf]) -> io::Resu
             .name("crash-sysinfo".to_owned())
             .spawn(move || {
                 let _ = SYSTEM.set(crate::sysinfo::collect());
-                if let (Some(kind), Some(previous)) = (unclean, previous) {
-                    let cause = match &kind {
-                        CrashKind::Signal(name) => format!("Mumcord was stopped by {name}"),
-                        _ => unexpected_cause(cfg!(windows)).to_owned(),
-                    };
-                    // A run that left no record was ended in a way the app could not see; on
-                    // Linux the system journal often knows how.
-                    #[cfg(target_os = "linux")]
-                    let ended_by = (kind == CrashKind::Unexpected)
-                        .then(|| exit_reason::ended_by(previous_run.as_ref()));
-                    #[cfg(not(target_os = "linux"))]
-                    let ended_by: Option<String> = None;
-                    if PHONE && kind == CrashKind::Unexpected {
-                        drop_unexpected_reports(&dir);
-                    }
-                    let report = Report {
-                        kind,
-                        thread: &thread,
-                        cause: &cause,
-                        backtrace: &stack,
-                        log: &previous,
-                        context: &previous_context,
-                        uptime_secs: None,
-                        ended_by: ended_by.as_deref(),
-                    };
-                    let _ = write_report(&dir, &version, &report);
-                    let _ = prune(&dir);
-                }
-                #[cfg(target_os = "linux")]
-                if let Some((record, log)) = previous_overrun {
-                    let cause = "A real-time thread ran past its time budget in the previous run, \
-                                 which ended before this report was written";
-                    let _ = overrun::write(
-                        &dir,
-                        &version,
-                        &record,
-                        cause,
-                        &log,
-                        &previous_context,
-                        None,
-                    );
-                }
+                previous.report(&dir, &version);
             });
     }
     fs::write(&marker, b"")?;
@@ -374,37 +405,50 @@ fn install_panic_hook() {
             // Push buffered log lines to the file too (spec 12 FR-12.1); the report below
             // already uses the exact in-memory ring.
             crate::diag::flush_log();
-            let thread = std::thread::current();
-            let message = match info.payload().downcast_ref::<&str>() {
-                Some(s) => (*s).to_owned(),
-                None => info
-                    .payload()
-                    .downcast_ref::<String>()
-                    .cloned()
-                    .unwrap_or_else(|| "panic".to_owned()),
-            };
-            let location = info
-                .location()
-                .map(|l| format!(" at {}:{}", l.file(), l.line()))
-                .unwrap_or_default();
-            let backtrace = std::backtrace::Backtrace::force_capture().to_string();
-            let cause = format!("{message}{location}");
-            let log = diag::recent_log_lines();
-            let context = context_now();
-            let report = Report {
-                kind: CrashKind::Panic,
-                thread: thread.name().unwrap_or("unnamed"),
-                cause: &cause,
-                backtrace: &backtrace,
-                log: &log,
-                context: &context,
-                uptime_secs: Some(state.started.elapsed().as_secs()),
-                ended_by: None,
-            };
-            let _ = write_report(&state.dir, &state.version, &report);
+            let _ = state.write_panic(
+                std::thread::current().name(),
+                info.payload(),
+                info.location(),
+            );
         }
         previous(info);
     }));
+}
+
+impl State {
+    /// Writes the report of a panic on the thread `thread` with `payload` at `location`.
+    fn write_panic(
+        &self,
+        thread: Option<&str>,
+        payload: &(dyn std::any::Any + Send),
+        location: Option<&std::panic::Location<'_>>,
+    ) -> io::Result<PathBuf> {
+        let message = match payload.downcast_ref::<&str>() {
+            Some(s) => (*s).to_owned(),
+            None => payload
+                .downcast_ref::<String>()
+                .cloned()
+                .unwrap_or_else(|| "panic".to_owned()),
+        };
+        let location = location
+            .map(|l| format!(" at {}:{}", l.file(), l.line()))
+            .unwrap_or_default();
+        let backtrace = std::backtrace::Backtrace::force_capture().to_string();
+        let cause = format!("{message}{location}");
+        let log = diag::recent_log_lines();
+        let context = context_now();
+        let report = Report {
+            kind: CrashKind::Panic,
+            thread: thread.unwrap_or("unnamed"),
+            cause: &cause,
+            backtrace: &backtrace,
+            log: &log,
+            context: &context,
+            uptime_secs: Some(self.started.elapsed().as_secs()),
+            ended_by: None,
+        };
+        write_report(&self.dir, &self.version, &report)
+    }
 }
 
 /// Reports that the window has not answered for `stalled`: writes one report of kind
@@ -416,13 +460,20 @@ fn install_panic_hook() {
 /// Linux only so far; another platform needs its own way to read the other threads' stacks.
 #[cfg(target_os = "linux")]
 pub fn report_freeze(stalled: Duration) -> io::Result<PathBuf> {
-    let state = STATE
+    STATE
         .get()
-        .ok_or_else(|| io::Error::other("crash reports are not set up"))?;
-    let uptime = state.started.elapsed().as_secs();
-    let path = write_freeze_report(&state.dir, &state.version, stalled, uptime)?;
-    prune(&state.dir)?;
-    Ok(path)
+        .ok_or_else(|| io::Error::other("crash reports are not set up"))?
+        .report_freeze(stalled)
+}
+
+#[cfg(target_os = "linux")]
+impl State {
+    fn report_freeze(&self, stalled: Duration) -> io::Result<PathBuf> {
+        let uptime = self.started.elapsed().as_secs();
+        let path = write_freeze_report(&self.dir, &self.version, stalled, uptime)?;
+        prune(&self.dir)?;
+        Ok(path)
+    }
 }
 
 #[cfg(target_os = "linux")]
@@ -558,26 +609,32 @@ fn drop_unexpected_reports(dir: &Path) {
 /// and other lines that are not frames (multi-line messages) are dropped. The stack is cut to
 /// 64 KiB; private folders are shortened as in every report. Fails when [`install`] has not run.
 pub fn record_foreign(cause: &str, stack: &str) -> io::Result<PathBuf> {
-    let state = STATE
+    STATE
         .get()
-        .ok_or_else(|| io::Error::other("crash reports are not set up"))?;
-    let cause = exception_type(cause.lines().next().unwrap_or_default());
-    let stack = foreign_stack(stack);
-    let log = diag::recent_log_lines();
-    let context = context_now();
-    let report = Report {
-        kind: CrashKind::Foreign,
-        thread: "-",
-        cause: &cause,
-        backtrace: &stack,
-        log: &log,
-        context: &context,
-        uptime_secs: Some(state.started.elapsed().as_secs()),
-        ended_by: None,
-    };
-    let path = write_report(&state.dir, &state.version, &report)?;
-    prune(&state.dir)?;
-    Ok(path)
+        .ok_or_else(|| io::Error::other("crash reports are not set up"))?
+        .record_foreign(cause, stack)
+}
+
+impl State {
+    fn record_foreign(&self, cause: &str, stack: &str) -> io::Result<PathBuf> {
+        let cause = exception_type(cause.lines().next().unwrap_or_default());
+        let stack = foreign_stack(stack);
+        let log = diag::recent_log_lines();
+        let context = context_now();
+        let report = Report {
+            kind: CrashKind::Foreign,
+            thread: "-",
+            cause: &cause,
+            backtrace: &stack,
+            log: &log,
+            context: &context,
+            uptime_secs: Some(self.started.elapsed().as_secs()),
+            ended_by: None,
+        };
+        let path = write_report(&self.dir, &self.version, &report)?;
+        prune(&self.dir)?;
+        Ok(path)
+    }
 }
 
 /// The exception type of a `Type: message` line, without the message.
