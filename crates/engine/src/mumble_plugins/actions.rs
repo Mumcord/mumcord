@@ -292,6 +292,10 @@ fn play_sample(engine: &Engine, plugin_id: &str, path: &Path, volume: f32) -> Re
 }
 
 #[cfg(test)]
+#[path = "actions_tests.rs"]
+mod actions_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
