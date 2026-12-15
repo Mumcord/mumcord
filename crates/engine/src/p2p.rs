@@ -1255,6 +1255,9 @@ impl Engine {
 }
 
 #[cfg(test)]
+mod engine_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -1368,6 +1371,24 @@ mod tests {
             Err(RelayUnavailable::UseNotAllowed(RelayUse::ScreenShare)),
             consent,
         )
+    }
+
+    #[test]
+    fn a_wanted_camera_takes_direct_as_the_consent_allows() {
+        let plan = plan(P2pMode::RelayFirst, Ok(()), Consent::Yes).expect("plan");
+        assert_eq!((plan.direct, plan.relay), (DirectUse::No, true));
+        for (consent, direct) in [
+            (Consent::Yes, DirectUse::Yes),
+            (Consent::Unset, DirectUse::Ask),
+            (Consent::No, DirectUse::No),
+        ] {
+            let camera = plan.with_direct(consent);
+            assert_eq!((camera.direct, camera.relay), (direct, true));
+        }
+        assert!(matches!(
+            relay_error(P2pError::NoDirectPath),
+            DirectError::P2p(P2pError::NoDirectPath)
+        ));
     }
 
     fn refused_for_use(result: &Result<Plan, DirectError>) -> bool {
