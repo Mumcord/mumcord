@@ -367,7 +367,7 @@ fn try_start(app: &AppHandle, engine: &Engine) -> Result<(), Box<dyn std::error:
 /// Stops every running plugin before the app exits (#704), so each one gets its `stop` and
 /// what it saves there is kept. Waits at most [`STOP_GRACE`]: a plugin that hangs, or a service
 /// that is busy, must not keep the app from quitting.
-pub async fn stop_all(app: &AppHandle) {
+pub async fn stop_all<R: Runtime>(app: &AppHandle<R>) {
     let Some(plugins) = app.try_state::<Arc<Plugins>>() else {
         return;
     };
@@ -1795,6 +1795,50 @@ mod tests {
                 server_id: 7,
                 availability: PluginRelayAvailability::NoRelay,
             }
+        );
+    }
+
+    #[test]
+    fn quitting_stops_the_running_plugins() {
+        // Without the plugin service there is nothing to stop.
+        let bare = tauri::test::mock_app();
+        tauri::async_runtime::block_on(stop_all(bare.handle()));
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let id = fx.load_dev(&t.engine(), "poll", "");
+        let status = || {
+            let service = fx.plugins.service().lock().expect("service");
+            service
+                .list()
+                .expect("list")
+                .into_iter()
+                .find(|p| p.id == id)
+                .map(|p| p.status)
+        };
+        assert_eq!(status(), Some(Status::Running));
+        t.block_on(stop_all(t.app.handle()));
+        assert_ne!(status(), Some(Status::Running));
+    }
+
+    #[test]
+    fn check_now_without_a_reachable_registry_keeps_the_plugins() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let registry = testing::TestRegistry::start();
+        registry.trust(&t.engine());
+        {
+            let store = t.engine().store_handle();
+            let store = store.lock().expect("store");
+            let mut settings = store.settings().expect("settings");
+            settings.plugins_mirror_url = Some(registry.url("v1/"));
+            store.save_settings(&settings).expect("saved");
+        }
+        let checked = t.block_on(fx.plugins.check_now(true));
+        assert!(checked.is_ok(), "{checked:?}");
+        assert!(
+            t.block_on(fx.plugins.call(|s| Ok(s.updates())))
+                .expect("updates")
+                .is_empty()
         );
     }
 }
