@@ -98,18 +98,8 @@ impl WaylandCapture {
     /// the Tokio runtime: the portal session is watched and closed by a task there.
     pub async fn open() -> Result<Self, WaylandCaptureError> {
         let portal = Screencast::new().await?;
-        let wanted = SourceType::MONITOR | SourceType::WINDOW;
-        let sources = portal.available_source_types().await? & wanted;
-        let sources = if sources.is_empty() { wanted } else { sources };
-        let cursor = if portal
-            .available_cursor_modes()
-            .await?
-            .contains(CursorMode::EMBEDDED)
-        {
-            CursorMode::EMBEDDED
-        } else {
-            CursorMode::HIDDEN
-        };
+        let sources = offered_sources(portal.available_source_types().await?);
+        let cursor = cursor_mode(portal.available_cursor_modes().await?);
         let session = portal
             .create_session(CreateSessionOptions::default())
             .await?;
@@ -179,6 +169,23 @@ impl WaylandCapture {
     /// closed or the stream failed. No more pictures come; the share should be stopped.
     pub fn ended(&self) -> bool {
         self.shared.ended.load(Ordering::Relaxed)
+    }
+}
+
+/// What the picker offers: windows and screens as far as the portal has them, both when it
+/// names neither.
+fn offered_sources(available: SourceType) -> SourceType {
+    let wanted = SourceType::MONITOR | SourceType::WINDOW;
+    let sources = available & wanted;
+    if sources.is_empty() { wanted } else { sources }
+}
+
+/// The cursor is drawn into the picture where the portal can, else left out.
+fn cursor_mode(available: CursorMode) -> CursorMode {
+    if available.contains(CursorMode::EMBEDDED) {
+        CursorMode::EMBEDDED
+    } else {
+        CursorMode::HIDDEN
     }
 }
 
@@ -845,5 +852,63 @@ mod tests {
             .expect("converted for the smaller box");
         assert_eq!((small.width(), small.height()), (320, 180));
         assert!(!capture.ended());
+    }
+
+    #[test]
+    fn a_closed_picker_is_a_cancel_and_anything_else_a_portal_error() {
+        let cancelled = ashpd::Error::Response(ResponseError::Cancelled);
+        assert!(matches!(
+            WaylandCaptureError::from(cancelled),
+            WaylandCaptureError::Cancelled
+        ));
+        for other in [
+            ashpd::Error::Response(ResponseError::Other),
+            ashpd::Error::NoResponse,
+        ] {
+            assert!(matches!(
+                WaylandCaptureError::from(other),
+                WaylandCaptureError::Portal(_)
+            ));
+        }
+    }
+
+    #[test]
+    fn the_picker_offers_windows_and_screens_with_the_cursor_where_possible() {
+        let both = SourceType::MONITOR | SourceType::WINDOW;
+        assert_eq!(offered_sources(both | SourceType::VIRTUAL), both);
+        assert_eq!(offered_sources(SourceType::MONITOR), SourceType::MONITOR);
+        assert_eq!(
+            offered_sources(SourceType::VIRTUAL),
+            both,
+            "a portal that names neither still gets asked for both"
+        );
+        assert_eq!(
+            cursor_mode(CursorMode::HIDDEN | CursorMode::EMBEDDED | CursorMode::METADATA),
+            CursorMode::EMBEDDED
+        );
+        assert_eq!(cursor_mode(CursorMode::METADATA), CursorMode::HIDDEN);
+    }
+
+    #[test]
+    fn the_capture_reports_its_pick_and_its_end() {
+        let (quit, _rx) = pw::channel::channel();
+        let (close, _close_rx) = oneshot::channel();
+        let shared = Arc::new(Shared::default());
+        let stream = thread::spawn(|| {});
+        let capture = WaylandCapture {
+            shared: shared.clone(),
+            quit,
+            thread: Some(stream),
+            kind: Some(ShareKind::Window),
+            _close: close,
+        };
+        assert_eq!(CaptureSource::kind(&capture), Some(ShareKind::Window));
+        assert!(!CaptureSource::ended(&capture));
+        shared.ended.store(true, Ordering::Relaxed);
+        assert!(
+            CaptureSource::ended(&capture),
+            "the desktop ended the share"
+        );
+        drop(capture);
     }
 }

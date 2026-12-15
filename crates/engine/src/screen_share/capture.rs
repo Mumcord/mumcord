@@ -227,4 +227,61 @@ mod tests {
         assert_eq!((small.width(), small.height()), (848, 480));
         assert!(pattern.frame(1, 720).is_none());
     }
+
+    #[test]
+    fn a_tone_that_is_not_due_yet_reports_nothing() {
+        let mut tone = TestTone::new(440.0, 0.5);
+        let mut frame = [0.0; FRAME_SAMPLES];
+        assert!(
+            tone.next_frame(&mut frame, Duration::ZERO),
+            "the first is due now"
+        );
+        assert!(
+            !tone.next_frame(&mut frame, Duration::ZERO),
+            "the next is 10 ms away"
+        );
+        assert!(!tone.failed());
+    }
+
+    /// A source that only gives pictures, as an OS capture without a picker would.
+    struct Plain;
+
+    impl CaptureSource for Plain {
+        fn frame(&mut self, _: u32, _: u32) -> Option<I420Frame> {
+            None
+        }
+    }
+
+    #[test]
+    fn a_plain_source_never_ends_and_has_no_kind_title_or_sound() {
+        let mut plain = Plain;
+        assert!(plain.frame(640, 360).is_none());
+        assert!(!plain.ended());
+        assert_eq!(plain.kind(), None);
+        assert_eq!(plain.title(), None);
+        assert!(matches!(
+            plain.take_sound(SoundRequest::Display),
+            SoundOutcome::NoSound
+        ));
+    }
+
+    #[test]
+    fn the_pattern_reports_the_pretend_pick() {
+        use crate::test_hooks::SharePick;
+        let screen = TestPattern::with_pick(Some(SharePick::Screen));
+        assert_eq!(
+            (screen.kind(), screen.title()),
+            (Some(ShareKind::Screen), None)
+        );
+        let window = TestPattern::with_pick(Some(SharePick::Window(Some("firefox".into()))));
+        assert_eq!(window.kind(), Some(ShareKind::Window));
+        assert_eq!(window.title().as_deref(), Some("firefox"));
+        let unnamed = TestPattern::with_pick(Some(SharePick::Window(None)));
+        assert_eq!(
+            (unnamed.kind(), unnamed.title()),
+            (Some(ShareKind::Window), None)
+        );
+        let none = TestPattern::with_pick(None);
+        assert_eq!((none.kind(), none.title()), (None, None));
+    }
 }
