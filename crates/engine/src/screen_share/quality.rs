@@ -637,4 +637,29 @@ mod tests {
         assert!(steps.observe(busy, now + DOWN_AFTER));
         assert_eq!(steps.lowered(), Some(LoweredReason::EncoderTooSlow));
     }
+
+    #[test]
+    fn every_upload_limit_is_its_megabits_in_kbps() {
+        let limit = |upload_limit| {
+            QualityPrefs {
+                upload_limit,
+                ..QualityPrefs::default()
+            }
+            .upload_limit_kbps()
+        };
+        assert_eq!(limit(ScreenUploadLimit::Auto), None);
+        assert_eq!(limit(ScreenUploadLimit::Mbit2), Some(2_000));
+        assert_eq!(limit(ScreenUploadLimit::Mbit5), Some(5_000));
+        assert_eq!(limit(ScreenUploadLimit::Mbit10), Some(10_000));
+        assert_eq!(limit(ScreenUploadLimit::Mbit20), Some(20_000));
+    }
+
+    #[test]
+    fn a_rate_keeps_both_codecs_bitrates() {
+        let made = rate(720, 30, 2000, 2500);
+        assert_eq!(
+            (made.height, made.fps, made.av1_kbps, made.vp9_kbps),
+            (720, 30, 2000, 2500)
+        );
+    }
 }
