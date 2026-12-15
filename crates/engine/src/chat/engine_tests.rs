@@ -250,8 +250,12 @@ async fn private_messages_go_to_the_certificate_or_the_session() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_channel_message_is_checked_before_and_refused_after_sending() {
-    let c = connect(Welcome::default().channel(43, 0, "chat-tests-send"), "Me").await;
+    let mut c = connect(Welcome::default().channel(43, 0, "chat-tests-send"), "Me").await;
     let server = c.server_id;
+    // The server's limits come in `ServerConfig` just after the sync; the engine handles the
+    // frames in order, so a message sent after it marks the moment the limits are known.
+    text_from(&c, None, &[], &[OWN_SESSION], "limits known");
+    received(&mut c, "limits known").await;
     let unknown = c
         .engine
         .send_channel_message(server, 99, "hi")
