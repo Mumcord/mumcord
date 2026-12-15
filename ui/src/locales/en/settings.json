@@ -59,7 +59,8 @@
     "echoReference": "echo music speakers other apps system sound loopback",
     "recording": "record recording call podcast save audio file opus wav",
     "readAloud": "read aloud speech text to speech TTS voice screen reader",
-    "remoteControl": "remote control command line rpc script Stream Deck"
+    "remoteControl": "remote control command line rpc script Stream Deck",
+    "helpImprove": "telemetry statistics usage data analytics diagnostics reports"
   },
   "search": {
     "label": "Search settings",
@@ -1460,7 +1461,11 @@
     "sharingGaming": "Others see the game you play.",
     "sharingNone": "What you play and listen to stays private.",
     "change": "Change",
-    "changeLabel": "Change: {{topic}}"
+    "changeLabel": "Change: {{topic}}",
+    "telemetryOff": "Mumcord sends no install reports or usage measurements.",
+    "telemetryInstall": "Mumcord sends install and update reports, but no usage measurements.",
+    "telemetryMetrics": "Mumcord sends usage measurements, but no install reports.",
+    "telemetryBoth": "Mumcord sends install and update reports and usage measurements."
   },
   "hotkeys": {
     "global": "Global shortcuts",
@@ -1798,5 +1803,101 @@
     "missing": "Don't have the app yet? Get Mumcord on your phone:",
     "getIt": "Get Mumcord on your phone:",
     "storeLink": "{{store}}, opens in your browser"
+  },
+  "helpImprove": {
+    "title": "Help improve Mumcord",
+    "info": "Two kinds of plain numbers you can share with the Mumcord team. Both stay off unless you turn them on, and you can turn them off again at any time.",
+    "stateOff": "Both are off.",
+    "stateOn": "Both are on.",
+    "stateInstall": "Install and update reports are on.",
+    "stateMetrics": "Usage measurements are on.",
+    "intro": "Turning them on shows us which versions and systems to support and helps us find audio and connection problems. Nothing that names you is sent.",
+    "install": "Install and update reports",
+    "installHint": "Once per install or update: Mumcord version, operating system, processor type, new install or update. No ID per install. Kept 1 year.",
+    "metrics": "Usage measurements",
+    "metricsHint": "While Mumcord runs: system (operating system edition or distribution, processor and graphics card model, RAM rounded), voice delay, packet loss, jitter buffer, connection length, reconnects, error codes, mumpeer and mumbot versions, screen share and camera quality. Kept 3 months.",
+    "neverSent": "Never sent: names, server addresses, chat, audio, pictures or video, certificate hashes, or anything about plugins.",
+    "noSlowdown": "Sending never slows Mumcord down; if our service can't be reached, the data is dropped.",
+    "showWhatsSent": "Show what's sent"
+  },
+  "whatsSent": {
+    "title": "What Mumcord sends",
+    "intro": "This is all of it: there is nothing else in the reports. Memory is rounded to whole gigabytes.",
+    "failed": "The reports could not be loaded. Please try again later.",
+    "installTitle": "Install and update report",
+    "installWhen": "Once per install or update · kept 1 year",
+    "metricsTitle": "Usage measurement",
+    "metricsWhen": "Now and then while Mumcord runs · kept 3 months",
+    "notCovered": "Not sent on this system.",
+    "source": {
+      "pending": "These are the values of the report that is sent next.",
+      "example": "Example with this computer's values; no such report is waiting to be sent.",
+      "last": "These are the values of your last connection.",
+      "current": "These are the values of your current connection so far."
+    },
+    "groups": {
+      "system": "System",
+      "voice": "Voice",
+      "connection": "Connection",
+      "screen": "Screen sharing",
+      "camera": "Camera"
+    },
+    "fields": {
+      "appVersion": "Mumcord version",
+      "os": "Operating system",
+      "osDistro": "Edition or distribution",
+      "arch": "Processor type",
+      "kind": "Kind",
+      "cpu": "Processor family",
+      "cpuModel": "Processor model",
+      "ram": "Memory",
+      "gpu": "Graphics family",
+      "gpuModel": "Graphics card model",
+      "transport": "Voice transport",
+      "latency": "Latency",
+      "totalLatency": "Total delay",
+      "packetLoss": "Packet loss",
+      "jitterBuffer": "Jitter buffer",
+      "sendBitrate": "Send bitrate",
+      "serverLimit": "Server bitrate limit",
+      "audioHealth": "Audio health",
+      "audioIssue": "Audio issue",
+      "dropouts": "Dropouts",
+      "lateFrames": "Late frames",
+      "concealedFrames": "Concealed frames",
+      "processingAvg": "Processing time (average)",
+      "processingMax": "Processing time (longest)",
+      "realtimeAudio": "Real-time audio",
+      "duration": "Duration",
+      "reconnects": "Reconnects",
+      "errorCodes": "Error codes",
+      "mumpeer": "Server mumpeer",
+      "mumbot": "Server mumbot",
+      "codec": "Codec",
+      "video": "Video",
+      "encoder": "Encoder",
+      "droppedFrames": "Dropped frames"
+    },
+    "values": {
+      "install": "New install",
+      "update": "Update from {{version}}",
+      "yes": "Yes",
+      "no": "No",
+      "good": "Good",
+      "medium": "Medium",
+      "poor": "Poor",
+      "hardware": "Hardware encoder",
+      "software": "Software encoder"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}} %",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "seconds": "{{seconds}} s",
+      "video": "{{height}}p, {{fps}} fps"
+    }
   }
 }
