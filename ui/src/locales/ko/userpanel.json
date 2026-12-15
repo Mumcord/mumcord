@@ -86,6 +86,7 @@
     "positionalHint": "주변 3D 공간에 음성 배치",
     "positionalViewer": "위치 오디오 뷰어",
     "positionalViewerHint": "들리는 사람이 내 주변 어디에 있는지 보기",
+    "gamePluginsHint": "Mumcord에 내 위치를 알려 주는 게임",
     "offerImages": "원본 크기 이미지 제공",
     "offerImagesHint": "다른 사람이 내 원본 이미지를 불러오도록 허용",
     "loadImages": "원본 크기 이미지 불러오기",

@@ -86,6 +86,7 @@
     "positionalHint": "聲音以 3D 方式分佈在你周圍",
     "positionalViewer": "位置音訊檢視器",
     "positionalViewerHint": "查看你聽到的人在你周圍的位置",
+    "gamePluginsHint": "告訴 Mumcord 你所在位置的遊戲",
     "offerImages": "提供原尺寸圖片",
     "offerImagesHint": "讓其他人載入你的原始圖片",
     "loadImages": "載入原尺寸圖片",

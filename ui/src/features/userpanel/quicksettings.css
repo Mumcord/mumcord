@@ -270,7 +270,7 @@
   }
 }
 
-/* Count next to "Beta", so the group does not look empty. */
+/* Count next to a collapsible group's name, so the group does not look empty. */
 .quick-settings__count {
   display: inline-grid;
   box-sizing: border-box;
@@ -286,8 +286,8 @@
   font-weight: var(--font-weight-bold);
 }
 
-/* Grouped rows of the Beta section, marked by a guide line. */
-.quick-settings__beta {
+/* Rows of an open collapsible group (Sharing, Beta), marked by a guide line. */
+.quick-settings__nested {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);

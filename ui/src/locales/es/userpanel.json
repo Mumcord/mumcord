@@ -86,6 +86,7 @@
     "positionalHint": "Voces colocadas en 3D a tu alrededor",
     "positionalViewer": "Visor de audio posicional",
     "positionalViewerHint": "Mira dónde están a tu alrededor las personas que oyes",
+    "gamePluginsHint": "Juegos que le dicen a Mumcord dónde estás",
     "offerImages": "Ofrecer imágenes originales",
     "offerImagesHint": "Otros pueden cargar tus imágenes originales",
     "loadImages": "Cargar imágenes originales",

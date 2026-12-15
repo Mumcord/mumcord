@@ -5,6 +5,7 @@
 ### Changed
 
 - Full-size images are no longer Beta (#1068): "Offer full-size images" and "Load full-size images" lose their Beta badge in Settings → Privacy & Connections, the image viewer and the quick settings, and they left the "Beta features" card. What they do and their defaults stay the same.
+- Quick settings have a collapsible "Sharing" group, right above "Beta" (#1068). It holds link previews, what you're listening to, the game you're playing and the two full-size image switches, and starts closed like the Beta group, with the number of its switches next to the name. The Beta group now lists exactly the features of the "Beta features" card in the settings: positional audio (with its viewer), low-latency mode and game plugins.
 - The strongest noise suppression, "Advanced (AI)", and "Keep other apps' sound out of the microphone" are no longer Beta (#1069). Both work reliably now; only the badge is gone, the defaults and the recommended choice stay the same.
 
 ### Fixed

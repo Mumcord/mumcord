@@ -86,6 +86,7 @@
     "positionalHint": "Hääled paigutatakse 3D-s sinu ümber",
     "positionalViewer": "Positsioonihelli vaade",
     "positionalViewerHint": "Vaata, kus su ümber on inimesed, keda kuuled",
+    "gamePluginsHint": "Mängud, mis ütlevad Mumcordile, kus sa oled",
     "offerImages": "Paku täissuuruses pilte",
     "offerImagesHint": "Luba teistel laadida sinu originaalpilte",
     "loadImages": "Laadi täissuuruses pildid",

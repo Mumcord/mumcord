@@ -86,6 +86,7 @@
     "positionalHint": "声を3Dで周囲に配置します",
     "positionalViewer": "位置オーディオビューアー",
     "positionalViewerHint": "聞こえている人が周囲のどこにいるかを表示します",
+    "gamePluginsHint": "Mumcord にあなたの位置を伝えるゲーム",
     "offerImages": "フルサイズ画像を提供",
     "offerImagesHint": "ほかの人があなたの元の画像を読み込めるようにします",
     "loadImages": "フルサイズ画像を読み込む",

@@ -86,6 +86,7 @@
     "positionalHint": "Äänet sijoitetaan 3D-tilaan ympärillesi",
     "positionalViewer": "Sijaintiäänen näkymä",
     "positionalViewerHint": "Katso, missä kuulemasi ihmiset ovat ympärilläsi",
+    "gamePluginsHint": "Pelit, jotka kertovat Mumcordille, missä olet",
     "offerImages": "Tarjoa täysikokoiset kuvat",
     "offerImagesHint": "Anna muiden ladata alkuperäiset kuvasi",
     "loadImages": "Lataa täysikokoiset kuvat",

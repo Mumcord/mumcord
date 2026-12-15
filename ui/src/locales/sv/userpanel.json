@@ -86,6 +86,7 @@
     "positionalHint": "Röster placeras i 3D runt dig",
     "positionalViewer": "Vy för positionsljud",
     "positionalViewerHint": "Se var personerna du hör befinner sig runt dig",
+    "gamePluginsHint": "Spel som berättar för Mumcord var du är",
     "offerImages": "Erbjud bilder i full storlek",
     "offerImagesHint": "Låt andra läsa in dina originalbilder",
     "loadImages": "Läs in bilder i full storlek",

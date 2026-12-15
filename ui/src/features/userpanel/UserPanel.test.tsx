@@ -14,6 +14,7 @@ import { resetNowGamingStore } from "../nowgaming";
 import { resetReadAloudStore } from "../readAloud/readAloudStore";
 import { refreshIdentities, setServerIdentity } from "../servers";
 import { resetNowPlayingStore } from "../nowplaying";
+import { setSettingsOpener } from "../settings/settingsOpener";
 import { addServer } from "../servers/store";
 import { UserPanel } from "./UserPanel";
 import { LEVEL_FRAME_MS } from "./useMicLevelFill";
@@ -800,10 +801,15 @@ describe("UserPanel", () => {
 
 describe("quick settings (FR-1.66)", () => {
   const gear = () => screen.getByRole("button", { name: "Quick settings" });
+  /** Opens the collapsible Sharing group (#1068). */
+  const openSharing = async () => {
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Sharing" }));
+  };
 
   it("opens on right-click and saves a switch right away", async () => {
     await setup();
     fireEvent.contextMenu(gear(), { clientX: 10, clientY: 10 });
+    await openSharing();
     const links = await screen.findByRole("menuitemcheckbox", {
       name: /^Link previews and embeds/u,
     });
@@ -853,6 +859,7 @@ describe("quick settings (FR-1.66)", () => {
   it("toggles now playing and a normal click reopens the menu", async () => {
     await setup();
     fireEvent.contextMenu(gear());
+    await openSharing();
     fireEvent.click(
       await screen.findByRole("menuitemcheckbox", { name: /^Share what I.m listening to/u }),
     );
@@ -894,6 +901,7 @@ describe("quick settings (FR-1.66)", () => {
   it("toggles now gaming from the quick settings", async () => {
     await setup();
     fireEvent.contextMenu(gear());
+    await openSharing();
     fireEvent.click(
       await screen.findByRole("menuitemcheckbox", { name: /^Share the game I.m playing/u }),
     );
@@ -905,6 +913,7 @@ describe("quick settings (FR-1.66)", () => {
   it("groups the rows and keeps every explanation behind a ?", async () => {
     await setup();
     fireEvent.contextMenu(gear());
+    await openSharing();
     const links = await screen.findByRole("menuitemcheckbox", { name: /^Link previews/u });
     const notifications = screen.getByRole("group", { name: "Notifications" });
     expect(notifications).toContainElement(
@@ -1000,6 +1009,7 @@ describe("quick settings (FR-1.66)", () => {
     await setup();
     vi.spyOn(api, "nowPlayingStatus").mockResolvedValue({ supported: false, track: null });
     fireEvent.contextMenu(gear());
+    await openSharing();
     const row = await screen.findByRole("menuitemcheckbox", {
       name: /^Share what I.m listening to/u,
     });
@@ -1007,6 +1017,53 @@ describe("quick settings (FR-1.66)", () => {
     expect(
       screen.getByRole("menuitem", { name: "About Share what I'm listening to" }),
     ).toHaveAttribute("data-tooltip", "Not available on macOS");
+  });
+
+  describe("Sharing group (#1068)", () => {
+    const header = () => screen.findByRole("menuitem", { name: "Sharing" });
+
+    it("is collapsed by default, sits right above Beta and counts its five rows", async () => {
+      await setup();
+      fireEvent.contextMenu(gear());
+      const head = await header();
+      expect(head).toHaveAttribute("aria-expanded", "false");
+      expect(head.querySelector(".quick-settings__count")).toHaveTextContent("5");
+      expect(head.nextElementSibling).toBe(screen.getByRole("menuitem", { name: "Beta" }));
+      expect(screen.queryByRole("menuitemcheckbox", { name: /^Link previews/u })).toBeNull();
+      fireEvent.click(head);
+      expect(head).toHaveAttribute("aria-expanded", "true");
+      const group = screen.getByRole("group", { name: "Sharing" });
+      expect(head).toHaveAttribute("aria-controls", group.id);
+      const labels = [...group.querySelectorAll(".quick-settings__row .quick-settings__label")].map(
+        (label) => label.textContent,
+      );
+      expect(labels).toEqual([
+        "Link previews and embeds",
+        "Share what I'm listening to",
+        "Share the game I'm playing",
+        "Offer full-size images",
+        "Load full-size images",
+      ]);
+      expect(within(group).queryByText("Beta")).toBeNull();
+      fireEvent.click(head);
+      expect(screen.queryByRole("group", { name: "Sharing" })).toBeNull();
+    });
+
+    it("binds the full-size image switches to the settings", async () => {
+      await setup();
+      fireEvent.contextMenu(gear());
+      fireEvent.click(await header());
+      const offer = screen.getByRole("menuitemcheckbox", { name: /^Offer full-size images/u });
+      const load = screen.getByRole("menuitemcheckbox", { name: /^Load full-size images/u });
+      const before = await api.settingsGet();
+      fireEvent.click(offer);
+      fireEvent.click(load);
+      await waitFor(async () => {
+        const after = await api.settingsGet();
+        expect(after.offerFullImages).toBe(!before.offerFullImages);
+        expect(after.loadFullImages).toBe(!before.loadFullImages);
+      });
+    });
   });
 
   describe("Beta group (FR-1.73)", () => {
@@ -1036,23 +1093,53 @@ describe("quick settings (FR-1.66)", () => {
       expect(screen.queryByRole("menuitemcheckbox", { name: /^Positional audio/u })).toBeNull();
     });
 
-    it("binds the three switches to the settings", async () => {
+    it("lists the same features as the Beta features card, with a count that follows them", async () => {
+      await setup();
+      fireEvent.contextMenu(gear());
+      const head = await header();
+      fireEvent.click(head);
+      const group = screen.getByRole("group", { name: "Beta" });
+      const rows = group.querySelectorAll(".quick-settings__row");
+      expect(head.querySelector(".quick-settings__count")).toHaveTextContent(String(rows.length));
+      expect(
+        [...rows].map((row) => row.querySelector(".quick-settings__label")?.textContent),
+      ).toEqual([
+        "Positional audio",
+        "Positional audio viewer",
+        "Low-latency mode",
+        "Game plugins",
+      ]);
+      expect(
+        within(group).queryByRole("menuitemcheckbox", { name: /full-size images/u }),
+      ).toBeNull();
+    });
+
+    it("binds the switches to the settings", async () => {
       await setup();
       fireEvent.contextMenu(gear());
       fireEvent.click(await header());
       const positional = screen.getByRole("menuitemcheckbox", { name: /^Positional audio/u });
-      const offer = screen.getByRole("menuitemcheckbox", { name: /^Offer full-size images/u });
-      const load = screen.getByRole("menuitemcheckbox", { name: /^Load full-size images/u });
+      const lowLatency = screen.getByRole("menuitemcheckbox", { name: /^Low-latency mode/u });
       const before = await api.settingsGet();
       fireEvent.click(positional);
-      fireEvent.click(offer);
-      fireEvent.click(load);
+      fireEvent.click(lowLatency);
       await waitFor(async () => {
         const after = await api.settingsGet();
         expect(after.positional.enabled).toBe(!before.positional.enabled);
-        expect(after.offerFullImages).toBe(!before.offerFullImages);
-        expect(after.loadFullImages).toBe(!before.loadFullImages);
+        expect(after.lowLatency).toBe(!before.lowLatency);
       });
+    });
+
+    it("opens the game plugins in the full settings and closes the menu", async () => {
+      const openSection = vi.fn();
+      setSettingsOpener(openSection);
+      await setup();
+      fireEvent.contextMenu(gear());
+      fireEvent.click(await header());
+      fireEvent.click(screen.getByRole("menuitem", { name: "Game plugins" }));
+      expect(screen.queryByRole("menu")).toBeNull();
+      expect(openSection).toHaveBeenCalledWith("gaming");
+      setSettingsOpener(null);
     });
 
     it("opens the positional audio viewer and closes the menu (FR-25.18)", async () => {
@@ -1086,6 +1173,7 @@ describe("quick settings (FR-1.66)", () => {
   it("offers no window overlay switch any more (FR-2.33)", async () => {
     await setup();
     fireEvent.contextMenu(gear());
+    await openSharing();
     await screen.findByRole("menuitemcheckbox", { name: /^Link previews/u });
     expect(screen.queryByRole("menuitemcheckbox", { name: /^Overlay/u })).toBeNull();
   });

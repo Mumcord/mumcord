@@ -86,6 +86,7 @@
     "positionalHint": "A hangok 3D-ben körülötted helyezkednek el",
     "positionalViewer": "Térhatású hang nézete",
     "positionalViewerHint": "Nézd meg, hol vannak körülötted azok, akiket hallasz",
+    "gamePluginsHint": "Játékok, amelyek megmondják a Mumcordnak, hol vagy",
     "offerImages": "Teljes méretű képek felkínálása",
     "offerImagesHint": "Mások betölthetik az eredeti képeidet",
     "loadImages": "Teljes méretű képek betöltése",

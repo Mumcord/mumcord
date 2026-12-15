@@ -86,6 +86,7 @@
     "positionalHint": "आवाज़ें आपके चारों ओर 3D में सुनाई देती हैं",
     "positionalViewer": "पोज़िशनल ऑडियो व्यूअर",
     "positionalViewerHint": "देखें कि आप जिन्हें सुन रहे हैं वे आपके आसपास कहाँ हैं",
+    "gamePluginsHint": "गेम जो Mumcord को बताते हैं कि आप कहाँ हैं",
     "offerImages": "पूरे आकार की इमेज दें",
     "offerImagesHint": "दूसरों को आपकी मूल इमेज लोड करने दें",
     "loadImages": "पूरे आकार की इमेज लोड करें",
