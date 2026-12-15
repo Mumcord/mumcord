@@ -327,4 +327,83 @@ mod tests {
             YuvEncoding::Bt709Full
         );
     }
+
+    enum Out {
+        Frame(CameraFrame),
+        Ended(CameraError),
+    }
+
+    struct ChannelSink(mpsc::Sender<Out>);
+
+    impl FrameSink for ChannelSink {
+        fn frame(&mut self, frame: CameraFrame) {
+            self.0.send(Out::Frame(frame)).expect("receiver alive");
+        }
+
+        fn ended(&mut self, reason: CameraError) {
+            self.0.send(Out::Ended(reason)).expect("receiver alive");
+        }
+    }
+
+    fn start(background: Background) -> (Effects, Box<dyn FrameSink>, Receiver<Out>) {
+        let (tx, rx) = mpsc::channel();
+        let config = EffectsConfig {
+            fps: 30,
+            quality: CameraEffectQuality::Auto,
+            background,
+            on_battery: Arc::new(|| false),
+        };
+        let (effects, input) = Effects::start(config, Box::new(ChannelSink(tx))).expect("starts");
+        (effects, input, rx)
+    }
+
+    fn frame(width: u32, height: u32, fill: u8) -> CameraFrame {
+        let pool = mumcord_camera::FramePool::new(1, mumcord_camera::nv12_len(width, height));
+        let mut data = pool.acquire().expect("free buffer");
+        data.fill(fill);
+        CameraFrame {
+            width,
+            height,
+            timestamp: Duration::ZERO,
+            data,
+        }
+    }
+
+    #[test]
+    fn passes_frames_unchanged_without_a_background() {
+        let (effects, mut input, rx) = start(Background::None);
+        input.frame(frame(64, 48, 7));
+        let Ok(Out::Frame(out)) = rx.recv_timeout(Duration::from_secs(10)) else {
+            panic!("the frame should come out");
+        };
+        assert_eq!((out.width, out.height), (64, 48));
+        assert!(out.data.iter().all(|byte| *byte == 7));
+        drop(effects);
+    }
+
+    #[test]
+    fn forwards_the_end_of_the_session() {
+        let (effects, mut input, rx) = start(Background::None);
+        input.ended(CameraError::NoCamera);
+        let Ok(Out::Ended(reason)) = rx.recv_timeout(Duration::from_secs(10)) else {
+            panic!("the end should be forwarded");
+        };
+        assert_eq!(reason, CameraError::NoCamera);
+        drop(effects);
+    }
+
+    #[test]
+    fn keeps_delivering_frames_after_setting_changes_and_unsupported_sizes() {
+        let (effects, mut input, rx) = start(Background::Blur { strength: 50 });
+        effects.set_quality(CameraEffectQuality::Light);
+        effects.set_background(Background::None);
+        let _ = effects.stats();
+        // A frame too small for the model is passed on, whatever the effect says about it.
+        input.frame(frame(2, 2, 3));
+        let Ok(Out::Frame(out)) = rx.recv_timeout(Duration::from_secs(10)) else {
+            panic!("the frame should come out");
+        };
+        assert_eq!((out.width, out.height), (2, 2));
+        drop(effects);
+    }
 }
