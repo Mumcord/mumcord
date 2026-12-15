@@ -1491,4 +1491,70 @@ mod tests {
         );
         assert!(trees.snapshot().is_empty());
     }
+
+    #[test]
+    fn selects_lists_and_toggles_take_plain_actions_unless_disabled() {
+        let mut trees = Trees::default();
+        set(
+            &mut trees,
+            PluginSlot::Panel,
+            vec![
+                node(PluginComponent::Select {
+                    label: "Game".into(),
+                    options: Vec::new(),
+                    selected: None,
+                    action: "pick".into(),
+                    refresh_action: Some("reload".into()),
+                    disabled: false,
+                }),
+                node(PluginComponent::List {
+                    label: "Queue".into(),
+                    reorder_action: Some("move".into()),
+                }),
+                node(PluginComponent::Toggle {
+                    label: "Loud".into(),
+                    value: false,
+                    action: "loud".into(),
+                    disabled: true,
+                }),
+                node(PluginComponent::FilePicker {
+                    label: "File".into(),
+                    accept: Vec::new(),
+                    action: "file".into(),
+                    disabled: false,
+                }),
+            ],
+        );
+        let kind = |action| trees.action_kind("poll", &PluginSlot::Panel, action);
+        assert_eq!(kind("pick"), Some(ActionKind::Plain));
+        assert_eq!(kind("reload"), Some(ActionKind::Plain));
+        assert_eq!(kind("move"), Some(ActionKind::Plain));
+        assert_eq!(kind("file"), Some(ActionKind::File));
+        assert_eq!(kind("loud"), None, "disabled");
+    }
+
+    #[test]
+    fn app_menu_entries_keep_every_field() {
+        let item = AppMenuItem::from(AppMenuEntry {
+            plugin: "poll".into(),
+            plugin_name: "Poll".into(),
+            item: "new".into(),
+            label: "New poll".into(),
+            icon: Some("chart".into()),
+            enabled: false,
+            reason: Some("Join a channel first".into()),
+        });
+        assert_eq!(
+            item,
+            AppMenuItem {
+                plugin: "poll".into(),
+                plugin_name: "Poll".into(),
+                item: "new".into(),
+                label: "New poll".into(),
+                icon: Some("chart".into()),
+                enabled: false,
+                reason: Some("Join a channel first".into()),
+            }
+        );
+    }
 }
