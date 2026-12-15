@@ -1557,4 +1557,513 @@ mod tests {
             }
         );
     }
+
+    fn rendered(component: wit::Component) -> serde_json::Value {
+        let node = wit::Node {
+            component,
+            animation: None,
+            children: vec![],
+        };
+        serde_json::to_value(PluginNode::from(node).component).expect("serialises")
+    }
+
+    #[test]
+    fn every_wit_component_reaches_the_ui_with_all_its_fields() {
+        use serde_json::json;
+        let cases = [
+            (
+                wit::Component::Stack(wit::Stack {
+                    direction: wit::Direction::Column,
+                    gap: 2,
+                    align: wit::Align::Center,
+                    justify: Some(wit::Justify::SpaceBetween),
+                }),
+                json!({"type": "stack", "direction": "column", "gap": 2, "align": "center",
+                       "justify": "spaceBetween"}),
+            ),
+            (
+                wit::Component::Text(wit::Text {
+                    text: "Hi".into(),
+                    style: wit::TextStyle::Monospace,
+                    color: Some("#fff".into()),
+                }),
+                json!({"type": "text", "text": "Hi", "style": "monospace", "color": "#fff"}),
+            ),
+            (
+                wit::Component::Image(wit::Image {
+                    asset: "assets/a.png".into(),
+                    alt: "A".into(),
+                    width: 16,
+                    height: 8,
+                }),
+                json!({"type": "image", "asset": "assets/a.png", "alt": "A", "width": 16,
+                       "height": 8}),
+            ),
+            (
+                wit::Component::Sprite(wit::Sprite {
+                    asset: "assets/s.png".into(),
+                    alt: "S".into(),
+                    frame_width: 4,
+                    frame_height: 5,
+                    frames: 6,
+                    fps: 7,
+                    still_frame: 1,
+                }),
+                json!({"type": "sprite", "asset": "assets/s.png", "alt": "S", "frameWidth": 4,
+                       "frameHeight": 5, "frames": 6, "fps": 7, "stillFrame": 1}),
+            ),
+            (
+                wit::Component::Meter(wit::Meter {
+                    label: "HP".into(),
+                    value: 0.5,
+                    color: None,
+                }),
+                json!({"type": "meter", "label": "HP", "value": 0.5, "color": null}),
+            ),
+            (
+                wit::Component::IconButton(wit::IconButton {
+                    icon: "dice".into(),
+                    label: "Roll".into(),
+                    action: "roll".into(),
+                    disabled: true,
+                }),
+                json!({"type": "iconButton", "icon": "dice", "label": "Roll", "action": "roll",
+                       "disabled": true}),
+            ),
+            (
+                wit::Component::Chip(wit::Chip {
+                    text: "new".into(),
+                    color: Some("red".into()),
+                    tone: None,
+                }),
+                json!({"type": "chip", "text": "new", "color": "red", "tone": null}),
+            ),
+            (wit::Component::Divider, json!({"type": "divider"})),
+            (
+                wit::Component::Progress(wit::Progress {
+                    label: "Up".into(),
+                    value: Some(0.25),
+                }),
+                json!({"type": "progress", "label": "Up", "value": 0.25}),
+            ),
+            (
+                wit::Component::List(wit::ListProps {
+                    label: "Queue".into(),
+                    reorder_action: Some("move".into()),
+                }),
+                json!({"type": "list", "label": "Queue", "reorderAction": "move"}),
+            ),
+            (
+                wit::Component::Toggle(wit::Toggle {
+                    label: "On".into(),
+                    value: true,
+                    action: "on".into(),
+                    disabled: false,
+                }),
+                json!({"type": "toggle", "label": "On", "value": true, "action": "on",
+                       "disabled": false}),
+            ),
+            (
+                wit::Component::Select(wit::Select {
+                    label: "Pick".into(),
+                    options: vec![wit::SelectOption {
+                        value: "a".into(),
+                        label: "A".into(),
+                    }],
+                    selected: Some("a".into()),
+                    action: "pick".into(),
+                    refresh_action: Some("more".into()),
+                    disabled: false,
+                }),
+                json!({"type": "select", "label": "Pick",
+                       "options": [{"value": "a", "label": "A"}], "selected": "a",
+                       "action": "pick", "refreshAction": "more", "disabled": false}),
+            ),
+            (
+                wit::Component::Slider(wit::Slider {
+                    label: "Vol".into(),
+                    min: 0.0,
+                    max: 1.0,
+                    step: 0.5,
+                    value: 0.5,
+                    action: "vol".into(),
+                    disabled: false,
+                }),
+                json!({"type": "slider", "label": "Vol", "min": 0.0, "max": 1.0, "step": 0.5,
+                       "value": 0.5, "action": "vol", "disabled": false}),
+            ),
+            (
+                wit::Component::TextInput(wit::TextInput {
+                    label: "Bot".into(),
+                    value: "x".into(),
+                    placeholder: "host".into(),
+                    max_bytes: 64,
+                    purpose: wit::InputPurpose::ServerAddress,
+                    action: "bot".into(),
+                    disabled: false,
+                    help: Some("Help".into()),
+                    help_tone: Some(wit::Tone::Warning),
+                    error: None,
+                }),
+                json!({"type": "textInput", "label": "Bot", "value": "x", "placeholder": "host",
+                       "maxBytes": 64, "purpose": "serverAddress", "action": "bot",
+                       "disabled": false, "help": "Help", "helpTone": "warning", "error": null}),
+            ),
+            (
+                wit::Component::TextInput(wit::TextInput {
+                    label: "Name".into(),
+                    value: String::new(),
+                    placeholder: String::new(),
+                    max_bytes: 8,
+                    purpose: wit::InputPurpose::Plain,
+                    action: "name".into(),
+                    disabled: true,
+                    help: None,
+                    help_tone: None,
+                    error: Some("Too long".into()),
+                }),
+                json!({"type": "textInput", "label": "Name", "value": "", "placeholder": "",
+                       "maxBytes": 8, "purpose": "plain", "action": "name", "disabled": true,
+                       "help": null, "helpTone": null, "error": "Too long"}),
+            ),
+            (
+                wit::Component::Password(wit::Password {
+                    label: "Key".into(),
+                    secret: "api".into(),
+                    action: "key".into(),
+                    disabled: false,
+                    help: Some("Stored safely".into()),
+                    help_tone: Some(wit::Tone::Danger),
+                    error: None,
+                }),
+                json!({"type": "password", "label": "Key", "secret": "api", "action": "key",
+                       "disabled": false, "help": "Stored safely", "helpTone": "danger",
+                       "error": null}),
+            ),
+            (
+                wit::Component::FilePicker(wit::FilePicker {
+                    label: "File".into(),
+                    accept: vec![".png".into()],
+                    action: "file".into(),
+                    disabled: false,
+                }),
+                json!({"type": "filePicker", "label": "File", "accept": [".png"],
+                       "action": "file", "disabled": false}),
+            ),
+            (
+                wit::Component::Countdown(wit::Countdown {
+                    label: "Ends".into(),
+                    until: 1000,
+                }),
+                json!({"type": "countdown", "label": "Ends", "until": 1000.0}),
+            ),
+        ];
+        for (component, expected) in cases {
+            let json = rendered(component);
+            for (key, value) in expected.as_object().expect("object") {
+                assert_eq!(&json[key], value, "{key} of {expected}");
+            }
+        }
+    }
+
+    #[test]
+    fn wit_enums_keep_every_value() {
+        for (kind, name) in [
+            (wit::ButtonKind::Primary, "primary"),
+            (wit::ButtonKind::Secondary, "secondary"),
+            (wit::ButtonKind::Danger, "danger"),
+        ] {
+            let button = rendered(wit::Component::Button(wit::Button {
+                label: "B".into(),
+                action: "b".into(),
+                kind,
+                disabled: false,
+                expanded: None,
+                detail: None,
+            }));
+            let copy = rendered(wit::Component::CopyButton(wit::CopyButton {
+                label: "Copy".into(),
+                text: "abc".into(),
+                kind,
+            }));
+            assert_eq!(
+                (&button["kind"], &copy["kind"]),
+                (&name.into(), &name.into())
+            );
+            assert_eq!(copy["text"], "abc");
+        }
+        for (tone, name) in [
+            (wit::Tone::Neutral, "neutral"),
+            (wit::Tone::Success, "success"),
+            (wit::Tone::Warning, "warning"),
+            (wit::Tone::Danger, "danger"),
+            (wit::Tone::Accent, "accent"),
+        ] {
+            let chip = rendered(wit::Component::Chip(wit::Chip {
+                text: "t".into(),
+                color: None,
+                tone: Some(tone),
+            }));
+            assert_eq!(chip["tone"], name);
+        }
+        for (style, name) in [
+            (wit::TextStyle::Body, "body"),
+            (wit::TextStyle::Caption, "caption"),
+            (wit::TextStyle::Heading, "heading"),
+        ] {
+            let text = rendered(wit::Component::Text(wit::Text {
+                text: "t".into(),
+                style,
+                color: None,
+            }));
+            assert_eq!(text["style"], name);
+        }
+        for (align, justify, names) in [
+            (
+                wit::Align::Start,
+                Some(wit::Justify::Start),
+                ("start", "start"),
+            ),
+            (wit::Align::End, Some(wit::Justify::End), ("end", "end")),
+            (
+                wit::Align::Stretch,
+                Some(wit::Justify::FillFirst),
+                ("stretch", "fillFirst"),
+            ),
+        ] {
+            let stack = rendered(wit::Component::Stack(wit::Stack {
+                direction: wit::Direction::Row,
+                gap: 0,
+                align,
+                justify,
+            }));
+            assert_eq!(stack["direction"], "row");
+            assert_eq!(
+                (&stack["align"], &stack["justify"]),
+                (&names.0.into(), &names.1.into())
+            );
+        }
+        for (animation, name) in [
+            (wit::Animation::Bob, "bob"),
+            (wit::Animation::Hop, "hop"),
+            (wit::Animation::Wave, "wave"),
+            (wit::Animation::Nap, "nap"),
+            (wit::Animation::Sparkle, "sparkle"),
+            (wit::Animation::Shake, "shake"),
+            (wit::Animation::Fade, "fade"),
+        ] {
+            let node = PluginNode::from(wit::Node {
+                component: wit::Component::Divider,
+                animation: Some(animation),
+                children: vec![1, 2],
+            });
+            assert_eq!(node.children, vec![1, 2]);
+            let json = serde_json::to_value(node).expect("serialises");
+            assert_eq!(json["animation"], name);
+        }
+    }
+
+    #[test]
+    fn service_ui_updates_become_ui_changes() {
+        let place = WebviewPlace::SidePanel;
+        let cases = [
+            (
+                UiUpdate::Clear {
+                    slot: wit::Slot::MemberBadge(3),
+                },
+                PluginUiChange::Clear {
+                    slot: PluginSlot::MemberBadge { session: 3 },
+                },
+            ),
+            (UiUpdate::CloseDialog, PluginUiChange::CloseDialog),
+            (
+                UiUpdate::PanelPopover { open: true },
+                PluginUiChange::PanelPopover { open: true },
+            ),
+            (UiUpdate::OpenPermissions, PluginUiChange::OpenPermissions),
+            (
+                UiUpdate::UserMenuEntry {
+                    label: Some("Kick".into()),
+                    sessions: Some(vec![4]),
+                },
+                PluginUiChange::UserMenuEntry {
+                    label: Some("Kick".into()),
+                    sessions: Some(vec![4]),
+                },
+            ),
+            (
+                UiUpdate::WebviewShow {
+                    place,
+                    entry: "index.html".into(),
+                },
+                PluginUiChange::WebviewShow {
+                    place: PluginWebviewPlace::SidePanel,
+                    url: super::super::webview::url("poll", "index.html"),
+                },
+            ),
+            (
+                UiUpdate::WebviewHide {
+                    place: WebviewPlace::PanelPopover,
+                },
+                PluginUiChange::WebviewHide {
+                    place: PluginWebviewPlace::PanelPopover,
+                },
+            ),
+            (
+                UiUpdate::WebviewPost {
+                    message: "hi".into(),
+                    places: vec![WebviewPlace::Dialog, WebviewPlace::Stage],
+                },
+                PluginUiChange::WebviewPost {
+                    message: "hi".into(),
+                    places: vec![PluginWebviewPlace::Dialog, PluginWebviewPlace::Stage],
+                },
+            ),
+            (
+                UiUpdate::WebviewSizeHint {
+                    min_width: 10,
+                    min_height: 20,
+                },
+                PluginUiChange::WebviewSizeHint {
+                    min_width: 10,
+                    min_height: 20,
+                },
+            ),
+            (
+                UiUpdate::SidePanelStatus { text: "3".into() },
+                PluginUiChange::SidePanelStatus { text: "3".into() },
+            ),
+            (
+                UiUpdate::StageTree {
+                    nodes: vec![wit::Node {
+                        component: wit::Component::Divider,
+                        animation: None,
+                        children: vec![],
+                    }],
+                },
+                PluginUiChange::StageTree {
+                    nodes: vec![node(PluginComponent::Divider)],
+                },
+            ),
+        ];
+        for (update, expected) in cases {
+            assert_eq!(PluginUiChange::new("poll", update), expected);
+        }
+        // Only `new` knows the plugin, so a plain conversion keeps the entry as it is.
+        assert_eq!(
+            PluginUiChange::from(UiUpdate::WebviewShow {
+                place,
+                entry: "index.html".into(),
+            }),
+            PluginUiChange::WebviewShow {
+                place: PluginWebviewPlace::SidePanel,
+                url: "index.html".into(),
+            }
+        );
+        for slot in [
+            wit::Slot::Panel,
+            wit::Slot::ProfileCard(1),
+            wit::Slot::ChatDecoration(2),
+            wit::Slot::Settings,
+            wit::Slot::Dialog,
+        ] {
+            let ours = PluginSlot::from(slot.clone());
+            assert_eq!(
+                format!("{:?}", ours.into_wit()),
+                format!("{:?}", Some(slot))
+            );
+        }
+    }
+
+    #[test]
+    fn cleared_slots_and_user_menu_entries_follow_the_plugin() {
+        let mut trees = Trees::default();
+        set(
+            &mut trees,
+            PluginSlot::Panel,
+            vec![node(PluginComponent::Divider)],
+        );
+        let entry = PluginUiChange::UserMenuEntry {
+            label: Some("Invite".into()),
+            sessions: None,
+        };
+        trees.apply("poll", &entry);
+        trees.apply("poll", &PluginUiChange::PanelPopover { open: true });
+        trees.apply("poll", &PluginUiChange::OpenPermissions);
+        let changes: Vec<_> = trees.snapshot().into_iter().map(|ui| ui.change).collect();
+        assert_eq!(changes.len(), 2);
+        assert!(changes.contains(&entry));
+
+        trees.apply(
+            "poll",
+            &PluginUiChange::Clear {
+                slot: PluginSlot::Panel,
+            },
+        );
+        trees.apply(
+            "ghost",
+            &PluginUiChange::Clear {
+                slot: PluginSlot::Panel,
+            },
+        );
+        assert_eq!(
+            trees
+                .snapshot()
+                .into_iter()
+                .map(|ui| ui.change)
+                .collect::<Vec<_>>(),
+            vec![entry]
+        );
+        trees.apply(
+            "poll",
+            &PluginUiChange::UserMenuEntry {
+                label: None,
+                sessions: None,
+            },
+        );
+        assert!(trees.snapshot().is_empty());
+    }
+
+    #[test]
+    fn stage_activities_carry_the_starter_name() {
+        use mumcord_plugins::stage::ActivitySnapshot;
+        for (kind, view_kind) in [
+            (ActivityKind::Activity, StageActivityKind::Activity),
+            (ActivityKind::GetPlugin, StageActivityKind::GetPlugin),
+        ] {
+            let view = StageActivityView::from(StageActivity {
+                activity: ActivitySnapshot {
+                    id: "a1".into(),
+                    plugin: "chess".into(),
+                    plugin_name: "Chess".into(),
+                    title: "Game".into(),
+                    starter: 3,
+                    participants: vec![3, 4],
+                    max: 2,
+                    joined: true,
+                    started_by_me: false,
+                    web: true,
+                    kind,
+                },
+                starter_name: "Ann".into(),
+            });
+            assert_eq!(
+                view,
+                StageActivityView {
+                    id: "a1".into(),
+                    plugin: "chess".into(),
+                    plugin_name: "Chess".into(),
+                    title: "Game".into(),
+                    starter: 3,
+                    starter_name: "Ann".into(),
+                    participants: vec![3, 4],
+                    max: 2,
+                    joined: true,
+                    started_by_me: false,
+                    web: true,
+                    kind: view_kind,
+                }
+            );
+        }
+    }
 }
