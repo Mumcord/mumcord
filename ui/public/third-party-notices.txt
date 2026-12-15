@@ -8574,15 +8574,14 @@ RUST DEPENDENCIES
 Mumcord links the following Rust crates. Each crate is listed with the
 license(s) it is distributed under, followed by the license text(s).
 
-* MIT License (704 crates)
-* Apache License 2.0 (46 crates)
+* MIT License (706 crates)
+* Apache License 2.0 (44 crates)
 * BSD 3-Clause "New" or "Revised" License (34 crates)
 * ISC License (21 crates)
 * Unicode License v3 (19 crates)
 * Mozilla Public License 2.0 (6 crates)
 * zlib License (3 crates)
 * Boost Software License 1.0 (2 crates)
-* BSD 2-Clause "Simplified" License (1 crate)
 * Creative Commons Zero v1.0 Universal (1 crate)
 * The Unlicense (1 crate)
 
@@ -10379,7 +10378,6 @@ Apache License 2.0
 --------------------------------------------------------------------------------
 
 Used by:
-  - ab_glyph 0.2.33 (https://github.com/alexheretic/ab-glyph)
   - ab_glyph_rasterizer 0.1.10 (https://github.com/alexheretic/ab-glyph)
   - audio-codec-algorithms 0.8.1 (https://github.com/karip/audio-codec-algorithms)
   - aws-lc-sys 0.48.0 (https://github.com/aws/aws-lc-rs)
@@ -10387,7 +10385,6 @@ Used by:
   - cranelift-assembler-x64 0.138.1
   - cranelift-bitset 0.138.1 (https://github.com/bytecodealliance/wasmtime)
   - dunce 1.0.5 (https://gitlab.com/kornelski/dunce)
-  - owned_ttf_parser 0.25.3 (https://github.com/alexheretic/owned-ttf-parser)
   - pulley-interpreter 51.0.1 (https://github.com/bytecodealliance/wasmtime/tree/main/pulley)
   - pulley-macros 51.0.1 (https://github.com/bytecodealliance/wasmtime/tree/main/pulley/macros)
   - rpassword 7.5.5 (https://github.com/conradkleinespel/rpassword)
@@ -10473,24 +10470,6 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
-
-
---------------------------------------------------------------------------------
-BSD 2-Clause "Simplified" License
---------------------------------------------------------------------------------
-
-Used by:
-  - Inflector 0.11.4 (https://github.com/whatisinternet/inflector)
-
-Copyright (c) <year> <owner> 
-
-Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
-
-1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
-
-2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
-
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 --------------------------------------------------------------------------------
@@ -15864,35 +15843,6 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - ttf-parser 0.25.1 (https://github.com/harfbuzz/ttf-parser)
-
-Copyright (c) 2018 Yevhenii Reizner
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-
-
-
---------------------------------------------------------------------------------
-MIT License
---------------------------------------------------------------------------------
-
-Used by:
   - want 0.3.2 (https://github.com/seanmonstar/want)
 
 Copyright (c) 2018-2019 Sean McArthur
@@ -16455,6 +16405,42 @@ Used by:
   - salsa20 0.10.2 (https://github.com/RustCrypto/stream-ciphers)
 
 Copyright (c) 2019 Eric McCorkle
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+
+--------------------------------------------------------------------------------
+MIT License
+--------------------------------------------------------------------------------
+
+Used by:
+  - font-types 0.12.7 (https://github.com/googlefonts/fontations)
+  - read-fonts 0.47.0 (https://github.com/googlefonts/fontations)
+  - skrifa 0.50.0 (https://github.com/googlefonts/fontations)
+
+Copyright (c) 2019 Fontations Developers
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -19695,7 +19681,7 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
-  - tauri-specta 2.0.0-rc.29 (https://github.com/specta-rs/tauri-specta)
+  - tauri-specta 2.0.0-rc.30 (https://github.com/specta-rs/tauri-specta)
 
 MIT License
 
@@ -20094,6 +20080,36 @@ MIT License
 --------------------------------------------------------------------------------
 
 Used by:
+  - ingame-overlay 0.1.0 (https://github.com/Mumcord/ingame-overlay)
+
+MIT License
+
+Copyright (c) 2026 The ingame-overlay authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+--------------------------------------------------------------------------------
+MIT License
+--------------------------------------------------------------------------------
+
+Used by:
   - mumble-client-protocol 0.5.0 (https://github.com/Mumcord/mumble-client-protocol)
 
 MIT License
@@ -20167,11 +20183,10 @@ Used by:
   - p12-keystore 0.4.3 (https://github.com/ancwrd1/p12-keystore)
   - qrcodegen 1.8.0 (https://github.com/nayuki/QR-Code-generator)
   - rcgen 0.14.12 (https://github.com/rustls/rcgen)
-  - specta-macros 2.0.0-rc.28 (https://github.com/specta-rs/specta)
-  - specta-serde 0.0.15 (https://github.com/specta-rs/specta)
-  - specta-typescript 0.0.15 (https://github.com/specta-rs/specta)
-  - specta-util 0.0.15 (https://github.com/specta-rs/specta)
-  - specta 2.0.0-rc.28 (https://github.com/specta-rs/specta)
+  - specta-macros 2.0.0-rc.29 (https://github.com/specta-rs/specta)
+  - specta-serde 0.0.16 (https://github.com/specta-rs/specta)
+  - specta-typescript 0.0.16 (https://github.com/specta-rs/specta)
+  - specta 2.0.0-rc.29 (https://github.com/specta-rs/specta)
   - ssip-client-async 0.19.0 (https://github.com/odilia-app/ssip-client-async/)
   - ssip 0.5.0 (https://github.com/odilia-app/ssip-client-async/)
   - tauri-plugin-clipboard-manager 2.5.0 (https://github.com/tauri-apps/plugins-workspace)
@@ -20182,7 +20197,8 @@ Used by:
   - tauri-plugin-opener 2.7.3 (https://github.com/tauri-apps/plugins-workspace)
   - tauri-plugin-single-instance 2.5.5 (https://github.com/tauri-apps/plugins-workspace)
   - tauri-plugin-updater 2.14.1 (https://github.com/tauri-apps/plugins-workspace)
-  - tauri-specta-macros 2.0.0-rc.29 (https://github.com/specta-rs/tauri-specta)
+  - tauri-specta-macros 2.0.0-rc.30 (https://github.com/specta-rs/tauri-specta)
+  - tauri-specta-pin 0.1.1 (https://github.com/specta-rs/tauri-specta)
   - tauri-winrt-notification 0.8.1 (https://github.com/tauri-apps/winrt-notification)
   - v4l2-sys-mit 0.3.0
   - webview2-com-macros 0.8.1 (https://github.com/wravery/webview2-rs)
@@ -20582,7 +20598,6 @@ Used by:
   - once_cell 1.21.4 (https://github.com/matklad/once_cell)
   - ordered-stream 0.2.0 (https://github.com/danieldg/ordered-stream)
   - parking 2.2.1 (https://github.com/smol-rs/parking)
-  - paste 1.0.15 (https://github.com/dtolnay/paste)
   - pastey 0.2.3 (https://github.com/as1100k/pastey)
   - pin-project-lite 0.2.19 (https://github.com/taiki-e/pin-project-lite)
   - piper 0.2.5 (https://github.com/smol-rs/piper)
