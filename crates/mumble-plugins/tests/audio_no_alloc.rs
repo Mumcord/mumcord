@@ -115,8 +115,13 @@ fn the_taps_never_allocate_while_plugins_come_and_go() {
     for callbacks in callbacks {
         let bridge = Arc::new(AudioBridge::create_in(dir.path()).expect("the shared file"));
         let path = bridge.path().expect("its file");
+        let file = std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(&path)
+            .expect("the shared file opens");
         // SAFETY: the callbacks are plain functions of this test.
-        let thread = unsafe { AudioThread::start(&path, callbacks) }.expect("the audio thread");
+        let thread = unsafe { AudioThread::start(&file, callbacks) }.expect("the audio thread");
         bridge.activate(callbacks.lanes());
         plugins.push((bridge, thread));
     }

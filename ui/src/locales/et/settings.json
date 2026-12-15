@@ -881,6 +881,7 @@
     "description": "Programmid, mis on kirjutatud ametlikule Mumble'i kliendile. Need ei tööta liivakastis ja neil on täielik juurdepääs sinu arvutile.",
     "allow": "Luba Mumble'i pluginad",
     "chip": "Natiivne · täielik juurdepääs",
+    "chipSandboxed": "Natiivne · liivakastis",
     "loading": "Mumble'i pluginate laadimine…",
     "loadFailed": "Mumble'i pluginate loendit ei õnnestunud laadida.",
     "none": "Mumble'i pluginaid pole paigaldatud.",
@@ -1001,6 +1002,28 @@
       "audio": "Helile juurdepääs",
       "audioHint": "Kuuleb sinu mikrofoni ja kõiki, keda sina kuuled, ning saab mõlemat muuta. Lisab sisselülitatuna 10 ms viivitust.",
       "audioTooSlow": "Helile juurdepääs lülitati välja: plugin oli liiga aeglane"
+    },
+    "sandbox": {
+      "title": "Liivakast",
+      "switch": "Käivita liivakastis",
+      "hint": "Piirab, mida plugin sinu arvutis teha saab. Töötav plugin käivitub uuesti, kui seda muudad.",
+      "off": "Väljas: plugin saab teha kõike, mida saab teha sinu installitud programm.",
+      "blocks": "Selles arvutis liivakast blokeerib:",
+      "allows": "See ei blokeeri:",
+      "item": {
+        "filesBlocked": "Sinu failide lugemine ja muutmine (plugina enda kaust jääb loetavaks)",
+        "filesChangesBlocked": "Sinu failide muutmine",
+        "filesRead": "Sinu failide lugemine",
+        "files": "Sinu failide lugemine ja muutmine",
+        "network": "Võrguühendused",
+        "programs": "Muude programmide käivitamine"
+      },
+      "reason": {
+        "noLandlock": "Sellel Linuxi tuumal pole Landlocki, seega ei saa liivakast takistada pluginal sinu faile lugemast.",
+        "gameMemory": "Asukohaandmed on sees: et plugin saaks lugeda mängu mälu, jätab liivakast selles süsteemis rohkem lahti.",
+        "unsupported": "Sellel süsteemil pole pluginatele liivakasti, seega selle sisselülitamine ei blokeeri midagi ja plugin ei käivitu."
+      },
+      "problem": "Liivakast võis blokeerida midagi, mida see plugin vajab. Lülita liivakast Üksikasjades välja, et proovida ilma selleta."
     },
     "update": {
       "available": "Plugin teatab, et uuendus on saadaval",

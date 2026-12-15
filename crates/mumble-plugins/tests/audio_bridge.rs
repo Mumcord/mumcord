@@ -102,8 +102,13 @@ fn setup(callbacks: Callbacks) -> Setup {
     let dir = tempfile::tempdir().expect("a folder for the shared file");
     let bridge = Arc::new(AudioBridge::create_in(dir.path()).expect("the shared file"));
     let path = bridge.path().expect("a new bridge has its file");
+    let file = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&path)
+        .expect("the shared file opens");
     // SAFETY: the callbacks are plain functions of this test.
-    let thread = unsafe { AudioThread::start(&path, callbacks) }.expect("the audio thread");
+    let thread = unsafe { AudioThread::start(&file, callbacks) }.expect("the audio thread");
     bridge.remove_file();
     bridge.activate(callbacks.lanes());
     let hub = AudioHub::default();

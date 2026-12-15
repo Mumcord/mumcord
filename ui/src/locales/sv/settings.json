@@ -881,6 +881,7 @@
     "description": "Program skrivna för den officiella Mumble-klienten. De körs inte i en sandlåda och har full tillgång till din dator.",
     "allow": "Tillåt Mumble-tillägg",
     "chip": "Inbyggd · full åtkomst",
+    "chipSandboxed": "Inbyggd · i sandlåda",
     "loading": "Läser in Mumble-tillägg…",
     "loadFailed": "Mumble-tilläggen kunde inte listas.",
     "none": "Inga Mumble-tillägg är installerade.",
@@ -1001,6 +1002,28 @@
       "audio": "Ljudåtkomst",
       "audioHint": "Hör din mikrofon och alla du hör, och kan ändra båda. Lägger till 10 ms fördröjning medan den är på.",
       "audioTooSlow": "Ljudåtkomsten stängdes av: tillägget var för långsamt"
+    },
+    "sandbox": {
+      "title": "Sandlåda",
+      "switch": "Kör i en sandlåda",
+      "hint": "Begränsar vad tillägget kan göra på din dator. Ett tillägg som körs startar om när du ändrar detta.",
+      "off": "Av: tillägget kan göra allt som ett program du installerar kan göra.",
+      "blocks": "På den här datorn blockerar sandlådan:",
+      "allows": "Den blockerar inte:",
+      "item": {
+        "filesBlocked": "Att läsa och ändra dina filer (tilläggets egen mapp förblir läsbar)",
+        "filesChangesBlocked": "Att ändra dina filer",
+        "filesRead": "Att läsa dina filer",
+        "files": "Att läsa och ändra dina filer",
+        "network": "Nätverksanslutningar",
+        "programs": "Att starta andra program"
+      },
+      "reason": {
+        "noLandlock": "Den här Linux-kärnan har inte Landlock, så sandlådan kan inte hindra tillägget från att läsa dina filer.",
+        "gameMemory": "Positionsdata är på: för att tillägget ska kunna läsa spelets minne lämnar sandlådan mer öppet på det här systemet.",
+        "unsupported": "Det här systemet har ingen sandlåda för tillägg, så att slå på den blockerar ingenting och tillägget startar inte."
+      },
+      "problem": "Sandlådan kan ha blockerat något som det här tillägget behöver. Stäng av sandlådan i Detaljer för att prova utan den."
     },
     "update": {
       "available": "Pluginet säger att en uppdatering finns",

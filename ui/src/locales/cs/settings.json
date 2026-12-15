@@ -899,6 +899,7 @@
     "description": "Programy napsané pro oficiální klient Mumble. Nejsou v izolovaném prostředí a mají plný přístup k tvému počítači.",
     "allow": "Povolit pluginy Mumble",
     "chip": "Nativní · plný přístup",
+    "chipSandboxed": "Nativní · v sandboxu",
     "loading": "Načítám pluginy Mumble…",
     "loadFailed": "Pluginy Mumble se nepodařilo vypsat.",
     "none": "Nejsou nainstalované žádné pluginy Mumble.",
@@ -1019,6 +1020,28 @@
       "audio": "Přístup ke zvuku",
       "audioHint": "Slyší váš mikrofon i všechny, které slyšíte, a může obojí měnit. Dokud je zapnutý, přidává zpoždění 10 ms.",
       "audioTooSlow": "Přístup ke zvuku byl vypnut: plugin byl příliš pomalý"
+    },
+    "sandbox": {
+      "title": "Sandbox",
+      "switch": "Spouštět v sandboxu",
+      "hint": "Omezuje, co může plugin dělat na tvém počítači. Běžící plugin se po změně spustí znovu.",
+      "off": "Vypnuto: plugin může dělat všechno, co může program, který nainstaluješ.",
+      "blocks": "Na tomto počítači sandbox blokuje:",
+      "allows": "Neblokuje:",
+      "item": {
+        "filesBlocked": "Čtení a změny tvých souborů (vlastní složka pluginu zůstává čitelná)",
+        "filesChangesBlocked": "Změny tvých souborů",
+        "filesRead": "Čtení tvých souborů",
+        "files": "Čtení a změny tvých souborů",
+        "network": "Síťová připojení",
+        "programs": "Spouštění jiných programů"
+      },
+      "reason": {
+        "noLandlock": "Toto jádro Linuxu nemá Landlock, takže sandbox nemůže pluginu zabránit ve čtení tvých souborů.",
+        "gameMemory": "Polohová data jsou zapnutá: aby plugin mohl číst paměť hry, nechává sandbox v tomto systému více otevřeno.",
+        "unsupported": "Tento systém nemá pro pluginy sandbox, takže jeho zapnutí nic neblokuje a plugin se nespustí."
+      },
+      "problem": "Sandbox mohl zablokovat něco, co tento plugin potřebuje. Vypni sandbox v Podrobnostech a zkus to bez něj."
     },
     "update": {
       "available": "Plugin hlásí, že je k dispozici aktualizace",

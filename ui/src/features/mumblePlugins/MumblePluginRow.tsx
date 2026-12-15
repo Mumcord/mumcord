@@ -5,6 +5,7 @@ import { formatSize } from "../settings/formatSize";
 import { Fingerprint } from "./Fingerprint";
 import { pluginName, pluginVersion } from "./format";
 import { MumblePluginPermissions } from "./MumblePluginPermissions";
+import { MumblePluginSandbox } from "./MumblePluginSandbox";
 import { MumblePluginUpdate } from "./MumblePluginUpdate";
 
 interface MumblePluginRowProps {
@@ -13,12 +14,15 @@ interface MumblePluginRowProps {
   stopped: boolean;
   onSetEnabled: (enabled: boolean) => void;
   onSetPermission: (permission: MumblePluginPermissionKind, on: boolean) => void;
+  /** Switches the OS sandbox (#981). */
+  onSetSandbox: (on: boolean) => void;
   onReview: () => void;
   onRemove: () => void;
 }
 
 /**
- * One installed Mumble plugin: name, the "Native · full access" chip (FR-19.23), version and
+ * One installed Mumble plugin: name, the "Native · full access" chip (FR-19.23; "Native ·
+ * sandboxed" while its sandbox is on), version and
  * state, its switch and the details. Everything a plugin or its bundle says about itself is
  * untrusted and rendered as plain text (FR-19.22).
  */
@@ -27,6 +31,7 @@ export function MumblePluginRow({
   stopped,
   onSetEnabled,
   onSetPermission,
+  onSetSandbox,
   onReview,
   onRemove,
 }: MumblePluginRowProps) {
@@ -47,6 +52,11 @@ export function MumblePluginRow({
   const nameId = `${id}-name`;
   const chipId = `${id}-chip`;
   const statusId = `${id}-status`;
+  const sandboxProblemId = `${id}-sandbox-problem`;
+  // A plugin that failed with the sandbox on is told so (#981): the sandbox may be the cause.
+  const sandboxProblem =
+    plugin.sandbox &&
+    (status === "cannotLoad" || status === "stoppedAfterCrash" || status === "notResponding");
   const detailsId = `${id}-details`;
   const fingerprintLabelId = `${id}-fingerprint`;
   // An action button is named by its own text plus the plugin, so the rows stay apart.
@@ -68,7 +78,7 @@ export function MumblePluginRow({
             {name}
           </span>
           <span id={chipId} className="mumble-plugin__chip">
-            {t("mumblePlugins.chip")}
+            {t(plugin.sandbox ? "mumblePlugins.chipSandboxed" : "mumblePlugins.chip")}
           </span>
           <p id={statusId} className="settings-switch__status settings-hint">
             {version !== null && `${version} · `}
@@ -77,6 +87,11 @@ export function MumblePluginRow({
               {t(`mumblePlugins.statusLong.${shown}`, { name })}
             </span>
           </p>
+          {sandboxProblem && (
+            <p id={sandboxProblemId} className="settings-warning">
+              {t("mumblePlugins.sandbox.problem")}
+            </p>
+          )}
         </div>
         <div className="mumble-plugin__controls">
           {(status === "stoppedAfterCrash" || status === "notResponding") && (
@@ -146,7 +161,7 @@ export function MumblePluginRow({
             role="switch"
             className="settings-switch__input"
             aria-labelledby={`${nameId} ${chipId}`}
-            aria-describedby={statusId}
+            aria-describedby={sandboxProblem ? `${statusId} ${sandboxProblemId}` : statusId}
             checked={plugin.enabled}
             disabled={switchDisabled}
             onChange={(event) => {
@@ -184,6 +199,11 @@ export function MumblePluginRow({
               plugin={plugin}
               disabled={stopped}
               onChange={onSetPermission}
+            />
+            <MumblePluginSandbox
+              plugin={plugin}
+              disabled={stopped || status === "starting"}
+              onChange={onSetSandbox}
             />
             <div className="mumble-plugin__remove">
               <button

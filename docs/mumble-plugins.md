@@ -14,7 +14,7 @@ Mumble plugins are **off by default** and marked **Beta**. In this first version
 | Sandboxed            | **Yes.** No access to files, the network or other programs beyond the permissions you grant | **No.** Full access to your computer, like any program you install                                                       | No. They read the position from a running game                            |
 | How they run         | Inside Mumcord, in a sandbox                                                                | Each in its own helper process next to Mumcord                                                                           | Each in its own helper process, only while positional audio is on         |
 
-Wherever a Mumble plugin appears, Mumcord shows the chip **Native · full access** next to its name, so the two kinds on the Plugins page cannot be mixed up.
+Wherever a Mumble plugin appears, Mumcord shows the chip **Native · full access** (or **Native · sandboxed** while its sandbox is on, see below) next to its name, so the two kinds on the Plugins page cannot be mixed up.
 
 If you install a Mumble plugin that has the same file name as a Game plugin, the installed one wins: the Game plugins entry is never started and points to Plugins → Mumble plugins, so no library runs twice.
 
@@ -97,8 +97,19 @@ Every Mumble plugin runs in its own small helper program (`mumcord-mumble-plugin
 
 **What this does not protect:**
 
-- The helper is **not a sandbox**. The plugin has your full rights on the computer: it can read and change your files (including Mumcord's own files in your profile), use the network, and start other programs.
-- Mumcord cannot see or limit what a plugin does outside the plugin interface, for example what it sends to the internet.
+- The helper is **not a sandbox** unless you turn on the sandbox below. Without it the plugin has your full rights on the computer: it can read and change your files (including Mumcord's own files in your profile), use the network, and start other programs.
+- Mumcord cannot see or limit what a plugin does outside the plugin interface, for example what it sends to the internet, except as far as the sandbox blocks it.
+
+**Optional sandbox (since 0.14.0).** In a plugin's **Details**, turn on **Run in a sandbox**. It is off by default; a running plugin starts again when you change it. The helper then restricts itself before the plugin is loaded, and the details list what the sandbox blocks on your computer and what it does not:
+
+| System  | Without "Positional data"                                                             | With "Positional data"                                                                 |
+| ------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Linux   | No network, no starting programs, no reading or changing your files (needs Landlock)  | No network, no starting programs, no changing your files; reading files stays possible |
+| Windows | No starting programs, no changing your files; the network stays open                  | No starting programs; files and network stay open                                      |
+| macOS   | No network, no starting programs, no changing your files, no reading your home folder | Same                                                                                   |
+| FreeBSD | No opening files, no network, no starting programs                                    | Not restricted                                                                         |
+
+Positional plugins keep reading the game's memory; that is why the sandbox leaves more open for them. A blocked action fails inside the plugin; if the plugin then cannot be loaded, crashes or stops answering, its row says the sandbox may be the cause, and you can turn the sandbox off to try without it.
 
 Mumcord sends no information about your installed Mumble plugins anywhere. A crash of a Mumble plugin is noted on your computer only and is never part of Mumcord's crash reports.
 

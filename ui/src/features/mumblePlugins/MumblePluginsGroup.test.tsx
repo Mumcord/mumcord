@@ -57,9 +57,13 @@ async function renderGroup(allowed = true) {
 }
 
 const CHIP = "Native · full access";
+const SANDBOXED_CHIP = "Native · sandboxed";
 
 function pluginSwitch(name: string) {
-  return screen.findByRole("switch", { name: `${name} ${CHIP}` });
+  return screen.findByRole("switch", {
+    name: (accessible) =>
+      accessible === `${name} ${CHIP}` || accessible === `${name} ${SANDBOXED_CHIP}`,
+  });
 }
 
 async function row(name: string) {
@@ -95,6 +99,8 @@ function installed(status: MumblePluginStatus, more: Partial<MumblePlugin> = {})
     audioTooSlow: false,
     deliveringPositions: false,
     updateUrl: null,
+    sandbox: false,
+    sandboxLimits: { files: "blocked", network: true, programs: true, reason: null },
     ...more,
   };
 }
@@ -413,8 +419,9 @@ describe("MumblePluginsGroup", () => {
     expect(sample.getByText(/Does sample things\./)).toBeVisible();
     expect(sample.getByText("3F9A 12C4 … 8B01")).toBeVisible();
     expect(sample.getByText("File libsample.so · 2.0 KB")).toBeVisible();
-    // The plugin's own switch and the five permission switches, "Audio access" among them.
-    expect(sample.getAllByRole("switch")).toHaveLength(6);
+    // The plugin's own switch, the five permission switches ("Audio access" among them) and
+    // the sandbox switch.
+    expect(sample.getAllByRole("switch")).toHaveLength(7);
     expect(sample.getByRole("switch", { name: "Audio access" })).toBeEnabled();
     expect(sample.queryByText(/not supported yet/)).not.toBeInTheDocument();
     expect(sample.queryByRole("checkbox")).not.toBeInTheDocument();
@@ -588,6 +595,83 @@ describe("MumblePluginsGroup", () => {
     expect(
       sample.getByText(new RegExp(en.mumblePlugins.permissions.positionalNote.slice(0, 30))),
     ).toBeVisible();
+  });
+
+  it("switches the sandbox on and off and says what it blocks (#981)", async () => {
+    api.mock.setMumblePlugins([installed("running")]);
+    const setSandbox = vi.spyOn(api, "mumblePluginsSetSandbox");
+    const { container } = await renderGroup();
+    const sample = await row("Sample");
+    expect(sample.getByText("Native · full access")).toBeVisible();
+    fireEvent.click(sample.getByRole("button", { name: "Details Sample" }));
+    const sandbox = () => sample.getByRole("switch", { name: "Run in a sandbox" });
+    // Off by default, and the row says what that means.
+    expect(sandbox()).not.toBeChecked();
+    expect(sandbox()).toHaveAccessibleDescription(
+      `${en.mumblePlugins.sandbox.hint} ${en.mumblePlugins.sandbox.off}`,
+    );
+    fireEvent.click(sandbox());
+    expect(setSandbox).toHaveBeenCalledWith("sample", true);
+    await waitFor(() => {
+      expect(sandbox()).toBeChecked();
+    });
+    expect(sample.getByText("Native · sandboxed")).toBeVisible();
+    const items = en.mumblePlugins.sandbox.item;
+    const blocked = sample.getByRole("list");
+    expect(
+      within(blocked)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual([items.filesBlocked, items.network, items.programs]);
+    expect(sample.queryByText(en.mumblePlugins.sandbox.allows)).toBeNull();
+    expect(await axeViolations(container)).toEqual([]);
+    fireEvent.click(sandbox());
+    expect(setSandbox).toHaveBeenLastCalledWith("sample", false);
+  });
+
+  it("lists what the sandbox leaves open and why (#981)", async () => {
+    api.mock.setMumblePlugins([
+      installed("running", {
+        sandbox: true,
+        sandboxLimits: {
+          files: "changesBlocked",
+          network: false,
+          programs: true,
+          reason: "gameMemory",
+        },
+      }),
+    ]);
+    await renderGroup();
+    const sample = await row("Sample");
+    fireEvent.click(sample.getByRole("button", { name: "Details Sample" }));
+    const items = en.mumblePlugins.sandbox.item;
+    const lists = sample.getAllByRole("list").map((list) =>
+      within(list)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    );
+    expect(sample.getByText(en.mumblePlugins.sandbox.blocks)).toBeVisible();
+    expect(sample.getByText(en.mumblePlugins.sandbox.allows)).toBeVisible();
+    expect(lists).toEqual([
+      [items.filesChangesBlocked, items.programs],
+      [items.filesRead, items.network],
+    ]);
+    expect(sample.getByText(en.mumblePlugins.sandbox.reason.gameMemory)).toBeVisible();
+  });
+
+  it("tells that the sandbox may have stopped a failed plugin (#981)", async () => {
+    api.mock.setMumblePlugins([
+      installed("stoppedAfterCrash", { sandbox: true, enabled: false }),
+      installed("cannotLoad", { id: "other", reportedName: "Other", sandbox: false }),
+    ]);
+    await renderGroup();
+    const sample = await row("Sample");
+    expect(sample.getByText(en.mumblePlugins.sandbox.problem)).toBeVisible();
+    expect(sample.getByRole("switch", { name: /Sample/ })).toHaveAccessibleDescription(
+      expect.stringContaining(en.mumblePlugins.sandbox.problem) as string,
+    );
+    const other = await row("Other");
+    expect(other.queryByText(en.mumblePlugins.sandbox.problem)).toBeNull();
   });
 
   it("asks once before audio access is turned on (FR-19.51e)", async () => {

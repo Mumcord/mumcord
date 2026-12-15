@@ -908,6 +908,7 @@
     "description": "Cláir a scríobhadh don chliant oifigiúil Mumble. Níl siad i mbosca gainimh agus tá rochtain iomlán acu ar do ríomhaire.",
     "allow": "Ceadaigh breiseáin Mumble",
     "chip": "Dúchasach · rochtain iomlán",
+    "chipSandboxed": "Dúchasach · i mbosca gainimh",
     "loading": "Breiseáin Mumble á lódáil…",
     "loadFailed": "Níorbh fhéidir na breiseáin Mumble a liostú.",
     "none": "Níl aon bhreiseán Mumble suiteáilte.",
@@ -1028,6 +1029,28 @@
       "audio": "Rochtain fuaime",
       "audioHint": "Cloiseann sé do mhicreafón agus gach duine a chloiseann tú, agus is féidir leis an dá rud a athrú. Cuireann sé moill 10 ms leis fad atá sé ar siúl.",
       "audioTooSlow": "Múchadh an rochtain fuaime: bhí an breiseán ró-mhall"
+    },
+    "sandbox": {
+      "title": "Bosca gainimh",
+      "switch": "Rith i mbosca gainimh",
+      "hint": "Cuireann sé teorainn leis an méid is féidir leis an mbreiseán a dhéanamh ar do ríomhaire. Tosaíonn breiseán atá ag rith arís nuair a athraíonn tú seo.",
+      "off": "As: is féidir leis an mbreiseán aon rud a dhéanamh is féidir le clár a shuiteáilfidh tú a dhéanamh.",
+      "blocks": "Ar an ríomhaire seo, cuireann an bosca gainimh bac ar:",
+      "allows": "Ní chuireann sé bac ar:",
+      "item": {
+        "filesBlocked": "Do chomhaid a léamh agus a athrú (fanann fillteán an bhreiseáin féin inléite)",
+        "filesChangesBlocked": "Do chomhaid a athrú",
+        "filesRead": "Do chomhaid a léamh",
+        "files": "Do chomhaid a léamh agus a athrú",
+        "network": "Naisc líonra",
+        "programs": "Cláir eile a thosú"
+      },
+      "reason": {
+        "noLandlock": "Níl Landlock sa eithne Linux seo, mar sin ní féidir leis an mbosca gainimh stop a chur leis an mbreiseán ó do chomhaid a léamh.",
+        "gameMemory": "Tá sonraí suímh ar siúl: ionas gur féidir leis an mbreiseán cuimhne an chluiche a léamh, fágann an bosca gainimh níos mó oscailte ar an gcóras seo.",
+        "unsupported": "Níl bosca gainimh do bhreiseáin ag an gcóras seo, mar sin ní chuireann sé bac ar rud ar bith nuair a chuirtear air é agus ní thosaíonn an breiseán."
+      },
+      "problem": "B'fhéidir gur chuir an bosca gainimh bac ar rud éigin atá de dhíth ar an mbreiseán seo. Cuir an bosca gainimh as in Sonraí chun triail a bhaint as í gan é."
     },
     "update": {
       "available": "Deir an breiseán go bhfuil nuashonrú ar fáil",

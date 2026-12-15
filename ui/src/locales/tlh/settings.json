@@ -872,6 +872,7 @@
     "description": "Mumble ghun nugh vaD ghunmey. ngaQmoHlu'be'; De'wI'lIj Hoch 'el.",
     "allow": "Mumble chelwI'mey yIchaw'",
     "chip": "Hoch 'el · jatlh",
+    "chipSandboxed": "Hoch 'el · Duj Daq",
     "loading": "Mumble chelwI'mey laDlI'…",
     "loadFailed": "Mumble chelwI'mey tetlh laDlaHbe'.",
     "none": "Mumble chelwI' jomlu'pu'be'.",
@@ -992,6 +993,28 @@
       "audio": "wab naD",
       "audioHint": "mIvwa'lIj wab 'ej Hoch DaQoyluSbogh ghaH Qoy, 'ej cha'DIch choH laH. Qapchugh 10 ms mIm chel.",
       "audioTooSlow": "wab naD chu'Ha'lu': QIt chelwI'"
+    },
+    "sandbox": {
+      "title": "Duj Daq",
+      "switch": "Duj Daq mIw",
+      "hint": "chelwI' laH Qap 'e' chaq. mIw chelwI' vaj 'IH ghap qaSpu'.",
+      "off": "Qotlh: chelwI' Hoch laH 'e' choDmeH.",
+      "blocks": "vIghro' pagh 'oH Hoch Duj Daq:",
+      "allows": "Qotlhbe':",
+      "item": {
+        "filesBlocked": "lutlhmey laD je choH",
+        "filesChangesBlocked": "lutlhmey choH",
+        "filesRead": "lutlhmey laD",
+        "files": "lutlhmey laD je choH",
+        "network": "ngeD jaw",
+        "programs": "latlh Qap chenmoH"
+      },
+      "reason": {
+        "noLandlock": "Linux wa' Landlock pagh. vaj Duj Daq chelwI' lutlhmey laD tIv laHbe'.",
+        "gameMemory": "Daq De' chu': chelwI' Quch De' laD laH 'e' choDmeH, Duj Daq law' meH tlhegh.",
+        "unsupported": "vIghro' Duj Daq chelwI'mey pagh. vaj chu' 'ej pagh Qotlh, chelwI' ghap qaSbe'."
+      },
+      "problem": "Duj Daq chaq chelwI' pIj Qotlh. De'wI' Duj Daq Qotlh 'ej DaH tIqel."
     },
     "update": {
       "available": "chu' lI' chelwI' jatlh",

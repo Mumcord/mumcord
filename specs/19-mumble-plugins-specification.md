@@ -21,7 +21,7 @@ This feature closes that gap in small steps. Two things make it delicate, and th
 | Name in the app | What it is | Safety |
 |---|---|---|
 | **Mumcord plugins** | WebAssembly plugins of specs 06, 09 and 13, from the registry | Sandboxed, permissions enforced by Mumcord |
-| **Mumble plugins** | Native libraries written for the official Mumble client's plugin interface | Not sandboxed, full access to the computer |
+| **Mumble plugins** | Native libraries written for the official Mumble client's plugin interface | Not sandboxed, full access to the computer, unless the user switches on the opt-in OS sandbox for that plugin (section 18) |
 | **Game plugins** (existing) | The Mumble plugins for positional audio that Mumcord already lists under Gaming | Native as well; unchanged by phases A to C; move into helper processes in phase D (section 16) |
 
 ### 1.1 What exists today and what is missing
@@ -64,7 +64,7 @@ The upstream interface has **no** functions for context menus, dialogs, windows 
 
 ### 2.2 Out of scope / never
 
-- **Any sandbox promise.** Mumcord never claims a Mumble plugin is restricted. The helper process protects Mumcord, not the user's computer.
+- **Any sandbox promise.** Mumcord never claims a Mumble plugin is restricted. The helper process protects Mumcord, not the user's computer. Since 0.14.0 the one exception is the opt-in OS sandbox of section 18: while it is on, the settings say exactly what it blocks on this computer, and nothing more.
 - **Automatic download or installation of anything**: no plugin repository, no catalogue, no download of updates, no install from a link or from a server.
 - **Legacy plugins** from before Mumble 1.4 (`plugins/mumble_legacy_plugin.h`) and plugins of a future major interface version 2.
 - **32-bit plugins**, and plugins built for a different processor than the running Mumcord (for example an Intel-only plugin on an Apple Silicon build).
@@ -349,7 +349,7 @@ Where the plugin's code runs is the central decision. Both options, honestly:
 | Crash reports | Plugin crashes show up as Mumcord crashes | Kept apart |
 | Audio callbacks | Direct call, cheapest | Needs the shared buffer and budget of phase C; adds up to 10 ms |
 | Build cost | Small: extend the existing host | Higher: a helper program, a message protocol for 38 functions and about 20 events, supervision, one more signed binary per platform. Estimated two to three times the work of phase A in-process |
-| Is it a sandbox? | No | **No.** The plugin still has the user's full rights on the computer |
+| Is it a sandbox? | No | **No.** The plugin still has the user's full rights on the computer. The opt-in OS sandbox of section 18 (0.14.0) builds on the helper |
 
 **Recommendation: helper process, one per plugin.** The product owner accepted that the plugins are unsandboxed; that does not mean a hobby plugin should be able to drop a call or read Mumcord's certificate key from memory. The helper is the difference between "a bad plugin breaks itself" and "a bad plugin breaks Mumcord", and it is the only way to honour the non-blocking audio rule in phase C without trusting third-party code. The extra cost is paid once, in phase A.
 
@@ -485,6 +485,7 @@ Upstream publishes no list of popular third-party plugins; which further plugins
 | Build it at all | Yes, including unsandboxed native code | Product owner, 2026-12-02 |
 | Names | "Mumcord plugins" (sandboxed) and "Mumble plugins" (native, full access); chip "Native · full access" | Fixed wording everywhere |
 | Where the code runs | One helper process per plugin | Section 8.1; protects Mumcord, is not a sandbox |
+| OS sandbox for the helper | Opt-in per plugin, off by default; Landlock + seccomp, Job Object + low integrity, macOS sandbox profile, Capsicum; positional plugins keep reading game memory | Product owner, 0.14.0 (#981); section 18 |
 | Interface versions | 1.0.x to 1.2.x, presented as Mumble 1.5.0 / interface 1.2.0 | As today; no legacy, no 2.x |
 | API tiers | A: read-only + events · B: actions, data, keys, settings, positional, samples · C: audio | Each releasable alone |
 | Never supported | Auto-download, repository, legacy and 32-bit plugins, plugin UI, mobile | Section 2.2 |
@@ -813,3 +814,55 @@ Game plugins that need key presses while the game is in front are not served by 
 - **QK1 – System-wide keys (option 3)?** Default: **no**; only if a concrete, widely used plugin needs it.
 - **QK2 – Deliver keys typed into Mumcord's chat, as upstream does?** Default: **no**; no keys while any Mumcord text field has the focus (FR-19.105).
 - **QK3 – Keys from other Mumcord windows (pop-outs)?** Default: **no**; main window only (FR-19.104).
+
+## 18. Opt-in OS sandbox for plugin helpers (issue #981)
+
+### 18.1 Why, and what changes for the user
+
+Since 0.11.0 every Mumble plugin runs in a helper process of its own (section 8.1). That protects Mumcord, not the computer: the plugin can read and write the user's files, open network connections and start programs. Issue #981 asks to restrict the helper with the operating system's sandbox.
+
+**Decision (product owner, 0.14.0): opt-in.** The sandbox is off by default and switched on per plugin in that plugin's details. While it is on, the helper may do only what the plugin host needs: no file access beyond what loading the plugin requires, no network, no starting programs. A plugin with "Positional data" keeps reading the game's memory the way it does today (`process_vm_readv`, `ReadProcessMemory`, `task_for_pid`). The settings show per plugin whether the sandbox is on and what it blocks on this computer; a plugin that fails while the sandbox is on gets a clear message.
+
+What a system can enforce differs, and the reading of game memory needs some doors left open. The settings therefore never show a fixed promise: they show what the sandbox blocks on this computer with the plugin's current switches.
+
+### 18.2 Requirements
+
+- **FR-19.111** **Switch.** Each installed Mumble plugin has a switch "Run in a sandbox" in its details, off after install. A new file of the same plugin (FR-19.52, "keep settings" or not) keeps the choice, because turning it off silently would weaken the protection. The switch is stored per plugin (`mumble_plugin.sandbox`, migration v45).
+- **FR-19.112** **When it is set up.** The helper restricts itself after it received the start message and before the plugin's library is loaded, before its reader thread exists, so nothing of the plugin ever runs outside the sandbox. FreeBSD is the one exception (FR-19.115). If a sandbox that was asked for cannot be set up, the helper does not load the library and reports the failure; the plugin shows "Cannot be loaded". A helper that starts a plugin without confirming the requested sandbox is a protocol error (protocol version 4).
+- **FR-19.113** **Changing it.** Switching the sandbox on or off starts a running plugin again. With the sandbox on, switching "Positional data" also starts it again, because reading game memory is allowed or forbidden when the sandbox is set up.
+- **FR-19.114** **What is blocked, per system.**
+
+| System | Without "Positional data" | With "Positional data" |
+|---|---|---|
+| Linux | Landlock: reading and changing files outside the system libraries and the plugin's folder. seccomp: network sockets, starting programs (`execve`), opening any file for writing (relative to any folder, so `..` and links do not get around it), `io_uring`, reading or writing other processes (`ptrace`, `process_vm_readv`, `process_vm_writev`). | seccomp only: network, starting programs, changing files, `ptrace`, `process_vm_writev`. Reading files stays possible, because Landlock forbids reading the memory of any process outside the sandbox, which would break positional data. |
+| Linux without Landlock | As with "Positional data"; the settings say that this kernel has no Landlock | Same |
+| Windows | A Job Object that allows no second process (no starting programs) and the helper's token lowered to low integrity (no changes to the user's files and registry). The network is not blocked: that needs an AppContainer, which also forbids `ReadProcessMemory` on games. | The Job Object only: low integrity forbids `ReadProcessMemory` on a game of medium integrity. |
+| macOS | A sandbox profile for the helper (`sandbox_init`): no network, no starting programs, no changes to files, no reading of the home folder except the plugin's folder. `task_for_pid` stays allowed. | Same |
+| FreeBSD | Capsicum capability mode: no opening of files by path, no network, no starting programs. | Not restricted: capability mode forbids reading another process's memory. The settings say so. |
+
+- **FR-19.115** **FreeBSD order.** Capability mode forbids opening files by path, which loading a library needs. On FreeBSD the helper enters it right after the library is loaded and before the first plugin function (`mumble_setMumbleInfo`) is called; the library's own initialisers run before it.
+- **FR-19.116** **Blocked means failing, not ending.** A blocked call fails with an error the plugin sees (`EPERM` on Linux); the helper is never ended for it. The audio exchange file of phase C keeps working inside the sandbox: on Linux, macOS and FreeBSD Mumcord opens the file and hands it to the helper as an open descriptor over a second socket of the channel (`SCM_RIGHTS`), so the sandbox needs no folder the helper may write to. On Windows the helper opens the file by path.
+- **FR-19.117** **Never on the audio thread.** The sandbox is set up once in the helper before the plugin loads. Mumcord's audio threads and the plugin's audio thread are not involved.
+- **FR-19.118** **Settings.** Below the permission switches, a group "Sandbox" with the switch "Run in a sandbox" and its hint. Off: "Off: the plugin can do anything a program you install can do." On: a list of what the sandbox blocks on this computer and a list of what it does not block, from the running helper's report or, while the plugin is not running, from what the sandbox will block with the current switches; plus the reason when it blocks less (no Landlock, positional data, no sandbox on this system). The row's chip reads "Native · sandboxed" instead of "Native · full access" while the sandbox is on (amends FR-19.23).
+- **FR-19.119** **Failure message.** When a plugin with the sandbox on is "Cannot be loaded", "Stopped after a crash" or "Not responding", its row shows, without opening the details: "The sandbox may have blocked something this plugin needs. Turn the sandbox off in Details to try without it." The plugin's switch is described by that text as well.
+- **FR-19.120** **Accessibility and texts.** The switch has a visible label and is described by its hint and by the current lists; the lists are plain lists. All new texts exist in every language Mumcord ships.
+
+### 18.3 Acceptance criteria
+
+- **AC-19.66** (Linux, automated, `crates/mumble-plugins/tests/plugin_process.rs`) The in-repo test plugin in mode `sandbox_probe` tries to read a file outside its folder, create a file, open a network socket, start `/bin/sh`, read the memory of a stand-in game process, and create files outside the audio exchange folder through every folder descriptor it has, with a `..` path and through a link in that folder. Without the sandbox everything works; with it (no "Positional data") everything is blocked (reading only where Landlock exists); with it and "Positional data" the game memory is still read, while writing, network and starting programs stay blocked.
+- **AC-19.67** (Linux, automated) A sandboxed plugin's audio callbacks still change the audio (phase C).
+- **AC-19.68** (UI tests) The switch is off by default, turns on and off, the chip changes, the lists match what the backend reports, the reason is shown, and the failure message appears only for a failed plugin with the sandbox on; no accessibility violations.
+- **AC-19.69** (manual, Windows) With the sandbox on and "Positional data" off, a plugin cannot start a program or write into the user's documents; with "Positional data" on, a positional plugin (e.g. the official game plugins built as Mumble plugins) still delivers positions; the settings list the network as not blocked.
+- **AC-19.70** (manual, macOS) With the sandbox on, a plugin cannot open network connections, start programs or read files in the home folder outside its own; a positional plugin still delivers positions.
+
+### 18.4 Amended requirements
+
+- **Section 1, names table; section 2.2 "Any sandbox promise"; section 8.1 "Is it a sandbox?"**: the helper is still not a sandbox by itself; the opt-in OS sandbox of this section is the only restriction Mumcord states, and only as far as the settings list it.
+- **FR-19.23**: the chip reads "Native · sandboxed" while the plugin's sandbox is on.
+- **Section 13, risk "False sense of safety"**: the lists of FR-19.118 come from what the system enforces and name what stays open, so the sandbox never reads as more than it is.
+
+### 18.5 Open questions (defaults are what building starts on)
+
+- **QS1 – Sandbox on by default?** Default: **no** (product owner, 0.14.0).
+- **QS2 – Windows network block?** Default: **no**; an AppContainer would block it but also forbid `ReadProcessMemory` and needs file permissions granted per plugin. Revisit if a plugin misuses the network.
+- **QS3 – Report each blocked call?** Default: **no**; the failure message of FR-19.119 names the sandbox as a possible cause.

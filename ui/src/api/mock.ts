@@ -4647,6 +4647,10 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       mumblePlugins.setPermission(id, permission, on);
       return Promise.resolve(null);
     },
+    mumblePluginsSetSandbox: (id, on) => {
+      mumblePlugins.setSandbox(id, on);
+      return Promise.resolve(null);
+    },
     mumblePluginsKeyEvent: () => Promise.resolve(null),
     mumblePluginsCancel: (token) => {
       mumblePlugins.cancel(token);

@@ -3879,6 +3879,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "landlock"
+version = "0.4.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "03795bb5dba9d001e861618f7301289e3ad0bb146d0a8192ff5fd8b06d069087"
+dependencies = [
+ "enumflags2",
+ "libc",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4608,11 +4619,13 @@ dependencies = [
 name = "mumcord-mumble-plugins"
 version = "0.13.0"
 dependencies = [
+ "landlock",
  "libc",
  "libloading 0.9.1",
  "object 0.41.1",
  "quick-xml 0.42.0",
  "rtrb",
+ "seccompiler",
  "serde",
  "serde_json",
  "sha2 0.11.3",
@@ -7089,6 +7102,15 @@ dependencies = [
  "pbkdf2 0.13.0",
  "salsa20 0.11.0",
  "sha2 0.11.3",
+]
+
+[[package]]
+name = "seccompiler"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a4ae55de56877481d112a559bbc12667635fdaf5e005712fd4e2b2fa50ffc884"
+dependencies = [
+ "libc",
 ]
 
 [[package]]

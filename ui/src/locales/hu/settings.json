@@ -881,6 +881,7 @@
     "description": "A hivatalos Mumble-klienshez írt programok. Nem futnak homokozóban, és teljes hozzáférésük van a számítógépedhez.",
     "allow": "Mumble-bővítmények engedélyezése",
     "chip": "Natív · teljes hozzáférés",
+    "chipSandboxed": "Natív · homokozóban",
     "loading": "Mumble-bővítmények betöltése…",
     "loadFailed": "A Mumble-bővítmények listája nem tölthető be.",
     "none": "Nincs telepített Mumble-bővítmény.",
@@ -1001,6 +1002,28 @@
       "audio": "Hanghozzáférés",
       "audioHint": "Hallja a mikrofonodat és mindenkit, akit te hallasz, és mindkettőt módosíthatja. Bekapcsolva 10 ms késleltetést ad hozzá.",
       "audioTooSlow": "A hanghozzáférés ki lett kapcsolva: a bővítmény túl lassú volt"
+    },
+    "sandbox": {
+      "title": "Homokozó",
+      "switch": "Futtatás homokozóban",
+      "hint": "Korlátozza, mit tehet a bővítmény a számítógépeden. A futó bővítmény újraindul, ha ezt módosítod.",
+      "off": "Ki: a bővítmény mindent megtehet, amit egy általad telepített program.",
+      "blocks": "Ezen a számítógépen a homokozó blokkolja:",
+      "allows": "Nem blokkolja:",
+      "item": {
+        "filesBlocked": "A fájljaid olvasását és módosítását (a bővítmény saját mappája olvasható marad)",
+        "filesChangesBlocked": "A fájljaid módosítását",
+        "filesRead": "A fájljaid olvasását",
+        "files": "A fájljaid olvasását és módosítását",
+        "network": "A hálózati kapcsolatokat",
+        "programs": "Más programok indítását"
+      },
+      "reason": {
+        "noLandlock": "Ennek a Linux-kernelnek nincs Landlockja, ezért a homokozó nem tudja megakadályozni, hogy a bővítmény olvassa a fájljaidat.",
+        "gameMemory": "A pozícióadatok be vannak kapcsolva: hogy a bővítmény olvashassa a játék memóriáját, a homokozó ezen a rendszeren többet hagy nyitva.",
+        "unsupported": "Ezen a rendszeren nincs homokozó a bővítményekhez, ezért a bekapcsolása semmit sem blokkol, és a bővítmény nem indul el."
+      },
+      "problem": "A homokozó blokkolhatott valamit, amire ennek a bővítménynek szüksége van. Kapcsold ki a homokozót a Részletekben, ha homokozó nélkül szeretnéd kipróbálni."
     },
     "update": {
       "available": "A bővítmény szerint frissítés érhető el",

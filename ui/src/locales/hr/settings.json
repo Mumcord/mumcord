@@ -890,6 +890,7 @@
     "description": "Programi napisani za službenog Mumble klijenta. Ne rade u izoliranom okruženju i imaju potpun pristup tvom računalu.",
     "allow": "Dopusti Mumble dodatke",
     "chip": "Nativno · potpun pristup",
+    "chipSandboxed": "Nativno · u sandboxu",
     "loading": "Učitavanje Mumble dodataka…",
     "loadFailed": "Mumble dodatke nije bilo moguće izlistati.",
     "none": "Nema instaliranih Mumble dodataka.",
@@ -1010,6 +1011,28 @@
       "audio": "Pristup zvuku",
       "audioHint": "Čuje vaš mikrofon i sve koje vi čujete te može mijenjati oboje. Dok je uključen, dodaje kašnjenje od 10 ms.",
       "audioTooSlow": "Pristup zvuku je isključen: dodatak je bio prespor"
+    },
+    "sandbox": {
+      "title": "Sandbox",
+      "switch": "Pokreni u sandboxu",
+      "hint": "Ograničava što dodatak može raditi na tvom računalu. Dodatak koji radi ponovno se pokreće kad ovo promijeniš.",
+      "off": "Isključeno: dodatak može sve što može i program koji instaliraš.",
+      "blocks": "Na ovom računalu sandbox blokira:",
+      "allows": "Ne blokira:",
+      "item": {
+        "filesBlocked": "Čitanje i mijenjanje tvojih datoteka (vlastita mapa dodatka ostaje čitljiva)",
+        "filesChangesBlocked": "Mijenjanje tvojih datoteka",
+        "filesRead": "Čitanje tvojih datoteka",
+        "files": "Čitanje i mijenjanje tvojih datoteka",
+        "network": "Mrežne veze",
+        "programs": "Pokretanje drugih programa"
+      },
+      "reason": {
+        "noLandlock": "Ova Linux jezgra nema Landlock, pa sandbox ne može spriječiti dodatak da čita tvoje datoteke.",
+        "gameMemory": "Podaci o položaju su uključeni: da bi dodatak mogao čitati memoriju igre, sandbox na ovom sustavu ostavlja više otvorenim.",
+        "unsupported": "Ovaj sustav nema sandbox za dodatke, pa njegovo uključivanje ništa ne blokira i dodatak se ne pokreće."
+      },
+      "problem": "Sandbox je možda blokirao nešto što ovaj dodatak treba. Isključi sandbox u Detaljima da probaš bez njega."
     },
     "update": {
       "available": "Dodatak javlja da je dostupno ažuriranje",

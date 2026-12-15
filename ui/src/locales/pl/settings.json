@@ -899,6 +899,7 @@
     "description": "Programy napisane dla oficjalnego klienta Mumble. Nie działają w piaskownicy i mają pełny dostęp do twojego komputera.",
     "allow": "Zezwalaj na wtyczki Mumble",
     "chip": "Natywna · pełny dostęp",
+    "chipSandboxed": "Natywna · w piaskownicy",
     "loading": "Wczytywanie wtyczek Mumble…",
     "loadFailed": "Nie udało się wyświetlić listy wtyczek Mumble.",
     "none": "Brak zainstalowanych wtyczek Mumble.",
@@ -1019,6 +1020,28 @@
       "audio": "Dostęp do dźwięku",
       "audioHint": "Słyszy twój mikrofon i wszystkich, których słyszysz, i może zmieniać jedno i drugie. Gdy jest włączony, dodaje 10 ms opóźnienia.",
       "audioTooSlow": "Dostęp do dźwięku został wyłączony: wtyczka była zbyt wolna"
+    },
+    "sandbox": {
+      "title": "Piaskownica",
+      "switch": "Uruchom w piaskownicy",
+      "hint": "Ogranicza, co wtyczka może robić na twoim komputerze. Działająca wtyczka uruchamia się ponownie, gdy to zmienisz.",
+      "off": "Wyłączona: wtyczka może robić wszystko, co może program zainstalowany przez ciebie.",
+      "blocks": "Na tym komputerze piaskownica blokuje:",
+      "allows": "Nie blokuje:",
+      "item": {
+        "filesBlocked": "Odczyt i zmianę twoich plików (własny folder wtyczki pozostaje do odczytu)",
+        "filesChangesBlocked": "Zmianę twoich plików",
+        "filesRead": "Odczyt twoich plików",
+        "files": "Odczyt i zmianę twoich plików",
+        "network": "Połączenia sieciowe",
+        "programs": "Uruchamianie innych programów"
+      },
+      "reason": {
+        "noLandlock": "To jądro Linuksa nie ma Landlock, więc piaskownica nie może uniemożliwić wtyczce odczytu twoich plików.",
+        "gameMemory": "Dane pozycji są włączone: aby wtyczka mogła czytać pamięć gry, piaskownica zostawia w tym systemie więcej otwartego.",
+        "unsupported": "Ten system nie ma piaskownicy dla wtyczek, więc jej włączenie niczego nie blokuje, a wtyczka się nie uruchamia."
+      },
+      "problem": "Piaskownica mogła zablokować coś, czego potrzebuje ta wtyczka. Wyłącz piaskownicę w Szczegółach, aby spróbować bez niej."
     },
     "update": {
       "available": "Wtyczka informuje, że dostępna jest aktualizacja",

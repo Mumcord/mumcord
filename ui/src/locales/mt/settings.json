@@ -908,6 +908,7 @@
     "description": "Programmi miktubin għall-klijent uffiċjali ta' Mumble. Mhumiex f'sandbox u għandhom aċċess sħiħ għall-kompjuter tiegħek.",
     "allow": "Ippermetti Mumble plugins",
     "chip": "Nattiv · aċċess sħiħ",
+    "chipSandboxed": "Nattiv · fis-sandbox",
     "loading": "Qed jitgħabbew il-Mumble plugins…",
     "loadFailed": "Il-lista tal-Mumble plugins ma setgħetx tintwera.",
     "none": "L-ebda Mumble plugin installat.",
@@ -1028,6 +1029,28 @@
       "audio": "Aċċess għall-awdjo",
       "audioHint": "Jisma' l-mikrofonu tiegħek u lil kulħadd li tisma' int, u jista' jibdel it-tnejn. Iżid dewmien ta' 10 ms sakemm ikun mixgħul.",
       "audioTooSlow": "L-aċċess għall-awdjo ntefa: il-plugin kien bil-mod wisq"
+    },
+    "sandbox": {
+      "title": "Sandbox",
+      "switch": "Mexxi f'sandbox",
+      "hint": "Jillimita dak li l-plugin jista' jagħmel fuq il-kompjuter tiegħek. Plugin li jaħdem jerġa' jibda meta tbiddel dan.",
+      "off": "Mitfi: il-plugin jista' jagħmel kollox li jista' jagħmel programm li tinstalla.",
+      "blocks": "Fuq dan il-kompjuter, is-sandbox jiblokka:",
+      "allows": "Ma jiblokkax:",
+      "item": {
+        "filesBlocked": "Il-qari u t-tibdil tal-fajls tiegħek (il-folder tal-plugin stess jibqa' jinqara)",
+        "filesChangesBlocked": "It-tibdil tal-fajls tiegħek",
+        "filesRead": "Il-qari tal-fajls tiegħek",
+        "files": "Il-qari u t-tibdil tal-fajls tiegħek",
+        "network": "Konnessjonijiet tan-netwerk",
+        "programs": "It-tnedija ta' programmi oħra"
+      },
+      "reason": {
+        "noLandlock": "Dan il-kernel tal-Linux m'għandux Landlock, għalhekk is-sandbox ma jistax iwaqqaf il-plugin milli jaqra l-fajls tiegħek.",
+        "gameMemory": "Id-data tal-pożizzjoni hija mixgħula: biex il-plugin ikun jista' jaqra l-memorja tal-logħba, is-sandbox iħalli aktar miftuħ f'din is-sistema.",
+        "unsupported": "Din is-sistema m'għandhiex sandbox għall-plugins, għalhekk meta tixgħelha ma tiblokka xejn u l-plugin ma jibdax."
+      },
+      "problem": "Is-sandbox jista' jkun li bblokka xi ħaġa li dan il-plugin għandu bżonn. Itfi s-sandbox fid-Dettalji biex tipprova mingħajru."
     },
     "update": {
       "available": "Il-plugin jgħid li hemm aġġornament disponibbli",

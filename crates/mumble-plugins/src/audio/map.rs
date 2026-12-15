@@ -58,12 +58,11 @@ impl Mapping {
     }
 
     /// Maps an exchange file Mumcord created; refuses a file of another size.
-    pub(crate) fn open(path: &Path) -> io::Result<Self> {
-        let file = OpenOptions::new().read(true).write(true).open(path)?;
+    pub(crate) fn open(file: &File) -> io::Result<Self> {
         if file.metadata()?.len() != LEN as u64 {
             return Err(io::Error::from(io::ErrorKind::InvalidData));
         }
-        Self::map(&file)
+        Self::map(file)
     }
 
     pub(crate) fn layout(&self) -> &Layout {

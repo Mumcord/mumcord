@@ -899,6 +899,7 @@
     "description": "Programi, napisani za uradni odjemalec Mumble. Ne tečejo v peskovniku in imajo poln dostop do tvojega računalnika.",
     "allow": "Dovoli vtičnike Mumble",
     "chip": "Izvorni · poln dostop",
+    "chipSandboxed": "Izvorni · v peskovniku",
     "loading": "Nalaganje vtičnikov Mumble …",
     "loadFailed": "Vtičnikov Mumble ni bilo mogoče našteti.",
     "none": "Ni nameščenih vtičnikov Mumble.",
@@ -1019,6 +1020,28 @@
       "audio": "Dostop do zvoka",
       "audioHint": "Sliši vaš mikrofon in vse, ki jih slišite, ter lahko spreminja oboje. Dokler je vklopljen, doda 10 ms zakasnitve.",
       "audioTooSlow": "Dostop do zvoka je bil izklopljen: vtičnik je bil prepočasen"
+    },
+    "sandbox": {
+      "title": "Peskovnik",
+      "switch": "Zaženi v peskovniku",
+      "hint": "Omejuje, kaj lahko vtičnik počne v tvojem računalniku. Vtičnik, ki teče, se znova zažene, ko to spremeniš.",
+      "off": "Izklopljeno: vtičnik lahko počne vse, kar lahko program, ki ga namestiš.",
+      "blocks": "V tem računalniku peskovnik blokira:",
+      "allows": "Ne blokira:",
+      "item": {
+        "filesBlocked": "Branje in spreminjanje tvojih datotek (mapa vtičnika ostane berljiva)",
+        "filesChangesBlocked": "Spreminjanje tvojih datotek",
+        "filesRead": "Branje tvojih datotek",
+        "files": "Branje in spreminjanje tvojih datotek",
+        "network": "Omrežne povezave",
+        "programs": "Zagon drugih programov"
+      },
+      "reason": {
+        "noLandlock": "To jedro Linuxa nima Landlocka, zato peskovnik ne more preprečiti, da bi vtičnik bral tvoje datoteke.",
+        "gameMemory": "Podatki o položaju so vklopljeni: da lahko vtičnik bere pomnilnik igre, peskovnik v tem sistemu pusti več odprtega.",
+        "unsupported": "Ta sistem nima peskovnika za vtičnike, zato vklop ne blokira ničesar in vtičnik se ne zažene."
+      },
+      "problem": "Peskovnik je morda blokiral nekaj, kar ta vtičnik potrebuje. Izklopi peskovnik v Podrobnostih, da poskusiš brez njega."
     },
     "update": {
       "available": "Vtičnik sporoča, da je na voljo posodobitev",

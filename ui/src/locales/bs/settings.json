@@ -890,6 +890,7 @@
     "description": "Programi napisani za zvanični Mumble klijent. Nisu izolovani i imaju potpun pristup tvom računaru.",
     "allow": "Dozvoli Mumble dodatke",
     "chip": "Nativni · potpun pristup",
+    "chipSandboxed": "Nativni · u sandboxu",
     "loading": "Učitavanje Mumble dodataka…",
     "loadFailed": "Mumble dodaci se nisu mogli prikazati.",
     "none": "Nema instaliranih Mumble dodataka.",
@@ -1010,6 +1011,28 @@
       "audio": "Pristup zvuku",
       "audioHint": "Slušanje tvog mikrofona i svih koje čuješ, i mijenjanje oboje. Dodaje 10 ms kašnjenja dok je uključeno.",
       "audioTooSlow": "Pristup zvuku je isključen: dodatak je bio prespor"
+    },
+    "sandbox": {
+      "title": "Sandbox",
+      "switch": "Pokreni u sandboxu",
+      "hint": "Ograničava šta dodatak može raditi na tvom računaru. Dodatak koji radi pokreće se ponovo kad ovo promijeniš.",
+      "off": "Isključeno: dodatak može sve što može i program koji instaliraš.",
+      "blocks": "Na ovom računaru sandbox blokira:",
+      "allows": "Ne blokira:",
+      "item": {
+        "filesBlocked": "Čitanje i mijenjanje tvojih datoteka (vlastiti folder dodatka ostaje čitljiv)",
+        "filesChangesBlocked": "Mijenjanje tvojih datoteka",
+        "filesRead": "Čitanje tvojih datoteka",
+        "files": "Čitanje i mijenjanje tvojih datoteka",
+        "network": "Mrežne veze",
+        "programs": "Pokretanje drugih programa"
+      },
+      "reason": {
+        "noLandlock": "Ovaj Linux kernel nema Landlock, pa sandbox ne može spriječiti dodatak da čita tvoje datoteke.",
+        "gameMemory": "Pozicijski podaci su uključeni: da bi dodatak mogao čitati memoriju igre, sandbox na ovom sistemu ostavlja više otvorenim.",
+        "unsupported": "Ovaj sistem nema sandbox za dodatke, pa njegovo uključivanje ništa ne blokira i dodatak se ne pokreće."
+      },
+      "problem": "Sandbox je možda blokirao nešto što ovom dodatku treba. Isključi sandbox u Detaljima da probaš bez njega."
     },
     "update": {
       "available": "Dodatak kaže da je dostupno ažuriranje",

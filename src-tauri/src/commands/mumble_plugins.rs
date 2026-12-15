@@ -17,8 +17,8 @@ use std::time::Instant;
 use mumcord_engine::Engine;
 use mumcord_engine::mumble_plugins::{
     InstalledMumblePlugin, MumblePluginAbilities, MumblePluginCandidate, MumblePluginError,
-    MumblePluginFileError, MumblePluginManager, MumblePluginPermission, MumblePluginState,
-    MumblePluginView,
+    MumblePluginFileError, MumblePluginFileLimit, MumblePluginManager, MumblePluginPermission,
+    MumblePluginSandboxLimits, MumblePluginSandboxNote, MumblePluginState, MumblePluginView,
 };
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -297,6 +297,66 @@ pub struct MumblePlugin {
     /// The plugin says an update is available here (FR-19.57): an `https://` address of at
     /// most 500 characters. Untrusted plain text; Mumcord never opens or fetches it.
     pub update_url: Option<String>,
+    /// The user's sandbox switch (#981); off after install.
+    pub sandbox: bool,
+    /// What the sandbox blocks on this computer: reported by the running plugin's helper,
+    /// else what it will block with the current switches.
+    pub sandbox_limits: MumblePluginSandboxInfo,
+}
+
+/// How far the sandbox limits the user's files.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum MumblePluginFileAccess {
+    /// Neither read nor changed.
+    Blocked,
+    /// Readable, but not changed.
+    ChangesBlocked,
+    /// Not limited.
+    Open,
+}
+
+/// Why the sandbox blocks less than it could.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum MumblePluginSandboxReason {
+    /// The Linux kernel has no Landlock.
+    NoLandlock,
+    /// "Positional data" needs the sandbox to leave more open.
+    GameMemory,
+    /// This system has no sandbox for plugins.
+    Unsupported,
+}
+
+/// What the sandbox blocks.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct MumblePluginSandboxInfo {
+    pub files: MumblePluginFileAccess,
+    /// Network connections are blocked.
+    pub network: bool,
+    /// Starting other programs is blocked.
+    pub programs: bool,
+    pub reason: Option<MumblePluginSandboxReason>,
+}
+
+impl From<MumblePluginSandboxLimits> for MumblePluginSandboxInfo {
+    fn from(limits: MumblePluginSandboxLimits) -> Self {
+        Self {
+            files: match limits.files {
+                MumblePluginFileLimit::Blocked => MumblePluginFileAccess::Blocked,
+                MumblePluginFileLimit::ChangesBlocked => MumblePluginFileAccess::ChangesBlocked,
+                MumblePluginFileLimit::Open => MumblePluginFileAccess::Open,
+            },
+            network: limits.network,
+            programs: limits.programs,
+            reason: limits.note.map(|note| match note {
+                MumblePluginSandboxNote::NoLandlock => MumblePluginSandboxReason::NoLandlock,
+                MumblePluginSandboxNote::GameMemory => MumblePluginSandboxReason::GameMemory,
+                MumblePluginSandboxNote::Unsupported => MumblePluginSandboxReason::Unsupported,
+            }),
+        }
+    }
 }
 
 /// The per-plugin switches of phases B and C (spec 19, section 3).
@@ -366,6 +426,8 @@ impl From<MumblePluginView> for MumblePlugin {
             audio_too_slow: v.audio_too_slow,
             delivering_positions: v.delivering_positions,
             update_url: v.update_url,
+            sandbox: v.sandbox,
+            sandbox_limits: v.sandbox_limits.into(),
         }
     }
 }
@@ -640,6 +702,16 @@ pub async fn mumble_plugins_set_permission(
         .await?)
 }
 
+/// Switches the OS sandbox of a plugin on or off (#981). A running plugin starts again.
+#[tauri::command]
+pub async fn mumble_plugins_set_sandbox(
+    engine: State<'_, Engine>,
+    id: String,
+    on: bool,
+) -> ApiResult<()> {
+    Ok(manager(&engine)?.set_sandbox(&id, on).await?)
+}
+
 /// A key of the main window was pressed or released outside its text fields (FR-19.104 …
 /// FR-19.106); `key` is the web's key name. Goes to the running plugins with "Keyboard" on and
 /// never waits for a plugin. The key is never logged (FR-19.110).
@@ -859,11 +931,28 @@ mod tests {
             audio_too_slow: false,
             delivering_positions: false,
             update_url: Some("https://example.org/<b>new</b>".into()),
+            sandbox: true,
+            sandbox_limits: MumblePluginSandboxLimits {
+                files: MumblePluginFileLimit::ChangesBlocked,
+                network: true,
+                programs: true,
+                note: Some(MumblePluginSandboxNote::NoLandlock),
+            },
         };
         let plugin = MumblePlugin::from(view);
         assert!(plugin.permissions.act && plugin.permissions.keyboard);
         assert!(!plugin.permissions.messages && !plugin.permissions.positional);
         assert!(plugin.permissions.audio && plugin.audio_confirmed && !plugin.audio_too_slow);
+        assert!(plugin.sandbox);
+        assert_eq!(
+            plugin.sandbox_limits,
+            MumblePluginSandboxInfo {
+                files: MumblePluginFileAccess::ChangesBlocked,
+                network: true,
+                programs: true,
+                reason: Some(MumblePluginSandboxReason::NoLandlock),
+            }
+        );
         assert_eq!(
             plugin.update_url.as_deref(),
             Some("https://example.org/<b>new</b>")

@@ -19,7 +19,7 @@ This page explains, for users and contributors, what Mumcord protects, what it c
 - **Voice encryption over UDP is Mumble's OCB2-AES128.** Mumble servers expect it, so Mumcord uses it for compatibility. OCB2 has known cryptographic weaknesses (see the [assurance case](assurance-case.md#known-weakness-ocb2-voice-encryption)); Mumcord includes the same countermeasure as the official Mumble client. Control messages and text chat always go through TLS.
 - **The first connection.** Trust on first use only helps after the first connection. If an attacker sits between you and the server the very first time, the fingerprint you are asked to trust is the attacker's. Compare it with the one the server operator publishes when it matters.
 - **A compromised computer.** Malware running as your user can read your keyring, your local chat history and your microphone. Mumcord cannot defend against that.
-- **Mumble plugins.** Plugins written for the official Mumble client are native programs and are not sandboxed ([docs/mumble-plugins.md](mumble-plugins.md)). Mumcord asks before installing one and says so.
+- **Mumble plugins.** Plugins written for the official Mumble client are native programs and are not sandboxed by default ([docs/mumble-plugins.md](mumble-plugins.md)). Mumcord asks before installing one and says so. An optional OS sandbox per plugin blocks the network, starting programs and changing files, as far as each system allows; the plugin's details list what it blocks.
 - **Other users of the server.** Anyone on the same server can see your name, your comment and your messages in shared channels, and can record what you say in a channel they are in.
 
 ## Certificate warnings

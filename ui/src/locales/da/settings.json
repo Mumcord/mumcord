@@ -881,6 +881,7 @@
     "description": "Programmer skrevet til den officielle Mumble-klient. De kører ikke i en sandbox og har fuld adgang til din computer.",
     "allow": "Tillad Mumble-plugins",
     "chip": "Native · fuld adgang",
+    "chipSandboxed": "Native · sandboxet",
     "loading": "Indlæser Mumble-plugins…",
     "loadFailed": "Mumble-pluginsene kunne ikke vises.",
     "none": "Ingen Mumble-plugins installeret.",
@@ -1001,6 +1002,28 @@
       "audio": "Lydadgang",
       "audioHint": "Hører din mikrofon og alle, du hører, og kan ændre begge. Tilføjer 10 ms forsinkelse, mens den er slået til.",
       "audioTooSlow": "Lydadgang blev slået fra: pluginet var for langsomt"
+    },
+    "sandbox": {
+      "title": "Sandbox",
+      "switch": "Kør i en sandbox",
+      "hint": "Begrænser, hvad pluginet kan gøre på din computer. Et kørende plugin starter igen, når du ændrer det.",
+      "off": "Fra: pluginet kan alt, hvad et program, du installerer, kan.",
+      "blocks": "På denne computer blokerer sandboxen:",
+      "allows": "Den blokerer ikke:",
+      "item": {
+        "filesBlocked": "At læse og ændre dine filer (pluginets egen mappe kan stadig læses)",
+        "filesChangesBlocked": "At ændre dine filer",
+        "filesRead": "At læse dine filer",
+        "files": "At læse og ændre dine filer",
+        "network": "Netværksforbindelser",
+        "programs": "At starte andre programmer"
+      },
+      "reason": {
+        "noLandlock": "Denne Linux-kerne har ikke Landlock, så sandboxen kan ikke forhindre pluginet i at læse dine filer.",
+        "gameMemory": "Positionsdata er slået til: for at pluginet kan læse spillets hukommelse, lader sandboxen mere stå åbent på dette system.",
+        "unsupported": "Dette system har ingen sandbox til plugins, så når du slår den til, blokeres intet, og pluginet starter ikke."
+      },
+      "problem": "Sandboxen har måske blokeret noget, som dette plugin har brug for. Slå sandboxen fra i Detaljer for at prøve uden."
     },
     "update": {
       "available": "Pluginet siger, at der er en opdatering",

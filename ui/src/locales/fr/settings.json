@@ -890,6 +890,7 @@
     "description": "Programmes écrits pour le client Mumble officiel. Ils ne sont pas isolés dans un bac à sable et ont un accès complet à ton ordinateur.",
     "allow": "Autoriser les plugins Mumble",
     "chip": "Natif · accès complet",
+    "chipSandboxed": "Natif · en bac à sable",
     "loading": "Chargement des plugins Mumble…",
     "loadFailed": "Impossible de lister les plugins Mumble.",
     "none": "Aucun plugin Mumble installé.",
@@ -1010,6 +1011,28 @@
       "audio": "Accès audio",
       "audioHint": "Entend votre micro et toutes les personnes que vous entendez, et peut modifier les deux. Ajoute 10 ms de latence tant qu’il est activé.",
       "audioTooSlow": "L’accès audio a été désactivé : le plugin était trop lent"
+    },
+    "sandbox": {
+      "title": "Bac à sable",
+      "switch": "Exécuter dans un bac à sable",
+      "hint": "Limite ce que le plugin peut faire sur ton ordinateur. Un plugin en cours d'exécution redémarre quand tu changes ce réglage.",
+      "off": "Désactivé : le plugin peut faire tout ce que peut faire un programme que tu installes.",
+      "blocks": "Sur cet ordinateur, le bac à sable bloque :",
+      "allows": "Il ne bloque pas :",
+      "item": {
+        "filesBlocked": "La lecture et la modification de tes fichiers (le dossier du plugin reste lisible)",
+        "filesChangesBlocked": "La modification de tes fichiers",
+        "filesRead": "La lecture de tes fichiers",
+        "files": "La lecture et la modification de tes fichiers",
+        "network": "Les connexions réseau",
+        "programs": "Le lancement d'autres programmes"
+      },
+      "reason": {
+        "noLandlock": "Ce noyau Linux n'a pas Landlock, donc le bac à sable ne peut pas empêcher le plugin de lire tes fichiers.",
+        "gameMemory": "Les données de position sont activées : pour que le plugin puisse lire la mémoire du jeu, le bac à sable laisse plus de choses ouvertes sur ce système.",
+        "unsupported": "Ce système n'a pas de bac à sable pour les plugins, donc l'activer ne bloque rien et le plugin ne démarre pas."
+      },
+      "problem": "Le bac à sable a peut-être bloqué quelque chose dont ce plugin a besoin. Désactive le bac à sable dans Détails pour essayer sans."
     },
     "update": {
       "available": "Le plugin indique qu'une mise à jour est disponible",

@@ -216,3 +216,19 @@
   flex: 1 1 20rem;
   margin: 0;
 }
+
+/* What the opt-in sandbox blocks and leaves open (#981). */
+.mumble-plugin__sandbox {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.mumble-plugin__sandbox p {
+  margin: 0;
+}
+
+.mumble-plugin__sandbox ul {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  color: var(--color-text);
+}

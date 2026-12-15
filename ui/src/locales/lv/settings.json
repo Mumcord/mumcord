@@ -890,6 +890,7 @@
     "description": "Programmas, kas rakstītas oficiālajam Mumble klientam. Tās nav izolētas, un tām ir pilna piekļuve tavam datoram.",
     "allow": "Atļaut Mumble spraudņus",
     "chip": "Vietējs · pilna piekļuve",
+    "chipSandboxed": "Vietējs · smilšu kastē",
     "loading": "Ielādē Mumble spraudņus…",
     "loadFailed": "Neizdevās parādīt Mumble spraudņu sarakstu.",
     "none": "Nav instalēts neviens Mumble spraudnis.",
@@ -1010,6 +1011,28 @@
       "audio": "Piekļuve audio",
       "audioHint": "Dzird jūsu mikrofonu un visus, ko dzirdat jūs, un var mainīt abus. Kamēr ieslēgta, pievieno 10 ms aizkavi.",
       "audioTooSlow": "Piekļuve audio tika izslēgta: spraudnis bija pārāk lēns"
+    },
+    "sandbox": {
+      "title": "Smilšu kaste",
+      "switch": "Palaist smilšu kastē",
+      "hint": "Ierobežo, ko spraudnis var darīt tavā datorā. Darbojošs spraudnis tiek palaists no jauna, kad to maini.",
+      "off": "Izslēgts: spraudnis var darīt visu, ko var tevis instalēta programma.",
+      "blocks": "Šajā datorā smilšu kaste bloķē:",
+      "allows": "Tā nebloķē:",
+      "item": {
+        "filesBlocked": "Tavu failu lasīšanu un mainīšanu (paša spraudņa mape paliek lasāma)",
+        "filesChangesBlocked": "Tavu failu mainīšanu",
+        "filesRead": "Tavu failu lasīšanu",
+        "files": "Tavu failu lasīšanu un mainīšanu",
+        "network": "Tīkla savienojumus",
+        "programs": "Citu programmu palaišanu"
+      },
+      "reason": {
+        "noLandlock": "Šim Linux kodolam nav Landlock, tāpēc smilšu kaste nevar neļaut spraudnim lasīt tavus failus.",
+        "gameMemory": "Pozīcijas dati ir ieslēgti: lai spraudnis varētu lasīt spēles atmiņu, smilšu kaste šajā sistēmā atstāj vairāk atvērtu.",
+        "unsupported": "Šajā sistēmā nav smilšu kastes spraudņiem, tāpēc tās ieslēgšana neko nebloķē un spraudnis netiek palaists."
+      },
+      "problem": "Smilšu kaste, iespējams, ir bloķējusi ko, kas šim spraudnim vajadzīgs. Izslēdz smilšu kasti sadaļā Detaļas, lai izmēģinātu bez tās."
     },
     "update": {
       "available": "Spraudnis ziņo, ka pieejams atjauninājums",

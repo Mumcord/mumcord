@@ -27,7 +27,7 @@
 //! [`tap`] is Mumcord's side (the parts used on the audio threads allocate nothing, take no
 //! lock and make no system call), [`serve`] the helper's.
 
-mod map;
+pub(crate) mod map;
 pub mod serve;
 pub mod tap;
 

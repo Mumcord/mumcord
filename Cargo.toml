@@ -252,6 +252,9 @@ skrifa = { version = "0.50", default-features = false, features = ["std"] }
 # Positional audio / plugin host
 libloading = "0.9"
 libc = "0.2"
+# Opt-in sandbox of the Mumble plugin helper on Linux (#981): file rules and a system call filter.
+landlock = "0.4"
+seccompiler = "0.5"
 # Crash reports: the native stack at a fatal signal and its symbols at the next start (#568).
 backtrace = "0.3"
 object = { version = "0.41", default-features = false, features = ["read", "std"] }
