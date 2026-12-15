@@ -642,6 +642,7 @@ pub fn files_open_folder(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_support::TestApp;
     use mumcord_engine::peer::RelayUnavailable as EngineRelay;
     use mumcord_engine::store::{FilesMaxSize as StoreMax, P2pMode as StoreMode};
 
@@ -789,5 +790,115 @@ mod tests {
             state: EngineChipState::Ready,
         });
         assert_eq!((chip.id, chip.size), (7, None));
+    }
+
+    #[test]
+    fn the_remaining_reasons_and_states_map() {
+        let block = DownloadBlock::from(EngineBlock::Unavailable(EngineUnavailable::NoRelay));
+        assert_eq!(json(&block)["reason"]["kind"], "noRelay");
+        assert_eq!(
+            json(&DownloadBlock::from(EngineBlock::ReceiveOff))["kind"],
+            "receiveOff"
+        );
+        let large = DownloadBlock::from(EngineBlock::TooLarge(StoreMax::M100));
+        assert_eq!(json(&large)["kind"], "tooLarge");
+        for (engine, reason) in [
+            (EngineGone::SenderOffline, "senderOffline"),
+            (EngineGone::Expired, "expired"),
+        ] {
+            let state = FileCardState::from(CardState::Unavailable(engine));
+            assert_eq!(json(&state)["reason"], reason);
+        }
+        for (engine, kind) in [
+            (CardState::Available, "available"),
+            (CardState::Requested, "requested"),
+            (CardState::Checking, "checking"),
+            (CardState::Mismatch, "mismatch"),
+            (CardState::Cancelled, "cancelled"),
+        ] {
+            assert_eq!(json(&FileCardState::from(engine))["kind"], kind);
+        }
+        for (engine, reason) in [
+            (EngineEnd::Expired, ShareEndReason::Expired),
+            (EngineEnd::LeftServer, ShareEndReason::LeftServer),
+            (EngineEnd::Quit, ShareEndReason::Quit),
+            (EngineEnd::FileChanged, ShareEndReason::FileChanged),
+        ] {
+            assert_eq!(ShareEndReason::from(engine), reason);
+        }
+        let unreadable = ChipError::from(EngineChipError::Unreadable(PathBuf::from("/x/a")));
+        assert_eq!(json(&unreadable)["path"], "/x/a");
+        let other = ChipError::from(EngineChipError::Other("odd".into()));
+        assert_eq!(json(&other)["message"], "odd");
+        let checking = ChipState::from(EngineChipState::Checking { done: 2, total: 3 });
+        assert_eq!(json(&checking)["done"], 2);
+        assert_eq!(
+            json(&ChipState::from(EngineChipState::Sent))["kind"],
+            "sent"
+        );
+    }
+
+    #[test]
+    fn a_file_card_keeps_its_details_and_clamps_sizes() {
+        let card = FileCard::from(FileCardView {
+            share_id: "s1".into(),
+            name: "a.zip".into(),
+            size: u64::MAX,
+            mime: "application/zip".into(),
+            sha256: "ab".into(),
+            expires: 60,
+            sender_name: "Anna".into(),
+            own: true,
+            risky: true,
+            state: CardState::Available,
+            download_block: Some(EngineBlock::Own),
+            share: Some(OwnShareView {
+                ended: None,
+                downloaded_by: Vec::new(),
+                sending_to: None,
+                waiting: 0,
+            }),
+        });
+        assert_eq!(card.share_id, "s1");
+        assert_eq!(card.size, u32::MAX);
+        assert_eq!(card.expires, 60);
+        assert!(card.own && card.risky);
+        assert_eq!(json(&card)["downloadBlock"]["kind"], "own");
+        assert_eq!(card.share.map(|s| s.ended), Some(false));
+    }
+
+    #[test]
+    fn file_commands_without_a_connection() {
+        let t = TestApp::new();
+        assert!(files_availability(t.engine(), 9).is_some());
+        assert_eq!(files_card(t.engine(), 9, "s1".into()), None);
+        files_stop(t.engine(), "s1".into());
+        files_cancel(t.engine(), 9, "s1".into());
+        let sent = t.block_on(files_send(t.engine(), 9, 1, vec![1]));
+        assert!(sent.is_err());
+        let open = files_open(t.engine(), 9, "s1".into());
+        assert!(open.is_err());
+        let reveal = files_open_folder(t.engine(), 9, "s1".into());
+        assert!(reveal.is_err());
+    }
+
+    #[test]
+    fn only_a_dropped_file_becomes_a_chip() {
+        let t = TestApp::new();
+        t.app.manage(DroppedFiles::default());
+        let dir = tempfile::tempdir().expect("test setup");
+        let path = dir.path().join("notes.txt");
+        std::fs::write(&path, b"hello").expect("test setup");
+        let text = path_text(&path);
+
+        let refused = files_chip_add(t.engine(), t.app.state(), text.clone());
+        assert_eq!(refused.err().map(|e| e.code), Some(ErrorCode::NotFound));
+
+        t.app
+            .state::<DroppedFiles>()
+            .allow_attach(std::slice::from_ref(&path), Instant::now());
+        let chip = files_chip_add(t.engine(), t.app.state(), text).expect("chip");
+        assert_eq!(chip.name, "notes.txt");
+        files_chip_remove(t.engine(), chip.id);
     }
 }
