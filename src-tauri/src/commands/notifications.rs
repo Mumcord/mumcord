@@ -140,20 +140,25 @@ pub async fn notify_activity(
     {
         engine.play_event_sound(sound);
     }
-    let mode = choice.mode();
-    let message = MessageNotice {
-        server_id: notice.server_id,
-        conversation: Conversation::Channel {
-            channel_id: notice.channel_id,
-        },
-        message_id: None,
-        on_screen: false,
-        summary: notice.summary,
-        body: notice.body,
-        action_label: notice.action_label,
-        mention: false,
-    };
-    Ok(notifications::notify(&app, mode, message).await)
+    Ok(notifications::notify(&app, choice.mode(), notice.into()).await)
+}
+
+/// Activity is shown like a message in its channel, never as a mention.
+impl From<ActivityNotice> for MessageNotice {
+    fn from(notice: ActivityNotice) -> Self {
+        Self {
+            server_id: notice.server_id,
+            conversation: Conversation::Channel {
+                channel_id: notice.channel_id,
+            },
+            message_id: None,
+            on_screen: false,
+            summary: notice.summary,
+            body: notice.body,
+            action_label: notice.action_label,
+            mention: false,
+        }
+    }
 }
 
 /// The sound of an event only the UI notices (#1115); `None` for events whose sound the hub
@@ -179,6 +184,8 @@ pub async fn notification_dismiss(
     Ok(())
 }
 
+// Showing a notice needs the real app (focus, Do Not Disturb, system notifications); the tests
+// cover which sound plays here and what the notice says.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -209,5 +216,31 @@ mod tests {
         ] {
             assert_eq!(ui_sound(event, false), None, "{event:?}");
         }
+    }
+
+    #[test]
+    fn activity_is_noticed_in_its_channel_and_activates_there() {
+        let notice = MessageNotice::from(ActivityNotice {
+            event: Some(NotifyEvent::ChannelJoins),
+            left: false,
+            server_id: 2,
+            channel_id: 9,
+            summary: "Anna joined".into(),
+            body: "Lobby".into(),
+            action_label: "Show".into(),
+        });
+        assert_eq!(notice.conversation, Conversation::Channel { channel_id: 9 });
+        assert_eq!(notice.message_id, None);
+        assert!(!notice.on_screen && !notice.mention);
+        assert_eq!(notice.summary, "Anna joined");
+        let activated = NotificationActivated::from(&notice);
+        assert_eq!(
+            activated,
+            NotificationActivated {
+                server_id: 2,
+                conversation: Conversation::Channel { channel_id: 9 },
+                message_id: None,
+            }
+        );
     }
 }
