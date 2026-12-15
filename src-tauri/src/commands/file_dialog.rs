@@ -172,4 +172,19 @@ mod tests {
             PathBuf::from("/tmp/packets")
         );
     }
+
+    #[test]
+    fn only_local_files_are_accepted() {
+        let local = local_path(FilePath::Path(PathBuf::from("/tmp/a.json")));
+        assert_eq!(local, Ok(PathBuf::from("/tmp/a.json")));
+        let url = "https://example.org/a.json".parse().expect("test setup");
+        let remote = local_path(FilePath::Url(url));
+        assert_eq!(remote.err().map(|e| e.code), Some(ErrorCode::InvalidInput));
+    }
+
+    #[test]
+    fn a_dialog_runs_off_the_async_runtime_and_returns_its_answer() {
+        let picked = tauri::async_runtime::block_on(run(|| Some(PathBuf::from("/tmp/x"))));
+        assert_eq!(picked, Ok(Some(PathBuf::from("/tmp/x"))));
+    }
 }
