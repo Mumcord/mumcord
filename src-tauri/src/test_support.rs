@@ -126,3 +126,8 @@ pub fn unique_name(prefix: &str) -> String {
         .unwrap_or(0);
     format!("{prefix}-{:06x}", (nanos ^ std::process::id()) & 0xff_ffff)
 }
+
+/// A password made at run time, so no fixed secret sits in the tests.
+pub fn random_password() -> String {
+    format!("{:032x}", rand::random::<u128>())
+}

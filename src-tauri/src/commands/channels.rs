@@ -313,7 +313,7 @@ mod tests {
     use super::*;
     use crate::commands::servers::{PasswordUpdate, ServerInput, server_add};
     use crate::commands::types::ErrorCode;
-    use crate::test_support::TestApp;
+    use crate::test_support::{TestApp, random_password};
 
     #[test]
     fn access_tokens_are_kept_per_saved_server() {
@@ -374,9 +374,14 @@ mod tests {
             not_connected
         );
         assert_eq!(
-            t.block_on(channel_join_with_password(t.engine(), 9, 1, "pw".into()))
-                .err()
-                .map(|e| e.code),
+            t.block_on(channel_join_with_password(
+                t.engine(),
+                9,
+                1,
+                random_password()
+            ))
+            .err()
+            .map(|e| e.code),
             not_connected
         );
         assert_eq!(

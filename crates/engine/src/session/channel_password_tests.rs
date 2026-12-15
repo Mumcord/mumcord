@@ -1,5 +1,6 @@
 //! Channel passwords and access tokens against the fake server (FR-2.78, issues #146, #870).
 
+use std::hash::{BuildHasher, RandomState};
 use std::time::Duration;
 
 use mumble_client_protocol::framing::MessageType;
@@ -10,6 +11,11 @@ use crate::test_server::{Connected, OWN_SESSION, WAIT, Welcome};
 use crate::{ChannelPasswordState, ChannelPasswordView, EngineEvent, ErrorKind};
 
 const LOCKED: u32 = 1;
+
+/// A password made at run time, so no fixed secret sits in the tests.
+fn random_password() -> String {
+    format!("{:016x}", RandomState::new().hash_one(0u8))
+}
 
 fn welcome() -> Welcome {
     Welcome::default().channel(LOCKED, 0, "Vault")
@@ -86,11 +92,12 @@ async fn a_wrong_password_is_asked_for_again_and_dropped() {
         .await
         .expect_err("empty");
     assert_eq!(empty.kind, ErrorKind::InvalidInput);
+    let guess = random_password();
     c.engine
-        .channel_join_with_password(c.server_id, LOCKED, "guess".into())
+        .channel_join_with_password(c.server_id, LOCKED, guess.clone())
         .await
         .expect("retry");
-    assert_eq!(tokens_sent(&c), vec!["guess".to_owned()]);
+    assert_eq!(tokens_sent(&c), vec![guess]);
     refuse_entry(&c);
     assert_eq!(password_state(&mut c).await, ChannelPasswordState::Wrong);
     // The wrong token is taken back from the server and from storage.
@@ -101,11 +108,12 @@ async fn a_wrong_password_is_asked_for_again_and_dropped() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_right_password_is_kept_with_its_channel() {
     let mut c = fresh().await;
+    let password = random_password();
     c.engine
-        .channel_join_with_password(c.server_id, LOCKED, "open sesame".into())
+        .channel_join_with_password(c.server_id, LOCKED, password.clone())
         .await
         .expect("join");
-    assert_eq!(tokens_sent(&c), vec!["open sesame".to_owned()]);
+    assert_eq!(tokens_sent(&c), vec![password]);
     c.server.send(
         MessageType::UserState,
         &proto::UserState {

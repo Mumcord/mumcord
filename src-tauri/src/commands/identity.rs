@@ -163,7 +163,7 @@ pub async fn server_set_identity(
 mod tests {
     use super::*;
     use crate::commands::types::ErrorCode;
-    use crate::test_support::TestApp;
+    use crate::test_support::{TestApp, random_password};
 
     #[test]
     fn an_identity_shows_its_date_and_servers() {
@@ -214,7 +214,7 @@ mod tests {
             t.engine(),
             renamed.id,
             file.to_string_lossy().into_owned(),
-            "secret".into(),
+            random_password(),
         ))
         .expect("export");
         assert!(std::fs::metadata(&file).expect("exported file").len() > 0);
