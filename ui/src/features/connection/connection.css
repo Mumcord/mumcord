@@ -190,6 +190,11 @@
   text-overflow: ellipsis;
 }
 
+/* A flex item drops its edge spaces; keep them so the dot does not touch the name. */
+.connection-quick__separator {
+  white-space: pre;
+}
+
 .connection-quick__status {
   flex: none;
 }

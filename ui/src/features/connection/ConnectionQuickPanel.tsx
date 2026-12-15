@@ -113,7 +113,11 @@ export function ConnectionQuickPanel({ onOpenVoiceSettings }: { onOpenVoiceSetti
                 {serverName}
               </span>
             ) : null}
-            {serverName && stats ? <span aria-hidden="true"> · </span> : null}
+            {serverName && stats ? (
+              <span className="connection-quick__separator" aria-hidden="true">
+                {" · "}
+              </span>
+            ) : null}
             {stats ? (
               <span className="connection-quick__status">
                 {t("quick.status", {
