@@ -1,5 +1,7 @@
 //! Diagnostic file and About information (FR-1.39, FR-1.40).
 
+use std::path::Path;
+
 use mumcord_engine::diag;
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -119,14 +121,18 @@ pub async fn diagnostics_save(window: WebviewWindow, dialog: SaveDialog) -> ApiR
     let Some(path) = pick_save_path(&window, dialog).await? else {
         return Ok(false);
     };
+    save_diagnostics(&path)?;
+    Ok(true)
+}
+
+fn save_diagnostics(path: &Path) -> ApiResult<()> {
     let info = diag::collect_info(crate::version::DISPLAY);
-    diag::save_diagnostic_file(&path, &info).map_err(|e| {
+    diag::save_diagnostic_file(path, &info).map_err(|e| {
         ApiError::new(
             ErrorCode::Io,
             format!("writing diagnostic file failed: {e}"),
         )
-    })?;
-    Ok(true)
+    })
 }
 
 #[tauri::command]
@@ -277,5 +283,18 @@ mod tests {
         assert_eq!(info.package_version, crate::version::PACKAGE);
         assert!(!info.os.is_empty());
         assert_eq!(info.limits, platform_limits());
+    }
+
+    #[test]
+    fn the_diagnostic_file_names_this_version() {
+        let dir = tempfile::tempdir().expect("test setup");
+        let path = dir.path().join("mumcord-diagnostics.txt");
+        save_diagnostics(&path).expect("saved");
+        let text = std::fs::read_to_string(&path).expect("written");
+        assert!(text.contains(crate::version::DISPLAY), "{text}");
+
+        let missing = dir.path().join("gone").join("diagnostics.txt");
+        let failed = save_diagnostics(&missing).expect_err("no such folder");
+        assert_eq!(failed.code, ErrorCode::Io);
     }
 }
