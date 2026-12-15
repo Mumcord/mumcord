@@ -134,6 +134,13 @@ async fn queued_messages_arrive_once_and_in_order_even_after_a_broken_stream() {
     tx.send(envelope(3, b"three")).expect("queued");
     assert_eq!(next_data(&mut c).await, (10, b"two".to_vec()));
     assert_eq!(next_data(&mut c).await, (10, b"three".to_vec()));
+    // A full-size message, then one that has to wait for the relay's per-sender rate.
+    let big = vec![5u8; envelope::MAX_DATA];
+    let paced = vec![6u8; 4096];
+    tx.send(envelope(4, &big)).expect("queued");
+    tx.send(envelope(5, &paced)).expect("queued");
+    assert_eq!(next_data(&mut c).await, (10, big));
+    assert_eq!(next_data(&mut c).await, (10, paced));
     drop(tx);
     task.await.expect("outbox ends with its queue");
 }
