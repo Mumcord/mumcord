@@ -1211,9 +1211,32 @@ mod tests {
             Msg::Join,
             Msg::Leave,
             Msg::Cmd {
+                cmd: WatchCommand::Play {
+                    position_ms: u32::MAX,
+                },
+            },
+            Msg::Cmd {
+                cmd: WatchCommand::Pause {
+                    position_ms: u32::MAX,
+                },
+            },
+            Msg::Cmd {
                 cmd: WatchCommand::Seek {
                     position_ms: 61_000,
                 },
+            },
+            Msg::Prev {
+                id: u32::MAX,
+                v: "dQw4w9WgXcQ".into(),
+            },
+            Msg::Pl {
+                ops: vec![Op::Add {
+                    id: u32::MAX,
+                    v: "dQw4w9WgXcQ".into(),
+                    k: -0.123_456_789_012_345_6,
+                    c: u32::MAX,
+                    by: Some(u32::MAX),
+                }],
             },
             Msg::State {
                 video: "dQw4w9WgXcQ".into(),
