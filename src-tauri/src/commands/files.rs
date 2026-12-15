@@ -15,7 +15,7 @@ use mumcord_engine::files::sender::{ChipError as EngineChipError, ChipState as E
 use mumcord_engine::files::share::EndReason as EngineEnd;
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, Manager, State, WebviewWindow};
+use tauri::{AppHandle, Manager, Runtime, State, WebviewWindow};
 use tauri_specta::Event;
 
 use super::chat::ChatMessage;
@@ -424,7 +424,7 @@ impl From<ChipView> for FileChip {
     }
 }
 
-fn downloads_dir(app: &AppHandle) -> ApiResult<PathBuf> {
+fn downloads_dir<R: Runtime>(app: &AppHandle<R>) -> ApiResult<PathBuf> {
     let paths = app.path();
     downloads_or_home(paths.download_dir().ok(), paths.home_dir().ok())
         .ok_or_else(|| ApiError::new(ErrorCode::Io, "no Downloads folder"))
@@ -516,11 +516,16 @@ pub async fn files_pick(
     title: String,
 ) -> ApiResult<Vec<String>> {
     let paths = file_dialog::pick_files(&window, &title).await?;
-    dropped.allow_attach(&paths, Instant::now());
-    Ok(paths
+    Ok(allow_picked(&dropped, paths, Instant::now()))
+}
+
+/// Lets each picked path be attached once and hands back those the UI can pass back unchanged.
+fn allow_picked(dropped: &DroppedFiles, paths: Vec<PathBuf>, now: Instant) -> Vec<String> {
+    dropped.allow_attach(&paths, now);
+    paths
         .into_iter()
         .filter_map(|path| path.into_os_string().into_string().ok())
-        .collect())
+        .collect()
 }
 
 /// Takes a chip out of the tray (and drops its zip).
@@ -576,8 +581,17 @@ pub fn files_download(
     server_id: ServerId,
     share_id: String,
 ) -> ApiResult<()> {
-    let downloads = downloads_dir(&app)?;
-    Ok(engine.files_download(to_engine_server_id(server_id), &share_id, &downloads)?)
+    download(&app, &engine, server_id, &share_id)
+}
+
+fn download<R: Runtime>(
+    app: &AppHandle<R>,
+    engine: &Engine,
+    server_id: ServerId,
+    share_id: &str,
+) -> ApiResult<()> {
+    let downloads = downloads_dir(app)?;
+    Ok(engine.files_download(to_engine_server_id(server_id), share_id, &downloads)?)
 }
 
 /// Cancels a running download of the card.
@@ -589,8 +603,11 @@ pub fn files_cancel(engine: State<'_, Engine>, server_id: ServerId, share_id: St
 /// The folder downloads are saved to: the setting, else `Mumcord` inside the system Downloads folder.
 #[tauri::command]
 pub fn files_save_folder(app: AppHandle, engine: State<'_, Engine>) -> ApiResult<String> {
-    let downloads = downloads_dir(&app)?;
-    Ok(path_text(&engine.files_save_folder(&downloads)))
+    Ok(path_text(&save_folder(&app, &engine)?))
+}
+
+fn save_folder<R: Runtime>(app: &AppHandle<R>, engine: &Engine) -> ApiResult<PathBuf> {
+    Ok(engine.files_save_folder(&downloads_dir(app)?))
 }
 
 /// Opens the system folder picker and makes the chosen folder the download folder; returns it,
@@ -604,7 +621,7 @@ pub async fn files_save_folder_choose(
     engine: State<'_, Engine>,
     title: String,
 ) -> ApiResult<Option<String>> {
-    let current = engine.files_save_folder(&downloads_dir(&app)?);
+    let current = save_folder(&app, &engine)?;
     let Some(folder) = file_dialog::pick_folder(&window, &title, &current).await? else {
         return Ok(None);
     };
@@ -897,6 +914,37 @@ mod tests {
             .expect("store");
         assert_eq!(stored, path_text(&chosen));
         assert_eq!(t.engine().files_save_folder(&downloads), chosen);
+        let handle = t.app.handle();
+        assert_eq!(save_folder(handle, &t.engine()), Ok(chosen));
+    }
+
+    #[test]
+    fn downloads_go_to_mumcord_in_the_downloads_folder_by_default() {
+        let t = TestApp::new();
+        let handle = t.app.handle();
+        let downloads = downloads_dir(handle).expect("downloads folder");
+        assert_eq!(
+            save_folder(handle, &t.engine()),
+            Ok(downloads.join("Mumcord"))
+        );
+        let unknown = download(handle, &t.engine(), 9, "s1");
+        assert!(unknown.is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn picked_files_are_attachable_once_and_listed_when_utf8() {
+        use std::os::unix::ffi::OsStringExt;
+        let dropped = DroppedFiles::default();
+        let path = PathBuf::from("/home/me/notes.txt");
+        let odd = PathBuf::from(std::ffi::OsString::from_vec(b"/home/me/\xFF".to_vec()));
+        let now = Instant::now();
+        let listed = allow_picked(&dropped, vec![path.clone(), odd.clone()], now);
+        assert_eq!(listed, vec![path_text(&path)]);
+        assert!(ensure_attachable(&dropped, &path, now).is_ok());
+        assert!(ensure_attachable(&dropped, &path, now).is_err());
+        // Not listed, but still attachable: the UI simply cannot name it.
+        assert!(ensure_attachable(&dropped, &odd, now).is_ok());
     }
 
     #[test]
