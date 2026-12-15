@@ -654,4 +654,34 @@ mod tests {
         .expect("engine again");
         assert_eq!(again.identity_list().await.expect("list").len(), 1);
     }
+
+    #[tokio::test]
+    async fn old_identity_items_left_behind_are_removed_and_foreign_ones_ignored() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let secrets = crate::SecretStore::in_memory();
+        let old = Identity::generate("Old Tester").expect("generate");
+        secrets.seed_legacy_identity(&old).expect("seed legacy");
+        let open = || {
+            Engine::new(
+                dir.path(),
+                secrets.reopen(),
+                tokio::runtime::Handle::current(),
+            )
+            .expect("engine")
+        };
+        drop(open());
+        // An earlier start migrated it but failed to remove the old items.
+        secrets.seed_legacy_identity(&old).expect("seed again");
+        let (engine, _rx) = open();
+        assert_eq!(secrets.reopen().legacy_identity().expect("gone"), None);
+        assert_eq!(engine.identity_list().await.expect("list").len(), 1);
+        drop(engine);
+
+        // An old identity that belongs to no entry is left alone.
+        let stranger = Identity::generate("Stranger").expect("generate");
+        secrets.seed_legacy_identity(&stranger).expect("seed");
+        let (engine, _rx) = open();
+        assert_eq!(engine.identity_list().await.expect("list").len(), 1);
+        assert!(secrets.reopen().legacy_identity().expect("kept").is_some());
+    }
 }

@@ -29,6 +29,8 @@ mod diagnostics_tests;
 mod dispatch;
 #[cfg(test)]
 mod dispatch_tests;
+#[cfg(test)]
+mod engine_tests;
 pub mod extension;
 mod handles;
 #[cfg(all(test, feature = "mumble-plugins"))]
