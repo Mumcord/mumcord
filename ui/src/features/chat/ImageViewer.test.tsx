@@ -256,7 +256,7 @@ describe("resizing the viewer (issue #1122)", () => {
       class {
         constructor(callback: ResizeObserverCallback) {
           observers.push(() => {
-            callback([], this as unknown as ResizeObserver);
+            callback([], this);
           });
         }
         observe() {}
