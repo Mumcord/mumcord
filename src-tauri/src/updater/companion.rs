@@ -1297,6 +1297,7 @@ mod tests {
 
         // Someone left server 8: it is evaluated again in the background, and as it is not
         // connected, its notice disappears.
+        f.shown.try_iter().for_each(drop);
         on_engine_event(&handle, 8, &removed);
         let cleared = loop {
             let event = f
