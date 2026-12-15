@@ -541,3 +541,99 @@ async fn without_a_link_a_search_goes_through_the_server() {
         .expect_err("refused");
     assert_eq!(err.kind, ErrorKind::NotFound);
 }
+
+/// Alice sends three messages while Bob is there and syncs them; while Bob is away she edits
+/// one, deletes one and reacts to one. When Bob is back, her changes list carries the edit and
+/// the deletion to his copies.
+async fn changes_reach_a_returning_reader(mode: P2pMode, direct: Consent) {
+    let server = FakeServer::start().await;
+    let mut alice = engine("alice", mode, direct).await;
+    alice.connect(&server).await;
+    join(&mut alice, LOBBY).await;
+    let mut ids = Vec::new();
+    for body in ["with a typo", "to be deleted", "react to me"] {
+        let m = alice
+            .engine
+            .send_channel_message(alice.server_id, LOBBY, body)
+            .await
+            .expect("sent");
+        ids.push(m.id);
+    }
+    let mut bob = engine("bob", mode, direct).await;
+    bob.connect(&server).await;
+    bob.wait_for_mumcord_peer(alice.session, mumcord_engine::history_sync::FEATURE_V2)
+        .await;
+    join(&mut bob, LOBBY).await;
+    let first = page(&mut bob, LOBBY).await;
+    let held: Vec<(String, String)> = first
+        .messages
+        .iter()
+        .map(|m| (m.id.clone(), m.body.clone()))
+        .collect();
+    assert_eq!(held.len(), 3);
+    bob.engine.disconnect(bob.server_id);
+
+    let server_id = alice.server_id;
+    alice
+        .engine
+        .edit_message(server_id, &ids[0], "without a typo", None)
+        .expect("edit");
+    alice
+        .engine
+        .delete_message(server_id, &ids[1], None)
+        .expect("delete");
+    alice
+        .engine
+        .message_react(server_id, &ids[2], "👍", true)
+        .expect("react");
+
+    bob.engine.connect(bob.server_id, None).expect("reconnect");
+    bob.session = bob
+        .wait_for("the login", |e| match e {
+            EngineEvent::ServerSynced(s) => Some(s.self_session),
+            _ => None,
+        })
+        .await;
+    join(&mut bob, LOBBY).await;
+    let (mut edited, mut deleted, mut reacted) = (None, None, false);
+    bob.wait_for("the edit, the deletion and the reaction", |e| {
+        match e {
+            EngineEvent::MessageChanged { change, .. } if change.message_id == held[0].0 => {
+                edited = Some(change.clone());
+            }
+            EngineEvent::MessageChanged { change, .. } if change.message_id == held[1].0 => {
+                deleted = Some(change.clone());
+            }
+            EngineEvent::ReactionsChanged {
+                message_id,
+                reactions,
+                ..
+            } if *message_id == held[2].0 => {
+                reacted = reactions
+                    .iter()
+                    .any(|r| r.emoji == "👍" && r.reactors.iter().any(|p| p.name == "alice"));
+            }
+            _ => {}
+        }
+        (edited.is_some() && deleted.is_some() && reacted).then_some(())
+    })
+    .await;
+    let edited = edited.expect("edited");
+    assert_eq!(edited.body, "without a typo");
+    assert!(
+        edited.edited_at.is_some() && edited.reported.is_none(),
+        "from the author"
+    );
+    let deleted = deleted.expect("deleted");
+    assert!(deleted.deleted_at.is_some() && deleted.body.is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn changes_come_through_the_server() {
+    changes_reach_a_returning_reader(P2pMode::Off, Consent::No).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn changes_come_over_a_direct_link() {
+    changes_reach_a_returning_reader(P2pMode::DirectOnly, Consent::Yes).await;
+}
