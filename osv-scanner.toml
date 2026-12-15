@@ -4,10 +4,6 @@
 # Every entry is a transitive dependency we cannot update without a fix upstream.
 
 [[IgnoredVulns]]
-id = "RUSTSEC-2026-0192"
-reason = "ttf-parser is unmaintained (no vulnerability); used by ab_glyph to render the game overlay with bundled fonts (#131)"
-
-[[IgnoredVulns]]
 id = "RUSTSEC-2026-0370"
 reason = "zvariant is unmaintained (no vulnerability); via zbus 5, waiting for zbus 6 in ashpd, ksni and secret-service (#131)"
 
