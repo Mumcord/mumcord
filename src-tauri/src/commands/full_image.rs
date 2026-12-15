@@ -63,3 +63,51 @@ pub fn full_image_cancel(
     engine.full_image_cancel(to_engine_server_id(server_id), &reference);
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::commands::types::ErrorCode;
+    use crate::test_support::TestApp;
+
+    /// A 1×1 PNG.
+    const PNG: &str = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+
+    #[test]
+    fn a_kept_image_is_served_from_the_own_cache() {
+        let t = TestApp::new();
+        let reference = t
+            .block_on(full_image_keep(t.engine(), PNG.into()))
+            .expect("keep");
+        let fetched = t
+            .block_on(full_image_fetch(
+                t.engine(),
+                1,
+                reference.clone(),
+                None,
+                None,
+            ))
+            .expect("fetch");
+        assert!(fetched.is_some_and(|url| url.starts_with("data:image/png;base64,")));
+        full_image_cancel(t.engine(), 1, reference).expect("cancel");
+    }
+
+    #[test]
+    fn an_unknown_image_is_not_found_without_a_connection() {
+        let t = TestApp::new();
+        let fetched = t
+            .block_on(full_image_fetch(
+                t.engine(),
+                1,
+                "nonsense".into(),
+                Some(2),
+                None,
+            ))
+            .expect("fetch");
+        assert_eq!(fetched, None);
+        let refused = t
+            .block_on(full_image_keep(t.engine(), "not a data url".into()))
+            .expect_err("keep");
+        assert_eq!(refused.code, ErrorCode::InvalidInput);
+    }
+}
