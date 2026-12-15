@@ -64,6 +64,9 @@ const METER_INTERVAL: Duration = Duration::from_millis(50);
 /// falls back again every half minute, and the user needs to hear that once, not every time.
 const FALLBACK_NOTICE_PAUSE: Duration = Duration::from_secs(600);
 /// Poll interval of talk indicators; well inside the 200 ms of AC-1.7.
+/// How often a running call writes its audio processing times to the log; the smoke test's
+/// performance budget reads them from there (scripts/smoke/budgets.env).
+const PROCESSING_LOG_INTERVAL: Duration = Duration::from_secs(60);
 const TALK_POLL: Duration = Duration::from_millis(20);
 /// Longest mic-test recording (B8: record, then play back).
 pub const MIC_TEST_MAX: Duration = Duration::from_secs(5);
@@ -464,6 +467,8 @@ pub(crate) struct VoicePipeline {
     /// Device counters when the pipeline started; the connection info shows what happened since.
     io_base: IoStats,
     health: HealthHistory,
+    /// When the processing times were last written to the log ([`Self::processing_log_due`]).
+    processing_logged: Instant,
     /// Low-latency mode of the playback side, as last sent to the mixer thread.
     low_latency: bool,
     queue_target_ms: u32,
@@ -619,6 +624,7 @@ impl VoicePipeline {
                 shared: pipeline_shared,
                 io_base,
                 health: HealthHistory::new(Instant::now()),
+                processing_logged: Instant::now(),
                 low_latency,
                 queue_target_ms: PlaybackConfig::default().target_queue_ms,
                 mic_record,
@@ -643,6 +649,16 @@ impl VoicePipeline {
 
     pub fn health_mut(&mut self) -> &mut HealthHistory {
         &mut self.health
+    }
+
+    /// Whether the processing times are due for the log again: once every
+    /// [`PROCESSING_LOG_INTERVAL`], so a long call leaves a trail without flooding the log.
+    pub fn processing_log_due(&mut self, now: Instant) -> bool {
+        if now.duration_since(self.processing_logged) < PROCESSING_LOG_INTERVAL {
+            return false;
+        }
+        self.processing_logged = now;
+        true
     }
 
     /// Device counters at the start of this pipeline.

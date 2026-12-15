@@ -1343,3 +1343,43 @@ fn frame_time_counts_frames_slower_than_their_length() {
     time.reset();
     assert_eq!(time.slow_frames(), 0);
 }
+
+#[test]
+fn frame_time_p99_leaves_out_the_slowest_percent() {
+    let time = FrameTime::default();
+    assert_eq!(time.p99_us(), 0, "no frames yet");
+    for _ in 0..990 {
+        time.record(Duration::from_micros(420));
+    }
+    for _ in 0..10 {
+        time.record(Duration::from_micros(7_000));
+    }
+    assert_eq!(
+        time.p99_us(),
+        500,
+        "rounded up to the end of the 400-500 µs bucket"
+    );
+    time.record(Duration::from_micros(7_000));
+    assert_eq!(time.p99_us(), 7_100, "now more than 1 % are slow");
+    time.reset();
+    assert_eq!(time.p99_us(), 0);
+}
+
+#[test]
+fn frame_time_p99_of_frames_over_10_ms_is_the_worst_time() {
+    let time = FrameTime::default();
+    for _ in 0..10 {
+        time.record(Duration::from_micros(25_000));
+    }
+    assert_eq!(time.p99_us(), 25_000);
+}
+
+#[test]
+fn frame_time_record_does_not_allocate() {
+    let time = FrameTime::default();
+    let before = crate::dsp::tests::allocations();
+    for us in [0, 99, 100, 4_999, 10_000, 1_000_000] {
+        time.record(Duration::from_micros(us));
+    }
+    assert_eq!(crate::dsp::tests::allocations(), before);
+}
