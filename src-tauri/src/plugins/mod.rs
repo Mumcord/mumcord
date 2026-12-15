@@ -28,7 +28,7 @@ use mumcord_plugins::service::{
 };
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Runtime};
 use tauri_specta::Event;
 use tokio::sync::mpsc::UnboundedReceiver;
 
@@ -178,6 +178,20 @@ pub struct PluginInstallProgress {
 }
 
 impl Plugins {
+    fn new(service: PluginService, registry_cache: PathBuf) -> Self {
+        let webviews = service.webviews();
+        Self {
+            service: Arc::new(Mutex::new(service)),
+            trees: Mutex::default(),
+            index: Mutex::default(),
+            repo_indexes: Mutex::default(),
+            registry_cache,
+            prepared: Mutex::default(),
+            images: Mutex::default(),
+            webviews,
+        }
+    }
+
     /// Runs `f` on the service on a blocking thread.
     pub async fn call<T, F>(self: &Arc<Self>, f: F) -> ApiResult<T>
     where
@@ -272,7 +286,7 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 /// The plugin state, or an error when the service could not start.
-pub fn state(app: &AppHandle) -> ApiResult<Arc<Plugins>> {
+pub fn state<R: Runtime>(app: &AppHandle<R>) -> ApiResult<Arc<Plugins>> {
     app.try_state::<Arc<Plugins>>()
         .map(|s| Arc::clone(&s))
         .ok_or_else(|| ApiError::new(ErrorCode::Internal, "plugins are not available"))
@@ -331,17 +345,7 @@ fn try_start(app: &AppHandle, engine: &Engine) -> Result<(), Box<dyn std::error:
             .map_or(true, |s| s.plugins.relay_data_enabled),
     );
     tracing::info!(no_plugins, "plugin service ready");
-    let webviews = service.webviews();
-    let plugins = Arc::new(Plugins {
-        service: Arc::new(Mutex::new(service)),
-        trees: Mutex::default(),
-        index: Mutex::default(),
-        repo_indexes: Mutex::default(),
-        registry_cache: cache_dir.join("plugin-registry"),
-        prepared: Mutex::default(),
-        images: Mutex::default(),
-        webviews,
-    });
+    let plugins = Arc::new(Plugins::new(service, cache_dir.join("plugin-registry")));
     app.manage(Arc::clone(&plugins));
 
     let starting = Arc::clone(&plugins);
@@ -455,6 +459,11 @@ fn pump_service_events(
     let engine = engine.clone();
     tauri::async_runtime::spawn(async move {
         while let Some(event) = events.recv().await {
+            // Host calls open OS dialogs, which only the real runtime has.
+            if let ServiceEvent::HostCall { plugin, request } = event {
+                host_calls::handle(&app, &engine, plugin, request);
+                continue;
+            }
             if let Err(e) = on_service_event(&app, &plugins, &engine, event).await {
                 tracing::warn!(error = %e, "forwarding a plugin event failed");
             }
@@ -462,8 +471,8 @@ fn pump_service_events(
     });
 }
 
-async fn on_service_event(
-    app: &AppHandle,
+async fn on_service_event<R: Runtime>(
+    app: &AppHandle<R>,
     plugins: &Arc<Plugins>,
     engine: &Engine,
     event: ServiceEvent,
@@ -600,9 +609,8 @@ async fn on_service_event(
             }
             .emit(app)?;
         }
-        ServiceEvent::HostCall { plugin, request } => {
-            host_calls::handle(app, engine, plugin, request);
-        }
+        // Handled by `pump_service_events`.
+        ServiceEvent::HostCall { .. } => {}
         ServiceEvent::Supersede {
             plugin,
             card,
@@ -794,39 +802,48 @@ pub fn refresh_relay_availability(
     plugins: &Arc<Plugins>,
     server_id: mumcord_engine::ServerId,
 ) {
-    use mumcord_engine::plugin_relay::PluginRelayAvailability as A;
-    use mumcord_plugins::api::relay::Availability;
     let engine = app.state::<Engine>().inner().clone();
     let plugins = Arc::clone(plugins);
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
-        let availability = match engine.plugin_relay_availability(server_id).await {
-            A::NoRelay => Availability::NoRelay,
-            A::UseNotAllowed => Availability::UseNotAllowed,
-            A::NotAllowedHere => Availability::NotAllowedHere,
-            A::Available { kbps } => Availability::Available { kbps },
-        };
-        let result = plugins
-            .call(move |service| {
-                let changed = service.relay_availability(server_id) != availability;
-                service.set_relay_availability(server_id, availability);
-                Ok(changed)
-            })
-            .await;
-        match result {
-            Ok(true) => {
-                let event = PluginRelayAvailabilityChanged {
-                    server_id: crate::commands::types::to_api_server_id(server_id),
-                    availability: availability.into(),
-                };
-                if let Err(e) = event.emit(&app) {
-                    tracing::warn!(error = %e, "emitting the relay availability failed");
-                }
-            }
-            Ok(false) => {}
-            Err(e) => tracing::warn!(error = %e, "updating the relay plugin data status failed"),
-        }
+        update_relay_availability(&app, &engine, &plugins, server_id).await;
     });
+}
+
+async fn update_relay_availability<R: Runtime>(
+    app: &AppHandle<R>,
+    engine: &Engine,
+    plugins: &Arc<Plugins>,
+    server_id: mumcord_engine::ServerId,
+) {
+    use mumcord_engine::plugin_relay::PluginRelayAvailability as A;
+    use mumcord_plugins::api::relay::Availability;
+    let availability = match engine.plugin_relay_availability(server_id).await {
+        A::NoRelay => Availability::NoRelay,
+        A::UseNotAllowed => Availability::UseNotAllowed,
+        A::NotAllowedHere => Availability::NotAllowedHere,
+        A::Available { kbps } => Availability::Available { kbps },
+    };
+    let result = plugins
+        .call(move |service| {
+            let changed = service.relay_availability(server_id) != availability;
+            service.set_relay_availability(server_id, availability);
+            Ok(changed)
+        })
+        .await;
+    match result {
+        Ok(true) => {
+            let event = PluginRelayAvailabilityChanged {
+                server_id: crate::commands::types::to_api_server_id(server_id),
+                availability: availability.into(),
+            };
+            if let Err(e) = event.emit(app) {
+                tracing::warn!(error = %e, "emitting the relay availability failed");
+            }
+        }
+        Ok(false) => {}
+        Err(e) => tracing::warn!(error = %e, "updating the relay plugin data status failed"),
+    }
 }
 
 /// Plugins see the server the user is on; identity-scoped storage follows its identity.
@@ -849,8 +866,8 @@ fn focus(app: &AppHandle, plugins: &Arc<Plugins>, server: Option<mumcord_engine:
 }
 
 /// The identity used on `server`, else the default one.
-pub(crate) async fn identity_of(
-    app: &AppHandle,
+pub(crate) async fn identity_of<R: Runtime>(
+    app: &AppHandle<R>,
     server: Option<mumcord_engine::ServerId>,
 ) -> Option<mumcord_engine::IdentityId> {
     let engine = app.try_state::<Engine>()?;
@@ -898,4 +915,366 @@ pub fn developer_mode_changed(app: &AppHandle, on: bool) {
             tracing::warn!(error = %e, "applying Developer mode to plugins failed");
         }
     });
+}
+
+/// Plugin state on a throwaway folder for the command and glue tests. The service runs no
+/// plugin: building plugin components needs tools this crate does not depend on.
+#[cfg(test)]
+pub(crate) mod testing {
+    use std::sync::{Arc, Mutex};
+
+    use mumcord_engine::Engine;
+    use mumcord_plugins::service::{PluginService, ServiceConfig, ServiceEvent};
+    use serde::de::DeserializeOwned;
+    use tauri::test::MockRuntime;
+    use tauri::{App, Manager};
+    use tauri_specta::Event;
+    use tokio::sync::mpsc::UnboundedReceiver;
+
+    use super::Plugins;
+
+    pub struct TestPlugins {
+        pub plugins: Arc<Plugins>,
+        /// Keeps the service's event channel open.
+        _events: UnboundedReceiver<ServiceEvent>,
+        _dir: tempfile::TempDir,
+    }
+
+    impl TestPlugins {
+        /// A started service on `engine`'s store, also managed by `app` like the real one.
+        pub fn new(app: &App<MockRuntime>, engine: &Engine) -> Self {
+            let dir = tempfile::tempdir().expect("temp dir");
+            let config = ServiceConfig {
+                plugins_dir: dir.path().join("plugins"),
+                cache_dir: None,
+                app_version: super::app_version(),
+                no_plugins: false,
+            };
+            let (mut service, _host_events, events) =
+                PluginService::new(config, engine.store_handle(), None).expect("service");
+            service.start().expect("service starts");
+            let plugins = Arc::new(Plugins::new(service, dir.path().join("registry")));
+            app.manage(Arc::clone(&plugins));
+            Self {
+                plugins,
+                _events: events,
+                _dir: dir,
+            }
+        }
+    }
+
+    /// Collects every `E` the app emits from now on.
+    pub fn capture<E>(app: &App<MockRuntime>) -> Arc<Mutex<Vec<E>>>
+    where
+        E: Event + specta::Type + DeserializeOwned + Send + 'static,
+    {
+        tauri_specta::Builder::<MockRuntime>::new()
+            .events(tauri_specta::collect_events![E])
+            .mount_events(app)
+            .expect("events mount");
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let sink = Arc::clone(&seen);
+        E::listen_any(app, move |event| {
+            sink.lock().expect("events").push(event.payload);
+        });
+        seen
+    }
+
+    /// Takes what [`capture`] collected so far.
+    pub fn taken<E>(seen: &Arc<Mutex<Vec<E>>>) -> Vec<E> {
+        std::mem::take(&mut *seen.lock().expect("events"))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use mumcord_plugins::api::relay::Availability;
+    use mumcord_plugins::service::UiUpdate;
+
+    use super::testing::{TestPlugins, capture, taken};
+    use super::*;
+    use crate::commands::plugins::PluginRelayAvailability;
+    use crate::test_support::TestApp;
+
+    #[test]
+    fn service_errors_map_to_app_error_codes() {
+        let code = |e: ServiceError| service_error(e).code;
+        assert_eq!(
+            code(ServiceError::NotInstalled("x".into())),
+            ErrorCode::NotFound
+        );
+        assert_eq!(
+            code(ServiceError::Io(std::io::Error::other("disk"))),
+            ErrorCode::Io
+        );
+        assert_eq!(
+            code(ServiceError::DeveloperModeOff),
+            ErrorCode::InvalidInput
+        );
+        assert_eq!(app_version().to_string(), env!("CARGO_PKG_VERSION"));
+    }
+
+    #[test]
+    fn the_image_cache_starts_over_when_full() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let plugins = &fx.plugins;
+        assert_eq!(plugins.cached_image("u0"), None);
+        for i in 0..MAX_CACHED_IMAGES {
+            plugins.cache_image(&format!("u{i}"), "data:a");
+        }
+        assert_eq!(plugins.cached_image("u0").as_deref(), Some("data:a"));
+        plugins.cache_image("new", "data:b");
+        assert_eq!(
+            plugins.cached_image("u0"),
+            None,
+            "the full cache was cleared"
+        );
+        assert_eq!(plugins.cached_image("new").as_deref(), Some("data:b"));
+        assert!(Arc::ptr_eq(
+            &state(t.app.handle()).expect("managed"),
+            plugins
+        ));
+        assert!(plugins.registry_cache().ends_with("registry"));
+    }
+
+    #[test]
+    fn without_the_service_the_state_is_an_error() {
+        let app = tauri::test::mock_app();
+        assert_eq!(
+            state(app.handle()).err().map(|e| e.code),
+            Some(ErrorCode::Internal)
+        );
+    }
+
+    #[test]
+    fn service_events_reach_the_ui_as_app_events() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let notices = capture::<PluginNotification>(&t.app);
+        let progress = capture::<PluginInstallProgress>(&t.app);
+        let activity = capture::<PluginActivityEvent>(&t.app);
+        let supersede = capture::<PluginSupersede>(&t.app);
+        let refused = capture::<StageRefused>(&t.app);
+        let ui = capture::<PluginUi>(&t.app);
+        let menu = capture::<AppMenuChanged>(&t.app);
+        let stage = capture::<StageChanged>(&t.app);
+        let send = |event| {
+            t.block_on(on_service_event(
+                t.app.handle(),
+                &fx.plugins,
+                &t.engine(),
+                event,
+            ))
+            .expect("forwarded");
+        };
+
+        send(ServiceEvent::Notify {
+            id: "poll".into(),
+            title: "Vote".into(),
+            body: "Now".into(),
+        });
+        send(ServiceEvent::AutoOff { id: "poll".into() });
+        send(ServiceEvent::UpdateAvailable {
+            id: "poll".into(),
+            name: "Poll".into(),
+            version: "2.0.0".into(),
+        });
+        assert_eq!(
+            taken(&notices)
+                .into_iter()
+                .map(|n| n.notice)
+                .collect::<Vec<_>>(),
+            [
+                PluginNotice::Message {
+                    title: "Vote".into(),
+                    body: "Now".into()
+                },
+                PluginNotice::AutoOff,
+                PluginNotice::UpdateAvailable {
+                    name: "Poll".into(),
+                    version: "2.0.0".into()
+                },
+            ]
+        );
+
+        send(ServiceEvent::InstallProgress {
+            id: "poll".into(),
+            stage: InstallStage::Downloading {
+                received: 5,
+                total: u64::MAX,
+            },
+        });
+        assert_eq!(
+            taken(&progress),
+            [PluginInstallProgress {
+                id: "poll".into(),
+                progress: PluginInstallStage::Downloading {
+                    received: 5,
+                    total: u32::MAX
+                },
+            }]
+        );
+
+        send(ServiceEvent::Activity {
+            plugin: "poll".into(),
+            server: Some(3),
+            text: "Voted".into(),
+            action: Some(("Open".into(), "open".into())),
+        });
+        send(ServiceEvent::Activity {
+            plugin: "poll".into(),
+            server: None,
+            text: "Plain".into(),
+            action: None,
+        });
+        let rows = taken(&activity);
+        assert_eq!(rows[0].server_id, Some(3));
+        assert_eq!(rows[0].action_label.as_deref(), Some("Open"));
+        assert_eq!(rows[0].action_id.as_deref(), Some("open"));
+        assert_eq!((rows[1].server_id, rows[1].action_id.clone()), (None, None));
+
+        send(ServiceEvent::Supersede {
+            plugin: "poll".into(),
+            card: None,
+            message: 42,
+        });
+        assert_eq!(taken(&supersede)[0].message_id, "42");
+
+        send(ServiceEvent::StageRefused {
+            plugin: "poll".into(),
+            reason: mumcord_plugins::stage::Refusal::Full,
+        });
+        assert_eq!(taken(&refused)[0].reason, ui::StageRefusal::Full);
+
+        send(ServiceEvent::AppMenuChanged);
+        send(ServiceEvent::StageChanged);
+        assert_eq!(taken(&menu).len(), 1);
+        assert_eq!(taken(&stage).len(), 1);
+
+        send(ServiceEvent::Ui {
+            plugin: "poll".into(),
+            update: UiUpdate::OpenDialog {
+                title: "Poll".into(),
+                subtitle: None,
+            },
+        });
+        let change = ui::PluginUiChange::OpenDialog {
+            title: "Poll".into(),
+            subtitle: None,
+        };
+        assert_eq!(
+            taken(&ui),
+            [PluginUi {
+                plugin: "poll".into(),
+                change: change.clone()
+            }]
+        );
+        assert!(
+            fx.plugins
+                .trees()
+                .snapshot()
+                .iter()
+                .any(|u| u.plugin == "poll" && u.change == change),
+            "the dialog is kept for a reloaded UI"
+        );
+    }
+
+    #[test]
+    fn a_change_forgets_the_ui_of_plugins_that_stopped() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let changed = capture::<PluginsChanged>(&t.app);
+        fx.plugins.trees().apply(
+            "gone",
+            &ui::PluginUiChange::OpenDialog {
+                title: "Gone".into(),
+                subtitle: None,
+            },
+        );
+        t.block_on(on_service_event(
+            t.app.handle(),
+            &fx.plugins,
+            &t.engine(),
+            ServiceEvent::Changed,
+        ))
+        .expect("forwarded");
+        assert_eq!(taken(&changed).len(), 1);
+        assert!(fx.plugins.trees().snapshot().is_empty());
+    }
+
+    #[test]
+    fn a_chat_line_that_cannot_be_posted_shows_nothing() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let received = capture::<crate::commands::chat::MessageReceived>(&t.app);
+        t.block_on(on_service_event(
+            t.app.handle(),
+            &fx.plugins,
+            &t.engine(),
+            ServiceEvent::ChatPost {
+                plugin: "poll".into(),
+                server: 1,
+                line: "hi".into(),
+            },
+        ))
+        .expect("a failed post is only logged");
+        assert!(taken(&received).is_empty());
+    }
+
+    #[test]
+    fn relay_availability_changes_are_announced_once() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let announced = capture::<PluginRelayAvailabilityChanged>(&t.app);
+        let service = Arc::clone(fx.plugins.service());
+        service
+            .lock()
+            .expect("service")
+            .set_relay_availability(7, Availability::UseNotAllowed);
+        let update = || {
+            t.block_on(update_relay_availability(
+                t.app.handle(),
+                &t.engine(),
+                &fx.plugins,
+                7,
+            ))
+        };
+        update();
+        assert_eq!(
+            taken(&announced),
+            [PluginRelayAvailabilityChanged {
+                server_id: 7,
+                availability: PluginRelayAvailability::NoRelay,
+            }]
+        );
+        assert_eq!(
+            service.lock().expect("service").relay_availability(7),
+            Availability::NoRelay
+        );
+        update();
+        assert!(taken(&announced).is_empty(), "unchanged: nothing to tell");
+    }
+
+    #[test]
+    fn plugins_use_the_default_identity_off_its_servers() {
+        let t = TestApp::new();
+        assert_eq!(t.block_on(identity_of(t.app.handle(), None)), None);
+        let created = t
+            .block_on(t.engine().identity_create("Me".into(), None))
+            .expect("identity");
+        let id = t
+            .block_on(t.engine().identity_list())
+            .expect("list")
+            .into_iter()
+            .find(|i| i.is_default)
+            .map(|i| i.id);
+        assert_eq!(id, Some(created.id));
+        assert_eq!(t.block_on(identity_of(t.app.handle(), Some(9))), id);
+        assert_eq!(
+            t.block_on(identity_of(tauri::test::mock_app().handle(), None)),
+            None,
+            "no engine"
+        );
+    }
 }
