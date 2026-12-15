@@ -892,6 +892,8 @@ pub fn run() {
                     // Exits that skipped the engine's shutdown never leave other apps quiet
                     // (FR-28.16); after a normal quit this returns at once.
                     engine.other_apps_quit();
+                    // An encoder probe still running would crash the exit (#1125).
+                    engine.stop_screen_encoder_checks();
                 }
             }
             plugins::watchdog::on_run_event(app, event);
