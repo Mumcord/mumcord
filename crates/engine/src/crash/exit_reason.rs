@@ -583,4 +583,48 @@ mod tests {
     fn a_run_that_was_not_recorded_is_unknown() {
         assert_eq!(ended_by(None), "unknown (previous run not recorded)");
     }
+
+    /// A stand-in for `journalctl` in `dir` that prints `journal` and exits with `status`.
+    fn fake_journalctl(dir: &Path, journal: &str, status: u8) -> String {
+        use std::os::unix::fs::PermissionsExt;
+        let path = dir.join(format!("journalctl-{}-{status}", journal.len()));
+        fs::write(
+            &path,
+            format!("#!/bin/sh\ncat <<'EOF'\n{journal}\nEOF\nexit {status}\n"),
+        )
+        .unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
+        path.to_string_lossy().into_owned()
+    }
+
+    #[test]
+    fn the_journal_is_asked_and_whatever_stands_in_the_way_is_named() {
+        let dir = tempfile::tempdir().unwrap();
+        let killed = unit_line(1_794_618_749_672_973, UNIT, KILLED);
+        let journalctl = fake_journalctl(dir.path(), &killed, 0);
+        assert_eq!(
+            ended_by_from(&journalctl, Some(&run())),
+            "SIGKILL (from outside the app)"
+        );
+        // Nothing about the run: the old run's boot is not this one.
+        let empty = fake_journalctl(dir.path(), "", 0);
+        assert_eq!(
+            ended_by_from(&empty, Some(&run())),
+            "unknown (no journal entry; the computer was restarted since)"
+        );
+        assert_eq!(
+            ended_by_from(&empty, Run::current().as_ref()),
+            "unknown (no journal entry)"
+        );
+        let failing = fake_journalctl(dir.path(), &killed, 1);
+        assert_eq!(
+            ended_by_from(&failing, Some(&run())),
+            "unknown (journal not readable)"
+        );
+        let missing = dir.path().join("missing").to_string_lossy().into_owned();
+        assert_eq!(
+            ended_by_from(&missing, Some(&run())),
+            "unknown (journalctl not available)"
+        );
+    }
 }

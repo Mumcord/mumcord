@@ -2587,4 +2587,154 @@ pub(crate) mod tests {
         assert_eq!(CrashKind::Freeze.as_str(), "freeze");
         assert_eq!(CrashKind::parse("freeze"), CrashKind::Freeze);
     }
+
+    /// A crash folder in a data folder whose newest log ends with "last line".
+    fn data_dir() -> (tempfile::TempDir, PathBuf) {
+        let root = tempfile::tempdir().unwrap();
+        fs::create_dir_all(root.path().join("logs")).unwrap();
+        fs::write(root.path().join("logs/mumcord.log"), "a\nlast line\n").unwrap();
+        let dir = root.path().join("crash-reports");
+        fs::create_dir_all(&dir).unwrap();
+        (root, dir)
+    }
+
+    #[test]
+    fn a_native_crash_of_the_previous_run_is_reported_at_the_next_start() {
+        let (_root, dir) = data_dir();
+        fs::write(
+            dir.join(MARKER),
+            "SIGSEGV\nthread audio-out\nfault 0x10\nip 0x1\n",
+        )
+        .unwrap();
+        fs::write(dir.join(CONTEXT), "camera: on\n").unwrap();
+        let previous = Previous::read(&dir);
+        // The context file belongs to the new run from now on.
+        assert!(!dir.join(CONTEXT).exists());
+        previous.report(&dir, "0.9.0");
+
+        let reports = list(&dir);
+        assert_eq!(reports.len(), 1);
+        assert_eq!(reports[0].kind, CrashKind::Signal("SIGSEGV".into()));
+        assert_eq!(reports[0].cause, "Mumcord was stopped by SIGSEGV");
+        let text = read(&dir, &reports[0].id).unwrap();
+        for part in [
+            "audio-out",
+            "faulting address: 0x10",
+            "last line",
+            "camera: on",
+        ] {
+            assert!(text.contains(part), "{part} missing in {text}");
+        }
+    }
+
+    #[test]
+    fn a_run_that_left_only_its_marker_closed_unexpectedly() {
+        let (_root, dir) = data_dir();
+        fs::write(dir.join(MARKER), "").unwrap();
+        Previous::read(&dir).report(&dir, "0.9.0");
+        let reports = list(&dir);
+        assert_eq!(reports.len(), 1);
+        assert_eq!(reports[0].kind, CrashKind::Unexpected);
+        assert_eq!(reports[0].cause, unexpected_cause(cfg!(windows)));
+        #[cfg(target_os = "linux")]
+        assert!(
+            read(&dir, &reports[0].id)
+                .unwrap()
+                .contains("ended by: unknown (previous run not recorded)")
+        );
+    }
+
+    #[test]
+    fn a_clean_previous_run_leaves_nothing_to_report() {
+        let (_root, dir) = data_dir();
+        Previous::read(&dir).report(&dir, "0.9.0");
+        assert!(list(&dir).is_empty());
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn an_overrun_the_previous_run_could_not_report_is_reported_now() {
+        let (_root, dir) = data_dir();
+        fs::write(dir.join("overrun"), "SIGXCPU\nthread audio-in\nip 0x1\n").unwrap();
+        Previous::read(&dir).report(&dir, "0.9.0");
+        let reports = list(&dir);
+        assert_eq!(reports.len(), 1);
+        assert_eq!(reports[0].kind, CrashKind::Overrun);
+        assert!(reports[0].cause.contains("in the previous run"));
+        // The record is used up.
+        assert!(!dir.join("overrun").exists());
+    }
+
+    fn state(dir: &Path) -> State {
+        State {
+            dir: dir.to_path_buf(),
+            version: "0.9.0".into(),
+            started: Instant::now(),
+        }
+    }
+
+    #[test]
+    fn a_panic_is_reported_with_its_message_place_and_thread() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = state(dir.path());
+        let here = std::panic::Location::caller();
+        let text: Box<dyn std::any::Any + Send> = Box::new("index out of range");
+        let path = state
+            .write_panic(Some("audio-out"), text.as_ref(), Some(here))
+            .unwrap();
+        let report = fs::read_to_string(path).unwrap();
+        assert!(report.contains("audio-out"));
+        let listed = list(dir.path());
+        assert_eq!(listed[0].kind, CrashKind::Panic);
+        assert_eq!(
+            listed[0].cause,
+            format!("index out of range at {}:{}", here.file(), here.line())
+        );
+
+        let owned: Box<dyn std::any::Any + Send> = Box::new(String::from("owned message"));
+        let other: Box<dyn std::any::Any + Send> = Box::new(42_u8);
+        state.write_panic(None, owned.as_ref(), None).unwrap();
+        let path = state.write_panic(None, other.as_ref(), None).unwrap();
+        assert!(fs::read_to_string(path).unwrap().contains("unnamed"));
+        let causes: Vec<String> = list(dir.path()).into_iter().map(|r| r.cause).collect();
+        assert!(causes.contains(&"owned message".to_owned()));
+        assert!(causes.contains(&"panic".to_owned()));
+    }
+
+    #[test]
+    fn a_foreign_exception_is_recorded_without_its_messages() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = state(dir.path())
+            .record_foreign(
+                "java.lang.IllegalStateException: server example.org refused",
+                "java.lang.IllegalStateException: server example.org refused\n\
+                 \tat org.mumcord.App.run(App.kt:12)\n",
+            )
+            .unwrap();
+        let text = fs::read_to_string(path).unwrap();
+        assert!(text.contains("org.mumcord.App.run(App.kt:12)"));
+        assert!(!text.contains("example.org"));
+        let listed = list(dir.path());
+        assert_eq!(listed[0].kind, CrashKind::Foreign);
+        assert_eq!(listed[0].cause, "java.lang.IllegalStateException");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_freeze_is_reported_through_the_running_state() {
+        let dir = tempfile::tempdir().unwrap();
+        state(dir.path())
+            .report_freeze(Duration::from_secs(8))
+            .unwrap();
+        assert_eq!(list(dir.path())[0].kind, CrashKind::Freeze);
+    }
+
+    #[test]
+    fn without_install_nothing_is_recorded() {
+        // The tests never install the process-wide handlers.
+        assert!(record_foreign("x", "y").is_err());
+        #[cfg(target_os = "linux")]
+        assert!(report_freeze(Duration::from_secs(1)).is_err());
+        clean_exit();
+    }
 }
