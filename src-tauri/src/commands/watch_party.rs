@@ -289,3 +289,141 @@ pub async fn watch_party_player_url(player: State<'_, PlayerServer>) -> ApiResul
         .party_url()
         .map_err(|e| ApiError::new(ErrorCode::Io, format!("player server: {e}")))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use mumcord_engine::watch_party::ParticipantPosition as EnginePosition;
+    use mumcord_engine::{
+        HistoryItem as EngineHistoryItem, PlaylistEntry as EngineEntry,
+        WatchAction as EngineAction, WatchCommand as EngineCommand, WatchPartyView,
+    };
+    use tauri::Manager;
+
+    #[test]
+    fn watch_commands_round_trip_with_their_position() {
+        for command in [
+            WatchCommand::Play { position_ms: 1 },
+            WatchCommand::Pause { position_ms: 2 },
+            WatchCommand::Seek { position_ms: 3 },
+        ] {
+            let engine = EngineCommand::from(command.clone());
+            assert_eq!(WatchCommand::from(engine), command);
+        }
+    }
+
+    #[test]
+    fn a_party_view_keeps_playlist_positions_and_history() {
+        let party = WatchParty::from(WatchPartyView {
+            channel_id: 4,
+            video_id: "dQw4w9WgXcQ".into(),
+            playing: true,
+            position_ms: 61_000,
+            participants: vec![1, 2],
+            last_action: Some(EngineAction {
+                session: 2,
+                command: EngineCommand::Seek {
+                    position_ms: 60_000,
+                },
+            }),
+            joined: true,
+            current_entry: 7,
+            playlist: vec![EngineEntry {
+                id: 7,
+                video_id: "dQw4w9WgXcQ".into(),
+                added_by: 1,
+                added_by_name: Some("Anna".into()),
+            }],
+            skipped_by: Some(2),
+            positions: vec![EnginePosition {
+                session: 2,
+                position_ms: 60_500,
+                age_ms: 300,
+                playing: true,
+                buffering: false,
+            }],
+            host: 1,
+            history: vec![EngineHistoryItem {
+                id: 6,
+                v: "abcdefghijk".into(),
+            }],
+        });
+        assert_eq!(
+            party.last_action,
+            Some(WatchAction {
+                session: 2,
+                command: WatchCommand::Seek {
+                    position_ms: 60_000
+                },
+            })
+        );
+        assert_eq!(
+            party.playlist,
+            [PlaylistEntry {
+                id: 7,
+                video_id: "dQw4w9WgXcQ".into(),
+                added_by: 1,
+                added_by_name: Some("Anna".into()),
+            }]
+        );
+        assert_eq!(
+            party.positions,
+            [ParticipantPosition {
+                session: 2,
+                position_ms: 60_500,
+                age_ms: 300,
+                playing: true,
+                buffering: false,
+            }]
+        );
+        assert_eq!(
+            party.history,
+            [HistoryItem {
+                id: 6,
+                video_id: "abcdefghijk".into(),
+            }]
+        );
+        assert_eq!((party.host, party.skipped_by), (1, Some(2)));
+    }
+
+    #[test]
+    fn party_commands_need_a_connection() {
+        let t = crate::test_support::TestApp::new();
+        let code = |e: ApiError| e.code;
+        assert_eq!(
+            code(watch_party_start(t.engine(), 1, "no id".into()).expect_err("bad id")),
+            ErrorCode::InvalidInput
+        );
+        let codes = [
+            code(watch_party_start(t.engine(), 1, "dQw4w9WgXcQ".into()).expect_err("start")),
+            code(watch_party_join(t.engine(), 1).expect_err("join")),
+            code(
+                watch_party_command(t.engine(), 1, WatchCommand::Play { position_ms: 0 })
+                    .expect_err("command"),
+            ),
+            code(watch_party_report(t.engine(), 1, 0, true, false).expect_err("report")),
+            code(watch_party_leave(t.engine(), 1).expect_err("leave")),
+            code(watch_party_add(t.engine(), 1, "dQw4w9WgXcQ".into()).expect_err("add")),
+            code(watch_party_remove(t.engine(), 1, 1).expect_err("remove")),
+            code(watch_party_move(t.engine(), 1, 1, u32::MAX).expect_err("move")),
+            code(watch_party_next(t.engine(), 1, 1, true).expect_err("next")),
+            code(watch_party_previous(t.engine(), 1).expect_err("previous")),
+        ];
+        assert_eq!(codes, [ErrorCode::NotConnected; 10]);
+        assert_eq!(watch_party_get(t.engine(), 1).expect("get"), None);
+    }
+
+    #[test]
+    fn the_player_page_is_served_on_loopback() {
+        let t = crate::test_support::TestApp::new();
+        t.app.manage(PlayerServer::default());
+        let url = t
+            .block_on(watch_party_player_url(t.app.state()))
+            .expect("player url");
+        assert!(url.starts_with("http://localhost:"), "{url}");
+        let again = t
+            .block_on(watch_party_player_url(t.app.state()))
+            .expect("player url");
+        assert_eq!(url, again, "one server for the party");
+    }
+}
