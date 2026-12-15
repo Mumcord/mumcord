@@ -31,6 +31,64 @@ The pull request template already has a checkbox for it. Pull requests without i
 - Never include secrets or connect tests to public Mumble servers; use a local test server.
 - Do not bump versions in `package.json` or `Cargo.toml`: the version comes from the release tag at build time, and a local build shows `dev~YYYYMMDD` (see [RELEASING.md](RELEASING.md#versions)).
 
+How the project is run and who decides what is described in [GOVERNANCE.md](GOVERNANCE.md). Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md). Vulnerabilities are reported privately as described in [SECURITY.md](SECURITY.md); what Mumcord protects and why is in [docs/security.md](docs/security.md) and the [assurance case](docs/assurance-case.md).
+
+## Test policy
+
+- **New features come with tests.** New logic gets unit or integration tests in the same pull request: Rust tests next to the code or in the crate's `tests/` folder, UI tests as `*.test.ts(x)` files next to the component (Vitest and Testing Library).
+- **Fixed bugs come with a test.** A bug is first reproduced by a test that fails, then fixed; the test stays and keeps the bug from coming back.
+- **Critical flows get an end-to-end test.** Connecting, talking, chat and the other flows named in a specification's acceptance criteria are tested end to end in the real app against a local Mumble test server ([`e2e/`](e2e/README.md)). Tests never connect to public or third-party servers.
+- **No flaky tests.** Tests do not depend on wall-clock timing or on the network outside the test environment. A flaky test is fixed or removed, not retried until it passes.
+- **CI runs everything on every pull request.** The workflows [CI](.github/workflows/ci.yml) (Rust tests on Linux, Windows and macOS, UI tests, linters), [E2E](.github/workflows/e2e.yml) and [Coverage](.github/workflows/coverage.yml) run on every pull request and on `main`. A pull request is merged only when its checks pass.
+- Reviewers check that a pull request follows this policy (see [GOVERNANCE.md](GOVERNANCE.md#reviewer)).
+
+## Test coverage
+
+The workflow [Coverage](.github/workflows/coverage.yml) measures line coverage, which both tools count per executable statement, on every pull request and on `main`:
+
+- **Rust:** the workspace tests (`cargo test --workspace`, as in CI) under [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) on Linux. Code that only builds for Windows or macOS is not part of this measurement. Generated code is not counted: the protocol's prost output lives in the separate `mumble-client-protocol` crate.
+- **UI:** the Vitest tests with the v8 coverage provider over `ui/src`. The tauri-specta bindings (`ui/src/bindings/`), tests, test helpers and translations are excluded (`vitest.config.ts`).
+
+The job prints a table with each Rust crate, the UI and the combined total to its job summary, with the change against the base branch, and uploads the lcov reports as the artifact `coverage-lcov`. On a pull request, the workflow [Coverage comment](.github/workflows/coverage-comment.yml) posts the same table as one comment and updates it on every push; it also works for pull requests from forks, because the measuring job only reads and the commenting job never runs code from the pull request.
+
+The job fails when the Rust, UI or combined coverage drops below its floor in [`scripts/ci/coverage-floor.env`](scripts/ci/coverage-floor.env) (a ratchet). The floors are the measured level: raise them in the pull request that raises coverage, and never lower them to let a change pass. The goal is at least 80 % combined.
+
+To measure locally, install the tool once and run the same script as CI:
+
+```sh
+rustup component add llvm-tools-preview
+cargo install cargo-llvm-cov --version 0.9.4 --locked
+scripts/ci/coverage.sh
+```
+
+It writes `coverage/rust.lcov`, `coverage/ui/lcov.info` and the table in `coverage/summary.md`. For the UI alone, run `npm run test:coverage`.
+
+Current numbers (line coverage, measured on 15 December 2026 on `milestone/0.14.0`; every run of the workflow shows the current ones):
+
+| Part                                    |   Coverage |
+| --------------------------------------- | ---------: |
+| Rust: `store`                           |     96.3 % |
+| Rust: `codec`                           |     95.9 % |
+| Rust: `positional`                      |     94.8 % |
+| Rust: `overlay-ipc`                     |     93.8 % |
+| Rust: `effects`                         |     91.1 % |
+| Rust: `plugins`                         |     90.2 % |
+| Rust: `p2p`                             |     87.7 % |
+| Rust: `rpc`                             |     86.4 % |
+| Rust: `audio`                           |     83.7 % |
+| Rust: `plugin-sdk`                      |     82.6 % |
+| Rust: `mumcord-plugin` (tools)          |     79.9 % |
+| Rust: `camera`                          |     75.3 % |
+| Rust: `mumble-plugins`                  |     72.0 % |
+| Rust: `netsim` (tools)                  |     71.9 % |
+| Rust: `engine`                          |     69.7 % |
+| Rust: `speech`                          |     51.9 % |
+| Rust: `src-tauri` (the app)             |     48.4 % |
+| Rust: `overlay-layer`                   |      5.8 % |
+| **Rust** (127,663 of 175,679 lines)     | **72.7 %** |
+| **UI** (30,834 of 34,613 lines)         | **89.1 %** |
+| **Combined** (158,497 of 210,292 lines) | **75.4 %** |
+
 ## Which branch
 
 Bug fixes (and security, crash, CI and dependency fixes) target `main`. New features and enhancements of the current milestone target its branch, `milestone/<version>` (e.g. `milestone/0.8.0`); start your branch from it. See [RELEASING.md](RELEASING.md#branches-milestone-branch-and-main).
