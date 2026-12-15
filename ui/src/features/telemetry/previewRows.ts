@@ -23,7 +23,12 @@ export interface PreviewGroup {
 
 type T = TFunction<"settings">;
 
-const OS_NAMES: Record<string, string> = { windows: "Windows", macos: "macOS", linux: "Linux" };
+const OS_NAMES: Record<string, string> = {
+  windows: "Windows",
+  macos: "macOS",
+  linux: "Linux",
+  freebsd: "FreeBSD",
+};
 const ARCH_NAMES: Record<string, string> = { x86_64: "x86-64", aarch64: "ARM64" };
 
 /** Formats values for one language: numbers, units and durations. */

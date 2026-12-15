@@ -300,7 +300,7 @@ pub struct Hardware {
     pub gpus: Vec<String>,
     pub ram_bytes: Option<u64>,
     /// Short OS version: the kernel's major.minor on Linux, e.g. "6.17"; "10" or "11" on
-    /// Windows; the product version on macOS, e.g. "15.1".
+    /// Windows; the product version on macOS, e.g. "15.1"; the release on FreeBSD, e.g. "15.1".
     pub os_version: Option<String>,
     /// The distribution on Linux ("Ubuntu 24.04") or the edition on Windows ("Windows 11
     /// Pro"); uncleaned.
@@ -343,13 +343,27 @@ pub fn hardware() -> Hardware {
     windows::hardware()
 }
 
-#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+/// Only the release ("15.1-RELEASE-p2" → "15.1"); FreeBSD has no distribution or edition.
+#[cfg(target_os = "freebsd")]
+pub fn hardware() -> Hardware {
+    Hardware {
+        os_version: crate::diag::os_release().and_then(|r| short_kernel_version(&r)),
+        ..Hardware::default()
+    }
+}
+
+#[cfg(not(any(
+    target_os = "linux",
+    target_os = "macos",
+    target_os = "freebsd",
+    windows
+)))]
 pub fn hardware() -> Hardware {
     Hardware::default()
 }
 
-/// "6.17.5-arch1-1" → "6.17".
-#[cfg(any(target_os = "linux", test))]
+/// "6.17.5-arch1-1" → "6.17"; FreeBSD's "15.1-RELEASE-p2" → "15.1".
+#[cfg(any(target_os = "linux", target_os = "freebsd", test))]
 fn short_kernel_version(release: &str) -> Option<String> {
     let mut parts = release.trim().split(['.', '-']);
     let major = parts.next().filter(|p| p.parse::<u32>().is_ok())?;
@@ -630,6 +644,10 @@ mod tests {
         assert_eq!(
             short_kernel_version("6.8.0-45-generic\n").as_deref(),
             Some("6.8")
+        );
+        assert_eq!(
+            short_kernel_version("15.1-RELEASE-p2").as_deref(),
+            Some("15.1")
         );
         assert_eq!(short_kernel_version("6").as_deref(), Some("6"));
         assert_eq!(short_kernel_version("custom"), None);

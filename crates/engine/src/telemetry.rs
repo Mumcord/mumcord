@@ -400,12 +400,10 @@ impl TelemetryState {
     }
 }
 
-/// The OS name the API knows, `None` for any other.
-pub fn os_name() -> Option<&'static str> {
-    match std::env::consts::OS {
-        os @ ("windows" | "macos" | "linux") => Some(os),
-        _ => None,
-    }
+/// The OS name as Rust spells it ("windows", "macos", "linux", "freebsd", …). Sent as is, also
+/// when the API does not list it yet: it then answers 400, which a fire-and-forget post ignores.
+pub fn os_name() -> &'static str {
+    std::env::consts::OS
 }
 
 /// The architecture name the API knows, `None` for any other.
@@ -687,10 +685,10 @@ fn count(value: u64) -> u32 {
     u32::try_from(value).unwrap_or(u32::MAX)
 }
 
-/// The system part, `None` on a system or with a version the API does not take.
+/// The system part, `None` on an architecture or with a version the API does not take.
 pub fn system_report(
     app_version: &str,
-    os: Option<&str>,
+    os: &str,
     arch: Option<&str>,
     hardware: &Hardware,
 ) -> Option<SystemReport> {
@@ -701,7 +699,7 @@ pub fn system_report(
     let cpu_model = hardware.cpu.as_deref().and_then(clean_model);
     Some(SystemReport {
         app_version: app_version.to_owned(),
-        os: os?.to_owned(),
+        os: os.to_owned(),
         os_version: hardware
             .os_version
             .as_deref()
@@ -722,7 +720,7 @@ pub fn system_report(
 /// The install report of `event`, `None` when a version is not one the API takes.
 pub fn install_report(
     app_version: &str,
-    os: Option<&str>,
+    os: &str,
     arch: Option<&str>,
     event: &TelemetryInstallEvent,
 ) -> Option<InstallReport> {
@@ -739,7 +737,7 @@ pub fn install_report(
     Some(InstallReport {
         v: FORMAT,
         app_version: app_version.to_owned(),
-        os: os?.to_owned(),
+        os: os.to_owned(),
         arch: arch?.to_owned(),
         kind,
         from_version,
@@ -973,7 +971,7 @@ mod tests {
     }
 
     fn system() -> SystemReport {
-        system_report("0.14.0", Some("linux"), Some("x86_64"), &hardware()).unwrap()
+        system_report("0.14.0", "linux", Some("x86_64"), &hardware()).unwrap()
     }
 
     #[test]
@@ -1088,13 +1086,13 @@ mod tests {
     fn distributions_and_editions_are_cleaned() {
         let mut hw = hardware();
         hw.os_distro = Some("Windows 11 Pro\u{a0}N® «Test»".into());
-        let system = system_report("0.14.0", Some("windows"), Some("x86_64"), &hw).unwrap();
+        let system = system_report("0.14.0", "windows", Some("x86_64"), &hw).unwrap();
         assert_eq!(system.os_distro.as_deref(), Some("Windows 11 Pro N Test"));
         hw.os_distro = Some("x".repeat(60));
-        let system = system_report("0.14.0", Some("linux"), Some("x86_64"), &hw).unwrap();
+        let system = system_report("0.14.0", "linux", Some("x86_64"), &hw).unwrap();
         assert_eq!(system.os_distro.unwrap().len(), DISTRO_MAX);
         hw.os_distro = Some("***".into());
-        let system = system_report("0.14.0", Some("linux"), Some("x86_64"), &hw).unwrap();
+        let system = system_report("0.14.0", "linux", Some("x86_64"), &hw).unwrap();
         assert_eq!(system.os_distro, None);
     }
 
@@ -1138,13 +1136,8 @@ mod tests {
 
     #[test]
     fn unknown_values_are_left_out() {
-        let system = system_report(
-            "0.14.0",
-            Some("macos"),
-            Some("aarch64"),
-            &Hardware::default(),
-        )
-        .unwrap();
+        let system =
+            system_report("0.14.0", "macos", Some("aarch64"), &Hardware::default()).unwrap();
         assert_eq!(
             keys(&serde_json::to_value(&system).unwrap()),
             set(&["app_version", "os", "arch"])
@@ -1159,30 +1152,35 @@ mod tests {
             gpus: vec!["Matrox G200eR2".into()],
             ..Hardware::default()
         };
-        let system = system_report("0.14.0", Some("linux"), Some("x86_64"), &unknown).unwrap();
+        let system = system_report("0.14.0", "linux", Some("x86_64"), &unknown).unwrap();
         assert_eq!(system.cpu, None);
         assert_eq!(system.gpu, None);
         assert_eq!(system.cpu_model.as_deref(), Some("Some Vendor 9000"));
     }
 
     #[test]
-    fn unsupported_systems_and_dev_builds_send_nothing() {
+    fn unsupported_architectures_and_dev_builds_send_nothing() {
         assert_eq!(
-            system_report("dev~abc", Some("linux"), Some("x86_64"), &hardware()),
-            None
-        );
-        assert_eq!(
-            system_report("0.14.0", None, Some("x86_64"), &hardware()),
+            system_report("dev~abc", "linux", Some("x86_64"), &hardware()),
             None
         );
         let install = TelemetryInstallEvent {
             kind: TelemetryInstallKind::Install,
             from_version: None,
         };
-        assert_eq!(
-            install_report("0.14.0", Some("linux"), None, &install),
-            None
-        );
+        assert_eq!(install_report("0.14.0", "linux", None, &install), None);
+    }
+
+    #[test]
+    fn systems_the_api_does_not_list_yet_are_sent_as_is() {
+        let install = TelemetryInstallEvent {
+            kind: TelemetryInstallKind::Install,
+            from_version: None,
+        };
+        let report = install_report("0.14.0", "freebsd", Some("x86_64"), &install).unwrap();
+        assert_eq!(report.os, "freebsd");
+        let system = system_report("0.14.0", "freebsd", Some("x86_64"), &hardware()).unwrap();
+        assert_eq!(system.os, "freebsd");
     }
 
     #[test]
@@ -1191,7 +1189,7 @@ mod tests {
             kind: TelemetryInstallKind::Install,
             from_version: None,
         };
-        let report = install_report("0.14.0", Some("windows"), Some("x86_64"), &install).unwrap();
+        let report = install_report("0.14.0", "windows", Some("x86_64"), &install).unwrap();
         assert_eq!(
             serde_json::to_string(&report).unwrap(),
             r#"{"v":1,"app_version":"0.14.0","os":"windows","arch":"x86_64","kind":"install"}"#
@@ -1200,7 +1198,7 @@ mod tests {
             kind: TelemetryInstallKind::Update,
             from_version: Some("0.13.0".into()),
         };
-        let report = install_report("0.14.0", Some("linux"), Some("aarch64"), &update).unwrap();
+        let report = install_report("0.14.0", "linux", Some("aarch64"), &update).unwrap();
         assert_eq!(
             serde_json::to_string(&report).unwrap(),
             r#"{"v":1,"app_version":"0.14.0","os":"linux","arch":"aarch64","kind":"update","from_version":"0.13.0"}"#
@@ -1210,7 +1208,7 @@ mod tests {
             from_version: Some("dev~abc".into()),
         };
         assert_eq!(
-            install_report("0.14.0", Some("linux"), Some("x86_64"), &bad),
+            install_report("0.14.0", "linux", Some("x86_64"), &bad),
             None
         );
     }
@@ -1421,7 +1419,7 @@ mod tests {
             kind: TelemetryInstallKind::Install,
             from_version: None,
         };
-        let report = install_report("0.14.0", Some("linux"), Some("x86_64"), &install).unwrap();
+        let report = install_report("0.14.0", "linux", Some("x86_64"), &install).unwrap();
         post(&base, "install", &report).await;
         let request = server.join().unwrap();
         assert!(request.starts_with("POST /install "), "{request}");
@@ -1533,7 +1531,7 @@ mod tests {
         for _ in 0..MAX_SHARES + 3 {
             push_share(&track.shares, &camera);
         }
-        let system = system_report("0.14.0", Some("linux"), Some("x86_64"), &hardware()).unwrap();
+        let system = system_report("0.14.0", "linux", Some("x86_64"), &hardware()).unwrap();
         let report = metrics_report(system.clone(), &track, now);
         assert_eq!(report.shares.len(), MAX_SHARES);
         assert_eq!(report.shares[0].kind, ShareReportKind::Camera);

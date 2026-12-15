@@ -250,11 +250,6 @@ mod tests {
         (url, server)
     }
 
-    /// The API takes only some systems (no FreeBSD, for one); on any other nothing may go out.
-    fn api_knows_this_machine() -> bool {
-        telemetry::os_name().is_some() && telemetry::arch_name().is_some()
-    }
-
     async fn engine(base: &str) -> (tempfile::TempDir, Engine) {
         let dir = tempfile::tempdir().unwrap();
         let (engine, _rx) = Engine::new(
@@ -291,10 +286,6 @@ mod tests {
         engine.update_settings(settings).await.unwrap();
         assert_eq!(engine.settings().unwrap().telemetry_install_pending, None);
         let requests = server.join().unwrap();
-        if !api_knows_this_machine() {
-            assert!(requests.is_empty(), "{requests:?}");
-            return;
-        }
         assert_eq!(requests.len(), 1, "{requests:?}");
         assert!(requests[0].starts_with("POST /api/v1/telemetry/install "));
         let body = requests[0].split("\r\n\r\n").nth(1).unwrap();
@@ -315,10 +306,6 @@ mod tests {
         engine.update_settings(settings).await.unwrap();
         engine.telemetry_start("0.14.0");
         let requests = server.join().unwrap();
-        if !api_knows_this_machine() {
-            assert!(requests.is_empty(), "{requests:?}");
-            return;
-        }
         assert_eq!(requests.len(), 1, "{requests:?}");
         assert!(requests[0].contains(r#""kind":"update","from_version":"0.13.0""#));
     }
@@ -332,7 +319,7 @@ mod tests {
             .unwrap();
         assert_eq!(preview.install_source, TelemetryPreviewSource::Pending);
         assert_eq!(preview.metrics_source, TelemetryPreviewSource::Example);
-        if api_knows_this_machine() {
+        if telemetry::arch_name().is_some() {
             let metrics = preview.metrics.unwrap();
             assert_eq!(metrics.system.app_version, "0.14.0");
             assert_eq!(metrics.voice, None);
