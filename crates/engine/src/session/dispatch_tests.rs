@@ -390,3 +390,59 @@ async fn nothing_a_blocked_person_sends_reaches_the_features() {
         .expect("alex");
     assert!(alex.mumcord_features.is_none());
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_description_known_by_hash_is_asked_for_once() {
+    let mut c = connected(welcome(), "Me").await;
+    assert!(c.engine.channel_description_request(999, 1).is_err());
+    assert!(
+        c.engine
+            .channel_description_request(c.server_id, 42)
+            .is_err()
+    );
+    c.server.send(
+        MessageType::ChannelState,
+        &proto::ChannelState {
+            channel_id: Some(1),
+            description_hash: Some(vec![7; 20]),
+            ..Default::default()
+        },
+    );
+    c.event(|e| match e {
+        EngineEvent::ChannelUpserted(v) if v.id == 1 && v.has_description => Some(()),
+        _ => None,
+    })
+    .await;
+    c.engine
+        .channel_description_request(c.server_id, 1)
+        .expect("request");
+    c.engine
+        .channel_description_request(c.server_id, 1)
+        .expect("no-op");
+    let asked: proto::RequestBlob = c.server.expect(MessageType::RequestBlob);
+    assert_eq!(asked.channel_description, vec![1]);
+    c.server.send(
+        MessageType::ChannelState,
+        &proto::ChannelState {
+            channel_id: Some(1),
+            description: Some("<b>Welcome</b>".into()),
+            ..Default::default()
+        },
+    );
+    let lobby = c
+        .event(|e| match e {
+            EngineEvent::ChannelUpserted(v) if v.id == 1 && v.description.is_some() => Some(v),
+            _ => None,
+        })
+        .await;
+    assert!(lobby.description.expect("text").contains("Welcome"));
+    assert!(
+        c.server
+            .try_expect::<proto::RequestBlob>(
+                MessageType::RequestBlob,
+                std::time::Duration::from_millis(100)
+            )
+            .is_none(),
+        "asked only once"
+    );
+}

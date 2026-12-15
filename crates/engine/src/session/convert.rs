@@ -704,4 +704,248 @@ mod tests {
             assert!(!reason.contains("alice"), "{reason}");
         }
     }
+
+    #[test]
+    fn every_rejection_and_transport_failure_has_its_code() {
+        use ErrorKind as K;
+        let kind = |err: ConnectError| match connect_failure(&err) {
+            Failure::Transient(e) => (false, e.kind),
+            Failure::Fatal(e) => (true, e.kind),
+        };
+        let rejected = |reason| ConnectError::Rejected {
+            reason,
+            message: String::new(),
+        };
+        for (reason, expected) in [
+            (RejectReason::WrongUserPassword, (true, K::WrongPassword)),
+            (RejectReason::InvalidUsername, (true, K::NameInUse)),
+            (RejectReason::NoCertificate, (true, K::CertificateRejected)),
+            (
+                RejectReason::AuthenticatorFail,
+                (true, K::CertificateRejected),
+            ),
+            (RejectReason::WrongVersion, (true, K::ServerTooOld)),
+            // A full server may have room on the next attempt.
+            (RejectReason::ServerFull, (false, K::ServerUnreachable)),
+        ] {
+            assert_eq!(kind(rejected(reason)), expected);
+        }
+        assert_eq!(kind(ConnectError::Closed), (false, K::ServerUnreachable));
+        assert_eq!(
+            kind(ConnectError::Tls(rustls::Error::DecryptError)),
+            (false, K::ServerUnreachable)
+        );
+        assert_eq!(
+            kind(ConnectError::InvalidAddress("x".into())),
+            (true, K::InvalidInput)
+        );
+        let cert = mumble_client_protocol::ServerCert {
+            chain: Vec::new(),
+            sha1_hex: String::new(),
+            sha256_hex: String::new(),
+            issuer: None,
+            valid_from: None,
+            valid_until: None,
+            pem: String::new(),
+        };
+        let rejected_cert = ConnectError::CertificateRejected(Box::new(cert));
+        assert_eq!(kind(rejected_cert), (true, K::CertificateRejected));
+    }
+
+    #[test]
+    fn failure_reasons_of_the_other_failures_name_only_a_category() {
+        let resolve = ConnectError::Resolve(std::io::Error::from_raw_os_error(2));
+        assert_eq!(failure_reason(&resolve), "dns lookup failed (os error 2)");
+        for (err, reason) in [
+            (
+                ConnectError::Closed,
+                "server closed the connection during login",
+            ),
+            (
+                ConnectError::InvalidAddress("secret.example".into()),
+                "invalid address",
+            ),
+            (
+                ConnectError::Rejected {
+                    reason: RejectReason::ServerFull,
+                    message: "full".into(),
+                },
+                "rejected by server: ServerFull",
+            ),
+            (
+                ConnectError::Tls(rustls::Error::DecryptError),
+                "tls: other error",
+            ),
+            (
+                ConnectError::Tls(rustls::Error::AlertReceived(
+                    rustls::AlertDescription::HandshakeFailure,
+                )),
+                "tls: alert received: HandshakeFailure",
+            ),
+            (
+                ConnectError::Tls(rustls::Error::PeerMisbehaved(
+                    rustls::PeerMisbehaved::TooManyEmptyFragments,
+                )),
+                "tls: peer misbehaved: TooManyEmptyFragments",
+            ),
+            (
+                ConnectError::Tls(rustls::Error::PeerIncompatible(
+                    rustls::PeerIncompatible::NoCipherSuitesInCommon,
+                )),
+                "tls: peer incompatible: NoCipherSuitesInCommon",
+            ),
+            (
+                ConnectError::Tls(rustls::Error::InvalidCertificate(
+                    rustls::CertificateError::Expired,
+                )),
+                "tls: invalid certificate",
+            ),
+        ] {
+            assert_eq!(failure_reason(&err), reason);
+        }
+        let io = |kind: std::io::ErrorKind| failure_reason(&ConnectError::Io(kind.into()));
+        assert_eq!(io(std::io::ErrorKind::ConnectionReset), "connection reset");
+        assert_eq!(
+            io(std::io::ErrorKind::ConnectionAborted),
+            "connection aborted"
+        );
+        assert_eq!(
+            io(std::io::ErrorKind::PermissionDenied),
+            "permission denied"
+        );
+        assert_eq!(
+            io(std::io::ErrorKind::AddrNotAvailable),
+            "address not available"
+        );
+        assert_eq!(
+            io(std::io::ErrorKind::UnexpectedEof),
+            "closed during tls handshake"
+        );
+        assert_eq!(io(std::io::ErrorKind::Other), "network error");
+    }
+
+    #[test]
+    fn refusals_and_command_errors_map_to_the_ui_codes() {
+        assert_eq!(
+            command_error(CommandError::NotConnected).kind,
+            ErrorKind::NotConnected
+        );
+        let old = CommandError::Unsupported {
+            feature: "listening",
+            required: mumble_client_protocol::MumbleVersion::new(1, 4, 0),
+            server: mumble_client_protocol::MumbleVersion::new(1, 3, 0),
+        };
+        assert_eq!(command_error(old).kind, ErrorKind::ServerTooOld);
+
+        let denied = |kind| PermissionDenied {
+            kind,
+            permission: None,
+            channel_id: None,
+            session: None,
+            reason: Some("why".into()),
+            name: None,
+        };
+        for (kind, error, ui) in [
+            (
+                DenyKind::UserName,
+                ErrorKind::NameInUse,
+                DenialKind::UserName,
+            ),
+            (
+                DenyKind::TextTooLong,
+                ErrorKind::MessageTooLarge,
+                DenialKind::TextTooLong,
+            ),
+            (
+                DenyKind::ChannelListenerLimit,
+                ErrorKind::ListenerLimitReached,
+                DenialKind::ListenerLimit,
+            ),
+            (
+                DenyKind::UserListenerLimit,
+                ErrorKind::ListenerLimitReached,
+                DenialKind::ListenerLimit,
+            ),
+            (
+                DenyKind::Text,
+                ErrorKind::PermissionDenied,
+                DenialKind::Text,
+            ),
+            (
+                DenyKind::Permission,
+                ErrorKind::PermissionDenied,
+                DenialKind::Permission,
+            ),
+            (
+                DenyKind::SuperUser,
+                ErrorKind::PermissionDenied,
+                DenialKind::SuperUser,
+            ),
+            (
+                DenyKind::ChannelName,
+                ErrorKind::PermissionDenied,
+                DenialKind::ChannelName,
+            ),
+            (
+                DenyKind::TemporaryChannel,
+                ErrorKind::PermissionDenied,
+                DenialKind::TemporaryChannel,
+            ),
+            (
+                DenyKind::MissingCertificate,
+                ErrorKind::PermissionDenied,
+                DenialKind::MissingCertificate,
+            ),
+            (
+                DenyKind::NestingLimit,
+                ErrorKind::PermissionDenied,
+                DenialKind::NestingLimit,
+            ),
+            (
+                DenyKind::ChannelCountLimit,
+                ErrorKind::PermissionDenied,
+                DenialKind::ChannelCountLimit,
+            ),
+            (
+                DenyKind::H9K,
+                ErrorKind::PermissionDenied,
+                DenialKind::Unknown,
+            ),
+            (
+                DenyKind::Unknown(99),
+                ErrorKind::PermissionDenied,
+                DenialKind::Unknown,
+            ),
+        ] {
+            let refusal = denied(kind);
+            let e = denial_error(&refusal);
+            assert_eq!((e.kind, e.message.as_str()), (error, "why"));
+            assert_eq!(denial_kind(&refusal), ui);
+        }
+    }
+
+    #[test]
+    fn every_single_right_is_named() {
+        for (bits, right) in [
+            (permissions::WRITE, Right::Write),
+            (permissions::TRAVERSE, Right::Traverse),
+            (permissions::ENTER, Right::Enter),
+            (permissions::SPEAK, Right::Speak),
+            (permissions::MUTE_DEAFEN, Right::MuteDeafen),
+            (permissions::MAKE_CHANNEL, Right::MakeChannel),
+            (permissions::LINK_CHANNEL, Right::LinkChannel),
+            (permissions::WHISPER, Right::Whisper),
+            (permissions::TEXT_MESSAGE, Right::TextMessage),
+            (permissions::MAKE_TEMP_CHANNEL, Right::MakeTempChannel),
+            (permissions::LISTEN, Right::Listen),
+            (permissions::KICK, Right::Kick),
+            (permissions::BAN, Right::Ban),
+            (permissions::REGISTER, Right::Register),
+            (permissions::SELF_REGISTER, Right::SelfRegister),
+            (permissions::RESET_USER_CONTENT, Right::ResetUserContent),
+        ] {
+            assert_eq!(right_of(bits), Some(right));
+        }
+        assert_eq!(right_of(0), None);
+    }
 }
