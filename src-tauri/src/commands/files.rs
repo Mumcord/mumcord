@@ -608,11 +608,16 @@ pub async fn files_save_folder_choose(
     let Some(folder) = file_dialog::pick_folder(&window, &title, &current).await? else {
         return Ok(None);
     };
-    let folder = path_text(&folder);
+    Ok(Some(store_save_folder(&engine, &folder).await?))
+}
+
+/// Keeps the chosen folder for the next downloads and returns it as the UI shows it.
+async fn store_save_folder(engine: &Engine, folder: &Path) -> ApiResult<String> {
+    let folder = path_text(folder);
     let mut settings = engine.settings()?;
     settings.files_save_folder = Some(folder.clone());
     engine.update_settings(settings).await?;
-    Ok(Some(folder))
+    Ok(folder)
 }
 
 /// Opens a downloaded file with the system's default program (FR-7.29). The saved file keeps
@@ -880,6 +885,18 @@ mod tests {
         assert!(open.is_err());
         let reveal = files_open_folder(t.engine(), 9, "s1".into());
         assert!(reveal.is_err());
+    }
+
+    #[test]
+    fn a_chosen_save_folder_is_kept_for_the_next_downloads() {
+        let t = TestApp::new();
+        let downloads = PathBuf::from("/home/anna/Downloads");
+        let chosen = PathBuf::from("/data/incoming");
+        let stored = t
+            .block_on(store_save_folder(&t.engine(), &chosen))
+            .expect("store");
+        assert_eq!(stored, path_text(&chosen));
+        assert_eq!(t.engine().files_save_folder(&downloads), chosen);
     }
 
     #[test]
