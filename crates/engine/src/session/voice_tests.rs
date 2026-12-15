@@ -321,3 +321,26 @@ async fn switching_channels_in_voice_moves_the_remembered_voice_channel() {
         .expect("voice channels");
     assert_eq!(stored, vec![(c.server_id, "Studio".to_owned())]);
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn two_mic_test_starts_at_once_run_one_test() {
+    let (mut c, _devices) = in_channel(1).await;
+    let unsaved = || {
+        Some(MicTestDevices {
+            input: None,
+            output: None,
+        })
+    };
+    let (a, b) = tokio::join!(
+        c.engine.mic_test_start(unsaved()),
+        c.engine.mic_test_start(unsaved())
+    );
+    a.expect("first");
+    b.expect("second");
+    assert_eq!(phase(&mut c).await, MicTestPhase::Recording);
+    c.engine.mic_test_stop();
+    assert_eq!(phase(&mut c).await, MicTestPhase::Done);
+    // Only one test ran: no second recording phase follows.
+    c.engine.mic_test_stop();
+    assert!(c.engine.inner.core.lock().expect("core").mic_test.is_none());
+}
