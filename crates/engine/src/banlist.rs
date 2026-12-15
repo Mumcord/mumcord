@@ -367,6 +367,10 @@ pub(crate) fn on_disconnect(hub: &Mutex<BanLists>, server_id: ServerId) {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod engine_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
