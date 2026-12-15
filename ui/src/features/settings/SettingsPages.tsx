@@ -102,8 +102,6 @@ export function SettingsPageCards({
         <>
           <IdentitiesCard />
           <DefaultAvatarGroup {...props} />
-          <NowPlayingGroup {...props} />
-          <NowGamingGroup {...props} />
         </>
       );
     case "microphone":
@@ -149,15 +147,25 @@ export function SettingsPageCards({
           <MessageHistoryCard {...props} />
         </>
       );
+    case "sharing":
+      return (
+        <>
+          {/* The small cards share one cell so File sharing beside them is not stretched. */}
+          <div className="settings-stack">
+            <NowPlayingGroup {...props} />
+            <NowGamingGroup {...props} />
+            <HistorySyncCard {...props} />
+          </div>
+          <FileSharingSettings {...props} />
+          <ExternalContentCard {...props} />
+        </>
+      );
     case "privacy":
       return (
         <>
           <PrivacySummaryCard settings={settings} presetMatch={presetMatch} />
           <HelpImproveCard {...props} />
-          <FileSharingSettings {...props} />
           <ConnectionsCard {...props} />
-          <ExternalContentCard {...props} />
-          <HistorySyncCard {...props} />
           <ActivityHistoryCard {...props} />
         </>
       );

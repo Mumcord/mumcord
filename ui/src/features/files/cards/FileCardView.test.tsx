@@ -5,6 +5,7 @@ import { subscribeAnnouncements } from "../../../a11y/announcer";
 import { applyLanguage } from "../../../i18n";
 import { axeViolations } from "../../../test/axe";
 import { stubDialog } from "../../channels/testUtils";
+import { setSettingsOpener } from "../../settings/settingsOpener";
 import { FileCardView } from "./FileCardView";
 
 const HASH = "3f9a1c7e5b2d8046a9e3c1f7d5b8a24e60c9f1d3b7a5e8c2406d9b1f3a7ec21e";
@@ -122,7 +123,12 @@ describe("received file card", () => {
     expect(screen.getByRole("button", { name: "Download" })).toHaveAccessibleDescription(
       "Larger than your limit of 100 MB",
     );
-    expect(screen.getByRole("button", { name: "Change the limit" })).toBeInTheDocument();
+    const openSection = vi.fn();
+    setSettingsOpener(openSection);
+    fireEvent.click(screen.getByRole("button", { name: "Change the limit" }));
+    // File sharing lives on the Sharing page since #1118.
+    expect(openSection).toHaveBeenCalledWith("sharing");
+    setSettingsOpener(null);
   });
 
   it("shows progress with a progressbar and Cancel (mockup 3, FR-7.28)", () => {

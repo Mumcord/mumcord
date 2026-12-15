@@ -74,6 +74,10 @@
     "theme_light": "Gaišs",
     "nowGaming": "Kopīgot spēli, ko spēlēju",
     "nowGamingHint": "Citi redz tavu pašreizējo spēli",
+    "receiveFiles": "Saņemt failus",
+    "receiveFilesHint": "Citi Mumcord lietotāji var tev sūtīt failus",
+    "historySharing": "Kopīgot manu kanālu vēsturi",
+    "historySharingHint": "Citi var ielādēt tavu kanālu ziņas",
     "unavailable": "Nav pieejams šajā sistēmā",
     "editProfile": "Rediģēt profilu",
     "editProfileHint": "Vārds, avatars un komentārs",
@@ -109,6 +113,7 @@
     "talk_continuous": "Vienmēr ieslēgts",
     "notifications": "Paziņojumi",
     "sharing": "Kopīgošana",
+    "sharingSettings": "Kopīgošanas iestatījumi",
     "appearance": "Izskats",
     "account": "Konts"
   },

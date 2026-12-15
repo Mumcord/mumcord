@@ -138,6 +138,13 @@ describe("settings search index", () => {
     expect(sectionOf("audio.volume")).toBe("audio");
     expect(sectionOf("audio.listenLevel")).toBe("audio");
     expect(sectionOf("privacyDirect.allow")).toBe("privacy");
+    expect(sectionOf("nowPlaying.switch")).toBe("sharing");
+    expect(sectionOf("nowGaming.switch")).toBe("sharing");
+    expect(sectionOf("historySharing.switch")).toBe("sharing");
+    expect(sectionOf("linkPreviews.switch")).toBe("sharing");
+    expect(sectionOf("previewCache.after")).toBe("sharing");
+    expect(sectionOf("fullImages.offer")).toBe("sharing");
+    expect(sectionOf("fullImages.load")).toBe("sharing");
     expect(sectionOf("history.clearAll")).toBe("chatNotifications");
     expect(sectionOf("appearance.autostart")).toBe("general");
     expect(sectionOf("positional.switch")).toBe("audio");

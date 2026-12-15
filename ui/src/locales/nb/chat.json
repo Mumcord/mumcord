@@ -456,14 +456,14 @@
     "output": "Spilles av på utdataenheten din, ikke inn i mikrofonen"
   },
   "embedHint": {
-    "image": "Bildet er skjult fordi forhåndsvisning av lenker og innebygd innhold er av under <settings>Innstillinger > Personvern</settings>.",
-    "gif": "GIF-en er skjult fordi forhåndsvisning av lenker og innebygd innhold er av under <settings>Innstillinger > Personvern</settings>.",
-    "video": "Videoavspilleren er skjult fordi forhåndsvisning av lenker og innebygd innhold er av under <settings>Innstillinger > Personvern</settings>.",
-    "audio": "Lydavspilleren er skjult fordi forhåndsvisning av lenker og innebygd innhold er av under <settings>Innstillinger > Personvern</settings>.",
-    "music": "Musikkavspilleren er skjult fordi forhåndsvisning av lenker og innebygd innhold er av under <settings>Innstillinger > Personvern</settings>.",
-    "link": "Forhåndsvisningen av lenken er skjult fordi forhåndsvisning av lenker og innebygd innhold er av under <settings>Innstillinger > Personvern</settings>.",
-    "several_one": "{{count}} forhåndsvisning er skjult fordi forhåndsvisning av lenker og innebygd innhold er av under <settings>Innstillinger > Personvern</settings>.",
-    "several_other": "{{count}} forhåndsvisninger er skjult fordi forhåndsvisning av lenker og innebygd innhold er av under <settings>Innstillinger > Personvern</settings>."
+    "image": "Bildet er skjult fordi forhåndsvisning av lenker og innebygd innhold er av under <settings>Innstillinger > Deling</settings>.",
+    "gif": "GIF-en er skjult fordi forhåndsvisning av lenker og innebygd innhold er av under <settings>Innstillinger > Deling</settings>.",
+    "video": "Videoavspilleren er skjult fordi forhåndsvisning av lenker og innebygd innhold er av under <settings>Innstillinger > Deling</settings>.",
+    "audio": "Lydavspilleren er skjult fordi forhåndsvisning av lenker og innebygd innhold er av under <settings>Innstillinger > Deling</settings>.",
+    "music": "Musikkavspilleren er skjult fordi forhåndsvisning av lenker og innebygd innhold er av under <settings>Innstillinger > Deling</settings>.",
+    "link": "Forhåndsvisningen av lenken er skjult fordi forhåndsvisning av lenker og innebygd innhold er av under <settings>Innstillinger > Deling</settings>.",
+    "several_one": "{{count}} forhåndsvisning er skjult fordi forhåndsvisning av lenker og innebygd innhold er av under <settings>Innstillinger > Deling</settings>.",
+    "several_other": "{{count}} forhåndsvisninger er skjult fordi forhåndsvisning av lenker og innebygd innhold er av under <settings>Innstillinger > Deling</settings>."
   },
   "historyImage": {
     "loading": "Laster inn bildet …",

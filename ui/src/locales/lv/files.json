@@ -141,7 +141,6 @@
   },
   "settings": {
     "title": "Failu kopīgošana",
-    "new": "Jauns",
     "receive": "Saņemt failus no citiem Mumcord lietotājiem",
     "receiveHint": "Faili nāk no sūtītāja, kamēr sūtītājs ir tiešsaistē. Bloķētas personas nevar sūtīt tev failus.",
     "maxSize": "Maksimālais faila izmērs",

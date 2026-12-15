@@ -100,7 +100,7 @@ describe("ProfilePreview", () => {
     ).not.toBeNull();
 
     await hover(/^Anna/);
-    let block = within(screen.getByRole("tooltip")).getByRole("region", { name: "Now playing" });
+    let block = within(screen.getByRole("tooltip")).getByRole("region", { name: "Now listening" });
     expect(block).toHaveTextContent("Song");
     expect(block).toHaveTextContent("Band");
     expect(within(block).getByRole("progressbar")).toHaveAttribute("max", "200000");
@@ -110,7 +110,7 @@ describe("ProfilePreview", () => {
     fireEvent.pointerLeave(trigger(/^Anna/), { pointerType: "mouse" });
     await wait(PREVIEW_CLOSE_GRACE_MS);
     await hover(new RegExp(`^${own.name}`));
-    block = within(screen.getByRole("tooltip")).getByRole("region", { name: "Now playing" });
+    block = within(screen.getByRole("tooltip")).getByRole("region", { name: "Now listening" });
     expect(block).toHaveTextContent("Own song");
   });
 

@@ -74,6 +74,10 @@
     "theme_light": "Világos",
     "nowGaming": "Annak megosztása, amivel játszom",
     "nowGamingHint": "Mások látják az aktuális játékodat",
+    "receiveFiles": "Fájlok fogadása",
+    "receiveFilesHint": "Más Mumcord-felhasználók fájlokat küldhetnek neked",
+    "historySharing": "Csatornaelőzményeim megosztása",
+    "historySharingHint": "Mások lekérhetik a csatornáid üzeneteit",
     "unavailable": "Ezen a rendszeren nem érhető el",
     "editProfile": "Profil szerkesztése",
     "editProfileHint": "Név, avatar és megjegyzés",
@@ -109,6 +113,7 @@
     "talk_continuous": "Folyamatos",
     "notifications": "Értesítések",
     "sharing": "Megosztás",
+    "sharingSettings": "Megosztási beállítások",
     "appearance": "Megjelenés",
     "account": "Fiók"
   },

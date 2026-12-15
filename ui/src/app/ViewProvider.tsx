@@ -54,8 +54,8 @@ export function ViewProvider({ children }: { children: ReactNode }) {
       openAudioSettings: () => {
         dispatch({ type: "openSettings", section: "audio" });
       },
-      openPrivacySettings: () => {
-        dispatch({ type: "openSettings", section: "privacy" });
+      openSharingSettings: () => {
+        dispatch({ type: "openSettings", section: "sharing" });
       },
       openRerunWizard: () => {
         dispatch({ type: "openRerunWizard" });

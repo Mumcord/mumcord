@@ -56,7 +56,7 @@ function Watched() {
   return <p data-testid="watched">{watched?.session ?? "none"}</p>;
 }
 
-const openPrivacySettings = vi.fn();
+const openSharingSettings = vi.fn();
 
 async function setup(embeds = true): Promise<{ api: MockApi; channelId: number }> {
   const api = await connectedMock({ bindStore: true });
@@ -68,7 +68,7 @@ async function setup(embeds = true): Promise<{ api: MockApi; channelId: number }
       <ActivityBanners channelId={channelId} />
       <Watched />
     </>,
-    { wrapper: withEmbeds(embeds, { openPrivacySettings }) },
+    { wrapper: withEmbeds(embeds, { openSharingSettings }) },
   );
   return { api, channelId };
 }
@@ -180,8 +180,8 @@ describe("activity banners", () => {
       "A watch party is running: enable embedded players to join",
     );
     expect(screen.queryByRole("button", { name: "Join" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Open Privacy settings" }));
-    expect(openPrivacySettings).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Open Sharing settings" }));
+    expect(openSharingSettings).toHaveBeenCalledTimes(1);
     expect(join).not.toHaveBeenCalled();
     expect(preview).not.toHaveBeenCalled();
   });

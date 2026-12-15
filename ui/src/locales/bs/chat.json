@@ -464,15 +464,15 @@
     "output": "Reprodukuje se na tvom izlaznom uređaju, a ne u tvoj mikrofon"
   },
   "embedHint": {
-    "image": "Slika je sakrivena jer su pregledi linkova i ugrađeni sadržaj isključeni u <settings>Postavke > Privatnost</settings>.",
-    "gif": "GIF je sakriven jer su pregledi linkova i ugrađeni sadržaj isključeni u <settings>Postavke > Privatnost</settings>.",
-    "video": "Video plejer je sakriven jer su pregledi linkova i ugrađeni sadržaj isključeni u <settings>Postavke > Privatnost</settings>.",
-    "audio": "Audio plejer je sakriven jer su pregledi linkova i ugrađeni sadržaj isključeni u <settings>Postavke > Privatnost</settings>.",
-    "music": "Muzički plejer je sakriven jer su pregledi linkova i ugrađeni sadržaj isključeni u <settings>Postavke > Privatnost</settings>.",
-    "link": "Pregled linka je sakriven jer su pregledi linkova i ugrađeni sadržaj isključeni u <settings>Postavke > Privatnost</settings>.",
-    "several_one": "{{count}} pregled je sakriven jer su pregledi linkova i ugrađeni sadržaj isključeni u <settings>Postavke > Privatnost</settings>.",
-    "several_few": "{{count}} pregleda su sakrivena jer su pregledi linkova i ugrađeni sadržaj isključeni u <settings>Postavke > Privatnost</settings>.",
-    "several_other": "{{count}} pregleda je sakriveno jer su pregledi linkova i ugrađeni sadržaj isključeni u <settings>Postavke > Privatnost</settings>."
+    "image": "Slika je sakrivena jer su pregledi linkova i ugrađeni sadržaj isključeni u <settings>Postavke > Dijeljenje</settings>.",
+    "gif": "GIF je sakriven jer su pregledi linkova i ugrađeni sadržaj isključeni u <settings>Postavke > Dijeljenje</settings>.",
+    "video": "Video plejer je sakriven jer su pregledi linkova i ugrađeni sadržaj isključeni u <settings>Postavke > Dijeljenje</settings>.",
+    "audio": "Audio plejer je sakriven jer su pregledi linkova i ugrađeni sadržaj isključeni u <settings>Postavke > Dijeljenje</settings>.",
+    "music": "Muzički plejer je sakriven jer su pregledi linkova i ugrađeni sadržaj isključeni u <settings>Postavke > Dijeljenje</settings>.",
+    "link": "Pregled linka je sakriven jer su pregledi linkova i ugrađeni sadržaj isključeni u <settings>Postavke > Dijeljenje</settings>.",
+    "several_one": "{{count}} pregled je sakriven jer su pregledi linkova i ugrađeni sadržaj isključeni u <settings>Postavke > Dijeljenje</settings>.",
+    "several_few": "{{count}} pregleda su sakrivena jer su pregledi linkova i ugrađeni sadržaj isključeni u <settings>Postavke > Dijeljenje</settings>.",
+    "several_other": "{{count}} pregleda je sakriveno jer su pregledi linkova i ugrađeni sadržaj isključeni u <settings>Postavke > Dijeljenje</settings>."
   },
   "historyImage": {
     "loading": "Učitavanje slike…",

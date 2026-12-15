@@ -74,6 +74,10 @@
     "theme_light": "Šviesi",
     "nowGaming": "Bendrinti, kokį žaidimą žaidžiu",
     "nowGamingHint": "Kiti mato tavo dabartinį žaidimą",
+    "receiveFiles": "Gauti failus",
+    "receiveFilesHint": "Kiti Mumcord naudotojai gali tau siųsti failus",
+    "historySharing": "Bendrinti savo kanalų istoriją",
+    "historySharingHint": "Kiti gali gauti tavo kanalų žinutes",
     "unavailable": "Šioje sistemoje nepasiekiama",
     "editProfile": "Redaguoti profilį",
     "editProfileHint": "Vardas, avataras ir komentaras",
@@ -109,6 +113,7 @@
     "talk_continuous": "Visada įjungta",
     "notifications": "Pranešimai",
     "sharing": "Bendrinimas",
+    "sharingSettings": "Bendrinimo nustatymai",
     "appearance": "Išvaizda",
     "account": "Paskyra"
   },

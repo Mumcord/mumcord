@@ -1,5 +1,5 @@
 import { Trans } from "react-i18next";
-import { useOpenPrivacySettings } from "../../app/view";
+import { useOpenSharingSettings } from "../../app/view";
 import type { HiddenEmbedKind } from "./embedHint";
 
 interface EmbedHiddenHintProps {
@@ -15,7 +15,7 @@ interface EmbedHiddenHintProps {
  * with its message instead of announcing it on every render.
  */
 export function EmbedHiddenHint({ kinds, tabIndex }: EmbedHiddenHintProps) {
-  const openPrivacy = useOpenPrivacySettings();
+  const openSharing = useOpenSharingSettings();
   const [first] = kinds;
   if (first === undefined) return null;
   const several = kinds.length > 1;
@@ -44,14 +44,14 @@ export function EmbedHiddenHint({ kinds, tabIndex }: EmbedHiddenHintProps) {
           count={kinds.length}
           components={{
             settings:
-              openPrivacy === null ? (
+              openSharing === null ? (
                 <span />
               ) : (
                 <button
                   type="button"
                   className="embed-hint__link"
                   tabIndex={tabIndex}
-                  onClick={openPrivacy}
+                  onClick={openSharing}
                 />
               ),
           }}

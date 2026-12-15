@@ -91,7 +91,7 @@ describe("profile block", () => {
     const icon = vi.spyOn(api, "nowGamingIcon").mockResolvedValue("data:image/jpeg;base64,AAAA");
     await renderCard();
     share(factorio);
-    const block = await screen.findByRole("region", { name: "Now gaming" });
+    const block = await screen.findByRole("region", { name: "Now playing" });
     expect(within(block).getByText("Factorio")).toBeInTheDocument();
     expect(within(block).getByText("for 1 h 20 min")).toBeInTheDocument();
     expect(icon).toHaveBeenCalledWith(1, ANNA);
@@ -100,7 +100,7 @@ describe("profile block", () => {
     });
     expect(within(block).queryByRole("button", { name: "Join game" })).toBeNull();
     share(null);
-    expect(screen.queryByRole("region", { name: "Now gaming" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Now playing" })).toBeNull();
   });
 
   it("falls back to a generic controller without an icon", async () => {
@@ -108,7 +108,7 @@ describe("profile block", () => {
     const icon = vi.spyOn(api, "nowGamingIcon");
     await renderCard();
     share({ ...factorio, hasIcon: false, playedMs: 5 * 60_000 });
-    const block = await screen.findByRole("region", { name: "Now gaming" });
+    const block = await screen.findByRole("region", { name: "Now playing" });
     expect(block.querySelector("img")).toBeNull();
     expect(block.querySelector('[data-icon="gamepad"]')).not.toBeNull();
     expect(within(block).getByText("for 5 min")).toBeInTheDocument();
@@ -120,7 +120,7 @@ describe("profile block", () => {
     const join = vi.spyOn(api, "nowGamingJoin");
     await renderCard();
     share({ ...factorio, canJoin: true });
-    const block = await screen.findByRole("region", { name: "Now gaming" });
+    const block = await screen.findByRole("region", { name: "Now playing" });
     fireEvent.click(within(block).getByRole("button", { name: "Join game" }));
     const confirm = await screen.findByRole("dialog", { name: "Join game?" });
     expect(within(confirm).getByText(/plays Factorio on/)).toBeInTheDocument();
@@ -137,7 +137,7 @@ describe("profile block", () => {
     const own = await self();
     await renderCard(own.session, own.name);
     share({ ...factorio, canJoin: true }, own.session);
-    const block = await screen.findByRole("region", { name: "Now gaming" });
+    const block = await screen.findByRole("region", { name: "Now playing" });
     expect(within(block).getByText("Factorio")).toBeInTheDocument();
     expect(within(block).queryByRole("button", { name: "Join game" })).toBeNull();
   });

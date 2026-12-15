@@ -472,16 +472,16 @@
     "output": "Grojama tavo išvesties įrenginyje, o ne į mikrofoną"
   },
   "embedHint": {
-    "image": "Paveikslėlis paslėptas, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Privatumas</settings>.",
-    "gif": "GIF paslėptas, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Privatumas</settings>.",
-    "video": "Vaizdo grotuvas paslėptas, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Privatumas</settings>.",
-    "audio": "Garso grotuvas paslėptas, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Privatumas</settings>.",
-    "music": "Muzikos grotuvas paslėptas, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Privatumas</settings>.",
-    "link": "Nuorodos peržiūra paslėpta, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Privatumas</settings>.",
-    "several_one": "Paslėpta {{count}} peržiūra, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Privatumas</settings>.",
-    "several_few": "Paslėptos {{count}} peržiūros, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Privatumas</settings>.",
-    "several_many": "Paslėpta {{count}} peržiūros, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Privatumas</settings>.",
-    "several_other": "Paslėpta {{count}} peržiūrų, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Privatumas</settings>."
+    "image": "Paveikslėlis paslėptas, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Bendrinimas</settings>.",
+    "gif": "GIF paslėptas, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Bendrinimas</settings>.",
+    "video": "Vaizdo grotuvas paslėptas, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Bendrinimas</settings>.",
+    "audio": "Garso grotuvas paslėptas, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Bendrinimas</settings>.",
+    "music": "Muzikos grotuvas paslėptas, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Bendrinimas</settings>.",
+    "link": "Nuorodos peržiūra paslėpta, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Bendrinimas</settings>.",
+    "several_one": "Paslėpta {{count}} peržiūra, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Bendrinimas</settings>.",
+    "several_few": "Paslėptos {{count}} peržiūros, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Bendrinimas</settings>.",
+    "several_many": "Paslėpta {{count}} peržiūros, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Bendrinimas</settings>.",
+    "several_other": "Paslėpta {{count}} peržiūrų, nes nuorodų peržiūros ir įterpiniai išjungti skiltyje <settings>Nustatymai > Bendrinimas</settings>."
   },
   "historyImage": {
     "loading": "Įkeliamas paveikslėlis…",

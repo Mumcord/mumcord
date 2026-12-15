@@ -74,6 +74,10 @@
     "theme_light": "wov",
     "nowGaming": "Quj vIQujbogh yI'ang",
     "nowGamingHint": "DaH QujlIj legh latlhpu'",
+    "receiveFiles": "tamey yIHev",
+    "receiveFilesHint": "tamey DuqonglaH latlh Mumcord lo'wI'pu'",
+    "historySharing": "Qum He qunwIj yInob",
+    "historySharingHint": "Qum He QInmeylIj Suqlaw' latlhpu'",
     "unavailable": "patvamDaq tu'lu'be'",
     "editProfile": "ghot De' yIchoH",
     "editProfileHint": "pong, mIllogh, QInHom je",
@@ -109,6 +113,7 @@
     "talk_continuous": "reH chu'",
     "notifications": "ghuHmoHghachmey",
     "sharing": "'angghach",
+    "sharingSettings": "'angghach SeHlaw",
     "appearance": "HaSta",
     "account": "lo'wI' De'"
   },

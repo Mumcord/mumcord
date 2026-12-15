@@ -448,13 +448,13 @@
     "output": "jachwI'lIjDaq chu'lu'; ghogh qonwI'lIjDaq chu'lu'be'"
   },
   "embedHint": {
-    "image": "mIllogh So'lu': rarwI' 'aghghachmey chu'Ha'lu'pu' <settings>SeHlaw > pegh rarghachmey je</settings>Daq.",
-    "gif": "GIF So'lu': rarwI' 'aghghachmey chu'Ha'lu'pu' <settings>SeHlaw > pegh rarghachmey je</settings>Daq.",
-    "video": "HaSta chu'wI' So'lu': rarwI' 'aghghachmey chu'Ha'lu'pu' <settings>SeHlaw > pegh rarghachmey je</settings>Daq.",
-    "audio": "wab chu'wI' So'lu': rarwI' 'aghghachmey chu'Ha'lu'pu' <settings>SeHlaw > pegh rarghachmey je</settings>Daq.",
-    "music": "QoQ chu'wI' So'lu': rarwI' 'aghghachmey chu'Ha'lu'pu' <settings>SeHlaw > pegh rarghachmey je</settings>Daq.",
-    "link": "rarwI' 'aghghach So'lu': rarwI' 'aghghachmey chu'Ha'lu'pu' <settings>SeHlaw > pegh rarghachmey je</settings>Daq.",
-    "several_other": "{{count}} 'aghghach So'lu': rarwI' 'aghghachmey chu'Ha'lu'pu' <settings>SeHlaw > pegh rarghachmey je</settings>Daq."
+    "image": "mIllogh So'lu': rarwI' 'aghghachmey chu'Ha'lu'pu' <settings>SeHlaw > 'angghach</settings>Daq.",
+    "gif": "GIF So'lu': rarwI' 'aghghachmey chu'Ha'lu'pu' <settings>SeHlaw > 'angghach</settings>Daq.",
+    "video": "HaSta chu'wI' So'lu': rarwI' 'aghghachmey chu'Ha'lu'pu' <settings>SeHlaw > 'angghach</settings>Daq.",
+    "audio": "wab chu'wI' So'lu': rarwI' 'aghghachmey chu'Ha'lu'pu' <settings>SeHlaw > 'angghach</settings>Daq.",
+    "music": "QoQ chu'wI' So'lu': rarwI' 'aghghachmey chu'Ha'lu'pu' <settings>SeHlaw > 'angghach</settings>Daq.",
+    "link": "rarwI' 'aghghach So'lu': rarwI' 'aghghachmey chu'Ha'lu'pu' <settings>SeHlaw > 'angghach</settings>Daq.",
+    "several_other": "{{count}} 'aghghach So'lu': rarwI' 'aghghachmey chu'Ha'lu'pu' <settings>SeHlaw > 'angghach</settings>Daq."
   },
   "historyImage": {
     "loading": "mIllogh lI'lu'taH…",

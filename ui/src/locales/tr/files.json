@@ -139,7 +139,6 @@
   },
   "settings": {
     "title": "Dosya paylaşımı",
-    "new": "Yeni",
     "receive": "Diğer Mumcord kullanıcılarından dosya al",
     "receiveHint": "Dosyalar, gönderen çevrimiçi olduğu sürece ondan gelir. Engellenen kişiler sana dosya gönderemez.",
     "maxSize": "En büyük dosya boyutu",

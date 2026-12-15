@@ -145,7 +145,6 @@
   },
   "settings": {
     "title": "Comhroinnt comhad",
-    "new": "Nua",
     "receive": "Faigh comhaid ó úsáideoirí Mumcord eile",
     "receiveHint": "Tagann comhaid ón seoltóir fad atá an seoltóir ar líne. Ní féidir le daoine bactha comhaid a sheoladh chugat.",
     "maxSize": "Uasmhéid comhaid",

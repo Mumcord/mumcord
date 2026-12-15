@@ -74,6 +74,10 @@
     "theme_light": "Light",
     "nowGaming": "Share the game I'm playing",
     "nowGamingHint": "Others see your current game",
+    "receiveFiles": "Receive files",
+    "receiveFilesHint": "Other Mumcord users can send you files",
+    "historySharing": "Share my channel history",
+    "historySharingHint": "Others can fetch your channel messages",
     "unavailable": "Not available on this system",
     "editProfile": "Edit profile",
     "editProfileHint": "Name, avatar and comment",
@@ -109,6 +113,7 @@
     "talk_continuous": "Always on",
     "notifications": "Notifications",
     "sharing": "Sharing",
+    "sharingSettings": "Sharing settings",
     "appearance": "Appearance",
     "account": "Account"
   },

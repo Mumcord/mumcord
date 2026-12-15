@@ -141,7 +141,6 @@
   },
   "settings": {
     "title": "Compartir archivos",
-    "new": "Nuevo",
     "receive": "Recibir archivos de otros usuarios de Mumcord",
     "receiveHint": "Los archivos llegan del remitente mientras esté en línea. Las personas bloqueadas no pueden enviarte archivos.",
     "maxSize": "Tamaño máximo de archivo",

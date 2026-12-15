@@ -74,6 +74,10 @@
     "theme_light": "Světlý",
     "nowGaming": "Sdílet hru, kterou hraju",
     "nowGamingHint": "Ostatní uvidí tvou aktuální hru",
+    "receiveFiles": "Přijímat soubory",
+    "receiveFilesHint": "Ostatní uživatelé Mumcordu ti mohou posílat soubory",
+    "historySharing": "Sdílet historii mých kanálů",
+    "historySharingHint": "Ostatní si mohou stáhnout zprávy z tvých kanálů",
     "unavailable": "Na tomto systému není dostupné",
     "editProfile": "Upravit profil",
     "editProfileHint": "Jméno, avatar a komentář",
@@ -109,6 +113,7 @@
     "talk_continuous": "Vždy zapnuto",
     "notifications": "Oznámení",
     "sharing": "Sdílení",
+    "sharingSettings": "Nastavení sdílení",
     "appearance": "Vzhled",
     "account": "Účet"
   },

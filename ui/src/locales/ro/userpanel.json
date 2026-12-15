@@ -74,6 +74,10 @@
     "theme_light": "Luminoasă",
     "nowGaming": "Arată jocul pe care îl joc",
     "nowGamingHint": "Ceilalți văd jocul tău actual",
+    "receiveFiles": "Primește fișiere",
+    "receiveFilesHint": "Alți utilizatori Mumcord îți pot trimite fișiere",
+    "historySharing": "Partajează istoricul canalelor mele",
+    "historySharingHint": "Ceilalți pot prelua mesajele din canalele tale",
     "unavailable": "Nu e disponibil pe acest sistem",
     "editProfile": "Editează profilul",
     "editProfileHint": "Nume, avatar și comentariu",
@@ -109,6 +113,7 @@
     "talk_continuous": "Mereu activ",
     "notifications": "Notificări",
     "sharing": "Partajare",
+    "sharingSettings": "Setări de partajare",
     "appearance": "Aspect",
     "account": "Cont"
   },

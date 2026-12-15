@@ -74,6 +74,10 @@
     "theme_light": "Слабо",
     "nowGaming": "Дели игру коју играм",
     "nowGamingHint": "Други виде игру коју играш",
+    "receiveFiles": "Примај датотеке",
+    "receiveFilesHint": "Други корисници Mumcord-а могу да ти шаљу датотеке",
+    "historySharing": "Дели историју мојих канала",
+    "historySharingHint": "Други могу да преузму поруке твојих канала",
     "unavailable": "Није доступно на овом систему",
     "editProfile": "Уреди профил",
     "editProfileHint": "Име, аватар и коментар",
@@ -109,6 +113,7 @@
     "talk_continuous": "Увек укључено",
     "notifications": "Обавештења",
     "sharing": "Дели",
+    "sharingSettings": "Подешавања дељења",
     "appearance": "Изглед",
     "account": "Налог"
   },

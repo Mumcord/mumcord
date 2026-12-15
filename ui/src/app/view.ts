@@ -70,8 +70,8 @@ export interface View extends ViewState {
   openOverlaySettings: () => void;
   /** Opens the settings on the Audio group (output device, volume, voice quality). */
   openAudioSettings: () => void;
-  /** Opens the settings on the Privacy & Connections group. */
-  openPrivacySettings: () => void;
+  /** Opens the settings on the Sharing group, where link previews and embeds are switched. */
+  openSharingSettings: () => void;
   /** Opens the setup wizard again from Settings (#149). */
   openRerunWizard: () => void;
   closeRerunWizard: () => void;
@@ -81,9 +81,9 @@ export interface View extends ViewState {
 
 export const ViewContext = createContext<View | null>(null);
 
-/** Opens the privacy settings; `null` without a view provider (tests), where there is nothing to open. */
-export function useOpenPrivacySettings(): (() => void) | null {
-  return useContext(ViewContext)?.openPrivacySettings ?? null;
+/** Opens the Sharing settings (link previews and embeds); `null` without a view provider (tests), where there is nothing to open. */
+export function useOpenSharingSettings(): (() => void) | null {
+  return useContext(ViewContext)?.openSharingSettings ?? null;
 }
 
 export function useView(): View {

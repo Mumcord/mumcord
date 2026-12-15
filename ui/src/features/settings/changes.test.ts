@@ -117,7 +117,7 @@ describe("resetSection", () => {
         autoGain: !balanced.settings.autoGain,
       },
     };
-    const { draft, changes } = resetSection(current, baselineDraft(base, "balanced"), "privacy");
+    const { draft, changes } = resetSection(current, baselineDraft(base, "balanced"), "sharing");
     expect(ids(changes)).toEqual(["linkPreviews", "previewCacheDays"]);
     expect(draft.settings.linkPreviews).toBe(true);
     expect(draft.settings.previewCacheDays).toBe(base.settings.previewCacheDays);

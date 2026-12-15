@@ -114,6 +114,7 @@ const GROUPS = [
   "Camera",
   "Recording",
   "Chat & Notifications",
+  "Sharing",
   "Privacy & Connections",
   "Plugins",
   "Appearance",
@@ -257,7 +258,7 @@ describe("SettingsScreen", () => {
 
   it("switches link previews off and applies it to the chat right away", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Privacy & Connections");
+    await openSection("Sharing");
     const toggle = screen.getByRole("switch", { name: "Show link previews and embeds" });
     expect(toggle).toBeChecked();
     expectTip(toggle, /see your IP address/);
@@ -1179,7 +1180,7 @@ describe("Audio section bitrate slider", () => {
 describe("Chat & history section", () => {
   it("offers the preview cache age with 7 days as the default and saves a change", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Privacy & Connections");
+    await openSection("Sharing");
     const select = screen.getByRole("combobox", { name: "Delete cached previews after" });
     expect(select).toHaveTextContent("7 days");
     expect(optionLabels(select)).toEqual(["1 day", "7 days", "30 days", "Never"]);
@@ -1195,7 +1196,7 @@ describe("Chat & history section", () => {
 
   it("clears the preview cache now and says how much space it freed", async () => {
     const clear = vi.spyOn(api, "previewCacheClear").mockResolvedValue(1_468_006);
-    await openSection("Privacy & Connections");
+    await openSection("Sharing");
     fireEvent.click(screen.getByRole("button", { name: "Clear now" }));
     expect(await screen.findByText("Cache cleared, 1.4 MB freed.")).toBeVisible();
     expect(clear).toHaveBeenCalledOnce();
@@ -1260,7 +1261,7 @@ describe("Chat & history section", () => {
   it("reports a failed cache clean-up", async () => {
     vi.spyOn(api, "previewCacheClear").mockRejectedValue({ kind: "io", message: "x" });
     vi.spyOn(console, "error").mockImplementation(() => undefined);
-    await openSection("Privacy & Connections");
+    await openSection("Sharing");
     fireEvent.click(screen.getByRole("button", { name: "Clear now" }));
     await waitFor(() => {
       expect(screen.getByRole("status")).not.toBeEmptyDOMElement();

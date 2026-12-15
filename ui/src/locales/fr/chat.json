@@ -464,15 +464,15 @@
     "output": "Lecture sur ton périphérique de sortie, pas dans ton micro"
   },
   "embedHint": {
-    "image": "Image masquée, car les aperçus et intégrations de liens sont désactivés dans <settings>Paramètres > Confidentialité</settings>.",
-    "gif": "GIF masqué, car les aperçus et intégrations de liens sont désactivés dans <settings>Paramètres > Confidentialité</settings>.",
-    "video": "Lecteur vidéo masqué, car les aperçus et intégrations de liens sont désactivés dans <settings>Paramètres > Confidentialité</settings>.",
-    "audio": "Lecteur audio masqué, car les aperçus et intégrations de liens sont désactivés dans <settings>Paramètres > Confidentialité</settings>.",
-    "music": "Lecteur de musique masqué, car les aperçus et intégrations de liens sont désactivés dans <settings>Paramètres > Confidentialité</settings>.",
-    "link": "Aperçu du lien masqué, car les aperçus et intégrations de liens sont désactivés dans <settings>Paramètres > Confidentialité</settings>.",
-    "several_one": "{{count}} aperçu masqué, car les aperçus et intégrations de liens sont désactivés dans <settings>Paramètres > Confidentialité</settings>.",
-    "several_many": "{{count}} aperçus masqués, car les aperçus et intégrations de liens sont désactivés dans <settings>Paramètres > Confidentialité</settings>.",
-    "several_other": "{{count}} aperçus masqués, car les aperçus et intégrations de liens sont désactivés dans <settings>Paramètres > Confidentialité</settings>."
+    "image": "Image masquée, car les aperçus et intégrations de liens sont désactivés dans <settings>Paramètres > Partage</settings>.",
+    "gif": "GIF masqué, car les aperçus et intégrations de liens sont désactivés dans <settings>Paramètres > Partage</settings>.",
+    "video": "Lecteur vidéo masqué, car les aperçus et intégrations de liens sont désactivés dans <settings>Paramètres > Partage</settings>.",
+    "audio": "Lecteur audio masqué, car les aperçus et intégrations de liens sont désactivés dans <settings>Paramètres > Partage</settings>.",
+    "music": "Lecteur de musique masqué, car les aperçus et intégrations de liens sont désactivés dans <settings>Paramètres > Partage</settings>.",
+    "link": "Aperçu du lien masqué, car les aperçus et intégrations de liens sont désactivés dans <settings>Paramètres > Partage</settings>.",
+    "several_one": "{{count}} aperçu masqué, car les aperçus et intégrations de liens sont désactivés dans <settings>Paramètres > Partage</settings>.",
+    "several_many": "{{count}} aperçus masqués, car les aperçus et intégrations de liens sont désactivés dans <settings>Paramètres > Partage</settings>.",
+    "several_other": "{{count}} aperçus masqués, car les aperçus et intégrations de liens sont désactivés dans <settings>Paramètres > Partage</settings>."
   },
   "historyImage": {
     "loading": "Chargement de l’image…",

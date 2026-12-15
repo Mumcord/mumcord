@@ -141,7 +141,6 @@
   },
   "settings": {
     "title": "Partajarea fișierelor",
-    "new": "Nou",
     "receive": "Primește fișiere de la alți utilizatori Mumcord",
     "receiveHint": "Fișierele vin de la expeditor cât timp acesta este online. Persoanele blocate nu îți pot trimite fișiere.",
     "maxSize": "Dimensiunea maximă a fișierelor",

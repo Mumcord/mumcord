@@ -4,7 +4,7 @@ import { PreferencesContext, type Preferences } from "./preferences";
 import { ViewContext, type View } from "./view";
 
 /** Test wrapper that provides the preferences with "Show link previews and embeds" on or off. */
-export function withEmbeds(linkPreviews: boolean, view?: Pick<View, "openPrivacySettings">) {
+export function withEmbeds(linkPreviews: boolean, view?: Pick<View, "openSharingSettings">) {
   const preferences = { linkPreviews } as Preferences;
   return function EmbedsWrapper({ children }: { children: ReactNode }) {
     return (

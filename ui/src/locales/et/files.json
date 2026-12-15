@@ -139,7 +139,6 @@
   },
   "settings": {
     "title": "Failide jagamine",
-    "new": "Uus",
     "receive": "Võta vastu faile teistelt Mumcordi kasutajatelt",
     "receiveHint": "Failid tulevad saatjalt, kuni ta on võrgus. Blokeeritud isikud ei saa sulle faile saata.",
     "maxSize": "Faili maksimaalne suurus",

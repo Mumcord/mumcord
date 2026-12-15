@@ -74,6 +74,10 @@
     "theme_light": "Ljust",
     "nowGaming": "Dela spelet jag spelar",
     "nowGamingHint": "Andra ser ditt aktuella spel",
+    "receiveFiles": "Ta emot filer",
+    "receiveFilesHint": "Andra Mumcord-användare kan skicka filer till dig",
+    "historySharing": "Dela min kanalhistorik",
+    "historySharingHint": "Andra kan hämta meddelandena i dina kanaler",
     "unavailable": "Inte tillgängligt på det här systemet",
     "editProfile": "Redigera profil",
     "editProfileHint": "Namn, avatar och kommentar",
@@ -109,6 +113,7 @@
     "talk_continuous": "Alltid på",
     "notifications": "Aviseringar",
     "sharing": "Delning",
+    "sharingSettings": "Delningsinställningar",
     "appearance": "Utseende",
     "account": "Konto"
   },

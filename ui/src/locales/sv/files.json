@@ -139,7 +139,6 @@
   },
   "settings": {
     "title": "Fildelning",
-    "new": "Ny",
     "receive": "Ta emot filer från andra Mumcord-användare",
     "receiveHint": "Filer kommer från avsändaren medan hen är online. Blockerade personer kan inte skicka filer till dig.",
     "maxSize": "Maximal filstorlek",

@@ -135,6 +135,7 @@ describe("Active preset card", () => {
     });
     expect(card).toHaveTextContent("No changes since setup");
     // Compared with the preset now, so the preset's own value is not "changed".
+    await openSection("Sharing");
     expect(screen.getByRole("switch", { name: "Share what I'm listening to" })).toBeChecked();
 
     fireEvent.click(screen.getByRole("switch", { name: "Share what I'm listening to" }));
@@ -207,5 +208,17 @@ describe("Privacy summary", () => {
       "aria-selected",
       "true",
     );
+  });
+
+  it("links the shared things to the Sharing page (#1118)", async () => {
+    renderScreen();
+    await openSection("Privacy & Connections");
+    const card = screen.getByRole("region", { name: /^Privacy summary/ });
+    fireEvent.click(within(card).getByRole("button", { name: "Change: History sync" }));
+    expect(await screen.findByRole("tab", { name: "Sharing" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(await screen.findByRole("region", { name: /^History sync/ })).toBeInTheDocument();
   });
 });

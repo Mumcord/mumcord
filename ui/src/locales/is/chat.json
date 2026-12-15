@@ -456,14 +456,14 @@
     "output": "Spilast í úttakstækinu þínu, ekki inn í hljóðnemann"
   },
   "embedHint": {
-    "image": "Mynd falin vegna þess að slökkt er á forskoðun tengla og innfellingum í <settings>Stillingar > Persónuvernd</settings>.",
-    "gif": "GIF falið vegna þess að slökkt er á forskoðun tengla og innfellingum í <settings>Stillingar > Persónuvernd</settings>.",
-    "video": "Myndspilari falinn vegna þess að slökkt er á forskoðun tengla og innfellingum í <settings>Stillingar > Persónuvernd</settings>.",
-    "audio": "Hljóðspilari falinn vegna þess að slökkt er á forskoðun tengla og innfellingum í <settings>Stillingar > Persónuvernd</settings>.",
-    "music": "Tónlistarspilari falinn vegna þess að slökkt er á forskoðun tengla og innfellingum í <settings>Stillingar > Persónuvernd</settings>.",
-    "link": "Forskoðun tengils falin vegna þess að slökkt er á forskoðun tengla og innfellingum í <settings>Stillingar > Persónuvernd</settings>.",
-    "several_one": "{{count}} forskoðun falin vegna þess að slökkt er á forskoðun tengla og innfellingum í <settings>Stillingar > Persónuvernd</settings>.",
-    "several_other": "{{count}} forskoðanir faldar vegna þess að slökkt er á forskoðun tengla og innfellingum í <settings>Stillingar > Persónuvernd</settings>."
+    "image": "Mynd falin vegna þess að slökkt er á forskoðun tengla og innfellingum í <settings>Stillingar > Deiling</settings>.",
+    "gif": "GIF falið vegna þess að slökkt er á forskoðun tengla og innfellingum í <settings>Stillingar > Deiling</settings>.",
+    "video": "Myndspilari falinn vegna þess að slökkt er á forskoðun tengla og innfellingum í <settings>Stillingar > Deiling</settings>.",
+    "audio": "Hljóðspilari falinn vegna þess að slökkt er á forskoðun tengla og innfellingum í <settings>Stillingar > Deiling</settings>.",
+    "music": "Tónlistarspilari falinn vegna þess að slökkt er á forskoðun tengla og innfellingum í <settings>Stillingar > Deiling</settings>.",
+    "link": "Forskoðun tengils falin vegna þess að slökkt er á forskoðun tengla og innfellingum í <settings>Stillingar > Deiling</settings>.",
+    "several_one": "{{count}} forskoðun falin vegna þess að slökkt er á forskoðun tengla og innfellingum í <settings>Stillingar > Deiling</settings>.",
+    "several_other": "{{count}} forskoðanir faldar vegna þess að slökkt er á forskoðun tengla og innfellingum í <settings>Stillingar > Deiling</settings>."
   },
   "historyImage": {
     "loading": "Hleð mynd…",

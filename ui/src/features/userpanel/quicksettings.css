@@ -231,6 +231,12 @@
   pointer-events: none;
 }
 
+/* "Sharing settings" at the end of the Sharing group: a link to the page, in the accent colour. */
+.quick-settings__link,
+.quick-settings__link .quick-settings__glyph {
+  color: var(--color-accent-text);
+}
+
 .quick-settings__footer {
   display: flex;
   align-items: center;

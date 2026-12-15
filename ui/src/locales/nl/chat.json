@@ -456,14 +456,14 @@
     "output": "Wordt afgespeeld op je uitvoerapparaat, niet in je microfoon"
   },
   "embedHint": {
-    "image": "Afbeelding verborgen, omdat linkvoorbeelden en insluitingen uit staan in <settings>Instellingen > Privacy</settings>.",
-    "gif": "GIF verborgen, omdat linkvoorbeelden en insluitingen uit staan in <settings>Instellingen > Privacy</settings>.",
-    "video": "Videospeler verborgen, omdat linkvoorbeelden en insluitingen uit staan in <settings>Instellingen > Privacy</settings>.",
-    "audio": "Audiospeler verborgen, omdat linkvoorbeelden en insluitingen uit staan in <settings>Instellingen > Privacy</settings>.",
-    "music": "Muziekspeler verborgen, omdat linkvoorbeelden en insluitingen uit staan in <settings>Instellingen > Privacy</settings>.",
-    "link": "Linkvoorbeeld verborgen, omdat linkvoorbeelden en insluitingen uit staan in <settings>Instellingen > Privacy</settings>.",
-    "several_one": "{{count}} voorbeeld verborgen, omdat linkvoorbeelden en insluitingen uit staan in <settings>Instellingen > Privacy</settings>.",
-    "several_other": "{{count}} voorbeelden verborgen, omdat linkvoorbeelden en insluitingen uit staan in <settings>Instellingen > Privacy</settings>."
+    "image": "Afbeelding verborgen, omdat linkvoorbeelden en insluitingen uit staan in <settings>Instellingen > Delen</settings>.",
+    "gif": "GIF verborgen, omdat linkvoorbeelden en insluitingen uit staan in <settings>Instellingen > Delen</settings>.",
+    "video": "Videospeler verborgen, omdat linkvoorbeelden en insluitingen uit staan in <settings>Instellingen > Delen</settings>.",
+    "audio": "Audiospeler verborgen, omdat linkvoorbeelden en insluitingen uit staan in <settings>Instellingen > Delen</settings>.",
+    "music": "Muziekspeler verborgen, omdat linkvoorbeelden en insluitingen uit staan in <settings>Instellingen > Delen</settings>.",
+    "link": "Linkvoorbeeld verborgen, omdat linkvoorbeelden en insluitingen uit staan in <settings>Instellingen > Delen</settings>.",
+    "several_one": "{{count}} voorbeeld verborgen, omdat linkvoorbeelden en insluitingen uit staan in <settings>Instellingen > Delen</settings>.",
+    "several_other": "{{count}} voorbeelden verborgen, omdat linkvoorbeelden en insluitingen uit staan in <settings>Instellingen > Delen</settings>."
   },
   "historyImage": {
     "loading": "Afbeelding laden…",

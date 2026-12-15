@@ -139,7 +139,6 @@
   },
   "settings": {
     "title": "Dateifreigabe",
-    "new": "Neu",
     "receive": "Dateien von anderen Mumcord-Benutzern empfangen",
     "receiveHint": "Dateien kommen direkt von der sendenden Person, solange sie online ist. Blockierte Personen können dir keine Dateien senden.",
     "maxSize": "Maximale Dateigröße",
