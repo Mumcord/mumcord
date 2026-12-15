@@ -176,6 +176,19 @@ fn muted_in(mut servers: impl Iterator<Item = (u32, bool)>, server_id: u32) -> b
     servers.any(|(id, muted)| id == server_id && muted)
 }
 
+/// Decides for one new message: a muted server gets nothing, otherwise focus and setting
+/// decide.
+async fn outcome<R: Runtime>(
+    app: &AppHandle<R>,
+    mode: NotificationMode,
+    notice: &MessageNotice,
+) -> NotifyOutcome {
+    if server_muted(app, notice.server_id).await {
+        return NotifyOutcome::None;
+    }
+    decide(mode, main_window_focused(app), notice.on_screen)
+}
+
 /// Decides for one new message and shows the system notification if that is the outcome.
 /// A failing system notification falls back to the toast.
 pub async fn notify(
@@ -183,10 +196,7 @@ pub async fn notify(
     mode: NotificationMode,
     notice: MessageNotice,
 ) -> NotifyOutcome {
-    if server_muted(app, notice.server_id).await {
-        return NotifyOutcome::None;
-    }
-    let outcome = decide(mode, main_window_focused(app), notice.on_screen);
+    let outcome = outcome(app, mode, &notice).await;
     if outcome != NotifyOutcome::Desktop {
         return outcome;
     }
@@ -206,7 +216,11 @@ pub async fn notify(
 }
 
 /// Removes the notification of a chat the user just opened.
-pub async fn dismiss(app: &AppHandle, server_id: ServerId, conversation: &Conversation) {
+pub async fn dismiss<R: Runtime>(
+    app: &AppHandle<R>,
+    server_id: ServerId,
+    conversation: &Conversation,
+) {
     let notifier = app.state::<Notifier>();
     let id = notifier
         .groups
@@ -218,25 +232,31 @@ pub async fn dismiss(app: &AppHandle, server_id: ServerId, conversation: &Conver
     }
 }
 
-/// Engine event hook: a (re)sync or a disconnect makes the shown notifications of that
-/// server stale.
-pub fn on_engine_event(app: &AppHandle, server_id: ServerId, event: &EngineEvent) {
-    let stale = matches!(event, EngineEvent::ServerSynced(_))
+/// A (re)sync or a disconnect makes the shown notifications of the server stale.
+fn makes_stale(event: &EngineEvent) -> bool {
+    matches!(event, EngineEvent::ServerSynced(_))
         || matches!(
             event,
             EngineEvent::StateChanged(ConnState::Disconnected { .. })
-        );
-    if !stale {
+        )
+}
+
+/// Engine event hook: closes the server's notifications once they are stale.
+pub fn on_engine_event(app: &AppHandle, server_id: ServerId, event: &EngineEvent) {
+    if !makes_stale(event) {
         return;
     }
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
-        let notifier = app.state::<Notifier>();
-        let ids = notifier.groups.lock().await.clear_server(server_id);
-        if !ids.is_empty() {
-            close(&notifier, ids).await;
-        }
+        clear_server(&app.state::<Notifier>(), server_id).await;
     });
+}
+
+async fn clear_server(notifier: &Notifier, server_id: ServerId) {
+    let ids = notifier.groups.lock().await.clear_server(server_id);
+    if !ids.is_empty() {
+        close(notifier, ids).await;
+    }
 }
 
 /// Shows or replaces the chat's notification; returns its id where the platform has one.
@@ -763,15 +783,59 @@ mod tests {
             ))
             .expect("add server");
         assert!(!t.block_on(server_muted(handle, saved.id)));
+        let message = MessageNotice {
+            server_id: saved.id,
+            ..notice(channel(2), "m1")
+        };
+        assert_eq!(
+            t.block_on(outcome(handle, NotificationMode::Both, &message)),
+            NotifyOutcome::Desktop,
+            "a window in the background gets the system notification"
+        );
         t.block_on(t.engine().server_set_notifications_muted(
             crate::commands::types::to_engine_server_id(saved.id),
             true,
         ))
         .expect("mute");
         assert!(t.block_on(server_muted(handle, saved.id)));
+        assert_eq!(
+            t.block_on(outcome(handle, NotificationMode::Both, &message)),
+            NotifyOutcome::None
+        );
         assert!(
             !t.block_on(server_muted(handle, saved.id + 1)),
             "unknown server"
         );
+    }
+
+    #[test]
+    fn only_a_resync_or_disconnect_makes_notifications_stale() {
+        assert!(makes_stale(&EngineEvent::StateChanged(
+            ConnState::Disconnected { error: None }
+        )));
+        assert!(!makes_stale(&EngineEvent::StateChanged(
+            ConnState::Connected { server_id: 1 }
+        )));
+    }
+
+    #[test]
+    fn opening_a_chat_or_a_stale_server_forgets_its_notifications() {
+        let app = tauri::test::mock_app();
+        app.manage(Notifier::default());
+        let notifier = app.state::<Notifier>();
+        let rt = tokio::runtime::Runtime::new().expect("runtime");
+        rt.block_on(async {
+            let mut groups = notifier.groups.lock().await;
+            groups.shown(target(1, channel(2)), 7);
+            groups.shown(target(1, channel(3)), 8);
+            groups.shown(target(2, channel(2)), 9);
+        });
+
+        rt.block_on(dismiss(app.handle(), 1, &channel(2)));
+        rt.block_on(clear_server(&notifier, 2));
+        let groups = rt.block_on(notifier.groups.lock());
+        assert_eq!(groups.replaces(1, &channel(2)), 0);
+        assert_eq!(groups.replaces(1, &channel(3)), 8);
+        assert_eq!(groups.replaces(2, &channel(2)), 0);
     }
 }
