@@ -10,50 +10,10 @@ import {
 } from "../../api";
 import { Select } from "../../components/Select";
 import { Modal } from "../userpanel/Modal";
-import { confirmNotice, startRecording, stopRecording, toggleRecording } from "./recordingActions";
+import { confirmNotice, startRecording, stopRecording } from "./recordingActions";
 import { setPrompt, useRecording } from "./recordingStore";
-import {
-  failureText,
-  formatBytes,
-  formatElapsed,
-  sizePerHourMb,
-  useRecordingHotkey,
-} from "./recordingFormat";
+import { failureText, formatBytes, formatElapsed, sizePerHourMb } from "./recordingFormat";
 import "./recording.css";
-
-interface RecordButtonProps {
-  /** In voice on a connected server. */
-  inVoice: boolean;
-  /** The voice server sent `recording_allowed = false` (FR-26.4). */
-  forbidden: boolean;
-}
-
-/** The voice bar's round record button (decision D1); hidden while recording, the strip's Stop replaces it. */
-export function RecordButton({ inVoice, forbidden }: RecordButtonProps) {
-  const { t } = useTranslation("recording");
-  const { status } = useRecording();
-  const hotkey = useRecordingHotkey();
-  if (status !== null) return null;
-  const reason = forbidden ? t("notAllowed") : inVoice ? null : t("notInVoice");
-  const label = hotkey ? t("button.startWithKey", { key: hotkey }) : t("button.start");
-  return (
-    <button
-      type="button"
-      className="userpanel__toggle recording-button"
-      aria-label={reason ? `${t("button.start")} – ${reason}` : label}
-      data-tooltip={reason ?? label}
-      disabled={reason !== null}
-      onClick={() => {
-        void toggleRecording("button");
-      }}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="recording-button__icon">
-        <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
-        <circle cx="12" cy="12" r="4" fill="currentColor" />
-      </svg>
-    </button>
-  );
-}
 
 /** The red strip above the voice bar while recording (spec 26, 5.3). */
 export function RecordingStrip() {
