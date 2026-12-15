@@ -18,6 +18,9 @@
 pub mod detect;
 pub mod payload;
 
+#[cfg(test)]
+mod engine_tests;
+
 use std::collections::HashMap;
 use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
