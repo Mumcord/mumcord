@@ -251,6 +251,8 @@ impl Updater {
                 state.phase,
                 UpdatePhase::Idle | UpdatePhase::UpToDate | UpdatePhase::Available
             ) || (state.phase == UpdatePhase::Failed && state.download.is_none());
+            // `status` takes the lock again.
+            drop(state);
             if !settled {
                 return Ok(self.status());
             }
