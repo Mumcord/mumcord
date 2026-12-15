@@ -16,7 +16,7 @@
 use std::collections::HashMap;
 
 use mumcord_engine::{ConnState, Engine, EngineEvent, store::NotificationMode};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Runtime};
 
 use crate::commands::notifications::{MessageNotice, NotificationActivated, NotifyOutcome};
 use crate::commands::types::{Conversation, ServerId, to_api_server_id};
@@ -143,7 +143,7 @@ pub fn init(app: &AppHandle) {
     app.manage(Notifier::default());
 }
 
-fn main_window_focused(app: &AppHandle) -> bool {
+fn main_window_focused<R: Runtime>(app: &AppHandle<R>) -> bool {
     // Not `get_webview_window`: that finds nothing while a plugin frame's child web view sits in
     // the window (macOS), and the focused window would count as away.
     let Some(window) = crate::window::find_main_window(app) else {
@@ -157,7 +157,7 @@ fn main_window_focused(app: &AppHandle) -> bool {
 /// The server's "Mute notifications" switch (FR-2.10) silences everything, mentions and
 /// sounds included.
 /// A failed lookup does not mute, so a message is never lost to a storage error.
-pub async fn server_muted(app: &AppHandle, server_id: ServerId) -> bool {
+pub async fn server_muted<R: Runtime>(app: &AppHandle<R>, server_id: ServerId) -> bool {
     match app.state::<Engine>().servers().await {
         Ok(servers) => muted_in(
             servers
@@ -743,5 +743,35 @@ mod tests {
         assert!(muted_in(servers.into_iter(), 1));
         assert!(!muted_in(servers.into_iter(), 2));
         assert!(!muted_in(servers.into_iter(), 3));
+    }
+
+    #[test]
+    fn the_servers_mute_switch_is_read_from_the_saved_servers() {
+        let t = crate::test_support::TestApp::new();
+        let handle = t.app.handle();
+        assert!(!main_window_focused(handle), "no window counts as away");
+        let saved = t
+            .block_on(crate::commands::servers::server_add(
+                t.engine(),
+                crate::commands::servers::ServerInput {
+                    label: "Club".into(),
+                    address: "voice.example.org".into(),
+                    port: 64738,
+                    username: "Anna".into(),
+                    password: crate::commands::servers::PasswordUpdate::Keep,
+                },
+            ))
+            .expect("add server");
+        assert!(!t.block_on(server_muted(handle, saved.id)));
+        t.block_on(t.engine().server_set_notifications_muted(
+            crate::commands::types::to_engine_server_id(saved.id),
+            true,
+        ))
+        .expect("mute");
+        assert!(t.block_on(server_muted(handle, saved.id)));
+        assert!(
+            !t.block_on(server_muted(handle, saved.id + 1)),
+            "unknown server"
+        );
     }
 }
