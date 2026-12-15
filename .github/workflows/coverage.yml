@@ -5,7 +5,9 @@
 # For pull requests, "Coverage comment" (coverage-comment.yml) posts the table on the pull request;
 # this workflow only reads, so it works the same for pull requests from forks.
 #
-# The job fails when coverage drops below the floors in scripts/ci/coverage-floor.env.
+# The job fails when coverage drops below the floors in scripts/ci/coverage-floor.env, and on a pull
+# request also when less than PATCH_FLOOR of the lines it adds or changes are covered. Pushes to
+# main and milestone branches only check the floors.
 name: Coverage
 
 on:
@@ -38,6 +40,10 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A pull request is checked out as its merge commit into the base branch; the first
+          # parent is the base branch, so the diff to it is exactly the pull request's change.
+          fetch-depth: 2
 
       - name: Set display version
         env:
@@ -103,6 +109,8 @@ jobs:
 
       - name: Measure coverage
         timeout-minutes: 60
+        env:
+          COVERAGE_PATCH_BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
         run: scripts/ci/coverage.sh "${BASE_SUMMARY:-}"
 
       - name: Job summary
