@@ -74,10 +74,15 @@ fn steam_roots(home: &Path) -> Vec<PathBuf> {
 }
 
 pub fn running_steam_app(processes: &[Process]) -> Option<u32> {
+    running_steam_app_in(processes, home().as_deref())
+}
+
+/// [`running_steam_app`] with Steam's files under `home`.
+fn running_steam_app_in(processes: &[Process], home: Option<&Path>) -> Option<u32> {
     if let Some(id) = processes.iter().find_map(detect::steam_launch_app_id) {
         return Some(id);
     }
-    let home = home()?;
+    let home = home?;
     [
         home.join(".steam/registry.vdf"),
         home.join(".var/app/com.valvesoftware.Steam/.steam/registry.vdf"),
@@ -150,5 +155,56 @@ mod tests {
             .expect("steam game found");
         assert_eq!(game.name, "Euro Truck Simulator 2");
         assert_eq!(game.steam_app_id, Some(227_300));
+    }
+
+    fn write(path: &std::path::Path, text: &str) {
+        std::fs::create_dir_all(path.parent().expect("parent")).expect("folder");
+        std::fs::write(path, text).expect("file");
+    }
+
+    #[test]
+    fn the_running_steam_game_falls_back_to_the_registry() {
+        let home = tempfile::tempdir().expect("temp dir");
+        let wrapper = [process(
+            "reaper",
+            &["reaper", "SteamLaunch", "AppId=227300", "--", "x"],
+        )];
+        assert_eq!(super::running_steam_app_in(&wrapper, None), Some(227_300));
+        assert_eq!(super::running_steam_app_in(&[], None), None);
+        assert_eq!(super::running_steam_app_in(&[], Some(home.path())), None);
+
+        write(
+            &home
+                .path()
+                .join(".var/app/com.valvesoftware.Steam/.steam/registry.vdf"),
+            r#""Registry" { "RunningAppID" "427520" }"#,
+        );
+        assert_eq!(
+            super::running_steam_app_in(&[], Some(home.path())),
+            Some(427_520)
+        );
+    }
+
+    #[test]
+    fn steam_installs_are_found_once_and_name_their_games() {
+        let home = tempfile::tempdir().expect("temp dir");
+        assert!(super::steam_roots(home.path()).is_empty());
+
+        let steam = home.path().join(".local/share/Steam");
+        std::fs::create_dir_all(&steam).expect("steam");
+        std::fs::create_dir_all(home.path().join(".steam")).expect(".steam");
+        std::os::unix::fs::symlink(&steam, home.path().join(".steam/steam")).expect("link");
+        let roots = super::steam_roots(home.path());
+        assert_eq!(roots, [steam.canonicalize().expect("real path")]);
+
+        write(
+            &steam.join("steamapps/appmanifest_427520.acf"),
+            r#""AppState" { "appid" "427520" "name" "Factorio" }"#,
+        );
+        assert_eq!(
+            super::super::manifest_name(&roots, 427_520),
+            Some("Factorio".to_owned())
+        );
+        assert_eq!(super::super::manifest_name(&roots, 1), None);
     }
 }

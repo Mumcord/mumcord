@@ -127,25 +127,94 @@ pub fn start(engine: Engine) {
         tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
         loop {
             tick.tick().await;
-            let game = if engine.now_gaming_enabled() {
-                let task = tokio::task::spawn_blocking(move || {
-                    let game = detect_first(&mut sources);
-                    (sources, game)
-                });
-                match task.await {
-                    Ok((returned, game)) => {
-                        sources = returned;
-                        game
-                    }
-                    Err(e) => {
-                        tracing::warn!(error = %e, "looking for a game failed");
-                        return;
-                    }
-                }
-            } else {
-                None
-            };
-            engine.now_gaming_update(game);
+            match poll(&engine, sources).await {
+                Some(returned) => sources = returned,
+                None => return,
+            }
         }
     });
+}
+
+/// One round: asks the sources while the feature is on and hands the game to the engine.
+/// Returns the sources for the next round; `None` when the search failed and polling ends.
+async fn poll(
+    engine: &Engine,
+    mut sources: Vec<Box<dyn GameSource>>,
+) -> Option<Vec<Box<dyn GameSource>>> {
+    let game = if engine.now_gaming_enabled() {
+        let task = tokio::task::spawn_blocking(move || {
+            let game = detect_first(&mut sources);
+            (sources, game)
+        });
+        match task.await {
+            Ok((returned, game)) => {
+                sources = returned;
+                game
+            }
+            Err(e) => {
+                tracing::warn!(error = %e, "looking for a game failed");
+                return None;
+            }
+        }
+    } else {
+        None
+    };
+    engine.now_gaming_update(game);
+    Some(sources)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    use super::*;
+
+    /// Reports one game and counts how often it was asked.
+    struct Fixed(Arc<AtomicUsize>);
+
+    impl GameSource for Fixed {
+        fn detect(&mut self) -> Option<LocalGame> {
+            self.0.fetch_add(1, Ordering::SeqCst);
+            Some(LocalGame {
+                name: "Factorio".into(),
+                steam_app_id: Some(427_520),
+                join: None,
+            })
+        }
+    }
+
+    struct Broken;
+
+    impl GameSource for Broken {
+        fn detect(&mut self) -> Option<LocalGame> {
+            panic!("the process list broke");
+        }
+    }
+
+    #[test]
+    fn sources_are_asked_only_while_the_feature_is_on() {
+        let t = crate::test_support::TestApp::new();
+        let engine = t.engine();
+        let asked = Arc::new(AtomicUsize::new(0));
+        let sources: Vec<Box<dyn GameSource>> = vec![Box::new(Fixed(asked.clone()))];
+
+        let sources = t.block_on(poll(&engine, sources)).expect("kept polling");
+        assert_eq!(asked.load(Ordering::SeqCst), 0);
+        assert!(engine.now_gaming_local().is_none());
+
+        let mut settings = engine.settings().expect("settings");
+        settings.now_gaming = true;
+        t.block_on(engine.update_settings(settings)).expect("saved");
+        let sources = t.block_on(poll(&engine, sources)).expect("kept polling");
+        assert_eq!(sources.len(), 1, "the sources come back for the next round");
+        assert_eq!(asked.load(Ordering::SeqCst), 1);
+        assert_eq!(
+            engine.now_gaming_local().map(|game| game.name),
+            Some("Factorio".to_owned())
+        );
+
+        let failed = t.block_on(poll(&engine, vec![Box::new(Broken)]));
+        assert!(failed.is_none(), "a failed search ends polling");
+    }
 }
