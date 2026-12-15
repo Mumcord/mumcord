@@ -4,6 +4,8 @@
 
 mod identities;
 mod servers;
+#[cfg(test)]
+mod servers_tests;
 
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
