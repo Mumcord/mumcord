@@ -633,16 +633,30 @@ pub async fn mumble_plugins_pick(
     title: String,
     filter_name: String,
 ) -> ApiResult<Option<MumblePluginInstallCandidate>> {
-    let manager = manager(&engine)?;
+    let manager = pick_allowed(&engine, &run)?;
+    let extensions = [BUNDLE_EXTENSION, std::env::consts::DLL_EXTENSION];
+    let path = file_dialog::pick_file(&window, &title, &filter_name, &extensions).await?;
+    inspect_picked(&manager, path).await
+}
+
+/// The manager, when "Install from file…" may open its dialog at all.
+fn pick_allowed(engine: &Engine, run: &MumblePluginsRun) -> ApiResult<MumblePluginManager> {
+    let manager = manager(engine)?;
     if run.disabled_for_run {
         return Err(MumblePluginFailure::DisabledForRun.into());
     }
     if !manager.allowed() {
         return Err(MumblePluginFailure::NotAllowed.into());
     }
-    let extensions = [BUNDLE_EXTENSION, std::env::consts::DLL_EXTENSION];
-    let Some(path) = file_dialog::pick_file(&window, &title, &filter_name, &extensions).await?
-    else {
+    Ok(manager)
+}
+
+/// The file the dialog answered with, inspected without running it (`None`: cancelled).
+async fn inspect_picked(
+    manager: &MumblePluginManager,
+    path: Option<std::path::PathBuf>,
+) -> ApiResult<Option<MumblePluginInstallCandidate>> {
+    let Some(path) = path else {
         return Ok(None);
     };
     Ok(Some(manager.inspect(&path).await?.into()))
@@ -1196,5 +1210,36 @@ mod tests {
             managed.is_empty(),
             "the removed plugin is no longer managed"
         );
+    }
+
+    #[test]
+    fn install_from_file_opens_its_dialog_only_when_plugins_may_run() {
+        let t = crate::test_support::TestApp::new();
+        let run = |disabled_for_run| MumblePluginsRun { disabled_for_run };
+        let refused =
+            |run: &MumblePluginsRun| reason(pick_allowed(&t.engine(), run).err().expect("refused"));
+        assert_eq!(refused(&run(false)), "unavailable");
+
+        t.block_on(t.engine().open_mumble_plugins(false))
+            .expect("open");
+        let opened = manager(&t.engine()).expect("open");
+        t.block_on(opened.set_allowed(false));
+        assert_eq!(refused(&run(true)), "disabledForRun");
+        assert_eq!(refused(&run(false)), "notAllowed");
+
+        t.block_on(opened.set_allowed(true));
+        let manager = pick_allowed(&t.engine(), &run(false)).expect("allowed");
+        assert_eq!(
+            t.block_on(inspect_picked(&manager, None))
+                .expect("cancelled"),
+            None
+        );
+        let dir = tempfile::tempdir().expect("dir");
+        let text = dir.path().join("notes.txt");
+        std::fs::write(&text, "no plugin").expect("write");
+        let error = t
+            .block_on(inspect_picked(&manager, Some(text)))
+            .expect_err("not a plugin");
+        assert_eq!(reason(error), "unsupportedFile");
     }
 }
