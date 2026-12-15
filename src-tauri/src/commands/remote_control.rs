@@ -52,3 +52,21 @@ fn state_of<R: Runtime>(app: &AppHandle<R>) -> RemoteControlState {
     app.try_state::<std::sync::Arc<RemoteControl>>()
         .map_or_else(RemoteControlState::default, |remote| remote.ui_state())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nothing_is_ready_before_remote_control_starts() {
+        let app = tauri::test::mock_app();
+        assert_eq!(
+            state_of(app.handle()),
+            RemoteControlState {
+                command_line_ready: false,
+                dbus_ready: None,
+                talk_held: false,
+            }
+        );
+    }
+}
