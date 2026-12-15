@@ -645,8 +645,11 @@ describe("chat: emoji picker, : suggestions and bundled emoji (spec 27 phase A)"
       await $(".reaction-picker").waitForExist({ reverse: true });
       const add = Array.from(await $$(".chat-list li.chat-message")).at(-1)?.$(".reaction-chip--add");
       if (!add) throw new Error("no message in the list");
-      await add.waitForDisplayed({ timeout: 15_000 });
-      await add.click();
+      // The chip is transparent until the message is hovered, so it never counts as displayed.
+      await add.waitForExist({ timeout: 15_000 });
+      await browser.execute((el: HTMLElement) => {
+        el.click();
+      }, add);
       await $(".reaction-picker .emoji-picker__search").waitForDisplayed();
       await sleep(600);
       expect(await visible(".reaction-picker")).toMatchObject(fine);
