@@ -1873,4 +1873,198 @@ mod tests {
         drop(subscription);
         assert!(media.stats().viewers.is_empty(), "the subscriber left");
     }
+
+    #[test]
+    fn relay_viewers_are_listed_with_their_reports() {
+        let mut stats = ScreenMediaStats::default();
+        let vp9 = ActiveEncoder {
+            codec: Codec::Vp9,
+            gpu: None,
+        };
+        stats.add_broadcast_viewers(
+            Some(vp9),
+            &[super::super::RelayViewer {
+                session: 4,
+                fps: 12,
+                slow: true,
+            }],
+        );
+        let viewer = &stats.viewers[0];
+        assert_eq!(
+            (viewer.session, viewer.fps, viewer.slow, viewer.struggling),
+            (4, 12, true, false)
+        );
+        assert_eq!(viewer.max_layer, wire::MAX_TEMPORAL_LAYER);
+        assert_eq!(
+            (viewer.codec, viewer.path),
+            (Some(Codec::Vp9), ViewerPath::Broadcast)
+        );
+    }
+
+    #[test]
+    fn a_description_for_a_sound_header_stays_a_valid_screen() {
+        let audio = FrameHeader {
+            kind: FrameKind::Audio,
+            keyframe: false,
+            temporal_layer: 0,
+            timestamp_us: 0,
+            width: 0,
+            height: 0,
+            payload_len: 1,
+        };
+        let description = media_description(audio, 2, 30, true);
+        assert_eq!(description.kind, StreamKind::Screen);
+        let [Track::Video(track)] = description.tracks.as_slice() else {
+            panic!("one video track: {:?}", description.tracks);
+        };
+        assert_eq!(
+            (track.codec, track.width, track.height, track.layer),
+            (VideoCodec::Vp9, 1, 1, 0)
+        );
+    }
+
+    /// Both ends of a direct connection over loopback.
+    async fn direct_pair() -> (mumcord_p2p::PeerConnection, mumcord_p2p::PeerConnection) {
+        use mumble_client_protocol::pki_types::{
+            CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer,
+        };
+        use mumble_client_protocol::{ClientIdentity, cert_hash};
+        use mumcord_p2p::{P2p, P2pConfig};
+
+        let identity = || {
+            let made = rcgen::generate_simple_self_signed(vec!["mumcord-test".to_owned()])
+                .expect("certificate");
+            let hash = cert_hash(made.cert.der());
+            let identity = ClientIdentity {
+                chain: vec![CertificateDer::clone(made.cert.der())],
+                key: PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(
+                    made.signing_key.serialize_der(),
+                )),
+            };
+            (identity, hash)
+        };
+        let p2p = |identity: &ClientIdentity| {
+            P2p::new(
+                identity,
+                P2pConfig {
+                    connect_timeout: Duration::from_secs(5),
+                    port_mapping: false,
+                    allow_loopback: true,
+                    ..P2pConfig::default()
+                },
+            )
+        };
+        let ((sharer, sharer_hash), (viewer, viewer_hash)) = (identity(), identity());
+        let offer = p2p(&sharer).offer(&viewer_hash).await.expect("offer");
+        let answer = p2p(&viewer)
+            .answer(offer.signal(), &sharer_hash)
+            .await
+            .expect("answer");
+        let reply = answer.signal().clone();
+        let (a, b) = tokio::join!(offer.complete(&reply), answer.connect());
+        (a.expect("sharer side"), b.expect("viewer side"))
+    }
+
+    /// Watches `media` as `session` with `caps` over a loopback connection: the viewer's reader
+    /// and the stream it sends requests on, and the sharer's link.
+    async fn watch(
+        media: &Media,
+        session: u32,
+        caps: ViewerCaps,
+    ) -> (
+        wire::FrameReader<mumcord_p2p::quinn::RecvStream>,
+        SendStream,
+        ViewerLink,
+        [mumcord_p2p::PeerConnection; 2],
+    ) {
+        let (sharer, viewer) = direct_pair().await;
+        let (send, recv) = sharer.connection().open_bi().await.expect("stream");
+        let link = media.add_viewer(
+            &tokio::runtime::Handle::current(),
+            session,
+            caps,
+            send,
+            recv,
+        );
+        let (requests, frames) = viewer.connection().accept_bi().await.expect("accepted");
+        let format = if caps.media {
+            wire::Format::Media
+        } else {
+            wire::Format::Legacy(caps.wire)
+        };
+        (
+            wire::FrameReader::new(frames, format),
+            requests,
+            link,
+            [sharer, viewer],
+        )
+    }
+
+    async fn next_frame(reader: &mut wire::FrameReader<mumcord_p2p::quinn::RecvStream>) -> Frame {
+        tokio::time::timeout(Duration::from_secs(10), reader.read_frame())
+            .await
+            .expect("a frame in time")
+            .expect("readable")
+            .expect("not the end")
+    }
+
+    #[cfg(feature = "vp9")]
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_direct_viewer_gets_keyframes_on_request_and_leaves_with_its_link() {
+        use mumcord_store::{ScreenFps, ScreenResolution};
+        let media = Media::start(
+            Box::new(super::super::capture::TestPattern::default()),
+            QualityPrefs {
+                resolution: ScreenResolution::P720,
+                fps: ScreenFps::Fps15,
+                ..QualityPrefs::default()
+            },
+            vp9_encoder(),
+        );
+        for (session, caps) in [
+            (
+                3,
+                ViewerCaps {
+                    av1: false,
+                    wire: 2,
+                    media: true,
+                },
+            ),
+            (
+                5,
+                ViewerCaps {
+                    av1: false,
+                    wire: 2,
+                    media: false,
+                },
+            ),
+        ] {
+            let (mut reader, mut requests, link, _connections) = watch(&media, session, caps).await;
+            let first = next_frame(&mut reader).await;
+            assert!(first.header.keyframe, "a new viewer starts on a keyframe");
+            assert_eq!(first.header.kind, FrameKind::Video(Codec::Vp9));
+            assert!(media.stats().viewers.iter().any(|v| v.session == session));
+            let before = media.stats().keyframes;
+            // An unknown byte is ignored; the keyframe request is answered.
+            requests
+                .write_all(&[0x7f, wire::KEYFRAME_REQUEST])
+                .await
+                .expect("request");
+            let deadline = Instant::now() + Duration::from_secs(10);
+            loop {
+                let frame = next_frame(&mut reader).await;
+                if frame.header.keyframe || Instant::now() > deadline {
+                    assert!(frame.header.keyframe, "the requested keyframe");
+                    break;
+                }
+            }
+            assert!(media.stats().keyframes > before);
+            requests.finish().expect("finish");
+            drop(link);
+            assert!(
+                media.stats().viewers.iter().all(|v| v.session != session),
+                "the link's end removes the viewer"
+            );
+        }
+    }
 }
