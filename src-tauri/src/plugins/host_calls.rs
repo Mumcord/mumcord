@@ -20,7 +20,7 @@ use mumcord_plugins::api::host_calls::{
 };
 use mumcord_plugins::test_hooks::{self, DialogAnswer};
 use mumcord_plugins::wit::types::Error;
-use tauri::AppHandle;
+use tauri::{AppHandle, Runtime};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder};
 use tauri_specta::Event;
 
@@ -186,8 +186,8 @@ fn outcome_for(html_len: usize, limit: usize, png_len: usize) -> Option<PostOutc
     }
 }
 
-async fn post_image(
-    app: &AppHandle,
+async fn post_image<R: Runtime>(
+    app: &AppHandle<R>,
     engine: &Engine,
     server: mumcord_engine::ServerId,
     line: &str,
@@ -277,8 +277,8 @@ async fn post_image(
 }
 
 /// Shows the user's own copy of a posted message (the server never echoes it).
-fn own_copy(
-    app: &AppHandle,
+fn own_copy<R: Runtime>(
+    app: &AppHandle<R>,
     server: mumcord_engine::ServerId,
     message: mumcord_engine::ChatMessageView,
 ) {
@@ -351,5 +351,48 @@ mod tests {
         let (reply, _waiter) = host_calls::reply_channel::<bool>();
         assert!(write_saved(&path, b"png", &reply));
         assert_eq!(std::fs::read(&path).expect("read"), b"png");
+    }
+
+    #[test]
+    fn dialog_answers_reach_the_finish_step_from_the_hook_or_the_dialog() {
+        let answered = |hook: Option<DialogAnswer>, dialog_path: Option<PathBuf>| {
+            let (tx, rx) = std::sync::mpsc::channel();
+            let mut opened = false;
+            on_answer(
+                hook,
+                |run| {
+                    opened = true;
+                    run(dialog_path);
+                },
+                move |path| tx.send(path).expect("answer"),
+            );
+            (opened, rx.recv().expect("finished"))
+        };
+        let picked = PathBuf::from("/tmp/picked.png");
+        assert_eq!(answered(Some(DialogAnswer::Cancel), None), (false, None));
+        assert_eq!(
+            answered(Some(DialogAnswer::Path(picked.clone())), None),
+            (false, Some(picked.clone()))
+        );
+        assert_eq!(answered(None, Some(picked.clone())), (true, Some(picked)));
+        assert_eq!(answered(None, None), (true, None));
+    }
+
+    #[test]
+    fn an_image_for_a_server_without_a_connection_has_no_recipients() {
+        let t = crate::test_support::TestApp::new();
+        let (reply, waiter) = host_calls::reply_channel();
+        t.block_on(post_image(
+            t.app.handle(),
+            &t.engine(),
+            1,
+            "[Board] Sketch",
+            vec![1, 2, 3],
+            reply,
+        ));
+        assert_eq!(
+            waiter.wait(std::time::Duration::from_secs(5)),
+            Some(Err(Error::NoRecipients))
+        );
     }
 }
