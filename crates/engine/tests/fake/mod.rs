@@ -28,6 +28,7 @@
 #![allow(dead_code)]
 
 pub mod client;
+pub mod share;
 
 use std::collections::BTreeMap;
 use std::net::SocketAddr;
