@@ -333,4 +333,95 @@ mod tests {
         broken.camera_dir[1] = f32::NAN;
         assert!(to_fetch("Radio", b"", broken).is_none());
     }
+
+    /// A real helper process, started from a system program that ends at once.
+    #[cfg(unix)]
+    mod stopped_helper {
+        use super::*;
+
+        use std::sync::Mutex;
+
+        use mumcord_mumble_plugins::protocol::{ApiError, ApiRequest, ApiResponse};
+        use mumcord_mumble_plugins::supervisor::{
+            HelperConfig, Outcome, PluginHandler, PluginInfo,
+        };
+
+        /// Reports when the helper has ended.
+        struct Ended(Mutex<std::sync::mpsc::Sender<()>>);
+
+        impl PluginHandler for Ended {
+            fn started(&self, _info: &PluginInfo) {}
+            fn api_request(&self, _request: ApiRequest) -> ApiResponse {
+                ApiResponse::Error(ApiError::Generic)
+            }
+            fn log(&self, _line: &str) {}
+            fn exited(&self, _outcome: &Outcome) {
+                let _ = self.0.lock().expect("lock").send(());
+            }
+        }
+
+        /// One helper, and what the source reported about it.
+        struct Plugins {
+            process: Arc<PluginProcess>,
+            delivering: Mutex<Vec<bool>>,
+        }
+
+        impl PositionPlugins for Plugins {
+            fn position_helpers(&self) -> Vec<PositionHelper> {
+                vec![PositionHelper {
+                    id: "radio".into(),
+                    generation: 1,
+                    name: "Radio".into(),
+                    process: self.process.clone(),
+                }]
+            }
+
+            fn set_delivering(&self, id: &str, generation: u64, delivering: bool) {
+                assert_eq!((id, generation), ("radio", 1));
+                self.delivering.lock().expect("lock").push(delivering);
+            }
+
+            const CONTEXT_PREFIX: ContextPrefix = Inner::CONTEXT_PREFIX;
+        }
+
+        /// A helper that has already ended, so the plugin takes no calls.
+        fn stopped_plugins() -> Arc<Plugins> {
+            let config =
+                HelperConfig::new("/usr/bin/true".into(), "/nonexistent/libradio.so".into(), 1);
+            let (ended, exited) = std::sync::mpsc::channel();
+            let process = PluginProcess::start(config, Arc::new(Ended(Mutex::new(ended))))
+                .expect("start the helper");
+            exited
+                .recv_timeout(Duration::from_secs(20))
+                .expect("the helper ends");
+            Arc::new(Plugins {
+                process: Arc::new(process),
+                delivering: Mutex::default(),
+            })
+        }
+
+        #[test]
+        fn a_plugin_that_takes_no_calls_delivers_nothing() {
+            let plugins = stopped_plugins();
+            let mut source = HelperPositions::new(Arc::downgrade(&plugins));
+            let now = Instant::now();
+            assert!(source.fetch(now).is_none());
+            assert!(matches!(source.readers[0].step, Step::Failed));
+            // A failed plugin is not asked again.
+            assert!(source.fetch(now + SEARCH_INTERVAL).is_none());
+            assert!(matches!(source.readers[0].step, Step::Failed));
+            assert_eq!(*plugins.delivering.lock().expect("lock"), [false, false]);
+        }
+
+        #[test]
+        fn a_source_whose_plugins_are_gone_forgets_its_readers() {
+            let plugins = stopped_plugins();
+            let mut source = HelperPositions::new(Arc::downgrade(&plugins));
+            assert!(source.fetch(Instant::now()).is_none());
+            assert_eq!(source.readers.len(), 1);
+            drop(plugins);
+            assert!(source.fetch(Instant::now()).is_none());
+            assert!(source.readers.is_empty());
+        }
+    }
 }
