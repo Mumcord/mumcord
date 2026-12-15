@@ -4,7 +4,8 @@ import { createMockApi, setApi } from "../../api";
 import { applyLanguage } from "../../i18n";
 import { axeViolations } from "../../test/axe";
 import { stubDialog } from "../channels/testUtils";
-import { UpdateCheckPrompt, isPending, type UpdateCheckPromptApi } from "./UpdateCheckPrompt";
+import { UpdateCheckPrompt, type UpdateCheckPromptApi } from "./UpdateCheckPrompt";
+import { updateCheckPending } from "./promptsDue";
 
 beforeAll(async () => {
   stubDialog();
@@ -34,9 +35,9 @@ describe("UpdateCheckPrompt", () => {
   it("stays hidden when the package manager owns the install", () => {
     // FreeBSD: `pkg upgrade` is the only update path, so the question never appears.
     const settings = { wizardCompleted: true, updateCheck: "unset" };
-    expect(isPending(settings, "appImage")).toBe(true);
-    expect(isPending(settings, "pkg")).toBe(false);
-    expect(isPending({ ...settings, updateCheck: "no" }, "appImage")).toBe(false);
+    expect(updateCheckPending(settings, "appImage")).toBe(true);
+    expect(updateCheckPending(settings, "pkg")).toBe(false);
+    expect(updateCheckPending({ ...settings, updateCheck: "no" }, "appImage")).toBe(false);
   });
 
   it("asks once and stores a yes", async () => {

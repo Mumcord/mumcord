@@ -4,7 +4,8 @@ import { createMockApi, setApi } from "../../api";
 import { applyLanguage } from "../../i18n";
 import { axeViolations } from "../../test/axe";
 import { stubDialog } from "../channels/testUtils";
-import { HelpImprovePrompt, isPending, type HelpImprovePromptApi } from "./HelpImprovePrompt";
+import { HelpImprovePrompt, type HelpImprovePromptApi } from "./HelpImprovePrompt";
+import { helpImprovePending } from "./promptsDue";
 import { UpdateCheckPrompt, type UpdateCheckPromptApi } from "./UpdateCheckPrompt";
 
 beforeAll(async () => {
@@ -39,9 +40,9 @@ async function closed() {
 
 describe("HelpImprovePrompt (#908)", () => {
   it("is due only after the setup, until it is answered", () => {
-    expect(isPending({ wizardCompleted: true, telemetryAsked: false })).toBe(true);
-    expect(isPending({ wizardCompleted: false, telemetryAsked: false })).toBe(false);
-    expect(isPending({ wizardCompleted: true, telemetryAsked: true })).toBe(false);
+    expect(helpImprovePending({ wizardCompleted: true, telemetryAsked: false })).toBe(true);
+    expect(helpImprovePending({ wizardCompleted: false, telemetryAsked: false })).toBe(false);
+    expect(helpImprovePending({ wizardCompleted: true, telemetryAsked: true })).toBe(false);
   });
 
   it("stays hidden when the question was answered", async () => {
