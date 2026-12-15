@@ -34,7 +34,8 @@
   "rating": {
     "good": "Dobrý",
     "fair": "Průměrný",
-    "poor": "Špatný"
+    "poor": "Špatný",
+    "measuring": "Měření…"
   },
   "reason": {
     "good_one": "Žádné problémy za poslední minutu",
@@ -42,15 +43,16 @@
     "good_many": "Žádné problémy za posledních {{count}} minuty",
     "good_other": "Žádné problémy za posledních {{count}} minut",
     "network": "Část hlasu ostatních byla maskována: ztráta v síti",
-    "cpu": "Zpracování tvého zvuku se opožďuje: vysoké zatížení procesoru",
-    "device": "Tvoje zvukové zařízení mělo výpadky"
+    "cpu": "Zpracování tvého zvuku se občas opozdí",
+    "device": "Tvoje zvukové zařízení mělo výpadky",
+    "measuring": "Zatím není dost dat. Hodnocení se zobrazí po první minutě."
   },
   "details": "Podrobnosti",
   "sinceConnected": "Počty od připojení. Grafy: posledních {{minutes}} min.",
   "about": "O položce {{label}}",
   "help": {
     "dropouts": "Výpadky, když zvukové zařízení nestíhalo (přetečení, podtečení nebo restart). Normálně: 0.",
-    "late": "Zvukové rámce, které počítač zpracoval pozdě, obvykle při vysokém zatížení procesoru. Normálně: 0 nebo téměř 0.",
+    "late": "Zvukové rámce, které počítač zpracoval pozdě nebo jejichž zpracování trvalo déle než 10 ms. Časté příčiny: úspora energie procesoru, zvuková vlákna bez priority v reálném čase nebo potlačení šumu „Pokročilé (AI)“. Normálně: 0 nebo téměř 0.",
     "concealed": "Hlasové rámce od ostatních, které nedorazily včas, takže klient mezeru vyplnil. Příčina: ztráta v síti. Normálně: téměř 0.",
     "jitter": "Zpoždění, které vyrovnává nepravidelně přicházející hlasové pakety ostatních. Normálně: 20–60 ms.",
     "processing": "Čas na zpracování jednoho 10ms rámce z tvého mikrofonu. Normálně: výrazně pod 10 ms.",

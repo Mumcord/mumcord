@@ -34,21 +34,23 @@
   "rating": {
     "good": "God",
     "fair": "Middels",
-    "poor": "Dårlig"
+    "poor": "Dårlig",
+    "measuring": "Måler…"
   },
   "reason": {
     "good_one": "Ingen problemer det siste minuttet",
     "good_other": "Ingen problemer de siste {{count}} minuttene",
     "network": "Noe tale fra andre ble skjult: nettverkstap",
-    "cpu": "Lydbehandlingen din henger etter: høy CPU-belastning",
-    "device": "Lydenheten din hadde utfall"
+    "cpu": "Lydbehandlingen din henger av og til etter",
+    "device": "Lydenheten din hadde utfall",
+    "measuring": "Ikke nok data ennå. Vurderingen vises etter det første minuttet."
   },
   "details": "Detaljer",
   "sinceConnected": "Tall siden tilkobling. Grafer: siste {{minutes}} min.",
   "about": "Om {{label}}",
   "help": {
     "dropouts": "Hull når lydenheten din ikke klarte å holde følge (overløp, underløp eller omstarter). Normalt: 0.",
-    "late": "Lydrammer som datamaskinen din behandlet for sent, vanligvis ved høy CPU-belastning. Normalt: 0 eller nær 0.",
+    "late": "Lydrammer som datamaskinen din behandlet for sent eller brukte mer enn 10 ms på. Vanlige årsaker: strømsparing på prosessoren, lydtråder uten sanntidsprioritet eller støydempingen «Avansert (KI)». Normalt: 0 eller nær 0.",
     "concealed": "Talerammer fra andre som ikke kom frem i tide, så klienten fylte hullet. Skyldes nettverkstap. Normalt: nær 0.",
     "jitter": "Forsinkelse som legges til for å jevne ut talepakker fra andre som kommer ujevnt. Normalt: 20–60 ms.",
     "processing": "Tiden det tar å behandle én ramme på 10 ms fra mikrofonen din. Normalt: godt under 10 ms.",
