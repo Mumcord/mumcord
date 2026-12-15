@@ -7,6 +7,7 @@
       "specs/chat/block.e2e.ts",
       "specs/chat/history.e2e.ts",
       "specs/chat/mentions.e2e.ts",
+      "specs/chat/reply-strip.e2e.ts",
       "specs/chat/send-order.e2e.ts",
       "specs/media/share-sound-looks.e2e.ts",
       "specs/plugins/isolation.e2e.ts",

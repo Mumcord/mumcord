@@ -20,3 +20,16 @@ describe("chat.css composer layout", () => {
     );
   });
 });
+
+describe("chat.css reply and edit strip", () => {
+  it("lays the strip over the list and gives the list room under the newest message (#1111)", () => {
+    const css = readFileSync(resolve(process.cwd(), "ui/src/features/chat/chat.css"), "utf8");
+    const strip = rule(css, ".chat-composer__reply");
+    expect(strip).toContain("position: absolute");
+    expect(strip).toContain("bottom: 100%");
+    expect(strip).toContain("height: var(--chat-strip-height)");
+    expect(rule(css, ".chat-list--strip-open")).toContain(
+      "padding-bottom: calc(var(--space-2) + var(--chat-strip-height))",
+    );
+  });
+});

@@ -2070,17 +2070,37 @@
   margin-bottom: var(--space-2);
 }
 
+.chat-composer,
+.chat-list {
+  /* Height of the reply and edit strip; the list leaves this much room under its newest message. */
+  --chat-strip-height: 2rem;
+}
+
+/* The reply and edit strip lies over the bottom edge of the message list instead of taking room
+   from it, so opening or closing it never moves the messages (#1111). */
 .chat-composer__reply {
+  position: absolute;
+  right: var(--space-4);
+  bottom: 100%;
+  left: var(--space-4);
+  z-index: 1;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: 0 0 var(--space-2);
+  height: var(--chat-strip-height);
+  margin: 0;
   padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
   border-left: 3px solid var(--color-accent);
   border-radius: var(--radius-sm);
   background: var(--color-bg-elevated);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
+}
+
+/* While the strip is open, the newest message can still be scrolled fully above it. */
+.chat-list--strip-open {
+  padding-bottom: calc(var(--space-2) + var(--chat-strip-height));
 }
 
 .chat-composer__reply .chat-reply__name {

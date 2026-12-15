@@ -163,6 +163,11 @@ export interface MessageListProps {
   onDelete?: ((message: ChatMessage) => void) | undefined;
   /** The message being edited in the message field: it is highlighted. */
   editingId?: string | null | undefined;
+  /**
+   * The reply or edit strip lies over the list's bottom edge (#1111): the list gets room below
+   * the newest message so it can still be scrolled above the strip, without moving on open.
+   */
+  stripOpen?: boolean | undefined;
   /** The message the Up arrow in the empty message field edits: its Edit tooltip shows the key. */
   editShortcutId?: string | null | undefined;
   /** Identifies the conversation (and its server); a newly shown one draws its newest first. */
@@ -617,6 +622,7 @@ export function MessageList({
   onEdit,
   onDelete,
   editingId = null,
+  stripOpen = false,
   editShortcutId = null,
   quoteTargets,
   listKey = "",
@@ -669,6 +675,10 @@ export function MessageList({
   const bannerRef = useRef<HTMLDivElement>(null);
   const [pinned, setPinned] = useState<number | null>(null);
   const atBottom = useRef(true);
+  // How far above the list's end "the bottom" is: the room left under the newest message while the
+  // reply or edit strip lies over the list (#1111). A reader at the bottom when the strip opens
+  // stays where they are, and following new content keeps that distance instead of jumping to the end.
+  const bottomGap = useRef(0);
   // The message at the top of the view and its distance from the list's top edge, kept in place
   // when messages are inserted above it.
   const anchor = useRef<{ id: string; offset: number } | null>(null);
@@ -792,7 +802,7 @@ export function MessageList({
       setUnseen(0);
     }
     if (atBottom.current) {
-      element.scrollTop = element.scrollHeight;
+      toBottom(element);
     } else {
       const kept = anchor.current;
       const item = kept ? itemRefs.current[messages.findIndex((m) => m.id === kept.id)] : null;
@@ -812,9 +822,24 @@ export function MessageList({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages, listKey]);
 
+  function toBottom(element: HTMLElement) {
+    element.scrollTop = element.scrollHeight - element.clientHeight - bottomGap.current;
+  }
+
+  // Opening the strip adds room under the newest message without scrolling; closing it removes it.
+  useLayoutEffect(() => {
+    const element = scrollRef.current;
+    if (!element) return;
+    bottomGap.current =
+      stripOpen && atBottom.current
+        ? Math.max(0, element.scrollHeight - element.scrollTop - element.clientHeight)
+        : 0;
+  }, [stripOpen]);
+
   function jumpToNewest() {
     const element = scrollRef.current;
     if (!element) return;
+    bottomGap.current = 0;
     element.scrollTop = element.scrollHeight;
     atBottom.current = true;
     setAway(false);
@@ -883,7 +908,7 @@ export function MessageList({
   // Images load after render and grow the list; keep following the bottom by scrolling only the list.
   function onMediaLoad() {
     const element = scrollRef.current;
-    if (element && atBottom.current) element.scrollTop = element.scrollHeight;
+    if (element && atBottom.current) toBottom(element);
   }
 
   // Plugin cards render and grow after their message (async render, icons, web content), and the
@@ -893,7 +918,7 @@ export function MessageList({
     const element = scrollRef.current;
     if (!element || typeof ResizeObserver === "undefined") return;
     const follow = () => {
-      if (atBottom.current) element.scrollTop = element.scrollHeight;
+      if (atBottom.current) toBottom(element);
     };
     const resizes = new ResizeObserver(follow);
     const observeChildren = () => {
@@ -955,7 +980,10 @@ export function MessageList({
   function onScroll() {
     const element = scrollRef.current;
     if (!element) return;
-    atBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < EDGE_PX;
+    const fromEnd = element.scrollHeight - element.scrollTop - element.clientHeight;
+    atBottom.current = fromEnd - bottomGap.current < EDGE_PX;
+    // A reader who scrolls further down, into the room under the strip, is followed from there.
+    if (fromEnd < bottomGap.current) bottomGap.current = Math.max(0, fromEnd);
     setAway(!atBottom.current);
     if (atBottom.current) setUnseen(0);
     measureAnchor();
@@ -1282,7 +1310,7 @@ export function MessageList({
         {/* Clicks on images sent inside messages open the viewer; keyboard users use Enter / Space. */}
         {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
         <div
-          className="chat-list"
+          className={stripOpen ? "chat-list chat-list--strip-open" : "chat-list"}
           ref={scrollRef}
           onScroll={onScroll}
           onLoadCapture={onMediaLoad}
