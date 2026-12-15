@@ -79,6 +79,9 @@ jobs:
       - name: Test retry helper
         run: bash scripts/ci/test-retry.sh
 
+      - name: Test FreeBSD package prefetch
+        run: bash scripts/ci/test-freebsd-pkg-prefetch.sh
+
       - name: Test native build job limits
         run: bash scripts/ci/test-native-build-jobs.sh
 
