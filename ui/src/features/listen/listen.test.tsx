@@ -206,6 +206,77 @@ describe("listening to a channel", () => {
     expect(popover).toHaveTextContent("Your voice stays in Lobby.");
   });
 
+  describe("in a narrow header (#1098)", () => {
+    let width = 800;
+    let resize: (() => void) | null = null;
+
+    beforeEach(() => {
+      width = 800;
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          constructor(private readonly callback: () => void) {}
+          observe() {
+            resize = this.callback;
+            this.callback();
+          }
+          disconnect() {
+            resize = null;
+          }
+        },
+      );
+      vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        // Outside the chat view the hook measures the channel header itself.
+        return this.classList.contains("channel-header") ? width : 0;
+      });
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    it("shows the label while the header is wide", async () => {
+      await setup();
+      const listen = screen.getByRole("button", { name: "Listen" });
+      expect(listen).toHaveAttribute("data-compact", "false");
+      expect(listen).not.toHaveAttribute("data-tooltip");
+      expect(within(listen).getByText("Listen")).not.toHaveClass("visually-hidden");
+    });
+
+    it("keeps only the ear, with its label for screen readers and in the tooltip", async () => {
+      width = 200;
+      await setup();
+      const listen = screen.getByRole("button", { name: "Listen" });
+      expect(listen).toHaveAttribute("data-compact", "true");
+      expect(listen).toHaveAttribute("data-tooltip", "Listen");
+      expect(within(listen).getByText("Listen")).toHaveClass("visually-hidden");
+      listen.focus();
+      expect(listen).toHaveFocus();
+      fireEvent.click(listen);
+      const listening = await screen.findByRole("button", { name: "Listening" });
+      expect(listening).toHaveAttribute("data-tooltip", "Listening");
+      expect(await axeViolations(listening.parentElement as HTMLElement)).toEqual([]);
+    });
+
+    it("collapses and expands again as the header is resized", async () => {
+      await setup();
+      const listen = screen.getByRole("button", { name: "Listen" });
+      width = 500;
+      act(() => {
+        resize?.();
+      });
+      expect(listen).toHaveAttribute("data-compact", "true");
+      width = 520;
+      act(() => {
+        resize?.();
+      });
+      expect(listen).toHaveAttribute("data-compact", "false");
+    });
+  });
+
   it("hides the ear while the user is inside the listened channel", async () => {
     await setup();
     await act(() => api.channelListen(1, RAID));
