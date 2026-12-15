@@ -245,3 +245,22 @@ async fn icons_are_looked_up_only_with_link_previews() {
         Some("data:image/jpeg;base64,AA")
     );
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn servers_without_plugin_data_still_get_the_comment_line() {
+    let old = Welcome {
+        version_v2: (1u64 << 48) | (3u64 << 32),
+        ..welcome()
+    };
+    let mut c = connect(old, "Me").await;
+    c.engine.now_gaming_set_enabled(true);
+    c.engine.now_gaming_update(Some(game("Fortress", None)));
+    assert_eq!(now_gaming(&mut c).await.0, OWN_SESSION);
+    lock(c.engine.now_gaming_state())
+        .servers
+        .get_mut(&c.server_id)
+        .expect("share")
+        .comment_since = Some(Instant::now() - COMMENT_SETTLE - Duration::from_secs(1));
+    c.engine.now_gaming_update(Some(game("Fortress", None)));
+    assert_eq!(comment_sent(&c), comment::game_line("Fortress"));
+}

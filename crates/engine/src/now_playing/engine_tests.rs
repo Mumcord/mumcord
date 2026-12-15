@@ -292,3 +292,19 @@ async fn covers_are_fetched_only_with_link_previews_and_through_the_guard() {
         Some("data:image/png;base64,AA")
     );
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn servers_without_plugin_data_still_get_the_comment_line() {
+    let old = Welcome {
+        version_v2: (1u64 << 48) | (3u64 << 32),
+        ..welcome()
+    };
+    let mut c = connect(old, "Me").await;
+    c.engine.now_playing_set_enabled(true);
+    c.engine.now_playing_update(Some(track("Song", 0, true)));
+    // The own track is still reported to the UI.
+    assert_eq!(now_playing(&mut c).await.0, OWN_SESSION);
+    settle_comment(&c);
+    c.engine.now_playing_update(Some(track("Song", 0, true)));
+    assert_eq!(comment_sent(&c), comment::line("Band", "Song"));
+}
