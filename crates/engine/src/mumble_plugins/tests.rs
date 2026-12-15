@@ -561,7 +561,10 @@ async fn the_sandbox_switch_restarts_the_plugin_in_its_sandbox() {
     assert!(!alpha.sandbox);
     let first = helper_pid(&manager, "alpha").expect("a helper runs");
 
-    manager.set_sandbox("alpha", true).await.expect("sandbox on");
+    manager
+        .set_sandbox("alpha", true)
+        .await
+        .expect("sandbox on");
     wait_gone(first, SOON).await;
     wait_for_state(&manager, "alpha", MumblePluginState::Running).await;
     let alpha = view(&manager, "alpha").await;
@@ -581,7 +584,10 @@ async fn the_sandbox_switch_restarts_the_plugin_in_its_sandbox() {
     assert_eq!(view(&manager, "alpha").await.sandbox_limits, positional);
 
     let third = helper_pid(&manager, "alpha").expect("a helper runs");
-    manager.set_sandbox("alpha", false).await.expect("sandbox off");
+    manager
+        .set_sandbox("alpha", false)
+        .await
+        .expect("sandbox off");
     wait_gone(third, SOON).await;
     wait_for_state(&manager, "alpha", MumblePluginState::Running).await;
     assert!(!view(&manager, "alpha").await.sandbox);
