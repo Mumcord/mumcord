@@ -63,10 +63,10 @@ const METER_INTERVAL: Duration = Duration::from_millis(50);
 /// Shortest time between two notices that noise suppression fell back. Under lasting load it
 /// falls back again every half minute, and the user needs to hear that once, not every time.
 const FALLBACK_NOTICE_PAUSE: Duration = Duration::from_secs(600);
-/// Poll interval of talk indicators; well inside the 200 ms of AC-1.7.
 /// How often a running call writes its audio processing times to the log; the smoke test's
 /// performance budget reads them from there (scripts/smoke/budgets.env).
 const PROCESSING_LOG_INTERVAL: Duration = Duration::from_secs(60);
+/// Poll interval of talk indicators; well inside the 200 ms of AC-1.7.
 const TALK_POLL: Duration = Duration::from_millis(20);
 /// Longest mic-test recording (B8: record, then play back).
 pub const MIC_TEST_MAX: Duration = Duration::from_secs(5);
