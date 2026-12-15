@@ -45,7 +45,7 @@ mumcord-speech = { path = "crates/speech" }
 mumcord-mumble-plugins = { path = "crates/mumble-plugins" }
 mumcord-overlay-ipc = { path = "crates/overlay-ipc" }
 # The generic in-game overlay (Vulkan layer, OpenGL hook, local IPC channel), maintained by the
-# Mumcord team in its own repository. Not on crates.io yet, so pinned to a commit.
+# Mumcord team in its own repository and published on crates.io.
 ingame-overlay = "0.1.0"
 mumcord-rpc = { path = "crates/rpc" }
 mumcord-p2p = { path = "crates/p2p" }
