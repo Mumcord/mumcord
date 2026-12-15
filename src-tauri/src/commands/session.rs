@@ -936,6 +936,24 @@ mod tests {
     }
 
     #[test]
+    fn mute_and_deafen_without_a_server_are_kept_for_the_next_join() {
+        let t = crate::test_support::TestApp::new();
+        assert_eq!(latency_estimate(t.engine()).expect("estimate"), None);
+        set_self_deaf(t.engine(), true).expect("deafen");
+        let own = t.engine().own_mute_state();
+        assert!(own.deafened && own.muted, "deafening also mutes");
+        set_self_deaf(t.engine(), false).expect("undeafen");
+        let own = t.engine().own_mute_state();
+        assert!(
+            !own.deafened && !own.muted,
+            "undeafening restores the mute state"
+        );
+        set_self_mute(t.engine(), true).expect("mute");
+        let own = t.engine().own_mute_state();
+        assert!(own.muted && !own.deafened);
+    }
+
+    #[test]
     fn a_refused_connection_ends_disconnected_with_a_reason() {
         use super::super::servers::{PasswordUpdate, ServerInput, server_add};
         use mumcord_engine::EngineEvent;
