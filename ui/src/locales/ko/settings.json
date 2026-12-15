@@ -273,7 +273,6 @@
       "standard": "키보드나 팬 같은 일상 소음을 위한 AI 필터입니다. CPU 사용량이 적습니다.",
       "advanced": "변화하는 소음도 제거하는 최신 AI 모델입니다. 표준보다 CPU를 약 3배 사용하며 지연이 10ms 더 깁니다."
     },
-    "noiseChoiceBeta": "베타",
     "noiseChoiceTipLabel": "{{choice}} 정보",
     "detectorHint": "음성 감지는 RNNoise 모델로 말소리를 감지하며 오디오를 변경하지 않습니다.",
     "echoCancellation": "에코 제거",

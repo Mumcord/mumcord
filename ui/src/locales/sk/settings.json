@@ -285,7 +285,6 @@
       "standard": "AI filter na bežný hluk, ako sú klávesnice a ventilátory. Nízke zaťaženie procesora.",
       "advanced": "Novší AI model, ktorý odstráni aj premenlivý hluk. Asi trojnásobné zaťaženie procesora oproti Štandardnému a o 10 ms väčšie oneskorenie."
     },
-    "noiseChoiceBeta": "Beta",
     "noiseChoiceTipLabel": "O voľbe {{choice}}",
     "detectorHint": "Aktivácia hlasom rozpoznáva reč modelom RNNoise; tvoj zvuk nemení.",
     "echoCancellation": "Potlačenie ozveny",

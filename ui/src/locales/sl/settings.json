@@ -285,7 +285,6 @@
       "standard": "Filter UI za vsakdanji hrup, kot so tipkovnice in ventilatorji. Majhna obremenitev procesorja.",
       "advanced": "Novejši model UI, ki odstrani tudi spremenljiv hrup. Približno trikrat bolj obremeni procesor kot Standardno in doda 10 ms zakasnitve."
     },
-    "noiseChoiceBeta": "Beta",
     "noiseChoiceTipLabel": "O možnosti {{choice}}",
     "detectorHint": "Glasovna aktivacija prepozna govor z modelom RNNoise; tvojega zvoka ne spremeni.",
     "echoCancellation": "Odpravljanje odmeva",

@@ -273,7 +273,6 @@
       "standard": "AI 滤波器，适用于键盘和风扇等日常噪音。CPU 占用低。",
       "advanced": "较新的 AI 模型，也能去除变化的噪音。CPU 约为标准的 3 倍，延迟多 10 ms。"
     },
-    "noiseChoiceBeta": "测试版",
     "noiseChoiceTipLabel": "关于{{choice}}",
     "detectorHint": "语音激活使用 RNNoise 模型检测语音；它不会改变你的音频。",
     "echoCancellation": "回声消除",

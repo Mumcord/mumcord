@@ -7,7 +7,7 @@ import { getServerState, resetServerStore } from "../../channels/serverStore";
 import { echoReferenceView } from "./echoReferenceLine";
 import { SystemEchoReferenceSwitch } from "./SystemEchoReferenceSwitch";
 
-const NAME = "Also remove other apps' sound Beta";
+const NAME = "Also remove other apps' sound";
 const HEADPHONES = "With headphones you do not need this.";
 
 let api: MockApi;
@@ -102,12 +102,12 @@ describe("SystemEchoReferenceSwitch on macOS", () => {
 });
 
 describe("SystemEchoReferenceSwitch", () => {
-  it("is off by default with the Beta badge, the hint and no status line", async () => {
+  it("is off by default without a Beta badge (#1069), with the hint and no status line", async () => {
     expect(settings.systemEchoReference).toBe(false);
     const { toggle, update } = await show(null, false);
     expect(toggle).not.toBeChecked();
     expect(toggle).toBeEnabled();
-    expect(screen.getByText("Beta")).toBeInTheDocument();
+    expect(screen.queryByText("Beta")).toBeNull();
     expect(screen.getByText(/Keeps music, videos and games/u)).toHaveTextContent(
       "It is never sent, recorded or stored. Not needed with headphones.",
     );

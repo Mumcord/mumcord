@@ -281,7 +281,6 @@
       "standard": "Filtro con IA para el ruido cotidiano, como teclados y ventiladores. Poco uso de CPU.",
       "advanced": "Modelo de IA más reciente que también elimina ruido variable. Unas tres veces la CPU de Estándar y 10 ms más de retardo."
     },
-    "noiseChoiceBeta": "Beta",
     "noiseChoiceTipLabel": "Acerca de {{choice}}",
     "detectorHint": "La activación por voz detecta el habla con el modelo RNNoise; no cambia tu audio.",
     "echoCancellation": "Cancelación de eco",

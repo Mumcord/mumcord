@@ -86,6 +86,7 @@
     "positionalHint": "Glasovi so razporejeni okoli tebe v 3D",
     "positionalViewer": "Pogled prostorskega zvoka",
     "positionalViewerHint": "Poglej, kje okoli tebe so osebe, ki jih slišiš",
+    "gamePluginsHint": "Igre, ki Mumcordu povedo, kje si",
     "offerImages": "Ponujaj slike v polni velikosti",
     "offerImagesHint": "Drugi lahko naložijo tvoje izvirne slike",
     "loadImages": "Nalagaj slike v polni velikosti",

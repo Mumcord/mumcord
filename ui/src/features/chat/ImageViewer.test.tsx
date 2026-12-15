@@ -279,7 +279,8 @@ describe("full images", () => {
     });
     expect(shownSrc()).toBe(PNG);
     expect(screen.getByRole("status")).toHaveTextContent("Loading full size…");
-    expect(screen.getByText("Beta")).toBeInTheDocument();
+    // Full-size images left Beta (#1068).
+    expect(screen.queryByText("Beta")).toBeNull();
     act(() => {
       api.mock.emit("fullImageProgress", {
         serverId: 1,

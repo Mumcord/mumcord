@@ -86,6 +86,7 @@
     "positionalHint": "Stemmer plassert i 3D rundt deg",
     "positionalViewer": "Visning av posisjonslyd",
     "positionalViewerHint": "Se hvor personene du hører, er rundt deg",
+    "gamePluginsHint": "Spill som forteller Mumcord hvor du er",
     "offerImages": "Tilby bilder i full størrelse",
     "offerImagesHint": "La andre laste inn originalbildene dine",
     "loadImages": "Last inn bilder i full størrelse",

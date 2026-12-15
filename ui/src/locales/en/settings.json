@@ -277,7 +277,6 @@
       "standard": "AI filter for everyday noise such as keyboards and fans. Low CPU use.",
       "advanced": "Newer AI model that also removes changing noise. About three times the CPU of Standard and 10 ms more delay."
     },
-    "noiseChoiceBeta": "Beta",
     "noiseChoiceTipLabel": "About {{choice}}",
     "detectorHint": "Voice activation detects speech with the RNNoise model; it does not change your audio.",
     "echoCancellation": "Echo cancellation",

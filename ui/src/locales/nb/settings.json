@@ -277,7 +277,6 @@
       "standard": "KI-filter for hverdagsstøy som tastatur og vifter. Lav CPU-bruk.",
       "advanced": "Nyere KI-modell som også fjerner skiftende støy. Omtrent tre ganger så mye CPU som Standard og 10 ms mer forsinkelse."
     },
-    "noiseChoiceBeta": "Beta",
     "noiseChoiceTipLabel": "Om {{choice}}",
     "detectorHint": "Stemmeaktivering gjenkjenner tale med RNNoise-modellen; den endrer ikke lyden din.",
     "echoCancellation": "Ekkokansellering",

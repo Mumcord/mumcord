@@ -731,14 +731,14 @@ describe("Voice section", () => {
   });
 
   describe("noise suppression (FR-3.65)", () => {
-    it("offers Light, Standard, Advanced (AI) with a Beta badge and Off, Standard selected", async () => {
+    it("offers Light, Standard, Advanced (AI) and Off without a Beta badge (#1069), Standard selected", async () => {
       await openSection("Voice & Audio");
       const group = await screen.findByRole("group", { name: "Noise suppression" });
       const radios = within(group).getAllByRole("radio");
       expect(radios.map((radio) => radio.closest("label")?.textContent)).toEqual([
         "Light",
         "Standard",
-        "Advanced (AI) Beta",
+        "Advanced (AI)",
         "Off",
       ]);
       expect(within(group).getByRole("radio", { name: "Standard Recommended" })).toBeChecked();

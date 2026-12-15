@@ -281,7 +281,6 @@
       "standard": "Filtre IA pour le bruit du quotidien, comme les claviers et les ventilateurs. Faible usage du processeur.",
       "advanced": "Modèle d’IA plus récent qui supprime aussi le bruit variable. Environ trois fois plus de processeur que Standard et 10 ms de délai en plus."
     },
-    "noiseChoiceBeta": "Beta",
     "noiseChoiceTipLabel": "À propos de {{choice}}",
     "detectorHint": "L’activation vocale détecte la parole avec le modèle RNNoise ; elle ne modifie pas ton audio.",
     "echoCancellation": "Annulation d’écho",

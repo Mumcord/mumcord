@@ -86,6 +86,7 @@
     "positionalHint": "Raddir staðsettar í þrívídd í kringum þig",
     "positionalViewer": "Skoðari staðsetningarhljóðs",
     "positionalViewerHint": "Sjáðu hvar fólkið sem þú heyrir er í kringum þig",
+    "gamePluginsHint": "Leikir sem segja Mumcord hvar þú ert",
     "offerImages": "Bjóða myndir í fullri stærð",
     "offerImagesHint": "Leyfa öðrum að hlaða frumritum myndanna þinna",
     "loadImages": "Hlaða myndum í fullri stærð",
