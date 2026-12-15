@@ -1,7 +1,8 @@
 /**
  * How far each person in the party is from the party (issue #163). Players report where they are
- * (engine `positions`); the state is read at the moment the view was made and moves on at the same
- * rate as the party while both play, so a person stays behind until they report again.
+ * (engine `positions`) only every few seconds, so between two reports a playing player is expected
+ * to have moved on by the time since its report, and a paused or buffering one to have stayed
+ * where it was (issue #1105). Only that expected position is compared with the party.
  */
 import type { ParticipantPosition } from "../../api";
 
@@ -18,8 +19,9 @@ export type SyncState =
   | { kind: "unknown" };
 
 /**
- * The state of `report` against the party at `nowMs`. `partyAtMs` is when the party position was
- * read (the same anchor as the report), `partyMs` the party position then.
+ * The state of `report` against the party at `nowMs`. `partyMs` is where the party is at `nowMs`;
+ * `partyAtMs` is when the view holding the report was made, on the same monotonic clock as `nowMs`
+ * (the report's age is measured at that moment).
  */
 export function syncState(
   report: ParticipantPosition,
@@ -28,10 +30,10 @@ export function syncState(
   nowMs: number,
 ): SyncState {
   if (report.buffering) return { kind: "buffering" };
-  if (report.ageMs > STALE_MS) return { kind: "unknown" };
-  const elapsed = nowMs - partyAtMs;
-  const theirs = report.positionMs + (report.playing ? elapsed : 0);
-  const drift = partyMs + elapsed - theirs;
+  const ageMs = report.ageMs + Math.max(0, nowMs - partyAtMs);
+  if (ageMs > STALE_MS) return { kind: "unknown" };
+  const theirs = report.positionMs + (report.playing ? ageMs : 0);
+  const drift = partyMs - theirs;
   if (Math.abs(drift) <= SYNC_TOLERANCE_MS) return { kind: "synced" };
   const seconds = Math.round(Math.abs(drift) / 1000);
   return drift > 0 ? { kind: "behind", seconds } : { kind: "ahead", seconds };
