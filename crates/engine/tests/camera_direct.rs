@@ -7,14 +7,10 @@
 mod camera_support;
 mod fake;
 
-use std::sync::{Arc, Mutex};
-
 use camera_support::{camera, client, meet, on_air, playing, tile};
 use fake::FakeServer;
-use mumcord_engine::camera::{CameraPath, CameraState, CameraViewer, TileQuality, TileState};
-use mumcord_engine::screen_share::wire::{Codec, Frame};
-use mumcord_engine::screen_share::{I420Frame, ScreenFrameSink, ViewerPath};
-use mumcord_engine::{EngineEvent, ServerId};
+use mumcord_engine::EngineEvent;
+use mumcord_engine::camera::{CameraPath, CameraState, CameraViewer, TileState};
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn without_a_relay_the_camera_reaches_a_viewer_directly() {
@@ -94,114 +90,128 @@ async fn without_a_relay_the_camera_reaches_a_viewer_directly() {
     .await;
 }
 
-/// What a frame sink saw: encoded frame sizes and decoded frame sizes, by sharer.
-#[derive(Default)]
-struct Seen {
-    encoded: Mutex<Vec<(u32, u16)>>,
-    decoded: Mutex<Vec<(u32, Codec)>>,
-}
+/// Steering a tile: the sender encodes and the viewer decodes VP9, which needs libvpx.
+#[cfg(feature = "vp9")]
+mod steering {
+    use std::sync::{Arc, Mutex};
 
-impl ScreenFrameSink for Seen {
-    fn on_encoded(&self, _server: ServerId, sharer: u32, frame: &Frame) {
-        self.encoded
-            .lock()
-            .expect("lock")
-            .push((sharer, frame.header.height));
+    use mumcord_engine::ServerId;
+    use mumcord_engine::camera::{TileQuality, TileState};
+    use mumcord_engine::screen_share::wire::{Codec, Frame};
+    use mumcord_engine::screen_share::{I420Frame, ScreenFrameSink, ViewerPath};
+
+    use crate::camera_support::{client, meet, on_air, tile};
+    use crate::fake::{self, FakeServer};
+
+    /// What a frame sink saw: encoded frame sizes and decoded frame sizes, by sharer.
+    #[derive(Default)]
+    struct Seen {
+        encoded: Mutex<Vec<(u32, u16)>>,
+        decoded: Mutex<Vec<(u32, Codec)>>,
     }
 
-    fn on_decoded(&self, _server: ServerId, sharer: u32, codec: Codec, _frame: &I420Frame) {
-        self.decoded.lock().expect("lock").push((sharer, codec));
-    }
-}
+    impl ScreenFrameSink for Seen {
+        fn on_encoded(&self, _server: ServerId, sharer: u32, frame: &Frame) {
+            self.encoded
+                .lock()
+                .expect("lock")
+                .push((sharer, frame.header.height));
+        }
 
-/// Waits (polling the sink, which has no events) until `check` holds.
-async fn until(what: &str, mut check: impl FnMut() -> bool) {
-    let deadline = tokio::time::Instant::now() + fake::client::WAIT;
-    while !check() {
-        assert!(
-            tokio::time::Instant::now() < deadline,
-            "timed out waiting for {what}"
+        fn on_decoded(&self, _server: ServerId, sharer: u32, codec: Codec, _frame: &I420Frame) {
+            self.decoded.lock().expect("lock").push((sharer, codec));
+        }
+    }
+
+    /// Waits (polling the sink, which has no events) until `check` holds.
+    async fn until(what: &str, mut check: impl FnMut() -> bool) {
+        let deadline = tokio::time::Instant::now() + fake::client::WAIT;
+        while !check() {
+            assert!(
+                tokio::time::Instant::now() < deadline,
+                "timed out waiting for {what}"
+            );
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn the_viewer_steers_size_quality_and_decoding_of_a_tile() {
+        let server = FakeServer::start().await;
+        let seen = Arc::new(Seen::default());
+        let mut alice = client(&server, "alice").await;
+        let mut bob = client(&server, "bob").await;
+        // The sink applies to cameras bound afterwards, so it is set before Bob watches.
+        bob.engine.camera_set_frame_sink(seen.clone());
+        meet(&mut alice, &mut bob).await;
+        on_air(&alice).await;
+        bob.engine.camera_room_set_open(bob.server_id, true);
+        tile(&mut bob, alice.session, TileState::Playing).await;
+        let sharer = alice.session;
+        assert_eq!(
+            bob.engine.camera_tile_path(bob.server_id, sharer),
+            Some(ViewerPath::Direct)
         );
-        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        assert_eq!(bob.engine.camera_tile_path(bob.server_id, 999), None);
+
+        // Encoded frames reach the sink; no tile height yet: the usual 360p.
+        until("encoded camera frames", || {
+            seen.encoded
+                .lock()
+                .expect("lock")
+                .iter()
+                .any(|&(s, h)| s == sharer && h == 360)
+        })
+        .await;
+
+        // A small tile: the sender follows its `want` (sent on the next tick) with a smaller size.
+        bob.engine
+            .camera_tile_set_height(bob.server_id, sharer, 180);
+        until("frames at the tile height", || {
+            seen.encoded
+                .lock()
+                .expect("lock")
+                .iter()
+                .any(|&(s, h)| s == sharer && h == 180)
+        })
+        .await;
+
+        // Best asks for 720p whatever the tile size; Data saver caps the frame rate.
+        bob.engine
+            .camera_tile_set_quality(bob.server_id, sharer, TileQuality::Best);
+        until("frames at 720p", || {
+            seen.encoded
+                .lock()
+                .expect("lock")
+                .iter()
+                .any(|&(s, h)| s == sharer && h == 720)
+        })
+        .await;
+        bob.engine
+            .camera_tile_set_quality(bob.server_id, sharer, TileQuality::DataSaver);
+        let room = bob.engine.camera_room(bob.server_id);
+        let shown = room
+            .tiles
+            .iter()
+            .find(|t| t.sharer == sharer)
+            .expect("tile");
+        assert_eq!(shown.quality, TileQuality::DataSaver);
+        assert!(shown.data_saver);
+
+        // Decoding in the engine: the sink gets pictures instead of encoded frames.
+        bob.engine
+            .camera_set_decode_codecs(&[Codec::Vp9, Codec::Av1]);
+        bob.engine.camera_request_keyframe(bob.server_id, sharer);
+        until("decoded camera pictures", || {
+            seen.decoded
+                .lock()
+                .expect("lock")
+                .iter()
+                .any(|&(s, _)| s == sharer)
+        })
+        .await;
+        alice.engine.camera_turn_off(alice.server_id);
     }
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn the_viewer_steers_size_quality_and_decoding_of_a_tile() {
-    let server = FakeServer::start().await;
-    let seen = Arc::new(Seen::default());
-    let mut alice = client(&server, "alice").await;
-    let mut bob = client(&server, "bob").await;
-    // The sink applies to cameras bound afterwards, so it is set before Bob watches.
-    bob.engine.camera_set_frame_sink(seen.clone());
-    meet(&mut alice, &mut bob).await;
-    on_air(&alice).await;
-    bob.engine.camera_room_set_open(bob.server_id, true);
-    tile(&mut bob, alice.session, TileState::Playing).await;
-    let sharer = alice.session;
-    assert_eq!(
-        bob.engine.camera_tile_path(bob.server_id, sharer),
-        Some(ViewerPath::Direct)
-    );
-    assert_eq!(bob.engine.camera_tile_path(bob.server_id, 999), None);
-
-    // Encoded frames reach the sink; no tile height yet: the usual 360p.
-    until("encoded camera frames", || {
-        seen.encoded
-            .lock()
-            .expect("lock")
-            .iter()
-            .any(|&(s, h)| s == sharer && h == 360)
-    })
-    .await;
-
-    // A small tile: the sender follows its `want` (sent on the next tick) with a smaller size.
-    bob.engine
-        .camera_tile_set_height(bob.server_id, sharer, 180);
-    until("frames at the tile height", || {
-        seen.encoded
-            .lock()
-            .expect("lock")
-            .iter()
-            .any(|&(s, h)| s == sharer && h == 180)
-    })
-    .await;
-
-    // Best asks for 720p whatever the tile size; Data saver caps the frame rate.
-    bob.engine
-        .camera_tile_set_quality(bob.server_id, sharer, TileQuality::Best);
-    until("frames at 720p", || {
-        seen.encoded
-            .lock()
-            .expect("lock")
-            .iter()
-            .any(|&(s, h)| s == sharer && h == 720)
-    })
-    .await;
-    bob.engine
-        .camera_tile_set_quality(bob.server_id, sharer, TileQuality::DataSaver);
-    let room = bob.engine.camera_room(bob.server_id);
-    let shown = room
-        .tiles
-        .iter()
-        .find(|t| t.sharer == sharer)
-        .expect("tile");
-    assert_eq!(shown.quality, TileQuality::DataSaver);
-    assert!(shown.data_saver);
-
-    // Decoding in the engine: the sink gets pictures instead of encoded frames.
-    bob.engine
-        .camera_set_decode_codecs(&[Codec::Vp9, Codec::Av1]);
-    bob.engine.camera_request_keyframe(bob.server_id, sharer);
-    until("decoded camera pictures", || {
-        seen.decoded
-            .lock()
-            .expect("lock")
-            .iter()
-            .any(|&(s, _)| s == sharer)
-    })
-    .await;
-    alice.engine.camera_turn_off(alice.server_id);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

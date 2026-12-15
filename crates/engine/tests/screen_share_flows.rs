@@ -6,20 +6,23 @@ mod fake;
 
 use fake::FakeServer;
 use fake::share::{
-    PREFS, Sink, inject_signal, is_signal, live, share_of, sharing_client, start_share,
-    wait_shares, wait_watchable,
+    PREFS, inject_signal, is_signal, live, share_of, sharing_client, start_share, wait_shares,
+    wait_watchable,
 };
 use mumcord_engine::ErrorKind;
 use mumcord_engine::peer::RelayUnavailable;
 use mumcord_engine::screen_share::signal::Signal;
-use mumcord_engine::screen_share::wire::Codec;
-use mumcord_engine::screen_share::{QualityPrefs, ViewerPath, WatchBlock};
-use mumcord_engine::store::{Consent, P2pMode, ScreenCodec, ScreenFps, ScreenResolution};
+use mumcord_engine::screen_share::{QualityPrefs, WatchBlock};
+use mumcord_engine::store::{Consent, P2pMode, ScreenFps, ScreenResolution};
 
 /// Alice shares, Bob sees it live with nobody watching, watches it and gets frames that start
 /// with a keyframe; Alice sees Bob in her viewer list. Stopping ends the share for Bob.
+// Encoding and decoding the frames needs libvpx.
+#[cfg(feature = "vp9")]
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_share_is_announced_watched_and_stopped() {
+    use fake::share::Sink;
+
     let server = FakeServer::start().await;
     let alice = sharing_client(&server, "alice").await;
     let mut bob = sharing_client(&server, "bob").await;
@@ -168,8 +171,15 @@ async fn watching_needs_a_share_in_the_own_channel() {
 /// Bob watches Alice with VP9 decoded in Rust and his own frame-rate cap; Alice's stats list
 /// him as a direct viewer, her encoder, thumbnail and start preview are there, and a share
 /// without an encoder switch has nothing to undo.
+// Encoding and decoding the frames needs libvpx.
+#[cfg(feature = "vp9")]
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_watched_share_decodes_here_and_reports_its_viewers() {
+    use fake::share::Sink;
+    use mumcord_engine::screen_share::ViewerPath;
+    use mumcord_engine::screen_share::wire::Codec;
+    use mumcord_engine::store::ScreenCodec;
+
     let server = FakeServer::start().await;
     let alice = sharing_client(&server, "alice").await;
     let mut bob = sharing_client(&server, "bob").await;

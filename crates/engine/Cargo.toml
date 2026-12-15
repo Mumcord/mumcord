@@ -240,6 +240,10 @@ name = "live_positional"
 required-features = ["positional"]
 
 [[test]]
+name = "screen_share_broadcast"
+required-features = ["vp9"]
+
+[[test]]
 name = "camera_local"
 required-features = ["camera-effects"]
 
