@@ -264,6 +264,15 @@ impl Install {
     /// Removes the old deep-link handler entry and moves the `mumble://` default over to the
     /// app-ID entry if the old one was the default.
     fn migrate_legacy_handler(&self) -> io::Result<()> {
+        self.migrate_legacy_handler_with(default_handler, set_default_handler)
+    }
+
+    /// [`Self::migrate_legacy_handler`] with the `xdg-mime` query and change passed in.
+    fn migrate_legacy_handler_with(
+        &self,
+        default_handler: impl FnOnce() -> io::Result<Option<String>>,
+        set_default_handler: impl FnOnce(&str) -> io::Result<()>,
+    ) -> io::Result<()> {
         let path = self.applications().join(LEGACY_HANDLER);
         let Some(content) = read_optional(&path)? else {
             return Ok(());
@@ -335,6 +344,11 @@ fn default_handler() -> io::Result<Option<String>> {
     let output = Command::new("xdg-mime")
         .args(["query", "default", MIME_TYPE])
         .output()?;
+    handler_from_query(&output)
+}
+
+/// The handler named in the output of `xdg-mime query default`.
+fn handler_from_query(output: &std::process::Output) -> io::Result<Option<String>> {
     // xdg-utils exits with 4 ("action failed") when no default handler exists.
     if output.status.code() == Some(4) {
         return Ok(None);
@@ -632,5 +646,70 @@ mod tests {
             .migrate_legacy_handler()
             .expect("foreign entry kept");
         assert!(legacy.exists());
+    }
+
+    #[test]
+    fn the_legacy_default_moves_to_the_app_entry() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let install = install_in(dir.path());
+        std::fs::create_dir_all(install.applications()).expect("dir");
+        let legacy = install.applications().join(LEGACY_HANDLER);
+        let content = format!("[Desktop Entry]\nName={NAME}\nMimeType={MIME_TYPE}\n");
+
+        std::fs::write(&legacy, &content).expect("entry");
+        let mut moved_to = None;
+        install
+            .migrate_legacy_handler_with(
+                || Ok(Some(LEGACY_HANDLER.to_owned())),
+                |entry| {
+                    moved_to = Some(entry.to_owned());
+                    Ok(())
+                },
+            )
+            .expect("migrated");
+        assert!(!legacy.exists());
+        assert_eq!(moved_to, Some(file_name(APP_ID)));
+
+        std::fs::write(&legacy, &content).expect("entry");
+        install
+            .migrate_legacy_handler_with(
+                || Ok(Some("other.desktop".to_owned())),
+                |_| panic!("another default handler stays"),
+            )
+            .expect("migrated");
+        assert!(!legacy.exists());
+
+        std::fs::write(&legacy, &content).expect("entry");
+        let failed = install.migrate_legacy_handler_with(
+            || Err(io::Error::other("no xdg-mime")),
+            |_| panic!("not reached"),
+        );
+        assert!(failed.is_err());
+        assert!(legacy.exists(), "kept until the default is known");
+    }
+
+    #[test]
+    fn the_handler_query_reads_the_first_line_and_no_default() {
+        use std::os::unix::process::ExitStatusExt;
+        use std::process::{ExitStatus, Output};
+
+        let output = |code: i32, stdout: &str| Output {
+            status: ExitStatus::from_raw(code << 8),
+            stdout: stdout.as_bytes().to_vec(),
+            stderr: Vec::new(),
+        };
+        assert_eq!(
+            handler_from_query(&output(0, "  mumcord.desktop \nmore\n")).expect("query output"),
+            Some("mumcord.desktop".to_owned())
+        );
+        assert_eq!(
+            handler_from_query(&output(0, "\n")).expect("query output"),
+            None
+        );
+        assert_eq!(
+            handler_from_query(&output(4, "")).expect("query output"),
+            None
+        );
+        assert!(handler_from_query(&output(1, "")).is_err());
     }
 }
