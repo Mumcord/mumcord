@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 
 /// File name of the installed manifest.
 pub const MANIFEST_FILE: &str = "mumcord_overlay.json";
-/// The layer's name; must match `mumcord_overlay_layer::vulkan::LAYER_NAME`.
+/// The layer's name. The library does not need to know it; it only has to be unique.
 pub const LAYER_NAME: &str = "VK_LAYER_MUMCORD_overlay";
 
 /// `$XDG_DATA_HOME/vulkan/implicit_layer.d`, falling back to `~/.local/share`.
@@ -67,7 +67,7 @@ pub fn manifest_json(library_path: &Path) -> String {
     "implementation_version": "1",
     "description": "Mumcord in-game overlay",
     "functions": {{
-      "vkNegotiateLoaderLayerInterfaceVersion": "mumcord_vkNegotiateLoaderLayerInterfaceVersion"
+      "vkNegotiateLoaderLayerInterfaceVersion": "ingame_overlay_vkNegotiateLoaderLayerInterfaceVersion"
     }},
     "disable_environment": {{
       "MUMCORD_OVERLAY_DISABLE": "1"

@@ -44,6 +44,9 @@ mumcord-positional = { path = "crates/positional" }
 mumcord-speech = { path = "crates/speech" }
 mumcord-mumble-plugins = { path = "crates/mumble-plugins" }
 mumcord-overlay-ipc = { path = "crates/overlay-ipc" }
+# The generic in-game overlay (Vulkan layer, OpenGL hook, local IPC channel), maintained by the
+# Mumcord team in its own repository and published on crates.io.
+ingame-overlay = "0.1.0"
 mumcord-rpc = { path = "crates/rpc" }
 mumcord-p2p = { path = "crates/p2p" }
 # No default features: the engine switches the codecs on (its features `vp9`, `av1-decode` and

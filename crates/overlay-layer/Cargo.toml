@@ -1,6 +1,6 @@
 [package]
 name = "mumcord-overlay-layer"
-description = "In-game overlay for Linux: Vulkan layer and OpenGL preload library drawn inside games"
+description = "In-game overlay for Linux: Mumcord's Vulkan layer and OpenGL preload library, built on ingame-overlay"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,14 +9,14 @@ publish = false
 
 [lib]
 # Loaded by the Vulkan loader (implicit layer manifest) or through LD_PRELOAD. Built on every
-# platform so the workspace builds everywhere; it only contains code on Linux.
+# platform so the workspace builds everywhere; it only contains code on Linux. Only a cdylib:
+# the exported GL functions must never end up in another binary.
 name = "mumcord_overlay_layer"
-crate-type = ["cdylib", "rlib"]
+crate-type = ["cdylib"]
 
 [target.'cfg(target_os = "linux")'.dependencies]
 mumcord-overlay-ipc = { workspace = true, features = ["render"] }
-ash.workspace = true
-libc.workspace = true
+ingame-overlay = { workspace = true, features = ["layer"] }
 
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 # The end-to-end check (`examples/headless_check.rs`) loads the system Vulkan loader.

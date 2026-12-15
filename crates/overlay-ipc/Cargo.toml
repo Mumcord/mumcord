@@ -1,6 +1,6 @@
 [package]
 name = "mumcord-overlay-ipc"
-description = "In-game overlay: local IPC protocol between Mumcord and the in-game layer/hook, and the overlay renderer"
+description = "In-game overlay: what Mumcord shows inside games (content format and panel renderer)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,11 +11,9 @@ license.workspace = true
 render = ["dep:ab_glyph_rasterizer", "dep:skrifa"]
 
 [dependencies]
+ingame-overlay.workspace = true
 ab_glyph_rasterizer = { workspace = true, optional = true }
 skrifa = { workspace = true, optional = true }
-
-[target.'cfg(target_os = "linux")'.dependencies]
-libc.workspace = true
 
 [lints]
 workspace = true
