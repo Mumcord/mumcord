@@ -302,3 +302,37 @@ async fn followed_channels_are_not_restored_on_a_server_without_listening() {
     let ctx = c.engine.session_ctx_for(c.server_id).expect("ctx");
     assert!(ctx.followed_channel_ids().is_empty());
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_speaker_sending_positions_is_shown_until_the_positions_stop() {
+    let old_server = Welcome {
+        version_v2: (1u64 << 48) | (4u64 << 32),
+        ..welcome()
+    };
+    let (mut c, _devices) = connected_with_audio(old_server, "Me").await;
+    c.engine.join_channel(c.server_id, 1).expect("join");
+    c.event(|e| matches!(e, EngineEvent::VoiceServerChanged(Some(_))).then_some(()))
+        .await;
+    let mut packet = legacy_voice(ALEX as u8, 0, false);
+    for coordinate in [1.0f32, 2.0, 3.0] {
+        packet.extend(coordinate.to_le_bytes());
+    }
+    c.server.send(MessageType::UdpTunnel, &Raw(packet));
+    c.event(|e| match e {
+        EngineEvent::PositionalSendingChanged {
+            session: ALEX,
+            sending: true,
+        } => Some(()),
+        _ => None,
+    })
+    .await;
+    // No further position: the mark times out.
+    c.event(|e| match e {
+        EngineEvent::PositionalSendingChanged {
+            session: ALEX,
+            sending: false,
+        } => Some(()),
+        _ => None,
+    })
+    .await;
+}
