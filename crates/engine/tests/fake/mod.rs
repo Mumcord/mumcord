@@ -28,6 +28,7 @@
 #![allow(dead_code)]
 
 pub mod client;
+pub mod relay;
 pub mod share;
 
 use std::collections::BTreeMap;
@@ -283,6 +284,7 @@ impl FakeServer {
 pub struct Puppet {
     pub session: u32,
     rx: mpsc::UnboundedReceiver<Out>,
+    state: Arc<Mutex<State>>,
 }
 
 impl Puppet {
@@ -297,6 +299,16 @@ impl Puppet {
                 None => panic!("the puppet was removed"),
             }
         }
+    }
+
+    /// Sends `message` as the puppet, like [`FakeServer::send_as`]; usable from a task that
+    /// owns the puppet.
+    pub fn send<M: Message>(&self, kind: MessageType, message: &M) {
+        handle(
+            &mut lock(&self.state),
+            self.session,
+            &Frame::from_message(kind, message),
+        );
     }
 }
 
@@ -318,7 +330,11 @@ impl FakeServer {
         state.broadcast(&Frame::from_message(MessageType::UserState, &me));
         let (tx, rx) = mpsc::unbounded_channel();
         state.users.insert(session, Peer { state: me, tx });
-        Puppet { session, rx }
+        Puppet {
+            session,
+            rx,
+            state: self.state.clone(),
+        }
     }
 
     /// Handles `message` as if the logged-in user `session` (a puppet or a client) sent it.
