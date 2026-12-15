@@ -2,6 +2,7 @@
 #![cfg(any(target_os = "linux", target_os = "freebsd"))]
 #![allow(clippy::unwrap_used)]
 
+use std::io::{BufRead, BufReader};
 use std::process::{Child, Command, Stdio};
 use std::time::Duration;
 
@@ -19,17 +20,32 @@ impl Drop for Xvfb {
     }
 }
 
-fn start_xvfb(display: &str) -> Option<Xvfb> {
-    let child = Command::new("Xvfb")
-        .args([display, "-screen", "0", "640x480x24", "-nolisten", "tcp"])
-        .stdout(Stdio::null())
+/// Starts Xvfb on a display number it picks itself, so parallel runs on one machine never
+/// collide; returns the guard and the display name (":N").
+fn start_xvfb() -> Option<(Xvfb, String)> {
+    let mut child = Command::new("Xvfb")
+        .args([
+            "-displayfd",
+            "1",
+            "-screen",
+            "0",
+            "640x480x24",
+            "-nolisten",
+            "tcp",
+        ])
+        .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
         .ok()?;
+    let stdout = child.stdout.take()?;
     let guard = Xvfb(child);
+    // Xvfb writes the display number once it accepts connections.
+    let mut line = String::new();
+    BufReader::new(stdout).read_line(&mut line).ok()?;
+    let display = format!(":{}", line.trim().parse::<u32>().ok()?);
     for _ in 0..50 {
-        if x11rb::rust_connection::RustConnection::connect(Some(display)).is_ok() {
-            return Some(guard);
+        if x11rb::rust_connection::RustConnection::connect(Some(&display)).is_ok() {
+            return Some((guard, display));
         }
         std::thread::sleep(Duration::from_millis(100));
     }
@@ -38,16 +54,15 @@ fn start_xvfb(display: &str) -> Option<Xvfb> {
 
 #[test]
 fn captures_the_whole_screen_scaled_to_the_box() {
-    let display = ":97";
-    let Some(_xvfb) = start_xvfb(display) else {
+    let Some((_xvfb, display)) = start_xvfb() else {
         eprintln!("skipped: Xvfb not available");
         return;
     };
     // SAFETY: this is the only test in this binary, so no other thread reads the environment.
-    unsafe { std::env::set_var("DISPLAY", display) };
+    unsafe { std::env::set_var("DISPLAY", &display) };
 
     // Paint the top-left quarter pure red with a window.
-    let (conn, num) = x11rb::connect(Some(display)).unwrap();
+    let (conn, num) = x11rb::connect(Some(&display)).unwrap();
     let screen = &conn.setup().roots[num];
     let win = conn.generate_id().unwrap();
     conn.create_window(
