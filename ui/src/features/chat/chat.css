@@ -501,8 +501,10 @@
 
 .chat-composer {
   position: relative;
-  /* Room above the bar for the formatting pill, which sits on the bar's top edge (#596). */
-  padding: var(--space-4);
+  /* How far the formatting pill hangs over the bar's top edge (#596). */
+  --format-pill-overhang: 0.875rem;
+  /* The bar's top margin holds the room for the pill, so the padding above it is smaller. */
+  padding: var(--space-2) var(--space-4) var(--space-4);
 }
 
 /* The bar (#596): the text field on top, the icon row below it, one frame around both. */
@@ -511,8 +513,9 @@
   /* The icon row never wraps: a narrow bar drops the word "Send" instead (see below). */
   container-type: inline-size;
   /* Room under what sits above the bar (a note, a reply, the tray) for the formatting pill, which
-     hangs over the bar's top edge. */
-  margin-top: 0.625rem;
+     hangs over the bar's top edge: the whole overhang and a small gap, so the pill never covers
+     the "Replying to" strip (#1102). It collapses with the bottom margin of what is above. */
+  margin-top: calc(var(--format-pill-overhang) + var(--space-1));
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -655,7 +658,7 @@
    hidden control. */
 .chat-format {
   position: absolute;
-  top: -0.875rem;
+  top: calc(-1 * var(--format-pill-overhang));
   left: 0.625rem;
   z-index: 1;
   display: none;
