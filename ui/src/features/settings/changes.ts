@@ -215,11 +215,8 @@ export const TRACKED_SETTINGS: readonly TrackedSetting[] = [
   top("privacy", "privacyDirect.allow", ["allowDirectConnections"]),
   top("privacy", "linkPreviews.switch", ["linkPreviews"], { preset: "linkPreviews" }),
   top("privacy", "previewCache.after", ["previewCacheDays"]),
-  top("privacy", "fullImages.offer", ["offerFullImages"], {
-    preset: "offerFullImages",
-    beta: true,
-  }),
-  top("privacy", "fullImages.load", ["loadFullImages"], { preset: "loadFullImages", beta: true }),
+  top("privacy", "fullImages.offer", ["offerFullImages"], { preset: "offerFullImages" }),
+  top("privacy", "fullImages.load", ["loadFullImages"], { preset: "loadFullImages" }),
   top("privacy", "historySharing.switch", ["historySharing"], { preset: "historySharing" }),
   top("screenSharing", "screenShare.resolution", ["screenResolution"]),
   top("screenSharing", "screenShare.fps", ["screenFps"]),

@@ -16,7 +16,6 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { BetaBadge } from "../../components/BetaBadge";
 import { removeFavorite, saveFavorite, useGifFavorites } from "./favorites";
 import { useDisplaySrc } from "./displaySrc";
 import { useShownServerId } from "../channels/serverStore";
@@ -60,15 +59,11 @@ function FullImageHint({ state }: { state: ReturnType<typeof useFullImage> }) {
   const { t: tP2p } = useTranslation("p2p");
   const relay = useRelayInfo(useShownServerId());
   if (state.status === "loading") {
-    // The badge sits outside the live region so screen readers don't repeat it on every progress tick.
     return (
-      <p className="image-viewer__hint">
-        <span role="status">
-          {state.progress === null
-            ? t("viewer.fullLoading")
-            : t("viewer.fullProgress", { percent: Math.floor(state.progress * 100) })}
-        </span>{" "}
-        <BetaBadge />
+      <p className="image-viewer__hint" role="status">
+        {state.progress === null
+          ? t("viewer.fullLoading")
+          : t("viewer.fullProgress", { percent: Math.floor(state.progress * 100) })}
       </p>
     );
   }

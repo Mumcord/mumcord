@@ -24,24 +24,6 @@ export function BetaFeaturesCard({ settings, update }: SettingsSectionProps) {
         }}
       />
       <Switch
-        label={t("fullImages.offer")}
-        badge={<BetaBadge />}
-        description={t("fullImages.offerHint")}
-        checked={settings.offerFullImages}
-        onChange={(offerFullImages) => {
-          update({ offerFullImages });
-        }}
-      />
-      <Switch
-        label={t("fullImages.load")}
-        badge={<BetaBadge />}
-        description={t("fullImages.loadHint")}
-        checked={settings.loadFullImages}
-        onChange={(loadFullImages) => {
-          update({ loadFullImages });
-        }}
-      />
-      <Switch
         label={t("audio.lowLatency")}
         badge={<BetaBadge />}
         description={t("audio.lowLatencyHint")}

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getApi, type HistoryScope, type SavedServer } from "../../../api";
-import { BetaBadge } from "../../../components/BetaBadge";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { DaysSelect } from "../components/DaysSelect";
 import { Group } from "../components/Section";
@@ -112,7 +111,6 @@ export function ExternalContentCard({ settings, update }: SettingsSectionProps) 
       <StatusLine status={status} />
       <Switch
         label={t("fullImages.offer")}
-        badge={<BetaBadge />}
         description={t("fullImages.offerHint")}
         checked={settings.offerFullImages}
         onChange={(offerFullImages) => {
@@ -121,7 +119,6 @@ export function ExternalContentCard({ settings, update }: SettingsSectionProps) 
       />
       <Switch
         label={t("fullImages.load")}
-        badge={<BetaBadge />}
         description={t("fullImages.loadHint")}
         checked={settings.loadFullImages}
         onChange={(loadFullImages) => {

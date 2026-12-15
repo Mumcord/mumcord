@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Full-size images are no longer Beta (#1068): "Offer full-size images" and "Load full-size images" lose their Beta badge in Settings → Privacy & Connections, the image viewer and the quick settings, and they left the "Beta features" card. What they do and their defaults stay the same.
 - The strongest noise suppression, "Advanced (AI)", and "Keep other apps' sound out of the microphone" are no longer Beta (#1069). Both work reliably now; only the badge is gone, the defaults and the recommended choice stay the same.
 
 ### Fixed
