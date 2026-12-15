@@ -71,9 +71,9 @@ async function expectPaperclip(reason: string | null): Promise<void> {
     });
 }
 
-/** Settings → Privacy & Connections, File sharing card. */
+/** Settings → Sharing, File sharing card. */
 async function fileSettings<T>(fn: () => Promise<T>): Promise<T> {
-  await openSettingsGroup("Privacy & Connections");
+  await openSettingsGroup("Sharing");
   try {
     return await fn();
   } finally {

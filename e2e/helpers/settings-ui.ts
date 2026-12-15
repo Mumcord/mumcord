@@ -9,6 +9,7 @@ export const SETTINGS_GROUPS = [
   "Microphone",
   "Audio",
   "Chat & Notifications",
+  "Sharing",
   "Privacy & Connections",
   "Plugins",
   "Appearance",

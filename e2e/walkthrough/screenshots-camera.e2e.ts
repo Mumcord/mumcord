@@ -188,7 +188,7 @@ const image = (name: string) => async () => {
       );
       await both(
         "settings-file-sharing",
-        page("Privacy & Connections", () => scrollToText("File sharing")),
+        page("Sharing", () => scrollToText("File sharing")),
       );
       await closeOverlays();
     });

@@ -22,9 +22,10 @@ import {
 const me = "C7Lang";
 /**
  * Settings tabs the language check visits, from the top down to Appearance (#161). Voice & Audio
- * became Microphone and Audio in #1117, which moved Appearance one tab down.
+ * became Microphone and Audio in #1117 and Sharing came in #1118, each moving Appearance one tab
+ * down.
  */
-const TABS = 11;
+const TABS = 12;
 
 /**
  * Opens the settings tab of `section` (its id, so it works in every UI language); indexes shift
