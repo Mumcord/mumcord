@@ -190,4 +190,71 @@ describe("party player", () => {
     expect(post).toHaveBeenLastCalledWith({ type: "seek", seconds: 120 }, PAGE_ORIGIN);
     expect(command).toHaveBeenCalledWith(1, { kind: "seek", positionMs: 120_000 });
   });
+  it("offers the browser when the player page address is not a loopback page", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    vi.spyOn(api, "watchPartyPlayerUrl").mockResolvedValue("https://evil.example/player.html");
+    openMedia("watch");
+    render(<WatchTogetherView serverId={1} />);
+    show({ playing: true });
+    expect(await screen.findByRole("button", { name: "Open in browser" })).toBeVisible();
+    expect(screen.queryByTitle("Watch party player")).toBeNull();
+    expect(warn).toHaveBeenCalledWith("Unexpected watch party player page");
+  });
+
+  it("offers the browser when the player page cannot be loaded", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    vi.spyOn(api, "watchPartyPlayerUrl").mockRejectedValue(new Error("no page"));
+    openMedia("watch");
+    render(<WatchTogetherView serverId={1} />);
+    show({ playing: true });
+    expect(await screen.findByRole("button", { name: "Open in browser" })).toBeVisible();
+    expect(warn).toHaveBeenCalledWith("Watch party player page unavailable", expect.any(Error));
+  });
+
+  it("replaces the player with the browser offer when YouTube refuses the video", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    openMedia("watch");
+    render(<WatchTogetherView serverId={1} />);
+    show({ playing: true });
+    const { frame } = await readyPlayer();
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          origin: PAGE_ORIGIN,
+          source: frame.contentWindow,
+          data: { type: "error", code: 153 },
+        }),
+      );
+    });
+    expect(screen.getByRole("button", { name: "Open in browser" })).toBeVisible();
+    expect(screen.queryByTitle("Watch party player")).toBeNull();
+    expect(warn).toHaveBeenCalledWith("YouTube player error 153");
+  });
+
+  it("passes the viewer's volume to the player", async () => {
+    openMedia("watch");
+    render(<WatchTogetherView serverId={1} />);
+    show({ playing: true });
+    const { post } = await readyPlayer();
+    fireEvent.change(screen.getByRole("slider", { name: "Volume" }), { target: { value: "40" } });
+    expect(post).toHaveBeenLastCalledWith({ type: "setUserVolume", level: 0.4 }, PAGE_ORIGIN);
+  });
+
+  it("reports the video's end so the party goes on to the next entry", async () => {
+    const next = vi.spyOn(api, "watchPartyNext").mockResolvedValue(null);
+    openMedia("watch");
+    render(<WatchTogetherView serverId={1} />);
+    show({ playing: true, currentEntry: 3 });
+    const { frame } = await readyPlayer();
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          origin: PAGE_ORIGIN,
+          source: frame.contentWindow,
+          data: { type: "ended" },
+        }),
+      );
+    });
+    expect(next).toHaveBeenCalledWith(1, 3, false);
+  });
 });
