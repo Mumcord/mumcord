@@ -1060,6 +1060,8 @@ export const commands = {
 	pluginsUiTrees: (options?: InvokeOptions) => typedError<PluginUi[], ApiError>(__TAURI_INVOKE("plugins_ui_trees", undefined, options)),
 	/** The resolved app language and theme for plugins (the UI knows the system values). */
 	pluginsSetAppearance: (language: string, dark: boolean, reducedMotion: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugins_set_appearance", { language, dark, reducedMotion }, options)),
+	/** Pages that load from now on start with this theme; the UI hands it to open pages itself. */
+	pluginsSetPageTheme: (theme: PluginPageTheme, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugins_set_page_theme", { theme }, options)),
 	/**
 	 * The user acted in a plugin's UI (`slot`) or typed one of its slash commands (`slot`
 	 * `None`: `action` is the command, `value` the rest of the line as text). Actions must
@@ -4909,7 +4911,9 @@ export type PluginFrameDelivery =
 /**  The bootstrap's gesture key (`{mumcordWebview:"key", key}`). */
 { type: "key"; key: string } | 
 /**  Mute or unmute the page (`{mumcordWebview:"mute", muted}`). */
-{ type: "mute"; muted: boolean };
+{ type: "mute"; muted: boolean } | 
+/**  The app's theme changed (`{mumcordWebview:"theme", mode, tokens}`, #691). */
+{ type: "theme"; mode: string; tokens: { [key in string]: string } };
 
 /**  `plugin://frame`: something from a frame's web view, for the main window only. */
 export type PluginFrameEvent = {
@@ -5095,6 +5099,15 @@ export type PluginOptionalPermission = {
 	id: string,
 	/**  Preselected in the install prompt. */
 	suggested: boolean,
+};
+
+/**
+ *  The app's theme as plugin web pages see it (#691): `--mumcord-*` CSS variables read from the
+ *  app window and the mode (`dark`, `light` or `high-contrast`).
+ */
+export type PluginPageTheme = {
+	mode: string,
+	tokens: { [key in string]: string },
 };
 
 /**  How the user saw the plugin's panel. */

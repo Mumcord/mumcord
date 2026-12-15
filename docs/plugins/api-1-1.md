@@ -108,6 +108,8 @@ Web content runs in a sealed frame:
 - Keyboard: Esc or F6 always returns focus to Mumcord.
 - Mumcord never asks for passwords in a frame. Neither should you.
 
+Pages can follow the user's theme and use Mumcord's own controls: see [theme tokens and the UI kit](ui-kit.md) (Mumcord 0.14.0 and newer).
+
 ## Security score and publishing
 
 Unofficial plugins show a [security score](../plugin-score.md). Keep it low by asking only for what you use, making permissions optional where possible, linking your source, declaring an OSI licence, publishing reproducible builds and keeping websites to a minimum. A version that adds permissions or websites is not installed automatically.

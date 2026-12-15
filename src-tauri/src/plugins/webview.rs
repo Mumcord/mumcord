@@ -12,6 +12,7 @@
 
 use std::sync::Arc;
 
+use mumcord_plugins::api::page_theme;
 use mumcord_plugins::api::webview::{self, PERMISSIONS_POLICY, SCHEME};
 use mumcord_plugins::manifest::is_valid_id;
 use mumcord_plugins::origins::Origin;
@@ -69,6 +70,9 @@ pub fn handle<R: Runtime>(
 }
 
 fn respond(plugins: Option<&Plugins>, method: &Method, path: &str) -> Response<Vec<u8>> {
+    if path == page_theme::UI_KIT_PATH && method == Method::GET {
+        return ui_kit();
+    }
     let Some((plugin, file)) = path.strip_prefix('/').and_then(|p| p.split_once('/')) else {
         return not_found(None);
     };
@@ -104,12 +108,33 @@ fn respond(plugins: Option<&Plugins>, method: &Method, path: &str) -> Response<V
         return not_found(Some(plugin));
     };
     let body = if mime.starts_with("text/html") {
-        webview::with_bootstrap(&body)
+        let theme = plugins.webviews().page_theme_element();
+        webview::with_bootstrap(&body, theme.as_deref())
     } else {
         body
     };
     let origins = plugins.webviews().origins(plugin);
     response(StatusCode::OK, Some((plugin, &origins)), Some(mime), body)
+}
+
+/// Mumcord's UI kit stylesheet (#691), part of the app and the same for every plugin. The frame's
+/// origin is opaque, so the kit's CSS masks need the CORS header.
+fn ui_kit() -> Response<Vec<u8>> {
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, "text/css; charset=utf-8")
+        .header(
+            header::CONTENT_SECURITY_POLICY,
+            "default-src 'none'; sandbox",
+        )
+        .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
+        .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")
+        .header(header::CACHE_CONTROL, "no-store")
+        .body(page_theme::UI_KIT.as_bytes().to_vec())
+        .unwrap_or_else(|error| {
+            tracing::warn!(%error, "a web view response could not be built");
+            Response::new(Vec::new())
+        })
 }
 
 /// The answer to a frame's page message: empty, readable by the frame's opaque origin.
@@ -460,6 +485,24 @@ mod tests {
         let url = url("snacks", "index.html?x=1");
         assert!(url.ends_with("/snacks/index.html?x=1"));
         assert!(url.starts_with(&origin()));
+    }
+
+    #[test]
+    fn the_ui_kit_is_served_to_every_page() {
+        let answer = respond(None, &Method::GET, page_theme::UI_KIT_PATH);
+        assert_eq!(answer.status(), StatusCode::OK);
+        assert_eq!(answer.body(), page_theme::UI_KIT.as_bytes());
+        assert_eq!(
+            answer.headers()[header::CONTENT_TYPE],
+            "text/css; charset=utf-8"
+        );
+        assert_eq!(answer.headers()[header::ACCESS_CONTROL_ALLOW_ORIGIN], "*");
+        for path in ["/.mumcord/ui-kit-2.css", "/.mumcord/"] {
+            let answer = respond(None, &Method::GET, path);
+            assert_eq!(answer.status(), StatusCode::NOT_FOUND, "{path}");
+        }
+        let post = respond(None, &Method::POST, page_theme::UI_KIT_PATH);
+        assert_eq!(post.status(), StatusCode::NOT_FOUND);
     }
 
     #[test]

@@ -133,6 +133,7 @@
       "specs/plugins/load.e2e.ts",
       "specs/plugins/quit-signal.e2e.ts",
       "specs/plugins11/appmenu.e2e.ts",
+      "specs/plugins11/ui-kit.e2e.ts",
       "specs/voice/noise-suppression-backends.e2e.ts",
       "specs/wizard/ac-66-import-mumble.e2e.ts"
     ]

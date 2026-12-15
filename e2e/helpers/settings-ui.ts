@@ -103,3 +103,16 @@ export async function turnOnDeveloperMode(): Promise<void> {
   if (!(await toggle.isSelected())) await toggle.click();
   await browser.waitUntil(() => toggle.isSelected(), { timeoutMsg: "Developer mode stayed off" });
 }
+
+/**
+ * Picks Appearance → "Dark or light" (Dark, Light or Follow system) and closes Settings, so what
+ * the theme change reaches (a plugin page, say) is visible.
+ */
+export async function pickThemeMode(label: "Dark" | "Light" | "Follow system"): Promise<void> {
+  await openSettingsGroup("Appearance");
+  const combo = $("//label[normalize-space(.)='Dark or light']/following::*[@role='combobox'][1]");
+  await combo.click();
+  await $(`//*[@role='option' and normalize-space(.)='${label}']`).click();
+  await browser.keys("Escape");
+  await $(".settings__nav").waitForExist({ reverse: true, timeout: 10_000 });
+}

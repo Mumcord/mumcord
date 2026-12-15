@@ -85,6 +85,7 @@ fn panel() -> ui::El {
         ("open-dialog", "Open dialog"),
         ("open-popover", "Open popover"),
         ("open-fourth", "Open dialog and popover"),
+        ("open-kit", "Open UI kit page"),
         ("close-web", "Close web view"),
         ("run-all", "Run all probes"),
         ("busy", "Busy loop"),
@@ -165,6 +166,7 @@ fn act(action: &str) {
     match action {
         "start-stage" => outcome(action, stage::start_web(TITLE, "stage.html")),
         "open-side" => outcome(action, webview::show(Place::SidePanel, "side.html")),
+        "open-kit" => outcome(action, webview::show(Place::SidePanel, "kit.html")),
         "open-dialog" => {
             outcome("open-dialog-tree", ui::open_dialog(TITLE));
             outcome(action, webview::show(Place::Dialog, "dialog.html"));

@@ -21,6 +21,7 @@ use base64::Engine as _;
 use sha2::{Digest, Sha256};
 use wasmtime::component::{HasSelf, Linker};
 
+use crate::api::page_theme::{self, PageTheme};
 use crate::manifest::{Manifest, WebviewPlace as DeclaredPlace};
 use crate::origins::{Origin, Scheme};
 use crate::runtime::bindings::mumcord::plugin::webview::{Host, Place, add_to_linker};
@@ -142,7 +143,7 @@ pub fn mime_type(path: &str) -> Option<&'static str> {
 /// `mumcord-web://localhost`); `declared` are the plugin's approved `net.origins`.
 ///
 /// Scripts come only from this plugin's own folder (plus the host's bootstrap, by hash) and may
-/// compile WebAssembly; styles from the folder or inline. Images, media and fonts may also come
+/// compile WebAssembly; styles from the folder, inline or Mumcord's UI kit (#691). Images, media and fonts may also come
 /// from `blob:`, `data:` and the declared websites, which may serve data (`connect-src`, with
 /// `wss:` origins) but never scripts. Nothing may be framed, run as a worker, embedded, submitted
 /// or used as a base. The `sandbox` directive repeats the frame's sandbox, so even a page that
@@ -161,8 +162,9 @@ pub fn content_security_policy(origin: &str, plugin: &str, declared: &[Origin]) 
         connect.push_str(&ascii);
     }
     let bootstrap = bootstrap_hash();
+    let kit = page_theme::UI_KIT_FOLDER;
     format!(
-        "default-src 'none'; script-src {own} '{bootstrap}' 'wasm-unsafe-eval'; style-src {own} 'unsafe-inline'; \
+        "default-src 'none'; script-src {own} '{bootstrap}' 'wasm-unsafe-eval'; style-src {own} {origin}{kit} 'unsafe-inline'; \
          img-src {own} blob: data:{sites}; media-src {own} blob: data:{sites}; font-src {own} blob: data:{sites}; \
          connect-src {own}{connect}; frame-src 'none'; worker-src 'none'; object-src 'none'; \
          form-action 'none'; base-uri 'none'; sandbox allow-scripts"
@@ -179,8 +181,9 @@ fn bootstrap_hash() -> String {
 }
 
 /// An HTML page with the bootstrap in front, after a leading doctype (a script before it
-/// would switch the page into quirks mode).
-pub fn with_bootstrap(html: &[u8]) -> Vec<u8> {
+/// would switch the page into quirks mode). `theme` is the page theme's data element
+/// ([`PageTheme::data_element`]); it goes right before the bootstrap, which reads it.
+pub fn with_bootstrap(html: &[u8], theme: Option<&str>) -> Vec<u8> {
     let start = html
         .iter()
         .position(|b| !b.is_ascii_whitespace())
@@ -196,8 +199,10 @@ pub fn with_bootstrap(html: &[u8]) -> Vec<u8> {
     } else {
         0
     };
-    let mut out = Vec::with_capacity(html.len() + BOOTSTRAP.len() + 17);
+    let theme = theme.unwrap_or_default();
+    let mut out = Vec::with_capacity(html.len() + theme.len() + BOOTSTRAP.len() + 17);
     out.extend_from_slice(&html[..split]);
+    out.extend_from_slice(theme.as_bytes());
     out.extend_from_slice(b"<script>");
     out.extend_from_slice(BOOTSTRAP.as_bytes());
     out.extend_from_slice(b"</script>");
@@ -391,11 +396,34 @@ impl PluginWeb {
 #[derive(Debug, Default)]
 pub struct Webviews {
     plugins: Mutex<HashMap<String, PluginWeb>>,
+    /// The data element of the app's current theme, put in front of every page (#691).
+    page_theme: Mutex<Option<String>>,
 }
 
 impl Webviews {
     fn lock(&self) -> MutexGuard<'_, HashMap<String, PluginWeb>> {
         self.plugins.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Records the app's theme for pages that load from now on; open pages get it over the
+    /// bridge. A malformed theme is refused and the last good one stays.
+    pub fn set_page_theme(&self, theme: PageTheme) -> bool {
+        let Some(theme) = theme.checked() else {
+            return false;
+        };
+        *self
+            .page_theme
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = Some(theme.data_element());
+        true
+    }
+
+    /// The data element of the last theme set with [`Self::set_page_theme`].
+    pub fn page_theme_element(&self) -> Option<String> {
+        self.page_theme
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
     }
 
     /// Sets the folder a plugin's pages come from and the places they may be shown in, at
@@ -713,6 +741,7 @@ fn resolve(root: &Path, path: &str) -> Option<PathBuf> {
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tests {
+    use std::collections::BTreeMap;
     use std::time::Duration;
 
     use super::*;
@@ -782,7 +811,7 @@ mod tests {
         // WebAssembly may be compiled, but JavaScript eval and other inline scripts stay blocked.
         assert!(!csp.contains("'unsafe-eval'"));
         assert_eq!(csp.matches("'unsafe-inline'").count(), 1);
-        assert!(csp.contains("style-src mumcord-web://localhost/snacks/ 'unsafe-inline';"));
+        assert!(csp.contains("style-src mumcord-web://localhost/snacks/ mumcord-web://localhost/.mumcord/ 'unsafe-inline';"));
         assert!(csp.contains("connect-src mumcord-web://localhost/snacks/;"));
         assert_eq!(csp.matches("connect-src").count(), 1);
         assert!(csp.contains("font-src mumcord-web://localhost/snacks/ blob: data:;"));
@@ -890,7 +919,7 @@ mod tests {
 
     #[test]
     fn the_bootstrap_hash_matches_the_injected_script() {
-        let page = String::from_utf8(with_bootstrap(b"<p>x</p>")).unwrap();
+        let page = String::from_utf8(with_bootstrap(b"<p>x</p>", None)).unwrap();
         let script = page
             .strip_prefix("<script>")
             .and_then(|rest| rest.split_once("</script>"))
@@ -926,12 +955,46 @@ mod tests {
 
     #[test]
     fn the_bootstrap_goes_after_the_doctype() {
-        let page = with_bootstrap(b"\n<!DOCTYPE html><p>x</p>");
+        let page = with_bootstrap(b"\n<!DOCTYPE html><p>x</p>", None);
         let text = String::from_utf8(page).unwrap();
         assert!(text.starts_with("\n<!DOCTYPE html><script>"));
         assert!(text.ends_with("</script><p>x</p>"));
-        let bare = String::from_utf8(with_bootstrap(b"<p>x</p>")).unwrap();
+        let bare = String::from_utf8(with_bootstrap(b"<p>x</p>", None)).unwrap();
         assert!(bare.starts_with("<script>"));
+    }
+
+    #[test]
+    fn the_page_theme_goes_right_before_the_bootstrap() {
+        let views = Webviews::default();
+        assert_eq!(views.page_theme_element(), None);
+        let theme = PageTheme {
+            mode: "light".into(),
+            tokens: [("--mumcord-accent".to_owned(), "#6a40e0".to_owned())].into(),
+        };
+        assert!(views.set_page_theme(theme.clone()));
+        let element = views.page_theme_element().unwrap();
+        assert_eq!(element, theme.data_element());
+        let page = with_bootstrap(b"<!doctype html><p>x</p>", Some(&element));
+        let text = String::from_utf8(page).unwrap();
+        assert!(
+            text.starts_with(&format!("<!doctype html>{element}<script>")),
+            "{text}"
+        );
+        // The bootstrap reads it there and applies it, then keeps following the app's theme.
+        for needle in [
+            "mumcord-page-theme",
+            "data-mumcord-theme",
+            "mumcordthemechange",
+        ] {
+            assert!(BOOTSTRAP.contains(needle), "{needle}");
+        }
+
+        let bad = PageTheme {
+            mode: "sepia".into(),
+            tokens: BTreeMap::new(),
+        };
+        assert!(!views.set_page_theme(bad));
+        assert_eq!(views.page_theme_element(), Some(element));
     }
 
     #[test]
