@@ -59,7 +59,8 @@
     "echoReference": "kaja muusika kõlarid teised rakendused süsteemi heli loopback",
     "recording": "salvestamine salvestus kõne podcast salvesta heli helifail fail opus wav",
     "readAloud": "ettelugemine kõne hääl tekstist kõneks ekraaniluger TTS text to speech",
-    "remoteControl": "kaugjuhtimine käsurida rpc skript Stream Deck"
+    "remoteControl": "kaugjuhtimine käsurida rpc skript Stream Deck",
+    "helpImprove": "telemeetria statistika kasutusandmed analüütika diagnostika aruanded mõõtmised"
   },
   "search": {
     "label": "Otsi seadeid",
@@ -1460,7 +1461,11 @@
     "sharingGaming": "Teised näevad mängu, mida sa mängid.",
     "sharingNone": "See, mida sa mängid ja kuulad, jääb privaatseks.",
     "change": "Muuda",
-    "changeLabel": "Muuda: {{topic}}"
+    "changeLabel": "Muuda: {{topic}}",
+    "telemetryOff": "Mumcord ei saada paigaldusaruandeid ega kasutusmõõtmisi.",
+    "telemetryInstall": "Mumcord saadab paigaldus- ja uuendusaruandeid, aga mitte kasutusmõõtmisi.",
+    "telemetryMetrics": "Mumcord saadab kasutusmõõtmisi, aga mitte paigaldusaruandeid.",
+    "telemetryBoth": "Mumcord saadab paigaldus- ja uuendusaruandeid ning kasutusmõõtmisi."
   },
   "hotkeys": {
     "global": "Globaalsed kiirklahvid",
@@ -1798,5 +1803,101 @@
     "missing": "Sul pole veel rakendust? Laadi Mumcord oma telefoni:",
     "getIt": "Laadi Mumcord oma telefoni:",
     "storeLink": "{{store}}, avaneb sinu brauseris"
+  },
+  "helpImprove": {
+    "title": "Aita Mumcordi paremaks teha",
+    "info": "Kaht liiki lihtsaid numbreid, mida saad Mumcordi meeskonnaga jagada. Mõlemad on väljas, kuni sa need sisse lülitad, ja saad need igal ajal uuesti välja lülitada.",
+    "stateOff": "Mõlemad on väljas.",
+    "stateOn": "Mõlemad on sees.",
+    "stateInstall": "Paigaldus- ja uuendusaruanded on sees.",
+    "stateMetrics": "Kasutusmõõtmised on sees.",
+    "intro": "Kui need sisse lülitad, näeme, milliseid versioone ja süsteeme peame toetama, ning leiame kergemini heli- ja ühendusprobleeme. Midagi, mis sind tuvastaks, ei saadeta.",
+    "install": "Paigaldus- ja uuendusaruanded",
+    "installHint": "Üks kord paigalduse või uuenduse kohta: Mumcordi versioon, operatsioonisüsteem, protsessori tüüp, uus paigaldus või uuendus. Paigaldusepõhist ID-d pole. Hoitakse 1 aasta.",
+    "metrics": "Kasutusmõõtmised",
+    "metricsHint": "Kui Mumcord töötab: süsteem (operatsioonisüsteemi väljaanne või distributsioon, protsessori ja graafikakaardi mudel, ümardatud RAM), hääle viivitus, paketikadu, värinapuhver, ühenduse kestus, taasühendused, veakoodid, mumpeeri ja mumboti versioonid, ekraani jagamise ja kaamera kvaliteet. Hoitakse 3 kuud.",
+    "neverSent": "Ei saadeta kunagi: nimesid, serveriaadresse, vestlust, heli, pilte ega videot, sertifikaatide räsisid ega midagi pluginate kohta.",
+    "noSlowdown": "Saatmine ei aeglusta Mumcordi kunagi; kui meie teenus pole kättesaadav, andmed kustutatakse.",
+    "showWhatsSent": "Näita, mis saadetakse"
+  },
+  "whatsSent": {
+    "title": "Mida Mumcord saadab",
+    "intro": "See on kõik: aruannetes pole muud. Mälu ümardatakse täisgigabaitideks.",
+    "failed": "Aruandeid ei saanud laadida. Proovi hiljem uuesti.",
+    "installTitle": "Paigaldus- ja uuendusaruanne",
+    "installWhen": "Üks kord paigalduse või uuenduse kohta · hoitakse 1 aasta",
+    "metricsTitle": "Kasutusmõõtmine",
+    "metricsWhen": "Aeg-ajalt, kui Mumcord töötab · hoitakse 3 kuud",
+    "notCovered": "Selles süsteemis ei saadeta.",
+    "source": {
+      "pending": "Need on järgmisena saadetava aruande väärtused.",
+      "example": "Näide selle arvuti väärtustega; ükski selline aruanne ei oota saatmist.",
+      "last": "Need on sinu viimase ühenduse väärtused.",
+      "current": "Need on sinu praeguse ühenduse väärtused siiani."
+    },
+    "groups": {
+      "system": "Süsteem",
+      "voice": "Hääl",
+      "connection": "Ühendus",
+      "screen": "Ekraani jagamine",
+      "camera": "Kaamera"
+    },
+    "fields": {
+      "appVersion": "Mumcordi versioon",
+      "os": "Operatsioonisüsteem",
+      "osDistro": "Väljaanne või distributsioon",
+      "arch": "Protsessori tüüp",
+      "kind": "Liik",
+      "cpu": "Protsessoriperekond",
+      "cpuModel": "Protsessori mudel",
+      "ram": "Mälu",
+      "gpu": "Graafikaperekond",
+      "gpuModel": "Graafikakaardi mudel",
+      "transport": "Hääle edastus",
+      "latency": "Viivitus",
+      "totalLatency": "Kogu viivitus",
+      "packetLoss": "Paketikadu",
+      "jitterBuffer": "Värinapuhver",
+      "sendBitrate": "Saatmise bitikiirus",
+      "serverLimit": "Serveri bitikiiruse piir",
+      "audioHealth": "Heli seisund",
+      "audioIssue": "Heliprobleem",
+      "dropouts": "Katkestused",
+      "lateFrames": "Hilinenud kaadrid",
+      "concealedFrames": "Varjatud kaadrid",
+      "processingAvg": "Töötlemisaeg (keskmine)",
+      "processingMax": "Töötlemisaeg (pikim)",
+      "realtimeAudio": "Reaalajas heli",
+      "duration": "Kestus",
+      "reconnects": "Taasühendused",
+      "errorCodes": "Veakoodid",
+      "mumpeer": "Serveri mumpeer",
+      "mumbot": "Serveri mumbot",
+      "codec": "Koodek",
+      "video": "Video",
+      "encoder": "Kodeerija",
+      "droppedFrames": "Vahele jäänud kaadrid"
+    },
+    "values": {
+      "install": "Uus paigaldus",
+      "update": "Uuendus versioonilt {{version}}",
+      "yes": "Jah",
+      "no": "Ei",
+      "good": "Hea",
+      "medium": "Keskmine",
+      "poor": "Halb",
+      "hardware": "Riistvarakodeerija",
+      "software": "Tarkvarakodeerija"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}} %",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "seconds": "{{seconds}} s",
+      "video": "{{height}}p, {{fps}} fps"
+    }
   }
 }

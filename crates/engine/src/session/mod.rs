@@ -29,6 +29,7 @@ mod person;
 mod recording;
 mod snapshot;
 mod supervisor;
+mod telemetry;
 mod types;
 mod voice;
 mod web;
@@ -273,6 +274,8 @@ struct Inner {
     direct: crate::p2p::Direct,
     /// Relays announced on the servers (spec 04).
     relays: crate::peer::Relays,
+    /// "Help improve Mumcord" (issue #908).
+    telemetry: crate::telemetry::TelemetryState,
     /// Shared "now playing" status (FR-1.58).
     now_playing: Mutex<crate::now_playing::NowPlaying>,
     /// Shared "now gaming" status (FR-1.59).
@@ -374,6 +377,8 @@ struct Slot {
     pending_trust: Option<PendingTrust>,
     self_voice: SelfVoice,
     people: People,
+    /// What the usage report of this connection gathers (issue #908).
+    telemetry: crate::telemetry::ConnectionTrack,
 }
 
 impl Core {
@@ -587,6 +592,7 @@ impl Engine {
             files: crate::files::FileSharing::default(),
             direct: crate::p2p::Direct::default(),
             relays: crate::peer::Relays::default(),
+            telemetry: crate::telemetry::TelemetryState::default(),
             core: Mutex::new(Core::default()),
             now_playing: Mutex::new(crate::now_playing::NowPlaying::new(settings.now_playing)),
             other_apps: crate::other_apps::OtherApps::start(data_dir, &settings),

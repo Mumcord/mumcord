@@ -59,7 +59,8 @@
     "echoReference": "eco musica altoparlanti casse altre app audio di sistema loopback",
     "recording": "registrare registrazione chiamata podcast salvare audio file opus wav",
     "readAloud": "lettura alta voce sintesi vocale voce screen reader TTS text to speech",
-    "remoteControl": "controllo remoto telecomando riga di comando rpc script Stream Deck"
+    "remoteControl": "controllo remoto telecomando riga di comando rpc script Stream Deck",
+    "helpImprove": "telemetria statistiche dati di utilizzo analisi diagnostica report"
   },
   "search": {
     "label": "Cerca nelle impostazioni",
@@ -1473,7 +1474,11 @@
     "sharingGaming": "Gli altri vedono il gioco a cui giochi.",
     "sharingNone": "Ciò a cui giochi e ciò che ascolti resta privato.",
     "change": "Modifica",
-    "changeLabel": "Modifica: {{topic}}"
+    "changeLabel": "Modifica: {{topic}}",
+    "telemetryOff": "Mumcord non invia report di installazione né misurazioni d’uso.",
+    "telemetryInstall": "Mumcord invia report di installazione e aggiornamento, ma nessuna misurazione d’uso.",
+    "telemetryMetrics": "Mumcord invia misurazioni d’uso, ma nessun report di installazione.",
+    "telemetryBoth": "Mumcord invia report di installazione e aggiornamento e misurazioni d’uso."
   },
   "hotkeys": {
     "global": "Scorciatoie globali",
@@ -1815,5 +1820,101 @@
     "missing": "Non hai ancora l'app? Scarica Mumcord sul tuo telefono:",
     "getIt": "Scarica Mumcord sul tuo telefono:",
     "storeLink": "{{store}}, si apre nel tuo browser"
+  },
+  "helpImprove": {
+    "title": "Aiuta a migliorare Mumcord",
+    "info": "Due tipi di semplici numeri che puoi condividere con il team di Mumcord. Restano entrambi disattivati finché non li attivi e puoi disattivarli di nuovo in qualsiasi momento.",
+    "stateOff": "Sono entrambi disattivati.",
+    "stateOn": "Sono entrambi attivi.",
+    "stateInstall": "I report di installazione e aggiornamento sono attivi.",
+    "stateMetrics": "Le misurazioni d’uso sono attive.",
+    "intro": "Attivandoli ci fai capire quali versioni e sistemi supportare e ci aiuti a trovare problemi di audio e di connessione. Non viene inviato nulla che ti identifichi.",
+    "install": "Report di installazione e aggiornamento",
+    "installHint": "Una volta per installazione o aggiornamento: versione di Mumcord, sistema operativo, tipo di processore, nuova installazione o aggiornamento. Nessun ID per installazione. Conservato per 1 anno.",
+    "metrics": "Misurazioni d’uso",
+    "metricsHint": "Mentre Mumcord è in esecuzione: sistema (edizione o distribuzione del sistema operativo, modello di processore e scheda video, RAM arrotondata), ritardo della voce, perdita di pacchetti, jitter buffer, durata della connessione, riconnessioni, codici di errore, versioni di mumpeer e mumbot, qualità di condivisione schermo e fotocamera. Conservate per 3 mesi.",
+    "neverSent": "Non vengono mai inviati: nomi, indirizzi dei server, chat, audio, immagini o video, hash dei certificati né nulla sui plugin.",
+    "noSlowdown": "L’invio non rallenta mai Mumcord; se il nostro servizio non è raggiungibile, i dati vengono scartati.",
+    "showWhatsSent": "Mostra cosa viene inviato"
+  },
+  "whatsSent": {
+    "title": "Cosa invia Mumcord",
+    "intro": "Questo è tutto: nei report non c’è nient’altro. La memoria è arrotondata ai gigabyte interi.",
+    "failed": "Impossibile caricare i report. Riprova più tardi.",
+    "installTitle": "Report di installazione e aggiornamento",
+    "installWhen": "Una volta per installazione o aggiornamento · conservato per 1 anno",
+    "metricsTitle": "Misurazione d’uso",
+    "metricsWhen": "Ogni tanto mentre Mumcord è in esecuzione · conservata per 3 mesi",
+    "notCovered": "Non inviato su questo sistema.",
+    "source": {
+      "pending": "Questi sono i valori del report che verrà inviato per primo.",
+      "example": "Esempio con i valori di questo computer; nessun report di questo tipo è in attesa di invio.",
+      "last": "Questi sono i valori della tua ultima connessione.",
+      "current": "Questi sono i valori della tua connessione attuale finora."
+    },
+    "groups": {
+      "system": "Sistema",
+      "voice": "Voce",
+      "connection": "Connessione",
+      "screen": "Condivisione schermo",
+      "camera": "Fotocamera"
+    },
+    "fields": {
+      "appVersion": "Versione di Mumcord",
+      "os": "Sistema operativo",
+      "osDistro": "Edizione o distribuzione",
+      "arch": "Tipo di processore",
+      "kind": "Tipo",
+      "cpu": "Famiglia del processore",
+      "cpuModel": "Modello del processore",
+      "ram": "Memoria",
+      "gpu": "Famiglia grafica",
+      "gpuModel": "Modello della scheda video",
+      "transport": "Trasporto della voce",
+      "latency": "Latenza",
+      "totalLatency": "Ritardo totale",
+      "packetLoss": "Perdita di pacchetti",
+      "jitterBuffer": "Jitter buffer",
+      "sendBitrate": "Bitrate di invio",
+      "serverLimit": "Limite di bitrate del server",
+      "audioHealth": "Stato dell’audio",
+      "audioIssue": "Problema audio",
+      "dropouts": "Interruzioni",
+      "lateFrames": "Frame in ritardo",
+      "concealedFrames": "Frame mascherati",
+      "processingAvg": "Tempo di elaborazione (medio)",
+      "processingMax": "Tempo di elaborazione (massimo)",
+      "realtimeAudio": "Audio in tempo reale",
+      "duration": "Durata",
+      "reconnects": "Riconnessioni",
+      "errorCodes": "Codici di errore",
+      "mumpeer": "mumpeer del server",
+      "mumbot": "mumbot del server",
+      "codec": "Codec",
+      "video": "Video",
+      "encoder": "Encoder",
+      "droppedFrames": "Frame scartati"
+    },
+    "values": {
+      "install": "Nuova installazione",
+      "update": "Aggiornamento da {{version}}",
+      "yes": "Sì",
+      "no": "No",
+      "good": "Buona",
+      "medium": "Media",
+      "poor": "Scarsa",
+      "hardware": "Encoder hardware",
+      "software": "Encoder software"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}} %",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "seconds": "{{seconds}} s",
+      "video": "{{height}}p, {{fps}} fps"
+    }
   }
 }

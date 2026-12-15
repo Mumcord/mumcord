@@ -59,7 +59,8 @@
     "echoReference": "eku mużika spikers apps oħra ħoss tas-sistema loopback",
     "recording": "irreġistra reġistrazzjoni sejħa podcast ssejvja awdjo fajl opus wav",
     "readAloud": "qari leħen għoli diskors vuċi test għal diskors qarrej tal-iskrin TTS text to speech",
-    "remoteControl": "kontroll mill-bogħod remote kmand linja rpc skript Stream Deck"
+    "remoteControl": "kontroll mill-bogħod remote kmand linja rpc skript Stream Deck",
+    "helpImprove": "telemetrija statistika dejta tal-użu analitika dijanjostika rapporti"
   },
   "search": {
     "label": "Fittex fl-issettjar",
@@ -1499,7 +1500,11 @@
     "sharingGaming": "L-oħrajn jaraw il-logħba li tilgħab.",
     "sharingNone": "Dak li tilgħab u tisma' jibqa' privat.",
     "change": "Biddel",
-    "changeLabel": "Biddel: {{topic}}"
+    "changeLabel": "Biddel: {{topic}}",
+    "telemetryOff": "Mumcord ma jibgħatx rapporti tal-installazzjoni jew kejl tal-użu.",
+    "telemetryInstall": "Mumcord jibgħat rapporti tal-installazzjoni u tal-aġġornament, imma mhux kejl tal-użu.",
+    "telemetryMetrics": "Mumcord jibgħat kejl tal-użu, imma mhux rapporti tal-installazzjoni.",
+    "telemetryBoth": "Mumcord jibgħat rapporti tal-installazzjoni u tal-aġġornament u kejl tal-użu."
   },
   "hotkeys": {
     "global": "Shortcuts globali",
@@ -1849,5 +1854,101 @@
     "missing": "M'għandekx l-app għadek? Ikseb Mumcord fuq it-telefon tiegħek:",
     "getIt": "Ikseb Mumcord fuq it-telefon tiegħek:",
     "storeLink": "{{store}}, jiftaħ fil-browser tiegħek"
+  },
+  "helpImprove": {
+    "title": "Għin biex jitjieb Mumcord",
+    "info": "Żewġ tipi ta' numri sempliċi li tista' taqsam mat-tim ta' Mumcord. It-tnejn jibqgħu mitfija sakemm ma tixgħelhomx, u tista' titfihom mill-ġdid fi kwalunkwe ħin.",
+    "stateOff": "It-tnejn mitfija.",
+    "stateOn": "It-tnejn mixgħula.",
+    "stateInstall": "Ir-rapporti tal-installazzjoni u tal-aġġornament huma mixgħula.",
+    "stateMetrics": "Il-kejl tal-użu huwa mixgħul.",
+    "intro": "Jekk tixgħelhom, naraw liema verżjonijiet u sistemi għandna nappoġġjaw u nsibu aktar malajr problemi bl-awdjo u bil-konnessjoni. Ma jintbagħat xejn li jgħid min int.",
+    "install": "Rapporti tal-installazzjoni u tal-aġġornament",
+    "installHint": "Darba għal kull installazzjoni jew aġġornament: il-verżjoni ta' Mumcord, is-sistema operattiva, it-tip tal-proċessur, installazzjoni ġdida jew aġġornament. L-ebda ID għal kull installazzjoni. Jinżamm sena.",
+    "metrics": "Kejl tal-użu",
+    "metricsHint": "Waqt li Mumcord jaħdem: sistema (edizzjoni jew distribuzzjoni tas-sistema operattiva, mudell tal-proċessur u tal-iskeda grafika, RAM mqarrba), dewmien tal-vuċi, telf tal-pakketti, buffer tal-jitter, tul tal-konnessjoni, rikonnessjonijiet, kodiċijiet tal-iżbalji, verżjonijiet ta' mumpeer u mumbot, kwalità tal-qsim tal-iskrin u tal-kamera. Jinżamm 3 xhur.",
+    "neverSent": "Qatt ma jintbagħat: ismijiet, indirizzi tas-servers, chat, awdjo, stampi jew vidjo, hashes taċ-ċertifikati, jew xejn dwar il-plugins.",
+    "noSlowdown": "L-ibgħat ma jdewwem qatt lil Mumcord; jekk is-servizz tagħna ma jintlaħaqx, id-dejta titwarrab.",
+    "showWhatsSent": "Uri x'jintbagħat"
+  },
+  "whatsSent": {
+    "title": "X'jibgħat Mumcord",
+    "intro": "Dan huwa kollox: ma hemm xejn ieħor fir-rapporti. Il-memorja titqarreb għal gigabytes sħaħ.",
+    "failed": "Ir-rapporti ma setgħux jitgħabbew. Erġa' pprova aktar tard.",
+    "installTitle": "Rapport tal-installazzjoni u tal-aġġornament",
+    "installWhen": "Darba għal kull installazzjoni jew aġġornament · jinżamm sena",
+    "metricsTitle": "Kejl tal-użu",
+    "metricsWhen": "Minn żmien għal żmien waqt li Mumcord jaħdem · jinżamm 3 xhur",
+    "notCovered": "Ma jintbagħatx f'din is-sistema.",
+    "source": {
+      "pending": "Dawn huma l-valuri tar-rapport li jmiss li se jintbagħat.",
+      "example": "Eżempju bil-valuri ta' dan il-kompjuter; ebda rapport bħal dan mhu qed jistenna li jintbagħat.",
+      "last": "Dawn huma l-valuri tal-aħħar konnessjoni tiegħek.",
+      "current": "Dawn huma l-valuri tal-konnessjoni attwali tiegħek s'issa."
+    },
+    "groups": {
+      "system": "Sistema",
+      "voice": "Vuċi",
+      "connection": "Konnessjoni",
+      "screen": "Qsim tal-iskrin",
+      "camera": "Kamera"
+    },
+    "fields": {
+      "appVersion": "Verżjoni ta' Mumcord",
+      "os": "Sistema operattiva",
+      "osDistro": "Edizzjoni jew distribuzzjoni",
+      "arch": "Tip tal-proċessur",
+      "kind": "Tip",
+      "cpu": "Familja tal-proċessur",
+      "cpuModel": "Mudell tal-proċessur",
+      "ram": "Memorja",
+      "gpu": "Familja tal-grafika",
+      "gpuModel": "Mudell tal-iskeda grafika",
+      "transport": "Trasport tal-vuċi",
+      "latency": "Latenza",
+      "totalLatency": "Dewmien totali",
+      "packetLoss": "Telf tal-pakketti",
+      "jitterBuffer": "Buffer tal-jitter",
+      "sendBitrate": "Bitrate tal-bgħit",
+      "serverLimit": "Limitu tal-bitrate tas-server",
+      "audioHealth": "Saħħa tal-awdjo",
+      "audioIssue": "Problema bl-awdjo",
+      "dropouts": "Qtugħ",
+      "lateFrames": "Frames tard",
+      "concealedFrames": "Frames moħbija",
+      "processingAvg": "Ħin tal-ipproċessar (medju)",
+      "processingMax": "Ħin tal-ipproċessar (l-itwal)",
+      "realtimeAudio": "Awdjo f'ħin reali",
+      "duration": "Tul",
+      "reconnects": "Rikonnessjonijiet",
+      "errorCodes": "Kodiċijiet tal-iżbalji",
+      "mumpeer": "mumpeer tas-server",
+      "mumbot": "mumbot tas-server",
+      "codec": "Codec",
+      "video": "Vidjo",
+      "encoder": "Encoder",
+      "droppedFrames": "Frames mitlufa"
+    },
+    "values": {
+      "install": "Installazzjoni ġdida",
+      "update": "Aġġornament minn {{version}}",
+      "yes": "Iva",
+      "no": "Le",
+      "good": "Tajba",
+      "medium": "Medja",
+      "poor": "Fqira",
+      "hardware": "Encoder tal-ħardwer",
+      "software": "Encoder tas-softwer"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}}%",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} siegħa {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "seconds": "{{seconds}} s",
+      "video": "{{height}}p, {{fps}} fps"
+    }
   }
 }

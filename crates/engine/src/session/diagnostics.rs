@@ -8,7 +8,7 @@ use mumble_client_protocol::Transport;
 use mumcord_audio::io::{AudioIo, Direction};
 use mumcord_store::ServerId;
 
-use super::{ConnectionStatsView, Engine, VoiceTransportKind, lock};
+use super::{ConnectionStatsView, Core, Engine, Inner, VoiceTransportKind, lock};
 
 impl Engine {
     /// Starts or stops the packet inspector's capture (issue #60); stopping drops what it holds.
@@ -54,44 +54,8 @@ impl Engine {
     /// Live link figures of a server's connection, `None` when not connected (AC-1.23).
     /// Bitrate and packet counters belong to the voice pipeline's server; elsewhere they are 0.
     pub fn connection_stats(&self, server_id: ServerId) -> Option<ConnectionStatsView> {
-        let core = lock(&self.inner.core);
-        let session = core.session(server_id).ok()?;
-        let link = session.transport.as_ref().map(|t| t.stats());
-        let voice = &self.inner.voice;
-        let on_voice = core.audio_server == Some(server_id);
-        let count = |n: &std::sync::atomic::AtomicU64| {
-            if on_voice {
-                n.load(Ordering::Relaxed)
-            } else {
-                0
-            }
-        };
-        Some(ConnectionStatsView {
-            transport: link.map(|l| match l.transport {
-                Transport::Udp => VoiceTransportKind::Udp,
-                Transport::Tcp => VoiceTransportKind::Tcp,
-            }),
-            rtt_ms: link.and_then(|l| l.rtt).map(|d| d.as_secs_f32() * 1000.0),
-            loss_percent: link.map_or(0.0, |l| l.loss.clamp(0.0, 1.0) * 100.0),
-            send_bitrate_bps: if on_voice {
-                voice.bitrate_bps.load(Ordering::Relaxed)
-            } else {
-                0
-            },
-            server_max_bandwidth_bps: session.handle.with_state(|s| s.server.max_bandwidth),
-            packets_sent: count(&voice.packets_sent),
-            packets_received: count(&voice.packets_received),
-            audio: on_voice.then(|| core.audio_health(voice)).flatten(),
-            latency: on_voice
-                .then(|| {
-                    core.latency(
-                        voice,
-                        &self.inner.controls,
-                        link.and_then(|l| l.rtt).map(|d| d.as_secs_f32() * 1000.0),
-                    )
-                })
-                .flatten(),
-        })
+        self.inner
+            .connection_stats_in(&lock(&self.inner.core), server_id)
     }
 
     /// Estimated mouth-to-ear latency for Settings → Audio (issue #156): with the ping of the
@@ -166,5 +130,52 @@ impl Engine {
             info.connection.packets_lost = crypt.lost.into();
         }
         info
+    }
+}
+
+impl Inner {
+    /// [`Engine::connection_stats`] under a held `core` lock.
+    pub(super) fn connection_stats_in(
+        &self,
+        core: &Core,
+        server_id: ServerId,
+    ) -> Option<ConnectionStatsView> {
+        let session = core.session(server_id).ok()?;
+        let link = session.transport.as_ref().map(|t| t.stats());
+        let voice = &self.voice;
+        let on_voice = core.audio_server == Some(server_id);
+        let count = |n: &std::sync::atomic::AtomicU64| {
+            if on_voice {
+                n.load(Ordering::Relaxed)
+            } else {
+                0
+            }
+        };
+        Some(ConnectionStatsView {
+            transport: link.map(|l| match l.transport {
+                Transport::Udp => VoiceTransportKind::Udp,
+                Transport::Tcp => VoiceTransportKind::Tcp,
+            }),
+            rtt_ms: link.and_then(|l| l.rtt).map(|d| d.as_secs_f32() * 1000.0),
+            loss_percent: link.map_or(0.0, |l| l.loss.clamp(0.0, 1.0) * 100.0),
+            send_bitrate_bps: if on_voice {
+                voice.bitrate_bps.load(Ordering::Relaxed)
+            } else {
+                0
+            },
+            server_max_bandwidth_bps: session.handle.with_state(|s| s.server.max_bandwidth),
+            packets_sent: count(&voice.packets_sent),
+            packets_received: count(&voice.packets_received),
+            audio: on_voice.then(|| core.audio_health(voice)).flatten(),
+            latency: on_voice
+                .then(|| {
+                    core.latency(
+                        voice,
+                        &self.controls,
+                        link.and_then(|l| l.rtt).map(|d| d.as_secs_f32() * 1000.0),
+                    )
+                })
+                .flatten(),
+        })
     }
 }

@@ -137,5 +137,14 @@
       "restart": "Restartovat",
       "later": "Později"
     }
+  },
+  "helpImprove": {
+    "title": "Pomůžeš vylepšit Mumcord?",
+    "description": "Novinka v této verzi: s týmem Mumcordu můžeš sdílet pár jednoduchých čísel. Ukážou nám, které verze a systémy máme podporovat, a pomohou nám najít problémy se zvukem a připojením. Obojí je vypnuté, dokud to nezapneš.",
+    "askOnce": "Ptáme se jen jednou. Kdykoli to můžeš změnit v Nastavení → Soukromí a připojení.",
+    "turnBothOn": "Zapnout obojí",
+    "keepOff": "Nechat vypnuté",
+    "save": "Uložit volbu",
+    "failed": "To se nepovedlo. Zkus to prosím znovu."
   }
 }

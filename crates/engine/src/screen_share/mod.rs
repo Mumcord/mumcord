@@ -321,6 +321,19 @@ pub(crate) fn reset(state: &ServerShares, server_id: ServerId) -> bool {
         .is_some_and(|s| !s.is_empty())
 }
 
+/// The own share running on `server_id`, as the usage report preview shows it (issue #908).
+pub(crate) fn live_share_facts(
+    state: &ServerShares,
+    server_id: ServerId,
+) -> Option<crate::telemetry::ShareFacts> {
+    lock(state)
+        .servers
+        .get(&server_id)?
+        .own
+        .as_ref()?
+        .share_facts()
+}
+
 /// A screen share signal arrived (session task).
 pub(crate) fn on_plugin_data(
     state: &ServerShares,
@@ -844,6 +857,7 @@ impl Engine {
             own.sound_status.log(own.sound);
             own.kind = source.kind();
             own.title = source.title();
+            own.telemetry = self.telemetry_share_sink(server_id);
             let media = media::Media::start(
                 source,
                 selection.prefs,

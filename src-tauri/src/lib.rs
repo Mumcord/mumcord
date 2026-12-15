@@ -388,6 +388,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             plugins::suggestions::plugin_suggestions_dismiss_server,
             diagnostics::diagnostics_save,
             commands::crash::crash_list,
+            commands::telemetry::telemetry_preview,
             commands::crash::crash_take_unseen,
             commands::crash::crash_read,
             commands::crash::crash_delete,
@@ -660,11 +661,43 @@ fn export_bindings(builder: &Builder<tauri::Wry>) -> Result<(), Box<dyn std::err
     Ok(())
 }
 
+/// Types whose `None` fields Rust leaves out (`skip_serializing_if`), so their `field?: T | null`
+/// is true and stays: the data donation reports, sent to the API and shown in "Show what's sent".
+#[cfg(any(debug_assertions, test))]
+const OMITS_NONE_FIELDS: &[&str] = &[
+    "ConnectionReport",
+    "InstallReport",
+    "MetricsReport",
+    "ShareReport",
+    "SystemReport",
+    "VoiceReport",
+];
+
 /// Turns `field?: T | null` back into `field: T | null`. Specta's unified serde mode marks every
 /// `Option` field optional because serde accepts a missing key when deserializing, but Rust always
-/// sends `None` as `null`, and the UI relies on such fields being present.
+/// sends `None` as `null`, and the UI relies on such fields being present. The types in
+/// [`OMITS_NONE_FIELDS`] keep their optional fields.
 #[cfg(any(debug_assertions, test))]
 fn require_nullable_fields(ts: &str) -> String {
+    const START: &str = "\nexport type ";
+    let mut parts = ts.split(START);
+    let mut out = require_nullable_fields_in(parts.next().unwrap_or_default());
+    for part in parts {
+        out.push_str(START);
+        let name = part.split([' ', '<']).next().unwrap_or_default();
+        let body_end = part.find("\n};").map_or(part.len(), |i| i + 3);
+        if OMITS_NONE_FIELDS.contains(&name) {
+            out.push_str(&part[..body_end]);
+            out.push_str(&require_nullable_fields_in(&part[body_end..]));
+        } else {
+            out.push_str(&require_nullable_fields_in(part));
+        }
+    }
+    out
+}
+
+#[cfg(any(debug_assertions, test))]
+fn require_nullable_fields_in(ts: &str) -> String {
     let mut out = String::with_capacity(ts.len());
     let mut rest = ts;
     while let Some(i) = rest.find("?: ") {
@@ -1001,6 +1034,8 @@ fn start_engine(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     gst_plugins::log_h264_status(&app.config().identifier);
     set_crash_context(app);
     mumble_client_protocol::set_client_release(version::client_release());
+    // The data donation (issue #908) needs the numeric version: the API takes no `dev~…`.
+    engine.telemetry_start(version::PACKAGE);
 
     let info_engine = engine.clone();
     let diag_version = if portable::is_active() {
@@ -1532,6 +1567,19 @@ mod tests {
     #[test]
     fn export_typescript_bindings() {
         export_bindings(&specta_builder()).expect("bindings export failed");
+    }
+
+    #[test]
+    fn report_types_keep_their_optional_fields() {
+        let ts = "export type A = {\n\tx?: number | null,\n};\n\
+                  export type ShareReport = {\n\tfps?: number | null,\n};\n\
+                  export type B = { y?: string | null };\n";
+        assert_eq!(
+            require_nullable_fields(ts),
+            "export type A = {\n\tx: number | null,\n};\n\
+             export type ShareReport = {\n\tfps?: number | null,\n};\n\
+             export type B = { y: string | null };\n"
+        );
     }
 
     #[test]

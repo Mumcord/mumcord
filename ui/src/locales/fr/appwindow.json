@@ -134,5 +134,14 @@
       "restart": "Redémarrer",
       "later": "Plus tard"
     }
+  },
+  "helpImprove": {
+    "title": "Aider à améliorer Mumcord ?",
+    "description": "Nouveau dans cette version : tu peux partager quelques chiffres simples avec l’équipe Mumcord. Ils nous montrent quelles versions et quels systèmes prendre en charge et nous aident à trouver les problèmes audio et de connexion. Les deux restent désactivés tant que tu ne les actives pas.",
+    "askOnce": "Nous ne demandons cela qu’une fois. Tu peux le modifier à tout moment dans Paramètres → Confidentialité et connexions.",
+    "turnBothOn": "Tout activer",
+    "keepOff": "Les laisser désactivés",
+    "save": "Enregistrer le choix",
+    "failed": "Ça n’a pas marché. Réessaie."
   }
 }

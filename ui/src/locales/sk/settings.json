@@ -59,7 +59,8 @@
     "echoReference": "ozvena echo hudba reproduktory ostatné aplikácie systémový zvuk loopback",
     "recording": "nahrávať nahrávanie záznam hovor podcast uložiť zvuk súbor opus wav",
     "readAloud": "čítanie nahlas reč hlas prevod textu na reč čítačka obrazovky TTS text to speech",
-    "remoteControl": "diaľkové ovládanie príkazový riadok rpc skript Stream Deck"
+    "remoteControl": "diaľkové ovládanie príkazový riadok rpc skript Stream Deck",
+    "helpImprove": "telemetria štatistiky údaje o používaní analytika diagnostika hlásenia"
   },
   "search": {
     "label": "Hľadať v nastaveniach",
@@ -1486,7 +1487,11 @@
     "sharingGaming": "Ostatní vidia hru, ktorú hráš.",
     "sharingNone": "To, čo hráš a čo počúvaš, zostáva súkromné.",
     "change": "Zmeniť",
-    "changeLabel": "Zmeniť: {{topic}}"
+    "changeLabel": "Zmeniť: {{topic}}",
+    "telemetryOff": "Mumcord neodosiela hlásenia o inštalácii ani merania používania.",
+    "telemetryInstall": "Mumcord odosiela hlásenia o inštalácii a aktualizácii, ale nie merania používania.",
+    "telemetryMetrics": "Mumcord odosiela merania používania, ale nie hlásenia o inštalácii.",
+    "telemetryBoth": "Mumcord odosiela hlásenia o inštalácii a aktualizácii aj merania používania."
   },
   "hotkeys": {
     "global": "Globálne skratky",
@@ -1832,5 +1837,101 @@
     "missing": "Ešte nemáš aplikáciu? Stiahni si Mumcord do telefónu:",
     "getIt": "Stiahni si Mumcord do telefónu:",
     "storeLink": "{{store}}, otvorí sa v tvojom prehliadači"
+  },
+  "helpImprove": {
+    "title": "Pomôž zlepšiť Mumcord",
+    "info": "Dva druhy jednoduchých čísel, o ktoré sa môžeš podeliť s tímom Mumcord. Oba zostávajú vypnuté, kým ich nezapneš, a kedykoľvek ich môžeš znova vypnúť.",
+    "stateOff": "Oba sú vypnuté.",
+    "stateOn": "Oba sú zapnuté.",
+    "stateInstall": "Hlásenia o inštalácii a aktualizácii sú zapnuté.",
+    "stateMetrics": "Merania používania sú zapnuté.",
+    "intro": "Po ich zapnutí vidíme, ktoré verzie a systémy podporovať, a pomáhaš nám nájsť problémy so zvukom a pripojením. Neodosiela sa nič, čo by ťa identifikovalo.",
+    "install": "Hlásenia o inštalácii a aktualizácii",
+    "installHint": "Raz pri každej inštalácii alebo aktualizácii: verzia Mumcord, operačný systém, typ procesora, nová inštalácia alebo aktualizácia. Bez ID pre každú inštaláciu. Uchovávané 1 rok.",
+    "metrics": "Merania používania",
+    "metricsHint": "Kým Mumcord beží: systém (edícia alebo distribúcia operačného systému, model procesora a grafickej karty, zaokrúhlená pamäť RAM), oneskorenie hlasu, strata paketov, vyrovnávacia pamäť jittera, dĺžka pripojenia, opätovné pripojenia, kódy chýb, verzie mumpeer a mumbot, kvalita zdieľania obrazovky a kamery. Uchovávané 3 mesiace.",
+    "neverSent": "Nikdy sa neodosiela: mená, adresy serverov, chat, zvuk, obrázky ani video, odtlačky certifikátov ani nič o doplnkoch.",
+    "noSlowdown": "Odosielanie nikdy nespomaľuje Mumcord; ak je naša služba nedostupná, údaje sa zahodia.",
+    "showWhatsSent": "Zobraziť, čo sa odosiela"
+  },
+  "whatsSent": {
+    "title": "Čo Mumcord odosiela",
+    "intro": "To je všetko: v hláseniach nie je nič iné. Pamäť sa zaokrúhľuje na celé gigabajty.",
+    "failed": "Hlásenia sa nepodarilo načítať. Skús to neskôr.",
+    "installTitle": "Hlásenie o inštalácii a aktualizácii",
+    "installWhen": "Raz pri každej inštalácii alebo aktualizácii · uchovávané 1 rok",
+    "metricsTitle": "Meranie používania",
+    "metricsWhen": "Občas, kým Mumcord beží · uchovávané 3 mesiace",
+    "notCovered": "V tomto systéme sa neodosiela.",
+    "source": {
+      "pending": "Toto sú hodnoty hlásenia, ktoré sa odošle ako ďalšie.",
+      "example": "Príklad s hodnotami tohto počítača; žiadne takéto hlásenie nečaká na odoslanie.",
+      "last": "Toto sú hodnoty tvojho posledného pripojenia.",
+      "current": "Toto sú doterajšie hodnoty tvojho aktuálneho pripojenia."
+    },
+    "groups": {
+      "system": "Systém",
+      "voice": "Hlas",
+      "connection": "Pripojenie",
+      "screen": "Zdieľanie obrazovky",
+      "camera": "Kamera"
+    },
+    "fields": {
+      "appVersion": "Verzia Mumcord",
+      "os": "Operačný systém",
+      "osDistro": "Edícia alebo distribúcia",
+      "arch": "Typ procesora",
+      "kind": "Druh",
+      "cpu": "Rodina procesora",
+      "cpuModel": "Model procesora",
+      "ram": "Pamäť",
+      "gpu": "Rodina grafickej karty",
+      "gpuModel": "Model grafickej karty",
+      "transport": "Prenos hlasu",
+      "latency": "Latencia",
+      "totalLatency": "Celkové oneskorenie",
+      "packetLoss": "Strata paketov",
+      "jitterBuffer": "Vyrovnávacia pamäť jittera",
+      "sendBitrate": "Bitrate odosielania",
+      "serverLimit": "Limit bitrate servera",
+      "audioHealth": "Stav zvuku",
+      "audioIssue": "Problém so zvukom",
+      "dropouts": "Výpadky",
+      "lateFrames": "Oneskorené snímky",
+      "concealedFrames": "Zamaskované snímky",
+      "processingAvg": "Čas spracovania (priemer)",
+      "processingMax": "Čas spracovania (najdlhší)",
+      "realtimeAudio": "Zvuk v reálnom čase",
+      "duration": "Trvanie",
+      "reconnects": "Opätovné pripojenia",
+      "errorCodes": "Kódy chýb",
+      "mumpeer": "mumpeer servera",
+      "mumbot": "mumbot servera",
+      "codec": "Kodek",
+      "video": "Video",
+      "encoder": "Enkodér",
+      "droppedFrames": "Vynechané snímky"
+    },
+    "values": {
+      "install": "Nová inštalácia",
+      "update": "Aktualizácia z verzie {{version}}",
+      "yes": "Áno",
+      "no": "Nie",
+      "good": "Dobrý",
+      "medium": "Stredný",
+      "poor": "Slabý",
+      "hardware": "Hardvérový enkodér",
+      "software": "Softvérový enkodér"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}} %",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "seconds": "{{seconds}} s",
+      "video": "{{height}}p, {{fps}} fps"
+    }
   }
 }

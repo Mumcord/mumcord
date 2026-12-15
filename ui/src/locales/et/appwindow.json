@@ -131,5 +131,14 @@
       "restart": "Käivita uuesti",
       "later": "Hiljem"
     }
+  },
+  "helpImprove": {
+    "title": "Kas aitad Mumcordi paremaks teha?",
+    "description": "Uus selles versioonis: saad Mumcordi meeskonnaga jagada mõnda lihtsat numbrit. Need näitavad meile, milliseid versioone ja süsteeme peame toetama, ning aitavad leida heli- ja ühendusprobleeme. Mõlemad on väljas, kuni sa need sisse lülitad.",
+    "askOnce": "Küsime seda ainult üks kord. Saad seda igal ajal muuta jaotises Seaded → Privaatsus ja ühendused.",
+    "turnBothOn": "Lülita mõlemad sisse",
+    "keepOff": "Hoia need väljas",
+    "save": "Salvesta valik",
+    "failed": "See ei õnnestunud. Proovi uuesti."
   }
 }

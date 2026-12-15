@@ -396,6 +396,29 @@ pub(super) struct Own {
     /// Viewers are told the camera is paused (spec 05 FR-5.75); kept from the preview on, so a
     /// camera turned on while paused announces it right away.
     paused: bool,
+    /// The connection's usage report, which gets this camera's entry when it ends (issue #908);
+    /// set once the camera is on air.
+    telemetry: Option<crate::telemetry::ShareSink>,
+}
+
+/// The own camera on air on `server_id`, as the usage report preview shows it (issue #908).
+pub(crate) fn live_share_facts(
+    cameras: &ServerCameras,
+    server_id: ServerId,
+) -> Option<crate::telemetry::ShareFacts> {
+    lock(cameras)
+        .own
+        .as_ref()
+        .filter(|own| own.server_id == server_id && own.telemetry.is_some())
+        .map(|own| own.send.share_facts())
+}
+
+impl Drop for Own {
+    fn drop(&mut self) {
+        if let Some(sink) = &self.telemetry {
+            crate::telemetry::push_share(sink, &self.send.share_facts());
+        }
+    }
 }
 
 impl Own {
@@ -599,6 +622,7 @@ impl Engine {
                 send,
                 live: None,
                 paused: false,
+                telemetry: None,
             };
             let view = own.view();
             cameras.own = Some(own);
@@ -768,6 +792,7 @@ impl Engine {
                     own.live = Some(live);
                     own.state = next_state(own.state, Step::Ready).unwrap_or(CameraState::OnAir);
                     own.send.set_on_air(true);
+                    own.telemetry = self.telemetry_share_sink(server_id);
                     tracing::info!("camera on air");
                     crate::crash::set_context("camera", "on air");
                     (Ok(()), own.view(), own.on_message(server_id))

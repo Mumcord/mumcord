@@ -59,7 +59,8 @@
     "echoReference": "macalla ceol callairí aipeanna eile fuaim an chórais loopback",
     "recording": "taifead taifeadadh glao podchraoladh sábháil fuaim comhad opus wav",
     "readAloud": "léamh os ard caint guth téacs go caint léitheoir scáileáin TTS text to speech",
-    "remoteControl": "cianrialtú ordú líne rpc script Stream Deck"
+    "remoteControl": "cianrialtú ordú líne rpc script Stream Deck",
+    "helpImprove": "telemetry staitisticí sonraí úsáide anailís diagnóisic tuarascálacha"
   },
   "search": {
     "label": "Cuardaigh socruithe",
@@ -1499,7 +1500,11 @@
     "sharingGaming": "Feiceann daoine eile an cluiche a imríonn tú.",
     "sharingNone": "Fanann an méid a imríonn tú agus a n-éisteann tú leis príobháideach.",
     "change": "Athraigh",
-    "changeLabel": "Athraigh: {{topic}}"
+    "changeLabel": "Athraigh: {{topic}}",
+    "telemetryOff": "Ní sheolann Mumcord tuarascálacha suiteála ná tomhais úsáide.",
+    "telemetryInstall": "Seolann Mumcord tuarascálacha suiteála agus nuashonraithe, ach gan tomhais úsáide.",
+    "telemetryMetrics": "Seolann Mumcord tomhais úsáide, ach gan tuarascálacha suiteála.",
+    "telemetryBoth": "Seolann Mumcord tuarascálacha suiteála agus nuashonraithe agus tomhais úsáide."
   },
   "hotkeys": {
     "global": "Aicearraí domhanda",
@@ -1849,5 +1854,101 @@
     "missing": "Níl an aip agat fós? Faigh Mumcord ar do ghuthán:",
     "getIt": "Faigh Mumcord ar do ghuthán:",
     "storeLink": "{{store}}, osclaítear i do bhrabhsálaí é"
+  },
+  "helpImprove": {
+    "title": "Cabhraigh le Mumcord a fheabhsú",
+    "info": "Dhá chineál uimhreacha simplí is féidir leat a roinnt le foireann Mumcord. Tá an dá cheann as mura gcasann tú orthu iad, agus is féidir leat iad a chasadh as arís am ar bith.",
+    "stateOff": "Tá an dá cheann as.",
+    "stateOn": "Tá an dá cheann air.",
+    "stateInstall": "Tá tuarascálacha suiteála agus nuashonraithe air.",
+    "stateMetrics": "Tá tomhais úsáide air.",
+    "intro": "Má chasann tú orthu iad, feicimid cé na leaganacha agus córais atá le tacú leo agus cabhraíonn sé linn fadhbanna fuaime agus ceangail a aimsiú. Ní sheoltar aon rud a ainmníonn thú.",
+    "install": "Tuarascálacha suiteála agus nuashonraithe",
+    "installHint": "Uair amháin in aghaidh gach suiteála nó nuashonraithe: leagan Mumcord, córas oibriúcháin, cineál próiseálaí, suiteáil nua nó nuashonrú. Gan aon ID in aghaidh na suiteála. Coinnithe ar feadh 1 bhliain.",
+    "metrics": "Tomhais úsáide",
+    "metricsHint": "Agus Mumcord ag rith: córas (eagrán nó dáileadh an chórais oibriúcháin, samhail próiseálaí agus cárta grafaice, RAM cruinnithe), moill ghutha, caillteanas paicéad, maolán jitter, fad an cheangail, athcheangail, cóid earráide, leaganacha mumpeer agus mumbot, cáilíocht comhroinnte scáileáin agus ceamara. Coinnithe ar feadh 3 mhí.",
+    "neverSent": "Ní sheoltar choíche: ainmneacha, seoltaí freastalaí, comhrá, fuaim, pictiúir ná físeán, hashanna deimhnithe, ná aon rud faoi bhreiseáin.",
+    "noSlowdown": "Ní chuireann seoladh moill ar Mumcord riamh; mura féidir teacht ar ár seirbhís, scriostar na sonraí.",
+    "showWhatsSent": "Taispeáin an méid a sheoltar"
+  },
+  "whatsSent": {
+    "title": "An méid a sheolann Mumcord",
+    "intro": "Seo an t-iomlán: níl aon rud eile sna tuarascálacha. Cruinnítear an cuimhne go gigibheart iomlán.",
+    "failed": "Níorbh fhéidir na tuarascálacha a luchtú. Bain triail eile as ar ball.",
+    "installTitle": "Tuarascáil suiteála agus nuashonraithe",
+    "installWhen": "Uair amháin in aghaidh gach suiteála nó nuashonraithe · coinnithe ar feadh 1 bhliain",
+    "metricsTitle": "Tomhas úsáide",
+    "metricsWhen": "Anois is arís agus Mumcord ag rith · coinnithe ar feadh 3 mhí",
+    "notCovered": "Níor seoladh ar an gcóras seo.",
+    "source": {
+      "pending": "Seo luachanna na tuarascála a sheolfar ina dhiaidh seo.",
+      "example": "Sampla le luachanna an ríomhaire seo; níl aon tuarascáil den sórt sin ag fanacht le seoladh.",
+      "last": "Seo luachanna do cheangail dheireanaigh.",
+      "current": "Seo luachanna do cheangail reatha go dtí seo."
+    },
+    "groups": {
+      "system": "Córas",
+      "voice": "Guth",
+      "connection": "Ceangal",
+      "screen": "Comhroinnt scáileáin",
+      "camera": "Ceamara"
+    },
+    "fields": {
+      "appVersion": "Leagan Mumcord",
+      "os": "Córas oibriúcháin",
+      "osDistro": "Eagrán nó dáileadh",
+      "arch": "Cineál próiseálaí",
+      "kind": "Cineál",
+      "cpu": "Teaghlach próiseálaí",
+      "cpuModel": "Samhail próiseálaí",
+      "ram": "Cuimhne",
+      "gpu": "Teaghlach grafaice",
+      "gpuModel": "Samhail cárta grafaice",
+      "transport": "Iompar gutha",
+      "latency": "Moill",
+      "totalLatency": "Moill iomlán",
+      "packetLoss": "Caillteanas paicéad",
+      "jitterBuffer": "Maolán jitter",
+      "sendBitrate": "Ráta giotán seolta",
+      "serverLimit": "Teorainn ráta giotán an fhreastalaí",
+      "audioHealth": "Sláinte fuaime",
+      "audioIssue": "Fadhb fuaime",
+      "dropouts": "Titimeanna",
+      "lateFrames": "Frámaí déanacha",
+      "concealedFrames": "Frámaí cumhdaithe",
+      "processingAvg": "Am próiseála (meán)",
+      "processingMax": "Am próiseála (is faide)",
+      "realtimeAudio": "Fuaim fíor-ama",
+      "duration": "Fad",
+      "reconnects": "Athcheangail",
+      "errorCodes": "Cóid earráide",
+      "mumpeer": "mumpeer an fhreastalaí",
+      "mumbot": "mumbot an fhreastalaí",
+      "codec": "Códec",
+      "video": "Físeán",
+      "encoder": "Ionchódóir",
+      "droppedFrames": "Frámaí scoite"
+    },
+    "values": {
+      "install": "Suiteáil nua",
+      "update": "Nuashonrú ó {{version}}",
+      "yes": "Tá",
+      "no": "Níl",
+      "good": "Maith",
+      "medium": "Meánach",
+      "poor": "Bocht",
+      "hardware": "Ionchódóir crua-earraí",
+      "software": "Ionchódóir bogearraí"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}} %",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} u {{minutes}} nóim",
+      "minutes": "{{minutes}} nóim",
+      "seconds": "{{seconds}} s",
+      "video": "{{height}}p, {{fps}} fps"
+    }
   }
 }

@@ -38,7 +38,8 @@
     "features": "功能",
     "appearance": "外观",
     "startup": "启动与更新",
-    "summary": "全部完成"
+    "summary": "全部完成",
+    "helpImprove": "帮助改进"
   },
   "welcome": {
     "title": "语音聊天，感觉就像",
@@ -247,7 +248,8 @@
       "features": "挑选你的额外功能",
       "appearance": "选择你的外观",
       "startup": "启动 Mumcord",
-      "summary": "检查你的选择"
+      "summary": "检查你的选择",
+      "helpImprove": "帮助改进"
     },
     "hints": {
       "welcome": "嗨，我是 Aaron！我会带你完成设置。只需一分钟。",
@@ -261,7 +263,46 @@
       "features": "只开启你喜欢的额外功能。每张卡片都会说明谁能看到。",
       "appearance": "浅色、深色或跟随系统：在此选择你的外观。",
       "startup": "选择你登录电脑时 Mumcord 如何启动。",
-      "summary": "全部完成！在此检查你的选择；“编辑”可带你回到任意步骤。"
+      "summary": "全部完成！在此检查你的选择；“编辑”可带你回到任意步骤。",
+      "helpImprove": "由你决定：向团队分享几个简单的数字，或让两者保持关闭。"
     }
+  },
+  "helpImprove": {
+    "title": "帮助改进 Mumcord",
+    "subtitle": "Mumcord 由一个小团队开发。你的应用发来的几个简单数字，能让我们知道该继续支持哪些系统，以及语音或连接在哪里出了问题。选择权在你：两者默认关闭，开启后才会发送。",
+    "canShare": "你可以分享什么",
+    "installWhen": "安装或更新 Mumcord 时发送一次。",
+    "installItems": {
+      "version": "Mumcord 版本",
+      "system": "操作系统和处理器类型",
+      "kind": "全新安装，或是从哪个版本更新"
+    },
+    "installKept": "保存 1 年",
+    "noId": "没有每次安装的 ID",
+    "installWhy": "让我们知道该支持哪些版本和系统。",
+    "metricsWhen": "Mumcord 运行期间不定时发送。",
+    "metricsItems": {
+      "system": "系统：版本、操作系统版本或发行版、处理器、内存、显卡",
+      "voice": "语音延迟、丢包和抖动缓冲，均为数字",
+      "connections": "连接：时长、重新连接次数、错误代码、服务器的 mumpeer 和 mumbot 版本",
+      "shares": "屏幕共享和摄像头：编解码器、分辨率、帧率、编码器、丢弃帧"
+    },
+    "metricsKept": "保存 3 个月",
+    "hardware": "处理器和显卡型号、取整后的内存",
+    "metricsWhy": "帮助我们发现并修复音频和连接问题。",
+    "neverSent": "绝不发送",
+    "never": {
+      "names": "你或其他任何人的名字",
+      "servers": "服务器地址",
+      "chat": "聊天消息",
+      "media": "音频、图片或视频",
+      "certificates": "证书哈希（你的身份）",
+      "plugins": "任何与插件有关的内容"
+    },
+    "goodToKnow": "须知",
+    "noSlowdown": "发送数据绝不会拖慢 Mumcord。如果无法连接我们的服务，数据会直接丢弃。",
+    "changeLater": "你可以随时在 设置 → 隐私与连接 中更改。",
+    "turnOn": "开启并继续",
+    "continueWithout": "不开启，继续"
   }
 }

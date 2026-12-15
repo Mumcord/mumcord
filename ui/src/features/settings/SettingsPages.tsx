@@ -41,6 +41,7 @@ import { PositionalGroup } from "./sections/PositionalGroup";
 import { FileSharingSettings } from "../files/FileSharingSettings";
 import { ActivityHistoryCard } from "./sections/ActivityHistoryCard";
 import { ConnectionsCard } from "./sections/PrivacySection";
+import { HelpImproveCard } from "./sections/HelpImproveCard";
 import { PrivacySummaryCard } from "./sections/PrivacySummaryCard";
 import { PrivateMessagesGroup } from "./sections/PrivateMessagesGroup";
 import { CodecCard, HardwareCard, QualityDefaultsCard } from "./sections/ScreenSharingSection";
@@ -136,6 +137,7 @@ export function SettingsPageCards({
       return (
         <>
           <PrivacySummaryCard settings={settings} presetMatch={presetMatch} />
+          <HelpImproveCard {...props} />
           <FileSharingSettings {...props} />
           <ConnectionsCard {...props} />
           <ExternalContentCard {...props} />

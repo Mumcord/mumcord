@@ -59,7 +59,8 @@
     "echoReference": "ozvěna echo hudba reproduktory ostatní aplikace systémový zvuk loopback",
     "recording": "nahrávat nahrávání záznam hovor podcast uložit zvuk soubor opus wav",
     "readAloud": "čtení nahlas řeč hlas převod textu na řeč odečítač obrazovky TTS text to speech",
-    "remoteControl": "dálkové ovládání příkazový řádek rpc skript Stream Deck"
+    "remoteControl": "dálkové ovládání příkazový řádek rpc skript Stream Deck",
+    "helpImprove": "telemetrie statistiky data o používání analytika diagnostika hlášení měření"
   },
   "search": {
     "label": "Hledat v nastavení",
@@ -1486,7 +1487,11 @@
     "sharingGaming": "Ostatní vidí hru, kterou hraješ.",
     "sharingNone": "To, co hraješ a posloucháš, zůstává soukromé.",
     "change": "Změnit",
-    "changeLabel": "Změnit: {{topic}}"
+    "changeLabel": "Změnit: {{topic}}",
+    "telemetryOff": "Mumcord neodesílá hlášení o instalaci ani měření používání.",
+    "telemetryInstall": "Mumcord odesílá hlášení o instalaci a aktualizaci, ale ne měření používání.",
+    "telemetryMetrics": "Mumcord odesílá měření používání, ale ne hlášení o instalaci.",
+    "telemetryBoth": "Mumcord odesílá hlášení o instalaci a aktualizaci i měření používání."
   },
   "hotkeys": {
     "global": "Globální zkratky",
@@ -1832,5 +1837,101 @@
     "missing": "Ještě nemáš aplikaci? Stáhni si Mumcord do telefonu:",
     "getIt": "Stáhni si Mumcord do telefonu:",
     "storeLink": "{{store}}, otevře se v tvém prohlížeči"
+  },
+  "helpImprove": {
+    "title": "Pomoz vylepšit Mumcord",
+    "info": "Dva druhy jednoduchých čísel, která můžeš sdílet s týmem Mumcordu. Obojí je vypnuté, dokud to nezapneš, a kdykoli to můžeš zase vypnout.",
+    "stateOff": "Obojí je vypnuté.",
+    "stateOn": "Obojí je zapnuté.",
+    "stateInstall": "Hlášení o instalaci a aktualizaci jsou zapnutá.",
+    "stateMetrics": "Měření používání je zapnuté.",
+    "intro": "Když to zapneš, uvidíme, které verze a systémy máme podporovat, a snáze najdeme problémy se zvukem a připojením. Neodesílá se nic, co by tě identifikovalo.",
+    "install": "Hlášení o instalaci a aktualizaci",
+    "installHint": "Jednou při instalaci nebo aktualizaci: verze Mumcordu, operační systém, typ procesoru, nová instalace nebo aktualizace. Žádné ID instalace. Uchováváme 1 rok.",
+    "metrics": "Měření používání",
+    "metricsHint": "Za běhu Mumcordu: systém (edice nebo distribuce operačního systému, model procesoru a grafické karty, zaokrouhlená RAM), zpoždění hlasu, ztráta paketů, vyrovnávací paměť jitteru, délka připojení, opakovaná připojení, kódy chyb, verze mumpeer a mumbot, kvalita sdílení obrazovky a kamery. Uchováváme 3 měsíce.",
+    "neverSent": "Nikdy se neodesílá: jména, adresy serverů, chat, zvuk, obrázky ani video, otisky certifikátů ani nic o pluginech.",
+    "noSlowdown": "Odesílání Mumcord nikdy nezpomaluje; pokud naše služba není dostupná, data se zahodí.",
+    "showWhatsSent": "Zobrazit, co se odesílá"
+  },
+  "whatsSent": {
+    "title": "Co Mumcord odesílá",
+    "intro": "To je všechno: v hlášeních nic dalšího není. Paměť se zaokrouhluje na celé gigabajty.",
+    "failed": "Hlášení se nepodařilo načíst. Zkus to prosím později.",
+    "installTitle": "Hlášení o instalaci a aktualizaci",
+    "installWhen": "Jednou při instalaci nebo aktualizaci · uchováváme 1 rok",
+    "metricsTitle": "Měření používání",
+    "metricsWhen": "Čas od času za běhu Mumcordu · uchováváme 3 měsíce",
+    "notCovered": "V tomto systému se neodesílá.",
+    "source": {
+      "pending": "Toto jsou hodnoty hlášení, které se odešle příště.",
+      "example": "Příklad s hodnotami tohoto počítače; žádné takové hlášení na odeslání nečeká.",
+      "last": "Toto jsou hodnoty tvého posledního připojení.",
+      "current": "Toto jsou dosavadní hodnoty tvého aktuálního připojení."
+    },
+    "groups": {
+      "system": "Systém",
+      "voice": "Hlas",
+      "connection": "Připojení",
+      "screen": "Sdílení obrazovky",
+      "camera": "Kamera"
+    },
+    "fields": {
+      "appVersion": "Verze Mumcordu",
+      "os": "Operační systém",
+      "osDistro": "Edice nebo distribuce",
+      "arch": "Typ procesoru",
+      "kind": "Druh",
+      "cpu": "Řada procesoru",
+      "cpuModel": "Model procesoru",
+      "ram": "Paměť",
+      "gpu": "Řada grafiky",
+      "gpuModel": "Model grafické karty",
+      "transport": "Přenos hlasu",
+      "latency": "Odezva",
+      "totalLatency": "Celkové zpoždění",
+      "packetLoss": "Ztráta paketů",
+      "jitterBuffer": "Vyrovnávací paměť jitteru",
+      "sendBitrate": "Odesílací datový tok",
+      "serverLimit": "Limit datového toku serveru",
+      "audioHealth": "Stav zvuku",
+      "audioIssue": "Problém se zvukem",
+      "dropouts": "Výpadky",
+      "lateFrames": "Zpožděné snímky",
+      "concealedFrames": "Zakryté snímky",
+      "processingAvg": "Doba zpracování (průměr)",
+      "processingMax": "Doba zpracování (nejdelší)",
+      "realtimeAudio": "Zvuk v reálném čase",
+      "duration": "Doba",
+      "reconnects": "Opakovaná připojení",
+      "errorCodes": "Kódy chyb",
+      "mumpeer": "mumpeer serveru",
+      "mumbot": "mumbot serveru",
+      "codec": "Kodek",
+      "video": "Video",
+      "encoder": "Kodér",
+      "droppedFrames": "Zahozené snímky"
+    },
+    "values": {
+      "install": "Nová instalace",
+      "update": "Aktualizace z verze {{version}}",
+      "yes": "Ano",
+      "no": "Ne",
+      "good": "Dobrá",
+      "medium": "Střední",
+      "poor": "Špatná",
+      "hardware": "Hardwarový kodér",
+      "software": "Softwarový kodér"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}} %",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "seconds": "{{seconds}} s",
+      "video": "{{height}}p, {{fps}} fps"
+    }
   }
 }

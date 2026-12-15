@@ -59,7 +59,8 @@
     "echoReference": "echo muziek luidsprekers speakers andere apps systeemgeluid loopback",
     "recording": "opnemen opname gesprek call podcast opslaan audio bestand opus wav",
     "readAloud": "voorlezen spraak stem tekst-naar-spraak schermlezer TTS text to speech",
-    "remoteControl": "afstandsbediening op afstand opdrachtregel rpc script Stream Deck"
+    "remoteControl": "afstandsbediening op afstand opdrachtregel rpc script Stream Deck",
+    "helpImprove": "telemetrie statistieken gebruiksgegevens analyse diagnostiek rapporten"
   },
   "search": {
     "label": "Instellingen zoeken",
@@ -1460,7 +1461,11 @@
     "sharingGaming": "Anderen zien welke game je speelt.",
     "sharingNone": "Wat je speelt en waar je naar luistert blijft privé.",
     "change": "Wijzigen",
-    "changeLabel": "Wijzigen: {{topic}}"
+    "changeLabel": "Wijzigen: {{topic}}",
+    "telemetryOff": "Mumcord stuurt geen installatierapporten of gebruiksmetingen.",
+    "telemetryInstall": "Mumcord stuurt installatie- en updaterapporten, maar geen gebruiksmetingen.",
+    "telemetryMetrics": "Mumcord stuurt gebruiksmetingen, maar geen installatierapporten.",
+    "telemetryBoth": "Mumcord stuurt installatie- en updaterapporten en gebruiksmetingen."
   },
   "hotkeys": {
     "global": "Globale sneltoetsen",
@@ -1798,5 +1803,101 @@
     "missing": "Heb je de app nog niet? Haal Mumcord op je telefoon:",
     "getIt": "Haal Mumcord op je telefoon:",
     "storeLink": "{{store}}, opent in je browser"
+  },
+  "helpImprove": {
+    "title": "Help Mumcord verbeteren",
+    "info": "Twee soorten eenvoudige cijfers die je met het Mumcord-team kunt delen. Beide staan uit totdat je ze aanzet, en je kunt ze op elk moment weer uitzetten.",
+    "stateOff": "Beide staan uit.",
+    "stateOn": "Beide staan aan.",
+    "stateInstall": "Installatie- en updaterapporten staan aan.",
+    "stateMetrics": "Gebruiksmetingen staan aan.",
+    "intro": "Als je ze aanzet, zien wij welke versies en systemen we moeten ondersteunen en kunnen we audio- en verbindingsproblemen opsporen. Er wordt niets verstuurd waarmee je te herkennen bent.",
+    "install": "Installatie- en updaterapporten",
+    "installHint": "Eén keer per installatie of update: Mumcord-versie, besturingssysteem, processortype, nieuwe installatie of update. Geen ID per installatie. 1 jaar bewaard.",
+    "metrics": "Gebruiksmetingen",
+    "metricsHint": "Terwijl Mumcord draait: systeem (editie of distributie van het besturingssysteem, model van processor en videokaart, afgerond RAM), spraakvertraging, pakketverlies, jitterbuffer, verbindingsduur, opnieuw verbinden, foutcodes, mumpeer- en mumbot-versies, kwaliteit van scherm delen en camera. 3 maanden bewaard.",
+    "neverSent": "Wordt nooit verstuurd: namen, serveradressen, chat, audio, afbeeldingen of video, certificaathashes of iets over plug-ins.",
+    "noSlowdown": "Versturen maakt Mumcord nooit trager; als onze dienst niet bereikbaar is, worden de gegevens weggegooid.",
+    "showWhatsSent": "Toon wat er wordt verstuurd"
+  },
+  "whatsSent": {
+    "title": "Wat Mumcord verstuurt",
+    "intro": "Dit is alles: er staat niets anders in de rapporten. Geheugen wordt afgerond op hele gigabytes.",
+    "failed": "De rapporten konden niet worden geladen. Probeer het later opnieuw.",
+    "installTitle": "Installatie- en updaterapport",
+    "installWhen": "Eén keer per installatie of update · 1 jaar bewaard",
+    "metricsTitle": "Gebruiksmeting",
+    "metricsWhen": "Af en toe terwijl Mumcord draait · 3 maanden bewaard",
+    "notCovered": "Wordt op dit systeem niet verstuurd.",
+    "source": {
+      "pending": "Dit zijn de waarden van het rapport dat als volgende wordt verstuurd.",
+      "example": "Voorbeeld met de waarden van deze computer; er wacht geen zo'n rapport om te worden verstuurd.",
+      "last": "Dit zijn de waarden van je laatste verbinding.",
+      "current": "Dit zijn de waarden van je huidige verbinding tot nu toe."
+    },
+    "groups": {
+      "system": "Systeem",
+      "voice": "Spraak",
+      "connection": "Verbinding",
+      "screen": "Scherm delen",
+      "camera": "Camera"
+    },
+    "fields": {
+      "appVersion": "Mumcord-versie",
+      "os": "Besturingssysteem",
+      "osDistro": "Editie of distributie",
+      "arch": "Processortype",
+      "kind": "Soort",
+      "cpu": "Processorfamilie",
+      "cpuModel": "Processormodel",
+      "ram": "Geheugen",
+      "gpu": "Grafische familie",
+      "gpuModel": "Videokaartmodel",
+      "transport": "Spraaktransport",
+      "latency": "Latentie",
+      "totalLatency": "Totale vertraging",
+      "packetLoss": "Pakketverlies",
+      "jitterBuffer": "Jitterbuffer",
+      "sendBitrate": "Verzendbitrate",
+      "serverLimit": "Bitratelimiet van de server",
+      "audioHealth": "Audiostatus",
+      "audioIssue": "Audioprobleem",
+      "dropouts": "Onderbrekingen",
+      "lateFrames": "Te late frames",
+      "concealedFrames": "Verborgen frames",
+      "processingAvg": "Verwerkingstijd (gemiddeld)",
+      "processingMax": "Verwerkingstijd (langste)",
+      "realtimeAudio": "Realtime audio",
+      "duration": "Duur",
+      "reconnects": "Opnieuw verbinden",
+      "errorCodes": "Foutcodes",
+      "mumpeer": "Server-mumpeer",
+      "mumbot": "Server-mumbot",
+      "codec": "Codec",
+      "video": "Video",
+      "encoder": "Encoder",
+      "droppedFrames": "Gedropte frames"
+    },
+    "values": {
+      "install": "Nieuwe installatie",
+      "update": "Update vanaf {{version}}",
+      "yes": "Ja",
+      "no": "Nee",
+      "good": "Goed",
+      "medium": "Gemiddeld",
+      "poor": "Slecht",
+      "hardware": "Hardware-encoder",
+      "software": "Software-encoder"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}}%",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} u {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "seconds": "{{seconds}} s",
+      "video": "{{height}}p, {{fps}} fps"
+    }
   }
 }

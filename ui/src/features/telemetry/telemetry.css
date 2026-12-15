@@ -1,0 +1,242 @@
+/* "Help improve Mumcord" (#908): the "What Mumcord sends" dialog and the parts the setup step,
+   the settings card and the one-time question share. */
+
+.whats-sent {
+  width: min(52rem, calc(100vw - 2 * var(--space-4)));
+  max-height: calc(100vh - 2 * var(--space-4));
+  overflow: auto;
+}
+
+.whats-sent__intro {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.whats-sent__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.whats-sent__head h3 {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.whats-sent__head span,
+.whats-sent__source {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.whats-sent__source {
+  margin: var(--space-1) 0 0;
+}
+
+.whats-sent__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--space-2);
+}
+
+.whats-sent__box {
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-chat);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+  line-height: 1.55;
+}
+
+.whats-sent__group + .whats-sent__group {
+  margin-top: var(--space-2);
+}
+
+.whats-sent__group-title {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.whats-sent__rows {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0 var(--space-4);
+  margin: 0;
+}
+
+.whats-sent__group .whats-sent__rows {
+  padding-left: var(--space-3);
+}
+
+.whats-sent__row {
+  display: contents;
+}
+
+.whats-sent__row dt {
+  color: var(--color-text-secondary);
+}
+
+.whats-sent__row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.whats-sent__never {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* The lists and chips of the setup step. */
+.help-improve__list {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.help-improve__list li {
+  display: flex;
+  gap: var(--space-2);
+  padding: 2px 0;
+}
+
+.help-improve__list li::before {
+  content: "";
+  flex: none;
+  width: 0.35rem;
+  height: 0.35rem;
+  margin-top: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+}
+
+.help-improve__list--never li::before {
+  /* "×" is in every UI font; "✕" is missing from some and shows as a box. */
+  content: "×";
+  width: auto;
+  height: auto;
+  margin: 0;
+  background: none;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+}
+
+.help-improve__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help-improve__chips li {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.help-improve__why {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.help-improve__show {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.help-improve__show--wide {
+  width: 100%;
+  margin-top: var(--space-4);
+}
+
+/* The settings card: intro, the two switches side by side, and the footer. */
+.help-improve__intro {
+  margin: 0 0 var(--space-3);
+}
+
+.help-improve__switches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-3) var(--space-5);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.help-improve__switches .settings-switch {
+  align-items: flex-start;
+}
+
+/* Side by side, the second switch needs no separator line of its own. */
+.settings-group .help-improve__switches .settings-switch + .settings-switch {
+  border-top: 0;
+}
+
+.help-improve__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.help-improve__footer .settings-hint {
+  flex: 1 1 20rem;
+  margin: 0;
+}
+
+.help-improve__footer button {
+  white-space: nowrap;
+}
+
+/* The one-time question: wider than the other first-start questions, for the two switches. */
+.help-improve-prompt {
+  width: min(38rem, calc(100vw - 2 * var(--space-4)));
+}
+
+.help-improve-prompt__switches {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.help-improve-prompt__switches .settings-switch + .settings-switch {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.help-improve-prompt__note {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.help-improve-prompt .app-dialog__actions {
+  flex-wrap: wrap;
+}
+
+.help-improve-prompt__show {
+  margin-right: auto;
+}

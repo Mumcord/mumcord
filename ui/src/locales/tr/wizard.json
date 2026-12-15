@@ -38,7 +38,8 @@
     "features": "Özellikler",
     "appearance": "Görünüm",
     "startup": "Başlangıç ve güncellemeler",
-    "summary": "Her şey hazır"
+    "summary": "Her şey hazır",
+    "helpImprove": "Yardım et"
   },
   "welcome": {
     "title": "Kendi yerin gibi hissettiren",
@@ -247,7 +248,8 @@
       "features": "Eklerini seç",
       "appearance": "Görünümünü seç",
       "startup": "Mumcord'u başlatma",
-      "summary": "Seçimlerini kontrol et"
+      "summary": "Seçimlerini kontrol et",
+      "helpImprove": "Yardım et"
     },
     "hints": {
       "welcome": "Merhaba, ben Aaron! Kurulumda sana eşlik edeceğim. Yalnızca bir dakika sürer.",
@@ -261,7 +263,46 @@
       "features": "Yalnızca sevdiğin ek özellikleri aç. Her kart onu kimin görebileceğini söyler.",
       "appearance": "Açık, koyu ya da sistemin gibi: görünümünü burada seç.",
       "startup": "Bilgisayarında oturum açtığında Mumcord'un nasıl başlayacağını seç.",
-      "summary": "Her şey hazır! Seçimlerini burada kontrol et; Düzenle seni herhangi bir adıma geri götürür."
+      "summary": "Her şey hazır! Seçimlerini burada kontrol et; Düzenle seni herhangi bir adıma geri götürür.",
+      "helpImprove": "Seçim senin: ekiple birkaç sade sayı paylaş ya da ikisini de kapalı bırak."
     }
+  },
+  "helpImprove": {
+    "title": "Mumcord'u geliştirmeye yardım et",
+    "subtitle": "Mumcord küçük bir ekip tarafından yapılıyor. Uygulamandan gelen birkaç sade sayı, hangi sistemleri desteklemeye devam edeceğimizi ve sesin ya da bağlantıların nerede aksadığını gösterir. Seçim senin: ikisi de sen açmadıkça kapalı kalır.",
+    "canShare": "Neleri paylaşabilirsin",
+    "installWhen": "Mumcord'u yüklediğinde veya güncellediğinde bir kez gönderilir.",
+    "installItems": {
+      "version": "Mumcord sürümü",
+      "system": "İşletim sistemi ve işlemci türü",
+      "kind": "Yeni yükleme veya hangi sürümden güncelleme"
+    },
+    "installKept": "1 yıl saklanır",
+    "noId": "Yükleme başına kimlik yok",
+    "installWhy": "Hangi sürümleri ve sistemleri desteklememiz gerektiğini gösterir.",
+    "metricsWhen": "Mumcord çalışırken ara sıra gönderilir.",
+    "metricsItems": {
+      "system": "Sistem: sürüm, işletim sistemi sürümü veya dağıtımı, işlemci, RAM, ekran kartı",
+      "voice": "Ses gecikmesi, paket kaybı ve titreşim arabelleği, sayı olarak",
+      "connections": "Bağlantılar: süre, yeniden bağlanmalar, hata kodları, sunucunun mumpeer ve mumbot sürümleri",
+      "shares": "Ekran paylaşımı ve kameralar: kodek, çözünürlük, kare hızı, kodlayıcı, atlanan kareler"
+    },
+    "metricsKept": "3 ay saklanır",
+    "hardware": "İşlemci ve ekran kartı modeli, yuvarlanmış RAM",
+    "metricsWhy": "Ses ve bağlantı sorunlarını bulup düzeltmemize yardımcı olur.",
+    "neverSent": "Asla gönderilmez",
+    "never": {
+      "names": "Senin veya başkasının adı",
+      "servers": "Sunucu adresleri",
+      "chat": "Sohbet mesajları",
+      "media": "Ses, resim veya video",
+      "certificates": "Sertifika özetleri (kimliğin)",
+      "plugins": "Eklentilerle ilgili hiçbir şey"
+    },
+    "goodToKnow": "Bilmen gerekenler",
+    "noSlowdown": "Göndermek Mumcord'u asla yavaşlatmaz. Hizmetimize ulaşılamazsa veriler basitçe atılır.",
+    "changeLater": "Bunu istediğin zaman Ayarlar → Gizlilik ve bağlantılar bölümünden değiştirebilirsin.",
+    "turnOn": "Aç ve devam et",
+    "continueWithout": "Onsuz devam et"
   }
 }

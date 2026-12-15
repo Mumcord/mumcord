@@ -59,7 +59,8 @@
     "echoReference": "visszhang zene hangszóró más alkalmazások rendszerhang loopback",
     "recording": "felvétel rögzítés hívás podcast mentés hang fájl opus wav",
     "readAloud": "felolvasás beszéd hang szövegfelolvasás képernyőolvasó TTS text to speech",
-    "remoteControl": "távirányítás távvezérlés parancssor rpc szkript Stream Deck"
+    "remoteControl": "távirányítás távvezérlés parancssor rpc szkript Stream Deck",
+    "helpImprove": "telemetria statisztika használati adatok analitika diagnosztika jelentések"
   },
   "search": {
     "label": "Beállítások keresése",
@@ -1460,7 +1461,11 @@
     "sharingGaming": "Mások látják, melyik játékkal játszol.",
     "sharingNone": "Az, amit játszol és hallgatsz, privát marad.",
     "change": "Módosítás",
-    "changeLabel": "Módosítás: {{topic}}"
+    "changeLabel": "Módosítás: {{topic}}",
+    "telemetryOff": "A Mumcord nem küld telepítési jelentéseket vagy használati méréseket.",
+    "telemetryInstall": "A Mumcord telepítési és frissítési jelentéseket küld, de használati méréseket nem.",
+    "telemetryMetrics": "A Mumcord használati méréseket küld, de telepítési jelentéseket nem.",
+    "telemetryBoth": "A Mumcord telepítési és frissítési jelentéseket, valamint használati méréseket küld."
   },
   "hotkeys": {
     "global": "Globális gyorsbillentyűk",
@@ -1798,5 +1803,101 @@
     "missing": "Még nincs meg az alkalmazás? Töltsd le a Mumcordot a telefonodra:",
     "getIt": "Töltsd le a Mumcordot a telefonodra:",
     "storeLink": "{{store}}, a böngésződben nyílik meg"
+  },
+  "helpImprove": {
+    "title": "Segíts jobbá tenni a Mumcordot",
+    "info": "Kétféle egyszerű szám, amelyet megoszthatsz a Mumcord csapatával. Mindkettő ki van kapcsolva, amíg be nem kapcsolod, és bármikor újra kikapcsolhatod őket.",
+    "stateOff": "Mindkettő ki van kapcsolva.",
+    "stateOn": "Mindkettő be van kapcsolva.",
+    "stateInstall": "A telepítési és frissítési jelentések be vannak kapcsolva.",
+    "stateMetrics": "A használati mérések be vannak kapcsolva.",
+    "intro": "Ha bekapcsolod őket, látjuk, mely verziókat és rendszereket kell támogatnunk, és könnyebben megtaláljuk a hang- és kapcsolódási hibákat. Semmi olyat nem küldünk el, ami téged megnevez.",
+    "install": "Telepítési és frissítési jelentések",
+    "installHint": "Telepítésenként vagy frissítésenként egyszer: Mumcord-verzió, operációs rendszer, processzortípus, új telepítés vagy frissítés. Nincs telepítésenkénti azonosító. 1 évig őrizzük.",
+    "metrics": "Használati mérések",
+    "metricsHint": "Amíg a Mumcord fut: rendszer (az operációs rendszer kiadása vagy disztribúciója, a processzor és a videokártya modellje, kerekített RAM), hangkésleltetés, csomagvesztés, jitterpuffer, a kapcsolat hossza, újracsatlakozások, hibakódok, a mumpeer és a mumbot verziói, a képernyőmegosztás és a kamera minősége. 3 hónapig őrizzük.",
+    "neverSent": "Soha nem küldjük: neveket, szervercímeket, csevegést, hangot, képeket vagy videót, tanúsítványok ujjlenyomatát, és semmit a bővítményekről.",
+    "noSlowdown": "A küldés soha nem lassítja a Mumcordot; ha a szolgáltatásunk nem érhető el, az adatok elvesznek.",
+    "showWhatsSent": "Mutasd, mit küld"
+  },
+  "whatsSent": {
+    "title": "Mit küld a Mumcord",
+    "intro": "Ez az összes: a jelentésekben semmi más nincs. A memória egész gigabájtra van kerekítve.",
+    "failed": "A jelentéseket nem sikerült betölteni. Próbáld újra később.",
+    "installTitle": "Telepítési és frissítési jelentés",
+    "installWhen": "Telepítésenként vagy frissítésenként egyszer · 1 évig őrizzük",
+    "metricsTitle": "Használati mérés",
+    "metricsWhen": "Időnként, amíg a Mumcord fut · 3 hónapig őrizzük",
+    "notCovered": "Ezen a rendszeren nem kerül elküldésre.",
+    "source": {
+      "pending": "Ezek a következőként elküldendő jelentés értékei.",
+      "example": "Példa ennek a számítógépnek az értékeivel; ilyen jelentés nem vár elküldésre.",
+      "last": "Ezek az utolsó kapcsolatod értékei.",
+      "current": "Ezek az aktuális kapcsolatod eddigi értékei."
+    },
+    "groups": {
+      "system": "Rendszer",
+      "voice": "Hang",
+      "connection": "Kapcsolat",
+      "screen": "Képernyőmegosztás",
+      "camera": "Kamera"
+    },
+    "fields": {
+      "appVersion": "Mumcord-verzió",
+      "os": "Operációs rendszer",
+      "osDistro": "Kiadás vagy disztribúció",
+      "arch": "Processzortípus",
+      "kind": "Fajta",
+      "cpu": "Processzorcsalád",
+      "cpuModel": "Processzormodell",
+      "ram": "Memória",
+      "gpu": "Grafikai család",
+      "gpuModel": "Videokártya-modell",
+      "transport": "Hangátvitel",
+      "latency": "Késleltetés",
+      "totalLatency": "Teljes késleltetés",
+      "packetLoss": "Csomagvesztés",
+      "jitterBuffer": "Jitterpuffer",
+      "sendBitrate": "Küldési bitráta",
+      "serverLimit": "A szerver bitrátakorlátja",
+      "audioHealth": "Hang állapota",
+      "audioIssue": "Hangprobléma",
+      "dropouts": "Kimaradások",
+      "lateFrames": "Késői keretek",
+      "concealedFrames": "Elfedett keretek",
+      "processingAvg": "Feldolgozási idő (átlag)",
+      "processingMax": "Feldolgozási idő (leghosszabb)",
+      "realtimeAudio": "Valós idejű hang",
+      "duration": "Időtartam",
+      "reconnects": "Újracsatlakozások",
+      "errorCodes": "Hibakódok",
+      "mumpeer": "A szerver mumpeerje",
+      "mumbot": "A szerver mumbotja",
+      "codec": "Kodek",
+      "video": "Videó",
+      "encoder": "Kódoló",
+      "droppedFrames": "Eldobott keretek"
+    },
+    "values": {
+      "install": "Új telepítés",
+      "update": "Frissítés a(z) {{version}} verzióról",
+      "yes": "Igen",
+      "no": "Nem",
+      "good": "Jó",
+      "medium": "Közepes",
+      "poor": "Gyenge",
+      "hardware": "Hardveres kódoló",
+      "software": "Szoftveres kódoló"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}} %",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} ó {{minutes}} p",
+      "minutes": "{{minutes}} p",
+      "seconds": "{{seconds}} mp",
+      "video": "{{height}}p, {{fps}} fps"
+    }
   }
 }

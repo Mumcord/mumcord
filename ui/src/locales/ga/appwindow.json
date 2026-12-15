@@ -140,5 +140,14 @@
       "restart": "Atosaigh",
       "later": "Níos déanaí"
     }
+  },
+  "helpImprove": {
+    "title": "Cabhrú le Mumcord a fheabhsú?",
+    "description": "Nua sa leagan seo: is féidir leat cúpla uimhir shimplí a roinnt le foireann Mumcord. Léiríonn siad dúinn cé na leaganacha agus córais atá le tacú leo agus cabhraíonn siad linn fadhbanna fuaime agus ceangail a aimsiú. Tá an dá cheann as mura gcasann tú orthu iad.",
+    "askOnce": "Ní fhiafraímid de seo ach uair amháin. Is féidir leat é a athrú am ar bith in Socruithe → Príobháideachas agus ceangail.",
+    "turnBothOn": "Cas an dá cheann air",
+    "keepOff": "Fág as iad",
+    "save": "Sábháil an rogha",
+    "failed": "Níor oibrigh sé sin. Bain triail eile as."
   }
 }

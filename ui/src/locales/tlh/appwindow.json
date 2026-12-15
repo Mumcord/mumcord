@@ -128,5 +128,14 @@
       "restart": "yItaghqa'",
       "later": "tugh"
     }
+  },
+  "helpImprove": {
+    "title": "Mumcord DaQaHlaH'a'?",
+    "description": "ghunmeH De' vam chu': Mumcord ghom mI'mey mach DaQaHlaH. ghunmeH De' pat ghun je Sovlu' 'ej wab rarghach je Qagh tu'lu'. cha'logh chu'Ha' reH, chu'chugh neH chu'lu'.",
+    "askOnce": "wa'logh neH jaS. SeHlaw → pegh & rarghachmey, Dachu'laH reH.",
+    "turnBothOn": "cha'logh yIchu'",
+    "keepOff": "chu'Ha' yIlan",
+    "save": "SuvwI' yIpol",
+    "failed": "Qapbe'. yInIDqa'."
   }
 }

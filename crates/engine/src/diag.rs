@@ -183,7 +183,7 @@ pub fn os_description() -> String {
 
 /// The kernel release, where asking costs nothing: FreeBSD's `kern.osrelease`.
 #[cfg(target_os = "freebsd")]
-fn os_release() -> Option<String> {
+pub(crate) fn os_release() -> Option<String> {
     let mut value = [0 as libc::c_char; 256];
     let mut size = value.len();
     // SAFETY: `value` and `size` match what the syscall writes, as `sysctlbyname` documents.

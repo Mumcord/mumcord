@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getApi } from "../../api";
+import { useFirstStartPrompt } from "./firstStartPrompts";
 import "./app.css";
 
 /**
@@ -45,6 +46,7 @@ const engineApi: UpdateCheckPromptApi = {
 export function UpdateCheckPrompt({ api = engineApi }: { api?: UpdateCheckPromptApi }) {
   const { t } = useTranslation("appwindow");
   const [open, setOpen] = useState(false);
+  const [checked, setChecked] = useState(false);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const titleId = useId();
@@ -56,9 +58,12 @@ export function UpdateCheckPrompt({ api = engineApi }: { api?: UpdateCheckPrompt
     let active = true;
     api.pending().then(
       (pending) => {
-        if (active) setOpen(pending);
+        if (!active) return;
+        setOpen(pending);
+        setChecked(true);
       },
       (error: unknown) => {
+        if (active) setChecked(true);
         console.error("Reading the update check question failed", error);
       },
     );
@@ -66,6 +71,8 @@ export function UpdateCheckPrompt({ api = engineApi }: { api?: UpdateCheckPrompt
       active = false;
     };
   }, [api]);
+
+  useFirstStartPrompt("updateCheck", !checked ? "checking" : open ? "open" : "closed");
 
   useEffect(() => {
     const dialog = ref.current;

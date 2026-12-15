@@ -4,7 +4,7 @@ Mumcord is a desktop voice chat client for Mumble servers. This policy describes
 
 ## In short
 
-- Mumcord sends **no telemetry, no analytics and no crash reports**. There is no Mumcord account and no Mumcord server.
+- Mumcord sends **no telemetry and no analytics unless you switch them on**. The optional data donation ("Help improve Mumcord", both switches off by default) and crash reports you upload yourself are the only things that go to a Mumcord server; see below. There is no Mumcord account.
 - Mumcord connects only to the Mumble servers you add, to web addresses that appear in chat (for previews and images, which you can switch off), and to other Mumcord users through the Mumble server you are both on – or, only if you allow it, directly or through a relay that the server's community runs.
 - Everything Mumcord stores stays on your computer.
 
@@ -132,6 +132,23 @@ When Mumcord closes unexpectedly, it saves a short report on your computer (in t
 - **System details:** a report also lists your operating system and its version, the kernel, the desktop and its version, the processor and its instruction sets, the graphics card with its driver, the amount of memory and your screen resolutions. None of this names you, but together these details are an exact **fingerprint of your computer**. The upload confirmation lists them before anything is sent.
 - **Your home folder** is shortened to `~` in every report, so your user name does not appear in paths.
 - **Nothing is sent automatically.** A report leaves your computer only when you copy it, export it or, once available, upload it yourself with the _Upload_ button. Uploading sends exactly the report you see, after you confirm it, to `crash.mumcord.app` over an encrypted connection.
+
+### Help improve Mumcord (optional data donation)
+
+Mumcord can send a few plain measurements to the Mumcord team, so the team knows which versions and systems to keep supporting and where voice or connections go wrong. There are two separate switches in _Settings → Privacy & Connections → Help improve Mumcord_. **Both are off by default**, and nothing is sent unless the matching switch is on. Setup asks once, and people who update from an older version are asked once after the update; in both cases the main button keeps them off. Switching one off stops its sending at once. _Show what's sent_ shows the actual values of both reports, built by the same code that sends them.
+
+- **Install and update reports:** sent once when you install Mumcord or update it. They contain the Mumcord version, the operating system (for example Windows, macOS, Linux or FreeBSD), the processor type (x86-64 or ARM) and whether this was a new install or an update from which version. There is no ID per install, so reports from the same computer cannot be linked. Kept for 1 year.
+- **Usage measurements:** one report each time a connection to a server ends. It contains:
+  - _System:_ the Mumcord version, the operating system, its version and its edition or distribution (for example "Windows 11 Pro" or "Ubuntu 24.04"; not on macOS and FreeBSD), the processor type, the processor and graphics card model (for example "AMD Ryzen 7 5800X3D", "NVIDIA GeForce RTX 4070 Ti") and their family, and the amount of memory rounded to a common size (for example 16 GB).
+  - _Voice:_ UDP or TCP, latency, packet loss, jitter buffer, bitrate, the server's bitrate limit, Mumcord's own audio rating and the reason for it, dropouts, late and concealed audio frames, audio processing time and whether audio ran with real-time priority, all as numbers or short codes.
+  - _Connection:_ how long it lasted, how often it reconnected, short error codes (never error texts), and the version of the server's mumpeer and mumbot companions (only the version, not which server).
+  - _Screen sharing and cameras you send:_ codec, resolution, frame rate, hardware or software encoder, the share of dropped frames and how long it ran.
+
+  Usage measurements are kept for 3 months.
+
+- **Never sent:** names (yours or anyone else's), server addresses, chat messages, audio, pictures or video, certificate hashes (your identity), and anything about plugins (which ones are installed, their versions or crashes).
+- **Where to:** `crash.mumcord.app`, the same service as crash reports, over an encrypted connection. The service deletes older data on its own after the times above. Like every web server it sees your IP address while it receives a report; it uses the address only to limit how many reports one address can send in a short time and does not store it with the report.
+- **No waiting, no queue:** sending runs in the background with a short timeout and is never retried. If the service is slow or cannot be reached, the report is dropped; nothing is kept on disk to send later.
 
 ### Links you open
 

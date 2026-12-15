@@ -59,7 +59,8 @@
     "echoReference": "odmev glasba zvočniki druge aplikacije sistemski zvok loopback",
     "recording": "snemanje snemati klic podcast shrani zvok datoteka opus wav",
     "readAloud": "glasno branje govor glas pretvorba besedila v govor bralnik zaslona TTS text to speech",
-    "remoteControl": "daljinsko upravljanje ukazna vrstica rpc skript Stream Deck"
+    "remoteControl": "daljinsko upravljanje ukazna vrstica rpc skript Stream Deck",
+    "helpImprove": "telemetrija statistika podatki o uporabi analitika diagnostika poročila"
   },
   "search": {
     "label": "Išči nastavitve",
@@ -1486,7 +1487,11 @@
     "sharingGaming": "Drugi vidijo igro, ki jo igraš.",
     "sharingNone": "To, kaj igraš in kaj poslušaš, ostane zasebno.",
     "change": "Spremeni",
-    "changeLabel": "Spremeni: {{topic}}"
+    "changeLabel": "Spremeni: {{topic}}",
+    "telemetryOff": "Mumcord ne pošilja poročil o namestitvi ali meritev uporabe.",
+    "telemetryInstall": "Mumcord pošilja poročila o namestitvi in posodobitvah, ne pa meritev uporabe.",
+    "telemetryMetrics": "Mumcord pošilja meritve uporabe, ne pa poročil o namestitvi.",
+    "telemetryBoth": "Mumcord pošilja poročila o namestitvi in posodobitvah ter meritve uporabe."
   },
   "hotkeys": {
     "global": "Globalne bližnjice",
@@ -1832,5 +1837,101 @@
     "missing": "Še nimaš aplikacije? Prenesi Mumcord na svoj telefon:",
     "getIt": "Prenesi Mumcord na svoj telefon:",
     "storeLink": "{{store}}, odpre se v tvojem brskalniku"
+  },
+  "helpImprove": {
+    "title": "Pomagaj izboljšati Mumcord",
+    "info": "Dve vrsti preprostih števil, ki jih lahko deliš z ekipo Mumcord. Obe sta privzeto izklopljeni, izklopiš pa ju lahko kadar koli.",
+    "stateOff": "Obe sta izklopljeni.",
+    "stateOn": "Obe sta vklopljeni.",
+    "stateInstall": "Poročila o namestitvi in posodobitvah so vklopljena.",
+    "stateMetrics": "Meritve uporabe so vklopljene.",
+    "intro": "Z vklopom nam pokažeš, katere različice in sisteme moramo podpirati, in pomagaš pri iskanju težav z zvokom in povezavo. Ne pošlje se nič, kar bi te imenovalo.",
+    "install": "Poročila o namestitvi in posodobitvah",
+    "installHint": "Enkrat ob namestitvi ali posodobitvi: različica Mumcord, operacijski sistem, vrsta procesorja, nova namestitev ali posodobitev. Brez ID-ja namestitve. Hrani se 1 leto.",
+    "metrics": "Meritve uporabe",
+    "metricsHint": "Med delovanjem Mumcord: sistem (izdaja ali distribucija operacijskega sistema, model procesorja in grafične kartice, zaokrožen RAM), zakasnitev glasu, izguba paketov, medpomnilnik jitterja, trajanje povezave, ponovna povezovanja, kode napak, različici mumpeer in mumbot, kakovost deljenja zaslona in kamere. Hrani se 3 mesece.",
+    "neverSent": "Nikoli se ne pošlje: imena, naslovi strežnikov, klepet, zvok, slike ali video, zgoščene vrednosti certifikatov ali karkoli o vtičnikih.",
+    "noSlowdown": "Pošiljanje Mumcorda nikoli ne upočasni; če naša storitev ni dosegljiva, se podatki zavržejo.",
+    "showWhatsSent": "Pokaži, kaj se pošlje"
+  },
+  "whatsSent": {
+    "title": "Kaj Mumcord pošlje",
+    "intro": "To je vse: v poročilih ni ničesar drugega. Pomnilnik je zaokrožen na cele gigabajte.",
+    "failed": "Poročil ni bilo mogoče naložiti. Poskusi znova pozneje.",
+    "installTitle": "Poročilo o namestitvi in posodobitvi",
+    "installWhen": "Enkrat ob namestitvi ali posodobitvi · hrani se 1 leto",
+    "metricsTitle": "Meritev uporabe",
+    "metricsWhen": "Občasno med delovanjem Mumcord · hrani se 3 mesece",
+    "notCovered": "V tem sistemu se ne pošlje.",
+    "source": {
+      "pending": "To so vrednosti poročila, ki bo poslano naslednje.",
+      "example": "Primer z vrednostmi tega računalnika; nobeno tako poročilo ne čaka na pošiljanje.",
+      "last": "To so vrednosti tvoje zadnje povezave.",
+      "current": "To so dosedanje vrednosti tvoje trenutne povezave."
+    },
+    "groups": {
+      "system": "Sistem",
+      "voice": "Glas",
+      "connection": "Povezava",
+      "screen": "Deljenje zaslona",
+      "camera": "Kamera"
+    },
+    "fields": {
+      "appVersion": "Različica Mumcord",
+      "os": "Operacijski sistem",
+      "osDistro": "Izdaja ali distribucija",
+      "arch": "Vrsta procesorja",
+      "kind": "Vrsta",
+      "cpu": "Družina procesorjev",
+      "cpuModel": "Model procesorja",
+      "ram": "Pomnilnik",
+      "gpu": "Družina grafičnih kartic",
+      "gpuModel": "Model grafične kartice",
+      "transport": "Prenos glasu",
+      "latency": "Zakasnitev",
+      "totalLatency": "Skupni zamik",
+      "packetLoss": "Izguba paketov",
+      "jitterBuffer": "Medpomnilnik jitterja",
+      "sendBitrate": "Bitna hitrost pošiljanja",
+      "serverLimit": "Omejitev bitne hitrosti strežnika",
+      "audioHealth": "Stanje zvoka",
+      "audioIssue": "Težava z zvokom",
+      "dropouts": "Izpadi",
+      "lateFrames": "Zakasnjene sličice",
+      "concealedFrames": "Prikrite sličice",
+      "processingAvg": "Čas obdelave (povprečje)",
+      "processingMax": "Čas obdelave (najdaljši)",
+      "realtimeAudio": "Zvok v realnem času",
+      "duration": "Trajanje",
+      "reconnects": "Ponovna povezovanja",
+      "errorCodes": "Kode napak",
+      "mumpeer": "mumpeer strežnika",
+      "mumbot": "mumbot strežnika",
+      "codec": "Kodek",
+      "video": "Video",
+      "encoder": "Kodirnik",
+      "droppedFrames": "Izpuščene sličice"
+    },
+    "values": {
+      "install": "Nova namestitev",
+      "update": "Posodobitev z različice {{version}}",
+      "yes": "Da",
+      "no": "Ne",
+      "good": "Dober",
+      "medium": "Srednje",
+      "poor": "Slab",
+      "hardware": "Strojni kodirnik",
+      "software": "Programski kodirnik"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}} %",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "seconds": "{{seconds}} s",
+      "video": "{{height}}p, {{fps}} fps"
+    }
   }
 }

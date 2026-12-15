@@ -37,6 +37,9 @@ const SEEN: &str = "seen";
 const UPLOADED: &str = "uploaded";
 /// Where the Upload button sends one report (#573); the server keeps it for 90 days.
 pub const UPLOAD_URL: &str = "https://crash.mumcord.app/api/v1/reports";
+/// Where the reports of "Help improve Mumcord" go (issue #908): the crash report host, with
+/// `/install` and `/metrics` below it.
+pub const TELEMETRY_BASE_URL: &str = "https://crash.mumcord.app/api/v1/telemetry";
 /// What was running, kept on disk too so the report of a native crash can show it next start.
 const CONTEXT: &str = "context";
 /// The loaded libraries at a fatal signal, for naming the native stack at the next start.
@@ -833,6 +836,38 @@ fn upload_url() -> String {
     UPLOAD_URL.to_owned()
 }
 
+/// Where the data donation reports go: [`TELEMETRY_BASE_URL`]. Test builds may point it at a
+/// local server with `MUMCORD_TELEMETRY_URL` (the base, without `/install`), loopback only, as
+/// [`upload_url`] does.
+pub(crate) fn telemetry_base_url() -> String {
+    #[cfg(any(test, feature = "test-backend"))]
+    if let Some(url) = test_upload_url(std::env::var("MUMCORD_TELEMETRY_URL").ok().as_deref()) {
+        return url.trim_end_matches('/').to_owned();
+    }
+    TELEMETRY_BASE_URL.to_owned()
+}
+
+/// The HTTP client for the crash report host: the system's certificate store, HTTPS only (plain
+/// HTTP only for the loopback test server, see [`upload_url`]) and no redirects.
+pub(crate) fn report_client(url: &str, timeout: Duration) -> Result<reqwest::Client, String> {
+    let provider = std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+    let tls = {
+        use rustls_platform_verifier::BuilderVerifierExt;
+        rustls::ClientConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .and_then(|b| b.with_platform_verifier())
+            .map_err(|e| e.to_string())?
+            .with_no_client_auth()
+    };
+    reqwest::Client::builder()
+        .tls_backend_preconfigured(tls)
+        .https_only(!cfg!(any(test, feature = "test-backend")) || url.starts_with("https:"))
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(timeout)
+        .build()
+        .map_err(|e| e.to_string())
+}
+
 /// The test override if it names a loopback server.
 #[cfg(any(test, feature = "test-backend"))]
 fn test_upload_url(value: Option<&str>) -> Option<String> {
@@ -849,23 +884,7 @@ fn test_upload_url(value: Option<&str>) -> Option<String> {
 
 async fn upload_to(dir: &Path, id: &str, comment: &str, url: &str) -> Result<(), String> {
     let body = upload_body(dir, id, comment).map_err(|e| e.to_string())?;
-    let provider = std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider());
-    let tls = {
-        use rustls_platform_verifier::BuilderVerifierExt;
-        rustls::ClientConfig::builder_with_provider(provider)
-            .with_safe_default_protocol_versions()
-            .and_then(|b| b.with_platform_verifier())
-            .map_err(|e| e.to_string())?
-            .with_no_client_auth()
-    };
-    let client = reqwest::Client::builder()
-        .tls_backend_preconfigured(tls)
-        // Plain HTTP only for the loopback test server (see `upload_url`).
-        .https_only(!cfg!(any(test, feature = "test-backend")) || url.starts_with("https:"))
-        .redirect(reqwest::redirect::Policy::none())
-        .timeout(std::time::Duration::from_secs(30))
-        .build()
-        .map_err(|e| e.to_string())?;
+    let client = report_client(url, Duration::from_secs(30))?;
     let response = client
         .post(url)
         .header(reqwest::header::CONTENT_TYPE, "text/plain; charset=utf-8")
@@ -1901,7 +1920,7 @@ fn parse_marker(text: &str) -> Option<NativeCrash> {
 
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
-mod tests {
+pub(crate) mod tests {
     #[test]
     fn a_windows_marker_names_each_frame_by_module_and_offset() {
         let marker = "EXCEPTION_ACCESS_VIOLATION (0xc0000005)\nthread id 4242\nfault 0x10\n\
@@ -2194,7 +2213,7 @@ mod tests {
     }
 
     /// Answers one HTTP request with 200 and hands back what it received.
-    fn one_shot_server() -> (String, std::thread::JoinHandle<String>) {
+    pub(crate) fn one_shot_server() -> (String, std::thread::JoinHandle<String>) {
         use std::io::Read;
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let url = format!("http://{}/api/v1/reports", listener.local_addr().unwrap());

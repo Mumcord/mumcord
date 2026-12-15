@@ -38,7 +38,8 @@
     "features": "Funzioni",
     "appearance": "Aspetto",
     "startup": "Avvio e aggiornamenti",
-    "summary": "Tutto pronto"
+    "summary": "Tutto pronto",
+    "helpImprove": "Aiuta a migliorare"
   },
   "welcome": {
     "title": "Una chat vocale che sembra",
@@ -247,7 +248,8 @@
       "features": "Scegli i tuoi extra",
       "appearance": "Scegli l'aspetto",
       "startup": "Avvio di Mumcord",
-      "summary": "Controlla le tue scelte"
+      "summary": "Controlla le tue scelte",
+      "helpImprove": "Aiuta a migliorare"
     },
     "hints": {
       "welcome": "Ciao, sono Aaron! Ti accompagno nella configurazione. Ci vuole solo un minuto.",
@@ -261,7 +263,46 @@
       "features": "Attiva solo gli extra che ti piacciono. Ogni scheda dice chi può vederlo.",
       "appearance": "Chiaro, scuro o come il tuo sistema: scegli qui l'aspetto.",
       "startup": "Scegli come si avvia Mumcord quando accedi al computer.",
-      "summary": "Tutto pronto! Controlla qui le tue scelte; «Modifica» ti riporta a qualsiasi passaggio."
+      "summary": "Tutto pronto! Controlla qui le tue scelte; «Modifica» ti riporta a qualsiasi passaggio.",
+      "helpImprove": "Scegli tu: condividi qualche semplice numero con il team o lascia entrambi disattivati."
     }
+  },
+  "helpImprove": {
+    "title": "Aiuta a migliorare Mumcord",
+    "subtitle": "Mumcord è fatto da un piccolo team. Qualche semplice numero della tua app ci dice quali sistemi continuare a supportare e dove voce o connessioni vanno storte. Scegli tu: restano entrambi disattivati finché non li attivi.",
+    "canShare": "Cosa puoi condividere",
+    "installWhen": "Inviato una volta quando installi o aggiorni Mumcord.",
+    "installItems": {
+      "version": "Versione di Mumcord",
+      "system": "Sistema operativo e tipo di processore",
+      "kind": "Nuova installazione o aggiornamento da quale versione"
+    },
+    "installKept": "Conservato per 1 anno",
+    "noId": "Nessun ID per installazione",
+    "installWhy": "Ci mostra quali versioni e sistemi supportare.",
+    "metricsWhen": "Inviato ogni tanto mentre Mumcord è in esecuzione.",
+    "metricsItems": {
+      "system": "Sistema: versione, edizione o distribuzione del sistema operativo, processore, RAM, scheda video",
+      "voice": "Ritardo della voce, perdita di pacchetti e jitter buffer, come numeri",
+      "connections": "Connessioni: durata, riconnessioni, codici di errore, versioni di mumpeer e mumbot del server",
+      "shares": "Condivisione schermo e fotocamere: codec, risoluzione, frequenza dei fotogrammi, encoder, frame scartati"
+    },
+    "metricsKept": "Conservato per 3 mesi",
+    "hardware": "Modello di processore e scheda video, RAM arrotondata",
+    "metricsWhy": "Ci aiuta a trovare e risolvere problemi di audio e di connessione.",
+    "neverSent": "Non viene mai inviato",
+    "never": {
+      "names": "Il tuo nome o quello di altri",
+      "servers": "Indirizzi dei server",
+      "chat": "Messaggi della chat",
+      "media": "Audio, immagini o video",
+      "certificates": "Hash dei certificati (la tua identità)",
+      "plugins": "Qualsiasi cosa sui plugin"
+    },
+    "goodToKnow": "Da sapere",
+    "noSlowdown": "L’invio non rallenta mai Mumcord. Se il nostro servizio non è raggiungibile, i dati vengono semplicemente scartati.",
+    "changeLater": "Puoi cambiare questa scelta in qualsiasi momento in Impostazioni → Privacy e connessioni.",
+    "turnOn": "Attiva e continua",
+    "continueWithout": "Continua senza"
   }
 }

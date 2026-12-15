@@ -38,7 +38,8 @@
     "features": "Funcții",
     "appearance": "Aspect",
     "startup": "Pornire și actualizări",
-    "summary": "Totul e gata"
+    "summary": "Totul e gata",
+    "helpImprove": "Ajută"
   },
   "welcome": {
     "title": "Chat vocal în care te simți",
@@ -247,7 +248,8 @@
       "features": "Alege funcțiile suplimentare",
       "appearance": "Alege-ți aspectul",
       "startup": "Pornirea Mumcord",
-      "summary": "Verifică-ți alegerile"
+      "summary": "Verifică-ți alegerile",
+      "helpImprove": "Ajută"
     },
     "hints": {
       "welcome": "Salut, eu sunt Aaron! Te ghidez prin configurare. Durează doar un minut.",
@@ -261,7 +263,46 @@
       "features": "Activează doar funcțiile suplimentare care îți plac. Fiecare card spune cine le poate vedea.",
       "appearance": "Luminos, întunecat sau ca sistemul tău: alege aici aspectul.",
       "startup": "Alege cum pornește Mumcord când te autentifici pe calculator.",
-      "summary": "Gata! Verifică aici alegerile; „Editează” te duce înapoi la orice pas."
+      "summary": "Gata! Verifică aici alegerile; „Editează” te duce înapoi la orice pas.",
+      "helpImprove": "Alegerea ta: partajează câteva numere simple cu echipa sau lasă ambele dezactivate."
     }
+  },
+  "helpImprove": {
+    "title": "Ajută la îmbunătățirea Mumcord",
+    "subtitle": "Mumcord este făcut de o echipă mică. Câteva numere simple din aplicația ta ne spun ce sisteme să susținem în continuare și unde apar probleme cu vocea sau conexiunile. Alegerea îți aparține: ambele rămân dezactivate până le activezi.",
+    "canShare": "Ce poți partaja",
+    "installWhen": "Se trimite o dată, când instalezi sau actualizezi Mumcord.",
+    "installItems": {
+      "version": "Versiune Mumcord",
+      "system": "Sistem de operare și tipul procesorului",
+      "kind": "Instalare nouă sau actualizare de la ce versiune"
+    },
+    "installKept": "Păstrat 1 an",
+    "noId": "Fără ID per instalare",
+    "installWhy": "Ne arată ce versiuni și sisteme să susținem.",
+    "metricsWhen": "Se trimite din când în când, cât timp rulează Mumcord.",
+    "metricsItems": {
+      "system": "Sistem: versiune, ediția sau distribuția sistemului de operare, procesor, RAM, placă video",
+      "voice": "Întârzierea vocii, pierderea de pachete și buffer-ul de jitter, ca numere",
+      "connections": "Conexiuni: durată, reconectări, coduri de eroare, versiunile mumpeer și mumbot ale serverului",
+      "shares": "Partajare de ecran și camere: codec, rezoluție, rata de cadre, encoder, cadre pierdute"
+    },
+    "metricsKept": "Păstrat 3 luni",
+    "hardware": "Modelul procesorului și al plăcii video, RAM rotunjit",
+    "metricsWhy": "Ne ajută să găsim și să rezolvăm probleme de sunet și de conexiune.",
+    "neverSent": "Nu se trimite niciodată",
+    "never": {
+      "names": "Numele tău sau al altcuiva",
+      "servers": "Adrese de servere",
+      "chat": "Mesaje de chat",
+      "media": "Sunet, imagini sau video",
+      "certificates": "Hash-uri de certificate (identitatea ta)",
+      "plugins": "Orice despre pluginuri"
+    },
+    "goodToKnow": "Bine de știut",
+    "noSlowdown": "Trimiterea nu încetinește niciodată Mumcord. Dacă serviciul nostru nu poate fi contactat, datele sunt pur și simplu șterse.",
+    "changeLater": "Poți schimba asta oricând din Setări → Confidențialitate și conexiuni.",
+    "turnOn": "Activează și continuă",
+    "continueWithout": "Continuă fără"
   }
 }

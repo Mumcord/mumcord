@@ -69,7 +69,8 @@ export async function chooseFileInNativeDialog(path: string): Promise<void> {
 // ---- Setup wizard (#159) ----
 //
 // First start: Welcome → [Import from Mumble] → Identity → Voice → Setup style → [Custom only:
-// Private messages → Notifications → Connections → Features → Appearance → Startup and updates] → All set.
+// Private messages → Notifications → Connections → Features → Appearance → Startup and updates] →
+// Help improve (#908) → All set.
 // Rerun from Settings → About (#149): the same without import and identity.
 
 /** Rail names of the steps, as the step header shows them ("STEP n OF m · <name>"). */
@@ -85,6 +86,7 @@ export const WIZARD_STEP_NAMES = {
   features: "Features",
   appearance: "Appearance",
   startup: "Startup and updates",
+  helpImprove: "Help improve",
   summary: "All set",
 } as const;
 export type WizardStepName = keyof typeof WIZARD_STEP_NAMES;
@@ -183,10 +185,14 @@ export async function chooseSetupStyle(style: SetupStyle): Promise<void> {
   });
 }
 
-/** On the setup style step: `preset` → "Finish setup" → summary → "Start Mumcord" → main window. */
+/**
+ * On the setup style step: `preset` → "Finish setup" → Help improve ("Continue without", both
+ * switches off) → summary → "Start Mumcord" → main window.
+ */
 export async function finishWithPreset(preset: WizardPreset): Promise<void> {
   await chooseSetupStyle(preset);
   await button("Finish setup").click();
+  await continueWithoutHelpImprove();
   await waitForWizardStep("summary");
   await button("Start Mumcord").click();
   await mainWindowMarker().waitForExist({ timeout: 30_000 });
@@ -215,7 +221,7 @@ export async function declineTourOffer(): Promise<void> {
 
 /**
  * On the setup style step: Custom → Next through the six Custom steps (running `onStep` on each
- * before Next) → summary.
+ * before Next) → Help improve → summary.
  */
 export async function walkCustomSteps(
   onStep?: (step: WizardStepName) => Promise<void>,
@@ -227,7 +233,14 @@ export async function walkCustomSteps(
     await onStep?.(step);
     await wizardPrimary().click();
   }
+  await continueWithoutHelpImprove();
   await waitForWizardStep("summary");
+}
+
+/** "Help improve Mumcord" (#908): "Continue without" keeps both switches off. */
+export async function continueWithoutHelpImprove(): Promise<void> {
+  await waitForWizardStep("helpImprove");
+  await button("Continue without").click();
 }
 
 /** A switch (`role="switch"` input) by the text of its label. */

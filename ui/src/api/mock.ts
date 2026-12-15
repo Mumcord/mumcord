@@ -100,6 +100,7 @@ import type {
   QualityChoice,
   ShareFanout,
   Settings,
+  TelemetryPreview,
   User,
   PluginPlatformSettings,
   RepositoryPreview,
@@ -529,6 +530,9 @@ const DEFAULT_SETTINGS: Settings = {
   windowOverlayNoticeShown: false,
   whatsNewAuto: true,
   whatsNewSeen: null,
+  telemetryInstall: false,
+  telemetryMetrics: false,
+  telemetryAsked: false,
   setupPreset: null,
   privateMessages: {
     rule: "everyone",
@@ -575,6 +579,60 @@ const DEFAULT_SETTINGS: Settings = {
 };
 
 /** Fictional titles and covers for the demo party's videos (issue #163). */
+/** "Show what's sent" (#908): the example reports, as the engine builds them for this machine. */
+function mockTelemetryPreview(settings: Settings): TelemetryPreview {
+  return {
+    install: {
+      v: 1,
+      app_version: "0.14.0",
+      os: "linux",
+      arch: "x86_64",
+      kind: "update",
+      from_version: "0.13.0",
+    },
+    installSource: settings.telemetryInstall ? "pending" : "example",
+    metrics: {
+      v: 1,
+      system: {
+        app_version: "0.14.0",
+        os: "linux",
+        os_version: "6.17",
+        os_distro: "Ubuntu 24.04",
+        arch: "x86_64",
+        cpu: "AMD Ryzen 7",
+        cpu_model: "AMD Ryzen 7 5800X3D",
+        ram_gb: 32,
+        gpu: "NVIDIA GeForce RTX 40",
+        gpu_model: "NVIDIA GeForce RTX 4070 Ti",
+      },
+      voice: {
+        transport: "udp",
+        latency_ms: 42,
+        total_latency_ms: 88,
+        packet_loss_pct: 0.4,
+        jitter_buffer_ms: 40,
+        send_bitrate_kbps: 64,
+        server_limit_kbps: 128,
+        audio_health: "good",
+        dropouts: 0,
+        late_frames: 3,
+        concealed_frames: 2,
+        processing_avg_ms: 1.2,
+        processing_max_ms: 4.8,
+        realtime_audio: true,
+      },
+      connection: {
+        duration_s: 4320,
+        reconnects: 1,
+        error_codes: ["connection_timeout"],
+        mumpeer_version: "0.5.1",
+        mumbot_version: "0.9.0",
+      },
+    },
+    metricsSource: "example",
+  };
+}
+
 const DEMO_VIDEOS: Record<string, { title: string; hue: number }> = {
   dQw4w9WgXcQ: { title: "Northern Lights over a Quiet Lake", hue: 300 },
   tk1a2b3c4d5: { title: "Tide Pools at Dawn", hue: 190 },
@@ -1542,6 +1600,9 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   let settings: Settings = {
     ...DEFAULT_SETTINGS,
     wizardCompleted: !fresh,
+    // The seeds with a finished setup stand for someone who already answered "Help improve
+    // Mumcord" (#908), so the one-time question does not cover every mocked screen.
+    telemetryAsked: !fresh,
     // Both only exist for someone who allowed update checks.
     ...(mockUpdate || mockCompanions ? { updateCheck: "yes" } : {}),
     mumblePluginsAllowed: mumblePluginsSeed !== null,
@@ -4623,6 +4684,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     // settings
     settingsGet: () => Promise.resolve({ ...settings }),
     settingsDefault: () => Promise.resolve({ ...DEFAULT_SETTINGS }),
+    telemetryPreview: () => Promise.resolve(mockTelemetryPreview(settings)),
     settingsUpdate: (next) => {
       const positionalSwitched = next.positional.enabled !== settings.positional.enabled;
       const mumblePluginsSwitched = next.mumblePluginsAllowed !== settings.mumblePluginsAllowed;

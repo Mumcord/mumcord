@@ -38,7 +38,8 @@
     "features": "Karatteristiċi",
     "appearance": "Dehra",
     "startup": "Tnedija u aġġornamenti",
-    "summary": "Kollox lest"
+    "summary": "Kollox lest",
+    "helpImprove": "Għin biex jitjieb"
   },
   "welcome": {
     "title": "Chat bil-vuċi li tħossu bħal",
@@ -247,7 +248,8 @@
       "features": "Agħżel l-extras tiegħek",
       "appearance": "Agħżel id-dehra tiegħek",
       "startup": "Il-bidu ta' Mumcord",
-      "summary": "Iċċekkja l-għażliet tiegħek"
+      "summary": "Iċċekkja l-għażliet tiegħek",
+      "helpImprove": "Għin biex jitjieb"
     },
     "hints": {
       "welcome": "Merħba, jien Aaron! Se nwassalk matul is-setup. Jieħu minuta biss.",
@@ -261,7 +263,46 @@
       "features": "Ixgħel biss l-extras li togħġob. Kull karta tgħid min jista' jarha.",
       "appearance": "Ċar, skur jew bħas-sistema tiegħek: agħżel id-dehra tiegħek hawnhekk.",
       "startup": "Agħżel kif jibda Mumcord meta tidħol fil-kompjuter tiegħek.",
-      "summary": "Lest! Iċċekkja l-għażliet tiegħek hawnhekk; Editja terġa' teħodok lejn kwalunkwe pass."
+      "summary": "Lest! Iċċekkja l-għażliet tiegħek hawnhekk; Editja terġa' teħodok lejn kwalunkwe pass.",
+      "helpImprove": "L-għażla tiegħek: aqsam ftit numri sempliċi mat-tim, jew żomm it-tnejn mitfija."
     }
+  },
+  "helpImprove": {
+    "title": "Għin biex jitjieb Mumcord",
+    "subtitle": "Mumcord jinbena minn tim żgħir. Ftit numri sempliċi mill-app tiegħek jgħidulna liema sistemi għandna nkomplu nappoġġjaw u fejn il-vuċi jew il-konnessjonijiet jiżbaljaw. Id-deċiżjoni hija tiegħek: it-tnejn jibqgħu mitfija sakemm ma tixgħelhomx.",
+    "canShare": "Dak li tista' taqsam",
+    "installWhen": "Jintbagħat darba meta tinstalla jew taġġorna Mumcord.",
+    "installItems": {
+      "version": "Verżjoni ta' Mumcord",
+      "system": "Sistema operattiva u tip tal-proċessur",
+      "kind": "Installazzjoni ġdida, jew aġġornament minn liema verżjoni"
+    },
+    "installKept": "Jinżamm sena",
+    "noId": "L-ebda ID għal kull installazzjoni",
+    "installWhy": "Juri liema verżjonijiet u sistemi għandna nappoġġjaw.",
+    "metricsWhen": "Jintbagħat minn żmien għal żmien waqt li Mumcord jaħdem.",
+    "metricsItems": {
+      "system": "Sistema: verżjoni, edizzjoni jew distribuzzjoni tas-sistema operattiva, proċessur, RAM, skeda grafika",
+      "voice": "Dewmien tal-vuċi, telf tal-pakketti u buffer tal-jitter, bħala numri",
+      "connections": "Konnessjonijiet: tul, rikonnessjonijiet, kodiċijiet tal-iżbalji, verżjonijiet ta' mumpeer u mumbot tas-server",
+      "shares": "Qsim tal-iskrin u kameras: codec, riżoluzzjoni, rata tal-frames, encoder, frames mitlufa"
+    },
+    "metricsKept": "Jinżamm 3 xhur",
+    "hardware": "Mudell tal-proċessur u tal-iskeda grafika, RAM mqarrba",
+    "metricsWhy": "Jgħinna nsibu u nirranġaw problemi bl-awdjo u bil-konnessjoni.",
+    "neverSent": "Qatt ma jintbagħat",
+    "never": {
+      "names": "Ismek jew isem xi ħadd ieħor",
+      "servers": "Indirizzi tas-servers",
+      "chat": "Messaġġi tal-chat",
+      "media": "Awdjo, stampi jew vidjo",
+      "certificates": "Hashes taċ-ċertifikati (l-identità tiegħek)",
+      "plugins": "Xejn dwar il-plugins"
+    },
+    "goodToKnow": "Tajjeb li tkun taf",
+    "noSlowdown": "L-ibgħat ma jdewwem qatt lil Mumcord. Jekk is-servizz tagħna ma jintlaħaqx, id-dejta sempliċement titwarrab.",
+    "changeLater": "Tista' tbiddel dan fi kwalunkwe ħin f'Issettjar → Privatezza u konnessjonijiet.",
+    "turnOn": "Ixgħel u kompli",
+    "continueWithout": "Kompli mingħajru"
   }
 }

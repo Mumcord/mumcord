@@ -38,7 +38,8 @@
     "features": "Eiginleikar",
     "appearance": "Útlit",
     "startup": "Ræsing og uppfærslur",
-    "summary": "Allt klárt"
+    "summary": "Allt klárt",
+    "helpImprove": "Hjálpa til"
   },
   "welcome": {
     "title": "Raddspjall sem er eins og",
@@ -247,7 +248,8 @@
       "features": "Veldu aukahluti",
       "appearance": "Veldu útlitið",
       "startup": "Ræsing Mumcord",
-      "summary": "Athugaðu valið þitt"
+      "summary": "Athugaðu valið þitt",
+      "helpImprove": "Hjálpa til"
     },
     "hints": {
       "welcome": "Hæ, ég er Aaron! Ég leiði þig í gegnum uppsetninguna. Hún tekur bara mínútu.",
@@ -261,7 +263,46 @@
       "features": "Kveiktu aðeins á aukahlutunum sem þú vilt. Hvert spjald segir hverjir geta séð það.",
       "appearance": "Ljóst, dökkt eða eins og kerfið: veldu útlitið hér.",
       "startup": "Veldu hvernig Mumcord ræsist þegar þú skráir þig inn í tölvuna.",
-      "summary": "Allt klárt! Athugaðu valið þitt hér; Breyta fer með þig aftur í hvaða skref sem er."
+      "summary": "Allt klárt! Athugaðu valið þitt hér; Breyta fer með þig aftur í hvaða skref sem er.",
+      "helpImprove": "Þitt val: deildu nokkrum einföldum tölum með teyminu eða hafðu slökkt á hvoru tveggja."
     }
+  },
+  "helpImprove": {
+    "title": "Hjálpaðu til við að bæta Mumcord",
+    "subtitle": "Mumcord er búið til af litlu teymi. Nokkrar einfaldar tölur úr appinu þínu segja okkur hvaða kerfi við eigum að styðja áfram og hvar rödd eða tengingar bregðast. Valið er þitt: hvort tveggja er slökkt nema þú kveikir á því.",
+    "canShare": "Hvað þú getur deilt",
+    "installWhen": "Sent einu sinni þegar þú setur upp eða uppfærir Mumcord.",
+    "installItems": {
+      "version": "Útgáfa Mumcord",
+      "system": "Stýrikerfi og gerð örgjörva",
+      "kind": "Ný uppsetning eða uppfærsla frá hvaða útgáfu"
+    },
+    "installKept": "Geymt í 1 ár",
+    "noId": "Ekkert auðkenni fyrir hverja uppsetningu",
+    "installWhy": "Sýnir okkur hvaða útgáfur og kerfi við þurfum að styðja.",
+    "metricsWhen": "Sent öðru hverju á meðan Mumcord er í gangi.",
+    "metricsItems": {
+      "system": "Kerfi: útgáfa, útgáfa eða dreifing stýrikerfis, örgjörvi, vinnsluminni, skjákort",
+      "voice": "Töf í röddinni, pakkatap og flöktbiðminni, sem tölur",
+      "connections": "Tengingar: lengd, endurtengingar, villukóðar, útgáfur mumpeer og mumbot á netþjóninum",
+      "shares": "Skjádeiling og myndavélar: kóðek, upplausn, rammatíðni, kóðari, rammar sem féllu niður"
+    },
+    "metricsKept": "Geymt í 3 mánuði",
+    "hardware": "Gerð örgjörva og skjákorts, námundað vinnsluminni",
+    "metricsWhy": "Hjálpar okkur að finna og laga vandamál með hljóð og tengingar.",
+    "neverSent": "Aldrei sent",
+    "never": {
+      "names": "Nafnið þitt eða nafn nokkurs annars",
+      "servers": "Netþjónsföng",
+      "chat": "Spjallskilaboð",
+      "media": "Hljóð, myndir eða myndskeið",
+      "certificates": "Kjötkássur skilríkja (auðkennið þitt)",
+      "plugins": "Nokkuð um viðbætur"
+    },
+    "goodToKnow": "Gott að vita",
+    "noSlowdown": "Sendingin hægir aldrei á Mumcord. Ef ekki næst samband við þjónustuna okkar er gögnunum einfaldlega hent.",
+    "changeLater": "Þú getur breytt þessu hvenær sem er undir Stillingar → Persónuvernd og tengingar.",
+    "turnOn": "Kveikja og halda áfram",
+    "continueWithout": "Halda áfram án þess"
   }
 }

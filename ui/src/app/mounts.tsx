@@ -63,6 +63,7 @@ import {
 import {
   AppImageMenuPrompt,
   DirectConsentPrompt,
+  HelpImprovePrompt,
   UpdateCheckPrompt,
   CloseDialog,
   WindowOverlayNotice,
@@ -186,6 +187,7 @@ export function ChatStatusMount() {
       <PluginsHost />
       <UpdateCheckPrompt />
       <AppImageMenuPrompt />
+      <HelpImprovePrompt />
       <DirectConsentPrompt />
       <PositionalViewerHost />
     </>

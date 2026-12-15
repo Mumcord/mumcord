@@ -137,5 +137,14 @@
       "restart": "Znova zaženi",
       "later": "Pozneje"
     }
+  },
+  "helpImprove": {
+    "title": "Želiš pomagati izboljšati Mumcord?",
+    "description": "Novo v tej različici: z ekipo Mumcord lahko deliš nekaj preprostih števil. Pokažejo nam, katere različice in sisteme moramo podpirati, in pomagajo pri iskanju težav z zvokom in povezavo. Obe možnosti sta privzeto izklopljeni.",
+    "askOnce": "To vprašamo samo enkrat. Kadar koli lahko spremeniš v Nastavitve → Zasebnost in povezave.",
+    "turnBothOn": "Vklopi obe",
+    "keepOff": "Pusti izklopljeni",
+    "save": "Shrani izbiro",
+    "failed": "Ni uspelo. Poskusi znova."
   }
 }

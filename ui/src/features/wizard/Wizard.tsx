@@ -16,6 +16,7 @@ import { updateModeOf, type UpdateMode } from "../updates/updateMode";
 import { AppearanceStep } from "./AppearanceStep";
 import { ConnectionsStep } from "./ConnectionsStep";
 import { FeaturesStep } from "./FeaturesStep";
+import { HelpImproveStep } from "./HelpImproveStep";
 import { IdentityStep } from "./IdentityStep";
 import { ImportStep } from "./ImportStep";
 import { matchingPreset, RECOMMENDED_PRESET } from "./presets";
@@ -524,6 +525,8 @@ export function Wizard({ mode = "firstStart", onClose, onManageIdentities }: Wiz
             onNext={toNext}
           />
         );
+      case "helpImprove":
+        return <HelpImproveStep settings={settings} update={update} onNext={toNext} />;
       case "summary":
         return (
           <SummaryStep

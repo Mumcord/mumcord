@@ -42,7 +42,10 @@ export async function onHidpiDisplay(fn: () => Promise<void>): Promise<void> {
   }
 }
 
-async function shot(name: string): Promise<void> {
+export async function shot(name: string): Promise<void> {
+  // The 1x walkthroughs start no HiDPI display, which otherwise creates both folders.
+  mkdirSync(artifactsDir, { recursive: true });
+  mkdirSync(SHOT_DIR, { recursive: true });
   const file = join(artifactsDir, `${name}.png`);
   await browser.saveScreenshot(file);
   cpSync(file, join(SHOT_DIR, `${name}.png`));

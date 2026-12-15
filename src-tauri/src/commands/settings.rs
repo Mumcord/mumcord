@@ -968,6 +968,13 @@ pub struct Settings {
     /// The version whose "What's new" was shown or skipped last; `null` before the first start
     /// that knew about it.
     pub whats_new_seen: Option<String>,
+    /// "Help improve Mumcord" → "Install and update reports" (issue #908; default off).
+    pub telemetry_install: bool,
+    /// "Help improve Mumcord" → "Usage measurements" (issue #908; default off).
+    pub telemetry_metrics: bool,
+    /// The setup step or the one-time prompt answered "Help improve Mumcord"; the prompt shows
+    /// only while the wizard is done and this is false.
+    pub telemetry_asked: bool,
     /// The setup style chosen in the wizard (issue #159); `null` until the wizard stored one.
     /// Settings compares it with the current values ("Balanced, customised").
     pub setup_preset: Option<SetupPreset>,
@@ -1181,6 +1188,9 @@ impl Settings {
             window_overlay_notice_shown: s.window_overlay_notice_shown,
             whats_new_auto: s.whats_new_auto,
             whats_new_seen: s.whats_new_seen.clone(),
+            telemetry_install: s.telemetry_install,
+            telemetry_metrics: s.telemetry_metrics,
+            telemetry_asked: s.telemetry_asked,
             setup_preset: s.setup_preset.map(Into::into),
             private_messages: (&s.private_messages).into(),
             blocked_messages: s.blocked_messages.into(),
@@ -1387,6 +1397,9 @@ impl Settings {
         s.window_overlay_notice_shown = self.window_overlay_notice_shown;
         s.whats_new_auto = self.whats_new_auto;
         s.whats_new_seen.clone_from(&self.whats_new_seen);
+        s.telemetry_install = self.telemetry_install;
+        s.telemetry_metrics = self.telemetry_metrics;
+        s.telemetry_asked = self.telemetry_asked;
         s.setup_preset = self.setup_preset.map(Into::into);
         s.private_messages = (&self.private_messages).into();
         s.blocked_messages = self.blocked_messages.into();
@@ -1918,8 +1931,12 @@ mod tests {
         assert!(ui.whats_new_auto);
         assert_eq!(ui.whats_new_seen, None);
         assert_eq!(ui.setup_preset, None);
+        assert!(!ui.telemetry_install && !ui.telemetry_metrics && !ui.telemetry_asked);
         ui.whats_new_auto = false;
         ui.whats_new_seen = Some("0.4.4".into());
+        ui.telemetry_install = true;
+        ui.telemetry_metrics = true;
+        ui.telemetry_asked = true;
         ui.setup_preset = Some(SetupPreset::Balanced);
         let stored = ui.to_store(&base);
         assert_eq!(stored.max_connected_servers, 15);
@@ -1935,6 +1952,8 @@ mod tests {
         assert!(back.talking_first && back.window_overlay_notice_shown);
         assert!(!back.whats_new_auto);
         assert_eq!(back.whats_new_seen.as_deref(), Some("0.4.4"));
+        assert!(stored.telemetry_install && stored.telemetry_metrics && stored.telemetry_asked);
+        assert!(back.telemetry_install && back.telemetry_metrics && back.telemetry_asked);
         assert_eq!(stored.setup_preset, Some(store::SetupPreset::Balanced));
         assert_eq!(back.setup_preset, Some(SetupPreset::Balanced));
         assert_eq!(back.allow_direct_connections, Consent::No);

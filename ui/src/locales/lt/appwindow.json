@@ -137,5 +137,14 @@
       "restart": "Paleisti iš naujo",
       "later": "Vėliau"
     }
+  },
+  "helpImprove": {
+    "title": "Padėti tobulinti Mumcord?",
+    "description": "Nauja šioje versijoje: gali pasidalyti keliais paprastais skaičiais su Mumcord komanda. Jie parodo, kurias versijas ir sistemas palaikyti, ir padeda rasti garso bei ryšio problemų. Abu lieka išjungti, kol jų neįjungsi.",
+    "askOnce": "To klausiame tik vieną kartą. Gali bet kada pakeisti: Nustatymai → Privatumas ir ryšiai.",
+    "turnBothOn": "Įjungti abu",
+    "keepOff": "Palikti išjungtus",
+    "save": "Išsaugoti pasirinkimą",
+    "failed": "Nepavyko. Pabandyk dar kartą."
   }
 }

@@ -38,7 +38,8 @@
     "features": "Functies",
     "appearance": "Uiterlijk",
     "startup": "Opstarten en updates",
-    "summary": "Alles klaar"
+    "summary": "Alles klaar",
+    "helpImprove": "Help mee"
   },
   "welcome": {
     "title": "Spraakchat die aanvoelt als",
@@ -247,7 +248,8 @@
       "features": "Kies je extra's",
       "appearance": "Kies je uiterlijk",
       "startup": "Mumcord opstarten",
-      "summary": "Controleer je keuzes"
+      "summary": "Controleer je keuzes",
+      "helpImprove": "Help mee"
     },
     "hints": {
       "welcome": "Hoi, ik ben Aaron! Ik loop met je door de installatie. Dat duurt maar een minuut.",
@@ -261,7 +263,46 @@
       "features": "Zet alleen de extra's aan die je leuk vindt. Op elke kaart staat wie het kan zien.",
       "appearance": "Licht, donker of zoals je systeem: kies hier je uiterlijk.",
       "startup": "Kies hoe Mumcord start wanneer je inlogt op je computer.",
-      "summary": "Klaar! Controleer hier je keuzes; met Wijzigen ga je terug naar elke stap."
+      "summary": "Klaar! Controleer hier je keuzes; met Wijzigen ga je terug naar elke stap.",
+      "helpImprove": "Jouw keuze: deel een paar eenvoudige cijfers met het team, of laat beide uit."
     }
+  },
+  "helpImprove": {
+    "title": "Help Mumcord verbeteren",
+    "subtitle": "Mumcord wordt gemaakt door een klein team. Een paar eenvoudige cijfers uit je app vertellen ons welke systemen we moeten blijven ondersteunen en waar spraak of verbindingen misgaan. Jij kiest: beide staan uit totdat je ze aanzet.",
+    "canShare": "Wat je kunt delen",
+    "installWhen": "Eén keer verstuurd wanneer je Mumcord installeert of bijwerkt.",
+    "installItems": {
+      "version": "Mumcord-versie",
+      "system": "Besturingssysteem en processortype",
+      "kind": "Nieuwe installatie, of update vanaf welke versie"
+    },
+    "installKept": "1 jaar bewaard",
+    "noId": "Geen ID per installatie",
+    "installWhy": "Laat ons zien welke versies en systemen we moeten ondersteunen.",
+    "metricsWhen": "Af en toe verstuurd terwijl Mumcord draait.",
+    "metricsItems": {
+      "system": "Systeem: versie, editie of distributie van het besturingssysteem, processor, RAM, videokaart",
+      "voice": "Spraakvertraging, pakketverlies en jitterbuffer, als cijfers",
+      "connections": "Verbindingen: duur, opnieuw verbinden, foutcodes, de mumpeer- en mumbot-versies van de server",
+      "shares": "Scherm delen en camera's: codec, resolutie, framerate, encoder, gedropte frames"
+    },
+    "metricsKept": "3 maanden bewaard",
+    "hardware": "Model van processor en videokaart, afgerond RAM",
+    "metricsWhy": "Helpt ons audio- en verbindingsproblemen te vinden en op te lossen.",
+    "neverSent": "Wordt nooit verstuurd",
+    "never": {
+      "names": "Jouw naam of die van iemand anders",
+      "servers": "Serveradressen",
+      "chat": "Chatberichten",
+      "media": "Audio, afbeeldingen of video",
+      "certificates": "Certificaathashes (je identiteit)",
+      "plugins": "Alles over plug-ins"
+    },
+    "goodToKnow": "Goed om te weten",
+    "noSlowdown": "Versturen maakt Mumcord nooit trager. Als onze dienst niet bereikbaar is, worden de gegevens gewoon weggegooid.",
+    "changeLater": "Je kunt dit op elk moment wijzigen via Instellingen → Privacy en verbindingen.",
+    "turnOn": "Aanzetten en doorgaan",
+    "continueWithout": "Doorgaan zonder"
   }
 }

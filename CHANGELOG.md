@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Help improve Mumcord: an optional data donation with two switches, both off by default (#908). "Install and update reports" sends once per install or update the Mumcord version, the operating system, the processor type and whether it was a new install or an update from which version, with no ID per install. "Usage measurements" sends one report when a connection ends: the system (operating system with its version and edition, processor and graphics card model, memory rounded), voice quality as numbers, connection length, reconnects and error codes, the server's mumpeer and mumbot versions, and the quality of the screen shares and cameras you sent. Names, server addresses, chat, audio, pictures or video, certificate hashes and anything about plugins are never sent. Setup asks in a new last step, people who update are asked once, and _Settings → Privacy & Connections_ has both switches and "Show what's sent" with the real values. Sending never slows Mumcord down: when the service cannot be reached, the report is dropped. The privacy policy describes what is sent, where to and how long it is kept.
+
 ### Changed
 
 - Full-size images are no longer Beta (#1068): "Offer full-size images" and "Load full-size images" lose their Beta badge in Settings → Privacy & Connections, the image viewer and the quick settings, and they left the "Beta features" card. What they do and their defaults stay the same.

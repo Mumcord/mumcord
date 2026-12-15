@@ -96,9 +96,9 @@ pub use settings::{
     MobileSettings, NoiseBackend, NotificationMode, OverlayCorner, OwnVoice, P2pMode,
     PluginUpdates, PmRule, PositionalSettings, PrivateMessageSettings, ReadAloudSettings,
     RecordingFormat, RecordingMode, ScreenCodec, ScreenFps, ScreenOptimize, ScreenResolution,
-    ScreenUploadLimit, Settings, SetupPreset, SoundSettings, SoundTheme, TalkMode, Theme,
-    ThemePreference, UpdateChannel, ViewerOrientation, VoiceActivation, WhisperReceivers,
-    WhisperTarget, normalize_app_exclusions,
+    ScreenUploadLimit, Settings, SetupPreset, SoundSettings, SoundTheme, TalkMode,
+    TelemetryInstallEvent, TelemetryInstallKind, Theme, ThemePreference, UpdateChannel,
+    ViewerOrientation, VoiceActivation, WhisperReceivers, WhisperTarget, normalize_app_exclusions,
 };
 pub use social::{FollowedChannel, ListenedChannel, MAX_LISTEN_VOLUME_PERCENT, PersonSetting};
 pub use sync_changes::{CHANGE_LOG_KEEP_MS, ChangeKind, LoggedChange, SyncCursor, Tombstone};

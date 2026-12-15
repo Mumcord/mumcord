@@ -59,7 +59,8 @@
     "echoReference": "kaiku musiikki kaiuttimet muut sovellukset järjestelmän ääni loopback",
     "recording": "tallenna tallennus puhelu keskustelu podcast tallenna ääni tiedosto opus wav",
     "readAloud": "ääneen lukeminen puhe ääni tekstistä puheeksi ruudunlukija TTS text to speech",
-    "remoteControl": "etähallinta kauko-ohjaus komentorivi rpc skripti Stream Deck"
+    "remoteControl": "etähallinta kauko-ohjaus komentorivi rpc skripti Stream Deck",
+    "helpImprove": "telemetria tilastot käyttötiedot analytiikka diagnostiikka raportit mittaukset"
   },
   "search": {
     "label": "Hae asetuksista",
@@ -1460,7 +1461,11 @@
     "sharingGaming": "Muut näkevät pelaamasi pelin.",
     "sharingNone": "Se, mitä pelaat ja kuuntelet, pysyy yksityisenä.",
     "change": "Muuta",
-    "changeLabel": "Muuta: {{topic}}"
+    "changeLabel": "Muuta: {{topic}}",
+    "telemetryOff": "Mumcord ei lähetä asennusraportteja eikä käyttömittauksia.",
+    "telemetryInstall": "Mumcord lähettää asennus- ja päivitysraportteja, mutta ei käyttömittauksia.",
+    "telemetryMetrics": "Mumcord lähettää käyttömittauksia, mutta ei asennusraportteja.",
+    "telemetryBoth": "Mumcord lähettää asennus- ja päivitysraportteja sekä käyttömittauksia."
   },
   "hotkeys": {
     "global": "Yleiset pikanäppäimet",
@@ -1798,5 +1803,101 @@
     "missing": "Eikö sinulla ole vielä sovellusta? Hanki Mumcord puhelimeesi:",
     "getIt": "Hanki Mumcord puhelimeesi:",
     "storeLink": "{{store}}, avautuu selaimessasi"
+  },
+  "helpImprove": {
+    "title": "Auta parantamaan Mumcordia",
+    "info": "Kahdenlaisia yksinkertaisia lukuja, joita voit jakaa Mumcord-tiimin kanssa. Molemmat ovat pois päältä, kunnes otat ne käyttöön, ja voit ottaa ne pois käytöstä milloin tahansa.",
+    "stateOff": "Molemmat ovat pois päältä.",
+    "stateOn": "Molemmat ovat päällä.",
+    "stateInstall": "Asennus- ja päivitysraportit ovat päällä.",
+    "stateMetrics": "Käyttömittaukset ovat päällä.",
+    "intro": "Kun otat ne käyttöön, näemme, mitä versioita ja järjestelmiä meidän pitää tukea, ja löydämme helpommin ääni- ja yhteysongelmia. Mitään sinua tunnistavaa ei lähetetä.",
+    "install": "Asennus- ja päivitysraportit",
+    "installHint": "Kerran asennusta tai päivitystä kohden: Mumcordin versio, käyttöjärjestelmä, suoritintyyppi, uusi asennus tai päivitys. Ei asennuskohtaista ID:tä. Säilytetään 1 vuosi.",
+    "metrics": "Käyttömittaukset",
+    "metricsHint": "Kun Mumcord on käynnissä: järjestelmä (käyttöjärjestelmän versio tai jakelu, suorittimen ja näytönohjaimen malli, pyöristetty RAM), äänen viive, pakettihäviö, värinäpuskuri, yhteyden kesto, uudelleenyhdistämiset, virhekoodit, mumpeerin ja mumbotin versiot, näytön jakamisen ja kameran laatu. Säilytetään 3 kuukautta.",
+    "neverSent": "Ei koskaan lähetetä: nimiä, palvelinosoitteita, chattia, ääntä, kuvia tai videota, varmenteiden tiivisteitä tai mitään lisäosista.",
+    "noSlowdown": "Lähettäminen ei koskaan hidasta Mumcordia; jos palveluumme ei saada yhteyttä, tiedot hylätään.",
+    "showWhatsSent": "Näytä, mitä lähetetään"
+  },
+  "whatsSent": {
+    "title": "Mitä Mumcord lähettää",
+    "intro": "Tässä on kaikki: raporteissa ei ole mitään muuta. Muisti pyöristetään täysiin gigatavuihin.",
+    "failed": "Raportteja ei voitu ladata. Yritä myöhemmin uudelleen.",
+    "installTitle": "Asennus- ja päivitysraportti",
+    "installWhen": "Kerran asennusta tai päivitystä kohden · säilytetään 1 vuosi",
+    "metricsTitle": "Käyttömittaus",
+    "metricsWhen": "Silloin tällöin Mumcordin ollessa käynnissä · säilytetään 3 kuukautta",
+    "notCovered": "Ei lähetetä tässä järjestelmässä.",
+    "source": {
+      "pending": "Nämä ovat seuraavaksi lähetettävän raportin arvot.",
+      "example": "Esimerkki tämän tietokoneen arvoilla; mitään tällaista raporttia ei odota lähetystä.",
+      "last": "Nämä ovat viimeisimmän yhteytesi arvot.",
+      "current": "Nämä ovat nykyisen yhteytesi arvot tähän mennessä."
+    },
+    "groups": {
+      "system": "Järjestelmä",
+      "voice": "Ääni",
+      "connection": "Yhteys",
+      "screen": "Näytön jakaminen",
+      "camera": "Kamera"
+    },
+    "fields": {
+      "appVersion": "Mumcordin versio",
+      "os": "Käyttöjärjestelmä",
+      "osDistro": "Versio tai jakelu",
+      "arch": "Suoritintyyppi",
+      "kind": "Laji",
+      "cpu": "Suoritinperhe",
+      "cpuModel": "Suorittimen malli",
+      "ram": "Muisti",
+      "gpu": "Näytönohjainperhe",
+      "gpuModel": "Näytönohjaimen malli",
+      "transport": "Äänen siirto",
+      "latency": "Viive",
+      "totalLatency": "Kokonaisviive",
+      "packetLoss": "Pakettihäviö",
+      "jitterBuffer": "Värinäpuskuri",
+      "sendBitrate": "Lähetyksen bittinopeus",
+      "serverLimit": "Palvelimen bittinopeusraja",
+      "audioHealth": "Äänen tila",
+      "audioIssue": "Ääniongelma",
+      "dropouts": "Katkokset",
+      "lateFrames": "Myöhästyneet kehykset",
+      "concealedFrames": "Peitetyt kehykset",
+      "processingAvg": "Käsittelyaika (keskiarvo)",
+      "processingMax": "Käsittelyaika (pisin)",
+      "realtimeAudio": "Reaaliaikainen ääni",
+      "duration": "Kesto",
+      "reconnects": "Uudelleenyhdistämiset",
+      "errorCodes": "Virhekoodit",
+      "mumpeer": "Palvelimen mumpeer",
+      "mumbot": "Palvelimen mumbot",
+      "codec": "Koodekki",
+      "video": "Video",
+      "encoder": "Enkooderi",
+      "droppedFrames": "Pudonneet kuvat"
+    },
+    "values": {
+      "install": "Uusi asennus",
+      "update": "Päivitys versiosta {{version}}",
+      "yes": "Kyllä",
+      "no": "Ei",
+      "good": "Hyvä",
+      "medium": "Keskinkertainen",
+      "poor": "Huono",
+      "hardware": "Laitteistoenkooderi",
+      "software": "Ohjelmistoenkooderi"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}} %",
+      "gigabytes": "{{value}} Gt",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "seconds": "{{seconds}} s",
+      "video": "{{height}}p, {{fps}} fps"
+    }
   }
 }

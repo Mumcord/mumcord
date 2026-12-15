@@ -1094,6 +1094,36 @@ pub struct Settings {
     /// Skin tone applied to emoji that support one: 0 none, 1 … 5 the Fitzpatrick tones
     /// (spec 27 FR-27.11). Never sent anywhere.
     pub emoji_skin_tone: u8,
+    /// "Install and update reports" of "Help improve Mumcord" (issue #908). Off by default:
+    /// nothing is sent unless the user turns it on.
+    pub telemetry_install: bool,
+    /// "Usage measurements" of "Help improve Mumcord" (issue #908): one report per ended
+    /// connection. Off by default.
+    pub telemetry_metrics: bool,
+    /// The setup step or the one-time prompt answered "Help improve Mumcord" (issue #908).
+    /// Profiles from before the question load with `false` and get the prompt once.
+    pub telemetry_asked: bool,
+    /// The numeric version that ran last, for telling an update from a fresh install.
+    pub last_run_version: Option<String>,
+    /// The install or update not reported yet; sent once while "Install and update reports" is
+    /// on, then cleared. A newer event replaces an older one.
+    pub telemetry_install_pending: Option<TelemetryInstallEvent>,
+}
+
+/// An install or update for the install report (issue #908).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TelemetryInstallEvent {
+    pub kind: TelemetryInstallKind,
+    /// The version updated from; only for an update.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from_version: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TelemetryInstallKind {
+    Install,
+    Update,
 }
 
 /// What a call recording writes (spec 26).
@@ -1422,6 +1452,11 @@ impl Default for Settings {
             recording_ask_before_start: true,
             recording_notice_confirmed: false,
             emoji_skin_tone: 0,
+            telemetry_install: false,
+            telemetry_metrics: false,
+            telemetry_asked: false,
+            last_run_version: None,
+            telemetry_install_pending: None,
         }
     }
 }
@@ -1701,6 +1736,14 @@ mod tests {
         changed.audio_device_notice = true;
         changed.whats_new_auto = false;
         changed.whats_new_seen = Some("0.4.4".into());
+        changed.telemetry_install = true;
+        changed.telemetry_metrics = true;
+        changed.telemetry_asked = true;
+        changed.last_run_version = Some("0.14.0".into());
+        changed.telemetry_install_pending = Some(TelemetryInstallEvent {
+            kind: TelemetryInstallKind::Update,
+            from_version: Some("0.13.0".into()),
+        });
         changed.setup_preset = Some(SetupPreset::MaximumPrivacy);
         changed.enabled_plugins = vec!["gtav".into()];
         changed.wizard_completed = true;
@@ -1712,6 +1755,21 @@ mod tests {
         store.save_settings(&changed).expect("save");
         store.save_settings(&changed).expect("save twice");
         assert_eq!(store.settings().expect("reload"), changed);
+    }
+
+    #[test]
+    fn data_donation_is_off_and_unasked_for_new_and_old_profiles() {
+        // Issue #908: nothing is sent unless switched on; old profiles get the prompt once.
+        for settings in [
+            Settings::default(),
+            load_raw(r#"{"wizard_completed":true,"whats_new_seen":"0.13.0"}"#),
+        ] {
+            assert!(!settings.telemetry_install);
+            assert!(!settings.telemetry_metrics);
+            assert!(!settings.telemetry_asked);
+            assert_eq!(settings.last_run_version, None);
+            assert_eq!(settings.telemetry_install_pending, None);
+        }
     }
 
     #[test]

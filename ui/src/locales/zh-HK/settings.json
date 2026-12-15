@@ -59,7 +59,8 @@
     "echoReference": "回音 音樂 喇叭 其他應用程式 系統聲音 loopback",
     "recording": "錄製 錄音 通話 Podcast 儲存 音訊檔案 opus wav",
     "readAloud": "朗讀 語音合成 文字轉語音 TTS 聲音 螢幕閱讀器",
-    "remoteControl": "遙控 命令列 rpc 指令碼 Stream Deck"
+    "remoteControl": "遙控 命令列 rpc 指令碼 Stream Deck",
+    "helpImprove": "遙測 統計 使用數據 分析 診斷 報告"
   },
   "search": {
     "label": "搜尋設定",
@@ -1447,7 +1448,11 @@
     "sharingGaming": "其他人會看到你正在玩的遊戲。",
     "sharingNone": "你正在玩和收聽的內容保持私人。",
     "change": "更改",
-    "changeLabel": "更改：{{topic}}"
+    "changeLabel": "更改：{{topic}}",
+    "telemetryOff": "Mumcord 不會傳送安裝報告或使用量度數據。",
+    "telemetryInstall": "Mumcord 會傳送安裝與更新報告，但不會傳送使用量度數據。",
+    "telemetryMetrics": "Mumcord 會傳送使用量度數據，但不會傳送安裝報告。",
+    "telemetryBoth": "Mumcord 會傳送安裝與更新報告，以及使用量度數據。"
   },
   "hotkeys": {
     "global": "全域快捷鍵",
@@ -1781,5 +1786,101 @@
     "missing": "仲未有應用程式？喺手機度下載 Mumcord：",
     "getIt": "喺手機度下載 Mumcord：",
     "storeLink": "{{store}}，會喺瀏覽器開啟"
+  },
+  "helpImprove": {
+    "title": "協助改進 Mumcord",
+    "info": "兩種簡單的數字，你可以分享給 Mumcord 團隊。兩者預設都是關閉的，開啟後也可以隨時再關閉。",
+    "stateOff": "兩者都已關閉。",
+    "stateOn": "兩者都已開啟。",
+    "stateInstall": "安裝與更新報告已開啟。",
+    "stateMetrics": "使用量度數據已開啟。",
+    "intro": "開啟後，我們就能知道該支援哪些版本與系統，也能更快找出音訊和連線方面的問題。不會傳送任何能識別你身份的內容。",
+    "install": "安裝與更新報告",
+    "installHint": "每次安裝或更新時傳送一次：Mumcord 版本、作業系統、處理器類型、是全新安裝還是更新。沒有每次安裝專屬的 ID。保存 1 年。",
+    "metrics": "使用量度數據",
+    "metricsHint": "Mumcord 運行期間：系統（作業系統版本或發行版、處理器與顯示卡型號、四捨五入後的記憶體）、語音延遲、封包遺失、抖動緩衝區、連線時長、重新連線次數、錯誤代碼、mumpeer 與 mumbot 版本、螢幕分享與鏡頭品質。保存 3 個月。",
+    "neverSent": "絕不傳送：名稱、伺服器地址、聊天、音訊、圖片或影片、憑證雜湊值，以及任何與插件有關的內容。",
+    "noSlowdown": "傳送數據絕不會拖慢 Mumcord；如果無法連上我們的服務，數據會直接捨棄。",
+    "showWhatsSent": "查看傳送的內容"
+  },
+  "whatsSent": {
+    "title": "Mumcord 傳送的內容",
+    "intro": "全部內容都在這裡，報告中沒有其他任何東西。記憶體會四捨五入到整數 GB。",
+    "failed": "無法載入報告。請稍後再試。",
+    "installTitle": "安裝與更新報告",
+    "installWhen": "每次安裝或更新時一次 · 保存 1 年",
+    "metricsTitle": "使用量度數據",
+    "metricsWhen": "Mumcord 運行期間不定時傳送 · 保存 3 個月",
+    "notCovered": "此系統上不會傳送。",
+    "source": {
+      "pending": "這是下一份即將傳送的報告內容。",
+      "example": "以這台電腦的數值為例；並沒有這樣的報告在等待傳送。",
+      "last": "這是你上一次連線的數值。",
+      "current": "這是你目前連線到現在為止的數值。"
+    },
+    "groups": {
+      "system": "系統",
+      "voice": "語音",
+      "connection": "連線",
+      "screen": "螢幕分享",
+      "camera": "鏡頭"
+    },
+    "fields": {
+      "appVersion": "Mumcord 版本",
+      "os": "作業系統",
+      "osDistro": "版本或發行版",
+      "arch": "處理器類型",
+      "kind": "類型",
+      "cpu": "處理器系列",
+      "cpuModel": "處理器型號",
+      "ram": "記憶體",
+      "gpu": "顯示卡系列",
+      "gpuModel": "顯示卡型號",
+      "transport": "語音傳輸",
+      "latency": "延遲",
+      "totalLatency": "總延遲",
+      "packetLoss": "封包遺失",
+      "jitterBuffer": "抖動緩衝區",
+      "sendBitrate": "傳送比特率",
+      "serverLimit": "伺服器比特率上限",
+      "audioHealth": "音訊狀態",
+      "audioIssue": "音訊問題",
+      "dropouts": "中斷次數",
+      "lateFrames": "延遲幀",
+      "concealedFrames": "補償幀",
+      "processingAvg": "處理時間（平均）",
+      "processingMax": "處理時間（最長）",
+      "realtimeAudio": "即時音訊",
+      "duration": "時長",
+      "reconnects": "重新連線",
+      "errorCodes": "錯誤代碼",
+      "mumpeer": "伺服器的 mumpeer",
+      "mumbot": "伺服器的 mumbot",
+      "codec": "編解碼器",
+      "video": "影片",
+      "encoder": "編碼器",
+      "droppedFrames": "捨棄的幀"
+    },
+    "values": {
+      "install": "全新安裝",
+      "update": "從 {{version}} 更新",
+      "yes": "是",
+      "no": "否",
+      "good": "良好",
+      "medium": "中",
+      "poor": "差",
+      "hardware": "硬件編碼器",
+      "software": "軟件編碼器"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}}%",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} 小時 {{minutes}} 分鐘",
+      "minutes": "{{minutes}} 分鐘",
+      "seconds": "{{seconds}} 秒",
+      "video": "{{height}}p，{{fps}} fps"
+    }
   }
 }

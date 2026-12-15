@@ -61,6 +61,7 @@ pub mod screen_share;
 pub mod servers;
 pub mod session;
 pub mod settings;
+pub mod telemetry;
 pub mod tray;
 pub mod types;
 pub mod updates;
