@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import type { ChatMessage } from "../../../api";
 import { EmojiPicker } from "../../emoji/EmojiPicker";
 import { EmojiPopover } from "../../emoji/EmojiPopover";
-import type { Align, Side } from "../../emoji/popoverPlacement";
+import type { Align, Side } from "../../../components/popoverPlacement";
 import { reactionBlock, toggleReaction } from "./reactionActions";
 
 export function ReactionPicker({

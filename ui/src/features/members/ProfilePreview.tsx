@@ -241,6 +241,19 @@ function Preview({
     place();
   });
 
+  // A picture in the comment grows the card after it was placed, without a render (#1112).
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || typeof ResizeObserver !== "function") return;
+    const observer = new ResizeObserver(() => {
+      placeRef.current();
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, [gone]);
+
   if (gone) return null;
   const canAct = pinned && user !== undefined;
   return (

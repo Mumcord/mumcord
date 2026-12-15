@@ -12,7 +12,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { placePopover, type Align, type Side } from "./popoverPlacement";
+import { placePopover, type Align, type Side } from "../../components/popoverPlacement";
 
 export function EmojiPopover({
   anchor,

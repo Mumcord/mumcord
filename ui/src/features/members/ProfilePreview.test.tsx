@@ -234,6 +234,61 @@ describe("ProfilePreview", () => {
   });
 });
 
+describe("hover card inside the window (#1112)", () => {
+  /** jsdom has no layout: the card is `height` tall and the person sits at `anchor`. */
+  function layout(anchor: DOMRect, height: number) {
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(288);
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(height);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.classList.contains("profile-preview-trigger") || this.role === "treeitem"
+        ? anchor
+        : new DOMRect();
+    });
+  }
+
+  let resized: (() => void)[] = [];
+  beforeEach(() => {
+    resized = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resized.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("moves up when the card grows after it opened at the bottom edge (a picture in the comment)", async () => {
+    await renderWithPreview();
+    layout(new DOMRect(100, 730, 200, 30), 120);
+    await hover(/^Anna/);
+    const card = screen.getByRole("tooltip");
+    expect(card.style.top).toBe("640px");
+    // The comment's picture loads: the card grows without a render.
+    layout(new DOMRect(100, 730, 200, 30), 300);
+    act(() => {
+      for (const callback of resized) callback();
+    });
+    expect(Number.parseFloat(card.style.top) + 300).toBeLessThanOrEqual(window.innerHeight - 8);
+  });
+
+  it("opens to the left of a person at the right edge of the window", async () => {
+    await renderWithPreview();
+    layout(new DOMRect(900, 100, 110, 30), 200);
+    await hover(/^Anna/);
+    expect(screen.getByRole("tooltip").style.left).toBe(`${String(900 - 8 - 288)}px`);
+  });
+});
+
 describe("placeNextTo", () => {
   const anchor = { left: 100, right: 300, top: 50, bottom: 80 };
 

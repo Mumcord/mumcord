@@ -2,9 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { applyLanguage } from "../../i18n";
 import { EmojiButton } from "./EmojiButton";
-import { placePopover } from "./popoverPlacement";
 
-const WINDOW = { width: 1024, height: 768 };
 const PICKER = { width: 360, height: 400 };
 
 /** jsdom has no layout: give the picker a size and the anchor a place in the window. */
@@ -24,50 +22,6 @@ beforeAll(async () => {
 
 afterEach(() => {
   vi.restoreAllMocks();
-});
-
-describe("placePopover", () => {
-  const anchor = { left: 100, top: 300, right: 132, bottom: 332 };
-
-  it("opens on the preferred side when it has room", () => {
-    expect(placePopover(anchor, PICKER, WINDOW, "bottom", "start")).toEqual({
-      side: "bottom",
-      left: 100,
-      top: 338,
-    });
-    expect(
-      placePopover({ ...anchor, top: 700, bottom: 732 }, PICKER, WINDOW, "top", "end"),
-    ).toEqual({ side: "top", left: 8, top: 294 });
-  });
-
-  it("flips upwards near the bottom of the window and downwards near the top", () => {
-    expect(
-      placePopover({ ...anchor, top: 740, bottom: 740 }, PICKER, WINDOW, "bottom", "end").side,
-    ).toBe("top");
-    expect(
-      placePopover({ ...anchor, top: 20, bottom: 52 }, PICKER, WINDOW, "top", "start").side,
-    ).toBe("bottom");
-  });
-
-  it("keeps the preferred side when neither side has room, and stays inside the window", () => {
-    const small = { width: 300, height: 200 };
-    expect(
-      placePopover({ ...anchor, top: 90, bottom: 110 }, PICKER, small, "top", "start"),
-    ).toEqual({
-      side: "top",
-      left: 8,
-      top: 8,
-    });
-    expect(
-      placePopover(
-        { left: 1000, top: 400, right: 1020, bottom: 420 },
-        PICKER,
-        WINDOW,
-        "bottom",
-        "start",
-      ).left,
-    ).toBe(WINDOW.width - 8 - PICKER.width);
-  });
 });
 
 describe("composer emoji picker", () => {
