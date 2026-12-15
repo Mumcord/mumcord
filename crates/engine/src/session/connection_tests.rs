@@ -167,3 +167,45 @@ async fn voice_over_the_tunnel_is_counted_and_whispers_are_reported() {
     let stats = c.engine.connection_stats(c.server_id).expect("stats");
     assert!(stats.packets_received >= 2);
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_whisper_without_its_end_expires_and_listened_voice_is_played() {
+    let old_server = Welcome {
+        version_v2: (1u64 << 48) | (4u64 << 32),
+        ..welcome()
+    };
+    let (mut c, devices) = connected_with_audio(old_server, "Me").await;
+    let _running = devices.run();
+    c.engine.join_channel(c.server_id, 1).expect("join");
+    c.event(|e| matches!(e, EngineEvent::VoiceServerChanged(Some(_))).then_some(()))
+        .await;
+    c.engine.inner.ensure_audio().await.expect("audio");
+    // Shouted to us, and the terminator never comes.
+    c.server.send(
+        MessageType::UdpTunnel,
+        &Raw(legacy_voice(ALEX as u8, 1, false)),
+    );
+    c.event(|e| match e {
+        EngineEvent::IncomingWhisperChanged {
+            session: ALEX,
+            kind: Some(_),
+        } => Some(()),
+        _ => None,
+    })
+    .await;
+    c.event(|e| match e {
+        EngineEvent::IncomingWhisperChanged {
+            session: ALEX,
+            kind: None,
+        } => Some(()),
+        _ => None,
+    })
+    .await;
+    // Voice heard through a channel listener goes to the mixer with the listener's gain.
+    c.server.send(
+        MessageType::UdpTunnel,
+        &Raw(legacy_voice(ALEX as u8, 3, true)),
+    );
+    c.event(|e| matches!(e, EngineEvent::TalkStateChanged { session: ALEX, .. }).then_some(()))
+        .await;
+}

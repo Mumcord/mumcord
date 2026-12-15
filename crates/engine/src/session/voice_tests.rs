@@ -65,6 +65,19 @@ async fn the_mic_test_pauses_voice_and_gives_it_back() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_mic_test_records_plays_back_and_ends_by_itself() {
+    let (mut c, devices) = in_channel(1).await;
+    let _running = devices.run();
+    c.engine.mic_test_start(None).await.expect("start");
+    assert_eq!(phase(&mut c).await, MicTestPhase::Recording);
+    // The whole 5 s are recorded and played back, long enough for the phase checks to see
+    // the playback.
+    assert_eq!(phase(&mut c).await, MicTestPhase::Playing);
+    assert_eq!(phase(&mut c).await, MicTestPhase::Done);
+    assert!(c.engine.inner.core.lock().expect("core").pipeline.is_some());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_mic_test_on_unsaved_devices_ends_on_the_saved_ones() {
     let (mut c, _devices) = in_channel(1).await;
     c.engine
@@ -172,4 +185,56 @@ async fn a_channel_profile_applies_while_the_user_is_in_the_channel() {
     c.event(|e| matches!(e, EngineEvent::ActiveAudioProfileChanged(None)).then_some(()))
         .await;
     assert!(!c.engine.inner.controls.low_latency());
+}
+
+/// Waits until the client sends a user state that `sent` accepts.
+fn sent(c: &Connected, sent: impl Fn(&proto::UserState) -> bool) {
+    while !sent(&c.server.expect(MessageType::UserState)) {}
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn mute_and_deafen_act_on_the_voice_server() {
+    let (c, _devices) = in_channel(1).await;
+    c.engine.set_self_deaf(true).expect("deaf");
+    sent(&c, |s| s.self_deaf == Some(true));
+    assert_eq!(
+        c.engine.own_mute_state(),
+        crate::OwnMuteState {
+            muted: true,
+            deafened: true
+        }
+    );
+    // Undeafening unmutes too unless the user muted.
+    c.engine.set_self_deaf_in_voice(false).expect("undeaf");
+    sent(&c, |s| s.self_deaf == Some(false));
+    sent(&c, |s| s.self_mute == Some(false));
+    c.engine.set_self_mute_in_voice(true).expect("mute");
+    sent(&c, |s| s.self_mute == Some(true));
+    c.engine.set_self_mute(false).expect("unmute");
+    sent(&c, |s| s.self_mute == Some(false));
+    assert_eq!(c.engine.own_mute_state(), crate::OwnMuteState::default());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn without_voice_only_the_choice_for_the_next_join_changes() {
+    let (c, _devices) = connected_with_audio(welcome(), "Me").await;
+    // A read-only server stays read-only for the "in voice" variants.
+    c.engine.set_self_deaf_in_voice(true).expect("remember");
+    assert!(c.engine.voice_server().is_none());
+    assert_eq!(
+        c.engine.own_mute_state(),
+        crate::OwnMuteState {
+            muted: true,
+            deafened: true
+        }
+    );
+    c.engine.set_self_mute_in_voice(false).expect("remember");
+    c.engine.set_self_deaf_in_voice(false).expect("remember");
+    assert_eq!(c.engine.own_mute_state(), crate::OwnMuteState::default());
+    // The plain variant turns voice on on the only connected server.
+    c.engine.set_self_deaf(false).expect("undeafen");
+    assert_eq!(c.engine.voice_server(), Some(c.server_id));
+    sent(&c, |s| s.self_deaf == Some(false));
+    c.engine.leave_voice();
+    assert!(c.engine.voice_server().is_none());
 }

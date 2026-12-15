@@ -1,15 +1,58 @@
 //! Helpers for the session tests: an engine with test-fed audio connected to the fake server.
 
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+
 use mumcord_audio::io::{ExternalCapture, ExternalFormat, ExternalPlayback, external};
 
 use crate::test_server::{Connected, FakeServer, Welcome, wait_event};
 use crate::{Engine, EngineEvent, PasswordChange, SecretStore, ServerFields};
 
 /// The host's ends of the external audio backend; voice runs without real devices while they
-/// live. Nothing feeds them: the pipeline only needs the backend to start.
+/// live. Nothing feeds them until [`Devices::run`]: the pipeline only needs the backend to start.
 pub struct Devices {
-    _capture: ExternalCapture,
-    _playback: ExternalPlayback,
+    capture: ExternalCapture,
+    playback: ExternalPlayback,
+}
+
+/// The devices' clock: silence in and playback out every 10 ms, until dropped.
+pub struct Running {
+    stop: Arc<AtomicBool>,
+    thread: Option<std::thread::JoinHandle<()>>,
+}
+
+impl Devices {
+    /// Runs the devices as the system's audio callbacks do.
+    pub fn run(self) -> Running {
+        let Self {
+            mut capture,
+            mut playback,
+        } = self;
+        let stop = Arc::new(AtomicBool::new(false));
+        let stopped = stop.clone();
+        let thread = std::thread::spawn(move || {
+            let (input, mut output) = ([0.0f32; 480], [0.0f32; 480]);
+            while !stopped.load(Ordering::Relaxed) {
+                capture.push_f32(&input);
+                playback.pull_f32(&mut output);
+                std::thread::sleep(Duration::from_millis(10));
+            }
+        });
+        Running {
+            stop,
+            thread: Some(thread),
+        }
+    }
+}
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+    }
 }
 
 /// Like [`crate::test_server::connected`], but the engine's audio is the external backend, so
@@ -68,10 +111,7 @@ pub async fn connected_with_audio(welcome: Welcome, username: &str) -> (Connecte
             server_id,
             server,
         },
-        Devices {
-            _capture: capture,
-            _playback: playback,
-        },
+        Devices { capture, playback },
     )
 }
 
