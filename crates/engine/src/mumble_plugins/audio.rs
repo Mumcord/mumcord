@@ -202,7 +202,7 @@ async fn start_audio(
         let process = process.clone();
         tokio::task::spawn_blocking(move || {
             process
-                .call_with_result(PluginCall::StartAudio { path })
+                .call_with_result(PluginCall::StartAudio { path, file: None })
                 .and_then(|answer| answer.recv_timeout(START_WAIT).ok().flatten())
         })
         .await

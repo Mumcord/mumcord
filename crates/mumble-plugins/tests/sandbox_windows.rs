@@ -114,7 +114,7 @@ fn audio_callbacks_run_inside_the_sandbox() {
     let bridge = Arc::new(AudioBridge::create_in(exchange.path()).expect("the shared file"));
     let path = bridge.path().expect("its file");
     let result = process
-        .call_with_result(PluginCall::StartAudio { path })
+        .call_with_result(PluginCall::StartAudio { path, file: None })
         .expect("the plugin runs")
         .recv_timeout(WAIT)
         .expect("the plugin returned from the call");
