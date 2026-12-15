@@ -1431,24 +1431,33 @@ export function MessageList({
             </span>
           </div>
         ) : null}
-        {away ? (
-          <button
-            type="button"
-            className="chat-jump"
-            aria-label={
-              unseen > 0 ? t("list.jumpToNewestUnseen", { count: unseen }) : t("list.jumpToNewest")
-            }
-            aria-keyshortcuts="Control+End"
-            onClick={jumpToNewest}
-          >
-            {t("list.jumpToNewest")}
-            {unseen > 0 ? (
-              <span className="chat-jump__count" aria-hidden="true">
-                {unseen}
-              </span>
-            ) : null}
-          </button>
-        ) : null}
+        {/* Over the list's bottom edge: the copy note centred left of "Jump to newest". Both stay inside
+            the list, clear of the composer below it (issue #1103). */}
+        <div className="chat-list-float">
+          <p className="chat-link-copied" role="status" hidden={copyNote === null}>
+            {copyNote ?? ""}
+          </p>
+          {away ? (
+            <button
+              type="button"
+              className="chat-jump"
+              aria-label={
+                unseen > 0
+                  ? t("list.jumpToNewestUnseen", { count: unseen })
+                  : t("list.jumpToNewest")
+              }
+              aria-keyshortcuts="Control+End"
+              onClick={jumpToNewest}
+            >
+              <span className="chat-jump__label">{t("list.jumpToNewest")}</span>
+              {unseen > 0 ? (
+                <span className="chat-jump__count" aria-hidden="true">
+                  {unseen}
+                </span>
+              ) : null}
+            </button>
+          ) : null}
+        </div>
       </div>
       {menu ? (
         <ContextMenu
@@ -1539,9 +1548,6 @@ export function MessageList({
           notify={setCopyNote}
         />
       ) : null}
-      <p className="chat-link-copied" role="status" hidden={copyNote === null}>
-        {copyNote ?? ""}
-      </p>
       {viewer ? (
         <ImageViewer
           images={viewer.images}
