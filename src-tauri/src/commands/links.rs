@@ -280,11 +280,21 @@ pub async fn audio_save(
     url: String,
     dialog: SaveDialog,
 ) -> ApiResult<bool> {
-    let Some(path) = pick_save_path(&window, dialog).await? else {
+    let path = pick_save_path(&window, dialog).await?;
+    save_audio(&engine, &url, path).await
+}
+
+/// Saves the audio file of `url` to `path`, the save dialog's answer (`None`: cancelled).
+async fn save_audio(
+    engine: &Engine,
+    url: &str,
+    path: Option<std::path::PathBuf>,
+) -> ApiResult<bool> {
+    let Some(path) = path else {
         return Ok(false);
     };
     let file = engine
-        .audio_file(&url)
+        .audio_file(url)
         .await
         .ok_or_else(|| ApiError::new(ErrorCode::InvalidInput, "not a playable audio file"))?;
     std::fs::write(&path, file.bytes)
@@ -620,6 +630,57 @@ mod tests {
             MumbleLinkStats::from(QueryOutcome::Unreachable),
             MumbleLinkStats::Unreachable
         );
+    }
+
+    #[test]
+    fn an_answering_server_shows_its_numbers_and_a_query_waits_for_the_privacy_switch() {
+        let version = mumble_client_protocol::MumbleVersion::new(1, 5, 735);
+        let answered = QueryOutcome::Answered(mumcord_engine::server_query::ServerQuery {
+            ping_ms: 12,
+            users: 3,
+            max_users: 50,
+            version,
+        });
+        assert_eq!(
+            MumbleLinkStats::from(answered),
+            MumbleLinkStats::Answered {
+                ping_ms: 12,
+                users: 3,
+                max_users: 50,
+                version: version.to_string(),
+            }
+        );
+
+        let t = TestApp::new();
+        let mut settings = t.engine().settings().expect("settings");
+        settings.link_previews = false;
+        t.block_on(t.engine().update_settings(settings))
+            .expect("saved");
+        let stats = t
+            .block_on(mumble_link_stats(
+                t.engine(),
+                "mumble://127.0.0.1:9".into(),
+                false,
+            ))
+            .expect("stats");
+        assert_eq!(stats, MumbleLinkStats::PrivacyOff, "nothing was asked");
+    }
+
+    #[test]
+    fn a_cancelled_or_unplayable_audio_save_writes_nothing() {
+        let t = TestApp::new();
+        let url = "http://127.0.0.1:9/song.mp3";
+        assert!(
+            !t.block_on(save_audio(&t.engine(), url, None))
+                .expect("cancel")
+        );
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join("song.mp3");
+        let refused = t
+            .block_on(save_audio(&t.engine(), url, Some(path.clone())))
+            .expect_err("nothing to save");
+        assert_eq!(refused.code, ErrorCode::InvalidInput);
+        assert!(!path.exists());
     }
 
     #[test]
