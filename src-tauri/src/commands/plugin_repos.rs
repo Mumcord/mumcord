@@ -169,20 +169,7 @@ fn installed_per_repository(engine: &Engine) -> ApiResult<Vec<String>> {
 /// Turns off the plugins that came from `repository` (FR-6.75). A plugin that cannot be turned
 /// off is logged, not fatal: the repository change itself has already happened.
 async fn turn_off_plugins(app: &AppHandle, engine: &Engine, repository: i64) -> ApiResult<()> {
-    let source = source_of(repository);
-    let ids: Vec<String> = {
-        let store = engine.store_handle();
-        let store = store
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        store
-            .plugins()
-            .map_err(store_error)?
-            .into_iter()
-            .filter(|p| p.removed_at.is_none() && p.enabled && p.source == source)
-            .map(|p| p.id)
-            .collect()
-    };
+    let ids = enabled_plugins_of(engine, repository)?;
     let plugins = plugins_of(app)?;
     for id in ids {
         let target = id.clone();
@@ -193,6 +180,118 @@ async fn turn_off_plugins(app: &AppHandle, engine: &Engine, repository: i64) -> 
             tracing::warn!(plugin = %id, %error, "turning off a plugin of a repository failed");
         }
     }
+    Ok(())
+}
+
+/// The installed plugins from `repository` that are switched on.
+fn enabled_plugins_of(engine: &Engine, repository: i64) -> ApiResult<Vec<String>> {
+    let source = source_of(repository);
+    let store = engine.store_handle();
+    let store = store
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    Ok(store
+        .plugins()
+        .map_err(store_error)?
+        .into_iter()
+        .filter(|p| p.removed_at.is_none() && p.enabled && p.source == source)
+        .map(|p| p.id)
+        .collect())
+}
+
+/// Stores a verified repository with its key pinned.
+fn add_checked(
+    engine: &Engine,
+    checked: &mumcord_plugins::registry::RepoPreview,
+    expected_key: Option<&str>,
+) -> ApiResult<RepositoryView> {
+    let new = NewPluginRepository {
+        url: checked.url.clone(),
+        name: checked.info.name.clone(),
+        public_key: checked.info.public_key.clone(),
+    };
+    let now = now_millis();
+    let (id, repository) = {
+        let store = engine.store_handle();
+        let store = store
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let id = store
+            .add_plugin_repository(&new, now)
+            .map_err(store_error)?;
+        // The preview already rejected a key that differs, so any entered key matched.
+        let key_entered = expected_key.is_some_and(|k| !k.trim().is_empty());
+        if key_entered {
+            store
+                .set_plugin_repository_expected_key_matched(id, true)
+                .map_err(store_error)?;
+        }
+        let repository = store
+            .plugin_repositories()
+            .map_err(store_error)?
+            .into_iter()
+            .find(|r| r.id == id)
+            .ok_or_else(|| ApiError::new(ErrorCode::Internal, "the repository vanished"))?;
+        (id, repository)
+    };
+    tracing::info!(repository = id, "added a plugin repository");
+    Ok(view(&repository, 0))
+}
+
+/// Stores the switch of repository `id` and returns its row id. A repository paused for a key
+/// change is only switched on through `plugin_repo_accept_key`.
+fn store_enabled(engine: &Engine, id: u32, enabled: bool) -> ApiResult<i64> {
+    let repository = find(engine, id)?;
+    if enabled && repository.paused_reason.as_deref() == Some(KEY_CHANGED) {
+        return Err(invalid("review the key change first"));
+    }
+    let store = engine.store_handle();
+    let store = store
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    store
+        .set_plugin_repository_enabled(repository.id, enabled)
+        .map_err(store_error)?;
+    Ok(repository.id)
+}
+
+fn forget(engine: &Engine, repository: i64) -> ApiResult<()> {
+    let store = engine.store_handle();
+    let store = store
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    store
+        .remove_plugin_repository(repository)
+        .map_err(store_error)
+}
+
+fn key_change_review(
+    repository: PluginRepository,
+    outcome: RepoOutcome,
+) -> ApiResult<KeyChangeReview> {
+    let new_key = match outcome {
+        RepoOutcome::KeyChanged { new_key, .. } | RepoOutcome::Rotated { new_key, .. } => new_key,
+        RepoOutcome::Loaded(_) => return Err(invalid("the repository key did not change")),
+    };
+    Ok(KeyChangeReview {
+        name: repository.name,
+        old_fingerprint: key_fingerprint(&repository.public_key).unwrap_or_default(),
+        new_fingerprint: key_fingerprint(&new_key).unwrap_or_default(),
+    })
+}
+
+fn pin_key(engine: &Engine, repository: i64, key: &str) -> ApiResult<()> {
+    let now = now_millis();
+    {
+        let store = engine.store_handle();
+        let store = store
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        store
+            .replace_plugin_repository_key(repository, key, now)
+            .map_err(store_error)?;
+    }
+    tracing::info!(repository, "pinned a new repository key");
     Ok(())
 }
 
@@ -254,40 +353,9 @@ pub async fn plugin_repo_add(
     expected_key: Option<String>,
 ) -> ApiResult<RepositoryView> {
     let checked = preview(&app, &engine, &url, expected_key.as_deref()).await?;
-    let new = NewPluginRepository {
-        url: checked.url.clone(),
-        name: checked.info.name.clone(),
-        public_key: checked.info.public_key.clone(),
-    };
-    let now = now_millis();
-    let (id, repository) = {
-        let store = engine.store_handle();
-        let store = store
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        let id = store
-            .add_plugin_repository(&new, now)
-            .map_err(store_error)?;
-        // The preview already rejected a key that differs, so any entered key matched.
-        let key_entered = expected_key
-            .as_deref()
-            .is_some_and(|k| !k.trim().is_empty());
-        if key_entered {
-            store
-                .set_plugin_repository_expected_key_matched(id, true)
-                .map_err(store_error)?;
-        }
-        let repository = store
-            .plugin_repositories()
-            .map_err(store_error)?
-            .into_iter()
-            .find(|r| r.id == id)
-            .ok_or_else(|| ApiError::new(ErrorCode::Internal, "the repository vanished"))?;
-        (id, repository)
-    };
-    tracing::info!(repository = id, "added a plugin repository");
+    let added = add_checked(&engine, &checked, expected_key.as_deref())?;
     announce_change(&app);
-    Ok(view(&repository, 0))
+    Ok(added)
 }
 
 /// Switches a repository on or off. Off turns its plugins off too (FR-6.75). Switching on a
@@ -299,21 +367,9 @@ pub async fn plugin_repo_set_enabled(
     id: u32,
     enabled: bool,
 ) -> ApiResult<()> {
-    let repository = find(&engine, id)?;
-    if enabled && repository.paused_reason.as_deref() == Some(KEY_CHANGED) {
-        return Err(invalid("review the key change first"));
-    }
-    {
-        let store = engine.store_handle();
-        let store = store
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        store
-            .set_plugin_repository_enabled(repository.id, enabled)
-            .map_err(store_error)?;
-    }
+    let repository = store_enabled(&engine, id, enabled)?;
     if !enabled {
-        turn_off_plugins(&app, &engine, repository.id).await?;
+        turn_off_plugins(&app, &engine, repository).await?;
     }
     announce_change(&app);
     Ok(())
@@ -329,15 +385,7 @@ pub async fn plugin_repo_remove(
 ) -> ApiResult<()> {
     let repository = find(&engine, id)?;
     turn_off_plugins(&app, &engine, repository.id).await?;
-    {
-        let store = engine.store_handle();
-        let store = store
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        store
-            .remove_plugin_repository(repository.id)
-            .map_err(store_error)?;
-    }
+    forget(&engine, repository.id)?;
     announce_change(&app);
     Ok(())
 }
@@ -371,15 +419,7 @@ pub async fn plugin_repo_review_key(
     )
     .await
     .map_err(registry_error)?;
-    let new_key = match outcome {
-        RepoOutcome::KeyChanged { new_key, .. } | RepoOutcome::Rotated { new_key, .. } => new_key,
-        RepoOutcome::Loaded(_) => return Err(invalid("the repository key did not change")),
-    };
-    Ok(KeyChangeReview {
-        name: repository.name,
-        old_fingerprint: key_fingerprint(&repository.public_key).unwrap_or_default(),
-        new_fingerprint: key_fingerprint(&new_key).unwrap_or_default(),
-    })
+    key_change_review(repository, outcome)
 }
 
 /// The user trusts the new key: pins it and switches the repository back on. The key is read
@@ -392,17 +432,7 @@ pub async fn plugin_repo_accept_key(
 ) -> ApiResult<()> {
     let repository = find(&engine, id)?;
     let checked = preview(&app, &engine, &repository.url, None).await?;
-    let now = now_millis();
-    {
-        let store = engine.store_handle();
-        let store = store
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        store
-            .replace_plugin_repository_key(repository.id, &checked.info.public_key, now)
-            .map_err(store_error)?;
-    }
-    tracing::info!(repository = repository.id, "pinned a new repository key");
+    pin_key(&engine, repository.id, &checked.info.public_key)?;
     announce_change(&app);
     Ok(())
 }
@@ -410,6 +440,7 @@ pub async fn plugin_repo_accept_key(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_support::TestApp;
 
     fn repository(paused: Option<&str>) -> PluginRepository {
         PluginRepository {
@@ -424,6 +455,207 @@ mod tests {
             last_checked: None,
             expected_key_matched: false,
         }
+    }
+
+    const KEY_A: &str = "RWQf6LRCGA9i53mlYecO4IzT51TGPpvWucNSCh1CBM0QTaLn73Y7GFO3";
+    const KEY_B: &str = "RWStYW7iMZi0HAbHe+TL+GQ4NH70MYE6hJMKZDGGvpbqucV6UpbYwVXz";
+
+    fn checked(url: &str, key: &str) -> mumcord_plugins::registry::RepoPreview {
+        mumcord_plugins::registry::RepoPreview {
+            url: url.into(),
+            info: RepositoryInfo {
+                name: "Friends' plugins".into(),
+                homepage: Some("https://example.org".into()),
+                contact: None,
+                public_key: key.into(),
+            },
+            fingerprint: key_fingerprint(key).expect("fingerprint"),
+            plugin_count: 4,
+            ignored: vec![mumcord_plugins::registry::Ignored {
+                id: "mumcord-chat".into(),
+                reason: mumcord_plugins::registry::IgnoredReason::ReservedPrefix,
+            }],
+        }
+    }
+
+    fn plugin(
+        id: &str,
+        source: &str,
+        enabled: bool,
+        removed: bool,
+    ) -> mumcord_engine::store::PluginRecord {
+        mumcord_engine::store::PluginRecord {
+            id: id.into(),
+            version: "1.0.0".into(),
+            previous_version: None,
+            source: source.into(),
+            sha256: None,
+            author_key: None,
+            enabled,
+            disabled_reason: None,
+            visibility: mumcord_engine::store::PluginVisibility::Everyone,
+            granted: Vec::new(),
+            pinned: false,
+            notifications: false,
+            removed_at: removed.then_some(1),
+            installed_at: 0,
+        }
+    }
+
+    fn save(t: &TestApp, record: &mumcord_engine::store::PluginRecord) {
+        let store = t.engine().store_handle();
+        store
+            .lock()
+            .expect("store")
+            .save_plugin(record)
+            .expect("save");
+    }
+
+    #[test]
+    fn the_add_dialog_shows_name_key_and_left_out_entries() {
+        let shown = preview_of(checked("https://example.org/index.json", KEY_A));
+        assert_eq!(shown.name, "Friends' plugins");
+        assert_eq!(shown.homepage.as_deref(), Some("https://example.org"));
+        assert_eq!(
+            shown.fingerprint,
+            key_fingerprint(KEY_A).expect("fingerprint")
+        );
+        assert_eq!(shown.plugin_count, 4);
+        assert_eq!(shown.notes.len(), 1);
+        assert!(shown.notes[0].contains("mumcord-chat"));
+    }
+
+    #[test]
+    fn added_repositories_are_listed_with_their_installed_plugins() {
+        let t = TestApp::new();
+        let a = add_checked(
+            &t.engine(),
+            &checked("https://a.example/index.json", KEY_A),
+            None,
+        )
+        .expect("add a");
+        assert_eq!(a.name, "Friends' plugins");
+        assert_eq!(a.fingerprint, key_fingerprint(KEY_A).expect("fingerprint"));
+        assert!(a.enabled);
+        assert!(!a.key_changed);
+        assert_eq!(a.installed_plugins, 0);
+        let b = add_checked(
+            &t.engine(),
+            &checked("https://b.example/index.json", KEY_B),
+            Some(KEY_B),
+        )
+        .expect("add b");
+        let matched = find(&t.engine(), b.id).expect("find b");
+        assert!(matched.expected_key_matched);
+        assert!(
+            !find(&t.engine(), a.id)
+                .expect("find a")
+                .expected_key_matched
+        );
+
+        let again = add_checked(
+            &t.engine(),
+            &checked("https://a.example/index.json", KEY_A),
+            None,
+        )
+        .expect_err("duplicate");
+        assert_eq!(again.code, ErrorCode::InvalidInput);
+
+        let a_source = source_of(i64::from(a.id));
+        save(&t, &plugin("one", &a_source, true, false));
+        save(&t, &plugin("two", &a_source, false, false));
+        save(&t, &plugin("gone", &a_source, true, true));
+        save(&t, &plugin("official", "official", true, false));
+
+        let listed = t.block_on(plugin_repos_list(t.engine())).expect("list");
+        let counts: Vec<(u32, u32)> = listed.iter().map(|r| (r.id, r.installed_plugins)).collect();
+        assert_eq!(counts, [(a.id, 2), (b.id, 0)]);
+        assert_eq!(
+            enabled_plugins_of(&t.engine(), i64::from(a.id)).expect("enabled"),
+            ["one"]
+        );
+    }
+
+    #[test]
+    fn a_repository_paused_for_a_key_change_is_switched_on_only_by_accepting_the_key() {
+        let t = TestApp::new();
+        let added = add_checked(
+            &t.engine(),
+            &checked("https://a.example/index.json", KEY_A),
+            None,
+        )
+        .expect("add");
+        store_enabled(&t.engine(), added.id, false).expect("off");
+        assert!(!find(&t.engine(), added.id).expect("find").enabled);
+        store_enabled(&t.engine(), added.id, true).expect("on");
+        assert!(find(&t.engine(), added.id).expect("find").enabled);
+
+        {
+            let store = t.engine().store_handle();
+            store
+                .lock()
+                .expect("store")
+                .pause_plugin_repository(i64::from(added.id), KEY_CHANGED)
+                .expect("pause");
+        }
+        let listed = t.block_on(plugin_repos_list(t.engine())).expect("list");
+        assert!(listed[0].key_changed);
+        assert!(!listed[0].enabled);
+        let refused = store_enabled(&t.engine(), added.id, true).expect_err("refused");
+        assert_eq!(refused.code, ErrorCode::InvalidInput);
+
+        pin_key(&t.engine(), i64::from(added.id), KEY_B).expect("pin");
+        let accepted = find(&t.engine(), added.id).expect("find");
+        assert_eq!(accepted.public_key, KEY_B);
+        assert!(accepted.enabled);
+        assert_eq!(accepted.paused_reason, None);
+    }
+
+    #[test]
+    fn a_removed_repository_is_gone() {
+        let t = TestApp::new();
+        let added = add_checked(
+            &t.engine(),
+            &checked("https://a.example/index.json", KEY_A),
+            None,
+        )
+        .expect("add");
+        forget(&t.engine(), i64::from(added.id)).expect("remove");
+        assert!(
+            t.block_on(plugin_repos_list(t.engine()))
+                .expect("list")
+                .is_empty()
+        );
+        let missing = find(&t.engine(), added.id).expect_err("gone");
+        assert_eq!(missing.code, ErrorCode::NotFound);
+        let missing = store_enabled(&t.engine(), added.id, true).expect_err("gone");
+        assert_eq!(missing.code, ErrorCode::NotFound);
+    }
+
+    #[test]
+    fn the_key_review_names_the_old_and_the_new_key() {
+        let mut paused = repository(Some(KEY_CHANGED));
+        paused.public_key = KEY_A.into();
+        let review = key_change_review(
+            paused,
+            RepoOutcome::KeyChanged {
+                new_key: KEY_B.into(),
+                fingerprint: String::new(),
+            },
+        )
+        .expect("review");
+        assert_eq!(review.name, "Example");
+        assert_eq!(review.old_fingerprint, key_fingerprint(KEY_A).expect("a"));
+        assert_eq!(review.new_fingerprint, key_fingerprint(KEY_B).expect("b"));
+        assert_ne!(review.old_fingerprint, review.new_fingerprint);
+    }
+
+    #[test]
+    fn too_many_repositories_is_an_input_error_and_others_are_internal() {
+        let too_many = store_error(StoreError::TooManyPluginRepositories { max: 10 });
+        assert_eq!(too_many.code, ErrorCode::InvalidInput);
+        let other = store_error(StoreError::RollbackUnavailable);
+        assert_eq!(other.code, ErrorCode::Internal);
     }
 
     #[test]
