@@ -856,6 +856,51 @@ describe("quick settings (FR-1.66)", () => {
     });
   });
 
+  it("moves through the rows with the arrow keys, Home and End", async () => {
+    await setup();
+    fireEvent.contextMenu(gear());
+    const menu = await screen.findByRole("menu", { name: "Quick settings" });
+    await waitFor(() => {
+      expect(menu).toContainElement(document.activeElement as HTMLElement);
+    });
+    fireEvent.keyDown(menu, { key: "Home" });
+    const first = document.activeElement;
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(document.activeElement).not.toBe(first);
+    fireEvent.keyDown(menu, { key: "ArrowUp" });
+    expect(document.activeElement).toBe(first);
+    fireEvent.keyDown(menu, { key: "End" });
+    expect(menu).toContainElement(document.activeElement as HTMLElement);
+    expect(document.activeElement).not.toBe(first);
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(first);
+  });
+
+  it("steps through a segmented control with the horizontal arrows", async () => {
+    await setup();
+    fireEvent.contextMenu(gear());
+    const always = await screen.findByRole("menuitemradio", { name: "Always on" });
+    always.focus();
+    const radios = within(always.parentElement as HTMLElement).getAllByRole("menuitemradio");
+    const at = radios.indexOf(always);
+    fireEvent.keyDown(always, { key: "ArrowRight" });
+    expect(radios[(at + 1) % radios.length]).toHaveFocus();
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: "ArrowLeft" });
+    expect(always).toHaveFocus();
+  });
+
+  it("closes with Tab and on a click outside", async () => {
+    await setup();
+    fireEvent.contextMenu(gear());
+    const menu = await screen.findByRole("menu", { name: "Quick settings" });
+    fireEvent.keyDown(menu, { key: "Tab" });
+    expect(screen.queryByRole("menu", { name: "Quick settings" })).toBeNull();
+    fireEvent.contextMenu(gear());
+    await screen.findByRole("menu", { name: "Quick settings" });
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole("menu", { name: "Quick settings" })).toBeNull();
+  });
+
   it("toggles now playing and a normal click reopens the menu", async () => {
     await setup();
     fireEvent.contextMenu(gear());
