@@ -3017,6 +3017,65 @@ mod tests {
                 (ErrorCode::NotFound, "plugin not in the list")
             );
         }
+
+        let index = |id: &str, versions| (id.to_owned(), listing(id, versions));
+        let listed = [
+            index(
+                "dice",
+                serde_json::json!([
+                    version("1.0.0", serde_json::json!({})),
+                    version("2.0.0", serde_json::json!({"min_mumcord": "99.0"})),
+                ]),
+            ),
+            index(
+                "later",
+                serde_json::json!([version("2.0.0", serde_json::json!({"min_mumcord": "99.0"}))]),
+            ),
+            index(
+                "alien",
+                serde_json::json!([version("1.0.0", serde_json::json!({"api": 99}))]),
+            ),
+        ];
+        let score_of = |id: &str, version: Option<&str>, from| {
+            let (_, index) = listed.iter().find(|(i, _)| i == id).expect("listed");
+            let index = index.clone();
+            fx.plugins
+                .service()
+                .lock()
+                .expect("service")
+                .note_index(Source::Official, &index)
+                .expect("noted");
+            t.block_on(score(
+                &fx.plugins,
+                id.into(),
+                version.map(str::to_owned),
+                from,
+            ))
+        };
+        let listing_score = PluginScoreSource::Listing;
+        assert_eq!(
+            score_of("dice", None, listing_score),
+            Ok(PluginScored::Official)
+        );
+        assert_eq!(
+            score_of("dice", Some("2.0.0"), listing_score),
+            Ok(PluginScored::Official),
+            "a version Mumcord cannot run yet is still scored"
+        );
+        assert_eq!(
+            score_of("later", None, listing_score),
+            Ok(PluginScored::Official),
+            "the newest version stands in"
+        );
+        assert_eq!(
+            score_of("dice", Some("9.9.9"), listing_score).map_err(|e| e.message),
+            Err("version not in the list".into())
+        );
+        assert!(score_of("alien", None, listing_score).is_err());
+        assert_eq!(
+            score_of("dice", None, PluginScoreSource::Package).map_err(|e| e.message),
+            Err("the package was not downloaded yet".into())
+        );
     }
 
     #[test]
