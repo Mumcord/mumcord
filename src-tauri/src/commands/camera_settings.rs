@@ -316,6 +316,7 @@ pub fn camera_devices_watch_stop(watch: State<'_, CameraDeviceWatch>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_support::TestApp;
 
     #[test]
     fn stored_backgrounds_convert_to_the_ui_shape_and_back() {
@@ -394,5 +395,62 @@ mod tests {
         let path = dir.path().join("broken.jpg");
         std::fs::write(&path, b"not a picture").expect("test setup");
         assert_eq!(thumbnail(&path), None);
+    }
+
+    #[test]
+    fn stored_effect_qualities_convert_to_the_ui_shape() {
+        for (stored, ui) in [
+            (store::CameraEffectQuality::Auto, CameraEffectQuality::Auto),
+            (store::CameraEffectQuality::Best, CameraEffectQuality::Best),
+            (
+                store::CameraEffectQuality::Light,
+                CameraEffectQuality::Light,
+            ),
+        ] {
+            assert_eq!(CameraEffectQuality::from(stored), ui);
+        }
+    }
+
+    #[test]
+    fn own_backgrounds_are_added_listed_and_removed() {
+        let t = TestApp::new();
+        let dir = tempfile::tempdir().expect("test setup");
+        let path = dir.path().join("desk.png");
+        image::RgbImage::new(640, 360)
+            .save(&path)
+            .expect("test setup");
+
+        let added = t
+            .block_on(camera_own_background_add(
+                t.engine(),
+                path.display().to_string(),
+            ))
+            .expect("add");
+        assert!(
+            added
+                .thumbnail
+                .as_deref()
+                .is_some_and(|url| url.starts_with("data:image/jpeg;base64,"))
+        );
+        let library = t.block_on(camera_backgrounds(t.engine())).expect("library");
+        let own: Vec<&str> = library.own.iter().map(|b| b.id.as_str()).collect();
+        assert_eq!(own, [added.id.as_str()]);
+
+        camera_own_background_remove(t.engine(), added.id).expect("remove");
+        let library = t.block_on(camera_backgrounds(t.engine())).expect("library");
+        assert!(library.own.is_empty());
+    }
+
+    #[test]
+    fn a_file_that_is_no_picture_is_not_added() {
+        let t = TestApp::new();
+        let dir = tempfile::tempdir().expect("test setup");
+        let path = dir.path().join("notes.png");
+        std::fs::write(&path, b"not a picture").expect("test setup");
+        let refused = t.block_on(camera_own_background_add(
+            t.engine(),
+            path.display().to_string(),
+        ));
+        assert!(refused.is_err());
     }
 }
