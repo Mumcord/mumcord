@@ -557,16 +557,33 @@ impl Engine {
             }
             url
         };
-        let thumbnail = match self.link_previews().fetcher() {
-            Ok(fetcher) => match fetcher.image(&url).await {
+        let thumbnail = self.status_thumbnail(&url, COVER_SIZE, "cover").await;
+        let mut state = lock(self.now_playing_state());
+        if state.covers.len() >= COVER_CACHE_ENTRIES {
+            state.covers.clear();
+        }
+        state.covers.insert(url, thumbnail.clone());
+        thumbnail
+    }
+
+    /// Thumbnail (`data:` URL) of the image at `url`, fetched through the guarded link-preview
+    /// fetcher; `what` names it in the log. Shared by covers and game icons.
+    pub(crate) async fn status_thumbnail(
+        &self,
+        url: &str,
+        size: u32,
+        what: &str,
+    ) -> Option<String> {
+        match self.link_previews().fetcher() {
+            Ok(fetcher) => match fetcher.image(url).await {
                 Ok(image) => tokio::task::spawn_blocking(move || {
-                    crate::web::thumbnail_data_url(&image, COVER_SIZE)
+                    crate::web::thumbnail_data_url(&image, size)
                 })
                 .await
                 .ok()
                 .flatten(),
                 Err(e) => {
-                    tracing::debug!(error = %e, "loading a cover failed");
+                    tracing::debug!(error = %e, what, "loading a status image failed");
                     None
                 }
             },
@@ -574,13 +591,7 @@ impl Engine {
                 tracing::warn!(error = %e, "the web fetcher is unavailable");
                 None
             }
-        };
-        let mut state = lock(self.now_playing_state());
-        if state.covers.len() >= COVER_CACHE_ENTRIES {
-            state.covers.clear();
         }
-        state.covers.insert(url, thumbnail.clone());
-        thumbnail
     }
 
     /// The own comment on `server_id` with the current now-playing line kept at its end
