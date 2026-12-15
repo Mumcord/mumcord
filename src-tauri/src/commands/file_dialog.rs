@@ -47,6 +47,20 @@ fn local_path(picked: FilePath) -> ApiResult<PathBuf> {
         .map_err(|e| ApiError::new(ErrorCode::InvalidInput, format!("not a local file: {e}")))
 }
 
+/// The picked path of a single-choice dialog; `None` when the user cancelled.
+fn local_answer(picked: Option<FilePath>) -> ApiResult<Option<PathBuf>> {
+    picked.map(local_path).transpose()
+}
+
+/// The picked paths of a multi-choice dialog; empty when the user cancelled.
+fn local_paths(picked: Option<Vec<FilePath>>) -> ApiResult<Vec<PathBuf>> {
+    picked
+        .unwrap_or_default()
+        .into_iter()
+        .map(local_path)
+        .collect()
+}
+
 /// The suggested name without the filter's extension: some native dialogs (GTK) append it
 /// themselves, and `with_extension` adds it afterwards only if it is still missing.
 fn bare_name<'a>(name: &'a str, extension: Option<&str>) -> &'a str {
@@ -89,24 +103,14 @@ pub async fn pick_save_path(
         let extensions: Vec<&str> = dialog.extensions.iter().map(String::as_str).collect();
         builder = builder.add_filter(&dialog.filter_name, &extensions);
     }
-    let Some(picked) = run(move || builder.blocking_save_file()).await? else {
-        return Ok(None);
-    };
-    Ok(Some(with_extension(
-        local_path(picked)?,
-        &dialog.extensions,
-    )))
+    let picked = run(move || builder.blocking_save_file()).await?;
+    Ok(local_answer(picked)?.map(|path| with_extension(path, &dialog.extensions)))
 }
 
 /// Asks for one or more existing files; empty when the user cancelled.
 pub async fn pick_files(window: &WebviewWindow, title: &str) -> ApiResult<Vec<PathBuf>> {
     let builder = builder(window, title);
-    let picked = run(move || builder.blocking_pick_files()).await?;
-    picked
-        .unwrap_or_default()
-        .into_iter()
-        .map(local_path)
-        .collect()
+    local_paths(run(move || builder.blocking_pick_files()).await?)
 }
 
 /// Asks for one existing file of the given types; `None` when the user cancelled.
@@ -117,10 +121,7 @@ pub async fn pick_file(
     extensions: &[&str],
 ) -> ApiResult<Option<PathBuf>> {
     let builder = builder(window, title).add_filter(filter_name, extensions);
-    run(move || builder.blocking_pick_file())
-        .await?
-        .map(local_path)
-        .transpose()
+    local_answer(run(move || builder.blocking_pick_file()).await?)
 }
 
 /// Asks for a folder, starting in `start`; `None` when the user cancelled.
@@ -130,10 +131,7 @@ pub async fn pick_folder(
     start: &Path,
 ) -> ApiResult<Option<PathBuf>> {
     let builder = builder(window, title).set_directory(start);
-    run(move || builder.blocking_pick_folder())
-        .await?
-        .map(local_path)
-        .transpose()
+    local_answer(run(move || builder.blocking_pick_folder()).await?)
 }
 
 #[cfg(test)]
@@ -180,6 +178,28 @@ mod tests {
         let url = "https://example.org/a.json".parse().expect("test setup");
         let remote = local_path(FilePath::Url(url));
         assert_eq!(remote.err().map(|e| e.code), Some(ErrorCode::InvalidInput));
+    }
+
+    #[test]
+    fn a_cancelled_dialog_picks_nothing() {
+        assert_eq!(local_answer(None), Ok(None));
+        assert_eq!(local_paths(None), Ok(Vec::new()));
+    }
+
+    #[test]
+    fn every_picked_file_must_be_local() {
+        let local = |p: &str| FilePath::Path(PathBuf::from(p));
+        assert_eq!(
+            local_answer(Some(local("/tmp/a"))),
+            Ok(Some(PathBuf::from("/tmp/a")))
+        );
+        assert_eq!(
+            local_paths(Some(vec![local("/tmp/a"), local("/tmp/b")])),
+            Ok(vec![PathBuf::from("/tmp/a"), PathBuf::from("/tmp/b")])
+        );
+        let url = FilePath::Url("https://example.org/b".parse().expect("test setup"));
+        let mixed = local_paths(Some(vec![local("/tmp/a"), url]));
+        assert_eq!(mixed.err().map(|e| e.code), Some(ErrorCode::InvalidInput));
     }
 
     #[test]
