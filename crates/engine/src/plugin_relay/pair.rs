@@ -200,6 +200,10 @@ pub(crate) async fn accept(engine: WeakEngine, key: Key, mut recv: RecvStream) {
 }
 
 #[cfg(test)]
+#[path = "pair_tests.rs"]
+mod pair_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 

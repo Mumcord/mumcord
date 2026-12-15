@@ -1432,6 +1432,10 @@ impl SubscriberTask {
 }
 
 #[cfg(test)]
+#[path = "broadcast_tests.rs"]
+mod broadcast_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
