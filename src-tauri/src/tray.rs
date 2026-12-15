@@ -15,13 +15,13 @@ use tauri::menu::{
     CheckMenuItem, IconMenuItem, IsMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu,
 };
 use tauri::tray::{TrayIcon, TrayIconBuilder};
-use tauri::{AppHandle, Manager, Wry};
+use tauri::{AppHandle, Manager, Runtime};
 use tauri_specta::Event;
 
 use crate::commands::dnd::DndState;
 use crate::commands::notifications::NotificationActivated;
 use crate::commands::tray::{TrayAttention, TraySettingsRequested};
-use crate::commands::types::{ServerId, to_engine_server_id};
+use crate::commands::types::{Conversation, ServerId, to_engine_server_id};
 use crate::window;
 use icon::compose;
 use menu::{Action, Entry, menu_model};
@@ -339,15 +339,84 @@ impl From<&DndState> for Dnd {
 fn on_menu_event(app: &AppHandle, event: MenuEvent) {
     let action = app.try_state::<Tray>().and_then(|tray| {
         let handles = tray.backend.tauri()?;
-        let index: usize = event.id().as_ref().parse().ok()?;
         let shown = handles.menu.lock().unwrap_or_else(|e| e.into_inner());
-        shown.actions.get(index).cloned()
+        shown.action(event.id().as_ref())
     });
     if let Some(action) = action {
         perform(app, action);
     }
     // A check item toggles itself on click; the engine's echo decides the real state.
     refresh(app, Change::Menu);
+}
+
+impl Shown {
+    /// The action of the clicked item with this id.
+    fn action(&self, id: &str) -> Option<Action> {
+        let index: usize = id.parse().ok()?;
+        self.actions.get(index).cloned()
+    }
+}
+
+/// What a clicked menu action does, decided from the tray state at the time of the click.
+#[derive(Debug, PartialEq, Eq)]
+enum Step {
+    Show,
+    SetMute(bool),
+    SetDeaf(bool),
+    SetDnd(bool),
+    TurnOffCamera(ServerId),
+    Join {
+        server_id: ServerId,
+        channel_id: u32,
+    },
+    OpenChat {
+        server_id: ServerId,
+        conversation: Conversation,
+    },
+    Settings,
+    Quit,
+    /// The click has nothing to act on (any more).
+    Nothing,
+}
+
+/// Mute, Deafen and Do Not Disturb flip what the state shows; the voice server item joins the
+/// channel the user is in on that server.
+fn plan(state: &TrayState, action: Action) -> Step {
+    let target = state.voice_target();
+    match action {
+        Action::Show => Step::Show,
+        Action::Mute => Step::SetMute(!target.is_some_and(|s| s.muted)),
+        Action::Deafen => Step::SetDeaf(!target.is_some_and(|s| s.deafened)),
+        Action::Dnd => Step::SetDnd(!state.dnd.manual),
+        Action::TurnOffCamera(server_id) => Step::TurnOffCamera(server_id),
+        Action::VoiceServer(server_id) => match state
+            .connected()
+            .find(|s| s.id == server_id)
+            .and_then(|s| s.own_channel())
+        {
+            Some(channel_id) => Step::Join {
+                server_id,
+                channel_id,
+            },
+            None => Step::Nothing,
+        },
+        Action::Join {
+            server_id,
+            channel_id,
+        } => Step::Join {
+            server_id,
+            channel_id,
+        },
+        Action::OpenChat {
+            server_id,
+            conversation,
+        } => Step::OpenChat {
+            server_id,
+            conversation,
+        },
+        Action::Settings => Step::Settings,
+        Action::Quit => Step::Quit,
+    }
 }
 
 /// Runs a clicked menu action.
@@ -359,16 +428,15 @@ fn perform(app: &AppHandle, action: Action) {
         return;
     };
     let engine = app.state::<Engine>();
-    let target = state.voice_target();
-    let result = match action {
-        Action::Show => {
+    let result = match plan(&state, action) {
+        Step::Show => {
             window::show(app);
             Ok(())
         }
-        Action::Mute => engine.set_self_mute(!target.is_some_and(|s| s.muted)),
-        Action::Deafen => engine.set_self_deaf(!target.is_some_and(|s| s.deafened)),
-        Action::Dnd => {
-            let (app, on) = (app.clone(), !state.dnd.manual);
+        Step::SetMute(on) => engine.set_self_mute(on),
+        Step::SetDeaf(on) => engine.set_self_deaf(on),
+        Step::SetDnd(on) => {
+            let app = app.clone();
             tauri::async_runtime::spawn(async move {
                 if let Err(e) = crate::dnd::set(&app, |s| s.do_not_disturb = on).await {
                     tracing::warn!(error = %e, "switching Do Not Disturb from the tray failed");
@@ -376,23 +444,15 @@ fn perform(app: &AppHandle, action: Action) {
             });
             Ok(())
         }
-        Action::TurnOffCamera(server_id) => {
+        Step::TurnOffCamera(server_id) => {
             engine.camera_turn_off(to_engine_server_id(server_id));
             Ok(())
         }
-        Action::VoiceServer(server_id) => match state
-            .connected()
-            .find(|s| s.id == server_id)
-            .and_then(|s| s.own_channel())
-        {
-            Some(channel_id) => engine.join_channel(to_engine_server_id(server_id), channel_id),
-            None => Ok(()),
-        },
-        Action::Join {
+        Step::Join {
             server_id,
             channel_id,
         } => engine.join_channel(to_engine_server_id(server_id), channel_id),
-        Action::OpenChat {
+        Step::OpenChat {
             server_id,
             conversation,
         } => {
@@ -408,17 +468,18 @@ fn perform(app: &AppHandle, action: Action) {
             }
             Ok(())
         }
-        Action::Settings => {
+        Step::Settings => {
             window::show(app);
             if let Err(e) = (TraySettingsRequested {}).emit(app) {
                 tracing::warn!(error = %e, "telling the UI to open the settings failed");
             }
             Ok(())
         }
-        Action::Quit => {
+        Step::Quit => {
             window::quit(app);
             Ok(())
         }
+        Step::Nothing => Ok(()),
     };
     if let Err(e) = result {
         tracing::warn!(error = %e, "tray action failed");
@@ -490,14 +551,17 @@ pub fn language_changed(app: &AppHandle) {
 
 fn view(app: &AppHandle, tray: &Tray, change: Change) -> View {
     let labels = current_labels(app);
-    let state = lock(&tray.state);
+    view_of(&tray.base, &lock(&tray.state), &labels, change)
+}
+
+fn view_of(base: &Image<'static>, state: &TrayState, labels: &Labels, change: Change) -> View {
     View {
-        icon: compose(&tray.base, state.icon()),
+        icon: compose(base, state.icon()),
         tooltip: tooltip(
             labels.status(state.look()),
             state.camera.map(|_| labels.camera_on.as_str()),
         ),
-        menu: (change == Change::Menu).then(|| menu_model(&state, &labels)),
+        menu: (change == Change::Menu).then(|| menu_model(state, labels)),
     }
 }
 
@@ -558,11 +622,11 @@ fn refresh_tauri(app: &AppHandle, handles: &TauriTray, view: View) {
     }
 }
 
-fn tauri_menu(
-    app: &AppHandle,
+fn tauri_menu<R: Runtime>(
+    app: &AppHandle<R>,
     entries: &[Entry],
     actions: &mut Vec<Action>,
-) -> tauri::Result<Menu<Wry>> {
+) -> tauri::Result<Menu<R>> {
     let menu = Menu::new(app)?;
     for entry in entries {
         menu.append(&*tauri_item(app, entry, actions)?)?;
@@ -571,11 +635,11 @@ fn tauri_menu(
 }
 
 /// One Tauri menu item; clickable items get the index of their action as id.
-fn tauri_item(
-    app: &AppHandle,
+fn tauri_item<R: Runtime>(
+    app: &AppHandle<R>,
     entry: &Entry,
     actions: &mut Vec<Action>,
-) -> tauri::Result<Box<dyn IsMenuItem<Wry>>> {
+) -> tauri::Result<Box<dyn IsMenuItem<R>>> {
     fn id(actions: &mut Vec<Action>, action: &Action) -> String {
         actions.push(action.clone());
         (actions.len() - 1).to_string()
@@ -869,5 +933,249 @@ mod tests {
             tooltip("Connected", Some("Camera on")),
             "Mumcord – Connected · Camera on"
         );
+    }
+
+    /// Two servers, both synced into their Lobby (channel 1); voice on server 2.
+    fn two_servers() -> TrayState {
+        let mut state = TrayState::default();
+        state::fixtures::synced(&mut state, 1);
+        state::fixtures::synced(&mut state, 2);
+        state.voice = Some(2);
+        state
+    }
+
+    #[test]
+    fn mute_deafen_and_dnd_flip_what_the_tray_shows() {
+        let mut state = two_servers();
+        assert_eq!(plan(&state, Action::Mute), Step::SetMute(true));
+        assert_eq!(plan(&state, Action::Deafen), Step::SetDeaf(true));
+        assert_eq!(plan(&state, Action::Dnd), Step::SetDnd(true));
+
+        let voice = state
+            .servers
+            .iter_mut()
+            .find(|s| s.id == 2)
+            .expect("server 2");
+        voice.muted = true;
+        voice.deafened = true;
+        state.dnd.manual = true;
+        assert_eq!(plan(&state, Action::Mute), Step::SetMute(false));
+        assert_eq!(plan(&state, Action::Deafen), Step::SetDeaf(false));
+        assert_eq!(plan(&state, Action::Dnd), Step::SetDnd(false));
+    }
+
+    #[test]
+    fn mute_without_a_voice_target_mutes() {
+        let mut state = two_servers();
+        state.voice = None;
+        state.servers.iter_mut().for_each(|s| s.muted = true);
+        // Two servers and none holds the voice: there is nothing to read the state from.
+        assert_eq!(plan(&state, Action::Mute), Step::SetMute(true));
+    }
+
+    #[test]
+    fn the_voice_server_item_joins_the_own_channel_there() {
+        let state = two_servers();
+        assert_eq!(
+            plan(&state, Action::VoiceServer(1)),
+            Step::Join {
+                server_id: 1,
+                channel_id: 1
+            }
+        );
+        assert_eq!(plan(&state, Action::VoiceServer(7)), Step::Nothing);
+    }
+
+    #[test]
+    fn other_actions_pass_through() {
+        let state = TrayState::default();
+        let conversation = Conversation::Channel { channel_id: 3 };
+        assert_eq!(plan(&state, Action::Show), Step::Show);
+        assert_eq!(plan(&state, Action::Settings), Step::Settings);
+        assert_eq!(plan(&state, Action::Quit), Step::Quit);
+        assert_eq!(
+            plan(&state, Action::TurnOffCamera(4)),
+            Step::TurnOffCamera(4)
+        );
+        assert_eq!(
+            plan(
+                &state,
+                Action::Join {
+                    server_id: 4,
+                    channel_id: 9
+                }
+            ),
+            Step::Join {
+                server_id: 4,
+                channel_id: 9
+            }
+        );
+        assert_eq!(
+            plan(
+                &state,
+                Action::OpenChat {
+                    server_id: 4,
+                    conversation: conversation.clone()
+                }
+            ),
+            Step::OpenChat {
+                server_id: 4,
+                conversation
+            }
+        );
+    }
+
+    #[test]
+    fn menu_ids_find_their_action() {
+        let shown = Shown {
+            entries: Vec::new(),
+            actions: vec![Action::Show, Action::Quit],
+        };
+        assert_eq!(shown.action("1"), Some(Action::Quit));
+        assert_eq!(shown.action("2"), None);
+        assert_eq!(shown.action("quit"), None);
+    }
+
+    #[test]
+    fn view_names_the_state_and_builds_the_menu_only_when_it_changed() {
+        let labels = labels_for("en");
+        let mut state = two_servers();
+        let view = view_of(&base_icon(), &state, &labels, Change::Icon);
+        assert_eq!(view.tooltip, tooltip(&labels.connected, None));
+        assert!(view.menu.is_none());
+
+        state.camera = Some(2);
+        let view = view_of(&base_icon(), &state, &labels, Change::Menu);
+        assert_eq!(
+            view.tooltip,
+            tooltip(&labels.connected, Some(&labels.camera_on))
+        );
+        assert_eq!(view.menu, Some(menu_model(&state, &labels)));
+        assert_eq!(view.icon.rgba(), compose(&base_icon(), state.icon()).rgba());
+
+        let offline = view_of(&base_icon(), &TrayState::default(), &labels, Change::Icon);
+        assert_eq!(offline.tooltip, tooltip(&labels.disconnected, None));
+    }
+
+    #[test]
+    fn every_look_has_its_status_text() {
+        let labels = labels_for("en");
+        assert_eq!(labels.status(Look::Connecting), labels.connecting);
+        assert_eq!(labels.status(Look::Talking), labels.talking);
+        assert_eq!(labels.status(Look::Muted), labels.muted);
+        assert_eq!(labels.status(Look::Idle), labels.connected);
+    }
+
+    #[test]
+    fn system_dnd_counts_only_when_followed_and_on() {
+        let state = |follow_system, on| DndState {
+            manual: false,
+            follow_system,
+            system: crate::commands::dnd::SystemDnd { desktop: None, on },
+        };
+        assert!(Dnd::from(&state(true, Some(true))).system);
+        assert!(!Dnd::from(&state(false, Some(true))).system);
+        assert!(!Dnd::from(&state(true, None)).system);
+        let manual = DndState {
+            manual: true,
+            ..state(false, None)
+        };
+        assert!(Dnd::from(&manual).manual);
+    }
+
+    #[test]
+    fn the_tauri_menu_gives_clickable_items_the_index_of_their_action() {
+        let app = tauri::test::mock_app();
+        let entries = vec![
+            Entry::Info {
+                label: "Server".into(),
+                dot: Some(menu::Dot::Connected),
+            },
+            Entry::Info {
+                label: "Recent".into(),
+                dot: None,
+            },
+            Entry::Separator,
+            Entry::Toggle {
+                action: Action::Mute,
+                label: "Mute".into(),
+                enabled: true,
+                checked: true,
+            },
+            Entry::Submenu {
+                label: "Voice".into(),
+                entries: vec![
+                    Entry::Button {
+                        action: Action::VoiceServer(2),
+                        label: "S2".into(),
+                        dot: Some(menu::Dot::Connected),
+                    },
+                    Entry::Button {
+                        action: Action::Join {
+                            server_id: 2,
+                            channel_id: 1,
+                        },
+                        label: "Lobby".into(),
+                        dot: None,
+                    },
+                ],
+            },
+            Entry::Submenu {
+                label: "Chats".into(),
+                entries: Vec::new(),
+            },
+            Entry::Button {
+                action: Action::Quit,
+                label: "Quit".into(),
+                dot: None,
+            },
+        ];
+        let mut actions = Vec::new();
+        let menu = tauri_menu(app.handle(), &entries, &mut actions).expect("menu");
+        assert_eq!(
+            actions,
+            vec![
+                Action::Mute,
+                Action::VoiceServer(2),
+                Action::Join {
+                    server_id: 2,
+                    channel_id: 1
+                },
+                Action::Quit
+            ]
+        );
+
+        let items = menu.items().expect("items");
+        assert_eq!(items.len(), 7);
+        let server = items[0].as_icon_menuitem().expect("dot row");
+        assert_eq!(server.text().expect("menu item state"), "Server");
+        assert!(!server.is_enabled().expect("menu item state"));
+        assert!(
+            !items[1]
+                .as_menuitem()
+                .expect("plain row")
+                .is_enabled()
+                .expect("menu item state")
+        );
+        assert!(items[2].as_predefined_menuitem().is_some());
+        let mute = items[3].as_check_menuitem().expect("toggle");
+        assert_eq!(mute.id().as_ref(), "0");
+        assert!(mute.is_checked().expect("menu item state"));
+        let voice = items[4].as_submenu().expect("submenu");
+        assert!(voice.is_enabled().expect("menu item state"));
+        let voice_items = voice.items().expect("menu item state");
+        assert_eq!(voice_items[0].id().as_ref(), "1");
+        assert!(voice_items[0].as_icon_menuitem().is_some());
+        assert_eq!(voice_items[1].id().as_ref(), "2");
+        assert!(
+            !items[5]
+                .as_submenu()
+                .expect("submenu")
+                .is_enabled()
+                .expect("menu item state")
+        );
+        let quit = items[6].as_menuitem().expect("button");
+        assert_eq!(quit.id().as_ref(), "3");
+        assert!(quit.is_enabled().expect("menu item state"));
     }
 }
