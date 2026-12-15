@@ -407,3 +407,64 @@ async fn a_watch_request_can_be_refused() {
         assert_eq!(watched.expect_err("refused").kind, kind, "{answer:?}");
     }
 }
+
+/// The sound switch of a share without a sound source keeps it silent, "Which app's sound?"
+/// is only answered when asked, and a viewer has sound stats only for a share it watches.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn sound_controls_follow_the_share() {
+    let server = FakeServer::start().await;
+    let mut alice = sharing_client(&server, "alice").await;
+    let mut bob = sharing_client(&server, "bob").await;
+    let (a, id) = (alice.session, alice.server_id);
+    bob.wait_for_mumcord_peer(a, mumcord_engine::p2p::FEATURE)
+        .await;
+    assert!(
+        alice.engine.screen_share_set_sound(id, true).is_err(),
+        "no share"
+    );
+
+    start_share(&alice).await;
+    alice
+        .engine
+        .screen_share_set_sound(id, true)
+        .expect("sound on");
+    let shares = wait_shares(&mut alice, "the switch on", |s| {
+        share_of(s, a).is_some_and(|s| !s.sound_status.off)
+    })
+    .await;
+    // The test pattern brings no sound, so switching it on cannot make the share audible.
+    assert!(!share_of(&shares, a).expect("own").sound);
+    alice
+        .engine
+        .screen_share_set_sound(id, false)
+        .expect("sound off");
+    wait_shares(&mut alice, "the switch off", |s| {
+        share_of(s, a).is_some_and(|s| s.sound_status.off && !s.sound)
+    })
+    .await;
+    assert_eq!(
+        alice
+            .engine
+            .screen_share_choose_sound(id, None)
+            .expect_err("nothing asked")
+            .kind,
+        ErrorKind::InvalidInput
+    );
+
+    assert!(
+        bob.engine
+            .screen_share_sound_stats(bob.server_id, a)
+            .is_none()
+    );
+    wait_watchable(&mut bob, a).await;
+    bob.engine
+        .screen_share_watch(bob.server_id, a)
+        .await
+        .expect("watching");
+    let stats = bob
+        .engine
+        .screen_share_sound_stats(bob.server_id, a)
+        .expect("watching has stats");
+    assert_eq!(stats.packets, 0, "a silent share sends no sound");
+    bob.engine.screen_share_set_sound_level(0.5);
+}
