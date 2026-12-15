@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts PipeWire, WirePlumber and pipewire-pulse with a silent sink and source as the defaults,
+# Starts PipeWire, WirePlumber and pipewire-pulse with a silent sink as the default device,
 # so the app on a runner without a sound card runs its real audio path (cpal's PipeWire host)
 # during the smoke test's budget check. Runs inside the caller's D-Bus session; the daemons stay
 # in the background.
@@ -24,23 +24,21 @@ wireplumber_pid=$!
 pipewire-pulse >>"$log" 2>&1 &
 pw-cli create-node adapter \
   '{ factory.name=support.null-audio-sink node.name=smoke-sink media.class=Audio/Sink object.linger=true audio.position=[FL FR] }' >/dev/null
-pw-cli create-node adapter \
-  '{ factory.name=support.null-audio-sink node.name=smoke-source media.class=Audio/Source object.linger=true audio.position=[MONO] }' >/dev/null
-# Pick them as the user's choice, which WirePlumber follows once the nodes exist.
+# Pick it as the user's choice, which WirePlumber follows; the microphone then is the sink's
+# monitor, which records the same silence.
 for _ in $(seq 50); do pw-metadata -n default 0 >/dev/null 2>&1 && break; sleep 0.1; done
 pw-metadata -n default 0 default.configured.audio.sink '{ "name": "smoke-sink" }' >/dev/null
-pw-metadata -n default 0 default.configured.audio.source '{ "name": "smoke-source" }' >/dev/null
 defaults_set() {
   local meta
   meta=$(pw-metadata -n default 0 2>/dev/null || true)
   grep -q "key:'default.audio.sink' value:'{\"name\":\"smoke-sink\"}'" <<<"$meta" &&
-    grep -q "key:'default.audio.source' value:'{\"name\":\"smoke-source\"}'" <<<"$meta"
+    grep -q "key:'default.audio.source'" <<<"$meta"
 }
 for _ in $(seq 100); do
   defaults_set && [[ -S $XDG_RUNTIME_DIR/pulse/native ]] && break
   sleep 0.1
 done
 kill -0 "$wireplumber_pid" 2>/dev/null || fail "WirePlumber exited"
-defaults_set || fail "the silent sink and source did not become the defaults: $(pw-metadata -n default 0 2>&1)"
+defaults_set || fail "the silent sink did not become the default: $(pw-metadata -n default 0 2>&1)"
 [[ -S $XDG_RUNTIME_DIR/pulse/native ]] || fail "pipewire-pulse did not open its socket"
-echo "== PipeWire running in $XDG_RUNTIME_DIR with a silent sink and source as the defaults"
+echo "== PipeWire running in $XDG_RUNTIME_DIR with a silent sink as the default device"
