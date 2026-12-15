@@ -244,4 +244,58 @@ mod tests {
         let back = wild.to_store();
         assert_eq!((back.speed_percent, back.volume_percent), (200, 100));
     }
+
+    #[test]
+    fn every_availability_and_silence_reaches_the_ui() {
+        use reader::{ReadAloudAvailability as A, ReadAloudSilenced as S};
+        for (engine, ui) in [
+            (A::Unknown, ReadAloudAvailability::Unknown),
+            (A::Available, ReadAloudAvailability::Available),
+            (A::NotInstalled, ReadAloudAvailability::NotInstalled),
+            (A::NoVoice, ReadAloudAvailability::NoVoice),
+            (A::NotResponding, ReadAloudAvailability::NotResponding),
+        ] {
+            let status = ReadAloudStatus::from(reader::ReadAloudStatus {
+                availability: engine,
+                ..Default::default()
+            });
+            assert_eq!(status.availability, ui);
+        }
+        for (engine, ui) in [
+            (S::DoNotDisturb, ReadAloudSilenced::DoNotDisturb),
+            (S::Deafened, ReadAloudSilenced::Deafened),
+        ] {
+            let status = ReadAloudStatus::from(reader::ReadAloudStatus {
+                silenced: Some(engine),
+                speaking: Some("m1".into()),
+                waiting: vec![Some("m2".into()), None],
+                ..Default::default()
+            });
+            assert_eq!(status.silenced, Some(ui));
+            assert_eq!(status.speaking.as_deref(), Some("m1"));
+            assert_eq!(status.waiting, [Some("m2".into()), None]);
+        }
+    }
+
+    #[test]
+    fn nothing_is_read_while_read_aloud_is_off() {
+        let t = crate::test_support::TestApp::new();
+        assert!(!t.engine().settings().expect("settings").read_aloud.enabled);
+        let said = read_aloud_say(
+            t.engine(),
+            ReadAloudLine {
+                server_id: Some(1),
+                sender: Some("Anna".into()),
+                names: vec!["Me".into()],
+                line: "Hello".into(),
+                id: Some("m1".into()),
+                burst: None,
+            },
+        );
+        assert!(!said);
+        read_aloud_skip(t.engine());
+        read_aloud_stop_all(t.engine());
+        let status = read_aloud_status(t.engine());
+        assert_eq!((status.speaking, status.waiting), (None, Vec::new()));
+    }
 }
