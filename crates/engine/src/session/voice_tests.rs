@@ -238,3 +238,47 @@ async fn without_voice_only_the_choice_for_the_next_join_changes() {
     c.engine.leave_voice();
     assert!(c.engine.voice_server().is_none());
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_app_supplied_audio_cancels_its_own_echo() {
+    let (c, _devices) = connected_with_audio(welcome(), "Me").await;
+    assert_eq!(
+        c.engine.echo_cancellation_mode(),
+        crate::EchoCancellationMode::System
+    );
+    // The system's own echo cancellation needs no echo reference.
+    assert!(matches!(
+        c.engine.system_echo_reference_status(),
+        crate::echo_reference::SystemEchoReferenceStatus::Off
+            | crate::echo_reference::SystemEchoReferenceStatus::Unavailable(_)
+    ));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_bitrate_limit_lowers_the_cap_and_voice_publishes_its_maximum() {
+    let (mut c, _devices) = in_channel(1).await;
+    c.engine.dsp_controls().set_bitrate_cap_kbps(None);
+    assert_eq!(c.engine.inner.user_cap_bps(), None, "Max");
+    c.engine.set_bitrate_limit_kbps(Some(24));
+    assert_eq!(c.engine.inner.user_cap_bps(), Some(24_000));
+    c.engine.dsp_controls().set_bitrate_cap_kbps(Some(16));
+    assert_eq!(
+        c.engine.inner.user_cap_bps(),
+        Some(16_000),
+        "the lower one wins"
+    );
+    c.engine.set_bitrate_limit_kbps(None);
+    assert_eq!(c.engine.inner.user_cap_bps(), Some(16_000));
+    // The connection's tick publishes what the slider can reach on this server; 10 ms
+    // packets carry more header overhead, so switching them changes it.
+    let low_latency = c.engine.dsp_controls().low_latency();
+    c.engine.dsp_controls().set_low_latency(!low_latency);
+    let max = c
+        .event(|e| match e {
+            EngineEvent::BitrateMaxChanged(Some(max)) => Some(max),
+            _ => None,
+        })
+        .await;
+    assert!(max > 0);
+    assert!(c.engine.bitrate_max().is_some());
+}

@@ -211,3 +211,18 @@ async fn a_whisper_without_its_end_expires_and_listened_voice_is_played() {
     let stats = c.engine.connection_stats(c.server_id).expect("stats");
     assert!(stats.packets_received >= 2);
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_kick_in_voice_ends_voice_with_the_connection() {
+    let (mut c, _devices) = connected_with_audio(welcome(), "Me").await;
+    c.engine.join_channel(c.server_id, 1).expect("join");
+    c.event(|e| matches!(e, EngineEvent::VoiceServerChanged(Some(_))).then_some(()))
+        .await;
+    c.engine.inner.ensure_audio().await.expect("audio");
+    c.server
+        .send(MessageType::UserRemove, &removed_by_server(false));
+    let error = ended(&mut c).await.expect("an error");
+    assert_eq!(error.kind, ErrorKind::PermissionDenied);
+    assert!(c.engine.voice_server().is_none());
+    assert!(lock(&c.engine.inner.core).pipeline.is_none());
+}
