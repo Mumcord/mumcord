@@ -499,4 +499,176 @@ mod tests {
         assert!(validated(&[empty], None, &[]).is_err());
         assert!(validated(&[target("a", None), target("b", None)], None, &[]).is_ok());
     }
+
+    #[test]
+    fn too_many_targets_or_bad_names_are_refused() {
+        let many: Vec<WhisperTarget> = (0..=MAX_TARGETS)
+            .map(|i| target(&i.to_string(), None))
+            .collect();
+        assert!(validated(&many, None, &[]).is_err());
+        let mut unnamed = target("a", None);
+        unnamed.name = "  ".into();
+        assert!(validated(&[unnamed], None, &[]).is_err());
+        let mut long = target("a", None);
+        long.name = "x".repeat(MAX_NAME_CHARS + 1);
+        assert!(validated(&[long], None, &[]).is_err());
+    }
+
+    #[test]
+    fn denials_and_incoming_kinds_keep_their_reason() {
+        use mumcord_engine::whisper::WhisperKind;
+        for (denied, reason) in [
+            (
+                WhisperDenied::NoVoiceServer,
+                WhisperDeniedReason::NoVoiceServer,
+            ),
+            (WhisperDenied::Muted, WhisperDeniedReason::Muted),
+            (WhisperDenied::ServerMuted, WhisperDeniedReason::ServerMuted),
+            (WhisperDenied::NobodyHere, WhisperDeniedReason::NobodyHere),
+            (
+                WhisperDenied::AmbiguousName,
+                WhisperDeniedReason::AmbiguousName,
+            ),
+            (
+                WhisperDenied::ChannelNotFound,
+                WhisperDeniedReason::ChannelNotFound,
+            ),
+        ] {
+            assert_eq!(
+                denied_state("t".into(), denied),
+                WhisperState::Denied {
+                    target_id: "t".into(),
+                    reason,
+                    channel: None,
+                }
+            );
+        }
+        assert_eq!(
+            denied_state(
+                "t".into(),
+                WhisperDenied::NoPermission {
+                    channel: "Raid".into()
+                }
+            ),
+            WhisperState::Denied {
+                target_id: "t".into(),
+                reason: WhisperDeniedReason::NoPermission,
+                channel: Some("Raid".into()),
+            }
+        );
+        assert_eq!(
+            IncomingWhisperKind::from(WhisperKind::Whisper),
+            IncomingWhisperKind::Whisper
+        );
+        assert_eq!(
+            IncomingWhisperKind::from(WhisperKind::Shout),
+            IncomingWhisperKind::Shout
+        );
+    }
+
+    /// A test app whose whisper state events end up in the returned receiver.
+    fn app_with_events() -> (
+        crate::test_support::TestApp,
+        std::sync::mpsc::Receiver<WhisperState>,
+    ) {
+        let t = crate::test_support::TestApp::new();
+        tauri_specta::Builder::<tauri::test::MockRuntime>::new()
+            .events(tauri_specta::collect_events![WhisperStateChanged])
+            .mount_events(t.app.handle())
+            .expect("events");
+        let (tx, rx) = std::sync::mpsc::channel();
+        WhisperStateChanged::listen_any(t.app.handle(), move |e| {
+            let _ = tx.send(e.payload.state);
+        });
+        (t, rx)
+    }
+
+    fn next(rx: &std::sync::mpsc::Receiver<WhisperState>) -> WhisperState {
+        rx.recv_timeout(std::time::Duration::from_secs(5))
+            .expect("whisper state event")
+    }
+
+    #[test]
+    fn whispering_needs_a_saved_target_and_a_voice_server() {
+        let (t, rx) = app_with_events();
+        let unknown = start(t.app.handle(), &t.engine(), "nope", false);
+        let expected = WhisperState::Denied {
+            target_id: "nope".into(),
+            reason: WhisperDeniedReason::UnknownTarget,
+            channel: None,
+        };
+        assert_eq!(unknown, expected);
+        assert_eq!(next(&rx), expected, "the UI hears the refusal");
+
+        let people = WhisperTarget {
+            receivers: WhisperReceivers::People {
+                names: vec!["Anna".into()],
+            },
+            ..target("team", Some("F9"))
+        };
+        t.block_on(save_targets(&t.engine(), &[people]))
+            .expect("save");
+        let state = start(t.app.handle(), &t.engine(), "team", true);
+        assert_eq!(
+            state,
+            WhisperState::Denied {
+                target_id: "team".into(),
+                reason: WhisperDeniedReason::NoVoiceServer,
+                channel: None,
+            }
+        );
+        assert_eq!(next(&rx), state);
+
+        // Nothing is being held, so stopping and the engine's end announce nothing.
+        stop(t.app.handle(), &t.engine(), None);
+        on_engine_ended(t.app.handle()).expect("nothing to end");
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn saved_targets_come_back_with_their_keys() {
+        let t = crate::test_support::TestApp::new();
+        let people = WhisperTarget {
+            receivers: WhisperReceivers::People {
+                names: vec![" Anna ".into()],
+            },
+            ..target("team", Some("F9"))
+        };
+        let stored = t
+            .block_on(save_targets(&t.engine(), &[people, target("raid", None)]))
+            .expect("save");
+        assert_eq!(stored.whisper_targets.len(), 2);
+        let setup = whisper_setup(t.engine()).expect("setup");
+        let ids: Vec<&str> = setup.targets.iter().map(|t| t.id.as_str()).collect();
+        assert_eq!(ids, ["team", "raid"]);
+        assert_eq!(
+            setup.targets[0].receivers,
+            WhisperReceivers::People {
+                names: vec!["Anna".into()]
+            }
+        );
+
+        assert_eq!(
+            whisper_key_check(t.engine(), "team".into(), "F9".into()).expect("own key"),
+            "F9"
+        );
+        assert_eq!(
+            whisper_key_check(t.engine(), "raid".into(), "F9".into())
+                .expect_err("taken by team")
+                .code,
+            ErrorCode::InvalidInput
+        );
+        assert!(
+            t.block_on(save_targets(
+                &t.engine(),
+                &[target("a", None), target("a", None)]
+            ))
+            .is_err()
+        );
+        assert_eq!(
+            whisper_setup(t.engine()).expect("setup").targets.len(),
+            2,
+            "a refused list changes nothing"
+        );
+    }
 }
