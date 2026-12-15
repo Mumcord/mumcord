@@ -131,6 +131,19 @@ struct Listed {
     name: String,
 }
 
+/// The device list a caller sees: the first camera is the default.
+fn device_list(listed: &[Listed]) -> Vec<CameraDevice> {
+    listed
+        .iter()
+        .enumerate()
+        .map(|(index, camera)| CameraDevice {
+            id: camera.id.clone(),
+            name: camera.name.clone(),
+            is_default: index == 0,
+        })
+        .collect()
+}
+
 /// State shared between the PipeWire thread and the callers.
 struct Shared {
     cameras: Mutex<Vec<Listed>>,
@@ -140,6 +153,20 @@ struct Shared {
 }
 
 impl Shared {
+    fn devices(&self) -> Vec<CameraDevice> {
+        device_list(&self.cameras.lock().unwrap_or_else(PoisonError::into_inner))
+    }
+
+    /// The PipeWire node of a listed camera.
+    fn node_of(&self, device: &DeviceId) -> Option<u32> {
+        self.cameras
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+            .find(|camera| &camera.id == device)
+            .map(|camera| camera.node)
+    }
+
     fn notify(&self) {
         let callback = self
             .hotplug
@@ -178,6 +205,23 @@ impl Connection {
     /// list is known.
     pub fn open(hotplug: HotplugSlot) -> Result<Self, CameraError> {
         let fd = access()?;
+        Self::spawn(hotplug, LOOP_TIMEOUT, move |shared, commands, ready| {
+            run(fd, shared, commands, ready)
+        })
+    }
+
+    /// Runs `body` (the PipeWire loop) on its own thread and waits until it says it is ready.
+    fn spawn(
+        hotplug: HotplugSlot,
+        timeout: Duration,
+        body: impl FnOnce(
+            &Arc<Shared>,
+            pw::channel::Receiver<Command>,
+            mpsc::Sender<()>,
+        ) -> Result<(), pw::Error>
+        + Send
+        + 'static,
+    ) -> Result<Self, CameraError> {
         let shared = Arc::new(Shared {
             cameras: Mutex::new(Vec::new()),
             hotplug,
@@ -190,12 +234,8 @@ impl Connection {
             std::thread::Builder::new()
                 .name("camera-pipewire".to_owned())
                 .spawn(move || {
-                    if let Err(err) = run(fd, &shared, commands_rx, ready) {
-                        tracing::warn!(%err, "camera PipeWire connection failed");
-                    }
-                    shared.alive.store(false, Ordering::Release);
-                    // Lets a watcher list again, which reconnects.
-                    shared.notify();
+                    let result = body(&shared, commands_rx, ready);
+                    loop_ended(&shared, result);
                 })
                 .map_err(|err| CameraError::Backend(format!("camera thread: {err}")))?
         };
@@ -204,7 +244,7 @@ impl Connection {
             commands,
             thread: Some(thread),
         };
-        match ready_rx.recv_timeout(LOOP_TIMEOUT) {
+        match ready_rx.recv_timeout(timeout) {
             Ok(()) => Ok(connection),
             Err(_) => Err(CameraError::Backend(
                 "the camera PipeWire connection did not start".to_owned(),
@@ -217,18 +257,7 @@ impl Connection {
     }
 
     pub fn devices(&self) -> Vec<CameraDevice> {
-        self.shared
-            .cameras
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .iter()
-            .enumerate()
-            .map(|(index, camera)| CameraDevice {
-                id: camera.id.clone(),
-                name: camera.name.clone(),
-                is_default: index == 0,
-            })
-            .collect()
+        self.shared.devices()
     }
 
     pub fn capture(
@@ -237,15 +266,7 @@ impl Connection {
         request: CaptureRequest,
         sink: Box<dyn FrameSink>,
     ) -> Result<Box<dyn CaptureSession>, CameraError> {
-        let node = self
-            .shared
-            .cameras
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .iter()
-            .find(|camera| &camera.id == device)
-            .map(|camera| camera.node)
-            .ok_or(CameraError::NoCamera)?;
+        let node = self.shared.node_of(device).ok_or(CameraError::NoCamera)?;
         let (reply, reply_rx) = mpsc::channel();
         let open = OpenRequest {
             node,
@@ -261,13 +282,56 @@ impl Connection {
         let session = PortalSession {
             commands: self.commands.clone(),
         };
-        match reply_rx.recv_timeout(LOOP_TIMEOUT) {
-            Ok(Ok(())) => Ok(Box::new(session)),
-            Ok(Err(err)) => Err(err),
-            // Dropping `session` stops whatever may still start.
-            Err(_) => Err(CameraError::Backend(
-                "the camera stream did not start".to_owned(),
-            )),
+        // Dropping `session` on an error stops whatever may still start.
+        await_start(&reply_rx, LOOP_TIMEOUT)?;
+        Ok(Box::new(session))
+    }
+}
+
+/// The loop's answer to an open request; no answer in time counts as a stream that did not start.
+fn await_start(
+    reply: &mpsc::Receiver<Result<(), CameraError>>,
+    timeout: Duration,
+) -> Result<(), CameraError> {
+    reply.recv_timeout(timeout).unwrap_or_else(|_| {
+        Err(CameraError::Backend(
+            "the camera stream did not start".to_owned(),
+        ))
+    })
+}
+
+/// What the PipeWire thread does when its loop returns: the connection is no longer alive.
+fn loop_ended(shared: &Shared, result: Result<(), pw::Error>) {
+    if let Err(err) = result {
+        tracing::warn!(%err, "camera PipeWire connection failed");
+    }
+    shared.alive.store(false, Ordering::Release);
+    // Lets a watcher list again, which reconnects.
+    shared.notify();
+}
+
+#[cfg(test)]
+impl Connection {
+    /// A connection without a PipeWire loop, listing `cameras` (key, name).
+    pub(super) fn detached(cameras: &[(&str, &str)], hotplug: HotplugSlot) -> Self {
+        let (commands, _receiver) = pw::channel::channel();
+        let listed = cameras
+            .iter()
+            .zip(1..)
+            .map(|(&(key, name), node)| Listed {
+                node,
+                id: DeviceId::from_os_key(BACKEND, key),
+                name: name.to_owned(),
+            })
+            .collect();
+        Self {
+            shared: Arc::new(Shared {
+                cameras: Mutex::new(listed),
+                hotplug,
+                alive: AtomicBool::new(true),
+            }),
+            commands,
+            thread: None,
         }
     }
 }
@@ -299,26 +363,31 @@ impl Drop for PortalSession {
     }
 }
 
-/// A camera node the loop knows, with the formats it offers.
-struct Node {
+/// A camera node the loop knows, with the formats it offers. `H` keeps the PipeWire proxy and
+/// its listener alive.
+struct Node<H> {
     id: u32,
-    _proxy: pw::node::Node,
-    _listener: pw::node::NodeListener,
+    _handles: H,
     modes: Rc<RefCell<Vec<Mode>>>,
 }
 
-/// The capture stream.
-struct Active {
+/// The capture stream. `H` keeps the PipeWire stream and its listener alive.
+struct Active<H> {
     node: u32,
     pump: Rc<RefCell<Pump>>,
-    _listener: pw::stream::StreamListener<()>,
-    _stream: pw::stream::StreamRc,
+    _handles: H,
 }
 
-impl Active {
+impl<H> Active<H> {
     /// Ends the stream without telling the sink: its owner stopped it.
     fn stop(self) {
         self.pump.borrow_mut().stop();
+    }
+
+    /// Tells the sink why the stream ended, then stops it.
+    fn end(self, reason: CameraError) {
+        self.pump.borrow_mut().end(reason);
+        self.stop();
     }
 }
 
@@ -327,13 +396,96 @@ struct Pending {
     open: OpenRequest,
 }
 
-#[derive(Default)]
-struct LoopState {
-    nodes: Vec<Node>,
+/// What the loop knows: camera nodes, the stream and the open request waiting for the formats.
+struct LoopState<N, A> {
+    nodes: Vec<Node<N>>,
     listed: Vec<Listed>,
-    active: Option<Active>,
+    active: Option<Active<A>>,
     pending: Option<Pending>,
+    /// The sync that tells the first node list is complete, until it is answered.
+    initial: Option<i32>,
 }
+
+impl<N, A> Default for LoopState<N, A> {
+    fn default() -> Self {
+        Self {
+            nodes: Vec::new(),
+            listed: Vec::new(),
+            active: None,
+            pending: None,
+            initial: None,
+        }
+    }
+}
+
+/// What a finished sync means for the loop.
+struct Synced {
+    /// The first node list is complete.
+    ready: bool,
+    /// The open request whose formats have arrived.
+    start: Option<OpenRequest>,
+}
+
+impl<N, A> LoopState<N, A> {
+    fn add_node(&mut self, node: Node<N>, key: &str, name: String) {
+        self.listed.push(Listed {
+            node: node.id,
+            id: DeviceId::from_os_key(BACKEND, key),
+            name,
+        });
+        self.nodes.push(node);
+    }
+
+    /// Forgets a node. `None` when it was not known; otherwise the stream that ran on it.
+    fn remove_node(&mut self, id: u32) -> Option<Option<Active<A>>> {
+        if !self.nodes.iter().any(|node| node.id == id) {
+            return None;
+        }
+        self.nodes.retain(|node| node.id != id);
+        self.listed.retain(|listed| listed.node != id);
+        let gone = self.active.as_ref().is_some_and(|a| a.node == id);
+        Some(if gone { self.active.take() } else { None })
+    }
+
+    /// One stream at a time, and none while a request waits for the formats.
+    fn is_busy(&self) -> bool {
+        self.active.is_some() || self.pending.is_some()
+    }
+
+    fn wait_for_formats(&mut self, seq: i32, open: OpenRequest) {
+        self.pending = Some(Pending { seq, open });
+    }
+
+    fn synced(&mut self, seq: i32) -> Synced {
+        let ready = self.initial == Some(seq);
+        if ready {
+            self.initial = None;
+        }
+        let start = match &self.pending {
+            Some(p) if p.seq == seq => self.pending.take().map(|p| p.open),
+            _ => None,
+        };
+        Synced { ready, start }
+    }
+
+    /// Takes the stream and drops a waiting request (which answers nobody).
+    fn close(&mut self) -> Option<Active<A>> {
+        self.pending = None;
+        self.active.take()
+    }
+
+    /// The formats a node offers; `None` for an unknown node.
+    fn modes_of_node(&self, node: u32) -> Option<Vec<Mode>> {
+        self.nodes
+            .iter()
+            .find(|n| n.id == node)
+            .map(|n| n.modes.borrow().clone())
+    }
+}
+
+type NodeHandles = (pw::node::Node, pw::node::NodeListener);
+type StreamHandles = (pw::stream::StreamListener<()>, pw::stream::StreamRc);
+type PwState = LoopState<NodeHandles, StreamHandles>;
 
 fn run(
     fd: OwnedFd,
@@ -346,8 +498,7 @@ fn run(
     let context = pw::context::ContextRc::new(&mainloop, None)?;
     let core = context.connect_fd_rc(fd, None)?;
     let registry = core.get_registry_rc()?;
-    let state = Rc::new(RefCell::new(LoopState::default()));
-    let initial = Rc::new(RefCell::new(None::<i32>));
+    let state = Rc::new(RefCell::new(PwState::default()));
 
     let _registry_listener = registry
         .add_listener_local()
@@ -355,7 +506,6 @@ fn run(
             let registry = registry.clone();
             let state = Rc::clone(&state);
             let shared = Arc::clone(shared);
-            let initial = Rc::clone(&initial);
             move |global| {
                 if global.type_ != pw::types::ObjectType::Node {
                     return;
@@ -376,58 +526,25 @@ fn run(
                     .add_listener_local()
                     .param({
                         let modes = Rc::clone(&modes);
-                        move |_, id, _, _, param| {
-                            if id == ParamType::EnumFormat
-                                && let Some(param) = param
-                            {
-                                modes.borrow_mut().extend(modes_of(param));
-                            }
-                        }
+                        move |_, id, _, _, param| collect_modes(&modes, id, param)
                     })
                     .register();
                 proxy.enum_params(0, Some(ParamType::EnumFormat), 0, u32::MAX);
                 // `node.name` comes from the device path or libcamera id, so it is the same for
                 // the same camera across restarts; the object serial is not.
                 let (key, name) = identity(|property| props.get(property));
-                let mut state = state.borrow_mut();
-                state.nodes.push(Node {
+                let node = Node {
                     id: global.id,
-                    _proxy: proxy,
-                    _listener: listener,
+                    _handles: (proxy, listener),
                     modes,
-                });
-                state.listed.push(Listed {
-                    node: global.id,
-                    id: DeviceId::from_os_key(BACKEND, key),
-                    name,
-                });
-                publish(&shared, &state.listed);
-                drop(state);
-                if initial.borrow().is_none() {
-                    shared.notify();
-                }
+                };
+                node_added(&state, &shared, node, key, name);
             }
         })
         .global_remove({
             let state = Rc::clone(&state);
             let shared = Arc::clone(shared);
-            move |id| {
-                let mut state = state.borrow_mut();
-                if !state.nodes.iter().any(|node| node.id == id) {
-                    return;
-                }
-                state.nodes.retain(|node| node.id != id);
-                state.listed.retain(|listed| listed.node != id);
-                publish(&shared, &state.listed);
-                let gone = state.active.as_ref().is_some_and(|a| a.node == id);
-                let active = if gone { state.active.take() } else { None };
-                drop(state);
-                if let Some(active) = active {
-                    active.pump.borrow_mut().end(CameraError::DeviceGone);
-                    active.stop();
-                }
-                shared.notify();
-            }
+            move |id| node_gone(&state, &shared, id)
         })
         .register();
 
@@ -436,25 +553,11 @@ fn run(
         .done({
             let state = Rc::clone(&state);
             let core = core.clone();
-            let initial = Rc::clone(&initial);
             move |id, seq| {
                 if id != pw::core::PW_ID_CORE {
                     return;
                 }
-                if *initial.borrow() == Some(seq.seq()) {
-                    *initial.borrow_mut() = None;
-                    let _ = ready.send(());
-                }
-                let pending = {
-                    let mut state = state.borrow_mut();
-                    match &state.pending {
-                        Some(p) if p.seq == seq.seq() => state.pending.take(),
-                        _ => None,
-                    }
-                };
-                if let Some(Pending { open, .. }) = pending {
-                    start(&core, &state, open);
-                }
+                on_sync(&state, &ready, seq.seq(), |open| start(&core, &state, open));
             }
         })
         .error({
@@ -472,65 +575,133 @@ fn run(
         let mainloop = mainloop.clone();
         let state = Rc::clone(&state);
         let core = core.clone();
-        move |command| match command {
-            Command::Open(open) => {
-                let busy = {
-                    let state = state.borrow();
-                    state.active.is_some() || state.pending.is_some()
-                };
-                if busy {
-                    let _ = open.reply.send(Err(CameraError::Backend(
-                        "the camera is already on".to_owned(),
-                    )));
-                    return;
-                }
-                // The formats asked for when the node appeared arrive before this sync is done.
-                match core.sync(0) {
-                    Ok(seq) => {
-                        state.borrow_mut().pending = Some(Pending {
-                            seq: seq.seq(),
-                            open,
-                        });
-                    }
-                    Err(err) => {
-                        let _ = open
-                            .reply
-                            .send(Err(CameraError::Backend(format!("camera PipeWire: {err}"))));
-                    }
-                }
-            }
-            Command::Close(done) => {
-                let (active, pending) = {
-                    let mut state = state.borrow_mut();
-                    (state.active.take(), state.pending.take())
-                };
-                if let Some(active) = active {
-                    active.stop();
-                }
-                drop(pending);
-                let _ = done.send(());
-            }
-            Command::Quit => mainloop.quit(),
+        move |command| {
+            on_command(
+                &state,
+                command,
+                || core.sync(0).map(|seq| seq.seq()),
+                || mainloop.quit(),
+            );
         }
     });
 
-    *initial.borrow_mut() = Some(core.sync(0)?.seq());
+    state.borrow_mut().initial = Some(core.sync(0)?.seq());
     mainloop.run();
 
     // Drop the stream (and with it the sink) before the loop goes away.
+    wind_down(&state, shared);
+    Ok(())
+}
+
+/// A camera node appeared: it joins the list, and watchers hear of it once the first complete
+/// list has been reported.
+fn node_added<N, A>(
+    state: &RefCell<LoopState<N, A>>,
+    shared: &Shared,
+    node: Node<N>,
+    key: &str,
+    name: String,
+) {
+    let mut state = state.borrow_mut();
+    state.add_node(node, key, name);
+    publish(shared, &state.listed);
+    let announce = state.initial.is_none();
+    drop(state);
+    if announce {
+        shared.notify();
+    }
+}
+
+/// A node told one of its parameters; the formats it offers are collected.
+fn collect_modes(modes: &RefCell<Vec<Mode>>, id: ParamType, param: Option<&Pod>) {
+    if id == ParamType::EnumFormat
+        && let Some(param) = param
+    {
+        modes.borrow_mut().extend(modes_of(param));
+    }
+}
+
+/// The loop is ending: the stream goes first (and with it the sink), then the node list.
+fn wind_down<N, A>(state: &RefCell<LoopState<N, A>>, shared: &Shared) {
     let active = state.borrow_mut().active.take();
     if let Some(active) = active {
-        active.pump.borrow_mut().end(CameraError::Backend(
+        active.end(CameraError::Backend(
             "the camera PipeWire connection ended".to_owned(),
         ));
-        active.stop();
     }
     shared
         .cameras
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
         .clear();
-    Ok(())
+}
+
+/// A camera node disappeared: the list shrinks, a stream on it ends, watchers hear of it.
+fn node_gone<N, A>(state: &RefCell<LoopState<N, A>>, shared: &Shared, id: u32) {
+    let mut state = state.borrow_mut();
+    let Some(active) = state.remove_node(id) else {
+        return;
+    };
+    publish(shared, &state.listed);
+    drop(state);
+    if let Some(active) = active {
+        active.end(CameraError::DeviceGone);
+    }
+    shared.notify();
+}
+
+/// The core finished a sync: reports the first complete node list and starts the open request
+/// that was waiting for the formats of this sync.
+fn on_sync<N, A>(
+    state: &RefCell<LoopState<N, A>>,
+    ready: &mpsc::Sender<()>,
+    seq: i32,
+    start: impl FnOnce(OpenRequest),
+) {
+    let synced = state.borrow_mut().synced(seq);
+    if synced.ready {
+        let _ = ready.send(());
+    }
+    if let Some(open) = synced.start {
+        start(open);
+    }
+}
+
+/// Runs one command from the callers. `sync` asks the core for a sync and gives its sequence
+/// number; `quit` ends the loop.
+fn on_command<N, A, E: std::fmt::Display>(
+    state: &RefCell<LoopState<N, A>>,
+    command: Command,
+    sync: impl FnOnce() -> Result<i32, E>,
+    quit: impl FnOnce(),
+) {
+    match command {
+        Command::Open(open) => {
+            if state.borrow().is_busy() {
+                let _ = open.reply.send(Err(CameraError::Backend(
+                    "the camera is already on".to_owned(),
+                )));
+                return;
+            }
+            // The formats asked for when the node appeared arrive before this sync is done.
+            match sync() {
+                Ok(seq) => state.borrow_mut().wait_for_formats(seq, open),
+                Err(err) => {
+                    let _ = open
+                        .reply
+                        .send(Err(CameraError::Backend(format!("camera PipeWire: {err}"))));
+                }
+            }
+        }
+        Command::Close(done) => {
+            let active = state.borrow_mut().close();
+            if let Some(active) = active {
+                active.stop();
+            }
+            let _ = done.send(());
+        }
+        Command::Quit => quit(),
+    }
 }
 
 /// Whether a PipeWire node announces itself as a camera (`media.role`).
@@ -558,22 +729,14 @@ fn publish(shared: &Shared, listed: &[Listed]) {
 }
 
 /// Picks the mode for `open` and starts its stream; answers `open.reply`.
-fn start(core: &pw::core::CoreRc, state: &Rc<RefCell<LoopState>>, open: OpenRequest) {
+fn start(core: &pw::core::CoreRc, state: &Rc<RefCell<PwState>>, open: OpenRequest) {
     let OpenRequest {
         node,
         request,
         sink,
         reply,
     } = open;
-    let modes = {
-        let state = state.borrow();
-        let Some(found) = state.nodes.iter().find(|n| n.id == node) else {
-            let _ = reply.send(Err(CameraError::NoCamera));
-            return;
-        };
-        found.modes.borrow().clone()
-    };
-    let (mode, geometry) = match plan(&modes, &request) {
+    let (mode, geometry) = match plan_node(&state.borrow(), node, &request) {
         Ok(plan) => plan,
         Err(err) => {
             let _ = reply.send(Err(err));
@@ -583,19 +746,40 @@ fn start(core: &pw::core::CoreRc, state: &Rc<RefCell<LoopState>>, open: OpenRequ
     tracing::debug!(?mode, "portal camera mode");
     let pump = Rc::new(RefCell::new(Pump::new(mode, geometry, sink)));
     let limits = (request.max_width, request.max_height);
-    match stream(core, node, mode, limits, &pump) {
-        Ok((stream, listener)) => {
-            state.borrow_mut().active = Some(Active {
+    let built = stream(core, node, mode, limits, &pump).map_err(|err| err.to_string());
+    let _ = reply.send(settle(&mut state.borrow_mut(), node, pump, built));
+}
+
+/// The mode and crop for a stream on `node`, from the formats the node offered.
+fn plan_node<N, A>(
+    state: &LoopState<N, A>,
+    node: u32,
+    request: &CaptureRequest,
+) -> Result<(Mode, Geometry), CameraError> {
+    let modes = state.modes_of_node(node).ok_or(CameraError::NoCamera)?;
+    plan(&modes, request)
+}
+
+/// Makes a started stream the active one, or stops the pump when it did not start. The result is
+/// the answer to the open request.
+fn settle<N, A>(
+    state: &mut LoopState<N, A>,
+    node: u32,
+    pump: Rc<RefCell<Pump>>,
+    built: Result<A, String>,
+) -> Result<(), CameraError> {
+    match built {
+        Ok(handles) => {
+            state.active = Some(Active {
                 node,
                 pump,
-                _listener: listener,
-                _stream: stream,
+                _handles: handles,
             });
-            let _ = reply.send(Ok(()));
+            Ok(())
         }
         Err(err) => {
             pump.borrow_mut().stop();
-            let _ = reply.send(Err(CameraError::Backend(format!("camera stream: {err}"))));
+            Err(CameraError::Backend(format!("camera stream: {err}")))
         }
     }
 }
@@ -625,15 +809,13 @@ fn stream_end(state: &StreamState) -> Option<CameraError> {
     }
 }
 
-type StreamParts = (pw::stream::StreamRc, pw::stream::StreamListener<()>);
-
 fn stream(
     core: &pw::core::CoreRc,
     node: u32,
     mode: Mode,
     limits: (u32, u32),
     pump: &Rc<RefCell<Pump>>,
-) -> Result<StreamParts, pw::Error> {
+) -> Result<StreamHandles, pw::Error> {
     let stream = pw::stream::StreamRc::new(
         core.clone(),
         "mumcord-camera",
@@ -656,14 +838,10 @@ fn stream(
         .param_changed({
             let pump = Rc::clone(pump);
             move |stream, _, id, param| {
-                if id != ParamType::Format.as_raw() {
+                let Some(bytes) = format_changed(&mut pump.borrow_mut(), id, param, mode, limits)
+                else {
                     return;
-                }
-                let Some(param) = param else { return };
-                if !adopt(&mut pump.borrow_mut(), param, mode, limits) {
-                    return;
-                }
-                let Some(bytes) = buffers() else { return };
+                };
                 let Some(pod) = Pod::from_bytes(&bytes) else {
                     return;
                 };
@@ -682,40 +860,19 @@ fn stream(
                 let Some((first, rest)) = buffer.datas_mut().split_first_mut() else {
                     return;
                 };
-                let mode = pump.borrow().mode();
                 if !layout_logged {
                     // Producers lay out buffers differently; the first buffer's layout and the
                     // negotiated mode explain an "unreadable pictures" stop without a debugger.
                     layout_logged = true;
                     tracing::info!(
-                        mode = ?mode,
+                        mode = ?pump.borrow().mode(),
                         planes = 1 + rest.len(),
                         first = ?layout(first),
                         second = ?rest.first_mut().map(layout),
                         "camera buffer layout"
                     );
                 }
-                let Some(first) = plane(first) else {
-                    return;
-                };
-                let raw = match mode.format {
-                    PixelFormat::Nv12 => {
-                        let uv = rest.first_mut().and_then(plane);
-                        let Some(raw) =
-                            nv12_raw(first, uv, mode.width as usize, mode.height as usize)
-                        else {
-                            return;
-                        };
-                        raw
-                    }
-                    PixelFormat::Yuy2 | PixelFormat::Mjpeg => {
-                        let Some(raw) = packed_raw(&first, mode.width as usize) else {
-                            return;
-                        };
-                        raw
-                    }
-                };
-                pump.borrow_mut().push(raw);
+                deliver(&pump, plane(first), rest.first_mut().and_then(plane));
             }
         })
         .register()?;
@@ -731,7 +888,38 @@ fn stream(
         StreamFlags::AUTOCONNECT | StreamFlags::MAP_BUFFERS,
         &mut pods,
     )?;
-    Ok((stream, listener))
+    Ok((listener, stream))
+}
+
+/// The stream's format parameter changed. When it is a format Mumcord reads, gives the buffer
+/// parameter to answer it with.
+fn format_changed(
+    pump: &mut Pump,
+    id: u32,
+    param: Option<&Pod>,
+    requested: Mode,
+    limits: (u32, u32),
+) -> Option<Vec<u8>> {
+    if id != ParamType::Format.as_raw() {
+        return None;
+    }
+    if !adopt(pump, param?, requested, limits) {
+        return None;
+    }
+    buffers()
+}
+
+/// Converts one dequeued buffer and gives it to the pump; a buffer without a readable picture
+/// is dropped.
+fn deliver(pump: &RefCell<Pump>, first: Option<PlaneView<'_>>, second: Option<PlaneView<'_>>) {
+    let Some(first) = first else {
+        return;
+    };
+    let mode = pump.borrow().mode();
+    let Some(raw) = picture(mode, first, second) else {
+        return;
+    };
+    pump.borrow_mut().push(raw);
 }
 
 /// Reads the pictures in the format the stream negotiated instead of the requested one.
@@ -810,18 +998,29 @@ fn layout(data: &mut spa::buffer::Data) -> (u32, u32, i32, Option<usize>) {
 /// A buffer plane with mapped memory. `None` when it has none (no picture).
 fn plane(data: &mut spa::buffer::Data) -> Option<PlaneView<'_>> {
     let chunk = data.chunk();
-    let (offset, size) = (chunk.offset() as usize, chunk.size() as usize);
-    let stride = usize::try_from(chunk.stride()).unwrap_or(0);
-    let mapped: &[u8] = data.data()?;
+    let (offset, size, stride) = (chunk.offset(), chunk.size(), chunk.stride());
+    plane_view(data.data()?, offset, size, stride)
+}
+
+/// A plane from its mapping and chunk fields; a negative stride counts as unset.
+fn plane_view(mapped: &[u8], offset: u32, size: u32, stride: i32) -> Option<PlaneView<'_>> {
     if mapped.is_empty() {
         return None;
     }
     Some(PlaneView {
         mapped,
-        offset,
-        size,
-        stride,
+        offset: offset as usize,
+        size: size as usize,
+        stride: usize::try_from(stride).unwrap_or(0),
     })
+}
+
+/// The picture in the buffer's planes, read the way the negotiated format lays it out.
+fn picture<'a>(mode: Mode, first: PlaneView<'a>, second: Option<PlaneView<'a>>) -> Option<Raw<'a>> {
+    match mode.format {
+        PixelFormat::Nv12 => nv12_raw(first, second, mode.width as usize, mode.height as usize),
+        PixelFormat::Yuy2 | PixelFormat::Mjpeg => packed_raw(&first, mode.width as usize),
+    }
 }
 
 /// A packed picture (YUYV or MJPEG) from its plane; `None` when the producer filled nothing.
@@ -2122,5 +2321,668 @@ mod tests {
         connection.shared.notify();
         connection.shared.notify();
         assert_eq!(count.load(Ordering::SeqCst), 2);
+    }
+
+    type TestState = LoopState<(), ()>;
+
+    fn node(id: u32, modes: Vec<Mode>) -> Node<()> {
+        Node {
+            id,
+            _handles: (),
+            modes: Rc::new(RefCell::new(modes)),
+        }
+    }
+
+    fn open_request(node: u32) -> (OpenRequest, mpsc::Receiver<Result<(), CameraError>>) {
+        let (reply, reply_rx) = mpsc::channel();
+        let (ends, _) = mpsc::channel();
+        (
+            OpenRequest {
+                node,
+                request: CaptureRequest::default(),
+                sink: Box::new(Ends(ends)),
+                reply,
+            },
+            reply_rx,
+        )
+    }
+
+    fn active(node: u32, requested: Mode) -> (Active<()>, mpsc::Receiver<CameraError>) {
+        let (pump, ends) = pump_for(requested);
+        (
+            Active {
+                node,
+                pump: Rc::new(RefCell::new(pump)),
+                _handles: (),
+            },
+            ends,
+        )
+    }
+
+    #[test]
+    fn nodes_are_listed_in_the_order_they_appear_and_forgotten_when_removed() {
+        let mut state = TestState::default();
+        state.add_node(node(3, Vec::new()), "cam-a", "First".to_owned());
+        state.add_node(node(4, Vec::new()), "cam-b", "Second".to_owned());
+        assert_eq!(
+            state.listed.iter().map(|l| l.node).collect::<Vec<_>>(),
+            [3, 4]
+        );
+        assert_eq!(state.listed[1].id, DeviceId::from_os_key(BACKEND, "cam-b"));
+        assert_eq!(state.listed[1].name, "Second");
+
+        assert!(state.remove_node(9).is_none());
+        let removed = state.remove_node(3).unwrap();
+        assert!(removed.is_none());
+        assert_eq!(state.nodes.len(), 1);
+        assert_eq!(state.listed[0].node, 4);
+    }
+
+    #[test]
+    fn removing_the_node_under_the_stream_hands_the_stream_back() {
+        let mut state = TestState::default();
+        state.add_node(node(3, Vec::new()), "a", "A".to_owned());
+        state.add_node(node(4, Vec::new()), "b", "B".to_owned());
+        let (stream, ends) = active(3, mode(PixelFormat::Nv12, 1280, 720));
+        state.active = Some(stream);
+
+        // Another camera going away leaves the stream alone.
+        assert!(state.remove_node(4).unwrap().is_none());
+        assert!(state.active.is_some());
+
+        let gone = state.remove_node(3).unwrap().unwrap();
+        assert!(state.active.is_none());
+        gone.end(CameraError::DeviceGone);
+        assert_eq!(ends.try_recv().unwrap(), CameraError::DeviceGone);
+    }
+
+    #[test]
+    fn stopping_a_stream_does_not_tell_the_sink() {
+        let (stream, ends) = active(3, mode(PixelFormat::Nv12, 1280, 720));
+        stream.stop();
+        assert!(ends.try_recv().is_err());
+    }
+
+    #[test]
+    fn only_one_stream_or_waiting_request_at_a_time() {
+        let mut state = TestState::default();
+        assert!(!state.is_busy());
+        let (open, _reply) = open_request(3);
+        state.wait_for_formats(7, open);
+        assert!(state.is_busy());
+        assert!(state.close().is_none());
+        assert!(!state.is_busy());
+
+        state.active = Some(active(3, mode(PixelFormat::Nv12, 1280, 720)).0);
+        assert!(state.is_busy());
+        assert!(state.close().is_some());
+        assert!(!state.is_busy());
+    }
+
+    #[test]
+    fn the_first_sync_means_the_node_list_is_complete_and_the_matching_sync_starts_the_request() {
+        let mut state = TestState {
+            initial: Some(1),
+            ..TestState::default()
+        };
+        let (open, _reply) = open_request(3);
+        state.wait_for_formats(2, open);
+
+        let other = state.synced(5);
+        assert!(!other.ready && other.start.is_none());
+        let first = state.synced(1);
+        assert!(first.ready && first.start.is_none());
+        assert_eq!(state.initial, None);
+        // The first sync is reported once.
+        assert!(!state.synced(1).ready);
+
+        let started = state.synced(2);
+        assert_eq!(started.start.map(|open| open.node), Some(3));
+        assert!(state.pending.is_none());
+        assert!(state.synced(2).start.is_none());
+    }
+
+    #[test]
+    fn a_node_reports_the_formats_it_offered_so_far() {
+        let mut state = TestState::default();
+        let offered = vec![mode(PixelFormat::Yuy2, 640, 480)];
+        state.add_node(node(3, offered.clone()), "a", "A".to_owned());
+        assert_eq!(state.modes_of_node(3), Some(offered));
+        assert_eq!(state.modes_of_node(4), None);
+    }
+
+    #[test]
+    fn a_stream_is_planned_from_the_formats_of_its_node() {
+        let mut state = TestState::default();
+        state.add_node(
+            node(3, vec![mode(PixelFormat::Nv12, 1280, 720)]),
+            "a",
+            "A".to_owned(),
+        );
+        state.add_node(node(4, Vec::new()), "b", "B".to_owned());
+        let request = CaptureRequest::default();
+        let (chosen, _) = plan_node(&state, 3, &request).unwrap();
+        assert_eq!(chosen, mode(PixelFormat::Nv12, 1280, 720));
+        assert_eq!(
+            plan_node(&state, 9, &request).unwrap_err(),
+            CameraError::NoCamera
+        );
+        assert_eq!(
+            plan_node(&state, 4, &request).unwrap_err(),
+            CameraError::Backend("the camera offers no usable picture format".to_owned())
+        );
+    }
+
+    #[test]
+    fn a_started_stream_becomes_active_and_a_failed_one_stops_its_pump() {
+        let requested = mode(PixelFormat::Nv12, 1280, 720);
+        let mut state = TestState::default();
+        let (pump, ends) = pump_for(requested);
+        let pump = Rc::new(RefCell::new(pump));
+        assert_eq!(settle(&mut state, 3, Rc::clone(&pump), Ok(())), Ok(()));
+        assert_eq!(state.active.as_ref().map(|a| a.node), Some(3));
+        assert!(ends.try_recv().is_err());
+
+        let (pump, _ends) = pump_for(requested);
+        let pump = Rc::new(RefCell::new(pump));
+        let mut idle = TestState::default();
+        assert_eq!(
+            settle(&mut idle, 3, Rc::clone(&pump), Err("no pipe".to_owned())),
+            Err(CameraError::Backend("camera stream: no pipe".to_owned()))
+        );
+        assert!(idle.active.is_none());
+        assert!(pump.borrow().ended());
+    }
+
+    #[test]
+    fn the_reply_to_an_open_request_is_awaited_with_a_deadline() {
+        let (tx, rx) = mpsc::channel();
+        tx.send(Ok(())).unwrap();
+        assert_eq!(await_start(&rx, Duration::from_secs(5)), Ok(()));
+        tx.send(Err(CameraError::NoCamera)).unwrap();
+        assert_eq!(
+            await_start(&rx, Duration::from_secs(5)),
+            Err(CameraError::NoCamera)
+        );
+        assert_eq!(
+            await_start(&rx, Duration::from_millis(10)),
+            Err(CameraError::Backend(
+                "the camera stream did not start".to_owned()
+            ))
+        );
+    }
+
+    #[test]
+    fn a_loop_that_returned_marks_the_connection_dead_and_wakes_the_watcher() {
+        let slot: HotplugSlot = Arc::new(Mutex::new(None));
+        let count = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let seen = Arc::clone(&count);
+        *slot.lock().unwrap() = Some(Arc::new(move || {
+            seen.fetch_add(1, Ordering::SeqCst);
+        }));
+        for result in [Ok(()), Err(pw::Error::CreationFailed)] {
+            let (connection, _commands) = connection(Vec::new(), Arc::clone(&slot));
+            loop_ended(&connection.shared, result);
+            assert!(!connection.alive());
+        }
+        assert_eq!(count.load(Ordering::SeqCst), 2);
+    }
+
+    #[test]
+    fn the_device_list_marks_the_first_camera_as_default_and_finds_nodes_by_id() {
+        let slot: HotplugSlot = Arc::new(Mutex::new(None));
+        let (connection, _commands) = connection(
+            vec![listed(3, "a", "First"), listed(4, "b", "Second")],
+            slot,
+        );
+        assert_eq!(
+            connection
+                .shared
+                .node_of(&DeviceId::from_os_key(BACKEND, "b")),
+            Some(4)
+        );
+        assert_eq!(
+            connection
+                .shared
+                .node_of(&DeviceId::from_os_key(BACKEND, "c")),
+            None
+        );
+        assert!(device_list(&[]).is_empty());
+    }
+
+    #[test]
+    fn plane_chunks_become_views_and_unset_strides_count_as_zero() {
+        let bytes = [1u8, 2, 3, 4];
+        assert!(plane_view(&[], 0, 0, 0).is_none());
+        let view = plane_view(&bytes, 1, 2, 8).unwrap();
+        assert_eq!((view.offset, view.size, view.stride), (1, 2, 8));
+        assert_eq!(view.filled(), &[2, 3]);
+        assert_eq!(plane_view(&bytes, 0, 4, -1).unwrap().stride, 0);
+    }
+
+    #[test]
+    fn a_picture_is_read_as_its_format_lays_it_out() {
+        let bytes = [0u8; 24];
+        let nv12 = mode(PixelFormat::Nv12, 4, 4);
+        match picture(
+            nv12,
+            view(&bytes[..16], 0, 16, 4),
+            Some(view(&bytes[16..], 0, 8, 4)),
+        )
+        .unwrap()
+        {
+            Raw::Nv12 { y, uv, .. } => assert_eq!((y.len(), uv.len()), (16, 8)),
+            Raw::Packed { .. } => panic!("NV12 must stay planar"),
+        }
+        for format in [PixelFormat::Yuy2, PixelFormat::Mjpeg] {
+            match picture(mode(format, 4, 4), view(&bytes, 0, 24, 0), None).unwrap() {
+                Raw::Packed { data, stride } => assert_eq!((data.len(), stride), (24, 8)),
+                Raw::Nv12 { .. } => panic!("packed formats stay packed"),
+            }
+            assert!(picture(mode(format, 4, 4), view(&bytes, 0, 0, 0), None).is_none());
+        }
+    }
+
+    struct Frames(mpsc::Sender<(u32, u32)>);
+
+    impl FrameSink for Frames {
+        fn frame(&mut self, frame: crate::CameraFrame) {
+            let _ = self.0.send((frame.width, frame.height));
+        }
+        fn ended(&mut self, _: CameraError) {}
+    }
+
+    fn shared_with(cameras: Vec<Listed>) -> (Shared, Arc<std::sync::atomic::AtomicUsize>) {
+        let count = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let seen = Arc::clone(&count);
+        let slot: HotplugSlot = Arc::new(Mutex::new(Some(Arc::new(move || {
+            seen.fetch_add(1, Ordering::SeqCst);
+        }))));
+        let shared = Shared {
+            cameras: Mutex::new(cameras),
+            hotplug: slot,
+            alive: AtomicBool::new(true),
+        };
+        (shared, count)
+    }
+
+    #[test]
+    fn a_vanished_node_leaves_the_list_ends_its_stream_and_wakes_the_watcher() {
+        let state = RefCell::new(TestState::default());
+        let (shared, woken) = shared_with(Vec::new());
+        {
+            let mut state = state.borrow_mut();
+            state.add_node(node(3, Vec::new()), "a", "A".to_owned());
+            state.add_node(node(4, Vec::new()), "b", "B".to_owned());
+            publish(&shared, &state.listed);
+        }
+        let (stream, ends) = active(3, mode(PixelFormat::Nv12, 1280, 720));
+        state.borrow_mut().active = Some(stream);
+
+        node_gone(&state, &shared, 9);
+        assert_eq!(woken.load(Ordering::SeqCst), 0);
+        assert_eq!(shared.devices().len(), 2);
+
+        node_gone(&state, &shared, 3);
+        assert_eq!(woken.load(Ordering::SeqCst), 1);
+        assert_eq!(shared.devices().len(), 1);
+        assert_eq!(ends.try_recv().unwrap(), CameraError::DeviceGone);
+        assert!(state.borrow().active.is_none());
+    }
+
+    #[test]
+    fn a_sync_reports_the_first_node_list_and_starts_the_waiting_request() {
+        let state = RefCell::new(TestState::default());
+        state.borrow_mut().initial = Some(1);
+        let (open, _reply) = open_request(3);
+        state.borrow_mut().wait_for_formats(2, open);
+        let (ready, ready_rx) = mpsc::channel();
+        let started = std::cell::Cell::new(None);
+
+        on_sync(&state, &ready, 7, |open| started.set(Some(open.node)));
+        assert!(ready_rx.try_recv().is_err() && started.get().is_none());
+        on_sync(&state, &ready, 1, |open| started.set(Some(open.node)));
+        assert!(ready_rx.try_recv().is_ok() && started.get().is_none());
+        on_sync(&state, &ready, 2, |open| started.set(Some(open.node)));
+        assert_eq!(started.get(), Some(3));
+    }
+
+    #[test]
+    fn an_open_command_waits_for_the_formats_unless_the_camera_is_busy() {
+        let state = RefCell::new(TestState::default());
+        let (open, reply) = open_request(3);
+        on_command(&state, Command::Open(open), || Ok::<_, String>(11), || ());
+        assert_eq!(state.borrow().pending.as_ref().map(|p| p.seq), Some(11));
+        assert!(reply.try_recv().is_err());
+
+        let (second, second_reply) = open_request(3);
+        on_command(&state, Command::Open(second), || Ok::<_, String>(12), || ());
+        assert_eq!(
+            second_reply.try_recv().unwrap(),
+            Err(CameraError::Backend("the camera is already on".to_owned()))
+        );
+        assert_eq!(state.borrow().pending.as_ref().map(|p| p.seq), Some(11));
+    }
+
+    #[test]
+    fn an_open_command_fails_when_the_core_cannot_sync() {
+        let state = RefCell::new(TestState::default());
+        let (open, reply) = open_request(3);
+        on_command(
+            &state,
+            Command::Open(open),
+            || Err::<i32, _>("closed"),
+            || (),
+        );
+        assert_eq!(
+            reply.try_recv().unwrap(),
+            Err(CameraError::Backend("camera PipeWire: closed".to_owned()))
+        );
+        assert!(!state.borrow().is_busy());
+    }
+
+    #[test]
+    fn a_close_command_stops_the_stream_silently_and_confirms() {
+        let state = RefCell::new(TestState::default());
+        let (stream, ends) = active(3, mode(PixelFormat::Nv12, 1280, 720));
+        state.borrow_mut().active = Some(stream);
+        let (done, done_rx) = mpsc::channel();
+        on_command(&state, Command::Close(done), || Ok::<_, String>(0), || ());
+        assert!(done_rx.try_recv().is_ok());
+        assert!(!state.borrow().is_busy());
+        assert!(ends.try_recv().is_err());
+    }
+
+    #[test]
+    fn a_quit_command_ends_the_loop() {
+        let state = RefCell::new(TestState::default());
+        let quit = std::cell::Cell::new(false);
+        on_command(
+            &state,
+            Command::Quit,
+            || Ok::<_, String>(0),
+            || quit.set(true),
+        );
+        assert!(quit.get());
+    }
+
+    #[test]
+    fn a_readable_format_is_answered_with_the_buffer_parameter_and_others_are_not() {
+        let requested = mode(PixelFormat::Nv12, 1280, 720);
+        let (mut pump, ends) = pump_for(requested);
+        let bytes = negotiated(VideoFormat::NV12, 1280, 720);
+        let pod = Pod::from_bytes(&bytes).unwrap();
+        let format = ParamType::Format.as_raw();
+
+        assert!(format_changed(&mut pump, format, Some(pod), requested, (1280, 720)).is_some());
+        // Other parameters and a cleared format change nothing.
+        assert!(
+            format_changed(
+                &mut pump,
+                ParamType::Props.as_raw(),
+                Some(pod),
+                requested,
+                (1280, 720)
+            )
+            .is_none()
+        );
+        assert!(format_changed(&mut pump, format, None, requested, (1280, 720)).is_none());
+        assert!(!pump.ended());
+
+        let rgb = negotiated(VideoFormat::RGB, 1280, 720);
+        let rgb = Pod::from_bytes(&rgb).unwrap();
+        assert!(format_changed(&mut pump, format, Some(rgb), requested, (1280, 720)).is_none());
+        assert!(ends.try_recv().is_ok());
+    }
+
+    #[test]
+    fn a_buffer_with_a_picture_reaches_the_sink_and_one_without_is_dropped() {
+        let requested = mode(PixelFormat::Nv12, 1280, 720);
+        let geometry = Geometry::new(1280, 720, 1280, 720).unwrap();
+        let (tx, frames) = mpsc::channel();
+        let pump = RefCell::new(Pump::new(requested, geometry, Box::new(Frames(tx))));
+        let luma = vec![16u8; 1280 * 720];
+        let chroma = vec![128u8; 1280 * 360];
+
+        deliver(&pump, None, None);
+        deliver(
+            &pump,
+            Some(view(&luma, 0, luma.len(), 1280)),
+            Some(view(&chroma, 0, chroma.len(), 1280)),
+        );
+        assert_eq!(frames.try_recv().unwrap(), (1280, 720));
+        // A packed plane with nothing filled is no picture for the YUYV mode either.
+        assert!(frames.try_recv().is_err());
+        pump.borrow_mut().renegotiate(
+            mode(PixelFormat::Yuy2, 1280, 720),
+            Geometry::new(1280, 720, 1280, 720).unwrap(),
+        );
+        deliver(&pump, Some(view(&luma, 0, 0, 0)), None);
+        assert!(frames.try_recv().is_err());
+    }
+
+    /// A connection whose PipeWire thread answers every open request with `answer`.
+    fn looped(answer: Result<(), CameraError>) -> (Connection, Arc<AtomicBool>) {
+        let (commands, receiver) = pw::channel::channel::<Command>();
+        let slot: HotplugSlot = Arc::new(Mutex::new(None));
+        let shared = Arc::new(Shared {
+            cameras: Mutex::new(vec![listed(3, "a", "First")]),
+            hotplug: slot,
+            alive: AtomicBool::new(true),
+        });
+        let closed = Arc::new(AtomicBool::new(false));
+        let seen = Arc::clone(&closed);
+        let thread = std::thread::spawn(move || {
+            pw::init();
+            let mainloop = pw::main_loop::MainLoopRc::new(None).unwrap();
+            let _attached = receiver.attach(mainloop.loop_(), {
+                let mainloop = mainloop.clone();
+                move |command| match command {
+                    Command::Open(open) => {
+                        let _ = open.reply.send(answer.clone());
+                    }
+                    Command::Close(done) => {
+                        seen.store(true, Ordering::SeqCst);
+                        let _ = done.send(());
+                    }
+                    Command::Quit => mainloop.quit(),
+                }
+            });
+            mainloop.run();
+        });
+        (
+            Connection {
+                shared,
+                commands,
+                thread: Some(thread),
+            },
+            closed,
+        )
+    }
+
+    #[test]
+    fn a_started_stream_gives_a_session_that_closes_it_when_dropped() {
+        let (connection, closed) = looped(Ok(()));
+        let (tx, _rx) = mpsc::channel();
+        let session = connection
+            .capture(
+                &DeviceId::from_os_key(BACKEND, "a"),
+                CaptureRequest::default(),
+                Box::new(Ends(tx)),
+            )
+            .unwrap();
+        assert!(!closed.load(Ordering::SeqCst));
+        drop(session);
+        assert!(closed.load(Ordering::SeqCst));
+        // Dropping the connection quits the loop and joins its thread.
+        drop(connection);
+    }
+
+    #[test]
+    fn a_refused_stream_start_reaches_the_caller_without_a_session() {
+        let (connection, closed) = looped(Err(CameraError::DeviceGone));
+        let (tx, _rx) = mpsc::channel();
+        let result = connection.capture(
+            &DeviceId::from_os_key(BACKEND, "a"),
+            CaptureRequest::default(),
+            Box::new(Ends(tx)),
+        );
+        assert_eq!(result.err(), Some(CameraError::DeviceGone));
+        // The unused session still closes whatever may have started.
+        assert!(closed.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn a_new_node_is_listed_and_announced_only_after_the_first_list_was_reported() {
+        let state = RefCell::new(TestState::default());
+        let (shared, woken) = shared_with(Vec::new());
+        state.borrow_mut().initial = Some(1);
+        node_added(
+            &state,
+            &shared,
+            node(3, Vec::new()),
+            "a",
+            "First".to_owned(),
+        );
+        assert_eq!(shared.devices().len(), 1);
+        assert_eq!(woken.load(Ordering::SeqCst), 0);
+
+        state.borrow_mut().initial = None;
+        node_added(
+            &state,
+            &shared,
+            node(4, Vec::new()),
+            "b",
+            "Second".to_owned(),
+        );
+        assert_eq!(shared.devices().len(), 2);
+        assert_eq!(woken.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn only_the_enumerated_formats_of_a_node_are_collected() {
+        let modes = RefCell::new(Vec::new());
+        let bytes = enum_format(
+            MediaSubtype::Raw,
+            vec![
+                property(
+                    FormatProperties::VideoFormat,
+                    Value::Id(Id(VideoFormat::YUY2.as_raw())),
+                ),
+                property(
+                    FormatProperties::VideoSize,
+                    Value::Rectangle(rect(640, 480)),
+                ),
+                property(
+                    FormatProperties::VideoFramerate,
+                    Value::Fraction(frac(30, 1)),
+                ),
+            ],
+        );
+        let pod = Pod::from_bytes(&bytes).unwrap();
+        collect_modes(&modes, ParamType::Props, Some(pod));
+        collect_modes(&modes, ParamType::EnumFormat, None);
+        assert!(modes.borrow().is_empty());
+        collect_modes(&modes, ParamType::EnumFormat, Some(pod));
+        collect_modes(&modes, ParamType::EnumFormat, Some(pod));
+        assert_eq!(modes.borrow().len(), 2);
+        assert_eq!(modes.borrow()[0], mode(PixelFormat::Yuy2, 640, 480));
+    }
+
+    #[test]
+    fn winding_down_ends_the_stream_and_empties_the_camera_list() {
+        let state = RefCell::new(TestState::default());
+        let (shared, _) = shared_with(vec![listed(3, "a", "First")]);
+        let (stream, ends) = active(3, mode(PixelFormat::Nv12, 1280, 720));
+        state.borrow_mut().active = Some(stream);
+        wind_down(&state, &shared);
+        assert_eq!(
+            ends.try_recv().unwrap(),
+            CameraError::Backend("the camera PipeWire connection ended".to_owned())
+        );
+        assert!(shared.devices().is_empty());
+        wind_down(&state, &shared);
+    }
+
+    #[test]
+    fn a_connection_is_ready_when_its_loop_says_so_and_is_dead_after_it_ends() {
+        let slot: HotplugSlot = Arc::new(Mutex::new(None));
+        let (finish, finished) = mpsc::channel::<()>();
+        let connection =
+            Connection::spawn(slot, Duration::from_secs(5), move |_, _commands, ready| {
+                let _ = ready.send(());
+                let _ = finished.recv();
+                Ok(())
+            })
+            .unwrap();
+        assert!(connection.alive());
+        finish.send(()).unwrap();
+        let mut connection = connection;
+        // The thread ends after the loop returned; joining makes the check deterministic.
+        connection.thread.take().unwrap().join().unwrap();
+        assert!(!connection.alive());
+    }
+
+    #[test]
+    fn a_loop_that_ends_before_it_is_ready_is_a_failed_connection() {
+        let slot: HotplugSlot = Arc::new(Mutex::new(None));
+        let failed = Connection::spawn(slot, Duration::from_secs(5), |_, _, _| {
+            Err(pw::Error::CreationFailed)
+        });
+        assert_eq!(
+            failed.err(),
+            Some(CameraError::Backend(
+                "the camera PipeWire connection did not start".to_owned()
+            ))
+        );
+    }
+
+    #[test]
+    fn params_that_are_no_video_format_list_no_modes() {
+        // Not an object at all.
+        let plain = PodSerializer::serialize(Cursor::new(Vec::new()), &Value::Int(3))
+            .unwrap()
+            .0
+            .into_inner();
+        assert!(modes(&plain).is_empty());
+        // Audio, an unreadable subtype, and a missing subtype.
+        let mut audio = vec![property(
+            FormatProperties::MediaType,
+            Value::Id(Id(MediaType::Audio.as_raw())),
+        )];
+        let audio = serialize(Object {
+            type_: SpaTypes::ObjectParamFormat.as_raw(),
+            id: ParamType::EnumFormat.as_raw(),
+            properties: std::mem::take(&mut audio),
+        })
+        .unwrap();
+        assert!(modes(&audio).is_empty());
+        assert!(modes(&enum_format(MediaSubtype::H264, Vec::new())).is_empty());
+    }
+
+    #[test]
+    fn properties_of_the_wrong_type_offer_nothing() {
+        let wrong = enum_format(
+            MediaSubtype::Raw,
+            vec![
+                // A format, size and rate each given as another kind of value or choice.
+                property(FormatProperties::VideoFormat, Value::Int(1)),
+                property(
+                    FormatProperties::VideoSize,
+                    Value::Choice(ChoiceValue::Id(Choice(
+                        spa::utils::ChoiceFlags::empty(),
+                        ChoiceEnum::None(Id(1)),
+                    ))),
+                ),
+                property(
+                    FormatProperties::VideoFramerate,
+                    Value::Choice(ChoiceValue::Rectangle(Choice(
+                        spa::utils::ChoiceFlags::empty(),
+                        ChoiceEnum::None(rect(1, 1)),
+                    ))),
+                ),
+            ],
+        );
+        assert!(modes(&wrong).is_empty());
     }
 }

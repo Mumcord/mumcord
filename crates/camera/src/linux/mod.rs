@@ -58,9 +58,13 @@ impl LinuxCamera {
     }
 
     fn route(&self) -> Route {
+        self.route_with(portal::probe, Path::new("/.flatpak-info").exists())
+    }
+
+    /// The route, chosen on first use with `probe` asking the portal.
+    fn route_with(&self, probe: impl FnOnce() -> Option<bool>, in_flatpak: bool) -> Route {
         *self.route.get_or_init(|| {
-            let in_flatpak = Path::new("/.flatpak-info").exists();
-            let route = choose_route(portal::probe(), in_flatpak);
+            let route = choose_route(probe(), in_flatpak);
             tracing::info!(?route, in_flatpak, "camera backend");
             route
         })
@@ -71,13 +75,27 @@ impl LinuxCamera {
     }
 
     /// Connects through the portal; this asks for access (the portal may show its dialog).
-    fn connect(&self, state: &mut PortalState) -> Result<(), CameraError> {
-        let (next, result) = settle(portal::Connection::open(Arc::clone(&self.hotplug)));
+    fn connect(
+        &self,
+        state: &mut PortalState,
+        open: impl FnOnce(portal::HotplugSlot) -> Result<portal::Connection, CameraError>,
+    ) -> Result<(), CameraError> {
+        let (next, result) = settle(open(Arc::clone(&self.hotplug)));
         *state = next;
         result
     }
 
     fn portal_devices(&self) -> Result<Vec<CameraDevice>, CameraError> {
+        self.portal_devices_with(portal::probe, portal::Connection::open)
+    }
+
+    /// Lists through the portal; `probe` and `open` are the portal's presence check and the
+    /// connection attempt.
+    fn portal_devices_with(
+        &self,
+        probe: impl FnOnce() -> Option<bool>,
+        open: impl FnOnce(portal::HotplugSlot) -> Result<portal::Connection, CameraError>,
+    ) -> Result<Vec<CameraDevice>, CameraError> {
         let mut state = self.portal();
         match &*state {
             PortalState::Connected(connection) if connection.alive() => {
@@ -87,11 +105,11 @@ impl LinuxCamera {
             PortalState::Connected(_) | PortalState::Idle => {}
         }
         // No dialog just to show an empty list.
-        if portal::probe() != Some(true) {
+        if probe() != Some(true) {
             *state = PortalState::Idle;
             return Ok(Vec::new());
         }
-        self.connect(&mut state)?;
+        self.connect(&mut state, open)?;
         match &*state {
             PortalState::Connected(connection) => Ok(connection.devices()),
             PortalState::Idle | PortalState::Denied => Ok(Vec::new()),
@@ -104,10 +122,20 @@ impl LinuxCamera {
         request: CaptureRequest,
         sink: Box<dyn FrameSink>,
     ) -> Result<Box<dyn CaptureSession>, CameraError> {
+        self.portal_open_with(device, request, sink, portal::Connection::open)
+    }
+
+    fn portal_open_with(
+        &self,
+        device: &DeviceId,
+        request: CaptureRequest,
+        sink: Box<dyn FrameSink>,
+        open: impl FnOnce(portal::HotplugSlot) -> Result<portal::Connection, CameraError>,
+    ) -> Result<Box<dyn CaptureSession>, CameraError> {
         let mut state = self.portal();
         let connected = matches!(&*state, PortalState::Connected(connection) if connection.alive());
         if !connected {
-            self.connect(&mut state)?;
+            self.connect(&mut state, open)?;
         }
         match &*state {
             PortalState::Connected(connection) => connection.capture(device, request, sink),
@@ -210,6 +238,142 @@ mod tests {
         let (state, result) = settle(Err(CameraError::NoCamera));
         assert!(matches!(state, PortalState::Idle));
         assert_eq!(result, Err(CameraError::NoCamera));
+    }
+
+    fn connected(route: Route, cameras: &[(&str, &str)]) -> LinuxCamera {
+        let camera = camera_on(route);
+        let slot = Arc::clone(&camera.hotplug);
+        *camera.portal() = PortalState::Connected(portal::Connection::detached(cameras, slot));
+        camera
+    }
+
+    #[test]
+    fn a_connected_portal_lists_its_cameras() {
+        let camera = connected(Route::Portal, &[("a", "First"), ("b", "Second")]);
+        let devices = camera.devices().unwrap();
+        assert_eq!(
+            devices.iter().map(|d| d.name.as_str()).collect::<Vec<_>>(),
+            ["First", "Second"]
+        );
+        assert!(devices[0].is_default && !devices[1].is_default);
+    }
+
+    #[test]
+    fn opening_an_unlisted_camera_through_a_connected_portal_fails() {
+        let camera = connected(Route::Portal, &[("a", "First")]);
+        let missing = DeviceId::from_os_key("portal", "missing");
+        assert_eq!(
+            camera
+                .open(&missing, CaptureRequest::default(), Box::new(Quiet))
+                .err(),
+            Some(CameraError::NoCamera)
+        );
+    }
+
+    #[test]
+    fn a_connected_portal_notifies_its_watcher_until_the_watch_is_dropped() {
+        let camera = connected(Route::Portal, &[]);
+        let changed: HotplugCallback = Arc::new(|| {});
+        let watch = camera.watch(changed).unwrap();
+        assert!(watch.is_some());
+        assert!(camera.hotplug.lock().unwrap().is_some());
+        drop(watch);
+        assert!(camera.hotplug.lock().unwrap().is_none());
+    }
+
+    struct Quiet;
+    impl FrameSink for Quiet {
+        fn frame(&mut self, _: crate::CameraFrame) {}
+        fn ended(&mut self, _: CameraError) {}
+    }
+
+    fn no_connection(_: portal::HotplugSlot) -> Result<portal::Connection, CameraError> {
+        panic!("no connection expected");
+    }
+
+    #[test]
+    fn the_route_is_chosen_once_from_the_first_probe() {
+        let camera = LinuxCamera::new();
+        assert_eq!(camera.route_with(|| Some(true), false), Route::Portal);
+        assert_eq!(
+            camera.route_with(|| panic!("asked twice"), false),
+            Route::Portal
+        );
+        assert_eq!(
+            LinuxCamera::new().route_with(|| Some(false), false),
+            Route::V4l2
+        );
+    }
+
+    #[test]
+    fn a_portal_without_a_camera_lists_nothing_and_asks_for_no_access() {
+        let camera = camera_on(Route::Portal);
+        for answer in [Some(false), None] {
+            assert!(
+                camera
+                    .portal_devices_with(|| answer, no_connection)
+                    .unwrap()
+                    .is_empty()
+            );
+            assert!(matches!(*camera.portal(), PortalState::Idle));
+        }
+    }
+
+    #[test]
+    fn a_portal_with_a_camera_connects_and_lists_it() {
+        let camera = camera_on(Route::Portal);
+        let devices = camera
+            .portal_devices_with(
+                || Some(true),
+                |hotplug| Ok(portal::Connection::detached(&[("a", "First")], hotplug)),
+            )
+            .unwrap();
+        assert_eq!(devices.len(), 1);
+        assert!(matches!(*camera.portal(), PortalState::Connected(_)));
+        // Connected: no second probe or connection.
+        assert_eq!(
+            camera
+                .portal_devices_with(|| panic!("probed again"), no_connection)
+                .unwrap()
+                .len(),
+            1
+        );
+    }
+
+    #[test]
+    fn a_refusal_while_listing_is_remembered_and_listing_fails_without_asking_again() {
+        let camera = camera_on(Route::Portal);
+        let refused =
+            camera.portal_devices_with(|| Some(true), |_| Err(CameraError::PermissionDenied));
+        assert_eq!(refused.unwrap_err(), CameraError::PermissionDenied);
+        assert!(matches!(*camera.portal(), PortalState::Denied));
+        assert_eq!(
+            camera
+                .portal_devices_with(|| panic!("asked again"), no_connection)
+                .unwrap_err(),
+            CameraError::PermissionDenied
+        );
+    }
+
+    #[test]
+    fn opening_connects_first_and_a_failed_connection_stays_retryable() {
+        let camera = camera_on(Route::Portal);
+        let device = DeviceId::from_os_key("portal", "a");
+        let failed =
+            camera.portal_open_with(&device, CaptureRequest::default(), Box::new(Quiet), |_| {
+                Err(CameraError::Backend("down".to_owned()))
+            });
+        assert_eq!(failed.err(), Some(CameraError::Backend("down".to_owned())));
+        assert!(matches!(*camera.portal(), PortalState::Idle));
+
+        let missing = camera.portal_open_with(
+            &DeviceId::from_os_key("portal", "missing"),
+            CaptureRequest::default(),
+            Box::new(Quiet),
+            |hotplug| Ok(portal::Connection::detached(&[("a", "First")], hotplug)),
+        );
+        assert_eq!(missing.err(), Some(CameraError::NoCamera));
+        assert!(matches!(*camera.portal(), PortalState::Connected(_)));
     }
 
     fn camera_on(route: Route) -> LinuxCamera {
