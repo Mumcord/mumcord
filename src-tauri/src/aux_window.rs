@@ -3,7 +3,7 @@
 //! share and plugin stage pop-outs (issue #164, FR-9.48). Each is open at most once at a time, may call only the few
 //! commands it needs, and remembers its size and position on this device.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
@@ -348,8 +348,12 @@ fn geometry_path<R: Runtime>(app: &AppHandle<R>, spec: &Spec) -> Option<PathBuf>
 }
 
 fn load_geometry(app: &AppHandle, spec: &Spec) -> Option<Geometry> {
-    let path = geometry_path(app, spec)?;
-    let text = match std::fs::read_to_string(&path) {
+    read_geometry(&geometry_path(app, spec)?, spec)
+}
+
+/// The stored geometry; a missing or broken file means none.
+fn read_geometry(path: &Path, spec: &Spec) -> Option<Geometry> {
+    let text = match std::fs::read_to_string(path) {
         Ok(text) => text,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return None,
         Err(e) => {
@@ -382,12 +386,14 @@ fn save_geometry<R: Runtime>(window: &Window<R>, spec: &Spec) {
     let Some(path) = geometry_path(window.app_handle(), spec) else {
         return;
     };
-    let result = serde_json::to_string(&geometry)
-        .map_err(std::io::Error::other)
-        .and_then(|text| std::fs::write(&path, text));
-    if let Err(e) = result {
+    if let Err(e) = write_geometry(&path, &geometry) {
         tracing::warn!(error = %e, window = spec.label, "saving the window size failed");
     }
+}
+
+fn write_geometry(path: &Path, geometry: &Geometry) -> std::io::Result<()> {
+    let text = serde_json::to_string(geometry).map_err(std::io::Error::other)?;
+    std::fs::write(path, text)
 }
 
 fn restore(window: &WebviewWindow, geometry: Geometry) {
@@ -686,14 +692,23 @@ mod tests {
     }
 
     #[test]
-    fn geometry_round_trips() {
+    fn geometry_round_trips_through_its_file() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join(INSPECTOR.geometry_file);
+        assert_eq!(read_geometry(&path, &INSPECTOR), None, "nothing stored yet");
+
         let geometry = Geometry {
             x: -20,
             y: 40,
             width: 1100,
             height: 700,
         };
-        let text = serde_json::to_string(&geometry).expect("serializes");
-        assert_eq!(serde_json::from_str::<Geometry>(&text).ok(), Some(geometry));
+        write_geometry(&path, &geometry).expect("saved");
+        assert_eq!(read_geometry(&path, &INSPECTOR), Some(geometry));
+
+        std::fs::write(&path, "{\"x\": 1}").expect("broken file");
+        assert_eq!(read_geometry(&path, &INSPECTOR), None);
+        assert_eq!(read_geometry(dir.path(), &INSPECTOR), None, "a folder");
+        assert!(write_geometry(&dir.path().join("gone/size.json"), &geometry).is_err());
     }
 }
