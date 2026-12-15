@@ -226,3 +226,79 @@ async fn a_kick_in_voice_ends_voice_with_the_connection() {
     assert!(c.engine.voice_server().is_none());
     assert!(lock(&c.engine.inner.core).pipeline.is_none());
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_link_naming_a_channel_joins_it_with_voice_after_the_trust_decision() {
+    let server = crate::test_server::FakeServer::start(welcome());
+    let dir = tempfile::tempdir().expect("tempdir");
+    let (engine, mut events) = crate::Engine::new(
+        dir.path(),
+        crate::SecretStore::in_memory(),
+        tokio::runtime::Handle::current(),
+    )
+    .expect("engine");
+    engine
+        .identity_create("Tester".into(), None)
+        .await
+        .expect("identity");
+    let server_id = engine
+        .server_add(crate::ServerFields {
+            label: "Fake".into(),
+            address: "127.0.0.1".into(),
+            port: server.port,
+            username: "Me".into(),
+            password: crate::PasswordChange::Keep,
+        })
+        .await
+        .expect("server")
+        .id;
+    engine
+        .connect(server_id, Some(vec!["Music".into()]))
+        .expect("connect");
+    crate::test_server::wait_event(&mut events, |e| match e {
+        EngineEvent::CertTrustRequired { fingerprint, .. } => {
+            engine
+                .cert_trust_decide(server_id, &fingerprint, true)
+                .expect("trust");
+            None
+        }
+        EngineEvent::ServerSynced(_) => Some(()),
+        _ => None,
+    })
+    .await;
+    // The second login after the trust decision still joins the linked channel.
+    let join = loop {
+        let s: proto::UserState = server.expect(MessageType::UserState);
+        if s.channel_id.is_some() {
+            break s;
+        }
+    };
+    assert_eq!(join.channel_id, Some(2));
+    assert_eq!(engine.voice_server(), Some(server_id));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn followed_channels_are_not_restored_on_a_server_without_listening() {
+    let old_server = Welcome {
+        version_v2: (1u64 << 48) | (3u64 << 32),
+        ..welcome()
+    };
+    let mut c = connect(old_server, "Me").await;
+    {
+        let ctx = c.engine.session_ctx_for(c.server_id).expect("ctx");
+        let music = join_path(&ctx.channel_path(2).expect("path"));
+        lock(&c.engine.inner.store)
+            .follow_channel(c.server_id, &music, 1)
+            .expect("follow");
+    }
+    c.engine.reconnect_now(c.server_id).expect("reconnect");
+    let followed = c
+        .event(|e| match e {
+            EngineEvent::FollowedChannelsChanged(f) => Some(f),
+            _ => None,
+        })
+        .await;
+    assert!(followed.is_empty());
+    let ctx = c.engine.session_ctx_for(c.server_id).expect("ctx");
+    assert!(ctx.followed_channel_ids().is_empty());
+}
