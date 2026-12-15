@@ -367,4 +367,193 @@ mod tests {
         assert!(!peer(p(Some("bb")), &friends).is_friend);
         assert!(!peer(p(None), &friends).is_friend);
     }
+
+    fn someone(session: u32, hash: &str) -> PluginPeer {
+        PluginPeer {
+            session,
+            name: format!("user{session}"),
+            cert_hash: Some(hash.into()),
+        }
+    }
+
+    #[test]
+    fn engine_events_keep_the_plugins_view_of_the_channel_current() {
+        use mumcord_engine::plugins::{PluginBot, PluginChannel, PluginSelf};
+        use mumcord_plugins::service::{Status, UiInput};
+
+        let t = crate::test_support::TestApp::new();
+        let fx = crate::plugins::testing::TestPlugins::new(&t.app, &t.engine());
+        let id = fx.load_dev(
+            &t.engine(),
+            "cards",
+            r#","permissions":{"required":["ui.profile-card","events.presence","events.self","events.voice"]}"#,
+        );
+        let mut service = fx.plugins.service().lock().expect("service");
+        service.set_focused_server(Some(1));
+        let card_opens = |service: &PluginService, session| {
+            service.ui_input(&id, UiInput::ProfileCardOpened(session))
+        };
+        let lobby = || PluginChannel {
+            id: 1,
+            name: "Lobby".into(),
+        };
+        let friends = HashSet::from(["f".to_owned()]);
+        let mut push = |event| feed(&mut service, event, &friends);
+        push(PluginEngineEvent::SharedState {
+            server_id: 1,
+            supported: true,
+        });
+        push(PluginEngineEvent::SelfChanged {
+            server_id: 1,
+            state: PluginSelf {
+                me: someone(2, "me"),
+                channel: Some(lobby()),
+                muted: false,
+                deafened: false,
+            },
+        });
+        push(PluginEngineEvent::Joined {
+            server_id: 1,
+            peer: someone(5, "f"),
+        });
+        drop(push);
+        assert!(card_opens(&service, 2), "the user");
+        assert!(card_opens(&service, 5), "a member of the channel");
+        assert!(!card_opens(&service, 6), "nobody");
+
+        let mut push = |event| feed(&mut service, event, &friends);
+        for event in [
+            PluginEngineEvent::PeerCapable {
+                server_id: 1,
+                session: 5,
+                plugins: true,
+            },
+            PluginEngineEvent::PeerBot {
+                server_id: 1,
+                session: 5,
+                bot: Some(PluginBot {
+                    name: "Bot".into(),
+                    modules: vec!["music".into()],
+                }),
+            },
+            PluginEngineEvent::Talking {
+                server_id: 1,
+                peer: someone(5, "f"),
+                talking: true,
+            },
+            PluginEngineEvent::ScreenShareStarted {
+                server_id: 1,
+                peer: someone(5, "f"),
+            },
+            PluginEngineEvent::ChatActivity {
+                server_id: 1,
+                sender: someone(5, "f"),
+                channel: lobby(),
+            },
+            PluginEngineEvent::ChatTrigger {
+                server_id: 1,
+                sender: someone(5, "f"),
+                channel: lobby(),
+                trigger: "!roll".into(),
+                args: "2d6".into(),
+                message_id: Some(7),
+            },
+            PluginEngineEvent::ChatMatch {
+                server_id: 1,
+                sender: someone(5, "f"),
+                channel: lobby(),
+                text: "hello".into(),
+                message_id: Some(8),
+            },
+            PluginEngineEvent::Mentioned {
+                server_id: 1,
+                sender: someone(5, "f"),
+            },
+            PluginEngineEvent::PeerData {
+                server_id: 1,
+                sender: someone(5, "f"),
+                data_id: "cards.v1".into(),
+                data: vec![1],
+            },
+            PluginEngineEvent::ServerPlugins {
+                server_id: 1,
+                sender: someone(5, "f"),
+                data: vec![],
+            },
+            PluginEngineEvent::Left {
+                server_id: 1,
+                peer: someone(5, "f"),
+            },
+        ] {
+            push(event);
+        }
+        drop(push);
+        assert!(!card_opens(&service, 5), "left the channel");
+        assert!(card_opens(&service, 2));
+
+        feed(
+            &mut service,
+            PluginEngineEvent::Disconnected { server_id: 1 },
+            &friends,
+        );
+        assert!(!card_opens(&service, 2), "no longer connected");
+        let info = service.list().expect("list");
+        assert_eq!(info[0].status, Status::Running, "every event was taken");
+    }
+
+    #[test]
+    fn friends_are_looked_up_only_for_events_that_name_people() {
+        let t = crate::test_support::TestApp::new();
+        let engine = t.engine();
+        let talking = PluginEngineEvent::Talking {
+            server_id: 1,
+            peer: someone(5, "f"),
+            talking: true,
+        };
+        assert!(friend_hashes(&engine, &[talking]).is_empty());
+        let joined = PluginEngineEvent::Joined {
+            server_id: 1,
+            peer: someone(5, "f"),
+        };
+        assert!(
+            friend_hashes(&engine, &[joined]).is_empty(),
+            "no friends yet"
+        );
+    }
+
+    fn message(id: &str, conversation: ConversationRef, session: Option<u32>) -> ChatMessageView {
+        ChatMessageView {
+            id: id.into(),
+            conversation,
+            sender_name: "Anna".into(),
+            sender_cert_hash: None,
+            sender_session: session,
+            own: false,
+            sent_at: 0,
+            body: "<b>Pizza</b> &amp; pasta".into(),
+            dismissed_previews: Vec::new(),
+            synced_from: None,
+            passed_on: false,
+            file: None,
+            edited_at: None,
+            deleted_at: None,
+            quote_keys: Vec::new(),
+            pending: None,
+            reported: None,
+            reactions: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn only_channel_lines_with_a_sender_are_checked_for_supersedes() {
+        let channel = || ConversationRef::Channel { channel_id: 3 };
+        assert_eq!(
+            incoming_line(&message("42", channel(), Some(4))),
+            Some((42, 4, "Pizza & pasta".into()))
+        );
+        assert_eq!(incoming_line(&message("42", channel(), None)), None);
+        assert_eq!(incoming_line(&message("m1", channel(), Some(4))), None);
+        let private = ConversationRef::PrivateSession { session: 4 };
+        assert_eq!(incoming_line(&message("42", private, Some(4))), None);
+    }
 }
