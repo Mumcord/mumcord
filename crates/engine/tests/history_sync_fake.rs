@@ -1,0 +1,377 @@
+//! History sync between engines on the in-process fake server (FR-1.60, spec 16): a late
+//! joiner fills its gap from another Mumcord user's history through plugin data or over a
+//! direct link, paging back and the end states.
+
+mod fake;
+
+use std::collections::HashMap;
+use std::io::Cursor;
+
+use fake::FakeServer;
+use fake::client::Client;
+use image::{ImageFormat, Rgb, RgbImage};
+use mumcord_engine::history_sync::images::ATTRIBUTE;
+use mumcord_engine::store::{Consent, P2pMode};
+use mumcord_engine::{ChatMessageView, EngineEvent, ErrorKind, HistoryImageState, HistorySyncEnd};
+
+/// The channel the history lives in ("Lobby" on the fake server).
+const LOBBY: u32 = 1;
+
+fn now_ms() -> i64 {
+    i64::try_from(
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("clock")
+            .as_millis(),
+    )
+    .expect("time")
+}
+
+/// An engine with this connection setting and answer to direct connections.
+async fn engine(name: &str, mode: P2pMode, direct: Consent) -> Client {
+    let client = Client::new(name).await;
+    client
+        .settings(|s| {
+            s.p2p_mode = mode;
+            s.allow_direct_connections = direct;
+        })
+        .await;
+    client
+}
+
+/// Stores `bodies` in the Lobby of `client`, one per 5 s, the newest a minute ago, as the
+/// engine stores received messages.
+fn back_dated(client: &Client, bodies: &[String]) {
+    let store = mumcord_store::Store::open(client.dir()).expect("store");
+    let conversation = mumcord_store::Conversation::Channel("Lobby".to_owned());
+    let newest = now_ms() - 60_000;
+    let count = i64::try_from(bodies.len()).expect("count");
+    for (i, body) in (0..).zip(bodies) {
+        store
+            .append_message(
+                client.server_id,
+                &mumcord_store::NewChatMessage {
+                    conversation: conversation.clone(),
+                    sender_name: "someone".into(),
+                    sender_cert_hash: None,
+                    sent_at: newest - (count - 1 - i) * 5000,
+                    body: mumcord_engine::chat::sanitize_message_html(body),
+                },
+            )
+            .expect("back-dated message");
+    }
+    store.flush_pending().expect("written");
+}
+
+/// Joins `channel` and waits until the server confirms it.
+async fn join(client: &mut Client, channel: u32) {
+    client
+        .engine
+        .join_channel(client.server_id, channel)
+        .expect("join");
+    let own = client.session;
+    client
+        .wait_for("the own move", |e| match e {
+            EngineEvent::UserUpserted(u) if u.session == own && u.channel_id == channel => Some(()),
+            _ => None,
+        })
+        .await;
+}
+
+/// One sync of a channel: the messages added, and how it ended.
+struct Page {
+    messages: Vec<ChatMessageView>,
+    end: HistorySyncEnd,
+    /// The holder was asked over a link, or through the server.
+    fast: bool,
+    slow: bool,
+    holder: Option<String>,
+}
+
+/// Collects the synced messages of `channel` until its sync ends.
+async fn page(client: &mut Client, channel: u32) -> Page {
+    let mut messages = Vec::new();
+    let mut fast = false;
+    let mut slow = false;
+    let mut holder = None;
+    let end = client
+        .wait_for("the end of a history page", |e| match e {
+            EngineEvent::HistorySynced {
+                channel_id,
+                messages: m,
+            } if *channel_id == channel => {
+                messages.extend(m.iter().cloned());
+                None
+            }
+            EngineEvent::HistorySyncStatus {
+                channel_id,
+                running: true,
+                holder: Some(h),
+                fast: f,
+                ..
+            } if *channel_id == channel => {
+                fast |= *f;
+                slow |= !*f;
+                holder = Some(h.clone());
+                None
+            }
+            EngineEvent::HistorySyncStatus {
+                channel_id,
+                end: Some(end),
+                running: false,
+                ..
+            } if *channel_id == channel => Some(end.clone()),
+            EngineEvent::DirectConsentRequired => {
+                panic!("a history sync asked for direct connections")
+            }
+            _ => None,
+        })
+        .await;
+    Page {
+        messages,
+        end,
+        fast,
+        slow,
+        holder,
+    }
+}
+
+/// Alice holds `bodies` in the Lobby and sits there; Bob is connected in the root channel.
+async fn holder_and_joiner(
+    mode: P2pMode,
+    direct: Consent,
+    bodies: &[String],
+) -> (FakeServer, Client, Client) {
+    let server = FakeServer::start().await;
+    let mut alice = engine("alice", mode, direct).await;
+    alice.connect(&server).await;
+    back_dated(&alice, bodies);
+    join(&mut alice, LOBBY).await;
+    let mut bob = engine("bob", mode, direct).await;
+    bob.connect(&server).await;
+    bob.wait_for_mumcord_peer(alice.session, mumcord_engine::history_sync::FEATURE_V2)
+        .await;
+    (server, alice, bob)
+}
+
+fn bodies(count: usize) -> Vec<String> {
+    (0..count).map(|i| format!("missed message {i}")).collect()
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_late_joiner_gets_the_missed_messages_through_the_server() {
+    let sent = bodies(3);
+    let (_server, _alice, mut bob) = holder_and_joiner(P2pMode::Off, Consent::No, &sent).await;
+    join(&mut bob, LOBBY).await;
+    let page = page(&mut bob, LOBBY).await;
+    assert!(page.slow, "the slow path was named");
+    assert_eq!(page.holder.as_deref(), Some("alice"));
+    assert_eq!(page.end, HistorySyncEnd::Exhausted);
+    let got: Vec<&str> = page.messages.iter().map(|m| m.body.as_str()).collect();
+    assert_eq!(got, sent);
+    assert!(
+        page.messages
+            .iter()
+            .all(|m| m.synced_from.as_deref() == Some("alice") && m.sender_name == "someone"),
+        "marked as from Alice's history"
+    );
+}
+
+/// A noisy 36×36 PNG.
+fn picture(seed: u32) -> Vec<u8> {
+    let mut state = seed | 1;
+    let image = RgbImage::from_fn(36, 36, |_, _| {
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        let [r, g, b, _] = state.to_le_bytes();
+        Rgb([r, g, b])
+    });
+    let mut out = Vec::new();
+    image
+        .write_to(&mut Cursor::new(&mut out), ImageFormat::Png)
+        .expect("png");
+    out
+}
+
+fn base64(bytes: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let n = chunk
+            .iter()
+            .enumerate()
+            .fold(0u32, |n, (i, &b)| n | u32::from(b) << (16 - 8 * i));
+        for i in 0..4 {
+            if i <= chunk.len() {
+                out.push(char::from(TABLE[(n >> (18 - 6 * i)) as usize & 63]));
+            } else {
+                out.push('=');
+            }
+        }
+    }
+    out
+}
+
+/// A chat message with a text and one inline picture.
+fn image_message(text: &str, png: &[u8]) -> String {
+    format!(
+        "{text}<br /><img src=\"data:image/png;base64,{}\" />",
+        base64(png)
+    )
+}
+
+/// The reference that stands in for the first picture of `body`.
+fn reference_in(body: &str) -> String {
+    let start = body.find(ATTRIBUTE).expect("a placeholder") + ATTRIBUTE.len() + 2;
+    let len = body[start..].find('"').expect("closing quote");
+    body[start..start + len].to_owned()
+}
+
+/// Waits until every message of `ids` arrived again with its picture restored; returns the
+/// restored bodies by message id.
+async fn restored(client: &mut Client, ids: &[String]) -> HashMap<String, String> {
+    let mut bodies = HashMap::new();
+    client
+        .wait_for("the restored pictures", |e| {
+            if let EngineEvent::HistorySynced { messages, .. } = e {
+                for m in messages {
+                    if ids.contains(&m.id) && m.body.contains(";base64,") {
+                        bodies.insert(m.id.clone(), m.body.clone());
+                    }
+                }
+            }
+            (bodies.len() == ids.len()).then_some(())
+        })
+        .await;
+    bodies
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn history_and_its_pictures_arrive_over_a_direct_link_page_by_page() {
+    // 501 messages: a full page of 500, then one more on the next page.
+    let mut sent = bodies(500);
+    sent.push(image_message("the newest with a picture", &picture(7)));
+    let (server, _alice, mut bob) =
+        holder_and_joiner(P2pMode::DirectOnly, Consent::Yes, &sent).await;
+    // No message and no picture may come through the server: only finding the holder does.
+    server.set_plugin_data_filter(|data| match data.data_id.as_deref() {
+        Some("mumcord.image") => false,
+        Some("mumcord.history") => {
+            let header = data.data().split(|&b| b == b'\n').next().unwrap_or(&[]);
+            let header = String::from_utf8_lossy(header);
+            !header.contains("\"t\":\"part\"") && !header.contains("\"t\":\"hashes\"")
+        }
+        _ => true,
+    });
+    join(&mut bob, LOBBY).await;
+    let first = page(&mut bob, LOBBY).await;
+    assert!(
+        first.fast && !first.slow,
+        "over the link: fast {} slow {}",
+        first.fast,
+        first.slow
+    );
+    assert_eq!(first.end, HistorySyncEnd::More);
+    assert_eq!(first.messages.len(), 500, "one page is 500 messages");
+    let newest = first.messages.last().expect("messages");
+    assert!(
+        newest.body.contains(ATTRIBUTE) && !newest.body.contains(";base64,"),
+        "the picture comes as a placeholder first: {}",
+        newest.body
+    );
+    let again = restored(&mut bob, std::slice::from_ref(&newest.id)).await;
+    assert_eq!(
+        again[&newest.id],
+        mumcord_engine::chat::sanitize_message_html(&sent[500]),
+        "the picture is back, exactly as Alice holds it"
+    );
+
+    bob.engine
+        .history_sync_request(bob.server_id, LOBBY, None)
+        .expect("load earlier");
+    let second = page(&mut bob, LOBBY).await;
+    assert!(second.fast);
+    assert_eq!(second.end, HistorySyncEnd::Exhausted);
+    let got: Vec<&str> = second.messages.iter().map(|m| m.body.as_str()).collect();
+    assert_eq!(got, ["missed message 0"]);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn pictures_of_synced_messages_come_through_the_server_or_on_request() {
+    let (red, blue) = (picture(11), picture(23));
+    let sent = vec![
+        image_message("one red", &red),
+        image_message("one blue", &blue),
+    ];
+    let server = FakeServer::start().await;
+    let mut alice = engine("alice", P2pMode::Off, Consent::No).await;
+    alice.connect(&server).await;
+    back_dated(&alice, &sent);
+    join(&mut alice, LOBBY).await;
+    let mut bob = engine("bob", P2pMode::Off, Consent::No).await;
+    // Bob loads full-size pictures from others only by hand.
+    bob.settings(|s| s.load_full_images = false).await;
+    bob.connect(&server).await;
+    bob.wait_for_mumcord_peer(alice.session, mumcord_engine::history_sync::FEATURE_V2)
+        .await;
+    join(&mut bob, LOBBY).await;
+    let mut placeholders = Vec::new();
+    let mut manual = Vec::new();
+    bob.wait_for("both placeholders waiting for a manual load", |e| {
+        match e {
+            EngineEvent::HistorySynced { messages, .. } => {
+                placeholders.extend(messages.iter().cloned());
+            }
+            EngineEvent::HistoryImageStatus {
+                reference,
+                state: HistoryImageState::Manual,
+            } => manual.push(reference.clone()),
+            _ => {}
+        }
+        (manual.len() == 2).then_some(())
+    })
+    .await;
+    assert_eq!(placeholders.len(), 2);
+    let red_ref = reference_in(&placeholders[0].body);
+    assert!(manual.contains(&red_ref));
+
+    // "Load image" on the red one restores exactly that message.
+    bob.engine
+        .history_image_load(bob.server_id, &red_ref)
+        .expect("load");
+    let again = restored(&mut bob, std::slice::from_ref(&placeholders[0].id)).await;
+    assert_eq!(
+        again[&placeholders[0].id],
+        mumcord_engine::chat::sanitize_message_html(&sent[0])
+    );
+
+    // A reference nobody offered, and one that is not a reference at all.
+    let err = bob
+        .engine
+        .history_image_load(bob.server_id, &red_ref)
+        .expect_err("already loaded");
+    assert_eq!(err.kind, ErrorKind::NotFound);
+    let err = bob
+        .engine
+        .history_image_load(bob.server_id, "nonsense")
+        .expect_err("not a reference");
+    assert_eq!(err.kind, ErrorKind::InvalidInput);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn only_live_channels_can_load_earlier_messages() {
+    let server = FakeServer::start().await;
+    let bob = Client::connected(&server, "bob").await;
+    let err = bob
+        .engine
+        .history_sync_request(bob.server_id, LOBBY, None)
+        .expect_err("Bob is not in the Lobby");
+    assert_eq!(err.kind, ErrorKind::NotFound);
+    assert!(
+        bob.engine
+            .history_sync_request(bob.server_id + 1, 0, None)
+            .is_err(),
+        "an unknown server"
+    );
+}
