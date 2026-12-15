@@ -38,7 +38,8 @@
     "features": "laHmey",
     "appearance": "rItlh",
     "startup": "taghghach chu'moHghachmey je",
-    "summary": "Hoch ghuS"
+    "summary": "Hoch ghuS",
+    "helpImprove": "QaH"
   },
   "welcome": {
     "title": "ghogh ja'chuq; juHlIj",
@@ -247,7 +248,8 @@
       "features": "laHmeylIj yIwIv",
       "appearance": "rItlhlIj yIwIv",
       "startup": "Mumcord tagh",
-      "summary": "wIvghachmeylIj yInuD"
+      "summary": "wIvghachmeylIj yInuD",
+      "helpImprove": "QaH"
     },
     "hints": {
       "welcome": "nuqneH, Aaron jIH! taghghach Daq SoH vIDev. wa' tup neH poQlu'.",
@@ -261,7 +263,46 @@
       "features": "DaparHa'bogh laHmey neH yIchu'. leghlaHbogh ghotpu' ja' Hoch nav.",
       "appearance": "wov, Hurgh pagh patlIj rur: naDev rItlhlIj yIwIv.",
       "startup": "De'wI'lIjDaq bI'elDI', chay' tagh Mumcord? yIwIv.",
-      "summary": "Hoch ghuS! naDev wIvghachmeylIj yInuD; Hoch mIwDaq chegh “yIchoH”."
+      "summary": "Hoch ghuS! naDev wIvghachmeylIj yInuD; Hoch mIwDaq chegh “yIchoH”.",
+      "helpImprove": "SuvwI': mI'mey mach ghom yIQaH pagh cha'logh chu'Ha' yIlan."
     }
+  },
+  "helpImprove": {
+    "title": "Mumcord yIQaH",
+    "subtitle": "ghom mach Mumcord chenmoH. mI'mey mach De'wI'lIj vo' pat ghunmeH vay' Sovlu'; ghogh rarghach je Qagh Daq tu'lu'. Hoch SuvwI': cha'logh chu'Ha' reH, chu'chugh neH chu'lu'.",
+    "canShare": "DaQaHlaH",
+    "installWhen": "Mumcord DajomDI' pagh Dachu'moHDI' wa'logh ngeHlu'.",
+    "installItems": {
+      "version": "Mumcord ghunmeH De'",
+      "system": "pat ghun De'wI' jan Dellu' je",
+      "kind": "chu' jom pagh ghunmeH De' vay' vo' chu'moH"
+    },
+    "installKept": "DIS 1 pollu'",
+    "noId": "jom 'ay' ngu'meH ngoq pagh",
+    "installWhy": "ghunmeH De' pat ghun je Sovlu'.",
+    "metricsWhen": "Mumcord Qapmo' ngeH mojaq.",
+    "metricsItems": {
+      "system": "pat: ghunmeH De', pat ghun Dellu' pagh ghuy', De'wI' jan, qawHaq, mIllogh jan",
+      "voice": "ghogh mIm, De' ngabghach, mIm choH ngaSwI' je, mI'mey",
+      "connections": "rarghach: poH, qa'rar, Qagh ngoqmey, jabwI' mumpeer mumbot ghunmeH De' je",
+      "shares": "jIH 'angghach mIllogh qonwI' je: codec, mIllogh tIn, lup mIllogh mI', ngoqmoHwI', mIllogh ngablu'"
+    },
+    "metricsKept": "jar wej pollu'",
+    "hardware": "De'wI' jan mIllogh jan je Dellu', qawHaq mI' ghuy'",
+    "metricsWhy": "wab rarghach je Qagh tu' 'ej Dub.",
+    "neverSent": "ngeHlu'be'",
+    "never": {
+      "names": "ponglIj pagh latlh pong",
+      "servers": "jabwI' Daqmey",
+      "chat": "ja'chuq QInmey",
+      "media": "wab, mIllogh pagh HaSta",
+      "certificates": "ngu'meH chaw' ngoq (ghotlIj)",
+      "plugins": "pagh chelwI'mey Dellu'"
+    },
+    "goodToKnow": "yIlaj",
+    "noSlowdown": "ngeHghach Mumcord Qapmo' mIm ghajbe'. ghunmeH Daq rarlu'chugh, De' laj neH.",
+    "changeLater": "SeHlaw → pegh & rarghachmey, Dachu'laH reH.",
+    "turnOn": "yIchu' 'ej yIruch",
+    "continueWithout": "pagh yIruch"
   }
 }

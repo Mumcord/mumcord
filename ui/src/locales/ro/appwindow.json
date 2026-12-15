@@ -134,5 +134,14 @@
       "restart": "Repornește",
       "later": "Mai târziu"
     }
+  },
+  "helpImprove": {
+    "title": "Ajuți la îmbunătățirea Mumcord?",
+    "description": "Nou în această versiune: poți partaja câteva numere simple cu echipa Mumcord. Ne arată ce versiuni și sisteme să susținem și ne ajută să găsim probleme de sunet și de conexiune. Ambele rămân dezactivate până le activezi.",
+    "askOnce": "Te întrebăm asta o singură dată. Poți schimba oricând din Setări → Confidențialitate și conexiuni.",
+    "turnBothOn": "Activează-le pe ambele",
+    "keepOff": "Lasă-le dezactivate",
+    "save": "Salvează alegerea",
+    "failed": "Nu a mers. Încearcă din nou."
   }
 }

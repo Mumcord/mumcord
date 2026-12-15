@@ -38,7 +38,8 @@
     "features": "Funkcijas",
     "appearance": "Izskats",
     "startup": "Palaišana un atjauninājumi",
-    "summary": "Viss gatavs"
+    "summary": "Viss gatavs",
+    "helpImprove": "Palīdzi uzlabot"
   },
   "welcome": {
     "title": "Balss tērzēšana, kas šķiet kā",
@@ -247,7 +248,8 @@
       "features": "Izvēlies papildiespējas",
       "appearance": "Izvēlies izskatu",
       "startup": "Mumcord palaišana",
-      "summary": "Pārbaudi savas izvēles"
+      "summary": "Pārbaudi savas izvēles",
+      "helpImprove": "Palīdzi uzlabot"
     },
     "hints": {
       "welcome": "Sveiks, es esmu Aarons! Es tevi izvadīšu cauri iestatīšanai. Tas aizņem tikai minūti.",
@@ -261,7 +263,46 @@
       "features": "Ieslēdz tikai tās papildiespējas, kas tev patīk. Katra kartīte norāda, kas to var redzēt.",
       "appearance": "Gaišs, tumšs vai kā tava sistēma: šeit izvēlies savu izskatu.",
       "startup": "Izvēlies, kā Mumcord startē, kad piesakies datorā.",
-      "summary": "Viss gatavs! Šeit pārbaudi savas izvēles; „Rediģēt” aizved tevi atpakaļ uz jebkuru soli."
+      "summary": "Viss gatavs! Šeit pārbaudi savas izvēles; „Rediģēt” aizved tevi atpakaļ uz jebkuru soli.",
+      "helpImprove": "Tava izvēle: dalies ar komandu ar dažiem vienkāršiem skaitļiem vai atstāj abus izslēgtus."
     }
+  },
+  "helpImprove": {
+    "title": "Palīdzi uzlabot Mumcord",
+    "subtitle": "Mumcord veido neliela komanda. Daži vienkārši skaitļi no tavas lietotnes parāda, kuras sistēmas turpināt atbalstīt un kur balss vai savienojumi dod kļūmes. Izvēle ir tava: abi paliek izslēgti, kamēr tu tos neieslēdz.",
+    "canShare": "Ar ko vari dalīties",
+    "installWhen": "Tiek nosūtīts vienreiz, kad instalē vai atjaunini Mumcord.",
+    "installItems": {
+      "version": "Mumcord versija",
+      "system": "Operētājsistēma un procesora tips",
+      "kind": "Jauna instalēšana vai atjauninājums no kuras versijas"
+    },
+    "installKept": "Glabā 1 gadu",
+    "noId": "Bez atsevišķa ID katrai instalācijai",
+    "installWhy": "Parāda, kuras versijas un sistēmas atbalstīt.",
+    "metricsWhen": "Tiek sūtīts laiku pa laikam, kamēr Mumcord darbojas.",
+    "metricsItems": {
+      "system": "Sistēma: versija, operētājsistēmas izdevums vai distributīvs, procesors, RAM, grafikas karte",
+      "voice": "Balss aizkave, pakešu zudumi un jitter buferis kā skaitļi",
+      "connections": "Savienojumi: ilgums, atkārtoti savienojumi, kļūdu kodi, servera mumpeer un mumbot versijas",
+      "shares": "Ekrāna kopīgošana un kameras: kodeks, izšķirtspēja, kadru ātrums, kodētājs, izlaisti kadri"
+    },
+    "metricsKept": "Glabā 3 mēnešus",
+    "hardware": "Procesora un grafikas kartes modelis, noapaļota RAM",
+    "metricsWhy": "Palīdz atrast un labot audio un savienojuma problēmas.",
+    "neverSent": "Nekad netiek sūtīts",
+    "never": {
+      "names": "Tavs vai kāda cita vārds",
+      "servers": "Serveru adreses",
+      "chat": "Tērzēšanas ziņas",
+      "media": "Audio, attēli vai video",
+      "certificates": "Sertifikātu jaucējkodi (tava identitāte)",
+      "plugins": "Jebkas par spraudņiem"
+    },
+    "goodToKnow": "Vērts zināt",
+    "noSlowdown": "Sūtīšana nekad nepalēnina Mumcord. Ja mūsu pakalpojums nav sasniedzams, dati vienkārši tiek izmesti.",
+    "changeLater": "To vari mainīt jebkurā brīdī sadaļā Iestatījumi → Privātums un savienojumi.",
+    "turnOn": "Ieslēgt un turpināt",
+    "continueWithout": "Turpināt bez tā"
   }
 }

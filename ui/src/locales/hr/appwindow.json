@@ -134,5 +134,14 @@
       "restart": "Ponovno pokreni",
       "later": "Kasnije"
     }
+  },
+  "helpImprove": {
+    "title": "Pomoći poboljšati Mumcord?",
+    "description": "Novo u ovoj verziji: možeš podijeliti nekoliko običnih brojki s Mumcord timom. One nam pokazuju koje verzije i sustave trebamo podržavati i pomažu nam pronaći probleme sa zvukom i vezom. Obje su isključene dok ih ne uključiš.",
+    "askOnce": "Ovo pitamo samo jednom. To možeš promijeniti bilo kada u Postavke → Privatnost i veze.",
+    "turnBothOn": "Uključi obje",
+    "keepOff": "Ostavi ih isključenima",
+    "save": "Spremi izbor",
+    "failed": "To nije uspjelo. Pokušaj ponovno."
   }
 }

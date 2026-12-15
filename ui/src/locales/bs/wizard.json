@@ -38,7 +38,8 @@
     "features": "Funkcije",
     "appearance": "Izgled",
     "startup": "Pokretanje i ažuriranja",
-    "summary": "Sve je spremno"
+    "summary": "Sve je spremno",
+    "helpImprove": "Pomozi"
   },
   "welcome": {
     "title": "Glasovni chat koji djeluje kao",
@@ -247,7 +248,8 @@
       "features": "Izaberi dodatne funkcije",
       "appearance": "Izaberi svoj izgled",
       "startup": "Pokretanje Mumcorda",
-      "summary": "Provjeri svoje izbore"
+      "summary": "Provjeri svoje izbore",
+      "helpImprove": "Pomozi"
     },
     "hints": {
       "welcome": "Zdravo, ja sam Aaron! Provest ću te kroz podešavanje. Traje samo minutu.",
@@ -261,7 +263,46 @@
       "features": "Uključi samo dodatne funkcije koje ti se sviđaju. Na svakoj kartici piše ko ih može vidjeti.",
       "appearance": "Svijetlo, tamno ili kao tvoj sistem: ovdje izaberi izgled.",
       "startup": "Izaberi kako se Mumcord pokreće kada se prijaviš na računar.",
-      "summary": "Sve je spremno! Ovdje provjeri svoje izbore; Uredi te vraća na bilo koji korak."
+      "summary": "Sve je spremno! Ovdje provjeri svoje izbore; Uredi te vraća na bilo koji korak.",
+      "helpImprove": "Tvoj izbor: podijeli nekoliko jednostavnih brojeva s timom ili ostavi oboje isključeno."
     }
+  },
+  "helpImprove": {
+    "title": "Pomozi da Mumcord bude bolji",
+    "subtitle": "Mumcord pravi mali tim. Nekoliko jednostavnih brojeva iz tvoje aplikacije govori nam koje sisteme treba da podržavamo i gdje glas ili veze zakažu. Na tebi je da odlučiš: oboje je isključeno dok ga ne uključiš.",
+    "canShare": "Šta možeš podijeliti",
+    "installWhen": "Šalje se jednom kad instaliraš ili ažuriraš Mumcord.",
+    "installItems": {
+      "version": "Verzija Mumcorda",
+      "system": "Operativni sistem i vrsta procesora",
+      "kind": "Nova instalacija ili ažuriranje s koje verzije"
+    },
+    "installKept": "Čuva se 1 godinu",
+    "noId": "Nema ID-a po instalaciji",
+    "installWhy": "Pokazuje nam koje verzije i sisteme treba da podržavamo.",
+    "metricsWhen": "Šalje se s vremena na vrijeme dok Mumcord radi.",
+    "metricsItems": {
+      "system": "Sistem: verzija, izdanje ili distribucija operativnog sistema, procesor, RAM, grafička kartica",
+      "voice": "Kašnjenje glasa, gubitak paketa i jitter bafer, kao brojevi",
+      "connections": "Veze: trajanje, ponovna povezivanja, kodovi grešaka, verzije mumpeera i mumbota na serveru",
+      "shares": "Dijeljenje ekrana i kamere: kodek, rezolucija, broj sličica u sekundi, koder, odbačene sličice"
+    },
+    "metricsKept": "Čuva se 3 mjeseca",
+    "hardware": "Model procesora i grafičke kartice, zaokružen RAM",
+    "metricsWhy": "Pomaže nam da nađemo i riješimo probleme sa zvukom i vezom.",
+    "neverSent": "Nikad se ne šalje",
+    "never": {
+      "names": "Tvoje ime ili ime bilo koga drugog",
+      "servers": "Adrese servera",
+      "chat": "Poruke u chatu",
+      "media": "Zvuk, slike ili video",
+      "certificates": "Hashevi certifikata (tvoj identitet)",
+      "plugins": "Bilo šta o dodacima"
+    },
+    "goodToKnow": "Dobro je znati",
+    "noSlowdown": "Slanje nikad ne usporava Mumcord. Ako naša usluga nije dostupna, podaci se jednostavno odbacuju.",
+    "changeLater": "To možeš promijeniti u bilo kojem trenutku u Postavke → Privatnost i veze.",
+    "turnOn": "Uključi i nastavi",
+    "continueWithout": "Nastavi bez toga"
   }
 }

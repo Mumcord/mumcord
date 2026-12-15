@@ -59,7 +59,8 @@
     "echoReference": "에코 음악 스피커 다른 앱 시스템 소리 루프백",
     "recording": "녹음 녹화 통화 팟캐스트 저장 오디오 파일 opus wav",
     "readAloud": "소리 내어 읽기 음성 텍스트 음성 변환 TTS 음성 화면 읽기 프로그램",
-    "remoteControl": "원격 제어 명령줄 rpc 스크립트 Stream Deck"
+    "remoteControl": "원격 제어 명령줄 rpc 스크립트 Stream Deck",
+    "helpImprove": "텔레메트리 통계 사용 데이터 분석 진단 보고서"
   },
   "search": {
     "label": "설정 검색",
@@ -1447,7 +1448,11 @@
     "sharingGaming": "내가 플레이하는 게임을 다른 사람이 볼 수 있습니다.",
     "sharingNone": "내가 플레이하고 듣는 것은 비공개로 유지됩니다.",
     "change": "변경",
-    "changeLabel": "변경: {{topic}}"
+    "changeLabel": "변경: {{topic}}",
+    "telemetryOff": "Mumcord는 설치 보고서나 사용 측정값을 보내지 않습니다.",
+    "telemetryInstall": "Mumcord는 설치 및 업데이트 보고서를 보내지만 사용 측정값은 보내지 않습니다.",
+    "telemetryMetrics": "Mumcord는 사용 측정값을 보내지만 설치 보고서는 보내지 않습니다.",
+    "telemetryBoth": "Mumcord는 설치 및 업데이트 보고서와 사용 측정값을 보냅니다."
   },
   "hotkeys": {
     "global": "전역 단축키",
@@ -1781,5 +1786,101 @@
     "missing": "아직 앱이 없나요? 휴대폰에서 Mumcord를 받으세요:",
     "getIt": "휴대폰에서 Mumcord 받기:",
     "storeLink": "{{store}}, 브라우저에서 열림"
+  },
+  "helpImprove": {
+    "title": "Mumcord 개선에 참여",
+    "info": "Mumcord 팀과 공유할 수 있는 두 가지 간단한 수치입니다. 켜지 않으면 둘 다 꺼져 있으며, 언제든지 다시 끌 수 있습니다.",
+    "stateOff": "둘 다 꺼져 있습니다.",
+    "stateOn": "둘 다 켜져 있습니다.",
+    "stateInstall": "설치 및 업데이트 보고서가 켜져 있습니다.",
+    "stateMetrics": "사용 측정값이 켜져 있습니다.",
+    "intro": "켜면 어떤 버전과 시스템을 지원해야 하는지 알 수 있고, 오디오와 연결 문제를 찾는 데 도움이 됩니다. 나를 알아볼 수 있는 정보는 전송되지 않습니다.",
+    "install": "설치 및 업데이트 보고서",
+    "installHint": "설치 또는 업데이트할 때마다 한 번: Mumcord 버전, 운영 체제, 프로세서 종류, 새로 설치인지 업데이트인지. 설치별 ID는 없습니다. 1년간 보관됩니다.",
+    "metrics": "사용 측정값",
+    "metricsHint": "Mumcord 실행 중: 시스템(운영 체제 에디션 또는 배포판, 프로세서와 그래픽 카드 모델, 반올림한 RAM), 음성 지연, 패킷 손실, 지터 버퍼, 연결 시간, 재연결, 오류 코드, mumpeer 및 mumbot 버전, 화면 공유와 카메라 품질. 3개월간 보관됩니다.",
+    "neverSent": "절대 전송되지 않는 정보: 이름, 서버 주소, 채팅, 오디오, 사진 또는 동영상, 인증서 해시, 플러그인에 관한 모든 정보.",
+    "noSlowdown": "전송이 Mumcord를 느리게 만드는 일은 없습니다. 서비스에 연결할 수 없으면 데이터는 버려집니다.",
+    "showWhatsSent": "전송 내용 보기"
+  },
+  "whatsSent": {
+    "title": "Mumcord가 보내는 정보",
+    "intro": "보내는 정보는 이게 전부입니다. 보고서에는 다른 내용이 없습니다. 메모리는 GB 단위로 반올림됩니다.",
+    "failed": "보고서를 불러오지 못했습니다. 나중에 다시 시도하세요.",
+    "installTitle": "설치 및 업데이트 보고서",
+    "installWhen": "설치 또는 업데이트할 때마다 한 번 · 1년간 보관",
+    "metricsTitle": "사용 측정값",
+    "metricsWhen": "Mumcord 실행 중 가끔 · 3개월간 보관",
+    "notCovered": "이 시스템에서는 전송되지 않습니다.",
+    "source": {
+      "pending": "다음에 전송될 보고서의 값입니다.",
+      "example": "이 컴퓨터의 값으로 만든 예시입니다. 전송 대기 중인 보고서는 없습니다.",
+      "last": "마지막 연결의 값입니다.",
+      "current": "현재 연결의 지금까지 값입니다."
+    },
+    "groups": {
+      "system": "시스템",
+      "voice": "음성",
+      "connection": "연결",
+      "screen": "화면 공유",
+      "camera": "카메라"
+    },
+    "fields": {
+      "appVersion": "Mumcord 버전",
+      "os": "운영 체제",
+      "osDistro": "에디션 또는 배포판",
+      "arch": "프로세서 종류",
+      "kind": "종류",
+      "cpu": "프로세서 제품군",
+      "cpuModel": "프로세서 모델",
+      "ram": "메모리",
+      "gpu": "그래픽 제품군",
+      "gpuModel": "그래픽 카드 모델",
+      "transport": "음성 전송 방식",
+      "latency": "지연 시간",
+      "totalLatency": "전체 지연",
+      "packetLoss": "패킷 손실",
+      "jitterBuffer": "지터 버퍼",
+      "sendBitrate": "전송 비트레이트",
+      "serverLimit": "서버 비트레이트 제한",
+      "audioHealth": "오디오 상태",
+      "audioIssue": "오디오 문제",
+      "dropouts": "끊김",
+      "lateFrames": "늦은 프레임",
+      "concealedFrames": "보정된 프레임",
+      "processingAvg": "처리 시간(평균)",
+      "processingMax": "처리 시간(최대)",
+      "realtimeAudio": "실시간 오디오",
+      "duration": "시간",
+      "reconnects": "재연결",
+      "errorCodes": "오류 코드",
+      "mumpeer": "서버 mumpeer",
+      "mumbot": "서버 mumbot",
+      "codec": "코덱",
+      "video": "비디오",
+      "encoder": "인코더",
+      "droppedFrames": "누락된 프레임"
+    },
+    "values": {
+      "install": "새로 설치",
+      "update": "{{version}}에서 업데이트",
+      "yes": "예",
+      "no": "아니요",
+      "good": "좋음",
+      "medium": "보통",
+      "poor": "나쁨",
+      "hardware": "하드웨어 인코더",
+      "software": "소프트웨어 인코더"
+    },
+    "units": {
+      "ms": "{{value}}ms",
+      "percent": "{{value}}%",
+      "gigabytes": "{{value}}GB",
+      "kbps": "{{value}}kbit/s",
+      "hoursMinutes": "{{hours}}시간 {{minutes}}분",
+      "minutes": "{{minutes}}분",
+      "seconds": "{{seconds}}초",
+      "video": "{{height}}p, {{fps}}fps"
+    }
   }
 }

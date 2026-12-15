@@ -140,5 +140,14 @@
       "restart": "Erġa' ibda",
       "later": "Aktar tard"
     }
+  },
+  "helpImprove": {
+    "title": "Tgħin biex jitjieb Mumcord?",
+    "description": "Ġdid f'din il-verżjoni: tista' taqsam ftit numri sempliċi mat-tim ta' Mumcord. Juruna liema verżjonijiet u sistemi għandna nappoġġjaw u jgħinuna nsibu problemi bl-awdjo u bil-konnessjoni. It-tnejn jibqgħu mitfija sakemm ma tixgħelhomx.",
+    "askOnce": "Nistaqsu dan darba biss. Tista' tbiddlu fi kwalunkwe ħin f'Issettjar → Privatezza u konnessjonijiet.",
+    "turnBothOn": "Ixgħel it-tnejn",
+    "keepOff": "Żommhom mitfija",
+    "save": "Issejvja l-għażla",
+    "failed": "Ma ħadimx. Erġa' pprova."
   }
 }

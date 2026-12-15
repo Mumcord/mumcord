@@ -59,7 +59,8 @@
     "echoReference": "aidas muzika garsiakalbiai kolonėlės kitos programos sistemos garsas loopback",
     "recording": "įrašyti įrašymas skambutis tinklalaidė podcast išsaugoti garsas failas opus wav",
     "readAloud": "skaitymas balsu kalba balsas teksto vertimas į kalbą ekrano skaitytuvas TTS text to speech",
-    "remoteControl": "nuotolinis valdymas komandų eilutė rpc scenarijus Stream Deck"
+    "remoteControl": "nuotolinis valdymas komandų eilutė rpc scenarijus Stream Deck",
+    "helpImprove": "telemetrija statistika naudojimo duomenys analitika diagnostika ataskaitos"
   },
   "search": {
     "label": "Ieškoti nustatymų",
@@ -1486,7 +1487,11 @@
     "sharingGaming": "Kiti mato žaidimą, kurį žaidi.",
     "sharingNone": "Tai, ką žaidi ir ko klausaisi, lieka privatu.",
     "change": "Keisti",
-    "changeLabel": "Keisti: {{topic}}"
+    "changeLabel": "Keisti: {{topic}}",
+    "telemetryOff": "Mumcord nesiunčia įdiegimo ataskaitų ar naudojimo matavimų.",
+    "telemetryInstall": "Mumcord siunčia įdiegimo ir naujinimo ataskaitas, bet ne naudojimo matavimus.",
+    "telemetryMetrics": "Mumcord siunčia naudojimo matavimus, bet ne įdiegimo ataskaitas.",
+    "telemetryBoth": "Mumcord siunčia įdiegimo ir naujinimo ataskaitas bei naudojimo matavimus."
   },
   "hotkeys": {
     "global": "Visuotiniai spartieji klavišai",
@@ -1832,5 +1837,101 @@
     "missing": "Dar neturi programėlės? Gauk Mumcord savo telefonui:",
     "getIt": "Gauk Mumcord savo telefonui:",
     "storeLink": "{{store}}, atsidaro tavo naršyklėje"
+  },
+  "helpImprove": {
+    "title": "Padėk tobulinti Mumcord",
+    "info": "Dviejų rūšių paprasti skaičiai, kuriais gali pasidalyti su Mumcord komanda. Abu lieka išjungti, kol jų neįjungsi, ir bet kada gali juos vėl išjungti.",
+    "stateOff": "Abu išjungti.",
+    "stateOn": "Abu įjungti.",
+    "stateInstall": "Įdiegimo ir naujinimo ataskaitos įjungtos.",
+    "stateMetrics": "Naudojimo matavimai įjungti.",
+    "intro": "Juos įjungęs parodysi, kurias versijas ir sistemas verta palaikyti, ir padėsi rasti garso bei ryšio problemų. Nesiunčiama nieko, kas tave įvardytų.",
+    "install": "Įdiegimo ir naujinimo ataskaitos",
+    "installHint": "Kartą per įdiegimą ar naujinimą: Mumcord versija, operacinė sistema, procesoriaus tipas, naujas įdiegimas ar naujinimas. Be atskiro ID kiekvienam įdiegimui. Saugoma 1 metus.",
+    "metrics": "Naudojimo matavimai",
+    "metricsHint": "Kol Mumcord veikia: sistema (operacinės sistemos leidimas ar distribucija, procesoriaus ir vaizdo plokštės modelis, suapvalinta RAM), balso delsa, paketų nuostoliai, jitter buferis, ryšio trukmė, pakartotiniai prisijungimai, klaidų kodai, mumpeer ir mumbot versijos, ekrano bendrinimo ir kameros kokybė. Saugoma 3 mėnesius.",
+    "neverSent": "Niekada nesiunčiama: vardai, serverių adresai, pokalbiai, garsas, paveikslėliai ar vaizdo įrašai, sertifikatų maišos ar bet kas apie papildinius.",
+    "noSlowdown": "Siuntimas niekada nesulėtina Mumcord; jei mūsų paslauga nepasiekiama, duomenys išmetami.",
+    "showWhatsSent": "Rodyti, kas siunčiama"
+  },
+  "whatsSent": {
+    "title": "Ką siunčia Mumcord",
+    "intro": "Tai viskas: ataskaitose nėra nieko daugiau. Atmintis suapvalinama iki sveikų gigabaitų.",
+    "failed": "Nepavyko įkelti ataskaitų. Pabandyk vėliau.",
+    "installTitle": "Įdiegimo ir naujinimo ataskaita",
+    "installWhen": "Kartą per įdiegimą ar naujinimą · saugoma 1 metus",
+    "metricsTitle": "Naudojimo matavimas",
+    "metricsWhen": "Retkarčiais, kol Mumcord veikia · saugoma 3 mėnesius",
+    "notCovered": "Šioje sistemoje nesiunčiama.",
+    "source": {
+      "pending": "Tai kitos siunčiamos ataskaitos reikšmės.",
+      "example": "Pavyzdys su šio kompiuterio reikšmėmis; jokia tokia ataskaita nelaukia siuntimo.",
+      "last": "Tai paskutinio tavo ryšio reikšmės.",
+      "current": "Tai dabartinio tavo ryšio reikšmės iki šiol."
+    },
+    "groups": {
+      "system": "Sistema",
+      "voice": "Balsas",
+      "connection": "Ryšys",
+      "screen": "Ekrano bendrinimas",
+      "camera": "Kamera"
+    },
+    "fields": {
+      "appVersion": "Mumcord versija",
+      "os": "Operacinė sistema",
+      "osDistro": "Leidimas ar distribucija",
+      "arch": "Procesoriaus tipas",
+      "kind": "Rūšis",
+      "cpu": "Procesoriaus šeima",
+      "cpuModel": "Procesoriaus modelis",
+      "ram": "Atmintis",
+      "gpu": "Vaizdo plokštės šeima",
+      "gpuModel": "Vaizdo plokštės modelis",
+      "transport": "Balso perdavimas",
+      "latency": "Delsa",
+      "totalLatency": "Bendra delsa",
+      "packetLoss": "Paketų nuostoliai",
+      "jitterBuffer": "Jitter buferis",
+      "sendBitrate": "Siuntimo sparta",
+      "serverLimit": "Serverio spartos riba",
+      "audioHealth": "Garso būklė",
+      "audioIssue": "Garso problema",
+      "dropouts": "Pertrūkiai",
+      "lateFrames": "Pavėluoti kadrai",
+      "concealedFrames": "Užmaskuoti kadrai",
+      "processingAvg": "Apdorojimo trukmė (vidutinė)",
+      "processingMax": "Apdorojimo trukmė (ilgiausia)",
+      "realtimeAudio": "Realaus laiko garsas",
+      "duration": "Trukmė",
+      "reconnects": "Pakartotiniai prisijungimai",
+      "errorCodes": "Klaidų kodai",
+      "mumpeer": "Serverio mumpeer",
+      "mumbot": "Serverio mumbot",
+      "codec": "Kodekas",
+      "video": "Vaizdas",
+      "encoder": "Kodavimo priemonė",
+      "droppedFrames": "Praleisti kadrai"
+    },
+    "values": {
+      "install": "Naujas įdiegimas",
+      "update": "Naujinimas iš {{version}}",
+      "yes": "Taip",
+      "no": "Ne",
+      "good": "Gera",
+      "medium": "Vidutinė",
+      "poor": "Prasta",
+      "hardware": "Aparatinis kodavimas",
+      "software": "Programinis kodavimas"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}} %",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} val. {{minutes}} min.",
+      "minutes": "{{minutes}} min.",
+      "seconds": "{{seconds}} s",
+      "video": "{{height}}p, {{fps}} fps"
+    }
   }
 }

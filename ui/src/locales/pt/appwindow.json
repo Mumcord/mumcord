@@ -134,5 +134,14 @@
       "restart": "Reiniciar",
       "later": "Mais tarde"
     }
+  },
+  "helpImprove": {
+    "title": "Ajudar a melhorar o Mumcord?",
+    "description": "Novo nesta versão: podes partilhar alguns números simples com a equipa do Mumcord. Mostram-nos que versões e sistemas devemos suportar e ajudam-nos a encontrar problemas de áudio e de ligação. Ambos ficam desativados até os ativares.",
+    "askOnce": "Só perguntamos isto uma vez. Podes alterá-lo a qualquer momento em Definições → Privacidade e ligações.",
+    "turnBothOn": "Ativar ambos",
+    "keepOff": "Manter desativados",
+    "save": "Guardar escolha",
+    "failed": "Não funcionou. Tenta novamente."
   }
 }

@@ -59,7 +59,8 @@
     "echoReference": "ekko musik højttalere andre apps systemlyd loopback",
     "recording": "optag optagelse opkald samtale podcast gem lyd fil opus wav",
     "readAloud": "højtlæsning oplæsning tale stemme tekst til tale skærmlæser TTS text to speech",
-    "remoteControl": "fjernbetjening kommandolinje rpc script Stream Deck"
+    "remoteControl": "fjernbetjening kommandolinje rpc script Stream Deck",
+    "helpImprove": "telemetri statistik brugsdata analyse diagnostik rapporter målinger"
   },
   "search": {
     "label": "Søg i indstillinger",
@@ -1460,7 +1461,11 @@
     "sharingGaming": "Andre kan se det spil, du spiller.",
     "sharingNone": "Det, du spiller og lytter til, forbliver privat.",
     "change": "Skift",
-    "changeLabel": "Skift: {{topic}}"
+    "changeLabel": "Skift: {{topic}}",
+    "telemetryOff": "Mumcord sender ingen installationsrapporter eller brugsmålinger.",
+    "telemetryInstall": "Mumcord sender installations- og opdateringsrapporter, men ingen brugsmålinger.",
+    "telemetryMetrics": "Mumcord sender brugsmålinger, men ingen installationsrapporter.",
+    "telemetryBoth": "Mumcord sender installations- og opdateringsrapporter og brugsmålinger."
   },
   "hotkeys": {
     "global": "Globale genveje",
@@ -1798,5 +1803,101 @@
     "missing": "Har du ikke appen endnu? Hent Mumcord til din telefon:",
     "getIt": "Hent Mumcord til din telefon:",
     "storeLink": "{{store}}, åbner i din browser"
+  },
+  "helpImprove": {
+    "title": "Hjælp med at gøre Mumcord bedre",
+    "info": "To slags enkle tal, du kan dele med Mumcord-teamet. Begge er slået fra, indtil du slår dem til, og du kan til enhver tid slå dem fra igen.",
+    "stateOff": "Begge er slået fra.",
+    "stateOn": "Begge er slået til.",
+    "stateInstall": "Installations- og opdateringsrapporter er slået til.",
+    "stateMetrics": "Brugsmålinger er slået til.",
+    "intro": "Når du slår dem til, kan vi se, hvilke versioner og systemer vi skal understøtte, og finde lyd- og forbindelsesproblemer. Der sendes ikke noget, der kan identificere dig.",
+    "install": "Installations- og opdateringsrapporter",
+    "installHint": "Én gang pr. installation eller opdatering: Mumcord-version, styresystem, processortype, ny installation eller opdatering. Intet ID pr. installation. Gemmes i 1 år.",
+    "metrics": "Brugsmålinger",
+    "metricsHint": "Mens Mumcord kører: system (udgave eller distribution af styresystemet, model af processor og grafikkort, afrundet RAM), stemmeforsinkelse, pakketab, jitterbuffer, forbindelsens varighed, genforbindelser, fejlkoder, versioner af mumpeer og mumbot, kvalitet af skærmdeling og kamera. Gemmes i 3 måneder.",
+    "neverSent": "Sendes aldrig: navne, serveradresser, chat, lyd, billeder eller video, certifikat-hashes eller noget om plugins.",
+    "noSlowdown": "Afsendelsen gør aldrig Mumcord langsommere; hvis vores tjeneste ikke kan nås, kasseres dataene.",
+    "showWhatsSent": "Vis, hvad der sendes"
+  },
+  "whatsSent": {
+    "title": "Hvad Mumcord sender",
+    "intro": "Det er alt: Der er ikke andet i rapporterne. Hukommelsen afrundes til hele gigabyte.",
+    "failed": "Rapporterne kunne ikke indlæses. Prøv igen senere.",
+    "installTitle": "Installations- og opdateringsrapport",
+    "installWhen": "Én gang pr. installation eller opdatering · gemmes i 1 år",
+    "metricsTitle": "Brugsmåling",
+    "metricsWhen": "Af og til, mens Mumcord kører · gemmes i 3 måneder",
+    "notCovered": "Sendes ikke på dette system.",
+    "source": {
+      "pending": "Det er værdierne i den rapport, der sendes næste gang.",
+      "example": "Eksempel med denne computers værdier; der venter ingen sådan rapport på at blive sendt.",
+      "last": "Det er værdierne fra din seneste forbindelse.",
+      "current": "Det er værdierne fra din nuværende forbindelse indtil nu."
+    },
+    "groups": {
+      "system": "System",
+      "voice": "Stemme",
+      "connection": "Forbindelse",
+      "screen": "Skærmdeling",
+      "camera": "Kamera"
+    },
+    "fields": {
+      "appVersion": "Mumcord-version",
+      "os": "Styresystem",
+      "osDistro": "Udgave eller distribution",
+      "arch": "Processortype",
+      "kind": "Slags",
+      "cpu": "Processorfamilie",
+      "cpuModel": "Processormodel",
+      "ram": "Hukommelse",
+      "gpu": "Grafikfamilie",
+      "gpuModel": "Grafikkortmodel",
+      "transport": "Stemmetransport",
+      "latency": "Latenstid",
+      "totalLatency": "Samlet forsinkelse",
+      "packetLoss": "Pakketab",
+      "jitterBuffer": "Jitterbuffer",
+      "sendBitrate": "Sendebitrate",
+      "serverLimit": "Serverens bitrategrænse",
+      "audioHealth": "Lydstatus",
+      "audioIssue": "Lydproblem",
+      "dropouts": "Udfald",
+      "lateFrames": "Forsinkede billeder",
+      "concealedFrames": "Skjulte billeder",
+      "processingAvg": "Behandlingstid (gennemsnit)",
+      "processingMax": "Behandlingstid (længste)",
+      "realtimeAudio": "Realtidslyd",
+      "duration": "Varighed",
+      "reconnects": "Genforbindelser",
+      "errorCodes": "Fejlkoder",
+      "mumpeer": "Serverens mumpeer",
+      "mumbot": "Serverens mumbot",
+      "codec": "Kodek",
+      "video": "Video",
+      "encoder": "Encoder",
+      "droppedFrames": "Droppede billeder"
+    },
+    "values": {
+      "install": "Ny installation",
+      "update": "Opdatering fra {{version}}",
+      "yes": "Ja",
+      "no": "Nej",
+      "good": "God",
+      "medium": "Middel",
+      "poor": "Dårlig",
+      "hardware": "Hardware-encoder",
+      "software": "Software-encoder"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}} %",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} t {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "seconds": "{{seconds}} s",
+      "video": "{{height}}p, {{fps}} fps"
+    }
   }
 }

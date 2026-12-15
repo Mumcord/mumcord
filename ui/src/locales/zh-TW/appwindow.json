@@ -71,7 +71,12 @@
       "manualAur": "請使用你的 AUR 輔助工具更新：",
       "manualRepo": "Mumcord 來自其套件庫。請使用你的套件管理員更新："
     },
-    "tags": { "added": "新增", "changed": "變更", "fixed": "修正", "removed": "移除" },
+    "tags": {
+      "added": "新增",
+      "changed": "變更",
+      "fixed": "修正",
+      "removed": "移除"
+    },
     "noNotes": "此版本沒有說明。",
     "steps": {
       "download": "下載",
@@ -123,5 +128,14 @@
       "restart": "重新啟動",
       "later": "稍後"
     }
+  },
+  "helpImprove": {
+    "title": "協助改進 Mumcord？",
+    "description": "此版本新增：你可以向 Mumcord 團隊分享幾個簡單的數字。它們能讓我們知道該支援哪些版本與系統，並協助我們找出音訊和連線問題。兩者預設都是關閉的，開啟後才會傳送。",
+    "askOnce": "我們只會問這一次。你可以隨時在「設定 → 隱私與連線」中變更。",
+    "turnBothOn": "全部開啟",
+    "keepOff": "保持關閉",
+    "save": "儲存選擇",
+    "failed": "操作失敗。請再試一次。"
   }
 }

@@ -59,7 +59,8 @@
     "echoReference": "'eQo' QoQ jachwI'mey latlh ghunmey pat wab loopback",
     "recording": "qon qonghach ghogh ja'chuq pol ta ta 'aplo' opus wav record recording",
     "readAloud": "QInmey jatlh QIch ghogh QIch jabwI' TTS text to speech",
-    "remoteControl": "Hop SeH ra' mu'tlhegh rpc mIw Stream Deck"
+    "remoteControl": "Hop SeH ra' mu'tlhegh rpc mIw Stream Deck",
+    "helpImprove": "lo'ghach mI'mey ja'ghach De' QaH"
   },
   "search": {
     "label": "SeHlaw yInej",
@@ -1447,7 +1448,11 @@
     "sharingGaming": "Quj DaQujbogh legh latlhpu'.",
     "sharingNone": "nuq DaQuj DaQoy je pegh reH.",
     "change": "yIchoH",
-    "changeLabel": "yIchoH: {{topic}}"
+    "changeLabel": "yIchoH: {{topic}}",
+    "telemetryOff": "Mumcord jomghach ja'ghach lo'ghach mI' je ngeHbe'.",
+    "telemetryInstall": "Mumcord jomghach chu'moHghach ja'ghach ngeH, 'ach lo'ghach mI' ngeHbe'.",
+    "telemetryMetrics": "Mumcord lo'ghach mI' ngeH, 'ach jomghach ja'ghach ngeHbe'.",
+    "telemetryBoth": "Mumcord jomghach chu'moHghach ja'ghach lo'ghach mI' je ngeH."
   },
   "hotkeys": {
     "global": "Hoch Daq leQmey",
@@ -1781,5 +1786,101 @@
     "missing": "ghun Daghajbe'chugh? QumwI'lIjvaD Mumcord yISuq:",
     "getIt": "QumwI'lIjvaD Mumcord yISuq:",
     "storeLink": "{{store}}, Senal De'wI'lIjDaq poSmoH"
+  },
+  "helpImprove": {
+    "title": "Mumcord yIQaH",
+    "info": "Mumcord ghom DaQaHlaH mI'mey cha' Dellu'. cha'logh chu'Ha' reH, chu'chugh neH chu'lu'; chu'Ha'lI'laH reH.",
+    "stateOff": "cha'logh chu'Ha'lu'.",
+    "stateOn": "cha'logh chu'lu'.",
+    "stateInstall": "jomghach chu'moHghach ja'ghach chu'lu'.",
+    "stateMetrics": "lo'ghach mI' chu'lu'.",
+    "intro": "chu'chugh, ghunmeH De' pat ghun je Sovlu' 'ej wab rarghach je Qagh tu'lu'. pong ja'ghach ngeHlu'be'.",
+    "install": "jomghach chu'moHghach ja'ghach",
+    "installHint": "jom pagh chu'moH wa'logh: Mumcord ghunmeH De', pat ghun, De'wI' jan Dellu', chu' jom pagh chu'moH. jom 'ay' ngu'meH ngoq pagh. DIS 1 pollu'.",
+    "metrics": "lo'ghach mI'",
+    "metricsHint": "Mumcord Qap: pat (pat ghun Dellu' pagh ghuy', De'wI' jan mIllogh jan je, qawHaq mI' ghuy'), ghogh mIm, De' ngabghach, mIm choH ngaSwI', rarghach poH, qa'rar, Qagh ngoqmey, mumpeer mumbot ghunmeH De' je, jIH 'angghach mIllogh qonwI' je QaQghach. jar wej pollu'.",
+    "neverSent": "ngeHlu'be': pongmey, jabwI' Daqmey, ja'chuq, wab, mIllogh pagh HaSta, ngu'meH chaw' ngoq, pagh chelwI'mey Dellu'.",
+    "noSlowdown": "ngeHghach Mumcord Qapmo' mIm ghajbe'; ghunmeH Daq rarlu'chugh, De' laj.",
+    "showWhatsSent": "ngeHlu'bogh yIlegh"
+  },
+  "whatsSent": {
+    "title": "Mumcord ngeHbogh",
+    "intro": "Hoch vam; ja'ghachmey pagh latlh ghaj. qawHaq gigabyte tlhoy' mI'.",
+    "failed": "ja'ghachmey chenmoHlu'be'. tlhoy' yInIDqa'.",
+    "installTitle": "jomghach chu'moHghach ja'ghach",
+    "installWhen": "jom pagh chu'moH wa'logh · DIS 1 pollu'",
+    "metricsTitle": "lo'ghach mI'",
+    "metricsWhen": "Mumcord Qapmo' ngeH mojaq · jar wej pollu'",
+    "notCovered": "pat vamDaq ngeHlu'be'.",
+    "source": {
+      "pending": "ja'ghach ngeHlu'ta'bogh Dellu'meH mI'mey vam.",
+      "example": "De'wI' vam mI'mey; ja'ghach ngeHlu'meH ra'lu'be'.",
+      "last": "rarghach DIS'e' Dellu'meH mI'mey vam.",
+      "current": "rarghach DaH Dellu'meH mI'mey vam."
+    },
+    "groups": {
+      "system": "pat",
+      "voice": "ghogh",
+      "connection": "rarghach",
+      "screen": "jIH 'angghach",
+      "camera": "mIllogh qonwI'"
+    },
+    "fields": {
+      "appVersion": "Mumcord ghunmeH De'",
+      "os": "pat ghun",
+      "osDistro": "pat ghun Dellu' pagh ghuy'",
+      "arch": "De'wI' jan Dellu'",
+      "kind": "Dellu'",
+      "cpu": "De'wI' jan ghom",
+      "cpuModel": "De'wI' jan mIllogh",
+      "ram": "qawHaq",
+      "gpu": "mIllogh jan ghom",
+      "gpuModel": "mIllogh jan Dellu'",
+      "transport": "ghogh vIHghach",
+      "latency": "mIm",
+      "totalLatency": "mIm Hoch",
+      "packetLoss": "De' ngabghach",
+      "jitterBuffer": "mIm choH ngaSwI'",
+      "sendBitrate": "ngeHghach HoS",
+      "serverLimit": "jabwI' HoS Dung",
+      "audioHealth": "wab QaQghach",
+      "audioIssue": "wab Qagh",
+      "dropouts": "ngablu'ghach",
+      "lateFrames": "mIllogh mIm",
+      "concealedFrames": "mIllogh So'lu'",
+      "processingAvg": "poH mIw (motlh)",
+      "processingMax": "poH mIw (tIn)",
+      "realtimeAudio": "wab DaH poH",
+      "duration": "poH",
+      "reconnects": "qa'rar",
+      "errorCodes": "Qagh ngoqmey",
+      "mumpeer": "jabwI' mumpeer",
+      "mumbot": "jabwI' mumbot",
+      "codec": "Codec",
+      "video": "HaSta",
+      "encoder": "ngoqmoHwI'",
+      "droppedFrames": "mIllogh ngablu'"
+    },
+    "values": {
+      "install": "chu' jom",
+      "update": "{{version}} vo' chu'moH",
+      "yes": "HIja'",
+      "no": "ghobe'",
+      "good": "QaQ",
+      "medium": "motlh",
+      "poor": "QIp",
+      "hardware": "jan ngoqmoHwI'",
+      "software": "jan Hutlh ngoqmoHwI'"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}} %",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "seconds": "{{seconds}} s",
+      "video": "{{height}}p, {{fps}} fps"
+    }
   }
 }

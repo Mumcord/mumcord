@@ -131,5 +131,14 @@
       "restart": "Endurræsa",
       "later": "Síðar"
     }
+  },
+  "helpImprove": {
+    "title": "Hjálpa til við að bæta Mumcord?",
+    "description": "Nýtt í þessari útgáfu: þú getur deilt nokkrum einföldum tölum með Mumcord-teyminu. Þær sýna okkur hvaða útgáfur og kerfi við þurfum að styðja og hjálpa okkur að finna vandamál með hljóð og tengingar. Hvort tveggja er slökkt nema þú kveikir á því.",
+    "askOnce": "Við spyrjum aðeins einu sinni. Þú getur breytt þessu hvenær sem er undir Stillingar → Persónuvernd og tengingar.",
+    "turnBothOn": "Kveikja á báðu",
+    "keepOff": "Hafa slökkt",
+    "save": "Vista valið",
+    "failed": "Þetta tókst ekki. Reyndu aftur."
   }
 }

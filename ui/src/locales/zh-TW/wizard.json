@@ -38,13 +38,17 @@
     "features": "功能",
     "appearance": "外觀",
     "startup": "啟動與更新",
-    "summary": "準備就緒"
+    "summary": "準備就緒",
+    "helpImprove": "協助改進"
   },
   "welcome": {
     "title": "語音聊天，就像",
     "titleAccent": "你自己的地方。",
     "subtitle": "Mumcord 使用 Mumble 協定，因此可與所有 Mumble 伺服器搭配使用，並在其上加入現代化的聊天功能。讓我們依你的喜好來設定。大約只需要兩分鐘。",
-    "voice": { "title": "清晰的語音", "text": "低延遲音訊，內建噪音抑制。" },
+    "voice": {
+      "title": "清晰的語音",
+      "text": "低延遲音訊，內建噪音抑制。"
+    },
     "servers": {
       "title": "適用於任何 Mumble 伺服器",
       "text": "不需要帳號，不必註冊。直接加入你已經在用的伺服器。"
@@ -208,7 +212,11 @@
     "effectsDetail": "視覺效果 {{effects}}",
     "startupTitle": "登入時啟動 {{login}}",
     "startupDetail": "啟動時最小化 {{minimized}} · mumble:// 連結 {{links}}",
-    "updates": { "auto": "自動下載", "notify": "僅通知", "off": "關閉" },
+    "updates": {
+      "auto": "自動下載",
+      "notify": "僅通知",
+      "off": "關閉"
+    },
     "updatesDetail": "更新在安裝前一律會經過檢查和驗證。",
     "backup": "你的身分 {{name}} 已儲存在系統鑰匙圈中。請在「設定 → 身分」中備份，以免遺失你的註冊名稱。",
     "nextServer": "下一步：新增你的第一個伺服器",
@@ -240,7 +248,8 @@
       "features": "挑選額外功能",
       "appearance": "選擇你的外觀",
       "startup": "啟動 Mumcord",
-      "summary": "檢查你的選擇"
+      "summary": "檢查你的選擇",
+      "helpImprove": "協助改進"
     },
     "hints": {
       "welcome": "嗨，我是 Aaron！我會帶你完成設定。只需要一分鐘。",
@@ -254,7 +263,46 @@
       "features": "只開啟你喜歡的額外功能。每張卡片都會說明誰能看到。",
       "appearance": "淺色、深色或跟隨系統：在這裡選擇你的外觀。",
       "startup": "選擇登入電腦時 Mumcord 要如何啟動。",
-      "summary": "一切就緒！在這裡檢查你的選擇；按「編輯」即可回到任一步驟。"
+      "summary": "一切就緒！在這裡檢查你的選擇；按「編輯」即可回到任一步驟。",
+      "helpImprove": "由你決定：向團隊分享幾個簡單的數字，或讓兩者保持關閉。"
     }
+  },
+  "helpImprove": {
+    "title": "協助改進 Mumcord",
+    "subtitle": "Mumcord 是由一個小團隊開發的。你的應用程式傳來的幾個簡單數字，能讓我們知道該繼續支援哪些系統，以及語音或連線哪裡出了問題。選擇權在你：兩者預設都是關閉的，開啟後才會傳送。",
+    "canShare": "你可以分享什麼",
+    "installWhen": "安裝或更新 Mumcord 時傳送一次。",
+    "installItems": {
+      "version": "Mumcord 版本",
+      "system": "作業系統與處理器類型",
+      "kind": "全新安裝，或是從哪個版本更新"
+    },
+    "installKept": "保存 1 年",
+    "noId": "沒有每次安裝專屬的 ID",
+    "installWhy": "讓我們知道該支援哪些版本與系統。",
+    "metricsWhen": "Mumcord 執行期間不定時傳送。",
+    "metricsItems": {
+      "system": "系統：版本、作業系統版本或發行版、處理器、記憶體、顯示卡",
+      "voice": "語音延遲、封包遺失與抖動緩衝區，皆為數字",
+      "connections": "連線：時間長度、重新連線次數、錯誤代碼、伺服器的 mumpeer 與 mumbot 版本",
+      "shares": "螢幕分享與攝影機：編解碼器、解析度、畫面更新率、編碼器、捨棄的畫面"
+    },
+    "metricsKept": "保存 3 個月",
+    "hardware": "處理器與顯示卡型號、四捨五入後的記憶體",
+    "metricsWhy": "協助我們找出並修正音訊和連線問題。",
+    "neverSent": "絕不傳送",
+    "never": {
+      "names": "你或其他任何人的名字",
+      "servers": "伺服器位址",
+      "chat": "聊天訊息",
+      "media": "音訊、圖片或影片",
+      "certificates": "憑證雜湊值（你的身分）",
+      "plugins": "任何與外掛程式有關的內容"
+    },
+    "goodToKnow": "注意事項",
+    "noSlowdown": "傳送資料絕不會拖慢 Mumcord。如果無法連上我們的服務，資料會直接捨棄。",
+    "changeLater": "你可以隨時在「設定 → 隱私與連線」中變更。",
+    "turnOn": "開啟並繼續",
+    "continueWithout": "不開啟，繼續"
   }
 }

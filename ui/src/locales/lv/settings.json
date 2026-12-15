@@ -59,7 +59,8 @@
     "echoReference": "atbalss mūzika skaļruņi citas lietotnes sistēmas skaņa loopback",
     "recording": "ierakstīt ierakstīšana zvans aplāde podkāsts saglabāt audio fails opus wav",
     "readAloud": "lasīšana skaļi runa balss teksta pārvēršana runā ekrāna lasītājs TTS text to speech",
-    "remoteControl": "tālvadība komandrinda rpc skripts Stream Deck"
+    "remoteControl": "tālvadība komandrinda rpc skripts Stream Deck",
+    "helpImprove": "telemetrija statistika lietošanas dati analītika diagnostika pārskati"
   },
   "search": {
     "label": "Meklēt iestatījumos",
@@ -1473,7 +1474,11 @@
     "sharingGaming": "Citi redz spēli, ko tu spēlē.",
     "sharingNone": "Tas, ko tu spēlē un klausies, paliek privāts.",
     "change": "Mainīt",
-    "changeLabel": "Mainīt: {{topic}}"
+    "changeLabel": "Mainīt: {{topic}}",
+    "telemetryOff": "Mumcord nesūta instalēšanas pārskatus vai lietošanas mērījumus.",
+    "telemetryInstall": "Mumcord sūta instalēšanas un atjaunināšanas pārskatus, bet ne lietošanas mērījumus.",
+    "telemetryMetrics": "Mumcord sūta lietošanas mērījumus, bet ne instalēšanas pārskatus.",
+    "telemetryBoth": "Mumcord sūta instalēšanas un atjaunināšanas pārskatus un lietošanas mērījumus."
   },
   "hotkeys": {
     "global": "Globālie īsinājumtaustiņi",
@@ -1815,5 +1820,101 @@
     "missing": "Tev vēl nav lietotnes? Iegūsti Mumcord savam tālrunim:",
     "getIt": "Iegūsti Mumcord savam tālrunim:",
     "storeLink": "{{store}}, atveras tavā pārlūkā"
+  },
+  "helpImprove": {
+    "title": "Palīdzi uzlabot Mumcord",
+    "info": "Divu veidu vienkārši skaitļi, ar ko vari dalīties ar Mumcord komandu. Abi paliek izslēgti, kamēr tu tos neieslēdz, un tu vari tos izslēgt atkal jebkurā brīdī.",
+    "stateOff": "Abi ir izslēgti.",
+    "stateOn": "Abi ir ieslēgti.",
+    "stateInstall": "Instalēšanas un atjaunināšanas pārskati ir ieslēgti.",
+    "stateMetrics": "Lietošanas mērījumi ir ieslēgti.",
+    "intro": "Tos ieslēdzot, mēs redzam, kuras versijas un sistēmas atbalstīt, un varam atrast audio un savienojuma problēmas. Netiek sūtīts nekas, kas tevi nosauc vārdā.",
+    "install": "Instalēšanas un atjaunināšanas pārskati",
+    "installHint": "Reizi katrā instalēšanā vai atjaunināšanā: Mumcord versija, operētājsistēma, procesora tips, jauna instalēšana vai atjaunināšana. Bez atsevišķa ID katrai instalācijai. Glabā 1 gadu.",
+    "metrics": "Lietošanas mērījumi",
+    "metricsHint": "Kamēr Mumcord darbojas: sistēma (operētājsistēmas izdevums vai distributīvs, procesora un grafikas kartes modelis, noapaļota RAM), balss aizkave, pakešu zudumi, jitter buferis, savienojuma ilgums, atkārtoti savienojumi, kļūdu kodi, mumpeer un mumbot versijas, ekrāna kopīgošanas un kameras kvalitāte. Glabā 3 mēnešus.",
+    "neverSent": "Nekad netiek sūtīts: vārdi, serveru adreses, tērzēšana, audio, attēli vai video, sertifikātu jaucējkodi vai jebkas par spraudņiem.",
+    "noSlowdown": "Sūtīšana nekad nepalēnina Mumcord; ja mūsu pakalpojums nav sasniedzams, dati tiek izmesti.",
+    "showWhatsSent": "Parādīt, ko sūta"
+  },
+  "whatsSent": {
+    "title": "Ko sūta Mumcord",
+    "intro": "Tas ir viss: pārskatos nav nekā cita. Atmiņa tiek noapaļota līdz veseliem gigabaitiem.",
+    "failed": "Pārskatus neizdevās ielādēt. Lūdzu, mēģini vēlāk.",
+    "installTitle": "Instalēšanas un atjaunināšanas pārskats",
+    "installWhen": "Reizi katrā instalēšanā vai atjaunināšanā · glabā 1 gadu",
+    "metricsTitle": "Lietošanas mērījums",
+    "metricsWhen": "Laiku pa laikam, kamēr Mumcord darbojas · glabā 3 mēnešus",
+    "notCovered": "Šajā sistēmā netiek sūtīts.",
+    "source": {
+      "pending": "Šīs ir nākamā sūtāmā pārskata vērtības.",
+      "example": "Piemērs ar šī datora vērtībām; neviens šāds pārskats negaida sūtīšanu.",
+      "last": "Šīs ir tava pēdējā savienojuma vērtības.",
+      "current": "Šīs ir tava pašreizējā savienojuma vērtības līdz šim."
+    },
+    "groups": {
+      "system": "Sistēma",
+      "voice": "Balss",
+      "connection": "Savienojums",
+      "screen": "Ekrāna kopīgošana",
+      "camera": "Kamera"
+    },
+    "fields": {
+      "appVersion": "Mumcord versija",
+      "os": "Operētājsistēma",
+      "osDistro": "Izdevums vai distributīvs",
+      "arch": "Procesora tips",
+      "kind": "Veids",
+      "cpu": "Procesora saime",
+      "cpuModel": "Procesora modelis",
+      "ram": "Atmiņa",
+      "gpu": "Grafikas saime",
+      "gpuModel": "Grafikas kartes modelis",
+      "transport": "Balss pārraide",
+      "latency": "Aizkave",
+      "totalLatency": "Kopējā aizkave",
+      "packetLoss": "Pakešu zudumi",
+      "jitterBuffer": "Jitter buferis",
+      "sendBitrate": "Sūtīšanas bitrate",
+      "serverLimit": "Servera bitrate ierobežojums",
+      "audioHealth": "Audio stāvoklis",
+      "audioIssue": "Audio problēma",
+      "dropouts": "Pārtraukumi",
+      "lateFrames": "Nokavēti kadri",
+      "concealedFrames": "Maskēti kadri",
+      "processingAvg": "Apstrādes laiks (vidējais)",
+      "processingMax": "Apstrādes laiks (garākais)",
+      "realtimeAudio": "Reāllaika audio",
+      "duration": "Ilgums",
+      "reconnects": "Atkārtoti savienojumi",
+      "errorCodes": "Kļūdu kodi",
+      "mumpeer": "Servera mumpeer",
+      "mumbot": "Servera mumbot",
+      "codec": "Kodeks",
+      "video": "Video",
+      "encoder": "Kodētājs",
+      "droppedFrames": "Izlaisti kadri"
+    },
+    "values": {
+      "install": "Jauna instalēšana",
+      "update": "Atjauninājums no {{version}}",
+      "yes": "Jā",
+      "no": "Nē",
+      "good": "Laba",
+      "medium": "Vidēja",
+      "poor": "Slikta",
+      "hardware": "Aparatūras kodētājs",
+      "software": "Programmatūras kodētājs"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}} %",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "seconds": "{{seconds}} s",
+      "video": "{{height}}p, {{fps}} fps"
+    }
   }
 }

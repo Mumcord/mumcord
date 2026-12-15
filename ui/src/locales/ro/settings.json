@@ -59,7 +59,8 @@
     "echoReference": "ecou muzică difuzoare boxe alte aplicații sunetul sistemului loopback",
     "recording": "înregistrare înregistrează apel podcast salvare audio fișier opus wav",
     "readAloud": "citire cu voce tare vorbire voce sinteză vocală cititor de ecran TTS text to speech",
-    "remoteControl": "control de la distanță telecomandă linie de comandă rpc script Stream Deck"
+    "remoteControl": "control de la distanță telecomandă linie de comandă rpc script Stream Deck",
+    "helpImprove": "telemetrie statistici date de utilizare analiză diagnosticare rapoarte"
   },
   "search": {
     "label": "Caută în setări",
@@ -1473,7 +1474,11 @@
     "sharingGaming": "Ceilalți văd jocul pe care îl joci.",
     "sharingNone": "Ce joci și ce asculți rămâne privat.",
     "change": "Schimbă",
-    "changeLabel": "Schimbă: {{topic}}"
+    "changeLabel": "Schimbă: {{topic}}",
+    "telemetryOff": "Mumcord nu trimite rapoarte de instalare sau măsurători de utilizare.",
+    "telemetryInstall": "Mumcord trimite rapoarte de instalare și actualizare, dar nu măsurători de utilizare.",
+    "telemetryMetrics": "Mumcord trimite măsurători de utilizare, dar nu rapoarte de instalare.",
+    "telemetryBoth": "Mumcord trimite rapoarte de instalare și actualizare și măsurători de utilizare."
   },
   "hotkeys": {
     "global": "Comenzi rapide globale",
@@ -1815,5 +1820,101 @@
     "missing": "Nu ai încă aplicația? Ia Mumcord pe telefonul tău:",
     "getIt": "Ia Mumcord pe telefonul tău:",
     "storeLink": "{{store}}, se deschide în browserul tău"
+  },
+  "helpImprove": {
+    "title": "Ajută la îmbunătățirea Mumcord",
+    "info": "Două tipuri de numere simple pe care le poți împărtăși cu echipa Mumcord. Ambele rămân dezactivate până le activezi și le poți dezactiva din nou oricând.",
+    "stateOff": "Ambele sunt dezactivate.",
+    "stateOn": "Ambele sunt activate.",
+    "stateInstall": "Rapoartele de instalare și actualizare sunt activate.",
+    "stateMetrics": "Măsurătorile de utilizare sunt activate.",
+    "intro": "Dacă le activezi, aflăm ce versiuni și sisteme să susținem și ne ajuți să găsim probleme de sunet și de conexiune. Nu se trimite nimic care să te identifice.",
+    "install": "Rapoarte de instalare și actualizare",
+    "installHint": "O dată la fiecare instalare sau actualizare: versiunea Mumcord, sistemul de operare, tipul procesorului, instalare nouă sau actualizare. Fără ID per instalare. Păstrat 1 an.",
+    "metrics": "Măsurători de utilizare",
+    "metricsHint": "Cât timp rulează Mumcord: sistem (ediția sau distribuția sistemului de operare, modelul procesorului și al plăcii video, RAM rotunjit), întârzierea vocii, pierderea de pachete, buffer de jitter, durata conexiunii, reconectări, coduri de eroare, versiunile mumpeer și mumbot, calitatea partajării ecranului și a camerei. Păstrat 3 luni.",
+    "neverSent": "Nu se trimite niciodată: nume, adrese de servere, chat, sunet, imagini sau video, hash-uri de certificate sau orice despre pluginuri.",
+    "noSlowdown": "Trimiterea nu încetinește niciodată Mumcord; dacă serviciul nostru nu poate fi contactat, datele sunt șterse.",
+    "showWhatsSent": "Arată ce se trimite"
+  },
+  "whatsSent": {
+    "title": "Ce trimite Mumcord",
+    "intro": "Asta este tot: nu mai există nimic altceva în rapoarte. Memoria este rotunjită la gigaocteți întregi.",
+    "failed": "Rapoartele nu au putut fi încărcate. Încearcă din nou mai târziu.",
+    "installTitle": "Raport de instalare și actualizare",
+    "installWhen": "O dată la fiecare instalare sau actualizare · păstrat 1 an",
+    "metricsTitle": "Măsurătoare de utilizare",
+    "metricsWhen": "Din când în când, cât timp rulează Mumcord · păstrat 3 luni",
+    "notCovered": "Nu se trimite pe acest sistem.",
+    "source": {
+      "pending": "Acestea sunt valorile raportului care se trimite următorul.",
+      "example": "Exemplu cu valorile acestui computer; niciun astfel de raport nu așteaptă să fie trimis.",
+      "last": "Acestea sunt valorile ultimei tale conexiuni.",
+      "current": "Acestea sunt valorile conexiunii tale curente până acum."
+    },
+    "groups": {
+      "system": "Sistem",
+      "voice": "Voce",
+      "connection": "Conexiune",
+      "screen": "Partajare de ecran",
+      "camera": "Cameră"
+    },
+    "fields": {
+      "appVersion": "Versiune Mumcord",
+      "os": "Sistem de operare",
+      "osDistro": "Ediție sau distribuție",
+      "arch": "Tip de procesor",
+      "kind": "Fel",
+      "cpu": "Familia procesorului",
+      "cpuModel": "Modelul procesorului",
+      "ram": "Memorie",
+      "gpu": "Familia plăcii video",
+      "gpuModel": "Modelul plăcii video",
+      "transport": "Transportul vocii",
+      "latency": "Latență",
+      "totalLatency": "Întârziere totală",
+      "packetLoss": "Pierdere de pachete",
+      "jitterBuffer": "Buffer de jitter",
+      "sendBitrate": "Bitrate de trimitere",
+      "serverLimit": "Limita de bitrate a serverului",
+      "audioHealth": "Starea sunetului",
+      "audioIssue": "Problemă de sunet",
+      "dropouts": "Întreruperi",
+      "lateFrames": "Cadre întârziate",
+      "concealedFrames": "Cadre mascate",
+      "processingAvg": "Timp de procesare (mediu)",
+      "processingMax": "Timp de procesare (cel mai lung)",
+      "realtimeAudio": "Sunet în timp real",
+      "duration": "Durată",
+      "reconnects": "Reconectări",
+      "errorCodes": "Coduri de eroare",
+      "mumpeer": "mumpeer al serverului",
+      "mumbot": "mumbot al serverului",
+      "codec": "Codec",
+      "video": "Video",
+      "encoder": "Encoder",
+      "droppedFrames": "Cadre pierdute"
+    },
+    "values": {
+      "install": "Instalare nouă",
+      "update": "Actualizare de la {{version}}",
+      "yes": "Da",
+      "no": "Nu",
+      "good": "Bună",
+      "medium": "Medie",
+      "poor": "Slabă",
+      "hardware": "Encoder hardware",
+      "software": "Encoder software"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}}%",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "seconds": "{{seconds}} s",
+      "video": "{{height}}p, {{fps}} fps"
+    }
   }
 }

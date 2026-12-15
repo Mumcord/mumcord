@@ -38,7 +38,8 @@
     "features": "기능",
     "appearance": "모양",
     "startup": "시작 및 업데이트",
-    "summary": "준비 완료"
+    "summary": "준비 완료",
+    "helpImprove": "개선 참여"
   },
   "welcome": {
     "title": "내 공간처럼 편안한",
@@ -247,7 +248,8 @@
       "features": "추가 기능 고르기",
       "appearance": "모양 고르기",
       "startup": "Mumcord 시작",
-      "summary": "선택 내용 확인"
+      "summary": "선택 내용 확인",
+      "helpImprove": "개선 참여"
     },
     "hints": {
       "welcome": "안녕하세요, 저는 Aaron이에요! 설정을 안내해 드릴게요. 1분이면 끝나요.",
@@ -261,7 +263,46 @@
       "features": "마음에 드는 추가 기능만 켜세요. 카드마다 누가 볼 수 있는지 나와 있어요.",
       "appearance": "라이트, 다크 또는 시스템 설정: 여기서 모양을 고르세요.",
       "startup": "컴퓨터에 로그인할 때 Mumcord가 어떻게 시작할지 고르세요.",
-      "summary": "준비 완료! 여기서 선택 내용을 확인하세요. 편집을 누르면 원하는 단계로 돌아가요."
+      "summary": "준비 완료! 여기서 선택 내용을 확인하세요. 편집을 누르면 원하는 단계로 돌아가요.",
+      "helpImprove": "내 선택: 몇 가지 간단한 수치를 팀과 공유하거나, 둘 다 꺼 둔 채로 두세요."
     }
+  },
+  "helpImprove": {
+    "title": "Mumcord 개선에 참여",
+    "subtitle": "Mumcord는 작은 팀이 만듭니다. 앱에서 오는 몇 가지 간단한 수치는 어떤 시스템을 계속 지원해야 하는지, 음성이나 연결에 어떤 문제가 있는지 알려 줍니다. 선택은 내 몫입니다. 켜지 않으면 둘 다 꺼져 있습니다.",
+    "canShare": "공유할 수 있는 정보",
+    "installWhen": "Mumcord를 설치하거나 업데이트할 때 한 번 전송됩니다.",
+    "installItems": {
+      "version": "Mumcord 버전",
+      "system": "운영 체제와 프로세서 종류",
+      "kind": "새로 설치인지, 어느 버전에서 업데이트했는지"
+    },
+    "installKept": "1년간 보관",
+    "noId": "설치별 ID 없음",
+    "installWhy": "어떤 버전과 시스템을 지원해야 하는지 알 수 있습니다.",
+    "metricsWhen": "Mumcord 실행 중 가끔 전송됩니다.",
+    "metricsItems": {
+      "system": "시스템: 버전, 운영 체제 에디션 또는 배포판, 프로세서, RAM, 그래픽 카드",
+      "voice": "음성 지연, 패킷 손실, 지터 버퍼(수치)",
+      "connections": "연결: 시간, 재연결, 오류 코드, 서버의 mumpeer 및 mumbot 버전",
+      "shares": "화면 공유와 카메라: 코덱, 해상도, 프레임 속도, 인코더, 누락된 프레임"
+    },
+    "metricsKept": "3개월간 보관",
+    "hardware": "프로세서와 그래픽 카드 모델, 반올림한 RAM",
+    "metricsWhy": "오디오와 연결 문제를 찾아 고치는 데 도움이 됩니다.",
+    "neverSent": "절대 전송되지 않는 정보",
+    "never": {
+      "names": "내 이름이나 다른 사람의 이름",
+      "servers": "서버 주소",
+      "chat": "채팅 메시지",
+      "media": "오디오, 사진 또는 동영상",
+      "certificates": "인증서 해시(내 신원)",
+      "plugins": "플러그인에 관한 모든 정보"
+    },
+    "goodToKnow": "알아 두세요",
+    "noSlowdown": "전송이 Mumcord를 느리게 만드는 일은 없습니다. 서비스에 연결할 수 없으면 데이터는 그냥 버려집니다.",
+    "changeLater": "설정 → 개인정보 보호 및 연결에서 언제든지 바꿀 수 있습니다.",
+    "turnOn": "켜고 계속",
+    "continueWithout": "켜지 않고 계속"
   }
 }

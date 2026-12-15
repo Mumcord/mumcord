@@ -59,7 +59,8 @@
     "echoReference": "エコー 音楽 スピーカー ほかのアプリ システムサウンド ループバック",
     "recording": "録音 通話 ポッドキャスト 保存 音声ファイル opus wav",
     "readAloud": "読み上げ 音声合成 テキスト読み上げ TTS 声 スクリーンリーダー",
-    "remoteControl": "リモートコントロール コマンドライン rpc スクリプト Stream Deck"
+    "remoteControl": "リモートコントロール コマンドライン rpc スクリプト Stream Deck",
+    "helpImprove": "テレメトリ 統計 使用状況データ 分析 診断 レポート"
   },
   "search": {
     "label": "設定を検索",
@@ -1447,7 +1448,11 @@
     "sharingGaming": "プレイ中のゲームがほかの人に表示されます。",
     "sharingNone": "プレイ中のゲームや聴いている曲は非公開のままです。",
     "change": "変更",
-    "changeLabel": "変更：{{topic}}"
+    "changeLabel": "変更：{{topic}}",
+    "telemetryOff": "Mumcordはインストールレポートも使用状況の測定も送信しません。",
+    "telemetryInstall": "Mumcordはインストールとアップデートのレポートを送信しますが、使用状況の測定は送信しません。",
+    "telemetryMetrics": "Mumcordは使用状況の測定を送信しますが、インストールレポートは送信しません。",
+    "telemetryBoth": "Mumcordはインストールとアップデートのレポートと、使用状況の測定を送信します。"
   },
   "hotkeys": {
     "global": "グローバルショートカット",
@@ -1781,5 +1786,101 @@
     "missing": "まだアプリをお持ちでないですか？スマートフォン版 Mumcord はこちら：",
     "getIt": "スマートフォン版 Mumcord：",
     "storeLink": "{{store}}（ブラウザーで開きます）"
+  },
+  "helpImprove": {
+    "title": "Mumcordの改善に協力",
+    "info": "Mumcordチームと共有できる、2種類のシンプルな数値です。オンにしない限りどちらもオフのままで、いつでもオフに戻せます。",
+    "stateOff": "どちらもオフです。",
+    "stateOn": "どちらもオンです。",
+    "stateInstall": "インストールとアップデートのレポートはオンです。",
+    "stateMetrics": "使用状況の測定はオンです。",
+    "intro": "オンにすると、どのバージョンやシステムに対応すべきかが分かり、音声や接続の問題を見つけやすくなります。あなたを特定できる情報は送信されません。",
+    "install": "インストールとアップデートのレポート",
+    "installHint": "インストールまたはアップデートごとに1回：Mumcordのバージョン、オペレーティングシステム、プロセッサの種類、新規インストールかアップデートか。インストールごとのIDはありません。1年間保存されます。",
+    "metrics": "使用状況の測定",
+    "metricsHint": "Mumcordの実行中：システム（オペレーティングシステムのエディションまたはディストリビューション、プロセッサとグラフィックカードのモデル、丸めたRAM）、音声の遅延、パケットロス、ジッターバッファ、接続時間、再接続、エラーコード、mumpeerとmumbotのバージョン、画面共有とカメラの品質。3か月間保存されます。",
+    "neverSent": "送信されないもの：名前、サーバーアドレス、チャット、音声、画像、動画、証明書のハッシュ、プラグインに関する情報。",
+    "noSlowdown": "送信によってMumcordが遅くなることはありません。サービスに接続できない場合、データは破棄されます。",
+    "showWhatsSent": "送信内容を表示"
+  },
+  "whatsSent": {
+    "title": "Mumcordが送信する内容",
+    "intro": "送信されるのはこれがすべてです。レポートにこれ以外の情報はありません。メモリは整数のギガバイトに丸められます。",
+    "failed": "レポートを読み込めませんでした。しばらくしてからもう一度お試しください。",
+    "installTitle": "インストールとアップデートのレポート",
+    "installWhen": "インストールまたはアップデートごとに1回 · 1年間保存",
+    "metricsTitle": "使用状況の測定",
+    "metricsWhen": "Mumcordの実行中に随時 · 3か月間保存",
+    "notCovered": "このシステムでは送信されません。",
+    "source": {
+      "pending": "次に送信されるレポートの値です。",
+      "example": "このコンピューターの値を使った例です。送信待ちのレポートはありません。",
+      "last": "前回の接続の値です。",
+      "current": "現在の接続のこれまでの値です。"
+    },
+    "groups": {
+      "system": "システム",
+      "voice": "音声",
+      "connection": "接続",
+      "screen": "画面共有",
+      "camera": "カメラ"
+    },
+    "fields": {
+      "appVersion": "Mumcordのバージョン",
+      "os": "オペレーティングシステム",
+      "osDistro": "エディションまたはディストリビューション",
+      "arch": "プロセッサの種類",
+      "kind": "種類",
+      "cpu": "プロセッサファミリー",
+      "cpuModel": "プロセッサのモデル",
+      "ram": "メモリ",
+      "gpu": "グラフィックファミリー",
+      "gpuModel": "グラフィックカードのモデル",
+      "transport": "音声の転送方式",
+      "latency": "レイテンシー",
+      "totalLatency": "合計遅延",
+      "packetLoss": "パケットロス",
+      "jitterBuffer": "ジッターバッファ",
+      "sendBitrate": "送信ビットレート",
+      "serverLimit": "サーバーのビットレート上限",
+      "audioHealth": "音声の状態",
+      "audioIssue": "音声の問題",
+      "dropouts": "音切れ",
+      "lateFrames": "遅延フレーム",
+      "concealedFrames": "補完フレーム",
+      "processingAvg": "処理時間（平均）",
+      "processingMax": "処理時間（最長）",
+      "realtimeAudio": "リアルタイムオーディオ",
+      "duration": "時間",
+      "reconnects": "再接続",
+      "errorCodes": "エラーコード",
+      "mumpeer": "サーバーのmumpeer",
+      "mumbot": "サーバーのmumbot",
+      "codec": "コーデック",
+      "video": "ビデオ",
+      "encoder": "エンコーダー",
+      "droppedFrames": "ドロップしたフレーム"
+    },
+    "values": {
+      "install": "新規インストール",
+      "update": "{{version}}からのアップデート",
+      "yes": "はい",
+      "no": "いいえ",
+      "good": "良好",
+      "medium": "普通",
+      "poor": "不良",
+      "hardware": "ハードウェアエンコーダー",
+      "software": "ソフトウェアエンコーダー"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}} %",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} 時間 {{minutes}} 分",
+      "minutes": "{{minutes}} 分",
+      "seconds": "{{seconds}} 秒",
+      "video": "{{height}}p、{{fps}} fps"
+    }
   }
 }

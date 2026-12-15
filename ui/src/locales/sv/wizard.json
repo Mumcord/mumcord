@@ -38,7 +38,8 @@
     "features": "Funktioner",
     "appearance": "Utseende",
     "startup": "Start och uppdateringar",
-    "summary": "Allt är klart"
+    "summary": "Allt är klart",
+    "helpImprove": "Hjälp till"
   },
   "welcome": {
     "title": "Röstchatt som känns som",
@@ -247,7 +248,8 @@
       "features": "Välj dina extrafunktioner",
       "appearance": "Välj ditt utseende",
       "startup": "När Mumcord startar",
-      "summary": "Kolla dina val"
+      "summary": "Kolla dina val",
+      "helpImprove": "Hjälp till"
     },
     "hints": {
       "welcome": "Hej, jag är Aaron! Jag guidar dig genom konfigurationen. Det tar bara en minut.",
@@ -261,7 +263,46 @@
       "features": "Aktivera bara de extrafunktioner du gillar. Varje kort visar vem som kan se det.",
       "appearance": "Ljust, mörkt eller som ditt system: välj ditt utseende här.",
       "startup": "Välj hur Mumcord startar när du loggar in på datorn.",
-      "summary": "Allt klart! Kolla dina val här; Redigera tar dig tillbaka till vilket steg som helst."
+      "summary": "Allt klart! Kolla dina val här; Redigera tar dig tillbaka till vilket steg som helst.",
+      "helpImprove": "Ditt val: dela några enkla siffror med teamet, eller låt båda vara avstängda."
     }
+  },
+  "helpImprove": {
+    "title": "Hjälp till att förbättra Mumcord",
+    "subtitle": "Mumcord görs av ett litet team. Några enkla siffror från din app visar vilka system vi ska fortsätta stödja och var röst eller anslutningar krånglar. Det är ditt val: båda är avstängda om du inte slår på dem.",
+    "canShare": "Det här kan du dela",
+    "installWhen": "Skickas en gång när du installerar eller uppdaterar Mumcord.",
+    "installItems": {
+      "version": "Mumcord-version",
+      "system": "Operativsystem och processortyp",
+      "kind": "Ny installation, eller uppdatering från vilken version"
+    },
+    "installKept": "Sparas i 1 år",
+    "noId": "Inget ID per installation",
+    "installWhy": "Visar oss vilka versioner och system vi ska stödja.",
+    "metricsWhen": "Skickas då och då medan Mumcord körs.",
+    "metricsItems": {
+      "system": "System: version, operativsystemets utgåva eller distribution, processor, RAM, grafikkort",
+      "voice": "Röstfördröjning, paketförlust och jitterbuffert, som siffror",
+      "connections": "Anslutningar: tid, återanslutningar, felkoder, serverns versioner av mumpeer och mumbot",
+      "shares": "Skärmdelning och kameror: kodek, upplösning, bildfrekvens, kodare, tappade bildrutor"
+    },
+    "metricsKept": "Sparas i 3 månader",
+    "hardware": "Modell på processor och grafikkort, avrundat RAM",
+    "metricsWhy": "Hjälper oss att hitta och åtgärda problem med ljud och anslutning.",
+    "neverSent": "Skickas aldrig",
+    "never": {
+      "names": "Ditt namn eller någon annans",
+      "servers": "Serveradresser",
+      "chat": "Chattmeddelanden",
+      "media": "Ljud, bilder eller video",
+      "certificates": "Certifikathashar (din identitet)",
+      "plugins": "Något om tillägg"
+    },
+    "goodToKnow": "Bra att veta",
+    "noSlowdown": "Att skicka saktar aldrig ner Mumcord. Om vår tjänst inte går att nå släpps datan helt enkelt.",
+    "changeLater": "Du kan ändra det här när som helst i Inställningar → Integritet och anslutningar.",
+    "turnOn": "Slå på och fortsätt",
+    "continueWithout": "Fortsätt utan"
   }
 }

@@ -59,7 +59,8 @@
     "echoReference": "ekko musikk høyttalere andre apper systemlyd loopback",
     "recording": "ta opp opptak samtale podkast lagre lydfil opus wav",
     "readAloud": "les opp tale tekst til tale TTS stemme skjermleser",
-    "remoteControl": "fjernstyring kommandolinje rpc skript Stream Deck"
+    "remoteControl": "fjernstyring kommandolinje rpc skript Stream Deck",
+    "helpImprove": "telemetri statistikk bruksdata analyse diagnostikk rapporter"
   },
   "search": {
     "label": "Søk i innstillinger",
@@ -1460,7 +1461,11 @@
     "sharingGaming": "Andre ser spillet du spiller.",
     "sharingNone": "Hva du spiller og lytter til, forblir privat.",
     "change": "Endre",
-    "changeLabel": "Endre: {{topic}}"
+    "changeLabel": "Endre: {{topic}}",
+    "telemetryOff": "Mumcord sender ingen installasjonsrapporter eller bruksmålinger.",
+    "telemetryInstall": "Mumcord sender installasjons- og oppdateringsrapporter, men ingen bruksmålinger.",
+    "telemetryMetrics": "Mumcord sender bruksmålinger, men ingen installasjonsrapporter.",
+    "telemetryBoth": "Mumcord sender installasjons- og oppdateringsrapporter og bruksmålinger."
   },
   "hotkeys": {
     "global": "Globale hurtigtaster",
@@ -1798,5 +1803,101 @@
     "missing": "Har du ikke appen ennå? Last ned Mumcord på telefonen:",
     "getIt": "Last ned Mumcord på telefonen:",
     "storeLink": "{{store}}, åpnes i nettleseren din"
+  },
+  "helpImprove": {
+    "title": "Hjelp til å forbedre Mumcord",
+    "info": "To typer enkle tall du kan dele med Mumcord-teamet. Begge er av til du slår dem på, og du kan slå dem av igjen når som helst.",
+    "stateOff": "Begge er av.",
+    "stateOn": "Begge er på.",
+    "stateInstall": "Installasjons- og oppdateringsrapporter er på.",
+    "stateMetrics": "Bruksmålinger er på.",
+    "intro": "Når du slår dem på, ser vi hvilke versjoner og systemer vi bør støtte, og vi finner lettere lyd- og tilkoblingsproblemer. Ingenting som navngir deg blir sendt.",
+    "install": "Installasjons- og oppdateringsrapporter",
+    "installHint": "Én gang per installasjon eller oppdatering: Mumcord-versjon, operativsystem, prosessortype, ny installasjon eller oppdatering. Ingen ID per installasjon. Lagres i 1 år.",
+    "metrics": "Bruksmålinger",
+    "metricsHint": "Mens Mumcord kjører: system (utgave eller distribusjon av operativsystemet, modell av prosessor og skjermkort, avrundet RAM), stemmeforsinkelse, pakketap, jitterbuffer, tilkoblingslengde, gjentilkoblinger, feilkoder, mumpeer- og mumbot-versjoner, kvalitet på skjermdeling og kamera. Lagres i 3 måneder.",
+    "neverSent": "Sendes aldri: navn, serveradresser, chat, lyd, bilder eller video, sertifikat-hasher eller noe om tillegg.",
+    "noSlowdown": "Sending gjør aldri Mumcord tregere; hvis tjenesten vår ikke kan nås, forkastes dataene.",
+    "showWhatsSent": "Vis hva som sendes"
+  },
+  "whatsSent": {
+    "title": "Hva Mumcord sender",
+    "intro": "Dette er alt: det er ingenting annet i rapportene. Minne er avrundet til hele gigabyte.",
+    "failed": "Rapportene kunne ikke lastes. Prøv igjen senere.",
+    "installTitle": "Installasjons- og oppdateringsrapport",
+    "installWhen": "Én gang per installasjon eller oppdatering · lagres i 1 år",
+    "metricsTitle": "Bruksmåling",
+    "metricsWhen": "Av og til mens Mumcord kjører · lagres i 3 måneder",
+    "notCovered": "Sendes ikke på dette systemet.",
+    "source": {
+      "pending": "Dette er verdiene i rapporten som sendes neste gang.",
+      "example": "Eksempel med verdiene fra denne datamaskinen; ingen slik rapport venter på å bli sendt.",
+      "last": "Dette er verdiene fra den siste tilkoblingen din.",
+      "current": "Dette er verdiene fra den nåværende tilkoblingen din så langt."
+    },
+    "groups": {
+      "system": "System",
+      "voice": "Tale",
+      "connection": "Tilkobling",
+      "screen": "Skjermdeling",
+      "camera": "Kamera"
+    },
+    "fields": {
+      "appVersion": "Mumcord-versjon",
+      "os": "Operativsystem",
+      "osDistro": "Utgave eller distribusjon",
+      "arch": "Prosessortype",
+      "kind": "Type",
+      "cpu": "Prosessorfamilie",
+      "cpuModel": "Prosessormodell",
+      "ram": "Minne",
+      "gpu": "Grafikkfamilie",
+      "gpuModel": "Skjermkortmodell",
+      "transport": "Taletransport",
+      "latency": "Latens",
+      "totalLatency": "Total forsinkelse",
+      "packetLoss": "Pakketap",
+      "jitterBuffer": "Jitterbuffer",
+      "sendBitrate": "Sendebitrate",
+      "serverLimit": "Serverens bitrategrense",
+      "audioHealth": "Lydstatus",
+      "audioIssue": "Lydproblem",
+      "dropouts": "Avbrudd",
+      "lateFrames": "Forsinkede bilder",
+      "concealedFrames": "Skjulte bilder",
+      "processingAvg": "Behandlingstid (gjennomsnitt)",
+      "processingMax": "Behandlingstid (lengste)",
+      "realtimeAudio": "Sanntidslyd",
+      "duration": "Varighet",
+      "reconnects": "Gjentilkoblinger",
+      "errorCodes": "Feilkoder",
+      "mumpeer": "Serverens mumpeer",
+      "mumbot": "Serverens mumbot",
+      "codec": "Kodek",
+      "video": "Video",
+      "encoder": "Koder",
+      "droppedFrames": "Mistede bilder"
+    },
+    "values": {
+      "install": "Ny installasjon",
+      "update": "Oppdatering fra {{version}}",
+      "yes": "Ja",
+      "no": "Nei",
+      "good": "God",
+      "medium": "Middels",
+      "poor": "Dårlig",
+      "hardware": "Maskinvarekoder",
+      "software": "Programvarekoder"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}} %",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} t {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "seconds": "{{seconds}} s",
+      "video": "{{height}}p, {{fps}} fps"
+    }
   }
 }

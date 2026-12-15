@@ -134,5 +134,14 @@
       "restart": "Restartēt",
       "later": "Vēlāk"
     }
+  },
+  "helpImprove": {
+    "title": "Palīdzēt uzlabot Mumcord?",
+    "description": "Jaunums šajā versijā: vari dalīties ar dažiem vienkāršiem skaitļiem ar Mumcord komandu. Tie parāda, kuras versijas un sistēmas atbalstīt, un palīdz atrast audio un savienojuma problēmas. Abi paliek izslēgti, kamēr tu tos neieslēdz.",
+    "askOnce": "To jautājam tikai vienreiz. Vari to mainīt jebkurā brīdī sadaļā Iestatījumi → Privātums un savienojumi.",
+    "turnBothOn": "Ieslēgt abus",
+    "keepOff": "Atstāt izslēgtus",
+    "save": "Saglabāt izvēli",
+    "failed": "Neizdevās. Lūdzu, mēģini vēlreiz."
   }
 }

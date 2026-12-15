@@ -59,7 +59,8 @@
     "echoReference": "bergmál tónlist hátalarar önnur forrit kerfishljóð loopback",
     "recording": "taka upp upptaka símtal hlaðvarp vista hljóðskrá opus wav",
     "readAloud": "lesa upp tal texti í tal TTS rödd skjálesari",
-    "remoteControl": "fjarstýring skipanalína rpc skrifta Stream Deck"
+    "remoteControl": "fjarstýring skipanalína rpc skrifta Stream Deck",
+    "helpImprove": "fjarmæling tölfræði notkunargögn greining villugreining skýrslur"
   },
   "search": {
     "label": "Leita í stillingum",
@@ -1460,7 +1461,11 @@
     "sharingGaming": "Aðrir sjá leikinn sem þú spilar.",
     "sharingNone": "Það sem þú spilar og hlustar á helst einkamál.",
     "change": "Breyta",
-    "changeLabel": "Breyta: {{topic}}"
+    "changeLabel": "Breyta: {{topic}}",
+    "telemetryOff": "Mumcord sendir hvorki uppsetningarskýrslur né notkunarmælingar.",
+    "telemetryInstall": "Mumcord sendir uppsetningar- og uppfærsluskýrslur en engar notkunarmælingar.",
+    "telemetryMetrics": "Mumcord sendir notkunarmælingar en engar uppsetningarskýrslur.",
+    "telemetryBoth": "Mumcord sendir uppsetningar- og uppfærsluskýrslur og notkunarmælingar."
   },
   "hotkeys": {
     "global": "Altækir flýtilyklar",
@@ -1798,5 +1803,101 @@
     "missing": "Ertu ekki enn með appið? Sæktu Mumcord í símann:",
     "getIt": "Sæktu Mumcord í símann:",
     "storeLink": "{{store}}, opnast í vafranum þínum"
+  },
+  "helpImprove": {
+    "title": "Hjálpaðu til við að bæta Mumcord",
+    "info": "Tvær gerðir af einföldum tölum sem þú getur deilt með Mumcord-teyminu. Hvort tveggja er slökkt nema þú kveikir á því og þú getur slökkt á því aftur hvenær sem er.",
+    "stateOff": "Slökkt er á hvoru tveggja.",
+    "stateOn": "Kveikt er á hvoru tveggja.",
+    "stateInstall": "Kveikt er á uppsetningar- og uppfærsluskýrslum.",
+    "stateMetrics": "Kveikt er á notkunarmælingum.",
+    "intro": "Þegar þú kveikir á þeim sjáum við hvaða útgáfur og kerfi við þurfum að styðja og getum frekar fundið vandamál með hljóð og tengingar. Ekkert sem nafngreinir þig er sent.",
+    "install": "Uppsetningar- og uppfærsluskýrslur",
+    "installHint": "Einu sinni við hverja uppsetningu eða uppfærslu: útgáfa Mumcord, stýrikerfi, gerð örgjörva, ný uppsetning eða uppfærsla. Ekkert auðkenni fyrir hverja uppsetningu. Geymt í 1 ár.",
+    "metrics": "Notkunarmælingar",
+    "metricsHint": "Á meðan Mumcord er í gangi: kerfi (útgáfa eða dreifing stýrikerfis, gerð örgjörva og skjákorts, námundað vinnsluminni), töf í röddinni, pakkatap, flöktbiðminni, lengd tengingar, endurtengingar, villukóðar, útgáfur mumpeer og mumbot, gæði skjádeilingar og myndavélar. Geymt í 3 mánuði.",
+    "neverSent": "Aldrei sent: nöfn, netþjónsföng, spjall, hljóð, myndir eða myndskeið, kjötkássur skilríkja eða nokkuð um viðbætur.",
+    "noSlowdown": "Sendingin hægir aldrei á Mumcord; ef ekki næst samband við þjónustuna okkar er gögnunum hent.",
+    "showWhatsSent": "Sýna hvað er sent"
+  },
+  "whatsSent": {
+    "title": "Hvað Mumcord sendir",
+    "intro": "Þetta er allt saman: ekkert annað er í skýrslunum. Minni er námundað að heilum gígabætum.",
+    "failed": "Ekki tókst að hlaða skýrslunum. Reyndu aftur síðar.",
+    "installTitle": "Uppsetningar- og uppfærsluskýrsla",
+    "installWhen": "Einu sinni við hverja uppsetningu eða uppfærslu · geymt í 1 ár",
+    "metricsTitle": "Notkunarmæling",
+    "metricsWhen": "Öðru hverju á meðan Mumcord er í gangi · geymt í 3 mánuði",
+    "notCovered": "Ekki sent á þessu kerfi.",
+    "source": {
+      "pending": "Þetta eru gildin í skýrslunni sem verður send næst.",
+      "example": "Dæmi með gildum þessarar tölvu; engin slík skýrsla bíður þess að vera send.",
+      "last": "Þetta eru gildin úr síðustu tengingu þinni.",
+      "current": "Þetta eru gildin úr núverandi tengingu þinni til þessa."
+    },
+    "groups": {
+      "system": "Kerfi",
+      "voice": "Rödd",
+      "connection": "Tenging",
+      "screen": "Skjádeiling",
+      "camera": "Myndavél"
+    },
+    "fields": {
+      "appVersion": "Útgáfa Mumcord",
+      "os": "Stýrikerfi",
+      "osDistro": "Útgáfa eða dreifing",
+      "arch": "Gerð örgjörva",
+      "kind": "Tegund",
+      "cpu": "Örgjörvafjölskylda",
+      "cpuModel": "Gerð örgjörva (nákvæm)",
+      "ram": "Minni",
+      "gpu": "Skjákortafjölskylda",
+      "gpuModel": "Gerð skjákorts",
+      "transport": "Raddflutningur",
+      "latency": "Töf",
+      "totalLatency": "Heildartöf",
+      "packetLoss": "Pakkatap",
+      "jitterBuffer": "Flöktbiðminni",
+      "sendBitrate": "Sendingarbitahraði",
+      "serverLimit": "Bitahraðatakmörk netþjóns",
+      "audioHealth": "Ástand hljóðs",
+      "audioIssue": "Hljóðvandamál",
+      "dropouts": "Hljóðrof",
+      "lateFrames": "Seinir rammar",
+      "concealedFrames": "Huldir rammar",
+      "processingAvg": "Vinnslutími (meðaltal)",
+      "processingMax": "Vinnslutími (lengstur)",
+      "realtimeAudio": "Rauntímahljóð",
+      "duration": "Lengd",
+      "reconnects": "Endurtengingar",
+      "errorCodes": "Villukóðar",
+      "mumpeer": "mumpeer netþjónsins",
+      "mumbot": "mumbot netþjónsins",
+      "codec": "Kóðek",
+      "video": "Myndskeið",
+      "encoder": "Kóðari",
+      "droppedFrames": "Rammar sem féllu niður"
+    },
+    "values": {
+      "install": "Ný uppsetning",
+      "update": "Uppfærsla frá {{version}}",
+      "yes": "Já",
+      "no": "Nei",
+      "good": "Gott",
+      "medium": "Miðlungs",
+      "poor": "Slæmt",
+      "hardware": "Vélbúnaðarkóðari",
+      "software": "Hugbúnaðarkóðari"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "{{value}} %",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} klst. {{minutes}} mín.",
+      "minutes": "{{minutes}} mín.",
+      "seconds": "{{seconds}} sek.",
+      "video": "{{height}}p, {{fps}} rammar/s"
+    }
   }
 }

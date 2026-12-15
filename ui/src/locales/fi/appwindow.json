@@ -131,5 +131,14 @@
       "restart": "Käynnistä uudelleen",
       "later": "Myöhemmin"
     }
+  },
+  "helpImprove": {
+    "title": "Autatko parantamaan Mumcordia?",
+    "description": "Uutta tässä versiossa: voit jakaa muutaman yksinkertaisen luvun Mumcord-tiimin kanssa. Ne kertovat meille, mitä versioita ja järjestelmiä meidän pitää tukea, ja auttavat löytämään ääni- ja yhteysongelmia. Molemmat ovat pois päältä, kunnes otat ne käyttöön.",
+    "askOnce": "Kysymme tätä vain kerran. Voit muuttaa tätä milloin tahansa kohdassa Asetukset → Yksityisyys ja yhteydet.",
+    "turnBothOn": "Ota molemmat käyttöön",
+    "keepOff": "Pidä ne pois päältä",
+    "save": "Tallenna valinta",
+    "failed": "Se ei onnistunut. Yritä uudelleen."
   }
 }

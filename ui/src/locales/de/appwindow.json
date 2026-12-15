@@ -131,5 +131,14 @@
       "restart": "Neu starten",
       "later": "Später"
     }
+  },
+  "helpImprove": {
+    "title": "Mumcord verbessern helfen?",
+    "description": "Neu in dieser Version: Du kannst ein paar einfache Zahlen mit dem Mumcord-Team teilen. Sie zeigen uns, welche Versionen und Systeme wir unterstützen müssen, und helfen uns, Audio- und Verbindungsprobleme zu finden. Beide sind aus, solange du sie nicht einschaltest.",
+    "askOnce": "Das fragen wir nur einmal. Du kannst es jederzeit unter Einstellungen → Privatsphäre & Verbindungen ändern.",
+    "turnBothOn": "Beide einschalten",
+    "keepOff": "Aus lassen",
+    "save": "Auswahl speichern",
+    "failed": "Das hat nicht geklappt. Bitte versuche es noch einmal."
   }
 }

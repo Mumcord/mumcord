@@ -59,7 +59,8 @@
     "echoReference": "yankı müzik hoparlör diğer uygulamalar sistem sesi loopback",
     "recording": "kaydet kayıt görüşme podcast ses dosyası opus wav",
     "readAloud": "sesli oku konuşma metinden konuşmaya TTS ses ekran okuyucu",
-    "remoteControl": "uzaktan kumanda komut satırı rpc betik Stream Deck"
+    "remoteControl": "uzaktan kumanda komut satırı rpc betik Stream Deck",
+    "helpImprove": "telemetri istatistik kullanım verileri analiz tanılama raporlar"
   },
   "search": {
     "label": "Ayarlarda ara",
@@ -1460,7 +1461,11 @@
     "sharingGaming": "Başkaları oynadığın oyunu görür.",
     "sharingNone": "Ne oynadığın ve dinlediğin gizli kalır.",
     "change": "Değiştir",
-    "changeLabel": "Değiştir: {{topic}}"
+    "changeLabel": "Değiştir: {{topic}}",
+    "telemetryOff": "Mumcord yükleme raporu veya kullanım ölçümü göndermez.",
+    "telemetryInstall": "Mumcord yükleme ve güncelleme raporları gönderir, ama kullanım ölçümü göndermez.",
+    "telemetryMetrics": "Mumcord kullanım ölçümleri gönderir, ama yükleme raporu göndermez.",
+    "telemetryBoth": "Mumcord yükleme ve güncelleme raporları ile kullanım ölçümleri gönderir."
   },
   "hotkeys": {
     "global": "Genel kısayollar",
@@ -1798,5 +1803,101 @@
     "missing": "Uygulama henüz sende yok mu? Mumcord'u telefonuna indir:",
     "getIt": "Mumcord'u telefonuna indir:",
     "storeLink": "{{store}}, tarayıcında açılır"
+  },
+  "helpImprove": {
+    "title": "Mumcord'u geliştirmeye yardım et",
+    "info": "Mumcord ekibiyle paylaşabileceğin iki tür sade sayı. İkisi de sen açmadıkça kapalı kalır, istediğin zaman tekrar kapatabilirsin.",
+    "stateOff": "İkisi de kapalı.",
+    "stateOn": "İkisi de açık.",
+    "stateInstall": "Yükleme ve güncelleme raporları açık.",
+    "stateMetrics": "Kullanım ölçümleri açık.",
+    "intro": "Açarsan hangi sürümleri ve sistemleri desteklememiz gerektiğini görürüz, ses ve bağlantı sorunlarını bulmamıza da yardımcı olur. Seni belli eden hiçbir şey gönderilmez.",
+    "install": "Yükleme ve güncelleme raporları",
+    "installHint": "Her yüklemede veya güncellemede bir kez: Mumcord sürümü, işletim sistemi, işlemci türü, yeni yükleme mi güncelleme mi. Yükleme başına kimlik yok. 1 yıl saklanır.",
+    "metrics": "Kullanım ölçümleri",
+    "metricsHint": "Mumcord çalışırken: sistem (işletim sistemi sürümü veya dağıtımı, işlemci ve ekran kartı modeli, yuvarlanmış RAM), ses gecikmesi, paket kaybı, titreşim arabelleği, bağlantı süresi, yeniden bağlanmalar, hata kodları, mumpeer ve mumbot sürümleri, ekran paylaşımı ve kamera kalitesi. 3 ay saklanır.",
+    "neverSent": "Asla gönderilmez: adlar, sunucu adresleri, sohbet, ses, resim veya video, sertifika özetleri, eklentilerle ilgili hiçbir şey.",
+    "noSlowdown": "Göndermek Mumcord'u asla yavaşlatmaz; hizmetimize ulaşılamazsa veriler atılır.",
+    "showWhatsSent": "Neyin gönderildiğini göster"
+  },
+  "whatsSent": {
+    "title": "Mumcord ne gönderir",
+    "intro": "Hepsi bu kadar: raporlarda başka hiçbir şey yok. Bellek tam gigabayta yuvarlanır.",
+    "failed": "Raporlar yüklenemedi. Lütfen daha sonra tekrar dene.",
+    "installTitle": "Yükleme ve güncelleme raporu",
+    "installWhen": "Her yüklemede veya güncellemede bir kez · 1 yıl saklanır",
+    "metricsTitle": "Kullanım ölçümü",
+    "metricsWhen": "Mumcord çalışırken ara sıra · 3 ay saklanır",
+    "notCovered": "Bu sistemde gönderilmez.",
+    "source": {
+      "pending": "Bunlar, sırada gönderilecek raporun değerleri.",
+      "example": "Bu bilgisayarın değerleriyle bir örnek; gönderilmeyi bekleyen böyle bir rapor yok.",
+      "last": "Bunlar son bağlantının değerleri.",
+      "current": "Bunlar şu anki bağlantının şimdiye kadarki değerleri."
+    },
+    "groups": {
+      "system": "Sistem",
+      "voice": "Ses",
+      "connection": "Bağlantı",
+      "screen": "Ekran paylaşımı",
+      "camera": "Kamera"
+    },
+    "fields": {
+      "appVersion": "Mumcord sürümü",
+      "os": "İşletim sistemi",
+      "osDistro": "Sürüm veya dağıtım",
+      "arch": "İşlemci türü",
+      "kind": "Tür",
+      "cpu": "İşlemci ailesi",
+      "cpuModel": "İşlemci modeli",
+      "ram": "Bellek",
+      "gpu": "Grafik ailesi",
+      "gpuModel": "Ekran kartı modeli",
+      "transport": "Ses aktarımı",
+      "latency": "Gecikme",
+      "totalLatency": "Toplam gecikme",
+      "packetLoss": "Paket kaybı",
+      "jitterBuffer": "Titreşim arabelleği",
+      "sendBitrate": "Gönderme bit hızı",
+      "serverLimit": "Sunucu bit hızı sınırı",
+      "audioHealth": "Ses durumu",
+      "audioIssue": "Ses sorunu",
+      "dropouts": "Kesintiler",
+      "lateFrames": "Geç kareler",
+      "concealedFrames": "Gizlenen kareler",
+      "processingAvg": "İşlem süresi (ortalama)",
+      "processingMax": "İşlem süresi (en uzun)",
+      "realtimeAudio": "Gerçek zamanlı ses",
+      "duration": "Süre",
+      "reconnects": "Yeniden bağlanmalar",
+      "errorCodes": "Hata kodları",
+      "mumpeer": "Sunucunun mumpeer'i",
+      "mumbot": "Sunucunun mumbot'u",
+      "codec": "Kodek",
+      "video": "Video",
+      "encoder": "Kodlayıcı",
+      "droppedFrames": "Atlanan kareler"
+    },
+    "values": {
+      "install": "Yeni yükleme",
+      "update": "{{version}} sürümünden güncelleme",
+      "yes": "Evet",
+      "no": "Hayır",
+      "good": "İyi",
+      "medium": "Orta",
+      "poor": "Zayıf",
+      "hardware": "Donanım kodlayıcı",
+      "software": "Yazılım kodlayıcı"
+    },
+    "units": {
+      "ms": "{{value}} ms",
+      "percent": "%{{value}}",
+      "gigabytes": "{{value}} GB",
+      "kbps": "{{value}} kbit/s",
+      "hoursMinutes": "{{hours}} sa {{minutes}} dk",
+      "minutes": "{{minutes}} dk",
+      "seconds": "{{seconds}} sn",
+      "video": "{{height}}p, {{fps}} fps"
+    }
   }
 }
