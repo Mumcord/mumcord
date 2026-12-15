@@ -46,6 +46,8 @@ mod companion;
 #[path = "updater/listed.rs"]
 mod listed;
 // FreeBSD has no in-app updater: `pkg` owns the install (see updater_freebsd.rs).
+#[cfg(test)]
+mod test_support;
 #[cfg(not(target_os = "freebsd"))]
 mod updater;
 #[cfg(target_os = "freebsd")]

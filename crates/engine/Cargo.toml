@@ -217,6 +217,8 @@ desktop-codecs = [
 ]
 # Env-selected file/null audio backend for headless tests and E2E; never in release builds.
 test-backend = ["mumcord-audio/test-backend"]
+# `Engine::without_encoder_probe` for tests in other crates; never in release builds.
+test-util = []
 
 # The live tests drive scripted bots through the mumbot library. Not on FreeBSD: the release's
 # build script wants a vendored protoc binary, which only exists for the platforms

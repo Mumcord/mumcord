@@ -142,11 +142,15 @@ core-foundation.workspace = true
 libc.workspace = true
 
 [dev-dependencies]
-# `tauri::test` mock app for the X11 push-to-talk check.
+# `tauri::test` mock app for the X11 push-to-talk check and the command tests.
 tauri = { version = "2.13", features = ["test"] }
 tempfile.workspace = true
 # Signs throwaway update bundles in the updater tests (issue #168); never used to ship.
 minisign = "0.10"
+# In-memory secret store for the engine in command tests (test_support.rs).
+mumcord-store = { workspace = true, features = ["test-util"] }
+# An engine without the screen share encoder probe for the command tests (test_support.rs).
+mumcord-engine = { workspace = true, features = ["test-util"] }
 
 [lints]
 workspace = true

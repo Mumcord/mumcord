@@ -4417,6 +4417,7 @@ dependencies = [
  "mumcord-overlay-ipc",
  "mumcord-plugins",
  "mumcord-rpc",
+ "mumcord-store",
  "notify-rust",
  "objc2",
  "open",

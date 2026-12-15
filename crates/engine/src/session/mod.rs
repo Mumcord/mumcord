@@ -480,7 +480,19 @@ impl Engine {
         secrets: SecretStore,
         rt: Runtime,
     ) -> EngineResult<(Self, EventReceiver)> {
-        Self::open(data_dir, secrets, rt, None)
+        Self::open(data_dir, secrets, rt, None, true)
+    }
+
+    /// Like [`new`](Self::new), but without the background probe of the screen share encoders:
+    /// for tests in other crates that build many engines and must not exit the process while a
+    /// native encoder library runs on the probe thread.
+    #[cfg(feature = "test-util")]
+    pub fn without_encoder_probe(
+        data_dir: &Path,
+        secrets: SecretStore,
+        rt: Runtime,
+    ) -> EngineResult<(Self, EventReceiver)> {
+        Self::open(data_dir, secrets, rt, None, false)
     }
 
     /// Like [`new`](Self::new), but the embedding app captures and plays the audio itself and
@@ -494,7 +506,7 @@ impl Engine {
         rt: Runtime,
         audio: ExternalAudio,
     ) -> EngineResult<(Self, EventReceiver)> {
-        Self::open(data_dir, secrets, rt, Some(audio))
+        Self::open(data_dir, secrets, rt, Some(audio), true)
     }
 
     fn open(
@@ -502,6 +514,7 @@ impl Engine {
         secrets: SecretStore,
         rt: Runtime,
         external_audio: Option<ExternalAudio>,
+        probe_encoders: bool,
     ) -> EngineResult<(Self, EventReceiver)> {
         std::fs::create_dir_all(data_dir).map_err(|e| {
             EngineError::new(
@@ -663,7 +676,7 @@ impl Engine {
         engine.start_ref_key_fill();
         engine.start_search_index_fill();
         // Unit tests build many engines; none of them needs the encoder probe.
-        if !cfg!(test) {
+        if probe_encoders && !cfg!(test) {
             engine
                 .inner
                 .screen_encoders
