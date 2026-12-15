@@ -379,3 +379,88 @@ fn only_refusals_about_the_own_profile_end_the_wait() {
         own
     ));
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_default_avatar_too_large_for_the_server_is_skipped_once() {
+    // A directory where the default avatar belongs cannot be read: the start and the first
+    // connect leave the server unmarked instead of failing.
+    let mut c = connect_with(Welcome::default(), "Me", |dir| {
+        std::fs::create_dir(dir.join(DEFAULT_AVATAR_FILE)).unwrap();
+    })
+    .await;
+    let default_file = c.dir.path().join(DEFAULT_AVATAR_FILE);
+    let sent = |c: &Connected| {
+        c.engine
+            .store_handle()
+            .lock()
+            .unwrap()
+            .default_avatar_sent(c.server_id)
+            .unwrap()
+    };
+    restore_avatar(
+        c.engine.session_ctx_for(c.server_id).unwrap(),
+        default_file.clone(),
+    )
+    .await;
+    assert!(!sent(&c));
+
+    // The server allows only tiny images; the text message after it marks the moment the
+    // engine has seen the new limit.
+    c.server.send(
+        MessageType::ServerConfig,
+        &proto::ServerConfig {
+            image_message_length: Some(10),
+            ..Default::default()
+        },
+    );
+    c.server.send(
+        MessageType::TextMessage,
+        &proto::TextMessage {
+            session: vec![OWN_SESSION],
+            message: "limit set".into(),
+            ..Default::default()
+        },
+    );
+    c.event(|e| match e {
+        EngineEvent::MessageReceived(m) if m.body.contains("limit set") => Some(()),
+        _ => None,
+    })
+    .await;
+    std::fs::remove_dir(&default_file).unwrap();
+    std::fs::write(&default_file, png(64, 64)).unwrap();
+    restore_avatar(c.engine.session_ctx_for(c.server_id).unwrap(), default_file).await;
+    let skipped = c
+        .event(|e| match e {
+            EngineEvent::DefaultAvatarSkipped { server_id } => Some(server_id),
+            _ => None,
+        })
+        .await;
+    assert_eq!(skipped, c.server_id);
+    assert!(sent(&c));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn default_avatar_file_errors_are_reported() {
+    let dir = tempfile::tempdir().unwrap();
+    let (engine, _events) = Engine::new(
+        dir.path(),
+        SecretStore::in_memory(),
+        tokio::runtime::Handle::current(),
+    )
+    .unwrap();
+    let missing = dir.path().join("missing.png");
+    let error = engine.default_avatar_set(Some(missing)).await.unwrap_err();
+    assert_eq!(error.kind, ErrorKind::Io);
+    assert!(
+        error.message.contains("reading the image"),
+        "{}",
+        error.message
+    );
+
+    // Something that is not a file in its place can be neither read nor removed.
+    std::fs::create_dir(dir.path().join(DEFAULT_AVATAR_FILE)).unwrap();
+    assert_eq!(engine.default_avatar_get().unwrap_err().kind, ErrorKind::Io);
+    let error = engine.default_avatar_set(None).await.unwrap_err();
+    assert_eq!(error.kind, ErrorKind::Io);
+    assert!(error.message.contains("removing"), "{}", error.message);
+}
