@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use mumcord_engine::{Engine, store::Consent};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Runtime};
 
 /// Shown in menus and the taskbar.
 const NAME: &str = "Mumcord";
@@ -55,7 +55,11 @@ fn installer_consented(consent: Consent, user_entry: Option<&str>) -> bool {
 
 /// Stores the yes when the installer already wrote the entry, so the UI does not offer the
 /// menu entry again. Blocks briefly: it runs during setup, before the UI reads the settings.
-fn adopt_installer_entry(app: &AppHandle, install: &Install, consent: Consent) -> Consent {
+fn adopt_installer_entry<R: Runtime>(
+    app: &AppHandle<R>,
+    install: &Install,
+    consent: Consent,
+) -> Consent {
     let entry = match read_optional(&install.entry_path()) {
         Ok(entry) => entry,
         Err(e) => {
@@ -83,7 +87,7 @@ fn adopt_installer_entry(app: &AppHandle, install: &Install, consent: Consent) -
     }
 }
 
-fn appimage_consent(app: &AppHandle) -> Consent {
+fn appimage_consent<R: Runtime>(app: &AppHandle<R>) -> Consent {
     match app.state::<Engine>().settings() {
         Ok(settings) => settings.appimage_menu_entry,
         Err(e) => {
@@ -558,5 +562,75 @@ mod tests {
             assert_eq!(std::fs::read(icon).expect("icon exists"), bytes);
         }
         std::fs::remove_dir_all(&dir).expect("cleanup");
+    }
+
+    fn install_in(dir: &Path) -> Install {
+        Install {
+            app_id: APP_ID.into(),
+            program: "/opt/mumcord".into(),
+            data_home: dir.to_path_buf(),
+            system_dirs: vec![dir.join("system")],
+        }
+    }
+
+    #[test]
+    fn an_entry_written_by_the_installer_counts_as_consent() {
+        let t = crate::test_support::TestApp::new();
+        let dir = tempfile::tempdir().expect("temp dir");
+        let install = install_in(dir.path());
+        let handle = t.app.handle();
+        assert_eq!(appimage_consent(handle), Consent::Unset);
+        assert_eq!(
+            adopt_installer_entry(handle, &install, Consent::Unset),
+            Consent::Unset,
+            "no entry yet"
+        );
+
+        std::fs::create_dir_all(install.applications()).expect("dir");
+        std::fs::write(install.entry_path(), desktop_file(APP_ID, "/old/path")).expect("entry");
+        assert_eq!(
+            adopt_installer_entry(handle, &install, Consent::No),
+            Consent::No,
+            "a no stays a no"
+        );
+        assert_eq!(appimage_consent(handle), Consent::Unset);
+        assert_eq!(
+            adopt_installer_entry(handle, &install, Consent::Unset),
+            Consent::Yes
+        );
+        assert_eq!(appimage_consent(handle), Consent::Yes, "the yes is stored");
+    }
+
+    #[test]
+    fn a_system_entry_replaces_the_users_managed_one() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let install = install_in(dir.path());
+        std::fs::create_dir_all(install.applications()).expect("dir");
+        std::fs::write(install.entry_path(), desktop_file(APP_ID, "/opt/mumcord")).expect("entry");
+        let system = dir.path().join("system/applications");
+        std::fs::create_dir_all(&system).expect("dir");
+        std::fs::write(system.join(file_name(APP_ID)), "[Desktop Entry]\n").expect("entry");
+        assert!(install.system_entry_exists());
+        install.ensure_entry().expect("ensure");
+        assert!(!install.entry_path().exists());
+        // Nothing left to do the second time.
+        install.ensure_entry().expect("ensure again");
+        assert!(!install.entry_path().exists());
+    }
+
+    #[test]
+    fn a_legacy_handler_entry_is_removed_and_others_are_kept() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let install = install_in(dir.path());
+        install
+            .migrate_legacy_handler()
+            .expect("nothing to migrate");
+        std::fs::create_dir_all(install.applications()).expect("dir");
+        let legacy = install.applications().join(LEGACY_HANDLER);
+        std::fs::write(&legacy, "[Desktop Entry]\nName=Something else\n").expect("entry");
+        install
+            .migrate_legacy_handler()
+            .expect("foreign entry kept");
+        assert!(legacy.exists());
     }
 }
