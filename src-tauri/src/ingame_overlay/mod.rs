@@ -27,7 +27,7 @@ use std::sync::{Arc, Mutex};
 use mumcord_engine::store::{
     GameKey, GameOverlayEntry, InGameOverlayMode, InGameOverlaySettings, Settings,
 };
-use mumcord_engine::{Engine, OverlayDecision};
+use mumcord_engine::{ChannelView, Engine, OverlayDecision, UserView};
 #[cfg(any(target_os = "linux", test))]
 use mumcord_overlay_ipc::Hello;
 use mumcord_overlay_ipc::Scene;
@@ -47,8 +47,14 @@ pub const BLOCKLIST_APPLIES: bool = !cfg!(target_os = "windows");
 /// the blocklist where it does not apply.
 pub fn decide(settings: &InGameOverlaySettings, key: &GameKey) -> OverlayDecision {
     if BLOCKLIST_APPLIES {
-        return mumcord_engine::decide_overlay(settings, key);
+        mumcord_engine::decide_overlay(settings, key)
+    } else {
+        decide_without_blocklist(settings, key)
     }
+}
+
+/// The global switch and the game's own switch; a game never set is shown.
+fn decide_without_blocklist(settings: &InGameOverlaySettings, key: &GameKey) -> OverlayDecision {
     if settings.mode == InGameOverlayMode::Off {
         return OverlayDecision::GlobalOff;
     }
@@ -168,45 +174,12 @@ impl Shared {
             state.scene = Scene::default();
             return;
         };
-        let self_channel = snapshot
-            .users
-            .iter()
-            .find(|u| u.session == snapshot.self_session)
-            .map(|u| u.channel_id);
-        let Some(channel_id) = self_channel else {
-            state.scene = Scene::default();
-            return;
-        };
-        let channel_name = snapshot
-            .channels
-            .iter()
-            .find(|c| c.id == channel_id)
-            .map(|c| c.name.as_str())
-            .unwrap_or_default();
-        let people: Vec<scene::ScenePerson<'_>> = snapshot
-            .users
-            .iter()
-            .filter(|u| u.channel_id == channel_id)
-            .map(|u| scene::ScenePerson {
-                session: u.session,
-                name: &u.name,
-                muted: u.self_mute || u.server_mute,
-                deafened: u.self_deaf || u.server_deaf,
-            })
-            .collect();
-        let input = scene::SceneInput {
-            self_session: snapshot.self_session,
-            channel_name,
-            people,
-        };
-        // The stored scene is unfiltered (everyone, with talking flags); each game filters it.
-        let all = GameOverlayEntry {
-            show_whole_channel: true,
-            show_channel_name: true,
-            ..GameOverlayEntry::default()
-        };
-        let built = scene::build(&input, &state.talking, &all);
-        state.scene = built;
+        state.scene = own_channel_scene(
+            snapshot.self_session,
+            &snapshot.channels,
+            &snapshot.users,
+            &state.talking,
+        );
     }
 
     /// The config to send a game: the decision plus its per-game look.
@@ -485,6 +458,49 @@ pub fn on_engine_event(runtime: &Runtime, engine: &Engine, event: &mumcord_engin
     }
 }
 
+/// Everyone in the own channel with their talking flags; empty while the own user is unknown.
+/// The scene is unfiltered (everyone, with the channel name); each game filters it.
+fn own_channel_scene(
+    self_session: u32,
+    channels: &[ChannelView],
+    users: &[UserView],
+    talking: &HashSet<u32>,
+) -> Scene {
+    let Some(channel_id) = users
+        .iter()
+        .find(|u| u.session == self_session)
+        .map(|u| u.channel_id)
+    else {
+        return Scene::default();
+    };
+    let channel_name = channels
+        .iter()
+        .find(|c| c.id == channel_id)
+        .map(|c| c.name.as_str())
+        .unwrap_or_default();
+    let people: Vec<scene::ScenePerson<'_>> = users
+        .iter()
+        .filter(|u| u.channel_id == channel_id)
+        .map(|u| scene::ScenePerson {
+            session: u.session,
+            name: &u.name,
+            muted: u.self_mute || u.server_mute,
+            deafened: u.self_deaf || u.server_deaf,
+        })
+        .collect();
+    let input = scene::SceneInput {
+        self_session,
+        channel_name,
+        people,
+    };
+    let all = GameOverlayEntry {
+        show_whole_channel: true,
+        show_channel_name: true,
+        ..GameOverlayEntry::default()
+    };
+    scene::build(&input, talking, &all)
+}
+
 #[cfg(any(target_os = "linux", target_os = "windows", test))]
 fn to_wire_corner(corner: mumcord_engine::store::OverlayCorner) -> Corner {
     use mumcord_engine::store::OverlayCorner as C;
@@ -607,6 +623,34 @@ mod tests {
     }
 
     #[test]
+    fn without_the_blocklist_only_the_switches_decide() {
+        let cs2 = GameKey::Steam(730);
+        let mut settings = InGameOverlaySettings {
+            mode: InGameOverlayMode::Off,
+            ..InGameOverlaySettings::default()
+        };
+        assert_eq!(
+            decide_without_blocklist(&settings, &cs2),
+            OverlayDecision::GlobalOff
+        );
+        settings.mode = InGameOverlayMode::On;
+        // A blocklisted game is shown: the blocklist is not consulted.
+        assert_eq!(
+            decide_without_blocklist(&settings, &cs2),
+            OverlayDecision::Show
+        );
+        settings.games.push(GameOverlayEntry {
+            key: cs2.clone(),
+            enabled: Some(false),
+            ..GameOverlayEntry::default()
+        });
+        assert_eq!(
+            decide_without_blocklist(&settings, &cs2),
+            OverlayDecision::GameOff
+        );
+    }
+
+    #[test]
     fn scene_is_filtered_per_game() {
         let shared = Shared::default();
         {
@@ -653,6 +697,67 @@ mod tests {
         assert!(!shared.set_talking(5, true));
         assert!(shared.set_talking(5, false));
         assert!(!shared.set_talking(5, false));
+    }
+
+    fn user(session: u32, channel_id: u32, name: &str) -> UserView {
+        UserView {
+            session,
+            channel_id,
+            name: name.into(),
+            cert_hash: None,
+            registered: false,
+            self_mute: false,
+            self_deaf: false,
+            server_mute: false,
+            server_deaf: false,
+            suppressed: false,
+            priority_speaker: false,
+            recording: false,
+            listening_channel_ids: vec![],
+            has_avatar: false,
+            avatar_hash: None,
+            has_comment: false,
+            comment_hash: None,
+            volume: 100,
+            local_mute: false,
+            share_volume: 100,
+            mumcord_features: None,
+            mumcord_bot: None,
+        }
+    }
+
+    #[test]
+    fn the_scene_holds_the_own_channel_with_talking_and_mute_flags() {
+        let users = vec![
+            user(1, 4, "Me"),
+            UserView {
+                server_mute: true,
+                ..user(2, 4, "Ann")
+            },
+            UserView {
+                self_deaf: true,
+                ..user(3, 4, "Bob")
+            },
+            user(5, 9, "Elsewhere"),
+        ];
+        let talking = HashSet::from([2]);
+        // Without the channel in the list the name is empty; the people are still there.
+        let scene = own_channel_scene(1, &[], &users, &talking);
+        assert_eq!(scene.channel, "");
+        let names: Vec<&str> = scene.people.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names.len(), 3);
+        assert!(!names.contains(&"Elsewhere"));
+        let ann = scene.people.iter().find(|p| p.name == "Ann").expect("Ann");
+        assert!(ann.talking && ann.muted && !ann.deafened && !ann.is_self);
+        let bob = scene.people.iter().find(|p| p.name == "Bob").expect("Bob");
+        assert!(bob.deafened && !bob.talking);
+        assert!(scene.people.iter().any(|p| p.name == "Me" && p.is_self));
+
+        // The own user is not (yet) in the list: nothing to show.
+        assert_eq!(
+            own_channel_scene(7, &[], &users, &talking),
+            Scene::default()
+        );
     }
 
     #[test]

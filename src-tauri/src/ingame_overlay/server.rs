@@ -69,3 +69,52 @@ fn log_change(last: Option<&(Config, Scene)>, config: &Config, scene: &Scene) {
 pub fn start(shared: Arc<Shared>) -> std::io::Result<Server> {
     server::start(mumcord_overlay_ipc::APP, Arc::new(Provider(shared)))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use mumcord_engine::store::{InGameOverlayMode, InGameOverlaySettings};
+    use server::Provider as _;
+
+    #[test]
+    fn a_connected_game_is_remembered_and_gets_its_content() {
+        let shared = Arc::new(Shared::default());
+        let provider = Provider(shared.clone());
+        let hello = Hello {
+            version: 1,
+            api: mumcord_overlay_ipc::Api::Vulkan,
+            pid: 1,
+            steam_app_id: None,
+            exe: "mygame".into(),
+        };
+        let mut game = provider.connected(&hello).expect("accepted");
+        assert_eq!(game.key, GameKey::Exe("mygame".into()));
+        assert_eq!(shared.seen_games().len(), 1);
+        assert_eq!(shared.seen_games()[0].exe, "mygame");
+
+        // Switched off: the game gets the config and an empty scene.
+        let mut settings = InGameOverlaySettings {
+            mode: InGameOverlayMode::Off,
+            ..InGameOverlaySettings::default()
+        };
+        shared.set_settings(settings.clone());
+        let off = shared.config_for(&game.key);
+        assert!(!off.enabled);
+        assert_eq!(
+            provider.content(&mut game),
+            mumcord_overlay_ipc::content::encode(&off, &Scene::default())
+        );
+        assert_eq!(game.last, Some((off, Scene::default())));
+
+        settings.mode = InGameOverlayMode::On;
+        shared.set_settings(settings);
+        let on = shared.config_for(&game.key);
+        assert!(on.enabled);
+        let scene = shared.scene_for(&game.key);
+        assert_eq!(
+            provider.content(&mut game),
+            mumcord_overlay_ipc::content::encode(&on, &scene)
+        );
+        assert_eq!(game.last, Some((on, scene)));
+    }
+}

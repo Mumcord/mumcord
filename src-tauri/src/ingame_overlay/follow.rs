@@ -204,6 +204,14 @@ mod tests {
             panel_position(Corner::BottomRight, size, AREA),
             Some((2020 - 200 - 16, 1130 - 100 - 16))
         );
+        assert_eq!(
+            panel_position(Corner::TopRight, size, AREA),
+            Some((2020 - 200 - 16, 66))
+        );
+        assert_eq!(
+            panel_position(Corner::BottomLeft, size, AREA),
+            Some((116, 1130 - 100 - 16))
+        );
         assert_eq!(panel_position(Corner::TopLeft, (3000, 100), AREA), None);
     }
 
