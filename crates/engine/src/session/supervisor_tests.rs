@@ -111,12 +111,21 @@ async fn a_lost_server_that_cannot_be_reached_is_retried_until_cancelled() {
         })
         .await;
     assert_eq!(attempt, 1);
-    // A second request while waiting tries again at once.
-    c.engine.reconnect_now(c.server_id).expect("again");
+    // The next attempt follows after the first back-off of a second.
     c.event(|e| {
         matches!(
             e,
             EngineEvent::StateChanged(ConnState::Reconnecting { attempt: 2, .. })
+        )
+        .then_some(())
+    })
+    .await;
+    // A request while waiting tries again at once instead of after two seconds.
+    c.engine.reconnect_now(c.server_id).expect("again");
+    c.event(|e| {
+        matches!(
+            e,
+            EngineEvent::StateChanged(ConnState::Reconnecting { attempt: 3, .. })
         )
         .then_some(())
     })
@@ -130,4 +139,24 @@ async fn a_lost_server_that_cannot_be_reached_is_retried_until_cancelled() {
             .load(std::sync::atomic::Ordering::Relaxed)
             >= 2
     );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn without_a_readable_identity_the_connection_ends() {
+    let mut c = connect(welcome(), "Me").await;
+    let default = c
+        .engine
+        .identity()
+        .await
+        .expect("identity")
+        .expect("default")
+        .id;
+    c.engine
+        .inner
+        .secrets
+        .delete_identity(default)
+        .expect("delete");
+    c.engine.reconnect_now(c.server_id).expect("reconnect");
+    let error = disconnected(&mut c).await.expect("an error");
+    assert_eq!(error.kind, crate::ErrorKind::NotFound);
 }

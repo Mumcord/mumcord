@@ -300,3 +300,24 @@ async fn the_test_sound_and_the_theme_preview_are_played() {
         c.engine.inner.events.sounds()
     ));
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn switching_channels_in_voice_moves_the_remembered_voice_channel() {
+    let (c, _devices) = in_channel(1).await;
+    let err = c.engine.join_channel(c.server_id, 42).expect_err("unknown");
+    assert_eq!(err.kind, ErrorKind::NotFound);
+    // Joining where the user already is sends no move.
+    c.engine.join_channel(c.server_id, 1).expect("here");
+    c.engine.join_channel(c.server_id, 2).expect("switch");
+    loop {
+        let s: proto::UserState = c.server.expect(MessageType::UserState);
+        if s.channel_id == Some(2) {
+            break;
+        }
+    }
+    assert_eq!(c.engine.voice_server(), Some(c.server_id));
+    let stored = super::lock(&c.engine.inner.store)
+        .voice_channels()
+        .expect("voice channels");
+    assert_eq!(stored, vec![(c.server_id, "Studio".to_owned())]);
+}

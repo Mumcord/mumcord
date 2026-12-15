@@ -92,4 +92,11 @@ async fn read_aloud_says_nothing_while_it_is_off() {
     ));
     engine.set_do_not_disturb(true);
     assert!(engine.read_aloud_say(item).is_err());
+    // Stopping with nothing queued leaves nothing queued; a blank test line says nothing.
+    engine.read_aloud_skip();
+    engine.read_aloud_stop_all();
+    engine.read_aloud_test("   ");
+    // "Check again" asks the system and the card shows that answer from then on.
+    let (checked, _voices) = engine.read_aloud_check().await;
+    assert_eq!(engine.read_aloud_status(), checked);
 }
