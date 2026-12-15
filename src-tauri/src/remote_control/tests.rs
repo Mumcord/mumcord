@@ -279,6 +279,19 @@ async fn unmuting_while_deafened_undeafens_like_the_button() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn a_remote_undeafen_says_so() {
+    let s = setup(&settings(true, true), None);
+    s.set_voice(DEAF);
+    assert_eq!(s.exit(Command::Undeaf).await, 0);
+    assert_eq!(
+        *s.fake.changes.lock().expect("lock"),
+        [VoiceChange::Deaf(false)]
+    );
+    assert!(!s.voice().deafened);
+    assert_eq!(s.notices(), [RemoteNoticeKind::Undeafened]);
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn the_notice_switch_silences_the_unmute_notice() {
     let s = setup(
         &Settings {
