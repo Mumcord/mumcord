@@ -661,6 +661,79 @@ fn developer_folders_follow_developer_mode() {
 }
 
 #[test]
+fn developer_plugins_can_be_scored_reloaded_and_unloaded() {
+    use mumcord_plugins::score::Scored;
+
+    let fx = Fixture::new();
+    fx.set_developer_mode(true);
+    let (mut service, _events) = fx.service();
+    let folder = dev_folder(fx.root.path(), "devtool", "");
+    let id = service.load_dev(&folder).expect("loads");
+
+    // Loading the same folder again is a reload, not a second plugin.
+    assert_eq!(service.load_dev(&folder).expect("reloads"), id);
+    assert_eq!(
+        service
+            .list()
+            .expect("list")
+            .iter()
+            .filter(|p| p.id == id)
+            .count(),
+        1
+    );
+
+    // The score is informational and read from the folder as it is now.
+    assert!(matches!(
+        service.dev_score(&id).expect("scores"),
+        Scored::Scored(_)
+    ));
+    assert!(service.dev_score("nobody").is_err());
+
+    // A rebuild that changes the id is refused and the reason is kept.
+    std::fs::write(
+        folder.join("manifest.json"),
+        manifest("renamed", "0.2.0", ""),
+    )
+    .expect("manifest");
+    assert!(matches!(
+        service.reload_dev(&id),
+        Err(ServiceError::IdTaken(other)) if other == "renamed"
+    ));
+    std::fs::write(folder.join("manifest.json"), manifest(&id, "0.2.0", "")).expect("manifest");
+    service.reload_dev(&id).expect("reloads");
+    assert_eq!(info(&service, &id).version, "0.2.0");
+
+    // Installed (not developer) plugins are neither scored nor unloaded this way.
+    let installed = signed("packed", OK_START, "", &[]);
+    service
+        .install(&installed.request, &installed.download)
+        .expect("installs");
+    assert!(matches!(
+        service.dev_score("packed"),
+        Err(ServiceError::NotDeveloper(_))
+    ));
+    assert!(matches!(
+        service.unload_dev("packed"),
+        Err(ServiceError::NotDeveloper(_))
+    ));
+    assert!(matches!(
+        service.reload_dev("packed"),
+        Err(ServiceError::NotDeveloper(_))
+    ));
+
+    service.unload_dev(&id).expect("unloads");
+    assert!(service.list().expect("list").iter().all(|p| p.id != id));
+    assert!(service.unload_dev(&id).is_err());
+    assert!(
+        service
+            .list()
+            .expect("list")
+            .iter()
+            .any(|p| p.id == "packed")
+    );
+}
+
+#[test]
 fn a_refused_apps_menu_label_is_kept_for_diagnostics() {
     let fx = Fixture::new();
     fx.set_developer_mode(true);
@@ -823,6 +896,40 @@ fn bob() -> PeerInfo {
         cert_hash: Some("ab".repeat(20)),
         is_friend: false,
     }
+}
+
+#[test]
+fn announces_follow_the_peers_hello_and_end_with_the_connection() {
+    let fx = Fixture::new();
+    fx.set_developer_mode(true);
+    let (mut service, _host_events, _events) = fx.service_with_host(Version::new(0, 7, 0), false);
+    service.set_focused_server(Some(1));
+    service.shared_state(1, true);
+    service.peer_capable(1, 7, true);
+    service.peer_joined(1, bob());
+    service
+        .load_dev(&sender_folder(fx.root.path(), "sender"))
+        .expect("loads");
+
+    // A peer whose hello no longer lists plugins gets no announce.
+    service.peer_capable(1, 7, false);
+    assert!(service.poll_announces().is_empty());
+    // The hello comes back: the changed peer list is announced to them.
+    service.peer_capable(1, 7, true);
+    let announces = service.poll_announces();
+    assert_eq!(announces.len(), 1);
+    assert_eq!(announces[0].receivers, [7]);
+
+    // A resync after the link dropped forgets who was capable; the hellos come again.
+    service.shared_state(1, true);
+    service.peer_joined(1, bob());
+    assert!(service.poll_announces().is_empty());
+    service.peer_capable(1, 7, true);
+
+    // The connection ending drops its messaging state; nobody is announced to any more.
+    service.disconnected(1);
+    assert!(service.poll_announces().is_empty());
+    service.disconnected(1);
 }
 
 #[test]

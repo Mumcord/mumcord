@@ -98,6 +98,19 @@ mod tests {
     }
 
     #[test]
+    fn measures_ogg_length_before_accepting() {
+        let short = include_bytes!("../tests/fixtures/sound-1s.ogg");
+        let long = include_bytes!("../tests/fixtures/sound-12s.ogg");
+        assert_eq!(check("sounds/a.ogg", short), Ok(()));
+        assert_eq!(
+            check("sounds/a.ogg", long),
+            Err(SoundError::TooLong("sounds/a.ogg".into()))
+        );
+        let seconds = ogg_seconds(short).expect("valid ogg");
+        assert!((seconds - 1.0).abs() < 0.1, "got {seconds}");
+    }
+
+    #[test]
     fn refuses_long_big_and_broken_files() {
         assert_eq!(
             check("sounds/a.wav", &wav(11, 8000)),

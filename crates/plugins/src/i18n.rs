@@ -277,6 +277,61 @@ mod tests {
         );
     }
 
+    fn package_with(translations: &[(&str, Vec<u8>)]) -> Package {
+        use std::io::Write as _;
+        let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        let options = zip::write::SimpleFileOptions::default()
+            .compression_method(zip::CompressionMethod::Stored);
+        let manifest = br#"{"manifest":1,"id":"pets","name":"Pets","version":"1.0.0","api":"^1.0",
+            "authors":["A"],"description":"English text","categories":["fun"],"license":"MIT"}"#;
+        let mut files: Vec<(String, Vec<u8>)> = vec![
+            ("manifest.json".into(), manifest.to_vec()),
+            ("plugin.wasm".into(), b"\0asm".to_vec()),
+            ("i18n/en.json".into(), b"{}".to_vec()),
+        ];
+        files.extend(
+            translations
+                .iter()
+                .map(|(tag, bytes)| (format!("i18n/{tag}.json"), bytes.clone())),
+        );
+        for (name, data) in files {
+            writer.start_file(name, options).expect("start file");
+            writer.write_all(&data).expect("write");
+        }
+        let bytes = writer.finish().expect("finish").into_inner();
+        Package::read(&bytes, crate::Source::Repo { repository_id: 1 }).expect("package")
+    }
+
+    #[test]
+    fn purposes_of_a_package_not_installed_yet_follow_the_language() {
+        let package = package_with(&[("de", br#"{"purpose.a":"Deutsch","purpose.n":5}"#.to_vec())]);
+        let texts = PurposeTexts::from_package(&package, "de-AT");
+        assert_eq!(texts.resolve("purpose.a"), "Deutsch");
+        assert_eq!(texts.resolve("purpose.n"), "purpose.n", "non-text values");
+        assert_eq!(
+            PurposeTexts::from_package(&package, "fr").resolve("purpose.a"),
+            "purpose.a"
+        );
+    }
+
+    #[test]
+    fn oversized_and_broken_translation_files_are_ignored() {
+        let too_big = format!(
+            r#"{{"purpose.a":"{}"}}"#,
+            "x".repeat(MAX_I18N_BYTES as usize)
+        );
+        let dir = tempfile::tempdir().expect("temp dir");
+        std::fs::create_dir(dir.path().join("i18n")).expect("mkdir");
+        std::fs::write(dir.path().join("i18n/de.json"), too_big).expect("write");
+        std::fs::write(dir.path().join("i18n/fr.json"), "[1, 2").expect("write");
+        for language in ["de", "fr"] {
+            assert_eq!(
+                PurposeTexts::from_dir(dir.path(), language).resolve("purpose.a"),
+                "purpose.a"
+            );
+        }
+    }
+
     #[test]
     fn ignores_missing_and_unsafe_translations() {
         let dir = tempfile::tempdir().expect("temp dir");
