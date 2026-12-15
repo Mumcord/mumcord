@@ -2183,3 +2183,75 @@ fn a_plugin_activity_push_is_forwarded_to_the_ui_as_one_event() {
         "the service forwards nothing else"
     );
 }
+
+#[test]
+fn slash_commands_and_ui_input_reach_only_what_a_running_plugin_may_get() {
+    use mumcord_plugins::service::{CommandOutcome, UiInput};
+    use mumcord_plugins::wit::events::{ActionSource, ActionValue};
+
+    let fx = Fixture::new();
+    fx.set_developer_mode(true);
+    let (mut service, _host_events, _events) = fx.service_with_host(Version::new(0, 7, 0), false);
+    let declared: serde_json::Value =
+        serde_json::from_str(include_str!("fixtures/safety/fx-dice-like/manifest.json"))
+            .expect("fixture manifest");
+    let extra: String = ["permissions", "messaging", "commands"]
+        .iter()
+        .map(|key| format!(r#","{key}":{}"#, declared[key]))
+        .collect();
+    let dir = fx.root.path().join("src-fx-dice-like");
+    std::fs::create_dir_all(dir.join("i18n")).expect("mkdir");
+    std::fs::write(
+        dir.join("manifest.json"),
+        manifest("fx-dice-like", "0.1.0", &extra),
+    )
+    .expect("manifest");
+    std::fs::write(dir.join("plugin.wasm"), component(OK_START)).expect("wasm");
+    std::fs::write(dir.join("i18n/en.json"), "{}").expect("i18n");
+    let id = service.load_dev(&dir).expect("loads");
+    assert_eq!(info(&service, &id).status, Status::Running);
+
+    let commands = service.commands().expect("commands");
+    assert_eq!(commands.len(), 1);
+    assert_eq!(commands[0].name, "fxroll");
+    assert_eq!(commands[0].usage.as_deref(), Some("/fxroll 2d6"));
+    assert_eq!(commands[0].taken_by, None);
+    assert!(matches!(
+        service.run_command("/fxroll 2d6", None),
+        Ok(CommandOutcome::Plugin)
+    ));
+    assert!(matches!(
+        service.run_command("/nothing", None),
+        Ok(CommandOutcome::Unknown)
+    ));
+
+    // Nobody is in the user's channel, so a session cannot be resolved.
+    assert!(!service.ui_input(&id, UiInput::ProfileCardOpened(9)));
+    assert!(!service.ui_input(&id, UiInput::UserMenuRequested(9)));
+    // `dialog-closed` needs `ui.dialog`, which the plugin does not hold.
+    assert!(!service.ui_input(&id, UiInput::DialogClosed));
+    assert!(service.ui_input(
+        &id,
+        UiInput::Action {
+            source: ActionSource::Command,
+            action: "go".into(),
+            value: ActionValue::None,
+            server: None,
+        }
+    ));
+    // No page is open, so the bridge drops the message and the click.
+    let place = mumcord_plugins::api::webview::WebviewPlace::Dialog;
+    assert!(!service.ui_input(
+        &id,
+        UiInput::WebviewMessage {
+            place,
+            text: "hi".into()
+        }
+    ));
+    assert!(!service.ui_input(&id, UiInput::WebviewGesture(place)));
+    // The plugin holds neither `ui.stage` nor `ui.app-menu`.
+    assert!(!service.stage_visibility(&id, true));
+    assert!(!service.app_menu_activate(&id, "open"));
+    assert!(!service.stage_action(&id, "go".into(), ActionValue::Number(1.0)));
+    assert!(!service.ui_input("missing", UiInput::DialogClosed));
+}

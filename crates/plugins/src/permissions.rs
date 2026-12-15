@@ -337,4 +337,32 @@ mod tests {
         assert_eq!(webview.risk, Risk::Yellow);
         assert_eq!(webview.min_api, API_1_0);
     }
+
+    #[test]
+    fn the_catalogue_builders_set_availability_and_api_minor() {
+        let everyone = all("x", Risk::Green, "t", "e");
+        assert_eq!(
+            (everyone.id, everyone.official_only, everyone.min_api),
+            ("x", false, API_1_0)
+        );
+        let restricted = official("y", Risk::Red, "t", "e");
+        assert_eq!(
+            (
+                restricted.risk,
+                restricted.official_only,
+                restricted.min_api
+            ),
+            (Risk::Red, true, API_1_0)
+        );
+        let newer = all_1_1("z", Risk::Yellow, "text", "explanation");
+        assert_eq!(
+            (
+                newer.official_only,
+                newer.min_api,
+                newer.text_en,
+                newer.explanation_en
+            ),
+            (false, API_1_1, "text", "explanation")
+        );
+    }
 }
