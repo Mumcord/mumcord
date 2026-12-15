@@ -652,9 +652,9 @@ checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
 name = "bgmatte"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "583435440f00a2b6f73f038d45ce44abfaae2fc29843f9b94bf210ff2d262f2f"
+checksum = "ae872626e7352b55bd73797df559b578056cf5089393d55732d17adab3649a11"
 dependencies = [
  "image",
  "log",
