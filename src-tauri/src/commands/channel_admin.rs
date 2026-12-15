@@ -77,7 +77,6 @@ impl From<ChannelOutcome> for ChannelResult {
 
 /// Creates a channel (FR-10.21, FR-10.22). A temporary channel moves you into it.
 #[tauri::command]
-#[specta::specta]
 pub async fn channel_create(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -100,7 +99,6 @@ pub async fn channel_create(
 /// Edits, moves or links a channel (FR-10.23, FR-10.24, FR-10.27); also the menu's quick "Link with
 /// my channel" and "Unlink all".
 #[tauri::command]
-#[specta::specta]
 pub async fn channel_edit(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -124,7 +122,6 @@ pub async fn channel_edit(
 
 /// Deletes a channel with its sub-channels; the people in them go to the parent (FR-10.25).
 #[tauri::command]
-#[specta::specta]
 pub async fn channel_remove(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -304,7 +301,6 @@ fn save_result(outcome: mumcord_engine::AclSaveOutcome) -> AclSaveResult {
 /// Reads a channel's rules and groups (FR-10.36). Fails with `permissionDenied` without the right
 /// to edit them, and `serverUnreachable` without an answer within 5 s (FR-10.43).
 #[tauri::command]
-#[specta::specta]
 pub async fn channel_acl_read(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -319,7 +315,6 @@ pub async fn channel_acl_read(
 /// Saves the channel's own rules and groups; `started_from` is what the editor read, so a change by
 /// someone else meanwhile comes back as a conflict unless `force` (FR-10.43).
 #[tauri::command]
-#[specta::specta]
 pub async fn channel_acl_save(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -340,7 +335,6 @@ pub async fn channel_acl_save(
 
 /// Sets or clears the channel password (FR-10.28); `None` or an empty text clears it.
 #[tauri::command]
-#[specta::specta]
 pub async fn channel_password_save(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -429,7 +423,6 @@ pub struct AclCell {
 /// Works out the grid rows for the editor's (possibly unsaved) rules (FR-10.40, FR-10.45). Runs in
 /// the core, on the open channel only.
 #[tauri::command]
-#[specta::specta]
 pub fn channel_acl_evaluate(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -487,7 +480,6 @@ pub fn channel_acl_evaluate(
 /// The rights the user would lose here with these rules, as permission bits (FR-10.41); empty for
 /// the SuperUser.
 #[tauri::command]
-#[specta::specta]
 pub fn channel_acl_lockout(
     engine: State<'_, Engine>,
     server_id: ServerId,

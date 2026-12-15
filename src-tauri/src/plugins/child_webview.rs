@@ -394,7 +394,6 @@ fn page_url(plugin: &str, url: &str) -> Option<tauri::Url> {
 /// Opens plugin `plugin`'s page `url` as frame `frame` at `bounds` in the main window. The UI
 /// listens for `plugin://frame` events of `frame` before calling this. macOS only.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_frame_open(
     app: AppHandle,
     webview: tauri::Webview,
@@ -421,7 +420,6 @@ pub async fn plugin_frame_open(
 /// Moves frame `frame` to `bounds`, or hides it (`None`: its place is off screen, covered or in
 /// a hidden tab).
 #[tauri::command]
-#[specta::specta]
 pub fn plugin_frame_bounds(
     app: AppHandle,
     frame: String,
@@ -440,7 +438,6 @@ pub fn plugin_frame_bounds(
 
 /// Hands one bridge message, the gesture key or the mute state to frame `frame`'s page.
 #[tauri::command]
-#[specta::specta]
 pub fn plugin_frame_post(
     app: AppHandle,
     frame: String,
@@ -455,7 +452,6 @@ pub fn plugin_frame_post(
 /// Moves keyboard focus into frame `frame`, or back to the main window (`None`; Escape or F6
 /// inside the page, FR-9.41).
 #[tauri::command]
-#[specta::specta]
 pub fn plugin_frame_focus(app: AppHandle, frame: Option<String>) -> ApiResult<()> {
     native::focus(&app, frame.as_deref())
 }
@@ -463,7 +459,6 @@ pub fn plugin_frame_focus(app: AppHandle, frame: Option<String>) -> ApiResult<()
 /// Closes frame `frame` (unmounted, stopped responding or navigated away). Closing needs nothing
 /// from the frame's own web process, so it also ends a frozen page.
 #[tauri::command]
-#[specta::specta]
 pub fn plugin_frame_close(app: AppHandle, frame: String) -> ApiResult<()> {
     if let Some(frames) = app.try_state::<Frames>() {
         frames.remove(&frame);

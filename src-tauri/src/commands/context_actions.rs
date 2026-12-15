@@ -78,7 +78,6 @@ pub enum ContextActionResult {
 /// Sends a click on entry `key` of the server for `target`. Only the server's identifier for the
 /// entry and the one target are sent.
 #[tauri::command]
-#[specta::specta]
 pub fn trigger_context_action(
     engine: State<'_, Engine>,
     server_id: ServerId,

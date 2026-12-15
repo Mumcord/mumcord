@@ -52,14 +52,12 @@ pub struct ServerIdentityMissing {
 
 /// The default identity, or `null` before the wizard created one (first start).
 #[tauri::command]
-#[specta::specta]
 pub async fn identity_get(engine: State<'_, Engine>) -> ApiResult<Option<Identity>> {
     Ok(engine.identity().await?.map(Identity::from))
 }
 
 /// Every identity: the default first, then by the date it was added.
 #[tauri::command]
-#[specta::specta]
 pub async fn identity_list(engine: State<'_, Engine>) -> ApiResult<Vec<Identity>> {
     Ok(engine
         .identity_list()
@@ -71,7 +69,6 @@ pub async fn identity_list(engine: State<'_, Engine>) -> ApiResult<Vec<Identity>
 
 /// Creates a new self-signed identity and stores it in the OS secure storage.
 #[tauri::command]
-#[specta::specta]
 pub async fn identity_create(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -85,7 +82,6 @@ pub async fn identity_create(
 
 /// Imports a PKCS#12 file (e.g. exported from the official client) as another identity.
 #[tauri::command]
-#[specta::specta]
 pub async fn identity_import(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -102,7 +98,6 @@ pub async fn identity_import(
 
 /// Changes the local label of an identity; the certificate stays the same.
 #[tauri::command]
-#[specta::specta]
 pub async fn identity_rename(
     engine: State<'_, Engine>,
     id: u32,
@@ -116,7 +111,6 @@ pub async fn identity_rename(
 
 /// Exports the identity as a password-protected PKCS#12 file.
 #[tauri::command]
-#[specta::specta]
 pub async fn identity_export(
     engine: State<'_, Engine>,
     id: u32,
@@ -130,7 +124,6 @@ pub async fn identity_export(
 
 /// Removes an identity with its key material; the last identity cannot be removed.
 #[tauri::command]
-#[specta::specta]
 pub async fn identity_delete(app: AppHandle, engine: State<'_, Engine>, id: u32) -> ApiResult<()> {
     engine.identity_delete(to_engine_identity_id(id)).await?;
     crate::plugins::refresh_all_relay_availability(&app);
@@ -139,7 +132,6 @@ pub async fn identity_delete(app: AppHandle, engine: State<'_, Engine>, id: u32)
 
 /// Makes an identity the default one; returns the new list.
 #[tauri::command]
-#[specta::specta]
 pub async fn identity_set_default(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -154,7 +146,6 @@ pub async fn identity_set_default(
 
 /// Chooses the identity a saved server connects with; `null` uses the default.
 #[tauri::command]
-#[specta::specta]
 pub async fn server_set_identity(
     app: AppHandle,
     engine: State<'_, Engine>,

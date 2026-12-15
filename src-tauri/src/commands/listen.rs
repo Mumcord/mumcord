@@ -61,7 +61,6 @@ pub struct ListenRestoreFailed {
 /// once the server confirmed.
 /// Fails with `serverTooOld`, `permissionDenied` or `listenerLimitReached`.
 #[tauri::command]
-#[specta::specta]
 pub async fn channel_listen(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -74,7 +73,6 @@ pub async fn channel_listen(
 
 /// Stops playing the channel's voices; following it, if switched on, goes on.
 #[tauri::command]
-#[specta::specta]
 pub fn channel_unlisten(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -88,7 +86,6 @@ pub fn channel_unlisten(
 /// pass `false` while a slider is dragged and `true` when the drag ends.
 /// Fails with `invalidInput` above 150.
 #[tauri::command]
-#[specta::specta]
 pub fn channel_set_listen_volume(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -108,7 +105,6 @@ pub fn channel_set_listen_volume(
 /// `listenDuckingPercent` setting whenever someone in the own channel talks. Remembered per
 /// server and channel like the volume.
 #[tauri::command]
-#[specta::specta]
 pub fn channel_set_listen_lowering(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -122,7 +118,6 @@ pub fn channel_set_listen_lowering(
 /// the lowered level while someone in the own channel talks, 1 otherwise. Sent by the same
 /// ducking logic as `screen_share_set_sound_level`; the mixer does the fades.
 #[tauri::command]
-#[specta::specta]
 pub fn listen_set_lowered_level(engine: State<'_, Engine>, level: f32) -> ApiResult<()> {
     engine.listen_set_lowered_level(level);
     Ok(())

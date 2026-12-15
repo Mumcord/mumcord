@@ -53,7 +53,6 @@ pub fn to_api_blocked(list: Vec<StoredBlockedUser>) -> Vec<BlockedUser> {
 
 /// Blocked users of every own identity, by name.
 #[tauri::command]
-#[specta::specta]
 pub fn blocked_users(engine: State<'_, Engine>) -> ApiResult<Vec<BlockedUser>> {
     Ok(to_api_blocked(engine.blocked_users()?))
 }
@@ -61,7 +60,6 @@ pub fn blocked_users(engine: State<'_, Engine>) -> ApiResult<Vec<BlockedUser>> {
 /// Blocks a person on a connected server: by certificate, or by name on this server when
 /// they have none.
 #[tauri::command]
-#[specta::specta]
 pub fn block_user(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -72,7 +70,6 @@ pub fn block_user(
 
 /// Blocks a person by certificate who need not be online, for the identity `serverId` uses.
 #[tauri::command]
-#[specta::specta]
 pub fn block_cert(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -84,7 +81,6 @@ pub fn block_cert(
 
 /// Removes a block.
 #[tauri::command]
-#[specta::specta]
 pub fn unblock(engine: State<'_, Engine>, id: u32) -> ApiResult<()> {
     Ok(engine.unblock(id.into())?)
 }

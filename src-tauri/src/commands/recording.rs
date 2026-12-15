@@ -185,7 +185,6 @@ fn folder(app: &AppHandle, engine: &Engine) -> ApiResult<PathBuf> {
 
 /// The folder recordings go to: the setting, else the default folder.
 #[tauri::command]
-#[specta::specta]
 pub fn recording_folder(app: AppHandle, engine: State<'_, Engine>) -> ApiResult<String> {
     Ok(path_text(&folder(&app, &engine)?))
 }
@@ -193,7 +192,6 @@ pub fn recording_folder(app: AppHandle, engine: State<'_, Engine>) -> ApiResult<
 /// Opens the folder picker and makes the chosen folder the recordings folder; returns it, or
 /// `null` when the user cancelled. The only way to change it (see `Settings.recordingFolder`).
 #[tauri::command]
-#[specta::specta]
 pub async fn recording_folder_choose(
     app: AppHandle,
     window: WebviewWindow,
@@ -218,7 +216,6 @@ pub async fn recording_folder_choose(
 
 /// Goes back to the default folder, offered when the chosen one cannot be used (FR-26.38).
 #[tauri::command]
-#[specta::specta]
 pub async fn recording_folder_reset(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -232,7 +229,6 @@ pub async fn recording_folder_reset(
 /// Starts recording the call on the voice server with the given mode and format into the
 /// recordings folder. `Err` names why not; the consent notice is the UI's business (FR-26.33).
 #[tauri::command]
-#[specta::specta]
 pub fn recording_start(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -247,7 +243,6 @@ pub fn recording_start(
 
 /// Stops the running recording and saves it; `RecordingSaved` follows.
 #[tauri::command]
-#[specta::specta]
 pub async fn recording_stop(engine: State<'_, Engine>) -> ApiResult<()> {
     let engine = engine.inner().clone();
     // Closing the file can wait for the disk.
@@ -258,7 +253,6 @@ pub async fn recording_stop(engine: State<'_, Engine>) -> ApiResult<()> {
 
 /// The running recording, or `null`.
 #[tauri::command]
-#[specta::specta]
 pub fn recording_status(engine: State<'_, Engine>) -> Option<RecordingStatus> {
     engine.recording_status().map(Into::into)
 }
@@ -266,7 +260,6 @@ pub fn recording_status(engine: State<'_, Engine>) -> Option<RecordingStatus> {
 /// Repairs recordings interrupted by a crash or power loss and returns them, once per start
 /// (FR-26.29).
 #[tauri::command]
-#[specta::specta]
 pub async fn recording_repair(engine: State<'_, Engine>) -> ApiResult<Vec<RepairedRecording>> {
     let engine = engine.inner().clone();
     let repaired =
@@ -284,7 +277,6 @@ pub async fn recording_repair(engine: State<'_, Engine>) -> ApiResult<Vec<Repair
 
 /// Shows the last saved or repaired recording in the file manager (FR-26.35).
 #[tauri::command]
-#[specta::specta]
 pub fn recording_open_folder() -> ApiResult<()> {
     let last = LAST_FILE
         .lock()

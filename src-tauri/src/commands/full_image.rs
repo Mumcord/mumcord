@@ -26,7 +26,6 @@ pub struct FullImageProgress {
 /// thumbnail's `data-mumcord-full` attribute. Errors: `invalidInput` for anything that is not
 /// a usable PNG, JPEG, GIF or WebP image.
 #[tauri::command]
-#[specta::specta]
 pub async fn full_image_keep(engine: State<'_, Engine>, data_url: String) -> ApiResult<String> {
     let bytes = decode_image_data_url(&data_url)?;
     Ok(engine.full_image_keep(bytes).await?)
@@ -36,7 +35,6 @@ pub async fn full_image_keep(engine: State<'_, Engine>, data_url: String) -> Api
 /// message's sender while they are online (progress as `fullImageProgress`). `null` when it
 /// cannot be had; keep showing the thumbnail then.
 #[tauri::command]
-#[specta::specta]
 pub async fn full_image_fetch(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -57,7 +55,6 @@ pub async fn full_image_fetch(
 /// Cancels a running `full_image_fetch` of the reference, e.g. when the image viewer closes
 /// (FR-2.38); the fetch then resolves with `null`. Does nothing when none runs.
 #[tauri::command]
-#[specta::specta]
 pub fn full_image_cancel(
     engine: State<'_, Engine>,
     server_id: ServerId,

@@ -95,7 +95,6 @@ pub enum BanSaveResult {
 /// Reads the server's ban list for the window (FR-10.51). Fails with `permissionDenied` without
 /// the Ban right, and with `serverUnreachable` when the server does not answer within 5 s.
 #[tauri::command]
-#[specta::specta]
 pub async fn ban_list_open(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -109,7 +108,6 @@ pub async fn ban_list_open(
 /// the user touched changed meanwhile it answers with `conflict` instead of saving (FR-10.66).
 /// `force` is the UI's "Save mine anyway".
 #[tauri::command]
-#[specta::specta]
 pub async fn ban_list_save(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -136,7 +134,6 @@ pub async fn ban_list_save(
 
 /// The window closed: what it held is dropped (FR-10.63).
 #[tauri::command]
-#[specta::specta]
 pub fn ban_list_close(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<()> {
     engine.ban_list_close(to_engine_server_id(server_id));
     Ok(())
@@ -225,7 +222,6 @@ pub enum BanResult {
 /// Reads what the kick or ban dialog needs about a person (issue #253). Fails with
 /// `permissionDenied` without the Kick or the Ban right in the root channel.
 #[tauri::command]
-#[specta::specta]
 pub async fn person_target(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -251,7 +247,6 @@ pub async fn person_target(
 /// Kicks a person with an optional reason (FR-10.11). A refusal arrives as an error, which the open
 /// dialog shows; yourself is never offered, so it is refused here too.
 #[tauri::command]
-#[specta::specta]
 pub async fn person_kick(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -268,7 +263,6 @@ pub async fn person_kick(
 /// person is removed when the dialog asked for it. Without a readable ban list the dialog sends the
 /// server's own message instead (FR-10.13).
 #[tauri::command]
-#[specta::specta]
 pub async fn person_ban(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -291,7 +285,6 @@ pub async fn person_ban(
 
 /// The dialog closed: what it held is dropped (FR-10.63).
 #[tauri::command]
-#[specta::specta]
 pub fn person_action_close(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<()> {
     engine.admin_close(to_engine_server_id(server_id));
     Ok(())
@@ -344,7 +337,6 @@ pub enum RegisteredSaveResult {
 /// `permissionDenied` without the Register right in the root channel, and with `serverUnreachable`
 /// when the server does not answer within 5 s. Nothing is stored on disk (FR-10.63).
 #[tauri::command]
-#[specta::specta]
 pub async fn registered_users_open(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -359,7 +351,6 @@ pub async fn registered_users_open(
 /// Renames one account (FR-10.52, AC-10.37). One `UserList` entry carries the new name; the answer
 /// is the list the server holds afterwards, which is what tells whether it took the name.
 #[tauri::command]
-#[specta::specta]
 pub async fn registered_user_rename(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -375,7 +366,6 @@ pub async fn registered_user_rename(
 /// Removes one registration (FR-10.52, AC-10.37). The person can still connect, as a guest, and
 /// loses the name and the group memberships that name them.
 #[tauri::command]
-#[specta::specta]
 pub async fn registered_user_unregister(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -390,7 +380,6 @@ pub async fn registered_user_unregister(
 /// The groups that name one account in a channel (issue #256). A server that will not show its
 /// groups answers with an empty list rather than an error.
 #[tauri::command]
-#[specta::specta]
 pub async fn registered_user_groups(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -404,7 +393,6 @@ pub async fn registered_user_groups(
 
 /// The window closed: what it held is dropped (FR-10.63).
 #[tauri::command]
-#[specta::specta]
 pub fn registered_users_close(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<()> {
     engine.registered_close(to_engine_server_id(server_id));
     Ok(())
@@ -424,7 +412,6 @@ fn to_save_result(outcome: registered::RegisteredOutcome) -> RegisteredSaveResul
 /// Server mute of another person (Epic 4, issue #378, FR-10.15). The server checks the Mute others
 /// right in the channel the person is in and answers with their new state.
 #[tauri::command]
-#[specta::specta]
 pub async fn person_set_server_mute(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -439,7 +426,6 @@ pub async fn person_set_server_mute(
 
 /// Server deafen of another person (FR-10.15). Deafening always mutes too (spec 10, A5).
 #[tauri::command]
-#[specta::specta]
 pub async fn person_set_server_deafen(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -454,7 +440,6 @@ pub async fn person_set_server_deafen(
 
 /// Priority speaker of another person (issue #378); the same right as server mute.
 #[tauri::command]
-#[specta::specta]
 pub async fn person_set_priority_speaker(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -470,7 +455,6 @@ pub async fn person_set_priority_speaker(
 /// Registers an online guest under their current name (issue #378, FR-10.20); only a guest, and
 /// only with the Register right in the root channel.
 #[tauri::command]
-#[specta::specta]
 pub async fn person_register(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -486,7 +470,6 @@ pub async fn person_register(
 /// out at the paced rate of FR-10.18, so the answer comes after they all arrived or were refused;
 /// a second call while one runs answers `alreadyRunning`.
 #[tauri::command]
-#[specta::specta]
 pub async fn person_move_all(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -633,7 +616,6 @@ pub enum ModerateInput {
 /// Server mute, deafen, priority speaker, un-suppress, reset comment or avatar (FR-10.15,
 /// FR-10.19). Acts at once; a refusal arrives as a `serverDenied` notice with the server's reason.
 #[tauri::command]
-#[specta::specta]
 pub fn person_moderate(
     engine: State<'_, Engine>,
     server_id: ServerId,

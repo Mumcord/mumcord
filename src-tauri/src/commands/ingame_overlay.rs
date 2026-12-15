@@ -308,7 +308,6 @@ async fn save_and_announce(
 
 /// Current in-game overlay settings, platform support and the games that can be configured.
 #[tauri::command]
-#[specta::specta]
 pub fn ingame_overlay_state(
     engine: State<'_, Engine>,
     runtime: State<'_, Runtime>,
@@ -318,7 +317,6 @@ pub fn ingame_overlay_state(
 
 /// Sets the global mode (off/on).
 #[tauri::command]
-#[specta::specta]
 pub async fn ingame_overlay_set_mode(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -336,7 +334,6 @@ pub async fn ingame_overlay_set_mode(
 /// Adds or replaces a game's options. Enabling a blocklisted game needs `riskConfirmed`; without
 /// it the engine keeps the overlay off for that game (the command still stores the choice).
 #[tauri::command]
-#[specta::specta]
 pub async fn ingame_overlay_set_game(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -373,7 +370,6 @@ pub async fn ingame_overlay_set_game(
 
 /// Removes a game's options (it then follows the global mode again, or the blocklist default).
 #[tauri::command]
-#[specta::specta]
 pub async fn ingame_overlay_remove_game(
     app: AppHandle,
     engine: State<'_, Engine>,

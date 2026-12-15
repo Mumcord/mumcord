@@ -46,7 +46,6 @@ pub struct DndChanged {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn dnd_state(app: AppHandle, engine: State<'_, Engine>) -> ApiResult<DndState> {
     let settings = engine.settings()?;
     Ok(dnd::state_from(&settings, dnd::system(&app)))
@@ -54,14 +53,12 @@ pub fn dnd_state(app: AppHandle, engine: State<'_, Engine>) -> ApiResult<DndStat
 
 /// Turns the Mumcord switch on or off; it is saved and applies to all servers at once.
 #[tauri::command]
-#[specta::specta]
 pub async fn dnd_set(app: AppHandle, on: bool) -> ApiResult<DndState> {
     dnd::set(&app, |s| s.do_not_disturb = on).await
 }
 
 /// "Follow system Do Not Disturb".
 #[tauri::command]
-#[specta::specta]
 pub async fn dnd_set_follow_system(app: AppHandle, on: bool) -> ApiResult<DndState> {
     dnd::set(&app, |s| s.follow_system_dnd = on).await
 }

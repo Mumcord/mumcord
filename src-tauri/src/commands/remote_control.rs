@@ -44,7 +44,6 @@ pub struct RemoteControlNotice {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn remote_control_state(app: AppHandle) -> ApiResult<RemoteControlState> {
     Ok(app
         .try_state::<std::sync::Arc<RemoteControl>>()

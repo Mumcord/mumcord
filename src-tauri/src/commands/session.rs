@@ -585,7 +585,6 @@ impl From<ConnectionStatsView> for ConnectionStats {
 /// already connected server only that join happens. `password` replaces the saved password for
 /// this connection only (retry after `wrongPassword`); it is never stored or logged.
 #[tauri::command]
-#[specta::specta]
 pub fn connect(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -598,7 +597,6 @@ pub fn connect(
 /// Disconnects the server, also cancelling any pending reconnect. A server that is not
 /// connected is left alone.
 #[tauri::command]
-#[specta::specta]
 pub fn disconnect(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<()> {
     engine.disconnect(to_engine_server_id(server_id));
     Ok(())
@@ -606,7 +604,6 @@ pub fn disconnect(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<(
 
 /// Stops automatic reconnecting of the server; its state becomes `disconnected`.
 #[tauri::command]
-#[specta::specta]
 pub fn reconnect_cancel(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<()> {
     engine.reconnect_cancel(to_engine_server_id(server_id));
     Ok(())
@@ -614,7 +611,6 @@ pub fn reconnect_cancel(engine: State<'_, Engine>, server_id: ServerId) -> ApiRe
 
 /// Connection state of every server that is not disconnected (empty when none is).
 #[tauri::command]
-#[specta::specta]
 pub fn connections_list(engine: State<'_, Engine>) -> ApiResult<Vec<ServerConnection>> {
     Ok(engine
         .connections()
@@ -630,14 +626,12 @@ pub fn connections_list(engine: State<'_, Engine>) -> ApiResult<Vec<ServerConnec
 
 /// The server that has voice, or `null` when every connected server is read-only.
 #[tauri::command]
-#[specta::specta]
 pub fn voice_server_get(engine: State<'_, Engine>) -> ApiResult<Option<ServerId>> {
     Ok(engine.voice_server().map(to_api_server_id))
 }
 
 /// Current snapshot of the server, or `null` when it is not connected.
 #[tauri::command]
-#[specta::specta]
 pub fn session_snapshot(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -649,7 +643,6 @@ pub fn session_snapshot(
 
 /// Live link figures of the server, or `null` when it is not connected (AC-1.23).
 #[tauri::command]
-#[specta::specta]
 pub fn connection_stats(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -662,14 +655,12 @@ pub fn connection_stats(
 /// Estimated mouth-to-ear latency for Settings → Audio (issue #156); `null` while no audio
 /// device runs. Includes the voice server's ping while connected.
 #[tauri::command]
-#[specta::specta]
 pub fn latency_estimate(engine: State<'_, Engine>) -> ApiResult<Option<LatencyEstimate>> {
     Ok(engine.latency_estimate().map(LatencyEstimate::from))
 }
 
 /// Answers a `CertTrustRequired`; trusting is remembered for the server.
 #[tauri::command]
-#[specta::specta]
 pub fn cert_trust_decide(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -681,14 +672,12 @@ pub fn cert_trust_decide(
 
 /// Unmuting while deafened also undeafens.
 #[tauri::command]
-#[specta::specta]
 pub fn set_self_mute(engine: State<'_, Engine>, muted: bool) -> ApiResult<()> {
     Ok(engine.set_self_mute(muted)?)
 }
 
 /// Deafening also mutes; undeafening restores the previous mute state.
 #[tauri::command]
-#[specta::specta]
 pub fn set_self_deaf(engine: State<'_, Engine>, deafened: bool) -> ApiResult<()> {
     Ok(engine.set_self_deaf(deafened)?)
 }

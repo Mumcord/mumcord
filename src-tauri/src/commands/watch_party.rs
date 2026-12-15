@@ -169,7 +169,6 @@ impl From<mumcord_engine::WatchPartyView> for WatchParty {
 
 /// Starts a party for the YouTube video and invites the Mumcord users in the user's channel.
 #[tauri::command]
-#[specta::specta]
 pub fn watch_party_start(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -182,7 +181,6 @@ pub fn watch_party_start(
 
 /// Joins the party the user was invited to; its position is the current one.
 #[tauri::command]
-#[specta::specta]
 pub fn watch_party_join(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<WatchParty> {
     Ok(engine
         .watch_party_join(to_engine_server_id(server_id))?
@@ -191,7 +189,6 @@ pub fn watch_party_join(engine: State<'_, Engine>, server_id: ServerId) -> ApiRe
 
 /// Sends a playback command to everyone in the party.
 #[tauri::command]
-#[specta::specta]
 pub fn watch_party_command(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -202,7 +199,6 @@ pub fn watch_party_command(
 
 /// Where the user's player is, for the sync list (issue #163): remembered and told to the others.
 #[tauri::command]
-#[specta::specta]
 pub fn watch_party_report(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -220,14 +216,12 @@ pub fn watch_party_report(
 
 /// Leaves the party (also happens when leaving the channel).
 #[tauri::command]
-#[specta::specta]
 pub fn watch_party_leave(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<()> {
     Ok(engine.watch_party_leave(to_engine_server_id(server_id))?)
 }
 
 /// The party in the user's channel, if any (for a view opened after the last event).
 #[tauri::command]
-#[specta::specta]
 pub fn watch_party_get(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -239,7 +233,6 @@ pub fn watch_party_get(
 
 /// Adds a YouTube video to the end of the party's playlist; returns the entry id.
 #[tauri::command]
-#[specta::specta]
 pub fn watch_party_add(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -250,7 +243,6 @@ pub fn watch_party_add(
 
 /// Removes an entry from the party's playlist.
 #[tauri::command]
-#[specta::specta]
 pub fn watch_party_remove(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -261,7 +253,6 @@ pub fn watch_party_remove(
 
 /// Moves an entry of the party's playlist to `index` (0 plays next).
 #[tauri::command]
-#[specta::specta]
 pub fn watch_party_move(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -275,7 +266,6 @@ pub fn watch_party_move(
 /// Goes on from entry `from` to the next playlist entry for everyone: at the end of a video,
 /// or at once with `skip`.
 #[tauri::command]
-#[specta::specta]
 pub fn watch_party_next(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -287,7 +277,6 @@ pub fn watch_party_next(
 
 /// Goes back to the video that played before the current one for everyone (issue #163).
 #[tauri::command]
-#[specta::specta]
 pub fn watch_party_previous(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<()> {
     Ok(engine.watch_party_previous(to_engine_server_id(server_id))?)
 }
@@ -295,7 +284,6 @@ pub fn watch_party_previous(engine: State<'_, Engine>, server_id: ServerId) -> A
 /// URL of the loopback page that hosts the party's YouTube player (FR-2.41a); starts its server
 /// on first use. It stops by itself once the user is in no party and no chat embed plays.
 #[tauri::command]
-#[specta::specta]
 pub async fn watch_party_player_url(player: State<'_, PlayerServer>) -> ApiResult<String> {
     player
         .party_url()

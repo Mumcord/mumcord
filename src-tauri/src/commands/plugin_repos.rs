@@ -212,7 +212,6 @@ fn now_millis() -> i64 {
 
 /// Every added repository, oldest first.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_repos_list(engine: State<'_, Engine>) -> ApiResult<Vec<RepositoryView>> {
     let sources = installed_per_repository(&engine)?;
     let repositories = {
@@ -234,7 +233,6 @@ pub async fn plugin_repos_list(engine: State<'_, Engine>) -> ApiResult<Vec<Repos
 /// Fetches a repository for the Add dialog without adding it. With an "Expected key" the
 /// repository must be signed with exactly that key.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_repo_preview(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -249,7 +247,6 @@ pub async fn plugin_repo_preview(
 /// Adds the repository and pins the key it is signed with (trust on first use). The repository
 /// is fetched again, so what is pinned is what was verified just now.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_repo_add(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -296,7 +293,6 @@ pub async fn plugin_repo_add(
 /// Switches a repository on or off. Off turns its plugins off too (FR-6.75). Switching on a
 /// repository that was paused for a key change goes through `plugin_repo_accept_key`.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_repo_set_enabled(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -326,7 +322,6 @@ pub async fn plugin_repo_set_enabled(
 /// Removes a repository. Its plugins are turned off and stay installed, so the user can still
 /// export or delete their data; they get no updates any more.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_repo_remove(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -349,7 +344,6 @@ pub async fn plugin_repo_remove(
 
 /// Looks at the key a paused repository signs with now (key-change dialog, FR-6.75).
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_repo_review_key(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -391,7 +385,6 @@ pub async fn plugin_repo_review_key(
 /// The user trusts the new key: pins it and switches the repository back on. The key is read
 /// again from the repository, not taken from the UI.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_repo_accept_key(
     app: AppHandle,
     engine: State<'_, Engine>,

@@ -120,21 +120,18 @@ pub fn to_api_accepted(list: Vec<StoredAcceptedConversation>) -> Vec<AcceptedCon
 
 /// Held and sent requests of a connected server.
 #[tauri::command]
-#[specta::specta]
 pub fn pm_requests(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<PmRequests> {
     Ok(engine.pm_requests(to_engine_server_id(server_id)).into())
 }
 
 /// Accepts a request: held messages are shown and the sender may keep messaging.
 #[tauri::command]
-#[specta::specta]
 pub fn pm_request_accept(engine: State<'_, Engine>, server_id: ServerId, id: u32) -> ApiResult<()> {
     Ok(engine.pm_request_accept(to_engine_server_id(server_id), id.into())?)
 }
 
 /// Declines a request silently.
 #[tauri::command]
-#[specta::specta]
 pub fn pm_request_decline(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -145,7 +142,6 @@ pub fn pm_request_decline(
 
 /// Sends a chat request with an optional note to another Mumcord user.
 #[tauri::command]
-#[specta::specta]
 pub fn chat_request_send(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -157,14 +153,12 @@ pub fn chat_request_send(
 
 /// Accepted conversations of every own identity, by name.
 #[tauri::command]
-#[specta::specta]
 pub fn accepted_conversations(engine: State<'_, Engine>) -> ApiResult<Vec<AcceptedConversation>> {
     Ok(to_api_accepted(engine.accepted_conversations()?))
 }
 
 /// Revokes an accepted conversation of one own identity.
 #[tauri::command]
-#[specta::specta]
 pub fn accepted_conversation_revoke(
     engine: State<'_, Engine>,
     own_cert_hash: String,

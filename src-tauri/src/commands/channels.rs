@@ -200,7 +200,6 @@ impl From<ChannelView> for ChannelInfo {
 
 /// Enters the channel's voice; fails with `permissionDenied` if not permitted.
 #[tauri::command]
-#[specta::specta]
 pub fn channel_join(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -212,7 +211,6 @@ pub fn channel_join(
 /// Stops voice on the voice server but keeps every connection: the server turns read-only
 /// (self-deafened) and no server has voice until the next explicit join.
 #[tauri::command]
-#[specta::specta]
 pub fn voice_leave(engine: State<'_, Engine>) -> ApiResult<()> {
     engine.leave_voice();
     Ok(())
@@ -221,7 +219,6 @@ pub fn voice_leave(engine: State<'_, Engine>) -> ApiResult<()> {
 /// Retries a refused join with a channel password, which is stored for the server; the
 /// outcome arrives as `channelPasswordPrompt` (FR-2.78).
 #[tauri::command]
-#[specta::specta]
 pub async fn channel_join_with_password(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -236,7 +233,6 @@ pub async fn channel_join_with_password(
 /// The stored channel passwords of a server, in order, with the channels they were entered
 /// for; the passwords themselves are never handed out.
 #[tauri::command]
-#[specta::specta]
 pub async fn channel_passwords(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -251,7 +247,6 @@ pub async fn channel_passwords(
 
 /// Names a stored channel password by its position; an empty label goes back to the default.
 #[tauri::command]
-#[specta::specta]
 pub async fn channel_password_rename(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -265,7 +260,6 @@ pub async fn channel_password_rename(
 
 /// Removes stored channel passwords by their position in the list.
 #[tauri::command]
-#[specta::specta]
 pub async fn channel_passwords_remove(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -279,7 +273,6 @@ pub async fn channel_passwords_remove(
 /// Whether an access token is already stored for the server (issue #870); the stored tokens
 /// themselves are never handed out.
 #[tauri::command]
-#[specta::specta]
 pub async fn access_token_known(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -293,7 +286,6 @@ pub async fn access_token_known(
 /// Adds an access token to the server, with an optional local-only label; a connected server
 /// gets it at once (issue #870).
 #[tauri::command]
-#[specta::specta]
 pub async fn access_token_add(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -308,7 +300,6 @@ pub async fn access_token_add(
 /// Fetches a description the server announced only by its hash (FR-1.48b). The text arrives
 /// as `ChannelUpserted`; repeated calls for the same description send nothing.
 #[tauri::command]
-#[specta::specta]
 pub fn channel_description_request(
     engine: State<'_, Engine>,
     server_id: ServerId,

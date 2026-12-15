@@ -411,7 +411,6 @@ impl From<ScreenShareView> for ScreenShare {
 /// Starts sharing in the user's voice channel, optionally with sound. Closing the system
 /// picker ends the call quietly without a share.
 #[tauri::command]
-#[specta::specta]
 pub async fn screen_share_start(
     engine: State<'_, Engine>,
     window: tauri::WebviewWindow,
@@ -443,14 +442,12 @@ pub async fn screen_share_start(
 
 /// Stops the own share.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_stop(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<()> {
     Ok(engine.screen_share_stop(to_engine_server_id(server_id))?)
 }
 
 /// Pauses or resumes the own share.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_set_paused(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -461,7 +458,6 @@ pub fn screen_share_set_paused(
 
 /// Turns the own share's sound on or off.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_set_sound(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -474,7 +470,6 @@ pub fn screen_share_set_sound(
 /// dialog and Settings can show the Sound switch off and disabled with the matching note;
 /// `null` where sound can be shared.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_sound_support(engine: State<'_, Engine>) -> Option<SoundUnavailableReason> {
     #[cfg(target_os = "freebsd")]
     {
@@ -492,7 +487,6 @@ pub fn screen_share_sound_support(engine: State<'_, Engine>) -> Option<SoundUnav
 /// pick (`soundChoice` is set). Call it again to refresh the open list; empty where the
 /// system has no per-app choice.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_sound_apps(engine: State<'_, Engine>) -> ApiResult<Vec<SoundApp>> {
     Ok(engine
         .screen_share_sound_apps()?
@@ -505,7 +499,6 @@ pub fn screen_share_sound_apps(engine: State<'_, Engine>) -> ApiResult<Vec<Sound
 /// Cancel) keeps the share silent. Errors: `notFound` when the app stopped playing (keep the
 /// dialog open and refresh the list), `invalidInput` when nothing is asked.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_choose_sound(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -516,7 +509,6 @@ pub fn screen_share_choose_sound(
 
 /// Level of watched shares' sound, 0.0–1.0, while people talk (auto-ducking, FR-2.76).
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_set_sound_level(engine: State<'_, Engine>, level: f32) -> ApiResult<()> {
     engine.screen_share_set_sound_level(level);
     Ok(())
@@ -526,7 +518,6 @@ pub fn screen_share_set_sound_level(engine: State<'_, Engine>, level: f32) -> Ap
 /// in `screen_frames`). Errors: `shareFull` when 8 people already watch, `directUnavailable`
 /// (reason in `message`) when no direct connection can be made.
 #[tauri::command]
-#[specta::specta]
 pub async fn screen_share_watch(
     engine: State<'_, Engine>,
     screen_frames: State<'_, Arc<ScreenFrames>>,
@@ -547,7 +538,6 @@ pub async fn screen_share_watch(
 
 /// Stops watching a person's share.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_unwatch(
     engine: State<'_, Engine>,
     screen_frames: State<'_, Arc<ScreenFrames>>,
@@ -566,7 +556,6 @@ pub fn screen_share_unwatch(
 /// still connecting the first frame is a keyframe anyway. Only one window gets the frames at a
 /// time.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_frames_attach(
     engine: State<'_, Engine>,
     screen_frames: State<'_, Arc<ScreenFrames>>,
@@ -594,7 +583,6 @@ impl From<VideoCodec> for Codec {
 /// Decodes a watched share's frames of `codecs` in Rust and sends RGBA pictures instead, for the
 /// codecs the webview's WebCodecs cannot decode (FR-7.59). Replaces the earlier list.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_set_decode_codecs(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -609,7 +597,6 @@ pub fn screen_share_set_decode_codecs(
 /// watched share, by dropping temporal layers; `null` is Auto. Through the relay broadcast the
 /// relay drops the layers too (FR-7.45).
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_set_viewer_fps(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -620,7 +607,6 @@ pub fn screen_share_set_viewer_fps(
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_request_keyframe(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -631,7 +617,6 @@ pub fn screen_share_request_keyframe(
 
 /// The shares in the user's channel (for a view opened after the last event).
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_list(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -655,7 +640,6 @@ pub struct ShareStartBlock {
 /// What blocks starting a share on the server right now; `null` when sharing is possible. The
 /// settings and the relay change without an event, so the UI asks again before starting.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_block(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -673,7 +657,6 @@ pub fn screen_share_block(
 
 /// The picture the sharer's bar shows: the last keyframe the encoder took (issue #163).
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_thumbnail(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -689,7 +672,6 @@ pub fn screen_share_thumbnail(
 
 /// How the own share is sent right now, for the sharer's bar and the viewers popover (issue #163).
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_quality(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -733,7 +715,6 @@ pub fn screen_share_quality(
 /// What the user's own watch of `session`'s share looks like (issue #163); the picture figures are
 /// counted in the UI from the frames. `None` while not watching.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_watch_stats(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -984,7 +965,6 @@ impl From<QualityChoice> for QualityPrefs {
 /// Changes the own share's resolution and frame rate ceiling, "Optimize for" and upload limit
 /// while it runs (Quality menu, FR-7.39); applies within a frame or two.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_set_quality(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -995,7 +975,6 @@ pub fn screen_share_set_quality(
 
 /// Releases a raw-frame credit after the webview has consumed the picture.
 #[tauri::command]
-#[specta::specta]
 pub async fn screen_frame_ack(
     screen_frames: State<'_, Arc<ScreenFrames>>,
     camera_frames: State<'_, super::camera::CameraFrames>,
@@ -1029,7 +1008,6 @@ pub async fn screen_frame_ack(
 
 /// "Undo" on "Switched to VP9 to reduce load" (FR-7.57). Errors when no Undo is offered.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_undo_encoder_switch(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -1039,7 +1017,6 @@ pub fn screen_share_undo_encoder_switch(
 
 /// What Settings → Screen sharing shows about the encoders (FR-7.60).
 #[tauri::command]
-#[specta::specta]
 pub fn screen_encoder_status(engine: State<'_, Engine>) -> EncoderStatus {
     engine.screen_encoder_status().into()
 }
@@ -1047,7 +1024,6 @@ pub fn screen_encoder_status(engine: State<'_, Engine>) -> EncoderStatus {
 /// "Check again": probes and self-tests from scratch in the background; the result comes as
 /// `screenEncoderStatusChanged`.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_encoder_check_again(engine: State<'_, Engine>) {
     engine.screen_encoder_check_again();
 }
@@ -1055,7 +1031,6 @@ pub fn screen_encoder_check_again(engine: State<'_, Engine>) {
 /// Runs the software AV1 self-test for the picks of the start dialog in the background
 /// (FR-7.56); the result comes as `screenEncoderStatusChanged`.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_encoder_prepare(engine: State<'_, Engine>, choice: QualityChoice) {
     engine.screen_encoder_prepare(choice.into());
 }
@@ -1329,7 +1304,6 @@ impl From<engine_share::SharePreview> for SharePreview {
 
 /// What a share started now with these picks would get (FR-7.36). Starts no self-test.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_preview(
     engine: State<'_, Engine>,
     server_id: ServerId,

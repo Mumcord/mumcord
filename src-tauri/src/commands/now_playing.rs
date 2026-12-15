@@ -63,7 +63,6 @@ impl From<mumcord_engine::NowPlayingView> for NowPlaying {
 
 /// Platform support and the own shared track (for the settings).
 #[tauri::command]
-#[specta::specta]
 pub fn now_playing_status(engine: State<'_, Engine>) -> ApiResult<NowPlayingStatus> {
     Ok(NowPlayingStatus {
         supported: crate::now_playing::supported(),
@@ -74,7 +73,6 @@ pub fn now_playing_status(engine: State<'_, Engine>) -> ApiResult<NowPlayingStat
 /// Cover of a person's track on the server (or the own one) as a small `data:` URL, fetched and re-encoded
 /// by the engine; `null` when link previews are off (nothing is fetched then) or there is none.
 #[tauri::command]
-#[specta::specta]
 pub async fn now_playing_cover(
     engine: State<'_, Engine>,
     server_id: ServerId,

@@ -107,7 +107,6 @@ pub struct LinuxDistro {
 /// Asks where to save the diagnostic file (no chat contents, passwords, certificates or
 /// personal data) and writes it there. Returns false when the user cancelled the save dialog.
 #[tauri::command]
-#[specta::specta]
 pub async fn diagnostics_save(window: WebviewWindow, dialog: SaveDialog) -> ApiResult<bool> {
     let Some(path) = pick_save_path(&window, dialog).await? else {
         return Ok(false);
@@ -123,7 +122,6 @@ pub async fn diagnostics_save(window: WebviewWindow, dialog: SaveDialog) -> ApiR
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn app_info() -> ApiResult<AppInfo> {
     Ok(AppInfo {
         version: crate::version::DISPLAY.to_owned(),

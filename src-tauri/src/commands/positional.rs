@@ -63,7 +63,6 @@ impl From<mumcord_engine::PositionalStatus> for PositionalStatus {
 
 /// The current positional audio status.
 #[tauri::command]
-#[specta::specta]
 pub fn positional_status(engine: State<'_, Engine>) -> ApiResult<PositionalStatus> {
     Ok(engine.positional_status().into())
 }
@@ -226,14 +225,12 @@ impl From<mumcord_engine::positional::viewer::ViewerSnapshot> for PositionalView
 /// Opens the positional audio viewer: returns its snapshot, then `positionalViewerUpdated`
 /// follows until `positional_viewer_close`.
 #[tauri::command]
-#[specta::specta]
 pub fn positional_viewer_open(engine: State<'_, Engine>) -> ApiResult<PositionalViewer> {
     Ok(engine.positional_viewer_open().into())
 }
 
 /// Closes the positional audio viewer: no more updates are computed or sent.
 #[tauri::command]
-#[specta::specta]
 pub fn positional_viewer_close(engine: State<'_, Engine>) -> ApiResult<()> {
     engine.positional_viewer_close();
     Ok(())
@@ -502,7 +499,6 @@ async fn overview(engine: &Engine, manager: &GamePluginManager) -> ApiResult<Gam
 /// The official Mumble game plugins found in Mumcord's and Mumble's plugin folders. Files are
 /// only read, never loaded (FR-19.81).
 #[tauri::command]
-#[specta::specta]
 pub async fn game_plugins_list(engine: State<'_, Engine>) -> ApiResult<GamePlugins> {
     overview(&engine, &manager(&engine)?).await
 }
@@ -511,7 +507,6 @@ pub async fn game_plugins_list(engine: State<'_, Engine>) -> ApiResult<GamePlugi
 /// on a plugin whose file is not approved fails with `invalidInput`: ask
 /// `game_plugin_consent` first.
 #[tauri::command]
-#[specta::specta]
 pub async fn game_plugin_set_enabled(
     engine: State<'_, Engine>,
     id: String,
@@ -540,7 +535,6 @@ async fn switch(
 
 /// Reads the file of a Game plugin for the consent dialog (FR-19.88). Nothing of it runs.
 #[tauri::command]
-#[specta::specta]
 pub async fn game_plugin_consent(
     engine: State<'_, Engine>,
     id: String,
@@ -551,7 +545,6 @@ pub async fn game_plugin_consent(
 /// The user confirmed the file in the consent dialog: approves its fingerprint and turns the
 /// plugin on. Returns the updated list.
 #[tauri::command]
-#[specta::specta]
 pub async fn game_plugin_approve(
     engine: State<'_, Engine>,
     token: String,
@@ -564,7 +557,6 @@ pub async fn game_plugin_approve(
 
 /// The user closed the consent dialog without confirming.
 #[tauri::command]
-#[specta::specta]
 pub fn game_plugin_consent_cancel(engine: State<'_, Engine>, token: String) -> ApiResult<()> {
     manager(&engine)?.cancel(&token);
     Ok(())
@@ -572,7 +564,6 @@ pub fn game_plugin_consent_cancel(engine: State<'_, Engine>, token: String) -> A
 
 /// Closes the one-time information line for good (FR-19.103).
 #[tauri::command]
-#[specta::specta]
 pub async fn game_plugins_notice_dismiss(engine: State<'_, Engine>) -> ApiResult<()> {
     let mut stored = engine.settings()?;
     stored.game_plugins_notice_seen = true;

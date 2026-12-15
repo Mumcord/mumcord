@@ -242,10 +242,12 @@ regex-syntax = "0.8"
 unicode-segmentation = "1.13"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
 
-# In-game overlay (FR-1.46b): glyph rasterizing in the game-side renderer, Vulkan bindings for
-# the Linux layer (no loader linking: the layer gets every function from the next layer).
-ab_glyph = "0.2"
+# In-game overlay (FR-1.46b): glyph outlines and rasterizing in the game-side renderer, Vulkan
+# bindings for the Linux layer (no loader linking: the layer gets every function from the next
+# layer).
+ab_glyph_rasterizer = "0.1"
 ash = { version = "0.38", default-features = false, features = ["std"] }
+skrifa = { version = "0.50", default-features = false, features = ["std"] }
 
 # Positional audio / plugin host
 libloading = "0.9"
@@ -311,9 +313,9 @@ rfd = { version = "0.18", default-features = false, features = ["gtk3", "common-
 tauri-plugin-opener = "2.7"
 tauri-plugin-clipboard-manager = "2.5"
 tauri-plugin-updater = { version = "2.10", default-features = false, features = ["rustls-tls", "zip"] }
-tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
-specta = { version = "=2.0.0-rc.28", features = ["derive"] }
-specta-typescript = "0.0.15"
+tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
+specta = { version = "=2.0.0-rc.29", features = ["derive"] }
+specta-typescript = "0.0.16"
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "warn"

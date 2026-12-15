@@ -213,7 +213,6 @@ pub struct HotkeyPressed {
 /// Checks a captured key for `slot`: returns it in the stored form and what already uses it.
 /// `invalidInput` for keys that cannot be a global shortcut (modifiers only, mouse buttons).
 #[tauri::command]
-#[specta::specta]
 pub fn hotkey_check(
     engine: State<'_, Engine>,
     key: String,
@@ -247,7 +246,6 @@ pub fn hotkey_check(
 
 /// How hotkeys work in this session and which of them could not be registered.
 #[tauri::command]
-#[specta::specta]
 pub async fn hotkeys_status(engine: State<'_, Engine>) -> ApiResult<HotkeysStatus> {
     let hotkeys = engine.settings()?.hotkeys;
     let mode = match current_backend() {

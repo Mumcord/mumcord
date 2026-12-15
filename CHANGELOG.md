@@ -14,6 +14,11 @@
 - Turning a plugin on again right after Mumcord turned it off because it kept crashing now really starts it (#1061). Before, switching it on at that very moment looked successful, but the plugin stayed off until you switched it on a second time.
 - The audio rating in the connection details no longer shows Fair or Poor with "high CPU load" while your computer is idle (#1070). Microphones on Linux sound servers that deliver audio in larger blocks were counted as running late all the time, and a single slow moment kept the rating at Fair for two minutes. Now only repeated delays lower the rating, the text says what was measured ("Your audio processing sometimes runs late") and the details name the likely causes. For the first minute after voice starts the rating shows "Measuring…", and hiccups while the devices open no longer count. Noise suppression is also warmed up before it is used, so its first moments are less likely to run late.
 
+### Security
+
+- The app no longer uses `paste` 1.0.15, which is no longer maintained (RUSTSEC-2024-0436) (#1075). It came in through `specta` and `tauri-specta`, the tools that create the connection between the app window and the Rust core; they are updated to 2.0.0-rc.29 and 2.0.0-rc.30 and no longer need it. The tray icon library `ksni` 0.3.9 already uses the maintained `pastey` instead. No security problem is known in `paste`, and it only ran while building Mumcord, so users were not affected.
+- The in-game overlay no longer uses `ttf-parser` 0.25.1 and `owned_ttf_parser` 0.25.3, which are no longer maintained (RUSTSEC-2026-0192) (#1076). The overlay now reads its font with `skrifa` 0.50 (Google Fonts) instead of `ab_glyph`; the text looks exactly as before. No security problem is known in `ttf-parser`, and it only read the font bundled with Mumcord, so users were not affected.
+
 ## [0.13.0] - 2026-12-14
 
 ### Fixed

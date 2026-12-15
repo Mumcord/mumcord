@@ -54,7 +54,6 @@ impl From<mumcord_engine::NowGamingView> for NowGaming {
 
 /// Platform support and the own shared game (for the settings).
 #[tauri::command]
-#[specta::specta]
 pub fn now_gaming_status(engine: State<'_, Engine>) -> ApiResult<NowGamingStatus> {
     Ok(NowGamingStatus {
         supported: crate::now_gaming::SUPPORTED,
@@ -66,7 +65,6 @@ pub fn now_gaming_status(engine: State<'_, Engine>) -> ApiResult<NowGamingStatus
 /// and re-encoded by the engine; `null` when link previews are off (nothing is fetched then)
 /// or there is none.
 #[tauri::command]
-#[specta::specta]
 pub async fn now_gaming_icon(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -81,7 +79,6 @@ pub async fn now_gaming_icon(
 /// engine validated are opened; ask the user to confirm first. `NotFound` when the person
 /// shares no join target (any more).
 #[tauri::command]
-#[specta::specta]
 pub fn now_gaming_join(
     engine: State<'_, Engine>,
     server_id: ServerId,

@@ -10,7 +10,6 @@ use crate::aux_window::CHANGELOG;
 
 /// Opens the "What's new" window, or brings it to the front if it is already open.
 #[tauri::command]
-#[specta::specta]
 pub async fn changelog_open(app: AppHandle) -> ApiResult<()> {
     // Async: creating a window from a synchronous command deadlocks on Windows.
     crate::aux_window::open(&app, &CHANGELOG).map_err(|e| {
@@ -24,7 +23,6 @@ pub async fn changelog_open(app: AppHandle) -> ApiResult<()> {
 
 /// Closes the "What's new" window (Ctrl+W or its Close button).
 #[tauri::command]
-#[specta::specta]
 pub fn changelog_close(app: AppHandle) -> ApiResult<()> {
     crate::aux_window::close(&app, &CHANGELOG);
     Ok(())
@@ -32,7 +30,6 @@ pub fn changelog_close(app: AppHandle) -> ApiResult<()> {
 
 /// Remembers that this version's "What's new" was shown or skipped, so it opens only once.
 #[tauri::command]
-#[specta::specta]
 pub async fn whats_new_mark_seen(engine: State<'_, Engine>) -> ApiResult<()> {
     let mut settings = engine.settings()?;
     settings.whats_new_seen = Some(crate::version::DISPLAY.to_owned());

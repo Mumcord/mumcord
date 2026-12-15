@@ -212,7 +212,6 @@ async fn identity_for(
 
 /// "Not now": the suggestion stays hidden until the server's list changes or 30 days pass.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_suggestion_not_now(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -230,7 +229,6 @@ pub async fn plugin_suggestion_not_now(
 
 /// "Don't ask again for this server".
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_suggestions_dismiss_server(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -248,7 +246,6 @@ pub async fn plugin_suggestions_dismiss_server(
 /// The user installed a plugin from a suggestion: remember it, so the suggestion does not come
 /// back if the plugin is removed before the server's next announcement (AC-6.26).
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_suggestion_installed(
     app: AppHandle,
     engine: State<'_, Engine>,
