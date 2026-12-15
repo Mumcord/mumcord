@@ -113,7 +113,7 @@ Location: **Settings → Voice**, group "Processing", directly below the "Echo c
 │  [x] Echo cancellation                                             │
 │      Stops others from hearing themselves when you use speakers.   │
 │                                                                    │
-│      [ ] Also remove other apps' sound                    [Beta]   │
+│      [ ] Also remove other apps' sound                            │
 │          Keeps music, videos and games that play through your      │
 │          speakers out of your microphone. Mumcord listens to       │
 │          your computer's sound only to subtract it. It is never    │
@@ -142,7 +142,7 @@ States of the switch (the row is always shown on desktop, never hidden, so users
 
 Further rules:
 
-- The "Beta" badge reuses the existing badge of the noise suppression choices (`voice.noiseChoiceBeta`). It is removed when the option becomes default (Q1).
+- The option shipped with a "Beta" badge, shared with the "Advanced (AI)" noise suppression choice. Both left Beta in 0.14.0 (#1069), and the shared `voice.noiseChoiceBeta` text was removed.
 - macOS only, first time the switch is turned on: before the system prompt, a short in-app explanation ("macOS will now ask whether Mumcord may record system audio. Mumcord uses it only to remove that sound from your microphone.") with "Continue" and "Cancel". Cancel leaves the switch off.
 - Settings search finds the row via "echo", "music", "speakers", "other apps", "system sound", "loopback" (entries in `ui/src/features/settings/settingsIndex.ts`, next to the existing echo cancellation entry at `:186-187`).
 - No hotkey, tray or overlay changes. No toast when the state changes; the status line is the only place.
@@ -289,7 +289,7 @@ The E2E container already runs PipeWire with a null output `e2e-sink`, or PulseA
 - **AC-20.12 (no PipeWire).** PulseAudio-only variant: the switch is disabled with "Needs PipeWire…"; the stored value is unchanged once PipeWire is back (model: `e2e/specs/media/share-sound-nopipewire.e2e.ts`).
 - **AC-20.13 (no sound server at all).** Variant `none`: the app starts and connects normally, the switch is disabled with its reason, exactly one log line is written, nothing crashes.
 - **AC-20.14 (dependencies of the switch).** Echo cancellation off → the row is disabled with "Needs echo cancellation." and keeps its value; low-latency mode on → disabled with its reason; both back → the row works again.
-- **AC-20.15 (settings).** The row is off by default, sits directly below "Echo cancellation", carries the Beta badge, and is found by settings search for "music" and "speakers". Keyboard only: it can be reached and toggled; the status line is announced.
+- **AC-20.15 (settings).** The row is off by default, sits directly below "Echo cancellation", carried the Beta badge until 0.14.0 (#1069), and is found by settings search for "music" and "speakers". Keyboard only: it can be reached and toggled; the status line is announced.
 - **AC-20.16 (failure is silent).** The capture is killed while connected (test hook) → status "Not working right now…", one log line with a reason code and no personal data, no dialog; voice continues; the status returns to "Active" after the capture comes back.
 - **AC-20.17 (privacy).** Log files of the E2E run contain no device or application names from this feature; no file with captured sound is written.
 - **AC-20.18 (screenshots).** Dark and light screenshots of "off", "active" and one "disabled with reason" state are committed to `docs/images/screenshots/`.

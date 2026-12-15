@@ -277,7 +277,6 @@
       "standard": "AI-filter til hverdagsstøj som tastaturer og blæsere. Lavt CPU-forbrug.",
       "advanced": "Nyere AI-model, der også fjerner skiftende støj. Cirka tre gange så meget CPU som Standard og 10 ms mere forsinkelse."
     },
-    "noiseChoiceBeta": "Beta",
     "noiseChoiceTipLabel": "Om {{choice}}",
     "detectorHint": "Stemmeaktivering opdager tale med RNNoise-modellen; den ændrer ikke din lyd.",
     "echoCancellation": "Ekkoannullering",

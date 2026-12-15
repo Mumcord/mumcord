@@ -1,5 +1,5 @@
 // Noise suppression (FR-3.65, AC-3.56, PR #126): Settings → Voice offers Light, Standard, Advanced
-// (AI) with a Beta badge and Off, every backend has to lower noise while keeping the voice, and the
+// (AI) and Off (no Beta badge since #1069), every backend has to lower noise while keeping the voice, and the
 // choice changes while the microphone runs. The client reads the test clip as its microphone through
 // the file audio backend, so the bot records what the app sends.
 // Voice activation is put on the manual threshold with the slider at its minimum and the automatic
@@ -262,11 +262,11 @@ describe("noise suppression backends", () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  it("offers Light, Standard, Advanced (AI) with a Beta badge and Off, Standard selected", async () => {
+  it("offers Light, Standard, Advanced (AI) and Off without a Beta badge, Standard selected", async () => {
     await openVoiceSettings();
     expect(await choiceValue()).toBe(STANDARD);
     const labels = await (await $$(`${NOISE_GROUP}//label`)).map((label) => label.getText());
-    expect(labels.map((label) => label.replace(/\s+/g, " ").trim())).toEqual([LIGHT, STANDARD, `${ADVANCED} Beta`, "Off"]);
+    expect(labels.map((label) => label.replace(/\s+/g, " ").trim())).toEqual([LIGHT, STANDARD, ADVANCED, "Off"]);
   });
 
   it("sends the audio unchanged while suppression is off", async () => {

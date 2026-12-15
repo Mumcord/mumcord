@@ -277,7 +277,6 @@
       "standard": "MI-szűrő hétköznapi zajhoz, például billentyűzethez és ventilátorhoz. Kis processzorterhelés.",
       "advanced": "Újabb MI-modell, amely a változó zajt is eltávolítja. Körülbelül háromszor akkora processzorterhelés, mint a Normál, és 10 ms-mal több késleltetés."
     },
-    "noiseChoiceBeta": "Beta",
     "noiseChoiceTipLabel": "Erről: {{choice}}",
     "detectorHint": "A hangaktiválás az RNNoise modellel ismeri fel a beszédet; nem módosítja a hangot.",
     "echoCancellation": "Visszhangszűrés",

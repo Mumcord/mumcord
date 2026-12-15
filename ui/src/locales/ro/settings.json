@@ -281,7 +281,6 @@
       "standard": "Filtru AI pentru zgomotul de zi cu zi, cum ar fi tastaturile și ventilatoarele. Utilizare redusă a procesorului.",
       "advanced": "Model AI mai nou care elimină și zgomotul variabil. Folosește de circa trei ori mai mult procesor decât Standard și adaugă 10 ms întârziere."
     },
-    "noiseChoiceBeta": "Beta",
     "noiseChoiceTipLabel": "Despre {{choice}}",
     "detectorHint": "Activarea vocală detectează vorbirea cu modelul RNNoise; nu îți schimbă sunetul.",
     "echoCancellation": "Anularea ecoului",

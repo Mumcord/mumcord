@@ -277,7 +277,6 @@
       "standard": "Gervigreindarsía fyrir hversdagsleg hljóð eins og lyklaborð og viftur. Lítið álag á örgjörva.",
       "advanced": "Nýrra gervigreindarlíkan sem fjarlægir líka breytilegt suð. Um þrefalt álag Staðlaðs á örgjörva og 10 ms meiri töf."
     },
-    "noiseChoiceBeta": "Beta",
     "noiseChoiceTipLabel": "Um {{choice}}",
     "detectorHint": "Raddvirkjun greinir tal með RNNoise-líkaninu; hún breytir ekki hljóðinu þínu.",
     "echoCancellation": "Bergmálsdeyfing",

@@ -281,7 +281,6 @@
       "standard": "MI filtrs ikdienas troksnim, piemēram, tastatūrām un ventilatoriem. Neliela procesora slodze.",
       "advanced": "Jaunāks MI modelis, kas noņem arī mainīgu troksni. Aptuveni trīs reizes lielāka procesora slodze nekā Standarta režīmam un par 10 ms lielāka aizkave."
     },
-    "noiseChoiceBeta": "Beta",
     "noiseChoiceTipLabel": "Par {{choice}}",
     "detectorHint": "Balss aktivizācija atpazīst runu ar RNNoise modeli; tā nemaina tavu audio.",
     "echoCancellation": "Atbalss slāpēšana",

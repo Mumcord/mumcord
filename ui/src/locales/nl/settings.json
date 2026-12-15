@@ -277,7 +277,6 @@
       "standard": "AI-filter voor alledaags geluid zoals toetsenborden en ventilatoren. Laag CPU-gebruik.",
       "advanced": "Nieuwer AI-model dat ook wisselend geluid verwijdert. Ongeveer drie keer de CPU van Standaard en 10 ms meer vertraging."
     },
-    "noiseChoiceBeta": "Beta",
     "noiseChoiceTipLabel": "Over {{choice}}",
     "detectorHint": "Spraakactivering herkent spraak met het RNNoise-model; het verandert je audio niet.",
     "echoCancellation": "Echo-onderdrukking",

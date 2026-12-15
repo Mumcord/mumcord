@@ -273,7 +273,6 @@
       "standard": "Hoch jaj chuS (leQ, SuS jan) teqmeH De'wI' yab ngIlwI'. De'wI' vum puS.",
       "advanced": "De'wI' yab chu' choHbogh chuS je teq. motlh De'wI' vum wej Dop, 'ej 10 ms mIm latlh."
     },
-    "noiseChoiceBeta": "Beta",
     "noiseChoiceTipLabel": "{{choice}} De'",
     "detectorHint": "RNNoise lo' ghogh vang, jatlh tu'meH; wablIj choHbe'.",
     "echoCancellation": "'eQo' Qaw'",

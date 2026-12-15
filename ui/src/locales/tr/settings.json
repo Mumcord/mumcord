@@ -277,7 +277,6 @@
       "standard": "Klavye ve fan gibi günlük gürültüler için yapay zekâ filtresi. Düşük CPU kullanımı.",
       "advanced": "Değişen gürültüleri de gideren daha yeni yapay zekâ modeli. Standart'ın yaklaşık üç katı CPU ve 10 ms daha fazla gecikme."
     },
-    "noiseChoiceBeta": "Beta",
     "noiseChoiceTipLabel": "Hakkında: {{choice}}",
     "detectorHint": "Ses etkinliği konuşmayı RNNoise modeliyle algılar; sesini değiştirmez.",
     "echoCancellation": "Yankı giderme",

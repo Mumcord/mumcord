@@ -289,7 +289,6 @@
       "standard": "Filtru AI għall-istorbju ta' kuljum bħal tastieri u fannijiet. Użu baxx tas-CPU.",
       "advanced": "Mudell AI aktar ġdid li jneħħi wkoll storbju li jinbidel. Madwar tliet darbiet is-CPU ta' Standard u 10 ms aktar dewmien."
     },
-    "noiseChoiceBeta": "Beta",
     "noiseChoiceTipLabel": "Dwar {{choice}}",
     "detectorHint": "L-attivazzjoni bil-vuċi tagħraf it-taħdit bil-mudell RNNoise; ma tbiddilx l-awdjo tiegħek.",
     "echoCancellation": "Tneħħija tal-eku",

@@ -273,7 +273,6 @@
       "standard": "キーボードやファンなど、日常的なノイズ向けのAIフィルターです。CPU使用率は低めです。",
       "advanced": "変化するノイズも除去する新しいAIモデルです。CPU使用率は標準の約3倍で、遅延が10 ms増えます。"
     },
-    "noiseChoiceBeta": "ベータ",
     "noiseChoiceTipLabel": "{{choice}}について",
     "detectorHint": "音声アクティベーションはRNNoiseモデルで発話を検出します。音声そのものは変更しません。",
     "echoCancellation": "エコーキャンセル",

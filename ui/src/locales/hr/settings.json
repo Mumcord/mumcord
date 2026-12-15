@@ -281,7 +281,6 @@
       "standard": "AI filtar za svakodnevnu buku poput tipkovnica i ventilatora. Malo opterećenje procesora.",
       "advanced": "Noviji AI model koji uklanja i promjenjivu buku. Troši oko tri puta više procesora od standardnog i dodaje 10 ms kašnjenja."
     },
-    "noiseChoiceBeta": "Beta",
     "noiseChoiceTipLabel": "O mogućnosti {{choice}}",
     "detectorHint": "Glasovna aktivacija prepoznaje govor modelom RNNoise; ne mijenja tvoj zvuk.",
     "echoCancellation": "Poništavanje jeke",

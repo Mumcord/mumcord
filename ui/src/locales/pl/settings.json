@@ -285,7 +285,6 @@
       "standard": "Filtr AI na codzienny hałas, np. klawiatury i wentylatory. Małe obciążenie procesora.",
       "advanced": "Nowszy model AI, który usuwa też zmienny hałas. Około trzy razy większe obciążenie procesora niż Standardowe i o 10 ms większe opóźnienie."
     },
-    "noiseChoiceBeta": "Beta",
     "noiseChoiceTipLabel": "Informacje: {{choice}}",
     "detectorHint": "Aktywacja głosem wykrywa mowę modelem RNNoise; nie zmienia twojego dźwięku.",
     "echoCancellation": "Usuwanie echa",

@@ -289,7 +289,6 @@
       "standard": "Scagaire IS do thorann laethúil mar mhéarchláir agus ghaothráin. Ualach LAP íseal.",
       "advanced": "Múnla IS níos nuaí a bhaineann torann athraitheach freisin. Thart ar trí oiread LAP an Chaighdeánaigh agus moill 10 ms níos mó."
     },
-    "noiseChoiceBeta": "Beta",
     "noiseChoiceTipLabel": "Faoi {{choice}}",
     "detectorHint": "Braitheann gníomhachtú gutha caint leis an múnla RNNoise; ní athraíonn sé d’fhuaim.",
     "echoCancellation": "Cealú macalla",
