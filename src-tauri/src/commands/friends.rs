@@ -89,3 +89,57 @@ pub fn friend_add(
 pub fn friend_remove(engine: State<'_, Engine>, cert_hash: String) -> ApiResult<()> {
     Ok(engine.friend_remove(&cert_hash)?)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::commands::types::ErrorCode;
+    use crate::test_support::TestApp;
+
+    #[test]
+    fn a_friend_shows_dates_and_where_they_are_online() {
+        let friends = to_api_friends(vec![
+            FriendView {
+                cert_hash: "aa".into(),
+                name: "Anna".into(),
+                added_at: 0,
+                last_seen_at: Some(1_000),
+                online: Some(FriendPresence {
+                    server_id: 7,
+                    session: 12,
+                    channel_id: 3,
+                }),
+            },
+            FriendView {
+                cert_hash: "bb".into(),
+                name: "Ben".into(),
+                added_at: 0,
+                last_seen_at: None,
+                online: None,
+            },
+        ]);
+        assert_eq!(friends[0].added_at, rfc3339(0));
+        assert_eq!(friends[0].last_seen_at, Some(rfc3339(1_000)));
+        assert_eq!(
+            friends[0].online,
+            Some(FriendOnline {
+                server_id: 7,
+                session: 12,
+                channel_id: 3,
+            })
+        );
+        assert_eq!(friends[1].name, "Ben");
+        assert_eq!(friends[1].last_seen_at, None);
+        assert_eq!(friends[1].online, None);
+    }
+
+    #[test]
+    fn friends_are_added_from_the_server_and_listed_offline() {
+        let t = TestApp::new();
+        assert!(friends_list(t.engine()).expect("list").is_empty());
+        let add = friend_add(t.engine(), 1, 5).expect_err("add without connection");
+        assert_eq!(add.code, ErrorCode::NotConnected);
+        friend_remove(t.engine(), "aa".into()).expect("removing an unknown friend");
+        assert!(friends_list(t.engine()).expect("list").is_empty());
+    }
+}
