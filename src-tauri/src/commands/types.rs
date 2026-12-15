@@ -210,3 +210,80 @@ impl From<Conversation> for ConversationRef {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_engine_error_keeps_its_code_and_message() {
+        use ErrorKind as K;
+        let cases = [
+            (K::NotConnected, ErrorCode::NotConnected),
+            (K::ServerUnreachable, ErrorCode::ServerUnreachable),
+            (K::LocalNetworkBlocked, ErrorCode::LocalNetworkBlocked),
+            (K::WrongPassword, ErrorCode::WrongPassword),
+            (K::NameInUse, ErrorCode::NameInUse),
+            (K::CertificateRejected, ErrorCode::CertificateRejected),
+            (K::CertificateChanged, ErrorCode::CertificateChanged),
+            (K::ServerTooOld, ErrorCode::ServerTooOld),
+            (K::NoNewConnections, ErrorCode::NoNewConnections),
+            (K::PermissionDenied, ErrorCode::PermissionDenied),
+            (K::ListenerLimitReached, ErrorCode::ListenerLimitReached),
+            (K::ServerLimitReached, ErrorCode::ServerLimitReached),
+            (K::MessageTooLarge, ErrorCode::MessageTooLarge),
+            (K::InvalidInput, ErrorCode::InvalidInput),
+            (K::DuplicateIdentity, ErrorCode::DuplicateIdentity),
+            (K::NotFound, ErrorCode::NotFound),
+            (K::ShareFull, ErrorCode::ShareFull),
+            (K::NeedsUpdate, ErrorCode::NeedsUpdate),
+            (K::DirectUnavailable, ErrorCode::DirectUnavailable),
+            (
+                K::SecureStorageUnavailable,
+                ErrorCode::SecureStorageUnavailable,
+            ),
+            (K::Io, ErrorCode::Io),
+            (K::Internal, ErrorCode::Internal),
+        ];
+        for (kind, code) in cases {
+            assert_eq!(
+                ApiError::from(EngineError::new(kind, "why")),
+                ApiError::new(code, "why")
+            );
+        }
+    }
+
+    #[test]
+    fn a_ban_is_a_refusal_with_the_reason() {
+        let error = ApiError::from(EngineError::new(ErrorKind::Banned, "spam"));
+        assert_eq!(
+            error,
+            ApiError::new(ErrorCode::PermissionDenied, "banned: spam")
+        );
+        assert_eq!(error.to_string(), "PermissionDenied: banned: spam");
+    }
+
+    #[test]
+    fn ids_out_of_range_are_clamped() {
+        assert_eq!(to_api_server_id(7), 7);
+        assert_eq!(to_api_server_id(i64::MAX), ServerId::MAX);
+        assert_eq!(to_engine_server_id(7), 7);
+        assert_eq!(to_api_identity_id(3), 3);
+        assert_eq!(to_api_identity_id(i64::MAX), u32::MAX);
+        assert_eq!(to_engine_identity_id(3), 3);
+    }
+
+    #[test]
+    fn conversations_round_trip_through_the_engine() {
+        for conversation in [
+            Conversation::Channel { channel_id: 4 },
+            Conversation::Private {
+                cert_hash: "aa".into(),
+            },
+            Conversation::PrivateSession { session: 9 },
+        ] {
+            let engine = ConversationRef::from(conversation.clone());
+            assert_eq!(Conversation::from(engine), conversation);
+        }
+    }
+}
