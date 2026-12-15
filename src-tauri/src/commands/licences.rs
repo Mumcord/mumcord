@@ -7,7 +7,7 @@ use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Runtime, State};
 use tauri_specta::Event;
 
 use super::types::{ApiError, ApiResult, ErrorCode};
@@ -71,13 +71,18 @@ pub fn window_look_share(
     shared: State<'_, SharedLook>,
     look: WindowLook,
 ) -> ApiResult<()> {
+    share_look(&app, &shared, look);
+    Ok(())
+}
+
+/// Keeps `look` for windows that open later and sends it to the open ones that follow it.
+fn share_look<R: Runtime>(app: &AppHandle<R>, shared: &SharedLook, look: WindowLook) {
     shared.set(look.clone());
     for spec in FOLLOW_LOOK {
-        if let Err(e) = (WindowLookChanged { look: look.clone() }).emit_to(&app, spec.label) {
+        if let Err(e) = (WindowLookChanged { look: look.clone() }).emit_to(app, spec.label) {
             tracing::warn!(error = %e, window = spec.label, "updating a window's look failed");
         }
     }
-    Ok(())
 }
 
 /// The look the main window shared last; `null` before it shared one.
@@ -90,8 +95,8 @@ pub fn window_look(shared: State<'_, SharedLook>) -> ApiResult<Option<WindowLook
         .clone())
 }
 
-// Opening, closing and updating the licences window need the real app; the tests cover the
-// shared look the window reads when it opens.
+// Opening and closing the licences window need the real app; the tests cover the shared look
+// the windows read and get.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -109,7 +114,21 @@ mod tests {
             properties: BTreeMap::from([("--accent".into(), "#5865f2".into())]),
             language: "en".into(),
         };
-        shared().set(look.clone());
-        assert_eq!(window_look(shared()).expect("look"), Some(look));
+        tauri_specta::Builder::<tauri::test::MockRuntime>::new()
+            .events(tauri_specta::collect_events![WindowLookChanged])
+            .mount_events(app.handle())
+            .expect("mount events");
+        let (tx, rx) = std::sync::mpsc::channel();
+        let _ = WindowLookChanged::listen_any(app.handle(), move |event| {
+            let _ = tx.send(event.payload.look);
+        });
+        share_look(app.handle(), &shared(), look.clone());
+        assert_eq!(window_look(shared()).expect("look"), Some(look.clone()));
+        for _ in FOLLOW_LOOK {
+            let sent = rx
+                .recv_timeout(std::time::Duration::from_secs(5))
+                .expect("each following window gets the look");
+            assert_eq!(sent, look);
+        }
     }
 }
