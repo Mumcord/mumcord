@@ -89,6 +89,19 @@ Current numbers (line coverage, measured on 15 December 2026 on `milestone/0.14.
 | **UI** (30,834 of 34,613 lines)         | **89.1 %** |
 | **Combined** (158,497 of 210,292 lines) | **75.4 %** |
 
+## Performance budgets
+
+The Linux smoke test in [Build and smoke](.github/workflows/build-and-smoke.yml) (run for test builds and releases) checks two performance budgets against the local test server. After the connect, the app stays in the call for a minute of warm-up and then five more minutes without anyone talking. The job fails when a budget is exceeded and prints the measured value next to the budget. The budgets and the length of the idle call live in [`scripts/smoke/budgets.env`](scripts/smoke/budgets.env):
+
+| Budget           | Limit               | What is measured                                                                                                                                                                                                                                                                  |
+| ---------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Audio processing | p99 under 5 ms      | Time to process one 10 ms frame that 99 % of the frames stay within, the larger of the capture side (DSP and encoding) and the mixer. The engine counts the frames in a fixed histogram of 100 µs buckets and writes the p99 to the log once a minute ("audio processing times"). |
+| Memory           | under 5 MB per hour | Growth of the app's resident memory (`VmRSS` of the `mumcord` process; the WebView runs in its own processes), sampled every 5 s and extrapolated to an hour from a straight-line fit.                                                                                            |
+
+The runners have no sound card, so the job starts PipeWire with a silent sink as the default device, whose monitor is the microphone ([`scripts/smoke/start-pipewire.sh`](scripts/smoke/start-pipewire.sh)) and the app runs its real audio path. Both Linux runners (x86_64 and arm64) check the budgets; Windows, macOS and FreeBSD only run the connect check.
+
+Measured on the CI runners on 15 December 2026: audio processing p99 0.3 ms on both Linux runners (capture 0.3 ms, mixer 0.1 ms); memory growth between −2.4 and −0.6 MB per hour over three runs, so the run-to-run noise of the memory figure is about ±2.5 MB per hour. Keep that margin: when a change brings a value close to its budget, fix the cause rather than raise the budget. To run the check locally, pass `--budgets` to `scripts/smoke/smoke.sh` (it needs a throwaway profile, see the script's header).
+
 ## Which branch
 
 Bug fixes (and security, crash, CI and dependency fixes) target `main`. New features and enhancements of the current milestone target its branch, `milestone/<version>` (e.g. `milestone/0.8.0`); start your branch from it. See [RELEASING.md](RELEASING.md#branches-milestone-branch-and-main).

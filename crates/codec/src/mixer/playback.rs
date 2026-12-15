@@ -132,6 +132,8 @@ pub struct PlaybackStats {
     /// Average and worst time to mix (decode, conceal, place) one 10 ms frame, in µs.
     pub mix_time_avg_us: u64,
     pub mix_time_max_us: u64,
+    /// Mixing time per frame that 99 % of the frames stayed within, in µs.
+    pub mix_time_p99_us: u64,
     /// Frames whose mixing took longer than the 10 ms they last.
     pub mix_slow_frames: u64,
 }
@@ -150,7 +152,7 @@ struct Counters {
 }
 
 /// Processing time per frame, written by one thread with relaxed atomics and read anywhere.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct FrameTime {
     frames: AtomicU64,
     total_us: AtomicU64,
@@ -159,10 +161,31 @@ pub struct FrameTime {
     recent_max_us: AtomicU64,
     /// Frames that took longer than [`SLOW_FRAME_US`].
     slow_frames: AtomicU64,
+    /// Frame count per [`HISTOGRAM_BUCKET_US`]-wide time bucket, the last one open-ended; a
+    /// fixed array of counters keeps the percentile free of allocation on the real-time thread.
+    histogram: [AtomicU64; HISTOGRAM_BUCKETS],
+}
+
+impl Default for FrameTime {
+    fn default() -> Self {
+        Self {
+            frames: AtomicU64::new(0),
+            total_us: AtomicU64::new(0),
+            max_us: AtomicU64::new(0),
+            recent_max_us: AtomicU64::new(0),
+            slow_frames: AtomicU64::new(0),
+            histogram: std::array::from_fn(|_| AtomicU64::new(0)),
+        }
+    }
 }
 
 /// A frame that takes longer to process than the 10 ms it lasts puts the thread behind.
 pub const SLOW_FRAME_US: u64 = 10_000;
+
+/// Width of one histogram bucket: the percentile is exact to this many µs.
+pub const HISTOGRAM_BUCKET_US: u64 = 100;
+/// Buckets up to [`SLOW_FRAME_US`] plus one for every slower frame.
+const HISTOGRAM_BUCKETS: usize = (SLOW_FRAME_US / HISTOGRAM_BUCKET_US) as usize + 1;
 
 impl FrameTime {
     /// Records the time one frame took.
@@ -175,6 +198,15 @@ impl FrameTime {
         if us > SLOW_FRAME_US {
             self.slow_frames.fetch_add(1, Ordering::Relaxed);
         }
+        let bucket = usize::try_from(us / HISTOGRAM_BUCKET_US)
+            .unwrap_or(usize::MAX)
+            .min(HISTOGRAM_BUCKETS - 1);
+        self.histogram[bucket].fetch_add(1, Ordering::Relaxed);
+    }
+
+    /// Frames recorded since the start or the last reset.
+    pub fn frames(&self) -> u64 {
+        self.frames.load(Ordering::Relaxed)
     }
 
     /// Average time per frame in µs (0 before the first frame).
@@ -189,6 +221,29 @@ impl FrameTime {
     /// Worst time of a single frame in µs.
     pub fn max_us(&self) -> u64 {
         self.max_us.load(Ordering::Relaxed)
+    }
+
+    /// Time per frame that 99 % of the frames stayed within, in µs (0 before the first frame).
+    /// Rounded up to the end of its [`HISTOGRAM_BUCKET_US`] bucket; frames slower than
+    /// [`SLOW_FRAME_US`] count as the worst time seen.
+    pub fn p99_us(&self) -> u64 {
+        let counts: [u64; HISTOGRAM_BUCKETS] =
+            std::array::from_fn(|i| self.histogram[i].load(Ordering::Relaxed));
+        let frames: u64 = counts.iter().sum();
+        // The smallest bucket at which at least 99 % of the frames are counted.
+        let rank = frames.saturating_mul(99).div_ceil(100);
+        let mut seen = 0;
+        for (i, count) in counts.iter().enumerate() {
+            seen += count;
+            if seen >= rank && seen > 0 {
+                return if i == HISTOGRAM_BUCKETS - 1 {
+                    self.max_us()
+                } else {
+                    (i as u64 + 1) * HISTOGRAM_BUCKET_US
+                };
+            }
+        }
+        0
     }
 
     /// Frames that took longer than the 10 ms they last ([`SLOW_FRAME_US`]).
@@ -208,6 +263,9 @@ impl FrameTime {
         self.max_us.store(0, Ordering::Relaxed);
         self.recent_max_us.store(0, Ordering::Relaxed);
         self.slow_frames.store(0, Ordering::Relaxed);
+        for bucket in &self.histogram {
+            bucket.store(0, Ordering::Relaxed);
+        }
     }
 }
 
@@ -373,6 +431,7 @@ impl Playback {
             jitter_delay_ms: c.jitter_delay_ms.load(Ordering::Relaxed),
             mix_time_avg_us: c.mix_time.avg_us(),
             mix_time_max_us: c.mix_time.max_us(),
+            mix_time_p99_us: c.mix_time.p99_us(),
             mix_slow_frames: c.mix_time.slow_frames(),
         }
     }

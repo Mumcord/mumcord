@@ -133,9 +133,19 @@ impl Core {
             .capture_time
             .take_recent_max_us()
             .max(pipeline.take_recent_mix_max_us());
-        pipeline
-            .health_mut()
-            .sample(Instant::now(), totals, processing_max_us);
+        let now = Instant::now();
+        pipeline.health_mut().sample(now, totals, processing_max_us);
+        if pipeline.processing_log_due(now) {
+            let mix = pipeline.playback_stats();
+            tracing::info!(
+                capture_frame_count = voice.capture_time.frames(),
+                capture_p99_us = voice.capture_time.p99_us(),
+                capture_max_us = voice.capture_time.max_us(),
+                mix_p99_us = mix.mix_time_p99_us,
+                mix_max_us = mix.mix_time_max_us,
+                "audio processing times"
+            );
+        }
     }
 }
 
