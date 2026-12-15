@@ -219,7 +219,7 @@ describe("audio popovers", () => {
   it("opens the Microphone settings page from the input popover (#1117)", async () => {
     await setup();
     const dialog = await openInput();
-    fireEvent.click(within(dialog).getByRole("button", { name: "Voice settings…" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Voice settings" }));
     expect(openSettings).toHaveBeenCalledExactlyOnceWith("microphone");
   });
 
