@@ -3324,6 +3324,16 @@ mod tests {
         );
         assert!(matches!(offer.check, PluginInstallCheck::Ready { .. }));
         assert!(plugins.prepared().is_some());
+        // The prompt scores the package it downloaded, without downloading it again.
+        let scored = t
+            .block_on(score(
+                plugins,
+                "dice".into(),
+                None,
+                PluginScoreSource::Package,
+            ))
+            .expect("scored");
+        assert!(matches!(scored, PluginScored::Scored { .. }), "{scored:?}");
         t.block_on(install(
             plugins,
             &t.engine(),
@@ -3471,5 +3481,38 @@ mod tests {
         assert!(!line.sender.is_friend);
         assert_eq!(line.text, "!roll 2d6");
         assert_eq!(line.trigger, Some(("roll".into(), "2d6".into())));
+    }
+
+    #[test]
+    fn a_refused_package_offers_only_its_hard_stop_and_load_issues_keep_their_names() {
+        let check = PluginInstallCheck::Refused {
+            stop: PluginHardStop::HashMismatch,
+            reason: "Damaged".into(),
+        };
+        let offer = refused_offer("dice", "1.0.0", check.clone());
+        assert_eq!(
+            (offer.id.as_str(), offer.version.as_str()),
+            ("dice", "1.0.0")
+        );
+        assert!(offer.authors.is_empty() && offer.required.is_empty());
+        assert!(offer.optional.is_empty() && offer.origins.is_empty());
+        assert!(offer.chat_patterns.is_empty());
+        assert_eq!(offer.default_visibility, PluginVisibilityChoice::Everyone);
+        assert_eq!(offer.check, check);
+
+        assert_eq!(
+            PluginLoadIssue::from(mumcord_plugins::LoadIssue::FieldWithoutPermission {
+                field: "app_menu",
+                permission: "ui.panel",
+            }),
+            PluginLoadIssue::FieldWithoutPermission {
+                field: "app_menu".into(),
+                permission: "ui.panel".into(),
+            }
+        );
+        assert_eq!(
+            PluginLoadIssue::from(mumcord_plugins::LoadIssue::RefusedAppMenuLabel),
+            PluginLoadIssue::RefusedAppMenuLabel
+        );
     }
 }
