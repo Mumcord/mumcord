@@ -149,6 +149,11 @@ describe("Composer mentions", () => {
     expect(input).toHaveAttribute("aria-controls", screen.getByRole("listbox").id);
     expect(input).toHaveAttribute("aria-activedescendant", screen.getAllByRole("option")[0]?.id);
     expect(screen.getByRole("status")).toHaveTextContent("Suggestions: 5");
+    // The keys are read with the list but not shown (issue #1106).
+    expect(screen.getByRole("listbox")).toHaveAccessibleDescription(
+      "↑↓ choose · Enter insert · Esc close",
+    );
+    expect(screen.getByText("↑↓ choose · Enter insert · Esc close")).toHaveClass("visually-hidden");
     expect(await axeViolations(document.body)).toEqual([]);
     expect(names()).toEqual(["@channel", "@all", "Anna", "Ben", "Carla"]);
     type(input, "@c", 2);
