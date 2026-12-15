@@ -44,8 +44,16 @@ pub enum SessionKind {
 
 /// `XDG_SESSION_TYPE` first, then the two display variables; Wayland wins when both are set.
 fn session_kind() -> Option<SessionKind> {
-    let var = |name: &str| std::env::var_os(name).is_some_and(|value| !value.is_empty());
-    match std::env::var("XDG_SESSION_TYPE").ok().as_deref() {
+    session_kind_from(|name| std::env::var_os(name))
+}
+
+/// [`session_kind`] over any variable lookup, so tests need not change the process environment.
+fn session_kind_from(lookup: impl Fn(&str) -> Option<std::ffi::OsString>) -> Option<SessionKind> {
+    let var = |name: &str| lookup(name).is_some_and(|value| !value.is_empty());
+    match lookup("XDG_SESSION_TYPE")
+        .as_deref()
+        .and_then(|v| v.to_str())
+    {
         Some("wayland") => return Some(SessionKind::Wayland),
         Some("x11") => return Some(SessionKind::X11),
         _ => {}
@@ -219,5 +227,55 @@ mod tests {
             })
         );
         assert_eq!(parse_os_release("NAME=Something\nID=\n"), None);
+    }
+
+    fn session(vars: &[(&str, &str)]) -> Option<SessionKind> {
+        session_kind_from(|name| {
+            vars.iter()
+                .find(|(key, _)| *key == name)
+                .map(|(_, value)| value.into())
+        })
+    }
+
+    #[test]
+    fn the_session_type_wins_over_the_display_variables() {
+        assert_eq!(
+            session(&[
+                ("XDG_SESSION_TYPE", "x11"),
+                ("WAYLAND_DISPLAY", "wayland-0")
+            ]),
+            Some(SessionKind::X11)
+        );
+        assert_eq!(
+            session(&[("XDG_SESSION_TYPE", "wayland"), ("DISPLAY", ":0")]),
+            Some(SessionKind::Wayland)
+        );
+    }
+
+    #[test]
+    fn without_a_session_type_the_display_variables_decide() {
+        assert_eq!(
+            session(&[
+                ("XDG_SESSION_TYPE", "tty"),
+                ("WAYLAND_DISPLAY", "wayland-0"),
+                ("DISPLAY", ":0")
+            ]),
+            Some(SessionKind::Wayland)
+        );
+        assert_eq!(
+            session(&[("WAYLAND_DISPLAY", ""), ("DISPLAY", ":0")]),
+            Some(SessionKind::X11)
+        );
+        assert_eq!(session(&[("DISPLAY", "")]), None);
+        assert_eq!(session(&[]), None);
+    }
+
+    #[test]
+    fn app_info_names_this_build() {
+        let info = app_info().expect("info");
+        assert_eq!(info.version, crate::version::DISPLAY);
+        assert_eq!(info.package_version, crate::version::PACKAGE);
+        assert!(!info.os.is_empty());
+        assert_eq!(info.limits, platform_limits());
     }
 }
