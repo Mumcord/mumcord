@@ -1934,4 +1934,211 @@ mod tests {
         ui.video_ducking_percent = 90;
         assert_eq!(ui.to_store(&base).video_ducking_percent, 80);
     }
+
+    /// Every variant of the enums the window edits must survive a trip through the UI record.
+    #[test]
+    fn every_choice_round_trips_through_the_ui_record() {
+        let round_trips = |s: store::Settings| {
+            assert_eq!(
+                Settings::from_store(&s).to_store(&store::Settings::default()),
+                s
+            );
+        };
+        for theme in [
+            store::ThemePreference::System,
+            store::ThemePreference::Dark,
+            store::ThemePreference::Light,
+        ] {
+            round_trips(store::Settings {
+                theme,
+                ..Default::default()
+            });
+        }
+        for voice_activation in [
+            store::VoiceActivation::Automatic,
+            store::VoiceActivation::Manual,
+        ] {
+            round_trips(store::Settings {
+                voice_activation,
+                ..Default::default()
+            });
+        }
+        for noise_suppression_backend in [
+            store::NoiseBackend::Light,
+            store::NoiseBackend::Standard,
+            store::NoiseBackend::Advanced,
+        ] {
+            round_trips(store::Settings {
+                noise_suppression_backend,
+                ..Default::default()
+            });
+        }
+        for close_behaviour in [
+            store::CloseBehaviour::Ask,
+            store::CloseBehaviour::MinimizeToTray,
+            store::CloseBehaviour::Quit,
+        ] {
+            round_trips(store::Settings {
+                close_behaviour,
+                ..Default::default()
+            });
+        }
+        for chat_display in [store::ChatDisplay::Cozy, store::ChatDisplay::Compact] {
+            round_trips(store::Settings {
+                chat_display,
+                ..Default::default()
+            });
+        }
+        for log_level in [
+            store::LogLevel::Error,
+            store::LogLevel::Warn,
+            store::LogLevel::Info,
+            store::LogLevel::Debug,
+        ] {
+            round_trips(store::Settings {
+                log_level,
+                ..Default::default()
+            });
+        }
+        for notifications in [
+            store::NotificationMode::InApp,
+            store::NotificationMode::Desktop,
+            store::NotificationMode::Both,
+            store::NotificationMode::Off,
+        ] {
+            round_trips(store::Settings {
+                notifications,
+                ..Default::default()
+            });
+        }
+        for theme in [store::SoundTheme::Classic, store::SoundTheme::Rich] {
+            round_trips(store::Settings {
+                sounds: store::SoundSettings {
+                    theme,
+                    ..Default::default()
+                },
+                ..Default::default()
+            });
+        }
+        for viewer_orientation in [
+            store::ViewerOrientation::FacingUp,
+            store::ViewerOrientation::NorthUp,
+        ] {
+            round_trips(store::Settings {
+                positional: store::PositionalSettings {
+                    viewer_orientation,
+                    ..Default::default()
+                },
+                ..Default::default()
+            });
+        }
+        for blocked_messages in [
+            store::BlockedMessages::Collapse,
+            store::BlockedMessages::Hide,
+        ] {
+            round_trips(store::Settings {
+                blocked_messages,
+                ..Default::default()
+            });
+        }
+        for p2p_mode in [
+            store::P2pMode::DirectRelay,
+            store::P2pMode::RelayFirst,
+            store::P2pMode::DirectOnly,
+            store::P2pMode::RelayOnly,
+            store::P2pMode::Off,
+        ] {
+            round_trips(store::Settings {
+                p2p_mode,
+                ..Default::default()
+            });
+        }
+        for preset in [
+            store::SetupPreset::EverythingOn,
+            store::SetupPreset::Balanced,
+            store::SetupPreset::MaximumPrivacy,
+            store::SetupPreset::Custom,
+        ] {
+            round_trips(store::Settings {
+                setup_preset: Some(preset),
+                ..Default::default()
+            });
+        }
+        for plugins_updates in [
+            store::PluginUpdates::Auto,
+            store::PluginUpdates::Notify,
+            store::PluginUpdates::Off,
+        ] {
+            round_trips(store::Settings {
+                plugins_updates,
+                ..Default::default()
+            });
+        }
+        for rule in [
+            store::PmRule::Everyone,
+            store::PmRule::FriendsOnly,
+            store::PmRule::Nobody,
+        ] {
+            round_trips(store::Settings {
+                private_messages: store::PrivateMessageSettings {
+                    rule,
+                    server_rules: BTreeMap::from([(3, rule)]),
+                    ..Default::default()
+                },
+                ..Default::default()
+            });
+        }
+    }
+
+    #[test]
+    fn choosing_stable_over_release_candidates_is_stored() {
+        let base = store::Settings {
+            update_channel: Some(store::UpdateChannel::ReleaseCandidates),
+            ..Default::default()
+        };
+        let mut ui = Settings::from_store(&base);
+        assert_eq!(ui.update_channel, UpdateChannel::ReleaseCandidates);
+        ui.update_channel = UpdateChannel::Stable;
+        assert_eq!(
+            ui.to_store(&base).update_channel,
+            Some(store::UpdateChannel::Stable)
+        );
+    }
+
+    #[test]
+    fn every_stored_log_level_maps_to_its_log_file_level() {
+        assert_eq!(diag_level(store::LogLevel::Error), diag::LogLevel::Error);
+        assert_eq!(diag_level(store::LogLevel::Warn), diag::LogLevel::Warn);
+        assert_eq!(diag_level(store::LogLevel::Info), diag::LogLevel::Info);
+        assert_eq!(diag_level(store::LogLevel::Debug), diag::LogLevel::Debug);
+    }
+
+    #[test]
+    fn one_time_notices_stay_dismissed() {
+        let t = crate::test_support::TestApp::new();
+        assert_eq!(
+            settings_get(t.engine()).expect("settings"),
+            settings_default()
+        );
+        assert!(!window_overlay_notice_pending(t.engine()).expect("pending"));
+        assert!(!audio_device_notice_pending(t.engine()).expect("pending"));
+
+        let mut stored = t.engine().settings().expect("settings");
+        stored.legacy_window_overlay_enabled = true;
+        stored.audio_device_notice = true;
+        t.block_on(t.engine().update_settings(stored))
+            .expect("store");
+        assert!(window_overlay_notice_pending(t.engine()).expect("pending"));
+        assert!(audio_device_notice_pending(t.engine()).expect("pending"));
+
+        t.block_on(window_overlay_notice_dismiss(t.engine()))
+            .expect("dismiss overlay notice");
+        t.block_on(audio_device_notice_dismiss(t.engine()))
+            .expect("dismiss device notice");
+        assert!(!window_overlay_notice_pending(t.engine()).expect("pending"));
+        assert!(!audio_device_notice_pending(t.engine()).expect("pending"));
+        let stored = t.engine().settings().expect("settings");
+        assert!(stored.window_overlay_notice_shown);
+        assert!(stored.legacy_window_overlay_enabled, "only the notice goes");
+    }
 }
