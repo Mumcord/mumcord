@@ -11,8 +11,11 @@ use fake::FakeServer;
 use fake::client::Client;
 use image::{ImageFormat, Rgb, RgbImage};
 use mumcord_engine::history_sync::images::ATTRIBUTE;
+use mumcord_engine::history_sync::search::RemoteSearchOutcome;
 use mumcord_engine::store::{Consent, P2pMode};
-use mumcord_engine::{ChatMessageView, EngineEvent, ErrorKind, HistoryImageState, HistorySyncEnd};
+use mumcord_engine::{
+    ChatMessageView, ConversationRef, EngineEvent, ErrorKind, HistoryImageState, HistorySyncEnd,
+};
 
 /// The channel the history lives in ("Lobby" on the fake server).
 const LOBBY: u32 = 1;
@@ -374,4 +377,167 @@ async fn only_live_channels_can_load_earlier_messages() {
             .is_err(),
         "an unknown server"
     );
+}
+
+/// Makes the hello of `session` say it is a bot with the history module, as a history bot's
+/// does, so the others search it.
+fn history_bot(server: &FakeServer, session: u32) {
+    server.set_plugin_data_filter(move |data| {
+        if data.data_id.as_deref() == Some(mumcord_engine::mumcord::DATA_ID)
+            && data.sender_session == Some(session)
+        {
+            let mut hello: serde_json::Value =
+                serde_json::from_slice(data.data()).expect("a JSON hello");
+            hello["bot"] = serde_json::json!({ "name": "mumbot", "modules": ["history"] });
+            data.data = Some(serde_json::to_vec(&hello).expect("JSON"));
+        }
+        true
+    });
+}
+
+/// Alice, a history bot holding `sent` in the Lobby, and Bob, who joined the Lobby and synced
+/// it from her.
+async fn searchable(
+    mode: P2pMode,
+    direct: Consent,
+    sent: &[String],
+) -> (FakeServer, Client, Client) {
+    let server = FakeServer::start().await;
+    // Alice is the first to connect.
+    history_bot(&server, 1);
+    let mut alice = engine("alice", mode, direct).await;
+    alice.connect(&server).await;
+    assert_eq!(alice.session, 1);
+    back_dated(&alice, sent);
+    join(&mut alice, LOBBY).await;
+    let mut bob = engine("bob", mode, direct).await;
+    bob.connect(&server).await;
+    bob.wait_for_mumcord_peer(alice.session, mumcord_engine::history_sync::FEATURE_V2)
+        .await;
+    join(&mut bob, LOBBY).await;
+    let synced = page(&mut bob, LOBBY).await;
+    assert_eq!(synced.messages.len(), sent.len());
+    (server, alice, bob)
+}
+
+const LOBBY_CHAT: ConversationRef = ConversationRef::Channel { channel_id: LOBBY };
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_search_finds_local_messages_and_asks_history_bots_over_the_link() {
+    let mut sent = bodies(30);
+    sent[10] = "the quarterly numbers are in".to_owned();
+    let (_server, alice, bob) = searchable(P2pMode::DirectOnly, Consent::Yes, &sent).await;
+    let (engine, server_id) = (&bob.engine, bob.server_id);
+
+    // On this device: newest first, with what the hit is about.
+    let page = engine
+        .history_search_local(server_id, LOBBY_CHAT, "missed", None)
+        .expect("local search");
+    assert_eq!(page.hits.len(), 29);
+    assert!(page.hits[0].excerpt.contains("missed message 29"));
+    assert!(page.hits.windows(2).all(|w| w[0].sent_at >= w[1].sent_at));
+    let quarterly = engine
+        .history_search_local(server_id, LOBBY_CHAT, "quarterly", None)
+        .expect("local search");
+    assert_eq!(quarterly.hits.len(), 1);
+    let hit = &quarterly.hits[0];
+    assert_eq!(hit.sender_name, "someone");
+    let empty = engine
+        .history_search_local(
+            server_id,
+            ConversationRef::PrivateSession {
+                session: alice.session,
+            },
+            "missed",
+            None,
+        )
+        .expect("an unstored conversation");
+    assert!(empty.hits.is_empty() && empty.index_complete);
+    assert!(
+        engine
+            .history_search_local(server_id, LOBBY_CHAT, "", None)
+            .is_err(),
+        "an empty query"
+    );
+
+    // Alice is the history bot to ask; for a channel Bob is not in there is none.
+    let holders = engine
+        .history_search_holders(server_id, LOBBY)
+        .expect("holders");
+    assert_eq!(holders.len(), 1);
+    assert_eq!(
+        (holders[0].session, holders[0].name.as_str()),
+        (alice.session, "alice")
+    );
+    assert!(
+        engine
+            .history_search_holders(server_id, 2)
+            .expect("holders")
+            .is_empty()
+    );
+
+    // A client never searches for others: Alice's engine refuses, over the link.
+    let results = engine
+        .history_search_remote(server_id, LOBBY, "quarterly", None)
+        .await
+        .expect("remote search");
+    assert_eq!(results.len(), 1);
+    assert!(!results[0].slow);
+    assert_eq!(results[0].outcome, RemoteSearchOutcome::Refused);
+    let err = engine
+        .history_search_remote(server_id, 2, "quarterly", None)
+        .await
+        .expect_err("not in Games");
+    assert_eq!(err.kind, ErrorKind::NotFound);
+
+    // The messages around the hit come from Alice, the hit marked.
+    let context = engine
+        .history_search_context(server_id, LOBBY, alice.session, &hit.ref_key, hit.sent_at)
+        .await
+        .expect("context");
+    assert_eq!(context.len(), 30, "20 before and the 9 after the hit fit");
+    let marked: Vec<&str> = context
+        .iter()
+        .filter(|m| m.hit)
+        .map(|m| m.body.as_str())
+        .collect();
+    assert_eq!(marked, ["the quarterly numbers are in"]);
+    assert!(context.windows(2).all(|w| w[0].sent_at <= w[1].sent_at));
+
+    let err = engine
+        .history_search_context(server_id, LOBBY, alice.session, "zz", hit.sent_at)
+        .await
+        .expect_err("not a reference");
+    assert_eq!(err.kind, ErrorKind::InvalidInput);
+    let err = engine
+        .history_search_context(server_id, LOBBY, bob.session, &hit.ref_key, hit.sent_at)
+        .await
+        .expect_err("Bob is no history bot");
+    assert_eq!(err.kind, ErrorKind::NotFound);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn without_a_link_a_search_goes_through_the_server() {
+    let sent = bodies(5);
+    let (_server, alice, bob) = searchable(P2pMode::Off, Consent::No, &sent).await;
+    let (engine, server_id) = (&bob.engine, bob.server_id);
+    let results = engine
+        .history_search_remote(server_id, LOBBY, "missed", None)
+        .await
+        .expect("remote search");
+    assert_eq!(results.len(), 1);
+    assert!(results[0].slow, "on the slow carrier");
+    assert_eq!(results[0].outcome, RemoteSearchOutcome::Refused);
+
+    // A client gives no search context on the slow carrier: it answers `use-v1`.
+    let hit = engine
+        .history_search_local(server_id, LOBBY_CHAT, "missed", None)
+        .expect("local search")
+        .hits
+        .remove(0);
+    let err = engine
+        .history_search_context(server_id, LOBBY, alice.session, &hit.ref_key, hit.sent_at)
+        .await
+        .expect_err("refused");
+    assert_eq!(err.kind, ErrorKind::NotFound);
 }
