@@ -153,7 +153,20 @@ describe("message routing", () => {
       type: "mute",
       muted: true,
     });
-    for (const other of [42, null, { mumcordWebview: "key" }, { mumcordWebview: "escape" }]) {
+    const tokens = { "--mumcord-accent": "#a78bff" };
+    expect(toDelivery({ mumcordWebview: "theme", mode: "dark", tokens })).toEqual({
+      type: "theme",
+      mode: "dark",
+      tokens,
+    });
+    for (const other of [
+      42,
+      null,
+      { mumcordWebview: "key" },
+      { mumcordWebview: "escape" },
+      { mumcordWebview: "theme", mode: "dark" },
+      { mumcordWebview: "theme", mode: "dark", tokens: { "--mumcord-accent": 1 } },
+    ]) {
       expect(toDelivery(other)).toBeNull();
     }
   });

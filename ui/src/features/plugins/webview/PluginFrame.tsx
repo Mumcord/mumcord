@@ -42,6 +42,7 @@ import {
   trackPlacement,
 } from "./childFrame";
 import { setPluginFramesMuted, useFrameMute } from "./frameMute";
+import { currentPageTheme, subscribePageTheme } from "./pageTheme";
 import { watchHeartbeat, type HeartbeatWatch } from "./heartbeat";
 import "./webview.css";
 
@@ -203,9 +204,11 @@ function SealedFrame(props: FrameProps) {
     if (loads.current > 0) current.loaded();
     window.addEventListener("message", current.receive);
     const stopFollowing = followPlugin(plugin, place, current);
+    const stopTheme = followTheme(current);
     return () => {
       window.removeEventListener("message", current.receive);
       stopFollowing();
+      stopTheme();
       bridge.current = null;
     };
   }, [plugin, place, gestureKey]);
@@ -332,6 +335,13 @@ function followPlugin(plugin: string, place: PluginWebviewPlace, bridge: Bridge)
   });
 }
 
+/** Hands the app's theme to the page now and on every change (#691). */
+function followTheme(bridge: Bridge): Unsubscribe {
+  const theme = currentPageTheme();
+  if (theme !== null) bridge.theme(theme);
+  return subscribePageTheme(bridge.theme);
+}
+
 function logFrameError(what: string) {
   return (error: unknown) => {
     console.debug(what, toEngineError(error).code);
@@ -425,6 +435,7 @@ function ChildFrame(props: FrameProps) {
       }
     });
     const stopFollowing = followPlugin(plugin, place, current);
+    const stopTheme = followTheme(current);
 
     const element = placeholder.current;
     const first = element === null ? null : measurePlacement(element);
@@ -450,6 +461,7 @@ function ChildFrame(props: FrameProps) {
       close();
       stopListening();
       stopFollowing();
+      stopTheme();
       watch.current?.stop();
       watch.current = null;
       bridge.current = null;

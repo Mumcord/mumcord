@@ -25,10 +25,11 @@
 //! [`plugin_frame_close`], which needs nothing from the frame's own web process, and Reload opens
 //! a new one, while the main window keeps running.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Instant;
 
+use mumcord_plugins::api::page_theme::PageTheme;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::{AppHandle, Manager, Runtime};
@@ -119,6 +120,11 @@ pub enum PluginFrameDelivery {
     Key { key: String },
     /// Mute or unmute the page (`{mumcordWebview:"mute", muted}`).
     Mute { muted: bool },
+    /// The app's theme changed (`{mumcordWebview:"theme", mode, tokens}`, #691).
+    Theme {
+        mode: String,
+        tokens: BTreeMap<String, String>,
+    },
 }
 
 impl PluginFrameDelivery {
@@ -127,6 +133,12 @@ impl PluginFrameDelivery {
             Self::Text { text } => text.len() <= MAX_DELIVERY_TEXT_BYTES,
             Self::Key { key } => key.len() <= 64,
             Self::Mute { .. } => true,
+            Self::Theme { mode, tokens } => PageTheme {
+                mode: mode.clone(),
+                tokens: tokens.clone(),
+            }
+            .checked()
+            .is_some(),
         };
         fits.then_some(self)
     }
@@ -343,6 +355,8 @@ const SHIM: &str = r#"(function () {
       if (message.type === "text") data = message.text;
       else if (message.type === "key") data = { mumcordWebview: "key", key: message.key };
       else if (message.type === "mute") data = { mumcordWebview: "mute", muted: message.muted };
+      else if (message.type === "theme")
+        data = { mumcordWebview: "theme", mode: message.mode, tokens: message.tokens };
       else return;
       var init = create(null);
       init.data = data;
@@ -839,6 +853,23 @@ mod tests {
             key: "a".repeat(65),
         };
         assert_eq!(key.checked(), None);
+        let theme = PluginFrameDelivery::Theme {
+            mode: "dark".into(),
+            tokens: [("--mumcord-text".to_owned(), "red}".to_owned())].into(),
+        };
+        assert_eq!(theme.checked(), None);
+        let theme = PluginFrameDelivery::Theme {
+            mode: "high-contrast".into(),
+            tokens: [("--mumcord-text".to_owned(), "#fff".to_owned())].into(),
+        };
+        assert!(theme.clone().checked().is_some());
+        let script = delivery_script(&theme).unwrap();
+        assert!(
+            script.ends_with(
+                r##"({"type":"theme","mode":"high-contrast","tokens":{"--mumcord-text":"#fff"}})"##
+            ),
+            "{script}"
+        );
     }
 
     #[test]

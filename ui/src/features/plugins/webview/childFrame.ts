@@ -146,8 +146,12 @@ export function trackPlacement(
 /** A bridge post as the Rust side takes it; `null` for anything the bridge never sends. */
 export function toDelivery(data: unknown): PluginFrameDelivery | null {
   if (typeof data === "string") return { type: "text", text: data };
-  const fields = data as { key?: unknown; muted?: unknown };
+  const fields = data as { key?: unknown; muted?: unknown; mode?: unknown; tokens?: unknown };
   switch (signalKind(data)) {
+    case "theme":
+      return typeof fields.mode === "string" && isTokens(fields.tokens)
+        ? { type: "theme", mode: fields.mode, tokens: fields.tokens }
+        : null;
     case "key":
       return typeof fields.key === "string" ? { type: "key", key: fields.key } : null;
     case "mute":
@@ -155,6 +159,14 @@ export function toDelivery(data: unknown): PluginFrameDelivery | null {
     default:
       return null;
   }
+}
+
+function isTokens(tokens: unknown): tokens is Record<string, string> {
+  return (
+    typeof tokens === "object" &&
+    tokens !== null &&
+    Object.values(tokens).every((value) => typeof value === "string")
+  );
 }
 
 /** A page post from a child web view, shaped as the iframe's `message` event data would be. */

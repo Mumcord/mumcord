@@ -14,6 +14,7 @@
  */
 
 import type { PluginWebviewPlace } from "../../../api";
+import type { PageTheme } from "./pageTheme";
 
 /** One bridge message to or from a panel popover, dialog or side panel, in UTF-8 bytes. */
 export const MAX_MESSAGE_BYTES = 16 * 1024;
@@ -132,13 +133,20 @@ export interface Bridge {
   readonly loaded: () => void;
   /** Mutes or unmutes the page's sound (mute button, deafened); sent at once when loaded. */
   readonly mute: (muted: boolean) => void;
+  /** Hands the app's theme to the page (#691); the latest one is sent again once loaded. */
+  readonly theme: (theme: PageTheme) => void;
 }
 
 export function createBridge(options: BridgeOptions): Bridge {
   const allow = rateLimiter(options.now);
   let ready = false;
   let muted: boolean | null = null;
+  let theme: PageTheme | null = null;
   const queue: string[] = [];
+  const sendTheme = () => {
+    if (theme === null) return;
+    options.frame()?.postMessage({ mumcordWebview: "theme", ...theme }, "*");
+  };
 
   const send = (message: string) => {
     // The frame has an opaque origin, so "*" is the only target that reaches it; the window
@@ -198,10 +206,16 @@ export function createBridge(options: BridgeOptions): Bridge {
       options.frame()?.postMessage({ mumcordWebview: "key", key: options.gestureKey }, "*");
       for (const message of queue.splice(0)) send(message);
       if (muted !== null) options.frame()?.postMessage({ mumcordWebview: "mute", muted }, "*");
+      // The page started with the theme the backend had; it may have changed while loading.
+      sendTheme();
     },
     mute: (next) => {
       muted = next;
       if (ready) options.frame()?.postMessage({ mumcordWebview: "mute", muted }, "*");
+    },
+    theme: (next) => {
+      theme = next;
+      if (ready) sendTheme();
     },
   };
 }

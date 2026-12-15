@@ -1,7 +1,7 @@
 //! Plugin commands (spec 06, §8): thin wrappers around the plugin service. The UI never talks
 //! to plugins or the network itself.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -9,6 +9,7 @@ use base64::Engine as _;
 use mumcord_engine::Engine;
 use mumcord_engine::store::PluginVisibility;
 use mumcord_plugins::Incompatibility;
+use mumcord_plugins::api::page_theme::PageTheme;
 use mumcord_plugins::i18n::PurposeTexts;
 use mumcord_plugins::manifest::Visibility as ManifestVisibility;
 use mumcord_plugins::package::Package;
@@ -1817,6 +1818,29 @@ pub async fn plugins_set_appearance(
             Ok(())
         })
         .await
+}
+
+/// The app's theme as plugin web pages see it (#691): `--mumcord-*` CSS variables read from the
+/// app window and the mode (`dark`, `light` or `high-contrast`).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct PluginPageTheme {
+    pub mode: String,
+    pub tokens: BTreeMap<String, String>,
+}
+
+/// Pages that load from now on start with this theme; the UI hands it to open pages itself.
+#[tauri::command]
+pub async fn plugins_set_page_theme(app: AppHandle, theme: PluginPageTheme) -> ApiResult<()> {
+    let theme = PageTheme {
+        mode: theme.mode,
+        tokens: theme.tokens,
+    };
+    if plugins_of(&app)?.webviews().set_page_theme(theme) {
+        Ok(())
+    } else {
+        Err(invalid("a malformed page theme"))
+    }
 }
 
 /// The user acted in a plugin's UI (`slot`) or typed one of its slash commands (`slot`
