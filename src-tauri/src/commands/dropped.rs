@@ -19,7 +19,7 @@ use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, DragDropEvent, Manager, State, Window, WindowEvent};
+use tauri::{AppHandle, DragDropEvent, Manager, Runtime, State, Window, WindowEvent};
 
 use super::types::{ApiError, ApiResult, ErrorCode};
 use crate::window::MAIN;
@@ -94,7 +94,7 @@ impl DroppedFiles {
 }
 
 /// Records the paths of a drop onto the main window so the UI may read them.
-pub fn on_window_event(window: &Window, event: &WindowEvent) {
+pub fn on_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) {
     if window.label() != MAIN {
         return;
     }
@@ -516,5 +516,48 @@ mod tests {
         let now = Instant::now();
         dropped.allow(&[dir.path().to_path_buf()], now);
         assert!(read_allowed(&dropped, dir.path(), now).is_err());
+    }
+
+    #[test]
+    fn the_command_reads_a_dropped_image_through_the_app_state() {
+        let app = tauri::test::mock_app();
+        app.manage(DroppedFiles::default());
+        let (_dir, path) = temp_file(PNG);
+        let text = path.display().to_string();
+        let read =
+            |text: String| tauri::async_runtime::block_on(read_dropped_image(app.state(), text));
+        assert_eq!(
+            read(text.clone()).err().map(|e| e.code),
+            Some(ErrorCode::NotFound)
+        );
+        app.state::<DroppedFiles>()
+            .allow(std::slice::from_ref(&path), Instant::now());
+        let image = read(text).expect("dropped image");
+        assert_eq!(image.mime, "image/png");
+    }
+
+    fn drop_onto(label: &str, path: &Path) -> bool {
+        let app = tauri::test::mock_app();
+        app.manage(DroppedFiles::default());
+        let window = tauri::WebviewWindowBuilder::new(&app, label, Default::default())
+            .build()
+            .expect("test setup");
+        let event = WindowEvent::DragDrop(DragDropEvent::Drop {
+            paths: vec![path.to_path_buf()],
+            position: tauri::PhysicalPosition::new(0.0, 0.0),
+        });
+        on_window_event(&window.as_ref().window(), &event);
+        let dropped = app.state::<DroppedFiles>();
+        let now = Instant::now();
+        let readable = dropped.take(path, now);
+        assert_eq!(dropped.take_attachable(path, now), readable);
+        readable
+    }
+
+    #[test]
+    fn only_a_drop_onto_the_main_window_counts() {
+        let path = PathBuf::from("/home/me/picture.png");
+        assert!(drop_onto(MAIN, &path));
+        assert!(!drop_onto("settings", &path));
     }
 }

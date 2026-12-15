@@ -11,7 +11,7 @@ use mumcord_engine::recording::{
 };
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, Manager, State, WebviewWindow};
+use tauri::{AppHandle, Manager, Runtime, State, WebviewWindow};
 use tauri_specta::Event;
 
 use super::file_dialog;
@@ -163,7 +163,7 @@ pub struct RepairedRecording {
 
 /// The default recordings folder: `Mumcord recordings` in the music folder, else in the home
 /// folder; in portable mode `Recordings` next to the portable data folder (FR-26.19).
-fn default_folder(app: &AppHandle) -> ApiResult<PathBuf> {
+fn default_folder<R: Runtime>(app: &AppHandle<R>) -> ApiResult<PathBuf> {
     if let Some(dirs) = crate::portable::dirs() {
         let root = dirs.data.parent().unwrap_or(&dirs.data);
         return Ok(root.join("Recordings"));
@@ -176,7 +176,7 @@ fn default_folder(app: &AppHandle) -> ApiResult<PathBuf> {
         .map_err(|e| ApiError::new(ErrorCode::Io, e.to_string()))
 }
 
-fn folder(app: &AppHandle, engine: &Engine) -> ApiResult<PathBuf> {
+fn folder<R: Runtime>(app: &AppHandle<R>, engine: &Engine) -> ApiResult<PathBuf> {
     match engine.settings()?.recording_folder {
         Some(folder) => Ok(PathBuf::from(folder)),
         None => default_folder(app),
@@ -220,10 +220,14 @@ pub async fn recording_folder_reset(
     app: AppHandle,
     engine: State<'_, Engine>,
 ) -> ApiResult<String> {
+    reset_folder(&app, &engine).await
+}
+
+async fn reset_folder<R: Runtime>(app: &AppHandle<R>, engine: &Engine) -> ApiResult<String> {
     let mut settings = engine.settings()?;
     settings.recording_folder = None;
     engine.update_settings(settings).await?;
-    Ok(path_text(&default_folder(&app)?))
+    Ok(path_text(&default_folder(app)?))
 }
 
 /// Starts recording the call on the voice server with the given mode and format into the
@@ -235,7 +239,16 @@ pub fn recording_start(
     mode: RecordingMode,
     format: RecordingFormat,
 ) -> ApiResult<Result<(), RecordingStartFailure>> {
-    let folder = folder(&app, &engine)?;
+    start(&app, &engine, mode, format)
+}
+
+fn start<R: Runtime>(
+    app: &AppHandle<R>,
+    engine: &Engine,
+    mode: RecordingMode,
+    format: RecordingFormat,
+) -> ApiResult<Result<(), RecordingStartFailure>> {
+    let folder = folder(app, engine)?;
     Ok(engine
         .start_recording(&folder, format.into(), mode.into())
         .map_err(RecordingStartFailure::from))

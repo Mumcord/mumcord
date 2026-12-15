@@ -9,7 +9,7 @@ use mumcord_engine::store;
 use mumcord_engine::whisper::WhisperDenied;
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Manager, Runtime, State};
 use tauri_specta::Event;
 
 use super::types::{ApiError, ApiResult, ErrorCode, ServerId, SessionId};
@@ -282,7 +282,12 @@ pub fn install_key_handler(app: &AppHandle) {
 }
 
 /// Starts whispering to the saved target `target_id` and tells the UI.
-fn start(app: &AppHandle, engine: &Engine, target_id: &str, held: bool) -> WhisperState {
+fn start<R: Runtime>(
+    app: &AppHandle<R>,
+    engine: &Engine,
+    target_id: &str,
+    held: bool,
+) -> WhisperState {
     let target = engine
         .settings()
         .ok()
@@ -332,7 +337,7 @@ fn denied_state(target_id: String, denied: WhisperDenied) -> WhisperState {
 
 /// Ends the own whisper; with `only`, just when that target is the one being held, so
 /// releasing one key never ends a whisper started by another key or the UI.
-fn stop(app: &AppHandle, engine: &Engine, only: Option<&str>) {
+fn stop<R: Runtime>(app: &AppHandle<R>, engine: &Engine, only: Option<&str>) {
     {
         let mut active = active();
         if active.is_none() || only.is_some_and(|id| active.as_deref() != Some(id)) {
@@ -346,7 +351,7 @@ fn stop(app: &AppHandle, engine: &Engine, only: Option<&str>) {
 
 /// The engine ended the whisper itself: everyone it was bound to left, or voice left the
 /// server. The banner goes away as after [`stop`].
-pub fn on_engine_ended(app: &AppHandle) -> tauri::Result<()> {
+pub fn on_engine_ended<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     if active().take().is_none() {
         return Ok(());
     }
@@ -356,7 +361,7 @@ pub fn on_engine_ended(app: &AppHandle) -> tauri::Result<()> {
     .emit(app)
 }
 
-fn emit(app: &AppHandle, state: WhisperState) {
+fn emit<R: Runtime>(app: &AppHandle<R>, state: WhisperState) {
     if let Err(e) = (WhisperStateChanged { state }).emit(app) {
         tracing::warn!(error = %e, "emitting the whisper state failed");
     }
@@ -380,13 +385,18 @@ pub async fn whisper_targets_save(
     engine: State<'_, Engine>,
     targets: Vec<WhisperTarget>,
 ) -> ApiResult<WhisperSetup> {
-    let mut settings = engine.settings()?;
-    settings.whisper_targets = validated(&targets, settings.ptt_key.as_deref(), &settings.hotkeys)?;
-    let stored = engine.update_settings(settings).await?;
+    let stored = save_targets(&engine, &targets).await?;
     // A deleted or edited target must not keep whispering.
     stop(&app, &engine, None);
     configure_keys(&app, &stored);
     whisper_setup(engine)
+}
+
+/// Checks and stores the targets; returns the stored settings.
+async fn save_targets(engine: &Engine, targets: &[WhisperTarget]) -> ApiResult<store::Settings> {
+    let mut settings = engine.settings()?;
+    settings.whisper_targets = validated(targets, settings.ptt_key.as_deref(), &settings.hotkeys)?;
+    Ok(engine.update_settings(settings).await?)
 }
 
 /// Checks a key captured for a whisper target and returns its canonical form; `invalidInput`

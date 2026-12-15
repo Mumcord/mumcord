@@ -4,7 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Runtime};
 use tauri_specta::Event;
 
 use super::types::ApiResult;
@@ -45,7 +45,10 @@ pub struct RemoteControlNotice {
 
 #[tauri::command]
 pub fn remote_control_state(app: AppHandle) -> ApiResult<RemoteControlState> {
-    Ok(app
-        .try_state::<std::sync::Arc<RemoteControl>>()
-        .map_or_else(RemoteControlState::default, |remote| remote.ui_state()))
+    Ok(state_of(&app))
+}
+
+fn state_of<R: Runtime>(app: &AppHandle<R>) -> RemoteControlState {
+    app.try_state::<std::sync::Arc<RemoteControl>>()
+        .map_or_else(RemoteControlState::default, |remote| remote.ui_state())
 }
