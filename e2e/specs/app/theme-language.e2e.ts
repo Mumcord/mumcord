@@ -20,8 +20,11 @@ import {
 } from "./flows.ts";
 
 const me = "C7Lang";
-/** Top-level settings groups (#161). */
-const TABS = 10;
+/**
+ * Settings tabs the language check visits, from the top down to Appearance (#161). Voice & Audio
+ * became Microphone and Audio in #1117, which moved Appearance one tab down.
+ */
+const TABS = 11;
 
 /**
  * Opens the settings tab of `section` (its id, so it works in every UI language); indexes shift

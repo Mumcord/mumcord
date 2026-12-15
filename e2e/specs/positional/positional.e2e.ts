@@ -231,7 +231,7 @@ describe("positional audio (AC-1.31, AC-1.32, AC-1.55)", () => {
 
   it("AC-1.32 a confirmed game plugin delivers positions from its helper while its game runs", async () => {
     pluginGame = await startProcess("bash", ["-c", `exec -a ${PLUGIN_GAME} sleep 600`]);
-    await openAudioSettings();
+    await openSettingsGroup("Gaming & Overlay");
     // Listed under the id from its file name; nothing of the library ran (AC-19.50).
     const listed = settingsSwitch(PLUGIN_ID);
     await listed.waitForExist({ timeout: 15_000, timeoutMsg: "test plugin not listed" });
@@ -262,6 +262,8 @@ describe("positional audio (AC-1.31, AC-1.32, AC-1.55)", () => {
       timeout: 15_000,
       timeoutMsg: "plugin never shown as delivering positions",
     });
+    // The status line sits in the positional audio card on the Audio page (#1117).
+    await openAudioSettings();
     await $(`//p[@role='status'][contains(., 'Positions from: ${PLUGIN_NAME}')]`).waitForExist();
     await closeDialog();
     // Positions applied: the own voice packets carry them, so the own entry shows 3D.
