@@ -623,7 +623,7 @@ img, label { max-width:100%; }
 
 #[cfg(test)]
 mod tests {
-    use mumcord_plugins::wit::ui::{Button, Stack, Text};
+    use mumcord_plugins::wit::ui::{Animation, Button, Stack, Text};
 
     use super::*;
 
@@ -779,5 +779,156 @@ mod tests {
         assert!(page.contains("aria-invalid=\"true\""));
         assert!(page.contains("&lt;b&gt;Bot not reachable"));
         assert!(!page.contains("Reachable.</span>"));
+    }
+
+    #[test]
+    fn every_component_renders_with_its_state() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        std::fs::write(dir.path().join("a.png"), [1u8, 2, 3]).expect("write");
+        std::fs::write(dir.path().join("x.svg"), "<svg/>").expect("write");
+        std::fs::write(dir.path().join("s.png"), [4u8]).expect("write");
+        let plugin = crate::test::tests::files(dir.path());
+        let nodes = crate::test::tests::every_component();
+        let page = render_page(&plugin, &[(SlotSpec::Panel, nodes)], &Options::default());
+        for expected in [
+            "<p class=\"mono\" data-animation=\"bob\" style=\"color:var(--accent)\">Hello</p>",
+            "<img src=\"data:image/png;base64,AQID\" alt=\"Logo\" width=\"8\" height=\"9\">",
+            "alt=\"Cat\" style=\"width:10px;height:12px;object-fit:none;object-position:-20px 0\"",
+            "<meter min=\"0\" max=\"1\" value=\"1\" style=\"color:var(--accent)\">",
+            "<button class=\"danger\" disabled>Go<small class=\"detail\">soon</small></button>",
+            "aria-label=\"Close it\" title=\"Close it\" disabled><img src=\"data:image/svg+xml;base64,",
+            "<span class=\"chip\" style=\"color:var(--accent)\">New</span>",
+            "<hr>",
+            "<progress max=\"1\" value=\"0.5\">",
+            "<progress></progress>",
+            "type=\"checkbox\" checked>",
+            "<option>Alpha</option><option selected>Beta</option>",
+            "type=\"range\" min=\"0\" max=\"10\" step=\"1\" value=\"4\"",
+            "value=\"Bob\" placeholder=\"who\" maxlength=\"20\"",
+            "<input type=\"password\">",
+            "type=\"file\" accept=\".png,.gif\"",
+            "Ends (until Unix time 99)",
+            "<button class=\"secondary\">Copy it</button>",
+            "<ul aria-label=\"Rows\"><li><p class=\"caption\">Row one</p></li></ul>",
+        ] {
+            assert!(page.contains(expected), "{expected} missing");
+        }
+        assert!(!page.contains("payload"), "the copied text is not rendered");
+    }
+
+    #[test]
+    fn animations_tones_styles_and_dialog_icon_render() {
+        use mumcord_plugins::wit::ui::{Chip, Password, Sprite};
+        let dir = tempfile::tempdir().expect("temp dir");
+        std::fs::create_dir_all(dir.path().join("assets")).expect("mkdir");
+        std::fs::write(dir.path().join("icon.gif"), [9u8]).expect("write");
+        let mut plugin = crate::test::tests::files(dir.path());
+        plugin.manifest.icon = Some("icon.gif".into());
+        let mut nodes = vec![node(
+            Component::Stack(Stack {
+                direction: Direction::Row,
+                gap: 1,
+                align: Align::End,
+                justify: Some(Justify::FillFirst),
+            }),
+            vec![1, 2, 3, 4],
+        )];
+        for (i, a) in [
+            Animation::Hop,
+            Animation::Wave,
+            Animation::Nap,
+            Animation::Sparkle,
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let component = match i {
+                0 => Component::Chip(Chip {
+                    text: "a".into(),
+                    color: None,
+                    tone: Some(Tone::Neutral),
+                }),
+                1 => Component::Password(Password {
+                    label: "p".into(),
+                    secret: String::new(),
+                    action: "p".into(),
+                    disabled: true,
+                    help: Some("Tip".into()),
+                    help_tone: Some(Tone::Warning),
+                    error: None,
+                }),
+                2 => Component::Password(Password {
+                    label: "q".into(),
+                    secret: String::new(),
+                    action: "q".into(),
+                    disabled: false,
+                    help: Some("Note".into()),
+                    help_tone: None,
+                    error: None,
+                }),
+                _ => Component::Sprite(Sprite {
+                    asset: "icon.gif".into(),
+                    alt: "gif".into(),
+                    frame_width: 3,
+                    frame_height: 3,
+                    frames: 1,
+                    fps: 1,
+                    still_frame: 0,
+                }),
+            };
+            nodes.push(Node {
+                component,
+                animation: Some(a),
+                children: vec![],
+            });
+        }
+        let options = Options {
+            dialog: Some(("Dlg", None)),
+            ..Options::default()
+        };
+        let page = render_page(&plugin, &[(SlotSpec::Dialog, nodes)], &options);
+        for expected in [
+            "stack fill-first",
+            "align-items:flex-end;justify-content:flex-start",
+            "data-animation=\"hop\"",
+            "chip tone-neutral",
+            "data-animation=\"wave\"",
+            "<span class=\"note tone-warning\">Tip</span>",
+            "data-animation=\"nap\"",
+            "<span class=\"note caption\">Note</span>",
+            "data-animation=\"sparkle\"",
+            "data:image/gif;base64,CQ==",
+            "class=\"dialog-icon\" width=\"32\"",
+        ] {
+            assert!(page.contains(expected), "{expected} missing");
+        }
+        assert!(!page.contains("<span class=\"caption\">"), "no subtitle");
+    }
+
+    #[test]
+    fn slots_get_readable_headings() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let plugin = crate::test::tests::files(dir.path());
+        let one = || vec![node(Component::Divider, vec![])];
+        let slots = [
+            SlotSpec::MemberBadge(2),
+            SlotSpec::ProfileCard(3),
+            SlotSpec::ChatCard("poll".into()),
+            SlotSpec::ChatDecoration(4),
+            SlotSpec::Settings,
+            SlotSpec::Dialog,
+        ];
+        let trees: Vec<_> = slots.into_iter().map(|s| (s, one())).collect();
+        let page = render_page(&plugin, &trees, &Options::default());
+        for expected in [
+            "Member badge (session 2)",
+            "Profile card (session 3)",
+            "Chat card poll",
+            "Chat decoration (session 4)",
+            "<h2>Settings</h2>",
+            "Dialog (closed)",
+        ] {
+            assert!(page.contains(expected), "{expected} missing");
+        }
     }
 }

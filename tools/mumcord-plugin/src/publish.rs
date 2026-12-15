@@ -316,4 +316,133 @@ mod tests {
             crate::registry::tests::TEST_PNG
         );
     }
+
+    fn signed_package(work: &Path, version: &str, signer: &Signer) -> PathBuf {
+        let path = work.join(format!("dice-{version}.mcplugin"));
+        let bytes = package("dice", version, &["chat.send"]);
+        fs::write(&path, &bytes).expect("test step");
+        fs::write(
+            sign::signature_path(&path),
+            signer.sign(&bytes).expect("test step"),
+        )
+        .expect("test step");
+        path
+    }
+
+    fn source_checkout(work: &Path) -> PathBuf {
+        let dir = work.join("src");
+        fs::create_dir_all(&dir).expect("test step");
+        git(&dir, &["init", "-q"]);
+        git(
+            &dir,
+            &["remote", "add", "origin", "https://example.org/dice.git"],
+        );
+        git(&dir, &["commit", "-q", "--allow-empty", "-m", "init"]);
+        dir
+    }
+
+    #[test]
+    fn a_new_version_of_a_listed_plugin_adds_a_new_key_and_the_missing_icon() {
+        let work = tempfile::tempdir().expect("test step");
+        let source_dir = source_checkout(work.path());
+        let repo = work.path().join("registry");
+        let first = Signer::generate().expect("test step");
+        let second = Signer::generate().expect("test step");
+        let args = |package: PathBuf, key: String| Args {
+            package,
+            plugins_repo: repo.clone(),
+            author_key: key,
+            source_dir: source_dir.clone(),
+            open: false,
+        };
+        run(args(
+            signed_package(work.path(), "1.0.0", &first),
+            first.public_line(),
+        ))
+        .expect("first version");
+        // Listed before icons existed: the file has none and the next version brings it.
+        let plugin_file = repo.join("plugins/dice/plugin.toml");
+        let text = fs::read_to_string(&plugin_file).expect("plugin file");
+        let without_icon: String = text
+            .lines()
+            .filter(|l| !l.starts_with("icon"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        fs::write(&plugin_file, without_icon).expect("test step");
+        fs::remove_file(repo.join("plugins/dice/icon.png")).expect("icon exists");
+
+        run(args(
+            signed_package(work.path(), "1.1.0", &second),
+            second.public_line(),
+        ))
+        .expect("second version");
+
+        let plugins = source::load_plugins(&repo).expect("readable");
+        assert_eq!(plugins[0].versions.len(), 2);
+        assert_eq!(
+            plugins[0].plugin.author_keys,
+            [first.public_line(), second.public_line()]
+        );
+        assert_eq!(plugins[0].plugin.icon.as_deref(), Some("icon.png"));
+        assert!(repo.join("plugins/dice/icon.png").exists());
+    }
+
+    #[test]
+    fn publishing_names_what_is_missing() {
+        let work = tempfile::tempdir().expect("test step");
+        let signer = Signer::generate().expect("test step");
+        let repo = work.path().join("registry");
+        let args = |package: PathBuf, source_dir: PathBuf| Args {
+            package,
+            plugins_repo: repo.clone(),
+            author_key: signer.public_line(),
+            source_dir,
+            open: false,
+        };
+        let message = |args| format!("{:#}", run(args).expect_err("must fail"));
+
+        let none = message(args(work.path().join("none.mcplugin"), work.path().into()));
+        assert!(none.contains("could not read"), "{none}");
+
+        let unsigned = work.path().join("dice-1.0.0.mcplugin");
+        fs::write(&unsigned, package("dice", "1.0.0", &["chat.send"])).expect("test step");
+        let unsigned_message = message(args(unsigned, work.path().into()));
+        assert!(
+            unsigned_message.contains("sign the package first"),
+            "{unsigned_message}"
+        );
+
+        let signed = signed_package(work.path(), "1.0.1", &signer);
+        let not_git = work.path().join("plain");
+        fs::create_dir_all(&not_git).expect("test step");
+        let no_git = message(args(signed, not_git));
+        assert!(no_git.contains("not a git checkout"), "{no_git}");
+        assert!(
+            !repo.exists(),
+            "nothing is written when the source is unusable"
+        );
+    }
+
+    #[test]
+    fn the_source_reference_comes_from_origin_and_the_head_commit_even_when_dirty() {
+        let work = tempfile::tempdir().expect("test step");
+        let source_dir = source_checkout(work.path());
+        fs::write(source_dir.join("untracked.txt"), "x").expect("test step");
+        let reference = source_ref(&source_dir).expect("a checkout with an origin");
+        assert_eq!(reference.repository, "https://example.org/dice.git");
+        assert_eq!(reference.commit.len(), 40);
+        assert_eq!(reference.path, "");
+    }
+
+    #[test]
+    fn steps_run_in_the_folder_and_report_failures() {
+        let dir = tempfile::tempdir().expect("test step");
+        let step = |words: &[&str]| words.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>();
+        run_in(dir.path(), &step(&["git", "--version"])).expect("git runs");
+        let failed = run_in(dir.path(), &step(&["git", "no-such-subcommand"])).expect_err("fails");
+        assert!(format!("{failed:#}").contains("`git no-such-subcommand` failed"));
+        let missing = run_in(dir.path(), &step(&["mumcord-no-such-program"])).expect_err("missing");
+        assert!(format!("{missing:#}").contains("could not run mumcord-no-such-program"));
+        assert!(run_in(dir.path(), &[]).is_err());
+    }
 }
