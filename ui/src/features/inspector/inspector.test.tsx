@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createMockApi, setApi, type MockApi, type Settings } from "../../api";
+import { createMockApi, EngineError, setApi, type MockApi, type Settings } from "../../api";
 import { applyLanguage } from "../../i18n";
 import { fakeView } from "../../app/testView";
 import { ViewContext } from "../../app/view";
@@ -183,6 +183,82 @@ describe("PacketInspector", () => {
     await screen.findByText("Packets (10 of 10)");
     fireEvent.click(screen.getByRole("button", { name: "Clear" }));
     await screen.findByText("No packets yet.");
+  });
+
+  it("narrows the list by type and by server", async () => {
+    setDevToolsUnlocked(true);
+    await api.packetCaptureSet(true);
+    render(<PacketInspector names={names} />);
+    await screen.findByText("Packets (10 of 10)");
+    fireEvent.click(screen.getByRole("combobox", { name: "Type" }));
+    const kinds = screen.getAllByRole("option").filter((o) => o.textContent !== "All types");
+    const kind = kinds[0]?.textContent ?? "";
+    fireEvent.click(screen.getByRole("option", { name: kind }));
+    expect(screen.queryByText("Packets (10 of 10)")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("combobox", { name: "Type" }));
+    fireEvent.click(screen.getByRole("option", { name: "All types" }));
+    expect(screen.getByText("Packets (10 of 10)")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("combobox", { name: "Server" }));
+    fireEvent.click(screen.getByRole("option", { name: "Test server" }));
+    expect(screen.getByText(/Packets \(\d+ of 10\)/u)).toBeInTheDocument();
+  });
+
+  it("holds the list while paused and picks up new packets on resume", async () => {
+    setDevToolsUnlocked(true);
+    await api.packetCaptureSet(true);
+    const poll = vi.spyOn(api, "packetCapturePoll");
+    render(<PacketInspector names={names} />);
+    await screen.findByText("Packets (10 of 10)");
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    expect(screen.getByText("Paused: new packets show up when you resume.")).toBeInTheDocument();
+    const calls = poll.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "Resume" }));
+    await waitFor(() => {
+      expect(poll.mock.calls.length).toBeGreaterThan(calls);
+    });
+    expect(screen.queryByText(/^Paused:/u)).not.toBeInTheDocument();
+  });
+
+  it("turns background capture on and puts the switch back when that fails", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    setDevToolsUnlocked(true);
+    await api.packetCaptureSet(true);
+    const background = vi.spyOn(api, "packetCaptureBackground");
+    render(<PacketInspector names={names} />);
+    await screen.findByText("Packets (10 of 10)");
+    const toggle = screen.getByRole("switch", { name: /Keep capturing in the background/u });
+    fireEvent.click(toggle);
+    expect(background).toHaveBeenCalledWith(true);
+    expect(
+      await screen.findByText("Capture continues after this window is closed."),
+    ).toBeInTheDocument();
+    background.mockRejectedValueOnce(new Error("no"));
+    fireEvent.click(toggle);
+    await waitFor(() => {
+      expect(toggle).toBeChecked();
+    });
+    expect(log).toHaveBeenCalled();
+  });
+
+  it("says nothing when the save dialog is cancelled and reports a failed export", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    setDevToolsUnlocked(true);
+    await api.packetCaptureSet(true);
+    const save = vi.spyOn(api, "packetCaptureExport");
+    render(<PacketInspector names={names} />);
+    await screen.findByText("Packets (10 of 10)");
+    save.mockResolvedValueOnce(false);
+    fireEvent.click(screen.getByRole("button", { name: "Export JSON" }));
+    await waitFor(() => {
+      expect(save).toHaveBeenCalledTimes(1);
+    });
+    expect(screen.queryByText("Export saved.")).not.toBeInTheDocument();
+    save.mockRejectedValueOnce(new EngineError("internal", "disk full"));
+    fireEvent.click(screen.getByRole("button", { name: "Export Markdown" }));
+    await waitFor(() => {
+      expect(log).toHaveBeenCalled();
+    });
+    expect(screen.getByRole("status", { name: "" })).not.toBeEmptyDOMElement();
   });
 });
 
