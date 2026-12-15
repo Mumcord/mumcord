@@ -40,4 +40,4 @@ export const SECTION_ICONS: Record<SectionId, SettingsIconName> = {
 };
 
 /** Groups that carry a "New" pill in the side list until the next release cycle. */
-export const NEW_SECTIONS: readonly SectionId[] = ["screenSharing", "camera", "recording"];
+export const NEW_SECTIONS: readonly SectionId[] = ["camera", "recording"];

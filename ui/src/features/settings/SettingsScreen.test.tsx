@@ -156,6 +156,15 @@ describe("SettingsScreen", () => {
     expect(identity).toHaveFocus();
   });
 
+  it("shows no New pill on Screen sharing any more, only on the newer Camera and Recording", () => {
+    renderScreen();
+    const list = screen.getByRole("tablist", { name: "Settings groups" });
+    const tab = (name: string) => within(list).getByRole("tab", { name });
+    expect(tab("Screen sharing").textContent).toBe("Screen sharing");
+    expect(tab("Camera").textContent).toBe("CameraNew");
+    expect(tab("Recording").textContent).toBe("RecordingNew");
+  });
+
   // Axe scans are CPU-heavy: they pass in seconds alone but can exceed the default 5 s timeout
   // when the whole suite runs in parallel.
   it.each(["dark", "light"] as const)(
