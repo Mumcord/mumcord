@@ -37,13 +37,18 @@ impl Pulse {
     pub(super) fn connect() -> Result<Self, String> {
         let path = pulseaudio::socket_path_from_env().ok_or("no PulseAudio protocol socket")?;
         let socket = UnixStream::connect(path).map_err(|e| e.to_string())?;
+        let cookie = pulseaudio::cookie_path_from_env()
+            .and_then(|p| std::fs::read(p).ok())
+            .unwrap_or_default();
+        Self::handshake(socket, cookie)
+    }
+
+    /// Authenticates on a connected socket and names the client.
+    fn handshake(socket: UnixStream, cookie: Vec<u8>) -> Result<Self, String> {
         socket
             .set_read_timeout(Some(TIMEOUT))
             .and_then(|()| socket.set_write_timeout(Some(TIMEOUT)))
             .map_err(|e| e.to_string())?;
-        let cookie = pulseaudio::cookie_path_from_env()
-            .and_then(|p| std::fs::read(p).ok())
-            .unwrap_or_default();
         let mut pulse = Self {
             socket: BufReader::new(socket),
             version: protocol::MAX_VERSION,
@@ -257,7 +262,230 @@ fn descendants(root: u32, children: &HashMap<u32, Vec<u32>>) -> HashSet<u32> {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::mpsc;
+
+    use pulseaudio::protocol::{
+        AuthReply, ClientInfo, ClientInfoList, PulseError, SetClientNameReply, SinkInputInfo,
+        SinkInputInfoList,
+    };
+
     use super::*;
+
+    const V: u16 = protocol::MAX_VERSION;
+
+    /// A sound server on the other end of a socket pair. It authenticates and names the client
+    /// like PipeWire does and hands every later request to `answer`.
+    fn serve(mut answer: impl FnMut(&mut UnixStream, u32, Command) + Send + 'static) -> Pulse {
+        let (client, server) = UnixStream::pair().expect("pair");
+        std::thread::spawn(move || {
+            let mut writer = server.try_clone().expect("clone");
+            let mut reader = BufReader::new(server);
+            while let Ok((seq, command)) = protocol::read_command_message(&mut reader, V) {
+                match command {
+                    Command::Auth(_) => {
+                        let reply = AuthReply {
+                            version: V,
+                            ..AuthReply::default()
+                        };
+                        protocol::write_reply_message(&mut writer, seq, &reply, V).expect("auth");
+                    }
+                    Command::SetClientName(_) => {
+                        let reply = SetClientNameReply { client_id: 1 };
+                        protocol::write_reply_message(&mut writer, seq, &reply, V).expect("name");
+                    }
+                    other => answer(&mut writer, seq, other),
+                }
+            }
+        });
+        Pulse::handshake(client, Vec::new()).expect("handshake")
+    }
+
+    fn props(pairs: &[(&CStr, &str)]) -> protocol::Props {
+        let mut props = protocol::Props::new();
+        for (key, value) in pairs {
+            let value = CString::new(*value).expect("value");
+            props.set_bytes(*key, value.as_bytes_with_nul());
+        }
+        props
+    }
+
+    fn input(index: u32, client: Option<u32>, pairs: &[(&CStr, &str)]) -> SinkInputInfo {
+        let mut cvolume = ChannelVolume::empty();
+        cvolume.push(Volume::NORM);
+        SinkInputInfo {
+            index,
+            client_index: client,
+            has_volume: true,
+            volume_writable: true,
+            cvolume,
+            props: props(pairs),
+            ..SinkInputInfo::default()
+        }
+    }
+
+    /// Answers the two list requests of `streams()` with these inputs and clients.
+    fn lists(
+        inputs: SinkInputInfoList,
+        clients: ClientInfoList,
+    ) -> impl FnMut(&mut UnixStream, u32, Command) + Send + 'static {
+        move |w, seq, command| match command {
+            Command::GetSinkInputInfoList => {
+                protocol::write_reply_message(w, seq, &inputs, V).expect("inputs");
+            }
+            Command::GetClientInfoList => {
+                protocol::write_reply_message(w, seq, &clients, V).expect("clients");
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+    }
+
+    #[test]
+    fn streams_carry_the_checked_pid_and_the_names_of_their_app() {
+        let name = Prop::ApplicationName.to_c_str();
+        let binary = Prop::ApplicationProcessBinary.to_c_str();
+        let claimed = Prop::ApplicationProcessId.to_c_str();
+        let own = std::process::id().to_string();
+        let mut corked = input(6, None, &[(name, "  "), (binary, "mpv")]);
+        corked.corked = true;
+        let mut fixed = input(8, None, &[(name, "Fixed")]);
+        fixed.volume_writable = false;
+        let inputs = vec![
+            // The pid PipeWire checked wins over the one the app claims.
+            input(5, Some(1), &[(claimed, "1111")]),
+            corked,
+            input(7, None, &[(name, "Game")]),
+            fixed,
+            input(9, None, &[(name, "Mumcord"), (claimed, &own)]),
+        ];
+        let clients = vec![ClientInfo {
+            index: 1,
+            props: props(&[(SECURE_PID, "4242"), (binary, "firefox"), (name, "Firefox")]),
+            ..ClientInfo::default()
+        }];
+        let mut pulse = serve(lists(inputs, clients));
+        let streams = pulse.streams().expect("streams");
+        let got: Vec<_> = streams
+            .iter()
+            .map(|s| {
+                (
+                    s.id.as_str(),
+                    s.app_key.as_str(),
+                    s.name.as_str(),
+                    s.program.as_str(),
+                    s.playing,
+                )
+            })
+            .collect();
+        assert_eq!(
+            got,
+            [
+                ("5:4242", "firefox", "Firefox", "firefox", true),
+                ("6:0", "mpv", "mpv", "mpv", false),
+                ("7:0", "Game", "Game", "", true),
+            ]
+        );
+        assert_eq!(streams[0].volume, vec![1.0]);
+    }
+
+    fn stream(id: &str) -> Stream {
+        Stream {
+            id: id.into(),
+            app_key: "mpv".into(),
+            name: "mpv".into(),
+            program: "mpv".into(),
+            playing: true,
+            volume: vec![1.0],
+        }
+    }
+
+    #[test]
+    fn set_volume_sends_the_cubic_volume_of_every_channel_to_the_stream() {
+        let (tx, rx) = mpsc::channel();
+        let mut pulse = serve(move |w, seq, command| {
+            let Command::SetSinkInputVolume(params) = command else {
+                panic!("unexpected {command:?}");
+            };
+            tx.send(params).expect("send");
+            protocol::write_ack_message(w, seq).expect("ack");
+        });
+        pulse
+            .set_volume(&stream("12:4242"), &[1.0, 0.125])
+            .expect("set");
+        let params = rx.recv().expect("params");
+        assert_eq!(params.index, 12);
+        assert_eq!(
+            params.volume.channels(),
+            [
+                Volume::NORM,
+                Volume::from_u32_clamped(Volume::NORM.as_u32() / 2)
+            ]
+        );
+        assert_eq!(
+            pulse.set_volume(&stream("x"), &[1.0]),
+            Err("bad stream id".into())
+        );
+    }
+
+    #[test]
+    fn an_error_from_the_server_keeps_the_connection_usable() {
+        let mut first = true;
+        let mut pulse = serve(move |w, seq, command| {
+            assert!(matches!(command, Command::SetSinkInputVolume(_)));
+            if std::mem::take(&mut first) {
+                protocol::write_error(w, seq, &PulseError::NoEntity).expect("error");
+            } else {
+                protocol::write_ack_message(w, seq).expect("ack");
+            }
+        });
+        assert!(pulse.set_volume(&stream("1:0"), &[1.0]).is_err());
+        assert!(!pulse.broken);
+        assert_eq!(pulse.set_volume(&stream("1:0"), &[1.0]), Ok(()));
+    }
+
+    #[test]
+    fn an_answer_out_of_order_breaks_the_connection() {
+        let mut pulse = serve(|w, seq, _| {
+            protocol::write_ack_message(w, seq.wrapping_add(7)).expect("ack");
+        });
+        assert_eq!(
+            pulse.set_volume(&stream("1:0"), &[1.0]),
+            Err("sound server answered out of order".into())
+        );
+        assert_eq!(
+            pulse.set_volume(&stream("1:0"), &[1.0]),
+            Err("sound server connection lost".into())
+        );
+        assert_eq!(pulse.streams(), Err("sound server connection lost".into()));
+
+        let mut pulse = serve(|w, seq, _| {
+            let empty: SinkInputInfoList = Vec::new();
+            protocol::write_reply_message(w, seq + 1, &empty, V).expect("reply");
+        });
+        assert_eq!(
+            pulse.streams(),
+            Err("sound server answered out of order".into())
+        );
+        assert!(pulse.broken);
+    }
+
+    #[test]
+    fn a_server_that_hangs_up_breaks_the_connection() {
+        let mut pulse = serve(|w, _, _| {
+            w.shutdown(std::net::Shutdown::Both).expect("shutdown");
+        });
+        assert!(pulse.streams().is_err());
+        assert!(pulse.broken);
+    }
+
+    #[test]
+    fn own_processes_contain_this_process_and_are_reused_for_a_while() {
+        let mut pulse = serve(|_, _, _| {});
+        let own = pulse.own_processes();
+        assert!(own.contains(&std::process::id()));
+        let at = pulse.own.as_ref().expect("cached").0;
+        assert_eq!(pulse.own_processes(), own);
+        assert_eq!(pulse.own.as_ref().expect("cached").0, at, "reused");
+    }
 
     #[test]
     fn cubic_volumes_round_trip_exactly() {
