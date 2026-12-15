@@ -13,6 +13,8 @@
 pub(crate) mod batch;
 mod channel_audio;
 mod channel_password;
+#[cfg(test)]
+mod channel_password_tests;
 mod connect;
 mod connection;
 #[cfg(test)]
@@ -39,6 +41,8 @@ mod recording;
 mod recording_tests;
 mod snapshot;
 mod supervisor;
+#[cfg(test)]
+mod supervisor_tests;
 mod telemetry;
 #[cfg(test)]
 mod test_support;
