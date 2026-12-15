@@ -158,4 +158,26 @@ mod tests {
         assert!(!read_from(&root, "missing"));
         std::fs::remove_dir_all(&root).expect("cleanup");
     }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_stored_compatibility_mode_is_read_from_the_profile() {
+        use mumcord_engine::store::{DB_FILE_NAME, Store};
+
+        let base = tempfile::tempdir().expect("temp dir");
+        assert!(!read_from(base.path(), "app.id"), "first start");
+
+        let dir = base.path().join("app.id");
+        std::fs::create_dir(&dir).expect("profile folder");
+        let store = Store::open(&dir).expect("store");
+        let mut settings = store.settings().expect("settings");
+        assert!(!read_from(base.path(), "app.id"));
+        settings.ptt_compatibility_mode = true;
+        store.save_settings(&settings).expect("saved");
+        drop(store);
+        assert!(read_from(base.path(), "app.id"));
+
+        std::fs::write(dir.join(DB_FILE_NAME), b"not a database").expect("broken");
+        assert!(!read_from(base.path(), "app.id"), "unreadable means off");
+    }
 }
