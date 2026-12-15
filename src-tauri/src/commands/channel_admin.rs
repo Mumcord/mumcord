@@ -479,6 +479,8 @@ fn acl_cell(cell: Cell) -> AclCell {
     }
 }
 
+/// The rights the user would lose here with these rules, as permission bits (FR-10.41); empty for
+/// the SuperUser.
 #[tauri::command]
 pub fn channel_acl_lockout(
     engine: State<'_, Engine>,
