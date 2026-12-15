@@ -17,6 +17,8 @@
 //!
 //! Logs carry reason codes only, never app names, binaries or process ids (FR-7.87).
 
+use std::collections::HashMap;
+
 use mumcord_audio::{FRAME_SAMPLES, Frame};
 
 use super::matcher::{MatchedApp, SoundStream};
@@ -241,6 +243,155 @@ impl Frames {
     }
 }
 
+/// What the share's sound knows of PipeWire's graph: the playback streams with their clients,
+/// and the ports. A stream's app details come from its own properties, else from its client's:
+/// native PipeWire apps set them only on the client. Kept apart from the PipeWire proxies, which
+/// only feed it, so its decisions need no daemon.
+#[derive(Debug, Default)]
+struct Graph {
+    /// `None` while only listing.
+    target: Option<SoundTarget>,
+    /// Each client's details, once its info came.
+    clients: HashMap<u32, Option<Playback>>,
+    streams: HashMap<u32, Stream>,
+    ports: HashMap<u32, Port>,
+}
+
+/// A playback stream with what its info said.
+#[derive(Debug, Default)]
+struct Stream {
+    props: Option<Playback>,
+    /// The stream's client (from `client.id`).
+    client: Option<u32>,
+    /// The stream belongs in the share's sound.
+    wanted: bool,
+}
+
+#[derive(Debug)]
+struct Port {
+    node: u32,
+    output: bool,
+    side: Side,
+}
+
+impl Graph {
+    fn new(target: Option<SoundTarget>) -> Self {
+        Self {
+            target,
+            ..Self::default()
+        }
+    }
+
+    fn add_client(&mut self, id: u32) {
+        self.clients.insert(id, None);
+    }
+
+    fn add_stream(&mut self, id: u32, client: Option<u32>) {
+        self.streams.insert(
+            id,
+            Stream {
+                client,
+                ..Stream::default()
+            },
+        );
+    }
+
+    fn add_port(&mut self, id: u32, port: Port) {
+        self.ports.insert(id, port);
+    }
+
+    /// A client's details came: its streams are decided anew. `own` is only read when it has
+    /// any. Whether the links may have to change.
+    fn client_info(&mut self, id: u32, props: Playback, own: impl FnOnce() -> Vec<u32>) -> bool {
+        if let Some(client) = self.clients.get_mut(&id) {
+            *client = Some(props);
+        }
+        let streams: Vec<u32> = self
+            .streams
+            .iter()
+            .filter(|(_, s)| s.client == Some(id))
+            .map(|(stream, _)| *stream)
+            .collect();
+        if streams.is_empty() {
+            return false;
+        }
+        let own = own();
+        for stream in streams {
+            self.decide(stream, &own);
+        }
+        true
+    }
+
+    /// A stream's own details came: it is decided anew.
+    fn stream_info(&mut self, id: u32, props: Playback, own: &[u32]) {
+        if let Some(stream) = self.streams.get_mut(&id) {
+            stream.props = Some(props);
+        }
+        self.decide(id, own);
+    }
+
+    fn remove(&mut self, id: u32) {
+        self.clients.remove(&id);
+        self.streams.remove(&id);
+        self.ports.remove(&id);
+    }
+
+    /// A stream's details, once its own info and that of its client (if any) came.
+    fn playback(&self, stream: u32) -> Option<Playback> {
+        let stream = self.streams.get(&stream)?;
+        let own = stream.props.clone()?;
+        let client = match stream.client.and_then(|c| self.clients.get(&c)) {
+            Some(client) => Some(client.as_ref()?),
+            None => None,
+        };
+        Some(own.or_client(client))
+    }
+
+    /// Every stream whose details are complete.
+    fn playbacks(&self) -> Vec<Playback> {
+        self.streams
+            .keys()
+            .filter_map(|id| self.playback(*id))
+            .collect()
+    }
+
+    fn decide(&mut self, stream: u32, own: &[u32]) {
+        let Some(target) = &self.target else { return };
+        let Some(playback) = self.playback(stream) else {
+            return;
+        };
+        let wanted = target.wants(&playback, own);
+        if let Some(stream) = self.streams.get_mut(&stream) {
+            stream.wanted = wanted;
+        }
+    }
+
+    /// The links to have into the capture stream `capture`, as (output port, input port);
+    /// `None` until its two inputs are known.
+    fn links(&self, capture: u32) -> Option<Vec<(u32, u32)>> {
+        let input = |side| {
+            self.ports
+                .iter()
+                .find(|(_, p)| p.node == capture && !p.output && p.side == side)
+                .map(|(id, _)| *id)
+        };
+        let (left, right) = (input(Side::Left)?, input(Side::Right)?);
+        let outputs = self
+            .ports
+            .iter()
+            .filter(|(_, p)| p.output && self.streams.get(&p.node).is_some_and(|s| s.wanted));
+        Some(wanted_links(
+            outputs.map(|(id, p)| (*id, p.side)),
+            [left, right],
+        ))
+    }
+
+    /// The node a port belongs to.
+    fn node_of(&self, port: u32) -> Option<u32> {
+        self.ports.get(&port).map(|p| p.node)
+    }
+}
+
 #[cfg(target_os = "linux")]
 mod pipewire_side {
     use std::cell::{Cell, RefCell};
@@ -269,7 +420,7 @@ mod pipewire_side {
     use pw::stream::{StreamFlags, StreamRc, StreamState};
     use pw::types::ObjectType;
 
-    use super::{Frames, Playback, Side, SoundTarget, own_pids, side, wanted_links};
+    use super::{Frames, Graph, Playback, Port, SoundTarget, own_pids, side};
     use crate::screen_share::capture::SoundSource;
     use crate::screen_share::sound::SoundUnavailable;
     use crate::screen_share::sound::matcher::SoundStream;
@@ -290,25 +441,38 @@ mod pipewire_side {
     /// (cpal and the Wayland capture use it); what can be missing is the running daemon, e.g. on
     /// a PulseAudio-only system.
     pub fn running() -> bool {
-        let connected = connect().is_ok();
+        let connected = connect(None).is_ok();
         if !connected {
             tracing::info!(reason = "no_pipewire", "screen share sound unavailable");
         }
         connected
     }
 
-    fn connect() -> Result<(MainLoopRc, CoreRc), pw::Error> {
+    /// Connects to the daemon `remote` names; `None` is the user's own.
+    fn connect(remote: Option<&str>) -> Result<(MainLoopRc, CoreRc), pw::Error> {
         pw::init();
         let mainloop = MainLoopRc::new(None)?;
         let context = ContextRc::new(&mainloop, None)?;
-        let core = context.connect_rc(None)?;
+        let props = remote.map(|name| {
+            let mut props = PropertiesBox::new();
+            props.insert(*pw::keys::REMOTE_NAME, name);
+            props
+        });
+        let core = context.connect_rc(props)?;
         Ok((mainloop, core))
     }
 
     /// The playback streams running now, without Mumcord's own: what the window matcher and
     /// the "Which app's sound?" list work with (FR-7.82, FR-7.83). Call it again to refresh.
     pub fn playback_streams() -> Result<Vec<SoundStream>, SoundUnavailable> {
-        let found = list().map_err(|e| {
+        playback_streams_on(None)
+    }
+
+    /// [`playback_streams`] of the daemon `remote` names.
+    pub(super) fn playback_streams_on(
+        remote: Option<&str>,
+    ) -> Result<Vec<SoundStream>, SoundUnavailable> {
+        let found = list(remote).map_err(|e| {
             tracing::info!(error = %e, reason = "no_pipewire", "playback streams not listed");
             SoundUnavailable::NoPipeWire
         })?;
@@ -320,20 +484,15 @@ mod pipewire_side {
             .collect())
     }
 
-    fn list() -> Result<Vec<Playback>, pw::Error> {
-        let (mainloop, core) = connect()?;
+    fn list(remote: Option<&str>) -> Result<Vec<Playback>, pw::Error> {
+        let (mainloop, core) = connect(remote)?;
         let registry = core.get_registry_rc()?;
-        let graph = Rc::new(RefCell::new(Graph::new(None, core.clone(), None)));
-        let _registry_listener = Graph::watch(&graph, &registry);
+        let live = Rc::new(RefCell::new(Live::new(None, core.clone(), None)));
+        let _registry_listener = Live::watch(&live, &registry);
         // Round trips: the globals, then the bound objects' info.
         roundtrip(&mainloop, &core)?;
         roundtrip(&mainloop, &core)?;
-        let graph = graph.borrow();
-        Ok(graph
-            .nodes
-            .keys()
-            .filter_map(|id| graph.playback(*id))
-            .collect())
+        Ok(live.borrow().graph.playbacks())
     }
 
     /// Runs the loop until the daemon answered everything sent so far.
@@ -395,6 +554,14 @@ mod pipewire_side {
         /// Starts capturing `target`. `NoPipeWire` without a daemon, `CaptureFailed` when the
         /// capture stream could not be opened.
         pub fn start(target: SoundTarget) -> Result<Self, SoundUnavailable> {
+            Self::start_on(target, None)
+        }
+
+        /// [`Self::start`] on the daemon `remote` names.
+        pub(super) fn start_on(
+            target: SoundTarget,
+            remote: Option<String>,
+        ) -> Result<Self, SoundUnavailable> {
             let frames = Arc::new(ArrayQueue::new(QUEUE_FRAMES));
             let failed = Arc::new(AtomicBool::new(false));
             let (quit, quit_rx) = pw::channel::channel();
@@ -404,7 +571,10 @@ mod pipewire_side {
                 .spawn({
                     let (frames, failed) = (frames.clone(), failed.clone());
                     move || {
-                        if let Err(reason) = run(target, frames, &failed, quit_rx, &ready_tx) {
+                        let remote = remote.as_deref();
+                        if let Err(reason) =
+                            run(target, remote, frames, &failed, quit_rx, &ready_tx)
+                        {
                             // Nobody may wait any more when the start timed out.
                             let _ = ready_tx.send(Err(reason));
                         }
@@ -467,75 +637,59 @@ mod pipewire_side {
         }
     }
 
-    /// The playback streams with their clients, and while capturing, the links that carry the
-    /// wanted ones into the capture stream. A stream's app details come from its own
-    /// properties, else from its client's: native PipeWire apps set them only on the client.
-    struct Graph {
-        /// `None` while only listing.
-        target: Option<SoundTarget>,
+    /// The PipeWire side of [`Graph`]: the bound clients and playback streams that feed it, and
+    /// while capturing, the links that carry the wanted streams into the capture stream.
+    struct Live {
+        graph: Graph,
         core: CoreRc,
         stream: Option<StreamRc>,
         clients: HashMap<u32, Watched<Client, ClientListener>>,
         nodes: HashMap<u32, Watched<Node, NodeListener>>,
-        ports: HashMap<u32, Port>,
         links: HashMap<(u32, u32), Link>,
     }
 
-    /// A bound client or playback stream with what its info said.
+    /// A bound client or playback stream, kept for as long as its info is wanted.
     struct Watched<P, L> {
         _proxy: P,
         _listener: L,
-        props: Option<Playback>,
-        /// A stream's client (from `client.id`).
-        client: Option<u32>,
-        /// A stream belongs in the share's sound.
-        wanted: bool,
     }
 
-    struct Port {
-        node: u32,
-        output: bool,
-        side: Side,
-    }
-
-    impl Graph {
+    impl Live {
         fn new(target: Option<SoundTarget>, core: CoreRc, stream: Option<StreamRc>) -> Self {
             Self {
-                target,
+                graph: Graph::new(target),
                 core,
                 stream,
                 clients: HashMap::new(),
                 nodes: HashMap::new(),
-                ports: HashMap::new(),
                 links: HashMap::new(),
             }
         }
 
         /// Follows the registry for as long as the returned listener lives.
-        fn watch(graph: &Rc<RefCell<Self>>, registry: &RegistryRc) -> pw::registry::Listener {
+        fn watch(live: &Rc<RefCell<Self>>, registry: &RegistryRc) -> pw::registry::Listener {
             registry
                 .add_listener_local()
                 .global({
-                    let (graph, registry) = (Rc::downgrade(graph), registry.downgrade());
+                    let (live, registry) = (Rc::downgrade(live), registry.downgrade());
                     move |global| {
-                        if let (Some(graph), Some(registry)) = (graph.upgrade(), registry.upgrade())
-                        {
-                            Self::add(&graph, &registry, global);
+                        if let (Some(live), Some(registry)) = (live.upgrade(), registry.upgrade()) {
+                            Self::add(&live, &registry, global);
                         }
                     }
                 })
                 .global_remove({
-                    let graph = Rc::downgrade(graph);
+                    let live = Rc::downgrade(live);
                     move |id| {
-                        if let Some(graph) = graph.upgrade() {
-                            graph.borrow_mut().remove(id);
+                        if let Some(live) = live.upgrade() {
+                            live.borrow_mut().remove(id);
                         }
                     }
                 })
                 .register()
         }
 
-        fn add(graph: &Rc<RefCell<Self>>, registry: &RegistryRc, global: &GlobalObject<&DictRef>) {
+        fn add(live: &Rc<RefCell<Self>>, registry: &RegistryRc, global: &GlobalObject<&DictRef>) {
             let id = global.id;
             match global.type_ {
                 ObjectType::Client => {
@@ -543,43 +697,29 @@ mod pipewire_side {
                         tracing::debug!(reason = "bind_failed", "sound client not watched");
                         return;
                     };
-                    let weak = Rc::downgrade(graph);
+                    let weak = Rc::downgrade(live);
                     let listener = client
                         .add_listener_local()
                         .info(move |info| {
                             if !info.change_mask().contains(ClientChangeMask::PROPS) {
                                 return;
                             }
-                            let (Some(graph), Some(props)) = (weak.upgrade(), info.props()) else {
+                            let (Some(live), Some(props)) = (weak.upgrade(), info.props()) else {
                                 return;
                             };
-                            let mut graph = graph.borrow_mut();
-                            if let Some(client) = graph.clients.get_mut(&id) {
-                                client.props = Some(playback(props));
-                            }
-                            let streams: Vec<u32> = graph
-                                .nodes
-                                .iter()
-                                .filter(|(_, n)| n.client == Some(id))
-                                .map(|(node, _)| *node)
-                                .collect();
-                            if !streams.is_empty() {
-                                let own = own_pids();
-                                for node in streams {
-                                    graph.decide(node, &own);
-                                }
-                                graph.reconcile();
+                            let mut live = live.borrow_mut();
+                            if live.graph.client_info(id, playback(props), own_pids) {
+                                live.reconcile();
                             }
                         })
                         .register();
-                    graph.borrow_mut().clients.insert(
+                    let mut live = live.borrow_mut();
+                    live.graph.add_client(id);
+                    live.clients.insert(
                         id,
                         Watched {
                             _proxy: client,
                             _listener: listener,
-                            props: None,
-                            client: None,
-                            wanted: false,
                         },
                     );
                 }
@@ -590,32 +730,29 @@ mod pipewire_side {
                         tracing::debug!(reason = "bind_failed", "playback stream not watched");
                         return;
                     };
-                    let weak = Rc::downgrade(graph);
+                    let weak = Rc::downgrade(live);
                     let listener = node
                         .add_listener_local()
                         .info(move |info| {
                             if !info.change_mask().contains(NodeChangeMask::PROPS) {
                                 return;
                             }
-                            let (Some(graph), Some(props)) = (weak.upgrade(), info.props()) else {
+                            let (Some(live), Some(props)) = (weak.upgrade(), info.props()) else {
                                 return;
                             };
-                            let mut graph = graph.borrow_mut();
-                            if let Some(node) = graph.nodes.get_mut(&id) {
-                                node.props = Some(playback(props));
-                            }
-                            graph.decide(id, &own_pids());
-                            graph.reconcile();
+                            let mut live = live.borrow_mut();
+                            live.graph.stream_info(id, playback(props), &own_pids());
+                            live.reconcile();
                         })
                         .register();
-                    graph.borrow_mut().nodes.insert(
+                    let client = props_of(global, "client.id").and_then(|c| c.parse().ok());
+                    let mut live = live.borrow_mut();
+                    live.graph.add_stream(id, client);
+                    live.nodes.insert(
                         id,
                         Watched {
                             _proxy: node,
                             _listener: listener,
-                            props: None,
-                            client: props_of(global, "client.id").and_then(|c| c.parse().ok()),
-                            wanted: false,
                         },
                     );
                 }
@@ -629,69 +766,36 @@ mod pipewire_side {
                         output: props_of(global, "port.direction").as_deref() == Some("out"),
                         side: side(props_of(global, "audio.channel").as_deref()),
                     };
-                    let mut graph = graph.borrow_mut();
-                    graph.ports.insert(id, port);
-                    graph.reconcile();
+                    let mut live = live.borrow_mut();
+                    live.graph.add_port(id, port);
+                    live.reconcile();
                 }
                 _ => {}
             }
         }
 
         fn remove(&mut self, id: u32) {
+            self.graph.remove(id);
             self.clients.remove(&id);
             self.nodes.remove(&id);
-            self.ports.remove(&id);
             self.links
                 .retain(|(output, input), _| *output != id && *input != id);
-        }
-
-        /// A stream's details, once its own info and that of its client (if any) came.
-        fn playback(&self, node: u32) -> Option<Playback> {
-            let node = self.nodes.get(&node)?;
-            let own = node.props.clone()?;
-            let client = match node.client.and_then(|c| self.clients.get(&c)) {
-                Some(client) => Some(client.props.as_ref()?),
-                None => None,
-            };
-            Some(own.or_client(client))
-        }
-
-        fn decide(&mut self, node: u32, own: &[u32]) {
-            let Some(target) = &self.target else { return };
-            let Some(playback) = self.playback(node) else {
-                return;
-            };
-            let wanted = target.wants(&playback, own);
-            if let Some(node) = self.nodes.get_mut(&node) {
-                node.wanted = wanted;
-            }
         }
 
         /// Creates the links that are missing and drops those no longer wanted.
         fn reconcile(&mut self) {
             let Some(stream) = &self.stream else { return };
             let own = stream.node_id();
-            let input = |side| {
-                self.ports
-                    .iter()
-                    .find(|(_, p)| p.node == own && !p.output && p.side == side)
-                    .map(|(id, _)| *id)
-            };
             // Until the stream is connected and its ports are known there is nothing to link.
-            let (Some(left), Some(right)) = (input(Side::Left), input(Side::Right)) else {
+            let Some(wanted) = self.graph.links(own) else {
                 return;
             };
-            let outputs = self
-                .ports
-                .iter()
-                .filter(|(_, p)| p.output && self.nodes.get(&p.node).is_some_and(|n| n.wanted));
-            let wanted = wanted_links(outputs.map(|(id, p)| (*id, p.side)), [left, right]);
             self.links.retain(|key, _| wanted.contains(key));
             for (output, input) in wanted {
                 if self.links.contains_key(&(output, input)) {
                     continue;
                 }
-                let Some(node) = self.ports.get(&output).map(|p| p.node) else {
+                let Some(node) = self.graph.node_of(output) else {
                     continue;
                 };
                 let mut props = PropertiesBox::new();
@@ -717,12 +821,13 @@ mod pipewire_side {
     /// told to quit or PipeWire goes away.
     fn run(
         target: SoundTarget,
+        remote: Option<&str>,
         frames: Arc<ArrayQueue<Frame>>,
         failed: &Arc<AtomicBool>,
         quit: pw::channel::Receiver<()>,
         ready: &mpsc::SyncSender<Result<(), SoundUnavailable>>,
     ) -> Result<(), SoundUnavailable> {
-        let (mainloop, core) = connect().map_err(|e| {
+        let (mainloop, core) = connect(remote).map_err(|e| {
             tracing::info!(error = %e, reason = "no_pipewire", "screen share sound not started");
             SoundUnavailable::NoPipeWire
         })?;
@@ -733,7 +838,7 @@ mod pipewire_side {
         let registry = core.get_registry_rc().map_err(broken)?;
         let stream =
             StreamRc::new(core.clone(), "mumcord-share-sound", capture_props()).map_err(broken)?;
-        let graph = Rc::new(RefCell::new(Graph::new(
+        let live = Rc::new(RefCell::new(Live::new(
             Some(target),
             core.clone(),
             Some(stream.clone()),
@@ -770,17 +875,17 @@ mod pipewire_side {
                 }
             })
             .register();
-        let _registry_listener = Graph::watch(&graph, &registry);
+        let _registry_listener = Live::watch(&live, &registry);
         let _stream_listener = stream
             .add_local_listener_with_user_data(Frames::default())
             .state_changed({
-                let graph = Rc::downgrade(&graph);
+                let live = Rc::downgrade(&live);
                 move |_, _, _, new| match new {
                     StreamState::Error(_) => stop("stream_error"),
                     // The stream's node id is known from here on; its ports may be too.
                     StreamState::Paused | StreamState::Streaming => {
-                        if let Some(graph) = graph.upgrade() {
-                            graph.borrow_mut().reconcile();
+                        if let Some(live) = live.upgrade() {
+                            live.borrow_mut().reconcile();
                         }
                     }
                     _ => {}
@@ -1053,266 +1158,163 @@ mod tests {
         assert!(done.iter().flatten().all(|s| *s <= 1.0), "clamped");
     }
 
-    /// Against a real PipeWire with WirePlumber, playing test tones with `pw-play`. Runs only
-    /// with `MUMCORD_PIPEWIRE_LIVE=1` (set by the E2E image), so `cargo test` never makes noise
-    /// on a desktop; skipped without a daemon or `pw-play`.
+    /// The capture stream's node with its left (90) and right (91) inputs.
+    const CAPTURE: u32 = 9;
+
+    fn port(node: u32, output: bool, side: Side) -> Port {
+        Port { node, output, side }
+    }
+
+    /// A graph with the capture stream's two inputs.
+    fn capturing(target: SoundTarget) -> Graph {
+        let mut graph = Graph::new(Some(target));
+        graph.add_port(90, port(CAPTURE, false, Side::Left));
+        graph.add_port(91, port(CAPTURE, false, Side::Right));
+        graph
+    }
+
+    fn sorted(links: Option<Vec<(u32, u32)>>) -> Vec<(u32, u32)> {
+        let mut links = links.unwrap();
+        links.sort_unstable();
+        links
+    }
+
+    #[test]
+    fn nothing_is_linked_until_both_capture_inputs_are_known() {
+        let mut graph = Graph::new(Some(SoundTarget::Desktop));
+        graph.add_stream(1, None);
+        graph.stream_info(1, stream(Some(5), "mpv"), &[]);
+        graph.add_port(10, port(1, true, Side::Left));
+        assert_eq!(graph.links(CAPTURE), None);
+        graph.add_port(90, port(CAPTURE, false, Side::Left));
+        assert_eq!(graph.links(CAPTURE), None, "the right input is missing");
+        graph.add_port(91, port(CAPTURE, false, Side::Right));
+        assert_eq!(sorted(graph.links(CAPTURE)), [(10, 90)]);
+    }
+
+    #[test]
+    fn the_desktop_links_foreign_streams_and_leaves_mumcord_out() {
+        let mut graph = capturing(SoundTarget::Desktop);
+        let own = [100];
+        graph.add_stream(1, None);
+        graph.add_stream(2, None);
+        graph.add_port(10, port(1, true, Side::Left));
+        graph.add_port(11, port(1, true, Side::Right));
+        graph.add_port(20, port(2, true, Side::Both));
+        // An input port of a stream is never linked.
+        graph.add_port(12, port(1, false, Side::Left));
+        assert_eq!(sorted(graph.links(CAPTURE)), [], "no details yet");
+
+        graph.stream_info(1, stream(Some(5), "mpv"), &own);
+        graph.stream_info(2, stream(Some(100), "mumcord"), &own);
+        assert_eq!(sorted(graph.links(CAPTURE)), [(10, 90), (11, 91)]);
+        assert_eq!(graph.node_of(11), Some(1));
+        assert_eq!(graph.node_of(99), None);
+    }
+
+    #[test]
+    fn a_native_stream_is_decided_once_its_client_spoke() {
+        let app = SoundTarget::App(MatchedApp {
+            app_name: Some("mpv".into()),
+            binary: Some("mpv".into()),
+            icon_name: None,
+            pids: vec![],
+        });
+        let mut graph = capturing(app);
+        graph.add_client(7);
+        graph.add_stream(1, Some(7));
+        graph.add_port(10, port(1, true, Side::Both));
+        graph.stream_info(
+            1,
+            Playback {
+                app_name: Some("Video".into()),
+                ..Playback::default()
+            },
+            &[],
+        );
+        assert_eq!(graph.playback(1), None, "the client's details are missing");
+        assert_eq!(sorted(graph.links(CAPTURE)), []);
+
+        let mut asked = false;
+        let changed = graph.client_info(7, stream(Some(55), "mpv"), || {
+            asked = true;
+            vec![100]
+        });
+        assert!(changed && asked);
+        assert_eq!(sorted(graph.links(CAPTURE)), [(10, 90), (10, 91)]);
+        let merged = graph.playback(1).unwrap();
+        assert_eq!(merged.app_name.as_deref(), Some("Video"));
+        assert_eq!(merged.binary.as_deref(), Some("mpv"));
+    }
+
+    #[test]
+    fn a_client_without_streams_changes_nothing() {
+        let mut graph = capturing(SoundTarget::Desktop);
+        graph.add_client(7);
+        let changed = graph.client_info(7, stream(Some(55), "mpv"), || {
+            panic!("own processes are only read for streams")
+        });
+        assert!(!changed);
+        assert_eq!(graph.clients.get(&7), Some(&Some(stream(Some(55), "mpv"))));
+        // A client nobody announced is not taken in.
+        assert!(!graph.client_info(8, stream(Some(56), "vlc"), Vec::new));
+        assert!(!graph.clients.contains_key(&8));
+    }
+
+    #[test]
+    fn a_removed_stream_or_port_leaves_the_links() {
+        let mut graph = capturing(SoundTarget::Desktop);
+        graph.add_stream(1, None);
+        graph.add_stream(2, None);
+        graph.stream_info(1, stream(Some(5), "mpv"), &[]);
+        graph.stream_info(2, stream(Some(6), "vlc"), &[]);
+        graph.add_port(10, port(1, true, Side::Left));
+        graph.add_port(20, port(2, true, Side::Right));
+        assert_eq!(sorted(graph.links(CAPTURE)), [(10, 90), (20, 91)]);
+
+        graph.remove(20);
+        assert_eq!(sorted(graph.links(CAPTURE)), [(10, 90)]);
+        graph.remove(1);
+        assert_eq!(sorted(graph.links(CAPTURE)), []);
+        graph.remove(90);
+        assert_eq!(graph.links(CAPTURE), None, "the capture input went away");
+    }
+
+    #[test]
+    fn listing_only_collects_the_complete_streams() {
+        let mut graph = Graph::new(None);
+        graph.add_client(7);
+        graph.add_stream(1, None);
+        graph.add_stream(2, Some(7));
+        graph.add_stream(3, None);
+        graph.stream_info(1, stream(Some(5), "mpv"), &[]);
+        graph.stream_info(2, Playback::default(), &[]);
+        graph.client_info(7, stream(Some(6), "vlc"), Vec::new);
+        // An info for a stream that went away is dropped.
+        graph.stream_info(4, stream(Some(8), "gone"), &[]);
+        let mut binaries: Vec<_> = graph
+            .playbacks()
+            .into_iter()
+            .filter_map(|p| p.binary)
+            .collect();
+        binaries.sort();
+        assert_eq!(binaries, ["mpv", "vlc"]);
+        assert!(
+            graph.streams.values().all(|s| !s.wanted),
+            "nothing is wanted without a target"
+        );
+    }
+
     #[cfg(target_os = "linux")]
-    mod live {
-        use std::path::Path;
-        use std::process::{Child, Command};
-        use std::time::{Duration, Instant};
-
-        use super::*;
-        use crate::screen_share::capture::SoundSource;
-        use mumcord_audio::SAMPLE_RATE;
-
-        const LOW: f32 = 440.0;
-        const MID: f32 = 1000.0;
-        const HIGH: f32 = 2500.0;
-        /// Starts only after the capture did.
-        const LATE: f32 = 1600.0;
-
-        fn wanted() -> bool {
-            if std::env::var("MUMCORD_PIPEWIRE_LIVE").as_deref() != Ok("1") {
-                eprintln!("skipped: MUMCORD_PIPEWIRE_LIVE is not 1");
-                return false;
-            }
-            if !running() || Command::new("pw-play").arg("--version").output().is_err() {
-                eprintln!("skipped: no PipeWire or no pw-play");
-                return false;
-            }
-            true
-        }
-
-        /// A 16-bit mono WAV of `hz` lasting `seconds`.
-        fn tone(path: &Path, hz: f32, seconds: u32) {
-            let samples = SAMPLE_RATE * seconds;
-            let mut wav = Vec::new();
-            wav.extend(b"RIFF");
-            wav.extend((36 + samples * 2).to_le_bytes());
-            wav.extend(b"WAVEfmt ");
-            wav.extend(16u32.to_le_bytes());
-            wav.extend(1u16.to_le_bytes());
-            wav.extend(1u16.to_le_bytes());
-            wav.extend(SAMPLE_RATE.to_le_bytes());
-            wav.extend((SAMPLE_RATE * 2).to_le_bytes());
-            wav.extend(2u16.to_le_bytes());
-            wav.extend(16u16.to_le_bytes());
-            wav.extend(b"data");
-            wav.extend((samples * 2).to_le_bytes());
-            for n in 0..samples {
-                let t = n as f32 / SAMPLE_RATE as f32;
-                let v = (std::f32::consts::TAU * hz * t).sin() * 0.3;
-                wav.extend(((v * f32::from(i16::MAX)) as i16).to_le_bytes());
-            }
-            std::fs::write(path, wav).unwrap();
-        }
-
-        /// `pw-play` outside this process tree (the shell exits, so it is re-parented): to
-        /// Mumcord it is another app. Returns its pid.
-        fn foreign_player(file: &Path, name: &str) -> u32 {
-            foreign_player_as(Path::new("pw-play"), file, name)
-        }
-
-        /// [`foreign_player`] run as `program`, a link to `pw-play` under another binary name.
-        fn foreign_player_as(program: &Path, file: &Path, name: &str) -> u32 {
-            let out = Command::new("sh")
-                .arg("-c")
-                .arg(format!(
-                    "'{}' -P '{{ application.name = {name} }}' '{}' >/dev/null 2>&1 & echo $!",
-                    program.display(),
-                    file.display()
-                ))
-                .output()
-                .unwrap();
-            String::from_utf8(out.stdout)
-                .unwrap()
-                .trim()
-                .parse()
-                .unwrap()
-        }
-
-        /// `pw-play` as a child of this process: to Mumcord it is its own sound.
-        fn own_player(file: &Path) -> Child {
-            Command::new("pw-play").arg(file).spawn().unwrap()
-        }
-
-        fn kill(pid: u32) {
-            let _ = Command::new("kill").arg(pid.to_string()).status();
-        }
-
-        /// Relative power of `hz` in `samples` (Goertzel).
-        fn power(samples: &[f32], hz: f32) -> f32 {
-            let coeff = 2.0 * (std::f32::consts::TAU * hz / SAMPLE_RATE as f32).cos();
-            let (mut s1, mut s2) = (0.0f32, 0.0f32);
-            for x in samples {
-                let s = x + coeff * s1 - s2;
-                s2 = s1;
-                s1 = s;
-            }
-            (s1 * s1 + s2 * s2 - coeff * s1 * s2) / samples.len() as f32
-        }
-
-        /// Half a second of the capture, after `started` ran and the links settled.
-        fn record(target: SoundTarget, started: impl FnOnce()) -> Vec<f32> {
-            let mut sound = PipeWireSound::start(target).unwrap();
-            started();
-            listen(&mut sound)
-        }
-
-        /// Half a second of `sound`, after the links settled.
-        fn listen(sound: &mut dyn SoundSource) -> Vec<f32> {
-            let mut frame = [0.0; FRAME_SAMPLES];
-            let settle = Instant::now() + Duration::from_millis(300);
-            while Instant::now() < settle {
-                sound.next_frame(&mut frame, Duration::from_millis(20));
-            }
-            let mut samples = Vec::new();
-            let deadline = Instant::now() + Duration::from_secs(3);
-            while samples.len() < SAMPLE_RATE as usize / 2 && Instant::now() < deadline {
-                if sound.next_frame(&mut frame, Duration::from_millis(50)) {
-                    samples.extend(frame);
-                }
-            }
-            assert!(!sound.failed());
-            samples
-        }
-
-        fn heard(samples: &[f32], hz: f32) -> bool {
-            power(samples, hz) > 1.0
-        }
-
-        #[test]
-        fn desktop_and_app_sound_leave_mumcord_out() {
-            if !wanted() {
-                return;
-            }
-            let dir = std::env::temp_dir().join(format!("mumcord-pw-live-{}", std::process::id()));
-            std::fs::create_dir_all(&dir).unwrap();
-            let files = [LOW, MID, HIGH, LATE].map(|hz| {
-                let file = dir.join(format!("{hz}.wav"));
-                tone(&file, hz, 8);
-                file
-            });
-            let low = foreign_player(&files[0], "mumcord-test-low");
-            let mid = foreign_player(&files[1], "mumcord-test-mid");
-            let mut own = own_player(&files[2]);
-            std::thread::sleep(Duration::from_millis(700));
-
-            let streams = playback_streams().unwrap();
-            let pids: Vec<_> = streams.iter().filter_map(|s| s.pid).collect();
-            let mut late = None;
-            let desktop = record(SoundTarget::Desktop, || {
-                late = Some(foreign_player(&files[3], "mumcord-test-late"));
-                std::thread::sleep(Duration::from_millis(500));
-            });
-            let app = record(
-                SoundTarget::App(MatchedApp {
-                    app_name: Some("mumcord-test-low".into()),
-                    binary: None,
-                    icon_name: None,
-                    pids: vec![low],
-                }),
-                || {},
-            );
-
-            kill(low);
-            kill(mid);
-            late.into_iter().for_each(kill);
-            let _ = own.kill();
-            let _ = own.wait();
-            let _ = std::fs::remove_dir_all(&dir);
-
-            assert!(
-                pids.contains(&low) && pids.contains(&mid),
-                "foreign players listed"
-            );
-            assert!(
-                !pids.contains(&own.id()),
-                "Mumcord's own player never listed"
-            );
-            assert!(
-                heard(&desktop, LOW) && heard(&desktop, MID),
-                "desktop mixes both apps"
-            );
-            assert!(
-                heard(&desktop, LATE),
-                "a stream that starts during the share is added"
-            );
-            assert!(!heard(&desktop, HIGH), "desktop leaves Mumcord out");
-            assert!(heard(&app, LOW), "the app is heard");
-            assert!(!heard(&app, MID) && !heard(&app, HIGH), "only the app");
-        }
-
-        /// The window path of the capture files (FR-7.82, FR-7.83): a hint that matches one
-        /// app shares it right away; without one the list offers both apps, and the chosen
-        /// one is shared.
-        #[test]
-        fn a_window_share_takes_the_matched_or_the_chosen_app() {
-            use crate::screen_share::sound::pick;
-            use crate::screen_share::sound::{SoundOutcome, SoundRequest};
-
-            if !wanted() {
-                return;
-            }
-            let dir =
-                std::env::temp_dir().join(format!("mumcord-pw-window-{}", std::process::id()));
-            std::fs::create_dir_all(&dir).unwrap();
-            let out = Command::new("sh")
-                .args(["-c", "command -v pw-play"])
-                .output()
-                .unwrap();
-            let pw_play = String::from_utf8(out.stdout).unwrap();
-            // Distinct binaries, so the players are two apps and not one app's two streams.
-            let [p1, p2] =
-                [(LOW, "mumcord-test-p1"), (MID, "mumcord-test-p2")].map(|(hz, name)| {
-                    let file = dir.join(format!("{hz}.wav"));
-                    tone(&file, hz, 8);
-                    let program = dir.join(name);
-                    std::os::unix::fs::symlink(pw_play.trim(), &program).unwrap();
-                    foreign_player_as(&program, &file, name)
-                });
-            std::thread::sleep(Duration::from_millis(700));
-
-            let clear = pick::take(SoundRequest::Window, &["mumcord-test-p1"]);
-            let SoundOutcome::Choose(listed) = pick::take(SoundRequest::Window, &[]) else {
-                panic!("no hint asks the user");
-            };
-            let names: Vec<_> = listed.iter().map(|a| a.name.as_str().to_owned()).collect();
-            let p2_id = listed
-                .iter()
-                .find(|a| a.name.as_str() == "mumcord-test-p2")
-                .map(|a| a.id.clone())
-                .unwrap();
-            let SoundOutcome::Captured {
-                source: mut matched,
-                ..
-            } = clear
-            else {
-                panic!("a clear hint captures the app");
-            };
-            let matched = listen(matched.as_mut());
-            let Some(SoundOutcome::Captured {
-                source: mut chosen, ..
-            }) = pick::start_chosen(&p2_id).unwrap()
-            else {
-                panic!("the chosen app is captured");
-            };
-            let chosen = listen(chosen.as_mut());
-
-            kill(p1);
-            kill(p2);
-            let _ = std::fs::remove_dir_all(&dir);
-
-            assert!(names.iter().any(|n| n == "mumcord-test-p1") && names.len() >= 2);
-            assert!(
-                heard(&matched, LOW) && !heard(&matched, MID),
-                "only the matched app"
-            );
-            assert!(
-                heard(&chosen, MID) && !heard(&chosen, LOW),
-                "only the chosen app"
-            );
-        }
+    #[test]
+    fn without_a_daemon_nothing_is_listed_or_captured() {
+        use crate::screen_share::sound::SoundUnavailable;
+        const NOWHERE: &str = "mumcord-test-no-such-pipewire";
+        assert_eq!(
+            pipewire_side::playback_streams_on(Some(NOWHERE)),
+            Err(SoundUnavailable::NoPipeWire)
+        );
+        let started = PipeWireSound::start_on(SoundTarget::Desktop, Some(NOWHERE.into()));
+        assert_eq!(started.err(), Some(SoundUnavailable::NoPipeWire));
     }
 }
