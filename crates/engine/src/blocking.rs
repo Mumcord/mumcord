@@ -343,4 +343,58 @@ mod tests {
         assert_eq!(changed, vec![(2, false), (3, true)]);
         assert!(changed_sessions(&before, &before, &state, 7).is_empty());
     }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn people_are_blocked_by_certificate_or_name_and_unblocked() {
+        use crate::chat::test_support::connect;
+        use crate::test_server::{OWN_SESSION, Welcome};
+
+        let mut c = connect(
+            Welcome::default()
+                .channel(1, 0, "Lobby")
+                .user(2, "Alex", 1, Some("aa11"))
+                .user(3, "Guest", 1, None),
+            "Me",
+        )
+        .await;
+        let sid = c.server_id;
+        async fn changed(c: &mut crate::test_server::Connected) -> Vec<BlockedUser> {
+            c.event(|e| match e {
+                EngineEvent::BlockedUsersChanged(list) => Some(list),
+                _ => None,
+            })
+            .await
+        }
+        // A person without a certificate is blocked by name.
+        c.engine.block_session(sid, 3).expect("block guest");
+        let list = changed(&mut c).await;
+        assert_eq!(list.len(), 1);
+        assert_eq!(
+            (list[0].cert_hash.as_deref(), list[0].name.as_str()),
+            (None, "Guest")
+        );
+        // Someone who is not online, by certificate.
+        c.engine
+            .block_cert(sid, "cc33", "Carol")
+            .expect("block carol");
+        let list = changed(&mut c).await;
+        let carol = list
+            .iter()
+            .find(|b| b.cert_hash.as_deref() == Some("cc33"))
+            .expect("carol");
+        assert_eq!(carol.server_label, "Fake");
+        assert_eq!(c.engine.blocked_users().expect("list"), list);
+
+        // Nobody to block: the user themself, an unknown session or server, no certificate.
+        assert!(c.engine.block_session(sid, OWN_SESSION).is_err());
+        assert!(c.engine.block_session(sid, 99).is_err());
+        assert!(c.engine.block_cert(sid, "", "Nobody").is_err());
+        assert!(c.engine.block_cert(sid + 1000, "dd44", "Dan").is_err());
+
+        let id = carol.id;
+        c.engine.unblock(id).expect("unblock");
+        let list = changed(&mut c).await;
+        assert!(list.iter().all(|b| b.id != id));
+        assert_eq!(list.len(), 1);
+    }
 }
