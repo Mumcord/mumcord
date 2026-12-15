@@ -9,12 +9,14 @@ use mumcord_plugins::registry::{
 };
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Runtime, State};
 use tauri_specta::Event;
 
 use super::plugins::{plugins_of, registry_client, registry_error};
 use super::types::{ApiError, ApiResult, ErrorCode};
+use crate::plugins::Plugins;
 use crate::plugins::suggestions::ensure_index;
+use std::sync::Arc;
 
 /// `paused_reason` the update check stores after a key change (FR-6.75).
 const KEY_CHANGED: &str = "key-changed";
@@ -131,8 +133,8 @@ fn preview_of(preview: mumcord_plugins::registry::RepoPreview) -> RepositoryPrev
 }
 
 /// Fetches the repository and checks it against the official list (FR-6.76).
-async fn preview(
-    app: &AppHandle,
+async fn preview<R: Runtime>(
+    app: &AppHandle<R>,
     engine: &Engine,
     url: &str,
     expected_key: Option<&str>,
@@ -168,7 +170,11 @@ fn installed_per_repository(engine: &Engine) -> ApiResult<Vec<String>> {
 
 /// Turns off the plugins that came from `repository` (FR-6.75). A plugin that cannot be turned
 /// off is logged, not fatal: the repository change itself has already happened.
-async fn turn_off_plugins(app: &AppHandle, engine: &Engine, repository: i64) -> ApiResult<()> {
+async fn turn_off_plugins<R: Runtime>(
+    app: &AppHandle<R>,
+    engine: &Engine,
+    repository: i64,
+) -> ApiResult<()> {
     let ids = enabled_plugins_of(engine, repository)?;
     let plugins = plugins_of(app)?;
     for id in ids {
@@ -295,7 +301,7 @@ fn pin_key(engine: &Engine, repository: i64, key: &str) -> ApiResult<()> {
     Ok(())
 }
 
-fn announce_change(app: &AppHandle) {
+fn announce_change<R: Runtime>(app: &AppHandle<R>) {
     if let Err(error) = (crate::plugins::PluginsChanged {}).emit(app) {
         tracing::warn!(%error, "announcing the repository change failed");
     }
@@ -352,9 +358,18 @@ pub async fn plugin_repo_add(
     url: String,
     expected_key: Option<String>,
 ) -> ApiResult<RepositoryView> {
-    let checked = preview(&app, &engine, &url, expected_key.as_deref()).await?;
-    let added = add_checked(&engine, &checked, expected_key.as_deref())?;
-    announce_change(&app);
+    add(&app, &engine, &url, expected_key.as_deref()).await
+}
+
+async fn add<R: Runtime>(
+    app: &AppHandle<R>,
+    engine: &Engine,
+    url: &str,
+    expected_key: Option<&str>,
+) -> ApiResult<RepositoryView> {
+    let checked = preview(app, engine, url, expected_key).await?;
+    let added = add_checked(engine, &checked, expected_key)?;
+    announce_change(app);
     Ok(added)
 }
 
@@ -367,11 +382,20 @@ pub async fn plugin_repo_set_enabled(
     id: u32,
     enabled: bool,
 ) -> ApiResult<()> {
-    let repository = store_enabled(&engine, id, enabled)?;
+    set_enabled(&app, &engine, id, enabled).await
+}
+
+async fn set_enabled<R: Runtime>(
+    app: &AppHandle<R>,
+    engine: &Engine,
+    id: u32,
+    enabled: bool,
+) -> ApiResult<()> {
+    let repository = store_enabled(engine, id, enabled)?;
     if !enabled {
-        turn_off_plugins(&app, &engine, repository).await?;
+        turn_off_plugins(app, engine, repository).await?;
     }
-    announce_change(&app);
+    announce_change(app);
     Ok(())
 }
 
@@ -383,10 +407,14 @@ pub async fn plugin_repo_remove(
     engine: State<'_, Engine>,
     id: u32,
 ) -> ApiResult<()> {
-    let repository = find(&engine, id)?;
-    turn_off_plugins(&app, &engine, repository.id).await?;
-    forget(&engine, repository.id)?;
-    announce_change(&app);
+    remove(&app, &engine, id).await
+}
+
+async fn remove<R: Runtime>(app: &AppHandle<R>, engine: &Engine, id: u32) -> ApiResult<()> {
+    let repository = find(engine, id)?;
+    turn_off_plugins(app, engine, repository.id).await?;
+    forget(engine, repository.id)?;
+    announce_change(app);
     Ok(())
 }
 
@@ -397,9 +425,16 @@ pub async fn plugin_repo_review_key(
     engine: State<'_, Engine>,
     id: u32,
 ) -> ApiResult<KeyChangeReview> {
-    let repository = find(&engine, id)?;
-    let plugins = plugins_of(&app)?;
-    ensure_index(&plugins, &engine).await;
+    review_key(&plugins_of(&app)?, &engine, id).await
+}
+
+async fn review_key(
+    plugins: &Arc<Plugins>,
+    engine: &Engine,
+    id: u32,
+) -> ApiResult<KeyChangeReview> {
+    let repository = find(engine, id)?;
+    ensure_index(plugins, engine).await;
     let official: Vec<String> = plugins
         .index()
         .as_ref()
@@ -430,10 +465,14 @@ pub async fn plugin_repo_accept_key(
     engine: State<'_, Engine>,
     id: u32,
 ) -> ApiResult<()> {
-    let repository = find(&engine, id)?;
-    let checked = preview(&app, &engine, &repository.url, None).await?;
-    pin_key(&engine, repository.id, &checked.info.public_key)?;
-    announce_change(&app);
+    accept_key(&app, &engine, id).await
+}
+
+async fn accept_key<R: Runtime>(app: &AppHandle<R>, engine: &Engine, id: u32) -> ApiResult<()> {
+    let repository = find(engine, id)?;
+    let checked = preview(app, engine, &repository.url, None).await?;
+    pin_key(engine, repository.id, &checked.info.public_key)?;
+    announce_change(app);
     Ok(())
 }
 
@@ -664,5 +703,146 @@ mod tests {
         assert!(!view(&repository(Some("other")), 0).key_changed);
         assert!(!view(&repository(None), 2).key_changed);
         assert_eq!(view(&repository(None), 2).installed_plugins, 2);
+    }
+
+    use crate::commands::plugins::{PluginVisibilityChoice, install, list_index, overview};
+    use crate::plugins::testing::{TestPlugins, TestRegistry, capture, taken};
+    use mumcord_plugins::registry::{Freshness, Index, IndexKind, Loaded};
+
+    /// An official list without plugins, as if just fetched.
+    fn no_official_plugins() -> Loaded {
+        let bytes = br#"{"format": 1, "sequence": 4, "plugins": []}"#;
+        Loaded {
+            index: Index::parse(bytes, &IndexKind::Official).expect("index"),
+            freshness: Freshness::Fresh,
+        }
+    }
+
+    #[test]
+    fn a_repository_is_added_switched_paused_for_a_new_key_accepted_and_removed() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let mut registry = TestRegistry::start();
+        registry.trust(&t.engine());
+        {
+            // The official list comes from the test server too, which has none: no network.
+            let store = t.engine().store_handle();
+            let store = store.lock().expect("store");
+            let mut settings = store.settings().expect("settings");
+            settings.plugins_mirror_url = Some(registry.url("official/"));
+            store.save_settings(&settings).expect("saved");
+        }
+        let changed = capture::<crate::plugins::PluginsChanged>(&t.app);
+        let release = registry.release("dice", "1.0.0", &[], &[]);
+        let url = registry.publish_index(1, vec![registry.listing("dice", vec![release])]);
+        let app = t.app.handle();
+
+        let other = minisign::KeyPair::generate_unencrypted_keypair().expect("key");
+        let wrong = t.block_on(add(app, &t.engine(), &url, Some(&other.pk.to_base64())));
+        assert!(wrong.is_err(), "the expected key must match");
+        let added = t
+            .block_on(add(app, &t.engine(), &url, Some(&registry.public_key())))
+            .expect("added");
+        assert_eq!((added.name.as_str(), added.enabled), ("Test Repo", true));
+        assert_eq!(taken(&changed).len(), 1);
+        assert!(fx.plugins.index().is_none(), "no official list was served");
+
+        // The store lists the repository's plugin and installs it from there.
+        let client = registry_client(true).expect("client");
+        let listed = t
+            .block_on(list_index(
+                &fx.plugins,
+                &t.engine(),
+                &client,
+                no_official_plugins(),
+                "en",
+            ))
+            .expect("listed");
+        assert_eq!(listed.plugins.len(), 1);
+        assert_eq!(listed.plugins[0].id, "dice");
+        assert_eq!(
+            t.engine()
+                .settings()
+                .expect("s")
+                .plugins_last_official_sequence,
+            4
+        );
+        t.block_on(install(
+            &fx.plugins,
+            &t.engine(),
+            "dice".into(),
+            None,
+            Vec::new(),
+            PluginVisibilityChoice::Everyone,
+            true,
+        ))
+        .expect("installed");
+        let enabled = || {
+            let listed = t.block_on(fx.plugins.call(overview)).expect("overview");
+            listed
+                .plugins
+                .iter()
+                .find(|p| p.id == "dice")
+                .map(|p| p.enabled)
+        };
+        assert_eq!(enabled(), Some(true));
+        let list = || t.block_on(plugin_repos_list(t.engine())).expect("list");
+        assert_eq!(list()[0].installed_plugins, 1);
+
+        // Off turns its plugins off; on again leaves them off.
+        let id = added.id;
+        t.block_on(set_enabled(app, &t.engine(), id, false))
+            .expect("off");
+        assert_eq!(enabled(), Some(false));
+        assert!(!list()[0].enabled);
+        t.block_on(set_enabled(app, &t.engine(), id, true))
+            .expect("on");
+        assert!(list()[0].enabled);
+        assert_eq!(
+            t.block_on(review_key(&fx.plugins, &t.engine(), id))
+                .err()
+                .map(|e| e.code),
+            Some(ErrorCode::InvalidInput),
+            "the key did not change"
+        );
+
+        // A new key without a rotation pauses the repository until the user accepts it.
+        let old = registry.public_key();
+        registry.key = other;
+        registry.publish_index(2, Vec::new());
+        t.block_on(list_index(
+            &fx.plugins,
+            &t.engine(),
+            &client,
+            no_official_plugins(),
+            "en",
+        ))
+        .expect("listed");
+        assert!(list()[0].key_changed);
+        assert!(t.block_on(set_enabled(app, &t.engine(), id, true)).is_err());
+        let review = t
+            .block_on(review_key(&fx.plugins, &t.engine(), id))
+            .expect("review");
+        assert_eq!(review.name, "Test Repo");
+        assert_eq!(
+            review.old_fingerprint,
+            key_fingerprint(&old).expect("fingerprint")
+        );
+        assert_eq!(
+            review.new_fingerprint,
+            key_fingerprint(&registry.public_key()).expect("fingerprint")
+        );
+        taken(&changed);
+        t.block_on(accept_key(app, &t.engine(), id))
+            .expect("accepted");
+        let accepted = &list()[0];
+        assert!(!accepted.key_changed);
+        assert_eq!(review.new_fingerprint, accepted.fingerprint);
+        assert_eq!(taken(&changed).len(), 1);
+
+        t.block_on(remove(app, &t.engine(), id)).expect("removed");
+        assert!(list().is_empty());
+        assert_eq!(enabled(), Some(false), "its plugins stay installed, off");
+        assert!(t.block_on(remove(app, &t.engine(), id)).is_err());
     }
 }

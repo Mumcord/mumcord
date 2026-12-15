@@ -542,7 +542,7 @@ pub(super) fn plugins_of<R: Runtime>(app: &AppHandle<R>) -> ApiResult<Arc<Plugin
     plugins::state(app)
 }
 
-fn overview(service: &mut PluginService) -> Result<PluginsOverview, ServiceError> {
+pub(super) fn overview(service: &mut PluginService) -> Result<PluginsOverview, ServiceError> {
     Ok(PluginsOverview {
         no_plugins: service.no_plugins(),
         all_off: service.all_off()?,
@@ -599,12 +599,30 @@ pub async fn plugins_index(
     )
     .await
     .map_err(registry_error)?;
-    let (freshness, notice) = match &loaded.freshness {
+    list_index(&plugins, &engine, &client, loaded, &language).await
+}
+
+/// How fresh the official list is, and the notice the store shows for it.
+fn freshness_of(freshness: &Freshness) -> (IndexFreshness, Option<String>) {
+    match freshness {
         Freshness::Fresh => (IndexFreshness::Fresh, None),
         Freshness::NotModified => (IndexFreshness::NotModified, None),
         Freshness::Offline => (IndexFreshness::Offline, Some(OFFLINE_TEXT.to_owned())),
         Freshness::Rejected(e) => (IndexFreshness::Rejected, Some(e.to_string())),
-    };
+    }
+}
+
+/// Everything `plugins_index` does once the official list is loaded: remembers its sequence,
+/// loads the switched-on repositories and lists the store cards.
+pub(super) async fn list_index(
+    plugins: &Arc<Plugins>,
+    engine: &Engine,
+    client: &Client,
+    loaded: mumcord_plugins::registry::Loaded,
+    language: &str,
+) -> ApiResult<PluginIndex> {
+    let settings = engine.settings()?;
+    let (freshness, notice) = freshness_of(&loaded.freshness);
     if matches!(loaded.freshness, Freshness::Fresh) {
         let sequence = i64::try_from(loaded.index.sequence).unwrap_or(i64::MAX);
         if sequence > settings.plugins_last_official_sequence {
@@ -635,7 +653,7 @@ pub async fn plugins_index(
         .filter(|r| r.enabled && r.paused_reason.is_none())
     {
         let index = load_repository(
-            &client,
+            client,
             plugins.service(),
             plugins.registry_cache(),
             repository,
@@ -656,7 +674,7 @@ pub async fn plugins_index(
         .index
         .plugins
         .iter()
-        .filter_map(|p| IndexedPlugin::new(p, IndexSource::Official, &language))
+        .filter_map(|p| IndexedPlugin::new(p, IndexSource::Official, language))
         .collect();
     listed.extend(
         repo_plugins(Some(&loaded.index), &repo_indexes)
@@ -666,7 +684,7 @@ pub async fn plugins_index(
                     repository_id: u32::try_from(repo.repository_id).unwrap_or(u32::MAX),
                     name: repo.name.clone(),
                 };
-                IndexedPlugin::new(p, source, &language)
+                IndexedPlugin::new(p, source, language)
             }),
     );
     *plugins.index() = Some(loaded.index);
@@ -864,8 +882,15 @@ pub async fn plugin_install_prepare(
     engine: State<'_, Engine>,
     id: String,
 ) -> ApiResult<PluginInstallOffer> {
-    let plugins = plugins_of(&app)?;
-    let (source, entry, url, size) = indexed_latest(&plugins, &id)?;
+    install_prepare(&plugins_of(&app)?, &engine, id).await
+}
+
+pub(super) async fn install_prepare(
+    plugins: &Arc<Plugins>,
+    engine: &Engine,
+    id: String,
+) -> ApiResult<PluginInstallOffer> {
+    let (source, entry, url, size) = indexed_latest(plugins, &id)?;
     let client = registry_client(engine.settings()?.developer_mode)?;
     let (events, language) = plugins
         .call(|service| Ok((service.events(), service.language().to_owned())))
@@ -981,7 +1006,7 @@ pub async fn plugin_install(
     .await
 }
 
-async fn install(
+pub(super) async fn install(
     plugins: &Arc<Plugins>,
     engine: &Engine,
     id: String,
@@ -1179,7 +1204,15 @@ pub async fn plugin_update_review_prepare(
     id: String,
     version: String,
 ) -> ApiResult<PluginUpdateReview> {
-    let plugins = plugins_of(&app)?;
+    update_review_prepare(&plugins_of(&app)?, &engine, id, version).await
+}
+
+async fn update_review_prepare(
+    plugins: &Arc<Plugins>,
+    engine: &Engine,
+    id: String,
+    version: String,
+) -> ApiResult<PluginUpdateReview> {
     let target = id.clone();
     let (update, events, language) = plugins
         .call(move |service| {
@@ -1559,7 +1592,15 @@ pub async fn plugin_apply_update(
     id: String,
     optional: Vec<String>,
 ) -> ApiResult<()> {
-    let plugins = plugins_of(&app)?;
+    apply_update(&plugins_of(&app)?, &engine, id, optional).await
+}
+
+async fn apply_update(
+    plugins: &Arc<Plugins>,
+    engine: &Engine,
+    id: String,
+    optional: Vec<String>,
+) -> ApiResult<()> {
     let target = id.clone();
     let (url, size) = plugins
         .call(move |service| {
@@ -1866,11 +1907,15 @@ pub async fn plugins_set_appearance(
 ) -> ApiResult<()> {
     plugins_of(&app)?
         .call(move |service| {
-            service.set_language(&language);
-            service.set_theme(if dark { Mode::Dark } else { Mode::Light }, reduced_motion);
+            set_appearance(service, &language, dark, reduced_motion);
             Ok(())
         })
         .await
+}
+
+fn set_appearance(service: &mut PluginService, language: &str, dark: bool, reduced_motion: bool) {
+    service.set_language(language);
+    service.set_theme(if dark { Mode::Dark } else { Mode::Light }, reduced_motion);
 }
 
 /// The app's theme as plugin web pages see it (#691): `--mumcord-*` CSS variables read from the
@@ -1885,11 +1930,15 @@ pub struct PluginPageTheme {
 /// Pages that load from now on start with this theme; the UI hands it to open pages itself.
 #[tauri::command]
 pub async fn plugins_set_page_theme(app: AppHandle, theme: PluginPageTheme) -> ApiResult<()> {
+    set_page_theme(&plugins_of(&app)?, theme)
+}
+
+fn set_page_theme(plugins: &Arc<Plugins>, theme: PluginPageTheme) -> ApiResult<()> {
     let theme = PageTheme {
         mode: theme.mode,
         tokens: theme.tokens,
     };
-    if plugins_of(&app)?.webviews().set_page_theme(theme) {
+    if plugins.webviews().set_page_theme(theme) {
         Ok(())
     } else {
         Err(invalid("a malformed page theme"))
@@ -2066,27 +2115,23 @@ pub async fn plugins_replay_chat(
     channel_id: ChannelId,
 ) -> ApiResult<()> {
     let plugins = plugins_of(&app)?;
-    let server = to_engine_server_id(server_id);
     let engine = app.state::<Engine>().inner().clone();
+    replay_chat(&plugins, engine, server_id, channel_id).await
+}
+
+async fn replay_chat(
+    plugins: &Arc<Plugins>,
+    engine: Engine,
+    server_id: ServerId,
+    channel_id: ChannelId,
+) -> ApiResult<()> {
+    let server = to_engine_server_id(server_id);
     let stored = tauri::async_runtime::spawn_blocking(move || {
         engine.plugin_stored_lines(server, channel_id, REPLAY_LINES)
     })
     .await
     .map_err(|e| ApiError::new(ErrorCode::Internal, e.to_string()))??;
-    let lines: Vec<StoredLine> = stored
-        .into_iter()
-        .map(|line| StoredLine {
-            message: line.message_id,
-            sender: PeerInfo {
-                session: line.sender.session,
-                name: line.sender.name,
-                cert_hash: line.sender.cert_hash,
-                is_friend: false,
-            },
-            text: line.text,
-            trigger: line.trigger,
-        })
-        .collect();
+    let lines: Vec<StoredLine> = stored.into_iter().map(stored_line).collect();
     plugins
         .call(move |service| {
             service.replay_chat(server, channel_id, &lines);
@@ -2094,6 +2139,21 @@ pub async fn plugins_replay_chat(
         })
         .await?;
     Ok(())
+}
+
+/// A stored chat line as a replay hands it to the plugins.
+fn stored_line(line: mumcord_engine::plugins::PluginStoredLine) -> StoredLine {
+    StoredLine {
+        message: line.message_id,
+        sender: PeerInfo {
+            session: line.sender.session,
+            name: line.sender.name,
+            cert_hash: line.sender.cert_hash,
+            is_friend: false,
+        },
+        text: line.text,
+        trigger: line.trigger,
+    }
 }
 
 /// Whether the server passes plugin data (FR-6.38); the answer so far, kept current by the
@@ -3146,5 +3206,270 @@ mod tests {
                 Err(ErrorCode::InvalidInput)
             );
         }
+    }
+
+    #[test]
+    fn the_official_list_freshness_has_its_notice() {
+        assert_eq!(
+            freshness_of(&Freshness::Fresh),
+            (IndexFreshness::Fresh, None)
+        );
+        assert_eq!(
+            freshness_of(&Freshness::NotModified),
+            (IndexFreshness::NotModified, None)
+        );
+        assert_eq!(
+            freshness_of(&Freshness::Offline),
+            (IndexFreshness::Offline, Some(OFFLINE_TEXT.to_owned()))
+        );
+        let rejected = mumcord_plugins::registry::RegistryError::InvalidUrl;
+        let text = rejected.to_string();
+        assert_eq!(
+            freshness_of(&Freshness::Rejected(rejected)),
+            (IndexFreshness::Rejected, Some(text))
+        );
+    }
+
+    #[test]
+    fn repository_plugins_are_listed_offered_installed_and_updated() {
+        use crate::plugins::testing::TestRegistry;
+        use mumcord_engine::store::NewPluginRepository;
+        use mumcord_engine::store::PluginUpdates;
+
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let plugins = &fx.plugins;
+        let registry = TestRegistry::start();
+        registry.trust(&t.engine());
+        let repository_id = {
+            let store = t.engine().store_handle();
+            let store = store.lock().expect("store");
+            let new = NewPluginRepository {
+                url: registry.url("repo/index.json"),
+                name: "Test Repo".into(),
+                public_key: registry.public_key(),
+            };
+            store.add_plugin_repository(&new, 0).expect("added")
+        };
+        let mut dice = registry.listing(
+            "dice",
+            vec![registry.release("dice", "1.0.0", &[], &["notify"])],
+        );
+        registry.publish("img/icon.png", b"\x89PNG\r\n\x1a\nicon");
+        dice["icon"] = serde_json::json!(registry.url("img/icon.png"));
+        registry.publish_index(1, vec![dice]);
+        let client = registry_client(true).expect("client");
+        let list = || {
+            let official = mumcord_plugins::registry::Loaded {
+                index: store_index(&["poll"]),
+                freshness: Freshness::Offline,
+            };
+            t.block_on(list_index(plugins, &t.engine(), &client, official, "en"))
+                .expect("listed")
+        };
+
+        let listed = list();
+        assert_eq!(listed.freshness, IndexFreshness::Offline);
+        assert_eq!(listed.notice.as_deref(), Some(OFFLINE_TEXT));
+        let cards: Vec<_> = listed
+            .plugins
+            .iter()
+            .map(|p| (p.id.as_str(), p.source.clone()))
+            .collect();
+        let repo_source = IndexSource::Repo {
+            repository_id: u32::try_from(repository_id).expect("id"),
+            name: "Test Repo".into(),
+        };
+        assert_eq!(
+            cards,
+            [("poll", IndexSource::Official), ("dice", repo_source)]
+        );
+        assert_eq!(
+            t.engine()
+                .settings()
+                .expect("settings")
+                .plugins_last_official_sequence,
+            0,
+            "only a fresh list moves the sequence"
+        );
+
+        let icon = t
+            .block_on(index_image(
+                plugins,
+                &t.engine(),
+                "dice".into(),
+                PluginIndexImage::Icon,
+            ))
+            .expect("icon");
+        assert!(icon.starts_with("data:image/png;base64,"));
+        assert_eq!(
+            plugins.cached_image(&registry.url("img/icon.png")),
+            Some(icon)
+        );
+
+        let offer = t
+            .block_on(install_prepare(plugins, &t.engine(), "dice".into()))
+            .expect("offer");
+        assert_eq!(
+            (offer.id.as_str(), offer.version.as_str()),
+            ("dice", "1.0.0")
+        );
+        assert!(offer.required.is_empty());
+        assert_eq!(
+            offer.optional,
+            [PluginOptionalPermission {
+                id: "notify".into(),
+                suggested: true
+            }]
+        );
+        assert!(matches!(offer.check, PluginInstallCheck::Ready { .. }));
+        assert!(plugins.prepared().is_some());
+        t.block_on(install(
+            plugins,
+            &t.engine(),
+            "dice".into(),
+            None,
+            vec!["notify".into()],
+            PluginVisibilityChoice::Friends,
+            true,
+        ))
+        .expect("installed");
+        assert!(plugins.prepared().is_none());
+        let installed = || {
+            t.block_on(plugins.call(overview))
+                .expect("overview")
+                .plugins
+                .into_iter()
+                .find(|p| p.id == "dice")
+                .expect("installed")
+        };
+        assert_eq!(installed().version, "1.0.0");
+
+        // A new version asking for a new permission waits for the user.
+        registry.publish_index(
+            2,
+            vec![registry.listing(
+                "dice",
+                vec![registry.release("dice", "2.0.0", &["chat.send"], &["notify"])],
+            )],
+        );
+        list();
+        let index = plugins.repo_indexes()[0].index.clone();
+        let source = Source::Repo { repository_id };
+        fx.plugins
+            .service()
+            .lock()
+            .expect("service")
+            .plan_updates(&[(source, index)], PluginUpdates::Auto)
+            .expect("planned");
+        let waiting = t.block_on(plugins.call(updates)).expect("updates");
+        assert_eq!(waiting.len(), 1);
+        assert_eq!(
+            (waiting[0].from.as_str(), waiting[0].to.as_str()),
+            ("1.0.0", "2.0.0")
+        );
+        assert_eq!(
+            waiting[0].approval,
+            Some(PluginUpdateApproval::NewPermissions {
+                permissions: vec!["chat.send".into()]
+            })
+        );
+        assert!(matches!(
+            &waiting[0].source,
+            PluginSourceInfo::Repo { name, .. } if name == "Test Repo"
+        ));
+        assert!(
+            t.block_on(update_review_prepare(
+                plugins,
+                &t.engine(),
+                "dice".into(),
+                "9.0.0".into()
+            ))
+            .is_err(),
+            "no such update"
+        );
+        t.block_on(update_review_prepare(
+            plugins,
+            &t.engine(),
+            "dice".into(),
+            "2.0.0".into(),
+        ))
+        .expect("the new package is verified for the review");
+        t.block_on(apply_update(
+            plugins,
+            &t.engine(),
+            "dice".into(),
+            Vec::new(),
+        ))
+        .expect("updated");
+        assert_eq!(installed().version, "2.0.0");
+        assert_eq!(
+            t.block_on(apply_update(
+                plugins,
+                &t.engine(),
+                "dice".into(),
+                Vec::new()
+            ))
+            .err()
+            .map(|e| e.code),
+            Some(ErrorCode::InvalidInput),
+            "nothing waits any more"
+        );
+    }
+
+    #[test]
+    fn appearance_page_theme_mentions_and_chat_replays_reach_the_plugins() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let plugins = &fx.plugins;
+        {
+            let mut service = plugins.service().lock().expect("service");
+            set_appearance(&mut service, "de", true, false);
+            assert_eq!(service.language(), "de");
+        }
+
+        let theme = |mode: &str| PluginPageTheme {
+            mode: mode.into(),
+            tokens: BTreeMap::from([("--mumcord-bg".into(), "#101010".into())]),
+        };
+        set_page_theme(plugins, theme("dark")).expect("a valid theme");
+        let element = plugins.webviews().page_theme_element().expect("kept");
+        assert!(element.contains("dark"), "{element}");
+        assert_eq!(
+            set_page_theme(plugins, theme("purple"))
+                .err()
+                .map(|e| e.code),
+            Some(ErrorCode::InvalidInput)
+        );
+
+        assert!(
+            plugins_mentioned(t.engine(), 1, 5).is_err(),
+            "no connection to tell"
+        );
+        let replayed = t.block_on(replay_chat(plugins, t.engine().inner().clone(), 1, 0));
+        assert!(replayed.is_err(), "no connection: no channel to replay");
+    }
+
+    #[test]
+    fn a_replayed_line_keeps_its_sender_and_trigger() {
+        let line = stored_line(mumcord_engine::plugins::PluginStoredLine {
+            message_id: 42,
+            sender: mumcord_engine::plugins::PluginPeer {
+                session: 0,
+                name: "Anna".into(),
+                cert_hash: Some("ab".into()),
+            },
+            text: "!roll 2d6".into(),
+            trigger: Some(("roll".into(), "2d6".into())),
+        });
+        assert_eq!(line.message, 42);
+        assert_eq!(
+            (line.sender.session, line.sender.name.as_str()),
+            (0, "Anna")
+        );
+        assert_eq!(line.sender.cert_hash.as_deref(), Some("ab"));
+        assert!(!line.sender.is_friend);
+        assert_eq!(line.text, "!roll 2d6");
+        assert_eq!(line.trigger, Some(("roll".into(), "2d6".into())));
     }
 }
