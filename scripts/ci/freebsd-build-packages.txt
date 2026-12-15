@@ -1,5 +1,6 @@
-# Packages the FreeBSD build job installs in its VM (.github/workflows/build-and-smoke.yml). The
-# package cache key hashes this file, so a change here starts a fresh cache.
+# Packages the FreeBSD build job (.github/workflows/build-and-smoke.yml) and the FreeBSD CI job
+# (.github/workflows/ci.yml) install in their VMs. The package cache key, shared by both workflows,
+# hashes this file, so a change here starts a fresh cache.
 # git: the plugin tool's publish test runs git. cmake and gmake build the bundled libopus
 # (cpal -> opusic-sys) from source. bash: the version and SBOM scripts are bash scripts, and
 # FreeBSD ships none.
