@@ -126,3 +126,35 @@ async fn kill_drops_tcp_connections() -> Result<()> {
     assert_eq!(&buf, b"y");
     Ok(())
 }
+
+#[tokio::test]
+async fn down_refuses_tcp_and_drops_udp_until_it_ends() -> Result<()> {
+    let sim = setup().await?;
+    let mut s = TcpStream::connect(sim.proxy_addr).await?;
+    let reply = netsim::send_command(sim.control_addr, "down on").await?;
+    assert!(reply.contains("down=true"), "{reply}");
+    let mut buf = [0u8; 1];
+    let n = timeout(Duration::from_secs(2), s.read(&mut buf))
+        .await?
+        .unwrap_or(0);
+    assert_eq!(n, 0, "the open connection is cut");
+    // A new connection is accepted by the OS but closed before anything is forwarded.
+    let mut s2 = TcpStream::connect(sim.proxy_addr).await?;
+    let _ = s2.write_all(b"x").await;
+    let n = timeout(Duration::from_secs(2), s2.read(&mut buf))
+        .await?
+        .unwrap_or(0);
+    assert_eq!(n, 0, "a new connection is closed while down");
+    assert_eq!(
+        udp_roundtrips(&sim, 5, Duration::from_millis(100)).await?,
+        0
+    );
+
+    netsim::send_command(sim.control_addr, "down off").await?;
+    let mut s3 = TcpStream::connect(sim.proxy_addr).await?;
+    s3.write_all(b"z").await?;
+    s3.read_exact(&mut buf).await?;
+    assert_eq!(&buf, b"z");
+    assert_eq!(udp_roundtrips(&sim, 5, Duration::from_secs(1)).await?, 5);
+    Ok(())
+}

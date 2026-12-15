@@ -27,6 +27,9 @@ pub struct Controls {
     latency_ms: AtomicU32,
     jitter_ms: AtomicU32,
     udp_blocked: AtomicBool,
+    /// Simulated server outage: open TCP connections are cut, new ones are closed right after
+    /// the accept, and all UDP is dropped.
+    down: AtomicBool,
     kill_epoch: watch::Sender<u64>,
 }
 
@@ -38,6 +41,7 @@ impl Controls {
             latency_ms: AtomicU32::new(0),
             jitter_ms: AtomicU32::new(0),
             udp_blocked: AtomicBool::new(false),
+            down: AtomicBool::new(false),
             kill_epoch: watch::channel(0).0,
         }
     }
@@ -64,6 +68,22 @@ impl Controls {
         self.kill_epoch.send_modify(|e| *e += 1);
     }
 
+    fn set_down(&self, down: bool) {
+        self.down.store(down, Ordering::Relaxed);
+        if down {
+            self.kill_tcp();
+        }
+    }
+
+    fn is_down(&self) -> bool {
+        self.down.load(Ordering::Relaxed)
+    }
+
+    /// Whether a UDP packet is dropped: blocked, server down, or lost by chance.
+    fn drops_udp(&self, loss: &AtomicU32) -> bool {
+        self.udp_blocked.load(Ordering::Relaxed) || self.is_down() || self.drops(loss)
+    }
+
     fn drops(&self, loss: &AtomicU32) -> bool {
         let hundredths = loss.load(Ordering::Relaxed);
         hundredths > 0 && rand::rng().random_range(0..10_000) < hundredths
@@ -81,12 +101,13 @@ impl Controls {
 
     fn status(&self) -> String {
         format!(
-            "loss-up={} loss-down={} latency={} jitter={} block-udp={}",
+            "loss-up={} loss-down={} latency={} jitter={} block-udp={} down={}",
             f64::from(self.loss_up.load(Ordering::Relaxed)) / 100.0,
             f64::from(self.loss_down.load(Ordering::Relaxed)) / 100.0,
             self.latency_ms.load(Ordering::Relaxed),
             self.jitter_ms.load(Ordering::Relaxed),
             self.udp_blocked.load(Ordering::Relaxed),
+            self.is_down(),
         )
     }
 
@@ -107,16 +128,19 @@ impl Controls {
             ["block-udp", "on"] => self.udp_blocked.store(true, Ordering::Relaxed),
             ["block-udp", "off"] => self.udp_blocked.store(false, Ordering::Relaxed),
             ["kill-tcp"] => self.kill_tcp(),
+            ["down", "on"] => self.set_down(true),
+            ["down", "off"] => self.set_down(false),
             ["reset"] => {
                 self.set_loss("both", 0.0)?;
                 self.latency_ms.store(0, Ordering::Relaxed);
                 self.jitter_ms.store(0, Ordering::Relaxed);
                 self.udp_blocked.store(false, Ordering::Relaxed);
+                self.down.store(false, Ordering::Relaxed);
             }
             ["status"] => {}
             _ => bail!(
                 "unknown command; use: loss [up|down|both] <pct> | latency <ms> | jitter <ms> | \
-                 block-udp on|off | kill-tcp | reset | status"
+                 block-udp on|off | kill-tcp | down on|off | reset | status"
             ),
         }
         Ok(self.status())
@@ -193,6 +217,10 @@ async fn tcp_accept_loop(listener: TcpListener, target: SocketAddr, controls: Ar
                 continue;
             }
         };
+        if controls.is_down() {
+            tracing::debug!("TCP connection from {peer} refused: server down");
+            continue;
+        }
         let mut kill = controls.kill_epoch.subscribe();
         tokio::spawn(async move {
             let result = tokio::select! {
@@ -247,7 +275,7 @@ async fn udp_loop(socket: Arc<UdpSocket>, target: SocketAddr, controls: Arc<Cont
                 continue;
             }
         };
-        if controls.udp_blocked.load(Ordering::Relaxed) || controls.drops(&controls.loss_up) {
+        if controls.drops_udp(&controls.loss_up) {
             continue;
         }
         let existing = sessions
@@ -306,7 +334,7 @@ async fn new_session(
                 }
                 Err(_) => break,
             };
-            if controls.udp_blocked.load(Ordering::Relaxed) || controls.drops(&controls.loss_down) {
+            if controls.drops_udp(&controls.loss_down) {
                 continue;
             }
             send_later(
