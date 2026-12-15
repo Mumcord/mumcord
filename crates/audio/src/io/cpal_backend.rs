@@ -71,12 +71,7 @@ impl CpalBackend {
         direction: Direction,
         id: Option<&str>,
     ) -> Result<(Device, DeviceInfo), IoError> {
-        let listed = self.devices(direction)?;
-        let info = match id {
-            Some(id) => listed.into_iter().find(|d| d.id == id),
-            None => listed.into_iter().find(|d| d.is_default),
-        }
-        .ok_or(IoError::DeviceNotFound)?;
+        let info = pick_listed(self.devices(direction)?, id).ok_or(IoError::DeviceNotFound)?;
         let host = cpal::host_from_id(cpal::HostId::PipeWire).map_err(backend_err)?;
         let device = host
             .devices()
@@ -209,53 +204,19 @@ impl Backend for CpalBackend {
     ) -> Result<Opened<Consumer<f32>>, IoError> {
         let (device, info) = self.open_device(Direction::Input, id)?;
         let supported = pick_config(&device, Direction::Input)?;
-        let mut config = stream_config(&supported);
         let failed = Arc::new(AtomicBool::new(false));
-        let small = low_latency
-            .then(|| low_latency_buffer(&supported))
-            .flatten();
-        let mut stream = None;
-        if let Some(frames) = small {
+        let (stream, consumer, config) = open_stream("input", &supported, low_latency, |config| {
             let (producer, consumer) = ring::ring(config.sample_rate);
-            let small_config = StreamConfig {
-                buffer_size: BufferSize::Fixed(frames),
-                ..config
-            };
-            match build_input(
+            let built = build_input(
                 &device,
                 &supported,
-                small_config,
+                config,
                 producer,
                 counters.clone(),
                 failed.clone(),
-            ) {
-                Ok(built) => {
-                    config = small_config;
-                    stream = Some((built, consumer));
-                }
-                Err(e) => tracing::warn!(
-                    frames,
-                    "input device refused the low-latency buffer ({e}); using its default"
-                ),
-            }
-        } else if low_latency {
-            tracing::info!("input device reports no buffer range; using its default buffer");
-        }
-        let (stream, consumer) = match stream {
-            Some(opened) => opened,
-            None => {
-                let (producer, consumer) = ring::ring(config.sample_rate);
-                let built = build_input(
-                    &device,
-                    &supported,
-                    config,
-                    producer,
-                    counters.clone(),
-                    failed.clone(),
-                )?;
-                (built, consumer)
-            }
-        };
+            )?;
+            Ok((built, consumer))
+        })?;
         stream.play().map_err(backend_err)?;
         Ok(Opened {
             guard: Box::new(CpalStream {
@@ -276,41 +237,9 @@ impl Backend for CpalBackend {
     ) -> Result<Opened<Producer<f32>>, IoError> {
         let (device, info) = self.open_device(Direction::Output, id)?;
         let supported = pick_config(&device, Direction::Output)?;
-        let mut config = stream_config(&supported);
         let failed = Arc::new(AtomicBool::new(false));
-        let small = low_latency
-            .then(|| low_latency_buffer(&supported))
-            .flatten();
-        let mut stream = None;
-        if let Some(frames) = small {
-            let (producer, consumer) = ring::stereo_ring(config.sample_rate);
-            let small_config = StreamConfig {
-                buffer_size: BufferSize::Fixed(frames),
-                ..config
-            };
-            match build_output(
-                &device,
-                &supported,
-                small_config,
-                consumer,
-                counters.clone(),
-                failed.clone(),
-            ) {
-                Ok(built) => {
-                    config = small_config;
-                    stream = Some((built, producer));
-                }
-                Err(e) => tracing::warn!(
-                    frames,
-                    "output device refused the low-latency buffer ({e}); using its default"
-                ),
-            }
-        } else if low_latency {
-            tracing::info!("output device reports no buffer range; using its default buffer");
-        }
-        let (stream, producer) = match stream {
-            Some(opened) => opened,
-            None => {
+        let (stream, producer, config) =
+            open_stream("output", &supported, low_latency, |config| {
                 let (producer, consumer) = ring::stereo_ring(config.sample_rate);
                 let built = build_output(
                     &device,
@@ -320,9 +249,8 @@ impl Backend for CpalBackend {
                     counters.clone(),
                     failed.clone(),
                 )?;
-                (built, producer)
-            }
-        };
+                Ok((built, producer))
+            })?;
         stream.play().map_err(backend_err)?;
         Ok(Opened {
             guard: Box::new(CpalStream {
@@ -334,6 +262,41 @@ impl Backend for CpalBackend {
             device: info,
         })
     }
+}
+
+/// Builds the stream with `build`, which gets the config to open with and makes the stream and
+/// the ring end to keep. With `low_latency` the device is first asked for the small buffer;
+/// when it has no buffer range or refuses it, the stream opens with the host default. Returns
+/// the config the stream runs with.
+fn open_stream<S, K>(
+    direction: &str,
+    supported: &SupportedStreamConfig,
+    low_latency: bool,
+    build: impl Fn(StreamConfig) -> Result<(S, K), IoError>,
+) -> Result<(S, K, StreamConfig), IoError> {
+    let config = stream_config(supported);
+    if low_latency {
+        match low_latency_buffer(supported) {
+            Some(frames) => {
+                let small = StreamConfig {
+                    buffer_size: BufferSize::Fixed(frames),
+                    ..config
+                };
+                match build(small) {
+                    Ok((stream, kept)) => return Ok((stream, kept, small)),
+                    Err(e) => tracing::warn!(
+                        frames,
+                        "{direction} device refused the low-latency buffer ({e}); using its default"
+                    ),
+                }
+            }
+            None => tracing::info!(
+                "{direction} device reports no buffer range; using its default buffer"
+            ),
+        }
+    }
+    let (stream, kept) = build(config)?;
+    Ok((stream, kept, config))
 }
 
 struct CpalStream {
@@ -366,15 +329,33 @@ fn pick_config(device: &Device, direction: Direction) -> Result<SupportedStreamC
                 .collect::<Vec<_>>(),
         ),
     };
+    Ok(prefer_48k(default, ranges))
+}
+
+/// `default`, unless one of the `ranges` offers 48 kHz in the same sample format: then that one,
+/// the one with the channel count closest to the default's.
+fn prefer_48k(
+    default: SupportedStreamConfig,
+    ranges: Vec<cpal::SupportedStreamConfigRange>,
+) -> SupportedStreamConfig {
     if default.sample_rate() == SAMPLE_RATE {
-        return Ok(default);
+        return default;
     }
     let at_48k = ranges
         .into_iter()
         .filter(|r| r.sample_format() == default.sample_format())
         .filter_map(|r| r.try_with_sample_rate(SAMPLE_RATE))
         .min_by_key(|c| c.channels().abs_diff(default.channels()));
-    Ok(at_48k.unwrap_or(default))
+    at_48k.unwrap_or(default)
+}
+
+/// The listed device `id` names, or the default one when no id is given.
+#[cfg(target_os = "linux")]
+fn pick_listed(listed: Vec<DeviceInfo>, id: Option<&str>) -> Option<DeviceInfo> {
+    match id {
+        Some(id) => listed.into_iter().find(|d| d.id == id),
+        None => listed.into_iter().find(|d| d.is_default),
+    }
 }
 
 /// The low-latency buffer (issue #156) in device frames, or `None` when the device does not
@@ -599,5 +580,171 @@ mod tests {
         );
         let inverted = SupportedBufferSize::Range { min: 10, max: 5 };
         assert_eq!(low_latency_buffer(&supported(inverted)), None);
+    }
+
+    fn range(
+        channels: u16,
+        min: u32,
+        max: u32,
+        format: SampleFormat,
+    ) -> cpal::SupportedStreamConfigRange {
+        cpal::SupportedStreamConfigRange::new(
+            channels,
+            min,
+            max,
+            SupportedBufferSize::Unknown,
+            format,
+        )
+    }
+
+    fn at(channels: u16, rate: u32, format: SampleFormat) -> SupportedStreamConfig {
+        SupportedStreamConfig::new(channels, rate, SupportedBufferSize::Unknown, format)
+    }
+
+    #[test]
+    fn a_default_at_48k_is_kept() {
+        let default = at(2, SAMPLE_RATE, SampleFormat::F32);
+        let ranges = vec![range(1, 8_000, 96_000, SampleFormat::F32)];
+        assert_eq!(prefer_48k(default, ranges), default);
+    }
+
+    #[test]
+    fn another_rate_moves_to_48k_in_the_same_format_with_the_closest_channels() {
+        let default = at(2, 44_100, SampleFormat::F32);
+        let ranges = vec![
+            range(6, 8_000, 96_000, SampleFormat::F32),
+            range(1, 8_000, 96_000, SampleFormat::I16),
+            range(1, 8_000, 44_100, SampleFormat::F32),
+            range(1, 8_000, 96_000, SampleFormat::F32),
+            range(4, 8_000, 96_000, SampleFormat::F32),
+        ];
+        let picked = prefer_48k(default, ranges);
+        assert_eq!(picked.sample_rate(), SAMPLE_RATE);
+        assert_eq!(picked.sample_format(), SampleFormat::F32);
+        assert_eq!(picked.channels(), 1, "1 channel is closer to 2 than 4 or 6");
+    }
+
+    #[test]
+    fn a_device_without_48k_in_its_format_keeps_its_default() {
+        let default = at(2, 44_100, SampleFormat::F32);
+        let ranges = vec![
+            range(2, 8_000, 96_000, SampleFormat::I16),
+            range(2, 8_000, 44_100, SampleFormat::F32),
+        ];
+        assert_eq!(prefer_48k(default, ranges), default);
+        assert_eq!(prefer_48k(default, Vec::new()), default);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_listed_device_is_found_by_id_or_as_the_default() {
+        let node = |id: &str, is_default| DeviceInfo {
+            id: id.to_owned(),
+            name: id.to_owned(),
+            is_default,
+        };
+        let listed = || vec![node("pipewire:a", false), node("pipewire:b", true)];
+        assert_eq!(
+            pick_listed(listed(), Some("pipewire:a")),
+            Some(node("pipewire:a", false))
+        );
+        assert_eq!(pick_listed(listed(), None), Some(node("pipewire:b", true)));
+        assert_eq!(pick_listed(listed(), Some("pipewire:c")), None);
+        assert_eq!(pick_listed(Vec::new(), None), None);
+    }
+
+    #[test]
+    fn backend_errors_carry_the_message() {
+        assert!(matches!(
+            backend_err("device busy"),
+            IoError::Backend(m) if m == "device busy"
+        ));
+    }
+
+    /// A device id the host does not list never opens, whatever the machine has: neither as a
+    /// saved id nor as one cpal could parse.
+    #[test]
+    fn an_unknown_device_id_is_not_found() {
+        let backend = CpalBackend::new();
+        let counters = Arc::new(Counters::default());
+        for id in ["no-such-host:nothing", "garbage"] {
+            assert!(matches!(
+                backend.open_input(Some(id), &counters, false),
+                Err(IoError::DeviceNotFound)
+            ));
+            assert!(matches!(
+                backend.open_output(Some(id), &counters, true),
+                Err(IoError::DeviceNotFound)
+            ));
+        }
+    }
+
+    fn ranged(min: u32, max: u32) -> SupportedStreamConfig {
+        supported(SupportedBufferSize::Range { min, max })
+    }
+
+    #[test]
+    fn low_latency_asks_the_device_for_the_small_buffer_first() {
+        let asked = std::cell::RefCell::new(Vec::new());
+        let (stream, kept, config) = open_stream("input", &ranged(16, 8192), true, |config| {
+            asked.borrow_mut().push(config.buffer_size);
+            Ok(("stream", 7))
+        })
+        .expect("opens");
+        assert_eq!((stream, kept), ("stream", 7));
+        assert_eq!(
+            *asked.borrow(),
+            [BufferSize::Fixed(LOW_LATENCY_BUFFER_FRAMES)]
+        );
+        assert_eq!(
+            config.buffer_size,
+            BufferSize::Fixed(LOW_LATENCY_BUFFER_FRAMES)
+        );
+        assert_eq!(config.sample_rate, SAMPLE_RATE);
+    }
+
+    #[test]
+    fn a_refused_small_buffer_falls_back_to_the_host_default() {
+        let asked = std::cell::RefCell::new(Vec::new());
+        let (_, kept, config) = open_stream("output", &ranged(16, 8192), true, |config| {
+            asked.borrow_mut().push(config.buffer_size);
+            match config.buffer_size {
+                BufferSize::Fixed(_) => Err(IoError::Backend("buffer size".to_owned())),
+                BufferSize::Default => Ok(((), "default")),
+            }
+        })
+        .expect("opens with the default");
+        assert_eq!(kept, "default");
+        assert_eq!(
+            *asked.borrow(),
+            [
+                BufferSize::Fixed(LOW_LATENCY_BUFFER_FRAMES),
+                BufferSize::Default
+            ]
+        );
+        assert_eq!(config.buffer_size, BufferSize::Default);
+    }
+
+    #[test]
+    fn without_a_buffer_range_or_the_mode_the_default_buffer_is_used() {
+        let unknown = supported(SupportedBufferSize::Unknown);
+        for (config, low_latency) in [(&unknown, true), (&ranged(16, 8192), false)] {
+            let asked = std::cell::RefCell::new(Vec::new());
+            let (_, _, opened) = open_stream("input", config, low_latency, |config| {
+                asked.borrow_mut().push(config.buffer_size);
+                Ok(((), ()))
+            })
+            .expect("opens");
+            assert_eq!(*asked.borrow(), [BufferSize::Default]);
+            assert_eq!(opened.buffer_size, BufferSize::Default);
+        }
+    }
+
+    #[test]
+    fn a_default_buffer_that_fails_is_an_error() {
+        let result = open_stream::<(), ()>("input", &ranged(16, 8192), true, |_| {
+            Err(IoError::DeviceNotFound)
+        });
+        assert!(matches!(result, Err(IoError::DeviceNotFound)));
     }
 }

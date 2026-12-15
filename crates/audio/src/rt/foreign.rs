@@ -306,4 +306,96 @@ mod tests {
         forget_ended_threads();
         assert!(!is_audio_thread(thread));
     }
+
+    #[test]
+    fn registering_twice_takes_one_slot_and_unregistering_frees_it() {
+        let _serial = serial();
+        std::thread::spawn(|| {
+            let thread = current_thread_id();
+            assert!(register_current_thread());
+            assert!(register_current_thread());
+            let slots = AUDIO_THREADS
+                .iter()
+                .filter(|slot| slot.load(Ordering::Acquire) == thread)
+                .count();
+            assert_eq!(slots, 1);
+            unregister_current_thread();
+            assert!(!is_audio_thread(thread));
+            // Unregistering a thread that is not registered changes nothing.
+            unregister_current_thread();
+        })
+        .join()
+        .expect("thread");
+    }
+
+    #[test]
+    fn a_device_callback_marks_its_thread_once() {
+        let _serial = serial();
+        std::thread::spawn(|| {
+            let thread = current_thread_id();
+            crate::rt::mark_device_thread();
+            assert!(is_audio_thread(thread));
+            crate::rt::mark_device_thread();
+            let slots = AUDIO_THREADS
+                .iter()
+                .filter(|slot| slot.load(Ordering::Acquire) == thread)
+                .count();
+            assert_eq!(slots, 1);
+            unregister_current_thread();
+        })
+        .join()
+        .expect("thread");
+    }
+
+    #[test]
+    fn a_thread_at_normal_priority_is_no_realtime_thread() {
+        std::thread::spawn(|| assert!(!is_realtime(current_thread_id())))
+            .join()
+            .expect("thread");
+        // A thread id that does not exist.
+        assert!(!is_realtime(i32::MAX));
+        assert!(!thread_exists(i32::MAX));
+        assert_eq!(thread_name(i32::MAX), "");
+    }
+
+    #[test]
+    fn a_thread_is_named_by_the_kernel() {
+        std::thread::Builder::new()
+            .name("rt-name".to_owned())
+            .spawn(|| {
+                assert!(thread_exists(current_thread_id()));
+                assert_eq!(thread_name(current_thread_id()), "rt-name");
+            })
+            .expect("spawn")
+            .join()
+            .expect("thread");
+    }
+
+    #[test]
+    fn a_foreign_thread_is_demoted_and_logged_once() {
+        std::thread::spawn(|| {
+            let mut sweeper = Sweeper::default();
+            let thread = current_thread_id();
+            sweeper.demote(thread, "foreign");
+            sweeper.demote(thread, "foreign");
+            assert_eq!(
+                sweeper.demoted, 1,
+                "the second demotion is not logged again"
+            );
+            assert_eq!(sweeper.logged, [thread]);
+        })
+        .join()
+        .expect("thread");
+    }
+
+    #[test]
+    fn a_thread_that_cannot_be_demoted_is_logged_without_counting() {
+        let mut sweeper = Sweeper::default();
+        sweeper.demote(i32::MAX, "gone");
+        assert_eq!(sweeper.demoted, 0);
+        assert_eq!(sweeper.logged, [i32::MAX]);
+        // Threads that ended are forgotten by the next sweep.
+        sweeper.logged.retain(|thread| thread_exists(*thread));
+        assert!(sweeper.logged.is_empty());
+    }
 }

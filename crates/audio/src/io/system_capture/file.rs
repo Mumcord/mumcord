@@ -70,7 +70,7 @@ pub(super) fn open(
     open_following(framer, path, test_backend::input_file_position)
 }
 
-fn open_following(
+pub(super) fn open_following(
     framer: Box<Framer>,
     path: &Path,
     position: Position,
@@ -301,6 +301,94 @@ mod tests {
         let result = open(
             Box::new(Framer::new(producer, Arc::new(Shared::default()))),
             &path,
+        );
+        assert!(matches!(result, Err((_, CaptureError::OpenFailed))));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    fn write_wav<S: hound::Sample + Copy>(
+        dir: &Path,
+        name: &str,
+        spec: hound::WavSpec,
+        samples: &[S],
+    ) -> hound::WavReader<std::io::BufReader<std::fs::File>> {
+        let path = dir.join(name);
+        let mut writer = hound::WavWriter::create(&path, spec).expect("create wav");
+        for sample in samples {
+            writer.write_sample(*sample).expect("sample");
+        }
+        writer.finalize().expect("finalize");
+        hound::WavReader::open(&path).expect("open wav")
+    }
+
+    #[test]
+    fn integer_samples_are_scaled_and_channels_averaged() {
+        let dir = temp_dir("int");
+        let spec = hound::WavSpec {
+            channels: 2,
+            sample_rate: SAMPLE_RATE,
+            bits_per_sample: 24,
+            sample_format: hound::SampleFormat::Int,
+        };
+        let half = 1 << 22;
+        let reader = write_wav(&dir, "int.wav", spec, &[half, -half, half, half]);
+        let mut samples = Samples::new(reader);
+        assert_eq!(samples.next(), 0.0, "opposite channels cancel");
+        assert_eq!(samples.next(), 0.5);
+        assert_eq!(samples.next(), 0.0, "silence after the end");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn float_samples_are_used_as_they_are() {
+        let dir = temp_dir("float");
+        let spec = hound::WavSpec {
+            channels: 1,
+            sample_rate: SAMPLE_RATE,
+            bits_per_sample: 32,
+            sample_format: hound::SampleFormat::Float,
+        };
+        let reader = write_wav(&dir, "float.wav", spec, &[0.25f32, -0.75]);
+        let mut samples = Samples::new(reader);
+        assert_eq!(samples.next(), 0.25);
+        assert_eq!(samples.next(), -0.75);
+        assert_eq!(samples.next(), 0.0, "silence after the end");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// A capture far behind the microphone file skips ahead instead of playing a burst: of the
+    /// five seconds it is behind, only the last frame is played.
+    #[test]
+    fn a_capture_far_behind_its_clock_skips_ahead() {
+        static STOP: AtomicBool = AtomicBool::new(false);
+        fn five_seconds_in() -> Option<Duration> {
+            // The loop ends after this pass.
+            STOP.store(true, Ordering::Relaxed);
+            Some(Duration::from_secs(5))
+        }
+        let dir = temp_dir("skip");
+        let path = wav(&dir, 1);
+        let reader = hound::WavReader::open(&path).expect("open wav");
+        let (producer, _consumer) = echo_reference();
+        let shared = Arc::new(Shared::default());
+        let framer = Box::new(Framer::new(producer, shared.clone()));
+        let producer = play(framer, reader, &marker(&path), &STOP, five_seconds_in);
+        assert_eq!(shared.frames.load(Ordering::Relaxed), 1);
+        assert_eq!(shared.failure(), None);
+        drop(producer);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_file_that_is_not_a_wav_is_refused() {
+        let dir = temp_dir("garbage");
+        let path = dir.join("garbage.wav");
+        std::fs::write(&path, b"not a wav").expect("write");
+        let (producer, _consumer) = echo_reference();
+        let result = open_following(
+            Box::new(Framer::new(producer, Arc::new(Shared::default()))),
+            &path,
+            own_clock,
         );
         assert!(matches!(result, Err((_, CaptureError::OpenFailed))));
         let _ = std::fs::remove_dir_all(dir);

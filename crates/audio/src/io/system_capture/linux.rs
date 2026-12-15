@@ -253,4 +253,48 @@ mod tests {
         assert_eq!(target_node(Some("alsa:default")), None);
         assert_eq!(target_node(Some("pipewire:")), None);
     }
+
+    #[test]
+    fn the_stream_asks_for_the_sinks_sound_and_follows_a_target() {
+        let props = capture_props(None);
+        assert_eq!(props.get("stream.capture.sink"), Some("true"));
+        assert_eq!(props.get("media.category"), Some("Capture"));
+        assert_eq!(props.get("node.description"), Some(STREAM_NAME));
+        assert_eq!(
+            props.get("target.object"),
+            None,
+            "no target follows the default sink"
+        );
+        let targeted = capture_props(Some("alsa_output.pci"));
+        assert_eq!(targeted.get("target.object"), Some("alsa_output.pci"));
+    }
+
+    #[test]
+    fn the_format_request_is_a_serialized_pod() {
+        let bytes = format_pod().expect("pod serializes");
+        assert!(!bytes.is_empty());
+        assert!(
+            spa::pod::Pod::from_bytes(&bytes).is_some(),
+            "it parses back"
+        );
+    }
+
+    /// Without a daemon the open reports why and hands the ring end back; with one it runs and
+    /// closing returns the ring end. Either way the ring end is never lost.
+    #[test]
+    fn opening_never_loses_the_ring_end() {
+        let (producer, _consumer) = mumcord_codec::dsp::echo_reference();
+        let framer = Box::new(Framer::new(producer, Arc::new(Shared::default())));
+        match open(framer, None) {
+            Ok(running) => assert!(running.close().is_some()),
+            Err((framer, error)) => {
+                assert!(matches!(
+                    error,
+                    CaptureError::Unavailable(CaptureUnavailable::NoPipeWire)
+                        | CaptureError::OpenFailed
+                ));
+                drop(framer.into_producer());
+            }
+        }
+    }
 }
