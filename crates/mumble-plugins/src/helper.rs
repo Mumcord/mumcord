@@ -95,10 +95,25 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// Writes the coverage counters of a measured test run, which `_exit` would otherwise lose.
+/// Without `--cfg coverage` (every normal build) this does nothing.
+#[allow(unexpected_cfgs)]
+fn flush_coverage() {
+    #[cfg(coverage)]
+    {
+        unsafe extern "C" {
+            fn __llvm_profile_write_file() -> i32;
+        }
+        // SAFETY: the profiler runtime is linked into every build made with `--cfg coverage`.
+        unsafe { __llvm_profile_write_file() };
+    }
+}
+
 /// Ends the helper at once, without running the plugin's exit handlers: they could hang, and
 /// the helper must be gone when Mumcord is.
 #[cfg(unix)]
 fn hard_exit(code: i32) -> ! {
+    flush_coverage();
     // SAFETY: `_exit` only ends the process.
     unsafe { libc::_exit(code) }
 }
@@ -107,6 +122,7 @@ fn hard_exit(code: i32) -> ! {
 /// the helper must be gone when Mumcord is.
 #[cfg(windows)]
 fn hard_exit(code: i32) -> ! {
+    flush_coverage();
     use windows_sys::Win32::System::Threading::{GetCurrentProcess, TerminateProcess};
     // SAFETY: ends the own process; the handle is the pseudo handle of this process.
     unsafe { TerminateProcess(GetCurrentProcess(), code.cast_unsigned()) };
@@ -1602,6 +1618,19 @@ mod tests {
         assert_eq!(
             size_of::<ApiTable<abi::PlaySampleV1_2Fn>>(),
             abi::API_SLOTS * size_of::<usize>()
+        );
+    }
+
+    /// The tables are built at compile time; building one at run time shows what they hold.
+    #[test]
+    fn spare_slots_answer_with_a_generic_error() {
+        let table = api_table(play_sample_v1_0 as abi::PlaySampleV1_0Fn);
+        assert_eq!(table.spare.len(), abi::API_SLOTS - abi::API_FUNCTION_COUNT);
+        assert!(
+            table
+                .spare
+                .iter()
+                .all(|slot| slot() == abi::EC_GENERIC_ERROR)
         );
     }
 }

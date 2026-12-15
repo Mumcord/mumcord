@@ -322,6 +322,10 @@ impl Run {
             "MUMCORD_TEST_MUMBLE_PLUGIN_RESULT".into(),
             result.clone().into(),
         ));
+        // A measured run (cargo llvm-cov) also counts what the helper process executes.
+        if let Some(profile) = std::env::var_os("LLVM_PROFILE_FILE") {
+            config.extra_env.push(("LLVM_PROFILE_FILE".into(), profile));
+        }
         let (notes_in, notes) = mpsc::channel();
         let recorder = Recorder {
             // Every mode but "normal" stands for a plugin whose switches are on.
@@ -810,6 +814,7 @@ fn the_helper_inherits_nothing_but_its_channel() {
     for name in names {
         assert!(
             name.starts_with("MUMCORD_TEST_")
+                || name == "LLVM_PROFILE_FILE"
                 || allowed.iter().any(|(n, _)| n.to_str() == Some(name)),
             "{name} reached the helper"
         );

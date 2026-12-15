@@ -160,3 +160,33 @@ pub(crate) fn exchange_dir() -> PathBuf {
     }
     std::env::temp_dir()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_created_file_is_found_again_and_other_sizes_are_refused() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let (_mapping, path) = Mapping::create(dir.path()).expect("created");
+        let file = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(&path)
+            .expect("the exchange file exists");
+        assert_eq!(file.metadata().expect("metadata").len(), LEN as u64);
+        assert!(Mapping::open(&file).is_ok());
+
+        let short = dir.path().join("short");
+        std::fs::write(&short, b"too short").expect("written");
+        let error = Mapping::open(&File::open(&short).expect("opened"))
+            .err()
+            .expect("refused");
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+    }
+
+    #[test]
+    fn exchange_files_go_to_an_existing_folder() {
+        assert!(exchange_dir().is_dir());
+    }
+}

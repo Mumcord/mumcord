@@ -838,4 +838,10 @@ mod tests {
         let (_root, exe) = layout(true, false);
         assert!(find_helper(Some(OsString::new()), Some(&exe)).is_some());
     }
+
+    #[test]
+    fn a_channel_argument_that_is_not_one_is_refused() {
+        let error = Channel::from_arg("not-a-channel").err().expect("refused");
+        assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+    }
 }

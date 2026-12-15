@@ -853,4 +853,41 @@ mod tests {
         );
         assert_eq!(plain_text("ä\tö\u{7f}ü", 4), "ä ö");
     }
+
+    #[test]
+    fn outcomes_have_a_short_word_for_logs_without_plugin_text() {
+        let text = || "secret".to_owned();
+        let words: Vec<_> = [
+            Outcome::Stopped,
+            Outcome::Crashed,
+            Outcome::NotResponding,
+            Outcome::Incompatible {
+                api_version: WireVersion {
+                    major: 2,
+                    minor: 0,
+                    patch: 0,
+                },
+            },
+            Outcome::CannotLoad { detail: text() },
+            Outcome::InitFailed { code: 3 },
+            Outcome::SandboxFailed { detail: text() },
+            Outcome::ProtocolError { detail: text() },
+        ]
+        .iter()
+        .map(Outcome::kind)
+        .collect();
+        assert_eq!(
+            words,
+            [
+                "stopped",
+                "crashed",
+                "not responding",
+                "incompatible",
+                "cannot load",
+                "init failed",
+                "sandbox failed",
+                "protocol error"
+            ]
+        );
+    }
 }
