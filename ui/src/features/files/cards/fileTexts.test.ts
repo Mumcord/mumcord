@@ -1,14 +1,15 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import type { TFunction } from "i18next";
 import { applyLanguage, i18n } from "../../../i18n";
 import { failReasonText, filesUnavailableText } from "./fileTexts";
 
-let t: ReturnType<typeof i18n.getFixedT<"en", "files">>;
-let tP2p: ReturnType<typeof i18n.getFixedT<"en", "p2p">>;
+let t: TFunction<"files">;
+let tP2p: TFunction<"p2p">;
 
 beforeAll(async () => {
   await applyLanguage("en");
-  t = i18n.getFixedT("en", "files");
-  tP2p = i18n.getFixedT("en", "p2p");
+  t = i18n.getFixedT<"files">("en", "files");
+  tP2p = i18n.getFixedT<"p2p">("en", "p2p");
 });
 
 describe("filesUnavailableText", () => {

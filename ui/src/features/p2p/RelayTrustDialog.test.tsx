@@ -63,7 +63,7 @@ describe("RelayTrustDialog", () => {
   });
 
   it("trusts the new relay and closes", async () => {
-    const trust = vi.spyOn(api, "relayTrustNew").mockResolvedValue(undefined);
+    const trust = vi.spyOn(api, "relayTrustNew").mockResolvedValue(null);
     await openWaiting();
     fireEvent.click(screen.getByRole("button", { name: "Trust new relay" }));
     await waitFor(() => {

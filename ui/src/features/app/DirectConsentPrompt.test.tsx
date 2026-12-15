@@ -96,7 +96,7 @@ describe("DirectConsentPrompt with the engine", () => {
     setApi(mock);
     render(<DirectConsentPrompt />);
     act(() => {
-      mock.mock.emit("directConsentRequired", null);
+      mock.mock.emit("directConsentRequired", { serverId: 1 });
     });
     await screen.findByRole("dialog", { name: NAME });
     fireEvent.click(screen.getByRole("button", { name: "Yes" }));

@@ -72,8 +72,8 @@ describe("runHotkey", () => {
   it("toggles the own mute and deafen on the voice server", async () => {
     world.states.set(1, server(1));
     world.voice = 1;
-    const mute = vi.spyOn(api, "setSelfMute").mockResolvedValue(undefined);
-    const deaf = vi.spyOn(api, "setSelfDeaf").mockResolvedValue(undefined);
+    const mute = vi.spyOn(api, "setSelfMute").mockResolvedValue(null);
+    const deaf = vi.spyOn(api, "setSelfDeaf").mockResolvedValue(null);
     await runHotkey({ kind: "toggleMute" });
     await runHotkey({ kind: "toggleDeafen" });
     expect(mute).toHaveBeenCalledWith(true);
@@ -81,7 +81,7 @@ describe("runHotkey", () => {
   });
 
   it("does nothing for mute without a connection", async () => {
-    const mute = vi.spyOn(api, "setSelfMute").mockResolvedValue(undefined);
+    const mute = vi.spyOn(api, "setSelfMute").mockResolvedValue(null);
     await runHotkey({ kind: "toggleMute" });
     expect(mute).not.toHaveBeenCalled();
   });
@@ -96,8 +96,8 @@ describe("runHotkey", () => {
   it("joins voice on the shown server and leaves it when already in voice", async () => {
     world.states.set(1, server(2));
     world.shown = 1;
-    const join = vi.spyOn(api, "channelJoin").mockResolvedValue(undefined);
-    const leave = vi.spyOn(api, "voiceLeave").mockResolvedValue(undefined);
+    const join = vi.spyOn(api, "channelJoin").mockResolvedValue(null);
+    const leave = vi.spyOn(api, "voiceLeave").mockResolvedValue(null);
     await runHotkey({ kind: "joinLeaveVoice" });
     expect(join).toHaveBeenCalledWith(1, 2);
     world.voice = 1;
@@ -106,7 +106,7 @@ describe("runHotkey", () => {
   });
 
   it("does not join voice when no server is shown", async () => {
-    const join = vi.spyOn(api, "channelJoin").mockResolvedValue(undefined);
+    const join = vi.spyOn(api, "channelJoin").mockResolvedValue(null);
     await runHotkey({ kind: "joinLeaveVoice" });
     expect(join).not.toHaveBeenCalled();
   });
@@ -116,7 +116,7 @@ describe("runHotkey", () => {
     world.states.set(2, server(2));
     world.states.set(3, server(0, false));
     world.voice = 1;
-    const join = vi.spyOn(api, "channelJoin").mockResolvedValue(undefined);
+    const join = vi.spyOn(api, "channelJoin").mockResolvedValue(null);
     await runHotkey({ kind: "switchVoiceServer" });
     expect(join).toHaveBeenLastCalledWith(2, 2);
     world.voice = 2;
@@ -127,7 +127,7 @@ describe("runHotkey", () => {
   it("does not switch the voice server when it is the only one connected", async () => {
     world.states.set(1, server(1));
     world.voice = 1;
-    const join = vi.spyOn(api, "channelJoin").mockResolvedValue(undefined);
+    const join = vi.spyOn(api, "channelJoin").mockResolvedValue(null);
     await runHotkey({ kind: "switchVoiceServer" });
     expect(join).not.toHaveBeenCalled();
   });
@@ -135,7 +135,7 @@ describe("runHotkey", () => {
   it("jumps to a stored channel path only while that server is connected", async () => {
     world.states.set(1, server(0));
     world.states.set(2, server(0, false));
-    const join = vi.spyOn(api, "channelJoin").mockResolvedValue(undefined);
+    const join = vi.spyOn(api, "channelJoin").mockResolvedValue(null);
     await runHotkey({ kind: "switchChannel", serverId: 1, path: ["Lobby", "Games"] });
     expect(join).toHaveBeenCalledWith(1, 2);
     await runHotkey({ kind: "switchChannel", serverId: 1, path: ["Gone"] });
@@ -201,7 +201,7 @@ describe("runCameraHotkey", () => {
 
   it("opens the preview on the voice server, and does nothing without one", async () => {
     vi.spyOn(api, "cameraView").mockResolvedValue(null);
-    const start = vi.spyOn(api, "cameraPreviewStart").mockResolvedValue(undefined);
+    const start = vi.spyOn(api, "cameraPreviewStart").mockResolvedValue(null);
     await runCameraHotkey();
     expect(start).not.toHaveBeenCalled();
     world.voice = 3;

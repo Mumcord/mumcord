@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { reconnectKeepingChannel } from "./reconnect";
 
-const state = vi.hoisted(() => ({ value: null }));
+const state = vi.hoisted((): { value: unknown } => ({ value: null }));
 vi.mock("../channels", () => ({ getServerStateOf: () => state.value }));
 const disconnect = vi.hoisted(() => vi.fn());
 const requestConnect = vi.hoisted(() => vi.fn());

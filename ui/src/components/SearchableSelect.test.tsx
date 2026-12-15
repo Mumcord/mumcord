@@ -20,7 +20,7 @@ function setup(value = "en", clearLabel?: string) {
         onChange={onChange}
         placeholder="Search"
         noMatch="No language found"
-        clearLabel={clearLabel}
+        {...(clearLabel === undefined ? {} : { clearLabel })}
       />
     </>,
   );

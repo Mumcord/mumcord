@@ -10,7 +10,13 @@ const onClose = vi.fn();
 
 function setup(disabled?: (emoji: string) => string | null) {
   setApi(createMockApi({ seed: "ready" }));
-  render(<EmojiPicker onPick={onPick} onClose={onClose} disabled={disabled} />);
+  render(
+    <EmojiPicker
+      onPick={onPick}
+      onClose={onClose}
+      {...(disabled === undefined ? {} : { disabled })}
+    />,
+  );
   const search = screen.getByRole("searchbox");
   return { search };
 }

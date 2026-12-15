@@ -24,7 +24,7 @@ describe("hotkey keys", () => {
   });
 
   it("tells switch-channel rows apart by server and path", () => {
-    const a = { kind: "switchChannel", serverId: 1, path: ["A", "B"] } as const;
+    const a = { kind: "switchChannel" as const, serverId: 1, path: ["A", "B"] };
     expect(sameAction(a, { ...a, path: ["A", "B"] })).toBe(true);
     expect(sameAction(a, { ...a, path: ["A"] })).toBe(false);
     expect(sameAction(a, { ...a, serverId: 2 })).toBe(false);

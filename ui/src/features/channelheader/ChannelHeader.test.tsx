@@ -220,7 +220,7 @@ describe("channel header", () => {
         hasDescription: true,
       });
     });
-    const open = vi.spyOn(api, "openLink").mockResolvedValue(undefined);
+    const open = vi.spyOn(api, "openLink").mockResolvedValue(null);
     fireEvent.click(within(openMenu(name)).getByRole("menuitem", { name: "Channel info" }));
     const dialog = screen.getByRole("dialog", { name: "Channel info: Lobby" });
     const click = createEvent.click(within(dialog).getByRole("link", { name: "read them" }), {

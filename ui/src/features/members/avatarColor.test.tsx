@@ -74,7 +74,7 @@ describe("useAvatarColor", () => {
 
   it("ignores an image that finishes loading after the avatar changed", () => {
     const { rerender, result } = renderHook(({ src }) => useAvatarColor(src), {
-      initialProps: { src: "a.png" },
+      initialProps: { src: "a.png" as string | null },
     });
     const late = onload;
     rerender({ src: null });

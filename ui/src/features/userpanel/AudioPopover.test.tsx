@@ -295,7 +295,7 @@ describe("audio popovers", () => {
 
   it("shows a hint when no audio device exists", async () => {
     await setup();
-    vi.spyOn(api, "audioDevices").mockResolvedValue([]);
+    vi.spyOn(api, "audioDevices").mockResolvedValue({ inputs: [], outputs: [] });
     await openInput();
     expect(await screen.findByText(/no .*device/i)).toBeInTheDocument();
   });
