@@ -476,10 +476,16 @@ pub async fn save_image(
     data_url: String,
 ) -> ApiResult<bool> {
     let bytes = limited_image_bytes(&data_url)?;
-    let Some(path) = pick_save_path(&window, dialog).await? else {
+    write_picked(pick_save_path(&window, dialog).await?, &bytes)
+}
+
+/// Writes `contents` where the save dialog pointed; `None` (the dialog was cancelled) writes
+/// nothing and gives false.
+fn write_picked(path: Option<std::path::PathBuf>, contents: &[u8]) -> ApiResult<bool> {
+    let Some(path) = path else {
         return Ok(false);
     };
-    std::fs::write(&path, bytes).map_err(|err| ApiError::new(ErrorCode::Io, err.to_string()))?;
+    std::fs::write(&path, contents).map_err(|err| ApiError::new(ErrorCode::Io, err.to_string()))?;
     Ok(true)
 }
 
@@ -574,11 +580,7 @@ pub async fn save_text(
     contents: String,
 ) -> ApiResult<bool> {
     check_text_size(&contents)?;
-    let Some(path) = pick_save_path(&window, dialog).await? else {
-        return Ok(false);
-    };
-    std::fs::write(&path, contents).map_err(|err| ApiError::new(ErrorCode::Io, err.to_string()))?;
-    Ok(true)
+    write_picked(pick_save_path(&window, dialog).await?, contents.as_bytes())
 }
 
 /// Largest text `copy_text` puts on the clipboard: far more than a long chat selection.
@@ -631,6 +633,118 @@ mod tests {
     use crate::test_support::TestApp;
     use base64::Engine as _;
     use mumcord_engine::store::{Reported, ReportedKind};
+
+    #[test]
+    fn own_stored_messages_are_changed_while_offline_and_wait_for_the_server() {
+        use super::super::servers::{PasswordUpdate, ServerInput, server_add};
+        use mumcord_engine::store::{Conversation as StoredConversation, NewChatMessage};
+        let t = TestApp::new();
+        t.block_on(t.engine().identity_create("Anna".into(), None))
+            .expect("identity");
+        let server = t
+            .block_on(server_add(
+                t.engine(),
+                ServerInput {
+                    label: "Local".into(),
+                    address: "127.0.0.1".into(),
+                    port: 64738,
+                    username: "Anna".into(),
+                    password: PasswordUpdate::Keep,
+                },
+            ))
+            .expect("server")
+            .id;
+        let sent_at = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("clock")
+            .as_millis() as i64;
+        let message_id = {
+            let handle = t.engine().store_handle();
+            let store = handle.lock().expect("store");
+            let own = store
+                .default_identity()
+                .expect("identity read")
+                .expect("identity")
+                .cert_hash;
+            store
+                .insert_message(
+                    to_engine_server_id(server),
+                    &NewChatMessage {
+                        conversation: StoredConversation::Channel("Root".into()),
+                        sender_name: "Anna".into(),
+                        sender_cert_hash: Some(own),
+                        sent_at,
+                        body: "<p>Hello</p>".into(),
+                    },
+                )
+                .expect("insert")
+                .expect("history is saved")
+                .to_string()
+        };
+        let waiting = |kind| {
+            Some(PendingChange {
+                kind,
+                state: PendingChangeState::Waiting,
+                error: None,
+            })
+        };
+
+        let edited = t
+            .block_on(edit_message(
+                t.engine(),
+                server,
+                message_id.clone(),
+                "<p>Hello all</p>".into(),
+                None,
+            ))
+            .expect("edit");
+        assert_eq!(edited.message_id, message_id);
+        assert!(edited.body.contains("Hello all"));
+        assert_eq!(edited.pending, waiting(PendingChangeKind::Edit));
+        assert_eq!(
+            t.block_on(message_change_retry(t.engine(), server, message_id.clone()))
+                .expect_err("offline")
+                .code,
+            ErrorCode::NotConnected
+        );
+
+        let discarded = t
+            .block_on(message_change_discard(
+                t.engine(),
+                server,
+                message_id.clone(),
+            ))
+            .expect("discard");
+        assert_eq!(discarded.pending, None);
+        assert!(discarded.body.contains("Hello") && !discarded.body.contains("all"));
+
+        let deleted = t
+            .block_on(delete_message(t.engine(), server, message_id.clone(), None))
+            .expect("delete");
+        assert_eq!(deleted.pending, waiting(PendingChangeKind::Delete));
+        assert_eq!(
+            t.block_on(message_show_reported(t.engine(), server, message_id))
+                .expect_err("not hidden")
+                .code,
+            ErrorCode::InvalidInput
+        );
+    }
+
+    #[test]
+    fn a_picked_path_gets_the_contents_and_a_cancelled_dialog_nothing() {
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join("code.txt");
+        assert!(!write_picked(None, b"x").expect("cancelled"));
+        assert!(write_picked(Some(path.clone()), b"fn main() {}").expect("saved"));
+        assert_eq!(std::fs::read(&path).expect("read"), b"fn main() {}");
+        let missing = dir.path().join("gone").join("code.txt");
+        assert_eq!(
+            write_picked(Some(missing), b"x")
+                .expect_err("no folder")
+                .code,
+            ErrorCode::Io
+        );
+    }
 
     #[test]
     fn formats_rfc3339() {
