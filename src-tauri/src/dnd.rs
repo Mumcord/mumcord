@@ -14,7 +14,7 @@
 use std::sync::Mutex;
 
 use mumcord_engine::{Engine, store};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Runtime};
 use tauri_specta::Event;
 
 use crate::commands::dnd::{DndChanged, DndState, SystemDnd};
@@ -48,14 +48,14 @@ pub fn state_from(settings: &store::Settings, system: SystemDnd) -> DndState {
     }
 }
 
-pub fn system(app: &AppHandle) -> SystemDnd {
+pub fn system<R: Runtime>(app: &AppHandle<R>) -> SystemDnd {
     app.try_state::<SystemState>()
         .map(|s| s.0.lock().unwrap_or_else(|e| e.into_inner()).clone())
         .unwrap_or_default()
 }
 
 /// Whether Do Not Disturb is in effect right now. A storage error does not silence anything.
-pub fn active(app: &AppHandle) -> bool {
+pub fn active<R: Runtime>(app: &AppHandle<R>) -> bool {
     match app.state::<Engine>().settings() {
         Ok(settings) => state_from(&settings, system(app)).active(),
         Err(e) => {
@@ -68,17 +68,25 @@ pub fn active(app: &AppHandle) -> bool {
 /// A reader reports the system state; only a change is passed on.
 #[cfg(any(target_os = "linux", target_os = "windows"))]
 fn set_system(app: &AppHandle, system: SystemDnd) {
-    let Some(state) = app.try_state::<SystemState>() else {
-        return;
-    };
+    if app
+        .try_state::<SystemState>()
+        .is_some_and(|state| state.replace(system))
     {
-        let mut current = state.0.lock().unwrap_or_else(|e| e.into_inner());
+        refresh(app);
+    }
+}
+
+impl SystemState {
+    /// Stores the reported state; true when it differs from the last one.
+    #[cfg(any(target_os = "linux", target_os = "windows", test))]
+    fn replace(&self, system: SystemDnd) -> bool {
+        let mut current = self.0.lock().unwrap_or_else(|e| e.into_inner());
         if *current == system {
-            return;
+            return false;
         }
         *current = system;
+        true
     }
-    refresh(app);
 }
 
 /// Changes and saves the switch or the follow setting, then applies the result.
@@ -116,4 +124,56 @@ fn publish(app: &AppHandle, settings: &store::Settings) -> DndState {
         tracing::warn!(error = %e, "sending the Do Not Disturb state to the UI failed");
     }
     state
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn kde(on: bool) -> SystemDnd {
+        SystemDnd {
+            desktop: Some("KDE Plasma".into()),
+            on: Some(on),
+        }
+    }
+
+    #[test]
+    fn only_a_changed_system_state_is_passed_on() {
+        let state = SystemState::default();
+        assert!(!state.replace(SystemDnd::default()));
+        assert!(state.replace(kde(true)));
+        assert!(!state.replace(kde(true)));
+        assert!(state.replace(kde(false)));
+    }
+
+    #[test]
+    fn the_followed_system_state_switches_do_not_disturb_on() {
+        let t = crate::test_support::TestApp::new();
+        let handle = t.app.handle();
+        assert_eq!(system(handle), SystemDnd::default(), "no reader yet");
+        assert!(!active(handle));
+
+        t.app.manage(SystemState::default());
+        handle.state::<SystemState>().replace(kde(true));
+        assert_eq!(system(handle), kde(true));
+        let mut settings = t.engine().settings().expect("settings");
+        settings.follow_system_dnd = true;
+        let settings = t
+            .block_on(t.engine().update_settings(settings))
+            .expect("saved");
+        assert!(active(handle));
+
+        let mut settings = settings;
+        settings.follow_system_dnd = false;
+        let settings = t
+            .block_on(t.engine().update_settings(settings))
+            .expect("saved");
+        assert!(!active(handle), "the system state is not followed");
+
+        let mut settings = settings;
+        settings.do_not_disturb = true;
+        t.block_on(t.engine().update_settings(settings))
+            .expect("saved");
+        assert!(active(handle), "the Mumcord switch");
+    }
 }
