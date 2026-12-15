@@ -240,8 +240,19 @@ async fn a_settled_track_goes_into_the_comment_and_leaves_with_the_connection() 
     assert!(with_line.starts_with("Hello"));
     assert!(with_line.contains(&line));
     own_comment(&c, &with_line);
+    // An update for "Hello" may still be queued, so waiting for any update of the own user is
+    // not enough. The engine handles the frames in order: once a message sent after the
+    // comment arrives, the comment with the line is in place.
+    c.server.send(
+        MessageType::TextMessage,
+        &proto::TextMessage {
+            session: vec![OWN_SESSION],
+            message: "comment applied".into(),
+            ..Default::default()
+        },
+    );
     c.event(|e| match e {
-        EngineEvent::UserUpserted(u) if u.session == OWN_SESSION => Some(()),
+        EngineEvent::MessageReceived(m) if m.body.contains("comment applied") => Some(()),
         _ => None,
     })
     .await;
