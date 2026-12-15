@@ -523,4 +523,65 @@ pub(crate) mod tests {
         assert_eq!(unique.len(), 1);
         assert_eq!(unique[0].name, "A");
     }
+
+    #[test]
+    fn the_process_environment_names_this_platform() {
+        let env = MumbleEnv::from_process();
+        assert_eq!(env.platform, Some(Platform::current()));
+        assert_eq!(env.registry, cfg!(target_os = "windows"));
+        #[cfg(target_os = "linux")]
+        assert_eq!(Platform::current(), Platform::Linux);
+    }
+
+    #[test]
+    fn macos_keeps_settings_in_preferences_and_application_support() {
+        let root = Path::new("/r");
+        let mac = MumbleEnv {
+            platform: Some(Platform::Macos),
+            home: Some(root.to_path_buf()),
+            ..MumbleEnv::default()
+        };
+        assert_eq!(
+            mac.json_dirs(),
+            vec![
+                root.join("Library/Preferences/Mumble/Mumble"),
+                root.join("Library/Application Support/Mumble/Mumble"),
+                root.join("Library/Preferences/Mumble"),
+                root.join("Library/Preferences"),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_damaged_settings_file_falls_back_to_the_older_one() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let env = linux_env(dir.path());
+        let config = dir.path().join("config/Mumble");
+        std::fs::create_dir_all(config.join("Mumble")).expect("mkdir");
+        std::fs::write(config.join("Mumble/mumble_settings.json"), "{ not json").expect("write");
+        std::fs::write(config.join("Mumble.conf"), "[audio]\ntransmit=1\n").expect("write");
+        let found = read(&env).expect("found");
+        assert_eq!(found.version, MumbleVersion::Legacy);
+    }
+
+    #[test]
+    fn a_damaged_macos_property_list_and_an_empty_registry_find_nothing() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let home = dir.path().join("home");
+        let preferences = home.join("Library/Preferences");
+        std::fs::create_dir_all(&preferences).expect("mkdir");
+        std::fs::write(
+            preferences.join("net.sourceforge.mumble.Mumble.plist"),
+            b"not a plist",
+        )
+        .expect("write");
+        let env = MumbleEnv {
+            platform: Some(Platform::Macos),
+            home: Some(home),
+            // Outside Windows there is no registry to read.
+            registry: true,
+            ..MumbleEnv::default()
+        };
+        assert!(read(&env).is_none());
+    }
 }

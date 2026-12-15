@@ -381,4 +381,65 @@ pub(crate) mod tests {
         assert_eq!(text_value("@@at"), TextValue::String("@at".into()));
         assert_eq!(text_value("plain"), TextValue::String("plain".into()));
     }
+
+    /// The head of a `QVariant` of type `id`, not null.
+    fn head(id: u32) -> Vec<u8> {
+        let mut out = id.to_be_bytes().to_vec();
+        out.push(0);
+        out
+    }
+
+    #[test]
+    fn wide_numbers_string_lists_and_null_values_are_read() {
+        let mut long = head(type_id::LONG_LONG);
+        long.extend((-5_i64).to_be_bytes());
+        assert_eq!(decode_variant(&long), Some(Variant::Int(-5)));
+        let mut ulong = head(type_id::ULONG_LONG);
+        ulong.extend(u64::MAX.to_be_bytes());
+        assert_eq!(decode_variant(&ulong), Some(Variant::UInt(u64::MAX)));
+        assert_eq!(decode_variant(&head(0)), Some(Variant::Invalid));
+
+        // A string list: two strings, the second one null.
+        let mut list = head(type_id::STRING_LIST);
+        list.extend(2_u32.to_be_bytes());
+        list.extend(2_u32.to_be_bytes());
+        list.extend([0, b'a']);
+        list.extend(u32::MAX.to_be_bytes());
+        assert_eq!(
+            decode_variant(&list),
+            Some(Variant::List(vec![
+                Variant::String("a".into()),
+                Variant::String(String::new()),
+            ]))
+        );
+    }
+
+    #[test]
+    fn strings_of_odd_length_and_lists_nested_too_deep_are_refused() {
+        let mut odd = head(type_id::STRING);
+        odd.extend(3_u32.to_be_bytes());
+        odd.extend([0, b'a', 0]);
+        assert_eq!(decode_variant(&odd), None);
+        let mut too_long = head(type_id::STRING_LIST);
+        too_long.extend(u32::try_from(MAX_LEN + 1).expect("fits").to_be_bytes());
+        assert_eq!(decode_variant(&too_long), None);
+
+        let mut nested = Variant::UInt(1);
+        for _ in 0..8 {
+            nested = Variant::List(vec![nested]);
+        }
+        assert!(decode_variant(&encode(&nested)).is_some());
+        let deeper = Variant::List(vec![nested]);
+        assert_eq!(decode_variant(&encode(&deeper)), None);
+    }
+
+    #[test]
+    fn every_ini_escape_is_undone() {
+        assert_eq!(
+            ini_unescape("\\a\\b\\f\\r\\t\\v\\\"\\101"),
+            vec!["\u{7}\u{8}\u{c}\r\t\u{b}\"A"]
+        );
+        // A backslash at the very end is dropped.
+        assert_eq!(ini_unescape("end\\"), vec!["end"]);
+    }
 }
