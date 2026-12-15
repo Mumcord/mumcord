@@ -33,13 +33,35 @@ pub struct RunningApp {
     pub playing: bool,
 }
 
+impl From<EngineAvailability> for OtherAppsAvailability {
+    fn from(availability: EngineAvailability) -> Self {
+        match availability {
+            EngineAvailability::Available => Self::Available,
+            EngineAvailability::NotOnThisSystem => Self::NotOnThisSystem,
+            EngineAvailability::NoSoundServer => Self::NoSoundServer,
+        }
+    }
+}
+
+impl From<EngineApp> for RunningApp {
+    fn from(
+        EngineApp {
+            name,
+            program,
+            playing,
+        }: EngineApp,
+    ) -> Self {
+        Self {
+            name,
+            program,
+            playing,
+        }
+    }
+}
+
 #[tauri::command]
 pub fn other_apps_availability(engine: State<'_, Engine>) -> ApiResult<OtherAppsAvailability> {
-    Ok(match engine.other_apps_availability() {
-        EngineAvailability::Available => OtherAppsAvailability::Available,
-        EngineAvailability::NotOnThisSystem => OtherAppsAvailability::NotOnThisSystem,
-        EngineAvailability::NoSoundServer => OtherAppsAvailability::NoSoundServer,
-    })
+    Ok(engine.other_apps_availability().into())
 }
 
 /// The applications that have sound right now, playing ones first.
@@ -49,17 +71,7 @@ pub async fn other_apps_running(engine: State<'_, Engine>) -> ApiResult<Vec<Runn
         .other_apps_running()
         .await
         .into_iter()
-        .map(
-            |EngineApp {
-                 name,
-                 program,
-                 playing,
-             }| RunningApp {
-                name,
-                program,
-                playing,
-            },
-        )
+        .map(Into::into)
         .collect())
 }
 
@@ -70,4 +82,44 @@ pub async fn other_apps_running(engine: State<'_, Engine>) -> ApiResult<Vec<Runn
 pub fn other_apps_set_talking(engine: State<'_, Engine>, others: bool, me: bool) -> ApiResult<()> {
     engine.other_apps_set_talking(others, me);
     Ok(())
+}
+
+// The commands themselves talk to the system's sound server (they would lower the apps of the
+// machine running the tests), so only the conversions are tested here.
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_availability_has_its_own_answer() {
+        assert_eq!(
+            OtherAppsAvailability::from(EngineAvailability::Available),
+            OtherAppsAvailability::Available
+        );
+        assert_eq!(
+            OtherAppsAvailability::from(EngineAvailability::NotOnThisSystem),
+            OtherAppsAvailability::NotOnThisSystem
+        );
+        assert_eq!(
+            OtherAppsAvailability::from(EngineAvailability::NoSoundServer),
+            OtherAppsAvailability::NoSoundServer
+        );
+    }
+
+    #[test]
+    fn a_running_app_keeps_name_program_and_sound() {
+        let app = RunningApp::from(EngineApp {
+            name: "Firefox".into(),
+            program: "firefox".into(),
+            playing: true,
+        });
+        assert_eq!(
+            app,
+            RunningApp {
+                name: "Firefox".into(),
+                program: "firefox".into(),
+                playing: true,
+            }
+        );
+    }
 }
