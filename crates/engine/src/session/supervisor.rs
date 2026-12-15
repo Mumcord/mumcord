@@ -57,6 +57,7 @@ impl Inner {
             pending_trust: None,
             self_voice: SelfVoice::read_only(),
             people: People::default(),
+            telemetry: crate::telemetry::ConnectionTrack::default(),
         };
         if let Some(task) = core
             .slots
@@ -100,6 +101,11 @@ impl Inner {
         server_id: ServerId,
         error: Option<EngineError>,
     ) {
+        self.telemetry_sample(core, server_id);
+        if let (Some(error), Some(slot)) = (&error, core.slots.get_mut(&server_id)) {
+            slot.telemetry
+                .error(&crate::telemetry::error_code(error.kind));
+        }
         if core.audio_server == Some(server_id) {
             self.stop_pipeline(core);
         }
@@ -107,6 +113,7 @@ impl Inner {
         let Some(mut slot) = core.slots.remove(&server_id) else {
             return;
         };
+        self.telemetry_connection_ended(std::mem::take(&mut slot.telemetry));
         if let Some(task) = slot.supervisor.take() {
             task.abort();
         }

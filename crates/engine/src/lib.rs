@@ -61,6 +61,7 @@ pub mod sounds;
 pub mod srv;
 pub mod stats;
 pub mod sysinfo;
+pub mod telemetry;
 pub mod test_hooks;
 pub mod voice;
 pub mod watch_party;

@@ -121,6 +121,7 @@ impl Inner {
                 if let Some(voice) = voice {
                     slot.self_voice = voice;
                 }
+                slot.telemetry.connected(Instant::now());
                 slot.session = Some(Session {
                     server_id,
                     handle: handle.clone(),
@@ -432,6 +433,16 @@ impl Inner {
             .is_none_or(|slot| slot.generation != generation)
         {
             return Ended::Stale;
+        }
+        self.telemetry_sample(&mut core, server_id);
+        let lost = match &reason {
+            DisconnectReason::Closed => Some("connection_closed"),
+            DisconnectReason::Timeout => Some("connection_timeout"),
+            DisconnectReason::Error(_) => Some("connection_error"),
+            DisconnectReason::Requested | DisconnectReason::Kicked { .. } => None,
+        };
+        if let (Some(code), Some(slot)) = (lost, core.slots.get_mut(&server_id)) {
+            slot.telemetry.error(code);
         }
         if core.audio_server == Some(server_id) {
             self.stop_pipeline_after_removal(&mut core, &reason);

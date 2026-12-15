@@ -112,8 +112,9 @@ objc2-core-audio-types = { workspace = true, features = ["CoreAudioBaseTypes"], 
 
 [target.'cfg(windows)'.dependencies]
 # Mumble 1.4 keeps its settings in the registry (issue #66); the encoder probe reads the
-# graphics driver versions from it.
-windows-registry = { workspace = true, optional = true }
+# graphics driver versions from it, the data donation (issue #908) the Windows edition,
+# processor and graphics card names.
+windows-registry.workspace = true
 # Same version as Tauri's own `windows`. Screen capture adds its own features through
 # `screen-capture`: the system picker and frames of Windows.Graphics.Capture (Direct3D 11), and
 # the shared app's sound via WASAPI process loopback; `windows-core` for the activation callback
@@ -134,6 +135,8 @@ windows = { version = "0.62", features = [
     "Win32_System_Power",
     "Win32_System_ProcessStatus",
     "Win32_System_RemoteDesktop",
+    # Installed memory for the data donation (issue #908).
+    "Win32_System_SystemInformation",
     "Win32_System_Threading",
     "Win32_System_Variant",
     "Win32_UI_WindowsAndMessaging",
@@ -200,7 +203,7 @@ screen-capture = [
     "windows/Win32_UI_Shell",
 ]
 # Import from the official Mumble client (issue #66).
-mumble-import = ["dep:plist", "dep:rusqlite", "dep:windows-registry"]
+mumble-import = ["dep:plist", "dep:rusqlite"]
 # Stream codecs, one C library or encoder family each (hwcodec's features). All three together
 # are hwcodec's full default set; `screen_share/codecs.rs` opens the codecs a build may lack.
 vp9 = ["hwcodec/libvpx"]
@@ -211,7 +214,6 @@ desktop-codecs = [
     "hwcodec/amf",
     "hwcodec/qsv",
     "hwcodec/vaapi",
-    "dep:windows-registry",
 ]
 # Env-selected file/null audio backend for headless tests and E2E; never in release builds.
 test-backend = ["mumcord-audio/test-backend"]
