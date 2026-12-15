@@ -586,4 +586,54 @@ mod tests {
         let decoded: Response = serde_json::from_slice(&encode_response(answer)).expect("decodes");
         assert_eq!(decoded, answer);
     }
+
+    #[test]
+    fn every_failure_has_a_distinct_log_name() {
+        let failures = [
+            Failure::Internal,
+            Failure::UnknownCommand,
+            Failure::NotAllowed,
+            Failure::NotInVoice,
+            Failure::NotApplicable,
+            Failure::Busy,
+            Failure::BadLink,
+        ];
+        let names: std::collections::HashSet<_> = failures.iter().map(|f| f.name()).collect();
+        assert_eq!(names.len(), failures.len());
+        assert_eq!(Failure::BadLink.name(), "not a mumble:// link");
+    }
+
+    #[test]
+    fn failures_map_to_exit_codes_and_messages() {
+        let cases = [
+            (Failure::Internal, Exit::Internal),
+            (Failure::UnknownCommand, Exit::Usage),
+            (Failure::BadLink, Exit::Usage),
+            (Failure::NotAllowed, Exit::NotAllowed),
+            (Failure::NotInVoice, Exit::NotInVoice),
+            (Failure::NotApplicable, Exit::NotApplicable),
+            (Failure::Busy, Exit::Busy),
+        ];
+        for (failure, exit) in cases {
+            assert_eq!(Exit::from_response(Response::failed(failure)), exit);
+        }
+        let silent = [Exit::Done, Exit::Usage];
+        let spoken = [
+            Exit::Internal,
+            Exit::NotRunning,
+            Exit::NotAllowed,
+            Exit::NotInVoice,
+            Exit::NotApplicable,
+            Exit::Busy,
+            Exit::NoAnswer,
+        ];
+        assert!(silent.iter().all(|e| e.message().is_none()));
+        assert!(spoken.iter().all(|e| e.message().is_some()));
+        assert_eq!(Exit::NotInVoice.message(), Some("not in voice"));
+        assert!(
+            Exit::NotRunning
+                .message()
+                .is_some_and(|m| m.contains("Settings"))
+        );
+    }
 }
