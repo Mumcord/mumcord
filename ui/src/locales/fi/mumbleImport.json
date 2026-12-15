@@ -86,7 +86,7 @@
   "settings": {
     "title": "Tuo Mumblesta",
     "hint": "Kopioi palvelinsuosikit, tallennetut salasanat, varmenteesi ja ääniasetukset viralliselta Mumble-asiakasohjelmalta.",
-    "button": "Tuo Mumblesta…",
+    "button": "Tuo Mumblesta",
     "searching": "Etsitään Mumblea…",
     "notFound": "Virallista Mumble-asiakasohjelmaa ei löytynyt tältä tietokoneelta.",
     "breadcrumb": "Asetukset · Palvelimet · Tuo Mumblesta"

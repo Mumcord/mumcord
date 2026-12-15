@@ -212,7 +212,7 @@
     "addressHint": "예: mumble.example.org 또는 mumble.example.org:64738.",
     "connect": "추가 후 연결",
     "pasteLink": "mumble:// 링크 붙여넣기",
-    "moreOptions": "옵션 더 보기…",
+    "moreOptions": "옵션 더 보기",
     "noLinkInClipboard": "클립보드에 mumble:// 링크가 없습니다. 위에 주소를 붙여 넣거나 입력하세요.",
     "pasteManually": "Mumcord가 클립보드를 읽을 수 없습니다. 위 입력란을 클릭하고 Ctrl+V를 누르세요.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "기본값 사용({{identity}})",
     "option": "{{label}}({{name}})",
     "hint": "신원을 변경하면 이 서버에 다시 연결합니다. 이 서버의 등록된 이름과 권한은 선택한 신원에 속합니다.",
-    "manage": "신원 관리…",
+    "manage": "신원 관리",
     "title": "{{server}}의 신원",
     "intro": "Mumcord가 이 서버에 연결할 때 사용할 신원을 고르세요. “기본값 사용”은 기본 신원을 따릅니다.",
     "save": "저장",

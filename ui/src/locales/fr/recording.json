@@ -5,7 +5,7 @@
     "startWithKey": "Démarrer l’enregistrement ({{key}})"
   },
   "menu": {
-    "start": "Démarrer l’enregistrement…",
+    "start": "Démarrer l’enregistrement",
     "startHint": "Fichier mixé ou un fichier par personne",
     "stop": "Arrêter l’enregistrement"
   },
@@ -47,7 +47,7 @@
   },
   "folder": {
     "label": "Dossier",
-    "browse": "Parcourir…",
+    "browse": "Parcourir",
     "choose": "Choisir le dossier des enregistrements",
     "useDefault": "Utiliser le dossier par défaut"
   },

@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "यह सर्वर {{name}} इस्तेमाल करता है",
     "noReason": "सर्वर का सुझाव",
-    "install": "इंस्टॉल करें…",
+    "install": "इंस्टॉल करें",
     "installLabel": "{{name}} इंस्टॉल करें",
     "addRepositoryLabel": "{{name}} के लिए रिपॉज़िटरी जोड़ें",
     "details": "जानकारी देखें",

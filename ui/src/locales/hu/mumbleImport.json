@@ -86,7 +86,7 @@
   "settings": {
     "title": "Importálás a Mumble-ből",
     "hint": "Másold át a kedvenc szervereket, a mentett jelszavakat, a tanúsítványodat és a hangbeállításokat a hivatalos Mumble-kliensből.",
-    "button": "Importálás a Mumble-ből…",
+    "button": "Importálás a Mumble-ből",
     "searching": "Mumble keresése…",
     "notFound": "A hivatalos Mumble-kliens nem található ezen a számítógépen.",
     "breadcrumb": "Beállítások · Szerverek · Importálás a Mumble-ből"

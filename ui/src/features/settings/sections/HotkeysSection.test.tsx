@@ -115,7 +115,7 @@ describe("Settings → Voice & Audio → Hotkeys (#64)", { timeout: 30_000 }, ()
     expect(
       screen.getByRole("switch", { name: /Work while Mumcord is in the background/ }),
     ).toBeChecked();
-    expect(screen.getByRole("button", { name: 'Add "switch to channel" shortcut…' })).toBeVisible();
+    expect(screen.getByRole("button", { name: 'Add "switch to channel" shortcut' })).toBeVisible();
     expect(await axeViolations(container)).toEqual([]);
   });
 

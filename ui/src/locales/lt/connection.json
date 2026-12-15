@@ -69,7 +69,7 @@
     "status": "Ping {{latency}}, nuostoliai {{loss}}",
     "lowLatency": "Mažos delsos režimas",
     "lowLatencyHint": "Skirta muzikuoti kartu realiuoju laiku. Geriausiai veikia su Push-to-talk.",
-    "voiceSettings": "Balso nustatymai…",
+    "voiceSettings": "Balso nustatymai",
     "applies": "Taikoma iškart, išsaugoma kaip Nustatymai → Garsas",
     "keys": "Esc uždaro · ↑↓ juda · ← → keičia",
     "bandwidthLabel": "Numatomas pralaidumas",

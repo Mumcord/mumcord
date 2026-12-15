@@ -22,7 +22,7 @@ import {
   volumeCommand,
   type BridgeCommand,
 } from "./playerBridge";
-import type { LiveParty } from "./watchPartyStore";
+import { partyClock, type LiveParty } from "./watchPartyStore";
 import { ENDED, watchUrl } from "./youtube";
 
 export const READY_TIMEOUT_MS = 8000;
@@ -94,7 +94,7 @@ export function WatchPartyPlayer({ live, onCommand, onEnded }: WatchPartyPlayerP
       }
     };
     const control = new PartySync({
-      now: () => Date.now(),
+      now: partyClock,
       player: {
         play: () => {
           post({ type: "play" });

@@ -16,11 +16,11 @@ const BOT_NAME = "Qa-Bot-Pelican";
 
 async function dumpDiagnostics(path: string): Promise<void> {
   // The native save dialog cannot be driven by WebDriver: type the path into the GTK dialog.
-  await $("button=Save diagnostic file…").click();
+  await $("button=Save diagnostic file").click();
   // The dialog opens asynchronously and Xvfb has no window manager: keys sent before it is
   // mapped and focused are lost (same flake as the wizard's file chooser), so wait and focus it.
-  // xdotool's own name search skips titles with a non-ASCII character such as the "…" of this
-  // dialog's title, so find the app's windows by class and compare their names ourselves.
+  // xdotool's own name search skips titles with a non-ASCII character,
+  // so find the app's windows by class and compare their names ourselves.
   let dialog = "";
   await browser.waitUntil(
     async () => {

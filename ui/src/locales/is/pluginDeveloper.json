@@ -1,6 +1,6 @@
 {
   "hint": "Hlaðið inn óþjappaðri viðbótarmöppu til að prófa hana. Þróunarviðbætur eru ekki undirritaðar, eru aldrei opinberar og geta ekki fengið net.http, secrets eða ui.webview. Þær eru fjarlægðar þegar slökkt er á þróunarham.",
-  "load": "Hlaða inn viðbótarmöppu…",
+  "load": "Hlaða inn viðbótarmöppu",
   "pickFolder": "Veldu viðbótarmöppuna",
   "empty": "Engin þróunarviðbót er hlaðin.",
   "listLabel": "Þróunarviðbætur",

@@ -211,7 +211,7 @@ describe("audio popovers", () => {
     const dialog = await openOutput();
     fireEvent.click(within(dialog).getByRole("button", { name: "Test sound" }));
     expect(test).toHaveBeenCalledTimes(1);
-    fireEvent.click(within(dialog).getByRole("button", { name: "Voice settings…" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Voice settings" }));
     expect(openAudioSettings).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });

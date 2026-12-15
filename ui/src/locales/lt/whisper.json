@@ -36,7 +36,7 @@
   "panel": {
     "open": "Šnibždėti arba šaukti",
     "menu": "Šnibždesio ir šūksnio tikslai",
-    "manage": "Tvarkyti tikslus…",
+    "manage": "Tvarkyti tikslus",
     "none": "Tikslų dar nėra",
     "indicatorWhisper": "Šnibždi: {{target}}",
     "indicatorShout": "Šauki: {{target}}",

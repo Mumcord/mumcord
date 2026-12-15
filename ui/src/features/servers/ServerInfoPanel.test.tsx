@@ -52,17 +52,17 @@ describe("server info admin section", () => {
     expect(within(section).getByText("Server limits")).toBeTruthy();
     expect(within(section).getByText("Welcome text")).toBeTruthy();
     expect(within(section).getByText("Server notice")).toBeTruthy();
-    expect(within(section).getByText("Ban list & registered users…")).toBeTruthy();
-    expect(within(section).getByText("Edit…")).toBeTruthy();
+    expect(within(section).getByText("Ban list & registered users")).toBeTruthy();
+    expect(within(section).getByText("Edit")).toBeTruthy();
     // Rights at the root in their plain names, joined on one line (Q3.11).
     expect(within(section).getByText(/Mute others · Edit permissions · Kick/)).toBeTruthy();
   });
 
-  it("hides the notice Edit… without Write and the administration link without Ban or Register (FR-10.54)", async () => {
+  it("hides the notice Edit without Write and the administration link without Ban or Register (FR-10.54)", async () => {
     grant({ kick: true });
     renderPanel();
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).queryByText("Edit…")).toBeNull();
-    expect(within(dialog).queryByText("Ban list & registered users…")).toBeNull();
+    expect(within(dialog).queryByText("Edit")).toBeNull();
+    expect(within(dialog).queryByText("Ban list & registered users")).toBeNull();
   });
 });

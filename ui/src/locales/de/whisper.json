@@ -36,7 +36,7 @@
   "panel": {
     "open": "Flüstern oder rufen",
     "menu": "Flüster- und Rufziele",
-    "manage": "Ziele verwalten…",
+    "manage": "Ziele verwalten",
     "none": "Noch keine Ziele",
     "indicatorWhisper": "Flüstern an {{target}}",
     "indicatorShout": "Rufen in {{target}}",

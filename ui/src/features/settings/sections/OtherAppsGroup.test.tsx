@@ -48,7 +48,7 @@ describe("OtherAppsGroup (spec 28)", () => {
 
   it("adds running apps and typed names to the list and removes them", async () => {
     render(<Stateful initial={{ ...settings, otherAppsDucking: true }} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Manage…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Manage" }));
     expect(screen.getByRole("button", { name: "Done" })).toHaveFocus();
     fireEvent.click(await screen.findByRole("button", { name: "Add Spotify" }));
     expect(screen.getByText("Never lowered (1)")).toBeInTheDocument();
@@ -61,7 +61,7 @@ describe("OtherAppsGroup (spec 28)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remove Spotify" }));
     expect(screen.getByText("Never lowered (1)")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
-    const manage = screen.getByRole("button", { name: "1 app · Manage…" });
+    const manage = screen.getByRole("button", { name: "1 app · Manage" });
     expect(manage).toHaveFocus();
   });
 

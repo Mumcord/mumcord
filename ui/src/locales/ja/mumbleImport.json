@@ -78,7 +78,7 @@
   "settings": {
     "title": "Mumbleからインポート",
     "hint": "公式のMumbleクライアントから、お気に入りのサーバー、保存済みのパスワード、証明書、オーディオ設定をコピーします。",
-    "button": "Mumbleからインポート…",
+    "button": "Mumbleからインポート",
     "searching": "Mumbleを探しています…",
     "notFound": "このコンピューターに公式のMumbleクライアントが見つかりませんでした。",
     "breadcrumb": "設定 · サーバー · Mumbleからインポート"

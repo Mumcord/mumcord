@@ -69,7 +69,7 @@
     "status": "Ping {{latency}}, izguba {{loss}}",
     "lowLatency": "Način nizke zakasnitve",
     "lowLatencyHint": "Za skupno igranje glasbe v realnem času. Najbolje deluje Push-to-talk.",
-    "voiceSettings": "Nastavitve glasu…",
+    "voiceSettings": "Nastavitve glasu",
     "applies": "Velja takoj, shranjeno kot v razdelku Nastavitve → Zvok",
     "keys": "Esc zapre · ↑↓ premika · ← → prilagodi",
     "bandwidthLabel": "Ocenjena pasovna širina",

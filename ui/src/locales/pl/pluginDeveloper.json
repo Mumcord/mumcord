@@ -1,6 +1,6 @@
 {
   "hint": "Wczytaj rozpakowany folder wtyczki, aby ją przetestować. Wtyczki deweloperskie nie są podpisane, nigdy nie są oficjalne i nie mogą otrzymać net.http, secrets ani ui.webview. Są zwalniane po wyłączeniu trybu dewelopera.",
-  "load": "Wczytaj folder wtyczki…",
+  "load": "Wczytaj folder wtyczki",
   "pickFolder": "Wybierz folder wtyczki",
   "empty": "Nie wczytano żadnej wtyczki deweloperskiej.",
   "listLabel": "Wtyczki deweloperskie",

@@ -67,7 +67,7 @@
     "import": "Importar uma identidade existente",
     "name": "Nome de apresentação predefinido",
     "nameHint": "Usado em servidores que ainda não te conhecem. Podes alterá-lo por servidor.",
-    "chooseFile": "Escolher ficheiro…",
+    "chooseFile": "Escolher ficheiro",
     "noFile": "Nenhum ficheiro escolhido",
     "chosenFile": "Ficheiro escolhido: {{file}}",
     "password": "Palavra-passe do ficheiro",

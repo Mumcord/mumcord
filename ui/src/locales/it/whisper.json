@@ -36,7 +36,7 @@
   "panel": {
     "open": "Sussurra o grida",
     "menu": "Destinatari di sussurri e grida",
-    "manage": "Gestisci destinatari…",
+    "manage": "Gestisci destinatari",
     "none": "Ancora nessun destinatario",
     "indicatorWhisper": "Stai sussurrando a {{target}}",
     "indicatorShout": "Stai gridando a {{target}}",

@@ -13,7 +13,7 @@
   "suggestion": {
     "title": "此伺服器使用 {{name}}",
     "noReason": "由伺服器建議",
-    "install": "安裝…",
+    "install": "安裝",
     "installLabel": "安裝 {{name}}",
     "addRepositoryLabel": "新增 {{name}} 的套件庫",
     "details": "查看詳細資訊",

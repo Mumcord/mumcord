@@ -33,7 +33,7 @@
   "panel": {
     "open": "Шепіт або вигук",
     "menu": "Цілі для шепоту й вигуку",
-    "manage": "Керувати цілями…",
+    "manage": "Керувати цілями",
     "none": "Цілей ще немає",
     "indicatorWhisper": "Шепіт до {{target}}",
     "indicatorShout": "Вигук до {{target}}",

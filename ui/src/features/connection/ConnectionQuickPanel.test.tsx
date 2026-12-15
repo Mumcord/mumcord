@@ -193,7 +193,7 @@ describe("ConnectionQuickPanel", () => {
     const openAudioSettings = vi.fn();
     await setup({ openAudioSettings });
     const panel = await openQuick();
-    fireEvent.click(within(panel).getByRole("button", { name: "Voice settings…" }));
+    fireEvent.click(within(panel).getByRole("button", { name: "Voice settings" }));
     expect(openAudioSettings).toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).toBeNull();
   });

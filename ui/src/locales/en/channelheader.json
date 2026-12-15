@@ -60,8 +60,8 @@
       "jam": "⚡ Jam (low latency)",
       "custom": "Custom"
     },
-    "audioEdit": "Edit…",
-    "audioSet": "Set up…",
+    "audioEdit": "Edit",
+    "audioSet": "Set up",
     "cleared": "History last cleared",
     "never": "Never",
     "copyLink": "Copy link",

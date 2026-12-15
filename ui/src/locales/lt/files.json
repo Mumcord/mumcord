@@ -153,7 +153,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Failus išsaugoti aplanke",
-    "change": "Keisti…",
+    "change": "Keisti",
     "relayNote": "Failai visada keliauja per serverio perdavimo mazgą, todėl niekas nemato tavo IP adreso. Serveriai be perdavimo mazgo negali bendrinti failų. Niekas neatsisiunčiama be tavo paspaudimo ir patvirtinimo.",
     "encryptionNote": "Failai visapusiškai šifruojami ir po atsisiuntimo patikrinami."
   }

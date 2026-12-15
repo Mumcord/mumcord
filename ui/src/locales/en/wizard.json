@@ -67,7 +67,7 @@
     "import": "Import an existing identity",
     "name": "Default display name",
     "nameHint": "Used on servers that don't know you yet. You can change it per server.",
-    "chooseFile": "Choose file…",
+    "chooseFile": "Choose file",
     "noFile": "No file chosen",
     "chosenFile": "Chosen file: {{file}}",
     "password": "File password",

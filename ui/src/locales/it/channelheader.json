@@ -62,8 +62,8 @@
       "jam": "⚡ Jam (bassa latenza)",
       "custom": "Personalizzato"
     },
-    "audioEdit": "Modifica…",
-    "audioSet": "Configura…",
+    "audioEdit": "Modifica",
+    "audioSet": "Configura",
     "cleared": "Ultima cancellazione della cronologia",
     "never": "Mai",
     "copyLink": "Copia link",

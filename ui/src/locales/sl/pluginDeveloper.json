@@ -1,6 +1,6 @@
 {
   "hint": "Naloži razpakirano mapo vtičnika, da ga preizkusiš. Razvijalski vtičniki niso podpisani, nikoli niso uradni in ne morejo dobiti net.http, secrets ali ui.webview. Ob izklopu razvijalskega načina se razložijo.",
-  "load": "Naloži mapo vtičnika …",
+  "load": "Naloži mapo vtičnika",
   "pickFolder": "Izberi mapo vtičnika",
   "empty": "Noben razvijalski vtičnik ni naložen.",
   "listLabel": "Razvijalski vtičniki",

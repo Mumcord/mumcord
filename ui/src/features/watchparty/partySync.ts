@@ -15,6 +15,8 @@ const QUIET_MS = 1500;
 const JUMP_MS = 2000;
 /** Drifting further than this from the party is corrected locally (e.g. after buffering). */
 const DRIFT_MS = 2500;
+/** A party position that differs from the last view by more than this was moved (seek). */
+const MOVED_MS = 250;
 
 export interface PlayerControl {
   play(): void;
@@ -41,10 +43,17 @@ export class PartySync {
 
   constructor(private readonly deps: SyncDeps) {}
 
-  /** The party changed (or was first shown). */
+  /**
+   * The party view changed (or was first shown). A play, pause, seek or new video applies at once;
+   * a view that only refreshed (e.g. for someone's position report) corrects only a real drift,
+   * like the player's own time reports, so a player in sync is not jumped (issue #1105).
+   */
   update(live: LiveParty): void {
+    const previous = this.live;
     this.live = live;
-    if (this.ready) this.apply();
+    if (!this.ready) return;
+    const moved = previous === null || partyMoved(previous, live, this.deps.now());
+    this.apply(moved ? JUMP_MS / 2 : DRIFT_MS);
   }
 
   /** The user acted here: send it for everyone and ignore the player's own echo (issue #163). */
@@ -119,13 +128,14 @@ export class PartySync {
     );
   }
 
-  private apply(): void {
+  /** Brings the player to the party; it seeks when it is further than `seekBeyondMs` away. */
+  private apply(seekBeyondMs = JUMP_MS / 2): void {
     const live = this.live;
     if (live === null || this.restsAtEnd(live)) return;
     const now = this.deps.now();
     const target = Math.round(positionAt(live, now));
     let changed = false;
-    if (this.lastTime === null || Math.abs(this.playerMs() - target) > JUMP_MS / 2) {
+    if (this.lastTime === null || Math.abs(this.playerMs() - target) > seekBeyondMs) {
       this.deps.player.seekTo(target);
       this.lastTime = { ms: target, at: now };
       changed = true;
@@ -141,4 +151,15 @@ export class PartySync {
     // (e.g. while dragging the seek bar) the seek and the resume that follow must still go out.
     if (changed) this.quietUntil = now + QUIET_MS;
   }
+}
+
+/** Whether the party itself changed between two views, not only the view around it. */
+function partyMoved(previous: LiveParty, next: LiveParty, nowMs: number): boolean {
+  const [a, b] = [previous.party, next.party];
+  return (
+    a.videoId !== b.videoId ||
+    a.currentEntry !== b.currentEntry ||
+    a.playing !== b.playing ||
+    Math.abs(positionAt(previous, nowMs) - positionAt(next, nowMs)) > MOVED_MS
+  );
 }

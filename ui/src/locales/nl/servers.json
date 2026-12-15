@@ -212,7 +212,7 @@
     "addressHint": "Bijvoorbeeld mumble.example.org of mumble.example.org:64738.",
     "connect": "Toevoegen en verbinden",
     "pasteLink": "Een mumble://-link plakken",
-    "moreOptions": "Meer opties…",
+    "moreOptions": "Meer opties",
     "noLinkInClipboard": "Het klembord bevat geen mumble://-link. Plak of typ hierboven het adres.",
     "pasteManually": "Mumcord kon het klembord niet lezen. Klik op het veld hierboven en druk op Ctrl+V.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Standaard gebruiken ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Als je de identiteit wijzigt, wordt opnieuw met deze server verbonden. De geregistreerde naam en rechten hier horen bij de gekozen identiteit.",
-    "manage": "Identiteiten beheren…",
+    "manage": "Identiteiten beheren",
     "title": "Identiteit voor {{server}}",
     "intro": "Kies welke identiteit Mumcord hier gebruikt. “Standaard gebruiken” volgt de standaardidentiteit.",
     "save": "Opslaan",

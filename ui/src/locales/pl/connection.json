@@ -69,7 +69,7 @@
     "status": "Ping {{latency}}, utrata {{loss}}",
     "lowLatency": "Tryb niskich opóźnień",
     "lowLatencyHint": "Do wspólnego grania muzyki w czasie rzeczywistym. Najlepiej działa z Push-to-talk.",
-    "voiceSettings": "Ustawienia głosu…",
+    "voiceSettings": "Ustawienia głosu",
     "applies": "Działa od razu, zapisywane jak w sekcji Ustawienia → Dźwięk",
     "keys": "Esc zamyka · ↑↓ przesuwa · ← → reguluje",
     "bandwidthLabel": "Szacowana przepustowość",

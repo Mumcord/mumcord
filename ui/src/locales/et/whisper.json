@@ -36,7 +36,7 @@
   "panel": {
     "open": "Sosista või hüüa",
     "menu": "Sosistamise ja hüüdmise sihtmärgid",
-    "manage": "Halda sihtmärke…",
+    "manage": "Halda sihtmärke",
     "none": "Sihtmärke veel pole",
     "indicatorWhisper": "Sosistad: {{target}}",
     "indicatorShout": "Hüüad kanalisse {{target}}",

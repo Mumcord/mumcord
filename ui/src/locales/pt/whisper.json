@@ -36,7 +36,7 @@
   "panel": {
     "open": "Sussurrar ou gritar",
     "menu": "Destinos de sussurro e grito",
-    "manage": "Gerir destinos…",
+    "manage": "Gerir destinos",
     "none": "Ainda sem destinos",
     "indicatorWhisper": "A sussurrar a {{target}}",
     "indicatorShout": "A gritar a {{target}}",

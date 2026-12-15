@@ -149,7 +149,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Save files to",
-    "change": "Change…",
+    "change": "Change",
     "relayNote": "Files always travel through the server's relay, so nobody sees your IP address. Servers without a relay can't share files. Nothing downloads without your click and confirmation.",
     "encryptionNote": "Files are end-to-end encrypted and checked after download."
   }

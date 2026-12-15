@@ -36,7 +36,7 @@
   "panel": {
     "open": "Ibbisbes jew għajjat",
     "menu": "Miri tal-bisbis u tal-għajjat",
-    "manage": "Immaniġġja l-miri…",
+    "manage": "Immaniġġja l-miri",
     "none": "Għad m'hemmx miri",
     "indicatorWhisper": "Qed tibbisbes lil {{target}}",
     "indicatorShout": "Qed tgħajjat lil {{target}}",

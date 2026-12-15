@@ -36,7 +36,7 @@
   "panel": {
     "open": "Hvisk eller råb",
     "menu": "Mål for hvisken og råb",
-    "manage": "Administrér mål…",
+    "manage": "Administrér mål",
     "none": "Ingen mål endnu",
     "indicatorWhisper": "Hvisker til {{target}}",
     "indicatorShout": "Råber til {{target}}",

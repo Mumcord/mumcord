@@ -5,7 +5,7 @@
     "startWithKey": "Aloita tallennus ({{key}})"
   },
   "menu": {
-    "start": "Aloita tallennus…",
+    "start": "Aloita tallennus",
     "startHint": "Yhdistetty tiedosto tai yksi tiedosto henkilöä kohden",
     "stop": "Lopeta tallennus"
   },
@@ -47,7 +47,7 @@
   },
   "folder": {
     "label": "Kansio",
-    "browse": "Selaa…",
+    "browse": "Selaa",
     "choose": "Valitse tallennuskansio",
     "useDefault": "Käytä oletuskansiota"
   },

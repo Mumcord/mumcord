@@ -5,7 +5,7 @@
     "startWithKey": "Spustiť nahrávanie ({{key}})"
   },
   "menu": {
-    "start": "Spustiť nahrávanie…",
+    "start": "Spustiť nahrávanie",
     "startHint": "Zmiešaný súbor alebo jeden súbor na osobu",
     "stop": "Zastaviť nahrávanie"
   },
@@ -47,7 +47,7 @@
   },
   "folder": {
     "label": "Priečinok",
-    "browse": "Prehľadať…",
+    "browse": "Prehľadať",
     "choose": "Vyber priečinok pre nahrávky",
     "useDefault": "Použiť predvolený priečinok"
   },

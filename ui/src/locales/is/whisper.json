@@ -36,7 +36,7 @@
   "panel": {
     "open": "Hvísla eða kalla",
     "menu": "Hvísl- og kallmarkmið",
-    "manage": "Sýsla með markmið…",
+    "manage": "Sýsla með markmið",
     "none": "Engin markmið enn",
     "indicatorWhisper": "Hvíslar að {{target}}",
     "indicatorShout": "Kallar til {{target}}",

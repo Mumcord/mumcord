@@ -46,7 +46,7 @@ While the switch is off, Mumcord starts no helper process, loads no Mumble plugi
 
 ## Installing a Mumble plugin
 
-1. Choose **Install from file…** in the Mumble plugins group, or drop the file onto the group.
+1. Choose **Install from file** in the Mumble plugins group, or drop the file onto the group.
 2. Pick a `.mumble_plugin` bundle or a single library file for your system (`.so` on Linux, `.dll` on Windows, `.dylib` on macOS).
 3. Mumcord inspects the file **without running it** and shows its name, size and fingerprint, and what the plugin could ask for later.
 4. Tick **I trust the author of this plugin** and choose **Install**.

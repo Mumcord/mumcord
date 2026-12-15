@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "See server kasutab pluginat {{name}}",
     "noReason": "Serveri soovitatud",
-    "install": "Paigalda…",
+    "install": "Paigalda",
     "installLabel": "Paigalda {{name}}",
     "addRepositoryLabel": "Lisa hoidla: {{name}}",
     "details": "Vaata üksikasju",

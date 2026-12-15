@@ -67,7 +67,7 @@
     "import": "Importuoti esamą tapatybę",
     "name": "Numatytasis rodomas vardas",
     "nameHint": "Naudojamas serveriuose, kurie tavęs dar nepažįsta. Gali jį keisti kiekvienam serveriui.",
-    "chooseFile": "Pasirinkti failą…",
+    "chooseFile": "Pasirinkti failą",
     "noFile": "Failas nepasirinktas",
     "chosenFile": "Pasirinktas failas: {{file}}",
     "password": "Failo slaptažodis",

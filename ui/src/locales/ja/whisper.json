@@ -36,7 +36,7 @@
   "panel": {
     "open": "ささやき・シャウト",
     "menu": "ささやき・シャウトの宛先",
-    "manage": "宛先を管理…",
+    "manage": "宛先を管理",
     "none": "宛先はまだありません",
     "indicatorWhisper": "{{target}}にささやき中",
     "indicatorShout": "{{target}}にシャウト中",

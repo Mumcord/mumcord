@@ -67,7 +67,7 @@
     "import": "Importer en eksisterende identitet",
     "name": "Standard visningsnavn",
     "nameHint": "Brukes på servere som ikke kjenner deg ennå. Du kan endre det per server.",
-    "chooseFile": "Velg fil …",
+    "chooseFile": "Velg fil",
     "noFile": "Ingen fil valgt",
     "chosenFile": "Valgt fil: {{file}}",
     "password": "Filpassord",

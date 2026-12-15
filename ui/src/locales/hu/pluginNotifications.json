@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Ez a szerver ezt használja: {{name}}",
     "noReason": "A szerver javasolta",
-    "install": "Telepítés…",
+    "install": "Telepítés",
     "installLabel": "{{name}} telepítése",
     "addRepositoryLabel": "Tároló hozzáadása ehhez: {{name}}",
     "details": "Részletek megtekintése",

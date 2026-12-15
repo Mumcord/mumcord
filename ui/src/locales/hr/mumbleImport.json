@@ -94,7 +94,7 @@
   "settings": {
     "title": "Uvoz iz Mumblea",
     "hint": "Kopiraj omiljene poslužitelje, spremljene lozinke, svoj certifikat i audio postavke iz službenog Mumble klijenta.",
-    "button": "Uvezi iz Mumblea…",
+    "button": "Uvezi iz Mumblea",
     "searching": "Traženje Mumblea…",
     "notFound": "Službeni Mumble klijent nije pronađen na ovom računalu.",
     "breadcrumb": "Postavke · Poslužitelji · Uvoz iz Mumblea"

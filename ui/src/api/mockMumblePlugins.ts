@@ -1,7 +1,7 @@
 /**
  * Third-party Mumble plugins of the mock engine (spec 19): a small in-memory list, so the
  * "Mumble plugins" group of the settings and its dialogs can be tried, tested and photographed
- * without a helper process. Nothing is read from disk; "Install from file…" finds a fictional
+ * without a helper process. Nothing is read from disk; "Install from file" finds a fictional
  * bundle.
  *
  * `?mockMumblePlugins=<variant>` in the address turns the global switch on and picks the list:

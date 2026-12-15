@@ -110,7 +110,7 @@
   "settings": {
     "title": "Importa minn Mumble",
     "hint": "Ikkopja servers favoriti, passwords issejvjati, iċ-ċertifikat tiegħek u l-issettjar tal-awdjo mill-klijent uffiċjali ta' Mumble.",
-    "button": "Importa minn Mumble…",
+    "button": "Importa minn Mumble",
     "searching": "Qed infittxu Mumble…",
     "notFound": "Il-klijent uffiċjali ta' Mumble ma nstabx fuq dan il-kompjuter.",
     "breadcrumb": "Issettjar · Servers · Importa minn Mumble"

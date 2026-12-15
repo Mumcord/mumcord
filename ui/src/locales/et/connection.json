@@ -67,7 +67,7 @@
     "status": "Ping {{latency}}, kadu {{loss}}",
     "lowLatency": "Väikese viivitusega režiim",
     "lowLatencyHint": "Muusika koos tegemiseks reaalajas. Push-to-talk töötab kõige paremini.",
-    "voiceSettings": "Hääleseaded…",
+    "voiceSettings": "Hääleseaded",
     "applies": "Rakendub kohe, salvestub nagu Seaded → Heli",
     "keys": "Esc sulgeb · ↑↓ liigub · ← → muudab",
     "bandwidthLabel": "Hinnanguline ribalaius",

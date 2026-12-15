@@ -1,6 +1,6 @@
 {
   "hint": "Test etmek için paketlenmemiş bir eklenti klasörü yükle. Geliştirici eklentileri imzalı değildir, asla resmî değildir ve net.http, secrets veya ui.webview alamaz. Geliştirici modu kapatıldığında kaldırılırlar.",
-  "load": "Eklenti klasörü yükle…",
+  "load": "Eklenti klasörü yükle",
   "pickFolder": "Eklenti klasörünü seç",
   "empty": "Yüklü geliştirici eklentisi yok.",
   "listLabel": "Geliştirici eklentileri",

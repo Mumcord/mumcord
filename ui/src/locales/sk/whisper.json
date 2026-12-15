@@ -36,7 +36,7 @@
   "panel": {
     "open": "Šepkať alebo kričať",
     "menu": "Ciele šepkania a kriku",
-    "manage": "Spravovať ciele…",
+    "manage": "Spravovať ciele",
     "none": "Zatiaľ žiadne ciele",
     "indicatorWhisper": "Šepkáš: {{target}}",
     "indicatorShout": "Kričíš na: {{target}}",

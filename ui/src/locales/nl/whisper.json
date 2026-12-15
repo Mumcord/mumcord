@@ -36,7 +36,7 @@
   "panel": {
     "open": "Fluisteren of roepen",
     "menu": "Fluister- en roepdoelen",
-    "manage": "Doelen beheren…",
+    "manage": "Doelen beheren",
     "none": "Nog geen doelen",
     "indicatorWhisper": "Fluistert naar {{target}}",
     "indicatorShout": "Roept naar {{target}}",

@@ -1,6 +1,6 @@
 {
   "hint": "Laad een uitgepakte plug-inmap om die te testen. Ontwikkelaarsplug-ins zijn niet ondertekend, nooit officieel en kunnen geen net.http, secrets of ui.webview krijgen. Ze worden uit het geheugen verwijderd als de ontwikkelaarsmodus uitgaat.",
-  "load": "Plug-inmap laden…",
+  "load": "Plug-inmap laden",
   "pickFolder": "Kies de plug-inmap",
   "empty": "Er is geen ontwikkelaarsplug-in geladen.",
   "listLabel": "Ontwikkelaarsplug-ins",
