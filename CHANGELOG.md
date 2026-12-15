@@ -8,6 +8,9 @@
 - Quick settings have a collapsible "Sharing" group, right above "Beta" (#1068). It holds link previews, what you're listening to, the game you're playing and the two full-size image switches, and starts closed like the Beta group, with the number of its switches next to the name. The Beta group now lists exactly the features of the "Beta features" card in the settings: positional audio (with its viewer), low-latency mode and game plugins.
 - The strongest noise suppression, "Advanced (AI)", and "Keep other apps' sound out of the microphone" are no longer Beta (#1069). Both work reliably now; only the badge is gone, the defaults and the recommended choice stay the same.
 
+- The project's governance and roles ([GOVERNANCE.md](GOVERNANCE.md)), a [code of conduct](CODE_OF_CONDUCT.md) (Contributor Covenant 2.1), an overview of what Mumcord protects and what it cannot ([docs/security.md](docs/security.md)) and an [assurance case](docs/assurance-case.md) with the threat model and the known weakness of Mumble's OCB2 voice encryption are now written down (#1079). The test policy is part of [CONTRIBUTING.md](CONTRIBUTING.md).
+- Test coverage of the Rust and UI tests is measured on every pull request and on `main`; the numbers appear in the job summary and as one comment on the pull request, and CI fails when coverage drops (#1078).
+
 ### Fixed
 
 - Entries that plugins add to the Apps menu and the command palette can be shown in your language (#1064). They always stayed English, even when the rest of the plugin was translated. They change with the language setting, and a plugin without a translation for its entry looks as before. Plugin authors: add the key `app_menu.<id>.label` to your `i18n` files.

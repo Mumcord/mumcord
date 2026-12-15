@@ -27,3 +27,7 @@ testenv/.env
 
 # Agent worktrees
 .claude/worktrees/
+
+# Test coverage reports (CONTRIBUTING.md)
+/coverage/
+*.profraw

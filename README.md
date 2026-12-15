@@ -34,7 +34,7 @@ Current version: **0.12.0** (5 December 2026), with emoji reactions, other apps 
 
 ## Contents
 
-[Highlights](#highlights) · [All features](#all-features) · [Quick start](#quick-start) · [Download](#download) · [On your phone](#on-your-phone) · [Compatibility](#compatibility) · [Ecosystem](#ecosystem) · [Roadmap](#roadmap) · [Documentation](#documentation) · [Troubleshooting](#troubleshooting) · [Building from source](#building-from-source) · [Contributing](#contributing) · [Security and privacy](#security-and-privacy) · [Licence](#licence)
+[Highlights](#highlights) · [All features](#all-features) · [Quick start](#quick-start) · [Download](#download) · [On your phone](#on-your-phone) · [Compatibility](#compatibility) · [Ecosystem](#ecosystem) · [Roadmap](#roadmap) · [Documentation](#documentation) · [Troubleshooting](#troubleshooting) · [Building from source](#building-from-source) · [Contributing](#contributing) · [Security and privacy](#security-and-privacy) · [Achievements](#achievements) · [Licence](#licence)
 
 ## Highlights
 
@@ -321,13 +321,21 @@ npm run tauri dev
 
 ## Contributing
 
-Bug reports and ideas are welcome via the [issue templates](https://github.com/Mumcord/mumcord/issues/new/choose). For code, read [CONTRIBUTING.md](CONTRIBUTING.md) first: contributions require agreeing to the CLA described there.
+Bug reports and ideas are welcome via the [issue templates](https://github.com/Mumcord/mumcord/issues/new/choose). For code, read [CONTRIBUTING.md](CONTRIBUTING.md) first: contributions require agreeing to the CLA described there. It also holds the [test policy](CONTRIBUTING.md#test-policy) and how [test coverage](CONTRIBUTING.md#test-coverage) is measured.
+
+- **Governance:** who decides what, and the roles in the project, are described in [GOVERNANCE.md](GOVERNANCE.md).
+- **Code of conduct:** everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md) (Contributor Covenant 2.1).
 
 ## Security and privacy
 
-- **Security:** please report vulnerabilities privately as described in the [security policy](SECURITY.md), not in a public issue.
+- **Security:** please report vulnerabilities privately as described in the [security policy](SECURITY.md), not in a public issue. What Mumcord protects and what it cannot is explained in [docs/security.md](docs/security.md); the threat model and the evidence in code and tests are in the [assurance case](docs/assurance-case.md), which also names the known weakness of Mumble's voice encryption.
 - **Privacy:** Mumcord sends no telemetry. Every network connection it makes is listed in the [privacy policy](PRIVACY.md).
 - **Code signing:** macOS builds are signed and notarized, Windows releases are signed with a Certum code signing certificate from 0.6.1 on. What is signed, and who builds, reviews and publishes signed releases, is in the [code signing policy](CODE_SIGNING.md).
+
+## Achievements
+
+- **[OpenSSF Best Practices badge](https://www.bestpractices.dev/projects/16577):** Mumcord meets the passing level of the Open Source Security Foundation's best practices for open source projects: a documented process for contributions and vulnerability reports, automated tests, static analysis, signed releases and more. The project page shows each criterion and how Mumcord meets it.
+- **[OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/Mumcord/mumcord):** an automated check of the repository's security practices (branch protection, pinned dependencies, code review, signed releases, dangerous workflow patterns and more), re-run on every push to `main` and every week by the [Scorecard workflow](.github/workflows/scorecard.yml). The badge at the top shows the current score.
 
 ## Licence
 

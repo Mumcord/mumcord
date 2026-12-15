@@ -1,0 +1,130 @@
+# Measures test coverage of the Rust workspace tests and the UI tests (issue #1078) with the same
+# script that contributors run locally, scripts/ci/coverage.sh (CONTRIBUTING.md, "Test coverage").
+# The result goes into the job summary as a table, with the change against the base branch, and
+# into two artifacts: "coverage-lcov" with the lcov reports and "coverage-summary" with the numbers.
+# For pull requests, "Coverage comment" (coverage-comment.yml) posts the table on the pull request;
+# this workflow only reads, so it works the same for pull requests from forks.
+#
+# The job fails when coverage drops below the floors in scripts/ci/coverage-floor.env.
+name: Coverage
+
+on:
+  push:
+    branches: [main, "milestone/**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: coverage-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # No debug info, as in ci.yml: coverage needs the instrumentation, not the debugger's tables.
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_LLVM_COV_VERSION: 0.9.4
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: Test coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      # Downloads the coverage summary of the base branch's latest run, for the change column.
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set display version
+        env:
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: echo "MUMCORD_VERSION=dev~${SHA::7}" >> "$GITHUB_ENV"
+
+      - name: apt cache key
+        id: apt
+        run: echo "image=$ImageVersion" >> "$GITHUB_OUTPUT"
+
+      # Only restores: the "Rust tests" job in ci.yml saves the same key on main.
+      - name: Restore apt packages
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/apt-archives
+          key: apt-ubuntu-24.04-${{ steps.apt.outputs.image }}
+          restore-keys: apt-ubuntu-24.04-
+
+      - name: Install Linux system libraries
+        timeout-minutes: 20
+        run: |
+          scripts/ci/apt-install.sh --cache-dir "$HOME/apt-archives" \
+            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev \
+            libxdo-dev libasound2-dev libvpx-dev libpipewire-0.3-dev libclang-dev pkg-config cmake
+
+      - name: Native AV1 libraries
+        uses: ./.github/actions/native-av1
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+          components: llvm-tools-preview
+
+      # Its own key: instrumented builds cannot reuse the artifacts of the normal test job.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          key: coverage
+
+      - uses: ./.github/actions/cargo-tool
+        with:
+          crate: cargo-llvm-cov
+          version: ${{ env.CARGO_LLVM_COV_VERSION }}
+
+      - uses: ./.github/actions/npm-ci
+
+      # The latest successful push run of the base branch; missing on a new branch or when it
+      # expired, and then the table simply has no change column.
+      - name: Base branch coverage
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          run_id=$(gh run list -R "$REPO" --workflow coverage.yml --branch "$BASE" --event push \
+            --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [[ -n "$run_id" ]] && gh run download "$run_id" -R "$REPO" -n coverage-summary -D "$RUNNER_TEMP/base"; then
+            echo "BASE_SUMMARY=$RUNNER_TEMP/base/summary.json" >> "$GITHUB_ENV"
+          else
+            echo "No coverage result from $BASE to compare with."
+          fi
+
+      - name: Measure coverage
+        timeout-minutes: 60
+        run: scripts/ci/coverage.sh "${BASE_SUMMARY:-}"
+
+      - name: Job summary
+        if: always() && hashFiles('coverage/summary.md') != ''
+        run: cat coverage/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload lcov reports
+        if: always() && hashFiles('coverage/summary.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-lcov
+          path: |
+            coverage/rust.lcov
+            coverage/ui/lcov.info
+          retention-days: 30
+
+      # Only numbers: the comment workflow builds the table itself from them. Kept longer, so
+      # pull requests can compare with the base branch's last run.
+      - name: Upload summary
+        if: always() && hashFiles('coverage/summary.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-summary
+          path: coverage/summary.json
+          retention-days: 90

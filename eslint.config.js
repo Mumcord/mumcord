@@ -11,6 +11,7 @@ export default defineConfig(
   {
     ignores: [
       ".claude",
+      "coverage",
       "dist",
       "target",
       "src-tauri",

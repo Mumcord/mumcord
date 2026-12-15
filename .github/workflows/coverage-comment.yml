@@ -1,0 +1,95 @@
+# Posts the coverage table of a pull request as one comment on it, and updates that comment on
+# every later run instead of adding a new one (issue #1078).
+#
+# It starts after "Coverage" (coverage.yml) has run for a pull request. A `workflow_run` job runs
+# this file from the default branch with a token that may comment, also for pull requests from
+# forks. That is safe because it never checks out or runs code from the pull request: it checks
+# out the default branch for scripts/ci/coverage-table.sh, downloads only the numbers
+# (coverage-summary), which the script validates, and builds the table itself. The pull request
+# is looked up by its branch and repository, because `workflow_run` lists no pull request for
+# forks, and the base branch's numbers are downloaded here, not taken from the pull request run.
+name: Coverage comment
+
+on:
+  workflow_run:
+    workflows: [Coverage]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  comment:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # The coverage table script from the default branch.
+      contents: read
+      # The coverage-summary artifacts of the pull request run and of the base branch.
+      actions: read
+      # Creates or updates the comment.
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ci
+
+      - name: Find the pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          # Only the pull request whose head is still the measured commit, so an older run that
+          # finishes late does not overwrite the newer table.
+          read -r number base < <(gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" \
+            --jq ".[] | select(.head.ref == env.HEAD_BRANCH and .head.repo.full_name == env.HEAD_REPO and .head.sha == env.HEAD_SHA) | \"\(.number) \(.base.ref)\"" | head -n 1) || true
+          if [[ -z "${number:-}" ]]; then
+            echo "No open pull request with head $HEAD_SHA; nothing to comment on."
+          fi
+          { echo "number=${number:-}"; echo "base=${base:-}"; } >> "$GITHUB_OUTPUT"
+
+      - name: Download the coverage numbers
+        if: steps.pr.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          BASE: ${{ steps.pr.outputs.base }}
+        run: |
+          gh run download "$RUN_ID" -R "$REPO" -n coverage-summary -D "$RUNNER_TEMP/pr"
+          base_run=$(gh run list -R "$REPO" --workflow coverage.yml --branch "$BASE" --event push \
+            --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [[ -n "$base_run" ]]; then
+            gh run download "$base_run" -R "$REPO" -n coverage-summary -D "$RUNNER_TEMP/base" || true
+          fi
+
+      - name: Post or update the comment
+        if: steps.pr.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ steps.pr.outputs.number }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          {
+            scripts/ci/coverage-table.sh "$RUNNER_TEMP/pr/summary.json" "$RUNNER_TEMP/base/summary.json"
+            echo
+            echo "Details, lcov reports and the coverage floors: [Coverage run]($RUN_URL)."
+          } > "$RUNNER_TEMP/comment.md"
+          id=$(gh api --paginate "repos/$REPO/issues/$PR/comments?per_page=100" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- mumcord-coverage -->"))) | .id' | head -n 1)
+          if [[ -n "$id" ]]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null
+            echo "updated comment $id on pull request $PR"
+          else
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null
+            echo "commented on pull request $PR"
+          fi
