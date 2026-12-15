@@ -65,6 +65,8 @@ cargo install cargo-llvm-cov --version 0.9.4 --locked
 scripts/ci/coverage.sh
 ```
 
+The workflow also starts the local test server (`testenv/up.sh v15`, see [testenv/README.md](testenv/README.md); never a public server) and sets `MUMCORD_LIVE=1`, so the app's tests of commands that only work while connected run against a real Mumble server as well as against the in-process fake server. To include them locally, start that server and run `MUMCORD_LIVE=1 scripts/ci/coverage.sh`; without `MUMCORD_LIVE=1` they are skipped with a message, and a plain `cargo test` needs no server.
+
 To check the changed lines of your branch as well, name its base: `COVERAGE_PATCH_BASE=origin/main scripts/ci/coverage.sh` (or the milestone branch). It writes `coverage/rust.lcov`, `coverage/ui/lcov.info` and the table in `coverage/summary.md`. For the UI alone, run `npm run test:coverage`.
 
 Current numbers (line coverage, measured on 15 December 2026 on `milestone/0.14.0`; every run of the workflow shows the current ones):
