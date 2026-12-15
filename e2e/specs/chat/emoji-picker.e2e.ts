@@ -579,6 +579,92 @@ describe("chat: emoji picker, : suggestions and bundled emoji (spec 27 phase A)"
     expect(await position()).toEqual(before);
   });
 
+  it("#1100 keeps the pickers fully visible over the side panel in the narrowest window", async () => {
+    const size = await browser.getWindowSize();
+    // The narrowest window the app allows (minWidth in tauri.conf.json), Activity column open.
+    await browser.setWindowSize(800, 700);
+    try {
+      await $(".activity-tabs").waitForDisplayed({ timeout: 15_000 });
+      /**
+       * The picker lies inside the window, and at its corners and centre the topmost element is
+       * the picker itself: nothing (the side panel above all) covers any part of it.
+       */
+      const visible = (selector: string) =>
+        browser.execute((sel) => {
+          const picker = document.querySelector(sel);
+          const panel = document.querySelector(".activity-tabs")?.getBoundingClientRect();
+          if (!picker || !panel) return { inside: false, covered: ["missing"], overPanel: false };
+          const box = picker.getBoundingClientRect();
+          const inside =
+            box.top >= 0 &&
+            box.left >= 0 &&
+            box.bottom <= window.innerHeight &&
+            box.right <= window.innerWidth;
+          const points: [number, number][] = [
+            [box.left + 2, box.top + 2],
+            [box.right - 2, box.top + 2],
+            [box.left + 2, box.bottom - 2],
+            [box.right - 2, box.bottom - 2],
+            [(box.left + box.right) / 2, (box.top + box.bottom) / 2],
+          ];
+          const covered = points
+            .filter(([x, y]) => {
+              const top = document.elementFromPoint(x, y);
+              return !top || !picker.contains(top);
+            })
+            .map(([x, y]) => `${String(Math.round(x))},${String(Math.round(y))}`);
+          return { inside, covered, overPanel: box.right > panel.left };
+        }, selector);
+      const fine = { inside: true, covered: [] as string[] };
+
+      // The reaction picker from "More" in the quick row: it opens at the right end of the
+      // message, right next to the side panel.
+      const row = Array.from(await $$(".chat-list li.chat-message")).at(-1);
+      if (!row) throw new Error("no message in the list");
+      await browser.execute((el: HTMLElement) => {
+        const box = el.getBoundingClientRect();
+        el.dispatchEvent(
+          new MouseEvent("contextmenu", {
+            bubbles: true,
+            cancelable: true,
+            button: 2,
+            clientX: box.left + 24,
+            clientY: box.top + 12,
+          }),
+        );
+      }, row);
+      await $('[role="menuitem"]=Add reaction').click();
+      await $(".reaction-quick").waitForDisplayed();
+      await $("button[aria-label='More reactions']").click();
+      await $(".reaction-picker .emoji-picker__search").waitForDisplayed();
+      await sleep(600);
+      expect(await visible(".reaction-picker")).toMatchObject(fine);
+
+      // Reacting adds the "+" chip under the message, which opens the same picker.
+      await $(".reaction-picker .emoji-picker__cell").click();
+      await $(".reaction-picker").waitForExist({ reverse: true });
+      const add = Array.from(await $$(".chat-list li.chat-message")).at(-1)?.$(".reaction-chip--add");
+      if (!add) throw new Error("no message in the list");
+      await add.waitForDisplayed({ timeout: 15_000 });
+      await add.click();
+      await $(".reaction-picker .emoji-picker__search").waitForDisplayed();
+      await sleep(600);
+      expect(await visible(".reaction-picker")).toMatchObject(fine);
+      await browser.keys(["Escape"]);
+      await $(".reaction-picker").waitForExist({ reverse: true });
+
+      // The picker of the message field.
+      await field().click();
+      await openPicker();
+      await sleep(600);
+      expect(await visible(".emoji-button__popover")).toMatchObject(fine);
+      await browser.keys(["Escape"]);
+      await picker().waitForExist({ reverse: true });
+    } finally {
+      await browser.setWindowSize(size.width, size.height);
+    }
+  });
+
   for (const theme of ["light", "dark"] as const) {
     it(`takes the ${theme} screenshots of the picker, the suggestions and a message`, async () => {
       if (theme === "dark") {
