@@ -165,7 +165,7 @@ describe("the admin section's actions (FR-10.29, FR-10.54)", () => {
   it("opens the notice editor from Edit and closes it again", async () => {
     grant({ write: true });
     renderPanel();
-    fireEvent.click(await screen.findByRole("button", { name: "Edit\u2026" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
     const editor = await screen.findByRole("dialog", { name: "Edit server notice" });
     fireEvent.click(within(editor).getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("dialog", { name: "Edit server notice" })).toBeNull();
@@ -174,7 +174,7 @@ describe("the admin section's actions (FR-10.29, FR-10.54)", () => {
   it("opens the administration window from the link", async () => {
     grant({ ban: true });
     renderPanel();
-    fireEvent.click(await screen.findByText("Ban list & registered users\u2026"));
+    fireEvent.click(await screen.findByText("Ban list & registered users"));
     expect(currentBanWindow()?.serverId).toBe(1);
   });
 

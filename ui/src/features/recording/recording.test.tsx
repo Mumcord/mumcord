@@ -307,7 +307,7 @@ describe("recording dialog folder", () => {
   it("shows the chosen folder after Browse", async () => {
     vi.spyOn(api, "recordingFolderChoose").mockResolvedValue("/home/me/calls");
     await openDialog();
-    fireEvent.click(screen.getByRole("button", { name: "Browse…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Browse" }));
     await waitFor(() => {
       expect(screen.getByRole("textbox", { name: "Folder" })).toHaveValue("/home/me/calls");
     });
@@ -320,7 +320,7 @@ describe("recording dialog folder", () => {
         "~/Music/Mumcord recordings",
       );
     });
-    fireEvent.click(screen.getByRole("button", { name: "Browse…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Browse" }));
     await act(async () => {
       await Promise.resolve();
     });

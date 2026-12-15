@@ -55,7 +55,7 @@ describe("Settings → Servers → Import from Mumble (issue #66)", () => {
 
   async function openPreview() {
     const view = await setup(DEMO_MUMBLE);
-    fireEvent.click(screen.getByRole("button", { name: "Import from Mumble…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Import from Mumble" }));
     await screen.findByRole("dialog", { name: "Import from Mumble" });
     return view;
   }

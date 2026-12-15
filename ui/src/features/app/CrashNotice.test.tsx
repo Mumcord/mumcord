@@ -77,7 +77,7 @@ describe("CrashNotice", () => {
     mount([report()]);
     const upload = vi.spyOn(api, "crashUpload").mockResolvedValue(undefined as never);
     await screen.findByRole("alertdialog");
-    fireEvent.click(screen.getByRole("button", { name: "Report crash…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Report crash" }));
     await screen.findByText("Send crash report to the Mumcord team?");
     expect(upload).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText(/What were you doing/), {
@@ -91,7 +91,7 @@ describe("CrashNotice", () => {
   it("goes back to the notice when the upload is cancelled", async () => {
     mount([report()]);
     await screen.findByRole("alertdialog");
-    fireEvent.click(screen.getByRole("button", { name: "Report crash…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Report crash" }));
     fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
     expect(await screen.findByRole("alertdialog")).toBeTruthy();
   });
