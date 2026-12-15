@@ -186,3 +186,39 @@ impl Sink {
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
+
+/// Records every screen share signal from `from` to `to` (they still go through).
+pub fn record_signals(
+    server: &FakeServer,
+    from: u32,
+    to: u32,
+) -> tokio::sync::mpsc::UnboundedReceiver<Signal> {
+    let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
+    server.set_plugin_data_filter(move |data| {
+        if is_signal(data, from, to, |_| true)
+            && let Some(signal) = data.data.as_deref().and_then(signal::decode)
+        {
+            let _ = tx.send(signal);
+        }
+        true
+    });
+    rx
+}
+
+/// The next recorded signal that `pick` accepts; fails the test after [`WAIT`].
+pub async fn next_signal(
+    signals: &mut tokio::sync::mpsc::UnboundedReceiver<Signal>,
+    what: &str,
+    mut pick: impl FnMut(&Signal) -> bool,
+) -> Signal {
+    let deadline = tokio::time::Instant::now() + WAIT;
+    loop {
+        let signal = tokio::time::timeout_at(deadline, signals.recv())
+            .await
+            .unwrap_or_else(|_| panic!("timed out waiting for {what}"))
+            .expect("recording");
+        if pick(&signal) {
+            return signal;
+        }
+    }
+}
