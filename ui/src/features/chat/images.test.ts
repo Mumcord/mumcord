@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   fitImage,
   MAX_IMAGE_EDGE,
@@ -87,5 +87,97 @@ describe("prepareImage size cap", () => {
   it("refuses huge files without reading them", async () => {
     const big = { type: "image/png", size: MAX_SOURCE_BYTES + 1 } as Blob;
     expect(await prepareImage(big, 1000)).toEqual({ ok: false, reason: "sourceTooLarge" });
+  });
+});
+
+describe("prepareImage", () => {
+  /** jsdom cannot decode images or draw: stand in for the browser's image and canvas. */
+  function stubBrowser(opts: { width: number; height: number; decodeFails?: boolean }) {
+    class FakeImage {
+      naturalWidth = opts.width;
+      naturalHeight = opts.height;
+      src = "";
+      decode() {
+        return opts.decodeFails === true ? Promise.reject(new Error("bad")) : Promise.resolve();
+      }
+    }
+    vi.stubGlobal("Image", FakeImage);
+    const context = {
+      fillStyle: "",
+      imageSmoothingQuality: "",
+      fillRect: vi.fn(),
+      drawImage: vi.fn(),
+    };
+    const canvas = {
+      width: 0,
+      height: 0,
+      getContext: () => context,
+      // Output size follows the pixel count, so a smaller canvas fits a smaller budget.
+      toBlob: (done: (blob: Blob | null) => void, type: string) => {
+        done(new Blob(["x".repeat(Math.round((canvas.width * canvas.height) / 100))], { type }));
+      },
+    };
+    vi.spyOn(document, "createElement").mockImplementation(((tag: string) =>
+      tag === "canvas"
+        ? canvas
+        : document.createElementNS("http://www.w3.org/1999/xhtml", tag)) as never);
+    return { context, canvas };
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const png = (size = 4) => new Blob(["x".repeat(size)], { type: "image/png" });
+
+  it("rejects what is not an image", async () => {
+    const result = await prepareImage(new Blob(["x"], { type: "text/plain" }), 1000);
+    expect(result).toEqual({ ok: false, reason: "notImage" });
+  });
+
+  it("keeps a small image that fits unchanged", async () => {
+    stubBrowser({ width: 40, height: 20 });
+    const result = await prepareImage(png(), 100_000);
+    expect(result).toMatchObject({ ok: true, width: 40, height: 20, scaled: false });
+    expect(result.ok && result.dataUrl.startsWith("data:image/png")).toBe(true);
+  });
+
+  it("reports an unreadable image", async () => {
+    stubBrowser({ width: 1, height: 1, decodeFails: true });
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(await prepareImage(png(), 100_000)).toEqual({ ok: false, reason: "unreadable" });
+    expect(log).toHaveBeenCalled();
+  });
+
+  it("re-encodes an image that is too big for the budget and says it was scaled", async () => {
+    const { context } = stubBrowser({ width: 1000, height: 1000 });
+    const result = await prepareImage(png(20_000), 8000);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.scaled).toBe(true);
+    expect(result.width).toBeLessThan(1000);
+    expect(result.dataUrl.length).toBeLessThanOrEqual(8000);
+    expect(context.drawImage).toHaveBeenCalled();
+  });
+
+  it("re-encodes a type that may not be kept as it is, white-backed when JPEG", async () => {
+    const { context } = stubBrowser({ width: 40, height: 40 });
+    const result = await prepareImage(png(), 100_000, []);
+    expect(result).toMatchObject({ ok: true, width: 40, height: 40, scaled: false });
+    expect(context.drawImage).toHaveBeenCalled();
+  });
+
+  it("refuses when even the smallest encoding does not fit", async () => {
+    stubBrowser({ width: 1000, height: 1000 });
+    expect(await prepareImage(png(20_000), 30)).toEqual({ ok: false, reason: "tooLarge" });
+  });
+
+  it("reports a failing canvas as unreadable", async () => {
+    const { canvas } = stubBrowser({ width: 1000, height: 1000 });
+    canvas.getContext = () => null as never;
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(await prepareImage(png(), 10, [])).toEqual({ ok: false, reason: "unreadable" });
+    expect(log).toHaveBeenCalled();
   });
 });

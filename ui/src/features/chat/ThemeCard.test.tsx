@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockApi, setApi, type ChatMessage, type MockApi } from "../../api";
 import { applyLanguage } from "../../i18n";
 import { axeViolations } from "../../test/axe";
@@ -173,5 +173,60 @@ describe("theme card", () => {
   it("notes a theme made with a newer Mumcord", async () => {
     renderMessage(formatShareMessage(THEME, "99.0.0"));
     expect(await screen.findByText(/Made with Mumcord 99\.0\.0/)).toBeInTheDocument();
+  });
+
+  async function openMenu() {
+    await api.serverAdd({
+      label: "Raid night",
+      address: "voice.example.test",
+      port: 64738,
+      username: "Zoe",
+      password: { kind: "keep" },
+    });
+    renderMessage(formatShareMessage(THEME, "0.1.0"));
+    const arrow = await screen.findByRole("button", { name: "Apply to a server" });
+    await waitFor(() => {
+      expect(arrow).toBeEnabled();
+    });
+    fireEvent.click(arrow);
+    const menu = await screen.findByRole("menu");
+    return { arrow, menu, items: screen.getAllByRole("menuitem") };
+  }
+
+  it("moves through the server menu with the keyboard, wrapping around", async () => {
+    const { menu, items } = await openMenu();
+    expect(items.length).toBeGreaterThan(1);
+    await waitFor(() => {
+      expect(items[0]).toHaveFocus();
+    });
+    fireEvent.keyDown(menu, { key: "ArrowUp" });
+    expect(items[items.length - 1]).toHaveFocus();
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(items[0]).toHaveFocus();
+    fireEvent.keyDown(menu, { key: "End" });
+    expect(items[items.length - 1]).toHaveFocus();
+    fireEvent.keyDown(menu, { key: "Home" });
+    expect(items[0]).toHaveFocus();
+  });
+
+  it("closes the menu with Escape and gives focus back to the arrow", async () => {
+    const { arrow, menu } = await openMenu();
+    fireEvent.keyDown(menu, { key: "Escape" });
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(arrow).toHaveFocus();
+  });
+
+  it("closes the menu when focus leaves it", async () => {
+    const { menu } = await openMenu();
+    fireEvent.blur(menu, { relatedTarget: document.body });
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("tells the user when the theme cannot be applied", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(api, "settingsUpdate").mockRejectedValue(new Error("disk full"));
+    renderMessage(formatShareMessage(THEME, "0.1.0"));
+    fireEvent.click(await screen.findByRole("button", { name: "Apply theme" }));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
   });
 });

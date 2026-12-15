@@ -310,6 +310,102 @@ describe("resizing the viewer (issue #1122)", () => {
   });
 });
 
+describe("panning, pinching and favourites", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const stage = () => document.querySelector(".image-viewer__stage") as HTMLElement;
+  const translation = () => {
+    const match = /translate\((-?[\d.]+)px(?:, (-?[\d.]+)px)?\)/.exec(transform());
+    // jsdom drops a zero second value from the serialised transform.
+    return { x: Number(match?.[1]), y: Number(match?.[2] ?? 0) };
+  };
+
+  /** jsdom has no layout: give the stage and the picture sizes so that panning has room. */
+  function lay() {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 800, 600),
+    );
+    vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(400);
+    vi.spyOn(HTMLImageElement.prototype, "naturalHeight", "get").mockReturnValue(300);
+    render(<Harness />);
+    fireEvent.load(screen.getByRole("img"));
+    runFrames();
+  }
+
+  it("fits the picture once it has loaded and zoomed state follows", () => {
+    lay();
+    expect(transform()).toContain("scale(2)");
+    expect(stage()).toHaveAttribute("data-zoomed", "false");
+    fireEvent.keyDown(dialog(), { key: "+" });
+    runFrames();
+    expect(stage()).toHaveAttribute("data-zoomed", "true");
+  });
+
+  it("drags the zoomed picture and stops when the pointer is released", () => {
+    lay();
+    fireEvent.keyDown(dialog(), { key: "+" });
+    fireEvent.pointerDown(stage(), { pointerId: 1, clientX: 100, clientY: 100 });
+    expect(stage()).toHaveClass("image-viewer__stage--panning");
+    fireEvent.pointerMove(stage(), { pointerId: 1, clientX: 130, clientY: 90 });
+    expect(translation()).toEqual({ x: 30, y: -10 });
+    fireEvent.pointerUp(stage(), { pointerId: 1 });
+    expect(stage()).not.toHaveClass("image-viewer__stage--panning");
+    fireEvent.pointerMove(stage(), { pointerId: 1, clientX: 200, clientY: 200 });
+    expect(translation()).toEqual({ x: 30, y: -10 });
+  });
+
+  it("does not close after a drag that ended on the backdrop", () => {
+    const onClose = vi.fn();
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 800, 600),
+    );
+    render(<Harness onClose={onClose} />);
+    fireEvent.pointerDown(stage(), { pointerId: 1, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(stage(), { pointerId: 1, clientX: 20, clientY: 20 });
+    fireEvent.pointerUp(stage(), { pointerId: 1 });
+    fireEvent.click(stage());
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("zooms with two fingers moving apart", () => {
+    lay();
+    fireEvent.pointerDown(stage(), { pointerId: 1, clientX: 380, clientY: 300 });
+    fireEvent.pointerDown(stage(), { pointerId: 2, clientX: 420, clientY: 300 });
+    fireEvent.pointerMove(stage(), { pointerId: 2, clientX: 460, clientY: 300 });
+    expect(Number(/scale\(([\d.]+)\)/.exec(transform())?.[1])).toBeGreaterThan(2);
+    // Lifting one finger leaves the other ready to drag.
+    fireEvent.pointerUp(stage(), { pointerId: 2 });
+    expect(stage()).toHaveClass("image-viewer__stage--panning");
+    fireEvent.pointerUp(stage(), { pointerId: 1 });
+    expect(stage()).not.toHaveClass("image-viewer__stage--panning");
+  });
+
+  it("pulls a panned picture back into a smaller window when it is resized", () => {
+    lay();
+    fireEvent.keyDown(dialog(), { key: "+" });
+    fireEvent.pointerDown(stage(), { pointerId: 1, clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(stage(), { pointerId: 1, clientX: 800, clientY: 0 });
+    fireEvent.pointerUp(stage(), { pointerId: 1 });
+    expect(translation().x).toBe(800);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 100, 100),
+    );
+    fireEvent(window, new Event("resize"));
+    expect(translation().x).toBe(502);
+    expect(transform()).toContain("scale(2.5)");
+  });
+
+  it("saves and removes an external image as a favourite", () => {
+    render(<Harness />);
+    fireEvent.keyDown(dialog(), { key: "ArrowRight" });
+    fireEvent.click(screen.getByRole("button", { name: "Save as favorite" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove from favorites" }));
+    expect(screen.getByRole("button", { name: "Save as favorite" })).toBeInTheDocument();
+  });
+});
+
 describe("full images", () => {
   const REFERENCE = `${"cd".repeat(32)}:2048`;
   const FULL = "data:image/png;base64,RlVMTA==";
