@@ -356,6 +356,10 @@ pub(crate) fn on_disconnect(hub: &Mutex<ChannelAdmin>, server_id: ServerId) {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod engine_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use mumble_client_protocol::DenyKind;
