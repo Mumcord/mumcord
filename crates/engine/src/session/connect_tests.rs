@@ -176,3 +176,39 @@ async fn shutting_down_remembers_the_voice_server() {
         .expect("server");
     assert!(server.was_voice_server_at_quit);
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_next_start_offers_to_rejoin_the_last_voice_channel() {
+    let (mut c, _devices) = connected_with_audio(welcome(), "Me").await;
+    c.engine.join_channel(c.server_id, 1).expect("join");
+    c.event(|e| matches!(e, EngineEvent::VoiceServerChanged(Some(_))).then_some(()))
+        .await;
+    c.server.send(
+        MessageType::UserState,
+        &proto::UserState {
+            session: Some(crate::test_server::OWN_SESSION),
+            channel_id: Some(1),
+            ..Default::default()
+        },
+    );
+    c.event(|e| match e {
+        EngineEvent::UserUpserted(u) if u.channel_id == 1 => Some(()),
+        _ => None,
+    })
+    .await;
+    c.engine.shutdown().await;
+    let secrets = c.engine.inner.secrets.reopen();
+    drop(c.engine);
+
+    let (engine, mut events) =
+        Engine::new(c.dir.path(), secrets, tokio::runtime::Handle::current()).expect("restart");
+    engine.connect_at_start().await.expect("start");
+    let snapshot = wait_event(&mut events, |e| match e {
+        EngineEvent::ServerSynced(s) => Some(s),
+        _ => None,
+    })
+    .await;
+    assert_eq!(snapshot.rejoin_channel_id, Some(1));
+    // A fresh start lands read-only; the offer is the way back.
+    assert!(engine.voice_server().is_none());
+}
