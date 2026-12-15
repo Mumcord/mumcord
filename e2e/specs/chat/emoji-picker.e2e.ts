@@ -641,7 +641,7 @@ describe("chat: emoji picker, : suggestions and bundled emoji (spec 27 phase A)"
       expect(await visible(".reaction-picker")).toMatchObject(fine);
 
       // Reacting adds the "+" chip under the message, which opens the same picker.
-      await $(".reaction-picker .emoji-picker__cell").click();
+      await $$(".reaction-picker .emoji-picker__cell")[0].click();
       await $(".reaction-picker").waitForExist({ reverse: true });
       const add = Array.from(await $$(".chat-list li.chat-message")).at(-1)?.$(".reaction-chip--add");
       if (!add) throw new Error("no message in the list");
