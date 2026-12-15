@@ -120,14 +120,15 @@
 }
 
 .help-improve__list--never li::before {
-  content: "✕";
+  /* "×" is in every UI font; "✕" is missing from some and shows as a box. */
+  content: "×";
   width: auto;
   height: auto;
   margin: 0;
   background: none;
   color: var(--color-danger);
-  font-size: var(--font-size-xs);
-  line-height: 1.6;
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
 }
 
 .help-improve__chips {
@@ -180,6 +181,11 @@
 
 .help-improve__switches .settings-switch {
   align-items: flex-start;
+}
+
+/* Side by side, the second switch needs no separator line of its own. */
+.settings-group .help-improve__switches .settings-switch + .settings-switch {
+  border-top: 0;
 }
 
 .help-improve__footer {
