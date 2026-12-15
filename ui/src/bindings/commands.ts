@@ -1135,6 +1135,8 @@ export const commands = {
 	diagnosticsSave: (dialog: SaveDialog, options?: InvokeOptions) => typedError<boolean, ApiError>(__TAURI_INVOKE("diagnostics_save", { dialog }, options)),
 	/** The saved crash reports, newest first. */
 	crashList: (options?: InvokeOptions) => typedError<CrashReport[], ApiError>(__TAURI_INVOKE("crash_list", undefined, options)),
+	/** The install and usage reports as they would be sent now, built by the code that sends them. */
+	telemetryPreview: (options?: InvokeOptions) => typedError<TelemetryPreview, ApiError>(__TAURI_INVOKE("telemetry_preview", undefined, options)),
 	/** Reports from crashes the user has not been told about yet (the notice at start-up). */
 	crashTakeUnseen: (options?: InvokeOptions) => typedError<CrashReport[], ApiError>(__TAURI_INVOKE("crash_take_unseen", undefined, options)),
 	/** The full text of one report, for the details view and "Copy". */
@@ -2750,6 +2752,17 @@ export type CompanionUpdatesChanged = {
 	companions: CompanionUpdate[],
 };
 
+export type ConnectionReport = {
+	duration_s?: number | null,
+	reconnects?: number | null,
+	/**  Short codes such as `connection_timeout`, never message text. */
+	error_codes?: string[],
+	/**  Version of the server's Mumpeer relay. */
+	mumpeer_version?: string | null,
+	/**  Version of the server's Mumbot. */
+	mumbot_version?: string | null,
+};
+
 export type ConnectionState = 
 /**  `error` explains why the last connection ended, if it did not end on request. */
 { state: "disconnected"; error: ApiError | null } | { state: "connecting"; serverId: number } | { state: "connected"; serverId: number } | { state: "reconnecting"; serverId: number; attempt: number; maxAttempts: number; nextRetrySecs: number };
@@ -3646,6 +3659,19 @@ export type InstallKind =
 /**  A FreeBSD package: `pkg upgrade mumcord` updates it (see updater_freebsd.rs). */
 "pkg";
 
+/**  `POST /install`: once per install or update. */
+export type InstallReport = {
+	v: number,
+	app_version: string,
+	os: string,
+	arch: string,
+	kind: InstallReportKind,
+	/**  Only for an update. */
+	from_version?: string | null,
+};
+
+export type InstallReportKind = "install" | "update";
+
 /**  One installed plugin. */
 export type InstalledPlugin = {
 	id: string,
@@ -4006,6 +4032,19 @@ export type MessageRequest = {
 	messages: ChatMessage[],
 	/**  RFC 3339. */
 	receivedAt: string,
+};
+
+/**  `POST /metrics`: one per ended connection. Values the app does not have are left out. */
+export type MetricsReport = {
+	v: number,
+	system: SystemReport,
+	voice?: VoiceReport | null,
+	connection?: ConnectionReport | null,
+	/**
+	 *  The user's own screen shares and camera sends during the connection, at most
+	 *  [`MAX_SHARES`].
+	 */
+	shares?: ShareReport[],
 };
 
 /**  Processed input level, about 20 times per second while the mic test runs or while connected. */
@@ -6609,6 +6648,15 @@ export type Settings = {
 	 *  that knew about it.
 	 */
 	whatsNewSeen: string | null,
+	/**  "Help improve Mumcord" → "Install and update reports" (issue #908; default off). */
+	telemetryInstall: boolean,
+	/**  "Help improve Mumcord" → "Usage measurements" (issue #908; default off). */
+	telemetryMetrics: boolean,
+	/**
+	 *  The setup step or the one-time prompt answered "Help improve Mumcord"; the prompt shows
+	 *  only while the wizard is done and this is false.
+	 */
+	telemetryAsked: boolean,
 	/**
 	 *  The setup style chosen in the wizard (issue #159); `null` until the wizard stored one.
 	 *  Settings compares it with the current values ("Balanced, customised").
@@ -6742,6 +6790,27 @@ export type ShareQuality = {
 	/**  How the share reaches its viewers; `null` while the share has not asked for fan-out. */
 	fanout: ShareFanout | null,
 };
+
+/**
+ *  One own screen share or camera send that ended during the connection. Values the app does
+ *  not have are left out; nothing names a window, a screen or a peer.
+ */
+export type ShareReport = {
+	kind: ShareReportKind,
+	/**  Short codec name such as `av1`, `vp9` or `h264`. */
+	codec: string,
+	width?: number | null,
+	height?: number | null,
+	fps?: number | null,
+	encoder: ShareReportEncoder,
+	/**  Share of frames dropped before sending, one decimal place. */
+	dropped_frames_pct?: number | null,
+	duration_s?: number | null,
+};
+
+export type ShareReportEncoder = "hardware" | "software";
+
+export type ShareReportKind = "screen" | "camera";
 
 /**  What the own share's sound carries (FR-7.76). */
 export type ShareSoundMode = "desktop" | "app" | "none";
@@ -6956,6 +7025,24 @@ export type SystemEchoReferenceStatus = {
 	reason: SystemEchoReferenceReason | null,
 };
 
+export type SystemReport = {
+	app_version: string,
+	os: string,
+	os_version?: string | null,
+	/**  The Linux distribution or the Windows edition. */
+	os_distro?: string | null,
+	arch: string,
+	/**  Processor family, e.g. "AMD Ryzen 7". */
+	cpu?: string | null,
+	/**  Processor model, e.g. "AMD Ryzen 7 5800X3D". */
+	cpu_model?: string | null,
+	ram_gb?: number | null,
+	/**  Graphics family, e.g. "NVIDIA GeForce RTX 40". */
+	gpu?: string | null,
+	/**  Graphics model, e.g. "NVIDIA GeForce RTX 4070 Ti". */
+	gpu_model?: string | null,
+};
+
 export type TalkMode = "voiceActivation" | "pushToTalk" | "continuous";
 
 /**  Someone (including the own user) started or stopped talking. */
@@ -6964,6 +7051,29 @@ export type TalkStateChanged = {
 	session: number,
 	talking: boolean,
 };
+
+/**  What "Show what is sent" shows: the reports as they would be sent now. */
+export type TelemetryPreview = {
+	/**
+	 *  `None` on a system the reports do not cover (only Windows, macOS and Linux on x86_64
+	 *  and aarch64 are).
+	 */
+	install: InstallReport | null,
+	installSource: TelemetryPreviewSource,
+	metrics: MetricsReport | null,
+	metricsSource: TelemetryPreviewSource,
+};
+
+/**  Where a previewed report comes from. */
+export type TelemetryPreviewSource = 
+/**  The install or update that is sent next. */
+"pending" | 
+/**  No such report is due: an example with this machine's values. */
+"example" | 
+/**  The report of the last ended connection. */
+"last" | 
+/**  The values of the current connection so far. */
+"current";
 
 /**  Result of a test connection. */
 export type TestConnection = {
@@ -7291,6 +7401,28 @@ export type VoiceCounter = {
 	received: number,
 	/**  Audio rating on the server with the voice pipeline (issue #152); `null` elsewhere. */
 	rating: AudioRatingLabel | null,
+};
+
+/**
+ *  The voice figures at the end of the connection. Network jitter is not measured by the app
+ *  and therefore never sent.
+ */
+export type VoiceReport = {
+	transport?: string | null,
+	latency_ms?: number | null,
+	total_latency_ms?: number | null,
+	packet_loss_pct?: number | null,
+	jitter_buffer_ms?: number | null,
+	send_bitrate_kbps?: number | null,
+	server_limit_kbps?: number | null,
+	audio_health?: string | null,
+	audio_issue?: string | null,
+	dropouts?: number | null,
+	late_frames?: number | null,
+	concealed_frames?: number | null,
+	processing_avg_ms?: number | null,
+	processing_max_ms?: number | null,
+	realtime_audio?: boolean | null,
 };
 
 /**  The voice server changed (FR-2.2); `null` when no server has voice. */

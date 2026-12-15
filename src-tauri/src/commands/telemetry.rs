@@ -9,7 +9,6 @@ use super::types::{ApiError, ApiResult, ErrorCode};
 
 /// The install and usage reports as they would be sent now, built by the code that sends them.
 #[tauri::command]
-#[specta::specta]
 pub async fn telemetry_preview(engine: State<'_, Engine>) -> ApiResult<TelemetryPreview> {
     let engine = engine.inner().clone();
     tauri::async_runtime::spawn_blocking(move || engine.telemetry_preview())
