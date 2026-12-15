@@ -136,3 +136,33 @@ describe("HelpImprovePrompt (#908)", () => {
     expect(await screen.findByRole("dialog", { name: NAME })).toBeInTheDocument();
   });
 });
+
+describe("HelpImprovePrompt with the engine", () => {
+  it("asks after the setup and saves the choice in the settings", async () => {
+    const mock = createMockApi();
+    setApi(mock);
+    const settings = await mock.settingsGet();
+    await mock.settingsUpdate({ ...settings, wizardCompleted: true, telemetryAsked: false });
+    render(<HelpImprovePrompt />);
+    await screen.findByRole("dialog", { name: NAME });
+    fireEvent.click(screen.getByRole("switch", { name: "Usage measurements" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save choice" }));
+    await closed();
+    const saved = await mock.settingsGet();
+    expect(saved.telemetryAsked).toBe(true);
+    expect(saved.telemetryMetrics).toBe(true);
+    expect(saved.telemetryInstall).toBe(false);
+  });
+
+  it("logs and stays hidden when the question cannot be read", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const api = fakeApi(true);
+    vi.mocked(api.pending).mockRejectedValue(new Error("db"));
+    render(<HelpImprovePrompt api={api} />);
+    await waitFor(() => {
+      expect(error).toHaveBeenCalled();
+    });
+    expect(screen.queryByRole("dialog", { name: NAME })).toBeNull();
+    error.mockRestore();
+  });
+});
