@@ -38,7 +38,8 @@
     "features": "Features",
     "appearance": "Appearance",
     "startup": "Startup and updates",
-    "summary": "All set"
+    "summary": "All set",
+    "helpImprove": "Help improve"
   },
   "welcome": {
     "title": "Voice chat that feels like",
@@ -247,7 +248,8 @@
       "features": "Pick your extras",
       "appearance": "Choose your look",
       "startup": "Starting Mumcord",
-      "summary": "Check your choices"
+      "summary": "Check your choices",
+      "helpImprove": "Help improve"
     },
     "hints": {
       "welcome": "Hi, I'm Aaron! I'll walk you through the setup. It only takes a minute.",
@@ -261,7 +263,46 @@
       "features": "Turn on only the extras you like. Each card says who can see it.",
       "appearance": "Light, dark or like your system: pick your look here.",
       "startup": "Choose how Mumcord starts when you log in to your computer.",
-      "summary": "All set! Check your choices here; Edit takes you back to any step."
+      "summary": "All set! Check your choices here; Edit takes you back to any step.",
+      "helpImprove": "Your choice: share a few plain numbers with the team, or keep both off."
     }
+  },
+  "helpImprove": {
+    "title": "Help improve Mumcord",
+    "subtitle": "Mumcord is made by a small team. A few plain numbers from your app tell us which systems to keep supporting and where voice or connections go wrong. It's your choice: both stay off unless you turn them on.",
+    "canShare": "What you can share",
+    "installWhen": "Sent once when you install or update Mumcord.",
+    "installItems": {
+      "version": "Mumcord version",
+      "system": "Operating system and processor type",
+      "kind": "New install, or update from which version"
+    },
+    "installKept": "Kept for 1 year",
+    "noId": "No ID per install",
+    "installWhy": "Shows us which versions and systems to support.",
+    "metricsWhen": "Sent now and then while Mumcord runs.",
+    "metricsItems": {
+      "system": "System: version, operating system edition or distribution, processor, RAM, graphics card",
+      "voice": "Voice delay, packet loss and jitter buffer, as numbers",
+      "connections": "Connections: length, reconnects, error codes, the server's mumpeer and mumbot versions",
+      "shares": "Screen sharing and cameras: codec, resolution, frame rate, encoder, dropped frames"
+    },
+    "metricsKept": "Kept for 3 months",
+    "hardware": "Processor and graphics card model, RAM rounded",
+    "metricsWhy": "Helps us find and fix audio and connection problems.",
+    "neverSent": "Never sent",
+    "never": {
+      "names": "Your name or anyone else's",
+      "servers": "Server addresses",
+      "chat": "Chat messages",
+      "media": "Audio, pictures or video",
+      "certificates": "Certificate hashes (your identity)",
+      "plugins": "Anything about plugins"
+    },
+    "goodToKnow": "Good to know",
+    "noSlowdown": "Sending never slows Mumcord down. If our service can't be reached, the data is simply dropped.",
+    "changeLater": "You can change this any time in Settings → Privacy & Connections.",
+    "turnOn": "Turn on and continue",
+    "continueWithout": "Continue without"
   }
 }

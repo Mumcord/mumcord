@@ -10,6 +10,7 @@ import {
   setupStyleRadio,
   waitForText,
   waitForWizardStep,
+  continueWithoutHelpImprove,
   wizardPrimary,
 } from "../../helpers/wizard-util.ts";
 
@@ -111,8 +112,9 @@ describe("#149 / AC-3.79 run the setup wizard again", () => {
     await changeMicrophone();
     await wizardPrimary().click();
     await waitForWizardStep("setupStyle");
-    // The prefilled preset card leads straight to the summary.
+    // The prefilled preset card leads to "Help improve Mumcord" (#908), then the summary.
     await button("Finish setup").click();
+    await continueWithoutHelpImprove();
     await waitForWizardStep("summary");
     await waitForText("Only the values you changed are saved.");
     await button("Finish").click();

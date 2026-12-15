@@ -40,6 +40,12 @@ async function toVoice(name = "Tobias") {
   return heading("Sound good?");
 }
 
+/** "Help improve Mumcord" (#908) → Continue without (both switches stay off). */
+async function continueWithout() {
+  await heading("Help improve Mumcord");
+  click("Continue without");
+}
+
 async function toSetupStyle() {
   await toVoice();
   click("Next");
@@ -82,7 +88,7 @@ describe("Wizard (first start)", () => {
     await waitFor(() => {
       expect(identity).toHaveFocus();
     });
-    expect(identity).toHaveAccessibleDescription("Step 2 of 11 · Identity");
+    expect(identity).toHaveAccessibleDescription("Step 2 of 12 · Identity");
     fireEvent.change(screen.getByLabelText("Default display name"), {
       target: { value: "Tobias" },
     });
@@ -92,6 +98,7 @@ describe("Wizard (first start)", () => {
     await heading("How much do you want to share?");
     expect(screen.getByRole("radio", { name: "Balanced Recommended" })).toBeChecked();
     click("Finish setup");
+    await continueWithout();
     await heading("You're all set, Tobias");
     // Nothing is written before the last button.
     expect(await harness.api.settingsGet()).toMatchObject({
@@ -118,7 +125,7 @@ describe("Wizard (first start)", () => {
     const items = within(rail).getAllByRole("listitem");
     expect(items.map((item) => item.getAttribute("aria-current"))).toEqual([
       "step",
-      ...Array<null>(10).fill(null),
+      ...Array<null>(11).fill(null),
     ]);
     expect(within(rail).getAllByText("Custom")).toHaveLength(6);
     expect(within(rail).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
@@ -140,7 +147,7 @@ describe("Wizard (first start)", () => {
     expect(spoken).toEqual([]);
     click("Let's get started");
     await waitFor(() => {
-      expect(spoken).toEqual(["Who are you on Mumble?. Step 2 of 11"]);
+      expect(spoken).toEqual(["Who are you on Mumble?. Step 2 of 12"]);
     });
     unsubscribe();
   });
@@ -177,6 +184,7 @@ describe("Wizard (first start)", () => {
     await heading("Startup and updates");
     fireEvent.click(screen.getByRole("switch", { name: "Start Mumcord when I log in" }));
     click("Next");
+    await continueWithout();
     await heading("You're all set, Tobias");
     click("Start Mumcord");
     await waitFor(() => {
@@ -203,10 +211,12 @@ describe("Wizard (first start)", () => {
       click("Next");
       await heading(step);
     }
-    for (const step of ["Pick your look", "Startup and updates", "You're all set, Tobias"]) {
+    for (const step of ["Pick your look", "Startup and updates", "Help improve Mumcord"]) {
       click("Next");
       await heading(step);
     }
+    click("Continue without");
+    await heading("You're all set, Tobias");
     click("Start Mumcord");
     await waitFor(() => {
       expect(harness.finishWizard).toHaveBeenCalledOnce();
@@ -220,6 +230,7 @@ describe("Wizard (first start)", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Maximum privacy" }));
     expect(screen.getByText(/Maximum privacy selected/)).toBeInTheDocument();
     click("Finish setup");
+    await continueWithout();
     await heading("You're all set, Tobias");
     click("Start Mumcord");
     await waitFor(() => {
@@ -239,6 +250,7 @@ describe("Wizard (first start)", () => {
     renderInWizard(harness, <Wizard />);
     await toSetupStyle();
     click("Finish setup");
+    await continueWithout();
     await heading("You're all set, Tobias");
     click("Edit Voice");
     await heading("Sound good?");
@@ -260,6 +272,14 @@ describe("Wizard (first start)", () => {
     const balanced = screen.getByRole("radio", { name: "Balanced Recommended" });
     balanced.focus();
     fireEvent.keyDown(balanced, { key: "Enter", code: "Enter" });
+    const help = await heading("Help improve Mumcord");
+    await waitFor(() => {
+      expect(help).toHaveFocus();
+    });
+    // Enter on a switch answers like "Continue without", with the switches as they are.
+    const install = screen.getByRole("switch", { name: "Install and update reports" });
+    install.focus();
+    fireEvent.keyDown(install, { key: "Enter", code: "Enter" });
     const summary = await heading("You're all set, Tobias");
     await waitFor(() => {
       expect(summary).toHaveFocus();
@@ -288,6 +308,7 @@ describe("Wizard (first start)", () => {
     renderInWizard(harness, <Wizard />);
     await toSetupStyle();
     click("Finish setup");
+    await continueWithout();
     await heading("You're all set, Tobias");
     harness.api.mock.failNext("settingsUpdate", "internal");
     vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -316,6 +337,7 @@ describe("Wizard (first start)", () => {
     }
     fireEvent.click(screen.getByRole("switch", { name: "Start Mumcord when I log in" }));
     click("Next");
+    await continueWithout();
     await heading("You're all set, Tobias");
     const update = harness.api.settingsUpdate.bind(harness.api);
     vi.spyOn(harness.api, "settingsUpdate").mockImplementation((next) =>
@@ -377,9 +399,10 @@ describe("Wizard (first start)", () => {
         "Make it yours",
         "Pick your look",
         "Startup and updates",
+        "Help improve Mumcord",
         "You're all set, Ana",
       ]) {
-        click("Next");
+        click(/^(Next|Continue without)$/);
         await heading(step);
         expect(await axeViolations(container)).toEqual([]);
       }
@@ -387,6 +410,79 @@ describe("Wizard (first start)", () => {
     },
     20_000,
   );
+});
+
+describe("Help improve Mumcord step (#908)", () => {
+  /** Setup style with a preset → Finish setup → the step; the preset paths show it too. */
+  async function toHelpImprove() {
+    renderInWizard(harness, <Wizard />);
+    await toSetupStyle();
+    click("Finish setup");
+    return heading("Help improve Mumcord");
+  }
+
+  async function finish() {
+    await heading("You're all set, Tobias");
+    click("Start Mumcord");
+    await waitFor(() => {
+      expect(harness.finishWizard).toHaveBeenCalledOnce();
+    });
+    return harness.api.settingsGet();
+  }
+
+  it("shows both switches off and saves nothing before the summary's button", async () => {
+    await toHelpImprove();
+    expect(screen.getByRole("switch", { name: "Install and update reports" })).not.toBeChecked();
+    expect(screen.getByRole("switch", { name: "Usage measurements" })).not.toBeChecked();
+    expect(screen.getByText("Anything about plugins")).toBeInTheDocument();
+    click("Continue without");
+    await heading("You're all set, Tobias");
+    expect(await harness.api.settingsGet()).toMatchObject({ telemetryAsked: false });
+  });
+
+  it("Continue without keeps both off and answers the question", async () => {
+    await toHelpImprove();
+    click("Continue without");
+    expect(await finish()).toMatchObject({
+      telemetryInstall: false,
+      telemetryMetrics: false,
+      telemetryAsked: true,
+    });
+  });
+
+  it("Turn on and continue turns both on", async () => {
+    await toHelpImprove();
+    click("Turn on and continue");
+    expect(await finish()).toMatchObject({
+      telemetryInstall: true,
+      telemetryMetrics: true,
+      telemetryAsked: true,
+    });
+  });
+
+  it("continues with the switches as set", async () => {
+    await toHelpImprove();
+    fireEvent.click(screen.getByRole("switch", { name: "Usage measurements" }));
+    expect(screen.queryByRole("button", { name: "Continue without" })).toBeNull();
+    click("Next");
+    expect(await finish()).toMatchObject({
+      telemetryInstall: false,
+      telemetryMetrics: true,
+      telemetryAsked: true,
+    });
+  });
+
+  it("opens what is sent and closes it again", async () => {
+    stubDialog();
+    await toHelpImprove();
+    click("Show what's sent");
+    const dialog = await screen.findByRole("dialog", { name: "What Mumcord sends" });
+    expect(await within(dialog).findByText("AMD Ryzen 7 5800X3D")).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "What Mumcord sends" })).toBeNull();
+    });
+  });
 });
 
 describe("Wizard rerun from Settings (#149)", () => {
@@ -409,10 +505,10 @@ describe("Wizard rerun from Settings (#149)", () => {
 
   /** Presses the primary button until the summary shows (the path depends on the saved values). */
   async function toSummary() {
-    for (let guard = 0; guard < 10; guard++) {
+    for (let guard = 0; guard < 12; guard++) {
       if (screen.queryByRole("heading", { name: /You're all set/ })) return;
       const primary = screen.getByRole("button", {
-        name: /^(Let's get started|Next|Finish setup)$/,
+        name: /^(Let's get started|Next|Finish setup|Continue without)$/,
       });
       const before = screen.getByRole("heading", { level: 2 });
       fireEvent.click(primary);

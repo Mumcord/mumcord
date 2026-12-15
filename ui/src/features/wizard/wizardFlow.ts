@@ -7,8 +7,9 @@ import { RECOMMENDED_PRESET } from "./presets";
  *
  * First start: Welcome → [Mumble import (#66), when a Mumble profile was found] → Identity →
  * Voice → Setup style → [Custom only: private messages → connections → features → appearance →
- * startup] → summary. Rerun (#149): the same without import and identity, and the welcome step is
- * optional. Presets jump from the setup style straight to the summary.
+ * startup] → help improve (#908) → summary. Rerun (#149): the same without import and identity, and
+ * the welcome step is optional. Presets jump from the setup style straight to "Help improve
+ * Mumcord", which every path shows.
  */
 
 export type WizardStepId =
@@ -23,6 +24,7 @@ export type WizardStepId =
   | "features"
   | "appearance"
   | "startup"
+  | "helpImprove"
   | "summary";
 
 /** The detailed steps only Custom walks through; the rail tags them "Custom". */
@@ -86,7 +88,7 @@ export function wizardPath(state: WizardFlowState): WizardStepId[] {
   }
   path.push("voice", "setupStyle");
   if (state.style === "custom") path.push(...CUSTOM_STEPS);
-  path.push("summary");
+  path.push("helpImprove", "summary");
   return path;
 }
 
