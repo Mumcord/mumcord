@@ -230,10 +230,12 @@ struct Source {
 
 impl Source {
     fn get() -> Self {
-        let overridden = std::env::var(URL_OVERRIDE_ENV)
-            .ok()
-            .filter(|url| !url.is_empty());
-        match overridden {
+        Self::for_override(std::env::var(URL_OVERRIDE_ENV).ok())
+    }
+
+    /// A non-empty override (E2E) names a local source; else the public GitHub API.
+    fn for_override(overridden: Option<String>) -> Self {
+        match overridden.filter(|url| !url.is_empty()) {
             Some(base) => Self::local(base.trim_end_matches('/')),
             None => Self {
                 base: GITHUB_API.to_string(),
@@ -615,7 +617,24 @@ pub fn on_engine_event<R: Runtime>(app: &AppHandle<R>, server_id: ServerId, even
     let Some(companions) = app.try_state::<CompanionUpdates<R>>() else {
         return;
     };
-    let relevant = match event {
+    if let EngineEvent::StateChanged(state) = event
+        && !matches!(state, ConnState::Connected { .. })
+    {
+        // The notice stays until the server is disconnected (FR-18.15).
+        companions.show(server_id, Vec::new());
+    }
+    if needs_refresh(event, || companions.shown().contains_key(&server_id)) {
+        let companions = companions.inner().clone();
+        tauri::async_runtime::spawn(async move {
+            companions.refresh(server_id).await;
+        });
+    }
+}
+
+/// Whether `event` changes what the notice of its server depends on; `shown` tells whether the
+/// server has a notice, asked only when someone left.
+fn needs_refresh(event: &EngineEvent, shown: impl FnOnce() -> bool) -> bool {
+    match event {
         EngineEvent::ServerSynced(_) | EngineEvent::RelayChanged(_) => true,
         EngineEvent::ChannelUpserted(channel) => channel.id == ROOT_CHANNEL,
         EngineEvent::ChannelsUpserted(channels) => {
@@ -623,21 +642,8 @@ pub fn on_engine_event<R: Runtime>(app: &AppHandle<R>, server_id: ServerId, even
         }
         EngineEvent::UserUpserted(user) => user.mumcord_bot.is_some(),
         // Only a server with something shown can lose it when someone leaves.
-        EngineEvent::UserRemoved { .. } => companions.shown().contains_key(&server_id),
-        EngineEvent::StateChanged(state) => {
-            if !matches!(state, ConnState::Connected { .. }) {
-                // The notice stays until the server is disconnected (FR-18.15).
-                companions.show(server_id, Vec::new());
-            }
-            false
-        }
+        EngineEvent::UserRemoved { .. } => shown(),
         _ => false,
-    };
-    if relevant {
-        let companions = companions.inner().clone();
-        tauri::async_runtime::spawn(async move {
-            companions.refresh(server_id).await;
-        });
     }
 }
 
@@ -1113,6 +1119,47 @@ mod tests {
             Err(FetchError::Blocked)
         ));
         assert_eq!(count.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn only_a_non_empty_override_names_a_local_source() {
+        let public = Source::for_override(None);
+        assert_eq!(public.base, GITHUB_API);
+        assert_eq!(public.query, "?per_page=30");
+        assert!(matches!(public.policy, AddressPolicy::PublicOnly));
+        assert!(matches!(
+            Source::for_override(Some(String::new())).policy,
+            AddressPolicy::PublicOnly
+        ));
+        let local = Source::for_override(Some("http://127.0.0.1:9/".into()));
+        assert_eq!(local.base, "http://127.0.0.1:9");
+        assert_eq!(local.query, "");
+        assert!(matches!(local.policy, AddressPolicy::Only(_)));
+    }
+
+    #[test]
+    fn relay_root_channel_and_leaving_users_ask_for_a_new_evaluation() {
+        let never = || panic!("asked about the notice without someone leaving");
+        assert!(needs_refresh(
+            &EngineEvent::RelayChanged(mumcord_engine::peer::RelayInfo::default()),
+            never
+        ));
+        assert!(!needs_refresh(
+            &EngineEvent::ChannelsUpserted(Vec::new()),
+            never
+        ));
+        assert!(!needs_refresh(
+            &EngineEvent::VoiceServerChanged(None),
+            never
+        ));
+        let removed = EngineEvent::UserRemoved {
+            session: 3,
+            actor: None,
+            reason: None,
+            ban: false,
+        };
+        assert!(needs_refresh(&removed, || true));
+        assert!(!needs_refresh(&removed, || false));
     }
 
     #[test]

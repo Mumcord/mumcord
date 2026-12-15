@@ -185,6 +185,21 @@ mod tests {
         }
     }
 
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn an_appimage_is_writable_only_with_its_folder_and_leaves_no_probe() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let image = dir.path().join("Mumcord.AppImage");
+        assert!(!writable(&image), "a missing file");
+        std::fs::write(&image, b"elf").expect("image");
+        assert!(writable(&image));
+        assert_eq!(
+            std::fs::read_dir(dir.path()).expect("list").count(),
+            1,
+            "the probe is removed again"
+        );
+    }
+
     #[test]
     fn appimage_updates_itself_only_when_writable() {
         let writable = LinuxFacts {

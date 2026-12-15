@@ -67,8 +67,12 @@ fn current_version() -> Option<&'static str> {
 }
 
 fn overridden_base() -> Option<String> {
-    std::env::var(URL_OVERRIDE_ENV)
-        .ok()
+    override_base(std::env::var(URL_OVERRIDE_ENV).ok())
+}
+
+/// The base of an override value: an empty one counts as none, a trailing `/` is dropped.
+fn override_base(value: Option<String>) -> Option<String> {
+    value
         .filter(|url| !url.is_empty())
         .map(|url| url.trim_end_matches('/').to_string())
 }
@@ -83,7 +87,13 @@ struct Endpoints {
 
 impl Endpoints {
     fn get() -> Self {
-        match overridden_base() {
+        Self::for_base(overridden_base())
+    }
+
+    /// The local release server at `base` (E2E) may only be reached on this machine; without
+    /// one, only public addresses of the real release list.
+    fn for_base(base: Option<String>) -> Self {
+        match base {
             Some(base) => Self {
                 list: format!("{base}/releases"),
                 downloads: format!("{base}/download/"),
@@ -633,6 +643,32 @@ mod tests {
             downloads: String::new(),
             policy: AddressPolicy::Only(Arc::new(vec![IpAddr::V4(Ipv4Addr::LOCALHOST)])),
         }
+    }
+
+    #[test]
+    fn an_override_points_everything_at_a_local_server() {
+        assert_eq!(override_base(None), None);
+        assert_eq!(override_base(Some(String::new())), None);
+        let base = override_base(Some("http://127.0.0.1:9/".into()));
+        assert_eq!(base.as_deref(), Some("http://127.0.0.1:9"));
+
+        let local = Endpoints::for_base(base);
+        assert_eq!(local.list, "http://127.0.0.1:9/releases");
+        assert_eq!(local.downloads, "http://127.0.0.1:9/download/");
+        assert!(
+            matches!(&local.policy, AddressPolicy::Only(allowed) if allowed.iter().all(IpAddr::is_loopback))
+        );
+
+        let public = Endpoints::for_base(None);
+        assert_eq!(public.list, RELEASES_API);
+        assert_eq!(public.downloads, format!("{RELEASES}/download/"));
+        assert!(matches!(public.policy, AddressPolicy::PublicOnly));
+    }
+
+    #[test]
+    fn a_build_without_an_updater_key_has_an_empty_one() {
+        let app = tauri::test::mock_app();
+        assert_eq!(pubkey(app.handle()), "");
     }
 
     #[tokio::test]
