@@ -386,16 +386,28 @@ pub fn camera_effects(engine: State<'_, Engine>) -> CameraEffects {
         .or_else(|| stats.as_ref().and_then(|s| s.unavailable.clone()));
     CameraEffects {
         unavailable,
-        level: stats.as_ref().and_then(|s| s.level).map(|l| match l {
-            EffectLevel::Full => CameraEffectLevel::Best,
-            EffectLevel::Light => CameraEffectLevel::Light,
-        }),
-        load: stats.as_ref().map(|s| match s.load {
-            EffectLoad::Low => CameraEffectLoad::Low,
-            EffectLoad::Medium => CameraEffectLoad::Medium,
-            EffectLoad::High => CameraEffectLoad::High,
-        }),
+        level: stats.as_ref().and_then(|s| s.level).map(Into::into),
+        load: stats.as_ref().map(|s| s.load.into()),
         too_busy: stats.is_some_and(|s| s.too_busy),
+    }
+}
+
+impl From<EffectLevel> for CameraEffectLevel {
+    fn from(level: EffectLevel) -> Self {
+        match level {
+            EffectLevel::Full => Self::Best,
+            EffectLevel::Light => Self::Light,
+        }
+    }
+}
+
+impl From<EffectLoad> for CameraEffectLoad {
+    fn from(load: EffectLoad) -> Self {
+        match load {
+            EffectLoad::Low => Self::Low,
+            EffectLoad::Medium => Self::Medium,
+            EffectLoad::High => Self::High,
+        }
     }
 }
 
@@ -851,6 +863,25 @@ mod tests {
             (EngineTileState::Hidden, CameraTileState::Hidden),
         ] {
             assert_eq!(CameraTile::from(tile(engine)).state, state);
+        }
+    }
+
+    #[test]
+    fn effect_levels_and_loads_map_one_to_one() {
+        assert_eq!(
+            CameraEffectLevel::from(EffectLevel::Full),
+            CameraEffectLevel::Best
+        );
+        assert_eq!(
+            CameraEffectLevel::from(EffectLevel::Light),
+            CameraEffectLevel::Light
+        );
+        for (engine, load) in [
+            (EffectLoad::Low, CameraEffectLoad::Low),
+            (EffectLoad::Medium, CameraEffectLoad::Medium),
+            (EffectLoad::High, CameraEffectLoad::High),
+        ] {
+            assert_eq!(CameraEffectLoad::from(engine), load);
         }
     }
 
