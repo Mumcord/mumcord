@@ -8,7 +8,6 @@
     "account": "Račun i identitet",
     "microphone": "Mikrofon",
     "audio": "Audio",
-    "chatNotifications": "Chat i obavještenja",
     "sharing": "Dijeljenje",
     "privacy": "Privatnost i veze",
     "appearance": "Izgled",
@@ -21,14 +20,15 @@
     "plugins": "Dodaci",
     "screenSharing": "Dijeljenje ekrana",
     "camera": "Kamera",
-    "recording": "Snimanje"
+    "recording": "Snimanje",
+    "chat": "Chat",
+    "notifications": "Obavještenja"
   },
   "sectionDescriptions": {
     "general": "Pokretanje, jezik, ažuriranja i pristupačnost.",
     "account": "Tvoji identiteti i profil.",
     "microphone": "Vaš mikrofon, kako govorite i kako zvučite.",
     "audio": "Zvučnici ili slušalice, jačina zvuka i kvalitet glasa.",
-    "chatNotifications": "Obavještenja, privatne poruke, blokirane osobe i historija poruka.",
     "sharing": "Šta Mumcord dijeli s drugim osobama i šta učitava s drugih stranica.",
     "privacy": "Kako se povezuješ s drugim osobama, historija tvojih aktivnosti i pomoć u poboljšanju Mumcorda.",
     "appearance": "Tema, raspored i lista kanala.",
@@ -39,7 +39,9 @@
     "plugins": "Dodaci rade u izolovanom okruženju i dobijaju samo ono što dozvoliš. Nikada ne vide tvoj zvuk, datoteke ni certifikat.",
     "screenSharing": "Kvalitet, kodek i hardver za dijeljenje tvog ekrana. Gledaoci uvijek vide ono što izabereš prije početka.",
     "camera": "Tvoja kamera, efekti pozadine i kako vidiš kamere drugih osoba. Dijeljenje kamere zahtijeva server s mumpeer relejem.",
-    "recording": "Zadane postavke za snimanje poziva na ovom računaru."
+    "recording": "Zadane postavke za snimanje poziva na ovom računaru.",
+    "chat": "Privatne poruke, blokirane osobe, historija poruka i čitanje naglas.",
+    "notifications": "Zvukovi i skočni prozori za poruke i za ono što se događa na tvojim serverima."
   },
   "breadcrumb": "Postavke / {{section}}",
   "moreInfo": "Više informacija: {{topic}}",
@@ -64,7 +66,8 @@
     "recording": "snimi snimanje poziv podcast sačuvaj audio datoteka opus wav",
     "readAloud": "čitanje naglas govor tekst u govor TTS glas čitač ekrana",
     "remoteControl": "daljinsko upravljanje komandna linija rpc skripta Stream Deck",
-    "helpImprove": "telemetrija statistika podaci o korištenju analitika dijagnostika izvještaji mjerenja"
+    "helpImprove": "telemetrija statistika podaci o korištenju analitika dijagnostika izvještaji mjerenja",
+    "sounds": "zvuk zvukovi signal pisak zvono glasnoća tema pregled sound ping"
   },
   "search": {
     "label": "Traži postavke",
@@ -521,52 +524,69 @@
   },
   "sounds": {
     "title": "Zvukovi",
-    "explanation": "Kratki zvukovi koji se reprodukuju za ove događaje.",
     "theme": "Tema zvukova",
     "themeClassic": "Klasična",
     "themeRich": "Bogata",
-    "preview": "Pregled",
     "previewHint": "Bogata ima punije zvukove, Klasična kratke, jednostavne tonove. Pregled se čuje dok si u glasovnom kanalu.",
-    "joinLeave": "Neko dođe u tvoj kanal ili ga napusti",
-    "voiceJoin": "Pridružiš se kanalu za glas",
-    "selfMute": "Isključiš ili uključiš svoj mikrofon",
-    "selfDeaf": "Isključiš ili uključiš svoj zvuk",
-    "hangUp": "Prekineš vezu sa serverom",
-    "quit": "Izađeš iz Mumcorda dok si u glasovnom kanalu",
-    "channelSwitch": "Prebaciš se u drugi kanal dok si u glasu",
-    "kicked": "Izbačen/a si sa servera",
-    "banned": "Zabranjen ti je pristup serveru",
-    "messages": "Nova poruka u praćenom kanalu ili privatnom chatu",
-    "mention": "Zvuk kada te neko spomene",
-    "mentionNotify": "Obavijesti kada te neko spomene",
-    "partyStarted": "Neko pokrene zajedničko gledanje u tvom kanalu",
-    "partyJoined": "Neko se pridruži tvom zajedničkom gledanju",
-    "partyLeft": "Neko napusti tvoje zajedničko gledanje",
-    "shareStarted": "Neko pokrene dijeljenje ekrana u tvom kanalu",
-    "shareStopped": "Dijeljenje ekrana u tvom kanalu se završi",
-    "viewerStarted": "Neko počne gledati tvoje dijeljenje ekrana",
-    "viewerStopped": "Neko prestane gledati tvoje dijeljenje ekrana"
+    "builtIn": "Ugrađeno",
+    "previewTheme": "Pregled: {{theme}}",
+    "volume": "Jačina zvuka obavještenja",
+    "volumeHint": "Glasnoća ovih zvukova, odvojena od glasova."
   },
-  "notifications": {
-    "title": "Obavještenja",
-    "explanation": "Kako te Mumcord obavještava o novim porukama i onome što se dešava na tvojim serverima. Svaka vrsta ima vlastiti izbor.",
-    "messages": "Nove poruke",
-    "messagesHint": "Tvoj kanal, praćeni kanali i privatni chatovi",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Isključeno",
-      "inApp": "U aplikaciji",
-      "desktop": "Sistemska",
-      "both": "Oboje"
+      "both": "Oboje",
+      "notification": "Obavještenje",
+      "sound": "Zvuk"
     },
-    "modesHint": "U aplikaciji: mali iskačući prozor unutar Mumcorda dok je u prvom planu. Sistemska: obavještenje tvog operativnog sistema. Oboje: iskačući prozor dok je Mumcord u prvom planu, inače sistemsko obavještenje. Ništa se ne prikazuje za chat koji gledaš ni dok je uključeno Ne uznemiravaj.",
-    "activityTitle": "Obavještenja o aktivnosti",
-    "activity": {
-      "screenShare": "Neko pokrene dijeljenje ekrana",
-      "watchParty": "Neko pokrene zajedničko gledanje",
+    "label": {
+      "channelJoins": "Neko dođe u tvoj kanal ili ga napusti",
+      "voiceJoin": "Pridružiš se kanalu za glas",
+      "channelSwitch": "Prebaciš se u drugi kanal dok si u glasu",
+      "selfMute": "Isključiš ili uključiš svoj mikrofon",
+      "selfDeafen": "Isključiš ili uključiš svoj zvuk",
+      "hangUp": "Prekineš vezu sa serverom",
+      "quit": "Izađeš iz Mumcorda dok si u glasovnom kanalu",
+      "partyStarted": "Neko pokrene zajedničko gledanje u tvom kanalu",
+      "partyJoined": "Neko se pridruži tvom zajedničkom gledanju",
+      "partyLeft": "Neko napusti tvoje zajedničko gledanje",
+      "shareStarted": "Neko pokrene dijeljenje ekrana u tvom kanalu",
+      "shareStopped": "Dijeljenje ekrana u tvom kanalu se završi",
+      "viewerStarted": "Neko počne gledati tvoje dijeljenje ekrana",
+      "viewerStopped": "Neko prestane gledati tvoje dijeljenje ekrana",
+      "kicked": "Izbačen/a si sa servera",
+      "banned": "Zabranjen ti je pristup serveru",
       "pluginActivity": "Neko pokrene aktivnost dodatka",
       "pluginEvent": "Događaji dodataka",
-      "joins": "Neko se poveže, ode ili promijeni kanal"
+      "message": "Nova poruka u tvom kanalu, praćenom kanalu ili privatnom chatu",
+      "mention": "Neko te spomene",
+      "serverPresence": "Neko se poveže na server, napusti ga ili promijeni kanal",
+      "cameraStarted": "Neko uključi kameru u tvom kanalu",
+      "cameraStopped": "Neko isključi kameru u tvom kanalu",
+      "ownCameraStarted": "Počneš dijeliti svoju kameru",
+      "ownCameraStopped": "Prestaneš dijeliti svoju kameru"
+    },
+    "title": "Događaji",
+    "reset": "Vrati na zadano",
+    "hint": "Za svaki događaj: skočni prozor u Mumcordu (Obavještenje), kratak zvuk, oboje ili ništa. “Sistemsko obavještenje” ga prikazuje i iz tvog operativnog sistema dok je Mumcord u pozadini. Za chat koji gledaš ne prikazuje se ništa.",
+    "headEvent": "Događaj",
+    "headWith": "Obavijesti putem",
+    "headSystem": "Izvan Mumcorda",
+    "system": "Sistemsko obavještenje",
+    "preview": "Pregled: {{event}}",
+    "groups": {
+      "messages": "Poruke",
+      "people": "Ljudi",
+      "voice": "Tvoj glas",
+      "watchParty": "Zajedničko gledanje",
+      "sharing": "Dijeljenje ekrana i kamere",
+      "plugins": "Dodaci",
+      "moderation": "Moderacija"
     }
+  },
+  "notifications": {
+    "title": "Obavještenja"
   },
   "overlay": {
     "corner": {

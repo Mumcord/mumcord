@@ -87,5 +87,24 @@
   "suppressionFallback": {
     "title": "Triukšmo slopinimas per lėtas",
     "text": "Šiame kompiuteryje dabar per lėtas. Kol spės, naudojamas „{{standard}}“."
+  },
+  "event": {
+    "someone": "Kas nors",
+    "userJoined": "{{name}} prisijungė prie tavo kanalo",
+    "userLeft": "{{name}} išėjo iš tavo kanalo",
+    "voiceJoin": "Prisijungei prie {{channel}}",
+    "channelSwitch": "Persijungei į {{channel}}",
+    "hangUp": "Atsijungei",
+    "partyJoined": "{{name}} prisijungė prie tavo bendros peržiūros",
+    "partyLeft": "{{name}} paliko tavo bendrą peržiūrą",
+    "shareStopped": "{{name}} nustojo bendrinti ekraną",
+    "viewerStarted": "{{name}} pradėjo žiūrėti tavo ekrano bendrinimą",
+    "viewerStopped": "{{name}} nustojo žiūrėti tavo ekrano bendrinimą",
+    "cameraStarted": "{{name}} įjungė kamerą",
+    "cameraStopped": "{{name}} išjungė kamerą",
+    "ownCameraStarted": "Pradėjai bendrinti savo kamerą",
+    "ownCameraStopped": "Nustojai bendrinti savo kamerą",
+    "kicked": "Buvai išmestas iš serverio",
+    "banned": "Tau uždrausta jungtis prie serverio"
   }
 }

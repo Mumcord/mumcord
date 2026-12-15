@@ -789,6 +789,11 @@ export const commands = {
 	 * theme is saved. Only audible while voice audio runs.
 	 */
 	audioPreviewSoundTheme: (theme: SoundTheme, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("audio_preview_sound_theme", { theme }, options)),
+	/**
+	 * Plays the sound of one event in the saved theme (the ▶ preview of Settings → Notifications,
+	 * #1114, #1115). A new preview stops the previous one; only audible while voice audio runs.
+	 */
+	audioPreviewEventSound: (event: NotifyEvent, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("audio_preview_event_sound", { event }, options)),
 	/** Ends the test wherever it is (recording or playback). */
 	micTestStop: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mic_test_stop", undefined, options)),
 	/** The saved whisper targets and whether their keys work here. */
@@ -1209,9 +1214,10 @@ export const commands = {
 	/** Decides by window focus and the notification setting; shows the system notification itself. */
 	notifyMessage: (notice: MessageNotice, options?: InvokeOptions) => typedError<NotifyOutcome, ApiError>(__TAURI_INVOKE("notify_message", { notice }, options)),
 	/**
-	 * Like `notify_message`, without a sound: Do Not Disturb, a muted server, the window focus and
-	 * the notification setting decide between nothing, the in-app toast and a system notification.
-	 * Which kinds notify at all is the UI's part (Settings → activity notifications).
+	 * Like `notify_message`: Do Not Disturb, a muted server, the window focus and the event's
+	 * choice decide between nothing, the in-app toast and a system notification. The server-wide
+	 * presence and plugin activity also play their sound here; every other event's sound comes
+	 * from the engine's sound hub, which saw the event itself.
 	 */
 	notifyActivity: (notice: ActivityNotice, options?: InvokeOptions) => typedError<NotifyOutcome, ApiError>(__TAURI_INVOKE("notify_activity", { notice }, options)),
 	dndState: (options?: InvokeOptions) => typedError<DndState, ApiError>(__TAURI_INVOKE("dnd_state", undefined, options)),
@@ -1714,6 +1720,7 @@ export const events = {
 	defaultAvatarSkipped: makeEvent<DefaultAvatarSkipped, DefaultAvatarSkipped>("default-avatar-skipped"),
 	directConsentRequired: makeEvent<DirectConsentRequired, DirectConsentRequired>("direct-consent-required"),
 	dndChanged: makeEvent<DndChanged, DndChanged>("dnd-changed"),
+	eventNoticed: makeEvent<EventNoticed, EventNoticed>("event-noticed"),
 	fileCardChanged: makeEvent<FileCardChanged, FileCardChanged>("file-card-changed"),
 	fileChipChanged: makeEvent<FileChipChanged, FileChipChanged>("file-chip-changed"),
 	followedChannelsChanged: makeEvent<FollowedChannelsChanged, FollowedChannelsChanged>("followed-channels-changed"),
@@ -1925,10 +1932,12 @@ export type ActiveEncoder = {
 /**  One new activity-feed event as the UI would announce it (#597). Texts are translated and plain. */
 export type ActivityNotice = {
 	/**
-	 *  The activity kind whose setting decides; `null` for other notices (the relay warning),
-	 *  which follow the message setting.
+	 *  The event whose choice decides (#1115); `null` for other notices (the relay warning),
+	 *  which follow the message choice.
 	 */
-	kind: ActivityNotifyKind | null,
+	event: NotifyEvent | null,
+	/**  The server presence event is someone leaving (its sound differs from joining). */
+	left: boolean,
 	serverId: number,
 	/**
 	 *  The channel the event happened in; clicking the notification opens its chat, where the
@@ -1940,23 +1949,6 @@ export type ActivityNotice = {
 	/**  E.g. "Ben started a screen share in #Lobby". */
 	body: string,
 	actionLabel: string,
-};
-
-/**  Which setting decides how an activity event notifies (#660). */
-export type ActivityNotifyKind = "joins" | "screenShare" | "watchParty" | "pluginActivity" | "pluginEvent";
-
-/**
- *  How each kind of activity-feed event notifies (#597, #660), with the same choices as
- *  messages. Every kind starts as `inApp`.
- */
-export type ActivityNotifySettings = {
-	/**  Someone connected, left or moved channel. */
-	joins: NotificationMode,
-	screenShare: NotificationMode,
-	watchParty: NotificationMode,
-	pluginActivity: NotificationMode,
-	/**  Events a plugin pushes to the feed. */
-	pluginEvent: NotificationMode,
 };
 
 /**  Error returned by every failing command. */
@@ -3054,6 +3046,63 @@ export type ErrorCode =
 "mumblePlugin" | 
 /**  Unexpected internal failure. */
 "internal";
+
+/**
+ *  An event only the engine sees happened on the server with voice and its choice includes a
+ *  notification (#1115). The UI writes the text and asks `notify_activity` how to show it.
+ */
+export type EventNoticed = {
+	serverId: number,
+	kind: NoticeKind,
+	/**  The person it is about, if someone else. */
+	session: number | null,
+};
+
+/**  The choice for one event. */
+export type EventNotify = {
+	with: NotifyWith,
+	/**
+	 *  "System notification": also shown by the operating system while Mumcord is in the
+	 *  background. Only used while `with` includes a notification.
+	 */
+	system: boolean,
+};
+
+/**  The choice for every event (default: Both; the own mute, deafen and quit: Sound). */
+export type EventSettings = {
+	/**  New message in your channel, a followed channel or a private chat. */
+	message: EventNotify,
+	/**  Someone mentions you. */
+	mention: EventNotify,
+	/**  Someone joins or leaves your channel. */
+	channelJoins: EventNotify,
+	/**  Someone connects to or leaves the server, or moves channel. */
+	serverPresence: EventNotify,
+	voiceJoin: EventNotify,
+	channelSwitch: EventNotify,
+	/**  Off or Sound only. */
+	selfMute: EventNotify,
+	/**  Off or Sound only. */
+	selfDeafen: EventNotify,
+	hangUp: EventNotify,
+	/**  Off or Sound only. */
+	quit: EventNotify,
+	partyStarted: EventNotify,
+	partyJoined: EventNotify,
+	partyLeft: EventNotify,
+	shareStarted: EventNotify,
+	shareStopped: EventNotify,
+	viewerStarted: EventNotify,
+	viewerStopped: EventNotify,
+	cameraStarted: EventNotify,
+	cameraStopped: EventNotify,
+	ownCameraStarted: EventNotify,
+	ownCameraStopped: EventNotify,
+	pluginActivity: EventNotify,
+	pluginEvent: EventNotify,
+	kicked: EventNotify,
+	banned: EventNotify,
+};
 
 /**  Why a download failed (FR-7.20, FR-7.34). */
 export type FailReason = { kind: "noAnswer" } | { kind: "busy" } | 
@@ -4428,6 +4477,12 @@ export type NoiseBackend =
 export type NoiseSuppressionFallback = null;
 
 /**
+ *  What an [`EventNoticed`] is about; finer than [`NotifyEvent`] where one event has two
+ *  texts (someone joins or leaves your channel).
+ */
+export type NoticeKind = "userJoined" | "userLeft" | "voiceJoin" | "channelSwitch" | "hangUp" | "partyJoined" | "partyLeft" | "shareStopped" | "viewerStarted" | "viewerStopped" | "cameraStarted" | "cameraStopped" | "ownCameraStarted" | "ownCameraStopped" | "kicked" | "banned";
+
+/**
  *  The user clicked a system notification; the window is already in front. Show the server
  *  and open this chat at this message. A chat or message that is gone by now opens the closest
  *  place that is still there (the UI's part).
@@ -4440,14 +4495,22 @@ export type NotificationActivated = {
 	messageId: string | null,
 };
 
-/**  Which message notifications are shown (FR-1.48c, QA.16). */
-export type NotificationMode = 
-/**  In-app toasts only, while the window has focus. */
-"inApp" | 
-/**  System notifications only, also while the window has focus. */
-"desktop" | 
-/**  Toasts while the window has focus, system notifications otherwise. */
-"both" | "off";
+/**  One event of the list, in the order of the settings page. */
+export type NotifyEvent = 
+/**  New message in your channel, a followed channel or a private chat. */
+"message" | 
+/**  Someone mentions you. */
+"mention" | 
+/**  Someone joins or leaves your channel. */
+"channelJoins" | 
+/**  Someone connects to or leaves the server, or moves channel. */
+"serverPresence" | "voiceJoin" | "channelSwitch" | 
+/**  Off or Sound only. */
+"selfMute" | 
+/**  Off or Sound only. */
+"selfDeafen" | "hangUp" | 
+/**  Off or Sound only. */
+"quit" | "partyStarted" | "partyJoined" | "partyLeft" | "shareStarted" | "shareStopped" | "viewerStarted" | "viewerStopped" | "cameraStarted" | "cameraStopped" | "ownCameraStarted" | "ownCameraStopped" | "pluginActivity" | "pluginEvent" | "kicked" | "banned";
 
 /**  What became of a new message. */
 export type NotifyOutcome = 
@@ -4457,6 +4520,11 @@ export type NotifyOutcome =
 "toast" | 
 /**  A system notification was shown. */
 "desktop";
+
+/**  What one event does. */
+export type NotifyWith = "off" | 
+/**  An in-app notification. */
+"notification" | "sound" | "both";
 
 /**
  *  A game someone plays. `name` is plain text, never HTML. `playedMs` is the play time when the
@@ -6555,13 +6623,15 @@ export type Settings = {
 	otherAppsDuckingExclusions: string[],
 	/**  "Sound theme: Classic / Rich" (default classic, #339). */
 	soundTheme: SoundTheme,
-	sounds: SoundSettings,
+	/**  "Notification volume" in percent, 0–100 (default 100, #1115). */
+	notificationVolume: number,
 	/**  Read aloud (spec 22). */
 	readAloud: ReadAloudSettings,
-	/**  "Notifications: In-app / Desktop / Both / Off" (default both, FR-1.48c). */
-	notifications: NotificationMode,
-	/**  Activity events that notify (#597). */
-	activityNotify: ActivityNotifySettings,
+	/**
+	 *  How each event notifies: Off, Notification, Sound or Both, and whether as a system
+	 *  notification too (Settings → Notifications, #1115).
+	 */
+	events: EventSettings,
 	/**  "Keep activity history after a restart" (#661); off by default. */
 	keepActivityHistory: boolean,
 	closeBehaviour: CloseBehaviour,
@@ -6909,37 +6979,6 @@ export type SoundApp = {
 	 *  coloured square without it.
 	 */
 	icon: string | null,
-};
-
-/**  Notification sound toggles per event (FR-1.27). */
-export type SoundSettings = {
-	joinLeave: boolean,
-	selfMute: boolean,
-	selfDeaf: boolean,
-	messages: boolean,
-	/**  The "ping" when a message mentions you, in place of the message sound (QA.41). */
-	mention: boolean,
-	/**  A mention is announced as such in notifications (QA.41). */
-	mentionNotify: boolean,
-	/**  You join a channel for voice yourself (QA.23). */
-	voiceJoin: boolean,
-	/**  You disconnect from a server yourself (QA.19). */
-	hangUp: boolean,
-	/**  You quit Mumcord while in a voice channel (#325). */
-	quit: boolean,
-	/**  You switch to another channel while in voice (#325). */
-	channelSwitch: boolean,
-	partyStarted: boolean,
-	partyJoined: boolean,
-	partyLeft: boolean,
-	shareStarted: boolean,
-	shareStopped: boolean,
-	viewerStarted: boolean,
-	viewerStopped: boolean,
-	/**  The server kicks you (#205). */
-	kicked: boolean,
-	/**  The server bans you (#205). */
-	banned: boolean,
 };
 
 /**  Which set of notification sounds plays (#325). */

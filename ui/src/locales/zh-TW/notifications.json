@@ -75,5 +75,24 @@
   "suppressionFallback": {
     "title": "噪音抑制太慢",
     "text": "目前在這台電腦上太慢。在它跟上之前，會使用「{{standard}}」。"
+  },
+  "event": {
+    "someone": "有人",
+    "userJoined": "{{name}} 加入了你的頻道",
+    "userLeft": "{{name}} 離開了你的頻道",
+    "voiceJoin": "你加入了 {{channel}}",
+    "channelSwitch": "你切換到了 {{channel}}",
+    "hangUp": "你已中斷連線",
+    "partyJoined": "{{name}} 加入了你的一起看",
+    "partyLeft": "{{name}} 離開了你的一起看",
+    "shareStopped": "{{name}} 停止了螢幕分享",
+    "viewerStarted": "{{name}} 開始觀看你的螢幕分享",
+    "viewerStopped": "{{name}} 停止觀看你的螢幕分享",
+    "cameraStarted": "{{name}} 開啟了攝影機",
+    "cameraStopped": "{{name}} 關閉了攝影機",
+    "ownCameraStarted": "你開始分享攝影機",
+    "ownCameraStopped": "你停止了分享攝影機",
+    "kicked": "你被踢出了伺服器",
+    "banned": "你被伺服器封鎖了"
   }
 }

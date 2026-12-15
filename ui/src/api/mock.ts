@@ -21,7 +21,6 @@ import type {
   MumbleImportDone,
   MumbleImportFound,
   MumbleLinkStats,
-  NotifyOutcome,
   SystemDnd,
   SystemEchoReferenceStatus,
   WhisperSetup,
@@ -30,6 +29,12 @@ import type {
   WindowLook,
 } from "../bindings/commands";
 import { parseMumbleLink } from "../features/chat/mumbleLink";
+import {
+  defaultEvents,
+  hasNotification,
+  hasSound,
+  outcomeOf,
+} from "../features/notifications/events";
 import type {
   AcceptedConversation,
   EmojiUsage,
@@ -438,38 +443,13 @@ const DEFAULT_SETTINGS: Settings = {
   otherAppsDuckingSelf: false,
   otherAppsDuckingExclusions: [],
   bitrateKbps: 96,
-  sounds: {
-    joinLeave: true,
-    selfMute: true,
-    selfDeaf: true,
-    messages: true,
-    mention: true,
-    mentionNotify: true,
-    voiceJoin: true,
-    hangUp: true,
-    quit: true,
-    channelSwitch: true,
-    partyStarted: true,
-    partyJoined: true,
-    partyLeft: true,
-    shareStarted: true,
-    shareStopped: true,
-    viewerStarted: true,
-    viewerStopped: true,
-    kicked: true,
-    banned: true,
-  },
+
   closeBehaviour: "ask",
   chatDisplay: "cozy",
   soundTheme: "classic",
-  notifications: "both",
-  activityNotify: {
-    joins: "inApp",
-    screenShare: "inApp",
-    watchParty: "inApp",
-    pluginActivity: "inApp",
-    pluginEvent: "inApp",
-  },
+  notificationVolume: 100,
+  events: defaultEvents(),
+
   keepActivityHistory: false,
   readAloud: {
     enabled: false,
@@ -4751,6 +4731,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     },
     audioTestSound: () => Promise.resolve(null),
     audioPreviewSoundTheme: () => Promise.resolve(null),
+    audioPreviewEventSound: () => Promise.resolve(null),
     micTestStop: () => {
       clearInterval(micTimer);
       clearTimeout(micPhaseTimer);
@@ -5100,28 +5081,21 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     // message notifications: same decision as the engine (src-tauri/src/notifications.rs)
     notifyMessage: (notice) => {
       if (dndActive()) return Promise.resolve("none");
-      const mode = settings.notifications;
+      const { events } = settings;
       // Same choice as the engine: the ping replaces the message sound (gating by chat omitted).
-      if (notice.mention && settings.sounds.mention) messageSounds.push("mention");
-      else if (settings.sounds.messages) messageSounds.push("message");
-      let outcome: NotifyOutcome;
-      if (windowFocused && notice.onScreen) outcome = "none";
-      else if (mode === "off") outcome = "none";
-      else if (mode === "desktop") outcome = "desktop";
-      else if (windowFocused) outcome = "toast";
-      else outcome = mode === "both" ? "desktop" : "none";
+      if (notice.mention && hasSound(events.mention.with)) messageSounds.push("mention");
+      else if (hasSound(events.message.with)) messageSounds.push("message");
+      const choice =
+        notice.mention && hasNotification(events.mention.with) ? events.mention : events.message;
+      const outcome = windowFocused && notice.onScreen ? "none" : outcomeOf(choice, windowFocused);
       if (outcome === "desktop") desktopNotices.push(notice);
       return Promise.resolve(outcome);
     },
     notifyActivity: (notice) => {
       if (dndActive()) return Promise.resolve("none");
-      const mode =
-        notice.kind === null ? settings.notifications : settings.activityNotify[notice.kind];
-      let outcome: NotifyOutcome;
-      if (mode === "off") outcome = "none";
-      else if (mode === "desktop") outcome = "desktop";
-      else if (windowFocused) outcome = "toast";
-      else outcome = mode === "both" ? "desktop" : "none";
+      const choice =
+        notice.event === null ? settings.events.message : settings.events[notice.event];
+      const outcome = outcomeOf(choice, windowFocused);
       if (outcome === "desktop") activityNotices.push(notice);
       return Promise.resolve(outcome);
     },

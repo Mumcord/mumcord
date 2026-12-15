@@ -79,5 +79,24 @@
   "suppressionFallback": {
     "title": "Støjdæmpning er for langsom",
     "text": "For langsom på denne computer lige nu. Bruger “{{standard}}”, indtil den kan følge med."
+  },
+  "event": {
+    "someone": "Nogen",
+    "userJoined": "{{name}} kom ind i din kanal",
+    "userLeft": "{{name}} forlod din kanal",
+    "voiceJoin": "Du kom ind i {{channel}}",
+    "channelSwitch": "Du skiftede til {{channel}}",
+    "hangUp": "Du afbrød forbindelsen",
+    "partyJoined": "{{name}} kom med i din fællesvisning",
+    "partyLeft": "{{name}} forlod din fællesvisning",
+    "shareStopped": "{{name}} stoppede med at dele sin skærm",
+    "viewerStarted": "{{name}} begyndte at se din skærmdeling",
+    "viewerStopped": "{{name}} holdt op med at se din skærmdeling",
+    "cameraStarted": "{{name}} tændte sit kamera",
+    "cameraStopped": "{{name}} slukkede sit kamera",
+    "ownCameraStarted": "Du begyndte at dele dit kamera",
+    "ownCameraStopped": "Du holdt op med at dele dit kamera",
+    "kicked": "Du blev smidt ud af serveren",
+    "banned": "Du blev udelukket fra serveren"
   }
 }

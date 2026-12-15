@@ -237,6 +237,43 @@ describe("activity log", () => {
     expect(result.current[0]).toMatchObject({ kind: "disconnected", name: "Nia", self: false });
   });
 
+  it("marks joins, moves and leaves of the own voice channel for the engine's notices (#1115)", async () => {
+    await act(async () => {
+      await api.setSelfDeaf(false);
+    });
+    const { result } = renderHook(() => useActivityLog(SERVER));
+    await settle();
+    const state = getServerStateOf(SERVER);
+    const own = state.users.get(state.selfSession ?? -1)?.channelId ?? -1;
+    const other = own === 2 ? 1 : 2;
+    act(() => {
+      api.mock.emit("userUpserted", { serverId: SERVER, user: person(NEWCOMER, "Nia", own) });
+    });
+    expect(result.current[0]).toMatchObject({ kind: "connected", ownChannel: true });
+    act(() => {
+      api.mock.emit("userUpserted", { serverId: SERVER, user: person(NEWCOMER, "Nia", other) });
+    });
+    expect(result.current[0]).toMatchObject({ kind: "moved", ownChannel: true });
+    act(() => {
+      api.mock.emit("userUpserted", {
+        serverId: SERVER,
+        user: person(NEWCOMER + 1, "Omar", other),
+      });
+    });
+    expect(result.current[0]).not.toHaveProperty("ownChannel");
+    act(() => {
+      api.mock.emit("userRemoved", {
+        serverId: SERVER,
+        session: NEWCOMER + 1,
+        actor: null,
+        reason: null,
+        ban: false,
+      });
+    });
+    expect(result.current[0]).toMatchObject({ kind: "disconnected" });
+    expect(result.current[0]).not.toHaveProperty("ownChannel");
+  });
+
   it("names who kicked or banned a person (the standard UserRemove message)", async () => {
     const { result } = renderHook(() => useActivityLog(SERVER));
     await settle();

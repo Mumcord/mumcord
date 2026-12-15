@@ -204,7 +204,7 @@ describe("Privacy summary", () => {
     expect(card).toHaveTextContent("Your IP address stays hidden");
     expect(card).toHaveTextContent("History sync is");
     fireEvent.click(within(card).getByRole("button", { name: "Change: Private messages" }));
-    expect(await screen.findByRole("tab", { name: "Chat & Notifications" })).toHaveAttribute(
+    expect(await screen.findByRole("tab", { name: "Chat" })).toHaveAttribute(
       "aria-selected",
       "true",
     );

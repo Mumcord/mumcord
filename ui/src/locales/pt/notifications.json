@@ -83,5 +83,24 @@
   "suppressionFallback": {
     "title": "Supressão de ruído demasiado lenta",
     "text": "Demasiado lenta neste computador neste momento. Usa-se «{{standard}}» até conseguir acompanhar."
+  },
+  "event": {
+    "someone": "Alguém",
+    "userJoined": "{{name}} entrou no teu canal",
+    "userLeft": "{{name}} saiu do teu canal",
+    "voiceJoin": "Entraste em {{channel}}",
+    "channelSwitch": "Mudaste para {{channel}}",
+    "hangUp": "Desligaste-te",
+    "partyJoined": "{{name}} juntou-se à tua sessão de visualização",
+    "partyLeft": "{{name}} saiu da tua sessão de visualização",
+    "shareStopped": "{{name}} deixou de partilhar o ecrã",
+    "viewerStarted": "{{name}} começou a ver a tua partilha de ecrã",
+    "viewerStopped": "{{name}} deixou de ver a tua partilha de ecrã",
+    "cameraStarted": "{{name}} ligou a câmara",
+    "cameraStopped": "{{name}} desligou a câmara",
+    "ownCameraStarted": "Começaste a partilhar a tua câmara",
+    "ownCameraStopped": "Deixaste de partilhar a tua câmara",
+    "kicked": "Foste expulso do servidor",
+    "banned": "Foste banido do servidor"
   }
 }

@@ -8,7 +8,6 @@
     "account": "Účet a identita",
     "microphone": "Mikrofon",
     "audio": "Zvuk",
-    "chatNotifications": "Chat a oznámení",
     "sharing": "Sdílení",
     "privacy": "Soukromí a připojení",
     "appearance": "Vzhled",
@@ -21,14 +20,15 @@
     "plugins": "Pluginy",
     "screenSharing": "Sdílení obrazovky",
     "camera": "Kamera",
-    "recording": "Nahrávání"
+    "recording": "Nahrávání",
+    "chat": "Chat",
+    "notifications": "Oznámení"
   },
   "sectionDescriptions": {
     "general": "Spuštění, jazyk, aktualizace a přístupnost.",
     "account": "Tvoje identity a profil.",
     "microphone": "Váš mikrofon, jak mluvíte a jak zníte.",
     "audio": "Reproduktory nebo sluchátka, hlasitost a kvalita hlasu.",
-    "chatNotifications": "Oznámení, soukromé zprávy, blokované osoby a historie zpráv.",
     "sharing": "Co Mumcord sdílí s ostatními a co načítá z jiných webů.",
     "privacy": "Jak se připojuješ k ostatním, historie tvé aktivity a pomoc se zlepšováním Mumcordu.",
     "appearance": "Motiv, rozvržení a seznam kanálů.",
@@ -39,7 +39,9 @@
     "plugins": "Pluginy běží v izolovaném prostředí a dostanou jen to, co povolíš. Nikdy nevidí tvůj zvuk, soubory ani certifikát.",
     "screenSharing": "Kvalita, kodek a hardware pro sdílení tvé obrazovky. Diváci vždy vidí to, co vybereš, ještě než začneš.",
     "camera": "Tvoje kamera, efekty pozadí a jak vidíš kamery ostatních. Sdílení kamery vyžaduje server s relay mumpeer.",
-    "recording": "Výchozí nastavení pro nahrávání hovorů na tomto počítači."
+    "recording": "Výchozí nastavení pro nahrávání hovorů na tomto počítači.",
+    "chat": "Soukromé zprávy, blokované osoby, historie zpráv a předčítání.",
+    "notifications": "Zvuky a vyskakovací okna pro zprávy a dění na tvých serverech."
   },
   "breadcrumb": "Nastavení / {{section}}",
   "moreInfo": "Další informace: {{topic}}",
@@ -64,7 +66,8 @@
     "recording": "nahrávat nahrávání záznam hovor podcast uložit zvuk soubor opus wav",
     "readAloud": "čtení nahlas řeč hlas převod textu na řeč odečítač obrazovky TTS text to speech",
     "remoteControl": "dálkové ovládání příkazový řádek rpc skript Stream Deck",
-    "helpImprove": "telemetrie statistiky data o používání analytika diagnostika hlášení měření"
+    "helpImprove": "telemetrie statistiky data o používání analytika diagnostika hlášení měření",
+    "sounds": "zvuk zvuky upozornění pípnutí zvonek hlasitost motiv náhled sound ping"
   },
   "search": {
     "label": "Hledat v nastavení",
@@ -526,52 +529,69 @@
   },
   "sounds": {
     "title": "Zvuky",
-    "explanation": "Krátké zvuky, které se přehrají při těchto událostech.",
     "theme": "Zvukový motiv",
     "themeClassic": "Klasický",
     "themeRich": "Bohatý",
-    "preview": "Přehrát ukázku",
     "previewHint": "Bohatý má plnější zvuky, Klasický krátké, jednoduché tóny. Ukázka je slyšet, když jsi v hlasovém kanálu.",
-    "joinLeave": "Někdo se připojí do tvého kanálu nebo ho opustí",
-    "voiceJoin": "Připojíš se do hlasového kanálu",
-    "selfMute": "Ztlumíš nebo zapneš svůj mikrofon",
-    "selfDeaf": "Ztlumíš nebo zapneš zvuk",
-    "hangUp": "Odpojíš se od serveru",
-    "quit": "Ukončíš Mumcord, když jsi v hlasovém kanálu",
-    "channelSwitch": "Přepneš do jiného kanálu, když jsi v hlasovém kanálu",
-    "kicked": "Někdo tě vyhodí ze serveru",
-    "banned": "Dostaneš ban na serveru",
-    "messages": "Nová zpráva ve sledovaném kanálu nebo soukromém chatu",
-    "mention": "Zvuk při zmínce",
-    "mentionNotify": "Oznámení při zmínce",
-    "partyStarted": "Někdo spustí společné sledování ve tvém kanálu",
-    "partyJoined": "Někdo se připojí k tvému společnému sledování",
-    "partyLeft": "Někdo opustí tvé společné sledování",
-    "shareStarted": "Někdo začne sdílet obrazovku ve tvém kanálu",
-    "shareStopped": "Sdílení obrazovky ve tvém kanálu skončí",
-    "viewerStarted": "Někdo začne sledovat tvé sdílení obrazovky",
-    "viewerStopped": "Někdo přestane sledovat tvé sdílení obrazovky"
+    "builtIn": "Vestavěné",
+    "previewTheme": "Náhled: {{theme}}",
+    "volume": "Hlasitost oznámení",
+    "volumeHint": "Hlasitost těchto zvuků, nezávislá na hlasech."
   },
-  "notifications": {
-    "title": "Oznámení",
-    "explanation": "Jak tě Mumcord informuje o nových zprávách a dění na tvých serverech. Každý druh má vlastní volbu.",
-    "messages": "Nové zprávy",
-    "messagesHint": "Tvůj kanál, sledované kanály a soukromé chaty",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Vypnuto",
-      "inApp": "V aplikaci",
-      "desktop": "Systémové",
-      "both": "Obojí"
+      "both": "Obojí",
+      "notification": "Oznámení",
+      "sound": "Zvuk"
     },
-    "modesHint": "V aplikaci: malé vyskakovací okno v Mumcordu, když je v popředí. Systémové: oznámení od tvého operačního systému. Obojí: vyskakovací okno, když je Mumcord v popředí, jinak systémové oznámení. Pro chat, na který se právě díváš, ani v režimu Nerušit se nic nezobrazí.",
-    "activityTitle": "Oznámení o aktivitě",
-    "activity": {
-      "screenShare": "Někdo začne sdílet obrazovku",
-      "watchParty": "Někdo spustí společné sledování",
+    "label": {
+      "channelJoins": "Někdo se připojí do tvého kanálu nebo ho opustí",
+      "voiceJoin": "Připojíš se do hlasového kanálu",
+      "channelSwitch": "Přepneš do jiného kanálu, když jsi v hlasovém kanálu",
+      "selfMute": "Ztlumíš nebo zapneš svůj mikrofon",
+      "selfDeafen": "Ztlumíš nebo zapneš zvuk",
+      "hangUp": "Odpojíš se od serveru",
+      "quit": "Ukončíš Mumcord, když jsi v hlasovém kanálu",
+      "partyStarted": "Někdo spustí společné sledování ve tvém kanálu",
+      "partyJoined": "Někdo se připojí k tvému společnému sledování",
+      "partyLeft": "Někdo opustí tvé společné sledování",
+      "shareStarted": "Někdo začne sdílet obrazovku ve tvém kanálu",
+      "shareStopped": "Sdílení obrazovky ve tvém kanálu skončí",
+      "viewerStarted": "Někdo začne sledovat tvé sdílení obrazovky",
+      "viewerStopped": "Někdo přestane sledovat tvé sdílení obrazovky",
+      "kicked": "Někdo tě vyhodí ze serveru",
+      "banned": "Dostaneš ban na serveru",
       "pluginActivity": "Někdo spustí aktivitu pluginu",
       "pluginEvent": "Události pluginů",
-      "joins": "Někdo se připojí, odejde nebo změní kanál"
+      "message": "Nová zpráva ve tvém kanálu, sledovaném kanálu nebo soukromém chatu",
+      "mention": "Někdo se o tobě zmíní",
+      "serverPresence": "Někdo se připojí k serveru, odejde z něj nebo změní kanál",
+      "cameraStarted": "Někdo zapne kameru ve tvém kanálu",
+      "cameraStopped": "Někdo vypne kameru ve tvém kanálu",
+      "ownCameraStarted": "Začneš sdílet kameru",
+      "ownCameraStopped": "Přestaneš sdílet kameru"
+    },
+    "title": "Události",
+    "reset": "Obnovit výchozí",
+    "hint": "U každé události: vyskakovací okno v Mumcordu (Oznámení), krátký zvuk, obojí, nebo nic. „Systémové oznámení“ ji zobrazí i z tvého operačního systému, když je Mumcord na pozadí. Pro chat, na který se právě díváš, se nezobrazí nic.",
+    "headEvent": "Událost",
+    "headWith": "Upozornit pomocí",
+    "headSystem": "Mimo Mumcord",
+    "system": "Systémové oznámení",
+    "preview": "Náhled: {{event}}",
+    "groups": {
+      "messages": "Zprávy",
+      "people": "Lidé",
+      "voice": "Tvůj hlas",
+      "watchParty": "Společné sledování",
+      "sharing": "Sdílení obrazovky a kamery",
+      "plugins": "Pluginy",
+      "moderation": "Moderace"
     }
+  },
+  "notifications": {
+    "title": "Oznámení"
   },
   "overlay": {
     "corner": {

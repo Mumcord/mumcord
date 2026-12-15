@@ -8,7 +8,6 @@
     "account": "Compte et identité",
     "microphone": "Microphone",
     "audio": "Audio",
-    "chatNotifications": "Chat et notifications",
     "sharing": "Partage",
     "privacy": "Confidentialité et connexions",
     "appearance": "Apparence",
@@ -21,14 +20,15 @@
     "plugins": "Plugins",
     "screenSharing": "Partage d’écran",
     "camera": "Caméra",
-    "recording": "Enregistrement"
+    "recording": "Enregistrement",
+    "chat": "Chat",
+    "notifications": "Notifications"
   },
   "sectionDescriptions": {
     "general": "Démarrage, langue, mises à jour et accessibilité.",
     "account": "Tes identités et ton profil.",
     "microphone": "Votre microphone, votre façon de parler et votre son.",
     "audio": "Haut-parleurs ou casque, volume et qualité vocale.",
-    "chatNotifications": "Notifications, messages privés, personnes bloquées et historique des messages.",
     "sharing": "Ce que Mumcord partage avec les autres et ce qu’il charge depuis d’autres sites.",
     "privacy": "Comment tu te connectes aux autres, ton historique d’activité et ton aide pour améliorer Mumcord.",
     "appearance": "Thème, disposition et liste des salons.",
@@ -39,7 +39,9 @@
     "plugins": "Les plugins s’exécutent dans un bac à sable et n’obtiennent que ce que tu autorises. Ils ne voient jamais ton audio, tes fichiers ni ton certificat.",
     "screenSharing": "Qualité, codec et matériel pour partager ton écran. Les spectateurs voient toujours ce que tu choisis avant de commencer.",
     "camera": "Ta caméra, les effets d’arrière-plan et la façon dont tu vois les caméras des autres. Le partage de caméra nécessite un serveur avec un relais mumpeer.",
-    "recording": "Réglages par défaut pour l’enregistrement des appels sur cet ordinateur."
+    "recording": "Réglages par défaut pour l’enregistrement des appels sur cet ordinateur.",
+    "chat": "Messages privés, personnes bloquées, historique des messages et lecture à voix haute.",
+    "notifications": "Sons et fenêtres contextuelles pour les messages et ce qui se passe sur tes serveurs."
   },
   "breadcrumb": "Paramètres / {{section}}",
   "moreInfo": "Plus d’informations : {{topic}}",
@@ -64,7 +66,8 @@
     "recording": "enregistrer enregistrement appel podcast sauvegarder audio fichier opus wav",
     "readAloud": "lecture voix haute synthèse vocale voix lecteur d’écran TTS text to speech",
     "remoteControl": "télécommande contrôle à distance ligne de commande rpc script Stream Deck",
-    "helpImprove": "télémétrie statistiques données d’utilisation analyses diagnostics rapports"
+    "helpImprove": "télémétrie statistiques données d’utilisation analyses diagnostics rapports",
+    "sounds": "son sons alerte bip sonnerie volume thème aperçu sound ping"
   },
   "search": {
     "label": "Rechercher dans les paramètres",
@@ -521,52 +524,69 @@
   },
   "sounds": {
     "title": "Sons",
-    "explanation": "Courts sons joués pour ces événements.",
     "theme": "Thème sonore",
     "themeClassic": "Classique",
     "themeRich": "Riche",
-    "preview": "Écouter",
     "previewHint": "Riche propose des sons plus amples, Classique des tons courts et simples. L’écoute n’est audible que lorsque tu es dans un salon vocal.",
-    "joinLeave": "Quelqu’un rejoint ou quitte ton salon",
-    "voiceJoin": "Tu rejoins un salon vocal",
-    "selfMute": "Tu coupes ou réactives ton micro",
-    "selfDeaf": "Tu coupes ou réactives ton son",
-    "hangUp": "Tu te déconnectes d’un serveur",
-    "quit": "Tu quittes Mumcord alors que tu es dans un salon vocal",
-    "channelSwitch": "Tu passes à un autre salon pendant que tu es en vocal",
-    "kicked": "Tu es expulsé d’un serveur",
-    "banned": "Tu es banni d’un serveur",
-    "messages": "Nouveau message dans un salon suivi ou un chat privé",
-    "mention": "Son lors d’une mention",
-    "mentionNotify": "Notifier lors d’une mention",
-    "partyStarted": "Quelqu’un lance une soirée de visionnage dans ton salon",
-    "partyJoined": "Quelqu’un rejoint ta soirée de visionnage",
-    "partyLeft": "Quelqu’un quitte ta soirée de visionnage",
-    "shareStarted": "Quelqu’un lance un partage d’écran dans ton salon",
-    "shareStopped": "Un partage d’écran se termine dans ton salon",
-    "viewerStarted": "Quelqu’un commence à regarder ton partage d’écran",
-    "viewerStopped": "Quelqu’un arrête de regarder ton partage d’écran"
+    "builtIn": "Intégré",
+    "previewTheme": "Écouter {{theme}}",
+    "volume": "Volume des notifications",
+    "volumeHint": "Volume de ces sons, séparé de celui des voix."
   },
-  "notifications": {
-    "title": "Notifications",
-    "explanation": "Comment Mumcord te prévient des nouveaux messages et de ce qui se passe sur tes serveurs. Chaque type a son propre choix.",
-    "messages": "Nouveaux messages",
-    "messagesHint": "Ton salon, les salons suivis et les chats privés",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Désactivé",
-      "inApp": "Dans l’app",
-      "desktop": "Système",
-      "both": "Les deux"
+      "both": "Les deux",
+      "notification": "Notification",
+      "sound": "Son"
     },
-    "modesHint": "Dans l’app : une petite fenêtre contextuelle dans Mumcord quand il est au premier plan. Système : une notification de ton système d’exploitation. Les deux : la fenêtre contextuelle quand Mumcord est au premier plan, sinon une notification système. Rien ne s’affiche pour le chat que tu regardes ni en mode Ne pas déranger.",
-    "activityTitle": "Notifications d’activité",
-    "activity": {
-      "screenShare": "Quelqu’un lance un partage d’écran",
-      "watchParty": "Quelqu’un lance une soirée de visionnage",
+    "label": {
+      "channelJoins": "Quelqu’un rejoint ou quitte ton salon",
+      "voiceJoin": "Tu rejoins un salon vocal",
+      "channelSwitch": "Tu passes à un autre salon pendant que tu es en vocal",
+      "selfMute": "Tu coupes ou réactives ton micro",
+      "selfDeafen": "Tu coupes ou réactives ton son",
+      "hangUp": "Tu te déconnectes d’un serveur",
+      "quit": "Tu quittes Mumcord alors que tu es dans un salon vocal",
+      "partyStarted": "Quelqu’un lance une soirée de visionnage dans ton salon",
+      "partyJoined": "Quelqu’un rejoint ta soirée de visionnage",
+      "partyLeft": "Quelqu’un quitte ta soirée de visionnage",
+      "shareStarted": "Quelqu’un lance un partage d’écran dans ton salon",
+      "shareStopped": "Un partage d’écran se termine dans ton salon",
+      "viewerStarted": "Quelqu’un commence à regarder ton partage d’écran",
+      "viewerStopped": "Quelqu’un arrête de regarder ton partage d’écran",
+      "kicked": "Tu es expulsé d’un serveur",
+      "banned": "Tu es banni d’un serveur",
       "pluginActivity": "Quelqu’un lance une activité de plugin",
       "pluginEvent": "Événements des plugins",
-      "joins": "Quelqu’un se connecte, part ou change de salon"
+      "message": "Nouveau message dans ton salon, un salon suivi ou un chat privé",
+      "mention": "Quelqu’un te mentionne",
+      "serverPresence": "Quelqu’un se connecte au serveur, le quitte ou change de salon",
+      "cameraStarted": "Quelqu’un active sa caméra dans ton salon",
+      "cameraStopped": "Quelqu’un désactive sa caméra dans ton salon",
+      "ownCameraStarted": "Tu commences à partager ta caméra",
+      "ownCameraStopped": "Tu arrêtes de partager ta caméra"
+    },
+    "title": "Événements",
+    "reset": "Rétablir les valeurs par défaut",
+    "hint": "Pour chaque événement : une fenêtre contextuelle dans Mumcord (Notification), un court son, les deux ou rien. « Notification système » l’affiche aussi depuis ton système d’exploitation quand Mumcord est en arrière-plan. Rien ne s’affiche pour le chat que tu regardes.",
+    "headEvent": "Événement",
+    "headWith": "Notifier par",
+    "headSystem": "En dehors de Mumcord",
+    "system": "Notification système",
+    "preview": "Aperçu : {{event}}",
+    "groups": {
+      "messages": "Messages",
+      "people": "Personnes",
+      "voice": "Ta voix",
+      "watchParty": "Soirée de visionnage",
+      "sharing": "Partage d’écran et de caméra",
+      "plugins": "Plugins",
+      "moderation": "Modération"
     }
+  },
+  "notifications": {
+    "title": "Notifications"
   },
   "overlay": {
     "corner": {

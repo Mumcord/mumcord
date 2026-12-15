@@ -75,5 +75,24 @@
   "suppressionFallback": {
     "title": "ノイズ抑制が遅すぎます",
     "text": "現在このコンピューターでは処理が追いつきません。追いつくまで「{{standard}}」を使用します。"
+  },
+  "event": {
+    "someone": "誰か",
+    "userJoined": "{{name}}さんがあなたのチャンネルに参加しました",
+    "userLeft": "{{name}}さんがあなたのチャンネルから退出しました",
+    "voiceJoin": "{{channel}}に参加しました",
+    "channelSwitch": "{{channel}}に移動しました",
+    "hangUp": "接続を切断しました",
+    "partyJoined": "{{name}}さんがあなたのウォッチパーティーに参加しました",
+    "partyLeft": "{{name}}さんがあなたのウォッチパーティーから退出しました",
+    "shareStopped": "{{name}}さんが画面共有を停止しました",
+    "viewerStarted": "{{name}}さんがあなたの画面共有の視聴を開始しました",
+    "viewerStopped": "{{name}}さんがあなたの画面共有の視聴を停止しました",
+    "cameraStarted": "{{name}}さんがカメラをオンにしました",
+    "cameraStopped": "{{name}}さんがカメラをオフにしました",
+    "ownCameraStarted": "カメラの共有を開始しました",
+    "ownCameraStopped": "カメラの共有を停止しました",
+    "kicked": "サーバーからキックされました",
+    "banned": "サーバーからBANされました"
   }
 }

@@ -8,7 +8,6 @@
     "account": "Konto i tożsamość",
     "microphone": "Mikrofon",
     "audio": "Dźwięk",
-    "chatNotifications": "Czat i powiadomienia",
     "sharing": "Udostępnianie",
     "privacy": "Prywatność i połączenia",
     "appearance": "Wygląd",
@@ -21,14 +20,15 @@
     "plugins": "Wtyczki",
     "screenSharing": "Udostępnianie ekranu",
     "camera": "Kamera",
-    "recording": "Nagrywanie"
+    "recording": "Nagrywanie",
+    "chat": "Czat",
+    "notifications": "Powiadomienia"
   },
   "sectionDescriptions": {
     "general": "Uruchamianie, język, aktualizacje i dostępność.",
     "account": "Twoje tożsamości i profil.",
     "microphone": "Twój mikrofon, jak mówisz i jak brzmisz.",
     "audio": "Głośniki lub słuchawki, głośność i jakość głosu.",
-    "chatNotifications": "Powiadomienia, wiadomości prywatne, zablokowane osoby i historia wiadomości.",
     "sharing": "Co Mumcord udostępnia innym i co ładuje z innych stron.",
     "privacy": "Jak łączysz się z innymi, historia twojej aktywności i pomoc w ulepszaniu Mumcorda.",
     "appearance": "Motyw, układ i lista kanałów.",
@@ -39,7 +39,9 @@
     "plugins": "Wtyczki działają w piaskownicy i dostają tylko to, na co pozwolisz. Nigdy nie widzą twojego dźwięku, plików ani certyfikatu.",
     "screenSharing": "Jakość, kodek i sprzęt do udostępniania ekranu. Widzowie zawsze widzą to, co wybierzesz, zanim zaczniesz.",
     "camera": "Twoja kamera, efekty tła i sposób, w jaki widzisz kamery innych. Udostępnianie kamery wymaga serwera z przekaźnikiem mumpeer.",
-    "recording": "Ustawienia domyślne nagrywania rozmów na tym komputerze."
+    "recording": "Ustawienia domyślne nagrywania rozmów na tym komputerze.",
+    "chat": "Wiadomości prywatne, zablokowane osoby, historia wiadomości i czytanie na głos.",
+    "notifications": "Dźwięki i wyskakujące okna dla wiadomości oraz tego, co dzieje się na twoich serwerach."
   },
   "breadcrumb": "Ustawienia / {{section}}",
   "moreInfo": "Więcej informacji: {{topic}}",
@@ -64,7 +66,8 @@
     "recording": "nagrywanie nagrywać rozmowa połączenie podcast zapis dźwięk plik opus wav",
     "readAloud": "czytanie na głos mowa głos zamiana tekstu na mowę czytnik ekranu TTS text to speech",
     "remoteControl": "zdalne sterowanie pilot wiersz poleceń rpc skrypt Stream Deck",
-    "helpImprove": "telemetria statystyki dane o użyciu analityka diagnostyka raporty"
+    "helpImprove": "telemetria statystyki dane o użyciu analityka diagnostyka raporty",
+    "sounds": "dźwięk dźwięki alert pisk dzwonek głośność motyw podgląd sound ping"
   },
   "search": {
     "label": "Szukaj w ustawieniach",
@@ -526,52 +529,69 @@
   },
   "sounds": {
     "title": "Dźwięki",
-    "explanation": "Krótkie dźwięki odtwarzane przy tych zdarzeniach.",
     "theme": "Motyw dźwięków",
     "themeClassic": "Klasyczny",
     "themeRich": "Bogaty",
-    "preview": "Odsłuchaj",
     "previewHint": "Bogaty ma pełniejsze dźwięki, Klasyczny krótkie, proste tony. Odsłuch słychać, gdy jesteś na kanale głosowym.",
-    "joinLeave": "Ktoś dołącza do twojego kanału lub go opuszcza",
-    "voiceJoin": "Dołączasz do kanału głosowego",
-    "selfMute": "Wyciszasz się lub wyłączasz wyciszenie",
-    "selfDeaf": "Ogłuszasz się lub wyłączasz ogłuszenie",
-    "hangUp": "Rozłączasz się z serwerem",
-    "quit": "Zamykasz Mumcord, będąc na kanale głosowym",
-    "channelSwitch": "Przechodzisz na inny kanał, będąc na kanale głosowym",
-    "kicked": "Zostajesz wyrzucony(-a) z serwera",
-    "banned": "Zostajesz zbanowany(-a) na serwerze",
-    "messages": "Nowa wiadomość na obserwowanym kanale lub czacie prywatnym",
-    "mention": "Dźwięk przy wzmiance",
-    "mentionNotify": "Powiadamiaj przy wzmiance",
-    "partyStarted": "Ktoś rozpoczyna wspólne oglądanie na twoim kanale",
-    "partyJoined": "Ktoś dołącza do twojego wspólnego oglądania",
-    "partyLeft": "Ktoś opuszcza twoje wspólne oglądanie",
-    "shareStarted": "Ktoś rozpoczyna udostępnianie ekranu na twoim kanale",
-    "shareStopped": "Udostępnianie ekranu na twoim kanale się kończy",
-    "viewerStarted": "Ktoś zaczyna oglądać twój udostępniony ekran",
-    "viewerStopped": "Ktoś przestaje oglądać twój udostępniony ekran"
+    "builtIn": "Wbudowane",
+    "previewTheme": "Podgląd: {{theme}}",
+    "volume": "Głośność powiadomień",
+    "volumeHint": "Głośność tych dźwięków, niezależna od głosów."
   },
-  "notifications": {
-    "title": "Powiadomienia",
-    "explanation": "Jak Mumcord informuje cię o nowych wiadomościach i o tym, co dzieje się na twoich serwerach. Każdy rodzaj ustawiasz osobno.",
-    "messages": "Nowe wiadomości",
-    "messagesHint": "Twój kanał, obserwowane kanały i czaty prywatne",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Wyłączone",
-      "inApp": "W aplikacji",
-      "desktop": "Systemowe",
-      "both": "Oba"
+      "both": "Oba",
+      "notification": "Powiadomienie",
+      "sound": "Dźwięk"
     },
-    "modesHint": "W aplikacji: małe okienko w Mumcordzie, gdy jest na wierzchu. Systemowe: powiadomienie z twojego systemu operacyjnego. Oba: okienko, gdy Mumcord jest na wierzchu, w przeciwnym razie powiadomienie systemowe. Nic nie jest pokazywane dla czatu, na który patrzysz, ani w trybie Nie przeszkadzać.",
-    "activityTitle": "Powiadomienia o aktywności",
-    "activity": {
-      "screenShare": "Ktoś rozpoczyna udostępnianie ekranu",
-      "watchParty": "Ktoś rozpoczyna wspólne oglądanie",
+    "label": {
+      "channelJoins": "Ktoś dołącza do twojego kanału lub go opuszcza",
+      "voiceJoin": "Dołączasz do kanału głosowego",
+      "channelSwitch": "Przechodzisz na inny kanał, będąc na kanale głosowym",
+      "selfMute": "Wyciszasz się lub wyłączasz wyciszenie",
+      "selfDeafen": "Ogłuszasz się lub wyłączasz ogłuszenie",
+      "hangUp": "Rozłączasz się z serwerem",
+      "quit": "Zamykasz Mumcord, będąc na kanale głosowym",
+      "partyStarted": "Ktoś rozpoczyna wspólne oglądanie na twoim kanale",
+      "partyJoined": "Ktoś dołącza do twojego wspólnego oglądania",
+      "partyLeft": "Ktoś opuszcza twoje wspólne oglądanie",
+      "shareStarted": "Ktoś rozpoczyna udostępnianie ekranu na twoim kanale",
+      "shareStopped": "Udostępnianie ekranu na twoim kanale się kończy",
+      "viewerStarted": "Ktoś zaczyna oglądać twój udostępniony ekran",
+      "viewerStopped": "Ktoś przestaje oglądać twój udostępniony ekran",
+      "kicked": "Zostajesz wyrzucony(-a) z serwera",
+      "banned": "Zostajesz zbanowany(-a) na serwerze",
       "pluginActivity": "Ktoś rozpoczyna aktywność wtyczki",
       "pluginEvent": "Zdarzenia wtyczek",
-      "joins": "Ktoś łączy się, wychodzi lub zmienia kanał"
+      "message": "Nowa wiadomość na twoim kanale, obserwowanym kanale lub czacie prywatnym",
+      "mention": "Ktoś cię wspomina",
+      "serverPresence": "Ktoś łączy się z serwerem, wychodzi z niego lub zmienia kanał",
+      "cameraStarted": "Ktoś włącza kamerę na twoim kanale",
+      "cameraStopped": "Ktoś wyłącza kamerę na twoim kanale",
+      "ownCameraStarted": "Zaczynasz udostępniać swoją kamerę",
+      "ownCameraStopped": "Przestajesz udostępniać swoją kamerę"
+    },
+    "title": "Zdarzenia",
+    "reset": "Przywróć domyślne",
+    "hint": "Dla każdego zdarzenia: wyskakujące okno w Mumcord (Powiadomienie), krótki dźwięk, oba albo nic. „Powiadomienie systemowe” pokazuje je też z twojego systemu operacyjnego, gdy Mumcord działa w tle. Dla czatu, na który patrzysz, nic się nie wyświetla.",
+    "headEvent": "Zdarzenie",
+    "headWith": "Powiadom przez",
+    "headSystem": "Poza Mumcord",
+    "system": "Powiadomienie systemowe",
+    "preview": "Podgląd: {{event}}",
+    "groups": {
+      "messages": "Wiadomości",
+      "people": "Osoby",
+      "voice": "Twój głos",
+      "watchParty": "Wspólne oglądanie",
+      "sharing": "Udostępnianie ekranu i kamery",
+      "plugins": "Wtyczki",
+      "moderation": "Moderacja"
     }
+  },
+  "notifications": {
+    "title": "Powiadomienia"
   },
   "overlay": {
     "corner": {

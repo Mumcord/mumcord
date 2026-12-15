@@ -8,7 +8,6 @@
     "account": "账户与身份",
     "microphone": "麦克风",
     "audio": "音频",
-    "chatNotifications": "聊天与通知",
     "sharing": "分享",
     "privacy": "隐私与连接",
     "appearance": "外观",
@@ -21,14 +20,15 @@
     "plugins": "插件",
     "screenSharing": "屏幕共享",
     "camera": "摄像头",
-    "recording": "录音"
+    "recording": "录音",
+    "chat": "聊天",
+    "notifications": "通知"
   },
   "sectionDescriptions": {
     "general": "启动、语言、更新和无障碍。",
     "account": "你的身份和资料。",
     "microphone": "你的麦克风、说话方式和声音效果。",
     "audio": "扬声器或耳机、音量和语音质量。",
-    "chatNotifications": "通知、私信、被屏蔽的人和消息记录。",
     "sharing": "Mumcord 与他人分享什么，以及从其他网站加载什么。",
     "privacy": "你如何与他人连接、你的活动记录，以及帮助改进 Mumcord。",
     "appearance": "主题、布局和频道列表。",
@@ -39,7 +39,9 @@
     "plugins": "插件在沙盒中运行，只获得你允许的权限。它们永远看不到你的音频、文件或证书。",
     "screenSharing": "共享屏幕的画质、编解码器和硬件。观看者始终会在你开始前看到你所选择的内容。",
     "camera": "你的摄像头、背景效果以及你如何查看他人的摄像头。摄像头共享需要带 mumpeer 中继的服务器。",
-    "recording": "在此电脑上录制通话的默认设置。"
+    "recording": "在此电脑上录制通话的默认设置。",
+    "chat": "私信、被屏蔽的人、消息记录和朗读。",
+    "notifications": "消息以及服务器上所发生事件的声音和弹窗。"
   },
   "breadcrumb": "设置 / {{section}}",
   "moreInfo": "更多信息：{{topic}}",
@@ -64,7 +66,8 @@
     "recording": "录音 录制 通话 播客 保存 音频 文件 文件夹 opus wav record recording",
     "readAloud": "朗读 语音 语音合成 文字转语音 屏幕阅读器 TTS text to speech",
     "remoteControl": "远程控制 遥控 命令行 rpc 脚本 Stream Deck",
-    "helpImprove": "遥测 统计 使用数据 分析 诊断 报告"
+    "helpImprove": "遥测 统计 使用数据 分析 诊断 报告",
+    "sounds": "声音 提示音 提醒 哔声 铃声 音量 主题 预览 sound ping"
   },
   "search": {
     "label": "搜索设置",
@@ -511,52 +514,69 @@
   },
   "sounds": {
     "title": "声音",
-    "explanation": "为这些事件播放的短音效。",
     "theme": "音效主题",
     "themeClassic": "经典",
     "themeRich": "丰富",
-    "preview": "预览",
     "previewHint": "丰富有更饱满的声音，经典是简短简单的音调。在语音频道中预览也能听到。",
-    "joinLeave": "有人加入或离开你的频道",
-    "voiceJoin": "你加入语音频道",
-    "selfMute": "你静音或取消静音自己",
-    "selfDeaf": "你闭音或取消闭音自己",
-    "hangUp": "你断开与服务器的连接",
-    "quit": "你在语音频道中退出 Mumcord",
-    "channelSwitch": "你在语音中切换到另一个频道",
-    "kicked": "你被服务器踢出",
-    "banned": "你被服务器封禁",
-    "messages": "关注的频道或私聊中的新消息",
-    "mention": "被提及时的声音",
-    "mentionNotify": "被提及时通知",
-    "partyStarted": "有人在你频道中开始一起看",
-    "partyJoined": "有人加入你的一起看",
-    "partyLeft": "有人离开你的一起看",
-    "shareStarted": "有人在你频道中开始屏幕共享",
-    "shareStopped": "你频道中的屏幕共享结束",
-    "viewerStarted": "有人开始观看你的屏幕共享",
-    "viewerStopped": "有人停止观看你的屏幕共享"
+    "builtIn": "内置",
+    "previewTheme": "试听{{theme}}",
+    "volume": "通知音量",
+    "volumeHint": "这些声音的音量，与语音分开调节。"
   },
-  "notifications": {
-    "title": "通知",
-    "explanation": "Mumcord 如何告知你新消息和服务器上发生的事情。每种类型都有各自的选择。",
-    "messages": "新消息",
-    "messagesHint": "你的频道、关注的频道和私聊",
-    "mode": {
+  "events": {
+    "with": {
       "off": "关闭",
-      "inApp": "应用内",
-      "desktop": "系统",
-      "both": "两者"
+      "both": "两者",
+      "notification": "通知",
+      "sound": "声音"
     },
-    "modesHint": "应用内：Mumcord 在前台时内部的小弹窗。系统：来自操作系统的通知。两者：Mumcord 在前台时弹窗，否则系统通知。你正在查看的聊天或勿扰模式期间不显示任何内容。",
-    "activityTitle": "活动通知",
-    "activity": {
-      "screenShare": "有人开始屏幕共享",
-      "watchParty": "有人开始一起看",
+    "label": {
+      "channelJoins": "有人加入或离开你的频道",
+      "voiceJoin": "你加入语音频道",
+      "channelSwitch": "你在语音中切换到另一个频道",
+      "selfMute": "你静音或取消静音自己",
+      "selfDeafen": "你闭音或取消闭音自己",
+      "hangUp": "你断开与服务器的连接",
+      "quit": "你在语音频道中退出 Mumcord",
+      "partyStarted": "有人在你频道中开始一起看",
+      "partyJoined": "有人加入你的一起看",
+      "partyLeft": "有人离开你的一起看",
+      "shareStarted": "有人在你频道中开始屏幕共享",
+      "shareStopped": "你频道中的屏幕共享结束",
+      "viewerStarted": "有人开始观看你的屏幕共享",
+      "viewerStopped": "有人停止观看你的屏幕共享",
+      "kicked": "你被服务器踢出",
+      "banned": "你被服务器封禁",
       "pluginActivity": "有人开始插件活动",
       "pluginEvent": "插件事件",
-      "joins": "有人连接、离开或移动频道"
+      "message": "你的频道、已关注的频道或私聊中有新消息",
+      "mention": "有人提到你",
+      "serverPresence": "有人连接服务器、离开服务器或切换频道",
+      "cameraStarted": "有人在你的频道中打开摄像头",
+      "cameraStopped": "有人在你的频道中关闭摄像头",
+      "ownCameraStarted": "你开始共享摄像头",
+      "ownCameraStopped": "你停止共享摄像头"
+    },
+    "title": "事件",
+    "reset": "恢复默认设置",
+    "hint": "每个事件可选择：Mumcord 内的弹窗（通知）、简短的声音、两者或都不用。开启“系统通知”后，Mumcord 在后台时也会通过你的操作系统显示。你正在查看的聊天不会显示任何内容。",
+    "headEvent": "事件",
+    "headWith": "通知方式",
+    "headSystem": "Mumcord 之外",
+    "system": "系统通知",
+    "preview": "预览：{{event}}",
+    "groups": {
+      "messages": "消息",
+      "people": "人员",
+      "voice": "你的语音",
+      "watchParty": "一起看",
+      "sharing": "屏幕和摄像头共享",
+      "plugins": "插件",
+      "moderation": "管理"
     }
+  },
+  "notifications": {
+    "title": "通知"
   },
   "overlay": {
     "corner": {

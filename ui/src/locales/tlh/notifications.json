@@ -75,5 +75,24 @@
   "suppressionFallback": {
     "title": "QIt law' chuS jey",
     "text": "DaH De'wI'vamDaq QIt law'. ruchlaHpa', “{{standard}}” lo'lu'."
+  },
+  "event": {
+    "someone": "vay'",
+    "userJoined": "{{name}} Qum Daq rar",
+    "userLeft": "{{name}} Qum mej",
+    "voiceJoin": "{{channel}}Daq rar",
+    "channelSwitch": "{{channel}}Daq choH",
+    "hangUp": "rarHa'",
+    "partyJoined": "{{name}} bej ghomDaq rar",
+    "partyLeft": "{{name}} bej ghom mej",
+    "shareStopped": "{{name}} jIH 'angghach mevpu'",
+    "viewerStarted": "{{name}} jIH 'angghachlIj legh",
+    "viewerStopped": "{{name}} jIH 'angghachlIj leghbe'",
+    "cameraStarted": "{{name}} mIllogh qonwI'Daj chu'",
+    "cameraStopped": "{{name}} mIllogh qonwI'Daj chu'Ha'",
+    "ownCameraStarted": "mIllogh qonwI'lIj 'angtaH",
+    "ownCameraStopped": "mIllogh qonwI'lIj 'angtaHbe'",
+    "kicked": "jabwI'vo' Dapuplu'",
+    "banned": "jabwI'vo' DaghImlu'"
   }
 }

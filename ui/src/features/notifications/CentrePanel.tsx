@@ -203,7 +203,7 @@ export function CentrePanel() {
           className="centre__settings"
           onClick={() => {
             close(false);
-            openSettingsSection("chatNotifications");
+            openSettingsSection("notifications");
           }}
         >
           {t("centre.settings")}

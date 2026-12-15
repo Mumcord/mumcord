@@ -8,7 +8,6 @@
     "account": "lo'wI' De' & ngu'ghach",
     "microphone": "ghogh qonwI'",
     "audio": "wab",
-    "chatNotifications": "ja'chuq & ghuHmoHghachmey",
     "sharing": "'angghach",
     "privacy": "pegh & rarghachmey",
     "appearance": "narghmeH mIw",
@@ -21,14 +20,15 @@
     "plugins": "chelwI'mey",
     "screenSharing": "jIH 'angghach",
     "camera": "mIllogh qonwI'",
-    "recording": "qonghach"
+    "recording": "qonghach",
+    "chat": "ja'chuq",
+    "notifications": "ghuHmoHghachmey"
   },
   "sectionDescriptions": {
     "general": "taghghach, Hol, chu'moHghachmey, lo'laHghach je.",
     "account": "ngu'ghachmeylIj ghot De'lIj je.",
     "microphone": "ghogh qonwI'lIj, chay' bijatlh, chay' bIQoylu'.",
     "audio": "QoywI' pagh teS QoywI', wab HoS, ghogh pov je.",
-    "chatNotifications": "ghuHmoHghachmey, QIn pegh, nuvpu' bot, QIn qun je.",
     "sharing": "nuq 'ang Mumcord latlhpu'vaD, nuq Hur lI' latlh Daqmeyvo' je.",
     "privacy": "chay' latlhpu' DarIt, Qu'meylIj qun, Mumcord DaDubmeH QaH je.",
     "appearance": "rItlh, Dach, Qum He tetlh je.",
@@ -39,7 +39,9 @@
     "plugins": "ghIchHom ngeDDaq Qap chelwI'mey; Dachaw'bogh neH Hev. wablIj, tameylIj, ngu'meH chaw'lIj ghap leghbe' reH.",
     "screenSharing": "pov, ngoq mIw, jan je jIHlIj 'angmeH. Datagh pa' DawIvbogh legh bejwI'pu' reH.",
     "camera": "mIllogh qonwI'lIj, Dung Hap mIllogh, chay' latlhpu' mIllogh qonwI'mey Dalegh je. mumpeer lI'wI' ghajbogh jabwI' poQ mIllogh qonwI' 'angghach.",
-    "recording": "De'wI'vam Daq ghogh ja'chuq qonmeH motlhmey."
+    "recording": "De'wI'vam Daq ghogh ja'chuq qonmeH motlhmey.",
+    "chat": "QIn pegh, nuvpu' bot, QIn qun, ghogh laD je.",
+    "notifications": "QIn je jabwI'mey wanI'mey je wabmey, ghuHmoHghachmey je."
   },
   "breadcrumb": "SeHlaw / {{section}}",
   "moreInfo": "De' latlh: {{topic}}",
@@ -64,7 +66,8 @@
     "recording": "qon qonghach ghogh ja'chuq pol ta ta 'aplo' opus wav record recording",
     "readAloud": "QInmey jatlh QIch ghogh QIch jabwI' TTS text to speech",
     "remoteControl": "Hop SeH ra' mu'tlhegh rpc mIw Stream Deck",
-    "helpImprove": "lo'ghach mI'mey ja'ghach De' QaH"
+    "helpImprove": "lo'ghach mI'mey ja'ghach De' QaH",
+    "sounds": "wab wabmey ghuHmoH ghogh Dun rItlh yIQoy sound ping"
   },
   "search": {
     "label": "SeHlaw yInej",
@@ -511,52 +514,69 @@
   },
   "sounds": {
     "title": "wabmey",
-    "explanation": "wanI'meyvamvaD wabmey ngaj.",
     "theme": "wab rItlh",
     "themeClassic": "tIQ",
     "themeRich": "mIp",
-    "preview": "nubwI' Qoy",
     "previewHint": "mIp wabmey naQ law', tIQ wabmey ngaj nap je. ghogh Qum HeDaq SoHtaHvIS Qoylu'laH nubwI' Qoy.",
-    "joinLeave": "Qum HelIj muv pagh mej vay'",
-    "voiceJoin": "ghoghvaD Qum He Damuv",
-    "selfMute": "bItam pagh bItamHa'",
-    "selfDeaf": "wab Damev pagh wab DaQoyqa'",
-    "hangUp": "jabwI'vo' bIrarHa'",
-    "quit": "ghogh Qum HeDaq SoHtaHvIS Mumcord Damej",
-    "channelSwitch": "ghoghDaq SoHtaHvIS latlh Qum HeDaq bIjaH",
-    "kicked": "jabwI'vo' Dapuplu'",
-    "banned": "jabwI'vo' DaghImlu'",
-    "messages": "Qum He Datlha'bogh pagh ja'chuq peghDaq QIn chu'",
-    "mention": "Daponglu'DI' wab",
-    "mentionNotify": "Daponglu'DI' ghuHmoH",
-    "partyStarted": "Qum HelIjDaq bej ghom tagh vay'",
-    "partyJoined": "bej ghomlIj muv vay'",
-    "partyLeft": "bej ghomlIj mej vay'",
-    "shareStarted": "Qum HelIjDaq jIH 'angghach tagh vay'",
-    "shareStopped": "Qum HelIjDaq jIH 'angghach rIn",
-    "viewerStarted": "jIH 'angghachlIj bejchoH vay'",
-    "viewerStopped": "jIH 'angghachlIj bejHa' vay'"
+    "builtIn": "chenmoHlu'pu'",
+    "previewTheme": "{{theme}} yIQoy",
+    "volume": "ghuHmoHghach wab Dun",
+    "volumeHint": "wabmeyvam Dun, ghoghmey je 'oHbe'."
   },
-  "notifications": {
-    "title": "ghuHmoHghachmey",
-    "explanation": "chay' QInmey chu' 'ej jabwI'meylIjDaq wanI'mey Du'ang Mumcord. Hoch Segh wIvghach ghaj.",
-    "messages": "QInmey chu'",
-    "messagesHint": "Qum HelIj, Qum Hemey Datlha'bogh, ja'chuq peghmey je",
-    "mode": {
+  "events": {
+    "with": {
       "off": "chu'Ha'lu'",
-      "inApp": "ghunDaq",
-      "desktop": "pat",
-      "both": "cha'"
+      "both": "cha'",
+      "notification": "ghuHmoHghach",
+      "sound": "wab"
     },
-    "modesHint": "ghunDaq: Mumcord nung 'oHtaHvIS Mumcord QorwaghHom mach. pat: pat ghuHmoHghach. cha': Mumcord nung 'oHtaHvIS QorwaghHom, latlh poH pat ghuHmoHghach. ja'chuq DaleghtaHbogh pagh HInuQQo' poHDaq pagh 'anglu'.",
-    "activityTitle": "vang ghuHmoHghachmey",
-    "activity": {
-      "screenShare": "jIH 'angghach tagh vay'",
-      "watchParty": "bej ghom tagh vay'",
+    "label": {
+      "channelJoins": "Qum HelIj muv pagh mej vay'",
+      "voiceJoin": "ghoghvaD Qum He Damuv",
+      "channelSwitch": "ghoghDaq SoHtaHvIS latlh Qum HeDaq bIjaH",
+      "selfMute": "bItam pagh bItamHa'",
+      "selfDeafen": "wab Damev pagh wab DaQoyqa'",
+      "hangUp": "jabwI'vo' bIrarHa'",
+      "quit": "ghogh Qum HeDaq SoHtaHvIS Mumcord Damej",
+      "partyStarted": "Qum HelIjDaq bej ghom tagh vay'",
+      "partyJoined": "bej ghomlIj muv vay'",
+      "partyLeft": "bej ghomlIj mej vay'",
+      "shareStarted": "Qum HelIjDaq jIH 'angghach tagh vay'",
+      "shareStopped": "Qum HelIjDaq jIH 'angghach rIn",
+      "viewerStarted": "jIH 'angghachlIj bejchoH vay'",
+      "viewerStopped": "jIH 'angghachlIj bejHa' vay'",
+      "kicked": "jabwI'vo' Dapuplu'",
+      "banned": "jabwI'vo' DaghImlu'",
       "pluginActivity": "chelwI' vang tagh vay'",
       "pluginEvent": "chelwI' wanI'mey",
-      "joins": "rar, mej, Qum He choH ghap vay'"
+      "message": "Qum Daq, Qum 'ang Daq, ja'chuq pegh Daq je QIn chu'",
+      "mention": "vay' ponglIj pong",
+      "serverPresence": "vay' jabwI'Daq rar, mej, Qum choH",
+      "cameraStarted": "vay' mIllogh qonwI'Daj chu' Qum Daq",
+      "cameraStopped": "vay' mIllogh qonwI'Daj chu'Ha' Qum Daq",
+      "ownCameraStarted": "mIllogh qonwI'lIj 'angtaH",
+      "ownCameraStopped": "mIllogh qonwI'lIj 'angtaHbe'"
+    },
+    "title": "wanI'mey",
+    "reset": "wa'DIch yIchegh",
+    "hint": "wanI' Hoch: ghuHmoHghach Mumcord Daq (ghuHmoHghach), wab mach, cha', pagh. “pat ghuHmoHghach” pagh 'ej Mumcord retlhDaq, pIj lo'wI' Daq 'e' mevlu'. ja'chuq yIleghtaHvIS pagh tlhoblu'.",
+    "headEvent": "wanI'",
+    "headWith": "ghuHmoHghach lo'",
+    "headSystem": "Mumcord Daq pa'",
+    "system": "pat ghuHmoHghach",
+    "preview": "yIQoy: {{event}}",
+    "groups": {
+      "messages": "QInmey",
+      "people": "nuvpu'",
+      "voice": "ghoghlIj",
+      "watchParty": "bej ghom",
+      "sharing": "jIH 'angghach mIllogh qonwI' je",
+      "plugins": "chelwI'mey",
+      "moderation": "Qeb"
     }
+  },
+  "notifications": {
+    "title": "ghuHmoHghachmey"
   },
   "overlay": {
     "corner": {

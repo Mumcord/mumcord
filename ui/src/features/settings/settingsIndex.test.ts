@@ -145,7 +145,9 @@ describe("settings search index", () => {
     expect(sectionOf("previewCache.after")).toBe("sharing");
     expect(sectionOf("fullImages.offer")).toBe("sharing");
     expect(sectionOf("fullImages.load")).toBe("sharing");
-    expect(sectionOf("history.clearAll")).toBe("chatNotifications");
+    expect(sectionOf("history.clearAll")).toBe("chat");
+    expect(sectionOf("events.label.cameraStarted")).toBe("notifications");
+    expect(sectionOf("sounds.volume")).toBe("notifications");
     expect(sectionOf("appearance.autostart")).toBe("general");
     expect(sectionOf("positional.switch")).toBe("audio");
     expect(sectionOf("cache.clear")).toBe("advanced");
@@ -161,7 +163,7 @@ describe("settings search index", () => {
   it("buckets results by group in the order of the side list", () => {
     const groups = groupResults(searchSettings("history", t)).map((group) => group.section);
     expect(groups).toEqual([...SECTION_IDS].filter((id) => groups.includes(id)));
-    expect(groups).toEqual(expect.arrayContaining(["chatNotifications", "privacy", "servers"]));
+    expect(groups).toEqual(expect.arrayContaining(["chat", "privacy", "servers"]));
   });
 
   it("marks matches ignoring case and accents", () => {

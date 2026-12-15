@@ -8,7 +8,6 @@
     "account": "Cuntas agus aitheantas",
     "microphone": "Micreafón",
     "audio": "Fuaim",
-    "chatNotifications": "Comhrá agus fógraí",
     "sharing": "Comhroinnt",
     "privacy": "Príobháideachas agus ceangail",
     "appearance": "Cuma",
@@ -21,14 +20,15 @@
     "plugins": "Breiseáin",
     "screenSharing": "Comhroinnt scáileáin",
     "camera": "Ceamara",
-    "recording": "Taifeadadh"
+    "recording": "Taifeadadh",
+    "chat": "Comhrá",
+    "notifications": "Fógraí"
   },
   "sectionDescriptions": {
     "general": "Tosú, teanga, nuashonruithe agus inrochtaineacht.",
     "account": "D’aitheantais agus do phróifíl.",
     "microphone": "Do mhicreafón, conas a labhraíonn tú agus conas a fhuaimníonn tú.",
     "audio": "Callairí nó cluasáin, airde fuaime agus cáilíocht gutha.",
-    "chatNotifications": "Fógraí, teachtaireachtaí príobháideacha, daoine bactha agus stair na dteachtaireachtaí.",
     "sharing": "An méid a chomhroinneann Mumcord le daoine eile agus an méid a luchtaíonn sé ó shuíomhanna eile.",
     "privacy": "An chaoi a gceanglaíonn tú le daoine eile, stair do ghníomhaíochta agus cabhrú le Mumcord a fheabhsú.",
     "appearance": "Téama, leagan amach agus liosta na gcainéal.",
@@ -39,7 +39,9 @@
     "plugins": "Ritheann breiseáin i mbosca gainimh agus ní fhaigheann siad ach an méid a cheadaíonn tú. Ní fheiceann siad d’fhuaim, do chomhaid ná do theastas riamh.",
     "screenSharing": "Cáilíocht, códác agus crua-earraí chun do scáileán a chomhroinnt. Feiceann lucht féachana i gcónaí an rud a roghnaíonn tú sula dtosaíonn tú.",
     "camera": "Do cheamara, éifeachtaí cúlra agus an chaoi a bhfeiceann tú ceamaraí daoine eile. Chun ceamara a chomhroinnt, teastaíonn freastalaí a bhfuil athsheachadán mumpeer aige.",
-    "recording": "Réamhshocruithe do thaifeadadh glaonna ar an ríomhaire seo."
+    "recording": "Réamhshocruithe do thaifeadadh glaonna ar an ríomhaire seo.",
+    "chat": "Teachtaireachtaí príobháideacha, daoine bactha, stair na dteachtaireachtaí agus léamh os ard.",
+    "notifications": "Fuaimeanna agus preabfhuinneoga do theachtaireachtaí agus do na rudaí a tharlaíonn ar do fhreastalaithe."
   },
   "breadcrumb": "Socruithe / {{section}}",
   "moreInfo": "Tuilleadh eolais: {{topic}}",
@@ -64,7 +66,8 @@
     "recording": "taifead taifeadadh glao podchraoladh sábháil fuaim comhad opus wav",
     "readAloud": "léamh os ard caint guth téacs go caint léitheoir scáileáin TTS text to speech",
     "remoteControl": "cianrialtú ordú líne rpc script Stream Deck",
-    "helpImprove": "telemetry staitisticí sonraí úsáide anailís diagnóisic tuarascálacha"
+    "helpImprove": "telemetry staitisticí sonraí úsáide anailís diagnóisic tuarascálacha",
+    "sounds": "fuaim fuaimeanna foláireamh bíp clog airde téama réamhamharc sound ping"
   },
   "search": {
     "label": "Cuardaigh socruithe",
@@ -531,52 +534,69 @@
   },
   "sounds": {
     "title": "Fuaimeanna",
-    "explanation": "Fuaimeanna gearra a sheinntear do na himeachtaí seo.",
     "theme": "Téama fuaime",
     "themeClassic": "Clasaiceach",
     "themeRich": "Saibhir",
-    "preview": "Éist",
     "previewHint": "Tá fuaimeanna níos iomláine ag Saibhir, toin ghearra shimplí ag Clasaiceach. Cloistear an réamhéisteacht fad atá tú i gcainéal gutha.",
-    "joinLeave": "Téann duine isteach i do chainéal nó imíonn sé",
-    "voiceJoin": "Téann tú isteach i gcainéal le haghaidh gutha",
-    "selfMute": "Balbhaíonn tú nó díbhalbhaíonn tú thú féin",
-    "selfDeaf": "Bodhraíonn tú nó díbhodhraíonn tú thú féin",
-    "hangUp": "Dícheanglaíonn tú ó fhreastalaí",
-    "quit": "Scoireann tú de Mumcord agus tú i gcainéal gutha",
-    "channelSwitch": "Aistríonn tú go cainéal eile agus tú i nguth",
-    "kicked": "Caitear amach thú ó fhreastalaí",
-    "banned": "Cuirtear cosc ort ó fhreastalaí",
-    "messages": "Teachtaireacht nua i gcainéal leanta nó i gcomhrá príobháideach",
-    "mention": "Fuaim nuair a luaitear thú",
-    "mentionNotify": "Cuir fógra nuair a luaitear thú",
-    "partyStarted": "Tosaíonn duine éigin Breathnú le chéile i do chainéal",
-    "partyJoined": "Téann duine éigin isteach i do Bhreathnú le chéile",
-    "partyLeft": "Fágann duine éigin do Bhreathnú le chéile",
-    "shareStarted": "Tosaíonn duine éigin comhroinnt scáileáin i do chainéal",
-    "shareStopped": "Críochnaíonn comhroinnt scáileáin i do chainéal",
-    "viewerStarted": "Tosaíonn duine éigin ag breathnú ar do chomhroinnt scáileáin",
-    "viewerStopped": "Stopann duine éigin ag breathnú ar do chomhroinnt scáileáin"
+    "builtIn": "Ionsuite",
+    "previewTheme": "Réamhamharc ar {{theme}}",
+    "volume": "Airde fhuaime na bhfógraí",
+    "volumeHint": "Airde na bhfuaimeanna seo, ar leith ó ghutháin."
   },
-  "notifications": {
-    "title": "Fógraí",
-    "explanation": "Conas a insíonn Mumcord duit faoi theachtaireachtaí nua agus faoin méid a tharlaíonn ar do chuid freastalaithe. Tá rogha ar leith ag gach cineál.",
-    "messages": "Teachtaireachtaí nua",
-    "messagesHint": "Do chainéal, cainéil a leanann tú agus comhráite príobháideacha",
-    "mode": {
+  "events": {
+    "with": {
       "off": "As",
-      "inApp": "San aip",
-      "desktop": "Córas",
-      "both": "An dá cheann"
+      "both": "An dá cheann",
+      "notification": "Fógra",
+      "sound": "Fuaim"
     },
-    "modesHint": "San aip: preabfhuinneog bheag laistigh de Mumcord agus é chun tosaigh. Córas: fógra ó do chóras oibriúcháin. An dá cheann: an preabfhuinneog agus Mumcord chun tosaigh, fógra córais ar shlí eile. Ní thaispeántar aon rud don chomhrá atá á fheiceáil agat ná le linn Ná Cuir Isteach.",
-    "activityTitle": "Fógraí gníomhaíochta",
-    "activity": {
-      "screenShare": "Tosaíonn duine éigin comhroinnt scáileáin",
-      "watchParty": "Tosaíonn duine éigin Breathnú le chéile",
+    "label": {
+      "channelJoins": "Téann duine isteach i do chainéal nó imíonn sé",
+      "voiceJoin": "Téann tú isteach i gcainéal le haghaidh gutha",
+      "channelSwitch": "Aistríonn tú go cainéal eile agus tú i nguth",
+      "selfMute": "Balbhaíonn tú nó díbhalbhaíonn tú thú féin",
+      "selfDeafen": "Bodhraíonn tú nó díbhodhraíonn tú thú féin",
+      "hangUp": "Dícheanglaíonn tú ó fhreastalaí",
+      "quit": "Scoireann tú de Mumcord agus tú i gcainéal gutha",
+      "partyStarted": "Tosaíonn duine éigin Breathnú le chéile i do chainéal",
+      "partyJoined": "Téann duine éigin isteach i do Bhreathnú le chéile",
+      "partyLeft": "Fágann duine éigin do Bhreathnú le chéile",
+      "shareStarted": "Tosaíonn duine éigin comhroinnt scáileáin i do chainéal",
+      "shareStopped": "Críochnaíonn comhroinnt scáileáin i do chainéal",
+      "viewerStarted": "Tosaíonn duine éigin ag breathnú ar do chomhroinnt scáileáin",
+      "viewerStopped": "Stopann duine éigin ag breathnú ar do chomhroinnt scáileáin",
+      "kicked": "Caitear amach thú ó fhreastalaí",
+      "banned": "Cuirtear cosc ort ó fhreastalaí",
       "pluginActivity": "Tosaíonn duine éigin gníomhaíocht breiseáin",
       "pluginEvent": "Imeachtaí breiseán",
-      "joins": "Ceanglaíonn, fágann nó athraíonn duine éigin cainéal"
+      "message": "Teachtaireacht nua i do chainéal, i gcainéal a leanann tú nó i gcomhrá príobháideach",
+      "mention": "Luann duine éigin thú",
+      "serverPresence": "Ceanglaíonn duine éigin leis an bhfreastalaí, fágann sé nó athraíonn cainéal",
+      "cameraStarted": "Casann duine éigin a cheamara air i do chainéal",
+      "cameraStopped": "Múchann duine éigin a cheamara i do chainéal",
+      "ownCameraStarted": "Tosaíonn tú ag comhroinnt do cheamara",
+      "ownCameraStopped": "Stopann tú de do cheamara a chomhroinnt"
+    },
+    "title": "Imeachtaí",
+    "reset": "Athshocraigh go réamhshocruithe",
+    "hint": "I gcás gach imeachta: preabfhuinneog laistigh de Mumcord (Fógra), fuaim ghearr, an dá cheann nó rud ar bith. Taispeánann “Fógra córais” é freisin ó do chóras oibriúcháin nuair a bhíonn Mumcord sa chúlra. Ní thaispeántar rud ar bith don chomhrá atá á bhreathnú agat.",
+    "headEvent": "Imeacht",
+    "headWith": "Cuir in iúl trí",
+    "headSystem": "Lasmuigh de Mumcord",
+    "system": "Fógra córais",
+    "preview": "Réamhamharc: {{event}}",
+    "groups": {
+      "messages": "Teachtaireachtaí",
+      "people": "Daoine",
+      "voice": "Do ghuth",
+      "watchParty": "Breathnú le chéile",
+      "sharing": "Comhroinnt scáileáin agus ceamara",
+      "plugins": "Breiseáin",
+      "moderation": "Modhnóireacht"
     }
+  },
+  "notifications": {
+    "title": "Fógraí"
   },
   "overlay": {
     "corner": {

@@ -8,7 +8,6 @@
     "account": "Account & Identity",
     "microphone": "Microphone",
     "audio": "Audio",
-    "chatNotifications": "Chat & Notifications",
     "sharing": "Sharing",
     "privacy": "Privacy & Connections",
     "appearance": "Appearance",
@@ -21,14 +20,15 @@
     "plugins": "Plugins",
     "screenSharing": "Screen sharing",
     "camera": "Camera",
-    "recording": "Recording"
+    "recording": "Recording",
+    "chat": "Chat",
+    "notifications": "Notifications"
   },
   "sectionDescriptions": {
     "general": "Startup, language, updates and accessibility.",
     "account": "Your identities and profile.",
     "microphone": "Your microphone, how you talk and how you sound.",
     "audio": "Speakers or headphones, volume and voice quality.",
-    "chatNotifications": "Notifications, private messages, blocked people and message history.",
     "sharing": "What Mumcord shares with other people and what it loads from other sites.",
     "privacy": "How you connect to other people, your activity history and helping improve Mumcord.",
     "appearance": "Theme, layout and the channel list.",
@@ -39,7 +39,9 @@
     "plugins": "Plugins run in a sandbox and only get what you allow. They never see your audio, files or certificate.",
     "screenSharing": "Quality, codec and hardware for sharing your screen. Viewers always see what you pick before you start.",
     "camera": "Your camera, background effects and how you see other people's cameras. Camera sharing needs a server with a mumpeer relay.",
-    "recording": "Defaults for recording calls on this computer."
+    "recording": "Defaults for recording calls on this computer.",
+    "chat": "Private messages, blocked people, message history and read aloud.",
+    "notifications": "Sounds and pop-ups for messages and what happens on your servers."
   },
   "breadcrumb": "Settings / {{section}}",
   "moreInfo": "More information: {{topic}}",
@@ -64,7 +66,8 @@
     "recording": "record recording call podcast save audio file opus wav",
     "readAloud": "read aloud speech text to speech TTS voice screen reader",
     "remoteControl": "remote control command line rpc script Stream Deck",
-    "helpImprove": "telemetry statistics usage data analytics diagnostics reports"
+    "helpImprove": "telemetry statistics usage data analytics diagnostics reports",
+    "sounds": "sound sounds ping beep chime volume theme preview"
   },
   "search": {
     "label": "Search settings",
@@ -516,52 +519,69 @@
   },
   "sounds": {
     "title": "Sounds",
-    "explanation": "Short sounds that play for these events.",
     "theme": "Sound theme",
     "themeClassic": "Classic",
     "themeRich": "Rich",
-    "preview": "Preview",
     "previewHint": "Rich has fuller sounds, Classic short, simple tones. The preview is audible while you are in a voice channel.",
-    "joinLeave": "Someone joins or leaves your channel",
-    "voiceJoin": "You join a channel for voice",
-    "selfMute": "You mute or unmute yourself",
-    "selfDeaf": "You deafen or undeafen yourself",
-    "hangUp": "You disconnect from a server",
-    "quit": "You quit Mumcord while in a voice channel",
-    "channelSwitch": "You switch to another channel while in voice",
-    "kicked": "You are kicked from a server",
-    "banned": "You are banned from a server",
-    "messages": "New message in a followed channel or private chat",
-    "mention": "Sound when mentioned",
-    "mentionNotify": "Notify when mentioned",
-    "partyStarted": "Someone starts a watch party in your channel",
-    "partyJoined": "Someone joins your watch party",
-    "partyLeft": "Someone leaves your watch party",
-    "shareStarted": "Someone starts a screen share in your channel",
-    "shareStopped": "A screen share in your channel ends",
-    "viewerStarted": "Someone starts watching your screen share",
-    "viewerStopped": "Someone stops watching your screen share"
+    "builtIn": "Built in",
+    "previewTheme": "Preview {{theme}}",
+    "volume": "Notification volume",
+    "volumeHint": "Loudness of these sounds, separate from voices."
   },
-  "notifications": {
-    "title": "Notifications",
-    "explanation": "How Mumcord tells you about new messages and what happens on your servers. Each kind has its own choice.",
-    "messages": "New messages",
-    "messagesHint": "Your channel, followed channels and private chats",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Off",
-      "inApp": "In-app",
-      "desktop": "System",
-      "both": "Both"
+      "both": "Both",
+      "notification": "Notification",
+      "sound": "Sound"
     },
-    "modesHint": "In-app: a small pop-up inside Mumcord while it is in front. System: a notification from your operating system. Both: the pop-up while Mumcord is in front, otherwise a system notification. Nothing shows for the chat you are looking at or during Do Not Disturb.",
-    "activityTitle": "Activity notifications",
-    "activity": {
-      "screenShare": "Someone starts a screen share",
-      "watchParty": "Someone starts a watch party",
+    "label": {
+      "channelJoins": "Someone joins or leaves your channel",
+      "voiceJoin": "You join a channel for voice",
+      "channelSwitch": "You switch to another channel while in voice",
+      "selfMute": "You mute or unmute yourself",
+      "selfDeafen": "You deafen or undeafen yourself",
+      "hangUp": "You disconnect from a server",
+      "quit": "You quit Mumcord while in a voice channel",
+      "partyStarted": "Someone starts a watch party in your channel",
+      "partyJoined": "Someone joins your watch party",
+      "partyLeft": "Someone leaves your watch party",
+      "shareStarted": "Someone starts a screen share in your channel",
+      "shareStopped": "A screen share in your channel ends",
+      "viewerStarted": "Someone starts watching your screen share",
+      "viewerStopped": "Someone stops watching your screen share",
+      "kicked": "You are kicked from a server",
+      "banned": "You are banned from a server",
       "pluginActivity": "Someone starts a plugin activity",
       "pluginEvent": "Plugin events",
-      "joins": "Someone connects, leaves or moves channel"
+      "message": "New message in your channel, a followed channel or a private chat",
+      "mention": "Someone mentions you",
+      "serverPresence": "Someone connects to or leaves the server, or moves channel",
+      "cameraStarted": "Someone turns on their camera in your channel",
+      "cameraStopped": "Someone turns off their camera in your channel",
+      "ownCameraStarted": "You start sharing your camera",
+      "ownCameraStopped": "You stop sharing your camera"
+    },
+    "title": "Events",
+    "reset": "Reset to defaults",
+    "hint": "For each event: a pop-up inside Mumcord (Notification), a short sound, both or nothing. “System notification” also shows it from your operating system while Mumcord is in the background. Nothing shows for the chat you are looking at.",
+    "headEvent": "Event",
+    "headWith": "Notify with",
+    "headSystem": "Outside Mumcord",
+    "system": "System notification",
+    "preview": "Preview: {{event}}",
+    "groups": {
+      "messages": "Messages",
+      "people": "People",
+      "voice": "Your voice",
+      "watchParty": "Watch party",
+      "sharing": "Screen & camera sharing",
+      "plugins": "Plugins",
+      "moderation": "Moderation"
     }
+  },
+  "notifications": {
+    "title": "Notifications"
   },
   "overlay": {
     "corner": {

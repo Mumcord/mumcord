@@ -8,7 +8,6 @@
     "account": "Hesap ve kimlik",
     "microphone": "Mikrofon",
     "audio": "Ses",
-    "chatNotifications": "Sohbet ve bildirimler",
     "sharing": "Paylaşım",
     "privacy": "Gizlilik ve bağlantılar",
     "appearance": "Görünüm",
@@ -21,14 +20,15 @@
     "plugins": "Eklentiler",
     "screenSharing": "Ekran paylaşımı",
     "camera": "Kamera",
-    "recording": "Kayıt"
+    "recording": "Kayıt",
+    "chat": "Sohbet",
+    "notifications": "Bildirimler"
   },
   "sectionDescriptions": {
     "general": "Başlangıç, dil, güncellemeler ve erişilebilirlik.",
     "account": "Kimliklerin ve profilin.",
     "microphone": "Mikrofonun, nasıl konuştuğun ve sesinin nasıl duyulduğu.",
     "audio": "Hoparlör veya kulaklık, ses düzeyi ve ses kalitesi.",
-    "chatNotifications": "Bildirimler, özel mesajlar, engellenen kişiler ve mesaj geçmişi.",
     "sharing": "Mumcord'un başkalarıyla neleri paylaştığı ve başka sitelerden neleri yüklediği.",
     "privacy": "Diğer kişilere nasıl bağlandığın, etkinlik geçmişin ve Mumcord'un geliştirilmesine yardımın.",
     "appearance": "Tema, düzen ve kanal listesi.",
@@ -39,7 +39,9 @@
     "plugins": "Eklentiler korumalı alanda çalışır ve yalnızca izin verdiğin şeyleri alır. Sesini, dosyalarını veya sertifikanı asla görmezler.",
     "screenSharing": "Ekranını paylaşmak için kalite, kodek ve donanım. İzleyiciler, başlamadan önce seçtiğin şeyi her zaman görür.",
     "camera": "Kameran, arka plan efektleri ve diğer kişilerin kameralarını nasıl gördüğün. Kamera paylaşımı için mumpeer aktarıcısı olan bir sunucu gerekiyor.",
-    "recording": "Bu bilgisayarda görüşme kaydı için varsayılanlar."
+    "recording": "Bu bilgisayarda görüşme kaydı için varsayılanlar.",
+    "chat": "Özel mesajlar, engellenen kişiler, mesaj geçmişi ve sesli okuma.",
+    "notifications": "Mesajlar ve sunucularında olup bitenler için sesler ve açılır pencereler."
   },
   "breadcrumb": "Ayarlar / {{section}}",
   "moreInfo": "Daha fazla bilgi: {{topic}}",
@@ -64,7 +66,8 @@
     "recording": "kaydet kayıt görüşme podcast ses dosyası opus wav",
     "readAloud": "sesli oku konuşma metinden konuşmaya TTS ses ekran okuyucu",
     "remoteControl": "uzaktan kumanda komut satırı rpc betik Stream Deck",
-    "helpImprove": "telemetri istatistik kullanım verileri analiz tanılama raporlar"
+    "helpImprove": "telemetri istatistik kullanım verileri analiz tanılama raporlar",
+    "sounds": "ses sesler uyarı bip zil ses düzeyi tema önizleme sound ping"
   },
   "search": {
     "label": "Ayarlarda ara",
@@ -516,52 +519,69 @@
   },
   "sounds": {
     "title": "Sesler",
-    "explanation": "Bu olaylarda çalan kısa sesler.",
     "theme": "Ses teması",
     "themeClassic": "Klasik",
     "themeRich": "Zengin",
-    "preview": "Önizleme",
     "previewHint": "Zengin daha dolgun sesler, Klasik kısa ve basit tonlar içerir. Önizleme, bir ses kanalındayken duyulur.",
-    "joinLeave": "Biri kanalına katılıyor veya ayrılıyor",
-    "voiceJoin": "Sesli olarak bir kanala katılıyorsun",
-    "selfMute": "Kendini susturuyor veya sesini açıyorsun",
-    "selfDeaf": "Kendini sağırlaştırıyor veya sağırlaştırmayı kaldırıyorsun",
-    "hangUp": "Bir sunucuyla bağlantıyı kesiyorsun",
-    "quit": "Bir ses kanalındayken Mumcord'dan çıkıyorsun",
-    "channelSwitch": "Sesteyken başka bir kanala geçiyorsun",
-    "kicked": "Bir sunucudan atılıyorsun",
-    "banned": "Bir sunucudan yasaklanıyorsun",
-    "messages": "Takip edilen bir kanalda veya özel sohbette yeni mesaj",
-    "mention": "Senden bahsedildiğinde ses",
-    "mentionNotify": "Senden bahsedildiğinde bildir",
-    "partyStarted": "Biri kanalında birlikte izleme başlatıyor",
-    "partyJoined": "Biri birlikte izlemene katılıyor",
-    "partyLeft": "Biri birlikte izlemenden ayrılıyor",
-    "shareStarted": "Biri kanalında ekran paylaşımı başlatıyor",
-    "shareStopped": "Kanalındaki bir ekran paylaşımı bitiyor",
-    "viewerStarted": "Biri ekran paylaşımını izlemeye başlıyor",
-    "viewerStopped": "Biri ekran paylaşımını izlemeyi bırakıyor"
+    "builtIn": "Yerleşik",
+    "previewTheme": "{{theme}} önizle",
+    "volume": "Bildirim ses düzeyi",
+    "volumeHint": "Bu seslerin yüksekliği, seslerden bağımsız."
   },
-  "notifications": {
-    "title": "Bildirimler",
-    "explanation": "Mumcord'un sana yeni mesajları ve sunucularında olanları nasıl bildireceği. Her türün kendi seçimi var.",
-    "messages": "Yeni mesajlar",
-    "messagesHint": "Kanalın, takip edilen kanallar ve özel sohbetler",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Kapalı",
-      "inApp": "Uygulama içi",
-      "desktop": "Sistem",
-      "both": "İkisi de"
+      "both": "İkisi de",
+      "notification": "Bildirim",
+      "sound": "Ses"
     },
-    "modesHint": "Uygulama içi: Mumcord öndeyken içinde küçük bir açılır pencere. Sistem: işletim sisteminden bir bildirim. İkisi de: Mumcord öndeyken açılır pencere, değilse sistem bildirimi. Baktığın sohbet için ve Rahatsız etme açıkken hiçbir şey gösterilmez.",
-    "activityTitle": "Etkinlik bildirimleri",
-    "activity": {
-      "screenShare": "Biri ekran paylaşımı başlatıyor",
-      "watchParty": "Biri birlikte izleme başlatıyor",
+    "label": {
+      "channelJoins": "Biri kanalına katılıyor veya ayrılıyor",
+      "voiceJoin": "Sesli olarak bir kanala katılıyorsun",
+      "channelSwitch": "Sesteyken başka bir kanala geçiyorsun",
+      "selfMute": "Kendini susturuyor veya sesini açıyorsun",
+      "selfDeafen": "Kendini sağırlaştırıyor veya sağırlaştırmayı kaldırıyorsun",
+      "hangUp": "Bir sunucuyla bağlantıyı kesiyorsun",
+      "quit": "Bir ses kanalındayken Mumcord'dan çıkıyorsun",
+      "partyStarted": "Biri kanalında birlikte izleme başlatıyor",
+      "partyJoined": "Biri birlikte izlemene katılıyor",
+      "partyLeft": "Biri birlikte izlemenden ayrılıyor",
+      "shareStarted": "Biri kanalında ekran paylaşımı başlatıyor",
+      "shareStopped": "Kanalındaki bir ekran paylaşımı bitiyor",
+      "viewerStarted": "Biri ekran paylaşımını izlemeye başlıyor",
+      "viewerStopped": "Biri ekran paylaşımını izlemeyi bırakıyor",
+      "kicked": "Bir sunucudan atılıyorsun",
+      "banned": "Bir sunucudan yasaklanıyorsun",
       "pluginActivity": "Biri bir eklenti etkinliği başlatıyor",
       "pluginEvent": "Eklenti olayları",
-      "joins": "Biri bağlanıyor, ayrılıyor veya kanal değiştiriyor"
+      "message": "Kanalında, takip ettiğin bir kanalda veya özel sohbette yeni mesaj",
+      "mention": "Biri senden bahsediyor",
+      "serverPresence": "Biri sunucuya bağlanıyor, ayrılıyor veya kanal değiştiriyor",
+      "cameraStarted": "Biri kanalında kamerasını açıyor",
+      "cameraStopped": "Biri kanalında kamerasını kapatıyor",
+      "ownCameraStarted": "Kameranı paylaşmaya başlıyorsun",
+      "ownCameraStopped": "Kameranı paylaşmayı bırakıyorsun"
+    },
+    "title": "Olaylar",
+    "reset": "Varsayılanlara sıfırla",
+    "hint": "Her olay için: Mumcord içinde bir açılır pencere (Bildirim), kısa bir ses, ikisi birden ya da hiçbiri. “Sistem bildirimi”, Mumcord arka plandayken olayı işletim sisteminden de gösterir. Baktığın sohbet için hiçbir şey gösterilmez.",
+    "headEvent": "Olay",
+    "headWith": "Bildirim yöntemi",
+    "headSystem": "Mumcord dışında",
+    "system": "Sistem bildirimi",
+    "preview": "Önizleme: {{event}}",
+    "groups": {
+      "messages": "Mesajlar",
+      "people": "Kişiler",
+      "voice": "Sesin",
+      "watchParty": "Birlikte izleme",
+      "sharing": "Ekran ve kamera paylaşımı",
+      "plugins": "Eklentiler",
+      "moderation": "Moderasyon"
     }
+  },
+  "notifications": {
+    "title": "Bildirimler"
   },
   "overlay": {
     "corner": {

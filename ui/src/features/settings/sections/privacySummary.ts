@@ -34,7 +34,7 @@ export function summaryLines(settings: Settings, t: TFunction<"settings">): Summ
           : "privacySummary.telemetryOff";
   return [
     {
-      target: { section: "chatNotifications", group: "privateMessages.title" },
+      target: { section: "chat", group: "privateMessages.title" },
       text: t("privacySummary.messages", {
         rule: t(`privateMessages.${settings.privateMessages.rule}`),
       }),

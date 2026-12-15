@@ -8,7 +8,6 @@
     "account": "Konto och identitet",
     "microphone": "Mikrofon",
     "audio": "Ljud",
-    "chatNotifications": "Chatt och aviseringar",
     "sharing": "Delning",
     "privacy": "Integritet och anslutningar",
     "appearance": "Utseende",
@@ -21,14 +20,15 @@
     "plugins": "Tillägg",
     "screenSharing": "Skärmdelning",
     "camera": "Kamera",
-    "recording": "Inspelning"
+    "recording": "Inspelning",
+    "chat": "Chatt",
+    "notifications": "Aviseringar"
   },
   "sectionDescriptions": {
     "general": "Start, språk, uppdateringar och tillgänglighet.",
     "account": "Dina identiteter och din profil.",
     "microphone": "Din mikrofon, hur du pratar och hur du låter.",
     "audio": "Högtalare eller hörlurar, volym och röstkvalitet.",
-    "chatNotifications": "Aviseringar, privata meddelanden, blockerade personer och meddelandehistorik.",
     "sharing": "Vad Mumcord delar med andra och vad det läser in från andra webbplatser.",
     "privacy": "Hur du ansluter till andra, din aktivitetshistorik och hjälp att förbättra Mumcord.",
     "appearance": "Tema, layout och kanallistan.",
@@ -39,7 +39,9 @@
     "plugins": "Tillägg körs i en sandlåda och får bara det du tillåter. De ser aldrig ditt ljud, dina filer eller ditt certifikat.",
     "screenSharing": "Kvalitet, kodek och hårdvara för att dela din skärm. Tittarna ser alltid det du väljer innan du börjar.",
     "camera": "Din kamera, bakgrundseffekter och hur du ser andras kameror. Kameradelning kräver en server med mumpeer-relä.",
-    "recording": "Standardvärden för inspelning av samtal på den här datorn."
+    "recording": "Standardvärden för inspelning av samtal på den här datorn.",
+    "chat": "Privata meddelanden, blockerade personer, meddelandehistorik och uppläsning.",
+    "notifications": "Ljud och popup-fönster för meddelanden och det som händer på dina servrar."
   },
   "breadcrumb": "Inställningar / {{section}}",
   "moreInfo": "Mer information: {{topic}}",
@@ -64,7 +66,8 @@
     "recording": "spela in inspelning samtal podcast spara ljud fil opus wav",
     "readAloud": "uppläsning tal röst text till tal skärmläsare TTS text to speech",
     "remoteControl": "fjärrstyrning fjärrkontroll kommandorad rpc skript Stream Deck",
-    "helpImprove": "telemetri statistik användningsdata analys diagnostik rapporter"
+    "helpImprove": "telemetri statistik användningsdata analys diagnostik rapporter",
+    "sounds": "ljud ljuden avisering pip signal volym tema förhandsvisning sound ping"
   },
   "search": {
     "label": "Sök i inställningar",
@@ -516,52 +519,69 @@
   },
   "sounds": {
     "title": "Ljud",
-    "explanation": "Korta ljud som spelas vid dessa händelser.",
     "theme": "Ljudtema",
     "themeClassic": "Klassiskt",
     "themeRich": "Fylligt",
-    "preview": "Provlyssna",
     "previewHint": "Fylligt har fylligare ljud, Klassiskt korta, enkla toner. Provlyssningen hörs medan du är i en röstkanal.",
-    "joinLeave": "Någon går med i eller lämnar din kanal",
-    "voiceJoin": "Du går med i en kanal för röst",
-    "selfMute": "Du stänger av eller slår på din mikrofon",
-    "selfDeaf": "Du stänger av eller slår på ljudet",
-    "hangUp": "Du kopplar från en server",
-    "quit": "Du avslutar Mumcord medan du är i en röstkanal",
-    "channelSwitch": "Du byter till en annan kanal medan du är i röst",
-    "kicked": "Du blir utsparkad från en server",
-    "banned": "Du blir bannlyst från en server",
-    "messages": "Nytt meddelande i en följd kanal eller privat chatt",
-    "mention": "Ljud när du nämns",
-    "mentionNotify": "Avisera när du nämns",
-    "partyStarted": "Någon startar ett watch party i din kanal",
-    "partyJoined": "Någon går med i ditt watch party",
-    "partyLeft": "Någon lämnar ditt watch party",
-    "shareStarted": "Någon börjar dela skärm i din kanal",
-    "shareStopped": "En skärmdelning i din kanal avslutas",
-    "viewerStarted": "Någon börjar titta på din skärmdelning",
-    "viewerStopped": "Någon slutar titta på din skärmdelning"
+    "builtIn": "Inbyggt",
+    "previewTheme": "Förhandslyssna på {{theme}}",
+    "volume": "Volym för aviseringar",
+    "volumeHint": "Hur högt de här ljuden låter, separat från röster."
   },
-  "notifications": {
-    "title": "Aviseringar",
-    "explanation": "Hur Mumcord meddelar dig om nya meddelanden och vad som händer på dina servrar. Varje sort har sitt eget val.",
-    "messages": "Nya meddelanden",
-    "messagesHint": "Din kanal, följda kanaler och privata chattar",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Av",
-      "inApp": "I appen",
-      "desktop": "System",
-      "both": "Båda"
+      "both": "Båda",
+      "notification": "Avisering",
+      "sound": "Ljud"
     },
-    "modesHint": "I appen: en liten popup-ruta i Mumcord när det är i förgrunden. System: en avisering från ditt operativsystem. Båda: popup-rutan när Mumcord är i förgrunden, annars en systemavisering. Inget visas för chatten du tittar på eller under Stör ej.",
-    "activityTitle": "Aktivitetsaviseringar",
-    "activity": {
-      "screenShare": "Någon startar en skärmdelning",
-      "watchParty": "Någon startar ett watch party",
+    "label": {
+      "channelJoins": "Någon går med i eller lämnar din kanal",
+      "voiceJoin": "Du går med i en kanal för röst",
+      "channelSwitch": "Du byter till en annan kanal medan du är i röst",
+      "selfMute": "Du stänger av eller slår på din mikrofon",
+      "selfDeafen": "Du stänger av eller slår på ljudet",
+      "hangUp": "Du kopplar från en server",
+      "quit": "Du avslutar Mumcord medan du är i en röstkanal",
+      "partyStarted": "Någon startar ett watch party i din kanal",
+      "partyJoined": "Någon går med i ditt watch party",
+      "partyLeft": "Någon lämnar ditt watch party",
+      "shareStarted": "Någon börjar dela skärm i din kanal",
+      "shareStopped": "En skärmdelning i din kanal avslutas",
+      "viewerStarted": "Någon börjar titta på din skärmdelning",
+      "viewerStopped": "Någon slutar titta på din skärmdelning",
+      "kicked": "Du blir utsparkad från en server",
+      "banned": "Du blir bannlyst från en server",
       "pluginActivity": "Någon startar en tilläggsaktivitet",
       "pluginEvent": "Tilläggshändelser",
-      "joins": "Någon ansluter, lämnar eller byter kanal"
+      "message": "Nytt meddelande i din kanal, en följd kanal eller en privat chatt",
+      "mention": "Någon nämner dig",
+      "serverPresence": "Någon ansluter till servern, lämnar den eller byter kanal",
+      "cameraStarted": "Någon slår på sin kamera i din kanal",
+      "cameraStopped": "Någon stänger av sin kamera i din kanal",
+      "ownCameraStarted": "Du börjar dela din kamera",
+      "ownCameraStopped": "Du slutar dela din kamera"
+    },
+    "title": "Händelser",
+    "reset": "Återställ till standard",
+    "hint": "För varje händelse: ett popup-fönster i Mumcord (Avisering), ett kort ljud, båda eller inget. ”Systemavisering” visar den även från ditt operativsystem medan Mumcord är i bakgrunden. Inget visas för chatten du tittar på.",
+    "headEvent": "Händelse",
+    "headWith": "Avisera med",
+    "headSystem": "Utanför Mumcord",
+    "system": "Systemavisering",
+    "preview": "Förhandsvisning: {{event}}",
+    "groups": {
+      "messages": "Meddelanden",
+      "people": "Personer",
+      "voice": "Din röst",
+      "watchParty": "Watch party",
+      "sharing": "Delning av skärm och kamera",
+      "plugins": "Tillägg",
+      "moderation": "Moderering"
     }
+  },
+  "notifications": {
+    "title": "Aviseringar"
   },
   "overlay": {
     "corner": {

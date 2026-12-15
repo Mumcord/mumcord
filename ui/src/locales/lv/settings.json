@@ -8,7 +8,6 @@
     "account": "Konts un identitāte",
     "microphone": "Mikrofons",
     "audio": "Audio",
-    "chatNotifications": "Tērzēšana un paziņojumi",
     "sharing": "Kopīgošana",
     "privacy": "Privātums un savienojumi",
     "appearance": "Izskats",
@@ -21,14 +20,15 @@
     "plugins": "Spraudņi",
     "screenSharing": "Ekrāna kopīgošana",
     "camera": "Kamera",
-    "recording": "Ierakstīšana"
+    "recording": "Ierakstīšana",
+    "chat": "Tērzēšana",
+    "notifications": "Paziņojumi"
   },
   "sectionDescriptions": {
     "general": "Palaišana, valoda, atjauninājumi un pieejamība.",
     "account": "Tavas identitātes un profils.",
     "microphone": "Jūsu mikrofons, kā jūs runājat un kā skanat.",
     "audio": "Skaļruņi vai austiņas, skaļums un balss kvalitāte.",
-    "chatNotifications": "Paziņojumi, privātās ziņas, bloķētie cilvēki un ziņu vēsture.",
     "sharing": "Ko Mumcord kopīgo ar citiem un ko tas ielādē no citām vietnēm.",
     "privacy": "Kā tu savienojies ar citiem, tava aktivitāšu vēsture un palīdzība Mumcord uzlabošanā.",
     "appearance": "Motīvs, izkārtojums un kanālu saraksts.",
@@ -39,7 +39,9 @@
     "plugins": "Spraudņi darbojas izolētā vidē un saņem tikai to, ko tu atļauj. Tie nekad neredz tavu audio, failus vai sertifikātu.",
     "screenSharing": "Ekrāna kopīgošanas kvalitāte, kodeks un aparatūra. Skatītāji vienmēr redz to, ko izvēlies pirms sākšanas.",
     "camera": "Tava kamera, fona efekti un tas, kā tu redzi citu kameras. Kameras kopīgošanai nepieciešams serveris ar mumpeer releju.",
-    "recording": "Noklusējumi zvanu ierakstīšanai šajā datorā."
+    "recording": "Noklusējumi zvanu ierakstīšanai šajā datorā.",
+    "chat": "Privātās ziņas, bloķētie cilvēki, ziņu vēsture un lasīšana skaļi.",
+    "notifications": "Skaņas un uznirstošie logi ziņām un tam, kas notiek tavos serveros."
   },
   "breadcrumb": "Iestatījumi / {{section}}",
   "moreInfo": "Papildinformācija: {{topic}}",
@@ -64,7 +66,8 @@
     "recording": "ierakstīt ierakstīšana zvans aplāde podkāsts saglabāt audio fails opus wav",
     "readAloud": "lasīšana skaļi runa balss teksta pārvēršana runā ekrāna lasītājs TTS text to speech",
     "remoteControl": "tālvadība komandrinda rpc skripts Stream Deck",
-    "helpImprove": "telemetrija statistika lietošanas dati analītika diagnostika pārskati"
+    "helpImprove": "telemetrija statistika lietošanas dati analītika diagnostika pārskati",
+    "sounds": "skaņa skaņas brīdinājums pīkstiens zvans skaļums motīvs priekšskatījums sound ping"
   },
   "search": {
     "label": "Meklēt iestatījumos",
@@ -521,52 +524,69 @@
   },
   "sounds": {
     "title": "Skaņas",
-    "explanation": "Īsas skaņas, kas tiek atskaņotas šiem notikumiem.",
     "theme": "Skaņu motīvs",
     "themeClassic": "Klasiskais",
     "themeRich": "Bagātīgais",
-    "preview": "Noklausīties",
     "previewHint": "Bagātīgajam motīvam ir pilnīgākas skaņas, Klasiskajam – īsi, vienkārši toņi. Priekšskatījums ir dzirdams, kamēr esi balss kanālā.",
-    "joinLeave": "Kāds pievienojas tavam kanālam vai to pamet",
-    "voiceJoin": "Tu pievienojies kanāla balss sarunai",
-    "selfMute": "Tu apklusini sevi vai atceļ apklusināšanu",
-    "selfDeaf": "Tu izslēdz vai ieslēdz skaņu",
-    "hangUp": "Tu atvienojies no servera",
-    "quit": "Tu aizver Mumcord, atrodoties balss kanālā",
-    "channelSwitch": "Tu pārej uz citu kanālu, atrodoties balss kanālā",
-    "kicked": "Tevi izmet no servera",
-    "banned": "Tev liegta piekļuve serverim",
-    "messages": "Jauna ziņa kanālā, kuram seko, vai privātā tērzēšanā",
-    "mention": "Skaņa, kad tevi piemin",
-    "mentionNotify": "Paziņot, kad tevi piemin",
-    "partyStarted": "Kāds sāk kopīgu skatīšanos tavā kanālā",
-    "partyJoined": "Kāds pievienojas tavai kopīgajai skatīšanai",
-    "partyLeft": "Kāds pamet tavu kopīgo skatīšanos",
-    "shareStarted": "Kāds sāk ekrāna kopīgošanu tavā kanālā",
-    "shareStopped": "Ekrāna kopīgošana tavā kanālā beidzas",
-    "viewerStarted": "Kāds sāk skatīties tavu ekrāna kopīgošanu",
-    "viewerStopped": "Kāds beidz skatīties tavu ekrāna kopīgošanu"
+    "builtIn": "Iebūvēts",
+    "previewTheme": "Noklausīties: {{theme}}",
+    "volume": "Paziņojumu skaļums",
+    "volumeHint": "Šo skaņu skaļums, atsevišķi no balsīm."
   },
-  "notifications": {
-    "title": "Paziņojumi",
-    "explanation": "Kā Mumcord tev paziņo par jaunām ziņām un notikumiem tavos serveros. Katram veidam ir sava izvēle.",
-    "messages": "Jaunas ziņas",
-    "messagesHint": "Tavs kanāls, kanāli, kuriem seko, un privātās tērzēšanas",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Izslēgts",
-      "inApp": "Lietotnē",
-      "desktop": "Sistēma",
-      "both": "Abi"
+      "both": "Abi",
+      "notification": "Paziņojums",
+      "sound": "Skaņa"
     },
-    "modesHint": "Lietotnē: neliels uznirstošs logs Mumcord iekšienē, kamēr tas ir priekšplānā. Sistēma: tavas operētājsistēmas paziņojums. Abi: uznirstošais logs, kamēr Mumcord ir priekšplānā, citādi sistēmas paziņojums. Tērzēšanai, kuru pašlaik skaties, vai režīmā „Netraucēt” nekas netiek rādīts.",
-    "activityTitle": "Aktivitāšu paziņojumi",
-    "activity": {
-      "screenShare": "Kāds sāk ekrāna kopīgošanu",
-      "watchParty": "Kāds sāk kopīgu skatīšanos",
+    "label": {
+      "channelJoins": "Kāds pievienojas tavam kanālam vai to pamet",
+      "voiceJoin": "Tu pievienojies kanāla balss sarunai",
+      "channelSwitch": "Tu pārej uz citu kanālu, atrodoties balss kanālā",
+      "selfMute": "Tu apklusini sevi vai atceļ apklusināšanu",
+      "selfDeafen": "Tu izslēdz vai ieslēdz skaņu",
+      "hangUp": "Tu atvienojies no servera",
+      "quit": "Tu aizver Mumcord, atrodoties balss kanālā",
+      "partyStarted": "Kāds sāk kopīgu skatīšanos tavā kanālā",
+      "partyJoined": "Kāds pievienojas tavai kopīgajai skatīšanai",
+      "partyLeft": "Kāds pamet tavu kopīgo skatīšanos",
+      "shareStarted": "Kāds sāk ekrāna kopīgošanu tavā kanālā",
+      "shareStopped": "Ekrāna kopīgošana tavā kanālā beidzas",
+      "viewerStarted": "Kāds sāk skatīties tavu ekrāna kopīgošanu",
+      "viewerStopped": "Kāds beidz skatīties tavu ekrāna kopīgošanu",
+      "kicked": "Tevi izmet no servera",
+      "banned": "Tev liegta piekļuve serverim",
       "pluginActivity": "Kāds sāk spraudņa aktivitāti",
       "pluginEvent": "Spraudņu notikumi",
-      "joins": "Kāds savienojas, aiziet vai maina kanālu"
+      "message": "Jauna ziņa tavā kanālā, sekotā kanālā vai privātā tērzēšanā",
+      "mention": "Kāds tevi piemin",
+      "serverPresence": "Kāds savienojas ar serveri, aiziet no tā vai maina kanālu",
+      "cameraStarted": "Kāds ieslēdz kameru tavā kanālā",
+      "cameraStopped": "Kāds izslēdz kameru tavā kanālā",
+      "ownCameraStarted": "Tu sāc kopīgot savu kameru",
+      "ownCameraStopped": "Tu beidz kopīgot savu kameru"
+    },
+    "title": "Notikumi",
+    "reset": "Atjaunot noklusējumus",
+    "hint": "Katram notikumam: uznirstošs logs Mumcord iekšienē (Paziņojums), īsa skaņa, abi vai nekas. „Sistēmas paziņojums“ to parāda arī no tavas operētājsistēmas, kamēr Mumcord darbojas fonā. Tērzēšanai, kuru skaties, nekas netiek rādīts.",
+    "headEvent": "Notikums",
+    "headWith": "Paziņot ar",
+    "headSystem": "Ārpus Mumcord",
+    "system": "Sistēmas paziņojums",
+    "preview": "Priekšskatījums: {{event}}",
+    "groups": {
+      "messages": "Ziņas",
+      "people": "Cilvēki",
+      "voice": "Tava balss",
+      "watchParty": "Kopīga skatīšanās",
+      "sharing": "Ekrāna un kameras kopīgošana",
+      "plugins": "Spraudņi",
+      "moderation": "Moderēšana"
     }
+  },
+  "notifications": {
+    "title": "Paziņojumi"
   },
   "overlay": {
     "corner": {

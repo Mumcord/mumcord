@@ -113,7 +113,8 @@ const GROUPS = [
   "Screen sharing",
   "Camera",
   "Recording",
-  "Chat & Notifications",
+  "Chat",
+  "Notifications",
   "Sharing",
   "Privacy & Connections",
   "Plugins",
@@ -300,149 +301,125 @@ describe("SettingsScreen", () => {
     });
   });
 
-  it("toggles notification sounds", async () => {
-    const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Audio");
-    const toggle = screen.getByRole("switch", { name: "You mute or unmute yourself" });
-    fireEvent.click(toggle);
-    await waitFor(() => {
-      expect(update).toHaveBeenCalledWith(
-        expect.objectContaining({
-          sounds: {
-            joinLeave: true,
-            selfMute: false,
-            selfDeaf: true,
-            messages: true,
-            mention: true,
-            mentionNotify: true,
-            voiceJoin: true,
-            hangUp: true,
-            quit: true,
-            channelSwitch: true,
-            partyStarted: true,
-            partyJoined: true,
-            partyLeft: true,
-            shareStarted: true,
-            shareStopped: true,
-            viewerStarted: true,
-            viewerStopped: true,
-            kicked: true,
-            banned: true,
-          },
-        }),
-      );
-    });
-  });
-
-  it("switches the sound theme and previews the shown one", async () => {
+  it("switches the sound theme and previews each one", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
     const preview = vi.spyOn(api, "audioPreviewSoundTheme");
-    await openSection("Audio");
+    await openSection("Notifications");
     const theme = screen.getByRole("radiogroup", { name: "Sound theme" });
     expect(within(theme).getByRole("radio", { name: "Classic" })).toBeChecked();
-    fireEvent.click(screen.getByRole("button", { name: "Preview" }));
-    expect(preview).toHaveBeenLastCalledWith("classic");
+    fireEvent.click(screen.getByRole("button", { name: "Preview Rich" }));
+    expect(preview).toHaveBeenLastCalledWith("rich");
     fireEvent.click(within(theme).getByRole("radio", { name: "Rich" }));
     await waitFor(() => {
       expect(update).toHaveBeenCalledWith(expect.objectContaining({ soundTheme: "rich" }));
     });
-    fireEvent.click(screen.getByRole("button", { name: "Preview" }));
-    expect(preview).toHaveBeenLastCalledWith("rich");
+    fireEvent.click(screen.getByRole("button", { name: "Preview Classic" }));
+    expect(preview).toHaveBeenLastCalledWith("classic");
   });
 
-  it("has a channel switch sound switch, on by default", async () => {
+  it("sets the notification volume", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Audio");
-    const toggle = screen.getByRole("switch", {
-      name: "You switch to another channel while in voice",
-    });
-    expect(toggle).toBeChecked();
-    fireEvent.click(toggle);
+    await openSection("Notifications");
+    const volume = screen.getByRole("slider", { name: "Notification volume" });
+    expect(volume).toHaveValue("100");
+    fireEvent.change(volume, { target: { value: "40" } });
     await waitFor(() => {
-      expect(update.mock.calls.at(-1)?.[0].sounds.channelSwitch).toBe(false);
+      expect(update.mock.lastCall?.[0].notificationVolume).toBe(40);
     });
+    expect(screen.getByText("40 %")).toBeInTheDocument();
   });
 
-  it("has separate mention sound and notification switches, both on by default", async () => {
+  it("lists every event once with four choices, own actions with two (#1115)", async () => {
+    await openSection("Notifications");
+    const events = screen.getByRole("group", { name: "Your voice" });
+    const mute = within(events).getByRole("radiogroup", { name: "You mute or unmute yourself" });
+    expect(
+      within(mute)
+        .getAllByRole("radio")
+        .map((r) => r.getAttribute("value")),
+    ).toEqual(["off", "sound"]);
+    expect(within(mute).getByRole("radio", { name: "Sound" })).toBeChecked();
+    const join = within(events).getByRole("radiogroup", { name: "You join a channel for voice" });
+    expect(within(join).getAllByRole("radio")).toHaveLength(4);
+    expect(within(join).getByRole("radio", { name: "Both" })).toBeChecked();
+    expect(screen.getAllByRole("radiogroup")).toHaveLength(25 + 1);
+    for (const name of [
+      "Messages",
+      "People",
+      "Watch party",
+      "Screen & camera sharing",
+      "Plugins",
+      "Moderation",
+    ]) {
+      expect(screen.getByRole("group", { name })).toBeInTheDocument();
+    }
+    expect(screen.getByText("Someone turns on their camera in your channel")).toBeInTheDocument();
+  });
+
+  it("changes an event's choice and its system checkbox", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Audio");
-    const sound = screen.getByRole("switch", { name: "Sound when mentioned" });
-    const notify = screen.getByRole("switch", { name: "Notify when mentioned" });
-    expect(sound).toBeChecked();
-    expect(notify).toBeChecked();
-    fireEvent.click(notify);
+    await openSection("Notifications");
+    const label = "Someone joins or leaves your channel";
+    const choice = screen.getByRole("radiogroup", { name: label });
+    const system = screen.getByRole("checkbox", { name: `${label} System notification` });
+    expect(system).toBeEnabled();
+    expect(system).not.toBeChecked();
+    fireEvent.click(system);
     await waitFor(() => {
-      expect(update.mock.lastCall?.[0].sounds).toMatchObject({
-        mention: true,
-        mentionNotify: false,
+      expect(update.mock.lastCall?.[0].events.channelJoins).toEqual({ with: "both", system: true });
+    });
+    fireEvent.click(within(choice).getByRole("radio", { name: "Sound" }));
+    await waitFor(() => {
+      expect(update.mock.lastCall?.[0].events.channelJoins).toEqual({
+        with: "sound",
+        system: true,
       });
     });
+    expect(screen.getByRole("checkbox", { name: `${label} System notification` })).toBeDisabled();
+    const quit = screen.getByRole("checkbox", {
+      name: "You quit Mumcord while in a voice channel System notification",
+    });
+    expect(quit).toBeDisabled();
   });
 
-  it("has its own quit sound switch, on by default", async () => {
+  it("previews an event's sound and resets every event", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Audio");
-    const quit = screen.getByRole("switch", { name: "You quit Mumcord while in a voice channel" });
-    expect(quit).toBeChecked();
-    fireEvent.click(quit);
+    const preview = vi.spyOn(api, "audioPreviewEventSound");
+    await openSection("Notifications");
+    fireEvent.click(screen.getByRole("button", { name: "Preview: Someone mentions you" }));
+    expect(preview).toHaveBeenLastCalledWith("mention");
+    const kicked = screen.getByRole("radiogroup", { name: "You are kicked from a server" });
+    fireEvent.click(within(kicked).getByRole("radio", { name: "Off" }));
     await waitFor(() => {
-      expect(update.mock.lastCall?.[0].sounds).toMatchObject({ hangUp: true, quit: false });
+      expect(update.mock.lastCall?.[0].events.kicked.with).toBe("off");
     });
+    fireEvent.click(screen.getByRole("button", { name: "Reset to defaults" }));
+    await waitFor(() => {
+      expect(update.mock.lastCall?.[0].events.kicked.with).toBe("both");
+    });
+    expect(update.mock.lastCall?.[0].events.selfMute.with).toBe("sound");
   });
 
-  it("toggles the own join and hang-up sounds separately", async () => {
-    const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Audio");
-    const join = screen.getByRole("switch", { name: "You join a channel for voice" });
-    const hangUp = screen.getByRole("switch", { name: "You disconnect from a server" });
-    expect(join).toBeChecked();
-    expect(hangUp).toBeChecked();
-    fireEvent.click(hangUp);
+  it("logs a failed preview", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(api, "audioPreviewEventSound").mockRejectedValue(new Error("no audio"));
+    vi.spyOn(api, "audioPreviewSoundTheme").mockRejectedValue(new Error("no audio"));
+    await openSection("Notifications");
+    fireEvent.click(screen.getByRole("button", { name: "Preview: Plugin events" }));
+    fireEvent.click(screen.getByRole("button", { name: "Preview Rich" }));
     await waitFor(() => {
-      expect(update.mock.lastCall?.[0].sounds).toMatchObject({ voiceJoin: true, hangUp: false });
+      expect(error).toHaveBeenCalledWith("Previewing an event sound failed", expect.any(Error));
     });
-    fireEvent.click(screen.getByRole("switch", { name: "You join a channel for voice" }));
-    await waitFor(() => {
-      expect(update.mock.lastCall?.[0].sounds).toMatchObject({ voiceJoin: false, hangUp: false });
-    });
+    expect(error).toHaveBeenCalledWith("Previewing the sound theme failed", expect.any(Error));
   });
 
-  it("toggles the kicked and banned sounds separately, both on by default", async () => {
-    const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Audio");
-    const kicked = screen.getByRole("switch", { name: "You are kicked from a server" });
-    const banned = screen.getByRole("switch", { name: "You are banned from a server" });
-    expect(kicked).toBeChecked();
-    expect(banned).toBeChecked();
-    fireEvent.click(banned);
-    await waitFor(() => {
-      expect(update.mock.lastCall?.[0].sounds).toMatchObject({ kicked: true, banned: false });
-    });
-    fireEvent.click(screen.getByRole("switch", { name: "You are kicked from a server" }));
-    await waitFor(() => {
-      expect(update.mock.lastCall?.[0].sounds).toMatchObject({ kicked: false, banned: false });
-    });
-  });
-
-  it("chooses how each kind of notification is shown (#660)", async () => {
-    const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Chat & Notifications");
-    const messages = screen.getByRole("combobox", { name: "New messages" });
-    expect(messages).toHaveTextContent("Both");
-    expect(optionLabels(messages)).toEqual(["Off", "In-app", "System", "Both"]);
-    chooseOption(messages, "Off");
-    await waitFor(() => {
-      expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ notifications: "off" }));
-    });
-    const shares = screen.getByRole("combobox", { name: "Someone starts a screen share" });
-    expect(shares).toHaveTextContent("In-app");
-    chooseOption(shares, "System");
-    await waitFor(() => {
-      expect(update.mock.lastCall?.[0].activityNotify).toMatchObject({
-        screenShare: "desktop",
-        joins: "inApp",
-      });
-    });
+  it("keeps read aloud on the Chat page and Do Not Disturb on Notifications", async () => {
+    await openSection("Chat");
+    expect(screen.getByRole("heading", { name: "Read aloud" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Do Not Disturb" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Notifications" }));
+    expect(await screen.findByRole("heading", { name: "Do Not Disturb" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Read aloud" })).not.toBeInTheDocument();
   });
 
   it("shows the overlay section", async () => {
@@ -1271,7 +1248,7 @@ describe("Chat & history section", () => {
 
   it("deletes old history automatically only when asked: off by default, no confirmation", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Chat & Notifications");
+    await openSection("Chat");
     const select = screen.getByRole("combobox", { name: "Delete chat history older than" });
     expect(select).toHaveTextContent("Never (keep everything)");
     expect(optionLabels(select)).toEqual([
@@ -1328,7 +1305,7 @@ describe("Chat & history section", () => {
     const onDocumentKey = vi.fn();
     document.addEventListener("keydown", onDocumentKey);
     const clear = vi.spyOn(api, "historyClear");
-    await openSection("Chat & Notifications");
+    await openSection("Chat");
     fireEvent.click(screen.getByRole("button", { name: "Clear all history" }));
     const dialog = screen.getByRole("dialog", { name: "Clear history?" });
     expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
@@ -1734,9 +1711,9 @@ describe("Settings search", () => {
   it("opens a matching section and focuses its tab", async () => {
     renderScreen();
     fireEvent.change(search(), { target: { value: "notifications" } });
-    fireEvent.click(screen.getByRole("button", { name: "Chat & Notifications" }));
+    fireEvent.click(screen.getByRole("button", { name: "Notifications" }));
     await waitFor(() => {
-      expect(screen.getByRole("tab", { name: "Chat & Notifications" })).toHaveFocus();
+      expect(screen.getByRole("tab", { name: "Notifications" })).toHaveFocus();
     });
   });
 

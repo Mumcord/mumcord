@@ -1,3 +1,4 @@
+import { ALL_EVENTS } from "../notifications/events";
 import { ENDONYMS } from "../../i18n/resources";
 import { SECTION_IDS, type SectionId } from "./sectionIds";
 
@@ -445,12 +446,12 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     terms: ["activityHistory.clear", "activityHistory.hint", "activityHistory.local"],
   },
   {
-    section: "chatNotifications",
+    section: "chat",
     group: "history.title",
     control: "history.autoDelete",
     terms: ["history.autoDeleteHint"],
   },
-  { section: "chatNotifications", group: "history.title", control: "history.clearAll" },
+  { section: "chat", group: "history.title", control: "history.clearAll" },
   {
     section: "appearance",
     group: "appearance.theme",
@@ -521,57 +522,37 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     literals: Object.values(ENDONYMS),
   },
   {
-    section: "chatNotifications",
+    section: "notifications",
     group: "dnd.title",
     control: "dnd.label",
     terms: ["dnd.description"],
   },
   {
-    section: "chatNotifications",
+    section: "notifications",
     group: "dnd.title",
     control: "dnd.follow",
     terms: ["dnd.followDescription"],
   },
   {
-    section: "audio",
+    section: "notifications",
     group: "sounds.title",
     control: "sounds.theme",
-    terms: ["sounds.themeClassic", "sounds.themeRich"],
+    terms: ["searchTerms.sounds", "sounds.themeClassic", "sounds.themeRich"],
   },
-  { section: "audio", group: "sounds.title", control: "sounds.joinLeave" },
-  { section: "audio", group: "sounds.title", control: "sounds.voiceJoin" },
-  { section: "audio", group: "sounds.title", control: "sounds.selfMute" },
-  { section: "audio", group: "sounds.title", control: "sounds.selfDeaf" },
-  { section: "audio", group: "sounds.title", control: "sounds.hangUp" },
-  { section: "audio", group: "sounds.title", control: "sounds.quit" },
-  { section: "audio", group: "sounds.title", control: "sounds.channelSwitch" },
-  { section: "audio", group: "sounds.title", control: "sounds.messages" },
-  { section: "audio", group: "sounds.title", control: "sounds.mention" },
-  { section: "audio", group: "sounds.title", control: "sounds.mentionNotify" },
-  { section: "audio", group: "sounds.title", control: "sounds.partyStarted" },
-  { section: "audio", group: "sounds.title", control: "sounds.partyJoined" },
-  { section: "audio", group: "sounds.title", control: "sounds.partyLeft" },
-  { section: "audio", group: "sounds.title", control: "sounds.shareStarted" },
-  { section: "audio", group: "sounds.title", control: "sounds.shareStopped" },
-  { section: "audio", group: "sounds.title", control: "sounds.viewerStarted" },
-  { section: "audio", group: "sounds.title", control: "sounds.viewerStopped" },
-  { section: "audio", group: "sounds.title", control: "sounds.kicked" },
-  { section: "audio", group: "sounds.title", control: "sounds.banned" },
   {
-    section: "chatNotifications",
-    group: "notifications.title",
-    control: "notifications.messages",
-    terms: ["searchTerms.notifications", "notifications.explanation", "notifications.modesHint"],
+    section: "notifications",
+    group: "sounds.title",
+    control: "sounds.volume",
+    terms: ["searchTerms.sounds", "sounds.volumeHint"],
   },
-  ...(["screenShare", "watchParty", "pluginActivity", "pluginEvent", "joins"] as const).map(
-    (kind) => ({
-      section: "chatNotifications" as const,
-      group: "notifications.title",
-      control: `notifications.activity.${kind}`,
-    }),
-  ),
+  ...ALL_EVENTS.map((event) => ({
+    section: "notifications" as const,
+    group: "events.title",
+    control: `events.label.${event}`,
+    terms: ["searchTerms.notifications", "searchTerms.sounds", "events.system"],
+  })),
   {
-    section: "chatNotifications",
+    section: "chat",
     group: "readAloud.title",
     control: "readAloud.switch",
     terms: ["searchTerms.readAloud", "readAloud.intro"],
@@ -589,7 +570,7 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
       "shortenLong",
     ] as const
   ).map((control) => ({
-    section: "chatNotifications" as const,
+    section: "chat" as const,
     group: "readAloud.title",
     control: `readAloud.${control}`,
     terms: ["searchTerms.readAloud"],
@@ -605,23 +586,23 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
     terms: ["gamePlugins.explanation", "gamePlugins.antiCheat"],
   },
   {
-    section: "chatNotifications",
+    section: "chat",
     group: "localMutes.title",
     control: "localMutes.switch",
     terms: ["searchTerms.localMutes", "localMutes.hint"],
   },
   {
-    section: "chatNotifications",
+    section: "chat",
     group: "blocked.title",
     terms: ["searchTerms.blocked", "blocked.hint"],
   },
   {
-    section: "chatNotifications",
+    section: "chat",
     group: "blocked.messagesTitle",
     terms: ["blocked.collapse", "blocked.hide"],
   },
   {
-    section: "chatNotifications",
+    section: "chat",
     group: "privateMessages.title",
     control: "privateMessages.legend",
     terms: [
@@ -631,13 +612,13 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
       "privateMessages.keepRequests",
     ],
   },
-  { section: "chatNotifications", group: "privateMessages.overrideTitle" },
+  { section: "chat", group: "privateMessages.overrideTitle" },
   {
-    section: "chatNotifications",
+    section: "chat",
     group: "privateMessages.alwaysTitle",
     terms: ["privateMessages.currentChannel", "privateMessages.accepted"],
   },
-  { section: "chatNotifications", group: "acceptedConversations.title" },
+  { section: "chat", group: "acceptedConversations.title" },
   {
     section: "privacy",
     group: "privacyConnections.title",

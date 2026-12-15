@@ -79,5 +79,24 @@
   "suppressionFallback": {
     "title": "Gürültü bastırma çok yavaş",
     "text": "Bu bilgisayarda şu anda çok yavaş. Yetişene kadar “{{standard}}” kullanılıyor."
+  },
+  "event": {
+    "someone": "Biri",
+    "userJoined": "{{name}} kanalına katıldı",
+    "userLeft": "{{name}} kanalından ayrıldı",
+    "voiceJoin": "{{channel}} kanalına katıldın",
+    "channelSwitch": "{{channel}} kanalına geçtin",
+    "hangUp": "Bağlantını kestin",
+    "partyJoined": "{{name}} birlikte izlemene katıldı",
+    "partyLeft": "{{name}} birlikte izlemenden ayrıldı",
+    "shareStopped": "{{name}} ekran paylaşımını durdurdu",
+    "viewerStarted": "{{name}} ekran paylaşımını izlemeye başladı",
+    "viewerStopped": "{{name}} ekran paylaşımını izlemeyi bıraktı",
+    "cameraStarted": "{{name}} kamerasını açtı",
+    "cameraStopped": "{{name}} kamerasını kapattı",
+    "ownCameraStarted": "Kameranı paylaşmaya başladın",
+    "ownCameraStopped": "Kameranı paylaşmayı bıraktın",
+    "kicked": "Sunucudan atıldın",
+    "banned": "Sunucudan yasaklandın"
   }
 }

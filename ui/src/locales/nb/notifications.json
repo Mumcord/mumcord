@@ -79,5 +79,24 @@
   "suppressionFallback": {
     "title": "Støydempingen er for treg",
     "text": "For treg på denne datamaskinen akkurat nå. Bruker «{{standard}}» til den holder følge."
+  },
+  "event": {
+    "someone": "Noen",
+    "userJoined": "{{name}} kom inn i kanalen din",
+    "userLeft": "{{name}} forlot kanalen din",
+    "voiceJoin": "Du kom inn i {{channel}}",
+    "channelSwitch": "Du byttet til {{channel}}",
+    "hangUp": "Du koblet fra",
+    "partyJoined": "{{name}} ble med i den felles visningen din",
+    "partyLeft": "{{name}} forlot den felles visningen din",
+    "shareStopped": "{{name}} sluttet å dele skjermen sin",
+    "viewerStarted": "{{name}} begynte å se på skjermdelingen din",
+    "viewerStopped": "{{name}} sluttet å se på skjermdelingen din",
+    "cameraStarted": "{{name}} slo på kameraet sitt",
+    "cameraStopped": "{{name}} slo av kameraet sitt",
+    "ownCameraStarted": "Du begynte å dele kameraet ditt",
+    "ownCameraStopped": "Du sluttet å dele kameraet ditt",
+    "kicked": "Du ble kastet ut fra serveren",
+    "banned": "Du ble utestengt fra serveren"
   }
 }

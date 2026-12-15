@@ -79,5 +79,24 @@
   "suppressionFallback": {
     "title": "Suðdeyfing of hæg",
     "text": "Of hæg á þessari tölvu núna. Notar „{{standard}}“ þar til hún heldur í við."
+  },
+  "event": {
+    "someone": "Einhver",
+    "userJoined": "{{name}} kom í rásina þína",
+    "userLeft": "{{name}} fór úr rásinni þinni",
+    "voiceJoin": "Þú komst í {{channel}}",
+    "channelSwitch": "Þú skiptir yfir í {{channel}}",
+    "hangUp": "Þú aftengdist",
+    "partyJoined": "{{name}} tók þátt í sameiginlega áhorfinu þínu",
+    "partyLeft": "{{name}} fór úr sameiginlega áhorfinu þínu",
+    "shareStopped": "{{name}} hætti að deila skjánum sínum",
+    "viewerStarted": "{{name}} byrjaði að horfa á skjádeilinguna þína",
+    "viewerStopped": "{{name}} hætti að horfa á skjádeilinguna þína",
+    "cameraStarted": "{{name}} kveikti á myndavélinni sinni",
+    "cameraStopped": "{{name}} slökkti á myndavélinni sinni",
+    "ownCameraStarted": "Þú byrjaðir að deila myndavélinni þinni",
+    "ownCameraStopped": "Þú hættir að deila myndavélinni þinni",
+    "kicked": "Þér var sparkað út af netþjóninum",
+    "banned": "Þú varst bönnuð/bannaður á netþjóninum"
   }
 }

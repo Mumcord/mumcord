@@ -66,7 +66,8 @@ async function announce(serverId: number, context: () => RelayNoticeContext): Pr
   let outcome;
   try {
     outcome = await getApi().notifyActivity({
-      kind: null,
+      event: null,
+      left: false,
       serverId,
       channelId: 0,
       summary: title,

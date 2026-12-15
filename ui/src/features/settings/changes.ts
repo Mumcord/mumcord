@@ -2,8 +2,8 @@ import type {
   PositionalSettings,
   PrivateMessageSettings,
   SetupPreset,
+  NotifyEvent,
   Settings,
-  SoundSettings,
 } from "../../api";
 import {
   applyPreset,
@@ -15,6 +15,7 @@ import {
 } from "../wizard/presets";
 import type { SectionId } from "./sectionIds";
 import { updateModeOf } from "../updates/updateMode";
+import { ALL_EVENTS } from "../notifications/events";
 
 /**
  * "Changed" badges, the sidebar dots and "Reset section" (#161). Every setting the Settings
@@ -65,17 +66,18 @@ function top(
   };
 }
 
-function sound(key: keyof SoundSettings): TrackedSetting {
+/** One event of Settings → Notifications (#1115): its choice and its system checkbox. */
+function event(key: NotifyEvent): TrackedSetting {
   return {
-    id: `sounds.${key}`,
-    section: "audio",
-    label: `sounds.${key}`,
-    read: (draft) => draft.settings.sounds[key],
+    id: `events.${key}`,
+    section: "notifications",
+    label: `events.label.${key}`,
+    read: (draft) => draft.settings.events[key],
     copy: (draft, from) => ({
       ...draft,
       settings: {
         ...draft.settings,
-        sounds: { ...draft.settings.sounds, [key]: from.settings.sounds[key] },
+        events: { ...draft.settings.events, [key]: from.settings.events[key] },
       },
     }),
   };
@@ -106,7 +108,7 @@ function privateMessages(
 ): TrackedSetting {
   return {
     id: `privateMessages.${key}`,
-    section: "chatNotifications",
+    section: "chat",
     label,
     preset: `privateMessages.${key}`,
     read: (draft) => draft.settings.privateMessages[key],
@@ -122,28 +124,6 @@ function privateMessages(
     }),
   };
 }
-
-const SOUND_KEYS: readonly (keyof SoundSettings)[] = [
-  "joinLeave",
-  "voiceJoin",
-  "selfMute",
-  "selfDeaf",
-  "hangUp",
-  "quit",
-  "channelSwitch",
-  "messages",
-  "mention",
-  "mentionNotify",
-  "partyStarted",
-  "partyJoined",
-  "partyLeft",
-  "shareStarted",
-  "shareStopped",
-  "viewerStarted",
-  "viewerStopped",
-  "kicked",
-  "banned",
-];
 
 /** Every tracked setting, in the order the groups and cards show them. */
 export const TRACKED_SETTINGS: readonly TrackedSetting[] = [
@@ -188,16 +168,15 @@ export const TRACKED_SETTINGS: readonly TrackedSetting[] = [
   top("audio", "audio.ducking", ["videoDucking"]),
   top("audio", "audio.duckingLevel", ["videoDuckingPercent"]),
   top("audio", "audio.listenLevel", ["listenDuckingPercent"]),
-  top("audio", "sounds.theme", ["soundTheme"]),
-  ...SOUND_KEYS.map(sound),
-  top("chatNotifications", "notifications.messages", ["notifications"]),
-  top("chatNotifications", "notifications.activityTitle", ["activityNotify"]),
+  top("notifications", "sounds.theme", ["soundTheme"]),
+  top("notifications", "sounds.volume", ["notificationVolume"]),
+  ...ALL_EVENTS.map(event),
   top("privacy", "activityHistory.keep", ["keepActivityHistory"], {
     preset: "keepActivityHistory",
   }),
   {
     id: "dndFollowSystem",
-    section: "chatNotifications",
+    section: "notifications",
     label: "dnd.follow",
     preset: "dndFollowSystem",
     read: (draft) => draft.dndFollowSystem,
@@ -207,9 +186,9 @@ export const TRACKED_SETTINGS: readonly TrackedSetting[] = [
   privateMessages("keepRequests", "privateMessages.keepRequests"),
   privateMessages("allowCurrentChannel", "privateMessages.currentChannel"),
   privateMessages("allowAccepted", "privateMessages.accepted"),
-  top("chatNotifications", "localMutes.switch", ["forgetLocalMutesOnStart"]),
-  top("chatNotifications", "blocked.messagesTitle", ["blockedMessages"]),
-  top("chatNotifications", "history.autoDelete", ["historyMaxAgeDays"]),
+  top("chat", "localMutes.switch", ["forgetLocalMutesOnStart"]),
+  top("chat", "blocked.messagesTitle", ["blockedMessages"]),
+  top("chat", "history.autoDelete", ["historyMaxAgeDays"]),
   top("privacy", "p2p.title", ["p2pMode"], { preset: "p2pMode" }),
   top("privacy", "helpImprove.install", ["telemetryInstall"]),
   top("privacy", "helpImprove.metrics", ["telemetryMetrics"]),

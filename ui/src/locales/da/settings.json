@@ -8,7 +8,6 @@
     "account": "Konto og identitet",
     "microphone": "Mikrofon",
     "audio": "Lyd",
-    "chatNotifications": "Chat og notifikationer",
     "sharing": "Deling",
     "privacy": "Privatliv og forbindelser",
     "appearance": "Udseende",
@@ -21,14 +20,15 @@
     "plugins": "Plugins",
     "screenSharing": "Skærmdeling",
     "camera": "Kamera",
-    "recording": "Optagelse"
+    "recording": "Optagelse",
+    "chat": "Chat",
+    "notifications": "Notifikationer"
   },
   "sectionDescriptions": {
     "general": "Start, sprog, opdateringer og tilgængelighed.",
     "account": "Dine identiteter og din profil.",
     "microphone": "Din mikrofon, hvordan du taler, og hvordan du lyder.",
     "audio": "Højttalere eller hovedtelefoner, lydstyrke og talekvalitet.",
-    "chatNotifications": "Notifikationer, private beskeder, blokerede personer og beskedhistorik.",
     "sharing": "Hvad Mumcord deler med andre, og hvad det henter fra andre sider.",
     "privacy": "Hvordan du forbinder til andre, din aktivitetshistorik og hjælp til at forbedre Mumcord.",
     "appearance": "Tema, layout og kanallisten.",
@@ -39,7 +39,9 @@
     "plugins": "Plugins kører i en sandbox og får kun det, du tillader. De ser aldrig din lyd, dine filer eller dit certifikat.",
     "screenSharing": "Kvalitet, kodek og hardware til deling af din skærm. Seerne ser altid det, du vælger, før du starter.",
     "camera": "Dit kamera, baggrundseffekter og hvordan du ser andres kameraer. Kameradeling kræver en server med et mumpeer-relæ.",
-    "recording": "Standardindstillinger for optagelse af opkald på denne computer."
+    "recording": "Standardindstillinger for optagelse af opkald på denne computer.",
+    "chat": "Private beskeder, blokerede personer, beskedhistorik og oplæsning.",
+    "notifications": "Lyde og pop-ups for beskeder og for det, der sker på dine servere."
   },
   "breadcrumb": "Indstillinger / {{section}}",
   "moreInfo": "Mere information: {{topic}}",
@@ -64,7 +66,8 @@
     "recording": "optag optagelse opkald samtale podcast gem lyd fil opus wav",
     "readAloud": "højtlæsning oplæsning tale stemme tekst til tale skærmlæser TTS text to speech",
     "remoteControl": "fjernbetjening kommandolinje rpc script Stream Deck",
-    "helpImprove": "telemetri statistik brugsdata analyse diagnostik rapporter målinger"
+    "helpImprove": "telemetri statistik brugsdata analyse diagnostik rapporter målinger",
+    "sounds": "lyd lyde alarm bip klokke lydstyrke tema forhåndsvisning sound ping"
   },
   "search": {
     "label": "Søg i indstillinger",
@@ -516,52 +519,69 @@
   },
   "sounds": {
     "title": "Lyde",
-    "explanation": "Korte lyde, der afspilles ved disse hændelser.",
     "theme": "Lydtema",
     "themeClassic": "Klassisk",
     "themeRich": "Fyldig",
-    "preview": "Lyt",
     "previewHint": "Fyldig har mere fyldige lyde, Klassisk korte, enkle toner. Prøvelyden kan høres, mens du er i en talekanal.",
-    "joinLeave": "Nogen kommer ind i eller forlader din kanal",
-    "voiceJoin": "Du går ind i en talekanal",
-    "selfMute": "Du slår din mikrofon fra eller til",
-    "selfDeaf": "Du slår din lyd fra eller til",
-    "hangUp": "Du afbryder forbindelsen til en server",
-    "quit": "Du lukker Mumcord, mens du er i en talekanal",
-    "channelSwitch": "Du skifter til en anden kanal, mens du er i en talekanal",
-    "kicked": "Du bliver smidt ud af en server",
-    "banned": "Du bliver udelukket fra en server",
-    "messages": "Ny besked i en fulgt kanal eller privat chat",
-    "mention": "Lyd ved omtale",
-    "mentionNotify": "Giv besked ved omtale",
-    "partyStarted": "Nogen starter en fællesvisning i din kanal",
-    "partyJoined": "Nogen deltager i din fællesvisning",
-    "partyLeft": "Nogen forlader din fællesvisning",
-    "shareStarted": "Nogen starter en skærmdeling i din kanal",
-    "shareStopped": "En skærmdeling i din kanal slutter",
-    "viewerStarted": "Nogen begynder at se din skærmdeling",
-    "viewerStopped": "Nogen stopper med at se din skærmdeling"
+    "builtIn": "Indbygget",
+    "previewTheme": "Forhåndsvis {{theme}}",
+    "volume": "Lydstyrke for notifikationer",
+    "volumeHint": "Lydstyrken på disse lyde, adskilt fra stemmer."
   },
-  "notifications": {
-    "title": "Notifikationer",
-    "explanation": "Hvordan Mumcord fortæller dig om nye beskeder, og hvad der sker på dine servere. Hver type har sit eget valg.",
-    "messages": "Nye beskeder",
-    "messagesHint": "Din kanal, fulgte kanaler og private chats",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Fra",
-      "inApp": "I appen",
-      "desktop": "System",
-      "both": "Begge"
+      "both": "Begge",
+      "notification": "Notifikation",
+      "sound": "Lyd"
     },
-    "modesHint": "I appen: en lille pop-up i Mumcord, mens det er i forgrunden. System: en notifikation fra dit operativsystem. Begge: pop-up'en, mens Mumcord er i forgrunden, ellers en systemnotifikation. Intet vises for den chat, du kigger på, eller under Forstyr ikke.",
-    "activityTitle": "Aktivitetsnotifikationer",
-    "activity": {
-      "screenShare": "Nogen starter en skærmdeling",
-      "watchParty": "Nogen starter en fællesvisning",
+    "label": {
+      "channelJoins": "Nogen kommer ind i eller forlader din kanal",
+      "voiceJoin": "Du går ind i en talekanal",
+      "channelSwitch": "Du skifter til en anden kanal, mens du er i en talekanal",
+      "selfMute": "Du slår din mikrofon fra eller til",
+      "selfDeafen": "Du slår din lyd fra eller til",
+      "hangUp": "Du afbryder forbindelsen til en server",
+      "quit": "Du lukker Mumcord, mens du er i en talekanal",
+      "partyStarted": "Nogen starter en fællesvisning i din kanal",
+      "partyJoined": "Nogen deltager i din fællesvisning",
+      "partyLeft": "Nogen forlader din fællesvisning",
+      "shareStarted": "Nogen starter en skærmdeling i din kanal",
+      "shareStopped": "En skærmdeling i din kanal slutter",
+      "viewerStarted": "Nogen begynder at se din skærmdeling",
+      "viewerStopped": "Nogen stopper med at se din skærmdeling",
+      "kicked": "Du bliver smidt ud af en server",
+      "banned": "Du bliver udelukket fra en server",
       "pluginActivity": "Nogen starter en plugin-aktivitet",
       "pluginEvent": "Plugin-hændelser",
-      "joins": "Nogen forbinder, går eller skifter kanal"
+      "message": "Ny besked i din kanal, en fulgt kanal eller en privat chat",
+      "mention": "Nogen nævner dig",
+      "serverPresence": "Nogen forbinder til eller forlader serveren eller skifter kanal",
+      "cameraStarted": "Nogen tænder deres kamera i din kanal",
+      "cameraStopped": "Nogen slukker deres kamera i din kanal",
+      "ownCameraStarted": "Du begynder at dele dit kamera",
+      "ownCameraStopped": "Du holder op med at dele dit kamera"
+    },
+    "title": "Hændelser",
+    "reset": "Nulstil til standard",
+    "hint": "For hver hændelse: en pop-up i Mumcord (Notifikation), en kort lyd, begge dele eller ingenting. “Systemnotifikation” vises også fra dit operativsystem, mens Mumcord er i baggrunden. Der vises intet for den chat, du kigger på.",
+    "headEvent": "Hændelse",
+    "headWith": "Giv besked med",
+    "headSystem": "Uden for Mumcord",
+    "system": "Systemnotifikation",
+    "preview": "Forhåndsvis: {{event}}",
+    "groups": {
+      "messages": "Beskeder",
+      "people": "Personer",
+      "voice": "Din stemme",
+      "watchParty": "Fællesvisning",
+      "sharing": "Deling af skærm og kamera",
+      "plugins": "Plugins",
+      "moderation": "Moderation"
     }
+  },
+  "notifications": {
+    "title": "Notifikationer"
   },
   "overlay": {
     "corner": {

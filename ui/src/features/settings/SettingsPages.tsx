@@ -49,7 +49,7 @@ import { CodecCard, HardwareCard, QualityDefaultsCard } from "./sections/ScreenS
 import { RecordingCard } from "./sections/RecordingSection";
 import { BackgroundCard, CameraCard, CameraPrivacyCard, OthersCamerasCard } from "./camera";
 import { ServerConnectionsCard } from "./sections/ServersSection";
-import { NotificationsCard, SoundsCard } from "./sections/SoundsSection";
+import { EventsCard, SoundsCard } from "./sections/NotificationsSection";
 import { ReadAloudCard } from "./sections/ReadAloudCard";
 import type { SettingsSectionProps } from "./sections/types";
 import { UpdatesCard } from "./sections/UpdatesSection";
@@ -125,26 +125,30 @@ export function SettingsPageCards({
           <VoiceQualityCard {...props} />
           <OtherAppsGroup {...props} />
           <PositionalGroup {...props} />
-          {/* Moves to the Notifications page in the next step of the settings rework (#1115). */}
-          <SoundsCard {...props} />
           <AdvancedFold summary={t("advancedFold.audio")}>
             <DuckingGroup {...props} />
             <ListenDuckingGroup {...props} />
           </AdvancedFold>
         </>
       );
-    case "chatNotifications":
+    case "chat":
       return (
         <>
-          <NotificationsCard {...props} />
-          <ReadAloudCard {...props} />
-          <DndGroup />
           <PrivateMessagesGroup {...props} />
-          <AcceptedConversationsGroup />
           <LocalMutesGroup {...props} />
           <BlockedUsersGroup />
           <BlockedMessagesGroup {...props} />
+          <AcceptedConversationsGroup />
           <MessageHistoryCard {...props} />
+          <ReadAloudCard {...props} />
+        </>
+      );
+    case "notifications":
+      return (
+        <>
+          <SoundsCard {...props} />
+          <DndGroup />
+          <EventsCard {...props} />
         </>
       );
     case "sharing":

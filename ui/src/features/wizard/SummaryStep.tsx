@@ -6,6 +6,10 @@ import { StepFrame } from "./StepFrame";
 import { CheckIcon } from "./wizardIcons";
 import type { WizardDraft } from "./wizardDraft";
 import type { WizardStepId } from "./wizardFlow";
+import { WIZARD_EVENTS } from "../notifications/events";
+
+/** The wizard's activity events, without new messages. */
+const ACTIVITY_EVENTS = WIZARD_EVENTS.filter((event) => event !== "message");
 
 interface SummaryStepProps {
   draft: WizardDraft;
@@ -81,11 +85,11 @@ export function SummaryStep({
       id: "notifications",
       step: "notifications",
       title: t("summary.notificationsTitle", {
-        mode: ts(`notifications.mode.${settings.notifications}`),
+        mode: ts(`events.with.${settings.events.message.with}`),
       }),
       detail: t("summary.notificationsDetail", {
-        on: Object.values(settings.activityNotify).filter((mode) => mode !== "off").length,
-        total: Object.keys(settings.activityNotify).length,
+        on: ACTIVITY_EVENTS.filter((event) => settings.events[event].with !== "off").length,
+        total: ACTIVITY_EVENTS.length,
       }),
     },
     {

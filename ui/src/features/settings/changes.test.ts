@@ -42,12 +42,12 @@ describe("changedSettings", () => {
       settings: {
         ...base.settings,
         autoGain: !base.settings.autoGain,
-        sounds: { ...base.settings.sounds, kicked: !base.settings.sounds.kicked },
+        events: { ...base.settings.events, kicked: { with: "off", system: false } },
       },
     };
     const changed = changedSettings(current, baselineDraft(base, null));
-    expect(ids(changed)).toEqual(["autoGain", "sounds.kicked"]);
-    expect([...changedSections(changed)]).toEqual(["microphone", "audio"]);
+    expect(ids(changed)).toEqual(["autoGain", "events.kicked"]);
+    expect([...changedSections(changed)]).toEqual(["microphone", "notifications"]);
   });
 
   it("compares preset-covered settings with the active preset, not the default", async () => {
@@ -82,7 +82,7 @@ describe("changedSettings", () => {
     expect(ids(changedSettings(custom, baselineDraft(base, "custom")))).toEqual(["linkPreviews"]);
   });
 
-  it("counts the local mutes switch as a change of Chat & Notifications", async () => {
+  it("counts the local mutes switch as a change of Chat", async () => {
     const base = defaultDraft(await defaults(), true);
     const current: PresetDraft = {
       ...base,
@@ -93,7 +93,7 @@ describe("changedSettings", () => {
     };
     const changed = changedSettings(current, baselineDraft(base, null));
     expect(ids(changed)).toEqual(["forgetLocalMutesOnStart"]);
-    expect([...changedSections(changed)]).toEqual(["chatNotifications"]);
+    expect([...changedSections(changed)]).toEqual(["chat"]);
   });
 
   it("leaves the in-game overlay out where the platform has none", async () => {
@@ -135,7 +135,7 @@ describe("resetSection", () => {
         forgetLocalMutesOnStart: !base.settings.forgetLocalMutesOnStart,
       },
     };
-    const reset = resetSection(current, baselineDraft(base, null), "chatNotifications");
+    const reset = resetSection(current, baselineDraft(base, null), "chat");
     expect(ids(reset.changes)).toEqual(["forgetLocalMutesOnStart"]);
     expect(reset.draft.settings.forgetLocalMutesOnStart).toBe(
       base.settings.forgetLocalMutesOnStart,
@@ -147,7 +147,7 @@ describe("resetSection", () => {
     const current: PresetDraft = { ...base, ingameOverlay: true, dndFollowSystem: false };
     const baseline = baselineDraft(base, null);
     expect(resetSection(current, baseline, "gaming").draft.ingameOverlay).toBe(false);
-    expect(resetSection(current, baseline, "chatNotifications").draft.dndFollowSystem).toBe(true);
+    expect(resetSection(current, baseline, "notifications").draft.dndFollowSystem).toBe(true);
   });
 
   it("changes nothing when the group has no changes", async () => {

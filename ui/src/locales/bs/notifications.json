@@ -83,5 +83,24 @@
   "suppressionFallback": {
     "title": "Potiskivanje šuma je presporo",
     "text": "Trenutno presporo na ovom računaru. Koristi se „{{standard}}“ dok ne bude stizalo."
+  },
+  "event": {
+    "someone": "Neko",
+    "userJoined": "{{name}} je ušao/ušla u tvoj kanal",
+    "userLeft": "{{name}} je napustio/napustila tvoj kanal",
+    "voiceJoin": "Pridružio/pridružila si se kanalu {{channel}}",
+    "channelSwitch": "Prebacio/prebacila si se u {{channel}}",
+    "hangUp": "Prekinuo/prekinula si vezu",
+    "partyJoined": "{{name}} se pridružio/pridružila tvom zajedničkom gledanju",
+    "partyLeft": "{{name}} je napustio/napustila tvoje zajedničko gledanje",
+    "shareStopped": "{{name}} je prestao/prestala dijeliti ekran",
+    "viewerStarted": "{{name}} je počeo/počela gledati tvoje dijeljenje ekrana",
+    "viewerStopped": "{{name}} je prestao/prestala gledati tvoje dijeljenje ekrana",
+    "cameraStarted": "{{name}} je uključio/uključila kameru",
+    "cameraStopped": "{{name}} je isključio/isključila kameru",
+    "ownCameraStarted": "Počeo/počela si dijeliti kameru",
+    "ownCameraStopped": "Prestao/prestala si dijeliti kameru",
+    "kicked": "Izbačen/a si sa servera",
+    "banned": "Zabranjen ti je pristup serveru"
   }
 }
