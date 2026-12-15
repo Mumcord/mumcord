@@ -127,7 +127,11 @@ async fn viewer_signals_update_the_lists() {
     }
     inject_signal(&server, b, a, &request);
     assert_eq!(
-        next_signal(&mut answers, "the accept", |_| true).await,
+        // The share's own announcement may still be on its way.
+        next_signal(&mut answers, "the answer", |s| {
+            !matches!(s, Signal::Share { .. })
+        })
+        .await,
         Signal::Accept
     );
     wait_shares(&mut alice, "bob as a viewer", |s| {

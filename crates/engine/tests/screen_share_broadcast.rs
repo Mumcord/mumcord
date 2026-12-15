@@ -204,8 +204,12 @@ async fn fans_out_through_the_relay(media: bool) {
         .wait("frames through the relay", |l| l.delivered >= 6)
         .await;
     for (viewer, sink) in [(&bob, &bob_sink), (&carol, &carol_sink)] {
-        sink.wait("decrypted frames from the relay", |s| video(s).len() >= 3)
-            .await;
+        // A viewer that joins between keyframes gets one on request, so it can start decoding.
+        sink.wait("decrypted frames with a keyframe from the relay", |s| {
+            let got = video(s);
+            got.len() >= 3 && got.iter().any(|h| h.keyframe)
+        })
+        .await;
         assert_eq!(
             viewer
                 .engine
@@ -214,7 +218,6 @@ async fn fans_out_through_the_relay(media: bool) {
             "{} watches through the relay",
             viewer.name
         );
-        assert!(video(sink).first().is_some_and(|h| h.keyframe));
     }
     let admitted = bot.log().admits;
     assert!(admitted.contains(&bob.session) && admitted.contains(&carol.session));
