@@ -22,6 +22,8 @@ use crate::sysinfo::Hardware;
 const FORMAT: u32 = 1;
 /// Most distinct error codes one connection report carries.
 pub const MAX_ERROR_CODES: usize = 8;
+/// Most screen share and camera entries one connection report carries.
+pub const MAX_SHARES: usize = 8;
 const SEND_TIMEOUT: Duration = Duration::from_secs(5);
 /// Memory sizes the report rounds to, in GB.
 const RAM_STEPS_GB: [u32; 12] = [2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 256];
@@ -63,6 +65,45 @@ pub struct MetricsReport {
     pub voice: Option<VoiceReport>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub connection: Option<ConnectionReport>,
+    /// The user's own screen shares and camera sends during the connection, at most
+    /// [`MAX_SHARES`].
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub shares: Vec<ShareReport>,
+}
+
+/// One own screen share or camera send that ended during the connection. Values the app does
+/// not have are left out; nothing names a window, a screen or a peer.
+#[derive(Debug, Clone, PartialEq, Serialize, Type)]
+pub struct ShareReport {
+    pub kind: ShareReportKind,
+    /// Short codec name such as `av1`, `vp9` or `h264`.
+    pub codec: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub width: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub height: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fps: Option<u32>,
+    pub encoder: ShareReportEncoder,
+    /// Share of frames dropped before sending, one decimal place.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dropped_frames_pct: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub duration_s: Option<u32>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum ShareReportKind {
+    Screen,
+    Camera,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum ShareReportEncoder {
+    Hardware,
+    Software,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Type)]
@@ -678,6 +719,7 @@ pub(crate) fn metrics_report(
         system,
         voice: track.stats.as_ref().and_then(voice_report),
         connection: connection_report(track, now),
+        shares: Vec::new(),
     }
 }
 
@@ -688,6 +730,7 @@ pub fn system_only(system: SystemReport) -> MetricsReport {
         system,
         voice: None,
         connection: None,
+        shares: Vec::new(),
     }
 }
 
