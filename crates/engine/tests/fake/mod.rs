@@ -19,6 +19,9 @@
 //! (every request is allowed) and no registration. Everything happens in the order the
 //! messages arrive, under one lock, so tests need no sleeps: wait for the engine's events.
 //!
+//! A [`Puppet`] is a user the test plays itself (a relay bot, for example): it appears to
+//! everyone, receives what is sent to it and speaks through [`FakeServer::send_as`].
+//!
 //! Engines connect through [`client`]: `let alice = fake::client::Client::connected(&server,
 //! "alice").await;` creates an engine in a temporary directory with an identity, connects it
 //! and trusts the server's certificate.
@@ -270,6 +273,60 @@ impl FakeServer {
             let _ = peer.tx.send(Out::Close);
         }
         state.remove(session, Some(reason.to_owned()));
+    }
+}
+
+/// A user the test plays itself, such as a relay bot: logged in for everyone without a
+/// connection of its own. What the server sends to it waits in [`Puppet::next`]; it speaks
+/// through [`FakeServer::send_as`].
+pub struct Puppet {
+    pub session: u32,
+    rx: mpsc::UnboundedReceiver<Out>,
+}
+
+impl Puppet {
+    /// The next message of type `kind` the server sent to the puppet, skipping all others.
+    pub async fn next<M: Message + Default>(&mut self, kind: MessageType) -> M {
+        loop {
+            match self.rx.recv().await {
+                Some(Out::Frame(frame)) if frame.message_type() == Some(kind) => {
+                    return M::decode(frame.payload.clone()).expect("decodable message");
+                }
+                Some(_) => {}
+                None => panic!("the puppet was removed"),
+            }
+        }
+    }
+}
+
+impl FakeServer {
+    /// Logs in a puppet called `name`; `user_id` makes it a registered user and `hash` is the
+    /// certificate hash the others see. Everyone logged in sees it arrive.
+    pub fn add_puppet(&self, name: &str, user_id: Option<u32>, hash: Option<&str>) -> Puppet {
+        let mut state = lock(&self.state);
+        let session = state.next_session;
+        state.next_session += 1;
+        let me = proto::UserState {
+            session: Some(session),
+            name: Some(name.to_owned()),
+            user_id,
+            channel_id: Some(state.config.default_channel),
+            hash: hash.map(str::to_owned),
+            ..Default::default()
+        };
+        state.broadcast(&Frame::from_message(MessageType::UserState, &me));
+        let (tx, rx) = mpsc::unbounded_channel();
+        state.users.insert(session, Peer { state: me, tx });
+        Puppet { session, rx }
+    }
+
+    /// Handles `message` as if the logged-in user `session` (a puppet or a client) sent it.
+    pub fn send_as<M: Message>(&self, session: u32, kind: MessageType, message: &M) {
+        handle(
+            &mut lock(&self.state),
+            session,
+            &Frame::from_message(kind, message),
+        );
     }
 }
 
