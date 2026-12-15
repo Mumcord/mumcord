@@ -6,7 +6,8 @@
   "sections": {
     "general": "Ġenerali",
     "account": "Kont u identità",
-    "voiceAudio": "Vuċi u awdjo",
+    "microphone": "Mikrofonu",
+    "audio": "Awdjo",
     "chatNotifications": "Chat u notifiki",
     "privacy": "Privatezza u konnessjonijiet",
     "appearance": "Dehra",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Tnedija, lingwa, aġġornamenti u aċċessibbiltà.",
     "account": "L-identitajiet tiegħek, il-profil tiegħek u dak li taqsam.",
-    "voiceAudio": "Mikrofonu, spikers, kif titkellem u kif tinstema'.",
+    "microphone": "Il-mikrofonu tiegħek, kif titkellem u kif tinstema'.",
+    "audio": "Spikers jew headphones, volum u kwalità tal-vuċi.",
     "chatNotifications": "Notifiki, messaġġi privati, persuni mblukkati u l-istorja tal-messaġġi.",
     "privacy": "Kif tikkonnettja ma' oħrajn u x'jgħabbi Mumcord minn barra.",
     "appearance": "Tema, tqassim u l-lista tal-kanali.",
     "servers": "Konnessjonijiet ma' diversi servers u issettjar għal kull server.",
-    "gaming": "L-overlay fil-logħba, awdjo pożizzjonali u plugins tal-logħob.",
+    "gaming": "L-overlay fil-logħba u l-plugins tal-logħob.",
     "advanced": "Għodod għall-iżviluppaturi, dijanjostika, ħażna u liċenzji.",
     "about": "Verżjoni, appoġġ u l-wizard tal-konfigurazzjoni.",
     "plugins": "Il-plugins jaħdmu f'sandbox u jirċievu biss dak li tippermetti. Qatt ma jaraw l-awdjo, il-fajls jew iċ-ċertifikat tiegħek.",
@@ -175,9 +177,12 @@
     "phoneTooLarge": "Dan huwa wisq għal trasferiment wieħed. Agħżel inqas entrati."
   },
   "audio": {
-    "devices": "Apparati",
     "input": "Mikrofonu",
     "output": "Spikers jew headphones",
+    "outputDevice": "Apparat tal-ħruġ",
+    "volume": "Volum",
+    "volumeHint": "Il-volum ta' kulħadd li tisma'. L-istess bħall-volum fil-bar tal-vuċi.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Default tas-sistema",
     "unavailableDevice": "Apparat ssejvjat (mhux konness)",
     "test": "Test tal-mikrofonu",
@@ -189,6 +194,7 @@
     "testPlaying": "Qed tindaqq il-vuċi tiegħek…",
     "musicQuality": "Kwalità tal-mużika",
     "musicQualityHint": "Jaġġusta l-encoder għall-mużika u jitfi t-tnaqqis tal-istorbju u l-volum awtomatiku. Push-to-talk jaħdem l-aħjar.",
+    "voiceQuality": "Kwalità tal-vuċi",
     "bitrate": "Bitrate",
     "bitrateMax": "Mass.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -276,7 +282,7 @@
     "keyMissing": "Issettja buttuna, inkella ħadd ma jista' jisimgħek.",
     "keyRejected": "Dik il-buttuna ma tistax tintuża. Ipprova buttuna oħra, jekk trid ma' Ctrl, Alt jew Shift.",
     "keyNotConfirmed": "Id-desktop ma kkonfermax ix-shortcut. Erġa' pprova u aċċetta d-dijalogu tas-sistema, jew assenja l-buttuna fl-issettjar tax-shortcuts tad-desktop.",
-    "processing": "Ipproċessar u kwalità",
+    "soundOfVoice": "Il-ħoss tal-vuċi tiegħek",
     "noiseSuppression": "Tnaqqis tal-istorbju",
     "noiseSuppressionHint": "Jiffiltra l-istorbju fl-isfond bħal tastieri u fannijiet.",
     "noiseChoice": {
@@ -1973,5 +1979,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Avvanzat",
+    "microphone": "Ikkonnettja msikket sakemm ningħaqad ma' kanal · Shortcuts · Kontroll mill-bogħod",
+    "audio": "Ħoss tal-video (baxxi waqt li n-nies jitkellmu) · Kanali li qed tisma' (livell waqt li l-kanal tiegħi jitkellem)"
   }
 }

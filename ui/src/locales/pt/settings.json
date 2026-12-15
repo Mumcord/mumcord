@@ -6,7 +6,8 @@
   "sections": {
     "general": "Geral",
     "account": "Conta e identidade",
-    "voiceAudio": "Voz e áudio",
+    "microphone": "Microfone",
+    "audio": "Áudio",
     "chatNotifications": "Chat e notificações",
     "privacy": "Privacidade e ligações",
     "appearance": "Aspeto",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Arranque, idioma, atualizações e acessibilidade.",
     "account": "As tuas identidades, o teu perfil e o que partilhas.",
-    "voiceAudio": "Microfone, altifalantes, como falas e como soas.",
+    "microphone": "O seu microfone, como fala e como soa.",
+    "audio": "Altifalantes ou auscultadores, volume e qualidade de voz.",
     "chatNotifications": "Notificações, mensagens privadas, pessoas bloqueadas e histórico de mensagens.",
     "privacy": "Como te ligas a outras pessoas e o que o Mumcord carrega do exterior.",
     "appearance": "Tema, disposição e lista de canais.",
     "servers": "Ligações a vários servidores e definições por servidor.",
-    "gaming": "A sobreposição no jogo, áudio posicional e plugins de jogos.",
+    "gaming": "A sobreposição no jogo e os plugins de jogos.",
     "advanced": "Ferramentas de programador, diagnóstico, armazenamento e licenças.",
     "about": "Versão, suporte e o assistente de configuração.",
     "plugins": "Os plugins são executados num ambiente isolado e só recebem o que permitires. Nunca veem o teu áudio, os teus ficheiros nem o teu certificado.",
@@ -169,9 +171,12 @@
     "phoneTooLarge": "É demasiado para uma transferência. Seleciona menos itens."
   },
   "audio": {
-    "devices": "Dispositivos",
     "input": "Microfone",
     "output": "Altifalantes ou auscultadores",
+    "outputDevice": "Dispositivo de saída",
+    "volume": "Volume",
+    "volumeHint": "Volume de todas as pessoas que ouve. O mesmo que o volume na barra de voz.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Predefinição do sistema",
     "unavailableDevice": "Dispositivo guardado (não ligado)",
     "test": "Teste do microfone",
@@ -183,6 +188,7 @@
     "testPlaying": "A reproduzir a tua voz…",
     "musicQuality": "Qualidade para música",
     "musicQualityHint": "Otimiza o codificador para música e desativa a supressão de ruído e o volume automático. O push-to-talk funciona melhor.",
+    "voiceQuality": "Qualidade de voz",
     "bitrate": "Taxa de bits",
     "bitrateMax": "Máx.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -268,7 +274,7 @@
     "keyMissing": "Define uma tecla, caso contrário ninguém te ouve.",
     "keyRejected": "Não é possível usar essa tecla. Tenta outra, opcionalmente com Ctrl, Alt ou Shift.",
     "keyNotConfirmed": "O ambiente de trabalho não confirmou o atalho. Tenta novamente e aceita a caixa de diálogo do sistema, ou atribui a tecla nas definições de atalhos do ambiente de trabalho.",
-    "processing": "Processamento e qualidade",
+    "soundOfVoice": "Som da sua voz",
     "noiseSuppression": "Supressão de ruído",
     "noiseSuppressionHint": "Filtra o ruído de fundo, como teclados e ventoinhas.",
     "noiseChoice": {
@@ -1939,5 +1945,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} imagens/s"
     }
+  },
+  "advancedFold": {
+    "title": "Avançado",
+    "microphone": "Ligar silenciado até entrar num canal · Atalhos · Controlo remoto",
+    "audio": "Som dos vídeos (baixar enquanto as pessoas falam) · Canais em escuta (nível enquanto o meu canal fala)"
   }
 }

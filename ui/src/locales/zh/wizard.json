@@ -104,7 +104,7 @@
     "voiceActivationDesc": "你说话时麦克风自动打开。无需按住或按键。",
     "pushToTalkDesc": "最适合嘈杂环境。由你选择按键。",
     "sensitivity": "灵敏度",
-    "changeLater": "你之后可以在设置 → 语音与音频中更改所有这些。"
+    "changeLater": "你之后可以在设置 → 麦克风中更改所有这些。"
   },
   "style": {
     "title": "你想分享多少？",

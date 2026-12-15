@@ -6,7 +6,8 @@
   "sections": {
     "general": "Üldine",
     "account": "Konto ja identiteet",
-    "voiceAudio": "Hääl ja heli",
+    "microphone": "Mikrofon",
+    "audio": "Heli",
     "chatNotifications": "Vestlus ja teavitused",
     "privacy": "Privaatsus ja ühendused",
     "appearance": "Välimus",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Käivitamine, keel, uuendused ja juurdepääsetavus.",
     "account": "Sinu identiteedid, profiil ja see, mida sa jagad.",
-    "voiceAudio": "Mikrofon, kõlarid, kuidas sa räägid ja kuidas sa kõlad.",
+    "microphone": "Sinu mikrofon, kuidas sa räägid ja kuidas sa kõlad.",
+    "audio": "Kõlarid või kõrvaklapid, helitugevus ja hääle kvaliteet.",
     "chatNotifications": "Teavitused, privaatsõnumid, blokeeritud inimesed ja sõnumite ajalugu.",
     "privacy": "Kuidas sa teistega ühendud ja mida Mumcord väljastpoolt laadib.",
     "appearance": "Teema, paigutus ja kanalite loend.",
     "servers": "Ühendused mitme serveriga ja serveripõhised seaded.",
-    "gaming": "Mängusisene kattekiht, positsiooniheli ja mängupluginad.",
+    "gaming": "Mängusisene ülekate ja mängupluginad.",
     "advanced": "Arendaja tööriistad, diagnostika, salvestusruum ja litsentsid.",
     "about": "Versioon, tugi ja seadistusviisard.",
     "plugins": "Pluginad töötavad liivakastis ja saavad ainult selle, mida lubad. Nad ei näe kunagi sinu heli, faile ega sertifikaati.",
@@ -166,9 +168,12 @@
     "phoneTooLarge": "Seda on ühe ülekande jaoks liiga palju. Vali vähem kirjeid."
   },
   "audio": {
-    "devices": "Seadmed",
     "input": "Mikrofon",
     "output": "Kõlarid või kõrvaklapid",
+    "outputDevice": "Väljundseade",
+    "volume": "Helitugevus",
+    "volumeHint": "Kõigi kuuldavate inimeste helitugevus. Sama mis häälteriba helitugevus.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Süsteemi vaikeseade",
     "unavailableDevice": "Salvestatud seade (pole ühendatud)",
     "test": "Mikrofoni test",
@@ -180,6 +185,7 @@
     "testPlaying": "Esitan sinu häält tagasi…",
     "musicQuality": "Muusikakvaliteet",
     "musicQualityHint": "Häälestab kodeerija muusikale ning lülitab välja mürasummutuse ja automaatse helitugevuse. Push-to-talk töötab kõige paremini.",
+    "voiceQuality": "Hääle kvaliteet",
     "bitrate": "Bitikiirus",
     "bitrateMax": "Maks.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -264,7 +270,7 @@
     "keyMissing": "Määra klahv, muidu ei kuule sind keegi.",
     "keyRejected": "Seda klahvi ei saa kasutada. Proovi mõnda teist, soovi korral koos Ctrl, Alt või Shiftiga.",
     "keyNotConfirmed": "Töölaud ei kinnitanud kiirklahvi. Proovi uuesti ja nõustu süsteemi dialoogiga või määra klahv töölaua kiirklahvide seadetes.",
-    "processing": "Töötlus ja kvaliteet",
+    "soundOfVoice": "Sinu hääle kõla",
     "noiseSuppression": "Mürasummutus",
     "noiseSuppressionHint": "Filtreerib välja taustamüra, nagu klaviatuur ja ventilaatorid.",
     "noiseChoice": {
@@ -1922,5 +1928,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Täpsemalt",
+    "microphone": "Ühendu vaigistatult, kuni liitun kanaliga · Kiirklahvid · Kaugjuhtimine",
+    "audio": "Video heli (vaiksemaks, kui teised räägivad) · Kuulatavad kanalid (tase, kui minu kanal räägib)"
   }
 }

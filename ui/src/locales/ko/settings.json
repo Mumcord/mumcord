@@ -6,7 +6,8 @@
   "sections": {
     "general": "일반",
     "account": "계정 및 신원",
-    "voiceAudio": "음성 및 오디오",
+    "microphone": "마이크",
+    "audio": "오디오",
     "chatNotifications": "채팅 및 알림",
     "privacy": "개인정보 보호 및 연결",
     "appearance": "모양",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "시작, 언어, 업데이트 및 접근성.",
     "account": "내 신원, 프로필, 공유하는 정보.",
-    "voiceAudio": "마이크, 스피커, 말하는 방식과 들리는 소리.",
+    "microphone": "마이크, 말하는 방식, 내 목소리가 들리는 방식.",
+    "audio": "스피커 또는 헤드폰, 볼륨, 음성 품질.",
     "chatNotifications": "알림, 개인 메시지, 차단한 사람, 메시지 기록.",
     "privacy": "다른 사람과 연결하는 방식과 Mumcord가 외부에서 불러오는 항목.",
     "appearance": "테마, 레이아웃, 채널 목록.",
     "servers": "여러 서버 연결과 서버별 설정.",
-    "gaming": "게임 내 오버레이, 위치 기반 오디오, 게임 플러그인.",
+    "gaming": "게임 내 오버레이와 게임 플러그인.",
     "advanced": "개발자 도구, 진단, 저장 공간, 라이선스.",
     "about": "버전, 지원, 설정 마법사.",
     "plugins": "플러그인은 샌드박스에서 실행되며 허용한 항목만 사용할 수 있습니다. 오디오, 파일, 인증서는 절대 볼 수 없습니다.",
@@ -163,9 +165,12 @@
     "phoneTooLarge": "한 번에 전송하기에는 너무 많습니다. 항목을 더 적게 선택하세요."
   },
   "audio": {
-    "devices": "장치",
     "input": "마이크",
     "output": "스피커 또는 헤드폰",
+    "outputDevice": "출력 장치",
+    "volume": "볼륨",
+    "volumeHint": "들리는 모든 사람의 볼륨입니다. 음성 바의 볼륨과 같습니다.",
+    "percentValue": "{{percent}}%",
     "systemDefault": "시스템 기본값",
     "unavailableDevice": "저장된 장치(연결되지 않음)",
     "test": "마이크 테스트",
@@ -177,6 +182,7 @@
     "testPlaying": "내 목소리를 재생하는 중…",
     "musicQuality": "음악 품질",
     "musicQualityHint": "인코더를 음악에 맞게 조정하고 소음 억제와 자동 볼륨을 끕니다. 음악용입니다. Push-to-talk 방식과 함께 사용하는 것이 가장 좋습니다.",
+    "voiceQuality": "음성 품질",
     "bitrate": "비트레이트",
     "bitrateMax": "최대",
     "bitrateValue": "{{kbps}}kbit/s",
@@ -260,7 +266,7 @@
     "keyMissing": "키를 설정하세요. 설정하지 않으면 아무도 내 목소리를 들을 수 없습니다.",
     "keyRejected": "이 키는 사용할 수 없습니다. 다른 키를 사용하세요. Ctrl, Alt, Shift와 함께 눌러도 됩니다.",
     "keyNotConfirmed": "데스크톱에서 단축키를 확인하지 않았습니다. 다시 시도하고 시스템 대화 상자에서 수락하거나 데스크톱의 단축키 설정에서 키를 지정하세요.",
-    "processing": "처리 및 품질",
+    "soundOfVoice": "내 목소리의 소리",
     "noiseSuppression": "소음 억제",
     "noiseSuppressionHint": "키보드나 팬 같은 배경 소음을 걸러냅니다.",
     "noiseChoice": {
@@ -1905,5 +1911,10 @@
       "seconds": "{{seconds}}초",
       "video": "{{height}}p, {{fps}}fps"
     }
+  },
+  "advancedFold": {
+    "title": "고급",
+    "microphone": "채널에 참가할 때까지 음소거 상태로 연결 · 단축키 · 원격 제어",
+    "audio": "동영상 소리 (다른 사람이 말하는 동안 낮추기) · 듣는 채널 (내 채널이 말하는 동안의 레벨)"
   }
 }

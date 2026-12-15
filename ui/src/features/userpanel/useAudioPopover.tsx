@@ -27,7 +27,8 @@ function belowOf(element: HTMLElement): AudioAnchor {
  * a chosen device disappeared and the system default took over. `node` goes into the voice bar;
  * `triggers` and `open` go onto the buttons.
  */
-export function useAudioPopover(onVoiceSettings: () => void) {
+/** `onVoiceSettings` opens the settings page of the popover's kind: Microphone or Audio (#1117). */
+export function useAudioPopover(onVoiceSettings: (kind: AudioKind) => void) {
   const { t } = useTranslation("userpanel");
   const [open, setOpen] = useState<Open | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -82,7 +83,9 @@ export function useAudioPopover(onVoiceSettings: () => void) {
           kind={open.kind}
           anchor={open.anchor}
           onClose={close}
-          onVoiceSettings={onVoiceSettings}
+          onVoiceSettings={() => {
+            onVoiceSettings(open.kind);
+          }}
         />
       ) : null}
       {notice !== null ? (

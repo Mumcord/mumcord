@@ -6,7 +6,8 @@
   "sections": {
     "general": "Vispārīgi",
     "account": "Konts un identitāte",
-    "voiceAudio": "Balss un skaņa",
+    "microphone": "Mikrofons",
+    "audio": "Audio",
     "chatNotifications": "Tērzēšana un paziņojumi",
     "privacy": "Privātums un savienojumi",
     "appearance": "Izskats",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Palaišana, valoda, atjauninājumi un pieejamība.",
     "account": "Tavas identitātes, profils un tas, ko tu kopīgo.",
-    "voiceAudio": "Mikrofons, skaļruņi, kā tu runā un kā tu skani.",
+    "microphone": "Jūsu mikrofons, kā jūs runājat un kā skanat.",
+    "audio": "Skaļruņi vai austiņas, skaļums un balss kvalitāte.",
     "chatNotifications": "Paziņojumi, privātās ziņas, bloķētie cilvēki un ziņu vēsture.",
     "privacy": "Kā tu savienojies ar citiem un ko Mumcord ielādē no ārienes.",
     "appearance": "Motīvs, izkārtojums un kanālu saraksts.",
     "servers": "Savienojumi ar vairākiem serveriem un iestatījumi katram serverim.",
-    "gaming": "Pārklājums spēlē, pozicionālā skaņa un spēļu spraudņi.",
+    "gaming": "Spēles pārklājums un spēļu spraudņi.",
     "advanced": "Izstrādātāju rīki, diagnostika, datu glabāšana un licences.",
     "about": "Versija, atbalsts un iestatīšanas vednis.",
     "plugins": "Spraudņi darbojas izolētā vidē un saņem tikai to, ko tu atļauj. Tie nekad neredz tavu audio, failus vai sertifikātu.",
@@ -169,9 +171,12 @@
     "phoneTooLarge": "Vienai pārsūtīšanai tas ir par daudz. Izvēlies mazāk ierakstu."
   },
   "audio": {
-    "devices": "Ierīces",
     "input": "Mikrofons",
     "output": "Skaļruņi vai austiņas",
+    "outputDevice": "Izvades ierīce",
+    "volume": "Skaļums",
+    "volumeHint": "Visu dzirdamo cilvēku skaļums. Tāds pats kā skaļums balss joslā.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Sistēmas noklusējums",
     "unavailableDevice": "Saglabātā ierīce (nav pievienota)",
     "test": "Mikrofona pārbaude",
@@ -183,6 +188,7 @@
     "testPlaying": "Atskaņo tavu balsi…",
     "musicQuality": "Mūzikas kvalitāte",
     "musicQualityHint": "Pielāgo kodētāju mūzikai un izslēdz trokšņu slāpēšanu un automātisko skaļumu. Mūzikai vislabāk der Push-to-talk.",
+    "voiceQuality": "Balss kvalitāte",
     "bitrate": "Bitu pārraides ātrums",
     "bitrateMax": "Maks.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -268,7 +274,7 @@
     "keyMissing": "Iestati taustiņu, citādi neviens tevi nedzirdēs.",
     "keyRejected": "Šo taustiņu nevar izmantot. Izmēģini citu taustiņu, pēc izvēles ar Ctrl, Alt vai Shift.",
     "keyNotConfirmed": "Darbvirsma neapstiprināja īsinājumtaustiņu. Mēģini vēlreiz un apstiprini sistēmas dialogu vai piešķir taustiņu darbvirsmas īsinājumtaustiņu iestatījumos.",
-    "processing": "Apstrāde un kvalitāte",
+    "soundOfVoice": "Jūsu balss skanējums",
     "noiseSuppression": "Trokšņu slāpēšana",
     "noiseSuppressionHint": "Filtrē fona troksni, piemēram, tastatūras klabēšanu un ventilatoru dūkoņu.",
     "noiseChoice": {
@@ -1939,5 +1945,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Papildu",
+    "microphone": "Savienoties ar apklusinātu mikrofonu, līdz pievienojos kanālam · Īsinājumtaustiņi · Tālvadība",
+    "audio": "Video skaņa (klusāk, kamēr citi runā) · Klausītie kanāli (līmenis, kamēr runā mans kanāls)"
   }
 }

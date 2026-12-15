@@ -6,7 +6,8 @@
   "sections": {
     "general": "Genel",
     "account": "Hesap ve kimlik",
-    "voiceAudio": "Ses",
+    "microphone": "Mikrofon",
+    "audio": "Ses",
     "chatNotifications": "Sohbet ve bildirimler",
     "privacy": "Gizlilik ve bağlantılar",
     "appearance": "Görünüm",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Başlangıç, dil, güncellemeler ve erişilebilirlik.",
     "account": "Kimliklerin, profilin ve paylaştıkların.",
-    "voiceAudio": "Mikrofon, hoparlörler, nasıl konuştuğun ve sesinin nasıl duyulduğu.",
+    "microphone": "Mikrofonun, nasıl konuştuğun ve sesinin nasıl duyulduğu.",
+    "audio": "Hoparlör veya kulaklık, ses düzeyi ve ses kalitesi.",
     "chatNotifications": "Bildirimler, özel mesajlar, engellenen kişiler ve mesaj geçmişi.",
     "privacy": "Diğer kişilere nasıl bağlandığın ve Mumcord'un dışarıdan neler yüklediği.",
     "appearance": "Tema, düzen ve kanal listesi.",
     "servers": "Birden fazla sunucuya bağlantılar ve sunucu başına ayarlar.",
-    "gaming": "Oyun içi katman, konumsal ses ve oyun eklentileri.",
+    "gaming": "Oyun içi kaplama ve oyun eklentileri.",
     "advanced": "Geliştirici araçları, tanılama, depolama ve lisanslar.",
     "about": "Sürüm, destek ve kurulum sihirbazı.",
     "plugins": "Eklentiler korumalı alanda çalışır ve yalnızca izin verdiğin şeyleri alır. Sesini, dosyalarını veya sertifikanı asla görmezler.",
@@ -166,9 +168,12 @@
     "phoneTooLarge": "Bu, tek bir aktarım için çok fazla. Daha az öğe seç."
   },
   "audio": {
-    "devices": "Cihazlar",
     "input": "Mikrofon",
     "output": "Hoparlör veya kulaklık",
+    "outputDevice": "Çıkış cihazı",
+    "volume": "Ses düzeyi",
+    "volumeHint": "Duyduğun herkesin ses düzeyi. Ses çubuğundaki ses düzeyiyle aynı.",
+    "percentValue": "%{{percent}}",
     "systemDefault": "Sistem varsayılanı",
     "unavailableDevice": "Kayıtlı cihaz (bağlı değil)",
     "test": "Mikrofon testi",
@@ -180,6 +185,7 @@
     "testPlaying": "Sesin geri çalınıyor…",
     "musicQuality": "Müzik kalitesi",
     "musicQualityHint": "Kodlayıcıyı müziğe göre ayarlar ve gürültü bastırma ile otomatik ses düzeyini kapatır; müzik için. En iyi Push-to-talk ile çalışır.",
+    "voiceQuality": "Ses kalitesi",
     "bitrate": "Bit hızı",
     "bitrateMax": "En fazla",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -264,7 +270,7 @@
     "keyMissing": "Bir tuş ayarla, yoksa kimse seni duyamaz.",
     "keyRejected": "Bu tuş kullanılamaz. İstersen Ctrl, Alt veya Shift ile birlikte başka bir tuş dene.",
     "keyNotConfirmed": "Masaüstü kısayolu onaylamadı. Tekrar dene ve sistem iletişim kutusunu kabul et ya da tuşu masaüstünün kısayol ayarlarında ata.",
-    "processing": "İşleme ve kalite",
+    "soundOfVoice": "Sesinin tınısı",
     "noiseSuppression": "Gürültü bastırma",
     "noiseSuppressionHint": "Klavye ve fan gibi arka plan gürültülerini süzer.",
     "noiseChoice": {
@@ -1922,5 +1928,10 @@
       "seconds": "{{seconds}} sn",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Gelişmiş",
+    "microphone": "Bir kanala katılana kadar susturulmuş bağlan · Kısayol tuşları · Uzaktan kumanda",
+    "audio": "Video sesi (başkaları konuşurken kıs) · Dinlenen kanallar (kanalım konuşurken düzey)"
   }
 }

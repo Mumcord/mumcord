@@ -6,7 +6,8 @@
   "sections": {
     "general": "Generelt",
     "account": "Konto og identitet",
-    "voiceAudio": "Tale og lyd",
+    "microphone": "Mikrofon",
+    "audio": "Lyd",
     "chatNotifications": "Chat og varsler",
     "privacy": "Personvern og forbindelser",
     "appearance": "Utseende",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Oppstart, språk, oppdateringer og tilgjengelighet.",
     "account": "Identitetene dine, profilen og hva du deler.",
-    "voiceAudio": "Mikrofon, høyttalere, hvordan du snakker og hvordan du høres ut.",
+    "microphone": "Mikrofonen din, hvordan du snakker og hvordan du høres ut.",
+    "audio": "Høyttalere eller hodetelefoner, volum og talekvalitet.",
     "chatNotifications": "Varsler, private meldinger, blokkerte personer og meldingslogg.",
     "privacy": "Hvordan du kobler til andre og hva Mumcord laster inn utenfra.",
     "appearance": "Tema, oppsett og kanallisten.",
     "servers": "Forbindelser til flere servere og innstillinger per server.",
-    "gaming": "Overlegget i spillet, posisjonslyd og spilltillegg.",
+    "gaming": "Overlegget i spill og spilltillegg.",
     "advanced": "Utviklerverktøy, diagnostikk, lagring og lisenser.",
     "about": "Versjon, støtte og oppsettsveiviseren.",
     "plugins": "Tillegg kjører i en sandkasse og får bare det du tillater. De ser aldri lyden, filene eller sertifikatet ditt.",
@@ -166,9 +168,12 @@
     "phoneTooLarge": "Dette er for mye for én overføring. Velg færre oppføringer."
   },
   "audio": {
-    "devices": "Enheter",
     "input": "Mikrofon",
     "output": "Høyttalere eller hodetelefoner",
+    "outputDevice": "Utdataenhet",
+    "volume": "Volum",
+    "volumeHint": "Volumet til alle du hører. Det samme som volumet i talelinjen.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Systemstandard",
     "unavailableDevice": "Lagret enhet (ikke tilkoblet)",
     "test": "Mikrofontest",
@@ -180,6 +185,7 @@
     "testPlaying": "Spiller av stemmen din …",
     "musicQuality": "Musikkvalitet",
     "musicQualityHint": "Tilpasser koderen for musikk og slår av støydemping og automatisk volum; for musikk. Push-to-talk virker best.",
+    "voiceQuality": "Talekvalitet",
     "bitrate": "Bithastighet",
     "bitrateMax": "Maks.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -264,7 +270,7 @@
     "keyMissing": "Velg en tast, ellers kan ingen høre deg.",
     "keyRejected": "Den tasten kan ikke brukes. Prøv en annen tast, eventuelt med Ctrl, Alt eller Shift.",
     "keyNotConfirmed": "Skrivebordet bekreftet ikke hurtigtasten. Prøv igjen og godta systemdialogen, eller tilordne tasten i hurtigtastinnstillingene på skrivebordet.",
-    "processing": "Behandling og kvalitet",
+    "soundOfVoice": "Lyden av stemmen din",
     "noiseSuppression": "Støydemping",
     "noiseSuppressionHint": "Filtrerer bort bakgrunnsstøy som tastatur og vifter.",
     "noiseChoice": {
@@ -1922,5 +1928,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Avansert",
+    "microphone": "Koble til med mikrofonen av til jeg går inn i en kanal · Hurtigtaster · Fjernstyring",
+    "audio": "Videolyd (senk mens folk snakker) · Kanaler du lytter til (nivå mens kanalen min snakker)"
   }
 }

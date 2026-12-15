@@ -47,7 +47,7 @@ describe("changedSettings", () => {
     };
     const changed = changedSettings(current, baselineDraft(base, null));
     expect(ids(changed)).toEqual(["autoGain", "sounds.kicked"]);
-    expect([...changedSections(changed)]).toEqual(["voiceAudio"]);
+    expect([...changedSections(changed)]).toEqual(["microphone", "audio"]);
   });
 
   it("compares preset-covered settings with the active preset, not the default", async () => {

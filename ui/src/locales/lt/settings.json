@@ -6,7 +6,8 @@
   "sections": {
     "general": "Bendra",
     "account": "Paskyra ir tapatybė",
-    "voiceAudio": "Balsas ir garsas",
+    "microphone": "Mikrofonas",
+    "audio": "Garsas",
     "chatNotifications": "Pokalbiai ir pranešimai",
     "privacy": "Privatumas ir ryšiai",
     "appearance": "Išvaizda",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Paleidimas, kalba, atnaujinimai ir prieinamumas.",
     "account": "Tavo tapatybės, profilis ir tai, ką bendrini.",
-    "voiceAudio": "Mikrofonas, garsiakalbiai, kaip kalbi ir kaip skambi.",
+    "microphone": "Jūsų mikrofonas, kaip kalbate ir kaip skambate.",
+    "audio": "Garsiakalbiai arba ausinės, garsumas ir balso kokybė.",
     "chatNotifications": "Pranešimai, privačios žinutės, užblokuoti žmonės ir žinučių istorija.",
     "privacy": "Kaip jungiesi prie kitų ir ką Mumcord įkelia iš išorės.",
     "appearance": "Tema, išdėstymas ir kanalų sąrašas.",
     "servers": "Ryšiai su keliais serveriais ir kiekvieno serverio nustatymai.",
-    "gaming": "Perdanga žaidime, pozicinis garsas ir žaidimų papildiniai.",
+    "gaming": "Žaidimo perdanga ir žaidimų papildiniai.",
     "advanced": "Kūrėjų įrankiai, diagnostika, saugykla ir licencijos.",
     "about": "Versija, pagalba ir sąrankos vedlys.",
     "plugins": "Papildiniai veikia izoliuotoje aplinkoje ir gauna tik tai, ką leidi. Jie niekada nemato tavo garso, failų ar sertifikato.",
@@ -172,9 +174,12 @@
     "phoneTooLarge": "Vienam perdavimui tai per daug. Pasirink mažiau įrašų."
   },
   "audio": {
-    "devices": "Įrenginiai",
     "input": "Mikrofonas",
     "output": "Garsiakalbiai arba ausinės",
+    "outputDevice": "Išvesties įrenginys",
+    "volume": "Garsumas",
+    "volumeHint": "Visų, kuriuos girdite, garsumas. Toks pat kaip balso juostos garsumas.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Sistemos numatytasis",
     "unavailableDevice": "Išsaugotas įrenginys (neprijungtas)",
     "test": "Mikrofono bandymas",
@@ -186,6 +191,7 @@
     "testPlaying": "Atkuriamas tavo balsas…",
     "musicQuality": "Muzikos kokybė",
     "musicQualityHint": "Pritaiko kodavimą muzikai ir išjungia triukšmo slopinimą bei automatinį garsumą. Geriausiai veikia su Push-to-talk.",
+    "voiceQuality": "Balso kokybė",
     "bitrate": "Bitų sparta",
     "bitrateMax": "Maks.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -272,7 +278,7 @@
     "keyMissing": "Nustatyk klavišą, kitaip niekas tavęs negirdės.",
     "keyRejected": "Šio klavišo naudoti negalima. Išbandyk kitą, galimai su Ctrl, Alt ar Shift.",
     "keyNotConfirmed": "Darbalaukis nepatvirtino sparčiojo klavišo. Bandyk dar kartą ir priimk sistemos langą arba priskirk klavišą darbalaukio sparčiųjų klavišų nustatymuose.",
-    "processing": "Apdorojimas ir kokybė",
+    "soundOfVoice": "Jūsų balso skambesys",
     "noiseSuppression": "Triukšmo slopinimas",
     "noiseSuppressionHint": "Išfiltruoja foninį triukšmą, pavyzdžiui, klaviatūros ar ventiliatorių garsą.",
     "noiseChoice": {
@@ -1956,5 +1962,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Papildomai",
+    "microphone": "Jungtis nutildytu mikrofonu, kol prisijungsiu prie kanalo · Spartieji klavišai · Nuotolinis valdymas",
+    "audio": "Vaizdo įrašų garsas (tyliau, kai kiti kalba) · Klausomi kanalai (lygis, kai kalba mano kanalas)"
   }
 }

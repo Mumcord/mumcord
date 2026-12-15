@@ -66,7 +66,7 @@ describe("PositionalGroup", () => {
     expect(screen.getByText("Not set")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Change" }));
     expect(jumpTo).toHaveBeenCalledWith({
-      section: "voiceAudio",
+      section: "microphone",
       group: "sections.hotkeys",
       control: "hotkeys.action.togglePositional",
     });

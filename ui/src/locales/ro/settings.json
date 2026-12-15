@@ -6,7 +6,8 @@
   "sections": {
     "general": "General",
     "account": "Cont și identitate",
-    "voiceAudio": "Voce și audio",
+    "microphone": "Microfon",
+    "audio": "Audio",
     "chatNotifications": "Chat și notificări",
     "privacy": "Confidențialitate și conexiuni",
     "appearance": "Aspect",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Pornire, limbă, actualizări și accesibilitate.",
     "account": "Identitățile tale, profilul și ce partajezi.",
-    "voiceAudio": "Microfon, difuzoare, cum vorbești și cum suni.",
+    "microphone": "Microfonul tău, cum vorbești și cum suni.",
+    "audio": "Difuzoare sau căști, volum și calitatea vocii.",
     "chatNotifications": "Notificări, mesaje private, persoane blocate și istoricul mesajelor.",
     "privacy": "Cum te conectezi cu alte persoane și ce încarcă Mumcord din exterior.",
     "appearance": "Temă, aspect și lista de canale.",
     "servers": "Conexiuni la mai multe servere și setări pentru fiecare server.",
-    "gaming": "Suprapunerea din joc, audio poziționat și pluginuri pentru jocuri.",
+    "gaming": "Suprapunerea din joc și pluginurile pentru jocuri.",
     "advanced": "Instrumente pentru dezvoltatori, diagnosticare, stocare și licențe.",
     "about": "Versiune, asistență și asistentul de configurare.",
     "plugins": "Pluginurile rulează într-un mediu izolat și primesc doar ce permiți. Nu îți văd niciodată sunetul, fișierele sau certificatul.",
@@ -169,9 +171,12 @@
     "phoneTooLarge": "Este prea mult pentru un singur transfer. Selectează mai puține elemente."
   },
   "audio": {
-    "devices": "Dispozitive",
     "input": "Microfon",
     "output": "Difuzoare sau căști",
+    "outputDevice": "Dispozitiv de ieșire",
+    "volume": "Volum",
+    "volumeHint": "Volumul tuturor celor pe care îi auzi. Același cu volumul din bara vocală.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Implicit sistem",
     "unavailableDevice": "Dispozitiv salvat (neconectat)",
     "test": "Test microfon",
@@ -183,6 +188,7 @@
     "testPlaying": "Se redă vocea ta…",
     "musicQuality": "Calitate pentru muzică",
     "musicQualityHint": "Optimizează encoderul pentru muzică și oprește suprimarea zgomotului și volumul automat. Merge cel mai bine cu push-to-talk.",
+    "voiceQuality": "Calitatea vocii",
     "bitrate": "Rată de biți",
     "bitrateMax": "Max.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -268,7 +274,7 @@
     "keyMissing": "Setează o tastă, altfel nu te aude nimeni.",
     "keyRejected": "Tasta nu poate fi folosită. Încearcă alta, eventual cu Ctrl, Alt sau Shift.",
     "keyNotConfirmed": "Desktopul nu a confirmat comanda rapidă. Încearcă din nou și acceptă dialogul sistemului sau atribuie tasta în setările de comenzi rapide ale desktopului.",
-    "processing": "Procesare și calitate",
+    "soundOfVoice": "Sunetul vocii tale",
     "noiseSuppression": "Suprimarea zgomotului",
     "noiseSuppressionHint": "Filtrează zgomotul de fundal, cum ar fi tastaturile și ventilatoarele.",
     "noiseChoice": {
@@ -1939,5 +1945,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Avansat",
+    "microphone": "Conectează-mă cu microfonul oprit până intru într-un canal · Comenzi rapide · Control de la distanță",
+    "audio": "Sunetul videoclipurilor (mai încet cât vorbesc alții) · Canale ascultate (nivel cât vorbește canalul meu)"
   }
 }

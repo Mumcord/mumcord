@@ -6,7 +6,8 @@
   "sections": {
     "general": "General",
     "account": "Account & Identity",
-    "voiceAudio": "Voice & Audio",
+    "microphone": "Microphone",
+    "audio": "Audio",
     "chatNotifications": "Chat & Notifications",
     "privacy": "Privacy & Connections",
     "appearance": "Appearance",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Startup, language, updates and accessibility.",
     "account": "Your identities, profile and what you share.",
-    "voiceAudio": "Microphone, speakers, how you talk and how you sound.",
+    "microphone": "Your microphone, how you talk and how you sound.",
+    "audio": "Speakers or headphones, volume and voice quality.",
     "chatNotifications": "Notifications, private messages, blocked people and message history.",
     "privacy": "How you connect to other people and what Mumcord loads from outside.",
     "appearance": "Theme, layout and the channel list.",
     "servers": "Connections to several servers and settings per server.",
-    "gaming": "The in-game overlay, positional audio and game plugins.",
+    "gaming": "The in-game overlay and game plugins.",
     "advanced": "Developer tools, diagnostics, storage and licences.",
     "about": "Version, support and the setup wizard.",
     "plugins": "Plugins run in a sandbox and only get what you allow. They never see your audio, files or certificate.",
@@ -166,9 +168,12 @@
     "phoneTooLarge": "This is too much for one transfer. Select fewer entries."
   },
   "audio": {
-    "devices": "Devices",
     "input": "Microphone",
     "output": "Speakers or headphones",
+    "outputDevice": "Output device",
+    "volume": "Volume",
+    "volumeHint": "Volume of everyone you hear. Same as the volume in the voice bar.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "System default",
     "unavailableDevice": "Saved device (not connected)",
     "test": "Microphone test",
@@ -180,6 +185,7 @@
     "testPlaying": "Playing back your voice…",
     "musicQuality": "Music quality",
     "musicQualityHint": "Tunes the encoder for music and turns off noise suppression and automatic volume; for music. Push-to-talk works best.",
+    "voiceQuality": "Voice quality",
     "bitrate": "Bitrate",
     "bitrateMax": "Max",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -264,7 +270,7 @@
     "keyMissing": "Set a key, otherwise nobody can hear you.",
     "keyRejected": "That key cannot be used. Try another key, optionally with Ctrl, Alt or Shift.",
     "keyNotConfirmed": "The desktop didn't confirm the shortcut. Try again and accept the system dialog, or assign the key in the desktop's shortcut settings.",
-    "processing": "Processing & quality",
+    "soundOfVoice": "Sound of your voice",
     "noiseSuppression": "Noise suppression",
     "noiseSuppressionHint": "Filters out background noise like keyboards and fans.",
     "noiseChoice": {
@@ -1922,5 +1928,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Advanced",
+    "microphone": "Connect muted until I join a channel · Hotkeys · Remote control",
+    "audio": "Video sound (lower while people talk) · Listened channels (level while my channel talks)"
   }
 }

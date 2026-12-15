@@ -53,7 +53,8 @@ describe("settings search index", () => {
   });
 
   it("finds sections by name and settings by label, group or hint", () => {
-    expect(labels(searchSettings("voice", t))).toContain("voiceAudio");
+    expect(labels(searchSettings("microphone", t))).toContain("microphone");
+    expect(labels(searchSettings("audio", t))).toContain("audio");
     expect(labels(searchSettings("noise", t))).toEqual(
       expect.arrayContaining(["voice.noiseSuppression"]),
     );
@@ -131,12 +132,15 @@ describe("settings search index", () => {
   it("files every setting under its new group", () => {
     const sectionOf = (control: string) =>
       SETTINGS_INDEX.find((entry) => entry.control === control)?.section;
-    expect(sectionOf("voice.noiseSuppression")).toBe("voiceAudio");
-    expect(sectionOf("audio.bitrate")).toBe("voiceAudio");
+    expect(sectionOf("voice.noiseSuppression")).toBe("microphone");
+    expect(sectionOf("voice.connectMuted")).toBe("microphone");
+    expect(sectionOf("audio.bitrate")).toBe("audio");
+    expect(sectionOf("audio.volume")).toBe("audio");
+    expect(sectionOf("audio.listenLevel")).toBe("audio");
     expect(sectionOf("privacyDirect.allow")).toBe("privacy");
     expect(sectionOf("history.clearAll")).toBe("chatNotifications");
     expect(sectionOf("appearance.autostart")).toBe("general");
-    expect(sectionOf("positional.switch")).toBe("gaming");
+    expect(sectionOf("positional.switch")).toBe("audio");
     expect(sectionOf("cache.clear")).toBe("advanced");
     expect(sectionOf("updates.mode")).toBe("general");
     expect(sectionOf("updates.checkNow")).toBe("general");

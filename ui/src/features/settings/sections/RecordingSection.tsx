@@ -92,7 +92,7 @@ export function RecordingCard({ settings, update }: SettingsSectionProps) {
               className="settings-button"
               onClick={() => {
                 navigation?.jumpTo({
-                  section: "voiceAudio",
+                  section: "microphone",
                   group: "sections.hotkeys",
                   control: "hotkeys.action.toggleRecording",
                 });

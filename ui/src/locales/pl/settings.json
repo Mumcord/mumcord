@@ -6,7 +6,8 @@
   "sections": {
     "general": "Ogólne",
     "account": "Konto i tożsamość",
-    "voiceAudio": "Głos i dźwięk",
+    "microphone": "Mikrofon",
+    "audio": "Dźwięk",
     "chatNotifications": "Czat i powiadomienia",
     "privacy": "Prywatność i połączenia",
     "appearance": "Wygląd",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Uruchamianie, język, aktualizacje i dostępność.",
     "account": "Twoje tożsamości, profil i to, co udostępniasz.",
-    "voiceAudio": "Mikrofon, głośniki, sposób mówienia i brzmienie głosu.",
+    "microphone": "Twój mikrofon, jak mówisz i jak brzmisz.",
+    "audio": "Głośniki lub słuchawki, głośność i jakość głosu.",
     "chatNotifications": "Powiadomienia, wiadomości prywatne, zablokowane osoby i historia wiadomości.",
     "privacy": "Jak łączysz się z innymi i co Mumcord ładuje z zewnątrz.",
     "appearance": "Motyw, układ i lista kanałów.",
     "servers": "Połączenia z wieloma serwerami i ustawienia dla każdego serwera.",
-    "gaming": "Nakładka w grze, dźwięk pozycyjny i wtyczki do gier.",
+    "gaming": "Nakładka w grach i wtyczki gier.",
     "advanced": "Narzędzia deweloperskie, diagnostyka, pamięć i licencje.",
     "about": "Wersja, pomoc i kreator konfiguracji.",
     "plugins": "Wtyczki działają w piaskownicy i dostają tylko to, na co pozwolisz. Nigdy nie widzą twojego dźwięku, plików ani certyfikatu.",
@@ -172,9 +174,12 @@
     "phoneTooLarge": "To za dużo na jedno przesłanie. Wybierz mniej pozycji."
   },
   "audio": {
-    "devices": "Urządzenia",
     "input": "Mikrofon",
     "output": "Głośniki lub słuchawki",
+    "outputDevice": "Urządzenie wyjściowe",
+    "volume": "Głośność",
+    "volumeHint": "Głośność wszystkich, których słyszysz. Ta sama co głośność na pasku głosowym.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Domyślne systemowe",
     "unavailableDevice": "Zapisane urządzenie (niepodłączone)",
     "test": "Test mikrofonu",
@@ -186,6 +191,7 @@
     "testPlaying": "Odtwarzanie twojego głosu…",
     "musicQuality": "Jakość muzyki",
     "musicQualityHint": "Dostraja koder do muzyki i wyłącza tłumienie szumów oraz automatyczną głośność. Najlepiej działa z Push-to-talk.",
+    "voiceQuality": "Jakość głosu",
     "bitrate": "Przepływność",
     "bitrateMax": "Maks.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -272,7 +278,7 @@
     "keyMissing": "Ustaw klawisz, inaczej nikt cię nie usłyszy.",
     "keyRejected": "Tego klawisza nie można użyć. Spróbuj innego, opcjonalnie z Ctrl, Alt lub Shift.",
     "keyNotConfirmed": "Pulpit nie potwierdził skrótu. Spróbuj ponownie i zaakceptuj okno systemowe albo przypisz klawisz w ustawieniach skrótów pulpitu.",
-    "processing": "Przetwarzanie i jakość",
+    "soundOfVoice": "Brzmienie twojego głosu",
     "noiseSuppression": "Tłumienie szumów",
     "noiseSuppressionHint": "Odfiltrowuje szumy w tle, np. klawiatury i wentylatory.",
     "noiseChoice": {
@@ -1956,5 +1962,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Zaawansowane",
+    "microphone": "Łącz z wyciszeniem, dopóki nie dołączę do kanału · Skróty klawiszowe · Zdalne sterowanie",
+    "audio": "Dźwięk wideo (ciszej, gdy inni mówią) · Słuchane kanały (poziom, gdy mówi mój kanał)"
   }
 }

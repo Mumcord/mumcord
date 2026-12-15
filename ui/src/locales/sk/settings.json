@@ -6,7 +6,8 @@
   "sections": {
     "general": "Všeobecné",
     "account": "Účet a identita",
-    "voiceAudio": "Hlas a zvuk",
+    "microphone": "Mikrofón",
+    "audio": "Zvuk",
     "chatNotifications": "Chat a upozornenia",
     "privacy": "Súkromie a pripojenia",
     "appearance": "Vzhľad",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Spúšťanie, jazyk, aktualizácie a prístupnosť.",
     "account": "Tvoje identity, profil a to, čo zdieľaš.",
-    "voiceAudio": "Mikrofón, reproduktory, ako hovoríš a ako znieš.",
+    "microphone": "Váš mikrofón, ako hovoríte a ako znejete.",
+    "audio": "Reproduktory alebo slúchadlá, hlasitosť a kvalita hlasu.",
     "chatNotifications": "Upozornenia, súkromné správy, zablokovaní ľudia a história správ.",
     "privacy": "Ako sa pripájaš k iným a čo Mumcord načítava zvonka.",
     "appearance": "Motív, rozloženie a zoznam kanálov.",
     "servers": "Pripojenia k viacerým serverom a nastavenia pre jednotlivé servery.",
-    "gaming": "Prekrytie v hre, priestorový zvuk a doplnky pre hry.",
+    "gaming": "Prekrytie v hrách a herné doplnky.",
     "advanced": "Nástroje pre vývojárov, diagnostika, úložisko a licencie.",
     "about": "Verzia, podpora a sprievodca nastavením.",
     "plugins": "Doplnky bežia v izolovanom prostredí a dostanú len to, čo povolíš. Nikdy nevidia tvoj zvuk, súbory ani certifikát.",
@@ -172,9 +174,12 @@
     "phoneTooLarge": "Na jeden prenos je toho priveľa. Vyber menej položiek."
   },
   "audio": {
-    "devices": "Zariadenia",
     "input": "Mikrofón",
     "output": "Reproduktory alebo slúchadlá",
+    "outputDevice": "Výstupné zariadenie",
+    "volume": "Hlasitosť",
+    "volumeHint": "Hlasitosť všetkých, ktorých počujete. Rovnaká ako hlasitosť v hlasovej lište.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Predvolené systémom",
     "unavailableDevice": "Uložené zariadenie (nepripojené)",
     "test": "Test mikrofónu",
@@ -186,6 +191,7 @@
     "testPlaying": "Prehrávam tvoj hlas…",
     "musicQuality": "Kvalita pre hudbu",
     "musicQualityHint": "Využíva viac dát a vypína potlačenie šumu aj automatickú hlasitosť; vhodné pre hudbu. Najlepšie funguje s push-to-talk.",
+    "voiceQuality": "Kvalita hlasu",
     "bitrate": "Dátový tok",
     "bitrateMax": "Max.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -272,7 +278,7 @@
     "keyMissing": "Nastav kláves, inak ťa nikto nebude počuť.",
     "keyRejected": "Tento kláves sa nedá použiť. Skús iný, prípadne s Ctrl, Alt alebo Shift.",
     "keyNotConfirmed": "Desktop skratku nepotvrdil. Skús to znova a prijmi systémový dialóg, alebo priraď kláves v nastaveniach skratiek desktopu.",
-    "processing": "Spracovanie a kvalita",
+    "soundOfVoice": "Zvuk vášho hlasu",
     "noiseSuppression": "Potlačenie šumu",
     "noiseSuppressionHint": "Odfiltruje šum v pozadí, napríklad klávesnicu či ventilátory.",
     "noiseChoice": {
@@ -1956,5 +1962,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Rozšírené",
+    "microphone": "Pripájať sa so stlmeným mikrofónom, kým sa nepripojím do kanála · Klávesové skratky · Diaľkové ovládanie",
+    "audio": "Zvuk videa (stíšiť, keď ľudia hovoria) · Počúvané kanály (úroveň, keď hovorí môj kanál)"
   }
 }

@@ -23,7 +23,7 @@
     },
     "talk": {
       "title": "Ta façon de parler",
-      "body": "Push-to-talk ou activation vocale ? Choisis dans Paramètres → Voix et audio, ou ouvre Paramètres vocaux… avec la petite flèche à côté du micro. Le Push-to-talk fonctionne aussi avec les boutons de la souris."
+      "body": "Push-to-talk ou activation vocale ? Choisis dans Paramètres → Microphone, ou ouvre Paramètres vocaux… avec la petite flèche à côté du micro. Le Push-to-talk fonctionne aussi avec les boutons de la souris."
     },
     "panel": {
       "title": "Ton panneau utilisateur",

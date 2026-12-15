@@ -6,7 +6,8 @@
   "sections": {
     "general": "Ginearálta",
     "account": "Cuntas agus aitheantas",
-    "voiceAudio": "Guth agus fuaim",
+    "microphone": "Micreafón",
+    "audio": "Fuaim",
     "chatNotifications": "Comhrá agus fógraí",
     "privacy": "Príobháideachas agus ceangail",
     "appearance": "Cuma",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Tosú, teanga, nuashonruithe agus inrochtaineacht.",
     "account": "D’aitheantais, do phróifíl agus an méid a chomhroinneann tú.",
-    "voiceAudio": "Micreafón, callairí, an chaoi a labhraíonn tú agus an chaoi a gcloistear thú.",
+    "microphone": "Do mhicreafón, conas a labhraíonn tú agus conas a fhuaimníonn tú.",
+    "audio": "Callairí nó cluasáin, airde fuaime agus cáilíocht gutha.",
     "chatNotifications": "Fógraí, teachtaireachtaí príobháideacha, daoine bactha agus stair na dteachtaireachtaí.",
     "privacy": "An chaoi a gceanglaíonn tú le daoine eile agus an méid a luchtaíonn Mumcord ón taobh amuigh.",
     "appearance": "Téama, leagan amach agus liosta na gcainéal.",
     "servers": "Ceangail le roinnt freastalaithe agus socruithe do gach freastalaí.",
-    "gaming": "An forleagan sa chluiche, fuaim shuímh agus breiseáin chluiche.",
+    "gaming": "An forleagan i gcluichí agus breiseáin cluichí.",
     "advanced": "Uirlisí forbróra, diagnóisic, stóras agus ceadúnais.",
     "about": "Leagan, tacaíocht agus an treoraí socraithe.",
     "plugins": "Ritheann breiseáin i mbosca gainimh agus ní fhaigheann siad ach an méid a cheadaíonn tú. Ní fheiceann siad d’fhuaim, do chomhaid ná do theastas riamh.",
@@ -175,9 +177,12 @@
     "phoneTooLarge": "Tá sé seo an iomarca d'aistriú amháin. Roghnaigh níos lú iontrálacha."
   },
   "audio": {
-    "devices": "Feistí",
     "input": "Micreafón",
     "output": "Callairí nó cluasáin",
+    "outputDevice": "Gléas aschuir",
+    "volume": "Airde fuaime",
+    "volumeHint": "Airde fuaime gach duine a chloiseann tú. Mar an gcéanna leis an airde fuaime sa bharra gutha.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Réamhshocrú an chórais",
     "unavailableDevice": "Feiste shábháilte (gan cheangal)",
     "test": "Tástáil micreafóin",
@@ -189,6 +194,7 @@
     "testPlaying": "Ag seinm do ghutha ar ais…",
     "musicQuality": "Cáilíocht cheoil",
     "musicQualityHint": "Tiúnann sé an t-ionchódóir don cheol agus cuireann sé laghdú torainn agus airde fuaime uathoibríoch as. Is fearr a oibríonn Push-to-talk.",
+    "voiceQuality": "Cáilíocht gutha",
     "bitrate": "Ráta giotán",
     "bitrateMax": "Uas.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -276,7 +282,7 @@
     "keyMissing": "Socraigh eochair, nó ní chloisfidh aon duine thú.",
     "keyRejected": "Ní féidir an eochair sin a úsáid. Bain triail as eochair eile, le Ctrl, Alt nó Shift más mian leat.",
     "keyNotConfirmed": "Níor dheimhnigh an deasc an t-aicearra. Bain triail eile as agus glac leis an dialóg chórais, nó sann an eochair i socruithe aicearraí na deisce.",
-    "processing": "Próiseáil agus cáilíocht",
+    "soundOfVoice": "Fuaim do ghutha",
     "noiseSuppression": "Laghdú torainn",
     "noiseSuppressionHint": "Scagann sé torann cúlra amach, ar nós méarchlár agus gaothrán.",
     "noiseChoice": {
@@ -1973,5 +1979,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Ardroghanna",
+    "microphone": "Ceangail balbhaithe go dtí go rachaidh mé isteach i gcainéal · Aicearraí · Cianrialú",
+    "audio": "Fuaim físeáin (níos ísle agus daoine ag caint) · Cainéil a bhfuiltear ag éisteacht leo (leibhéal agus mo chainéal ag caint)"
   }
 }

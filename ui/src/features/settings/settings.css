@@ -469,6 +469,94 @@
   margin: var(--space-2) 0 var(--space-1);
 }
 
+/* Label above a full-width control, as in the device cards (#1117). */
+.settings-field__label {
+  display: block;
+  margin: 0 0 var(--space-1);
+  font-weight: var(--font-weight-bold);
+}
+
+.settings-field--stacked {
+  margin-bottom: var(--space-3);
+}
+
+.settings-field--stacked .select {
+  display: block;
+  width: 100%;
+}
+
+/* Microphone level with "Start test" beside it (#1117). */
+.settings-mic-test {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.settings-mic-test .settings-meter {
+  flex: 1 1 auto;
+  max-width: none;
+}
+
+.settings-mic-test .settings-button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.settings-field .overlay-settings__slider input[type="range"] {
+  flex: 1 1 auto;
+}
+
+/* "Advanced" at the end of a page: a collapsed row that opens a grid of rarely used cards. */
+.settings-fold {
+  grid-column: 1 / -1;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+}
+
+.settings-fold__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: inherit;
+  cursor: pointer;
+  list-style: none;
+}
+
+.settings-fold__summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-fold__summary:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.settings-fold__chevron {
+  align-self: center;
+  flex: none;
+  transition: transform var(--duration-fast) ease;
+}
+
+.settings-fold[open] .settings-fold__chevron {
+  transform: rotate(90deg);
+}
+
+.settings-fold__title {
+  font-weight: var(--font-weight-bold);
+}
+
+.settings-fold__hint {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.settings-fold__cards {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
 /* Label on the left, control on the right: same rhythm as the switches. */
 .settings-control-row {
   display: flex;

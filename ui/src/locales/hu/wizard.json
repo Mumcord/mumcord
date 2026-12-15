@@ -104,7 +104,7 @@
     "voiceActivationDesc": "A mikrofon akkor nyílik meg, amikor beszélsz. Nem kell semmit nyomva tartani.",
     "pushToTalkDesc": "Zajos helyekre a legjobb. Te választod a billentyűt.",
     "sensitivity": "Érzékenység",
-    "changeLater": "Mindezt később módosíthatod a Beállítások → Beszéd és hang menüben."
+    "changeLater": "Mindezt később módosíthatod a Beállítások → Mikrofon menüben."
   },
   "style": {
     "title": "Mennyit szeretnél megosztani?",

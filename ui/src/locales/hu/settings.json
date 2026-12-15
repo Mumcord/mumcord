@@ -6,7 +6,8 @@
   "sections": {
     "general": "Általános",
     "account": "Fiók és identitás",
-    "voiceAudio": "Beszéd és hang",
+    "microphone": "Mikrofon",
+    "audio": "Hang",
     "chatNotifications": "Csevegés és értesítések",
     "privacy": "Adatvédelem és kapcsolatok",
     "appearance": "Megjelenés",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Indítás, nyelv, frissítések és kisegítő lehetőségek.",
     "account": "Az identitásaid, a profilod és amit megosztasz.",
-    "voiceAudio": "Mikrofon, hangszórók, hogyan beszélsz és hogyan hangzol.",
+    "microphone": "A mikrofonod, hogyan beszélsz és hogyan hangzol.",
+    "audio": "Hangszórók vagy fejhallgató, hangerő és hangminőség.",
     "chatNotifications": "Értesítések, privát üzenetek, letiltott személyek és az üzenetelőzmények.",
     "privacy": "Hogyan kapcsolódsz másokhoz, és mit tölt be a Mumcord kívülről.",
     "appearance": "Téma, elrendezés és a csatornalista.",
     "servers": "Kapcsolatok több szerverhez és szerverenkénti beállítások.",
-    "gaming": "A játékon belüli overlay, a térhatású hang és a játékbővítmények.",
+    "gaming": "A játékon belüli átfedés és a játékbővítmények.",
     "advanced": "Fejlesztői eszközök, diagnosztika, tárhely és licencek.",
     "about": "Verzió, támogatás és a beállítási varázsló.",
     "plugins": "A bővítmények elszigetelt környezetben futnak, és csak azt kapják meg, amit engedélyezel. Soha nem látják a hangodat, a fájljaidat vagy a tanúsítványodat.",
@@ -166,9 +168,12 @@
     "phoneTooLarge": "Ez túl sok egy átvitelhez. Válassz kevesebb elemet."
   },
   "audio": {
-    "devices": "Eszközök",
     "input": "Mikrofon",
     "output": "Hangszóró vagy fejhallgató",
+    "outputDevice": "Kimeneti eszköz",
+    "volume": "Hangerő",
+    "volumeHint": "Mindenki hangereje, akit hallasz. Ugyanaz, mint a hangsáv hangereje.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Rendszer alapértelmezése",
     "unavailableDevice": "Mentett eszköz (nincs csatlakoztatva)",
     "test": "Mikrofonteszt",
@@ -180,6 +185,7 @@
     "testPlaying": "A hangod visszajátszása…",
     "musicQuality": "Zenei minőség",
     "musicQualityHint": "Zenére hangolja a kódolót, és kikapcsolja a zajszűrést és az automatikus hangerőt. Push-to-talkkal működik a legjobban.",
+    "voiceQuality": "Hangminőség",
     "bitrate": "Bitráta",
     "bitrateMax": "Max.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -264,7 +270,7 @@
     "keyMissing": "Állíts be egy billentyűt, különben senki sem hall.",
     "keyRejected": "Ez a billentyű nem használható. Próbálj másikat, akár Ctrl, Alt vagy Shift billentyűvel együtt.",
     "keyNotConfirmed": "Az asztali környezet nem erősítette meg a gyorsbillentyűt. Próbáld újra, és fogadd el a rendszer párbeszédablakát, vagy rendeld hozzá a billentyűt az asztali környezet gyorsbillentyű-beállításaiban.",
-    "processing": "Feldolgozás és minőség",
+    "soundOfVoice": "A hangod hangzása",
     "noiseSuppression": "Zajszűrés",
     "noiseSuppressionHint": "Kiszűri a háttérzajt, például a billentyűzetet és a ventilátorokat.",
     "noiseChoice": {
@@ -1922,5 +1928,10 @@
       "seconds": "{{seconds}} mp",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Speciális",
+    "microphone": "Némítva csatlakozás, amíg be nem lépek egy csatornába · Gyorsbillentyűk · Távirányítás",
+    "audio": "Videó hangja (halkítás, amíg mások beszélnek) · Hallgatott csatornák (szint, amíg a csatornám beszél)"
   }
 }

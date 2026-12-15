@@ -68,7 +68,7 @@ export interface View extends ViewState {
   openSettings: (section?: SettingsSection) => void;
   /** Opens the settings on the Gaming & Overlay group. */
   openOverlaySettings: () => void;
-  /** Opens the settings on the Voice & Audio group. */
+  /** Opens the settings on the Audio group (output device, volume, voice quality). */
   openAudioSettings: () => void;
   /** Opens the settings on the Privacy & Connections group. */
   openPrivacySettings: () => void;

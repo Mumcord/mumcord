@@ -104,7 +104,7 @@
     "voiceActivationDesc": "Konuştuğunda mikrofonun açılır. Basılı tutacak veya basacak bir şey yok.",
     "pushToTalkDesc": "Gürültülü odalar için en iyisi. Tuşu sen seçersin.",
     "sensitivity": "Hassasiyet",
-    "changeLater": "Bunların hepsini daha sonra Ayarlar → Ses bölümünden değiştirebilirsin."
+    "changeLater": "Bunların hepsini daha sonra Ayarlar → Mikrofon bölümünden değiştirebilirsin."
   },
   "style": {
     "title": "Ne kadarını paylaşmak istersin?",

@@ -6,7 +6,8 @@
   "sections": {
     "general": "Allgemein",
     "account": "Konto & Identität",
-    "voiceAudio": "Sprache & Audio",
+    "microphone": "Mikrofon",
+    "audio": "Audio",
     "chatNotifications": "Chat & Benachrichtigungen",
     "privacy": "Privatsphäre & Verbindungen",
     "appearance": "Darstellung",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Start, Sprache, Updates und Barrierefreiheit.",
     "account": "Deine Identitäten, dein Profil und was du teilst.",
-    "voiceAudio": "Mikrofon, Lautsprecher, wie du sprichst und wie du klingst.",
+    "microphone": "Dein Mikrofon, wie du sprichst und wie du klingst.",
+    "audio": "Lautsprecher oder Kopfhörer, Lautstärke und Sprachqualität.",
     "chatNotifications": "Benachrichtigungen, Privatnachrichten, blockierte Personen und Nachrichtenverlauf.",
     "privacy": "Wie du dich mit anderen verbindest und was Mumcord von außerhalb lädt.",
     "appearance": "Design, Layout und die Kanalliste.",
     "servers": "Verbindungen zu mehreren Servern und Einstellungen pro Server.",
-    "gaming": "Das In-Game-Overlay, positionsabhängiger Ton und Spiel-Plugins.",
+    "gaming": "Das In-Game-Overlay und Spiel-Plugins.",
     "advanced": "Entwicklerwerkzeuge, Diagnose, Speicher und Lizenzen.",
     "about": "Version, Support und der Einrichtungsassistent.",
     "plugins": "Plugins laufen in einer Sandbox und bekommen nur, was du erlaubst. Sie sehen nie dein Audio, deine Dateien oder dein Zertifikat.",
@@ -166,9 +168,12 @@
     "phoneTooLarge": "Das ist zu viel für eine Übertragung. Wähle weniger Einträge aus."
   },
   "audio": {
-    "devices": "Geräte",
     "input": "Mikrofon",
     "output": "Lautsprecher oder Kopfhörer",
+    "outputDevice": "Ausgabegerät",
+    "volume": "Lautstärke",
+    "volumeHint": "Lautstärke aller, die du hörst. Dieselbe wie die Lautstärke in der Sprachleiste.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Systemstandard",
     "unavailableDevice": "Gespeichertes Gerät (nicht verbunden)",
     "test": "Mikrofontest",
@@ -180,6 +185,7 @@
     "testPlaying": "Wiedergabe deiner Stimme…",
     "musicQuality": "Musikqualität",
     "musicQualityHint": "Stimmt den Encoder auf Musik ab und schaltet Rauschunterdrückung und automatische Lautstärke aus. Push-to-Talk funktioniert am besten.",
+    "voiceQuality": "Sprachqualität",
     "bitrate": "Bitrate",
     "bitrateMax": "Max.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -264,7 +270,7 @@
     "keyMissing": "Lege eine Taste fest, sonst hört dich niemand.",
     "keyRejected": "Diese Taste kann nicht verwendet werden. Versuche eine andere, optional mit Strg, Alt oder Umschalt.",
     "keyNotConfirmed": "Die Arbeitsumgebung hat das Tastenkürzel nicht bestätigt. Versuche es erneut und bestätige den Systemdialog oder lege die Taste in den Tastenkürzel-Einstellungen deiner Arbeitsumgebung fest.",
-    "processing": "Verarbeitung & Qualität",
+    "soundOfVoice": "Klang deiner Stimme",
     "noiseSuppression": "Rauschunterdrückung",
     "noiseSuppressionHint": "Filtert Hintergrundgeräusche wie Tastaturen und Lüfter heraus.",
     "noiseChoice": {
@@ -1922,5 +1928,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Erweitert",
+    "microphone": "Stumm verbinden, bis ich einem Kanal beitrete · Tastenkürzel · Fernsteuerung",
+    "audio": "Videoton (leiser, während andere sprechen) · Mitgehörte Kanäle (Pegel, während mein Kanal spricht)"
   }
 }

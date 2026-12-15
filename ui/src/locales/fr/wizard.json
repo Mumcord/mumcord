@@ -104,7 +104,7 @@
     "voiceActivationDesc": "Ton micro s’ouvre quand tu parles. Rien à maintenir ni à appuyer.",
     "pushToTalkDesc": "Idéal dans les pièces bruyantes. Tu choisis la touche.",
     "sensitivity": "Sensibilité",
-    "changeLater": "Tu peux tout modifier plus tard dans Paramètres → Voix et audio."
+    "changeLater": "Tu peux tout modifier plus tard dans Paramètres → Microphone."
   },
   "style": {
     "title": "Que veux-tu partager ?",

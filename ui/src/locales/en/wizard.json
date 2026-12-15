@@ -104,7 +104,7 @@
     "voiceActivationDesc": "Your microphone opens when you talk. Nothing to hold or press.",
     "pushToTalkDesc": "Best for noisy rooms. You choose the key.",
     "sensitivity": "Sensitivity",
-    "changeLater": "You can change all of this later in Settings → Voice & Audio."
+    "changeLater": "You can change all of this later in Settings → Microphone."
   },
   "style": {
     "title": "How much do you want to share?",

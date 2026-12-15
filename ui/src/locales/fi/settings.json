@@ -6,7 +6,8 @@
   "sections": {
     "general": "Yleiset",
     "account": "Tili ja identiteetti",
-    "voiceAudio": "Puhe ja ääni",
+    "microphone": "Mikrofoni",
+    "audio": "Ääni",
     "chatNotifications": "Chat ja ilmoitukset",
     "privacy": "Yksityisyys ja yhteydet",
     "appearance": "Ulkoasu",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Käynnistys, kieli, päivitykset ja saavutettavuus.",
     "account": "Identiteettisi, profiilisi ja se, mitä jaat.",
-    "voiceAudio": "Mikrofoni, kaiuttimet, miten puhut ja miltä kuulostat.",
+    "microphone": "Mikrofonisi, miten puhut ja miltä kuulostat.",
+    "audio": "Kaiuttimet tai kuulokkeet, äänenvoimakkuus ja äänenlaatu.",
     "chatNotifications": "Ilmoitukset, yksityisviestit, estetyt henkilöt ja viestihistoria.",
     "privacy": "Miten yhdistät muihin ja mitä Mumcord lataa ulkopuolelta.",
     "appearance": "Teema, asettelu ja kanavaluettelo.",
     "servers": "Yhteydet useisiin palvelimiin ja palvelinkohtaiset asetukset.",
-    "gaming": "Pelinsisäinen peittokuva, sijaintiääni ja pelilisäosat.",
+    "gaming": "Pelinsisäinen peittokuva ja pelilaajennukset.",
     "advanced": "Kehittäjätyökalut, diagnostiikka, tallennustila ja lisenssit.",
     "about": "Versio, tuki ja ohjattu käyttöönotto.",
     "plugins": "Lisäosat toimivat hiekkalaatikossa ja saavat vain sen, minkä sallit. Ne eivät koskaan näe ääntäsi, tiedostojasi tai varmennettasi.",
@@ -166,9 +168,12 @@
     "phoneTooLarge": "Tämä on liikaa yhteen siirtoon. Valitse vähemmän kohteita."
   },
   "audio": {
-    "devices": "Laitteet",
     "input": "Mikrofoni",
     "output": "Kaiuttimet tai kuulokkeet",
+    "outputDevice": "Lähtölaite",
+    "volume": "Äänenvoimakkuus",
+    "volumeHint": "Kaikkien kuulemiesi äänenvoimakkuus. Sama kuin puhepalkin äänenvoimakkuus.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Järjestelmän oletus",
     "unavailableDevice": "Tallennettu laite (ei kytketty)",
     "test": "Mikrofonitesti",
@@ -180,6 +185,7 @@
     "testPlaying": "Toistetaan ääntäsi…",
     "musicQuality": "Musiikkilaatu",
     "musicQualityHint": "Virittää enkooderin musiikille ja poistaa käytöstä kohinanvaimennuksen ja automaattisen äänenvoimakkuuden. Push-to-talk toimii parhaiten.",
+    "voiceQuality": "Äänenlaatu",
     "bitrate": "Bittinopeus",
     "bitrateMax": "Maks.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -264,7 +270,7 @@
     "keyMissing": "Aseta näppäin, muuten kukaan ei kuule sinua.",
     "keyRejected": "Tätä näppäintä ei voi käyttää. Kokeile toista näppäintä, halutessasi Ctrl-, Alt- tai Shift-näppäimen kanssa.",
     "keyNotConfirmed": "Työpöytä ei vahvistanut pikanäppäintä. Yritä uudelleen ja hyväksy järjestelmän ikkuna tai määritä näppäin työpöydän pikanäppäinasetuksissa.",
-    "processing": "Käsittely ja laatu",
+    "soundOfVoice": "Äänesi sointi",
     "noiseSuppression": "Kohinanvaimennus",
     "noiseSuppressionHint": "Suodattaa taustamelun, kuten näppäimistön ja tuulettimien äänet.",
     "noiseChoice": {
@@ -1922,5 +1928,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Lisäasetukset",
+    "microphone": "Yhdistä mykistettynä, kunnes liityn kanavalle · Pikanäppäimet · Etähallinta",
+    "audio": "Videoiden ääni (hiljemmalle, kun muut puhuvat) · Kuunneltavat kanavat (taso, kun kanavani puhuu)"
   }
 }

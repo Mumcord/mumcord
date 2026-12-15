@@ -104,7 +104,7 @@
     "voiceActivationDesc": "Mikrofoni aukeaa, kun puhut. Ei mitään pidettävää tai painettavaa.",
     "pushToTalkDesc": "Paras meluisiin tiloihin. Valitset näppäimen itse.",
     "sensitivity": "Herkkyys",
-    "changeLater": "Voit muuttaa kaiken tämän myöhemmin kohdassa Asetukset → Puhe ja ääni."
+    "changeLater": "Voit muuttaa kaiken tämän myöhemmin kohdassa Asetukset → Mikrofoni."
   },
   "style": {
     "title": "Kuinka paljon haluat jakaa?",

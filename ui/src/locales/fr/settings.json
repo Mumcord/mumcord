@@ -6,7 +6,8 @@
   "sections": {
     "general": "Général",
     "account": "Compte et identité",
-    "voiceAudio": "Voix et audio",
+    "microphone": "Microphone",
+    "audio": "Audio",
     "chatNotifications": "Chat et notifications",
     "privacy": "Confidentialité et connexions",
     "appearance": "Apparence",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Démarrage, langue, mises à jour et accessibilité.",
     "account": "Tes identités, ton profil et ce que tu partages.",
-    "voiceAudio": "Microphone, haut-parleurs, ta façon de parler et ton rendu sonore.",
+    "microphone": "Votre microphone, votre façon de parler et votre son.",
+    "audio": "Haut-parleurs ou casque, volume et qualité vocale.",
     "chatNotifications": "Notifications, messages privés, personnes bloquées et historique des messages.",
     "privacy": "Comment tu te connectes aux autres et ce que Mumcord charge depuis l’extérieur.",
     "appearance": "Thème, disposition et liste des salons.",
     "servers": "Connexions à plusieurs serveurs et paramètres par serveur.",
-    "gaming": "L’overlay en jeu, l’audio positionnel et les plugins de jeu.",
+    "gaming": "L’overlay en jeu et les plugins de jeu.",
     "advanced": "Outils de développement, diagnostics, stockage et licences.",
     "about": "Version, assistance et assistant de configuration.",
     "plugins": "Les plugins s’exécutent dans un bac à sable et n’obtiennent que ce que tu autorises. Ils ne voient jamais ton audio, tes fichiers ni ton certificat.",
@@ -169,9 +171,12 @@
     "phoneTooLarge": "C'est trop pour un seul transfert. Sélectionne moins d'éléments."
   },
   "audio": {
-    "devices": "Périphériques",
     "input": "Microphone",
     "output": "Haut-parleurs ou casque",
+    "outputDevice": "Périphérique de sortie",
+    "volume": "Volume",
+    "volumeHint": "Volume de toutes les personnes que vous entendez. Le même que le volume de la barre vocale.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Par défaut du système",
     "unavailableDevice": "Périphérique enregistré (non connecté)",
     "test": "Test du microphone",
@@ -183,6 +188,7 @@
     "testPlaying": "Lecture de ta voix…",
     "musicQuality": "Qualité musicale",
     "musicQualityHint": "Adapte l’encodeur à la musique et désactive la suppression du bruit et le volume automatique. Idéal avec le Push-to-talk.",
+    "voiceQuality": "Qualité vocale",
     "bitrate": "Débit",
     "bitrateMax": "Max",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -268,7 +274,7 @@
     "keyMissing": "Définis une touche, sinon personne ne t’entendra.",
     "keyRejected": "Cette touche ne peut pas être utilisée. Essaie-en une autre, éventuellement avec Ctrl, Alt ou Maj.",
     "keyNotConfirmed": "Le bureau n’a pas confirmé le raccourci. Réessaie et accepte la boîte de dialogue système, ou attribue la touche dans les paramètres de raccourcis du bureau.",
-    "processing": "Traitement et qualité",
+    "soundOfVoice": "Le son de votre voix",
     "noiseSuppression": "Suppression du bruit",
     "noiseSuppressionHint": "Filtre les bruits de fond comme les claviers et les ventilateurs.",
     "noiseChoice": {
@@ -1939,5 +1945,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} i/s"
     }
+  },
+  "advancedFold": {
+    "title": "Avancé",
+    "microphone": "Se connecter micro coupé jusqu’à ce que je rejoigne un salon · Raccourcis · Contrôle à distance",
+    "audio": "Son des vidéos (baisser quand les gens parlent) · Salons écoutés (niveau quand mon salon parle)"
   }
 }

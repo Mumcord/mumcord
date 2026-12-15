@@ -6,7 +6,8 @@
   "sections": {
     "general": "Općenito",
     "account": "Račun i identitet",
-    "voiceAudio": "Glas i zvuk",
+    "microphone": "Mikrofon",
+    "audio": "Zvuk",
     "chatNotifications": "Chat i obavijesti",
     "privacy": "Privatnost i veze",
     "appearance": "Izgled",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Pokretanje, jezik, ažuriranja i pristupačnost.",
     "account": "Tvoji identiteti, profil i ono što dijeliš.",
-    "voiceAudio": "Mikrofon, zvučnici, kako govoriš i kako zvučiš.",
+    "microphone": "Vaš mikrofon, kako govorite i kako zvučite.",
+    "audio": "Zvučnici ili slušalice, glasnoća i kvaliteta glasa.",
     "chatNotifications": "Obavijesti, privatne poruke, blokirane osobe i povijest poruka.",
     "privacy": "Kako se povezuješ s drugima i što Mumcord učitava izvana.",
     "appearance": "Tema, raspored i popis kanala.",
     "servers": "Veze s više poslužitelja i postavke po poslužitelju.",
-    "gaming": "Overlay u igri, pozicijski zvuk i dodaci za igre.",
+    "gaming": "Preklapanje u igrama i dodaci za igre.",
     "advanced": "Razvojni alati, dijagnostika, pohrana i licence.",
     "about": "Verzija, podrška i čarobnjak za postavljanje.",
     "plugins": "Dodaci rade u izoliranom okruženju i dobivaju samo ono što dopustiš. Nikada ne vide tvoj zvuk, datoteke ni certifikat.",
@@ -169,9 +171,12 @@
     "phoneTooLarge": "Ovo je previše za jedan prijenos. Odaberi manje stavki."
   },
   "audio": {
-    "devices": "Uređaji",
     "input": "Mikrofon",
     "output": "Zvučnici ili slušalice",
+    "outputDevice": "Izlazni uređaj",
+    "volume": "Glasnoća",
+    "volumeHint": "Glasnoća svih koje čujete. Ista kao glasnoća u glasovnoj traci.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Zadano u sustavu",
     "unavailableDevice": "Spremljeni uređaj (nije priključen)",
     "test": "Test mikrofona",
@@ -183,6 +188,7 @@
     "testPlaying": "Reprodukcija tvog glasa…",
     "musicQuality": "Kvaliteta za glazbu",
     "musicQualityHint": "Prilagođava enkoder glazbi i isključuje potiskivanje šuma i automatsku glasnoću; za glazbu. Najbolje radi s Push-to-talk.",
+    "voiceQuality": "Kvaliteta glasa",
     "bitrate": "Brzina prijenosa",
     "bitrateMax": "Maks.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -268,7 +274,7 @@
     "keyMissing": "Postavi tipku, inače te nitko ne može čuti.",
     "keyRejected": "Ta se tipka ne može koristiti. Pokušaj s drugom tipkom, po želji uz Ctrl, Alt ili Shift.",
     "keyNotConfirmed": "Desktop nije potvrdio prečac. Pokušaj ponovno i prihvati dijalog sustava ili dodijeli tipku u postavkama prečaca desktopa.",
-    "processing": "Obrada i kvaliteta",
+    "soundOfVoice": "Zvuk vašeg glasa",
     "noiseSuppression": "Potiskivanje šuma",
     "noiseSuppressionHint": "Filtrira pozadinsku buku poput tipkovnice i ventilatora.",
     "noiseChoice": {
@@ -1939,5 +1945,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Napredno",
+    "microphone": "Poveži se s isključenim mikrofonom dok se ne pridružim kanalu · Prečaci · Daljinsko upravljanje",
+    "audio": "Zvuk videa (tiše dok ljudi govore) · Slušani kanali (razina dok moj kanal govori)"
   }
 }

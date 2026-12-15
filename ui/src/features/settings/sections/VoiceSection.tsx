@@ -208,11 +208,11 @@ export function ConnectingCard({ settings, update }: SettingsSectionProps) {
   );
 }
 
-/** Voice processing switches plus the quality options: music quality, low latency, bitrate. */
-export function ProcessingCard({ settings, update }: SettingsSectionProps) {
+/** Microphone page (#1117): noise suppression, echo cancellation and automatic volume. */
+export function VoiceSoundCard({ settings, update }: SettingsSectionProps) {
   const { t } = useTranslation("settings");
   return (
-    <Group title={t("voice.processing")} icon="sliders">
+    <Group title={t("voice.soundOfVoice")} icon="sliders">
       <NoiseSuppressionRadios settings={settings} update={update} />
       {settings.talkMode === "voiceActivation" &&
         (settings.noiseSuppressionBackend === "light" || !settings.noiseSuppression) && (
@@ -235,6 +235,16 @@ export function ProcessingCard({ settings, update }: SettingsSectionProps) {
           update({ autoGain });
         }}
       />
+    </Group>
+  );
+}
+
+/** Audio page (#1117): what you send, i.e. bitrate, music quality and low-latency mode. */
+export function VoiceQualityCard({ settings, update }: SettingsSectionProps) {
+  const { t } = useTranslation("settings");
+  return (
+    <Group title={t("audio.voiceQuality")} icon="gauge">
+      <BitrateSlider settings={settings} update={update} />
       <Switch
         label={t("audio.musicQuality")}
         description={t("audio.musicQualityHint")}
@@ -244,7 +254,6 @@ export function ProcessingCard({ settings, update }: SettingsSectionProps) {
         }}
       />
       <LowLatencyGroup settings={settings} update={update} />
-      <BitrateSlider settings={settings} update={update} />
     </Group>
   );
 }

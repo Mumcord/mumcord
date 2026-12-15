@@ -6,7 +6,8 @@
   "sections": {
     "general": "Allmänt",
     "account": "Konto och identitet",
-    "voiceAudio": "Röst och ljud",
+    "microphone": "Mikrofon",
+    "audio": "Ljud",
     "chatNotifications": "Chatt och aviseringar",
     "privacy": "Integritet och anslutningar",
     "appearance": "Utseende",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Start, språk, uppdateringar och tillgänglighet.",
     "account": "Dina identiteter, din profil och vad du delar.",
-    "voiceAudio": "Mikrofon, högtalare, hur du pratar och hur du låter.",
+    "microphone": "Din mikrofon, hur du pratar och hur du låter.",
+    "audio": "Högtalare eller hörlurar, volym och röstkvalitet.",
     "chatNotifications": "Aviseringar, privata meddelanden, blockerade personer och meddelandehistorik.",
     "privacy": "Hur du ansluter till andra och vad Mumcord läser in utifrån.",
     "appearance": "Tema, layout och kanallistan.",
     "servers": "Anslutningar till flera servrar och inställningar per server.",
-    "gaming": "Överlägget i spel, positionsljud och speltillägg.",
+    "gaming": "Överlägget i spel och spelplugins.",
     "advanced": "Utvecklarverktyg, diagnostik, lagring och licenser.",
     "about": "Version, support och konfigurationsguiden.",
     "plugins": "Tillägg körs i en sandlåda och får bara det du tillåter. De ser aldrig ditt ljud, dina filer eller ditt certifikat.",
@@ -166,9 +168,12 @@
     "phoneTooLarge": "Det här är för mycket för en överföring. Välj färre poster."
   },
   "audio": {
-    "devices": "Enheter",
     "input": "Mikrofon",
     "output": "Högtalare eller hörlurar",
+    "outputDevice": "Utgångsenhet",
+    "volume": "Volym",
+    "volumeHint": "Volymen för alla du hör. Samma som volymen i röstfältet.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Systemstandard",
     "unavailableDevice": "Sparad enhet (inte ansluten)",
     "test": "Mikrofontest",
@@ -180,6 +185,7 @@
     "testPlaying": "Spelar upp din röst…",
     "musicQuality": "Musikkvalitet",
     "musicQualityHint": "Anpassar kodaren för musik och stänger av brusreducering och automatisk volym. För musik fungerar Push-to-talk bäst.",
+    "voiceQuality": "Röstkvalitet",
     "bitrate": "Bithastighet",
     "bitrateMax": "Max",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -264,7 +270,7 @@
     "keyMissing": "Välj en tangent, annars kan ingen höra dig.",
     "keyRejected": "Den tangenten kan inte användas. Prova en annan tangent, gärna med Ctrl, Alt eller Skift.",
     "keyNotConfirmed": "Skrivbordet bekräftade inte kortkommandot. Försök igen och godkänn systemdialogen, eller tilldela tangenten i skrivbordets kortkommandoinställningar.",
-    "processing": "Bearbetning och kvalitet",
+    "soundOfVoice": "Hur din röst låter",
     "noiseSuppression": "Brusreducering",
     "noiseSuppressionHint": "Filtrerar bort bakgrundsljud som tangentbord och fläktar.",
     "noiseChoice": {
@@ -1922,5 +1928,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Avancerat",
+    "microphone": "Anslut med avstängd mikrofon tills jag går med i en kanal · Kortkommandon · Fjärrstyrning",
+    "audio": "Videoljud (sänk medan andra pratar) · Kanaler du lyssnar på (nivå medan min kanal pratar)"
   }
 }

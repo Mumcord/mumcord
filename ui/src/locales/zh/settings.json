@@ -6,7 +6,8 @@
   "sections": {
     "general": "常规",
     "account": "账户与身份",
-    "voiceAudio": "语音与音频",
+    "microphone": "麦克风",
+    "audio": "音频",
     "chatNotifications": "聊天与通知",
     "privacy": "隐私与连接",
     "appearance": "外观",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "启动、语言、更新和无障碍。",
     "account": "你的身份、资料以及你分享的内容。",
-    "voiceAudio": "麦克风、扬声器、你如何说话以及你的声音。",
+    "microphone": "你的麦克风、说话方式和声音效果。",
+    "audio": "扬声器或耳机、音量和语音质量。",
     "chatNotifications": "通知、私信、被屏蔽的人和消息记录。",
     "privacy": "你如何与他人连接，以及 Mumcord 从外部加载什么。",
     "appearance": "主题、布局和频道列表。",
     "servers": "连接到多个服务器以及每个服务器的设置。",
-    "gaming": "游戏内叠加层、定位音频和游戏插件。",
+    "gaming": "游戏内叠加层和游戏插件。",
     "advanced": "开发者工具、诊断、存储和许可证。",
     "about": "版本、支持和设置向导。",
     "plugins": "插件在沙盒中运行，只获得你允许的权限。它们永远看不到你的音频、文件或证书。",
@@ -163,9 +165,12 @@
     "phoneTooLarge": "一次传输的内容过多。请减少选择项。"
   },
   "audio": {
-    "devices": "设备",
     "input": "麦克风",
     "output": "扬声器或耳机",
+    "outputDevice": "输出设备",
+    "volume": "音量",
+    "volumeHint": "你听到的所有人的音量。与语音栏中的音量相同。",
+    "percentValue": "{{percent}} %",
     "systemDefault": "系统默认",
     "unavailableDevice": "已保存的设备（未连接）",
     "test": "麦克风测试",
@@ -177,6 +182,7 @@
     "testPlaying": "正在回放你的声音…",
     "musicQuality": "音乐音质",
     "musicQualityHint": "为音乐调校编码器，并关闭降噪和自动音量；用于音乐。按键说话效果最佳。",
+    "voiceQuality": "语音质量",
     "bitrate": "比特率",
     "bitrateMax": "最大",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -260,7 +266,7 @@
     "keyMissing": "设置一个按键，否则没人能听到你。",
     "keyRejected": "该键无法使用。请尝试其他键，可配合 Ctrl、Alt 或 Shift。",
     "keyNotConfirmed": "桌面未确认该快捷键。请重试并接受系统对话框，或在桌面的快捷键设置中分配该键。",
-    "processing": "处理与音质",
+    "soundOfVoice": "你的声音",
     "noiseSuppression": "降噪",
     "noiseSuppressionHint": "过滤键盘和风扇等背景噪音。",
     "noiseChoice": {
@@ -1905,5 +1911,10 @@
       "seconds": "{{seconds}} 秒",
       "video": "{{height}}p，{{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "高级",
+    "microphone": "加入频道前保持静音连接 · 快捷键 · 远程控制",
+    "audio": "视频声音 (有人说话时降低) · 收听的频道 (我的频道说话时的音量)"
   }
 }

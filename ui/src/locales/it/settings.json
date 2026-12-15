@@ -6,7 +6,8 @@
   "sections": {
     "general": "Generali",
     "account": "Account e identità",
-    "voiceAudio": "Voce e audio",
+    "microphone": "Microfono",
+    "audio": "Audio",
     "chatNotifications": "Chat e notifiche",
     "privacy": "Privacy e connessioni",
     "appearance": "Aspetto",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Avvio, lingua, aggiornamenti e accessibilità.",
     "account": "Le tue identità, il tuo profilo e ciò che condividi.",
-    "voiceAudio": "Microfono, altoparlanti, come parli e come suoni.",
+    "microphone": "Il tuo microfono, come parli e come suoni.",
+    "audio": "Altoparlanti o cuffie, volume e qualità vocale.",
     "chatNotifications": "Notifiche, messaggi privati, persone bloccate e cronologia dei messaggi.",
     "privacy": "Come ti connetti agli altri e cosa Mumcord carica dall'esterno.",
     "appearance": "Tema, layout ed elenco dei canali.",
     "servers": "Connessioni a più server e impostazioni per server.",
-    "gaming": "L'overlay in gioco, l'audio posizionale e i plugin di gioco.",
+    "gaming": "L'overlay in gioco e i plugin dei giochi.",
     "advanced": "Strumenti per sviluppatori, diagnostica, archiviazione e licenze.",
     "about": "Versione, supporto e procedura guidata di configurazione.",
     "plugins": "I plugin vengono eseguiti in una sandbox e ricevono solo ciò che consenti. Non vedono mai il tuo audio, i tuoi file o il tuo certificato.",
@@ -169,9 +171,12 @@
     "phoneTooLarge": "È troppo per un solo trasferimento. Seleziona meno voci."
   },
   "audio": {
-    "devices": "Dispositivi",
     "input": "Microfono",
     "output": "Altoparlanti o cuffie",
+    "outputDevice": "Dispositivo di uscita",
+    "volume": "Volume",
+    "volumeHint": "Volume di tutte le persone che senti. Lo stesso del volume nella barra vocale.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Predefinito di sistema",
     "unavailableDevice": "Dispositivo salvato (non collegato)",
     "test": "Prova del microfono",
@@ -183,6 +188,7 @@
     "testPlaying": "Riproduzione della tua voce…",
     "musicQuality": "Qualità musica",
     "musicQualityHint": "Ottimizza l'encoder per la musica e disattiva la soppressione del rumore e il volume automatico. Funziona meglio con il Push-to-talk.",
+    "voiceQuality": "Qualità vocale",
     "bitrate": "Bitrate",
     "bitrateMax": "Max",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -268,7 +274,7 @@
     "keyMissing": "Imposta un tasto, altrimenti nessuno può sentirti.",
     "keyRejected": "Questo tasto non può essere usato. Prova un altro tasto, eventualmente con Ctrl, Alt o Maiusc.",
     "keyNotConfirmed": "Il desktop non ha confermato la scorciatoia. Riprova e accetta la finestra di sistema, oppure assegna il tasto nelle impostazioni delle scorciatoie del desktop.",
-    "processing": "Elaborazione e qualità",
+    "soundOfVoice": "Suono della tua voce",
     "noiseSuppression": "Soppressione del rumore",
     "noiseSuppressionHint": "Filtra i rumori di fondo come tastiere e ventole.",
     "noiseChoice": {
@@ -1939,5 +1945,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Avanzate",
+    "microphone": "Connetti con microfono disattivato finché non entro in un canale · Scorciatoie · Controllo remoto",
+    "audio": "Audio dei video (abbassa mentre le persone parlano) · Canali in ascolto (livello mentre parla il mio canale)"
   }
 }

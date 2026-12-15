@@ -6,7 +6,8 @@
   "sections": {
     "general": "一般",
     "account": "アカウントとアイデンティティ",
-    "voiceAudio": "ボイスとオーディオ",
+    "microphone": "マイク",
+    "audio": "オーディオ",
     "chatNotifications": "チャットと通知",
     "privacy": "プライバシーと接続",
     "appearance": "外観",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "起動、言語、アップデート、アクセシビリティ。",
     "account": "アイデンティティ、プロフィール、共有する内容。",
-    "voiceAudio": "マイク、スピーカー、話し方、聞こえ方。",
+    "microphone": "マイク、話し方、あなたの声の聞こえ方。",
+    "audio": "スピーカーまたはヘッドホン、音量、音声品質。",
     "chatNotifications": "通知、プライベートメッセージ、ブロックした人、メッセージ履歴。",
     "privacy": "ほかの人との接続方法と、Mumcordが外部から読み込むもの。",
     "appearance": "テーマ、レイアウト、チャンネルリスト。",
     "servers": "複数サーバーへの接続とサーバーごとの設定。",
-    "gaming": "ゲーム内オーバーレイ、位置オーディオ、ゲームプラグイン。",
+    "gaming": "ゲーム内オーバーレイとゲームプラグイン。",
     "advanced": "開発者ツール、診断、ストレージ、ライセンス。",
     "about": "バージョン、サポート、セットアップウィザード。",
     "plugins": "プラグインはサンドボックス内で実行され、あなたが許可したものしか取得できません。音声、ファイル、証明書を見ることはありません。",
@@ -163,9 +165,12 @@
     "phoneTooLarge": "1回の転送には多すぎます。項目を減らしてください。"
   },
   "audio": {
-    "devices": "デバイス",
     "input": "マイク",
     "output": "スピーカーまたはヘッドホン",
+    "outputDevice": "出力デバイス",
+    "volume": "音量",
+    "volumeHint": "聞こえるすべての人の音量です。ボイスバーの音量と同じです。",
+    "percentValue": "{{percent}} %",
     "systemDefault": "システムのデフォルト",
     "unavailableDevice": "保存済みのデバイス（未接続）",
     "test": "マイクのテスト",
@@ -177,6 +182,7 @@
     "testPlaying": "あなたの声を再生中…",
     "musicQuality": "音楽品質",
     "musicQualityHint": "エンコーダーを音楽向けに調整し、ノイズ抑制と自動音量調整をオフにします。音楽向けです。Push-to-talkとの併用がおすすめです。",
+    "voiceQuality": "音声品質",
     "bitrate": "ビットレート",
     "bitrateMax": "最大",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -260,7 +266,7 @@
     "keyMissing": "キーを設定してください。設定しないと、誰にも声が聞こえません。",
     "keyRejected": "このキーは使用できません。別のキーをお試しください（Ctrl、Alt、Shiftとの組み合わせも可）。",
     "keyNotConfirmed": "デスクトップでショートカットが確定されませんでした。もう一度試してシステムのダイアログを承認するか、デスクトップのショートカット設定でキーを割り当ててください。",
-    "processing": "処理と品質",
+    "soundOfVoice": "あなたの声の音",
     "noiseSuppression": "ノイズ抑制",
     "noiseSuppressionHint": "キーボードやファンなどの背景ノイズを除去します。",
     "noiseChoice": {
@@ -1905,5 +1911,10 @@
       "seconds": "{{seconds}} 秒",
       "video": "{{height}}p、{{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "詳細設定",
+    "microphone": "チャンネルに参加するまでミュートで接続 · ホットキー · リモートコントロール",
+    "audio": "動画のサウンド (誰かが話している間は下げる) · 聞いているチャンネル (自分のチャンネルが話している間のレベル)"
   }
 }

@@ -4,7 +4,8 @@ import type { SettingsIconName } from "./components/SettingsIcon";
 export const SECTION_IDS = [
   "general",
   "account",
-  "voiceAudio",
+  "microphone",
+  "audio",
   "screenSharing",
   "camera",
   "recording",
@@ -25,7 +26,8 @@ export const SET_APART_SECTIONS: readonly SectionId[] = ["advanced", "about"];
 export const SECTION_ICONS: Record<SectionId, SettingsIconName> = {
   general: "settings",
   account: "user",
-  voiceAudio: "mic",
+  microphone: "mic",
+  audio: "headphones",
   screenSharing: "monitor",
   camera: "camera",
   recording: "music",

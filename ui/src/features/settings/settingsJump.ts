@@ -76,3 +76,14 @@ export function headingOf(scope: HTMLElement): HTMLElement {
   heading.tabIndex = -1;
   return heading;
 }
+
+/** Opens every closed "Advanced" fold around `element`, so a jump can focus and show it. */
+export function revealFolds(element: HTMLElement): void {
+  for (
+    let fold = element.closest("details");
+    fold;
+    fold = fold.parentElement?.closest("details") ?? null
+  ) {
+    fold.open = true;
+  }
+}

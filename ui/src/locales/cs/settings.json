@@ -6,7 +6,8 @@
   "sections": {
     "general": "Obecné",
     "account": "Účet a identita",
-    "voiceAudio": "Hlas a zvuk",
+    "microphone": "Mikrofon",
+    "audio": "Zvuk",
     "chatNotifications": "Chat a oznámení",
     "privacy": "Soukromí a připojení",
     "appearance": "Vzhled",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "Spuštění, jazyk, aktualizace a přístupnost.",
     "account": "Tvoje identity, profil a co sdílíš.",
-    "voiceAudio": "Mikrofon, reproduktory, jak mluvíš a jak zníš.",
+    "microphone": "Váš mikrofon, jak mluvíte a jak zníte.",
+    "audio": "Reproduktory nebo sluchátka, hlasitost a kvalita hlasu.",
     "chatNotifications": "Oznámení, soukromé zprávy, blokované osoby a historie zpráv.",
     "privacy": "Jak se připojuješ k ostatním a co Mumcord načítá zvenčí.",
     "appearance": "Motiv, rozvržení a seznam kanálů.",
     "servers": "Připojení k více serverům a nastavení pro jednotlivé servery.",
-    "gaming": "Překrytí ve hře, poziční zvuk a herní pluginy.",
+    "gaming": "Překryvná vrstva ve hrách a herní pluginy.",
     "advanced": "Vývojářské nástroje, diagnostika, úložiště a licence.",
     "about": "Verze, podpora a průvodce nastavením.",
     "plugins": "Pluginy běží v izolovaném prostředí a dostanou jen to, co povolíš. Nikdy nevidí tvůj zvuk, soubory ani certifikát.",
@@ -172,9 +174,12 @@
     "phoneTooLarge": "Na jeden přenos je toho příliš. Vyber méně položek."
   },
   "audio": {
-    "devices": "Zařízení",
     "input": "Mikrofon",
     "output": "Reproduktory nebo sluchátka",
+    "outputDevice": "Výstupní zařízení",
+    "volume": "Hlasitost",
+    "volumeHint": "Hlasitost všech, které slyšíte. Stejná jako hlasitost v hlasové liště.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Výchozí podle systému",
     "unavailableDevice": "Uložené zařízení (nepřipojeno)",
     "test": "Test mikrofonu",
@@ -186,6 +191,7 @@
     "testPlaying": "Přehrávám tvůj hlas…",
     "musicQuality": "Kvalita pro hudbu",
     "musicQualityHint": "Vyladí kodér pro hudbu a vypne potlačení šumu a automatickou hlasitost. Nejlépe funguje s Push-to-talk.",
+    "voiceQuality": "Kvalita hlasu",
     "bitrate": "Datový tok",
     "bitrateMax": "Max.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -272,7 +278,7 @@
     "keyMissing": "Nastav klávesu, jinak tě nikdo neuslyší.",
     "keyRejected": "Tuto klávesu nelze použít. Zkus jinou, případně s Ctrl, Alt nebo Shift.",
     "keyNotConfirmed": "Desktop zkratku nepotvrdil. Zkus to znovu a potvrď systémový dialog, nebo klávesu přiřaď v nastavení zkratek desktopu.",
-    "processing": "Zpracování a kvalita",
+    "soundOfVoice": "Zvuk vašeho hlasu",
     "noiseSuppression": "Potlačení šumu",
     "noiseSuppressionHint": "Odfiltruje zvuky na pozadí, jako jsou klávesnice a větráky.",
     "noiseChoice": {
@@ -1956,5 +1962,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Pokročilé",
+    "microphone": "Ztlumit mikrofon, dokud se nepřipojím ke kanálu · Klávesové zkratky · Dálkové ovládání",
+    "audio": "Zvuk videa (ztlumit, když lidé mluví) · Poslouchané kanály (úroveň, když mluví můj kanál)"
   }
 }

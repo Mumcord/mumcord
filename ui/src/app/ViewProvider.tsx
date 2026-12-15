@@ -52,7 +52,7 @@ export function ViewProvider({ children }: { children: ReactNode }) {
         dispatch({ type: "openSettings", section: "gaming" });
       },
       openAudioSettings: () => {
-        dispatch({ type: "openSettings", section: "voiceAudio" });
+        dispatch({ type: "openSettings", section: "audio" });
       },
       openPrivacySettings: () => {
         dispatch({ type: "openSettings", section: "privacy" });

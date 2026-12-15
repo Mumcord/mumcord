@@ -6,7 +6,8 @@
   "sections": {
     "general": "一般",
     "account": "帳號與身分",
-    "voiceAudio": "語音與音訊",
+    "microphone": "麥克風",
+    "audio": "音訊",
     "chatNotifications": "聊天與通知",
     "privacy": "隱私與連線",
     "appearance": "外觀",
@@ -24,12 +25,13 @@
   "sectionDescriptions": {
     "general": "啟動、語言、更新和協助工具。",
     "account": "你的身分、個人檔案和你分享的內容。",
-    "voiceAudio": "麥克風、喇叭、你的說話方式和聲音。",
+    "microphone": "你的麥克風、說話方式和聲音效果。",
+    "audio": "喇叭或耳機、音量和語音品質。",
     "chatNotifications": "通知、私人訊息、封鎖的人和訊息記錄。",
     "privacy": "你如何與其他人連線，以及 Mumcord 從外部載入什麼。",
     "appearance": "主題、版面配置和頻道清單。",
     "servers": "與多個伺服器的連線，以及每個伺服器的設定。",
-    "gaming": "遊戲內覆蓋層、位置音訊和遊戲外掛程式。",
+    "gaming": "遊戲內疊加層和遊戲外掛程式。",
     "advanced": "開發人員工具、診斷、儲存空間和授權條款。",
     "about": "版本、支援和設定精靈。",
     "plugins": "外掛程式在沙箱中執行，只會取得你允許的權限。它們絕不會看到你的音訊、檔案或憑證。",
@@ -163,9 +165,12 @@
     "phoneTooLarge": "一次傳輸的內容太多。請選取較少的項目。"
   },
   "audio": {
-    "devices": "裝置",
     "input": "麥克風",
     "output": "喇叭或耳機",
+    "outputDevice": "輸出裝置",
+    "volume": "音量",
+    "volumeHint": "你聽到的所有人的音量。與語音列中的音量相同。",
+    "percentValue": "{{percent}} %",
     "systemDefault": "系統預設值",
     "unavailableDevice": "已儲存的裝置（未連接）",
     "test": "麥克風測試",
@@ -177,6 +182,7 @@
     "testPlaying": "正在播放你的聲音…",
     "musicQuality": "音樂品質",
     "musicQualityHint": "針對音樂調整編碼器，並關閉噪音抑制和自動音量；適用於音樂。使用 Push-to-talk 效果最好。",
+    "voiceQuality": "語音品質",
     "bitrate": "位元速率",
     "bitrateMax": "最高",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -260,7 +266,7 @@
     "keyMissing": "請設定按鍵，否則沒有人聽得到你。",
     "keyRejected": "無法使用該按鍵。請嘗試其他按鍵，可搭配 Ctrl、Alt 或 Shift。",
     "keyNotConfirmed": "桌面環境沒有確認快速鍵。請再試一次並接受系統對話方塊，或在桌面的快速鍵設定中指派按鍵。",
-    "processing": "處理與品質",
+    "soundOfVoice": "你的聲音",
     "noiseSuppression": "噪音抑制",
     "noiseSuppressionHint": "過濾鍵盤和風扇等背景噪音。",
     "noiseChoice": {
@@ -1905,5 +1911,10 @@
       "seconds": "{{seconds}} 秒",
       "video": "{{height}}p，{{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "進階",
+    "microphone": "在我加入頻道前以靜音狀態連線 · 快速鍵 · 遠端控制",
+    "audio": "影片聲音 (有人說話時降低) · 收聽的頻道 (我的頻道說話時的音量)"
   }
 }
