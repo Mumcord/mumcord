@@ -464,13 +464,15 @@ pub fn audio_codes(
     issue: Option<AudioIssue>,
 ) -> (Option<&'static str>, Option<&'static str>) {
     let health = match rating {
+        AudioRating::Measuring => return (None, None),
         AudioRating::Good => "good",
         AudioRating::Fair => "medium",
         AudioRating::Poor => "poor",
     };
+    // `Cpu` means the audio threads ran late, which is mostly scheduling rather than load.
     let issue = issue.map(|issue| match issue {
         AudioIssue::Network => "network",
-        AudioIssue::Cpu => "cpu",
+        AudioIssue::Cpu => "audio_timing",
         AudioIssue::Device => "device",
     });
     (Some(health), issue)
@@ -1243,7 +1245,7 @@ mod tests {
         assert_eq!(value["send_bitrate_kbps"], 40);
         assert_eq!(value["server_limit_kbps"], 72);
         assert_eq!(value["audio_health"], "medium");
-        assert_eq!(value["audio_issue"], "cpu");
+        assert_eq!(value["audio_issue"], "audio_timing");
         assert_eq!(value["processing_avg_ms"], 0.7);
         assert_eq!(value["processing_max_ms"], 2.3);
         assert_eq!(value["realtime_audio"], true);
@@ -1275,6 +1277,14 @@ mod tests {
         assert_eq!(
             audio_codes(AudioRating::Poor, Some(AudioIssue::Device)),
             (Some("poor"), Some("device"))
+        );
+        assert_eq!(
+            audio_codes(AudioRating::Fair, Some(AudioIssue::Cpu)),
+            (Some("medium"), Some("audio_timing"))
+        );
+        assert_eq!(
+            audio_codes(AudioRating::Measuring, Some(AudioIssue::Network)),
+            (None, None)
         );
     }
 
