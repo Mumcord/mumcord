@@ -253,11 +253,16 @@ pub async fn clipboard_files(
     let paths = copied_files(&app).await.inspect_err(|e| {
         tracing::warn!(code = ?e.code, "reading the copied files from the clipboard failed");
     })?;
-    dropped.allow(&paths, Instant::now());
-    Ok(paths
+    Ok(allow_copied(&dropped, paths, Instant::now()))
+}
+
+/// Lets the UI read each copied file once and hands back the paths it can pass back unchanged.
+fn allow_copied(dropped: &DroppedFiles, paths: Vec<PathBuf>, now: Instant) -> Vec<String> {
+    dropped.allow(&paths, now);
+    paths
         .into_iter()
         .filter_map(|path| path.into_os_string().into_string().ok())
-        .collect())
+        .collect()
 }
 
 /// Reads PNG data from the clipboard, empty when it holds none. The WebKitGTK bundled in the
@@ -383,6 +388,20 @@ mod tests {
         assert_eq!(STANDARD.decode(image.data).expect("base64"), PNG);
         let again = read_allowed(&dropped, &path, now).expect_err("second read is refused");
         assert_eq!(again.code, ErrorCode::NotFound);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn copied_files_are_readable_once_and_listed_when_utf8() {
+        use std::os::unix::ffi::OsStringExt;
+        let (_dir, path) = temp_file(PNG);
+        let odd = PathBuf::from(std::ffi::OsString::from_vec(b"/tmp/\xFF.png".to_vec()));
+        let dropped = DroppedFiles::default();
+        let now = Instant::now();
+        let listed = allow_copied(&dropped, vec![path.clone(), odd], now);
+        assert_eq!(listed, vec![path.display().to_string()]);
+        assert!(read_allowed(&dropped, &path, now).is_ok());
+        assert!(read_allowed(&dropped, &path, now).is_err());
     }
 
     #[test]
