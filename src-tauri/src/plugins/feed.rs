@@ -12,7 +12,7 @@ use mumcord_plugins::messaging::Outgoing;
 use mumcord_plugins::messaging::announce::ANNOUNCE_DATA_ID;
 use mumcord_plugins::service::{BotInfo, PeerInfo, PluginService, SelfInfo};
 
-use tauri::AppHandle;
+use tauri::{AppHandle, Runtime};
 use tauri_specta::Event;
 
 use crate::commands::types::to_api_server_id;
@@ -42,49 +42,60 @@ pub fn pump_engine_events(app: &AppHandle, plugins: &Arc<Plugins>, engine: &Engi
             {
                 batch.push(event);
             }
-            for event in &batch {
-                if let PluginEngineEvent::SharedState {
-                    server_id,
-                    supported,
-                } = event
-                {
-                    let event = super::PluginsSharedState {
-                        server_id: to_api_server_id(*server_id),
-                        supported: *supported,
-                    };
-                    if let Err(e) = event.emit(&app) {
-                        tracing::warn!(error = %e, "emitting the shared plugin state failed");
-                    }
-                }
-            }
-            // Server suggestions go to the notification centre, not to the plugins.
-            let (announced, batch): (Vec<_>, Vec<_>) = batch
-                .into_iter()
-                .partition(|e| matches!(e, PluginEngineEvent::ServerPlugins { .. }));
-            for event in announced {
-                if let PluginEngineEvent::ServerPlugins {
-                    server_id,
-                    sender,
-                    data,
-                } = event
-                {
-                    suggestions::handle(&app, &plugins, &engine, server_id, sender, data).await;
-                }
-            }
-            let friends = friend_hashes(&engine, &batch);
-            let result = plugins
-                .call(move |service| {
-                    for event in batch {
-                        feed(service, event, &friends);
-                    }
-                    Ok(())
-                })
-                .await;
-            if let Err(e) = result {
-                tracing::warn!(error = %e, "feeding plugin events failed");
-            }
+            feed_batch(&app, &plugins, &engine, batch).await;
         }
     });
+}
+
+/// One batch of engine events: the shared plugin state goes to the UI, server suggestions to
+/// the notification centre, everything else to the plugins.
+async fn feed_batch<R: Runtime>(
+    app: &AppHandle<R>,
+    plugins: &Arc<Plugins>,
+    engine: &Engine,
+    batch: Vec<PluginEngineEvent>,
+) {
+    for event in &batch {
+        if let PluginEngineEvent::SharedState {
+            server_id,
+            supported,
+        } = event
+        {
+            let event = super::PluginsSharedState {
+                server_id: to_api_server_id(*server_id),
+                supported: *supported,
+            };
+            if let Err(e) = event.emit(app) {
+                tracing::warn!(error = %e, "emitting the shared plugin state failed");
+            }
+        }
+    }
+    // Server suggestions go to the notification centre, not to the plugins.
+    let (announced, batch): (Vec<_>, Vec<_>) = batch
+        .into_iter()
+        .partition(|e| matches!(e, PluginEngineEvent::ServerPlugins { .. }));
+    for event in announced {
+        if let PluginEngineEvent::ServerPlugins {
+            server_id,
+            sender,
+            data,
+        } = event
+        {
+            suggestions::handle(app, plugins, engine, server_id, sender, data).await;
+        }
+    }
+    let friends = friend_hashes(engine, &batch);
+    let result = plugins
+        .call(move |service| {
+            for event in batch {
+                feed(service, event, &friends);
+            }
+            Ok(())
+        })
+        .await;
+    if let Err(e) = result {
+        tracing::warn!(error = %e, "feeding plugin events failed");
+    }
 }
 
 /// Sends the plugin announce (`mumcord.plugins`) when it is due on a connection.
@@ -93,28 +104,7 @@ pub fn pump_announces(plugins: &Arc<Plugins>, engine: &Engine) {
     let engine = engine.clone();
     tauri::async_runtime::spawn(async move {
         loop {
-            let polled = plugins
-                .call(|service| Ok((service.poll_announces(), service.next_announce_at())))
-                .await;
-            let next = match polled {
-                Ok((announces, next)) => {
-                    for announce in announces {
-                        if let Err(e) = engine.plugin_send(
-                            announce.server,
-                            &announce.receivers,
-                            ANNOUNCE_DATA_ID,
-                            announce.bytes,
-                        ) {
-                            tracing::debug!(error = %e, "plugin announce not sent");
-                        }
-                    }
-                    next
-                }
-                Err(e) => {
-                    tracing::warn!(error = %e, "checking plugin announces failed");
-                    None
-                }
-            };
+            let next = send_due_announces(&plugins, &engine).await;
             let wait = next
                 .map(|at| at.saturating_duration_since(Instant::now()))
                 .unwrap_or(ANNOUNCE_POLL)
@@ -122,6 +112,32 @@ pub fn pump_announces(plugins: &Arc<Plugins>, engine: &Engine) {
             tokio::time::sleep(wait).await;
         }
     });
+}
+
+/// Sends the announces that are due and returns when the next one is.
+async fn send_due_announces(plugins: &Arc<Plugins>, engine: &Engine) -> Option<Instant> {
+    let polled = plugins
+        .call(|service| Ok((service.poll_announces(), service.next_announce_at())))
+        .await;
+    match polled {
+        Ok((announces, next)) => {
+            for announce in announces {
+                if let Err(e) = engine.plugin_send(
+                    announce.server,
+                    &announce.receivers,
+                    ANNOUNCE_DATA_ID,
+                    announce.bytes,
+                ) {
+                    tracing::debug!(error = %e, "plugin announce not sent");
+                }
+            }
+            next
+        }
+        Err(e) => {
+            tracing::warn!(error = %e, "checking plugin announces failed");
+            None
+        }
+    }
 }
 
 /// A plugin message to the engine's low-priority lane; an expired one counts for the plugin's
@@ -344,7 +360,7 @@ pub fn escape_html(text: &str) -> String {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     #[test]
@@ -521,7 +537,11 @@ mod tests {
         );
     }
 
-    fn message(id: &str, conversation: ConversationRef, session: Option<u32>) -> ChatMessageView {
+    pub(crate) fn message(
+        id: &str,
+        conversation: ConversationRef,
+        session: Option<u32>,
+    ) -> ChatMessageView {
         ChatMessageView {
             id: id.into(),
             conversation,
@@ -555,5 +575,43 @@ mod tests {
         assert_eq!(incoming_line(&message("m1", channel(), Some(4))), None);
         let private = ConversationRef::PrivateSession { session: 4 };
         assert_eq!(incoming_line(&message("42", private, Some(4))), None);
+    }
+
+    #[test]
+    fn a_batch_tells_the_ui_the_shared_state_and_feeds_the_rest_to_the_plugins() {
+        use crate::plugins::testing::{TestPlugins, capture, taken};
+        let t = crate::test_support::TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let shared = capture::<super::super::PluginsSharedState>(&t.app);
+        let batch = vec![
+            PluginEngineEvent::SharedState {
+                server_id: 5,
+                supported: true,
+            },
+            // A suggestion from a sender without a certificate is ignored.
+            PluginEngineEvent::ServerPlugins {
+                server_id: 5,
+                sender: PluginPeer {
+                    session: 2,
+                    name: "Bot".into(),
+                    cert_hash: None,
+                },
+                data: b"{}".to_vec(),
+            },
+            PluginEngineEvent::Disconnected { server_id: 5 },
+        ];
+        t.block_on(feed_batch(t.app.handle(), &fx.plugins, &t.engine(), batch));
+        assert_eq!(
+            taken(&shared),
+            [super::super::PluginsSharedState {
+                server_id: to_api_server_id(5),
+                supported: true,
+            }]
+        );
+        assert_eq!(
+            t.block_on(send_due_announces(&fx.plugins, &t.engine())),
+            None,
+            "no connection waits for an announce"
+        );
     }
 }

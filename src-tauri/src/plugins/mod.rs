@@ -678,8 +678,8 @@ pub struct PluginActivityEvent {
 
 /// Engine events the plugins care about besides their own stream: the focused server and
 /// incoming chat lines (supersede check).
-pub fn on_engine_event(
-    app: &AppHandle,
+pub fn on_engine_event<R: Runtime>(
+    app: &AppHandle<R>,
     server_id: crate::commands::types::ServerId,
     event: &mumcord_engine::EngineEvent,
 ) {
@@ -691,102 +691,117 @@ pub fn on_engine_event(
         mumcord_engine::EngineEvent::VoiceServerChanged(server) => {
             focus(app, &plugins, *server);
         }
-        mumcord_engine::EngineEvent::MessageReceived(message) => {
-            let Some((id, sender, line)) = feed::incoming_line(message) else {
-                return;
-            };
-            let plugins = Arc::clone(&plugins);
-            tauri::async_runtime::spawn(async move {
-                let result = plugins
-                    .call(move |service| Ok(service.chat_text(server_id, id, sender, &line)))
-                    .await;
-                // A match arrives as a `Supersede` service event; nothing to do here.
-                if let Err(e) = result {
-                    tracing::warn!(error = %e, "the plugin supersede check failed");
-                }
-            });
-        }
-        mumcord_engine::EngineEvent::FriendsChanged(list) => {
-            let friends: HashSet<String> = list.iter().map(|f| f.cert_hash.clone()).collect();
-            let plugins = Arc::clone(&plugins);
-            tauri::async_runtime::spawn(async move {
-                let result = plugins
-                    .call(move |service| {
-                        service.friends_changed(&friends);
-                        Ok(())
-                    })
-                    .await;
-                if let Err(e) = result {
-                    tracing::warn!(error = %e, "updating the plugins' friends failed");
-                }
-            });
-        }
         // The relay's announcement changed: its plugin-data availability may have too.
         mumcord_engine::EngineEvent::RelayChanged(_) => {
             refresh_relay_availability(app, &plugins, server_id);
         }
-        mumcord_engine::EngineEvent::PluginRelayJoined { joined } => {
-            let (joined, plugins) = (joined.clone(), Arc::clone(&plugins));
-            tauri::async_runtime::spawn(async move {
-                let result = plugins
-                    .call(move |service| {
-                        service.set_relay_broadcast_joined(server_id, joined);
-                        Ok(())
-                    })
-                    .await;
-                if let Err(e) = result {
-                    tracing::warn!(error = %e, "updating the relay broadcast receivers failed");
-                }
-            });
+        event => {
+            if let Some((failure, work)) = engine_work(server_id, event) {
+                spawn_call(&plugins, failure, work);
+            }
         }
-        mumcord_engine::EngineEvent::PluginRelayBroadcast(state) => {
-            use mumcord_engine::plugin_relay::PluginBroadcastState as Engine;
-            use mumcord_plugins::api::relay::BroadcastState;
-            let state = match *state {
-                Engine::Live => BroadcastState::Live,
-                Engine::Down { retry_in } => BroadcastState::Down { retry_in },
-                Engine::Ended => BroadcastState::Ended,
-            };
-            let plugins = Arc::clone(&plugins);
-            tauri::async_runtime::spawn(async move {
-                let result = plugins
-                    .call(move |service| {
-                        service.set_relay_broadcast_state(server_id, state);
-                        Ok(())
-                    })
-                    .await;
-                if let Err(e) = result {
-                    tracing::warn!(error = %e, "updating the relay broadcast state failed");
-                }
-            });
+    }
+}
+
+/// A step on the plugin service, run off the event thread.
+type Work = Box<dyn FnOnce(&mut PluginService) -> Result<(), ServiceError> + Send>;
+
+/// What the plugin service does with an engine event that only concerns it, with the text
+/// logged when that fails; `None` for events plugins do not follow.
+fn engine_work(
+    server_id: mumcord_engine::ServerId,
+    event: &mumcord_engine::EngineEvent,
+) -> Option<(&'static str, Work)> {
+    use mumcord_engine::EngineEvent as E;
+    match event {
+        E::MessageReceived(message) => {
+            let (id, sender, line) = feed::incoming_line(message)?;
+            // A match arrives as a `Supersede` service event; nothing to do here.
+            Some((
+                "the plugin supersede check failed",
+                Box::new(move |service| {
+                    service.chat_text(server_id, id, sender, &line);
+                    Ok(())
+                }),
+            ))
         }
-        mumcord_engine::EngineEvent::PluginRelayData {
+        E::FriendsChanged(list) => {
+            let friends: HashSet<String> = list.iter().map(|f| f.cert_hash.clone()).collect();
+            Some((
+                "updating the plugins' friends failed",
+                Box::new(move |service| {
+                    service.friends_changed(&friends);
+                    Ok(())
+                }),
+            ))
+        }
+        E::PluginRelayJoined { joined } => {
+            let joined = joined.clone();
+            Some((
+                "updating the relay broadcast receivers failed",
+                Box::new(move |service| {
+                    service.set_relay_broadcast_joined(server_id, joined);
+                    Ok(())
+                }),
+            ))
+        }
+        E::PluginRelayBroadcast(state) => {
+            let state = broadcast_state(*state);
+            Some((
+                "updating the relay broadcast state failed",
+                Box::new(move |service| {
+                    service.set_relay_broadcast_state(server_id, state);
+                    Ok(())
+                }),
+            ))
+        }
+        E::PluginRelayData {
             session,
             plugin,
             data,
             ..
         } => {
             let (session, plugin, data) = (*session, plugin.clone(), data.0.clone());
-            let plugins = Arc::clone(&plugins);
-            tauri::async_runtime::spawn(async move {
-                let result = plugins
-                    .call(move |service| {
-                        service.relay_received(server_id, session, &plugin, data);
-                        Ok(())
-                    })
-                    .await;
-                if let Err(e) = result {
-                    tracing::warn!(error = %e, "delivering relay plugin data failed");
-                }
-            });
+            Some((
+                "delivering relay plugin data failed",
+                Box::new(move |service| {
+                    service.relay_received(server_id, session, &plugin, data);
+                    Ok(())
+                }),
+            ))
         }
-        _ => {}
+        _ => None,
     }
+}
+
+fn broadcast_state(
+    state: mumcord_engine::plugin_relay::PluginBroadcastState,
+) -> mumcord_plugins::api::relay::BroadcastState {
+    use mumcord_engine::plugin_relay::PluginBroadcastState as Engine;
+    use mumcord_plugins::api::relay::BroadcastState;
+    match state {
+        Engine::Live => BroadcastState::Live,
+        Engine::Down { retry_in } => BroadcastState::Down { retry_in },
+        Engine::Ended => BroadcastState::Ended,
+    }
+}
+
+/// Runs `work` on the service in the background; a failure is logged as `failure`.
+fn spawn_call<F>(plugins: &Arc<Plugins>, failure: &'static str, work: F)
+where
+    F: FnOnce(&mut PluginService) -> Result<(), ServiceError> + Send + 'static,
+{
+    let plugins = Arc::clone(plugins);
+    tauri::async_runtime::spawn(async move {
+        if let Err(e) = plugins.call(work).await {
+            tracing::warn!(error = %e, "{failure}");
+        }
+    });
 }
 
 /// Re-checks relay plugin-data availability on every connected server. Call after a P2P mode or
 /// identity change: the engine announces neither as a relay change.
-pub fn refresh_all_relay_availability(app: &AppHandle) {
+pub fn refresh_all_relay_availability<R: Runtime>(app: &AppHandle<R>) {
     let Ok(plugins) = state(app) else {
         return;
     };
@@ -797,8 +812,8 @@ pub fn refresh_all_relay_availability(app: &AppHandle) {
 }
 
 /// Tells the plugin service whether `server_id`'s relay can carry plugin data now (FR-9.57).
-pub fn refresh_relay_availability(
-    app: &AppHandle,
+pub fn refresh_relay_availability<R: Runtime>(
+    app: &AppHandle<R>,
     plugins: &Arc<Plugins>,
     server_id: mumcord_engine::ServerId,
 ) {
@@ -847,22 +862,33 @@ async fn update_relay_availability<R: Runtime>(
 }
 
 /// Plugins see the server the user is on; identity-scoped storage follows its identity.
-fn focus(app: &AppHandle, plugins: &Arc<Plugins>, server: Option<mumcord_engine::ServerId>) {
+fn focus<R: Runtime>(
+    app: &AppHandle<R>,
+    plugins: &Arc<Plugins>,
+    server: Option<mumcord_engine::ServerId>,
+) {
     let app = app.clone();
     let plugins = Arc::clone(plugins);
     tauri::async_runtime::spawn(async move {
-        let identity = identity_of(&app, server).await;
-        let result = plugins
-            .call(move |service| {
-                service.set_focused_server(server);
-                service.set_identity(identity);
-                Ok(())
-            })
-            .await;
-        if let Err(e) = result {
+        if let Err(e) = focus_on(&app, &plugins, server).await {
             tracing::warn!(error = %e, "telling plugins about the server failed");
         }
     });
+}
+
+async fn focus_on<R: Runtime>(
+    app: &AppHandle<R>,
+    plugins: &Arc<Plugins>,
+    server: Option<mumcord_engine::ServerId>,
+) -> ApiResult<()> {
+    let identity = identity_of(app, server).await;
+    plugins
+        .call(move |service| {
+            service.set_focused_server(server);
+            service.set_identity(identity);
+            Ok(())
+        })
+        .await
 }
 
 /// The identity used on `server`, else the default one.
@@ -885,36 +911,30 @@ pub(crate) async fn identity_of<R: Runtime>(
 }
 
 /// Do Not Disturb holds back plugin notifications.
-pub fn set_quiet(app: &AppHandle, quiet: bool) {
+pub fn set_quiet<R: Runtime>(app: &AppHandle<R>, quiet: bool) {
     let Ok(plugins) = state(app) else {
         return;
     };
-    tauri::async_runtime::spawn(async move {
-        let result = plugins
-            .call(move |service| {
-                service.set_quiet(quiet);
-                Ok(())
-            })
-            .await;
-        if let Err(e) = result {
-            tracing::warn!(error = %e, "passing Do Not Disturb to plugins failed");
-        }
-    });
+    spawn_call(
+        &plugins,
+        "passing Do Not Disturb to plugins failed",
+        move |service| {
+            service.set_quiet(quiet);
+            Ok(())
+        },
+    );
 }
 
 /// Developer mode turned on or off: developer plugins are unloaded when it goes off.
-pub fn developer_mode_changed(app: &AppHandle, on: bool) {
+pub fn developer_mode_changed<R: Runtime>(app: &AppHandle<R>, on: bool) {
     let Ok(plugins) = state(app) else {
         return;
     };
-    tauri::async_runtime::spawn(async move {
-        if let Err(e) = plugins
-            .call(move |service| service.developer_mode_changed(on))
-            .await
-        {
-            tracing::warn!(error = %e, "applying Developer mode to plugins failed");
-        }
-    });
+    spawn_call(
+        &plugins,
+        "applying Developer mode to plugins failed",
+        move |service| service.developer_mode_changed(on),
+    );
 }
 
 /// Plugin state on a throwaway folder for the command and glue tests, and tiny developer plugins
@@ -1089,6 +1109,214 @@ pub(crate) mod testing {
     /// Takes what [`capture`] collected so far.
     pub fn taken<E>(seen: &Arc<Mutex<Vec<E>>>) -> Vec<E> {
         std::mem::take(&mut *seen.lock().expect("events"))
+    }
+
+    /// A third-party plugin repository on 127.0.0.1, signed with a key made for the test. Plain
+    /// http to localhost is only fetched in Developer mode, which [`TestRegistry::trust`] turns
+    /// on.
+    pub struct TestRegistry {
+        pub base: String,
+        pub key: minisign::KeyPair,
+        files: Arc<Mutex<std::collections::HashMap<String, Vec<u8>>>>,
+    }
+
+    impl TestRegistry {
+        pub fn start() -> Self {
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+            let base = format!(
+                "http://127.0.0.1:{}/",
+                listener.local_addr().expect("address").port()
+            );
+            let files = Arc::new(Mutex::new(std::collections::HashMap::new()));
+            let served = Arc::clone(&files);
+            std::thread::spawn(move || {
+                for stream in listener.incoming().flatten() {
+                    serve(stream, &served);
+                }
+            });
+            Self {
+                base,
+                key: minisign::KeyPair::generate_unencrypted_keypair().expect("key"),
+                files,
+            }
+        }
+
+        /// Turns Developer mode on, so the client may fetch from this server.
+        pub fn trust(&self, engine: &Engine) {
+            let store = engine.store_handle();
+            let store = store.lock().expect("store");
+            let mut settings = store.settings().expect("settings");
+            settings.developer_mode = true;
+            store.save_settings(&settings).expect("settings saved");
+        }
+
+        pub fn public_key(&self) -> String {
+            self.key.pk.to_base64()
+        }
+
+        pub fn url(&self, path: &str) -> String {
+            format!("{}{path}", self.base)
+        }
+
+        /// Serves `body` at `path` and its signature next to it.
+        pub fn publish(&self, path: &str, body: &[u8]) {
+            let signature = minisign::sign(Some(&self.key.pk), &self.key.sk, body, None, None)
+                .expect("sign")
+                .into_string();
+            let mut files = self.files.lock().expect("files");
+            files.insert(format!("/{path}"), body.to_vec());
+            files.insert(format!("/{path}.minisig"), signature.into_bytes());
+        }
+
+        /// Publishes a package of plugin `id` (API 1.0, `start` succeeds) with `required` and
+        /// `optional` permissions at `packages/<id>-<version>.mcplugin` and returns its index
+        /// version entry.
+        pub fn release(
+            &self,
+            id: &str,
+            version: &str,
+            required: &[&str],
+            optional: &[&str],
+        ) -> serde_json::Value {
+            let optional_ids: Vec<_> = optional
+                .iter()
+                .map(|p| serde_json::json!({"id": p, "suggested": true}))
+                .collect();
+            let permissions = serde_json::json!({"required": required, "optional": optional_ids});
+            let manifest = format!(
+                r#"{{"manifest":1,"id":"{id}","name":"Test {id}","version":"{version}","api":"^1.0",
+                   "authors":["Tests"],"description":"A test plugin","categories":["tools"],
+                   "license":"MIT","permissions":{permissions}}}"#
+            );
+            let wasm = component("1.0", OK_START);
+            let bytes = stored_zip(&[
+                ("manifest.json", manifest.as_bytes()),
+                ("plugin.wasm", &wasm),
+                ("i18n/en.json", b"{}"),
+            ]);
+            let path = format!("packages/{id}-{version}.mcplugin");
+            self.publish(&path, &bytes);
+            let sha256: String = sha2::Sha256::digest(&bytes)
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect();
+            serde_json::json!({"version": version, "api": 1, "url": self.url(&path),
+                "size": bytes.len(), "sha256": sha256,
+                "permissions": required.iter().chain(optional).collect::<Vec<_>>()})
+        }
+
+        /// The index entry of plugin `id` with `versions`, signed by this registry's key.
+        pub fn listing(&self, id: &str, versions: Vec<serde_json::Value>) -> serde_json::Value {
+            serde_json::json!({"id": id, "name": {"en": format!("Test {id}")},
+                "summary": {"en": "A test"}, "author_keys": [self.public_key()],
+                "updated": "2026-10-01", "versions": versions})
+        }
+
+        /// Publishes the repository index at `repo/index.json` and returns its URL.
+        pub fn publish_index(&self, sequence: u64, plugins: Vec<serde_json::Value>) -> String {
+            let index = serde_json::json!({"format": 1, "sequence": sequence,
+                "repository": {"name": "Test Repo", "homepage": "https://repo.example",
+                               "contact": "repo@example.org", "public_key": self.public_key()},
+                "plugins": plugins});
+            self.publish(
+                "repo/index.json",
+                &serde_json::to_vec(&index).expect("index json"),
+            );
+            self.url("repo/index.json")
+        }
+    }
+
+    use sha2::Digest as _;
+
+    fn serve(
+        stream: std::net::TcpStream,
+        files: &Mutex<std::collections::HashMap<String, Vec<u8>>>,
+    ) {
+        use std::io::{BufRead, Write};
+        let mut reader = std::io::BufReader::new(&stream);
+        let mut request = String::new();
+        if reader.read_line(&mut request).is_err() {
+            return;
+        }
+        loop {
+            let mut line = String::new();
+            if reader.read_line(&mut line).unwrap_or(0) == 0 || line == "\r\n" {
+                break;
+            }
+        }
+        let path = request.split(' ').nth(1).unwrap_or("/");
+        let body = files.lock().expect("files").get(path).cloned();
+        let response = match body {
+            None => {
+                b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec()
+            }
+            Some(body) => {
+                let mut out = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    body.len()
+                )
+                .into_bytes();
+                out.extend_from_slice(&body);
+                out
+            }
+        };
+        let _ = (&stream).write_all(&response);
+    }
+
+    /// A zip without compression: the app crate has no zip writer, and a package only needs
+    /// stored entries.
+    pub fn stored_zip(files: &[(&str, &[u8])]) -> Vec<u8> {
+        fn crc32(data: &[u8]) -> u32 {
+            let mut crc = !0u32;
+            for byte in data {
+                crc ^= u32::from(*byte);
+                for _ in 0..8 {
+                    crc = if crc & 1 == 1 {
+                        (crc >> 1) ^ 0xEDB8_8320
+                    } else {
+                        crc >> 1
+                    };
+                }
+            }
+            !crc
+        }
+        let u16_ = |n: usize| u16::try_from(n).expect("fits").to_le_bytes();
+        let u32_ = |n: usize| u32::try_from(n).expect("fits").to_le_bytes();
+        let (mut out, mut central) = (Vec::new(), Vec::new());
+        for (name, data) in files {
+            let offset = out.len();
+            // Version 2.0, no flags, stored, 1980-01-01 00:00.
+            let common = [
+                &20u16.to_le_bytes()[..],
+                &[0, 0, 0, 0, 0, 0, 0x21, 0],
+                &crc32(data).to_le_bytes(),
+                &u32_(data.len()),
+                &u32_(data.len()),
+                &u16_(name.len()),
+                &[0, 0],
+            ]
+            .concat();
+            out.extend_from_slice(&0x0403_4b50u32.to_le_bytes());
+            out.extend_from_slice(&common);
+            out.extend_from_slice(name.as_bytes());
+            out.extend_from_slice(data);
+            central.extend_from_slice(&0x0201_4b50u32.to_le_bytes());
+            central.extend_from_slice(&20u16.to_le_bytes());
+            central.extend_from_slice(&common);
+            central.extend_from_slice(&[0; 10]);
+            central.extend_from_slice(&u32_(offset));
+            central.extend_from_slice(name.as_bytes());
+        }
+        let central_offset = out.len();
+        out.extend_from_slice(&central);
+        out.extend_from_slice(&0x0605_4b50u32.to_le_bytes());
+        out.extend_from_slice(&[0; 4]);
+        out.extend_from_slice(&u16_(files.len()));
+        out.extend_from_slice(&u16_(files.len()));
+        out.extend_from_slice(&u32_(central.len()));
+        out.extend_from_slice(&u32_(central_offset));
+        out.extend_from_slice(&[0, 0]);
+        out
     }
 }
 
@@ -1345,6 +1573,55 @@ mod tests {
     }
 
     #[test]
+    fn sends_without_a_connection_and_closed_surfaces_end_quietly() {
+        use mumcord_plugins::api::webview::WebviewPlace;
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let ui = capture::<PluginUi>(&t.app);
+        let events = [
+            ServiceEvent::SurfaceClosed {
+                plugin: "poll".into(),
+                place: WebviewPlace::Dialog,
+            },
+            ServiceEvent::PeerSend {
+                server: 1,
+                plugin: "poll".into(),
+                outgoing: mumcord_plugins::messaging::Outgoing {
+                    data_id: "poll".into(),
+                    receivers: vec![4],
+                    bytes: vec![1],
+                    direct: true,
+                },
+            },
+            ServiceEvent::RelaySend {
+                server: 1,
+                plugin: "poll".into(),
+                session: 4,
+                api: (1, 0),
+                data: vec![1],
+            },
+            ServiceEvent::RelayBroadcast {
+                server: 1,
+                plugin: "poll".into(),
+                api: (1, 0),
+                data: vec![1],
+                receivers: vec![4],
+                fell_back: false,
+            },
+        ];
+        for event in events {
+            t.block_on(on_service_event(
+                t.app.handle(),
+                &fx.plugins,
+                &t.engine(),
+                event,
+            ))
+            .expect("nothing to deliver is no error");
+        }
+        assert!(taken(&ui).is_empty());
+    }
+
+    #[test]
     fn a_chat_line_that_cannot_be_posted_shows_nothing() {
         let t = TestApp::new();
         let fx = TestPlugins::new(&t.app, &t.engine());
@@ -1416,6 +1693,108 @@ mod tests {
             t.block_on(identity_of(tauri::test::mock_app().handle(), None)),
             None,
             "no engine"
+        );
+    }
+
+    #[test]
+    fn only_plugin_events_become_work_for_the_service() {
+        use mumcord_engine::ConversationRef;
+        use mumcord_engine::EngineEvent as E;
+        use mumcord_engine::plugin_relay::{Opaque, PluginBroadcastState};
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let channel = ConversationRef::Channel { channel_id: 3 };
+        let events = [
+            E::MessageReceived(Box::new(feed::tests::message("42", channel, Some(4)))),
+            E::FriendsChanged(Vec::new()),
+            E::PluginRelayJoined { joined: vec![4] },
+            E::PluginRelayBroadcast(PluginBroadcastState::Live),
+            E::PluginRelayData {
+                session: 4,
+                plugin: "poll".into(),
+                api: (1, 0),
+                data: Opaque(vec![1]),
+            },
+        ];
+        let mut service = fx.plugins.service().lock().expect("service");
+        let failures: Vec<&str> = events
+            .iter()
+            .map(|event| {
+                let (failure, work) = engine_work(7, event).expect("a plugin event");
+                work(&mut service).expect("the service takes it");
+                failure
+            })
+            .collect();
+        assert_eq!(
+            failures,
+            [
+                "the plugin supersede check failed",
+                "updating the plugins' friends failed",
+                "updating the relay broadcast receivers failed",
+                "updating the relay broadcast state failed",
+                "delivering relay plugin data failed",
+            ]
+        );
+        let private = ConversationRef::PrivateSession { session: 4 };
+        let direct = E::MessageReceived(Box::new(feed::tests::message("42", private, Some(4))));
+        assert!(engine_work(7, &direct).is_none(), "only channel lines");
+        assert!(engine_work(7, &E::VoiceServerChanged(None)).is_none());
+    }
+
+    #[test]
+    fn relay_broadcast_states_keep_their_meaning() {
+        use mumcord_engine::plugin_relay::PluginBroadcastState as Engine;
+        use mumcord_plugins::api::relay::BroadcastState;
+        let retry_in = std::time::Duration::from_secs(5);
+        assert_eq!(broadcast_state(Engine::Live), BroadcastState::Live);
+        assert_eq!(
+            broadcast_state(Engine::Down { retry_in }),
+            BroadcastState::Down { retry_in }
+        );
+        assert_eq!(broadcast_state(Engine::Ended), BroadcastState::Ended);
+    }
+
+    #[test]
+    fn background_work_reaches_the_service_and_a_relay_change_is_announced() {
+        let t = TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let (done, ran) = std::sync::mpsc::channel();
+        spawn_call(&fx.plugins, "unused", move |service| {
+            done.send(service.relay_availability(1)).expect("sent");
+            Ok(())
+        });
+        assert_eq!(ran.recv().expect("the work ran"), Availability::NoRelay);
+
+        t.block_on(focus_on(t.app.handle(), &fx.plugins, Some(9)))
+            .expect("the focused server reaches the service");
+
+        // A relay change re-checks the availability, which the UI hears about once it changed.
+        fx.plugins
+            .service()
+            .lock()
+            .expect("service")
+            .set_relay_availability(7, Availability::UseNotAllowed);
+        let (heard, announced) = std::sync::mpsc::channel();
+        tauri_specta::Builder::<tauri::test::MockRuntime>::new()
+            .events(tauri_specta::collect_events![
+                PluginRelayAvailabilityChanged
+            ])
+            .mount_events(&t.app)
+            .expect("events mount");
+        PluginRelayAvailabilityChanged::listen_any(&t.app, move |event| {
+            let _ = heard.send(event.payload);
+        });
+        on_engine_event(
+            t.app.handle(),
+            7,
+            &mumcord_engine::EngineEvent::RelayChanged(Default::default()),
+        );
+        assert_eq!(
+            announced.recv().expect("announced"),
+            PluginRelayAvailabilityChanged {
+                server_id: 7,
+                availability: PluginRelayAvailability::NoRelay,
+            }
         );
     }
 }

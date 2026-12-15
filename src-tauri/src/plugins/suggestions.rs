@@ -460,4 +460,36 @@ mod tests {
             "no identity without the engine"
         );
     }
+
+    #[test]
+    fn without_an_official_list_suggestions_go_on_and_a_known_list_is_kept() {
+        use crate::plugins::testing::{TestPlugins, TestRegistry};
+        let t = crate::test_support::TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let registry = TestRegistry::start();
+        registry.trust(&t.engine());
+        let set_mirror = |mirror: &str| {
+            let store = t.engine().store_handle();
+            let store = store.lock().expect("store");
+            let mut settings = store.settings().expect("settings");
+            settings.plugins_mirror_url = Some(mirror.to_owned());
+            store.save_settings(&settings).expect("saved");
+        };
+
+        // The mirror has no list and nothing is cached: the start goes on without one.
+        set_mirror(&registry.url("v1/"));
+        t.block_on(ensure_index(&fx.plugins, &t.engine()));
+        assert!(fx.plugins.index().is_none());
+        set_mirror("not a url");
+        t.block_on(ensure_index(&fx.plugins, &t.engine()));
+        assert!(fx.plugins.index().is_none());
+
+        *fx.plugins.index() = Some(official_index());
+        t.block_on(ensure_index(&fx.plugins, &t.engine()));
+        assert_eq!(
+            fx.plugins.index().as_ref().map(|i| i.plugins.len()),
+            Some(official_index().plugins.len()),
+            "a loaded list is not fetched again"
+        );
+    }
 }

@@ -118,24 +118,33 @@ fn import_picture(app: &AppHandle, plugin: String, reply: Reply<Result<Option<Pi
             builder.pick_file(move |picked| run(picked.and_then(|p| p.into_path().ok())));
         },
         move |path| {
-            let Some(path) = path else {
-                reply.send(Ok(None));
-                return;
-            };
-            let result = read_picture(&path);
-            if let Err(error) = &result {
-                tracing::info!(?error, "plugin files.import-picture refused a file");
-                let notice = PluginNotification {
-                    plugin,
-                    notice: PluginNotice::PictureRefused,
-                };
-                if let Err(e) = notice.emit(&app) {
-                    tracing::warn!(error = %e, "could not show the picture notice");
-                }
-            }
-            reply.send(result.map(Some));
+            reply.send(picked_picture(&app, plugin, path));
         },
     );
+}
+
+/// The answer to `files.import-picture` for the picked `path` (`None`: cancelled). A refused
+/// file is also shown to the user, since the plugin only learns that it was refused.
+fn picked_picture<R: Runtime>(
+    app: &AppHandle<R>,
+    plugin: String,
+    path: Option<PathBuf>,
+) -> Result<Option<Picture>, Error> {
+    let Some(path) = path else {
+        return Ok(None);
+    };
+    let result = read_picture(&path);
+    if let Err(error) = &result {
+        tracing::info!(?error, "plugin files.import-picture refused a file");
+        let notice = PluginNotification {
+            plugin,
+            notice: PluginNotice::PictureRefused,
+        };
+        if let Err(e) = notice.emit(app) {
+            tracing::warn!(error = %e, "could not show the picture notice");
+        }
+    }
+    result.map(Some)
 }
 
 /// Reads a picked picture: at most [`MAX_PICTURE_BYTES`] (checked before and while reading),
@@ -394,5 +403,46 @@ mod tests {
             waiter.wait(std::time::Duration::from_secs(5)),
             Some(Err(Error::NoRecipients))
         );
+    }
+
+    #[test]
+    fn a_refused_picture_is_shown_to_the_user_and_a_cancel_is_no_picture() {
+        use crate::plugins::testing::{capture, taken};
+        let app = tauri::test::mock_app();
+        let notices = capture::<PluginNotification>(&app);
+        assert_eq!(picked_picture(app.handle(), "board".into(), None), Ok(None));
+        assert!(taken(&notices).is_empty());
+
+        let dir = tempfile::tempdir().expect("dir");
+        let fake = dir.path().join("fake.png");
+        std::fs::write(&fake, b"<svg/>").expect("write");
+        assert_eq!(
+            picked_picture(app.handle(), "board".into(), Some(fake)),
+            Err(Error::Invalid)
+        );
+        assert_eq!(
+            taken(&notices),
+            [PluginNotification {
+                plugin: "board".into(),
+                notice: PluginNotice::PictureRefused,
+            }]
+        );
+    }
+
+    #[test]
+    fn a_posted_message_shows_as_the_users_own_copy() {
+        use crate::plugins::testing::{capture, taken};
+        let app = tauri::test::mock_app();
+        let received = capture::<MessageReceived>(&app);
+        let channel = mumcord_engine::ConversationRef::Channel { channel_id: 3 };
+        own_copy(
+            app.handle(),
+            5,
+            crate::plugins::feed::tests::message("42", channel, Some(4)),
+        );
+        let shown = taken(&received);
+        assert_eq!(shown.len(), 1);
+        assert_eq!(shown[0].server_id, to_api_server_id(5));
+        assert_eq!(shown[0].message.id, "42");
     }
 }
