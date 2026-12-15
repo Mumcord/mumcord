@@ -2750,4 +2750,54 @@ pub(crate) mod tests {
         assert!(report_freeze(Duration::from_secs(1)).is_err());
         clean_exit();
     }
+
+    #[test]
+    fn a_clean_exit_leaves_nothing_for_the_next_start_to_report() {
+        let (_root, dir) = data_dir();
+        let mut left = vec![MARKER, CONTEXT, MAPS];
+        #[cfg(target_os = "linux")]
+        left.extend([exit_reason::RUN, "overrun", "overrun-maps"]);
+        for name in &left {
+            fs::write(dir.join(name), "x").unwrap();
+        }
+        state(&dir).clean_exit();
+        for name in left {
+            assert!(!dir.join(name).exists(), "{name} is left");
+        }
+        Previous::read(&dir).report(&dir, "0.9.0");
+        assert!(list(&dir).is_empty());
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn an_overrun_of_this_run_is_reported_once() {
+        let (_root, dir) = data_dir();
+        let state = state(&dir);
+        state.write_overrun();
+        assert!(list(&dir).is_empty(), "nothing recorded, nothing reported");
+        fs::write(dir.join("overrun"), "SIGXCPU\nthread audio-in\nip 0x1\n").unwrap();
+        state.write_overrun();
+        state.write_overrun();
+        let reports = list(&dir);
+        assert_eq!(reports.len(), 1);
+        assert_eq!(reports[0].kind, CrashKind::Overrun);
+        assert!(reports[0].cause.contains("kept running"));
+    }
+
+    #[test]
+    fn every_windows_exception_has_its_name() {
+        for (code, name) in [
+            (0xC000_0005, "EXCEPTION_ACCESS_VIOLATION"),
+            (0xC000_0409, "STATUS_STACK_BUFFER_OVERRUN"),
+            (0xC000_001D, "EXCEPTION_ILLEGAL_INSTRUCTION"),
+            (0xC000_0094, "EXCEPTION_INT_DIVIDE_BY_ZERO"),
+            (0xC000_0006, "EXCEPTION_IN_PAGE_ERROR"),
+            (0xC000_0374, "STATUS_HEAP_CORRUPTION"),
+            (0xC000_0096, "EXCEPTION_PRIV_INSTRUCTION"),
+            (0x8000_0003, "EXCEPTION_BREAKPOINT"),
+            (0xE06D_7363, "C++ exception"),
+        ] {
+            assert_eq!(codes::exception_name(code), name, "{code:x}");
+        }
+    }
 }
