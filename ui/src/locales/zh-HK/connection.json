@@ -63,7 +63,7 @@
   "quick": {
     "open": "語音質素",
     "title": "語音質素",
-    "status": "Ping {{latency}}，遺失 {{loss}}",
+    "status": "Ping {{latency}} · 遺失 {{loss}}",
     "lowLatency": "低延遲模式",
     "lowLatencyHint": "適合即時一齊演奏音樂。使用 Push-to-talk 效果最佳。",
     "voiceSettings": "語音設定…",

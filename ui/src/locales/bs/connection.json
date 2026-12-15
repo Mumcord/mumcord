@@ -65,7 +65,7 @@
   "quick": {
     "open": "Kvalitet glasa",
     "title": "Kvalitet glasa",
-    "status": "Ping {{latency}}, gubitak {{loss}}",
+    "status": "Ping {{latency}} · Gubitak {{loss}}",
     "lowLatency": "Način niskog kašnjenja",
     "lowLatencyHint": "Za zajedničko sviranje muzike u realnom vremenu. Push-to-talk radi najbolje.",
     "voiceSettings": "Postavke glasa…",

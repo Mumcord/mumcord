@@ -67,7 +67,7 @@
   "quick": {
     "open": "Cáilíocht gutha",
     "title": "Cáilíocht gutha",
-    "status": "Ping {{latency}}, caillteanas {{loss}}",
+    "status": "Ping {{latency}} · Caillteanas {{loss}}",
     "lowLatency": "Mód moille ísle",
     "lowLatencyHint": "Chun ceol a sheinm le chéile i bhfíor-am. Is fearr Push-to-talk a úsáid leis.",
     "voiceSettings": "Socruithe gutha…",

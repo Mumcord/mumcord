@@ -63,7 +63,7 @@
   "quick": {
     "open": "语音质量",
     "title": "语音质量",
-    "status": "Ping {{latency}}，丢包 {{loss}}",
+    "status": "Ping {{latency}} · 丢包 {{loss}}",
     "lowLatency": "低延迟模式",
     "lowLatencyHint": "用于实时一起演奏音乐。按键说话效果最佳。",
     "voiceSettings": "语音设置…",

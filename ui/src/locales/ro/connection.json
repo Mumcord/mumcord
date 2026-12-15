@@ -65,7 +65,7 @@
   "quick": {
     "open": "Calitatea vocii",
     "title": "Calitatea vocii",
-    "status": "Ping {{latency}}, pierderi {{loss}}",
+    "status": "Ping {{latency}} · Pierderi {{loss}}",
     "lowLatency": "Mod cu latență redusă",
     "lowLatencyHint": "Pentru a cânta împreună în timp real. Funcționează cel mai bine cu push-to-talk.",
     "voiceSettings": "Setări voce…",

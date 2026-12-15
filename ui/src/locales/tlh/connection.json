@@ -63,7 +63,7 @@
   "quick": {
     "open": "ghogh pov",
     "title": "ghogh pov",
-    "status": "Ping {{latency}}, ngabghach {{loss}}",
+    "status": "Ping {{latency}} · ngabghach {{loss}}",
     "lowLatency": "mIm mach mIw",
     "lowLatencyHint": "DaH QoQ tay' chu'meH. Push-to-talk QaQqu'.",
     "voiceSettings": "ghogh SeHlaw…",

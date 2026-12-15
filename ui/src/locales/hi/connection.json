@@ -64,7 +64,7 @@
   "quick": {
     "open": "वॉइस क्वालिटी",
     "title": "वॉइस क्वालिटी",
-    "status": "पिंग {{latency}}, लॉस {{loss}}",
+    "status": "पिंग {{latency}} · लॉस {{loss}}",
     "lowLatency": "लो-लेटेंसी मोड",
     "lowLatencyHint": "रीयल टाइम में साथ मिलकर म्यूज़िक बजाने के लिए। Push-to-talk के साथ सबसे अच्छा काम करता है।",
     "voiceSettings": "वॉइस सेटिंग्स…",

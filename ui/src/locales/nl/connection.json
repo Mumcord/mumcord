@@ -64,7 +64,7 @@
   "quick": {
     "open": "Spraakkwaliteit",
     "title": "Spraakkwaliteit",
-    "status": "Ping {{latency}}, verlies {{loss}}",
+    "status": "Ping {{latency}} · Verlies {{loss}}",
     "lowLatency": "Modus voor lage latentie",
     "lowLatencyHint": "Om samen muziek te spelen in realtime. Werkt het best met push-to-talk.",
     "voiceSettings": "Spraakinstellingen…",

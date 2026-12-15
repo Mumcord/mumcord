@@ -65,7 +65,7 @@
   "quick": {
     "open": "Balss kvalitāte",
     "title": "Balss kvalitāte",
-    "status": "Ping {{latency}}, zudumi {{loss}}",
+    "status": "Ping {{latency}} · Zudumi {{loss}}",
     "lowLatency": "Zemas aizkaves režīms",
     "lowLatencyHint": "Lai kopā mūzicētu reāllaikā. Vislabāk darbojas ar Push-to-talk.",
     "voiceSettings": "Balss iestatījumi…",

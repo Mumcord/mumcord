@@ -63,7 +63,7 @@
   "quick": {
     "open": "音声品質",
     "title": "音声品質",
-    "status": "Ping {{latency}}、ロス {{loss}}",
+    "status": "Ping {{latency}} · ロス {{loss}}",
     "lowLatency": "低遅延モード",
     "lowLatencyHint": "リアルタイムで一緒に演奏するためのモードです。Push-to-talkとの併用がおすすめです。",
     "voiceSettings": "ボイス設定…",

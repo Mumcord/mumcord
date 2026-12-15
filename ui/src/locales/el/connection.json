@@ -64,7 +64,7 @@
   "quick": {
     "open": "Ποιότητα φωνής",
     "title": "Ποιότητα φωνής",
-    "status": "Ping {{latency}}, απώλεια {{loss}}",
+    "status": "Ping {{latency}} · Απώλεια {{loss}}",
     "lowLatency": "Λειτουργία χαμηλής καθυστέρησης",
     "lowLatencyHint": "Για κοινό παίξιμο μουσικής σε πραγματικό χρόνο. Λειτουργεί καλύτερα με push-to-talk.",
     "voiceSettings": "Ρυθμίσεις φωνής…",
