@@ -517,5 +517,105 @@ mod tests {
             assert_eq!(err.code, ErrorCode::InvalidInput, "{bad}");
         }
         assert!(parse_link("mumble://example.org/%ZZ").is_err());
+        assert_eq!(
+            parse_mumble_link("mumble://example.org".into())
+                .expect("valid")
+                .address,
+            "example.org"
+        );
+    }
+
+    #[test]
+    fn certificate_states_map_one_to_one() {
+        use mumcord_engine::CertificateState as C;
+        assert_eq!(
+            CertificateState::from(C::Trusted),
+            CertificateState::Trusted
+        );
+        assert_eq!(
+            CertificateState::from(C::Unknown),
+            CertificateState::Unknown
+        );
+        assert_eq!(
+            CertificateState::from(C::Changed),
+            CertificateState::Changed
+        );
+        let test = TestConnection::from(TestConnectionView {
+            ping_ms: 12,
+            version: "1.5.0".into(),
+            fingerprint: "ab:cd".into(),
+            certificate: C::Changed,
+        });
+        assert_eq!(test.certificate, CertificateState::Changed);
+        assert_eq!((test.ping_ms, test.version.as_str()), (12, "1.5.0"));
+    }
+
+    #[test]
+    fn unknown_servers_are_not_found_and_a_password_can_be_cleared() {
+        let t = TestApp::new();
+        let not_found = |e: ApiError| e.code;
+        let missing = 99;
+        assert_eq!(
+            not_found(
+                t.block_on(server_update(
+                    t.engine(),
+                    missing,
+                    input("X", PasswordUpdate::Keep)
+                ))
+                .expect_err("unknown")
+            ),
+            ErrorCode::NotFound
+        );
+        for result in [
+            t.block_on(server_set_always_connect(t.engine(), missing, true)),
+            t.block_on(server_set_notifications_muted(t.engine(), missing, true)),
+            t.block_on(server_set_group_mentions_muted(t.engine(), missing, true)),
+            t.block_on(server_set_theme(t.engine(), missing, None)),
+        ] {
+            assert_eq!(not_found(result.expect_err("unknown")), ErrorCode::NotFound);
+        }
+        assert!(servers_reorder(t.engine(), vec![missing]).is_err());
+
+        let saved = t
+            .block_on(server_add(
+                t.engine(),
+                input("A", PasswordUpdate::Set { value: "pw".into() }),
+            ))
+            .expect("add");
+        assert!(saved.has_password);
+        let cleared = t
+            .block_on(server_update(
+                t.engine(),
+                saved.id,
+                input("A", PasswordUpdate::Clear),
+            ))
+            .expect("clear");
+        assert!(!cleared.has_password);
+    }
+
+    #[test]
+    fn a_test_connection_to_a_closed_port_reports_unreachable() {
+        let t = TestApp::new();
+        t.block_on(t.engine().identity_create("Anna".into(), None))
+            .expect("identity");
+        // A port nobody listens on: bind it, then let it go.
+        let port = std::net::TcpListener::bind("127.0.0.1:0")
+            .and_then(|l| l.local_addr())
+            .expect("free port")
+            .port();
+        let error = t
+            .block_on(server_test_connection(
+                t.engine(),
+                ServerTestInput {
+                    address: "127.0.0.1".into(),
+                    port,
+                    username: "Anna".into(),
+                    password: PasswordUpdate::Keep,
+                    server_id: None,
+                    identity_id: None,
+                },
+            ))
+            .expect_err("nobody listens");
+        assert_eq!(error.code, ErrorCode::ServerUnreachable);
     }
 }
