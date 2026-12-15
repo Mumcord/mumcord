@@ -177,12 +177,17 @@ fn render_node_vendor() -> GpuVendor {
         .find_map(|n| {
             std::fs::read_to_string(format!("/sys/class/drm/renderD{n}/device/vendor")).ok()
         })
-        .map_or(GpuVendor::Unknown, |id| match id.trim() {
-            "0x8086" => GpuVendor::Intel,
-            "0x1002" => GpuVendor::Amd,
-            "0x10de" => GpuVendor::Nvidia,
-            _ => GpuVendor::Unknown,
-        })
+        .map_or(GpuVendor::Unknown, |id| pci_vendor(&id))
+}
+
+/// The vendor of a PCI vendor id as sysfs writes it (`0x8086`).
+fn pci_vendor(id: &str) -> GpuVendor {
+    match id.trim() {
+        "0x8086" => GpuVendor::Intel,
+        "0x1002" => GpuVendor::Amd,
+        "0x10de" => GpuVendor::Nvidia,
+        _ => GpuVendor::Unknown,
+    }
 }
 
 #[cfg(test)]
@@ -243,5 +248,50 @@ mod tests {
     fn cache_ids_are_codec_and_vendor() {
         assert_eq!(cache_id(Codec::Av1, HardwareEncoder::Nvenc), "av1_nvenc");
         assert_eq!(cache_id(Codec::Vp9, HardwareEncoder::Qsv), "vp9_qsv");
+    }
+
+    #[test]
+    fn every_encoder_has_its_cache_name() {
+        assert_eq!(cache_id(Codec::Av1, HardwareEncoder::Vaapi), "av1_vaapi");
+        assert_eq!(cache_id(Codec::Av1, HardwareEncoder::Amf), "av1_amf");
+    }
+
+    #[test]
+    fn the_hook_skips_what_it_does_not_know() {
+        let overrides = [
+            ProbeOverride {
+                encoder: "h264_hw".into(),
+                result: ProbeResult::Ok,
+            },
+            ProbeOverride {
+                encoder: "vp9_hw".into(),
+                result: ProbeResult::Absent,
+            },
+            ProbeOverride {
+                encoder: "av1_hw".into(),
+                result: ProbeResult::Ok,
+            },
+        ];
+        let forced = from_overrides(&overrides);
+        assert!(forced.vp9.is_empty());
+        assert_eq!(
+            forced.av1,
+            [Candidate {
+                codec: Codec::Av1,
+                kind: Kind::FakeHardware
+            }]
+        );
+    }
+
+    #[test]
+    fn the_vendor_comes_from_the_encoder_or_the_render_node() {
+        assert_eq!(vendor(HardwareEncoder::Nvenc), GpuVendor::Nvidia);
+        assert_eq!(vendor(HardwareEncoder::Amf), GpuVendor::Amd);
+        assert_eq!(vendor(HardwareEncoder::Qsv), GpuVendor::Intel);
+        assert_eq!(vendor(HardwareEncoder::Vaapi), render_node_vendor());
+        assert_eq!(pci_vendor("0x8086\n"), GpuVendor::Intel);
+        assert_eq!(pci_vendor("0x1002"), GpuVendor::Amd);
+        assert_eq!(pci_vendor("0x10de"), GpuVendor::Nvidia);
+        assert_eq!(pci_vendor("0x1af4"), GpuVendor::Unknown);
     }
 }

@@ -836,4 +836,74 @@ mod tests {
             [(1080, 30, ScreenOptimize::Motion), CAMERA_SELFTEST]
         );
     }
+
+    #[test]
+    fn a_missing_selftest_is_queued_once_and_a_preview_queues_nothing() {
+        let encoders = Encoders::default();
+        let settings = Settings::default();
+        let prefs = QualityPrefs::from_settings(&settings);
+        encoders.select(&settings, prefs);
+        assert_eq!(lock(&encoders.state).busy, 0, "no worker, no job");
+
+        let (tx, rx) = mpsc::channel();
+        *lock(&encoders.jobs) = Some(tx);
+        encoders.preview(&settings, prefs);
+        assert!(rx.try_recv().is_err(), "the start dialog's preview");
+        encoders.select(&settings, prefs);
+        encoders.prepare(&settings, prefs);
+        let tests: Vec<TestKey> = rx
+            .try_iter()
+            .filter_map(|job| match job {
+                Job::Selftest(key) => Some(key),
+                Job::Probe { .. } => None,
+            })
+            .collect();
+        assert_eq!(tests, [(1080, 30, prefs.optimize)]);
+        assert_eq!(lock(&encoders.state).busy, 1);
+    }
+
+    #[test]
+    fn a_job_for_a_worker_that_is_gone_is_not_counted() {
+        let encoders = Encoders::default();
+        let (tx, rx) = mpsc::channel();
+        drop(rx);
+        *lock(&encoders.jobs) = Some(tx);
+        encoders.check_again();
+        let state = lock(&encoders.state);
+        assert_eq!((state.busy, state.rechecking), (0, false));
+    }
+
+    #[test]
+    fn manual_vp9_never_asks_for_a_software_av1_selftest() {
+        let encoders = Encoders::default();
+        let settings = Settings {
+            screen_codec: ScreenCodec::Vp9,
+            ..Settings::default()
+        };
+        let (selection, missing) =
+            encoders.select_quietly(&settings, QualityPrefs::from_settings(&settings));
+        assert_eq!(missing, None);
+        assert!(selection.candidates.iter().all(|c| c.codec == Codec::Vp9));
+    }
+
+    #[tokio::test]
+    async fn the_engine_reports_the_encoders_for_its_settings() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let (engine, _rx) = crate::Engine::new(
+            dir.path(),
+            crate::SecretStore::in_memory(),
+            tokio::runtime::Handle::current(),
+        )
+        .expect("engine");
+        assert_eq!(engine.encoder_settings(), Settings::default());
+        let status = engine.screen_encoder_status();
+        // Unit tests run no probe: no graphics card and no self-test, so VP9 in software.
+        assert_eq!(
+            (status.checking, status.av1_hardware, status.active.codec),
+            (false, None, Codec::Vp9)
+        );
+        engine.screen_encoder_check_again();
+        engine.screen_encoder_prepare(QualityPrefs::default());
+        assert_eq!(engine.screen_encoder_status(), status, "nothing ran");
+    }
 }
