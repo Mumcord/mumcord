@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Opname starten",
-    "startWithKey": "Opname starten ({{key}})"
-  },
   "menu": {
     "start": "Opname starten",
     "startHint": "Gemengd bestand of één bestand per persoon",

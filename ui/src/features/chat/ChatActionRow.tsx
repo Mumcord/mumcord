@@ -1,7 +1,7 @@
 /**
  * "Apps" button left of the image picker (FR-2.65) with a menu of start actions: "Share your screen"
  * (or pause, stop and viewers while sharing), "Watch together" (paste a YouTube link), "Turn on
- * camera" (FR-8.9) and "Start recording…" / "Stop recording" (spec 26), then the plugins' items
+ * camera" (FR-8.9) and "Start recording" / "Stop recording" (spec 26), then the plugins' items
  * (FR-9.53). Shown
  * only in the chat of the channel the user is in by voice; disabled entries show their reason.
  */

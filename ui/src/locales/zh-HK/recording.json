@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "開始錄製",
-    "startWithKey": "開始錄製（{{key}}）"
-  },
   "menu": {
     "start": "開始錄製",
     "startHint": "混合檔案或每人一個檔案",

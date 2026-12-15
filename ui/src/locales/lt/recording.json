@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Pradėti įrašymą",
-    "startWithKey": "Pradėti įrašymą ({{key}})"
-  },
   "menu": {
     "start": "Pradėti įrašymą",
     "startHint": "Bendras failas arba po failą kiekvienam asmeniui",

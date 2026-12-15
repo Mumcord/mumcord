@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Pokreni snimanje",
-    "startWithKey": "Pokreni snimanje ({{key}})"
-  },
   "menu": {
     "start": "Pokreni snimanje",
     "startHint": "Miješana datoteka ili jedna datoteka po osobi",

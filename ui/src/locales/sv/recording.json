@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Starta inspelning",
-    "startWithKey": "Starta inspelning ({{key}})"
-  },
   "menu": {
     "start": "Starta inspelning",
     "startHint": "Mixad fil eller en fil per person",

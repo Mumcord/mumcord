@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Ibda r-reġistrazzjoni",
-    "startWithKey": "Ibda r-reġistrazzjoni ({{key}})"
-  },
   "menu": {
     "start": "Ibda r-reġistrazzjoni",
     "startHint": "Fajl imħallat jew fajl wieħed għal kull persuna",

@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Iniciar grabación",
-    "startWithKey": "Iniciar grabación ({{key}})"
-  },
   "menu": {
     "start": "Iniciar grabación",
     "startHint": "Archivo mezclado o un archivo por persona",

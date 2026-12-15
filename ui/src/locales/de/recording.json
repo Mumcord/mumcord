@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Aufnahme starten",
-    "startWithKey": "Aufnahme starten ({{key}})"
-  },
   "menu": {
     "start": "Aufnahme starten",
     "startHint": "Gemischte Datei oder eine Datei pro Person",

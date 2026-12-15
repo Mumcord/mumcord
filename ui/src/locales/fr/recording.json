@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Démarrer l’enregistrement",
-    "startWithKey": "Démarrer l’enregistrement ({{key}})"
-  },
   "menu": {
     "start": "Démarrer l’enregistrement",
     "startHint": "Fichier mixé ou un fichier par personne",

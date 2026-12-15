@@ -409,7 +409,7 @@ describe("recording entry", () => {
   it("sits in the menu next to Share your screen, with the mode hint", () => {
     render(<ChatActionRow />);
     const item = recordItem();
-    expect(item).toHaveTextContent("Start recording…");
+    expect(item).toHaveTextContent("Start recording");
     expect(item).toHaveTextContent("Mixed file or one file per person");
     expect(item).not.toHaveAttribute("aria-disabled");
     expect(screen.getByRole("menuitem", { name: /^Share your screen/ })).toBeInTheDocument();

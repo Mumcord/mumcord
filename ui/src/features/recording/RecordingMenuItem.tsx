@@ -1,5 +1,5 @@
 /**
- * Apps-menu entry **Start recording…** / **Stop recording** (spec 26, issue #1108). Idle, its second
+ * Apps-menu entry **Start recording** / **Stop recording** (spec 26, issue #1108). Idle, its second
  * line is the mode hint or, when recording is not possible, the reason (FR-26.4); while recording
  * it shows "REC" with the running time and stops at once (FR-26.34).
  */

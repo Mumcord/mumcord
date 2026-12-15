@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Začni snemati",
-    "startWithKey": "Začni snemati ({{key}})"
-  },
   "menu": {
     "start": "Začni snemati",
     "startHint": "Mešana datoteka ali ena datoteka na osebo",

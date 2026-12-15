@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Spustiť nahrávanie",
-    "startWithKey": "Spustiť nahrávanie ({{key}})"
-  },
   "menu": {
     "start": "Spustiť nahrávanie",
     "startHint": "Zmiešaný súbor alebo jeden súbor na osobu",
