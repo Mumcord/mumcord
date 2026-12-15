@@ -623,12 +623,14 @@ pub(crate) fn decode_image_data_url(data_url: &str) -> Result<Vec<u8>, ApiError>
 
 #[cfg(test)]
 mod tests {
+    use super::*;
     use super::{
         MAX_COPY_TEXT_BYTES, MAX_IMAGE_BYTES, MAX_TEXT_BYTES, check_text_size, clipboard_pixels,
         copyable_text, decode_image_data_url, limited_image_bytes, rfc3339,
     };
-    use crate::commands::types::ErrorCode;
+    use crate::test_support::TestApp;
     use base64::Engine as _;
+    use mumcord_engine::store::{Reported, ReportedKind};
 
     #[test]
     fn formats_rfc3339() {
@@ -725,5 +727,204 @@ mod tests {
         assert!(copyable_text("hello\nworld").is_ok());
         assert!(copyable_text(&"x".repeat(MAX_COPY_TEXT_BYTES)).is_ok());
         assert!(copyable_text(&"x".repeat(MAX_COPY_TEXT_BYTES + 1)).is_err());
+    }
+
+    fn reaction() -> mumcord_engine::react::ReactionView {
+        mumcord_engine::react::ReactionView {
+            emoji: "👍".into(),
+            count: 2,
+            own: true,
+            reactors: vec![mumcord_engine::react::ReactorView {
+                name: "Anna".into(),
+                own: true,
+            }],
+            reporters: vec!["Bo".into()],
+        }
+    }
+
+    fn pending(
+        kind: mumcord_engine::PendingChangeKind,
+        state: mumcord_engine::PendingChangeState,
+    ) -> mumcord_engine::PendingChangeView {
+        mumcord_engine::PendingChangeView {
+            kind,
+            state,
+            error: Some(mumcord_engine::ErrorKind::NotConnected),
+        }
+    }
+
+    #[test]
+    fn reactions_keep_who_reacted() {
+        assert_eq!(
+            Reaction::from(reaction()),
+            Reaction {
+                emoji: "👍".into(),
+                count: 2,
+                own: true,
+                reactors: vec![Reactor {
+                    name: "Anna".into(),
+                    own: true,
+                }],
+                reporters: vec!["Bo".into()],
+            }
+        );
+    }
+
+    #[test]
+    fn pending_changes_carry_their_state_and_error_code() {
+        use mumcord_engine::{PendingChangeKind as K, PendingChangeState as S};
+        for (kind, state, ui_kind, ui_state) in [
+            (
+                K::Edit,
+                S::Waiting,
+                PendingChangeKind::Edit,
+                PendingChangeState::Waiting,
+            ),
+            (
+                K::Delete,
+                S::Refused,
+                PendingChangeKind::Delete,
+                PendingChangeState::Refused,
+            ),
+            (
+                K::Edit,
+                S::Expired,
+                PendingChangeKind::Edit,
+                PendingChangeState::Expired,
+            ),
+        ] {
+            assert_eq!(
+                PendingChange::from(pending(kind, state)),
+                PendingChange {
+                    kind: ui_kind,
+                    state: ui_state,
+                    error: Some(ErrorCode::NotConnected),
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn a_message_change_shows_times_and_who_passed_it_on() {
+        let change = MessageChange::from(mumcord_engine::MessageChange {
+            message_id: "m1".into(),
+            body: "fixed".into(),
+            edited_at: Some(0),
+            deleted_at: None,
+            quote_keys: vec!["q".into()],
+            pending: None,
+            reported: Some(Reported {
+                kind: ReportedKind::Edit,
+                by: "Bo".into(),
+            }),
+        });
+        assert_eq!(
+            change,
+            MessageChange {
+                message_id: "m1".into(),
+                body: "fixed".into(),
+                edited_at: Some(rfc3339(0)),
+                deleted_at: None,
+                quote_keys: vec!["q".into()],
+                pending: None,
+                reported: Some(ReportedChange {
+                    kind: ReportedChangeKind::Edit,
+                    by: "Bo".into(),
+                }),
+            }
+        );
+        let deleted = ReportedChange::from(Reported {
+            kind: ReportedKind::Deletion,
+            by: "Bo".into(),
+        });
+        assert_eq!(deleted.kind, ReportedChangeKind::Deletion);
+    }
+
+    #[test]
+    fn a_chat_message_reaches_the_ui_whole() {
+        let message = ChatMessage::from(ChatMessageView {
+            id: "m1".into(),
+            conversation: mumcord_engine::ConversationRef::Channel { channel_id: 3 },
+            sender_name: "Anna".into(),
+            sender_cert_hash: Some("aa".into()),
+            sender_session: Some(4),
+            own: false,
+            sent_at: 0,
+            body: "<p>hi</p>".into(),
+            dismissed_previews: vec!["https://example.org".into()],
+            synced_from: Some("Bo".into()),
+            passed_on: true,
+            file: None,
+            edited_at: None,
+            deleted_at: Some(0),
+            quote_keys: Vec::new(),
+            pending: Some(pending(
+                mumcord_engine::PendingChangeKind::Delete,
+                mumcord_engine::PendingChangeState::Waiting,
+            )),
+            reported: None,
+            reactions: vec![reaction()],
+        });
+        assert_eq!(
+            message.conversation,
+            Conversation::Channel { channel_id: 3 }
+        );
+        assert_eq!(message.sent_at, rfc3339(0));
+        assert_eq!(message.deleted_at, Some(rfc3339(0)));
+        assert_eq!(message.edited_at, None);
+        assert_eq!(message.sender_session, Some(4));
+        assert_eq!(message.synced_from.as_deref(), Some("Bo"));
+        assert!(message.passed_on);
+        assert_eq!(
+            message.pending.map(|p| p.kind),
+            Some(PendingChangeKind::Delete)
+        );
+        assert_eq!(message.reactions.len(), 1);
+    }
+
+    #[test]
+    fn message_commands_need_a_known_message_and_a_connection() {
+        let t = TestApp::new();
+        let not_connected = Some(ErrorCode::NotConnected);
+        let code = |e: ApiError| e.code;
+        assert_eq!(
+            t.block_on(message_react(t.engine(), 9, "m1".into(), "👍".into(), true))
+                .err()
+                .map(code),
+            not_connected
+        );
+        assert_eq!(
+            t.block_on(send_channel_message(t.engine(), 9, 1, "hi".into()))
+                .err()
+                .map(code),
+            not_connected
+        );
+        assert_eq!(
+            t.block_on(send_private_message(t.engine(), 9, 2, "hi".into()))
+                .err()
+                .map(code),
+            not_connected
+        );
+        // Changes to a message the profile does not hold are refused before the server is asked.
+        for refused in [
+            t.block_on(edit_message(t.engine(), 9, "m1".into(), "x".into(), None)),
+            t.block_on(delete_message(t.engine(), 9, "m1".into(), None)),
+            t.block_on(message_change_retry(t.engine(), 9, "m1".into())),
+            t.block_on(message_change_discard(t.engine(), 9, "m1".into())),
+            t.block_on(message_show_reported(t.engine(), 9, "m1".into())),
+        ] {
+            assert!(refused.is_err());
+        }
+        let quotes = vec![QuoteRef {
+            name: "Anna".into(),
+            snippet: "hi".into(),
+        }];
+        let keys = t.block_on(quote_keys(
+            t.engine(),
+            9,
+            Conversation::Channel { channel_id: 1 },
+            quotes,
+        ));
+        assert!(keys.is_err());
     }
 }
