@@ -936,4 +936,147 @@ mod tests {
             .expect("a third worker mixes the next sound");
         assert!(sounds.mixing());
     }
+
+    /// A worker driven by hand: what each command does to the mix and the decoded files.
+    #[test]
+    fn worker_commands_play_from_the_cache_and_stop_forget_and_reset() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = wav_tone(dir.path(), "tone.wav", 48_000, 1, 0.2);
+        let sounds = PluginSounds::new(Box::new(|_| true));
+        let (_tx, rx) = mpsc::channel();
+        let mut worker = Worker::new(Arc::clone(&sounds.shared), Arc::clone(&sounds.push), rx);
+        let play = |file: &Path| Command::Play {
+            plugin: "p".into(),
+            file: file.to_owned(),
+            gain: 1.0,
+        };
+        worker.handle(play(&file));
+        assert!(!worker.mixer.idle());
+        // Played again: the decoded file is taken from the cache, even once it is gone.
+        std::fs::remove_file(&file).unwrap();
+        worker.handle(play(&file));
+        assert!(!worker.mixer.idle());
+        worker.handle(play(&dir.path().join("missing.wav")));
+        assert_eq!(worker.decoded["p"].len(), 1);
+        worker.handle(Command::Forget("p".into()));
+        assert!(worker.mixer.idle());
+        assert!(!worker.decoded.contains_key("p"));
+        worker.handle(Command::Notification(vec![0.5; CHUNK]));
+        assert!(!worker.mixer.idle());
+        worker.handle(Command::Reset);
+        assert!(worker.mixer.idle());
+    }
+
+    /// The worker mixes a sound to its end even when the output takes nothing, and ends once
+    /// the sounds are dropped.
+    #[test]
+    fn the_worker_plays_into_a_full_output_and_ends_with_its_sounds() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = wav_tone(dir.path(), "tone.wav", 48_000, 1, 0.05);
+        let offered = Arc::new(AtomicU32::new(0));
+        let counter = Arc::clone(&offered);
+        let sounds = PluginSounds::new(Box::new(move |_| {
+            counter.fetch_add(1, Ordering::Relaxed);
+            false
+        }));
+        let (tx, rx) = mpsc::channel();
+        let worker = Worker::new(Arc::clone(&sounds.shared), Arc::clone(&sounds.push), rx);
+        let thread = std::thread::spawn(move || worker.run());
+        tx.send(Command::Play {
+            plugin: "p".into(),
+            file,
+            gain: 1.0,
+        })
+        .unwrap();
+        // Dropped while it plays, or after: either way the worker ends.
+        drop(tx);
+        thread.join().unwrap();
+        let (tx, rx) = mpsc::channel();
+        let worker = Worker::new(Arc::clone(&sounds.shared), Arc::clone(&sounds.push), rx);
+        let thread = std::thread::spawn(move || worker.run());
+        let long = wav_tone(dir.path(), "long.wav", 48_000, 1, 0.2);
+        tx.send(Command::Play {
+            plugin: "p".into(),
+            file: long,
+            gain: 1.0,
+        })
+        .unwrap();
+        tx.send(Command::StopAll("other".into())).unwrap();
+        while offered.load(Ordering::Relaxed) == 0 {
+            std::thread::yield_now();
+        }
+        drop(tx);
+        thread.join().unwrap();
+    }
+
+    #[test]
+    fn settings_and_talkers_steer_the_gain_before_anything_plays() {
+        let sounds = PluginSounds::new(Box::new(|_| true));
+        assert_eq!(sounds.volume(), DEFAULT_VOLUME);
+        assert!(!sounds.muted());
+        sounds.set_volume(150);
+        assert_eq!(sounds.volume(), 100, "at most full volume");
+        sounds.set_muted(true);
+        assert!(sounds.muted());
+        assert!(target_gain(&sounds.shared).abs() < f32::EPSILON);
+        sounds.set_muted(false);
+        // Nothing runs yet: these reach no worker and start none.
+        sounds.notification(&[0.1; 4]);
+        sounds.stop_all("p");
+        sounds.forget("p");
+        sounds.reset();
+        assert!(sounds.tx.lock().unwrap().is_none());
+        sounds.observe(&EngineEvent::TalkStateChanged {
+            session: 4,
+            talking: true,
+        });
+        assert!((target_gain(&sounds.shared) - DUCK_GAIN).abs() < 1e-6);
+        // Someone else's state changes nothing here.
+        sounds.observe(&EngineEvent::IncomingWhisperChanged {
+            session: 4,
+            kind: None,
+        });
+        assert!((target_gain(&sounds.shared) - DUCK_GAIN).abs() < 1e-6);
+        sounds.observe(&EngineEvent::UserRemoved {
+            session: 4,
+            actor: None,
+            reason: None,
+            ban: false,
+        });
+        assert!((target_gain(&sounds.shared) - 1.0).abs() < 1e-6);
+        assert!(format!("{sounds:?}").starts_with("PluginSounds"));
+    }
+
+    #[test]
+    fn decodes_ogg_vorbis_and_float_wav() {
+        let ogg = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/plugin_sounds/fixtures/tone.ogg");
+        let samples = decode_file(&ogg).unwrap();
+        // 0.25 s at 48 kHz (and the encoder's padding), mono, near the generator's level of 1/8.
+        assert!(
+            (12_000..13_500).contains(&samples.len()),
+            "{}",
+            samples.len()
+        );
+        // The lowest encoder quality changes the level a little, never to silence.
+        assert!((0.05..0.2).contains(&peak(&samples)), "{}", peak(&samples));
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("float.wav");
+        let spec = hound::WavSpec {
+            channels: 1,
+            sample_rate: 48_000,
+            bits_per_sample: 32,
+            sample_format: hound::SampleFormat::Float,
+        };
+        let mut writer = hound::WavWriter::create(&path, spec).unwrap();
+        for i in 0..480 {
+            writer
+                .write_sample(if i % 2 == 0 { 0.25f32 } else { -0.25 })
+                .unwrap();
+        }
+        writer.finalize().unwrap();
+        let samples = decode_file(&path).unwrap();
+        assert_eq!(samples.len(), 480);
+        assert!((peak(&samples) - 0.25).abs() < 1e-6);
+    }
 }
