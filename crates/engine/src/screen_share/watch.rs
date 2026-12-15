@@ -897,6 +897,8 @@ mod tests {
             .send(video(Codec::Vp9, true, vec![0xff; 64]))
             .await
             .expect("sent");
+        // Only a decoder that starts can fail on the frame; without libvpx none starts.
+        #[cfg(feature = "vp9")]
         assert_eq!(request(&mut p.requests).await, [wire::KEYFRAME_REQUEST]);
 
         drop(p.frames);
