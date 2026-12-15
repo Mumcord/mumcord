@@ -232,6 +232,11 @@ impl CaptureMode {
         self.window_open.store(open, Ordering::Relaxed);
         self.apply(engine);
     }
+
+    fn set_background(&self, engine: &Engine, enabled: bool) {
+        self.background.store(enabled, Ordering::Relaxed);
+        self.apply(engine);
+    }
 }
 
 /// Window event hook: when the inspector window is gone, capture stops (and the buffer is
@@ -260,8 +265,7 @@ pub fn packet_capture_set(
     enabled: bool,
 ) -> ApiResult<()> {
     if !enabled {
-        mode.background.store(false, Ordering::Relaxed);
-        mode.apply(&engine);
+        mode.set_background(&engine, false);
         crate::aux_window::close(&app, &crate::aux_window::INSPECTOR);
     }
     Ok(())
@@ -275,8 +279,7 @@ pub fn packet_capture_background(
     mode: State<'_, CaptureMode>,
     enabled: bool,
 ) -> ApiResult<()> {
-    mode.background.store(enabled, Ordering::Relaxed);
-    mode.apply(&engine);
+    mode.set_background(&engine, enabled);
     Ok(())
 }
 
@@ -360,6 +363,15 @@ pub struct InspectorViewChanged {
 #[derive(Default)]
 pub struct SharedView(Mutex<Option<InspectorView>>);
 
+impl SharedView {
+    fn set(&self, view: InspectorView) {
+        *self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(view);
+    }
+}
+
 /// Opens the packet inspector window, or brings it to the front if it is already open.
 #[tauri::command]
 pub async fn packet_inspector_open(
@@ -394,10 +406,7 @@ pub fn packet_inspector_share(
     shared: State<'_, SharedView>,
     view: InspectorView,
 ) -> ApiResult<()> {
-    *shared
-        .0
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(view.clone());
+    shared.set(view.clone());
     if let Err(e) =
         (InspectorViewChanged { view }).emit_to(&app, crate::aux_window::INSPECTOR.label)
     {
@@ -419,6 +428,8 @@ pub fn packet_inspector_view(shared: State<'_, SharedView>) -> ApiResult<Option<
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_support::TestApp;
+    use mumcord_engine::audio_rating::{AudioIssue, AudioRating};
 
     #[test]
     fn capture_is_wanted_only_with_the_window_open_or_in_the_background() {
@@ -430,5 +441,155 @@ mod tests {
         assert!(!mode.wanted(), "closing the window stops the capture");
         mode.background.store(true, Ordering::Relaxed);
         assert!(mode.wanted(), "the background switch keeps it going");
+    }
+
+    fn packet(media: Option<MediaView>) -> PacketView {
+        PacketView {
+            id: u64::MAX,
+            server_id: 3,
+            at_ms: 1_700_000_000_000,
+            direction: TapDirection::Received,
+            kind: "TextMessage".into(),
+            plugin_data: false,
+            size: 42,
+            sender: Some(5),
+            receivers: vec![6, 7],
+            delay_ms: Some(20),
+            tokens_left: None,
+            decoded: Some("message: hi".into()),
+            raw_hex: "0a02".into(),
+            media,
+        }
+    }
+
+    #[test]
+    fn a_capture_carries_packets_counters_and_voice() {
+        let capture = PacketCapture::new(
+            InspectorPoll {
+                capturing: true,
+                packets: vec![
+                    packet(None),
+                    packet(Some(MediaView {
+                        format: mumcord_engine::inspector::MediaFormat::Legacy(2),
+                        channel: Some(1),
+                        flags: Some(4),
+                        control: None,
+                        keyframe: true,
+                    })),
+                    packet(Some(MediaView {
+                        format: mumcord_engine::inspector::MediaFormat::Document,
+                        channel: Some(0),
+                        flags: None,
+                        control: Some(1),
+                        keyframe: false,
+                    })),
+                ],
+                counts: vec![PacketCount {
+                    server_id: 3,
+                    kind: "Ping".into(),
+                    direction: TapDirection::Sent,
+                    count: u64::MAX,
+                }],
+                voice: vec![
+                    VoiceCount {
+                        server_id: 3,
+                        sent: 10,
+                        received: 20,
+                        rating: Some((AudioRating::Poor, Some(AudioIssue::Network))),
+                    },
+                    VoiceCount {
+                        server_id: 4,
+                        sent: 0,
+                        received: 0,
+                        rating: None,
+                    },
+                ],
+            },
+            true,
+        );
+        assert!(capture.capturing && capture.background);
+        let first = &capture.packets[0];
+        assert_eq!(first.id, u32::MAX);
+        assert_eq!(first.at_ms, 1_700_000_000_000.0);
+        assert_eq!(first.direction, PacketDirection::Received);
+        assert_eq!(first.receivers, [6, 7]);
+        assert_eq!(first.media, None);
+        let legacy = capture.packets[1].media.expect("legacy media");
+        assert_eq!(legacy.format, MediaFormat::Legacy);
+        assert_eq!(legacy.version, Some(2));
+        assert!(legacy.keyframe);
+        let document = capture.packets[2].media.expect("media document");
+        assert_eq!(document.format, MediaFormat::Media);
+        assert_eq!(document.version, None);
+        assert_eq!(document.control, Some(1));
+        assert_eq!(
+            capture.counters,
+            [PacketCounter {
+                server_id: 3,
+                kind: "Ping".into(),
+                direction: PacketDirection::Sent,
+                count: u32::MAX,
+            }]
+        );
+        assert_eq!(capture.voice[0].received, 20);
+        assert!(capture.voice[0].rating.is_some());
+        assert_eq!(capture.voice[1].rating, None);
+    }
+
+    #[test]
+    fn the_background_switch_starts_and_stops_the_capture() {
+        let t = TestApp::new();
+        t.app.manage(CaptureMode::default());
+        let mode = || t.app.state::<CaptureMode>();
+        let poll = packet_capture_poll(t.engine(), mode(), None).expect("poll");
+        assert!(!poll.capturing && !poll.background);
+
+        packet_capture_background(t.engine(), mode(), true).expect("background on");
+        let poll = packet_capture_poll(t.engine(), mode(), Some(0)).expect("poll");
+        assert!(poll.capturing && poll.background);
+        packet_capture_clear(t.engine()).expect("clear");
+        assert!(
+            packet_capture_poll(t.engine(), mode(), None)
+                .expect("poll")
+                .packets
+                .is_empty()
+        );
+
+        packet_capture_background(t.engine(), mode(), false).expect("background off");
+        assert!(
+            !packet_capture_poll(t.engine(), mode(), None)
+                .expect("poll")
+                .capturing
+        );
+        mode().set_window_open(&t.engine(), true);
+        assert!(
+            packet_capture_poll(t.engine(), mode(), None)
+                .expect("poll")
+                .capturing
+        );
+    }
+
+    #[test]
+    fn the_inspector_window_reads_the_view_the_main_window_shared() {
+        let t = TestApp::new();
+        t.app.manage(SharedView::default());
+        let shared = || t.app.state::<SharedView>();
+        assert_eq!(packet_inspector_view(shared()).expect("view"), None);
+        let view = InspectorView {
+            attributes: BTreeMap::from([("data-theme".into(), "dark".into())]),
+            properties: BTreeMap::new(),
+            language: "de".into(),
+            users: vec![InspectorUser {
+                server_id: 1,
+                session: 5,
+                name: "Anna".into(),
+            }],
+            servers: vec![InspectorServer {
+                server_id: 1,
+                label: "Home".into(),
+            }],
+        };
+        shared().set(view.clone());
+        assert_eq!(packet_inspector_view(shared()).expect("view"), Some(view));
     }
 }
