@@ -19,6 +19,8 @@ pub mod convert;
 mod description;
 mod diagnostics;
 mod dispatch;
+#[cfg(test)]
+mod dispatch_tests;
 pub mod extension;
 mod handles;
 mod local;
@@ -26,10 +28,16 @@ mod machine;
 #[cfg(feature = "mumble-import")]
 mod mumble_import;
 mod person;
+#[cfg(test)]
+mod person_tests;
 mod recording;
+#[cfg(test)]
+mod recording_tests;
 mod snapshot;
 mod supervisor;
 mod telemetry;
+#[cfg(test)]
+mod test_support;
 mod types;
 mod voice;
 mod web;
