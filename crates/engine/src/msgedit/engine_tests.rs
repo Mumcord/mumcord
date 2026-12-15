@@ -453,3 +453,34 @@ async fn notices_of_others_are_carried_out_within_their_rate_limit_and_junk_is_c
     assert_ne!(now.body, "edit 16");
     assert!(now.body.starts_with("edit "));
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn without_history_a_channel_message_is_changed_for_this_connection_only() {
+    let c = setup().await;
+    let id = c.server_id;
+    c.engine.set_save_history(id, false).expect("history off");
+    let message = c
+        .engine
+        .send_channel_message(id, LOBBY, "draft")
+        .await
+        .expect("sent");
+    assert!(message.id.starts_with("tmp-"), "not stored: {}", message.id);
+    c.engine
+        .edit_message(id, &message.id, "draft 1", None)
+        .expect("edited");
+    let (to, notice) = sent(&c);
+    assert_eq!(to, [ALEX, BEA, CARL, TWIN, LEE]);
+    assert_eq!(notice.channel.as_deref(), Some("Lobby"));
+    assert_eq!(edited_body(&notice), "draft 1");
+    // Receivers take at most a hundred revisions of one message.
+    for rev in 2..=wire::MAX_REVISION {
+        c.engine
+            .edit_message(id, &message.id, &format!("draft {rev}"), None)
+            .expect("edited");
+    }
+    let error = c
+        .engine
+        .edit_message(id, &message.id, "one more", None)
+        .expect_err("too often");
+    assert_eq!(error.kind, ErrorKind::InvalidInput);
+}
