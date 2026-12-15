@@ -225,15 +225,20 @@ impl PluginHost {
         let ctx = Arc::clone(&self.ctx);
         let outbox = self.outbox.clone();
         let slot = self.plugins.get_mut(id).ok_or_else(|| not_loaded(id))?;
-        if slot
-            .worker
-            .as_ref()
-            .is_some_and(|worker| !worker.thread.is_finished())
+        // An auto-off thread reports the turn-off a moment before it ends; it is not running.
+        let auto_off = matches!(*lock(&slot.state), RunState::AutoOff { .. });
+        if !auto_off
+            && slot
+                .worker
+                .as_ref()
+                .is_some_and(|worker| !worker.thread.is_finished())
         {
             return Ok(());
         }
         if let Some(worker) = slot.worker.take() {
-            // An auto-off thread already ended; only its panic would be news.
+            #[cfg(test)]
+            tests::auto_off_gate::open(id);
+            // An auto-off thread has ended or is about to; only its panic would be news.
             if worker.thread.join().is_err() {
                 tracing::error!(plugin = id, "plugin thread panicked");
             }
@@ -559,6 +564,8 @@ fn run(
             let _ = reply.send(Err(error));
         }
         let Recovery::RetryAt(retry_at) = recovery else {
+            #[cfg(test)]
+            tests::auto_off_gate::wait(&params.id);
             return Ok(());
         };
         if queue.wait_for_stop(retry_at) {
@@ -599,10 +606,122 @@ fn relay_event_allowed(event: &crate::runtime::PluginEvent, granted: bool) -> bo
 
 #[cfg(test)]
 mod tests {
-    use super::relay_event_allowed;
+    use std::path::Path;
+    use std::sync::Arc;
+    use std::time::Duration;
+
+    use super::{HostContext, HostError, PluginHost, RunState, relay_event_allowed};
     use crate::api::v1_1::wit::relay::RelayStatus;
     use crate::api::v1_1::wit::types::Peer;
     use crate::runtime::PluginEvent;
+
+    /// Holds a plugin thread in the moment after it reported the auto-off and before it ends,
+    /// until `enable` is about to wait for it (#1061).
+    pub(super) mod auto_off_gate {
+        use std::collections::BTreeMap;
+        use std::sync::Mutex;
+        use std::sync::mpsc::{Receiver, Sender, channel};
+
+        use super::super::lock;
+
+        type Held = (Sender<()>, Receiver<()>);
+        static HELD: Mutex<BTreeMap<String, Held>> = Mutex::new(BTreeMap::new());
+        static OPENERS: Mutex<BTreeMap<String, Sender<()>>> = Mutex::new(BTreeMap::new());
+
+        /// Holds the next auto-off of `id`; the receiver hears when its thread is held.
+        pub fn hold(id: &str) -> Receiver<()> {
+            let (reached_tx, reached_rx) = channel();
+            let (open_tx, open_rx) = channel();
+            lock(&HELD).insert(id.to_owned(), (reached_tx, open_rx));
+            lock(&OPENERS).insert(id.to_owned(), open_tx);
+            reached_rx
+        }
+
+        pub fn wait(id: &str) {
+            let held = lock(&HELD).remove(id);
+            if let Some((reached, open)) = held {
+                let _ = reached.send(());
+                // Returns once the opener is dropped.
+                let _ = open.recv();
+            }
+        }
+
+        pub fn open(id: &str) {
+            lock(&OPENERS).remove(id);
+        }
+    }
+
+    fn crashing_plugin(root: &Path) -> std::path::PathBuf {
+        let core = include_str!("../tests/fixtures/plugin.wat")
+            .replace("{{START}}", "(unreachable)")
+            .replace("{{EVENT}}", "")
+            .replace("{{STOP}}", "");
+        let mut module = wat::parse_str(&core).expect("fixture is valid WAT");
+        let mut resolve = wit_parser::Resolve::default();
+        let (package, _) = resolve
+            .push_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("wit/1.0.0"))
+            .expect("WIT parses");
+        let world = resolve
+            .select_world(&[package], Some("plugin"))
+            .expect("world exists");
+        wit_component::embed_component_metadata(
+            &mut module,
+            &resolve,
+            world,
+            wit_component::StringEncoding::UTF8,
+            false,
+        )
+        .expect("metadata embeds");
+        let wasm = wit_component::ComponentEncoder::default()
+            .validate(true)
+            .module(&module)
+            .expect("module is accepted")
+            .encode()
+            .expect("component encodes");
+
+        let dir = root.join("crashy");
+        std::fs::create_dir_all(dir.join("i18n")).expect("mkdir");
+        let manifest = r#"{"manifest":1,"id":"crashy","name":"Test","version":"1.0.0","api":"^1.0",
+            "authors":["Tests"],"description":"A test plugin","categories":["tools"],"license":"MIT"}"#;
+        std::fs::write(dir.join("manifest.json"), manifest).expect("write manifest");
+        std::fs::write(dir.join("plugin.wasm"), wasm).expect("write wasm");
+        std::fs::write(dir.join("i18n/en.json"), "{}").expect("write i18n");
+        dir
+    }
+
+    #[test]
+    fn turning_a_plugin_on_while_its_auto_off_thread_ends_starts_it_again() {
+        let root = tempfile::tempdir().expect("temp dir");
+        let (outbox, _events) = tokio::sync::mpsc::unbounded_channel();
+        let mut host = PluginHost::new(
+            semver::Version::new(0, 7, 0),
+            None,
+            Arc::new(HostContext::default()),
+            outbox,
+        )
+        .expect("runtime starts");
+        host.set_backoff([Duration::from_millis(1); 3]);
+        host.load(&crashing_plugin(root.path()), None)
+            .expect("loads");
+
+        let held = auto_off_gate::hold("crashy");
+        assert!(host.enable("crashy").is_err());
+        held.recv_timeout(Duration::from_secs(10))
+            .expect("turned off after the third failure");
+        assert!(matches!(
+            host.state("crashy"),
+            Some(RunState::AutoOff { .. })
+        ));
+
+        let result = host.enable("crashy");
+        // Without the fix `enable` never waited for the held thread; let it end either way.
+        auto_off_gate::open("crashy");
+        assert!(
+            matches!(result, Err(HostError::Call { .. })),
+            "the plugin must really start again (and fail again): {result:?}"
+        );
+        host.disable("crashy").expect("stops");
+    }
 
     #[test]
     fn a_revoked_relay_permission_still_reports_switched_off() {
