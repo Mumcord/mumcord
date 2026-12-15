@@ -399,4 +399,15 @@ mod tests {
         assert_eq!(mic_test_stop(t.engine()), Ok(()));
         assert_eq!(system_echo_reference_open_permission_settings(), Ok(()));
     }
+
+    #[test]
+    fn mic_test_devices_pass_to_the_engine_unchanged() {
+        let devices: EngineMicTestDevices = MicTestDevices {
+            input_device: Some("usb-mic".into()),
+            output_device: None,
+        }
+        .into();
+        assert_eq!(devices.input.as_deref(), Some("usb-mic"));
+        assert_eq!(devices.output, None);
+    }
 }
