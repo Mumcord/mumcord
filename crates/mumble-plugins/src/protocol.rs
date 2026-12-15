@@ -265,6 +265,10 @@ pub enum PluginCall {
     /// (phase C, `crate::audio`); answered with [`CallResult::Audio`].
     StartAudio {
         path: PathBuf,
+        /// On Windows the handle of the file, already open in the helper: the supervisor
+        /// duplicates it into the helper and fills this in (#1095). Callers pass `None`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        file: Option<u64>,
     },
     /// Stop running the audio callbacks; no result.
     StopAudio,

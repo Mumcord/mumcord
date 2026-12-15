@@ -17,8 +17,9 @@
 //! - **macOS:** a sandbox profile that refuses the network, starting programs, changing files
 //!   and reading the user's home folder. `task_for_pid` stays allowed.
 //!
-//! On Linux, FreeBSD and macOS the helper never opens a file for writing itself: the audio
-//! exchange file arrives already open from Mumcord (`crate::spawn::FilePass`). An allowance
+//! The helper never opens a file for writing itself: the audio exchange file arrives already
+//! open from Mumcord (`crate::spawn::FilePass`); on Windows the low-integrity token could not
+//! open it anyway. An allowance
 //! to write in the exchange folder could not be held to that folder: seccomp cannot see a
 //! path, so `..` or a link would reach every other file.
 //! - **FreeBSD:** Capsicum capability mode, entered after the library is loaded (loading needs

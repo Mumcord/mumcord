@@ -161,7 +161,8 @@ mod imp {
 
     impl FilePass {
         /// Mumcord's side: opens `path` for reading and writing and hands it over. Never waits.
-        pub fn send(&self, path: &Path) -> io::Result<()> {
+        /// The descriptor travels on its own socket, so there is nothing to put in the call.
+        pub fn send(&self, path: &Path) -> io::Result<Option<u64>> {
             let file = std::fs::OpenOptions::new()
                 .read(true)
                 .write(true)
@@ -191,7 +192,7 @@ mod imp {
                 libc::sendmsg(self.0.as_raw_fd(), &raw const message, libc::MSG_DONTWAIT)
             };
             if sent == 1 {
-                Ok(())
+                Ok(None)
             } else {
                 Err(io::Error::last_os_error())
             }
@@ -199,7 +200,7 @@ mod imp {
 
         /// The helper's side: the file Mumcord handed over for `path`, which has to be waiting
         /// already. `path` itself is not opened.
-        pub fn receive(&self, _path: &Path) -> io::Result<File> {
+        pub fn receive(&self, _path: &Path, _file: Option<u64>) -> io::Result<File> {
             let mut byte = 0u8;
             let mut data = libc::iovec {
                 iov_base: (&raw mut byte).cast(),
@@ -434,15 +435,16 @@ mod imp {
     use std::ptr::{null, null_mut};
 
     use windows_sys::Win32::Foundation::{
-        HANDLE, HANDLE_FLAG_INHERIT, SetHandleInformation, WAIT_OBJECT_0, WAIT_TIMEOUT,
+        DUPLICATE_SAME_ACCESS, DuplicateHandle, HANDLE, HANDLE_FLAG_INHERIT, SetHandleInformation,
+        WAIT_OBJECT_0, WAIT_TIMEOUT,
     };
     use windows_sys::Win32::System::Pipes::CreatePipe;
     use windows_sys::Win32::System::Threading::{
         CREATE_NO_WINDOW, CREATE_UNICODE_ENVIRONMENT, CreateProcessW,
-        DeleteProcThreadAttributeList, EXTENDED_STARTUPINFO_PRESENT, GetExitCodeProcess, INFINITE,
-        InitializeProcThreadAttributeList, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, PROCESS_INFORMATION,
-        STARTF_USESTDHANDLES, STARTUPINFOEXW, TerminateProcess, UpdateProcThreadAttribute,
-        WaitForSingleObject,
+        DeleteProcThreadAttributeList, EXTENDED_STARTUPINFO_PRESENT, GetCurrentProcess,
+        GetExitCodeProcess, INFINITE, InitializeProcThreadAttributeList,
+        PROC_THREAD_ATTRIBUTE_HANDLE_LIST, PROCESS_INFORMATION, STARTF_USESTDHANDLES,
+        STARTUPINFOEXW, TerminateProcess, UpdateProcThreadAttribute, WaitForSingleObject,
     };
 
     /// One direction of the channel.
@@ -455,19 +457,56 @@ mod imp {
         pub files: FilePass,
     }
 
-    /// On Windows the helper opens the files itself, by path.
-    pub struct FilePass;
+    /// Hands files Mumcord opened to the helper as handles duplicated into the helper process,
+    /// so the helper never opens them by path: the sandboxed helper runs with a low-integrity
+    /// token, which cannot open a file of the user's for writing (#1095).
+    pub struct FilePass {
+        /// Mumcord's side: the helper process. `None` in the helper.
+        helper: Option<OwnedHandle>,
+    }
 
     impl FilePass {
-        pub fn send(&self, _path: &Path) -> io::Result<()> {
-            Ok(())
-        }
-
-        pub fn receive(&self, path: &Path) -> io::Result<File> {
-            std::fs::OpenOptions::new()
+        /// Mumcord's side: opens `path` for reading and writing and duplicates it into the
+        /// helper. Returns the handle value the helper finds it under, for the call.
+        pub fn send(&self, path: &Path) -> io::Result<Option<u64>> {
+            let helper = self
+                .helper
+                .as_ref()
+                .ok_or_else(|| io::Error::from(io::ErrorKind::Unsupported))?;
+            // Opened for reading and writing only, so the helper gets no more than that.
+            let file = std::fs::OpenOptions::new()
                 .read(true)
                 .write(true)
-                .open(path)
+                .open(path)?;
+            let mut duplicate: HANDLE = null_mut();
+            // SAFETY: both process handles and the file handle are open, and `duplicate` is a
+            // valid place for the handle value in the helper.
+            let ok = unsafe {
+                DuplicateHandle(
+                    GetCurrentProcess(),
+                    file.as_raw_handle(),
+                    helper.as_raw_handle(),
+                    &raw mut duplicate,
+                    0,
+                    0,
+                    DUPLICATE_SAME_ACCESS,
+                )
+            };
+            if ok == 0 {
+                return Err(io::Error::last_os_error());
+            }
+            Ok(Some(duplicate as u64))
+        }
+
+        /// The helper's side: the file Mumcord duplicated into this process as `file`.
+        /// `path` itself is not opened.
+        pub fn receive(&self, _path: &Path, file: Option<u64>) -> io::Result<File> {
+            let handle = file.filter(|handle| *handle != 0).ok_or_else(|| {
+                io::Error::new(io::ErrorKind::InvalidInput, "no file was handed over")
+            })?;
+            // SAFETY: Mumcord duplicated this handle into this process for this one call, and
+            // nothing else in the helper owns it.
+            Ok(unsafe { File::from_raw_handle(handle as RawHandle) })
         }
     }
 
@@ -495,7 +534,7 @@ mod imp {
             Some(Channel {
                 reader: File::from_raw_handle(read as RawHandle),
                 writer: File::from_raw_handle(write as RawHandle),
-                files: FilePass,
+                files: FilePass { helper: None },
             })
         }
     }
@@ -666,6 +705,9 @@ mod imp {
         };
         // Mumcord must not hold the helper's ends, or a dead helper would not close the channel.
         drop((helper_read, helper_write));
+        let files = FilePass {
+            helper: Some(process.try_clone()?),
+        };
         Ok((
             HelperChild {
                 process,
@@ -674,7 +716,7 @@ mod imp {
             Channel {
                 reader: File::from(our_read),
                 writer: File::from(our_write),
-                files: FilePass,
+                files,
             },
         ))
     }

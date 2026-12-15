@@ -387,7 +387,7 @@ impl Shared {
         self.outgoing.try_send(message)
     }
 
-    fn call(&self, call: PluginCall, reply: Option<SyncSender<Option<CallResult>>>) -> bool {
+    fn call(&self, mut call: PluginCall, reply: Option<SyncSender<Option<CallResult>>>) -> bool {
         let sent = {
             let mut state = lock(&self.state);
             if state.phase != Phase::Running {
@@ -408,10 +408,13 @@ impl Shared {
                 });
                 // Handed over before the call is queued, so it is waiting when the helper
                 // reads the call. Without it the helper answers with no audio.
-                if let PluginCall::StartAudio { path } = &call
-                    && let Err(error) = self.files.send(path)
-                {
-                    tracing::warn!(plugin_id = self.plugin_id, %error, "could not hand the shared audio file to a Mumble plugin helper");
+                if let PluginCall::StartAudio { path, file } = &mut call {
+                    match self.files.send(path) {
+                        Ok(handed_over) => *file = handed_over,
+                        Err(error) => {
+                            tracing::warn!(plugin_id = self.plugin_id, %error, "could not hand the shared audio file to a Mumble plugin helper");
+                        }
+                    }
                 }
                 self.queue(HostMessage::Call { seq, call }).map_err(|_| ())
             }

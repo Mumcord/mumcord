@@ -1152,16 +1152,42 @@ fn perform(
             }
         }
         PluginCall::CheckUpdate => return Some(check_update(library)),
-        PluginCall::StartAudio { path } => return Some(start_audio(library, &path, audio)),
+        PluginCall::StartAudio { path, file } => {
+            return Some(start_audio(library, &path, file, audio));
+        }
         // Waits for the callback that runs right now, if any.
         PluginCall::StopAudio => *audio = None,
     }
     None
 }
 
-/// Starts running the plugin's audio callbacks for the shared file at `path` (phase C).
-fn start_audio(library: &Library, path: &Path, audio: &mut Option<AudioThread>) -> CallResult {
+/// Starts running the plugin's audio callbacks for the shared file at `path`, handed over
+/// as `file` on Windows (phase C).
+fn start_audio(
+    library: &Library,
+    path: &Path,
+    file: Option<u64>,
+    audio: &mut Option<AudioThread>,
+) -> CallResult {
     *audio = None;
+    let Some(host) = HOST.get() else {
+        return CallResult::Audio { lanes: 0 };
+    };
+    // Mumcord hands the file over open: a sandboxed helper may not open it by path. Taken
+    // before anything else, so a file handed over for nothing is closed, not left waiting.
+    let file = match host.files.receive(path, file) {
+        Ok(file) => file,
+        Err(error) => {
+            // Only the kind: the error could name the path, which holds the user's name.
+            host.send(&HelperMessage::Log {
+                line: format!(
+                    "Mumcord: the shared audio file did not arrive ({:?}), so the plugin gets no audio",
+                    error.kind()
+                ),
+            });
+            return CallResult::Audio { lanes: 0 };
+        }
+    };
     // SAFETY: names and types are those of Mumble's plugin interface.
     let callbacks = unsafe {
         Callbacks {
@@ -1174,10 +1200,6 @@ fn start_audio(library: &Library, path: &Path, audio: &mut Option<AudioThread>) 
     if lanes == 0 {
         return CallResult::Audio { lanes };
     }
-    // Mumcord hands the file over open: a sandboxed helper may not open it by path.
-    let Some(file) = HOST.get().and_then(|host| host.files.receive(path).ok()) else {
-        return CallResult::Audio { lanes: 0 };
-    };
     // SAFETY: the library stays loaded while the thread runs: `serve` ends the thread before
     // it lets go of the library.
     match unsafe { AudioThread::start(&file, callbacks) } {

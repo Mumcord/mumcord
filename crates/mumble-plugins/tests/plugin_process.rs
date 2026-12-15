@@ -1406,7 +1406,7 @@ impl Run {
         let bridge = Arc::new(AudioBridge::create_in(dir.path()).expect("the shared file"));
         let path = bridge.path().expect("its file");
         assert_eq!(
-            self.call(PluginCall::StartAudio { path }),
+            self.call(PluginCall::StartAudio { path, file: None }),
             Some(CallResult::Audio { lanes: ALL_LANES })
         );
         bridge.remove_file();
