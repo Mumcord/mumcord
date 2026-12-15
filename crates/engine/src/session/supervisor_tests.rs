@@ -160,3 +160,44 @@ async fn without_a_readable_identity_the_connection_ends() {
     let error = disconnected(&mut c).await.expect("an error");
     assert_eq!(error.kind, crate::ErrorKind::NotFound);
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn without_the_server_identity_or_a_default_the_connection_ends() {
+    let mut c = connect(welcome(), "Me").await;
+    let default = c
+        .engine
+        .identity()
+        .await
+        .expect("identity")
+        .expect("default")
+        .id;
+    let other = c
+        .engine
+        .identity_create("Other".into(), None)
+        .await
+        .expect("identity");
+    c.engine
+        .server_set_identity(c.server_id, Some(other.id))
+        .await
+        .expect("set");
+    for id in [other.id, default] {
+        c.engine.inner.secrets.delete_identity(id).expect("delete");
+    }
+    c.engine.reconnect_now(c.server_id).expect("reconnect");
+    let error = disconnected(&mut c).await.expect("an error");
+    assert_eq!(error.kind, crate::ErrorKind::NotFound);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_watch_party_ends_with_the_connection() {
+    let mut c = connect(welcome(), "Me").await;
+    let view = c
+        .engine
+        .watch_party_start(c.server_id, "dQw4w9WgXcQ")
+        .expect("start");
+    assert!(view.joined);
+    c.engine.disconnect(c.server_id);
+    c.event(|e| matches!(e, EngineEvent::WatchPartyChanged(None)).then_some(()))
+        .await;
+    assert!(disconnected(&mut c).await.is_none(), "a requested end");
+}
