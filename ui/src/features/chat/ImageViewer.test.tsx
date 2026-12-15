@@ -236,6 +236,80 @@ describe("ImageViewer", () => {
   });
 });
 
+describe("resizing the viewer (issue #1122)", () => {
+  let box = { width: 800, height: 600 };
+  const observers: (() => void)[] = [];
+
+  beforeEach(() => {
+    box = { width: 800, height: 600 };
+    observers.length = 0;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const { width, height } = this.classList.contains("image-viewer__stage")
+        ? box
+        : { width: 0, height: 0 };
+      return DOMRect.fromRect({ x: 0, y: 0, width, height });
+    });
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          observers.push(() => {
+            callback([], this as unknown as ResizeObserver);
+          });
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  /** Shows a 1600 × 1200 image on the 800 × 600 stage, which fits at half size. */
+  function showLargeImage() {
+    render(<Harness />);
+    const img = screen.getByRole("img");
+    Object.defineProperty(img, "naturalWidth", { value: 1600 });
+    Object.defineProperty(img, "naturalHeight", { value: 1200 });
+    fireEvent.load(img);
+    expect(transform()).toBe("translate(0px) scale(0.5)");
+  }
+
+  function resizeStage(width: number, height: number) {
+    box = { width, height };
+    act(() => {
+      for (const notify of observers) notify();
+      window.dispatchEvent(new Event("resize"));
+    });
+  }
+
+  it("re-fits an image in fit-to-window mode when the viewer gets smaller or larger", () => {
+    showLargeImage();
+    resizeStage(400, 300);
+    expect(transform()).toBe("translate(0px) scale(0.25)");
+    resizeStage(1200, 1000);
+    expect(transform()).toBe("translate(0px) scale(0.75)");
+    expect(screen.getByText("75 %")).toBeInTheDocument();
+  });
+
+  it("keeps a manual zoom and its centre point when the viewer is resized", () => {
+    showLargeImage();
+    const stage = document.querySelector(".image-viewer__stage") as HTMLElement;
+    fireEvent.wheel(stage, { deltaY: -100, clientX: 600, clientY: 200 });
+    const zoomed = transform();
+    expect(zoomed).not.toContain("translate(0px)");
+    resizeStage(1000, 700);
+    expect(transform()).toBe(zoomed);
+    resizeStage(700, 500);
+    expect(transform()).toBe(zoomed);
+  });
+});
+
 describe("full images", () => {
   const REFERENCE = `${"cd".repeat(32)}:2048`;
   const FULL = "data:image/png;base64,RlVMTA==";
