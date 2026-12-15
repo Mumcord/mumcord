@@ -53,7 +53,7 @@ mod telemetry;
 #[cfg(test)]
 mod telemetry_tests;
 #[cfg(test)]
-mod test_support;
+pub(crate) mod test_support;
 mod types;
 mod voice;
 #[cfg(test)]

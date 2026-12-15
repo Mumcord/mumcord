@@ -9,6 +9,9 @@
 //! - Incoming packets are pushed by the session task, the single producer for UDP and TCP.
 //! - Talk indicators and the level meter are polled by small async tasks.
 
+#[cfg(test)]
+mod engine_tests;
+
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 use std::thread::JoinHandle;
