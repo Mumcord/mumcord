@@ -337,28 +337,34 @@ pub fn report_overrun() {
     }
     let spawned = std::thread::Builder::new()
         .name("overrun-report".to_owned())
-        .spawn(|| {
-            let Some(record) = overrun::take_record(&state.dir) else {
-                return;
-            };
-            let cause = "A real-time thread ran past its time budget; Mumcord kept running \
-                         (not a crash)";
-            let uptime = Some(state.started.elapsed().as_secs());
-            let log = diag::recent_log_lines();
-            if let Err(e) = overrun::write(
-                &state.dir,
-                &state.version,
-                &record,
-                cause,
-                &log,
-                &context_now(),
-                uptime,
-            ) {
-                tracing::warn!(error = %e, "writing the real-time overrun report failed");
-            }
-        });
+        .spawn(|| state.write_overrun());
     if let Err(e) = spawned {
         tracing::warn!(error = %e, "no thread for the real-time overrun report");
+    }
+}
+
+#[cfg(target_os = "linux")]
+impl State {
+    /// Writes the report of the overrun recorded in this run, if there is one.
+    fn write_overrun(&self) {
+        let Some(record) = overrun::take_record(&self.dir) else {
+            return;
+        };
+        let cause = "A real-time thread ran past its time budget; Mumcord kept running \
+                     (not a crash)";
+        let uptime = Some(self.started.elapsed().as_secs());
+        let log = diag::recent_log_lines();
+        if let Err(e) = overrun::write(
+            &self.dir,
+            &self.version,
+            &record,
+            cause,
+            &log,
+            &context_now(),
+            uptime,
+        ) {
+            tracing::warn!(error = %e, "writing the real-time overrun report failed");
+        }
     }
 }
 
@@ -387,13 +393,20 @@ pub fn on_quit_signal(quit: impl FnOnce() + Send + 'static) {
 /// The app is closing normally: the next start does not report a crash.
 pub fn clean_exit() {
     if let Some(state) = STATE.get() {
-        let _ = fs::remove_file(state.dir.join(MARKER));
-        let _ = fs::remove_file(state.dir.join(CONTEXT));
-        let _ = fs::remove_file(state.dir.join(MAPS));
+        state.clean_exit();
+    }
+}
+
+impl State {
+    /// Removes what tells the next start that this run did not end cleanly.
+    fn clean_exit(&self) {
+        let _ = fs::remove_file(self.dir.join(MARKER));
+        let _ = fs::remove_file(self.dir.join(CONTEXT));
+        let _ = fs::remove_file(self.dir.join(MAPS));
         #[cfg(target_os = "linux")]
         {
-            let _ = fs::remove_file(state.dir.join(exit_reason::RUN));
-            overrun::remove_record(&state.dir);
+            let _ = fs::remove_file(self.dir.join(exit_reason::RUN));
+            overrun::remove_record(&self.dir);
         }
     }
 }
