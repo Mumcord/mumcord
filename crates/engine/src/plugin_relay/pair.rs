@@ -68,7 +68,18 @@ impl Order {
 pub(super) async fn run_outbox(
     engine: WeakEngine,
     key: Key,
+    queue: mpsc::UnboundedReceiver<Vec<u8>>,
+) {
+    let opener = engine.clone();
+    send_queued(engine, key, queue, async move || open(&opener, key).await).await;
+}
+
+/// [`run_outbox`] with the streams from `open`.
+async fn send_queued(
+    engine: WeakEngine,
+    key: Key,
     mut queue: mpsc::UnboundedReceiver<Vec<u8>>,
+    mut open: impl AsyncFnMut() -> Result<SendStream, DirectError>,
 ) {
     let mut stream: Option<SendStream> = None;
     let mut pacer: Option<Pacer> = None;
@@ -90,7 +101,7 @@ pub(super) async fn run_outbox(
         for _ in 0..2 {
             let open = match stream.as_mut() {
                 Some(open) => open,
-                None => match open(&engine, key).await {
+                None => match open().await {
                     Ok(new) => stream.insert(new),
                     Err(e) => {
                         tracing::debug!(error = %e, "plugin relay data not sent");
