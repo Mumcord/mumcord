@@ -1841,4 +1841,86 @@ mod tests {
                 .is_empty()
         );
     }
+
+    /// On a connected server a plugin's chat line goes into the user's channel as escaped plain
+    /// text and shows as the user's own message; the relay availability is checked again on every
+    /// connected server, and a server without a relay has none.
+    fn chat_and_relay_on_a_connected_server(t: &TestApp, server: mumcord_engine::ServerId) {
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let received = capture::<crate::commands::chat::MessageReceived>(&t.app);
+        t.block_on(on_service_event(
+            t.app.handle(),
+            &fx.plugins,
+            &t.engine(),
+            ServiceEvent::ChatPost {
+                plugin: "poll".into(),
+                server,
+                line: "[Poll] 2 < 3".into(),
+            },
+        ))
+        .expect("posted");
+        let shown = taken(&received);
+        assert_eq!(shown.len(), 1);
+        assert_eq!(
+            shown[0].server_id,
+            crate::commands::types::to_api_server_id(server)
+        );
+        assert!(shown[0].message.own);
+        assert!(shown[0].message.body.contains("[Poll] 2 &lt; 3"));
+
+        let announced = capture::<PluginRelayAvailabilityChanged>(&t.app);
+        let service = Arc::clone(fx.plugins.service());
+        service
+            .lock()
+            .expect("service")
+            .set_relay_availability(server, Availability::UseNotAllowed);
+        refresh_all_relay_availability(t.app.handle());
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while service.lock().expect("service").relay_availability(server) != Availability::NoRelay {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "the relay availability was not checked again"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        // The service changes before the app announces it.
+        while announced.lock().expect("events").is_empty() {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "the change was not announced"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        assert_eq!(
+            taken(&announced),
+            [PluginRelayAvailabilityChanged {
+                server_id: crate::commands::types::to_api_server_id(server),
+                availability: PluginRelayAvailability::NoRelay,
+            }]
+        );
+    }
+
+    #[test]
+    fn chat_lines_and_relay_checks_reach_the_fake_server() {
+        use mumble_client_protocol::framing::MessageType;
+        use mumble_client_protocol::proto;
+        use mumcord_engine::test_server::{FakeServer, Welcome};
+        let server = FakeServer::start(Welcome::default());
+        let mut t = TestApp::new();
+        let id = t.connect(server.port, "Poller");
+        chat_and_relay_on_a_connected_server(&t, id);
+        let sent: proto::TextMessage = server.expect(MessageType::TextMessage);
+        assert_eq!(sent.channel_id, vec![0], "the user's own channel");
+        assert!(sent.message.contains("[Poll] 2 &lt; 3"));
+    }
+
+    #[test]
+    fn chat_lines_and_relay_checks_reach_the_local_test_server() {
+        let Some(port) = crate::test_support::live_port() else {
+            return;
+        };
+        let mut t = TestApp::new();
+        let id = t.connect(port, &crate::test_support::unique_name("poller"));
+        chat_and_relay_on_a_connected_server(&t, id);
+    }
 }

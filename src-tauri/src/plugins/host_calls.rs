@@ -445,4 +445,87 @@ mod tests {
         assert_eq!(shown[0].server_id, to_api_server_id(5));
         assert_eq!(shown[0].message.id, "42");
     }
+
+    /// Posts `png` with the line "[Board] Sketch" on `server` and returns the plugin's answer and
+    /// the own copies the UI was shown.
+    fn post(
+        t: &crate::test_support::TestApp,
+        server: mumcord_engine::ServerId,
+        png: Vec<u8>,
+    ) -> (Option<Result<PostOutcome, Error>>, Vec<MessageReceived>) {
+        use crate::plugins::testing::{capture, taken};
+        let received = capture::<MessageReceived>(&t.app);
+        let (reply, waiter) = host_calls::reply_channel();
+        t.block_on(post_image(
+            t.app.handle(),
+            &t.engine(),
+            server,
+            "[Board] Sketch",
+            png,
+            reply,
+        ));
+        let answer = waiter.wait(std::time::Duration::from_secs(5));
+        (answer, taken(&received))
+    }
+
+    /// A small picture goes into the user's channel as an image message, and the user sees their
+    /// own copy; one too large for the chat needs file sharing, which a server without a relay
+    /// does not offer, so the plugin hears it is too large and nothing is posted.
+    fn pictures_on_a_connected_server(
+        t: &crate::test_support::TestApp,
+        server: mumcord_engine::ServerId,
+    ) {
+        let (answer, shown) = post(t, server, vec![0x89, b'P', b'N', b'G']);
+        assert_eq!(answer, Some(Ok(PostOutcome::Image)));
+        assert_eq!(shown.len(), 1);
+        assert_eq!(shown[0].server_id, to_api_server_id(server));
+        assert!(shown[0].message.own);
+        assert!(
+            shown[0]
+                .message
+                .body
+                .contains("data:image/png;base64,iVBORw==")
+        );
+
+        let too_large_for_chat = vec![7; IMAGE_SOFT_CAP as usize * 8];
+        let (answer, shown) = post(t, server, too_large_for_chat);
+        assert_eq!(answer, Some(Err(Error::TooLarge)));
+        assert!(shown.is_empty());
+    }
+
+    #[test]
+    fn pictures_go_into_the_users_channel_on_the_fake_server() {
+        use mumble_client_protocol::framing::MessageType;
+        use mumble_client_protocol::proto;
+        use mumcord_engine::test_server::{FakeServer, Welcome};
+        let server = FakeServer::start(Welcome::default().channel(1, 0, "Lobby"));
+        let mut t = crate::test_support::TestApp::new();
+        let id = t.connect(server.port, "Painter");
+        pictures_on_a_connected_server(&t, id);
+        let sent: proto::TextMessage = server.expect(MessageType::TextMessage);
+        assert_eq!(sent.channel_id, vec![0], "the user's own channel");
+        assert!(
+            sent.message
+                .starts_with("<p>[Board] Sketch</p><img src=\"data:image/png")
+        );
+        assert!(
+            server
+                .try_expect::<proto::TextMessage>(
+                    MessageType::TextMessage,
+                    std::time::Duration::from_millis(200)
+                )
+                .is_none(),
+            "the refused picture was not posted"
+        );
+    }
+
+    #[test]
+    fn pictures_go_into_the_users_channel_on_the_local_test_server() {
+        let Some(port) = crate::test_support::live_port() else {
+            return;
+        };
+        let mut t = crate::test_support::TestApp::new();
+        let id = t.connect(port, &crate::test_support::unique_name("painter"));
+        pictures_on_a_connected_server(&t, id);
+    }
 }

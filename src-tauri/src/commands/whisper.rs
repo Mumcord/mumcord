@@ -593,8 +593,12 @@ mod tests {
             .expect("whisper state event")
     }
 
+    /// The whispering target is process-wide; tests that start or end whispers take turns.
+    static WHISPERING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
     #[test]
     fn whispering_needs_a_saved_target_and_a_voice_server() {
+        let _turn = WHISPERING.lock().unwrap_or_else(PoisonError::into_inner);
         let (t, rx) = app_with_events();
         let unknown = start(t.app.handle(), &t.engine(), "nope", false);
         let expected = WhisperState::Denied {
@@ -692,5 +696,70 @@ mod tests {
             2,
             "a refused list changes nothing"
         );
+    }
+
+    /// On the connected server, once it carries voice, a saved shout target starts a whisper,
+    /// which the UI hears as active, and stopping it tells the UI it is over.
+    fn shout_on_a_connected_server(
+        t: &mut crate::test_support::TestApp,
+        rx: &std::sync::mpsc::Receiver<WhisperState>,
+        port: u16,
+        username: &str,
+    ) {
+        let _turn = WHISPERING.lock().unwrap_or_else(PoisonError::into_inner);
+        let server = t.connect(port, username);
+        // Joining a channel makes the server the voice server, which whispers go to.
+        let raid = t
+            .engine()
+            .snapshot_of(server)
+            .and_then(|s| s.channels.into_iter().find(|c| c.name == "Raid"))
+            .expect("the Raid channel")
+            .id;
+        t.engine().join_channel(server, raid).expect("join");
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while t.engine().voice_server() != Some(server) {
+            assert!(std::time::Instant::now() < deadline, "no voice server");
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        t.block_on(save_targets(&t.engine(), &[target("raid", None)]))
+            .expect("save");
+        let active = WhisperState::Active {
+            target_id: "raid".into(),
+            held: false,
+        };
+        assert_eq!(start(t.app.handle(), &t.engine(), "raid", false), active);
+        assert_eq!(next(rx), active);
+        assert_eq!(active_target().as_deref(), Some("raid"));
+        stop(t.app.handle(), &t.engine(), None);
+        assert_eq!(next(rx), WhisperState::Idle);
+        assert_eq!(active_target(), None);
+    }
+
+    fn active_target() -> Option<String> {
+        active().clone()
+    }
+
+    #[test]
+    fn a_shout_target_whispers_on_the_fake_server() {
+        use mumble_client_protocol::framing::MessageType;
+        use mumble_client_protocol::proto;
+        use mumcord_engine::test_server::{FakeServer, Welcome};
+        let server = FakeServer::start(Welcome::default().channel(7, 0, "Raid"));
+        let (mut t, rx) = app_with_events();
+        shout_on_a_connected_server(&mut t, &rx, server.port, "Shouter");
+        let target: proto::VoiceTarget = server.expect(MessageType::VoiceTarget);
+        assert_eq!(target.targets.len(), 1);
+        assert_eq!(target.targets[0].channel_id, Some(7));
+        assert_eq!(target.targets[0].children, Some(true));
+    }
+
+    #[test]
+    fn a_shout_target_whispers_on_the_local_test_server() {
+        let Some(port) = crate::test_support::live_port() else {
+            return;
+        };
+        let (mut t, rx) = app_with_events();
+        let name = crate::test_support::unique_name("shouter");
+        shout_on_a_connected_server(&mut t, &rx, port, &name);
     }
 }
