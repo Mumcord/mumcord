@@ -621,4 +621,106 @@ mod tests {
         assert_eq!(only_talkers.people.len(), 1);
         assert_eq!(only_talkers.channel, "Lobby");
     }
+
+    fn game(exe: &str) -> SeenGame {
+        SeenGame {
+            key: GameKey::Exe(exe.into()),
+            exe: exe.into(),
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn seen_games_are_deduplicated_and_bounded() {
+        let shared = Shared::default();
+        shared.record_seen(game("a"));
+        shared.record_seen(game("b"));
+        shared.record_seen(game("a"));
+        assert_eq!(shared.seen_games(), vec![game("b"), game("a")]);
+        for i in 0..40 {
+            shared.record_seen(game(&format!("g{i}")));
+        }
+        let seen = shared.seen_games();
+        assert_eq!(seen.len(), 32);
+        assert_eq!(seen.first(), Some(&game("g8")));
+        assert_eq!(seen.last(), Some(&game("g39")));
+    }
+
+    #[test]
+    fn talking_changes_are_reported_once() {
+        let shared = Shared::default();
+        assert!(shared.set_talking(5, true));
+        assert!(!shared.set_talking(5, true));
+        assert!(shared.set_talking(5, false));
+        assert!(!shared.set_talking(5, false));
+    }
+
+    #[test]
+    fn without_a_connection_the_scene_is_empty() {
+        let t = crate::test_support::TestApp::new();
+        let runtime = Runtime {
+            shared: Arc::new(Shared::default()),
+            #[cfg(target_os = "linux")]
+            _server: Mutex::new(None),
+            #[cfg(target_os = "windows")]
+            window: None,
+        };
+        {
+            let mut state = runtime.shared.inner.lock().expect("lock");
+            state.scene = Scene {
+                channel: "Lobby".into(),
+                people: vec![person("Ana", true)],
+            };
+        }
+        let all = GameKey::Exe("x".into());
+        // Events that do not touch the scene leave it alone.
+        on_engine_event(
+            &runtime,
+            &t.engine(),
+            &mumcord_engine::EngineEvent::StateChanged(mumcord_engine::ConnState::Connecting {
+                server_id: 1,
+            }),
+        );
+        assert_eq!(runtime.shared.scene_for(&all).people.len(), 1);
+
+        on_engine_event(
+            &runtime,
+            &t.engine(),
+            &mumcord_engine::EngineEvent::TalkStateChanged {
+                session: 3,
+                talking: true,
+            },
+        );
+        assert_eq!(runtime.shared.scene_for(&all), Scene::default());
+
+        runtime.shared.set_talking(4, true);
+        on_engine_event(
+            &runtime,
+            &t.engine(),
+            &mumcord_engine::EngineEvent::StateChanged(mumcord_engine::ConnState::Disconnected {
+                error: None,
+            }),
+        );
+        assert!(
+            runtime.shared.set_talking(4, true),
+            "a disconnect forgets who was talking"
+        );
+        on_engine_event(
+            &runtime,
+            &t.engine(),
+            &mumcord_engine::EngineEvent::ChannelRemoved(2),
+        );
+        assert_eq!(runtime.shared.scene_for(&all), Scene::default());
+    }
+
+    #[test]
+    fn new_settings_are_what_games_get() {
+        let shared = Shared::default();
+        let key = GameKey::Exe("x".into());
+        shared.set_settings(InGameOverlaySettings {
+            mode: InGameOverlayMode::Off,
+            ..InGameOverlaySettings::default()
+        });
+        assert_eq!(shared.config_for(&key), Config::DISABLED);
+    }
 }
