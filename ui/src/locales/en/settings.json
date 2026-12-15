@@ -881,6 +881,7 @@
     "description": "Programs written for the official Mumble client. They are not sandboxed and have full access to your computer.",
     "allow": "Allow Mumble plugins",
     "chip": "Native · full access",
+    "chipSandboxed": "Native · sandboxed",
     "loading": "Loading Mumble plugins…",
     "loadFailed": "The Mumble plugins could not be listed.",
     "none": "No Mumble plugins installed.",
@@ -1001,6 +1002,28 @@
       "audio": "Audio access",
       "audioHint": "Hear your microphone and everyone you hear, and change both. Adds 10 ms of delay while it is on.",
       "audioTooSlow": "Audio access was turned off: the plugin was too slow"
+    },
+    "sandbox": {
+      "title": "Sandbox",
+      "switch": "Run in a sandbox",
+      "hint": "Limits what the plugin can do on your computer. A running plugin starts again when you change this.",
+      "off": "Off: the plugin can do anything a program you install can do.",
+      "blocks": "On this computer the sandbox blocks:",
+      "allows": "It does not block:",
+      "item": {
+        "filesBlocked": "Reading and changing your files (the plugin's own folder stays readable)",
+        "filesChangesBlocked": "Changing your files",
+        "filesRead": "Reading your files",
+        "files": "Reading and changing your files",
+        "network": "Network connections",
+        "programs": "Starting other programs"
+      },
+      "reason": {
+        "noLandlock": "This Linux kernel has no Landlock, so the sandbox cannot stop the plugin from reading your files.",
+        "gameMemory": "Positional data is on: so that the plugin can read the game's memory, the sandbox leaves more open on this system.",
+        "unsupported": "This system has no sandbox for plugins, so turning it on blocks nothing and the plugin does not start."
+      },
+      "problem": "The sandbox may have blocked something this plugin needs. Turn the sandbox off in Details to try without it."
     },
     "update": {
       "available": "The plugin says an update is available",

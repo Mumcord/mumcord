@@ -872,6 +872,7 @@
     "description": "为官方 Mumble 客户端编写的程序。它们不在沙盒中运行，对你的电脑拥有完全访问权限。",
     "allow": "允许 Mumble 插件",
     "chip": "原生 · 完全访问",
+    "chipSandboxed": "原生 · 沙盒",
     "loading": "正在加载 Mumble 插件…",
     "loadFailed": "无法列出 Mumble 插件。",
     "none": "尚未安装 Mumble 插件。",
@@ -992,6 +993,28 @@
       "audio": "音频访问",
       "audioHint": "可以听到你的麦克风和你听到的所有人，并可以更改这两者。开启期间会增加 10 毫秒延迟。",
       "audioTooSlow": "音频访问已关闭：插件太慢"
+    },
+    "sandbox": {
+      "title": "沙盒",
+      "switch": "在沙盒中运行",
+      "hint": "限制插件在你的电脑上能做什么。更改此项后，正在运行的插件会重新启动。",
+      "off": "关闭：插件可以做你安装的任何程序能做的一切。",
+      "blocks": "在这台电脑上，沙盒会阻止：",
+      "allows": "它不会阻止：",
+      "item": {
+        "filesBlocked": "读取和更改你的文件（插件自己的文件夹仍可读取）",
+        "filesChangesBlocked": "更改你的文件",
+        "filesRead": "读取你的文件",
+        "files": "读取和更改你的文件",
+        "network": "网络连接",
+        "programs": "启动其他程序"
+      },
+      "reason": {
+        "noLandlock": "这个 Linux 内核没有 Landlock，所以沙盒无法阻止插件读取你的文件。",
+        "gameMemory": "位置数据已开启：为了让插件能读取游戏内存，沙盒在此系统上放开了更多限制。",
+        "unsupported": "此系统没有插件沙盒，所以开启它不会阻止任何事，插件也不会启动。"
+      },
+      "problem": "沙盒可能阻止了这个插件需要的操作。在详情中关闭沙盒，试试不用沙盒。"
     },
     "update": {
       "available": "插件表示有可用更新",

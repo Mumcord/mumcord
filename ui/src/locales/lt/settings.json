@@ -899,6 +899,7 @@
     "description": "Programos, parašytos oficialiam Mumble klientui. Jos nėra izoliuotos ir turi visišką prieigą prie tavo kompiuterio.",
     "allow": "Leisti Mumble papildinius",
     "chip": "Vietinis · visa prieiga",
+    "chipSandboxed": "Vietinis · smėlio dėžėje",
     "loading": "Įkeliami Mumble papildiniai…",
     "loadFailed": "Nepavyko parodyti Mumble papildinių sąrašo.",
     "none": "Mumble papildinių neįdiegta.",
@@ -1019,6 +1020,28 @@
       "audio": "Prieiga prie garso",
       "audioHint": "Girdi jūsų mikrofoną ir visus, kuriuos girdite jūs, ir gali keisti abu. Kol įjungta, prideda 10 ms delsą.",
       "audioTooSlow": "Prieiga prie garso išjungta: papildinys buvo per lėtas"
+    },
+    "sandbox": {
+      "title": "Smėlio dėžė",
+      "switch": "Vykdyti smėlio dėžėje",
+      "hint": "Apriboja, ką papildinys gali daryti tavo kompiuteryje. Veikiantis papildinys paleidžiamas iš naujo, kai tai pakeiti.",
+      "off": "Išjungta: papildinys gali daryti viską, ką gali tavo įdiegta programa.",
+      "blocks": "Šiame kompiuteryje smėlio dėžė blokuoja:",
+      "allows": "Ji neblokuoja:",
+      "item": {
+        "filesBlocked": "Tavo failų skaitymą ir keitimą (paties papildinio aplankas lieka skaitomas)",
+        "filesChangesBlocked": "Tavo failų keitimą",
+        "filesRead": "Tavo failų skaitymą",
+        "files": "Tavo failų skaitymą ir keitimą",
+        "network": "Tinklo jungtis",
+        "programs": "Kitų programų paleidimą"
+      },
+      "reason": {
+        "noLandlock": "Šiame Linux branduolyje nėra Landlock, todėl smėlio dėžė negali sustabdyti papildinio, skaitančio tavo failus.",
+        "gameMemory": "Pozicijos duomenys įjungti: kad papildinys galėtų skaityti žaidimo atmintį, smėlio dėžė šioje sistemoje palieka daugiau atviro.",
+        "unsupported": "Šioje sistemoje nėra papildinių smėlio dėžės, todėl ją įjungus niekas neblokuojama ir papildinys nepasileidžia."
+      },
+      "problem": "Smėlio dėžė galėjo užblokuoti tai, ko reikia šiam papildiniui. Išjunk smėlio dėžę skiltyje Išsami informacija, kad išbandytum be jos."
     },
     "update": {
       "available": "Papildinys praneša, kad yra atnaujinimas",

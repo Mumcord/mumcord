@@ -34,6 +34,8 @@ function plugin(keyboard: boolean, status: MumblePlugin["status"] = "running"): 
     audioTooSlow: false,
     deliveringPositions: false,
     updateUrl: null,
+    sandbox: false,
+    sandboxLimits: { files: "blocked", network: true, programs: true, reason: null },
   };
 }
 

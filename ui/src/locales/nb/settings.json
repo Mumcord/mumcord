@@ -881,6 +881,7 @@
     "description": "Programmer skrevet for den offisielle Mumble-klienten. De kjører ikke i en sandkasse og har full tilgang til datamaskinen din.",
     "allow": "Tillat Mumble-tillegg",
     "chip": "Innebygd · full tilgang",
+    "chipSandboxed": "Innebygd · i sandkasse",
     "loading": "Laster inn Mumble-tillegg …",
     "loadFailed": "Mumble-tilleggene kunne ikke vises.",
     "none": "Ingen Mumble-tillegg er installert.",
@@ -1001,6 +1002,28 @@
       "audio": "Lydtilgang",
       "audioHint": "Høre mikrofonen din og alle du hører, og endre begge. Gir 10 ms forsinkelse mens det er på.",
       "audioTooSlow": "Lydtilgangen ble slått av: tillegget var for tregt"
+    },
+    "sandbox": {
+      "title": "Sandkasse",
+      "switch": "Kjør i en sandkasse",
+      "hint": "Begrenser hva tillegget kan gjøre på datamaskinen din. Et tillegg som kjører, starter på nytt når du endrer dette.",
+      "off": "Av: tillegget kan gjøre alt et program du installerer kan gjøre.",
+      "blocks": "På denne datamaskinen blokkerer sandkassen:",
+      "allows": "Den blokkerer ikke:",
+      "item": {
+        "filesBlocked": "Å lese og endre filene dine (tilleggets egen mappe kan fortsatt leses)",
+        "filesChangesBlocked": "Å endre filene dine",
+        "filesRead": "Å lese filene dine",
+        "files": "Å lese og endre filene dine",
+        "network": "Nettverkstilkoblinger",
+        "programs": "Å starte andre programmer"
+      },
+      "reason": {
+        "noLandlock": "Denne Linux-kjernen har ikke Landlock, så sandkassen kan ikke hindre tillegget i å lese filene dine.",
+        "gameMemory": "Posisjonsdata er på: for at tillegget skal kunne lese spillets minne, lar sandkassen mer stå åpent på dette systemet.",
+        "unsupported": "Dette systemet har ingen sandkasse for tillegg, så å slå den på blokkerer ingenting, og tillegget starter ikke."
+      },
+      "problem": "Sandkassen kan ha blokkert noe dette tillegget trenger. Slå av sandkassen i Detaljer for å prøve uten."
     },
     "update": {
       "available": "Tillegget sier at en oppdatering er tilgjengelig",

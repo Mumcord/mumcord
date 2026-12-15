@@ -881,6 +881,7 @@
     "description": "Forrit skrifuð fyrir opinbera Mumble-biðlarann. Þau eru ekki í sandkassa og hafa fullan aðgang að tölvunni þinni.",
     "allow": "Leyfa Mumble-viðbætur",
     "chip": "Innbyggð · fullur aðgangur",
+    "chipSandboxed": "Innbyggð · í sandkassa",
     "loading": "Hleð Mumble-viðbótum…",
     "loadFailed": "Ekki tókst að lista Mumble-viðbæturnar.",
     "none": "Engar Mumble-viðbætur uppsettar.",
@@ -1001,6 +1002,28 @@
       "audio": "Hljóðaðgangur",
       "audioHint": "Heyra hljóðnemann þinn og alla sem þú heyrir, og breyta hvoru tveggja. Bætir við 10 ms töf á meðan kveikt er á honum.",
       "audioTooSlow": "Slökkt var á hljóðaðgangi: viðbótin var of hæg"
+    },
+    "sandbox": {
+      "title": "Sandkassi",
+      "switch": "Keyra í sandkassa",
+      "hint": "Takmarkar hvað viðbótin getur gert í tölvunni þinni. Viðbót sem er í gangi ræsist aftur þegar þú breytir þessu.",
+      "off": "Slökkt: viðbótin getur gert allt sem forrit sem þú setur upp getur gert.",
+      "blocks": "Á þessari tölvu lokar sandkassinn á:",
+      "allows": "Hann lokar ekki á:",
+      "item": {
+        "filesBlocked": "Að lesa og breyta skránum þínum (mappa viðbótarinnar sjálfrar er áfram læsileg)",
+        "filesChangesBlocked": "Að breyta skránum þínum",
+        "filesRead": "Að lesa skrárnar þínar",
+        "files": "Að lesa og breyta skránum þínum",
+        "network": "Nettengingar",
+        "programs": "Að ræsa önnur forrit"
+      },
+      "reason": {
+        "noLandlock": "Þessi Linux-kjarni er ekki með Landlock, svo sandkassinn getur ekki komið í veg fyrir að viðbótin lesi skrárnar þínar.",
+        "gameMemory": "Staðsetningargögn eru á: svo viðbótin geti lesið minni leiksins skilur sandkassinn meira eftir opið á þessu kerfi.",
+        "unsupported": "Þetta kerfi er ekki með sandkassa fyrir viðbætur, svo að kveikja á honum lokar ekki á neitt og viðbótin ræsist ekki."
+      },
+      "problem": "Sandkassinn gæti hafa lokað á eitthvað sem þessi viðbót þarf. Slökktu á sandkassanum í Nánar til að prófa án hans."
     },
     "update": {
       "available": "Viðbótin segir að uppfærsla sé í boði",

@@ -881,6 +881,7 @@
     "description": "Resmî Mumble istemcisi için yazılmış programlar. Korumalı alanda çalışmazlar ve bilgisayarına tam erişimleri vardır.",
     "allow": "Mumble eklentilerine izin ver",
     "chip": "Yerel · tam erişim",
+    "chipSandboxed": "Yerel · korumalı alanda",
     "loading": "Mumble eklentileri yükleniyor…",
     "loadFailed": "Mumble eklentileri listelenemedi.",
     "none": "Yüklü Mumble eklentisi yok.",
@@ -1001,6 +1002,28 @@
       "audio": "Ses erişimi",
       "audioHint": "Mikrofonunu ve duyduğun herkesi duyma ve ikisini de değiştirme. Açıkken 10 ms gecikme ekler.",
       "audioTooSlow": "Ses erişimi kapatıldı: eklenti çok yavaştı"
+    },
+    "sandbox": {
+      "title": "Korumalı alan",
+      "switch": "Korumalı alanda çalıştır",
+      "hint": "Eklentinin bilgisayarında neler yapabileceğini sınırlar. Çalışan bir eklenti, bunu değiştirdiğinde yeniden başlar.",
+      "off": "Kapalı: eklenti, yüklediğin bir programın yapabildiği her şeyi yapabilir.",
+      "blocks": "Bu bilgisayarda korumalı alan şunları engeller:",
+      "allows": "Şunları engellemez:",
+      "item": {
+        "filesBlocked": "Dosyalarını okumayı ve değiştirmeyi (eklentinin kendi klasörü okunabilir kalır)",
+        "filesChangesBlocked": "Dosyalarını değiştirmeyi",
+        "filesRead": "Dosyalarını okumayı",
+        "files": "Dosyalarını okumayı ve değiştirmeyi",
+        "network": "Ağ bağlantılarını",
+        "programs": "Başka programları başlatmayı"
+      },
+      "reason": {
+        "noLandlock": "Bu Linux çekirdeğinde Landlock yok, bu yüzden korumalı alan eklentinin dosyalarını okumasını engelleyemez.",
+        "gameMemory": "Konum verisi açık: eklentinin oyunun belleğini okuyabilmesi için korumalı alan bu sistemde daha fazlasını açık bırakır.",
+        "unsupported": "Bu sistemde eklentiler için korumalı alan yok, bu yüzden açmak hiçbir şeyi engellemez ve eklenti başlamaz."
+      },
+      "problem": "Korumalı alan, bu eklentinin ihtiyaç duyduğu bir şeyi engellemiş olabilir. Onsuz denemek için Ayrıntılar bölümünden korumalı alanı kapat."
     },
     "update": {
       "available": "Eklenti bir güncelleme olduğunu söylüyor",

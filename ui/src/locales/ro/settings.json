@@ -890,6 +890,7 @@
     "description": "Programe scrise pentru clientul Mumble oficial. Nu rulează izolat (sandbox) și au acces complet la computerul tău.",
     "allow": "Permite pluginurile Mumble",
     "chip": "Native · acces complet",
+    "chipSandboxed": "Native · în sandbox",
     "loading": "Se încarcă pluginurile Mumble…",
     "loadFailed": "Pluginurile Mumble nu au putut fi listate.",
     "none": "Niciun plugin Mumble instalat.",
@@ -1010,6 +1011,28 @@
       "audio": "Acces audio",
       "audioHint": "Aude microfonul tău și pe toți cei pe care îi auzi și le poate modifica pe amândouă. Adaugă o întârziere de 10 ms cât timp este pornit.",
       "audioTooSlow": "Accesul audio a fost oprit: pluginul a fost prea lent"
+    },
+    "sandbox": {
+      "title": "Sandbox",
+      "switch": "Rulează într-un sandbox",
+      "hint": "Limitează ce poate face pluginul pe calculatorul tău. Un plugin care rulează pornește din nou când schimbi asta.",
+      "off": "Dezactivat: pluginul poate face tot ce poate face un program pe care îl instalezi.",
+      "blocks": "Pe acest calculator, sandbox-ul blochează:",
+      "allows": "Nu blochează:",
+      "item": {
+        "filesBlocked": "Citirea și modificarea fișierelor tale (folderul pluginului rămâne lizibil)",
+        "filesChangesBlocked": "Modificarea fișierelor tale",
+        "filesRead": "Citirea fișierelor tale",
+        "files": "Citirea și modificarea fișierelor tale",
+        "network": "Conexiunile de rețea",
+        "programs": "Pornirea altor programe"
+      },
+      "reason": {
+        "noLandlock": "Acest kernel Linux nu are Landlock, așa că sandbox-ul nu poate împiedica pluginul să-ți citească fișierele.",
+        "gameMemory": "Datele de poziție sunt activate: pentru ca pluginul să poată citi memoria jocului, sandbox-ul lasă mai multe lucruri deschise pe acest sistem.",
+        "unsupported": "Acest sistem nu are sandbox pentru pluginuri, așa că activarea lui nu blochează nimic, iar pluginul nu pornește."
+      },
+      "problem": "Sandbox-ul ar fi putut bloca ceva de care are nevoie acest plugin. Dezactivează sandbox-ul în Detalii ca să încerci fără el."
     },
     "update": {
       "available": "Pluginul spune că este disponibilă o actualizare",

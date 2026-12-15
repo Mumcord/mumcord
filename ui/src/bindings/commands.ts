@@ -1329,6 +1329,8 @@ export const commands = {
 	mumblePluginsSetEnabled: (id: string, enabled: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_set_enabled", { id, enabled }, options)),
 	/** Turns one permission switch of a plugin on or off, also while it runs (spec 19, section 3). */
 	mumblePluginsSetPermission: (id: string, permission: MumblePluginPermissionKind, on: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_set_permission", { id, permission, on }, options)),
+	/** Switches the OS sandbox of a plugin on or off (#981). A running plugin starts again. */
+	mumblePluginsSetSandbox: (id: string, on: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_set_sandbox", { id, on }, options)),
 	/**
 	 * A key of the main window was pressed or released outside its text fields (FR-19.104 …
 	 * FR-19.106); `key` is the web's key name. Goes to the running plugins with "Keyboard" on and
@@ -4205,6 +4207,13 @@ export type MumblePlugin = {
 	 *  most 500 characters. Untrusted plain text; Mumcord never opens or fetches it.
 	 */
 	updateUrl: string | null,
+	/**  The user's sandbox switch (#981); off after install. */
+	sandbox: boolean,
+	/**
+	 *  What the sandbox blocks on this computer: reported by the running plugin's helper,
+	 *  else what it will block with the current switches.
+	 */
+	sandboxLimits: MumblePluginSandboxInfo,
 };
 
 /**  What the approved library of a plugin can ask for (FR-19.11). */
@@ -4251,6 +4260,15 @@ export type MumblePluginFailure =
 /**  Reading or writing a plugin file failed. */
 "io" | "internal";
 
+/**  How far the sandbox limits the user's files. */
+export type MumblePluginFileAccess = 
+/**  Neither read nor changed. */
+"blocked" | 
+/**  Readable, but not changed. */
+"changesBlocked" | 
+/**  Not limited. */
+"open";
+
 /**
  *  An inspected plugin file for the consent dialog (FR-19.21). Nothing of it has run. Untrusted
  *  plain text, like [`MumblePlugin`].
@@ -4296,6 +4314,25 @@ export type MumblePluginReplaced = {
 	/**  The fingerprint approved so far. */
 	sha256: string,
 };
+
+/**  What the sandbox blocks. */
+export type MumblePluginSandboxInfo = {
+	files: MumblePluginFileAccess,
+	/**  Network connections are blocked. */
+	network: boolean,
+	/**  Starting other programs is blocked. */
+	programs: boolean,
+	reason: MumblePluginSandboxReason | null,
+};
+
+/**  Why the sandbox blocks less than it could. */
+export type MumblePluginSandboxReason = 
+/**  The Linux kernel has no Landlock. */
+"noLandlock" | 
+/**  "Positional data" needs the sandbox to leave more open. */
+"gameMemory" | 
+/**  This system has no sandbox for plugins. */
+"unsupported";
 
 /**  The state of an installed Mumble plugin (spec 19, section 5). */
 export type MumblePluginStatus = "off" | "starting" | "running" | 

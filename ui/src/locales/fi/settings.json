@@ -881,6 +881,7 @@
     "description": "Viralliselle Mumble-asiakasohjelmalle tehtyjä ohjelmia. Ne eivät toimi hiekkalaatikossa, ja niillä on täysi pääsy tietokoneeseesi.",
     "allow": "Salli Mumble-lisäosat",
     "chip": "Natiivi · täysi pääsy",
+    "chipSandboxed": "Natiivi · hiekkalaatikossa",
     "loading": "Ladataan Mumble-lisäosia…",
     "loadFailed": "Mumble-lisäosien luetteloa ei voitu hakea.",
     "none": "Mumble-lisäosia ei ole asennettu.",
@@ -1001,6 +1002,28 @@
       "audio": "Äänen käyttö",
       "audioHint": "Kuulee mikrofonisi ja kaikki, jotka kuulet, ja voi muuttaa molempia. Lisää 10 ms viiveen, kun se on käytössä.",
       "audioTooSlow": "Äänen käyttö poistettiin: lisäosa oli liian hidas"
+    },
+    "sandbox": {
+      "title": "Hiekkalaatikko",
+      "switch": "Suorita hiekkalaatikossa",
+      "hint": "Rajoittaa, mitä lisäosa voi tehdä tietokoneellasi. Käynnissä oleva lisäosa käynnistyy uudelleen, kun muutat tätä.",
+      "off": "Pois: lisäosa voi tehdä kaiken, minkä asentamasi ohjelma voi tehdä.",
+      "blocks": "Tällä tietokoneella hiekkalaatikko estää:",
+      "allows": "Se ei estä:",
+      "item": {
+        "filesBlocked": "Tiedostojesi lukemisen ja muuttamisen (lisäosan oma kansio pysyy luettavana)",
+        "filesChangesBlocked": "Tiedostojesi muuttamisen",
+        "filesRead": "Tiedostojesi lukemisen",
+        "files": "Tiedostojesi lukemisen ja muuttamisen",
+        "network": "Verkkoyhteydet",
+        "programs": "Muiden ohjelmien käynnistämisen"
+      },
+      "reason": {
+        "noLandlock": "Tässä Linux-ytimessä ei ole Landlockia, joten hiekkalaatikko ei voi estää lisäosaa lukemasta tiedostojasi.",
+        "gameMemory": "Sijaintitiedot ovat päällä: jotta lisäosa voi lukea pelin muistia, hiekkalaatikko jättää tässä järjestelmässä enemmän auki.",
+        "unsupported": "Tässä järjestelmässä ei ole hiekkalaatikkoa lisäosille, joten sen käyttöönotto ei estä mitään eikä lisäosa käynnisty."
+      },
+      "problem": "Hiekkalaatikko on voinut estää jotain, mitä tämä lisäosa tarvitsee. Poista hiekkalaatikko käytöstä kohdassa Tiedot, jos haluat kokeilla ilman sitä."
     },
     "update": {
       "available": "Liitännäinen ilmoittaa, että päivitys on saatavilla",

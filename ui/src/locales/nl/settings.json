@@ -881,6 +881,7 @@
     "description": "Programma's die zijn geschreven voor de officiële Mumble-client. Ze draaien niet in een sandbox en hebben volledige toegang tot je computer.",
     "allow": "Mumble-plug-ins toestaan",
     "chip": "Native · volledige toegang",
+    "chipSandboxed": "Native · in sandbox",
     "loading": "Mumble-plug-ins laden…",
     "loadFailed": "De Mumble-plug-ins konden niet worden weergegeven.",
     "none": "Geen Mumble-plug-ins geïnstalleerd.",
@@ -1001,6 +1002,28 @@
       "audio": "Audiotoegang",
       "audioHint": "Hoort je microfoon en iedereen die jij hoort, en kan beide veranderen. Voegt 10 ms vertraging toe zolang het aan staat.",
       "audioTooSlow": "Audiotoegang is uitgeschakeld: de plug-in was te traag"
+    },
+    "sandbox": {
+      "title": "Sandbox",
+      "switch": "Uitvoeren in een sandbox",
+      "hint": "Beperkt wat de plug-in op je computer kan doen. Een actieve plug-in start opnieuw als je dit wijzigt.",
+      "off": "Uit: de plug-in kan alles doen wat een programma dat je installeert kan doen.",
+      "blocks": "Op deze computer blokkeert de sandbox:",
+      "allows": "Wat niet wordt geblokkeerd:",
+      "item": {
+        "filesBlocked": "Je bestanden lezen en wijzigen (de eigen map van de plug-in blijft leesbaar)",
+        "filesChangesBlocked": "Je bestanden wijzigen",
+        "filesRead": "Je bestanden lezen",
+        "files": "Je bestanden lezen en wijzigen",
+        "network": "Netwerkverbindingen",
+        "programs": "Andere programma's starten"
+      },
+      "reason": {
+        "noLandlock": "Deze Linux-kernel heeft geen Landlock, dus de sandbox kan niet voorkomen dat de plug-in je bestanden leest.",
+        "gameMemory": "Positiegegevens staan aan: zodat de plug-in het geheugen van de game kan lezen, laat de sandbox op dit systeem meer open.",
+        "unsupported": "Dit systeem heeft geen sandbox voor plug-ins, dus inschakelen blokkeert niets en de plug-in start niet."
+      },
+      "problem": "De sandbox heeft misschien iets geblokkeerd wat deze plug-in nodig heeft. Zet de sandbox uit in Details om het zonder te proberen."
     },
     "update": {
       "available": "De plugin meldt dat er een update beschikbaar is",

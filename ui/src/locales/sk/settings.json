@@ -899,6 +899,7 @@
     "description": "Programy napísané pre oficiálneho klienta Mumble. Nebežia v izolovanom prostredí (sandbox) a majú úplný prístup k tvojmu počítaču.",
     "allow": "Povoliť doplnky Mumble",
     "chip": "Natívny · úplný prístup",
+    "chipSandboxed": "Natívny · v sandboxe",
     "loading": "Načítavajú sa doplnky Mumble…",
     "loadFailed": "Doplnky Mumble sa nepodarilo vypísať.",
     "none": "Nie sú nainštalované žiadne doplnky Mumble.",
@@ -1019,6 +1020,28 @@
       "audio": "Prístup k zvuku",
       "audioHint": "Počuje váš mikrofón aj všetkých, ktorých počujete, a môže oboje meniť. Kým je zapnutý, pridáva oneskorenie 10 ms.",
       "audioTooSlow": "Prístup k zvuku bol vypnutý: doplnok bol príliš pomalý"
+    },
+    "sandbox": {
+      "title": "Sandbox",
+      "switch": "Spúšťať v sandboxe",
+      "hint": "Obmedzuje, čo môže doplnok robiť na tvojom počítači. Bežiaci doplnok sa po zmene spustí znova.",
+      "off": "Vypnuté: doplnok môže robiť všetko, čo môže program, ktorý nainštaluješ.",
+      "blocks": "Na tomto počítači sandbox blokuje:",
+      "allows": "Neblokuje:",
+      "item": {
+        "filesBlocked": "Čítanie a zmeny tvojich súborov (vlastný priečinok doplnku zostáva čitateľný)",
+        "filesChangesBlocked": "Zmeny tvojich súborov",
+        "filesRead": "Čítanie tvojich súborov",
+        "files": "Čítanie a zmeny tvojich súborov",
+        "network": "Sieťové pripojenia",
+        "programs": "Spúšťanie iných programov"
+      },
+      "reason": {
+        "noLandlock": "Toto jadro Linuxu nemá Landlock, takže sandbox nemôže doplnku zabrániť v čítaní tvojich súborov.",
+        "gameMemory": "Polohové údaje sú zapnuté: aby doplnok mohol čítať pamäť hry, necháva sandbox v tomto systéme viac otvoreného.",
+        "unsupported": "Tento systém nemá pre doplnky sandbox, takže jeho zapnutie nič neblokuje a doplnok sa nespustí."
+      },
+      "problem": "Sandbox mohol zablokovať niečo, čo tento doplnok potrebuje. Vypni sandbox v Podrobnostiach a skús to bez neho."
     },
     "update": {
       "available": "Plugin hlási, že je dostupná aktualizácia",

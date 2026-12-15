@@ -890,6 +890,7 @@
     "description": "Programas escritos para el cliente oficial de Mumble. No se ejecutan en un entorno aislado y tienen acceso total a tu ordenador.",
     "allow": "Permitir plugins de Mumble",
     "chip": "Nativo · acceso total",
+    "chipSandboxed": "Nativo · en sandbox",
     "loading": "Cargando plugins de Mumble…",
     "loadFailed": "No se pudieron listar los plugins de Mumble.",
     "none": "No hay plugins de Mumble instalados.",
@@ -1010,6 +1011,28 @@
       "audio": "Acceso al audio",
       "audioHint": "Oye tu micrófono y a todas las personas que oyes, y puede cambiar ambos. Añade 10 ms de retardo mientras está activado.",
       "audioTooSlow": "Se desactivó el acceso al audio: el plugin era demasiado lento"
+    },
+    "sandbox": {
+      "title": "Sandbox",
+      "switch": "Ejecutar en un sandbox",
+      "hint": "Limita lo que el plugin puede hacer en tu ordenador. Un plugin en ejecución se reinicia cuando cambias esto.",
+      "off": "Desactivado: el plugin puede hacer todo lo que puede hacer un programa que instalas.",
+      "blocks": "En este ordenador el sandbox bloquea:",
+      "allows": "No bloquea:",
+      "item": {
+        "filesBlocked": "Leer y cambiar tus archivos (la carpeta del propio plugin sigue siendo legible)",
+        "filesChangesBlocked": "Cambiar tus archivos",
+        "filesRead": "Leer tus archivos",
+        "files": "Leer y cambiar tus archivos",
+        "network": "Conexiones de red",
+        "programs": "Iniciar otros programas"
+      },
+      "reason": {
+        "noLandlock": "Este kernel de Linux no tiene Landlock, así que el sandbox no puede impedir que el plugin lea tus archivos.",
+        "gameMemory": "Los datos de posición están activados: para que el plugin pueda leer la memoria del juego, el sandbox deja más cosas abiertas en este sistema.",
+        "unsupported": "Este sistema no tiene sandbox para plugins, así que activarlo no bloquea nada y el plugin no se inicia."
+      },
+      "problem": "Puede que el sandbox haya bloqueado algo que este plugin necesita. Desactiva el sandbox en Detalles para probar sin él."
     },
     "update": {
       "available": "El plugin dice que hay una actualización disponible",
