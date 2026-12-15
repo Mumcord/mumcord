@@ -92,7 +92,7 @@ async function openQuickSettings(): Promise<ReturnType<typeof $>> {
 }
 
 async function openAudioSettings(): Promise<void> {
-  await openSettingsGroup("Gaming & Overlay");
+  await openSettingsGroup("Audio");
 }
 
 /** The settings switch whose label is `label`. */

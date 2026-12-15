@@ -6,7 +6,8 @@ import { $, browser } from "@wdio/globals";
 export const SETTINGS_GROUPS = [
   "General",
   "Account & Identity",
-  "Voice & Audio",
+  "Microphone",
+  "Audio",
   "Chat & Notifications",
   "Privacy & Connections",
   "Plugins",
@@ -74,6 +75,23 @@ export async function openSettingsGroup(group: SettingsGroup): Promise<void> {
     `//h2[contains(@class,'settings-page__title')][normalize-space(.)='${group}']`,
   ).waitForDisplayed({
     timeout: 10_000,
+  });
+}
+
+/**
+ * Opens the collapsed "Advanced" fold at the end of the open settings page (#1117), e.g. the
+ * hotkeys and "Connect muted" on Microphone. No-op when it is open already.
+ */
+export async function openSettingsAdvanced(): Promise<void> {
+  const fold = $("details.settings-fold");
+  await fold.waitForExist({ timeout: 10_000 });
+  if ((await fold.getAttribute("open")) !== null) return;
+  const summary = $("details.settings-fold > summary");
+  await summary.scrollIntoView();
+  await summary.click();
+  await browser.waitUntil(async () => (await fold.getAttribute("open")) !== null, {
+    timeout: 10_000,
+    timeoutMsg: "the Advanced fold did not open",
   });
 }
 
