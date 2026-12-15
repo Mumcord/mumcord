@@ -1331,3 +1331,15 @@ fn mixing_with_a_hook_does_not_allocate() {
     }
     assert_eq!(crate::dsp::tests::allocations(), before);
 }
+
+#[test]
+fn frame_time_counts_frames_slower_than_their_length() {
+    let time = FrameTime::default();
+    time.record(Duration::from_micros(300));
+    time.record(Duration::from_micros(10_000));
+    time.record(Duration::from_micros(10_300));
+    assert_eq!(time.slow_frames(), 1, "only frames over 10 ms are slow");
+    assert_eq!(time.max_us(), 10_300);
+    time.reset();
+    assert_eq!(time.slow_frames(), 0);
+}

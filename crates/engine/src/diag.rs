@@ -530,6 +530,7 @@ fn audio_health(audio: Option<&crate::AudioHealthView>) -> Value {
                 ("window_secs", int(r.window_secs)),
                 ("dropouts", int(r.dropouts)),
                 ("late_frames", int(r.late_frames)),
+                ("slow_frames", int(r.slow_frames)),
                 ("concealed_frames", int(r.concealed_frames)),
                 ("received_frames", int(r.received_frames)),
                 ("processing_max_us", int(r.processing_max_us)),
@@ -549,6 +550,7 @@ fn audio_health(audio: Option<&crate::AudioHealthView>) -> Value {
         ("capture_time_max_us", int(a.capture_time_max_us)),
         ("mix_time_avg_us", int(a.mix_time_avg_us)),
         ("mix_time_max_us", int(a.mix_time_max_us)),
+        ("slow_frames", int(a.slow_frames)),
     ])
 }
 
