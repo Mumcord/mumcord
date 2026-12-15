@@ -381,6 +381,19 @@ button.watch-playlist__up-next {
   white-space: nowrap;
 }
 
+/* Narrow header (#1104): icon-only buttons of the icon size next to them. */
+.button.watch-header__action[data-compact="true"] {
+  position: relative;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+}
+
+.watch-header__pill[data-compact="true"] {
+  position: relative;
+}
+
 .button.watch-header__action--leave {
   border-color: var(--color-danger);
   background: none;

@@ -10,8 +10,10 @@
 
 /* Also a .chat-header__title: E2E helpers find the chat by it. */
 .chat-header__title.channel-header__title {
-  /* The description line gives way first; the name only truncates beyond 60 %. */
-  flex: 0 0 auto;
+  /* The description line gives way first, then the name truncates (beyond 60 % at the latest),
+     so the eye, "Listen in" and the buttons right of the header keep their room (#1098). */
+  flex: 0 1 auto;
+  min-width: 0;
   max-width: 60%;
   overflow: visible;
 }

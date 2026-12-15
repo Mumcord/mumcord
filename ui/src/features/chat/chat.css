@@ -48,6 +48,7 @@
 
 .chat-header__actions {
   display: flex;
+  flex: none;
   gap: var(--space-2);
 }
 
