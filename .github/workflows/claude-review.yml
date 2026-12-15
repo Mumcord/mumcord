@@ -15,7 +15,9 @@ name: Claude review
 # action accept pull requests that change this workflow: the action refuses to run from a copy
 # that differs from the default branch's. Only branches of this repository are reviewed (see
 # the job's condition), and pushing a branch here needs write access, so every reviewed pull
-# request comes from the core team. The pull request's code is only read, never run.
+# request comes from the core team. The pull request's code is never checked out as files and
+# never run: the working directory holds the base branch, and the review reads the pull
+# request's commits from git history with `git diff`, `git show` and `git grep`.
 on:
   pull_request_target:
     types: [opened, synchronize, ready_for_review, reopened, labeled]
@@ -60,13 +62,12 @@ jobs:
       pull-requests: write
       id-token: write
     steps:
-      # Full history without file contents (fetched on demand), so the review can diff against
-      # the base branch with git: GitHub's diff API refuses pull requests above 300 files.
-      # pull_request_target checks out the base branch by default; the review needs the pull
-      # request's head. No token stays in the checkout, so nothing in it can push.
+      # The base branch as files, and the full history of every branch without file contents
+      # (fetched on demand), which includes the pull request's commits: the review diffs them
+      # with git, as GitHub's diff API refuses pull requests above 300 files. No token stays in
+      # the checkout.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
@@ -80,12 +81,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BASE: origin/${{ github.event.pull_request.base.ref }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        # The script is taken from the base branch, like this workflow, so the pull request's
-        # own copy never runs with this job's token.
+        # The working directory is the base branch, so this is the base branch's script.
         run: |
           file="$RUNNER_TEMP/release-review-scope.md"
-          git show "$BASE:scripts/ci/release-review-scope.sh" > "$RUNNER_TEMP/release-review-scope.sh"
-          bash "$RUNNER_TEMP/release-review-scope.sh" "$BASE" "$HEAD_SHA" "${{ github.repository }}" > "$file"
+          scripts/ci/release-review-scope.sh "$BASE" "$HEAD_SHA" "${{ github.repository }}" > "$file"
           echo "file=$file" >> "$GITHUB_OUTPUT"
 
       # An approval only speaks for the commit it was given on. Take back Claude's earlier
@@ -118,16 +117,21 @@ jobs:
 
             ${{ steps.scope.outputs.file && format('RELEASE REVIEW: this pull request releases a milestone branch. Every pull request merged into it was reviewed on its own, so do NOT read the whole diff. Read {0} first: it lists what those reviews did not cover. Review exactly that, as described below for a normal review: the diffs it names, every commit pushed without a pull request, every merge''s conflict resolution, and every finding it lists as left open (check in the merged code whether it was fixed; if not, report it with an inline comment on the line in this pull request). Then check that CHANGELOG.md has an entry for every user-visible change of the merged pull requests (`git log --first-parent --format=%s origin/{1}..{2}` lists them; read a pull request''s title and description with `gh pr view`). Ignore the size of the diff; reading the listed parts is a complete review. Approve when the listed parts and the CHANGELOG leave nothing to fix.', steps.scope.outputs.file, github.event.pull_request.base.ref, github.event.pull_request.head.sha) || '' }}
 
-            Review this pull request. The PR branch is checked out in the working directory.
+            HEAD COMMIT: ${{ github.event.pull_request.head.sha }}
+
+            Review this pull request. The working directory holds the BASE branch, not the
+            pull request: Read, Grep and Glob show the base version. Read the pull request's
+            version of a file with `git show <HEAD COMMIT>:<path>` and search it with
+            `git grep <pattern> <HEAD COMMIT>`.
             Read CLAUDE.md first: its coding rules (real-time audio thread, protocol/audio/UI
             separation, Mumble server compatibility, untrusted server input, no personal data
             in logs, tests for new logic, CHANGELOG entry for user-visible changes) are the
             review standard.
 
             Read the change with git, not `gh pr diff` (GitHub's diff API stops at 300 files):
-            start with `git diff --stat origin/${{ github.event.pull_request.base.ref }}...HEAD`,
+            start with `git diff --stat origin/${{ github.event.pull_request.base.ref }}...${{ github.event.pull_request.head.sha }}`,
             then read it file by file with
-            `git diff origin/${{ github.event.pull_request.base.ref }}...HEAD -- <path>`.
+            `git diff origin/${{ github.event.pull_request.base.ref }}...${{ github.event.pull_request.head.sha }} -- <path>`.
             Read surrounding code only where needed. In a large pull request, read all
             hand-written code, tests and docs in full. Generated or mechanical files need only
             a check that they match the hand-written change: `ui/src/bindings/`, lockfiles,
@@ -157,7 +161,7 @@ jobs:
           claude_args: |
             --model claude-sonnet-5-5
             --max-turns 60
-            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr review --approve:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Read,Grep,Glob"
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr review --approve:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git grep:*),Read,Grep,Glob"
 
       # The action hides Claude's output, so a failed run shows no reason. Surface only the
       # final result text (for a failed start that is the API error) as a warning.
