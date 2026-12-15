@@ -64,7 +64,6 @@ pub struct CompanionUpdatesChanged {
 /// The companion state of a server as last evaluated; changes arrive as
 /// `CompanionUpdatesChanged`. Reading it contacts nobody.
 #[tauri::command]
-#[specta::specta]
 pub fn companion_updates(
     companions: State<'_, CompanionUpdates>,
     server_id: ServerId,
@@ -75,7 +74,6 @@ pub fn companion_updates(
 /// "Dismiss" on the notice: remembers the listed latest version of every outdated companion of
 /// this server, so the notice only returns for a newer release (FR-18.14).
 #[tauri::command]
-#[specta::specta]
 pub async fn companion_updates_dismiss(
     companions: State<'_, CompanionUpdates>,
     server_id: ServerId,

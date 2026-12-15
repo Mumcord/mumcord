@@ -163,7 +163,6 @@ impl From<ProfileView> for PersonProfile {
 
 /// Sets local volume (0–200 %); remembered by certificate hash per server.
 #[tauri::command]
-#[specta::specta]
 pub fn person_set_volume(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -176,7 +175,6 @@ pub fn person_set_volume(
 /// Sets the volume of a person's screen share sound (0–200 %), separate from their voice;
 /// remembered like the voice volume.
 #[tauri::command]
-#[specta::specta]
 pub fn person_set_share_volume(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -190,7 +188,6 @@ pub fn person_set_share_volume(
 /// person's `userUpserted` (issue #172). `confirmed` says the server answered the move at all,
 /// which the `/move` result line needs (issue #378, FR-10.35).
 #[tauri::command]
-#[specta::specta]
 pub async fn person_move(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -205,7 +202,6 @@ pub async fn person_move(
 
 /// Mutes a person locally; remembered by certificate hash per server.
 #[tauri::command]
-#[specta::specta]
 pub fn person_set_local_mute(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -218,7 +214,6 @@ pub fn person_set_local_mute(
 /// Saves the private note about a person (at most 1000 characters; empty removes it);
 /// remembered by certificate hash per server.
 #[tauri::command]
-#[specta::specta]
 pub fn person_set_note(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -230,7 +225,6 @@ pub fn person_set_note(
 
 /// Comment and avatar of a person, fetched from the server when not known yet.
 #[tauri::command]
-#[specta::specta]
 pub async fn person_profile(
     engine: State<'_, Engine>,
     server_id: ServerId,

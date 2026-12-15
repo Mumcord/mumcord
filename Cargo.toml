@@ -311,9 +311,9 @@ rfd = { version = "0.18", default-features = false, features = ["gtk3", "common-
 tauri-plugin-opener = "2.7"
 tauri-plugin-clipboard-manager = "2.5"
 tauri-plugin-updater = { version = "2.10", default-features = false, features = ["rustls-tls", "zip"] }
-tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
-specta = { version = "=2.0.0-rc.28", features = ["derive"] }
-specta-typescript = "0.0.15"
+tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
+specta = { version = "=2.0.0-rc.29", features = ["derive"] }
+specta-typescript = "0.0.16"
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "warn"

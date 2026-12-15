@@ -227,7 +227,6 @@ impl From<ServerInput> for ServerFields {
 
 /// Saved servers in server-bar order.
 #[tauri::command]
-#[specta::specta]
 pub async fn servers_list(engine: State<'_, Engine>) -> ApiResult<Vec<SavedServer>> {
     Ok(engine
         .servers()
@@ -239,7 +238,6 @@ pub async fn servers_list(engine: State<'_, Engine>) -> ApiResult<Vec<SavedServe
 
 /// One-shot login probe for the add/edit dialog: ping, server version and certificate state.
 #[tauri::command]
-#[specta::specta]
 pub async fn server_test_connection(
     engine: State<'_, Engine>,
     input: ServerTestInput,
@@ -249,13 +247,11 @@ pub async fn server_test_connection(
 
 /// Adds a server at the end of the server bar.
 #[tauri::command]
-#[specta::specta]
 pub async fn server_add(engine: State<'_, Engine>, input: ServerInput) -> ApiResult<SavedServer> {
     Ok(engine.server_add(input.into()).await?.into())
 }
 
 #[tauri::command]
-#[specta::specta]
 pub async fn server_update(
     engine: State<'_, Engine>,
     id: ServerId,
@@ -269,7 +265,6 @@ pub async fn server_update(
 
 /// Removes the server with its password, trust decision, follows and history.
 #[tauri::command]
-#[specta::specta]
 pub async fn server_remove(engine: State<'_, Engine>, id: ServerId) -> ApiResult<()> {
     Ok(engine.server_remove(to_engine_server_id(id)).await?)
 }
@@ -277,7 +272,6 @@ pub async fn server_remove(engine: State<'_, Engine>, id: ServerId) -> ApiResult
 /// Marks the server "Always connect at start" (FR-2.7). Errors: `serverLimitReached` when
 /// more servers would be marked than `maxConnectedServers` allows.
 #[tauri::command]
-#[specta::specta]
 pub async fn server_set_always_connect(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -291,7 +285,6 @@ pub async fn server_set_always_connect(
 
 /// Mutes or unmutes all notifications of the server, mentions included (FR-2.10).
 #[tauri::command]
-#[specta::specta]
 pub async fn server_set_notifications_muted(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -305,7 +298,6 @@ pub async fn server_set_notifications_muted(
 
 /// Turns `@all` and `@channel` mentions on the server off or back on (issue #70).
 #[tauri::command]
-#[specta::specta]
 pub async fn server_set_group_mentions_muted(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -319,7 +311,6 @@ pub async fn server_set_group_mentions_muted(
 
 /// Sets the P2P mode of the server; `null` goes back to the global setting (spec 04, FR-4.2).
 #[tauri::command]
-#[specta::specta]
 pub async fn server_set_p2p_mode_override(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -335,7 +326,6 @@ pub async fn server_set_p2p_mode_override(
 
 /// Sets the theme shown with the server; `null` goes back to the app theme (FR-2.17).
 #[tauri::command]
-#[specta::specta]
 pub async fn server_set_theme(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -349,7 +339,6 @@ pub async fn server_set_theme(
 
 /// Sets the server-bar order; `ids` must contain every saved server exactly once.
 #[tauri::command]
-#[specta::specta]
 pub fn servers_reorder(engine: State<'_, Engine>, ids: Vec<ServerId>) -> ApiResult<()> {
     let ids: Vec<_> = ids.into_iter().map(to_engine_server_id).collect();
     Ok(engine.servers_reorder(&ids)?)
@@ -357,7 +346,6 @@ pub fn servers_reorder(engine: State<'_, Engine>, ids: Vec<ServerId>) -> ApiResu
 
 /// Parses a pasted `mumble://` link; fails with `invalidInput` if malformed.
 #[tauri::command]
-#[specta::specta]
 pub fn parse_mumble_link(url: String) -> ApiResult<MumbleLink> {
     parse_link(&url)
 }

@@ -27,7 +27,6 @@ pub enum HistoryScope {
 /// Stored messages of a conversation on the connected server, oldest first.
 /// `before` is a message id to page backwards from; `null` loads the newest.
 #[tauri::command]
-#[specta::specta]
 pub fn history_load(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -48,7 +47,6 @@ pub fn history_load(
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn history_clear(engine: State<'_, Engine>, scope: HistoryScope) -> ApiResult<()> {
     Ok(engine.history_clear(scope.into())?)
 }
@@ -56,7 +54,6 @@ pub fn history_clear(engine: State<'_, Engine>, scope: HistoryScope) -> ApiResul
 /// When the user last cleared the history of a channel (RFC 3339), for channel info (issue
 /// #170); `null` if never.
 #[tauri::command]
-#[specta::specta]
 pub fn history_cleared_at(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -86,7 +83,6 @@ impl From<HistoryScope> for mumcord_engine::HistoryScope {
 
 /// "Save history" switch per server (default on).
 #[tauri::command]
-#[specta::specta]
 pub fn history_set_saving(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -191,7 +187,6 @@ pub struct HistoryImageStatus {
 /// others" is off. `notFound` when nobody offers it any more. The outcome arrives as
 /// `historySynced` (updated message) or `historyImageStatus`.
 #[tauri::command]
-#[specta::specta]
 pub fn history_image_load(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -206,7 +201,6 @@ pub fn history_image_load(
 /// one (`notFound` otherwise); `serverTooOld` on servers that cannot forward plugin data.
 /// Progress arrives as `historySyncStatus`, messages as `historySynced`.
 #[tauri::command]
-#[specta::specta]
 pub fn history_sync_request(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -316,7 +310,6 @@ impl From<mumcord_engine::history_sync::search::SearchHolder> for SearchHolder {
 /// than 3 characters are left out; `invalid` when none is left or the query is longer than 8
 /// words or 128 bytes. `before` is the `next` of the page before.
 #[tauri::command]
-#[specta::specta]
 pub fn history_search_local(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -354,7 +347,6 @@ pub fn history_search_local(
 /// The history bots a remote search of the channel would ask (at most 2); empty when there is
 /// none or the channel's history cannot be read from others.
 #[tauri::command]
-#[specta::specta]
 pub fn history_search_holders(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -370,7 +362,6 @@ pub fn history_search_holders(
 /// Searches the channel on the history bots (spec 16 FR-16.33 … 16.35); one result per bot.
 /// The query never goes to other people's clients. Hits are never stored.
 #[tauri::command]
-#[specta::specta]
 pub async fn history_search_remote(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -417,7 +408,6 @@ pub async fn history_search_remote(
 /// Up to 20 messages before and after a remote hit, from the bot that returned it (spec 16
 /// FR-16.30); shown read-only in the search panel and never stored.
 #[tauri::command]
-#[specta::specta]
 pub async fn history_search_context(
     engine: State<'_, Engine>,
     server_id: ServerId,

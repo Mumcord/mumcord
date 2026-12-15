@@ -546,7 +546,6 @@ fn manager(engine: &Engine) -> ApiResult<MumblePluginManager> {
 
 /// The installed Mumble plugins with their states, and whether they may run at all.
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_plugins_list(
     engine: State<'_, Engine>,
     run: State<'_, MumblePluginsRun>,
@@ -565,7 +564,6 @@ pub async fn mumble_plugins_list(
 /// `title` and `filter_name` are the dialog's translated texts. Fails with `notAllowed` or
 /// `disabledForRun` before any dialog opens, else as `mumble_plugins_inspect`.
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_plugins_pick(
     window: WebviewWindow,
     engine: State<'_, Engine>,
@@ -593,7 +591,6 @@ pub async fn mumble_plugins_pick(
 /// with the reason why the file is refused: `unsupportedFile`, `notAMumblePlugin`,
 /// `noVersionForThisComputer`, `invalidId`, `fileTooLarge` or one of the `bundle…` codes.
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_plugins_inspect(
     engine: State<'_, Engine>,
     dropped: State<'_, DroppedFiles>,
@@ -610,7 +607,6 @@ pub async fn mumble_plugins_inspect(
 /// goes through the same consent dialog as an install; `mumble_plugins_install` then approves
 /// the new fingerprint.
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_plugins_approve_changed(
     engine: State<'_, Engine>,
     id: String,
@@ -623,7 +619,6 @@ pub async fn mumble_plugins_approve_changed(
 /// and the user chose `keep_settings` (FR-19.56): then its switch and permission switches stay,
 /// except those for abilities the replaced file did not have.
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_plugins_install(
     engine: State<'_, Engine>,
     token: String,
@@ -634,7 +629,6 @@ pub async fn mumble_plugins_install(
 
 /// Turns one permission switch of a plugin on or off, also while it runs (spec 19, section 3).
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_plugins_set_permission(
     engine: State<'_, Engine>,
     id: String,
@@ -650,7 +644,6 @@ pub async fn mumble_plugins_set_permission(
 /// FR-19.106); `key` is the web's key name. Goes to the running plugins with "Keyboard" on and
 /// never waits for a plugin. The key is never logged (FR-19.110).
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_plugins_key_event(
     engine: State<'_, Engine>,
     key: String,
@@ -665,7 +658,6 @@ pub async fn mumble_plugins_key_event(
 
 /// Forgets an inspected file the user declined.
 #[tauri::command]
-#[specta::specta]
 pub fn mumble_plugins_cancel(engine: State<'_, Engine>, token: String) -> ApiResult<()> {
     manager(&engine)?.cancel(&token);
     Ok(())
@@ -673,7 +665,6 @@ pub fn mumble_plugins_cancel(engine: State<'_, Engine>, token: String) -> ApiRes
 
 /// Stops the plugin and deletes its file, approval and switches (FR-19.16).
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_plugins_remove(engine: State<'_, Engine>, id: String) -> ApiResult<()> {
     Ok(manager(&engine)?.remove(&id).await?)
 }
@@ -681,7 +672,6 @@ pub async fn mumble_plugins_remove(engine: State<'_, Engine>, id: String) -> Api
 /// The switch of one plugin. Turning it on returns once its start was tried; how that went
 /// shows in the plugin's `status` (`mumble-plugins://changed`).
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_plugins_set_enabled(
     engine: State<'_, Engine>,
     id: String,
@@ -694,7 +684,6 @@ pub async fn mumble_plugins_set_enabled(
 /// connection" (FR-19.34). `null`, or a server that is not connected, lets the server
 /// connected for the longest time stand in.
 #[tauri::command]
-#[specta::specta]
 pub fn mumble_plugins_select_server(engine: State<'_, Engine>, server_id: Option<ServerId>) {
     engine.mumble_plugins_select_server(server_id.map(to_engine_server_id));
 }

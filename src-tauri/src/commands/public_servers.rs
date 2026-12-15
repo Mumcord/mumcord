@@ -34,7 +34,6 @@ pub struct PublicServerPing {
 /// Downloads the public server list. The UI calls this only when the user opens the browser or
 /// presses Refresh (FR-3.92); nothing is fetched in the background.
 #[tauri::command]
-#[specta::specta]
 pub async fn public_servers_list(engine: State<'_, Engine>) -> ApiResult<Vec<PublicServer>> {
     let agent = format!("Mumcord/{}", crate::version::PACKAGE);
     match engine.public_servers(&agent).await {
@@ -62,7 +61,6 @@ pub async fn public_servers_list(engine: State<'_, Engine>) -> ApiResult<Vec<Pub
 /// Pings one listed server; `null` when it did not answer. The engine paces all pings (one every
 /// 50 ms, a few in flight), whatever the UI asks for.
 #[tauri::command]
-#[specta::specta]
 pub async fn public_server_ping(
     engine: State<'_, Engine>,
     host: String,

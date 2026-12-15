@@ -69,7 +69,6 @@ pub fn to_api_friends(friends: Vec<FriendView>) -> Vec<Friend> {
 
 /// Friends with their online state, online first.
 #[tauri::command]
-#[specta::specta]
 pub fn friends_list(engine: State<'_, Engine>) -> ApiResult<Vec<Friend>> {
     Ok(to_api_friends(engine.friends()))
 }
@@ -77,7 +76,6 @@ pub fn friends_list(engine: State<'_, Engine>) -> ApiResult<Vec<Friend>> {
 /// Adds a person on a connected server as a friend; fails for people without a
 /// certificate.
 #[tauri::command]
-#[specta::specta]
 pub fn friend_add(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -88,7 +86,6 @@ pub fn friend_add(
 
 /// Removes a friend by certificate hash.
 #[tauri::command]
-#[specta::specta]
 pub fn friend_remove(engine: State<'_, Engine>, cert_hash: String) -> ApiResult<()> {
     Ok(engine.friend_remove(&cert_hash)?)
 }

@@ -96,7 +96,6 @@ impl From<crash::CrashSummary> for CrashReport {
 
 /// The saved crash reports, newest first.
 #[tauri::command]
-#[specta::specta]
 pub fn crash_list() -> ApiResult<Vec<CrashReport>> {
     Ok(crash::list(&dirs()?.crash)
         .into_iter()
@@ -106,7 +105,6 @@ pub fn crash_list() -> ApiResult<Vec<CrashReport>> {
 
 /// Reports from crashes the user has not been told about yet (the notice at start-up).
 #[tauri::command]
-#[specta::specta]
 pub fn crash_take_unseen() -> ApiResult<Vec<CrashReport>> {
     Ok(crash::take_unseen(&dirs()?.crash)
         .into_iter()
@@ -116,26 +114,22 @@ pub fn crash_take_unseen() -> ApiResult<Vec<CrashReport>> {
 
 /// The full text of one report, for the details view and "Copy".
 #[tauri::command]
-#[specta::specta]
 pub fn crash_read(id: String) -> ApiResult<String> {
     crash::read(&dirs()?.crash, &id).map_err(|e| io_error("reading the crash report failed", &e))
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn crash_delete(id: String) -> ApiResult<()> {
     crash::delete(&dirs()?.crash, &id).map_err(|e| io_error("deleting the crash report failed", &e))
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn crash_delete_all() -> ApiResult<()> {
     crash::delete_all(&dirs()?.crash).map_err(|e| io_error("deleting crash reports failed", &e))
 }
 
 /// Saves the given reports (all when `ids` is empty) as a zip file at `path`.
 #[tauri::command]
-#[specta::specta]
 pub fn crash_export(ids: Vec<String>, path: String) -> ApiResult<()> {
     crash::export(&dirs()?.crash, &ids, Path::new(&path))
         .map_err(|e| io_error("exporting crash reports failed", &e))
@@ -144,7 +138,6 @@ pub fn crash_export(ids: Vec<String>, path: String) -> ApiResult<()> {
 /// Sends one report to crash.mumcord.app after the user confirmed it in the upload dialog
 /// (#573); `comment` is added as a last section when not empty. Never called by anything else.
 #[tauri::command]
-#[specta::specta]
 pub async fn crash_upload(id: String, comment: String) -> ApiResult<()> {
     let dir = dirs()?.crash.clone();
     crash::upload(&dir, &id, &comment).await.map_err(|e| {
@@ -157,20 +150,17 @@ pub async fn crash_upload(id: String, comment: String) -> ApiResult<()> {
 
 /// The exact text the upload would send, for the preview in the confirmation.
 #[tauri::command]
-#[specta::specta]
 pub fn crash_upload_preview(id: String, comment: String) -> ApiResult<String> {
     crash::upload_body(&dirs()?.crash, &id, &comment)
         .map_err(|e| io_error("reading the crash report failed", &e))
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn crash_open_folder() -> ApiResult<()> {
     super::files::open_file(&dirs()?.crash)
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn log_open_folder() -> ApiResult<()> {
     super::files::open_file(&dirs()?.logs)
 }
@@ -178,7 +168,6 @@ pub fn log_open_folder() -> ApiResult<()> {
 /// The current log for "Copy": the last lines, or all of today's file. Lines are redacted the
 /// same way as in the log file.
 #[tauri::command]
-#[specta::specta]
 pub fn log_text(whole: bool) -> ApiResult<String> {
     if !whole {
         let lines = diag::recent_log_lines();

@@ -20,7 +20,6 @@ pub struct DefaultAvatarSkipped {
 
 /// The default avatar as a `data:` URL, or `null` if none is set.
 #[tauri::command]
-#[specta::specta]
 pub fn default_avatar_get(engine: State<'_, Engine>) -> ApiResult<Option<String>> {
     Ok(engine.default_avatar_get()?)
 }
@@ -28,7 +27,6 @@ pub fn default_avatar_get(engine: State<'_, Engine>) -> ApiResult<Option<String>
 /// Sets the default avatar from an image file (stored as a 128×128 PNG) or clears it with
 /// `null`; returns the stored image as a `data:` URL.
 #[tauri::command]
-#[specta::specta]
 pub async fn default_avatar_set(
     engine: State<'_, Engine>,
     path: Option<String>,
@@ -38,7 +36,6 @@ pub async fn default_avatar_set(
 
 /// Sets the own avatar from an image file, scaled to the server limit; `null` removes it.
 #[tauri::command]
-#[specta::specta]
 pub async fn set_own_avatar(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -51,7 +48,6 @@ pub async fn set_own_avatar(
 
 /// Sets the own profile comment (Mumble-compatible HTML; empty removes it).
 #[tauri::command]
-#[specta::specta]
 pub async fn set_own_comment(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -64,7 +60,6 @@ pub async fn set_own_comment(
 
 /// Registers the current name on the connected server with the current identity.
 #[tauri::command]
-#[specta::specta]
 pub async fn register_self(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<()> {
     Ok(engine.register_self(to_engine_server_id(server_id)).await?)
 }

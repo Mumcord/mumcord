@@ -24,7 +24,6 @@ pub struct DirectConsentRequired {
 /// Stores the answer to `directConsentRequired` as `allowDirectConnections` and continues or
 /// drops the waiting direct connection.
 #[tauri::command]
-#[specta::specta]
 pub async fn p2p_consent_decide(engine: State<'_, Engine>, allow: bool) -> ApiResult<()> {
     Ok(engine.p2p_consent_decide(allow).await?)
 }
@@ -75,7 +74,6 @@ impl From<engine_p2p::P2pLink> for P2pLink {
 /// The open P2P connection to `session`, or `null` without one; changes arrive as
 /// `p2pLinkChanged`.
 #[tauri::command]
-#[specta::specta]
 pub fn p2p_link(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -349,7 +347,6 @@ pub struct CameraAvailabilityChanged {
 /// camera off when "Turn my camera off when my screen locks" is on. Inert (`notImplemented`)
 /// unless a debug build runs with `MUMCORD_TEST_SCREEN_LOCK=1`.
 #[tauri::command]
-#[specta::specta]
 pub fn lock_screen(engine: State<'_, Engine>) -> ApiResult<()> {
     if engine.camera_test_lock_screen() {
         Ok(())
@@ -363,7 +360,6 @@ pub fn lock_screen(engine: State<'_, Engine>) -> ApiResult<()> {
 
 /// Why camera sharing is unavailable on a connected server; `null` when it is available.
 #[tauri::command]
-#[specta::specta]
 pub fn camera_unavailable(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -375,28 +371,24 @@ pub fn camera_unavailable(
 
 /// The relay of a server for the server info panel; "no relay" when not connected.
 #[tauri::command]
-#[specta::specta]
 pub fn relay_info(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<RelayInfo> {
     Ok(engine.relay_info(to_engine_server_id(server_id)).into())
 }
 
 /// "Trust new relay": pins the changed relay of a connected server.
 #[tauri::command]
-#[specta::specta]
 pub fn relay_trust_new(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<()> {
     Ok(engine.relay_trust_new(to_engine_server_id(server_id))?)
 }
 
 /// "Keep blocked": the changed relay stays unused.
 #[tauri::command]
-#[specta::specta]
 pub fn relay_keep_blocked(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<()> {
     Ok(engine.relay_keep_blocked(to_engine_server_id(server_id))?)
 }
 
 /// "Forget relay": removes the relay pin of a server.
 #[tauri::command]
-#[specta::specta]
 pub fn relay_forget(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<()> {
     Ok(engine.relay_forget(to_engine_server_id(server_id))?)
 }

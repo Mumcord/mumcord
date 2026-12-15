@@ -278,7 +278,6 @@ pub struct CameraEffects {
 
 /// The cameras of this computer, in OS order (FR-8.11 picker, Settings → Camera).
 #[tauri::command]
-#[specta::specta]
 pub fn camera_devices(engine: State<'_, Engine>) -> ApiResult<Vec<CameraDevice>> {
     let devices = engine.camera_devices().map_err(|e| api_error(&e))?;
     Ok(devices
@@ -293,7 +292,6 @@ pub fn camera_devices(engine: State<'_, Engine>) -> ApiResult<Vec<CameraDevice>>
 
 /// The own camera now; `null` while it is off.
 #[tauri::command]
-#[specta::specta]
 pub fn camera_view(engine: State<'_, Engine>) -> Option<CameraView> {
     engine.camera_view().map(Into::into)
 }
@@ -302,7 +300,6 @@ pub fn camera_view(engine: State<'_, Engine>) -> Option<CameraView> {
 /// background; nothing is sent. Takes over a running Settings preview (FR-8.29). Errors:
 /// `notConnected`, `camera` (reason in `message`).
 #[tauri::command]
-#[specta::specta]
 pub fn camera_preview_start(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<()> {
     engine
         .camera_preview_start(to_engine_server_id(server_id))
@@ -312,7 +309,6 @@ pub fn camera_preview_start(engine: State<'_, Engine>, server_id: ServerId) -> A
 /// **Turn on camera** (FR-8.13): resolves once the camera is on air. A failure leaves the
 /// camera in the preview; the reason is the error's `message` and `CameraView.error`.
 #[tauri::command]
-#[specta::specta]
 pub async fn camera_turn_on(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<()> {
     engine
         .camera_turn_on(to_engine_server_id(server_id))
@@ -323,7 +319,6 @@ pub async fn camera_turn_on(engine: State<'_, Engine>, server_id: ServerId) -> A
 /// Turns the camera off from any state: Cancel / Esc in the preview, the camera button
 /// (FR-8.12). Releases the device.
 #[tauri::command]
-#[specta::specta]
 pub fn camera_turn_off(engine: State<'_, Engine>, server_id: ServerId) {
     engine.camera_turn_off(to_engine_server_id(server_id));
 }
@@ -331,7 +326,6 @@ pub fn camera_turn_off(engine: State<'_, Engine>, server_id: ServerId) {
 /// Starts the Settings → Camera preview (FR-8.30), without a server. Errors: `camera` with
 /// `busy` while the preview dialog or the camera runs, or the camera's reason.
 #[tauri::command]
-#[specta::specta]
 pub fn camera_local_preview_start(engine: State<'_, Engine>) -> ApiResult<()> {
     engine
         .camera_local_preview_start()
@@ -340,7 +334,6 @@ pub fn camera_local_preview_start(engine: State<'_, Engine>) -> ApiResult<()> {
 
 /// Stops the Settings preview when the page or the Settings window closes (FR-8.30).
 #[tauri::command]
-#[specta::specta]
 pub fn camera_local_preview_stop(engine: State<'_, Engine>) {
     engine.camera_local_preview_stop();
 }
@@ -349,7 +342,6 @@ pub fn camera_local_preview_stop(engine: State<'_, Engine>) {
 /// the choice; the UI stores it as `cameraDeviceId`. Errors: `camera` with `busy` while on
 /// air, or the new camera's reason (the old one keeps running).
 #[tauri::command]
-#[specta::specta]
 pub fn camera_set_device(engine: State<'_, Engine>, device_id: String) -> ApiResult<()> {
     engine
         .camera_set_device(engine_camera::DeviceId::from_stored(device_id))
@@ -360,7 +352,6 @@ pub fn camera_set_device(engine: State<'_, Engine>, device_id: String) -> ApiRes
 /// save it; "Use this background next time" saves the setting. Errors: `notFound` for an
 /// unknown image, `invalidInput` for an image that can't be decoded.
 #[tauri::command]
-#[specta::specta]
 pub fn camera_set_background(
     engine: State<'_, Engine>,
     background: CameraBackground,
@@ -380,7 +371,6 @@ pub fn camera_set_background(
 
 /// Changes the effect quality of the running camera (FR-8.35); Auto measures again.
 #[tauri::command]
-#[specta::specta]
 pub fn camera_set_effect_quality(engine: State<'_, Engine>, quality: CameraEffectQuality) {
     engine.camera_set_effect_quality(quality.into());
 }
@@ -388,7 +378,6 @@ pub fn camera_set_effect_quality(engine: State<'_, Engine>, quality: CameraEffec
 /// Whether effects can run on this PC, and the load line of the running camera (FR-8.33,
 /// FR-8.36, FR-8.37). The preview polls it about once a second.
 #[tauri::command]
-#[specta::specta]
 pub fn camera_effects(engine: State<'_, Engine>) -> CameraEffects {
     let stats = engine.camera_effect_stats();
     let unavailable = engine
@@ -434,7 +423,6 @@ impl CameraPreview {
 /// One window at a time: the preview dialog, Settings or the room's self-view; attaching
 /// replaces the earlier channel. Pictures come while the camera runs in any state.
 #[tauri::command]
-#[specta::specta]
 pub fn camera_preview_attach(
     engine: State<'_, Engine>,
     preview: State<'_, Arc<CameraPreview>>,
@@ -451,7 +439,6 @@ pub fn camera_preview_attach(
 /// Stops sending the picture to the channel `channel_id` (`Channel.id` in JavaScript); does
 /// nothing when another window attached since.
 #[tauri::command]
-#[specta::specta]
 pub fn camera_preview_detach(
     engine: State<'_, Engine>,
     preview: State<'_, Arc<CameraPreview>>,
@@ -602,28 +589,24 @@ pub struct CameraFrames(pub Arc<ScreenFrames>);
 
 /// The camera room of a server now (empty while nobody's camera is on).
 #[tauri::command]
-#[specta::specta]
 pub fn camera_room(engine: State<'_, Engine>, server_id: ServerId) -> CameraRoomView {
     engine.camera_room(to_engine_server_id(server_id)).into()
 }
 
 /// The UI opened or closed the camera room (FR-8.53); closing stops every download.
 #[tauri::command]
-#[specta::specta]
 pub fn camera_room_set_open(engine: State<'_, Engine>, server_id: ServerId, open: bool) {
     engine.camera_room_set_open(to_engine_server_id(server_id), open);
 }
 
 /// The strip position Hidden (FR-8.71): no video is downloaded while it is in effect.
 #[tauri::command]
-#[specta::specta]
 pub fn camera_room_set_videos_hidden(engine: State<'_, Engine>, server_id: ServerId, hidden: bool) {
     engine.camera_room_set_videos_hidden(to_engine_server_id(server_id), hidden);
 }
 
 /// "Hide {name}'s video" / "Show video" on one tile (FR-8.57).
 #[tauri::command]
-#[specta::specta]
 pub fn camera_tile_set_hidden(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -635,7 +618,6 @@ pub fn camera_tile_set_hidden(
 
 /// "Quality for me" of one tile (FR-8.56).
 #[tauri::command]
-#[specta::specta]
 pub fn camera_tile_set_quality(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -647,7 +629,6 @@ pub fn camera_tile_set_quality(
 
 /// The tile's height on screen in device pixels, so Auto asks for a fitting resolution.
 #[tauri::command]
-#[specta::specta]
 pub fn camera_tile_set_height(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -659,7 +640,6 @@ pub fn camera_tile_set_height(
 
 /// Asks the camera owner for a keyframe, e.g. after the tile's decoder failed.
 #[tauri::command]
-#[specta::specta]
 pub fn camera_request_keyframe(engine: State<'_, Engine>, server_id: ServerId, sharer: SessionId) {
     engine.camera_request_keyframe(to_engine_server_id(server_id), sharer);
 }
@@ -668,7 +648,6 @@ pub fn camera_request_keyframe(engine: State<'_, Engine>, server_id: ServerId, s
 /// `ui/src/api/screenFrames.ts`), replacing an earlier channel of that tile: the main window and
 /// the pop-out each attach their tiles. Asks for a keyframe so the new decoder can start.
 #[tauri::command]
-#[specta::specta]
 pub fn camera_frames_attach(
     engine: State<'_, Engine>,
     camera_frames: State<'_, CameraFrames>,
@@ -684,7 +663,6 @@ pub fn camera_frames_attach(
 /// Stops sending `sharer`'s frames to the channel `channel_id` (`Channel.id` in JavaScript);
 /// does nothing when another window attached that tile since.
 #[tauri::command]
-#[specta::specta]
 pub fn camera_frames_detach(
     camera_frames: State<'_, CameraFrames>,
     server_id: ServerId,
@@ -699,7 +677,6 @@ pub fn camera_frames_detach(
 /// Decodes camera frames of `codecs` in Rust and sends RGBA pictures instead, for the codecs the
 /// webview's WebCodecs cannot decode (FR-8.54). Replaces the earlier list; for every camera.
 #[tauri::command]
-#[specta::specta]
 pub fn camera_set_decode_codecs(engine: State<'_, Engine>, codecs: Vec<VideoCodec>) {
     let codecs: Vec<Codec> = codecs.into_iter().map(Codec::from).collect();
     engine.camera_set_decode_codecs(&codecs);

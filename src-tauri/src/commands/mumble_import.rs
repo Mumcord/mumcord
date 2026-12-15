@@ -180,7 +180,6 @@ impl From<MumbleImportResult> for MumbleImportDone {
 
 /// Looks for an installed official Mumble client; `null` when there is none.
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_import_scan(engine: State<'_, Engine>) -> ApiResult<Option<MumbleImportFound>> {
     Ok(engine
         .mumble_import_preview(MumbleEnv::from_process())
@@ -191,7 +190,6 @@ pub async fn mumble_import_scan(engine: State<'_, Engine>) -> ApiResult<Option<M
 /// Imports the chosen favourites, passwords and certificate into Mumcord. Settings are saved
 /// by the UI with `settings_update`.
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_import_apply(
     engine: State<'_, Engine>,
     request: MumbleImportRequest,
@@ -214,7 +212,6 @@ pub async fn mumble_import_apply(
 
 /// Removes the servers and the identity the last import added.
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_import_undo(engine: State<'_, Engine>) -> ApiResult<()> {
     Ok(engine.mumble_import_undo().await?)
 }

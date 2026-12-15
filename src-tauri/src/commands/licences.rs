@@ -37,7 +37,6 @@ pub struct SharedLook(Mutex<Option<WindowLook>>);
 
 /// Opens the third-party licences window, or brings it to the front if it is already open.
 #[tauri::command]
-#[specta::specta]
 pub async fn licences_open(app: AppHandle) -> ApiResult<()> {
     // Async: creating a window from a synchronous command deadlocks on Windows.
     crate::aux_window::open(&app, &LICENCES).map_err(|e| {
@@ -51,7 +50,6 @@ pub async fn licences_open(app: AppHandle) -> ApiResult<()> {
 
 /// Closes the licences window (Ctrl+W in that window).
 #[tauri::command]
-#[specta::specta]
 pub fn licences_close(app: AppHandle) -> ApiResult<()> {
     crate::aux_window::close(&app, &LICENCES);
     Ok(())
@@ -59,7 +57,6 @@ pub fn licences_close(app: AppHandle) -> ApiResult<()> {
 
 /// Called by the main window whenever its theme or language change.
 #[tauri::command]
-#[specta::specta]
 pub fn window_look_share(
     app: AppHandle,
     shared: State<'_, SharedLook>,
@@ -79,7 +76,6 @@ pub fn window_look_share(
 
 /// The look the main window shared last; `null` before it shared one.
 #[tauri::command]
-#[specta::specta]
 pub fn window_look(shared: State<'_, SharedLook>) -> ApiResult<Option<WindowLook>> {
     Ok(shared
         .0

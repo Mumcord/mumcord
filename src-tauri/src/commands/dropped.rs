@@ -194,7 +194,6 @@ fn ensure_dropped(dropped: &DroppedFiles, path: &Path, now: Instant) -> ApiResul
 /// `notFound` for any other path, `messageTooLarge` above 25 MB and `invalidInput` when the
 /// file is not a PNG, JPEG, GIF or WebP image.
 #[tauri::command]
-#[specta::specta]
 pub async fn read_dropped_image(
     dropped: State<'_, DroppedFiles>,
     path: String,
@@ -247,7 +246,6 @@ async fn copied_files(_app: &AppHandle) -> ApiResult<Vec<PathBuf>> {
 /// (issue #50). Each may then be read once with `read_dropped_image`. Paths that are not
 /// valid UTF-8 are skipped: the UI could not hand them back unchanged.
 #[tauri::command]
-#[specta::specta]
 pub async fn clipboard_files(
     app: AppHandle,
     dropped: State<'_, DroppedFiles>,
@@ -311,7 +309,6 @@ fn clipboard_png(bytes: Vec<u8>) -> ApiResult<Option<DroppedImage>> {
 /// #110); `null` when the clipboard holds none. Fails with `messageTooLarge` above 25 MB and
 /// `invalidInput` when the data is not a PNG image.
 #[tauri::command]
-#[specta::specta]
 pub async fn clipboard_image(app: AppHandle) -> ApiResult<Option<DroppedImage>> {
     let bytes = copied_png(&app).await.inspect_err(|e| {
         tracing::warn!(code = ?e.code, "reading the copied image from the clipboard failed");

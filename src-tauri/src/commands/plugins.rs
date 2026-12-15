@@ -567,7 +567,6 @@ fn overview(service: &mut PluginService) -> Result<PluginsOverview, ServiceError
 
 /// Every installed plugin, developer plugins included.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugins_list(app: AppHandle) -> ApiResult<PluginsOverview> {
     plugins_of(&app)?.call(overview).await
 }
@@ -576,7 +575,6 @@ pub async fn plugins_list(app: AppHandle) -> ApiResult<PluginsOverview> {
 /// every switched-on repository (FR-6.61, FR-6.74). A repository that cannot be loaded is left
 /// out; one whose key changed is paused and its plugins turned off (FR-6.75).
 #[tauri::command]
-#[specta::specta]
 pub async fn plugins_index(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -860,7 +858,6 @@ fn refused_offer(id: &str, version: &str, check: PluginInstallCheck) -> PluginIn
 /// opens, so the prompt can show the manifest's required and optional permissions. Nothing is
 /// unpacked or run; `plugin_install` installs this package once the user agrees.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_install_prepare(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -916,7 +913,6 @@ pub async fn plugin_install_prepare(
 /// Loads a store image of a plugin in the loaded list as a data URL. It takes an index id, not
 /// a URL, so the UI cannot use it to fetch anything else; SVG and oversized files are refused.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_index_image(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -960,7 +956,6 @@ fn image_url(plugin: &IndexPlugin, image: PluginIndexImage) -> Option<(String, u
 /// of the prompt's confirmation box (`check.gate.confirm` of the offer); without it a gated
 /// plugin is refused, and "Don't allow high-risk plugins" refuses a High one even with it.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_install(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -1025,7 +1020,6 @@ pub async fn plugin_install(
 }
 
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_set_enabled(app: AppHandle, id: String, enabled: bool) -> ApiResult<()> {
     plugins_of(&app)?
         .call(move |service| service.set_enabled(&id, enabled))
@@ -1034,7 +1028,6 @@ pub async fn plugin_set_enabled(app: AppHandle, id: String, enabled: bool) -> Ap
 
 /// The granted optional permissions (required ones are always granted).
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_set_permissions(
     app: AppHandle,
     id: String,
@@ -1046,7 +1039,6 @@ pub async fn plugin_set_permissions(
 }
 
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_set_visibility(
     app: AppHandle,
     id: String,
@@ -1059,7 +1051,6 @@ pub async fn plugin_set_visibility(
 
 /// The plugin's "notifications" switch.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_set_notifications(app: AppHandle, id: String, on: bool) -> ApiResult<()> {
     plugins_of(&app)?
         .call(move |service| service.set_notifications(&id, on))
@@ -1108,7 +1099,6 @@ pub struct PluginUpdate {
 
 /// The updates waiting for the user.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_updates(app: AppHandle) -> ApiResult<Vec<PluginUpdate>> {
     plugins_of(&app)?
         .call(|service| {
@@ -1159,7 +1149,6 @@ pub async fn plugin_updates(app: AppHandle) -> ApiResult<Vec<PluginUpdate>> {
 /// downloads and verifies it first (as `plugin_install_prepare` does) and reads nothing else
 /// from it. Nothing is unpacked or run.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_update_review_prepare(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -1209,7 +1198,6 @@ pub async fn plugin_update_review_prepare(
 /// scores a loaded developer plugin's folder (`version` is ignored). `version` defaults to the
 /// one the store offers. Never scored in the UI.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_score(
     app: AppHandle,
     id: String,
@@ -1284,7 +1272,6 @@ pub async fn plugin_score(
 /// the plugin High (`review.needsHighRiskConfirm`); the updates list shows it as
 /// `review.highRiskConfirmed` afterwards.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_confirm_update_high_risk(
     app: AppHandle,
     id: String,
@@ -1298,7 +1285,6 @@ pub async fn plugin_confirm_update_high_risk(
 /// FR-9.83 "Skip this version": the waiting update of `id` to `version` is no longer offered or
 /// installed automatically; a newer version is offered again.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_skip_update_version(
     app: AppHandle,
     id: String,
@@ -1312,7 +1298,6 @@ pub async fn plugin_skip_update_version(
 /// The websites an installed plugin declares and what it did with them over the last 7 days
 /// (FR-9.30). Both are empty for a plugin without websites.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_websites(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -1377,7 +1362,6 @@ pub struct PluginPlatformSettings {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn plugin_platform_settings(engine: State<'_, Engine>) -> ApiResult<PluginPlatformSettings> {
     let plugins = engine.settings()?.plugins;
     Ok(PluginPlatformSettings {
@@ -1390,14 +1374,12 @@ pub fn plugin_platform_settings(engine: State<'_, Engine>) -> ApiResult<PluginPl
 
 /// Current output level (0.0 … 1.0) of plugin sounds, for the debug audio meter (AC-9.23).
 #[tauri::command]
-#[specta::specta]
 pub fn plugin_sound_meter(engine: State<'_, Engine>) -> f32 {
     engine.sound_hub().plugin_sounds().meter()
 }
 
 /// Saves the plugin platform's settings; the volume is clamped to 0–100.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_set_platform_settings(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -1431,7 +1413,6 @@ pub async fn plugin_set_platform_settings(
 
 /// The width in rem the user last gave `plugin`'s side panel (FR-9.39), if any.
 #[tauri::command]
-#[specta::specta]
 pub fn plugin_side_panel_width(
     engine: State<'_, Engine>,
     plugin: String,
@@ -1446,7 +1427,6 @@ pub fn plugin_side_panel_width(
 
 /// Remembers `plugin`'s side panel width; the store clamps it to 18–32 rem.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_set_side_panel_width(
     engine: State<'_, Engine>,
     plugin: String,
@@ -1497,7 +1477,6 @@ pub struct PluginRelayUsage {
 /// The relay's plugin-data availability on `server_id`; kept current by the
 /// `plugins://relay-availability` event.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_relay_availability(
     app: AppHandle,
     server_id: ServerId,
@@ -1510,7 +1489,6 @@ pub async fn plugin_relay_availability(
 
 /// Relay data used this session, one entry per installed plugin (zero when unused).
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_relay_usage(app: AppHandle) -> ApiResult<Vec<PluginRelayUsage>> {
     plugins_of(&app)?
         .call(|service| {
@@ -1528,7 +1506,6 @@ pub async fn plugin_relay_usage(app: AppHandle) -> ApiResult<Vec<PluginRelayUsag
 
 /// Installs the waiting update of `id`; `optional` are the optional permissions to keep on.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_apply_update(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -1559,7 +1536,6 @@ pub async fn plugin_apply_update(
 
 /// "Check now": looks for plugin updates and revocations right away.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_check_now(app: AppHandle, engine: State<'_, Engine>) -> ApiResult<()> {
     plugins_of(&app)?
         .check_now(engine.settings()?.developer_mode)
@@ -1568,7 +1544,6 @@ pub async fn plugin_check_now(app: AppHandle, engine: State<'_, Engine>) -> ApiR
 
 /// "Pin version": a pinned plugin is not offered updates (FR-6.67).
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_set_pinned(app: AppHandle, id: String, pinned: bool) -> ApiResult<()> {
     plugins_of(&app)?
         .call(move |service| service.set_pinned(&id, pinned))
@@ -1577,7 +1552,6 @@ pub async fn plugin_set_pinned(app: AppHandle, id: String, pinned: bool) -> ApiR
 
 /// Removes a plugin; its data is kept for 30 days unless `deleteData`.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_remove(app: AppHandle, id: String, delete_data: bool) -> ApiResult<()> {
     plugins_of(&app)?
         .call(move |service| service.remove(&id, delete_data))
@@ -1586,7 +1560,6 @@ pub async fn plugin_remove(app: AppHandle, id: String, delete_data: bool) -> Api
 
 /// The plugin's stored data as JSON (never secrets); the UI saves it with `save_text`.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_export_data(app: AppHandle, id: String) -> ApiResult<String> {
     plugins_of(&app)?
         .call(move |service| service.export_data(&id))
@@ -1594,7 +1567,6 @@ pub async fn plugin_export_data(app: AppHandle, id: String) -> ApiResult<String>
 }
 
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_reset_data(app: AppHandle, id: String) -> ApiResult<()> {
     plugins_of(&app)?
         .call(move |service| service.reset_data(&id))
@@ -1603,7 +1575,6 @@ pub async fn plugin_reset_data(app: AppHandle, id: String) -> ApiResult<()> {
 
 /// Developer mode: loads an unpacked plugin folder and returns its id.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_dev_load(app: AppHandle, folder: String) -> ApiResult<String> {
     plugins_of(&app)?
         .call(move |service| service.load_dev(&PathBuf::from(folder)))
@@ -1611,7 +1582,6 @@ pub async fn plugin_dev_load(app: AppHandle, folder: String) -> ApiResult<String
 }
 
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_dev_reload(app: AppHandle, id: String) -> ApiResult<()> {
     plugins_of(&app)?
         .call(move |service| service.reload_dev(&id))
@@ -1620,7 +1590,6 @@ pub async fn plugin_dev_reload(app: AppHandle, id: String) -> ApiResult<()> {
 
 /// Unloads a developer plugin and deletes its data.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_dev_unload(app: AppHandle, id: String) -> ApiResult<()> {
     plugins_of(&app)?
         .call(move |service| service.unload_dev(&id))
@@ -1629,7 +1598,6 @@ pub async fn plugin_dev_unload(app: AppHandle, id: String) -> ApiResult<()> {
 
 /// "Turn off all plugins" (FR-6.6); kept across restarts.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugins_set_all_off(app: AppHandle, all_off: bool) -> ApiResult<()> {
     plugins_of(&app)?
         .call(move |service| service.set_all_off(all_off))
@@ -1638,7 +1606,6 @@ pub async fn plugins_set_all_off(app: AppHandle, all_off: bool) -> ApiResult<()>
 
 /// Which plugin's member badge is shown (`None`: no badge).
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_set_badge(app: AppHandle, id: Option<String>) -> ApiResult<()> {
     plugins_of(&app)?
         .call(move |service| service.set_badge_plugin(id))
@@ -1646,7 +1613,6 @@ pub async fn plugin_set_badge(app: AppHandle, id: Option<String>) -> ApiResult<(
 }
 
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_diagnostics(app: AppHandle, id: String) -> ApiResult<PluginDiagnostics> {
     plugins_of(&app)?
         .call(move |service| {
@@ -1690,7 +1656,6 @@ pub async fn plugin_diagnostics(app: AppHandle, id: String) -> ApiResult<PluginD
 /// The user turned a plugin's web content on again in Settings → Plugins (FR-9.42); it was off
 /// after the window froze while one of its frames was open.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_reenable_web(app: AppHandle, id: String) -> ApiResult<()> {
     plugins_of(&app)?
         .call(move |service| service.re_enable_web(&id))
@@ -1704,7 +1669,6 @@ pub async fn plugin_reenable_web(app: AppHandle, id: String) -> ApiResult<()> {
 /// button) or all of them (`plugin` empty, deafen). The frame hosts forward it to the page as
 /// `{mumcordWebview:"mute", muted}`.
 #[tauri::command]
-#[specta::specta]
 pub fn plugin_frames_mute(app: AppHandle, plugin: Option<String>, muted: bool) -> ApiResult<()> {
     let change = PluginFrameMute { plugin, muted };
     app.state::<FrameMuteStore>().apply(&change);
@@ -1716,7 +1680,6 @@ pub fn plugin_frames_mute(app: AppHandle, plugin: Option<String>, muted: bool) -
 /// The current frame mute state. A window that opens later (a popped-out stage) reads it once and
 /// then follows `plugin://frame-mute`.
 #[tauri::command]
-#[specta::specta]
 pub fn plugin_frames_mute_state(app: AppHandle) -> PluginFrameMuteState {
     app.state::<FrameMuteStore>().snapshot()
 }
@@ -1724,7 +1687,6 @@ pub fn plugin_frames_mute_state(app: AppHandle) -> PluginFrameMuteState {
 /// The plugin activities in the user's channel on the focused server (activity lines, stage
 /// tabs and header). Re-fetch on `plugins://stage-changed`.
 #[tauri::command]
-#[specta::specta]
 pub async fn stage_activities(app: AppHandle) -> ApiResult<Vec<StageActivityView>> {
     let activities = plugins_of(&app)?
         .call(|service| Ok(service.stage_activities()))
@@ -1734,7 +1696,6 @@ pub async fn stage_activities(app: AppHandle) -> ApiResult<Vec<StageActivityView
 
 /// The user clicked Join on an activity line or the stage (FR-9.45).
 #[tauri::command]
-#[specta::specta]
 pub async fn stage_join(app: AppHandle, activity: String) -> Result<(), StageJoinError> {
     let plugins = plugins_of(&app).map_err(|_| StageJoinError::Failed)?;
     plugins
@@ -1746,7 +1707,6 @@ pub async fn stage_join(app: AppHandle, activity: String) -> Result<(), StageJoi
 
 /// The user clicked Leave in the stage header.
 #[tauri::command]
-#[specta::specta]
 pub async fn stage_leave(app: AppHandle, activity: String) -> ApiResult<()> {
     plugins_of(&app)?
         .call(move |service| {
@@ -1758,7 +1718,6 @@ pub async fn stage_leave(app: AppHandle, activity: String) -> ApiResult<()> {
 
 /// The plugin's stage tab became visible or hidden: the plugin gets `stage-visibility-changed`.
 #[tauri::command]
-#[specta::specta]
 pub async fn stage_visibility(app: AppHandle, plugin: String, visible: bool) -> ApiResult<()> {
     let delivered = plugins_of(&app)?
         .call(move |service| Ok(service.stage_visibility(&plugin, visible)))
@@ -1769,7 +1728,6 @@ pub async fn stage_visibility(app: AppHandle, plugin: String, visible: bool) -> 
 /// The Apps-menu items of the running plugins, in menu order. Re-fetch on
 /// `plugins://app-menu-changed` and `plugins://changed`.
 #[tauri::command]
-#[specta::specta]
 pub async fn app_menu(app: AppHandle) -> ApiResult<Vec<AppMenuItem>> {
     let items = plugins_of(&app)?
         .call(|service| Ok(service.app_menu()))
@@ -1780,7 +1738,6 @@ pub async fn app_menu(app: AppHandle) -> ApiResult<Vec<AppMenuItem>> {
 /// The user picked an Apps-menu item: the plugin gets `app-menu-activated` and an 8 s chat
 /// gesture window.
 #[tauri::command]
-#[specta::specta]
 pub async fn app_menu_activate(app: AppHandle, plugin: String, item: String) -> ApiResult<()> {
     let delivered = plugins_of(&app)?
         .call(move |service| Ok(service.app_menu_activate(&plugin, &item)))
@@ -1792,7 +1749,6 @@ pub async fn app_menu_activate(app: AppHandle, plugin: String, item: String) -> 
 /// after the plugins started. Reload it after `plugins://changed` (stopped plugins lose
 /// their UI).
 #[tauri::command]
-#[specta::specta]
 pub fn plugins_ui_trees(app: AppHandle) -> ApiResult<Vec<PluginUi>> {
     Ok(plugins_of(&app)?.trees().snapshot())
 }
@@ -1819,7 +1775,6 @@ fn asset_mime(path: &str) -> Option<&'static str> {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_asset(app: AppHandle, id: String, path: String) -> ApiResult<PluginAsset> {
     use base64::Engine as _;
     let mime = asset_mime(&path)
@@ -1849,7 +1804,6 @@ pub async fn plugin_asset(app: AppHandle, id: String, path: String) -> ApiResult
 
 /// The resolved app language and theme for plugins (the UI knows the system values).
 #[tauri::command]
-#[specta::specta]
 pub async fn plugins_set_appearance(
     app: AppHandle,
     language: String,
@@ -1871,7 +1825,6 @@ pub async fn plugins_set_appearance(
 /// plugin, password text goes into the secret, a picked file becomes a handle. `server_id`:
 /// the server whose chat the action came from (a chat card), where a reply goes.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_ui_action(
     app: AppHandle,
     id: String,
@@ -1963,7 +1916,6 @@ async fn save_secret(plugins: &Arc<Plugins>, id: &str, secret: &str, value: &str
 
 /// Other user inputs for a plugin's UI.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_ui_event(app: AppHandle, id: String, input: PluginUiInput) -> ApiResult<()> {
     let plugins = plugins_of(&app)?;
     // The user is always in control: Esc or Close ends the dialog on the host side at once (state
@@ -2001,7 +1953,6 @@ pub async fn plugin_ui_event(app: AppHandle, id: String, input: PluginUiInput) -
 /// The UI found a mention of the user in a message from `session` (plugins get `mentioned`,
 /// never the text).
 #[tauri::command]
-#[specta::specta]
 pub fn plugins_mentioned(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -2019,7 +1970,6 @@ const REPLAY_LINES: u32 = 100;
 /// the user's current channel on the focused server is replayed; each message at most once per
 /// plugin, so calling this often is cheap.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugins_replay_chat(
     app: AppHandle,
     server_id: ServerId,
@@ -2059,7 +2009,6 @@ pub async fn plugins_replay_chat(
 /// Whether the server passes plugin data (FR-6.38); the answer so far, kept current by the
 /// `plugins://shared-state` event.
 #[tauri::command]
-#[specta::specta]
 pub fn plugins_shared_supported(engine: State<'_, Engine>, server_id: ServerId) -> bool {
     engine.plugin_shared_supported(to_engine_server_id(server_id))
 }
@@ -2091,7 +2040,6 @@ pub enum PluginCommandOutcome {
 
 /// The slash commands of all running plugins that hold `commands`, in install order.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_commands(app: AppHandle) -> ApiResult<Vec<PluginCommand>> {
     let commands = plugins_of(&app)?.call(|service| service.commands()).await?;
     Ok(commands
@@ -2111,7 +2059,6 @@ pub async fn plugin_commands(app: AppHandle) -> ApiResult<Vec<PluginCommand>> {
 /// with source `command` (action = command name, value = the rest of the line). `server_id`: the
 /// server whose chat the line was typed in, where a reply goes.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_run_command(
     app: AppHandle,
     line: String,

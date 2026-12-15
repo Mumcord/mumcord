@@ -653,8 +653,32 @@ fn specta_builder() -> Builder<tauri::Wry> {
 }
 
 #[cfg(any(debug_assertions, test))]
-fn export_bindings(builder: &Builder<tauri::Wry>) -> Result<(), specta_typescript::Error> {
-    builder.export(specta_typescript::Typescript::default(), BINDINGS_PATH)
+fn export_bindings(builder: &Builder<tauri::Wry>) -> Result<(), Box<dyn std::error::Error>> {
+    builder.export(specta_typescript::Typescript::default(), BINDINGS_PATH)?;
+    let ts = std::fs::read_to_string(BINDINGS_PATH)?;
+    std::fs::write(BINDINGS_PATH, require_nullable_fields(&ts))?;
+    Ok(())
+}
+
+/// Turns `field?: T | null` back into `field: T | null`. Specta's unified serde mode marks every
+/// `Option` field optional because serde accepts a missing key when deserializing, but Rust always
+/// sends `None` as `null`, and the UI relies on such fields being present.
+#[cfg(any(debug_assertions, test))]
+fn require_nullable_fields(ts: &str) -> String {
+    let mut out = String::with_capacity(ts.len());
+    let mut rest = ts;
+    while let Some(i) = rest.find("?: ") {
+        let after = &rest[i + 3..];
+        let end = after
+            .find([',', ';', '}', ')', '\n'])
+            .unwrap_or(after.len());
+        let nullable = after[..end].trim_end().ends_with("| null");
+        out.push_str(&rest[..i]);
+        out.push_str(if nullable { ": " } else { "?: " });
+        rest = after;
+    }
+    out.push_str(rest);
+    out
 }
 
 /// Handles `mumcord rpc …`, `--help` and `--version` before anything of the app starts
@@ -781,7 +805,7 @@ pub fn run() {
             commands::media_popout::on_window_event(window, event);
         })
         .setup(move |app| {
-            builder.mount_events(app);
+            builder.mount_events(app)?;
             app.manage(commands::media_popout::MediaPopouts::load(app.handle()));
             // Before the engine: its event hook uses the notifier.
             notifications::init(app.handle());
@@ -1508,5 +1532,18 @@ mod tests {
     #[test]
     fn export_typescript_bindings() {
         export_bindings(&specta_builder()).expect("bindings export failed");
+    }
+
+    #[test]
+    fn nullable_fields_stay_required_and_other_optionals_stay() {
+        let ts = "type A = {\n\tname?: string | null,\n\tkind?: Kind,\n};\n\
+                  type B = { reason?: string | null; ok?: never };\n\
+                  f: (options?: InvokeOptions) => typedError<A | null, E>,\n";
+        assert_eq!(
+            require_nullable_fields(ts),
+            "type A = {\n\tname: string | null,\n\tkind?: Kind,\n};\n\
+             type B = { reason: string | null; ok?: never };\n\
+             f: (options?: InvokeOptions) => typedError<A | null, E>,\n"
+        );
     }
 }

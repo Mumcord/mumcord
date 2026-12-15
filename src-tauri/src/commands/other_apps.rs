@@ -34,7 +34,6 @@ pub struct RunningApp {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn other_apps_availability(engine: State<'_, Engine>) -> ApiResult<OtherAppsAvailability> {
     Ok(match engine.other_apps_availability() {
         EngineAvailability::Available => OtherAppsAvailability::Available,
@@ -45,7 +44,6 @@ pub fn other_apps_availability(engine: State<'_, Engine>) -> ApiResult<OtherApps
 
 /// The applications that have sound right now, playing ones first.
 #[tauri::command]
-#[specta::specta]
 pub async fn other_apps_running(engine: State<'_, Engine>) -> ApiResult<Vec<RunningApp>> {
     Ok(engine
         .other_apps_running()
@@ -69,7 +67,6 @@ pub async fn other_apps_running(engine: State<'_, Engine>) -> ApiResult<Vec<Runn
 /// false without voice or while deafened. Sent by the same logic as the video ducking; the
 /// engine adds the release delay and the fades.
 #[tauri::command]
-#[specta::specta]
 pub fn other_apps_set_talking(engine: State<'_, Engine>, others: bool, me: bool) -> ApiResult<()> {
     engine.other_apps_set_talking(others, me);
     Ok(())

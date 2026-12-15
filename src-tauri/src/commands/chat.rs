@@ -118,7 +118,6 @@ pub struct ReactionsChanged {
 /// `invalidInput` for a deleted message, anything that is not one emoji, and a reaction over
 /// the limits (20 different emoji per message, 10 per person).
 #[tauri::command]
-#[specta::specta]
 pub async fn message_react(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -278,7 +277,6 @@ impl From<mumcord_engine::MessageChange> for MessageChange {
 /// else's history reported it deleted (`reported.kind` is `deletion`). Fails with
 /// `invalidInput` for a message that is not hidden and `notFound` for an unknown one.
 #[tauri::command]
-#[specta::specta]
 pub async fn message_show_reported(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -299,7 +297,6 @@ pub async fn message_show_reported(
 /// than 24 hours ago, `messageTooLarge` above the limits of a new message and `notFound` for
 /// an unknown message or one that was not stored (`tmp-` id).
 #[tauri::command]
-#[specta::specta]
 pub async fn edit_message(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -322,7 +319,6 @@ pub async fn edit_message(
 /// message carries, or `null`. Works on stored messages also while the server is not
 /// connected. Fails like `edit_message`; a second deletion gives `invalidInput`.
 #[tauri::command]
-#[specta::specta]
 pub async fn delete_message(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -342,7 +338,6 @@ pub async fn delete_message(
 /// while the server is not connected (the change keeps waiting), `notFound` without a pending
 /// change and `invalidInput` for an edit that was not sent in time.
 #[tauri::command]
-#[specta::specta]
 pub async fn message_change_retry(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -358,7 +353,6 @@ pub async fn message_change_retry(
 /// with `notFound` without a pending change and `invalidInput` for a pending deletion, which
 /// cannot be taken back.
 #[tauri::command]
-#[specta::specta]
 pub async fn message_change_discard(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -374,7 +368,6 @@ pub async fn message_change_discard(
 /// quotes, also once its text was edited or deleted. Fails with `notConnected` for a channel
 /// while the server is not connected.
 #[tauri::command]
-#[specta::specta]
 pub async fn quote_keys(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -399,7 +392,6 @@ pub async fn quote_keys(
 /// Waits briefly for the server's refusal (FR-2.47). Fails with `messageTooLarge` above the
 /// server limit or `permissionDenied` (the message is then not stored).
 #[tauri::command]
-#[specta::specta]
 pub async fn send_channel_message(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -413,7 +405,6 @@ pub async fn send_channel_message(
 }
 
 #[tauri::command]
-#[specta::specta]
 pub async fn send_private_message(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -479,7 +470,6 @@ pub(crate) fn rfc3339(millis: i64) -> String {
 /// FR-1.56). The data is already in the UI, so nothing is fetched again. Returns false when the
 /// user cancelled the save dialog.
 #[tauri::command]
-#[specta::specta]
 pub async fn save_image(
     window: WebviewWindow,
     dialog: SaveDialog,
@@ -549,7 +539,6 @@ fn clipboard_pixels(data_url: &str) -> Result<tauri::image::Image<'static>, ApiE
 /// #115). Fails with `messageTooLarge` above the size limits, `invalidInput` when the data is not
 /// a readable image and `io` when the clipboard does not take it.
 #[tauri::command]
-#[specta::specta]
 pub async fn copy_image(app: tauri::AppHandle, data_url: String) -> ApiResult<()> {
     use tauri_plugin_clipboard_manager::ClipboardExt as _;
     let pixels = clipboard_pixels(&data_url).inspect_err(|e| {
@@ -579,7 +568,6 @@ fn check_text_size(contents: &str) -> ApiResult<()> {
 /// "Download", issue #111, or a plugin's data export). Returns false when the user cancelled the
 /// save dialog.
 #[tauri::command]
-#[specta::specta]
 pub async fn save_text(
     window: WebviewWindow,
     dialog: SaveDialog,
@@ -612,7 +600,6 @@ fn copyable_text(text: &str) -> Result<(), ApiError> {
 /// goes through the Tauri clipboard plugin instead. Fails with `messageTooLarge` above 10 MB and
 /// `io` when the clipboard does not take the text.
 #[tauri::command]
-#[specta::specta]
 pub async fn copy_text(app: tauri::AppHandle, text: String) -> ApiResult<()> {
     use tauri_plugin_clipboard_manager::ClipboardExt as _;
     copyable_text(&text)?;

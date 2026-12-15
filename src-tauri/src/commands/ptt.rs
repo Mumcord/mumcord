@@ -77,14 +77,12 @@ pub struct PttSession {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub async fn ptt_availability() -> ApiResult<PttAvailability> {
     Ok(ptt::availability().await)
 }
 
 /// Whether mouse buttons can be used for push-to-talk, and why not (FR-1.21, AC-1.37).
 #[tauri::command]
-#[specta::specta]
 pub async fn ptt_mouse_status() -> ApiResult<PttMouseStatus> {
     Ok(ptt::mouse_status())
 }
@@ -92,7 +90,6 @@ pub async fn ptt_mouse_status() -> ApiResult<PttMouseStatus> {
 /// Whether the compatibility mode switch applies and whether it is in effect right now; the
 /// stored setting only takes effect after `app_restart`.
 #[tauri::command]
-#[specta::specta]
 pub fn ptt_session() -> ApiResult<PttSession> {
     let env = ptt::SessionEnv::current();
     Ok(PttSession {
@@ -105,7 +102,6 @@ pub fn ptt_session() -> ApiResult<PttSession> {
 /// KDE only: opens System Settings → Legacy X11 App Support (`kcmshell6 kwinxwayland`, else
 /// `systemsettings kcm_kwinxwayland`). `invalidInput` outside KDE, `io` if neither started.
 #[tauri::command]
-#[specta::specta]
 pub fn ptt_open_kde_x11_settings() -> ApiResult<()> {
     #[cfg(target_os = "linux")]
     if crate::kde::kde() {
@@ -160,7 +156,6 @@ fn require_kde() -> ApiResult<()> {
 /// KDE only: whether KWin lets X11 apps see mouse buttons. `invalidInput` outside KDE, `io`
 /// if the KDE settings cannot be read.
 #[tauri::command]
-#[specta::specta]
 pub fn ptt_kde_x11_access(app: AppHandle) -> ApiResult<KdeX11Access> {
     #[cfg(target_os = "linux")]
     {
@@ -180,7 +175,6 @@ pub fn ptt_kde_x11_access(app: AppHandle) -> ApiResult<KdeX11Access> {
 /// `io` if the settings cannot be written, `internal` if KWin cannot be reached (the setting
 /// is written; it applies at the next login). A Mumcord restart is needed afterwards.
 #[tauri::command]
-#[specta::specta]
 pub async fn ptt_kde_x11_allow_mouse(app: AppHandle) -> ApiResult<KdeX11Access> {
     #[cfg(target_os = "linux")]
     {
@@ -202,7 +196,6 @@ pub async fn ptt_kde_x11_allow_mouse(app: AppHandle) -> ApiResult<KdeX11Access> 
 /// KDE only: puts back the settings from before `ptt_kde_x11_allow_mouse`. `invalidInput` if
 /// there is nothing to undo; other errors as for allowing.
 #[tauri::command]
-#[specta::specta]
 pub async fn ptt_kde_x11_undo(app: AppHandle) -> ApiResult<KdeX11Access> {
     #[cfg(target_os = "linux")]
     {
@@ -234,14 +227,12 @@ pub async fn ptt_kde_x11_undo(app: AppHandle) -> ApiResult<KdeX11Access> {
 /// Wayland while the mouse setting is off) or a cancelled capture; `shortcutNotConfirmed`
 /// when the desktop did not confirm the shortcut (dialog dismissed, no key, portal failure).
 #[tauri::command]
-#[specta::specta]
 pub async fn ptt_capture_key(app: AppHandle, key: String) -> ApiResult<String> {
     ptt::capture(&app, &key).await
 }
 
 /// Aborts a pending `ptt_capture_key`, which then fails with `invalidInput`.
 #[tauri::command]
-#[specta::specta]
 pub fn ptt_capture_cancel() -> ApiResult<()> {
     ptt::cancel_capture();
     Ok(())

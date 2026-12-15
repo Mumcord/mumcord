@@ -1512,7 +1512,6 @@ pub fn configure_ptt(app: &AppHandle, key: Option<String>) {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn settings_get(engine: State<'_, Engine>) -> ApiResult<Settings> {
     Ok(Settings::from_store(&engine.settings()?))
 }
@@ -1520,7 +1519,6 @@ pub fn settings_get(engine: State<'_, Engine>) -> ApiResult<Settings> {
 /// The values a fresh install starts with. Settings marks what differs from them as changed and
 /// "Reset section" goes back to them (#161).
 #[tauri::command]
-#[specta::specta]
 pub fn settings_default() -> Settings {
     Settings::from_store(&store::Settings::default())
 }
@@ -1532,14 +1530,12 @@ fn window_overlay_notice_due(settings: &store::Settings) -> bool {
 
 /// Whether the one-time notice about the removed window overlay still has to be shown.
 #[tauri::command]
-#[specta::specta]
 pub fn window_overlay_notice_pending(engine: State<'_, Engine>) -> ApiResult<bool> {
     Ok(window_overlay_notice_due(&engine.settings()?))
 }
 
 /// Marks the notice as shown so it never comes back.
 #[tauri::command]
-#[specta::specta]
 pub async fn window_overlay_notice_dismiss(engine: State<'_, Engine>) -> ApiResult<()> {
     let mut settings = engine.settings()?;
     settings.window_overlay_notice_shown = true;
@@ -1550,14 +1546,12 @@ pub async fn window_overlay_notice_dismiss(engine: State<'_, Engine>) -> ApiResu
 /// Whether the user still has to be told that their saved audio device was reset to the system
 /// default because it could not be matched to the new device list (issue #183).
 #[tauri::command]
-#[specta::specta]
 pub fn audio_device_notice_pending(engine: State<'_, Engine>) -> ApiResult<bool> {
     Ok(engine.settings()?.audio_device_notice)
 }
 
 /// Marks the audio device notice as shown so it never comes back.
 #[tauri::command]
-#[specta::specta]
 pub async fn audio_device_notice_dismiss(engine: State<'_, Engine>) -> ApiResult<()> {
     let mut settings = engine.settings()?;
     settings.audio_device_notice = false;
@@ -1567,7 +1561,6 @@ pub async fn audio_device_notice_dismiss(engine: State<'_, Engine>) -> ApiResult
 
 /// Replaces the whole record and applies changes immediately; returns the stored record.
 #[tauri::command]
-#[specta::specta]
 pub async fn settings_update(
     app: AppHandle,
     engine: State<'_, Engine>,

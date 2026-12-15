@@ -4,10 +4,6 @@
 # Every entry is a transitive dependency we cannot update without a fix upstream.
 
 [[IgnoredVulns]]
-id = "RUSTSEC-2024-0436"
-reason = "paste is unmaintained (no vulnerability); compile-time macro used by specta and tauri-specta (#131)"
-
-[[IgnoredVulns]]
 id = "RUSTSEC-2026-0192"
 reason = "ttf-parser is unmaintained (no vulnerability); used by ab_glyph to render the game overlay with bundled fonts (#131)"
 

@@ -37,7 +37,6 @@ fn internal(message: impl ToString) -> ApiError {
 
 /// Measures the caches off the UI thread.
 #[tauri::command]
-#[specta::specta]
 pub async fn cache_sizes(app: AppHandle) -> ApiResult<CacheSizes> {
     let locations = cache_dirs::locations(&app).map_err(internal)?;
     let sizes = tauri::async_runtime::spawn_blocking(move || cache::sizes(&locations))
@@ -53,7 +52,6 @@ pub async fn cache_sizes(app: AppHandle) -> ApiResult<CacheSizes> {
 /// Deletes the selected caches, and only caches (never history, settings, servers,
 /// certificates, friends or notes).
 #[tauri::command]
-#[specta::specta]
 pub async fn cache_clear(
     app: AppHandle,
     engine: State<'_, Engine>,

@@ -132,7 +132,6 @@ pub struct AudioInfo {
 /// Opens a link from a message in the system browser after the user clicked it. Only
 /// http(s) and mailto links open.
 #[tauri::command]
-#[specta::specta]
 pub fn open_link(url: String) -> ApiResult<()> {
     if !crate::browser::is_openable(&url) {
         return Err(ApiError::new(
@@ -147,7 +146,6 @@ pub fn open_link(url: String) -> ApiResult<()> {
 /// Preview of an http(s) link in a message; `null` when previews are switched off in the
 /// settings (then nothing is fetched) or there is nothing to show.
 #[tauri::command]
-#[specta::specta]
 pub async fn link_preview(
     engine: State<'_, Engine>,
     url: String,
@@ -178,7 +176,6 @@ pub enum MumbleLinkStats {
 /// Live figures for the card of a `mumble://` link. Only the engine contacts the network, the
 /// query never connects, and nothing is asked while the link-preview switch is off (issue #175).
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_link_stats(
     engine: State<'_, Engine>,
     url: String,
@@ -203,7 +200,6 @@ pub async fn mumble_link_stats(
 /// server bar shows the server, a running connection joins the channel and an unknown server is
 /// offered for saving. Only a click on the card gets here.
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_link_join(app: AppHandle, url: String) -> ApiResult<LinkOutcome> {
     let link = parse_link(&url)?;
     let engine = app.state::<Engine>();
@@ -222,7 +218,6 @@ pub async fn mumble_link_join(app: AppHandle, url: String) -> ApiResult<LinkOutc
 /// `null` when previews are switched off in the settings (then nothing is fetched) or the
 /// image cannot be shown (blocked address, too large, unsupported format).
 #[tauri::command]
-#[specta::specta]
 pub async fn inline_image(
     engine: State<'_, Engine>,
     url: String,
@@ -240,7 +235,6 @@ pub async fn inline_image(
 /// `null` when previews are switched off in the settings (then nothing is fetched) or the link
 /// is not a playable audio file (blocked address, too large, unsupported format).
 #[tauri::command]
-#[specta::specta]
 pub async fn audio_info(engine: State<'_, Engine>, url: String) -> ApiResult<Option<AudioInfo>> {
     Ok(engine.audio_info(&url).await.map(|i| AudioInfo {
         url: i.url,
@@ -253,7 +247,6 @@ pub async fn audio_info(engine: State<'_, Engine>, url: String) -> ApiResult<Opt
 /// engine after the user clicked play (issue #260); `null` when previews are switched off or
 /// the file cannot be played.
 #[tauri::command]
-#[specta::specta]
 pub async fn audio_file(engine: State<'_, Engine>, url: String) -> ApiResult<Option<String>> {
     Ok(engine.audio_file(&url).await.map(|f| f.data_url()))
 }
@@ -262,7 +255,6 @@ pub async fn audio_file(engine: State<'_, Engine>, url: String) -> ApiResult<Opt
 /// The engine fetches it again with the same checks as for playing. Returns false when the user
 /// cancelled the save dialog.
 #[tauri::command]
-#[specta::specta]
 pub async fn audio_save(
     window: WebviewWindow,
     engine: State<'_, Engine>,
@@ -284,7 +276,6 @@ pub async fn audio_save(
 /// Hides the preview card of `url` under a message for good (QA.42). Messages that were not
 /// stored (history saving off) keep nothing; the UI hides the card for the session.
 #[tauri::command]
-#[specta::specta]
 pub fn preview_dismiss(
     engine: State<'_, Engine>,
     message_id: String,
@@ -296,7 +287,6 @@ pub fn preview_dismiss(
 /// "Clear now": deletes all cached link previews, thumbnails and images. Returns the freed
 /// size in bytes (capped at 4 GB; the cache is far smaller).
 #[tauri::command]
-#[specta::specta]
 pub async fn preview_cache_clear(engine: State<'_, Engine>) -> ApiResult<u32> {
     let freed = engine.preview_cache_clear().await?;
     Ok(u32::try_from(freed).unwrap_or(u32::MAX))
@@ -384,7 +374,6 @@ pub struct EmojiUsage {
 
 /// The emoji the person used, most recently used first. Local only, never synced.
 #[tauri::command]
-#[specta::specta]
 pub fn emoji_usage(engine: State<'_, Engine>) -> ApiResult<Vec<EmojiUsage>> {
     Ok(engine
         .emoji_usage()?
@@ -400,7 +389,6 @@ pub fn emoji_usage(engine: State<'_, Engine>) -> ApiResult<Vec<EmojiUsage>> {
 
 /// Counts one use of an emoji (base form without skin tone) in text or as a reaction.
 #[tauri::command]
-#[specta::specta]
 pub fn emoji_use(engine: State<'_, Engine>, emoji: String, reaction: bool) -> ApiResult<()> {
     let kind = if reaction {
         mumcord_engine::store::EmojiUse::Reaction
@@ -412,27 +400,23 @@ pub fn emoji_use(engine: State<'_, Engine>, emoji: String, reaction: bool) -> Ap
 
 /// Links of the saved GIF favorites, most recently used first.
 #[tauri::command]
-#[specta::specta]
 pub fn gif_favorites(engine: State<'_, Engine>) -> ApiResult<Vec<String>> {
     Ok(engine.gif_favorites()?.into_iter().map(|f| f.url).collect())
 }
 
 /// Saves an http(s) image link as a favorite (at most 200; the least recently used go first).
 #[tauri::command]
-#[specta::specta]
 pub fn gif_favorite_add(engine: State<'_, Engine>, url: String) -> ApiResult<()> {
     Ok(engine.gif_favorite_add(&url)?)
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn gif_favorite_remove(engine: State<'_, Engine>, url: String) -> ApiResult<()> {
     Ok(engine.gif_favorite_remove(&url)?)
 }
 
 /// Moves a favorite to the front of the list after it was sent.
 #[tauri::command]
-#[specta::specta]
 pub fn gif_favorite_use(engine: State<'_, Engine>, url: String) -> ApiResult<()> {
     Ok(engine.gif_favorite_use(&url)?)
 }
@@ -440,7 +424,6 @@ pub fn gif_favorite_use(engine: State<'_, Engine>, url: String) -> ApiResult<()>
 /// URL of the loopback page that plays a YouTube or Twitch card inline (FR-2.41a); starts its
 /// server on first use. Every call needs a later `embed_player_close`.
 #[tauri::command]
-#[specta::specta]
 pub async fn embed_player_open(player: State<'_, PlayerServer>) -> ApiResult<String> {
     player
         .open_embed()
@@ -449,7 +432,6 @@ pub async fn embed_player_open(player: State<'_, PlayerServer>) -> ApiResult<Str
 
 /// The inline player of a chat card closed; the server stops once nothing plays.
 #[tauri::command]
-#[specta::specta]
 pub fn embed_player_close(player: State<'_, PlayerServer>) -> ApiResult<()> {
     player.close_embed();
     Ok(())

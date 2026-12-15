@@ -172,7 +172,6 @@ pub struct ReadAloudChanged {
 
 /// Queues one line; `false` when it is not read (off, silenced, unavailable, flood rules).
 #[tauri::command]
-#[specta::specta]
 pub fn read_aloud_say(engine: State<'_, Engine>, line: ReadAloudLine) -> bool {
     engine
         .read_aloud_say(reader::ReadAloudItem {
@@ -188,28 +187,24 @@ pub fn read_aloud_say(engine: State<'_, Engine>, line: ReadAloudLine) -> bool {
 
 /// "Skip": stops the line being spoken; the next one follows (FR-22.36).
 #[tauri::command]
-#[specta::specta]
 pub fn read_aloud_skip(engine: State<'_, Engine>) {
     engine.read_aloud_skip();
 }
 
 /// "Stop all" and the hotkey: stops speaking and empties the queue (FR-22.36).
 #[tauri::command]
-#[specta::specta]
 pub fn read_aloud_stop_all(engine: State<'_, Engine>) {
     engine.read_aloud_stop_all();
 }
 
 /// "Test": speaks the sample sentence with the current settings (FR-22.29).
 #[tauri::command]
-#[specta::specta]
 pub fn read_aloud_test(engine: State<'_, Engine>, line: String) {
     engine.read_aloud_test(&line);
 }
 
 /// Checks whether the system can speak and lists its voices (FR-22.48).
 #[tauri::command]
-#[specta::specta]
 pub async fn read_aloud_check(engine: State<'_, Engine>) -> ApiResult<ReadAloudCheck> {
     let (status, voices) = engine.read_aloud_check().await;
     let screen_reader = engine.read_aloud_screen_reader().await;
@@ -228,7 +223,6 @@ pub async fn read_aloud_check(engine: State<'_, Engine>) -> ApiResult<ReadAloudC
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn read_aloud_status(engine: State<'_, Engine>) -> ReadAloudStatus {
     engine.read_aloud_status().into()
 }

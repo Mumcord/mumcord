@@ -221,7 +221,6 @@ fn qr_codes(parts: &[String]) -> ApiResult<Vec<PhoneTransferQr>> {
 /// the dialog gets new codes after a change of the selection or after the expiry. Saved server
 /// passwords and channel access tokens are never part of it (FR-5.66).
 #[tauri::command]
-#[specta::specta]
 pub async fn phone_transfer_start(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -261,7 +260,6 @@ async fn build(payload: TransferPayload) -> ApiResult<Transfer> {
 
 /// Drops the transfer; the dialog calls it when it closes.
 #[tauri::command]
-#[specta::specta]
 pub fn phone_transfer_cancel(state: State<'_, PhoneTransferState>) {
     state.clear();
 }

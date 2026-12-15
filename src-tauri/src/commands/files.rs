@@ -470,7 +470,6 @@ pub(crate) fn reveal_file(path: &Path) -> ApiResult<()> {
 /// Why file sharing is unavailable on the server, or `null` when it works (FR-7.9). The
 /// paperclip button's disabled state and tooltip.
 #[tauri::command]
-#[specta::specta]
 pub fn files_availability(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -486,7 +485,6 @@ pub fn files_availability(
 /// dropped onto the window or picked with `files_pick` is accepted, once; any other path fails
 /// with `notFound`, so a script in the page cannot attach files the user never chose.
 #[tauri::command]
-#[specta::specta]
 pub fn files_chip_add(
     engine: State<'_, Engine>,
     dropped: State<'_, DroppedFiles>,
@@ -512,7 +510,6 @@ fn ensure_attachable(dropped: &DroppedFiles, path: &Path, now: Instant) -> ApiRe
 /// empty when the user cancelled. Each may then be added once with `files_chip_add`. Paths that
 /// are not valid UTF-8 are skipped: the UI could not hand them back unchanged.
 #[tauri::command]
-#[specta::specta]
 pub async fn files_pick(
     window: WebviewWindow,
     dropped: State<'_, DroppedFiles>,
@@ -528,7 +525,6 @@ pub async fn files_pick(
 
 /// Takes a chip out of the tray (and drops its zip).
 #[tauri::command]
-#[specta::specta]
 pub fn files_chip_remove(engine: State<'_, Engine>, chip_id: u32) {
     engine.files_chip_remove(chip_id.into());
 }
@@ -537,7 +533,6 @@ pub fn files_chip_remove(engine: State<'_, Engine>, chip_id: u32) {
 /// messages. A chip the server refused stays in the tray as failed. Errors: `invalidInput`
 /// above 10 chips, `permissionDenied` when file sharing is unavailable.
 #[tauri::command]
-#[specta::specta]
 pub async fn files_send(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -556,14 +551,12 @@ pub async fn files_send(
 
 /// Ends an own share ("Stop sharing", FR-7.16).
 #[tauri::command]
-#[specta::specta]
 pub fn files_stop(engine: State<'_, Engine>, share_id: String) {
     engine.files_stop(&share_id);
 }
 
 /// The current card of a share, or `null` when unknown.
 #[tauri::command]
-#[specta::specta]
 pub fn files_card(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -577,7 +570,6 @@ pub fn files_card(
 /// Starts the download of a card after the user confirmed it (FR-7.22); also used by Retry.
 /// Returns once the request is on its way; the card reports progress as `fileCardChanged`.
 #[tauri::command]
-#[specta::specta]
 pub fn files_download(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -590,14 +582,12 @@ pub fn files_download(
 
 /// Cancels a running download of the card.
 #[tauri::command]
-#[specta::specta]
 pub fn files_cancel(engine: State<'_, Engine>, server_id: ServerId, share_id: String) {
     engine.files_cancel(to_engine_server_id(server_id), &share_id);
 }
 
 /// The folder downloads are saved to: the setting, else `Mumcord` inside the system Downloads folder.
 #[tauri::command]
-#[specta::specta]
 pub fn files_save_folder(app: AppHandle, engine: State<'_, Engine>) -> ApiResult<String> {
     let downloads = downloads_dir(&app)?;
     Ok(path_text(&engine.files_save_folder(&downloads)))
@@ -608,7 +598,6 @@ pub fn files_save_folder(app: AppHandle, engine: State<'_, Engine>) -> ApiResult
 /// `settings_update` keeps the stored value, so a script in the page cannot point downloads at
 /// an autostart folder.
 #[tauri::command]
-#[specta::specta]
 pub async fn files_save_folder_choose(
     app: AppHandle,
     window: WebviewWindow,
@@ -630,7 +619,6 @@ pub async fn files_save_folder_choose(
 /// its mark-of-the-web, so the system still warns about it. Errors: `notFound` with "The file is
 /// no longer in {folder}" when it was moved or deleted.
 #[tauri::command]
-#[specta::specta]
 pub fn files_open(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -642,7 +630,6 @@ pub fn files_open(
 
 /// Shows a downloaded file in the system's file manager (FR-7.29). Same errors as `files_open`.
 #[tauri::command]
-#[specta::specta]
 pub fn files_open_folder(
     engine: State<'_, Engine>,
     server_id: ServerId,

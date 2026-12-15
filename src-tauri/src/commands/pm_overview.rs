@@ -64,7 +64,6 @@ impl From<PrivateConversationView> for PrivateConversation {
 
 /// The newest stored message of every private conversation on a connected server, newest first.
 #[tauri::command]
-#[specta::specta]
 pub fn private_conversations(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -78,14 +77,12 @@ pub fn private_conversations(
 
 /// Pin and mute state of every private conversation that has any.
 #[tauri::command]
-#[specta::specta]
 pub fn pm_conversation_prefs(engine: State<'_, Engine>) -> ApiResult<Vec<PmConversationPrefs>> {
     Ok(to_api_prefs(engine.pm_conversation_prefs()?))
 }
 
 /// Pins a private conversation to the top of the overview, or unpins it.
 #[tauri::command]
-#[specta::specta]
 pub fn pm_conversation_set_pinned(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -97,7 +94,6 @@ pub fn pm_conversation_set_pinned(
 
 /// Mutes a private conversation for `minutes`, or until turned back on (`null`).
 #[tauri::command]
-#[specta::specta]
 pub fn pm_conversation_mute(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -109,7 +105,6 @@ pub fn pm_conversation_mute(
 
 /// Turns notifications of a muted private conversation back on.
 #[tauri::command]
-#[specta::specta]
 pub fn pm_conversation_unmute(
     engine: State<'_, Engine>,
     server_id: ServerId,

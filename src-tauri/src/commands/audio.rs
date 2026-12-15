@@ -86,7 +86,6 @@ impl From<AudioDeviceList> for AudioDevices {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub async fn audio_devices(engine: State<'_, Engine>) -> ApiResult<AudioDevices> {
     Ok(engine.audio_devices().await?.into())
 }
@@ -94,7 +93,6 @@ pub async fn audio_devices(engine: State<'_, Engine>) -> ApiResult<AudioDevices>
 /// Highest bitrate in kbit/s the bitrate slider can reach (FR-2.64); `null` without a voice
 /// server. Follow `BitrateMaxChanged` afterwards.
 #[tauri::command]
-#[specta::specta]
 pub fn bitrate_max(engine: State<'_, Engine>) -> ApiResult<Option<u32>> {
     Ok(engine.bitrate_max().map(|b| b / 1000))
 }
@@ -174,7 +172,6 @@ pub struct SystemEchoReferenceChanged {
 /// afterwards, and ask again after changing echo cancellation, low-latency mode or the option
 /// itself.
 #[tauri::command]
-#[specta::specta]
 pub async fn system_echo_reference_status(
     engine: State<'_, Engine>,
 ) -> ApiResult<SystemEchoReferenceStatus> {
@@ -186,7 +183,6 @@ pub async fn system_echo_reference_status(
 /// confirmed Mumcord's explanation, and never later on connect (FR-20.16). Does nothing on other
 /// systems.
 #[tauri::command]
-#[specta::specta]
 pub fn system_echo_reference_request_permission() -> ApiResult<()> {
     mumcord_engine::echo_reference::request_permission();
     Ok(())
@@ -195,7 +191,6 @@ pub fn system_echo_reference_request_permission() -> ApiResult<()> {
 /// Opens the macOS System Settings page where the permission for "Also remove other apps'
 /// sound" is granted ("macOS has not allowed this yet."). Does nothing on other systems.
 #[tauri::command]
-#[specta::specta]
 pub fn system_echo_reference_open_permission_settings() -> ApiResult<()> {
     #[cfg(target_os = "macos")]
     crate::browser::open_url(mumcord_engine::echo_reference::PERMISSION_SETTINGS_URL).map_err(
@@ -226,7 +221,6 @@ impl From<MicTestDevices> for EngineMicTestDevices {
 /// Voice of a connected session pauses meanwhile. `devices` tests devices that are not saved
 /// yet, e.g. a microphone picked in the wizard rerun (#149).
 #[tauri::command]
-#[specta::specta]
 pub async fn mic_test_start(
     engine: State<'_, Engine>,
     devices: Option<MicTestDevices>,
@@ -236,7 +230,6 @@ pub async fn mic_test_start(
 
 /// Plays a short sound on the output device ("Test sound" in the output popover).
 #[tauri::command]
-#[specta::specta]
 pub fn audio_test_sound(engine: State<'_, Engine>) -> ApiResult<()> {
     engine.audio_test_sound();
     Ok(())
@@ -245,7 +238,6 @@ pub fn audio_test_sound(engine: State<'_, Engine>) -> ApiResult<()> {
 /// Plays the connect sound of `theme` ("Preview" next to the sound theme, #325), also before the
 /// theme is saved. Only audible while voice audio runs.
 #[tauri::command]
-#[specta::specta]
 pub fn audio_preview_sound_theme(
     engine: State<'_, Engine>,
     theme: super::settings::SoundTheme,
@@ -256,7 +248,6 @@ pub fn audio_preview_sound_theme(
 
 /// Ends the test wherever it is (recording or playback).
 #[tauri::command]
-#[specta::specta]
 pub fn mic_test_stop(engine: State<'_, Engine>) -> ApiResult<()> {
     engine.mic_test_stop();
     Ok(())

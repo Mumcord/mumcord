@@ -67,7 +67,6 @@ impl From<&MessageNotice> for NotificationActivated {
 
 /// Decides by window focus and the notification setting; shows the system notification itself.
 #[tauri::command]
-#[specta::specta]
 pub async fn notify_message(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -122,7 +121,6 @@ pub struct ActivityNotice {
 /// the notification setting decide between nothing, the in-app toast and a system notification.
 /// Which kinds notify at all is the UI's part (Settings → activity notifications).
 #[tauri::command]
-#[specta::specta]
 pub async fn notify_activity(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -158,7 +156,6 @@ pub async fn notify_activity(
 
 /// The user opened this chat: its system notification is outdated.
 #[tauri::command]
-#[specta::specta]
 pub async fn notification_dismiss(
     app: AppHandle,
     server_id: ServerId,

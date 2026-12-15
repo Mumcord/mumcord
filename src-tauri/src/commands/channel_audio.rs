@@ -94,7 +94,6 @@ impl From<EngineActive> for ActiveAudioProfile {
 
 /// The channels of a connected server that have an audio profile.
 #[tauri::command]
-#[specta::specta]
 pub fn channel_audio_profiles(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -109,7 +108,6 @@ pub fn channel_audio_profiles(
 /// Saves the audio profile of a channel, or removes it with `null` ("Remove profile"). Applies
 /// at once when the user is in that channel.
 #[tauri::command]
-#[specta::specta]
 pub fn channel_audio_profile_set(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -126,7 +124,6 @@ pub fn channel_audio_profile_set(
 /// The channel profile in effect now; `null` runs on the global settings. Follow
 /// `ActiveAudioProfileChanged` afterwards.
 #[tauri::command]
-#[specta::specta]
 pub fn active_audio_profile(engine: State<'_, Engine>) -> ApiResult<Option<ActiveAudioProfile>> {
     Ok(engine.active_audio_profile().map(Into::into))
 }

@@ -179,7 +179,6 @@ pub struct MediaPopoutChanged {
 /// the front (and switches it to `target`). `title` is the localised window title; `onTop`
 /// replaces the remembered always-on-top flag when given (picture-in-picture opens with `true`).
 #[tauri::command]
-#[specta::specta]
 pub async fn media_popout_open(
     app: AppHandle,
     popouts: State<'_, MediaPopouts>,
@@ -219,7 +218,6 @@ pub async fn media_popout_open(
 /// Closes the pop-out of `kind` ("Pop back in", Ctrl+W); the view docks once the window is gone
 /// and `mediaPopoutChanged` follows. Nothing happens when it is not open.
 #[tauri::command]
-#[specta::specta]
 pub fn media_popout_close(app: AppHandle, kind: MediaPopoutKind) -> ApiResult<()> {
     crate::aux_window::close(&app, kind.spec());
     Ok(())
@@ -228,7 +226,6 @@ pub fn media_popout_close(app: AppHandle, kind: MediaPopoutKind) -> ApiResult<()
 /// Turns always on top of the pop-out of `kind` on or off, applied at once when it is open and
 /// remembered for the next time.
 #[tauri::command]
-#[specta::specta]
 pub fn media_popout_set_on_top(
     app: AppHandle,
     popouts: State<'_, MediaPopouts>,
@@ -250,7 +247,6 @@ pub fn media_popout_set_on_top(
 
 /// Renames the open pop-out of `kind`, e.g. when the video or the channel changes.
 #[tauri::command]
-#[specta::specta]
 pub fn media_popout_set_title(
     app: AppHandle,
     kind: MediaPopoutKind,
@@ -267,7 +263,6 @@ pub fn media_popout_set_title(
 
 /// Which views are popped out right now, for a window that opens later.
 #[tauri::command]
-#[specta::specta]
 pub fn media_popout_state(popouts: State<'_, MediaPopouts>) -> ApiResult<MediaPopoutState> {
     Ok(popouts.lock().clone())
 }

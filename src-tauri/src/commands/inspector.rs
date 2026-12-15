@@ -253,7 +253,6 @@ pub fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
 /// The developer tools were unlocked (`true`) or hidden again (`false`). Hiding them stops any
 /// capture and closes the inspector window; capture itself starts with the window.
 #[tauri::command]
-#[specta::specta]
 pub fn packet_capture_set(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -271,7 +270,6 @@ pub fn packet_capture_set(
 /// Keeps capturing while the inspector window is closed (`true`), or stops doing so; turning
 /// it off with the window closed drops what was captured.
 #[tauri::command]
-#[specta::specta]
 pub fn packet_capture_background(
     engine: State<'_, Engine>,
     mode: State<'_, CaptureMode>,
@@ -285,7 +283,6 @@ pub fn packet_capture_background(
 /// Packets captured after the packet with id `after` (all kept packets with `null`), plus the
 /// counters.
 #[tauri::command]
-#[specta::specta]
 pub fn packet_capture_poll(
     engine: State<'_, Engine>,
     mode: State<'_, CaptureMode>,
@@ -300,7 +297,6 @@ pub fn packet_capture_poll(
 
 /// Drops the captured packets and resets the counters.
 #[tauri::command]
-#[specta::specta]
 pub fn packet_capture_clear(engine: State<'_, Engine>) -> ApiResult<()> {
     engine.clear_packet_capture();
     Ok(())
@@ -309,7 +305,6 @@ pub fn packet_capture_clear(engine: State<'_, Engine>) -> ApiResult<()> {
 /// Asks where to save an export the UI built from the captured packets (JSON or Markdown) and
 /// writes it there. Returns false when the user cancelled the save dialog.
 #[tauri::command]
-#[specta::specta]
 pub async fn packet_capture_export(
     window: WebviewWindow,
     dialog: SaveDialog,
@@ -367,7 +362,6 @@ pub struct SharedView(Mutex<Option<InspectorView>>);
 
 /// Opens the packet inspector window, or brings it to the front if it is already open.
 #[tauri::command]
-#[specta::specta]
 pub async fn packet_inspector_open(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -388,7 +382,6 @@ pub async fn packet_inspector_open(
 
 /// Closes the packet inspector window (Ctrl+W in that window).
 #[tauri::command]
-#[specta::specta]
 pub fn packet_inspector_close(app: AppHandle) -> ApiResult<()> {
     crate::aux_window::close(&app, &crate::aux_window::INSPECTOR);
     Ok(())
@@ -396,7 +389,6 @@ pub fn packet_inspector_close(app: AppHandle) -> ApiResult<()> {
 
 /// Called by the main window whenever its theme, language or known names change.
 #[tauri::command]
-#[specta::specta]
 pub fn packet_inspector_share(
     app: AppHandle,
     shared: State<'_, SharedView>,
@@ -416,7 +408,6 @@ pub fn packet_inspector_share(
 
 /// The view the main window shared last; `null` before it shared one.
 #[tauri::command]
-#[specta::specta]
 pub fn packet_inspector_view(shared: State<'_, SharedView>) -> ApiResult<Option<InspectorView>> {
     Ok(shared
         .0

@@ -139,7 +139,6 @@ fn library_image(id: String, path: &Path) -> CameraBackgroundImage {
 
 /// The background library with thumbnails.
 #[tauri::command]
-#[specta::specta]
 pub async fn camera_backgrounds(engine: State<'_, Engine>) -> ApiResult<CameraBackgroundLibrary> {
     let engine = engine.inner().clone();
     blocking(move || {
@@ -165,7 +164,6 @@ pub async fn camera_backgrounds(engine: State<'_, Engine>) -> ApiResult<CameraBa
 /// scaled, re-encoded copy without metadata is kept; `path` is not stored (FR-8.14). Error
 /// `invalidInput` → "This image can't be used. Use a PNG, JPEG or WebP file up to 10 MB."
 #[tauri::command]
-#[specta::specta]
 pub async fn camera_own_background_add(
     engine: State<'_, Engine>,
     path: String,
@@ -181,7 +179,6 @@ pub async fn camera_own_background_add(
 /// Deletes an own image. When it was the default background, the stored default becomes Blur
 /// (FR-8.15); the UI reloads the settings afterwards. Error `notFound` for an unknown id.
 #[tauri::command]
-#[specta::specta]
 pub fn camera_own_background_remove(engine: State<'_, Engine>, id: String) -> ApiResult<()> {
     Ok(engine.camera_own_background_remove(&id)?)
 }
@@ -302,7 +299,6 @@ fn watch_devices(
 /// Starts sending `cameraDevicesChanged` while the preview dialog or Settings → Camera is open.
 /// Every call needs a matching [`camera_devices_watch_stop`].
 #[tauri::command]
-#[specta::specta]
 pub fn camera_devices_watch_start(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -313,7 +309,6 @@ pub fn camera_devices_watch_start(
 
 /// Ends one [`camera_devices_watch_start`]; the watch stops when no caller is left.
 #[tauri::command]
-#[specta::specta]
 pub fn camera_devices_watch_stop(watch: State<'_, CameraDeviceWatch>) {
     watch.stop();
 }

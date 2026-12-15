@@ -26,7 +26,6 @@ pub struct UnreadChanged {
 /// Starts listening to the channel with its audio muted locally.
 /// Fails with `serverTooOld`, `permissionDenied` or `listenerLimitReached`.
 #[tauri::command]
-#[specta::specta]
 pub async fn channel_follow(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -38,7 +37,6 @@ pub async fn channel_follow(
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn channel_unfollow(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -74,7 +72,6 @@ impl From<EngineSummary> for FollowAllSummary {
 /// Follows every channel the user may listen to, except the own voice channel; stops at the
 /// server's listener limit. Fails with `serverTooOld`.
 #[tauri::command]
-#[specta::specta]
 pub async fn channel_follow_all(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -86,7 +83,6 @@ pub async fn channel_follow_all(
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn channel_unfollow_all(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<()> {
     Ok(engine.channel_unfollow_all(to_engine_server_id(server_id))?)
 }
@@ -95,7 +91,6 @@ pub fn channel_unfollow_all(engine: State<'_, Engine>, server_id: ServerId) -> A
 /// closed. Messages from the server itself that name no channel are placed there (spec 24
 /// FR-24.22).
 #[tauri::command]
-#[specta::specta]
 pub fn conversation_shown(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -107,7 +102,6 @@ pub fn conversation_shown(
 
 /// Resets the unread count of a conversation.
 #[tauri::command]
-#[specta::specta]
 pub fn conversation_mark_read(
     engine: State<'_, Engine>,
     server_id: ServerId,

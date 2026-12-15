@@ -89,7 +89,6 @@ pub struct UserStatsChanged {
 /// channel first, each person at most every 30 s) and emits `userStatsChanged`. An empty list
 /// stops the requests. Fails with `notConnected` if the server is not connected.
 #[tauri::command]
-#[specta::specta]
 pub fn user_stats_watch(
     engine: State<'_, Engine>,
     server_id: ServerId,

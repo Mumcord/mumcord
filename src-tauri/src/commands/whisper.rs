@@ -364,7 +364,6 @@ fn emit(app: &AppHandle, state: WhisperState) {
 
 /// The saved whisper targets and whether their keys work here.
 #[tauri::command]
-#[specta::specta]
 pub fn whisper_setup(engine: State<'_, Engine>) -> ApiResult<WhisperSetup> {
     let failed = FAILED_KEYS
         .lock()
@@ -376,7 +375,6 @@ pub fn whisper_setup(engine: State<'_, Engine>) -> ApiResult<WhisperSetup> {
 /// Replaces the saved targets (in the given order) and re-registers their keys. A key equal to
 /// the push-to-talk key or another target's key is `invalidInput`.
 #[tauri::command]
-#[specta::specta]
 pub async fn whisper_targets_save(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -395,7 +393,6 @@ pub async fn whisper_targets_save(
 /// if it is not a usable keyboard shortcut or is already the push-to-talk or another
 /// target's key.
 #[tauri::command]
-#[specta::specta]
 pub fn whisper_key_check(
     engine: State<'_, Engine>,
     target_id: String,
@@ -420,7 +417,6 @@ pub fn whisper_key_check(
 /// Starts whispering or shouting to a saved target from the UI; it lasts until
 /// [`whisper_stop`]. A refusal comes back as `denied` with the reason.
 #[tauri::command]
-#[specta::specta]
 pub fn whisper_start(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -431,7 +427,6 @@ pub fn whisper_start(
 
 /// Ends the own whisper or shout; talking goes back to the own channel.
 #[tauri::command]
-#[specta::specta]
 pub fn whisper_stop(app: AppHandle, engine: State<'_, Engine>) -> ApiResult<()> {
     stop(&app, &engine, None);
     Ok(())
