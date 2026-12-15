@@ -417,9 +417,23 @@ pub fn set_disk_logging(
     level: LogLevel,
     max_files: usize,
 ) -> anyhow::Result<()> {
-    let shared = GLOBAL
+    disk_logging(global()?, enabled, logs_dir, level, max_files)
+}
+
+/// The logging set up by [`init_early`].
+fn global() -> anyhow::Result<&'static Arc<Shared>> {
+    GLOBAL
         .get()
-        .ok_or_else(|| anyhow::anyhow!("logging not initialised"))?;
+        .ok_or_else(|| anyhow::anyhow!("logging not initialised"))
+}
+
+fn disk_logging(
+    shared: &Shared,
+    enabled: bool,
+    logs_dir: &Path,
+    level: LogLevel,
+    max_files: usize,
+) -> anyhow::Result<()> {
     if enabled {
         if matches!(&*lock(&shared.sink), Sink::Pending(_) | Sink::Off) {
             std::fs::create_dir_all(logs_dir)?;
@@ -430,7 +444,7 @@ pub fn set_disk_logging(
         sink.flush();
         *sink = Sink::Off;
     }
-    set_log_level(level)
+    reload_level(shared, level)
 }
 
 fn attach(shared: &Shared, logs_dir: &Path, max_files: usize) -> anyhow::Result<()> {
@@ -477,9 +491,10 @@ pub fn flush_log() {
 
 /// Changes the log level at runtime (settings `logLevel`).
 pub fn set_log_level(level: LogLevel) -> anyhow::Result<()> {
-    let shared = GLOBAL
-        .get()
-        .ok_or_else(|| anyhow::anyhow!("logging not initialised"))?;
+    reload_level(global()?, level)
+}
+
+fn reload_level(shared: &Shared, level: LogLevel) -> anyhow::Result<()> {
     shared.level.reload(level.filter())?;
     Ok(())
 }
