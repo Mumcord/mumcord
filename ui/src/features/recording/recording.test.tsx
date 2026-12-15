@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockApi, setApi, type MockApi } from "../../api";
 import "../../i18n";
 import { toggleRecording } from "./recordingActions";
-import { formatBytes, formatElapsed, sizePerHourMb } from "./recordingFormat";
-import { RecordingHost, RecordingStrip } from "./RecordingParts";
+import { failureText, formatBytes, formatElapsed, sizePerHourMb } from "./recordingFormat";
+import { RecordButton, RecordingHost, RecordingStrip } from "./RecordingParts";
 import { getRecording, resetRecordingStore, setPrompt } from "./recordingStore";
 
 let api: MockApi;
@@ -188,5 +188,234 @@ describe("while and after recording", () => {
     });
     expect(screen.getByText("Files saved: 3, one per person.")).toBeTruthy();
     expect(screen.queryByText(/WAV files are split/)).toBeNull();
+  });
+});
+
+const SAVED = {
+  end: { kind: "stopped" as const },
+  folderName: "Home",
+  channel: "Lobby",
+  durationMs: 60_000,
+  bytes: 1_048_576,
+  files: 1,
+  perPerson: false,
+  lostAudio: false,
+};
+
+describe("recording messages", () => {
+  it("explains each way a recording ended early", () => {
+    render(<RecordingHost />);
+    act(() => {
+      setPrompt({
+        kind: "saved",
+        saved: {
+          ...SAVED,
+          end: { kind: "writeError", reason: "disk gone" },
+          files: 2,
+          lostAudio: true,
+        },
+      });
+    });
+    expect(screen.getByText(/disk gone/)).toBeTruthy();
+    expect(screen.getByText(/WAV files are split|2/)).toBeTruthy();
+    expect(screen.getByText(/drive is too slow/)).toBeTruthy();
+    act(() => {
+      setPrompt({ kind: "saved", saved: { ...SAVED, end: { kind: "serverRefused" } } });
+    });
+    expect(screen.getByText(/does not allow recording/)).toBeTruthy();
+  });
+
+  it("tells about a recording repaired after a crash and can be dismissed", () => {
+    render(<RecordingHost />);
+    act(() => {
+      setPrompt({ kind: "repaired", repaired: { started: "2026-12-03 14:05" } });
+    });
+    expect(screen.getByText(/2026-12-03 14:05/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("shows why a start failed, without an Open folder button", () => {
+    render(<RecordingHost />);
+    act(() => {
+      setPrompt({ kind: "failed", failure: { kind: "lowSpace" } });
+    });
+    expect(screen.getByRole("status")).toHaveTextContent(/space/i);
+    expect(screen.queryByRole("button", { name: "Open folder" })).toBeNull();
+  });
+
+  it("goes away after 15 seconds unless the keyboard focus is on it", () => {
+    vi.useFakeTimers();
+    try {
+      render(<RecordingHost />);
+      act(() => {
+        setPrompt({ kind: "saved", saved: SAVED });
+      });
+      const button = screen.getByRole("button", { name: "Open folder" });
+      button.focus();
+      act(() => {
+        vi.advanceTimersByTime(15_000);
+      });
+      expect(screen.getByRole("status")).toBeTruthy();
+      button.blur();
+      act(() => {
+        vi.advanceTimersByTime(15_000);
+      });
+      expect(screen.queryByRole("status")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a finished recording from the engine shows the saved message", async () => {
+    render(<RecordingHost />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    act(() => {
+      api.mock.emit("recordingSaved", { ...SAVED, channel: "Quiet room" });
+    });
+    expect(screen.getByText(/Quiet room/)).toBeTruthy();
+  });
+
+  it("a recording repaired at startup is announced once", async () => {
+    vi.spyOn(api, "recordingRepair").mockResolvedValue([{ started: "2026-01-02 03:04" }]);
+    render(<RecordingHost />);
+    await screen.findByText(/2026-01-02 03:04/);
+  });
+
+  it("logs and carries on when repairing fails", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    vi.spyOn(api, "recordingRepair").mockRejectedValue(new Error("boom"));
+    render(<RecordingHost />);
+    await waitFor(() => {
+      expect(warn).toHaveBeenCalled();
+    });
+    warn.mockRestore();
+  });
+});
+
+describe("recording dialog folder", () => {
+  async function openDialog() {
+    const settings = await api.settingsGet();
+    await api.settingsUpdate({ ...settings, recordingNoticeConfirmed: true });
+    render(<RecordingHost />);
+    await act(() => toggleRecording("button"));
+    await screen.findByRole("dialog", { name: "Record this call" });
+  }
+
+  it("shows the chosen folder after Browse", async () => {
+    vi.spyOn(api, "recordingFolderChoose").mockResolvedValue("/home/me/calls");
+    await openDialog();
+    fireEvent.click(screen.getByRole("button", { name: "Browse…" }));
+    await waitFor(() => {
+      expect(screen.getByRole("textbox", { name: "Folder" })).toHaveValue("/home/me/calls");
+    });
+  });
+
+  it("keeps the folder when the chooser is cancelled", async () => {
+    await openDialog();
+    await waitFor(() => {
+      expect(screen.getByRole("textbox", { name: "Folder" })).toHaveValue(
+        "~/Music/Mumcord recordings",
+      );
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Browse…" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.getByRole("textbox", { name: "Folder" })).toHaveValue(
+      "~/Music/Mumcord recordings",
+    );
+  });
+
+  it("offers the default folder when the chosen one fails, and starts with another format", async () => {
+    vi.spyOn(api, "recordingStart").mockResolvedValueOnce({
+      Err: { kind: "folder", reason: "read-only" },
+    });
+    const reset = vi.spyOn(api, "recordingFolderReset").mockResolvedValue("/default");
+    await openDialog();
+    fireEvent.click(screen.getByRole("button", { name: "Start recording" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("read-only");
+    fireEvent.click(screen.getByRole("button", { name: /default/i }));
+    await waitFor(() => {
+      expect(reset).toHaveBeenCalled();
+      expect(screen.queryByRole("alert")).toBeNull();
+    });
+    expect(screen.getByRole("textbox", { name: "Folder" })).toHaveValue("/default");
+  });
+
+  it("shows other refusals as a plain alert and keeps the dialog open", async () => {
+    vi.spyOn(api, "recordingStart").mockResolvedValueOnce({ Err: { kind: "notInVoice" } });
+    await openDialog();
+    fireEvent.click(screen.getByRole("button", { name: "Start recording" }));
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Record this call" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("RecordButton", () => {
+  it("starts the consent flow from the button when in voice", async () => {
+    render(
+      <>
+        <RecordButton inVoice forbidden={false} />
+        <RecordingHost />
+      </>,
+    );
+    const button = screen.getByRole("button", { name: "Start recording" });
+    fireEvent.click(button);
+    await screen.findByRole("dialog");
+  });
+
+  it("is disabled with the reason when not in voice or not allowed", () => {
+    const { rerender } = render(<RecordButton inVoice={false} forbidden={false} />);
+    expect(screen.getByRole("button")).toBeDisabled();
+    expect(screen.getByRole("button").getAttribute("aria-label")).toMatch(/Start recording – /);
+    rerender(<RecordButton inVoice forbidden />);
+    expect(screen.getByRole("button")).toBeDisabled();
+    expect(screen.getByRole("button").getAttribute("data-tooltip")).toBe(
+      "This server does not allow recording.",
+    );
+  });
+
+  it("names the hotkey when one is set", async () => {
+    const settings = await api.settingsGet();
+    await api.settingsUpdate({
+      ...settings,
+      hotkeys: [{ key: "F9", action: { kind: "toggleRecording" } }],
+    });
+    render(<RecordButton inVoice forbidden={false} />);
+    await waitFor(() => {
+      expect(screen.getByRole("button").getAttribute("aria-label")).toContain("F9");
+    });
+  });
+
+  it("is hidden while recording", () => {
+    render(<RecordButton inVoice forbidden={false} />);
+    act(() => {
+      api.mock.emit("recordingChanged", {
+        status: {
+          elapsedMs: 0,
+          bytes: 0,
+          slowDisk: false,
+          reconnecting: false,
+          tooManyPeople: false,
+        },
+      });
+    });
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+});
+
+describe("failureText", () => {
+  it("has a sentence for every refusal", () => {
+    const t = ((key: string, o?: { reason?: string }) => `${key}${o?.reason ?? ""}`) as never;
+    expect(failureText(t, { kind: "notAllowed" })).toBe("notAllowed");
+    expect(failureText(t, { kind: "folder", reason: "x" })).toBe("folderErrorx");
+    expect(failureText(t, { kind: "notInVoice" })).toBe("notInVoice");
+    expect(failureText(t, { kind: "alreadyRecording" })).toBe("alreadyRecording");
   });
 });
