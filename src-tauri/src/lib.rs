@@ -971,13 +971,23 @@ fn resource_dir(app: &AppHandle) -> Option<std::path::PathBuf> {
 /// resource folder. An unpackaged debug build (what the end-to-end tests launch) has no bundle,
 /// so `MUMCORD_CAMERA_BACKGROUNDS` names that folder of `{id}.webp` files directly.
 fn camera_backgrounds_dir(app: &AppHandle) -> Option<std::path::PathBuf> {
-    if let Some(dir) = resource_dir(app) {
+    camera_backgrounds_in(resource_dir(app), || {
+        std::env::var_os("MUMCORD_CAMERA_BACKGROUNDS")
+    })
+}
+
+/// The bundled folder inside `resource` when it exists, else the folder `named` returns.
+fn camera_backgrounds_in(
+    resource: Option<std::path::PathBuf>,
+    named: impl FnOnce() -> Option<std::ffi::OsString>,
+) -> Option<std::path::PathBuf> {
+    if let Some(dir) = resource {
         let bundled = dir.join("camera-backgrounds");
         if bundled.is_dir() {
             return Some(bundled);
         }
     }
-    let path = std::path::PathBuf::from(std::env::var_os("MUMCORD_CAMERA_BACKGROUNDS")?);
+    let path = std::path::PathBuf::from(named()?);
     path.is_dir().then_some(path)
 }
 
@@ -985,25 +995,47 @@ fn camera_backgrounds_dir(app: &AppHandle) -> Option<std::path::PathBuf> {
 fn set_crash_context(app: &AppHandle) {
     // AppImage and Flatpak exist only on Linux.
     let appimage = cfg!(target_os = "linux") && linux_appimage();
-    let install = if portable::is_active() {
+    let install = install_label(portable::is_active(), appimage, || {
+        cfg!(target_os = "linux") && std::path::Path::new("/.flatpak-info").exists()
+    });
+    mumcord_engine::crash::set_context("install", install);
+    if let Ok(monitors) = app.available_monitors() {
+        let screens = screens_label(
+            monitors
+                .iter()
+                .map(|m| (m.size().width, m.size().height, m.scale_factor())),
+        );
+        mumcord_engine::crash::set_context("screens", screens);
+    }
+}
+
+/// How Mumcord was installed, as the crash report names it; a portable copy wins.
+fn install_label(portable: bool, appimage: bool, flatpak: impl FnOnce() -> bool) -> &'static str {
+    if portable {
         "portable"
     } else if appimage {
         "AppImage"
-    } else if cfg!(target_os = "linux") && std::path::Path::new("/.flatpak-info").exists() {
+    } else if flatpak() {
         "Flatpak"
     } else {
         "installed package or build"
-    };
-    mumcord_engine::crash::set_context("install", install);
-    if let Ok(monitors) = app.available_monitors() {
-        let screens: Vec<String> = monitors
-            .iter()
-            .map(|m| {
-                let size = m.size();
-                format!("{}x{} @{}x", size.width, size.height, m.scale_factor())
-            })
-            .collect();
-        mumcord_engine::crash::set_context("screens", screens.join(", "));
+    }
+}
+
+/// The screens as `width`x`height` @`scale`x, for the crash report.
+fn screens_label(screens: impl Iterator<Item = (u32, u32, f64)>) -> String {
+    screens
+        .map(|(width, height, scale)| format!("{width}x{height} @{scale}x"))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// The version the diagnostic info shows; a portable copy says so.
+fn diag_version(portable: bool) -> String {
+    if portable {
+        format!("{} (portable)", version::DISPLAY)
+    } else {
+        version::DISPLAY.to_owned()
     }
 }
 
@@ -1046,11 +1078,7 @@ fn start_engine(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     engine.telemetry_start(version::PACKAGE);
 
     let info_engine = engine.clone();
-    let diag_version = if portable::is_active() {
-        format!("{} (portable)", version::DISPLAY)
-    } else {
-        version::DISPLAY.to_owned()
-    };
+    let diag_version = diag_version(portable::is_active());
     diag::set_info_provider(move || info_engine.diagnostic_info(&diag_version));
 
     let controls = engine.dsp_controls();
@@ -2337,6 +2365,120 @@ mod tests {
         assert_eq!(
             *seen.lock().expect("events"),
             [json!({ "serverId": 2, "party": null })]
+        );
+    }
+
+    #[test]
+    fn recordings_and_file_transfers_reach_the_ui() {
+        let saved = emitted::<commands::recording::RecordingSaved>(
+            0,
+            EngineEvent::RecordingSaved(Box::new(mumcord_engine::recording::RecordingSaved {
+                end: mumcord_engine::recording::RecordingEnd::Stopped,
+                file: "/rec/talk.ogg".into(),
+                mode: mumcord_engine::recording::RecordingMode::Mixed,
+                files: 1,
+                channel: "Lobby".into(),
+                duration_ms: 1500,
+                bytes: 2048,
+                lost_audio: false,
+            })),
+        );
+        assert_eq!(saved["channel"], "Lobby");
+        assert_eq!(saved["files"], 1);
+
+        let chip = emitted::<commands::files::FileChipChanged>(
+            0,
+            EngineEvent::FileChipChanged(mumcord_engine::files::sender::ChipView {
+                id: 7,
+                name: "notes.txt".into(),
+                size: Some(12),
+                state: mumcord_engine::files::sender::ChipState::Ready,
+            }),
+        );
+        assert_eq!(chip["chip"]["id"], 7);
+        assert_eq!(chip["chip"]["name"], "notes.txt");
+
+        let card = emitted::<commands::files::FileCardChanged>(
+            4,
+            EngineEvent::FileCardChanged(Box::new(mumcord_engine::files::card::FileCardView {
+                share_id: "s1".into(),
+                name: "notes.txt".into(),
+                size: 12,
+                mime: "text/plain".into(),
+                sha256: "ab".into(),
+                expires: 0,
+                sender_name: "Alice".into(),
+                own: false,
+                risky: false,
+                state: mumcord_engine::files::card::CardState::Available,
+                download_block: None,
+                share: None,
+            })),
+        );
+        assert_eq!(card["serverId"], 4);
+        assert_eq!(card["card"]["shareId"], "s1");
+
+        use mumcord_engine::screen_share as share;
+        let encoder = emitted::<commands::screen_share::ScreenEncoderStatusChanged>(
+            0,
+            EngineEvent::ScreenEncoderStatusChanged(share::EncoderStatus {
+                checking: true,
+                av1_hardware: None,
+                vp9_hardware: None,
+                av1_software_limit: None,
+                active: share::ActiveEncoder {
+                    codec: share::wire::Codec::Vp9,
+                    gpu: None,
+                },
+                av1_skipped: None,
+                software_warning: false,
+            }),
+        );
+        assert_eq!(encoder["status"]["checking"], true);
+    }
+
+    #[test]
+    fn crash_reports_name_the_install_and_the_screens() {
+        assert_eq!(install_label(true, true, || true), "portable");
+        assert_eq!(install_label(false, true, || true), "AppImage");
+        assert_eq!(install_label(false, false, || true), "Flatpak");
+        assert_eq!(
+            install_label(false, false, || false),
+            "installed package or build"
+        );
+        assert_eq!(
+            screens_label([(1920, 1080, 1.0), (2560, 1440, 1.5)].into_iter()),
+            "1920x1080 @1x, 2560x1440 @1.5x"
+        );
+        assert_eq!(screens_label(std::iter::empty()), "");
+        assert_eq!(diag_version(false), version::DISPLAY);
+        assert_eq!(
+            diag_version(true),
+            format!("{} (portable)", version::DISPLAY)
+        );
+    }
+
+    #[test]
+    fn camera_backgrounds_come_from_the_bundle_or_the_named_folder() {
+        let resource = tempfile::tempdir().expect("temp dir");
+        let named = tempfile::tempdir().expect("temp dir");
+        let named_os = || Some(named.path().as_os_str().to_owned());
+        // A resource folder without the backgrounds falls back to the named folder.
+        assert_eq!(
+            camera_backgrounds_in(Some(resource.path().to_owned()), named_os),
+            Some(named.path().to_owned())
+        );
+        let bundled = resource.path().join("camera-backgrounds");
+        std::fs::create_dir(&bundled).expect("bundled folder");
+        assert_eq!(
+            camera_backgrounds_in(Some(resource.path().to_owned()), named_os),
+            Some(bundled)
+        );
+        assert_eq!(camera_backgrounds_in(None, || None), None);
+        let missing = named.path().join("missing");
+        assert_eq!(
+            camera_backgrounds_in(None, || Some(missing.into_os_string())),
+            None
         );
     }
 
