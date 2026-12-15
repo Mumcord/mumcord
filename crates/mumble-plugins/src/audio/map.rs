@@ -58,14 +58,11 @@ impl Mapping {
     }
 
     /// Maps an exchange file Mumcord created; refuses a file of another size.
-    pub(crate) fn open(path: &Path) -> io::Result<Self> {
-        // Inside the helper's sandbox the file can only be opened through the folder the
-        // helper kept open before it was restricted.
-        let file = crate::sandbox::open_exchange_file(path)?;
+    pub(crate) fn open(file: &File) -> io::Result<Self> {
         if file.metadata()?.len() != LEN as u64 {
             return Err(io::Error::from(io::ErrorKind::InvalidData));
         }
-        Self::map(&file)
+        Self::map(file)
     }
 
     pub(crate) fn layout(&self) -> &Layout {

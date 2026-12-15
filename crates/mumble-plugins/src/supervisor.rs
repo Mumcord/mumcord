@@ -28,7 +28,7 @@ use crate::protocol::{
     WireVersion, read_frame, write_frame,
 };
 use crate::sandbox::{SandboxLimits, SandboxRequest};
-use crate::spawn::{ChannelCloser, HelperChild, Stream, helper_env, spawn_helper};
+use crate::spawn::{ChannelCloser, FilePass, HelperChild, Stream, helper_env, spawn_helper};
 
 /// Longest plugin name and author shown (FR-19.22), in characters.
 pub const MAX_NAME_CHARS: usize = 100;
@@ -227,6 +227,8 @@ struct Shared {
     outgoing: SyncSender<HostMessage>,
     child: Mutex<HelperChild>,
     closer: ChannelCloser,
+    /// Hands the helper the audio exchange file open (#981).
+    files: FilePass,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -404,6 +406,13 @@ impl Shared {
                     expects: call.result_kind(),
                     reply,
                 });
+                // Handed over before the call is queued, so it is waiting when the helper
+                // reads the call. Without it the helper answers with no audio.
+                if let PluginCall::StartAudio { path } = &call
+                    && let Err(error) = self.files.send(path)
+                {
+                    tracing::warn!(plugin_id = self.plugin_id, %error, "could not hand the shared audio file to a Mumble plugin helper");
+                }
                 self.queue(HostMessage::Call { seq, call }).map_err(|_| ())
             }
         };
@@ -695,6 +704,7 @@ impl PluginProcess {
             outgoing,
             child: Mutex::new(child),
             closer,
+            files: channel.files,
         });
         let start = HostMessage::Start {
             protocol: PROTOCOL_VERSION,

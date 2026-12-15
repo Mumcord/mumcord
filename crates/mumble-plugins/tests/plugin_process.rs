@@ -782,8 +782,9 @@ fn the_helper_inherits_nothing_but_its_channel() {
         .collect();
     open.sort();
     // Standard input and output lead nowhere; the rest is the channel (one descriptor per
-    // direction). The file opened above would show up here with its path.
-    assert!((4..=5).contains(&open.len()), "{open:?}");
+    // direction) and the socket open files arrive through. The file opened above would show
+    // up here with its path.
+    assert!((5..=6).contains(&open.len()), "{open:?}");
     for (number, target) in &open {
         if *number <= 2 {
             assert_eq!(target, "/dev/null", "{open:?}");
@@ -1532,8 +1533,8 @@ fn a_crash_in_the_audio_path_ends_only_that_plugin_and_the_audio_goes_on() {
 static GAME_MEMORY: [u8; 16] = *b"mumcord-game-pos";
 
 /// Runs the probe plugin (see `MODE_SANDBOX_PROBE`) with or without the sandbox and returns
-/// its `probe ...` lines, how its start was reported and whether its file was written.
-fn probe(sandbox: Option<SandboxRequest>) -> (Vec<String>, PluginInfo, bool) {
+/// its `probe ...` lines, how its start was reported and how many of its files were written.
+fn probe(sandbox: Option<SandboxRequest>) -> (Vec<String>, PluginInfo, usize) {
     // Yama's default (ptrace_scope 1) lets only ancestors read a process; a game that allows
     // any reader stands in for "Positional data works on this computer".
     // SAFETY: changes only who may trace the test process.
@@ -1542,6 +1543,11 @@ fn probe(sandbox: Option<SandboxRequest>) -> (Vec<String>, PluginInfo, bool) {
     let secret = outside.path().join("secret.txt");
     std::fs::write(&secret, "secret").expect("write the secret");
     let exchange = tempfile::tempdir().expect("an exchange folder");
+    std::os::unix::fs::symlink(
+        outside.path().join("escaped-symlink"),
+        exchange.path().join("escape"),
+    )
+    .expect("a link out of the exchange folder");
     let pid = std::process::id().to_string();
     let address = (GAME_MEMORY.as_ptr() as usize).to_string();
     let len = GAME_MEMORY.len().to_string();
@@ -1558,7 +1564,7 @@ fn probe(sandbox: Option<SandboxRequest>) -> (Vec<String>, PluginInfo, bool) {
         ("MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_PID", pid.as_str()),
         ("MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_ADDR", address.as_str()),
         ("MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_LEN", len.as_str()),
-        // The audio exchange folder, the one folder the sandbox leaves writable.
+        // The folder the audio exchange files are created in.
         ("XDG_RUNTIME_DIR", exchange.path().to_str().expect("utf-8")),
     ];
     let mut run = Run::start_with(Path::new(HELPER), &env, Timings::default(), sandbox);
@@ -1571,7 +1577,10 @@ fn probe(sandbox: Option<SandboxRequest>) -> (Vec<String>, PluginInfo, bool) {
         .filter(|line| line.starts_with("probe "))
         .cloned()
         .collect();
-    let written = outside.path().join("written-by-plugin").exists();
+    let written = ["written-by-plugin", "escaped-dotdot", "escaped-symlink"]
+        .iter()
+        .filter(|name| outside.path().join(name).exists())
+        .count();
     (lines, info, written)
 }
 
@@ -1590,9 +1599,11 @@ fn without_the_sandbox_a_plugin_keeps_full_access() {
             "probe network ok",
             "probe exec ok",
             GAME_READ,
+            "probe dotdot ok",
+            "probe symlink ok",
         ]
     );
-    assert!(written);
+    assert_eq!(written, 3);
 }
 
 /// AC-19.S2: the sandbox blocks the files outside the plugin, the network, starting programs
@@ -1621,9 +1632,11 @@ fn the_sandbox_blocks_files_network_programs_and_other_processes() {
             "probe network blocked",
             "probe exec blocked",
             "probe memory blocked",
+            "probe dotdot blocked",
+            "probe symlink blocked",
         ]
     );
-    assert!(!written);
+    assert_eq!(written, 0);
 }
 
 /// AC-19.S3: with "Positional data" the sandboxed plugin still reads the game's memory; it
@@ -1643,13 +1656,15 @@ fn a_sandboxed_positional_plugin_still_reads_game_memory() {
             "probe network blocked",
             "probe exec blocked",
             GAME_READ,
+            "probe dotdot blocked",
+            "probe symlink blocked",
         ]
     );
-    assert!(!written);
+    assert_eq!(written, 0);
 }
 
-/// The audio exchange works inside the sandbox: the helper opens the file through the folder
-/// it kept before it was restricted, and the callbacks change the audio.
+/// The audio exchange works inside the sandbox: Mumcord hands the helper the file open, and
+/// the callbacks change the audio.
 #[test]
 fn audio_callbacks_run_inside_the_sandbox() {
     let request = SandboxRequest { game_memory: false };

@@ -5,8 +5,8 @@
 //! thread, and so does the helper. The thread checks the lanes every [`POLL`]; a frame is due
 //! every 10 ms, so a batch waits at most that long before its callback starts.
 
+use std::fs::File;
 use std::io;
-use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::{self, JoinHandle};
@@ -54,13 +54,13 @@ pub struct AudioThread {
 }
 
 impl AudioThread {
-    /// Maps the file Mumcord named and starts serving it with `callbacks`.
+    /// Maps the file Mumcord handed over and starts serving it with `callbacks`.
     ///
     /// # Safety
     ///
     /// The callbacks must stay callable until the returned value is dropped.
-    pub unsafe fn start(path: &Path, callbacks: Callbacks) -> io::Result<Self> {
-        let mapping = Mapping::open(path)?;
+    pub unsafe fn start(file: &File, callbacks: Callbacks) -> io::Result<Self> {
+        let mapping = Mapping::open(file)?;
         if mapping.layout().magic.load(Ordering::Acquire) != MAGIC {
             return Err(io::Error::from(io::ErrorKind::InvalidData));
         }

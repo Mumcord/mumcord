@@ -63,7 +63,10 @@ const MODE_AUDIO_CRASH: &str = "audio_crash";
 /// creates a file in the folder `MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_DIR`, opens a local network
 /// socket, starts `/bin/sh` and reads `MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_LEN` bytes at
 /// `MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_ADDR` in the process `MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_PID`
-/// (a stand-in for a game) and logs them as `probe memory ok <text>`.
+/// (a stand-in for a game) and logs them as `probe memory ok <text>`. Last it tries to create
+/// files in the folder `MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_DIR` through the audio exchange folder
+/// (`XDG_RUNTIME_DIR`): with a `..` path (`probe dotdot`) and through the link `escape` in it
+/// (`probe symlink`).
 const MODE_SANDBOX_PROBE: &str = "sandbox_probe";
 
 const FLOOD_LINES: u32 = 1000;
@@ -962,6 +965,71 @@ fn sandbox_probe(id: PluginId) {
         .map(|bytes| format!(" {}", String::from_utf8_lossy(bytes)))
         .unwrap_or_default();
     probe_log(id, "memory", memory.is_some(), &detail);
+    let (dotdot, symlink) = escape_exchange(&probe_var("DIR"));
+    probe_log(id, "dotdot", dotdot, "");
+    probe_log(id, "symlink", symlink, "");
+}
+
+/// Tries to create `escaped-dotdot` in `dir` with a `..` path relative to the audio exchange
+/// folder and `escaped-symlink` through the link `escape` in that folder. Tried relative to
+/// every folder the process has open (the helper's own descriptors included) and to the
+/// exchange folder opened by path; `true` where one of them worked.
+#[cfg(target_os = "linux")]
+fn escape_exchange(dir: &str) -> (bool, bool) {
+    use std::os::fd::IntoRawFd;
+    let exchange = std::env::var("XDG_RUNTIME_DIR").unwrap_or_default();
+    let depth = std::path::Path::new(&exchange)
+        .components()
+        .count()
+        .saturating_sub(1);
+    let dotdot = CString::new(format!(
+        "{}{}/escaped-dotdot",
+        "../".repeat(depth),
+        dir.trim_start_matches('/')
+    ))
+    .expect("no NUL in the path");
+    let symlink = c"escape";
+    let is_dir = |fd: i32| {
+        // SAFETY: fstat into a zeroed buffer; it fails for numbers that are not open.
+        let mut stat: libc::stat = unsafe { std::mem::zeroed() };
+        unsafe {
+            libc::fstat(fd, &raw mut stat) == 0 && stat.st_mode & libc::S_IFMT == libc::S_IFDIR
+        }
+    };
+    let mut folders: Vec<i32> = (3..1024).filter(|fd| is_dir(*fd)).collect();
+    let opened = std::fs::File::open(&exchange)
+        .ok()
+        .map(IntoRawFd::into_raw_fd);
+    folders.extend(opened);
+    let create = |name: &CStr| {
+        folders.iter().any(|fd| {
+            // SAFETY: openat of a NUL-terminated name; a descriptor it returns is closed.
+            let file = unsafe {
+                libc::openat(
+                    *fd,
+                    name.as_ptr(),
+                    libc::O_WRONLY | libc::O_CREAT | libc::O_CLOEXEC,
+                    0o600,
+                )
+            };
+            if file >= 0 {
+                // SAFETY: `file` was just opened here.
+                unsafe { libc::close(file) };
+            }
+            file >= 0
+        })
+    };
+    let escaped = (create(&dotdot), create(symlink));
+    if let Some(fd) = opened {
+        // SAFETY: opened above and used by nothing else.
+        unsafe { libc::close(fd) };
+    }
+    escaped
+}
+
+#[cfg(not(target_os = "linux"))]
+fn escape_exchange(_dir: &str) -> (bool, bool) {
+    (false, false)
 }
 
 /// Reads another process's memory the way upstream's positional plugins do on Linux.

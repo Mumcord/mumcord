@@ -40,7 +40,7 @@ use crate::protocol::{
     TransmissionMode, read_frame, write_frame,
 };
 use crate::sandbox::{self, SandboxLimits};
-use crate::spawn::{CHANNEL_ARG, Channel, Stream};
+use crate::spawn::{CHANNEL_ARG, Channel, FilePass, Stream};
 
 /// How long an API call waits for Mumcord's answer before it returns
 /// `MUMBLE_EC_API_REQUEST_TIMEOUT` (FR-19.55).
@@ -85,6 +85,8 @@ struct Host {
     allocations: Mutex<HashMap<usize, Allocation>>,
     /// What the sandbox blocks, if the helper restricted itself before the plugin was loaded.
     sandbox: Option<SandboxLimits>,
+    /// Where the audio exchange file arrives open (#981).
+    files: FilePass,
 }
 
 static HOST: OnceLock<Host> = OnceLock::new();
@@ -1172,9 +1174,13 @@ fn start_audio(library: &Library, path: &Path, audio: &mut Option<AudioThread>) 
     if lanes == 0 {
         return CallResult::Audio { lanes };
     }
+    // Mumcord hands the file over open: a sandboxed helper may not open it by path.
+    let Some(file) = HOST.get().and_then(|host| host.files.receive(path).ok()) else {
+        return CallResult::Audio { lanes: 0 };
+    };
     // SAFETY: the library stays loaded while the thread runs: `serve` ends the thread before
     // it lets go of the library.
-    match unsafe { AudioThread::start(path, callbacks) } {
+    match unsafe { AudioThread::start(&file, callbacks) } {
         Ok(thread) => {
             *audio = Some(thread);
             CallResult::Audio { lanes }
@@ -1456,6 +1462,7 @@ pub fn run(mut arguments: impl Iterator<Item = String>) -> ! {
     let Ok(Channel {
         mut reader,
         mut writer,
+        files,
     }) = channel
     else {
         hard_exit(2)
@@ -1474,7 +1481,7 @@ pub fn run(mut arguments: impl Iterator<Item = String>) -> ! {
             sandbox: Some(request),
             ..
         } if *protocol == PROTOCOL_VERSION => {
-            match sandbox::enter(*request, library, &crate::audio::map::exchange_dir()) {
+            match sandbox::enter(*request, library) {
                 Ok(limits) => Some(limits),
                 Err(detail) => {
                     // Mumcord reads the failure; the helper ends either way.
@@ -1500,6 +1507,7 @@ pub fn run(mut arguments: impl Iterator<Item = String>) -> ! {
         active: AtomicBool::new(false),
         allocations: Mutex::new(HashMap::new()),
         sandbox,
+        files,
     });
     if host.tasks.send(Task::Host(first)).is_err() {
         hard_exit(1);

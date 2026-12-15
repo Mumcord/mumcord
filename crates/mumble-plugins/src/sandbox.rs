@@ -5,8 +5,8 @@
 //! see below), so nothing of the plugin ever runs with more rights than the sandbox leaves:
 //!
 //! - **Linux:** Landlock limits file access to what the helper needs (system libraries, the
-//!   plugin's own folder, the audio exchange folder) and a seccomp filter refuses network
-//!   sockets, starting programs and writing files. Landlock also forbids reading the memory
+//!   plugin's own folder) and a seccomp filter refuses network sockets, starting programs and
+//!   opening files for writing. Landlock also forbids reading the memory
 //!   of any process outside the sandbox, so a plugin with "Positional data" gets the seccomp
 //!   filter only: it can still read files, but not change them. A kernel without Landlock
 //!   gets the same, and the user is told.
@@ -16,6 +16,11 @@
 //!   positional plugins keep their token. Neither blocks the network.
 //! - **macOS:** a sandbox profile that refuses the network, starting programs, changing files
 //!   and reading the user's home folder. `task_for_pid` stays allowed.
+//!
+//! On Linux, FreeBSD and macOS the helper never opens a file for writing itself: the audio
+//! exchange file arrives already open from Mumcord (`crate::spawn::FilePass`). An allowance
+//! to write in the exchange folder could not be held to that folder: seccomp cannot see a
+//! path, so `..` or a link would reach every other file.
 //! - **FreeBSD:** Capsicum capability mode, entered after the library is loaded (loading needs
 //!   paths). It forbids reading another process's memory, so a positional plugin is not
 //!   restricted there.
@@ -24,7 +29,6 @@
 //! block on this computer, the helper reports what it did block when the plugin starts.
 //! Blocked calls fail with an error the plugin sees; nothing is ever ended for it.
 
-use std::io;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
@@ -79,27 +83,16 @@ pub fn planned(request: SandboxRequest) -> SandboxLimits {
 }
 
 /// The helper's side: restricts the helper before the plugin's library is loaded. `library`
-/// is the plugin's library, `exchange` the folder of the audio exchange files. An error means
-/// the sandbox could not be set up; the plugin must then not be loaded.
-pub(crate) fn enter(
-    request: SandboxRequest,
-    library: &Path,
-    exchange: &Path,
-) -> Result<SandboxLimits, String> {
-    imp::enter(request, library, exchange)
+/// is the plugin's library. An error means the sandbox could not be set up; the plugin must
+/// then not be loaded.
+pub(crate) fn enter(request: SandboxRequest, library: &Path) -> Result<SandboxLimits, String> {
+    imp::enter(request, library)
 }
 
 /// The helper's side, right after the library is loaded and before any of its functions is
 /// called. Only FreeBSD has something to do here.
 pub(crate) fn after_load() -> Result<(), String> {
     imp::after_load()
-}
-
-/// Opens an audio exchange file for reading and writing. Inside a sandbox that forbids opening
-/// files by path for writing, the file is opened relative to the exchange folder the helper
-/// opened before it was restricted.
-pub(crate) fn open_exchange_file(path: &Path) -> io::Result<std::fs::File> {
-    imp::open_exchange_file(path)
 }
 
 fn limits(files: FileLimit, network: bool, programs: bool) -> SandboxLimits {
@@ -111,64 +104,9 @@ fn limits(files: FileLimit, network: bool, programs: bool) -> SandboxLimits {
     }
 }
 
-/// The exchange folder opened before the helper was restricted, for
-/// [`open_exchange_file`].
-#[cfg(any(target_os = "linux", target_os = "freebsd"))]
-mod exchange {
-    use std::fs::File;
-    use std::io;
-    use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
-    use std::os::unix::ffi::OsStrExt;
-    use std::path::{Path, PathBuf};
-    use std::sync::OnceLock;
-
-    static FOLDER: OnceLock<(PathBuf, OwnedFd)> = OnceLock::new();
-
-    /// Opens `dir` and keeps it; returns its descriptor.
-    pub(super) fn keep(dir: &Path) -> Result<RawFd, String> {
-        let folder = File::open(dir).map_err(|e| format!("opening the exchange folder: {e}"))?;
-        let fd = OwnedFd::from(folder);
-        let raw = fd.as_raw_fd();
-        FOLDER
-            .set((dir.to_path_buf(), fd))
-            .map_err(|_| "the sandbox was set up twice".to_owned())?;
-        Ok(raw)
-    }
-
-    pub(super) fn open(path: &Path) -> io::Result<File> {
-        let kept = FOLDER
-            .get()
-            .zip(path.parent().zip(path.file_name()))
-            .filter(|((dir, _), (parent, _))| dir == parent);
-        let Some(((_, fd), (_, name))) = kept else {
-            return std::fs::OpenOptions::new()
-                .read(true)
-                .write(true)
-                .open(path);
-        };
-        let name = std::ffi::CString::new(name.as_bytes())
-            .map_err(|_| io::Error::from(io::ErrorKind::InvalidInput))?;
-        // SAFETY: a plain openat of a NUL-terminated name relative to an open folder; the
-        // returned descriptor is owned by the `File`.
-        let raw = unsafe {
-            libc::openat(
-                fd.as_raw_fd(),
-                name.as_ptr(),
-                libc::O_RDWR | libc::O_CLOEXEC | libc::O_NOFOLLOW,
-            )
-        };
-        if raw < 0 {
-            return Err(io::Error::last_os_error());
-        }
-        // SAFETY: `raw` is a fresh descriptor nobody else owns.
-        Ok(unsafe { File::from_raw_fd(raw) })
-    }
-}
-
 #[cfg(target_os = "linux")]
 mod imp {
     use std::collections::BTreeMap;
-    use std::io;
     use std::path::{Path, PathBuf};
 
     use landlock::{
@@ -180,7 +118,7 @@ mod imp {
         SeccompRule,
     };
 
-    use super::{FileLimit, SandboxLimits, SandboxNote, SandboxRequest, exchange, limits};
+    use super::{FileLimit, SandboxLimits, SandboxNote, SandboxRequest, limits};
 
     const LANDLOCK_ABI: ABI = ABI::V5;
 
@@ -214,25 +152,16 @@ mod imp {
         outcome(request, landlock_available())
     }
 
-    pub(super) fn enter(
-        request: SandboxRequest,
-        library: &Path,
-        exchange_dir: &Path,
-    ) -> Result<SandboxLimits, String> {
-        let exchange_fd = exchange::keep(exchange_dir)?;
+    pub(super) fn enter(request: SandboxRequest, library: &Path) -> Result<SandboxLimits, String> {
         // Landlock would also forbid reading a game's memory: a domain may only look into
         // processes inside it (see the module documentation).
-        let landlock = !request.game_memory && restrict_files(library, exchange_dir)?;
-        filter_system_calls(request, exchange_fd)?;
+        let landlock = !request.game_memory && restrict_files(library)?;
+        filter_system_calls(request)?;
         Ok(outcome(request, landlock))
     }
 
     pub(super) fn after_load() -> Result<(), String> {
         Ok(())
-    }
-
-    pub(super) fn open_exchange_file(path: &Path) -> io::Result<std::fs::File> {
-        exchange::open(path)
     }
 
     /// Folders a dynamically loaded library and its dependencies are read from on the usual
@@ -242,9 +171,8 @@ mod imp {
     ];
 
     /// Landlock: the helper can read the system's libraries and its own and the plugin's
-    /// folders, and read and write the exchange folder; nothing else. `Ok(false)` if the
-    /// kernel has no Landlock.
-    fn restrict_files(library: &Path, exchange_dir: &Path) -> Result<bool, String> {
+    /// folders; nothing else. `Ok(false)` if the kernel has no Landlock.
+    fn restrict_files(library: &Path) -> Result<bool, String> {
         let error = |e: landlock::RulesetError| format!("Landlock: {e}");
         let read = AccessFs::from_read(LANDLOCK_ABI);
         let all = AccessFs::from_all(LANDLOCK_ABI);
@@ -259,11 +187,7 @@ mod imp {
                 .iter()
                 .map(PathBuf::from),
         );
-        let writable = [
-            exchange_dir.to_path_buf(),
-            PathBuf::from("/dev/null"),
-            PathBuf::from("/dev/zero"),
-        ];
+        let writable = [PathBuf::from("/dev/null"), PathBuf::from("/dev/zero")];
         let status = Ruleset::default()
             .handle_access(all)
             .map_err(error)?
@@ -296,10 +220,10 @@ mod imp {
     const WRITE_FLAGS: [libc::c_int; 4] =
         [libc::O_WRONLY, libc::O_RDWR, libc::O_CREAT, libc::O_TRUNC];
 
-    /// seccomp: refuses network sockets, starting programs, changing files outside the exchange
-    /// folder (opened as `exchange_fd`) and, without `game_memory`, reading other processes.
-    /// Every other system call stays allowed, so the C library and the plugin keep working.
-    fn filter_system_calls(request: SandboxRequest, exchange_fd: i32) -> Result<(), String> {
+    /// seccomp: refuses network sockets, starting programs, changing files and, without
+    /// `game_memory`, reading other processes. Every other system call stays allowed, so the
+    /// C library and the plugin keep working.
+    fn filter_system_calls(request: SandboxRequest) -> Result<(), String> {
         let mut rules: BTreeMap<i64, Vec<SeccompRule>> = BTreeMap::new();
         let always = [
             libc::SYS_socket,
@@ -308,6 +232,8 @@ mod imp {
             libc::SYS_ptrace,
             libc::SYS_process_vm_writev,
             libc::SYS_openat2,
+            // io_uring opens files without a system call seccomp could look at.
+            libc::SYS_io_uring_setup,
             libc::SYS_unlinkat,
             libc::SYS_renameat,
             libc::SYS_renameat2,
@@ -338,14 +264,17 @@ mod imp {
         if !request.game_memory {
             rules.insert(libc::SYS_process_vm_readv, Vec::new());
         }
-        // openat with a flag that changes a file, unless relative to the exchange folder.
+        // openat with a flag that changes a file, whatever folder it is relative to: seccomp
+        // cannot see the path, so no folder could be let through without `..` and links
+        // reaching every other file. The exchange file arrives open instead.
         let mut openat = Vec::new();
         for flag in WRITE_FLAGS {
             let flag = u64::from(flag.cast_unsigned());
-            openat.push(rule(vec![
-                condition(2, SeccompCmpOp::MaskedEq(flag), flag)?,
-                condition(0, SeccompCmpOp::Ne, u64::from(exchange_fd.cast_unsigned()))?,
-            ])?);
+            openat.push(rule(vec![condition(
+                2,
+                SeccompCmpOp::MaskedEq(flag),
+                flag,
+            )?])?);
         }
         rules.insert(libc::SYS_openat, openat);
         #[cfg(target_arch = "x86_64")]
@@ -385,7 +314,7 @@ mod imp {
     use std::path::Path;
     use std::sync::atomic::{AtomicBool, Ordering};
 
-    use super::{FileLimit, SandboxLimits, SandboxNote, SandboxRequest, exchange, limits};
+    use super::{FileLimit, SandboxLimits, SandboxNote, SandboxRequest, limits};
 
     /// Capability mode is entered after the library is loaded.
     static PENDING: AtomicBool = AtomicBool::new(false);
@@ -405,13 +334,8 @@ mod imp {
         }
     }
 
-    pub(super) fn enter(
-        request: SandboxRequest,
-        _library: &Path,
-        exchange_dir: &Path,
-    ) -> Result<SandboxLimits, String> {
+    pub(super) fn enter(request: SandboxRequest, _library: &Path) -> Result<SandboxLimits, String> {
         if !request.game_memory {
-            exchange::keep(exchange_dir)?;
             PENDING.store(true, Ordering::Relaxed);
         }
         Ok(planned(request))
@@ -427,16 +351,11 @@ mod imp {
         }
         Ok(())
     }
-
-    pub(super) fn open_exchange_file(path: &Path) -> io::Result<std::fs::File> {
-        exchange::open(path)
-    }
 }
 
 #[cfg(target_os = "macos")]
 mod imp {
     use std::ffi::{CStr, CString, c_char, c_int};
-    use std::io;
     use std::path::Path;
 
     use super::{FileLimit, SandboxLimits, SandboxRequest, limits};
@@ -458,7 +377,7 @@ mod imp {
 
     /// The profile: everything the helper does not need to restrict stays as it is (the last
     /// matching rule wins), so `task_for_pid` for positional plugins keeps working.
-    fn profile(library: &Path, exchange_dir: &Path) -> String {
+    fn profile(library: &Path) -> String {
         let library_dir = library.parent().unwrap_or(library);
         let home = std::env::var_os("HOME")
             .map(std::path::PathBuf::from)
@@ -473,21 +392,17 @@ mod imp {
         if let Some(home) = home {
             profile.push_str(&format!("(deny file-read* (subpath {}))\n", literal(&home)));
         }
+        // No folder is writable: the audio exchange file arrives already open.
         profile.push_str(&format!(
-            "(allow file-read* (subpath {lib}) (subpath {ex}))\n\
-             (allow file-write* (subpath {ex}) (literal \"/dev/null\"))\n",
+            "(allow file-read* (subpath {lib}))\n\
+             (allow file-write* (literal \"/dev/null\"))\n",
             lib = literal(library_dir),
-            ex = literal(exchange_dir),
         ));
         profile
     }
 
-    pub(super) fn enter(
-        request: SandboxRequest,
-        library: &Path,
-        exchange_dir: &Path,
-    ) -> Result<SandboxLimits, String> {
-        let profile = CString::new(profile(library, exchange_dir))
+    pub(super) fn enter(request: SandboxRequest, library: &Path) -> Result<SandboxLimits, String> {
+        let profile = CString::new(profile(library))
             .map_err(|_| "a path holds a NUL character".to_owned())?;
         let mut error: *mut c_char = std::ptr::null_mut();
         // SAFETY: a NUL-terminated profile; flags 0 means the text is the profile itself.
@@ -512,13 +427,6 @@ mod imp {
 
     pub(super) fn after_load() -> Result<(), String> {
         Ok(())
-    }
-
-    pub(super) fn open_exchange_file(path: &Path) -> io::Result<std::fs::File> {
-        std::fs::OpenOptions::new()
-            .read(true)
-            .write(true)
-            .open(path)
     }
 }
 
@@ -640,11 +548,7 @@ mod imp {
         }
     }
 
-    pub(super) fn enter(
-        request: SandboxRequest,
-        _library: &Path,
-        _exchange_dir: &Path,
-    ) -> Result<SandboxLimits, String> {
+    pub(super) fn enter(request: SandboxRequest, _library: &Path) -> Result<SandboxLimits, String> {
         forbid_programs()?;
         // Low integrity also forbids ReadProcessMemory on a game of medium integrity.
         if !request.game_memory {
@@ -655,13 +559,6 @@ mod imp {
 
     pub(super) fn after_load() -> Result<(), String> {
         Ok(())
-    }
-
-    pub(super) fn open_exchange_file(path: &Path) -> io::Result<std::fs::File> {
-        std::fs::OpenOptions::new()
-            .read(true)
-            .write(true)
-            .open(path)
     }
 }
 
@@ -687,20 +584,12 @@ mod imp {
     pub(super) fn enter(
         _request: SandboxRequest,
         _library: &Path,
-        _exchange_dir: &Path,
     ) -> Result<SandboxLimits, String> {
         Err("this system has no sandbox for plugins".to_owned())
     }
 
     pub(super) fn after_load() -> Result<(), String> {
         Ok(())
-    }
-
-    pub(super) fn open_exchange_file(path: &Path) -> io::Result<std::fs::File> {
-        std::fs::OpenOptions::new()
-            .read(true)
-            .write(true)
-            .open(path)
     }
 }
 
