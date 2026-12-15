@@ -67,7 +67,7 @@
     "import": "Importovať existujúcu identitu",
     "name": "Predvolené zobrazované meno",
     "nameHint": "Používa sa na serveroch, ktoré ťa ešte nepoznajú. Môžeš ho zmeniť pre každý server.",
-    "chooseFile": "Vybrať súbor…",
+    "chooseFile": "Vybrať súbor",
     "noFile": "Nie je vybraný žiadny súbor",
     "chosenFile": "Vybraný súbor: {{file}}",
     "password": "Heslo súboru",

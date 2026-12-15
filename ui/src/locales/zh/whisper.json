@@ -36,7 +36,7 @@
   "panel": {
     "open": "耳语或喊话",
     "menu": "耳语和喊话目标",
-    "manage": "管理目标…",
+    "manage": "管理目标",
     "none": "还没有目标",
     "indicatorWhisper": "正在向 {{target}} 耳语",
     "indicatorShout": "正在向 {{target}} 喊话",

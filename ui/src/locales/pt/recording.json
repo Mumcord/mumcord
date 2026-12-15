@@ -5,7 +5,7 @@
     "startWithKey": "Iniciar gravação ({{key}})"
   },
   "menu": {
-    "start": "Iniciar gravação…",
+    "start": "Iniciar gravação",
     "startHint": "Ficheiro misturado ou um ficheiro por pessoa",
     "stop": "Parar gravação"
   },
@@ -47,7 +47,7 @@
   },
   "folder": {
     "label": "Pasta",
-    "browse": "Procurar…",
+    "browse": "Procurar",
     "choose": "Escolhe a pasta das gravações",
     "useDefault": "Usar a pasta predefinida"
   },

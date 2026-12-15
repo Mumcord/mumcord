@@ -20,7 +20,7 @@ import { PlayPause } from "./PlayPause";
 import { leaveWatchParty } from "./startParty";
 import { syncState } from "./syncState";
 import { useVideoPreview } from "./useVideoPreview";
-import { positionAt, useWatchParty, type LiveParty } from "./watchPartyStore";
+import { partyClock, positionAt, useWatchParty, type LiveParty } from "./watchPartyStore";
 
 export function WatchMiniBar({ serverId }: { serverId: number }): ReactNode {
   const view = useMediaView();
@@ -33,7 +33,7 @@ function Mini({ serverId, live }: { serverId: number; live: LiveParty }): ReactN
   const { t: tc } = useTranslation("common");
   const { t: tp } = useTranslation("watchparty");
   const poppedOut = isPoppedOut(usePopouts(), "watch", serverId, null);
-  const nowMs = useTick(1000);
+  const nowMs = useTick(1000, partyClock);
   const videoId = live.party.videoId;
   const preview = useVideoPreview(videoId);
   const durationMs = useKnownDuration(videoId);

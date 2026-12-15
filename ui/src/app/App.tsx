@@ -61,7 +61,7 @@ const AdminConfirmHost = lazy(() =>
 
 function MainScreen() {
   const { overlay, closeOverlay, openSettings, rerunWizard, closeRerunWizard } = useView();
-  // "Manage identities…" and similar links elsewhere in the app land in Settings.
+  // "Manage identities" and similar links elsewhere in the app land in Settings.
   useEffect(() => {
     setSettingsOpener(openSettings);
     return () => {

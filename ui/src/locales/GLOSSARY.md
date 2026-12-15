@@ -9,6 +9,12 @@ Rules for every language under `ui/src/locales/<language>/`. They keep the trans
 - Use the words that the language's own large apps use for the same thing (the localisations of Windows, Android, Firefox, Discord). No words from a neighbouring language.
 - Keep capitalisation rules of the language (e.g. sentence case in French and Spanish titles, nouns capitalised in German).
 
+## Ellipsis ("…")
+
+- Menu items, buttons and links never end with an ellipsis, whatever they open: a settings page, a dialog, a file picker or a confirmation ("All settings", "Export", "Choose file", "Delete channel", "Report crash"). This holds in every language, for "…", "..." and the language's own ellipsis character alike.
+- An ellipsis stays only on texts that describe something ongoing ("Loading…", "Syncing big server…", "Press a key…", "Unpacking…") and on input placeholders ("Search…", "Filter members…"). Truncated text is cut by the layout, not in the translation.
+- `ui/src/i18n/ellipsis.test.ts` holds the list of keys that may end with an ellipsis and fails for any other key that does, in any language. A new progress, status or placeholder text with an ellipsis is added to that list; an action label is written without one.
+
 ## Words that stay in English
 
 These are names or established technical terms. They are never translated, transliterated or declined into a different spelling. Where the grammar of a language needs an ending (Finnish, Hungarian, Irish, Maltese …), attach it the way the language does for foreign names (e.g. "Mumcordiin", "Mumcordot", "Mumcord-ilta").
@@ -512,7 +518,7 @@ Register: informal "du" everywhere ("du/dein/dich", lower case), never "Sie/Ihr"
 | link                               | Link                               | channel link = Verknüpfung (not "Verbindung")                                                                     |
 | favourite / favorite               | Favorit                            |                                                                                                                   |
 | link channels                      | Verknüpfen                         | admin "Links" tab = Verknüpfungen                                                                                 |
-| ellipsis                           | "Importieren…"                     | no space before "…"; only a range like "Alt+1 … Alt+9" keeps spaces                                               |
+| ellipsis                           | "Wird geladen…"                    | only on progress texts; no space before "…"; only a range like "Alt+1 … Alt+9" keeps spaces                       |
 | quotes                             | „…“                                | German quotes everywhere; apostrophe stays straight ' ("Los geht's")                                              |
 
 ### Ελληνικά (el)

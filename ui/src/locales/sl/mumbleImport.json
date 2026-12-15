@@ -102,7 +102,7 @@
   "settings": {
     "title": "Uvoz iz Mumbla",
     "hint": "Kopiraj priljubljene strežnike, shranjena gesla, svoje potrdilo in zvočne nastavitve iz uradnega odjemalca Mumble.",
-    "button": "Uvozi iz Mumbla …",
+    "button": "Uvozi iz Mumbla",
     "searching": "Iskanje Mumbla …",
     "notFound": "Uradnega odjemalca Mumble na tem računalniku ni bilo mogoče najti.",
     "breadcrumb": "Nastavitve · Strežniki · Uvoz iz Mumbla"

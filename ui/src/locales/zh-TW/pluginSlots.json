@@ -8,7 +8,7 @@
   "select": { "refresh": "重新整理 {{label}}" },
   "input": { "chars": "{{used}} / {{max}} 個字元" },
   "password": { "save": "儲存", "saved": "已安全儲存" },
-  "file": { "choose": "選擇檔案…", "none": "未選擇檔案" },
+  "file": { "choose": "選擇檔案", "none": "未選擇檔案" },
   "list": {
     "handle": "移動第 {{position}} 列，共 {{total}} 列（向上或向下鍵）",
     "moved": "已將第 {{from}} 列移至第 {{to}} 個位置，共 {{total}} 個"

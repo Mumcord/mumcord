@@ -12,7 +12,7 @@ export function setSettingsOpener(fn: ((section: SectionId) => void) | null): vo
 }
 
 /**
- * Opens Settings on `section`, e.g. "Manage identities…" in the server identity dialog or
+ * Opens Settings on `section`, e.g. "Manage identities" in the server identity dialog or
  * "Notification settings" in the notification centre.
  */
 export function openSettingsSection(section: SectionId): void {
@@ -35,7 +35,7 @@ function takePendingJump(): SettingEntry | null {
 
 /**
  * Opens Settings at a control, like a search pick, from outside the settings screen, e.g.
- * "Game plugins…" in the positional audio viewer. A settings screen that mounts for it takes the
+ * "Game plugins" in the positional audio viewer. A settings screen that mounts for it takes the
  * jump on mounting; one that stays open takes it right after.
  */
 export function openSettingsAt(entry: SettingEntry): void {

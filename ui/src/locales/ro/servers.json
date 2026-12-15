@@ -212,7 +212,7 @@
     "addressHint": "De exemplu mumble.example.org sau mumble.example.org:64738.",
     "connect": "Adaugă și conectează-te",
     "pasteLink": "Lipește un link mumble://",
-    "moreOptions": "Mai multe opțiuni…",
+    "moreOptions": "Mai multe opțiuni",
     "noLinkInClipboard": "Clipboardul nu conține un link mumble://. Lipește sau scrie adresa mai sus.",
     "pasteManually": "Mumcord nu a putut citi clipboardul. Dă clic în câmpul de mai sus și apasă Ctrl+V.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Folosește cea implicită ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Schimbarea identității reconectează acest server. Numele înregistrat și permisiunile de aici aparțin identității alese.",
-    "manage": "Gestionează identitățile…",
+    "manage": "Gestionează identitățile",
     "title": "Identitatea pentru {{server}}",
     "intro": "Alege ce identitate folosește Mumcord pentru conectare aici. „Folosește cea implicită” urmează identitatea implicită.",
     "save": "Salvează",

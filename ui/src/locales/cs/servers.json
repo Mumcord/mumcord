@@ -212,7 +212,7 @@
     "addressHint": "Například mumble.example.org nebo mumble.example.org:64738.",
     "connect": "Přidat a připojit",
     "pasteLink": "Vložit odkaz mumble://",
-    "moreOptions": "Další možnosti…",
+    "moreOptions": "Další možnosti",
     "noLinkInClipboard": "Schránka neobsahuje odkaz mumble://. Vlož nebo napiš adresu výše.",
     "pasteManually": "Mumcord nemohl přečíst schránku. Klikni do pole výše a stiskni Ctrl+V.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Použít výchozí ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Změna identity znovu připojí tento server. Registrovaný název a oprávnění zde patří zvolené identitě.",
-    "manage": "Spravovat identity…",
+    "manage": "Spravovat identity",
     "title": "Identita pro {{server}}",
     "intro": "Zvol, kterou identitu Mumcord zde používá. „Použít výchozí“ se řídí výchozí identitou.",
     "save": "Uložit",

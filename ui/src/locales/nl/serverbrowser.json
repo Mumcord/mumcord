@@ -32,7 +32,7 @@
   },
   "users": "{{users}} / {{max}}",
   "unknown": "Nog onbekend",
-  "measuring": "Meten…",
+  "measuring": "Meten",
   "noAnswer": "Geen antwoord",
   "ms": "{{ms}} ms",
   "connect": "Verbinden",

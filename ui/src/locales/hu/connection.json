@@ -67,7 +67,7 @@
     "status": "Ping {{latency}}, veszteség {{loss}}",
     "lowLatency": "Alacsony késleltetésű mód",
     "lowLatencyHint": "Közös zenéléshez valós időben. Push-to-talk használatával működik a legjobban.",
-    "voiceSettings": "Hangbeállítások…",
+    "voiceSettings": "Hangbeállítások",
     "applies": "Azonnal érvénybe lép, és úgy mentődik, mint a Beállítások → Hang",
     "keys": "Esc: bezárás · ↑↓: mozgás · ← →: állítás",
     "bandwidthLabel": "Becsült sávszélesség",

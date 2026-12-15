@@ -67,7 +67,7 @@
     "import": "Bestaande identiteit importeren",
     "name": "Standaardweergavenaam",
     "nameHint": "Wordt gebruikt op servers die je nog niet kennen. Je kunt dit per server wijzigen.",
-    "chooseFile": "Bestand kiezen…",
+    "chooseFile": "Bestand kiezen",
     "noFile": "Geen bestand gekozen",
     "chosenFile": "Gekozen bestand: {{file}}",
     "password": "Bestandswachtwoord",

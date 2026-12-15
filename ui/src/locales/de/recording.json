@@ -5,7 +5,7 @@
     "startWithKey": "Aufnahme starten ({{key}})"
   },
   "menu": {
-    "start": "Aufnahme starten…",
+    "start": "Aufnahme starten",
     "startHint": "Gemischte Datei oder eine Datei pro Person",
     "stop": "Aufnahme beenden"
   },
@@ -47,7 +47,7 @@
   },
   "folder": {
     "label": "Ordner",
-    "browse": "Durchsuchen…",
+    "browse": "Durchsuchen",
     "choose": "Aufnahmeordner auswählen",
     "useDefault": "Standardordner verwenden"
   },

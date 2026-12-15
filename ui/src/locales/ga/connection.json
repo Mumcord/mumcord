@@ -70,7 +70,7 @@
     "status": "Ping {{latency}}, caillteanas {{loss}}",
     "lowLatency": "Mód moille ísle",
     "lowLatencyHint": "Chun ceol a sheinm le chéile i bhfíor-am. Is fearr Push-to-talk a úsáid leis.",
-    "voiceSettings": "Socruithe gutha…",
+    "voiceSettings": "Socruithe gutha",
     "applies": "Feidhmíonn sé láithreach, sábháilte mar a bhíonn i Socruithe → Fuaim",
     "keys": "Esc: dún · ↑↓: bog · ← →: coigeartaigh",
     "bandwidthLabel": "Leithead banda measta",

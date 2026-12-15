@@ -144,11 +144,11 @@ async function createIdentity(name: string, label: string): Promise<void> {
 
 /** Imports `path` (the file chooser is native, so the path is typed into it). */
 async function importIdentity(path: string, password: string): Promise<void> {
-  await settingsAction("Import…").click();
+  await settingsAction("Import").click();
   await choosePathInNativeDialog("Import identity", path);
   await settingsTitle("Import identity").waitForDisplayed({ timeout: 20_000 });
   await fillIn("Import identity", "File password (leave empty if none)", password);
-  await dialogButtonIn("Import identity", "Import…").click();
+  await dialogButtonIn("Import identity", "Import").click();
 }
 
 /** Opens the delete dialog of `label` and returns its text. */

@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Овај сервер користи {{name}}",
     "noReason": "Предлаже сервер",
-    "install": "Инсталирај…",
+    "install": "Инсталирај",
     "installLabel": "Инсталирај {{name}}",
     "addRepositoryLabel": "Додај репозиторијум за {{name}}",
     "details": "Прикажи детаље",

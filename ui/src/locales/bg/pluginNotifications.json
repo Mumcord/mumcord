@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Този сървър използва {{name}}",
     "noReason": "Предложено от сървъра",
-    "install": "Инсталирай…",
+    "install": "Инсталирай",
     "installLabel": "Инсталирай {{name}}",
     "addRepositoryLabel": "Добави хранилище за {{name}}",
     "details": "Виж подробностите",

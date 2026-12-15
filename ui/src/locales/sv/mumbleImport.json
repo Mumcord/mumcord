@@ -86,7 +86,7 @@
   "settings": {
     "title": "Importera från Mumble",
     "hint": "Kopiera serverfavoriter, sparade lösenord, ditt certifikat och ljudinställningar från den officiella Mumble-klienten.",
-    "button": "Importera från Mumble…",
+    "button": "Importera från Mumble",
     "searching": "Letar efter Mumble…",
     "notFound": "Den officiella Mumble-klienten hittades inte på den här datorn.",
     "breadcrumb": "Inställningar · Servrar · Importera från Mumble"

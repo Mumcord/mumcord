@@ -55,7 +55,7 @@
     "status": "Ping {{latency}}，遺失 {{loss}}",
     "lowLatency": "低延遲模式",
     "lowLatencyHint": "適合即時一起演奏音樂。使用 Push-to-talk 效果最好。",
-    "voiceSettings": "語音設定…",
+    "voiceSettings": "語音設定",
     "applies": "立即套用，並像「設定 → 音訊」一樣儲存",
     "keys": "Esc 關閉 · ↑↓ 移動 · ← → 調整",
     "bandwidthLabel": "預估頻寬",

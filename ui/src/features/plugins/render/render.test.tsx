@@ -547,7 +547,7 @@ describe("inputs", () => {
         disabled: false,
       }),
     ]);
-    fireEvent.click(screen.getByRole("button", { name: "Song: Choose file…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Song: Choose file" }));
     expect(await screen.findByText("song.mp3")).toBeInTheDocument();
     expect(action).toHaveBeenCalledWith(
       "poll",

@@ -84,7 +84,7 @@ export async function settingsErrorIn(title: string): Promise<string> {
   return alert.getText();
 }
 
-/** The settings screen: quick settings → "All settings…" → the section `id` (works in every language). */
+/** The settings screen: quick settings → "All settings" → the section `id` (works in every language). */
 export async function openSettingsSection(id: string): Promise<void> {
   // The identity dialogs are modal on top of the settings screen: when it is already open, only
   // the section changes.

@@ -86,7 +86,7 @@
   "settings": {
     "title": "Flytja inn úr Mumble",
     "hint": "Afrita uppáhaldsnetþjóna, vistuð lykilorð, skilríkið þitt og hljóðstillingar úr opinbera Mumble-biðlaranum.",
-    "button": "Flytja inn úr Mumble…",
+    "button": "Flytja inn úr Mumble",
     "searching": "Leita að Mumble…",
     "notFound": "Opinberi Mumble-biðlarinn fannst ekki á þessari tölvu.",
     "breadcrumb": "Stillingar · Netþjónar · Flytja inn úr Mumble"

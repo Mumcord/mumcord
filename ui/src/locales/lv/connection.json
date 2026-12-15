@@ -68,7 +68,7 @@
     "status": "Ping {{latency}}, zudumi {{loss}}",
     "lowLatency": "Zemas aizkaves režīms",
     "lowLatencyHint": "Lai kopā mūzicētu reāllaikā. Vislabāk darbojas ar Push-to-talk.",
-    "voiceSettings": "Balss iestatījumi…",
+    "voiceSettings": "Balss iestatījumi",
     "applies": "Stājas spēkā uzreiz, tiek saglabāts kā sadaļā Iestatījumi → Audio",
     "keys": "Esc aizver · ↑↓ pārvieto · ← → pielāgo",
     "bandwidthLabel": "Paredzamais joslas platums",

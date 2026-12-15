@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Den här servern använder {{name}}",
     "noReason": "Föreslaget av servern",
-    "install": "Installera…",
+    "install": "Installera",
     "installLabel": "Installera {{name}}",
     "addRepositoryLabel": "Lägg till förråd för {{name}}",
     "details": "Visa detaljer",

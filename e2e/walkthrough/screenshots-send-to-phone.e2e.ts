@@ -25,7 +25,7 @@ const SERVERS = ["Home", "Guild night", "Work", "Friends"];
 
 async function openDialog(): Promise<void> {
   await openSettingsSection("account");
-  await settingsAction("Send to your phone…").click();
+  await settingsAction("Send to your phone").click();
   await settingsTitle(TITLE).waitForDisplayed();
 }
 

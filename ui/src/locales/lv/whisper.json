@@ -36,7 +36,7 @@
   "panel": {
     "open": "Čukstēt vai kliegt",
     "menu": "Čukstu un kliedzienu mērķi",
-    "manage": "Pārvaldīt mērķus…",
+    "manage": "Pārvaldīt mērķus",
     "none": "Mērķu vēl nav",
     "indicatorWhisper": "Tu čuksti: {{target}}",
     "indicatorShout": "Tu kliedz: {{target}}",

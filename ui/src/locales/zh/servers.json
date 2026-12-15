@@ -212,7 +212,7 @@
     "addressHint": "例如 mumble.example.org 或 mumble.example.org:64738。",
     "connect": "添加并连接",
     "pasteLink": "粘贴 mumble:// 链接",
-    "moreOptions": "更多选项…",
+    "moreOptions": "更多选项",
     "noLinkInClipboard": "剪贴板中没有 mumble:// 链接。请在上方粘贴或输入地址。",
     "pasteManually": "Mumcord 无法读取剪贴板。请点击上方字段并按 Ctrl+V。",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "使用默认（{{identity}}）",
     "option": "{{label}}（{{name}}）",
     "hint": "更改身份会重新连接此服务器。此处的已注册名称和权限属于你所选择的身份。",
-    "manage": "管理身份…",
+    "manage": "管理身份",
     "title": "{{server}} 的身份",
     "intro": "选择 Mumcord 在此连接时使用的身份。“使用默认”会跟随默认身份。",
     "save": "保存",

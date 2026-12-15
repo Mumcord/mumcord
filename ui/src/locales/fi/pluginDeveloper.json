@@ -1,6 +1,6 @@
 {
   "hint": "Lataa purettu lisäosakansio testataksesi sitä. Kehittäjälisäosia ei ole allekirjoitettu, ne eivät ole koskaan virallisia eivätkä voi saada oikeuksia net.http, secrets tai ui.webview. Ne poistetaan käytöstä, kun kehittäjätila kytketään pois.",
-  "load": "Lataa lisäosakansio…",
+  "load": "Lataa lisäosakansio",
   "pickFolder": "Valitse lisäosan kansio",
   "empty": "Kehittäjälisäosaa ei ole ladattu.",
   "listLabel": "Kehittäjälisäosat",

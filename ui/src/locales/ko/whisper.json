@@ -36,7 +36,7 @@
   "panel": {
     "open": "귓속말 또는 외치기",
     "menu": "귓속말 및 외치기 대상",
-    "manage": "대상 관리…",
+    "manage": "대상 관리",
     "none": "아직 대상 없음",
     "indicatorWhisper": "{{target}}에게 귓속말하는 중",
     "indicatorShout": "{{target}}에 외치는 중",

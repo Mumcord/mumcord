@@ -151,7 +151,7 @@
     "size1gb": "1 Go",
     "size2gb": "2 Go",
     "saveTo": "Enregistrer les fichiers dans",
-    "change": "Modifier…",
+    "change": "Modifier",
     "relayNote": "Les fichiers passent toujours par le relais du serveur : personne ne voit ton adresse IP. Les serveurs sans relais ne permettent pas de partager des fichiers. Rien n’est téléchargé sans ton clic et ta confirmation.",
     "encryptionNote": "Les fichiers sont chiffrés de bout en bout et vérifiés après le téléchargement."
   }

@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Ovaj server koristi {{name}}",
     "noReason": "Predložio server",
-    "install": "Instaliraj…",
+    "install": "Instaliraj",
     "installLabel": "Instaliraj {{name}}",
     "addRepositoryLabel": "Dodaj repozitorij za {{name}}",
     "details": "Prikaži detalje",

@@ -153,7 +153,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Zapisuj pliki w",
-    "change": "Zmień…",
+    "change": "Zmień",
     "relayNote": "Pliki zawsze przechodzą przez przekaźnik serwera, więc nikt nie widzi twojego adresu IP. Serwery bez przekaźnika nie mogą udostępniać plików. Nic nie jest pobierane bez twojego kliknięcia i potwierdzenia.",
     "encryptionNote": "Pliki są szyfrowane end-to-end i sprawdzane po pobraniu."
   }

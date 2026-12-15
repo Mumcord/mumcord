@@ -76,7 +76,7 @@ export function mayMoveAnywhere(state: ServerState): boolean {
 }
 
 /**
- * Whether the Registered users tab and "Register on server…" show: the Register right on the root
+ * Whether the Registered users tab and "Register on server" show: the Register right on the root
  * channel (issue #256, FR-10.1, FR-10.9, FR-10.20). Mumcord hides what is not granted instead of
  * disabling it (FR-10.2).
  */

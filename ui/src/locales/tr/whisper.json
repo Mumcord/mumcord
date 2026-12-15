@@ -36,7 +36,7 @@
   "panel": {
     "open": "Fısılda veya bağır",
     "menu": "Fısıltı ve bağırma hedefleri",
-    "manage": "Hedefleri yönet…",
+    "manage": "Hedefleri yönet",
     "none": "Henüz hedef yok",
     "indicatorWhisper": "Fısıldanıyor: {{target}}",
     "indicatorShout": "Bağırılıyor: {{target}}",

@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Bu sunucu şunu kullanıyor: {{name}}",
     "noReason": "Sunucu tarafından önerildi",
-    "install": "Yükle…",
+    "install": "Yükle",
     "installLabel": "Yükle: {{name}}",
     "addRepositoryLabel": "Depo ekle: {{name}}",
     "details": "Ayrıntıları gör",

@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Ten serwer używa wtyczki {{name}}",
     "noReason": "Zaproponowane przez serwer",
-    "install": "Zainstaluj…",
+    "install": "Zainstaluj",
     "installLabel": "Zainstaluj {{name}}",
     "addRepositoryLabel": "Dodaj repozytorium wtyczki {{name}}",
     "details": "Zobacz szczegóły",

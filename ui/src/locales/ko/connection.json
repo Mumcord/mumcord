@@ -66,7 +66,7 @@
     "status": "핑 {{latency}}, 손실 {{loss}}",
     "lowLatency": "저지연 모드",
     "lowLatencyHint": "실시간으로 함께 음악을 연주할 때 사용합니다. Push-to-talk와 함께 쓰는 것이 가장 좋습니다.",
-    "voiceSettings": "음성 설정…",
+    "voiceSettings": "음성 설정",
     "applies": "바로 적용되며, 설정 → 오디오처럼 저장됩니다",
     "keys": "Esc 닫기 · ↑↓ 이동 · ← → 조정",
     "bandwidthLabel": "예상 대역폭",

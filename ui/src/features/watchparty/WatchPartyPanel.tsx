@@ -22,7 +22,7 @@ import { Playlist } from "./Playlist";
 import { playNext } from "./playlistActions";
 import { WatchPartyPlayer } from "./WatchPartyPlayer";
 import { joinWatchParty } from "./startParty";
-import { useWatchParty } from "./watchPartyStore";
+import { partyClock, useWatchParty } from "./watchPartyStore";
 import "./watchParty.css";
 
 function reportError(message: string, error: unknown): void {
@@ -39,7 +39,7 @@ export function WatchPartyPanel({ serverId, channelId }: { serverId: number; cha
   const { users, selfSession } = useServerStateOf(serverId);
   const party = live?.party ?? null;
   const view = useMediaView();
-  const nowMs = useTick(1000);
+  const nowMs = useTick(1000, partyClock);
 
   const onCommand = useCallback(
     (command: WatchCommand) => {

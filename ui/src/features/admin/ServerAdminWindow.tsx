@@ -140,7 +140,7 @@ function ServerAdminWindow({ state }: { state: BanWindow }) {
   const mayBan = canBan(state.serverId);
   const mayRegister = canRegister(state.serverId);
   const registered = useRegistered();
-  // "Ban certificate…" moves to the Bans tab with this account's name and fingerprint written in:
+  // "Ban certificate" moves to the Bans tab with this account's name and fingerprint written in:
   // a ban entry needs the address the server reports, which only that tab's form asks for
   // (issue #256, spike S1).
   const banCertificate = (entry: RegisteredUserEntry) => {

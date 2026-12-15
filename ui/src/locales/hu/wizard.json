@@ -67,7 +67,7 @@
     "import": "Meglévő identitás importálása",
     "name": "Alapértelmezett megjelenített név",
     "nameHint": "Azokon a szervereken használatos, amelyek még nem ismernek. Szerverenként módosíthatod.",
-    "chooseFile": "Fájl kiválasztása…",
+    "chooseFile": "Fájl kiválasztása",
     "noFile": "Nincs kiválasztott fájl",
     "chosenFile": "Kiválasztott fájl: {{file}}",
     "password": "Fájljelszó",

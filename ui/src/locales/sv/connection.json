@@ -67,7 +67,7 @@
     "status": "Ping {{latency}}, förlust {{loss}}",
     "lowLatency": "Läge för låg fördröjning",
     "lowLatencyHint": "För att spela musik tillsammans i realtid. Fungerar bäst med Push-to-talk.",
-    "voiceSettings": "Röstinställningar…",
+    "voiceSettings": "Röstinställningar",
     "applies": "Gäller direkt, sparas som i Inställningar → Ljud",
     "keys": "Esc stänger · ↑↓ flyttar · ← → justerar",
     "bandwidthLabel": "Uppskattad bandbredd",

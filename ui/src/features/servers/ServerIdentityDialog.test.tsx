@@ -127,7 +127,7 @@ describe("ServerIdentityDialog", () => {
     const open = vi.fn();
     setSettingsOpener(open);
     renderDialog(server);
-    fireEvent.click(await screen.findByRole("button", { name: "Manage identities…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Manage identities" }));
     expect(open).toHaveBeenCalledWith("account");
   });
 });

@@ -67,7 +67,7 @@
     "import": "Iompórtáil aitheantas atá ann cheana",
     "name": "Ainm taispeána réamhshocraithe",
     "nameHint": "Úsáidtear é ar fhreastalaithe nach n-aithníonn thú go fóill. Is féidir leat é a athrú do gach freastalaí.",
-    "chooseFile": "Roghnaigh comhad…",
+    "chooseFile": "Roghnaigh comhad",
     "noFile": "Gan comhad roghnaithe",
     "chosenFile": "Comhad roghnaithe: {{file}}",
     "password": "Pasfhocal an chomhaid",

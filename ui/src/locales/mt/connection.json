@@ -70,7 +70,7 @@
     "status": "Ping {{latency}}, telf {{loss}}",
     "lowLatency": "Modalità b'latenza baxxa",
     "lowLatencyHint": "Biex iddoqq mużika flimkien f'ħin reali. Jaħdem l-aħjar bil-push-to-talk.",
-    "voiceSettings": "Issettjar tal-vuċi…",
+    "voiceSettings": "Issettjar tal-vuċi",
     "applies": "Japplika minnufih, jiġi ssejvjat bħal fl-Issettjar → Awdjo",
     "keys": "Esc jagħlaq · ↑↓ jiċċaqlaq · ← → jaġġusta",
     "bandwidthLabel": "Bandwidth stmat",

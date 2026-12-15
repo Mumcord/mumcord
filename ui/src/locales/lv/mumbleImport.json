@@ -94,7 +94,7 @@
   "settings": {
     "title": "Importēt no Mumble",
     "hint": "Nokopē izlases serverus, saglabātās paroles, savu sertifikātu un audio iestatījumus no oficiālā Mumble klienta.",
-    "button": "Importēt no Mumble…",
+    "button": "Importēt no Mumble",
     "searching": "Meklē Mumble…",
     "notFound": "Oficiālais Mumble klients šajā datorā netika atrasts.",
     "breadcrumb": "Iestatījumi · Serveri · Importēt no Mumble"

@@ -1,6 +1,6 @@
 {
   "hint": "Load an unpacked plugin folder to test it. Developer plugins are not signed, are never official and cannot get net.http, secrets or ui.webview. They are unloaded when Developer mode is turned off.",
-  "load": "Load plugin folder…",
+  "load": "Load plugin folder",
   "pickFolder": "Choose the plugin folder",
   "empty": "No developer plugin is loaded.",
   "listLabel": "Developer plugins",

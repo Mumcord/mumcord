@@ -33,7 +33,7 @@
   "panel": {
     "open": "悄悄話或喊話",
     "menu": "悄悄話和喊話目標",
-    "manage": "管理目標…",
+    "manage": "管理目標",
     "none": "尚無目標",
     "indicatorWhisper": "正在對 {{target}} 說悄悄話",
     "indicatorShout": "正在對 {{target}} 喊話",
