@@ -9,6 +9,7 @@ import {
   snippet,
   SNIPPET_CHARS,
 } from "./reply";
+import { cardToHtml } from "./cards";
 import { sanitizeHtml } from "./sanitize";
 
 function message(id: string, sender: string, body: string): ChatMessage {
@@ -91,6 +92,32 @@ describe("reply quotes", () => {
       name: "Maya",
       snippet: "Image",
     });
+  });
+
+  it("quotes a card as its title and text, not as raw markup (#1102)", () => {
+    const typed = message(
+      "3",
+      "Crash reports",
+      '[card title="New issue: Emoji picker crashes" color=error url="https://example.test/1"]' +
+        "<b>Steps</b> &lt;script&gt; open it[/card]",
+    );
+    expect(quoteFor(typed, "Crash reports", "Image")).toEqual({
+      name: "Crash reports",
+      snippet: "New issue: Emoji picker crashes · Steps <script> open it",
+    });
+    const wire = message(
+      "4",
+      "Crash reports",
+      `see below ${cardToHtml({
+        title: "Build failed",
+        color: "warning",
+        icon: null,
+        image: null,
+        url: "https://example.test/2",
+        body: "",
+      })}`,
+    );
+    expect(quoteFor(wire, "Crash reports", "Image").snippet).toBe("see below Build failed");
   });
 
   it("finds the latest matching original before the reply", () => {

@@ -14,7 +14,7 @@
 //     npm run e2e -- --spec e2e/walkthrough/screenshots-composer.e2e.ts
 import type { ChildProcess } from "node:child_process";
 import { join } from "node:path";
-import { browser, $ } from "@wdio/globals";
+import { browser, expect, $ } from "@wdio/globals";
 import { app, repoRoot, testenv } from "../helpers/index.ts";
 import { runOk } from "../helpers/run.ts";
 import {
@@ -278,10 +278,16 @@ describe("chat input bar screenshots (issue #596)", function () {
     );
   });
 
-  it("replying to a message", async () => {
+  it("replying to a card: plain text in the strip, clear of the formatting pill (#1102)", async () => {
+    await priya.run(
+      `say --channel Lobby "[card title=&quot;New issue: Emoji picker crashes&quot; color=error]Opening the picker in a DM closes the app.[/card]"`,
+    );
+    await $("section[aria-label^='Card: New issue']").waitForDisplayed({ timeout: 15_000 });
     await both("chat-input-reply", async () => {
       await lobbyChat();
-      const message = $(`//li[contains(@class,'chat-message')][contains(.,'0.7.1 crash yet')]`);
+      const message = $(
+        `//li[contains(@class,'chat-message')][.//section[starts-with(@aria-label,'Card: New issue')]]`,
+      );
       await message.waitForDisplayed();
       await message.moveTo();
       await sleep(400);
@@ -291,6 +297,16 @@ describe("chat input bar screenshots (issue #596)", function () {
       await reply.click();
       await parkPointer();
       await sleep(800);
+      const strip = $(".chat-composer__reply-text");
+      await expect(strip).toHaveText(
+        "Replying to Priya: New issue: Emoji picker crashes · Opening the picker in a DM closes the app.",
+      );
+      const gap = await browser.execute(() => {
+        const pill = document.querySelector(".chat-format")?.getBoundingClientRect();
+        const replyBar = document.querySelector(".chat-composer__reply")?.getBoundingClientRect();
+        return pill && replyBar && pill.height > 0 ? pill.top - replyBar.bottom : null;
+      });
+      expect(gap).toBeGreaterThanOrEqual(0);
     });
   });
 

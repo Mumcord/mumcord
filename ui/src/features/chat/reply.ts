@@ -7,6 +7,7 @@
  * users and is untrusted: it is only ever read and shown as plain text, with capped lengths.
  */
 import type { ChatMessage } from "../../api";
+import { extractCards, type MessageCard } from "./cards";
 import { escapeHtml } from "./markdown";
 import { htmlToText, sanitizeHtml } from "./sanitize";
 
@@ -114,12 +115,18 @@ export function replyOf(message: ChatMessage): ParsedReply | null {
   return reply;
 }
 
-/** The visible text of a message without its own reply quote. */
+// A card reads as its title and its text, so a preview never shows the card's markup (#1102).
+function cardText(card: MessageCard): string {
+  return [card.title ?? "", htmlToText(card.body)].filter((part) => part !== "").join(" · ");
+}
+
+/** The visible text of a message without its own reply quote; cards read as title and text. */
 export function messageText(message: ChatMessage): string {
   let text = texts.get(message);
   if (text === undefined) {
     const reply = replyOf(message);
-    text = collapse(htmlToText(reply ? reply.rest : message.body));
+    const { rest, cards } = extractCards(reply ? reply.rest : sanitizeHtml(message.body));
+    text = collapse([htmlToText(rest), ...cards.map(cardText)].join(" "));
     texts.set(message, text);
   }
   return text;

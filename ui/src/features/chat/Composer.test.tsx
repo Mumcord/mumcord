@@ -302,6 +302,45 @@ describe("Composer replies", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cancel reply" }));
     expect(onCancel).toHaveBeenCalledTimes(3);
   });
+
+  it("keeps the reply bar outside the bar that carries the formatting pill (#1102)", async () => {
+    await connectedMock();
+    const onCancel = vi.fn();
+    const { container } = render(
+      <Composer
+        target={{ kind: "channel", channelId: 1 }}
+        conversation={{ kind: "channel", channelId: 1 }}
+        limits={LIMITS}
+        label="Message #Lobby"
+        blockedReason={null}
+        reply={{ name: "Crash reports", snippet: "New issue: Emoji picker crashes" }}
+        onCancelReply={onCancel}
+      />,
+    );
+    const input = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Message #Lobby" });
+    await waitFor(() => {
+      expect(input).toHaveFocus();
+    });
+    const toolbar = screen.getByRole("toolbar", { name: "Formatting" });
+    const replyBar = screen.getByText(/Replying to/).closest(".chat-composer__reply");
+    expect(replyBar).not.toBeNull();
+    // The pill hangs over the top edge of the bar; the reply bar sits above the bar, never in it,
+    // and leaves the pill's overhang free (chat.css: --format-pill-overhang).
+    const bar = toolbar.closest(".chat-composer__bar");
+    expect(bar?.contains(replyBar)).toBe(false);
+    expect(replyBar?.compareDocumentPosition(bar as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(replyBar).toHaveTextContent(
+      "Replying to Crash reports: New issue: Emoji picker crashes",
+    );
+
+    const cancel = within(replyBar as HTMLElement).getByRole("button", { name: "Cancel reply" });
+    cancel.focus();
+    fireEvent.keyDown(cancel, { key: "Enter" });
+    fireEvent.click(cancel);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(input).toHaveFocus();
+    expect(await axeViolations(container)).toEqual([]);
+  });
 });
 
 describe("Composer cards", () => {
