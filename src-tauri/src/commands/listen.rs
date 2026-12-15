@@ -122,3 +122,55 @@ pub fn listen_set_lowered_level(engine: State<'_, Engine>, level: f32) -> ApiRes
     engine.listen_set_lowered_level(level);
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::commands::types::ErrorCode;
+    use crate::test_support::TestApp;
+
+    #[test]
+    fn listening_needs_a_connection_to_the_server() {
+        let t = TestApp::new();
+        let listen = t
+            .block_on(channel_listen(t.engine(), 1, 3))
+            .expect_err("listen");
+        assert_eq!(listen.code, ErrorCode::NotConnected);
+        assert_eq!(
+            channel_unlisten(t.engine(), 1, 3)
+                .expect_err("unlisten")
+                .code,
+            ErrorCode::NotConnected
+        );
+        assert_eq!(
+            channel_set_listen_volume(t.engine(), 1, 3, 50, true)
+                .expect_err("volume")
+                .code,
+            ErrorCode::NotConnected
+        );
+        assert_eq!(
+            channel_set_listen_lowering(t.engine(), 1, 3, true)
+                .expect_err("lowering")
+                .code,
+            ErrorCode::NotConnected
+        );
+        listen_set_lowered_level(t.engine(), 0.5).expect("lowered level");
+    }
+
+    #[test]
+    fn a_listened_channel_keeps_volume_and_lowering() {
+        let channel = ListenedChannel::from(mumcord_engine::ListenedChannelView {
+            channel_id: 4,
+            volume_percent: 80,
+            lower_while_talking: true,
+        });
+        assert_eq!(
+            channel,
+            ListenedChannel {
+                channel_id: 4,
+                volume_percent: 80,
+                lower_while_talking: true,
+            }
+        );
+    }
+}
