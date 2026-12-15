@@ -145,6 +145,7 @@ Mumcord can send a few plain measurements to the Mumcord team, so the team knows
   - _Screen sharing and cameras you send:_ codec, resolution, frame rate, hardware or software encoder, the share of dropped frames and how long it ran.
 
   Usage measurements are kept for 3 months.
+
 - **Never sent:** names (yours or anyone else's), server addresses, chat messages, audio, pictures or video, certificate hashes (your identity), and anything about plugins (which ones are installed, their versions or crashes).
 - **Where to:** `crash.mumcord.app`, the same service as crash reports, over an encrypted connection. The service deletes older data on its own after the times above. Like every web server it sees your IP address while it receives a report; it uses the address only to limit how many reports one address can send in a short time and does not store it with the report.
 - **No waiting, no queue:** sending runs in the background with a short timeout and is never retried. If the service is slow or cannot be reached, the report is dropped; nothing is kept on disk to send later.
