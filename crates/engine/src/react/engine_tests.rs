@@ -303,3 +303,169 @@ async fn the_own_other_device_reacts_in_a_private_chat_this_client_holds() {
     assert_eq!(chips(&shown), [(HEART.to_owned(), 1, true)]);
     assert_eq!(c.engine.reaction_refusals(id), 0);
 }
+
+/// Bea's message in the Lobby, as stored here.
+async fn bea_wrote(c: &mut Connected, body: &str) -> ChatMessageView {
+    c.server.send(
+        MessageType::TextMessage,
+        &proto::TextMessage {
+            actor: Some(BEA),
+            channel_id: vec![LOBBY],
+            message: body.into(),
+            ..Default::default()
+        },
+    );
+    let wanted = body.to_owned();
+    c.event(move |e| match e {
+        EngineEvent::MessageReceived(m) if m.body == wanted => Some(*m),
+        _ => None,
+    })
+    .await
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn one_person_has_at_most_ten_different_reactions_on_a_message() {
+    let c = setup().await;
+    let id = c.server_id;
+    let message = c
+        .engine
+        .send_channel_message(id, LOBBY, "vote")
+        .await
+        .expect("sent");
+    for emoji in
+        "\u{1F600}\u{1F601}\u{1F602}\u{1F923}\u{1F603}\u{1F604}\u{1F605}\u{1F606}\u{1F609}\u{1F60A}"
+            .chars()
+    {
+        c.engine
+            .message_react(id, &message.id, &emoji.to_string(), true)
+            .expect("within the limit");
+    }
+    let error = c
+        .engine
+        .message_react(id, &message.id, "\u{1F60B}", true)
+        .expect_err("over the limit");
+    assert_eq!(error.kind, ErrorKind::InvalidInput);
+    // Clicking an emoji that is already on does not count twice.
+    let shown = c
+        .engine
+        .message_react(id, &message.id, "\u{1F600}", true)
+        .expect("unchanged");
+    assert_eq!(shown.len(), 10);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_guest_reacts_under_its_name() {
+    let mut welcome = welcome();
+    welcome.own_hash = None;
+    let mut c = connect(welcome, "Me").await;
+    hello(&mut c, ALEX).await;
+    let id = c.server_id;
+    let message = c
+        .engine
+        .send_channel_message(id, LOBBY, "hi")
+        .await
+        .expect("sent");
+    let shown = c
+        .engine
+        .message_react(id, &message.id, THUMBS, true)
+        .expect("reacted");
+    assert_eq!(chips(&shown), [(THUMBS.to_owned(), 1, true)]);
+    assert_eq!(shown[0].reactors[0].name, "Me");
+    settle(&c);
+    let (to, notice) = sent(&c);
+    assert_eq!(to, [ALEX]);
+    assert_eq!(notice.emoji, THUMBS);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_partner_reacts_in_a_private_chat_once() {
+    let mut c = setup().await;
+    let id = c.server_id;
+    let message = c
+        .engine
+        .send_private_message(id, BEA, "lunch?")
+        .await
+        .expect("sent");
+    let mut notice = notice_for(&message, None, HEART);
+    notice.message.k = store_ref_key(
+        changes::conversation_part(&Conversation::Private("bb22".into())),
+        &message.sender_name,
+        message.sender_cert_hash.as_deref(),
+        &message.body,
+    );
+    send_notice(&c, BEA, 1, &notice);
+    let shown = reactions_of(&mut c, &message.id).await;
+    assert_eq!(chips(&shown), [(HEART.to_owned(), 1, false)]);
+    // The same reaction again changes nothing.
+    send_notice(&c, BEA, 2, &notice);
+    let mut thumbs = notice.clone();
+    thumbs.emoji = THUMBS.into();
+    send_notice(&c, TWIN, 1, &thumbs);
+    let shown = reactions_of(&mut c, &message.id).await;
+    assert_eq!(shown.len(), 2);
+    assert_eq!(c.engine.reaction_refusals(id), 0);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn reactions_from_history_records_are_named_and_marked_second_hand() {
+    use super::{Holder, ReactionRecord};
+    use mumcord_store::ReactionSource;
+
+    let mut c = setup().await;
+    let id = c.server_id;
+    let bea = bea_wrote(&mut c, "pizza tonight").await;
+    let key = store_ref_key("Lobby", "Bea", Some("bb22"), "pizza tonight");
+    let holder = Holder {
+        cert: "bb22",
+        name: "Bea",
+    };
+    let record = |by, emoji| ReactionRecord {
+        channel_key: "Lobby",
+        ref_key: key,
+        sent_at: bea.sent_at,
+        at: now_millis(),
+        by,
+        emoji,
+        on: true,
+    };
+    let carry = |record: &ReactionRecord<'_>| {
+        c.engine
+            .carry_out_reaction_record(id, &holder, record, now_millis())
+    };
+    // Bea's own reaction is first-hand; Alex's comes second-hand, named as he is online; a
+    // stranger is named by the start of the certificate.
+    assert_eq!(
+        carry(&record("bb22", THUMBS)),
+        Ok(Some(ReactionSource::FirstHand))
+    );
+    assert_eq!(
+        carry(&record("AA11", HEART)),
+        Ok(Some(ReactionSource::SecondHand))
+    );
+    assert_eq!(
+        carry(&record("0123456789abcdef", HEART)),
+        Ok(Some(ReactionSource::SecondHand))
+    );
+    assert_eq!(carry(&record("bb22", THUMBS)), Ok(None));
+    assert!(carry(&record("bb22", "no")).is_err());
+    let history = c
+        .engine
+        .history_load(id, bea.conversation.clone(), None, 10)
+        .expect("history");
+    let chips_now = &history
+        .iter()
+        .find(|m| m.id == bea.id)
+        .expect("bea")
+        .reactions;
+    let mut names: Vec<String> = chips_now
+        .iter()
+        .flat_map(|chip| chip.reactors.iter().map(|r| r.name.clone()))
+        .collect();
+    names.sort();
+    assert_eq!(names, ["01234567", "Alex", "Bea"]);
+    let heart = chips_now
+        .iter()
+        .find(|chip| chip.emoji == HEART)
+        .expect("heart");
+    assert_eq!(heart.reporters, ["Bea"]);
+}
