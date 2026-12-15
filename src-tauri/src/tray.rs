@@ -1083,6 +1083,8 @@ mod tests {
         assert!(Dnd::from(&manual).manual);
     }
 
+    // macOS only builds menus on the main thread, and test threads are never the main thread.
+    #[cfg(not(target_os = "macos"))]
     #[test]
     fn the_tauri_menu_gives_clickable_items_the_index_of_their_action() {
         let app = tauri::test::mock_app();
