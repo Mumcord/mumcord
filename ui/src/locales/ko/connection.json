@@ -77,7 +77,6 @@
     "bandwidthHintWithin": "저지연 모드 사용 시: ≈ {{value}}kbit/s(10ms 패킷), 제한 이내입니다.",
     "bandwidthHintOver": "저지연 모드 사용 시: ≈ {{value}}kbit/s(10ms 패킷), 제한을 초과합니다.",
     "bandwidthHintNoLimit": "저지연 모드 사용 시: ≈ {{value}}kbit/s(10ms 패킷).",
-    "beta": "베타",
     "moreInfo": "자세한 정보: {{topic}}",
     "effectiveShort": "현재 전송 중",
     "effectiveTip": "패킷 손실에 맞춰 조정된 후 현재 전송되는 비트레이트입니다.",

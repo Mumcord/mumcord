@@ -86,7 +86,6 @@
     "musicIncluded": "저지연 모드가 켜져 있으면 포함됩니다.",
     "lowLatency": "저지연 모드",
     "lowLatencyHint": "가장 작은 패킷. 대역폭은 더 쓰고 안정성은 낮아집니다.",
-    "beta": "베타",
     "on": "켜짐",
     "off": "꺼짐",
     "followsDefault": "기본값({{value}})",

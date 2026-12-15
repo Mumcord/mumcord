@@ -80,7 +80,6 @@
     "bandwidthHintWithin": "Z trybem niskich opóźnień: ≈ {{value}} kbit/s (pakiety po 10 ms), nadal w limicie.",
     "bandwidthHintOver": "Z trybem niskich opóźnień: ≈ {{value}} kbit/s (pakiety po 10 ms), ponad limitem.",
     "bandwidthHintNoLimit": "Z trybem niskich opóźnień: ≈ {{value}} kbit/s (pakiety po 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Więcej informacji: {{topic}}",
     "effectiveShort": "Aktualnie wysyłane",
     "effectiveTip": "Przepływność wysyłana w tej chwili, po dostosowaniu do utraty pakietów.",

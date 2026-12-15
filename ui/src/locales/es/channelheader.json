@@ -90,7 +90,6 @@
     "musicIncluded": "Incluido mientras el modo de baja latencia está activado.",
     "lowLatency": "Modo de baja latencia",
     "lowLatencyHint": "Paquetes más pequeños. Más ancho de banda, menos robusto.",
-    "beta": "Beta",
     "on": "activado",
     "off": "desactivado",
     "followsDefault": "Predeterminado ({{value}})",

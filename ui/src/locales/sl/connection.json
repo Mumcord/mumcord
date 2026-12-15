@@ -80,7 +80,6 @@
     "bandwidthHintWithin": "Z načinom nizke zakasnitve: ≈ {{value}} kbit/s (paketi po 10 ms), še znotraj omejitve.",
     "bandwidthHintOver": "Z načinom nizke zakasnitve: ≈ {{value}} kbit/s (paketi po 10 ms), nad omejitvijo.",
     "bandwidthHintNoLimit": "Z načinom nizke zakasnitve: ≈ {{value}} kbit/s (paketi po 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Več informacij: {{topic}}",
     "effectiveShort": "Trenutno se pošilja",
     "effectiveTip": "Bitna hitrost, ki se trenutno pošilja, po prilagoditvi izgubi paketov.",

@@ -79,7 +79,6 @@
     "bandwidthHintWithin": "Са режимом малог кашњења: ≈ {{value}} kbit/s (пакети од 10 ms), и даље у оквиру ограничења.",
     "bandwidthHintOver": "Са режимом малог кашњења: ≈ {{value}} kbit/s (пакети од 10 ms), изнад ограничења.",
     "bandwidthHintNoLimit": "Са режимом малог кашњења: ≈ {{value}} kbit/s (пакети од 10 ms).",
-    "beta": "Бета",
     "moreInfo": "Више информација: {{topic}}",
     "effectiveShort": "Шаље се сада",
     "effectiveTip": "Брзина која се тренутно шаље, после прилагођавања губитку пакета.",

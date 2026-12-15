@@ -79,7 +79,6 @@
     "bandwidthHintWithin": "Cu modul cu latență redusă: ≈ {{value}} kbit/s (pachete de 10 ms), încă în limită.",
     "bandwidthHintOver": "Cu modul cu latență redusă: ≈ {{value}} kbit/s (pachete de 10 ms), peste limită.",
     "bandwidthHintNoLimit": "Cu modul cu latență redusă: ≈ {{value}} kbit/s (pachete de 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Mai multe informații: {{topic}}",
     "effectiveShort": "Se trimite acum",
     "effectiveTip": "Rata de biți trimisă acum, după adaptarea la pierderea de pachete.",

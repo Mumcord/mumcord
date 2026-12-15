@@ -77,7 +77,6 @@
     "bandwidthHintWithin": "低遅延モードでは約{{value}} kbit/s（10 msパケット）で、上限内に収まります。",
     "bandwidthHintOver": "低遅延モードでは約{{value}} kbit/s（10 msパケット）で、上限を超えます。",
     "bandwidthHintNoLimit": "低遅延モードでは約{{value}} kbit/s（10 msパケット）です。",
-    "beta": "ベータ",
     "moreInfo": "詳しい情報：{{topic}}",
     "effectiveShort": "現在の送信",
     "effectiveTip": "パケットロスに合わせて調整された、現在送信中のビットレートです。",

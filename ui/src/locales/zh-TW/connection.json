@@ -66,7 +66,6 @@
     "bandwidthHintWithin": "使用低延遲模式：≈ {{value}} kbit/s（10 ms 封包），仍在上限內。",
     "bandwidthHintOver": "使用低延遲模式：≈ {{value}} kbit/s（10 ms 封包），超過上限。",
     "bandwidthHintNoLimit": "使用低延遲模式：≈ {{value}} kbit/s（10 ms 封包）。",
-    "beta": "Beta",
     "moreInfo": "更多資訊：{{topic}}",
     "effectiveShort": "目前傳送",
     "effectiveTip": "根據封包遺失調整後，目前實際傳送的位元速率。",

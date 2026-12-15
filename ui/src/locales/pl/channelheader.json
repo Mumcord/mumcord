@@ -92,7 +92,6 @@
     "musicIncluded": "Uwzględnione, gdy tryb niskich opóźnień jest włączony.",
     "lowLatency": "Tryb niskich opóźnień",
     "lowLatencyHint": "Najmniejsze pakiety. Większe zużycie pasma, mniejsza odporność.",
-    "beta": "Beta",
     "on": "wł.",
     "off": "wył.",
     "followsDefault": "Domyślnie ({{value}})",

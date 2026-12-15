@@ -77,7 +77,6 @@
     "bandwidthHintWithin": "低延迟模式下：≈ {{value}} kbit/s（10 ms 包），仍在限制内。",
     "bandwidthHintOver": "低延迟模式下：≈ {{value}} kbit/s（10 ms 包），超过限制。",
     "bandwidthHintNoLimit": "低延迟模式下：≈ {{value}} kbit/s（10 ms 包）。",
-    "beta": "测试版",
     "moreInfo": "更多信息：{{topic}}",
     "effectiveShort": "当前发送",
     "effectiveTip": "在适应丢包后当前正在发送的比特率。",

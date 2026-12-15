@@ -79,7 +79,6 @@
     "bandwidthHintWithin": "Com o modo de baixa latência: ≈ {{value}} kbit/s (pacotes de 10 ms), ainda dentro do limite.",
     "bandwidthHintOver": "Com o modo de baixa latência: ≈ {{value}} kbit/s (pacotes de 10 ms), acima do limite.",
     "bandwidthHintNoLimit": "Com o modo de baixa latência: ≈ {{value}} kbit/s (pacotes de 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Mais informações: {{topic}}",
     "effectiveShort": "A enviar agora",
     "effectiveTip": "O débito enviado neste momento, após a adaptação à perda de pacotes.",

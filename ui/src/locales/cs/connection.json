@@ -80,7 +80,6 @@
     "bandwidthHintWithin": "S režimem nízké latence: ≈ {{value}} kbit/s (pakety po 10 ms), stále v limitu.",
     "bandwidthHintOver": "S režimem nízké latence: ≈ {{value}} kbit/s (pakety po 10 ms), nad limitem.",
     "bandwidthHintNoLimit": "S režimem nízké latence: ≈ {{value}} kbit/s (pakety po 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Další informace: {{topic}}",
     "effectiveShort": "Právě se odesílá",
     "effectiveTip": "Datový tok odesílaný právě teď, po přizpůsobení ztrátě paketů.",

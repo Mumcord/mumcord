@@ -78,7 +78,6 @@
     "bandwidthHintWithin": "Düşük gecikme moduyla: ≈ {{value}} kbit/s (10 ms paketler), hâlâ sınırın içinde.",
     "bandwidthHintOver": "Düşük gecikme moduyla: ≈ {{value}} kbit/s (10 ms paketler), sınırın üstünde.",
     "bandwidthHintNoLimit": "Düşük gecikme moduyla: ≈ {{value}} kbit/s (10 ms paketler).",
-    "beta": "Beta",
     "moreInfo": "Daha fazla bilgi: {{topic}}",
     "effectiveShort": "Şu an gönderilen",
     "effectiveTip": "Paket kaybına uyum sağladıktan sonra şu anda gönderilen bit hızı.",

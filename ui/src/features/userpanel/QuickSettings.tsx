@@ -484,6 +484,15 @@ export function QuickSettings({
                 },
               })),
             )}
+            {switchRow(
+              ICON.lowLatency,
+              t("audio.lowLatency", { ns: "settings" }),
+              t("audio.lowLatencyHint", { ns: "settings" }),
+              settings.lowLatency,
+              () => {
+                update({ lowLatency: !settings.lowLatency });
+              },
+            )}
           </Section>
           <Section title={t("quickSettings.appearance")}>
             {choiceRow(
@@ -606,15 +615,6 @@ export function QuickSettings({
               t("quickSettings.positionalViewerHint"),
               () => {
                 openPositionalViewer(menu.opener);
-              },
-            )}
-            {switchRow(
-              ICON.lowLatency,
-              t("audio.lowLatency", { ns: "settings" }),
-              t("audio.lowLatencyHint", { ns: "settings" }),
-              settings.lowLatency,
-              () => {
-                update({ lowLatency: !settings.lowLatency });
               },
             )}
             {actionRow(

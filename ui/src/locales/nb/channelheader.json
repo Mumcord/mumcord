@@ -88,7 +88,6 @@
     "musicIncluded": "Inkludert mens modus med lav forsinkelse er på.",
     "lowLatency": "Modus med lav forsinkelse",
     "lowLatencyHint": "Minste pakker. Mer båndbredde, mindre robust.",
-    "beta": "Beta",
     "on": "på",
     "off": "av",
     "followsDefault": "Standard ({{value}})",

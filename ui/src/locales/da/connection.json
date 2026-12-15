@@ -78,7 +78,6 @@
     "bandwidthHintWithin": "Med lav latenstid: ≈ {{value}} kbit/s (pakker på 10 ms), stadig inden for grænsen.",
     "bandwidthHintOver": "Med lav latenstid: ≈ {{value}} kbit/s (pakker på 10 ms), over grænsen.",
     "bandwidthHintNoLimit": "Med lav latenstid: ≈ {{value}} kbit/s (pakker på 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Mere information: {{topic}}",
     "effectiveShort": "Sender nu",
     "effectiveTip": "Den bitrate, der sendes lige nu, efter tilpasning til pakketab.",
