@@ -666,6 +666,7 @@ mod tests {
         assert_eq!(only_talkers.channel, "Lobby");
     }
 
+    #[cfg(target_os = "linux")]
     fn game(exe: &str) -> SeenGame {
         SeenGame {
             key: GameKey::Exe(exe.into()),
