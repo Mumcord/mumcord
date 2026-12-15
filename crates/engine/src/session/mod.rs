@@ -29,6 +29,8 @@ mod dispatch;
 mod dispatch_tests;
 pub mod extension;
 mod handles;
+#[cfg(all(test, feature = "mumble-plugins"))]
+mod handles_tests;
 mod local;
 mod machine;
 #[cfg(feature = "mumble-import")]
@@ -51,6 +53,8 @@ mod voice;
 #[cfg(test)]
 mod voice_tests;
 mod web;
+#[cfg(test)]
+mod web_tests;
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};

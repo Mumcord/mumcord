@@ -31,6 +31,8 @@ async fn voice_adds_counters_latency_and_the_device_list() {
     c.engine.join_channel(c.server_id, 1).expect("join");
     c.event(|e| matches!(e, EngineEvent::VoiceServerChanged(Some(_))).then_some(()))
         .await;
+    // Returns once the devices run.
+    c.engine.inner.ensure_audio().await.expect("audio");
     let stats = c.engine.connection_stats(c.server_id).expect("connected");
     assert!(stats.transport.is_some());
     assert!(stats.latency.is_some());
