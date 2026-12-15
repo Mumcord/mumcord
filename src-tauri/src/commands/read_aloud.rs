@@ -298,4 +298,15 @@ mod tests {
         let status = read_aloud_status(t.engine());
         assert_eq!((status.speaking, status.waiting), (None, Vec::new()));
     }
+
+    #[test]
+    fn a_check_settles_the_status_the_ui_shows() {
+        let t = crate::test_support::TestApp::new();
+        let check = t.block_on(read_aloud_check(t.engine())).expect("check");
+        assert_ne!(check.status.availability, ReadAloudAvailability::Unknown);
+        assert_eq!(
+            read_aloud_status(t.engine()).availability,
+            check.status.availability
+        );
+    }
 }
