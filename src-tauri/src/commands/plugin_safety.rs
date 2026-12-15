@@ -681,4 +681,165 @@ mod tests {
         assert_eq!(score.factors[0].effect, PluginEffect::Points { value: 5 });
         assert_eq!(PluginScored::from(Scored::Official), PluginScored::Official);
     }
+
+    #[test]
+    fn every_factor_and_hard_stop_keeps_its_meaning() {
+        use FactorKind as K;
+        let kinds: Vec<PluginFactorKind> = [
+            K::HighPermission,
+            K::WebSurface,
+            K::Relay,
+            K::MediumPermission,
+            K::LowPermissions,
+            K::Websites,
+            K::PackageSize,
+            K::WasmModules,
+            K::SourceLink,
+            K::Licence,
+            K::Reproducible,
+            K::KeyAge,
+            K::ExpectedKey,
+            K::DeveloperTrust,
+            K::RecentChange,
+            K::NoHistory,
+            K::NetworkFloor,
+        ]
+        .into_iter()
+        .map(Into::into)
+        .collect();
+        use PluginFactorKind as P;
+        assert_eq!(
+            kinds,
+            [
+                P::HighPermission,
+                P::WebSurface,
+                P::Relay,
+                P::MediumPermission,
+                P::LowPermissions,
+                P::Websites,
+                P::PackageSize,
+                P::WasmModules,
+                P::SourceLink,
+                P::Licence,
+                P::Reproducible,
+                P::KeyAge,
+                P::ExpectedKey,
+                P::DeveloperTrust,
+                P::RecentChange,
+                P::NoHistory,
+                P::NetworkFloor,
+            ]
+        );
+        let stops: Vec<PluginHardStop> = [
+            HardStop::InvalidSignature,
+            HardStop::HashMismatch,
+            HardStop::ManifestMismatch,
+            HardStop::Revoked,
+            HardStop::UnsafeOrigin,
+        ]
+        .into_iter()
+        .map(Into::into)
+        .collect();
+        assert_eq!(
+            stops,
+            [
+                PluginHardStop::InvalidSignature,
+                PluginHardStop::HashMismatch,
+                PluginHardStop::ManifestMismatch,
+                PluginHardStop::Revoked,
+                PluginHardStop::UnsafeOrigin,
+            ]
+        );
+        assert_eq!(
+            PluginEffect::from(Effect::Percent(-20)),
+            PluginEffect::Percent { value: -20 }
+        );
+    }
+
+    #[test]
+    fn an_install_check_carries_its_refusal_or_score_and_gate() {
+        let refused = PluginInstallCheck::from(InstallCheck::Refused {
+            refusal: Refusal {
+                stop: HardStop::Revoked,
+                reason: "revoked by the registry".into(),
+            },
+        });
+        assert_eq!(
+            refused,
+            PluginInstallCheck::Refused {
+                stop: PluginHardStop::Revoked,
+                reason: "revoked by the registry".into(),
+            }
+        );
+        let ready = PluginInstallCheck::from(InstallCheck::Ready {
+            score: InstallScore {
+                score: Scored::Refused(HardStop::UnsafeOrigin),
+                listing: Some(Scored::Official),
+                higher_than_listing: true,
+            },
+            gate: InstallGate {
+                confirm: Some(ConfirmKind::HighRisk),
+                blocked_by_safety: false,
+                reasons: vec![
+                    GateReason::HighRisk,
+                    GateReason::OwnCodeAndWebsites,
+                    GateReason::RepositoryWarning,
+                ],
+            },
+        });
+        let PluginInstallCheck::Ready { score, gate } = ready else {
+            panic!("expected a ready check");
+        };
+        assert_eq!(
+            score.score,
+            PluginScored::Refused {
+                stop: PluginHardStop::UnsafeOrigin
+            }
+        );
+        assert_eq!(score.listing, Some(PluginScored::Official));
+        assert!(score.higher_than_listing);
+        assert_eq!(gate.confirm, Some(PluginConfirmKind::HighRisk));
+        assert_eq!(
+            gate.reasons,
+            [
+                PluginGateReason::HighRisk,
+                PluginGateReason::OwnCodeAndWebsites,
+                PluginGateReason::RepositoryWarning,
+            ]
+        );
+        assert_eq!(
+            PluginConfirmKind::from(ConfirmKind::Understand),
+            PluginConfirmKind::Understand
+        );
+    }
+
+    #[test]
+    fn every_update_hold_keeps_its_details() {
+        let holds: Vec<PluginUpdateHold> = [
+            UpdateHold::NewWebsites { count: 2 },
+            UpdateHold::RiskUp {
+                from: Band::Low,
+                to: Band::High,
+            },
+            UpdateHold::ScoreUp { from: 10, to: 40 },
+            UpdateHold::BlockedBySafety,
+            UpdateHold::ScoreUnknown,
+        ]
+        .into_iter()
+        .map(Into::into)
+        .collect();
+        assert_eq!(
+            holds,
+            [
+                PluginUpdateHold::NewWebsites { count: 2 },
+                PluginUpdateHold::RiskUp {
+                    from: PluginBand::Low,
+                    to: PluginBand::High,
+                },
+                PluginUpdateHold::ScoreUp { from: 10, to: 40 },
+                PluginUpdateHold::BlockedBySafety,
+                PluginUpdateHold::ScoreUnknown,
+            ]
+        );
+    }
 }
