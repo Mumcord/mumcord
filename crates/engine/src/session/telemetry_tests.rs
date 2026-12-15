@@ -6,8 +6,9 @@ use std::net::TcpListener;
 use std::sync::mpsc;
 use std::time::Duration;
 
+use crate::chat::test_support::connect;
 use crate::telemetry::TelemetryPreviewSource;
-use crate::test_server::{WAIT, Welcome, connected};
+use crate::test_server::{WAIT, Welcome};
 use crate::{ConnState, EngineEvent};
 
 /// A local telemetry endpoint that answers 204 and hands over the request lines it gets.
@@ -39,7 +40,7 @@ fn endpoint() -> (String, mpsc::Receiver<String>) {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_connection_is_previewed_while_it_runs_and_reported_when_it_ends() {
-    let mut c = connected(Welcome::default(), "Me").await;
+    let mut c = connect(Welcome::default(), "Me").await;
     let (url, requests) = endpoint();
     c.engine
         .inner

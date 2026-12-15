@@ -3,7 +3,8 @@
 
 use super::lock;
 use super::test_support::connected_with_audio;
-use crate::test_server::{Connected, Welcome, connected};
+use crate::chat::test_support::connect;
+use crate::test_server::{Connected, Welcome};
 use crate::{ConnState, EngineEvent};
 
 fn welcome() -> Welcome {
@@ -36,7 +37,7 @@ async fn disconnecting_in_voice_ends_voice_and_the_connection() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_changed_certificate_asks_again_and_a_refusal_ends_the_connection() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     lock(&c.engine.inner.store)
         .set_trusted_cert(c.server_id, "AA:BB")
         .expect("trust");
@@ -61,7 +62,7 @@ async fn a_changed_certificate_asks_again_and_a_refusal_ends_the_connection() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_missing_server_identity_falls_back_to_the_default() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     let other = c
         .engine
         .identity_create("Other".into(), None)
@@ -89,7 +90,7 @@ async fn a_missing_server_identity_falls_back_to_the_default() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_lost_server_that_cannot_be_reached_is_retried_until_cancelled() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     // The server moves to a port nobody listens on.
     let port = std::net::TcpListener::bind("127.0.0.1:0")
         .expect("bind")

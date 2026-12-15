@@ -5,7 +5,8 @@ use std::time::Duration;
 use mumble_client_protocol::framing::MessageType;
 use mumble_client_protocol::{permissions, proto};
 
-use crate::test_server::{Connected, OWN_SESSION, WAIT, Welcome, connected};
+use crate::chat::test_support::connect;
+use crate::test_server::{Connected, OWN_SESSION, WAIT, Welcome};
 use crate::{ChannelPasswordState, ChannelPasswordView, EngineEvent, ErrorKind};
 
 const LOCKED: u32 = 1;
@@ -16,7 +17,7 @@ fn welcome() -> Welcome {
 
 /// Connected, with the login's own `Authenticate` taken from the server's queue.
 async fn fresh() -> Connected {
-    let c = connected(welcome(), "Me").await;
+    let c = connect(welcome(), "Me").await;
     let _: proto::Authenticate = c.server.expect(MessageType::Authenticate);
     c
 }

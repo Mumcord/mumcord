@@ -5,7 +5,8 @@ use mumble_client_protocol::proto;
 
 use super::test_support::connected_with_audio;
 use crate::EngineEvent;
-use crate::test_server::{Welcome, connected};
+use crate::chat::test_support::connect;
+use crate::test_server::Welcome;
 
 fn welcome() -> Welcome {
     Welcome::default().channel(1, 0, "Lobby")
@@ -13,7 +14,7 @@ fn welcome() -> Welcome {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_connection_has_link_figures() {
-    let c = connected(welcome(), "Me").await;
+    let c = connect(welcome(), "Me").await;
     let stats = c.engine.connection_stats(c.server_id).expect("connected");
     assert_eq!(stats.server_max_bandwidth_bps, Some(558_000));
     assert_eq!(stats.packets_received, 0);
@@ -53,7 +54,7 @@ async fn voice_adds_counters_latency_and_the_device_list() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn the_packet_inspector_captures_only_while_on() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     assert!(!c.engine.poll_packet_capture(None).capturing);
     c.engine.set_packet_capture(true);
     c.server.send(

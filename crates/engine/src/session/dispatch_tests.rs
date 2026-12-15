@@ -6,7 +6,8 @@ use mumble_client_protocol::{permissions, proto};
 
 use super::lock;
 use super::test_support::connected_with_audio;
-use crate::test_server::{Connected, OWN_SESSION, Welcome, connected};
+use crate::chat::test_support::connect;
+use crate::test_server::{Connected, OWN_SESSION, Welcome};
 use crate::{DenialKind, EngineEvent};
 
 const ALEX: u32 = 2;
@@ -40,7 +41,7 @@ async fn denied(c: &mut Connected) -> (bool, DenialKind, Option<u32>) {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_channel_created_after_the_sync_is_shown_asked_about_and_removed() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     c.server.send(
         MessageType::ChannelState,
         &proto::ChannelState {
@@ -91,7 +92,7 @@ async fn a_channel_created_after_the_sync_is_shown_asked_about_and_removed() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn people_who_come_and_get_banned_are_reported() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     c.server.send(
         MessageType::UserState,
         &proto::UserState {
@@ -142,7 +143,7 @@ async fn people_who_come_and_get_banned_are_reported() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn being_moved_by_someone_else_is_reported_and_remembered() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     c.server.send(
         MessageType::UserState,
         &proto::UserState {
@@ -173,7 +174,7 @@ async fn being_moved_by_someone_else_is_reported_and_remembered() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn refusals_say_whether_a_dialog_already_shows_them() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     let refuse =
         |session: Option<u32>, channel: Option<u32>, permission: u32| proto::PermissionDenied {
             permission: Some(permission),
@@ -208,7 +209,7 @@ async fn refusals_say_whether_a_dialog_already_shows_them() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn the_ban_list_and_the_registered_users_come_from_the_answers() {
-    let c = connected(admin_welcome(), "Me").await;
+    let c = connect(admin_welcome(), "Me").await;
     let engine = c.engine.clone();
     let server_id = c.server_id;
     let bans = tokio::spawn(async move { engine.ban_list_open(server_id).await });
@@ -249,7 +250,7 @@ async fn the_ban_list_and_the_registered_users_come_from_the_answers() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn watched_people_get_their_stats() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     c.engine
         .user_stats_watch(c.server_id, vec![ALEX])
         .expect("watch");
@@ -274,7 +275,7 @@ async fn watched_people_get_their_stats() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn context_actions_from_the_server_are_listed() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     c.server.send(
         MessageType::ContextActionModify,
         &proto::ContextActionModify {
@@ -342,7 +343,7 @@ fn hello_from(session: u32) -> proto::PluginDataTransmission {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_mumcord_hello_marks_the_person_and_is_answered() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     c.server
         .send(MessageType::PluginDataTransmission, &hello_from(ALEX));
     let alex = c
@@ -366,7 +367,7 @@ async fn a_mumcord_hello_marks_the_person_and_is_answered() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn nothing_a_blocked_person_sends_reaches_the_features() {
-    let mut c = connected(welcome().user(3, "Bea", 1, None), "Me").await;
+    let mut c = connect(welcome().user(3, "Bea", 1, None), "Me").await;
     c.engine.block_session(c.server_id, ALEX).expect("block");
     c.server
         .send(MessageType::PluginDataTransmission, &hello_from(ALEX));
@@ -393,7 +394,7 @@ async fn nothing_a_blocked_person_sends_reaches_the_features() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_description_known_by_hash_is_asked_for_once() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     assert!(c.engine.channel_description_request(999, 1).is_err());
     assert!(
         c.engine

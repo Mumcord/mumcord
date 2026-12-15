@@ -4,7 +4,8 @@ use mumble_client_protocol::framing::MessageType;
 use mumble_client_protocol::proto;
 
 use super::test_support::connected_with_audio;
-use crate::test_server::{Connected, OWN_SESSION, Welcome, connected};
+use crate::chat::test_support::connect;
+use crate::test_server::{Connected, OWN_SESSION, Welcome};
 use crate::{ActionOutcome, EngineEvent, ErrorKind, UserView};
 
 const ALEX: u32 = 2;
@@ -27,7 +28,7 @@ async fn upserted(c: &mut Connected, session: u32) -> UserView {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn volume_and_local_mute_are_saved_and_published() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     let err = c
         .engine
         .person_set_volume(c.server_id, ALEX, 201)
@@ -87,7 +88,7 @@ async fn a_changed_person_in_voice_reaches_the_pipeline() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_note_is_kept_and_shown_in_the_profile() {
-    let c = connected(welcome(), "Me").await;
+    let c = connect(welcome(), "Me").await;
     c.engine
         .person_set_note(c.server_id, ALEX, "met at the meetup")
         .expect("note");
@@ -109,7 +110,7 @@ async fn a_note_is_kept_and_shown_in_the_profile() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_profile_announced_by_hash_is_fetched_from_the_server() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     c.server.send(
         MessageType::UserState,
         &proto::UserState {
@@ -143,7 +144,7 @@ async fn a_profile_announced_by_hash_is_fetched_from_the_server() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn the_own_profile_leaves_out_the_status_lines() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     c.server.send(
         MessageType::UserState,
         &proto::UserState {
@@ -167,7 +168,7 @@ async fn the_own_profile_leaves_out_the_status_lines() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn friends_need_a_certificate_and_are_not_the_user() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     assert!(c.engine.friend_add(c.server_id, OWN_SESSION).is_err());
     assert!(c.engine.friend_add(c.server_id, BEA).is_err(), "no cert");
     assert!(c.engine.friend_add(c.server_id, 99).is_err());
@@ -192,7 +193,7 @@ async fn friends_need_a_certificate_and_are_not_the_user() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_move_is_confirmed_by_the_echo() {
-    let c = connected(welcome(), "Me").await;
+    let c = connect(welcome(), "Me").await;
     let not_found = c
         .engine
         .person_move(c.server_id, ALEX, 42)

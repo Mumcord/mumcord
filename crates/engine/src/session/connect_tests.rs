@@ -6,7 +6,8 @@ use mumble_client_protocol::proto;
 
 use super::lock;
 use super::test_support::connected_with_audio;
-use crate::test_server::{Connected, FakeServer, Welcome, connected, wait_event};
+use crate::chat::test_support::connect;
+use crate::test_server::{Connected, FakeServer, Welcome, wait_event};
 use crate::{ConnState, Engine, EngineEvent, ErrorKind, PasswordChange, SecretStore, ServerFields};
 
 fn welcome() -> Welcome {
@@ -44,7 +45,7 @@ async fn synced(c: &mut Connected, server_id: i64) {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn states_of_the_connected_servers() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     let connected_state = ConnState::Connected {
         server_id: c.server_id,
     };
@@ -85,7 +86,7 @@ async fn states_of_the_connected_servers() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_second_server_needs_room_and_uses_a_typed_password() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     let second = FakeServer::start(welcome());
     let id = c
         .engine

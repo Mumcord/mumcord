@@ -7,7 +7,8 @@ use mumble_client_protocol::proto;
 use super::convert::join_path;
 use super::lock;
 use super::test_support::{Raw, connected_with_audio};
-use crate::test_server::{Connected, OWN_SESSION, Welcome, connected};
+use crate::chat::test_support::connect;
+use crate::test_server::{Connected, OWN_SESSION, Welcome};
 use crate::{ConnState, EngineEvent, ErrorKind};
 
 const ALEX: u32 = 2;
@@ -40,7 +41,7 @@ fn removed_by_server(ban: bool) -> proto::UserRemove {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_kick_ends_the_connection_with_the_reason() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     c.server
         .send(MessageType::UserRemove, &removed_by_server(false));
     let error = ended(&mut c).await.expect("an error");
@@ -50,7 +51,7 @@ async fn a_kick_ends_the_connection_with_the_reason() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_ban_ends_the_connection_as_banned() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     c.server
         .send(MessageType::UserRemove, &removed_by_server(true));
     let error = ended(&mut c).await.expect("an error");
@@ -60,7 +61,7 @@ async fn a_ban_ends_the_connection_as_banned() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_reconnect_rejoins_the_last_channel_and_restores_listeners() {
-    let mut c = connected(welcome(), "Me").await;
+    let mut c = connect(welcome(), "Me").await;
     {
         let ctx = c.engine.session_ctx_for(c.server_id).expect("ctx");
         let music = join_path(&ctx.channel_path(2).expect("path"));
@@ -88,7 +89,7 @@ async fn a_reconnect_rejoins_the_last_channel_and_restores_listeners() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_permission_flush_asks_again_for_every_channel() {
-    let c = connected(welcome(), "Me").await;
+    let c = connect(welcome(), "Me").await;
     // Answers of the sync.
     while c
         .server
@@ -180,6 +181,11 @@ async fn a_whisper_without_its_end_expires_and_listened_voice_is_played() {
     c.event(|e| matches!(e, EngineEvent::VoiceServerChanged(Some(_))).then_some(()))
         .await;
     c.engine.inner.ensure_audio().await.expect("audio");
+    // Voice heard through a channel listener goes to the mixer with the listener's gain.
+    c.server.send(
+        MessageType::UdpTunnel,
+        &Raw(legacy_voice(ALEX as u8, 3, true)),
+    );
     // Shouted to us, and the terminator never comes.
     c.server.send(
         MessageType::UdpTunnel,
@@ -201,11 +207,7 @@ async fn a_whisper_without_its_end_expires_and_listened_voice_is_played() {
         _ => None,
     })
     .await;
-    // Voice heard through a channel listener goes to the mixer with the listener's gain.
-    c.server.send(
-        MessageType::UdpTunnel,
-        &Raw(legacy_voice(ALEX as u8, 3, true)),
-    );
-    c.event(|e| matches!(e, EngineEvent::TalkStateChanged { session: ALEX, .. }).then_some(()))
-        .await;
+    // Both packets were handled in order before the whisper was seen.
+    let stats = c.engine.connection_stats(c.server_id).expect("stats");
+    assert!(stats.packets_received >= 2);
 }

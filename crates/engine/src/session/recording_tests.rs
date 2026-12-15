@@ -5,8 +5,9 @@ use mumble_client_protocol::proto;
 
 use super::test_support::{Devices, connected_with_audio};
 use crate::EngineEvent;
+use crate::chat::test_support::connect;
 use crate::recording::{RecordingEnd, RecordingFormat, RecordingMode, RecordingStartError};
-use crate::test_server::{Connected, OWN_SESSION, Welcome, connected};
+use crate::test_server::{Connected, OWN_SESSION, Welcome};
 
 fn welcome() -> Welcome {
     Welcome::default()
@@ -57,7 +58,7 @@ async fn saved(c: &mut Connected) -> crate::recording::RecordingSaved {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn recording_needs_voice() {
-    let c = connected(welcome(), "Me").await;
+    let c = connect(welcome(), "Me").await;
     let folder = tempfile::tempdir().expect("folder");
     let err = c
         .engine

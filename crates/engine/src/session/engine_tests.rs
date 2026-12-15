@@ -3,7 +3,8 @@
 use mumcord_store::Error as StoreError;
 
 use super::store_error;
-use crate::test_server::{Welcome, connected};
+use crate::chat::test_support::connect;
+use crate::test_server::Welcome;
 use crate::{Engine, EngineEvent, ErrorKind, SecretStore};
 
 #[tokio::test]
@@ -23,7 +24,7 @@ async fn a_data_folder_that_cannot_be_created_is_reported() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn events_carry_their_server() {
-    let mut c = connected(Welcome::default().channel(1, 0, "Lobby"), "Me").await;
+    let mut c = connect(Welcome::default().channel(1, 0, "Lobby"), "Me").await;
     c.server.send(
         mumble_client_protocol::framing::MessageType::ChannelRemove,
         &mumble_client_protocol::proto::ChannelRemove { channel_id: 1 },
