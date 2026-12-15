@@ -64,7 +64,7 @@
   "quick": {
     "open": "Äänenlaatu",
     "title": "Äänenlaatu",
-    "status": "Ping {{latency}}, häviö {{loss}}",
+    "status": "Ping {{latency}} · Häviö {{loss}}",
     "lowLatency": "Pienen viiveen tila",
     "lowLatencyHint": "Yhteissoittoon reaaliajassa. Toimii parhaiten Push-to-talkin kanssa.",
     "voiceSettings": "Ääniasetukset",

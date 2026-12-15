@@ -65,7 +65,7 @@
   "quick": {
     "open": "Qualidade de voz",
     "title": "Qualidade de voz",
-    "status": "Ping {{latency}}, perda {{loss}}",
+    "status": "Ping {{latency}} · Perda {{loss}}",
     "lowLatency": "Modo de baixa latência",
     "lowLatencyHint": "Para tocar música em conjunto em tempo real. Funciona melhor com push-to-talk.",
     "voiceSettings": "Definições de voz",

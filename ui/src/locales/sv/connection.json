@@ -64,7 +64,7 @@
   "quick": {
     "open": "Röstkvalitet",
     "title": "Röstkvalitet",
-    "status": "Ping {{latency}}, förlust {{loss}}",
+    "status": "Ping {{latency}} · Förlust {{loss}}",
     "lowLatency": "Läge för låg fördröjning",
     "lowLatencyHint": "För att spela musik tillsammans i realtid. Fungerar bäst med Push-to-talk.",
     "voiceSettings": "Röstinställningar",

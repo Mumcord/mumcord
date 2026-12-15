@@ -64,7 +64,7 @@
   "quick": {
     "open": "Hangminőség",
     "title": "Hangminőség",
-    "status": "Ping {{latency}}, veszteség {{loss}}",
+    "status": "Ping {{latency}} · Veszteség {{loss}}",
     "lowLatency": "Alacsony késleltetésű mód",
     "lowLatencyHint": "Közös zenéléshez valós időben. Push-to-talk használatával működik a legjobban.",
     "voiceSettings": "Hangbeállítások",

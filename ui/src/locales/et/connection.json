@@ -64,7 +64,7 @@
   "quick": {
     "open": "Hääle kvaliteet",
     "title": "Hääle kvaliteet",
-    "status": "Ping {{latency}}, kadu {{loss}}",
+    "status": "Ping {{latency}} · Kadu {{loss}}",
     "lowLatency": "Väikese viivitusega režiim",
     "lowLatencyHint": "Muusika koos tegemiseks reaalajas. Push-to-talk töötab kõige paremini.",
     "voiceSettings": "Hääleseaded",

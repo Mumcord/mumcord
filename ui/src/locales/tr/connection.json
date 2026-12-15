@@ -64,7 +64,7 @@
   "quick": {
     "open": "Ses kalitesi",
     "title": "Ses kalitesi",
-    "status": "Ping {{latency}}, kayıp {{loss}}",
+    "status": "Ping {{latency}} · Kayıp {{loss}}",
     "lowLatency": "Düşük gecikme modu",
     "lowLatencyHint": "Gerçek zamanlı birlikte müzik çalmak için. En iyi Push-to-talk ile çalışır.",
     "voiceSettings": "Ses ayarları",

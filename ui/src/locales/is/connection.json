@@ -64,7 +64,7 @@
   "quick": {
     "open": "Raddgæði",
     "title": "Raddgæði",
-    "status": "Ping {{latency}}, tap {{loss}}",
+    "status": "Ping {{latency}} · Tap {{loss}}",
     "lowLatency": "Lítil töf",
     "lowLatencyHint": "Til að spila tónlist saman í rauntíma. Push-to-talk virkar best.",
     "voiceSettings": "Raddstillingar",

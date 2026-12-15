@@ -60,7 +60,7 @@
   "quick": {
     "open": "Якість голосу",
     "title": "Якість голосу",
-    "status": "Пінг {{latency}}, втрати {{loss}}",
+    "status": "Пінг {{latency}} · Втрати {{loss}}",
     "lowLatency": "Режим низької затримки",
     "lowLatencyHint": "Для спільної гри музики в реальному часі. Найкраще працює з Push-to-talk.",
     "voiceSettings": "Налаштування голосу",

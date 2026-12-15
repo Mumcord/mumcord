@@ -67,7 +67,7 @@
   "quick": {
     "open": "Kwalità tal-vuċi",
     "title": "Kwalità tal-vuċi",
-    "status": "Ping {{latency}}, telf {{loss}}",
+    "status": "Ping {{latency}} · Telf {{loss}}",
     "lowLatency": "Modalità b'latenza baxxa",
     "lowLatencyHint": "Biex iddoqq mużika flimkien f'ħin reali. Jaħdem l-aħjar bil-push-to-talk.",
     "voiceSettings": "Issettjar tal-vuċi",

@@ -64,7 +64,7 @@
   "quick": {
     "open": "Talekvalitet",
     "title": "Talekvalitet",
-    "status": "Ping {{latency}}, tap {{loss}}",
+    "status": "Ping {{latency}} · Tap {{loss}}",
     "lowLatency": "Modus med lav forsinkelse",
     "lowLatencyHint": "For å spille musikk sammen i sanntid. Push-to-talk virker best.",
     "voiceSettings": "Taleinnstillinger",
