@@ -13,7 +13,7 @@ use mumcord_engine::inspector::{
 };
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, Manager, State, WebviewWindow};
+use tauri::{AppHandle, Manager, Runtime, State, WebviewWindow};
 use tauri_specta::Event;
 
 use super::file_dialog::{SaveDialog, pick_save_path};
@@ -313,7 +313,13 @@ pub async fn packet_capture_export(
     dialog: SaveDialog,
     contents: String,
 ) -> ApiResult<bool> {
-    let Some(path) = pick_save_path(&window, dialog).await? else {
+    let path = pick_save_path(&window, dialog).await?;
+    write_export(path, &contents)
+}
+
+/// Writes an export to `path`, the save dialog's answer (`None`: cancelled).
+fn write_export(path: Option<std::path::PathBuf>, contents: &str) -> ApiResult<bool> {
+    let Some(path) = path else {
         return Ok(false);
     };
     std::fs::write(&path, contents)
@@ -406,13 +412,17 @@ pub fn packet_inspector_share(
     shared: State<'_, SharedView>,
     view: InspectorView,
 ) -> ApiResult<()> {
+    share(&app, &shared, view);
+    Ok(())
+}
+
+/// Keeps `view` for an inspector window that opens later and sends it to an open one.
+fn share<R: Runtime>(app: &AppHandle<R>, shared: &SharedView, view: InspectorView) {
     shared.set(view.clone());
-    if let Err(e) =
-        (InspectorViewChanged { view }).emit_to(&app, crate::aux_window::INSPECTOR.label)
+    if let Err(e) = (InspectorViewChanged { view }).emit_to(app, crate::aux_window::INSPECTOR.label)
     {
         tracing::warn!(error = %e, "updating the packet inspector window failed");
     }
-    Ok(())
 }
 
 /// The view the main window shared last; `null` before it shared one.
@@ -589,7 +599,25 @@ mod tests {
                 label: "Home".into(),
             }],
         };
-        shared().set(view.clone());
+        tauri_specta::Builder::<tauri::test::MockRuntime>::new()
+            .events(tauri_specta::collect_events![InspectorViewChanged])
+            .mount_events(&t.app)
+            .expect("events mount");
+        share(t.app.handle(), &shared(), view.clone());
         assert_eq!(packet_inspector_view(shared()).expect("view"), Some(view));
+    }
+
+    #[test]
+    fn an_export_is_written_where_the_user_chose() {
+        assert!(!write_export(None, "{}").expect("cancelled"));
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join("packets.json");
+        assert!(write_export(Some(path.clone()), "{\"packets\":[]}").expect("written"));
+        assert_eq!(
+            std::fs::read_to_string(&path).expect("read"),
+            "{\"packets\":[]}"
+        );
+        let refused = write_export(Some(dir.path().to_owned()), "{}").expect_err("a folder");
+        assert_eq!(refused.code, ErrorCode::Io);
     }
 }
