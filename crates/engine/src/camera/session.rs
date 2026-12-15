@@ -1623,6 +1623,67 @@ mod tests {
     }
 
     #[test]
+    fn relay_problems_name_the_preview_texts() {
+        let cases = [
+            (RelayUnavailable::NotConnected, "not-connected"),
+            (RelayUnavailable::RelayFull, "relay-full"),
+            (RelayUnavailable::RateLimited, "rate-limited"),
+            (RelayUnavailable::Denied, "denied"),
+            (
+                RelayUnavailable::Refused(RelayRefusal::NotAllowed),
+                "denied",
+            ),
+            (RelayUnavailable::NotRegistered, "not-registered"),
+            (RelayUnavailable::GroupNotAllowed, "group-not-allowed"),
+            (RelayUnavailable::NoHello, "no-hello"),
+            (RelayUnavailable::NoRelay, "relay-down"),
+            (RelayUnavailable::Unreachable, "relay-down"),
+        ];
+        for (relay, code) in cases {
+            assert_eq!(CameraFailure::from_relay(relay).code(), code);
+            assert_eq!(
+                CameraFailure::from_fanout(FanoutUnavailable::Relay(relay)).code(),
+                code
+            );
+        }
+        let fanout = [
+            (FanoutUnavailable::NotOffered, "use-not-allowed"),
+            (FanoutUnavailable::Mode, "mode"),
+            (FanoutUnavailable::NoCertificate, "no-certificate"),
+            (FanoutUnavailable::Lost, "relay-down"),
+        ];
+        for (fanout, code) in fanout {
+            assert_eq!(CameraFailure::from_fanout(fanout).code(), code);
+        }
+        assert_eq!(
+            CameraFailure::from_link(&P2pError::RelayRefused(RelayRefusal::RelayFull)),
+            CameraFailure::Refused
+        );
+        assert_eq!(
+            CameraFailure::from_link(&P2pError::RelayUnreachable),
+            CameraFailure::RelayDown
+        );
+    }
+
+    #[test]
+    fn every_failure_has_its_own_code() {
+        let failures = [
+            CameraFailure::Busy,
+            CameraFailure::Camera(CameraError::NoCamera),
+            CameraFailure::Camera(CameraError::PermissionDenied),
+            CameraFailure::Camera(CameraError::DeviceGone),
+            CameraFailure::Camera(CameraError::Unreadable),
+            CameraFailure::Camera(CameraError::Backend("x".into())),
+            CameraFailure::RelayEnded,
+            CameraFailure::NotConnected,
+        ];
+        let codes: std::collections::HashSet<_> =
+            failures.iter().map(CameraFailure::code).collect();
+        assert_eq!(codes.len(), failures.len());
+        assert!(codes.contains("busy") && codes.contains("camera-failed"));
+    }
+
+    #[test]
     fn broadcast_ids_are_sixteen_hex_digits() {
         assert_eq!(broadcast_hex(BroadcastId(0xab)), "00000000000000ab");
         assert_eq!(broadcast_hex(BroadcastId(u64::MAX)), "ffffffffffffffff");
