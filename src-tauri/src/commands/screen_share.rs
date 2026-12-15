@@ -686,30 +686,39 @@ pub fn screen_share_quality(
         .map(|info| info.view.into());
     Ok(engine
         .screen_share_media_stats(server)
-        .map(|s| ShareQuality {
-            quality: s.quality,
-            lowered: s.lowered.map(Into::into),
-            switched: s.switched.map(Into::into),
-            width: s.width,
-            height: s.height,
-            fps: s.fps,
-            kbps: s.kbps,
-            encoder,
-            viewers: s
-                .viewers
-                .into_iter()
-                .map(|v| ViewerQuality {
-                    session: v.session,
-                    fps: v.fps,
-                    struggling: v.struggling,
-                    slow: v.slow,
-                    codec: v.codec.map(Into::into),
-                    path: v.path.into(),
-                })
-                .collect(),
-            choice: choice.into(),
-            fanout,
-        }))
+        .map(|stats| share_quality(stats, encoder, choice, fanout)))
+}
+
+fn share_quality(
+    s: engine_share::ScreenMediaStats,
+    encoder: Option<ActiveEncoder>,
+    choice: QualityPrefs,
+    fanout: Option<ShareFanout>,
+) -> ShareQuality {
+    ShareQuality {
+        quality: s.quality,
+        lowered: s.lowered.map(Into::into),
+        switched: s.switched.map(Into::into),
+        width: s.width,
+        height: s.height,
+        fps: s.fps,
+        kbps: s.kbps,
+        encoder,
+        viewers: s
+            .viewers
+            .into_iter()
+            .map(|v| ViewerQuality {
+                session: v.session,
+                fps: v.fps,
+                struggling: v.struggling,
+                slow: v.slow,
+                codec: v.codec.map(Into::into),
+                path: v.path.into(),
+            })
+            .collect(),
+        choice: choice.into(),
+        fanout,
+    }
 }
 
 /// What the user's own watch of `session`'s share looks like (issue #163); the picture figures are
@@ -721,16 +730,21 @@ pub fn screen_share_watch_stats(
     session: SessionId,
 ) -> ApiResult<Option<WatchStats>> {
     let server_id = to_engine_server_id(server_id);
-    let path = match engine.screen_share_watch_via_relay(server_id, session) {
-        Some(true) => SharePath::Broadcast,
-        Some(false) | None => SharePath::Direct,
-    };
+    let path = watch_path(engine.screen_share_watch_via_relay(server_id, session));
     Ok(engine
         .screen_share_sound_stats(server_id, session)
         .map(|stats| WatchStats {
             path,
             rms: stats.rms,
         }))
+}
+
+/// `via_relay` is `None` while the watch has not settled on a path yet; it starts direct.
+fn watch_path(via_relay: Option<bool>) -> SharePath {
+    match via_relay {
+        Some(true) => SharePath::Broadcast,
+        Some(false) | None => SharePath::Direct,
+    }
 }
 
 /// Why the share runs below the sharer's pick.
@@ -1476,6 +1490,73 @@ mod tests {
     }
 
     #[test]
+    fn media_stats_become_the_sharers_quality_figures() {
+        let stats = engine_share::ScreenMediaStats {
+            quality: "1080p30".into(),
+            lowered: Some(engine_share::LoweredReason::ManyViewers),
+            width: 1920,
+            height: 1080,
+            fps: 30,
+            kbps: 4_000,
+            viewers: vec![
+                engine_share::ViewerMediaStats {
+                    session: 4,
+                    fps: 15,
+                    slow: true,
+                    codec: Some(engine_share::wire::Codec::Av1),
+                    path: engine_share::ViewerPath::Relay,
+                    ..Default::default()
+                },
+                engine_share::ViewerMediaStats {
+                    session: 5,
+                    fps: 30,
+                    struggling: true,
+                    ..Default::default()
+                },
+            ],
+            ..Default::default()
+        };
+        let quality = share_quality(stats, None, choice().into(), Some(ShareFanout::Starting));
+        assert_eq!(quality.quality, "1080p30");
+        assert_eq!(quality.lowered, Some(LoweredReason::ManyViewers));
+        assert_eq!(quality.switched, None);
+        assert_eq!(
+            (quality.width, quality.height, quality.fps, quality.kbps),
+            (1920, 1080, 30, 4_000)
+        );
+        assert_eq!(quality.choice, choice());
+        assert_eq!(quality.fanout, Some(ShareFanout::Starting));
+        assert_eq!(
+            quality.viewers,
+            [
+                ViewerQuality {
+                    session: 4,
+                    fps: 15,
+                    struggling: false,
+                    slow: true,
+                    codec: Some(VideoCodec::Av1),
+                    path: ViewerPath::Relay,
+                },
+                ViewerQuality {
+                    session: 5,
+                    fps: 30,
+                    struggling: true,
+                    slow: false,
+                    codec: None,
+                    path: ViewerPath::Direct,
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn a_watch_counts_as_broadcast_only_once_it_runs_over_the_relay() {
+        assert_eq!(watch_path(Some(true)), SharePath::Broadcast);
+        assert_eq!(watch_path(Some(false)), SharePath::Direct);
+        assert_eq!(watch_path(None), SharePath::Direct);
+    }
+
+    #[test]
     fn share_commands_without_a_share_are_refused() {
         use super::super::types::ErrorCode;
         let t = crate::test_support::TestApp::new();
@@ -1512,6 +1593,18 @@ mod tests {
             ]
         );
         assert!(screen_share_set_sound_level(t.engine(), 0.5).is_ok());
+        #[cfg(not(target_os = "freebsd"))]
+        assert_eq!(
+            screen_share_sound_support(t.engine()),
+            t.engine().screen_share_sound_unavailable().map(Into::into)
+        );
+        // Nothing asks "Which app's sound?", yet the list can be read; never an app twice.
+        if let Ok(apps) = screen_share_sound_apps(t.engine()) {
+            let mut ids: Vec<&str> = apps.iter().map(|a| a.id.as_str()).collect();
+            ids.sort_unstable();
+            ids.dedup();
+            assert_eq!(ids.len(), apps.len());
+        }
 
         assert!(screen_share_list(t.engine(), 7).expect("list").is_empty());
         assert_eq!(
