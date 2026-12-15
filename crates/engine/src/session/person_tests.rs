@@ -224,3 +224,38 @@ async fn a_move_is_confirmed_by_the_echo() {
     let outcome = moving.await.expect("task").expect("move");
     assert_eq!(outcome, ActionOutcome::Confirmed);
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_friend_who_comes_back_is_shown_online() {
+    let mut c = connect(welcome(), "Me").await;
+    c.engine.friend_add(c.server_id, ALEX).expect("friend");
+    c.server.send(
+        MessageType::UserRemove,
+        &proto::UserRemove {
+            session: ALEX,
+            ..Default::default()
+        },
+    );
+    c.event(|e| match e {
+        EngineEvent::FriendsChanged(f) if f.iter().all(|f| f.online.is_none()) => Some(()),
+        _ => None,
+    })
+    .await;
+    c.server.send(
+        MessageType::UserState,
+        &proto::UserState {
+            session: Some(7),
+            name: Some("Alex".into()),
+            channel_id: Some(1),
+            hash: Some("aa11".into()),
+            ..Default::default()
+        },
+    );
+    let friends = c
+        .event(|e| match e {
+            EngineEvent::FriendsChanged(f) if f.iter().any(|f| f.online.is_some()) => Some(f),
+            _ => None,
+        })
+        .await;
+    assert_eq!(friends.len(), 1);
+}

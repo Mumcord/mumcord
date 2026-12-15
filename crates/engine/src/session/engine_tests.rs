@@ -5,7 +5,7 @@ use mumcord_store::Error as StoreError;
 use super::store_error;
 use crate::chat::test_support::connect;
 use crate::test_server::Welcome;
-use crate::{Engine, EngineEvent, ErrorKind, SecretStore};
+use crate::{ConnState, Engine, EngineEvent, ErrorKind, SecretStore};
 
 #[tokio::test]
 async fn a_data_folder_that_cannot_be_created_is_reported() {
@@ -67,4 +67,19 @@ fn store_errors_map_to_the_ui_codes() {
     ] {
         assert_eq!(store_error(err).kind, kind);
     }
+}
+
+#[test]
+fn errors_read_with_their_kind_and_states_name_their_server() {
+    let err = crate::EngineError::new(ErrorKind::NotFound, "unknown channel");
+    assert_eq!(err.to_string(), "NotFound: unknown channel");
+    assert_eq!(ConnState::Disconnected { error: None }.server_id(), None);
+    assert_eq!(ConnState::Connecting { server_id: 4 }.server_id(), Some(4));
+    let retrying = ConnState::Reconnecting {
+        server_id: 5,
+        attempt: 1,
+        max_attempts: 3,
+        next_retry_secs: 2,
+    };
+    assert_eq!(retrying.server_id(), Some(5));
 }

@@ -88,3 +88,19 @@ async fn a_connection_is_previewed_while_it_runs_and_reported_when_it_ends() {
         assert_eq!(preview.metrics_source, TelemetryPreviewSource::Last);
     }
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn without_a_pending_install_report_the_preview_shows_an_example() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let (engine, _events) = crate::Engine::new(
+        dir.path(),
+        crate::SecretStore::in_memory(),
+        tokio::runtime::Handle::current(),
+    )
+    .expect("engine");
+    let preview = tokio::task::spawn_blocking(move || engine.telemetry_preview())
+        .await
+        .expect("preview");
+    assert_eq!(preview.install_source, TelemetryPreviewSource::Example);
+    assert_eq!(preview.metrics_source, TelemetryPreviewSource::Example);
+}
