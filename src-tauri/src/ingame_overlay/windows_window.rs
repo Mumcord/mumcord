@@ -16,7 +16,7 @@ use std::sync::{Arc, mpsc};
 
 use mumcord_engine::store::GameKey;
 use mumcord_overlay_ipc::render::{self, Image};
-use mumcord_overlay_ipc::wire::{Config, Scene};
+use mumcord_overlay_ipc::{Config, Scene};
 use windows_sys::Win32::Foundation::{
     CloseHandle, HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM,
 };

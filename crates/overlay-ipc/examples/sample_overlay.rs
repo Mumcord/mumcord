@@ -4,7 +4,7 @@
 #[cfg(feature = "render")]
 fn main() {
     use mumcord_overlay_ipc::render;
-    use mumcord_overlay_ipc::wire::{Config, Corner, Person, Scene};
+    use mumcord_overlay_ipc::{Config, Corner, Person, Scene};
 
     let config = Config {
         enabled: true,

@@ -3483,6 +3483,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ingame-overlay"
+version = "0.1.0"
+source = "git+https://github.com/Mumcord/ingame-overlay?rev=c5620ca41dbac49469406c68bb08bfa77c327828#c5620ca41dbac49469406c68bb08bfa77c327828"
+dependencies = [
+ "ash",
+ "libc",
+]
+
+[[package]]
 name = "inout"
 version = "0.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4397,6 +4406,7 @@ dependencies = [
  "gdk",
  "gtk",
  "image",
+ "ingame-overlay",
  "ksni",
  "libc",
  "minisign",
@@ -4641,7 +4651,7 @@ name = "mumcord-overlay-ipc"
 version = "0.13.0"
 dependencies = [
  "ab_glyph_rasterizer",
- "libc",
+ "ingame-overlay",
  "skrifa",
 ]
 
@@ -4650,7 +4660,7 @@ name = "mumcord-overlay-layer"
 version = "0.13.0"
 dependencies = [
  "ash",
- "libc",
+ "ingame-overlay",
  "mumcord-overlay-ipc",
 ]
 

@@ -29,10 +29,10 @@ use mumcord_engine::store::{
 };
 use mumcord_engine::{Engine, OverlayDecision};
 #[cfg(any(target_os = "linux", test))]
-use mumcord_overlay_ipc::wire::Hello;
-use mumcord_overlay_ipc::wire::Scene;
+use mumcord_overlay_ipc::Hello;
+use mumcord_overlay_ipc::Scene;
 #[cfg(any(target_os = "linux", target_os = "windows", test))]
-use mumcord_overlay_ipc::wire::{Config, Corner};
+use mumcord_overlay_ipc::{Config, Corner};
 
 /// Whether the IPC server for the in-game layer runs: Linux only (Windows uses the overlay
 /// window instead; macOS has no overlay, QA.58).
@@ -499,7 +499,7 @@ fn to_wire_corner(corner: mumcord_engine::store::OverlayCorner) -> Corner {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use mumcord_overlay_ipc::wire::Person;
+    use mumcord_overlay_ipc::Person;
 
     #[cfg(target_os = "linux")]
     #[test]

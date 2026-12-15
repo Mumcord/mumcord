@@ -2,13 +2,15 @@
 //! scene or options change, never per frame; the render thread only uploads the finished image.
 
 use ab_glyph_rasterizer::{Point, Rasterizer, point};
+/// The bundled font type, for callers that keep it loaded.
+pub use skrifa::FontRef;
 use skrifa::charmap::Charmap;
 use skrifa::instance::{LocationRef, Size};
 use skrifa::metrics::GlyphMetrics;
 use skrifa::outline::{DrawSettings, OutlineGlyphCollection, OutlinePen};
-use skrifa::{FontRef, GlyphId, MetadataProvider};
+use skrifa::{GlyphId, MetadataProvider};
 
-use crate::wire::{Config, Person, Scene};
+use crate::content::{Config, Person, Scene};
 
 /// Noto Sans Medium, subset to Latin, Greek and Cyrillic (SIL OFL 1.1, see `assets/OFL.txt`).
 const FONT: &[u8] = include_bytes!("../assets/NotoSans-Medium-subset.ttf");
@@ -453,7 +455,7 @@ fn ring(image: &mut Image, cx: f32, cy: f32, r: f32, thickness: f32, rgb: [u8; 3
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::wire::Corner;
+    use ingame_overlay::Corner;
 
     fn config() -> Config {
         Config {
