@@ -711,4 +711,53 @@ mod tests {
             "Toggle positional audio"
         );
     }
+
+    const ALL_SIMPLE: [HotkeyAction; 13] = [
+        HotkeyAction::ToggleMute,
+        HotkeyAction::ToggleDeafen,
+        HotkeyAction::ToggleDnd,
+        HotkeyAction::JoinLeaveVoice,
+        HotkeyAction::SwitchVoiceServer,
+        HotkeyAction::PreviousChannel,
+        HotkeyAction::ToggleMemberColumn,
+        HotkeyAction::TogglePositional,
+        HotkeyAction::OpenPositionalViewer,
+        HotkeyAction::OpenQuickSettings,
+        HotkeyAction::OpenMumcord,
+        HotkeyAction::ToggleRecording,
+        HotkeyAction::StopReading,
+    ];
+
+    #[test]
+    fn every_action_has_its_own_id_and_description() {
+        let ids: std::collections::HashSet<_> = ALL_SIMPLE.iter().map(action_id).collect();
+        let descriptions: std::collections::HashSet<_> =
+            ALL_SIMPLE.iter().map(action_description).collect();
+        assert_eq!(ids.len(), ALL_SIMPLE.len());
+        assert_eq!(descriptions.len(), ALL_SIMPLE.len());
+        assert!(
+            !ids.contains(CAMERA_ID),
+            "the camera key has an id of its own"
+        );
+        assert_eq!(
+            action_description(&HotkeyAction::ToggleRecording),
+            "Start / stop recording"
+        );
+    }
+
+    #[test]
+    fn failed_keys_are_reported_by_their_place_in_the_list() {
+        let hotkeys = vec![
+            hotkey("Ctrl+1", HotkeyAction::ToggleMute),
+            hotkey("Ctrl+2", HotkeyAction::ToggleDeafen),
+            hotkey("Ctrl+3", HotkeyAction::OpenMumcord),
+        ];
+        with_state(|state| state.failed = vec!["deafen".into(), "open".into()]);
+        assert_eq!(failed(&hotkeys), vec![1, 2]);
+        assert!(!camera_failed());
+        with_state(|state| state.failed = vec![CAMERA_ID.into()]);
+        assert_eq!(failed(&hotkeys), Vec::<u32>::new());
+        assert!(camera_failed());
+        with_state(|state| state.failed.clear());
+    }
 }
