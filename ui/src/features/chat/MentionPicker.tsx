@@ -129,6 +129,7 @@ export function MentionPicker({
         id={id}
         className="mention-picker__list"
         role="listbox"
+        aria-describedby={`${id}-keys`}
         aria-label={t(
           indexed.some(({ option }) => option.kind === "channel")
             ? "mention.channelList"
@@ -144,8 +145,8 @@ export function MentionPicker({
           [...people, ...channels].map(row)
         )}
       </div>
-      {/* The status line tells screen readers how to use the list; this is for the eyes. */}
-      <p className="mention-picker__keys" aria-hidden="true">
+      {/* Keyboard and screen-reader users hear the keys with the list (issue #1106). */}
+      <p id={`${id}-keys`} className="visually-hidden">
         {t("mention.keys")}
       </p>
     </div>
