@@ -2083,6 +2083,46 @@ fn choosing_an_apps_menu_item_activates_the_plugin_with_a_gesture() {
     assert!(!service.app_menu_activate(&id, "roll"));
 }
 
+/// FR-9.53: the labels come from the plugin's translations and follow the app language while the
+/// plugin runs (#1064).
+#[test]
+fn apps_menu_labels_follow_the_app_language() {
+    let fx = Fixture::new();
+    fx.set_developer_mode(true);
+    let (mut service, _host_events, mut events) =
+        fx.service_with_host(Version::new(0, 7, 0), false);
+    let extra = r#","permissions":{"required":["ui.app-menu"]},"app_menu":[{"id":"roll","label":"Roll dice"},{"id":"history","label":"Roll history"}]"#;
+    let dir = fx.root.path().join("src-menu");
+    std::fs::create_dir_all(dir.join("i18n")).expect("mkdir");
+    std::fs::write(
+        dir.join("manifest.json"),
+        manifest("menu", "0.1.0", extra).replace("\"^1.0\"", "\"^1.1\""),
+    )
+    .expect("manifest");
+    std::fs::write(dir.join("plugin.wasm"), encode_for(APP_MENU_CORE, "1.1.0")).expect("wasm");
+    std::fs::write(dir.join("i18n/en.json"), "{}").expect("i18n");
+    std::fs::write(
+        dir.join("i18n/de.json"),
+        r#"{"app_menu.roll.label":"Würfeln"}"#,
+    )
+    .expect("i18n");
+    service.load_dev(&dir).expect("loads");
+    let labels = |service: &PluginService| -> Vec<String> {
+        service.app_menu().into_iter().map(|e| e.label).collect()
+    };
+    assert_eq!(labels(&service), ["Roll dice", "Roll history"]);
+
+    while events.try_recv().is_ok() {}
+    service.set_language("de");
+    assert_eq!(labels(&service), ["Würfeln", "Roll history"]);
+    assert!(
+        std::iter::from_fn(|| events.try_recv().ok()).any(|e| matches!(e, ServiceEvent::Changed)),
+        "the UI lists the items again"
+    );
+    // The item keeps the state the plugin gave it.
+    assert!(!service.app_menu()[1].enabled);
+}
+
 /// The fields of the next [`ServiceEvent::Activity`], so the test can check them one by one.
 fn next_activity(
     events: &mut UnboundedReceiver<ServiceEvent>,

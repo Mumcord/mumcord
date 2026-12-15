@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Entries that plugins add to the Apps menu and the command palette can be shown in your language (#1064). They always stayed English, even when the rest of the plugin was translated. They change with the language setting, and a plugin without a translation for its entry looks as before. Plugin authors: add the key `app_menu.<id>.label` to your `i18n` files.
+
 ## [0.13.0] - 2026-12-14
 
 ### Fixed

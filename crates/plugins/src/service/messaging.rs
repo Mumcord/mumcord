@@ -505,7 +505,11 @@ impl PluginService {
                 } else {
                     None
                 };
-                menus.push((record.id.clone(), manifest.app_menu.clone()));
+                let items = self.host.dir(&record.id).map_or_else(
+                    || manifest.app_menu.clone(),
+                    |dir| crate::i18n::app_menu_items(manifest, dir, &self.language),
+                );
+                menus.push((record.id.clone(), items));
                 metas.insert(
                     record.id.clone(),
                     PluginMeta {

@@ -45,7 +45,7 @@ Web content comes only from your package (`web/`). Declare where a page may appe
 
 **Dialog.** A modal Mumcord dialog with your page in it. Esc closes it.
 
-**Apps menu.** Declare up to two items in the manifest: `"app_menu": [{ "id", "label", "icon" }]`. Labels are at most 32 characters, translated, and may not equal a built-in label or start with "Mumcord". Items always show your plugin's name. You can only switch an item on or off with a reason text (`app-menu.set-state(item, enabled, reason)`); choosing one sends `app-menu-activated` and counts as a user gesture. The command palette lists the same items as "<plugin>: <label>".
+**Apps menu.** Declare up to two items in the manifest: `"app_menu": [{ "id", "label", "icon" }]`. Labels are at most 32 characters and may not equal a built-in label or start with "Mumcord". Translate them with the key `app_menu.<id>.label` in `i18n/<tag>.json` (Mumcord 0.13.1 and newer); a translation that breaks these rules is ignored, and a missing one falls back to English. Items always show your plugin's name. You can only switch an item on or off with a reason text (`app-menu.set-state(item, enabled, reason)`); choosing one sends `app-menu-activated` and counts as a user gesture. The command palette lists the same items as "<plugin>: <label>".
 
 ## The gesture rule
 
