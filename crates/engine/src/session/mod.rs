@@ -154,8 +154,9 @@ impl Events {
     pub fn emit(&self, event: EngineEvent) {
         let server = self.server;
         // The sound hub follows the server with the voice pipeline: sounds are about voice.
+        let mut notices = Vec::new();
         if server.is_none() || server == load_server(&self.routing.audio) {
-            self.sounds.observe(&event);
+            notices = self.sounds.observe(&event);
             // Deafened means quiet, for read aloud as for the sounds (FR-22.40).
             self.read_aloud.set_deafened(self.sounds.deafened());
         }
@@ -170,6 +171,9 @@ impl Events {
         self.mumble.observe(server, &event);
         // A closed receiver means the app is shutting down; nobody is left to inform.
         let _ = self.tx.send((server, event));
+        for notice in notices {
+            let _ = self.tx.send((server, EngineEvent::EventNotice(notice)));
+        }
         if let Some(friends) = friends {
             let _ = self.tx.send((None, EngineEvent::FriendsChanged(friends)));
         }
@@ -546,6 +550,16 @@ impl Engine {
             routing: Arc::default(),
             server: None,
         };
+        {
+            // Notices of the hub's own events (#1115) belong to the server with the voice
+            // pipeline, like its sounds.
+            let tx = events.tx.clone();
+            let routing = events.routing.clone();
+            events.sounds.set_notices(Box::new(move |notice| {
+                let server = load_server(&routing.audio);
+                let _ = tx.send((server, EngineEvent::EventNotice(notice)));
+            }));
+        }
         let controls = Arc::new(DspControls::default());
         // `mumcord-codec` cannot carry the rnnoise-rs git dependency, so the engine supplies the
         // implementation for that backend.
@@ -676,7 +690,20 @@ impl Engine {
         self.inner
             .events
             .sounds()
-            .play_test(crate::sounds::Sound::VoiceJoin, theme);
+            .preview(mumcord_store::NotifyEvent::VoiceJoin, theme);
+    }
+
+    /// The ▶ preview of one event's sound in the saved theme (#1114, #1115). A new preview stops
+    /// the previous one; only audible while voice audio runs.
+    pub fn preview_event_sound(&self, event: mumcord_store::NotifyEvent) {
+        let sounds = self.inner.events.sounds();
+        sounds.preview(event, sounds.theme());
+    }
+
+    /// Plays the sound of an event the UI notifies about (#1115: the server-wide presence and
+    /// plugin activity), subject to its choice, deafness and Do Not Disturb like every sound.
+    pub fn play_event_sound(&self, sound: crate::sounds::Sound) {
+        self.inner.events.sounds().play(sound);
     }
 }
 

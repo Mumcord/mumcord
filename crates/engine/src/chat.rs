@@ -806,7 +806,7 @@ impl Engine {
             ConversationRef::Channel { channel_id } => Route::Channel(*channel_id),
             _ => Route::Private { session: 0 },
         };
-        let ping_enabled = self.settings()?.sounds.mention;
+        let ping_enabled = self.settings()?.events.mention.sound();
         let sound = ctx
             .handle
             .with_state(|s| sound_for(s, route, mention, ping_enabled));

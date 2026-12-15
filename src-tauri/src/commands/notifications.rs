@@ -1,11 +1,13 @@
 //! Message notifications: toast or system notification per new message (FR-1.48c, QA.16).
 
 use mumcord_engine::Engine;
+use mumcord_engine::sounds::Sound;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::{AppHandle, State};
 use tauri_specta::Event;
 
+use super::events::NotifyEvent;
 use super::types::{ApiResult, ChannelId, Conversation, ServerId, to_engine_server_id};
 use crate::notifications;
 
@@ -76,8 +78,15 @@ pub async fn notify_message(
     if crate::dnd::active(&app) || notifications::server_muted(&app, notice.server_id).await {
         return Ok(NotifyOutcome::None);
     }
-    let mode = engine.settings()?.notifications;
-    // The sound is independent of the notification mode; no session just means no sound.
+    // A mention whose own choice has no notification notifies like any message (#1115).
+    let events = engine.settings()?.events;
+    let mode = if notice.mention && events.mention.notification() {
+        events.mention
+    } else {
+        events.message
+    }
+    .mode();
+    // The sound follows its own part of the choice; no session just means no sound.
     if let Err(e) = engine.message_sound(
         to_engine_server_id(notice.server_id),
         &notice.conversation.clone().into(),
@@ -88,24 +97,15 @@ pub async fn notify_message(
     Ok(notifications::notify(&app, mode, notice).await)
 }
 
-/// Which setting decides how an activity event notifies (#660).
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
-#[serde(rename_all = "camelCase")]
-pub enum ActivityNotifyKind {
-    Joins,
-    ScreenShare,
-    WatchParty,
-    PluginActivity,
-    PluginEvent,
-}
-
 /// One new activity-feed event as the UI would announce it (#597). Texts are translated and plain.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ActivityNotice {
-    /// The activity kind whose setting decides; `null` for other notices (the relay warning),
-    /// which follow the message setting.
-    pub kind: Option<ActivityNotifyKind>,
+    /// The event whose choice decides (#1115); `null` for other notices (the relay warning),
+    /// which follow the message choice.
+    pub event: Option<NotifyEvent>,
+    /// The server presence event is someone leaving (its sound differs from joining).
+    pub left: bool,
     pub server_id: ServerId,
     /// The channel the event happened in; clicking the notification opens its chat, where the
     /// share, party or activity is shown.
@@ -117,9 +117,10 @@ pub struct ActivityNotice {
     pub action_label: String,
 }
 
-/// Like `notify_message`, without a sound: Do Not Disturb, a muted server, the window focus and
-/// the notification setting decide between nothing, the in-app toast and a system notification.
-/// Which kinds notify at all is the UI's part (Settings → activity notifications).
+/// Like `notify_message`: Do Not Disturb, a muted server, the window focus and the event's
+/// choice decide between nothing, the in-app toast and a system notification. The server-wide
+/// presence and plugin activity also play their sound here; every other event's sound comes
+/// from the engine's sound hub, which saw the event itself.
 #[tauri::command]
 pub async fn notify_activity(
     app: AppHandle,
@@ -129,16 +130,17 @@ pub async fn notify_activity(
     if crate::dnd::active(&app) || notifications::server_muted(&app, notice.server_id).await {
         return Ok(NotifyOutcome::None);
     }
-    let settings = engine.settings()?;
-    let modes = settings.activity_notify;
-    let mode = match notice.kind {
-        None => settings.notifications,
-        Some(ActivityNotifyKind::Joins) => modes.joins,
-        Some(ActivityNotifyKind::ScreenShare) => modes.screen_share,
-        Some(ActivityNotifyKind::WatchParty) => modes.watch_party,
-        Some(ActivityNotifyKind::PluginActivity) => modes.plugin_activity,
-        Some(ActivityNotifyKind::PluginEvent) => modes.plugin_event,
+    let events = engine.settings()?.events;
+    let choice = match notice.event {
+        None => events.message,
+        Some(event) => events.get(event.into()),
     };
+    if choice.sound()
+        && let Some(sound) = notice.event.and_then(|e| ui_sound(e, notice.left))
+    {
+        engine.play_event_sound(sound);
+    }
+    let mode = choice.mode();
     let message = MessageNotice {
         server_id: notice.server_id,
         conversation: Conversation::Channel {
@@ -154,6 +156,18 @@ pub async fn notify_activity(
     Ok(notifications::notify(&app, mode, message).await)
 }
 
+/// The sound of an event only the UI notices (#1115); `None` for events whose sound the hub
+/// plays itself.
+fn ui_sound(event: NotifyEvent, left: bool) -> Option<Sound> {
+    match event {
+        NotifyEvent::ServerPresence if left => Some(Sound::ServerLeft),
+        NotifyEvent::ServerPresence => Some(Sound::ServerJoined),
+        NotifyEvent::PluginActivity => Some(Sound::PluginActivity),
+        NotifyEvent::PluginEvent => Some(Sound::PluginEvent),
+        _ => None,
+    }
+}
+
 /// The user opened this chat: its system notification is outdated.
 #[tauri::command]
 pub async fn notification_dismiss(
@@ -163,4 +177,37 @@ pub async fn notification_dismiss(
 ) -> ApiResult<()> {
     notifications::dismiss(&app, server_id, &conversation).await;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_ui_noticed_events_play_their_sound_here() {
+        assert_eq!(
+            ui_sound(NotifyEvent::ServerPresence, false),
+            Some(Sound::ServerJoined)
+        );
+        assert_eq!(
+            ui_sound(NotifyEvent::ServerPresence, true),
+            Some(Sound::ServerLeft)
+        );
+        assert_eq!(
+            ui_sound(NotifyEvent::PluginActivity, false),
+            Some(Sound::PluginActivity)
+        );
+        assert_eq!(
+            ui_sound(NotifyEvent::PluginEvent, false),
+            Some(Sound::PluginEvent)
+        );
+        for event in [
+            NotifyEvent::ShareStarted,
+            NotifyEvent::PartyStarted,
+            NotifyEvent::ChannelJoins,
+            NotifyEvent::Message,
+        ] {
+            assert_eq!(ui_sound(event, false), None, "{event:?}");
+        }
+    }
 }

@@ -293,6 +293,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             audio::mic_test_start,
             audio::audio_test_sound,
             audio::audio_preview_sound_theme,
+            audio::audio_preview_event_sound,
             audio::mic_test_stop,
             commands::whisper::whisper_setup,
             commands::whisper::whisper_targets_save,
@@ -601,6 +602,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             profile::DefaultAvatarSkipped,
             identity::ServerIdentityMissing,
             notify::NotificationActivated,
+            commands::events::EventNoticed,
             commands::dnd::DndChanged,
             commands::read_aloud::ReadAloudChanged,
             commands::now_playing::NowPlayingChanged,
@@ -1551,6 +1553,15 @@ fn emit_engine_event(
             }
             .emit(app)
         }
+        EngineEvent::EventNotice(notice) => match commands::events::NoticeKind::of(notice.sound) {
+            Some(kind) => commands::events::EventNoticed {
+                server_id,
+                kind,
+                session: notice.session,
+            }
+            .emit(app),
+            None => Ok(()),
+        },
         EngineEvent::CameraChanged(view) => {
             commands::camera::CameraChanged { view: view.into() }.emit(app)
         }
