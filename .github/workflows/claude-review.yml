@@ -10,8 +10,14 @@
 # repository secret CLAUDE_CODE_OAUTH_TOKEN (created locally with `claude setup-token`).
 name: Claude review
 
+# pull_request_target runs this file as it is on the default branch, not the pull request's
+# copy. That keeps the review instructions out of a pull request's reach, and it lets the review
+# action accept pull requests that change this workflow: the action refuses to run from a copy
+# that differs from the default branch's. Only branches of this repository are reviewed (see
+# the job's condition), and pushing a branch here needs write access, so every reviewed pull
+# request comes from the core team. The pull request's code is only read, never run.
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, synchronize, ready_for_review, reopened, labeled]
 
 # A new push to the same PR replaces the review still running for the old commit. Adding any
@@ -56,10 +62,14 @@ jobs:
     steps:
       # Full history without file contents (fetched on demand), so the review can diff against
       # the base branch with git: GitHub's diff API refuses pull requests above 300 files.
+      # pull_request_target checks out the base branch by default; the review needs the pull
+      # request's head. No token stays in the checkout, so nothing in it can push.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           filter: blob:none
+          persist-credentials: false
 
       # A release pull request merges dozens of pull requests that were reviewed one by one.
       # List what none of those reviews covered, so the review reads only that.
@@ -69,12 +79,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BASE: origin/${{ github.event.pull_request.base.ref }}
-          # The checkout is GitHub's merge of the pull request into its base; its first parent is
-          # the base, so the milestone's own history starts at the pull request's head.
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        # The script is taken from the base branch, like this workflow, so the pull request's
+        # own copy never runs with this job's token.
         run: |
           file="$RUNNER_TEMP/release-review-scope.md"
-          scripts/ci/release-review-scope.sh "$BASE" "$HEAD_SHA" "${{ github.repository }}" > "$file"
+          git show "$BASE:scripts/ci/release-review-scope.sh" > "$RUNNER_TEMP/release-review-scope.sh"
+          bash "$RUNNER_TEMP/release-review-scope.sh" "$BASE" "$HEAD_SHA" "${{ github.repository }}" > "$file"
           echo "file=$file" >> "$GITHUB_OUTPUT"
 
       # An approval only speaks for the commit it was given on. Take back Claude's earlier
