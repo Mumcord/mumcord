@@ -236,4 +236,75 @@ describe("whisper targets in Settings (issue #67)", () => {
     expect(await screen.findByText(/not available in this Wayland session/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Change" })).toBeNull();
   });
+
+  it("asks for a name and for receivers before saving a new target", async () => {
+    render(<WhisperTargetsGroup />);
+    fireEvent.click(await screen.findByRole("button", { name: "+ New target" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByText("Give the target a name.")).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText("Name"), { target: { value: "Friends" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByText("Pick at least one person or a channel.")).toBeInTheDocument();
+    expect((await api.whisperSetup()).targets).toEqual([]);
+  });
+
+  it("edits a channel target and saves the changed options", async () => {
+    await saveWhisperTargets([raid]);
+    render(<WhisperTargetsGroup />);
+    const children = await screen.findByRole("checkbox", { name: "Include sub-channels" });
+    expect(children).toBeChecked();
+    fireEvent.click(children);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Include linked channels" }));
+    fireEvent.change(screen.getByLabelText(/Only members of a group/), {
+      target: { value: "officers" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await screen.findByText("Saved.");
+    const saved = (await api.whisperSetup()).targets[0];
+    expect(saved?.receivers).toEqual({
+      kind: "channel",
+      path: ["Raid"],
+      children: false,
+      links: true,
+      group: "officers",
+    });
+  });
+
+  it("switches a target from people to a channel and back", async () => {
+    await saveWhisperTargets([anna]);
+    render(<WhisperTargetsGroup />);
+    fireEvent.click(await screen.findByRole("radio", { name: /^Channel/ }));
+    expect(screen.getByRole("radio", { name: /^Channel/ })).toBeChecked();
+    expect(screen.getByRole("combobox")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "People" }));
+    expect(screen.getByRole("radio", { name: "People" })).toBeChecked();
+    expect(screen.queryByRole("combobox")).toBeNull();
+  });
+
+  it("deletes a saved target and drops an unsaved one without saving", async () => {
+    await saveWhisperTargets([raid, anna]);
+    render(<WhisperTargetsGroup />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Anna/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete target" }));
+    await waitFor(async () => {
+      expect((await api.whisperSetup()).targets.map((target) => target.id)).toEqual(["raid"]);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "+ New target" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete target" }));
+    expect((await api.whisperSetup()).targets).toHaveLength(1);
+  });
+
+  it("cancels a key capture with Escape and removes a set key", async () => {
+    await saveWhisperTargets([raid]);
+    render(<WhisperTargetsGroup />);
+    const change = await screen.findByRole("button", { name: "Change" });
+    fireEvent.click(change);
+    fireEvent.keyDown(screen.getByRole("button", { name: "Press a key…" }), { key: "Escape" });
+    expect(screen.getByRole("button", { name: "Change" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Remove key" }));
+    expect(screen.getByRole("button", { name: "Set key" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await screen.findByText("Saved.");
+    expect((await api.whisperSetup()).targets[0]?.hotkey).toBeNull();
+  });
 });
