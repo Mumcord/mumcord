@@ -88,7 +88,6 @@
     "musicIncluded": "Benne van, amíg az alacsony késleltetésű mód be van kapcsolva.",
     "lowLatency": "Alacsony késleltetésű mód",
     "lowLatencyHint": "Legkisebb csomagok. Több sávszélesség, kevésbé hibatűrő.",
-    "beta": "Beta",
     "on": "be",
     "off": "ki",
     "followsDefault": "Alapértelmezett ({{value}})",

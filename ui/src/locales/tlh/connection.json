@@ -77,7 +77,6 @@
     "bandwidthHintWithin": "mIm mach mIw: ≈ {{value}} kbit/s (10 ms De' ngaSwI'mey), veH juSbe'.",
     "bandwidthHintOver": "mIm mach mIw: ≈ {{value}} kbit/s (10 ms De' ngaSwI'mey), veH juS.",
     "bandwidthHintNoLimit": "mIm mach mIw: ≈ {{value}} kbit/s (10 ms De' ngaSwI'mey).",
-    "beta": "nID",
     "moreInfo": "latlh De': {{topic}}",
     "effectiveShort": "DaH ngeHlu'",
     "effectiveTip": "De' ngabghach lu'aDDI', DaH lI' Do ngeHlu'bogh.",

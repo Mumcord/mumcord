@@ -88,7 +88,6 @@
     "musicIncluded": "Inbegrepen zolang de modus voor lage latentie aan staat.",
     "lowLatency": "Modus voor lage latentie",
     "lowLatencyHint": "Kleinste pakketten. Meer bandbreedte, minder robuust.",
-    "beta": "Beta",
     "on": "aan",
     "off": "uit",
     "followsDefault": "Standaard ({{value}})",

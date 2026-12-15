@@ -86,7 +86,6 @@
     "musicIncluded": "低延迟模式开启时包含。",
     "lowLatency": "低延迟模式",
     "lowLatencyHint": "最小数据包。更高带宽，鲁棒性更低。",
-    "beta": "测试版",
     "on": "开",
     "off": "关",
     "followsDefault": "默认（{{value}}）",

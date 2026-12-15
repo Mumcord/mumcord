@@ -79,7 +79,6 @@
     "bandwidthHintWithin": "S načinom niskog kašnjenja: ≈ {{value}} kbit/s (paketi od 10 ms), i dalje unutar ograničenja.",
     "bandwidthHintOver": "S načinom niskog kašnjenja: ≈ {{value}} kbit/s (paketi od 10 ms), iznad ograničenja.",
     "bandwidthHintNoLimit": "S načinom niskog kašnjenja: ≈ {{value}} kbit/s (paketi od 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Više informacija: {{topic}}",
     "effectiveShort": "Trenutno slanje",
     "effectiveTip": "Brzina koja se upravo šalje, nakon prilagođavanja gubitku paketa.",

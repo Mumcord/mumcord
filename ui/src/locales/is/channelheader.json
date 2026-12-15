@@ -88,7 +88,6 @@
     "musicIncluded": "Innifalið á meðan kveikt er á lítilli töf.",
     "lowLatency": "Lítil töf",
     "lowLatencyHint": "Minnstu pakkarnir. Meiri bandvídd, minna þol.",
-    "beta": "Beta",
     "on": "á",
     "off": "af",
     "followsDefault": "Sjálfgefið ({{value}})",

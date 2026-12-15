@@ -79,7 +79,6 @@
     "bandwidthHintWithin": "Ar zemas aizkaves režīmu: ≈ {{value}} kbit/s (10 ms paketes), joprojām robežās.",
     "bandwidthHintOver": "Ar zemas aizkaves režīmu: ≈ {{value}} kbit/s (10 ms paketes), pāri robežai.",
     "bandwidthHintNoLimit": "Ar zemas aizkaves režīmu: ≈ {{value}} kbit/s (10 ms paketes).",
-    "beta": "Beta",
     "moreInfo": "Vairāk informācijas: {{topic}}",
     "effectiveShort": "Pašlaik tiek sūtīts",
     "effectiveTip": "Pašlaik sūtītais bitu pārraides ātrums pēc pielāgošanas pakešu zudumiem.",

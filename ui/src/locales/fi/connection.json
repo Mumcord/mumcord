@@ -78,7 +78,6 @@
     "bandwidthHintWithin": "Pienen viiveen tilassa: ≈ {{value}} kbit/s (10 ms:n paketit), yhä rajan sisällä.",
     "bandwidthHintOver": "Pienen viiveen tilassa: ≈ {{value}} kbit/s (10 ms:n paketit), rajan yli.",
     "bandwidthHintNoLimit": "Pienen viiveen tilassa: ≈ {{value}} kbit/s (10 ms:n paketit).",
-    "beta": "Beta",
     "moreInfo": "Lisätietoja: {{topic}}",
     "effectiveShort": "Lähetetään nyt",
     "effectiveTip": "Parhaillaan lähetettävä bittinopeus pakettihäviöön sopeutumisen jälkeen.",

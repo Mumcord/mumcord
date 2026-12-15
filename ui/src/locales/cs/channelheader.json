@@ -92,7 +92,6 @@
     "musicIncluded": "Zahrnuto, dokud je zapnutý režim nízké latence.",
     "lowLatency": "Režim nízké latence",
     "lowLatencyHint": "Nejmenší pakety. Vyšší datový tok, nižší odolnost.",
-    "beta": "Beta",
     "on": "zap.",
     "off": "vyp.",
     "followsDefault": "Výchozí ({{value}})",

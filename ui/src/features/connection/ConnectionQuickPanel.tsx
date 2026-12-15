@@ -162,7 +162,6 @@ export function ConnectionQuickPanel({ onOpenVoiceSettings }: { onOpenVoiceSetti
         <section className="connection-quick__section">
           <Switch
             label={source(t("quick.lowLatency"), "lowLatency")}
-            badge={t("quick.beta")}
             description={t("quick.lowLatencyHint")}
             descriptionLabel={more(t("quick.lowLatency"))}
             checked={settings.lowLatency}

@@ -88,7 +88,6 @@
     "musicIncluded": "Enthalten, solange der Modus für niedrige Latenz an ist.",
     "lowLatency": "Modus für niedrige Latenz",
     "lowLatencyHint": "Kleinste Pakete. Mehr Bandbreite, weniger robust.",
-    "beta": "Beta",
     "on": "an",
     "off": "aus",
     "followsDefault": "Standard ({{value}})",
