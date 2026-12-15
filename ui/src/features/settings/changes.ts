@@ -212,6 +212,8 @@ export const TRACKED_SETTINGS: readonly TrackedSetting[] = [
   top("chatNotifications", "blocked.messagesTitle", ["blockedMessages"]),
   top("chatNotifications", "history.autoDelete", ["historyMaxAgeDays"]),
   top("privacy", "p2p.title", ["p2pMode"], { preset: "p2pMode" }),
+  top("privacy", "helpImprove.install", ["telemetryInstall"]),
+  top("privacy", "helpImprove.metrics", ["telemetryMetrics"]),
   top("privacy", "privacyDirect.allow", ["allowDirectConnections"]),
   top("privacy", "linkPreviews.switch", ["linkPreviews"], { preset: "linkPreviews" }),
   top("privacy", "previewCache.after", ["previewCacheDays"]),

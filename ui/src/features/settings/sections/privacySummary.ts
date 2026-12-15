@@ -24,6 +24,14 @@ export function summaryLines(settings: Settings, t: TFunction<"settings">): Summ
         : settings.nowGaming
           ? "privacySummary.sharingGaming"
           : "privacySummary.sharingNone";
+  const telemetry =
+    settings.telemetryInstall && settings.telemetryMetrics
+      ? "privacySummary.telemetryBoth"
+      : settings.telemetryInstall
+        ? "privacySummary.telemetryInstall"
+        : settings.telemetryMetrics
+          ? "privacySummary.telemetryMetrics"
+          : "privacySummary.telemetryOff";
   return [
     {
       target: { section: "chatNotifications", group: "privateMessages.title" },
@@ -50,6 +58,10 @@ export function summaryLines(settings: Settings, t: TFunction<"settings">): Summ
     {
       target: { section: "account", group: "nowPlaying.title" },
       text: t(sharing),
+    },
+    {
+      target: { section: "privacy", group: "helpImprove.title" },
+      text: t(telemetry),
     },
   ];
 }

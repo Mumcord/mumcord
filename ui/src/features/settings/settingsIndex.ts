@@ -376,6 +376,18 @@ export const SETTINGS_INDEX: readonly SettingEntry[] = [
   { section: "voiceAudio", group: "sections.hotkeys", control: "hotkeys.reset" },
   {
     section: "privacy",
+    group: "helpImprove.title",
+    control: "helpImprove.install",
+    terms: ["searchTerms.helpImprove", "helpImprove.installHint"],
+  },
+  {
+    section: "privacy",
+    group: "helpImprove.title",
+    control: "helpImprove.metrics",
+    terms: ["searchTerms.helpImprove", "helpImprove.metricsHint"],
+  },
+  {
+    section: "privacy",
     group: "externalContent.title",
     control: "linkPreviews.switch",
     terms: ["searchTerms.externalContent", "linkPreviews.hint"],
