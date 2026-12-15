@@ -62,8 +62,8 @@
       "jam": "⚡ Jam (faible latence)",
       "custom": "Personnalisé"
     },
-    "audioEdit": "Modifier…",
-    "audioSet": "Configurer…",
+    "audioEdit": "Modifier",
+    "audioSet": "Configurer",
     "cleared": "Dernier effacement de l’historique",
     "never": "Jamais",
     "copyLink": "Copier le lien",

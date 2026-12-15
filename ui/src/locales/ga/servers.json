@@ -212,7 +212,7 @@
     "addressHint": "Mar shampla mumble.example.org nó mumble.example.org:64738.",
     "connect": "Cuir leis agus ceangail",
     "pasteLink": "Greamaigh nasc mumble://",
-    "moreOptions": "Tuilleadh roghanna…",
+    "moreOptions": "Tuilleadh roghanna",
     "noLinkInClipboard": "Níl nasc mumble:// sa ghearrthaisce. Greamaigh nó clóscríobh an seoladh thuas.",
     "pasteManually": "Níorbh fhéidir le Mumcord an gearrthaisce a léamh. Cliceáil ar an réimse thuas agus brúigh Ctrl+V.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Úsáid an réamhshocrú ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Athcheanglaíonn athrú an aitheantais an freastalaí seo. Baineann an t-ainm cláraithe agus na ceadanna anseo leis an aitheantas a roghnaíonn tú.",
-    "manage": "Bainistigh aitheantais…",
+    "manage": "Bainistigh aitheantais",
     "title": "Aitheantas do {{server}}",
     "intro": "Roghnaigh an t-aitheantas a úsáideann Mumcord chun ceangal anseo. Leanann “Úsáid an réamhshocrú” an t-aitheantas réamhshocraithe.",
     "save": "Sábháil",

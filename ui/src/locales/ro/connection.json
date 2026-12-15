@@ -68,7 +68,7 @@
     "status": "Ping {{latency}}, pierderi {{loss}}",
     "lowLatency": "Mod cu latență redusă",
     "lowLatencyHint": "Pentru a cânta împreună în timp real. Funcționează cel mai bine cu push-to-talk.",
-    "voiceSettings": "Setări voce…",
+    "voiceSettings": "Setări voce",
     "applies": "Se aplică imediat și se salvează ca în Setări → Audio",
     "keys": "Esc închide · ↑↓ navighează · ← → ajustează",
     "bandwidthLabel": "Lățime de bandă estimată",

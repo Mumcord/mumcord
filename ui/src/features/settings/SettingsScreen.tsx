@@ -128,7 +128,7 @@ export function SettingsScreen({
     [compatibilityFocusPending],
   );
 
-  // "Game plugins…" in the positional audio viewer and similar links from outside Settings.
+  // "Game plugins" in the positional audio viewer and similar links from outside Settings.
   useEffect(() => onSettingsJump(navigation.jumpTo), [navigation.jumpTo]);
 
   const select = (id: SectionId) => {

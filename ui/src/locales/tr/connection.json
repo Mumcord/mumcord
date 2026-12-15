@@ -67,7 +67,7 @@
     "status": "Ping {{latency}}, kayıp {{loss}}",
     "lowLatency": "Düşük gecikme modu",
     "lowLatencyHint": "Gerçek zamanlı birlikte müzik çalmak için. En iyi Push-to-talk ile çalışır.",
-    "voiceSettings": "Ses ayarları…",
+    "voiceSettings": "Ses ayarları",
     "applies": "Hemen uygulanır, Ayarlar → Ses gibi kaydedilir",
     "keys": "Esc kapatır · ↑↓ taşır · ← → ayarlar",
     "bandwidthLabel": "Tahmini bant genişliği",

@@ -67,7 +67,7 @@
     "import": "Vorhandene Identität importieren",
     "name": "Standard-Anzeigename",
     "nameHint": "Wird auf Servern verwendet, die dich noch nicht kennen. Du kannst ihn pro Server ändern.",
-    "chooseFile": "Datei wählen…",
+    "chooseFile": "Datei wählen",
     "noFile": "Keine Datei gewählt",
     "chosenFile": "Gewählte Datei: {{file}}",
     "password": "Dateipasswort",

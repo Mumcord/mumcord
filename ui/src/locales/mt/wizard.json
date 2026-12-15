@@ -67,7 +67,7 @@
     "import": "Importa identità eżistenti",
     "name": "Isem tal-wiri default",
     "nameHint": "Jintuża fuq servers li għadhom ma jafukx. Tista' tbiddlu għal kull server.",
-    "chooseFile": "Agħżel fajl…",
+    "chooseFile": "Agħżel fajl",
     "noFile": "L-ebda fajl magħżul",
     "chosenFile": "Fajl magħżul: {{file}}",
     "password": "Password tal-fajl",

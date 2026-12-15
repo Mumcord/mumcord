@@ -67,7 +67,7 @@
     "status": "Ping {{latency}}, Verlust {{loss}}",
     "lowLatency": "Modus für niedrige Latenz",
     "lowLatencyHint": "Zum gemeinsamen Musizieren in Echtzeit. Funktioniert am besten mit Push-to-Talk.",
-    "voiceSettings": "Spracheinstellungen…",
+    "voiceSettings": "Spracheinstellungen",
     "applies": "Gilt sofort, gespeichert wie unter Einstellungen → Audio",
     "keys": "Esc schließt · ↑↓ bewegt · ← → ändert",
     "bandwidthLabel": "Geschätzte Bandbreite",

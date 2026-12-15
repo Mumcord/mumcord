@@ -126,7 +126,7 @@ describe("Audio for this channel", () => {
     );
     const info = screen.getByRole("dialog", { name: /Channel info/ });
     expect(within(info).getByText("My audio profile")).toBeInTheDocument();
-    fireEvent.click(within(info).getByRole("button", { name: "Set up…" }));
+    fireEvent.click(within(info).getByRole("button", { name: "Set up" }));
     expect(screen.getByRole("dialog", { name: "Audio for this channel" })).toBeInTheDocument();
   });
 });

@@ -66,7 +66,7 @@
     "status": "Ping {{latency}}，丢包 {{loss}}",
     "lowLatency": "低延迟模式",
     "lowLatencyHint": "用于实时一起演奏音乐。按键说话效果最佳。",
-    "voiceSettings": "语音设置…",
+    "voiceSettings": "语音设置",
     "applies": "立即生效，像设置 → 音频一样保存",
     "keys": "Esc 关闭 · ↑↓ 移动 · ← → 调整",
     "bandwidthLabel": "估算带宽",

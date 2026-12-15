@@ -149,7 +149,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Salvesta failid kausta",
-    "change": "Muuda…",
+    "change": "Muuda",
     "relayNote": "Failid liiguvad alati serveri releeserveri kaudu, nii et keegi ei näe sinu IP-aadressi. Ilma releeserverita serverid ei saa faile jagada. Midagi ei laadita alla ilma sinu klõpsu ja kinnituseta.",
     "encryptionNote": "Failid on otspunktkrüptitud ja neid kontrollitakse pärast allalaadimist."
   }

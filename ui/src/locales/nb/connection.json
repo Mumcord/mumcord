@@ -67,7 +67,7 @@
     "status": "Ping {{latency}}, tap {{loss}}",
     "lowLatency": "Modus med lav forsinkelse",
     "lowLatencyHint": "For å spille musikk sammen i sanntid. Push-to-talk virker best.",
-    "voiceSettings": "Taleinnstillinger …",
+    "voiceSettings": "Taleinnstillinger",
     "applies": "Gjelder med en gang, lagres som Innstillinger → Lyd",
     "keys": "Esc lukker · ↑↓ flytter · ← → justerer",
     "bandwidthLabel": "Anslått båndbredde",

@@ -67,7 +67,7 @@
     "import": "匯入現有的身分",
     "name": "預設顯示名稱",
     "nameHint": "用於還不認識你的伺服器。你可以為每個伺服器分別變更。",
-    "chooseFile": "選擇檔案…",
+    "chooseFile": "選擇檔案",
     "noFile": "未選擇檔案",
     "chosenFile": "已選擇的檔案：{{file}}",
     "password": "檔案密碼",

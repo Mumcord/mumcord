@@ -371,9 +371,9 @@ describe("PersonMenu", () => {
     fireEvent.click(admin);
     const submenu = screen.getAllByRole("menu").at(-1);
     if (!submenu) throw new Error("the Admin sub-menu did not open");
-    expect(within(submenu).getByRole("menuitem", { name: "Register on server…" })).toBeTruthy();
+    expect(within(submenu).getByRole("menuitem", { name: "Register on server" })).toBeTruthy();
 
-    fireEvent.click(within(submenu).getByRole("menuitem", { name: "Register on server…" }));
+    fireEvent.click(within(submenu).getByRole("menuitem", { name: "Register on server" }));
     await waitFor(() => {
       expect(getServerState().users.get(60)?.registered).toBe(true);
     });

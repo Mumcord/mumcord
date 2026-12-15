@@ -67,7 +67,7 @@
     "import": "Impordi olemasolev identiteet",
     "name": "Vaikimisi kuvatav nimi",
     "nameHint": "Kasutatakse serverites, mis sind veel ei tunne. Seda saab serveripõhiselt muuta.",
-    "chooseFile": "Vali fail…",
+    "chooseFile": "Vali fail",
     "noFile": "Faili pole valitud",
     "chosenFile": "Valitud fail: {{file}}",
     "password": "Faili parool",

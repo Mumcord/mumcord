@@ -36,7 +36,7 @@
   "panel": {
     "open": "Whisper or shout",
     "menu": "Whisper and shout targets",
-    "manage": "Manage targets…",
+    "manage": "Manage targets",
     "none": "No targets yet",
     "indicatorWhisper": "Whispering to {{target}}",
     "indicatorShout": "Shouting to {{target}}",

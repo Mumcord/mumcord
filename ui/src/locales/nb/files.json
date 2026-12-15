@@ -149,7 +149,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Lagre filer i",
-    "change": "Endre …",
+    "change": "Endre",
     "relayNote": "Filer går alltid via reléet til serveren, så ingen ser IP-adressen din. Servere uten relé kan ikke dele filer. Ingenting lastes ned uten at du klikker og bekrefter.",
     "encryptionNote": "Filer er ende-til-ende-kryptert og sjekkes etter nedlasting."
   }

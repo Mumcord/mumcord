@@ -67,7 +67,7 @@
     "import": "Uvezi postojeći identitet",
     "name": "Zadano ime za prikaz",
     "nameHint": "Koristi se na serverima koji te još ne poznaju. Možeš ga promijeniti za svaki server.",
-    "chooseFile": "Izaberi datoteku…",
+    "chooseFile": "Izaberi datoteku",
     "noFile": "Nije izabrana datoteka",
     "chosenFile": "Izabrana datoteka: {{file}}",
     "password": "Lozinka datoteke",

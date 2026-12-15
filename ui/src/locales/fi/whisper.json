@@ -36,7 +36,7 @@
   "panel": {
     "open": "Kuiskaa tai huuda",
     "menu": "Kuiskaus- ja huutokohteet",
-    "manage": "Hallitse kohteita…",
+    "manage": "Hallitse kohteita",
     "none": "Ei vielä kohteita",
     "indicatorWhisper": "Kuiskaat: {{target}}",
     "indicatorShout": "Huudat: {{target}}",

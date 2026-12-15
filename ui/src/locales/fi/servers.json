@@ -212,7 +212,7 @@
     "addressHint": "Esimerkiksi mumble.example.org tai mumble.example.org:64738.",
     "connect": "Lisää ja yhdistä",
     "pasteLink": "Liitä mumble://-linkki",
-    "moreOptions": "Lisää vaihtoehtoja…",
+    "moreOptions": "Lisää vaihtoehtoja",
     "noLinkInClipboard": "Leikepöydällä ei ole mumble://-linkkiä. Liitä tai kirjoita osoite yllä olevaan kenttään.",
     "pasteManually": "Mumcord ei voinut lukea leikepöytää. Napsauta yllä olevaa kenttää ja paina Ctrl+V.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Käytä oletusta ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Identiteetin vaihto muodostaa yhteyden tähän palvelimeen uudelleen. Rekisteröity nimi ja oikeudet täällä kuuluvat valittuun identiteettiin.",
-    "manage": "Hallitse identiteettejä…",
+    "manage": "Hallitse identiteettejä",
     "title": "Palvelimen {{server}} identiteetti",
     "intro": "Valitse, mitä identiteettiä Mumcord käyttää täällä. ”Käytä oletusta” seuraa oletusidentiteettiä.",
     "save": "Tallenna",

@@ -28,7 +28,7 @@ function validDistances(min: number | null, max: number | null): boolean {
 }
 
 /**
- * The key of "Toggle positional audio" (FR-25.24). Only shown here; "Change…" jumps to its row
+ * The key of "Toggle positional audio" (FR-25.24). Only shown here; "Change" jumps to its row
  * in Settings → Hotkeys, the one place to set it.
  */
 function ToggleHotkeyLine() {

@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Úsáideann an freastalaí seo {{name}}",
     "noReason": "Molta ag an bhfreastalaí",
-    "install": "Suiteáil…",
+    "install": "Suiteáil",
     "installLabel": "Suiteáil {{name}}",
     "addRepositoryLabel": "Cuir stór leis do {{name}}",
     "details": "Féach ar na sonraí",

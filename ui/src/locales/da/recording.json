@@ -5,7 +5,7 @@
     "startWithKey": "Start optagelse ({{key}})"
   },
   "menu": {
-    "start": "Start optagelse…",
+    "start": "Start optagelse",
     "startHint": "Samlet fil eller én fil pr. person",
     "stop": "Stop optagelse"
   },
@@ -47,7 +47,7 @@
   },
   "folder": {
     "label": "Mappe",
-    "browse": "Gennemse…",
+    "browse": "Gennemse",
     "choose": "Vælg mappen til optagelser",
     "useDefault": "Brug standardmappen"
   },

@@ -68,7 +68,7 @@
     "status": "Ping {{latency}}, perdita {{loss}}",
     "lowLatency": "Modalità bassa latenza",
     "lowLatencyHint": "Per suonare insieme in tempo reale. Funziona meglio con il Push-to-talk.",
-    "voiceSettings": "Impostazioni vocali…",
+    "voiceSettings": "Impostazioni vocali",
     "applies": "Si applica subito e viene salvato come in Impostazioni → Audio",
     "keys": "Esc chiude · ↑↓ sposta · ← → regola",
     "bandwidthLabel": "Banda stimata",

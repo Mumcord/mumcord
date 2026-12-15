@@ -212,7 +212,7 @@
     "addressHint": "例：mumble.example.org、mumble.example.org:64738",
     "connect": "追加して接続",
     "pasteLink": "mumble://リンクを貼り付け",
-    "moreOptions": "その他のオプション…",
+    "moreOptions": "その他のオプション",
     "noLinkInClipboard": "クリップボードにmumble://リンクがありません。上の欄にアドレスを貼り付けるか入力してください。",
     "pasteManually": "Mumcordがクリップボードを読み取れませんでした。上の欄をクリックしてCtrl+Vを押してください。",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "デフォルトを使用（{{identity}}）",
     "option": "{{label}}（{{name}}）",
     "hint": "アイデンティティを変更すると、このサーバーに再接続します。ここでの登録済みの名前と権限は、選んだアイデンティティに属します。",
-    "manage": "アイデンティティを管理…",
+    "manage": "アイデンティティを管理",
     "title": "{{server}}のアイデンティティ",
     "intro": "ここに接続するときにMumcordが使うアイデンティティを選んでください。「デフォルトを使用」は、デフォルトのアイデンティティに従います。",
     "save": "保存",

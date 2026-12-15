@@ -145,7 +145,7 @@ describe("registered users tab", () => {
     expect(await within(panel).findByText("officers")).toBeTruthy();
     expect(within(panel).getByText("raiders")).toBeTruthy();
     expect(
-      within(panel).queryByRole("button", { name: "Ban certificate…" }),
+      within(panel).queryByRole("button", { name: "Ban certificate" }),
       "an account with no certificate in hand has nothing to ban by certificate",
     ).toBeNull();
   });
@@ -251,13 +251,13 @@ describe("registered users tab", () => {
     });
     const panel = within(dialog).getByRole("complementary", { name: "Details of Leif" });
     act(() => {
-      fireEvent.click(within(panel).getByRole("button", { name: "Unregister…" }));
+      fireEvent.click(within(panel).getByRole("button", { name: "Unregister" }));
     });
     const confirm = await screen.findByRole("dialog", { name: "Unregister Leif?" });
     // The consequence is spelled out, and the dangerous button is named after what it does.
     expect(within(confirm).getByText("They lose their account, groups and rules that name them."));
     act(() => {
-      fireEvent.click(within(confirm).getByRole("button", { name: "Unregister…" }));
+      fireEvent.click(within(confirm).getByRole("button", { name: "Unregister" }));
     });
     expect(within(rowOf(dialog, "Leif")).getByText("not saved")).toBeTruthy();
     expect(within(panel).getByRole("button", { name: "Keep the registration" })).toBeTruthy();
@@ -280,11 +280,11 @@ describe("registered users tab", () => {
     });
     const panel = within(dialog).getByRole("complementary", { name: "Details of Freya" });
     act(() => {
-      fireEvent.click(within(panel).getByRole("button", { name: "Unregister…" }));
+      fireEvent.click(within(panel).getByRole("button", { name: "Unregister" }));
     });
     const confirm = await screen.findByRole("dialog", { name: "Unregister Freya?" });
     act(() => {
-      fireEvent.click(within(confirm).getByRole("button", { name: "Unregister…" }));
+      fireEvent.click(within(confirm).getByRole("button", { name: "Unregister" }));
     });
 
     act(() => {
@@ -305,7 +305,7 @@ describe("registered users tab", () => {
       fireEvent.click(rowOf(dialog, "Anna"));
     });
     const panel = within(dialog).getByRole("complementary", { name: "Details of Anna" });
-    const ban = within(panel).getByRole("button", { name: "Ban certificate…" });
+    const ban = within(panel).getByRole("button", { name: "Ban certificate" });
     expect(ban).toBeTruthy();
     act(() => {
       fireEvent.click(ban);

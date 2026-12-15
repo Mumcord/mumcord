@@ -68,7 +68,7 @@
     "status": "Ping {{latency}}, perte {{loss}}",
     "lowLatency": "Mode faible latence",
     "lowLatencyHint": "Pour jouer de la musique ensemble en temps réel. Fonctionne mieux avec le Push-to-talk.",
-    "voiceSettings": "Paramètres vocaux…",
+    "voiceSettings": "Paramètres vocaux",
     "applies": "S’applique tout de suite, enregistré comme dans Paramètres → Audio",
     "keys": "Échap ferme · ↑↓ déplace · ← → ajuste",
     "bandwidthLabel": "Bande passante estimée",

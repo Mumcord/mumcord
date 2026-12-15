@@ -27,7 +27,7 @@ async function setup(mumble: typeof DEMO_MUMBLE | null) {
 describe("Settings → Servers → Import from Mumble (issue #66)", () => {
   it("says so when Mumble is not installed", async () => {
     await setup(null);
-    fireEvent.click(screen.getByRole("button", { name: "Import from Mumble…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Import from Mumble" }));
     expect(
       await screen.findByText("The official Mumble client was not found on this computer."),
     ).toHaveAttribute("role", "status");
@@ -35,7 +35,7 @@ describe("Settings → Servers → Import from Mumble (issue #66)", () => {
 
   it("previews, skips servers already in Mumcord and saves the chosen settings", async () => {
     const { api, update } = await setup(DEMO_MUMBLE);
-    fireEvent.click(screen.getByRole("button", { name: "Import from Mumble…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Import from Mumble" }));
     await screen.findByRole("dialog", { name: "Import from Mumble" });
     expect(screen.getByText("6 found · 1 already in Mumcord (skipped)")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("checkbox", { name: "Identity (client certificate)" }));

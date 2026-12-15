@@ -36,7 +36,7 @@
   "panel": {
     "open": "Cogar nó béic",
     "menu": "Spriocanna cogair agus béice",
-    "manage": "Bainistigh spriocanna…",
+    "manage": "Bainistigh spriocanna",
     "none": "Gan spriocanna fós",
     "indicatorWhisper": "Ag cogarnach le {{target}}",
     "indicatorShout": "Ag béiceadh le {{target}}",

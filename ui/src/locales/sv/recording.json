@@ -5,7 +5,7 @@
     "startWithKey": "Starta inspelning ({{key}})"
   },
   "menu": {
-    "start": "Starta inspelning…",
+    "start": "Starta inspelning",
     "startHint": "Mixad fil eller en fil per person",
     "stop": "Stoppa inspelning"
   },
@@ -47,7 +47,7 @@
   },
   "folder": {
     "label": "Mapp",
-    "browse": "Bläddra…",
+    "browse": "Bläddra",
     "choose": "Välj mappen för inspelningar",
     "useDefault": "Använd standardmappen"
   },

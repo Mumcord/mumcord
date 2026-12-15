@@ -67,7 +67,7 @@
     "status": "Ping {{latency}}, verlies {{loss}}",
     "lowLatency": "Modus voor lage latentie",
     "lowLatencyHint": "Om samen muziek te spelen in realtime. Werkt het best met push-to-talk.",
-    "voiceSettings": "Spraakinstellingen…",
+    "voiceSettings": "Spraakinstellingen",
     "applies": "Geldt direct, opgeslagen zoals bij Instellingen → Audio",
     "keys": "Esc sluit · ↑↓ verplaatst · ← → past aan",
     "bandwidthLabel": "Geschatte bandbreedte incl. headers",

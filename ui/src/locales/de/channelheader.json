@@ -60,8 +60,8 @@
       "jam": "⚡ Jam (niedrige Latenz)",
       "custom": "Benutzerdefiniert"
     },
-    "audioEdit": "Bearbeiten…",
-    "audioSet": "Einrichten…",
+    "audioEdit": "Bearbeiten",
+    "audioSet": "Einrichten",
     "cleared": "Verlauf zuletzt gelöscht",
     "never": "Nie",
     "copyLink": "Link kopieren",

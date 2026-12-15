@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Denne server bruger {{name}}",
     "noReason": "Foreslået af serveren",
-    "install": "Installér…",
+    "install": "Installér",
     "installLabel": "Installér {{name}}",
     "addRepositoryLabel": "Tilføj arkiv for {{name}}",
     "details": "Se detaljer",

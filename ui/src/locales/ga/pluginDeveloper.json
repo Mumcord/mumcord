@@ -1,6 +1,6 @@
 {
   "hint": "Luchtaigh fillteán breiseáin neamhphacáilte chun é a thástáil. Níl na breiseáin forbróra sínithe, ní bhíonn siad oifigiúil riamh agus ní féidir net.http, secrets ná ui.webview a thabhairt dóibh. Díluchtaítear iad nuair a dhíghníomhaítear mód an fhorbróra.",
-  "load": "Luchtaigh fillteán breiseáin…",
+  "load": "Luchtaigh fillteán breiseáin",
   "pickFolder": "Roghnaigh fillteán an bhreiseáin",
   "empty": "Níl aon bhreiseán forbróra luchtaithe.",
   "listLabel": "Breiseáin forbróra",

@@ -36,7 +36,7 @@
   "panel": {
     "open": "Viska eller ropa",
     "menu": "Mål för viskning och rop",
-    "manage": "Hantera mål…",
+    "manage": "Hantera mål",
     "none": "Inga mål ännu",
     "indicatorWhisper": "Viskar till {{target}}",
     "indicatorShout": "Ropar till {{target}}",

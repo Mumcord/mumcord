@@ -1294,7 +1294,7 @@ export const commands = {
 	/** The installed Mumble plugins with their states, and whether they may run at all. */
 	mumblePluginsList: (options?: InvokeOptions) => typedError<MumblePluginsOverview, ApiError>(__TAURI_INVOKE("mumble_plugins_list", undefined, options)),
 	/**
-	 * Opens the system file picker for "Install from file…" (FR-19.6) and inspects the chosen
+	 * Opens the system file picker for "Install from file" (FR-19.6) and inspects the chosen
 	 * `.mumble_plugin` bundle or library without running it; `null` when the user cancelled.
 	 * `title` and `filter_name` are the dialog's translated texts. Fails with `notAllowed` or
 	 * `disabledForRun` before any dialog opens, else as `mumble_plugins_inspect`.

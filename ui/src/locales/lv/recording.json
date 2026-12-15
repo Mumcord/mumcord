@@ -5,7 +5,7 @@
     "startWithKey": "Sākt ierakstīšanu ({{key}})"
   },
   "menu": {
-    "start": "Sākt ierakstīšanu…",
+    "start": "Sākt ierakstīšanu",
     "startHint": "Kopīgs fails vai viens fails katrai personai",
     "stop": "Apturēt ierakstīšanu"
   },
@@ -47,7 +47,7 @@
   },
   "folder": {
     "label": "Mape",
-    "browse": "Pārlūkot…",
+    "browse": "Pārlūkot",
     "choose": "Izvēlies ierakstu mapi",
     "useDefault": "Izmantot noklusējuma mapi"
   },

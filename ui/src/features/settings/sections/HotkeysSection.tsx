@@ -477,7 +477,7 @@ export function HotkeysCard({ settings, update }: SettingsSectionProps) {
   );
 }
 
-/** "Add 'switch to channel' shortcut…": pick a channel of a connected server, then its key. */
+/** "Add 'switch to channel' shortcut": pick a channel of a connected server, then its key. */
 function AddChannelHotkey({
   taken,
   onPick,

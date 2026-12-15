@@ -78,7 +78,7 @@
   "settings": {
     "title": "从 Mumble 导入",
     "hint": "从官方 Mumble 客户端复制服务器收藏、已保存的密码、你的证书和音频设置。",
-    "button": "从 Mumble 导入…",
+    "button": "从 Mumble 导入",
     "searching": "正在查找 Mumble…",
     "notFound": "未在此电脑上找到官方 Mumble 客户端。",
     "breadcrumb": "设置 · 服务器 · 从 Mumble 导入"

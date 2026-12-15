@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Denne serveren bruker {{name}}",
     "noReason": "Foreslått av serveren",
-    "install": "Installer …",
+    "install": "Installer",
     "installLabel": "Installer {{name}}",
     "addRepositoryLabel": "Legg til kilde for {{name}}",
     "details": "Vis detaljer",

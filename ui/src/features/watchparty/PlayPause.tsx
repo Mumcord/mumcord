@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { announce } from "../../a11y";
 import { getApi } from "../../api";
 import { MediaIcon } from "../media/icons";
-import { positionAt, type LiveParty } from "./watchPartyStore";
+import { partyClock, positionAt, type LiveParty } from "./watchPartyStore";
 
 export function PlayPause({
   serverId,
@@ -19,7 +19,7 @@ export function PlayPause({
   const { playing } = live.party;
   const label = playing ? t("widget.pause") : t("widget.play");
   const onClick = () => {
-    const positionMs = Math.round(positionAt(live, Date.now()));
+    const positionMs = Math.round(positionAt(live, partyClock()));
     getApi()
       .watchPartyCommand(serverId, { kind: playing ? "pause" : "play", positionMs })
       .catch((error: unknown) => {

@@ -67,7 +67,7 @@
     "import": "Uvozi obstoječo identiteto",
     "name": "Privzeto prikazno ime",
     "nameHint": "Uporabi se na strežnikih, ki te še ne poznajo. Spremeniš ga lahko za vsak strežnik posebej.",
-    "chooseFile": "Izberi datoteko …",
+    "chooseFile": "Izberi datoteko",
     "noFile": "Ni izbrane datoteke",
     "chosenFile": "Izbrana datoteka: {{file}}",
     "password": "Geslo datoteke",

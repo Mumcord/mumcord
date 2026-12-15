@@ -36,7 +36,7 @@
   "panel": {
     "open": "Chuchoter ou crier",
     "menu": "Cibles de chuchotement et de cri",
-    "manage": "Gérer les cibles…",
+    "manage": "Gérer les cibles",
     "none": "Aucune cible pour l’instant",
     "indicatorWhisper": "Tu chuchotes à {{target}}",
     "indicatorShout": "Tu cries à {{target}}",

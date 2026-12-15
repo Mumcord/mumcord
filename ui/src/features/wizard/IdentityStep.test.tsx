@@ -74,7 +74,7 @@ describe("IdentityStep", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Import an existing identity" }));
     next();
     expect(await screen.findByRole("alert")).toHaveTextContent("choose an identity file");
-    expect(screen.getByRole("button", { name: "Choose file…" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Choose file" })).toHaveFocus();
   });
 
   it("imports a chosen file with its password", async () => {
@@ -82,7 +82,7 @@ describe("IdentityStep", () => {
     const importSpy = vi.spyOn(harness.api, "identityImport");
     renderStep();
     fireEvent.click(screen.getByRole("radio", { name: "Import an existing identity" }));
-    fireEvent.click(screen.getByRole("button", { name: "Choose file…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Choose file" }));
     expect(await screen.findByText("Chosen file: Tobias.p12")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("File password"), {
       target: { value: "secret" },
@@ -99,7 +99,7 @@ describe("IdentityStep", () => {
     const importSpy = vi.spyOn(harness.api, "identityImport");
     renderStep();
     fireEvent.click(screen.getByRole("radio", { name: "Import an existing identity" }));
-    fireEvent.click(screen.getByRole("button", { name: "Choose file…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Choose file" }));
     await screen.findByText("Chosen file: Tobias.p12");
     next();
     await waitFor(() => {
@@ -117,7 +117,7 @@ describe("IdentityStep", () => {
     harness.api.mock.failNext("identityImport", code);
     renderStep();
     fireEvent.click(screen.getByRole("radio", { name: "Import an existing identity" }));
-    fireEvent.click(screen.getByRole("button", { name: "Choose file…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Choose file" }));
     await screen.findByText("Chosen file: Tobias.p12");
     next();
     expect(await screen.findByRole("alert")).toHaveTextContent(text);
@@ -128,7 +128,7 @@ describe("IdentityStep", () => {
     pick.mockResolvedValue(null);
     renderStep();
     fireEvent.click(screen.getByRole("radio", { name: "Import an existing identity" }));
-    fireEvent.click(screen.getByRole("button", { name: "Choose file…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Choose file" }));
     await waitFor(() => {
       expect(pick).toHaveBeenCalled();
     });
@@ -140,7 +140,7 @@ describe("IdentityStep", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     renderStep();
     fireEvent.click(screen.getByRole("radio", { name: "Import an existing identity" }));
-    fireEvent.click(screen.getByRole("button", { name: "Choose file…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Choose file" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("file picker");
   });
 });

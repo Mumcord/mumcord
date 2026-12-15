@@ -78,7 +78,7 @@
   "settings": {
     "title": "從 Mumble 匯入",
     "hint": "從官方 Mumble 用戶端複製伺服器我的最愛、已儲存的密碼、你的憑證和音訊設定。",
-    "button": "從 Mumble 匯入…",
+    "button": "從 Mumble 匯入",
     "searching": "正在尋找 Mumble…",
     "notFound": "在這台電腦上找不到官方 Mumble 用戶端。",
     "breadcrumb": "設定 · 伺服器 · 從 Mumble 匯入"

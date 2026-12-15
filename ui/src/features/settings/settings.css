@@ -495,7 +495,7 @@
   padding-bottom: var(--space-1);
 }
 
-/* Positional audio: the toggle's key and "Change…" on one line (FR-25.24). */
+/* Positional audio: the toggle's key and "Change" on one line (FR-25.24). */
 .settings-positional-hotkey {
   display: flex;
   flex-wrap: wrap;

@@ -67,7 +67,7 @@
     "status": "Ping {{latency}}, tap {{loss}}",
     "lowLatency": "Lítil töf",
     "lowLatencyHint": "Til að spila tónlist saman í rauntíma. Push-to-talk virkar best.",
-    "voiceSettings": "Raddstillingar…",
+    "voiceSettings": "Raddstillingar",
     "applies": "Gildir strax, vistað eins og Stillingar → Hljóð",
     "keys": "Esc lokar · ↑↓ færir · ← → stillir",
     "bandwidthLabel": "Áætluð bandvídd",

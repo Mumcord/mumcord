@@ -1,6 +1,6 @@
 {
   "hint": "Carica una cartella di plugin non compressa per provarlo. I plugin per sviluppatori non sono firmati, non sono mai ufficiali e non possono ottenere net.http, secrets o ui.webview. Vengono rimossi quando disattivi la modalità sviluppatore.",
-  "load": "Carica cartella del plugin…",
+  "load": "Carica cartella del plugin",
   "pickFolder": "Scegli la cartella del plugin",
   "empty": "Nessun plugin per sviluppatori caricato.",
   "listLabel": "Plugin per sviluppatori",

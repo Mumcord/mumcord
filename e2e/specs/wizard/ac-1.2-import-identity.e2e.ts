@@ -79,7 +79,7 @@ describe("AC-1.2 wizard imports a PKCS#12 identity", () => {
     await passWelcome();
     await waitForWizardStep("identity");
     await $('input[name="identity-mode"][value="import"]').click();
-    await button("Choose file…").click();
+    await button("Choose file").click();
     await chooseFileInNativeDialog(p12);
     await waitForText("Chosen file: c1orig.p12", 10_000);
     const pw = $('input[type="password"]');

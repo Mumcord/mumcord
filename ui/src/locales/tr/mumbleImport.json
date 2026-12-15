@@ -86,7 +86,7 @@
   "settings": {
     "title": "Mumble'dan içe aktar",
     "hint": "Resmî Mumble istemcisinden favori sunucuları, kayıtlı parolaları, sertifikanı ve ses ayarlarını kopyala.",
-    "button": "Mumble'dan içe aktar…",
+    "button": "Mumble'dan içe aktar",
     "searching": "Mumble aranıyor…",
     "notFound": "Resmî Mumble istemcisi bu bilgisayarda bulunamadı.",
     "breadcrumb": "Ayarlar · Sunucular · Mumble'dan içe aktar"

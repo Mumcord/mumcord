@@ -67,7 +67,7 @@
     "import": "Flytja inn núverandi auðkenni",
     "name": "Sjálfgefið birtingarnafn",
     "nameHint": "Notað á netþjónum sem þekkja þig ekki enn. Þú getur breytt því fyrir hvern netþjón.",
-    "chooseFile": "Velja skrá…",
+    "chooseFile": "Velja skrá",
     "noFile": "Engin skrá valin",
     "chosenFile": "Valin skrá: {{file}}",
     "password": "Lykilorð skráar",

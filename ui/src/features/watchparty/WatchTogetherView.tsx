@@ -35,7 +35,7 @@ import { usePartyPlayer } from "./usePartyPlayer";
 import { playNext, playPrevious } from "./playlistActions";
 import { syncState, type SyncState } from "./syncState";
 import { useVideoPreview } from "./useVideoPreview";
-import { positionAt, useWatchParty, type LiveParty } from "./watchPartyStore";
+import { partyClock, positionAt, useWatchParty, type LiveParty } from "./watchPartyStore";
 import { watchUrl } from "./youtube";
 import "./watchParty.css";
 
@@ -102,7 +102,7 @@ export function Cinema({ serverId, live }: { serverId: number; live: LiveParty }
   const { fullscreen, toggle, exit } = useFullscreen(frameRef);
   const preview = useVideoPreview(party.videoId);
   const title = preview?.title ?? t("playlist.videoTitle");
-  const nowMs = useTick(TICK_MS);
+  const nowMs = useTick(TICK_MS, partyClock);
   const first = useFirstUse("watchTogether");
   const windowTitle = usePopoutTitle(serverId, t("title"));
   const inPopout = useInPopout();
