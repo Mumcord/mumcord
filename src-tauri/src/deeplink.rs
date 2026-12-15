@@ -164,17 +164,38 @@ fn open_plugin_details(app: &AppHandle, id: String) {
 
 fn open_urls(app: &AppHandle, urls: &[Url]) {
     for url in urls {
-        if url.scheme() == "mumcord" {
-            match parse_plugin_link(url) {
-                Some(id) => open_plugin_details(app, id),
-                None => tracing::info!("ignoring an unsupported mumcord:// link"),
-            }
-            continue;
+        match classify(url) {
+            Opened::PluginDetails(id) => open_plugin_details(app, id),
+            Opened::Server(link) => open(app, link),
+            Opened::Ignored => {}
         }
-        match parse_link(url.as_str()) {
-            Ok(link) => open(app, link),
-            // The link itself may hold a password, so it is not logged.
-            Err(e) => tracing::warn!(code = ?e.code, "ignoring a malformed mumble:// link"),
+    }
+}
+
+/// What a link sent to Mumcord opens.
+#[derive(Debug, PartialEq)]
+enum Opened {
+    PluginDetails(String),
+    Server(MumbleLink),
+    Ignored,
+}
+
+fn classify(url: &Url) -> Opened {
+    if url.scheme() == "mumcord" {
+        return match parse_plugin_link(url) {
+            Some(id) => Opened::PluginDetails(id),
+            None => {
+                tracing::info!("ignoring an unsupported mumcord:// link");
+                Opened::Ignored
+            }
+        };
+    }
+    match parse_link(url.as_str()) {
+        Ok(link) => Opened::Server(link),
+        // The link itself may hold a password, so it is not logged.
+        Err(e) => {
+            tracing::warn!(code = ?e.code, "ignoring a malformed mumble:// link");
+            Opened::Ignored
         }
     }
 }
@@ -367,6 +388,21 @@ mod tests {
         ] {
             assert_eq!(plugin_link(link), None, "{link}");
         }
+    }
+
+    #[test]
+    fn links_open_plugin_details_or_a_server_and_others_are_ignored() {
+        let classified = |link: &str| classify(&Url::parse(link).expect("url"));
+        assert_eq!(
+            classified("mumcord://plugins/dice-roller"),
+            Opened::PluginDetails("dice-roller".into())
+        );
+        assert_eq!(classified("mumcord://settings/audio"), Opened::Ignored);
+        assert_eq!(
+            classified("mumble://localhost:64738/Lobby"),
+            Opened::Server(link("Lobby"))
+        );
+        assert_eq!(classified("https://example.org/"), Opened::Ignored);
     }
 
     #[test]
