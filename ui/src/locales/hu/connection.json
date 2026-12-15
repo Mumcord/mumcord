@@ -34,21 +34,23 @@
   "rating": {
     "good": "Jó",
     "fair": "Közepes",
-    "poor": "Rossz"
+    "poor": "Rossz",
+    "measuring": "Mérés…"
   },
   "reason": {
     "good_one": "Nem volt probléma az elmúlt percben",
     "good_other": "Nem volt probléma az elmúlt {{count}} percben",
     "network": "Mások hangjának egy részét pótolni kellett: hálózati veszteség",
-    "cpu": "A hangfeldolgozásod késik: magas processzorterhelés",
-    "device": "A hangeszközöd kihagyott"
+    "cpu": "A hangfeldolgozásod néha késik",
+    "device": "A hangeszközöd kihagyott",
+    "measuring": "Még nincs elég adat. Az értékelés az első perc után jelenik meg."
   },
   "details": "Részletek",
   "sinceConnected": "Számlálók a csatlakozás óta. Grafikonok: utolsó {{minutes}} perc.",
   "about": "Erről: {{label}}",
   "help": {
     "dropouts": "Kihagyások, amikor a hangeszköz nem tudott lépést tartani (túlcsordulás, alulcsordulás vagy újraindítás). Normál: 0.",
-    "late": "Hangkeretek, amelyeket a számítógép túl későn dolgozott fel, általában magas processzorterhelés miatt. Normál: 0 vagy közel 0.",
+    "late": "Hangkeretek, amelyeket a számítógép túl későn dolgozott fel, vagy amelyek feldolgozása 10 ms-nál tovább tartott. Gyakori okok: a processzor energiatakarékossága, valós idejű prioritás nélküli hangszálak vagy a „Speciális (MI)” zajszűrés. Normál: 0 vagy közel 0.",
     "concealed": "Mások hangkeretei, amelyek nem érkeztek meg időben, ezért a kliens kitöltötte a rést. Ok: hálózati veszteség. Normál: közel 0.",
     "jitter": "Késleltetés, amely kiegyenlíti mások egyenetlenül érkező hangcsomagjait. Normál: 20–60 ms.",
     "processing": "Egy 10 ms-os mikrofonkeret feldolgozási ideje. Normál: jóval 10 ms alatt.",

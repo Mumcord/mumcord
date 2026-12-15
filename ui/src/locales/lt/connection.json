@@ -34,7 +34,8 @@
   "rating": {
     "good": "Geras",
     "fair": "Vidutinis",
-    "poor": "Prastas"
+    "poor": "Prastas",
+    "measuring": "Matuojama…"
   },
   "reason": {
     "good_one": "Per paskutinę {{count}} minutę problemų nebuvo",
@@ -42,15 +43,16 @@
     "good_many": "Per paskutines {{count}} minutės problemų nebuvo",
     "good_other": "Per paskutines {{count}} minučių problemų nebuvo",
     "network": "Dalis kitų balso buvo užmaskuota: tinklo nuostoliai",
-    "cpu": "Tavo garso apdorojimas vėluoja: didelė procesoriaus apkrova",
-    "device": "Tavo garso įrenginys trūkinėjo"
+    "cpu": "Tavo garso apdorojimas kartais vėluoja",
+    "device": "Tavo garso įrenginys trūkinėjo",
+    "measuring": "Kol kas nepakanka duomenų. Įvertinimas pasirodys po pirmos minutės."
   },
   "details": "Išsami informacija",
   "sinceConnected": "Skaitikliai nuo prisijungimo. Grafikai: paskutinės {{minutes}} min.",
   "about": "Apie: {{label}}",
   "help": {
     "dropouts": "Trūkiai, kai garso įrenginys nespėjo (perpildymas, nepakankamas užpildymas ar paleidimas iš naujo). Įprasta: 0.",
-    "late": "Garso kadrai, kuriuos kompiuteris apdorojo per vėlai, dažniausiai dėl didelės procesoriaus apkrovos. Įprasta: 0 ar beveik 0.",
+    "late": "Garso kadrai, kuriuos kompiuteris apdorojo per vėlai arba kurių apdorojimas užtruko ilgiau nei 10 ms. Dažnos priežastys: procesoriaus energijos taupymas, garso gijos be realaus laiko prioriteto arba triukšmo slopinimas „Išplėstinis (DI)“. Įprasta: 0 ar beveik 0.",
     "concealed": "Kitų balso kadrai, kurie neatkeliavo laiku, todėl programa užpildė spragą. Priežastis: tinklo nuostoliai. Įprasta: beveik 0.",
     "jitter": "Delsa, išlyginanti netolygiai ateinančius kitų balso paketus. Įprasta: 20–60 ms.",
     "processing": "Laikas vienam 10 ms mikrofono kadrui apdoroti. Įprasta: gerokai mažiau nei 10 ms.",

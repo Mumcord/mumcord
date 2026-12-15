@@ -825,6 +825,44 @@ fn adopting_a_backend_allocates_nothing_in_the_frame_path() {
     );
 }
 
+/// A new backend is warmed up with silence on the settings thread, so its first-use cost (model
+/// weights not yet in memory or cache) stays off the real-time path (issue #1070).
+#[test]
+fn a_new_backend_is_warmed_up_before_the_chain_adopts_it() {
+    static PROCESSED: AtomicU32 = AtomicU32::new(0);
+
+    #[derive(Debug)]
+    struct CountingBackend;
+
+    impl SuppressionBackend for CountingBackend {
+        fn kind(&self) -> Backend {
+            Backend::Rnnoise
+        }
+
+        fn process(&mut self, input: &Frame, output: &mut Frame) -> Outcome {
+            PROCESSED.fetch_add(1, Ordering::Relaxed);
+            output.copy_from_slice(input);
+            Outcome {
+                probability: None,
+                failed: false,
+            }
+        }
+    }
+
+    fn counting(_: SuppressionLevel) -> Box<dyn SuppressionBackend> {
+        Box::new(CountingBackend)
+    }
+
+    let controls = DspControls::default();
+    controls.register_backend(Backend::Rnnoise, counting);
+    controls.set_noise_backend(Backend::Rnnoise, SuppressionLevel::High);
+    assert_eq!(
+        PROCESSED.load(Ordering::Relaxed) as usize,
+        controls::WARM_UP_FRAMES,
+        "built and warmed up on the settings thread"
+    );
+}
+
 /// Only the sonora level is a real setting; its effect must be measurable.
 #[test]
 fn sonora_level_changes_the_reduction() {

@@ -186,6 +186,8 @@ impl From<mumcord_engine::LatencyEstimateView> for LatencyEstimate {
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum AudioRating {
+    /// Not enough data yet: voice started less than a minute ago.
+    Measuring,
     Good,
     Fair,
     Poor,
@@ -195,6 +197,7 @@ impl From<mumcord_engine::audio_rating::AudioRating> for AudioRating {
     fn from(r: mumcord_engine::audio_rating::AudioRating) -> Self {
         use mumcord_engine::audio_rating::AudioRating as R;
         match r {
+            R::Measuring => Self::Measuring,
             R::Good => Self::Good,
             R::Fair => Self::Fair,
             R::Poor => Self::Poor,
@@ -208,7 +211,8 @@ impl From<mumcord_engine::audio_rating::AudioRating> for AudioRating {
 pub enum AudioIssue {
     /// Voice from others was concealed: packets lost or late on the way.
     Network,
-    /// The audio threads ran late or processing was slow: high CPU load.
+    /// The audio threads ran late or processing was slow, usually through power saving, missing
+    /// real-time priority or heavy noise suppression rather than CPU load.
     Cpu,
     /// The audio device reported dropouts.
     Device,
@@ -230,7 +234,7 @@ impl From<mumcord_engine::audio_rating::AudioIssue> for AudioIssue {
 #[serde(rename_all = "camelCase")]
 pub struct AudioRatingLabel {
     pub rating: AudioRating,
-    /// `null` while the rating is good.
+    /// `null` while the rating is good or still measuring.
     pub issue: Option<AudioIssue>,
 }
 
@@ -253,7 +257,7 @@ pub struct AudioHealth {
     /// Whether the voice threads run with real-time scheduling.
     pub realtime: bool,
     pub rating: AudioRating,
-    /// `null` while the rating is good.
+    /// `null` while the rating is good or still measuring.
     pub issue: Option<AudioIssue>,
     /// Length of the recent window the `recent*` figures cover, in seconds.
     pub window_secs: u32,

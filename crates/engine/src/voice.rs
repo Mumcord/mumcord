@@ -71,8 +71,9 @@ pub const MIC_TEST_MAX: Duration = Duration::from_secs(5);
 const TAIL_MARGIN: Duration = Duration::from_millis(250);
 /// Initial encoder bitrate until the bitrate controller reports a target.
 const START_BITRATE_BPS: u32 = 72_000;
-/// Captured audio queued beyond this when a frame is read means the capture thread fell behind.
-const CAPTURE_LATE_SAMPLES: usize = 2 * FRAME_SAMPLES;
+/// Slack on top of one device delivery before a capture frame counts as late: a frame read with
+/// more than one delivery plus this still queued means the capture thread fell behind.
+const CAPTURE_LATE_SLACK: usize = FRAME_SAMPLES;
 /// Longest stretch the capture thread works through a backlog without sleeping. At real-time
 /// priority Linux counts such a stretch toward `RLIMIT_RTTIME` and demotes the thread past it
 /// (issue #139); a 1 ms nap resets the count and still lets it catch up.
@@ -349,8 +350,8 @@ pub(crate) struct VoiceShared {
     pub packets_received: AtomicU64,
     /// Time the capture thread needs per 10 ms frame (DSP chain and Opus encoder).
     pub capture_time: FrameTime,
-    /// Frames the capture thread read with more than [`CAPTURE_LATE_SAMPLES`] still queued while
-    /// sending (a backlog while the gate is closed delays nothing anyone hears).
+    /// Frames the capture thread read with more than one device delivery plus
+    /// [`CAPTURE_LATE_SLACK`] still queued while sending (a backlog while the gate is closed delays nothing anyone hears).
     pub capture_late_frames: AtomicU64,
     /// Voice threads (capture, playback) running with real-time scheduling.
     pub realtime_threads: AtomicU32,
@@ -785,6 +786,7 @@ fn capture_loop(
             continue;
         }
         let queued = source.queued_samples();
+        let period = source.device_period_samples();
         let started = Instant::now();
         let target = shared.bitrate_bps.load(Ordering::Relaxed);
         let target_loss = shared.loss_percent.load(Ordering::Relaxed);
@@ -836,7 +838,7 @@ fn capture_loop(
         {
             tap.push(MIC_RECORD_SESSION, Instant::now(), &output);
         }
-        if capture_frame_late(queued, open || sending) {
+        if capture_frame_late(queued, period, open || sending) {
             shared.capture_late_frames.fetch_add(1, Ordering::Relaxed);
         }
         let frames = encoders.frames_per_packet();
@@ -962,10 +964,14 @@ impl SendEncoders {
     }
 }
 
-/// Whether a capture frame read with `queued` samples behind it counts as late. A backlog only
-/// delays audio while it is sent; while the gate is closed nobody hears it.
-fn capture_frame_late(queued: usize, transmitting: bool) -> bool {
-    transmitting && queued > CAPTURE_LATE_SAMPLES
+/// Whether a capture frame read with `queued` samples behind it counts as late, for a device that
+/// delivers `period` samples per callback (0 while unknown). Right after a delivery a whole period
+/// is queued even when the thread is on time; a sound server quantum of 1024 or 2048 samples is
+/// more than two 10 ms frames (issue #1070). So the thread is late only when more than one
+/// delivery (at least a frame) plus [`CAPTURE_LATE_SLACK`] waits. A backlog only delays audio
+/// while it is sent; while the gate is closed nobody hears it.
+fn capture_frame_late(queued: usize, period: usize, transmitting: bool) -> bool {
+    transmitting && queued > period.max(FRAME_SAMPLES) + CAPTURE_LATE_SLACK
 }
 
 /// Real-time scheduling for a voice thread, so a loaded CPU does not delay its frames (issue
@@ -1088,12 +1094,49 @@ mod tests {
 
     #[test]
     fn capture_backlog_counts_only_while_sending() {
-        let backlog = CAPTURE_LATE_SAMPLES + 1;
-        assert!(capture_frame_late(backlog, true));
+        let limit = 2 * FRAME_SAMPLES;
+        assert!(capture_frame_late(limit + 1, 0, true));
         assert!(
-            !capture_frame_late(backlog, false),
+            !capture_frame_late(limit + 1, 0, false),
             "idle silence is not heard"
         );
-        assert!(!capture_frame_late(CAPTURE_LATE_SAMPLES, true));
+        assert!(!capture_frame_late(limit, 0, true));
+        assert!(!capture_frame_late(limit, FRAME_SAMPLES / 2, true));
+    }
+
+    /// Late frames counted while a device delivers `period` samples per callback and the reader
+    /// takes every frame as soon as it is complete, or skips `missed` deliveries once.
+    fn late_frames_with_deliveries(period: usize, missed: usize) -> usize {
+        let mut queued = 0;
+        let mut late = 0;
+        for delivery in 0..1_000 {
+            queued += period;
+            // The thread oversleeps once: the next deliveries pile up before it reads again.
+            if delivery == 500 && missed > 0 {
+                queued += missed * period;
+            }
+            while queued >= FRAME_SAMPLES {
+                queued -= FRAME_SAMPLES;
+                late += usize::from(capture_frame_late(queued, period, true));
+            }
+        }
+        late
+    }
+
+    #[test]
+    fn a_sound_server_quantum_is_not_a_late_frame() {
+        for period in [FRAME_SAMPLES, 1024, 2048] {
+            assert_eq!(
+                late_frames_with_deliveries(period, 0),
+                0,
+                "{period}-sample deliveries read on time"
+            );
+        }
+        for period in [1024, 2048] {
+            assert!(
+                late_frames_with_deliveries(period, 1) > 0,
+                "a missed {period}-sample delivery is late"
+            );
+        }
     }
 }

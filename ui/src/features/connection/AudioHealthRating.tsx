@@ -4,6 +4,7 @@ import "./audioHealth.css";
 
 /** Each band has its own shape, so the rating never depends on colour alone. */
 const ICONS: Record<AudioRating, string> = {
+  measuring: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7.5V12l3 2",
   good: "M5 12.5l4.5 4.5L19 7.5",
   fair: "M12 3.5L2.5 20h19L12 3.5zM12 10v4.5M12 17.5v.01",
   poor: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM9 9l6 6M15 9l-6 6",
@@ -39,7 +40,7 @@ function useRatingReason(issue: AudioIssue | null): string | null {
 
 /**
  * Always-visible verdict on the local audio path: "Audio: Fair" with an icon and the most likely
- * cause, or how long it has been fine.
+ * cause, how long it has been fine, or that the first minute is still being measured.
  */
 export function AudioHealthRating(props: {
   rating: AudioRating;
@@ -48,10 +49,14 @@ export function AudioHealthRating(props: {
 }) {
   const { t } = useTranslation("connection");
   const issueReason = useRatingReason(props.issue);
-  const reason =
-    props.rating === "good" || issueReason === null
-      ? t("reason.good", { count: props.minutes })
-      : issueReason;
+  let reason: string;
+  if (props.rating === "measuring") {
+    reason = t("reason.measuring");
+  } else if (props.rating === "good" || issueReason === null) {
+    reason = t("reason.good", { count: props.minutes });
+  } else {
+    reason = issueReason;
+  }
   return (
     <div className="audio-rating" data-rating={props.rating}>
       <RatingIcon rating={props.rating} size={20} />

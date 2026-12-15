@@ -992,10 +992,9 @@ impl PlaybackSink for PeriodSink {
     }
 }
 
-#[test]
-fn output_queue_covers_one_device_period() {
-    // PipeWire runs the graph at quantum 1024 while another app plays: 21 ms per callback.
-    let period = 1024;
+/// Plays speech for 1.5 s of simulated device time through a device that takes `period` samples
+/// per callback, at a queue target of `target_queue_ms`; returns the stats and the silent gaps.
+fn play_with_device_period(period: usize, target_queue_ms: u32) -> (PlaybackStats, usize) {
     let gaps = Arc::new(Mutex::new(0usize));
     let clock = Arc::new(AtomicUsize::new(0));
     let sink = PeriodSink {
@@ -1009,7 +1008,7 @@ fn output_queue_covers_one_device_period() {
         clock: Arc::clone(&clock),
     };
     let config = PlaybackConfig {
-        target_queue_ms: LOW_LATENCY_QUEUE_MS,
+        target_queue_ms,
         ..PlaybackConfig::default()
     };
     let (playback, mut ports) = Playback::start(sink, config).expect("playback");
@@ -1024,9 +1023,35 @@ fn output_queue_covers_one_device_period() {
     }
     let stats = playback.stats();
     drop(playback);
+    let gaps = *gaps.lock().expect("gaps");
+    (stats, gaps)
+}
 
+#[test]
+fn output_queue_covers_one_device_period() {
+    // PipeWire runs the graph at quantum 1024 while another app plays: 21 ms per callback.
+    let (stats, gaps) = play_with_device_period(1024, LOW_LATENCY_QUEUE_MS);
     assert_eq!(stats.frames_refused, 0, "{stats:?}");
-    assert_eq!(*gaps.lock().expect("gaps"), 0, "{stats:?}");
+    assert_eq!(gaps, 0, "{stats:?}");
+}
+
+/// A sound server quantum of 1024 or 2048 samples drains far more than a frame per callback;
+/// a thread that refills in time after each one is not late (issue #1070).
+#[test]
+fn a_large_device_period_is_not_a_late_wakeup() {
+    for period in [1024, 2048] {
+        for target_queue_ms in [
+            LOW_LATENCY_QUEUE_MS,
+            PlaybackConfig::default().target_queue_ms,
+        ] {
+            let (stats, gaps) = play_with_device_period(period, target_queue_ms);
+            assert_eq!(gaps, 0, "{period} samples, {target_queue_ms} ms: {stats:?}");
+            assert_eq!(
+                stats.late_wakeups, 0,
+                "{period} samples, {target_queue_ms} ms: {stats:?}"
+            );
+        }
+    }
 }
 
 /// Plays `speech` for one second with a recording tap and returns what the tap received.
@@ -1305,4 +1330,16 @@ fn mixing_with_a_hook_does_not_allocate() {
         mixer.mix(&mut left, &mut right, None, now, &mut |_| {});
     }
     assert_eq!(crate::dsp::tests::allocations(), before);
+}
+
+#[test]
+fn frame_time_counts_frames_slower_than_their_length() {
+    let time = FrameTime::default();
+    time.record(Duration::from_micros(300));
+    time.record(Duration::from_micros(10_000));
+    time.record(Duration::from_micros(10_300));
+    assert_eq!(time.slow_frames(), 1, "only frames over 10 ms are slow");
+    assert_eq!(time.max_us(), 10_300);
+    time.reset();
+    assert_eq!(time.slow_frames(), 0);
 }

@@ -2011,7 +2011,7 @@ export type AudioHealth = {
 	/**  Whether the voice threads run with real-time scheduling. */
 	realtime: boolean,
 	rating: AudioRating,
-	/**  `null` while the rating is good. */
+	/**  `null` while the rating is good or still measuring. */
 	issue: AudioIssue | null,
 	/**  Length of the recent window the `recent*` figures cover, in seconds. */
 	windowSecs: number,
@@ -2042,18 +2042,23 @@ export type AudioInfo = {
 export type AudioIssue = 
 /**  Voice from others was concealed: packets lost or late on the way. */
 "network" | 
-/**  The audio threads ran late or processing was slow: high CPU load. */
+/**
+ *  The audio threads ran late or processing was slow, usually through power saving, missing
+ *  real-time priority or heavy noise suppression rather than CPU load.
+ */
 "cpu" | 
 /**  The audio device reported dropouts. */
 "device";
 
 /**  Overall audio rating over the recent window (issue #152). */
-export type AudioRating = "good" | "fair" | "poor";
+export type AudioRating = 
+/**  Not enough data yet: voice started less than a minute ago. */
+"measuring" | "good" | "fair" | "poor";
 
 /**  A rating with its cause, for compact places such as the packet inspector. */
 export type AudioRatingLabel = {
 	rating: AudioRating,
-	/**  `null` while the rating is good. */
+	/**  `null` while the rating is good or still measuring. */
 	issue: AudioIssue | null,
 };
 

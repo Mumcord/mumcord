@@ -34,20 +34,22 @@
   "rating": {
     "good": "QaQ",
     "fair": "motlh",
-    "poor": "QIp"
+    "poor": "QIp",
+    "measuring": "juvlI'…"
   },
   "reason": {
     "good_other": "{{count}} tup Qav qay' tu'lu'be'",
     "network": "latlhpu' ghogh 'op So'lu'pu': De' ngabghach",
-    "cpu": "paSlogh wab mIwlIj: De'wI' Qu' 'ugh",
-    "device": "ngab wab janlIj 'op"
+    "cpu": "rut paSlogh wab mIwlIj",
+    "device": "ngab wab janlIj 'op",
+    "measuring": "naDev De' yap tu'lu'be'. wa' tup ret Hut wIch 'ang."
   },
   "details": "De' naQ",
   "sinceConnected": "bIrarpu'DI' mI'lu'. mIlloghmey: {{minutes}} tup Qav.",
   "about": "{{label}} De'",
   "help": {
     "dropouts": "ruchlaHbe'DI' wab janlIj, ngab wab. motlh: 0.",
-    "late": "paSlogh wab 'ay'mey ruch De'wI'lIj; De'wI' Qu' 'ugh. motlh: 0 pagh 0 Sum.",
+    "late": "paSlogh wab 'ay'mey ruch De'wI'lIj, pagh 10 ms law' poH lo'. meq motlh: De'wI' HoS ngaQ, wab mIw nom DoS ghajbe'ghach, pagh \"Qatlh (De'wI' yab)\" wab QIH. motlh: 0 pagh 0 Sum.",
     "concealed": "latlhpu' ghogh 'ay'mey paw'be'pu'; vaj Qal teb ngoqwI'. De' ngabghachmo'. motlh: 0 Sum.",
     "jitter": "latlhpu' ghogh De' ngaSwI'mey rapmoHmeH mIm chellu'. motlh: 20–60 ms.",
     "processing": "ghogh qonwI'lIj wab 'ay' (10 ms) ruchmeH poH. motlh: 10 ms puS law'.",

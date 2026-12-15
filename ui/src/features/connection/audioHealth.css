@@ -22,6 +22,12 @@
   --rating-color: var(--color-danger);
 }
 
+/* No verdict yet: neutral, so the first minute never looks like a problem. */
+.audio-rating[data-rating="measuring"],
+.audio-badge[data-rating="measuring"] {
+  --rating-color: var(--color-text-secondary);
+}
+
 .audio-rating__icon {
   flex: none;
   color: var(--rating-color);

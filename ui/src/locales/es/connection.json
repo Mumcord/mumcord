@@ -34,22 +34,24 @@
   "rating": {
     "good": "Bueno",
     "fair": "Regular",
-    "poor": "Malo"
+    "poor": "Malo",
+    "measuring": "Midiendo…"
   },
   "reason": {
     "good_one": "Sin problemas en el último minuto",
     "good_many": "Sin problemas en los últimos {{count}} minutos",
     "good_other": "Sin problemas en los últimos {{count}} minutos",
     "network": "Parte de la voz de otros se ocultó: pérdida de red",
-    "cpu": "El procesamiento de tu audio va con retraso: carga de CPU alta",
-    "device": "Tu dispositivo de audio tuvo cortes"
+    "cpu": "El procesamiento de tu audio a veces va con retraso",
+    "device": "Tu dispositivo de audio tuvo cortes",
+    "measuring": "Aún no hay datos suficientes. La valoración aparece tras el primer minuto."
   },
   "details": "Detalles",
   "sinceConnected": "Contadores desde la conexión. Gráficos: últimos {{minutes}} min.",
   "about": "Acerca de {{label}}",
   "help": {
     "dropouts": "Huecos cuando tu dispositivo de audio no dio abasto (desbordamientos, vaciados o reinicios). Normal: 0.",
-    "late": "Tramas de audio que tu ordenador procesó tarde, normalmente por una carga de CPU alta. Normal: 0 o casi 0.",
+    "late": "Tramas de audio que tu ordenador procesó tarde o que tardaron más de 10 ms. Causas habituales: ahorro de energía del procesador, hilos de audio sin prioridad de tiempo real o la supresión de ruido «Avanzada (IA)». Normal: 0 o casi 0.",
     "concealed": "Tramas de voz de otros que no llegaron a tiempo, así que el cliente rellenó el hueco. Causa: pérdida de red. Normal: casi 0.",
     "jitter": "Retardo que compensa los paquetes de voz de otros que llegan de forma irregular. Normal: 20–60 ms.",
     "processing": "Tiempo para procesar una trama de 10 ms de tu micrófono. Normal: muy por debajo de 10 ms.",
