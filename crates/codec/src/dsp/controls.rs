@@ -8,6 +8,11 @@ use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64, Ordering};
 use super::noise_suppression::{
     Backend, BackendBuilder, SuppressionBackend, SuppressionLevel, build_backend,
 };
+use crate::{FRAME_SAMPLES, Frame};
+
+/// Frames of silence a new noise suppression backend processes on the settings thread before the
+/// processing thread adopts it (100 ms).
+pub(super) const WARM_UP_FRAMES: usize = 10;
 
 /// Lowest and highest manual voice-activation threshold, in dBFS.
 pub const THRESHOLD_MIN_DBFS: f32 = -60.0;
@@ -221,7 +226,10 @@ impl DspControls {
     }
 
     /// Builds `kind` on the settings thread: the registered implementation when there is one, else
-    /// the backend `mumcord-codec` carries itself.
+    /// the backend `mumcord-codec` carries itself. The backend comes warmed up: its first frames
+    /// touch model weights and buffers that are not in memory or cache yet, which made the first
+    /// frames on the processing thread run late (issue #1070). A few frames of silence take that
+    /// cost here instead.
     pub fn build(&self, kind: Backend, level: SuppressionLevel) -> Box<dyn SuppressionBackend> {
         let registered = self
             .builders
@@ -229,10 +237,16 @@ impl DspControls {
             .expect("backend registry")
             .get(&kind.code())
             .copied();
-        match registered {
+        let mut backend = match registered {
             Some(builder) => builder(level),
             None => build_backend(kind, level),
+        };
+        let silence: Frame = [0.0; FRAME_SAMPLES];
+        let mut output: Frame = [0.0; FRAME_SAMPLES];
+        for _ in 0..WARM_UP_FRAMES {
+            backend.process(&silence, &mut output);
         }
+        backend
     }
 
     pub fn noise_backend(&self) -> Backend {

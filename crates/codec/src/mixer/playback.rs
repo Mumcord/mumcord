@@ -132,6 +132,8 @@ pub struct PlaybackStats {
     /// Average and worst time to mix (decode, conceal, place) one 10 ms frame, in µs.
     pub mix_time_avg_us: u64,
     pub mix_time_max_us: u64,
+    /// Frames whose mixing took longer than the 10 ms they last.
+    pub mix_slow_frames: u64,
 }
 
 #[derive(Default)]
@@ -155,7 +157,12 @@ pub struct FrameTime {
     max_us: AtomicU64,
     /// Worst time since the last [`take_recent_max_us`](Self::take_recent_max_us).
     recent_max_us: AtomicU64,
+    /// Frames that took longer than [`SLOW_FRAME_US`].
+    slow_frames: AtomicU64,
 }
+
+/// A frame that takes longer to process than the 10 ms it lasts puts the thread behind.
+pub const SLOW_FRAME_US: u64 = 10_000;
 
 impl FrameTime {
     /// Records the time one frame took.
@@ -165,6 +172,9 @@ impl FrameTime {
         self.total_us.fetch_add(us, Ordering::Relaxed);
         self.max_us.fetch_max(us, Ordering::Relaxed);
         self.recent_max_us.fetch_max(us, Ordering::Relaxed);
+        if us > SLOW_FRAME_US {
+            self.slow_frames.fetch_add(1, Ordering::Relaxed);
+        }
     }
 
     /// Average time per frame in µs (0 before the first frame).
@@ -181,6 +191,11 @@ impl FrameTime {
         self.max_us.load(Ordering::Relaxed)
     }
 
+    /// Frames that took longer than the 10 ms they last ([`SLOW_FRAME_US`]).
+    pub fn slow_frames(&self) -> u64 {
+        self.slow_frames.load(Ordering::Relaxed)
+    }
+
     /// Worst time of a single frame since the previous call, in µs; for a rating over a recent
     /// window rather than since start. Meant for a single reader.
     pub fn take_recent_max_us(&self) -> u64 {
@@ -192,6 +207,7 @@ impl FrameTime {
         self.total_us.store(0, Ordering::Relaxed);
         self.max_us.store(0, Ordering::Relaxed);
         self.recent_max_us.store(0, Ordering::Relaxed);
+        self.slow_frames.store(0, Ordering::Relaxed);
     }
 }
 
@@ -357,6 +373,7 @@ impl Playback {
             jitter_delay_ms: c.jitter_delay_ms.load(Ordering::Relaxed),
             mix_time_avg_us: c.mix_time.avg_us(),
             mix_time_max_us: c.mix_time.max_us(),
+            mix_slow_frames: c.mix_time.slow_frames(),
         }
     }
 

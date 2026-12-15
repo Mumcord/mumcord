@@ -34,22 +34,24 @@
   "rating": {
     "good": "Dobar",
     "fair": "Prihvatljiv",
-    "poor": "Loš"
+    "poor": "Loš",
+    "measuring": "Mjerenje…"
   },
   "reason": {
     "good_one": "Bez problema u posljednjoj {{count}} minuti",
     "good_few": "Bez problema u posljednje {{count}} minute",
     "good_other": "Bez problema u posljednjih {{count}} minuta",
     "network": "Dio glasa drugih je prikriven: gubitak u mreži",
-    "cpu": "Tvoja obrada zvuka kasni: veliko opterećenje procesora",
-    "device": "Tvoj audio uređaj je imao prekide"
+    "cpu": "Tvoja obrada zvuka ponekad kasni",
+    "device": "Tvoj audio uređaj je imao prekide",
+    "measuring": "Još nema dovoljno podataka. Ocjena se pojavljuje nakon prve minute."
   },
   "details": "Detalji",
   "sinceConnected": "Brojanje od povezivanja. Grafikoni: posljednjih {{minutes}} min.",
   "about": "O stavci {{label}}",
   "help": {
     "dropouts": "Praznine kada tvoj audio uređaj nije mogao pratiti (prekoračenja, pražnjenja ili ponovna pokretanja). Normalno: 0.",
-    "late": "Audio okviri koje je tvoj računar obradio prekasno, obično pri velikom opterećenju procesora. Normalno: 0 ili blizu toga.",
+    "late": "Audio okviri koje je tvoj računar obradio prekasno ili im je trebalo više od 10 ms. Česti uzroci: štednja energije procesora, audio niti bez prioriteta u realnom vremenu ili uklanjanje šuma „Napredno (AI)“. Normalno: 0 ili blizu toga.",
     "concealed": "Glasovni okviri drugih koji nisu stigli na vrijeme, pa je klijent popunio prazninu. Uzrok je gubitak u mreži. Normalno: blizu 0.",
     "jitter": "Kašnjenje dodano da se izjednače glasovni paketi drugih koji stižu neravnomjerno. Normalno: 20–60 ms.",
     "processing": "Vrijeme potrebno za obradu jednog okvira od 10 ms zvuka tvog mikrofona. Normalno: znatno ispod 10 ms.",
