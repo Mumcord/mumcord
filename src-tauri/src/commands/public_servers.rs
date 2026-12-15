@@ -36,7 +36,13 @@ pub struct PublicServerPing {
 #[tauri::command]
 pub async fn public_servers_list(engine: State<'_, Engine>) -> ApiResult<Vec<PublicServer>> {
     let agent = format!("Mumcord/{}", crate::version::PACKAGE);
-    match engine.public_servers(&agent).await {
+    listed(engine.public_servers(&agent).await)
+}
+
+fn listed(
+    result: Result<Vec<mumcord_engine::public_servers::PublicServer>, PublicListError>,
+) -> ApiResult<Vec<PublicServer>> {
+    match result {
         Ok(servers) => Ok(servers
             .into_iter()
             .map(|s| PublicServer {
@@ -79,6 +85,38 @@ pub async fn public_server_ping(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_list_keeps_every_column_and_names_why_it_failed() {
+        let listed_server = mumcord_engine::public_servers::PublicServer {
+            name: "Night Owls".into(),
+            host: "owls.example".into(),
+            port: 64738,
+            country: "Germany".into(),
+            country_code: "DE".into(),
+        };
+        assert_eq!(
+            listed(Ok(vec![listed_server])).expect("list"),
+            [PublicServer {
+                name: "Night Owls".into(),
+                host: "owls.example".into(),
+                port: 64738,
+                country: "Germany".into(),
+                country_code: "DE".into(),
+            }]
+        );
+        let code = |e: PublicListError| listed(Err(e)).expect_err("failed").code;
+        assert_eq!(
+            code(PublicListError::Fetch(
+                mumcord_engine::web::fetch::FetchError::InvalidUrl
+            )),
+            ErrorCode::ServerUnreachable
+        );
+        assert_eq!(
+            code(PublicListError::Malformed("no XML".into())),
+            ErrorCode::Internal
+        );
+    }
 
     #[test]
     fn a_listed_server_on_a_private_address_is_never_pinged() {
