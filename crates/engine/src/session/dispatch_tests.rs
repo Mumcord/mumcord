@@ -330,3 +330,63 @@ async fn people_in_voice_keep_their_volume_when_they_come_back() {
         .await;
     assert_eq!(back.volume, 60);
 }
+
+fn hello_from(session: u32) -> proto::PluginDataTransmission {
+    proto::PluginDataTransmission {
+        sender_session: Some(session),
+        receiver_sessions: vec![OWN_SESSION],
+        data: Some(crate::mumcord::encode(true)),
+        data_id: Some(crate::mumcord::DATA_ID.into()),
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_mumcord_hello_marks_the_person_and_is_answered() {
+    let mut c = connected(welcome(), "Me").await;
+    c.server
+        .send(MessageType::PluginDataTransmission, &hello_from(ALEX));
+    let alex = c
+        .event(|e| match e {
+            EngineEvent::UserUpserted(u) if u.session == ALEX && u.mumcord_features.is_some() => {
+                Some(u)
+            }
+            _ => None,
+        })
+        .await;
+    assert!(alex.mumcord_bot.is_none());
+    let answer = loop {
+        let data: proto::PluginDataTransmission =
+            c.server.expect(MessageType::PluginDataTransmission);
+        if data.receiver_sessions == vec![ALEX] {
+            break data;
+        }
+    };
+    assert_eq!(answer.data_id.as_deref(), Some(crate::mumcord::DATA_ID));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn nothing_a_blocked_person_sends_reaches_the_features() {
+    let mut c = connected(welcome().user(3, "Bea", 1, None), "Me").await;
+    c.engine.block_session(c.server_id, ALEX).expect("block");
+    c.server
+        .send(MessageType::PluginDataTransmission, &hello_from(ALEX));
+    // Bea's message comes after the hello, so the hello was handled once it arrives.
+    c.server.send(
+        MessageType::TextMessage,
+        &proto::TextMessage {
+            actor: Some(3),
+            channel_id: vec![0],
+            message: "after".into(),
+            ..Default::default()
+        },
+    );
+    c.event(|e| matches!(e, EngineEvent::MessageReceived(_)).then_some(()))
+        .await;
+    let snapshot = c.engine.snapshot_of(c.server_id).expect("snapshot");
+    let alex = snapshot
+        .users
+        .iter()
+        .find(|u| u.session == ALEX)
+        .expect("alex");
+    assert!(alex.mumcord_features.is_none());
+}

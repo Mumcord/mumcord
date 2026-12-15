@@ -48,6 +48,8 @@ mod telemetry;
 mod test_support;
 mod types;
 mod voice;
+#[cfg(test)]
+mod voice_tests;
 mod web;
 
 use std::collections::HashMap;
