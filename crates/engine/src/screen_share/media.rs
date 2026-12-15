@@ -1784,4 +1784,93 @@ mod tests {
             "{per_second:?} kbit/s for a target of {target}"
         );
     }
+
+    /// The kinds of the next `count` frames of `subscription`, in order.
+    async fn kinds(subscription: &Subscription, count: usize) -> Vec<FrameKind> {
+        let mut kinds = Vec::with_capacity(count);
+        for _ in 0..count {
+            let frame = tokio::time::timeout(Duration::from_secs(10), subscription.next())
+                .await
+                .expect("a frame in time");
+            kinds.push(frame.header.kind);
+        }
+        kinds
+    }
+
+    #[cfg(feature = "vp9")]
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_subscriber_gets_the_sound_only_while_it_is_on() {
+        use mumcord_store::{ScreenFps, ScreenResolution};
+        let media = Media::start(
+            Box::new(super::super::capture::TestPattern::default()),
+            QualityPrefs {
+                resolution: ScreenResolution::P720,
+                fps: ScreenFps::Fps15,
+                ..QualityPrefs::default()
+            },
+            vp9_encoder(),
+        );
+        let subscription = media.subscribe(7);
+        assert_eq!(
+            media
+                .stats()
+                .viewers
+                .iter()
+                .map(|v| v.session)
+                .collect::<Vec<_>>(),
+            [7],
+            "a subscriber counts as a viewer"
+        );
+        media.start_sound(Box::new(super::super::capture::TestTone::new(440.0, 0.3)));
+        media.set_sound(true);
+        let mut video = None;
+        while video.is_none() {
+            let frame = subscription.next().await;
+            if frame.header.kind != FrameKind::Audio {
+                video = Some(frame.header);
+            }
+        }
+        let video = video.expect("a picture");
+        let has_audio = |description: &Description| {
+            description
+                .tracks
+                .iter()
+                .any(|t| matches!(t, Track::Audio(_)))
+        };
+        assert!(has_audio(&subscription.description(video)));
+        // 20 ms packets at 15 fps: several sound frames come with every picture.
+        let heard = kinds(&subscription, 60).await;
+        assert!(heard.contains(&FrameKind::Audio) && heard.contains(&FrameKind::Video(Codec::Vp9)));
+
+        media.set_sound(false);
+        assert!(!has_audio(&subscription.description(video)));
+        // What was sent before the switch may still be queued; after that only pictures come.
+        let mut pictures = 0;
+        let mut since_last_sound = 0;
+        while pictures < 15 {
+            match kinds(&subscription, 1).await[0] {
+                FrameKind::Audio => since_last_sound = 0,
+                FrameKind::Video(_) => {
+                    pictures += 1;
+                    since_last_sound += 1;
+                }
+            }
+        }
+        assert!(since_last_sound >= 10, "the sound stopped");
+
+        // A pause ends with a keyframe, so viewers restart cleanly.
+        media.set_paused(true);
+        media.set_paused(false);
+        subscription.request_keyframe();
+        subscription.force_keyframe();
+        let keyframe = loop {
+            let frame = subscription.next().await;
+            if frame.header.keyframe {
+                break frame;
+            }
+        };
+        assert_eq!(keyframe.header.kind, FrameKind::Video(Codec::Vp9));
+        drop(subscription);
+        assert!(media.stats().viewers.is_empty(), "the subscriber left");
+    }
 }
