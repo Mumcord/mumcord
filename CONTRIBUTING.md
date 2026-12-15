@@ -124,6 +124,23 @@ When it fails:
 - **Source:** dependencies come from crates.io only, plus the mumbot tag pinned in `crates/engine/Cargo.toml`. A new git or registry source needs an explicit entry in `[sources]` of `deny.toml` and a reason in the pull request.
 - **npm audit:** update the package (`npm update <package>`). If no fixed version exists, say so in the pull request and note the accepted finding here; `npm audit` itself has no ignore list, so the workflow step is adjusted only together with that note. No exceptions are accepted at the moment.
 
+## Chaos tests
+
+The chaos scenarios check that a voice call survives a bad network. Each one runs the engine in a call with a bot on the local test server, puts [`tools/netsim`](tools/netsim/README.md) between the engine and the server, breaks the network in a scripted way and then requires recovery within 30 seconds: connected, back in the right channel, and voice packets sent and received again.
+
+- **Server drops and comes back:** the server is unreachable until the client has failed three reconnect attempts, then it is back. The client must reconnect on its own and rejoin its channel.
+- **30 % packet loss** both ways for 15 seconds. The connection must stay up (same session), and voice must work again once the loss stops.
+- **Latency spikes** of 100, 300, 500, 150 and 400 ms. Voice must get through both ways during every spike, without a disconnect.
+
+Run all three with one command (it starts `testenv/up.sh v15` if no server answers on its port, and needs `testenv/.env` as described in [testenv/README.md](testenv/README.md)):
+
+```sh
+scripts/chaos.sh            # all scenarios
+scripts/chaos.sh latency    # only the ones whose name contains "latency"
+```
+
+They live in `crates/engine/tests/live_chaos.rs` and take a few minutes, so CI does not run them on pull requests: the workflow "Chaos tests" (`.github/workflows/chaos.yml`) runs them every night and on manual dispatch. Tests only ever use the local test server.
+
 ## Fuzzing
 
 `fuzz/` holds [cargo-fuzz](https://github.com/rust-fuzz/cargo-fuzz) targets for the code that reads bytes from servers and other users: `control_frame` (TCP control frames) and `voice_packet` (UDP and tunnelled voice packets in both wire formats), both in the [`mumble-client-protocol`](https://github.com/Mumcord/mumble-client-protocol) crate Mumcord depends on, and `mumcord_hello` (the Mumcord hello plugin data, `crates/engine/src/mumcord.rs`). Each one feeds arbitrary bytes in and fails on a panic, a hang or a stack overflow. The voice decoder is private; cargo-fuzz builds with `--cfg fuzzing`, which exposes `mumble_client_protocol::voice::fuzz_decode` for the target and nothing else.
