@@ -62,6 +62,10 @@ env:
   # Official Mumble server for the Windows smoke server (Linux uses testenv, macOS
   # scripts/smoke/mac-server.env).
   MUMBLE_SERVER_VERSION: 1.5.939
+  # The FreeBSD VMs' release, and the package repository its pkg uses (a release follows the
+  # quarterly branch), from which the runner prefetches their packages.
+  FREEBSD_RELEASE: "15.1"
+  FREEBSD_PKG_REPO: https://pkg.FreeBSD.org/FreeBSD:15:amd64/quarterly
 
 # Callers grant at most this; the jobs only read the repository and upload run artifacts.
 permissions:
@@ -686,13 +690,56 @@ jobs:
           if [[ -z "$VERSION" ]]; then VERSION=$(scripts/latest-release-version.sh); fi
           echo "$VERSION" > .mumcord-version
 
+      # pkg in the VM keeps its downloads in .freebsd-pkg-cache in the work directory, which the
+      # action syncs into the VM. The runner fills it first over its own network, much faster than
+      # the VM's; pkg then downloads only what is missing or changed. The cache is kept per package
+      # list and week, so security updates still arrive, and the smoke job reads it too. Crate
+      # downloads are kept per lock file; the target folder is not cached (several GB, and the
+      # version stamp rebuilds the app anyway).
+      - name: FreeBSD cache keys
+        id: keys
+        env:
+          LISTS_HASH: ${{ hashFiles('scripts/ci/freebsd-build-packages.txt', 'scripts/ci/freebsd-smoke-packages.txt') }}
+          LOCKS_HASH: ${{ hashFiles('Cargo.lock', 'scripts/smoke/seed/Cargo.lock') }}
+        run: |
+          echo "pkg=freebsd-pkg-$FREEBSD_RELEASE-$LISTS_HASH-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+          echo "cargo=freebsd-cargo-$FREEBSD_RELEASE-$LOCKS_HASH" >> "$GITHUB_OUTPUT"
+
+      - name: Restore FreeBSD packages
+        id: pkg-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .freebsd-pkg-cache
+          key: ${{ steps.keys.outputs.pkg }}
+
+      # A failed download only leaves more for pkg in the VM to fetch.
+      - name: Download FreeBSD packages on the runner
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          # The package names are one word each and must be split into arguments.
+          # shellcheck disable=SC2046
+          scripts/ci/freebsd-pkg-prefetch.sh "$FREEBSD_PKG_REPO" .freebsd-pkg-cache \
+            $(sed 's/#.*//' scripts/ci/freebsd-build-packages.txt scripts/ci/freebsd-smoke-packages.txt)
+
+      - name: Restore FreeBSD crate downloads
+        id: cargo-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .freebsd-cargo/registry/index
+            .freebsd-cargo/registry/cache
+            .freebsd-cargo/git/db
+          key: ${{ steps.keys.outputs.cargo }}
+          restore-keys: freebsd-cargo-${{ env.FREEBSD_RELEASE }}-
+
       # The VM image or its first boot sometimes stalls: one more try after a pause.
       - name: Start the FreeBSD VM
         id: vm
         continue-on-error: true
         uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b # v1.6.0
         with:
-          release: "15.1"
+          release: ${{ env.FREEBSD_RELEASE }}
           # 8 GB RAM and four cores: `cargo build --release` needs both (spec 13 §10).
           mem: 8192
           cpu: 4
@@ -707,22 +754,29 @@ jobs:
         if: steps.vm.outcome == 'failure'
         uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b # v1.6.0
         with:
-          release: "15.1"
+          release: ${{ env.FREEBSD_RELEASE }}
           mem: 8192
           cpu: 4
 
-      # git: the plugin tool's publish test runs git. cmake and gmake build the bundled libopus
-      # (cpal -> opusic-sys) from source. bash: the version and SBOM scripts are bash scripts, and
-      # FreeBSD ships none. A stalled package mirror is retried after 30 and 60 seconds.
+      # The list and why each package is there: scripts/ci/freebsd-build-packages.txt. A stalled
+      # package mirror is retried after 30 and 60 seconds.
       - name: Install build dependencies
         shell: freebsd {0}
         run: |
           set -e
           export ASSUME_ALWAYS_YES=yes
-          sh scripts/ci/retry.sh 3 30 pkg install -y git bash rust node24 npm protobuf python3 pkgconf cmake gmake ca_root_nss \
-            alsa-lib alsa-plugins libvpx svt-av1 dav1d gstreamer1-libav \
-            gstreamer1-plugins-vpx gstreamer1-plugins-opus webkit2-gtk_41 gtk3 \
-            libayatana-appindicator
+          export PKG_CACHEDIR="$PWD/.freebsd-pkg-cache"
+          # The package names are one word each and must be split into arguments.
+          # shellcheck disable=SC2046
+          sh scripts/ci/retry.sh 3 30 pkg install -y $(sed 's/#.*//' scripts/ci/freebsd-build-packages.txt)
+
+      # Branch runs only: a cache saved by a tag (a release) is visible to that tag alone.
+      - name: Save FreeBSD packages
+        if: steps.pkg-cache.outputs.cache-hit != 'true' && github.ref_type == 'branch'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .freebsd-pkg-cache
+          key: ${{ steps.keys.outputs.pkg }}
 
       - name: Build the package
         shell: freebsd {0}
@@ -730,6 +784,8 @@ jobs:
           set -e
           export PATH="$HOME/.cargo/bin:$PATH"
           export CARGO_BUILD_JOBS=4
+          # In the work directory, so the crate downloads come back to the runner for the cache.
+          export CARGO_HOME="$PWD/.freebsd-cargo"
           # The version goes into the manifests and, through MUMCORD_VERSION, into the app.
           MUMCORD_VERSION=$(cat .mumcord-version)
           export MUMCORD_VERSION
@@ -747,6 +803,18 @@ jobs:
           CARGO_TARGET_DIR="$PWD/target" cargo build --release --locked --manifest-path scripts/smoke/seed/Cargo.toml
           mkdir -p freebsd-smoke-tools
           cp target/release/mumcord-smoke-seed target/release/mumcord-smoke-observe freebsd-smoke-tools/
+          # The unpacked crate sources are not cached and need not be copied back to the runner.
+          rm -rf "$CARGO_HOME/registry/src"
+
+      - name: Save FreeBSD crate downloads
+        if: steps.cargo-cache.outputs.cache-hit != 'true' && github.ref_type == 'branch'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .freebsd-cargo/registry/index
+            .freebsd-cargo/registry/cache
+            .freebsd-cargo/git/db
+          key: ${{ steps.keys.outputs.cargo }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.release
@@ -787,12 +855,38 @@ jobs:
           name: freebsd-smoke-tools
           path: smoke-tools
 
+      # The package cache the build job filled (see there); this job only reads it.
+      - name: FreeBSD cache key
+        id: keys
+        env:
+          LISTS_HASH: ${{ hashFiles('scripts/ci/freebsd-build-packages.txt', 'scripts/ci/freebsd-smoke-packages.txt') }}
+        run: echo "pkg=freebsd-pkg-$FREEBSD_RELEASE-$LISTS_HASH-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore FreeBSD packages
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .freebsd-pkg-cache
+          key: ${{ steps.keys.outputs.pkg }}
+
+      # The dependencies the package declares (its +COMPACT_MANIFEST) and the test packages. A
+      # failed download only leaves more for pkg in the VM to fetch.
+      - name: Download FreeBSD packages on the runner
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          package=$(ls build/mumcord-*.pkg)
+          mapfile -t deps < <(tar -xOf "$package" +COMPACT_MANIFEST | jq -r '.deps // {} | keys[]')
+          # The package names are one word each and must be split into arguments.
+          # shellcheck disable=SC2046
+          scripts/ci/freebsd-pkg-prefetch.sh "$FREEBSD_PKG_REPO" .freebsd-pkg-cache \
+            "${deps[@]}" $(sed 's/#.*//' scripts/ci/freebsd-smoke-packages.txt)
+
       - name: Start the FreeBSD VM
         id: vm
         continue-on-error: true
         uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b # v1.6.0
         with:
-          release: "15.1"
+          release: ${{ env.FREEBSD_RELEASE }}
 
       - name: Wait before starting the VM again
         if: steps.vm.outcome == 'failure'
@@ -804,21 +898,22 @@ jobs:
         if: steps.vm.outcome == 'failure'
         uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b # v1.6.0
         with:
-          release: "15.1"
+          release: ${{ env.FREEBSD_RELEASE }}
 
       # Only what the package declares, so an undeclared runtime dependency is missing here, plus
-      # the test server, the virtual display and bash for the smoke scripts. A stalled package
-      # mirror is retried after 30 and 60 seconds.
+      # the test packages (scripts/ci/freebsd-smoke-packages.txt). A stalled package mirror is
+      # retried after 30 and 60 seconds.
       - name: Install runtime and test dependencies
         shell: freebsd {0}
         run: |
           set -e
           export ASSUME_ALWAYS_YES=yes
+          export PKG_CACHEDIR="$PWD/.freebsd-pkg-cache"
           package=$(ls build/mumcord-*.pkg)
           # The dependency names are one word each and must be split into arguments.
           # shellcheck disable=SC2046
           sh scripts/ci/retry.sh 3 30 pkg install -y $(pkg query -F "$package" '%dn') \
-            bash mumble-server xorg-vfbserver xdpyinfo dbus
+            $(sed 's/#.*//' scripts/ci/freebsd-smoke-packages.txt)
 
       - name: Smoke test
         shell: freebsd {0}

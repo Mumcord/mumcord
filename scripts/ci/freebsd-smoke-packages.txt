@@ -1,0 +1,4 @@
+# Packages the FreeBSD smoke job installs in its VM besides the dependencies the Mumcord package
+# declares: bash for the smoke scripts, the test server and the virtual display. The build job
+# prefetches them too, so both jobs share one package cache.
+bash mumble-server xorg-vfbserver xdpyinfo dbus
