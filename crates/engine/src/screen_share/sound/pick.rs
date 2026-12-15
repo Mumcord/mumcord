@@ -8,7 +8,10 @@
 
 use super::linux::SoundTarget;
 use super::matcher::{MatchedApp, SoundMatch, SoundStream, match_sound_app, sound_apps};
-use super::{AppIcon, AppName, SoundApp, SoundRequest, SoundUnavailable};
+use super::{
+    AppIcon, AppName, ShareSoundMode, SoundApp, SoundOutcome, SoundRequest, SoundUnavailable,
+};
+use crate::screen_share::capture::SoundSource;
 
 /// The decision for one share's sound.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -90,6 +93,44 @@ pub fn find(apps: Vec<MatchedApp>, answer: &str) -> Option<MatchedApp> {
     apps.into_iter().find(|app| id(app) == answer)
 }
 
+/// Opens the capture of a [`SoundTarget`].
+type Start<'a> = &'a dyn Fn(SoundTarget) -> Result<Box<dyn SoundSource>, SoundUnavailable>;
+
+/// What `decision` comes to: a started capture, the list to choose from (with the icon `icon`
+/// finds), or why there is no sound.
+fn outcome(
+    decision: Decision,
+    icon: impl Fn(&str) -> Option<AppIcon>,
+    start: Start<'_>,
+) -> SoundOutcome {
+    match decision {
+        Decision::Start(target) => started(target, start),
+        Decision::Choose(apps) => SoundOutcome::Choose(entries(&apps, icon)),
+        Decision::Unavailable(reason) => SoundOutcome::Unavailable(reason),
+    }
+}
+
+/// Captures the app among `apps` the user's answer `id` names; `None` when it stopped playing
+/// meanwhile.
+fn chosen(apps: Vec<MatchedApp>, id: &str, start: Start<'_>) -> Option<SoundOutcome> {
+    find(apps, id).map(|app| started(SoundTarget::App(app), start))
+}
+
+/// Starts capturing `target`.
+fn started(target: SoundTarget, start: Start<'_>) -> SoundOutcome {
+    let (mode, app) = match &target {
+        SoundTarget::Desktop => (ShareSoundMode::Desktop, None),
+        SoundTarget::App(app) => (ShareSoundMode::App, Some(AppName::new(name(app)))),
+    };
+    match start(target) {
+        Ok(source) => SoundOutcome::Captured { source, mode, app },
+        Err(reason) => {
+            tracing::info!(reason = reason.code(), "screen share sound not started");
+            SoundOutcome::Unavailable(reason)
+        }
+    }
+}
+
 #[cfg(target_os = "linux")]
 pub use live::{list, start_chosen, take};
 
@@ -98,17 +139,15 @@ mod live {
     use super::super::icon;
     use super::super::linux::{PipeWireSound, SoundTarget, own_pids, playback_streams};
     use super::super::matcher::sound_apps;
-    use super::super::{AppName, ShareSoundMode, SoundApp, SoundOutcome, SoundRequest};
-    use super::{Decision, decide, entries, find, name};
+    use super::super::{SoundApp, SoundOutcome, SoundRequest};
+    use super::{chosen, decide, entries, outcome};
+    use crate::screen_share::capture::SoundSource;
     use crate::screen_share::sound::SoundUnavailable;
 
     /// The share's sound for `request` with the window's `hints` (FR-7.81, FR-7.82).
     pub fn take(request: SoundRequest, hints: &[&str]) -> SoundOutcome {
-        match decide(request, hints, playback_streams, &own_pids()) {
-            Decision::Start(target) => start(target),
-            Decision::Choose(apps) => SoundOutcome::Choose(entries(&apps, icon::resolve)),
-            Decision::Unavailable(reason) => SoundOutcome::Unavailable(reason),
-        }
+        let decision = decide(request, hints, playback_streams, &own_pids());
+        outcome(decision, icon::resolve, &pipewire)
     }
 
     /// The apps playing sound now, for "Which app's sound?" and its live refresh (FR-7.83).
@@ -122,26 +161,11 @@ mod live {
     /// Captures the app the user's answer `id` names; `None` when it stopped playing meanwhile.
     pub fn start_chosen(id: &str) -> Result<Option<SoundOutcome>, SoundUnavailable> {
         let apps = sound_apps(&playback_streams()?, &own_pids());
-        Ok(find(apps, id).map(|app| start(SoundTarget::App(app))))
+        Ok(chosen(apps, id, &pipewire))
     }
 
-    /// Starts capturing `target`.
-    fn start(target: SoundTarget) -> SoundOutcome {
-        let (mode, app) = match &target {
-            SoundTarget::Desktop => (ShareSoundMode::Desktop, None),
-            SoundTarget::App(app) => (ShareSoundMode::App, Some(AppName::new(name(app)))),
-        };
-        match PipeWireSound::start(target) {
-            Ok(sound) => SoundOutcome::Captured {
-                source: Box::new(sound),
-                mode,
-                app,
-            },
-            Err(reason) => {
-                tracing::info!(reason = reason.code(), "screen share sound not started");
-                SoundOutcome::Unavailable(reason)
-            }
-        }
+    fn pipewire(target: SoundTarget) -> Result<Box<dyn SoundSource>, SoundUnavailable> {
+        Ok(Box::new(PipeWireSound::start(target)?))
     }
 }
 
@@ -266,5 +290,108 @@ mod tests {
         };
         assert_eq!(id(&app), "pid:7");
         assert_eq!(name(&app), "");
+    }
+
+    /// A capture that opens as `result` says and remembers what it was asked for.
+    fn opener(
+        result: Result<(), SoundUnavailable>,
+        asked: &std::cell::RefCell<Vec<SoundTarget>>,
+    ) -> impl Fn(SoundTarget) -> Result<Box<dyn SoundSource>, SoundUnavailable> + '_ {
+        move |target| {
+            asked.borrow_mut().push(target);
+            result.map(|()| {
+                Box::new(crate::screen_share::capture::TestTone::new(440.0, 0.1))
+                    as Box<dyn SoundSource>
+            })
+        }
+    }
+
+    #[test]
+    fn a_started_capture_says_whose_sound_it_is() {
+        let asked = std::cell::RefCell::new(Vec::new());
+        let start = opener(Ok(()), &asked);
+        let desktop = outcome(Decision::Start(SoundTarget::Desktop), |_| None, &start);
+        assert!(matches!(
+            desktop,
+            SoundOutcome::Captured {
+                mode: ShareSoundMode::Desktop,
+                app: None,
+                ..
+            }
+        ));
+        let Decision::Start(firefox) = decide(SoundRequest::Window, &["firefox"], running, &[99])
+        else {
+            panic!("firefox matches");
+        };
+        let SoundOutcome::Captured { mode, app, .. } =
+            outcome(Decision::Start(firefox), |_| None, &start)
+        else {
+            panic!("the app is captured");
+        };
+        assert_eq!(
+            (mode, app),
+            (ShareSoundMode::App, Some(AppName::new("Firefox")))
+        );
+        assert_eq!(asked.borrow().len(), 2);
+    }
+
+    #[test]
+    fn a_capture_that_does_not_open_gives_its_reason() {
+        let asked = std::cell::RefCell::new(Vec::new());
+        let start = opener(Err(SoundUnavailable::CaptureFailed), &asked);
+        let got = outcome(Decision::Start(SoundTarget::Desktop), |_| None, &start);
+        assert!(matches!(
+            got,
+            SoundOutcome::Unavailable(SoundUnavailable::CaptureFailed)
+        ));
+        let none = outcome(
+            Decision::Unavailable(SoundUnavailable::NoPipeWire),
+            |_| None,
+            &start,
+        );
+        assert!(matches!(
+            none,
+            SoundOutcome::Unavailable(SoundUnavailable::NoPipeWire)
+        ));
+        assert_eq!(
+            *asked.borrow(),
+            [SoundTarget::Desktop],
+            "only the start opens"
+        );
+    }
+
+    #[test]
+    fn an_unclear_window_lists_the_apps_and_the_answer_starts_one() {
+        let asked = std::cell::RefCell::new(Vec::new());
+        let start = opener(Ok(()), &asked);
+        let decision = decide(SoundRequest::Window, &[], running, &[99]);
+        let SoundOutcome::Choose(listed) = outcome(decision, |_| None, &start) else {
+            panic!("the user picks");
+        };
+        assert!(
+            asked.borrow().is_empty(),
+            "nothing captured before the answer"
+        );
+        let spotify = listed
+            .iter()
+            .find(|e| e.name.as_str() == "Spotify")
+            .expect("Spotify is listed");
+        let apps = sound_apps(&running().unwrap_or_default(), &[99]);
+        let got = chosen(apps.clone(), &spotify.id, &start);
+        assert!(matches!(
+            got,
+            Some(SoundOutcome::Captured {
+                mode: ShareSoundMode::App,
+                ..
+            })
+        ));
+        let SoundTarget::App(app) = &asked.borrow()[0] else {
+            panic!("an app is captured");
+        };
+        assert_eq!(app.pids, [10]);
+        assert!(
+            chosen(apps, "bin:vlc", &start).is_none(),
+            "it stopped playing"
+        );
     }
 }
