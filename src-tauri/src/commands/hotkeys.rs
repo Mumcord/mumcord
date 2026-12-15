@@ -248,16 +248,23 @@ pub fn hotkey_check(
 #[tauri::command]
 pub async fn hotkeys_status(engine: State<'_, Engine>) -> ApiResult<HotkeysStatus> {
     let hotkeys = engine.settings()?.hotkeys;
-    let mode = match current_backend() {
-        Backend::GlobalShortcut => HotkeysMode::Global,
-        Backend::Portal if crate::ptt::portal_reachable().await => HotkeysMode::Portal,
-        Backend::Portal => HotkeysMode::Unavailable,
-    };
     Ok(HotkeysStatus {
-        mode,
+        mode: mode(current_backend(), crate::ptt::portal_reachable()).await,
         failed: crate::hotkeys::failed(&hotkeys),
         camera_failed: crate::hotkeys::camera_failed(),
     })
+}
+
+/// How hotkeys work with `backend`; `portal_reachable` is only awaited on the portal path.
+async fn mode(
+    backend: Backend,
+    portal_reachable: impl std::future::Future<Output = bool>,
+) -> HotkeysMode {
+    match backend {
+        Backend::GlobalShortcut => HotkeysMode::Global,
+        Backend::Portal if portal_reachable.await => HotkeysMode::Portal,
+        Backend::Portal => HotkeysMode::Unavailable,
+    }
 }
 
 /// (Re)binds the hotkeys in the background after a settings change or at start-up.
@@ -384,5 +391,27 @@ mod tests {
         );
         let refused = check("Shift", HotkeySlot::New).expect_err("modifier only");
         assert_eq!(refused.code, ErrorCode::InvalidInput);
+    }
+
+    #[test]
+    fn mode_follows_the_backend_and_the_portal() {
+        async fn never() -> bool {
+            panic!("the portal is not asked for the global-shortcut path")
+        }
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .expect("runtime");
+        assert_eq!(
+            rt.block_on(mode(Backend::GlobalShortcut, never())),
+            HotkeysMode::Global
+        );
+        assert_eq!(
+            rt.block_on(mode(Backend::Portal, async { true })),
+            HotkeysMode::Portal
+        );
+        assert_eq!(
+            rt.block_on(mode(Backend::Portal, async { false })),
+            HotkeysMode::Unavailable
+        );
     }
 }

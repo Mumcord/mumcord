@@ -22,7 +22,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use mumcord_engine::camera::{CameraState, CameraView};
 use mumcord_engine::store::{self, Hotkey, HotkeyAction};
 use mumcord_engine::{Engine, ServerId};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Runtime};
 use tauri_specta::Event;
 
 use crate::commands::hotkeys::{HotkeyConflict, HotkeyPressed, HotkeySlot, InAppShortcut};
@@ -178,13 +178,17 @@ fn index_of(i: usize) -> u32 {
 /// Binds the action hotkeys of `settings`: all of them while "Work while Mumcord is in the
 /// background" is on, none while it is off.
 pub async fn configure(app: &AppHandle, settings: &store::Settings) {
-    let bindings = if settings.global_hotkeys {
-        let mut bindings = action_bindings(app, &settings.hotkeys);
-        bindings.extend(camera_binding(app, settings.camera_hotkey.as_deref()));
-        bindings
-    } else {
-        Vec::new()
-    };
+    let bindings = action_bindings(
+        settings,
+        |action| {
+            let app = app.clone();
+            Arc::new(move || trigger(&app, &action))
+        },
+        || {
+            let app = app.clone();
+            Arc::new(move || toggle_camera(&app))
+        },
+    );
     let failed = bind_group(app, Group::Actions, bindings).await;
     with_state(|state| state.failed = failed);
 }
@@ -205,47 +209,95 @@ pub fn camera_failed() -> bool {
     with_state(|state| state.failed.iter().any(|id| id == CAMERA_ID))
 }
 
-fn action_bindings(app: &AppHandle, hotkeys: &[Hotkey]) -> Vec<Binding> {
-    hotkeys
+/// What a hotkey runs when it goes down.
+type OnPress = Arc<dyn Fn() + Send + Sync>;
+
+/// The bindings of [`configure`]: the action hotkeys and the camera hotkey while "Work while
+/// Mumcord is in the background" is on, none while it is off. `on_action` and `on_camera` say
+/// what a press runs; releases are ignored.
+fn action_bindings(
+    settings: &store::Settings,
+    on_action: impl Fn(HotkeyAction) -> OnPress,
+    on_camera: impl FnOnce() -> OnPress,
+) -> Vec<Binding> {
+    if !settings.global_hotkeys {
+        return Vec::new();
+    }
+    let mut bindings: Vec<Binding> = settings
+        .hotkeys
         .iter()
-        .map(|hotkey| {
-            let (app, action) = (app.clone(), hotkey.action.clone());
-            Binding {
-                id: action_id(&hotkey.action),
-                description: action_description(&hotkey.action),
-                key: hotkey.key.clone(),
-                sink: Arc::new(move |pressed| {
-                    if pressed {
-                        trigger(&app, &action);
-                    }
-                }),
-            }
+        .map(|hotkey| Binding {
+            id: action_id(&hotkey.action),
+            description: action_description(&hotkey.action),
+            key: hotkey.key.clone(),
+            sink: on_press(on_action(hotkey.action.clone())),
         })
-        .collect()
+        .collect();
+    if let Some(key) = &settings.camera_hotkey {
+        bindings.push(Binding {
+            id: CAMERA_ID.to_owned(),
+            description: "Turn camera on / off".to_owned(),
+            key: key.clone(),
+            sink: on_press(on_camera()),
+        });
+    }
+    bindings
+}
+
+fn on_press(run: OnPress) -> Sink {
+    Arc::new(move |pressed| {
+        if pressed {
+            run();
+        }
+    })
+}
+
+/// What a pressed action hotkey does besides its own work.
+#[derive(Debug, PartialEq, Eq)]
+struct Reaction {
+    /// Bring the window to the front.
+    show_window: bool,
+    /// Tell the UI with [`HotkeyPressed`], which runs the action.
+    tell_ui: bool,
+}
+
+/// `recording_notice_pending` is only asked for "Start / stop recording".
+fn reaction(action: &HotkeyAction, recording_notice_pending: impl FnOnce() -> bool) -> Reaction {
+    let show_window = match action {
+        HotkeyAction::OpenMumcord => {
+            return Reaction {
+                show_window: true,
+                tell_ui: false,
+            };
+        }
+        // The menu and the viewer open in the window, which must be in front to be seen.
+        HotkeyAction::OpenQuickSettings | HotkeyAction::OpenPositionalViewer => true,
+        // The first recording shows the consent notice instead, which must be seen (FR-26.33).
+        HotkeyAction::ToggleRecording => recording_notice_pending(),
+        _ => false,
+    };
+    Reaction {
+        show_window,
+        tell_ui: true,
+    }
+}
+
+/// Whether starting a recording now would first show the consent notice.
+fn recording_notice_pending(engine: &Engine) -> bool {
+    let notice_pending = engine
+        .settings()
+        .is_ok_and(|s| !s.recording_notice_confirmed);
+    notice_pending && engine.recording_status().is_none()
 }
 
 /// Runs a pressed action hotkey.
 fn trigger(app: &AppHandle, action: &HotkeyAction) {
-    match action {
-        HotkeyAction::OpenMumcord => {
-            crate::window::show(app);
-            return;
-        }
-        // The menu and the viewer open in the window, which must be in front to be seen.
-        HotkeyAction::OpenQuickSettings | HotkeyAction::OpenPositionalViewer => {
-            crate::window::show(app);
-        }
-        // The first recording shows the consent notice instead, which must be seen (FR-26.33).
-        HotkeyAction::ToggleRecording => {
-            let engine = app.state::<mumcord_engine::Engine>();
-            let notice_pending = engine
-                .settings()
-                .is_ok_and(|s| !s.recording_notice_confirmed);
-            if notice_pending && engine.recording_status().is_none() {
-                crate::window::show(app);
-            }
-        }
-        _ => {}
+    let reaction = reaction(action, || recording_notice_pending(&app.state::<Engine>()));
+    if reaction.show_window {
+        crate::window::show(app);
+    }
+    if !reaction.tell_ui {
+        return;
     }
     let event = HotkeyPressed {
         action: action.clone().into(),
@@ -257,20 +309,6 @@ fn trigger(app: &AppHandle, action: &HotkeyAction) {
 
 /// Id of the camera hotkey; it is not an action of the hotkeys list.
 const CAMERA_ID: &str = "camera";
-
-fn camera_binding(app: &AppHandle, key: Option<&str>) -> Option<Binding> {
-    let app = app.clone();
-    Some(Binding {
-        id: CAMERA_ID.to_owned(),
-        description: "Turn camera on / off".to_owned(),
-        key: key?.to_owned(),
-        sink: Arc::new(move |pressed| {
-            if pressed {
-                toggle_camera(&app);
-            }
-        }),
-    })
-}
 
 /// What the camera hotkey does (FR-8.20).
 #[derive(Debug, PartialEq, Eq)]
@@ -365,19 +403,33 @@ fn action_description(action: &HotkeyAction) -> String {
 
 /// Replaces the keys of `group` with `bindings`. Returns the ids that could not be bound,
 /// e.g. because another app holds the key or the desktop assigned none.
-pub async fn bind_group(app: &AppHandle, group: Group, bindings: Vec<Binding>) -> Vec<String> {
+pub async fn bind_group<R: Runtime>(
+    app: &AppHandle<R>,
+    group: Group,
+    bindings: Vec<Binding>,
+) -> Vec<String> {
+    bind_group_on(app, group, bindings, current_backend()).await
+}
+
+/// [`bind_group`] in a session whose keys arrive through `backend`.
+async fn bind_group_on<R: Runtime>(
+    app: &AppHandle<R>,
+    group: Group,
+    bindings: Vec<Binding>,
+    backend: Backend,
+) -> Vec<String> {
     let _guard = OPERATION.lock().await;
     unbind(app, group);
     if bindings.is_empty() {
         return Vec::new();
     }
-    match current_backend() {
+    match backend {
         Backend::GlobalShortcut => register_all(app, group, bindings),
         Backend::Portal => bind_portal(group, bindings).await,
     }
 }
 
-fn unbind(app: &AppHandle, group: Group) {
+fn unbind<R: Runtime>(app: &AppHandle<R>, group: Group) {
     let old = with_state(|state| state.groups.remove(&group)).unwrap_or_default();
     #[cfg(target_os = "linux")]
     if let Some(binding) = old.portal {
@@ -413,8 +465,11 @@ fn unbind(app: &AppHandle, group: Group) {
     target_os = "windows",
     target_os = "macos"
 ))]
-fn register_all(app: &AppHandle, group: Group, bindings: Vec<Binding>) -> Vec<String> {
-    use std::sync::atomic::{AtomicBool, Ordering};
+fn register_all<R: Runtime>(
+    app: &AppHandle<R>,
+    group: Group,
+    bindings: Vec<Binding>,
+) -> Vec<String> {
     use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
     let mut registered = Vec::new();
@@ -428,16 +483,11 @@ fn register_all(app: &AppHandle, group: Group, bindings: Vec<Binding>) -> Vec<St
                 continue;
             }
         };
-        // Key repeat sends further presses while the key is held; only the first one counts.
-        let held = AtomicBool::new(false);
-        let sink = binding.sink;
+        let sink = without_repeats(binding.sink);
         let result =
             app.global_shortcut()
                 .on_shortcut(key.as_str(), move |_app, _shortcut, event| {
-                    let pressed = event.state == ShortcutState::Pressed;
-                    if held.swap(pressed, Ordering::Relaxed) != pressed {
-                        sink(pressed);
-                    }
+                    sink(event.state == ShortcutState::Pressed);
                 });
         match result {
             Ok(()) => registered.push(key),
@@ -451,13 +501,38 @@ fn register_all(app: &AppHandle, group: Group, bindings: Vec<Binding>) -> Vec<St
     failed
 }
 
+/// Key repeat sends further presses while the key is held; only the first one counts.
+#[cfg_attr(
+    not(any(
+        target_os = "linux",
+        target_os = "freebsd",
+        target_os = "windows",
+        target_os = "macos"
+    )),
+    allow(dead_code)
+)]
+fn without_repeats(sink: Sink) -> impl Fn(bool) + Send + Sync + 'static {
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    let held = AtomicBool::new(false);
+    move |pressed| {
+        if held.swap(pressed, Ordering::Relaxed) != pressed {
+            sink(pressed);
+        }
+    }
+}
+
 #[cfg(not(any(
     target_os = "linux",
     target_os = "freebsd",
     target_os = "windows",
     target_os = "macos"
 )))]
-fn register_all(_app: &AppHandle, _group: Group, bindings: Vec<Binding>) -> Vec<String> {
+fn register_all<R: Runtime>(
+    _app: &AppHandle<R>,
+    _group: Group,
+    bindings: Vec<Binding>,
+) -> Vec<String> {
     bindings.into_iter().map(|b| b.id).collect()
 }
 
@@ -465,17 +540,9 @@ fn register_all(_app: &AppHandle, _group: Group, bindings: Vec<Binding>) -> Vec<
 async fn bind_portal(group: Group, bindings: Vec<Binding>) -> Vec<String> {
     use crate::ptt::portal;
 
-    // Portal ids are shared by all sessions of the app, so each group gets its own prefix.
-    let portal_id = |id: &str| format!("{}-{id}", group.prefix());
-    let triggers: Vec<Option<String>> = bindings
-        .iter()
-        .map(|b| {
-            normalize_key(&b.key)
-                .ok()
-                .and_then(|k| crate::ptt::portal_trigger(&k))
-        })
-        .collect();
-    let ids: Vec<String> = bindings.iter().map(|b| portal_id(&b.id)).collect();
+    let triggers: Vec<Option<String>> =
+        bindings.iter().map(|b| preferred_trigger(&b.key)).collect();
+    let ids: Vec<String> = bindings.iter().map(|b| portal_id(group, &b.id)).collect();
     let requests: Vec<portal::Request<'_>> = bindings
         .iter()
         .zip(&ids)
@@ -486,31 +553,58 @@ async fn bind_portal(group: Group, bindings: Vec<Binding>) -> Vec<String> {
             preferred_trigger: trigger.as_deref(),
         })
         .collect();
-    let sinks: HashMap<String, Sink> = ids
-        .iter()
-        .cloned()
-        .zip(bindings.iter().map(|b| b.sink.clone()))
-        .collect();
-    let sink: portal::Sink = Arc::new(move |id, pressed| {
-        if let Some(sink) = sinks.get(id) {
-            sink(pressed);
-        }
-    });
-    match portal::bind(&requests, sink).await {
+    match portal::bind(&requests, portal_sink(&ids, &bindings)).await {
         Ok((binding, shortcuts)) => {
             with_state(|state| state.groups.entry(group).or_default().portal = Some(binding));
-            bindings
-                .iter()
-                .zip(&ids)
-                .filter(|(_, id)| portal::trigger_of(&shortcuts, id).is_none())
-                .map(|(b, _)| b.id.clone())
-                .collect()
+            unassigned(&bindings, &ids, |id| {
+                portal::trigger_of(&shortcuts, id).is_some()
+            })
         }
         Err(err) => {
             tracing::warn!("binding hotkeys via the portal failed: {err}");
             bindings.into_iter().map(|b| b.id).collect()
         }
     }
+}
+
+/// Portal ids are shared by all sessions of the app, so each group gets its own prefix.
+#[cfg(target_os = "linux")]
+fn portal_id(group: Group, id: &str) -> String {
+    format!("{}-{id}", group.prefix())
+}
+
+/// The trigger proposed to the desktop for `key`, if it is a valid key with a keysym.
+#[cfg(target_os = "linux")]
+fn preferred_trigger(key: &str) -> Option<String> {
+    normalize_key(key)
+        .ok()
+        .and_then(|k| crate::ptt::portal_trigger(&k))
+}
+
+/// Routes the portal's events to the sink of the binding with that portal id.
+#[cfg(target_os = "linux")]
+fn portal_sink(ids: &[String], bindings: &[Binding]) -> crate::ptt::portal::Sink {
+    let sinks: HashMap<String, Sink> = ids
+        .iter()
+        .cloned()
+        .zip(bindings.iter().map(|b| b.sink.clone()))
+        .collect();
+    Arc::new(move |id, pressed| {
+        if let Some(sink) = sinks.get(id) {
+            sink(pressed);
+        }
+    })
+}
+
+/// Ids of the bindings whose portal id the desktop assigned no key.
+#[cfg(target_os = "linux")]
+fn unassigned(bindings: &[Binding], ids: &[String], has_key: impl Fn(&str) -> bool) -> Vec<String> {
+    bindings
+        .iter()
+        .zip(ids)
+        .filter(|(_, id)| !has_key(id))
+        .map(|(b, _)| b.id.clone())
+        .collect()
 }
 
 #[cfg(not(target_os = "linux"))]
@@ -759,5 +853,195 @@ mod tests {
         assert_eq!(failed(&hotkeys), Vec::<u32>::new());
         assert!(camera_failed());
         with_state(|state| state.failed.clear());
+    }
+
+    #[test]
+    fn bindings_follow_the_background_setting() {
+        static PRESSED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+        let record = |what: String| -> OnPress {
+            Arc::new(move || {
+                PRESSED
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .push(what.clone());
+            })
+        };
+        let mut settings = store::Settings {
+            hotkeys: vec![
+                hotkey("F9", HotkeyAction::ToggleMute),
+                hotkey("Ctrl+F10", HotkeyAction::OpenMumcord),
+            ],
+            camera_hotkey: Some("F11".into()),
+            global_hotkeys: false,
+            ..store::Settings::default()
+        };
+        let plan = |settings: &store::Settings| {
+            action_bindings(
+                settings,
+                |action| record(action_id(&action)),
+                || record(CAMERA_ID.to_owned()),
+            )
+        };
+        assert!(plan(&settings).is_empty(), "window-only hotkeys");
+
+        settings.global_hotkeys = true;
+        let bindings = plan(&settings);
+        let summary: Vec<(&str, &str, &str)> = bindings
+            .iter()
+            .map(|b| (b.id.as_str(), b.description.as_str(), b.key.as_str()))
+            .collect();
+        assert_eq!(
+            summary,
+            [
+                ("mute", "Mute / unmute microphone", "F9"),
+                ("open", "Open Mumcord", "Ctrl+F10"),
+                ("camera", "Turn camera on / off", "F11"),
+            ]
+        );
+        for binding in &bindings {
+            (binding.sink)(true);
+            (binding.sink)(false);
+        }
+        assert_eq!(
+            *PRESSED.lock().unwrap_or_else(PoisonError::into_inner),
+            ["mute", "open", "camera"],
+            "only presses run the action"
+        );
+
+        settings.camera_hotkey = None;
+        assert_eq!(plan(&settings).len(), 2);
+    }
+
+    #[test]
+    fn reactions_bring_the_window_forward_where_needed() {
+        let shown = |show_window| Reaction {
+            show_window,
+            tell_ui: true,
+        };
+        let never = || -> bool { panic!("only asked for recordings") };
+        assert_eq!(
+            reaction(&HotkeyAction::OpenMumcord, never),
+            Reaction {
+                show_window: true,
+                tell_ui: false
+            }
+        );
+        assert_eq!(
+            reaction(&HotkeyAction::OpenQuickSettings, never),
+            shown(true)
+        );
+        assert_eq!(
+            reaction(&HotkeyAction::OpenPositionalViewer, never),
+            shown(true)
+        );
+        assert_eq!(reaction(&HotkeyAction::ToggleMute, never), shown(false));
+        assert_eq!(
+            reaction(&HotkeyAction::ToggleRecording, || true),
+            shown(true)
+        );
+        assert_eq!(
+            reaction(&HotkeyAction::ToggleRecording, || false),
+            shown(false)
+        );
+    }
+
+    #[test]
+    fn the_first_recording_waits_for_the_consent_notice() {
+        let t = crate::test_support::TestApp::new();
+        assert!(recording_notice_pending(&t.engine()));
+    }
+
+    #[test]
+    fn key_repeat_reaches_the_sink_once() {
+        static SEEN: Mutex<Vec<bool>> = Mutex::new(Vec::new());
+        let sink = without_repeats(Arc::new(|pressed| {
+            SEEN.lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .push(pressed);
+        }));
+        for pressed in [true, true, true, false, false, true] {
+            sink(pressed);
+        }
+        assert_eq!(
+            *SEEN.lock().unwrap_or_else(PoisonError::into_inner),
+            [true, false, true]
+        );
+    }
+
+    fn binding(id: &str, key: &str, sink: Sink) -> Binding {
+        Binding {
+            id: id.into(),
+            description: id.into(),
+            key: key.into(),
+            sink,
+        }
+    }
+
+    #[test]
+    fn invalid_keys_fail_without_touching_the_plugin() {
+        let app = tauri::test::mock_app();
+        let ignore: Sink = Arc::new(|_| {});
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .expect("runtime");
+        // The mock app has no global-shortcut plugin; using it would panic.
+        let failed = runtime.block_on(bind_group_on(
+            app.handle(),
+            Group::Whisper,
+            vec![
+                binding("a", "Shift", ignore.clone()),
+                binding("b", "Mouse4", ignore),
+            ],
+            Backend::GlobalShortcut,
+        ));
+        assert_eq!(failed, ["a", "b"]);
+        let registered = with_state(|state| state.groups[&Group::Whisper].registered.clone());
+        assert!(registered.is_empty());
+        assert!(
+            runtime
+                .block_on(bind_group(app.handle(), Group::Whisper, Vec::new()))
+                .is_empty()
+        );
+        assert!(with_state(|state| !state
+            .groups
+            .contains_key(&Group::Whisper)));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn portal_requests_are_prefixed_per_group_and_routed_back() {
+        static SEEN: Mutex<Vec<(&str, bool)>> = Mutex::new(Vec::new());
+        let sink = |name: &'static str| -> Sink {
+            Arc::new(move |pressed| {
+                SEEN.lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .push((name, pressed));
+            })
+        };
+        assert_eq!(portal_id(Group::Actions, "mute"), "hotkey-mute");
+        assert_eq!(portal_id(Group::Whisper, "t1"), "whisper-t1");
+        assert_eq!(preferred_trigger("control+KeyM").as_deref(), Some("CTRL+m"));
+        assert_eq!(preferred_trigger("Shift"), None);
+
+        let bindings = [
+            binding("mute", "F9", sink("mute")),
+            binding("dnd", "F10", sink("dnd")),
+        ];
+        let ids: Vec<String> = bindings
+            .iter()
+            .map(|b| portal_id(Group::Actions, &b.id))
+            .collect();
+        let routed = portal_sink(&ids, &bindings);
+        routed("hotkey-dnd", true);
+        routed("whisper-dnd", true);
+        routed("hotkey-mute", false);
+        assert_eq!(
+            *SEEN.lock().unwrap_or_else(PoisonError::into_inner),
+            [("dnd", true), ("mute", false)]
+        );
+        assert_eq!(
+            unassigned(&bindings, &ids, |id| id == "hotkey-mute"),
+            ["dnd"]
+        );
     }
 }
