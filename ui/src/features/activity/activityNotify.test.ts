@@ -1,12 +1,13 @@
 import { renderHook } from "@testing-library/react";
 import i18next from "i18next";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockApi, setApi, type MockApi } from "../../api";
 import { applyLanguage } from "../../i18n";
 import { resetNotifications, useToasts } from "../notifications/notificationStore";
 import {
   ACTIVITY_NOTICE_INTERVAL_MS,
   handleActivity,
+  leftVerb,
   noticeBody,
   resetActivityThrottle,
   eventOf,
@@ -45,6 +46,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   setApi(undefined);
 });
 
@@ -183,5 +185,76 @@ describe("activity notifications (#597)", () => {
     expect(api.mock.activityNotices()).toHaveLength(2);
     await handleActivity({ ...join, at: 2_000 + ACTIVITY_NOTICE_INTERVAL_MS + 1 }, context());
     expect(api.mock.activityNotices()).toHaveLength(3);
+  });
+
+  it("names how someone left, and who removed them", () => {
+    const left: Extract<ActivityEvent, { kind: "disconnected" }> = {
+      ...join,
+      kind: "disconnected",
+    };
+    expect(leftVerb(left, t())).toBe("disconnected");
+    expect(leftVerb({ ...left, removedBy: { name: null, ban: false } }, t())).toBe("was kicked");
+    expect(leftVerb({ ...left, removedBy: { name: null, ban: true } }, t())).toBe("was banned");
+    expect(leftVerb({ ...left, removedBy: { name: "Mod", ban: false } }, t())).toBe(
+      "was kicked by Mod",
+    );
+    expect(leftVerb({ ...left, removedBy: { name: "Mod", ban: true } }, t())).toBe(
+      "was banned by Mod",
+    );
+  });
+
+  it("writes plugin and watch party events and uses a placeholder for an unnamed person", () => {
+    expect(noticeBody({ ...share, kind: "watchParty", name: null }, t())).toBe(
+      "someone started a watch party",
+    );
+    expect(
+      noticeBody(
+        {
+          ...share,
+          kind: "pluginActivity",
+          pluginName: "Karaoke",
+          live: { kind: "pluginActivity", id: "k" },
+        },
+        t(),
+      ),
+    ).toContain("Karaoke");
+    expect(
+      noticeBody(
+        {
+          serverId: SERVER,
+          at: 1,
+          kind: "pluginEvent",
+          plugin: { pluginId: "p", text: "Round over", actionLabel: null, actionId: null },
+        },
+        t(),
+      ),
+    ).toContain("Round over");
+  });
+
+  it("notifies for a plugin event whatever the person, without throttling", () => {
+    const event: ActivityEvent = {
+      serverId: SERVER,
+      at: 1,
+      kind: "pluginEvent",
+      plugin: { pluginId: "p", text: "Round over", actionLabel: null, actionId: null },
+    };
+    expect(switchOf(event)).toBe("pluginEvent");
+    expect(switchOf({ ...event, earlier: true })).toBeNull();
+  });
+
+  it("falls back to an in-app toast when the engine cannot decide", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(api, "notifyActivity").mockRejectedValue(new Error("no"));
+    await handleActivity(share, context());
+    const { result } = renderHook(() => useToasts());
+    expect(result.current.map((toast) => toast.text)).toContain("Ben started a screen share");
+  });
+
+  it("stays quiet when the notification settings cannot be read", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(api, "settingsGet").mockRejectedValue(new Error("no"));
+    const notify = vi.spyOn(api, "notifyActivity");
+    await handleActivity(share, context());
+    expect(notify).not.toHaveBeenCalled();
   });
 });
