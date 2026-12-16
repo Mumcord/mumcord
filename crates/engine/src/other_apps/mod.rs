@@ -450,7 +450,7 @@ fn running_apps(streams: &[Stream]) -> Vec<RunningApp> {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::{Condvar, Mutex};
+    use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 
     use super::*;
 
@@ -484,6 +484,10 @@ mod tests {
         changed: Condvar,
     }
 
+    /// How long a test waits for the worker thread at most. Only a safety limit against a
+    /// hanging test: every wait ends on the awaited change itself, which takes milliseconds.
+    const SAFETY: Duration = Duration::from_secs(60);
+
     impl Shared {
         const fn new() -> Self {
             Self {
@@ -492,21 +496,32 @@ mod tests {
             }
         }
 
-        fn set(&self, streams: Vec<Stream>) {
-            *self.streams.lock().expect("fake") = streams;
+        /// The streams, also after a failed test poisoned the lock, so a failure is reported
+        /// once and not again by the worker thread still using the fake.
+        fn lock(&self) -> MutexGuard<'_, Vec<Stream>> {
+            self.streams.lock().unwrap_or_else(PoisonError::into_inner)
         }
 
-        /// Waits until stream `id` has `volume`.
+        fn set(&self, streams: Vec<Stream>) {
+            *self.lock() = streams;
+        }
+
+        /// Waits until stream `id` is at `volume`. The tracker leaves out changes smaller
+        /// than it can tell apart, so a fade can end a hair above its level: it counts as
+        /// reached once the tracker sees it as the same volume.
         fn wait_for(&self, id: &str, volume: f64) {
-            let streams = self.streams.lock().expect("fake");
-            let (_streams, timeout) = self
+            let reached = |streams: &Vec<Stream>| {
+                let stream = streams.iter().find(|s| s.id == id).expect("stream");
+                tracker::same(&stream.volume, &[volume])
+            };
+            let (streams, _) = self
                 .changed
-                .wait_timeout_while(streams, Duration::from_secs(10), |streams| {
-                    let now = streams.iter().find(|s| s.id == id).expect("stream").volume[0];
-                    (now - volume).abs() > 1e-9
-                })
-                .expect("fake");
-            assert!(!timeout.timed_out(), "stream {id} never reached {volume}");
+                .wait_timeout_while(self.lock(), SAFETY, |streams| !reached(streams))
+                .unwrap_or_else(PoisonError::into_inner);
+            let done = reached(&streams);
+            // Unlocked before failing, so the worker thread does not find a poisoned lock.
+            drop(streams);
+            assert!(done, "stream {id} never reached {volume}");
         }
     }
 
@@ -516,10 +531,10 @@ mod tests {
 
     impl Backend for Fake {
         fn streams(&mut self) -> Result<Vec<Stream>, String> {
-            Ok(self.0.streams.lock().expect("fake").clone())
+            Ok(self.0.lock().clone())
         }
         fn set_volume(&mut self, stream: &Stream, volume: &[f64]) -> Result<(), String> {
-            let mut streams = self.0.streams.lock().expect("fake");
+            let mut streams = self.0.lock();
             let s = streams
                 .iter_mut()
                 .find(|s| s.id == stream.id)
@@ -535,9 +550,7 @@ mod tests {
     }
 
     fn volume_in(fake: &Shared, id: &str) -> f64 {
-        fake.streams
-            .lock()
-            .expect("fake")
+        fake.lock()
             .iter()
             .find(|s| s.id == id)
             .expect("stream")
@@ -645,7 +658,7 @@ mod tests {
         );
         let (done, rx) = mpsc::channel();
         apps.send(Command::Quit(done));
-        rx.recv_timeout(Duration::from_secs(10)).expect("quit");
+        rx.recv_timeout(SAFETY).expect("quit");
         assert_eq!(volume_in(&RUN, "1"), 1.0);
         assert!(!dir.path().join(journal::FILE_NAME).exists());
     }
