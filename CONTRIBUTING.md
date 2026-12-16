@@ -69,31 +69,31 @@ The workflow also starts the local test server (`testenv/up.sh v15`, see [testen
 
 To check the changed lines of your branch as well, name its base: `COVERAGE_PATCH_BASE=origin/main scripts/ci/coverage.sh` (or the milestone branch). It writes `coverage/rust.lcov`, `coverage/ui/lcov.info` and the table in `coverage/summary.md`. For the UI alone, run `npm run test:coverage`.
 
-Current numbers (line coverage, measured on 15 December 2026 on `milestone/0.14.0`; every run of the workflow shows the current ones):
+Current numbers (line coverage, measured on 16 December 2026 on the branch of #1130 on top of `milestone/0.14.0`; every run of the workflow shows the current ones):
 
 | Part                                    |   Coverage |
 | --------------------------------------- | ---------: |
-| Rust: `store`                           |     96.3 % |
-| Rust: `codec`                           |     95.9 % |
-| Rust: `positional`                      |     94.8 % |
-| Rust: `overlay-ipc`                     |     93.8 % |
-| Rust: `effects`                         |     91.1 % |
-| Rust: `plugins`                         |     90.2 % |
-| Rust: `p2p`                             |     87.7 % |
-| Rust: `rpc`                             |     86.4 % |
-| Rust: `audio`                           |     83.7 % |
-| Rust: `plugin-sdk`                      |     82.6 % |
-| Rust: `mumcord-plugin` (tools)          |     79.9 % |
-| Rust: `camera`                          |     75.3 % |
-| Rust: `mumble-plugins`                  |     72.0 % |
-| Rust: `netsim` (tools)                  |     71.9 % |
-| Rust: `engine`                          |     69.7 % |
-| Rust: `speech`                          |     51.9 % |
-| Rust: `src-tauri` (the app)             |     48.4 % |
-| Rust: `overlay-layer`                   |      5.8 % |
-| **Rust** (127,663 of 175,679 lines)     | **72.7 %** |
-| **UI** (30,834 of 34,613 lines)         | **89.1 %** |
-| **Combined** (158,497 of 210,292 lines) | **75.4 %** |
+| Rust: `overlay-layer`                   |    100.0 % |
+| Rust: `codec`                           |     97.5 % |
+| Rust: `store`                           |     97.4 % |
+| Rust: `overlay-ipc`                     |     96.5 % |
+| Rust: `plugins`                         |     95.6 % |
+| Rust: `plugin-sdk`                      |     95.4 % |
+| Rust: `speech`                          |     95.4 % |
+| Rust: `mumcord-plugin` (tools)          |     95.2 % |
+| Rust: `p2p`                             |     94.7 % |
+| Rust: `rpc`                             |     94.7 % |
+| Rust: `positional`                      |     94.1 % |
+| Rust: `engine`                          |     93.9 % |
+| Rust: `netsim` (tools)                  |     93.5 % |
+| Rust: `effects`                         |     92.3 % |
+| Rust: `camera`                          |     91.6 % |
+| Rust: `mumble-plugins`                  |     91.1 % |
+| Rust: `audio`                           |     87.3 % |
+| Rust: `src-tauri` (the app)             |     86.4 % |
+| **Rust** (182,474 of 196,883 lines)     | **92.7 %** |
+| **UI** (30,649 of 32,412 lines)         | **94.6 %** |
+| **Combined** (213,123 of 229,295 lines) | **92.9 %** |
 
 ## Performance budgets
 
