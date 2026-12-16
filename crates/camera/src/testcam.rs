@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 
 use crate::{
     CameraBackend, CameraDevice, CameraError, CameraFrame, CaptureRequest, CaptureSession,
-    DeviceId, FramePool, FrameSink, MAX_FPS, POOL_BUFFERS, nv12_len,
+    ColorEncoding, DeviceId, FramePool, FrameSink, MAX_FPS, POOL_BUFFERS, nv12_len,
 };
 
 /// Name of the virtual camera in the pickers.
@@ -237,6 +237,7 @@ impl CameraBackend for TestCamera {
                             width: WIDTH,
                             height: HEIGHT,
                             timestamp: start.elapsed(),
+                            encoding: ColorEncoding::default(),
                             data,
                         });
                     }

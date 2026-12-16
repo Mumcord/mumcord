@@ -17,13 +17,16 @@ use v4l::frameinterval::FrameIntervalEnum;
 use v4l::framesize::FrameSizeEnum;
 use v4l::io::mmap::Stream;
 use v4l::io::traits::CaptureStream;
+use v4l::v4l_sys::v4l2_format;
 use v4l::video::Capture;
 use v4l::{Device, Format, FourCC};
 
-use super::ranges;
+use super::{colorimetry, ranges};
 use crate::mode::{self, Geometry, Mode, PixelFormat, Rate};
 use crate::pump::{Pump, Raw};
-use crate::{CameraDevice, CameraError, CaptureRequest, CaptureSession, DeviceId, FrameSink};
+use crate::{
+    CameraDevice, CameraError, CaptureRequest, CaptureSession, ColorEncoding, DeviceId, FrameSink,
+};
 
 /// Backend name in [`DeviceId::from_os_key`].
 const BACKEND: &str = "v4l2";
@@ -107,8 +110,8 @@ impl V4l2 {
             CameraError::Backend("the camera offers no usable picture format".to_owned())
         })?;
         let geometry = geometry_for(mode, request)?;
-        let stride = configure(&device, mode)?;
-        tracing::debug!(?mode, "v4l2 camera mode");
+        let (stride, encoding) = configure(&device, mode)?;
+        tracing::debug!(?mode, ?encoding, "v4l2 camera mode");
 
         let stop = Arc::new(AtomicBool::new(false));
         let thread = {
@@ -117,6 +120,7 @@ impl V4l2 {
                 .name("camera-v4l2".to_owned())
                 .spawn(move || {
                     let mut pump = Pump::new(mode, geometry, sink);
+                    pump.set_encoding(encoding);
                     let mut outcome = capture(&device, mode, stride, &mut pump, &stop);
                     // A mode that stays silent: try the next one with the same sink.
                     for &next in candidates.iter().skip(1) {
@@ -128,12 +132,13 @@ impl V4l2 {
                             ?next,
                             "camera sent no picture, trying another mode"
                         );
-                        let (Ok(geometry), Ok(stride)) =
+                        let (Ok(geometry), Ok((stride, encoding))) =
                             (geometry_for(next, request), configure(&device, next))
                         else {
                             continue;
                         };
                         pump = Pump::new(next, geometry, pump.into_sink());
+                        pump.set_encoding(encoding);
                         outcome = capture(&device, next, stride, &mut pump, &stop);
                     }
                     match outcome {
@@ -261,8 +266,8 @@ fn modes(device: &Device) -> Vec<Mode> {
     modes
 }
 
-/// Sets the chosen mode; returns the row stride of the pictures.
-fn configure(device: &Device, mode: Mode) -> Result<usize, CameraError> {
+/// Sets the chosen mode; returns the row stride and the colour encoding of the pictures.
+fn configure(device: &Device, mode: Mode) -> Result<(usize, ColorEncoding), CameraError> {
     let fourcc = FourCC::new(match mode.format {
         PixelFormat::Nv12 => b"NV12",
         PixelFormat::Yuy2 => b"YUYV",
@@ -282,7 +287,34 @@ fn configure(device: &Device, mode: Mode) -> Result<usize, CameraError> {
         // Some drivers have a fixed rate; the picture still comes.
         tracing::debug!(%err, "v4l2 frame rate not set");
     }
-    Ok(set.stride as usize)
+    Ok((set.stride as usize, encoding(device)))
+}
+
+/// The colour encoding of the format just set. `v4l::Format` leaves out `ycbcr_enc`, where
+/// uvcvideo puts the camera's matrix, so the format is read once more here.
+fn encoding(device: &Device) -> ColorEncoding {
+    // SAFETY: an all-zero `v4l2_format` is valid; the ioctl fills the `pix` member for the
+    // capture type, the one read below.
+    let mut format = v4l2_format {
+        type_: Type::VideoCapture as u32,
+        ..unsafe { std::mem::zeroed() }
+    };
+    // SAFETY: a valid open device and a pointer to a local `v4l2_format`, as VIDIOC_G_FMT takes.
+    let read = unsafe {
+        v4l::v4l2::ioctl(
+            device.handle().fd(),
+            v4l::v4l2::vidioc::VIDIOC_G_FMT,
+            (&raw mut format).cast(),
+        )
+    };
+    if let Err(err) = read {
+        tracing::debug!(%err, "v4l2 colour encoding not read");
+        return ColorEncoding::default();
+    }
+    // SAFETY: VIDIOC_G_FMT on a capture device fills `pix`; `ycbcr_enc` is the member of its
+    // union that Y'CbCr formats use. Both unions hold plain integers.
+    let (pix, ycbcr_enc) = unsafe { (format.fmt.pix, format.fmt.pix.__bindgen_anon_1.ycbcr_enc) };
+    colorimetry::v4l2(pix.colorspace, ycbcr_enc, pix.quantization)
 }
 
 fn open_error(err: io::Error) -> CameraError {

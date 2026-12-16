@@ -6,6 +6,7 @@
 //! through the same mode choice, crop and conversion as the other backends ([`crate::mode`],
 //! [`crate::convert`], [`crate::pump`]).
 
+mod colorimetry;
 mod portal;
 mod ranges;
 mod v4l2;

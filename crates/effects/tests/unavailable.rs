@@ -4,7 +4,9 @@
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use mumcord_camera::{CameraError, CameraFrame, FramePool, FrameSink, TestCamera, nv12_len};
+use mumcord_camera::{
+    CameraError, CameraFrame, ColorEncoding, FramePool, FrameSink, TestCamera, nv12_len,
+};
 use mumcord_effects::{Background, Effects, EffectsConfig};
 use mumcord_store::CameraEffectQuality;
 
@@ -46,6 +48,7 @@ fn without_onnx_runtime_effects_are_off_with_a_reason() {
         width: 1280,
         height: 720,
         timestamp: Duration::ZERO,
+        encoding: ColorEncoding::default(),
         data,
     });
     let start = Instant::now();

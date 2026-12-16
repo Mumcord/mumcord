@@ -6,7 +6,9 @@ use std::time::Instant;
 use crate::convert::{Picture, to_nv12};
 use crate::mjpeg::{MjpegDecoder, UnreadableRun};
 use crate::mode::{Geometry, Mode, PixelFormat};
-use crate::{CameraError, CameraFrame, FramePool, FrameSink, POOL_BUFFERS, nv12_len};
+use crate::{
+    CameraError, CameraFrame, ColorEncoding, FramePool, FrameSink, POOL_BUFFERS, nv12_len,
+};
 
 /// One camera picture as the OS hands it over.
 pub enum Raw<'a> {
@@ -26,6 +28,8 @@ pub struct Pump {
     pool: FramePool,
     mjpeg: Option<MjpegDecoder>,
     unreadable: UnreadableRun,
+    /// What the negotiated raw format reports; MJPEG pictures ignore it (see [`Pump::push`]).
+    encoding: ColorEncoding,
     start: Instant,
     sink: Box<dyn FrameSink>,
     ended: bool,
@@ -41,6 +45,7 @@ impl Pump {
             mjpeg: (mode.format == PixelFormat::Mjpeg)
                 .then(|| MjpegDecoder::new(mode.width, mode.height)),
             unreadable: UnreadableRun::default(),
+            encoding: ColorEncoding::default(),
             start: Instant::now(),
             sink,
             ended: false,
@@ -72,6 +77,12 @@ impl Pump {
         self.mode = mode;
         self.geometry = geometry;
         self.unreadable = UnreadableRun::default();
+    }
+
+    /// The colour encoding the backend read from the negotiated format. Set it whenever the
+    /// format is (re)negotiated; until then frames are BT.601 limited range.
+    pub fn set_encoding(&mut self, encoding: ColorEncoding) {
+        self.encoding = encoding;
     }
 
     pub fn ended(&self) -> bool {
@@ -122,10 +133,17 @@ impl Pump {
             return;
         }
         if readable {
+            // Decoded MJPEG is always the JFIF encoding, whatever the format claims.
+            let encoding = if self.mode.format == PixelFormat::Mjpeg {
+                ColorEncoding::JPEG
+            } else {
+                self.encoding
+            };
             self.sink.frame(CameraFrame {
                 width: self.geometry.width,
                 height: self.geometry.height,
                 timestamp: self.start.elapsed(),
+                encoding,
                 data,
             });
         }
@@ -152,16 +170,20 @@ mod tests {
 
     use super::*;
     use crate::mode::Rate;
+    use crate::{ColorMatrix, ColorRange};
 
-    type Event = Result<(u32, u32, Vec<u8>), CameraError>;
+    type Event = Result<(u32, u32, Vec<u8>, ColorEncoding), CameraError>;
 
     struct Sink(mpsc::Sender<Event>);
 
     impl FrameSink for Sink {
         fn frame(&mut self, frame: CameraFrame) {
-            let _ = self
-                .0
-                .send(Ok((frame.width, frame.height, frame.data.to_vec())));
+            let _ = self.0.send(Ok((
+                frame.width,
+                frame.height,
+                frame.data.to_vec(),
+                frame.encoding,
+            )));
         }
         fn ended(&mut self, reason: CameraError) {
             let _ = self.0.send(Err(reason));
@@ -194,11 +216,34 @@ mod tests {
             data: &data,
             stride: 128,
         });
-        let (w, h, nv12) = rx.try_recv().unwrap().unwrap();
+        let (w, h, nv12, _) = rx.try_recv().unwrap().unwrap();
         assert_eq!((w, h), (64, 36));
         assert_eq!(nv12.len(), nv12_len(64, 36));
         assert_eq!(nv12[0], 6, "six rows cut at the top");
         assert_eq!(nv12[64 * 35], 41, "and six at the bottom");
+    }
+
+    #[test]
+    fn frames_carry_the_negotiated_encoding() {
+        let bt709 = ColorEncoding {
+            matrix: ColorMatrix::Bt709,
+            range: ColorRange::Limited,
+        };
+        let (mut pump, rx) = pump(PixelFormat::Yuy2, 64, 48);
+        let data = vec![128u8; 64 * 2 * 48];
+        let push = |pump: &mut Pump| {
+            pump.push(Raw::Packed {
+                data: &data,
+                stride: 128,
+            });
+        };
+        push(&mut pump);
+        let (.., encoding) = rx.try_recv().unwrap().unwrap();
+        assert_eq!(encoding, ColorEncoding::default(), "nothing reported yet");
+        pump.set_encoding(bt709);
+        push(&mut pump);
+        let (.., encoding) = rx.try_recv().unwrap().unwrap();
+        assert_eq!(encoding, bt709);
     }
 
     #[cfg(target_os = "linux")]
@@ -219,7 +264,7 @@ mod tests {
             data: &data,
             stride: 128,
         });
-        let (w, h, nv12) = rx.try_recv().unwrap().unwrap();
+        let (w, h, nv12, _) = rx.try_recv().unwrap().unwrap();
         assert_eq!((w, h), (64, 36));
         assert_eq!(nv12.len(), nv12_len(64, 36));
     }
@@ -228,13 +273,18 @@ mod tests {
     fn mjpeg_frames_decode_and_garbage_stops_the_camera() {
         let frame = include_bytes!("../tests/fixtures/mjpeg-64x48-no-dht.jpg");
         let (mut pump, rx) = pump(PixelFormat::Mjpeg, 64, 48);
+        pump.set_encoding(ColorEncoding {
+            matrix: ColorMatrix::Bt709,
+            range: ColorRange::Limited,
+        });
         pump.push(Raw::Packed {
             data: frame,
             stride: 0,
         });
-        let (w, h, nv12) = rx.try_recv().unwrap().unwrap();
+        let (w, h, nv12, encoding) = rx.try_recv().unwrap().unwrap();
         assert_eq!((w, h), (64, 36));
         assert!(nv12[63].abs_diff(255) <= 4, "right half is white");
+        assert_eq!(encoding, ColorEncoding::JPEG, "JFIF, whatever was reported");
 
         for _ in 0..=crate::mjpeg::MAX_UNREADABLE_RUN {
             pump.push(Raw::Packed {
