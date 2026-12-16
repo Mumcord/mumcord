@@ -233,6 +233,10 @@ pub(crate) struct Control {
     /// Frames handed to the upload and frames dropped because it lagged (usage report, #908).
     sent: AtomicU64,
     dropped: AtomicU64,
+    /// Captured frames the encode thread passed over while paused: one counted after a pause
+    /// began means every encode from before the pause is done and handed on.
+    #[cfg(test)]
+    passed_paused: AtomicU64,
     /// The encoder that opened last; set only when one opens.
     opened: Mutex<Option<Opened>>,
 }
@@ -261,6 +265,8 @@ impl Control {
             thread: OnceLock::new(),
             sent: AtomicU64::new(0),
             dropped: AtomicU64::new(0),
+            #[cfg(test)]
+            passed_paused: AtomicU64::new(0),
             opened: Mutex::new(None),
         }
     }
@@ -699,6 +705,8 @@ impl EncodeLoop {
             }
             if control.paused() {
                 paused = true;
+                #[cfg(test)]
+                control.passed_paused.fetch_add(1, Ordering::SeqCst);
                 continue;
             }
             // Below the camera's rate (720p15): skip frames that come too soon. A small margin
@@ -1083,13 +1091,24 @@ mod tests {
         assert_eq!(hub.control.max_want.load(Ordering::Relaxed), 720);
         hub.remove_direct(7);
         drop(queue);
-        // The last viewer leaves: the encoder pauses.
+        // The last viewer leaves: the encoder pauses. A frame it was encoding at that moment
+        // still comes, however long the encode takes (under coverage it can take longer than any
+        // fixed wait). Once the thread passed a frame over, every earlier encode is out.
+        let passed = hub.control.passed_paused.load(Ordering::SeqCst);
         hub.relay("cam").viewers_changed(0, None);
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while hub.control.passed_paused.load(Ordering::SeqCst) == passed {
+            assert!(Instant::now() < deadline, "the encoder did not pause");
+            // Keeps the pump moving the frames that are still coming.
+            rt.block_on(async {
+                let _ = tokio::time::timeout(Duration::from_millis(20), frames.next()).await;
+            });
+        }
+        // What the encoder handed on is in the channel now; the pump only needs the runtime.
         rt.block_on(async {
-            let until = tokio::time::Instant::now() + Duration::from_millis(300);
-            while let Ok(Some(_)) = tokio::time::timeout_at(until, frames.next())
+            while tokio::time::timeout(Duration::from_millis(100), frames.next())
                 .await
-                .map(Some)
+                .is_ok()
             {}
         });
         nothing(

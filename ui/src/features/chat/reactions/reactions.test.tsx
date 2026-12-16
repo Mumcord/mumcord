@@ -156,6 +156,25 @@ describe("reacting", () => {
     });
   });
 
+  it("a second press on Add reaction closes the quick row, a press elsewhere too (#1129)", async () => {
+    const api = getApi();
+    const sent = await api.sendChannelMessage(1, 1, "Raid moves to Thursday");
+    renderList([{ ...sent, own: false }]);
+    const opener = screen.getByRole("button", { name: "Add reaction" });
+    // A real press sends pointerdown before click; the row must not take it for a press outside.
+    fireEvent.pointerDown(opener);
+    fireEvent.click(opener);
+    expect(screen.getByRole("toolbar", { name: "Quick reactions" })).toBeTruthy();
+    fireEvent.pointerDown(opener);
+    fireEvent.click(opener);
+    expect(screen.queryByRole("toolbar", { name: "Quick reactions" })).toBeNull();
+    expect(opener.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.pointerDown(opener);
+    fireEvent.click(opener);
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole("toolbar", { name: "Quick reactions" })).toBeNull();
+  });
+
   it("More opens the picker as an overlay that leaves the message list alone (#1110)", async () => {
     const api = getApi();
     const sent = await api.sendChannelMessage(1, 1, "Raid moves to Thursday");

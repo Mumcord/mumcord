@@ -24,6 +24,18 @@ afterEach(() => {
   setApi(undefined);
 });
 
+/**
+ * "Check again" once the running check has finished. The new status can show a render before
+ * the button is enabled again, and a click on the disabled button does nothing.
+ */
+async function checkAgainButton() {
+  const button = screen.getByRole("button", { name: "Check again" });
+  await waitFor(() => {
+    expect(button).toBeEnabled();
+  });
+  return button;
+}
+
 describe("ReadAloudCard", () => {
   it("is off by default with the defaults of the mockup", async () => {
     render(<ReadAloudCard settings={settings} update={vi.fn()} />);
@@ -189,9 +201,9 @@ describe("ReadAloudCard", () => {
     expect(await screen.findByText(/Speech Dispatcher\), which was not found/)).toBeVisible();
     expect(screen.getByRole("switch", { name: "Read aloud" })).toBeDisabled();
     expect(screen.queryByRole("group", { name: "What to read" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Check again" }));
+    fireEvent.click(await checkAgainButton());
     expect(await screen.findByText(/running but has no voice/)).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Check again" }));
+    fireEvent.click(await checkAgainButton());
     expect(await screen.findByRole("group", { name: "What to read" })).toBeVisible();
     expect(screen.getByRole("switch", { name: "Read aloud" })).toBeEnabled();
     expect(check).toHaveBeenCalledTimes(3);

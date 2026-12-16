@@ -64,7 +64,12 @@ describe("follow", () => {
       );
     });
     expect(await axeViolations(view.container)).toEqual([]);
-    fireEvent.click(screen.getByRole("button", { name: FOLLOWING }));
+    // The new state can show before the request has finished; until then the button is disabled.
+    const following = screen.getByRole("button", { name: FOLLOWING });
+    await waitFor(() => {
+      expect(following).toBeEnabled();
+    });
+    fireEvent.click(following);
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Follow channel" })).toHaveAttribute(
         "aria-pressed",

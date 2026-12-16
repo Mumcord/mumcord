@@ -68,6 +68,10 @@ describe("follow eye", () => {
     expect(getSelectedConversation()).toEqual(selectedBefore);
     expect(selfUser(getServerState())?.channelId).toBe(ownChannel);
     expect(ownChannel).not.toBe(2);
+    // The new state can show before the request has finished; until then a click is ignored.
+    await waitFor(() => {
+      expect(filled).toHaveAttribute("aria-disabled", "false");
+    });
     fireEvent.click(filled);
     expect(
       await within(raidRow()).findByRole("button", { name: "Follow Raid" }),

@@ -42,7 +42,9 @@ function nativeTitles(path: string): string[] {
 }
 
 describe("no native title tooltips", () => {
-  it("uses data-tooltip instead of title on DOM elements", () => {
+  // Parsing every source file takes half a second alone, but over ten times as long when the
+  // whole suite shares a busy CI runner; Vitest's default 5 s limit then fails a clean tree.
+  it("uses data-tooltip instead of title on DOM elements", { timeout: 30_000 }, () => {
     expect(sources("ui/src").flatMap(nativeTitles)).toEqual([]);
   });
 });

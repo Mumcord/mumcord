@@ -3,7 +3,7 @@
  * emoji with the skin tone applied, then "More" for the full picker in the same place. An emoji
  * the user already reacted with is tinted; picking it again removes the reaction.
  */
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { ChatMessage } from "../../../api";
 import { emojiName, lookup, withTone } from "../../emoji/data";
@@ -16,10 +16,13 @@ import { reactionBlock, toggleReaction } from "./reactionActions";
 export function QuickReactions({
   message,
   serverId,
+  opener,
   onClose,
 }: {
   message: ChatMessage;
   serverId: number;
+  /** The "Add reaction" button that toggles the row; a press on it is not a press outside. */
+  opener: RefObject<HTMLElement | null>;
   /** Closes the row; focus goes back to the message. */
   onClose: () => void;
 }) {
@@ -40,13 +43,20 @@ export function QuickReactions({
     if (more) return;
     row.current?.querySelector<HTMLButtonElement>("button")?.focus();
     const onDown = (event: PointerEvent) => {
-      if (!(event.target instanceof Node && row.current?.contains(event.target))) close();
+      const target = event.target;
+      // Closing on the opener's press would let its click open the row right again.
+      if (
+        target instanceof Node &&
+        (row.current?.contains(target) || opener.current?.contains(target))
+      )
+        return;
+      close();
     };
     document.addEventListener("pointerdown", onDown);
     return () => {
       document.removeEventListener("pointerdown", onDown);
     };
-  }, [more]);
+  }, [more, opener]);
 
   // The picker replaces the row; the empty marker keeps the row's place for the picker to open
   // below, right-aligned like the row.

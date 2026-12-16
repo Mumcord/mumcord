@@ -31,6 +31,8 @@
 
 ### Fixed
 
+- A second click on "Add reaction" next to a message now closes the row of quick reactions again (#1129). The click first counted as a click outside the row, which closed it, and then opened it again right away, so the row stayed open until you clicked somewhere else.
+- Notification sounds no longer go missing after the plugin-sound player stops unexpectedly (#1128). Mumcord used to believe plugin sounds were still playing and kept handing notification sounds to the stopped player; now it notices, logs it once, and the next plugin sound starts the player again.
 - Keyboard hints such as "Esc closes · ↑↓ moves · ← → adjusts" are no longer shown under the voice quality panel, the mention, emoji and plugin command lists and the media area's resize handle (#1106). Screen readers still read them when you reach the list, panel or handle. The estimated bandwidth in the voice quality panel is no longer cut off.
 - The top of the voice quality panel is tidier (#1107): the title and the rating sit in one row, and the server, ping and loss follow in one smaller line below. A long server name is shortened with "…" and shows in full as a tooltip.
 - The channel header no longer draws its parts on top of each other in a narrow window or with longer labels such as German (#1098, #1104). The channel name now gets shorter first; when space is still missing, "Listen in" and, during a watch party, "Watch together", "Mini player" and "Leave party" show only their icons, with the label as a tooltip and for screen readers. Search, members and notifications always keep their place.
@@ -46,6 +48,7 @@
 - Starting a reply or editing a message no longer pushes the chat messages up, and closing the strip above the message box no longer pulls them down: the strip now lies over the bottom edge of the message list, and the list leaves room under the newest message so it can still be scrolled above the strip (#1111).
 - Opening an emoji picker at the bottom of the chat no longer pushes the messages up (#1110). The picker of the message box and the reaction picker now open over the chat: near the bottom of the window they open upwards, they always stay fully inside the window and above the Members and Activity column, even in a narrow window (#1100), and closing them leaves the chat exactly where it was.
 - The profile card that opens when you point at a person no longer reaches past the edge of the window (#1112). When a picture in the profile comment made the card taller after it opened, its lower part was cut off at the bottom of the window. The card now moves to stay fully inside the window, opens to the left near the right edge, and scrolls inside when it is taller than the window. It uses the same placement as the emoji pickers.
+- Your camera now turns off and frees the camera device as soon as the server kicks or bans you or the connection is lost (#1124). Before, it kept running, with the camera light on, until you connected again.
 - Clicking into the message box no longer makes it taller and moves the chat messages up, and leaving it no longer moves them back (#1123). The box now always keeps the room for the formatting toolbar above the first line, so it has the same height with and without the focus.
 
 ### Security
