@@ -158,13 +158,19 @@ type SoundSet = &'static [(&'static str, &'static [u8])];
 /// The synthesized tones of `assets/sounds/classic/generate.py` (plus the kick and ban effects).
 const CLASSIC: SoundSet = sound_set!("classic":
     "user_joined", "user_left", "mute", "unmute", "deafen", "undeafen", "message", "mention",
-    "voice_join", "hang_up", "quit", "channel_switch", "kicked", "banned",
+    "voice_join", "hang_up", "quit", "channel_switch", "kicked", "banned", "party_started",
+    "party_joined", "party_left", "share_started", "share_stopped", "viewer_started",
+    "viewer_stopped", "camera_started", "camera_stopped", "own_camera_started",
+    "own_camera_stopped", "server_joined", "server_left", "plugin_activity", "plugin_event",
 );
 
 /// The ElevenLabs sounds of `assets/sounds/rich/`.
 const RICH: SoundSet = sound_set!("rich":
     "user_joined", "user_left", "mute", "unmute", "deafen", "undeafen", "message", "mention",
-    "voice_join", "hang_up", "quit", "channel_switch", "kicked", "banned",
+    "voice_join", "hang_up", "quit", "channel_switch", "kicked", "banned", "party_started",
+    "party_joined", "party_left", "share_started", "share_stopped", "viewer_started",
+    "viewer_stopped", "camera_started", "camera_stopped", "own_camera_started",
+    "own_camera_stopped", "server_joined", "server_left", "plugin_activity", "plugin_event",
 );
 
 /// The bundled variant of the sound file `name` in `theme`, if that theme has one.
@@ -193,34 +199,38 @@ fn resolve(
 }
 
 impl Sound {
-    /// The bundled file this sound plays. Activity sounds reuse others: starts sound like the
-    /// own join, coming and going like people joining and leaving the channel.
+    /// The bundled file this sound plays; every sound has its own (#1116).
     fn file(self) -> &'static str {
         match self {
-            Self::UserJoined
-            | Self::PartyJoined
-            | Self::ViewerStarted
-            | Self::CameraStarted
-            | Self::ServerJoined => "user_joined",
-            Self::UserLeft
-            | Self::PartyLeft
-            | Self::ViewerStopped
-            | Self::CameraStopped
-            | Self::ServerLeft => "user_left",
-            Self::Mute | Self::OwnCameraStopped => "mute",
-            Self::Unmute | Self::OwnCameraStarted => "unmute",
+            Self::UserJoined => "user_joined",
+            Self::UserLeft => "user_left",
+            Self::Mute => "mute",
+            Self::Unmute => "unmute",
             Self::Deafen => "deafen",
             Self::Undeafen => "undeafen",
-            Self::Message | Self::PluginEvent => "message",
+            Self::Message => "message",
             Self::Mention => "mention",
-            Self::VoiceJoin | Self::PartyStarted | Self::ShareStarted | Self::PluginActivity => {
-                "voice_join"
-            }
-            Self::HangUp | Self::ShareStopped => "hang_up",
+            Self::VoiceJoin => "voice_join",
+            Self::HangUp => "hang_up",
             Self::Quit => "quit",
             Self::ChannelSwitch => "channel_switch",
+            Self::PartyStarted => "party_started",
+            Self::PartyJoined => "party_joined",
+            Self::PartyLeft => "party_left",
+            Self::ShareStarted => "share_started",
+            Self::ShareStopped => "share_stopped",
+            Self::ViewerStarted => "viewer_started",
+            Self::ViewerStopped => "viewer_stopped",
             Self::Kicked => "kicked",
             Self::Banned => "banned",
+            Self::CameraStarted => "camera_started",
+            Self::CameraStopped => "camera_stopped",
+            Self::OwnCameraStarted => "own_camera_started",
+            Self::OwnCameraStopped => "own_camera_stopped",
+            Self::ServerJoined => "server_joined",
+            Self::ServerLeft => "server_left",
+            Self::PluginActivity => "plugin_activity",
+            Self::PluginEvent => "plugin_event",
         }
     }
 
@@ -1357,39 +1367,49 @@ mod tests {
 
     /// The longest `s` may be in `theme`. Classic cues stay short except the two-part ban
     /// effect. Rich: the kick, ban, quit and new-message sounds take at most 1 s, the connect
-    /// chime (also the party and share starts) 1.2 s, the mention 0.7 s, people joining and
-    /// leaving 0.8 s and the hang up (also the share stop) 0.9 s; every other cue stays short.
+    /// chime 1.2 s, the hang up 0.9 s, people joining and leaving and the activity sounds of
+    /// others (party, share, viewer, camera, server, plugin) 0.8 s, the mention 0.7 s; the
+    /// short cues of your own actions (mute, deafen, own camera, channel switch) stay short.
     fn max_ms(theme: SoundTheme, s: Sound) -> usize {
         match (theme, s) {
             (_, Sound::Banned) => 1000,
             (SoundTheme::Classic, _) => 500,
-            (
-                SoundTheme::Rich,
-                Sound::Kicked | Sound::Quit | Sound::Message | Sound::PluginEvent,
-            ) => 1000,
-            (
-                SoundTheme::Rich,
-                Sound::VoiceJoin
-                | Sound::PartyStarted
-                | Sound::ShareStarted
-                | Sound::PluginActivity,
-            ) => 1200,
-            (SoundTheme::Rich, Sound::Mention) => 700,
+            (SoundTheme::Rich, Sound::Kicked | Sound::Quit | Sound::Message) => 1000,
+            (SoundTheme::Rich, Sound::VoiceJoin) => 1200,
+            (SoundTheme::Rich, Sound::HangUp) => 900,
             (
                 SoundTheme::Rich,
                 Sound::UserJoined
                 | Sound::UserLeft
+                | Sound::PartyStarted
                 | Sound::PartyJoined
                 | Sound::PartyLeft
+                | Sound::ShareStarted
+                | Sound::ShareStopped
                 | Sound::ViewerStarted
                 | Sound::ViewerStopped
                 | Sound::CameraStarted
                 | Sound::CameraStopped
                 | Sound::ServerJoined
-                | Sound::ServerLeft,
+                | Sound::ServerLeft
+                | Sound::PluginActivity
+                | Sound::PluginEvent,
             ) => 800,
-            (SoundTheme::Rich, Sound::HangUp | Sound::ShareStopped) => 900,
+            (SoundTheme::Rich, Sound::Mention) => 700,
             (SoundTheme::Rich, _) => 400,
+        }
+    }
+
+    #[test]
+    fn every_sound_has_a_file_of_its_own() {
+        let mut files: Vec<&str> = ALL.iter().map(|s| s.file()).collect();
+        files.sort_unstable();
+        files.dedup();
+        assert_eq!(files.len(), ALL.len(), "two sounds share a file");
+        // Every bundled file belongs to a sound, so none is shipped unused.
+        for set in [CLASSIC, RICH] {
+            assert_eq!(set.len(), ALL.len());
+            assert!(set.iter().all(|(name, _)| files.contains(name)));
         }
     }
 
