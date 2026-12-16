@@ -188,6 +188,13 @@ async fn a_lost_connection_or_quitting_turns_the_camera_off() {
         .engine
         .join_channel(carol.server_id, 0)
         .expect("in the root");
+    // The server's echo of Bob's move ends his own camera (FR-8.21); going on air before it
+    // arrives races with that stop and the turn-on finds no preview (`Busy`).
+    bob.wait_for("Bob's own move to the root", |e| match e {
+        EngineEvent::UserUpserted(u) if u.session == bob_session && u.channel_id == 0 => Some(()),
+        _ => None,
+    })
+    .await;
     on_air(&bob).await;
     bob.engine.shutdown().await;
     assert_eq!(bob.engine.camera_view(), None);
