@@ -163,22 +163,7 @@ impl Inner {
                     .for_server(server_id)
                     .emit(EngineEvent::ScreenSharesChanged(Vec::new()));
             }
-            if let Some(room) = crate::camera::recv::on_connection_reset(&self.cameras, server_id) {
-                self.events
-                    .for_server(server_id)
-                    .emit(EngineEvent::CameraRoomChanged(room));
-            }
-            if crate::camera::session::on_connection_reset(
-                &self.cameras,
-                &self.camera_signals,
-                server_id,
-            ) {
-                self.events
-                    .for_server(server_id)
-                    .emit(EngineEvent::CameraChanged(crate::camera::CameraView::off(
-                        server_id,
-                    )));
-            }
+            self.cameras_reset(server_id);
             session.handle.disconnect();
         }
         // After the resets above, so the shares and camera they ended are in the report.

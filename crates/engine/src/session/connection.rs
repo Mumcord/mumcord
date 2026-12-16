@@ -72,18 +72,25 @@ impl Inner {
             ctx.events
                 .emit(EngineEvent::ScreenSharesChanged(Vec::new()));
         }
-        if let Some(room) = crate::camera::recv::on_connection_reset(&self.cameras, ctx.server_id) {
-            ctx.events.emit(EngineEvent::CameraRoomChanged(room));
+        self.cameras_reset(ctx.server_id);
+    }
+
+    /// The connection to `server_id` ended or started afresh: the own camera turns off and
+    /// releases the device, and the room of the others' cameras empties. Runs as soon as a
+    /// connection ends (kick, ban, loss), not only once a reconnect syncs (FR-8.21, #1124).
+    pub(super) fn cameras_reset(&self, server_id: ServerId) {
+        let events = self.events.for_server(server_id);
+        if let Some(room) = crate::camera::recv::on_connection_reset(&self.cameras, server_id) {
+            events.emit(EngineEvent::CameraRoomChanged(room));
         }
         if crate::camera::session::on_connection_reset(
             &self.cameras,
             &self.camera_signals,
-            ctx.server_id,
+            server_id,
         ) {
-            ctx.events
-                .emit(EngineEvent::CameraChanged(crate::camera::CameraView::off(
-                    ctx.server_id,
-                )));
+            events.emit(EngineEvent::CameraChanged(crate::camera::CameraView::off(
+                server_id,
+            )));
         }
     }
 
@@ -456,6 +463,7 @@ impl Inner {
         // A read-only server's pipeline moves on; the voice server keeps voice (FR-2.8).
         self.rebind_audio(&mut core);
         drop(core);
+        self.cameras_reset(server_id);
         crate::history_sync::on_disconnect(&self.history_sync, server_id);
         self.forget_password_attempt(server_id);
         match reason {
