@@ -5,7 +5,6 @@
  * button (#234).
  */
 import {
-  Children,
   useEffect,
   useId,
   useLayoutEffect,
@@ -24,6 +23,8 @@ import { useReadAloudOnNotice } from "../readAloud/useOnNotice";
 import { useReadAloudRow } from "../readAloud/useReadAloudRow";
 import { openPositionalViewer } from "../positional/viewerStore";
 import { openSettingsAt, openSettingsSection } from "../settings/settingsOpener";
+import { SubmenuGroup } from "./QuickSettingsSubmenu";
+import { useSubmenus } from "./useSubmenus";
 import "./quicksettings.css";
 
 /** Gap kept between the menu and the window edge. */
@@ -99,56 +100,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/**
- * A group that opens and closes in place (Sharing, Beta), with the number of its rows next to the
- * name so a closed group does not look empty. The count follows the rows passed in.
- */
-function CollapsibleGroup({
-  label,
-  open,
-  onToggle,
-  link,
-  children,
-}: {
-  label: string;
-  open: boolean;
-  onToggle: () => void;
-  /** A row after the settings that opens their page; it is not a setting, so it is not counted. */
-  link?: ReactNode;
-  children: ReactNode;
-}) {
-  const id = useId();
-  return (
-    <>
-      <button
-        type="button"
-        role="menuitem"
-        aria-expanded={open}
-        aria-controls={id}
-        tabIndex={-1}
-        className="quick-settings__row quick-settings__group"
-        onClick={onToggle}
-      >
-        <span className="quick-settings__chevron" aria-hidden="true">
-          <Glyph d={ICON.chevron} />
-        </span>
-        <span className="quick-settings__label">{label}</span>
-        <span className="quick-settings__count" aria-hidden="true">
-          {Children.toArray(children).length}
-        </span>
-      </button>
-      {open && (
-        <div id={id} role="group" aria-label={label}>
-          <div className="quick-settings__nested">
-            {children}
-            {link}
-          </div>
-        </div>
-      )}
-    </>
-  );
-}
-
 export interface QuickSettingsState {
   /** Viewport position of the pointer (or of the button for keyboard use). */
   x: number;
@@ -197,10 +148,18 @@ export function QuickSettings({
   const showReadAloudOnNotice = useReadAloudOnNotice();
   const [supported, setSupported] = useState(true);
   const [gamingSupported, setGamingSupported] = useState(true);
-  // The collapsible groups start closed on every open; the state lives only while the menu is open.
-  const [sharingOpen, setSharingOpen] = useState(false);
-  const [betaOpen, setBetaOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  // The groups start closed on every open; the state lives only while the menu is open.
+  const submenus = useSubmenus(ref);
+  const group = (key: string) => ({
+    id: key,
+    open: submenus.open?.key === key,
+    focusFirst: submenus.open?.key === key && submenus.open.focus,
+    onOpen: () => {
+      if (submenus.open?.key !== key) submenus.setOpen({ key, focus: false });
+    },
+    icon: <Glyph d={ICON.chevron} />,
+  });
   const titleId = useId();
   const ready = settings !== null && dnd.state !== null;
 
@@ -262,7 +221,7 @@ export function QuickSettings({
     const top = Math.max(EDGE, Math.min(menu.y, window.innerHeight - element.offsetHeight - EDGE));
     element.style.left = `${String(left)}px`;
     element.style.top = `${String(top)}px`;
-  }, [menu, ready, supported, sharingOpen, betaOpen, account.connected, account.canRegister]);
+  }, [menu, ready, supported, account.connected, account.canRegister]);
 
   // Focus the first item once the settings have loaded and the items are enabled.
   useEffect(() => {
@@ -272,16 +231,22 @@ export function QuickSettings({
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const root = ref.current;
     if (root === null) return;
-    const rows = [...root.querySelectorAll<HTMLElement>(ROW)];
+    const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // The arrows move through the menu the focus is in: the main menu or an open submenu.
+    const current = active?.closest<HTMLElement>('[role="menu"]') ?? root;
+    const inSubmenu = current !== root;
+    const rows = [...current.querySelectorAll<HTMLElement>(ROW)].filter(
+      (candidate) => candidate.closest('[role="menu"]') === current,
+    );
     const itemOf = (row: HTMLElement | null) =>
       row === null ? null : row.matches(ITEM) ? row : row.querySelector<HTMLElement>(ITEM);
-    const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const row = active?.closest<HTMLElement>(ROW) ?? null;
     const index = row === null ? -1 : rows.indexOf(row);
     const focusRow = (next: number) => {
       itemOf(rows[(next + rows.length) % rows.length] ?? null)?.focus();
     };
     const onTip = active?.matches(TIP) === true;
+    const groupKey = active?.dataset.submenu;
     switch (event.key) {
       case "ArrowDown":
         focusRow(index + 1);
@@ -295,8 +260,18 @@ export function QuickSettings({
       case "End":
         focusRow(rows.length - 1);
         break;
+      case "Enter":
+      case " ":
+        // A group opens its submenu and hands it the focus; other rows act as buttons.
+        if (groupKey === undefined) return;
+        submenus.setOpen({ key: groupKey, focus: true });
+        break;
       case "ArrowRight":
       case "ArrowLeft": {
+        if (groupKey !== undefined && event.key === "ArrowRight") {
+          submenus.setOpen({ key: groupKey, focus: true });
+          break;
+        }
         if (onTip) {
           // Left returns to the row; there is nothing further right than a tip.
           if (event.key === "ArrowLeft") itemOf(row)?.focus();
@@ -314,15 +289,18 @@ export function QuickSettings({
           radios[(at + step + radios.length) % radios.length]?.focus();
           break;
         }
-        // Right moves from a row to its "?" button.
+        // Right moves from a row to its "?" button; left leaves a submenu for its group row.
         if (event.key === "ArrowRight") row?.querySelector<HTMLElement>(TIP)?.focus();
+        else if (inSubmenu) submenus.setOpen(null);
         else return;
         break;
       }
       case "Escape":
-        // The shared tooltip closes first (TooltipLayer); Escape again closes the popover.
+        // The shared tooltip closes first (TooltipLayer); Escape then closes the submenu, and
+        // again the whole popover.
         if (document.querySelector('[role="tooltip"]') !== null) return;
-        close(true);
+        if (inSubmenu) submenus.setOpen(null);
+        else close(true);
         break;
       case "Tab":
         close(true);
@@ -437,6 +415,8 @@ export function QuickSettings({
       aria-labelledby={titleId}
       tabIndex={-1}
       onKeyDown={onKeyDown}
+      onPointerMove={submenus.onPointerMove}
+      onPointerLeave={submenus.onPointerLeave}
     >
       <div id={titleId} className="quick-settings__title">
         {t("quickSettings.label")}
@@ -546,12 +526,9 @@ export function QuickSettings({
             </Section>
           ) : null}
           {/* The same settings as the Sharing page, in its order. */}
-          <CollapsibleGroup
+          <SubmenuGroup
+            {...group("sharing")}
             label={t("quickSettings.sharing")}
-            open={sharingOpen}
-            onToggle={() => {
-              setSharingOpen(!sharingOpen);
-            }}
             link={
               <button
                 type="button"
@@ -633,15 +610,9 @@ export function QuickSettings({
                 update({ loadFullImages: !settings.loadFullImages });
               },
             )}
-          </CollapsibleGroup>
+          </SubmenuGroup>
           {/* The same features as the Beta features card in Settings → Advanced & Developer. */}
-          <CollapsibleGroup
-            label={t("beta", { ns: "common" })}
-            open={betaOpen}
-            onToggle={() => {
-              setBetaOpen(!betaOpen);
-            }}
-          >
+          <SubmenuGroup {...group("beta")} label={t("beta", { ns: "common" })}>
             {switchRow(
               ICON.positional,
               t("quickSettings.positional"),
@@ -669,7 +640,7 @@ export function QuickSettings({
                 openSettingsAt({ section: "gaming", group: "gamePlugins.title" });
               },
             )}
-          </CollapsibleGroup>
+          </SubmenuGroup>
           <button
             type="button"
             role="menuitem"

@@ -83,9 +83,10 @@ async function openQuickSettings(): Promise<ReturnType<typeof $>> {
   const button = $("button[aria-label='Quick settings']");
   await button.waitForClickable();
   await button.click();
-  // Positional audio sits in the collapsible Beta group, which starts collapsed on every open.
-  const beta = $("//button[@role='menuitem'][@aria-expanded][contains(., 'Beta')]");
-  if ((await beta.getAttribute("aria-expanded")) === "false") await beta.click();
+  // Positional audio sits in the Beta submenu (#1119), closed on every open; a click opens it
+  // (and keeps it open when the hover got there first).
+  const beta = $("//button[@role='menuitem'][@aria-haspopup='menu'][contains(., 'Beta')]");
+  await beta.click();
   const row = $("//button[@role='menuitemcheckbox'][contains(., 'Positional audio')]");
   await row.waitForDisplayed();
   return row;
