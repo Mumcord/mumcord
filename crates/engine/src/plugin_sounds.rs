@@ -848,4 +848,56 @@ mod tests {
             "never on the caller"
         );
     }
+
+    /// Sends once when dropped; kept in a thread-local, so it fires when its thread ends.
+    struct EndSignal(mpsc::Sender<()>);
+
+    impl Drop for EndSignal {
+        fn drop(&mut self) {
+            let _ = self.0.send(());
+        }
+    }
+
+    thread_local! {
+        static END_SIGNAL: std::cell::RefCell<Option<EndSignal>> =
+            const { std::cell::RefCell::new(None) };
+    }
+
+    /// The worker thread ends unexpectedly (a panic while mixing): mixing is no longer reported,
+    /// and the next sound starts a new worker that plays it (#1128).
+    #[test]
+    fn a_worker_that_ends_unexpectedly_clears_mixing_and_restarts() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = wav_tone(dir.path(), "tone.wav", 48_000, 1, 1.0);
+        let fail = Arc::new(AtomicBool::new(true));
+        let (ended_tx, ended) = mpsc::channel::<()>();
+        let (pushed_tx, pushed) = mpsc::channel::<f32>();
+        let ended_tx = Mutex::new(ended_tx);
+        let pushed_tx = Mutex::new(pushed_tx);
+        let failing = Arc::clone(&fail);
+        let sounds = PluginSounds::new(Box::new(move |s| {
+            if failing.swap(false, Ordering::SeqCst) {
+                let signal = EndSignal(ended_tx.lock().unwrap().clone());
+                END_SIGNAL.with(|slot| *slot.borrow_mut() = Some(signal));
+                panic!("injected plugin-sound worker failure");
+            }
+            let _ = pushed_tx.lock().unwrap().send(peak(s));
+            true
+        }));
+
+        sounds.play("p", file.clone(), 1.0);
+        ended
+            .recv_timeout(Duration::from_secs(5))
+            .expect("the worker ended");
+        assert!(!sounds.mixing(), "mixing is cleared when the worker ends");
+        assert!(sounds.meter().abs() < f32::EPSILON);
+
+        sounds.play("p", file, 1.0);
+        let level = pushed
+            .recv_timeout(Duration::from_secs(5))
+            .expect("a new worker mixes the next sound");
+        assert!(level >= 0.0);
+        assert!(sounds.mixing(), "the new worker mixes");
+        assert!(!fail.load(Ordering::SeqCst));
+    }
 }
