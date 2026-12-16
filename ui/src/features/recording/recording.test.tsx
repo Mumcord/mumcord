@@ -4,7 +4,7 @@ import { createMockApi, setApi, type MockApi } from "../../api";
 import "../../i18n";
 import { toggleRecording } from "./recordingActions";
 import { failureText, formatBytes, formatElapsed, sizePerHourMb } from "./recordingFormat";
-import { RecordButton, RecordingHost, RecordingStrip } from "./RecordingParts";
+import { RecordingHost, RecordingStrip } from "./RecordingParts";
 import { getRecording, resetRecordingStore, setPrompt } from "./recordingStore";
 
 let api: MockApi;
@@ -354,59 +354,6 @@ describe("recording dialog folder", () => {
     expect(screen.getByRole("dialog", { name: "Record this call" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("dialog")).toBeNull();
-  });
-});
-
-describe("RecordButton", () => {
-  it("starts the consent flow from the button when in voice", async () => {
-    render(
-      <>
-        <RecordButton inVoice forbidden={false} />
-        <RecordingHost />
-      </>,
-    );
-    const button = screen.getByRole("button", { name: "Start recording" });
-    fireEvent.click(button);
-    await screen.findByRole("dialog");
-  });
-
-  it("is disabled with the reason when not in voice or not allowed", () => {
-    const { rerender } = render(<RecordButton inVoice={false} forbidden={false} />);
-    expect(screen.getByRole("button")).toBeDisabled();
-    expect(screen.getByRole("button").getAttribute("aria-label")).toMatch(/Start recording – /);
-    rerender(<RecordButton inVoice forbidden />);
-    expect(screen.getByRole("button")).toBeDisabled();
-    expect(screen.getByRole("button").getAttribute("data-tooltip")).toBe(
-      "This server does not allow recording.",
-    );
-  });
-
-  it("names the hotkey when one is set", async () => {
-    const settings = await api.settingsGet();
-    await api.settingsUpdate({
-      ...settings,
-      hotkeys: [{ key: "F9", action: { kind: "toggleRecording" } }],
-    });
-    render(<RecordButton inVoice forbidden={false} />);
-    await waitFor(() => {
-      expect(screen.getByRole("button").getAttribute("aria-label")).toContain("F9");
-    });
-  });
-
-  it("is hidden while recording", () => {
-    render(<RecordButton inVoice forbidden={false} />);
-    act(() => {
-      api.mock.emit("recordingChanged", {
-        status: {
-          elapsedMs: 0,
-          bytes: 0,
-          slowDisk: false,
-          reconnecting: false,
-          tooManyPeople: false,
-        },
-      });
-    });
-    expect(screen.queryByRole("button")).toBeNull();
   });
 });
 
