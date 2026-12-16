@@ -2112,17 +2112,6 @@ mod tests {
                 ..Default::default()
             });
         }
-        for notifications in [
-            store::NotificationMode::InApp,
-            store::NotificationMode::Desktop,
-            store::NotificationMode::Both,
-            store::NotificationMode::Off,
-        ] {
-            round_trips(store::Settings {
-                notifications,
-                ..Default::default()
-            });
-        }
         for theme in [store::SoundTheme::Classic, store::SoundTheme::Rich] {
             round_trips(store::Settings {
                 sounds: store::SoundSettings {

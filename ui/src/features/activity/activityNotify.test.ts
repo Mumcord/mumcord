@@ -238,8 +238,8 @@ describe("activity notifications (#597)", () => {
       kind: "pluginEvent",
       plugin: { pluginId: "p", text: "Round over", actionLabel: null, actionId: null },
     };
-    expect(switchOf(event)).toBe("pluginEvent");
-    expect(switchOf({ ...event, earlier: true })).toBeNull();
+    expect(eventOf(event)).toBe("pluginEvent");
+    expect(eventOf({ ...event, earlier: true })).toBeNull();
   });
 
   it("falls back to an in-app toast when the engine cannot decide", async () => {
