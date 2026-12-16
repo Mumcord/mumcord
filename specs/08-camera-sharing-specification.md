@@ -128,7 +128,7 @@ The client only displays availability; the bot and relay decide who may create o
 - **FR-8.34** Quality pipeline per frame (#388 §2), at the **full** level; the **light** level (FR-8.35) replaces step 2 with a simpler edge cleanup (plain bilinear upsampling of the mask plus a small edge blur) and step 5 with a coarser blur:
   1. run the model on a downscaled frame (256×256 at the full level, 144×256 at the light level);
   2. upsample the mask with a fast guided filter guided by the full-resolution frame (full level), so edges follow hair and shoulders;
-  3. temporal smoothing weighted by motion (fast movement trusts the new mask, still areas use the history), so there is no flicker and no ghosting;
+  3. temporal smoothing weighted by motion (fast movement trusts the new mask, still areas use the history), so there is no flicker and no ghosting; the history starts afresh after a gap of more than 250 ms between frames, a repeated or backward timestamp, or a change of the negotiated format (size, pixel format, colour encoding), so no stale mask shows as a halo or lag (#1152);
   4. composite: shrink the mask slightly against halos, feather 2–3 px, and for images add a light wrap;
   5. blur at quarter resolution (separable Gaussian), upscale and blend with the mask.
 - **FR-8.35** **Effect quality** (Settings, mockup 11): **Auto** (default), **Best**, **Light (saves battery)**. There are two quality levels, **full** and **light**, and the level is picked by speed, not by hardware.
